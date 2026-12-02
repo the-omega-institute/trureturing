@@ -765,18 +765,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          PYTHONPATH: tools/scripts/worktree
-        run: |
-          python3 -B - <<'PY'
-          import os
-          from pathlib import Path
-          from lean_module_remote import Remote
-
-          remote = Remote(Path.cwd())
-          if source := remote.current():
-              plan = Path(os.environ['RUNNER_TEMP']) / 'omega-plan'
-              (plan / 'compiler-version').write_text(remote.version(source) + '\n')
-          PY
+        run: mise -C Meta/omega-compiler-publication exec http:trureturing-omega-audit-profile http:chrono-host-release http:chrono-harness -- trureturing-omega-audit-profile write-compiler-version "$RUNNER_TEMP/omega-plan/compiler-version"
       - name: Restore trusted Omega audit and overlay indexes for workers
         if: steps.plan.outputs.used0 == 'true'
         continue-on-error: true
