@@ -350,6 +350,79 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + " the interaction. The difference in local information persists with fixed global entropy,"
                     + " energy distribution and mean Gibbs state. Scalar overlaps and that thermal data therefore"
                     + " leave the observable kernel undetermined.")))),
+            new DocumentBlock.Section(H("Square-root readout with a partial number record"), Blocks(
+                Paragraph(Text(
+                    "For m≥2 equal positive caps with squared sum R, let the raw code be spanned by"
+                    + " v_j=sqrt(R/m)|vac⟩+|j⟩. The one-particle vectors |j⟩ are orthonormal. Put h=sum_j |j⟩/sqrt(m),"
+                    + " W=h⊥ within the one-particle sector, and f=(sqrt(R)|vac⟩+h)/sqrt(1+R). Then the code is"
+                    + " span{f}⊕W. If w_j=(|j⟩−h/sqrt(m))/sqrt((m−1)/m), polar orthogonalization gives the original"
+                    + " square-root PVM on the vectors f/sqrt(m)+sqrt((m−1)/m)w_j.")),
+                Paragraph(Text(
+                    "Let a Stinespring isometry transmit each system sector and attach unit environment states b₀"
+                    + " and b₁ on vacuum and the one-particle space respectively. Upon tracing the environment, the"
+                    + " vacuum-to-particle coherence is multiplied by γ=⟨b₁,b₀⟩. Minimize over all output POVMs the"
+                    + " largest absolute deviation from an ideal outcome probability, with the maximum over all code"
+                    + " density states and labels. The optimum is sqrt(m−1)/m times (1−λ), where"
+                    + " λ=sqrt((1+R|γ|²)/(1+R)).")),
+                Paragraph(Text(
+                    "To prove the lower bound average a candidate POVM over simultaneous permutations of the labels"
+                    + " and outcomes. The objective is a maximum of operator norms of Hermitian effect differences on"
+                    + " the code, so this average cannot increase it. With T=span{|vac⟩,h}, covariance and"
+                    + " normalization give P_T F_j P_T=I_T/m and Tr(P_W F_j P_W)=(m−1)/m. Define v_γ=(γ"
+                    + " sqrt(R)|vac⟩+h)/sqrt(1+R). The f-to-w_j entry after pulling back through the channel is"
+                    + " ⟨v_γ,F_j w_j⟩. Positivity and the block constraints give an absolute value at most λ"
+                    + " sqrt(m−1)/m, while the ideal entry is sqrt(m−1)/m.")),
+                Paragraph(Text(
+                    "For attainment set z=v_γ/λ and choose F_j as the projector onto z/sqrt(m)+sqrt((m−1)/m)w_j"
+                    + " plus (I_T−|z⟩⟨z|)/m. The identities sum_j w_j=0 and sum_j |w_j⟩⟨w_j|=m I_W/(m−1) give"
+                    + " normalization. The pulled-back and ideal effects have the same diagonal blocks on span{f}⊕W."
+                    + " Their difference has eigenvalues ±(1−λ)sqrt(m−1)/m on span{f,w_j} and vanishes on its"
+                    + " orthogonal complement.")),
+                Paragraph(Text(
+                    "If the allowed effects commute with particle number the best error equals the γ=0 value for"
+                    + " every overlap, attained by F_j=|j⟩⟨j|+|vac⟩⟨vac|/m. The environment tags have trace distance"
+                    + " d=sqrt(1−|γ|²). For a number label with vacuum probability p, the mean environment state has"
+                    + " trace-one eigenvalue pair with product p(1−p)d². As the conditional tags are pure, its Holevo"
+                    + " information is the binary entropy of (1−sqrt(1−4p(1−p)d²))/2. The same d determines the error."
+                    + " These calculations assume the stated finite channel and readout algebra. A work or heat cost"
+                    + " also depends on the Hamiltonian, the reset protocol and available side information.")))),
+            new DocumentBlock.Section(H("Sharp finite number-reference error"), Blocks(
+                Paragraph(Text(
+                    "Use the free Fock marking isometry that sends an n-particle symmetric state to one marked "
+                    + "particle and its symmetric residual. For n>0 this is the sum of marked basis vectors "
+                    + "tensored with their annihilation images, divided by sqrt(n). Vacuum and one particle "
+                    + "have the same residual vacuum, so their code survives intact. Exact deterministic "
+                    + "one-particle marking with nonnegative residual number removes coherence between "
+                    + "distinct positive-number sectors when the residual is traced.")),
+                Paragraph(Text(
+                    "In the binary equal-cap model write b=(1+R)^(−1/2), c=1−b². Attach a fixed uncorrelated "
+                    + "reference σ on number levels 0 through J. Let p_r=σ_rr and z_r=σ_(r+1),r with z_J=0. "
+                    + "Admit all binary effects invariant under total number. The best error over all input "
+                    + "density states is (1−Λ)/2, where Λ=Σ_r sqrt(b²p_r²+c|z_r|²). "
+                    + "The twirled difference D of the two ideal label states has eigenvalues "
+                    + "±sqrt(b²p_r²+c|z_r|²) in the corresponding charge block. "
+                    + "Its sign effect (I+sign D)/2 compresses on the entire code to (I+ΛX)/2, "
+                    + "where the ideal effect is (I+X)/2.")),
+                Paragraph(Text(
+                    "Optimize by taking a pure reference with amplitudes sqrt(p_r), which simultaneously "
+                    + "maximizes all neighboring coherences for the given probabilities. With p_(J+1)=0, the "
+                    + "objective is Φ(p)=Σ_r p_r sqrt(b²+c p_(r+1)/p_r), extended continuously at p_r=0. "
+                    + "The summands are concave perspectives. Adding a small mass before a positive level "
+                    + "gains at order sqrt(mass), and adding it after the final positive level has net positive "
+                    + "derivative since b+c/(2b)>1. The optimum is positive, and strict ratio concavity gives "
+                    + "uniqueness. Put s_r=sqrt(b²+c p_(r+1)/p_r) and λ=Φ(p). Stationarity gives "
+                    + "2λ=s_r+b²/s_r+c/s_(r−1), omitting the last term for r=0. Take the quadratic root "
+                    + "above b before the endpoint and impose s_J=b. The ratios determine the probabilities.")),
+                Paragraph(Text(
+                    "Write x_r=sqrt(p_r), x_(J+1)=0 and y_r=sqrt(b²x_r²+c x_(r+1)²). The exact loss is "
+                    + "2(1−Φ)=c x₀²+Σ_r(y_r−x_r)². The differences control the discrete Dirichlet energy. "
+                    + "For fixed R and increasing J, interpolate sqrt(J+2)x with zero endpoints. "
+                    + "A sine trial supplies the limsup. On compact intervals where a limit profile is positive, "
+                    + "the ratio of y_r−x_r to x_(r+1)−x_r extends continuously and tends to c. "
+                    + "Weak lower semicontinuity and sharp Dirichlet Poincaré give the matching liminf. "
+                    + "Thus (J+2)² times the optimal error tends to c²π²/4 and the rescaled optimizer tends "
+                    + "uniformly to the normalized sine. Request #1276 includes the proof and source comparison. "
+                    + "Number cutoff, physical dynamics and energy accounting require their respective assumptions.")))),
             new DocumentBlock.Section(H("Finite-horizon spectral certification for Gaussian dephasing"), Blocks(
                 Paragraph(Text(
                     "Li's spectral criterion reduces uniform boundedness of optimal terminal "
