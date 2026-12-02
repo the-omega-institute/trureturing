@@ -17,7 +17,7 @@ internal sealed class GaussianLaplaceDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Assume the Riemann hypothesis, the von Koch bound and the paired "
+                    "Assume the von Koch bound and the paired "
                     + "xi expansion. For the logarithmic forward response cut off at log(3), "
                     + "the regular term of its paired Laplace representation is holomorphic "
                     + "on -1/5 < Re(s) < 1 and has a uniform quadratic vertical bound on "

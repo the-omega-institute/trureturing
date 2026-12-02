@@ -6,12 +6,9 @@
    utility: none
    digest: The swap scan gives a reversible equivalence between the two partition classes. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.Finset.Max
 import Mathlib.Logic.Equiv.Fintype
 import Mathlib.SetTheory.Cardinal.NatCard
-
-compile_only_with_mathlib
 
 /-! Gus Wiseman's conjecture in OEIS A261041, comment dated November 25, 2019.
 https://oeis.org/A261041/internal

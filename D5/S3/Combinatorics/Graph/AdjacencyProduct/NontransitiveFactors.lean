@@ -7,11 +7,8 @@
    digest: Two non-vertex-transitive simple graph factors of the complete graph on 17 vertices. -/
 
 import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
-import OmegaBuild.Commands
 
 /-! Akbari, Elahimanesh and Miraftab, arXiv:2512.24864v1, Section 5, item 2. -/
-
-compile_only_with_mathlib
 
 namespace D5.S3.Combinatorics.Graph.AdjacencyProduct.NontransitiveFactors
 

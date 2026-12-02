@@ -10,7 +10,7 @@ admission_basis: escape-witness
 escape_witness: normalized_cost_bound and uniform_higher_geometry: the counted pools give the uniform power-saving price bound.
 utility: none. The actual-record construction is an unbounded conditional
 mathematical argument. All prime counts, valuations and fees retain their
-original hypotheses; the prescribed full bank and RH remain open. -/
+original hypotheses. The prescribed full bank remains open in this route. -/
 import D5.S3.Arith.Robin.PriceRecord.ActualBoundaryPriceGeometry
 
 /-! Actual-record arithmetic: ActualBoundaryPriceLocalization. -/

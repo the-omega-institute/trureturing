@@ -46,6 +46,8 @@ $$
 
 has a different objective. The classical support-loss method motivates its decomposition, but Proposition 5 supplies neither its uniform editing bound nor its power-sum or complementary-moment estimates without an additional argument. Conversely, the **unweighted** assertion that a growing reduced residue class has at most one sufficiently large Robin violation follows by a short classical support-loss argument applied to $n/\varphi(n)$, combined with prime-number and Mertens estimates. That synthesis requires no Fibonacci encoding and must not be advertised as a FIB-specific method or historical novelty. The project's weighted residual statement remains a separate assertion.
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## A finite resource certificate for the same arbitrary host
 
 This application uses the classical benefit with its arbitrary-integer
@@ -244,7 +246,6 @@ deleting a tied layer gives another zero-benefit optimizer. Consequently
 this certificate cannot exclude all low-loss candidates without additional
 same-host information. The FIB remainder, window and shared-divisor
 conditions have not been shown to force the displayed strict budget.
-The global RH objective remains unresolved.
 
 ## Low increment loss supplies a smaller reconstruction height
 
@@ -2486,9 +2487,7 @@ The finite upper benefit estimate and this conditional transfer reuse
 the classical CA benefit, the already derived thin-layer capacity,
 and the existing reserve and inventory normal form. No new signed
 prime estimate or assumption of RH is introduced. The full original
-same-source signed budget, strict Robin for every integer above 5040,
-and RH remain unresolved; this application has no Lean verification.
-
+same-source signed budget remains unresolved; this application has no Lean verification.
 
 ### The existing weighted prime count fixes the root-scale coefficient
 

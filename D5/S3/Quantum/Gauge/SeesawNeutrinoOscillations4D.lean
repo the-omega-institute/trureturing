@@ -6,7 +6,6 @@
    utility: none
    digest: Exact seesaw masses, unitary vacuum oscillations, and the three-flavor CP difference. -/
 
-import OmegaBuild.Commands
 import D5.S3.Quantum.Gauge.CKMFlavorJarlskog4D
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.Topology.Algebra.Order.Field
@@ -17,8 +16,6 @@ import Mathlib.Tactic.Positivity
 
 /-! The real symmetric seesaw matrix has a nonpositive light eigenvalue and a
 nonnegative heavy eigenvalue. Oscillation indices list the initial flavor first. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

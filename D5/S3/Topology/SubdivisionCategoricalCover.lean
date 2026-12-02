@@ -12,7 +12,6 @@ public import D5.S3.Topology.ConnectedCategoryGraft
 public import Mathlib.Order.NonemptyFiniteChains
 import D5.S3.Topology.DescendingClosureContiguity
 import Mathlib.Data.Fintype.Powerset
-import OmegaBuild.Commands
 
 /-!
 # Categorical covers after two ordinary subdivisions
@@ -22,8 +21,6 @@ two-piece categorical cover of a finite poset to a categorical lower cover
 after two ordinary subdivisions. See https://arxiv.org/abs/2609.39615v1.
 Each piece consists of flags whose every face meets the corresponding vertex set.
 -/
-
-compile_only_with_mathlib
 
 public section
 

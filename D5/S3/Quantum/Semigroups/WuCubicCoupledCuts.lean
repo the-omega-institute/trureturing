@@ -8,7 +8,6 @@
 
 import D5.S3.Quantum.Semigroups.WuCubicRankTwoCut
 import Batteries.Tactic.OpenPrivate
-import OmegaBuild.Commands
 
 /-!
 # Adjacent and middle spectral cuts for the two CAR jumps
@@ -17,8 +16,6 @@ The edges crossing two consecutive spectral cuts share a lower bound from
 the middle cut. The exact correction on each side is a difference of diagonal
 jump weights, determined by the odd occupation of the corresponding columns.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

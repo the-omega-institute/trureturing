@@ -24,9 +24,6 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import D5.S3.Quantum.Entanglement.StabilizerMultiEntropy.PairedRibbonMask
-import OmegaBuild.Commands
-
-compile_only_with_mathlib
 
 noncomputable section
 

@@ -14,7 +14,6 @@ escape_witness: adjacency_expansion identifies the diagonal of the actual adjace
 admission_basis: open-problem-resolution (#35281; Proved)
 -/
 
-import OmegaBuild.Commands
 import D5.S3.Fourier.WeightedIntegerRelations
 import D5.S3.Fourier.WeightedPhaseRelationLattice
 import D5.S3.Quantum.Dynamics.EnergyEigenstateStationarity
@@ -25,8 +24,6 @@ import D5.S3.Quantum.Dynamics.StrongCospectralMultiplicityBoundRefutation
 /-! A relation-dependent adjacency return-amplitude floor for §9 of Meagher, Monterde and
 Nguyen, *Sedentariness in Cayley graphs*, arXiv:2611.00567v1. Lemma 3.3 and Theorem 2.2(2) of
 the paper give the twin eigenvector and the qualitative parity criterion, respectively. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

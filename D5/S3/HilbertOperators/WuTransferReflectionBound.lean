@@ -6,7 +6,6 @@
    utility: none
    digest: Bound the linear coefficient of a matrix polynomial with scalar reflection factors. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Complex.AbsMax
@@ -18,8 +17,6 @@ variation of Wu, arXiv:2610.33686v1, (3.54). Dividing by the scalar factors in
 the left half-plane gives a contractive function on the closed right half-plane.
 A temporary scalar damping factor controls the circular part of a half-disk.
 -/
-
-compile_only_with_mathlib
 
 noncomputable section
 

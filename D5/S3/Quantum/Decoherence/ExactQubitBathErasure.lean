@@ -421,7 +421,7 @@ private lemma record_trace_embed_mul (C : Matrix A A ℂ) (ρ : Matrix (A × B) 
   simp only [Finset.mul_sum]
 
 omit [DecidableEq A] in
-private lemma record_trace_mul_embed (C : Matrix A A ℂ) (ρ : Matrix (A × B) (A × B) ℂ) :
+lemma record_trace_mul_embed (C : Matrix A A ℂ) (ρ : Matrix (A × B) (A × B) ℂ) :
     partialTraceRight (ρ * (C ⊗ₖ (1 : Matrix B B ℂ))) = partialTraceRight ρ * C := by
   ext i j
   simp only [partialTraceRight, Matrix.mul_apply, Matrix.kronecker_apply,

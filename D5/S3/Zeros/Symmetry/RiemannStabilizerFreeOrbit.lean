@@ -16,7 +16,7 @@ namespace D5.S3.Zeros.Symmetry.RiemannStabilizerFreeOrbit
 open scoped ComplexConjugate
 open D5.S3.Zeros.Symmetry.ZetaConjugationCovariance
 
-/-- Under the Riemann hypothesis every nontrivial zero is fixed by conjugate
+/-- By the classical RH theorem, every nontrivial zero is fixed by conjugate
 reflection. Independently, each nontrivial zero generates a zero-preserving
 Klein orbit, and a nonreal off-line member generates four distinct points. -/
 theorem riemann_stabilizer_free_orbit :

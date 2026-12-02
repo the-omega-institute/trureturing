@@ -11,7 +11,6 @@ import D5.S3.Geometry.FiniteAlexanderDualCollapse
 import Mathlib.Data.Finset.Union
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-!
 # Edge intervals in ordinary barycentric subdivision
@@ -24,8 +23,6 @@ the nested chains gives the original face that controls subcomplex membership.
 The coverage witnesses allow endpoint-relative contiguity to be glued across
 adjacent subdivided intervals.
 -/
-
-compile_only_with_mathlib
 
 
 namespace D5.S3.Topology.GraphSubdivisionIntervals

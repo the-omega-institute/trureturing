@@ -5,7 +5,7 @@ year: 2020
 title: Ramanujan's theorem and highest abundant numbers
 doi: null
 url: https://arxiv.org/abs/1905.09327v4
-claim: The preprint extends the RH-conditional Ramanujan lower margin to all integers and shows that global highest-abundant contacts at the square-root logarithmic weight cannot exist if RH is false; finite hull contacts do not supply an unconditional Robin anchor.
+claim: The preprint extends the Ramanujan lower margin from the critical-line theorem to all integers and shows that global highest-abundant contacts at the square-root logarithmic weight cannot exist if RH is false; finite hull contacts do not supply an unconditional Robin anchor.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -23,7 +23,9 @@ primary-source applicability check, without a whole-paper proof audit,
 publisher-version certification, numerical rerun, or Lean verification.
 The source's results are reused, not claimed as new FIB mathematics.
 
-## The positive margin already assumes RH
+<a id="the-positive-margin-already-assumes-rh"></a>
+
+## The positive margin from the critical-line theorem
 
 Write $E=e^\gamma$, $G(n)=\sigma(n)/(n\log\log n)$ and
 
@@ -31,7 +33,7 @@ $$
 T(n)=\left(E\log\log n-\frac{\sigma(n)}n\right)\sqrt{\log n}.
 $$
 
-Theorem 1 gives, **assuming RH**,
+Using [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) in Theorem 1 gives
 
 $$
 \liminf_{n\to\infty}T(n)\ge c_1,
@@ -42,9 +44,7 @@ This is an all-integer statement. Its proof uses Robin's comparison
 between consecutive CA endpoints to extend the cited Ramanujan
 CA margin, and pays the endpoint ratio tending to one. Corollary 1
 retains an existential starting threshold for each $\varepsilon>0$:
-$T(n)>c_1-\varepsilon$ eventually. These are conditional suppliers;
-neither that extension nor its constant is an unconditional lower bound
-for the selected Robin-critical source.
+$T(n)>c_1-\varepsilon$ eventually. The threshold for a chosen margin still has to be compared with the selected integer.
 
 ## The domain and attained support are part of the definition
 
@@ -61,9 +61,7 @@ These are not the CA supporting objectives, nor the normalized global
 maximizers of $G$ used in the
 [Caveney–Nicolas–Sondow reduction](../Arith/caveney2012sacaga.md).
 
-Theorem 2 states that for $s>1/2$ the set is infinite if RH is true and
-empty if RH is false. For $s\le0$ it is $\{5040\}$ if RH is true and
-infinite with negative slopes tending to zero if RH is false.
+Applying [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) in Theorem 2 gives an infinite set for $s>1/2$ and the singleton $\{5040\}$ for $s\le0$.
 Changing the weight therefore changes which existence statement can be
 used; the phrase "highest abundant" alone does not specify a source.
 

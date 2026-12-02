@@ -101,8 +101,7 @@ internal sealed class FewDistinctPrimesDocument : IScribeDocumentDefinition
                         Ref("D5/L/ArithSums/mishra2026finiterobin"),
                         Text(" states a stronger omega-graded bound for at most six distinct primes; "
                             + "neither is a machine verification, and this proof uses neither. This "
-                            + "eight-prime theorem alone does not cover larger support, and the Riemann "
-                            + "hypothesis remains open."))),
+                            + "eight-prime theorem alone does not cover larger support. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("robin-below-223092870"),

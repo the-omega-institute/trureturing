@@ -10,14 +10,11 @@ module
 
 public import D5.S3.Topology.DescendingClosureContiguity
 import Mathlib.Tactic
-import OmegaBuild.Commands
 
 /-! For the triangle-cone step of Mosquera-Lois–Tanaka Question 6.3, a
 coface selection is simplicial on the selected region. Its comparison map can
 reverse individual comparable pairs. A descending rank order suffices to
 interpolate from the ordinary retraction. -/
-
-compile_only_with_mathlib
 
 public section
 

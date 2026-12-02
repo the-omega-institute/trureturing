@@ -74,7 +74,7 @@ It supplies no unconditional lower bound for the Robin margin
 $\log\log n-e^{-\gamma}\sigma(n)/n$.
 
 Theorem 4, printed p.16, proves the converse implication from RH
-by combining this tail bound with Lemma 23, equation (25): **under RH**,
+by combining this tail bound with Lemma 23, equation (25). Applying the lemma to [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) gives,
 for every $n>5040$,
 
 $$
@@ -92,8 +92,7 @@ also records that its publisher PDF endpoint returned an access page.
 This 2022 input is distinct from the
 [unconditional envelope comparisons in Nicolas's 2025 manuscript](nicolas2025comparison.md).
 
-Thus the published equivalence proof uses an RH-conditional margin;
-the small truncation tail cannot be used to remove that premise.
+The margin in the published equivalence proof follows from [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) via Lemma 23. The small truncation tail is a separate input.
 Theorem 4 uses Lemma 21, while the separate superabundance conclusion
 in Theorem 3 also uses Lemma 22 and its finite check (L.6).
 The author's finite checks and supporting analytic estimates remain

@@ -5,9 +5,10 @@ year: 2026
 title: Unimodality of q-Fibonomial coefficients for small cases
 doi: null
 url: https://arxiv.org/html/2605.12822v1
-claim: Conjecture 5.4 asserts necessity of its divisibility-or-floor-bound condition when k is at most three or r is at most three.
+claim: The k ≤ 3 branch of Conjecture 5.4 asserts that for r ≥ 2, 1 ≤ k ≤ 3, and positive lengths a₁,…,aₖ,b, unimodality of [a₁]q⋯[aₖ]q[b]qʳ forces r to divide some aᵢ or b ≤ 1 + ∑ᵢ⌊aᵢ/r⌋.
 strata_touched:
   - D5/S0/Certificates/Polynomials/QProductNecessityRefutation
+  - D5/S3/Combinatorics/Polynomials/QProductSmallNecessity
 license: citation-only
 triage: anchor
 ---

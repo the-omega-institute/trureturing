@@ -8,7 +8,7 @@ internal sealed class SignedOmittedSpectrumDocument : IScribeDocumentDefinition
         "Signed sums over omitted root degrees",
         H("Frequency cutoff in the actual zero-occurrence sum"),
         Blocks(
-            Paragraph(Text("Fix q=m+1 and the omitted degrees 2n≥q. After extracting "
+            Paragraph(Text("By the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, every actual zero in the root spectrum has real part one half, so its oscillatory phase is determined by its ordinate. Fix q=m+1 and the omitted degrees 2n≥q. After extracting "
                 + "exp(−(1/2−1/q)u), the normalized mode has envelope exp(−u/q+u/(2n)), "
                 + "root coefficient −n/(ρ(n−ρ)), and phase exp(i Im(ρ)u/n).")),
             Paragraph(Text("For each low occurrence, apply finite complex Abel summation in "

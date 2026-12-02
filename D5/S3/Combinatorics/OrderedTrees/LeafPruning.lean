@@ -6,13 +6,10 @@
    utility: none
    digest: Original-leaf pruning preserves child order and reduces vertex height by one. -/
 
-import OmegaBuild.Commands
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Set.Card
 import Mathlib.Combinatorics.Enumerative.Catalan.Tree
 import Lean.Elab.Tactic.Omega
-
-compile_only_with_mathlib
 
 /-! Ordered child-list shapes, their exact finite size fibers, and simultaneous leaf pruning. -/
 

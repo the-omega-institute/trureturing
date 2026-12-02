@@ -20,7 +20,7 @@ For each finite subset of the inclusive tail, integrate the indicator of g(i)<u 
 
 This is a repository inference by classical partial summation, without a novelty claim. The existing logarithmic count proof in LogarithmicPhaseStiffness covers the special square and cube tails; its theorem-local helper does not supply this general weighted power-density estimate. Unit-window and actual fourth-moment estimates likewise have different hypotheses and scope.
 
-Applying this theorem to a selected family of zeta zeros requires proving the stated raw weighted density bound for that same family. No Ingham or Guth-Maynard density input, weak-psi formula, favorable signed comparison, or RH conclusion is supplied here. The parent RH and unrestricted Robin goals remain unproved.
+Applying this theorem to a selected family of zeta zeros requires proving the stated raw weighted density bound for that same family. No Ingham or Guth-Maynard density input, weak-psi formula, favorable signed comparison, or RH conclusion is supplied here. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 ## References
 

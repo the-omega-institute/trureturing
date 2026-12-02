@@ -10,6 +10,8 @@ strata_touched:
   - D5/S3/Quantum/Information/MultiEntropyPositivityRefutation
   - D5/S3/Quantum/Information/MultiEntropy/CQReplicaCoarseGraining
   - D5/S3/Quantum/Information/MultiEntropy/TripartiteReplicaCoarseGraining
+  - D5/S3/Quantum/Information/MultiEntropy/TripartiteReplicaSaturation
+  - D5/S3/Quantum/Information/MultiEntropy/TripartiteReplicaStabilityRefutation
 license: citation-only
 triage: anchor
 ---
@@ -90,3 +92,48 @@ Priority beyond the reviewed sources remains undetermined.
 [Tasuki, §2.3](https://arxiv.org/html/2611.34715v1#S2.SS3) ·
 [Bourin and Lee](https://arxiv.org/abs/1911.10573v1) ·
 [Watrous](https://arxiv.org/abs/quant-ph/0411077v1)
+
+## Equality for all three mergers
+
+Section 1.2 asks whether tripartite coarse graining saturates exactly
+when the two merged parties have zero mutual information. For every
+normalized finite tripartite pure state and integer replica order
+$n\ge2$, equality in the original moment inequality is equivalent to
+factorization of the reduced density on the merged pair into its two
+marginals. The same condition characterizes equality in the
+absolute-moment bound. For finite states the product condition is
+equivalent to zero mutual information.
+
+Writing $G=VV^\dagger$, Schur triangularization bounds the trace of
+$(PG)^n$ by the power sum of the column norms through scalar Jensen.
+Equality forces the triangular matrix to be diagonal. Normality of
+$PG$ and uniqueness of the positive square root give $PG=GP$.
+The Gram entries are tensor powers of the merged marginal, so
+invariance under cycling the labels of one party forces factorization.
+Conversely, factorization gives commutation and $P^n=I$ gives the
+original moment equality. The argument permits singular marginal states.
+
+[Gadde et al., §1.2](https://arxiv.org/html/2308.16247v1#S1.SS2)
+
+## Dimension dependence of approximate saturation
+
+Fix an integer replica order $n\ge2$ and a mass $a\in(0,1)$.
+For the weighted GHZ state with mass $a$ on the first label and
+uniform remaining mass on $d+1$ labels, the two power sums used in
+the replica moments tend to $a^{n^2}$ and $a^n$. These values are
+positive lower bounds for the moments at every $d$. The Rényi
+coarse-graining difference tends to zero, while the trace norm from
+the merged marginal to the product of its two marginals tends to
+$2(1-a^2)$. Thus a dimension-independent modulus tending to zero
+cannot bound that distance by the Rényi difference, even when the
+moments stay bounded away from zero. The quantum mutual information
+of the merged marginal is the Shannon entropy of the label law,
+$-a\log a-(1-a)\log(1-a)+(1-a)\log(d+1)$, and diverges.
+
+The weighted GHZ power sums appear in the source. The growing
+flat-tail choice and the associated failure of uniform stability
+are derived here. The literature search found the weighted GHZ
+formulas and exact saturation results. Priority for the stability
+obstruction beyond the reviewed sources remains undetermined.
+
+[Gadde et al., §1.3.3, Eqs. (1.25)–(1.26)](https://arxiv.org/html/2308.16247v1#S1.SS3.SSS3)

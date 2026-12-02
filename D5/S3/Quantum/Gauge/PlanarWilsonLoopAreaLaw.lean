@@ -6,9 +6,8 @@
    utility: none
    digest: Exact planar Z₂ Wilson-loop area law on open cubical boxes. -/
 
-import OmegaBuild.Commands
 import D5.S3.StatisticalMechanics.ZTwoHighTemperatureExpansion
-import OmegaMath.Topology.CubicalBox
+import D5.S3.Topology.CubicalChains.CubicalBox
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -18,8 +17,6 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 The mod-two plaquette expansion and injectivity of the open planar boundary give
 the exact normalized Wilson-loop expectation for every real coupling.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -73,7 +70,7 @@ private theorem wilsonSpinSum_eq (M : Matrix P E (ZMod 2)) (β : ℝ) (c : E →
   rw [sum_sgn_mul_prod_one_add_eq M (fun _ => Real.tanh β) c, mul_assoc]
   simp only [surfaceSum, fillings, plaquetteSupport, Finset.prod_const]
 
-private theorem wilsonExpectation_eq_surfaceRatio (M : Matrix P E (ZMod 2)) (β : ℝ)
+theorem wilsonExpectation_eq_surfaceRatio (M : Matrix P E (ZMod 2)) (β : ℝ)
     (c : E → ZMod 2) :
     wilsonExpectation M β c = surfaceSum M (Real.tanh β) c / surfaceSum M (Real.tanh β) 0 := by
   have hzero := wilsonSpinSum_eq M β 0

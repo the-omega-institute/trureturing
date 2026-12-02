@@ -6,7 +6,6 @@
    utility: none
    digest: Dirac matrices, Weyl projections, Lorentz covariance and Majorana reality. -/
 
-import OmegaBuild.Commands
 import D5.S3.Geometry.Lorentz.SL2CLorentzCover4D
 import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.LinearAlgebra.Matrix.Trace
@@ -15,8 +14,6 @@ import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 
 /-! The chiral Clifford matrices use the time-positive metric of the Pauli cover.
 The finite matrix identities are checked over Gaussian integers before scalar extension. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

@@ -7,15 +7,12 @@
    digest: Least-row enumeration of the independence polynomial of the actual Ferrers graph. -/
 
 import D5.S3.StatisticalMechanics.HardCore.IndependentPartitionDeletion
-import OmegaBuild.Commands
 
 /-!
 # The Ferrers independence polynomial
 
 Count independent subsets by the least selected row or by the column-only case.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

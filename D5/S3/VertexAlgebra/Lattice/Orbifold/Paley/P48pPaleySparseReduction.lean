@@ -8,7 +8,6 @@
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.VertexAlgebra.Lattice.Orbifold.Paley.P48pPaleyTripleNormalization
-import OmegaBuild.Commands
 
 /-!
 # Anchoring sparse rows of the P48p Paley graph
@@ -18,8 +17,6 @@ support, complete it to a triple and rotate the seed triple to place the
 occupied directions at infinity or at infinity and zero. A global sign
 fixes the infinity coefficient and preserves both Hamming weights.
 -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 

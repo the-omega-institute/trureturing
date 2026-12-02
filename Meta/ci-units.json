@@ -30,10 +30,10 @@
     "!tools/scripts/agent/openproblem/README.md",
     "!tools/scripts/agent/openproblem/SCREENED-OUT*.md",
     "!tools/scripts/agent/prime_slabs/CPU.md",
-    "[omega]",
-    "src/*.lean",
-    "src/OmegaChecks/*.py",
-    "strict/*.lean",
+    "[omega-consumer]",
+    "src/D5Checks/*.py",
+    "!src/D5Checks/test_*.py",
+    "src/D5Checks/CompareLocalDecls.lean",
     "D5/*.lean",
     "Reg/*.lean",
     "Reg/lakefile.toml",
@@ -42,7 +42,32 @@
     "lakefile.toml",
     "lake-manifest.json",
     "lean-toolchain",
-    "Makefile"
+    ".github/workflows/ci-omega-batch.yml",
+    ".github/workflows/ci-omega-worker.yml",
+    ".github/actions/lean-compile-checkpoint/*",
+    ".github/scripts/omega-ci-workers.py",
+    ".github/scripts/omega-current-products.py",
+    ".github/scripts/compiler-release-coordinator.py",
+    ".github/actions/lean-cache-shards/action.yml",
+    ".github/actions/lean-cache-shards/run.mjs",
+    ".github/scripts/omega-consumer.py",
+    ".github/scripts/omega_consumer_dag.py",
+    ".github/scripts/omega-audit-results.py",
+    "Meta/omegamath-release.json",
+    ".github/scripts/verify-omegamath-release.py",
+    "Meta/detected-job-checkout/mise.toml",
+    "Meta/ci-compute-run/mise.toml",
+    "Meta/omega-audit-profile/mise.toml",
+    "Meta/omega-current-products/mise.toml",
+    "Meta/omega-compiler-publication/mise.toml",
+    "Meta/omega-audit-restore/mise.toml",
+    "Meta/omega-product-pack/mise.toml",
+    "Meta/omega-final-balance/mise.toml",
+    "Meta/omega-prepare-allowance/mise.toml",
+    "Meta/omega-result-collection/mise.toml",
+    "Meta/omega-worker-charge/mise.toml",
+    "Meta/omega-worker-seal/mise.toml",
+    "Meta/omegamath-verifier/mise.toml"
   ],
   "current": {
     "report_paths": "*\n",
@@ -63,11 +88,11 @@
       "command": "make filemap-conform",
       "cache-dependency-path": "tools/StrataLint.FileMap/packages.lock.json\ntools/StrataLint.Configuration/packages.lock.json\ntools/StrataLint.Engine/packages.lock.json\ntools/StrataLint.Engineering/packages.lock.json\ntools/StrataLint.Runtime/packages.lock.json\ntools/Trureturing.Truth/packages.lock.json\n"
     },
-    "omega": {
+    "omega-consumer": {
       "dotnet": false,
       "lean": "build",
       "project": "",
-      "command": "python3 src/OmegaChecks/check.py",
+      "command": "python3 -B .github/scripts/omega-consumer.py",
       "cache-dependency-path": ""
     }
   }

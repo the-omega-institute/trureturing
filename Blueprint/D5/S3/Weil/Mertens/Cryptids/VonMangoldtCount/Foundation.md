@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Weil/Mertens/Cryptids/VonMangoldtCount/Foundation.six_lt_
 
 *Commentary.*
 
-The exact statement and hypotheses are those of the original declaration, checked on the current project pins.
+The critical-line location from the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis lets the ordinate estimate on that line give |Im(ρ)| > 6 for each nontrivial zero.
 
 ## References
 

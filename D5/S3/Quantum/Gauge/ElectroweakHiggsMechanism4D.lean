@@ -6,7 +6,6 @@
    utility: none
    digest: Exact electroweak vacuum stabilizer, gauge mass rotation, custodial rho, and Higgs fluctuation spectrum. -/
 
-import OmegaBuild.Commands
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Complex.Basic
@@ -20,8 +19,6 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

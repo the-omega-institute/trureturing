@@ -11,11 +11,8 @@ import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.NumberTheory.Modular
 import Mathlib.Analysis.Complex.Isometry
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import OmegaBuild.Commands
 
 /-! # Unit-area planar theta series in real coordinates -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option maxHeartbeats 800000

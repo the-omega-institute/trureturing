@@ -14,7 +14,7 @@ $$RH \Rightarrow \left(\forall d \in \mathbb{R},\; \left(0 \le d \land d \le \fr
 
 *Commentary.*
 
-RH denotes Mathlib RiemannHypothesis. The window discrepancy is the integral of max(−primeTail(x),0)/sqrt(x) on [a,B] minus 2 log(B/a). The tail primeTail(x) integrates (θ(t)−t)/t² over t>x, where θ(t) sums log p over primes p≤t.
+The window estimate takes its RH argument from the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis, which puts every nontrivial zero in the spectral primitives on the critical line. The window discrepancy is the integral of max(−primeTail(x),0)/sqrt(x) on [a,B] minus 2 log(B/a). The tail primeTail(x) integrates (θ(t)−t)/t² over t>x, where θ(t) sums log p over primes p≤t.
 
 The zero series use all actual nontrivial zero occurrences, each repeated according to its analytic multiplicity. The ordinary primitive P(x) is the real part of the sum of exp(i Im(ρ) log x)/(ρ(1−ρ)i Im(ρ)). The degree-n root primitive Pₙ(x) is the real part of the sum of 2n² x^(ρ/n−1/2)/(ρ(n−ρ)(n−2ρ)), for x>0.
 

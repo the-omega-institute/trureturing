@@ -11,14 +11,11 @@ import D5.S3.Quantum.QuantumChannels.PositiveFilterTransposeRefutation
 import D5.S3.Quantum.Entanglement.AbsolutePPT.Bipartite
 import D5.S3.Quantum.Matrix.SpectralPower
 import D5.S3.Quantum.Matrix.AbedNikolaevaNovikovAFDensityBound
-import OmegaBuild.Commands
 
 /-! Exact three-copy discrimination for the active qubit of the Wu Gibbs rotation.
 The Dicke subspace and two alternating-pair subspaces give the positive and negative
 parts of the density difference. The fixed-cut comparison is with the numerical
 PPT comparison in Conlon et al., arXiv:2408.06678. -/
-
-compile_only_with_mathlib
 
 set_option autoImplicit false
 set_option Elab.async false

@@ -11,11 +11,11 @@ import D5.S3.Quantum.Analysis.NullConeGravity.CCRFockWeyl
 import D5.S3.Quantum.Analysis.NullConeGravity.CCRSqueezeInfinite
 import D5.S3.Quantum.Analysis.NullConeGravity.CCRWeylState
 import D5.S3.Quantum.Algebra.StateApproximation.IrreducibleBoundedLift
-import OmegaMath.Analysis.ConjugateDifferentiable
-import OmegaMath.OperatorAlgebra.UnitaryIntertwining
-import OmegaMath.Analysis.PlanarGaussian
-import OmegaMath.Analysis.HilbertBasisFiniteModes
-import OmegaMath.Analysis.SquareSummableProjection
+import D5.S3.Analysis.ConjugateDifferentiable
+import D5.S3.OperatorAlgebra.UnitaryIntertwining
+import D5.S3.Analysis.PlanarGaussian
+import D5.S3.Analysis.HilbertBasisFiniteModes
+import D5.S3.Analysis.SquareSummableProjection
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
@@ -46,59 +46,6 @@ local notation "Fock" => BosonFock I
 /-- The Weyl displacement as a bounded complex-linear endomorphism. -/
 def weylMap (b : HilbertBasis I ℂ H) (z : H) : Fock →L[ℂ] Fock :=
   (fockWeyl b z).toLinearIsometry.toContinuousLinearMap
-
-/-- Pairing with a coherent vector is entire along every affine complex line. -/
-private theorem exponential_pairing_analytic (b : HilbertBasis I ℂ H) (v : BosonFock I)
-    (x y : H) : AnalyticOnNhd ℂ (fun c : ℂ => ⟪v, fockExponential b (x + c • y)⟫_ℂ) univ := by
-  classical
-  apply (Complex.analyticOnNhd_iff_differentiableOn isOpen_univ).2
-  apply Differentiable.differentiableOn
-  intro z
-  let R := ‖z‖ + 1
-  let B := ‖x‖ + R * ‖y‖
-  let C := Real.exp (B ^ 2 / 2)
-  have hC : 0 < C := Real.exp_pos _
-  let vFin (s : Finset (Occupation I)) : BosonFock I := ∑ α ∈ s, lp.single 2 α (v α)
-  let f (s : Finset (Occupation I)) (c : ℂ) := ⟪vFin s, fockExponential b (x + c • y)⟫_ℂ
-  have hf (s : Finset (Occupation I)) : Differentiable ℂ (f s) := by
-    simp only [f, vFin, sum_inner, lp.inner_single_left, fockExponential_apply, RCLike.inner_apply]
-    refine Differentiable.fun_sum fun α _ => Differentiable.mul ?_ (differentiable_const _)
-    refine Differentiable.fun_finsetProd fun i _ => ?_
-    have he (c : ℂ) : b.repr (x + c • y) i = b.repr x i + c * b.repr y i := by
-      rw [map_add, map_smul]
-      rfl
-    simp_rw [he]
-    fun_prop
-  have hv : Tendsto vFin atTop (𝓝 v) := lp.hasSum_single ENNReal.ofNat_ne_top v
-  have hU : TendstoUniformlyOn f (fun c => ⟪v, fockExponential b (x + c • y)⟫_ℂ)
-      atTop (Metric.ball 0 R) := by
-    rw [Metric.tendstoUniformlyOn_iff]
-    intro ε hε
-    filter_upwards [Metric.tendsto_nhds.mp hv (ε / C) (div_pos hε hC)] with s hs c hc
-    have hc' : ‖c‖ ≤ R := (mem_ball_zero_iff.mp hc).le
-    have hB : ‖x + c • y‖ ≤ B := by
-      refine (norm_add_le _ _).trans ?_
-      rw [norm_smul]
-      exact add_le_add_right (mul_le_mul_of_nonneg_right hc' (norm_nonneg y)) _
-    have hnorm : ‖fockExponential b (x + c • y)‖ ≤ C := by
-      have hsq : ‖fockExponential b (x + c • y)‖ ^ 2 ≤ C ^ 2 := by
-        rw [fockExponential_norm_sq, show C ^ 2 = Real.exp (B ^ 2) by
-          simp only [C, pow_two, ← Real.exp_add]
-          congr 1
-          ring]
-        exact Real.exp_le_exp.mpr (pow_le_pow_left₀ (norm_nonneg _) hB 2)
-      nlinarith [norm_nonneg (fockExponential b (x + c • y))]
-    change dist ⟪v, fockExponential b (x + c • y)⟫_ℂ
-      ⟪vFin s, fockExponential b (x + c • y)⟫_ℂ < ε
-    rw [dist_eq_norm, ← inner_sub_left]
-    refine (norm_inner_le_norm _ _).trans_lt ?_
-    calc
-      ‖v - vFin s‖ * ‖fockExponential b (x + c • y)‖ ≤ ‖v - vFin s‖ * C :=
-        mul_le_mul_of_nonneg_left hnorm (norm_nonneg _)
-      _ < ε := (lt_div_iff₀ hC).mp (by rwa [dist_eq_norm, norm_sub_rev] at hs)
-  refine (hU.tendstoLocallyUniformlyOn.differentiableOn
-    (Eventually.of_forall fun s => (hf s).differentiableOn) Metric.isOpen_ball).differentiableAt ?_
-  exact Metric.isOpen_ball.mem_nhds (mem_ball_zero_iff.mpr (by dsimp [R]; linarith))
 
 private theorem coherent_commuting_kernel (b : HilbertBasis I ℂ H) (T : Fock →L[ℂ] Fock)
     (hcomm : ∀ z x, T (fockWeyl b z x) = fockWeyl b z (T x)) (v z : H) :
