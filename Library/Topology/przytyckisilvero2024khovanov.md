@@ -149,6 +149,27 @@ The global two-cone exact sequence then forces free homology.
 
 [Proofs, exact wheel certificate and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7337237989)
 
+## Stable sphere decompositions across adjacent separators
+
+If every proper induced subgraph has an independence complex
+whose reduced suspension spectrum is a finite wedge of sphere
+spectra, an adjacent two-vertex separator gives the same
+conclusion for the full graph.
+
+The local double-cone sequences stably lift a pair of link
+classes with the same image to two stable maps whose composites
+into the local base agree. Smashing the two local pairs produces
+the common-image generators for the global join. The local
+single-cone sequences lift the separate link kernels. Together with
+the global base, these lifts give a basis of integral homology
+represented by stable spheres. Stable Hurewicz detects the
+bounded-below cofiber of the resulting homology equivalence.
+
+This excludes adjacent separators in any minimum-order stable
+counterexample in a hereditary class. The ordinary homotopy
+assertion in Conjecture 5.8 remains open.
+[Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7337633389)
+
 ## Stable criterion for once-subdivided graphs
 
 For a finite simple graph with at least five vertices and an
