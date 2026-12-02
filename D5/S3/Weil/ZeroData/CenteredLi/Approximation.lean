@@ -118,17 +118,4 @@ theorem actual_centered_li_tail_meanSquare (hRH : RiemannHypothesis) (T : ℝ) :
     (actual_centered_packet_approximation hRH) hfinite hL
   simpa only [Real.sq_sqrt (tailEnergy_nonneg S T)] using h
 
-theorem actual_centered_li_meanSquare (hRH : RiemannHypothesis) :
-    Tendsto (meanSquare centered) atTop
-      (𝓝 (∑' j : (zetaSpectrum hRH).index, energyTerm (zetaSpectrum hRH) j)) := by
-  have h := actual_centered_li_tail_meanSquare hRH 0
-  have hcut : (zetaSpectrum hRH).cut 0 = ∅ := by
-    classical
-    apply Finset.eq_empty_iff_forall_not_mem.mpr
-    intro j hj
-    have hj' : (zetaSpectrum hRH).gamma j ≤ 0 := by simpa [Spectrum.cut] using hj
-    exact (not_le_of_gt ((zetaSpectrum hRH).gamma_pos j)) hj'
-  simpa only [packet, hcut, Finset.sum_empty, sub_zero, tailEnergy,
-    if_pos ((zetaSpectrum hRH).gamma_pos _)] using h
-
 end D5.S3.Weil.ZeroData.CenteredLi

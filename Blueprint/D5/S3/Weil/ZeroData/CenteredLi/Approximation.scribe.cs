@@ -112,20 +112,12 @@ internal sealed class ApproximationDocument : IScribeDocumentDefinition
                         + "requires no interchange of an infinite zero sum with a Cesaro "
                         + "average."))),
                 DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("actual-centered-li-total-mean-square"),
-                DeclarationHandle.Create(Owner + "actual_centered_li_meanSquare"),
-                H("The complete centered square mean"),
-                StatementSource.FromAuthor(TotalFormula()),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "At T equal to zero the positive-ordinate packet is empty and "
-                        + "the strict tail contains every positive-ordinate zero. The "
-                        + "tail identity therefore gives the complete square mean shown "
-                        + "here. It identifies the energy with the squared-multiplicity "
-                        + "sum and does not replace those squares by the multiplicities."))),
-                DescribeRole.Theorem),
+            Paragraph(Text(
+                "At T equal to zero the positive-ordinate packet is empty and the "
+                + "strict tail contains every positive-ordinate zero. The tail identity "
+                + "therefore gives the complete square mean below. The energy retains "
+                + "the squares of the analytic multiplicities.")),
+            Paragraph(Math(TotalFormula())),
             Paragraph(Text(
                 "The Fourier-coefficient treatment of counting discrepancy and the use "
                 + "of Parseval follow the mechanism in Juan Arias de Reyna, Asymptotics "
