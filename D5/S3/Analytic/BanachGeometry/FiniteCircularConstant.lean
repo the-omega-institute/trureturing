@@ -249,8 +249,8 @@ theorem extremal_quotient {m n : ℕ} (hm : 2 ≤ m) (hn : 0 < n) :
   field_simp
   ring
 
-/-- The exact value in the range of Li–Zhao–Li, §11(4). -/
-theorem circularConstant_eq {m n : ℕ} (hm : 2 ≤ m) (hn : 0 < n) (_hnm : n < m) :
+/-- The exact value for at least two phases in any positive dimension. -/
+theorem circularConstant_eq {m n : ℕ} (hm : 2 ≤ m) (hn : 0 < n) :
     circularConstant m n =
       1 + ((↑(n - m % n) : ℝ) * Real.sin ((m / n : ℕ) * (Real.pi / m)) +
         ((m % n : ℕ) : ℝ) * Real.sin ((↑(m / n + 1 : ℕ) : ℝ) * (Real.pi / m))) /

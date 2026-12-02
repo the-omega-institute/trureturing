@@ -14,7 +14,7 @@ internal sealed class FiniteCircularConstantDocument : IScribeDocumentDefinition
         "A quotient–remainder formula gives the exact finite circular von Neumann–Jordan constant, with an explicit attaining pair.",
         H("Finite circular von Neumann–Jordan constants on complex sup-norm spaces"),
         Blocks(
-            Paragraph(Text("Li, Zhao and Li ask for the finite upper constant when the complex sup-norm dimension is less than the phase count in arXiv:2611.29266v1, §11(4). Take m ≥ 2 and 1 ≤ n < m. The norm on ℂⁿ is the maximum coordinate modulus, and ωₘ = exp(2πi/m).")),
+            Paragraph(Text("Li, Zhao and Li ask for the finite upper constant when the complex sup-norm dimension is less than the phase count in arXiv:2611.29266v1, §11(4). The formula below holds for m ≥ 2 and n ≥ 1. The norm on ℂⁿ is the maximum coordinate modulus, and ωₘ = exp(2πi/m).")),
             Entry("finite-phase-quotient", "quotient", "Finite phase quotient", Quotient(),
                 "Equation (3.1) averages the squared norms over every phase k from 0 through m − 1. Its denominator is the sum of the two squared input norms. The constant is the supremum of the quotient over pairs other than (0,0).",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
@@ -29,8 +29,8 @@ internal sealed class FiniteCircularConstantDocument : IScribeDocumentDefinition
                         Open, F.Id("q"), Plus, D(1), Close), F.Id("m"))),
                 "For m ≥ 2 and n ≥ 1, the phase blocks with starts aⱼ and sizes sⱼ cover all phases. For g(s) = sin(sπ/m)/sin(π/m), the contribution of coordinate j on its own block is 2sⱼ + 2g(sⱼ). The sup norm is at least that coordinate modulus at each phase, so the sum reaches the universal upper bound.",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
-            Entry("exact-finite-constant", "circularConstant_eq", "Exact constant for 1 ≤ n < m", Exact(),
-                "Let q and r be the natural quotient and remainder of m divided by n. For each input pair, assign every phase to a coordinate attaining its sup norm. The root sum on each part is bounded by the sine profile of its size. The discrete balancing inequality bounds the sum of these profiles, and 2‖x‖∞‖y‖∞ ≤ ‖x‖∞² + ‖y‖∞² gives the quotient bound. The explicit unit pair attains it, so the value is the supremum. At n = 1 the formula gives 1.",
+            Entry("exact-finite-constant", "circularConstant_eq", "Exact constant for m ≥ 2 and n ≥ 1", Exact(),
+                "Let q and r be the natural quotient and remainder of m divided by n. For each input pair, assign every phase to a coordinate attaining its sup norm. The root sum on each part is bounded by the sine profile of its size. The discrete balancing inequality bounds the sum of these profiles, and 2‖x‖∞‖y‖∞ ≤ ‖x‖∞² + ‖y‖∞² gives the quotient bound. The explicit unit pair attains it, so the value is the supremum. Specializing to n < m answers §11(4). At n = 1 the formula gives 1. At n = m, q = 1 and r = 0. At n > m, q = 0 and r = m. In both cases n ≥ m the numerator of the fraction is m sin(π/m), so the value agrees with the known constant 2.",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("li-zhao-li-2026-finite-circular-constant"),

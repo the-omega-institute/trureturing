@@ -48,7 +48,7 @@ A pair with a larger quotient, or a strict shortfall of the displayed pair, woul
 
 ## Evidence
 
-The exact formula, attained by the pair above, is
+For every pair of integers $m\ge2$ and $n\ge1$, the exact formula, attained by the pair above, is
 
 $$
 C_{\mathrm{NJ}}^{[m]}(\ell_\infty^n)=
@@ -59,9 +59,11 @@ The formal carrier is $\mathrm{Fin}(n)\to\mathbb C$ with Mathlib's finite produc
 
 ## Triage
 
-**Proved.** The formula covers the full region in §11(4). The phase-block inequality controls each coordinate, while discrete concavity gives the optimal allocation of block sizes. The explicit pair attains the bound with this allocation.
+**Proved.** Specializing the formula to $n<m$ answers §11(4). The phase-block inequality controls each coordinate, while discrete concavity gives the optimal allocation of block sizes. The explicit pair attains the bound with this allocation.
 
 **Proved, one-coordinate endpoint.** At $n=1$ the formula gives $1$ since $q=m$, $r=0$ and $\sin\pi=0$.
+
+**Proved, known range.** For $n=m$, $(q,r)=(1,0)$. For $n>m$, $(q,r)=(0,m)$. In both cases the sine numerator is $m\sin(\pi/m)$, so the formula gives the known value $2$. The triangle-inequality bound in the proof of Theorem 3.2 is attained in this range by assigning one coordinate to each phase. [Theorem 3.2](https://arxiv.org/pdf/2611.29266v1#page=7) · [Statement amendment](https://github.com/the-omega-institute/trureturing/issues/38105#issuecomment-7335166651)
 
 ## ASSUMED-UNVERIFIED
 
