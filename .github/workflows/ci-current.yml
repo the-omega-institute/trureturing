@@ -440,7 +440,9 @@ jobs:
         run: python3 tools/scripts/workflow/ci_checks.py current lean-plan --scope-file "$RUNNER_TEMP/current-lean-plan.json"
       - id: keys
         if: ${{ !cancelled() && steps.lean_plan.outputs.needs_lean == 'true' }}
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
