@@ -37,8 +37,9 @@ private theorem dependence : ObservationalDependence signature actual := by
 private theorem witness_modulus_prime : Nat.Prime 10007 := by norm_num
 
 private theorem exists_witness_character : ∃ χ : DirichletCharacter ℂ 10007, χ ≠ 1 := by
+  letI : Fact (2 < 10007) := ⟨by omega⟩
   obtain ⟨χ, hχ⟩ := DirichletCharacter.exists_apply_ne_one_of_hasEnoughRootsOfUnity ℂ
-    (show (-1 : ZMod 10007) ≠ 1 by norm_num)
+    (ZMod.neg_one_ne_one (n := 10007))
   refine ⟨χ, ?_⟩
   rintro rfl
   exact hχ (MulChar.one_apply_coe (-1 : (ZMod 10007)ˣ))
