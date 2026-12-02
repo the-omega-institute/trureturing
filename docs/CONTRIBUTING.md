@@ -328,6 +328,44 @@ cd ../trureturing-SESSION-ID
 ```
 
 This creates `lane/governance/first-docs` and restores the locked .NET dependencies.
+The pinned `chrono-worktree` program reports the selected worktree in its `path` field.
+With `DEST`, selection is limited to that path. Without `DEST`, a compatible
+registered worktree can be selected elsewhere. A matching task branch can
+resume with existing changes. Reassigning a different branch requires a clean
+tree and the HEAD-age or stale-marker condition from §6.1. Set
+`WORKTREE_ALLOCATOR=legacy` on the same Make command to use the previous allocator.
+
+Run `make worktree-checkpoint MESSAGE=/path/to/message` in the checkout to
+commit the current changes. Run `make worktree-publish HEAD=<task-branch>`
+to publish the selected local commit and confirm the remote branch retains it.
+After joining the task's writers, use
+`make worktree-finalize HEAD=<task-branch> WRITERS_JOINED=1` to checkpoint
+and publish together. `make worktree-return` and `make worktree-stale` mark the
+linked checkout's current HEAD for reuse. These commands accept
+`WORKTREE_PROTOCOL=legacy` to select the previous implementation.
+
+Use `make worktree-remove NAMES="DIR1 DIR2"` for exact registered directory names.
+Use `make worktree-clean` for linked checkouts whose HEAD commit is over six hours old.
+Both commands retain dirty checkouts, active leases and unfinished Git operations.
+Files ignored under `tools/` and `build/` are saved with their original bytes and
+Git executable bit before removal. Use the reported `retained_ignored_repository`
+and `retained_ignored_ref` to recover a file with
+`git -C "$repository" show "$ref:$path" > "$destination"`.
+Native Git removal has a 1,800-second deadline. After a partial native removal,
+repeat the named command. Its recovery directory contains the remaining working
+files and checkout metadata. The failure receipt includes any saved ignored-file ref.
+Other ignored files keep the checkout in place. Both commands accept
+`WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
+
+Install or refresh this clone's worker with `make -C tools worktree-maintenance-install`.
+The release supplies macOS arm64 and Linux x86-64 workers. The installer
+verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
+`worktree-maintenance-notify` queues a request, `worktree-maintenance-status`
+shows the installed provider and last result, and `worktree-maintenance-run`
+runs one sweep. To restore the previous worker use
+`make -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
+Remove the service with `make -C tools worktree-maintenance-uninstall`.
+
 To reuse this worktree for the next independent task, finish delivery of the
 previous change and confirm the tree is clean, with no undelivered commits or
 unfinished Git operations. If the tree is compatible, fetch upstream `dev` again
