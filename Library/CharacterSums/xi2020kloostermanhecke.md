@@ -60,3 +60,41 @@ all-integer conjecture remains open.
 [Fouvry–Kowalski–Michel, §10.3](https://arxiv.org/abs/1207.0617)
 [Gelbart–Jacquet, adjoint lift](https://www.numdam.org/item/ASENS_1978_4_11_4_471_0/)
 [Complete proofs and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1217)
+
+## A quadratic large sieve for the all-integer reduction
+
+Write \(n=dm\), where \(d\) collects the full two-part and
+repeated odd prime powers, and \(m\) is odd and squarefree.
+The Weil and Rankin–Selberg bounds permit \(d\) to be cut at
+a power of \(\log X\). For each retained \(d\), an exact
+periodized smooth representative sum writes the factor at
+\(m\) as a sum of quadratic symbols \(\bigl(\frac{t^2-4}{m}\bigr)\).
+Additive reciprocity leaves a smooth phase and a bounded
+weight on the reduced classes of \(m\bmod d\).
+
+Write \(t^2-4=D_t r_t^2\) for \(t\ge3\), with \(D_t\) the
+positive fundamental discriminant. For the smoothed inner
+\(m\)-sum \(A_t\) on \(m\asymp Y\), normalized by \(m^{-1/2}\),
+the sum of \(|A_t|^2\) over \(D_t\le H\) and \(t\ll Y\)
+is \(\ll (H+Y)Y^\varepsilon\), with a factor
+\(B_d^2\varphi(d)\) for reduced residue-class weights bounded
+by \(B_d\). Möbius inversion retains the coprimality with
+\(r_t\). Pell units bound repetitions of a fundamental
+discriminant and Heath–Brown's quadratic large sieve applies
+to the remaining squarefree coefficients.
+
+This gives a power saving for short traces
+\(t\le Y^{2/3-\delta}\). On \(t\asymp Y\), discriminants
+\(D_t\le Y^{10/9}\) contribute
+\(\ll B_d\sqrt{\varphi(d)}Y^{5/6+\varepsilon}\).
+More generally, the terms with \(D_t\le H\) contribute
+\(\ll B_d\sqrt{\varphi(d)}Y^\varepsilon(H^{3/4}+Y^{5/6})\),
+which saves a power for \(H\le Y^{4/3-\eta}\).
+The proof allows the sharp original modulus cutoff.
+A positive proportion of the long traces have
+\(r_t=1\) and \(D_t\asymp Y^2\). Cancellation across that
+high-conductor family with the actual CRT weights is still
+needed for the full mixed sum.
+
+[Heath–Brown, Corollary 1](https://doi.org/10.4064/aa-72-3-235-275)
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1217#issuecomment-7335520612)

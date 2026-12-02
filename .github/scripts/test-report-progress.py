@@ -66,6 +66,46 @@ class ProgressTest(unittest.TestCase):
         self.enterContext(patch("lean_module_remote.publisher"))
         self.remote = self.make_remote(kind="report")
 
+    def test_inherited_compiler_receipt_retries_only_the_release_tag_get(self):
+        remote = checkpoints.ReportCompilerInputs(self.root)
+        tag = remote.version("a"*40)
+        path = "releases/tags/" + tag
+        row = {"version": tag, "asset": "compiled.tar.gz", "bytes": 35, "sha256": "b"*64}
+        release = dict(id=91, tag_name=tag, draft=False, assets=[
+            dict(name=row["asset"], size=35, digest="sha256:" + row["sha256"], state="uploaded")])
+        failure = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr='HTTP 502: {"message":"Server Error"}')
+        with (patch.object(remote.http, "api", side_effect=[failure, release]) as api,
+              patch.object(checkpoints.time, "sleep") as sleep):
+            self.assertEqual(remote.confirmed({"group": row}), {"group": row})
+            self.assertEqual(remote.confirmed({"group": row}), {"group": row})
+        self.assertEqual([call.args for call in api.call_args_list], [(path,), (path,)])
+        self.assertTrue(all(call.kwargs["method"] == "GET" for call in api.call_args_list))
+        sleep.assert_called_once_with(1)
+
+    def test_release_tag_metadata_retries_are_bounded_and_preserve_errors(self):
+        tag = "releases/tags/lean-modules-" + "a"*40
+        for path, method, status, count in ((tag, "GET", 503, 4), (tag, "GET", 404, 1),
+                                            (tag, "GET", 403, 1), (tag, "GET", 429, 1),
+                                            (tag, "POST", 502, 1), ("releases", "POST", 502, 1),
+                                            ("actions/caches", "GET", 502, 1)):
+            with self.subTest(path=path, method=method, status=status):
+                remote = checkpoints.ReportCompilerInputs(self.root)
+                failure = progress.host.GitHubCommandError(1, ["GitHub", method], stderr=f"HTTP {status}: unavailable")
+                with (patch.object(remote.http, "api", side_effect=failure) as api,
+                      patch.object(checkpoints.time, "sleep") as sleep,
+                      self.assertRaises(progress.host.GitHubCommandError) as raised):
+                    remote.api(path, method)
+                self.assertIs(raised.exception, failure)
+                self.assertEqual(api.call_count, count)
+                self.assertEqual([c.args[0] for c in sleep.call_args_list], [1, 2, 4][:count-1])
+        remote = checkpoints.ReportRemote(self.root, deadline=checkpoints.time.monotonic()+0.3)
+        failure = progress.host.GitHubCommandError(1, ["GitHub", "GET"], stderr="HTTP 504: unavailable")
+        with (patch.object(remote.http, "api", side_effect=failure) as api, patch.object(checkpoints.time, "sleep") as sleep,
+              self.assertRaises(progress.host.GitHubCommandError)):
+            remote.api(tag)
+        api.assert_called_once()
+        sleep.assert_not_called()
+
     def make_remote(self, *, kind, lane=None, lanes=1):
         remote = progress.Remote(self.root, kind=kind, lane=lane, lanes=lanes)
         remote.http = self.service
@@ -406,6 +446,7 @@ class ProgressTest(unittest.TestCase):
                 def build(root, batch, inputs):
                     if miss == "prebuilt" and "D5.B" in batch:
                         raise progress.PrebuiltMiss("Reg.Claim")
+                tracker = progress.ReportProgress(0, len(names), unit="modules")
                 with (patch.dict(progress.os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
                       patch.object(progress, "compiler_report_units", return_value=current_units),
                       patch.object(progress, "paired_rows", return_value=physical),
@@ -418,12 +459,32 @@ class ProgressTest(unittest.TestCase):
                       patch.object(progress.report_units, "save_units", return_value={"D5.A"}) as save,
                       patch.object(progress, "publish_groups", return_value={"D5.A"}) as publish):
                     self.assertEqual(progress.work_compiler_lane(
-                        self.root, layout, self.compiler, scope, self.remote, Mock(), Mock(),
+                        self.root, layout, self.compiler, scope, self.remote, Mock(), tracker,
                         self.modules, self.targets, available, physical, {}), "incomplete wave")
+                self.assertEqual((tracker.published, tracker.ready, tracker.cached_modules), (1, 0, 1))
                 save.assert_called_once()
                 self.assertEqual(save.call_args.args[-2:], (current_units, {"D5.A"}))
                 publish.assert_called_once()
                 self.assertEqual(publish.call_args.args[5], ["D5.A"])
+
+    def test_worker_counts_only_newly_published_members_of_a_recovered_shard(self):
+        names = {"D5.A", "D5.B"}
+        physical = {"D5": dict(members=sorted(names))}
+        layout = dict(source=self.source, mathlib=self.mathlib)
+        scope = dict(modules=sorted(names), owners=["D5"], unit_ids={}, read_units=[], previous=[])
+        for published in (set(), {"D5"}):
+            tracker = progress.ReportProgress(0, len(names), unit="modules")
+            with (self.subTest(published=published),
+                  patch.dict(progress.os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge"),
+                  patch.object(progress, "paired_rows", return_value=physical),
+                  patch.object(progress, "resume_local_reports", return_value=(names.copy(), set())),
+                  patch("restore_report_progress.verified_reports", return_value={"D5.A"}),
+                  patch.object(progress, "publish_groups", return_value=published)):
+                phase = progress.work_compiler_lane(self.root, layout, self.compiler, scope, self.remote,
+                                                    Mock(), tracker, self.modules, self.targets, {}, physical, {})
+                self.assertEqual(phase, "complete" if published else "incomplete wave")
+                self.assertEqual(tracker.recovered, 1)
+                self.assertEqual((tracker.published, tracker.ready), (2, 0) if published else (1, 1))
 
     def test_physical_migration_combines_exact_report_sources_and_only_complete_groups(self):
         targets = {n: {"report_inputs": [n]} for n in ("D5.A", "D5.B", "D5.C")}
