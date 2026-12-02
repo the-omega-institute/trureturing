@@ -118,26 +118,40 @@ private theorem matrix_entries_rotation
       mul_comm, mul_left_comm, mul_assoc]
 
 set_option maxHeartbeats 800000 in
--- Normalize both matrix products while retaining the source square parameter.
 private theorem matrix_entries_reflection
     (χ ψ : Multiplicative (ZMod (2 * n)) →* kˣ) (i : ZMod (2 * n))
     (X : Matrix (Fin 2) (Fin 2) k) :
     matrixEntries (half ψ) (actionMatrix χ (.xa i) * X * actionMatrix ψ (QuaternionGroup.xa i)⁻¹) =
       ((actionMatrix (χ / ψ) (.xa i)).mulVec (matrixEntries (half ψ) X).1,
         (actionMatrix (χ * ψ) (.xa i)).mulVec (matrixEntries (half ψ) X).2) := by
-  change matrixEntries (half ψ)
-    (actionMatrix χ (.xa i) * X * actionMatrix ψ (.xa ((n : ZMod (2 * n)) + i))) = _
-  have hψ := half_coe_inv ψ
-  have hm := half_coe_mul ψ
-  simp only [half] at hψ hm
+  have hinv : actionMatrix ψ (QuaternionGroup.xa i)⁻¹ =
+      !![0, (ψ (Multiplicative.ofAdd (-i)) : k);
+        (half ψ : k) * (ψ (Multiplicative.ofAdd i) : k), 0] := by
+    change actionMatrix ψ (.xa ((n : ZMod (2 * n)) + i)) = _
+    ext r c <;> fin_cases r <;> fin_cases c <;>
+      simp [actionMatrix, half, ofAdd_add, ofAdd_neg,
+        mul_comm, mul_left_comm, mul_assoc]
+    all_goals
+      calc
+        _ = ((ψ (Multiplicative.ofAdd (n : ZMod (2 * n))) : k) *
+            (ψ (Multiplicative.ofAdd (n : ZMod (2 * n))) : k)⁻¹) *
+              (ψ (Multiplicative.ofAdd i) : k)⁻¹ := by ring
+        _ = _ := by simp
+  rw [hinv]
+  have hsq : (ψ (Multiplicative.ofAdd (n : ZMod (2 * n))) : k) ^ 2 = 1 := by
+    simpa [half, pow_two] using half_coe_mul ψ (1 : k)
+  have hi := half_coe_inv ψ
+  simp only [half] at hi
   conv_lhs =>
     rw [Matrix.eta_fin_two X]
     simp only [actionMatrix, Matrix.mul_fin_two]
   apply Prod.ext <;> funext j <;> fin_cases j <;>
-    simp [matrixEntries, actionMatrix, half, Matrix.mul_fin_two, Matrix.mulVec, Matrix.vecMul,
-      dotProduct, Fin.sum_univ_two, ofAdd_add, ofAdd_neg, div_eq_mul_inv,
-      mul_comm, mul_left_comm, mul_assoc]
-  all_goals simp [hψ, hm, mul_comm, mul_left_comm, mul_assoc]
+    simp [matrixEntries, actionMatrix, Matrix.mulVec,
+      dotProduct, Fin.sum_univ_two, ofAdd_neg, div_eq_mul_inv, half]
+  all_goals try simp only [hi]
+  all_goals try ring_nf
+  all_goals try simp only [hsq, one_mul]
+  all_goals first | rfl | ring
 
 private theorem matrix_entries_intertwine
     (χ ψ : Multiplicative (ZMod (2 * n)) →* kˣ) (g : QuaternionGroup n)
