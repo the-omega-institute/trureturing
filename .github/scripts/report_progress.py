@@ -355,6 +355,38 @@ def assign_ready_wave(layout, targets, usable, cached, physical, published, work
     return lanes
 
 
+def group_published_unit_reads(lanes, units, published_owner):
+    """Share source shard downloads across equally sized, fully published units in this wave."""
+    lanes = [lane for lane in lanes if lane.get("units")]
+    if len(lanes) < 2 or not published_owner:
+        return
+    sources = {}
+    by_size = defaultdict(list)
+    for lane in lanes:
+        for key in lane["units"]:
+            members = units[key]["members"]
+            groups = {published_owner[n] for n in members if n in published_owner}
+            sources[key] = groups
+            if len(groups) == 1 and all(n in published_owner for n in members):
+                by_size[len(members)].append(key)
+
+    # Exchange only already published units. Each lane retains its cold units and module budget.
+    replacement = {}
+    for keys in by_size.values():
+        ordered = sorted(keys, key=lambda key: (next(iter(sources[key])), key))
+        replacement.update(zip(keys, ordered))
+    before = [lane["units"] for lane in lanes]
+    after = [[replacement.get(key, key) for key in keys] for keys in before]
+
+    def downloads(batches):
+        return sum(len({group for key in keys for group in sources[key]}) for keys in batches)
+
+    if downloads(after) < downloads(before):
+        for lane, keys in zip(lanes, after):
+            lane["units"] = keys
+            lane["modules"] = sorted(n for key in keys for n in units[key]["members"])
+
+
 def wave_evidence(layout, targets, physical, remote, compiler_remote, *, unit_rows=None):
     from restore_report_progress import matching_groups, report_candidates
     keys = report_keys(targets)
@@ -468,6 +500,7 @@ def prepare(root, source, compiler_plan, workers, remote, parent_run, parent_att
                               restorable=restorable, shards_per_batch=shards_per_batch, units=units)
     owners = {n: key for key, u in units.items() for n in u["members"]}
     published_owner = {n: key for key in published for n in paired[key]["members"]}
+    group_published_unit_reads(lanes, units, published_owner)
     for lane in lanes:
         relevant = sorted({owners[n] for n in lane["modules"] if n in owners})
         lane["unit_ids"] = {key: units[key]["id"] for key in lane.get("units", [])}
@@ -1406,12 +1439,14 @@ def work_compiler_lane(root, layout, compiler_plan, scope, remote, compiler, pro
     saved = report_units.save_units(root, bridge, layout["source"], modules, writes, seeded, prepared_facts=prepared)
     progress.cached(len({n for key in saved for n in writes[key]["members"]} | cached))
     complete_groups = {key for key in members if members[key] <= recovered}
-    pending = sorted(key for key in members.keys() - complete_groups if members[key] <= seeded)
+    pending = {key: len(names - recovered) for key, names in members.items()
+               if key not in complete_groups and names <= seeded}
+    progress.inventory(ready=sum(pending.values()))
     if pending:
-        published = publish_groups(root, modules, targets, remote, plan, pending, {}, base, ready_reports=seeded)
+        published = publish_groups(root, modules, targets, remote, plan, sorted(pending), {}, base, ready_reports=seeded)
         complete_groups.update(published)
         for key in published:
-            progress.settled(conflict=False, count=len(members[key]))
+            progress.settled(conflict=False, count=pending[key])
     assigned = scope["unit_ids"].keys()
     print(f"Report worker confirmed {len(saved)}/{len(assigned)} compiler units and "
           f"{len(complete_groups)}/{len(scope['owners'])} physical Report shards.", flush=True)
@@ -1557,7 +1592,7 @@ def run_lane(root, layout, compiler_plan, groups, parent_run, parent_attempt, re
     check_layout(layout, compiler_plan, targets)
     version = remote.version(layout["source"])
     canonical = layout.get("layout_kind") == "compiler-owners"
-    if remote.publication_layout(version, OWNER_LAYOUT if canonical else LAYOUT) != layout:
+    if not remote.matches_publication_layout(version, OWNER_LAYOUT if canonical else LAYOUT, layout):
         raise ValueError("worker layout differs from the primary report Release")
     if canonical:
         return run_owner_lane(root, layout, compiler_plan, groups, (parent_run, parent_attempt), remote,

@@ -104,13 +104,20 @@ jobs:
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
 
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: steps.checkout-publish.outcome == 'success'
+        with:
+          version: 2026.11.12
+          working_directory: Meta/selected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - name: Validate candidate and strip checkout remote
         if: steps.checkout-publish.outcome == 'success'
-        env:
-          CI_HIT_PATHS: '*'
-          CI_PUSH_BEFORE: ${{ github.event.before }}
         shell: bash
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" '' >> "$GITHUB_OUTPUT"
 
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
