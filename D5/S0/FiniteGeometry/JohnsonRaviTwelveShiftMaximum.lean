@@ -39,47 +39,11 @@ private def transverseDeficit (r : ZMod 27) : ℕ :=
 private def horizontalDeficitNine (m : ℕ) : ℕ :=
   max (deficitNine (m : ZMod 9)) (independentTripleDeficit (m : ZMod 27))
 
-private theorem twelve_deficit_subadditive (a b : ZMod 27) :
-    twelveDeficit (a + b) ≤ twelveDeficit a + twelveDeficit b := by
-  revert a b
-  decide +kernel
-
-private theorem transverse_deficit_subadditive (a b : ZMod 27) :
-    transverseDeficit (a + b) ≤ transverseDeficit a + transverseDeficit b := by
-  revert a b
-  decide +kernel
-
 private theorem twelve_deficit_of_not_exceptional {r : ZMod 27} (hr : ¬ exceptionalResidue r) :
     transverseDeficit r = twelveDeficit r := by
   unfold exceptionalResidue at hr
   simp only [not_or] at hr
   simp [transverseDeficit, hr.1, hr.2.1, hr.2.2.1, hr.2.2.2]
-
-private theorem exceptional_rounding (r : ZMod 27) (hr : exceptionalResidue r) :
-    twelveDeficit r ≤ elevenDeficit r + (elevenDeficit r + 9) / 10 := by
-  exact (by decide +kernel : ∀ s : ZMod 27, exceptionalResidue s →
-    twelveDeficit s ≤ elevenDeficit s + (elevenDeficit s + 9) / 10) r hr
-
-private theorem four_direction_rounding_twelve (r : ZMod 27) :
-    twelveDeficit r ≤ 2 * fourDirectionDeficit r + 3 * ((fourDirectionDeficit r + 3) / 4) := by
-  revert r
-  decide +kernel
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 10000000 in
-private theorem nine_slice_occupancy_twelve (a b c : Fin 28) :
-    transverseDeficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
-      horizontalDeficitNine a.val + horizontalDeficitNine b.val + horizontalDeficitNine c.val +
-        3 * spread a.val b.val c.val := by
-  fin_cases a <;> (revert b c; decide +kernel)
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 10000000 in
-private theorem eleven_slice_occupancy_twelve (a b c : Fin 28) :
-    twelveDeficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
-      elevenDeficit (a.val : ZMod 27) + elevenDeficit (b.val : ZMod 27) +
-        elevenDeficit (c.val : ZMod 27) + spread a.val b.val c.val := by
-  fin_cases a <;> (revert b c; decide +kernel)
 
 private theorem score_twelve_eq_formula (t : ℕ) :
     12 * t - twelveDeficit (t : ZMod 27) =
@@ -160,6 +124,8 @@ private theorem transverse_score_upper {n : ℕ} {W : Type*}
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun c _ => hlocal _
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 10000000 in
 private theorem nine_transverse_upper {n : ℕ} (S B : Finset (Ambient n)) (hS : S.card = 9)
     (u v w y : Ambient n) (huvw : LinearIndependent F ![u, v, w])
     (hspan : ∀ a ∈ S, a ∈ Submodule.span F (Set.range ![u, v, w]))
@@ -184,15 +150,26 @@ private theorem nine_transverse_upper {n : ℕ} (S B : Finset (Ambient n)) (hS :
     apply (hmem (-p)).2
     simpa only [← map_neg, Prod.neg_mk, neg_zero] using hneg _ ((hmem p).1 hp)
   have hzeroD : 0 ∈ D := (hmem 0).2 (by simpa only [← Prod.zero_eq_mk, map_zero])
+  have hsub : ∀ a b : ZMod 27,
+      transverseDeficit (a + b) ≤ transverseDeficit a + transverseDeficit b := by
+    decide +kernel
+  have hoccupancy (a b c : Fin 28) :
+      transverseDeficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
+        horizontalDeficitNine a.val + horizontalDeficitNine b.val + horizontalDeficitNine c.val +
+          3 * spread a.val b.val c.val := by
+    fin_cases a <;> (revert b c; decide +kernel)
   exact transverse_score_upper e S B y D hmap hy' 9 3 transverseDeficit (by decide)
-    transverse_deficit_subadditive fun C => transverse_fiber_upper D C 9 3 _ _
+    hsub fun C => transverse_fiber_upper D C 9 3 _ _
       (fun T => cube_nine_with_basis_upper D T hcard hfirst hsecond hthird hnegD hzeroD)
-      nine_slice_occupancy_twelve
+      hoccupancy
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 10000000 in
 private theorem eleven_transverse_upper_twelve {n : ℕ} (S B : Finset (Ambient n))
     (hS : S.card = 11) (u v w y : Ambient n) (huvw : LinearIndependent F ![u, v, w])
     (hspan : ∀ a ∈ S, a ∈ Submodule.span F (Set.range ![u, v, w]))
-    (hy : y ∉ Submodule.span F (Set.range ![u, v, w])) :
+    (hy : y ∉ Submodule.span F (Set.range ![u, v, w]))
+    (hsub : ∀ a b, twelveDeficit (a + b) ≤ twelveDeficit a + twelveDeficit b) :
     shiftTripleCount S B + shiftCount B y +
       twelveDeficit (B.card : ZMod 27) ≤ 12 * B.card := by
   classical
@@ -201,10 +178,15 @@ private theorem eleven_transverse_upper_twelve {n : ℕ} (S B : Finset (Ambient 
   let : Fintype W := Fintype.ofFinite W
   have hcard : D.card = 11 := by
     simpa only [cubeHorizontal, Finset.card_map, hS] using congrArg Finset.card hmap
+  have hoccupancy (a b c : Fin 28) :
+      twelveDeficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
+        elevenDeficit (a.val : ZMod 27) + elevenDeficit (b.val : ZMod 27) +
+          elevenDeficit (c.val : ZMod 27) + spread a.val b.val c.val := by
+    fin_cases a <;> (revert b c; decide +kernel)
   simpa only [one_mul] using transverse_score_upper e S B y D hmap hy' 11 1
-    twelveDeficit (by decide) twelve_deficit_subadditive (fun C => transverse_fiber_upper D C 11 1
+    twelveDeficit (by decide) hsub (fun C => transverse_fiber_upper D C 11 1
       (fun m => elevenDeficit (m : ZMod 27)) twelveDeficit
-      (fun T => eleven_cube_upper D T hcard) (by simpa only [one_mul] using eleven_slice_occupancy_twelve))
+      (fun T => eleven_cube_upper D T hcard) (by simpa only [one_mul] using hoccupancy))
 
 private theorem twelve_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 12) :
     shiftTripleCount A B + twelveDeficit (B.card : ZMod 27) ≤ 12 * B.card := by
@@ -243,8 +225,12 @@ private theorem twelve_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card =
     have hzv : shiftCount B z ≤ shiftCount B v := hInsideT _ (hST (hmembers 1))
     have hzw : shiftCount B z ≤ shiftCount B w := hInsideT _ (hST (hmembers 2))
     have hzx : shiftCount B z ≤ shiftCount B x := hInsideT _ (hST (hmembers 3))
-    have hround := exceptional_rounding r hr
+    have hround := (by decide +kernel : ∀ s : ZMod 27, exceptionalResidue s →
+      twelveDeficit s ≤ elevenDeficit s + (elevenDeficit s + 9) / 10) r hr
     omega
+  have hsub : ∀ a b : ZMod 27,
+      twelveDeficit (a + b) ≤ twelveDeficit a + twelveDeficit b := by
+    decide +kernel
   have cube_case (a b c : Ambient n) (habc : LinearIndependent F ![a, b, c])
       (hspan : ∀ p ∈ T, p ∈ Submodule.span F (Set.range ![a, b, c])) :
       shiftTripleCount T B + shiftCount B z + twelveDeficit r ≤ 12 * B.card := by
@@ -259,12 +245,12 @@ private theorem twelve_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card =
         · exact hzspan
         · exact hspan _ hp
       have h := cube_span_upper U B hU a b c habc hspanU twelveDeficit (by decide)
-        twelve_deficit_subadditive twelve_cube_upper
+        hsub twelve_cube_upper
       unfold U at h
       rw [shiftTripleCount_eq_sum_shiftCount, Finset.sum_insert hzT,
         ← shiftTripleCount_eq_sum_shiftCount, Nat.add_comm (shiftCount B z)] at h
       exact h
-    · exact eleven_transverse_upper_twelve T B hT a b c z habc hspan hzspan
+    · exact eleven_transverse_upper_twelve T B hT a b c z habc hspan hzspan hsub
   rcases hrank with hLI | ⟨a, b, c, habc, haS, hbS, hcS, hspan⟩ | ⟨a, b, c, habc, hspan⟩
   · have hdu := hd u
     have hdv := hd v
@@ -279,7 +265,8 @@ private theorem twelve_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card =
     change _ + fourDirectionDeficit r ≤ _ at hfour
     have hE : fourDirectionDeficit r ≤ d u + d v + d w + d x := by omega
     have hAvg : d u + d v + d w + d x ≤ 4 * d y := by omega
-    have hround := four_direction_rounding_twelve r
+    have hround := (by decide +kernel : ∀ s : ZMod 27, twelveDeficit s ≤
+      2 * fourDirectionDeficit s + 3 * ((fourDirectionDeficit s + 3) / 4)) r
     omega
   · by_cases hyspan : y ∈ Submodule.span F (Set.range ![a, b, c])
     · exact cube_case a b c habc (adjoin_subset_submodule _ hspan hyspan)
@@ -293,15 +280,6 @@ private theorem twelve_upper {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card =
 private def cubeTwelveShifts : Finset Cube :=
   insert (cubeFirst + cubeThird) cubeElevenShifts
 
-private theorem cube_twelve_shifts_card : cubeTwelveShifts.card = 12 := by decide
-
-private theorem twelve_residue_attainment (r : ZMod 27) :
-    (cubeInitialSegment r.val).card = r.val ∧
-      shiftTripleCount cubeTwelveShifts (cubeInitialSegment r.val) + twelveDeficit r =
-        12 * r.val := by
-  revert r
-  decide +kernel
-
 /-- Exact ordered additive-triple maximum for twelve shifts at every residue modulo twenty-seven. -/
 theorem result_twelve {n t : ℕ} (hn : 4 ≤ n) (ht : t < 3 ^ n) :
     IsGreatest
@@ -311,11 +289,15 @@ theorem result_twelve {n t : ℕ} (hn : 4 ≤ n) (ht : t < 3 ^ n) :
         15 * max (t % 27 - 9) (2 * (t % 27) - 27)) := by
   rw [← score_twelve_eq_formula]
   constructor
-  · have hR := twelve_residue_attainment (t : ZMod 27)
+  · have hR := (by decide +kernel : ∀ r : ZMod 27,
+      (cubeInitialSegment r.val).card = r.val ∧
+        shiftTripleCount cubeTwelveShifts (cubeInitialSegment r.val) + twelveDeficit r =
+          12 * r.val) (t : ZMod 27)
     rw [ZMod.val_natCast] at hR
     obtain ⟨A, B, hA, hB, hscore⟩ :=
       exists_lifted_cube_attainment (by omega) ht cubeTwelveShifts _ hR.1
-    rw [cube_twelve_shifts_card] at hA hscore
+    have hcard : cubeTwelveShifts.card = 12 := by decide
+    rw [hcard] at hA hscore
     refine ⟨A, B, hA, hB, ?_⟩
     change shiftTripleCount A B = _
     omega
