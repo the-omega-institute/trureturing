@@ -356,6 +356,106 @@ class ProgressTest(unittest.TestCase):
         self.assertNotEqual(identity, project(targets, dict(receipt, sha256="9" * 64))[unit]["id"])
         self.assertEqual(progress.compiler_report_units(plan, targets, {}), {})
 
+    def test_unit_facts_resolve_protected_parents_and_compose_cold_ancestors_once(self):
+        helpers = progress.report_units
+        parents = {"Root": {"Warm", "Cold"}, "Other": {"Cold"}, "Warm": {"UnderWarm"},
+                   "UnderWarm": set(), "Cold": {"Leaf"}, "Leaf": set()}
+        keys = {n: progress.digest(n) for n in parents}
+        roots = {"Root", "Other"}
+        unit = {"members": sorted(roots), "facts": {n: keys[n] for n in roots}}
+        for leaf_available in (True, False):
+            present, composed = set(), []
+            raw = set(roots)
+            def restore(names):
+                self.assertNotIn("UnderWarm", names)
+                if "Warm" in names:
+                    present.add("Warm")
+                    return {"Warm"}
+                return set()
+            recover = Mock(side_effect=lambda names: names if leaf_available else names - {"Leaf"})
+            def compose(build, name, address, deps):
+                self.assertEqual(deps, {p: keys[p] for p in parents[name]})
+                self.assertTrue(parents[name] <= present)
+                present.add(name)
+                composed.append(name)
+                return True
+            implementation = Mock(available=lambda build, n, address: n in present, compose=compose)
+            with patch.object(helpers, "inspector_publication", return_value=implementation):
+                prepared = helpers.compose_unit_facts(self.root, {"unit": unit}, (keys, parents), raw, restore, recover)
+            recover.assert_called_once_with({"Leaf", "Cold"})
+            if leaf_available:
+                self.assertEqual(prepared, roots | {"Warm", "Cold", "Leaf"})
+                self.assertEqual(Counter(composed), Counter(["Leaf", "Cold", "Other", "Root"]))
+                self.assertLess(composed.index("Leaf"), composed.index("Cold"))
+            else:
+                self.assertEqual(prepared, {"Warm"})
+                self.assertEqual(composed, [])
+
+    def test_parent_facts_materialize_in_a_fresh_consumer_from_one_root_archive(self):
+        from importlib import import_module
+        from inspect import signature
+        helpers = progress.report_units
+        if "report_facts" not in signature(helpers.pack_shard).parameters:
+            self.skipTest("the pinned Report transport predates transitive facts")
+        fixture = import_module("test-restore-report-progress").ReportProgressTests()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        root, dep, leaf = "Demo.Root", "Demo.Dependency", "Demo.Local"
+        parents = {root: {dep}, dep: {leaf}, leaf: set()}
+        keys = {n: progress.digest(n) for n in parents}
+        for n in parents:
+            fixture.write_report(fixture.producer, n)
+        key = "e" * 64
+        row = helpers.unit_row(key, ["a" * 64, "b" * 64, 11], fixture.mathlib,
+                              fixture.targets, [root], facts={root: keys[root]})
+        plan = {key: row}
+        raw = {root}
+        facts = helpers.compose_unit_facts(fixture.producer, plan, (keys, parents), raw,
+                                          lambda _: set(), lambda names: names)
+        self.assertEqual(facts, set(keys))
+        packed = {}
+        def save(_, bridge, operation, rows, directory):
+            self.assertEqual(operation, "put-unit")
+            for entry in rows:
+                packed[entry["id"]] = Path(entry["path"]).read_bytes()
+            return set(packed)
+        with patch.object(helpers, "write_entries", side_effect=save):
+            self.assertEqual(helpers.save_units(fixture.producer, "bridge", fixture.source, fixture.modules,
+                                               plan, raw, prepared_facts=facts), {key})
+        def fetch(_, bridge, operation, inputs, directory):
+            self.assertEqual(list(inputs), [row["id"]])
+            data = packed[row["id"]]
+            (directory / (row["id"] + ".tar.gz")).write_bytes(data)
+            return {row["id"]: {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "source": fixture.source}}
+        with patch.object(helpers, "read_entries", side_effect=fetch):
+            self.assertEqual(helpers.restore_units(fixture.root, "bridge", plan, fixture.modules,
+                                                   {root}, trusted_report_cache=True), {root})
+        inspector = helpers.inspector_publication("cached_roots")
+        restored = inspector.read(fixture.destination, root, keys[root])
+        self.assertEqual(set(restored["facts"]), set(keys))
+        for n in (dep, leaf):
+            self.assertIsNone(inspector.module_zip(fixture.destination, n))
+
+    def test_unit_archive_requires_every_advertised_fact_and_retains_all_reports(self):
+        helpers = progress.report_units
+        targets = self.targets
+        names = ["D5.A", "D5.B"]
+        facts = {"D5.A": "a" * 64}
+        origin = ["c" * 64, "d" * 64, 11]
+        original = helpers.unit_row("e" * 64, origin, self.mathlib, targets, names)
+        row = helpers.unit_row("e" * 64, origin, self.mathlib, targets, names, facts=facts)
+        self.assertNotEqual(original["id"], row["id"])
+        self.assertEqual(row["fingerprint"], original["fingerprint"])
+        with (patch.object(helpers, "pack_shard", return_value={"sha256": "d" * 64, "bytes": 11}) as pack,
+              patch.object(helpers, "write_entries", return_value={row["id"]}) as upload):
+            args = (self.root, "bridge", self.source, self.modules, {"unit": row}, set(names))
+            self.assertEqual(helpers.save_units(*args), set())
+            pack.assert_not_called()
+            upload.assert_not_called()
+            self.assertEqual(helpers.save_units(*args, prepared_facts={"D5.A"}), {"unit"})
+            self.assertEqual(pack.call_args.args[2], names)
+            self.assertEqual(pack.call_args.kwargs, {"kind": "report", "report_facts": {"D5.A"}})
+
     def test_coherent_wave_never_splits_a_compiler_unit_even_across_physical_owners(self):
         names = [f"D5.M{i}" for i in range(progress.REPORTS_PER_BUILD + 2)]
         targets = {n: {"report_inputs": [n]} for n in names}
