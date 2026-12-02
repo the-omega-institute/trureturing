@@ -399,6 +399,61 @@ boundary mass during packing. Flat local fields can be
 scaled to sum smoothly, giving smooth time maps.
 [Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348920965)
 
+## Semiflows on topological manifolds with boundary
+
+Every compact connected topological manifold \(M\) admits
+a continuous semiflow fixing any prescribed nonempty closed
+\(A\) and realizing it as the global Milnor attractor and
+generic limit set of every positive-time map for any given
+full-support Borel probability. Each time map is a
+topological embedding. The construction allows positive
+mass on the manifold boundary.
+
+In a shrinking coordinate tube at an accessible root,
+an explicit quotient collapses a short axis arc to the root
+and is a homeomorphism off that arc. A full chart ball or
+a chart half-ball first touching the arc becomes an embedded
+rooted domain with the same relative interior away from the
+root. In a half-ball, the interior of the flat face can
+move into the manifold interior. Successive domains supply
+open basins with roots in every neighborhood that needs one.
+Small chart compressions and the Baire theorem concentrate
+the measure on these domains in both the interior and
+boundary strata. Local scalar semiflows then give exact
+realization. A two-sided flow fixing the boundary pointwise
+is available for a specified \(A\) precisely when
+\(\mu(\partial M\setminus A)=0\).
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7349368003)
+
+## Homeomorphic Milnor attractors on compact manifolds
+
+Let \(M\) be a compact connected topological manifold with
+full-support Borel probability \(\mu\). A nonempty closed
+\(A\subset M\) is the global Milnor attractor of a
+self-homeomorphism if and only if every connected component
+of \(\partial M\) with positive \(\mu\)-mass meets \(A\).
+Under this condition a continuous two-sided flow fixes \(A\)
+and realizes it as both the Milnor attractor and the generic
+limit set at every positive time.
+
+Any homeomorphism preserves its minimal Milnor attractor and
+permutes the finitely many boundary components. A boundary
+component disjoint from the target lies in a closed invariant
+cycle disjoint from it. Positive mass on such a component
+precludes a full-measure basin.
+
+For sufficiency, use rooted domains on boundary components
+meeting \(A\) and extend their flows into a collar with
+thickness tending to zero at the frontier. The collar domains
+are locally finite in the manifold interior. Their top faces
+provide exterior tubes to the roots, allowing the remaining
+interior to be filled by the rooted chart-ball construction.
+Concentration acts separately on the two strata and preserves
+each boundary component. Separate time rescalings on compact
+domains give uniformly convergent gluing on bounded time
+intervals, and the open root basins force exactness.
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7350110747)
+
 ## Finite-dimensional compact homogeneous spaces
 
 Let \(X=G/H\) have finite covering dimension, where \(G\) is a

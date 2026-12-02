@@ -121,7 +121,7 @@ theorem coeffL1_mul_le (p q : Polynomial ℝ) :
         simp only [Finset.mul_sum]
 
 /-- Iterated Rolle on an ordered family of distinct zeros. -/
-private theorem rolle_nodes (n : ℕ) (f : ℝ → ℝ) (a b : ℝ)
+theorem rolle_nodes (n : ℕ) (f : ℝ → ℝ) (a b : ℝ)
     (z : Fin (n + 1) → ℝ) (hz : StrictMono z)
     (hzi : ∀ i, z i ∈ Icc a b) (hfz : ∀ i, f (z i) = 0)
     (hc : ∀ j < n, ContinuousOn (iteratedDeriv j f) (Icc a b)) :
@@ -146,7 +146,7 @@ private theorem rolle_nodes (n : ℕ) (f : ℝ → ℝ) (a b : ℝ)
       simpa only [← iteratedDeriv_succ'] using hc (j + 1) (by omega))
     exact ⟨x, hx, by simpa only [iteratedDeriv_succ'] using hzero⟩
 
-private theorem polynomial_top_deriv (p : ℝ[X]) (n : ℕ) (hp : p.natDegree ≤ n)
+theorem polynomial_top_deriv (p : ℝ[X]) (n : ℕ) (hp : p.natDegree ≤ n)
     (x : ℝ) : iteratedDeriv n (fun t => p.eval t) x = (n.factorial : ℝ) * p.coeff n := by
   have hcomm : Function.Semiconj (fun q : ℝ[X] => fun t => q.eval t)
       Polynomial.derivative deriv := by
