@@ -26,7 +26,7 @@ abbrev arena : Arena where
   signature := signature
   Law R := ∀
     (w : ℕ → ℝ) (hw : ∀ n, 0 ≤ w n) (N p r : ℕ)
-    (hN : 1 ≤ N) (hp : p.Prime) (hNp : N < p) (hpr : p < r)
+    (hN : 1 ≤ N) (hp : p.Prime)
     (hwp : 0 < w p) (hwpsq : w (p ^ 2) = 0),
     let A := ∑ n ∈ Icc (N + 1) (r - 1), w n * (n : ℝ)⁻¹
     let D := ∑ n ∈ Icc (N + 1) (r - 1), w n
@@ -66,7 +66,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   let w : ℕ → ℝ := fun n => if n = 2 then 2 else if n = 3 then 1 else if n = 5 then 10 else 0
   have hw : ∀ n, 0 ≤ w n := by intro n; dsimp [w]; split_ifs <;> norm_num
-  have H := h w hw 1 3 5 (by norm_num) (by decide) (by norm_num) (by norm_num)
+  have H := h w hw 1 3 5 (by norm_num) (by decide)
     (by norm_num [w]) (by norm_num [w])
   obtain ⟨f, m, _hm, _hf, hs, _⟩ := H
     (by norm_num [w, Finset.sum_Icc_succ_top])
@@ -115,7 +115,18 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some {
+    owner := `D5.S3.Weil.Separator.NativeTriangleMajorant
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body",
+        "arg", "body", "arg", "body", "arg", "arg", "fn", "arg", "body", "body", "fn", "arg", "fn"]
+      stateBinder := 16
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

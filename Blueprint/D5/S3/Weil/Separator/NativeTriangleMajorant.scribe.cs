@@ -29,17 +29,17 @@ internal sealed class NativeTriangleMajorantDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(Statement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Let 1≤N<p<r, with p prime. Set A=sum over N<n<r of w(n)/n "
+                    Paragraph(Text("Let 1≤N, with p prime. Set A=sum over N<n<r of w(n)/n "
                         + "and D=sum over the same addresses of w(n). Assume the strict crossing "
-                        + "D-pA<0<D-pA+w(r)(1-p/r). In the displayed statement B denotes D, T denotes theta, U denotes mu, and K denotes kappa. Define theta=-(D-pA)/(w(r)(1-p/r)), "
+                        + "D-pA<0<D-pA+w(r)(1-p/r). This crossing forces N<p<r. In the displayed statement B denotes D, T denotes theta, U denotes mu, and K denotes kappa. Define theta=-(D-pA)/(w(r)(1-p/r)), "
                         + "mu=p(A+theta w(r)/r), and kappa=min(theta,1-theta). "
                         + "Then w(r), mu and kappa are positive, and 0<theta<1.")),
                     Paragraph(Text("For z>p, linearizing all hinges below r and using theta times "
                         + "the affine part of the r hinge gives S_N(z)≥mu T_z(p) "
                         + "+w(r) kappa |1/z-1/r|. The omitted terms are nonnegative: "
                         + "hinge deficits below r and newly activated addresses above r. "
-                        + "The r hinge contributes theta(1/z-1/r) for p<z≤r and "
-                        + "(1-theta)(1/r-1/z) for z≥r. At z=r all residual terms vanish. "
+                        + "The r hinge contributes w(r) theta(1/z-1/r) for p<z≤r and "
+                        + "w(r)(1-theta)(1/r-1/z) for z≥r. At z=r all residual terms vanish. "
                         + "For 0<z≤p, T_z(p)=0 and S_N(z)≥0.")),
                     Paragraph(Text("The same genuine even, real, nonnegative smooth compact source f "
                         + "has native weight m/p at p² and zero at every other integer n≥2, "
@@ -83,7 +83,7 @@ internal sealed class NativeTriangleMajorantDocument : IScribeDocumentDefinition
             mu=Mul(p,Add(A,Div(Mul(T,Apply(w,r)),r)));
         Formula parameters=All(
             ForAll([Bound("n",nat)],Le(D(0),Apply(w,n))),Le(D(1),N),Call("Prime",p),
-            Lt(N,p),Lt(p,r),Lt(D(0),Apply(w,p)),Eq(Apply(w,pSquare),D(0)),
+            Lt(D(0),Apply(w,p)),Eq(Apply(w,pSquare),D(0)),
             Eq(A,sumA),Eq(B,sumB),Lt(crossing,D(0)),
             Lt(D(0),Add(crossing,Mul(Apply(w,r),Sub(D(1),Div(p,r))))),
             Eq(T,theta),Eq(U,mu),Eq(K,Call("min",T,Sub(D(1),T))));

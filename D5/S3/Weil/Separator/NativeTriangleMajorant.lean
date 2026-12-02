@@ -7,7 +7,6 @@
    digest: A strict triangular crossing controls the cost and scales of native majorants. -/
 
 import D5.S3.Weil.Separator.InertTriangleTailObstruction
-import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-! Strict finite crossing certificates give an attained positive-majorant cost and
 quantitative scale stability for the same native square-repaired Weil source. -/
@@ -18,7 +17,7 @@ set_option relaxedAutoImplicit false
 noncomputable section
 namespace D5.S3.Weil.Separator.NativeTriangleMajorant
 
-open MeasureTheory Set Finset
+open MeasureTheory Finset
 open D5.S3.Weil.TestFunctions D5.S3.Weil.PrimePoleTerms
 open D5.S3.Weil.Separator.InertTriangleTailObstruction
 
@@ -61,15 +60,15 @@ private theorem tail_eq_sum (w : ℕ → ℝ) (N R : ℕ) (z : ℝ)
   rw [tsum_eq_sum (s := Icc (N + 1) R)]
   · apply sum_congr rfl
     intro n hn
-    rw [if_pos (by have := (mem_Icc.mp hn).1; omega)]
+    rw [ite_eq_left (by have := (mem_Icc.mp hn).1; omega)]
   · intro n hn
     by_cases hN : N < n
-    · rw [if_pos hN]
+    · rw [ite_eq_left hN]
       have hnR : R < n := by
         have := not_and_or.mp (by simpa only [mem_Icc] using hn)
         omega
       rw [triangle_zero z hz n (hzR.trans (by exact_mod_cast hnR.le)), mul_zero]
-    · exact if_neg hN
+    · exact ite_eq_right hN
 
 private theorem tail_nonneg (w : ℕ → ℝ) (hw : ∀ n, 0 ≤ w n) (N : ℕ) (z : ℝ) :
     0 ≤ tailCost w N z := by
@@ -84,19 +83,22 @@ private theorem tail_lower (w : ℕ → ℝ) (hw : ∀ n, 0 ≤ w n)
     (∑ n ∈ Icc (N + 1) (r - 1), w n * ((n : ℝ)⁻¹ - z⁻¹)) +
       w r * triangle z r ≤ tailCost w N z := by
   have hsum := (tail_summable w N z hz).sum_le_tsum (Icc (N + 1) r)
-    (fun n _ => by split_ifs; exact mul_nonneg (hw n) (triangle_nonneg z n); rfl)
+    (fun n _ => by
+      split_ifs
+      · exact mul_nonneg (hw n) (triangle_nonneg z n)
+      · rfl)
   change _ ≤ ∑' n : ℕ, if N < n then w n * triangle z n else 0
   apply le_trans _ hsum
   have hsplit : Icc (N + 1) r = insert r (Icc (N + 1) (r - 1)) := by
     ext n
     simp only [mem_Icc, mem_insert]
     omega
-  rw [hsplit, sum_insert (by simp only [mem_Icc]; omega), if_pos hNr]
+  rw [hsplit, sum_insert (by simp only [mem_Icc]; omega), ite_eq_left hNr]
   have hbound : (∑ n ∈ Icc (N + 1) (r - 1), w n * ((n : ℝ)⁻¹ - z⁻¹)) ≤
       ∑ n ∈ Icc (N + 1) (r - 1), if N < n then w n * triangle z n else 0 := by
     apply sum_le_sum
     intro n hn
-    rw [if_pos (by have := (mem_Icc.mp hn).1; omega)]
+    rw [ite_eq_left (by have := (mem_Icc.mp hn).1; omega)]
     exact mul_le_mul_of_nonneg_left (le_max_left _ _) (hw n)
   linarith
 
@@ -232,9 +234,9 @@ private theorem mixture_certificate (w : ℕ → ℝ) (hw : ∀ n, 0 ≤ w n)
   have hcol (i : Fin k) : μ * triangle (z i) p + w r * min θ (1 - θ) *
       (if (p : ℝ) < z i then |(z i)⁻¹ - (r : ℝ)⁻¹| else 0) ≤ tailCost w N (z i) := by
     by_cases he : (p : ℝ) < z i
-    · rw [if_pos he]
+    · rw [ite_eq_left he]
       exact column_certificate w hw N p r hp hNp hpr A D θ μ hA hD hbalance hμ (z i) he
-    · rw [if_neg he, triangle_zero (z i) (hz i) p (le_of_not_gt he)]
+    · rw [ite_eq_right he, triangle_zero (z i) (hz i) p (le_of_not_gt he)]
       simpa using tail_nonneg w hw N (z i)
   calc
     _ = ∑ i, (μ * (a i * triangle (z i) p) + w r * min θ (1 - θ) *
@@ -255,19 +257,66 @@ private theorem native_prime (p : ℕ) (hp : p.Prime) (f : WeilTestFunction) (m 
   have hterm (n : ℕ) : (primeSummand (convolutionSquare f) n).re =
       2 * ArithmeticFunction.vonMangoldt n * nativePrimeWeight f n := by
     simp only [primeSummand, convolutionSquare_even, Complex.mul_re, Complex.ofReal_re,
-      Complex.ofReal_im, zero_mul, mul_zero, sub_zero, Complex.add_re, nativePrimeWeight]
+      Complex.ofReal_im, mul_zero, sub_zero, Complex.add_re, nativePrimeWeight]
     rw [Real.rpow_neg (by positivity), ← Real.sqrt_eq_rpow]
+    simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
+      zero_mul, add_zero, sub_zero]
     ring
   simp_rw [hterm]
   rw [tsum_eq_single (p ^ 2)]
-  · rw [hw _ (by nlinarith [hp.two_le]), if_pos rfl,
+  · rw [hw _ (by nlinarith [hp.two_le]), ite_eq_left rfl,
       ArithmeticFunction.vonMangoldt_apply_pow (by decide),
       ArithmeticFunction.vonMangoldt_apply_prime hp]
   · intro n hn
     by_cases hn2 : 2 ≤ n
-    · rw [hw n hn2, if_neg hn, mul_zero]
+    · rw [hw n hn2, ite_eq_right hn, mul_zero]
     · have h01 : n = 0 ∨ n = 1 := by omega
       rcases h01 with rfl | rfl <;> simp
+
+private theorem crossing_orders (w : ℕ → ℝ) (hw : ∀ n, 0 ≤ w n)
+    (N p r : ℕ) (A D : ℝ)
+    (hA : A = ∑ n ∈ Icc (N + 1) (r - 1), w n * (n : ℝ)⁻¹)
+    (hD : D = ∑ n ∈ Icc (N + 1) (r - 1), w n)
+    (hneg : D - p * A < 0)
+    (hpos : 0 < D - p * A + w r * (1 - (p : ℝ) / r)) :
+    N < p ∧ p < r := by
+  have hNp : N < p := by
+    by_contra h
+    have hpN : p ≤ N := le_of_not_gt h
+    have hterms (n : ℕ) (hn : n ∈ Icc (N + 1) (r - 1)) :
+        0 ≤ w n - (p : ℝ) * (w n * (n : ℝ)⁻¹) := by
+      have hn0 : (0 : ℝ) < n := by
+        have := (mem_Icc.mp hn).1
+        exact_mod_cast (by omega : 0 < n)
+      have hpn : (p : ℝ) ≤ n := by
+        have := (mem_Icc.mp hn).1
+        exact_mod_cast (by omega : p ≤ n)
+      have hratio : (p : ℝ) * (n : ℝ)⁻¹ ≤ 1 := by
+        rw [← div_eq_mul_inv]
+        exact (div_le_one hn0).mpr hpn
+      have hm := mul_le_mul_of_nonneg_left hratio (hw n)
+      nlinarith
+    have hs := sum_nonneg hterms
+    rw [sum_sub_distrib, ← mul_sum] at hs
+    rw [hD, hA] at hneg
+    linarith
+  have hr : 0 < r := by
+    by_contra h
+    have hrz : r = 0 := by omega
+    have hempty : Icc (N + 1) (r - 1) = ∅ := by
+      rw [hrz]
+      exact Icc_eq_empty_of_lt (by omega)
+    rw [hD, hA, hempty] at hneg
+    simp at hneg
+  have hrR : (0 : ℝ) < r := by exact_mod_cast hr
+  have hden : 0 < w r * (1 - (p : ℝ) / r) := by linarith
+  have hwr : 0 < w r := by
+    by_contra h
+    have hz : w r = 0 := le_antisymm (le_of_not_gt h) (hw r)
+    simp [hz] at hden
+  have hd := (mul_pos_iff_of_pos_left hwr).mp hden
+  have hprR : (p : ℝ) < r := (div_lt_one hrR).mp (by linarith)
+  exact ⟨hNp, by exact_mod_cast hprR⟩
 
 private theorem crossing_prime_gt_two (w : ℕ → ℝ) (hw : ∀ n, 0 ≤ w n)
     (N p r : ℕ) (hN : 1 ≤ N) (hp : p.Prime)
@@ -292,7 +341,7 @@ private theorem crossing_prime_gt_two (w : ℕ → ℝ) (hw : ∀ n, 0 ≤ w n)
 for every effective scale away from its contact, on an actual square-repaired Weil source. -/
 theorem native_majorant_cost_stability
     (w : ℕ → ℝ) (hw : ∀ n, 0 ≤ w n) (N p r : ℕ)
-    (hN : 1 ≤ N) (hp : p.Prime) (hNp : N < p) (hpr : p < r)
+    (hN : 1 ≤ N) (hp : p.Prime)
     (hwp : 0 < w p) (hwpsq : w (p ^ 2) = 0) :
     let A := ∑ n ∈ Icc (N + 1) (r - 1), w n * (n : ℝ)⁻¹
     let D := ∑ n ∈ Icc (N + 1) (r - 1), w n
@@ -324,7 +373,9 @@ theorem native_majorant_cost_stability
   classical
   let A := ∑ n ∈ Icc (N + 1) (r - 1), w n * (n : ℝ)⁻¹
   let D := ∑ n ∈ Icc (N + 1) (r - 1), w n
+  dsimp only
   intro hneg hpos
+  obtain ⟨hNp, hpr⟩ := crossing_orders w hw N p r A D rfl rfl hneg hpos
   let θ := -(D - p * A) / (w r * (1 - (p : ℝ) / r))
   let μ := (p : ℝ) * (A + θ * w r / r)
   let κ := min θ (1 - θ)
@@ -351,11 +402,11 @@ theorem native_majorant_cost_stability
     · intro hcover n hNn hwn
       have hn2 : 2 ≤ n := by omega
       have hsq : n ≠ p ^ 2 := by rintro rfl; rw [hwpsq] at hwn; exact lt_irrefl _ hwn
-      rw [hrepair n hn2, if_neg hsq]
+      rw [hrepair n hn2, ite_eq_right hsq]
       by_cases hnp : n = p
       · subst n
         simpa using hcover
-      · rw [if_neg hnp, zero_add]
+      · rw [ite_eq_right hnp, zero_add]
         apply sum_nonneg
         intro i _
         exact mul_nonneg (ha i) (le_max_right _ _)
@@ -383,7 +434,7 @@ theorem native_majorant_cost_stability
         split_ifs
         · exact mul_nonneg (ha j) (abs_nonneg _)
         · rfl)).mp hEz i (mem_univ i)
-    rw [if_pos heffective] at hterm
+    rw [ite_eq_left heffective] at hterm
     have hinv : (z i)⁻¹ = (r : ℝ)⁻¹ :=
       sub_eq_zero.mp (abs_eq_zero.mp ((mul_eq_zero.mp hterm).resolve_left hai.ne'))
     exact inv_inj.mp hinv
@@ -392,7 +443,9 @@ theorem native_majorant_cost_stability
     refine ⟨(m / p) / triangle (r : ℝ) p, div_pos hB ht, ?_, ?_⟩
     · exact div_mul_cancel₀ _ ht.ne'
     · rw [hcontact]
-      field_simp [ht.ne']
+      calc
+        _ = μ * ((m / p) / triangle (r : ℝ) p * triangle (r : ℝ) p) := by ring
+        _ = _ := by rw [div_mul_cancel₀ _ ht.ne']
 
 #print axioms native_majorant_cost_stability
 
