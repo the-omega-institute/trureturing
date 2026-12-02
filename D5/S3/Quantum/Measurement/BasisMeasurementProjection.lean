@@ -289,7 +289,8 @@ omit [NeZero d] in
 trace-zero diagonal subspace, with exact range rather than mere range containment. -/
 theorem trace_zero_basis_measurement_is_orthogonal_projection (B : RankOneContext d)
     (hB : IsRecordMeasurement B.projector) :
-    (traceZeroBasisMeasurement B hB).IsSymmetricProjection ∧
+    LinearMap.IsSymmetricProjection (𝕜 := ℝ) (E := ↥(traceZeroHermitian d))
+      (traceZeroBasisMeasurement B hB) ∧
       LinearMap.range (traceZeroBasisMeasurement B hB) = diagonalTraceZeroSubspace B := by
   constructor
   · constructor
