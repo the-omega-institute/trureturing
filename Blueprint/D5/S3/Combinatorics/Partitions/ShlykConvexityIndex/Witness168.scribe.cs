@@ -48,11 +48,7 @@ internal sealed class Witness168Document : IScribeDocumentDefinition
                 Text("Let "), Math(FirstTotal()),
                 Text(" be the first positive total admitting any partition of convexity index six in Shlyk's sense. The Lean witness gives "),
                 Math(Le(FirstTotal(), Num(168))),
-                Text(".")),
-            Paragraph(
-                Text("An independent computer-assisted proof uses a support-dimension bound and exhaustive replay of exact certificates to exclude convexity index six for every positive total from 1 through 167. Together with the witness, this establishes "),
-                Math(Equal(FirstTotal(), Num(168))),
-                Text(". [Issue #36748, first-total result](https://github.com/the-omega-institute/trureturing/issues/36748#issuecomment-7295320499)")))));
+                Text(".")))));
 
     private static Formula ExactIndex()
     {
