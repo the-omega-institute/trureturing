@@ -44,3 +44,4 @@ For residue r equal to zero or one, multiply the original exponential coefficien
 
 - Truth anchor: `D5/S3/Combinatorics/Permutation/RiveraSignedPermutationRoots.result`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/RiveraSignedPermutationRoots.signedRoots`
+- Dependency: [D5/S1/Recurrence/Algebraic/DoldExponentialIntegrality](../../../S1/Recurrence/Algebraic/DoldExponentialIntegrality.md)
