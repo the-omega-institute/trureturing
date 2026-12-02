@@ -191,6 +191,95 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + " two means suffice for its rate, since ρ*=0. The stationary vacuum has zero centered"
                     + " covariance. The generic crossover with coherent dynamics or unknown spatially varying"
                     + " charge-violating noise remains open.")))),
+            new DocumentBlock.Section(H("Size-independent margin for coherent records"), Blocks(
+                Paragraph(Text(
+                    "Liang asks whether more general record-preserving circuits have a positive size-independent"
+                    + " normalized margin for the fixed four-copy topological readout. Use the source's periodic 12L"
+                    + " by 12L physical lattice, six half-open regions, Walsh-matched collar, and trivial and Type-III"
+                    + " sources. An added circuit has at most D layers of disjoint supports and periodic Manhattan"
+                    + " diameter at most R per gate. Each gate acts on second bits, commutes with onsite symmetry on"
+                    + " its support and preserves each record Z individually. With T=DR+9, k=5(4T+1)² and"
+                    + " N=180(D+1)(8T+7)², the normalized sign-corrected readout r satisfies 2^(−8kN)≤r≤1 in both"
+                    + " phases whenever 4L+1>2DR+20.")),
+                Paragraph(Text(
+                    "Put x=(e₁,e₂,e₃), y=(e₁,0,e₃), H=U^B₁_e₂ and B=B₁∪B₂. The source's record identities give"
+                    + " (−1)^p Ω(x)=Ω(0,e₂,0) and Ω(y)=Ω(0,0,0)=s for phase p∈{0,1}. The Gram bound gives r≤1. The"
+                    + " phase-changing diagonal operator W commutes with the added gates since it depends on the"
+                    + " second bits only through the record Z operators. Every onsite W_v is assigned to the region of"
+                    + " the physical vertex v, which contains all four bulk registers there. The sum of the"
+                    + " coefficients of its three record second bits is zero modulo two. Thus W commutes with H and W"
+                    + " on four copies commutes with the regional permutations. The two reduced amplitudes for each"
+                    + " circuit agree in both phases. It suffices to construct the norm bound for p=0.")),
+                Paragraph(Text(
+                    "In that phase, the raw second-bit state is a product over GHZ plaquettes and Bell collar rungs"
+                    + " of diameter at most two. Prepend the disjoint second-bit Walsh matching as one more circuit"
+                    + " layer. Its single-bit kernel is unchanged by simultaneous complementation of the two"
+                    + " registers, so the layer has the same support symmetry. Its diameter bound is nine. Write the"
+                    + " resulting circuit U=G_m⋯G₁, let r_j bound the range of layer G_j and note Σ_j r_j≤T. Mark an"
+                    + " entire input factor if its site support meets the T-neighborhood of B₁. The product S of X"
+                    + " over marked second bits fixes the input. Its marked sites have distance at most T+2 from B₁."
+                    + " Since dist(B₁,B₂)=4L+1>2T+2, its B factor is H.")),
+                Paragraph(Text(
+                    "The conjugate V=USU† fixes the output. Telescoping expresses VS as the ordered product over"
+                    + " layers of G_j S G_j† S conjugated by the later layers. Disjointness within a layer expresses"
+                    + " each term as a product of g S_g g† S_g for its original gates, with S_g the restriction of S."
+                    + " A gate containing only marked or only unmarked bits gives identity by symmetry. For a mixed"
+                    + " gate choose one marked and one unmarked bit in its original support. Its conjugated correction"
+                    + " has support in the original sites enlarged by the periodic Manhattan radius t_j=Σ_{l>j}r_l, by"
+                    + " induction on the later layers. Each enlarged site is within r_j+t_j≤T of both chosen bits."
+                    + " Unmarked sites have distance greater than T from B₁, while marked sites have distance at most"
+                    + " T+2. Hence each enlarged support lies in the shell 0<dist(·,B₁)≤2T+2 and avoids B. Its"
+                    + " diameter is at most r_j+2t_j≤2T. Thus V=H⊗V_AC, with V_AC a unitary product of corrections on"
+                    + " AC followed by the restriction of S.")),
+                Paragraph(Text(
+                    "Count the enlarged supports meeting both A and C. The half-open grid of mesh 2L has 36 cells,"
+                    + " each of constant coarse party. Put w=2T+2. Choose an A site in a crossing support. The"
+                    + " periodic coordinate square of radius w+1 around it also contains a C site by the diameter"
+                    + " bound and a B₁ site by the shell bound. If L>w+1, its side is less than 2L, so it crosses at"
+                    + " most one grid line in each coordinate. Three distinct parties force a line in both"
+                    + " coordinates. The full support is then within coordinate radius w+1+2T=4T+3 of their grid"
+                    + " vertex. There are 36 such grid vertices, so their squares have at most 36(8T+7)² sites in"
+                    + " total. If L≤w+1, the whole lattice has at most 144(w+1)²≤36(8T+7)² sites. Each site has at"
+                    + " most five second bits. Charging every crossing correction to one original bit of its gate"
+                    + " gives at most N corrections by disjointness within each layer. Each support has at most k"
+                    + " second bits, by enclosing it in a coordinate square of radius 2T around one site.")),
+                Paragraph(Text(
+                    "To evaluate the literal readout let ρ be the output state and set Q_h=Tr_B(Hρ), Q₀=Tr_B(ρ). In"
+                    + " the original four-copy contraction multiply the permutation by global (13)(24), which fixes"
+                    + " the replicated ket and commutes with the four equal twists. Relabel the replicas by (13). The"
+                    + " resulting permutations on A,B,C are (13)(24), identity, (12)(34). Tracing B then inserts Q_h"
+                    + " in each copy. In complete Hermitian Hilbert–Schmidt orthonormal bases on A and C let M(Q) be"
+                    + " the coefficient matrix. The two transpositions pair the first and third A indices, the second"
+                    + " and fourth A indices, and the first and second C indices and third and fourth C indices."
+                    + " Summing gives Tr[(M Mᵀ)²]=||M||₄⁴. Thus Ω(0,e₂,0)=||M(Q_h)||₄⁴ and s=||M(Q₀)||₄⁴>0 using H=I"
+                    + " for the latter. The stabilizing relation (H⊗V_AC)ρ=ρ gives V_AC Q_h=Q₀ on tracing B.")),
+                Paragraph(Text(
+                    "For a product term A_i⊗C_i, left multiplication replaces M by L_{A_i} M L_{C_i}ᵀ, using"
+                    + " complex-linear extension of the operator bases. The induced Hilbert–Schmidt operator norms of"
+                    + " L_{A_i} and L_{C_i} are bounded by ||A_i|| and ||C_i||. The Schatten ideal and triangle"
+                    + " inequalities bound the new Schatten-4 norm for a sum of products by Σ_i||A_i||||C_i|| times"
+                    + " the old value. These costs multiply when expanding a product of sums. A unitary confined to A"
+                    + " or C costs one. Expand a crossing correction by matrix units on its A support. Its A dimension"
+                    + " is at most 2^k and every C block has operator norm at most one by compression. Its cost is"
+                    + " therefore at most 2^(2k). The N crossing corrections give ||M(Q₀)||₄≤2^(2kN)||M(Q_h)||₄. The"
+                    + " fourth powers yield the claimed bound. For a real R the proof uses its integer part as a bound"
+                    + " on lattice range, and the displayed constant follows by monotonicity.")),
+                Paragraph(Text(
+                    "For Clifford circuits the Walsh layer is Clifford as well. Under the size condition the"
+                    + " conjugate USU† is a Pauli string, so its AC factor is a product of local Pauli unitaries and"
+                    + " preserves the singular values of M. Thus r=1. At any size the p=0 output is a stabilizer"
+                    + " state. Its Pauli projector expansion yields Q_h=0 unless a signed stabilizer has B factor H up"
+                    + " to sign. Such a stabilizer again acts on AC by local Pauli factors and gives r=1. The phase"
+                    + " comparison transfers this dichotomy to p=1.")),
+                Paragraph(Text(
+                    "At L=2 the plaquette with SE at (8,16) has NE at (9,16), both in B₁. Swap that NE second bit"
+                    + " with the NE second bit at (9,7) in B₂. This single diameter-nine gate acts on active bits and"
+                    + " preserves all records and the onsite symmetry on the pair. After the swap the original Z"
+                    + " correlation between SE and NE becomes a stabilizer supported in B and anticommutes with H,"
+                    + " since the two bits lie in different B subregions. Conjugation inside the B trace gives"
+                    + " Q_h=−Q_h, so the normalized margin is zero in both phases. This fits the same fixed depth and"
+                    + " range budgets at small size. The positive bound concerns the ratio for separated cones. The"
+                    + " raw control size and the calibration limit for general gates are separate from this bound.")))),
             new DocumentBlock.Section(H("Finite-horizon spectral certification for Gaussian dephasing"), Blocks(
                 Paragraph(Text(
                     "Li's spectral criterion reduces uniform boundedness of optimal terminal "
