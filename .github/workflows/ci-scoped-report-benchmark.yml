@@ -42,18 +42,29 @@ jobs:
       REPEAT: ${{ matrix.repeat }}
     steps:
       - uses: actions/checkout@v5
-        if: inputs.request_cgroup
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           path: benchmark-controller
           sparse-checkout-cone-mode: false
-          sparse-checkout: .github/scripts/report-resource-service.py
-      - name: Retain the reviewed request controller
-        if: inputs.request_cgroup
+          sparse-checkout: |
+            .github/scripts/report-resource-service.py
+            Meta/local-ci-paths/mise.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-controller/Meta/local-ci-paths
+          install_args: http:chrono-ci
+          env: false
+          cache: false
+      - name: Retain the reviewed benchmark tools
         run: |
+          binary=$(mise -C benchmark-controller/Meta/local-ci-paths which chrono-ci)
+          echo "BENCHMARK_CHRONO_CI=$binary" >> "$GITHUB_ENV"
           mv benchmark-controller "$RUNNER_TEMP/benchmark-controller"
-          mv "$RUNNER_TEMP/benchmark-controller/.github/scripts/report-resource-service.py" "$RUNNER_TEMP/report-resource-service.py"
+      - name: Retain the request accounting controller
+        if: inputs.request_cgroup
+        run: mv "$RUNNER_TEMP/benchmark-controller/.github/scripts/report-resource-service.py" "$RUNNER_TEMP/report-resource-service.py"
       - name: Select the reviewed candidate or the invoking branch
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
@@ -200,8 +211,8 @@ jobs:
               raise ValueError("historical paths, modes or blob identities differ after applying the overlay")
           comparison = git("-c", "user.name=Benchmark", "-c", "user.email=benchmark@invalid",
                            "commit-tree", base_tree, "-p", base, "-m", "Historical benchmark parent with candidate tools").decode().strip()
-          subprocess.run([sys.executable, "tools/scripts/workflow/ci_contract.py", "--base", comparison,
-                          "--output", str(area / "paired-paths")], check=True)
+          subprocess.run([os.environ["BENCHMARK_CHRONO_CI"], "worktree-paths", comparison,
+                          str(area / "paired-paths")], check=True)
           if (area / "paired-paths").read_bytes() != (area / "changed").read_bytes():
               raise ValueError("paired checkout differs from the original changed-path manifest")
           overlay = ("Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json")

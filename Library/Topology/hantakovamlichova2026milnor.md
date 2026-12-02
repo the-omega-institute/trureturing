@@ -350,6 +350,32 @@ concentration gives the required full-measure set.
 [Anderson–Chapman, Theorem 6.1](https://doi.org/10.2140/pjm.1971.38.281)
 [Complete proofs and Lean formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1216#issuecomment-7336097192)
 
+### Relative concentration outside a closed fixed set
+
+Let \(X\) be second-countable, locally compact and metrizable, and
+let \(F\subset X\) be closed with Hilbert cube manifold complement.
+For any specified countable families of Borel measures that are
+sigma-finite on the complement and of relatively comeager
+destinations, a residual set of homeomorphisms fixes \(F\) pointwise
+and takes each measure into each destination up to relative outer
+measure zero. The same result holds in the subgroup preserving
+every complement component. For noncompact \(X\), the topology is
+the uniform topology of maps and inverses on the one-point
+compactification, with the point at infinity fixed.
+
+Disjoint compact chart cores and supported cylinder compression
+give density. The argument works on the compactification because
+the supporting boxes lie in the open complement. Finite
+restrictions of the measures and a countable intersection of
+open dense conditions give the simultaneous statement.
+For destinations with the Baire property, comeagerness is
+necessary for residual concentration for every finite measure.
+Evaluation at a point is an open map by supported point motion,
+so a point mass detects any open set on which the exceptional
+set is comeager.
+
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1216#issuecomment-7336893596)
+
 ## Common omega-limits on finite metric graphs
 
 The fourth bullet of §6.5 asks when a closed set is the

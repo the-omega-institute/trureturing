@@ -42,7 +42,67 @@ $$claim \Leftrightarrow (\forall n \in \mathbb{N},\; (4 \le n) \Rightarrow (\for
 
 Mohan, Tamon, Xu and Zhan, arXiv:2608.20739v1, Section 8(i), asks whether DS(n-3,1) is the laziest connected graph on n vertices whose complement is connected. The displayed predicate keeps every quantifier, the two connectivity hypotheses, the Laplacian measure, and the non-strict comparison.
 
-**Theorem 1.4 (A strict nineteen-vertex counterexample).**
+**Definition 1.4 (Integer polynomial evaluation).**
+
+$$\operatorname{polynomial}\left(c, x\right) = \sum_{k\in\operatorname{Fin}\left(d\right)} \operatorname{c}\left(k\right) \cdot x^{k}$$
+
+*Formalization.* `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.polynomial` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every ring R, natural d, integer coefficient function c on Fin d and x in R, evaluate the ascending coefficients after casting them into R.
+
+**Definition 1.5 (Polynomial on eigenvalue pairs).**
+
+$$\operatorname{pairPolynomial}\left(K, x, y\right) = \sum_{r\in\operatorname{Fin}\left(d\right)} \sum_{s\in\operatorname{Fin}\left(d\right)} \operatorname{K}\left(r, s\right) \cdot x^{r} \cdot y^{s}$$
+
+*Formalization.* `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.pairPolynomial` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every commutative ring R, natural d, integer matrix K on Fin d and x,y in R, evaluate the two-variable polynomial with coefficients cast into R.
+
+**Definition 1.6 (Diagonal matrix moments).**
+
+$$\operatorname{momentSum}\left(A, K\right) = \sum_{v\in\operatorname{Fin}\left(n\right)} \sum_{r\in\operatorname{Fin}\left(d\right)} \sum_{s\in\operatorname{Fin}\left(d\right)} \operatorname{K}\left(r, s\right) \cdot (A^{r})_{v,v} \cdot (A^{s})_{v,v}$$
+
+*Formalization.* `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.momentSum` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every commutative ring R, natural n,d, matrix A on Fin n over R and integer matrix K on Fin d, contract the cast coefficients with the two diagonal power entries at each vertex.
+
+**Theorem 1.7 (Matrix power table verification).**
+
+$$((\operatorname{T}\left(0\right) = 1) \land (\forall k \in \operatorname{Fin}\left(d\right),\; \operatorname{T}\left(k + 1\right) = \operatorname{T}\left(k\right) \cdot L)) \Rightarrow (\forall k \in \mathbb{N},\; (k < d + 1) \Rightarrow (L^{k} = \operatorname{T}\left(k\right)))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.matrix_pow_eq_table` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every natural n,d, integer square matrix L of dimension n and table T indexed by Fin(d+1), the identity row and successive products certify each power of L with exponent less than d+1.
+
+**Theorem 1.8 (Exact Laplacian trace certificate).**
+
+$$((\operatorname{polynomial}\left(q, L\right) = 0) \land ((\forall x \in \mathbb{R},\; \forall y \in \mathbb{R},\; (x - y) \cdot \operatorname{pairPolynomial}\left(K, x, y\right) = \operatorname{polynomial}\left(q, x\right) \cdot \operatorname{polynomial}\left(B, y\right) - \operatorname{polynomial}\left(q, y\right) \cdot \operatorname{polynomial}\left(B, x\right)) \land ((\forall x \in \mathbb{R},\; \operatorname{pairPolynomial}\left(K, x, x\right) = s + \operatorname{polynomial}\left(q, x\right) \cdot \operatorname{polynomial}\left(W, x\right)) \land (\operatorname{momentSum}\left(L, K\right) = m)))) \Rightarrow (s \cdot \operatorname{laziness}\left(G\right) = m)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.laziness_of_integer_certificate` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For all natural n,d,e,b,w, take a simple graph G on Fin n with decidable adjacency, its integer Laplacian L, an integer matrix K on Fin d, integer coefficient functions q,B,W on Fin e, Fin b, Fin w, and integer scale s and moment m. The two real polynomial identities enforce a scaled equality indicator on the roots of the annihilator. The exact integer moment contraction gives the scaled laziness, including whole repeated eigenspaces. Both refutations consume this certificate.
+
+**Theorem 1.9 (A strict nineteen-vertex counterexample).**
 
 $$\neg (claim)$$
 
@@ -65,5 +125,10 @@ The witness has fourteen twin vertices 0 through 13 and vertices a=14, c=15, u=1
 - Truth anchor: `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.claim`
 - Truth anchor: `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.doubleStar`
 - Truth anchor: `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.laziness`
+- Truth anchor: `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.laziness_of_integer_certificate`
+- Truth anchor: `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.matrix_pow_eq_table`
+- Truth anchor: `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.momentSum`
+- Truth anchor: `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.pairPolynomial`
+- Truth anchor: `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.polynomial`
 - Truth anchor: `D5/S3/Quantum/Dynamics/LaplacianLazinessDoubleStarRefutation.result`
 - Dependency: [D5/S3/Quantum/Dynamics/LaplacianPeakTransferTrees](LaplacianPeakTransferTrees.md)
