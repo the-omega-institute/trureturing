@@ -132,6 +132,39 @@ def family : Registration arena (type_of% @exists_prime_primitiveRoot) where
     rejected_law
   dependence := dependence
 
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@exists_prime_primitiveRoot) (Realization signature) Type Unit where
+  unitName :=
+    `D5.S3.Arith.PrimitiveRoot.SieveThresholdUnconditional.exists_prime_primitiveRoot.__information_unit
+  realizationName := `Reg.D5.S3.Arith.PrimitiveRoot.SieveThresholdUnconditional.PrimeRoot.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ p => p - 1) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Arith.PrimitiveRoot.SieveThresholdUnconditional
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg", "body", "arg", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 #print axioms family
 end PrimeRoot
 end Reg.D5.S3.Arith.PrimitiveRoot.SieveThresholdUnconditional

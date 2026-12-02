@@ -11,7 +11,7 @@ import D5.S3.Arith.PrimitiveRoot.PrincipalTriangleLower
 import D5.S3.Arith.PrimitiveRoot.SmallPrimes.FiniteRangeExtended
 import D5.S3.CharacterSums.DirichletTriangleBound
 import D5.S3.CharacterSums.DirichletTrianglePerron
-import D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+import D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal
 import D5.S3.Zeros.GRH
 
 /-! Prime primitive roots from Dirichlet nonvanishing and triangular character estimates. -/
@@ -25,7 +25,7 @@ open D5.S3.Arith.PrimitiveRoot.SieveThresholdUnconditional
 open D5.S3.Arith.PrimitiveRoot.PrincipalTriangleLower
 open D5.S3.CharacterSums.DirichletTriangleBound
 open D5.S3.CharacterSums.DirichletTrianglePerron
-open D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+open D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal
 
 /-- A nonprincipal character modulo a prime has conductor equal to that prime. -/
 private theorem isPrimitive_of_prime_of_ne_one {p : ℕ} [Fact p.Prime]

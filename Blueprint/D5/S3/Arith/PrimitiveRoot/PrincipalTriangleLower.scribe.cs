@@ -24,7 +24,7 @@ internal sealed class PrincipalTriangleLowerDocument : IScribeDocumentDefinition
                     "S(p)≥c(p−1)/2−5(1+log p). The tangent bound for log at five " +
                     "million implies log p≤p/50000 throughout this range, yielding " +
                     "the stated bound. The prime-modulus principal sum is identified " +
-                    "with S(p) using TriangleRampZeta.principal_smoothedCharacterSum_eq. " +
+                    "with S(p) using Triangular.Principal.principal_smoothedCharacterSum_eq. " +
                     "No zeta zero hypothesis is used in this proof. The explicit loss " +
                     "relative to p/2 is epsilon=1/25; the smaller primes are handled " +
                     "by separate kernel certificates."))), DescribeRole.Theorem))));

@@ -1,6 +1,6 @@
-/- GID: D5/S3/Weil/Mertens/IntegratedExplicit/TriangleRampZeta
+/- GID: D5/S3/Weil/Mertens/IntegratedExplicit/Triangular/Principal
    generality: I
-   mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/TriangleRampZeta
+   mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/Triangular/Principal
    mirror-E: none(waiver:principal-character-identity)
    anchors: []
    utility: none
@@ -13,7 +13,7 @@ set_option relaxedAutoImplicit false
 noncomputable section
 open scoped BigOperators
 
-namespace D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+namespace D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal
 
 /-- The strict-cutoff triangular Mangoldt sum, also at integer endpoints. -/
 def smoothedMangoldt (x : ℝ) : ℝ :=
@@ -35,4 +35,4 @@ theorem principal_smoothedCharacterSum_eq {p : ℕ} (hp : p.Prime) :
   rw [MulChar.one_apply hu, mul_one]
   simp
 
-end D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+end D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal

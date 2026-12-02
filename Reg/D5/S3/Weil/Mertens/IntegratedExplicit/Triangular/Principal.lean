@@ -1,4 +1,4 @@
-import D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+import D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
@@ -9,11 +9,11 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open Set MeasureTheory
-open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
-namespace Reg.D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+namespace Reg.D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal
 
 namespace PrincipalEquality
 
@@ -48,10 +48,10 @@ def family : Registration arena (type_of% @principal_smoothedCharacterSum_eq) wh
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@principal_smoothedCharacterSum_eq) (Realization signature) Unit Unit where
-  unitName := ((`D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta).str
+  unitName := ((`D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal).str
     "principal_smoothedCharacterSum_eq").str "__information_unit"
   realizationName :=
-    `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta.PrincipalEquality.family
+    `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal.PrincipalEquality.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -67,7 +67,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+    owner := `D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -81,4 +81,4 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 end PrincipalEquality
 
-end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+end Reg.D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal

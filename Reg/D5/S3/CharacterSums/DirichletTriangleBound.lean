@@ -1,4 +1,6 @@
 import D5.S3.CharacterSums.DirichletTriangleBound
+import D5.S3.Zeros.GRH
+import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
@@ -31,6 +33,32 @@ def rejected (K : ℝ) : Realization signature :=
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
   exact ⟨(), 0, 1, by norm_num [actual, realize]⟩
+
+private theorem witness_modulus_prime : Nat.Prime 10007 := by norm_num
+
+private theorem exists_witness_character : ∃ χ : DirichletCharacter ℂ 10007, χ ≠ 1 := by
+  obtain ⟨χ, hχ⟩ := DirichletCharacter.exists_apply_ne_one_of_hasEnoughRootsOfUnity ℂ
+    (show (-1 : ZMod 10007) ≠ 1 by decide)
+  refine ⟨χ, ?_⟩
+  rintro rfl
+  exact hχ (MulChar.one_apply_coe (-1 : (ZMod 10007)ˣ))
+
+private def witness_character : DirichletCharacter ℂ 10007 :=
+  Classical.choose exists_witness_character
+
+private theorem witness_ne_one : witness_character ≠ 1 :=
+  Classical.choose_spec exists_witness_character
+
+private theorem witness_primitive : witness_character.IsPrimitive := by
+  rw [DirichletCharacter.isPrimitive_def]
+  rcases (Nat.dvd_prime witness_modulus_prime).mp
+      witness_character.conductor_dvd_level with h | h
+  · exact (witness_ne_one ((DirichletCharacter.eq_one_iff_conductor_eq_one).mpr h)).elim
+  · exact h
+
+private theorem witness_nonvanishing (s : ℂ) (hs : 1 / 2 < s.re) :
+    witness_character.LFunction s ≠ 0 :=
+  _root_.LFunction_ne_zero_of_half_lt_re 10007 witness_character s hs (Or.inl witness_ne_one)
 
 namespace Quantitative
 
@@ -66,6 +94,50 @@ def family {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (rejected_law hχ hne hx hT hfree)
   dependence := dependence
 
+private def witness_family : Registration arena (type_of% @characterTriangle_finite_height) :=
+  family witness_primitive witness_ne_one (x := 1) (T := 33)
+    (by norm_num) (by norm_num) (fun s hs _ => witness_nonvanishing s hs)
+
+def registered_family : Registration arena (type_of% @characterTriangle_finite_height) where
+  actual := actual
+  bridge := witness_family.bridge
+  variation := witness_family.variation
+  sensitivity := witness_family.sensitivity
+  dependence := dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@characterTriangle_finite_height) (Realization signature) Type Unit where
+  unitName :=
+    `D5.S3.CharacterSums.DirichletTriangleBound.characterTriangle_finite_height.__information_unit
+  realizationName := `Reg.D5.S3.CharacterSums.DirichletTriangleBound.Quantitative.registered_family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨registered_family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ z => ‖z‖) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.CharacterSums.DirichletTriangleBound
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 end Quantitative
 
@@ -99,6 +171,52 @@ def family (p : ℕ) [NeZero p] (χ : DirichletCharacter ℂ p)
     (rejected_law p χ hprim hp hfree)
   dependence := dependence
 
+private def witness_family : Registration arena (type_of% @characterTriangle_prime_bound) :=
+  family 10007 witness_character witness_primitive (by norm_num)
+    (fun s hs _ => witness_nonvanishing s hs)
+
+def registered_family : Registration arena (type_of% @characterTriangle_prime_bound) where
+  actual := actual
+  bridge := witness_family.bridge
+  variation := witness_family.variation
+  sensitivity := witness_family.sensitivity
+  dependence := dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+    (@characterTriangle_prime_bound) (Realization signature) Type Unit where
+  unitName :=
+    `D5.S3.CharacterSums.DirichletTriangleBound.characterTriangle_prime_bound.__information_unit
+  realizationName := `Reg.D5.S3.CharacterSums.DirichletTriangleBound.Prime.registered_family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena ⟨registered_family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ z => ‖z‖) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.CharacterSums.DirichletTriangleBound
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 end Prime
+
+#print axioms Quantitative.registered_family
+#print axioms Prime.registered_family
 end Reg.D5.S3.CharacterSums.DirichletTriangleBound

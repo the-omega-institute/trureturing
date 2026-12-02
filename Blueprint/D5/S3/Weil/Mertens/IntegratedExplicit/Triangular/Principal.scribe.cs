@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Weil.Mertens.IntegratedExplicit.Triangular;
 
 internal sealed class TriangleRampZetaDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Weil/Mertens/IntegratedExplicit/TriangleRampZeta.";
+    private const string Prefix = "D5/S3/Weil/Mertens/IntegratedExplicit/Triangular/Principal.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The triangular principal Mangoldt sum", H("The principal arithmetic term"), Blocks(

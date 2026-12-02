@@ -7,7 +7,7 @@
    digest: Discrete integration of the unconditional Chebyshev lower estimate. -/
 
 import D5.S3.Arith.PrimitiveRoot.ChebyshevThirty
-import D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+import D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! Summing full Mangoldt prefixes retains prime powers in the principal term. -/
@@ -16,7 +16,7 @@ namespace D5.S3.Arith.PrimitiveRoot.PrincipalTriangleLower
 
 open scoped BigOperators
 open Finset
-open D5.S3.Weil.Mertens.IntegratedExplicit.TriangleRampZeta
+open D5.S3.Weil.Mertens.IntegratedExplicit.Triangular.Principal
 open ChebyshevThirty
 
 private theorem psi_nat_range (n : ℕ) :
