@@ -21,6 +21,16 @@ internal sealed class LaplacianLazinessDoubleStarRefutationDocument : IScribeDoc
                 "For n at least four, the vertices below n-3 are leaves of the centre n-3. The centres n-3 and n-2 are adjacent. The remaining vertex n-1 is the single leaf of the centre n-2. The relation is symmetrized and made irreflexive."),
             Def("claim", ClaimFormula(),
                 "Mohan, Tamon, Xu and Zhan, arXiv:2608.20739v1, Section 8(i), asks whether DS(n-3,1) is the laziest connected graph on n vertices whose complement is connected. The displayed predicate keeps every quantifier, the two connectivity hypotheses, the Laplacian measure, and the non-strict comparison."),
+            CertificateDeclaration("polynomial", "Integer polynomial evaluation", DescribeRole.Definition,
+                "Ascending integer coefficients are evaluated in the given ring."),
+            CertificateDeclaration("pairPolynomial", "Polynomial on eigenvalue pairs", DescribeRole.Definition,
+                "The integer coefficient matrix specifies a polynomial in two commuting variables."),
+            CertificateDeclaration("momentSum", "Diagonal matrix moments", DescribeRole.Definition,
+                "Contract the coefficient matrix with the two diagonal power entries at each vertex."),
+            CertificateDeclaration("matrix_pow_eq_table", "Matrix power table verification", DescribeRole.Theorem,
+                "An identity row and the successive matrix product equations certify each power in the finite table, for every matrix dimension."),
+            CertificateDeclaration("laziness_of_integer_certificate", "Exact Laplacian trace certificate", DescribeRole.Theorem,
+                "An integer annihilator and the two polynomial identities enforce a scaled equality indicator on its roots. The integer moment contraction gives the scaled laziness of the actual graph, including whole repeated eigenspaces. Both refutations consume this certificate."),
             Describe.Lean(DescribeId.Create("result"), DeclarationHandle.Create(Prefix + "result"),
                 H("A strict nineteen-vertex counterexample"),
                 StatementSource.FromAuthor(Disp(new Formula.Not(Parenthesized(F.Id("claim"))))),
@@ -91,4 +101,9 @@ internal sealed class LaplacianLazinessDoubleStarRefutationDocument : IScribeDoc
             H(name), StatementSource.FromAuthor(Disp(formula)),
             AssessedProvenance.FromLiterature(Source),
             Blocks(Paragraph(Text(prose))), DescribeRole.Definition);
+
+    private static DocumentBlock CertificateDeclaration(string name, string title, DescribeRole role, string prose) =>
+        Describe.Lean(DescribeId.Create(name.ToLowerInvariant().Replace("_", "-")),
+            DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromLean(),
+            AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), role);
 }

@@ -184,14 +184,17 @@ private theorem pow_diag (hA : A.IsHermitian) (k : ℕ) (v : Fin n) :
     _ = _ := by simpa only [U, AlgEquiv.toAlgHom_apply, StarAlgEquiv.coe_toAlgEquiv, pow_two] using
       conjugated_entry hA (fun j => (hA.eigenvalues j)^k) v v
 
-private def polynomial {R : Type*} [Ring R] {d : ℕ} (c : Fin d → ℤ) (x : R) : R :=
+/-- Evaluate ascending integer coefficients in a ring. -/
+def polynomial {R : Type*} [Ring R] {d : ℕ} (c : Fin d → ℤ) (x : R) : R :=
   ∑ k, (c k : R) * x^k.val
 
-private def pairPolynomial {R : Type*} [CommRing R] {d : ℕ}
+/-- Evaluate integer coefficients in two commuting variables. -/
+def pairPolynomial {R : Type*} [CommRing R] {d : ℕ}
     (K : Matrix (Fin d) (Fin d) ℤ) (x y : R) : R :=
   ∑ r, ∑ s, (K r s : R) * x^r.val * y^s.val
 
-private def momentSum {R : Type*} [CommRing R] {n d : ℕ}
+/-- Contract a coefficient matrix against pairs of diagonal matrix moments. -/
+def momentSum {R : Type*} [CommRing R] {n d : ℕ}
     (A : Matrix (Fin n) (Fin n) R) (K : Matrix (Fin d) (Fin d) ℤ) : R :=
   ∑ v, ∑ r, ∑ s, (K r s : R) * (A^r.val) v v * (A^s.val) v v
 
@@ -448,8 +451,9 @@ private def rivalPower (k : Fin 8) : Matrix (Fin 19) (Fin 19) ℤ :=
 private def starPower (k : Fin 6) : Matrix (Fin 19) (Fin 19) ℤ :=
   expandPower 16 starOffDiagonal starEntries k
 
-private theorem pow_eq_table {d : ℕ} {L : Matrix (Fin 19) (Fin 19) ℤ}
-    (table : Fin (d + 1) → Matrix (Fin 19) (Fin 19) ℤ)
+/-- The identity row and successive products certify a finite table of matrix powers. -/
+theorem matrix_pow_eq_table {n d : ℕ} {L : Matrix (Fin n) (Fin n) ℤ}
+    (table : Fin (d + 1) → Matrix (Fin n) (Fin n) ℤ)
     (hzero : table 0 = 1)
     (hstep : ∀ k : Fin d, table k.succ = table k.castSucc * L)
     (k : ℕ) (hk : k < d+1) : L^k = table ⟨k, hk⟩ := by
@@ -459,6 +463,13 @@ private theorem pow_eq_table {d : ℕ} {L : Matrix (Fin 19) (Fin 19) ℤ}
       have hkd : k < d := by omega
       rw [pow_succ, ih (by omega)]
       exact (hstep ⟨k, hkd⟩).symm
+
+private theorem pow_eq_table {d : ℕ} {L : Matrix (Fin 19) (Fin 19) ℤ}
+    (table : Fin (d + 1) → Matrix (Fin 19) (Fin 19) ℤ)
+    (hzero : table 0 = 1)
+    (hstep : ∀ k : Fin d, table k.succ = table k.castSucc * L)
+    (k : ℕ) (hk : k < d+1) : L^k = table ⟨k, hk⟩ :=
+  matrix_pow_eq_table table hzero hstep k hk
 
 private theorem lapMatrix_intCast {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     (Int.castRingHom ℝ).mapMatrix (G.lapMatrix ℤ) = G.lapMatrix ℝ := by
@@ -493,7 +504,9 @@ private theorem cast_momentSum {d n : ℕ} (K : Matrix (Fin d) (Fin d) ℤ)
     (K r s : ℝ) * (f L ^ r.val) v v * (f L ^ s.val) v v
   simp only [map_pow]
 
-private theorem laziness_of_integer_certificate {n d e b w : ℕ}
+/-- An integer annihilator and an equality kernel on its roots determine
+the Laplacian average-mixing trace by contracting diagonal matrix moments. -/
+theorem laziness_of_integer_certificate {n d e b w : ℕ}
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (K : Matrix (Fin d) (Fin d) ℤ)
     (q : Fin e → ℤ) (B : Fin b → ℤ) (W : Fin w → ℤ) (scale moment : ℤ)
     (hq : polynomial q (G.lapMatrix ℤ) = 0)
