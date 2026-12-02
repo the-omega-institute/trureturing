@@ -28,7 +28,7 @@ internal sealed class ApproximationDocument : IScribeDocumentDefinition
                 + "analytic multiplicity. RH places the zero at one half plus i times its "
                 + "ordinate and makes its Cayley ratio have unit norm. The classical zeta "
                 + "application supplies this input from "),
-                Ref("D5/S3/Zeros/GRH.riemannHypothesis"),
+                Text("D5.S3.Zeros.GRH.riemannHypothesis"),
                 Text(". Analytic multiplicities are retained throughout; no simplicity or "
                     + "minimum spacing hypothesis is imposed.")),
             Paragraph(Math(CayleyDefinitions())),
