@@ -132,26 +132,27 @@ jobs:
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/detected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - id: entry
         name: Verify the candidate and list the changed paths
         env:
-          CI_HIT_PATHS: '*'
           CI_PR_HEAD: ${{ github.event.pull_request.head.sha }}
           CI_PUSH_BEFORE: ${{ github.event.before }}
           CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
-        run: bash tools/scripts/workflow/ci-entry.sh
-      - name: Set up mise for the Omega planner integration tests
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          cache: false
-          env: false
-          install: false
+        run: |
+          mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - name: Verify the changed generation transport
         shell: bash
         run: |
-          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(check-staged-compiler|read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_]backfill|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-source|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(check-staged-compiler|read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-source|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             node --test .github/actions/lean-report-cache/test.mjs
             python3 -B .github/scripts/test-read-module-reports.py
@@ -166,7 +167,7 @@ jobs:
             python3 -B .github/scripts/test-restore-report-progress.py
             python3 -B .github/scripts/test-seed-final-reports.py
           fi
-          if grep -zEq '^(Meta/omega-result-collection/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/omega-result-collection/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
@@ -241,7 +242,7 @@ jobs:
         name: Initialize the cumulative current compute allowance
         run: |
           budget="$RUNNER_TEMP/current-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py init "$budget" 120
+          chrono-ci budget-seconds restore "$budget" 7200 7200.0 || exit 2
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - id: prefix
         name: Check the selected source prerequisite
@@ -337,15 +338,23 @@ jobs:
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/detected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - id: entry
         name: Verify the candidate and list the changed paths
         env:
-          CI_HIT_PATHS: '*'
           CI_PR_HEAD: ${{ github.event.pull_request.head.sha }}
           CI_PUSH_BEFORE: ${{ github.event.before }}
           CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - name: Cache the tools used by the protected base snapshot
         env:
           BASE: ${{ needs.detect.outputs.base }}
@@ -440,18 +449,28 @@ jobs:
         if: steps.toolchain.outcome == 'success' && steps.lean_plan.outputs.needs_lean == 'true'
         run: |
           targets="$RUNNER_TEMP/lean-cache-targets"
-          python3 tools/scripts/workflow/ci_pr_lean.py "$RUNNER_TEMP/changed-paths" --cache-targets --read-plan "$RUNNER_TEMP/current-lean-plan.json" > "$targets"
+          options=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            options=(--report-selection "$RUNNER_TEMP/lean-report-selection.json")
+          fi
+          python3 tools/scripts/workflow/ci_pr_lean.py "$RUNNER_TEMP/changed-paths" --cache-targets --read-plan "$RUNNER_TEMP/current-lean-plan.json" "${options[@]}" > "$targets"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && jq -e '.roots | length > 0' "$RUNNER_TEMP/lean-report-selection.json" > /dev/null; then
+            echo "report-selection=$RUNNER_TEMP/lean-report-selection.json" >> "$GITHUB_OUTPUT"
+          fi
           if [[ -s "$targets" ]]; then
             echo "targets-file=$targets" >> "$GITHUB_OUTPUT"
           fi
-      - name: Restore verified reports from the protected report publisher
-        if: steps.cache_scope.outputs.targets-file != ''
+      - id: report_cache
+        name: Restore verified reports from the protected report publisher
+        if: steps.cache_scope.outputs.report-selection != '' || (github.event_name != 'pull_request' && steps.cache_scope.outputs.targets-file != '')
         continue-on-error: true
         uses: ./.github/actions/lean-report-cache
         env:
           GH_TOKEN: ${{ github.token }}
+          STRATALINT_REPORT_FACT_SELECTION: ${{ runner.temp }}/protected-report-facts.json
         with:
           operation: restore
+          report-selection: ${{ steps.cache_scope.outputs.report-selection }}
           targets-file: ${{ steps.cache_scope.outputs.targets-file }}
       - name: Restore published compiler shards and eligible Lake seeds
         if: steps.cache_scope.outputs.targets-file != ''
@@ -488,6 +507,7 @@ jobs:
         name: Check current and delta with affected Lean and Scribe inputs
         if: ${{ !cancelled() && steps.lean_plan.outcome == 'success' && (steps.lean_plan.outputs.builds_lean == 'false' || steps.lean_seeds.outcome == 'success') }}
         env:
+          STRATALINT_REPORT_FACT_SELECTION: ${{ steps.report_cache.outputs.facts-manifest }}
           LEAN_NUM_THREADS: '1'
           STRATALINT_NATIVE_REPORT_WORKERS: auto
           CI_BASE: ${{ steps.entry.outputs.base }}
@@ -596,10 +616,16 @@ jobs:
           key: dotnet-cache-${{ runner.os }}-${{ hashFiles(fromJSON(steps.definition.outputs.definition)['cache-dependency-path']) }}
       - name: Restore FILEMAP dependencies
         run: python3 tools/scripts/workflow/ci_checks.py unit filemap --prepare
+      - name: Install the pinned Chrono CI release
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install_args: http:chrono-ci
       - name: Initialize the FILEMAP compute allowance
         run: |
           budget="$RUNNER_TEMP/unit-compute-seconds"
-          python3 tools/scripts/workflow/ci_compute.py init "$budget" 120
+          chrono-ci budget-seconds restore "$budget" 7200 7200.0 || exit 2
           echo "STRATALINT_CI_COMPUTE_BUDGET=$budget" >> "$GITHUB_ENV"
       - id: run
         name: Check FILEMAP conformance
@@ -695,14 +721,22 @@ jobs:
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/detected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - name: Verify the candidate and list the changed paths
         env:
-          CI_HIT_PATHS: '*'
           CI_PR_HEAD: ${{ github.event.pull_request.head.sha }}
           CI_PUSH_BEFORE: ${{ github.event.before }}
           CI_EXPECTED_BASE: ${{ needs.detect.outputs.base }}
           CI_CHANGED_PATHS_FILE: ${{ runner.temp }}/changed-paths
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - id: elan
@@ -765,18 +799,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          PYTHONPATH: tools/scripts/worktree
-        run: |
-          python3 -B - <<'PY'
-          import os
-          from pathlib import Path
-          from lean_module_remote import Remote
-
-          remote = Remote(Path.cwd())
-          if source := remote.current():
-              plan = Path(os.environ['RUNNER_TEMP']) / 'omega-plan'
-              (plan / 'compiler-version').write_text(remote.version(source) + '\n')
-          PY
+        run: mise -C Meta/omega-compiler-publication exec http:trureturing-omega-audit-profile http:chrono-host-release http:chrono-harness -- trureturing-omega-audit-profile write-compiler-version "$RUNNER_TEMP/omega-plan/compiler-version"
       - name: Restore trusted Omega audit and overlay indexes for workers
         if: steps.plan.outputs.used0 == 'true'
         continue-on-error: true
@@ -970,6 +993,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.config/mise/conf.d/chrono-ci.toml
+            /Meta/ci-selected-jobs/mise.toml
             /.github/scripts/install-tools.py
             /Meta/tools-release.json
             /Meta/ci-units.json
@@ -979,21 +1003,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/scripts/install-tools.py --verify-adopted-source --adoption-event "$GITHUB_EVENT_NAME"
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-      - env:
-          ALL_JOBS: ${{ toJSON(needs) }}
-          HITS: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
-        run: |
-          NEEDS=$(jq -c 'del(.["chrono-filemap"])' <<< "$ALL_JOBS")
-          export NEEDS
-          python3 tools/scripts/workflow/ci_required.py
       - name: Install the pinned Chrono CI release
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
           cache: false
           install_args: http:chrono-ci
+      - name: Verify selected jobs and their prerequisites
+        env:
+          CHRONO_CI_NEEDS: ${{ toJSON(needs) }}
+          CHRONO_UNIT_SELECTION: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-selected-jobs exec http:chrono-ci -- chrono-ci check-selected-jobs
       - name: Verify the selected jobs' receipts
         env:
           CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
