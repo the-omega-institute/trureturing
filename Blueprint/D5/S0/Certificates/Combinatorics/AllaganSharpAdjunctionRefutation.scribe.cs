@@ -8,7 +8,7 @@ internal sealed class AllaganSharpAdjunctionRefutationDocument : IScribeDocument
 {
     private const string Prefix = "D5/S0/Certificates/Combinatorics/AllaganSharpAdjunctionRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/ListColoring/allaganetal2026choicenumber");
+        LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/allaganetal2026choicenumber");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A seven-colour family has adjunction ratio 5/8 at s = d = 3.",
