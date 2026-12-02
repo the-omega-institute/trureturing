@@ -94,7 +94,13 @@ abbrev cornerArena : Arena where
     inBox l u (observer.readout () () l) ∧ inBox l u u ∧
     (∀ x : Legs, inBox l u x → l.1≤x.1 ∧ x.1≤u.1 ∧ u.2≤x.2 ∧ x.2≤l.2) ∧
     (∀ x : Legs, inBox l u x → error (center l u) x ≤ radius l u) ∧
-    ∀ r : ℝ, (∃ e : Legs, ∀ x : Legs, inBox l u x → error e x ≤ r) ↔ radius l u ≤ r
+    (∀ r : ℝ, (∃ e : Legs, ∀ x : Legs, inBox l u x → error e x ≤ r) ↔ radius l u ≤ r) ∧
+    (∀ L η : ℝ, clock l ≤ L → L ≤ clock u → angle l ≤ η → η ≤ angle u →
+      ∃! x : Legs, admissible x ∧ clock x = L ∧ angle x = η) ∧
+    radius l u = (u.1-l.1)/2 ∧
+    (∀ e : Legs, (∀ x : Legs, inBox l u x → error e x ≤ radius l u) ↔
+      e.1 = (center l u).1 ∧ l.2-radius l u ≤ e.2 ∧ e.2 ≤ u.2+radius l u) ∧
+    (u.2+radius l u) - (l.2-radius l u) = clock u-clock l
 
 private theorem cornerFails : ¬ cornerArena.Law cornerErased := by
   intro h

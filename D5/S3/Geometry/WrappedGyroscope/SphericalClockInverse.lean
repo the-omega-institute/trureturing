@@ -94,7 +94,7 @@ def error (e x : Legs) := max |e.1-x.1| |e.2-x.2|
 
 /-- Realizable diagonal corners determine both marginal ranges and the least
 uniform maximum-norm error over every admissible route in the observation box. -/
-theorem sharp_box (l u : Legs) (hl : admissible l) (hu : admissible u) (ord : below l u) :
+private theorem midpoint_bounds (l u : Legs) (hl : admissible l) (hu : admissible u) (ord : below l u) :
     inBox l u l ∧ inBox l u u ∧
     (∀ x : Legs, inBox l u x → l.1≤x.1 ∧ x.1≤u.1 ∧ u.2≤x.2 ∧ x.2≤l.2) ∧
     (∀ x : Legs, inBox l u x → error (center l u) x ≤ radius l u) ∧
@@ -122,5 +122,116 @@ theorem sharp_box (l u : Legs) (hl : admissible l) (hu : admissible u) (ord : be
       obtain ⟨h₇,h₈⟩ := abs_le.mp b.2
       exact max_le (by linarith) (by linarith)
     · exact fun h => ⟨center l u,fun x hx => (right x hx).trans h⟩
+
+private theorem radius_eq (l u : Legs) (ord : below l u) :
+    radius l u = (u.1 - l.1) / 2 := by
+  have h := ord.1
+  unfold clock at h
+  unfold radius
+  exact max_eq_left (by linarith)
+
+private theorem exact_minimizers (l u e : Legs)
+    (hl : admissible l) (hu : admissible u) (ord : below l u) :
+    (∀ x : Legs, inBox l u x → error e x ≤ radius l u) ↔
+      e.1 = (center l u).1 ∧
+      l.2 - radius l u ≤ e.2 ∧ e.2 ≤ u.2 + radius l u := by
+  rw [radius_eq l u ord]
+  obtain ⟨lc, uc, hb, _, _⟩ := midpoint_bounds l u hl hu ord
+  constructor
+  · intro h
+    have a := max_le_iff.mp (h l lc)
+    have b := max_le_iff.mp (h u uc)
+    change |e.1-l.1| ≤ (u.1-l.1)/2 ∧ |e.2-l.2| ≤ (u.1-l.1)/2 at a
+    change |e.1-u.1| ≤ (u.1-l.1)/2 ∧ |e.2-u.2| ≤ (u.1-l.1)/2 at b
+    unfold center
+    exact ⟨by dsimp only; linarith [(abs_le.mp a.1).2, (abs_le.mp b.1).1],
+      by linarith [(abs_le.mp a.2).1], by linarith [(abs_le.mp b.2).2]⟩
+  · rintro ⟨h₁, h₂, h₃⟩ x hx
+    obtain ⟨g₁, g₂, g₃, g₄⟩ := hb x hx
+    unfold center at h₁
+    dsimp only at h₁
+    unfold error
+    exact max_le (abs_le.mpr ⟨by linarith, by linarith⟩)
+      (abs_le.mpr ⟨by linarith, by linarith⟩)
+
+private lemma angle_anti_first (p p' q : ℝ) (hp : 0 ≤ p) (hp' : p' ≤ π)
+    (hq : π / 2 < q) (hq' : q ≤ π) (h : p ≤ p') : angle (p', q) ≤ angle (p, q) := by
+  have neg : cos q ≤ 0 := by
+    simpa using cos_le_cos_of_nonneg_of_le_pi (by linarith [pi_pos] : 0 ≤ π/2) hq' hq.le
+  exact arccos_le_arccos (mul_le_mul_of_nonpos_right
+    (cos_le_cos_of_nonneg_of_le_pi hp hp' h) neg)
+
+private theorem rectangle_realizable (l u : Legs) (hl : admissible l) (hu : admissible u)
+    (ord : below l u) (L η : ℝ) (Llo : clock l ≤ L) (Lhi : L ≤ clock u)
+    (ηlo : angle l ≤ η) (ηhi : η ≤ angle u) :
+    ∃ x : Legs, admissible x ∧ clock x = L ∧ angle x = η := by
+  have qorder := (leg_order l u hl hu ord).2
+  obtain ⟨lq, lord, lp⟩ := hl
+  obtain ⟨uq, uord, up⟩ := hu
+  unfold clock at Llo Lhi
+  let a := L - l.2
+  let b := L - u.2
+  have ha : l.1 ≤ a := by dsimp [a]; linarith
+  have hab : a ≤ b := by dsimp [a, b]; linarith
+  have hb : b ≤ u.1 := by dsimp [b]; linarith
+  let f : ℝ → ℝ := fun t => angle (t, L-t)
+  have fa : f a ≤ η := by
+    have ha' : L - a = l.2 := by dsimp [a]; ring
+    change angle (a,L-a) ≤ η
+    rw [ha']
+    exact (angle_anti_first l.1 a l.2 (by linarith [pi_pos]) (by linarith)
+      lq (by linarith) ha).trans ηlo
+  have fb : η ≤ f b := by
+    have hb' : L - b = u.2 := by dsimp [b]; ring
+    change η ≤ angle (b,L-b)
+    rw [hb']
+    exact ηhi.trans (angle_anti_first b u.1 u.2 (by linarith [pi_pos]) up.le
+      uq (by linarith) hb)
+  have hc : Continuous f := by
+    change Continuous (fun t : ℝ => arccos (cos t * cos (L - t)))
+    exact continuous_arccos.comp (continuous_cos.mul (continuous_cos.comp
+      (continuous_const.sub continuous_id)))
+  obtain ⟨t, ht, e⟩ := intermediate_value_Icc hab hc.continuousOn
+    (show η ∈ Set.Icc (f a) (f b) from ⟨fa,fb⟩)
+  have hta : a ≤ t := ht.1
+  have htb : t ≤ b := ht.2
+  refine ⟨(t,L-t), ⟨?_, ?_, ?_⟩, ?_, e⟩
+  · change π/2 < L-t
+    linarith [show b = L-u.2 from rfl]
+  · change L-t ≤ t
+    linarith [show a = L-l.2 from rfl]
+  · exact (htb.trans hb).trans_lt up
+  · change t + (L-t) = L
+    ring
+
+
+/-- The physical observation rectangle has a unique inverse throughout. The longer leg's
+width gives the sharp radius, and the minimax estimates form an explicit vertical segment. -/
+theorem sharp_box (l u : Legs) (hl : admissible l) (hu : admissible u) (ord : below l u) :
+    inBox l u l ∧ inBox l u u ∧
+    (∀ x : Legs, inBox l u x → l.1≤x.1 ∧ x.1≤u.1 ∧ u.2≤x.2 ∧ x.2≤l.2) ∧
+    (∀ x : Legs, inBox l u x → error (center l u) x ≤ radius l u) ∧
+    (∀ r : ℝ, (∃ e : Legs, ∀ x : Legs, inBox l u x → error e x ≤ r) ↔ radius l u ≤ r) ∧
+    (∀ L η : ℝ, clock l ≤ L → L ≤ clock u → angle l ≤ η → η ≤ angle u →
+      ∃! x : Legs, admissible x ∧ clock x = L ∧ angle x = η) ∧
+    radius l u = (u.1-l.1)/2 ∧
+    (∀ e : Legs, (∀ x : Legs, inBox l u x → error e x ≤ radius l u) ↔
+      e.1 = (center l u).1 ∧ l.2-radius l u ≤ e.2 ∧ e.2 ≤ u.2+radius l u) ∧
+    (u.2+radius l u) - (l.2-radius l u) = clock u-clock l := by
+  obtain ⟨lc,uc,bounds,midpoint,optimal⟩ := midpoint_bounds l u hl hu ord
+  refine ⟨lc,uc,bounds,midpoint,optimal,?_,radius_eq l u ord,?_,?_⟩
+  · intro L η hL hU hη hη'
+    obtain ⟨x,hx,xL,xη⟩ := rectangle_realizable l u hl hu ord L η hL hU hη hη'
+    refine ⟨x,⟨hx,xL,xη⟩,?_⟩
+    rintro y ⟨hy,yL,yη⟩
+    have ix := (inverse_order x hx).1
+    have iy := (inverse_order y hy).1
+    rw [xL,xη] at ix
+    rw [yL,yη] at iy
+    exact iy.symm.trans ix
+  · exact fun e => exact_minimizers l u e hl hu ord
+  · rw [radius_eq l u ord]
+    unfold clock
+    ring
 
 end D5.S3.Geometry.WrappedGyroscope.SphericalClockInverse
