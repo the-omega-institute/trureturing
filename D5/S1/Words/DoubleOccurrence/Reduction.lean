@@ -14,10 +14,10 @@ namespace DoubleOccurrence
 namespace Mate
 
 /-- A position at a given offset inside a half-open interval. -/
-def position (start : ℕ) (h : start + len ≤ n) (i : Fin len) : Fin n :=
+def position {len n : ℕ} (start : ℕ) (h : start + len ≤ n) (i : Fin len) : Fin n :=
   ⟨start + i.val, by have := i.isLt; omega⟩
 
-@[simp] theorem position_val (start : ℕ) (h : start + len ≤ n) (i : Fin len) :
+@[simp] theorem position_val {len n : ℕ} (start : ℕ) (h : start + len ≤ n) (i : Fin len) :
     (position start h i).val = start + i.val := rfl
 
 theorem joined_of_sameBlock_step {p : Mate n} {i j : Fin n}

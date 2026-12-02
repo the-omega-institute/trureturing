@@ -32,7 +32,7 @@ def WholePattern (word : List α) : Prop :=
   ∃ first : List α, first ≠ [] ∧
     (word = first ++ first ∨ word = first ++ first.reverse)
 
-theorem reduces_nil_iff : Reduces word [] ↔ WholePattern word := by
+theorem reduces_nil_iff {word : List α} : Reduces word [] ↔ WholePattern word := by
   constructor
   · rintro ⟨u, first, v, second, z, hn, hs, rfl, hr⟩
     have empty : u = [] ∧ v = [] ∧ z = [] := by simpa using hr.symm
