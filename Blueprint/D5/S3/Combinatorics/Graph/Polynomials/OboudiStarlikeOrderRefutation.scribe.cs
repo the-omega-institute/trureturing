@@ -71,5 +71,8 @@ internal sealed class OboudiStarlikeOrderRefutationDocument : IScribeDocumentDef
                     + "The required inequality therefore fails at a point in its own comparison interval. "
                     + "The prefix sums cross, so Theorem 14 does not apply. The neighboring totality "
                     + "question for the graph order remains open here."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("oboudi-2013-starlike-tree-order"),
+                ResolutionKind.Refuted)))));
 }

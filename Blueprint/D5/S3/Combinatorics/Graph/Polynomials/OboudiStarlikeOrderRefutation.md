@@ -10,6 +10,10 @@ $$\neg (\forall n \in \mathbb{N},\; \forall k \in \mathbb{N},\; \forall a \in \o
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Polynomials/OboudiStarlikeOrderRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/oboudi-2013-starlike-tree-order` (refuted) by `D5/S3/Combinatorics/Graph/Polynomials/OboudiStarlikeOrderRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"oboudi-2013-starlike-tree-order","declaration_gid":"D5/S3/Combinatorics/Graph/Polynomials/OboudiStarlikeOrderRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Mohammad Reza Oboudi (2013). *On the largest real root of independence polynomials of graphs, an ordering on graphs, and starlike trees*. DOI: [10.48550/arXiv.1303.3222](https://doi.org/10.48550/arXiv.1303.3222). URL: <https://arxiv.org/abs/1303.3222v1>.
