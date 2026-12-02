@@ -245,6 +245,136 @@ disjoint tapered domains then give exact realization as in the
 countable-torus construction.
 [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7345836272)
 
+## Products of compact rank-one symmetric spaces
+
+A countable product of positive-dimensional compact rank-one
+symmetric spaces has universal Milnor and generic realization.
+Every nonempty closed target is realized by all positive time
+maps of a continuous flow fixing it pointwise, for each
+full-support Borel probability. The factors may be round spheres,
+real, complex or quaternionic projective spaces, and Cayley
+projective planes, with arbitrary mixtures.
+
+Normalize the diameters \(D_i\) between \(\pi/2\) and \(\pi\).
+A factor has injectivity radius equal to its diameter. Its cut
+locus is a smooth submanifold and the distance to that locus
+is \(D_i\) minus distance to the center. The exterior of an
+almost full radial section is therefore a tube around the
+cut locus. At a transition, that tube gives the same local
+path connectedness and rerouting as the sphere construction.
+The complement of a cut locus is a Euclidean chart. Haar
+translations let us choose such charts of full marginal
+measure for finite-prefix engulfing.
+
+At full radius, distinct tangent boundary parameters may
+represent the same cut point. Two such lifts agree in all
+full sections above their largest differing transition.
+The corresponding cut point at the transition lies in the
+closure of the exterior, so the scalar height flow has zero
+velocity there. Uniqueness gives a common orbit on the
+quotient. Small isometry shifts in the full sections move the
+cut loci. For each fixed point their incidence has zero Haar
+measure, and Tonelli gives moving cuts of zero mass for the
+fixed reference measure. The resulting good orbits converge
+to the dense target roots, as in the sphere-product proof.
+
+[Blaschke geometry and cut loci](https://arxiv.org/abs/1309.1326)
+· [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7346548776)
+
+## Countable products of closed manifolds
+
+Let \(X\) be a countable product of compact connected smooth
+manifolds without boundary. For every full-support Borel
+probability and every nonempty closed target, a continuous
+flow fixes the target pointwise and realizes it as the global
+Milnor attractor and generic limit set of every positive time
+map. On a common conull residual set, the forward trajectories
+converge to single points of the target.
+
+In each positive-dimensional factor, take a finite smooth
+triangulation and glue copies of the top simplices along a
+spanning tree of their dual graph. Attaching one simplex across
+an exposed facet at a time realizes the result as a convex
+polytope. Its interior maps homeomorphically onto the complement
+of a finite lower-dimensional subcomplex of the manifold. The
+remaining identifications occur on the polytope boundary.
+Near a point of this subcomplex, a saturated open collar uses
+a path-connected neighborhood in the subcomplex and all its
+nearby radial representatives. This collar gives the exterior
+path connectedness needed when a section becomes full.
+
+Use scaled copies of the polytopes in the tapered domains.
+Only finitely many centers need to move to put the taper inside
+a ball tangent to the target. At a full-section transition,
+points of the boundary subcomplex approached from lower
+heights are exterior to the taper. The scalar height field
+therefore vanishes on the first transition where distinct
+radial lifts could separate. This gives the two-sided flow on
+the quotient. Small smooth point motions with submersive
+parameter evaluations allow each moving boundary subcomplex
+to be chosen null for the given measure by Tonelli. The finite
+prefix enlargement uses the open convex charts, and the
+resulting domains can be packed and glued as before.
+
+[Whitehead, smooth triangulation](https://doi.org/10.2307/1968861)
+· [Complete proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7347434682)
+
+The same realization holds for finite and countable products
+of compact connected PL manifolds without boundary, including
+factors without a smoothing. A combinatorial triangulation
+gives the same convex polytope model. In its intrinsic
+polyhedral length metric, the beginning of a minimizing
+geodesic is straight in the Euclidean simplex realization.
+The initial segment lies in a simplex containing the root
+and attains the ambient Euclidean lower bound. Thus a PL
+height chart and finitely many local translations give the
+same tangent-domain construction.
+
+For the null cuts, use compositions of coordinate maps
+\(y\mapsto y+\chi(y)v\) with a Lipschitz bump equal to one
+on a smaller box. For small vectors they are bi-Lipschitz
+and extend by the identity. For each fixed point, one chart
+block of the inverse composition acts by an ordinary
+translation when the other parameters are fixed. The cut
+subcomplex is null for full-dimensional Hausdorff measure,
+and all fixed maps in that composition preserve those null
+sets. Fubini and Tonelli yield the moving cuts of zero mass
+for the given reference measure. The two-sided quotient and
+exactness proofs then carry over.
+[Proof for PL manifolds and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348093011)
+
+## Compact topological manifolds
+
+Let \(M\) be a compact connected topological manifold with
+a full-support Borel probability \(\mu\). If
+\(\mu(\partial M)=0\), every nonempty closed \(A\subset M\)
+is the global Milnor attractor and generic limit set of
+every positive-time map of a continuous flow fixing \(A\)
+pointwise. This includes all closed topological manifolds and
+allows atomic and singular measures in the manifold interior.
+
+In one coordinate chart, take a ball in the complement
+tangent to \(A\) at a nearest point. A family of quadratic
+tapers fits inside the ball, with pairwise disjoint
+boundaries off the root. The relative frontiers permit
+finite obstacle rerouting, and chart-supported translations
+enlarge the tapers around boxes from a finite atlas. Null
+coordinate cuts control the mass of the boxes. The packed
+interiors are conull and dense in the complement, and their
+roots are dense in the target boundary. A scalar flow on
+each normalized taper fixes its frontier and guides its
+interior to the root.
+
+In a boundary chart the taper has linear inward margin
+in the half-space and stays in the manifold interior at
+positive height. Conversely, when \(\mu(\partial M)>0\),
+every self-homeomorphism has a positive-measure invariant
+boundary, which prevents a singleton in the manifold
+interior from being a global Milnor attractor. Thus zero
+boundary mass characterizes universal homeomorphic and
+flow realization on compact connected topological manifolds.
+[Full proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7348515891)
+
 ## Finite-dimensional compact homogeneous spaces
 
 Let \(X=G/H\) have finite covering dimension, where \(G\) is a

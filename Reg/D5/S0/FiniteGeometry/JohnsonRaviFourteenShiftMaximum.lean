@@ -261,4 +261,149 @@ def auditWeightedFifth : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0
   familyRecord := none
   options := #[]
 
+
+def arenaWeightedFifthBasis : Arena where
+  signature := cardSignature
+  Law R := ∀ {n : ℕ} (S B : Finset (Ambient n)), S.card = 9 →
+    (∀ a ∈ S, -a ∈ S) → 0 ∈ S →
+    ∀ (u v w y : Ambient n), LinearIndependent F ![u, v, w] →
+    u ∈ S → v ∈ S → w ∈ S →
+    (∀ a ∈ S, a ∈ Submodule.span F (Set.range ![u, v, w])) →
+    y ∉ Submodule.span F (Set.range ![u, v, w]) →
+    (∀ a ∈ S, shiftCount B y ≤ shiftCount B a) →
+    ∀ (Q weight D : ℕ),
+    (∀ a b c : Ambient n, a ∈ S → b ∈ S → c ∈ S →
+      LinearIndependent F ![a, b, c, y] →
+      Q ≤ (B.card - shiftCount B a) + (B.card - shiftCount B b) +
+        (B.card - shiftCount B c) + (B.card - shiftCount B y)) →
+    4 ≤ weight → D ≤ 2 * Q + (weight - 4) * ((Q + 3) / 4) + 2 * ((Q + 1) / 2) →
+    shiftTripleCount S B + weight * shiftCount B y + D ≤ (9 + weight) * R.readout () n B
+
+private theorem weightedFifthBasisZero_fails : ¬ arenaWeightedFifthBasis.Law zeroCard := by
+  intro h
+  apply zeroCard_fails
+  intro n S B hS hneg hzero u v w y huvw hu hv hw hspan hy hInside weight D hweight hD
+  refine h S B hS hneg hzero u v w y huvw hu hv hw hspan hy hInside
+    (fourDirectionDeficit (B.card : ZMod 27)) weight D ?_ hweight hD
+  intro a b c _ _ _ hLI
+  have hfour := four_direction_upper B a b c y hLI
+  have := shiftCount_le_card B a
+  have := shiftCount_le_card B b
+  have := shiftCount_le_card B c
+  have := shiftCount_le_card B y
+  omega
+
+def familyWeightedFifthBasis : Registration arenaWeightedFifthBasis (type_of% (@weighted_fifth_rank_deficit_of_basis_bound)) where
+  actual := actualCard
+  bridge := Iff.rfl
+  variation := ⟨@weighted_fifth_rank_deficit_of_basis_bound, zeroCard, weightedFifthBasisZero_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arenaWeightedFifthBasis.Law actualCard
+    zeroCard weightedFifthBasisZero_fails
+  dependence := actualCard_depends
+
+def auditWeightedFifthBasis : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@weighted_fifth_rank_deficit_of_basis_bound) (Realization cardSignature) Unit Unit where
+  unitName := `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.weighted_fifth_rank_deficit_of_basis_bound.__information_unit
+  realizationName := `Reg.D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.familyWeightedFifthBasis
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arenaWeightedFifthBasis⟩
+  objectArena := .source ⟨arenaWeightedFifthBasis⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arenaWeightedFifthBasis ⟨familyWeightedFifthBasis⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize cardSignature (fun _ _ C => C.card) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviFourteenShiftMaximum
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "arg", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev complementSignature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit
+    (fun _ => Finset (Cube × F)) (fun _ => ℕ)
+
+private def complementCard : Realization complementSignature :=
+  realize complementSignature (fun _ _ C => C.card) (fun e => nomatch e)
+
+private def oneComplementCard : Realization complementSignature :=
+  realize complementSignature (fun _ _ _ => 1) (fun e => nomatch e)
+
+def arenaComplementShift : Arena where
+  signature := complementSignature
+  Law R := ∀ (C : Finset (Cube × F)) (a : Cube × F),
+    shiftCount Cᶜ a + 2 * R.readout () () C = 81 + shiftCount C a
+
+private theorem oneComplementCard_fails : ¬ arenaComplementShift.Law oneComplementCard := by
+  intro h
+  have hcount := h ∅ 0
+  change shiftCount (∅ : Finset (Cube × F))ᶜ 0 + 2 * 1 =
+    81 + shiftCount (∅ : Finset (Cube × F)) 0 at hcount
+  simp only [compl_empty, shiftCount_zero, card_univ, card_empty, add_zero,
+    show Fintype.card (Cube × F) = 81 by decide] at hcount
+  omega
+
+def familyComplementShift : Registration arenaComplementShift (type_of% (@complement_shiftCount)) where
+  actual := complementCard
+  bridge := Iff.rfl
+  variation := ⟨@complement_shiftCount, oneComplementCard, oneComplementCard_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arenaComplementShift.Law complementCard
+    oneComplementCard oneComplementCard_fails
+  dependence := by
+    intro i
+    cases i
+    refine ⟨(), ({0} : Finset (Cube × F)), (∅ : Finset (Cube × F)), ?_⟩
+    change ({0} : Finset (Cube × F)).card ≠ (∅ : Finset (Cube × F)).card
+    simp
+
+def auditComplementShift : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@complement_shiftCount) (Realization complementSignature) Unit Unit where
+  unitName :=
+    `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.complement_shiftCount.__information_unit
+  realizationName := `Reg.D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.familyComplementShift
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arenaComplementShift⟩
+  objectArena := .source ⟨arenaComplementShift⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arenaComplementShift ⟨familyComplementShift⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize complementSignature (fun _ _ C => C.card) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviFourteenShiftMaximum
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum
