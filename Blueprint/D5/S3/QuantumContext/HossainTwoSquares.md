@@ -108,6 +108,10 @@ $$\operatorname{IsGreatest}\left(quantumScores, 1 + 3\sqrt{3}\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumContext/HossainTwoSquares.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hossain-2026-two-squares-quantum-value` (proved) by `D5/S3/QuantumContext/HossainTwoSquares.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hossain-2026-two-squares-quantum-value","declaration_gid":"D5/S3/QuantumContext/HossainTwoSquares.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Tahmeed Hossain (2026). *Outerplanarity decides all-versus-nothing proofs of contextuality*. DOI: [10.48550/arXiv.2612.00315](https://doi.org/10.48550/arXiv.2612.00315). URL: <https://arxiv.org/abs/2612.00315v1>.

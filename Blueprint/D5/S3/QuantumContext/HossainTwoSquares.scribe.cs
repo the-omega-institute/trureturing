@@ -40,7 +40,10 @@ internal sealed class HossainTwoSquaresDocument : IScribeDocumentDefinition
                     Paragraph(Text("In every universe the stated endpoint belongs to quantumScores and bounds every element of that set. This determines the supremum in Section S6 for the H8 arrangement named in Proposition S11(c). The general question in Section S6 concerns all outerplanar arrangements without an even Hamiltonian cycle.")),
                     Paragraph(Text("Rescale the edges by signs so the only negative context is the shared vertex. For either square, set t = sqrt(3), X = a + c - tb and Y = 2c - a - td. Expanding 2X squared plus Y squared gives 18I - 4t(ab + bc + cd) + 2t ad. The two terms involving ac and ca cancel separately, using only the incident commutations. For the commuting central involutions A = ad and B = ps, the joint projections P++ and P-- give P++ + 3P-- = I - (A+B)/2 + AB. Combining these three nonnegative contributions bounds the score.")),
                     Paragraph(Text("For attainment, put the six Pauli directions at angles k pi/6 in the order a, b, c, d, q, r, alternating the qubit and using the normalized Bell vector. Repeat d at p and a at s. The unsigned expectations in vertex order are one, five copies of sqrt(3)/2, and minus sqrt(3)/2. The only negative sign is at vertex six. The orthonormal-coordinate matrix-to-operator equivalence preserves the products and adjoints, and the induced vector state gives the same expectations."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hossain-2026-two-squares-quantum-value"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock Def(string name, string title, string prose) =>
         Describe.Lean(

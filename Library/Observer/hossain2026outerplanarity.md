@@ -28,3 +28,9 @@ all Hilbert spaces, and all states. After Proposition S26, it asks for
 the exact value on outerplanar arrangements without an even Hamiltonian
 cycle. Table SV records numerical upper-bound agreement for the
 two-square realization. [Section S6](https://arxiv.org/html/2612.00315v1#S6.p1.1) · [Open question](https://arxiv.org/html/2612.00315v1#Thmstheorem26.p1.1) · [Table SV](https://arxiv.org/html/2612.00315v1#S9.T5)
+
+## Verified locator
+
+DOI: https://doi.org/10.48550/arXiv.2612.00315
+
+Source: https://arxiv.org/abs/2612.00315v1
