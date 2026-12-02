@@ -194,6 +194,10 @@ $$\forall n: \mathbb{N}, \operatorname{rowSum}\left(n\right) = 1 + (1 - X) \cdot
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/Algebraic/BarryConjecture27.conjecture27` (`✓ std3`). ∎
 
+*Resolves.* `Problems/barry-2021-riordan-production-row-polynomials` (proved) by `D5/S1/Recurrence/Algebraic/BarryConjecture27.conjecture27`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"barry-2021-riordan-production-row-polynomials","declaration_gid":"D5/S1/Recurrence/Algebraic/BarryConjecture27.conjecture27","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Paul Barry (2021). *On the partial sums of Riordan arrays*. URL: <https://arxiv.org/abs/2108.13537v1>.

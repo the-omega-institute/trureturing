@@ -120,15 +120,16 @@ internal sealed class BarryConjecture27Document : IScribeDocumentDefinition
                     + "T((1−X)f)=(1−X)^2 f(X−1) by linearity. The rising Pochhammer recurrence under X↦X−1, together with T(1)=1+(1−X), "
                     + "gives the formula by induction. The empty sum at n=0 gives one. The rising product "
                     + "agrees with the source's displayed degree-three polynomial.",
-                DescribeRole.Theorem)
+                DescribeRole.Theorem, false, new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("barry-2021-riordan-production-row-polynomials"), ResolutionKind.Proved))
         )));
 
     private static DocumentBlock Node(string id, string title, string name, Formula formula,
-        string prose, DescribeRole role, bool source = false) =>
+        string prose, DescribeRole role, bool source = false, OpenProblemResolutionClaim? claim = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name), H(title),
             StatementSource.FromAuthor(formula),
             source ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, claim);
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);

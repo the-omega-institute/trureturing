@@ -2,9 +2,7 @@
    generality: G
    mirror-B: D5/B/S1/Recurrence/Algebraic/BarryConjecture27
    mirror-E: none(waiver:registration-audit-pending)
-   anchors: [mathlib/module/Mathlib.Data.Nat.Choose.Sum,
-             mathlib/module/Mathlib.LinearAlgebra.Matrix.NonsingularInverse,
-             mathlib/module/Mathlib.RingTheory.Polynomial.Pochhammer]
+   anchors: [mathlib/module/Mathlib.Data.Nat.Choose.Sum, mathlib/module/Mathlib.LinearAlgebra.Matrix.NonsingularInverse, mathlib/module/Mathlib.RingTheory.Polynomial.Pochhammer]
    utility: none
    digest: Barry's production gives the conjectured rising-product row polynomials. -/
 
