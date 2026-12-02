@@ -83,6 +83,24 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog.matching_parent.assert_called_once_with(self.live, 42)
         self.outputs.assert_called_with(source=self.live, upload="true")
 
+    def test_explicit_published_backfill_uses_only_its_pinned_source(self):
+        self.enterContext(patch.dict(os.environ, REPORT_BACKFILL_SOURCE=self.old))
+        self.backlog.publication_status.return_value = "published"
+        with patch.object(schedule, "select_report") as select:
+            schedule.pin_report_phase("backlog")
+            select.assert_not_called()
+        self.outputs.assert_has_calls([call(already_published="true", cache_source=self.old),
+                                       call(source=self.old, upload="true")])
+        self.backlog.publication_status.assert_has_calls([call("compiler", self.old), call("report", self.old)])
+        self.assertEqual(json.loads(Path(os.environ["RUNNER_TEMP"], "pin/selection.json").read_text()),
+                         {"source": self.old, "parent_run": None})
+        for missing in ("compiler", "report"):
+            self.outputs.reset_mock()
+            self.backlog.publication_status.side_effect = lambda kind, source: "staged" if kind == missing else "published"
+            with self.assertRaisesRegex(ValueError, "exact " + missing):
+                schedule.pin_report_phase("backlog")
+            self.outputs.assert_not_called()
+
     def test_pending_old_source_without_compiler_pins_work_for_the_waiter(self):
         self.backlog.select_backlog.return_value = dict(source="", pending_source=self.old, parent_run="")
         self.backlog.publication_status.return_value = "missing"
@@ -114,6 +132,9 @@ class ReportScheduleTest(unittest.TestCase):
             self.assertIn(f"github.event_name == '{trigger}'", jobs)
         self.assertEqual(concurrency.count("lean-report-generation-publisher-v1"), 1)
         self.assertIn("cancel-in-progress: false", concurrency)
+        self.assertIn("github.event_name == 'workflow_dispatch' && !inputs.owner_run && inputs.source != ''", concurrency)
+        self.assertIn("backfill_source: ${{ inputs.source || '' }}", jobs)
+        self.assertIn("if: ${{ !inputs.source }}", jobs)
         parent, worker = jobs.split("\n  worker:", 1)
         self.assertEqual(parent.count("actions: write"), 2)
         self.assertNotIn("actions: write", worker)

@@ -1,6 +1,7 @@
 """Exercise protected report cache backfill after compiler interruption."""
 
 from importlib import import_module
+import hashlib
 import os
 from pathlib import Path
 import unittest
@@ -24,6 +25,56 @@ class BackfillTests(unittest.TestCase):
         self.selection = self.enterContext(patch.object(job.progress, "checkout_targets"))
         self.verify = self.enterContext(patch.object(job, "verified_reports"))
         self.migrate = self.enterContext(patch.object(job, "migrate_legacy_reports"))
+
+    def test_older_source_recovery_preserves_the_newer_shared_catalog_and_is_idempotent(self):
+        units = job.progress.report_units
+        older, newer = self.source, "d" * 40
+        mathlib = "c" * 40
+        targets = {n: dict(key=job.progress.digest(n), report_inputs=[n]) for n in ("D5.New", "D5.Old")}
+        blob = {}
+        requests = []
+        def put(root, bridge, op, identity, source, path, sha, size, directory):
+            blob[identity] = (source, path.read_bytes())
+            return True
+        def get(root, bridge, op, identities, directory, source=None):
+            identity, = identities
+            requests.append((identity, source))
+            if identity not in blob or source and blob[identity][0] != source:
+                return {}
+            origin, data = blob[identity]
+            (directory / (identity + ".tar.gz")).write_bytes(data)
+            return {identity: dict(source=origin, sha256=hashlib.sha256(data).hexdigest())}
+        def publish(source, name, state):
+            key = job.progress.digest(name)
+            row = units.unit_row(key, [key, key, 3], mathlib, targets, [name])
+            return units.publish_catalog(self.root, "bridge", source, mathlib, {key: row}, targets,
+                                         present={row["id"]}, fact_keys={}, planned={key: {"members": [name]}}, state=state)
+        self.enterContext(patch.object(units, "read_entries", side_effect=get))
+        writes = self.enterContext(patch.object(units, "write_entry", side_effect=put))
+        self.assertTrue(publish(newer, "D5.New", {}))
+        # A new publisher already has a catalog while the previous source is still the Release marker.
+        self.remote.marker_source.return_value = older
+        self.remote.api.return_value = {"merge_base_commit": {"sha": older}}
+        state = job.recovery_catalog(self.root, "bridge", older, self.remote, mathlib)
+        self.assertTrue(state["source_only"])
+        self.assertTrue(publish(older, "D5.Old", state))
+        requests.clear()
+        shared = units.read_catalog(self.root, "bridge", mathlib)
+        self.assertEqual(len(requests), 1)
+        self.assertEqual((shared["source"], set(shared["keys"])), (newer, {"D5.New"}))
+        historical = units.read_catalog(self.root, "bridge", mathlib, source=older)
+        self.assertEqual((historical["source"], set(historical["keys"])), (older, {"D5.Old"}))
+        retry = job.recovery_catalog(self.root, "bridge", older, self.remote, mathlib)
+        self.assertTrue(publish(older, "D5.Old", retry))
+        self.assertEqual(writes.call_count, 2)
+        self.remote.marker_source.return_value = newer
+        self.assertEqual(job.recovery_catalog(self.root, "bridge", newer, self.remote, mathlib), {"catalog": shared})
+
+    def test_published_only_refuses_a_legacy_migration(self):
+        self.layouts[job.progress.LAYOUT] = {"groups": {}}
+        with patch.dict(os.environ, REPORT_PUBLISHED_BACKFILL="true"), self.assertRaisesRegex(ValueError, "coherent"):
+            job.backfill(self.root, self.source)
+        self.migrate.assert_not_called()
 
     def test_pending_without_layout_costs_no_target_inventory(self):
         self.assertEqual(job.backfill(self.root, self.source), 0)
