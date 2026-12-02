@@ -92,8 +92,10 @@ private theorem coind_coordinates_action (hH : H.index = 2) (c : G) (hc : c ∉ 
   · simp [coindCoordinates, Representation.coind, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
     change f.1 (1 * c) = f.1 c
     simp
-  · simpa [coindCoordinates, Representation.coind, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_two, scalarCharacter, pow_two] using hf
+  · change f.1 (c * c) =
+      (!![0, 1; (χ ⟨c ^ 2, H.sq_mem_of_index_two hH c⟩ : k), 0]).mulVec
+        ![f.1 1, f.1 c] 1
+    simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two, scalarCharacter, pow_two] using hf
 
 end Coind
 
@@ -120,7 +122,7 @@ private theorem induced_coordinates_action (hH : H.index = 2) (c : G) (hc : c �
   change coindCoordinates hH c hc χ (e ((Representation.ind H.subtype (scalarCharacter χ)) c v)) = _
   have he : e ((Representation.ind H.subtype (scalarCharacter χ)) c v) =
       (Representation.coind H.subtype (scalarCharacter χ)) c (e v) :=
-    e.toIntertwiningMap.isIntertwining c v
+    Representation.IntertwiningMap.isIntertwining _ _ e.toIntertwiningMap c v
   rw [he]
   exact coind_coordinates_action hH c hc χ (e v)
 
