@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: Equal-length rational waist paths with right turns have the same norm square class. -/
+   digest: Calibrated waist lists with equal half-angle sums and nonzero cosine have the same rational edge-norm square class. -/
 
 module
 
