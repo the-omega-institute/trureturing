@@ -116,11 +116,14 @@ class WorkerTests(unittest.TestCase):
         for batch, suffix, needed in [("0-0", "{0-1,0-2}", "true"), ("0-1", "", "true"),
                                       ("1-0", "{0-0,0-1,0-2}", "true"), ("2-1", "{0-0,0-1,0-2,1-0,1-1}", "true"),
                                       ("2-0", "{0-0,0-1,0-2,1-0,1-1,2-1}", "false")]:
-            with patch.object(workers.sys, "argv", ["workers", "inputs", str(self.plan), batch]):
-                workers.main()
-            lines = (self.dir / "output").read_text().splitlines()
-            self.assertIn("usage-suffix=" + suffix, lines[-4:])
-            self.assertIn("usage-needed=" + needed, lines[-4:])
+            lines = subprocess.check_output(
+                ["mise", "-C", str(ROOT / "Meta/omega-worker-artifacts"), "exec",
+                 "http:trureturing-omega-audit-profile", "http:chrono-ci", "--",
+                 "trureturing-omega-audit-profile", "worker-artifact-inputs", self.plan, batch],
+                text=True,
+            ).splitlines()
+            self.assertIn("usage-suffix=" + suffix, lines)
+            self.assertIn("usage-needed=" + needed, lines)
 
     def test_final_wave_allowances_weigh_distinct_audit_imports(self):
         rows = [unit(i, []) for i in range(4)]

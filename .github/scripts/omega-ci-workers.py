@@ -384,14 +384,10 @@ def seal(plan, batch, result):
     dump(result.parent / "receipt.json", claim)
 
 
-def artifact_suffix(names):
-    return "{" + ",".join(names) + "}" if len(names) > 1 else "".join(names)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
-    for name in ("plan", "inputs", "prepare", "seal", "charge", "collect"):
+    for name in ("plan", "prepare", "seal", "charge", "collect"):
         sub = commands.add_parser(name)
         sub.add_argument("plan", type=Path)
         if name == "plan":
@@ -401,7 +397,7 @@ def main():
         if name == "charge":
             sub.add_argument("--budget", type=Path, required=True)
             sub.add_argument("--allocation", type=Path, required=True)
-        if name in ("inputs", "prepare", "seal", "charge"):
+        if name in ("prepare", "seal", "charge"):
             sub.add_argument("batch")
         if name in ("prepare", "collect"):
             sub.add_argument("parts", type=Path)
@@ -410,17 +406,6 @@ def main():
     args = parser.parse_args()
     if args.operation == "plan":
         publish_plan(args.plan, args.remaining)
-    elif args.operation == "inputs":
-        assignments = compiler.read(args.plan.parent / "workers.json")
-        item = assignments[args.batch]
-        prior = [key for key, other in assignments.items() if phase(other) < phase(item)]
-        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:
-            print(f"suffix={artifact_suffix(item['inputs'])}", file=stream)
-            print(f"usage-suffix={artifact_suffix(prior)}", file=stream)
-            later = any(phase(other) > phase(item) for other in assignments.values())
-            print(f"usage-needed={str(later).lower()}", file=stream)
-            needed = any(args.batch in other["inputs"] for other in assignments.values())
-            print(f"receipts-needed={str(needed).lower()}", file=stream)
     elif args.operation == "prepare":
         prepare(args.plan, args.batch, args.parts, args.destination, usage=args.usage)
     elif args.operation == "charge":
