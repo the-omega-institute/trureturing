@@ -67,7 +67,7 @@ def activation(run, attempt, row):
                     continue
                 # Only an admitted reusable workflow expands to named child
                 # jobs. This lets the observer start while the pin is queued.
-                admitted = job["name"].startswith(("backlog / ", "current / "))
+                admitted = job["name"].removeprefix("writer / ").startswith(("backlog / ", "current / "))
                 if (admitted and job["status"] in ("queued", "in_progress")) or job.get("runner_id"):
                     return row
         if row["status"] == "completed":
@@ -84,7 +84,8 @@ def download(path, *, release_asset=False):
 
 def progress_snapshot(run, attempt):
     jobs = api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
-    jobs = [job for page in jobs for job in page["jobs"] if job["run_id"] == run and job["run_attempt"] == attempt]
+    jobs = [dict(job, name=job["name"].removeprefix("writer / ")) for page in jobs for job in page["jobs"]
+            if job["run_id"] == run and job["run_attempt"] == attempt]
     active = [job["name"] for job in jobs if job["status"] in ("queued", "in_progress")]
     phase = next((p for p in ("current", "backlog") if any(n.startswith(p + " / ") for n in active)), None)
     if not phase:

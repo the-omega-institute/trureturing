@@ -112,3 +112,68 @@ out the separator through its Choi pairing. The proof covers real
 noncommuting qutrit pairs with no proper common reducing subspace.
 [Cariello, Theorem 16](https://arxiv.org/abs/2004.04226)
 · [Proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7343066802)
+
+## PPT rank three and decomposable interpolation
+
+Universal interpolation of a positive trace-preserving map on two
+positive inputs by a decomposable trace-preserving map is equivalent
+to separability of all PPT matrices of operator Schmidt rank at most
+three. The interpolation dual certificates have the form
+\(H\otimes I-A\otimes U-B\otimes V\) with \(A,B\geq0\).
+
+For the converse reduction, let a positive definite matrix have
+Schmidt rank three. Its trace-normalized conditional matrices on the
+second factor form a compact subset of the positive definite slice
+of the second coefficient space. A positive definite \(M\) close to
+a singular boundary point of this slice lies outside the conditional
+cone. Separate \(M\) from that cone, then add a multiple of the trace
+to get a functional vanishing on \(M\) and strictly positive on
+nonzero conditional matrices. Its paired first-factor coefficient
+is positive definite. Small perturbations give a basis of the
+two-dimensional annihilator of \(M\) with positive definite paired
+coefficients. Filtering \(M\) to the identity gives the required
+pencil. For a singular PPT matrix, compress to the marginal supports
+and add a small positive multiple of the tensor product of the
+marginals. This preserves PPT and the coefficient spaces near rank
+three, and separability is closed.
+
+The unrestricted PPT rank-three separability problem remains open
+in the sources checked. A counterexample would rule out universal
+decomposable interpolation. Li's general inequality would still
+require a separate argument.
+[Equivalence proof and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7343879986)
+
+## Rank-one relative spectra and coefficient spaces
+
+On the joint support of \(\rho,\sigma\), put \(R=\rho+\sigma\).
+If \(R^{-1/2}\rho R^{-1/2}\) differs from a scalar by rank at most
+one, every positive trace-preserving map has a quantum channel
+interpolating its values on the pair. This gives optimized
+\(f\)-divergence contraction for every admissible generator. It
+includes noncommuting pairs with arbitrarily large irreducible
+common blocks.
+
+The dual certificate for channel interpolation is positive. After
+filtering by \(R^{-1/2}\) on the input side, diagonalize the normalized
+relative matrix and the compression of the free dual coefficient
+to its large eigenspace. The resulting certificate has a star
+pattern, with scalar identity matrices off the diagonal. Eliminating
+each leaf by a positive Schur complement splits off a separable
+operator on two input indices. The certificate is therefore separable
+and cannot pair negatively with the block-positive Choi matrix
+of the tested map.
+
+A positive matrix of Schmidt rank at most three is also separable
+if either complex coefficient space contains a rank-one matrix.
+For a Hermitian rank-one direction, filter the corresponding
+marginal to the identity and diagonalize the compression of the
+third Hermitian coefficient to the kernel of the rank-one direction.
+The same leaf argument applies with a Hermitian operator in place of
+the scalar identity. Filtering an invertible leaf diagonal block to
+the identity lets us diagonalize its Hermitian coupling and
+decompose the leaf term into positive product operators. For a rank-one direction independent of its adjoint,
+both directions are supported on a common two-dimensional space.
+After filtering the marginal, the complementary block is a product
+and Cariello's qubit-factor theorem handles the remaining block.
+[Cariello, qubit-factor theorem](https://arxiv.org/abs/1405.3634)
+· [Channel and coefficient-space proofs and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7343880905)

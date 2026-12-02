@@ -1,19 +1,36 @@
-# Source 1b5faf2ccd091982ae5556c1e6e47082e223e610
+# Source 6b11352f6df05c4e43b72af4f5cb526c8f908df1
+[tools."http:trureturing-ci-check"]
+version = "0.1.0-alpha.3"
+bin = "trureturing-ci-check"
+
+[tools."http:trureturing-ci-check".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.3/trureturing-ci-check-linux-aarch64.tar.gz"
+checksum = "sha256:cf7dc07e747348ec073bd056773dc0585a5a1c3b4a4fb33f16919e4657acf846"
+
+[tools."http:trureturing-ci-check".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.3/trureturing-ci-check-linux-x86_64.tar.gz"
+checksum = "sha256:40bdcc6715cb21de8a44e6291c634d090b5e4a42e18e5589f08d54fbaaeb14b1"
+
+[tools."http:trureturing-ci-check".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.3/trureturing-ci-check-macos-aarch64.tar.gz"
+checksum = "sha256:4ae36bbe7fe29776640dbab3183af592c522f798398e70b761fcd6ab1330aad5"
+
+# Source c00856d78ba35e5b172cf8167988ece77c49fce8
 [tools."http:chrono-ci"]
-version = "0.1.12-alpha.17"
+version = "0.1.12-alpha.18"
 bin = "chrono-ci"
 
 [tools."http:chrono-ci".platforms.linux-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.17/chrono-ci-linux-aarch64"
-checksum = "sha256:f58aa4149c277faa732447893b6146b52832db3c91851ba5fd15860d3fc53d83"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.18/chrono-ci-linux-aarch64"
+checksum = "sha256:2badd925c49d99aaed23ebd9d3c317f31e692c001f2ed642ddb312df31905255"
 
 [tools."http:chrono-ci".platforms.linux-x64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.17/chrono-ci-linux-x86_64"
-checksum = "sha256:2b9e0ffc97cd102af1d26250f35bddb0fa9a5863356408460018513d0f082934"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.18/chrono-ci-linux-x86_64"
+checksum = "sha256:e7e448d15c1c8bc352e0d0e3db2f1d4630ce533447649d24beb1596a290477e4"
 
 [tools."http:chrono-ci".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.17/chrono-ci-macos-aarch64"
-checksum = "sha256:ac9264a03bc33d2d97ec86eff18cf83049deae87ee257faf549ab79f07edfd75"
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.12-alpha.18/chrono-ci-macos-aarch64"
+checksum = "sha256:c2607e31db3d5d0a2813f6ac1800c755bd83477861c6f80debdc4e9a334866bd"
 
 # Source cdd9f7a938680b28aec325b1db3f81ccdf11b6cd
 [tools."http:trureturing-ci-detect"]
