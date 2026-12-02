@@ -240,3 +240,43 @@ realization questions in §6.5. A single field works
 for any specified countable family of full-support
 probabilities by using their positively weighted mixture.
 [Complete proof and Lean request](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7326941261)
+
+## Common omega-limits on finite metric graphs
+
+The fourth bullet of §6.5 asks when a closed set is the
+\(\omega\)-limit of almost every orbit. For a nondegenerate
+finite connected metric graph with normalized edge length, a
+nonempty closed \(A\) has this realization precisely when
+\(A\) has length zero, is homeomorphic to the Cantor set, or
+is a finite disjoint union of nondegenerate subcontinua.
+On an interval, the last two alternatives are perfect nowhere
+dense sets and finite disjoint unions of nondegenerate closed
+intervals. The common limit set is the Milnor global attractor.
+[Original question](https://arxiv.org/html/2611.15353v1#S6.SS5)
+
+For a prescribed continuous \(g:A\to A\), an extension with
+the common limit exists precisely when \((A,g)\) is internally
+chain transitive and the internal points whose \(\omega_g\)
+differs from \(A\) form a null set. To construct it, attach
+an asymptotic pseudo-orbit as an actual orbit outside \(A\)
+when no internal orbit has the desired limit. Include the
+vertices in the resulting closed set \(B\). In each gap,
+a plateau maps to a good orbit and short geodesic ramps join
+the endpoint values. Summable reciprocal speeds give an
+exponential estimate for entry into \(B\). The same ramps
+pull null sets back to null sets, which excludes the bad
+internal orbits.
+
+For the classification, every compact zero-dimensional metric
+space has a chain-transitive continuous selfmap. The argument
+uses Akin–Rautio and joins the exceptional clopen
+isolated-point closure to its Cantor complement using the
+one-sided binary shift. At positive length, a nondegenerate
+component forces almost every orbit in its interior to return
+to it. Its finite component cycle must contain the whole
+limit set. The finitely many nondegenerate components admit
+full-branch affine edge maps whose Markov cylinders give
+almost-sure recurrent visits to every open subarc. On a Cantor
+space a minimal odometer gives the same conclusion.
+[Akin–Rautio](https://doi.org/10.2140/pjm.2017.291.1)
+· [Proofs and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1207)
