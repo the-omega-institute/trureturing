@@ -67,7 +67,7 @@ private theorem logSquarePrimitive_hasDerivAt (c : ℝ) {t : ℝ} (ht : 0 < t) :
   convert h using 1
   · rfl
   · dsimp only [id_eq, Pi.pow_apply]
-    norm_num only [Nat.reduceSub, Nat.cast_ofNat, pow_one, one_mul]
+    norm_num only [pow_one, one_mul]
     field_simp [ht.ne'] <;> ring
 
 private theorem logSquare_intervalIntegrable (c : ℝ) {U : ℝ} (hU : 0 < U) :
@@ -158,9 +158,7 @@ theorem smoothHead_meanSquare_bound {U : ℝ} (hU : 0 < U) (N : ℕ) :
       (mainDensity_square_intervalIntegrable hU)
   have hF : MemLp F 2 (volume.restrict (Ioc (-Real.pi) Real.pi)) := by
     convert (memLp_headAngleDensity hU measurable_smoothAmplitude hw).const_smul
-      (2 : ℂ) using 1
-    funext x
-    rfl
+      (2 : ℂ) using 1 <;> funext x <;> rfl
   have hcoef (n : ℕ) : (angleCoefficient F n).re = smoothHead U n := by
     rw [angleCoefficient_eq_integral]
     simp only [F, mul_assoc]
@@ -173,6 +171,7 @@ theorem smoothHead_meanSquare_bound {U : ℝ} (hU : 0 < U) (N : ℕ) :
       ← integral_const_mul]
     apply setIntegral_congr_fun measurableSet_Ioo
     intro t _
+    change 2 * (smoothAmplitude t * q t ^ n).re = kernel n t * mainDensity t
     simp only [smoothAmplitude, kernel, Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, mul_zero, zero_mul, sub_zero]
     ring
