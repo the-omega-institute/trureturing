@@ -18,6 +18,8 @@ $$((\exists z A(z)) \Leftrightarrow B) \land (A(m) \Leftrightarrow L\le m\le U) 
 
 *Commentary.*
 
+For the coefficient region, specialize the frozen Walsh identity TwoRegister.potential_le_iff to the signed mass (as+bt+cst)/4 on two signs and threshold 1/2. Its three Walsh moments are a, b and c. The pair differences in the frozen criterion are precisely the inequalities that place every lower offset below every upper offset.
+
 Shifting all four nonconstant values into [0,1] gives precisely L≤m≤U. Existence requires their range to be at most one. Pair differences are twice a sum or difference of two coefficients. For real x,y the larger of |x+y| and |x−y| is |x|+|y|. Grouping the six pair differences gives exactly B. The pair-sum inequalities bound a rhombic dodecahedron. To identify deterministic points, apply the inverse four-entry Walsh transform to each of the sixteen binary tables. Direct substitution recovers each listed table and its offset.
 
 Conditional on each true sign pair (s,t), take the two readout multipliers to be independent, each equal to −1 with probability ε and +1 with probability 1−ε. These conditional probabilities are the same for all four true pairs. Put q=1−2ε. The conditional mean of each multiplier is q, and the conditional product mean is q². Conditional expectation sends the linear terms to q(as+bt) and the product term to q²cst. Projecting B to its linear coefficients gives the diamond |a|+|b|≤1/2, since c=0 realizes every point. Projecting the deterministic list gives only the center, its four axial vertices and the four edge midpoints. In particular random selection between two single-sign channels realizes unequal positive linear coefficients on the same edge. This describes the readout circuitry for any input law.
@@ -25,3 +27,4 @@ Conditional on each true sign pair (s,t), take the two readout multipliers to be
 ## References
 
 - Truth anchor: `D5/S3/Observer/Conditioning/TwoSignGateImage.coefficient_body`
+- Dependency: [D5/S3/Quantum/Information/RecordWriting/TwoRegister](../../Quantum/Information/RecordWriting/TwoRegister.md)

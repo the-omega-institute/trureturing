@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: Randomized Boolean readouts of two signs fill an explicit coefficient polytope with exact offset fibers. -/
+import D5.S3.Quantum.Information.RecordWriting.TwoRegister
 import Mathlib.Tactic
 
 namespace D5.S3.Observer.Conditioning.TwoSignGateImage
@@ -25,13 +26,20 @@ private lemma fiber (m a b c : ℝ) :
   simp only [admissible, Set.mem_Icc, floorOffset, ceilingOffset, max_le_iff, le_min_iff]
   grind
 
-private lemma diamond (x y : ℝ) :
-    |x|+|y|≤1/2 ↔ x+y≤1/2 ∧ x-y≤1/2 ∧ -x+y≤1/2 ∧ -x-y≤1/2 := by
-  rcases le_total 0 x with hx|hx <;> rcases le_total 0 y with hy|hy <;>
-    simp only [abs_of_nonneg, abs_of_nonpos, *] <;> grind
-
+open _root_.D5.S3.Quantum.Information.RecordWriting.TwoRegister in
 private lemma region (a b c : ℝ) : floorOffset a b c ≤ ceilingOffset a b c ↔ body a b c := by
-  simp only [floorOffset, ceilingOffset, max_le_iff, le_min_iff, body, diamond]
+  let p : Mass := fun x => (a * sign x.1 + b * sign x.2 + c * (sign x.1 * sign x.2)) / 4
+  have ha : momentA p = a := by simp [momentA, p, sign]; ring
+  have hb : momentB p = b := by simp [momentB, p, sign]; ring
+  have hc : momentC p = c := by simp [momentC, p, sign]; ring
+  have hbody : potential p ≤ 1 / 2 ↔ body a b c := by
+    simp [potential, ha, hb, hc, body]
+  have scaled (u : ℝ) : 2*|u| ≤ 1/2 ↔ -1/4 ≤ u ∧ u ≤ 1/4 := by
+    rw [show (-1:ℝ)/4 = -(1/4) by ring, ← abs_le]
+    constructor <;> intro h <;> linarith
+  rw [← hbody, potential_le_iff]
+  simp only [scaled]
+  simp [Prod.forall, Bool.forall_bool, p, sign, floorOffset, ceilingOffset]
   constructor <;> intro h <;> (repeat' apply And.intro) <;> linarith
 
 def bitValue (v : ℝ) : Prop := v=0 ∨ v=1
