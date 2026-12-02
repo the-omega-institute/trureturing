@@ -50,6 +50,7 @@ jobs:
           sparse-checkout: |
             .github/scripts/report-resource-service.py
             Meta/local-ci-paths/mise.toml
+            Meta/publication-dependency-cache/mise.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
@@ -57,10 +58,19 @@ jobs:
           install_args: http:chrono-ci
           env: false
           cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-controller/Meta/publication-dependency-cache
+          install_args: http:trureturing-dependency-cache
+          env: false
+          cache: false
       - name: Retain the reviewed benchmark tools
         run: |
           binary=$(mise -C benchmark-controller/Meta/local-ci-paths which chrono-ci)
           echo "BENCHMARK_CHRONO_CI=$binary" >> "$GITHUB_ENV"
+          dependency=$(mise -C benchmark-controller/Meta/publication-dependency-cache which trureturing-dependency-cache)
+          echo "BENCHMARK_DEPENDENCY_BIN=${dependency%/*}" >> "$GITHUB_ENV"
           mv benchmark-controller "$RUNNER_TEMP/benchmark-controller"
       - name: Retain the request accounting controller
         if: inputs.request_cgroup
@@ -247,7 +257,7 @@ jobs:
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
-          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          PATH="$BENCHMARK_DEPENDENCY_BIN:$PATH" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
       - name: Prepare shared compiler inputs and time the candidate report additions
         run: |
