@@ -9,6 +9,14 @@ import Mathlib.Topology.Instances.AddCircle.Real
 import Mathlib.Topology.Connected.Basic
 import Mathlib.Topology.Algebra.Group.Basic
 
+/-! # The universal solenoid
+
+The solenoid consists of families of points in the unit additive circle
+that satisfy the maps of the divisibility system on the positive integers.
+The projection to the coordinate indexed by one is a continuous surjective
+homomorphism. The real flow is continuous and has dense range.
+-/
+
 namespace D5.S1.Dynamics
 
 /-- The universal one-dimensional solenoid, indexed by the divisibility

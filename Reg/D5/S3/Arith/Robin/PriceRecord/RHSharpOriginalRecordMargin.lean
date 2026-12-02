@@ -54,12 +54,11 @@ private theorem actual_law : arena.Law actual := by
 private theorem source_bridge :
     (type_of% (@original_record_sharp_lower_endpoint)) ↔ arena.Law actual := Iff.rfl
 
-/- Whole-family registration is unfinished. These are the original source law,
-   its actual realization, and its exact equivalence bridge only; no
-   Contract.Registration is asserted. A lawful enrolled-template readout,
-   whole-family variation, sensitivity, observational dependence, sourceSelection,
-   and current binding evidence remain necessary. Refuting the whole conditional
-   law for a rejected family entails RH: without RH this implication holds for
-   every family. The source law has no added anchor equality. -/
+/- The RH binder belongs to the original source telescope. Applying the actual
+   law to the frozen `riemannHypothesis` from `D5.S3.Zeros.GRH` gives the
+   eventual lower bound and arbitrarily large largest-prime witnesses
+   approaching `K` for strict records at positive real prices. The audit still
+   needs an enrolled-template readout, whole-family variation, sensitivity,
+   observational dependence, source selection and current binding evidence. -/
 
 end Reg.D5.S3.Arith.Robin.PriceRecord.RHSharpOriginalRecordMargin

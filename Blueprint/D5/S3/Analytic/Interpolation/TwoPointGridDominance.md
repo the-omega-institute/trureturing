@@ -45,4 +45,5 @@ Suppose instead that c+t < A. The pairs (c,t) and (d,t) are outside the slab. If
 - Truth anchor: `D5/S3/Analytic/Interpolation/TwoPointGridDominance.two_actual_corners_lower_mem`
 - Truth anchor: `D5/S3/Analytic/Interpolation/TwoPointGridDominance.two_point_grid_domain`
 - Dependency: [D5/S3/Analytic/Interpolation/HermiteEnvelopeEquality](HermiteEnvelopeEquality.md)
+- Dependency: [D5/S3/Analytic/Interpolation/HermiteUpperEnvelope](HermiteUpperEnvelope.md)
 - Dependency: [D5/S3/Analytic/Knapsack/FractionalKnapsackDual](../Knapsack/FractionalKnapsackDual.md)
