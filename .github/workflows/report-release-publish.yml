@@ -42,7 +42,7 @@ on:
         type: string
         required: false
       source:
-        description: Pinned protected dev commit
+        description: Pinned worker commit or published source to backfill on a manual publisher run
         type: string
         required: false
       compiler_run:
@@ -68,8 +68,8 @@ concurrency:
      format('lean-report-worker-{0}-{1}-{2}-{3}-{4}', inputs.owner_run, inputs.owner_attempt, inputs.phase, inputs.batch, inputs.lane)) ||
     format('lean-report-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
-  # A retry keeps its original source and must leave the newest pending event in the queue.
-  queue: ${{ github.run_attempt > 1 && 'max' || 'single' }}
+  # Preserve source-pinned requests alongside ordinary replaceable wakes.
+  queue: ${{ (github.run_attempt > 1 || (github.event_name == 'workflow_dispatch' && !inputs.owner_run && inputs.source != '')) && 'max' || 'single' }}
 
 jobs:
   backlog:
@@ -85,10 +85,12 @@ jobs:
       actions: write
     with:
       phase: backlog
+      backfill_source: ${{ inputs.source || '' }}
       shard_mib: ${{ fromJSON(github.event.inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256') }}
 
   current:
     needs: backlog
+    if: ${{ !inputs.source }}
     uses: ./.github/workflows/ci-lean-report-source.yml
     permissions:
       contents: write

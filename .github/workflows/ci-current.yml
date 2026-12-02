@@ -210,6 +210,13 @@ jobs:
         with:
           path: ${{ steps.nuget.outputs.path }}
           key: dotnet-cache-${{ runner.os }}-${{ hashFiles(env.JUDGE_LOCKFILES) }}
+      - name: Install the pinned Git index digest reader
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/judge-cache-index
+          install_args: http:chrono-cache
       - id: judge_key
         env:
           JUDGE_INPUTS: |
@@ -227,11 +234,9 @@ jobs:
           [[ "$sdk" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] || { echo "unexpected SDK version '$sdk'" >&2; exit 2; }
           recipe="$(python3 tools/scripts/workflow/ci_checks.py judge-recipe | sha256sum | cut -c1-16)"
           specs=()
-          while IFS= read -r spec; do [[ -n "$spec" ]] && specs+=(":(glob)$spec"); done <<< "$JUDGE_INPUTS"
-          listing="$RUNNER_TEMP/judge-inputs"
-          git ls-files -s -z -- "${specs[@]}" > "$listing"
-          [[ -s "$listing" ]] || { echo "judge inputs select no tracked file" >&2; exit 2; }
-          inputs="$(sha256sum < "$listing" | cut -c1-64)"
+          while IFS= read -r spec; do [[ -n "$spec" ]] && specs+=("$spec"); done <<< "$JUDGE_INPUTS"
+          if [[ "${#specs[@]}" == 0 ]]; then specs=("**"); fi
+          inputs="$(chrono-cache index-digest --host-root "$GITHUB_WORKSPACE" "${specs[@]}")"
           echo "key=judge-${{ runner.os }}-${{ runner.arch }}-sdk$sdk-$recipe-$inputs" >> "$GITHUB_OUTPUT"
       - id: judge
         continue-on-error: true
@@ -498,19 +503,23 @@ jobs:
           && steps.lean_seeds.outcome == 'success' && needs.omega-plan.result == 'success'
           && needs.omega-plan.outputs.has-workers == 'true' }}
         continue-on-error: true
-        run: python3 -I -B .github/scripts/verify-omegamath-release.py --install-only
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: >-
+          mise -C Meta/omegamath-verifier exec http:trureturing-omega-release http:chrono-distribution
+          -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-omega-release --install-only
       - name: Theory-only file and capacity checks
         if: needs.detect.outputs.report == 'false' && needs.source.outputs.source_status != 'accepted'
         env:
           CI_BASE: ${{ steps.entry.outputs.base }}
         run: python3 tools/scripts/workflow/ci_checks.py current check-delta
-      - name: Install the pinned Lean Inspector
+      - name: Install the pinned Lean Inspector and scoped target selector
         if: steps.lean_plan.outputs.needs_lean == 'true'
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: '2026.11.12'
           sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-lean-report'
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
           cache: false
       - id: pr_lean
         name: Check current and delta with affected Lean and Scribe inputs
@@ -604,7 +613,9 @@ jobs:
           mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$JOB_EVENT_REVISION" >> "$GITHUB_OUTPUT"
       - id: definition
-        run: python3 tools/scripts/workflow/ci_checks.py describe filemap
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect --describe filemap
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
         run: |
@@ -642,7 +653,8 @@ jobs:
           CI: 'true'
           CI_DOTNET_PREPARED: '1'
           DOTNET_CLI_UI_LANGUAGE: en-US
-        run: python3 tools/scripts/workflow/ci_checks.py unit filemap
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check unit filemap
 
   chrono-filemap:
     name: Compare Chrono FILEMAP receipts
@@ -793,16 +805,26 @@ jobs:
           python3 "$compute" run /usr/bin/python3 -B .github/scripts/omega-consumer.py --changed "$RUNNER_TEMP/changed-paths" \
             --write-scope "$plan/scope.json" --cache-targets "$plan/targets.txt" --dag-plan "$plan/plan.json"
           if jq -e '.verify_release' "$plan/plan.json" >/dev/null; then
-            python3 "$compute" run python3 -I -B .github/scripts/verify-omegamath-release.py
+            python3 "$compute" run env MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec \
+              http:trureturing-omega-release http:chrono-distribution -- \
+              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-omega-release
           fi
           remaining=$(python3 "$compute" export-current "$STRATALINT_CI_COMPUTE_BUDGET")
           python3 -B .github/scripts/omega-ci-workers.py plan "$plan/plan.json" --remaining "${remaining#compute_remaining=}"
           echo "artifact=omega-consumer-plan-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Install the Lean first-wave product selector
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/omega-current-products
+          install_args: http:trureturing-omega-audit-profile
+          env: false
+          cache: false
       - id: product_split
         name: Identify the wave zero peers that can run before current
         env:
           OMEGA_PLAN_ARTIFACT: ${{ steps.plan.outputs.artifact }}
-        run: python3 -B .github/scripts/omega-current-products.py split "$RUNNER_TEMP/omega-plan/plan.json"
+        run: mise -C Meta/omega-current-products exec http:trureturing-omega-audit-profile -- trureturing-omega-audit-profile split-current-products "$RUNNER_TEMP/omega-plan/plan.json" >> "$GITHUB_OUTPUT"
       - name: Select the published compiler version for workers
         if: steps.plan.outputs.used0 == 'true' && steps.plan.outputs.targets-file != ''
         continue-on-error: true
