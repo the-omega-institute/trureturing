@@ -9,7 +9,7 @@ internal sealed class PositiveSourceLaguerreObstructionDocument : IScribeDocumen
     private const string Prefix = "D5/S3/Weil/CayleyLaguerre/PositiveSourceLaguerreObstruction.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "One positive even four-atom probability source violates the second Laguerre inequality in every degree at least four.",
+        "One positive even four-atom probability source violates the second Laguerre inequality in every degree at least three.",
         H("A uniform positive-source obstruction for even-square Jensen rows"),
         Blocks(
             Describe.Lean(DescribeId.Create("source-moment"),
@@ -42,7 +42,7 @@ internal sealed class PositiveSourceLaguerreObstructionDocument : IScribeDocumen
                     "B(p)=3(p'')^2-4p'p'''+p p'''' is secondLaguerreNumerator, "
                     + "twelve times the second generalized Laguerre expression. The assertion asks "
                     + "whether every positive even finite probability source has even one degree "
-                    + "d at least four with B(P_d)(0) nonnegative. The proposed degree may "
+                    + "d at least three with B(P_d)(0) nonnegative. The proposed degree may "
                     + "depend on the source; its negation exhibits one source failing every degree."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("result"),
@@ -55,12 +55,14 @@ internal sealed class PositiveSourceLaguerreObstructionDocument : IScribeDocumen
                         "Choose paired weights (1/82,81/82) and radii (3,1). The four masses "
                         + "are 1/164 at each of 3 and -3 and 81/164 at each of 1 and -1. "
                         + "The first five even moments are 1,45/41,81/41,405/41,81. "
-                        + "For every d at least four the exact value is "
+                        + "For every d at least three the exact value is "
                         + "B(P_d)(0)=-27(d-1)(892d^2-680d-5043)/(470680d^3). "
-                        + "Writing d=n+4 changes the quadratic factor to "
-                        + "892n^2+6456n+6509, which is strictly positive for every natural n. "
+                        + "Writing d=n+3 changes the quadratic factor to "
+                        + "892n^2+4672n+945, which is strictly positive for every natural n. "
                         + "Thus one fixed probability measure defeats every admissible degree, "
-                        + "rather than merely a finite list of degrees.")),
+                        + "rather than merely a finite list of degrees. The threshold is sharp: at degree three "
+                        + "the value is -27/6724, whereas every polynomial of degree at most two has "
+                        + "B(p)(0)=3(p''(0))^2 nonnegative.")),
                     Paragraph(Text(
                         "The polynomial derivatives are obtained from the coefficients of the existing "
                         + "Jensen transform. Only orders zero through four enter B, but the degree "
@@ -119,7 +121,7 @@ internal sealed class PositiveSourceLaguerreObstructionDocument : IScribeDocumen
         var normalized = Eqn(Sum(n, Call("w", F.Id("i"))), D(1));
         var value = Call("eval", Call("secondLaguerreNumerator", Call("sourceJensen", w, a, d)), D(0));
         var exists = Seq(Exists, Sp, d, InMacro, Sp, Natural, Comma, Sp,
-            Parenthesized(Seq(D(4), Sp, Le, Sp, d, Sp, Land, Sp, D(0), Sp, Le, Sp, value)));
+            Parenthesized(Seq(D(3), Sp, Le, Sp, d, Sp, Land, Sp, D(0), Sp, Le, Sp, value)));
         var universal = All("n", Natural, All("w", Fn(n), All("a", Fn(n),
             Seq(Parenthesized(positive), Sp, Rightarrow, Sp, Parenthesized(normalized), Sp,
                 Rightarrow, Sp, Parenthesized(exists)))));

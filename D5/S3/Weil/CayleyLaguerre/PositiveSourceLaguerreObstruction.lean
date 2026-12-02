@@ -4,10 +4,12 @@
    mirror-E: none(waiver:finite-positive-source-refutation)
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Weil/CayleyLaguerre/PositiveSourceLaguerreObstruction.claim; result=D5/S3/Weil/CayleyLaguerre/PositiveSourceLaguerreObstruction.result; claim=D5/S3/Weil/CayleyLaguerre/PositiveSourceLaguerreObstruction.claim
-   digest: A fixed positive even source violates second Laguerre positivity at every degree at least four. -/
+   digest: A fixed positive even source violates second Laguerre positivity at every degree at least three. -/
 
 import D5.S3.Zeros.Jensen.JensenPolynomialObstruction
 import D5.S3.Zeros.Symmetry.RolleCriticalDefect
+
+/-! A positive even finite source with a negative second Laguerre value in every degree from three. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -32,11 +34,11 @@ def sourceJensen {n : ℕ} (w a : Fin n → ℝ) (d : ℕ) : ℝ[X] :=
     (C ((d : ℝ)⁻¹) * X)
 
 /-- Every finite positive even probability source has some degree at least
-four with a nonnegative second Laguerre value at the origin. -/
+three with a nonnegative second Laguerre value at the origin. -/
 def claim : Prop :=
   ∀ (n : ℕ) (w a : Fin n → ℝ),
     (∀ i, 0 < w i) → (∑ i, w i) = 1 →
-      ∃ d : ℕ, 4 ≤ d ∧
+      ∃ d : ℕ, 3 ≤ d ∧
         0 ≤ (secondLaguerreNumerator (sourceJensen w a d)).eval 0
 
 private theorem source_coeff {n : ℕ} (w a : Fin n → ℝ) (d k : ℕ) :
@@ -53,7 +55,7 @@ private theorem source_coeff {n : ℕ} (w a : Fin n → ℝ) (d k : ℕ) :
     intro j _
     congr 2
     simp [Nat.descFactorial_eq_factorial_mul_choose, div_eq_mul_inv,
-      mul_comm, mul_left_comm]
+      mul_comm, mul_left_comm, mul_assoc]
   rw [hs]
   simp only [finsetSum_coeff, coeff_C_mul_X_pow]
   by_cases hk : k ≤ d
@@ -72,43 +74,40 @@ private def weights : Fin 2 → ℝ := ![1 / 82, 81 / 82]
 private def radii : Fin 2 → ℝ := ![3, 1]
 
 private theorem atomic_negative (n : ℕ) :
-    (secondLaguerreNumerator (sourceJensen weights radii (n + 4))).eval 0 < 0 := by
-  let p := sourceJensen weights radii (n + 4)
+    (secondLaguerreNumerator (sourceJensen weights radii (n + 3))).eval 0 < 0 := by
+  let p := sourceJensen weights radii (n + 3)
   have hjet (k : ℕ) : (derivative^[k] p).eval 0 =
-      (k.factorial : ℝ) * (((n + 4).descFactorial k : ℝ) / (n + 4 : ℝ) ^ k *
+      (k.factorial : ℝ) * (((n + 3).descFactorial k : ℝ) / (n + 3 : ℝ) ^ k *
         (sourceMoment weights radii k / ((2 * k).factorial : ℝ))) := by
     simpa only [p, Nat.cast_add, Nat.cast_ofNat] using
-      derivative_zero weights radii (n + 4) k
-  have hd : (n + 4 : ℝ) ≠ 0 := by positivity
+      derivative_zero weights radii (n + 3) k
+  have hd : (n + 3 : ℝ) ≠ 0 := by positivity
   have hj0 := hjet 0
   have hj1 := hjet 1
   have hj2 := hjet 2
   have hj3 := hjet 3
   have hj4 := hjet 4
-  have hs1 : n + 4 - 1 = n + 3 := by omega
-  have hs2 : n + 4 - 2 = n + 2 := by omega
-  have hs3 : n + 4 - 3 = n + 1 := by omega
+  have hs1 : n + 3 - 1 = n + 2 := by omega
+  have hs2 : n + 3 - 2 = n + 1 := by omega
+  have hs3 : n + 3 - 3 = n := by omega
   norm_num [sourceMoment, weights, radii, Fin.sum_univ_two,
     Nat.descFactorial_succ, hs1, hs2, hs3, Nat.cast_add] at hj0 hj1 hj2 hj3 hj4
   have he : (secondLaguerreNumerator p).eval 0 =
-      -27 * (n + 3 : ℝ) * (892 * (n : ℝ) ^ 2 + 6456 * n + 6509) /
-        (470680 * (n + 4 : ℝ) ^ 3) := by
+      -27 * (n + 2 : ℝ) * (892 * (n : ℝ) ^ 2 + 4672 * n + 945) /
+        (470680 * (n + 3 : ℝ) ^ 3) := by
     simp only [secondLaguerreNumerator, eval_add, eval_sub, eval_mul, eval_C, eval_pow]
-    change 3 * (derivative^[2] p).eval 0 ^ 2 -
-      4 * (derivative^[1] p).eval 0 * (derivative^[3] p).eval 0 +
-      (derivative^[0] p).eval 0 * (derivative^[4] p).eval 0 = _
     rw [hj0, hj1, hj2, hj3, hj4]
     field_simp [hd]
     <;> ring
   change (secondLaguerreNumerator p).eval 0 < 0
   rw [he]
   apply div_neg_of_neg_of_pos
-  · have hq : 0 < 892 * (n : ℝ) ^ 2 + 6456 * n + 6509 := by positivity
-    have hn : 0 < (n + 3 : ℝ) := by positivity
+  · have hq : 0 < 892 * (n : ℝ) ^ 2 + 4672 * n + 945 := by positivity
+    have hn : 0 < (n + 2 : ℝ) := by positivity
     exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by norm_num) hn) hq
   · positivity
 
-/-- No degree at least four makes source positivity alone a supplier for the
+/-- No degree at least three makes source positivity alone a supplier for the
 second Laguerre inequality: the same four atoms obstruct every such degree. -/
 theorem result : ¬ claim := by
   intro h
@@ -119,7 +118,7 @@ theorem result : ¬ claim := by
   obtain ⟨d, hd, hp⟩ := h 2 weights radii hw hm
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le hd
   have hn := atomic_negative n
-  rw [Nat.add_comm 4 n] at hp
+  rw [Nat.add_comm 3 n] at hp
   exact (not_le_of_gt hn) hp
 
 #print axioms result
