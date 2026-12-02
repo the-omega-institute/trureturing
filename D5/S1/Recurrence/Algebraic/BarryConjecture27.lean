@@ -162,11 +162,11 @@ theorem sourceBlock_inverse (N : ℕ) :
 noncomputable def rowPolynomial {N : ℕ} (row : Fin N → ℤ) : (Polynomial ℤ) :=
   ∑ k, row k • X ^ k.val
 
-/- proof_shape: content
+/- proof_shape: bind-only
    consumer/obligation: signedPascal_row, inverseRow_production, rowSum_eq_iteratedRow
    prerequisites: Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow, Finset.sum_eq_single
    direct frozen dependencies: none
-   escape_witness: finite coefficient selection including padding -/
+   escape_witness: none (coefficient normalization and zero padding) -/
 theorem rowPolynomial_coeff {N : ℕ} (row : Fin N → ℤ) (k : ℕ) :
     (rowPolynomial row).coeff k = if h : k < N then row ⟨k, h⟩ else 0 := by
   rw [rowPolynomial, finsetSum_coeff]
@@ -183,11 +183,11 @@ theorem rowPolynomial_coeff {N : ℕ} (row : Fin N → ℤ) (k : ℕ) :
     have h : k ≠ j.val := by have := j.isLt; omega
     simp [coeff_X_pow, h]
 
-/- proof_shape: content
+/- proof_shape: bind-only
    consumer/obligation: inverseRow_formula
    prerequisites: rowPolynomial_coeff, Polynomial.coeff_X_add_C_pow
    direct frozen dependencies: none
-   escape_witness: signed binomial row polynomial -/
+   escape_witness: none (binomial coefficient rewrite and zero padding) -/
 private theorem signedPascal_row {N : ℕ} (j : Fin N) :
     rowPolynomial (signedPascal N j) = (X - 1 : (Polynomial ℤ)) ^ j.val := by
   ext k
@@ -248,11 +248,11 @@ theorem inverseRow_formula (r : ℕ) :
 noncomputable def production (i k : ℕ) : ℤ :=
   if h : k < i + 2 then (sourceBlock (i + 2))⁻¹ 0 ⟨k, h⟩ else 0
 
-/- proof_shape: content
+/- proof_shape: bind-only
    consumer/obligation: iteratedRow_succ_coeff
    prerequisites: rowPolynomial_coeff
    direct frozen dependencies: none
-   escape_witness: finite coefficient selection of a padded inverse row -/
+   escape_witness: none (rowPolynomial_coeff applied to the inverse row) -/
 private theorem inverseRow_production (i k : ℕ) :
     (inverseRow (i + 1)).coeff k = production i k :=
   rowPolynomial_coeff _ _
