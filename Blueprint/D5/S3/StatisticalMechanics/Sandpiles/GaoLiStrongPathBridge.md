@@ -390,3 +390,4 @@ Strong path adjacency, exact integer sink equations and total-mass annihilation.
 - Truth anchor: `D5/S3/StatisticalMechanics/Sandpiles/GaoLiStrongPathBridge.spike`
 - Truth anchor: `D5/S3/StatisticalMechanics/Sandpiles/GaoLiStrongPathBridge.sum_laplacian_eq_zero`
 - Truth anchor: `D5/S3/StatisticalMechanics/Sandpiles/GaoLiStrongPathBridge.sum_pathWeight`
+- Dependency: [D5/S3/Combinatorics/Graph/Products/LatticeRouting](../../Combinatorics/Graph/Products/LatticeRouting.md)

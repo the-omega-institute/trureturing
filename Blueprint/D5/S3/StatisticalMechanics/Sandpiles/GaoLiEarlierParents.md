@@ -126,4 +126,5 @@ Earlier-parent assignments inject into rooted forests.
 - Truth anchor: `D5/S3/StatisticalMechanics/Sandpiles/GaoLiEarlierParents.assignmentForest_injective`
 - Truth anchor: `D5/S3/StatisticalMechanics/Sandpiles/GaoLiEarlierParents.forestGraph`
 - Truth anchor: `D5/S3/StatisticalMechanics/Sandpiles/GaoLiEarlierParents.rootedForest_card`
+- Dependency: [D5/S3/Combinatorics/Graph/DirectedAllMinorsMatrixTree](../../Combinatorics/Graph/DirectedAllMinorsMatrixTree.md)
 - Dependency: [D5/S3/StatisticalMechanics/Sandpiles/GaoLiStrongPathBridge](GaoLiStrongPathBridge.md)
