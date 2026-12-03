@@ -331,6 +331,9 @@ jobs:
           MISE_ACTIVATE_AGGRESSIVE: '1'
         working-directory: host
         run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Reg interface
+        working-directory: host
+        run: lake -d Reg env true
       - name: Select the fixture and its compiler inputs
         working-directory: host
         run: python3 -I -B ../controller/.github/fixtures/selected-scribe-emit/replay.py select
