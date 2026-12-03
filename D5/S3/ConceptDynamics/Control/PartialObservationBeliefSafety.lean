@@ -3,6 +3,7 @@
    mirror-B: D5/B/S3/ConceptDynamics/Control/PartialObservationBeliefSafety
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
+   utility: none
    digest: Safety under partial observations is hereditary and reaches a fixed horizon within the finite number of safe beliefs. -/
 
 import Init
