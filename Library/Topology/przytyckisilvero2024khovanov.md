@@ -422,3 +422,24 @@ This establishes the ordinary class theorem beyond the earlier stable
 claim, including arbitrarily large assemblies with different wheel hubs.
 The general planar conjecture and triangle-deleting 3-sums remain open.
 [Full ordinary gluing proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7377647253)
+
+## Triangle-deleting sums and marked boundary conflicts
+
+Glue two plane wheels with rim lengths at least four along facial
+triangles and delete all three common edges. For every global spanning
+tree, the resulting fundamental independence complex is contractible
+or an ordinary finite wedge of spheres. The explicit planar dual is
+either a wheel with two parallel spoke pairs or a full triangle sum
+of two wheels with a parallel common edge. The full-clique-sum theorem
+and complementary dual markings prove the assertion.
+
+For general deleted-triangle sums, the marked-forest connectivity
+partitions have types (1,3), (2,2), and (3,1). The exact forbidden-path
+complex is a union of local constraint-and-quotient complexes with
+respectively five, four, and five terms. Boundary connectivity alone
+does not determine validity. The conflict graph of selected components
+supplies the missing data. A prism example proves that mixed
+intersections cannot always be replaced by the joined quotient state
+even up to homotopy. A separate domination fold handles a degree-three
+vertex with exactly two marked incident edges.
+[Proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7378799182)
