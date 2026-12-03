@@ -50,29 +50,28 @@ private instance : DecidableRel K.Adj := fun a b =>
   inferInstanceAs (Decidable (a.down ≠ b.down ∧
     ((a.down.val, b.down.val) ∈ edges ∨ (b.down.val, a.down.val) ∈ edges)))
 
-private def inclusion : Vertex 11 ↪ Vertex 13 where
+private def inclusion : Vertex.{u} 11 ↪ Vertex.{u} 13 where
   toFun a := ⟨⟨a.down.val, by omega⟩⟩
   inj' := by
     intro a b h
-    cases a with | up a =>
-      cases b with | up b =>
-        congr 1
-        apply Fin.ext
-        exact congrArg (fun z : Vertex 13 => z.down.val) h
+    apply ULift.ext
+    apply Fin.ext
+    exact congrArg (fun z : Vertex.{u} 13 => z.down.val) h
 
-private def G : SimpleGraph (Vertex 11) := K.comap inclusion
+private def G : SimpleGraph (Vertex.{u} 11) := K.{u}.comap inclusion.{u}
 
-private instance : DecidableRel G.Adj := fun a b =>
-  inferInstanceAs (Decidable (K.Adj (inclusion a) (inclusion b)))
+private instance : DecidableRel G.{u}.Adj := fun a b =>
+  inferInstanceAs (Decidable (K.{u}.Adj (inclusion.{u} a) (inclusion.{u} b)))
 
-private def inducedInclusion : G ↪g K where
-  toEmbedding := inclusion
+private def inducedInclusion : G.{u} ↪g K.{u} where
+  toEmbedding := inclusion.{u}
   map_rel_iff' := Iff.rfl
 
-private theorem maximal_of_data {V : Type*} [DecidableEq V] (A : SimpleGraph V)
+private theorem maximal_of_data {V : Type*} (A : SimpleGraph V)
     (htri : ∀ a b c, A.Adj a b → A.Adj b c → ¬ A.Adj a c)
     (hcommon : ∀ a b, a ≠ b → ¬ A.Adj a b → ∃ c, A.Adj a c ∧ A.Adj b c) :
     Maximal (fun H : SimpleGraph V => H.CliqueFree 3) A := by
+  classical
   constructor
   · intro s hs
     obtain ⟨a, b, c, hab, hac, hbc, _⟩ := is3Clique_iff.mp hs
@@ -109,7 +108,7 @@ private theorem weight_total : ∑ v : Vertex 13, weight v = 35 := by decide
 private theorem neighborhood_weight : ∀ z : Vertex 13,
     (∑ v ∈ univ.filter (fun v => K.Adj v z), weight v) = 12 := by decide
 
-private theorem weighted_positions {V : Type*} [Fintype V] [DecidableEq V]
+private theorem weighted_positions {V : Type*} [Fintype V]
     (A : SimpleGraph V) [DecidableRel A.Adj] (w : V → ℕ) (W d : ℕ)
     (htotal : ∑ v, w v = W)
     (hlocal : ∀ z, (∑ v ∈ univ.filter (fun v => A.Adj v z), w v) = d)
