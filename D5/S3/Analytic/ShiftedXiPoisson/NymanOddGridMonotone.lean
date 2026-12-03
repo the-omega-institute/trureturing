@@ -23,12 +23,10 @@ open NymanOddLastDepth (derivative_strictAnti)
 
 private theorem moment_pow_secant {z : ℝ} (hz : 0 ≤ z) (k : ℕ) :
     ((k : ℝ) + 1) * z ^ k ≤ (k : ℝ) * z ^ (k + 1) + 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    simp only [Nat.cast_succ, pow_succ] at ih ⊢
-    have hSquare : 0 ≤ ((k : ℝ) + 1) * z ^ k * (z - 1)^2 := by positivity
-    nlinarith only [ih, hSquare]
+  have h := pow_add_mul_le_add_pow (a := z) (b := 1 - z) hz (by linarith) (k + 1)
+  rw [show z + (1 - z) = 1 by ring, one_pow, Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at h
+  rw [pow_succ] at h ⊢
+  nlinarith only [h]
 
 private def weightedMoment (n : ℕ) (b u : ℝ) : ℝ := b^(n+1) * kernel n b u
 

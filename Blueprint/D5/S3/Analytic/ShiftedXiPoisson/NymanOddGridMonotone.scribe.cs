@@ -19,13 +19,19 @@ internal sealed class NymanOddGridMonotoneDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Let bₙ be the unique interior zero of the order-n derivative of the Nyman "
                         + "kernel for positive even n. The thresholds satisfy 1/2 < bₙ₊₂ < bₙ. "
-                        + "They are the cutoffs for n+1 and n+3 distinct positive nodes when the last "
-                        + "depth is prescribed in (0,1) and all earlier nodes can vary.")),
+                        + "For n+1 distinct positive nodes at prescribed last depth b in (0,1), "
+                        + "with all earlier depths free, some grid is singular exactly for b > bₙ. "
+                        + "At or below bₙ the leading coefficient of every admissible grid is "
+                        + "positive. For n+3 nodes the same criterion uses bₙ₊₂.")),
+                    Paragraph(Text(
+                        "The threshold definition assigns 1/2 outside positive even orders. "
+                        + "For odd n both entries then equal 1/2. At n = 0 the first positive "
+                        + "even threshold b₂ exceeds the assigned b₀ = 1/2.")),
                     Paragraph(Text(
                         "At fixed depth b, normalize the even derivative of order 2k by b raised to "
                         + "2k+2 divided by (2k)!. The pole contribution is affine in k. The remaining "
                         + "contribution is subtracted and is the k-th moment of "
-                        + "(b/(1+u²−b))² for a positive measure. Convexity of these moments bounds "
+                        + "(b/(1+u²−b))² for a positive measure. Bernoulli's inequality bounds "
                         + "the value at k by the secant through 0 and k+1. The derivative of order "
                         + "zero is strictly positive. If the derivative at order 2k vanishes, "
                         + "this secant comparison makes the derivative at order 2k+2 negative. "
