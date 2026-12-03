@@ -408,3 +408,13 @@ Both original weight-24 conjectures hold at every \(37^b\), \(b\ge1\). More gene
 The weight-24 odd-prime absolute Euler-log norm is strictly less than \(721498187/10^9<0.722\). The exact first coefficients of \(\Delta^2\) through 4000, retained higher coefficients to 500 and rigorously bounded infinite tails give the estimate. It implies order-independent separation for primitive same-parity pairs at any odd conductor divisible by 3 with unequal values at 2. Generation by 2 and −1 gives both original conjectures for every permitted tuple. In particular the full families \(3^a p^b\), \(a,b\ge1\), for \(p=29,53,101,149,173,197\) follow from the checked local orders.
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7385819774)
 · [Executable exact bounds](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7385820722)
+
+## Complete mixed 5–7 and 5–19 conductors
+
+Both original weight-24 conjectures hold at every \(5^a7^b\) and \(5^a19^b\), \(a,b\ge1\). The local orders imply generation by 2 and −1. A hypothetical ratio of order six has a nontrivial cubic phase at 3 from the second prime and the negative quadratic sign from 5, giving distance one at 3. The improved odd-prime absolute norm then gives strict separation for both exceptional orders.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7386224221)
+
+## Equal-at-three and order-four phase criteria
+
+At weight 24 and odd common conductor, distinct values at 2 and equal values at 3 suffice for both original independence conjectures at every permitted index. For ratio order four at 2, the same conclusion follows if the ratio at 3 has order dividing four and is different from −1, or if 3 ramifies. The refined Euler-log estimates and simultaneous cyclotomic unit powers prove these statements. In particular all prime powers \(p^b\), \(b\ge1\), for \(p=613,661,757,853\) satisfy both conjectures, by tame-quotient generation and multiplicative-order lifting. The unrestricted conductor assertions remain open.
+[Complete proof, exact arithmetic and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7386342589)
