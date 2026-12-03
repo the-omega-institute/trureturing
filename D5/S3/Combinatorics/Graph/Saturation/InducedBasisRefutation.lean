@@ -215,8 +215,8 @@ private theorem carrier_normal_form : carrierClaim.{u} ↔ claim := by
   classical
   constructor
   · rintro ⟨I, hI, V, hV, F, h⟩
-    letI := hI
-    letI (i : I) : Finite (V i) := hV i
+    let := hI
+    let (i : I) : Finite (V i) := hV i
     let ei := Finite.equivFin I
     let n : Fin (Nat.card I) → ℕ := fun i => Nat.card (V (ei.symm i))
     let F' : ∀ i, SimpleGraph (Fin (n i)) := fun i =>
@@ -233,8 +233,8 @@ private theorem carrier_normal_form : carrierClaim.{u} ↔ claim := by
     · intro ha i
       exact (not_congr (embedding_iso (ef i) e.symm)).mpr (ha (ei.symm i))
     · intro ha i
-      have hi := (not_congr (embedding_iso (ef (ei i)) e.symm)).mp (ha (ei i))
-      simpa only [Equiv.symm_apply_apply] using hi
+      obtain ⟨j, rfl⟩ := ei.symm.surjective i
+      exact (not_congr (embedding_iso (ef j) e.symm)).mp (ha j)
   · rintro ⟨t, n, F, h⟩
     let I := ULift.{u} (Fin t)
     let V : I → Type u := fun i => ULift.{u} (Fin (n i.down))
@@ -242,7 +242,7 @@ private theorem carrier_normal_form : carrierClaim.{u} ↔ claim := by
     let ef (i : I) : F' i ≃g F i.down := Iso.comap Equiv.ulift (F i.down)
     refine ⟨I, inferInstance, V, fun _ => inferInstance, F', ?_⟩
     intro W hW Y hm hmax
-    letI := hW
+    let := hW
     let ew := Finite.equivFin W
     let X : SimpleGraph (Fin (Nat.card W)) := Y.comap ew.symm
     let e : X ≃g Y := Iso.comap ew.symm Y
