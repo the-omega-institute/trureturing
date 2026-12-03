@@ -296,17 +296,6 @@ theorem hallDemands_iff_match (r : L → R → Prop) (x : R → ℕ) :
     have hc := Fintype.card_le_of_injective g hg
     rwa [card_demandCopies_over, Fintype.card_coe] at hc
 
-/-- Each coordinate is bounded by the size of the supply side. -/
-instance finiteHallDemands (r : L → R → Prop) : Finite (HallDemands r) := by
-  classical
-  refine Finite.of_injective (fun (x : HallDemands r) (v : R) =>
-    (⟨x.val v, Nat.lt_succ_of_le ?_⟩ : Fin (Fintype.card L + 1))) ?_
-  · have h := x.property {v}
-    rw [Finset.sum_singleton] at h
-    exact h.trans (Finset.card_le_univ _)
-  · intro x y h
-    exact Subtype.ext (funext fun v => congrArg (fun f => (f v).val) h)
-
 end Matching
 
 
