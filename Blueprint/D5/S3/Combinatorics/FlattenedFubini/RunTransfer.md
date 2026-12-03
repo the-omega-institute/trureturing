@@ -8,7 +8,7 @@ Barrese, Elder, Harris and Simpson, Enumerating flat Fubini rankings, use indepe
 
 On an alphabet of size m, a row is a forced leader followed by the sorted tail of a specified content vector. A cut follows a strict row at a tie or descent and follows a weak row at a strict descent. The next leader satisfies the independently chosen leader comparison.
 
-**Theorem 1.1 (One transferable cardinality identity).**
+**Theorem 1.1 (The two coefficient questions).**
 
 Lean statement: `D5/S3/Combinatorics/FlattenedFubini/RunTransfer.pathCoeff_eq_card`
 
@@ -18,7 +18,7 @@ Lean statement: `D5/S3/Combinatorics/FlattenedFubini/RunTransfer.pathCoeff_eq_ca
 
 *Commentary.*
 
-Fix an alphabet of size m, a tail bound n and a positive run count k. Let P be a predicate on words implying length at most n, and let Q be a decidable predicate on k rows agreeing with P after concatenation on legal row paths. The finite sum over k leaders and their tail allocations bounded by n, with weight given by the product of the transition and terminal coefficients and filter Q, is the cardinality of P-words with the chosen flattening convention and k maximal runs. The inverse reads the leader and tail counts of every maximal run. Each count is at most the length of the word. Monotonicity reconstructs the tail uniquely.
+Fix an alphabet of size m and a positive run count k. The first coefficient fixes the multiplicity of every letter and both the strict and weak run counts. The second fixes total length and the multiplicity of one marked letter. For either question, sum the products of the row weights over legal leader and tail allocations with the specified data. The sum counts precisely the corresponding words with the chosen flattening convention and k maximal runs. The inverse reads the leader and tail counts of every maximal run. Each count is at most the length of the word. Monotonicity reconstructs the tail uniquely.
 
 At a junction a tie contributes one strict cut. A descent contributes one strict cut and one weak cut. The finite sum checks the maximality and leader comparisons at each junction.
 
