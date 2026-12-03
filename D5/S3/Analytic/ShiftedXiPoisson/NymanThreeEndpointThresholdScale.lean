@@ -45,7 +45,7 @@ private theorem inverse_quadratic_integral (a : ℝ) (ha : 0 < a) :
     Real.arctan_zero, sub_zero]
   field_simp [ha.ne']
 
-private theorem shape_integral (a b : ℝ) (ha : 0 < a) (hab : a < b) :
+theorem shape_integral (a b : ℝ) (ha : 0 < a) (hab : a < b) :
     (∫ v : ℝ in Ioi 0, ((v^2+a^2)*(v^2+b^2))⁻¹) =
       Real.pi / (2*a*b*(a+b)) := by
   have hb := ha.trans hab
@@ -66,7 +66,7 @@ private theorem shape_integral (a b : ℝ) (ha : 0 < a) (hab : a < b) :
   field_simp [ha.ne', hb.ne', hsum.ne', hab'.ne']
   ring
 
-private def scaledKernel (a b : ℝ) (k : ℕ) (p : ℝ × ℝ) (v : ℝ) : ℝ :=
+def scaledKernel (a b : ℝ) (k : ℕ) (p : ℝ × ℝ) (v : ℝ) : ℝ :=
   (v^2+a^2)⁻¹ * (v^2+b^2)⁻¹ * ((1+(p.1*v)^2)⁻¹)^2 *
     ((1+(p.1*v)^2-p.2)⁻¹)^(k+1)
 
@@ -145,9 +145,9 @@ private theorem three_node_cluster_rescale (a b : ℝ) (k : ℕ) {e z : ℝ} (he
         ((1+(e*v)^2)⁻¹)^2 * ((1+(e*v)^2-z)⁻¹)^(k+1)) := by ring
     _ = _ := by rw [hfac, one_mul]
 
-private def clusterDepth (a e : ℝ) : ℝ := 1-e^2*a^2
+def clusterDepth (a e : ℝ) : ℝ := 1-e^2*a^2
 
-private def cluster (a b e : ℝ) : Finset ℝ := {1, clusterDepth a e, clusterDepth b e}
+def cluster (a b e : ℝ) : Finset ℝ := {1, clusterDepth a e, clusterDepth b e}
 
 private theorem cluster_depth_order {a b e : ℝ} (ha : 0 < a) (hab : a < b) (he : 0 < e) :
     clusterDepth b e < clusterDepth a e ∧ clusterDepth a e < 1 := by
@@ -191,7 +191,7 @@ private theorem cluster_integral_eq {a b e : ℝ} (ha : 0 < a) (hab : a < b) (he
   simp_rw [cluster_kernel_eq ha hab he]
   rw [three_node_cluster_rescale _ _ _ he]
 
-private def scaledPole (a b : ℝ) (k : ℕ) (p : ℝ × ℝ) : ℝ :=
+def scaledPole (a b : ℝ) (k : ℕ) (p : ℝ × ℝ) : ℝ :=
   (clusterDepth a p.1)⁻¹ * (clusterDepth b p.1)⁻¹ *
     (4*((k : ℝ)+1) + (2 + 4*(clusterDepth a p.1)⁻¹ + 4*(clusterDepth b p.1)⁻¹)*p.2)
 
@@ -215,10 +215,10 @@ private theorem cluster_pole_eq {a b e : ℝ} (ha : 0 < a) (hab : a < b) (he : 0
           (2 + 4*(clusterDepth a e)⁻¹ + 4*(clusterDepth b e)⁻¹)*z)) := by ring
     _ = _ := by rw [hcross, mul_inv_cancel₀ hz.ne', one_mul, mul_one]
 
-private def scaledIntegral (a b : ℝ) (k : ℕ) (p : ℝ × ℝ) : ℝ :=
+def scaledIntegral (a b : ℝ) (k : ℕ) (p : ℝ × ℝ) : ℝ :=
   (4 / Real.pi) * ∫ v in Ioi 0, scaledKernel a b k p v
 
-private def derivative (a b : ℝ) (k : ℕ) (e z : ℝ) : ℝ :=
+def derivative (a b : ℝ) (k : ℕ) (e z : ℝ) : ℝ :=
   iteratedDeriv k (residual (cluster a b e)) z
 
 private theorem cluster_nodes {a b e z : ℝ} (ha : 0 < a) (hab : a < b)
@@ -233,7 +233,7 @@ private theorem cluster_nodes {a b e z : ℝ} (ha : 0 < a) (hab : a < b)
   rw [Finset.mem_singleton.mp hu]
   exact ⟨hz, (hba.trans ha1).le⟩
 
-private theorem scaled_balance {a b e z : ℝ} (ha : 0 < a) (hab : a < b)
+theorem scaled_balance {a b e z : ℝ} (ha : 0 < a) (hab : a < b)
     (he : 0 < e) (k : ℕ) (hk : Odd k) (hz : z ∈ Ioo 0 (clusterDepth b e)) :
     e^3 * z^(k+2) * derivative a b k e z =
       (k.factorial : ℝ) * (e^3 * scaledPole a b k (e,z) -
@@ -285,7 +285,7 @@ private theorem cluster_depth_tendsto (b : ℝ) :
     Tendsto (clusterDepth b) (𝓝[>] 0) (𝓝 1) := by
   simpa [clusterDepth] using (continuousAt_clusterDepth b).tendsto.mono_left nhdsWithin_le_nhds
 
-private theorem continuousOn_derivative {a b e : ℝ} (ha : 0 < a) (hab : a < b)
+theorem continuousOn_derivative {a b e : ℝ} (ha : 0 < a) (hab : a < b)
     (he : 0 < e) (k : ℕ) :
     ContinuousOn (derivative a b k e) (Ioo 0 (clusterDepth b e)) := by
   obtain ⟨hba, ha1⟩ := cluster_depth_order ha hab he
@@ -297,7 +297,7 @@ private theorem continuousOn_derivative {a b e : ℝ} (ha : 0 < a) (hab : a < b)
   exact ((ContinuousMultilinearMap.piFieldEquiv ℝ (Fin k) ℝ).symm.continuous.continuousAt.comp
     (hR.continuousAt_iteratedFDeriv le_rfl)).continuousWithinAt
 
-private theorem strictAntiOn_derivative {a b e : ℝ} (ha : 0 < a) (hab : a < b)
+theorem strictAntiOn_derivative {a b e : ℝ} (ha : 0 < a) (hab : a < b)
     (he : 0 < e) (k : ℕ) (hk : Odd k) :
     StrictAntiOn (derivative a b k e) (Ioo 0 (clusterDepth b e)) := by
   refine strictAntiOn_of_deriv_neg (convex_Ioo _ _) (continuousOn_derivative ha hab he k) ?_
