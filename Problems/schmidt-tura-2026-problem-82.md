@@ -23,7 +23,7 @@ The two results here resolve the three- and four-level cases. The two-level case
 | Connected threshold graph of a signature | The sigma type has exactly the prescribed cell sizes. The later cell's parity gives adjacency, including within each cell. The final cell is nonempty and dominating. |
 | i₊(D) ≥ 2 | The real shortest-path distance matrix is Hermitian. The count filters its indexed eigenvalues by strict positivity, retaining multiplicity. |
 | Minimal signatures | `Minimal Qualifies` uses the pointwise order and includes positivity in qualification. Membership in the explicit list is equivalent to this predicate. |
-| Upward closure | Over all positive signatures, two positive eigenvalues are equivalent to coordinatewise dominance of some listed row. |
+| Upward closure | Over all positive signatures, having at least two strictly positive distance eigenvalues is equivalent to coordinatewise dominance of some listed row. |
 
 ## Motivation
 
