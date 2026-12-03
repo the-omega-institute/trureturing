@@ -235,36 +235,11 @@ private theorem spine_feasible : assignment ∈ PrunedProjection y μ spine := b
   classical
   refine ⟨domain, coupling, ?_⟩
   intro τ
-  have hb : ∀ r, coupling τ r ≤ 1 := by
-    intro r
-    calc
-      coupling τ r ≤ ∑ r, coupling τ r :=
-        Finset.single_le_sum (fun r _ => coupling_nonneg τ r) (Finset.mem_univ r)
-      _ = 1 := coupling_total τ
-  refine ⟨⟨fun r => ⟨coupling_nonneg τ r, hb r⟩, coupling_total τ, ?_, ?_, ?_⟩, ?_⟩
-  · exact coupling_marginal τ 0
-  · exact coupling_marginal τ 1
-  · exact coupling_marginal τ 2
-  · intro r
-    by_cases hr : ProductAllowed μ τ.1 r.1
-    · simp only [ProductAllowed] at hr
-      simp [rankMask,hr.1,hr.2.1,hr.2.2]
-      exact hb r
-    · have hz : coupling τ r = 0 := by
-        unfold coupling weightedAtoms
-        apply Finset.sum_eq_zero
-        intro s _
-        by_cases hn : (raw τ.1 s).2 = 0
-        · simp [weight,hn]
-        · have hne : r ≠ support τ s := by
-            intro he
-            apply hr
-            rw [he]
-            exact raw_masks τ.1 τ.2 s hn
-          simp [atom,hne]
-      rw [hz]
-      unfold rankMask
-      split_ifs <;> norm_num
+  change PrunedBlock assignment τ.1 (weightedAtoms (support τ) (weight τ))
+  refine prunedBlock_weightedAtoms assignment τ.1 (support τ) (weight τ)
+    (coupling_nonneg τ) (coupling_total τ) (coupling_marginal τ) ?_
+  intro s hz
+  exact raw_masks τ.1 τ.2 s (fun hs => hz (by simp [weight, hs]))
 
 private theorem singleton_cuts : SingletonCuts y μ assignment := by
   classical

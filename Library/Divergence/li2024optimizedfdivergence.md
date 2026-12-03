@@ -177,3 +177,206 @@ After filtering the marginal, the complementary block is a product
 and Cariello's qubit-factor theorem handles the remaining block.
 [Cariello, qubit-factor theorem](https://arxiv.org/abs/1405.3634)
 · [Channel and coefficient-space proofs and deferred Lean scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7343880905)
+
+## Positive trace-preserving maps between qutrits
+
+Every PPT operator on two qutrits with operator Schmidt rank
+at most three is separable. In particular, a positive
+trace-preserving map between qutrit algebras has a decomposable
+trace-preserving interpolant on each pair of positive inputs,
+by the rank-three separating-pencil argument. Hence Li's
+optimized divergence satisfies data processing for such maps
+and every generator covered by the decomposable-map theorem.
+
+Filter the first marginal on its support. In full qutrit
+support the first coefficient space contains the identity.
+Diagonalize one other Hermitian coefficient so that all
+off-diagonal blocks are scalar multiples of a single
+Hermitian matrix \(C\). With a strictly positive third
+diagonal block \(K\), Schur elimination leaves a
+\(2\times3\) remainder. Transposing the first factor
+conjugates the scalar coupling vector and preserves the
+matrix product \(CK^{-1}C\), so the same Schur operation
+also gives positivity of the partial transpose of the
+remainder. The eliminated term is separable by spectral
+resolution of \(K^{-1/2}CK^{-1/2}\), and the remainder is
+separable by the qubit–qutrit PPT criterion. Regularization
+by a scalar identity and closure cover singular operators.
+
+For larger dimensions, the Schur remainder can have operator
+Schmidt rank four. The general interpolation question remains
+open.
+[Full Schur proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7359653729)
+
+## Positive maps between qutrit and four-level algebras
+
+Every PPT operator of operator Schmidt rank at most three on
+\(\mathbb C^3\otimes\mathbb C^4\) is separable. The rank-three
+separator therefore gives decomposable interpolation on any pair
+for positive trace-preserving maps between qutrit and four-level
+matrix algebras in either direction. Li's optimized divergence
+satisfies data processing for these maps and the generators
+covered by the decomposable-map theorem.
+
+Normalize the third diagonal pivot to the identity before the
+first Schur elimination. The two-by-four remainder is a sum of
+four terms. Three have second-factor coefficients \(I,C,C^2\).
+Diagonalizing the Hermitian matrix \(C\) makes those three
+terms diagonal on the four-dimensional side. After exchanging
+the factors, the remaining term gives off-diagonal blocks that
+are scalar multiples of the same Hermitian matrix. A second
+PPT-preserving Schur elimination removes another separable
+term and leaves a qubit–qutrit PPT remainder.
+
+If the off-diagonal support graph after diagonalizing \(C\)
+has an independent set with at most three indices outside it,
+the same argument eliminates that entire independent set.
+This includes an eigenspace of the normalized \(C\) of
+multiplicity at least \(n-3\) in dimension \(3\times n\).
+The unrestricted higher-dimensional question remains open.
+
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7360828905)
+
+## Real symmetric pencils with sparse supports or a controlled Schur remainder
+
+Let \(W=I_m\otimes A+D\otimes B+H\otimes C\geq0\), with
+\(D\) real diagonal, \(H\) real symmetric, and \(A,B,C\) Hermitian.
+The off-diagonal support graph of \(H\) may contain cycles.
+If its 2-core has a vertex cover of size at most two, \(W\)
+is separable for every finite second-factor dimension. Schur
+elimination of a leaf with coupling \(v\otimes C\) separates a
+positive product sum by the spectral resolution of
+\(K^{-1/2}CK^{-1/2}\), with \(K\) the positive pivot. After pruning
+leaves, eliminate the independent complement of the cover.
+All Schur corrections are supported on the cover, and the
+two-index remainder is positive and fixed by first partial
+transpose. The same spectral split separates that remainder.
+Regularization and closure handle singular pivots.
+
+There is also a transfer-span criterion for binary \(D=P\), where
+\(P=I_3\oplus0_q\) and
+\(H=\begin{pmatrix}F&V\\ V^{\mathsf T}&G\end{pmatrix}\).
+After shifting by an eigenvalue of \(G\) and filtering the
+second factor to normalize the identity coefficient, the
+positive Schur remainder is
+\[
+I_3\otimes(I+B)+F\otimes C-
+ \sum_g VE_gV^{\mathsf T}\otimes C^2(I+gC)^{-1}.
+\]
+Here \(E_g\) are the spectral projections of \(G\). If
+\(\dim_{\mathbb R}\operatorname{span}\{I_3,F,VE_gV^{\mathsf T}:g\}\leq3\),
+the remainder meets Cariello's real qutrit separability
+theorem. The removed term is separable in a spectral basis of
+\(C\). An explicit irreducible pencil acting on \(\mathbb C^9\)
+satisfies this criterion and contains no nonzero complex rank-at-most-two
+coefficient direction. Every positive operator in its tensor
+product with \(M_n\) is separable for all finite \(n\).
+
+A strictly positive rational \(6\times6\)-factor pencil of
+operator Schmidt rank three has a Schur remainder of rank four
+in that sense, so the general induction lacks rank control.
+A separate signed eight-cycle on a \(4\times4\) product basis
+has commuting off-diagonal blocks, is fixed by both partial
+transposes, is positive for \(|a|\leq1/\sqrt{2+\sqrt2}\),
+and is separable exactly for \(|a|\leq1/2\). Its operator Schmidt
+rank is eight for nonzero \(a\). The unrestricted rank-three
+question remains open.
+[Cariello, Theorem 16](https://arxiv.org/abs/2004.04226v4)
+· [Proofs, explicit matrices and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7368329593)
+
+## Entangled Schur remainders of positive rank-three pencils
+
+Positivity and scalar identity off-diagonal blocks do not imply
+separability. Every strictly positive real tensor in
+\(\operatorname{Sym}_p(\mathbb R)\otimes\operatorname{Sym}_m(\mathbb R)\)
+is a local compression of a positive scalar-coupling tensor.
+Choose the rows of \(R\) to be the vectors \(e_i\) and \(e_i+e_j\).
+Their outer products span the real symmetric matrices, so the
+given tensor has a representation
+\[
+W_0=(I_p\otimes R^{\mathsf T})
+   \bigl(\sum_j D_j\otimes E_j\bigr)(I_p\otimes R).
+\]
+Adding \(tI_p\otimes P_0\), where \(P_0\) projects onto
+\(\operatorname{ran}(R)^\perp\), makes the larger tensor positive
+definite for sufficiently large \(t\), while preserving this
+compression. Thus entanglement survives the lift.
+An explicit integer \(3\times6\) example has operator Schmidt
+rank six and an ambient block-positive witness of pairing \(-12\),
+obtained by lifting a symmetrized Choi witness.
+
+For rational data \(S=I_p\otimes B_0+\sum_j D_j\otimes E_j\),
+the binary Schur family can realize this entire class with
+unrestricted lower-block dimension. Set \(c_j=1/j\) and
+\(g=0,\ldots,n-1\), so \(K_{jg}=1/[j(j+g)]\) is invertible.
+Interpolate symmetric matrices \(A_g\) satisfying
+\(D_j=I_p-\sum_g K_{jg}A_g\). Shift each residue by a scalar
+\(\lambda_g I_p\) to obtain a positive rational Gram matrix
+\(V_gV_g^{\mathsf T}\), and absorb
+\(\sum_g K_{jg}\lambda_g\) into the corresponding diagonal
+entry of \(B\). This gives the prescribed remainder exactly.
+A concrete rational positive \(107\times6\) parent has operator
+Schmidt rank three and the entangled \(3\times6\) remainder
+above. The triangular Schur congruence generally acts nonlocally.
+The separability of the whole parent remains open.
+
+For the special subtractive rank-one coupling
+\(S=\operatorname{diag}(A_i)-bb^*\otimes I_p\geq0\),
+separability does hold in arbitrary dimensions. With strictly
+positive pivots, Schur positivity is equivalent to
+\(\sum_i|b_i|^2 A_i^{-1}\leq I_p\).
+Inverse Jensen for each \(A_i\) preserves this condition under
+every unital positive map on the \(p\)-dimensional factor.
+The positive-map separability criterion and regularization
+then establish the full claim.
+
+[Ha–Kye, generalized Choi witness](https://arxiv.org/abs/1107.2720v1)
+· [Proofs and exact rational construction](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7368858372)
+
+## Sharp rank-two subtractive coupling and the whole-parent test
+
+The subtractive coupling criterion extends to a real matrix
+\(U\) with at most two columns. Every positive operator
+\[
+T=\operatorname{diag}(A_i)-UU^{\mathsf T}\otimes K,\qquad K\geq0,
+\]
+with arbitrary complex Hermitian \(A_i\), is physically
+separable at all finite dimensions. For an invertible \(K\),
+filter it to the identity. After regularization the Schur
+condition is
+\[
+R=I_r\otimes I-\sum_i u_i u_i^{\mathsf T}\otimes A_i^{-1}
+\geq0,\qquad r\leq2 .
+\]
+Since \(U\) is real, \(R\) is invariant under transpose on
+its actual one- or two-dimensional factor. It is separable
+by the one-factor symmetry theorem. Every unital positive
+map preserves its positivity, and inverse Jensen supplies
+the positive difference between the mapped inverse and the
+inverse of the mapped diagonal block. The positive-map
+criterion and regularization then prove separability of \(T\).
+The rank-three scalar coupling example above makes the rank
+bound sharp in this class.
+
+Consequently, a binary parent with diagonal \(D\),
+\(H=D-UU^{\mathsf T}\), and \(C\geq0\) is separable. An
+explicit irreducible rational balanced \(3+3\) parent in
+this class has transfer span five and no nonzero coefficient
+direction of complex rank at most two.
+
+For the earlier 107-by-6 parent, the Schur elimination map
+sends vectors with a fixed second-factor product direction
+onto the entire upper \(3\times6\) vector space. Thus pulling
+back a Hermitian Schur witness along that map is block-positive
+only if the original witness is positive semidefinite. The
+explicit transported Choi witness has a negative product
+expectation despite its negative pairing with the parent.
+
+The parent also decomposes locally into a rational active
+21-by-6 parent and 86 first-factor dimensions carrying
+positive products. The exact positive-map test on the active
+parent retains an inverse-Jensen gap in addition to the
+mapped entangled Schur remainder. The separability of this
+active parent remains open.
+[Cariello, qubit-factor symmetry theorem](https://arxiv.org/abs/1405.3634v1)
+· [Proofs and exact certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7369899167)

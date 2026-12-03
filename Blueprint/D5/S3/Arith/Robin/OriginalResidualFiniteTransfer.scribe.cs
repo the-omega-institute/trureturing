@@ -187,10 +187,9 @@ internal sealed class OriginalResidualFiniteTransferDocument : IScribeDocumentDe
                         "The case q=0 has empty low prefix; the case q=N-2 has one "
                         + "high term. Zero e,c,A or V require no special division by "
                         + "these quantities. This theorem is finite and proves no "
-                        + "signed spectral inequality. The actual partial-cell integral "
-                        + "and Gram projection, analytic residue suppliers, original "
-                        + "construction, infinite account, strict Robin above 5040 "
-                        + "and RH remain separate obligations."))), DescribeRole.Theorem))));
+                        + "signed spectral inequality. To derive strict Robin above 5040 through this transfer, one still needs the actual "
+                        + "partial-cell integral and Gram projection, analytic residue suppliers, the original "
+                        + "construction and the infinite account."))), DescribeRole.Theorem))));
 
     private static Formula SharpBVFormula()
     {

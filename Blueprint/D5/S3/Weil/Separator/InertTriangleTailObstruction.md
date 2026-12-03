@@ -4,7 +4,19 @@
 
 Positive triangular reconstruction has a native source obstruction after all square dilations.
 
-**Theorem 1.1 (A quantitative obstruction beyond a fixed head).**
+**Theorem 1.1 (Complete repair of a single prime-square sample).**
+
+$$\forall p \in \operatorname{Nat}\left(\right), f \in \operatorname{WeilTestFunction}\left(\right), B \in \operatorname{Real}\left(\right),\; \operatorname{Prime}\left(p\right) \Rightarrow \left(\left(\forall n \in \operatorname{Nat}\left(\right),\; 2 \le n \Rightarrow \operatorname{nativePrimeWeight}\left(f, n\right) = \operatorname{ite}\left(n = p^{2}, B, 0\right)\right) \Rightarrow \left(\forall n \in \operatorname{Nat}\left(\right),\; 2 \le n \Rightarrow \operatorname{squareRepair}\left(f, n\right) = \operatorname{ite}\left(n = p^{2}, B, 0\right) + \operatorname{ite}\left(n = p, B, 0\right)\right)\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Weil/Separator/InertTriangleTailObstruction.repair_samples` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+If the native samples vanish off p² for prime p, the complete square repair has the same weight exactly at p² and p, for integer addresses n≥2. The only solutions of n^(2^j)=p² in this range are (n,j)=(p²,0) and (p,1). This source-transport helper is used by the native majorant stability theorem.
+
+**Theorem 1.2 (A quantitative obstruction beyond a fixed head).**
 
 $$\forall p \in \operatorname{Nat}\left(\right), q \in \operatorname{Nat}\left(\right), N \in \operatorname{Nat}\left(\right),\; \operatorname{Prime}\left(p\right) \Rightarrow \left(2 \le q \Rightarrow \left(q < p \Rightarrow \left(N < q \Rightarrow \left(\exists f \in \operatorname{WeilTestFunction}\left(\right), m \in \operatorname{Real}\left(\right),\; 0 < m \land \left(\left(\forall x \in \operatorname{Real}\left(\right),\; \operatorname{im}\left(f\left(x\right)\right) = 0 \land 0 \le \operatorname{re}\left(f\left(x\right)\right)\right) \land \left(\left(\forall n \in \operatorname{Nat}\left(\right),\; 2 \le n \Rightarrow \operatorname{nativePrimeWeight}\left(f, n\right) = \operatorname{ite}\left(n = p^{2}, \frac{m}{p}, 0\right)\right) \land \left(\operatorname{squareRepair}\left(f, q\right) = 0 \land \left(\operatorname{squareRepair}\left(f, p\right) = \frac{m}{p} \land \left(\forall k \in \operatorname{Nat}\left(\right), a \in \operatorname{Function}\left(\operatorname{Fin}\left(k\right), \operatorname{Real}\left(\right)\right), z \in \operatorname{Function}\left(\operatorname{Fin}\left(k\right), \operatorname{Real}\left(\right)\right),\; \left(\forall i \in \operatorname{Fin}\left(k\right),\; 0 \le a\left(i\right)\right) \Rightarrow \left(\left(\forall i \in \operatorname{Fin}\left(k\right),\; 0 < z\left(i\right)\right) \Rightarrow \left(\forall c \in \operatorname{Function}\left(\operatorname{Nat}\left(\right), \operatorname{Real}\left(\right)\right),\; \left(\forall n \in \operatorname{Nat}\left(\right),\; N < n \Rightarrow c\left(n\right) = 0\right) \Rightarrow \frac{m}{p + q} < \operatorname{max}\left(\operatorname{abs}\left(\operatorname{triangleMixture}\left(a, z, q\right) + c\left(q\right) - \operatorname{squareRepair}\left(f, q\right)\right), \operatorname{abs}\left(\operatorname{triangleMixture}\left(a, z, p\right) + c\left(p\right) - \operatorname{squareRepair}\left(f, p\right)\right)\right)\right)\right)\right)\right)\right)\right)\right)\right)\right)\right)\right)$$
 
@@ -27,5 +39,6 @@ The original prime-square summand has value 2 log(p)m/p, using Λ(p²)=log p and
 ## References
 
 - Truth anchor: `D5/S3/Weil/Separator/InertTriangleTailObstruction.native_square_repair_triangle_tail_obstruction`
+- Truth anchor: `D5/S3/Weil/Separator/InertTriangleTailObstruction.repair_samples`
 - Dependency: [D5/S3/Weil/InterpolationJets/QuantitativeEvenSeed](../InterpolationJets/QuantitativeEvenSeed.md)
 - Dependency: [D5/S3/Weil/Separator/SparsePrimeLocalization](SparsePrimeLocalization.md)
