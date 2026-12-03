@@ -1,8 +1,8 @@
-# Scribe source e2f65420d80d6125d7b1eb27378f876b707c33d7
+# Scribe source 9780afeb2d1ac7c40b687ecb086f50789e74afb5
 [tools."http:trureturing-scribe-fetch"]
-version = "0.1.0-alpha.2"
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.2/trureturing-scribe-fetch.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:b050cd784ca711a090f5926f9ef27394b25cd4a197e287c522374c1f97020a9d"
+version = "0.1.0-alpha.3.pr.38"
+url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-fetch-v0.1.0-alpha.3.pr.38/trureturing-scribe-fetch.tar.gz?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:6c68d417ad139773623058faa4ef94ebebc8292b67e05bd49f73c6bcc970f590"
 headers = { "Cache-Control" = "no-cache" }
 strip_components = 1
 bin_path = "bin"
