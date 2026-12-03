@@ -251,9 +251,6 @@ jobs:
       DOTNET_CLI_USE_MSBUILD_SERVER: '0'
       DOTNET_EnableDiagnostics: '0'
       PYTHONDONTWRITEBYTECODE: '1'
-    defaults:
-      run:
-        working-directory: host
     steps:
       - uses: actions/checkout@v5
         with:
@@ -269,6 +266,7 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
       - name: Check the runner and fixed host revision
+        working-directory: host
         run: |
           test "$(uname -sm)" = 'Linux aarch64'
           test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
@@ -285,8 +283,10 @@ jobs:
           global-json-file: host/global.json
           cache: false
       - name: Install the pinned tools used by the cache key reader
+        working-directory: host
         run: make install-tools
       - id: keys
+        working-directory: host
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$PWD" --layers dependency
       - name: Restore the pinned Elan toolchain
         if: steps.keys.outputs.elan_key != ''
@@ -297,6 +297,7 @@ jobs:
       - name: Install the pinned Lean toolchain
         env:
           MISE_ACTIVATE_AGGRESSIVE: '1'
+        working-directory: host
         run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - id: dependency
         if: steps.keys.outputs.dependency_key != ''
@@ -310,8 +311,10 @@ jobs:
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           MISE_ACTIVATE_AGGRESSIVE: '1'
+        working-directory: host
         run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Select the fixture and its compiler inputs
+        working-directory: host
         run: python3 -I -B ../controller/.github/fixtures/local-test-scope/replay.py select
       - name: Restore published compiler shards for the fixture
         continue-on-error: true
@@ -320,6 +323,7 @@ jobs:
           operation: restore-compilers
           targets-file: ${{ runner.temp }}/test-scope-replay/cache-targets.txt
       - name: Run make test with the bundled, independent and restored planners
+        working-directory: host
         run: python3 -I -B ../controller/.github/fixtures/local-test-scope/replay.py exercise
       - name: Upload the full replay receipt
         if: always()
