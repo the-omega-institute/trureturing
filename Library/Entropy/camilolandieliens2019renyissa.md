@@ -37,3 +37,53 @@ and for fermions: "Again, we lack a formal proof for SSA to hold for $\alpha \in
 ## Encoding and boundary
 
 The repository defines the bosonic Gaussian Rényi entropy of a physical covariance matrix through the eigenvalues of $V^{1/2}(i\Omega)V^{1/2}$ (the symplectic eigenvalues with both signs) and proves strong subadditivity over pairwise disjoint mode sets for every order $0<\alpha\le2$, $\alpha\ne1$. The proof writes the entropy as a positive mixture $n c_\alpha+\int_0^1w_\alpha(x)\ln\det(V+ix\Omega)\,dx$ and applies Koteljanskii's classical determinant inequality to the Hermitian positive definite matrices $V+ix\Omega$. Order one (von Neumann strong subadditivity, Lieb–Ruskai), order zero, the violation half for $\alpha>2$, the fermionic conjecture and non-Gaussian states are outside this conclusion.
+
+## Balanced inequalities at orders up to two
+
+Gross and Walter's discussion in §I proves Gaussian transfer at order two
+and asks about von Neumann entropy. Sun's Theorem 2 characterizes the pure
+Gaussian Rényi-2 cone. At every fixed order 0<α≤2, the balanced linear
+inequalities of all finite-mode bosonic Gaussian marginal entropies are
+exactly the balanced inequalities of classical Gaussian differential
+entropy over arbitrary finite party dimensions.
+[Gross–Walter, §I](https://arxiv.org/html/1302.6990) · [Sun, Theorem 2](https://arxiv.org/html/2612.03820v1)
+
+At order one, integrating log(ν²−t²) for 0<t<1 gives the single-mode
+entropy 1−log 2+(1/2)∫₀¹log(ν²−t²)dt, including ν=1. This extends the
+positive log-determinant representation above to the von Neumann
+case. Interpolate the covariance by V+itΩ. Realifying this common
+Hermitian matrix doubles each party's quadratures and squares each
+principal determinant. Balance cancels the differential-entropy
+constants and the marginal mode counts. Any Gaussian-valid balanced
+inequality holds along the pencil and hence after positive integration.
+The high-temperature covariances λ(K⊕K) recover the classical balanced
+inequality for each real block covariance K. Together these give
+equality of the closed entropy cones after quotienting by additive
+party contributions.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1369)
+
+In particular, the conditioned Zhang–Yeung inequality holds for
+bosonic Gaussian von Neumann entropy vectors. Sun's five-party state
+violates it and gives an explicit separation from this class.
+[Sun, §4 and Remark 1](https://arxiv.org/html/2612.03820v1#S4)
+
+## Violation at each fixed finite order above two
+
+Take the precision matrix J with rows (2,1,0), (1,2,1) and (0,1,2),
+and set K=J⁻¹. The covariance λ(K⊕K) is physical for λ≥2+√2.
+The classical Markov condition J_AC=0 cancels the leading logarithmic
+part of the Rényi conditional mutual information. The first correction
+to the single-mode entropy is (α−2)/(6ν²). Schur complements give an
+inverse-square trace combination of −1/2, so the conditional mutual
+information is −(α−2)/(12λ²)+O_α(λ⁻⁴). This proves strict violation at
+sufficiently large λ for each fixed finite α>2 and complements the
+positive finite-order validity result. [Three-mode proof](https://github.com/the-omega-institute/trureturing-requests/issues/1369#issuecomment-7372852794)
+
+At order infinity, use separate quadrature precision matrices with
+unit diagonal and off-diagonal entries e in the AB and BC pairs,
+respectively. The two classical Markov identities cancel the
+conditional log determinants. Expanding the next term of the
+min-entropy at large covariance scale λ gives the coefficient
+−5e⁴/32+O(e⁵) of λ⁻¹. Small fixed e>0 and large λ give a strict
+violation here as well.
+[Min-entropy proof](https://github.com/the-omega-institute/trureturing-requests/issues/1369#issuecomment-7373303343)
