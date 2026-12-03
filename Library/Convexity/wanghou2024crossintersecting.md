@@ -13,6 +13,10 @@ triage: anchor
 
 # Wang–Hou Problem 5.4 on three labels
 
+## Locator
+
+[arXiv version 1](https://arxiv.org/abs/2411.02960v1) · [arXiv DOI](https://doi.org/10.48550/arXiv.2411.02960)
+
 Problem 5.4 asks for the maximum product of the sizes of two
 cross-$t$-intersecting families of $k$-multisets on $n$ labels. It also asks
 whether the product is always at most $\binom{n+k-t-1}{k-t}^2$, the square of
