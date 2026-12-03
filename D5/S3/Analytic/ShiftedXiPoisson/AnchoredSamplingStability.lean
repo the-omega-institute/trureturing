@@ -502,4 +502,195 @@ theorem inverse_norm_tendsto {n : ℕ} {z : Fin (n + 1) → ℝ}
   filter_upwards [Ioc_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with t ht
   rw [norm_smul, Real.norm_of_nonneg (pow_nonneg ht.1.le _)]
 
+
+private def commonInterpolation (P : ℝ[X]) (t : ℝ) : ℝ[X] :=
+  C (t * P.eval 0 / 4) - P.divX
+
+private def witnessReadings {n : ℕ} (z : Fin (n+1) → ℝ) (P : ℝ[X]) (t : ℝ) :
+    Fin (n+2) → ℝ :=
+  Fin.cases (P.eval 0) (fun i =>
+    P.eval 0 - (1 + samplingParameter z t i.succ) *
+      (P.eval 0 - P.eval (z i) + t * z i * P.eval 0 / 4))
+
+private theorem parameterAtDepth_nonneg_le {r : ℝ} (hr : r ∈ Ioc (0 : ℝ) 1) :
+    0 ≤ parameterAtDepth r ∧ parameterAtDepth r ≤ r := by
+  have hs : 0 ≤ Real.sqrt (1 - r) := Real.sqrt_nonneg _
+  have hs2 : Real.sqrt (1 - r) ^ 2 = 1 - r := Real.sq_sqrt (sub_nonneg.mpr hr.2)
+  have hs1 : Real.sqrt (1 - r) ≤ 1 := by
+    nlinarith [hr.1]
+  have hk₀ : 0 ≤ parameterAtDepth r := by
+    unfold parameterAtDepth
+    exact div_nonneg (sub_nonneg.mpr hs1) (by positivity)
+  have hk₁ : parameterAtDepth r ≤ 1 := by
+    unfold parameterAtDepth
+    exact (div_le_iff₀ (by positivity)).2 (by linarith)
+  refine ⟨hk₀, ?_⟩
+  calc
+    parameterAtDepth r ≤ depth (parameterAtDepth r) := ?_
+    _ = r := depth_parameterAtDepth_of_Ioc hr
+  unfold depth
+  apply (le_div_iff₀ (by positivity)).2
+  have hpow : (1 + parameterAtDepth r)^2 ≤ 4 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hk₁) (show 0 ≤ 3 + parameterAtDepth r by linarith)]
+  simpa [mul_comm] using mul_le_mul_of_nonneg_left hpow hk₀
+
+private theorem commonInterpolation_degree (n : ℕ) {P : ℝ[X]} (t : ℝ)
+    (hP : P.natDegree ≤ n+2) : (commonInterpolation P t).natDegree ≤ n+1 := by
+  unfold commonInterpolation
+  apply (natDegree_sub_le _ _).trans
+  rw [max_le_iff, natDegree_C, natDegree_divX_eq_natDegree_tsub_one]
+  omega
+
+private theorem commonInterpolation_at_node {n : ℕ} (z : Fin (n+1) → ℝ)
+    (P : ℝ[X]) (t : ℝ) (hP : P.coeff 1 = 0) (hz : ∀ i, 0 < z i) (i : Fin (n+2)) :
+    (commonInterpolation P t).eval (anchoredDepths z i) =
+      interpolationData z t (witnessReadings z P t) i := by
+  cases i using Fin.cases with
+  | zero =>
+    simp [commonInterpolation, anchoredDepths, interpolationData, witnessReadings,
+      ← coeff_zero_eq_eval_zero, hP]
+  | succ i =>
+    have hPval := congrArg (eval (z i)) (X_mul_divX_add P)
+    simp only [eval_add, eval_mul, eval_X, eval_C, coeff_zero_eq_eval_zero] at hPval
+    simp only [commonInterpolation, anchoredDepths, interpolationData, witnessReadings,
+      Fin.cases_succ, Fin.cases_zero, eval_sub, eval_C]
+    apply (eq_div_iff (mul_ne_zero (parameter_one_add_ne_zero _) (hz i).ne')).2
+    change (t * P.eval 0 / 4 - P.divX.eval (z i)) *
+      ((1 + samplingParameter z t i.succ) * z i) = _
+    linear_combination
+      -(1 + samplingParameter z t i.succ) * hPval
+
+private theorem witnessReadings_norm {n : ℕ} {z : Fin (n+1) → ℝ} {P : ℝ[X]} {t : ℝ}
+    (hP : ∀ x ∈ Icc (0:ℝ) 1, |P.eval x| ≤ 1) (hz : ∀ i, z i ∈ Ioc (0:ℝ) 1)
+    (ht : t ∈ Ioc (0:ℝ) 1) :
+    ‖witnessReadings z P t‖ ≤ 1 + 3*t := by
+  have ht₀ := ht.1.le
+  have ha := hP 0 (by norm_num)
+  apply (pi_norm_le_iff_of_nonneg (by positivity)).2
+  intro i
+  rw [Real.norm_eq_abs]
+  cases i using Fin.cases with
+  | zero =>
+    simp only [witnessReadings, Fin.cases_zero]
+    linarith
+  | succ i =>
+    set k := samplingParameter z t i.succ
+    have htz : t*z i ∈ Ioc (0:ℝ) 1 :=
+      ⟨mul_pos ht.1 (hz i).1, (mul_le_mul_of_nonneg_right ht.2 (hz i).1.le).trans
+        (by simpa using (hz i).2)⟩
+    have hk : 0 ≤ k ∧ k ≤ t*z i := by
+      change _ at htz
+      simpa [k, samplingParameter, anchoredDepths] using parameterAtDepth_nonneg_le htz
+    have hki : k ≤ t := hk.2.trans (by simpa using mul_le_mul_of_nonneg_left (hz i).2 ht₀)
+    have hki1 : k ≤ 1 := hki.trans ht.2
+    have hx := hP (z i) ⟨(hz i).1.le, (hz i).2⟩
+    have hdiff : |P.eval 0 - P.eval (z i)| ≤ 2 := by
+      calc
+        |P.eval 0 - P.eval (z i)| ≤ |P.eval 0| + |P.eval (z i)| := abs_sub _ _
+        _ ≤ 2 := by linarith
+    have hterm₁ : |k * (P.eval 0 - P.eval (z i))| ≤ 2*t := by
+      rw [abs_mul, abs_of_nonneg hk.1]
+      nlinarith [mul_le_mul_of_nonneg_left hdiff hk.1]
+    have hterm₂ : |(1 + k) * (t * z i * P.eval 0 / 4)| ≤ t / 2 := by
+      have hk' : 0 ≤ 1+k := by linarith [hk.1]
+      have htk : 0 ≤ (1+k)*t := mul_nonneg hk' ht₀
+      have hb₁ : 0 ≤ (1+k) * t * z i := mul_nonneg htk (hz i).1.le
+      have hb₂ : (1+k) * t * z i ≤ 2*t := by
+        calc
+          (1+k)*t*z i ≤ (1+k)*t*1 := mul_le_mul_of_nonneg_left (hz i).2 htk
+          _ ≤ 2*t := by nlinarith [mul_le_mul_of_nonneg_right hki1 ht₀]
+      rw [abs_mul, abs_of_nonneg hk', abs_div,
+        abs_mul, abs_of_nonneg (mul_nonneg ht₀ (hz i).1.le), abs_of_nonneg (by norm_num : 0 ≤ (4:ℝ))]
+      nlinarith [mul_le_mul_of_nonneg_left ha hb₁]
+    simp only [witnessReadings, Fin.cases_succ]
+    change |P.eval 0 - (1+k) * (P.eval 0 - P.eval (z i) + t*z i*P.eval 0/4)| ≤ _
+    rw [show P.eval 0 - (1+k)*(P.eval 0 - P.eval (z i) + t*z i*P.eval 0/4) =
+      (P.eval (z i) - k*(P.eval 0 - P.eval (z i))) - (1+k)*(t*z i*P.eval 0/4) by ring]
+    have hbound := (abs_sub (P.eval (z i) - k * (P.eval 0 - P.eval (z i)))
+      ((1 + k) * (t * z i * P.eval 0 / 4))).trans
+      (add_le_add (abs_sub _ _) le_rfl)
+    linarith
+
+private def commonCoordinate {n : ℕ} (P : ℝ[X]) (i : Fin (n+2)) (t : ℝ) : ℝ :=
+  -((scaledProfile (M := n+2) t (commonInterpolation P t)).comp (1-X)).coeff (i.val+1)
+
+private theorem commonCoordinate_continuous {n : ℕ} (P : ℝ[X]) (i : Fin (n+2)) :
+    Continuous (commonCoordinate P i) := by
+  change Continuous (fun t => commonCoordinate P i t)
+  simp only [commonCoordinate, scaledProfile, ← C_mul_X_pow_eq_monomial, sum_comp, mul_comp,
+    C_comp, pow_comp, X_comp, finsetSum_coeff, coeff_C_mul, commonInterpolation, coeff_sub, coeff_C]
+  apply Continuous.neg
+  apply continuous_finsetSum
+  intro j _
+  refine Continuous.mul (Continuous.mul (Continuous.div_const ?_ _) (continuous_id.pow _))
+      continuous_const
+  split_ifs <;> fun_prop
+
+private theorem commonCoordinate_at_zero {n : ℕ} (P : ℝ[X]) (i : Fin (n+2)) :
+    commonCoordinate P i 0 = limitDirection i * (-P.coeff (n+2)) := by
+  have hp : (commonInterpolation P 0).coeff (n+1) = -P.coeff (n+2) := by
+    simp [commonInterpolation, Nat.add_assoc]
+  rw [commonCoordinate, scaledProfile_zero, ← C_mul_X_pow_eq_monomial,
+    mul_comp, C_comp, pow_comp, X_comp, coeff_C_mul, hp, limitDirection]
+  ring
+
+private theorem commonCoordinate_bound {n : ℕ} (P : ℝ[X]) (i : Fin (n+2)) {t : ℝ}
+    (hdeg : P.natDegree ≤ n+2) (hlinear : P.coeff 1 = 0)
+    (hbounded : ∀ x ∈ Icc (0:ℝ) 1, |P.eval x| ≤ 1)
+    (ht : t ∈ Ioc (0:ℝ) 1) {z : Fin (n+1) → ℝ}
+    (hz : ∀ j, z j ∈ Ioc (0:ℝ) 1) (hinj : Function.Injective z) :
+    ‖commonCoordinate P i t‖ ≤ (t ^ (n+2) * ‖(samplingMatrix z t)⁻¹‖) * (1 + 3*t) := by
+  have hpos j := (hz j).1
+  have hv : Set.InjOn (anchoredDepths z) ↑(Finset.univ : Finset (Fin (n+2))) :=
+    (anchoredDepths_injective hinj hpos).injOn
+  have hp : (commonInterpolation P t).degree <
+      (Finset.univ : Finset (Fin (n+2))).card := by
+    apply degree_le_natDegree.trans_lt
+    simpa only [Finset.card_univ, Fintype.card_fin, Nat.cast_withBot,
+      WithBot.coe_lt_coe] using Nat.lt_succ_of_le (commonInterpolation_degree n t hdeg)
+  have hi : commonInterpolation P t =
+      Lagrange.interpolate Finset.univ (anchoredDepths z)
+        (interpolationData z t (witnessReadings z P t)) :=
+    Lagrange.eq_interpolate_of_eval_eq _ hv hp
+      (fun j _ => commonInterpolation_at_node z P t hlinear hpos j)
+  have hco : commonCoordinate P i t =
+      (Matrix.mulVec (recoveryMatrix z t) (witnessReadings z P t)) i := by
+    rw [recoveryMatrix, LinearMap.toMatrix'_mulVec, commonCoordinate, hi]
+    rfl
+  have hn := (norm_le_pi_norm (Matrix.mulVec (recoveryMatrix z t) (witnessReadings z P t)) i).trans
+    (Matrix.linfty_opNorm_mulVec (recoveryMatrix z t) (witnessReadings z P t))
+  rw [hco, recoveryMatrix_eq_scaled_inv hz hinj ht, norm_smul,
+    Real.norm_of_nonneg (pow_nonneg ht.1.le _)] at *
+  exact hn.trans (mul_le_mul_of_nonneg_left (witnessReadings_norm hbounded hz ht)
+    (mul_nonneg (pow_nonneg ht.1.le _) (norm_nonneg _)))
+
+/-- A degree-constrained polynomial gives a leading lower bound uniform in the sampling nodes. -/
+theorem eventually_lower_of_bounded_polynomial (n : ℕ) (P : ℝ[X])
+    (hdeg : P.natDegree ≤ n+2) (hlinear : P.coeff 1 = 0)
+    (hbounded : ∀ x ∈ Icc (0:ℝ) 1, |P.eval x| ≤ 1)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), ∀ z : Fin (n+1) → ℝ,
+      (∀ j, z j ∈ Ioc (0:ℝ) 1) → Function.Injective z →
+      ((n+2).choose ((n+2)/2) : ℝ) / moment (n+2) * |P.coeff (n+2)| - ε ≤
+        t ^ (n+2) * ‖(samplingMatrix z t)⁻¹‖ := by
+  let i : Fin (n+2) := ⟨(n+2)/2 - 1, by omega⟩
+  have hi : i.val+1 = (n+2)/2 := by dsimp [i]; omega
+  have hdenom : Continuous fun t : ℝ => 1 + 3*t := by fun_prop
+  have hd : ContinuousAt (fun t : ℝ => ‖commonCoordinate P i t‖ / (1 + 3*t)) 0 :=
+    (commonCoordinate_continuous P i).norm.continuousAt.div hdenom.continuousAt (by norm_num)
+  have hzero : ‖commonCoordinate P i 0‖ / (1 + 3*0) =
+      ((n+2).choose ((n+2)/2) : ℝ) / moment (n+2) * |P.coeff (n+2)| := by
+    rw [commonCoordinate_at_zero, norm_mul, norm_limitDirection, hi, norm_neg, Real.norm_eq_abs]
+    simp
+  have hlim : Tendsto (fun t : ℝ => ‖commonCoordinate P i t‖ / (1 + 3*t))
+      (𝓝[>] (0:ℝ))
+      (𝓝 (((n+2).choose ((n+2)/2) : ℝ) / moment (n+2) * |P.coeff (n+2)|)) := by
+    rw [← hzero]
+    exact hd.tendsto.mono_left nhdsWithin_le_nhds
+  filter_upwards [Ioc_mem_nhdsGT (show (0:ℝ) < 1 by norm_num),
+    hlim.eventually (Ioi_mem_nhds (sub_lt_self _ hε))] with t ht hclose z hz hinj
+  have hdt : 0 < 1 + 3*t := by linarith [ht.1]
+  exact hclose.le.trans ((div_le_iff₀ hdt).mpr
+    (commonCoordinate_bound P i hdeg hlinear hbounded ht hz hinj))
+
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
