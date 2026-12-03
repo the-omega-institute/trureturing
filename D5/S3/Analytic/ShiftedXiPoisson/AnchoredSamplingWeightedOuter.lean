@@ -266,7 +266,7 @@ private theorem scalarCost_ray {α β γ t x y : ℝ}
   ring
 
 private theorem boundary_beats_inside {α β γ t x y : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 < γ) (hαγ : α ≤ γ)
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) (hαγ : α ≤ γ)
     (ht : t ∈ Ioc 0 1) (hx : 0 < x) (hxy : x < y) (hy : y < 1) :
     weightedCost α β γ t (x/y) 1 < weightedCost α β γ t x y := by
   have hy₀ := hx.trans hxy
@@ -276,14 +276,14 @@ private theorem boundary_beats_inside {α β γ t x y : ℝ}
     (mul_pos ht.1 hy₀) (by nlinarith [mul_pos ht.1 (sub_pos.mpr hy)]) ht.2 hr hr₁
   have hunit (s : ℝ) : scalarCost α β γ s (x/y) 1 = unitNumerator α β γ s (x/y)/(1-x/y) := by
     simpa using scalarCost_ray (α := α) (β := β) (γ := γ) (t := s) hr hr₁
-  rw [weightedCost_eq_scalar hα hβ.le hγ.le ht hr hr₁ le_rfl,
-    weightedCost_eq_scalar hα hβ.le hγ.le ht hx hxy hy.le, hunit t, scalarCost_ray hx hxy]
+  rw [weightedCost_eq_scalar hα hβ.le hγ ht hr hr₁ le_rfl,
+    weightedCost_eq_scalar hα hβ.le hγ ht hx hxy hy.le, hunit t, scalarCost_ray hx hxy]
   have hden : 0 < 1 - x/y := sub_pos.mpr hr₁
   have hnonneg : 0 ≤ unitNumerator α β γ (t*y) (x/y) := by
     have hty : t*y ∈ Ioc 0 1 := ⟨mul_pos ht.1 hy₀,
       (mul_le_mul_of_nonneg_right ht.2 hy₀.le).trans (by simpa using hy.le)⟩
     have hcost : 0 ≤ weightedCost α β γ (t*y) (x/y) 1 := weightedCost_nonneg hty.1.le
-    rw [weightedCost_eq_scalar hα hβ.le hγ.le hty hr hr₁ le_rfl, hunit (t*y)] at hcost
+    rw [weightedCost_eq_scalar hα hβ.le hγ hty hr hr₁ le_rfl, hunit (t*y)] at hcost
     simpa using (le_div_iff₀ hden).mp hcost
   exact (div_lt_div_of_pos_right hscale hden).trans_le
     (div_le_div_of_nonneg_left hnonneg (by positivity)
@@ -322,7 +322,7 @@ private theorem weightedCost_continuousOn {α β γ t : ℝ}
   fun_prop (disch := positivity)
 
 private theorem weightedCost_attains {α β γ t : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 < γ) (ht : t ∈ Ioc 0 1) :
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) (ht : t ∈ Ioc 0 1) :
     ∃ z ∈ legalRatios, IsMinOn (fun z : ℝ × ℝ => weightedCost α β γ t z.1 z.2) legalRatios z := by
   let objective (z : ℝ × ℝ) := weightedCost α β γ t z.1 z.2
   let base : ℝ × ℝ := (1/2, 1)
@@ -345,7 +345,7 @@ private theorem weightedCost_attains {α β γ t : ℝ}
     have hz' := hsubset hz
     exact ⟨⟨hz'.1.le, (hz'.1.trans hz'.2.1).le⟩, ⟨hz'.2.1.le.trans hz'.2.2, hz'.2.2⟩⟩
   obtain ⟨z, hz, hmin⟩ := (isCompact_Icc.of_isClosed_subset hclosed hins).exists_isMinOn
-    ⟨base, hbaseK⟩ ((weightedCost_continuousOn hα hβ.le hγ.le ht).mono hsubset)
+    ⟨base, hbaseK⟩ ((weightedCost_continuousOn hα hβ.le hγ ht).mono hsubset)
   refine ⟨z, hsubset hz, fun w hw => ?_⟩
   by_cases hwK : w ∈ K
   · exact hmin hwK
@@ -366,14 +366,15 @@ private theorem weightedCost_attains {α β γ t : ℝ}
     (lt_div_iff₀ (mul_pos (pow_pos hw.1 2) hgap₀)).2
       (by simpa only [mul_comm] using (lt_div_iff₀ (by positivity : 0 < 1+objective base)).1 hsmall)
   exact (hmin hbaseK).trans ((by linarith : objective base ≤ 1+objective base).trans
-    (hblt.le.trans (weightedCost_lower hα hβ hγ.le ht hw.1 hw.2.1 hw.2.2)))
+    (hblt.le.trans (weightedCost_lower hα hβ hγ ht hw.1 hw.2.1 hw.2.2)))
 
 /-- Every scale has an optimal design. All optima reach the largest available depth at every
 scale exactly when the outer reading tolerance is at least the anchor tolerance. -/
 theorem weighted_outer_endpoint_criterion {α β γ : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 < γ) :
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) :
+    let cost := fun p : ℝ × (ℝ × ℝ) => weightedCost α β γ p.1 p.2.1 p.2.2
     let optimal (t : ℝ) (z : ℝ × ℝ) :=
-      z ∈ legalRatios ∧ IsMinOn (fun z => weightedCost α β γ t z.1 z.2) legalRatios z
+      z ∈ legalRatios ∧ IsMinOn (fun z => cost (t, z)) legalRatios z
     (∀ t ∈ Ioc (0 : ℝ) 1, ∃ z, optimal t z) ∧
     ((∀ t ∈ Ioc (0 : ℝ) 1, ∀ z, optimal t z → z.2 = 1) ↔ α ≤ γ) ∧
     (γ < α → ∀ z, optimal 1 z → z.2 < 1) := by
@@ -385,7 +386,7 @@ theorem weighted_outer_endpoint_criterion {α β γ : ℝ}
     rcases hz.1.2.2.lt_or_eq with hlt | heq
     · exact hlt
     obtain ⟨y, hxy, hy, hlt⟩ :=
-      interior_beats_boundary hα hβ.le hγ.le hγα hz.1.1 (hz.1.2.1.trans_eq heq)
+      interior_beats_boundary hα hβ.le hγ hγα hz.1.1 (hz.1.2.1.trans_eq heq)
     have h := hz.2 (show (z.1,y) ∈ legalRatios from ⟨hz.1.1, hxy, hy.le⟩)
     exact False.elim (not_lt_of_ge (by simpa [heq] using h) hlt)
   refine ⟨hat, ⟨?_, ?_⟩, hend⟩

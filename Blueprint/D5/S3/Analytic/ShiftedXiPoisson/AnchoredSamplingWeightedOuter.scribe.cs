@@ -19,7 +19,7 @@ internal sealed class AnchoredSamplingWeightedOuterDocument : IScribeDocumentDef
                     Paragraph(Text(
                         "Take the original readings at depths zero, tx and ty, with 0 < x < y ≤ 1 "
                         + "and 0 < t ≤ 1. Their deterministic absolute error bounds are α ≥ 0, β > 0, "
-                        + "and γ > 0 respectively. Right multiplication of the inverse matrix by "
+                        + "and γ ≥ 0 respectively. Right multiplication of the inverse matrix by "
                         + "diag(α, β, γ) scales its columns by these bounds. For every admissible "
                         + "scale the scaled operator norm attains its minimum. Every minimizer "
                         + "at every scale has y = 1 exactly when α ≤ γ. If γ < α, every minimizer "
