@@ -378,7 +378,10 @@ private theorem mixed_loss_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
   have hcap : max x y ≤ 28 := by
     by_cases h : q ≤ 12
     · omega
-    · exact rankFour_majority_rounding_edit_cap B f hf (by omega) hhi hq hbudget
+    · refine (rankFour_majority_rounding_edit_cap B f hf (by omega) hhi hq hbudget).trans ?_
+      split
+      · decide
+      · split <;> decide
   have hweight : x + y = q + 2 * min x y := by omega
   have hsq : x ^ 2 + y ^ 2 ≤ q ^ 2 + L.card * (2 * min x y) := by
     rcases hdiff with hx | hy
@@ -575,7 +578,7 @@ theorem problem_7_1_seven_to_twelve {n s t m r : ℕ}
 for residue distances thirteen through fifteen modulo 81. -/
 theorem greatest_ordered_triple_count_thirteen_to_fifteen {n s t : ℕ}
     (hs : 28 ≤ s) (hs' : s ≤ 81) (hsmall : s < 3 ^ (n - 1))
-    (ht0 : 0 < t) (ht : t < 3 ^ n)
+    (ht : t < 3 ^ n)
     (hlo : 13 ≤ min (t % 81) (81 - t % 81))
     (hhi : min (t % 81) (81 - t % 81) ≤ 15) :
     IsGreatest
@@ -601,7 +604,7 @@ theorem greatest_ordered_triple_count_thirteen_to_fifteen {n s t : ℕ}
 at residue distances thirteen through fifteen. -/
 theorem problem_7_1_thirteen_to_fifteen {n s t m r : ℕ}
     (hs : 28 ≤ s) (hs' : s ≤ 81) (hsmall : s < 3 ^ n / 3)
-    (ht0 : 0 < t) (ht : t < 3 ^ n)
+    (ht : t < 3 ^ n)
     (htr : t = m * 81 + r) (hr81 : r < 81)
     (hlo : 13 ≤ min r (81 - r)) (hhi : min r (81 - r) ≤ 15) :
     IsGreatest
@@ -611,7 +614,7 @@ theorem problem_7_1_thirteen_to_fifteen {n s t m r : ℕ}
         (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81))) := by
   have hmod : t % 81 = r := by omega
   have hmax := greatest_ordered_triple_count_thirteen_to_fifteen hs hs'
-    (lt_grid_div_three hsmall) ht0 ht (by rwa [hmod]) (by rwa [hmod])
+    (lt_grid_div_three hsmall) ht (by rwa [hmod]) (by rwa [hmod])
   rw [hmod] at hmax
   rw [publishedInteger_eq_cast_of_le_fifteen hs hmod rfl hhi]
   constructor

@@ -72,6 +72,8 @@ For fixed B, the shift score c(a) is the cardinality of B intersected with B-a. 
 
 The finite nine-point calculation assigns each occupancy m its exact deficit D_s(m). The two-direction line counts give the rows D_4 and D_5, complementation gives symmetry, and residue subadditivity combines cosets. The resulting upper bound is attained by filling complete cosets and one extremal partial coset. Proposition 5.1 and Remarks 5.4–5.5 supply the earlier lower construction and established residue cases. The plane bound gives exact values at residues two, four, five and seven for both sizes beyond the small and complementary endpoints.
 
+The signed endpoint at residue distances thirteen through fifteen modulo 81 gives the published maximum for 28≤s≤81, s<3^n/3 and t<3^n. Its Euclidean remainder conditions imply t≥13.
+
 **Definition 1.2 (Assembling prescribed fibers).**
 
 $$\operatorname{assembleProductFibers}\left(e, S\right) = \{x \in M \mid {e(x)}_{1} \in S({e(x)}_{2})\}$$

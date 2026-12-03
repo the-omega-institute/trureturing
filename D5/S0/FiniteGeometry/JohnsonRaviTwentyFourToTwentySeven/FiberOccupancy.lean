@@ -674,11 +674,13 @@ theorem rankFour_majority_rounding {n : ℕ} (B : Finset (Ambient n)) (f : Fin 4
 
 private theorem profileFour_edit_cap {q y : ℕ} (hlo : 13 ≤ q) (hhi : q ≤ 15)
     (hedits : y + q + y ≤ 4 * (q - 1))
-    (hprofile : profileFour (y + q) + profileFour y ≤ 4 * (q - 1)) : y + q ≤ 28 := by
+    (hprofile : profileFour (y + q) + profileFour y ≤ 4 * (q - 1)) :
+    y + q ≤ (if q = 13 then 21 else if q = 14 then 24 else 28) := by
   have h : ∀ (i : Fin 3) (j : Fin 22),
       let q := i.val + 13
       j.val + q + j.val ≤ 4 * (q - 1) →
-      profileFour (j.val + q) + profileFour j.val ≤ 4 * (q - 1) → j.val + q ≤ 28 := by
+      profileFour (j.val + q) + profileFour j.val ≤ 4 * (q - 1) →
+      j.val + q ≤ (if q = 13 then 21 else if q = 14 then 24 else 28) := by
     decide +kernel
   let i : Fin 3 := ⟨q - 13, by omega⟩
   have hi : i.val + 13 = q := by dsimp [i]; omega
@@ -687,15 +689,15 @@ private theorem profileFour_edit_cap {q y : ℕ} (hlo : 13 ≤ q) (hhi : q ≤ 1
   rw [hi] at h'
   exact h' hedits hprofile
 
-/-- At residue distances thirteen through fifteen, both majority edit counts are at most 28
-when the total basis loss is at most four times the residue distance minus four. -/
+/-- When the total basis loss is at most four times the residue distance minus four, both
+majority edit counts are bounded by 21, 24 and 28 at distances 13, 14 and 15, respectively. -/
 theorem rankFour_majority_rounding_edit_cap {n : ℕ} (B : Finset (Ambient n))
     (f : Fin 4 → Ambient n) (hf : LinearIndependent F f) {q : ℕ}
     (hlo : 13 ≤ q) (hhi : q ≤ 15) (hq : q = min (B.card % 81) (81 - B.card % 81))
     (hcost : (∑ i, (B.card - shiftCount B (f i))) ≤ 4 * (q - 1)) :
     let H := Submodule.span F (Set.range f)
     let C := majorityRound H B
-    max (B \ C).card (C \ B).card ≤ 28 := by
+    max (B \ C).card (C \ B).card ≤ (if q = 13 then 21 else if q = 14 then 24 else 28) := by
   intro H C
   obtain ⟨_, hdiv, hround⟩ := rankFour_majority_rounding_le_basis_loss B f hf
   have hmod : C.card % 81 = 0 := Nat.mod_eq_zero_of_dvd hdiv

@@ -111,7 +111,7 @@ def arenaEditCap : Arena where
     (∑ i, (B.card - shiftCount B (f i))) ≤ 4 * (q - 1) →
     let H := Submodule.span F (Set.range f)
     let C := R.readout () ⟨n, f⟩ B
-    max (B \ C).card (C \ B).card ≤ 28
+    max (B \ C).card (C \ B).card ≤ (if q = 13 then 21 else if q = 14 then 24 else 28)
 
 private theorem universal_fails_editCap : ¬ arenaEditCap.Law universal := by
   classical
@@ -137,9 +137,9 @@ private theorem universal_fails_editCap : ¬ arenaEditCap.Law universal := by
         omega
       _ = _ := by simp
   have hcap := h B f hf (q := 13) (by decide) (by decide) (by rw [hB]; decide) hcost
-  change max (B \ Finset.univ).card (Finset.univ \ B).card ≤ 28 at hcap
+  change max (B \ Finset.univ).card (Finset.univ \ B).card ≤ 21 at hcap
   rw [← Finset.compl_eq_univ_sdiff, Finset.card_compl, hgrid, hB] at hcap
-  exact (not_le_of_gt (by decide : 28 < 81 - 13)) ((le_max_right _ _).trans hcap)
+  exact (not_le_of_gt (by decide : 21 < 81 - 13)) ((le_max_right _ _).trans hcap)
 
 def familyEditCap : Registration arenaEditCap (type_of% (@rankFour_majority_rounding_edit_cap)) where
   actual := actual
