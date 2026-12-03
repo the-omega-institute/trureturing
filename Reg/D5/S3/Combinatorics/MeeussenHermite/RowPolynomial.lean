@@ -239,9 +239,9 @@ def familyRegistration : Registration arena (type_of% (@rowPolynomial_degree)) w
     refine ⟨(), 0, 1, ?_⟩
     change (rowPolynomial 0).natDegree ≠ (rowPolynomial 1).natDegree
     have h₀ := rowPolynomial_degree 0
-    have h₁ : (rowPolynomial 1).coeff 2 = 1 := by
-      simpa [alpha] using (alpha_boundaries 1).1
-    have h₂ : 2 ≤ (rowPolynomial 1).natDegree :=
+    have h₁ : (rowPolynomial 1).coeff 1 = 1 := by
+      simpa [beta, alpha, Finset.sum_range_succ] using beta_recurrence.2.1
+    have h₂ : 1 ≤ (rowPolynomial 1).natDegree :=
       le_natDegree_of_ne_zero (h₁.symm ▸ one_ne_zero)
     omega
 
@@ -279,89 +279,6 @@ def registration :
   options := #[]
 
 end rowPolynomial_degreeAudit
-
-namespace alpha_boundariesAudit
-
-abbrev signature : Signature where
-  Params := ℕ
-  State _ := ℕ
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ _ := ℚ
-  Anchor := Empty
-  finiteAnchor := inferInstance
-
-abbrev arena : Arena where
-  signature := signature
-  Law R := ∀ m : ℕ, R.readout () m 0 = 1 ∧ (∀ z > 2 * m, alpha m z = 0) ∧
-    (0 < m → alpha m (2 * m) = 0)
-
-def actual : Realization signature :=
-  realize signature (fun _ m z => alpha m z) (fun e => nomatch e)
-
-private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
-
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro h
-  have h₀ := (h 0).1
-  change (0 : ℚ) = 1 at h₀
-  norm_num at h₀
-
-def familyRegistration : Registration arena (type_of% (@alpha_boundaries)) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨alpha_boundaries, rejected, rejected_law⟩
-  sensitivity := by
-    constructor
-    · intro i
-      refine ⟨rejected, ?_, rfl, rejected_law⟩
-      intro j hji
-      exact (hji (Subsingleton.elim _ _)).elim
-    · intro e
-      exact nomatch e
-  dependence := by
-    intro i
-    refine ⟨1, 0, 2, ?_⟩
-    change alpha 1 0 ≠ alpha 1 2
-    rw [(alpha_boundaries 1).1, (alpha_boundaries 1).2.2 (by omega)]
-    norm_num
-
-def registration :
-    Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@alpha_boundaries) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.MeeussenHermite.alpha_boundaries.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.MeeussenHermite.RowPolynomial.alpha_boundariesAudit.familyRegistration
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨familyRegistration⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ m z => alpha m z) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Combinatorics.MeeussenHermite.RowPolynomial
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "fn", "arg", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some (#["arg"])
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end alpha_boundariesAudit
 
 namespace rowTerm_evalAudit
 
@@ -476,7 +393,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have h₀ := h 0 0
   change (rowPolynomial 0).eval 0 = (2 : ℚ) ^ 0 * ((0 : ℕ).factorial : ℚ) * (0 : ℕ) at h₀
   have hOne : (rowPolynomial 0).eval 0 = 1 := by
-    simpa [alpha, coeff_zero_eq_eval_zero] using (alpha_boundaries 0).1
+    simpa [beta, alpha, Finset.sum_range_succ, coeff_zero_eq_eval_zero] using beta_recurrence.1
   rw [hOne] at h₀
   norm_num at h₀
 

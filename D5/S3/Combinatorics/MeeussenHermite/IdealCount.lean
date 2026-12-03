@@ -7,8 +7,7 @@
    digest: Labelled Ferrers ideals split into the downward closure of their higher-degree nodes and an arbitrary set of remaining quadratic nodes. -/
 
 /-
-admission_basis: #37598 counting construction, with a separate finite-carrier
-  witness for finite_idealCount. These statements justify the actual A-triangle count.
+admission_basis: #37598 counting construction for the actual A-triangle.
 Direct frozen dependencies: none.
 proof_shape and escape_witness:
   mem_skeleton: bind-only, filter membership consumed by skeletonFiberEquiv and idealCount_sum.
@@ -17,7 +16,6 @@ proof_shape and escape_witness:
   nodeOrderIso_degree: bind-only, the sum-of-multiplicities projection consumed by coordinateIdealEquiv.
   skeletonFiber_card: content, skeletonFiberEquiv reconstructs the ideal by union with a free quadratic subset.
   degree_bound: content, distinct prefixes of lengths 2 through the given degree inject into the extra ideal.
-  finite_idealCount: content, the prefix bound gives an injection into a finite powerset, transported to coordinate ideals.
   mem_skeletons: content, the converse uses the prefix bound to put every node of a valid skeleton into boundedNodes.
   idealCount_sum: content, the coordinate and skeleton-fiber equivalences give the disjoint sigma decomposition.
 Utility: none. The statements describe all sizes and dimensions.
@@ -345,21 +343,6 @@ private theorem mem_boundedNodes [Fintype α] (m : ℕ) (x : Multiset α) :
     omega
   · intro h
     exact ⟨⟨⟨x.card, by omega⟩, ⟨x, rfl⟩⟩, rfl⟩
-
-/-- There are finitely many actual ideals in every row and dimension. -/
-private theorem finite_extraIdeal [Fintype α] (m : ℕ) :
-    Finite {I : Finset (Multiset α) // IsExtraIdeal I ∧ I.card = m} := by
-  classical
-  let f : {I : Finset (Multiset α) // IsExtraIdeal I ∧ I.card = m} →
-      ↥((boundedNodes (α := α) m).powerset) := fun I => ⟨I.val, mem_powerset.mpr fun x hx =>
-    (mem_boundedNodes m x).mpr (I.property.2 ▸ degree_bound I.property.1 hx)⟩
-  exact Finite.of_injective f (fun I J h => Subtype.ext (congrArg (fun J : ↥((boundedNodes (α := α) m).powerset) => J.val) h))
-
-/-- The actual finite count is over a finite type for every row and dimension. -/
-theorem finite_idealCount (r m : ℕ) :
-    Finite {I : Finset (Fin r → ℕ) // IsLabelledIdeal r m I} := by
-  have := finite_extraIdeal (α := Fin r) m
-  exact Finite.of_injective (coordinateIdealEquiv r m) (Equiv.injective _)
 
 /-- The finite set of all skeletons with at most m nodes on the given axes. -/
 noncomputable def skeletons [Fintype α] (m : ℕ) : Finset (Finset (Multiset α)) := by

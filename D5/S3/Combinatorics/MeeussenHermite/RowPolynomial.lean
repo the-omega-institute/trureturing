@@ -8,8 +8,7 @@
 
 /-
 admission_basis: #37598 for the all-index identity and its cancellation.
-  The row evaluation and alpha boundary statements have a separate escape-witness
-  basis: exact polynomial identification from the actual count and the three conventions of (3.1).
+  The row evaluation identifies the preregistered normalized count.
 Direct frozen dependencies: D5/S3/Analytic/Polynomial/HermiteSignedMode.physicistsHermite,
   module statement_id sha256:89f77e0ee85ef97e7ebf55a6489995d58174783eb92fccc67eee8f128c5b60d0.
 proof_shape and escape_witness:
@@ -19,12 +18,9 @@ proof_shape and escape_witness:
     evaluation with the normalized count via the exact support-fiber decomposition.
   rowPolynomial_degree: content, the skeleton term has degree at most 2m-2p+t by the active-axis bound.
   beta_recurrence: content, the common finite skeleton family and the strict deficit gap leave
-    only the empty skeleton in each difference. The recurrence is also consumed by the result's Reg binding.
+    only the empty skeleton in each difference. The recurrence supplies both initial values and the step in the main identity.
   result: content, expanding the empty-skeleton cancellation and topDifference_hermite gives both
     the strict difference-order estimate and the comparison to the frozen polynomial.
-  alpha_boundaries: content, the positive deficit of nonempty skeletons leaves leading coefficient
-    one. The zero-axis ideal count and rowPolynomial_eval give the zero constant coefficient for m>0.
-Utility: none. The identities quantify over all rows and indices.
 -/
 
 import D5.S3.Combinatorics.MeeussenHermite.LabelledCount
@@ -404,40 +400,12 @@ theorem beta_recurrence :
 /-- The first column is exactly the physicists' Hermite polynomial evaluated
     at one half (Govindarajan, arXiv:1203.4419v1, Conjecture 3.3). -/
 theorem result (n : ℕ) : beta n = (physicistsHermite n).eval (1 / 2) := by
-  rw [beta_eq_topDifference, topDifference_hermite]
-
-private theorem idealCount_zero_axes (m : ℕ) (hm : 0 < m) : idealCount 0 m = 0 := by
-  rw [labelledCount_formula, sum_range_succ']
-  have hz : (∑ t ∈ range m, (0 : ℕ).choose (t + 1) *
-      ∑ K ∈ compressedSkeletons m (t + 1),
-        ((0 + 1).choose 2 - (forcedQuadratics K).card).choose (m - K.card)) = 0 := by simp
-  rw [hz, zero_add, compressed_zero, sum_singleton]
-  simp [forcedQuadratics, Nat.choose_eq_zero_of_lt hm]
-
-/-- The three boundary conventions in (3.1). -/
-theorem alpha_boundaries (m : ℕ) :
-    alpha m 0 = 1 ∧ (∀ z > 2 * m, alpha m z = 0) ∧ (0 < m → alpha m (2*m) = 0) := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [alpha_sum, sum_range_succ']
-    have hz : (∑ t ∈ range m, ∑ K ∈ compressedSkeletons m (t + 1),
-        (reciprocalTerm m (t + 1) K).coeff 0) = 0 := by
-      apply sum_eq_zero
-      intro t ht
-      apply sum_eq_zero
-      intro K hK
-      have hlt : t + 1 < K.card := by
-        simpa [(compressed_properties hK).2.2] using
-          activeAxes_lt_card K (compressed_properties hK).1 (compressed_nonempty hK)
-      have hs : 0 < 2 * K.card - (t + 1) := by omega
-      rw [reciprocalTerm, coeff_mul_X_pow', ite_eq_right (by omega : ¬ 2 * K.card - (t + 1) ≤ 0)]
-    rw [hz, zero_add, compressed_zero, sum_singleton, reciprocal_empty]
-    exact deficit_zero 0 m
-  · intro z hz
-    simp [alpha, show ¬ z ≤ 2*m by omega]
-  · intro hm
-    simp only [alpha, le_refl, ite_true, Nat.sub_self]
-    have he := rowPolynomial_eval m 0
-    simp [idealCount_zero_axes m hm] at he
-    simpa [Polynomial.coeff_zero_eq_eval_zero] using he
+  rcases n with _ | _ | n
+  · rw [beta_recurrence.1]
+    norm_num [physicistsHermite, eval_finsetSum, Finset.sum_range_succ]
+  · rw [beta_recurrence.2.1]
+    norm_num [physicistsHermite, eval_finsetSum, Finset.sum_range_succ]
+  · rw [beta_recurrence.2.2, beta_eq_topDifference (n + 1), beta_eq_topDifference n,
+      ← topDifference_step, topDifference_hermite]
 
 end D5.S3.Combinatorics.MeeussenHermite

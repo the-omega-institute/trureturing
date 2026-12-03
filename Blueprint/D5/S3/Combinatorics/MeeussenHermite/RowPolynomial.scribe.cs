@@ -28,14 +28,12 @@ internal sealed class RowPolynomialDocument : IScribeDocumentDefinition
             Node("rowpolynomial-beta", "Literal first beta column", "beta",
                 "Equation (3.4) at y=0 gives the sum over m=0,…,n of (-1)^(m+n) choose(n,m) alpha(m,n).", DescribeRole.Definition),
             Node("rowpolynomial-beta-recurrence", "Recurrence for the actual beta column", "beta_recurrence",
-                "Reflect the normalized polynomial at degree 2m. A nonempty skeleton contributes an extra deficit 2p-t with t<p. Every contribution to beta(n) then has difference order strictly below n, even in rows m<p because the falling factorial vanishes. Only the empty skeleton survives. Consequently beta(0)=beta(1)=1 and beta(n+2)=beta(n+1)-2(n+1)beta(n).", DescribeRole.Theorem),
+                "Reflect the normalized polynomial at degree 2m. A nonempty skeleton contributes an extra deficit 2p-t with t<p. Each nonempty skeleton contributes to beta(n) at a difference order strictly below n, even in rows m<p because the falling factorial vanishes. Only the empty skeleton survives. Consequently beta(0)=beta(1)=1 and beta(n+2)=beta(n+1)-2(n+1)beta(n).", DescribeRole.Theorem),
             Node("rowpolynomial-result", "Meeussen Conjecture 3.3", "result",
                 "For every natural n including zero, the literal beta(n,0) equals H_n(1/2), where H is the physicists Hermite polynomial with H_0=1, H_1=2X. The inverse transform leaves the empty-skeleton top difference, whose recurrence and initial values agree with the finite coefficient formula for HermiteSignedMode.physicistsHermite.", DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("govindarajan-2012-meeussen-hermite-column"),
                     ResolutionKind.Proved)),
-            Node("rowpolynomial-alpha-boundaries", "All source alpha boundaries", "alpha_boundaries",
-                "The leading coefficient alpha(m,0) is one. The row is zero-extended for z>2m. For m>0 the constant coefficient alpha(m,2m) is zero, since there are no extras on zero axes.", DescribeRole.Theorem)
         ), []));
 
     private static DocumentBlock Node(string id, string title, string declaration, string prose,

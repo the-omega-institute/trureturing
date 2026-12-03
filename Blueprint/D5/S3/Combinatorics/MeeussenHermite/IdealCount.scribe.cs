@@ -47,8 +47,6 @@ internal sealed class IdealCountDocument : IScribeDocumentDefinition
                 "A node of degree d in an extra ideal forces the distinct prefixes of lengths 2 through d, so d is at most the number of extras plus one.", DescribeRole.Theorem),
             Node("idealcount-boundednodes", "Finite set of bounded nodes", "boundedNodes",
                 "All multisets of degree at most m+1 form a finite set via the finite symmetric powers on the labelled axes.", DescribeRole.Definition),
-            Node("idealcount-finite-idealcount", "Finiteness of the actual count", "finite_idealCount",
-                "Every coordinatewise ideal of the specified size lies in the finite family obtained from subsets of the degree bound.", DescribeRole.Theorem),
             Node("idealcount-skeletons", "Finite skeleton family", "skeletons",
                 "All skeletons of size at most m, enumerated within the finite degree bound.", DescribeRole.Definition),
             Node("idealcount-mem-skeletons", "Exact enumeration domain", "mem_skeletons",
