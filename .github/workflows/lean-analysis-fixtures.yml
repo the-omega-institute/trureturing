@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - compile-layer-toolchain
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'compile-layer-toolchain' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -221,4 +222,68 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  compile-layer-toolchain:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'compile-layer-toolchain' && github.ref == 'refs/heads/integration-ci-compile-layer-98c74785-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    env:
+      LAYER_BASE: 'd5c400a96791976b4bef6048c6db3339564687db'
+      LAYER_CANDIDATE: '98c747856351bccaf021bb4225c0dd8d61830695'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
+    defaults:
+      run:
+        working-directory: host
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/compile-layer-toolchain
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '98c747856351bccaf021bb4225c0dd8d61830695'
+          path: host
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: host/Meta/elan-cache-key
+          install_args: http:chrono-cache
+          cache: false
+          env: false
+      - id: key
+        run: |
+          key=$(mise -C Meta/elan-cache-key exec http:chrono-cache -- chrono-cache file-key --host-root "$GITHUB_WORKSPACE/host" elan-pinned-linux-arm64 lean-toolchain)
+          echo "elan_key=$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v5
+        if: steps.key.outputs.elan_key != ''
+        with:
+          path: ~/.elan
+          key: ${{ steps.key.outputs.elan_key }}
+      - name: Install the original script from the fixed host tools release
+        run: python3 .github/scripts/install-tools.py
+      - name: Install the two producers selected by the candidate composite
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: host/Meta/analysis-toolchain
+          install_args: http:trureturing-lean-toolchain http:elan-init
+          cache: false
+          env: false
+      - name: Compare historical, candidate and single-component rollback
+        env:
+          LAYER_RESULTS: ${{ runner.temp }}/compile-layer-toolchain
+        run: /usr/bin/python3 -I -B ../controller/.github/fixtures/compile-layer-toolchain/replay.py "$LAYER_BASE" "$LAYER_CANDIDATE"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: compile-layer-toolchain
+          path: ${{ runner.temp }}/compile-layer-toolchain
           if-no-files-found: error
