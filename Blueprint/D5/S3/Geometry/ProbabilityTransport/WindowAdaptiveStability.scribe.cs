@@ -18,7 +18,7 @@ internal sealed class WindowAdaptiveStabilityDocument : IScribeDocumentDefinitio
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Let the positive offset radius be b. For every pair of rates in activation "
+                        "Let the rates and the offset radius b be positive. For every pair of rates in activation "
                             + "order, let the later activation time exceed the earlier one by at "
                             + "least four times b. The two commands at a level are its activation "
                             + "time plus two and three times b. For these rates and radius, the policy "
@@ -31,8 +31,9 @@ internal sealed class WindowAdaptiveStabilityDocument : IScribeDocumentDefinitio
                             + "constant times the error bound.")),
                     Paragraph(Text(
                         "Use one command per level until the reading exceeds its threshold. The "
-                            + "thresholds increase geometrically. For small enough error, earlier "
-                            + "readings below or equal to threshold bound the total preceding mass. "
+                            + "thresholds increase geometrically from a first threshold c. When four times "
+                            + "the error bound is strictly below c, earlier readings below or "
+                            + "equal to threshold bound the total preceding mass. "
                             + "A crossing before the last level forces its mass to dominate that "
                             + "prefix. Take the second command there, then one per level through "
                             + "the penultimate cell. Normalization supplies the omitted final mass. "
@@ -43,15 +44,16 @@ internal sealed class WindowAdaptiveStabilityDocument : IScribeDocumentDefinitio
                         "For two fits, the earlier single readings form a triangular system. "
                             + "Its diagonal is bounded away from zero. The prefix error is bounded "
                             + "by a constant times the mean error plus the preceding mass times the "
-                            + "offset gap. At a crossing the two diagonal coefficients have a "
-                            + "determinant proportional to the hyperbolic sine of the offset gap "
-                            + "times the cell rate. On the final-cell branch the single diagonal "
+                            + "offset gap. At a crossing, the two commands evaluated at the two candidate "
+                            + "offsets give a two-by-two determinant. By ThreeClockDelayStability.sinh_determinant "
+                            + "it is proportional to the hyperbolic sine of the offset gap times the "
+                            + "cell rate. On the final-cell branch the single diagonal "
                             + "coefficient has a uniform lower slope, and normalization controls "
                             + "the difference of the last masses. In both branches the mass bound "
                             + "absorbs the preceding error term. With the offset controlled, forward "
                             + "substitution bounds the first cells and normalization bounds the last. "
-                            + "For errors above the small-error bound the diameter of the parameter "
-                            + "domain gives a bound with the same form.")),
+                            + "When four times the error bound reaches or exceeds c, the diameter of the "
+                            + "parameter domain gives a bound with the same form.")),
                     Paragraph(Text(
                         "The estimate covers zero cells and offsets at the endpoints. Multiplying "
                             + "the mean gain by a positive factor multiplies all readings and their "
@@ -60,7 +62,8 @@ internal sealed class WindowAdaptiveStabilityDocument : IScribeDocumentDefinitio
                             + "that factor.")),
                     Paragraph(Text(
                         "For the 64 three-clock rates, arrange the cells in activation order, then "
-                            + "apply this result with the original shared offset interval. Every "
+                            + "apply this result with absolute shared offset at most ten to the power minus ten, "
+                            + "including both endpoints. Every "
                             + "selected command is one of the paired commands whose effective time "
                             + "stays strictly between log two and log three. Permuting the table "
                             + "back preserves all means and coordinatewise bounds. At zero error "
