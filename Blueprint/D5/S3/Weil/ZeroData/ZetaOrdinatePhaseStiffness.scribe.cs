@@ -33,9 +33,8 @@ internal sealed class ZetaOrdinatePhaseStiffnessDocument : IScribeDocumentDefini
                     + "fixed high cutoff are restored with quadratic cost and linear slope "
                     + "bounds.")),
                 Paragraph(Text("This is an unconditional model defined from positive ordinates. "
-                    + "Identifying it with a Robin spectral expression involving the real parts "
-                    + "of the zeros requires the corresponding Riemann hypothesis "
-                    + "interpretation. The result does not assert a sign for a Robin remainder "
+                    + "For the Robin spectral interpretation, the frozen theorem riemannHypothesis in "
+                    + "D5/S3/Zeros/GRH supplies the critical-line location of the actual zeta zeros. The result does not assert a sign for a Robin remainder "
                     + "or any conclusion about a second derivative at zero."))),
             DescribeRole.Theorem))));
 }
