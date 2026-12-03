@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - backfill-toolchain
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'backfill-toolchain' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -230,4 +231,56 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  backfill-toolchain:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'backfill-toolchain' && github.ref == 'refs/heads/integration-ci-backfill-toolchain-178068e6-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    env:
+      BACKFILL_BASE: '8744152868cdf0f1e21a6b50f37466093bd15bc9'
+      BACKFILL_HEAD: '178068e67b838b119c8177083c08d159066f35e9'
+      BACKFILL_HISTORICAL: '5ca58ad50c2c8d2c7dcc1b961358c5a3df940067'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/backfill-toolchain
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '178068e67b838b119c8177083c08d159066f35e9'
+          path: host
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: host/Meta/elan-cache-key
+          install_args: http:chrono-cache
+          cache: false
+          env: false
+      - id: key
+        working-directory: host
+        run: |
+          key=$(mise -C Meta/elan-cache-key exec http:chrono-cache -- chrono-cache file-key --host-root "$GITHUB_WORKSPACE/host" elan-pinned-linux-arm64 lean-toolchain)
+          echo "elan_key=$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v5
+        if: steps.key.outputs.elan_key != ''
+        with:
+          path: ~/.elan
+          key: ${{ steps.key.outputs.elan_key }}
+      - name: Exercise the backfill toolchain with current and historical source checkouts
+        working-directory: host
+        run: /usr/bin/python3 -I -B ../controller/.github/fixtures/backfill-toolchain/replay.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: backfill-toolchain
+          path: ${{ runner.temp }}/backfill-toolchain
           if-no-files-found: error
