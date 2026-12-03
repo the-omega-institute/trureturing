@@ -109,6 +109,7 @@ private def minusMoments (p : ℝ) (x : Coordinates) : ℕ → ℝ :=
 
 -- The finite enumeration here is of degrees, never of weights or real coordinates.
 -- After A_stable/B_stable every original r-bound is still accounted for.
+set_option maxHeartbeats 2000000 in
 private lemma finite_sum_eq (r ell : ℕ) (p : ℝ) (x : Coordinates)
     (h1 : 1 ≤ ell) (h6 : ell ≤ 6) (hr : ell ≤ r) :
     F r ell p x = (plusMoments p x ell - minusMoments p x ell) /
@@ -146,7 +147,7 @@ private def center (m : ℕ → ℝ) (t : ℝ) : ℕ → ℝ
 
 private lemma center_mix (p u v w z t : ℝ) (n : ℕ) (hn : n ≤ 6) :
     center (mix p u v w z) t n = mix p (u - t) v (w - t) z n := by
-  interval_cases n <;> dsimp [center, mix, moment] <;> ring
+  interval_cases n <;> simp only [center, mix, moment] <;> ring
 
 private def normalizedMoments (p d delta V : ℝ) : ℕ → ℝ :=
   mix p ((1 - p) * d) (V + (1 - p) * delta) (-p * d) (V - p * delta)
@@ -170,7 +171,7 @@ private lemma normalized_cumulant (p d delta V : ℝ) (j : ℕ)
     cumulant (normalizedMoments p d delta V) j =
       p * (1 - p) * observation (1 - 2 * p) d delta j := by
   interval_cases j <;>
-    dsimp [cumulant, normalizedMoments, mix, moment, observation, C3, C4, C5, C6] <;>
+    simp only [cumulant, normalizedMoments, mix, moment, observation, C3, C4, C5, C6] <;>
     ring
 
 private lemma order_six_trivial (p : ℝ) (hp : 0 < p) (hpHalf : p < 1 / 2)
@@ -251,7 +252,7 @@ private lemma order_six_trivial (p : ℝ) (hp : 0 < p) (hpHalf : p < 1 / 2)
   have hy12 : y1 = y2 := by dsimp [delta, gamma] at hdelta; linarith only [hdelta]
   have hy1 : y1 = 0 := by
     have h2 := hraw 2 (by norm_num)
-    dsimp [plusMoments, minusMoments, mix, moment, x] at h2
+    simp only [plusMoments, minusMoments, mix, moment, x] at h2
     rw [hx1, ← hy12] at h2
     nlinarith only [h2]
   exact ⟨hx1, hy1, hy12.symm.trans hy1⟩
@@ -263,7 +264,7 @@ private lemma order_five_witness (p : ℝ) (hpHalf : p < 1 / 2) :
   have hq : 1 - p ≠ 0 := by linarith
   rw [finite_sum_eq 5 ell p _ h1 (by omega) h5]
   interval_cases ell <;>
-    norm_num [plusMoments, minusMoments, mix, moment] <;>
+    norm_num [plusMoments, minusMoments, mix, moment, Nat.factorial] <;>
     field_simp [hq] <;> ring
 
 /-- For every original asymmetric weight, the original finite sums have a
