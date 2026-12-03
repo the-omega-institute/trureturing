@@ -296,8 +296,6 @@ jobs:
         with:
           global-json-file: global.json
           cache: false
-      - name: Select compiler cache inputs from the fixed host's actual plans
-        run: python3 -I -B "$RUNNER_TEMP/emission-fixture/replay.py" plan
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
       - name: Restore the pinned Lean toolchain
@@ -323,6 +321,8 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Select compiler cache inputs from the fixed host's actual plans
+        run: python3 -I -B "$RUNNER_TEMP/emission-fixture/replay.py" plan
       - name: Restore published compiler shards for the selected roots
         continue-on-error: true
         uses: ./.github/actions/lean-report-cache
