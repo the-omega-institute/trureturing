@@ -326,9 +326,6 @@ private def pairSum : Sym2 V → V :=
 private def pairWeight (a : V → K) : Sym2 V → K :=
   Sym2.lift ⟨fun u v => a u * a v, fun u v => mul_comm (a u) (a v)⟩
 
-@[simp] private theorem pairSum_mk (p : V × V) :
-    pairSum (Sym2.mk.uncurry p) = p.1 + p.2 := rfl
-
 @[simp] private theorem pairWeight_mk (a : V → K) (p : V × V) :
     pairWeight a (Sym2.mk.uncurry p) = a p.1 * a p.2 := rfl
 
@@ -416,7 +413,8 @@ private theorem ordered_preimages (a : V → K) {t : V} {z : Sym2 V}
   · exact And.right
   · rintro (rfl | rfl)
     · exact ⟨⟨hp, ht⟩, Or.inl rfl⟩
-    · exact ⟨⟨hswap, by simpa [add_comm] using ht⟩, Or.inr (Prod.swap_swap _).symm⟩
+    · have ht' : p.1 + p.2 = t := ht
+      exact ⟨⟨hswap, by simpa [add_comm] using ht'⟩, Or.inr (Prod.swap_swap _).symm⟩
 
 /-- Each unordered off-zero pair occurs twice in the ordered convolution. -/
 private theorem offzero_signed_sum (f : V → K) (hf : UniqueZero f) (t : V) (ht : t ≠ 0) :
@@ -640,15 +638,13 @@ private theorem adjoint_bijective {z : Quad} (hz : z ≠ 0) :
 
 private def sign (b : Bit) : K := (-1 : K) ^ b.val
 
-@[simp] private theorem sign_zero : sign 0 = 1 := rfl
-
 private theorem sign_ne_zero (b : Bit) : sign b ≠ 0 :=
   pow_ne_zero _ (by decide)
 
 private theorem sign_eq_one (b : Bit) : sign b = 1 ↔ b = 0 := by
   fin_cases b
   · change sign 0 = 1 ↔ (0 : Bit) = 0
-    simp
+    exact iff_of_true rfl rfl
   · change sign 1 = 1 ↔ (1 : Bit) = 0
     have h : sign 1 ≠ 1 := by decide
     simp [h]
@@ -665,7 +661,9 @@ private theorem dot_chart (a b c x y z : Quad) (e d : Bit) :
 
 private def pairCharacter (x : Quad) : AddChar Quad K where
   toFun a := sign (pairing x a)
-  map_zero_eq_one' := by simp [pairing]
+  map_zero_eq_one' := by
+    simp [pairing]
+    rfl
   map_add_eq_mul' a b := by
     have h : pairing x (a + b) = pairing x a + pairing x b := by
       simp only [pairing, Prod.fst_add, Prod.snd_add]
@@ -685,6 +683,7 @@ private theorem pairCharacter_eq_zero (x : Quad) : pairCharacter x = 0 ↔ x = 0
     ext a
     change sign (pairing 0 a) = 1
     simp [pairing]
+    rfl
 
 private theorem card_quad : Fintype.card Quad = 4 := by
   simp [Quad, Bit, Fintype.card_prod]
