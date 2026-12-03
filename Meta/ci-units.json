@@ -59,6 +59,7 @@
     ".github/scripts/verify-omegamath-release.py",
     "Meta/detected-job-checkout/mise.toml",
     "Meta/ci-compute-run/mise.toml",
+    "Meta/analysis-toolchain/mise.toml",
     "Meta/omega-audit-profile/mise.toml",
     "Meta/omega-current-products/mise.toml",
     "Meta/omega-audit-upload/mise.toml",
