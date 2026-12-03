@@ -8,6 +8,7 @@
 
 import D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.OddUpperBounds
 import D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy
+import D5.S0.FiniteGeometry.JohnsonRaviTransverseCubeFibers
 import Mathlib.FieldTheory.Finiteness
 
 /-! Johnson–Ravi Problem 7.1 for 28 through 81 shifts and residue distance two through six. -/
@@ -22,13 +23,6 @@ open scoped BigOperators symmDiff
 
 private theorem residue_cases {t q : ℕ} (hq : q = min (t % 81) (81 - t % 81)) :
     t % 81 = q ∨ t % 81 = 81 - q := by omega
-
-private theorem score_le_card_mul {G : Type*} [Add G] [DecidableEq G] (A B : Finset G) :
-    shiftTripleCount A B ≤ A.card * B.card := by
-  rw [shiftTripleCount_eq_sum_shiftCount]
-  calc
-    _ ≤ ∑ _ ∈ A, B.card := sum_le_sum fun a _ => shiftCount_le_card B a
-    _ = _ := by simp
 
 private def split (k n : ℕ) (hkn : k ≤ n) :
     Ambient n ≃+ Ambient k × Ambient (n - k) :=
@@ -137,7 +131,7 @@ private theorem attainment {n s t q : ℕ} (hn : 4 ≤ n) (hs : 28 ≤ s) (hs' :
       (∑ a ∈ A, (B.card - shiftCount B a)) = q * (s - q) by
     obtain ⟨A, B, hA, hB, hloss⟩ := h
     have hscore := Twenty.sum_losses_eq A B
-    have hle := score_le_card_mul A B
+    have hle := score_le_mul_card A B
     rw [hA, hB] at hle
     rw [hloss, hA, hB] at hscore
     exact ⟨A, B, hA, hB, by omega⟩
@@ -273,20 +267,6 @@ private theorem loss_add_sq_ge_of_pure_rounding {G : Type*} [AddCommGroup G] [Fi
       rw [sum_add_distrib, sum_filter]
     _ ≤ _ := Nat.add_le_add_left hsumLow _
 
-private theorem majorityRound_periodic {n : ℕ} (H : Submodule F (Ambient n))
-    (B : Finset (Ambient n)) (h : Ambient n) (hh : h ∈ H) (x : Ambient n) :
-    h + x ∈ majorityRound H B ↔ x ∈ majorityRound H B := by
-  classical
-  have hcoset (y : Ambient n) : y - (h + x) ∈ H ↔ y - x ∈ H := by
-    rw [add_comm h x, sub_add_eq_sub_sub]
-    constructor
-    · intro hy
-      simpa only [sub_add_cancel] using H.add_mem hy hh
-    · exact fun hy => H.sub_mem hy hh
-  simp only [majorityRound, mem_filter, mem_univ, true_and]
-  rw [show (B.filter fun y => y - (h + x) ∈ H) = (B.filter fun y => y - x ∈ H) from
-    filter_congr fun y _ => hcoset y]
-
 private theorem lowLoss_card_le {n q : ℕ} (A B : Finset (Ambient n))
     (hn : 4 ≤ n) (hB : B.card < 3 ^ n) (hlo : 2 ≤ q) (hhi : q ≤ 5)
     (hq : q = min (B.card % 81) (81 - B.card % 81)) :
@@ -321,7 +301,7 @@ private theorem six_loss_of_many_low {n : ℕ} (A B : Finset (Ambient n))
     · exact Or.inl ⟨sdiff_eq_empty_iff_subset.mp (card_eq_zero.mp hzero), hdelete⟩
     · exact Or.inr ⟨sdiff_eq_empty_iff_subset.mp (card_eq_zero.mp hzero), hinsert⟩
   have h := loss_add_sq_ge_of_pure_rounding A B C H.toAddSubgroup 6
-    (by change 2 * 6 ≤ Nat.card H; rw [hH]; decide) (majorityRound_periodic H B) hpure
+    (by change 2 * 6 ≤ Nat.card H; rw [hH]; decide) (majority_stable H B) hpure
   omega
 
 private theorem upper {n q : ℕ} (A B : Finset (Ambient n))
@@ -352,7 +332,7 @@ private theorem upper {n q : ℕ} (A B : Finset (Ambient n))
       rw [h6] at hL ⊢
       exact six_loss_of_many_low A B (by omega) (Nat.lt_of_not_ge hL)
   have hscore := Twenty.sum_losses_eq A B
-  have hle := score_le_card_mul A B
+  have hle := score_le_mul_card A B
   change q * (A.card - q) ≤ ∑ a ∈ A, (B.card - shiftCount B a) at htotal
   omega
 

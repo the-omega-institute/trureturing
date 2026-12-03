@@ -16,7 +16,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_or
 
 *Commentary.*
 
-Write r=t mod 81 and q=min(r,81−r). For 28≤s≤81, s<3^(n−1), 0<t<3^n, and 2≤q≤6, the greatest count is st−q(s−q). The count uses ordered triples (a,b,b′) in A × B × B with a+b=b′ and cardinalities s and t. Fill whole rank-four cosets and put q points in a rank-three subspace of one additional fiber. The chosen shifts contain that subspace, so all q² ordered pairs in the partial fiber contribute. At residues 81−q, take the complement, which preserves directional losses. For the upper bound, if at most 27 shifts have loss below q, extend them to a set of 27 shifts and apply the 27-shift bound. Every remaining shift costs at least q. For q≤5, the 27-shift bound excludes more than 27 low-loss shifts. For q=6, select four independent low-loss shifts. Their total basis loss is at most 20, so majority rounding in their rank-four span makes six one-sided edits. The surviving low-loss shifts stabilize the rounded set, and the ordered pairs of edited points bound the total saving by 36.
+Write r=t mod 81 and q=min(r,81−r). For 28≤s≤81, s<3^(n−1), 0<t<3^n, and 2≤q≤6, the greatest count is st−q(s−q). The count uses ordered triples (a,b,b′) in A × B × B with a+b=b′ and cardinalities s and t. Fill whole rank-four cosets and put q points in a rank-three subspace of one additional fiber. The chosen shifts contain that subspace, so all q² ordered pairs in the partial fiber contribute. At residues 81−q, take the complement, which preserves directional losses. For the upper bound, if at most 27 shifts have loss below q, extend them to a set of 27 shifts and apply the 27-shift bound. Every remaining shift costs at least q. For q≤5, the 27-shift bound excludes more than 27 low-loss shifts. If q=6 and more than 27 selected shifts have loss below six, choose four linearly independent shifts from among them. Their total basis loss is at most 20, so majority rounding in their rank-four span makes six one-sided edits. The surviving low-loss shifts stabilize the rounded set, and the ordered pairs of edited points bound the total saving by 36.
 
 **Theorem 1.2 (The signed published expression).**
 
@@ -36,5 +36,6 @@ Since 3³=27<s≤81=3⁴, the least power of three at least s is h=81. With N=3^
 
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1`
+- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTransverseCubeFibers](../JohnsonRaviTransverseCubeFibers.md)
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy](../JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.md)
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds](../JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds.md)
