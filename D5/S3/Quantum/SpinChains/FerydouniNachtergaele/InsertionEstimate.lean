@@ -142,21 +142,6 @@ theorem band_deviation_le (d : Fin m → ℝ) (error : Fin m → Fin m → ℝ)
       ring
     _ ≤ _ := mul_le_mul_of_nonneg_right hrow he
 
-theorem band_deviation_normalized_le (d : Fin m → ℝ) (error : Fin m → Fin m → ℝ)
-    {γ e : ℝ} (hγ : 1/3 ≤ γ) (he : 0 ≤ e)
-    (h : ∀ i j, |error i j| ≤ blockBudget i j * e) :
-    |(∑ i, ∑ j, (d i * d j) * error i j) / (γ * ∑ i, d i^2)| ≤ 36 * e := by
-  let s := ∑ i, d i^2
-  have hS : 0 ≤ s := sum_nonneg fun _ _ => sq_nonneg _
-  by_cases hzero : s = 0
-  · simp [show (∑ i, d i^2) = 0 from hzero, mul_nonneg (by norm_num : (0:ℝ) ≤ 36) he]
-  · have hpos : 0 < γ*s := mul_pos (by linarith) (lt_of_le_of_ne hS (Ne.symm hzero))
-    change |(∑ i, ∑ j, (d i * d j) * error i j) / (γ*s)| ≤ 36*e
-    rw [abs_div, abs_of_pos hpos, div_le_iff₀ hpos]
-    refine (band_deviation_le d error he h).trans ?_
-    change 12*s*e ≤ 36*e*(γ*s)
-    nlinarith [mul_nonneg (show 0 ≤ γ - 1/3 by linarith) (mul_nonneg hS he)]
-
 end
 end FN27269
 

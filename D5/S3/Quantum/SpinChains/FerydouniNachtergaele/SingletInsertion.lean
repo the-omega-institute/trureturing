@@ -299,12 +299,6 @@ theorem cap_insert_pathGram (i j : Fin (n+1)) (v : State n) (hv : Ground n v) :
     have hh : i.val ≠ j.val := fun h => he (Fin.ext h)
     omega
 
-theorem singlet_insert_pathGram (i j : Fin (n+1)) (v : State n) (hv : Ground n v) :
-    singlet i (insert j v) = (pathGram i j / 3) • insert i v := by
-  rw [singlet, cap_insert_pathGram i j v hv, insert_scale, smul_smul]
-  congr 1
-  ring
-
 def pairing (u v : State n) : ℂ := ∑ w, conj (u w) * v w
 
 private theorem sum_words_cons (f : Word (n+1) → ℂ) :
@@ -352,11 +346,6 @@ theorem pairing_insert (i : Fin (n+1)) (u : State n) (v : State (n+2)) :
       change pairing (insert j (sectionAt a u)) (sectionAt a v) =
         pairing (sectionAt a u) (cap j (sectionAt a v))
       exact ih j _ _
-
-theorem insertion_gram (i j : Fin (n+1)) (u v : State n) (hv : Ground n v) :
-    pairing (insert i u) (insert j v) = pathGram i j * pairing u v := by
-  rw [pairing_insert, cap_insert_pathGram i j v hv]
-  simp only [pairing, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_left_comm]
 
 private theorem frontCap_weighted_sum {α : Type*} (s : Finset α)
     (f : α → State (n+2)) (c : α → ℂ) :
@@ -957,32 +946,6 @@ theorem triplet_after_insert (i : Fin (n+3)) (k : Fin (n+1)) (v : State (n+2))
     (h : i.val ≤ k.val) :
     triplet k.succ.succ (insert i v) = insert i (triplet k v) := by
   rw [triplet, triplet, swap_after_insert _ _ _ h, insert_scale, insert_sub]
-
-/-- Far triplet bonds reproduce the original bond form multiplied by the cup Gram
-coefficient. The ket of the original form may be taken outside the ground subspace. -/
-theorem triplet_insertion_bulk_before (i j : Fin (n+3)) (k : Fin (n+1))
-    (u v : State (n+2)) (h : k.val+2 ≤ i.val ∧ k.val+2 ≤ j.val) :
-    pairing (insert i u) (triplet k.castSucc.castSucc (insert j v)) =
-      if i = j then 3 * pairing u (triplet k v)
-      else if i.val+1=j.val ∨ j.val+1=i.val then pairing u (triplet k v)
-      else pairing (insert i u) (insert j (triplet k v)) := by
-  rw [triplet_before_insert j k v h.2]
-  by_cases hEq : i = j
-  · subst j
-    simp only [ite_true]
-    rw [pairing_insert, cap_insert_same, pairing_smul_right]
-  · by_cases hNear : i.val+1=j.val ∨ j.val+1=i.val
-    · rw [ite_eq_right hEq, ite_eq_left hNear, pairing_insert]
-      rcases hNear with hh | hh
-      · let a : Fin (n+2) := ⟨i.val, by have := j.isLt; omega⟩
-        have hi : a.castSucc = i := Fin.ext rfl
-        have hj : a.succ = j := Fin.ext hh
-        rw [← hi, ← hj, cap_insert_next]
-      · let a : Fin (n+2) := ⟨j.val, by have := i.isLt; omega⟩
-        have hi : a.succ = i := Fin.ext hh
-        have hj : a.castSucc = j := Fin.ext rfl
-        rw [← hi, ← hj, cap_insert_prev]
-    · simp [hEq, hNear]
 
 
 end

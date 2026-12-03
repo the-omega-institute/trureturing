@@ -488,10 +488,6 @@ theorem upperEndpoint_zero (n : ℕ) : upperEndpoint n 0 = gap (n+2) := by
   rw [← hj]
   exact eigenvalueIncreasing_monotone n 0 hij
 
-theorem sourceSlopeQuotient_eq (n : ℕ) (t : ℝ) :
-    sourceSlopeQuotient n t = (upperEndpoint n t - lowerEndpoint n t - gap (n+2)) / t := by
-  simp [sourceSlopeQuotient, gapSlopeQuotient, upperEndpoint_zero, lowerEndpoint_zero]
-
 
 end
 end FN27269
