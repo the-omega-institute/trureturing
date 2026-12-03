@@ -142,7 +142,8 @@ def read_compiler_plan(source, session):
     if "sha256:" + hashlib.sha256(data).hexdigest() != session["digest"]:
         raise ValueError(f"compiler plan artifact {artifact} differs from its digest")
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        if (archive.namelist() != ["module-plan.json"]
+        plan_members = [name for name in archive.namelist() if not name.startswith("compiler-producer/")]
+        if (plan_members != ["module-plan.json"]
                 or not 0 < archive.getinfo("module-plan.json").file_size <= MAX_INDEX):
             raise ValueError(f"invalid compiler plan archive {artifact}")
         plan = json.loads(archive.read("module-plan.json"), object_pairs_hook=unique_object)
@@ -220,18 +221,27 @@ def pin_report_phase(phase):
     pin_file = directory / "selection.json"
     prior = (named_artifact(run_artifacts(run), name)
              if os.environ["GITHUB_RUN_ATTEMPT"] != "1" else None)
+    requested = os.environ.get("REPORT_BACKFILL_SOURCE")
     if prior:
         pin.gh_read("run", "download", run, "-R", os.environ["GITHUB_REPOSITORY"], "-n", name, "--dir", str(directory))
         selection = json.loads(pin_file.read_bytes())
         source, parent = selection["source"], selection["parent_run"]
     else:
         if os.environ["GITHUB_RUN_ATTEMPT"] != "1" and any(
-                job["conclusion"] == "success" and job["name"] == f"{phase} / pin"
+                job["conclusion"] == "success" and job["name"].removeprefix("writer / ") == f"{phase} / pin"
                 for page in pin.api(f"actions/runs/{run}/jobs?filter=all&per_page=100", pages=True) for job in page["jobs"]):
             raise ValueError(f"successful {phase} selection has lost its source pin")
-        source, parent = select_report(phase)
+        source, parent = (requested, None) if requested else select_report(phase)
         pin_file.write_text(json.dumps({"source": source, "parent_run": parent}) + "\n")
-    if source:
+    if requested:
+        if phase != "backlog" or requested != source or parent is not None:
+            raise ValueError("published Report backfill differs from its pinned source")
+        require_first_parent(source)
+        for kind in ("compiler", "report"):
+            if backlog.publication_status(kind, source) != "published":
+                raise ValueError(f"published Report backfill requires the exact {kind} publication")
+        outputs(already_published="true", cache_source=source)
+    elif source:
         require_first_parent(source)
         if backlog.publication_status("report", source) == "published":
             outputs(already_published="true")

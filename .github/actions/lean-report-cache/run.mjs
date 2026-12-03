@@ -94,9 +94,9 @@ async function rpc(method, args) {
   return response.json();
 }
 
-async function lookup(key, partial, cacheVersion) {
+async function lookup(key, partial, cacheVersion, prefix = key) {
   const args = {key, version: cacheVersion};
-  if (partial) args.restore_keys = [key];
+  if (partial) args.restore_keys = [prefix];
   const reply = await rpc('GetCacheEntryDownloadURL', args);
   if (!reply.ok) return null;
   return {key: reply.matched_key ?? reply.matchedKey, url: reply.signed_download_url ?? reply.signedDownloadUrl};
@@ -246,7 +246,10 @@ export async function get(request, directory, operation = 'get', family = facetC
     try {
       const preliminary = candidates.get(id);
       const exact = preliminary?.key === key ? preliminary : await cacheStep('lookup', () => lookup(key, false, version));
-      if (!exact || exact.key !== key) return;
+      if (!exact || exact.key !== key) {
+        if (operation === 'get-catalog-base') throw Error('Listed protected catalog unavailable');
+        return;
+      }
       const [, , sha256, size, source] = address.exec(key);
       const identity = {sha256, bytes: Number(size), source};
       const staged = join(temp, id);
@@ -257,7 +260,10 @@ export async function get(request, directory, operation = 'get', family = facetC
       await rename(staged, join(directory, id + '.tar.gz'));
       hits[id] = identity;
       downloaded++;
-    } catch { unavailable++; }
+    } catch (error) {
+      if (operation === 'get-catalog-base') throw error;
+      unavailable++;
+    }
   }
   let quotaExhausted = false;
   async function restoreRequested(id) {
@@ -404,8 +410,10 @@ export async function compilerUnit(id, sha256, size, destination) {
   const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
   const cacheVersion = createHash('sha256').update(member + '|zstd-without-long|1.0').digest('hex');
   const key = 'lean-compiler-unit-v1-' + [id, sha256, size].join('-');
-  const exact = await cacheStep('lookup', () => lookup(key, false, cacheVersion));
-  if (!exact || exact.key !== key) return false;
+  const prefix = key + '-retry-';
+  const exact = await cacheStep('lookup', () => lookup(key, true, cacheVersion, prefix));
+  if (!exact || (exact.key !== key && !(exact.key?.startsWith(prefix) &&
+      /^[0-9a-f]{16}$/.test(exact.key.slice(prefix.length))))) return false;
   return cacheStep('download', async () => {
     const stage = await mkdtemp(join(dirname(destination), 'compiler-unit-'));
     try {
@@ -443,7 +451,8 @@ async function action() {
   const op = env.INPUT_OPERATION;
   const helpers = resolve(dirname(script), '../../scripts');
   if (op === 'restore' || op === 'restore-compilers') {
-    const args = ['--targets-file', env['INPUT_TARGETS-FILE']];
+    const reportSelection = op === 'restore' && env.GITHUB_EVENT_NAME === 'pull_request' && env['INPUT_REPORT-SELECTION'];
+    const args = reportSelection ? ['--report-selection', reportSelection] : ['--targets-file', env['INPUT_TARGETS-FILE']];
     if (op === 'restore') args.push(env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published');
     else {
       args.push('--compilers-only');
@@ -484,10 +493,10 @@ if (process.argv[1] && resolve(process.argv[1]) === script) try {
   else if (op === 'compiler-unit') {
     if (!(await compilerUnit(...process.argv.slice(3)))) process.exitCode = 4;
   }
-  else if (['get', 'get-assigned', 'get-unit', 'get-unit-assigned', 'get-catalog'].includes(op)) {
-    const family = op.includes('unit') ? unitCache : op === 'get-catalog' ? catalogCache : facetCache;
+  else if (['get', 'get-assigned', 'get-unit', 'get-unit-assigned', 'get-catalog', 'get-catalog-base'].includes(op)) {
+    const family = op.includes('unit') ? unitCache : op.startsWith('get-catalog') ? catalogCache : facetCache;
     await get(JSON.parse(await readFile(request, 'utf8')), directory,
-      op.endsWith('-assigned') ? 'get-assigned' : 'get', family, process.argv[5]);
+      op.endsWith('-assigned') ? 'get-assigned' : op, family, process.argv[5]);
   } else if (op === 'put-unit' || op === 'put-catalog') {
     await put(JSON.parse(await readFile(request, 'utf8')), directory, op === 'put-unit' ? unitCache : catalogCache);
   }

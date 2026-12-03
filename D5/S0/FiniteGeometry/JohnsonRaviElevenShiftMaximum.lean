@@ -92,12 +92,12 @@ private theorem four_direction_slice_occupancy (a b c : Fin 28) :
 
 theorem card_cube : Fintype.card Cube = 27 := by decide
 
-private theorem card_eq_sum_cube_slices (C : Finset (Cube × F)) :
+theorem card_eq_sum_cube_slices (C : Finset (Cube × F)) :
     C.card = (slice C 0).card + (slice C 1).card + (slice C 2).card := by
   rw [card_eq_sum_productFibers (AddEquiv.refl (Cube × F)), ternary_sum]
   rfl
 
-private theorem horizontal_count_eq_sum_slices (C : Finset (Cube × F)) (a : Cube) :
+theorem horizontal_count_eq_sum_slices (C : Finset (Cube × F)) (a : Cube) :
     shiftCount C (a, 0) =
       shiftCount (slice C 0) a + shiftCount (slice C 1) a + shiftCount (slice C 2) a := by
   rw [shiftCount_eq_sum_productFibers (AddEquiv.refl (Cube × F)) C (a, 0) a rfl, ternary_sum]
@@ -307,10 +307,14 @@ private def transverseShifts (D : Finset Cube) : Finset (Cube × F) :=
 
 /-- A transverse shift loses at least the spread of the three occupancies.
 Combine this loss with any bound on the horizontal scores. -/
-theorem transverse_fiber_upper (D : Finset Cube) (C : Finset (Cube × F))
+theorem transverse_fiber_upper_of_cap (D : Finset Cube) (C : Finset (Cube × F))
     (s weight : ℕ) (localDeficit : ℕ → ℕ) (totalDeficit : ZMod 27 → ℕ)
     (hlocal : ∀ T : Finset Cube, shiftTripleCount D T + localDeficit T.card ≤ s * T.card)
-    (hocc : ∀ a b c : Fin 28, totalDeficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
+    (cap : ℕ → Prop) (hcap_mono : ∀ {a b : ℕ}, a ≤ b → cap b → cap a)
+    (hcap : cap (s * C.card - shiftTripleCount (cubeHorizontal D) C))
+    (hocc : ∀ a b c : Fin 28,
+      cap (localDeficit a.val + localDeficit b.val + localDeficit c.val) →
+      totalDeficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
       localDeficit a.val + localDeficit b.val + localDeficit c.val + weight * spread a.val b.val c.val) :
     shiftTripleCount (cubeHorizontal D) C + weight * shiftCount C (0, 1) +
       totalDeficit (C.card : ZMod 27) ≤ (s + weight) * C.card := by
@@ -322,14 +326,33 @@ theorem transverse_fiber_upper (D : Finset Cube) (C : Finset (Cube × F))
   have hweighted := Nat.mul_le_mul_left weight (show shiftCount C (0, 1) +
     spread (slice C 0).card (slice C 1).card (slice C 2).card ≤
       (slice C 0).card + (slice C 1).card + (slice C 2).card by omega)
+  have hL : localDeficit (slice C 0).card + localDeficit (slice C 1).card +
+      localDeficit (slice C 2).card ≤ s * C.card -
+        shiftTripleCount (cubeHorizontal D) C := by
+    rw [cubeHorizontal, shiftTripleCount_liftProductShift, ternary_sum, card_eq_sum_cube_slices]
+    change _ ≤ s * _ - (shiftTripleCount D (slice C 0) + shiftTripleCount D (slice C 1) +
+      shiftTripleCount D (slice C 2))
+    simp only [Nat.mul_add]
+    omega
   have h := hocc ⟨(slice C 0).card, slice_card_lt C 0⟩
     ⟨(slice C 1).card, slice_card_lt C 1⟩ ⟨(slice C 2).card, slice_card_lt C 2⟩
+    (hcap_mono hL hcap)
   rw [cubeHorizontal, shiftTripleCount_liftProductShift, ternary_sum, card_eq_sum_cube_slices]
   change (shiftTripleCount D (slice C 0) + shiftTripleCount D (slice C 1) +
     shiftTripleCount D (slice C 2)) + _ + _ ≤ _
   dsimp only at h
   simp only [Nat.mul_add, Nat.add_mul] at hweighted ⊢
   omega
+/-- Combine horizontal cube bounds and the transverse spread. -/
+theorem transverse_fiber_upper (D : Finset Cube) (C : Finset (Cube × F))
+    (s weight : ℕ) (localDeficit : ℕ → ℕ) (totalDeficit : ZMod 27 → ℕ)
+    (hlocal : ∀ T : Finset Cube, shiftTripleCount D T + localDeficit T.card ≤ s * T.card)
+    (hocc : ∀ a b c : Fin 28, totalDeficit ((a.val + b.val + c.val : ℕ) : ZMod 27) ≤
+      localDeficit a.val + localDeficit b.val + localDeficit c.val + weight * spread a.val b.val c.val) :
+    shiftTripleCount (cubeHorizontal D) C + weight * shiftCount C (0, 1) +
+      totalDeficit (C.card : ZMod 27) ≤ (s + weight) * C.card :=
+  transverse_fiber_upper_of_cap D C s weight localDeficit totalDeficit hlocal
+    (fun _ => True) (fun _ _ => trivial) trivial (fun a b c _ => hocc a b c)
 
 private theorem eleven_transverse_fiber_upper (D : Finset Cube) (C : Finset (Cube × F))
     (hD : D.card = 9) :

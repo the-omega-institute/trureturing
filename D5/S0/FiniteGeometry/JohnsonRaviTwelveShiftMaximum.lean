@@ -100,7 +100,7 @@ private theorem twelve_cube_upper (S C : Finset Cube) (hS : S.card = 12) :
   omega
 
 /-- Lift a weighted sum of horizontal and transverse scores through the outer fibers. -/
-private theorem transverse_score_upper {n : ℕ} {W : Type*}
+theorem transverse_score_upper_of_fibers {n : ℕ} {W : Type*}
     [AddCommGroup W] [Module F W] [Fintype W]
     (e : Ambient n ≃ₗ[F] (Cube × F) × W) (S B : Finset (Ambient n))
     (y : Ambient n) (D : Finset Cube)
@@ -108,7 +108,8 @@ private theorem transverse_score_upper {n : ℕ} {W : Type*}
     (hy : e y = ((0, 1), 0)) (s weight : ℕ)
     (deficit : ZMod 27 → ℕ) (hzero : deficit 0 = 0)
     (hsub : ∀ a b, deficit (a + b) ≤ deficit a + deficit b)
-    (hlocal : ∀ C : Finset (Cube × F),
+    (hlocal : ∀ i : W,
+      let C := productFiber e.toAddEquiv B i
       shiftTripleCount (cubeHorizontal D) C + weight * shiftCount C (0, 1) +
         deficit (C.card : ZMod 27) ≤ (s + weight) * C.card) :
     shiftTripleCount S B + weight * shiftCount B y +
@@ -122,7 +123,24 @@ private theorem transverse_score_upper {n : ℕ} {W : Type*}
     exact Finset.le_sum_of_subadditive _ hzero.le hsub univ _
   refine (Nat.add_le_add_left hsum _).trans ?_
   rw [← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun c _ => hlocal _
+  exact Finset.sum_le_sum fun c _ => hlocal c
+
+/-- Lift a bound that holds for every local set. -/
+theorem transverse_score_upper {n : ℕ} {W : Type*}
+    [AddCommGroup W] [Module F W] [Fintype W]
+    (e : Ambient n ≃ₗ[F] (Cube × F) × W) (S B : Finset (Ambient n))
+    (y : Ambient n) (D : Finset Cube)
+    (hmap : (cubeHorizontal D).map (liftProductShift e.toAddEquiv) = S)
+    (hy : e y = ((0, 1), 0)) (s weight : ℕ)
+    (deficit : ZMod 27 → ℕ) (hzero : deficit 0 = 0)
+    (hsub : ∀ a b, deficit (a + b) ≤ deficit a + deficit b)
+    (hlocal : ∀ C : Finset (Cube × F),
+      shiftTripleCount (cubeHorizontal D) C + weight * shiftCount C (0, 1) +
+        deficit (C.card : ZMod 27) ≤ (s + weight) * C.card) :
+    shiftTripleCount S B + weight * shiftCount B y +
+      deficit (B.card : ZMod 27) ≤ (s + weight) * B.card :=
+  transverse_score_upper_of_fibers e S B y D hmap hy s weight deficit hzero hsub
+    (fun _ => hlocal _)
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 10000000 in

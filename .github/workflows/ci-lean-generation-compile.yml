@@ -21,12 +21,12 @@ on:
         required: true
         type: string
       phase:
-        description: Compiler units or final shard assembly
+        description: Compiler units, final shards, or a group of runner assignments
         required: true
         type: choice
-        options: [units, shards]
+        options: [units, shards, matrix]
       assignment:
-        description: JSON array of compiler unit keys or shard lane numbers
+        description: JSON array of compiler units, shard lanes, or matrix jobs
         required: true
         type: string
       receipts:
@@ -35,6 +35,10 @@ on:
         type: string
       receipt_digest:
         description: Exact Actions cache address for oversized prerequisite receipts
+        required: false
+        type: string
+      bundle:
+        description: Compressed matrix assignments or their exact Actions cache address
         required: false
         type: string
   workflow_call:
@@ -55,6 +59,7 @@ on:
 permissions: {}
 jobs:
   build:
+    name: ${{ inputs.phase == 'matrix' && format('compiler batch {0}', matrix.batch) || format('build ({0})', matrix.lane) }}
     if: >-
       inputs.kind == 'report' ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && github.ref_protected &&
@@ -65,7 +70,7 @@ jobs:
       actions: read
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(inputs.matrix || '{"lane":[0]}') }}
+      matrix: ${{ fromJSON(inputs.phase == 'matrix' && format('{{"include":{0}}}', inputs.assignment) || inputs.matrix || '{"lane":[0]}') }}
     timeout-minutes: 360
     runs-on: ubuntu-24.04-arm
     env:
@@ -76,7 +81,8 @@ jobs:
       COMPILER_PARENT_RUN: ${{ inputs.parent_run }}
       COMPILER_PARENT_ATTEMPT: ${{ inputs.parent_attempt }}
       COMPILER_SOURCE: ${{ inputs.source }}
-      COMPILER_BATCH: ${{ inputs.batch }}
+      COMPILER_BATCH: ${{ matrix.batch || inputs.batch }}
+      COMPILER_BATCH_PHASE: ${{ matrix.phase || inputs.phase }}
       COMPILER_PHASE: ${{ inputs.phase }}
       COMPILER_ASSIGNMENT: ${{ inputs.assignment }}
       COMPILER_RECEIPTS: ${{ inputs.receipts }}
@@ -110,14 +116,18 @@ jobs:
           parent="$RUNNER_TEMP/compiler-parent"
           test "$(cat "$parent/generation-pin-$COMPILER_PARENT_RUN/source")" = "$COMPILER_SOURCE"
           mv "$parent/compiler-resume-plan-$COMPILER_PARENT_ATTEMPT/module-plan.json" "$RUNNER_TEMP/module-plan.json"
-          jq -e --arg source "$COMPILER_SOURCE" --arg phase "$COMPILER_PHASE" --argjson batch "$COMPILER_ASSIGNMENT" '
+          jq -e --arg source "$COMPILER_SOURCE" --arg phase "$COMPILER_PHASE" --arg batch_phase "$COMPILER_BATCH_PHASE" --argjson job "$COMPILER_BATCH" --argjson batch "$COMPILER_ASSIGNMENT" '
             . as $p | .source == $source and .kind == "compiler" and
             ($batch | type == "array" and length > 0 and length == (unique | length)) and
             (if $phase == "units" then all($batch[]; type == "string" and ($p.compiler_dag.units[.] != null))
              elif $phase == "shards" then all($batch[]; type == "number" and floor == . and . >= 0 and . < ($p.lanes | length))
+             elif $phase == "matrix" then ($batch | length <= 256 and
+               (map(.batch) | length == (unique | length)) and
+               any(.[]; .batch == $job and .phase == $batch_phase) and
+               all(.[]; (.phase == "units" or .phase == "shards") and (.batch | type == "number" and floor == . and . > 0)))
              else false end)' "$RUNNER_TEMP/module-plan.json"
           # Coherent shard lanes restore exact receipts and use Lean to verify Lake hashes.
-          jq -r --arg phase "$COMPILER_PHASE" '
+          jq -r --arg phase "$COMPILER_BATCH_PHASE" '
             "assemble_only=\($phase == "shards" and .compiler_dag.coherent == true)"
           ' "$RUNNER_TEMP/module-plan.json" >> "$GITHUB_OUTPUT"
       - name: Check out shard assembly inputs
@@ -158,17 +168,51 @@ jobs:
         with:
           global-json-file: global.json
           cache: false
-      - if: steps.assignment.outputs.assemble_only != 'true'
+      - name: Select the producer built for this source and parent attempt
+        id: producer
+        if: inputs.kind != 'report' && steps.assignment.outputs.assemble_only != 'true'
+        run: |
+          bundle="$RUNNER_TEMP/compiler-parent/compiler-resume-plan-$COMPILER_PARENT_ATTEMPT/compiler-producer"
+          if [[ -d "$bundle" && -f tools/scripts/workflow/judge-lean-producer.sh ]] &&
+             [[ "$(cat "$bundle/source")" == "$(git rev-parse HEAD)" &&
+                "$(cat "$bundle/tools-pin")" == "$(jq -er .sha256 Meta/tools-release.json)" &&
+                "$(cat "$bundle/parent-run")" == "$COMPILER_PARENT_RUN" &&
+                "$(cat "$bundle/parent-attempt")" == "$COMPILER_PARENT_ATTEMPT" ]] &&
+             (cd "$bundle" && sha256sum --check --status SHA256SUMS); then
+            producer="$(bash tools/scripts/workflow/judge-lean-producer.sh "$bundle")"
+            if [[ -n "$producer" ]]; then
+              echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
+              echo 'ready=true' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+      - if: steps.assignment.outputs.assemble_only != 'true' && steps.producer.outputs.ready != 'true'
         run: |
           project=tools/StrataLint.Lean/StrataLint.Lean.csproj
           make -C tools dotnet DOTNET_PROJECT="$project"
-          if [[ "$COMPILER_PHASE" == units ]] &&
+          if [[ "$COMPILER_BATCH_PHASE" == units ]] &&
              producer=$(dotnet msbuild "$project" -p:Configuration=Release -getProperty:TargetPath) &&
              [[ "$producer" == "$GITHUB_WORKSPACE/"* && -f "$producer" ]]; then
             echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
           fi
+      - name: Install dependency cache tools from the selected Lean source
+        if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/publication-dependency-cache
+          install_args: http:chrono-cache http:trureturing-dependency-cache
+          cache: false
+          env: false
       - id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+        env:
+          HISTORICAL_SOURCE: ${{ inputs.source != github.workflow_sha && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          if [[ "$HISTORICAL_SOURCE" == true ]]; then
+            exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+          fi
+          mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - uses: actions/cache/restore@v5
         if: steps.keys.outputs.elan_key != ''
         continue-on-error: true
@@ -211,6 +255,7 @@ jobs:
             /.github/scripts/report_progress_units.py
             /.github/scripts/report_compiler_units.py
             /.github/scripts/report_backlog.py
+            /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
       - name: Install the pinned OmegaMath verifier and release transport
@@ -258,6 +303,20 @@ jobs:
           LEAN_NUM_THREADS: '1'
         with:
           operation: finalize-lane
+      - name: Check out the protected compiler checkpoint transport
+        if: inputs.kind != 'report' && inputs.source != github.workflow_sha
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: compiler-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/install-release-tools.sh
+            /.github/actions/lean-cache-shards/
+          persist-credentials: false
+      - name: Install the checkpoint transport for the historical source
+        if: inputs.kind != 'report' && inputs.source != github.workflow_sha
+        run: bash compiler-workflow/.github/scripts/install-release-tools.sh --compiler-checkpoints-only
       - name: Confirm the parent attempt before writing checkpoints
         if: inputs.kind != 'report'
         env:
@@ -267,6 +326,7 @@ jobs:
         if: inputs.kind != 'report'
         uses: ./.github/actions/lean-cache-shards
         env:
+          COMPILER_BUNDLE: ${{ inputs.bundle }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           LEAN_NUM_THREADS: '1'
@@ -276,6 +336,6 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: inputs.kind != 'report'
         with:
-          name: compiler-result-${{ inputs.parent_attempt }}-${{ inputs.batch }}
+          name: compiler-result-${{ inputs.parent_attempt }}-${{ matrix.batch || inputs.batch }}
           path: ${{ runner.temp }}/compiler-result/result.json
           if-no-files-found: error

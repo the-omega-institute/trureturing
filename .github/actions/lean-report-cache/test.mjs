@@ -4,7 +4,7 @@ import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
-import {get, put, unitCache, compilerUnit} from './run.mjs';
+import {get, put, unitCache, catalogCache, compilerUnit} from './run.mjs';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {zstdCompressSync} from 'node:zlib';
@@ -82,6 +82,41 @@ test('runtime match requires protected ref, exact version, size and downloaded d
   assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {
     [ids[0]]: {source, sha256: hash(payload), bytes: payload.length}
   });
+});
+
+test('one catalog lookup pins the protected source when requested and fails closed for a publisher', async t => {
+  const id = hash('mathlib catalog');
+  const previous = 'a'.repeat(40);
+  const sources = [source, previous];
+  const entries = sources.map(ref => metadata(id, {version: catalogCache.version,
+    key: catalogCache.prefix + [id, hash(payload), payload.length, ref].join('-')}));
+  let available = true;
+  const reads = [];
+  environment(t, async (url, options) => {
+    reads.push(url.host);
+    if (url.host === 'api.github.com') {
+      assert.equal(url.searchParams.get('key'), catalogCache.prefix + id + '-');
+      assert.equal(url.searchParams.get('direction'), 'desc');
+      return json({actions_caches: entries, total_count: entries.length});
+    }
+    if (url.host === 'results.test') {
+      const request = JSON.parse(options.body);
+      assert.equal(request.restore_keys, undefined);
+      return json({ok: available, matchedKey: request.key, signedDownloadUrl: 'https://blob.test/archive'});
+    }
+    return new Response(payload);
+  });
+  const output = await directory(t);
+  for (const pin of [undefined, previous]) {
+    await get([id], output, 'get', catalogCache, pin);
+    assert.equal(JSON.parse(await readFile(join(output, 'hits.json')))[id].source, pin ?? source);
+    assert.deepEqual(reads.splice(0), ['api.github.com', 'results.test', 'blob.test']);
+  }
+  available = false;
+  await assert.rejects(get([id], output, 'get-catalog-base', catalogCache), /catalog unavailable/);
+  entries.length = 0;
+  await get([id], output, 'get-catalog-base', catalogCache);
+  assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {});
 });
 
 test('assigned cache addresses use exact lookups and keep only matching bytes', async t => {
@@ -458,6 +493,7 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
   ]));
   let lookups = 0, downloads = 0;
+  let matchedKey = key;
   let present = true;
   environment(t, async (url, options) => {
     if (url.host === 'blob.test') {
@@ -473,24 +509,30 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     }
     const request = JSON.parse(options.body);
     assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
-    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
+    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key, restore_keys: [key + '-retry-']});
     if (++lookups === 1) return new Response(null, {status: 503, headers: {'retry-after': '0'}});
     if (!present) return json({ok: false});
-    return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+    return json({ok: true, matched_key: matchedKey, signed_download_url: 'https://blob.test/unit'});
   });
   assert.equal(await compilerUnit(id, sha, size, destination), true);
   assert.equal(lookups, 2);
   assert.equal(downloads, 3);
   assert.deepEqual(await readFile(destination), payload);
+  matchedKey = key + '-retry-0123456789abcdef';
+  assert.equal(await compilerUnit(id, sha, size, destination), true);
+  assert.deepEqual(await readFile(destination), payload);
+  matchedKey = key + '-retry-invalid';
+  assert.equal(await compilerUnit(id, sha, size, destination), false);
+  matchedKey = key;
   await writeFile(join(root, member), Buffer.from('broken'));
   archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
   await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
-  assert.equal(downloads, 4);
+  assert.equal(downloads, 5);
   assert.deepEqual(await readFile(destination), payload);
   present = false;
   assert.equal(await compilerUnit(id, sha, size, destination), false);
-  assert.equal(lookups, 4);
-  assert.equal(downloads, 4);
+  assert.equal(lookups, 6);
+  assert.equal(downloads, 5);
   const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const hit = JSON.stringify({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
   const corrupt = `url => url.host === 'blob.test' ? new Response(Buffer.from('${archive.toString('base64')}', 'base64')) :
