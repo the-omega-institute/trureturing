@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Topology/QuasiMetric/AgyingiGaba83
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Bounded Smyth completeness and iteration in q-hyperconvex spaces. -/
 
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
