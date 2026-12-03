@@ -119,7 +119,7 @@ theorem loss_eq_loss_sdiff_add_loss_sdiff [Fintype G] (B B₀ : Finset G) (a : G
   rw [loss_split B B₀ a h, hsplit]
 
 omit [DecidableEq G] in
-private theorem card_dvd_of_stabilized (H : AddSubgroup G) (S : Finset G)
+theorem card_dvd_of_stabilized (H : AddSubgroup G) (S : Finset G)
     (hH : ∀ h ∈ H, ∀ x, h + x ∈ S ↔ x ∈ S) :
     Nat.card H ∣ S.card := by
   have hcosets : (S : Set G) + (H : Set G) = (S : Set G) := by
