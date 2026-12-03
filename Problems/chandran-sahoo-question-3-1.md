@@ -51,9 +51,10 @@ $2^d\leq P^{5C}<P^a$.
 `D5/S3/Combinatorics/Graph/ZeroDivisor/ChandranSahooCubicityRefutation.result`
 negates the eventual upper bound. The typed Scribe resolution binds the
 result to this dossier and the canonical frozen state records its declaration
-identity. Its claim quantifies over all natural
-constants and cutoffs and expresses the bound by the existence of a
-representation in the allowed dimension. Normalizing closed cubes of
+identity. The claim requires one natural constant and one natural cutoff such that
+every modulus at least two and at least the cutoff admits a unit-cube
+representation within the stated dimension bound, and the proof
+produces a violating modulus for every proposed pair. Normalizing closed cubes of
 common positive side length gives the distance predicate in Lean.
 An induced three-vertex path excludes a common zero side length.
 Base change, the ceiling estimate, and rounding up cover arbitrary
