@@ -14,10 +14,20 @@ triage: anchor
 
 # Weighted Fiedler extrema on spinal trees
 
+## Verified locator
+
+DOI: 10.48550/arXiv.2612.02764
+
+Source: https://arxiv.org/abs/2612.02764v1
+
+Definition 1.1 and Theorem A are in Section 1.2. Question 9.1 is on page 17 of v1.
+
+## Source and interpretation
+
 A spine is a diametral path containing every vertex of degree at least three
 (Definition 1.1). Theorem A asserts that for every Fiedler vector of an unweighted
 spinal tree, every global maximum and every global minimum are at a distance
-equal to the diameter. Both distance and diameter count edges. Theorem 2.1
+equal to the diameter. Both distance and diameter count edges. Lemma 2.1(b)
 describes the off-spine components as pendant paths attached to that spine.
 [Sections 1 and 2](https://arxiv.org/pdf/2612.02764v1)
 

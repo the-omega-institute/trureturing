@@ -54,7 +54,7 @@ Lean statement: `D5/S3/Combinatorics/SpectralGraph/SpinalWeightedFiedlerRefutati
 
 *Commentary.*
 
-The edges 01, 12, 03 and 04 have weights 4, 4, 1 and 1, respectively. The path 2–1–0–3 has diameter length three and contains the sole branching vertex. Its only attached pendant path is the edge 04. The weighted Laplacian sends (0, 0, 0, 1, −1) to itself. On a vector with zero coordinate sum, 56 times the Laplacian energy minus 56 times the squared norm is a sum of three squares with positive coefficients. This proves that the smallest Rayleigh quotient on the zero-sum subspace is one. The unique maximum and minimum occur at vertices 3 and 4, at distance two. Since the witness also has a spine and arbitrary positive weights are allowed in the first version of Question 9.1, it refutes that version as well.
+The edges 01, 12, 03 and 04 have weights 4, 4, 1 and 1, respectively. The path 2–1–0–3 has diameter length three and contains the sole branching vertex. Its only attached pendant path is the edge 04. The weighted Laplacian sends (0, 0, 0, 1, −1) to itself. The spectral mechanism for this example is already supplied by Lin and Shirazi (arXiv:2410.09736v1, Definition 2.1, Algorithm 2.13 and Theorem 2.14). With characteristic vertex 0, the vector is Type I: the two one-edge branches have least Dirichlet eigenvalue one, and the zero branch 0–1–2 has least Dirichlet eigenvalue 6 − 2√5 > 1 at weight four. Their construction therefore gives second eigenvalue one. This formalization supplies a direct Rayleigh certificate. On a vector with zero coordinate sum, 56 times the Laplacian energy minus 56 times the squared norm is a sum of three squares with positive coefficients. This proves that the smallest Rayleigh quotient on the zero-sum subspace is one. The unique maximum and minimum occur at vertices 3 and 4, at distance two. Since the witness also has a spine and arbitrary positive weights are allowed in the first version of Question 9.1, it refutes that version as well.
 
 ## References
 
@@ -62,3 +62,4 @@ The edges 01, 12, 03 and 04 have weights 4, 4, 1 and 1, respectively. The path 2
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/SpinalWeightedFiedlerRefutation.IsSpine`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/SpinalWeightedFiedlerRefutation.claim`
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/SpinalWeightedFiedlerRefutation.result`
+- Dependency: [D5/S3/Combinatorics/SpectralGraph/FiedlerResistanceInvariantWeightsRefutation](FiedlerResistanceInvariantWeightsRefutation.md)
