@@ -32,8 +32,10 @@ Use the cycle on vertices 0 through 5, the path 6–7–8, and the six
 attachments 6–0, 6–3, 7–1, 7–4, 8–2, 8–5. The graph is triangle-free
 and each nonedge has a common neighbor. Its minimum degree is 3 and
 vertex 7 has degree 4. Distinct open neighborhoods force any surjective
-adjacency-preserving and reflecting quotient to be injective. A finite
-base can be relabeled by its cardinality. The Andrásfai orders are
+adjacency-preserving and reflecting quotient to be injective. For a finite
+base, choose a bijection to Fin of its cardinality, transport adjacency
+along the inverse, and compose the quotient with that bijection.
+Surjectivity and the adjacency equivalence are preserved. The Andrásfai orders are
 3i−1 with i ≥ 1, and the Vega orders are 3i−1+8−μ−ν with i ≥ 2 and
 μ,ν in {0,1}. Neither allows order 9. This excludes all simple base
 graphs of these orders, hence the two source families.
@@ -53,8 +55,14 @@ Maximality is Mathlib's edge-inclusion maximality on the same carrier.
 The source blow-up convention uses nonempty independent fibers and
 complete bipartite adjacency exactly over base edges, corresponding
 to the formal surjective adjacency quotient.
-The six-cycle is induced and each vertex sees exactly two positions,
-so it also witnesses failure of `ClebschSequenceSeparation.HasD graph 2`.
+Brendan McKay’s [Ramsey (3,5,9) catalogue](https://users.cecs.anu.edu.au/~bdm/data/ramsey.html)
+contains this graph in [r35_9.g6](https://users.cecs.anu.edu.au/~bdm/data/r35_9.g6),
+line 78, graph6 `H?qahro`. The isomorphism sends vertices 0 through 8
+to catalogue vertices (4,0,5,6,3,7,1,8,2). It is also isomorphic to the
+induced subgraph obtained by deleting 7, 9 and 11 from the k=2 Cayley
+graph on Z/12Z with differences ±2 and ±3 in [§5.1 of the source](https://arxiv.org/html/2406.10745v1#S5.SS1).
+The contribution here is the formally verified use of the graph as a
+counterexample to Question 5.4.
 
 ## Triage
 

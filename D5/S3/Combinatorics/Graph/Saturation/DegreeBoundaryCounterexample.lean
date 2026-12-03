@@ -2,11 +2,11 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/Saturation/DegreeBoundaryCounterexample
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.CycleGraph]
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Clique]
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Graph/Saturation/DegreeBoundaryCounterexample.claim; result=D5/S3/Combinatorics/Graph/Saturation/DegreeBoundaryCounterexample.result; claim=D5/S3/Combinatorics/Graph/Saturation/DegreeBoundaryCounterexample.claim
    digest: A saturated nine-vertex graph refutes Question 5.4 at the one-third degree boundary. -/
-import D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation
-import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.Combinatorics.SimpleGraph.Clique
 
 /-! A nine-vertex counterexample to Łuczak–Polcyn–Reiher,
 *Strong Brandt–Thomassé Theorems*, arXiv:2406.10745v1, Question 5.4. -/
@@ -14,7 +14,6 @@ import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 namespace D5.S3.Combinatorics.Graph.Saturation.DegreeBoundaryCounterexample
 
 open Finset SimpleGraph
-open ClebschSequenceSeparation (HasD)
 
 /-- Open neighborhoods distinguish vertices. -/
 def TwinFree {V : Type*} (G : SimpleGraph V) : Prop :=
@@ -56,20 +55,6 @@ def FamilyOrderBlowUp {V : Type*} (G : SimpleGraph V) : Prop :=
 
 private theorem nine_not_family_order : ¬ FamilyOrder 9 := by
   rintro (⟨i, hi, h⟩ | ⟨i, mu, nu, hi, hmu, hnu, h⟩) <;> omega
-
-/-- Any finite simple base of a source-family order gives a member of the
-broader class. This also accounts for arbitrary relabelings of the base. -/
-private theorem familyOrderBlowUp_of_base {V W : Type*} [Fintype W]
-    {G : SimpleGraph V} {H : SimpleGraph W}
-    (horder : FamilyOrder (Fintype.card W)) (h : IsBlowUp G H) :
-    FamilyOrderBlowUp G := by
-  classical
-  let e := Fintype.equivFin W
-  obtain ⟨q, hq, hadj⟩ := h
-  let K : SimpleGraph (Fin (Fintype.card W)) := H.comap e.symm
-  refine ⟨Fintype.card W, K, horder, e ∘ q, e.surjective.comp hq, ?_⟩
-  intro u v
-  simpa [K, Function.comp_def, SimpleGraph.comap] using hadj u v
 
 /-- The cycle edges on 0,…,5, the path 6–7–8, and the six attachments. -/
 def forwardEdge (u v : Fin 9) : Prop :=
@@ -136,35 +121,13 @@ private theorem no_familyOrderBlowUp : ¬ FamilyOrderBlowUp graph := by
   simp only [Fintype.card_fin] at hcard
   exact nine_not_family_order (hcard.symm ▸ horder)
 
-def hexagon (i : Fin (3 * 2)) : Fin 9 := ⟨i.val, by omega⟩
-
-private theorem hexagon_injective : Function.Injective hexagon := by
-  intro i j h
-  exact Fin.ext (congrArg (fun x : Fin 9 => x.val) h)
-
-private theorem hexagon_induced :
-    ∀ i j : Fin 6, graph.Adj (hexagon i) (hexagon j) ↔ (cycleGraph 6).Adj i j := by
-  decide
-
-private theorem hexagon_neighbor_count :
-    ∀ y : Fin 9, (univ.filter fun i => graph.Adj y (hexagon i)).card = 2 := by decide
-
-private theorem fails_D2 : ¬ HasD graph 2 := by
-  intro h
-  unfold HasD at h
-  rw [Subsingleton.elim (Classical.decRel graph.Adj) graphDecidable] at h
-  obtain ⟨y, hy⟩ := h 2 (by decide) (by decide) hexagon
-  rw [hexagon_neighbor_count] at hy
-  omega
-
-/-- All hypotheses of Question 5.4, with the specified strict-degree witness,
-and the independent six-cycle obstruction. -/
+/-- All hypotheses of Question 5.4, with the specified strict-degree witness. -/
 private theorem luczak_polcyn_reiher_question_5_4_counterexample :
     Maximal (fun G : SimpleGraph (Fin 9) => G.CliqueFree 3) graph ∧
     3 * graph.minDegree ≥ Fintype.card (Fin 9) ∧
     3 * graph.degree 7 > Fintype.card (Fin 9) ∧
-    ¬ FamilyOrderBlowUp graph ∧ ¬ HasD graph 2 := by
-  refine ⟨maximal_triangle_free, ?_, ?_, no_familyOrderBlowUp, fails_D2⟩
+    ¬ FamilyOrderBlowUp graph := by
+  refine ⟨maximal_triangle_free, ?_, ?_, no_familyOrderBlowUp⟩
   · rw [min_degree_eq_three]
     decide
   · rw [degree_formula]
@@ -179,17 +142,13 @@ def claim : Prop :=
 /-- Question 5.4 has a negative answer even for the broader class. -/
 theorem result : ¬ claim := by
   intro h
-  obtain ⟨hmax, hmin, hstrict, hno, _⟩ :=
+  obtain ⟨hmax, hmin, hstrict, hno⟩ :=
     luczak_polcyn_reiher_question_5_4_counterexample
   exact hno (h 9 graph hmax hmin ⟨7, hstrict⟩)
 
 #print axioms quotient_injective_of_twinFree
 #print axioms card_eq_of_twinFree_blowUp
-#print axioms familyOrderBlowUp_of_base
 #print axioms luczak_polcyn_reiher_question_5_4_counterexample
 #print axioms result
-#print axioms hexagon_injective
-#print axioms hexagon_induced
-#print axioms hexagon_neighbor_count
 
 end D5.S3.Combinatorics.Graph.Saturation.DegreeBoundaryCounterexample
