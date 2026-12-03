@@ -22,15 +22,13 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/nathanson-additive-h-bases-problem-12-1` (refuted) by `D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"nathanson-additive-h-bases-problem-12-1","declaration_gid":"D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.result","resolution_kind":"refuted"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Melvyn B. Nathanson (2026). *Problems in additive number theory, VII: The structure of additive h-bases for n*. URL: <https://arxiv.org/abs/2605.26425v3>.
 
 *Commentary.*
+
+The requester supplied this four-element signed set in issue 37961. Alter and Barnett, p. 209, report an earlier eleven-element example of Henrici whose pair sums reach 48, compared with 46 for nonnegative generators. Their Table 1 also gives the nonnegative endpoint 89 here. Challis, Table 700, lists the attaining denominations 1, 9 and 14.
 
 At h = 8 and k = 4, A = {-4, 1, 13, 14} covers 0 through 99 and misses 100. Translating each generator by 4 translates the eightfold sumset by 32 and gives the nonnegative generators {0, 5, 17, 18}.
 
@@ -42,4 +40,5 @@ The certificate starts with bit zero and extends the sumset once per summand by 
 
 - Truth anchor: `D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.claim`
 - Truth anchor: `D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.result`
+- Dependency: [D5/S3/Arith/Additive/NathansonProblem15](NathansonProblem15.md)
 - Dependency: [D5/S3/Arith/NathansonAdditiveHBasisRefutation](../NathansonAdditiveHBasisRefutation.md)
