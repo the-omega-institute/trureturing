@@ -383,7 +383,6 @@ variance-one GUE eigenvalues at sqrt(x)m for m=(a,b,-a-b).
 Write s=max_i |m_i|, q=||m||²/2, and Δ(m)=prod_(i<j)(m_i-m_j).
 The exact three-mode character numerator is
 
-
 ```text
 K³ ε_k(3,σ) = sum_m (K-s)_+ Φ_x(m),
 Φ_x(m)=exp(-xq)[1-3xq+3(xq)²/2-x³ Δ(m)²/12].
@@ -417,7 +416,6 @@ allows replacing the orbital integral by exp(i t Tr(G D)).
 
 Over the entire Gaussian, the polynomial integral satisfies
 
-
 ```text
 E[exp(i t Tr(GD)) P_n(G)] = exp(-t²) E P_n(G+i tD).
 ```
@@ -431,7 +429,6 @@ three reciprocal sinc series gives
 |P_n(A)|<=b_n(Y+t²)^n. Thus the full polynomial integral differs
 from exp(-t²) by at most exp(-t²) times
 
-
 ```text
 13/162 + 2 sum_(2<=n<=8) E[(Y+9)^n]/81^n < 3/20.
 ```
@@ -440,7 +437,6 @@ The error from the truncated Taylor expansion on Y<=81 is at most
 2 E[Y^9]/81^9. On Y>81 use the bound one on the actual normalized
 character and the polynomial coefficient majorant. Markov's
 inequality with exp(Y/2) bounds this additional error by
-
 
 ```text
 exp(-81/2) * 16 * (2 + 2 sum_(1<=n<=8) 2^n E[Y^n]/81^n).
@@ -457,7 +453,6 @@ on the two-torus, of sqrt(x)(λ_1-λ_3,λ_2-λ_3) modulo 2π.
 Write g(θ)=g_x(θ,0) for the slice. The exact decomposition proved
 above gives
 
-
 ```text
 K³ ε_k = K g(0) + (3/(2π)) int (1/2-cos(Kθ))
            (g(θ)-g(0))/(1-cos θ) dθ - C_K,
@@ -470,10 +465,9 @@ On a sum-zero triple the coordinate of largest absolute value
 has opposite sign to the other nonzero entries, with ties allowed
 when the third entry is zero. Therefore R_K is the sum, over
 opposite-sign pairs, of the minimum of their positive excesses
-((|m_i|-K)_+. By permutation symmetry this yields the identity
+(|m_i|-K)_+. By permutation symmetry this yields the identity
 over the entire corner, including triples with all three entries
 larger than K in magnitude,
-
 
 ```text
 C_K = 6 sum_(r,s>=1) min(r,s) Φ_x(K+r,-K-s,s-r).
@@ -484,7 +478,6 @@ C_K = 6 sum_(r,s>=1) min(r,s) Φ_x(K+r,-K-s,s-r).
 On the line r+s fixed put p=K+(r+s)/2 and d=(r-s)/2. The weight
 triple is (p+d,-p+d,-2d). Then q=p²+3d² and Δ²=4p²(p²-9d²)².
 Put P=xp² and Z=xd². The Gaussian polynomial in Φ_x is
-
 
 ```text
 f(P)+(-9+9P+6P²) Z+(27/2-27P) Z²,
@@ -531,7 +524,6 @@ periodized squared Vandermonde density, factor out its positive
 constant 8 Cπ^6 x^(-4) exp(-π²/x), where C=π/(6 sqrt(3)).
 The resulting function of v is
 
-
 ```text
 F(v)=sum_(n>=1) exp[-3π²(n²-1)a] sum_(l in Z)
          P_n(u) exp(-a u²),
@@ -547,7 +539,6 @@ and both selected terms have zero derivative at v=π. Moreover
 F(π)=E(π), since the two selected terms vanish there.
 
 After dropping an overall positive factor the integral to bound is
-
 
 ```text
 int_(-π)^π (1/2-(-1)^K cos(Kv)) [F(v)-F(π)]/cos²(v/2) dv.
@@ -667,7 +658,6 @@ Write S_s=sum_(m: max |m_i|=s) Φ_x(m) for the hexagonal shell.
 Put A=sum_m Φ_x(m)>0, which is the periodized density at zero
 by Poisson summation. Let U=sum_(s>=1) s S_s. Then
 
-
 ```text
 K³ ε_k = K A-U+sum_(s>=K)(s-K) S_s.
 ```
@@ -708,11 +698,9 @@ from math import comb, factorial
 pi_lo = Q(314159, 100000)
 pi_hi = Q(314160, 100000)
 
-
 def arctan_bounds(x):
     lower = sum((-1)**n * x**(2*n+1) / (2*n+1) for n in range(8))
     return lower, lower + x**17 / 17
-
 
 # Machin's formula and the alternating arctangent series.
 a_lo, a_hi = arctan_bounds(Q(1, 5))
@@ -722,23 +710,18 @@ assert 16*a_hi - 4*b_lo < pi_hi
 sqrt_six_pi_lo = Q(4341, 1000)
 assert sqrt_six_pi_lo**2 < 6 * pi_lo
 
-
 def exp_lower(x):
     return sum(x**n / factorial(n) for n in range(45))
 
-
 def exp_neg_upper(x):
     return 1 / exp_lower(x)
-
 
 # The truncated inverse-sinc expansion on the traceless Gaussian.
 def gamma_moment(n):
     return Q(factorial(n + 3), 6)
 
-
 def shifted_moment(n):
     return sum(comb(n, i) * 9**(n - i) * gamma_moment(i) for i in range(n + 1))
-
 
 relative = Q(13, 162) + 2 * sum(shifted_moment(n) / 81**n for n in range(2, 9))
 remainder = 2 * gamma_moment(9) / 81**9
@@ -765,12 +748,10 @@ sqrt_six_hi = Q(24495, 10000)
 sqrt_pi_lo = Q(17724, 10000)
 assert sqrt_six_hi**2 > 6 and sqrt_pi_lo**2 < pi_lo
 
-
 def tail_ratio(multiple):
     return sqrt_six_hi / (multiple * pi_lo * sqrt_pi_lo) * exp_neg_upper(
         a * (multiple * pi_lo)**2
     )
-
 
 assert tail_ratio(Q(1)) < Q(86, 1000)
 assert tail_ratio(Q(3, 2)) < Q(74, 10000)
