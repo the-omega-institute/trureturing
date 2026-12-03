@@ -6,6 +6,8 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.SpectralBounds;
 internal sealed class SchmidtTuraProblem82Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.";
+    private const string TwoLevelTheorem =
+        "D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia.two_positive_iff_listed";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/LinearAlgebra/schmidttura2026thresholdinertia");
 
@@ -23,7 +25,8 @@ internal sealed class SchmidtTuraProblem82Document : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("All coordinates are strictly positive. The real shortest-path distance matrix has at least two strictly positive eigenvalues, counted with their multiplicities. Minimality uses the coordinatewise order on signatures."))),
                 DescribeRole.Definition),
-            Paragraph(Text("At two levels, the frozen theorem two_positive_iff_listed characterizes qualification by domination of the fifteen patterns of Conjecture 8.3. "
+            Paragraph(Text("At two levels, the frozen theorem "), Ref(TwoLevelTheorem),
+                Text(" characterizes qualification by domination of the fifteen patterns of Conjecture 8.3. "
                 + "These patterns are all positive and pairwise incomparable in the coordinatewise order. "
                 + "Every qualifying signature dominates a listed pattern, which itself qualifies by the reverse implication. "
                 + "Thus a minimal qualifying signature equals that pattern. Conversely, if a qualifying signature lies below a listed pattern, it dominates another listed pattern. "
@@ -53,7 +56,7 @@ internal sealed class SchmidtTuraProblem82Document : IScribeDocumentDefinition
                     ProblemSlugRef.Create("schmidt-tura-2026-problem-82"),
                     ResolutionKind.Proved,
                     [DeclarationHandle.Create(Prefix + "problem82_three_levels"),
-                     DeclarationHandle.Create("D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia.two_positive_iff_listed")])))));
+                     DeclarationHandle.Create(TwoLevelTheorem)])))));
 
     private static Formula Classification(Formula dimension, Formula count)
     {

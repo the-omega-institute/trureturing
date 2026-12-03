@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.Q
 
 All coordinates are strictly positive. The real shortest-path distance matrix has at least two strictly positive eigenvalues, counted with their multiplicities. Minimality uses the coordinatewise order on signatures.
 
-At two levels, the frozen theorem two_positive_iff_listed characterizes qualification by domination of the fifteen patterns of Conjecture 8.3. These patterns are all positive and pairwise incomparable in the coordinatewise order. Every qualifying signature dominates a listed pattern, which itself qualifies by the reverse implication. Thus a minimal qualifying signature equals that pattern. Conversely, if a qualifying signature lies below a listed pattern, it dominates another listed pattern. Incomparability forces the two patterns to coincide, and antisymmetry forces equality with the intermediate signature. The fifteen patterns are therefore exactly the minimal qualifying signatures at two levels.
+At two levels, the frozen theorem `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia.two_positive_iff_listed` characterizes qualification by domination of the fifteen patterns of Conjecture 8.3. These patterns are all positive and pairwise incomparable in the coordinatewise order. Every qualifying signature dominates a listed pattern, which itself qualifies by the reverse implication. Thus a minimal qualifying signature equals that pattern. Conversely, if a qualifying signature lies below a listed pattern, it dominates another listed pattern. Incomparability forces the two patterns to coincide, and antisymmetry forces equality with the intermediate signature. The fifteen patterns are therefore exactly the minimal qualifying signatures at two levels.
 
 **Definition 1.3 (Three-level list).**
 
@@ -102,4 +102,5 @@ There are 76 entries in the list M. For any eight-coordinate natural signature, 
 - Truth anchor: `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.problem82_three_levels`
 - Truth anchor: `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.signatureGraph`
 - Truth anchor: `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.threeLevelMinima`
+- Truth anchor: `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia.two_positive_iff_listed`
 - Dependency: [D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraSignatureCertificates](SchmidtTuraSignatureCertificates.md)
