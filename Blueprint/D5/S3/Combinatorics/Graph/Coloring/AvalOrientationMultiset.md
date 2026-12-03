@@ -24,6 +24,10 @@ $$\forall V \in Type,\; \forall W \in Type,\; [\operatorname{Fintype}\left(V\rig
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/AvalOrientationMultiset.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/aval-djenabou-mcnamara-2023-orientation-multiset` (proved) by `D5/S3/Combinatorics/Graph/Coloring/AvalOrientationMultiset.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"aval-djenabou-mcnamara-2023-orientation-multiset","declaration_gid":"D5/S3/Combinatorics/Graph/Coloring/AvalOrientationMultiset.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Jean-Christophe Aval, Karimatou Djenabou, Peter R. W. McNamara (2023). *Quasisymmetric functions distinguishing trees*. DOI: [10.5802/alco.273](https://doi.org/10.5802/alco.273). URL: <https://alco.centre-mersenne.org/articles/10.5802/alco.273/>.

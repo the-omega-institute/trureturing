@@ -13,14 +13,17 @@ internal sealed class AvalOrientationMultisetDocument : IScribeDocumentDefinitio
         Blocks(
             Describe.Lean(DescribeId.Create("papermultiset-eq-iff"), DeclarationHandle.Create(Prefix + "paperMultiset_eq_iff"),
                 H("Full coefficients and finite palettes give the same multiset comparison"), StatementSource.FromAuthor(Disp(paperMultiseteqiffFormula())),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/ChromaticFunctions/avaldjenaboumcnamara2023quasisymmetric")),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/GraphInvariants/avaldjenaboumcnamara2023quasisymmetric")),
                 Blocks(Paragraph(Text("Any coloring contributing to a fixed monomial uses only colors in that monomial. Padding a finite profile gives the same fiber count and every finitely supported profile is padded from some initial palette. Both directions preserve multiplicity."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("result"), DeclarationHandle.Create(Prefix + "result"),
                 H("The orientation multiset determines a finite tree"), StatementSource.FromAuthor(Disp(resultFormula())),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/ChromaticFunctions/avaldjenaboumcnamara2023quasisymmetric")),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/GraphInvariants/avaldjenaboumcnamara2023quasisymmetric")),
                 Blocks(Paragraph(Text("Choose a root and orient the first tree away from it. Multiset equality supplies a matching orientation of the second tree. The highest ascent coefficient detects its unique source and gives equality of strict rooted coefficient tables. The resulting isomorphism of ancestor orders preserves covers and hence the original edges."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("aval-djenabou-mcnamara-2023-orientation-multiset"),
+                    ResolutionKind.Proved)))));
 
     private static Formula V(string name) => FormulaDsl.Id(name);
     private static Formula Call(string name, params Formula[] args) =>
