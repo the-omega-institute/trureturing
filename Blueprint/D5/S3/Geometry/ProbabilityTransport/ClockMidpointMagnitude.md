@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midp
 
 *Commentary.*
 
-Use the fixed first pair of commands and the midpoint of the two endpoint first-cell responses. Write d for the product of the positive first rate and the positive radius. The activation gap to each other cell is at least four radii. At the sum-matching offset, the shifted hyperbolic argument z satisfies sinh(z) = cosh(d) sinh(5d/2). The coordinate error is the gain times sinh(d/2) times the difference between cosh(d) cosh(5d/2) and cosh(z). The difference of the squares of the two factors is sinh(d) squared. Division by their positive sum gives the stated quotient and the exact closed fitting criterion.
+Use the fixed first pair of commands and the midpoint of the two endpoint first-cell responses. Write d for the product of the positive first rate and the positive radius. The activation gap to each other cell is at least four radii. At the sum-matching offset, the shifted hyperbolic argument z satisfies sinh(z) = cosh(d) sinh(5d/2). The coordinate error is the gain times sinh(d/2) times the difference between cosh(d) cosh(5d/2) and cosh(z). The difference of the squares of the two factors is sinh(d) squared. Division by their positive sum gives the stated quotient and the exact closed fitting criterion. For d at most one thousandth, the two cubic bounds apply to this same threshold after multiplying by the gain.
 
 **Theorem 1.2 (The normalized cubic coefficient).**
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midp
 
 For positive d at most one thousandth, the hyperbolic sine factors are bounded below by their arguments and above by 101/100 times their arguments. The denominator lies between 2 and 21/10. Combining these bounds gives the explicit two-sided inequality.
 
-The original first pair has first rate 387/512 and calibration radius ten to the power minus ten. With gain log(2) over sqrt(2) the least tolerance is strictly between five and six times ten to the power minus thirty-two. This precision concerns the two exact, calibrated background-subtracted population means. Sampled readings require a verified error bound. The spectral reduction uses the critical-line location from D5.S3.Zeros.GRH.riemannHypothesis and one zero ordinate shared independently of the rate triple.
+The original first pair has first rate 387/512 and calibration radius ten to the power minus ten. Both effective times remain strictly between log two and log three throughout the offset window. With gain log(2) over sqrt(2) the least tolerance is strictly between five and six times ten to the power minus thirty-two. This precision concerns the two exact, calibrated background-subtracted population means. Sampled readings require a verified error bound. The spectral reduction uses the critical-line location from D5.S3.Zeros.GRH.riemannHypothesis and one zero ordinate shared independently of the rate triple.
 
 ## References
 
