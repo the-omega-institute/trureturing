@@ -3,6 +3,7 @@ bibkey: baumannkiskoltaivattay2026guecrosstalk
 authors: Attila Baumann, Zsolt Kis, János Koltai, and Gábor Vattay
 year: 2026
 title: "Multiphoton classical shadow tomography in noisy linear-optical networks: Adjoint-tower inversion and coherent crosstalk"
+doi: 10.48550/arXiv.2612.03989
 url: https://arxiv.org/abs/2612.03989v1
 claim: "Theorem 2 diagonalizes the Gaussian unitary ensemble crosstalk map on the adjoint tower. Proposition 6 proves strict positivity for two modes and leaves all-strength positivity for three or more modes open."
 strata_touched:
