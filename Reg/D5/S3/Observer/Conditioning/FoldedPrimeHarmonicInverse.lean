@@ -19,7 +19,7 @@ def erased : Realization harmonicSignature :=
   realize harmonicSignature (fun _ _ _ _ => 0) (fun e => nomatch e)
 
 private def first : Signal := ⟨1,1,0⟩
-private def second : Signal := ⟨2,1,0⟩
+private def second : Signal := ⟨-1,1,0⟩
 
 private theorem depends : ObservationalDependence harmonicSignature measured := by
   intro _

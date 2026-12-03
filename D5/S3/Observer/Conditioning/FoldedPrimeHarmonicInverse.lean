@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A triangular shutter preserves integral cosine harmonics, whose first four orders identify positive gain and the two effective coordinates at any installation angle. -/
+   digest: A triangular shutter preserves integral cosine harmonics, and four positive-order readings identify every nonzero real gain, signed relative projection and squared nonzero radial scale at any offset. -/
 import D5.S3.Observer.Conditioning.TriangleShutterRigidity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic
@@ -14,7 +14,7 @@ namespace D5.S3.Observer.Conditioning.FoldedPrimeHarmonicInverse
 open D5.S3.Observer.Conditioning.TriangleShutterRigidity
 
 /-- Folding the distance to the origin preserves every integral cosine harmonic. -/
-private theorem folded_harmonic_identity (t a : ℝ) (n : ℕ) :
+private theorem folded_harmonic_identity (t a : ℝ) (n : ℤ) :
     Real.cos (Real.pi * (n : ℝ) * triangle (a : Phase) (t : Phase)) =
       Real.cos (2 * Real.pi * (n : ℝ) * (t - a)) := by
   have hnorm : ‖((t - a : ℝ) : Phase)‖ = |t - a - (round (t - a) : ℝ)| :=
@@ -24,12 +24,12 @@ private theorem folded_harmonic_identity (t a : ℝ) (n : ℕ) :
   change Real.cos (Real.pi * (n : ℝ) * (2 * |u|)) = _
   have hfold : Real.cos (Real.pi * (n : ℝ) * (2 * |u|)) =
       Real.cos (2 * Real.pi * (n : ℝ) * u) := by
-    calc
-      _ = Real.cos |2 * Real.pi * (n : ℝ) * u| := by
-        rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * Real.pi * (n : ℝ))]
-        congr 1
-        ring
-      _ = _ := Real.cos_abs _
+    rcases le_or_gt 0 u with hu | hu
+    · rw [abs_of_nonneg hu]
+      congr 1
+      ring
+    · rw [abs_of_neg hu, show Real.pi * (n:ℝ) * (2 * -u) =
+          -(2 * Real.pi * (n:ℝ) * u) by ring, Real.cos_neg]
   rw [hfold]
   have harg : 2 * Real.pi * (n : ℝ) * u =
       2 * Real.pi * (n : ℝ) * (t - a) -
@@ -98,13 +98,13 @@ private theorem determinant_formula (B x R : ℝ) :
         B ^ 2 * (u x R 1 * u x R 3 - u x R 2 ^ 2) := by ring
     _ = -(B ^ 2) * R * (R - x ^ 2) := by rw [u_determinant]; ring
 
-private theorem determinant_eq_zero_iff {B x R : ℝ} (h : Admissible B x R) :
+private theorem determinant_eq_zero_iff {B x R : ℝ} (h : B ≠ 0 ∧ R ≠ 0) :
     determinant B x R = 0 ↔ x ^ 2 = R := by
   rw [determinant_formula]
   constructor
   · intro hd
     have hfactor : -(B ^ 2) * R ≠ 0 :=
-      mul_ne_zero (neg_ne_zero.mpr (pow_ne_zero 2 (ne_of_gt h.1))) (ne_of_gt h.2.1)
+      mul_ne_zero (neg_ne_zero.mpr (pow_ne_zero 2 h.1)) h.2
     have hz := (mul_eq_zero.mp hd).resolve_left hfactor
     exact (sub_eq_zero.mp hz).symm
   · intro hx
@@ -141,7 +141,7 @@ private theorem axial_ratio (B x R : ℝ) (h : x ^ 2 = R) :
 
 /-- The four readouts uniquely determine the effective coordinates and amplitude. -/
 private theorem four_harmonic_reconstruction {B x R B' x' R' : ℝ}
-    (h : Admissible B x R) (h' : Admissible B' x' R') :
+    (h : B ≠ 0 ∧ R ≠ 0) (h' : B' ≠ 0 ∧ R' ≠ 0) :
     (m B x R 1 = m B' x' R' 1 ∧
       m B x R 2 = m B' x' R' 2 ∧
       m B x R 3 = m B' x' R' 3 ∧
@@ -159,13 +159,11 @@ private theorem four_harmonic_reconstruction {B x R B' x' R' : ℝ}
         have hax' := (determinant_eq_zero_iff h').mp (hd.symm.trans hD)
         have hx : x ≠ 0 := by
           intro hz
-          have hR := h.2.1
-          rw [hz] at hax
-          norm_num at hax
-          linarith
+          apply h.2
+          simpa [hz] using hax.symm
         have hm1 : m B x R 1 ≠ 0 := by
           rw [m_one]
-          exact mul_ne_zero (ne_of_gt h.1) hx
+          exact mul_ne_zero h.1 hx
         have heq : x * m B x R 1 = x' * m B x R 1 := by
           calc
             x * m B x R 1 = m B x R 2 := (axial_ratio B x R hax).symm
@@ -189,7 +187,7 @@ private theorem four_harmonic_reconstruction {B x R B' x' R' : ℝ}
       by_cases hx : x = 0
       · have hu2 : 2 * x ^ 2 - R ≠ 0 := by
           rw [hx]
-          simpa using ne_of_gt h.2.1
+          simpa using h.2
         simp only [m_two] at h2
         exact mul_right_cancel₀ hu2 h2
       · simp only [m_one] at h1
@@ -217,32 +215,20 @@ private theorem u_eq_harmonic (r θ : ℝ) :
     simp only [pow_succ]
     ring
 
-/-- Every positive-amplitude, positive-radius harmonic yields admissible coordinates. -/
-private theorem harmonic_admissible {B r θ : ℝ} (hB : 0 < B) (hr : 0 < r) :
-    Admissible B (r * Real.cos θ) (r ^ 2) := by
-  refine ⟨hB, by positivity, ?_⟩
-  rw [mul_pow]
-  have hc : Real.cos θ ^ 2 ≤ 1 := by
-    nlinarith [Real.sin_sq_add_cos_sq θ, sq_nonneg (Real.sin θ)]
-  calc
-    r ^ 2 * Real.cos θ ^ 2 ≤ r ^ 2 * 1 :=
-      mul_le_mul_of_nonneg_left hc (sq_nonneg r)
-    _ = r ^ 2 := mul_one _
-
 private theorem m_eq_harmonic (B r θ : ℝ) (n : ℕ) :
     m B (r * Real.cos θ) (r ^ 2) n = B * r ^ n * Real.cos ((n : ℝ) * θ) := by
   rw [m, u_eq_harmonic, mul_assoc]
 
 /-- Four trigonometric harmonics reconstruct amplitude, projection and squared radius. -/
 private theorem four_trigonometric_harmonics {B r θ B' r' θ' : ℝ}
-    (hB : 0 < B) (hr : 0 < r) (hB' : 0 < B') (hr' : 0 < r') :
+    (hB : B ≠ 0) (hr : r ≠ 0) (hB' : B' ≠ 0) (hr' : r' ≠ 0) :
     (∀ n : ℕ, 1 ≤ n → n ≤ 4 →
       B * r ^ n * Real.cos ((n : ℝ) * θ) =
         B' * r' ^ n * Real.cos ((n : ℝ) * θ')) ↔
     (B = B' ∧ r * Real.cos θ = r' * Real.cos θ' ∧ r ^ 2 = r' ^ 2) := by
   rw [← four_harmonic_reconstruction
-      (harmonic_admissible (θ := θ) hB hr)
-      (harmonic_admissible (θ := θ') hB' hr')]
+      (x := r * Real.cos θ) (x' := r' * Real.cos θ')
+      (R := r^2) (R' := r'^2) ⟨hB,pow_ne_zero 2 hr⟩ ⟨hB',pow_ne_zero 2 hr'⟩]
   simp only [m_eq_harmonic]
   constructor
   · intro h
@@ -252,7 +238,7 @@ private theorem four_trigonometric_harmonics {B r θ B' r' θ' : ℝ}
     have hn'' : n = 1 ∨ n = 2 ∨ n = 3 ∨ n = 4 := by omega
     rcases hn'' with rfl | rfl | rfl | rfl <;> assumption
 
-/-- The positive amplitude, radial scale and angle of one damped cosine signal. -/
+/-- The signed amplitude, radial scale and angle of one damped cosine signal. -/
 structure Signal where
   gain : ℝ
   radius : ℝ
@@ -269,11 +255,11 @@ def coordinates (offset : ℝ) (s : Signal) : ℝ × ℝ × ℝ :=
 /-- Exact folding, gain-normalized inversion, four-order identifiability and a
 three-order collision with both radii strictly inside the unit interval. -/
 def harmonicLaw (offset : ℝ) (observe : Signal → ℕ → ℝ) : Prop :=
-  (∀ (x : ℝ) (n : ℕ), Real.cos (Real.pi * (n : ℝ) *
+  (∀ (x : ℝ) (n : ℤ), Real.cos (Real.pi * (n : ℝ) *
     triangle ((offset/(2*Real.pi) : ℝ) : Phase) (x : Phase)) =
       Real.cos (2 * Real.pi * (n : ℝ) * (x - offset/(2*Real.pi)))) ∧
   (∀ r θ : ℝ, 2 * (r * Real.cos θ)^2 - r^2 * Real.cos (2*θ) = r^2) ∧
-  (∀ s t : Signal, 0 < s.gain → 0 < s.radius → 0 < t.gain → 0 < t.radius →
+  (∀ s t : Signal, s.gain ≠ 0 → s.radius ≠ 0 → t.gain ≠ 0 → t.radius ≠ 0 →
     ((∀ n : ℕ, 1 ≤ n → n ≤ 4 → observe s n = observe t n) ↔
       coordinates offset s = coordinates offset t)) ∧
   ∃ B R B' R' : ℝ, Admissible B 0 R ∧ Admissible B' 0 R' ∧ R < 1 ∧ R' < 1 ∧
