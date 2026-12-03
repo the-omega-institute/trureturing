@@ -493,6 +493,7 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}), Buffer.alloc(1024 * 1024)
   ]));
   let lookups = 0, downloads = 0;
+  let matchedKey = key;
   let present = true;
   environment(t, async (url, options) => {
     if (url.host === 'blob.test') {
@@ -508,24 +509,30 @@ test('read the compiler SDK envelope without a compiler write or filesystem extr
     }
     const request = JSON.parse(options.body);
     assert.equal(rpcMethod(url), 'GetCacheEntryDownloadURL');
-    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key});
+    assert.deepEqual(request, {version: hash(member + '|zstd-without-long|1.0'), key, restore_keys: [key + '-retry-']});
     if (++lookups === 1) return new Response(null, {status: 503, headers: {'retry-after': '0'}});
     if (!present) return json({ok: false});
-    return json({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
+    return json({ok: true, matched_key: matchedKey, signed_download_url: 'https://blob.test/unit'});
   });
   assert.equal(await compilerUnit(id, sha, size, destination), true);
   assert.equal(lookups, 2);
   assert.equal(downloads, 3);
   assert.deepEqual(await readFile(destination), payload);
+  matchedKey = key + '-retry-0123456789abcdef';
+  assert.equal(await compilerUnit(id, sha, size, destination), true);
+  assert.deepEqual(await readFile(destination), payload);
+  matchedKey = key + '-retry-invalid';
+  assert.equal(await compilerUnit(id, sha, size, destination), false);
+  matchedKey = key;
   await writeFile(join(root, member), Buffer.from('broken'));
   archive = zstdCompressSync(execFileSync('tar', ['--posix', '-cf', '-', member], {cwd: root}));
   await assert.rejects(compilerUnit(id, sha, size, destination), /digest or size/);
-  assert.equal(downloads, 4);
+  assert.equal(downloads, 5);
   assert.deepEqual(await readFile(destination), payload);
   present = false;
   assert.equal(await compilerUnit(id, sha, size, destination), false);
-  assert.equal(lookups, 4);
-  assert.equal(downloads, 4);
+  assert.equal(lookups, 6);
+  assert.equal(downloads, 5);
   const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
   const hit = JSON.stringify({ok: true, matched_key: key, signed_download_url: 'https://blob.test/unit'});
   const corrupt = `url => url.host === 'blob.test' ? new Response(Buffer.from('${archive.toString('base64')}', 'base64')) :

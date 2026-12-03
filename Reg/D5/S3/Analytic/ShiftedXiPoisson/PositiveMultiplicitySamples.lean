@@ -268,4 +268,82 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Rank
 
+namespace OddDerivative
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit
+    (fun _ => ℕ) (fun _ => ℝ → ℝ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ n => iteratedDeriv n kernel) (fun e => nomatch e)
+
+private def zeroReadout : Realization signature :=
+  realize signature (fun _ _ _ _ => 0) (fun e => nomatch e)
+
+private def arena : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ}, Odd n → ∀ {r : ℝ}, r ∈ Ioo (0 : ℝ) 1 → R.readout () () n r < 0
+
+private theorem rejected_law : ¬ arena.Law zeroReadout := by
+  intro h
+  have hDepth : (1/2 : ℝ) ∈ Ioo 0 1 := by norm_num
+  have hZero : (0 : ℝ) < 0 := h (n := 1) (by decide) hDepth
+  exact lt_irrefl 0 hZero
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(), 0, 1, ?_⟩
+  intro h
+  have hEq := congrFun h (1/2 : ℝ)
+  change iteratedDeriv 0 kernel (1/2) = iteratedDeriv 1 kernel (1/2) at hEq
+  have hDepth : (1/2 : ℝ) ∈ Ioo 0 1 := by norm_num
+  have hNeg := kernel_deriv_odd_neg (n := 1) (by decide) hDepth
+  have hNonneg : 0 ≤ kernel (1/2) := by
+    rw [kernel_formula ⟨hDepth.1, hDepth.2.le⟩]
+    positivity
+  rw [iteratedDeriv_zero] at hEq
+  exact hNeg.not_ge (hEq ▸ hNonneg)
+
+def family : Registration arena (type_of% @kernel_deriv_odd_neg) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@kernel_deriv_odd_neg, zeroReadout, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law
+    actual zeroReadout rejected_law
+  dependence := dependence
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@kernel_deriv_odd_neg) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel_deriv_odd_neg.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.OddDerivative.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "fn", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end OddDerivative
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
