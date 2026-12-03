@@ -10,6 +10,7 @@ import D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! The square-root branch of the Nyman kernel has an integral with positive density.
 A change of variables to the unit interval gives Beta bounds uniform in the depth. -/
@@ -349,7 +350,8 @@ private theorem even_derivative_formula {n : ℕ} (hn : Even n) {b : ℝ} (hb : 
     zpow_neg, zpow_natCast]
   ring
 
-private theorem density_sandwich (n : ℕ) (hn : 2 ≤ n) {b x : ℝ} (hb : b ∈ Ioo 0 1) (hx : x ∈ Ioo 0 1) :
+private theorem density_sandwich (n : ℕ) (hn : 2 ≤ n) {b x : ℝ}
+    (hb : b ∈ Ioo 0 1) (hx : x ∈ Ioo 0 1) :
     let density := Real.sqrt x * (1 - x) ^ ((n : ℝ) + 1 / 2) / (1 - b * x) ^ 2
     Real.sqrt x * (1 - x) ^ (n + 1) ≤ density ∧
       density ≤ Real.sqrt x * (1 - x) ^ (n - 2) := by
@@ -530,6 +532,325 @@ theorem tendsto_normalized_sqrt_branch_derivative (b : ℕ → ℝ)
   have hs := Real.sqrt_pos_of_pos hd
   have hn : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
   field_simp [hd.ne', hs.ne', hn.ne', Real.pi_ne_zero]
-  <;> ring
+  ring
+
+private def normalizedBranch (n : ℕ) (b : ℝ) : ℝ :=
+  (n : ℝ) ^ (3 / 2 : ℝ) * ((1 - b) ^ n / Real.sqrt (1 - b)) *
+    (iteratedDeriv n (term 0 2) b / (n.factorial : ℝ))
+
+private def scaledOddsPower (n : ℕ) (b : ℝ) : ℝ :=
+  (b / (1 - b)) ^ n / (n : ℝ) ^ (5 / 2 : ℝ)
+
+private def evenPole (n : ℕ) (b : ℝ) : ℝ :=
+  (4 * (n + 1 : ℝ) - 2 * b) / n
+
+private def normalizedBranchFactor (n : ℕ) (b : ℝ) : ℝ :=
+  b ^ 2 * Real.sqrt (1-b) * normalizedBranch n b
+
+private theorem scaled_even_derivative {n : ℕ} (hn : Even n) (hnPos : 0 < n)
+    {b : ℝ} (hb : b ∈ Ioo 0 1) :
+    (b ^ (n+2) / ((n.factorial : ℝ) * n)) *
+        iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel b =
+      evenPole n b - scaledOddsPower n b * normalizedBranchFactor n b := by
+  open D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples in
+  rw [iteratedDeriv_kernel n hb, hn.neg_one_pow, one_mul]
+  unfold evenPole scaledOddsPower normalizedBranchFactor normalizedBranch
+  rw [show (-2 - (n : ℤ)) = -((n + 2 : ℕ) : ℤ) by push_cast; omega,
+    zpow_neg, zpow_natCast, div_pow,
+    show (5 / 2 : ℝ) = 3 / 2 + 1 by norm_num, pow_add]
+  have hN : (0 : ℝ) < n := by exact_mod_cast hnPos
+  rw [Real.rpow_add hN, Real.rpow_one]
+  have hd := sub_pos.mpr hb.2
+  have hs := Real.sqrt_pos_of_pos hd
+  have hf : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
+  generalize iteratedDeriv n (term 0 2) b = branchDerivative
+  field_simp [hb.1.ne', hd.ne', hs.ne', hf.ne', hN.ne',
+    (Real.rpow_pos_of_pos hN _).ne']
+
+private theorem tendsto_evenPole (b : ℕ → ℝ) (hb : ∀ n, b n ∈ Ioo 0 1) :
+    Tendsto (fun n => evenPole n (b n)) atTop (𝓝 4) := by
+  have h : Tendsto (fun n : ℕ => (4 - 2 * b n) / n) atTop (𝓝 0) := by
+    refine tendsto_bdd_div_atTop_nhds_zero (b := 0) (B := 4) ?_ ?_
+      tendsto_natCast_atTop_atTop
+    · exact Eventually.of_forall (fun n => by linarith [(hb n).2])
+    · exact Eventually.of_forall (fun n => by linarith [(hb n).1])
+  have h' := h.const_add 4
+  rw [add_zero] at h'
+  refine h'.congr' ?_
+  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+  unfold evenPole
+  have hN : (0 : ℝ) < n := by exact_mod_cast hn
+  field_simp [hN.ne']
+  ring
+
+
+private theorem tendsto_scaled_power_zero {q : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) :
+    Tendsto (fun n : ℕ => q ^ n / (n : ℝ) ^ (5 / 2 : ℝ)) atTop (𝓝 0) := by
+  refine squeeze_zero' ?_ ?_ (tendsto_pow_atTop_nhds_zero_of_lt_one hq hq1)
+  · exact Eventually.of_forall (fun _ => by positivity)
+  · filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+    have hN : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    have hpow : 1 ≤ (n : ℝ) ^ (5 / 2 : ℝ) :=
+      Real.one_le_rpow hN (by norm_num)
+    exact div_le_self (pow_nonneg hq _) hpow
+
+private theorem tendsto_scaled_power_top {q : ℝ} (hq1 : 1 < q) :
+    Tendsto (fun n : ℕ => q ^ n / (n : ℝ) ^ (5 / 2 : ℝ)) atTop atTop := by
+  have hq := zero_lt_one.trans hq1
+  have h : Tendsto (fun n : ℕ => (n : ℝ) ^ (5 / 2 : ℝ) / q^n) atTop (𝓝 0) := by
+    refine squeeze_zero' ?_ ?_ (tendsto_pow_const_div_const_pow_of_one_lt 3 hq1)
+    · exact Eventually.of_forall (fun _ => by positivity)
+    · filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
+      have hN : (1 : ℝ) ≤ n := by exact_mod_cast hn
+      apply div_le_div_of_nonneg_right _ (pow_nonneg hq.le _)
+      rw [← Real.rpow_natCast]
+      exact Real.rpow_le_rpow_of_exponent_le hN (by norm_num)
+  have h' : Tendsto (fun n : ℕ => (n : ℝ) ^ (5 / 2 : ℝ) / q^n) atTop (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_iff.2 ⟨h, ?_⟩
+    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
+    have hN : (0 : ℝ) < n := by exact_mod_cast hn
+    exact div_pos (Real.rpow_pos_of_pos hN _) (pow_pos hq _)
+  simpa only [Pi.inv_def, inv_div] using h'.inv_tendsto_nhdsGT_zero
+
+
+private theorem tendsto_branchFactor {b : ℕ → ℝ} {l : Filter ℕ} (hl : l ≤ atTop)
+    (hb : ∀ n, b n ∈ Ioo 0 1) {c : ℝ} (hlim : Tendsto b l (𝓝 c)) :
+    Tendsto (fun n => normalizedBranchFactor n (b n)) l
+      (𝓝 (c^2 * Real.sqrt (1-c) * (1 / Real.sqrt Real.pi))) := by
+  exact ((hlim.pow 2).mul ((tendsto_const_nhds.sub hlim).sqrt)).mul
+    ((tendsto_normalized_sqrt_branch_derivative b hb).mono_left hl)
+
+private theorem eventually_derivative_pos {b : ℝ} (hb : b ∈ Ioo 0 1) (hbHalf : b < 1/2) :
+    ∀ᶠ n : ℕ in atTop, Even n →
+      0 < iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel b := by
+  have hq : 0 < b / (1-b) := div_pos hb.1 (sub_pos.mpr hb.2)
+  have hq1 : b / (1-b) < 1 := (div_lt_one (sub_pos.mpr hb.2)).2 (by linarith)
+  have hbranch := tendsto_branchFactor (b := fun _ => b) le_rfl
+    (fun _ => hb) tendsto_const_nhds
+  have h := (tendsto_evenPole (fun _ => b) (fun _ => hb)).sub
+    ((tendsto_scaled_power_zero hq.le hq1).mul hbranch)
+  rw [zero_mul, sub_zero] at h
+  filter_upwards [h.eventually (lt_mem_nhds (by norm_num : (0 : ℝ) < 4)),
+    eventually_gt_atTop (0 : ℕ)] with n hs hn heven
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hf : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
+  change 0 < evenPole n b - scaledOddsPower n b * normalizedBranchFactor n b at hs
+  rw [← scaled_even_derivative heven hn hb] at hs
+  exact pos_of_mul_pos_right hs (div_nonneg (pow_nonneg hb.1.le _) (mul_nonneg hf.le hn'.le))
+
+private theorem eventually_derivative_neg {b : ℝ} (hb : b ∈ Ioo 0 1) (hbHalf : 1/2 < b) :
+    ∀ᶠ n : ℕ in atTop, Even n →
+      iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel b < 0 := by
+  have hq1 : 1 < b / (1-b) :=
+    (lt_div_iff₀ (sub_pos.mpr hb.2)).2 (by linarith)
+  have hbranch := tendsto_branchFactor (b := fun _ => b) le_rfl
+    (fun _ => hb) tendsto_const_nhds
+  have hc : 0 < b^2 * Real.sqrt (1-b) * (1 / Real.sqrt Real.pi) :=
+    mul_pos (mul_pos (pow_pos hb.1 _) (Real.sqrt_pos_of_pos (sub_pos.mpr hb.2)))
+      (one_div_pos.mpr (Real.sqrt_pos_of_pos Real.pi_pos))
+  have hterm := (tendsto_scaled_power_top hq1).atTop_mul_pos hc hbranch
+  have hpole := tendsto_evenPole (fun _ => b) (fun _ => hb)
+  filter_upwards [hpole.eventually (gt_mem_nhds (by norm_num : (4 : ℝ) < 5)),
+    hterm.eventually_ge_atTop 5, eventually_gt_atTop (0 : ℕ)] with n hP hT hn heven
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hf : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
+  have h : evenPole n b - scaledOddsPower n b * normalizedBranchFactor n b < 0 :=
+    sub_neg.mpr (hP.trans_le hT)
+  rw [← scaled_even_derivative heven hn hb] at h
+  exact neg_of_mul_neg_right h (div_nonneg (pow_nonneg hb.1.le _) (mul_nonneg hf.le hn'.le))
+
+
+private theorem tendsto_even_root_depth {l : Filter ℕ} (hl : l ≤ atTop)
+    {b : ℕ → ℝ} (hb : ∀ n, b n ∈ Ioo 0 1)
+    (heven : ∀ᶠ n in l, Even n)
+    (hroot : ∀ᶠ n in l,
+      iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel
+        (b n) = 0)
+    (hanti : ∀ n, Even n → StrictAntiOn
+      (iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel)
+      (Ioo 0 1)) : Tendsto b l (𝓝 (1 / 2)) := by
+  apply tendsto_order.2
+  constructor
+  · intro a ha
+    let r := (max 0 a + 1/2) / 2
+    have hmax : max 0 a < (1 : ℝ)/2 := max_lt (by norm_num) ha
+    have hrHalf : r < 1/2 := by dsimp [r]; linarith
+    have hr : r ∈ Ioo (0 : ℝ) 1 := ⟨by dsimp [r]; linarith [le_max_left 0 a],
+      by linarith⟩
+    have har : a < r := by dsimp [r]; linarith [le_max_right 0 a]
+    filter_upwards [heven, hroot, hl (eventually_derivative_pos hr hrHalf)] with n hn hz hp
+    apply har.trans
+    by_contra! hle
+    have h := (hanti n hn).antitoneOn (hb n) hr hle
+    linarith [hp hn]
+  · intro a ha
+    let r := (min a 1 + 1/2) / 2
+    have hmin : (1 : ℝ)/2 < min a 1 := lt_min ha (by norm_num)
+    have hrHalf : 1/2 < r := by dsimp [r]; linarith
+    have hr : r ∈ Ioo (0 : ℝ) 1 := ⟨by linarith, by dsimp [r]; linarith [min_le_right a 1]⟩
+    have hra : r < a := by dsimp [r]; linarith [min_le_left a 1]
+    filter_upwards [heven, hroot, hl (eventually_derivative_neg hr hrHalf)] with n hn hz hp
+    apply lt_trans _ hra
+    by_contra! hle
+    have h := (hanti n hn).antitoneOn hr (hb n) hle
+    linarith [hp hn]
+
+
+private theorem tendsto_scaledOddsPower_at_roots {l : Filter ℕ} (hl : l ≤ atTop)
+    {b : ℕ → ℝ} (hb : ∀ n, b n ∈ Ioo 0 1)
+    (heven : ∀ᶠ n in l, Even n)
+    (hroot : ∀ᶠ n in l,
+      iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel
+        (b n) = 0)
+    (hbLim : Tendsto b l (𝓝 (1 / 2))) :
+    Tendsto (fun n => scaledOddsPower n (b n)) l (𝓝 (16 * Real.sqrt (2 * Real.pi))) := by
+  let c : ℝ := (1/2 : ℝ)^2 * Real.sqrt (1-1/2) * (1 / Real.sqrt Real.pi)
+  have hhalf : (0 : ℝ) < 1-1/2 := by norm_num
+  have hc : 0 < c := by
+    unfold c
+    positivity
+  have hcEval : 4 / c = 16 * Real.sqrt (2 * Real.pi) := by
+    unfold c
+    rw [show (1 - (1 : ℝ) / 2) = (1 : ℝ) / 2 by norm_num, Real.sqrt_div (by norm_num),
+      Real.sqrt_one, Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+    field_simp [(Real.sqrt_pos_of_pos (by norm_num : (0 : ℝ) < 2)).ne',
+      (Real.sqrt_pos_of_pos Real.pi_pos).ne']
+    <;> ring
+  have hfactor : Tendsto (fun n => normalizedBranchFactor n (b n)) l (𝓝 c) :=
+    tendsto_branchFactor hl hb hbLim
+  rw [← hcEval]
+  refine (((tendsto_evenPole b hb).mono_left hl).div hfactor hc.ne').congr' ?_
+  filter_upwards [heven, hroot, hl (eventually_gt_atTop (0 : ℕ)),
+    hfactor.eventually (Ioi_mem_nhds hc)] with n hn hz hnPos hf
+  have h := scaled_even_derivative hn hnPos (hb n)
+  rw [hz, mul_zero] at h
+  exact (div_eq_iff (ne_of_gt hf)).2 (sub_eq_zero.mp h.symm)
+
+
+private theorem tendsto_logOdds_at_roots {l : Filter ℕ} (hl : l ≤ atTop)
+    {b : ℕ → ℝ} (hb : ∀ n, b n ∈ Ioo 0 1)
+    (heven : ∀ᶠ n in l, Even n)
+    (hroot : ∀ᶠ n in l,
+      iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel
+        (b n) = 0)
+    (hbLim : Tendsto b l (𝓝 (1 / 2))) :
+    Tendsto (fun n : ℕ => (n : ℝ) * Real.log (b n / (1-b n)) -
+        (5/2 : ℝ) * Real.log n) l (𝓝 (Real.log (16 * Real.sqrt (2 * Real.pi)))) := by
+  have hp : 0 < Real.sqrt (2 * Real.pi) :=
+    Real.sqrt_pos_of_pos (mul_pos (by norm_num) Real.pi_pos)
+  have hpos : 0 < 16 * Real.sqrt (2 * Real.pi) := by positivity
+  have h := (Real.continuousAt_log hpos.ne').tendsto.comp
+    (tendsto_scaledOddsPower_at_roots hl hb heven hroot hbLim)
+  refine h.congr' ?_
+  filter_upwards [hl (eventually_gt_atTop (0 : ℕ))] with n hn
+  have hN : (0 : ℝ) < n := by exact_mod_cast hn
+  have hq : 0 < b n / (1-b n) := div_pos (hb n).1 (sub_pos.mpr (hb n).2)
+  dsimp [Function.comp_def, scaledOddsPower]
+  rw [Real.log_div (pow_pos hq _).ne' (Real.rpow_pos_of_pos hN _).ne',
+    Real.log_pow, Real.log_rpow hN]
+
+private theorem log_odds_remainder {b z : ℝ} (hb : b ∈ Ioo (0 : ℝ) 1)
+    (hz : z = Real.log (b/(1-b))) (hzSmall : |z| ≤ 1) :
+    |4*(b-1/2)-z| ≤ 4*z^2 := by
+  have hb' : 0 < 1-b := sub_pos.2 hb.2
+  have hexp : Real.exp z = b/(1-b) := hz ▸ Real.exp_log (div_pos hb.1 hb')
+  have he : 0 < Real.exp z := Real.exp_pos z
+  have hDen : 0 < 1+Real.exp z := by positivity
+  have hEq : 4*(b-1/2)-z =
+      (2*(Real.exp z - 1 - z) - z*(Real.exp z - 1))/(1+Real.exp z) := by
+    apply (eq_div_iff hDen.ne').2
+    rw [hexp]
+    field_simp [hb'.ne']
+    ring
+  rw [hEq, abs_div, abs_of_pos hDen, div_le_iff₀ hDen]
+  calc
+    _ ≤ |2*(Real.exp z-1-z)| + |z*(Real.exp z-1)| := abs_sub _ _
+    _ ≤ 2*z^2 + |z| * (2*|z|) := by
+      rw [abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 2)]
+      exact add_le_add (mul_le_mul_of_nonneg_left
+        (Real.abs_exp_sub_one_sub_id_le hzSmall) (by norm_num))
+        (mul_le_mul_of_nonneg_left (Real.abs_exp_sub_one_le hzSmall) (abs_nonneg z))
+    _ = 4*z^2 := by
+      rw [show |z| * (2*|z|) = 2*|z| ^ 2 by ring, sq_abs]
+      ring
+    _ ≤ 4*z^2*(1+Real.exp z) := by nlinarith [mul_nonneg he.le (sq_nonneg z)]
+
+private theorem tendsto_log_div_sqrt : Tendsto
+    (fun x : ℝ => Real.log x / Real.sqrt x) atTop (𝓝 0) := by
+  simp only [Real.sqrt_eq_rpow]
+  apply (Asymptotics.isLittleO_iff_tendsto' ?_).1
+    (isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1/2))
+  filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx h
+  exact False.elim ((Real.rpow_pos_of_pos hx (1/2)).ne' h)
+
+private theorem tendsto_centered_log_odds_transfer {ι : Type*} {l : Filter ι}
+    {scale b z : ι → ℝ} {A L : ℝ} (hScale : Tendsto scale l atTop)
+    (hb : ∀ᶠ i in l, b i ∈ Ioo (0 : ℝ) 1)
+    (hz : ∀ᶠ i in l, z i = Real.log (b i/(1-b i)))
+    (h : Tendsto (fun i => scale i * z i - A*Real.log (scale i)) l (𝓝 L)) :
+    Tendsto (fun i => scale i * (b i-1/2) - (A/4)*Real.log (scale i)) l (𝓝 (L/4)) := by
+  have hPos : ∀ᶠ i in l, 0 < scale i := hScale.eventually (eventually_gt_atTop 0)
+  have hSqrt : Tendsto (fun i => Real.sqrt (scale i)) l atTop :=
+    Real.tendsto_sqrt_atTop.comp hScale
+  have hSqrtZ : Tendsto (fun i => Real.sqrt (scale i)*z i) l (𝓝 0) := by
+    have hLog := (tendsto_log_div_sqrt.comp hScale).const_mul A
+    have hCombined := (h.div_atTop hSqrt).add hLog
+    rw [mul_zero, add_zero] at hCombined
+    refine hCombined.congr' ?_
+    filter_upwards [hPos] with i hi
+    change (scale i * z i - A*Real.log (scale i))/Real.sqrt (scale i) +
+      A*(Real.log (scale i)/Real.sqrt (scale i)) = Real.sqrt (scale i)*z i
+    have hi' := Real.sqrt_pos.2 hi
+    field_simp [hi'.ne']
+    rw [Real.sq_sqrt hi.le]
+    ring
+  have hZ : Tendsto z l (𝓝 0) := by
+    refine (hSqrtZ.div_atTop hSqrt).congr' ?_
+    filter_upwards [hPos] with i hi
+    exact mul_div_cancel_left₀ (z i) (Real.sqrt_pos.2 hi).ne'
+  have hSmall : ∀ᶠ i in l, |z i| ≤ 1 := by
+    have hAbs : Tendsto (fun i => |z i|) l (𝓝 0) := by simpa using hZ.abs
+    exact (hAbs.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1))).mono
+      fun _ hi => le_of_lt hi
+  have hSquared : Tendsto (fun i => scale i * (z i)^2) l (𝓝 0) := by
+    have hT := hSqrtZ.pow 2
+    rw [zero_pow (by decide : (2 : ℕ) ≠ 0)] at hT
+    refine hT.congr' ?_
+    filter_upwards [hPos] with i hi
+    rw [mul_pow, Real.sq_sqrt hi.le]
+  have hRemainder : Tendsto (fun i => scale i * (4*(b i-1/2)-z i)) l (𝓝 0) := by
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    apply squeeze_zero' (g := fun i => 4*(scale i * (z i)^2))
+      (Eventually.of_forall fun _ => norm_nonneg _)
+    · filter_upwards [hPos, hb, hz, hSmall] with i hpi hbi hzi hsi
+      rw [Real.norm_eq_abs, abs_mul, abs_of_pos hpi]
+      calc
+        _ ≤ scale i * (4*(z i)^2) :=
+          mul_le_mul_of_nonneg_left (log_odds_remainder hbi hzi hsi) hpi.le
+        _ = 4*(scale i*(z i)^2) := by ring
+    · simpa using hSquared.const_mul 4
+  have hFinal := (h.add hRemainder).div_const 4
+  rw [add_zero] at hFinal
+  refine hFinal.congr' (Eventually.of_forall fun i => ?_)
+  dsimp
+  ring
+
+
+private theorem tendsto_even_root_first_order {l : Filter ℕ} (hl : l ≤ atTop)
+    {b : ℕ → ℝ} (hb : ∀ n, b n ∈ Ioo 0 1)
+    (heven : ∀ᶠ n in l, Even n)
+    (hroot : ∀ᶠ n in l,
+      iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel
+        (b n) = 0)
+    (hanti : ∀ n, Even n → StrictAntiOn
+      (iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel)
+      (Ioo 0 1)) :
+    Tendsto (fun n : ℕ => (n : ℝ) * (b n - 1 / 2) -
+        (5 / 8 : ℝ) * Real.log n) l (𝓝 (Real.log (16 * Real.sqrt (2 * Real.pi)) / 4)) := by
+  have hbLim := tendsto_even_root_depth hl hb heven hroot hanti
+  have hlog := tendsto_logOdds_at_roots hl hb heven hroot hbLim
+  have h := tendsto_centered_log_odds_transfer (tendsto_natCast_atTop_atTop.mono_left hl)
+    (Eventually.of_forall hb) (Eventually.of_forall (fun _ => rfl)) hlog
+  simpa only [show (5 / 2 : ℝ) / 4 = 5 / 8 by norm_num] using h
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanOddGridAsymptotic
