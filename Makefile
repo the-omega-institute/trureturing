@@ -157,11 +157,10 @@ endif
 scribe-release:
 	@mise exec http:trureturing-scribe -- trureturing-scribe release
 
-scribe-release-publish:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- trureturing-scribe-publish --prefix "$$PREFIX" --target "$$TARGET"
-
-scribe-release-verify-publish:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- trureturing-scribe-publish --prefix "$$PREFIX" --verification-branch "$$VERIFY_BRANCH"
+scribe-release-publish: scribe_target = --target "$$TARGET"
+scribe-release-verify-publish: scribe_target = --verification-branch "$$VERIFY_BRANCH"
+scribe-release-publish scribe-release-verify-publish:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- /usr/bin/env -C "$(CURDIR)" python3 -B .github/scripts/publish-scribe-release.py $(scribe_target)
 
 scribe-release-fetch:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-fetch exec http:trureturing-scribe-fetch http:chrono-distribution -- trureturing-scribe-fetch "$$DIGEST" --prefix "$$PREFIX"
