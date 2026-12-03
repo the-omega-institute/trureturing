@@ -68,8 +68,8 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hg : ∀ j ≠ 0, 4 * (1 : ℝ) ≤ activation rate j - activation rate 0 := by
     intro j hj
     have hlog : 0 < log 2 := by positivity
-    have h0 : rate 0 = log 2 := ite_eq_left_iff.mpr fun _ => rfl
-    have hj' : rate j = log 2 / 5 := ite_eq_right_iff.mpr fun h => (hj h).elim
+    have h0 : rate 0 = log 2 := by simp [rate]
+    have hj' : rate j = log 2 / 5 := by simp [rate, hj]
     unfold activation
     rw [h0, hj']
     field_simp [hlog.ne']
