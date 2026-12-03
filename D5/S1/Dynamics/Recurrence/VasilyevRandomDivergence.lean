@@ -3,7 +3,7 @@
    mirror-B: D5/B/S1/Dynamics/Recurrence/VasilyevRandomDivergence
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: A supercritical Bernoulli set almost surely gives a divergent up-down orbit. -/
 
 import D5.S1.Dynamics.Recurrence.VasilyevForceDivergenceRefutation

@@ -64,6 +64,10 @@ $$\forall p \in I,\; \frac{\operatorname{log}\left(2\right)}{\operatorname{log}\
 
 *Proof.* Machine-checked in Lean as `D5/S1/Dynamics/Recurrence/VasilyevRandomDivergence.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/vasilyev-2026-random-divergence-question-7-8` (proved) by `D5/S1/Dynamics/Recurrence/VasilyevRandomDivergence.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"vasilyev-2026-random-divergence-question-7-8","declaration_gid":"D5/S1/Dynamics/Recurrence/VasilyevRandomDivergence.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Oleg Vasilyev (2026). *Up or down at every integer: Collatz-type maps of arbitrary sets and the up-down graph*. URL: <https://arxiv.org/html/2611.20344v2#S7.Thmtheorem7>.

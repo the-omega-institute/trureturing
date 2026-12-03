@@ -87,7 +87,10 @@ internal sealed class VasilyevRandomDivergenceDocument : IScribeDocumentDefiniti
                         "The existence event contains the divergence event from each deterministic positive "
                         + "start. Its probability is therefore at least the limit of those individual "
                         + "probabilities, which is one."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("vasilyev-2026-random-divergence-question-7-8"),
+                    ResolutionKind.Proved)))));
     private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula Vertices => F.Id("P");
     private static Formula Labels => new Formula.TypeArrow(Vertices, F.Id("Bool"));
