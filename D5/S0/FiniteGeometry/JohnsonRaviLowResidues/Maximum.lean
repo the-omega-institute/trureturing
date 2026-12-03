@@ -449,7 +449,7 @@ private theorem edit_overlap_le {n : ℕ} (L E : Finset (Ambient n)) (hn : 4 ≤
   omega
 
 private theorem editOverlapCap_add_le {q y l : ℕ} (hlo : 16 ≤ q) (hhi : q ≤ 17)
-    (hy : y ≤ (if q = 16 then 14 else 18)) (hl : 28 ≤ l) :
+    (hy : if q = 16 then y ≤ 14 else y ≤ 16 ∨ y = 18) (hl : 28 ≤ l) :
     editOverlapCap l (y + q) + editOverlapCap l y ≤ q ^ 2 + l * (2 * y) := by
   by_cases hlarge : y + q ≤ l
   · calc
@@ -459,7 +459,7 @@ private theorem editOverlapCap_add_le {q y l : ℕ} (hlo : 16 ≤ q) (hhi : q �
   · have h : ∀ (i : Fin 2) (j : Fin 19) (k : Fin 7),
         let q := i.val + 16
         let l := k.val + 28
-        j.val ≤ (if q = 16 then 14 else 18) →
+        (if q = 16 then j.val ≤ 14 else j.val ≤ 16 ∨ j.val = 18) →
         editOverlapCap l (j.val + q) + editOverlapCap l j.val ≤ q ^ 2 + l * (2 * j.val) := by
       decide +kernel
     let i : Fin 2 := ⟨q - 16, by omega⟩
@@ -496,13 +496,13 @@ private theorem mixed_loss_of_many_low_sixteen_to_seventeen {n q : ℕ}
   let Y := C \ B
   let x := max X.card Y.card
   let y := min X.card Y.card
-  obtain ⟨hdiff, hx, hy⟩ :=
+  obtain ⟨hxy, hy, horientation⟩ :=
     rankFour_majority_rounding_sixteen_to_seventeen B f hf hlo hhi hq hbudget
-  change x - y = q at hdiff
-  change x ≤ _ at hx
-  change y ≤ _ at hy
-  have hxy : x = y + q := by omega
-  have hweight : X.card + Y.card = q + 2 * y := by dsimp [x, y] at hdiff ⊢; omega
+  change x = y + q at hxy
+  change (if q = 16 then y ≤ 14 else y ≤ 16 ∨ y = 18) at hy
+  change (_ ∧ X.card = Y.card + q) ∨ (_ ∧ Y.card = X.card + q) at horientation
+  have hx : x ≤ 35 := by split at hy <;> omega
+  have hweight : X.card + Y.card = q + 2 * y := by dsimp [x, y] at hxy ⊢; omega
   have hloss := loss_add_sq_ge_of_edit_overlaps A B C H.toAddSubgroup q (2 * y)
     (majority_stable H B) hsize hweight ?_
   · rw [pow_two] at hloss
@@ -511,17 +511,18 @@ private theorem mixed_loss_of_many_low_sixteen_to_seventeen {n q : ℕ}
   · change (∑ a ∈ L, (shiftCount X a + shiftCount Y a)) ≤ _
     rw [sum_add_distrib]
     have hpow : 81 ≤ 3 ^ n := Nat.pow_le_pow_right (by decide : 0 < 3) hn
-    have hX : X.card < 3 ^ n := by have := le_max_left X.card Y.card; split at hx <;> omega
-    have hY : Y.card < 3 ^ n := by have := le_max_right X.card Y.card; split at hx <;> omega
+    have hX : X.card < 3 ^ n := (le_max_left _ _).trans_lt (by omega : x < 3 ^ n)
+    have hY : Y.card < 3 ^ n := (le_max_right _ _).trans_lt (by omega : x < 3 ^ n)
     refine (Nat.add_le_add (edit_overlap_le L X hn hlarge.le hX)
       (edit_overlap_le L Y hn hlarge.le hY)).trans ?_
     change _ ≤ q ^ 2 + L.card * (2 * y)
     have hcap := editOverlapCap_add_le hlo hhi hy hlarge
     rw [← hxy] at hcap
-    by_cases h : X.card ≤ Y.card
-    · simpa only [x, y, max_eq_right h, min_eq_left h, add_comm] using hcap
-    · have h' : Y.card ≤ X.card := (Nat.lt_of_not_ge h).le
-      simpa only [x, y, max_eq_left h', min_eq_right h'] using hcap
+    rcases horientation with ⟨_, hdelete⟩ | ⟨_, hinsert⟩
+    · have h : Y.card ≤ X.card := by omega
+      simpa only [x, y, max_eq_left h, min_eq_right h] using hcap
+    · have h : X.card ≤ Y.card := by omega
+      simpa only [x, y, max_eq_right h, min_eq_left h, add_comm] using hcap
 
 private theorem upper_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
     (hA : 28 ≤ A.card) (hhi : q ≤ 27)

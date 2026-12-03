@@ -200,21 +200,26 @@ def arenaSixteenToSeventeen : Arena where
       (_hf : LinearIndependent F f) {q : ℕ},
     16 ≤ q → q ≤ 17 → q = min (B.card % 81) (81 - B.card % 81) →
     (∑ i, (B.card - shiftCount B (f i))) ≤ 4 * (q - 1) →
+    let r := B.card % 81
     let C := R.readout () ⟨n, f⟩ B
     let x := max (B \ C).card (C \ B).card
     let y := min (B \ C).card (C \ B).card
-    x - y = q ∧ x ≤ (if q = 16 then 30 else 35) ∧ y ≤ (if q = 16 then 14 else 18)
+    x = y + q ∧ (if q = 16 then y ≤ 14 else y ≤ 16 ∨ y = 18) ∧
+      ((r = q ∧ (B \ C).card = (C \ B).card + q) ∨
+       (r = 81 - q ∧ (C \ B).card = (B \ C).card + q))
 
 private theorem universal_fails_sixteen_to_seventeen : ¬ arenaSixteenToSeventeen.Law universal := by
   intro h
   let f : Fin 4 → Ambient 4 := Pi.basisFun F (Fin 4)
   have hf : LinearIndependent F f := (Pi.basisFun F (Fin 4)).linearIndependent
   obtain ⟨B, hB, hcost⟩ := exists_basis_loss_budget_set (t := 16) (by decide) (by decide)
-  have hcap := (h B f hf (q := 16) (by decide) (by decide) (by rw [hB]; decide) hcost).2.1
-  change max (B \ Finset.univ).card (Finset.univ \ B).card ≤ 30 at hcap
-  have hgrid : Fintype.card (Ambient 4) = 81 := by simp [ZMod.card]
-  rw [← Finset.compl_eq_univ_sdiff, Finset.card_compl, hgrid, hB] at hcap
-  exact (not_le_of_gt (by decide : 30 < 81 - 16)) ((le_max_right _ _).trans hcap)
+  have hsign := (h B f hf (q := 16) (by decide) (by decide) (by rw [hB]; decide) hcost).2.2
+  change (B.card % 81 = 16 ∧ (B \ Finset.univ).card = (Finset.univ \ B).card + 16) ∨
+    (B.card % 81 = 65 ∧ (Finset.univ \ B).card = (B \ Finset.univ).card + 16) at hsign
+  simp only [hB, show 16 % 81 = 16 by decide, true_and, show ¬ (16 = 65) by decide,
+    false_and, or_false, Finset.sdiff_eq_empty_iff_subset.mpr (Finset.subset_univ B),
+    Finset.card_empty] at hsign
+  omega
 
 def familySixteenToSeventeen :
     Registration arenaSixteenToSeventeen (type_of% (@rankFour_majority_rounding_sixteen_to_seventeen)) where
@@ -253,7 +258,7 @@ def auditSixteenToSeventeen : LeanInformationAudit.Contract.Registration.{_,_,_,
     coordinates := #[0, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "value"]
+        "body", "value"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
