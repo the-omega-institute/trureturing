@@ -298,3 +298,35 @@ coordinate normal forms but the three lines do not admit a
 common coordinate basis. The general ordinary homotopy
 conjecture remains open.
 [Stable relative-map proof and examples](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7369533844)
+
+## Ordinary wedges for rooted cactus branches in plane cones
+
+Let \(H\) be a nonempty outerplanar graph and \(G=h*H\)
+its cone, with prescribed spanning tree \(T\).
+If each component \(B_i\) of \(T-h\) induces a cactus in \(H\),
+including the tree case, the fundamental independence complex
+is contractible or an ordinary wedge of spheres.
+
+Write \(r_i\) for the unique root in \(B_i\) adjacent to \(h\)
+along \(T\), and \(t_i=hr_i\). A cotree spoke to a vertex at
+depth one from \(r_i\) has neighborhood \(\{t_i,r_i u\}\).
+Its neighborhood is contained in those of deeper spokes and
+cross-branch cotree edges ending at nonroots. The corresponding
+domination retractions remove these latter vertices.
+The retained graph consists of the once-subdivided graph
+\(H[\{r_i\}]\) with branches attached at their respective
+single vertices \(t_i\). Each attached branch comes from the
+marked cone over \(H[B_i]\), with only root-depth-one spokes
+retained. The cactus block decomposition, degree-two
+independence-complex results, and ordinary split closure
+with their hereditary hypotheses give the wedge assertion.
+
+This covers every hub-distance-at-most-two spanning tree
+on a cone over a polygon quadrangulation. It also covers
+deeper markings. In an explicit family of cones over
+quadrangulated polygons with \(k\geq2\) faces, the specified
+marking gives \(\Sigma^2\operatorname{Ind}(P_{4k-5})\),
+which is contractible for \(k\equiv0\pmod3\), and a sphere
+of dimension \(\lfloor4k/3\rfloor\) otherwise.
+The general all-markings ordinary conjecture remains open.
+[Rooted branch proof and exact examples](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7370613762)

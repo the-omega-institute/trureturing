@@ -188,3 +188,55 @@ have to use an unstable obstruction above this range.
 The finite strict-gap question remains open.
 [Crabb, Propositions 4.1–4.2](https://arxiv.org/html/2208.09637v2#S4)
 · [Full proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7368361680)
+
+## Constraints on a finite positive dynamical dimension gap
+
+In a cubical subshift, let
+\(a_j(t)=\sup_\mu\mu\{x:x_0^{(j)}=t\}\), with the supremum
+over invariant probability measures.
+If a finite cover has dynamical dimension at least \(c>0\),
+choose a finite window \(F\) and a cylinder Lebesgue number
+\(\eta\), then \(q\geq2\) with \(3/(2q)<\eta\).
+Writing \(m=d|F|\), some scalar alphabet coordinate has
+\[
+a_j(t)\geq c/[2^{m-1}m(q-1)]
+\]
+throughout an open interval of levels. A closed grid cover
+has multiplicity \(2^k\) where \(k\) cuts meet. Vary every
+cut within its disjoint band and use uniform closed-cover
+thickening to derive the bound. Ergodic measures can witness
+each level and there must be uncountably many such witnesses.
+This applies to every finite cubical recoding; atom capacities
+alone do not imply a positive gap.
+
+If countably many closed invariant SBP subsystems have union
+of full measure for every invariant measure, the whole system
+has SBP and dynamical dimension zero. Null-boundary basis
+shrinkings give a dense set of continuous functions with
+uniformly small zero bands on each piece. Tietze extension
+and Baire category give simultaneous zero-capacity level
+sets throughout the countable family, and invariant
+restrictions to disjoint successive pieces pass to each
+invariant measure on the whole system.
+
+For the actual Dranishnikov–Levin isometric system, a factor
+with dynamical dimension less than \(k/2\) has a point fixed
+by its \(p^{k-1}\)-st iterate. Shi's sharp cubical embedding
+theorem and the quantitative orbit-name collapse in
+Dranishnikov–Levin give this bound. Thus a free inverse
+limit of its factors must have unbounded stage dynamical
+dimension. For homeomorphisms \(R\) and integers \(b\geq1\),
+\[
+\operatorname{Ddim}(R)\leq\operatorname{Ddim}(R^b)
+   \leq b\operatorname{Ddim}(R).
+\]
+The upper bound uses a cover-join refinement and averaging
+an \(R^b\)-invariant measure over \(b\) successive translates.
+Consequently every nonzero time map of the constant suspension
+of the Dranishnikov–Levin example has mean dimension zero.
+Its dynamical dimension is zero at irrational times and
+infinite at rational nonzero times. The finite strict-gap
+question remains open.
+[Dranishnikov–Levin](https://arxiv.org/abs/2508.14628v1)
+· [Shi, sharp embedding theorem](https://arxiv.org/abs/2609.05664v1)
+· [Proofs with reviewed null-boundary repair](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7370781058)

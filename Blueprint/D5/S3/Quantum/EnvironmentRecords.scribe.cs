@@ -2231,6 +2231,52 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "maximum over the causal strategy class. The optimal trace distance lies "
                     + "between 0.540346671662962641 and 0.540346671662962661. The polynomial "
                     + "system, rational certificate and formalization target are in request #1342.")))),
+            new DocumentBlock.Section(H("Optimal bin placement for relaxing-qubit readout"), Blocks(
+                Paragraph(Text(
+                    "In Bugu's continuous measurement model, a qubit changes its measured drift "
+                    + "at an independent exponentially distributed relaxation time. A finite partition "
+                    + "reports only measurement increments. Conditional on those increments, the "
+                    + "discarded paths in the bins are independent Brownian bridges. When relaxation "
+                    + "can go unobserved, the conditional likelihood crosses every positive threshold "
+                    + "above its fixed survival contribution. This makes the optimal Bayes error "
+                    + "strictly larger for every finite partition at a positive horizon.")),
+                Paragraph(Text(
+                    "Condition on the bridge from the initial time to the final measurement, "
+                    + "leaving the terminal Gaussian increment random. The full and binned likelihoods "
+                    + "are strictly increasing functions of that increment. The risk difference is "
+                    + "an integral between their decision thresholds. Changing variables by the full "
+                    + "likelihood makes its leading term a weighted conditional variance. The covariance "
+                    + "integrated over one discarded bridge is h³/12 for bin width h, and the "
+                    + "conditional fourth moment controls the remainder uniformly as the mesh vanishes.")),
+                Paragraph(Text(
+                    "The leading error has the form K Σⱼ hⱼ³g(aⱼ), with g a positive continuous "
+                    + "profile of the likelihood at the full decision threshold and aⱼ the bin's left "
+                    + "endpoint. Equal widths give loss of order n⁻². With n bins, placing the cuts at "
+                    + "equal masses of the cube root of g minimizes the leading error. In a separate "
+                    + "observation model with perfect independent emission flags, the terminal "
+                    + "increment and the flag preserve the full Bayes error exactly. The coefficient "
+                    + "and proofs are in request #1353.")))),
+            new DocumentBlock.Section(H("Branch ranks in qubit teleportation"), Blocks(
+                Paragraph(Text(
+                    "In Sanders's four-message tetrahedral test, write p for the subnormalized Choi "
+                    + "trace of a corrected branch, f for its overlap with the Bell projector, "
+                    + "and s for its smallest linear singular value on the matrix space. For f≥p/2, "
+                    + "a Pauli expansion of the Kraus operators gives s≥(√f−√(p−f))². "
+                    + "The inequality applies to the subnormalized completely positive branches.")),
+                Paragraph(Text(
+                    "If all four branches satisfy s≤ηp, the largest deterministic score is "
+                    + "(2+√(η(2−η)))/3. A partially entangled resource and four corrected Bell "
+                    + "outcomes attain it. At η=0, allowing at most k invertible corrected "
+                    + "branches gives the sharp score 2/3+k/12. Invertibility of a corrected "
+                    + "map certifies full linear rank of both agents' maps on that same outcome.")),
+                Paragraph(Text(
+                    "Put c=√(η(2−η)). For 0<η<1 and at most k branches with s>ηp, the score "
+                    + "is at most (2+c)/3+k(1−c)/12. When k≥1, equality requires an orthonormal "
+                    + "two-qubit Choi basis with k maximally entangled vectors and concurrence c "
+                    + "on every other vector. The bound is attained for k=2. For k=1 it is attained "
+                    + "exactly at c≥1/3. For k=3 the bound is strict, since the fourth vector "
+                    + "completing three maximally entangled vectors is itself maximally entangled. "
+                    + "The exact score in the strict regimes remains open. The proof is in request #1354.")))),
             new DocumentBlock.Section(H("Approximate phase records under adaptive observation"), Blocks(
                 Paragraph(Text(
                     "Fix m windows per block and K distinct equally spaced "
