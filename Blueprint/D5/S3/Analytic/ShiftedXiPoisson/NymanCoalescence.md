@@ -1,0 +1,34 @@
+# A fixed upper block at the confluent threshold
+
+## Abstract
+
+Coalescence of singular Nyman grids
+
+**Theorem 1.1 (Uniform tangent estimate and exact limiting shapes).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanCoalescence.singular_grid_coalescence`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/NymanCoalescence.singular_grid_coalescence` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Carl de Boor (2005). *Divided Differences*. URL: <https://arxiv.org/abs/math/0502036>.
+
+*Commentary.*
+
+Fix a finite upper block B of depths in (0, 1], a positive integer k with |B| + k even, and an interior depth z strictly below every point of B. Let g be the interpolation residual of the Nyman kernel after removing B, and assume its k-th derivative at z is zero. For z < a < 1 below B, a grid consists of a and k distinct free depths in (0, a), together with B. It is singular when the coefficient of degree |B| + k of the kernel interpolant is zero.
+
+Write h = a − z and S for the sum of the free-node deficits a − t. There are positive K and δ depending only on B, k and z such that every singular grid with h < δ satisfies |S − (k + 1)h| ≤ Kh². As a decreases strictly to z through singular grids, the sequential limits of the decreasingly sorted deficits divided by h are exactly the weakly decreasing nonnegative k-tuples with sum k + 1.
+
+Subtracting the monic nodal product times the leading coefficient from a polynomial of degree k + 1 preserves its nodal values. Thus the degree-k interpolation coefficient of A xᵏ + c xᵏ⁺¹ is A plus c times the sum of the lower knots. Apply the coefficient mean-value theorem to the residual minus this polynomial. The uniform negative slope bound for the normalized k-th derivative yields D ≥ C(a) + 2S, where D is the grid coefficient and C = g⁽ᵏ⁾/k!. For D = 0 this puts every free node within a constant times h of z, without a spacing bound.
+
+Use the same polynomial comparison with the tangent to C at z. The bounded second derivative gives a quadratic error in the cluster radius. The linear term is c times ((k + 1)h − S), with c = C′(z)/(k + 1) ≤ −2. Hence the normalized sum tends to k + 1, and order and nonnegativity pass to the limit.
+
+To attain a prescribed shape, blend it by a weight h with a strictly decreasing positive tuple of the same sum. Set the free-node deficits to h times this blend times a common positive scale. The coefficient has opposite signs at scales one half and three halves. The barycentric formula gives continuity in this scale because the actual knots are distinct along the whole interval. The intermediate value theorem produces an exact singular grid. The quadratic estimate forces the chosen scale to tend to one. This realizes ties and zero coordinates in the limit with strictly ordered positive deficits at each finite stage. Differentiation stays below depth one, allowing one in the upper block.
+
+## References
+
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCoalescence.singular_grid_coalescence`
+- Dependency: [D5/S3/Analytic/Interpolation/UniformCoefficientBudget](../Interpolation/UniformCoefficientBudget.md)
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanPrescribedUpperBlock](NymanPrescribedUpperBlock.md)
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/PositiveMultiplicitySamples](PositiveMultiplicitySamples.md)
