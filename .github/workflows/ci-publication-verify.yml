@@ -132,6 +132,8 @@ jobs:
           # The publication and restore programs and the build configuration they read.
           CI_HIT_PATHS: |
             Meta/publication-job-checkout/mise.toml
+            .config/mise/conf.d/chrono-cache.toml
+            .config/mise/conf.d/trureturing-compiler-cache.toml
             .editorconfig
             .globalconfig
             .github/scripts/install-tools.py
@@ -353,6 +355,13 @@ jobs:
             fi
             jq -e '.status == "404"' "$RUNNER_TEMP/prior-tag.json"
           done
+      - name: Install the pinned compiler cache tools
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          install_args: 'http:trureturing-compiler-cache http:chrono-cache'
+          cache: false
       - name: Restore from Release assets
         run: |
           test ! -e .lake/build

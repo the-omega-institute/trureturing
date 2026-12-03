@@ -80,8 +80,10 @@ internal sealed class RHRootCorrectionDocument : IScribeDocumentDefinition
                     "Both endpoint primitives are bounded for cutoffs at least 1 by absolute summability, "
                     + "the ordinate gap and the open critical strip. At a fixed admissible left cutoff, "
                     + "the window estimate then bounds the mass minus its logarithmic main term. "
-                    + "The wide-window prime-tail theorem forces this discrepancy to grow beyond every bound "
-                    + "if RH fails, once the right endpoint is sufficiently large and at least the square of the left cutoff."))),
+                    + "For the reverse implication, argue by contraposition. Under the negation of RH, the "
+                    + "wide-window prime-tail theorem forces this discrepancy to grow beyond every bound "
+                    + "once the right endpoint is sufficiently large and at least the square of the left "
+                    + "cutoff, contradicting the window estimate."))),
                 DescribeRole.Theorem))));
 
     private static Formula Real => F.Seq(F.Mathbb, F.Grp(F.Id("R")));

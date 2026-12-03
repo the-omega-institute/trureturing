@@ -416,7 +416,7 @@ private theorem convolution_square_zero_re (f : WeilTestFunction) :
   filter_upwards with y
   simp [Complex.mul_conj]
 
-private theorem translation_energy_eq_correlation (f : WeilTestFunction) (x : ℝ) :
+theorem translation_energy_eq_correlation (f : WeilTestFunction) (x : ℝ) :
     translationEnergy f x =
       2 * l2Mass f - 2 * (convolutionSquare f x).re := by
   have hNorm := integrable_normSq f
