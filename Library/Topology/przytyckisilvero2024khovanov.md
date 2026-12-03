@@ -192,3 +192,59 @@ Przytycki–Silvero already prove the nonnested conclusion.
 [Cabello–Jejčič, Lemma 1](https://arxiv.org/abs/1603.08974)
 [Przytycki–Silvero, Remark 5.3](https://arxiv.org/abs/1608.03002v1)
 [Stable criterion and complete proof](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7337086281)
+
+## Branching double-star spanning trees
+
+For integers \(m,n\ge3\), take a cycle on \(m+n\) leaves, join
+the first \(m\) leaves to one center and the remaining \(n\)
+to a second center, join the centers, and add the chord between
+the first leaves at the two centers. Mark the internal double
+star as the spanning tree. The planar graph is 3-connected
+and the fundamental graph is split-prime, with circular-interval
+neighborhoods on neither shore.
+
+The fundamental graph is obtained from \(K_{3,3}\) by replacing
+two disjoint edges with paths of lengths \(2m-1\) and \(2n-1\).
+Csorba's subdivision suspension and the elementary folds
+give its exact homotopy types, always contractible or wedges
+of at most three spheres. If both parameters are odd, the
+marked-tree complex fails nonpure shellability. If both are
+multiples of three, the central-edge deletion/link inclusion
+induces a nonzero integral homology isomorphism in the sphere
+degree. The example with both parameters three has a collapsible
+marked-tree complex despite the nonshellability and essential
+attachment. This rules out universal shellability of that
+complex and blanket stable nullity of these inclusions.
+[Proof, residue table and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7367152778)
+
+## Simplicial vertex reductions in the marked plane graph
+
+For a plane graph with a marked spanning tree, a degree-three
+simplicial vertex admits exact homotopy reductions for each of
+its three possible tree degrees. At tree degree one, fold the
+cotree edges whose triangular alternative is already present.
+When both other triangle sides are tree edges, the new
+fundamental path is a threefold subdivision of an edge between
+these tree vertices. Csorba's suspension formula and Engström's
+simplicial-vertex decomposition then give a double suspension
+of a wedge of two smaller independence complexes. At tree
+degree two, a row fold followed by a leaf reduction gives a
+suspension. At tree degree three, the triangle cuts off a
+six-cycle, so the result is a join with two circles wedged at
+a point and with the fundamental complexes on the three
+induced vertex sides.
+
+Consequently every spanning-tree marking of a planar graph
+obtained from a wheel or cycle by successive simplicial
+vertex additions with at most three earlier neighbors has
+the wedge property. The induction uses simple contractions
+and induced restrictions, with loops and parallel edges
+treated by the cone, fold and leaf formulas. The same local
+reduction applies on the planar dual side.
+
+A single basis exchange in the planar matroid of \(K_4\)
+changes the homotopy type from two circles wedged at a point
+to one circle. These computations also give a split-prime
+example with neither shore circular-convex.
+[Engström, Theorem 3.7](https://arxiv.org/abs/math/0508148v1)
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7367319238)

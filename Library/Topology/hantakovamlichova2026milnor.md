@@ -934,6 +934,27 @@ boundary resolution over that component. The actual dynamics
 for this prescribed target remain an open question.
 [Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7366244387)
 
+### Winding obstruction to proper dynamics on the slit-comb
+
+For the preceding slit-comb target in the standard Menger cube,
+the loop around the deleted square \( (1/9,2/9)^2 \) in the
+bottom face gives a circle-valued winding map \(p\). The map has
+degree one on that loop, and its image on points with second
+coordinate greater than one third lies in an open semicircle.
+If a target-preserving homeomorphism has an iterate whose
+composition with \(p\) is homotopic to \(p\), infinitely many
+iterates of the compact loop meet the same compact subset of
+the complement. Thus every proper cyclic action on the
+complement has an infinite orbit of this homotopy class and
+uniform displacement at least one eighteenth for every
+nonzero iterate.
+
+The raw inner-diameter completion is itself not locally
+compact over the foot of the limiting slit, and the projection
+omits its upper part. The general Milnor realization question
+for the slit-comb remains open.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7367136141)
+
 ## Nonplanar spaces with no singleton homeomorphism realization
 
 Attach \(k\ge 2\) carpets to a Menger core along disjoint embedded
