@@ -110,7 +110,7 @@ $$\forall s \in \mathit{Setting},\; \forall b \in \mathit{Bool},\; \operatorname
 
 *Commentary.*
 
-Write δ for the direction sign and σ for the lift sign. The three entries are 2, −48δ/25 and −3σ/5. Thus the signed area identifies δ and the relative scalar identifies σ. Recovering σ requires observing the quaternion lifts.
+Write δ for the direction sign and σ for the lift sign. The three entries are 2, −48δ/25 and −3σ/5. Thus the signed horizontal determinant multiplied by the first height identifies δ and the relative scalar identifies σ. Recovering σ requires observing the quaternion lifts.
 
 For an axial power a+bk, its squared norm w equals one by induction. For an axial generator c+dk, quaternion multiplication gives the three entries 2w², 4cdw³, and cw. Left multiplication by i or j reverses both height and horizontal orientation. Their product keeps the same sign. Substitution of c=−3σ/5 and d=4σδ/5 gives the readings.
 

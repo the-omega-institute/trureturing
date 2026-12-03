@@ -35,6 +35,6 @@ internal sealed class PrimeRotorTwoBeatDocument : IScribeDocumentDefinition
             Definition("observe", "observe", "Readings for a lift", "Select the lift bit while holding the initial frame, direction and time fixed, then read the corresponding pair of frames."),
             Describe.Lean(DescribeId.Create("recovery"), DeclarationHandle.Create(Prefix+"two_beat_sign_readings"),
                 H("Two readings distinguish both signs"), StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Write δ for the direction sign and σ for the lift sign. The three entries are 2, −48δ/25 and −3σ/5. Thus the signed area identifies δ and the relative scalar identifies σ. Recovering σ requires observing the quaternion lifts.")),
+                Blocks(Paragraph(Text("Write δ for the direction sign and σ for the lift sign. The three entries are 2, −48δ/25 and −3σ/5. Thus the signed horizontal determinant multiplied by the first height identifies δ and the relative scalar identifies σ. Recovering σ requires observing the quaternion lifts.")),
                     Paragraph(Text("For an axial power a+bk, its squared norm w equals one by induction. For an axial generator c+dk, quaternion multiplication gives the three entries 2w², 4cdw³, and cw. Left multiplication by i or j reverses both height and horizontal orientation. Their product keeps the same sign. Substitution of c=−3σ/5 and d=4σδ/5 gives the readings."))), DescribeRole.Theorem))));
 }
