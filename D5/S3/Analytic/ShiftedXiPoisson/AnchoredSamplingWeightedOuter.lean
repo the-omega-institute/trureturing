@@ -76,7 +76,7 @@ private theorem weightedCost_eq_row {α β γ t x y : ℝ} (hα : 0 ≤ α) (hβ
   rw [Real.norm_of_nonneg hα, Real.norm_of_nonneg hβ, Real.norm_of_nonneg hγ]
   ring
 
-private theorem weightedCost_eq_scalar {α β γ t x y : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
+theorem weightedCost_eq_scalar {α β γ t x y : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hγ : 0 ≤ γ) (ht : t ∈ Ioc 0 1) (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
     weightedCost α β γ t x y = scalarCost α β γ t x y := by
   have hty : t*y ≤ 1 := (mul_le_mul_of_nonneg_right ht.2 (hx.trans hxy).le).trans (by simpa using hy)
