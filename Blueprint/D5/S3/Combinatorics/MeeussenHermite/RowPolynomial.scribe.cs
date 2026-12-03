@@ -33,8 +33,7 @@ internal sealed class RowPolynomialDocument : IScribeDocumentDefinition
                 "For every natural n including zero, the literal beta(n,0) equals H_n(1/2), where H is the physicists Hermite polynomial with H_0=1, H_1=2X. The inverse transform leaves the empty-skeleton top difference, whose recurrence and initial values agree with the finite coefficient formula for HermiteSignedMode.physicistsHermite.", DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("govindarajan-2012-meeussen-hermite-column"),
-                    ResolutionKind.Proved)),
-        ), []));
+                    ResolutionKind.Proved))), []));
 
     private static DocumentBlock Node(string id, string title, string declaration, string prose,
         DescribeRole role, OpenProblemResolutionClaim? resolution = null) =>
