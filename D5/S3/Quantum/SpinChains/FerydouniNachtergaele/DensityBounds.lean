@@ -180,9 +180,6 @@ theorem groundMaxLength_upper (L : ℕ) : groundMaxLength L ≤ (L : ℝ) - 1 �
 def blockForm (v : State (n+2)) (d k : ℕ) (h : d+k ≤ n+1) : ℝ :=
   ∑ i : Fin k, (pairing v (triplet ⟨d+i.val, by omega⟩ v)).re
 
-theorem blockForm_zero (v : State (n+2)) (d : ℕ) (h : d+0 ≤ n+1) :
-    blockForm v d 0 h = 0 := by simp [blockForm]
-
 theorem blockForm_full (v : State (n+2)) :
     blockForm v 0 (n+1) (by omega) = (pairing v (tripletSum (n+2) v)).re := by
   simp [blockForm, tripletSum, pair_sum, Complex.re_sum]
@@ -646,9 +643,6 @@ theorem singletBlockForm_nonneg (v : State (n+2)) (d k : ℕ) (h : d+k ≤ n+1) 
     0 ≤ singletBlockForm v d k h := by
   unfold singletBlockForm
   positivity
-
-theorem singletBlockForm_zero (v : State (n+2)) (d : ℕ) (h : d+0 ≤ n+1) :
-    singletBlockForm v d 0 h = 0 := by simp [singletBlockForm]
 
 theorem singletBlockForm_full (v : State (n+2)) :
     singletBlockForm v 0 (n+1) (by omega) = (pairing v (hamiltonian v)).re := by

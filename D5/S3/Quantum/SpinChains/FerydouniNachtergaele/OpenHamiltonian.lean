@@ -123,35 +123,6 @@ theorem triplet_rayleigh_upper_transport (v : State n) (hv : Ground n v) (hn : l
   rw [hn] at h
   linarith [hc _ hw (normalized_insertion_eigen v hv)]
 
-/-- Once the ordered derivative identities are established, the compression densities
-and the bounded excited minimum give the signs and the common limiting coefficient. -/
-theorem signed_limit_of_ordered_slopes
-    (a : ℝ) (groundMax excitedMin excitedMax muPlus muMinus : ℕ → ℝ)
-    (hg : Tendsto (fun L => groundMax L / L) atTop (𝓝 a))
-    (hc : Tendsto (fun L => excitedMax L / L) atTop (𝓝 a))
-    (hb : ∀ᶠ L in atTop, 0 ≤ excitedMin L ∧ excitedMin L ≤ 4)
-    (hp : ∀ᶠ L in atTop, muPlus L = -excitedMax L)
-    (hm : ∀ᶠ L in atTop, muMinus L = groundMax L - excitedMin L) :
-    Tendsto (fun L => muPlus L / L) atTop (𝓝 (-a)) ∧
-      Tendsto (fun L => muMinus L / L) atTop (𝓝 a) := by
-  have h₄ : Tendsto (fun L : ℕ => 4 / (L : ℝ)) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-  have hb' : Tendsto (fun L => excitedMin L / L) atTop (𝓝 0) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h₄
-    · filter_upwards [hb] with L hL
-      exact div_nonneg hL.1 (Nat.cast_nonneg _)
-    · filter_upwards [hb] with L hL
-      exact div_le_div_of_nonneg_right hL.2 (Nat.cast_nonneg _)
-  constructor
-  · refine hc.neg.congr' ?_
-    filter_upwards [hp] with L hL
-    simp [hL, neg_div]
-  · have h := hg.sub hb'
-    rw [sub_zero] at h
-    refine h.congr' ?_
-    filter_upwards [hm] with L hL
-    simp [hL, sub_div]
-
 
 end
 end FN27269
