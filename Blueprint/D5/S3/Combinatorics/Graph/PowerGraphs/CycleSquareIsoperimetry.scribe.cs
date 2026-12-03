@@ -74,7 +74,10 @@ internal sealed class CycleSquareIsoperimetryDocument : IScribeDocumentDefinitio
                     + "the deficit 2k−e(U) = N(01)+N(001)+N(011). The size hypotheses force the deficit "
                     + "to be at least three. At deficit three, a single 01 gives one consecutive run, "
                     + "two 01s give the two omitted vertices two steps apart, and three 01s force strict "
-                    + "alternation on six vertices. Each listed family has deficit three."),
+                    + "alternation on six vertices. Each listed family has deficit three.",
+                    new OpenProblemResolutionClaim(
+                        ProblemSlugRef.Create("vasilev-2026-cycle-square-interior-maximizers"),
+                        ResolutionKind.Proved, [DeclarationHandle.Create(Owner + "attains_bound")])),
                 Node("attains_bound", "Attainment for every admissible size", attainment, DescribeRole.Theorem,
                     "The interval with vertices 0 through k−1 has cardinality k and attains the bound.")),
             [DocumentEdge.Dependency.Create(

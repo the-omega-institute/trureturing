@@ -68,6 +68,12 @@ $$\forall m : \mathbb{N}, (\forall U : \operatorname{Finset}\left(\operatorname{
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/PowerGraphs/CycleSquareIsoperimetry.classification` (`✓ std3`). ∎
 
+*Resolves.* `Problems/vasilev-2026-cycle-square-interior-maximizers` (proved) by `D5/S3/Combinatorics/Graph/PowerGraphs/CycleSquareIsoperimetry.classification` and `D5/S3/Combinatorics/Graph/PowerGraphs/CycleSquareIsoperimetry.attains_bound`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"vasilev-2026-cycle-square-interior-maximizers","declaration_gid":"D5/S3/Combinatorics/Graph/PowerGraphs/CycleSquareIsoperimetry.classification","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"vasilev-2026-cycle-square-interior-maximizers","declaration_gid":"D5/S3/Combinatorics/Graph/PowerGraphs/CycleSquareIsoperimetry.attains_bound","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Kristiyan Vasilev (2026). *The Edge-Isoperimetric Inequality for Powers of Cycles*. DOI: [10.55630/mem.2026.55.078-084](https://doi.org/10.55630/mem.2026.55.078-084). URL: <https://arxiv.org/abs/2601.06912v1>.
