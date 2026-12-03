@@ -422,7 +422,10 @@ def reconcile(run, attempt, *, sample=False):
     changed = prior != state
     if state == "in_progress" and snapshot:
         description, environment_url = snapshot
-        changed = changed or (latest[0].get("description"), latest[0].get("environment_url")) != snapshot
+        # GitHub accepts up to 140 characters. The run summary carries the full snapshot.
+        if len(description) > 140:
+            description = description[:139] + "…"
+        changed = changed or latest[0].get("description") != description or latest[0].get("environment_url") != environment_url
     if changed and (prior not in TERMINAL or (prior == "inactive" and row["status"] == "completed")):
         api(statuses, body=dict(state=state, description=description, log_url=url,
                                 environment_url=environment_url, auto_inactive=False))
