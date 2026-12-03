@@ -79,6 +79,8 @@ jobs:
     permissions:
       actions: write
       contents: write
+    env:
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/report-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:
@@ -90,6 +92,9 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
+            /Meta/analysis-toolchain/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
@@ -105,6 +110,15 @@ jobs:
             /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('report-workflow/.config/mise/conf.d/reg-interface.toml', 'report-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/report-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: report-workflow/.config/mise/conf.d
+          cache: false
       - run: |
           bash report-workflow/.github/scripts/install-report-tools.sh
           bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
@@ -112,7 +126,26 @@ jobs:
         with:
           global-json-file: global.json
           cache: false
-      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Install the pinned Lean toolchain installer and Elan
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/report-workflow
+        with:
+          version: 2026.11.12
+          working_directory: report-workflow/Meta/analysis-toolchain
+          install_args: http:trureturing-lean-toolchain http:elan-init
+          cache: false
+          env: false
+      - name: Install Lean for the selected report source
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_CEILING_PATHS: ${{ github.workspace }}/report-workflow
+        run: |
+          mise -C report-workflow/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Materialize the source-pinned Reg interface
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        run: lake -d Reg env true
       - name: Check out the artifact uploader used by the coordinator
         uses: actions/checkout@v5
         with:

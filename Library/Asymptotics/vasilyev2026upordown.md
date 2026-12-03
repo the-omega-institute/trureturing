@@ -8,6 +8,7 @@ url: https://arxiv.org/html/2611.20344v2#S7.Thmtheorem7
 claim: "Question 7.7 asks whether every force-divergent subset of the positive integers contains a tail of a chain."
 strata_touched:
   - D5/S1/Dynamics/Recurrence/VasilyevForceDivergenceRefutation
+  - D5/S1/Dynamics/Recurrence/VasilyevRandomDivergence
 license: citation-only
 triage: anchor
 ---
@@ -34,3 +35,14 @@ Question 7.7 appears in §7, printed page 33 of arXiv:2611.20344v2.
 The universe is the positive integers. A chain tail from $x$ consists of
 $x,U(x),U^2(x),\ldots$. The map $T_S$ is unbounded when some positive starting
 point has an orbit that never enters a periodic cycle.
+
+## Random up-down maps
+
+Proposition 3.9(b) uses independent Bernoulli labels on the positive integers with
+parameter $p\in(0,1)$. It proves boundedness almost surely for $p<\log_3 2$.
+Question 7.8 asks about the other strict inequality.
+
+> For the random sets of Proposition 3.9(b) with $p>\log_3 2$, does $T_S$ almost surely have a divergent orbit?
+
+- [Proposition 3.9(b)](https://arxiv.org/html/2611.20344v2#S3.Thmtheorem9)
+- [Question 7.8](https://arxiv.org/html/2611.20344v2#S7.Thmtheorem8)

@@ -6,7 +6,8 @@ title: "Apéry Sets and the Ideal Class Monoid of a Numerical Semigroup"
 doi: 10.1007/s00009-023-02550-8
 url: https://arxiv.org/abs/2302.09647v2
 claim: "Question 6.3 asks for bounds on normalized-ideal inclusion width. Question 6.4 asks whether the factorization lengths of a fixed normalized ideal into irreducible ideals form an interval."
-strata_touched: []
+strata_touched:
+  - D5/S3/Arith/NumericalSemigroups/CasabellaIdealLengthIntervalRefutation
 license: citation-only
 triage: anchor
 ---
