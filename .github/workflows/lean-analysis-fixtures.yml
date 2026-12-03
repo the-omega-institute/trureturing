@@ -1,224 +1,219 @@
-# Opt-in analysis consumer (#5986). Shared dependency caches and release build
-# layers are read-only; outputs belong only to this workflow run's artifacts.
-# Dispatch is available because this job cannot publish a shared build layer.
-# This separate file gives opt-in analysis its own budget outside the required
-# lean-report job.
 name: Lean analysis fixtures
 
-on:
-  schedule:
-    - cron: '17 4 * * 1'
+"on":
   workflow_dispatch:
     inputs:
       suite:
-        description: 选择要运行的验证
+        description: Run the fixed-host make gate comparison
         type: choice
         options:
-          - fixtures
-          - scoped-report
-          - scoped-report-cgroup-smoke
-          - scoped-report-cgroup
-          - report-resource-probe
-          - delegated-resource-probe
-        default: fixtures
-      candidate_sha:
-        description: 受审的报告基准候选提交，留空使用本分支的工具 pin
-        type: string
-        required: false
+          - gate31-comparison
+        default: gate31-comparison
 
 permissions:
   contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  report-resource-probe:
+  gate31-comparison:
     if: >-
-      github.event_name == 'workflow_dispatch' && (inputs.suite == 'report-resource-probe' || inputs.suite == 'delegated-resource-probe') &&
-      startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
+      github.event_name == 'workflow_dispatch' && inputs.suite == 'gate31-comparison' &&
+      github.repository == 'the-omega-institute/trureturing' &&
+      github.ref == 'refs/heads/integration-ci-local-gate-delivery-4995f67a-tests'
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 2
-    permissions:
-      contents: read
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - scope: quick
+            minutes: 26
+          - scope: lean
+            minutes: 48
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      MISE_AUTO_INSTALL: '1'
+      JUDGE_LOCKFILES: |
+        tools/StrataLint.Cli/packages.lock.json
+        tools/StrataLint.Configuration/packages.lock.json
+        tools/StrataLint.Engine/packages.lock.json
+        tools/StrataLint.Engineering/packages.lock.json
+        tools/StrataLint.Runtime/packages.lock.json
+        tools/StrataLint.FileMap/packages.lock.json
+        tools/StrataLint.Lean/packages.lock.json
+        tools/StrataLint.Scribe/packages.lock.json
+        tools/StrataLint.TestEvidence/packages.lock.json
+        tools/Trureturing.Truth/packages.lock.json
+
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: .github/scripts/report-resource-service.py
-          persist-credentials: false
-      - name: Check cgroup delegation and swap accounting
-        env:
-          PROBE_SUITE: ${{ inputs.suite }}
-        run: /usr/bin/python3 -I -B .github/scripts/report-resource-service.py
-      - name: Verify attaching separate ordinary runner processes to one service
-        if: inputs.suite == 'delegated-resource-probe'
-        env:
-          SCOPE: '218'
-          REPEAT: '0'
-        run: |
-          helper=.github/scripts/report-resource-service.py
-          trap '/usr/bin/python3 -I -B "$helper" stop' EXIT
-          /usr/bin/python3 -I -B "$helper" start
-          /usr/bin/python3 -I -B "$helper" test-attachment
-          /usr/bin/python3 -I -B "$helper" test-attachment
-
-  scoped-report-benchmark:
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      (inputs.suite == 'scoped-report' || inputs.suite == 'scoped-report-cgroup' || inputs.suite == 'scoped-report-cgroup-smoke') &&
-      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    permissions:
-      contents: read
-      actions: read
-    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
-    with:
-      candidate_sha: ${{ inputs.candidate_sha }}
-      request_cgroup: ${{ startsWith(inputs.suite, 'scoped-report-cgroup') }}
-      smoke: ${{ inputs.suite == 'scoped-report-cgroup-smoke' }}
-
-  analysis-fixtures:
-    name: Build and export Lean analysis fixtures
-    if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
-      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    runs-on: ubuntu-24.04-arm
-    # Budget: measured, not a policy override any more (#5986).
-    # First real run 34144393161 (workflow_dispatch on dev, 2026-09-07): job
-    # startedAt 16:41:10Z -> completedAt 17:22:00Z = 2450 s excluding queue delay;
-    # the build-and-hash step took 2299 s (Built 6 / Replayed 44 after a
-    # `mode=seed` release fetch). Per-module durations from Lake's Built lines,
-    # which overlap because the modules build concurrently: BoundedClosure 574 s,
-    # FrozenRootAnalysis 850 s, CausalProjection 2294 s (ubuntu-24.04-arm).
-    # Replacement rule recorded at merge of #6209: ceil(2450 * 1.5 / 60) = 62.
-    # One seeded run gives no runtime distribution and no cold-seed bound: if a
-    # later run approaches this budget (colder or incomplete seed, dependency
-    # rebuilds, more modules, runner-class change), re-measure that run and
-    # re-derive with the same rule; do not pad the number.
-    timeout-minutes: 62
-    steps:
-      - name: Check out the analysis commit
-        id: checkout-publish
-        uses: actions/checkout@v5
-        with:
           ref: ${{ github.sha }}
+          path: validation
+          sparse-checkout: .github/fixtures/gate31-comparison
+          persist-credentials: false
+      - run: mv validation/.github/fixtures/gate31-comparison "$RUNNER_TEMP/gate31-fixture"
+      - uses: actions/checkout@v5
+        with:
+          ref: 4995f67a532728f93d91dbad5a5357db4851840b
           fetch-depth: 1
           persist-credentials: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: steps.checkout-publish.outcome == 'success'
+      - name: Install the fixed host tools
+        run: |
+          test "$(git rev-parse HEAD)" = 4995f67a532728f93d91dbad5a5357db4851840b
+          python3 -c 'import sys; assert sys.version_info >= (3, 12), sys.version'
+          make install-tools
+      - uses: actions/setup-dotnet@v5
         with:
-          version: 2026.11.12
-          working_directory: Meta/selected-job-checkout
-          install_args: http:chrono-ci
+          global-json-file: global.json
+      - id: dotnet
+        name: Set the runtime path used by both Scribe entries
+        run: |
+          dotnet_bin="$(readlink -f "$(command -v dotnet)")"
+          test -x "$dotnet_bin"
+          echo "SCRIBE_DOTNET=$dotnet_bin" >> "$GITHUB_ENV"
+          echo "DOTNET_ROOT=${dotnet_bin%/*}" >> "$GITHUB_ENV"
+          packages="$(dotnet nuget locals global-packages --list --force-english-output)"
+          echo "packages=${packages#global-packages: }" >> "$GITHUB_OUTPUT"
+      - name: Restore the host NuGet cache
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: ${{ steps.dotnet.outputs.packages }}
+          key: dotnet-cache-${{ runner.os }}-${{ hashFiles(env.JUDGE_LOCKFILES) }}
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
           cache: false
           env: false
-      - name: Validate candidate and strip checkout remote
-        if: steps.checkout-publish.outcome == 'success'
-        shell: bash
+          install: false
+      - id: judge_key
+        name: Resolve the canonical judge cache key
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
         run: |
-          mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
-            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" '' >> "$GITHUB_OUTPUT"
-
-      - name: Read the pinned .NET SDK version
-        id: dotnet-sdk
-        run: |
-          version="$(jq -er '.sdk.version' global.json)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Set up the pinned .NET SDK
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
-
-      - name: Build the candidate cache owner with locked dependencies
-        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-
-      - name: Resolve optional cache partitions
-        id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
-
-      - name: Restore the pinned Lean toolchain
-        if: steps.keys.outputs.elan_key != ''
-        continue-on-error: true
+          mkdir -p "$RUNNER_TEMP/gate31-comparison"
+          recipe_file="$RUNNER_TEMP/gate31-comparison/judge-recipe"
+          mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-detect -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-detect --current judge-recipe > "$recipe_file"
+          recipe="$(sha256sum "$recipe_file" | cut -c1-16)"
+          sdk="$(dotnet --version)"
+          inputs="$(mise -C Meta/judge-cache-index exec http:chrono-cache -- chrono-cache index-digest --host-root "$GITHUB_WORKSPACE" \
+            Meta/tools-release.json .editorconfig .globalconfig 'Directory.Build.*' Directory.Packages.props NuGet.Config Nuget.config nuget.config global.json)"
+          echo "key=judge-${{ runner.os }}-${{ runner.arch }}-sdk$sdk-$recipe-$inputs" >> "$GITHUB_OUTPUT"
+      - id: judge
+        name: Restore the exact judge and host C# Scribe cache
         uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: |
+            tools/StrataLint.Cli/bin/Release/net10.0
+            tools/StrataLint.Scribe/bin/Release/net10.0
+          key: ${{ steps.judge_key.outputs.key }}
+      - id: keys
+        name: Resolve the host Lean dependency cache keys
+        if: matrix.scope == 'lean'
+        run: |
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          echo "STRATALINT_LEAN_PRODUCER_DLL=$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll" >> "$GITHUB_ENV"
+          python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+      - id: elan
+        name: Restore the pinned Lean toolchain
+        if: matrix.scope == 'lean' && steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        continue-on-error: true
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
-
       - name: Install the pinned Lean toolchain
+        if: matrix.scope == 'lean'
         env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_ACTIVATE_AGGRESSIVE: '1'
         run: |
           mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-
-      - name: Restore the Lean dependency layer
-        id: dependency
-        if: steps.keys.outputs.dependency_key != ''
+      - id: dependency
+        name: Restore the canonical Lean dependency archive
+        if: matrix.scope == 'lean' && steps.keys.outputs.dependency_key != ''
         uses: actions/cache/restore@v5
         continue-on-error: true
         with:
           path: ${{ steps.keys.outputs.dependency_archive_path }}
           key: ${{ steps.keys.outputs.dependency_key }}
           restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-
-      - name: Restore the Lean project layer
-        id: project
-        if: steps.keys.outputs.project_key != ''
-        uses: actions/cache/restore@v5
+      - name: Admit restored compiler dependencies
+        if: matrix.scope == 'lean'
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" \
+            --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - id: cache_scope
+        name: Select scoped compiler inputs using host C# Scribe
+        if: matrix.scope == 'lean'
+        env:
+          JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
+        run: |
+          if [ "$JUDGE_HIT" != true ]; then
+            make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
+          fi
+          python3 -I -B "$RUNNER_TEMP/gate31-fixture/replay.py" prepare-lean
+          if [ -s "$RUNNER_TEMP/gate31-comparison/lean-cache-targets" ]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Restore published compiler shards for the selected targets
+        id: compiler
+        if: steps.cache_scope.outputs.ready == 'true'
+        uses: ./.github/actions/lean-report-cache
         continue-on-error: true
         with:
-          path: ${{ steps.keys.outputs.project_archive_path }}
-          key: ${{ steps.keys.outputs.project_key }}
-          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
-
-      - name: Restore optional validated seeds
+          operation: restore-compilers
+          targets-file: ${{ runner.temp }}/gate31-comparison/lean-cache-targets
+      - name: Record cache provenance
+        if: ${{ !cancelled() }}
         env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
+          JUDGE_CACHE_KEY: ${{ steps.judge_key.outputs.key }}
+          JUDGE_MATCHED: ${{ steps.judge.outputs.cache-matched-key }}
+          ELAN_MATCHED: ${{ steps.elan.outputs.cache-matched-key }}
+          DEPENDENCY_MATCHED: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-          PROJECT_OUTCOME: ${{ steps.project.outcome }}
-        run: mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
-
-      - name: Install the artifact hashing tool
-        shell: bash
+          COMPILER_OUTCOME: ${{ steps.compiler.outcome }}
         run: |
-          set -euo pipefail
-          if ! command -v shasum >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install --yes libdigest-sha-perl
+          area="$RUNNER_TEMP/gate31-comparison"
+          mkdir -p "$area"
+          printf 'judge_requested=%s\njudge_matched=%s\nelan_matched=%s\ndependency_matched=%s\ndependency_outcome=%s\ncompiler_outcome=%s\n' \
+            "$JUDGE_CACHE_KEY" "$JUDGE_MATCHED" "$ELAN_MATCHED" "$DEPENDENCY_MATCHED" \
+            "$DEPENDENCY_OUTCOME" "$COMPILER_OUTCOME" > "$area/cache-provenance.txt"
+          if [ -f build/lean-cache/dependency-restored.json ]; then
+            cp build/lean-cache/dependency-restored.json "$area/"
           fi
-
-      - name: Build the Lean analysis modules
-        id: fixtures
-        shell: bash
+      - name: Run original, candidate and rollback make gate
         env:
-          OUTPUT_ROOT: ${{ runner.temp }}/lean-analysis-fixtures
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p "${OUTPUT_ROOT}"
-          make lean LEAN_TARGETS="regInspector/LeanInformationAuditRegAnalysis" 2>&1 | tee "${OUTPUT_ROOT}/run.log"
-
-      - name: Install the pinned scoped Lean target selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+          CASE_SET: ${{ matrix.scope }}
+          JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
+          LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+          LAKE_ARTIFACT_CACHE: 'true'
+          LAKE_RESTORE_ARTIFACTS: 'true'
+        run: python3 -I -B "$RUNNER_TEMP/gate31-fixture/replay.py" "$CASE_SET"
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
         with:
-          version: '2026.11.12'
-          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-scoped-report'
-          cache: false
-      - name: Verify downstream backend selection and frozen measurements
-        run: |
-          python3 -B src/D5Checks/test_backend_plan.py
-          python3 -B src/D5Checks/test_pure_mathlib.py
-          python3 -B src/D5Checks/test_backend_scheduling.py
-          make lean-report-prepare LEAN_TARGETS=D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
-          python3 -B src/D5Checks/test_frozen_measurement.py
-
-      - name: Upload the analysis build log
-        if: always() && steps.fixtures.outcome != 'skipped'
-        uses: actions/upload-artifact@v6
-        with:
-          name: lean-analysis-fixtures
-          path: ${{ runner.temp }}/lean-analysis-fixtures/
-          if-no-files-found: error
+          name: gate31-comparison-${{ matrix.scope }}
+          path: ${{ runner.temp }}/gate31-comparison/
+          if-no-files-found: warn
+          retention-days: 7
