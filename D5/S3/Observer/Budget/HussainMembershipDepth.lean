@@ -106,7 +106,7 @@ private theorem pathBranch_paths {A : Type u} {Q : Type v}
       exact ⟨rfl, rfl⟩
 
 /-- Membership case of Hussain's Proposition 1 in its bounded form. -/
-private theorem arbitraryAtDepth_iff_certificates {A : Type u} [Fintype A] {n d : Nat}
+private theorem arbitraryAtDepth_iff_certificates {A : Type u} [Finite A] {n d : Nat}
     (f : (Fin n → A) → Bool) :
     ArbitraryAtDepth f d ↔
       ∀ w, ∃ coords : Finset (Fin n), coords.card ≤ d ∧ Certificate f w coords := by
@@ -128,10 +128,11 @@ private theorem arbitraryAtDepth_iff_certificates {A : Type u} [Fintype A] {n d 
         (sound w root path label complete agrees)
   · intro certificates
     choose coords small force using certificates
-    let code := Fintype.equivFin ((Fin n → A))
+    let := Fintype.ofFinite A
+    let code := Fintype.equivFin (Fin n → A)
     let edges (w : (Fin n → A)) : List (Fin n × A) :=
       (coords w).toList.map fun i => (i, w i)
-    refine ⟨Fintype.card ((Fin n → A)),
+    refine ⟨Fintype.card (Fin n → A),
       fun r => pathBranch (edges (code.symm r)) (f (code.symm r)), ?_, ?_, ?_⟩
     · intro r path label complete
       rw [((pathBranch_paths _ _).2 _ _ complete).1]
@@ -234,7 +235,7 @@ noncomputable def deterministicMembershipDepth {A : Type u}
   classical
   exact Nat.find ⟨n, deterministicAtDepth_length (membership L)⟩
 
-private theorem arbitraryAtDepth_length {A : Type u} [Fintype A] {n : Nat}
+private theorem arbitraryAtDepth_length {A : Type u} [Finite A] {n : Nat}
     (f : (Fin n → A) → Bool) : ArbitraryAtDepth f n := by
   apply (arbitraryAtDepth_iff_certificates f).mpr
   intro w
@@ -305,7 +306,8 @@ private theorem certificates_pairOr (w : (Fin 4 → Bool)) :
     intro v agree
     simp [pairOr, agree 1 (by simp), agree 3 (by simp), leftZero, rightZero]
 
-private theorem allOnes_no_singleton_certificate (coords : Finset (Fin 4)) (small : coords.card ≤ 1) :
+private theorem allOnes_no_singleton_certificate (coords : Finset (Fin 4))
+    (small : coords.card ≤ 1) :
     ¬ Certificate pairOr (fun _ => true) coords := by
   intro force
   obtain ⟨i, subset⟩ := Finset.card_le_one_iff_subset_singleton.mp small
@@ -384,7 +386,8 @@ private def answer (p : PairState × PairState) (i : Fin 4) : Bool := (read (mar
 private def completions (p : PairState × PairState) : Set ((Fin 4 → Bool)) :=
   {w | ∀ i b, read p i = some b → w i = b}
 
-private theorem mark_known (p : PairState × PairState) (i : Fin 4) : known (mark p i) ≤ known p + 1 := by
+private theorem mark_known (p : PairState × PairState) (i : Fin 4) :
+    known (mark p i) ≤ known p + 1 := by
   have leftFirst := p.1.mark_known false
   have leftSecond := p.1.mark_known true
   have rightFirst := p.2.mark_known false
@@ -503,7 +506,8 @@ private theorem deterministic_adversary (tree : SourceTree Bool (Fin 4) Bool)
         change known new ≤ known p + 1 at stepCost
         omega
 
-private theorem pairOr_deterministic_lower (d : Nat) (feasible : DeterministicAtDepth pairOr d) : 4 ≤ d := by
+private theorem pairOr_deterministic_lower (d : Nat) (feasible : DeterministicAtDepth pairOr d) :
+    4 ≤ d := by
   obtain ⟨tree, bound, solves⟩ := feasible
   let start : PairState × PairState := (.unseen, .unseen)
   have initial : SolvesOn (fun i w => w i) pairOr (completions start) tree :=
@@ -511,7 +515,8 @@ private theorem pairOr_deterministic_lower (d : Nat) (feasible : DeterministicAt
   simpa only [start, known, PairState.known, Nat.zero_add] using
     deterministic_adversary tree bound initial
 
-private theorem pairOr_arbitrary_lower (d : Nat) (feasible : ArbitraryAtDepth pairOr d) : 2 ≤ d := by
+private theorem pairOr_arbitrary_lower (d : Nat) (feasible : ArbitraryAtDepth pairOr d) :
+    2 ≤ d := by
   obtain ⟨coords, small, certificate⟩ :=
     (arbitraryAtDepth_iff_certificates pairOr).mp feasible (fun _ => true)
   by_contra! h
@@ -552,3 +557,6 @@ theorem result : ¬ claim := by
   contradiction
 
 end D5.S3.Observer.Budget.HussainMembershipDepth
+
+-- The utility header must occupy one line. The end-of-file lint scans the header.
+set_option linter.style.longLine false
