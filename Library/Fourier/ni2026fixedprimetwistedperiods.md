@@ -58,3 +58,26 @@ manuscript titled *Linear independence of L-functionals*, leaving
 first-publication priority unresolved.
 [Ni, Corollary 6.1 and Remark 6.2](https://arxiv.org/html/2610.11974v1)
 · [Wang](https://arxiv.org/abs/2611.02933)
+
+## Fixed-weight density at a common conductor
+
+Fix even weight \(K\), write \(d=\dim S_K\), and fix a parity and
+\(1\le n\le d\). As the common conductor \(D\) tends to infinity,
+a proportion \(1-o(1)\) of ordered distinct primitive character
+\(n\)-tuples gives independent periods simultaneously at all
+noncentral critical integers. This holds when \(\gcd(D,d!)=1\)
+or when the number of distinct prime factors of \(D\) is bounded.
+Also the proportion of twists vanishing on any nonzero form tends
+to zero uniformly over the form at each such integer.
+
+Primitive character orthogonality and parity projection give independent
+Haar prime phases along subsequences with a fixed limiting profile of
+prime divisibility. The triangular coefficient basis, or strong
+multiplicity one away from the finitely many excluded primes, supplies
+a nonzero Fourier coefficient of the exact random determinant.
+An analytic Fourier series on the product torus with a nonzero
+coefficient has a Haar-null zero set. Absolute tails and the primitive
+twist functional equation transfer the density statement to the
+critical integers. The dimension-only conjectures concern every tuple.
+[Common-prime proof](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7363663049)
+[Composite-conductor proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7363756690)
