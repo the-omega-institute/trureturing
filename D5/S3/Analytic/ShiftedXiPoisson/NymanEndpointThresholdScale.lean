@@ -333,8 +333,10 @@ private theorem strictAntiOn_derivative {k : ℕ} (hk : Even k) {e : ℝ} (he : 
 /-- For all sufficiently small positive endpoint gaps, the even derivative has a
 unique zero below the two prescribed depths. -/
 theorem eventually_unique_endpoint_threshold (k : ℕ) (hk : Even k) :
-    ∀ᶠ e : ℝ in 𝓝[>] 0, ∃! z : ℝ, z ∈ Ioo 0 (1 - e ^ 2) ∧
-      iteratedDeriv k (NymanPrescribedUpperBlock.residual ({1, 1 - e ^ 2} : Finset ℝ)) z = 0 := by
+    let D := fun e x : ℝ =>
+      iteratedDeriv k (NymanPrescribedUpperBlock.residual ({1, 1 - e ^ 2} : Finset ℝ)) x
+    ∀ᶠ e : ℝ in 𝓝[>] 0, ∃! z : ℝ, z ∈ Ioo 0 (1 - e ^ 2) ∧ D e z = 0 := by
+  dsimp only
   let x : ℝ := 1/2
   have hx : x ∈ Ioo 0 1 := by norm_num [x]
   have hlt : ∀ᶠ e in 𝓝[>] (0 : ℝ), e < x := tendsto_right.eventually (Iio_mem_nhds hx.1)
@@ -349,10 +351,13 @@ theorem eventually_unique_endpoint_threshold (k : ℕ) (hk : Even k) :
   exact (strictAntiOn_derivative hk he.1).injOn hy.1 (hsub hz) (hy.2.trans hz0.symm)
 
 /-- Every family of eligible endpoint thresholds has the same asymptotic scale. -/
-theorem endpoint_threshold_scale (k : ℕ) (hk : Even k) (z : ℝ → ℝ)
-    (hz : ∀ᶠ e : ℝ in 𝓝[>] 0, z e ∈ Ioo 0 (1 - e ^ 2) ∧
-      iteratedDeriv k (NymanPrescribedUpperBlock.residual ({1, 1 - e ^ 2} : Finset ℝ)) (z e) = 0) :
+theorem endpoint_threshold_scale (k : ℕ) (hk : Even k) (z : ℝ → ℝ) :
+    let D := fun e x : ℝ =>
+      iteratedDeriv k (NymanPrescribedUpperBlock.residual ({1, 1 - e ^ 2} : Finset ℝ)) x
+    (∀ᶠ e : ℝ in 𝓝[>] 0, z e ∈ Ioo 0 (1 - e ^ 2) ∧ D e (z e) = 0) →
     Tendsto (fun e : ℝ => (z e) ^ (k + 2) / e) (𝓝[>] 0) (𝓝 (2 * ((k : ℝ) + 1))) := by
+  dsimp only
+  intro hz
   have hz' : ∀ᶠ e in 𝓝[>] (0 : ℝ), z e ∈ Ioo 0 (depth e) ∧ derivative k e (z e) = 0 := hz
   have hz0 : Tendsto z (𝓝[>] 0) (𝓝 0) := by
     apply tendsto_order.2
