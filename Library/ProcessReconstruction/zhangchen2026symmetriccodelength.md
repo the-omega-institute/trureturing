@@ -68,3 +68,11 @@ The fixed support `(1,7,14,20,27,33,44,50)` at length 52 allows
 complex phases for exact distance seven and excludes all real
 codeword bases on that support in the given Dicke basis.
 [Exact complex-versus-real witness](https://github.com/the-omega-institute/trureturing-requests/issues/1292#issuecomment-7357720018)
+
+When the Bloch polynomial has square squared norm, a polynomial
+spinor frame isolates one orientation of the short-shift equations
+even for changing logical eigendirections. For d=2t+1, t≥2^140 and
+support size d+r with 1≤r≤2^−120 t, weighted interpolation gives the
+quadratic bound n>(2+2^−120)t². This includes growing sublinear excess
+in the square-norm sector.
+[Proof and constants](https://github.com/the-omega-institute/trureturing-requests/issues/1292#issuecomment-7365150670)
