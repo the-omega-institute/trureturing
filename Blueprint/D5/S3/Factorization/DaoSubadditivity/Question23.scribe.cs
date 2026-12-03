@@ -14,40 +14,55 @@ internal sealed class Question23Document : IScribeDocumentDefinition
         "residue field, all three Dao numbers are subadditive on finite nonempty products " +
         "of maximal-ideal-primary ideals.",
         H("Subadditivity of Dao numbers"),
-        Blocks(Describe.Lean(
-            DescribeId.Create("dao-number-subadditivity"),
-            DeclarationHandle.Create("D5/S3/Factorization/DaoSubadditivity/Question23.question23"),
-            H("Dao numbers of a finite product"),
-            StatementSource.FromAuthor(Disp(Statement())),
-            AssessedProvenance.FromRepo(Source),
-            Blocks(
-                Paragraph(Text(
-                    "Let R be a commutative Noetherian regular local ring of Krull dimension two " +
-                    "with maximal ideal m and infinite residue field. The set S is finite and " +
-                    "nonempty. Each I(i) is an ideal with radical m. The product also has radical m. " +
-                    "The three indices r correspond in order to m-full, full-m, and weakly m-full.")),
-                Paragraph(Text(
-                    "The Dao number of an ideal is the least natural exponent a such that every " +
-                    "shift by the kth power of m has the indicated fullness for every k at least a. " +
-                    "The three colon conditions on an ideal J are Jm:x = J, J:x = J:m, " +
-                    "and Jm:m = J, respectively. In the first two, the condition holds for every " +
-                    "lift of a cotangent class on a nonempty basic Zariski open.")),
-                Paragraph(Text(
-                    "In the Rees algebra of m, saturation by the positive-degree ideal stabilizes. " +
-                    "Avoiding the finitely many associated primes of the saturated quotient " +
-                    "selects a nonempty open of parameters. Artin–Rees gives eventual fullness " +
-                    "for every primary input. A general regular parameter has a principal ideal " +
-                    "ring as quotient. Principal images give the colon identity for a product " +
-                    "of two full primary ideals. Full-m and m-full agree on general regular " +
-                    "parameters, and backward induction identifies the weakly m-full tail " +
-                    "with the m-full tail.")),
-                Paragraph(Text(
-                    "At any exponent k at least the sum of the individual thresholds, give each " +
-                    "factor its threshold exponent and put all the excess on one factor. " +
-                    "Each shifted factor is full and has radical m. Repeated product closure " +
-                    "shows fullness of the shift of the product at k, giving the bound for " +
-                    "the least exponent of the entire tail."))),
-            DescribeRole.Theorem))));
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("dao-number"),
+                DeclarationHandle.Create("D5/S3/Factorization/DaoSubadditivity/Question23.daoNumber"),
+                H("Dao number"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text(
+                    "For a maximal-ideal-primary ideal and a choice of fullness, " +
+                    "the Dao number is the least nonnegative exponent from which " +
+                    "every shift by a power of the maximal ideal has that fullness."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("dao-number-subadditivity"),
+                DeclarationHandle.Create("D5/S3/Factorization/DaoSubadditivity/Question23.question23"),
+                H("Dao numbers of a finite product"),
+                StatementSource.FromAuthor(Disp(Statement())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text(
+                        "Let R be a commutative Noetherian regular local ring of Krull dimension two " +
+                        "with maximal ideal m and infinite residue field. The set S is finite and " +
+                        "nonempty. Each I(i) is an ideal with radical m. The product also has radical m. " +
+                        "The three indices r correspond in order to m-full, full-m, and weakly m-full.")),
+                    Paragraph(Text(
+                        "The Dao number of an ideal is the least natural exponent a such that every " +
+                        "shift by the kth power of m has the indicated fullness for every k at least a. " +
+                        "The three colon conditions on an ideal J are Jm:x = J, J:x = J:m, " +
+                        "and Jm:m = J, respectively. In the first two, the condition holds for every " +
+                        "lift of a cotangent class on a nonempty basic Zariski open.")),
+                    Paragraph(Text(
+                        "In the Rees algebra of m, saturation by the positive-degree ideal stabilizes. " +
+                        "Avoiding the finitely many associated primes of the saturated quotient " +
+                        "selects a nonempty open of parameters. Artin–Rees gives eventual fullness " +
+                        "for every primary input. A general regular parameter has a principal ideal " +
+                        "ring as quotient. Principal images give the colon identity for a product " +
+                        "of two full primary ideals. Full-m and m-full agree on general regular " +
+                        "parameters, and backward induction identifies the weakly m-full tail " +
+                        "with the m-full tail.")),
+                    Paragraph(Text(
+                        "At any exponent k at least the sum of the individual thresholds, give each " +
+                        "factor its threshold exponent and put all the excess on one factor. " +
+                        "Each shifted factor is full and has radical m. Repeated product closure " +
+                        "shows fullness of the shift of the product at k, giving the bound for " +
+                        "the least exponent of the entire tail."))),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("miranda-neto-queiroz-trajano-question-2-3"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Statement()
     {

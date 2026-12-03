@@ -4,11 +4,27 @@
 
 In a commutative Noetherian regular local ring of Krull dimension two with infinite residue field, all three Dao numbers are subadditive on finite nonempty products of maximal-ideal-primary ideals.
 
-**Theorem 1.1 (Dao numbers of a finite product).**
+**Definition 1.1 (Dao number).**
+
+Lean statement: `D5/S3/Factorization/DaoSubadditivity/Question23.daoNumber`
+
+*Formalization.* `D5/S3/Factorization/DaoSubadditivity/Question23.daoNumber` (`✓ std3`).
+
+*Citation.* Cleto B. Miranda-Neto, Douglas S. Queiroz, and Rafael H. Trajano (2026). *Dao Numbers of Reductions, Blowup Algebras, and a Conjecture of Hanes*. DOI: [10.48550/arXiv.2612.03737](https://doi.org/10.48550/arXiv.2612.03737). URL: <https://arxiv.org/abs/2612.03737v1>.
+
+*Commentary.*
+
+For a maximal-ideal-primary ideal and a choice of fullness, the Dao number is the least nonnegative exponent from which every shift by a power of the maximal ideal has that fullness.
+
+**Theorem 1.2 (Dao numbers of a finite product).**
 
 $$\forall R \in \operatorname{RegLocalRing},\; (\operatorname{Infinite}(R/\operatorname{maxIdeal}(R)) \land \operatorname{dim}(R) = 2) \longrightarrow \forall T \in Type,\; \forall S \in \operatorname{Finset}(T),\; \forall I \in T \to \operatorname{Ideal}(R),\; \forall r \in \{1,2,3\},\; (S \neq \emptyset \land \left(\forall i \in S,\; \operatorname{rad}(I(i)) = \operatorname{maxIdeal}(R)\right)) \Rightarrow d_{r\operatorname{maxIdeal}(R)}(\prod_{i \in S}I(i)) \le \sum_{i \in S}d_{r\operatorname{maxIdeal}(R)}(I(i))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Factorization/DaoSubadditivity/Question23.question23` (`✓ std3`). ∎
+
+*Resolves.* `Problems/miranda-neto-queiroz-trajano-question-2-3` (proved) by `D5/S3/Factorization/DaoSubadditivity/Question23.question23`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"miranda-neto-queiroz-trajano-question-2-3","declaration_gid":"D5/S3/Factorization/DaoSubadditivity/Question23.question23","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -26,4 +42,5 @@ At any exponent k at least the sum of the individual thresholds, give each facto
 
 ## References
 
+- Truth anchor: `D5/S3/Factorization/DaoSubadditivity/Question23.daoNumber`
 - Truth anchor: `D5/S3/Factorization/DaoSubadditivity/Question23.question23`
