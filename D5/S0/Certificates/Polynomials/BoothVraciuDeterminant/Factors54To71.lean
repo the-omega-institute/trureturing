@@ -1,6 +1,6 @@
 /- GID: D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Factors54To71
    generality: I
-   mirror-B: none(waiver:internal-proof-component)
+   mirror-B: D5/B/S0/Certificates/Polynomials/BoothVraciuDeterminant/Factors54To71
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: []
    utility: none

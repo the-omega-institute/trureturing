@@ -4,13 +4,57 @@
 
 A nonzero 83rd forward difference contradicts the predicted determinant degree of 82.
 
-Equations (10) and (11) of arXiv:2612.00554v1 define a 2L by 2L polynomial matrix with a fixed parity parameter ε in {0, 1}. Use one-based indices i and j. Write B(x,k) for the falling-factorial binomial polynomial divided by k!, with B(x,k)=0 for k<0. For j≤2L−a₃ the entries are B(t,i−j+K) when i≤L and B(t,j−i+L−K) when i>L. Otherwise put ℓ=j−(2L−a₃+1). The entries are (−1)^(L−K+i−ℓ) B(t+L−i+ℓ,a₃−1) when i≤L and (−1)^(i−K−ℓ+ε) B(2L−i+ℓ,a₃−1) when i>L.
+**Definition 1.1 (Polynomial matrix).**
 
-The claim is that for every K,a₃≥1 and K+a₃≤L≤2K, and each ε in {0, 1}, the determinant polynomial has degree L²−a₃δ+max(0,δ−K+2a₃−3), where δ=L−K. The formal claim uses rational coefficients and natural degree. At (K,L,a₃,ε)=(5,10,5,0) both bounds on L are equalities, and the predicted degree is 100−25+7=82.
+$$\operatorname{paperMatrix}\left(K, L, a, \varepsilon\right): \operatorname{Matrix}\left(\operatorname{Fin}\left(2 \cdot L\right), \operatorname{Fin}\left(2 \cdot L\right), \mathbb{Q}[X]\right)$$
 
-**Theorem 1.1 (Conjecture 3.7 is false).**
+*Formalization.* `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.paperMatrix` (`✓ std3`).
 
-$$\neg claim$$
+*Citation.* Matthew Davidson Booth and Adela Vraciu (2026). *A family of matrices detecting the weak Lefschetz property for monomial almost complete intersections in three variables*. DOI: [10.48550/arXiv.2612.00554](https://doi.org/10.48550/arXiv.2612.00554). URL: <https://arxiv.org/abs/2612.00554v1>.
+
+*Commentary.*
+
+Equations (10) and (11) use one-based integer indices i and j, obtained by adding one to the underlying Fin values. Write B(t,k) for the falling factorial of t of order k divided by k!, with B(t,k)=0 for k<0. Here a denotes the paper's a₃. For j≤2L−a the entries are B(t,i−j+K) when i≤L and B(t,j−i+L−K) when i>L. For j>2L−a put ℓ=j−(2L−a+1). The entries are (−1)^(L−K+i−ℓ) B(t+L−i+ℓ,a−1) when i≤L and (−1)^(i−K−ℓ+ε) B(2L−i+ℓ,a−1) when i>L.
+
+**Definition 1.2 (Determinant polynomial).**
+
+$$\operatorname{determinantPolynomial}\left(K, L, a, \varepsilon\right) = \operatorname{det}\left(\operatorname{paperMatrix}\left(K, L, a, \varepsilon\right)\right)$$
+
+*Formalization.* `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.determinantPolynomial` (`✓ std3`).
+
+*Citation.* Matthew Davidson Booth and Adela Vraciu (2026). *A family of matrices detecting the weak Lefschetz property for monomial almost complete intersections in three variables*. DOI: [10.48550/arXiv.2612.00554](https://doi.org/10.48550/arXiv.2612.00554). URL: <https://arxiv.org/abs/2612.00554v1>.
+
+*Commentary.*
+
+With K, L, a and ε natural, take the determinant of `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.paperMatrix` over the rational polynomial ring.
+
+**Definition 1.3 (Predicted natural degree).**
+
+$$\operatorname{predictedDegree}\left(K, L, a\right) = \operatorname{toNat}\left(L^{2} - a \cdot (L - K) + \operatorname{max}\left(0, L - K - K + 2 \cdot a - 3\right)\right)$$
+
+*Formalization.* `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.predictedDegree` (`✓ std3`).
+
+*Citation.* Matthew Davidson Booth and Adela Vraciu (2026). *A family of matrices detecting the weak Lefschetz property for monomial almost complete intersections in three variables*. DOI: [10.48550/arXiv.2612.00554](https://doi.org/10.48550/arXiv.2612.00554). URL: <https://arxiv.org/abs/2612.00554v1>.
+
+*Commentary.*
+
+Conjecture 3.7 takes δ=L−K. For natural inputs K, L and a, all arithmetic inside toNat uses integer casts. At the witness (K,L,a,ε)=(5,10,5,0), the predicted degree is 100−25+7=82.
+
+**Definition 1.4 (Conjecture 3.7).**
+
+$$\operatorname{claim} \iff (\forall K, L, a, \varepsilon: \mathbb{N}, 1 \le K \to 1 \le a \to K + a \le L \to L \le 2 \cdot K \to \varepsilon \le 1 \to \operatorname{natDegree}\left(\operatorname{determinantPolynomial}\left(K, L, a, \varepsilon\right)\right) = \operatorname{predictedDegree}\left(K, L, a\right))$$
+
+*Formalization.* `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.claim` (`✓ std3`).
+
+*Citation.* Matthew Davidson Booth and Adela Vraciu (2026). *A family of matrices detecting the weak Lefschetz property for monomial almost complete intersections in three variables*. DOI: [10.48550/arXiv.2612.00554](https://doi.org/10.48550/arXiv.2612.00554). URL: <https://arxiv.org/abs/2612.00554v1>.
+
+*Commentary.*
+
+The natural inputs and the five hypotheses give the range of Equation (12) and the two allowed parities. The degree in Lean is Polynomial.natDegree.
+
+**Theorem 1.5 (Conjecture 3.7 is false).**
+
+$$\neg (\forall K, L, a, \varepsilon: \mathbb{N}, 1 \le K \to 1 \le a \to K + a \le L \to L \le 2 \cdot K \to \varepsilon \le 1 \to \operatorname{natDegree}\left(\operatorname{determinantPolynomial}\left(K, L, a, \varepsilon\right)\right) = \operatorname{predictedDegree}\left(K, L, a\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.result` (`✓ std3`). ∎
 
@@ -26,4 +70,14 @@ The 83rd difference of a polynomial of degree at most 82 vanishes. The witness t
 
 ## References
 
+- Truth anchor: `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.claim`
+- Truth anchor: `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.determinantPolynomial`
+- Truth anchor: `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.paperMatrix`
+- Truth anchor: `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.paperMatrix`
+- Truth anchor: `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.predictedDegree`
 - Truth anchor: `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.result`
+- Dependency: [D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Factors0To17](Factors0To17.md)
+- Dependency: [D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Factors18To35](Factors18To35.md)
+- Dependency: [D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Factors36To53](Factors36To53.md)
+- Dependency: [D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Factors54To71](Factors54To71.md)
+- Dependency: [D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Factors72To83](Factors72To83.md)
