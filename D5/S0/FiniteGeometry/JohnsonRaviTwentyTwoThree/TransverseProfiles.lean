@@ -22,15 +22,17 @@ open scoped BigOperators
 
 theorem cube_upper (s : ℕ) (hs : s = 21 ∨ s = 23) (D C : Finset Cube) (hD : D.card = s) :
     shiftTripleCount D C + deficit s (C.card : ZMod 27) ≤ s * C.card := by
-  have hC : C.card < 28 := (C.card_le_univ.trans_eq card_cube).trans_lt (by decide)
-  have hOcc (m : Fin 28) : m.val ^ 2 + deficit s (m.val : ZMod 27) =
-      s * m.val + (27 - s) * omittedMin m.val := by
-    rcases hs with rfl | rfl <;> decide +kernel +revert
-  specialize hOcc ⟨C.card, hC⟩
-  dsimp only at hOcc
-  have h := cube_omitted_upper D C
-  rw [hD] at h
-  omega
+  rcases hs with rfl | rfl
+  · exact TwentyOne.cube_upper D C hD
+  · have hC : C.card < 28 := (C.card_le_univ.trans_eq card_cube).trans_lt (by decide)
+    have hOcc (m : Fin 28) : m.val ^ 2 + deficit 23 (m.val : ZMod 27) =
+        23 * m.val + (27 - 23) * omittedMin m.val := by
+      decide +kernel +revert
+    specialize hOcc ⟨C.card, hC⟩
+    dsimp only at hOcc
+    have h := cube_omitted_upper D C
+    rw [hD] at h
+    omega
 
 /-- The complete upper bound holds whenever the chosen shifts span at most three dimensions. -/
 private theorem upper_rank_three {n : ℕ} (A B : Finset (Ambient n)) (hA : A.card = 23)
