@@ -1,8 +1,0 @@
-#!/usr/bin/env python3
-import json, os, subprocess, sys
-from pathlib import Path
-if sys.argv[1:3] == ['tools/scripts/worktree/lean-cache-run.sh','--prebuilt'] and 'leanInspector/frozenDependencies' in sys.argv:
-    parent = subprocess.check_output(['ps','-p',str(os.getppid()),'-o','args='],text=True).strip()
-    with (Path(os.environ['FROZEN_REPORT_CAPTURE'])/'measurement-callers.jsonl').open('a') as output:
-        output.write(json.dumps(parent)+'\n')
-os.execv('/bin/bash',['/bin/bash',*sys.argv[1:]])
