@@ -241,12 +241,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: 0a1252c1380549019ab0978450543dff49cf67c2
+          ref: dca028d47383d2a6a22ad0d5be1d3c0a262dd6a2
           fetch-depth: 2
           persist-credentials: false
       - name: Prepare the fixed host and pinned tools
         run: |
-          test "$(git rev-parse HEAD)" = 0a1252c1380549019ab0978450543dff49cf67c2
+          test "$(git rev-parse HEAD)" = dca028d47383d2a6a22ad0d5be1d3c0a262dd6a2
           python3 -c 'import sys; assert sys.version_info >= (3,12), sys.version'
           make install-tools
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -291,72 +291,80 @@ jobs:
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/compiled-candidate.toml" <<'PROFILE'
-          # Source eda398eeaa2c15765f0fb6bb33b3c0c9788699cb
+          # Source 7aa6017d8b5cdf48d9d69be940d43d85e2b95e91
           [tools."http:trureturing-compiled-dependencies"]
-          version = "0.1.0-alpha.2.pr.17"
+          version = "0.1.0-alpha.3.pr.17"
           bin = "trureturing-compiled-dependencies"
 
           [tools."http:trureturing-compiled-dependencies".platforms.linux-arm64]
-          url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.2.pr.17/trureturing-compiled-dependencies-linux-aarch64.tar.gz"
-          checksum = "sha256:6045626e1c08e5b70def1959d666a685637cbdfef587ae4d71924d22640681e2"
+          url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.3.pr.17/trureturing-compiled-dependencies-linux-aarch64.tar.gz"
+          checksum = "sha256:9b73bb49bcf30c15ba975ec9557d6e9824710ee4c2637bbc86096479a01c9700"
 
           [tools."http:trureturing-compiled-dependencies".platforms.linux-x64]
-          url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.2.pr.17/trureturing-compiled-dependencies-linux-x86_64.tar.gz"
-          checksum = "sha256:f4f2dee1cb02fb1b66045033e2f7cdb24b03724024084a04a3c11575b0442a67"
+          url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.3.pr.17/trureturing-compiled-dependencies-linux-x86_64.tar.gz"
+          checksum = "sha256:bfba7f855426850533bcf48b8f0d98680b858ac37cb96cd9285b34c3570c9ebe"
 
           [tools."http:trureturing-compiled-dependencies".platforms.macos-arm64]
-          url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.2.pr.17/trureturing-compiled-dependencies-macos-aarch64.tar.gz"
-          checksum = "sha256:1ff19b0d23892bb972e53ae063ab15d260a0b19074325021583a8e8b69b151a7"
+          url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.3.pr.17/trureturing-compiled-dependencies-macos-aarch64.tar.gz"
+          checksum = "sha256:54dca93b4d90eff47afdb6f831db6acc06aa307a99b36e7c618406fe9c2d6b11"
           PROFILE
           python3 -I -B <<'PYTHON'
-          import json, os, subprocess, tempfile
           from pathlib import Path
+          import json, os, subprocess, hashlib
 
-          root=Path.cwd()
-          module='D5.S3.Topology.QuantitativeFillings.ChamberConeRepair'
-          target=module+'.exists_weighted_common_potential'
-          revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
-          assert revision=='0a1252c1380549019ab0978450543dff49cf67c2'
-          profile=Path('.config/mise/conf.d/compiled-dependencies.toml')
-          original=profile.read_bytes()
-          config=Path(os.environ['RUNNER_TEMP'])/'compiled-candidate.toml'
-          candidate=config.read_bytes()
-          area=Path(os.environ['RUNNER_TEMP'])/'compiled-acquisition'
+          root = Path.cwd()
+          module = 'D5.S3.Topology.QuantitativeFillings.ChamberConeRepair'
+          target = module + '.exists_weighted_common_potential'
+          revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert revision == 'dca028d47383d2a6a22ad0d5be1d3c0a262dd6a2'
+          profile = Path('.config/mise/conf.d/compiled-dependencies.toml')
+          original = profile.read_bytes()
+          candidate = (Path(os.environ['RUNNER_TEMP'])/'compiled-candidate.toml').read_bytes()
+          assert b'0.1.0-alpha.2.pr.17' in original and b'0.1.0-alpha.3.pr.17' in candidate
+          area = Path(os.environ['RUNNER_TEMP'])/'compiled-acquisition'
           area.mkdir()
-          stamp=root/'.lake/.stratalint-lean-cache-stamp.json'
-          reader=root/'.lake/build/lean-inspector/producer/bin/dependencyReadout'
-          def query(label, complete, targets, expect_rc, status, *, no_build=False):
-              args=['mise','exec','http:trureturing-compiled-dependencies','--','trureturing-compiled-dependencies',str(root)]
-              if no_build: args.append('--no-build')
-              request=dict(revision=revision,domain=dict(modules=[module],complete=complete),targets=targets)
-              with (area/(label+'.stderr')).open('wb') as err:
-                  p=subprocess.run(args,input=json.dumps(request).encode(),stdout=subprocess.PIPE,stderr=err)
-              (area/(label+'.json')).write_bytes(p.stdout)
-              data=json.loads(p.stdout)
-              acq=data['acquisition']
-              print(label,'rc',p.returncode,'stamp',stamp.is_file(),'reader',reader.is_file(),'acquisition',acq,'gaps',data['gaps'],'rows',len(data.get('declarations',[])),flush=True)
-              assert p.returncode==expect_rc and acq['status']==status
-              return data
-          # Reproduce the documented ordinary successful build without a restored project cache receipt.
-          if stamp.exists(): stamp.rename(area/'dependency-layer-cache-stamp.json')
-          for name,contents in [('original',original),('candidate',candidate),('rollback',original)]:
+          stamp = root/'.lake/.stratalint-lean-cache-stamp.json'
+          reader = root/'.lake/build/lean-inspector/producer/bin/dependencyReadout'
+          if stamp.exists():
+              stamp.rename(area/'dependency-layer-cache-stamp.json')
+
+          previous = {}
+          for name, contents in [('original', original), ('candidate', candidate), ('rollback', original)]:
               profile.write_bytes(contents)
-              fixed=name=='candidate'
-              result=query(name+'-partial',False,[target],2,'built' if fixed else 'missing_artifacts')
-              assert result['queries'][0]['external_value_user_count'] is None
-              assert result['acquisition']['build_exit']==0 and reader.is_file() and not stamp.exists()
-              if fixed:
-                  assert result['acquisition']['reader_exit']==0
-                  assert result['declarations'] and any(d['name']==target for d in result['declarations'])
-                  data=query(name+'-finite-domain',True,[target],0,'built')
-                  assert data['complete'] is True and data['queries'][0]['external_value_user_count']==0
-                  unknown=query(name+'-unknown',True,[module+'.MissingFromCompiledEvidence'],2,'built')
-                  assert unknown['queries'][0]['external_value_user_count'] is None
-              else:
-                  assert 'reader_exit' not in result['acquisition']
-              skipped=query(name+'-no-build',True,[target],2,'missing_artifacts',no_build=True)
-              assert skipped['queries'][0]['external_value_user_count'] is None
-          print('COMPILED_ACQUISITION_COMPARISON_OK',flush=True)
+              for kind, complete, tgt, no_build, expect_rc, gaps in [
+                  ('partial', False, target, False, 2, ['USER_DOMAIN_INCOMPLETE']),
+                  ('finite-domain', True, target, False, 0, []),
+                  ('unknown', True, module + '.MissingFromCompiledEvidence', False, 2, ['UNKNOWN_DECLARATION']),
+                  ('no-build', True, target, True, 2, ['ACQUISITION_INCOMPLETE', 'MISSING_MODULE', 'UNKNOWN_DECLARATION']),
+              ]:
+                  label = name + '-' + kind
+                  args = ['mise', 'exec', 'http:trureturing-compiled-dependencies', '--', 'trureturing-compiled-dependencies', '.']
+                  if no_build:
+                      args.append('--no-build')
+                  request = dict(revision=revision, domain=dict(modules=[module], complete=complete), targets=[tgt])
+                  with (area/(label+'.stderr')).open('wb') as err:
+                      process = subprocess.run(args, input=json.dumps(request).encode(), stdout=subprocess.PIPE, stderr=err)
+                  (area/(label+'.json')).write_bytes(process.stdout)
+                  result = json.loads(process.stdout)
+                  acquisition = result['acquisition']
+                  q = result['queries'][0]
+                  gap_codes = [gap['code'] for gap in result['gaps']]
+                  print(label, 'rc', process.returncode, acquisition, 'gaps', gap_codes, 'declarations', len(result['declarations']), 'count', q['external_value_user_count'], 'sha256', hashlib.sha256(process.stdout).hexdigest(), flush=True)
+                  assert result['revision'] == revision and process.returncode == expect_rc and gap_codes == gaps
+                  assert result['complete'] == (kind == 'finite-domain')
+                  assert q['external_value_user_count'] == (0 if kind == 'finite-domain' else None)
+                  assert reader.is_file() and not stamp.exists()
+                  if no_build:
+                      assert acquisition['status'] == 'missing_artifacts' and 'reader_exit' not in acquisition and not result['declarations']
+                  else:
+                      assert acquisition['status'] == 'built' and acquisition['build_exit'] == 0 and acquisition['reader_exit'] == 0
+                      assert len(result['declarations']) == 121 and any(d['name'] == target for d in result['declarations'])
+                  if name == 'original':
+                      previous[kind] = process.stdout
+                  else:
+                      assert previous[kind] == process.stdout, label
+          assert profile.read_bytes() == original
+          print('COMPILED_ACQUISITION_COMPARISON_OK', flush=True)
           PYTHON
       - name: Preserve the exact compiler query results
         if: always()
