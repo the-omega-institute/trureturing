@@ -140,6 +140,18 @@ Lean statement: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative
 
 For any order isomorphism between finite linearly ordered sets, transporting the input before encoding gives the same pair as encoding before transporting both factors. Increasing relabeling preserves the numeric scan sequence and the cut depends only on the letter values. The inverse commutes with transport by the two inverse laws.
 
+**Theorem 1.12 (A natural family of bijections).**
+
+Lean statement: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.exists_natural_primitive_bijection`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.exists_natural_primitive_bijection` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+A single family assigns a bijection to every finite linearly ordered ground set. For every increasing bijection of ground sets and every primitive word, the family commutes with relabeling. The slot scan supplies the family and its inverse.
+
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.CayProduct`
@@ -149,6 +161,7 @@ For any order isomorphism between finite linearly ordered sets, transporting the
 - Truth anchor: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.PrimitiveWord`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.SurjWord`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.WordProduct`
+- Truth anchor: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.exists_natural_primitive_bijection`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.primEquivCayProduct`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.primEquivCayProduct_natural`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.transportPrim`
