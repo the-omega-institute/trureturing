@@ -4,7 +4,7 @@
 
 Original pure lifts fill the qutrit quotient four-plane.
 
-Under the lower-carrier classification of proper actual faces, the paper argument excludes homogeneous carrier dimension twenty-one under the original binary-face and distinguishability conditions. Original positive effects exclude the four-level branch. In the qutrit branch, the pure locus is compact and the last eight-dimensional case is excluded by the topology of support-maximizer fibres.
+Under the original binary-face and distinguishability conditions and the classification of proper actual faces through rank four, the paper arguments exclude homogeneous carrier dimensions twenty-one and twenty-two. The carrier-twenty-one qutrit case uses the topology of support-maximizer fibres. In carrier twenty-two a mixed rank-three limit forces a complex three-dimensional totally isotropic space for a Hermitian form of signature (2,2). Sphere-bundle obstructions close the remaining mixed-limit cases, and the compact arguments exclude both the qutrit and four-level branches.
 
 **Theorem 1.1 (The full support-one section).**
 

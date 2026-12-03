@@ -34,17 +34,17 @@ def Admissible (G : SimpleGraph V) (C : ℝ) : Prop :=
       Dist.dist (g a b * g b c) (g a c) ≤ 1) →
     ∃ p : V → H, ∀ a b, G.Adj a b → Dist.dist (g a b) ((p a)⁻¹ * p b) ≤ C
 
-private abbrev Generator (G T : SimpleGraph V) [LT V] :=
+abbrev Generator (G T : SimpleGraph V) [LT V] :=
   {e : V × V // e.1 < e.2 ∧ G.Adj e.1 e.2 ∧ ¬ T.Adj e.1 e.2}
 
-private noncomputable def freeGain [LinearOrder V] (G T : SimpleGraph V) (a b : V) :
+noncomputable def freeGain [LinearOrder V] (G T : SimpleGraph V) (a b : V) :
     FreeGroup (Generator G T) := by
   classical
   exact if h : a < b ∧ G.Adj a b ∧ ¬ T.Adj a b then FreeGroup.of ⟨(a,b),h⟩
     else if h : b < a ∧ G.Adj b a ∧ ¬ T.Adj b a then (FreeGroup.of ⟨(b,a),h⟩)⁻¹
     else 1
 
-private theorem freeGain_rev [LinearOrder V] (a b : V) :
+theorem freeGain_rev [LinearOrder V] (a b : V) :
     freeGain G T b a = (freeGain G T a b)⁻¹ := by
   classical
   by_cases hab : a < b ∧ G.Adj a b ∧ ¬ T.Adj a b
@@ -104,7 +104,7 @@ private theorem canonical_generates [Finite V] [LinearOrder V] (hG : G.IsChordal
     obtain ⟨n, hn⟩ := hy
     exact ⟨m+n, hm.mul hn⟩
 
-private theorem eval_freeGain [LinearOrder V] {H : Type*} [Group H]
+theorem eval_freeGain [LinearOrder V] {H : Type*} [Group H]
     (g : V → V → H) (hrev : ∀ a b, G.Adj a b → g b a = (g a b)⁻¹)
     (hzero : ∀ a b, T.Adj a b → g a b = 1) (a b : V) (h : G.Adj a b) :
     FreeGroup.lift (fun e : Generator G T => g e.val.1 e.val.2) (freeGain G T a b) = g a b := by
