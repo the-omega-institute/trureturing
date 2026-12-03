@@ -5,7 +5,6 @@
    anchors: [mathlib/module/Mathlib.LinearAlgebra.Lagrange]
    utility: none
    digest: Determine the leading noise amplification for shrinking anchored Nyman samples. -/
-
 import D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.LinearAlgebra.Matrix.Rank
@@ -694,10 +693,9 @@ theorem eventually_lower_of_bounded_polynomial (n : ℕ) (P : ℝ[X])
     (commonCoordinate_bound P i hdeg hlinear hbounded ht hz hinj))
 
 
-private def triplePositiveFactor (t z : ℝ) : ℝ :=
+def triplePositiveFactor (t z : ℝ) : ℝ :=
   (1 + Real.sqrt (1 - t * z)) / (2 * z ^ 2)
-
-private def tripleAnchorFactor (t z : ℝ) : ℝ :=
+def tripleAnchorFactor (t z : ℝ) : ℝ :=
   triplePositiveFactor t z - t / (4 * z)
 
 private lemma tripleAnchorFactor_eq {t z : ℝ} (hz : 0 < z) (h : t * z ≤ 1) :
@@ -801,7 +799,7 @@ private lemma triple_recoveredWeight {t x y : ℝ} (hx : 0 < x) (hxy : x < y)
       coeff_sub, coeff_C_mul, coeff_X_pow, coeff_one, coeff_X, p₁, p₂, u, v] <;>
     ring
 
-private def tripleScaledRecovery (t x y : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+def tripleScaledRecovery (t x y : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let a := (tripleAnchorFactor t x - tripleAnchorFactor t y) / (y - x)
   let b := tripleAnchorFactor t y
   let c := triplePositiveFactor t x / (y - x)
@@ -811,7 +809,6 @@ private def tripleScaledRecovery (t x y : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
     (8 - 2 * (t * y)) * a - 2 * t * b,
       -(8 - 2 * (t * y)) * c, (8 - 2 * (t * x)) * d;
     -(8 / 3) * a, (8 / 3) * c, -(8 / 3) * d]
-
 private lemma tripleScaledRecovery_eq {t x y : ℝ} (hx : 0 < x) (hxy : x < y) :
     Real.pi • recoveryMatrix (![x, y] : Fin 2 → ℝ) t = tripleScaledRecovery t x y := by
   have hm₁ : moment 1 = Real.pi := by simp [moment]
@@ -865,11 +862,10 @@ private lemma tripleAnchorFactor_bounds {t x y : ℝ}
   change (2 * b * (y - x)) * x ^ 2 ≤ (a - b) * x ^ 2
   nlinarith only [hab, hmul]
 
-private lemma tripleScaledRecovery_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+lemma tripleScaledRecovery_middle {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
-    ‖tripleScaledRecovery t x y‖ =
-      (8 - 2 * (t * y)) * (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (y - x)) +
-        (-2 * t + t ^ 2 * (x + y) / 2) / (x * y) := by
+    let A := fun i : Fin 3 => tripleScaledRecovery t x y i
+    (∀ i j : Fin 3, ‖A i j‖₊ ≤ ‖A 1 j‖₊) ∧ 0 ≤ A 1 0 := by
   let a := (tripleAnchorFactor t x - tripleAnchorFactor t y) / (y - x)
   let b := tripleAnchorFactor t y
   let c := triplePositiveFactor t x / (y - x)
@@ -944,6 +940,14 @@ private lemma tripleScaledRecovery_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 
       simpa only [neg_mul, abs_neg] using hcy.2
     · change |-(8 / 3) * d| ≤ |(8 - 2 * (t * x)) * d|
       simpa only [neg_mul, abs_neg] using hdx.2
+  exact ⟨hdom, hmid₀⟩
+private lemma tripleScaledRecovery_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+    (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
+    ‖tripleScaledRecovery t x y‖ =
+      (8 - 2 * (t * y)) * (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (y - x)) +
+        (-2 * t + t ^ 2 * (x + y) / 2) / (x * y) := by
+  let A := tripleScaledRecovery t x y
+  obtain ⟨hdom, hmid₀⟩ := tripleScaledRecovery_middle ht hx hxy hy
   have hsup : Finset.univ.sup (fun i : Fin 3 => ∑ j : Fin 3, ‖A i j‖₊) =
       ∑ j : Fin 3, ‖A 1 j‖₊ :=
     le_antisymm (Finset.sup_le fun i _ => Finset.sum_le_sum fun j _ => hdom i j)
@@ -951,20 +955,22 @@ private lemma tripleScaledRecovery_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 
   change ‖A‖ = _
   rw [Matrix.linfty_opNorm_def, hsup]
   simp only [Fin.sum_univ_three]
-  change |mid| + |-(8 - 2 * (t * y)) * c| + |(8 - 2 * (t * x)) * d| = _
-  rw [abs_of_nonneg hmid₀, neg_mul, abs_neg,
-    abs_of_nonneg (mul_nonneg (by linarith only [hty₁]) hc),
-    abs_of_nonneg (mul_nonneg (by linarith only [htx₁]) hd)]
-  dsimp [mid, a, b, c, d, tripleAnchorFactor, triplePositiveFactor]
-  field_simp [hx.ne', hy₀.ne', (sub_pos.mpr hxy).ne']
+  have hty : t * y ≤ 1 := (mul_le_mul_of_nonneg_right ht.2 (hx.trans hxy).le).trans (by simpa using hy)
+  have htx := (mul_le_mul_of_nonneg_left hxy.le ht.1.le).trans hty
+  have hpos (r : ℝ) : 0 ≤ triplePositiveFactor t r / (y - x) := by unfold triplePositiveFactor; positivity
+  change ‖A 1 0‖ + ‖(-(8 - 2 * (t * y))) * (triplePositiveFactor t x / (y - x))‖ +
+    ‖(8 - 2 * (t * x)) * (triplePositiveFactor t y / (y - x))‖ = _
+  rw [Real.norm_of_nonneg hmid₀, neg_mul, norm_neg, Real.norm_of_nonneg (mul_nonneg (by linarith) (hpos x)),
+    Real.norm_of_nonneg (mul_nonneg (by linarith) (hpos y))]
+  dsimp [A, tripleScaledRecovery, tripleAnchorFactor, triplePositiveFactor]
+  field_simp [hx.ne', (hx.trans hxy).ne', (sub_pos.mpr hxy).ne']
   ring
 
-/-- At three supported multiplicities the scaled inverse norm has an explicit row sum. -/
-theorem three_anchored_inverse_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+lemma tripleScaledRecovery_eq_scaled_inv {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
-    Real.pi * (t ^ 3 * ‖(samplingMatrix (![x, y] : Fin 2 → ℝ) t)⁻¹‖) =
-      (8 - 2 * (t * y)) * (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (y - x)) +
-        (-2 * t + t ^ 2 * (x + y) / 2) / (x * y) := by
+    (fun i : Fin 3 => tripleScaledRecovery t x y i) =
+      Real.pi • (t ^ 3 • (samplingMatrix (![x, y] : Fin 2 → ℝ) t)⁻¹) := by
+  change tripleScaledRecovery t x y = _
   let z : Fin 2 → ℝ := ![x, y]
   have hz (i : Fin 2) : z i ∈ Ioc (0 : ℝ) 1 := by
     fin_cases i
@@ -978,10 +984,17 @@ theorem three_anchored_inverse_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     · exact (hxy.ne h.symm).elim
     · rfl
   have he := recoveryMatrix_eq_scaled_inv hz hzinj ht
-  have hn := congrArg norm (tripleScaledRecovery_eq (t := t) hx hxy)
-  rw [show (![x, y] : Fin 2 → ℝ) = z from rfl, he,
-    norm_smul, norm_smul, Real.norm_of_nonneg Real.pi_pos.le,
-    Real.norm_of_nonneg (pow_nonneg ht.1.le _), tripleScaledRecovery_norm ht hx hxy hy] at hn
-  exact hn
+  rw [← tripleScaledRecovery_eq hx hxy, show (![x, y] : Fin 2 → ℝ) = z from rfl, he]
 
+/-- At three supported multiplicities the scaled inverse norm has an explicit row sum. -/
+theorem three_anchored_inverse_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+    (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
+    Real.pi * (t ^ 3 * ‖(samplingMatrix (![x, y] : Fin 2 → ℝ) t)⁻¹‖) =
+      (8 - 2 * (t * y)) * (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (y - x)) +
+        (-2 * t + t ^ 2 * (x + y) / 2) / (x * y) := by
+  have he : tripleScaledRecovery t x y = Real.pi • (t ^ 3 • (samplingMatrix ![x, y] t)⁻¹) :=
+    tripleScaledRecovery_eq_scaled_inv ht hx hxy hy
+  have h := congrArg norm he
+  simpa only [tripleScaledRecovery_norm ht hx hxy hy, norm_smul, Real.norm_of_nonneg Real.pi_pos.le,
+    Real.norm_of_nonneg (pow_nonneg ht.1.le 3)] using h.symm
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
