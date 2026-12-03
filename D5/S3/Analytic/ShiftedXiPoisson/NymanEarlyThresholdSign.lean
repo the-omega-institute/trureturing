@@ -419,4 +419,171 @@ private theorem residualOf_invSq (B : Finset ℝ) (hB : ∀ b ∈ B, 0 < b)
       field_simp [hQ]
       ring
 
+open NymanPrescribedUpperBlock (residual_smooth)
+
+private def polePart (B : Finset ℝ) (x : ℝ) : ℝ :=
+  ((Lagrange.nodal B id).eval 0)⁻¹ *
+    (4 * (x⁻¹)^2 + (4 * (∑ b ∈ B, b⁻¹) - 2) * x⁻¹)
+
+private def integralPart (B : Finset ℝ) (n : ℕ) (x : ℝ) : ℝ :=
+  (4 / Real.pi) * ∫ u in Ioi (0 : ℝ), blockKernel B n x u
+
+private theorem residual_split (B : Finset ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1)
+    (hB : ∀ b ∈ B, x < b ∧ b ≤ 1) :
+    NymanPrescribedUpperBlock.residual B x = polePart B x - integralPart B 0 x := by
+  have hP (b : ℝ) (hb : b ∈ B) : 0 < b := hx.1.trans (hB b hb).1
+  have hxB : x ∉ B := fun h => (hB x h).1.false
+  change residualOf B PositiveMultiplicitySamples.kernel x = _
+  unfold PositiveMultiplicitySamples.kernel
+  rw [residualOf_sub, residualOf_sub, residualOf_smul, residualOf_smul,
+    residualOf_invSq B hP hx.1 hxB, residualOf_inv B hP hx.1 hxB,
+    NymanOddGridAsymptotic.term_zero_two,
+    residualOf_rootSq B (fun b hb => ⟨hP b hb, (hB b hb).2⟩) hx hxB]
+  unfold polePart integralPart
+  ring
+
+private theorem derivative_of_polePart (B : Finset ℝ) (n : ℕ) {x : ℝ} (hx : x ∈ Ioo 0 1) :
+    iteratedDeriv n (polePart B) x =
+      ((Lagrange.nodal B id).eval 0)⁻¹ * (-1 : ℝ)^n *
+        ((n.factorial : ℝ) * (x⁻¹)^(n+1) *
+          (4 * (((n : ℝ) + 1) * x⁻¹ + ∑ b ∈ B, b⁻¹) - 2)) := by
+  let S : ℝ := ∑ b ∈ B, b⁻¹
+  have hP : polePart B = fun y => ((Lagrange.nodal B id).eval 0)⁻¹ *
+      (PositiveMultiplicitySamples.kernel y + PositiveMultiplicitySamples.term 0 2 y +
+        (4*S) * y⁻¹) := by
+    funext y
+    unfold polePart PositiveMultiplicitySamples.kernel
+    dsimp [S]
+    ring
+  have hInv : ContDiffAt ℝ (n : WithTop ℕ∞) (fun y : ℝ => y⁻¹) x :=
+    contDiffAt_id.inv hx.1.ne'
+  have hs : ContDiffAt ℝ (n : WithTop ℕ∞) (fun y : ℝ => Real.sqrt (1-y)) x :=
+    (contDiffAt_const.sub contDiffAt_id).sqrt (sub_ne_zero.mpr hx.2.ne')
+  have hTerm : ContDiffAt ℝ (n : WithTop ℕ∞) (PositiveMultiplicitySamples.term 0 2) x := by
+    rw [NymanOddGridAsymptotic.term_zero_two]
+    exact ((contDiffAt_const.add hs).inv (by positivity)).pow 2
+  have hH : ContDiffAt ℝ (n : WithTop ℕ∞) PositiveMultiplicitySamples.kernel x :=
+    PositiveMultiplicitySamples.contDiffAt_kernel hx
+  have hInv' : iteratedDeriv n (fun y : ℝ => y⁻¹) x =
+      (-1 : ℝ)^n * n.factorial * x^(-1-(n : ℤ)) := by
+    simpa only [iteratedDerivWithin_univ, one_div, one_mul] using
+      (iteratedDerivWithin_one_div (𝕜 := ℝ) n isOpen_univ) (mem_univ x)
+  rw [hP, iteratedDeriv_const_mul_field, iteratedDeriv_fun_add (hH.add hTerm)
+      (contDiffAt_const.mul hInv), iteratedDeriv_fun_add hH hTerm,
+    iteratedDeriv_const_mul_field, PositiveMultiplicitySamples.iteratedDeriv_kernel n hx, hInv',
+    show (-1-(n : ℤ)) = -((n+1 : ℕ) : ℤ) by push_cast; omega,
+    show (-2-(n : ℤ)) = -((n+2 : ℕ) : ℤ) by push_cast; omega,
+    zpow_neg, zpow_neg, zpow_natCast, zpow_natCast]
+  simp only [← inv_pow]
+  rw [show n+2 = (n+1)+1 by omega, pow_succ (x⁻¹) (n+1)]
+  have hinv : x * x⁻¹ = 1 := mul_inv_cancel₀ hx.1.ne'
+  dsimp [S]
+  linear_combination -2 * ((Lagrange.nodal B id).eval 0)⁻¹ * (-1:ℝ)^n *
+    (n.factorial : ℝ) * (x⁻¹)^(n+1) * hinv
+
+private def poleProduct (B : Finset ℝ) (n : ℕ) (x : ℝ) : ℝ :=
+  (∏ b ∈ B, b⁻¹) * (x⁻¹)^(n+1)
+
+private def poleFactor (B : Finset ℝ) (n : ℕ) (x : ℝ) : ℝ :=
+  4 * (((n : ℝ) + 1) * x⁻¹ + ∑ b ∈ B, b⁻¹) - 2
+
+private theorem even_residual_derivative (B : Finset ℝ) (n : ℕ) {x : ℝ} (hx : x ∈ Ioo 0 1)
+    (hB : ∀ b ∈ B, x < b ∧ b ≤ 1) (heven : Even (B.card + n)) :
+    iteratedDeriv n (NymanPrescribedUpperBlock.residual B) x =
+      (n.factorial : ℝ) * (poleProduct B n x * poleFactor B n x - integralPart B n x) := by
+  have hnear : ∀ᶠ y in 𝓝 x, y ∈ Ioo (0 : ℝ) 1 ∧ ∀ b ∈ B, y < b ∧ b ≤ 1 := by
+    have hIoo : ∀ᶠ y in 𝓝 x, y ∈ Ioo (0 : ℝ) 1 := Ioo_mem_nhds hx.1 hx.2
+    refine hIoo.and ((eventually_all_finset B).2 (fun b hb => ?_))
+    have hbNear : ∀ᶠ y in 𝓝 x, y < b := Iio_mem_nhds (hB b hb).1
+    exact hbNear.mono (fun _ hy => ⟨hy, (hB b hb).2⟩)
+  have heq : NymanPrescribedUpperBlock.residual B =ᶠ[𝓝 x] fun y => polePart B y - integralPart B 0 y := by
+    filter_upwards [hnear] with y hy using residual_split B hy.1 hy.2
+  have hInv : ContDiffAt ℝ (n : WithTop ℕ∞) (fun y : ℝ => y⁻¹) x :=
+    contDiffAt_id.inv hx.1.ne'
+  have hP : ContDiffAt ℝ (n : WithTop ℕ∞) (polePart B) x :=
+    contDiffAt_const.mul ((contDiffAt_const.mul (hInv.pow 2)).add (contDiffAt_const.mul hInv))
+  have hR : ContDiffAt ℝ (n : WithTop ℕ∞) (NymanPrescribedUpperBlock.residual B) x :=
+    residual_smooth (fun b hb => (hB b hb).1) hx le_rfl
+  have heq' : integralPart B 0 =ᶠ[𝓝 x] fun y => polePart B y - NymanPrescribedUpperBlock.residual B y := by
+    filter_upwards [heq] with y hy
+    change NymanPrescribedUpperBlock.residual B y = polePart B y - integralPart B 0 y at hy
+    change integralPart B 0 y = polePart B y - NymanPrescribedUpperBlock.residual B y
+    linarith
+  have hI := (hP.sub hR).congr_of_eventuallyEq heq'
+  have hD : iteratedDeriv n (integralPart B 0) x = (n.factorial : ℝ) * integralPart B n x := by
+    unfold integralPart
+    rw [iteratedDeriv_const_mul_field, iteratedDeriv_blockKernel_integral B
+      (fun b hb => (hB b hb).2) n hx.2]
+    ring
+  have hQ : ((Lagrange.nodal B id).eval 0)⁻¹ =
+      (-1 : ℝ)^B.card * ∏ b ∈ B, b⁻¹ := by
+    simp only [Lagrange.eval_nodal, id_eq, zero_sub]
+    rw [← Finset.prod_inv_distrib]
+    simp only [inv_neg]
+    have hprod : (∏ b ∈ B, -b⁻¹) = ∏ b ∈ B, (-1 : ℝ) * b⁻¹ :=
+      Finset.prod_congr rfl (fun b _ => (neg_one_mul _).symm)
+    rw [hprod, Finset.prod_mul_distrib, Finset.prod_const]
+  rw [heq.iteratedDeriv_eq n, iteratedDeriv_fun_sub hP hI, hD, derivative_of_polePart B n hx,
+    hQ, mul_right_comm ((-1 : ℝ)^B.card), ← pow_add, heven.neg_one_pow, one_mul]
+  unfold poleProduct poleFactor
+  ring
+
+private theorem integral_order_increment (B : Finset ℝ) (hB : ∀ b ∈ B, b ≤ 1)
+    (n : ℕ) {x : ℝ} (hx : x ∈ Ioc 0 (1 / 2 : ℝ)) :
+    integralPart B (n+2) x ≤ (x⁻¹)^2 * integralPart B n x := by
+  have hx1 : x < 1 := hx.2.trans_lt (by norm_num)
+  have hMono : (∫ u in Ioi (0 : ℝ), blockKernel B (n+2) x u) ≤
+      ∫ u in Ioi (0 : ℝ), (x⁻¹)^2 * blockKernel B n x u := by
+    refine integral_mono_ae (integrable_blockKernel B hB (n+2) hx1)
+      ((integrable_blockKernel B hB n hx1).const_mul _) ?_
+    apply Eventually.of_forall
+    intro u
+    have hgap : x ≤ 1 + u ^ 2 - x := by linarith [hx.2, sq_nonneg u]
+    have hpos : 0 < 1 + u ^ 2 - x := hx.1.trans_le hgap
+    have hInv := inv_anti₀ hx.1 hgap
+    have hSq := pow_le_pow_left₀ (inv_nonneg.2 hpos.le) hInv 2
+    have hK : blockKernel B (n+2) x u =
+        blockKernel B n x u * ((1 + u^2-x)⁻¹)^2 := by
+      unfold blockKernel
+      rw [show n+2+1 = n+1+2 by omega, pow_add, mul_assoc]
+    change blockKernel B (n+2) x u ≤ (x⁻¹)^2 * blockKernel B n x u
+    rw [hK, mul_comm ((x⁻¹)^2)]
+    exact mul_le_mul_of_nonneg_left hSq
+      (mul_nonneg (blockWeight_nonneg B hB u) (by positivity))
+  rw [integral_const_mul] at hMono
+  unfold integralPart
+  rw [mul_left_comm ((x⁻¹)^2)]
+  exact mul_le_mul_of_nonneg_left hMono (by positivity)
+
+/-- At a fixed-block threshold through one half, the next even-order residual
+derivative is positive, including when the upper block contains depth one. -/
+theorem early_threshold_derivative_pos (B : Finset ℝ) (k : ℕ) {z : ℝ}
+    (hz : z ∈ Ioc 0 (1/2 : ℝ)) (hB : ∀ b ∈ B, z < b ∧ b ≤ 1)
+    (heven : Even (B.card + k)) (hzero : iteratedDeriv k (NymanPrescribedUpperBlock.residual B) z = 0) :
+    0 < iteratedDeriv (k+2) (NymanPrescribedUpperBlock.residual B) z := by
+  have hz' : z ∈ Ioo (0 : ℝ) 1 := ⟨hz.1, hz.2.trans_lt (by norm_num)⟩
+  have heven' : Even (B.card + (k+2)) := by
+    rw [← Nat.add_assoc]
+    exact heven.add ⟨1, rfl⟩
+  have hP : 0 < poleProduct B k z :=
+    mul_pos (Finset.prod_pos fun b hb => inv_pos.mpr (hz.1.trans (hB b hb).1))
+      (pow_pos (inv_pos.mpr hz.1) _)
+  have hfac : 0 < (k.factorial : ℝ) := by positivity
+  rw [even_residual_derivative B k hz' hB heven] at hzero
+  have hEq : poleProduct B k z * poleFactor B k z = integralPart B k z := by
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_left hfac.ne')
+  have hR : poleProduct B (k+2) z * poleFactor B (k+2) z =
+      (z⁻¹)^2 * (poleProduct B k z * poleFactor B k z) +
+        (z⁻¹)^2 * poleProduct B k z * (8 * z⁻¹) := by
+    unfold poleProduct poleFactor
+    rw [show k+2+1 = k+1+2 by omega, pow_add]
+    push_cast
+    ring
+  have hI := integral_order_increment B (fun b hb => (hB b hb).2) k hz
+  rw [even_residual_derivative B (k+2) hz' hB heven', hR, hEq]
+  refine mul_pos (by positivity) ?_
+  have hzinv : 0 < z⁻¹ := inv_pos.mpr hz.1
+  have hpos : 0 < (z⁻¹)^2 * poleProduct B k z * (8 * z⁻¹) := by positivity
+  linarith
+
 end D5.S3.Analytic.ShiftedXiPoisson.NymanEarlyThresholdSign
