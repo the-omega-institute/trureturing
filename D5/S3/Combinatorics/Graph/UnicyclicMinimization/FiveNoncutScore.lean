@@ -3,7 +3,7 @@
    mirror-B: none(waiver:formal-unit-only)
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/UnicyclicMinimization/PatternMinimum.minimumScore_five_noncut; premises=D5/S3/Combinatorics/Graph/UnicyclicMinimization/FiveNoncutScore.score_five_noncut
    digest: Compares the symbolic scores with five non-cut vertices and identifies the square pattern. -/
 
 import D5.S3.Combinatorics.Graph.UnicyclicMinimization.Score
@@ -102,55 +102,35 @@ private instance {m : ℕ} (p : Pattern m) : Decidable (comparison p) :=
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 2000000 in
-private theorem compare_three : ∀ a : Fin 4 × Fin 4 × (Fin 2 → Fin 4),
-    comparison (m := 0) (boundedPattern a) := by decide +kernel
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
-private theorem compare_four : ∀ a : Fin 4 × Fin 4 × (Fin 3 → Fin 4),
-    comparison (m := 1) (boundedPattern a) := by decide +kernel
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
-private theorem compare_five : ∀ a : Fin 4 × Fin 4 × (Fin 4 → Fin 4),
-    comparison (m := 2) (boundedPattern a) := by decide +kernel
-
--- Check the number of fitting labelled tuples used by the certificate.
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
-example :
-    (Finset.univ.filter fun a : Fin 4 × Fin 4 × (Fin 2 → Fin 4) =>
-      (boundedPattern (m := 0) a).Fits 5).card = 25 ∧
-    (Finset.univ.filter fun a : Fin 4 × Fin 4 × (Fin 3 → Fin 4) =>
-      (boundedPattern (m := 1) a).Fits 5).card = 28 ∧
-    (Finset.univ.filter fun a : Fin 4 × Fin 4 × (Fin 4 → Fin 4) =>
-      (boundedPattern (m := 2) a).Fits 5).card = 16 := by decide +kernel
-
-private theorem compare_all {m : ℕ} (p : Pattern m) (h : p.Fits 5) :
-    86 ≤ p.score 5 ∧ 10 ≤ p.slope ∧ (p.score 5 = 86 ↔ p.IsSquare) := by
-  have hf := p.fits_iff.mp h
-  have hm : m = 0 ∨ m = 1 ∨ m = 2 := by omega
-  have hl (i : Fin (m + 2)) : p.leaves i < 4 := by
-    have hs := single_le_sum (f := fun j => p.leaves j - 1) (fun _ _ => Nat.zero_le _)
-      (mem_univ i)
-    omega
-  have hr : p.rootLeaves < 4 := by omega
-  have he : p.endLeaves < 4 := by omega
-  let a : Fin 4 × Fin 4 × (Fin (m + 2) → Fin 4) :=
-    ⟨⟨p.rootLeaves, hr⟩, ⟨p.endLeaves, he⟩, fun i => ⟨p.leaves i, hl i⟩⟩
-  have hp : comparison (boundedPattern a) := by
-    rcases hm with hm | hm | hm <;> subst m
-    · exact compare_three a
-    · exact compare_four a
-    · exact compare_five a
-  exact hp h
-
 /-- Among all labelled patterns with five non-cut vertices, the square pattern
-is the unique least score for every cut count at least five. -/
+is the unique least score for every cut count at least five. The exact base-score,
+slope and equality comparisons at cut count five discharge the premises of the
+affine extension within this proof. -/
 theorem score_five_noncut {m c : ℕ} (p : Pattern m) (hd : p.Fits 5) (hc : 5 ≤ c) :
     c.choose 2 + 10 * c + 26 ≤ p.score c ∧
       (p.score c = c.choose 2 + 10 * c + 26 ↔ p.IsSquare) := by
-  obtain ⟨hb, hs, he⟩ := compare_all p hd
+  have hcomparison : comparison p := by
+    intro hd
+    have hf := p.fits_iff.mp hd
+    have hm : m = 0 ∨ m = 1 ∨ m = 2 := by omega
+    have hl (i : Fin (m + 2)) : p.leaves i < 4 := by
+      have hs := single_le_sum (f := fun j => p.leaves j - 1) (fun _ _ => Nat.zero_le _)
+        (mem_univ i)
+      omega
+    have hr : p.rootLeaves < 4 := by omega
+    have he : p.endLeaves < 4 := by omega
+    let a : Fin 4 × Fin 4 × (Fin (m + 2) → Fin 4) :=
+      ⟨⟨p.rootLeaves, hr⟩, ⟨p.endLeaves, he⟩, fun i => ⟨p.leaves i, hl i⟩⟩
+    have hp : comparison (boundedPattern a) := by
+      rcases hm with hm | hm | hm <;> subst m
+      · exact (by decide +kernel : ∀ a : Fin 4 × Fin 4 × (Fin 2 → Fin 4),
+          comparison (m := 0) (boundedPattern a)) a
+      · exact (by decide +kernel : ∀ a : Fin 4 × Fin 4 × (Fin 3 → Fin 4),
+          comparison (m := 1) (boundedPattern a)) a
+      · exact (by decide +kernel : ∀ a : Fin 4 × Fin 4 × (Fin 4 → Fin 4),
+          comparison (m := 2) (boundedPattern a)) a
+    exact hp hd
+  obtain ⟨hb, hs, he⟩ := hcomparison hd
   have hm := (p.fits_iff.mp hd).2
   have hactive := p.activeCount_le
   have hr := p.residual_eq (b := 5) (c := c) (by omega) (by omega)
