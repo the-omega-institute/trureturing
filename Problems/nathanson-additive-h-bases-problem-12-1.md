@@ -25,8 +25,23 @@ whether a negative generator can yield a strict gain. [Part (2) issue](https://g
 
 ## Gap
 
-The checked source and repository searches surfaced no earlier refutation of
-part (1). Van Doorn, Monticone, and Nathanson compare the two maxima for
+Ronald Alter and Jeffrey A. Barnett reproduce Henrici's eleven-element signed
+basis on printed page 209. Its pair sums cover every integer from 0 to 48,
+and 49 is absent. In particular, 0 is the sum of -1 and 1. Table 1 gives
+the nonnegative endpoint 46 for ten positive denominations and at most two
+stamps. Adjoining 0 converts that convention to eleven nonnegative generators
+and exactly two summands. Conversely a nonnegative basis covering 0 must
+contain 0. These data already imply the universal weak inequality is false.
+[Alter and Barnett, Table 1 and the following paragraph](https://notatt.com/postage-stamps.pdf#page=4)
+
+This certificate treats the separate four-generator instance supplied by the
+requester in [the preregistration](https://github.com/the-omega-institute/trureturing/issues/37961).
+Table 1 also gives the positive value 89 at eight stamps and three denominations.
+Challis lists the attaining denominations 1, 9 and 14, and describes the
+two-denomination range used in the cutoff. [Challis, Table 700](https://arxiv.org/pdf/1311.1024#page=189) ·
+[Two-denomination range](https://arxiv.org/pdf/1311.1024#page=115)
+
+Van Doorn, Monticone, and Nathanson compare the two maxima for
 three-element sets, indexed there by `k = 2`. Their weak inequality holds
 at that cardinality for every positive `h`. [Citing paper, §1 and Theorems 4.1–5.1](https://arxiv.org/pdf/2610.19470v2#page=2)
 
@@ -60,5 +75,7 @@ The universal weak inequality in Problem 12(1) is refuted by the endpoints
 
 ## ASSUMED-UNVERIFIED
 
-The search recorded in #37961 covered the cited paper, repository records and
-the indexed citing paper. Historical priority remains unverified.
+The original registration records an earlier four-element candidate report.
+The primary evidence above establishes a prior published counterexample
+at a different cardinality. Priority of the particular four-element signed
+witness and the unpublished earlier report remain unverified.

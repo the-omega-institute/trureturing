@@ -7,6 +7,8 @@
    digest: Refutes Nathanson Problem 12(1) by comparing endpoints 99 and 89 at h=8 and k=4. -/
 
 import D5.S3.Arith.NathansonAdditiveHBasisRefutation
+import D5.S3.Arith.Additive.NathansonProblem15
+import Mathlib.Tactic.FinCases
 
 open scoped Pointwise
 
@@ -72,20 +74,34 @@ private theorem four_set_shape {B : Finset ℕ} (hcard : B.card = 4)
 /-- Counts of the three nonzero generators, with the remaining summands equal to zero. -/
 private theorem counts_of_mem {h x b c : ℕ} (hx : x ∈ h • ({0, 1, b, c} : Finset ℕ)) :
     ∃ p q r : ℕ, p + q + r ≤ h ∧ x = p + q * b + r * c := by
-  induction h generalizing x with
-  | zero =>
-    have : x = 0 := by simpa using hx
-    exact ⟨0, 0, 0, by simp [this]⟩
-  | succ h ih =>
-    rw [succ_nsmul, Finset.mem_add] at hx
-    obtain ⟨y, hy, d, hd, heq⟩ := hx
-    obtain ⟨p, q, r, hcount, hy'⟩ := ih hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hd
-    rcases hd with rfl | rfl | rfl | rfl
-    · exact ⟨p, q, r, by omega, by omega⟩
-    · exact ⟨p + 1, q, r, by omega, by omega⟩
-    · exact ⟨p, q + 1, r, by omega, by simp only [Nat.add_mul, Nat.one_mul]; omega⟩
-    · exact ⟨p, q, r + 1, by omega, by simp only [Nat.add_mul, Nat.one_mul]; omega⟩
+  classical
+  let g : Fin 4 → ℤ := ![0, 1, (b : ℤ), (c : ℤ)]
+  let A : Finset ℕ := {0, 1, b, c}
+  let f : ℕ →+ ℤ := Nat.castAddMonoidHom ℤ
+  have hrange : f '' (A : Set ℕ) = Set.range g := by
+    ext z
+    simp only [Set.mem_image, Finset.mem_coe, Set.mem_range]
+    constructor
+    · rintro ⟨y, hy, rfl⟩
+      simp only [A, Finset.mem_insert, Finset.mem_singleton] at hy
+      rcases hy with rfl | rfl | rfl | rfl
+      · exact ⟨0, rfl⟩
+      · exact ⟨1, rfl⟩
+      · exact ⟨2, rfl⟩
+      · exact ⟨3, rfl⟩
+    · rintro ⟨i, rfl⟩
+      fin_cases i <;> simp [A, g, f]
+  have hset : x ∈ h • (A : Set ℕ) := by
+    rw [← Finset.coe_nsmul]
+    exact hx
+  have hz : (x : ℤ) ∈ h • Set.range g := by
+    rw [← hrange, ← Set.image_nsmul]
+    exact ⟨x, hset, rfl⟩
+  obtain ⟨m, hm, hs⟩ := (D5.S3.Arith.NathansonProblem15.mem_nsmul_range_iff_counts g).mp hz
+  simp only [Fin.sum_univ_four] at hm hs
+  refine ⟨m 1, m 2, m 3, by omega, ?_⟩
+  simp [g] at hs
+  exact_mod_cast hs.symm
 
 private theorem count_eq_zero_of_lt {x d t : ℕ} (hxd : x < d) (ht : t * d ≤ x) :
     t = 0 := by
@@ -203,40 +219,23 @@ private theorem nonnegative_no_cover {B : Finset ℕ} (hcard : B.card = 4)
 
 private def signedBasis : Finset ℤ := {-4, 1, 13, 14}
 
-private theorem signed_generator (d : ℤ) :
-    d ∈ signedBasis ↔ ∃ a ∈ ({0, 5, 17, 18} : Finset ℕ), d = (a : ℤ) - 4 := by
-  simp only [signedBasis, Finset.mem_insert, Finset.mem_singleton]
-  constructor
-  · intro hd
-    rcases hd with rfl | rfl | rfl | rfl
-    · exact ⟨0, Or.inl rfl, by decide⟩
-    · exact ⟨5, Or.inr (Or.inl rfl), by decide⟩
-    · exact ⟨17, Or.inr (Or.inr (Or.inl rfl)), by decide⟩
-    · exact ⟨18, Or.inr (Or.inr (Or.inr rfl)), by decide⟩
-  · rintro ⟨a, ha, rfl⟩
-    rcases ha with rfl | rfl | rfl | rfl <;> decide
-
 private theorem signed_sum (h : ℕ) (x : ℤ) :
     x ∈ h • signedBasis ↔
       ∃ i ∈ h • ({0, 5, 17, 18} : Finset ℕ), x = (i : ℤ) - 4 * (h : ℤ) := by
-  induction h generalizing x with
-  | zero =>
-    simp
-  | succ h ih =>
-    constructor
-    · intro hx
-      rw [succ_nsmul, Finset.mem_add] at hx
-      obtain ⟨y, hy, d, hd, rfl⟩ := hx
-      obtain ⟨i, hi, rfl⟩ := (ih y).mp hy
-      obtain ⟨a, ha, rfl⟩ := (signed_generator d).mp hd
-      refine ⟨i + a, ?_, by push_cast; omega⟩
-      rw [succ_nsmul, Finset.mem_add]
-      exact ⟨i, hi, a, ha, rfl⟩
-    · rintro ⟨i, hi, rfl⟩
-      rw [succ_nsmul, Finset.mem_add] at hi ⊢
-      obtain ⟨j, hj, a, ha, rfl⟩ := hi
-      exact ⟨(j : ℤ) - 4 * (h : ℤ), (ih _).mpr ⟨j, hj, rfl⟩,
-        (a : ℤ) - 4, (signed_generator _).mpr ⟨a, ha, rfl⟩, by push_cast; omega⟩
+  classical
+  let B : Finset ℕ := {0, 5, 17, 18}
+  let f : ℕ →+ ℤ := Nat.castAddMonoidHom ℤ
+  have hA : signedBasis = B.image f + ({-4} : Finset ℤ) := by decide
+  rw [hA, nsmul_add, ← Finset.image_nsmul, Finset.nsmul_singleton,
+    Int.nsmul_eq_mul, Finset.mem_add]
+  constructor
+  · rintro ⟨y, hy, z, hz, heq⟩
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy
+    obtain rfl := Finset.mem_singleton.mp hz
+    exact ⟨i, hi, by change (i : ℤ) + (h : ℤ) * (-4) = x at heq; omega⟩
+  · rintro ⟨i, hi, rfl⟩
+    exact ⟨f i, Finset.mem_image.mpr ⟨i, hi, rfl⟩, _, Finset.mem_singleton_self _,
+      by change (i : ℤ) + (h : ℤ) * (-4) = (i : ℤ) - 4 * (h : ℤ); omega⟩
 
 section
 

@@ -29,6 +29,12 @@ internal sealed class NathansonAdditiveHBasisWeakRefutationDocument : IScribeDoc
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
+                        "The requester supplied this four-element signed set in issue 37961. "
+                        + "Alter and Barnett, p. 209, report an earlier eleven-element example of Henrici "
+                        + "whose pair sums reach 48, compared with 46 for nonnegative generators. "
+                        + "Their Table 1 also gives the nonnegative endpoint 89 here. "
+                        + "Challis, Table 700, lists the attaining denominations 1, 9 and 14.")),
+                    Paragraph(Text(
                         "At h = 8 and k = 4, A = {-4, 1, 13, 14} covers 0 through 99 and misses 100. "
                         + "Translating each generator by 4 translates the eightfold sumset by 32 and gives "
                         + "the nonnegative generators {0, 5, 17, 18}.")),
@@ -46,10 +52,7 @@ internal sealed class NathansonAdditiveHBasisWeakRefutationDocument : IScribeDoc
                         + "of summands. Kernel reduction checks that all 148 pairs inside the bound miss "
                         + "some integer at most 90. The set {0, 1, 9, 14} covers 0 through 89. "
                         + "The endpoints are therefore 99 and 89, giving the strict excess in part (1)."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("nathanson-additive-h-bases-problem-12-1"),
-                    ResolutionKind.Refuted)))));
+                DescribeRole.Theorem))));
 
     private static Formula ClaimFormula()
     {
