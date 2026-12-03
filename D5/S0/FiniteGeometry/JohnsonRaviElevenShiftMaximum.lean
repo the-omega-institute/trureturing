@@ -92,12 +92,12 @@ private theorem four_direction_slice_occupancy (a b c : Fin 28) :
 
 theorem card_cube : Fintype.card Cube = 27 := by decide
 
-private theorem card_eq_sum_cube_slices (C : Finset (Cube × F)) :
+theorem card_eq_sum_cube_slices (C : Finset (Cube × F)) :
     C.card = (slice C 0).card + (slice C 1).card + (slice C 2).card := by
   rw [card_eq_sum_productFibers (AddEquiv.refl (Cube × F)), ternary_sum]
   rfl
 
-private theorem horizontal_count_eq_sum_slices (C : Finset (Cube × F)) (a : Cube) :
+theorem horizontal_count_eq_sum_slices (C : Finset (Cube × F)) (a : Cube) :
     shiftCount C (a, 0) =
       shiftCount (slice C 0) a + shiftCount (slice C 1) a + shiftCount (slice C 2) a := by
   rw [shiftCount_eq_sum_productFibers (AddEquiv.refl (Cube × F)) C (a, 0) a rfl, ternary_sum]
