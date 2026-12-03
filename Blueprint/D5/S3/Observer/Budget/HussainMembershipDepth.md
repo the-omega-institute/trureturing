@@ -24,6 +24,10 @@ $$\neg\left(\begin{aligned}&\forall (A: \operatorname{Type}) [\operatorname{Fint
 
 *Proof.* Machine-checked in Lean as `D5/S3/Observer/Budget/HussainMembershipDepth.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hussain-2026-membership-depth-question-4` (refuted) by `D5/S3/Observer/Budget/HussainMembershipDepth.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hussain-2026-membership-depth-question-4","declaration_gid":"D5/S3/Observer/Budget/HussainMembershipDepth.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Shahid Hussain (2026). *Decision trees for subword-closed languages over arbitrary finite alphabets*. DOI: [10.48550/arXiv.2611.27454](https://doi.org/10.48550/arXiv.2611.27454). URL: <https://arxiv.org/abs/2611.27454v1>.
@@ -40,4 +44,3 @@ Against a deterministic tree, answer one on the first distinct coordinate querie
 
 - Truth anchor: `D5/S3/Observer/Budget/HussainMembershipDepth.claim`
 - Truth anchor: `D5/S3/Observer/Budget/HussainMembershipDepth.result`
-- Dependency: [D5/S3/Observer/Budget/HussainRecognitionDepth](HussainRecognitionDepth.md)

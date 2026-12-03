@@ -51,7 +51,10 @@ internal sealed class HussainMembershipDepthDocument : IScribeDocumentDefinition
                         + "in each pair and zero on the second, keeping repeated replies consistent. Until all four "
                         + "coordinates have been queried, the replies admit both an accepted and a rejected completion. "
                         + "Reading all four coordinates attains the lower bound."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hussain-2026-membership-depth-question-4"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula GroupedClaim()
     {
