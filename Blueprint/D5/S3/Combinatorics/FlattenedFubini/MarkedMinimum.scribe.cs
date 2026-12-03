@@ -14,7 +14,7 @@ internal sealed class MarkedMinimumDocument : IScribeDocumentDefinition
             Node("rankingCount_eq_available_transfer", "Exactly j ones and r runs",
                 "For positive n and j, either run comparison and either leader comparison, the cardinality of length-n competition rankings with j ones and exactly r runs equals the finite double sum. Sum over k from zero to n minus j and l from zero to k. The summand is the length-n, mark-j, run-r transfer on l+1 available labels multiplied by the binomial coefficient k choose l and the sign of k minus l. A path places one letter for every leader and one for every tail occurrence. Every occurrence of the minimum contributes one mark. Positive j retains that label while inclusion–exclusion forces the other k labels to occur."),
             Node("rankingCount_all_runs_eq_transfer", "Exactly j ones across all runs",
-                "For positive n and j under each of the four conventions, summing the fixed-run count over r from one to n counts all length-n competition rankings with j ones. The run count uniquely determines the summand of each ranking.")
+                "For positive n and j under each of the four conventions, summing the fixed-run count over r from one to n counts all length-n competition rankings with j ones. The run count uniquely determines the summand of each ranking. Both finite sums retain the positive minimum mark. For j greater than n the counted family is empty. The written solution also derives scalar specializations of the series.")
         ), []));
 
     private static DocumentBlock Node(string declaration, string title, string prose) =>

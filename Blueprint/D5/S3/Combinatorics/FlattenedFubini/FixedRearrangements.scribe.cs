@@ -15,8 +15,7 @@ internal sealed class FixedRearrangementsDocument : IScribeDocumentDefinition
                 "For every nonnegative content f on the finite ordered alphabet, either run comparison c, either leader comparison d, and natural run counts s and t, the finite transfer coefficient at content f and bidegree (s,t) is the number of distinct value words of content f flattened under (c,d) with exactly s strict runs and t weak runs. The transfer sums paths of at most the total content length. The empty path contributes only at zero content and bidegree (0,0)."),
             Node("fixedCoeff_sub_eq_card_added", "Words admitted by relaxation",
                 "If each comparison is retained or relaxed from strict to weak, subtract the original coefficient from the relaxed coefficient at the same content and bidegree. The result counts actual words in the relaxed class that fail the original flattening predicate. A relaxation of run order removes some leaders at ties and hence preserves the required comparison on the remaining leaders."),
-            Node("labelled_count", "Distinguishing copies",
-                "At every content, mode pair and bidegree, the number of words with independently labeled occurrences is the coefficient multiplied by the product of the factorials of the multiplicities.")
+            Paragraph(Text("Starting in the strict-run, strict-leader class specializes the class-difference formula to each relaxation. Labeling repeated occurrences independently multiplies the count by the product of the multiplicity factorials. These deductions and the mixed-class intersection inventory are developed in the written solution to question (7)."))
         ), []));
 
     private static DocumentBlock Node(string declaration, string title, string prose) =>

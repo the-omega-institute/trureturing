@@ -79,14 +79,6 @@ theorem availableCoeff_eq_card (z : Fin m) (c d : OrderMode) (n j r : ℕ) :
     rw [h]
     exact Nat.card_congr (Equiv.subtypeEquivRight fun _ => and_assoc)
 
-theorem availableCoeff_eq_zero_of_length_lt_runs (z : Fin m) (c d : OrderMode)
-    {n j r : ℕ} (h : n < r) : availableCoeff z c d n j r = 0 := by
-  have : IsEmpty (Words (Fin m) z c d n j r) := ⟨fun w => by
-    have hw := run_count_le_length c w.val
-    rw [w.property.1, w.property.2.2.2] at hw
-    omega⟩
-  simp [availableCoeff_eq_card]
-
 end Transfer
 
 section Rankings
@@ -418,17 +410,20 @@ theorem packedCoeff_eq_available_sizes (c d : OrderMode) (n j r k : ℕ) :
   have hh : k + 1 - 1 - l = k - l := by omega
   rw [hh, Nat.choose_symm hle, Nat.sub_sub_self hle]
 
-/-- Question (8), with the run count retained. Each term indexed by k uses k+1 labels. -/
-theorem rankingCount_eq_transfer (c d : OrderMode) (n j r : ℕ)
+/-- The exact fixed-run formula with the available alphabet size visible in
+the alternating sum. Its length-only counterpart sums the positive run counts. -/
+theorem rankingCount_eq_available_transfer (c d : OrderMode) (n j r : ℕ)
     (hn : 0 < n) (hj : 0 < j) :
     (Nat.card (Rankings c d n j r hn) : ℤ) =
-      ∑ k ∈ range (n - j + 1), packedCoeff c d n j r k := by
+      ∑ k ∈ range (n - j + 1), ∑ l ∈ range (k + 1),
+        (-1 : ℤ) ^ (k - l) * (k.choose l : ℤ) *
+          (availableCoeff (m := l + 1) 0 c d n j r : ℤ) := by
   rw [← Nat.card_congr (rankingEquivPacked c d n j r hn hj), Nat.card_sigma,
     Nat.cast_sum, Fin.sum_univ_eq_sum_range
       (fun k => (Nat.card (PackedWords c d n j r k) : ℤ))]
   apply Finset.sum_congr rfl
   intro k _
-  exact (packedCoeff_eq_card c d n j r k hj).symm
+  rw [← packedCoeff_eq_card c d n j r k hj, packedCoeff_eq_available_sizes]
 
 def RankingsAnyRuns (c d : OrderMode) (n j : ℕ) (hn : 0 < n) :=
   {w : List (Fin n) // w.length = n ∧ w.count ⟨0, hn⟩ = j ∧
@@ -483,23 +478,15 @@ transition contributes positive degree in x. -/
 theorem rankingCount_all_runs_eq_transfer (c d : OrderMode) (n j : ℕ)
     (hn : 0 < n) (hj : 0 < j) :
     (Nat.card (RankingsAnyRuns c d n j hn) : ℤ) =
-      ∑ t ∈ range n, ∑ k ∈ range (n - j + 1), packedCoeff c d n j (t + 1) k := by
+      ∑ t ∈ range n, ∑ k ∈ range (n - j + 1), ∑ l ∈ range (k + 1),
+      (-1 : ℤ) ^ (k - l) * (k.choose l : ℤ) * (availableCoeff (m := l + 1) 0 c d n j (t + 1) : ℤ) := by
   rw [Nat.card_congr (rankingsAnyEquiv c d n j hn), Nat.card_sigma, Nat.cast_sum]
-  simp_rw [rankingCount_eq_transfer c d n j _ hn hj]
+  simp_rw [rankingCount_eq_available_transfer c d n j _ hn hj]
   exact Fin.sum_univ_eq_sum_range (fun t =>
-    ∑ k ∈ range (n - j + 1), packedCoeff c d n j (t + 1) k) n
+    ∑ k ∈ range (n - j + 1), ∑ l ∈ range (k + 1),
+      (-1 : ℤ) ^ (k - l) * (k.choose l : ℤ) * (availableCoeff (m := l + 1) 0 c d n j (t + 1) : ℤ)) n
 
 
-/-- The exact fixed-run formula with the available alphabet size visible in
-the alternating sum. Its length-only counterpart sums the positive run counts. -/
-theorem rankingCount_eq_available_transfer (c d : OrderMode) (n j r : ℕ)
-    (hn : 0 < n) (hj : 0 < j) :
-    (Nat.card (Rankings c d n j r hn) : ℤ) =
-      ∑ k ∈ range (n - j + 1), ∑ l ∈ range (k + 1),
-        (-1 : ℤ) ^ (k - l) * (k.choose l : ℤ) *
-          (availableCoeff (m := l + 1) 0 c d n j r : ℤ) := by
-  rw [rankingCount_eq_transfer c d n j r hn hj]
-  simp_rw [packedCoeff_eq_available_sizes]
 
 end InclusionExclusion
 

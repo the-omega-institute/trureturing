@@ -111,17 +111,6 @@ private theorem transferTerm_eq_card (f : Fin m → ℕ) (c d : OrderMode) (s t 
          w.val.property.2.1, w.property⟩,
        fun _ => rfl, fun _ => rfl⟩
 
-theorem transferTerm_eq_zero_of_contentSize_lt (f : Fin m → ℕ) (c d : OrderMode)
-    (s t k : ℕ) (hk : contentSize f < k) : transferTerm f c d s t k = 0 := by
-  have : IsEmpty (WordAt f c d s t k) := ⟨fun w => by
-    have he : w.val.val.length = contentSize f := by
-      rw [length_eq_sum_count]
-      exact Finset.sum_congr rfl (fun x _ => w.val.property.1 x)
-    have hb := run_count_le_length c w.val.val
-    rw [he, w.property] at hb
-    exact (not_le_of_gt hk) hb⟩
-  simp [transferTerm_eq_card]
-
 /-- Length truncation of the transfer series. A term with `k` nonempty
 rows has total content degree at least `k`. -/
 def fixedCoeff (f : Fin m → ℕ) (c d : OrderMode) (s t : ℕ) : ℕ :=
@@ -174,42 +163,5 @@ theorem fixedCoeff_sub_eq_card_added (f : Fin m → ℕ) (c d c' d' : OrderMode)
   change Nat.card W - Nat.card {w : W // p w} = Nat.card {w : W // ¬p w}
   simp only [Nat.card_eq_fintype_card]
   exact (Fintype.card_subtype_compl p).symm
-
-/-- The strict/strict class is contained in each of the four classes,
-and its complement there is counted at the same two run counts. -/
-theorem added_from_strict (f : Fin m → ℕ) (c d : OrderMode) (s t : ℕ) :
-    fixedCoeff f c d s t - fixedCoeff f .strict .strict s t =
-      Nat.card (AddedWords f .strict .strict c d s t) :=
-  fixedCoeff_sub_eq_card_added f .strict .strict c d s t (Or.inr rfl) (Or.inr rfl)
-
-/-- Distinguishing the copies of each letter is a product of independent
-permutations of its occurrence indices in a value word. -/
-abbrev CopyAssignments (f : Fin m → ℕ) := ∀ x, Equiv.Perm (Fin (f x))
-
-theorem labelled_count (f : Fin m → ℕ) (c d : OrderMode) (s t : ℕ) :
-    Nat.card (FixedWords f c d s t × CopyAssignments f) =
-      fixedCoeff f c d s t * ∏ x, (f x).factorial := by
-  rw [Nat.card_prod, ← fixedCoeff_eq_card, Nat.card_pi]
-  congr 1
-  apply Finset.prod_congr rfl
-  intro x _
-  simp only [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-
-/-- A single admissible content gives strict inclusions on all four edges of
-the inclusion diagram and witnesses the incomparability of its middle classes.
-The labels `0,1,2` represent the competition ranks `1,2,4`. -/
-theorem four_classes_distinct :
-    let f : Fin 3 → ℕ := fun i => i.val + 1
-    let ss : List (Fin 3) := [0, 1, 2, 1, 2, 2]
-    let sw : List (Fin 3) := [0, 2, 1, 2, 1, 2]
-    let ws : List (Fin 3) := [0, 1, 2, 2, 1, 2]
-    let ww : List (Fin 3) := [0, 2, 1, 2, 2, 1]
-    (∀ x, ss.count x = f x ∧ sw.count x = f x ∧ ws.count x = f x ∧ ww.count x = f x) ∧
-    Flattened .strict .strict ss ∧
-    (Flattened .strict .weak sw ∧ ¬Flattened .weak .strict sw) ∧
-    (Flattened .weak .strict ws ∧ ¬Flattened .strict .weak ws) ∧
-    (Flattened .weak .weak ww ∧ ¬Flattened .strict .weak ww ∧ ¬Flattened .weak .strict ww) := by
-  decide
-
 
 end D5.S3.Combinatorics.FlattenedFubini.FixedRearrangements

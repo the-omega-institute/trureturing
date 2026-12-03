@@ -578,30 +578,6 @@ theorem path_degree_eq (c d test : OrderMode) (a : Leaders m (r + 1))
 def terminal (c : OrderMode) (a : Fin m) (q : Multiplicities m n) : ℕ :=
   if TailAllowed c a q then 1 else 0
 
-/-- The nonleader part of a letter factor has constant term one. A strict
-row can take one copy of a higher letter. A weak row can take any positive
-number of copies of an allowed letter, including extra copies of the leader. -/
-def tailFactor (c : OrderMode) (a x : Fin m) (k : ℕ) : ℕ :=
-  if k ≠ 0 → c.rel a x ∧ (c = .strict → k ≤ 1) then 1 else 0
-
-theorem terminal_eq_prod_tailFactor (c : OrderMode) (a : Fin m) (q : Multiplicities m n) :
-    terminal c a q = ∏ x, tailFactor c a x (q x).val := by
-  by_cases h : TailAllowed c a q
-  · rw [terminal, ite_eq_left h]
-    symm
-    apply Finset.prod_eq_one
-    intro x _
-    exact ite_eq_left (h x)
-  · have hn : ¬∀ x, (q x).val ≠ 0 → c.rel a x ∧ (c = .strict → (q x).val ≤ 1) := h
-    obtain ⟨x, hx⟩ := not_forall.mp hn
-    rw [terminal, ite_eq_right h, Finset.prod_eq_zero (mem_univ x)]
-    exact ite_eq_right hx
-
-/-- The same row coefficient restricted by a bound on the maximum letter.
-Strict bounds give `L_a^{<b}` and weak bounds give `L_a^{≤b}`. -/
-def restricted (c bound : OrderMode) (a b : Fin m) (q : Multiplicities m n) : ℕ :=
-  if TailAllowed c a q ∧ Forbidden bound a b q then 1 else 0
-
 /-- Coefficient at a pair of boundary exponents in the transition entry.
 The internal exponent is supplied by `internalDegree`. -/
 def transition (c d : OrderMode) (a b : Fin m) (q : Multiplicities m n) (s t : ℕ) : ℕ :=
@@ -609,28 +585,6 @@ def transition (c d : OrderMode) (a b : Fin m) (q : Multiplicities m n) (s t : �
       s = boundaryDegree .strict a b q ∧ t = boundaryDegree .weak a b q then
     terminal c a q
   else 0
-
-private theorem forbidden_mono (a b : Fin m) (q : Multiplicities m n)
-    (h : Forbidden .strict a b q) : Forbidden .weak a b q :=
-  ⟨le_of_lt h.1, fun x hx => le_of_lt (h.2 x hx)⟩
-
-/-- The strict-run transition has an equality part and a descent part,
-each with one strict cut. The weak-run transition has only the descent part. -/
-theorem transition_formula (c d : OrderMode) (a b : Fin m) (q : Multiplicities m n)
-    (s t : ℕ) :
-    transition c d a b q s t =
-      if d.rel a b then
-        (if c = .strict ∧ s = 1 ∧ t = 0 then
-          restricted c .weak a b q - restricted c .strict a b q else 0) +
-        (if s = 1 ∧ t = 1 then terminal c a q - restricted c .weak a b q else 0)
-      else 0 := by
-  have hm := forbidden_mono a b q
-  by_cases hd : d.rel a b <;> by_cases ht : TailAllowed c a q <;>
-    by_cases hs : Forbidden .strict a b q <;> by_cases hw : Forbidden .weak a b q <;>
-    first
-    | exact (hw (hm hs)).elim
-    | cases c <;> simp [transition, terminal, restricted, boundaryDegree, hd, ht, hs, hw,
-        eq_comm (a := s), eq_comm (a := t)]
 
 def weight (c d : OrderMode) (a : Leaders m (r + 1))
     (qs : Rows m n (r + 1)) (i : Fin (r + 1)) : ℕ :=
