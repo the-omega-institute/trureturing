@@ -1,10 +1,72 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Probability;
 
 internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Analytic/Probability/NormalizedCumulantInjectivity";
+
+    private static Formula A => F.Id("a");
+    private static Formula Separation => F.Id("d");
+    private static Formula Real => Seq(Mathbb, Grp(F.Id("R")));
+    private static Formula Bound(Formula variable, Formula type) =>
+        Seq(Open, variable, Sp, Colon, Sp, type, Close);
+    private static Formula Par(Formula body) => Seq(Open, body, Close);
+    private static Formula Pow(Formula value, byte exponent) => new Formula.Power(value, D(exponent));
+    private static Formula At(Formula function, params Formula[] arguments) =>
+        new Formula.Apply(function, [.. arguments]);
+    private static Formula C(byte order, Formula separation, Formula delta) =>
+        At(new Formula.Subscript(F.Id("C"), D(order)), A, separation, delta);
+    private static Formula PolynomialStatement(byte order, Formula body) => Disp(Seq(
+        Forall, Sp, Bound(A, Real), Sp, Bound(Separation, Real), Sp, Bound(DeltaLower, Real),
+        Comma, Sp, C(order, Separation, DeltaLower), Sp, Eq, Sp, body));
+
+    private static Formula C3Statement() => PolynomialStatement(3, Seq(
+        A, Sp, Cdot, Sp, Pow(Separation, 3), Sp, Plus, Sp,
+        D(3), Sp, Cdot, Sp, Separation, Sp, Cdot, Sp, DeltaLower));
+
+    private static Formula C4Statement() => PolynomialStatement(4, Seq(
+        new Formula.Fraction(Seq(Par(Seq(D(3), Sp, Cdot, Sp, Pow(A, 2), Sp, Minus, Sp, D(1))),
+            Sp, Cdot, Sp, Pow(Separation, 4)), D(2)), Sp, Plus, Sp,
+        D(6), Sp, Cdot, Sp, A, Sp, Cdot, Sp, Pow(Separation, 2), Sp, Cdot, Sp, DeltaLower,
+        Sp, Plus, Sp, D(3), Sp, Cdot, Sp, Pow(DeltaLower, 2)));
+
+    private static Formula C5Statement() => PolynomialStatement(5, Seq(
+        A, Sp, Cdot, Sp, Par(Seq(D(3), Sp, Cdot, Sp, Pow(A, 2), Sp, Minus, Sp, D(2))),
+        Sp, Cdot, Sp, Pow(Separation, 5), Sp, Plus, Sp,
+        D(5), Sp, Cdot, Sp, Par(Seq(D(3), Sp, Cdot, Sp, Pow(A, 2), Sp, Minus, Sp, D(1))),
+        Sp, Cdot, Sp, Pow(Separation, 3), Sp, Cdot, Sp, DeltaLower, Sp, Plus, Sp,
+        D(1, 5), Sp, Cdot, Sp, A, Sp, Cdot, Sp, Separation, Sp, Cdot, Sp, Pow(DeltaLower, 2)));
+
+    private static Formula C6Statement() => PolynomialStatement(6, Seq(
+        new Formula.Fraction(Seq(Par(Seq(D(2), Sp, Minus, Sp, D(1, 5), Sp, Cdot, Sp, Pow(A, 2),
+            Sp, Plus, Sp, D(1, 5), Sp, Cdot, Sp, Pow(Par(Pow(A, 2)), 2))),
+            Sp, Cdot, Sp, Pow(Separation, 6)), D(2)), Sp, Plus, Sp,
+        D(1, 5), Sp, Cdot, Sp, A, Sp, Cdot, Sp,
+        Par(Seq(D(3), Sp, Cdot, Sp, Pow(A, 2), Sp, Minus, Sp, D(2))),
+        Sp, Cdot, Sp, Pow(Separation, 4), Sp, Cdot, Sp, DeltaLower, Sp, Plus, Sp,
+        new Formula.Fraction(D(4, 5), D(2)), Sp, Cdot, Sp,
+        Par(Seq(D(3), Sp, Cdot, Sp, Pow(A, 2), Sp, Minus, Sp, D(1))),
+        Sp, Cdot, Sp, Pow(Separation, 2), Sp, Cdot, Sp, Pow(DeltaLower, 2), Sp, Plus, Sp,
+        D(1, 5), Sp, Cdot, Sp, A, Sp, Cdot, Sp, Pow(DeltaLower, 3)));
+
+    private static Formula PhiStatement()
+    {
+        var x = F.Id("x");
+        var first = Seq(x, Dot, D(1));
+        var second = Seq(x, Dot, D(2));
+        return Disp(Seq(Forall, Sp, Bound(A, Real), Sp, Bound(x, Seq(Real, Sp, Times, Sp, Real)),
+            Comma, Sp, At(Phi, A, x), Sp, Eq, Sp,
+            Open, C(3, first, second), Comma, Sp, C(4, first, second), Comma, Sp,
+            C(5, first, second), Comma, Sp, C(6, first, second), Close));
+    }
+
+    private static Formula InjectivityStatement() => Disp(Seq(
+        Forall, Sp, Bound(A, Real), Comma, Sp,
+        At(Seq(Operatorname, Grp(F.Id("Injective"))), At(Phi, A)),
+        Sp, Iff, Sp, A, Sp, Neq, Sp, D(0)));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Four normalized cumulants identify a real separation and variance difference exactly when the asymmetry parameter is nonzero.",
@@ -18,7 +80,7 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
                 DescribeId.Create("normalized-cumulant-c3"),
                 DeclarationHandle.Create(Module + ".C3"),
                 H("Third observation"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(C3Statement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("C3(a,d,delta) is a d³ + 3 d delta."))),
                 DescribeRole.Definition),
@@ -26,7 +88,7 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
                 DescribeId.Create("normalized-cumulant-c4"),
                 DeclarationHandle.Create(Module + ".C4"),
                 H("Fourth observation"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(C4Statement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("With A=a², C4(a,d,delta) is (3A−1)d⁴/2 + 6a d² delta + 3 delta²."))),
                 DescribeRole.Definition),
@@ -34,7 +96,7 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
                 DescribeId.Create("normalized-cumulant-c5"),
                 DeclarationHandle.Create(Module + ".C5"),
                 H("Fifth observation"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(C5Statement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("With A=a², C5(a,d,delta) is a(3A−2)d⁵ + 5(3A−1)d³ delta + 15a d delta²."))),
                 DescribeRole.Definition),
@@ -42,7 +104,7 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
                 DescribeId.Create("normalized-cumulant-c6"),
                 DeclarationHandle.Create(Module + ".C6"),
                 H("Sixth observation"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(C6Statement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("With A=a², C6(a,d,delta) is (2−15A+15A²)d⁶/2 + 15a(3A−2)d⁴ delta "
                     + "+ (45/2)(3A−1)d² delta² + 15a delta³."))),
@@ -51,7 +113,7 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
                 DescribeId.Create("normalized-cumulant-phi"),
                 DeclarationHandle.Create(Module + ".Phi"),
                 H("Four-coordinate observation map"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(PhiStatement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Phi_a sends a real pair (d,delta) to the four observations (C3,C4,C5,C6)."))),
                 DescribeRole.Definition),
@@ -59,7 +121,7 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
                 DescribeId.Create("normalized-cumulant-phi-injective-iff"),
                 DeclarationHandle.Create(Module + ".phi_injective_iff"),
                 H("Global injectivity classification"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(InjectivityStatement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "For every real a, Phi_a is injective on all real separation and variance-difference pairs if and only if a is nonzero. "
