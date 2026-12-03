@@ -9,7 +9,6 @@
 module
 
 public import D5.S3.Geometry.ProbabilityTransport.ClockOffsetMidpoint
-import all D5.S3.Geometry.ProbabilityTransport.ClockOffsetMidpoint
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FieldSimp

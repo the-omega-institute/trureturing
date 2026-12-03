@@ -41,7 +41,7 @@ private theorem hyperbola_form_sinh (d t c : ℝ) :
     _ = c^2 * sinh d^2 * (cosh t^2 - sinh t^2) := by ring
     _ = _ := by rw [Real.cosh_sq_sub_sinh_sq, mul_one]
 
-private theorem midpoint_sinh (d t : ℝ) :
+theorem midpoint_sinh (d t : ℝ) :
     (sinh (t - d) + sinh (t + d)) / 2 = cosh d * sinh t := by
   rw [Real.sinh_sub, Real.sinh_add]
   ring
@@ -55,7 +55,7 @@ private theorem midpoint_sinh (d t : ℝ) :
 @[expose] def endpointMidpoint {n : ℕ} (rate : Fin (n + 1) → ℝ) (b : ℝ) (k : Fin 2) : ℝ :=
   (firstColumns rate b (-b) 0 k + firstColumns rate b b 0 k) / 2
 
-private theorem first_column {n : ℕ} (rate : Fin (n + 1) → ℝ) (b u : ℝ)
+theorem first_column {n : ℕ} (rate : Fin (n + 1) → ℝ) (b u : ℝ)
     (hb : 0 < b) (hu : |u| ≤ b) (hr : 0 < rate 0) (k : Fin 2) :
     firstColumns rate b u 0 k = (log 2 / sqrt 2) *
       sinh (rate 0 * (2 * b + u) + (k.val : ℝ) * (rate 0 * b)) := by
@@ -70,7 +70,7 @@ private theorem first_column {n : ℕ} (rate : Fin (n + 1) → ℝ) (b u : ℝ)
   have h₂ : 0 ≤ (k.val : ℝ) := by positivity
   exact add_nonneg (mul_nonneg hr.le (by linarith)) (mul_nonneg h₂ (mul_nonneg hr.le hb.le))
 
-private theorem another_column {n : ℕ} (rate : Fin (n + 1) → ℝ) (b u : ℝ)
+theorem another_column {n : ℕ} (rate : Fin (n + 1) → ℝ) (b u : ℝ)
     (hb : 0 < b) (hu : |u| ≤ b) (j : Fin (n + 1)) (k : Fin 2)
     (hr : 0 < rate j) (hgap : 4 * b ≤ activation rate j - activation rate 0) :
     firstColumns rate b u j k = 0 := by
