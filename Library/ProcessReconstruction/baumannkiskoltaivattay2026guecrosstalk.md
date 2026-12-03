@@ -809,29 +809,23 @@ d=n-2, L=n(n-1)/2, K=k+(n-1)/2, x=sigma², c=Kx, and
 gamma=n/(2 floor(n²/4)). All Gaussian covariances are variance one in
 the real Hilbert-Schmidt coordinates as in the source.
 
-**Scaled noise below π.** For each 0<b<pi, uniformly for 0<=c<=b,
+For every fixed mode count n and all sufficiently large ranks, the
+multiplier is strictly positive simultaneously over all real noise
+strengths. More precisely, for x=c/K and c in any compact subset of
+(0,∞), the two contributions have uniform equivalents.
 
 ```text
-epsilon_k(n,sqrt(c/K))
-    = e^(-cK) ( A_n(c)+o(1) ),
-A_n(c) = (c/sinh c) [c/(2 sinh(c/2))]^(2n-4),   A_n(0)=1.
+ε_k(n,√(c/K)) = A_n(c) exp(−cK) (1+o(1))
+             + B_n(c) √K exp(−π²K/c) (1+o(1)),
+A_n(c) = (c/sinh c) [c/(2 sinh(c/2))]^(2n−4),
+B_n(c) = 2^(5−2n) π^(4n−11/2) c^(−(2n−5/2)).
 ```
 
-In particular all sufficiently high ranks have positive eigenvalue
-throughout Kx<=b.
-
-**Scaled noise above the cutoff bound.** For each b>pi/sqrt(gamma), all sufficiently high
-ranks have positive eigenvalue simultaneously for Kx>=b. Uniformly
-for c on compact subsets of (pi/sqrt(gamma),infinity),
-
-```text
-epsilon_k(n,sqrt(c/K))
-    ~ B_n(c) sqrt(K) exp(-pi² K/c),
-B_n(c) = 2^(5-2n) pi^(4n-11/2) c^(-(2n-5/2)).
-```
-
-Thus a sequence of nonpositive values at ranks tending to infinity
-must have every accumulation point of Kx in [pi,pi/sqrt(gamma)].
+Each error is relative to its own term. The inverse amplification has
+logarithmic rate min(c,π²/c) per rank if the ideal sector is visible.
+At c=π the two exponentials agree and the winding contribution
+dominates by its factor √K. The contour estimate for the first
+term is uniform on 0≤c≤b<π, with A_n(0)=1.
 
 ### The bounded Gaussian contour shift
 
@@ -1069,52 +1063,195 @@ equivalent to
 binom(n,2) 4^(-d) W(x).
 ```
 
-### The finite weight cutoff
+### Inclusion-exclusion at the finite cutoff
 
-The completion of the numerator has positive summands when
-expanded as
-
-```text
-sum_(j=0)^d e_(d-j)(k+1,...,k+d) M_j(x)/d!,
-```
-where e_i denotes the elementary symmetric polynomial. For all
-sufficiently small x>0 this is bounded below by the leading
-degree-d contribution, asymptotic to binom(n,2)4^(-d) W(x).
-For c on a fixed positive compact interval and x=c/K, all the
-lower-degree terms are exponentially smaller, since their
-minimum pinned costs exceed pi² and multiplying by a polynomial
-in k cannot alter this strict gap.
-
-Write q=||m||²/2. If s>0 and there are r positive and t negative
-coordinates, Cauchy-Schwarz gives q>=(1/r+1/t)s²/2>=gamma s².
-The last expression is minimized by using all n entries and
-splitting them as evenly as possible. The exact Gaussian shift
-in Proposition 6 bounds |Phi_x| by
+Write the cutoff correction as
 
 ```text
-C_n [1+(xq)^L] exp(-xq)
+T_k(x) = sum_(s>k) W_k(s) sum_(m:s(m)=s) Phi_x(m).
 ```
-using finitely many Gaussian moments of the squared Vandermonde.
-Also q<=s², and the number of weights at fixed s is polynomially
-bounded. For Kx>=b and x sufficiently small, the omitted s>k
-sum is bounded by a polynomial in 1/x times exp(-gamma b'^2/x),
-uniformly for kx>=b', for any pi/sqrt(gamma)<b'<b.
-To see this put s=k+h, h>=1. The polynomial factors are
-bounded by (1+k)^A(1+h)^A for x<=1 with A fixed. Factor
-exp(-gamma x k²) and sum the remaining (1+h)^A exp(-2 gamma b'h).
-The factor (1+k)^A exp(-gamma x k²) decreases in k for k>=b'/x
-once x is small, so evaluation at k=b'/x supplies the asserted
-uniform bound. Since gamma b'^2>pi², the tail is negligible
-relative to W(x). Thus the true numerator is positive throughout
-this region. On the remaining region x bounded away from zero,
-reuse the already established uniform eventual-rank positivity
-for all positive noise strengths bounded away from zero.
+The true character numerator is the completed polynomial sum minus
+T_k(x), with the polynomial and restricted weights defined above. For fixed s>k, first assign the
+strictly positive coordinates to a set P and the nonpositive coordinates
+to its complement N. The group sums are then s and -s. For every
+nonempty P and N, expand the sign restriction by multiplying
+the factors 1 minus the indicator of the wrong sign in each coordinate.
+A term of this expansion fixes a subset U of wrong-sign coordinates with
+factor (-1)^|U|. The fixed entries u have u_i<=0 for i in P and u_i>0 for
+i in N. The remaining entries in each group are unrestricted integers
+whose sums are s-sum_(P intersect U) u_i and -s-sum_(N intersect U) u_i.
+They have respective absolute sizes at least s. In each nonempty
+term at least one free index is required in each group.
 
-For fixed c on compact subsets above the threshold, the completed
-numerator and W have the indicated equivalent, uniformly, so
-dividing by dim(V_k)~2 k^(2n-3)/[(n-1)!(n-2)!] gives B_n(c).
-At n=3 the coefficient and the inner coefficient match the
-previous exact three-mode equivalents in their overlapping regimes.
+Write p,q for the free counts in P,N. The free-lattice sum has a coset
+of the orthogonal direct sum of root lattices A_(p-1), A_(q-1) with
+linear space V inside the real sum-zero space. Its perpendicular
+component m0 consists of the fixed u and the group means on the
+free coordinates. Thus
+
+```text
+||m0||²/2 >= ||u||²/2 + (1/p+1/q)s²/2,
+||m0|| <= C_n(s+||u||).
+```
+This separates the Gaussian penalty of the wrong coordinates,
+the group means, and the free lattice directions.
+
+### Gaussian cancellation within a free group
+
+Use Fourier transform convention exp(-2pi i <eta,v>) in V.
+Poisson summation on the free lattice coset expresses its sum via
+a Fourier sum over the dual root lattices, with bounded unit phases
+from the coset and a fixed covolume factor. We need both a Gaussian
+bound and an exact zero condition for this partial transform.
+
+The full transform Phi_x on the Euclidean sum-zero space is
+the characteristic function of the scaled, centered GUE eigenvalues,
+whose density is proportional to Delta(y)^2 exp(-||y||²/(2x)).
+The overall normalization is immaterial to the zero condition.
+For fixed m0 in V-perp, partial Fourier inversion shows that the
+transform in v of Phi_x(m0+v) vanishes whenever two coordinates
+of 2pi eta within a free group coincide. Indeed it integrates
+the squared Vandermonde Gaussian over y with V-projection 2pi eta
+while adding only a plane-wave factor in V-perp.
+In that affine plane every y has the same differences as 2pi eta
+within each free group. A repeated coordinate in such a group
+annihilates the squared Vandermonde identically. All inversions are
+on Schwartz functions and the restriction formula follows by
+Fourier inversion on V with the perpendicular coordinates integrated.
+
+In the dual lattice, coordinates in a free group have integral
+differences and zero sum. The nonzero contributions must therefore
+use distinct integer-spaced coordinates in each free group of
+size at least two. This costs ||2pi eta||²/2 >= pi² if either
+group has size at least two. To see the inequality choose two
+distinct coordinates from such a group, with absolute difference
+at least 2pi, and use a²+b² >= (a-b)²/2.
+
+The explicit polynomial Gaussian form of Phi_x gives the other
+bound by Fourier transformation in V. Rescale the V-coordinate
+by 1/sqrt(x). The resulting transform is a fixed polynomial in
+sqrt(x) m0 and 2pi eta/sqrt(x) times the scalar
+
+```text
+x^(-dim(V)/2) exp(-x||m0||²/2 - ||2pi eta||²/(2x)).
+```
+The Gaussian-polynomial Fourier identity proves this expression,
+including coefficients independent of x. Thus after summing over
+the allowed dual lattice points and the wrong entries, the contribution
+at shell s from terms with p+q>=3 is bounded in absolute value
+by
+
+```text
+C_n x^(-N) (1+s)^N exp(-pi²/x - gamma x s²),  0<x<=1,
+```
+for some fixed N. For the dual-point sum keep the factor exp(-pi²/x)
+and bound the leftover by a summable fixed Gaussian times a polynomial
+in ||eta||. For the wrong-entry sum use the remaining
+exp(-x||u||²/2) with polynomial moments, at a polynomial cost in 1/x.
+There are only finitely many choices for the index sets.
+
+At x=c/K, uniformly in compact positive c intervals, the weighted
+sum over s>k of these terms is o(x^(-(2n-5/2)) exp(-pi²/x)),
+the leading completed sum. Indeed
+x s²>=x k²+2xk(s-k). The second term gives a uniform summable
+geometric tail with its polynomial factors, and the first term
+is of order K. Likewise, uniformly for x small and kx>=b'>0,
+the bound is O(x^(-N') exp[-(pi²+gamma b'^2)/x]), because (1+k)^N exp(-gamma x k²) decreases in k on
+k>=b'/x once x is small.
+
+### The contribution from two large coordinates
+
+Here exactly d entries are assigned wrong signs. Choose the two
+free positions in n(n-1) ordered ways. For each u in Z^d, the
+remaining sign assignment is unique: a wrong entry with u_i<=0
+belongs to P, and a wrong entry with u_i>0 belongs to N.
+Let u_plus and u_minus denote the respective sums of its positive
+entries and magnitudes of its negative entries. The full vector is
+
+```text
+m(s,u)=(s+u_minus, -s-u_plus, u)
+```
+up to an index permutation. There is no free-lattice sum and the
+inclusion-exclusion coefficient is (-1)^d. The part of T_k from
+these terms is therefore exactly
+
+```text
+n(n-1) sum_(h>=1) binom(h-1,d) sum_(u in Z^d) Phi_x(m(k+h,u)).
+```
+Here the polynomial W_k(k+h)=(-1)^d binom(h-1,d) cancels the sign.
+The first d summands vanish as dictated by the polynomial.
+
+Put a=(n-1)/2. For fixed h and u and x=c/K,
+
+```text
+x||m(k+h,u)||²/2 = cK+c(2h-2a+||u||_1)+O(K^-1).
+```
+In the shifted squared Vandermonde polynomial, exactly 2n−3 edges
+touch one of the two free positions. After scaling their squared
+factors by K^(-1), they contribute (−c)^(2n−3) times 4 in total.
+The extreme-to-extreme gap has ratio 2 in m/K, and the other
+2n−4 edges have absolute ratio 1. The remaining edges connect
+entries of u, whose shifts vanish. The Gaussian expectation of
+their squared Vandermonde is Z_d. Since 2n−3 is odd, the precise limit is
+
+```text
+K^(−(2n−3)) exp(cK) Phi_(c/K)(m(k+h,u))
+  -> -4 c^(2n−3) (Z_d/Z_n) exp[-c(2h-2a+||u||_1)].
+```
+
+This limit and the formula for the exponential are uniform on
+compact positive c intervals for each fixed h,u. To sum the limits,
+each of the 2n−3 large squared factors divided by K is bounded by
+a fixed polynomial in 1+h+||u|| and the Gaussian coordinates.
+The small-pair factors have the same kind of bound with no K
+division. After integration, the polynomial majorant is multiplied
+by exp[-a0(h+||u||_1)] for some a0>0 independent of K,c on a
+given compact interval. In fact ||m||²/2>=s²+s||u||_1 and s/K
+is eventually bounded below by 1/2. This justifies uniform
+dominated convergence, including the polynomial binomial weight.
+
+Since dim(V_k)~2 K^(2n−3)/[(n-1)!(n-2)!], the negative of this part of
+T_k divided by dim(V_k) has equivalent
+
+```text
+2 c^(2n−3) exp((n-1)c) exp(-cK)
+   * sum_(h>=1) binom(h-1,d) exp(-2ch)
+   * sum_(u in Z^d) exp(-c||u||_1).
+```
+Set z=exp(-c). The first sum equals z^(2d+2)/(1-z²)^(d+1), and
+the second equals [(1+z)/(1-z)]^d. The coefficient simplifies
+to A_n(c). This term is positive at leading order.
+
+For the uniform positivity at all x small with Kx>=b>pi, we also
+need a direct bound when c is unbounded. In this part use only
+||m||²/2>=s²+||u||²/2 from the two free groups. The original
+Gaussian polynomial bound and wrong-entry sum give at most
+C x^(-N)(1+s)^N exp(-x s²). Summing s>k then gives
+O(x^(-N') exp[-b'^2/x]) for any pi<b'<b and all sufficiently
+small x, by the previous monotonicity estimate with kx>=b'.
+Both the one-coordinate-per-group part and the remaining parts
+are therefore negligible relative to the positive completed
+sum, uniformly in this region.
+
+### Positivity at all noise strengths for sufficiently high rank
+
+For x=c/K on compact positive c intervals, the completed sum has the
+positive leading winding term derived above,
+and the parts of the cutoff with a free group of size at least two
+are negligible relative to that term. The remaining cutoff part
+has the opposite sign and the exact strictly positive equivalent
+A_n(c) exp(-cK) after subtraction. This proves the two-term formula,
+including c=pi. It proves positivity at sufficiently large k on
+any compact positive c interval since A_n and B_n are uniformly
+strictly positive there.
+
+For inner c in [0,b0], b0<pi, reuse the uniform contour argument
+above. For c>=b1>pi with x sufficiently
+small, the uniform tail bounds above apply. On x bounded
+away from zero, reuse the uniform eventual high-rank theorem
+from the pinned Library note. Select one compact interval to
+bridge b0 to b1. This covers every real sigma for all sufficiently
+large ranks at each fixed n.
 
 ## Reproducing the rational checks
 

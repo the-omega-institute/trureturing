@@ -58,12 +58,11 @@ internal sealed class InformationalCompletenessEquivalenceDocument : IScribeDocu
                         + "smaller of c and π²/c. The Library proof gives the two leading "
                         + "contributions across this transition.")),
                 Paragraph(Text(
-                    "For every fixed mode count M of at least three, write the squared noise "
-                        + "strength as c/(k+(M−1)/2). In the large-rank limit the multiplier is "
-                        + "positive throughout each closed interval of c below π and each closed "
-                        + "interval above π times the square root of twice the integer part of M²/4 "
-                        + "divided by M. For positive c in the first range the inverse amplification "
-                        + "has logarithmic rate c per rank. In the second range its rate is π²/c.")))))));
+                    "For every fixed mode count M of at least three, the multiplier is positive "
+                        + "at all real noise strengths once the rank is sufficiently large. With "
+                        + "squared noise c/(k+(M−1)/2), the inverse amplification has logarithmic rate "
+                        + "min(c,π²/c) per rank, including at c=π. The Library proof gives both exact "
+                        + "prefactors for every fixed M.")))))));
 
     private static Formula CompletenessFormula()
     {
