@@ -57,6 +57,13 @@ shift equations retain the shared row phases. At (r=2) an explicit
 separated support can have no logical basis with disjoint Dicke supports.
 [Exact larger-support reduction](https://github.com/the-omega-institute/trureturing-requests/issues/1292#issuecomment-7357156596)
 
+A nonsquare squared norm of the Bloch polynomial strengthens the
+short-shift count. The Pauli commutator also gives a minimum-gap
+bound without a norm restriction. For odd distance (d=2t+1), t≥2,
+with exactly (d+2) occupied weights, the minimum
+spacing in this sector is at least (t+1), giving (n≥2t²+4t+2).
+[Short-shift proof](https://github.com/the-omega-institute/trureturing-requests/issues/1292#issuecomment-7361688343) · [Commutator proof](https://github.com/the-omega-institute/trureturing-requests/issues/1292#issuecomment-7361940944) · [Scribe proof](../../Blueprint/D5/S3/Quantum/Recovery/OrthogonalSyndromeDecoding.md#dicke-support-constraints-for-exact-recovery)
+
 The fixed support `(1,7,14,20,27,33,44,50)` at length 52 allows
 complex phases for exact distance seven and excludes all real
 codeword bases on that support in the given Dicke basis.

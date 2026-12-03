@@ -824,6 +824,67 @@ boundary of \(A\) is zero-dimensional. It uses the identity on the
 interior, where each starting point has its own singleton limit.
 [Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362440149)
 
+### Graph-embeddable closed targets
+
+A nonempty closed non-locally-separating subset that embeds in a
+finite graph can be fixed pointwise and realized as the exact global
+Milnor attractor for every full-support measure and the exact generic
+limit set by the same Menger-curve homeomorphism. Every orbit converges
+to an individual target point in each time direction. The class
+includes disconnected targets and nonplanar finite graphs.
+
+Take a finite graph containing the target and a one-ended half-plane
+grid. The grid translation supplies the motion toward infinity. On
+edge gaps of the target, the graph coordinate flows toward an endpoint.
+A monotone staircase gives positive-width strips with shared limits
+at a dense set of target labels. Put a null family of moving holes
+inside the rectangular faces and attach Menger copies along their
+boundaries. Grid tails stay connected locally at infinity after path
+detours around the holes. This keeps the target non-locally-separating
+and lets the prescribed embedding be recovered by the
+Mayer–Oversteegen–Tymchatyn extension theorem.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7363586712)
+
+### Non-locally-separating Peano continua
+
+Every nonempty closed nowhere dense non-locally-separating Peano
+continuum in a Menger curve is a prescribed target for the same
+measure and category realization. The forward and backward limits
+of each orbit coincide at a point of the target.
+
+Choose geodesics consistently by lexicographic minimization of their
+arclength integrals. Their pairwise intersections are connected,
+so finite unions can be subdivided into graphs. An increasing
+sequence of such graphs approximates short paths near the target.
+Over each successive row of the half-plane grid, use its finite
+approximation. The staircase coordinates are the identity at grid
+vertices, allowing neighboring rows to use different graphs.
+The local paths persist after detours along the moving hole circles.
+The null Menger attachments then give the prescribed realization.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7363800891)
+
+### Arbitrary non-locally-separating closed targets
+
+Every nonempty closed nowhere dense non-locally-separating subset
+of a Menger curve is a prescribed target for the same simultaneous
+measure and category realization. The target can be disconnected
+or fail to be locally connected. Every point converges to a target
+point in each time direction, and the two limits can differ.
+
+Add short free edges between points of successive finite nets of
+the target. The path metric is comparable to the original metric
+on those net points, and its compact completion adds only their
+limits in the target. Move points of each extra edge toward its
+endpoint. Chosen geodesics between target points traverse each
+extra edge in full, so the finite graph approximations remain
+invariant under this motion. The staircase lifts the edge motion
+on all grid layers, and its quantile is the identity at the grid
+vertices. This gives compatible maps on neighboring grid layers
+and null disk orbits in either time direction. The original closed
+target remains non-locally-separating after the null Menger
+attachments and can be identified with the prescribed embedding.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7364048899)
+
 ## Nonplanar spaces with no singleton homeomorphism realization
 
 Attach \(k\ge 2\) carpets to a Menger core along disjoint embedded
