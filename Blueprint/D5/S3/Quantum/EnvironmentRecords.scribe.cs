@@ -1809,10 +1809,49 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     "An exact even eigenfunction with envelope sech^p would force its causal "
                     + "autocorrelation to be a single exponential by the gamma recurrence. "
                     + "Its exponential decay rate at infinity and right derivative at zero "
-                    + "are incompatible with that identity. The source's self-consistent "
-                    + "Green functions would need a separate convergence estimate in a norm "
-                    + "controlling the ladder. The spectral proofs and executable crossing "
-                    + "certificate are in request #1312.")))),
+                    + "are incompatible with that identity. The spectral proofs and executable "
+                    + "crossing certificate for the prescribed functions are in request #1312.")))),
+            new DocumentBlock.Section(H("The self-consistent Lorentz-bath SYK crossing"), Blocks(
+                Paragraph(Text(
+                    "At infinite temperature, fix J, Λ>0 and set b²=μΛ/π. The normalized retarded "
+                    + "amplitude f_b obeys the causal Dyson equation f_b′=−(b²d+J²f_b³/4)∗f_b, "
+                    + "where d(t)=1/(1+Λ²t²). Each linear resolvent in the nonlinear iteration is "
+                    + "a compression of a selfadjoint dilation. This preserves a normalized "
+                    + "nonnegative spectral measure. A Volterra estimate makes the iteration "
+                    + "converge uniformly on finite intervals to the unique physical solution.")),
+                Paragraph(Text(
+                    "On each fixed finite time interval, f_b(t)=q(t)cos(bt)+O(b⁻¹). "
+                    + "Averaging the causal convolution retains the common carrier frequency "
+                    + "in all three factors and gives the coefficient 3/16. The slow amplitude "
+                    + "satisfies q′=−(3J²/64)(q³∗q) and q(0)=1, the isolated infinite-temperature "
+                    + "equation at coupling √3J/4. Its second and fourth initial derivatives "
+                    + "exclude a single sech envelope at every scale.")),
+                Paragraph(Text(
+                    "Modulated test vectors give a lower limit for the physical ladder norm "
+                    + "by the corresponding isolated ladder. Writing c=3J²/64 and η=λ/2, "
+                    + "the isolated Dyson equation gives the Rayleigh lower bound "
+                    + "3cI/(η+cI), where I is the integral of e^(−2ηt)q(t)⁴ over nonnegative t. "
+                    + "This is strictly above one at λ=5√3J/32. At each finite bath coupling "
+                    + "the bath spectral density implies absolute continuity of the physical "
+                    + "spectral measure, so the damped ladder has a compact Gram representative.")),
+                Paragraph(Text(
+                    "Increasing the growth rate averages the previous damped causal operator "
+                    + "over Cauchy-distributed frequency shifts. Compactness makes the norm "
+                    + "decrease strictly. Thus the principal physical eigenvalue crosses one "
+                    + "exactly once at a positive growth rate for sufficiently large b, with "
+                    + "λ>5√3J/32.")),
+                Paragraph(Text(
+                    "For an upper spectral bound, take absolute values of the frequency tests "
+                    + "because the squared record amplitude has a nonnegative spectral measure. "
+                    + "A local root-mean-square average increases their translation correlations "
+                    + "by Cauchy–Schwarz. The damped rail multipliers vary uniformly little on "
+                    + "short frequency intervals, and the averaged tests give uniformly "
+                    + "equicontinuous correlation functions on each bounded window. Vague "
+                    + "convergence of the shifted rung measures then gives the upper bound "
+                    + "matching the isolated-ladder lower bound. The three-lines theorem "
+                    + "gives strict decrease of the isolated spectral norm with damping. "
+                    + "Consequently λ/J tends to √3/4 times the isolated quartic crossing "
+                    + "at unit coupling. The proofs are in request #1334.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
