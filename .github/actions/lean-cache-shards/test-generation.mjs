@@ -402,7 +402,9 @@ test('historical compiler jobs use the protected checkpoint CLI and the pinned a
     const setup = spawnSync('bash', [install, '--compiler-checkpoints-only'], { cwd: root, encoding: 'utf8' });
     assert.equal(setup.status, 0, setup.stderr);
   }
-  const invoke = args => spawnSync(process.execPath, [entry, ...args], { cwd: root, env, encoding: 'utf8' });
+  const invoke = args => spawnSync(process.execPath, [entry, ...args], {
+    cwd: root, env: { ...env, GITHUB_EVENT_NAME: 'pull_request' }, encoding: 'utf8',
+  });
   assert.equal(invoke(['compiler-assigned']).stdout.trim(), 'historical assignment');
   const denied = invoke(['compiler-cache-get']);
   assert.equal(denied.status, 1);
