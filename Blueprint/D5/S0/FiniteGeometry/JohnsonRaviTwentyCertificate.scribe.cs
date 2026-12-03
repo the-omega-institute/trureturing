@@ -67,7 +67,11 @@ internal sealed class JohnsonRaviTwentyCertificateDocument : IScribeDocumentDefi
                 "A row and a successful occupancy test give an empty fiber, a full fiber, or a partial fiber of size m with spread f and the specified pattern."),
             Claim("johnson-ravi-twenty-row-data", "row_data",
                 "Consequences of a surviving row", RowData(),
-                "Every row has positive spread. The larger three listed residues supply the additional cap and budget equalities."))));
+                "Every row has positive spread. The larger three listed residues supply the additional cap and budget equalities."),
+            Claim("johnson-ravi-twenty-last", "last", "Nineteen-prefix residue potential", LastPotential(),
+                "LastRows is the checked two-dimensional array indexed by spread and natural residue. The outer lookup defaults to the empty array and the inner lookup defaults to 1000.", DescribeRole.Definition),
+            Claim("johnson-ravi-twenty-last-sum", "last_sum", "Nineteen-prefix family potential lower bound", LastSum(),
+                "The same finite index set supplies both the total residue and the total spread."))));
 
     private static DocumentBlock.Describe Claim(string id, string name, string title, Formula statement,
         string explanation, DescribeRole role = DescribeRole.Theorem) =>
@@ -268,6 +272,23 @@ internal sealed class JohnsonRaviTwentyCertificateDocument : IScribeDocumentDefi
                 Cases(12, And(Equal(q, N(6)), Equal(low, Multiply(Subtract(s, N(1)), q)))),
                 Cases(11, And(Equal(s, N(11)), Equal(q, N(8)), Equal(low, N(40)))),
                 Cases(13, And(Equal(s, N(11)), Equal(q, N(7)), Equal(low, N(54)))))));
+    }
+
+    private static Formula LastPotential()
+    {
+        Formula r = V("r"), f = V("f");
+        return All(r, Residues, All(f, Nat,
+            Equal(Call("Last", r, f), Call("GetD", Call("GetD", V("LastRows"), f, List()), Val(r), N(1000)))));
+    }
+
+    private static Formula LastSum()
+    {
+        Formula type = V("T"), indices = V("I"), a = V("a"), b = V("b"), c = V("c"), i = V("i");
+        Formula ai = Call("a", i), bi = Call("b", i), ci = Call("c", i);
+        Formula residue = Prescribed(i, indices, Call("TripleResidue", ai, bi, ci));
+        Formula spread = Prescribed(i, indices, Call("Spread", Val(ai), Val(bi), Val(ci)));
+        return All(type, V("Type"), All(indices, Finset(type), All(Join(Comma, a, b, c), Arrow(type, Occupancy),
+            If(AtMost(spread, N(8)), AtMost(Call("Last", residue, spread), Prescribed(i, indices, Call("LastLocal", ai, bi, ci)))))));
     }
 
     private static Formula V(string name) => F.Id(name);

@@ -61,7 +61,8 @@ internal sealed class JohnsonRaviSmallShiftMaximumDocument : IScribeDocumentDefi
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviSeventeenShiftMaximum.result_seventeen"),
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviEighteenShiftMaximum.result_eighteen"),
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviNineteenShiftMaximum.result_nineteen"),
-                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.result_twenty")])),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.result_twenty"),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTwentyOneShiftMaximum.result_twentyone")])),
             Shared("johnson-ravi-assemble-product-fibers", "assembleProductFibers",
                 "Assembling prescribed fibers", AssemblyFormula(),
                 "Let M, P and C be additive commutative groups, with M finite and equality on P "

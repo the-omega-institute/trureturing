@@ -196,6 +196,30 @@ $$\forall s , m , q , f , low: \mathbb{N}, (s , m , q , f , low) \in ProfileRows
 
 Every row has positive spread. The larger three listed residues supply the additional cap and budget equalities.
 
+**Definition 1.17 (Nineteen-prefix residue potential).**
+
+$$\forall r: \operatorname{ZMod}\left(27\right), \forall f: \mathbb{N}, \operatorname{Last}\left(r, f\right) = \operatorname{GetD}\left(\operatorname{GetD}\left(LastRows, f, []\right), \operatorname{val}\left(r\right), 1000\right)$$
+
+*Formalization.* `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.last` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+LastRows is the checked two-dimensional array indexed by spread and natural residue. The outer lookup defaults to the empty array and the inner lookup defaults to 1000.
+
+**Theorem 1.18 (Nineteen-prefix family potential lower bound).**
+
+$$\forall T: Type, \forall I: \operatorname{Finset}\left(T\right), \forall a , b , c: T \to \operatorname{Fin}\left(28\right), \sum_{i \in I} (\operatorname{Spread}\left(\operatorname{val}\left(\operatorname{a}\left(i\right)\right), \operatorname{val}\left(\operatorname{b}\left(i\right)\right), \operatorname{val}\left(\operatorname{c}\left(i\right)\right)\right)) \leq 8 \implies \operatorname{Last}\left(\sum_{i \in I} (\operatorname{TripleResidue}\left(\operatorname{a}\left(i\right), \operatorname{b}\left(i\right), \operatorname{c}\left(i\right)\right)), \sum_{i \in I} (\operatorname{Spread}\left(\operatorname{val}\left(\operatorname{a}\left(i\right)\right), \operatorname{val}\left(\operatorname{b}\left(i\right)\right), \operatorname{val}\left(\operatorname{c}\left(i\right)\right)\right))\right) \leq \sum_{i \in I} (\operatorname{LastLocal}\left(\operatorname{a}\left(i\right), \operatorname{b}\left(i\right), \operatorname{c}\left(i\right)\right))$$
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.last_sum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The same finite index set supplies both the total residue and the total spread.
+
 ## References
 
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.PartialPattern`
@@ -205,8 +229,10 @@ Every row has positive spread. The larger three listed residues supply the addit
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.cube_upper`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.forced_occupancy`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.formula`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.last`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.lastLocal`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.last_prefix_impossible`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.last_sum`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.occupancy_data`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.profileRows`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyCertificate.residue_attainment`
