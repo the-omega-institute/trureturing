@@ -124,9 +124,9 @@ private theorem nodeRemainder_limit (n : ℕ) (p q : ℝ → ℝ)
         add_zero, div_self hu2]] at ht
     simpa [nodeFactor] using ((h p hp).mul (h q hq)).mul_const (remainder n u)
 
-private def nodeWeight (p q u : ℝ) : ℝ := ((u^2+p^2)*(u^2+q^2))⁻¹
+def nodeWeight (p q u : ℝ) : ℝ := ((u^2+p^2)*(u^2+q^2))⁻¹
 
-private theorem nodeWeight_second_moment {p q : ℝ} (hp : 0 < p) (hpq : p < q) :
+theorem nodeWeight_second_moment {p q : ℝ} (hp : 0 < p) (hpq : p < q) :
     (∫ u : ℝ in Ioi 0, u^2 * nodeWeight p q u) = Real.pi / (2*(p+q)) := by
   have hq := hp.trans hpq
   let c := p*q
