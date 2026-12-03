@@ -32,21 +32,10 @@ Lean statement: `D5/S3/Combinatorics/FlattenedFubini/FixedRearrangements.fixedCo
 
 If each comparison is retained or relaxed from strict to weak, subtract the original coefficient from the relaxed coefficient at the same content and bidegree. The result counts actual words in the relaxed class that fail the original flattening predicate. A relaxation of run order removes some leaders at ties and hence preserves the required comparison on the remaining leaders.
 
-**Theorem 1.3 (Distinguishing copies).**
-
-Lean statement: `D5/S3/Combinatorics/FlattenedFubini/FixedRearrangements.labelled_count`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FlattenedFubini/FixedRearrangements.labelled_count` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-At every content, mode pair and bidegree, the number of words with independently labeled occurrences is the coefficient multiplied by the product of the factorials of the multiplicities.
+Starting in the strict-run, strict-leader class specializes the class-difference formula to each relaxation. Labeling repeated occurrences independently multiplies the count by the product of the multiplicity factorials. These deductions and the mixed-class intersection inventory are developed in the written solution to question (7).
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/FlattenedFubini/FixedRearrangements.fixedCoeff_eq_card`
 - Truth anchor: `D5/S3/Combinatorics/FlattenedFubini/FixedRearrangements.fixedCoeff_sub_eq_card_added`
-- Truth anchor: `D5/S3/Combinatorics/FlattenedFubini/FixedRearrangements.labelled_count`
 - Dependency: [D5/S3/Combinatorics/FlattenedFubini/RunTransfer](RunTransfer.md)

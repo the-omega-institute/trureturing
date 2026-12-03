@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/FlattenedFubini/MarkedMinimum.rankingCount_
 
 *Commentary.*
 
-For positive n and j under each of the four conventions, summing the fixed-run count over r from one to n counts all length-n competition rankings with j ones. The run count uniquely determines the summand of each ranking.
+For positive n and j under each of the four conventions, summing the fixed-run count over r from one to n counts all length-n competition rankings with j ones. The run count uniquely determines the summand of each ranking. Both finite sums retain the positive minimum mark. For j greater than n the counted family is empty. The written solution also derives scalar specializations of the series.
 
 ## References
 
