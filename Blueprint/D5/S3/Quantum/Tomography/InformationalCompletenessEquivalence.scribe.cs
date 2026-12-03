@@ -40,7 +40,8 @@ internal sealed class InformationalCompletenessEquivalenceDocument : IScribeDocu
                         + "strength. Thus a visible adjoint sector remains identifiable, with the "
                         + "inverse on that sector amplified by the reciprocal of its multiplier.")),
                 Paragraph(Text(
-                    "The proof uses the finite GUE form factor and rational Laguerre bounds. "
+                    "The GUE form factor and a Laguerre comparison bound the multiplier "
+                        + "below by 1/(20(M²−1)) for M modes. "
                         + "Exact higher-sector certificates also cover three modes through rank 25, "
                         + "four through rank 10, and five through rank 5. The proof and replay are in "
                         + "Library/ProcessReconstruction/baumannkiskoltaivattay2026guecrosstalk.md and "

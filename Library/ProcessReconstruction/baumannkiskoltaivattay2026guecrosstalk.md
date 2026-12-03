@@ -20,7 +20,8 @@ of εₖ preserves visibility of the sector whenever the ideal frame has
 nonzero eigenvalue there. On that sector the inverse gains a factor 1/εₖ.
 [Baumann et al., §V.2](https://arxiv.org/html/2612.03989v1#S5.SS2)
 
-The adjoint sector k=1 has ε₁(M,σ)>0 for every M ≥ 2 and every real σ.
+The adjoint sector k=1 satisfies ε₁(M,σ)>1/[20(M²−1)] for every M ≥ 2
+and every real σ.
 For k ≥ 2, exact certificates cover M=3 through k=25, M=4 through k=10,
 and M=5 through k=5. The unrestricted higher-sector question remains
 open. The new positivity bounds use Okuyama's finite-dimensional GUE
@@ -43,43 +44,64 @@ C_M′(x) = e^(−x) Σ_(j=0)^(M−1) L_j(x)².
 
 The derivative follows from Eq. (20) with t²/M=x, the Laguerre derivative identity and the diagonal Christoffel–Darboux formula. Thus C_M is increasing. The one-point identity is Eq. (9). [Finite GUE form factor, Eqs. (9), (20)](https://arxiv.org/abs/1811.09988)
 
-### M ≥ 20
+### Uniform Laguerre comparison
 
-Use the split x=3/M and write h=1/M. For 0≤y=Mx≤3, the degree-three alternating lower bound for S_M(x)/M is
-
-```
-1 − (1−h)y/2 + (1−h)(1−2h)y²/12 − (1−h)(1−2h)(1−3h)y³/144.
-```
-
-The ratio of successive absolute series terms after degree three is bounded by 3/[(r+1)(r+2)], from degree r to degree r+1. After division by 1−h, the derivative of the cubic is
-−1/2+(1−2h)y/6−(1−2h)(1−3h)y²/48, which is nonpositive for 0≤y≤3. At y=3 it is ≥1/16 for 0≤h≤1/20, verified by the rational Bernstein calculation below. Therefore e^(−x) S_M² ≥ (1−3/M) M²/256 >1 below the split.
-
-For the connected term at the split, truncate L_j(x) at degree six to P_j(x)=Σ_(r=0)^6 (−1)^r (j)_r x^r/(r!)², using the falling factorial. For j<M and 0≤x≤3/M, the uniform error is at most δ=3^7/(7!)² by the alternating-series estimate. The diagonal harmonic oscillator representation A(i√x) in Okuyama's Appendix A gives |L_j(x)|≤e^(x/2). Thus |P_j|≤e^(3/40)+δ<2 and L_j²≥P_j²−4δ. In particular
+Set y=Mx and write
 
 ```
-C_M(3/M) ≥ ∫_0^3 (1−hy) [h Σ_j P_j(hy)² − 4δ] dy.
+p_M(y) = exp(−y/(2M)) L_(M−1)^(1)(y/M)/M,
+d_M(y) = exp(−y/M) Σ_(j<M) L_j(y/M)²/M.
 ```
 
-For each pair r,s the exact factor from summing their falling factorials is
+The associated Laguerre equation gives
+`(y²p_M′)′+(y−y²/(4M²))p_M=0`, with p_M(0)=1 and p_M′(0)=−1/2.
+From L_j′=−Σ_(i<j)L_i and Σ_(j<M)L_j=L_(M−1)^(1), direct differentiation
+gives d_M′=−p_M². Also d_M(0)=1 and C_M(y/M)=∫₀ʸ d_M(t) dt.
+
+The limiting solution for the coefficient a=0 of
+`(y²p′)′+(y−ay²)p=0` is p_∞(y)=Σ_(r≥0)(−y)ʳ/[r!(r+1)!].
+On [0,3] its alternating degree-three lower bound is
+Q(y)=1−y/2+y²/12−y³/144. The derivative of Q is
+−[(y−4)²+8]/48, so Q(y)≥Q(3)=1/16. At M=2 the explicit solution is
+p₂(y)=exp(−y/4)(1−y/4).
+
+For two parameters a≥b, the regular solutions both start at 1 and satisfy
 
 ```
-h^(r+s+1) Σ_(j=0)^(M−1) (j)_r (j)_s
- = Σ_(l=0)^min(r,s) binom(r,l)binom(s,l) l! h^l
-     × ∏_(i=0)^(r+s−l) (1−i h)/(r+s−l+1).
+[y²(p_a′p_b−p_b′p_a)]′ = (a−b)y²p_ap_b.
 ```
 
-This uses the overlap decomposition of two injections followed by the sum of a falling factorial. Integration gives a degree at most 13 rational polynomial in h. Its Bernstein coefficients on [0,1/20], after subtracting 1, are all greater than 1/20. This proves C_M(3/M)>1 and controls the entire region above the split.
+The bracket vanishes at zero. On the initial interval where both
+solutions are positive, p_a/p_b is nondecreasing and starts at 1.
+Comparison with p_∞ rules out a first zero of p_M on [0,3], since at
+such a zero continuity would give p_M≥p_∞≥1/16. Comparison with p₂ then
+gives p_∞≤p_M≤p₂ on the whole interval. Integrating d_M′=−p_M² yields
+d_M≥d₂ and hence C_M(y/M)≥C₂(y/2) there.
 
-### 3 ≤ M ≤ 19
+For the tail y≥3, monotonicity of C_M gives K_M(y/M)≥C₂(3/2).
+Since C₂(x)=2−(2+x²)e^(−x), the degree-six Taylor lower bound
+exp(3/2)>4585/1024 yields C₂(3/2)−1>233/4585>1/20.
 
-For F_M=Σ_(j<M) L_j² and Q_M=Σ_(r=0)^deg(F_M) F_M^(r), one has Q_M−Q_M′=F_M. By Laguerre orthogonality ∫_0^∞ e^(−x)F_M=M, so C_M=M−e^(−x)Q_M. The degree-12 Taylor polynomial E_12(x) is a lower bound for e^x on x≥0. The exact certificate checks both
+On [0,3], K_M(y/M)=M²p_M(y)²+C_M(y/M). Therefore
 
 ```
-(M−1)E_12(3/M)−Q_M(3/M)>0,
-(M−1)E_12(x)−Q_M(x)+S_M(x)²>0    on [0,3/M].
+K_M(y/M)−1 ≥ 1−(2+y²/4)e^(−y/2)+4Q(y)²
+            ≥ P(y) = 1−(2+y²/4) T₆(y)+4Q(y)²,
+T₆(y) = Σ_(j=0)^6 (−y/2)ʲ/j!.
 ```
 
-The second follows from positive Bernstein coefficients on that whole interval for each M. The first and monotonicity of C_M handle the tail. The known two-mode result is Baumann et al. Proposition 6. For clarity, the three-mode numerator is 2+e^(−x)(6−18x+9x²−2x³). In particular ε_1(3;1)=(2−5/e)/8>0. A change of variance merely rescales σ and leaves all-strength positivity invariant. [Open problem after Proposition 6](https://arxiv.org/html/2612.03989v1)
+The second inequality uses the sign of the Taylor remainder. In the
+degree-eight Bernstein basis in z=y/3 the coefficients of P are
+
+```
+3, 15/8, 9/8, 9/14, 1539/4480, 6051/35840, 1419/17920,
+2049/40960, 1131/20480.
+```
+
+Their minimum is 2049/40960>1/20. The basis sums to one on [0,1],
+so K_M(y/M)−1>1/20 on both intervals, yielding the claimed bound.
+In particular an inverse on an otherwise visible adjoint sector
+amplifies by less than 20(M²−1) relative to the ideal inverse.
 
 ## Exact certificates for additional finite ranks
 
@@ -98,95 +120,57 @@ On every finite interval [a,b], write x=a+(b−a)u and 0≤u≤1. Enclose e^(−
 
 Save the three Python blocks under their indicated filenames in one
 directory with Python 3.12 and SymPy. The adjoint script checks the
-polynomial bounds appearing in the all-mode proof. The other two scripts
+two rational bounds in the uniform proof. The other two scripts
 derive and check the exponential polynomials for the listed finite sectors.
 
 ```sh
-python3 -B adjoint_certificate.py
+python3 -B adjoint_uniform_certificate.py
 python3 -B higher_rank_certificate.py 3 25
 python3 -B higher_rank_certificate.py 4 10
 python3 -B higher_rank_certificate.py 5 5
 ```
 
-### `adjoint_certificate.py`
+### `adjoint_uniform_certificate.py`
 
 ```python
-"""Exact rational checks for rank-one GUE crosstalk positivity."""
+"""Replay the two rational bounds in the uniform adjoint proof."""
+
+from fractions import Fraction
 from math import comb, factorial
 
-import sympy as sp
 
-x, h = sp.symbols("x h")
-
-
-def bernstein_coefficients(poly, variable, left, right):
-    shifted = sp.Poly(sp.Poly(poly, variable).as_expr().subs(
-        variable, left + (right - left) * variable
-    ), variable)
-    degree = shifted.degree()
-    power = list(reversed(shifted.all_coeffs()))
-    return [sum(power[j] * sp.Rational(comb(i, j), comb(degree, j))
-                for j in range(i + 1)) for i in range(degree + 1)]
+def multiply(left, right):
+    coefficients = [Fraction(0)] * (len(left) + len(right) - 1)
+    for i, a in enumerate(left):
+        for j, b in enumerate(right):
+            coefficients[i + j] += a * b
+    return coefficients
 
 
-def certificate(poly, variable, left, right, depth=0):
-    if min(bernstein_coefficients(poly, variable, left, right)) > 0:
-        return 1
-    assert depth < 12, (left, right)
-    mid = (left + right) / 2
-    return (certificate(poly, variable, left, mid, depth + 1)
-            + certificate(poly, variable, mid, right, depth + 1))
+def main():
+    cubic = [Fraction(1), Fraction(-1, 2), Fraction(1, 12), Fraction(-1, 144)]
+    taylor = [Fraction((-1)**j, 2**j * factorial(j)) for j in range(7)]
+    power = [Fraction(1)] + [Fraction(0)] * 8
+    for i, coefficient in enumerate(multiply([2, 0, Fraction(1, 4)], taylor)):
+        power[i] -= coefficient
+    for i, coefficient in enumerate(multiply(cubic, cubic)):
+        power[i] += 4 * coefficient
 
+    bernstein = [
+        sum(power[j] * 3**j * Fraction(comb(i, j), comb(8, j)) for j in range(i + 1))
+        for i in range(9)
+    ]
+    assert min(bernstein) == Fraction(2049, 40960) > Fraction(1, 20)
 
-def averaged_power(r, s):
-    return sum(
-        sp.Rational(comb(r, l) * comb(s, l) * factorial(l), r+s-l+1)
-        * h**l * sp.prod(1-j*h for j in range(r+s-l+1))
-        for l in range(min(r, s)+1)
-    )
-
-
-def large_dimensions():
-    remainder = sp.Rational(3**7, factorial(7)**2)
-    integral = -4 * remainder * (3 - sp.Rational(9, 2)*h)
-    for r in range(7):
-        for s in range(7):
-            degree = r+s
-            factor = sp.Rational((-1)**degree, factorial(r)**2 * factorial(s)**2)
-            moment = sp.Rational(3**(degree+1), degree+1) - h*sp.Rational(
-                3**(degree+2), degree+2
-            )
-            integral += factor * moment * averaged_power(r, s)
-    poly = sp.expand(integral - 1)
-    result = min(bernstein_coefficients(poly, h, 0, sp.Rational(1, 20)))
-    assert result > sp.Rational(1, 20)
-    print("N>=20 connected bound excess >", sp.Rational(1, 20), flush=True)
-
-    third_degree_at_three = (1-sp.Rational(3, 2)*(1-h)
-        + sp.Rational(3, 4)*(1-h)*(1-2*h)
-        - sp.Rational(3, 16)*(1-h)*(1-2*h)*(1-3*h))
-    assert min(bernstein_coefficients(
-        sp.expand(third_degree_at_three-sp.Rational(1, 16)), h, 0, sp.Rational(1, 20)
-    )) >= 0
-
-
-def small_dimensions():
-    exponential_lower = sum(x**j / factorial(j) for j in range(13))
-    for n in range(3, 20):
-        f = sp.Poly(sum(sp.laguerre(j, x)**2 for j in range(n)), x)
-        q = sum(f.diff((0, j)).as_expr() for j in range(f.degree()+1))
-        assert q.subs(x, 0) == n
-        s = sp.assoc_laguerre(n-1, 1, x)
-        cut = sp.Rational(3, n)
-        tail_test = (n-1)*exponential_lower - q
-        assert tail_test.subs(x, cut) > 0, n
-        count = certificate(sp.expand(tail_test+s**2), x, sp.Rational(0), cut)
-        print(n, "certified", count, "intervals", flush=True)
+    exponential_lower = sum(Fraction(3, 2)**j / factorial(j) for j in range(7))
+    assert exponential_lower == Fraction(4585, 1024)
+    tail_margin = 1 - Fraction(17, 4) / exponential_lower
+    assert tail_margin == Fraction(233, 4585) > Fraction(1, 20)
+    print("Uniform adjoint bound verified.")
 
 
 if __name__ == "__main__":
-    large_dimensions()
-    small_dimensions()
+    main()
 ```
 
 ### `spectrum.py`
