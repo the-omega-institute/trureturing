@@ -17,11 +17,14 @@ of two positive states. The positive-sector adapter asks only for actual mode
 closure, translation closure, and generation by the vacuum and positive states.
 No quotient identity or C1 stability is a hypothesis.
 
-proof_shape: zero_mode_derivation, zero_mode_c1_right, zero_mode_c1_left: content
-escape_witness: Borcherds at (0,n,0) makes a_(0) a derivation of every mode;
-covariance makes it commute with T. These preserve both standard C1 generators.
-The finite skew expansion kills translation corrections and supplies left
-stability and alternation. The same Borcherds specialization supplies Jacobi.
+proof_shape: zero_mode_derivation: bind-only
+consumers: zero_mode_c1_right; instLieRingClasses (the LieRing Leibniz proof)
+proof_shape: zero_mode_c1_right, zero_mode_c1_left: content
+escape_witness: The generator-span argument proves C1 stability in the second
+argument. The finite skew expansion kills translation corrections and proves
+stability in the first argument. These two stability proofs construct the
+descended bilinear bracket; quotient induction and skew symmetry prove the
+Lie laws, without assuming C1 stability or any quotient identity.
 admission_basis: escape-witness
 -/
 
@@ -88,13 +91,6 @@ private theorem translation_generator {a : V} (ha : a ∈ P.carrier) :
 private theorem normal_generator {a b : V} (ha : a ∈ P.carrier) (hb : b ∈ P.carrier) :
     μ (-1) a b ∈ ambientC1 F P :=
   Submodule.subset_span (Or.inr ⟨a, ha, b, hb, rfl⟩)
-
-/-- Both standard C1 generators lie in the positive sector. -/
-theorem ambientC1_le : ambientC1 F P ≤ P.carrier := by
-  apply Submodule.span_le.mpr
-  rintro x (⟨a, ha, rfl⟩ | ⟨a, ha, b, hb, rfl⟩)
-  · exact P.translation_mem a ha
-  · exact P.normal_mem a ha b hb
 
 /-- Translation of any state lies in C1, since translation kills the vacuum. -/
 theorem translation_mem_c1 (v : V) : F.translation v ∈ ambientC1 F P := by

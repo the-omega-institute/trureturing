@@ -16,7 +16,7 @@ For the repository Grading interface, take P to be the supremum of all strictly 
 
 For the conditional c=72 strong-generation program, supply the actual VOA state-field algebra and these grading hypotheses. The result then supplies the Lie algebra on its standard positive C1 classes and the homogeneous zero-mode operation. It proves no existence of such a VOA, strong-generation cutoff, dimension formula, transfer-surjectivity statement, analytic CFT or Monster action.
 
-**Theorem 1.1 (Borcherds gives the zero-mode derivation).**
+**Theorem 1.1 (The zero-mode derivation identity).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.zero_mode_derivation`
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 *Commentary.*
 
-For every integer n and all ambient states a,b,c, a_(0)(b_(n)c)=(a_(0)b)_(n)c+b_(n)(a_(0)c).
+For every integer n and all ambient states a,b,c, a_(0)(b_(n)c)=(a_(0)b)_(n)c+b_(n)(a_(0)c). This specialization of Borcherds is used at n=-1 to prove normal-product stability in zero_mode_c1_right and at n=0 in the quotient LieRing Leibniz proof.
 
 **Definition 1.2 (The positive-sector adapter).**
 
@@ -76,19 +76,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 The complex module obtained by quotienting the positive sector by its C1 submodule.
 
-**Theorem 1.6 (C1 lies in the positive sector).**
-
-Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.ambientC1_le`
-
-*Proof.* Machine-checked in Lean as `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.ambientC1_le` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Translation closure and normal-product closure put the entire ambient C1 span in P.
-
-**Theorem 1.7 (Every translated state lies in C1).**
+**Theorem 1.6 (Every translated state lies in C1).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.translation_mem_c1`
 
@@ -100,7 +88,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 For every ambient state v, T(v) lies in the standard C1 span, because translation kills its vacuum component.
 
-**Theorem 1.8 (C1 stability in the second argument).**
+**Theorem 1.7 (C1 stability in the second argument).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.zero_mode_c1_right`
 
@@ -112,7 +100,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 If a belongs to P and b belongs to ambient C1, then a_(0)b belongs to ambient C1.
 
-**Theorem 1.9 (C1 stability in the first argument).**
+**Theorem 1.8 (C1 stability in the first argument).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.zero_mode_c1_left`
 
@@ -124,7 +112,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 If a belongs to ambient C1 and b belongs to P, then a_(0)b belongs to ambient C1. Skew symmetry reduces this to stability in the second argument.
 
-**Definition 1.10 (The actual product on positive representatives).**
+**Definition 1.9 (The actual product on positive representatives).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.positiveProduct`
 
@@ -136,7 +124,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 The bilinear ordinary zero-mode product restricted to P in both inputs and output.
 
-**Definition 1.11 (The bilinear descended bracket).**
+**Definition 1.10 (The bilinear descended bracket).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.bracketMap`
 
@@ -148,7 +136,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 The actual zero-mode product descends in both inputs to P/C1 by the two proved C1 stability properties.
 
-**Theorem 1.12 (The representative formula).**
+**Theorem 1.11 (The representative formula).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.bracket_mk`
 
@@ -160,7 +148,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 For a,b in P, the bracket of their quotient classes is the quotient class of their actual ordinary zero-mode product a_(0)b.
 
-**Definition 1.13 (The quotient Lie ring).**
+**Definition 1.12 (The quotient Lie ring).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.instLieRingClasses`
 
@@ -172,7 +160,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 Bilinearity descends from the state-field modes, alternation follows from skew symmetry, and Jacobi follows from Borcherds at (0,0,0).
 
-**Definition 1.14 (The complex Lie algebra).**
+**Definition 1.13 (The complex Lie algebra).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.instLieAlgebraComplexClasses`
 
@@ -184,7 +172,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 The quotient Lie bracket is complex bilinear, giving a LieAlgebra instance over the complex numbers.
 
-**Theorem 1.15 (The conformal class is central).**
+**Theorem 1.14 (The conformal class is central).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.conformal_class_central`
 
@@ -196,7 +184,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 For any omega in P with ordinary zero-mode operator equal to T and any quotient class x, [class(omega),x]=0.
 
-**Definition 1.16 (The span of positive homogeneous states).**
+**Definition 1.15 (The span of positive homogeneous states).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.positiveCarrier`
 
@@ -208,7 +196,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 The supremum of grade h over all integers h>0.
 
-**Theorem 1.17 (Translation raises weight by one).**
+**Theorem 1.16 (Translation raises weight by one).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.translation_grade`
 
@@ -220,7 +208,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 If the vacuum belongs to grade zero and a belongs to grade h, then T(a) belongs to grade h+1, by creation at mode minus two and the grading law.
 
-**Definition 1.18 (Constructing the positive sector from grading).**
+**Definition 1.17 (Constructing the positive sector from grading).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.sectorOfGrading`
 
@@ -232,7 +220,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 If the vacuum has grade zero, grade zero lies in its span and the grades span V, the strictly positive grades form a PositiveSector for F.
 
-**Definition 1.19 (The shifted homogeneous class subspaces).**
+**Definition 1.18 (The shifted homogeneous class subspaces).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.homogeneousClasses`
 
@@ -244,7 +232,7 @@ Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotien
 
 For an integral degree d, take the image in P/C1 of the positive states that belong to grade d+1.
 
-**Theorem 1.20 (The bracket adds shifted degree).**
+**Theorem 1.19 (The bracket adds shifted degree).**
 
 Lean statement: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.bracket_homogeneous`
 
@@ -261,7 +249,6 @@ For any grading G and positive sector P, if x belongs to homogeneous degree d an
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.Classes`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.PositiveSector`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.ambientC1`
-- Truth anchor: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.ambientC1_le`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.bracketMap`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.bracket_homogeneous`
 - Truth anchor: `D5/S3/VertexAlgebra/StateField/PositiveIndecomposableLieQuotient.bracket_mk`
