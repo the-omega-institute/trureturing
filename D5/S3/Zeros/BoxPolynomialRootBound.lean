@@ -8,6 +8,7 @@
 
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.Taylor
+import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 import Mathlib.RingTheory.Polynomial.Vieta
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Data.List.Induction
@@ -516,20 +517,35 @@ private theorem centered_roots_conj (m n : ℕ) :
   rw [← (IsAlgClosed.splits (centered m n)).roots_map_of_injective
     (starRingEnd ℂ).injective, map_conj_centered]
 
+open MvPolynomial in
 private theorem newton_two (s : Multiset ℂ) :
     2 * s.esymm 2 = s.sum ^ 2 - (s.map (fun z : ℂ => z ^ 2)).sum := by
-  induction s using Multiset.induction_on with
-  | empty => norm_num [Multiset.esymm, Multiset.powersetCard_zero_right]
-  | cons z s ih =>
-    have h : (z ::ₘ s).esymm 2 = s.esymm 2 + z * s.sum := by
-      simp only [Multiset.esymm, Multiset.powersetCard_cons, Multiset.powersetCard_one,
-        Multiset.map_add, Multiset.sum_add, Multiset.map_map, Function.comp_def,
-        Multiset.prod_cons, Multiset.prod_singleton]
-      congr 1
-      simpa only [id, Multiset.map_id'] using
-        (Multiset.sum_map_mul_left (a := z) (s := s) (f := id))
-    rw [h, Multiset.sum_cons, Multiset.map_cons, Multiset.sum_cons]
-    linear_combination ih
+  classical
+  let f := s.toList.get
+  have hs : Finset.univ.val.map f = s := by
+    rw [Fin.univ_val_map, List.ofFn_get, Multiset.coe_toList]
+  have hp (k : ℕ) : aeval f (psum (Fin s.toList.length) ℂ k) =
+      (s.map (fun z : ℂ => z ^ k)).sum := by
+    calc
+      _ = ∑ i, (f i)^k := by simp [psum]
+      _ = ((Finset.univ.val.map f).map (fun z : ℂ => z^k)).sum := by
+        rw [Multiset.map_map, Finset.sum_map_val]; rfl
+      _ = _ := by rw [hs]
+  have pairs : (Finset.antidiagonal 2).filter (fun a : ℕ × ℕ => a.1 < 2) =
+      {(0, 2), (1, 1)} := by decide
+  let σ := Fin s.toList.length
+  have polynomial : 2 * esymm σ ℂ 2 = psum σ ℂ 1 ^ 2 - psum σ ℂ 2 := by
+    have h := mul_esymm_eq_sum σ ℂ 2
+    rw [pairs] at h
+    simp [esymm_one, psum_one] at h ⊢
+    linear_combination h
+  calc
+    2 * s.esymm 2 = 2 * (aeval f) (esymm σ ℂ 2) := by
+      rw [aeval_esymm_eq_multiset_esymm, hs]
+    _ = (aeval f (psum σ ℂ 1)) ^ 2 - aeval f (psum σ ℂ 2) := by
+      simpa only [map_mul, map_ofNat, map_sub, map_pow] using
+        congrArg (aeval (R := ℂ) f) polynomial
+    _ = _ := by rw [hp 1, hp 2]; simp
 
 private theorem sum_squares_eq_neg_re (s : Multiset ℂ) (h : ∀ z ∈ s, (z : ℂ).re = 0) :
     (s.map (fun z : ℂ => z.im ^ 2)).sum = -((s.map (fun z : ℂ => z ^ 2)).sum).re := by
