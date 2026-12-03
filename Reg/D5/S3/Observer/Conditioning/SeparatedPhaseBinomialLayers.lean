@@ -42,10 +42,7 @@ private theorem depends : ObservationalDependence layerSignature measured := by
 abbrev layerArena : Arena where
   signature := layerSignature
   Law observer := ∀ (o : Observation), separation o.phases →
-    (8 ≤ o.bits → observer.readout () () o ≤ 127*2^(o.bits-8)) ∧
-    (2^o.bits < 2*count o → o.bits ≤ 7 ∧
-      ∀ i j : ℕ, i ≤ o.bits → j ≤ o.bits → eligible o.phases (o.start+i)=true →
-        eligible o.phases (o.start+j)=true → j ≤ i+1)
+    concentrationLaw o (observer.readout () () o)
 
 private theorem erased_fails : ¬ layerArena.Law erased := by
   intro law
@@ -84,7 +81,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body","body","fn","arg","body","fn","arg"]
+      path := #["body","body","arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
