@@ -65,6 +65,26 @@ internal sealed class AnchoredSamplingStabilityDocument : IScribeDocumentDefinit
                     Paragraph(Text(
                         "The result holds for a fixed finite support bound and fixed relative "
                         + "depths with arbitrary signed reading errors."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("anchored-nyman-uniform-polynomial-bound"),
+                DeclarationHandle.Create(Module + ".eventually_lower_of_bounded_polynomial"),
+                H("A lower bound independent of the choice of depths"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let P have degree at most M, zero linear coefficient, and magnitude "
+                        + "at most one on the unit interval. Near scale zero, every admissible "
+                        + "design has scaled amplification at least binom(M, floor(M/2)) "
+                        + "times the absolute degree-M coefficient of P divided by the moment "
+                        + "of order M, up to any prescribed positive error.")),
+                    Paragraph(Text(
+                        "Set the anchor reading to P(0). Choose the positive readings so that "
+                        + "interpolation recovers (P(0) − P(X))/X + t P(0)/4 on every design. "
+                        + "The reading norm is at most 1 + 3t. The central recovered weight is "
+                        + "a continuous function of the scale, independent of the depths. At "
+                        + "scale zero its magnitude is the claimed coefficient bound."))),
                 DescribeRole.Theorem)),
         []));
 }

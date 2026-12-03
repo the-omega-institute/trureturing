@@ -13,7 +13,7 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples (moment)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples (moment moment_pos)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Set Real
 open scoped Matrix.Norms.Operator
@@ -128,5 +128,109 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+
+namespace ScaleDependent
+
+open Filter
+open scoped Topology
+
+private abbrev scalarSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature ℕ (fun _ => ℝ) (fun _ => ℝ)
+
+private def actualScalar : Realization scalarSignature :=
+  realize scalarSignature (fun _ n t => bestAnchoredAmplification n t) (fun e => nomatch e)
+
+private def zeroScalar : Realization scalarSignature :=
+  realize scalarSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def scalarArena : Arena where
+  signature := scalarSignature
+  Law R := ∀ (n : ℕ), Tendsto (fun t => R.readout () n t) (𝓝[>] (0 : ℝ)) (𝓝 (minimum n))
+
+private theorem positive_minimum : 0 < minimum 0 := by
+  have hp : 0 < moment 2 := moment_pos (by norm_num)
+  have he : minimum 0 = 4 / moment 2 := by
+    simp [minimum]
+    ring
+  rw [he]
+  positivity
+
+private theorem zero_scalar_rejected : ¬ scalarArena.Law zeroScalar := by
+  intro sourceLaw
+  have hz : Tendsto (fun _ : ℝ => (0:ℝ)) (𝓝[>] (0:ℝ)) (𝓝 (minimum 0)) := sourceLaw 0
+  exact positive_minimum.ne' (tendsto_nhds_unique hz tendsto_const_nhds)
+
+private theorem scale_zero : bestAnchoredAmplification 0 0 = 0 := by
+  let designs := {z : Fin 1 → ℝ | Function.Injective z ∧ ∀ i, z i ∈ Ioc (0:ℝ) 1}
+  have hset : designs.Nonempty := ⟨(fun _ => 1), admissible_single 1 (by norm_num)⟩
+  change sInf ((fun z : Fin 1 → ℝ => (0:ℝ)^2 * ‖(samplingMatrix z 0)⁻¹‖) ''
+    designs) = 0
+  simp only [zero_pow (by decide : (2:ℕ) ≠ 0), zero_mul]
+  have hzero : (fun _ : Fin 1 → ℝ => (0:ℝ)) '' designs = {0} := by
+    ext x
+    constructor
+    · rintro ⟨_, _, rfl⟩
+      rfl
+    · rintro rfl
+      obtain ⟨z, hz⟩ := hset
+      exact ⟨z, hz, rfl⟩
+  rw [hzero, csInf_singleton]
+
+private theorem scalar_dependence : ObservationalDependence scalarSignature actualScalar := by
+  intro _
+  have hl := bestAnchoredAmplification_tendsto 0
+  have hnear : ∀ᶠ t : ℝ in 𝓝[>] (0:ℝ), 0 < bestAnchoredAmplification 0 t :=
+    hl.eventually (Ioi_mem_nhds positive_minimum)
+  obtain ⟨t, ht⟩ := hnear.exists
+  refine ⟨0, 0, t, ?_⟩
+  change bestAnchoredAmplification 0 0 ≠ bestAnchoredAmplification 0 t
+  rw [scale_zero]
+  exact ht.ne
+
+def family : Registration scalarArena (type_of% @bestAnchoredAmplification_tendsto) where
+  actual := actualScalar
+  bridge := Iff.rfl
+  variation := ⟨@bestAnchoredAmplification_tendsto, zeroScalar, zero_scalar_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity scalarArena.Law
+    actualScalar zeroScalar zero_scalar_rejected
+  dependence := scalar_dependence
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@bestAnchoredAmplification_tendsto) (Realization scalarSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling.bestAnchoredAmplification_tendsto.audit
+  realizationName :=
+    `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling.ScaleDependent.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨scalarArena⟩
+  objectArena := .source ⟨scalarArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source scalarArena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize scalarSignature actualScalar.readout actualScalar.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "fn", "fn", "arg", "body"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ScaleDependent
 
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling

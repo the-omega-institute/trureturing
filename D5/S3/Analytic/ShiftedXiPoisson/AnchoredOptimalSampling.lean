@@ -519,4 +519,58 @@ theorem optimal_inverse_amplification (n : ℕ) {z : Fin (n+1) → ℝ}
     (mul_right_inj' hmul.ne').trans heq⟩
 
 
+
+open Filter
+open scoped Topology
+
+private def admissibleDesigns (n : ℕ) : Set (Fin (n+1) → ℝ) :=
+  {z | Function.Injective z ∧ ∀ i, z i ∈ Ioc (0:ℝ) 1}
+
+/-- The best scaled inverse norm when the positive depth ratios can vary with the scale. -/
+def bestAnchoredAmplification (n : ℕ) (t : ℝ) : ℝ :=
+  sInf ((fun z => t^(n+2) * ‖(samplingMatrix z t)⁻¹‖) '' admissibleDesigns n)
+
+/-- Allowing the depth ratios to depend on the scale preserves the optimal leading norm. -/
+theorem bestAnchoredAmplification_tendsto (n : ℕ) :
+    Tendsto (fun t => bestAnchoredAmplification n t) (𝓝[>] (0 : ℝ))
+      (𝓝 (((n+2).choose ((n+2)/2) : ℝ) / moment (n+2) *
+        ((2:ℝ)^(n+1) * (1-cos ((n+1:ℕ)*π/(n+2:ℕ)))^(n+2)))) := by
+  let least := ((n+2).choose ((n+2)/2) : ℝ) / moment (n+2) *
+    ((2:ℝ)^(n+1) * (1-cos ((n+1:ℕ)*π/(n+2:ℕ)))^(n+2))
+  change Tendsto _ _ (𝓝 least)
+  have hopt : optimalDepth n ∈ admissibleDesigns n :=
+    ⟨(optimalDepth_strictAnti n).injective, optimalDepth_mem n⟩
+  have invLimit := (inverse_norm_tendsto hopt.2 hopt.1).2.1
+  have heq : ‖limitingMatrix (optimalDepth n)‖ = least :=
+    (optimal_inverse_amplification n hopt.1 hopt.2).2.2.2.mpr rfl
+  rw [heq] at invLimit
+  have hp := extremalPolynomial_properties n
+  have hcoef : 0 ≤ (extremalPolynomial n).coeff (n+2) := by
+    rw [hp.2.2.2]
+    exact mul_nonneg (by positivity) (pow_nonneg (sub_nonneg.mpr (anchorBase_lt_one n).le) _)
+  have hnonempty (t : ℝ) :
+      ((fun z => t^(n+2) * ‖(samplingMatrix z t)⁻¹‖) '' admissibleDesigns n).Nonempty :=
+    ⟨_, optimalDepth n, hopt, rfl⟩
+  rw [tendsto_order]
+  constructor
+  · intro a ha
+    have hb := eventually_lower_of_bounded_polynomial n (extremalPolynomial n) hp.1.le hp.2.1 hp.2.2.1
+      ((least-a)/2) (by linarith)
+    filter_upwards [hb] with t ht
+    apply lt_of_lt_of_le (show a < least - (least-a)/2 by linarith)
+    apply le_csInf (hnonempty t)
+    rintro _ ⟨z,hz,rfl⟩
+    have hbound := ht z hz.2 hz.1
+    rw [abs_of_nonneg hcoef, hp.2.2.2] at hbound
+    exact hbound
+  · intro a ha
+    filter_upwards [Ioc_mem_nhdsGT (show (0:ℝ) < 1 by norm_num),
+      invLimit.eventually (Iio_mem_nhds ha)] with t ht hlt
+    apply lt_of_le_of_lt ?_ hlt
+    apply csInf_le
+    · exact ⟨0, by
+        rintro _ ⟨z,hz,rfl⟩
+        exact mul_nonneg (pow_nonneg ht.1.le _) (norm_nonneg _)⟩
+    · exact ⟨optimalDepth n, hopt, rfl⟩
+
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling

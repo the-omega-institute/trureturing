@@ -48,6 +48,26 @@ internal sealed class AnchoredOptimalSamplingDocument : IScribeDocumentDefinitio
                         "The result concerns fixed relative depths as their common scale tends "
                         + "to zero, a known finite support bound, and arbitrary signed errors "
                         + "measured in the original coefficient readings."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("anchored-nyman-scale-dependent-amplification"),
+                DeclarationHandle.Create(Module + ".bestAnchoredAmplification_tendsto"),
+                H("Optimal leading amplification for scale-dependent designs"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "At each positive scale, take the infimum of the scaled inverse norm "
+                        + "over all distinct positive depth ratios in (0, 1], with the anchor "
+                        + "at zero and the support bound fixed. As the scale tends to zero, "
+                        + "this infimum converges to the same constant as the optimal fixed "
+                        + "design.")),
+                    Paragraph(Text(
+                        "The shifted Chebyshev polynomial has zero linear term, so the uniform "
+                        + "polynomial lower bound applies to every design at sufficiently "
+                        + "small scales, even near collisions. The fixed optimal design "
+                        + "supplies the upper limit. The minimizing ratios at positive scales "
+                        + "are a separate problem."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Stability))]));
 }
