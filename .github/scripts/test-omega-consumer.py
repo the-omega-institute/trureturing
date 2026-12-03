@@ -218,7 +218,8 @@ jobs:
 
     def test_package_pin_and_adapter_changes_select_all_consumer_roots(self):
         expected = ["D5.Direct", "D5.Independent", "D5.Inherited", "Reg.Observation", "Reg.Separate", "Trureturing"]
-        for paths in (None, ["lake-manifest.json"], ["src/D5Checks/portable.py"]):
+        for paths in (None, ["lake-manifest.json"], ["src/D5Checks/portable.py"],
+                      ["Meta/analysis-toolchain/mise.toml"]):
             self.assertEqual(consumer.select(self.graph, self.eligible, paths), expected)
 
     def test_pinned_module_changes_follow_all_three_backend_graphs(self):

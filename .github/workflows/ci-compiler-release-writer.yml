@@ -101,6 +101,7 @@ jobs:
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
+            /.github/actions/lean-cache-shards/
             /.github/scripts/check-staged-compiler.py
             /.github/actions/lean-publication-plan/
             /Meta/source-tool-route/mise.toml
@@ -143,6 +144,7 @@ jobs:
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
+            /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/check-staged-compiler.py
           persist-credentials: false
@@ -205,6 +207,7 @@ jobs:
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
+            /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/check-staged-compiler.py
           persist-credentials: false
