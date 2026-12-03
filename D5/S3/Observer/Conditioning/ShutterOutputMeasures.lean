@@ -26,7 +26,7 @@ def distributionLaw (L : ℝ≥0) (μ : Measure ℝ) (readout : (Phase → ℝ) 
     ∀ E : Set ℝ, MeasurableSet E → E ⊆ Icc 0 1 → 2 * (volume : Measure ℝ) E ≤ (L : ℝ≥0∞) * μ E
 
 /-- The output measure of a full-travel shutter satisfies the two-arc lower bound. -/
-private theorem shutter_output_measure_necessity (L : ℝ≥0) (_hL : (2 : ℝ) ≤ L)
+private theorem shutter_output_measure_necessity (L : ℝ≥0)
     (g : Phase → ℝ) (travel : fullTravel g) (lip : LipschitzWith L g)
     (E : Set ℝ) (hE : MeasurableSet E) (hEI : E ⊆ Icc 0 1) :
     2 * (volume : Measure ℝ) E ≤ (L : ℝ≥0∞) * Measure.map g volume E := by
@@ -178,24 +178,6 @@ private theorem quantile_one {L : ℝ≥0} (hμ : μ (Icc (0 : ℝ) 1)ᶜ = 0)
   have hnonpos := mul_nonpos_of_nonneg_of_nonpos L.coe_nonneg hmass
   linarith only [hd, hnonpos, hlt]
 
-private theorem quantile_eq_zero_of_nonpos (hμ : μ (Icc (0 : ℝ) 1)ᶜ = 0)
-    {u : ℝ} (hu : u ≤ 0) : quantile μ u = 0 := by
-  calc
-    quantile μ u = quantile μ 0 := by
-      unfold quantile
-      rw [IccExtend_of_le_left _ _ hu, IccExtend_left]
-    _ = 0 := quantile_zero hμ
-
-private theorem quantile_eq_one_of_one_le {L : ℝ≥0} (hμ : μ (Icc (0 : ℝ) 1)ᶜ = 0)
-    (h_density : ∀ E ⊆ Icc (0 : ℝ) 1, MeasurableSet E →
-      2 * (volume : Measure ℝ) E ≤ (L : ℝ≥0∞) * μ E)
-    {u : ℝ} (hu : 1 ≤ u) : quantile μ u = 1 := by
-  calc
-    quantile μ u = quantile μ 1 := by
-      unfold quantile
-      rw [IccExtend_of_right_le _ _ hu, IccExtend_right]
-    _ = 1 := quantile_one hμ h_density
-
 private theorem measureReal_Ioo_quantile_le (hμ : μ (Icc (0 : ℝ) 1)ᶜ = 0)
     {u v : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) (hv : v ∈ Icc (0 : ℝ) 1)
     (hxy : quantile μ u < quantile μ v) :
@@ -332,7 +314,7 @@ theorem shutter_output_measures (L : ℝ≥0) (hL : (2 : ℝ) ≤ L) (μ : Measu
     distributionLaw L μ output := by
   constructor
   · rintro ⟨g,travel,lip,rfl⟩ E meas inc
-    exact shutter_output_measure_necessity L hL g travel lip E meas inc
+    exact shutter_output_measure_necessity L g travel lip E meas inc
   · intro baseline
     obtain ⟨lip,zero,one,rangeQ,law⟩ := quantile_realization hL carried
       (fun E inc meas => baseline E meas inc)
