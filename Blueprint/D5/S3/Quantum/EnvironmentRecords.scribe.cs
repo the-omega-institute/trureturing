@@ -1741,6 +1741,40 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "bath temperature T, Landauer accounting yields "
                     + "a limiting work lower bound of k_B T log 2 per "
                     + "exactly simulated block.")))),
+            new DocumentBlock.Section(H("Spectral limit of the prescribed non-Markovian SYK ladder"), Blocks(
+                Paragraph(Text(
+                    "Zheng, Liu and García-García use a damped sech envelope with rapid cosine "
+                    + "oscillation in the Lorentz-bath strong-coupling calculation. Substitute the "
+                    + "prescribed two-point functions in their Eq. (17). Two frequency windows "
+                    + "around the opposite resonances retain an even and an odd block. The causal "
+                    + "Fourier transform decays inversely in frequency, and the transform of the "
+                    + "squared sech envelope has exponentially small tails. These estimates give "
+                    + "operator-norm convergence of the two-window representation.")),
+                Paragraph(Text(
+                    "For a=√(3/2)πJ/16 and ℓ=λ/a, the limiting top eigenvalue is the norm of the "
+                    + "kernel (24/π²)A_ℓ(t−s) on the measure sech²(t)dt. Here A_ℓ is the "
+                    + "autocorrelation of the causal function exp(−ℓt/2)sech(t). The factor "
+                    + "24/π² comes from the larger eigenvalue 3/4 of the two-window coupling "
+                    + "matrix with diagonal entries 1/2 and off-diagonal entries 1/4. "
+                    + "Pointwise strict decrease of the autocorrelation implies strict decrease "
+                    + "of the top eigenvalue by its positive Rayleigh maximizer.")),
+                Paragraph(Text(
+                    "The verified crossing lies in 1.45<ℓ<1.465, giving "
+                    + "0.34869<λ/J<0.35231. Expand the autocorrelation integral after the "
+                    + "substitution y=exp(−2u), using two positive geometric series in 1−y "
+                    + "with explicit tails. Monotonicity in |t−s| sandwiches the kernel by "
+                    + "step kernels on intervals of length 1/640 in [−10,10]. A Rayleigh "
+                    + "bound gives the lower endpoint and the symmetric Schur test plus a "
+                    + "Hilbert–Schmidt tail bound gives the upper endpoint. The verified "
+                    + "interval lies below the peak-matched value near 0.3565J.")),
+                Paragraph(Text(
+                    "An exact even eigenfunction with envelope sech^p would force its causal "
+                    + "autocorrelation to be a single exponential by the gamma recurrence. "
+                    + "Its exponential decay rate at infinity and right derivative at zero "
+                    + "are incompatible with that identity. The source's self-consistent "
+                    + "Green functions would need a separate convergence estimate in a norm "
+                    + "controlling the ladder. The spectral proof and executable certificate "
+                    + "are in request #1312.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
