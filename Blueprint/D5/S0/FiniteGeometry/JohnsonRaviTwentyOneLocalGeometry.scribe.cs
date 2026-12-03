@@ -80,7 +80,6 @@ internal sealed class JohnsonRaviTwentyOneLocalGeometryDocument : IScribeDocumen
     private static Formula Or(params Formula[] clauses) => Join(Lor, clauses);
     private static Formula Equal(Formula left, Formula right) => Join(Eq, left, right);
     private static Formula AtMost(Formula left, Formula right) => Join(Leq, left, right);
-    private static Formula Less(Formula left, Formula right) => Join(Lt, left, right);
     private static Formula Add(params Formula[] terms) => Join(Plus, terms);
     private static Formula Subtract(Formula left, Formula right) =>
         Parenthesized(Join(Minus, left, right));
@@ -89,6 +88,4 @@ internal sealed class JohnsonRaviTwentyOneLocalGeometryDocument : IScribeDocumen
     private static Formula Tuple(params Formula[] entries) => Parenthesized(Join(Comma, entries));
     private static Formula Finset(Formula type) => Call("Finset", type);
     private static Formula Nat => Seq(Mathbb, Grp(V("N")));
-    private static Formula Prescribed(Formula i, Formula indices, Formula term) =>
-        Seq(new Formula.Subscript(Sum, InSet(i, indices)), Sp, Parenthesized(term));
 }

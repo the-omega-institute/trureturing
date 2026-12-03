@@ -58,7 +58,6 @@ internal sealed class JohnsonRaviTwentyOneCertificateDocument : IScribeDocumentD
 
     private static Formula Residues => Call("ZMod", N(27));
     private static Formula Occupancy => Call("Fin", N(28));
-    private static Formula Cube => V("Cube");
     private static Formula Val(Formula value) => Call("val", value);
     private static Formula Residue(Formula value) => Call("Residue", value);
     private static Formula Distance(Formula r) =>
@@ -186,7 +185,6 @@ internal sealed class JohnsonRaviTwentyOneCertificateDocument : IScribeDocumentD
     private static Formula Or(params Formula[] clauses) => Join(Lor, clauses);
     private static Formula Equal(Formula left, Formula right) => Join(Eq, left, right);
     private static Formula AtMost(Formula left, Formula right) => Join(Leq, left, right);
-    private static Formula Less(Formula left, Formula right) => Join(Lt, left, right);
     private static Formula Add(params Formula[] terms) => Join(Plus, terms);
     private static Formula Subtract(Formula left, Formula right) =>
         Parenthesized(Join(Minus, left, right));
