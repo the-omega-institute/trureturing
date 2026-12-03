@@ -61,7 +61,27 @@ internal sealed class JohnsonRaviElevenShiftMaximumDocument : IScribeDocumentDef
                     + "in a transverse direction. Fill whole cube cosets and use an initial "
                     + "segment in one residual cube, filling its plane slices in order. "
                     + "The residual score attains the displayed formula for every residue."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("johnson-ravi-omitted-overlap"),
+                DeclarationHandle.Create(Module + ".omittedOverlapMin_le_shiftCount"),
+                H("The overlap lower bound for a finite ternary space"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(DefinitionDsl.Text(
+                    "In a ternary space of size q, a set of size m meets each translate in at least "
+                    + "max(m−q/3, 2m−q) sites. The union of two translates gives the second bound. "
+                    + "The union of three translates with equal pairwise overlaps gives the first."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("johnson-ravi-omitted-shift-sum"),
+                DeclarationHandle.Create(Module + ".shiftTripleCount_add_omittedOverlapMin_le"),
+                H("Subtracting the overlap contributed by omitted shifts"),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(DefinitionDsl.Text(
+                    "The sum of all overlaps is m². Every omitted shift contributes at least the "
+                    + "common overlap lower bound. In a cube, substitute q=27 to recover the bound "
+                    + "used by the eleven-shift theorem."))),
+                DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
