@@ -29,8 +29,7 @@ internal sealed class NathansonAdditiveHBasisWeakRefutationDocument : IScribeDoc
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "The requester supplied this four-element signed set in issue 37961. "
-                        + "Alter and Barnett, p. 209, report an earlier eleven-element example of Henrici "
+                        "Alter and Barnett, p. 209, report an earlier eleven-element example of Henrici "
                         + "whose pair sums reach 48, compared with 46 for nonnegative generators. "
                         + "Their Table 1 also gives the nonnegative endpoint 89 here. "
                         + "Challis, Table 700, lists the attaining denominations 1, 9 and 14.")),
