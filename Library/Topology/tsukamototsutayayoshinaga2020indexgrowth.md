@@ -240,3 +240,97 @@ question remains open.
 [Dranishnikov–Levin](https://arxiv.org/abs/2508.14628v1)
 · [Shi, sharp embedding theorem](https://arxiv.org/abs/2609.05664v1)
 · [Proofs with reviewed null-boundary repair](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7370781058)
+
+## Countable closed invariant sums at arbitrary real dimension bounds
+
+Let \(F_n\) be nonempty closed invariant subsystems of a nonempty
+compact metrizable system \((X,T)\). If every invariant probability
+measure gives \(\bigcup_nF_n\) full mass, then
+\[
+\operatorname{Ddim}(X,T)=\sup_n\operatorname{Ddim}(F_n,T|_{F_n}).
+\]
+The equality includes arbitrary finite real bounds and infinity.
+The Ostrand–Kolmogorov cover lemma gives dense wall-avoidance
+constraints for each piece through bounded Tietze extensions.
+Upper semicontinuity of the integrated wall counts and compactness
+of invariant measures give open constraints. Baire category yields
+a simultaneous continuous map for all pieces. Restricting every
+invariant measure to the disjoint successive pieces preserves the
+same bound. Brickwall covers and uniform closed-cover thickening
+then supply one finite open refinement for every prescribed cover.
+
+If the two dynamical dimension invariants agree on each piece,
+then they agree on the entire system, including pieces of positive
+mean dimension. The same conclusion holds for surjective sequential
+inverse limits of such systems when all coordinate projections have
+continuous, possibly nonequivariant, sections. Thus a strict gap
+cannot arise solely from a universally full countable family of
+closed equality systems or such inverse limits. The free finite
+strict-gap existence question remains open.
+[Meyerovitch, Lemmas 2.2 and 2.5](https://arxiv.org/html/2601.13161v3)
+· [Complete proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7376923409)
+
+## Finite-dimensional invariant bases and bounded-growth isometric systems
+
+Let \(\pi:X\to B\) be an invariant continuous surjection onto a compact
+metrizable space, so \(\pi T=\pi\). If \(d=\dim B<\infty\) and
+\(C=\sup_b\operatorname{Ddim}(\pi^{-1}(b))<\infty\), then
+\[
+C\leq\operatorname{Ddim}(X)\leq(d+1)C+d.
+\]
+The overlap formula for consecutive intervals of partition-of-unity
+weights leaves at most \(d\) interpolated wall coordinates. Compactness
+of the invariant measure graph, fiber disintegration and closed-cover
+thickening preserve the uniform estimate. When \(d=0\) the formula is
+exact. If every invariant fiber has zero mean dimension, compactness
+and subadditive block-cover estimates give zero total mean dimension.
+
+Every free isometric system whose natural orbit-closure quotient is
+finite-dimensional has the small boundary property. Sparse high-order
+character coordinates and a fixed spectral approximation give finite
+factors of bounded dimension. Their exact-support strata have either
+free finite-dimensional dynamics or large common finite periods. The
+closed-sum theorem and the exact periodic dimension formula give
+arbitrarily small bounds for any prescribed cover of the original space.
+
+For the product of spheres \(S(\mathbb C^{n_i})\) with rotations of
+orders \(p^i\), the system is free and isometric, with zero mean dimension,
+and
+\[
+\operatorname{Ddim}(X)\leq\liminf_m p^{-m}\sum_{i\leq m}(2n_i-1).
+\]
+In particular \(n_i=\lceil ap^i\rceil\), \(a>0\), yields upper bound
+\(2ap/(p-1)\). Establishing a positive lower bound for such controlled
+products remains open.
+[Full comparison proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7377452899)
+
+## Scalar-collapse and Euler obstructions for cyclic sphere products
+
+For the free sphere product with coordinate rotations of orders
+\(p^i\), scalar orbit collapse for every continuous real observable
+is equivalent to nonexistence of equivariant maps from every finite
+stage to the reduced real regular representation sphere. A cofinal
+sequence of such nonmaps suffices. Explicit normalized power-coordinate
+maps show that collapse requires
+\(n_i\geq\lfloor(p^i-1)/2\rfloor+1\) for every \(i\). In particular
+all ceiling families \(n_i=\lceil ap^i\rceil\) with \(0<a<1/2\)
+fail this scalar-collapse condition.
+
+For odd \(p\), the complex-oriented Euler class of the reduced real
+regular representation vanishes on the stage quotient whenever
+\(m(p-1)\geq2n_1\). In the representation ring
+\(\mathbb Z[t]/(t^{p^m}-1)\), the product of the half set of Euler factors
+has exact order \(m(p-1)/2\) in the ideal
+\((1-t^{p^{m-1}})\). The first sphere annihilates the \(n_1\)-st
+power of this ideal on the quotient. The corresponding full Euler
+product gives the complexified vanishing for every prime, including
+2. This leaves the higher equivariant obstructions open, including
+on the bounded-growth range of the finite strict-gap problem.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7378250803)
+
+## Actual real and chromatic Euler obstructions
+
+For the binary cyclic sphere-product candidate, the Euler class of the actual real reduced regular representation vanishes in canonically twisted real KO at every stage \(m\ge4n_1+3\). The equivariant real spinor model retains real two-torsion. A cyclotomic divisibility estimate and the skeletal filtration of the initial sign line give the bound independently of later sphere ranks.
+
+Under \(n_m\le A p^m\), a single sufficiently late stage threshold kills the actual Euler class in every finite-height Morava K-theory simultaneously, together with the ordinary mod-prime and rational images. The finite stable Euler map is therefore externally smash nilpotent at each such stage, with a stage-dependent exponent. Stable or actual sections and a positive dynamical-dimension lower bound remain open.
+[Complete proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7383608600)

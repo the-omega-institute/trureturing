@@ -5,21 +5,22 @@ year: 2026
 title: The inertia of the distance matrix of threshold graphs
 doi: 10.48550/arXiv.2612.02794
 url: https://arxiv.org/abs/2612.02794v1
-claim: "Conjecture 8.3 gives fifteen minimal two-level signatures for at least two positive distance eigenvalues."
+claim: "The paper derives a dual tridiagonal inertia formula, conjectures a two-level criterion for at least two positive distance eigenvalues, and asks for a uniform order bound on their count."
 strata_touched:
+  - D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem84
   - D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia
-license: "arXiv.org perpetual non-exclusive license (citation only)"
+license: citation-only
 triage: anchor
 ---
 
-# Positive distance eigenvalues of threshold graphs
+# The inertia of the distance matrix of threshold graphs
 
-Theorem 3.2 compresses the distance matrix into its negative twin-cell subspaces and a symmetric tridiagonal matrix on cell sums. Conjecture 8.3 lists fifteen proposed minimal signatures for at least two positive distance eigenvalues in the two-level case. The authors verify the sufficiency of the list and report a search over positive cell sizes through 22. [Versioned paper](https://arxiv.org/pdf/2612.02794v1)
+Equation (1.1) and §2.2 describe connected threshold graphs by alternating nonempty isolated and dominating runs. In §6, Equation (6.1) defines the dual tridiagonal matrix. The positive component of Theorem 6.1(a) at zero identifies its positive eigenvalue count with that of the distance matrix plus the number of levels minus one. Example 6.9(b) gives equality examples for the order bound. Problem 8.4 in §8 asks whether the bound holds for every connected threshold graph. Theorem 3.2 reduces the distance matrix at zero by congruence to negative twin-cell blocks and a symmetric tridiagonal matrix. Conjecture 8.3 proposes that a connected two-level threshold graph has at least two positive distance eigenvalues exactly when its signature dominates one of fifteen specified signatures entrywise. The authors establish sufficiency and report a search with each signature entry at most 22. [Versioned paper](https://arxiv.org/pdf/2612.02794v1)
 
 ## Verified locator
 
 DOI [10.48550/arXiv.2612.02794](https://doi.org/10.48550/arXiv.2612.02794)
 
-Source [arXiv:2612.02794v1](https://arxiv.org/abs/2612.02794v1), submitted 1 December 2026.
+Source [arXiv:2612.02794v1](https://arxiv.org/abs/2612.02794v1).
 
-Theorem 3.2 in Section 3 (PDF p. 7) gives the reduction for connected threshold graphs. Conjecture 8.3 in Section 8 (PDF p. 19) gives the two-level equivalence and lists all fifteen signatures. The preceding paragraph gives the authors' search bound of 22 per signature entry and identifies the sufficiency direction as established.
+Equation (1.1) and §2.2 give the creation-run representation. Equation (6.1) and Theorem 6.1(a) in §6 give the dual and the inertia shift at zero. Theorem 3.2 appears in §3 on printed page 7. Conjecture 8.3 and Problem 8.4 appear in §8 on printed page 19. The paragraph immediately before Conjecture 8.3 records the search bound and the sufficiency direction.

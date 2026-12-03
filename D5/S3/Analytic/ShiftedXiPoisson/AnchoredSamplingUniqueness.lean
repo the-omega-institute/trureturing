@@ -25,7 +25,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 open AnchoredSamplingStability (samplingMatrix three_anchored_inverse_norm)
 open AnchoredOptimalSampling (optimal_three_anchored_ratios threeDesignCost)
 
-private def normalizedCost (t x : ℝ) : ℝ :=
+def normalizedCost (t x : ℝ) : ℝ :=
   (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (1 - x)) - t / (4 * x)
 
 private theorem convex_negLog_affine (a b : ℝ)
@@ -107,7 +107,7 @@ private theorem normalizedCost_strictConvex {t : ℝ} (ht : t ∈ Ioc 0 1) :
   have hinv : s * s⁻¹ = 1 := mul_inv_cancel₀ hs.ne'
   linear_combination -4 * s⁻¹ * hss + 4 * s * hinv
 
-private def legalRatios : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
+def legalRatios : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
 
 private theorem samplingCost_normalize {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1) :
     threeDesignCost t x 1 = (8 - 2 * t) * normalizedCost t x + t ^ 2 / 2 := by
@@ -116,7 +116,7 @@ private theorem samplingCost_normalize {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x 
   field_simp [hx.1.ne', (sub_pos.mpr hx.2).ne']
   ring
 
-private theorem normalize_minimizer {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1)
+theorem normalize_minimizer {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1)
     (hmin : IsMinOn (fun z : ℝ × ℝ => threeDesignCost t z.1 z.2) legalRatios (x, 1)) :
     IsMinOn (normalizedCost t) (Ioo 0 1) x := by
   intro u hu

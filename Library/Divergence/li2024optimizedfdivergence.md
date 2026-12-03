@@ -416,3 +416,95 @@ the mapped physical parent has a Schur pivot bounded
 below by \(10^7I_9\). This provides an explicit case
 where inverse-Jensen gaps defeat the Schur witness.
 [Quantitative proof and rational certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7372117336)
+
+## Original-space dual of finite resolvent mixtures
+
+For \(f(t)=\sum_j w_j/(t+s_j)\), with \(w_j,s_j>0\), put
+\(A_0=\sum_jw_j/s_j\), and for \(H>0\) define
+\[
+G_\sigma(t)=\sum_j\frac{w_j}{s_j}\sigma(\sigma+s_jtI)^{-1},\qquad
+P_\sigma(H)=\int_0^\infty n_+(G_\sigma(t)-H)\,dt,
+\]
+where \(n_+\) counts strictly positive eigenvalues. The exact dual is
+\[
+\widetilde Q_f(\rho\|\sigma)=A_0\operatorname{Tr}\rho-
+\inf_{H>0,\ P_\sigma(H)\le1}\operatorname{Tr}(\rho H).
+\]
+The proof uses fidelity variational duality, the trace of a positive
+part, and congruence of the rank-one register perturbation to reduce
+its inertia to the original matrix space. It covers singular supports.
+For all positive trace-preserving maps, universal finite-mixture DPI
+is equivalent to \(P_\sigma(\Phi^*H)\le P_{\Phi(\sigma)}(H)\).
+Convex separation of upward sublevel sets and pole rescaling give
+both directions, including the density-state quantifiers.
+The comparison remains open. A fidelity estimate also gives
+an explicit sufficient bound for DPI when every pole is scaled up
+and the root fidelity strictly increases.
+[Exact duality and independent proof review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7377172424)
+
+## Log-determinant representation of the comparison
+
+With the preceding notation, put \(\kappa=\sum_j w_j/s_j^2\) and
+\(M_{\sigma,H}(z)=I-H^{-1/2}G_\sigma(z)H^{-1/2}\). Then
+\[
+P_\sigma(H)=\frac{\kappa}{2}\operatorname{Tr}(\sigma H^{-1})+
+\frac1\pi\int_0^\infty\log|\det M_{\sigma,H}(iu)|\,du.
+\]
+The determinant lemma and the finite Hermitian spectral sum give
+absolute convergence, including singular references and threshold
+zeros. Subtracting the formulas for the input and output of a
+positive trace-preserving map isolates a nonnegative inverse-Jensen
+gap and a log-determinant ratio integral. Exact rational examples
+with equal integrated value exclude pointwise determinant ordering
+and the proposed Ky Fan majorization route. The integrated inequality
+remains open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7378667287)
+
+## Equivalence with rank-one-ancilla product testing
+
+For every fixed positive integer \(k\), universal data processing
+for optimized divergences of at most \(k\) positive shifted-resolvent
+terms is equivalent to trace-positive-part contraction of the
+pencils \(bb^*\otimes A-E\otimes B\) under positive trace-preserving
+maps on the second factor, for positive definite diagonal \(E\),
+\(A,B\geq0\), and ancillary dimension at most \(k\).
+
+The new reverse implication preserves a strict product-testing
+violation exactly under the shared shifts \(A\mapsto A+tB\) and
+\(E\mapsto E+tbb^*\). A normalized reverse positive map and an
+observable \((tI+B^{-1/2}AB^{-1/2})^{-1}\) give a finite-mixture
+comparison defect with inverse-Jensen loss bounded explicitly
+by \(O(1/t)\). Diagonalizing the shifted ancillary matrix and
+rescaling the poles preserve the term-count bound and yield a
+constructive density witness for the divergence violation.
+The universal product-testing inequality remains open.
+[Full equivalence proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7380793570)
+
+## Breuer–Hall interpolation and exact Helstrom derivative pencils
+
+Every standard Breuer–Hall map in even dimension at least four admits a decomposable trace-preserving interpolant on each fixed pair of Hermitian inputs. In dimension four, the traceless quaternionic self-dual space is a Clifford spin system, whose two-dimensional subspaces can be negated by unitary conjugation. Compressing to pairs of quaternionic coordinate blocks and summing the corresponding interpolants gives the all-even-dimensional theorem. An antisymmetric Kraus expansion extends it to positive extended reduction maps in dimension at least three with explicit trace-preserving input normalization. These maps satisfy the preceding testing inequality and the decomposable-map divergence theorem.
+
+Every exact optimal joint Helstrom effect yields a PPT operator of Schmidt rank at most three whose kernel contains the maximally entangled vector. Its Choi pairing gives the exact directional score. Compression of the Choi matrix off that vector excludes positive scores from the identity for standard Breuer–Hall and cyclic/generalized Choi maps. Finite-step cyclic contraction and unrestricted positive-map DPI remain open.
+[Proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7381990166)
+
+## Weighted four-input interpolation
+
+Every extended reduction map has a self-adjoint decomposable interpolant on any four fixed Hermitian inputs with the same trace functional on every input. Choosing one of the four inputs as the adjoint output weight preserves the interpolation under arbitrary completely positive input and output operations whose composite is trace preserving. This gives joint positive-part contraction and optimized-divergence DPI for the resulting positive maps, including normalized invertible output filters of standard Breuer–Hall maps. An exact rational nonunital indecomposable map in this class has a normalized PPT witness of Choi pairing \(-49/3174\).
+
+An explicit two-by-two joint testing problem has unrestricted Helstrom value 1 and every PPT effect has score at most 323/324. The general positive-map inequality remains open.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7384847945)
+
+## Finite-step contraction for cyclic averages of Ha maps
+
+Let \(\Phi_{n,k}\) be Ha's normalized positive TP cyclic map, with \(n\ge4\) and \(1\le k\le n-2\). Both
+\[
+U_n=\frac1{n-2}\sum_{k=1}^{n-2}\Phi_{n,k},\qquad
+V_n=\frac{\Phi_{n,1}+\Phi_{n,n-2}}2
+\]
+admit decomposable TP interpolation on every fixed positive input pair. The uniform average is an exact sum of embedded cyclic qutrit Choi branches over triples. The endpoint average has an exact polygon-fan branch identity with additional two-level CP and coCP terms. Trace weights are preserved by the local interpolants. Their convex combinations, and TP sums of CP sandwiches of the displayed branches, therefore satisfy finite-step joint positive-part contraction and Li's optimized-divergence DPI. A common exact PPT Choi witness proves indecomposability with normalized pairing \(-1/[(n-1)(2n+1)]\). The individual Ha endpoints in dimension at least four and the unrestricted positive-map DPI remain open. The coordinate qutrit-and-edge branch cone cannot represent any single endpoint.
+[Full proof and independent exact verification](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7386903586)
+
+## Singular-output decomposition obstruction for individual Ha maps
+
+Neither four-level Ha endpoint is a finite sum of a decomposable map and positive maps whose value on the identity is singular. Phase-torus saturation and exact rational linear elimination determine the possible matrix-unit supports. For the first endpoint, the nonnegative forwards transport is a balanced cycle, whereas each singular-output summand has a missing coordinate. For the second, a three-coordinate corner has diagonal self budget at least \((1+\sqrt3)/2\) times its forwards transport, violating the target budget. The first-endpoint obstruction holds analytically for every \(n\ge3\), also excluding CP sandwiches through arbitrary strictly smaller positive-map cores. This leaves pair-dependent interpolation and individual endpoint optimized-divergence DPI open.
+[Proof, exact kernel certificate and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7387810556)
