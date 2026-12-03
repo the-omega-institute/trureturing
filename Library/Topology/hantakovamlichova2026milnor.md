@@ -863,6 +863,28 @@ The local paths persist after detours along the moving hole circles.
 The null Menger attachments then give the prescribed realization.
 [Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7363800891)
 
+### Arbitrary non-locally-separating closed targets
+
+Every nonempty closed nowhere dense non-locally-separating subset
+of a Menger curve is a prescribed target for the same simultaneous
+measure and category realization. The target can be disconnected
+or fail to be locally connected. Every point converges to a target
+point in each time direction, and the two limits can differ.
+
+Add short free edges between points of successive finite nets of
+the target. The path metric is comparable to the original metric
+on those net points, and its compact completion adds only their
+limits in the target. Move points of each extra edge toward its
+endpoint. Chosen geodesics between target points traverse each
+extra edge in full, so the finite graph approximations remain
+invariant under this motion. The staircase lifts the edge motion
+on all grid layers, and its quantile is the identity at the grid
+vertices. This gives compatible maps on neighboring grid layers
+and null disk orbits in either time direction. The original closed
+target remains non-locally-separating after the null Menger
+attachments and can be identified with the prescribed embedding.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7364048899)
+
 ## Nonplanar spaces with no singleton homeomorphism realization
 
 Attach \(k\ge 2\) carpets to a Menger core along disjoint embedded

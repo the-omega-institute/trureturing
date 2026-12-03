@@ -149,5 +149,44 @@ internal sealed class OrthogonalSyndromeDecodingDocument : IScribeDocumentDefini
                     + "support polynomial derivatives. A simultaneous matrix-valued interpolation "
                     + "condition for each short shift retains the shared phases. At r=2, a "
                     + "separated support with affine noncollinear Bloch data gives codes with no "
-                    + "logical basis of disjoint Dicke supports. The proof is in request #1292.")))))));
+                    + "logical basis of disjoint Dicke supports.")),
+                Paragraph(Text(
+                    "Let F be the diagonal Bloch polynomial, L its degree, and U=F·F. If U is "
+                    + "nonsquare, a shift h with m starts and p=d−h moment equations requires "
+                    + "m≥max(p+1,2p+4−4L). Indeed a traceless shift polynomial Z has degree "
+                    + "at most m−p−1. Its two projections on F(x) and F(x+h) have squares "
+                    + "in the ratio U(x) to U(x+h) at every edge by rank-one multiplication. "
+                    + "The two leading coefficients cancel in the cross-multiplied polynomial, "
+                    + "giving degree at most 2(m−p−1)+4L−2. If there are more roots than "
+                    + "this degree, then either U(x)/U(x+h) is a rational square or both "
+                    + "projections vanish identically. A nonempty finite set of odd-multiplicity "
+                    + "zeros cannot be invariant under translation. In the vanishing case "
+                    + "orthogonality of the rows forces the polynomial cross product to vanish "
+                    + "identically, which makes F have constant direction and U square.")),
+                Paragraph(Text(
+                    "There is a separate sign bound even when U is a square. Let h be "
+                    + "the minimum gap, so all step-h edges are between successive "
+                    + "occupied weights. The shift commutator iZ×conjugate(Z) has degree "
+                    + "at most 2(m−p−1). At each edge x to y its value is a positive "
+                    + "factor times n_y−n_x, by subtracting the two rank-one Gram "
+                    + "products. Successive barycentric signs are opposite, making "
+                    + "n_y−n_x a signed sum of two unit vectors along F. Choose a real "
+                    + "linear projection e·F nonzero at all occupied nodes and let ℓ "
+                    + "be its degree. At most ℓ edges have opposite projection signs "
+                    + "at their ends. At the other m′ edges, the product of the "
+                    + "projected commutator with e·F has the alternating barycentric "
+                    + "sign of the start. Omitting gaps leaves at least 2m′−s sign "
+                    + "changes. The product has degree at most 2(m−p−1)+ℓ, giving "
+                    + "h≥ceil((d−r+2−3ℓ)/2).")),
+                Paragraph(Text(
+                    "For noncollinear affine F choose a projection perpendicular to "
+                    + "the slope with a nonzero constant component. This gives ℓ=0. "
+                    + "For collinear affine F, the minimum gap has a cross-color "
+                    + "orientation, since at most one consecutive pair has the same "
+                    + "color. Its moment equations require d−h+1 starts of a single "
+                    + "orientation, and the associated pairs are disjoint. These two "
+                    + "arguments give minimum spacing t+1 for d=2t+1, t≥2, with "
+                    + "exactly d+2 weights. Thus n≥2t²+4t+2 in this sector. "
+                    + "The unrestricted leading coefficient remains open. "
+                    + "The signed polynomial argument is in request #1292.")))))));
 }
