@@ -68,6 +68,46 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
         At(Seq(Operatorname, Grp(F.Id("Injective"))), At(Phi, A)),
         Sp, Iff, Sp, A, Sp, Neq, Sp, D(0)));
 
+    private static Formula ObstructionStatement()
+    {
+        var rho = F.Id("rho");
+        var alpha = F.Id("alpha");
+        var factor = F.Id("C");
+        var d = Separation;
+        var e = F.Id("e");
+        var delta = DeltaLower;
+        var gamma = F.Id("gamma");
+        Formula Abs(Formula x) => At(Seq(Operatorname, Grp(F.Id("abs"))), x);
+        Formula Less(Formula x, Formula y) => Seq(x, Sp, Lt, Sp, y);
+        Formula Equal(Formula x, Formula y) => Seq(x, Sp, Eq, Sp, y);
+        Formula Imp(Formula x, Formula y) => Seq(Par(x), Sp, To, Sp, Par(y));
+        Formula All(Formula x, Formula body) => Seq(Forall, Sp, Bound(x, Real), Comma, Sp, body);
+        Formula Some(Formula x, Formula body) => Seq(Exists, Sp, Bound(x, Real), Comma, Sp, body);
+        Formula Conj(params Formula[] clauses)
+        {
+            var result = clauses[^1];
+            for (var i = clauses.Length - 2; i >= 0; --i)
+                result = Seq(Par(clauses[i]), Sp, Land, Sp, Par(result));
+            return result;
+        }
+        var sixthGap = Abs(Seq(C(6, d, delta), Sp, Minus, Sp, C(6, e, gamma)));
+        var body = Conj(
+            Less(Abs(d), rho), Less(Abs(e), rho), Less(Abs(delta), rho), Less(Abs(gamma), rho),
+            Seq(d, Sp, Neq, Sp, e),
+            Equal(C(3, d, delta), C(3, e, gamma)),
+            Equal(C(4, d, delta), C(4, e, gamma)),
+            Equal(C(5, d, delta), C(5, e, gamma)),
+            Less(D(0), sixthGap),
+            Less(Seq(factor, Sp, Cdot, Sp, new Formula.Power(Par(sixthGap), alpha)),
+                Abs(Seq(d, Sp, Minus, Sp, e))));
+        var statement = Some(d, Some(e, Some(delta, Some(gamma, body))));
+        statement = All(factor, Imp(Less(D(0), factor), statement));
+        statement = All(alpha, Imp(Less(new Formula.Fraction(D(1), D(6)), alpha), statement));
+        statement = All(rho, Imp(Less(D(0), rho), statement));
+        statement = All(A, Imp(Seq(A, Sp, Neq, Sp, D(0)), statement));
+        return Disp(statement);
+    }
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Four normalized cumulants identify a real separation and variance difference exactly when the asymmetry parameter is nonzero.",
         H("Normalized cumulant injectivity"),
@@ -149,5 +189,38 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
                 + "delta=y1−y2−y3, and gamma=−y3. The companion ManoleHoFiniteSum theorem proves the coefficient correspondence from its six finite-sum equations "
                 + "to equality of all four observations and supplies the order-five witness. These are separate from this polynomial theorem. "
                 + "At a=±1 these formulas still define a polynomial map, although division of mixture cumulants by b would no longer define them. "
-                + "No probability domain beyond 0<p<1/2, statistical inverse rate, estimator rate, or uniform endpoint constant is asserted.")))));
+                + "No probability domain beyond 0<p<1/2, statistical inverse rate, estimator rate, or uniform endpoint constant is asserted.")),
+            Describe.Lean(
+                DescribeId.Create("normalized-cumulant-prefix-sixth-order-obstruction"),
+                DeclarationHandle.Create(Module + ".prefix_sixth_order_obstruction"),
+                H("Prefix collisions and a sixth-order obstruction"),
+                StatementSource.FromAuthor(ObstructionStatement()),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For every real a≠0, every radius rho>0, every real exponent alpha>1/6, and every C>0, "
+                    + "there are real d,e,delta,gamma whose four absolute values are strictly below rho, with d≠e, "
+                    + "equal C3, C4, C5 observations, and a strictly positive sixth discrepancy kappa. "
+                    + "These same inputs satisfy C kappa^alpha<|d−e|. The real power has a strictly positive base. "
+                    + "Both signs of a and a=±1 are included."))),
+                DescribeRole.Theorem),
+            Paragraph(Text(
+                "Write A=a²>0 and H(u)=A−3(1+A)u−3u². Since H(0)>0 and H(1/3)<0, continuity gives a root r with 0<r<1/3. "
+                + "The equation H(r)=0 also gives r<A. Thus B(u)=(1−u)(A−u), the auxiliary polynomial previously denoted D, is positive on [0,r]. "
+                + "For z=aT/(15B), the identity S=75B²E follows by polynomial expansion. Also S(0)=−5A²(1+A)<0. "
+                + "At r, the completed-square identity 3rE=(3rz+a(3r−1))²−H(r) gives E≥0, hence S(r)≥0. "
+                + "A second application of the intermediate value theorem gives a root u in (0,r], including the endpoint when S(r)=0.")),
+            Paragraph(Text(
+                "Set h=sqrt(u), z=aT/(15B), v=−a(u+1/3)−uz, and form d0=h+1, e0=h−1, delta0=v+hz, gamma0=v−hz. "
+                + "The separation difference is two. The third discrepancy vanishes identically; the fourth is −4hE; "
+                + "the fifth is (4/3)(15Bz−aT)+10a(1−u)E. Both E and 15Bz−aT vanish, so all three prefix observations coincide. "
+                + "If the sixth observations also coincided, phi_injective_iff would force d0=e0, contradicting their difference of two. "
+                + "Consequently kappa0=|C6(a,d0,delta0)−C6(a,e0,gamma0)| is strictly positive.")),
+            Paragraph(Text(
+                "Let beta=6alpha−1>0, M=1+|d0|+|e0|+|delta0|+|gamma0|, b=(C kappa0^alpha)⁻¹, "
+                + "and t=min(1/2,rho/(2M),b^(1/beta))>0. Use the common scaling d=td0, e=te0, delta=t²delta0, gamma=t²gamma0. "
+                + "The weighted identities Cj(a,tx,t²y)=t^j Cj(a,x,y) preserve the prefix equalities and give the sixth absolute discrepancy t⁶kappa0. "
+                + "Since t²≤t and tM≤rho/2, all four scaled coordinates have absolute value at most rho/2<rho. "
+                + "Moreover t^beta≤b, so C(t⁶kappa0)^alpha=t(C kappa0^alpha t^beta)≤t<2t=|d−e|. "
+                + "This is a pairwise obstruction for the explicit real polynomial map. A matching upper estimate, positive-variance mixture realization, "
+                + "density or divergence bound, and statistical rate require separate conclusions.")))));
 }
