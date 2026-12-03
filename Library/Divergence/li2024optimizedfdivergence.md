@@ -236,3 +236,50 @@ multiplicity at least \(n-3\) in dimension \(3\times n\).
 The unrestricted higher-dimensional question remains open.
 
 [Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7360828905)
+
+## Real symmetric pencils with sparse supports or a controlled Schur remainder
+
+Let \(W=I_m\otimes A+D\otimes B+H\otimes C\geq0\), with
+\(D\) real diagonal, \(H\) real symmetric, and \(A,B,C\) Hermitian.
+The off-diagonal support graph of \(H\) may contain cycles.
+If its 2-core has a vertex cover of size at most two, \(W\)
+is separable for every finite second-factor dimension. Schur
+elimination of a leaf with coupling \(v\otimes C\) separates a
+positive product sum by the spectral resolution of
+\(K^{-1/2}CK^{-1/2}\), with \(K\) the positive pivot. After pruning
+leaves, eliminate the independent complement of the cover.
+All Schur corrections are supported on the cover, and the
+two-index remainder is positive and fixed by first partial
+transpose. The same spectral split separates that remainder.
+Regularization and closure handle singular pivots.
+
+There is also a transfer-span criterion for binary \(D=P\), where
+\(P=I_3\oplus0_q\) and
+\(H=\begin{pmatrix}F&V\\ V^{\mathsf T}&G\end{pmatrix}\).
+After shifting by an eigenvalue of \(G\) and filtering the
+second factor to normalize the identity coefficient, the
+positive Schur remainder is
+\[
+I_3\otimes(I+B)+F\otimes C-
+ \sum_g VE_gV^{\mathsf T}\otimes C^2(I+gC)^{-1}.
+\]
+Here \(E_g\) are the spectral projections of \(G\). If
+\(\dim_{\mathbb R}\operatorname{span}\{I_3,F,VE_gV^{\mathsf T}:g\}\leq3\),
+the remainder meets Cariello's real qutrit separability
+theorem. The removed term is separable in a spectral basis of
+\(C\). An explicit irreducible pencil acting on \(\mathbb C^9\)
+satisfies this criterion and contains no nonzero complex rank-at-most-two
+coefficient direction. Every positive operator in its tensor
+product with \(M_n\) is separable for all finite \(n\).
+
+A strictly positive rational \(6\times6\)-factor pencil of
+operator Schmidt rank three has a Schur remainder of rank four
+in that sense, so the general induction lacks rank control.
+A separate signed eight-cycle on a \(4\times4\) product basis
+has commuting off-diagonal blocks, is fixed by both partial
+transposes, is positive for \(|a|\leq1/\sqrt{2+\sqrt2}\),
+and is separable exactly for \(|a|\leq1/2\). Its operator Schmidt
+rank is eight for nonzero \(a\). The unrestricted rank-three
+question remains open.
+[Cariello, Theorem 16](https://arxiv.org/abs/2004.04226v4)
+· [Proofs, explicit matrices and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7368329593)
