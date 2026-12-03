@@ -2,7 +2,7 @@ import D5.S0.FiniteGeometry.JohnsonRaviTwentyOneCertificate
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Source-bound audits of three uses of the twenty-shift deficit. -/
+/-! Source-bound audits of three uses of the twenty-one-shift deficit. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

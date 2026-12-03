@@ -16,7 +16,7 @@ $$\forall n: \mathbb{N}, \forall t: \mathbb{N}, \forall r: \mathbb{N}, 4 \leq n 
 
 *Commentary.*
 
-For n at least four and natural t below 3^n, CountTriples(A,B) counts ordered triples (a,b,b') in A times B times B with a+b=b'. The set A has twenty-one shifts and B has t points. Write r for t modulo 27 and use truncated subtraction. The published case has positive t and nonzero r. At residue zero the formula gives 20t.
+For n at least four and natural t below 3^n, CountTriples(A,B) counts ordered triples (a,b,b') in A times B times B with a+b=b'. The set A has twenty-one shifts and B has t points. Write r for t modulo 27 and use truncated subtraction. The published case has positive t and nonzero r. At residue zero the formula gives 21t.
 
 For fixed B, choose zero, ten opposite pairs in descending order of overlap with B. Deleting any selected shift gives a twenty-shift instance. In a strict counterexample this bounds each directional loss by min(r,27-r,9) minus two.
 

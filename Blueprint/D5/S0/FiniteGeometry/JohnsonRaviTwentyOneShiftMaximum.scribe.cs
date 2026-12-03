@@ -26,7 +26,7 @@ internal sealed class JohnsonRaviTwentyOneShiftMaximumDocument : IScribeDocument
                     + "ordered triples (a,b,b') in A times B times B with a+b=b'. The set A has "
                     + "twenty-one shifts and B has t points. Write r for t modulo 27 and use "
                     + "truncated subtraction. The published case has positive t and nonzero r. "
-                    + "At residue zero the formula gives 20t.")),
+                    + "At residue zero the formula gives 21t.")),
                 Paragraph(DefinitionDsl.Text(
                     "For fixed B, choose zero, ten opposite pairs in "
                     + "descending order of overlap with B. Deleting any selected shift gives a "
