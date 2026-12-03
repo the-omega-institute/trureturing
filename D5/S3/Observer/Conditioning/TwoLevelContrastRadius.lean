@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Moving the common origin transports two-level circle fits at half the contrast change and propagates a sharp antipodal lower bound. -/
+   digest: Half-contrast transport gives an exact endpoint criterion for the least circle fit radius. -/
 import Mathlib.Tactic
 import Mathlib.Analysis.Normed.Group.AddCircle
 
@@ -23,7 +23,7 @@ structure Trial (n : ℕ) where
 
 private def target (b : Bool) (d : ℝ) : Phase := if b then (d : Phase) else 0
 
-/-- Largest angular residual among retained addresses; the empty-menu residual is zero. -/
+/-- Largest angular residual among retained addresses, with zero for an empty menu. -/
 def error {n} (t : Trial n) : ℝ :=
   ((t.menu.sup fun i => nndist (t.origin+t.shape i) (target (t.role i) t.contrast)) : NNReal)
 
@@ -60,11 +60,14 @@ private theorem single (a : Phase) (b : Bool) (d d' : ℝ) :
   | true =>
     simp only [target,ite_true,dist_eq_norm]
     rw [←AddCircle.coe_add,←AddCircle.coe_sub]
-    have diff : d+step-d' = -((d'-d)/2) := by dsimp [step];ring
+    have diff : d+step-d' = -((d'-d)/2) := by
+      dsimp [step]
+      ring
     rw [diff]
     simpa [abs_div] using real_shift (-((d'-d)/2))
 
-private theorem transport {n} (t : Trial n) (d : ℝ) : error (shift t d) ≤ error t + |d-t.contrast|/2 := by
+private theorem transport {n : ℕ} (t : Trial n) (d : ℝ) :
+    error (shift t d) ≤ error t + |d-t.contrast|/2 := by
   let delta : NNReal := ⟨|d-t.contrast|/2,by positivity⟩
   have h : (t.menu.sup fun i => nndist ((shift t d).origin+(shift t d).shape i)
         (target ((shift t d).role i) d)) ≤
@@ -79,26 +82,51 @@ private theorem transport {n} (t : Trial n) (d : ℝ) : error (shift t d) ≤ er
     simpa only [add_right_comm t.origin] using single (t.origin+t.shape i) (t.role i) t.contrast d
   exact_mod_cast h
 
-/-- The same shape and retained menu fit the changed contrast with half the lift discrepancy added
-to the radius. An antipodal quarter-turn obstruction therefore gives the attained least radius
-d/2 throughout the shorter arc, for any protocol admitting a constant shape. -/
+/-- Moving the origin by half the contrast change controls the fit error. Zero-radius
+feasibility at contrast zero and the quarter-turn obstruction at half contrast are
+necessary and sufficient for the attained radius s/2 throughout the shorter arc. -/
+theorem two_level_fit_radius_endpoints {n : ℕ} (t : Trial n) (d : ℝ) :
+    error (shift t d) ≤ error t + |d-t.contrast|/2 ∧
+    ∀ p : Protocol n,
+      ((0 : ℝ) ∈ feasible p 0 ∧ ∀ e ∈ feasible p (1/2), (1/4 : ℝ) ≤ e) ↔
+      (∀ s : ℝ, 0 ≤ s → s ≤ 1/2 → IsLeast (feasible p s) (s/2)) := by
+  refine ⟨transport t d, ?_⟩
+  intro p
+  constructor
+  · rintro ⟨hzero, antipodal⟩ s lo hi
+    obtain ⟨zero, permitted, atZero, eZero⟩ := hzero
+    refine ⟨⟨shift zero s, permitted, rfl, ?_⟩, ?_⟩
+    · have move := transport zero s
+      rw [atZero, sub_zero, abs_of_nonneg lo] at move
+      linarith
+    · rintro e ⟨f, accepted, contrast, bound⟩
+      have legal : admits p (shift f (1/2)) := accepted
+      have half := antipodal (error (shift f (1/2))) ⟨shift f (1/2),legal,rfl,le_rfl⟩
+      have extend := transport f (1/2)
+      rw [contrast, abs_of_nonneg (by linarith : 0 ≤ (1/2 : ℝ)-s)] at extend
+      linarith
+  · intro h
+    refine ⟨?_, ?_⟩
+    · simpa only [zero_div] using (h 0 le_rfl (by norm_num)).1
+    · intro e he
+      calc
+        (1/4 : ℝ) = (1/2 : ℝ)/2 := by norm_num
+        _ ≤ e := (h (1/2) (by norm_num) le_rfl).2 he
+
+/-- An allowed zero shape supplies zero-radius feasibility. Together with the antipodal
+obstruction, it yields the attained radius d/2 throughout the shorter arc. -/
 theorem two_level_fit_radius {n : ℕ} (t : Trial n) (d : ℝ) :
     error (shift t d) ≤ error t + |d-t.contrast|/2 ∧
     ∀ p : Protocol n, (∃ menu, p.allows (fun _ => 0) menu) →
       (∀ e ∈ feasible p (1/2), (1/4:ℝ) ≤ e) →
       0 ≤ d → d ≤ 1/2 → IsLeast (feasible p d) (d/2) := by
-  refine ⟨transport t d,?_⟩
+  obtain ⟨move, endpoints⟩ := two_level_fit_radius_endpoints t d
+  refine ⟨move, ?_⟩
   intro p const antipodal lo hi
   obtain ⟨menu,permit⟩ := const
   let zero : Trial n := ⟨p.role,fun _ => 0,menu,0,0⟩
   have zeroErr : error zero=0 := by simp [error,zero,target]
-  refine ⟨⟨shift zero d,⟨rfl,permit⟩,rfl,?_⟩,?_⟩
-  · simpa [zeroErr,zero,abs_of_nonneg lo] using transport zero d
-  · rintro e ⟨f,accepted,contrast,bound⟩
-    have legal : admits p (shift f (1/2)) := accepted
-    have half := antipodal (error (shift f (1/2))) ⟨shift f (1/2),legal,rfl,le_rfl⟩
-    have extend := transport f (1/2)
-    rw [contrast,abs_of_nonneg (by linarith)] at extend
-    linarith
+  have hzero : (0 : ℝ) ∈ feasible p 0 := ⟨zero,⟨rfl,permit⟩,rfl,zeroErr.le⟩
+  exact (endpoints p).mp ⟨hzero,antipodal⟩ d lo hi
 
 end D5.S3.Observer.Conditioning.TwoLevelContrastRadius

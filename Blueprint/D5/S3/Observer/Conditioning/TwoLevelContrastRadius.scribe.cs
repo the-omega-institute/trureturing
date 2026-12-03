@@ -7,23 +7,35 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Observer.Conditioning;
 internal sealed class TwoLevelContrastRadiusDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "How does angular fitting error change when the separation of two target levels moves?",
-        H("Moving two target levels around their midpoint"),
+        "Which endpoint conditions determine the least angular fit radius between two target levels?",
+        H("The endpoint criterion for the two-level circle fit"),
         Blocks(
-            Paragraph(Text("At each retained address the role is zero or one. The target is the corresponding multiple of the contrast c on the unit circle. A trial t adds a free common origin to an address-dependent shape. Write E(t) for the largest retained circle distance, taking zero on an empty menu. For a new real contrast d, write U(t,d) for the same trial with its origin translated by (d−c)/2. A protocol P fixes the role table and the permitted pairs of shape and retained menu. Write H(P) if P admits a zero shape and every feasible radius at half-turn contrast is at least one quarter. Write L(P,d,r) if r is the attained least feasible radius at contrast d.")),
-            Describe.Lean(DescribeId.Create("two-level-contrast-radius"),
-                DeclarationHandle.Create("D5/S3/Observer/Conditioning/TwoLevelContrastRadius.two_level_fit_radius"),
-                H("Half the contrast displacement suffices"),
+            Paragraph(Text("Fix any finite address set. A role selects target zero or target c on the unit circle, where c is the real contrast lift of trial t. The trial adds a common origin to its prediction shape. Let E(t) be the maximum retained circle distance, taking zero for an empty menu. The shifted trial U(t,d) moves the origin by (d−c)/2 and uses contrast d. A protocol P fixes the role table and the permitted pairs of shape and retained menu. A radius is feasible when some admitted trial at that contrast has error at most that radius.")),
+            Paragraph(Text("Write A(P) if zero is feasible at contrast zero and every feasible radius at contrast one half is at least one quarter. Write L(P,s,r) if r is the attained least feasible radius at contrast s. Write B(P) if L(P,s,s/2) holds for every s in [0,1/2].")),
+            Describe.Lean(DescribeId.Create("two-level-contrast-radius-endpoints"),
+                DeclarationHandle.Create("D5/S3/Observer/Conditioning/TwoLevelContrastRadius.two_level_fit_radius_endpoints"),
+                H("Half-displacement transport and the exact endpoint criterion"),
                 StatementSource.FromAuthor(Disp(Seq(
                     Forall, Sp, F.Id("t"), Comma, F.Id("d"), Comma, Sp, F.Id("E"), Open, F.Id("U"), Open,
-                    F.Id("t"), Comma, F.Id("d"), Close, Close, Sp, Le, Sp, F.Id("E"), Open, F.Id("t"), Close, Sp, Plus, Sp,
-                    Lvert, Sp, F.Id("d"), Minus, F.Id("c"), Rvert, F.Slash, D(2), Sp, Land, Sp,
+                    F.Id("t"), Comma, F.Id("d"), Close, Close, Sp, Le, Sp, F.Id("E"), Open, F.Id("t"), Close, Sp,
+                    Plus, Sp, Lvert, Sp, F.Id("d"), Minus, F.Id("c"), Rvert, F.Slash, D(2), Sp, Land, Sp,
+                    Open, Forall, Sp, F.Id("P"), Comma, Sp, Open, F.Id("A"), Open, F.Id("P"), Close,
+                    Sp, Leftrightarrow, Sp, F.Id("B"), Open, F.Id("P"), Close, Close, Close))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("The two roles have real relative displacements of opposite sign and the same magnitude after the origin shift. The circle metric bounds either displacement by the absolute lift displacement. The triangle inequality and maximum over the retained menu give the transport inequality. From a zero-radius trial at zero, shifting to s gives error at most s/2. Shifting any fit of radius e at s to one half gives a feasible radius at most e+(1/2−s)/2, so the quarter-turn obstruction forces e≥s/2. Applying the attained-radius conclusion at the two endpoints proves necessity.")),
+                    Paragraph(Text("For a strict boundary example, permit only the shape (1/2,0,0) on three addresses with roles (0,0,1), and retain exactly the last two addresses. Their predictions coincide at the origin. The triangle inequality gives the lower bound d/2 and the midpoint attains it for d in [0,1/2]. The first address makes the shape globally nonzero."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("two-level-contrast-radius"),
+                DeclarationHandle.Create("D5/S3/Observer/Conditioning/TwoLevelContrastRadius.two_level_fit_radius"),
+                H("The case of an allowed zero shape"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, F.Id("t"), Comma, F.Id("d"), Comma, Sp, F.Id("E"), Open, F.Id("U"), Open,
+                    F.Id("t"), Comma, F.Id("d"), Close, Close, Sp, Le, Sp, F.Id("E"), Open, F.Id("t"), Close, Sp,
+                    Plus, Sp, Lvert, Sp, F.Id("d"), Minus, F.Id("c"), Rvert, F.Slash, D(2), Sp, Land, Sp,
                     Open, Forall, Sp, F.Id("P"), Comma, Sp, F.Id("H"), Open, F.Id("P"), Close, Sp, Land, Sp,
-                    D(0), Sp, Le, Sp, F.Id("d"), Sp, Le, Sp, D(1), F.Slash, D(2), Sp, Implies, Sp,
+                    D(0), Sp, Le, Sp, F.Id("d"), Le, Sp, D(1), F.Slash, D(2), Sp, Implies, Sp,
                     F.Id("L"), Open, F.Id("P"), Comma, F.Id("d"), Comma, F.Id("d"), F.Slash, D(2), Close, Close))),
                 AssessedProvenance.FromRepo(), Blocks(
-                    Paragraph(Text("After the common half-shift, a zero-role target moves relative to the prediction by half the contrast change. A one-role target moves by the same amount with the opposite sign. The circle distance is bounded by the absolute real displacement, even when the chosen lifts cross the circle seam. The triangle inequality and a maximum over the same retained menu give the first bound.")),
-                    Paragraph(Text("To fit contrast d between zero and half a turn, use an allowed zero shape with origin d/2. Its two target errors are bounded by d/2. Conversely, move any fit at d to half-turn contrast. If its original radius is e, the antipodal obstruction gives one quarter at most e+(1/2−d)/2. Rearrangement forces e to be at least d/2. The witnessed constant fit establishes attainment for arbitrary allowed families of shapes and masks.")),
-                    Paragraph(Text("For two independent reports with the same angular error bound, a discrepancy between their predictions can be hidden if their error arcs meet. In a model to which the antipodal quarter-turn discrepancy obstruction applies, the critical single-report half-width is then d/4. The protocol supplies its separate antipodal hypothesis."))),
+                    Paragraph(Text("Here H(P) requires an allowed zero shape with some retained menu and the quarter-turn obstruction at half contrast. Using that shape at origin zero witnesses zero feasibility at contrast zero. The endpoint criterion then gives the corollary."))),
                 DescribeRole.Theorem))));
 }
