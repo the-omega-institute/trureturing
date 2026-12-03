@@ -20,6 +20,16 @@ outputs:
 runs:
   using: composite
   steps:
+    - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+      env:
+        MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+        MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
+      with:
+        version: 2026.11.12
+        working_directory: release-workflow/.config/mise/conf.d
+        install_args: http:trureturing-interface-inventory
+        cache: false
     - shell: bash
       run: bash release-workflow/.github/scripts/install-release-tools.sh
     - name: Open the pinned compiler Release before computing the plan
@@ -90,6 +100,10 @@ runs:
     - name: Ensure the pinned Lean header parser is on PATH
       shell: bash
       run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+    - name: Materialize the source-pinned Reg interface
+      if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+      shell: bash
+      run: lake -d Reg env true
     - uses: actions/setup-dotnet@v5
       with:
         global-json-file: global.json
