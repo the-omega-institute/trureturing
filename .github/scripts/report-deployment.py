@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tarfile
 import time
 from urllib.request import Request, urlopen
@@ -17,6 +18,7 @@ import zipfile
 
 
 from report_progress_stats import artifact_stats
+from report_coordinator import retry_observation
 
 
 REPOSITORY = "the-omega-institute/trureturing"
@@ -36,9 +38,12 @@ def api(path, *, body=None, pages=False):
         command += ["--method", "POST", "--input", "-"]
     if pages:
         command += ["--paginate", "--slurp"]
-    raw = subprocess.check_output(command, input=json.dumps(body) if body is not None else None,
-                                  text=True, timeout=120)
-    return json.loads(raw)
+    result = subprocess.run(command, input=json.dumps(body) if body is not None else None,
+                            text=True, capture_output=True, timeout=120)
+    if result.stderr:
+        print(result.stderr, file=sys.stderr, end="")
+    result.check_returncode()
+    return json.loads(result.stdout)
 
 
 def authorized(row, run, attempt):
@@ -358,13 +363,18 @@ def release_assets(tag):
 
 def active_attempts():
     path = "actions/workflows/report-release-publish.yml/runs?branch=dev&status=in_progress&per_page=100"
-    for page in api(path, pages=True):
+    for page in retry_observation(api, path, pages=True):
         for row in page["workflow_runs"]:
             if authorized(row, row["id"], row["run_attempt"]):
                 yield row["id"], row["run_attempt"]
 
 
 def reconcile(run, attempt, *, sample=False):
+    # Re-read the publisher and deployment after quota recovery before deciding what to write.
+    return retry_observation(reconcile_once, run, attempt, sample=sample, rate_limits_only=True)
+
+
+def reconcile_once(run, attempt, *, sample):
     if os.environ.get("GITHUB_REPOSITORY") != REPOSITORY or run < 1 or attempt < 1:
         raise ValueError("invalid repository or publisher attempt")
     branch = api("branches/dev")
