@@ -33,7 +33,21 @@ a Hilbert–Schmidt truncation estimate certify the crossing
 peak-matched value near `0.3565 J`.
 
 The gamma recurrence also excludes every single-power sech envelope
-for an exact eigenfunction in the even block. An estimate for the
-self-consistent Green functions remains necessary to transfer the
-crossing to the physical model.
+for an exact eigenfunction in the even block.
 [Scribe proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#spectral-limit-of-the-prescribed-non-markovian-syk-ladder) · [Proof and certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1312#issuecomment-7364946931)
+
+## Finite carrier ratio
+
+For `B = b/a` and `ℓ = λ/a`, the finite-carrier top eigenvalue differs
+from the limiting one by `O(B⁻²)` uniformly on compact intervals of
+nonnegative `ℓ`. The opposite signs of the first-order rail corrections
+make the mixed even–odd term vanish in the limiting top Rayleigh quotient.
+A uniform spectral gap bounds the remaining eigenvalue error. Convergence
+of the top-eigenvalue derivative near the limiting crossing and a uniform
+large-`ℓ` bound give a unique nonnegative crossing for sufficiently large
+`B`, at distance `O(B⁻²)` from its limit.
+[Finite-carrier proof](https://github.com/the-omega-institute/trureturing-requests/issues/1312#issuecomment-7366885609)
+
+Transfer to the physical model requires quantitative control of the
+self-consistent Green functions in a norm that controls the ladder.
+Transfer of the uniqueness claim also requires derivative control.
