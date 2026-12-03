@@ -22,13 +22,17 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Games/MakiLeastSubtractionRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/maki-2026-least-subtraction-set` (refuted) by `D5/S3/Combinatorics/Games/MakiLeastSubtractionRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"maki-2026-least-subtraction-set","declaration_gid":"D5/S3/Combinatorics/Games/MakiLeastSubtractionRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Takuto Maki (2026). *Extremal elements of the family of subtraction sets with common P-positions in subtraction games*. DOI: [10.48550/arXiv.2612.03786](https://doi.org/10.48550/arXiv.2612.03786). URL: <https://arxiv.org/abs/2612.03786v1>.
 
 *Commentary.*
 
-Maki uses the P-position residues zero and one modulo five in the example after Theorem 4.3, where Conjecture 4.2 implies that no least move set exists. For this same set of P-positions, take moves two and three. The two translates cover exactly the other three residues. Every set realizing W must contain two to cover heap two and three to cover heap four. Move one would take heap one to zero, and move four would take heap five to one. Those pairs of P-positions forbid the two alternative moves. Finally three equals one plus two, so the proposed singleton contains the positive heap one.
+Maki uses the P-position residues zero and one modulo five in the example after Theorem 4.3, where Conjecture 4.2 implies that no least move set exists. For this same set of P-positions, take moves two and three. The two translates cover exactly the other three residues. Every set realizing W must contain two to cover heap two and three to cover heap four. Move one would take heap one to zero, and move four would take heap five to one. Those pairs of P-positions forbid the two alternative moves. Two is allowed because no two P-positions differ by two. The move three minus the allowed move two gives the P-position one, violating the proposed singleton equality.
 
 ## References
 

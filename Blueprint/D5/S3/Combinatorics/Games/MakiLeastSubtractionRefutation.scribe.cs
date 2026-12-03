@@ -32,9 +32,12 @@ internal sealed class MakiLeastSubtractionRefutationDocument : IScribeDocumentDe
                     + "The two translates cover exactly the other three residues. Every set realizing W "
                     + "must contain two to cover heap two and three to cover heap four. "
                     + "Move one would take heap one to zero, and move four would take heap five to one. "
-                    + "Those pairs of P-positions forbid the two alternative moves. Finally three equals "
-                    + "one plus two, so the proposed singleton contains the positive heap one."))),
-                DescribeRole.Theorem))));
+                    + "Those pairs of P-positions forbid the two alternative moves. Two is allowed because "
+                    + "no two P-positions differ by two. The move three minus the allowed move two "
+                    + "gives the P-position one, violating the proposed singleton equality."))),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("maki-2026-least-subtraction-set"), ResolutionKind.Refuted)))));
 
     private static Formula Claim()
     {
