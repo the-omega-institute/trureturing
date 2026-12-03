@@ -109,13 +109,14 @@ def orderAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingScaleOrder
     definition := none
     coordinates := #[0, 1]
+    -- Bool is enumerated as true, false, so the cost at t comes first.
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "value"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
       booleanPredicate := false }, {
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "value"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "value"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
