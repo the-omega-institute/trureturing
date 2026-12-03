@@ -20,8 +20,9 @@ internal sealed class WindowAdaptiveBudgetDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Order a nonempty finite family of positive rates from largest to smallest. "
                             + "The activation time of a rate is log two divided by that rate. Let the "
-                            + "offset range from minus a positive radius to the radius. Require that "
-                            + "two different activation times be separated by at least four radii. "
+                            + "offset range from minus a positive radius to the radius. For every pair of "
+                            + "cell indices in order, the later activation time exceeds the earlier "
+                            + "one by at least four radii. "
                             + "The two possible commands at a level are its activation time plus "
                             + "two and three radii, respectively.")),
                     Paragraph(Text(
