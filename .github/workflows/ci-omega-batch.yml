@@ -62,6 +62,13 @@ jobs:
           cache: false
           working_directory: Meta/omega-prepare-allowance
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
+      - name: Install the pinned Omega worker environment reader
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-worker-environment
+          install_args: http:trureturing-omega-audit-profile
       - id: assignment
         name: Verify prerequisite receipts and claim the pinned assignment
         run: |
@@ -78,7 +85,9 @@ jobs:
             fi
           fi
       - id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
       - id: elan
         if: ${{ !cancelled() && steps.keys.outputs.elan_key != '' }}
         continue-on-error: true
@@ -183,6 +192,9 @@ jobs:
         env:
           CI: 'true'
           LEAN_NUM_THREADS: '1'
+          LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+          LAKE_ARTIFACT_CACHE: 'true'
+          LAKE_RESTORE_ARTIFACTS: 'true'
           # The ARM64 runner has four vCPUs. Each product compiler uses its pinned -j1.
           OMEGA_PRODUCT_LAKE_THREADS: '4'
         with:
@@ -231,11 +243,20 @@ jobs:
           path: ${{ runner.temp }}/omega-receipts
           if-no-files-found: error
           overwrite: true
+      - name: Install the pinned Omega audit upload tools
+        if: github.event_name == 'push' && github.ref_protected && env.OMEGA_AUDIT_CACHE != ''
+        continue-on-error: true
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-audit-upload
+          install_args: http:trureturing-omega-audit-profile http:chrono-cache
       - name: Stage fresh Omega audit records
         id: audit
         if: github.event_name == 'push' && github.ref_protected && env.OMEGA_AUDIT_CACHE != ''
         continue-on-error: true
-        run: python3 -B .github/scripts/omega-audit-results.py prepare-upload
+        run: mise -C Meta/omega-audit-upload exec http:trureturing-omega-audit-profile http:chrono-cache -- trureturing-omega-audit-profile prepare-audit-upload
       - if: steps.audit.outputs.path != ''
         continue-on-error: true
         env:

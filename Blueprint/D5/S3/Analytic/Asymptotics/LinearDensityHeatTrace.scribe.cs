@@ -44,8 +44,8 @@ internal sealed class LinearDensityHeatTraceDocument
                     Paragraph(Text(
                         "Pinned Mathlib's Gamma integral evaluates the linear moment as 1/t^2. "
                         + "The residual integral has norm at most K/t, so multiplication by t "
-                        + "leaves the uniform bound K. The result uses no Riemann hypothesis or "
-                        + "other conjectural input and makes no lower-order limit claim."))),
+                        + "leaves the uniform bound K. The linear-density estimate suffices for this bound. The argument uses no information "
+                        + "about zeta zeros. No lower-order limit is asserted."))),
                 DescribeRole.Theorem))));
 
     private static Formula LinearDensityFormula()
