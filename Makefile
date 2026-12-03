@@ -16,7 +16,7 @@ export DOTNET_EnableDiagnostics ?= 0
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
 WORKTREE_PROTOCOL_TARGETS := worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale
-$(filter-out gate-plan lean-cache-ensure pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+$(filter-out $(if $(value FILEMAP_PRODUCER),filemap-conform) gate-plan lean-cache-ensure pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools
@@ -138,8 +138,14 @@ DIGEST ?=
 filemap:
 	@mise exec http:trureturing-scribe-filemap -- trureturing-scribe filemap
 
+filemap-conform: export QUERY_PRODUCER := $(value FILEMAP_PRODUCER)
+filemap-conform: export QUERY_SCOPE := $(value FILEMAP_SCOPE)
 filemap-conform:
+ifneq ($(value FILEMAP_PRODUCER),)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check filemap-conform $(if $(value FILEMAP_SCOPE),--scope "$$QUERY_SCOPE") --producer-write-set "$$QUERY_PRODUCER"
+else
 	@$(show_tool_make) $(MAKE) -C tools filemap-conform
+endif
 
 scribe-release:
 	@mise exec http:trureturing-scribe -- trureturing-scribe release
