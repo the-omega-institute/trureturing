@@ -10,8 +10,8 @@ internal sealed class JohnsonRaviLowResiduesMaximumDocument : IScribeDocumentDef
         LibraryNoteRef.Create("D5/L/FiniteGeometry/johnsonravi2026additive");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The ordered triple maximum for 28 through 81 shifts at residue distances two through twelve.",
-        H("Johnson–Ravi Problem 7.1 at residue distances two through twelve modulo 81"),
+        "The ordered triple maximum for 28 through 81 shifts at residue distances two through fifteen.",
+        H("Johnson–Ravi Problem 7.1 at residue distances two through fifteen modulo 81"),
         Blocks(
             Claim("greatest_ordered_triple_count", "The attained maximum",
                 "Write r=t mod 81 and q=min(r,81−r). For 28≤s≤81, s<3^(n−1), 0<t<3^n, and 2≤q≤6, the greatest count is st−q(s−q). The count uses ordered triples (a,b,b′) in A × B × B with a+b=b′ and cardinalities s and t. "
@@ -24,7 +24,14 @@ internal sealed class JohnsonRaviLowResiduesMaximumDocument : IScribeDocumentDef
                 + "If at most 27 selected shifts have loss below q, include them in a 27-element set of selected shifts and use the 27-shift bound. Otherwise let l be the number of shifts with loss below q and choose four independent ones. Their basis losses total at most 4(q−1). Rounding to the full or empty cosets of their span changes at most 4(q−1) points. The rounded size is divisible by 81, so the larger and smaller edit counts x and y satisfy x−y=q and x≤28≤l. "
                 + "For each low-loss shift the rounded loss is a multiple of 81 and is smaller than 81, so the shift stabilizes the rounded set. Its original loss is x+y minus the two overlaps of the edit sets with their translates. The sum of these overlaps over the low-loss shifts is at most x²+y² by counting ordered pairs separately in each edit set. Thus the total loss is at least q(s−l)+(x+y)l−x²−y². Since x²+y²=q²+2xy and l≥x, this gives the required loss q(s−q)."),
             Claim("problem_7_1_seven_to_twelve", "The signed published expression at residue distances seven through twelve",
-                "For 28≤s≤81, s<3^n/3, 0<t<3^n, t=81m+r, r<81, and 7≤min(r,81−r)≤12, the greatest integer count of the same ordered triples is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The correction is zero at r=q and equals 81−2q at r=81−q. In both cases the expression equals the integer cast of the attained natural maximum."))));
+                "For 28≤s≤81, s<3^n/3, 0<t<3^n, t=81m+r, r<81, and 7≤min(r,81−r)≤12, the greatest integer count of the same ordered triples is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The correction is zero at r=q and equals 81−2q at r=81−q. In both cases the expression equals the integer cast of the attained natural maximum."),
+            Claim("greatest_ordered_triple_count_thirteen_to_fifteen", "The attained maximum at residue distances thirteen through fifteen",
+                "For 28≤s≤81, s<3^(n−1), 0<t<3^n, and r=t mod 81 in {13,14,15,66,67,68}, the greatest count of ordered triples (a,b,b′) in A × B × B with a+b=b′ and |A|=s, |B|=t is st−q(s−q), where q=min(r,81−r). Attainment uses the rank-four full and partial coset construction and complementation. "
+                + "If at most 27 selected shifts have loss below q, extend them to a set of 27 shifts and apply the 27-shift bound. Its deficit is q(27−q) because the residue modulo 27 is q or 27−q. "
+                + "Otherwise, choose four independent low-loss shifts and round to majority on their span's cosets. There are at most 56 total edits. The separate rank-four profile estimates cap the larger edit count x at 28, and the smaller count y satisfies x−y=q. Each low-loss shift stabilizes the rounded set because its original loss plus the edit count is at most 70. "
+                + "With l≥28 such shifts, the sum of their two edit overlaps is bounded by x²+y² through ordered-pair counting. The weighted correction gives total loss at least q(s−l)+(x+y)l−x²−y²≥q(s−q), since l≥x."),
+            Claim("problem_7_1_thirteen_to_fifteen", "The signed published expression at residue distances thirteen through fifteen",
+                "For 28≤s≤81, s<3^n/3, 0<t<3^n, t=81m+r, r<81, and 13≤min(r,81−r)≤15, the greatest integer count is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The correction is zero at r=q and equals 81−2q at r=81−q. In both cases the signed expression equals the integer cast of the attained natural maximum."))));
 
     private static DocumentBlock.Describe Claim(string declaration, string title, string proof) =>
         Describe.Lean(
