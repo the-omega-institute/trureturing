@@ -338,13 +338,6 @@ private theorem triangular_bound_explicit (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B
       _ ≤ m * D * (D ^ l.val * ε) := mul_le_mul_of_nonneg_right hmD (by positivity)
       _ = m * (D ^ (l.val + 1) * ε) := by rw [pow_succ]; ring
 
-private theorem triangular_bound (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B) :
-    ∃ T ≥ 1, ∀ (a : Fin n → Fin n → ℝ) (v : Fin n → ℝ) (k : ℕ) (ε : ℝ),
-      (∀ i, m ≤ a i i) → (∀ i j, |a i j| ≤ B) → (∀ i j, i < j → a i j = 0) →
-      0 ≤ ε → (∀ i, i.val < k → |∑ j, a i j * v j| ≤ ε) →
-      ∀ i, i.val < k → |v i| ≤ T * ε := by
-  exact ⟨triangularFactor n m B, triangular_bound_explicit m B hm hB⟩
-
 private theorem observation_difference {ι : Type*} (s : Finset ι) (a b p q : ι → ℝ)
     {B δ : ℝ} (hp : ∀ j, 0 ≤ p j) (hB : ∀ j ∈ s, |b j| ≤ B)
     (hL : ∀ j ∈ s, |a j - b j| ≤ B * δ) :
@@ -387,15 +380,6 @@ private theorem prefix_difference_explicit (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ 
       have h := abs_weighted_sum_le s (fun j => a i j - b i j) p (fun j _ => hL i j)
       simpa only [abs_of_nonneg (hp _)] using h
     exact (abs_sub _ _).trans (add_le_add (hRead i hi) hpert)
-
-private theorem prefix_difference (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B) :
-    ∃ T ≥ 1, ∀ (a b : Fin n → Fin n → ℝ) (p q : Fin n → ℝ) (k : ℕ) (E δ : ℝ),
-      (∀ i, m ≤ b i i) → (∀ i j, |b i j| ≤ B) → (∀ i j, i < j → a i j = 0 ∧ b i j = 0) →
-      (∀ i, 0 ≤ p i) → 0 ≤ E → 0 ≤ δ →
-      (∀ i j, |a i j - b i j| ≤ B * δ) →
-      (∀ i, i.val < k → |(∑ j, a i j * p j) - (∑ j, b i j * q j)| ≤ E) →
-      ∀ i, i.val < k → |p i - q i| ≤ T * (E + B * δ * ∑ j ∈ univ.filter (fun j => j.val < k), p j) := by
-  exact ⟨triangularFactor n m B, prefix_difference_explicit m B hm hB⟩
 
 private theorem paired_residual {a₀ a₁ b₀ b₁ p q B m δ R : ℝ}
     (hp : 0 ≤ p) (hB : 0 ≤ B) (hb₀ : |b₀| ≤ B) (hb₁ : |b₁| ≤ B)

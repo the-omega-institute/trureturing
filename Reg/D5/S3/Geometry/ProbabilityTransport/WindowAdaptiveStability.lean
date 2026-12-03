@@ -215,7 +215,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "arg", "arg", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "domain", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "domain", "body", "body",
         "fn", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false

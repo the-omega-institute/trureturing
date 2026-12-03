@@ -104,14 +104,14 @@ internal sealed class WindowAdaptiveStabilityDocument : IScribeDocumentDefinitio
                     Paragraph(Text(
                         "The explicit C is stabilityConstant of N, b, B, M. "
                             + "Write D as one plus the quotient of one plus B times N by M, "
-                            + "T as D to the power N, H as B times one plus B times N times T, "
-                            + "and J as twice B times one plus H, plus twice H plus one. "
+                            + "T as D to the power N, H as B times the quantity one plus B times N times T, "
+                            + "and J as twice B times the quantity one plus H, plus twice H plus one. "
                             + "The geometric threshold ratio R is one plus two N over M times "
                             + "the sum of four B and four B times J over M. The first threshold "
                             + "c is R to the power one minus N. Put L equal to eight B times J "
                             + "over M times c, with M times c in the denominator. Then C is L "
-                            + "plus N times T times two plus B times L, plus four times one plus "
-                            + "twice b divided by c.")),
+                            + "plus N times T times the quantity two plus B times L, plus four times one plus "
+                            + "twice b together divided by c.")),
                     Paragraph(Text(
                         "For the calibrated three-clock family take N equal to sixty-four and b "
                             + "equal to ten to the power minus ten. The original sorted rates and "
