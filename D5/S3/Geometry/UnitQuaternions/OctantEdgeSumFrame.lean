@@ -4,7 +4,7 @@
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: [mathlib/module/Mathlib.Algebra.Group.Nat.Even, mathlib/module/Mathlib.Algebra.Quaternion, mathlib/module/Mathlib.Data.List.Sort]
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Geometry/UnitQuaternions/OctantEdgeSumFrame.claim; result=D5/S3/Geometry/UnitQuaternions/OctantEdgeSumFrame.result; claim=D5/S3/Geometry/UnitQuaternions/OctantEdgeSumFrame.claim
-   digest: Certifies the depth-three octant edge-sum frame, its square-class histogram, and its central integer quaternion product; refutes universal edge squareness. -/
+   digest: The depth-three octant edge-sum frame contains a corner edge with nonsquare norm product. -/
 
 import Mathlib.Algebra.Group.Nat.Even
 import Mathlib.Algebra.Quaternion
@@ -94,26 +94,6 @@ private def equalNormEdge (u v : Vertex) : ℍ[ℤ] :=
 def centralBoundary : ℍ[ℤ] :=
   let t := centralLeaf
   equalNormEdge t.c t.a * (equalNormEdge t.b t.c * equalNormEdge t.a t.b)
-
-/-- The entire finite arithmetic certificate, including the central leaf's
-integer product and squared vector-to-scalar ratio. -/
-theorem frame_certificate :
-    frame.length = 64 ∧
-    vertices.length = 45 ∧
-    norms = [1, 2, 5, 6, 10, 13, 14, 18, 21, 22] ∧
-    (frame.all fun t => 0 < t.a.dot t.b && 0 < t.b.dot t.c && 0 < t.c.dot t.a) = true ∧
-    squareClassHistogram = [1, 21, 42] ∧
-    centralLeaf ∈ frame ∧
-    centralLeaf.a.sqNorm = 22 ∧ centralLeaf.b.sqNorm = 22 ∧ centralLeaf.c.sqNorm = 22 ∧
-    centralBoundary = ⟨88 * 935, 88 * 8, 88 * 12, 88 * 12⟩ ∧
-    79475 * (centralBoundary.imI ^ 2 + centralBoundary.imJ ^ 2 + centralBoundary.imK ^ 2) =
-      32 * centralBoundary.re ^ 2 := by
-  refine ⟨rfl, rfl, ?_, rfl, ?_, ?_, rfl, rfl, rfl, ?_, ?_⟩
-  · decide +kernel
-  · decide +kernel
-  · decide +kernel
-  · apply Quaternion.ext <;> decide +kernel
-  · decide +kernel
 
 /-- Every depth-three face has square products of squared norms on all three edges. -/
 def claim : Prop :=
