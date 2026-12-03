@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/SpectralGraph/AguilarTwinGraph.aguilar_twin
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/AguilarTwinGraph.aguilar_twin_graph_exists` (`✓ std3`). ∎
 
+*Resolves.* `Problems/aguilar-2019-twin-graphs` (proved) by `D5/S3/Combinatorics/SpectralGraph/AguilarTwinGraph.aguilar_twin_graph_exists`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"aguilar-2019-twin-graphs","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/AguilarTwinGraph.aguilar_twin_graph_exists","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Cesar O. Aguilar (2020). *Strongly Uncontrollable Network Topologies*. DOI: [10.1109/TCNS.2019.2951665](https://doi.org/10.1109/TCNS.2019.2951665). URL: <https://arxiv.org/abs/1911.06398v1>.

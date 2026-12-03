@@ -36,5 +36,8 @@ internal sealed class AguilarTwinGraphDocument : IScribeDocumentDefinition
                     + "the remaining odd label. Coning the odd graph gives the next even order and "
                     + "preserves its twin pairs. The odd graph has connected complement, which excludes "
                     + "the old order from its spectrum and ensures simplicity after coning."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("aguilar-2019-twin-graphs"),
+                ResolutionKind.Proved)))));
 }
