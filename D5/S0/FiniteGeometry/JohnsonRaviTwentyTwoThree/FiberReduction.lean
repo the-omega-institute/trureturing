@@ -176,7 +176,52 @@ private def checkSmall (row : Row) : Bool :=
   else true
 
 private theorem small_checked : profileRows.all checkSmall = true := by
-  decide +kernel
+  -- For spread at most f, each occupancy lies within f of the first one.
+  let near (a f : ℕ) := List.range' (a - f) (min 28 (a + f + 1) - (a - f))
+  have checked : profileRows.all (fun row =>
+      let s := row.1
+      let m := row.2.1
+      let q := row.2.2.1
+      let f := row.2.2.2.1
+      if m ≤ 9 then
+        decide (budget s m q ≤ 53 ∧ (s = 7 ∨ s = 9 ∨ s = 11 ∨ s = 13)) &&
+          (List.range 28).all fun a => (near a f).all fun b =>
+            (near a f).all (checkCell row a b)
+      else true) = true := by decide +kernel
+  apply List.all_eq_true.mpr
+  rintro ⟨s, m, q, f, low⟩ hrow
+  by_cases hm : m ≤ 9
+  · have h := List.all_eq_true.mp checked _ hrow
+    simp only [ite_eq_left hm, Bool.and_eq_true_iff] at h
+    simp only [checkSmall, ite_eq_left hm, Bool.and_eq_true_iff]
+    refine ⟨h.1, ?_⟩
+    simp only [List.all_eq_true, List.mem_range]
+    intro a ha b hb c hc
+    by_cases hg : f < spread a b c
+    · simp only [checkCell, dite_eq_left ha, dite_eq_left hb, dite_eq_left hc, decide_eq_true_eq]
+      exact Or.inl hg
+    · have hmin_a := Nat.min_le_left a (min b c)
+      have hmin_b := (Nat.min_le_right a (min b c)).trans (Nat.min_le_left b c)
+      have hmin_c := (Nat.min_le_right a (min b c)).trans (Nat.min_le_right b c)
+      have hmax_a := Nat.le_max_left a (max b c)
+      have hmax_b := (Nat.le_max_left b c).trans (Nat.le_max_right a (max b c))
+      have hmax_c := (Nat.le_max_right b c).trans (Nat.le_max_right a (max b c))
+      have hclose {x y : ℕ} (hmin : min a (min b c) ≤ y) (hmax : x ≤ max a (max b c)) :
+          x ≤ y + f :=
+        hmax.trans ((Nat.sub_le_iff_le_add'.mp (Nat.le_of_not_gt hg)).trans
+          (Nat.add_le_add_right hmin f))
+      have hnear (x : ℕ) (hx : x < 28) (hlo : a ≤ x + f) (hhi : x ≤ a + f) :
+          x ∈ near a f := by
+        change x ∈ List.range' _ _
+        rw [List.mem_range'_1]
+        have hlower : a - f ≤ x := Nat.sub_le_of_le_add hlo
+        have hupper : x < min 28 (a + f + 1) := Nat.lt_min.mpr ⟨hx, Nat.lt_succ_of_le hhi⟩
+        exact ⟨hlower, (Nat.add_sub_of_le (hlower.trans hupper.le)).symm ▸ hupper⟩
+      have hcells := List.all_eq_true.mp h.2 a (List.mem_range.mpr ha)
+      have hbnear := hnear b hb (hclose hmin_b hmax_a) (hclose hmin_a hmax_b)
+      have hcnear := hnear c hc (hclose hmin_c hmax_a) (hclose hmin_a hmax_c)
+      exact List.all_eq_true.mp (List.all_eq_true.mp hcells b hbnear) c hcnear
+  · simp only [checkSmall, ite_eq_right hm]
 
 private theorem all_range {n : ℕ} {p : ℕ → Bool}
     (check : (List.range n).all p = true) (i : ℕ) (hi : i < n) : p i = true :=
