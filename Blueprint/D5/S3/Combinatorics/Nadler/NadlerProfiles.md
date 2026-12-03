@@ -88,6 +88,10 @@ $$\forall m \in \mathbb{N},\; \forall xs \in \operatorname{List}\left(\mathbb{N}
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Nadler/NadlerProfiles.paper_bounded_equivalence_iff` (`✓ std3`). ∎
 
+*Resolves.* `Problems/nadler-2026-profile-future-count-equivalence` (proved) by `D5/S3/Combinatorics/Nadler/NadlerProfiles.paper_bounded_equivalence_iff`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"nadler-2026-profile-future-count-equivalence","declaration_gid":"D5/S3/Combinatorics/Nadler/NadlerProfiles.paper_bounded_equivalence_iff","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Nathaniel Nadler (2026). *123-Avoiding permutations with an adjacency constraint*. DOI: [10.48550/arXiv.2610.02526](https://doi.org/10.48550/arXiv.2610.02526). URL: <https://arxiv.org/abs/2610.02526v1>.

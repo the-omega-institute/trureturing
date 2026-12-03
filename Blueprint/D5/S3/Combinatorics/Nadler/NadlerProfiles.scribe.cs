@@ -56,7 +56,9 @@ internal sealed class NadlerProfilesDocument : IScribeDocumentDefinition
                 + "profiles therefore differ at a positive time at most m. Equality at every time "
                 + "also characterizes profile equality. Corollary 4 yields 2^(m+1) − m − 1 classes. "
                 + "Section 9.1's question about the minimum size of a representation of the scalar "
-                + "counting sequence remains open here."),
+                + "counting sequence remains open here.",
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("nadler-2026-profile-future-count-equivalence"), ResolutionKind.Proved)),
             Node("paper_sharp", "Sharpness of the horizon", DescribeRole.Theorem,
                 AssessedProvenance.FromRepo(Source),
                 "For m at least two, the singleton deficits 1 and 0 are both realizable. Their counts "
@@ -67,10 +69,11 @@ internal sealed class NadlerProfilesDocument : IScribeDocumentDefinition
         Node(name, title, DescribeRole.Definition, AssessedProvenance.FromLiterature(Source), prose);
 
     private static DocumentBlock Node(string name, string title, DescribeRole role,
-        AssessedProvenance provenance, string prose) => Describe.Lean(
+        AssessedProvenance provenance, string prose,
+        OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
             DescribeId.Create("nadler-profiles-" + name.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Root + name), H(title), Statement(name),
-            provenance, Blocks(Paragraph(Text(prose))), role);
+            provenance, Blocks(Paragraph(Text(prose))), role, openProblemResolutionClaim: resolution);
 
     private static StatementSource Statement(string name) => name switch
     {
