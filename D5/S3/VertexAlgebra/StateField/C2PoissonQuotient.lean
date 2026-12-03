@@ -231,15 +231,27 @@ theorem mode_stability (a b : V) (hb : b ∈ c2 F) :
 def normalProduct : Quotient F →ₗ[ℂ] Quotient F →ₗ[ℂ] Quotient F :=
   let f := (μ (-1)).compr₂ (c2 F).mkQ
   f.liftQ₂ (c2 F) (c2 F)
-    (by intro a ha; ext b; exact (Submodule.Quotient.mk_eq_zero _).mpr ((mode_stability F b a ha).2.1))
-    (by intro b hb; ext a; exact (Submodule.Quotient.mk_eq_zero _).mpr ((mode_stability F a b hb).1))
+    (by
+      intro a ha
+      ext b
+      exact (Submodule.Quotient.mk_eq_zero _).mpr ((mode_stability F b a ha).2.1))
+    (by
+      intro b hb
+      ext a
+      exact (Submodule.Quotient.mk_eq_zero _).mpr ((mode_stability F a b hb).1))
 
 /-- Bracket descended from the actual ordinary zero mode. -/
 def bracketMap : Quotient F →ₗ[ℂ] Quotient F →ₗ[ℂ] Quotient F :=
   let f := (μ 0).compr₂ (c2 F).mkQ
   f.liftQ₂ (c2 F) (c2 F)
-    (by intro a ha; ext b; exact (Submodule.Quotient.mk_eq_zero _).mpr ((mode_stability F b a ha).2.2.2))
-    (by intro b hb; ext a; exact (Submodule.Quotient.mk_eq_zero _).mpr ((mode_stability F a b hb).2.2.1))
+    (by
+      intro a ha
+      ext b
+      exact (Submodule.Quotient.mk_eq_zero _).mpr ((mode_stability F b a ha).2.2.2))
+    (by
+      intro b hb
+      ext a
+      exact (Submodule.Quotient.mk_eq_zero _).mpr ((mode_stability F a b hb).2.2.1))
 
 @[simp] theorem normalProduct_mk (a b : V) :
     normalProduct F ((c2 F).mkQ a) ((c2 F).mkQ b) = (c2 F).mkQ (μ (-1) a b) := rfl
@@ -416,7 +428,7 @@ def positiveIdeal : Ideal (Quotient F) where
   carrier := positiveImage F P
   zero_mem' := (positiveImage F P).zero_mem
   add_mem' := (positiveImage F P).add_mem
-  smul_mem' r x hx := positive_left_mul F P r hx
+  smul_mem' r _ hx := positive_left_mul F P r hx
 
 /-- The complex span of products of two elements of the positive image. -/
 def squareSpan : Submodule ℂ (Quotient F) :=
@@ -429,7 +441,7 @@ private theorem square_left_mul (r : Quotient F) {x : Quotient F}
       obtain ⟨a, ha, b, hb, rfl⟩ := hz
       rw [← mul_assoc]
       exact Submodule.subset_span ⟨r * a, positive_left_mul F P r ha, b, hb, rfl⟩
-  | zero => simpa using (squareSpan F P).zero_mem
+  | zero => simp
   | add a b _ _ ha hb => simpa only [mul_add] using (squareSpan F P).add_mem ha hb
   | smul c a _ ha => simpa only [mul_smul_comm] using (squareSpan F P).smul_mem c ha
 
@@ -437,7 +449,7 @@ private def squareIdeal : Ideal (Quotient F) where
   carrier := squareSpan F P
   zero_mem' := (squareSpan F P).zero_mem
   add_mem' := (squareSpan F P).add_mem
-  smul_mem' r x hx := square_left_mul F P r hx
+  smul_mem' r _ hx := square_left_mul F P r hx
 
 /-- The product span is exactly the ordinary ring-theoretic square of the ideal. -/
 theorem squareSpan_eq_ideal_square :
@@ -462,7 +474,7 @@ private theorem square_bracket (x : Quotient F) (hx : x ∈ positiveImage F P)
       exact (squareSpan F P).add_mem
         (Submodule.subset_span ⟨⁅x, a⁆, (positiveImage F P).lie_mem hx ha, b, hb, rfl⟩)
         (Submodule.subset_span ⟨a, ha, ⁅x, b⁆, (positiveImage F P).lie_mem hx hb, rfl⟩)
-  | zero => simpa using (squareSpan F P).zero_mem
+  | zero => simp
   | add a b _ _ ha hb => simpa only [lie_add] using (squareSpan F P).add_mem ha hb
   | smul r a _ ha => simpa only [lie_smul] using (squareSpan F P).smul_mem r ha
 
@@ -507,7 +519,7 @@ private def toCotangent : P.carrier →ₗ[ℂ] Cotangent F P :=
 private theorem cotangent_kernel : (toCotangent F P).ker = c1 F P := by
   ext a
   change (squareLieIdeal F P).toSubmodule.mkQ (positiveProjection F P a) = 0 ↔ _
-  rw [Submodule.Quotient.mk_eq_zero]
+  rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
   change (c2 F).mkQ a ∈ ((positiveIdeal F P)^2).restrictScalars ℂ ↔
     (a : V) ∈ ambientC1 F P
   rw [← squareSpan_eq_ideal_square, ← image_c1_eq_square]
@@ -578,7 +590,8 @@ private theorem coefficient_normal (a b : V) :
   simp only [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
     vacuum_normal, created, A.vacuum, A.positive p p.property,
     A.positive q q.property, A.positive _ (P.normal_mem p p.property q q.property),
-    smul_eq_mul, mul_one, add_zero, mul_zero, zero_add]
+    smul_eq_mul, mul_one, add_zero, mul_zero]
+  exact mul_comm d c
 
 /-- The algebra augmentation is derived from the vacuum coefficient. -/
 def augmentation : Quotient F →ₐ[ℂ] ℂ where
