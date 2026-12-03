@@ -94,9 +94,9 @@ async function rpc(method, args) {
   return response.json();
 }
 
-async function lookup(key, partial, cacheVersion) {
+async function lookup(key, partial, cacheVersion, prefix = key) {
   const args = {key, version: cacheVersion};
-  if (partial) args.restore_keys = [key];
+  if (partial) args.restore_keys = [prefix];
   const reply = await rpc('GetCacheEntryDownloadURL', args);
   if (!reply.ok) return null;
   return {key: reply.matched_key ?? reply.matchedKey, url: reply.signed_download_url ?? reply.signedDownloadUrl};
@@ -410,8 +410,10 @@ export async function compilerUnit(id, sha256, size, destination) {
   const member = 'build/lean-cache/shards/compiler-checkpoints/unit';
   const cacheVersion = createHash('sha256').update(member + '|zstd-without-long|1.0').digest('hex');
   const key = 'lean-compiler-unit-v1-' + [id, sha256, size].join('-');
-  const exact = await cacheStep('lookup', () => lookup(key, false, cacheVersion));
-  if (!exact || exact.key !== key) return false;
+  const prefix = key + '-retry-';
+  const exact = await cacheStep('lookup', () => lookup(key, true, cacheVersion, prefix));
+  if (!exact || (exact.key !== key && !(exact.key?.startsWith(prefix) &&
+      /^[0-9a-f]{16}$/.test(exact.key.slice(prefix.length))))) return false;
   return cacheStep('download', async () => {
     const stage = await mkdtemp(join(dirname(destination), 'compiler-unit-'));
     try {

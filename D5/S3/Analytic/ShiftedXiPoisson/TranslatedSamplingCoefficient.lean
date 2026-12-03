@@ -51,7 +51,7 @@ def translationCoeff (n : ℕ) (u : Fin (n + 2) → ℝ) (t : ℝ) : ℝ :=
   (Lagrange.interpolate Finset.univ (fun i => t + u i)
     (fun i => kernel (t + u i))).coeff (n + 1)
 
-private lemma translationCoeff_formula (n : ℕ) (u : Fin (n + 2) → ℝ)
+lemma translationCoeff_formula (n : ℕ) (u : Fin (n + 2) → ℝ)
     (hmono : StrictMono u) (t : ℝ) :
     translationCoeff n u t = ∑ i : Fin (n + 2), kernel (t + u i) /
       ∏ j ∈ Finset.univ.erase i, (u i - u j) := by
@@ -77,7 +77,7 @@ private lemma translationCoeff_continuousAt (n : ℕ) (u : Fin (n + 2) → ℝ)
       (continuousAt_kernel (ht i).1) (by fun_prop)
   exact (hc.div_const _).tendsto
 
-private lemma translationCoeff_deriv (n : ℕ) (u : Fin (n + 2) → ℝ)
+lemma translationCoeff_deriv (n : ℕ) (u : Fin (n + 2) → ℝ)
     (hmono : StrictMono u) {t : ℝ} (ht : ∀ i, t + u i ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (translationCoeff n u)
       ((Lagrange.interpolate Finset.univ (fun i => t + u i)
@@ -352,5 +352,122 @@ theorem translated_sampling_classification (n : ℕ) (hn : Even (n + 1))
       rw [he i]
     rw [positive_samples_injective_iff (Nat.succ_pos n) k hmono' hk, translationCoeff_exact _ _ _
       (hdepth ht), hf, hs]
+
+private theorem coeff_insert_pair (tail : Finset ℝ) {t s : ℝ} (hts : t < s)
+    (ht : t ∉ tail) (hs : s ∉ tail) (f : ℝ → ℝ) :
+    (Lagrange.interpolate (insert t (insert s tail)) id f).coeff (tail.card + 1) =
+      ((Lagrange.interpolate (insert s tail) id f).coeff tail.card -
+        (Lagrange.interpolate (insert t tail) id f).coeff tail.card) / (s - t) := by
+  set u := insert t (insert s tail)
+  have hu (x : ℝ) : x ∈ u ↔ x = t ∨ x = s ∨ x ∈ tail := by simp [u]
+  have hS : s ∈ u := (hu s).mpr (Or.inr (Or.inl rfl))
+  have hT : t ∈ u := (hu t).mpr (Or.inl rfl)
+  have het : u.erase t = insert s tail := by
+    ext x
+    simp only [Finset.mem_erase, hu, Finset.mem_insert]
+    by_cases hx : x ∈ tail
+    · have hxt : x ≠ t := fun h => ht (h ▸ hx)
+      simp [hx, hxt]
+    · simp [hx]
+      constructor
+      · rintro ⟨h, h' | h'⟩
+        · exact (h h').elim
+        · exact h'
+      · rintro rfl
+        exact ⟨hts.ne', Or.inr rfl⟩
+  have hes : u.erase s = insert t tail := by
+    ext x
+    simp only [Finset.mem_erase, hu, Finset.mem_insert]
+    by_cases hx : x ∈ tail
+    · have hxs : x ≠ s := fun h => hs (h ▸ hx)
+      simp [hx, hxs]
+    · simp [hx]
+      constructor
+      · rintro ⟨h, h' | h'⟩
+        · exact h'
+        · exact (h h').elim
+      · rintro rfl
+        exact ⟨hts.ne, Or.inl rfl⟩
+  rw [Lagrange.interpolate_eq_add_interpolate_erase _ Function.injective_id.injOn hS hT hts.ne',
+    het, hes, coeff_add]
+  have coeffOne (a b : ℝ) (ha : a ∉ tail) (d : ℝ) :
+      ((Lagrange.interpolate (insert a tail) id f) * Lagrange.basisDivisor d b).coeff
+          (tail.card + 1) =
+        (d - b)⁻¹ * (Lagrange.interpolate (insert a tail) id f).coeff tail.card := by
+    simp only [Lagrange.basisDivisor, mul_left_comm _ (C _), coeff_C_mul, coeff_mul_X_sub_C]
+    have hd := Lagrange.degree_interpolate_lt (s := insert a tail) f Function.injective_id.injOn
+    rw [Finset.card_insert_of_notMem ha] at hd
+    rw [coeff_eq_zero_of_degree_lt hd, zero_mul, sub_zero]
+  rw [coeffOne _ _ hs, coeffOne _ _ ht]
+  simp only [id_eq]
+  field_simp [sub_ne_zero.mpr hts.ne, sub_ne_zero.mpr hts.ne']
+  ring
+
+theorem odd_coeff_closed_right (u : Finset ℝ) (n : ℕ) (hn : Odd n)
+    (hcard : u.card = n + 1) (a : ℝ) (ha : 0 < a) (hu : ∀ x ∈ u, x ∈ Icc a 1) :
+    (Lagrange.interpolate u id kernel).coeff n ≤ -2 := by
+  let F (ε : ℝ) := (Lagrange.interpolate u id (fun x => kernel (x - ε))).coeff n
+  have hshift (ε : ℝ) (he : ε ∈ Ioo (0 : ℝ) a) : F ε ≤ -2 := by
+    have hi (x : ℝ) (hx : x ∈ Icc a 1) : x - ε ∈ Ioo (0 : ℝ) 1 :=
+      ⟨sub_pos.mpr (he.2.trans_le hx.1), (sub_lt_self x he.1).trans_le hx.2⟩
+    have hd (x : ℝ) (hx : x ∈ Icc a 1) :
+        ContDiffAt ℝ n (fun y => kernel (y - ε)) x := by
+      exact (contDiffAt_kernel (hi x hx)).comp x (contDiffAt_id.sub contDiffAt_const)
+    obtain ⟨x, hx, heq⟩ := interpolate_coeff_mean u n hcard a 1 _ hu hd
+    rw [iteratedDeriv_comp_sub_const] at heq
+    have hbound := kernel_odd_deriv_bound hn (hi x hx)
+    have hm : (0 : ℝ) < n.factorial := by exact_mod_cast Nat.factorial_pos n
+    change (n.factorial : ℝ) * F ε = _ at heq
+    nlinarith
+  have hF (ε : ℝ) : F ε = ∑ i ∈ u, kernel (i - ε) / ∏ j ∈ u.erase i, (i - j) := by
+    let f (x : ℝ) := kernel (x - ε)
+    have hi := Function.injective_id.injOn (s := (↑u : Set ℝ))
+    have h := Lagrange.coeff_eq_sum hi (Lagrange.degree_interpolate_lt f hi)
+    rw [hcard, Nat.add_sub_cancel] at h
+    change (Lagrange.interpolate u id f).coeff n = _
+    rw [h]
+    exact Finset.sum_congr rfl fun i hi' => by
+      rw [Lagrange.eval_interpolate_at_node f hi hi']
+      rfl
+  have hcont : Tendsto F (𝓝 (0 : ℝ)) (𝓝 (F 0)) := by
+    rw [show F = fun ε => ∑ i ∈ u, kernel (i - ε) / ∏ j ∈ u.erase i, (i - j) from funext hF]
+    apply tendsto_finsetSum
+    intro i hi
+    have hk : ContinuousAt kernel (i - (0 : ℝ)) := by simpa using continuousAt_kernel (ha.trans_le (hu i hi).1)
+    have hc : ContinuousAt (fun x : ℝ => i - x) 0 := by fun_prop
+    have hterm : ContinuousAt (fun ε : ℝ => kernel (i - ε) / ∏ j ∈ u.erase i, (i - j)) 0 :=
+      (hk.comp hc).div_const _
+    exact hterm.tendsto
+  have hle : F 0 ≤ -2 := by
+    have hlim : Tendsto F (𝓝[>] (0 : ℝ)) (𝓝 (F 0)) :=
+      hcont.mono_left nhdsWithin_le_nhds
+    apply le_of_tendsto hlim
+    have he : ∀ᶠ ε : ℝ in 𝓝[>] (0 : ℝ), ε ∈ Ioo (0 : ℝ) a := Ioo_mem_nhdsGT ha
+    filter_upwards [he] with ε hε
+    exact hshift ε hε
+  simpa [F] using hle
+
+/-- Moving the first node of an odd sampling grid strictly lowers the leading
+coefficient. The tail stays fixed and can include depth one. -/
+theorem fixed_tail_slope (tail : Finset ℝ) (hn : Odd (tail.card + 1)) {t s : ℝ}
+    (ht : 0 < t) (hts : t < s) (hs : s ≤ 1)
+    (hrest : ∀ x ∈ tail, s < x ∧ x ≤ 1) :
+    let D (u : ℝ) := (Lagrange.interpolate (insert u tail) id kernel).coeff tail.card
+    D s - D t ≤ -2 * (s - t) := by
+  dsimp only
+  have htS : t ∉ tail := fun h => (hts.trans (hrest t h).1).false
+  have hsS : s ∉ tail := fun h => (hrest s h).1.false
+  have htU : t ∉ insert s tail := by simpa [hts.ne] using htS
+  have hU : (insert t (insert s tail)).card = tail.card + 1 + 1 := by
+    rw [Finset.card_insert_of_notMem htU, Finset.card_insert_of_notMem hsS]
+  have hbound := odd_coeff_closed_right (insert t (insert s tail)) (tail.card + 1) hn hU t ht (by
+    intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · exact ⟨le_rfl, hts.le.trans hs⟩
+    rcases Finset.mem_insert.mp hx with rfl | hx
+    · exact ⟨hts.le, hs⟩
+    exact ⟨(hts.trans (hrest _ hx).1).le, (hrest _ hx).2⟩)
+  rw [coeff_insert_pair tail hts htS hsS] at hbound
+  exact (div_le_iff₀ (sub_pos.mpr hts)).mp hbound
 
 end D5.S3.Analytic.ShiftedXiPoisson.TranslatedSamplingCoefficient

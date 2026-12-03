@@ -192,3 +192,141 @@ Przytycki–Silvero already prove the nonnested conclusion.
 [Cabello–Jejčič, Lemma 1](https://arxiv.org/abs/1603.08974)
 [Przytycki–Silvero, Remark 5.3](https://arxiv.org/abs/1608.03002v1)
 [Stable criterion and complete proof](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7337086281)
+
+## Branching double-star spanning trees
+
+For integers \(m,n\ge3\), take a cycle on \(m+n\) leaves, join
+the first \(m\) leaves to one center and the remaining \(n\)
+to a second center, join the centers, and add the chord between
+the first leaves at the two centers. Mark the internal double
+star as the spanning tree. The planar graph is 3-connected
+and the fundamental graph is split-prime, with circular-interval
+neighborhoods on neither shore.
+
+The fundamental graph is obtained from \(K_{3,3}\) by replacing
+two disjoint edges with paths of lengths \(2m-1\) and \(2n-1\).
+Csorba's subdivision suspension and the elementary folds
+give its exact homotopy types, always contractible or wedges
+of at most three spheres. If both parameters are odd, the
+marked-tree complex fails nonpure shellability. If both are
+multiples of three, the central-edge deletion/link inclusion
+induces a nonzero integral homology isomorphism in the sphere
+degree. The example with both parameters three has a collapsible
+marked-tree complex despite the nonshellability and essential
+attachment. This rules out universal shellability of that
+complex and blanket stable nullity of these inclusions.
+[Proof, residue table and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7367152778)
+
+## Simplicial vertex reductions in the marked plane graph
+
+For a plane graph with a marked spanning tree, a degree-three
+simplicial vertex admits exact homotopy reductions for each of
+its three possible tree degrees. At tree degree one, fold the
+cotree edges whose triangular alternative is already present.
+When both other triangle sides are tree edges, the new
+fundamental path is a threefold subdivision of an edge between
+these tree vertices. Csorba's suspension formula and Engström's
+simplicial-vertex decomposition then give a double suspension
+of a wedge of two smaller independence complexes. At tree
+degree two, a row fold followed by a leaf reduction gives a
+suspension. At tree degree three, the triangle cuts off a
+six-cycle, so the result is a join with two circles wedged at
+a point and with the fundamental complexes on the three
+induced vertex sides.
+
+Consequently every spanning-tree marking of a planar graph
+obtained from a wheel or cycle by successive simplicial
+vertex additions with at most three earlier neighbors has
+the wedge property. The induction uses simple contractions
+and induced restrictions, with loops and parallel edges
+treated by the cone, fold and leaf formulas. The same local
+reduction applies on the planar dual side.
+
+A single basis exchange in the planar matroid of \(K_4\)
+changes the homotopy type from two circles wedged at a point
+to one circle. These computations also give a split-prime
+example with neither shore circular-convex.
+[Engström, Theorem 3.7](https://arxiv.org/abs/math/0508148v1)
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7367319238)
+
+## Separating triangles and stable sphere wedges
+
+For a marked plane graph with spanning tree \(T\), write \(J(G,T)\)
+for the complex of forest-edge subsets whose components are
+induced subgraphs. A separating triangle \(Q\) divides \(G\)
+into \(G_1,G_2\). Put \(R=E(T)\cap E(Q)\) and
+\(E_i=(E(T)\cap E(G_i))\setminus R\).
+For \(D_i=J(G_i,E_i)\) let \(A_i^s\) be the link of the
+triangle tree edge \(s\) in \(J(G_i,E_i\cup\{s\})\).
+There are at most two such edges and no face containing both.
+The exact gluing is
+\[
+J(G,T)=(D_1*D_2)\cup
+   \bigcup_{s\in R}s*(A_1^s*A_2^s).
+\]
+All local subcollections of these cones are smaller marked-forest
+complexes. Their component restrictions and contractions are
+planar, keeping forbidden singleton constraints from parallel
+edges.
+
+The two-map stable join lemma uses the actual link inclusions
+and the single- and double-cone cofibers. Primitivity of the two
+images and their sum gives a common direct-sum basis in integral
+homology. For the intersection of the two images, the local
+double-cone boundary supplies genuine stable lifts of the
+difference of preimages. Smashing those lifts with representatives
+in the other factor yields stable spherical generators of the
+global homology kernel. The resulting global cofiber has a
+finite wedge of sphere spectra whenever the smaller spaces do.
+The integral torsion-freeness conclusion also follows without
+the stable lifts.
+
+A minimum counterexample to the stable sphere-wedge assertion,
+or to integral homology freeness, has no separating triangle
+in either the primal or dual graph after the split reduction.
+Every spanning-tree marking of a planar graph assembled from
+wheels and cycles by full clique sums of order at most three
+therefore has a stable sphere-wedge fundamental independence
+complex and torsion-free integral homology. The family includes
+cones over polygon quadrangulations with arbitrary markings.
+
+Compatibility at three ports requires more information than
+pairwise coordinate bases. In a marked \(K_4\), three deletion
+inclusions have homology images \(\mathbb Zp,\mathbb Zq,
+\mathbb Z(p-q)\) in \(\mathbb Z^2\). All pairs have primitive
+coordinate normal forms but the three lines do not admit a
+common coordinate basis. The general ordinary homotopy
+conjecture remains open.
+[Stable relative-map proof and examples](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7369533844)
+
+## Ordinary wedges for rooted cactus branches in plane cones
+
+Let \(H\) be a nonempty outerplanar graph and \(G=h*H\)
+its cone, with prescribed spanning tree \(T\).
+If each component \(B_i\) of \(T-h\) induces a cactus in \(H\),
+including the tree case, the fundamental independence complex
+is contractible or an ordinary wedge of spheres.
+
+Write \(r_i\) for the unique root in \(B_i\) adjacent to \(h\)
+along \(T\), and \(t_i=hr_i\). A cotree spoke to a vertex at
+depth one from \(r_i\) has neighborhood \(\{t_i,r_i u\}\).
+Its neighborhood is contained in those of deeper spokes and
+cross-branch cotree edges ending at nonroots. The corresponding
+domination retractions remove these latter vertices.
+The retained graph consists of the once-subdivided graph
+\(H[\{r_i\}]\) with branches attached at their respective
+single vertices \(t_i\). Each attached branch comes from the
+marked cone over \(H[B_i]\), with only root-depth-one spokes
+retained. The cactus block decomposition, degree-two
+independence-complex results, and ordinary split closure
+with their hereditary hypotheses give the wedge assertion.
+
+This covers every hub-distance-at-most-two spanning tree
+on a cone over a polygon quadrangulation. It also covers
+deeper markings. In an explicit family of cones over
+quadrangulated polygons with \(k\geq2\) faces, the specified
+marking gives \(\Sigma^2\operatorname{Ind}(P_{4k-5})\),
+which is contractible for \(k\equiv0\pmod3\), and a sphere
+of dimension \(\lfloor4k/3\rfloor\) otherwise.
+The general all-markings ordinary conjecture remains open.
+[Rooted branch proof and exact examples](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7370613762)
