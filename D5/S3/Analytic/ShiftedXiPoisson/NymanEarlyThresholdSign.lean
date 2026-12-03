@@ -554,8 +554,8 @@ private theorem integral_order_increment (B : Finset ℝ) (hB : ∀ b ∈ B, b �
   rw [mul_left_comm ((x⁻¹)^2)]
   exact mul_le_mul_of_nonneg_left hMono (by positivity)
 
-/-- At a fixed-block threshold through one half, the next even-order residual
-derivative is positive, including when the upper block contains depth one. -/
+/-- At a fixed-block threshold through one half, the residual derivative two orders
+above the threshold is positive, including when the upper block contains depth one. -/
 theorem early_threshold_derivative_pos (B : Finset ℝ) (k : ℕ) {z : ℝ}
     (hz : z ∈ Ioc 0 (1/2 : ℝ)) (hB : ∀ b ∈ B, z < b ∧ b ≤ 1)
     (heven : Even (B.card + k)) :

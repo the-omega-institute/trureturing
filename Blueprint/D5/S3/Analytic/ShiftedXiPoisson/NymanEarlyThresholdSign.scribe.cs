@@ -23,7 +23,7 @@ internal sealed class NymanEarlyThresholdSignDocument : IScribeDocumentDefinitio
                         + "dividing by the monic node polynomial Q. If |B| + k is even and the "
                         + "k-th derivative of g vanishes at z, then its (k + 2)-nd derivative is positive. "
                         + "When k ≥ 1, the coalescence law gives a negative quadratic correction, since "
-                        + "the intervening odd derivative is strictly negative.")),
+                        + "the derivative of order k + 1 is strictly negative.")),
                     Paragraph(Text(
                         "The kernel is 4/x² − 2/x minus the inverse square of 1 + √(1 − x). "
                         + "The square-root term has a positive integral over u > 0 with spectral "
