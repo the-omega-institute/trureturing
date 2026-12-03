@@ -26,6 +26,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Dynamics/Symbolic/KriepkeOneStepRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kriepke-2026-one-step-quasi-conservation` (refuted) by `D5/S1/Dynamics/Symbolic/KriepkeOneStepRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kriepke-2026-one-step-quasi-conservation","declaration_gid":"D5/S1/Dynamics/Symbolic/KriepkeOneStepRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Björn Kriepke (2026). *Shift-invariant functions with the polynomial composition property*. URL: <https://arxiv.org/pdf/2611.41513v1#page=47>.

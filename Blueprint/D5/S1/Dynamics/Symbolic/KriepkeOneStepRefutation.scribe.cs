@@ -61,7 +61,10 @@ internal sealed class KriepkeOneStepRefutationDocument : IScribeDocumentDefiniti
                         + "Their proof of Theorem 3.2 uses the one-step equation for necessity. "
                         + "Restriction to periodic configurations and Theorem A.1 give the bi-infinite "
                         + "criterion for their stated class of landscapes."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kriepke-2026-one-step-quasi-conservation"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula ClaimFormula()
     {
