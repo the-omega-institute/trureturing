@@ -7,7 +7,7 @@ internal sealed class ClockMidpointToleranceDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Geometry/ProbabilityTransport/ClockMidpointTolerance.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Two signed certificates detect the first-activation midpoint up to its least fitting tolerance.",
+        "Two signed certificates exclude the first-activation midpoint below its least fitting tolerance.",
         H("Sharp tolerance for the first-activation midpoint"),
         Blocks(
             Describe.Lean(
@@ -25,7 +25,7 @@ internal sealed class ClockMidpointToleranceDocument : IScribeDocumentDefinition
                             + "coordinates. This offset lies strictly between zero and the positive "
                             + "endpoint. The least closed coordinate tolerance is the midpoint's "
                             + "second coordinate minus the first-cell second coordinate there. It "
-                            + "is positive and is attained at the matching offset with all mass on "
+                            + "is positive. Attainment forces the matching offset and all mass on "
                             + "the first cell.")),
                     Paragraph(Text(
                         "Write the two first-cell coordinates as x and y, given by a common "

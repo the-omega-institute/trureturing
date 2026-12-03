@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Two signed certificates detect the first-activation midpoint up to its least fitting tolerance.
+Two signed certificates exclude the first-activation midpoint below its least fitting tolerance.
 
 **Theorem 1.1 (The least coordinate tolerance and its attaining table).**
 
@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointTolerance.endp
 
 *Commentary.*
 
-Use the same first pair of commands and endpoint midpoint, with positive first rate, positive radius, and an activation gap of at least four radii to each other cell. There is exactly one allowed offset at which the sum of the first-cell coordinates equals the sum of the midpoint coordinates. This offset lies strictly between zero and the positive endpoint. The least closed coordinate tolerance is the midpoint's second coordinate minus the first-cell second coordinate there. It is positive and is attained at the matching offset with all mass on the first cell.
+Use the same first pair of commands and endpoint midpoint, with positive first rate, positive radius, and an activation gap of at least four radii to each other cell. There is exactly one allowed offset at which the sum of the first-cell coordinates equals the sum of the midpoint coordinates. This offset lies strictly between zero and the positive endpoint. The least closed coordinate tolerance is the midpoint's second coordinate minus the first-cell second coordinate there. It is positive. Attainment forces the matching offset and all mass on the first cell.
 
 Write the two first-cell coordinates as x and y, given by a common positive gain times the hyperbolic sine at arguments t and t plus d. Here d is the first rate times the offset radius. For the sum-matching vector with coordinates x-star and y-star, equality of sums makes the two errors equal in magnitude and opposite in sign. To the left, monotonicity of the second coordinate forces at least this much error, even at full mass. To the right, the determinant with the matching vector has strictly negative sign. Nonnegative scaling cannot satisfy the two necessary coordinate inequalities at the threshold, and zero mass also fails them.
 
