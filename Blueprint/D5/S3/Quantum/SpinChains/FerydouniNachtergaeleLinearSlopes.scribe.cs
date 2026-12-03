@@ -7,7 +7,7 @@ internal sealed class FerydouniNachtergaeleLinearSlopesDocument : IScribeDocumen
 {
     private const string Prefix = "D5/S3/Quantum/SpinChains/FerydouniNachtergaeleLinearSlopes.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumContext/ferydouninachtergaele2026temperleylieb");
+        LibraryNoteRef.Create("D5/L/SpinModels/ferydouninachtergaele2026temperleylieb");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Linear growth of both signed slopes", H("Linear growth of both signed slopes"),
