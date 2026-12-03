@@ -32,7 +32,26 @@ internal sealed class SchurComplementAssociativityDocument : IScribeDocumentDefi
                         "The proof applies the combined lower inverse to the retained "
                             + "column, solves its two block equations successively, and "
                             + "substitutes those solutions into the retained row."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem),
+            new DocumentBlock.Section(
+                H("Open-boundary entropy requires trace control"),
+                Blocks(
+                    Paragraph(Text(
+                        "Rostampour's frozen Schur functional controls an interior quadratic "
+                            + "form. In a nonlinear Bregman step with I = z + M grad z, "
+                            + "testing with z gives the boundary entropy supply at the trace "
+                            + "of z. The physical supply uses the trace of I.")),
+                    Paragraph(Text(
+                        "Matching those traces gives exact entropy balances for time-dependent "
+                            + "outward fluxes and passive reservoirs. On a scalar interval, "
+                            + "mean-square agreement for every H¹ potential is equivalent to "
+                            + "square-root decay of M at each endpoint. With M = 1 and fixed "
+                            + "balanced outward fluxes (1, -1), the physical entropy change "
+                            + "is unbounded below even with a strictly positive frozen block.")),
+                    Paragraph(Text(
+                        "Library/Entropy/rostampour2026geometricduality.md records the "
+                            + "constitutive hypotheses, the analytic proof and the distinction "
+                            + "between the gradients of z and I.")))))));
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
