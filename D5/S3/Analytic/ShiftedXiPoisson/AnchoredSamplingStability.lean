@@ -693,4 +693,295 @@ theorem eventually_lower_of_bounded_polynomial (n : ℕ) (P : ℝ[X])
   exact hclose.le.trans ((div_le_iff₀ hdt).mpr
     (commonCoordinate_bound P i hdeg hlinear hbounded ht hz hinj))
 
+
+private def triplePositiveFactor (t z : ℝ) : ℝ :=
+  (1 + Real.sqrt (1 - t * z)) / (2 * z ^ 2)
+
+private def tripleAnchorFactor (t z : ℝ) : ℝ :=
+  triplePositiveFactor t z - t / (4 * z)
+
+private lemma tripleAnchorFactor_eq {t z : ℝ} (hz : 0 < z) (h : t * z ≤ 1) :
+    tripleAnchorFactor t z = (1 + Real.sqrt (1 - t * z)) ^ 2 / (4 * z ^ 2) := by
+  unfold tripleAnchorFactor triplePositiveFactor
+  have hs := Real.sq_sqrt (sub_nonneg.mpr h)
+  field_simp [hz.ne']
+  nlinarith only [hs]
+
+private lemma tripleInterpolationDatum {t z : ℝ} (hz : 0 < z) (a b : ℝ) :
+    (a - b) / ((1 + parameterAtDepth (t * z)) * z) =
+      t * a / 4 + z * (tripleAnchorFactor t z * a - triplePositiveFactor t z * b) := by
+  have hs : 1 + Real.sqrt (1 - t * z) ≠ 0 := by positivity
+  have hp : 1 + parameterAtDepth (t * z) = 2 / (1 + Real.sqrt (1 - t * z)) := by
+    rw [parameterAtDepth]
+    field_simp [hs]
+    ring
+  rw [hp]
+  unfold tripleAnchorFactor triplePositiveFactor
+  field_simp [hs, hz.ne']
+  ring
+
+private lemma triple_recoveredWeight {t x y : ℝ} (hx : 0 < x) (hxy : x < y)
+    (a : Fin 3 → ℝ) :
+    let u := tripleAnchorFactor t x * a 0 - triplePositiveFactor t x * a 1
+    let v := tripleAnchorFactor t y * a 0 - triplePositiveFactor t y * a 2
+    let p₁ := (y * u - x * v) / (y - x)
+    let p₂ := (v - u) / (y - x)
+    recoveryMap (![x, y] : Fin 2 → ℝ) t a =
+      ![t ^ 3 * a 0 / (4 * moment 1) + 2 * t * p₁ / moment 2 + 3 * p₂ / moment 3,
+        -t * p₁ / moment 2 - 3 * p₂ / moment 3,
+        p₂ / moment 3] := by
+  dsimp only
+  let z : Fin 2 → ℝ := ![x, y]
+  let u := tripleAnchorFactor t x * a 0 - triplePositiveFactor t x * a 1
+  let v := tripleAnchorFactor t y * a 0 - triplePositiveFactor t y * a 2
+  let p₁ := (y * u - x * v) / (y - x)
+  let p₂ := (v - u) / (y - x)
+  let p : ℝ[X] := C (t * a 0 / 4) + C p₁ * X + C p₂ * X ^ 2
+  have hy : 0 < y := hx.trans hxy
+  have hzpos (i : Fin 2) : 0 < z i := by
+    fin_cases i
+    · exact hx
+    · exact hy
+  have hz : Function.Injective z := by
+    intro i j h
+    fin_cases i <;> fin_cases j
+    · rfl
+    · exact (hxy.ne h).elim
+    · exact (hxy.ne h.symm).elim
+    · rfl
+  have hdeg : p.degree < (Finset.univ : Finset (Fin 3)).card := by
+    have hnat : p.natDegree ≤ 2 := by
+      dsimp [p]
+      compute_degree
+    have hlt : p.natDegree < 3 := by omega
+    rw [Finset.card_univ, Fintype.card_fin]
+    exact degree_le_natDegree.trans_lt (WithBot.coe_lt_coe.mpr hlt)
+  have hp : p = Lagrange.interpolate Finset.univ (anchoredDepths z) (interpolationData z t a) := by
+    apply Lagrange.eq_interpolate_of_eval_eq _ (anchoredDepths_injective hz hzpos).injOn hdeg
+    intro i _
+    fin_cases i
+    · simp [p, anchoredDepths, interpolationData]
+    · change p.eval x = (a 0 - a 1) / ((1 + parameterAtDepth (t * x)) * x)
+      rw [tripleInterpolationDatum hx]
+      simp only [p, eval_add, eval_mul, eval_C, eval_X, eval_pow]
+      change _ = t * a 0 / 4 + x * u
+      dsimp [p₁, p₂]
+      field_simp [(sub_pos.mpr hxy).ne']
+      ring
+    · change p.eval y = (a 0 - a 2) / ((1 + parameterAtDepth (t * y)) * y)
+      rw [tripleInterpolationDatum hy]
+      simp only [p, eval_add, eval_mul, eval_C, eval_X, eval_pow]
+      change _ = t * a 0 / 4 + y * v
+      dsimp [p₁, p₂]
+      field_simp [(sub_pos.mpr hxy).ne']
+      ring
+  have hc₀ : p.coeff 0 = t * a 0 / 4 := by
+    simp [p, coeff_add, coeff_C_mul]
+  have hc₁ : p.coeff 1 = p₁ := by
+    simp [p, coeff_add, coeff_C_mul, coeff_X_pow]
+  have hc₂ : p.coeff 2 = p₂ := by
+    simp [p, coeff_add, coeff_C_mul, coeff_X_pow]
+  have hs :
+      scaledProfile (M := 3) t p =
+        C (t * a 0 / 4 / moment 1 * t^2) * X +
+        C (p₁ / moment 2 * t) * X^2 +
+        C (p₂ / moment 3) * X^3 := by
+    simp [scaledProfile, Fin.sum_univ_three, hc₀, hc₁, hc₂, ← C_mul_X_pow_eq_monomial]
+  change recoveryMap z t a = _
+  funext i
+  change -(((scaledProfile (M := 3) t
+    (Lagrange.interpolate Finset.univ (anchoredDepths z) (interpolationData z t a))).comp
+    (1 - X)).coeff (i.val + 1)) = _
+  rw [← hp, hs]
+  fin_cases i <;>
+    simp only [add_comp, mul_comp, C_comp, X_comp, pow_comp, coeff_add, coeff_C_mul] <;>
+    norm_num [show (1 - X : ℝ[X]) ^ 2 = 1 - C 2 * X + X ^ 2 by rw [C_ofNat]; ring,
+      show (1 - X : ℝ[X]) ^ 3 = 1 - C 3 * X + C 3 * X ^ 2 - X ^ 3 by
+        rw [C_ofNat]; ring,
+      coeff_sub, coeff_C_mul, coeff_X_pow, coeff_one, coeff_X, p₁, p₂, u, v] <;>
+    ring
+
+private def tripleScaledRecovery (t x y : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+  let a := (tripleAnchorFactor t x - tripleAnchorFactor t y) / (y - x)
+  let b := tripleAnchorFactor t y
+  let c := triplePositiveFactor t x / (y - x)
+  let d := triplePositiveFactor t y / (y - x)
+  !![t ^ 3 / 4 - (8 - 4 * (t * y)) * a + 4 * t * b,
+      (8 - 4 * (t * y)) * c, -(8 - 4 * (t * x)) * d;
+    (8 - 2 * (t * y)) * a - 2 * t * b,
+      -(8 - 2 * (t * y)) * c, (8 - 2 * (t * x)) * d;
+    -(8 / 3) * a, (8 / 3) * c, -(8 / 3) * d]
+
+private lemma tripleScaledRecovery_eq {t x y : ℝ} (hx : 0 < x) (hxy : x < y) :
+    Real.pi • recoveryMatrix (![x, y] : Fin 2 → ℝ) t = tripleScaledRecovery t x y := by
+  have hm₁ : moment 1 = Real.pi := by simp [moment]
+  have hm₂ : moment 2 = Real.pi / 2 := by
+    have h := moment_succ_recurrence 0
+    norm_num at h
+    linarith
+  have hm₃ : moment 3 = 3 * Real.pi / 8 := by
+    have h := moment_succ_recurrence 1
+    norm_num at h
+    linarith
+  apply Matrix.ext
+  intro i j
+  have hij := congrFun (triple_recoveredWeight (t := t) hx hxy (Pi.single j 1)) i
+  simp only [Matrix.smul_apply, smul_eq_mul, recoveryMatrix, LinearMap.toMatrix'_apply]
+  rw [hij]
+  fin_cases i <;> fin_cases j <;>
+    norm_num [tripleScaledRecovery, Pi.single_apply, hm₁, hm₂, hm₃] <;>
+    field_simp [Real.pi_ne_zero, (sub_pos.mpr hxy).ne'] <;> ring
+
+private lemma tripleAnchorFactor_bounds {t x y : ℝ}
+    (ht : t ∈ Ioc (0 : ℝ) 1) (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
+    1 / 4 ≤ tripleAnchorFactor t y ∧
+      2 * tripleAnchorFactor t y ≤ (tripleAnchorFactor t x - tripleAnchorFactor t y) / (y - x) := by
+  have hy₀ : 0 < y := hx.trans hxy
+  have htxy : t * x ≤ t * y := mul_le_mul_of_nonneg_left hxy.le ht.1.le
+  have hty : t * y ≤ 1 :=
+    (mul_le_mul_of_nonneg_right ht.2 hy₀.le).trans (by simpa using hy)
+  have htx := htxy.trans hty
+  have hroot : Real.sqrt (1 - t * y) ≤ Real.sqrt (1 - t * x) :=
+    Real.sqrt_le_sqrt (by linarith)
+  have hb : 1 / 4 ≤ tripleAnchorFactor t y := by
+    rw [tripleAnchorFactor_eq hy₀ hty]
+    apply (le_div_iff₀ (by positivity)).2
+    nlinarith [Real.sqrt_nonneg (1 - t * y), sq_nonneg (Real.sqrt (1 - t * y)),
+      sq_le_sq₀ hy₀.le zero_le_one |>.2 hy]
+  refine ⟨hb, (le_div_iff₀ (sub_pos.mpr hxy)).2 ?_⟩
+  let a := tripleAnchorFactor t x
+  let b := tripleAnchorFactor t y
+  have hab : b * y ^ 2 ≤ a * x ^ 2 := by
+    dsimp [a, b]
+    rw [tripleAnchorFactor_eq hx htx, tripleAnchorFactor_eq hy₀ hty]
+    field_simp [hx.ne', hy₀.ne']
+    nlinarith [sq_le_sq₀ (by positivity : 0 ≤ 1 + Real.sqrt (1 - t * y))
+      (by positivity : 0 ≤ 1 + Real.sqrt (1 - t * x)) |>.2 (by linarith)]
+  have hxy₂ : 2 * x ^ 2 ≤ y + x := by
+    nlinarith only [hxy, mul_nonneg hx.le (sub_nonneg.mpr (hxy.le.trans hy))]
+  have hpos : 0 ≤ b * (y - x) := mul_nonneg (by linarith only [hb]) (sub_nonneg.mpr hxy.le)
+  have hmul := mul_le_mul_of_nonneg_left hxy₂ hpos
+  apply le_of_mul_le_mul_right _ (show 0 < x ^ 2 by positivity)
+  change (2 * b * (y - x)) * x ^ 2 ≤ (a - b) * x ^ 2
+  nlinarith only [hab, hmul]
+
+private lemma tripleScaledRecovery_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+    (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
+    ‖tripleScaledRecovery t x y‖ =
+      (8 - 2 * (t * y)) * (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (y - x)) +
+        (-2 * t + t ^ 2 * (x + y) / 2) / (x * y) := by
+  let a := (tripleAnchorFactor t x - tripleAnchorFactor t y) / (y - x)
+  let b := tripleAnchorFactor t y
+  let c := triplePositiveFactor t x / (y - x)
+  let d := triplePositiveFactor t y / (y - x)
+  let A := tripleScaledRecovery t x y
+  have hy₀ : 0 < y := hx.trans hxy
+  have hty₀ : 0 ≤ t * y := mul_nonneg ht.1.le hy₀.le
+  have htx₀ : 0 ≤ t * x := mul_nonneg ht.1.le hx.le
+  have hty₁ : t * y ≤ 1 :=
+    (mul_le_mul_of_nonneg_right ht.2 hy₀.le).trans (by simpa using hy)
+  have htx₁ : t * x ≤ 1 := (mul_le_mul_of_nonneg_left hxy.le ht.1.le).trans hty₁
+  obtain ⟨hb, hab⟩ := tripleAnchorFactor_bounds ht hx hxy hy
+  change 1 / 4 ≤ b at hb
+  change 2 * b ≤ a at hab
+  have hb₀ : 0 ≤ b := by linarith
+  have ha : 1 / 2 ≤ a := by linarith
+  have ha₀ : 0 ≤ a := by linarith
+  have htwo : 2 * t * b ≤ a := by
+    linarith only [hab, mul_nonneg (sub_nonneg.mpr ht.2) hb₀]
+  have hgap : 0 < y - x := sub_pos.mpr hxy
+  have hc : 0 ≤ c := by
+    dsimp [c, triplePositiveFactor]
+    positivity
+  have hd : 0 ≤ d := by
+    dsimp [d, triplePositiveFactor]
+    positivity
+  have ht₃ : t ^ 3 ≤ 1 := by
+    simpa using (pow_le_pow_left₀ ht.1.le ht.2 3)
+  let mid := (8 - 2 * (t * y)) * a - 2 * t * b
+  have hmid : 5 * a ≤ mid := by
+    dsimp [mid]
+    nlinarith only [htwo, mul_nonneg (sub_nonneg.mpr hty₁) ha₀]
+  have hmid₀ : 0 ≤ mid := by linarith only [hmid, ha₀]
+  have hrow₀ : |t ^ 3 / 4 - (8 - 4 * (t * y)) * a + 4 * t * b| ≤ mid := by
+    apply abs_le.mpr
+    constructor
+    · dsimp [mid]
+      nlinarith only [mul_nonneg hty₀ ha₀, mul_nonneg ht.1.le hb₀,
+        pow_nonneg ht.1.le 3]
+    · dsimp [mid]
+      nlinarith only [ha, htwo, ht₃, mul_nonneg (sub_nonneg.mpr hty₁) ha₀]
+  have hrow₂ : |-(8 / 3) * a| ≤ mid := by
+    rw [abs_of_nonpos (by linarith only [ha₀])]
+    linarith only [hmid, ha₀]
+  have hcol {p q : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (hq : 0 ≤ q) :
+      |(8 - 4 * p) * q| ≤ |(8 - 2 * p) * q| ∧
+        |(8 / 3) * q| ≤ |(8 - 2 * p) * q| := by
+    have h₁ : 0 ≤ (8 - 4 * p) * q := mul_nonneg (by linarith) hq
+    have h₂ : 0 ≤ (8 - 2 * p) * q := mul_nonneg (by linarith) hq
+    have h₃ : 0 ≤ (8 / 3) * q := by positivity
+    rw [abs_of_nonneg h₁, abs_of_nonneg h₂, abs_of_nonneg h₃]
+    exact ⟨mul_le_mul_of_nonneg_right (by linarith) hq,
+      mul_le_mul_of_nonneg_right (by linarith) hq⟩
+  have hcy := hcol hty₀ hty₁ hc
+  have hdx := hcol htx₀ htx₁ hd
+  have hdom (i j : Fin 3) : ‖A i j‖₊ ≤ ‖A 1 j‖₊ := by
+    change ‖A i j‖ ≤ ‖A 1 j‖
+    rw [Real.norm_eq_abs, Real.norm_eq_abs]
+    fin_cases i <;> fin_cases j
+    · change |t ^ 3 / 4 - (8 - 4 * (t * y)) * a + 4 * t * b| ≤ |mid|
+      simpa only [abs_of_nonneg hmid₀] using hrow₀
+    · change |(8 - 4 * (t * y)) * c| ≤ |(-(8 - 2 * (t * y))) * c|
+      simpa only [neg_mul, abs_neg] using hcy.1
+    · change |(-(8 - 4 * (t * x))) * d| ≤ |(8 - 2 * (t * x)) * d|
+      simpa only [neg_mul, abs_neg] using hdx.1
+    · exact le_rfl
+    · exact le_rfl
+    · exact le_rfl
+    · change |-(8 / 3) * a| ≤ |mid|
+      simpa only [abs_of_nonneg hmid₀] using hrow₂
+    · change |(8 / 3) * c| ≤ |(-(8 - 2 * (t * y))) * c|
+      simpa only [neg_mul, abs_neg] using hcy.2
+    · change |-(8 / 3) * d| ≤ |(8 - 2 * (t * x)) * d|
+      simpa only [neg_mul, abs_neg] using hdx.2
+  have hsup : Finset.univ.sup (fun i : Fin 3 => ∑ j : Fin 3, ‖A i j‖₊) =
+      ∑ j : Fin 3, ‖A 1 j‖₊ :=
+    le_antisymm (Finset.sup_le fun i _ => Finset.sum_le_sum fun j _ => hdom i j)
+      (Finset.le_sup (f := fun i : Fin 3 => ∑ j : Fin 3, ‖A i j‖₊) (Finset.mem_univ 1))
+  change ‖A‖ = _
+  rw [Matrix.linfty_opNorm_def, hsup]
+  simp only [Fin.sum_univ_three]
+  change |mid| + |-(8 - 2 * (t * y)) * c| + |(8 - 2 * (t * x)) * d| = _
+  rw [abs_of_nonneg hmid₀, neg_mul, abs_neg,
+    abs_of_nonneg (mul_nonneg (by linarith only [hty₁]) hc),
+    abs_of_nonneg (mul_nonneg (by linarith only [htx₁]) hd)]
+  dsimp [mid, a, b, c, d, tripleAnchorFactor, triplePositiveFactor]
+  field_simp [hx.ne', hy₀.ne', (sub_pos.mpr hxy).ne']
+  ring
+
+/-- At three supported multiplicities the scaled inverse norm has an explicit row sum. -/
+theorem three_anchored_inverse_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+    (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
+    Real.pi * (t ^ 3 * ‖(samplingMatrix (![x, y] : Fin 2 → ℝ) t)⁻¹‖) =
+      (8 - 2 * (t * y)) * (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (y - x)) +
+        (-2 * t + t ^ 2 * (x + y) / 2) / (x * y) := by
+  let z : Fin 2 → ℝ := ![x, y]
+  have hz (i : Fin 2) : z i ∈ Ioc (0 : ℝ) 1 := by
+    fin_cases i
+    · exact ⟨hx, hxy.le.trans hy⟩
+    · exact ⟨hx.trans hxy, hy⟩
+  have hzinj : Function.Injective z := by
+    intro i j h
+    fin_cases i <;> fin_cases j
+    · rfl
+    · exact (hxy.ne h).elim
+    · exact (hxy.ne h.symm).elim
+    · rfl
+  have he := recoveryMatrix_eq_scaled_inv hz hzinj ht
+  have hn := congrArg norm (tripleScaledRecovery_eq (t := t) hx hxy)
+  rw [show (![x, y] : Fin 2 → ℝ) = z from rfl, he,
+    norm_smul, norm_smul, Real.norm_of_nonneg Real.pi_pos.le,
+    Real.norm_of_nonneg (pow_nonneg ht.1.le _), tripleScaledRecovery_norm ht hx hxy hy] at hn
+  exact hn
+
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
