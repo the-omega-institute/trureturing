@@ -5,11 +5,9 @@
    anchors: []
    utility: none
    digest: Exact original finite-sum order-five witness and order-six identification. -/
-module
-
-public import D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-public import Mathlib.Data.Nat.Factorial.Basic
+import D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Tactic.IntervalCases
 import Lean.Elab.Tactic.Omega
 
@@ -24,7 +22,7 @@ polynomial moments and their centered cumulants, without analytic densities.
 
 set_option autoImplicit false
 
-@[expose] public noncomputable section
+noncomputable section
 
 open scoped BigOperators
 open D5.S3.Analytic.Probability.NormalizedCumulantInjectivity

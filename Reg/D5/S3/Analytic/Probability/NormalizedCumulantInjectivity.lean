@@ -99,42 +99,236 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[] }
 
-private abbrev prefixArena : Arena where
-  signature := signature
-  Law r := ∀ a : ℝ, a ≠ 0 → ∀ rho : ℝ, 0 < rho →
-    ∀ alpha : ℝ, (1 / 6 : ℝ) < alpha → ∀ C : ℝ, 0 < C →
-    ∃ d e delta gamma : ℝ,
-      |d| < rho ∧ |e| < rho ∧ |delta| < rho ∧ |gamma| < rho ∧ d ≠ e ∧
-      (r.readout () a (d, delta)).1 = (r.readout () a (e, gamma)).1 ∧
-      (r.readout () a (d, delta)).2.1 = (r.readout () a (e, gamma)).2.1 ∧
-      (r.readout () a (d, delta)).2.2.1 = (r.readout () a (e, gamma)).2.2.1 ∧
-      0 < |(r.readout () a (d, delta)).2.2.2 - (r.readout () a (e, gamma)).2.2.2| ∧
-      C * Real.rpow
-        |(r.readout () a (d, delta)).2.2.2 - (r.readout () a (e, gamma)).2.2.2| alpha
-          < |d - e|
 
-theorem prefix_source_bridge :
-    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.prefix_sixth_order_obstruction) ↔
-      prefixArena.Law actual := Iff.rfl
+private abbrev collisionSignature : Signature where
+  Params := ℝ
+  State _ := ℝ × ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ × ℝ × ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
 
-private theorem prefix_actual_law : prefixArena.Law actual :=
-  prefix_source_bridge.mp prefix_sixth_order_obstruction
+private def collisionActual : Realization collisionSignature :=
+  realize collisionSignature (fun _ a x => (C3 a x.1 x.2, C4 a x.1 x.2, C5 a x.1 x.2))
+    (fun e => nomatch e)
 
-private theorem prefix_constant_fails : ¬ prefixArena.Law constant := by
+private def collisionIntervention : Realization collisionSignature :=
+  realize collisionSignature (fun _ _ x => (x.1, 0, 0)) (fun e => nomatch e)
+
+private abbrev collisionArena : Arena where
+  signature := collisionSignature
+  Law r := ∀ a : ℝ, a ≠ 0 → ∃ d e delta gamma : ℝ, d - e = 2 ∧
+    (r.readout () a (d, delta)).1 = (r.readout () a (e, gamma)).1 ∧
+    (r.readout () a (d, delta)).2.1 = (r.readout () a (e, gamma)).2.1 ∧
+    (r.readout () a (d, delta)).2.2 = (r.readout () a (e, gamma)).2.2
+
+theorem collision_source_bridge :
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.prefix_collision) ↔
+      collisionArena.Law collisionActual := Iff.rfl
+
+private theorem collision_actual_law : collisionArena.Law collisionActual :=
+  collision_source_bridge.mp prefix_collision
+
+private theorem collision_intervention_fails : ¬ collisionArena.Law collisionIntervention := by
   intro h
-  obtain ⟨d, e, delta, gamma, _, _, _, _, _, _, _, _, hpositive, _⟩ :=
-    h 1 (by norm_num) 1 (by norm_num) 1 (by norm_num) 1 (by norm_num)
-  change (0 : ℝ) < |0 - 0| at hpositive
-  norm_num at hpositive
+  obtain ⟨d, e, delta, gamma, hgap, heq, _, _⟩ := h 1 (by norm_num)
+  change d = e at heq
+  rw [heq, sub_self] at hgap
+  norm_num at hgap
 
-def prefix_source_registration : Registration prefixArena
-    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.prefix_sixth_order_obstruction) where
-  actual := actual
-  bridge := prefix_source_bridge
-  variation := ⟨prefix_actual_law, constant, prefix_constant_fails⟩
+theorem collision_dependence : ObservationalDependence collisionSignature collisionActual := by
+  intro _
+  refine ⟨1, (0, 0), (1, 0), ?_⟩
+  intro h
+  have h3 := congrArg Prod.fst h
+  norm_num [collisionActual, realize, C3] at h3
+
+def collision_source_registration : Registration collisionArena
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.prefix_collision) where
+  actual := collisionActual
+  bridge := collision_source_bridge
+  variation := ⟨collision_actual_law, collisionIntervention, collision_intervention_fails⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    prefixArena.Law actual constant prefix_constant_fails
-  dependence := dependence
+    collisionArena.Law collisionActual collisionIntervention collision_intervention_fails
+  dependence := collision_dependence
+
+private abbrev scale3Signature : Signature where
+  Params := ℝ
+  State _ := ℝ × ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def scale3Actual : Realization scale3Signature :=
+  realize scale3Signature (fun _ a x => C3 a x.1 x.2) (fun e => nomatch e)
+
+private def scale3Constant : Realization scale3Signature :=
+  realize scale3Signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private abbrev scale3Arena : Arena where
+  signature := scale3Signature
+  Law r := ∀ a d delta s : ℝ,
+    r.readout () a (s * d, s ^ 2 * delta) = s ^ 3 * r.readout () a (d, delta)
+
+theorem scale3_source_bridge :
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c3) ↔
+      scale3Arena.Law scale3Actual := Iff.rfl
+
+private theorem scale3_constant_fails : ¬ scale3Arena.Law scale3Constant := by
+  intro h
+  have hh := h 1 0 0 0
+  norm_num [scale3Constant, realize] at hh
+
+theorem scale3_dependence : ObservationalDependence scale3Signature scale3Actual := by
+  intro _
+  refine ⟨1, (0, 0), (1, 0), ?_⟩
+  norm_num [scale3Actual, realize, C3]
+
+def scale3_source_registration : Registration scale3Arena
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c3) where
+  actual := scale3Actual
+  bridge := scale3_source_bridge
+  variation := ⟨scale3_source_bridge.mp scale_c3, scale3Constant, scale3_constant_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    scale3Arena.Law scale3Actual scale3Constant scale3_constant_fails
+  dependence := scale3_dependence
+
+private abbrev scale4Signature : Signature where
+  Params := ℝ
+  State _ := ℝ × ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def scale4Actual : Realization scale4Signature :=
+  realize scale4Signature (fun _ a x => C4 a x.1 x.2) (fun e => nomatch e)
+
+private def scale4Constant : Realization scale4Signature :=
+  realize scale4Signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private abbrev scale4Arena : Arena where
+  signature := scale4Signature
+  Law r := ∀ a d delta s : ℝ,
+    r.readout () a (s * d, s ^ 2 * delta) = s ^ 4 * r.readout () a (d, delta)
+
+theorem scale4_source_bridge :
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c4) ↔
+      scale4Arena.Law scale4Actual := Iff.rfl
+
+private theorem scale4_constant_fails : ¬ scale4Arena.Law scale4Constant := by
+  intro h
+  have hh := h 1 0 0 0
+  norm_num [scale4Constant, realize] at hh
+
+theorem scale4_dependence : ObservationalDependence scale4Signature scale4Actual := by
+  intro _
+  refine ⟨1, (0, 0), (1, 0), ?_⟩
+  norm_num [scale4Actual, realize, C4]
+
+def scale4_source_registration : Registration scale4Arena
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c4) where
+  actual := scale4Actual
+  bridge := scale4_source_bridge
+  variation := ⟨scale4_source_bridge.mp scale_c4, scale4Constant, scale4_constant_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    scale4Arena.Law scale4Actual scale4Constant scale4_constant_fails
+  dependence := scale4_dependence
+
+private abbrev scale5Signature : Signature where
+  Params := ℝ
+  State _ := ℝ × ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def scale5Actual : Realization scale5Signature :=
+  realize scale5Signature (fun _ a x => C5 a x.1 x.2) (fun e => nomatch e)
+
+private def scale5Constant : Realization scale5Signature :=
+  realize scale5Signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private abbrev scale5Arena : Arena where
+  signature := scale5Signature
+  Law r := ∀ a d delta s : ℝ,
+    r.readout () a (s * d, s ^ 2 * delta) = s ^ 5 * r.readout () a (d, delta)
+
+theorem scale5_source_bridge :
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c5) ↔
+      scale5Arena.Law scale5Actual := Iff.rfl
+
+private theorem scale5_constant_fails : ¬ scale5Arena.Law scale5Constant := by
+  intro h
+  have hh := h 1 0 0 0
+  norm_num [scale5Constant, realize] at hh
+
+theorem scale5_dependence : ObservationalDependence scale5Signature scale5Actual := by
+  intro _
+  refine ⟨1, (0, 0), (1, 0), ?_⟩
+  norm_num [scale5Actual, realize, C5]
+
+def scale5_source_registration : Registration scale5Arena
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c5) where
+  actual := scale5Actual
+  bridge := scale5_source_bridge
+  variation := ⟨scale5_source_bridge.mp scale_c5, scale5Constant, scale5_constant_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    scale5Arena.Law scale5Actual scale5Constant scale5_constant_fails
+  dependence := scale5_dependence
+
+private abbrev scale6Signature : Signature where
+  Params := ℝ
+  State _ := ℝ × ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+private def scale6Actual : Realization scale6Signature :=
+  realize scale6Signature (fun _ a x => C6 a x.1 x.2) (fun e => nomatch e)
+
+private def scale6Constant : Realization scale6Signature :=
+  realize scale6Signature (fun _ _ _ => 1) (fun e => nomatch e)
+
+private abbrev scale6Arena : Arena where
+  signature := scale6Signature
+  Law r := ∀ a d delta s : ℝ,
+    r.readout () a (s * d, s ^ 2 * delta) = s ^ 6 * r.readout () a (d, delta)
+
+theorem scale6_source_bridge :
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c6) ↔
+      scale6Arena.Law scale6Actual := Iff.rfl
+
+private theorem scale6_constant_fails : ¬ scale6Arena.Law scale6Constant := by
+  intro h
+  have hh := h 1 0 0 0
+  norm_num [scale6Constant, realize] at hh
+
+theorem scale6_dependence : ObservationalDependence scale6Signature scale6Actual := by
+  intro _
+  refine ⟨1, (0, 0), (1, 0), ?_⟩
+  norm_num [scale6Actual, realize, C6]
+
+def scale6_source_registration : Registration scale6Arena
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c6) where
+  actual := scale6Actual
+  bridge := scale6_source_bridge
+  variation := ⟨scale6_source_bridge.mp scale_c6, scale6Constant, scale6_constant_fails⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    scale6Arena.Law scale6Actual scale6Constant scale6_constant_fails
+  dependence := scale6_dependence
 
 end Reg.D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
 
