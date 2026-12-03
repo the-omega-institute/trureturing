@@ -230,4 +230,93 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end FixedTail
 
+
+namespace OddCoefficient
+
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples (kernel kernel_formula)
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature ℕ
+    (fun _ => Finset ℝ) (fun _ => ℝ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ n nodes => (Lagrange.interpolate nodes id kernel).coeff n)
+    (fun e => nomatch e)
+
+private def zeroCoefficient : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def arena : Arena where
+  signature := signature
+  Law R := ∀ (u : Finset ℝ) (n : ℕ), Odd n → u.card = n + 1 →
+    ∀ a : ℝ, 0 < a → (∀ x ∈ u, x ∈ Icc a 1) → R.readout () n u ≤ -2
+
+private theorem rejected_law : ¬ arena.Law zeroCoefficient := by
+  intro h
+  have hcard : ({1 / 2, 1} : Finset ℝ).card = 1 + 1 := by
+    rw [Finset.card_insert_of_notMem (by norm_num), Finset.card_singleton]
+  have hnodes : ∀ x ∈ ({1 / 2, 1} : Finset ℝ), x ∈ Icc (1 / 2 : ℝ) 1 := by
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    rintro x (rfl | rfl) <;> norm_num
+  have hbound := h {1 / 2, 1} 1 (by decide) hcard (1 / 2) (by norm_num) hnodes
+  change (0 : ℝ) ≤ -2 at hbound
+  norm_num at hbound
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨0, ∅, {1}, ?_⟩
+  intro h
+  change (Lagrange.interpolate (∅ : Finset ℝ) id kernel).coeff 0 =
+    (Lagrange.interpolate ({1} : Finset ℝ) id kernel).coeff 0 at h
+  have hk : kernel 1 = 1 := by
+    rw [kernel_formula ⟨zero_lt_one, le_rfl⟩]
+    norm_num
+  simp [hk] at h
+
+def family : Registration arena (type_of% @odd_coeff_closed_right) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@odd_coeff_closed_right, zeroCoefficient, rejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law actual
+    zeroCoefficient rejected_law
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@odd_coeff_closed_right) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Analytic.ShiftedXiPoisson.TranslatedSamplingCoefficient.odd_coeff_closed_right.audit
+  realizationName :=
+    `Reg.D5.S3.Analytic.ShiftedXiPoisson.TranslatedSamplingCoefficient.OddCoefficient.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.TranslatedSamplingCoefficient
+    definition := none
+    coordinates := #[1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg", "arg", "fn", "arg", "fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end OddCoefficient
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.TranslatedSamplingCoefficient
