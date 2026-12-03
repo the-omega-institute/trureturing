@@ -577,7 +577,7 @@ private def threeUnitCost (s x : ℝ) : ℝ :=
   (8 - 2 * s) * (1 + Real.sqrt (1 - s * x)) / (x ^ 2 * (1 - x)) +
     (-2 * s + s ^ 2 * (x + 1) / 2) / x
 
-private def threeDesignCost (t x y : ℝ) : ℝ :=
+def threeDesignCost (t x y : ℝ) : ℝ :=
   Real.pi * (t ^ 3 * ‖(samplingMatrix (![x, y] : Fin 2 → ℝ) t)⁻¹‖)
 
 private lemma threeDesignCost_eq {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
