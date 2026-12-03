@@ -46,6 +46,27 @@ internal sealed class NymanEarlyThresholdSignDocument : IScribeDocumentDefinitio
                         + "derivative two orders higher is strictly to the left, and that derivative "
                         + "is strictly decreasing at interior depths. At these thresholds the "
                         + "quadratic correction therefore has the opposite sign."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("early-endpoint-threshold"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/NymanEarlyThresholdSign.endpoint_block_has_early_threshold"),
+                H("A two-node upper block realizes an early threshold"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Estimation/deboor2005divideddifferences")),
+                Blocks(
+                    Paragraph(Text(
+                        "For every 0 < ε ≤ 1/2048, the upper block {1, 1 − ε²} has a "
+                        + "threshold z in (ε, 1/2) at order two.")),
+                    Paragraph(Text(
+                        "The fixed-block integrand at order two is "
+                        + "1/[(1 + u²)²(u² + ε²)(1 + u² − x)³]. "
+                        + "At x = 1/2, integration on 0 < u < ε alone bounds the scaled "
+                        + "integral below by 1/(4ε), which exceeds the rational pole part. "
+                        + "At x = ε, the whole integral is at most 16/ε², and the rational "
+                        + "part is at least 10/ε⁴. The two strict signs and continuity of the "
+                        + "second derivative give an interior zero."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
