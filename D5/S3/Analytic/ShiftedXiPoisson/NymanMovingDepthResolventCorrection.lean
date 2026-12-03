@@ -216,4 +216,224 @@ private theorem centeredRemainder_bound (m : ℕ) {a s : ℝ}
         _ = secondDerivativeBound m / (2*s) := by rw [div_div]
         _ ≤ _ := div_le_div_of_nonneg_left hB (by positivity) (by linarith)
 
+private theorem centeredRemainder_measurable (m : ℕ) (a : ℝ) :
+    Measurable (fun u : ℝ => centeredRemainder m a (u^2)) := by
+  unfold centeredRemainder smoothFactor firstFactor inversePower
+  fun_prop
+
+private theorem centeredRemainder_continuousAt (m : ℕ) {a s : ℝ}
+    (ha : 0 < a) (hs : 0 ≤ s) :
+    ContinuousAt (fun b => centeredRemainder m b s) a := by
+  have h (n : ℕ) (t : ℝ) (ht : 0 ≤ t) :
+      ContinuousAt (fun b => inversePower b n t) a := by
+    unfold inversePower
+    exact (continuousAt_id.add continuousAt_const).inv₀
+      (add_pos_of_pos_of_nonneg ha ht).ne' |>.pow n
+  unfold centeredRemainder smoothFactor firstFactor
+  exact (((continuousAt_const.mul (h m s hs)).sub
+    (continuousAt_const.mul (h m 0 le_rfl))).add
+      (continuousAt_const.mul
+        ((continuousAt_const.mul (h m 0 le_rfl)).add
+          (continuousAt_const.mul (h (m+1) 0 le_rfl))))).div_const _
+
+private theorem weighted_centered_remainder_limit (m : ℕ) {a₀ : ℝ}
+    (ha₀ : 1/2 < a₀) (a p q : ℝ → ℝ)
+    (ha : Tendsto a (𝓝[>] 0) (𝓝 a₀))
+    (hp : Tendsto p (𝓝[>] 0) (𝓝 0))
+    (hq : Tendsto q (𝓝[>] 0) (𝓝 0)) :
+    Tendsto (fun e => ∫ u : ℝ in Ioi 0,
+      (u^4 / ((u^2+(p e)^2)*(u^2+(q e)^2))) * centeredRemainder m (a e) (u^2))
+      (𝓝[>] 0) (𝓝 (∫ u : ℝ in Ioi 0, centeredRemainder m a₀ (u^2))) := by
+  have hB : Integrable (fun u : ℝ => secondDerivativeBound m / (1+u^2)) := by
+    simp_rw [div_eq_mul_inv]
+    exact integrable_inv_one_add_sq.const_mul _
+  refine tendsto_integral_filter_of_dominated_convergence
+    (fun u : ℝ => secondDerivativeBound m / (1+u^2)) ?_ ?_ hB.integrableOn ?_
+  · exact Eventually.of_forall fun e =>
+      ((by fun_prop : Measurable (fun u : ℝ => u^4 /
+        ((u^2+(p e)^2)*(u^2+(q e)^2)))).mul
+        (centeredRemainder_measurable m (a e))).aestronglyMeasurable
+  · filter_upwards [ha.eventually (Ioi_mem_nhds ha₀)] with e he
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    have hu₀ : 0 < u := hu
+    have hu₂ : 0 < u^2 := by positivity
+    have hR := centeredRemainder_bound m he.le hu₂
+    have hden : u^4 ≤ (u^2+(p e)^2)*(u^2+(q e)^2) := by
+      calc
+        u^4 = u^2*u^2 := by ring
+        _ ≤ _ := mul_le_mul (le_add_of_nonneg_right (sq_nonneg (p e)))
+          (le_add_of_nonneg_right (sq_nonneg (q e))) hu₂.le (by positivity)
+    have hK := div_le_one_of_le₀ hden (by positivity)
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity) hR.1)]
+    exact (mul_le_of_le_one_left hR.1 hK).trans hR.2
+  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    have hu₀ : 0 < u := hu
+    have hu₄ : u^4 ≠ 0 := by positivity
+    have hd (v : ℝ → ℝ) (hv : Tendsto v (𝓝[>] 0) (𝓝 0)) :
+        Tendsto (fun e => u^2 + (v e)^2) (𝓝[>] 0) (𝓝 (u^2)) := by
+      simpa using (tendsto_const_nhds (x := u^2)).add (hv.pow 2)
+    have hden : Tendsto (fun e => (u^2+(p e)^2)*(u^2+(q e)^2)) (𝓝[>] 0) (𝓝 (u^4)) := by
+      rw [show u^4 = u^2*u^2 by ring]
+      exact (hd p hp).mul (hd q hq)
+    have hK : Tendsto (fun e => u^4 / ((u^2+(p e)^2)*(u^2+(q e)^2)))
+        (𝓝[>] 0) (𝓝 1) := by
+      have h : Tendsto (fun e => u^4 / ((u^2+(p e)^2)*(u^2+(q e)^2)))
+          (𝓝[>] 0) (𝓝 (u^4/u^4)) := tendsto_const_nhds.div hden hu₄
+      rwa [div_self hu₄] at h
+    have hR := (centeredRemainder_continuousAt m (by linarith [ha₀])
+      (sq_nonneg u)).tendsto.comp ha
+    simpa [Function.comp_def] using hK.mul hR
+
+open NymanThreeEndpointThresholdScale (scaledIntegral scaledKernel shape_integral)
+
+private theorem movingDepth_integral_identity (k : ℕ) {p q x : ℝ}
+    (hp : 0 < p) (hpq : p < q) (hx : x ≤ 1/2)
+    (hmass₂ : (∫ u : ℝ in Ioi 0, u^2 * ((u^2+p^2)*(u^2+q^2))⁻¹) =
+      Real.pi / (2*(p+q))) :
+    (p*q*(p+q) * scaledIntegral p q k (1,x) - 2 * smoothFactor (k+1) (1-x) 0 +
+      2*p*q*firstFactor (k+1) (1-x) 0) / (p*q*(p+q)) =
+    (4 / Real.pi) * ∫ u : ℝ in Ioi 0,
+      (u^4 / ((u^2+p^2)*(u^2+q^2))) * centeredRemainder (k+1) (1-x) (u^2) := by
+  let A := fun u : ℝ => ((u^2+p^2)*(u^2+q^2))⁻¹
+  let f := smoothFactor (k+1) (1-x)
+  let d := firstFactor (k+1) (1-x) 0
+  let w := fun u : ℝ => u^2 * A u
+  let C := fun u : ℝ =>
+    (u^4 / ((u^2+p^2)*(u^2+q^2))) * centeredRemainder (k+1) (1-x) (u^2)
+  have hq := hp.trans hpq
+  have hmassA : (∫ u : ℝ in Ioi 0, A u) = Real.pi / (2*p*q*(p+q)) :=
+    shape_integral p q hp hpq
+  have hmassW : (∫ u : ℝ in Ioi 0, w u) = Real.pi / (2*(p+q)) := hmass₂
+  have hA : IntegrableOn A (Ioi 0) := Integrable.of_integral_ne_zero
+    (hmassA ▸ div_ne_zero Real.pi_ne_zero (by positivity))
+  have hW : IntegrableOn w (Ioi 0) := Integrable.of_integral_ne_zero
+    (hmassW ▸ div_ne_zero Real.pi_ne_zero (by positivity))
+  have hC : IntegrableOn C (Ioi 0) := by
+    have hB : Integrable (fun u : ℝ => secondDerivativeBound (k+1) / (1+u^2)) := by
+      simp_rw [div_eq_mul_inv]
+      exact integrable_inv_one_add_sq.const_mul _
+    refine hB.integrableOn.mono' ?_ ?_
+    · exact ((by fun_prop : Measurable (fun u : ℝ => u^4 /
+        ((u^2+p^2)*(u^2+q^2)))).mul
+          (centeredRemainder_measurable (k+1) (1-x))).aestronglyMeasurable
+    · filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+      have hu₀ : 0 < u := hu
+      have hu₂ : 0 < u^2 := by positivity
+      have hR := centeredRemainder_bound (k+1) (a := 1-x) (by linarith) hu₂
+      have hden : u^4 ≤ (u^2+p^2)*(u^2+q^2) := by
+        rw [show u^4 = u^2*u^2 by ring]
+        exact mul_le_mul (le_add_of_nonneg_right (sq_nonneg p))
+          (le_add_of_nonneg_right (sq_nonneg q)) hu₂.le (by positivity)
+      have hK := div_le_one_of_le₀ hden (by positivity)
+      dsimp only [C]
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (by positivity) hR.1)]
+      exact (mul_le_of_le_one_left hR.1 hK).trans hR.2
+  have h (u : ℝ) (hu : u ∈ Ioi (0 : ℝ)) :
+      scaledKernel p q k (1,x) u = f 0 * A u - d * w u + C u := by
+    have hu₀ : 0 < u := hu
+    have hAeq : scaledKernel p q k (1,x) u = A u * f (u^2) := by
+      simp only [scaledKernel, one_mul, A, f, smoothFactor, inversePower, mul_inv]
+      rw [show 1 + u^2 - x = 1-x + u^2 by ring]
+      ring
+    have hdiv (u : ℝ) : (u^2)^2 = u^4 := by ring
+    rw [hAeq]
+    dsimp only [C, centeredRemainder, w, d, f]
+    rw [hdiv]
+    change _ = _ - _ + (u^4 * A u) *
+      ((smoothFactor (k+1) (1-x) (u^2) - smoothFactor (k+1) (1-x) 0 +
+        u^2 * firstFactor (k+1) (1-x) 0) / u^4)
+    have hu₄ : u^4 ≠ 0 := by positivity
+    field_simp [hu₄]
+    <;> ring
+  have hKernel : (∫ u : ℝ in Ioi 0, scaledKernel p q k (1,x) u) =
+      ∫ u : ℝ in Ioi 0, f 0 * A u - d * w u + C u :=
+    setIntegral_congr_fun measurableSet_Ioi h
+  have hSplit₁ : (∫ u : ℝ in Ioi 0, f 0 * A u - d * w u) =
+      (∫ u : ℝ in Ioi 0, f 0 * A u) - ∫ u : ℝ in Ioi 0, d * w u :=
+    integral_sub (hA.const_mul _) (hW.const_mul _)
+  have hSplit₂ := integral_add ((hA.const_mul (f 0)).sub (hW.const_mul d)) hC
+  simp only [Pi.sub_apply] at hSplit₂
+  unfold scaledIntegral
+  rw [hKernel, hSplit₂, hSplit₁, integral_const_mul, integral_const_mul, hmassA, hmassW]
+  change (p*q*(p+q) * _ - 2 * f 0 + 2*p*q*d) / (p*q*(p+q)) =
+    (4 / Real.pi) * ∫ u : ℝ in Ioi 0, C u
+  field_simp [hp.ne', hq.ne', (add_pos hp hq).ne', Real.pi_ne_zero]
+  <;> ring
+
+private theorem movingDepth_integral_limit (k : ℕ) {x₀ : ℝ} (hx₀ : x₀ < 1/2)
+    (p q x : ℝ → ℝ) (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
+    (hpq : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e)
+    (hx : Tendsto x (𝓝[>] 0) (𝓝 x₀))
+    (hmass₂ : ∀ᶠ e in 𝓝[>] (0 : ℝ),
+      (∫ u : ℝ in Ioi 0, u^2 * ((u^2+(p e)^2)*(u^2+(q e)^2))⁻¹) =
+        Real.pi / (2*(p e+q e))) :
+    Tendsto (fun e =>
+      (p e*q e*(p e+q e) * scaledIntegral (p e) (q e) k (1,x e) -
+        2 * smoothFactor (k+1) (1-x e) 0 + 2*p e*q e*firstFactor (k+1) (1-x e) 0) /
+        (p e*q e*(p e+q e))) (𝓝[>] 0)
+      (𝓝 ((4 / Real.pi) * ∫ u : ℝ in Ioi 0, centeredRemainder (k+1) (1-x₀) (u^2))) := by
+  have hp : Tendsto p (𝓝[>] 0) (𝓝 0) :=
+    squeeze_zero' (hpq.mono fun _ h => h.1.le) (hpq.mono fun _ h => h.2.le) hq
+  have ha : Tendsto (fun e => 1-x e) (𝓝[>] 0) (𝓝 (1-x₀)) := hx.const_sub 1
+  have hbound : (1 : ℝ) / 2 < 1-x₀ := by linarith
+  have hlim := weighted_centered_remainder_limit (k+1) hbound (fun e => 1-x e) p q ha hp hq
+  refine (hlim.const_mul (4 / Real.pi)).congr' ?_
+  filter_upwards [hpq, hx.eventually (Iio_mem_nhds hx₀), hmass₂] with e he hxe hmoment
+  exact (movingDepth_integral_identity k he.1 he.2 (le_of_lt hxe) hmoment).symm
+
+open NymanThreeEndpointThresholdScale (clusterDepth scaledPole)
+
+private theorem movingDepth_pole_limit (k : ℕ) (hk : Odd k) (p q z : ℝ → ℝ)
+    (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
+    (hpq : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e)
+    (hz : ∀ᶠ e in 𝓝[>] (0 : ℝ), z e ∈ Ioo 0 (clusterDepth (q e) 1) ∧
+      NymanThreeEndpointThresholdScale.derivative (p e) (q e) k 1 (z e) = 0)
+    (hmass₂ : ∀ᶠ e in 𝓝[>] (0 : ℝ),
+      (∫ u : ℝ in Ioi 0, u^2 * ((u^2+(p e)^2)*(u^2+(q e)^2))⁻¹) =
+        Real.pi / (2*(p e+q e))) :
+    let normalizer := fun e => p e*q e*(p e+q e)
+    Tendsto (fun e =>
+      (normalizer e * scaledPole (p e) (q e) k (1,z e) / (z e)^(k+2) -
+        2 * smoothFactor (k+1) (1-z e) 0 + 2*p e*q e*firstFactor (k+1) (1-z e) 0) /
+        normalizer e) (𝓝[>] 0)
+      (𝓝 ((4 / Real.pi) * ∫ u : ℝ in Ioi 0, centeredRemainder (k+1) 1 (u^2))) := by
+  dsimp only
+  have hp : Tendsto p (𝓝[>] 0) (𝓝 0) :=
+    squeeze_zero' (hpq.mono fun _ h => h.1.le) (hpq.mono fun _ h => h.2.le) hq
+  have hscale := NymanVaryingEndpointThresholdScale.varying_threshold_scale k p q hq hpq hk z
+    (by
+      simpa only [clusterDepth, NymanThreeEndpointThresholdScale.derivative,
+        NymanThreeEndpointThresholdScale.cluster, one_pow, one_mul] using hz)
+  have hnorm : Tendsto (fun e => p e*q e*(p e+q e)) (𝓝[>] 0) (𝓝 0) := by
+    simpa using (hp.mul hq).mul (hp.add hq)
+  have hpower : Tendsto (fun e => (z e)^(k+2)) (𝓝[>] 0) (𝓝 0) := by
+    have h := hscale.mul hnorm
+    rw [mul_zero] at h
+    refine h.congr' ?_
+    filter_upwards [hpq] with e he
+    have hqe := he.1.trans he.2
+    have hn := (mul_pos (mul_pos he.1 hqe) (add_pos he.1 hqe)).ne'
+    exact div_mul_cancel₀ _ hn
+  have hz₀ : Tendsto z (𝓝[>] 0) (𝓝 0) := by
+    refine tendsto_order.2 ⟨fun y hy => hz.mono fun _ hr => hy.trans hr.1.1, fun y hy => ?_⟩
+    have hyPow : 0 < y^(k+2) := pow_pos hy _
+    filter_upwards [hpower.eventually (Iio_mem_nhds hyPow)] with e he
+    exact lt_of_not_ge fun hge => (not_le_of_gt he) (pow_le_pow_left₀ hy.le hge _)
+  have hlimit := movingDepth_integral_limit k (by norm_num : (0 : ℝ) < 1/2) p q z hq hpq hz₀ hmass₂
+  simp only [sub_zero] at hlimit
+  refine hlimit.congr' ?_
+  filter_upwards [hpq, hz] with e he hr
+  have hbal := NymanThreeEndpointThresholdScale.scaled_balance he.1 he.2 zero_lt_one k hk hr.1
+  simp only [hr.2, one_pow, one_mul, mul_zero] at hbal
+  have hfac : (k.factorial : ℝ) ≠ 0 := by positivity
+  have hread := sub_eq_zero.mp ((mul_eq_zero.mp hbal.symm).resolve_left hfac)
+  have hzPow : (z e)^(k+2) ≠ 0 := pow_ne_zero _ hr.1.1.ne'
+  have hpole :
+      p e*q e*(p e+q e) * scaledPole (p e) (q e) k (1,z e) / (z e)^(k+2) =
+        p e*q e*(p e+q e) * scaledIntegral (p e) (q e) k (1,z e) := by
+    apply (div_eq_iff hzPow).2
+    rw [hread]
+    ring
+  rw [hpole]
+
 end D5.S3.Analytic.ShiftedXiPoisson.NymanMovingDepthResolventCorrection
