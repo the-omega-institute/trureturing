@@ -61,8 +61,6 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  -- The source-bound producer derives escape_from from the source selection for the scalar product of the prepared line with its normalized quaternion image.
-  -- CompiledSourceContract.validate requires an empty fromObject and an open continuation.
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Geometry.UnitQuaternions.CoaxialHurwitzFingerprint

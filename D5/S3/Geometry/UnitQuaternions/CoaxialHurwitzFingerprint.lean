@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Six coaxial quaternion scans recover an equal-norm signal up to sign and conjugation, with a transverse difference for equal native addresses. -/
+   digest: Five coaxial quaternion scans recover an equal-norm signal up to sign and conjugation, with a transverse difference for equal native addresses. -/
 import D5.S3.Geometry.UnitQuaternions.BlindAxisFidelity
 import Mathlib.Tactic
 
@@ -56,29 +56,66 @@ def six : Fin 6 → Axis := ![![1,0,0],![0,1,0],![0,0,1],![1,1,0],![1,0,1],![0,1
 def equivalent (p q : ℍ[ℝ]) := p=q ∨ p= -q ∨ p=star q ∨ p= -(star q)
 
 private theorem relative (p q : ℍ[ℝ]) (hn : Quaternion.normSq p=Quaternion.normSq q)
-    (hp : Quaternion.normSq p ≠ 0) (same : ∀ i, reading (p,six i)=reading (q,six i)) :
+    (hp : Quaternion.normSq p ≠ 0)
+    (same : ∀ i : Fin 6, i ≠ 0 → reading (p,six i)=reading (q,six i)) :
     equivalent p q := by
-  have quad (i : Fin 6) : quadratic p (six i) = quadratic q (six i) := by
-    have e := same i
+  have quad (i : Fin 6) (hi : i ≠ 0) : quadratic p (six i) = quadratic q (six i) := by
+    have e := same i hi
     have energy : squared (six i) ≠ 0 := by fin_cases i <;> norm_num [squared,six]
     rw [expansion,expansion,←hn] at e
     field_simp [hp,energy] at e
     linarith
-  have eq₀ := quad 0
-  have eq₁ := quad 1
-  have eq₂ := quad 2
-  have eq₃ := quad 3
-  have eq₄ := quad 4
-  have eq₅ := quad 5
-  simp [six,quadratic,projection,squared] at eq₀ eq₁ eq₂ eq₃ eq₄ eq₅
+  have eq₁ := quad 1 (by decide)
+  have eq₂ := quad 2 (by decide)
+  have eq₃ := quad 3 (by decide)
+  have eq₄ := quad 4 (by decide)
+  have eq₅ := quad 5 (by decide)
+  simp [six,quadratic,projection,squared] at eq₁ eq₂ eq₃ eq₄ eq₅
   simp only [Quaternion.normSq_def'] at hn
-  have ere : p.re^2=q.re^2 := by nlinarith only [hn,eq₀,eq₁,eq₂]
-  have ii : p.imI^2=q.imI^2 := by linarith
-  have jj : p.imJ^2=q.imJ^2 := by linarith
-  have kk : p.imK^2=q.imK^2 := by linarith
-  have ij : p.imI*p.imJ=q.imI*q.imJ := by nlinarith only [eq₃,ii,jj,ere]
-  have ik : p.imI*p.imK=q.imI*q.imK := by nlinarith only [eq₄,ii,kk,ere]
-  have jk : p.imJ*p.imK=q.imJ*q.imK := by nlinarith only [eq₅,jj,kk,ere]
+  let s := p.re^2-q.re^2
+  let xx := p.imI^2-q.imI^2
+  let yy := p.imJ^2-q.imJ^2
+  let zz := p.imK^2-q.imK^2
+  let xy := p.imI*p.imJ-q.imI*q.imJ
+  let xz := p.imI*p.imK-q.imI*q.imK
+  let yz := p.imJ*p.imK-q.imJ*q.imK
+  have ht : s+xx+yy+zz=0 := by
+    dsimp only [s,xx,yy,zz]
+    linarith only [hn]
+  have hy : yy= -s := by
+    dsimp only [yy,s]
+    linarith only [eq₁]
+  have hz : zz= -s := by
+    dsimp only [zz,s]
+    linarith only [eq₂]
+  have hx : xx=s := by linarith only [ht,hy,hz]
+  have fxy : 2*s+xx+yy+2*xy=0 := by
+    dsimp only [s,xx,yy,xy]
+    nlinarith only [eq₃]
+  have fxz : 2*s+xx+zz+2*xz=0 := by
+    dsimp only [s,xx,zz,xz]
+    nlinarith only [eq₄]
+  have fyz : 2*s+yy+zz+2*yz=0 := by
+    dsimp only [s,yy,zz,yz]
+    nlinarith only [eq₅]
+  have hxy : xy= -s := by linarith only [fxy,hx,hy]
+  have hxz : xz= -s := by linarith only [fxz,hx,hz]
+  have hyz : yz=0 := by linarith only [fyz,hy,hz]
+  have detZero : xx*yy*zz+2*xy*xz*yz-xx*yz^2-yy*xz^2-zz*xy^2=0 := by
+    dsimp only [xx,yy,zz,xy,xz,yz]
+    ring
+  rw [hx,hy,hz,hxy,hxz,hyz] at detZero
+  have cube : s^3=0 := by nlinarith only [detZero]
+  have hs : s=0 := by
+    by_contra h
+    exact (pow_ne_zero 3 h) cube
+  have ere : p.re^2=q.re^2 := sub_eq_zero.mp hs
+  have ii : p.imI^2=q.imI^2 := sub_eq_zero.mp (hx.trans hs)
+  have jj : p.imJ^2=q.imJ^2 := sub_eq_zero.mp (hy.trans (by rw [hs,neg_zero]))
+  have kk : p.imK^2=q.imK^2 := sub_eq_zero.mp (hz.trans (by rw [hs,neg_zero]))
+  have ij : p.imI*p.imJ=q.imI*q.imJ := sub_eq_zero.mp (hxy.trans (by rw [hs,neg_zero]))
+  have ik : p.imI*p.imK=q.imI*q.imK := sub_eq_zero.mp (hxz.trans (by rw [hs,neg_zero]))
+  have jk : p.imJ*p.imK=q.imJ*q.imK := sub_eq_zero.mp hyz
   have split (a b : ℝ) (h : a^2=b^2) : a=b ∨ a= -b := by
     have z : (a-b)*(a+b)=0 := by nlinarith only [h]
     rcases mul_eq_zero.mp z with l|r <;> [left;right] <;> linarith
@@ -160,20 +197,20 @@ private theorem native_gap (a : Address) (t : ℝ) (v : Axis) (unitAxis : square
   · rw [h,g,fy _ hu,fz _ hw,identity]
   · rw [abs_sub_comm,h,g,fy _ hw,fz _ hu,identity]
 
-/-- The normalized coaxial projection, its complete six-line ambiguity at fixed norm, and the
+/-- The normalized coaxial projection, its complete five-line ambiguity at fixed norm, and the
 readout gap for the native equal-address flip. -/
 def fingerprintLaw (p : ℍ[ℝ]) (read : ℍ[ℝ] × Axis → ℝ) : Prop :=
   (∀ v : Axis, squared v=1 →
     read (p,v)=1-2*perpendicular p v/Quaternion.normSq p ∧
     read (p,v)=2*radius p v/Quaternion.normSq p-1) ∧
   (∀ q : ℍ[ℝ], Quaternion.normSq p=Quaternion.normSq q →
-    ((∀ i, read (p,six i)=read (q,six i)) ↔ equivalent p q) ∧
+    ((∀ i : Fin 6, i ≠ 0 → read (p,six i)=read (q,six i)) ↔ equivalent p q) ∧
     (equivalent p q ↔ ∀ v, read (p,v)=read (q,v))) ∧
   (∀ (a : Address) (t : ℝ) (v : Axis), squared v=1 →
     |read (gate a t,v)-read (gate (opposite a) t,v)| =
       2*t^2/(1+t^2)*|v 1^2-v 2^2|)
 
-/-- The same-axis scalar determines a nonzero equal-norm signal from three axes and three
+/-- The same-axis scalar determines a nonzero equal-norm signal from two coordinate axes and three
 bisectors exactly up to sign and conjugation. For equal native addresses the two transverse
 responses depend on the squared y and z components of the mounted axis. -/
 theorem coaxial_fingerprint (p : ℍ[ℝ]) (nonzero : Quaternion.normSq p ≠ 0) :
@@ -181,7 +218,7 @@ theorem coaxial_fingerprint (p : ℍ[ℝ]) (nonzero : Quaternion.normSq p ≠ 0)
   refine ⟨unit_reading p nonzero,?_,native_gap⟩
   intro q norm
   have classify := relative p q norm nonzero
-  exact ⟨⟨classify,fun eq i => same_series p q eq (six i)⟩,
-    ⟨same_series p q,fun all => classify (fun i => all (six i))⟩⟩
+  exact ⟨⟨classify,fun eq i _ => same_series p q eq (six i)⟩,
+    ⟨same_series p q,fun all => classify (fun i _ => all (six i))⟩⟩
 
 end D5.S3.Geometry.UnitQuaternions.CoaxialHurwitzFingerprint
