@@ -25,7 +25,8 @@ private theorem depends : ObservationalDependence angularSignature measured := b
 abbrev angularArena : Arena where
   signature := angularSignature
   Law observer := ∀ p : Option ℝ, 140/Real.sqrt 4581161 ≤ observer.readout () () p ∧
-    ∃ t : ℝ, paired (some t)=140/Real.sqrt 4581161
+    (paired p=140/Real.sqrt 4581161 ↔
+      p=some ((-6168-3*Real.sqrt 4581161)/2023) ∨ p=some ((-6168+3*Real.sqrt 4581161)/2023))
 
 private theorem erased_fails : ¬angularArena.Law erased := by
   intro law
