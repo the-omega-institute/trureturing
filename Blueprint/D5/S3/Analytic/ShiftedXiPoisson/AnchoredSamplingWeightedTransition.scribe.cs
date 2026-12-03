@@ -38,6 +38,36 @@ internal sealed class AnchoredSamplingWeightedTransitionDocument : IScribeDocume
                         + "scale-one optimizer is feasible, uniqueness keeps the same design. "
                         + "Otherwise any design strictly below the cap can move toward that optimizer "
                         + "until its outer coordinate reaches the cap, decreasing the cost by strict convexity."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("weighted-outer-quadratic-gap"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWeightedTransition.weighted_outer_quadratic_gap"),
+                H("The quadratic gap below the endpoint"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Fix positive anchor and inner tolerances α and β. Set γ = α − δ for "
+                        + "δ in [0, α]. Let (xδ, vδ) be the scale-one optimizer and x₀ the inner "
+                        + "depth at δ = 0. Write A₀ = (α + β)(1 + √(1 − x₀))/(2x₀²) − α/(4x₀). "
+                        + "Then C = (1 − x₀)/(4A₀ + α(2 − x₀)) is positive. As δ tends to zero "
+                        + "from above, √(1 − vδ)/δ tends to C and (1 − vδ)/δ² tends to C².")),
+                    Paragraph(Text(
+                        "In the square-root coordinates the costs depend affinely on δ. A small "
+                        + "sphere about the baseline optimizer intersects the design triangle in a "
+                        + "compact set. Strict minimization separates its cost from the center. "
+                        + "This separation survives a small perturbation since the coefficient of "
+                        + "δ is bounded on the sphere. Convexity forces every perturbed optimizer "
+                        + "to stay inside the sphere, so the optimal designs converge.")),
+                    Paragraph(Text(
+                        "For δ > 0 the outer optimum is interior. Set q = √(1 − vδ) and "
+                        + "express the middle-row cost at fixed inner depth as a rational function "
+                        + "of q. Its zero derivative gives q times a continuous factor equal to "
+                        + "δ times another continuous factor. At the limiting design the two "
+                        + "factors are (4A₀ + α(2 − x₀))/2 and (1 − x₀)/2. Dividing gives "
+                        + "the root limit, and squaring gives the depth limit. The coefficient "
+                        + "uses the baseline optimizer of the same deterministic three-reading model."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
