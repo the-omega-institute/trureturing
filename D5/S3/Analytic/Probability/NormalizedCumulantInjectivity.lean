@@ -352,6 +352,7 @@ private lemma prefix_collision (a : ℝ) (ha : a ≠ 0) :
     rw [hSE r z hF]
     exact mul_nonneg (by positivity) hEr
   have hScont : Continuous (S (a ^ 2)) := by
+    change Continuous (fun u : ℝ => S (a ^ 2) u)
     dsimp [S, T, D, R]
     fun_prop
   obtain ⟨u, hu, hSu⟩ := intermediate_value_Icc hr0.le hScont.continuousOn
@@ -404,6 +405,7 @@ theorem prefix_sixth_order_obstruction (a : ℝ) (ha : a ≠ 0)
       C5 a d delta = C5 a e gamma ∧
       0 < |C6 a d delta - C6 a e gamma| ∧
       C * Real.rpow |C6 a d delta - C6 a e gamma| alpha < |d - e| := by
+  simp only [Real.rpow_eq_pow]
   obtain ⟨d0, e0, delta0, gamma0, hgap, h3, h4, h5⟩ := prefix_collision a ha
   have h6 : C6 a d0 delta0 ≠ C6 a e0 gamma0 := by
     intro heq
@@ -430,14 +432,14 @@ theorem prefix_sixth_order_obstruction (a : ℝ) (ha : a ≠ 0)
   have hgammaM : |gamma0| ≤ M := by
     dsimp [M]
     linarith only [abs_nonneg d0, abs_nonneg e0, abs_nonneg delta0]
-  let b := (C * Real.rpow kappa alpha)⁻¹
+  let b := (C * kappa ^ alpha)⁻¹
   have hb : 0 < b := inv_pos.mpr (mul_pos hC (Real.rpow_pos_of_pos hkappa alpha))
-  let t := min (1 / 2 : ℝ) (min (rho / (2 * M)) (Real.rpow b beta⁻¹))
+  let t := min (1 / 2 : ℝ) (min (rho / (2 * M)) (b ^ beta⁻¹))
   have ht : 0 < t := lt_min (by norm_num)
     (lt_min (div_pos hrho (by positivity)) (Real.rpow_pos_of_pos hb _))
   have htHalf : t ≤ 1 / 2 := min_le_left _ _
   have htRho : t ≤ rho / (2 * M) := (min_le_right _ _).trans (min_le_left _ _)
-  have htPower : t ≤ Real.rpow b beta⁻¹ := (min_le_right _ _).trans (min_le_right _ _)
+  have htPower : t ≤ b ^ beta⁻¹ := (min_le_right _ _).trans (min_le_right _ _)
   have htM : t * M ≤ rho / 2 := by
     have hh := (le_div_iff₀ (show 0 < 2 * M by positivity)).mp htRho
     nlinarith only [hh]
@@ -459,16 +461,16 @@ theorem prefix_sixth_order_obstruction (a : ℝ) (ha : a ≠ 0)
       |C6 a (t * d0) (t ^ 2 * delta0) - C6 a (t * e0) (t ^ 2 * gamma0)| =
         t ^ 6 * kappa := by
     rw [scale_c6, scale_c6, ← mul_sub, abs_mul, abs_of_nonneg (by positivity : 0 ≤ t ^ 6)]
-  have hpower : Real.rpow t beta ≤ b := by
+  have hpower : t ^ beta ≤ b := by
     have hh := Real.rpow_le_rpow ht.le htPower hbeta.le
     rwa [Real.rpow_inv_rpow hb.le (ne_of_gt hbeta)] at hh
-  have hbound : C * Real.rpow kappa alpha * Real.rpow t beta ≤ 1 := by
+  have hbound : C * kappa ^ alpha * t ^ beta ≤ 1 := by
     have hh := mul_le_mul_of_nonneg_left hpower
       (mul_pos hC (Real.rpow_pos_of_pos hkappa alpha)).le
-    have hid : C * Real.rpow kappa alpha * b = 1 := by
+    have hid : C * kappa ^ alpha * b = 1 := by
       exact mul_inv_cancel₀ (ne_of_gt (mul_pos hC (Real.rpow_pos_of_pos hkappa alpha)))
     rwa [hid] at hh
-  have hrealPower : Real.rpow (t ^ 6) alpha = t * Real.rpow t beta := by
+  have hrealPower : (t ^ 6) ^ alpha = t * t ^ beta := by
     rw [← Real.rpow_natCast_mul ht.le 6 alpha]
     have hexp : (6 : ℝ) * alpha = 1 + beta := by dsimp [beta]; ring
     rw [hexp, Real.rpow_add ht, Real.rpow_one]
@@ -488,8 +490,8 @@ theorem prefix_sixth_order_obstruction (a : ℝ) (ha : a ≠ 0)
       hrealPower]
     have hh := mul_le_mul_of_nonneg_left hbound ht.le
     calc
-      C * (t * Real.rpow t beta * Real.rpow kappa alpha) =
-          t * (C * Real.rpow kappa alpha * Real.rpow t beta) := by ring
+      C * (t * t ^ beta * kappa ^ alpha) =
+          t * (C * kappa ^ alpha * t ^ beta) := by ring
       _ ≤ t := by simpa only [mul_one] using hh
       _ < 2 * t := by linarith only [ht]
 
