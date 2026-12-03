@@ -24,7 +24,10 @@ internal sealed class MaoFoaticRowFiveDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "table4_row5"), H("Row 5 of Table 4"),
                 StatementSource.FromAuthor(Identity()), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("Rotation exchanges the first and last labels in the fixed-point condition. The canonical Foata word ends in N exactly when the original permutation fixes N, and inversion of a permutation preserves its fixed points. Thus the Foatic image fixes 1 exactly when the input fixes N. The differences telescope around each orbit to give average zero."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mao-2026-foatic-table4-row5"),
+                    ResolutionKind.Proved))),
         []));
 
     private static Formula Quantified(Formula body) =>
