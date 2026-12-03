@@ -498,6 +498,24 @@ The finite rank-q density expansion gives one positive term for each subset of a
 
 For the lower bound, project onto the coherent part of the full insertion with q occupied bands of total index M. In separated ordered bands, the wedge coefficients contain a Vandermonde determinant of degree q(q−1)/2. Its squared norm gains M^(q(q−1)), and there are order M^(q−1) eligible tuples. This gives the matching order t^(1/x)[log(1/t)]^((q²−1)/x) on the interval CAR algebra and its even observables. The proof is in request #1370.
 
+## Deterministic binary quantum incompressibility
+
+Song and Zong ask for explicit unitary generators with a uniform gap in their binary compression construction. In odd dimension n use U=ZF*, where Z is the unit boost and F the discrete Fourier transform. Use V with diagonal phases ω^(k²/2), with the half exponent computed modulo n. Their phase-space actions are a quarter turn followed by unit translation and a unit shear.
+
+The commutator of the squared turn and the shear gives a unit translation. Conjugation gives the orthogonal translation, and removing the shift from the turn gives pure rotation. Consequently the four forward Margulis steps are even words of lengths at most 2, 8, 16 and 24. Telescoping the words compares the two signed Hilbert–Schmidt defects with the published Margulis gap, including the lower end of the spectrum.
+
+In even dimension start with the pair in dimension n−1. Extend the turn by a phase separated from the fourth roots of unity, and couple the extra level to one basis vector after the shear. The separated phase controls off-diagonal blocks. The shear's principal block is DV with D positive and bounded below by one half. Comparing the defects of DV and its adjoint controls the commutator with D², then with D, and recovers the odd-dimensional shear bound. The coupling controls the extra diagonal entry.
+
+The resulting pair can be inserted into the original four-block signals for every n≥3. The block commutator gap meets the weighted recovery criterion. If the encoding channel retains total memory dimension D≤4n, the direct dimension bound below applies. The Bourgain–Gamburd spectral-gap theorem on SU(2) also gives a qualitative construction in every n through irreducible representations.
+
+Write d=4n. The optimal loss of Holevo information for these signals lies between c(1−D/d) and C(1−D/d) bits, with positive constants uniform in d and D. This fixes the order of the reduction-ratio dependence asked for in Section VI. The encoder receives only the quantum system and D counts all retained registers. The estimate uses the states and the channel alone.
+
+Along the segment joining the two signal states, the entropy Hessian integrates left-right resolvents. The difference before and after encoding is a weighted sum of rectangular Kraus intertwiner defects. A self-adjoint dilation bounds each Kraus absolute-value commutator by that defect. The input resolvent inherits the four-block commutator gap on a fixed rectangle of segment and resolvent parameters.
+
+A rank-D positive matrix has squared Hilbert–Schmidt distance from scalar matrices at least 1−D/d times its squared norm. The Kraus norms sum to d by trace preservation, giving the linear lower bound after integration. Keeping a subspace and erasing its complement to a single flag gives the upper bound by pinching and the binary chain rule.
+
+For the recovery relaxation, average rank-D projections over unitary conjugation to get a depolarizing channel. Mixing with a replacement channel gives a map preserving the signal average σ with rank-D Kraus operators and quadratic fidelity error in the discarded fraction. The resulting linear map on matrices is invertible. An encoder followed by recovery through dimension D has linear rank at most D². Thus the quadratic order is sharp for fidelity in the rank-only recovery relaxation. The linear Holevo bound also applies to channels with rank-D Kraus operators and unrestricted output dimension. The proofs are in request #1371.
+
 ## Approximate phase records under adaptive observation
 
 Fix m windows per block and K distinct equally spaced phases with 2 ≤ K ≤ m+1. In each of N independent target blocks a common phase is sampled from the grid with law q. The simulated deterministic record may use arbitrary phases in individual windows and correlate all its labels across blocks. Error ε is the supremum of half the trace norm of the output difference over testers with coherent retained memory. Write Q for the sorted word probabilities of q^⊗N. The minimum Shannon entropy at error at most ε is H(Q↑), where Q↑ moves min(ε, 1−Q₁) mass from the smallest entries to the largest, exhausting entries in order.
