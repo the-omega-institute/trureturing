@@ -29,24 +29,32 @@ internal sealed class SchmidtSignSmoothingDocument : IScribeDocumentDefinition
                 + "[Printed p. 91](https://arxiv.org/pdf/2209.12287v1#page=108)")),
             Definition("AF", "Integer-valued arithmetic functions",
                 Equal(F.Id("AF"), AF),
+                AssessedProvenance.FromRepo(Source),
                 "Arithmetic functions have value zero at index zero and are integer-valued on the positive integers. "
                 + "Their multiplication is Dirichlet convolution."),
             Definition("p1", "Distinct-part Euler product", Kernel(1),
+                AssessedProvenance.FromLiterature(Source),
                 "The first kernel is the coefficient of the product of the factors one plus q to the m "
                 + "over positive integers m in the coefficientwise topology on integer formal power series."),
             Definition("p2", "Reciprocal Euler product", Kernel(2),
+                AssessedProvenance.FromLiterature(Source),
                 "Each reciprocal factor is the formal geometric sum in minus q to the m. "
                 + "The difference of each factor from one starts in degree at least m, so the products "
                 + "exist coefficientwise. Both constant coefficients are one."),
             Definition("s1", "First partition convolution", Transform(1),
+                AssessedProvenance.FromLiterature(Source),
                 "The arithmetic input is summed over positive indices up to and including n."),
             Definition("s2", "Parity-twisted partition convolution", Transform(2),
+                AssessedProvenance.FromLiterature(Source),
                 "The factor minus one to the n multiplies the entire second sum."),
             Definition("BothSigns", "Cofinal strict signs", BothSignsFormula(),
+                AssessedProvenance.FromRepo(Source),
                 "For each cutoff there is a strictly positive value and a strictly negative value, both later than the cutoff."),
             Definition("BadCutoffs", "Failed sign cutoffs", BadCutoffsFormula(),
+                AssessedProvenance.FromRepo(Source),
                 "A positive integer is in this set when the sequence's Int.sign fails to be constant from that index onward."),
             Definition("SourceCounterexample", "Properties shared by the two counterexamples", CounterexampleFormula(),
+                AssessedProvenance.FromRepo(Source),
                 "The input is normalized, completely multiplicative, nowhere zero on the positive integers, and nonconstant. "
                 + "The output is the pointwise product of the input and the Möbius function. It is the Dirichlet inverse "
                 + "and is inverse under convolution in both orders. Each transformed output has cofinal strict signs "
@@ -88,11 +96,12 @@ internal sealed class SchmidtSignSmoothingDocument : IScribeDocumentDefinition
             Anchor.ParseCanonical("mathlib/module/Mathlib.RingTheory.PowerSeries.PiTopology"),
             Anchor.ParseCanonical("lit/schmidt2022factorization")]));
 
-    private static DocumentBlock Definition(string name, string title, Formula formula, string prose) =>
+    private static DocumentBlock Definition(string name, string title, Formula formula,
+        AssessedProvenance provenance, string prose) =>
         Describe.Lean(DescribeId.Create("schmidt-sign-" + name.ToLowerInvariant()),
             DeclarationHandle.Create(Gid + "." + name), H(title),
             StatementSource.FromAuthor(Disp(formula)),
-            AssessedProvenance.FromRepo(Source), Blocks(Paragraph(Text(prose))),
+            provenance, Blocks(Paragraph(Text(prose))),
             DescribeRole.Definition);
 
     private static Formula Kernel(byte index)

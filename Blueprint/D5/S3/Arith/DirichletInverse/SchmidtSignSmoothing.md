@@ -26,9 +26,7 @@ $$\forall n \in \mathbb{N},\; \left(p_{1}\right)\left(n\right) = [q^{n}] \prod_{
 
 *Formalization.* `D5/S3/Arith/DirichletInverse/SchmidtSignSmoothing.p1` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Maxie Dion Schmidt (2022). *Factorization Theorems and Canonical Representations for Generating Functions of Special Sums*. DOI: [10.48550/arXiv.2209.12287](https://doi.org/10.48550/arXiv.2209.12287). URL: <https://arxiv.org/abs/2209.12287v1>.
+*Citation.* Maxie Dion Schmidt (2022). *Factorization Theorems and Canonical Representations for Generating Functions of Special Sums*. DOI: [10.48550/arXiv.2209.12287](https://doi.org/10.48550/arXiv.2209.12287). URL: <https://arxiv.org/abs/2209.12287v1>.
 
 *Commentary.*
 
@@ -40,9 +38,7 @@ $$\forall n \in \mathbb{N},\; \left(p_{2}\right)\left(n\right) = [q^{n}] \prod_{
 
 *Formalization.* `D5/S3/Arith/DirichletInverse/SchmidtSignSmoothing.p2` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Maxie Dion Schmidt (2022). *Factorization Theorems and Canonical Representations for Generating Functions of Special Sums*. DOI: [10.48550/arXiv.2209.12287](https://doi.org/10.48550/arXiv.2209.12287). URL: <https://arxiv.org/abs/2209.12287v1>.
+*Citation.* Maxie Dion Schmidt (2022). *Factorization Theorems and Canonical Representations for Generating Functions of Special Sums*. DOI: [10.48550/arXiv.2209.12287](https://doi.org/10.48550/arXiv.2209.12287). URL: <https://arxiv.org/abs/2209.12287v1>.
 
 *Commentary.*
 
@@ -54,9 +50,7 @@ $$\forall g \in \operatorname{ArithmeticFunction}\left(\mathbb{Z}\right),\; \for
 
 *Formalization.* `D5/S3/Arith/DirichletInverse/SchmidtSignSmoothing.s1` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Maxie Dion Schmidt (2022). *Factorization Theorems and Canonical Representations for Generating Functions of Special Sums*. DOI: [10.48550/arXiv.2209.12287](https://doi.org/10.48550/arXiv.2209.12287). URL: <https://arxiv.org/abs/2209.12287v1>.
+*Citation.* Maxie Dion Schmidt (2022). *Factorization Theorems and Canonical Representations for Generating Functions of Special Sums*. DOI: [10.48550/arXiv.2209.12287](https://doi.org/10.48550/arXiv.2209.12287). URL: <https://arxiv.org/abs/2209.12287v1>.
 
 *Commentary.*
 
@@ -68,9 +62,7 @@ $$\forall g \in \operatorname{ArithmeticFunction}\left(\mathbb{Z}\right),\; \for
 
 *Formalization.* `D5/S3/Arith/DirichletInverse/SchmidtSignSmoothing.s2` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Maxie Dion Schmidt (2022). *Factorization Theorems and Canonical Representations for Generating Functions of Special Sums*. DOI: [10.48550/arXiv.2209.12287](https://doi.org/10.48550/arXiv.2209.12287). URL: <https://arxiv.org/abs/2209.12287v1>.
+*Citation.* Maxie Dion Schmidt (2022). *Factorization Theorems and Canonical Representations for Generating Functions of Special Sums*. DOI: [10.48550/arXiv.2209.12287](https://doi.org/10.48550/arXiv.2209.12287). URL: <https://arxiv.org/abs/2209.12287v1>.
 
 *Commentary.*
 
