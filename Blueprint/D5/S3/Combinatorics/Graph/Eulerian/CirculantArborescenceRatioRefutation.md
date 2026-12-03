@@ -14,13 +14,17 @@ $$extremaClaim \Leftrightarrow \left(\forall n \in \mathbb{N},\; \forall G \in \
 
 *Commentary.*
 
-Gilman asks whether the simple circulant with steps ±1, ±2 and ±3 maximizes the ratio of the maximum to the minimum rooted arborescence count as a function of the order. For every n at least seven, the claim compares it with each connected simple graph G on Fin n whose vertex degrees are even. The family O(G) consists of every balanced assignment of one direction to each edge. In a connected graph these assignments are strongly connected. An Euler tour supplies an orientation for each eligible G. Let R(G) be the maximum count divided by the minimum count in that finite inhabited family, with the trees directed toward vertex zero. The paper's fixed-root counts agree between roots for Eulerian orientations. [Question 4.5](https://arxiv.org/html/2612.00800v1#S4.Thmthm5)
+Does this maximize maxarb(H)/minarb(H) as a function of the number of vertices? Here the simple circulant with steps ±1, ±2 and ±3 is the candidate maximizer. For every n at least seven, the claim compares it with each connected simple graph G on Fin n whose vertex degrees are even. The family O(G) consists of every balanced assignment of one direction to each edge. In a connected graph these assignments are strongly connected. An Euler tour supplies an orientation for each eligible G. Let R(G) be the maximum count divided by the minimum count in that finite inhabited family, with the trees directed toward vertex zero. The paper's fixed-root counts agree between roots for Eulerian orientations. [Question 4.5](https://arxiv.org/html/2612.00800v1#S4.Thmthm5)
 
 **Theorem 1.2 (The ratio comparison fails at order 24).**
 
 $$\neg extremaClaim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Eulerian/CirculantArborescenceRatioRefutation.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/gilman-circulant-arborescence-ratio` (refuted) by `D5/S3/Combinatorics/Graph/Eulerian/CirculantArborescenceRatioRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gilman-circulant-arborescence-ratio","declaration_gid":"D5/S3/Combinatorics/Graph/Eulerian/CirculantArborescenceRatioRefutation.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 
@@ -39,3 +43,4 @@ The competitor's ratio is at least 512/3, strictly above the circulant's upper b
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eulerian/CirculantArborescenceRatioRefutation.extremaClaim`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eulerian/CirculantArborescenceRatioRefutation.result`
 - Dependency: [D5/S3/Combinatorics/Graph/Eulerian/InwardArborescence](InwardArborescence.md)
+- Dependency: [D5/S3/Zeros/GRH/Lib/General/Analysis/OstrowskiTaussky](../../../Zeros/GRH/Lib/General/Analysis/OstrowskiTaussky.md)

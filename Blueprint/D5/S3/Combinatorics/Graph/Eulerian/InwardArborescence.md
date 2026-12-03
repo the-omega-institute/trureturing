@@ -23,3 +23,4 @@ Apply the all-minors formula to −L with both root sets equal to {r}. The match
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eulerian/InwardArborescence.inward_card_fin`
+- Dependency: [D5/S3/Combinatorics/Graph/DirectedAllMinorsMatrixTree](../DirectedAllMinorsMatrixTree.md)

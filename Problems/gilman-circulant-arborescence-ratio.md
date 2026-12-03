@@ -5,6 +5,7 @@ doi: 10.48550/arXiv.2612.00800
 url: https://arxiv.org/abs/2612.00800v1
 triage: theorem
 motivation_gids:
+  - D5/S3/Combinatorics/Graph/Eulerian/CirculantArborescenceRatioRefutation.result
   - D5/S3/Combinatorics/Graph/DirectedAllMinorsMatrixTree
 ---
 
@@ -16,9 +17,11 @@ For each order \(n\ge7\), let \(C_n\) be the simple undirected circulant
 with steps \(\pm1,\pm2,\pm3\). For a connected simple even-degree graph
 \(H\) of order \(n\), let \(R(H)\) be its greatest divided by its least
 rooted in-arborescence count over all Eulerian orientations.
-Question 4.5 asks, “Does this maximize
-\(\frac{\operatorname{maxarb}(H)}{\operatorname{minarb}(H)}\) as a function
-of the number of vertices?” The comparison is \(R(H)\le R(C_n)\).
+Gilman's Question 4.5 asks
+
+> Does this maximize \(\frac{\operatorname{maxarb}(H)}{\operatorname{minarb}(H)}\) as a function of the number of vertices?
+
+The comparison is \(R(H)\le R(C_n)\).
 [Question 4.5](https://arxiv.org/html/2612.00800v1#S4.Thmthm5)
 
 ## Motivation
@@ -61,8 +64,8 @@ the bounds valid for every circulant orientation supply this instance.
 
 ## Evidence
 
-The rooted counts, the circulant bounds, positivity, attainment and
-the refutation are formalized in Lean. The three cofactor computations
+Lean proves `result : ¬ extremaClaim` and verifies the rooted counts,
+the circulant bounds, positivity, and attainment of the extrema. The three cofactor computations
 reduce to triangular diagonal products over the integers.
 [Formal proof](../D5/S3/Combinatorics/Graph/Eulerian/CirculantArborescenceRatioRefutation.lean) ·
 [Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/Eulerian/CirculantArborescenceRatioRefutation.md)

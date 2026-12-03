@@ -22,9 +22,9 @@ internal sealed class CirculantArborescenceRatioRefutationDocument : IScribeDocu
                 StatementSource.FromAuthor(ClaimFormula()),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text(
-                    "Gilman asks whether the simple circulant with steps ±1, ±2 and ±3 maximizes "
-                    + "the ratio of the maximum to the minimum rooted arborescence count as a "
-                    + "function of the order. For every n at least seven, the claim compares it "
+                    "Does this maximize maxarb(H)/minarb(H) as a function of the number of vertices? "
+                    + "Here the simple circulant with steps ±1, ±2 and ±3 is the candidate maximizer. "
+                    + "For every n at least seven, the claim compares it "
                     + "with each connected simple graph G on Fin n whose vertex degrees are even. "
                     + "The family O(G) consists of every balanced assignment of one direction "
                     + "to each edge. In a connected graph these assignments are strongly connected. "
@@ -59,7 +59,10 @@ internal sealed class CirculantArborescenceRatioRefutationDocument : IScribeDocu
                         + "upper bound 9565938/64009. Every root-zero count used for the extrema "
                         + "is positive. The maxima and minima are attained on the finite families, "
                         + "so cross multiplication preserves the strict comparison."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("gilman-circulant-arborescence-ratio"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula ClaimFormula()
     {
