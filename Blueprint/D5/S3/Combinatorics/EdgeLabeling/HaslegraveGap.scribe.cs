@@ -8,7 +8,7 @@ internal sealed class HaslegraveGapDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/EdgeLabeling/HaslegraveGap.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/haslegrave2023sumindex");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/haslegrave2023sumindex");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Every gap occurs on infinitely many bipartite trees and the attainable index pairs are classified.",
