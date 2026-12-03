@@ -8,7 +8,7 @@ internal sealed class KriepkeOneStepRefutationDocument : IScribeDocumentDefiniti
 {
     private const string Owner = "D5/S1/Dynamics/Symbolic/KriepkeOneStepRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/ConceptDynamics/kriepke2026shift");
+        LibraryNoteRef.Create("D5/L/ConceptDynamics/kriepke2026onestep");
     private static readonly LibraryNoteRef InclusiveCriterion =
         LibraryNoteRef.Create("D5/L/ConceptDynamics/lyuzhengyuanhu2026shift");
 
@@ -26,7 +26,7 @@ internal sealed class KriepkeOneStepRefutationDocument : IScribeDocumentDefiniti
                         + "quasi-conservation with special index q is equivalent to the one-step identity. "
                         + "A is a finite list of integer offsets and a assigns a Boolean bit to each offset. "
                         + "Repeated offsets give the same test. Every finite support has such a representation. "
-                        + "The claim ranges over positive q in A.")),
+                        + "Definition 3.11 takes q arbitrarily in A, so the claim includes both positive and negative offsets.")),
                     Paragraph(Text(
                         "At site i, c(x) tests whether x(i + r) equals a(r) for every r in A. "
                         + "Strict quasi-conservation at q requires that c be nonconserved, "
@@ -46,6 +46,8 @@ internal sealed class KriepkeOneStepRefutationDocument : IScribeDocumentDefiniti
                 Blocks(
                     Paragraph(Text(
                         "The witness 01*01 has support {−2, −1, 1, 2} and takes q = 2. "
+                        + "The support has four distinct offsets, contains offsets of both signs, and omits zero. "
+                        + "The witness is normalized since q is positive and a(q) = 1. "
                         + "Each pair of matches separated by a support offset would prescribe opposite "
                         + "values at a shared site. Hence a match survives the update because none "
                         + "of its tested bits flips. If an output match had a flipped tested bit, "
@@ -66,14 +68,12 @@ internal sealed class KriepkeOneStepRefutationDocument : IScribeDocumentDefiniti
         Formula a = F.Id("a"), q = F.Id("q"), offsets = F.Id("A");
         Formula integers = Seq(Mathbb, Grp(F.Id("Z")));
         Formula bits = Seq(Mathbb, Grp(F.Id("F")), Underscore, Grp(D(2)));
-        Formula positive = new Formula.Relation(D(0), FormulaRelationOperator.LessThan, q);
         Formula member = Seq(q, Sp, InMacro, Sp, offsets);
-        Formula premise = new Formula.Logic(positive, FormulaLogicOperator.And, member);
         Formula equivalence = new Formula.Logic(Call("strict", offsets, a, q),
             FormulaLogicOperator.Iff, Call("identity", offsets, a, q));
         Formula quantified = All("A", Seq(Operatorname, Grp(F.Id("List")), Sp, integers),
             All("a", Seq(integers, Sp, To, Sp, bits),
-                All("q", integers, new Formula.Logic(premise, FormulaLogicOperator.Implies, equivalence))));
+                All("q", integers, new Formula.Logic(member, FormulaLogicOperator.Implies, equivalence))));
         return Disp(new Formula.Logic(F.Id("claim"), FormulaLogicOperator.Iff, quantified));
     }
 

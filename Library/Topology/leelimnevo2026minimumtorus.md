@@ -378,3 +378,8 @@ For the degree-five (4,1,1) service distribution, every edge on a graph cycle mu
 
 The common-zero-neighbor branch of the two exact 2+1+1 resource partitions is also impossible. Different positive-role sets force a single nonzero boundary term. Equal positive-role sets force the degree-two restriction rank on an eleven-label core to be at most one, whereas the complementary three-label cut requires rank at least two. Together with the distinct-zero-neighbor exclusion, this proves that no all-serving (4,1,1) configuration has both partitions saturated. Its common-column edge must exist with period zero or one of the two exceptional nonzero values, and in the latter case at most one partition is saturated.
 [Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7390828387)
+
+## Exclusion of the all-serving (4,1,1) zero-common-edge case
+
+The two common column vertices cannot have a zero-period mutual edge. The six-set rank condition makes each apex's zero-spoke graph on the four remaining exterior labels a matching. Signed three-to-two support reduction preserves rational first and second homology, with top trimming preserving the torus ring. This rules out the cross-period edges that would be required by the cyclic-edge cup obstruction. The complete local theorem includes arbitrary mixed supported rows. The two exceptional nonzero common-edge periods remain to be addressed.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7391843057)

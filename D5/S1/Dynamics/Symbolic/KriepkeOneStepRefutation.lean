@@ -46,11 +46,11 @@ private def Conserved (offsets : List Int) (pattern : Sequence) : Prop :=
 private def QuasiConservedAt (offsets : List Int) (pattern : Sequence) (q : Int) : Prop :=
   ¬ Conserved offsets pattern ∧ q ∈ offsets ∧ OverlapOnly offsets pattern q
 
-/-- The universal equivalence in Open Problem 5.19, with positive shift in the support
+/-- The universal equivalence in Open Problem 5.19, for every signed shift in the support
 and quasi-conservation as in Definition 3.1. -/
 def claim : Prop :=
   ∀ (offsets : List Int) (pattern : Sequence) (q : Int),
-    0 < q → q ∈ offsets →
+    q ∈ offsets →
     (QuasiConservedAt offsets pattern q ↔ StepIdentity offsets pattern q)
 
 private def witnessOffsets : List Int := [-2, -1, 1, 2]
@@ -121,7 +121,7 @@ private theorem witness_identity : StepIdentity witnessOffsets witnessPattern 2 
 /-- The conserved landscape `01*01` satisfies the identity with `q = 2`. -/
 theorem result : Not claim := by
   intro proposed
-  have equivalence := proposed witnessOffsets witnessPattern 2 (by decide) (by decide)
+  have equivalence := proposed witnessOffsets witnessPattern 2 (by decide)
   exact (equivalence.mpr witness_identity).1 witness_conserved
 
 end KriepkeOneStepRefutation
