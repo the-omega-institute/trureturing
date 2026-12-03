@@ -241,3 +241,30 @@ examples for every \(a\geq2,b\geq1\).
 The case of characters agreeing at 2 and the unrestricted
 conductor conjectures remain open.
 [Exact estimates and complete conductor-family proof](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7370248563)
+
+## Complete two-power conductor family at weight 24
+
+For every \(a\geq1\), both Ni–Xue conjectures at weight 24
+hold at common conductor \(2^a\) for every allowed critical
+index and every permitted primitive-character tuple.
+The singletons follow from absolute Euler-product convergence
+at the reflected critical integer. For distinct primitive
+same-parity pairs, the character values at 2 both vanish,
+so the earlier separation argument does not apply.
+
+Arithmetic rank transfer makes a hypothetical dependent pair
+remain dependent under simultaneous character Galois powers.
+The Euler logarithms then agree, with the logarithm branch
+controlled by exact tail bounds. The odd-frequency Fourier
+projection on the cyclic character power group eliminates
+all even prime powers. A unique largest odd coefficient is
+the one containing the prime 3, so any multiplicative
+symmetry would have to fix that coefficient and hence the
+character itself. One residue estimate modulo 32 gives the
+uniform dominance for every \(a\geq6\); two explicit finite
+Fourier identities cover the initial nonvacuous exponents.
+No lower bound on character separation is required. The
+general mixed even-conductor and unrestricted-conductor
+assertions remain open.
+
+[Complete proof and exact Fourier coefficient bounds](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7372666293)
