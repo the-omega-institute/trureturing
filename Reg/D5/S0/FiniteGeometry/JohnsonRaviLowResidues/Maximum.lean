@@ -309,7 +309,7 @@ def auditNaturalThirteenToFifteen : LeanInformationAudit.Contract.Registration.{
 def arenaPublishedThirteenToFifteen : Arena where
   signature := signature
   Law R := ∀ {n s t m r : ℕ}, 28 ≤ s → s ≤ 81 → s < 3 ^ n / 3 → t < 3 ^ n →
-      t = m * 81 + r → r < 81 → 13 ≤ min r (81 - r) → min r (81 - r) ≤ 15 →
+      t = m * 81 + r → 13 ≤ min r (81 - r) → min r (81 - r) ≤ 15 →
     IsGreatest
       {k : ℤ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
         (((A ×ˢ R.readout () n B).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = k}
@@ -319,7 +319,7 @@ def arenaPublishedThirteenToFifteen : Arena where
 private theorem emptyB_fails_PublishedThirteenToFifteen : ¬ arenaPublishedThirteenToFifteen.Law emptyB := by
   intro h
   obtain ⟨A, B, _, _, hcount⟩ := (h (n := 5) (s := 28) (t := 13) (m := 0) (r := 13)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).1
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).1
   change (((A ×ˢ ((∅ : Finset (Fin 5 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = 169 at hcount
   simp at hcount
 
@@ -355,9 +355,9 @@ def auditPublishedThirteenToFifteen : LeanInformationAudit.Contract.Registration
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "fn", "arg", "arg", "body", "arg", "body",
+        "body", "body", "body", "fn", "arg", "arg", "body", "arg", "body",
         "arg", "body", "arg", "arg", "fn", "arg", "arg", "arg", "arg", "arg"]
-      stateBinder := 15
+      stateBinder := 14
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

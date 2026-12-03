@@ -86,7 +86,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1
 
 *Commentary.*
 
-For 28≤s≤81, s<3^n/3, t<3^n, t=81m+r, r<81, and 13≤min(r,81−r)≤15, the greatest integer count is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The decomposition and residue bound imply t≥r≥13. The correction is zero at r=q and equals 81−2q at r=81−q. In both cases the signed expression equals the integer cast of the attained natural maximum.
+For 28≤s≤81, s<3^n/3, t<3^n, t=81m+r, and 13≤q=min(r,81−r)≤15, the greatest integer count is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The lower bound on q gives 13≤r≤68, so r is the Euclidean remainder and t≥r≥13. The correction is zero at r=q and equals 81−2q at r=81−q. In both cases the signed expression equals the integer cast of the attained natural maximum.
 
 ## References
 

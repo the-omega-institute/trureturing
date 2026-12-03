@@ -31,7 +31,7 @@ internal sealed class JohnsonRaviLowResiduesMaximumDocument : IScribeDocumentDef
                 + "Otherwise, choose four independent low-loss shifts and round to majority on their span's cosets. There are at most 56 total edits. The separate rank-four profile estimates cap the larger edit count x at 21, 24 or 28 for q=13, q=14 or q=15, respectively. The smaller count y satisfies x−y=q. Each low-loss shift stabilizes the rounded set because its original loss plus the edit count is at most 70. "
                 + "With l≥28 such shifts, the sum of their two edit overlaps is bounded by x²+y² through ordered-pair counting. The weighted correction gives total loss at least q(s−l)+(x+y)l−x²−y²≥q(s−q), since l≥x."),
             Claim("problem_7_1_thirteen_to_fifteen", "The signed published expression at residue distances thirteen through fifteen",
-                "For 28≤s≤81, s<3^n/3, t<3^n, t=81m+r, r<81, and 13≤min(r,81−r)≤15, the greatest integer count is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The decomposition and residue bound imply t≥r≥13. The correction is zero at r=q and equals 81−2q at r=81−q. In both cases the signed expression equals the integer cast of the attained natural maximum."))));
+                "For 28≤s≤81, s<3^n/3, t<3^n, t=81m+r, and 13≤q=min(r,81−r)≤15, the greatest integer count is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The lower bound on q gives 13≤r≤68, so r is the Euclidean remainder and t≥r≥13. The correction is zero at r=q and equals 81−2q at r=81−q. In both cases the signed expression equals the integer cast of the attained natural maximum."))));
 
     private static DocumentBlock.Describe Claim(string declaration, string title, string proof) =>
         Describe.Lean(

@@ -605,13 +605,14 @@ at residue distances thirteen through fifteen. -/
 theorem problem_7_1_thirteen_to_fifteen {n s t m r : ℕ}
     (hs : 28 ≤ s) (hs' : s ≤ 81) (hsmall : s < 3 ^ n / 3)
     (ht : t < 3 ^ n)
-    (htr : t = m * 81 + r) (hr81 : r < 81)
+    (htr : t = m * 81 + r)
     (hlo : 13 ≤ min r (81 - r)) (hhi : min r (81 - r) ≤ 15) :
     IsGreatest
       {k : ℤ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
         (((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = k}
       ((s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
         (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81))) := by
+  have hr81 : r < 81 := by omega
   have hmod : t % 81 = r := by omega
   have hmax := greatest_ordered_triple_count_thirteen_to_fifteen hs hs'
     (lt_grid_div_three hsmall) ht (by rwa [hmod]) (by rwa [hmod])
