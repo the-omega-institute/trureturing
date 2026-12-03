@@ -1794,13 +1794,25 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "Hilbert–Schmidt tail bound gives the upper endpoint. The verified "
                     + "interval lies below the peak-matched value near 0.3565J.")),
                 Paragraph(Text(
+                    "At finite carrier ratio B=b/a, the two window multipliers have opposite "
+                    + "first-order corrections. The leading correction to the rail vector is odd, "
+                    + "so its mixed term with the even limiting top eigenfunction vanishes. "
+                    + "The squared norm of the limiting eigenfunction outside the windows "
+                    + "is of order B⁻², so the window cutoff contributes at that order. A uniform spectral gap "
+                    + "then bounds the effect of the order B⁻¹ operator perturbation on the top "
+                    + "eigenvalue by order B⁻² after the cancellation, uniformly on compact "
+                    + "intervals of nonnegative ℓ. Derivative convergence gives strict decrease "
+                    + "near the limiting crossing. A uniform large-ℓ bound and compact convergence "
+                    + "exclude other crossings. Thus the prescribed ladder has a unique nonnegative "
+                    + "crossing for sufficiently large B, within order B⁻² of the limiting one.")),
+                Paragraph(Text(
                     "An exact even eigenfunction with envelope sech^p would force its causal "
                     + "autocorrelation to be a single exponential by the gamma recurrence. "
                     + "Its exponential decay rate at infinity and right derivative at zero "
                     + "are incompatible with that identity. The source's self-consistent "
                     + "Green functions would need a separate convergence estimate in a norm "
-                    + "controlling the ladder. The spectral proof and executable certificate "
-                    + "are in request #1312.")))),
+                    + "controlling the ladder. The spectral proofs and executable crossing "
+                    + "certificate are in request #1312.")))),
             new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
                 Paragraph(Text(
                     "Prepare the system independently of the environment. Use the fixed controlled-phase "
