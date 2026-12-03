@@ -38,34 +38,8 @@ internal sealed class AnchoredSamplingUniquenessDocument : IScribeDocumentDefini
                         + "supplied by 1/x². The final term has coefficient zero when t = 1, "
                         + "so the argument includes the endpoint. The attained minimum is already "
                         + "known to occur at y = 1. Strict convexity then identifies all minimizers "
-                        + "with the same ordered pair."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("three-anchored-optima-strictly-ordered"),
-                DeclarationHandle.Create(
-                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingUniqueness.three_anchored_optima_strictly_ordered"),
-                H("The minimizing inner ratio strictly increases with scale"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "Take two scales 0 < s < t ≤ 1 and a minimizing ordered pair at each "
-                        + "scale for the original inverse-matrix cost. Both outer ratios equal one. "
-                        + "The inner ratio at s is strictly smaller than the inner ratio at t.")),
-                    Paragraph(Text(
-                        "Write F(t, x) for the normalized boundary cost above. Rationalizing the "
-                        + "square roots gives F(t, x) − F(s, x) = −(t − s) times the sum "
-                        + "1/[x(1 − x)(√(1 − sx) + √(1 − tx))] + 1/(4x). "
-                        + "Write R for the sum of the two roots. For 2/3 ≤ x < 1, both roots are "
-                        + "positive and R ≤ 2. Since R′ ≤ 0 and 4(2x − 1) > (1 − x)²R, the "
-                        + "derivative of the displayed sum is strictly positive.")),
-                    Paragraph(Text(
-                        "Each minimum is attained in 2/3 < x < 1. A reversed order would "
-                        + "contradict strict decrease of the cost difference together with both "
-                        + "minimizing inequalities. Equal ratios would force both first "
-                        + "derivatives to vanish, contrary to the negative derivative of the "
-                        + "cost difference. The normalization is by a positive factor at each "
-                        + "scale, and the argument includes t = 1."))),
+                        + "with the same ordered pair. The exact dependence of its inner ratio "
+                        + "on the scale remains a separate question."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
