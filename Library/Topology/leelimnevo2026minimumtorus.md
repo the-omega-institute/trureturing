@@ -388,3 +388,8 @@ The two common column vertices cannot have a zero-period mutual edge. The six-se
 
 Every all-serving degree-five configuration with two unique common columns and four serving labels in the third column is impossible, including arbitrary mixed supported rows. The matching and signed three-to-two support reduction are independent of the common-column edge. Applying the forbidden-period lemma symmetrically forces two actual triangular cofaces of cyclic edges. Their period equations contradict the six-set restriction rank. This closes the entire (4,1,1) distribution for every status or period of the common-column edge.
 [Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7392322658)
+
+## Complete exclusion of the all-serving (3,2,1) distribution
+
+A globally support-minimal degree-five configuration with six serving exterior labels and a unique common column is impossible. Pivot the base triangle to that column. The opposite edge has an actual triangular coface by the cyclic-edge cup obstruction. Three possible coface labels force three common columns, one permits a free collapse, and two permit deletion of the opposite edge and its cofaces while retaining the detecting cycle. The resulting seven-label restriction has rank at most two, contradicting injectivity for a nonzero triple product. This closes (3,2,1) and supplies a second proof for (4,1,1). Among the all-serving distributions only (2,2,2) remains.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7393256724)
