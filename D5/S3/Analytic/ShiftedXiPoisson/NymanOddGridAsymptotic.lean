@@ -26,10 +26,10 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanOddGridAsymptotic
 
 open D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples (term)
 
-private def kernel (n : ℕ) (b u : ℝ) : ℝ :=
+def kernel (n : ℕ) (b u : ℝ) : ℝ :=
   u ^ 2 / (1 + u ^ 2) ^ 2 * ((1 + u ^ 2 - b)⁻¹) ^ (n + 1)
 
-private theorem kernel_bound (n : ℕ) {b c : ℝ} (hbc : b ≤ c) (hc : c < 1) (u : ℝ) :
+theorem kernel_bound (n : ℕ) {b c : ℝ} (hbc : b ≤ c) (hc : c < 1) (u : ℝ) :
     ‖kernel n b u‖ ≤ ((1 - c)⁻¹) ^ (n + 1) * (1 + u ^ 2)⁻¹ := by
   have hd : 0 < 1 - c := sub_pos.mpr hc
   have hbase : 0 < 1 + u ^ 2 := by positivity
@@ -48,7 +48,7 @@ private theorem measurable_kernel (n : ℕ) (b : ℝ) : Measurable (kernel n b) 
   unfold kernel
   fun_prop
 
-private theorem integrable_kernel (n : ℕ) {b : ℝ} (hb : b < 1) :
+theorem integrable_kernel (n : ℕ) {b : ℝ} (hb : b < 1) :
     Integrable (kernel n b) (volume.restrict (Ioi 0)) := by
   refine ((integrable_inv_one_add_sq.const_mul (((1 - b)⁻¹) ^ (n + 1))).integrableOn).mono'
     (measurable_kernel n b).aestronglyMeasurable ?_
@@ -312,7 +312,7 @@ private theorem kernel_integral_rescale (n : ℕ) {b : ℝ} (hb : b ∈ Ioo 0 1)
   rw [abs_of_pos hpositive, smul_eq_mul]
   exact rescale_kernel n hb hx
 
-private theorem iteratedDeriv_inverse_root_sq (n : ℕ) {b : ℝ} (hb : b ∈ Ioo 0 1) :
+theorem iteratedDeriv_inverse_root_sq (n : ℕ) {b : ℝ} (hb : b ∈ Ioo 0 1) :
     iteratedDeriv n (fun x : ℝ => ((1 + Real.sqrt (1-x))⁻¹)^2) b =
       (4 / Real.pi) * (n.factorial : ℝ) * ∫ u in Ioi (0 : ℝ), kernel n b u := by
   induction n generalizing b with
@@ -484,7 +484,7 @@ private theorem tendsto_beta_control (b : ℕ → ℝ) (hb : ∀ᶠ n in atTop, 
       (by simpa only [Nat.add_sub_cancel] using (integral_sandwich (n + 2) (by omega) hn).2)
       (by positivity)
 
-private theorem term_zero_two :
+theorem term_zero_two :
     term 0 2 = fun x : ℝ => ((1 + Real.sqrt (1 - x))⁻¹) ^ 2 := by
   funext x
   unfold term
@@ -868,7 +868,7 @@ def threshold (n : ℕ) : ℝ :=
   if h : Even n ∧ 0 < n then (kernel_even_unique_root n h.1 h.2).exists.choose
   else 1 / 2
 
-private theorem threshold_mem (n : ℕ) : threshold n ∈ Ioo 0 1 := by
+theorem threshold_mem (n : ℕ) : threshold n ∈ Ioo 0 1 := by
   unfold threshold
   split
   · rename_i h
