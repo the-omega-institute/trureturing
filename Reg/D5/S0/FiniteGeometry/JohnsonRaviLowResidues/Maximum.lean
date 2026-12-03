@@ -131,4 +131,121 @@ def auditPublished : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_
   familyRecord := none
   options := #[]
 
+def arenaNaturalSevenToTwelve : Arena where
+  signature := signature
+  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → s < 3 ^ (n - 1) → 0 < t → t < 3 ^ n →
+      7 ≤ min (t % 81) (81 - t % 81) → min (t % 81) (81 - t % 81) ≤ 12 →
+    IsGreatest
+      {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
+        ((A ×ˢ R.readout () n B).filter fun p => p.1 + p.2.1 = p.2.2).card = k}
+      (s * t - min (t % 81) (81 - t % 81) * (s - min (t % 81) (81 - t % 81)))
+
+private theorem emptyB_fails_NaturalSevenToTwelve : ¬ arenaNaturalSevenToTwelve.Law emptyB := by
+  intro h
+  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 5) (s := 28) (t := 7)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).1
+  change ((A ×ˢ ((∅ : Finset (Fin 5 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card = 49 at hcount
+  simp at hcount
+
+def familyNaturalSevenToTwelve : Registration arenaNaturalSevenToTwelve (type_of% (@greatest_ordered_triple_count_seven_to_twelve)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@greatest_ordered_triple_count_seven_to_twelve, emptyB, emptyB_fails_NaturalSevenToTwelve⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arenaNaturalSevenToTwelve.Law actual emptyB
+    emptyB_fails_NaturalSevenToTwelve
+  dependence := dependence
+
+def auditNaturalSevenToTwelve : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@greatest_ordered_triple_count_seven_to_twelve) (Realization signature) Unit Unit where
+  unitName := `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.greatest_ordered_triple_count_seven_to_twelve.__information_unit
+  realizationName := `Reg.D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum.familyNaturalSevenToTwelve
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arenaNaturalSevenToTwelve⟩
+  objectArena := .source ⟨arenaNaturalSevenToTwelve⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arenaNaturalSevenToTwelve ⟨familyNaturalSevenToTwelve⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ B => B ×ˢ B) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "arg", "body", "arg", "body", "arg", "body", "arg", "arg",
+        "fn", "arg", "arg", "arg", "arg"]
+      stateBinder := 12
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def arenaPublishedSevenToTwelve : Arena where
+  signature := signature
+  Law R := ∀ {n s t m r : ℕ}, 28 ≤ s → s ≤ 81 → s < 3 ^ n / 3 → 0 < t → t < 3 ^ n →
+      t = m * 81 + r → r < 81 → 7 ≤ min r (81 - r) → min r (81 - r) ≤ 12 →
+    IsGreatest
+      {k : ℤ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
+        (((A ×ˢ R.readout () n B).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = k}
+      ((s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
+        (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81)))
+
+private theorem emptyB_fails_PublishedSevenToTwelve : ¬ arenaPublishedSevenToTwelve.Law emptyB := by
+  intro h
+  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 5) (s := 28) (t := 7) (m := 0) (r := 7)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).1
+  change (((A ×ˢ ((∅ : Finset (Fin 5 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = 49 at hcount
+  simp at hcount
+
+def familyPublishedSevenToTwelve : Registration arenaPublishedSevenToTwelve (type_of% (@problem_7_1_seven_to_twelve)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@problem_7_1_seven_to_twelve, emptyB, emptyB_fails_PublishedSevenToTwelve⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arenaPublishedSevenToTwelve.Law actual emptyB
+    emptyB_fails_PublishedSevenToTwelve
+  dependence := dependence
+
+def auditPublishedSevenToTwelve : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@problem_7_1_seven_to_twelve) (Realization signature) Unit Unit where
+  unitName := `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.problem_7_1_seven_to_twelve.__information_unit
+  realizationName := `Reg.D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum.familyPublishedSevenToTwelve
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arenaPublishedSevenToTwelve⟩
+  objectArena := .source ⟨arenaPublishedSevenToTwelve⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arenaPublishedSevenToTwelve ⟨familyPublishedSevenToTwelve⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ B => B ×ˢ B) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "fn", "arg", "arg", "body", "arg", "body",
+        "arg", "body", "arg", "arg", "fn", "arg", "arg", "arg", "arg", "arg"]
+      stateBinder := 16
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum

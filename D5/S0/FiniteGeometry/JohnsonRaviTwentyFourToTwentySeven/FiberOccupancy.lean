@@ -605,6 +605,33 @@ private theorem rankFour_rounded_card {n : ℕ} (B : Finset (Ambient n)) (f : Fi
   rw [mem_majorityRound_iff_fiber B f, mem_majorityRound_iff_fiber B f, map_add,
     Prod.snd_add, hz, zero_add]
 
+private theorem rankFour_minority_le_basisLoss (B : Finset (Ambient 4)) :
+    minority B ≤ basisLoss B coordinateAxis := by
+  have hhalf : 2 * minority B ≤ 81 := by simpa using minority_le_half B
+  refine (show minority B ≤ profileFour (minority B) from ?_).trans
+    (profile_minority_le _ coordinateBasisLoss_four B)
+  generalize minority B = m at hhalf ⊢
+  have hm : m ≤ 40 := by omega
+  interval_cases m <;> decide +kernel
+
+/-- Majority rounding along four independent shifts changes at most their total loss.
+The rounded set has size divisible by the size of their 81-point span. -/
+theorem rankFour_majority_rounding_le_basis_loss {n : ℕ} (B : Finset (Ambient n))
+    (f : Fin 4 → Ambient n) (hf : LinearIndependent F f) :
+    let H := Submodule.span F (Set.range f)
+    let C := majorityRound H B
+    Nat.card H = 81 ∧ 81 ∣ C.card ∧
+      (B ∆ C).card ≤ ∑ i, (B.card - shiftCount B (f i)) := by
+  intro H C
+  obtain ⟨hH, hC⟩ := rankFour_rounded_card B f hf
+  refine ⟨hH, hC, ?_⟩
+  rw [majority_error_eq_sum_minority B f, ← sum_fiberBasisLoss B f]
+  apply sum_le_sum
+  intro w _
+  obtain ⟨D, hcard, hcompl, hloss⟩ := spanFiber_transport B f hf w
+  have h := rankFour_minority_le_basisLoss D
+  rwa [minority, ← card_compl, hcard, hcompl, hloss] at h
+
 private theorem profileFour_one_sided (m : ℕ) (hm : m ≤ 2)
     (h : profileFour (m + 6) + profileFour m ≤ 20) : m = 0 := by
   by_contra! hne
