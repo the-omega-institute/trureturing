@@ -15,12 +15,16 @@ triage: anchor
 
 # Trace distance as the unique extension of total variation distance
 
+## Verified locator
+
 Theorem 1 applies to density operators in finite dimensions.
 Equations (8)–(14) divide a segment between full-rank states into
 steps with attaining reverse preparations. Mixing with the maximally
 mixed state extends the conclusion to singular states. Appendix A
 uses three classical labels for the reverse preparation.
 [Source](https://arxiv.org/abs/2612.00150v1)
+
+## Fixed-carrier results
 
 The fixed-dimension extension gives a sharp threshold. Three orthogonal
 basis labels let dimensions at least three reproduce the reverse
