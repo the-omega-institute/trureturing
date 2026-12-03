@@ -26,6 +26,10 @@ Lean statement: `D5/S3/Analytic/PetojevicTamura/Result.problem144OriginalSupremu
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/PetojevicTamura/Result.problem144OriginalSupremum` (`✓ std3`). ∎
 
+*Resolves.* `Problems/petojevic-tamura-2026-collatz-prime-comparison` (proved) by `D5/S3/Analytic/PetojevicTamura/Result.problem144OriginalSupremum`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"petojevic-tamura-2026-collatz-prime-comparison","declaration_gid":"D5/S3/Analytic/PetojevicTamura/Result.problem144OriginalSupremum","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Aleksandar Petojević; Shunya Tamura (2026). *Coalescence of orbits, natural density of invariant sets and primes for Collatz-type maps*. DOI: [10.48550/arXiv.2611.39424](https://doi.org/10.48550/arXiv.2611.39424). URL: <https://arxiv.org/abs/2611.39424v1>.
@@ -41,3 +45,4 @@ The empty set is eligible. The uniform estimate bounds every eligible discrepanc
 - Truth anchor: `D5/S3/Analytic/PetojevicTamura/Result.problem144Original`
 - Truth anchor: `D5/S3/Analytic/PetojevicTamura/Result.problem144OriginalSupremum`
 - Dependency: [D5/S3/Analytic/PetojevicTamura/Conditional](Conditional.md)
+- Dependency: [D5/S3/Zeros/GRH](../../Zeros/GRH.md)

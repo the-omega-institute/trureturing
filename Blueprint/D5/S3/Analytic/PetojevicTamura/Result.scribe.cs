@@ -20,5 +20,9 @@ internal sealed class ResultDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "problem144OriginalSupremum"), H("The limit in Problem 14.4"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("For every natural K, the supremum of discrepancy G x over all sets G of positive integers with finite symmetric difference from their inverse image under T and with defect maximum at most K tends to zero as the real variable x tends to positive infinity. The empty defect has maximum zero. For real x and a set G of positive integers, discrepancy G x is the absolute difference between the number of primes in G at most the natural floor of x divided by the total number of primes at most that floor, and the number of positive members of G at most that floor divided by the real x.")),
-                    Paragraph(Text("The empty set is eligible. The uniform estimate bounds every eligible discrepancy by half of any given positive tolerance for all sufficiently large x."))), DescribeRole.Theorem))));
+                    Paragraph(Text("The empty set is eligible. The uniform estimate bounds every eligible discrepancy by half of any given positive tolerance for all sufficiently large x."))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("petojevic-tamura-2026-collatz-prime-comparison"),
+                    ResolutionKind.Proved)))));
 }
