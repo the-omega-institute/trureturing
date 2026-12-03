@@ -82,8 +82,8 @@ internal sealed class AnchoredSamplingStabilityDocument : IScribeDocumentDefinit
                     Paragraph(Text(
                         "Set the anchor reading to P(0). Choose the positive readings so that "
                         + "interpolation recovers (P(0) − P(X))/X + t P(0)/4 on every design. "
-                        + "The reading norm is at most 1 + 3t. The central recovered weight is "
-                        + "a continuous function of the scale, independent of the depths. At "
+                        + "The reading norm is at most 1 + 3t. The central recovered weight, "
+                        + "multiplied by tᴹ, is continuous in the scale and independent of the depths. At "
                         + "scale zero its magnitude is the claimed coefficient bound."))),
                 DescribeRole.Theorem)),
         []));

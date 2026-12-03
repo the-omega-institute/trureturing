@@ -57,7 +57,7 @@ internal sealed class AnchoredOptimalSamplingDocument : IScribeDocumentDefinitio
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "At each positive scale, take the infimum of the scaled inverse norm "
+                        "At each scale 0 < t ≤ 1, take the infimum of the scaled inverse norm "
                         + "over all distinct positive depth ratios in (0, 1], with the anchor "
                         + "at zero and the support bound fixed. As the scale tends to zero, "
                         + "this infimum converges to the same constant as the optimal fixed "
