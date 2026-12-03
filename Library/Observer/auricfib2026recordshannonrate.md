@@ -19,3 +19,11 @@ Section 2, equations (2.1)–(2.3), supplies the fair class law and defines its 
 ## Conditional entropy in an exact phase simulator
 
 For exact deterministic phase simulators, the joint classical record and retained Choi output have pure conditional branches. Their conditional entropy equals the record Shannon entropy minus the quantum output entropy. The spectral criterion yields a positive per-block lower bound even with correlated labels across blocks. The AURIC theorem above gives the Shannon weights for a specified measured record. The simulator result optimizes over allowed exact records of a fixed phase process. In an isothermal average-work reset of a degenerate memory, preserving the Choi marginal and its Hamiltonian with vanishing endpoint interaction energy gives a lower bound of k_B T times the conditional entropy in nats. [Conditional erasure](../Entropy/delrio2011thermodynamic.md) · [Exact phase record proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#entropy-rate-of-exact-deterministic-phase-records)
+
+A fixed faithful qubit reset gives another exact comparison of record
+implementations. The same observed outcomes arise from a persistent
+branch choice and from independent choices at each link. With records
+of those choices and only the observed outcomes as erasure side
+information, their conditional entropy difference is (n−1)H(K).
+At the sharp hidden-memory rate, the four-label optimizer minimizes
+H(K). [Fixed-reset rate and record assumptions](kaur2026fixedresets.md#faithful-qubit-reset)

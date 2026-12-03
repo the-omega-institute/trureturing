@@ -20,6 +20,10 @@ For mixtures of reset-preserving unitary links, the joint commutant of a reset m
 
 For a pure qubit reset, allowing nonunitary conditional channels raises the sharp hidden rate to one half of log base two of five bits per link. A three-state environment selects identity, phase flip or the pure replacement channel. The Kaur et al. Library entry gives the arbitrary-dimensional bound for latent mixtures of product channels.
 
+For a faithful qubit reset with eigenvalues p>q and r=q/p, stationarity forces the two population transition probabilities to be rt and t. The normalized Choi input marginal bounds the top eigenvalue by one minus half the output bias. Diagonal pinching and the resulting branch entropy bound give the sharp rate max_t [log 2 + (h(rt)+h(t))/2 − t h((1−r)/2)] in nats, with h the binary entropy and t in [0,1]. The unique maximizing t is interior. Identity, phase flip and two opposite-phase channels at t=1 attain the rate.
+
+Every attaining ensemble requires at least four positive labels. Equality forces endpoint transition probabilities and cancellation of unit phases separately at each endpoint. The smallest Shannon entropy of the label is log 2 plus h at the maximizing t. When the branch choices are explicitly stored and erasure uses only the accessible outcomes, independent resampling adds n−1 copies of that label entropy relative to a persistent choice. Request #1174 gives the finite-horizon Choi spectrum and the erasure assumptions.
+
 **Theorem 1.1 (A prescribed record Gram matrix yields phase damping).**
 
 $$\forall r:\operatorname{Fin}\left(2\right)\to\operatorname{Fin}\left(2\right)\to\mathbb{C},\ \forall \rho \in \operatorname{Matrix}\left(\operatorname{Fin}\left(2\right), \operatorname{Fin}\left(2\right), \mathbb{C}\right),\ \forall c \in [0,1],\ (\forall i, j \in \operatorname{Fin}\left(2\right),\ \operatorname{recordOverlap}\left(r, i, j\right) = \operatorname{if}\left(i = j, 1, c\right)) \Rightarrow \operatorname{traceEnvironment}\left(\operatorname{controlledRecordJointState}\left(r, \rho\right)\right) = \operatorname{phaseDamping}\left(c, \rho\right)$$

@@ -73,6 +73,24 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "A three-state environment selects identity, phase flip or the pure "
                 + "replacement channel. The Kaur et al. Library entry gives the "
                 + "arbitrary-dimensional bound for latent mixtures of product channels.")),
+            Paragraph(Text(
+                "For a faithful qubit reset with eigenvalues p>q and r=q/p, stationarity "
+                + "forces the two population transition probabilities to be rt and t. "
+                + "The normalized Choi input marginal bounds the top eigenvalue by "
+                + "one minus half the output bias. Diagonal pinching and the resulting "
+                + "branch entropy bound give the sharp rate max_t [log 2 + (h(rt)+h(t))/2 "
+                + "− t h((1−r)/2)] in nats, with h the binary entropy and t in [0,1]. "
+                + "The unique maximizing t is interior. Identity, phase flip and two "
+                + "opposite-phase channels at t=1 attain the rate.")),
+            Paragraph(Text(
+                "Every attaining ensemble requires at least four positive labels. "
+                + "Equality forces endpoint transition probabilities and cancellation "
+                + "of unit phases separately at each endpoint. The smallest Shannon "
+                + "entropy of the label is log 2 plus h at the maximizing t. When the "
+                + "branch choices are explicitly stored and erasure uses only the "
+                + "accessible outcomes, independent resampling adds n−1 copies of "
+                + "that label entropy relative to a persistent choice. Request #1174 "
+                + "gives the finite-horizon Choi spectrum and the erasure assumptions.")),
             Describe.Lean(
                 DescribeId.Create("controlled-record-trace-is-phase-damping"),
                 DeclarationHandle.Create(
