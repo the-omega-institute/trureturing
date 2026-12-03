@@ -434,7 +434,7 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 | `check-source --current [--protected-base <40-hex-sha>]` | 仅运行报告前的源码前置子集：SL-003 current 容量与 SL-015 路径/组合保护；显式 base 时另取原 delta affectedness 与容量核心。PR 与 push 在有可读基线且命中源码 delta 范围时传入 base。 |
 | `check-current --changed-paths-from FILE [--scoped-reports-from FILE] [--scope-base SHA]` | 根据变更路径选择 Lean 输入，验证当前树。 |
 | `check-delta --protected-base SHA --changed-paths-from FILE [--scoped-reports-from FILE]` | 根据固定基线及变更范围验证跨树保护、首次冻结、棘轮及候选测试拓扑。 |
-| `tools/scripts/workflow/scribe-content-checks.sh REPORT SCRIBE_DLL PATHS_FILE TARGETS_FILE` | 根据目标模块和变更路径读取定向报告，核验所选文档的 Describe 与 Markdown。 |
+| `.github/scripts/scribe-content-checks.sh REPORT SCRIBE_DLL PATHS_FILE TARGETS_FILE` | 根据目标模块和变更路径读取定向报告，核验所选文档的 Describe 与 Markdown。 |
 | `filemap-conform` | 独立核对当前 FILEMAP、路径、producer/verifier 与生成物契约。 |
 
 `make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 与 `local-harness-gate.sh --base <ref> [--purpose ...]` 消费 `Meta/ci-units.json` 中唯一的 `CI_UNITS` 与执行声明，通过同一个 `ci_checks.py` 运行所有适用单元、实际子检查、互补测试过滤器和 TRX 校验。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make -C tools check-fast` 只提供快速 .NET 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。
