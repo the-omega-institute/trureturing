@@ -332,3 +332,51 @@ then establish the full claim.
 
 [Ha–Kye, generalized Choi witness](https://arxiv.org/abs/1107.2720v1)
 · [Proofs and exact rational construction](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7368858372)
+
+## Sharp rank-two subtractive coupling and the whole-parent test
+
+The subtractive coupling criterion extends to a real matrix
+\(U\) with at most two columns. Every positive operator
+\[
+T=\operatorname{diag}(A_i)-UU^{\mathsf T}\otimes K,\qquad K\geq0,
+\]
+with arbitrary complex Hermitian \(A_i\), is physically
+separable at all finite dimensions. For an invertible \(K\),
+filter it to the identity. After regularization the Schur
+condition is
+\[
+R=I_r\otimes I-\sum_i u_i u_i^{\mathsf T}\otimes A_i^{-1}
+\geq0,\qquad r\leq2 .
+\]
+Since \(U\) is real, \(R\) is invariant under transpose on
+its actual one- or two-dimensional factor. It is separable
+by the one-factor symmetry theorem. Every unital positive
+map preserves its positivity, and inverse Jensen supplies
+the positive difference between the mapped inverse and the
+inverse of the mapped diagonal block. The positive-map
+criterion and regularization then prove separability of \(T\).
+The rank-three scalar coupling example above makes the rank
+bound sharp in this class.
+
+Consequently, a binary parent with diagonal \(D\),
+\(H=D-UU^{\mathsf T}\), and \(C\geq0\) is separable. An
+explicit irreducible rational balanced \(3+3\) parent in
+this class has transfer span five and no nonzero coefficient
+direction of complex rank at most two.
+
+For the earlier 107-by-6 parent, the Schur elimination map
+sends vectors with a fixed second-factor product direction
+onto the entire upper \(3\times6\) vector space. Thus pulling
+back a Hermitian Schur witness along that map is block-positive
+only if the original witness is positive semidefinite. The
+explicit transported Choi witness has a negative product
+expectation despite its negative pairing with the parent.
+
+The parent also decomposes locally into a rational active
+21-by-6 parent and 86 first-factor dimensions carrying
+positive products. The exact positive-map test on the active
+parent retains an inverse-Jensen gap in addition to the
+mapped entangled Schur remainder. The separability of this
+active parent remains open.
+[Cariello, qubit-factor symmetry theorem](https://arxiv.org/abs/1405.3634v1)
+· [Proofs and exact certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7369899167)
