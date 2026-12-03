@@ -87,6 +87,8 @@ jobs:
     outputs:
       source: ${{ needs.pin.outputs.source }}
       has_work: ${{ steps.plan.outputs.has_work }}
+    env:
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:
@@ -105,6 +107,9 @@ jobs:
             /.github/scripts/check-staged-compiler.py
             /.github/actions/lean-publication-plan/
             /Meta/source-tool-route/mise.toml
+            /Meta/analysis-toolchain/mise.toml
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
           persist-credentials: false
       - id: plan
         uses: ./release-workflow/.github/actions/lean-publication-plan
@@ -126,6 +131,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       STRATALINT_CACHE_WRITES: 'true'
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:
@@ -141,6 +147,7 @@ jobs:
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.config/mise/conf.d/reg-workspace.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
@@ -148,6 +155,16 @@ jobs:
             /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/check-staged-compiler.py
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/.config/mise/conf.d
+          install_args: http:trureturing-reg-workspace
+          env: false
+          cache: false
       - name: Install release tools and the protected compiler coordinator
         run: |
           bash release-workflow/.github/scripts/install-release-tools.sh
@@ -189,6 +206,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       STRATALINT_CACHE_WRITES: 'true'
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/release-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:
@@ -204,6 +222,7 @@ jobs:
           path: release-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.config/mise/conf.d/reg-workspace.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
@@ -211,6 +230,16 @@ jobs:
             /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/check-staged-compiler.py
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-workspace.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow/.config/mise/conf.d
+          install_args: http:trureturing-reg-workspace
+          env: false
+          cache: false
       - name: Install release tools and the protected compiler coordinator
         run: |
           bash release-workflow/.github/scripts/install-release-tools.sh

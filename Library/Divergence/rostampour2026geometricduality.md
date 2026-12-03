@@ -159,3 +159,106 @@ and the physical supply equals the constitutive bulk dissipation of $1$.
 The integral of $|I'|^2$ equals $13/12$. A bound using the gradient of
 $I$ therefore requires its own constitutive relation. The preceding
 entropy identity uses the force $\nabla z$.
+
+## Finite quantum Schur step and conserved PSD records
+
+The analytic proof registered in [request #1379](https://github.com/the-omega-institute/trureturing-requests/issues/1379)
+uses a finite product $H$ of Hermitian matrix spaces with pairing
+$\langle X,Y\rangle=\sum_i w_i\operatorname{Tr}(X_iY_i)$, $w_i>0$.
+Let $C$ be the PSD cone, $C^\circ$ its positive definite profiles,
+$G:H\to E$ real-linear into a finite-dimensional real inner-product space,
+$K=\ker G$, and $\pi_K$ the orthogonal projection onto $K$.
+Take real-linear $M:E\to H$, $B=\mathrm{Id}+MG$, symmetric positive definite
+$L$ on $E$, $\tau>0$, $\rho\in C$, $f\in H$, and $b=\pi_K(\rho-\tau f)$.
+With $0\log0=0$, put $\Phi(R)=\sum_i w_i\operatorname{Tr}[R_i(\log R_i-I)]$
+on $C$ and $+\infty$ otherwise. Its conjugate is
+$\Phi^*(X)=\sum_i w_i\operatorname{Tr}e^{X_i}$. Consider
+
+$$
+F(z)=\Phi^*(Bz)-\langle\rho,Bz\rangle
++\frac\tau2\|Gz\|_L^2+\tau\langle f,z\rangle.
+$$
+
+If $b\in\pi_K(C^\circ)$, $F$ has a unique minimizer and
+$\sigma=e^{Bz}>0$ satisfies $\pi_K\sigma=b$. If
+$b\in\pi_K(C)\setminus\pi_K(C^\circ)$, its infimum is finite but no finite
+full-space potential attains it. If $b\notin\pi_K(C)$, then
+$\inf F=-\infty$, including infeasible records in $\overline{\pi_K(C)}$.
+To prove the first two alternatives, write $z=k+y\in K\oplus K^\perp$.
+Fenchel comparison with any feasible $R$ cancels the linear term in $k$;
+the transport quadratic bounds $y$ on sublevels. For $R>0$, its spectral
+floor controls negative eigenvalues of $k$, while trace exponential controls
+positive ones, since
+$\operatorname{Tr}e^{k_i+(By)_i}\ge e^{-\|(By)_i\|}\operatorname{Tr}e^{k_i}$.
+Thus sublevels are compact. Strict convexity follows from strict convexity
+of trace exponential and $\ker B\cap\ker G=\{0\}$; stationarity along $K$
+requires a strictly feasible record. For the third alternative,
+$J(b)=\inf\{\Phi(R):R\in C,\ \pi_KR=b\}$ is closed convex because $\Phi$
+is bounded below with compact sublevels. On $K$, $J^*=\Phi^*$, so
+biconjugacy gives $\inf_{k\in K}F(k)=-J(b)=-\infty$ for infeasible $b$.
+
+For feasible $b$, let $P_i$ project onto the span of all feasible local
+supports and set $(C_PX)_i=P_iX_iP_i$. A finite convex average gives a
+feasible $R$ positive definite on every nonzero $P_i$. Replace only
+$\Phi^*(Bz)$ by $\sum_i w_i\operatorname{Tr}_{P_i}\exp_{P_i}((C_PBz)_i)$,
+with trace zero when $P_i=0$, and call the result $F_P$. Then
+$\inf_H F=\min_H F_P$, with the original linear terms and transport
+quadratic unchanged. Coercivity in $(y,C_Pk)$ and strict convexity give a
+unique minimizing class modulo $K\cap\ker C_P$. Consequently both
+$\sigma_i=\exp_{P_i}((C_PBz)_i)$, extended by zero, and $Gz$ are unique,
+and $\pi_K\sigma=b$.
+
+For equality of infima, compression interlacing gives $F\ge F_P$.
+Starting from full support $Q$, if no feasible profile is positive definite
+on $Q$, separate $b$ from the open image of such profiles in
+$U=\pi_K(H_Q)$, where $H_Q$ consists of profiles supported on $Q$.
+This yields $k\in U\subset K$ with
+$\langle b,k\rangle=0$ and nonzero $W=C_Qk\ge0$. Every feasible profile
+is supported on $Q'=\ker W$ inside $Q$. Along $z-tk$, $Gz$ and the total
+linear term stay fixed, since $Bk=k$. For Hermitian $X$ and $W\ge0$,
+$\operatorname{Tr}e^{X-tW}\downarrow
+\operatorname{Tr}_{\ker W}e^{P_{\ker W}XP_{\ker W}}$.
+Interlacing gives the lower bound. Absorbing off-diagonal blocks by Young's
+inequality with $\varepsilon=t^{-1/2}$ gives a block-diagonal upper bound
+whose kernel block converges to the compression of $X$ and whose complementary
+block tends uniformly to $-\infty$. Min-max proves the upper limit.
+Each reduction therefore preserves the infimum and the
+same transport quadratic. Strict rank decrease ends at $P$.
+
+Set $S=-\Phi$. At either a full or reduced minimizer, a finite balance
+requires $\operatorname{supp}\rho_i\subseteq P_i$ at every vertex (take
+$P_i=I$ in the full case). With spectral logarithms on the reference support,
+$D_{\rm ext}(A\Vert B)=\operatorname{Tr}A(\log A-\log B)-\operatorname{Tr}A+
+\operatorname{Tr}B$, and $D_{\rm ext}=+\infty$ without support containment,
+testing the weak equation by $z$ gives
+
+$$
+S(\sigma)-S(\rho)-\tau\langle f,z\rangle
+=\sum_i w_iD_{\rm ext}(\rho_i\Vert\sigma_i)+\tau\|Gz\|_L^2.
+$$
+
+If old support exceeds $P$, the convex minimizer and equality of infima
+still hold, but this usual extended relative entropy is infinite.
+The finite actual intensity on the reduced support is $C_PBz=\log_P\sigma$.
+Its boundary supply matches exactly when
+$\langle f,z\rangle=\langle C_Pf,C_PBz\rangle$; sufficient conditions are
+$f=C_Pf$ and $\langle f,MGz\rangle=0$. With old support contained in $P$,
+$\langle f,z\rangle$ is invariant under $K\cap\ker C_P$. For full support
+the matching condition is precisely $\langle f,MGz\rangle=0$.
+A connected graph gradient with constant matrix kernel tests positivity
+of the weighted total prescribed matrix; a kernel spanned only by the identity
+profile tests weighted total trace. Strict positivity characterizes the attained
+full-space case in each respective record. This is an analytic application of the Gibbs and relative entropy identities.
+
+### Channel records
+
+For a channel Choi operator $J$ with $\operatorname{Tr}_{\rm out}J=I_{\rm in}$,
+take the input marginal observables $A\otimes I_{\rm out}$ in $K$ and
+include the other tomography observables being retained. These pairings
+and positivity define the fiber of compatible channels. The identity
+observable fixes the trace and ensures closedness of the projected
+positive cone. Strict feasibility means that the fiber contains a
+positive definite Choi operator. At singular feasible readings the
+support reduction selects a Choi operator in the same fiber. Uniqueness
+of the variational choice follows from the specified objective.
+Uniqueness from the observations alone requires a singleton fiber.

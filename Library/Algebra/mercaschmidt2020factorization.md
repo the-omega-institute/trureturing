@@ -14,6 +14,10 @@ triage: anchor
 
 # Merca–Schmidt on generalized Lambert factorization
 
+## Verified locator
+
+The journal metadata identifies the article by DOI `10.1007/s11139-018-0095-7`. The equation scope is arXiv:1712.00611v1, at the declared URL <https://arxiv.org/abs/1712.00611v1>. Remark 2.7 defines the degenerate factorization on p. 8 and gives the unweighted conjecture in equation (5) on p. 9, followed by the weighted correction that lists row 58. The Springer version-of-record equation remains unverified. [Journal metadata](https://doi.org/10.1007/s11139-018-0095-7) · [Remark 2.7, equation (5)](https://arxiv.org/pdf/1712.00611v1#page=9)
+
 ## Source and scope
 
 - Mircea Merca and Maxie D. Schmidt, *Factorization Theorems for Generalized Lambert Series and Applications*, **The Ramanujan Journal** 51(2), 391–419 (2020), online 2019. The inspected manuscript is arXiv:1712.00611v1, 2 December 2017. Theorem 2.5 is on p. 6, Remark 2.7 on pp. 7–9, equation (5) and the weighted exceptional-row list on p. 9, and Theorem 3.1 on pp. 10–11. [Versioned manuscript](https://arxiv.org/pdf/1712.00611v1) · [Journal metadata](https://doi.org/10.1007/s11139-018-0095-7)

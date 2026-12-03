@@ -95,6 +95,15 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
       - name: Fetch the selected predecessor ancestry before disconnecting the checkout
@@ -132,6 +141,7 @@ jobs:
           # The publication and restore programs and the build configuration they read.
           CI_HIT_PATHS: |
             Meta/publication-job-checkout/mise.toml
+            Meta/analysis-toolchain/mise.toml
             .config/mise/conf.d/chrono-cache.toml
             .config/mise/conf.d/trureturing-compiler-cache.toml
             .editorconfig
@@ -161,6 +171,8 @@ jobs:
             NuGet.Config
             NuGet.config
             Reg/*.lean
+            .config/mise/conf.d/reg-interface.toml
+            .config/mise/conf.d/reg-workspace.toml
             Reg/lake-manifest.json
             Reg/lakefile.*
             Trureturing.lean
@@ -228,7 +240,11 @@ jobs:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
       - if: steps.entry.outputs.hit == 'true'
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - name: Set the transfer budget for named volume verification
         if: inputs.volume_test_id != ''
         run: echo 'STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS=21600' >> "$GITHUB_ENV"
@@ -339,9 +355,34 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
-      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Install the pinned Lean toolchain installer and Elan
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/analysis-toolchain
+          install_args: http:trureturing-lean-toolchain http:elan-init
+          cache: false
+          env: false
+      - shell: bash
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Resolve the Reg interface for indexed recovery
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        run: lake -d Reg env true
       - name: Set the transfer budget for named volume recovery
         if: inputs.volume_test_id != ''
         run: echo 'STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS=7200' >> "$GITHUB_ENV"
