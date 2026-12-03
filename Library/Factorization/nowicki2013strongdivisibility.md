@@ -14,6 +14,8 @@ triage: anchor
 
 # Classical prefix-lcm reconstruction
 
+[Classical RH and strict Robin for every integer above 5040](../Zeros/alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
+
 ## Verified locator
 
 The primary source is Andrzej Nowicki, *Strong divisibility and
@@ -96,5 +98,5 @@ found no public distributor matching the needed natural equality.
 Downstream applications to `u(n)=n`, Fibonacci numbers, primitive
 rational factors and the centered Fibonacci defect are bindings of this
 supplier and other existing results. They earn no separate public
-theorem in this delivery. The exact Robin signed integral tail and
-the Riemann hypothesis remain open in the broader research task.
+theorem in this delivery. A direct estimate of the exact signed Robin integral
+tail remains open.

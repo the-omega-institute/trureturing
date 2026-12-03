@@ -82,3 +82,4 @@ The proof re-establishes two helpers that are private in the frozen GreenClassWi
 - Dependency: [D5/S3/Divergence/StrictGibbs](../../Divergence/StrictGibbs.md)
 - Dependency: [D5/S3/Entropy/EntropyDivergenceIdentity](../EntropyDivergenceIdentity.md)
 - Dependency: [D5/S3/Entropy/NamingWindow/GreenClassWindowEntropy](GreenClassWindowEntropy.md)
+- Dependency: [D5/S3/Entropy/NamingWindow/SumProductUpdate](SumProductUpdate.md)

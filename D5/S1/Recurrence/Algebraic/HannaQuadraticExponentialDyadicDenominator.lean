@@ -55,7 +55,6 @@ Dwork adapters are bind-only and are retained only with the displayed consumers.
 -/
 
 import Mathlib.NumberTheory.Padics.PadicNumbers
-import Batteries.Tactic.OpenPrivate
 import D5.S1.Recurrence.Algebraic.DoldExponentialIntegrality
 import Mathlib.NumberTheory.Multiplicity
 
@@ -63,8 +62,7 @@ namespace D5.S1.Recurrence.Algebraic.HannaQuadraticExponentialDyadicDenominator
 
 open PowerSeries
 
-open private expSeries_constant from
-  D5.S1.Recurrence.Algebraic.DoldExponentialIntegrality
+open D5.S1.Recurrence.Algebraic.DoldExponentialIntegrality (expSeries_constant)
 open D5.S1.Recurrence.Algebraic.DoldExponentialIntegrality (expSeries_derivative)
 
 /-- The sum over m ≥ 1 in OEIS A174491, with zero constant coefficient. -/
@@ -248,8 +246,7 @@ private lemma source_coeff_val : ∀ n : ℕ,
 
 open D5.S1.Recurrence.Algebraic.DoldExponentialIntegrality
   (IsRIntegralRat IsRIntegralPS localRat_iff_val_nonneg)
-open private local_exp_of_log_difference from
-  D5.S1.Recurrence.Algebraic.DoldExponentialIntegrality
+open D5.S1.Recurrence.Algebraic.DoldExponentialIntegrality (local_exp_of_log_difference)
 
 private lemma odd_prime_not_dvd_two (p : ℕ) (hp : p.Prime) (hodd : Odd p) : ¬ p ∣ 2 := by
   exact hp.coprime_iff_not_dvd.mp hodd.coprime_two_right

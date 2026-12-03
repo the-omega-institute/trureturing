@@ -6,7 +6,19 @@ Least harmonic hitting functions for finite stochastic kernels.
 
 Let S be any finite state space and W a real nonnegative stochastic matrix. Fix distinct states d0 and d1 whose rows are the corresponding point masses. The function hitWithin(W,d1,0,x) is the indicator of x=d1, and hitWithin(W,d1,n+1,x) is the W-row average of hitWithin(W,d1,n). Define everHit(W,d1,x) as the supremum of these values over all natural n. Time zero is included. Future(S,n) is the complete finite space of n subsequent states; futureMass is the product of the corresponding transition weights, and visits records whether the initial state or any of those n states equals d1.
 
-**Theorem 1.1 (The least hitting solution without auxiliary termination).**
+**Theorem 1.1 (Normalization of finite future weights).**
+
+Lean statement: `D5/S3/Estimation/SequentialDecisionRisk/FiniteMarkovEverHit.future_mass_sum`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Estimation/SequentialDecisionRisk/FiniteMarkovEverHit.future_mass_sum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every finite state space S and real kernel W whose row sums are one, the sum of futureMass over the length-n futures from any starting state is one for every natural n.
+
+**Theorem 1.2 (The least hitting solution without auxiliary termination).**
 
 Lean statement: `D5/S3/Estimation/SequentialDecisionRisk/FiniteMarkovEverHit.ever_hit_harmonic`
 
@@ -21,3 +33,4 @@ For every finite S and every such W,d0,d1, everHit lies in [0,1], equals zero at
 ## References
 
 - Truth anchor: `D5/S3/Estimation/SequentialDecisionRisk/FiniteMarkovEverHit.ever_hit_harmonic`
+- Truth anchor: `D5/S3/Estimation/SequentialDecisionRisk/FiniteMarkovEverHit.future_mass_sum`

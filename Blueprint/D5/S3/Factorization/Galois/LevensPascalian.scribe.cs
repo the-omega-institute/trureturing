@@ -43,7 +43,21 @@ internal sealed class LevensPascalianDocument : IScribeDocumentDefinition
                 DescribeRole.Theorem,
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("levens-2025-pascalian-galois-square-discriminant"),
-                    ResolutionKind.Refuted)))));
+                    ResolutionKind.Refuted)),
+            Describe.Lean(
+                DescribeId.Create("levens-vandermonde-permutation-sign"),
+                DeclarationHandle.Create(Prefix + "sign_eq_one_of_vandermonde_sq"),
+                H("Parity from a rational Vandermonde square"),
+                StatementSource.FromAuthor(Disp(VandermondeSignFormula())),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "AutQ(K) denotes the group of ℚ-algebra automorphisms of K, and aK(a) "
+                    + "is the image of a under the algebra map from ℚ to K. The determinant "
+                    + "of the Vandermonde matrix of the injective vector r is nonzero. If "
+                    + "its square equals aK(a)², the determinant is aK(a) or its negative, "
+                    + "so s fixes it. Applying s entrywise permutes the rows by p. The "
+                    + "determinant transformation and cancellation give sign p = 1."))),
+                DescribeRole.Theorem))));
 
     private static DocumentBlock Node(string id, string title, string name, Formula formula,
         string prose, AssessedProvenance provenance) => Describe.Lean(
@@ -83,6 +97,29 @@ internal sealed class LevensPascalianDocument : IScribeDocumentDefinition
                     new Formula.Binary(D(2), FormulaBinaryOperator.Multiply, X("m")),
                     FormulaBinaryOperator.Add, D(1)))),
                 At(Local("hyperoctahedral"), X("m")))))));
+
+    private static Formula VandermondeSignFormula()
+    {
+        Formula field = X("K"), size = X("n"), index = X("i"), values = X("r");
+        Formula automorphism = X("s"), permutation = X("p"), rational = X("a");
+        Formula fin = At(Q("Fin"), size);
+        Formula square = new Formula.Power(At(Q("det"), At(Q("Vandermonde"), values)), D(2));
+        Formula imageSquare = new Formula.Power(At(Q("aK"), rational), D(2));
+        Formula compatible = All("i", fin, Equal(At(automorphism, At(values, index)),
+            At(values, At(permutation, index))));
+        return Seq(
+            Forall, Sp, Typed(field, Q("Type")), Sp,
+            OpenBracket, At(Q("Field"), field), CloseBracket, Sp,
+            OpenBracket, At(Q("CharZero"), field), CloseBracket, Sp,
+            OpenBracket, At(Q("Algebra"), Rationals(), field), CloseBracket, Sp,
+            Typed(size, Naturals()), Sp, Typed(values, Seq(fin, Sp, To, Sp, field)), Sp,
+            Typed(automorphism, At(Q("AutQ"), field)), Sp,
+            Typed(permutation, At(Q("Perm"), fin)), Sp, Typed(rational, Rationals()), Comma, Sp,
+            At(Q("Injective"), values), Sp, Longrightarrow, Sp,
+            Parenthesized(compatible), Sp, Longrightarrow, Sp,
+            Parenthesized(Equal(square, imageSquare)), Sp, Longrightarrow, Sp,
+            Equal(At(Q("sign"), permutation), D(1)));
+    }
 
     private static Formula QGal(Formula p) => At(Q("Polynomial", "Gal"), p);
     private static Formula Local(string name) => Q("D5", "S3", "Factorization", "Galois", "LevensPascalian", name);

@@ -64,8 +64,7 @@ internal sealed class OriginalMovingCutBudgetDocument : IScribeDocumentDefinitio
                         + "complete selected S, the favorable paired term, "
                         + "the early-error estimate and cofinal positive-mass "
                         + "original witnesses are not conclusions of this "
-                        + "theorem. The full signed Robin/RH obligation "
-                        + "remains open."))),
+                        + "theorem. The signed estimates needed to complete this independent Robin route remain open. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("original-cut-row-pointwise-budget"),
@@ -92,9 +91,7 @@ internal sealed class OriginalMovingCutBudgetDocument : IScribeDocumentDefinitio
                         + "pointwise budget.")),
                     Paragraph(Text(
                         "The complete crossing budget supplies the aggregate "
-                        + "estimate below on any measurable complete S. The "
-                        + "paired baseline inequality, early-error decay, "
-                        + "cofinal witnesses and full signed Robin/RH "
-                        + "conclusion remain separate obligations."))),
+                        + "estimate below on any measurable complete S. A derivation of the signed Robin inequality along this route would still require the "
+                        + "paired baseline inequality, early-error decay and cofinal witnesses."))),
                 DescribeRole.Theorem))));
 }

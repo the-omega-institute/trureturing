@@ -9,11 +9,20 @@ internal sealed class DimitrovLowerBoundsC4C5Document : IScribeDocumentDefinitio
     private const string Prefix = "D5/S3/Arith/Divisors/DimitrovLowerBoundsC4C5.";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/ArithUnits/dimitrov2026c4c5");
+    private static readonly LibraryNoteRef ReciprocalBoundSource =
+        LibraryNoteRef.Create("D5/L/ArithUnits/mazur2026reciprocal");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Dimitrov's reciprocal-product Conjectures 4 and 5 hold for every n ≥ 2 and k ≥ 1.",
         H("Dimitrov's full reciprocal-product lower bounds"),
         Blocks(
+            Node("ordered_reciprocal_bound", "Ordered reciprocal-product bound", ReciprocalBody(),
+                "For positive X≤Y≤Z and 1≤R≤Y/X, transitivity gives R≤Z/X. "
+                + "The ordered statement specializes FrontierMathLean.three_term_ratio_inequality at "
+                + "A=X, B=Y, C=Z, r=R. Its proof uses the modified Apache-2.0 port of that theorem "
+                + "and its normalized_three_variable_inequality and add_inv_mono_on_one suppliers "
+                + "by Michael Mazur, with the upstream Codex contribution disclosed in the source note.",
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(ReciprocalBoundSource)),
             Node("psi_ge", "Dedekind psi exceeds n", PsiLowerBody(),
                 "For every n ≥ 2, the prime-factor product gives n+1 ≤ psi(n).",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
@@ -61,6 +70,17 @@ internal sealed class DimitrovLowerBoundsC4C5Document : IScribeDocumentDefinitio
             DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(Disp(formula)),
             provenance, Blocks(Paragraph(Text(prose))), role,
             openProblemResolutionClaim: resolution);
+
+    private static Formula ReciprocalBody()
+    {
+        Formula x = F.Id("X"), y = F.Id("Y"), z = F.Id("Z"), r = F.Id("R");
+        Formula lhs = Mul(Parenthesized(Add(Add(x, y), z)),
+            Parenthesized(Add(Add(Div(D(1), x), Div(D(1), y)), Div(D(1), z))));
+        Formula rhs = Add(D(5), Mul(D(2), Parenthesized(Add(r, Div(D(1), r)))));
+        Formula body = Imp(new Formula.Relation(D(0), FormulaRelationOperator.LessThan, x),
+            Imp(Le(x, y), Imp(Le(y, z), Imp(Le(D(1), r), Imp(Le(r, Div(y, x)), Ge(lhs, rhs))))));
+        return All("X", Reals(), All("Y", Reals(), All("Z", Reals(), All("R", Reals(), body))));
+    }
 
     private static Formula PsiLowerBody()
     {

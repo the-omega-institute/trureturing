@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Square and cube corrections to the prime-only tail under RH
+Square and cube corrections to the prime-only tail
 
 Write Qtheta for the prime-only tail, D for squareDensity, and W(a,B) for the integral of rootWindowDensity over [log(a),log(B)]. At a positive cutoff x the square-cutoff primitive is
 
@@ -48,7 +48,7 @@ $$RH \Rightarrow \left(\exists T \in \mathbb{R},\; \exists K \in \mathbb{R},\; 8
 
 *Commentary.*
 
-The prime-power bias tends to 2 in the square-root scaling. Under RH the normalized complete tail is eventually bounded in absolute value by firstLiMass plus 1/2, which is strictly below 3/2. These bounds give a strictly positive prime-only density on the whole late half-axis.
+The prime-power bias tends to 2 in the square-root scaling. By the Riemann Hypothesis, the normalized complete tail is eventually bounded in absolute value by firstLiMass plus 1/2, which is strictly below 3/2. These bounds give a strictly positive prime-only density on the whole late half-axis.
 
 Integrate the cube term over [log(a),log(B)] to obtain 9(a^(-1/6)-B^(-1/6)). Use the same endpoints for the square primitive and integrate the residual majorant on that interval to retain a^(-3/10)-B^(-3/10). Equal endpoints are included. The statement uses the full actual zero occurrences and requires no independence of ordinates.
 
@@ -78,7 +78,7 @@ $$RH \Leftrightarrow \left(\exists T \in \mathbb{R},\; \exists K \in \mathbb{R},
 
 *Commentary.*
 
-Both endpoint primitives are bounded for cutoffs at least 1 by absolute summability, the ordinate gap and the open critical strip. At a fixed admissible left cutoff, the window estimate then bounds the mass minus its logarithmic main term. The wide-window prime-tail theorem forces this discrepancy to grow beyond every bound if RH fails, once the right endpoint is sufficiently large and at least the square of the left cutoff.
+Both endpoint primitives are bounded for cutoffs at least 1 by absolute summability, the ordinate gap and the open critical strip. At a fixed admissible left cutoff, the window estimate then bounds the mass minus its logarithmic main term. For the reverse implication, argue by contraposition. Under the negation of RH, the wide-window prime-tail theorem forces this discrepancy to grow beyond every bound once the right endpoint is sufficiently large and at least the square of the left cutoff, contradicting the window estimate.
 
 ## References
 

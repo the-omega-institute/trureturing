@@ -22,7 +22,9 @@ budgets below are applications of standard Euler--Maclaurin and Laguerre
 identities, not a new version of those results or a priority claim.
 The adjacent-Fibonacci consumer reuses Lagarias's Weil kernel. This is
 paper mathematics without Lean certification; the actual signed prime
-estimate and RH remain unproved.
+estimate remains unproved.
+
+[Classical RH and strict Robin for every integer above 5040](alpoge2026riemann.md#classical-rh-and-robins-inequality) follow from the frozen statements. The estimates below concern the specific method discussed here.
 
 ## CS1. Exact normalization and the ordered prime-power term
 
@@ -240,7 +242,7 @@ realization.
 This controlled Stieltjes contribution is sufficient for CS11; it is
 not an upper bound on $P_n$, $E_j$, $\lambda_n$ or the Robin response.
 The Fibonacci absolute-growth bound, the original joint signed Robin
-estimate, the endpoint half-variance bound and RH remain unresolved.
+estimate and the endpoint half-variance bound remain unresolved.
 
 ## CS5. The higher-prime-power channel has a finite Laguerre energy
 
@@ -424,7 +426,7 @@ $$
 $$
 
 The [classical Cramér square-mean estimate](cramer1922mittelwert.md),
-printed p.147, supplies **under RH**
+printed p.147, applied to [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) supplies
 $M(X):=\int_2^X|\psi(t)-t|^2/t\,dt=O(X)$.
 For $k\ge1$, its contribution to $J_\psi$ on $[2^k,2^{k+1}]$ is at most
 
@@ -432,7 +434,7 @@ $$
 \frac{M(2^{k+1})}{2^k(k\log2)^2}=O(k^{-2}).
 $$
 
-Summing proves $J_\psi<\infty$ under RH. The classical mean-square
+Summing proves $J_\psi<\infty$ using the classical Riemann Hypothesis. The classical mean-square
 result is reused with its stated weight and hypothesis; the dyadic
 transfer is its parameter application to CS21.
 
@@ -452,10 +454,7 @@ $$
 
 This is a paper application of classical sources and the existing
 coefficient interface, without Lean certification or a priority claim.
-It classifies a possible sufficient route; no unconditional finite
-energy or new actual prime estimate has been acquired. Proving that
-energy finite remains a legitimate RH strategy, but assuming it does
-not supply an independently available reserve. The original signed
+The forward calculation from [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) proves finiteness of the energy. An independent proof of finiteness would also give RH by (CS22). The original signed
 trace/determinant conditions remain unpaid; a norm is not imposed as
 the necessary intermediate mechanism for any particular finite triple.
 The original Robin estimate and endpoint half-variance bound also
@@ -465,10 +464,9 @@ remain unresolved.
 
 The following parameter application controls the omitted part of the
 actual ordered CS18 row simultaneously for growing degrees. It uses
-the existing PNT supplier and the classical finite Laguerre series;
+the existing PNT supplier and the classical finite Laguerre series.
 it is not a new prime-distribution estimate or a priority claim.
-The finite signed head, the original joint inequalities and RH remain
-unresolved. No numerical execution or practical cutoff claim is made.
+The finite signed head and the original joint inequalities remain unresolved. No numerical execution or practical cutoff claim is made.
 
 For an integer $X\ge3$, let $Q_n(X)$ be the bracket in CS18 before
 taking its limit, with the same cutoff in both sums, and put $U=\log X$.
@@ -679,8 +677,7 @@ $$
 This pays the actual growing low-prime prefix and carries the already
 paid remote tail, leaving the actual middle interval in the original
 signed matrix. It does not bound the sign of that middle or establish
-its eventual positivity. The original complete joint estimate, Robin,
-the endpoint half-variance bound and RH remain unresolved. This
+its eventual positivity. The original complete joint estimate and the endpoint half-variance bound remain unresolved. This
 application has no new Lean certification.
 
 ## CS10. Two weaker signed targets on the actual middle
@@ -821,8 +818,8 @@ or the signed joint form. It does not rule out further signed arithmetic
 information, exact endpoint cancellation or a different representation.
 What remains unpaid is an estimate of the actual same-source middle
 with both endpoints, sufficient for CS29 or another valid RH route.
-Robin, the complete joint estimate, endpoint half-variance and RH remain
-unresolved; no new Lean certification is asserted.
+The complete same-source joint estimate and endpoint half-variance remain
+unresolved. This estimate has no new Lean certification.
 
 ## CS12. A positive-data representation with a signed inversion
 
@@ -842,9 +839,8 @@ signed binomial weights: the coefficient matrix already at index
 $m=a<b<c$ is indefinite. Thus no termwise positivity transport is
 supplied. The same-source weighted sum retains the original unresolved
 sign problem; positivity of the whole transferred matrix is not
-asserted. The CS29 targets, Robin, endpoint half-variance and RH remain
-unproved. The source identities and estimates are directly reused;
-the growing-parameter transfer is a paper application without Lean
+asserted. The CS29 targets and endpoint half-variance remain unproved. The source identities and estimates are directly reused.
+The growing-parameter transfer is a paper application without Lean
 certification, numerical execution or a literature-priority claim.
 
 ## CS13. An explicit whole-matrix transfer and its finite signed consumer
@@ -871,8 +867,7 @@ with $c\ge10^{24}$, then consume it in a finite all-vector bound:
 $$K_j^{mid}\succeq cI_2/50000\qquad(10^{24}\le c\le5\cdot10^{25}).$$
 
 The matrix is the ORIGINAL actual arithmetic middle, not a new surrogate
-or a scalar Li-positivity inference. The full RH/strictRobin target
-remains unchanged and unproved.
+or a scalar Li-positivity inference. The finite-matrix route still needs cofinal positivity.
 
 ### An explicit finite comparison from the classical equation
 
@@ -1091,5 +1086,5 @@ EB5 is an effective approximation with the stated constants for every
 adjacent positive Fibonacci triple $c\ge10^{24}$; its error is
 $O(c^{3/4}(\log c)^{-3/4})$. EB8 additionally gives a finite sign for
 the original arithmetic middle, with CS28's unchanged source, cutoffs
-and full $h^*$. Cofinal positivity, an all-integer Robin interval beyond
-the existing results, and RH remain unresolved.
+and full $h^*$. The finite-matrix argument still needs cofinal positivity
+and an independent same-source estimate for the full CS29 target.

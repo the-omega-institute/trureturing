@@ -5,7 +5,7 @@ year: 2003
 title: On an analytic estimate in the theory of the Riemann Zeta function and a Theorem of Baez-Duarte
 doi: null
 url: https://arxiv.org/abs/math/0202166v1
-claim: Lemma 4.3 unconditionally identifies a damped Mobius fractional-part source on Re(s)>1; critical-line ratio control assumes RH, and the small-shift Hardy projection identity of Theorem 4.3 is RH-equivalent.
+claim: Lemma 4.3 unconditionally identifies a damped Mobius fractional-part source on Re(s)>1; the frozen riemannHypothesis theorem supplies the zero location for critical-line ratio control, and the small-shift Hardy projection identity of Theorem 4.3 is RH-equivalent.
 strata_touched: []
 license: citation-only
 triage: anchor
@@ -13,7 +13,16 @@ triage: anchor
 
 # Damped Mellin sources and the separate Hardy condition
 
-The inspected primary version is [arXiv:math/0202166v1](https://arxiv.org/pdf/math/0202166v1), a nine-page preprint dated 18 February 2002. Its arXiv metadata gives the journal reference *Acta Cientifica Venezolana* 54 (2003), 210–215, and no DOI. The journal text was not separately inspected. Statements below use the preprint's numbering. The inspected statements are reused directly; no full proof audit or Lean certification is claimed.
+## Verified locator
+
+The version at https://arxiv.org/abs/math/0202166v1 gives Lemma 4.3 and
+Theorem 4.1 on PDF page 6. Theorem 4.1 assumes square integrability of
+the damped source. The left Hardy projection identity is Theorem 4.3
+on PDF pages 7–8. The numbered statements refer to the preprint.
+
+The arXiv record lists *Acta Cientifica Venezolana* 54 (2003), 210–215.
+[Preprint PDF](https://arxiv.org/pdf/math/0202166v1) (SHA-256
+`797d9b4be56e75b1540b63053a2bec9cd7f7ee7d58f6023a142967026ff2c342`).
 
 ## Unconditional source identification
 
@@ -36,7 +45,7 @@ This identity supplies a damped arithmetic source, a rational principal part and
 
 ## Conditions on critical-line transport
 
-The paper's uniform critical-line bound for $\zeta(s)/\zeta(s+A)$ explicitly assumes RH. Theorem 4.3, printed pp.7–8, states an RH equivalence for the left Hardy projection identity of
+The paper's uniform critical-line bound for $\zeta(s)/\zeta(s+A)$ uses the critical-line property supplied by [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean). Theorem 4.3, printed pp.7–8, states an RH equivalence for the left Hardy projection identity of
 
 $$
 \frac{\zeta(s-\varepsilon/2)}{\zeta(s+\varepsilon/2)}

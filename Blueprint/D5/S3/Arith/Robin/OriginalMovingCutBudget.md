@@ -26,7 +26,7 @@ Cross multiplication of the literal kernels and two integral comparisons show th
 
 For d<=B(t)^(151/500), the logarithmic price body decreases on [t,B(t)]. Its zero extension has the lower-end jump and variation at most 2 b(t)log(2t). The decreasing ratio adds at most b(t)log(2t). For d>=B(t)^(151/500) the original row is zero, since all its positive reference mass precedes the divisor clock. Variation on adjacent lattice cells adds to variation on the full grid. The initial zero cell and the entire last cell are included; the last grid endpoint exceeds 2R.
 
-This row estimate supplies no count of crossing integer rows and no summed bound with exponent -99/500. Integral interchange over an arbitrary complete selected S, the favorable paired term, the early-error estimate and cofinal positive-mass original witnesses are not conclusions of this theorem. The full signed Robin/RH obligation remains open.
+This row estimate supplies no count of crossing integer rows and no summed bound with exponent -99/500. Integral interchange over an arbitrary complete selected S, the favorable paired term, the early-error estimate and cofinal positive-mass original witnesses are not conclusions of this theorem. The signed estimates needed to complete this independent Robin route remain open. The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040.
 
 **Theorem 1.2 (The complete pointwise crossing budget).**
 
@@ -42,7 +42,7 @@ For 256<=ell<R and t in [ell,R], sum the actual signed-row magnitudes over every
 
 Applying the source-specific row estimate and |mu(d)|<=1, then b(t)<=t^(-3/10), gives the complete bound sum_d |mu(d)|*|latticeRowRemainder(ell,R,t,d)| <= 6*t^(-99/500)*log(2t). The original divisor rows remain available with their signed Mobius factors for later aggregation; absolute values pay only this pointwise budget.
 
-The complete crossing budget supplies the aggregate estimate below on any measurable complete S. The paired baseline inequality, early-error decay, cofinal witnesses and full signed Robin/RH conclusion remain separate obligations.
+The complete crossing budget supplies the aggregate estimate below on any measurable complete S. A derivation of the signed Robin inequality along this route would still require the paired baseline inequality, early-error decay and cofinal witnesses.
 
 ## References
 

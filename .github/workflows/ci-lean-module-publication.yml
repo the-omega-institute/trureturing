@@ -1,0 +1,194 @@
+name: Publish Lean module shards
+
+on:
+  workflow_call:
+    inputs:
+      source:
+        required: true
+        type: string
+      kind:
+        required: true
+        type: string
+      already_published:
+        required: true
+        type: boolean
+      compiler_prepared:
+        description: Stage the saved plan after the exclusive compiler coordinator succeeds
+        type: boolean
+        default: false
+      shard_mib:
+        required: true
+        type: number
+
+env:
+  STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS: '21600'
+
+jobs:
+  plan:
+    if: ${{ !inputs.already_published && !inputs.compiler_prepared }}
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_work: ${{ steps.plan.outputs.has_work }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source }}
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+            /.github/scripts/check-staged-compiler.py
+            /.github/actions/lean-publication-plan/
+            /Meta/source-tool-route/mise.toml
+          persist-credentials: false
+      - id: plan
+        uses: ./release-workflow/.github/actions/lean-publication-plan
+        env:
+          LEAN_COMPILER_WORKERS: ${{ vars.LEAN_COMPILER_WORKERS }}
+        with:
+          kind: ${{ inputs.kind }}
+          shard-mib: ${{ inputs.shard_mib }}
+          artifact-suffix: ${{ inputs.source }}
+
+  compile:
+    needs: plan
+    if: inputs.kind == 'report' && needs.plan.outputs.has_work == 'true'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/ci-lean-generation-compile.yml
+    with:
+      kind: ${{ inputs.kind }}
+      source: ${{ inputs.source }}
+      matrix: ${{ needs.plan.outputs.matrix }}
+
+  stage:
+    outputs:
+      report_sha256: ${{ steps.report_index.outputs.sha256 }}
+    needs: [plan, compile]
+    if: >-
+      !cancelled() &&
+      ((inputs.kind == 'compiler' && inputs.compiler_prepared && !inputs.already_published) ||
+       (needs.plan.result == 'success' && ((needs.plan.outputs.has_work == 'false' && needs.compile.result == 'skipped') ||
+       (inputs.kind == 'report' && needs.compile.result == 'success'))))
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source }}
+          sparse-checkout: |
+            .github
+            Meta
+            tools
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+          persist-credentials: false
+      - run: bash release-workflow/.github/scripts/install-release-tools.sh
+      - uses: actions/download-artifact@v8
+        with:
+          name: module-plan-${{ inputs.kind == 'report' && inputs.source || github.run_id }}
+          path: ${{ runner.temp }}
+          digest-mismatch: error
+      - name: Stage and read back the immutable module index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STRATALINT_CACHE_WRITES: 'true'
+        uses: ./.github/actions/lean-cache-shards
+        with:
+          kind: ${{ inputs.kind }}
+          operation: module-stage
+      - name: Record the staged report index digest
+        if: inputs.kind == 'report'
+        id: report_index
+        env:
+          PYTHONPATH: tools/scripts/worktree
+        run: |
+          python3 - "$RUNNER_TEMP/module-index.json" >> "$GITHUB_OUTPUT" <<'PYTHON'
+          import json
+          import sys
+          from lean_generation_plan import digest
+
+          with open(sys.argv[1]) as index:
+              print("sha256=" + digest(json.load(index)))
+          PYTHON
+
+  verify:
+    needs: stage
+    if: >-
+      !cancelled() && inputs.kind == 'compiler' &&
+      (needs.stage.result == 'success' || (inputs.already_published && needs.stage.result == 'skipped'))
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci-lean-module-verify.yml
+    with:
+      kind: ${{ inputs.kind }}
+      source: ${{ inputs.source }}
+      exact: true
+      staged: ${{ !inputs.already_published }}
+
+  promote:
+    needs: [stage, verify]
+    if: >-
+      !cancelled() && !inputs.already_published && needs.stage.result == 'success' &&
+      ((inputs.kind == 'report' && needs.stage.outputs.report_sha256 != '') ||
+       (inputs.kind == 'compiler' && needs.verify.result == 'success'))
+    runs-on: ubuntu-24.04-arm
+    environment:
+      name: ${{ inputs.kind == 'compiler' && 'cache-release' || 'report-release' }}
+      deployment: false
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source }}
+          sparse-checkout: |
+            .github
+            Meta
+            tools
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: release-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /.github/scripts/install-tools.py
+            /.github/scripts/install-release-tools.sh
+          persist-credentials: false
+      - run: bash release-workflow/.github/scripts/install-release-tools.sh
+      - name: Publish the verified index
+        env:
+          LEAN_REPORT_VERIFIED_INDEX_SHA256: ${{ needs.stage.outputs.report_sha256 }}
+          LEAN_COMPILER_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.candidate_sha256 }}
+          GH_TOKEN: ${{ github.token }}
+          STRATALINT_CACHE_WRITES: 'true'
+        uses: ./.github/actions/lean-cache-shards
+        with:
+          kind: ${{ inputs.kind }}
+          operation: module-promote
+          version: ${{ format('lean-modules-{0}{1}', inputs.source, inputs.kind == 'report' && '-report' || '') }}

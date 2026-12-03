@@ -9,14 +9,76 @@ on:
   schedule:
     - cron: '17 4 * * 1'
   workflow_dispatch:
+    inputs:
+      suite:
+        description: 选择要运行的验证
+        type: choice
+        options:
+          - fixtures
+          - scoped-report
+          - scoped-report-cgroup-smoke
+          - scoped-report-cgroup
+          - report-resource-probe
+          - delegated-resource-probe
+        default: fixtures
+      candidate_sha:
+        description: 受审的报告基准候选提交，留空使用本分支的工具 pin
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 jobs:
+  report-resource-probe:
+    if: >-
+      github.event_name == 'workflow_dispatch' && (inputs.suite == 'report-resource-probe' || inputs.suite == 'delegated-resource-probe') &&
+      startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: .github/scripts/report-resource-service.py
+          persist-credentials: false
+      - name: Check cgroup delegation and swap accounting
+        env:
+          PROBE_SUITE: ${{ inputs.suite }}
+        run: /usr/bin/python3 -I -B .github/scripts/report-resource-service.py
+      - name: Verify attaching separate ordinary runner processes to one service
+        if: inputs.suite == 'delegated-resource-probe'
+        env:
+          SCOPE: '218'
+          REPEAT: '0'
+        run: |
+          helper=.github/scripts/report-resource-service.py
+          trap '/usr/bin/python3 -I -B "$helper" stop' EXIT
+          /usr/bin/python3 -I -B "$helper" start
+          /usr/bin/python3 -I -B "$helper" test-attachment
+          /usr/bin/python3 -I -B "$helper" test-attachment
+
+  scoped-report-benchmark:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.suite == 'scoped-report' || inputs.suite == 'scoped-report-cgroup' || inputs.suite == 'scoped-report-cgroup-smoke') &&
+      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
+    with:
+      candidate_sha: ${{ inputs.candidate_sha }}
+      request_cgroup: ${{ startsWith(inputs.suite, 'scoped-report-cgroup') }}
+      smoke: ${{ inputs.suite == 'scoped-report-cgroup-smoke' }}
+
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
-    if: github.ref == 'refs/heads/dev' || (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests'))
+    if: >-
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
     # First real run 34144393161 (workflow_dispatch on dev, 2026-09-07): job
@@ -42,13 +104,20 @@ jobs:
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
 
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: steps.checkout-publish.outcome == 'success'
+        with:
+          version: 2026.11.12
+          working_directory: Meta/selected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - name: Validate candidate and strip checkout remote
         if: steps.checkout-publish.outcome == 'success'
-        env:
-          CI_HIT_PATHS: '*'
-          CI_PUSH_BEFORE: ${{ github.event.before }}
         shell: bash
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" '' >> "$GITHUB_OUTPUT"
 
       - name: Read the pinned .NET SDK version
         id: dotnet-sdk
@@ -76,13 +145,11 @@ jobs:
           key: ${{ steps.keys.outputs.elan_key }}
 
       - name: Install the pinned Lean toolchain
-        shell: bash
         env:
-          TOOLCHAIN_FILE: ${{ github.workspace }}/lean-toolchain
+          MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
-          set -euo pipefail
-          "$GITHUB_WORKSPACE/tools/scripts/workflow/install-lean-toolchain.sh" \
-            "${TOOLCHAIN_FILE}" --github-path "$GITHUB_PATH"
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
 
       - name: Restore the Lean dependency layer
         id: dependency
@@ -106,11 +173,12 @@ jobs:
 
       - name: Restore optional validated seeds
         env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           PROJECT_OUTCOME: ${{ steps.project.outcome }}
-        run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --project-key "$PROJECT_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" --project-outcome "$PROJECT_OUTCOME"
+        run: mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
 
       - name: Install the artifact hashing tool
         shell: bash
@@ -131,6 +199,21 @@ jobs:
           set -euo pipefail
           mkdir -p "${OUTPUT_ROOT}"
           make lean LEAN_TARGETS="regInspector/LeanInformationAuditRegAnalysis" 2>&1 | tee "${OUTPUT_ROOT}/run.log"
+
+      - name: Install the pinned scoped Lean target selector
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          install_args: 'http:trureturing-scoped-report'
+          cache: false
+      - name: Verify downstream backend selection and frozen measurements
+        run: |
+          python3 -B src/D5Checks/test_backend_plan.py
+          python3 -B src/D5Checks/test_pure_mathlib.py
+          python3 -B src/D5Checks/test_backend_scheduling.py
+          make lean-report-prepare LEAN_TARGETS=D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
+          python3 -B src/D5Checks/test_frozen_measurement.py
 
       - name: Upload the analysis build log
         if: always() && steps.fixtures.outcome != 'skipped'

@@ -62,6 +62,6 @@ internal sealed class OmittedEulerClockTailDocument : IScribeDocumentDefinition
                         + "next-prime-clock term in the CS.11 Robin pairing. Its clock is L=log(p). "
                         + "Complete integral comparison, strict negativity, exponential-integral normalization, "
                         + "and the other terms of the full Robin pairing are not asserted by this unit. "
-                        + "The full Riemann hypothesis and Robin goal remain open."))),
+                        + "The frozen theorem D5/S3/Zeros/GRH.riemannHypothesis supplies the premise of D5/S3/Arith/Robin/PriceRecord/Effective/RobinEffectiveLargeBand.effective_robin_of_rh, giving strict Robin for every integer greater than 5040."))),
                 DescribeRole.Theorem))));
 }

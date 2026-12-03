@@ -10,6 +10,7 @@
 admission_basis: open-problem-resolution (#30655; Proved)
 escape_witness: none (consumed helpers of the settlement on the live path of HardinA229753.result)
 defects_rows: proof_shape=content; consumers=literal_bridge
+hda_transpose_defects: proof_shape=content; consumers=HardinA229641Strip.result
 literal_bridge: proof_shape=content; consumers=HardinA229753.result
 -/
 
@@ -77,5 +78,92 @@ theorem literal_bridge {k : ℕ} (H V : Finset (Fin k × Fin k))
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   rw [hc]
   rfl
+
+/-- Swapping the scan direction transports horizontal bonds to equal-row cut bonds and interchanges the two diagonals. -/
+theorem hda_transpose_defects {q n m : ℕ}
+    (A : Fin (n + 1) × Fin (m + 1) → Fin q) :
+    defects (Finset.univ.filter fun e => e.2.val = e.1.val + 1)
+        (Finset.univ.filter fun e => e.2.val = e.1.val + 1 ∨ e.1.val = e.2.val + 1)
+        (List.ofFn fun i j => A (i, j)) =
+      defects ∅ (Finset.univ.diag ∪
+        Finset.univ.filter fun e => e.2.val = e.1.val + 1 ∨ e.1.val = e.2.val + 1)
+        (List.ofFn fun j i => A (i, j)) := by
+  let forward (k : ℕ) : Fin k ↪ Fin (k + 1) × Fin (k + 1) :=
+    ⟨fun i => (i.castSucc, i.succ), fun _ _ h => Fin.castSucc_injective _ (congrArg Prod.fst h)⟩
+  let backward (k : ℕ) : Fin k ↪ Fin (k + 1) × Fin (k + 1) :=
+    (forward k).trans (Equiv.prodComm _ _).toEmbedding
+  have mem_forward {k : ℕ} (e : Fin (k + 1) × Fin (k + 1)) :
+      e ∈ Finset.univ.map (forward k) ↔ e.2.val = e.1.val + 1 := by
+    obtain ⟨x, y⟩ := e
+    simp only [Finset.mem_map, Finset.mem_univ, true_and]
+    change (∃ i : Fin k, (i.castSucc, i.succ) = (x, y)) ↔ y.val = x.val + 1
+    constructor
+    · rintro ⟨i, h⟩
+      cases h
+      rfl
+    · intro h
+      have hy : x.val + 1 < k + 1 := h ▸ y.isLt
+      have hx : x.val < k := Nat.lt_of_succ_lt_succ hy
+      exact ⟨x.castLT hx, Prod.ext (Fin.castSucc_castLT x hx) (Fin.ext h.symm)⟩
+  have mem_backward {k : ℕ} (e : Fin (k + 1) × Fin (k + 1)) :
+      e ∈ Finset.univ.map (backward k) ↔ e.1.val = e.2.val + 1 := by
+    change e ∈ Finset.univ.map ((forward k).trans (Equiv.prodComm _ _).toEmbedding) ↔ _
+    rw [← Finset.map_map, Finset.mem_map_equiv]
+    exact mem_forward e.swap
+  have horizontal : (Finset.univ.filter fun e : Fin (m + 1) × Fin (m + 1) =>
+      e.2.val = e.1.val + 1) = Finset.univ.map (forward m) := by
+    ext e
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_forward]
+  have diagonals (k : ℕ) : (Finset.univ.filter fun e : Fin (k + 1) × Fin (k + 1) =>
+      e.2.val = e.1.val + 1 ∨ e.1.val = e.2.val + 1) =
+      Finset.univ.map (forward k) ∪ Finset.univ.map (backward k) := by
+    ext e
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
+      mem_forward, mem_backward]
+  have diagonals_disjoint (k : ℕ) :
+      Disjoint (Finset.univ.map (forward k)) (Finset.univ.map (backward k)) := by
+    rw [Finset.disjoint_left]
+    intro e hf hb
+    have h₁ := (mem_forward e).mp hf
+    have h₂ := (mem_backward e).mp hb
+    omega
+  have count_union {k : ℕ} {E F : Finset (Fin k × Fin k)} (h : Disjoint E F)
+      (r t : Fin k → Fin q) :
+      bondDefects (E ∪ F) r t = bondDefects E r t + bondDefects F r t := by
+    simp only [bondDefects, Finset.card_filter]
+    exact Finset.sum_union h
+  have count_map {k l : ℕ} (e : Fin l ↪ Fin k × Fin k) (r t : Fin k → Fin q) :
+      bondDefects (Finset.univ.map e) r t =
+        ∑ i, if r (e i).1 = t (e i).2 then 1 else 0 := by
+    rw [bondDefects, Finset.card_filter, Finset.sum_map]
+  have hl : Disjoint (Finset.univ.diag : Finset (Fin (n + 1) × Fin (n + 1)))
+      (Finset.univ.map (forward n) ∪ Finset.univ.map (backward n)) := by
+    apply (Finset.disjoint_diag_offDiag (s := Finset.univ)).mono_right
+    intro e he
+    simp only [Finset.mem_union, mem_forward, mem_backward] at he
+    exact Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, fun eq => by
+      rcases e with ⟨x, y⟩
+      change x = y at eq
+      subst y
+      simp at he⟩
+  rw [defects_rows _ _ n, defects_rows _ _ m, horizontal, diagonals m, diagonals n]
+  have no_horizontal {k : ℕ} (r : Fin k → Fin q) : bondDefects ∅ r r = 0 := by
+    simp [bondDefects]
+  simp_rw [no_horizontal, count_union (diagonals_disjoint m), count_union hl,
+    count_union (diagonals_disjoint n),
+    Finset.diag, count_map]
+  dsimp only [forward, backward, Function.diag, Function.Embedding.coeFn_mk]
+  simp only [Finset.sum_const_zero, zero_add, Finset.sum_add_distrib]
+  rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin (n + 1)))),
+    Finset.sum_comm (s := (Finset.univ : Finset (Fin n))),
+    Finset.sum_comm (s := (Finset.univ : Finset (Fin n)))]
+  have antidiagonal :
+      (∑ j : Fin m, ∑ i : Fin n,
+        if A (i.castSucc, j.succ) = A (i.succ, j.castSucc) then (1 : ℕ) else 0) =
+      ∑ j : Fin m, ∑ i : Fin n,
+        if A (i.succ, j.castSucc) = A (i.castSucc, j.succ) then 1 else 0 := by
+    refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+    exact ite_cond_congr (propext eq_comm)
+  exact congrArg₂ (· + ·) rfl (congrArg₂ (· + ·) rfl antidiagonal)
 
 end D5.S3.StatisticalMechanics.Potts.KingDefects.TwoDefectStrips.GridBridge

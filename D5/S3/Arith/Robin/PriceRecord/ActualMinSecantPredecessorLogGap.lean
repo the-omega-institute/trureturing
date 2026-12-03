@@ -39,8 +39,8 @@ nearby-optimizer consumer; they assert no separate new mathematical content.
 The ordinary inputs are fallible source arguments, in the mature support geometry
 of Erdos--Nicolas, Repartition des nombres superabondants (1975), pp. 69--71.
 No novelty or six-exponentials supplier is asserted. The logarithmic ratio here
-is not identified with the original bank's denominator h. The bank, every fee,
-Robin/5040 and RH remain open.
+is not identified with the original bank's denominator h. The bank and its
+fees require separate estimates.
 -/
 
 set_option autoImplicit false

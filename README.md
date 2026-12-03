@@ -248,8 +248,33 @@ Two explicit boundaries live in [Hearts.lean](D5/X_Frontier/Hearts.lean):
 - **O-6:** `o6WeilPositivityStatement` defines a Weil-positivity proposition.
   Defining that proposition supplies no proof of it.
 
-These are open research obligations, not established impossibility results.
-This repository does **not** establish the Riemann hypothesis.
+Both Golden Observer obligations remain open.
+
+## Riemann Hypothesis and Dirichlet GRH
+
+D5 includes Levent Alpöge’s Lean proof of the classical Riemann Hypothesis and
+the generalized Riemann hypothesis for Dirichlet L-functions. The public entry
+exports five frozen theorems. Mathlib’s `RiemannHypothesis` puts every nontrivial
+zero of the Riemann zeta function on Re(s) = 1/2. For every Dirichlet character,
+the L-function is nonzero for Re(s) > 1/2, with the principal
+character at s = 1 excluded. Every zero in the open critical strip has real
+part 1/2. Their axiom dependencies are `propext`,
+`Classical.choice` and `Quot.sound`. [D5 source](D5/S3/Zeros/GRH.lean) · [Frozen declarations](Golden/Frozen/state/D5/S3/Zeros/GRH.lean.json)
+
+```lean
+import D5.S3.Zeros.GRH
+
+example : RiemannHypothesis := riemannHypothesis
+example : DirichletLZerosOnLine := LFunction_eq_zero_re
+```
+
+The Lean FRO and Mathlib Initiative verified that Alpöge’s proof establishes
+Mathlib’s exact `RiemannHypothesis`. The local D5 port uses the compact edition
+with this repository’s pinned Mathlib. In prose, use classical RH as a theorem.
+When a Lean declaration takes `RiemannHypothesis` as an argument, a caller can
+supply `riemannHypothesis` from the import above. Separate conditions such as
+zero simplicity and linear independence of ordinates retain their own status.
+[Lean and Mathlib statement](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) · [Pinned upstream theorem](https://github.com/leanprover-community/riemann-hypothesis/blob/56213504fa5f5b758a85fd6d8aa19df1db58ce1b/src/Main.lean#L9) · [Compact source](https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact)
 
 ## First run
 
@@ -300,12 +325,13 @@ Evaluating 42 illustrates the encoding; the theorem covers every natural number.
 
 ## Strict Omega mathematics
 
-The `trureturing` Lake package also provides `OmegaInit` and `OmegaMath` under
-`src/`. A strict Lean file starts with `prelude` and imports the module it uses.
-For the chapter 39 projective overlap, import `OmegaMath.Projective.Basic` to
-compute the reading or `OmegaMath.Projective` to use the scaling theorem.
-The audit replays each strict import closure in the Lean kernel and checks every
-declaration for axiom dependencies. [Module diagram, audit and rebuild measurements](src/README.md)
+D5 imports the pinned OmegaMath release and declares its own Mathlib dependency.
+Proofs that require Mathlib live in D5. The OmegaMath package builds independently with Lean. For the chapter 39 projective overlap, import
+`OmegaMath.Projective.Basic` to compute the reading or `OmegaMath.Projective`
+to use the scaling theorem. The OmegaMath release checks the same source against
+`OmegaInit` and `OmegaMathlib`, compares the exported mathematics, and replays
+the strict library in an empty Lean kernel with zero axioms.
+[OmegaMath releases](https://github.com/the-omega-institute/omegamath/releases) · [Using OmegaMath in D5](src/README.md)
 
 ## Take part
 

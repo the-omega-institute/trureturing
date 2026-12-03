@@ -114,7 +114,7 @@ private theorem inverse_evaluation [DecidableEq ι] (h : ℝ) (ω : ι → ℝ) 
       rw [generator_conjTranspose, Matrix.trace_neg, add_neg_cancel]
   simpa only [Complex.ofReal_mul, Complex.ofReal_natCast] using (sub_eq_zero.mp htrace).symm
 
-private lemma star_dotProduct_ones (a : ι → ℂ) :
+lemma star_dotProduct_ones (a : ι → ℂ) :
     star a ⬝ᵥ (1 : ι → ℂ) = star (∑ i, a i) := by
   rw [star_dotProduct]
   simp [dotProduct]
@@ -260,7 +260,7 @@ private lemma gram_isHermitian (h : ℝ) (ω : ι → ℝ) : (gram h ω).IsHermi
   rw [map_div₀, map_one]
   exact congrArg (fun z : ℂ => 1 / z) hs
 
-private lemma exponentialSum_eq_zero_of_real (ω : ι → ℝ) (a : ι → ℂ)
+lemma exponentialSum_eq_zero_of_real (ω : ι → ℝ) (a : ι → ℂ)
     (hz : ∀ s : ℝ, 0 < s → exponentialSum ω a (s : ℂ) = 0) :
     exponentialSum ω a = 0 := by
   have ha : AnalyticOnNhd ℂ (exponentialSum ω a) univ := by
@@ -285,7 +285,7 @@ private lemma exponentialSum_eq_zero_of_real (ω : ι → ℝ) (a : ι → ℂ)
       ht.frequently (p := fun z => exponentialSum ω a z = 0) he.frequently
   exact ha.eq_of_frequently_eq hz' hf
 
-private lemma coefficients_eq_zero (ω : ι → ℝ) (a : ι → ℂ)
+lemma coefficients_eq_zero (ω : ι → ℝ) (a : ι → ℂ)
     (hω : Function.Injective ω) (hz : exponentialSum ω a = 0) : a = 0 := by
   have hfreq : Function.Injective (frequency ω) := by
     intro i j hij
