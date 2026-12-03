@@ -5,9 +5,10 @@ year: 2024
 title: Strong Brandt–Thomassé Theorems
 doi: 10.48550/arXiv.2406.10745
 url: https://arxiv.org/abs/2406.10745v1
-claim: "Definition 1.1 defines the sequence property D_k, and Conjecture 5.3 asks for a finite maximal triangle-free graph satisfying D_3 and failing D_4."
+claim: "Definition 1.1 defines the sequence property D_k; Conjecture 5.2 asks for a finite induced-forbidden-family description of the maximal triangle-free D_4 class, and Conjecture 5.3 asks for a finite maximal triangle-free graph satisfying D_3 and failing D_4."
 strata_touched:
   - D5/S3/Combinatorics/Graph/Saturation/ClebschSequenceSeparation
+  - D5/S3/Combinatorics/Graph/Saturation/InducedBasisRefutation
 license: citation-only
 triage: anchor
 ---
@@ -26,9 +27,36 @@ counts positions in arbitrary sequences of length $3m$, including repeats,
 for each $1 \le m \le k$. It requires a vertex adjacent to at least $m+1$
 positions.
 
+> There exists a finite family ℱ of graphs such that 𝔇₄ is the class of
+> maximal triangle-free graphs with at least two vertices not possessing
+> induced subgraphs in ℱ.
+
+[Conjecture 5.2, arXiv:2406.10745v1, Section 5.1, p. 37](https://arxiv.org/pdf/2406.10745v1#page=37)
+is represented by the closed `InducedBasisRefutation.claim`. Its literal
+negation is the candidate `InducedBasisRefutation.result`: an induced pair
+of maximal triangle-free graphs violates relative induced heredity of D₄.
+The proof recomputes finite adjacency and integer-weight identities in Lean
+and proves the arbitrary-length position-counting argument directly. It does
+not assume the classification theorem as an axiom.
+
+Theorem 1.2 of this exact preprint version gives the Andrásfai/Vega blow-up
+classification. The nonempty-fiber hypotheses remain part of that source
+statement. The counterexample uses the thirteen-vertex Vega template from
+Section 4, pp. 10–11, and an induced eleven-vertex deletion. Refuting the
+induced-basis conjecture does not refute the classification.
+
 > There is a finite maximal triangle-free graph G satisfying D₃ but not D₄.
 
 [Conjecture 5.3, arXiv:2406.10745v1, p. 37](https://arxiv.org/pdf/2406.10745v1#page=37)
 
 The paper supplies the conjecture and the sequence property. The Clebsch
 graph argument proves the finite existence claim.
+
+## Version and attribution boundary
+
+The source locators and claim above refer to arXiv:2406.10745v1. The journal
+identity DOI `10.1002/jgt.70117` is known, but independent comparison with
+the journal text remains unresolved because its full-text routes returned
+HTTP 403. No assertion of journal numbering or verbatim agreement follows.
+The Conjecture 5.3 result is prior repository work; it is not a new outcome
+of the Conjecture 5.2 argument. Conjecture 5.4 is outside this dossier.
