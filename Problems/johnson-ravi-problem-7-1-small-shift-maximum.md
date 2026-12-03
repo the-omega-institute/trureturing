@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through twenty-three shifts
+# Johnson–Ravi Problem 7.1 for four through twenty-seven shifts
 
 ## Problem
 
@@ -93,6 +93,12 @@ For $s=22$ or $s=23$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. With $c=\max\{
 $$22(t-r)+r^2-5c \qquad\text{and}\qquad 23(t-r)+r^2-4c.$$
 
 The published range has $0<t<3^n$ and $r\ne0$. At residue zero the maxima are $22t$ and $23t$, including $t=0$.
+
+For $24\le s\le27$, let $n\ge4$, $0\le t<3^n$, and $r=t\bmod27$. The greatest ordered triple count is
+
+$$s(t-r)+r^2-(27-s)\max\{0,r-9,2r-27\}.$$
+
+The published restriction uses $s<3^{n-1}$, positive $t$ and nonzero $r$. At $s=27$ the strict shift inequality requires $n\ge5$. The formula also holds at residue zero, including $t=0$.
 
 [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2)
 
@@ -315,7 +321,9 @@ The theorem `D5/S0/FiniteGeometry/JohnsonRaviTwentyOneShiftMaximum.result_twenty
 
 The theorems `D5/S0/FiniteGeometry/JohnsonRaviTwentyTwoThree/Maximum.result_twentytwo` and `D5/S0/FiniteGeometry/JohnsonRaviTwentyTwoThree/Maximum.result_twentythree` give the exact maxima, including attainment, throughout the displayed range. The shift-complement identity gives the corresponding minima at $3^n-22$ and $3^n-23$ shifts by subtracting the maxima from $t^2$. Both endpoint escape registrations are validated, with open continuation. The registration follow-up covers 39 unfinished auxiliary audits, including the cube bound in the twenty-one-shift owner. [Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyTwoThree/Maximum.lean) · [Issue #38860](https://github.com/the-omega-institute/trureturing/issues/38860) · [Registration follow-up #38902](https://github.com/the-omega-institute/trureturing/issues/38902)
 
-The instances of Problem 7.1 with $24\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
+At 25 shifts, opposite-pair deletion bounds each directional loss using the 23-shift theorem. A basis of four selected directions forces every span coset to have minority size at most 27. The ten-point difference-set bound and Turán's theorem give the upper bound on those small occupancies. At 27 shifts in rank four, the omitted-shift overlap bound gives the cube-residue formula. For both odd endpoints in rank at least five, majority rounding changes at most 21 points and all selected shifts preserve the rounded set. The added and removed points separately obey the small-set deficit. At 24 and 26 shifts, adjacent odd bounds interpolate on each fixed $B$. Full cube cosets and one partial initial segment attain every proposed value. [Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.lean) · [Issue #38938](https://github.com/the-omega-institute/trureturing/issues/38938) · [Registration follow-up #38978](https://github.com/the-omega-institute/trureturing/issues/38978)
+
+The instances of Problem 7.1 with $28\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
 
 ## ASSUMED-UNVERIFIED
 

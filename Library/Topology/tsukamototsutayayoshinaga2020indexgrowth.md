@@ -303,3 +303,27 @@ In particular \(n_i=\lceil ap^i\rceil\), \(a>0\), yields upper bound
 \(2ap/(p-1)\). Establishing a positive lower bound for such controlled
 products remains open.
 [Full comparison proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7377452899)
+
+## Scalar-collapse and Euler obstructions for cyclic sphere products
+
+For the free sphere product with coordinate rotations of orders
+\(p^i\), scalar orbit collapse for every continuous real observable
+is equivalent to nonexistence of equivariant maps from every finite
+stage to the reduced real regular representation sphere. A cofinal
+sequence of such nonmaps suffices. Explicit normalized power-coordinate
+maps show that collapse requires
+\(n_i\geq\lfloor(p^i-1)/2\rfloor+1\) for every \(i\). In particular
+all ceiling families \(n_i=\lceil ap^i\rceil\) with \(0<a<1/2\)
+fail this scalar-collapse condition.
+
+For odd \(p\), the complex-oriented Euler class of the reduced real
+regular representation vanishes on the stage quotient whenever
+\(m(p-1)\geq2n_1\). In the representation ring
+\(\mathbb Z[t]/(t^{p^m}-1)\), the product of the half set of Euler factors
+has exact order \(m(p-1)/2\) in the ideal
+\((1-t^{p^{m-1}})\). The first sphere annihilates the \(n_1\)-st
+power of this ideal on the quotient. The corresponding full Euler
+product gives the complexified vanishing for every prime, including
+2. This leaves the higher equivariant obstructions open, including
+on the bounded-growth range of the finite strict-gap problem.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7378250803)

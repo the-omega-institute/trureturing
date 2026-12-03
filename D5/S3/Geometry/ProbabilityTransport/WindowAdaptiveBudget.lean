@@ -13,6 +13,9 @@ public import D5.S3.Geometry.ProbabilityTransport.AdaptiveOffsetBudget
 import all D5.S3.Geometry.ProbabilityTransport.FiniteRateDelayStability
 import all D5.S3.Geometry.ProbabilityTransport.ThreeClockDelay
 import all D5.S3.Geometry.ProbabilityTransport.AdaptiveOffsetBudget
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! A single extra reading at the first positive cell identifies the shared offset. -/
 
@@ -65,6 +68,127 @@ theorem own_coeff_pos {rate : Fin n → ℝ} {b x : ℝ} (i : Fin n) (k : Fin 2)
   have harg := active_arg_pos k hb hx hr horder (le_refl i)
   rw [coeff, max_eq_right harg.le]
   exact mul_pos gain_positive (Real.sinh_pos_iff.mpr harg)
+
+private theorem pairedCommand_injective {rate : Fin n → ℝ} {b : ℝ} (hb : 0 < b)
+    (hgap : ∀ i j, i < j → 4 * b ≤ activation rate j - activation rate i) :
+    Function.Injective (pairedCommand rate b) := by
+  have hlt (i j : Fin n) (k l : Fin 2) (h : i < j) :
+      pairedCommand rate b (i, k) < pairedCommand rate b (j,l) := by
+    have hk : (k.val : ℝ) ≤ 1 := by exact_mod_cast (show k.val ≤ 1 by omega)
+    have hl : (0 : ℝ) ≤ l.val := by positivity
+    have hki := mul_le_mul_of_nonneg_right hk hb.le
+    have hlj := mul_nonneg hl hb.le
+    unfold pairedCommand
+    dsimp
+    nlinarith [hgap i j h]
+  rintro ⟨i,k⟩ ⟨j,l⟩ h
+  have hij : i = j := by
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hij | hji
+    · exact (hlt i j k l hij).ne h
+    · exact (hlt j i l k hji).ne h.symm
+  subst j
+  change activation rate i + ((k.val : ℝ)+2)*b =
+    activation rate i + ((l.val : ℝ)+2)*b at h
+  have hkl : (k.val : ℝ) = l.val :=
+    add_right_cancel (mul_right_cancel₀ hb.ne' (add_left_cancel h))
+  exact congrArg (fun z => (i,z)) (Fin.ext (by exact_mod_cast hkl) : k = l)
+
+private theorem gain_le_one : Real.log 2 / Real.sqrt 2 ≤ 1 := by
+  apply (div_le_iff₀ (Real.sqrt_pos.2 (by norm_num))).2
+  simpa only [one_mul] using
+    (show Real.log 2 ≤ Real.sqrt 2 from
+      (show Real.log 2 ≤ 1 by linarith [Real.log_two_lt_d9]).trans Real.one_lt_sqrt_two.le)
+
+private theorem bounded_sinh_lipschitz (b t s : ℝ) (hs : s ∈ Set.Icc 0 1)
+    (harg : ∀ z ∈ Set.Icc (-b) b, |(t + z) * s - Real.log 2| ≤ Real.log 3)
+    {x y : ℝ} (hx : |x| ≤ b) (hy : |y| ≤ b) :
+    |(Real.log 2 / Real.sqrt 2) * Real.sinh ((t + x) * s - Real.log 2) -
+      (Real.log 2 / Real.sqrt 2) * Real.sinh ((t + y) * s - Real.log 2)| ≤ 2 * |x - y| := by
+  let g := Real.log 2 / Real.sqrt 2
+  let a := fun z => (t + z) * s - Real.log 2
+  let f := fun z => g * Real.sinh (a z)
+  have hderiv (z : ℝ) : HasDerivAt f (g * (Real.cosh (a z) * s)) z := by
+    have ha : HasDerivAt a s z := by
+      simpa [a] using (((hasDerivAt_id z).const_add t).mul_const s).sub_const (Real.log 2)
+    exact ((Real.hasDerivAt_sinh (a z)).comp z ha).const_mul g
+  have hcs : Real.cosh (Real.log 3) ≤ 2 := by
+    rw [Real.cosh_log (by norm_num : (0 : ℝ) < 3)]
+    norm_num
+  have hbound (z : ℝ) (hz : z ∈ Set.Icc (-b) b) : ‖g * (Real.cosh (a z) * s)‖ ≤ 2 := by
+    have hlog : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
+    have hcosh : Real.cosh (a z) ≤ 2 :=
+      (Real.cosh_le_cosh.2 (by rw [abs_of_nonneg hlog]; exact harg z hz)).trans hcs
+    have hnon : 0 ≤ Real.cosh (a z) * s :=
+      mul_nonneg (Real.cosh_pos _).le hs.1
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg gain_positive.le hnon)]
+    calc
+      g * (Real.cosh (a z) * s) ≤ Real.cosh (a z) * s := mul_le_of_le_one_left hnon gain_le_one
+      _ ≤ Real.cosh (a z) := mul_le_of_le_one_right (Real.cosh_pos _).le hs.2
+      _ ≤ 2 := hcosh
+  have h := (convex_Icc (-b) b).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun z _ => (hderiv z).hasDerivWithinAt) hbound (abs_le.mp hy) (abs_le.mp hx)
+  simpa only [Real.norm_eq_abs, f, a, g] using h
+
+/-- Separated paired commands are distinct, with explicit coefficient bounds in the window. -/
+theorem paired_command_bounds {rate : Fin n → ℝ} {b : ℝ} (hb : 0 < b)
+    (hrange : ∀ j, 0 < rate j ∧ rate j ≤ 1)
+    (hgap : ∀ i j, i < j → 4 * b ≤ activation rate j - activation rate i)
+    (hwindow : ∀ i k x, |x| ≤ b → pairedCommand rate b (i, k) + x ≤ Real.log 3) :
+    Function.Injective (pairedCommand rate b) ∧
+    (∀ i k j x, |x| ≤ b →
+      0 ≤ coeff rate (pairedCommand rate b (i, k)) x j ∧
+        coeff rate (pairedCommand rate b (i, k)) x j ≤ 2) ∧
+    (∀ i k j x y, |x| ≤ b → |y| ≤ b →
+      |coeff rate (pairedCommand rate b (i, k)) x j -
+        coeff rate (pairedCommand rate b (i, k)) y j| ≤ 2 * |x - y|) := by
+
+  have hr (j) : 0 < rate j := (hrange j).1
+  have hlog3 : 0 ≤ Real.log 3 := Real.log_nonneg (by norm_num)
+  have hsinh3 : Real.sinh (Real.log 3) ≤ 2 := by
+    rw [Real.sinh_log (by norm_num : (0 : ℝ) < 3)]
+    norm_num
+  have harg (i j : Fin n) (k : Fin 2) (x : ℝ) (hij : j ≤ i) (hx : |x| ≤ b) :
+      0 ≤ (pairedCommand rate b (i, k) + x) * rate j - Real.log 2 ∧
+        (pairedCommand rate b (i, k) + x) * rate j - Real.log 2 ≤ Real.log 3 := by
+    have hactivation : activation rate j ≤ activation rate i := by
+      rcases lt_or_eq_of_le hij with hj | rfl
+      · linarith [hgap j i hj]
+      · rfl
+    have ht := (command_bounds hb hx (rate := rate) (i, k)).1
+    have ha : 0 ≤ (pairedCommand rate b (i, k) + x) * rate j - Real.log 2 :=
+      sub_nonneg.mpr ((div_le_iff₀ (hr j)).mp (hactivation.trans ht.le))
+    have ht : 0 ≤ pairedCommand rate b (i, k) + x := by
+      by_contra! hn
+      have hm := mul_nonpos_of_nonpos_of_nonneg hn.le (hr j).le
+      linarith [log_positive]
+    refine ⟨ha, ?_⟩
+    have hm := mul_le_of_le_one_right ht (hrange j).2
+    linarith [hwindow i k x hx, log_positive]
+  refine ⟨pairedCommand_injective hb hgap, ?_, ?_⟩
+  · intro i k j x hx
+    by_cases hji : j ≤ i
+    · have ha := harg i j k x hji hx
+      rw [coeff, max_eq_right ha.1]
+      refine ⟨mul_nonneg gain_positive.le (Real.sinh_nonneg_iff.mpr ha.1), ?_⟩
+      exact (mul_le_of_le_one_left (Real.sinh_nonneg_iff.mpr ha.1) gain_le_one).trans
+        ((Real.sinh_le_sinh.mpr ha.2).trans hsinh3)
+    · rw [coeff_eq_zero k hb hx hr hgap (lt_of_not_ge hji)]
+      norm_num
+  · intro i k j x y hx hy
+    by_cases hji : j ≤ i
+    · rw [coeff, coeff, max_eq_right (harg i j k x hji hx).1,
+        max_eq_right (harg i j k y hji hy).1]
+      exact bounded_sinh_lipschitz b (pairedCommand rate b (i, k)) (rate j)
+        ⟨(hr j).le, (hrange j).2⟩
+        (fun z hz => by
+          have ha := harg i j k z hji (abs_le.mpr hz)
+          rw [abs_of_nonneg ha.1]
+          exact ha.2)
+        hx hy
+    · rw [coeff_eq_zero k hb hx hr hgap (lt_of_not_ge hji),
+        coeff_eq_zero k hb hy hr hgap (lt_of_not_ge hji)]
+      simp
 
 private theorem leading_read {rate p : Fin n → ℝ} {b x : ℝ} (i : Fin n) (k : Fin 2)
     (hb : 0 < b) (hx : |x| ≤ b) (hr : ∀ l, 0 < rate l)
