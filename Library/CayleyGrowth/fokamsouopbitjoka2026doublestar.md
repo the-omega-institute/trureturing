@@ -3,7 +3,7 @@ bibkey: fokamsouopbitjoka2026doublestar
 authors: Rigobert Fokam Souop and Laurent Bitjoka
 year: 2026
 title: "Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós"
-doi: 10.48550/arXiv.2611.38607
+doi: null
 url: https://arxiv.org/abs/2611.38607v1
 claim: Section 9, Problem 1 asks whether the rounded Kneser minimum and the enlargement minimum coincide for all positive double-star leaf counts.
 strata_touched:
