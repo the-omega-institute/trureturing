@@ -164,11 +164,10 @@ scribe-release-publish: export TARGET ?=
 scribe-release-verify-publish: export VERIFY_BRANCH ?=
 scribe-release-fetch: export DIGEST ?=
 
-deposit:
-	@/bin/bash tools/scripts/workflow/playbook-workflows.sh deposit "$(BASE)" "$(GID)"
-
-deposit-uncovered:
-	@/bin/bash tools/scripts/workflow/playbook-workflows.sh deposit-uncovered "$(BASE)" "$(GID)"
+deposit deposit-uncovered: export DEPOSIT_BASE := $(value BASE)
+deposit deposit-uncovered: export DEPOSIT_GID := $(value GID)
+deposit deposit-uncovered:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 
 frozen-refresh:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- /usr/bin/env -C "$(CURDIR)" trureturing-frozen-refresh
