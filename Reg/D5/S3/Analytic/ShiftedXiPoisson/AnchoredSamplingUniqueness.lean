@@ -46,8 +46,9 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   have hconvex := (h (t := 1) (by norm_num)).1
   have hquarter : (1 / 4 : ℝ) ∈ Ioo 0 1 := by norm_num
   have hthree : (3 / 4 : ℝ) ∈ Ioo 0 1 := by norm_num
-  have hlt := hconvex.2 hquarter hthree (by norm_num)
-    (a := 1 / 2) (b := 1 / 2) (by norm_num) (by norm_num) (by norm_num)
+  have hhalf : (0 : ℝ) < 1 / 2 := by norm_num
+  have hsum : (1 / 2 : ℝ) + 1 / 2 = 1 := by norm_num
+  have hlt := hconvex.2 hquarter hthree (by norm_num) hhalf hhalf hsum
   change (0 : ℝ) < (1 / 2 : ℝ) * 0 + (1 / 2 : ℝ) * 0 at hlt
   norm_num at hlt
 
