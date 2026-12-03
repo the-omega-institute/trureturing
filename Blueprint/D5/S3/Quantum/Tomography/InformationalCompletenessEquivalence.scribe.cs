@@ -45,7 +45,14 @@ internal sealed class InformationalCompletenessEquivalenceDocument : IScribeDocu
                         + "Exact higher-sector certificates also cover three modes through rank 25, "
                         + "four through rank 10, and five through rank 5. The proof and replay are in "
                         + "Library/ProcessReconstruction/baumannkiskoltaivattay2026guecrosstalk.md and "
-                        + "request #1383.")))))));
+                        + "request #1383.")),
+                Paragraph(Text(
+                    "At fixed nonzero noise, the high-rank multiplier decays as a positive "
+                        + "constant times rank to the power 1−M. The constant is proportional to the "
+                        + "periodized GUE eigenvalue-difference density at zero. For each mode count, "
+                        + "sufficiently high ranks are positive uniformly over noise strengths bounded "
+                        + "away from zero. For three modes the rank cutoff can be chosen uniformly "
+                        + "over every noise strength.")))))));
 
     private static Formula CompletenessFormula()
     {

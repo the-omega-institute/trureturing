@@ -117,6 +117,203 @@ The denominator is E[Δ(X)²] by the monic Hermite norms. The shifted expectatio
 
 On every finite interval [a,b], write x=a+(b−a)u and 0≤u≤1. Enclose e^(−a) by rational bounds from the positive Taylor series for e^a and a geometric bound on its remainder, then round outwards to dyadics and raise to each integer rate. For rate d, multiply the lower endpoint enclosure by the degree-14 Taylor polynomial for exp(−d(b−a)u). The uniform error is bounded by the enclosure width plus the lower enclosure times [d(b−a)]^15/15!. Multiplying by the absolute coefficient sum of the shifted polynomial and summing yields a certified common error. Subtract it from the constant coefficient of the polynomial approximation. Positive Bernstein coefficients certify the interval. The terminal tail uses the monotonicity of each x^j exp(−d x) beyond x≥j/d and compares the sum of the absolute estimates to the rate-zero coefficient. This proof works directly with the actual observation eigenvalues.
 
+## Higher-rank positivity and inverse amplification
+
+### Fixed positive noise in any number of modes
+
+Fix M ≥ 3 and σ₀ > 0. All sectors of sufficiently
+large rank are positive simultaneously for all |σ| ≥ σ₀.
+Uniformly over |σ| ≥ σ₀, k^(M-1) epsilon_k converges to (M-1)!/2 times the wrapped GUE difference density at
+the identity, normalized with respect to probability Haar measure.
+
+Write Y = (lambda_i-lambda_M)_{i<M}. Integrating out lambda_M leaves
+the positive-constant multiple
+
+```text
+p(y) = const Delta(y,0)² exp[-(sum y_i²-(sum y_i)²/M)/2].
+```
+
+Write Φ for its rapidly decreasing Fourier transform. For sigma>0 let
+g_sigma be the density of sigma*Y modulo 2pi relative to probability Haar.
+Thus g_sigma(0)=sum_{m in A_{M-1}} Phi(sigma m), where the Fourier
+argument uses the first M−1 coordinates of the sum-zero weight m.
+The lift (2pi/sigma)(1,2,...,M−1) contributes strictly positive density
+at zero because its coordinates and 0 are all distinct. The nonzero Fourier coefficients
+are Gaussian times polynomial. For sigma>=sigma0 their absolute values
+are uniformly bounded by a fixed summable Gaussian on the lattice,
+even after multiplication by s = half the l1 norm. In particular
+g_sigma(0)->1 at large sigma and it has a uniform positive minimum
+on [sigma0,infinity).
+
+Use H_k=binom(k+M-1,M-1), B_k=H_k-H_(k-1).
+The character has dimension B_k(H_k+H_(k-1)). Its weight m of positive
+mass s<=k has multiplicity w_k(m)=binom(k-s+M-2,M-2), zero otherwise.
+[Baumann et al., §V.2 and Appendix C](https://arxiv.org/html/2612.03989v1#S5.SS2)
+For s<=k the quotient w_k/B_k is prod_{j=1}^{M-2}(1-s/(k+j)).
+Therefore |1-w_k/B_k| <= (M-2)s/(k+1) for all m, also when s>k.
+Consequently
+
+```text
+|(H_k+H_(k-1)) epsilon_k - g_sigma(0)|
+  <= (M-2)/(k+1) sum_m s |Phi(sigma m)|.
+```
+
+This proves the uniform positivity statement and the stated asymptotic equivalent.
+
+### Eventual all-strength positivity in three modes
+
+In three modes there is a finite K0 such that epsilon_k(3,sigma)
+is strictly positive for every k>=K0 and all real sigma.
+The proof rules out a sequence of nonpositive values at unbounded rank.
+
+Write K=k+1 and t=K sqrt(x). At x=0 positivity is immediate. If x stays
+away from zero along a subsequence, the fixed-positive-noise estimate applies. Assume x->0.
+First suppose t stays bounded and pass to a subsequence t->t_*.
+V_k is the U(3) representation of highest weight (k,0,-k) with dimension
+K³. Weyl's formula has numerator with weights (K,0,-K) and denominator
+with weights (1,0,-1). Divide by K³ and let sigma=t/K for each fixed
+distinct eigenvalue triple lambda. The Weyl denominator asymptote and
+the Harish-Chandra–Itzykson–Zuber integral give
+
+```text
+lim chi_k(exp(i sigma H))/K³
+  = integral_{U(3)} exp(i t_* Tr(H U diag(1,0,-1) U*)) dU.
+```
+
+[Itzykson and Zuber](https://doi.org/10.1063/1.524438)
+
+For t_*=0 the formula holds by continuity of the HCIZ function and
+the denominator divided by its Vandermonde limit. More explicitly at
+finite t the ratio is this orbit integral at t times the inverse of the
+product of sinc(sigma(lambda_i-lambda_j)/2) over pairs. The normalized
+character has absolute value at most 1, allowing dominated convergence.
+For fixed U the centered Gaussian Tr(H U diag(1,0,-1) U*) has variance 2,
+since the covariance of the variance-one GUE on the real Hermitian
+space with Hilbert–Schmidt inner product is the identity. Therefore
+epsilon_k -> exp(-t_*²)>0.
+
+It remains to handle x->0 and t->infinity. Let m=(a,b,-a-b), s=max_i |m_i|
+and let r_2,r_3 be the second and third largest of the absolute weights.
+Let R_K(m)=(r_2-K)_+ + (r_3-K)_+. Use the exact identity
+
+```text
+(K-s)_+ = K + sum_i [(|m_i|-K)_+-|m_i|/2] - R_K(m).
+```
+
+Here sum_i |m_i|/2=s, and sum_i (|m_i|-K)_+=(s-K)_++R_K.
+Write g_x(theta)=g_{sqrt x}(theta,0) and F_a=sum_b Phi(sqrt x*(a,b,-a-b)).
+The Fourier series of g_x is sum F_a exp(i a theta), and its
+coefficients are real and even. All three coordinate marginals give
+the same summation by permutation invariance. Define
+
+```text
+J(f) = (1/(2pi)) integral_{-pi}^pi (f(0)-f(theta))/(1-cos theta) dtheta
+```
+
+for smooth even periodic f. The identity J(cos(a theta))=|a| follows from the Fejér kernel integral. As (|a+K|+|a-K|)/2=K+(|a|-K)_+,
+
+```text
+J(g_x)=sum |a|F_a,
+J(cos(K theta)g_x)=K g_x(0)+sum (|a|-K)_+ F_a.
+```
+
+Thus the unnormalized numerator decomposes exactly as
+
+```text
+K³ epsilon_k = B_K(x) - sum_m R_K(m) Phi(sqrt x*m),
+B_K(x) = K g_x(0) + (3/(2pi)) integral
+  (1/2-cos(K theta)) (g_x(theta)-g_x(0))/(1-cos theta) dtheta.
+```
+
+This uses J(cos(K theta))=K to move the value at zero into the displayed
+positive first term.
+
+The marginal integral is positive in the regime under discussion.
+For a fixed dimensional constant C>0, on [0,2pi],
+
+```text
+g_x(theta)=C x^-4 sum_{ell,n in Z}
+  z² (v²-z²/4)² exp(-z²/(4x)-v²/(3x)),
+z=2pi n, v=theta+2pi ell-z/2.
+```
+
+Terms with n=0 vanish. The least exponent is pi²/x, attained for
+(n,ell)=(1,0),(-1,-1) at theta=pi. Both terms have v=theta-pi
+and z²(v²-z²/4)² -> 4pi^6. Define A_x(theta)=(g_x(theta)-g_x(0))/(1-cos theta).
+The functions
+
+```text
+  x^4 exp(pi²/x) A_x(pi+sqrt(x) u)
+supported on |u|<=pi/sqrt(x) converge in L1(du) to
+  4 C pi^6 exp(-u²/3).
+```
+
+Choose any fixed
+0<delta<pi/2. On [delta,2pi-delta], the two least-exponent terms after
+rescaling are bounded by a constant times exp(-u²/3), and converge
+pointwise by the formula. All other terms and g_x(0) are bounded by
+C' x^-N exp[-(pi²+eta)/x] uniformly there for some N and eta>0.
+Indeed for |n|>=2 the z term alone gives 4pi² and for |n|=1 and
+other ell the distance |v| is at least pi. The bounds on the lattice
+sum follow by retaining half the excess in the exponent, to bound
+the polynomial moments on x<=1 by a fixed summable Gaussian in
+(ell,n). At theta=0 all |n|=1 lifts have |v|>=pi.
+On the intervals within delta of 0 mod 2pi all lifts with |n|=1
+instead have |v|>=pi-delta. Two derivatives in theta then satisfy the
+same exponential-gap bound with a larger polynomial prefactor, by
+termwise differentiation of the Gaussian. Evenness and periodicity
+give g_x'(0)=0. Taylor's theorem and 1-cos theta >= c theta² there
+bound A_x by the same exponential-gap estimate. The integrals of
+all exponential-gap errors after rescaling are O(x^-N' exp(-eta/x)).
+Finally the least-exponent central limit constant is (2*4C pi^6)/2.
+This proves the L1 claim.
+
+The integral of A_x has positive leading order, proportional to
+x^-7/2 exp(-pi²/x). Its oscillatory integral against cos(K theta)
+is little-o of that order, uniformly along K sqrt(x)->infinity:
+after theta=pi+sqrt(x)u, the oscillatory factors are bounded by 1,
+the L1 error goes to zero, and the Gaussian Fourier transform
+at t tends to zero. This proves B_K(x)>0 eventually.
+
+The remaining corner sum is strictly negative for K and t sufficiently
+large, uniformly without restricting x=t²/K². Write u=m/K,
+q'=||u||²/2, and D'=prod_{i<j}(u_i-u_j)². The exact Fourier
+polynomial for M=3 is
+
+```text
+Phi=e^(-t² q') [1-3t² q'+(3/2)t^4 (q')²-t^6 D'/12].
+```
+
+On R_K>0 at least two |u_i| exceed 1. The minimum of q' on the
+closed region with two |u_i|>=1 is 1, attained only at permutations
+of (1,-1,0). At each minimizer D'=4. By compactness there is a fixed
+delta'>0 such that D'>=2 whenever R_K>0 and q'<=1+delta'.
+On this region the bracket is <=-c t^6 for large t. Pick eta'>0
+so that all lattice points m=(K+r,-K-s,s-r) with
+eta' K/2<=r,s<=eta' K have q'<=1+delta'/4, and eta'<1/2.
+Their contribution is at most -c' K³ t^6 exp[-(1+delta'/4)t²]:
+there are >=c'' K² such points for large K, each with R_K>=eta'K/2.
+The other terms with q'<=1+delta' are nonpositive. For q'>1+delta',
+discard the negative polynomial terms and use R_K<=K sum_i |u_i|.
+For t>=1,
+
+```text
+e^(-t² q') <= e^(-(1+delta'/2)t²) e^[-q'+(1+delta'/2)].
+```
+
+The sum over the lattice of e^-q' times the resulting fixed-degree
+polynomial in |u| is O(K²). This follows by summing over unit boxes in
+(a/K,b/K), or by elementary one-dimensional Gaussian sum bounds.
+Accordingly the entire possible positive contribution is
+O(K³ (1+t^4) exp[-(1+delta'/2)t²]), asymptotically smaller than the
+displayed negative contribution. This proves the sign of the corner
+sum. Together with B_K(x)>0 it contradicts a nonpositive sequence.
+
+Consequently only finitely many three-mode ranks, beyond the exact
+certificates through rank 25, can possibly violate all-strength positivity.
+A numerical cutoff and the sign in the remaining finite range are open. At fixed positive noise the inverse amplification is asymptotic to
+2 k^(M−1)/[(M−1)! g_sigma(0)] on any sector visible in the ideal frame.
+
 ## Reproducing the rational checks
 
 Save the three Python blocks under their indicated filenames in one
