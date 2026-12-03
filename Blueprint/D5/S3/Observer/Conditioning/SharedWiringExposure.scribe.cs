@@ -10,7 +10,7 @@ internal sealed class SharedWiringExposureDocument : IScribeDocumentDefinition
         "Can two independent exposures recover a distribution when the same fair, unread wiring bit acts on both?",
         H("Two exposures identify one global reflection"),
         Blocks(
-            Paragraph(Text("Let a probe report in a measurable space with a calibrated measurable involution R. Draw two independent inputs with the same probability law μ. One fair, unread bit chooses whether to reflect both reports. The observed pair has probability law J equal to the half-sum of μ ⊗ μ and Rμ ⊗ Rμ, where Rμ is the pushforward of μ by R. Mixed discrete and continuous inputs fit the same protocol.")),
+            Paragraph(Text("Let a probe report in a measurable space with a calibrated measurable involution R. Draw two independent inputs with the same probability law μ. A fair wiring bit is drawn independently of both inputs. Its value chooses whether to reflect both reports. The observed pair has probability law J equal to the half-sum of μ ⊗ μ and Rμ ⊗ Rμ, where Rμ is the pushforward of μ by R. Mixed discrete and continuous inputs fit the same protocol.")),
             Describe.Lean(DescribeId.Create("shared-wiring-exposure"),
                 DeclarationHandle.Create("D5/S3/Observer/Conditioning/SharedWiringExposure.shared_wiring_identifies"),
                 H("Equality of joint laws leaves precisely a single global reversal"),
