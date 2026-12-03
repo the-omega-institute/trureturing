@@ -37,6 +37,7 @@ noncomputable def rowToH (x : G) (v : Rows H (D H x)) :
       fun _ => rfl, fun _ => rfl⟩
   exact e.trans (cosetEquiv H r.1).symm
 
+omit [Fintype G] in
 lemma card_double (x : G) :
     Nat.card ↥(D H x) = Nat.card ↥(Rows H (D H x)) * Nat.card H := by
   let e := (Equiv.sigmaFiberEquiv (rowIndex H (D H x))).symm.trans

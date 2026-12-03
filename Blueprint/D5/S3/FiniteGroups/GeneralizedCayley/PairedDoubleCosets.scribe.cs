@@ -33,7 +33,7 @@ internal sealed class PairedDoubleCosetsDocument : IScribeDocumentDefinition
                 H("card_double"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("∀ {G : Type u_1} [Fintype G] [inst : Group G] {H : Subgroup G} (x : G), Nat.card ↑(D H x) = Nat.card ↑(Rows H (D H x)) * Nat.card ↥H"))),
+                Blocks(Paragraph(Text("∀ {G : Type u_1} [inst : Group G] {H : Subgroup G} (x : G), Nat.card ↑(D H x) = Nat.card ↑(Rows H (D H x)) * Nat.card ↥H"))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("doubleequiv"),

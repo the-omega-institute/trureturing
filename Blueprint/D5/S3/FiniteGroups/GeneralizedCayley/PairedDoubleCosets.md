@@ -40,7 +40,7 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/PairedDoubleCosets.card_do
 
 *Commentary.*
 
-∀ {G : Type u_1} [Fintype G] [inst : Group G] {H : Subgroup G} (x : G), Nat.card ↑(D H x) = Nat.card ↑(Rows H (D H x)) * Nat.card ↥H
+∀ {G : Type u_1} [inst : Group G] {H : Subgroup G} (x : G), Nat.card ↑(D H x) = Nat.card ↑(Rows H (D H x)) * Nat.card ↥H
 
 **Theorem 1.4 (doubleEquiv).**
 

@@ -52,7 +52,7 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/RegularityReduction.Extern
 
 *Commentary.*
 
-At every b, an exterior selection exists precisely when every exterior coset has capacity at least b and b is even or an exterior selection of size one exists.
+For every natural number b, an exterior selection of degree b exists exactly when every exterior right coset has at least b points outside W and one of the following holds. Either b is even, or there is an exterior selection of one point in each exterior right coset.
 
 **Theorem 1.5 (classification_of_external).**
 
