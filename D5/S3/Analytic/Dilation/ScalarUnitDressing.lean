@@ -21,6 +21,14 @@ import Mathlib.Analysis.Complex.Basic
      both factors is added explicitly because the source also claims unchanged
      zero multiplicity. -/
 
+/-! # Nonvanishing analytic factors preserve zero order
+
+At a point where two complex functions are analytic, multiplication by
+the factor whose value is nonzero preserves vanishing and the analytic
+order of the other function. The product-order formula gives the order
+identity because the nonvanishing factor has order zero.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

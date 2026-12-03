@@ -142,7 +142,8 @@ def read_compiler_plan(source, session):
     if "sha256:" + hashlib.sha256(data).hexdigest() != session["digest"]:
         raise ValueError(f"compiler plan artifact {artifact} differs from its digest")
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        if (archive.namelist() != ["module-plan.json"]
+        plan_members = [name for name in archive.namelist() if not name.startswith("compiler-producer/")]
+        if (plan_members != ["module-plan.json"]
                 or not 0 < archive.getinfo("module-plan.json").file_size <= MAX_INDEX):
             raise ValueError(f"invalid compiler plan archive {artifact}")
         plan = json.loads(archive.read("module-plan.json"), object_pairs_hook=unique_object)

@@ -44,7 +44,7 @@ private lemma profileTerm_bounds {w : ℝ} (hw : 0 ≤ w) (n : ℕ) {y : ℝ}
       _ ≤ w * ((n+1 : ℝ) * y) := mul_le_mul_of_nonneg_left (by linarith only [h]) hw
       _ = _ := by ring
 
-private lemma profile_regular {w : ℕ → ℝ} (hw : ∀ n, 0 ≤ w n)
+lemma profile_regular {w : ℕ → ℝ} (hw : ∀ n, 0 ≤ w n)
     (hs : Summable (fun n : ℕ => (n+1 : ℝ) * w n)) :
     ContinuousOn (multiplicityProfile w) (Icc 0 1) ∧
     ∀ z ∈ Icc (0 : ℝ) 1,

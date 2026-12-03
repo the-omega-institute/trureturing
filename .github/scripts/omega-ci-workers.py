@@ -362,17 +362,14 @@ def prepare(plan, batch, parts, destination, *, usage):
     dump(destination / "assignment.json", profile_order(units, ordered))
     dump(destination / "receipts.json", needed)
     dump(destination / "export-keys.json", item["exports"])
-    roots = sorted({units[key]["module"] for key in ordered
-                    if units[key]["module"].split(".")[0] in {"D5", "Reg", "Trureturing"}})
-    (destination / "targets.txt").write_text("".join(name + "\n" for name in roots))
+    pins = Path(__file__).resolve().parents[2] / "Meta/omega-worker-environment"
     with Path(os.environ["GITHUB_OUTPUT"]).open("a") as output:
-        print(f"seconds={limit}", file=output)
-        print(f"install-release={str(bool(ordered)).lower()}", file=output)
-        cached = any(units[key]["kind"] == "audit" or units[key]["backend"] in {"strict", "reference"}
-                     for key in ordered)
-        print(f"use-omega-cache={str(cached).lower()}", file=output)
-        if roots:
-            print(f"targets-file={destination/'targets.txt'}", file=output)
+        subprocess.run(
+            ["mise", "-C", str(pins), "exec", "http:trureturing-omega-audit-profile", "--",
+             "env", "-C", os.getcwd(), "trureturing-omega-audit-profile", "worker-environment",
+             plan, destination / "assignment.json", str(limit), destination / "targets.txt"],
+            env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"}, stdout=output, check=True,
+        )
 
 
 def seal(plan, batch, result):

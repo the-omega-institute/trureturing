@@ -20,7 +20,7 @@ The proof first upgrades the eventual counting residual bound to a uniform bound
 
 For each spectral value, its exponential term is written as the integral of t exp(-t u) over u at least lambda(n). Mathlib's nonnegative Tonelli theorem exchanges the integral and infinite sum. Pointwise, finiteness of the counting set identifies the sum of indicators with N_lambda(u). This proves both summability of the heat trace and the counting-integral identity rather than assuming that bridge.
 
-Pinned Mathlib's Gamma integral evaluates the linear moment as 1/t^2. The residual integral has norm at most K/t, so multiplication by t leaves the uniform bound K. The result uses no Riemann hypothesis or other conjectural input and makes no lower-order limit claim.
+Pinned Mathlib's Gamma integral evaluates the linear moment as 1/t^2. The residual integral has norm at most K/t, so multiplication by t leaves the uniform bound K. The linear-density estimate suffices for this bound. The argument uses no information about zeta zeros. No lower-order limit is asserted.
 
 ## References
 

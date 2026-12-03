@@ -54,8 +54,8 @@ internal sealed class PrimeMinCorrectionLowerDocument : IScribeDocumentDefinitio
                         + "the exact same-m margin identity, giving the second strict conclusion. "
                         + "The public telescope has no c or prime-ratio premise. No optimizer hypothesis, full layer "
                         + "inventory equality, record existence, RH hypothesis or signed pure-prime "
-                        + "bound is introduced. Control of that signed quantity and the full "
-                        + "RH/Robin/5040 goal remain separate obligations."))),
+                        + "bound is introduced. An argument for Robin’s inequality above 5040 along this finite-shell route still "
+                        + "needs control of that signed quantity."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("consumed-prime-weight-lower"),
