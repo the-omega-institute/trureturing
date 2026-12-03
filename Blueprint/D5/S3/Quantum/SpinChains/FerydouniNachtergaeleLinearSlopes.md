@@ -39,3 +39,4 @@ Joining ground states yields a triplet density by subadditivity. Inserting a sin
 - Truth anchor: `D5/S3/Quantum/SpinChains/FerydouniNachtergaeleLinearSlopes.claim`
 - Truth anchor: `D5/S3/Quantum/SpinChains/FerydouniNachtergaeleLinearSlopes.result`
 - Dependency: [D5/S3/Quantum/SpinChains/FerydouniNachtergaele/DensityBounds](FerydouniNachtergaele/DensityBounds.md)
+- Dependency: [D5/S3/Quantum/SpinChains/QuantumGroupChainRealSpectrumRefutation](QuantumGroupChainRealSpectrumRefutation.md)
