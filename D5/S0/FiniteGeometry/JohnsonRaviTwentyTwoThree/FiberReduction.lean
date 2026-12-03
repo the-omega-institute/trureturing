@@ -21,41 +21,15 @@ namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.TwentyTwoThree
 open Finset
 open scoped BigOperators
 
-/-- If an occupied full fiber translates to a nonfull one, the occupancy drop bounds the loss. -/
-private theorem across_le_loss {n : ℕ} {W : Submodule F (Ambient n)} [Fintype W]
-    (e : Ambient n ≃+ (Cube × F) × W) (B : Finset (Ambient n))
-    (d : Ambient n) (w : W) :
-    (productFiber e B w).card - (productFiber e B ((e d).2 + w)).card ≤
-      B.card - shiftCount B d := by
+private theorem productFiber_map_refl {n : ℕ} {W : Submodule F (Ambient n)}
+    (e : Ambient n ≃+ (Cube × F) × W) (B : Finset (Ambient n)) (w : W) :
+    productFiber (AddEquiv.refl ((Cube × F) × W)) (B.map e.toEquiv.toEmbedding) w =
+      productFiber e B w := by
   classical
-  let C := productFiber e B w
-  let C' := productFiber e B ((e d).2 + w)
-  let hits := C.filter fun x => (e d).1 + x ∈ C'
-  let misses := C.filter fun x => (e d).1 + x ∉ C'
-  have hpartition : hits.card + misses.card = C.card :=
-    card_filter_add_card_filter_not (fun x => (e d).1 + x ∈ C')
-  have hhits : hits.card ≤ C'.card := by
-    refine card_le_card_of_injOn (fun x => (e d).1 + x) ?_ ?_
-    · intro x hx
-      exact (mem_filter.mp hx).2
-    · intro x _ y _ h
-      exact add_left_cancel h
-  have hmisses : misses.card ≤ (B.filter fun x => d + x ∉ B).card := by
-    refine card_le_card_of_injOn (fun x => e.symm (x, w)) ?_ ?_
-    · intro x hx
-      obtain ⟨hx₁, hx₂⟩ := mem_filter.mp hx
-      refine mem_filter.mpr ⟨(mem_productFiber e B w x).mp hx₁, fun hy => hx₂ ?_⟩
-      apply (mem_productFiber e B ((e d).2 + w) ((e d).1 + x)).mpr
-      have he : ((e d).1 + x, (e d).2 + w) = e (d + e.symm (x,w)) := by
-        rw [map_add, e.apply_symm_apply]
-        rfl
-      simpa only [he, e.symm_apply_apply] using hy
-    · intro x _ y _ h
-      exact congrArg Prod.fst (e.symm.injective h)
-  have hBpartition : shiftCount B d + (B.filter fun x => d + x ∉ B).card = B.card :=
-    card_filter_add_card_filter_not (fun x => d + x ∈ B)
-  change C.card - C'.card ≤ _
-  omega
+  ext p
+  rw [mem_productFiber, mem_productFiber]
+  change (p, w) ∈ B.map e.toEquiv.toEmbedding ↔ e.symm (p, w) ∈ B
+  simp [mem_map_equiv]
 
 /-- With at most nine points outside full fibers, losses at most eight keep the full
 fiber union invariant. The partial points contribute at most the square of their number. -/
@@ -67,6 +41,9 @@ private theorem upper_of_small_partial_mass {n : ℕ} {W : Submodule F (Ambient 
     shiftTripleCount A B ≤ proposed 23 B.card := by
   classical
   let C := productFiber e B
+  let B' := B.map e.toEquiv.toEmbedding
+  have hC' (i : W) : productFiber (AddEquiv.refl ((Cube × F) × W)) B' i = C i :=
+    productFiber_map_refl e B i
   let G := B.filter fun x => C (e x).2 = univ
   let R := B.filter fun x => C (e x).2 ≠ univ
   have hG (i : W) : productFiber e G i = if C i = univ then univ else ∅ := by
@@ -113,7 +90,12 @@ private theorem upper_of_small_partial_mass {n : ℕ} {W : Submodule F (Ambient 
           have hle := single_le_sum (f := fun i : W => if C i = univ then 0 else (C i).card)
             (fun _ _ => Nat.zero_le _) (mem_univ ((e d).2 + w))
           rwa [ite_eq_right h] at hle).trans_eq hmass
-    have hl := across_le_loss e B d w
+    have hl := Twenty.across_le_loss B' (e d) w
+    change (productFiber (AddEquiv.refl ((Cube × F) × W)) B' w).card -
+      (productFiber (AddEquiv.refl ((Cube × F) × W)) B' ((e d).2 + w)).card ≤
+      B'.card - shiftCount B' (e d) at hl
+    rw [hC', hC', show B'.card = B.card from card_map _,
+      show shiftCount B' (e d) = shiftCount B d from shiftCount_map e B d] at hl
     change (C w).card - (C ((e d).2 + w)).card ≤ _ at hl
     rw [hw, card_univ, show Fintype.card (Cube × F) = 81 by decide] at hl
     omega
@@ -519,12 +501,8 @@ theorem transport_unique {n : ℕ} (B : Finset (Ambient n))
   let C := productFiber e B
   let B' := B.map e.toEquiv.toEmbedding
   have hB' : B'.card = B.card := card_map _
-  have hC' (i : W) : productFiber (AddEquiv.refl ((Cube × F) × W)) B' i = C i := by
-    dsimp only [C]
-    ext p
-    rw [mem_productFiber, mem_productFiber]
-    change (p, i) ∈ B' ↔ e.symm (p, i) ∈ B
-    simp [B', mem_map_equiv]
+  have hC' (i : W) : productFiber (AddEquiv.refl ((Cube × F) × W)) B' i = C i :=
+    productFiber_map_refl e B i
   have hother' (i : W) (hi : i ≠ w) :
       productFiber (AddEquiv.refl ((Cube × F) × W)) B' i = ∅ ∨
         productFiber (AddEquiv.refl ((Cube × F) × W)) B' i = univ := by

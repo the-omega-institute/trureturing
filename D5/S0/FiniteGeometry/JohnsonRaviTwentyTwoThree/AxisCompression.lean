@@ -375,10 +375,6 @@ private theorem shiftCount_eq_coordSum (Y : Finset Grid) (hY : CoordinateIdeal Y
 
 private def gridPoint (x y z : F) : Grid := cubeCoordinates.symm ((x, y), z)
 
-@[simp] private theorem gridPoint_zero (x y z : F) : gridPoint x y z 0 = x := rfl
-@[simp] private theorem gridPoint_one (x y z : F) : gridPoint x y z 1 = y := rfl
-@[simp] private theorem gridPoint_two (x y z : F) : gridPoint x y z 2 = z := rfl
-
 private def column (Y : Finset Grid) (x y : F) : Finset F :=
   univ.filter fun z => gridPoint x y z ∈ Y
 
@@ -467,7 +463,8 @@ private theorem score_heightRows (Y : Finset Grid) (hY : CoordinateIdeal Y) :
   have h0 : shiftCount Y (coordinateAxis 0) =
       mass (heightRow Y 1) + 2 * mass (heightRow Y 2) := by
     rw [shiftCount_eq_coordSum _ hY, sum_columns]
-    simp only [gridPoint_zero, sum_const, nsmul_eq_mul, Nat.cast_id, ternary_sum, heightRow,
+    change (∑ x : F, ∑ y : F, ∑ _z ∈ column Y x y, x.val) = _
+    simp only [sum_const, nsmul_eq_mul, Nat.cast_id, ternary_sum, heightRow,
       mass, heightAt]
     change (_ * 0 + _ * 0 + _ * 0) + (_ * 1 + _ * 1 + _ * 1) +
       (_ * 2 + _ * 2 + _ * 2) = _
@@ -476,7 +473,8 @@ private theorem score_heightRows (Y : Finset Grid) (hY : CoordinateIdeal Y) :
       (heightRow Y 0).2.1 + (heightRow Y 1).2.1 + (heightRow Y 2).2.1 +
         2 * ((heightRow Y 0).2.2 + (heightRow Y 1).2.2 + (heightRow Y 2).2.2) := by
     rw [shiftCount_eq_coordSum _ hY, sum_columns]
-    simp only [gridPoint_one, sum_const, nsmul_eq_mul, Nat.cast_id, ternary_sum, heightRow,
+    change (∑ x : F, ∑ y : F, ∑ _z ∈ column Y x y, y.val) = _
+    simp only [sum_const, nsmul_eq_mul, Nat.cast_id, ternary_sum, heightRow,
       heightAt]
     change (_ * 0 + _ * 1 + _ * 2) + (_ * 0 + _ * 1 + _ * 2) +
       (_ * 0 + _ * 1 + _ * 2) = _
@@ -486,7 +484,8 @@ private theorem score_heightRows (Y : Finset Grid) (hY : CoordinateIdeal Y) :
       pairs (heightRow Y 1).1 + pairs (heightRow Y 1).2.1 + pairs (heightRow Y 1).2.2 +
       pairs (heightRow Y 2).1 + pairs (heightRow Y 2).2.1 + pairs (heightRow Y 2).2.2 := by
     rw [shiftCount_eq_coordSum _ hY, sum_columns]
-    simp only [gridPoint_two, column_val_sum Y hY, ternary_sum, heightRow]
+    change (∑ x : F, ∑ y : F, ∑ z ∈ column Y x y, z.val) = _
+    simp only [column_val_sum Y hY, ternary_sum, heightRow]
     omega
   rw [h0, h1, h2]
   rfl
