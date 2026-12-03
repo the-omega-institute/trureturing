@@ -88,9 +88,22 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOc
 
 Let r be |B| mod 81 and q=min(r,81−r) in {16,17}. Suppose four independent shifts have total directional loss at most 4(q−1). Write x and y for the larger and smaller edit sizes from majority rounding on cosets of their span. Then x=y+q. Deletions exceed insertions by q at r=q, and insertions exceed deletions by q at r=81−q. Use the minimum sum of original profile values over partitions into minority sizes at most 40. The refined profile agrees with the original through 40 and is subadditive through total 64. Applying it separately to the two signs bounds the sum of the resulting profile values by 4(q−1). The total edit size is at most the same budget. The signed difference between deletions and insertions is congruent to r modulo 81 because the rounded size is divisible by 81. Its magnitude could be 81−q only for q=17 with (x,y)=(64,0), which costs 65 against the budget of 64. With magnitude q, the congruence fixes the sign. The two arithmetic budget inequalities hold exactly for y=0,…,14 at q=16 and y∈{0,…,16,18} at q=17, with x=y+q. At q=17, the pair (34,17) costs 65. These ranges describe the arithmetic constraints on geometric edits.
 
+**Theorem 1.8 (Separate local profiles for the two signs of majority edits).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_edit_fiber_profile`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_edit_fiber_profile` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+On a coset of the rank-four span, the nonempty edit sign has size equal to the minority occupancy, at most 40. Its coordinate basis loss bounds the profile evaluated at that size. The unused sign contributes profile value zero. Sum over the fibers to retain the full profile cost of both signs.
+
 ## References
 
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFive_rounding_error`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_edit_fiber_profile`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_fiber_occupancy`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_edit_cap`

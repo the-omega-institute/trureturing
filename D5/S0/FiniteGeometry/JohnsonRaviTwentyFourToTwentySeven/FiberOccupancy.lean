@@ -566,6 +566,39 @@ private theorem profileFour_sum_le {ι : Type*} (s : Finset ι) (m : ι → ℕ)
     profileFour (∑ i ∈ s, m i) ≤ ∑ i ∈ s, profileFour (m i) :=
   occupancyProfile_sum_le s m profileFour (by decide) profileFour_add_le hm
 
+/-- The two edit signs have at most forty points each per fiber, and their local
+profiles together are bounded by the original basis losses. -/
+theorem rankFour_edit_fiber_profile {n : ℕ} (B : Finset (Ambient n))
+    (f : Fin 4 → Ambient n) (hf : LinearIndependent F f) :
+    let H := Submodule.span F (Set.range f)
+    let C := majorityRound H B
+    let e := (coordinates H).toAddEquiv
+    let x := fun w => (productFiber e (B \ C) w).card
+    let y := fun w => (productFiber e (C \ B) w).card
+    (∀ w, x w ≤ 40 ∧ y w ≤ 40) ∧
+      (∑ w, profileFour (x w)) + (∑ w, profileFour (y w)) ≤
+        ∑ i, (B.card - shiftCount B (f i)) := by
+  intro H C e x y
+  have hlocal (w : (Submodule.exists_isCompl H).choose) :
+      x w ≤ 40 ∧ y w ≤ 40 ∧ profileFour (x w) + profileFour (y w) ≤ fiberBasisLoss B f w := by
+    obtain ⟨D, hcard, hcompl, hloss⟩ := spanFiber_transport B f hf w
+    have hhalf : 2 * minority D ≤ 81 := by simpa using minority_le_half D
+    have h := profile_minority_le _ coordinateBasisLoss_four D
+    rw [minority, ← card_compl, hcard, hcompl] at hhalf
+    rw [minority, ← card_compl, hcard, hcompl, hloss] at h
+    rcases majority_sdiff_fibers B f w with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
+    · change x w = _ at h₁
+      change y w = 0 at h₂
+      have hz : profileFour 0 = 0 := by decide
+      exact ⟨by omega, by omega, by simpa only [h₁, h₂, hz, add_zero] using h⟩
+    · change x w = 0 at h₁
+      change y w = _ at h₂
+      have hz : profileFour 0 = 0 := by decide
+      exact ⟨by omega, by omega, by simpa only [h₁, h₂, hz, zero_add] using h⟩
+  refine ⟨fun w => ⟨(hlocal w).1, (hlocal w).2.1⟩, ?_⟩
+  rw [← sum_add_distrib, ← sum_fiberBasisLoss B f]
+  exact sum_le_sum fun w _ => (hlocal w).2.2
+
 private theorem occupancyProfile_sdiff_le {n : ℕ} (B : Finset (Ambient n))
     (f : Fin 4 → Ambient n) (hf : LinearIndependent F f) (profile : ℕ → ℕ) {budget : ℕ}
     (hsum : ∀ {ι : Type} (s : Finset ι) (m : ι → ℕ), (∑ i ∈ s, m i) ≤ budget →
@@ -838,5 +871,13 @@ theorem rankFour_majority_rounding_sixteen_to_seventeen {n : ℕ} (B : Finset (A
   rcases hres with hr | hr
   · exact Or.inl ⟨hr, by omega⟩
   · exact Or.inr ⟨hr, by omega⟩
+
+namespace FiberOccupancy
+
+-- Export names for the existing declarations while retaining their kernel identities.
+export TwentyFourToTwentySeven
+  (profileFour mem_majorityRound_iff_fiber majority_error_eq_sum_minority)
+
+end FiberOccupancy
 
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.TwentyFourToTwentySeven

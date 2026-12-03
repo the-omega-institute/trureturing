@@ -1,8 +1,8 @@
-# Johnson–Ravi Problem 7.1 at residue distances two through seventeen modulo 81
+# Johnson–Ravi Problem 7.1 at residue distances two through nineteen modulo 81
 
 ## Abstract
 
-The ordered triple maximum for 28 through 81 shifts at residue distances two through seventeen.
+The ordered triple maximum for 28 through 81 shifts at residue distances two through nineteen.
 
 **Theorem 1.1 (The attained maximum).**
 
@@ -116,16 +116,46 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1
 
 For 28≤s≤81, s<3^n/3, t<3^n, t=81m+r, and q=min(r,81−r) in {16,17}, the greatest integer count is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The residue distance implies 16≤r≤65 and t≥16. The correction is zero at r=q and equals 81−2q at r=81−q, so both cases give the integer cast of st−q(s−q).
 
+**Theorem 1.9 (The attained maximum at residue distances eighteen and nineteen).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_eighteen_to_nineteen`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_eighteen_to_nineteen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+Let r=t mod 81 and q=min(r,81−r). For 28≤s≤81, s<3^(n−1), t<3^n and 18≤q≤19, the greatest ordered additive-triple count is st−q(s−q). Put q points in a rank-three slice of the partial coset in the rank-four construction. All their differences are chosen shifts. At the complementary residue, complement the point set. If at most 27 shifts have loss below q, choose a 27-element set containing them. Its loss is at least q(27−q), and each other shift costs at least q. With l≥28 low-loss shifts, choose four independent shifts. Majority rounding in their span costs at most 4(q−1) edits. The quotient-orbit comparison makes every low-loss shift stabilize the rounding. If the sorted edit sizes satisfy x=y+q, the two overlaps total at most q²+2ly. Use ordered-pair counting for l≥x and the corrected cap min(z²,lz−(z mod 27)(27−z mod 27)) for l<x. If x=y+81−q, the profile recurrence excludes a transverse low-loss shift. The losses in the dominant edit sign then sum to at least 183+31(l−28). Both cases give loss at least q(l−q) on the selected shifts, and all other shifts add at least q(s−l).
+
+**Theorem 1.10 (The signed published expression at residue distances eighteen and nineteen).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_eighteen_to_nineteen`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_eighteen_to_nineteen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+For the published condition s<3^n/3 and t=81m+r, set q=min(r,81−r) with 18≤q≤19. The assumptions imply 18≤r≤63 and t≥18, so r is the Euclidean remainder. The signed expression s(t−r)+r²−(81−s)max(0,r−27,2r−81) equals the integer cast of st−q(s−q). Its correction is zero at r=q and 81−2q at r=81−q.
+
 ## References
 
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_eighteen_to_nineteen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_seven_to_twelve`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_sixteen_to_seventeen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_thirteen_to_fifteen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_eighteen_to_nineteen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_seven_to_twelve`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_sixteen_to_seventeen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_thirteen_to_fifteen`
+- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviLowResidues/EighteenNineteen](EighteenNineteen.md)
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTransverseCubeFibers](../JohnsonRaviTransverseCubeFibers.md)
-- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy](../JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.md)
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds](../JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds.md)
