@@ -8,6 +8,7 @@
 import D5.S3.Combinatorics.Graph.Saturation.ClebschSequenceSeparation
 import Mathlib.Combinatorics.SimpleGraph.Copy
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.SetTheory.Cardinal.NatCard
 import Mathlib.Tactic.Linarith
 
 /-! Conjecture 5.2 of Łuczak, Polcyn and Reiher, arXiv:2406.10745v1,
@@ -22,13 +23,19 @@ open ClebschSequenceSeparation
 
 universe u
 
-/-- The original event, with an arbitrary finite family of arbitrary finite
-vertex carriers chosen before every finite ambient graph. -/
-def claim : Prop :=
+private def carrierClaim : Prop :=
   ∃ (ι : Type u) (_ : Finite ι) (V : ι → Type u)
     (_ : ∀ i, Finite (V i)) (F : ∀ i, SimpleGraph (V i)),
     ∀ (W : Type u) (_ : Finite W) (G : SimpleGraph W),
       2 ≤ Nat.card W → Maximal (fun H : SimpleGraph W => H.CliqueFree 3) G →
+        (HasD G 4 ↔ ∀ i, ¬ Nonempty (F i ↪g G))
+
+/-- The whole event in finite-cardinal normal form. The private theorem
+`carrier_normal_form` proves equivalence to arbitrary finite carriers at every universe. -/
+def claim : Prop :=
+  ∃ (t : ℕ) (n : Fin t → ℕ) (F : ∀ i, SimpleGraph (Fin (n i))),
+    ∀ (m : ℕ) (G : SimpleGraph (Fin m)),
+      2 ≤ m → Maximal (fun H : SimpleGraph (Fin m) => H.CliqueFree 3) G →
         (HasD G 4 ↔ ∀ i, ¬ Nonempty (F i ↪g G))
 
 private abbrev Vertex (n : ℕ) := ULift.{u} (Fin n)
@@ -146,8 +153,7 @@ private theorem hasD_K : HasD K.{u} 4 := by
   intro j hj _ s
   exact weighted_positions K weight 35 12 weight_total neighborhood_weight (by decide) j hj s
 
-/-- The literal negation of the entire finite induced-basis conjecture. -/
-theorem result : ¬ claim.{u} := by
+private theorem not_carrierClaim : ¬ carrierClaim.{u} := by
   rintro ⟨ι, hι, V, hV, F, hfamily⟩
   have hk := hfamily (Vertex.{u} 13) inferInstance K
     (by simp [Nat.card_eq_fintype_card]) maximalK
@@ -158,5 +164,97 @@ theorem result : ¬ claim.{u} := by
   intro i hi
   obtain ⟨e⟩ := hi
   exact hk.mp hasD_K i ⟨inducedInclusion.comp e⟩
+
+private theorem hasD_iso_forward {A B : Type*} {X : SimpleGraph A} {Y : SimpleGraph B}
+    (e : X ≃g Y) (h : HasD X 4) : HasD Y 4 := by
+  classical
+  unfold HasD at h ⊢
+  intro j hj hk s
+  obtain ⟨y, hy⟩ := h j hj hk (fun i => e.symm (s i))
+  refine ⟨e y, ?_⟩
+  have heq : (univ.filter fun i => Y.Adj (e y) (s i)) =
+      (univ.filter fun i => X.Adj y (e.symm (s i))) := by
+    ext i
+    simp only [mem_filter, mem_univ, true_and]
+    simpa only [RelIso.apply_symm_apply] using
+      (e.map_adj_iff (v := y) (w := e.symm (s i)))
+  simpa only [heq] using hy
+
+private theorem hasD_iso {A B : Type*} {X : SimpleGraph A} {Y : SimpleGraph B}
+    (e : X ≃g Y) : HasD X 4 ↔ HasD Y 4 :=
+  ⟨hasD_iso_forward e, hasD_iso_forward e.symm⟩
+
+private theorem maximal_iso_forward {A B : Type*} {X : SimpleGraph A} {Y : SimpleGraph B}
+    (e : X ≃g Y) (h : Maximal (fun H : SimpleGraph A => H.CliqueFree 3) X) :
+    Maximal (fun H : SimpleGraph B => H.CliqueFree 3) Y := by
+  refine ⟨CliqueFree.comap e.symm.isContained h.1, ?_⟩
+  intro Z hZ hYZ a b hab
+  have hp : (Z.comap e).CliqueFree 3 :=
+    CliqueFree.comap (Embedding.comap e.toEquiv.toEmbedding Z).isContained hZ
+  have hXP : X ≤ Z.comap e := fun _ _ hxy => hYZ (e.map_adj_iff.mpr hxy)
+  have hback := h.2 hp hXP
+  have hxy : X.Adj (e.symm a) (e.symm b) := hback (by simpa using hab)
+  simpa only [RelIso.apply_symm_apply] using e.map_adj_iff.mpr hxy
+
+private theorem maximal_iso {A B : Type*} {X : SimpleGraph A} {Y : SimpleGraph B}
+    (e : X ≃g Y) :
+    Maximal (fun H : SimpleGraph A => H.CliqueFree 3) X ↔
+      Maximal (fun H : SimpleGraph B => H.CliqueFree 3) Y :=
+  ⟨maximal_iso_forward e, maximal_iso_forward e.symm⟩
+
+private theorem embedding_iso {A B C D : Type*}
+    {X : SimpleGraph A} {Y : SimpleGraph B} {X' : SimpleGraph C} {Y' : SimpleGraph D}
+    (e : X ≃g X') (f : Y ≃g Y') : Nonempty (X ↪g Y) ↔ Nonempty (X' ↪g Y') := by
+  constructor
+  · rintro ⟨g⟩
+    exact ⟨f.toEmbedding.comp (g.comp e.symm.toEmbedding)⟩
+  · rintro ⟨g⟩
+    exact ⟨f.symm.toEmbedding.comp (g.comp e.toEmbedding)⟩
+
+private theorem carrier_normal_form : carrierClaim.{u} ↔ claim := by
+  classical
+  constructor
+  · rintro ⟨I, hI, V, hV, F, h⟩
+    letI := hI
+    letI (i : I) : Finite (V i) := hV i
+    let ei := Finite.equivFin I
+    let n : Fin (Nat.card I) → ℕ := fun i => Nat.card (V (ei.symm i))
+    let F' : ∀ i, SimpleGraph (Fin (n i)) := fun i =>
+      (F (ei.symm i)).comap (Finite.equivFin (V (ei.symm i))).symm
+    let ef (i) : F' i ≃g F (ei.symm i) :=
+      Iso.comap (Finite.equivFin (V (ei.symm i))).symm (F (ei.symm i))
+    refine ⟨Nat.card I, n, F', ?_⟩
+    intro m Y hm hmax
+    let X : SimpleGraph (ULift.{u} (Fin m)) := Y.comap Equiv.ulift
+    let e : X ≃g Y := Iso.comap Equiv.ulift Y
+    have hh := h _ inferInstance X (by simpa using hm) ((maximal_iso e).mpr hmax)
+    rw [hasD_iso e] at hh
+    refine hh.trans ⟨?_, ?_⟩
+    · intro ha i
+      exact (not_congr (embedding_iso (ef i) e.symm)).mpr (ha (ei.symm i))
+    · intro ha i
+      have hi := (not_congr (embedding_iso (ef (ei i)) e.symm)).mp (ha (ei i))
+      simpa only [Equiv.symm_apply_apply] using hi
+  · rintro ⟨t, n, F, h⟩
+    let I := ULift.{u} (Fin t)
+    let V : I → Type u := fun i => ULift.{u} (Fin (n i.down))
+    let F' : ∀ i, SimpleGraph (V i) := fun i => (F i.down).comap Equiv.ulift
+    let ef (i : I) : F' i ≃g F i.down := Iso.comap Equiv.ulift (F i.down)
+    refine ⟨I, inferInstance, V, fun _ => inferInstance, F', ?_⟩
+    intro W hW Y hm hmax
+    letI := hW
+    let ew := Finite.equivFin W
+    let X : SimpleGraph (Fin (Nat.card W)) := Y.comap ew.symm
+    let e : X ≃g Y := Iso.comap ew.symm Y
+    have hh := h _ X hm ((maximal_iso e).mpr hmax)
+    rw [hasD_iso e] at hh
+    refine hh.trans ⟨?_, ?_⟩
+    · intro ha i
+      exact (not_congr (embedding_iso (ef i) e.symm)).mpr (ha i.down)
+    · intro ha i
+      exact (not_congr (embedding_iso (ef ⟨i⟩) e.symm)).mp (ha ⟨i⟩)
+
+/-- The literal negation of the entire finite induced-basis conjecture. -/
+theorem result : ¬ claim := fun h => not_carrierClaim.{0} (carrier_normal_form.mpr h)
 
 end D5.S3.Combinatorics.Graph.Saturation.InducedBasisRefutation

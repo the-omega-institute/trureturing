@@ -20,9 +20,9 @@ printed/PDF page 37, states:
 > maximal triangle-free graphs with at least two vertices not possessing
 > induced subgraphs in ℱ.
 
-The closed proposition `InducedBasisRefutation.claim` chooses one finite
-index type I, arbitrary finite carriers V(i), and simple graphs F(i), before
-every finite carrier W and simple graph G on W. If |W|≥2 and G is maximal
+The original event chooses one finite index type I, arbitrary finite
+carriers V(i), and simple graphs F(i), before every finite carrier W and
+simple graph G on W. If |W|≥2 and G is maximal
 under edge inclusion among triangle-free graphs on this same W, it requires
 
 $$
@@ -36,8 +36,19 @@ Sequences allow repetitions and count positions. Graphs are undirected,
 irreflexive and simple; maximal does not mean maximum edge cardinality.
 The family may be empty and its members may have zero vertices. Forbidden
 members need not themselves be maximal. There is no graph-order cap.
-The Lean statement uses arbitrary finite carriers at an arbitrary universe
-level, rather than a bounded or labelled surrogate.
+The closed Lean proposition `InducedBasisRefutation.claim` uses the exact
+finite-cardinal normal form: choose t∈ℕ, n:Fin t→ℕ, and F(i) on Fin n(i),
+before every m∈ℕ and every graph on Fin m, with 2≤m and the same maximality
+and equivalence. Every natural order is retained. The private theorem
+`carrier_normal_form` proves equivalence to the arbitrary-carrier statement
+at every universe level in both directions. Choose finite-cardinal
+bijections for the index set, each member and each ambient carrier; pull
+back adjacency. The resulting graph isomorphisms preserve and reflect
+induced embeddings, every repeated-position neighbor count, and
+triangle-freeness. Pulling back every containing triangle-free graph
+transports edge maximality on the same carrier. Lifting finite carriers
+into the arbitrary universe gives the converse presentation. Empty index
+sets and zero-vertex members are included in this relabelling proof.
 
 ## Motivation
 

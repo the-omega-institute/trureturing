@@ -9,9 +9,8 @@ internal sealed class InducedBasisRefutationDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Combinatorics/Graph/Saturation/InducedBasisRefutation.";
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/luczak2024strongbrandtthomasse");
     private static Formula N => Seq(Mathbb, Grp(F.Id("N")));
-    private static Formula Type => Call("Type");
-    private static Formula I => F.Id("I");
-    private static Formula W => F.Id("W");
+    private static Formula I => Call("Fin", F.Id("t"));
+    private static Formula W => Call("Fin", F.Id("m"));
     private static Formula G => F.Id("G");
     private static Formula i => F.Id("i");
 
@@ -19,11 +18,12 @@ internal sealed class InducedBasisRefutationDocument : IScribeDocumentDefinition
         "An induced pair of edge-maximal triangle-free graphs refutes the whole finite induced-forbidden-family characterization of the D4 class.",
         H("The finite induced basis conjecture fails relative induced heredity"),
         Blocks(
-            Paragraph(Text("The source is Conjecture 5.2, Section 5.1, page 37 of Strong Brandt–Thomassé Theorems, arXiv:2406.10745v1. Definition 1.1, page 3, counts positions, including repetitions. The universe in the following formulas is arbitrary and fixed; Type denotes that universe. Finite is mere finiteness, not a chosen enumeration. A finite family can have arbitrary heterogeneous finite vertex carriers, including empty carriers, and its index type may be empty.")),
+            Paragraph(Text("The source is Conjecture 5.2, Section 5.1, page 37 of Strong Brandt–Thomassé Theorems, arXiv:2406.10745v1. Definition 1.1, page 3, counts positions, including repetitions. The displayed finite-cardinal normal form chooses a natural family size t, a separate natural vertex count n(i) for every i in Fin t, and a graph F(i) on Fin n(i), before every natural ambient order m and graph G on Fin m. Every natural order is quantified, without a bound. The family size and every member's vertex count may be zero.")),
             Describe.Lean(DescribeId.Create("lpr-basis-claim"), DeclarationHandle.Create(Prefix + "claim"),
                 H("The whole conjecture"), StatementSource.FromAuthor(Disp(Equal(Call("claim"), ClaimBody()))),
                 AssessedProvenance.FromLiterature(Source), Blocks(
-                    Paragraph(Text("The family is chosen before every finite ambient carrier W and simple graph G. Maximal means maximal under edge inclusion among triangle-free graphs on this same W, not maximum edge cardinality. CliqueFree G 3 is triangle-freeness. SimpleGraph supplies symmetric irreflexive adjacency, so there are no loops or parallel edges. The formula expands HasD G 4 and the induced embedding relation; Lean reuses the generic HasD definition and Mathlib's adjacency-preserving-and-reflecting embedding. Reversing the two adjacency arguments in HasD has no effect because adjacency is symmetric.")),
+                    Paragraph(Text("The family is chosen before every finite ambient graph. Maximal means maximal under edge inclusion among triangle-free graphs on this same Fin m, not maximum edge cardinality. CliqueFree G 3 is triangle-freeness. SimpleGraph supplies symmetric irreflexive adjacency, so there are no loops or parallel edges. The formula expands HasD G 4 and the induced embedding relation; Lean reuses the generic HasD definition and Mathlib's adjacency-preserving-and-reflecting embedding. Reversing the two adjacency arguments in HasD has no effect because adjacency is symmetric.")),
+                    Paragraph(Text("The private theorem carrier_normal_form proves both directions of equivalence with the original statement on arbitrary finite carriers at each arbitrary universe. Choose a bijection of the finite family index set with Fin t, and independently choose a bijection of each member's carrier with Fin n(i). For an arbitrary ambient carrier W choose its finite-cardinal bijection as well. Pulling back adjacency along these bijections gives graph isomorphisms. Sequence maps correspond position by position, so repeats and their neighbor-position counts are preserved. Induced embeddings compose with the member and ambient isomorphisms in both directions. Triangle-freeness is invariant under isomorphism, and pulling back every containing triangle-free graph preserves and reflects edge inclusion, so maximality remains on the same carrier. Conversely lift each Fin carrier into the arbitrary universe and use its down equivalence. These constructions include empty index sets and zero-vertex carriers; they give the full quantified equivalence, not a restriction to small graphs.")),
                     Paragraph(Text("The sequence is a map from Fin (3j), with repetitions allowed, and its filtered index set counts positions rather than distinct vertices. An induced embedding is an injective vertex map reflecting as well as preserving adjacency. There is no order cap, connectedness assumption, nonempty forbidden-member requirement or restriction to maximal forbidden graphs. The original claim's family is finite; the induced-pair contradiction below in fact does not need that finiteness."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("lpr-basis-result"), DeclarationHandle.Create(Prefix + "result"),
                 H("Literal negation of the whole conjecture"), StatementSource.FromAuthor(Disp(Not(Call("claim")))),
@@ -35,13 +35,11 @@ internal sealed class InducedBasisRefutationDocument : IScribeDocumentDefinition
 
     private static Formula ClaimBody()
     {
-        Formula familyType = All("i", I, Call("SimpleGraph", Call("V", i)));
-        Formula familyFinite = All("i", I, Call("Finite", Call("V", i)));
-        Formula ambient = All("W", Type, Imp(Call("Finite", W), All("G", Call("SimpleGraph", W),
-            Imp(Leq(D(2), Call("card", W)), Imp(MaximalTriangleFree(),
-                Iff(SequenceProperty(), All("i", I, Not(Embedding()))))))));
-        return Ex("I", Type, And(Call("Finite", I), Ex("V", Arrow(I, Type),
-            And(familyFinite, Ex("F", familyType, ambient)))));
+        Formula familyType = All("i", I, Call("SimpleGraph", Call("Fin", Call("n", i))));
+        Formula ambient = All("m", N, All("G", Call("SimpleGraph", W),
+            Imp(Leq(D(2), F.Id("m")), Imp(MaximalTriangleFree(),
+                Iff(SequenceProperty(), All("i", I, Not(Embedding())))))));
+        return Ex("t", N, Ex("n", Arrow(I, N), Ex("F", familyType, ambient)));
     }
 
     private static Formula MaximalTriangleFree()
@@ -68,7 +66,7 @@ internal sealed class InducedBasisRefutationDocument : IScribeDocumentDefinition
 
     private static Formula Embedding()
     {
-        Formula domain = Call("V", i), f = F.Id("f"), a = F.Id("a"), b = F.Id("b");
+        Formula domain = Call("Fin", Call("n", i)), f = F.Id("f"), a = F.Id("a"), b = F.Id("b");
         return Ex("f", Arrow(domain, W), And(Call("Injective", f), All("a", domain, All("b", domain,
             Iff(Call("Adj", Call("F", i), a, b), Call("Adj", G, Call("f", a), Call("f", b)))))));
     }
