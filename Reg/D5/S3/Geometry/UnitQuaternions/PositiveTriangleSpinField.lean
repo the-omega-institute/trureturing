@@ -3,6 +3,8 @@ import LeanInformationAuditInterface.Contract.Registration
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
 import Reg.Support.SingleDependentReadout
 
+/-! Source-equivalence registrations for the directed Hamilton boundary. -/
+
 set_option autoImplicit false
 
 namespace Reg.D5.S3.Geometry.UnitQuaternions.PositiveTriangleSpinField
@@ -19,7 +21,7 @@ abbrev productSignature :=
   signature (Σ _ : Fin 3 → ℝ, Fin 3 → ℝ) (fun _ => Fin 3 → ℝ) (fun _ => ℍ[ℝ])
 
 def directedProduct : Realization productSignature :=
-  realize productSignature (fun _ p a => boundary a p.1 p.2) (fun e => nomatch e)
+  realize productSignature (fun _ p c => boundary p.1 p.2 c) (fun e => nomatch e)
 
 private def zeroProduct : Realization productSignature :=
   realize productSignature (fun _ _ _ => 0) (fun e => nomatch e)
@@ -27,23 +29,13 @@ private def zeroProduct : Realization productSignature :=
 abbrev productArena : Arena where
   signature := productSignature
   Law R := ∀ a b c : Fin 3 → ℝ,
-    R.readout () ⟨b, c⟩ a = (2 * Real.sqrt ((b ⬝ᵥ b) * (c ⬝ᵥ c))) • representative a b c
+    R.readout () ⟨a, b⟩ c = (2 * Real.sqrt ((b ⬝ᵥ b) * (c ⬝ᵥ c))) • representative a b c
 
 private abbrev unitAxis : Fin 3 → ℝ := ![1, 0, 0]
 
-private theorem boundary_zero_first : boundary 0 unitAxis unitAxis = 0 := by
+private theorem boundary_zero_last (a b : Fin 3 → ℝ) : boundary a b 0 = 0 := by
   rw [boundary_eq]
-  have h : representative 0 unitAxis unitAxis = 0 := by
-    apply Quaternion.ext
-    · change boundaryScalar 0 unitAxis unitAxis = 0
-      norm_num [boundaryScalar, vec3_dotProduct]
-    · change (_ * (0 : Fin 3 → ℝ) 0 : ℝ) = 0
-      simp
-    · change (_ * (0 : Fin 3 → ℝ) 1 : ℝ) = 0
-      simp
-    · change (_ * (0 : Fin 3 → ℝ) 2 : ℝ) = 0
-      simp
-  rw [h, smul_zero]
+  simp [dotProduct]
 
 private theorem boundary_unit_axis_ne_zero : boundary unitAxis unitAxis unitAxis ≠ 0 := by
   intro h
@@ -61,8 +53,8 @@ private theorem zero_product_fails : ¬productArena.Law zeroProduct := by
 private theorem product_depends : ObservationalDependence productSignature directedProduct := by
   intro _
   refine ⟨⟨unitAxis, unitAxis⟩, unitAxis, 0, ?_⟩
-  change boundary unitAxis unitAxis unitAxis ≠ boundary 0 unitAxis unitAxis
-  rw [boundary_zero_first]
+  change boundary unitAxis unitAxis unitAxis ≠ boundary unitAxis unitAxis 0
+  rw [boundary_zero_last]
   exact boundary_unit_axis_ne_zero
 
 def productEvidence : Registration productArena (type_of% @boundary_eq) where
@@ -86,7 +78,7 @@ def productRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize productSignature
-    (fun _ p a => boundary a p.1 p.2) (fun e => nomatch e))
+    (fun _ p c => boundary p.1 p.2 c) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -94,10 +86,10 @@ def productRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _
   sourceSelection := some {
     owner := `D5.S3.Geometry.UnitQuaternions.PositiveTriangleSpinField
     definition := none
-    coordinates := #[1, 2]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "fn", "arg"]
-      stateBinder := 0
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -110,7 +102,7 @@ abbrev fieldSignature :=
 
 def rationalDirectedProduct : Realization fieldSignature :=
   realize fieldSignature
-    (fun _ p a => boundary (realVector a) (realVector p.1) (realVector p.2))
+    (fun _ p c => boundary (realVector p.1) (realVector p.2) (realVector c))
     (fun e => nomatch e)
 
 private def zeroRationalProduct : Realization fieldSignature :=
@@ -120,7 +112,7 @@ abbrev fieldArena : Arena where
   signature := fieldSignature
   Law R := ∀ (K : IntermediateField ℚ ℝ) {a b c : Fin 3 → ℚ},
     IsPositiveTriangle a b c →
-      (HasProjectiveCoefficients K (R.readout () ⟨b, c⟩ a) ↔
+      (HasProjectiveCoefficients K (R.readout () ⟨a, b⟩ c) ↔
         pairNormRadical a b ∈ K ∧ pairNormRadical b c ∈ K ∧ pairNormRadical c a ∈ K)
 
 private abbrev rationalAxis : Fin 3 → ℚ := ![1, 0, 0]
@@ -140,31 +132,37 @@ private theorem zero_rational_product_fails : ¬fieldArena.Law zeroRationalProdu
     ⟨IntermediateField.mem_top, IntermediateField.mem_top, IntermediateField.mem_top⟩
   exact h.1 rfl
 
-private abbrev alternateFirstVertex : Fin 3 → ℚ := ![2, 1, 0]
+private abbrev reflectedThirdVertex : Fin 3 → ℚ := ![1, 0, -1]
 
 private theorem rational_product_depends :
     ObservationalDependence fieldSignature rationalDirectedProduct := by
   intro _
-  refine ⟨⟨secondVertex, thirdVertex⟩, rationalAxis, alternateFirstVertex, ?_⟩
+  refine ⟨⟨rationalAxis, secondVertex⟩, thirdVertex, reflectedThirdVertex, ?_⟩
   intro h
-  have him := congrArg QuaternionAlgebra.imJ h
+  have him := congrArg QuaternionAlgebra.imI h
   change (boundary (realVector rationalAxis) (realVector secondVertex)
-    (realVector thirdVertex)).imJ =
-      (boundary (realVector alternateFirstVertex) (realVector secondVertex)
-        (realVector thirdVertex)).imJ at him
+    (realVector thirdVertex)).imI =
+      (boundary (realVector rationalAxis) (realVector secondVertex)
+        (realVector reflectedThirdVertex)).imI at him
   rw [boundary_eq, boundary_eq] at him
+  let a := realVector rationalAxis
   let b := realVector secondVertex
   let c := realVector thirdVertex
-  let a := realVector rationalAxis
-  let a' := realVector alternateFirstVertex
-  change (2 * Real.sqrt ((b ⬝ᵥ b) * (c ⬝ᵥ c))) * ((Matrix.det ![a, b, c]) * a 1) =
-    (2 * Real.sqrt ((b ⬝ᵥ b) * (c ⬝ᵥ c))) * ((Matrix.det ![a', b, c]) * a' 1) at him
-  have hdet : Matrix.det ![a', b, c] = 1 := by
+  let c' := realVector reflectedThirdVertex
+  change (2 * Real.sqrt ((b ⬝ᵥ b) * (c ⬝ᵥ c))) * ((Matrix.det ![a, b, c]) * a 0) =
+    (2 * Real.sqrt ((b ⬝ᵥ b) * (c' ⬝ᵥ c'))) * ((Matrix.det ![a, b, c']) * a 0) at him
+  have hdet : Matrix.det ![a, b, c] = 1 := by
     erw [Matrix.det_fin_three]
-    norm_num [a', b, c, realVector, alternateFirstVertex, secondVertex, thirdVertex]
-  rw [hdet] at him
-  norm_num [a, a', b, c, realVector, rationalAxis, alternateFirstVertex,
-    secondVertex, thirdVertex, vec3_dotProduct] at him
+    norm_num [a, b, c, realVector, rationalAxis, secondVertex, thirdVertex]
+  have hdet' : Matrix.det ![a, b, c'] = -1 := by
+    erw [Matrix.det_fin_three]
+    norm_num [a, b, c', realVector, rationalAxis, secondVertex, reflectedThirdVertex]
+  rw [hdet, hdet'] at him
+  norm_num [a, b, c, c', realVector, rationalAxis, secondVertex, thirdVertex,
+    reflectedThirdVertex, vec3_dotProduct] at him
+  have hsqrt : Real.sqrt 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  norm_num [hsqrt] at him
 
 def fieldEvidence : Registration fieldArena (type_of% @boundary_coefficients_iff) where
   actual := rationalDirectedProduct
@@ -188,7 +186,7 @@ def fieldRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize fieldSignature
-    (fun _ p a => boundary (realVector a) (realVector p.1) (realVector p.2))
+    (fun _ p c => boundary (realVector p.1) (realVector p.2) (realVector c))
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
@@ -197,10 +195,10 @@ def fieldRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   sourceSelection := some {
     owner := `D5.S3.Geometry.UnitQuaternions.PositiveTriangleSpinField
     definition := none
-    coordinates := #[2, 3]
+    coordinates := #[1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "fn", "arg", "arg"]
-      stateBinder := 1
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
