@@ -21,11 +21,11 @@ $$
 B_G(x,y)=\sum_{S\subseteq V} x^{|\partial_G S|}y^{|S|}.
 $$
 
-The reported reading of Problem 4.3 of the journal article by Carballosa,
+Problem 4.3 in the indexed journal article by Carballosa,
 Masip, and Reyes asks whether there exists a finite connected graph $H$
 other than the single vertex $K_1$ such that, for every finite simple graph
 $G$, $B_H$ divides $B_G$ exactly when $G$ has a component isomorphic to $H$.
-This is a paraphrase of the reported question. See the source note for
+This paraphrases the question and its immediately preceding paragraph. See the source note for
 the evidence on its wording and coefficient ring.
 [Source and access record](../Library/Algebra/carballosamasipreyes2027boundary.md)
 · [Problem #37688](https://github.com/the-omega-institute/trureturing/issues/37688)
@@ -41,7 +41,7 @@ $$
 This holds in $\mathbb Z[x,y]$ and after coefficient extension to any
 commutative ring with identity of characteristic zero, in particular
 every characteristic-zero field. The case $r=1$, together with
-$B_{K_2}=f$, gives $H=K_2$ as a witness to the reported existential question.
+$B_{K_2}=f$, gives $H=K_2$ as a witness to the existential question.
 The graph on no vertices is included.
 
 ## Motivation
@@ -217,9 +217,10 @@ Positive odd characteristic is outside the theorem's scope.
 
 ## ASSUMED-UNVERIFIED
 
-The publisher's article page and PDF were inaccessible during source
-checking. The numbering, wording, quantifiers, and coefficient ring of
-the reported journal question remain independently unverified. The
-opened arXiv v1 ends with §3 and its references. Priority of the
+The indexed publisher text confirms §4, the number of the problem and its
+existential component question. The available text loses some mathematical
+symbols and gives no coefficient ring for Problem 4.3. The typeset journal
+formulas could not be checked against the publisher PDF. The opened arXiv
+v1 ends with §3 and its references. Priority of the
 divisibility converse beyond the inspected literature remains
 unverified. [Source and access record](../Library/Algebra/carballosamasipreyes2027boundary.md)

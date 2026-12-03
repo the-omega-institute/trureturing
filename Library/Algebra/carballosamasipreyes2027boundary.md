@@ -42,22 +42,18 @@ isolated vertices. Theorem 2.5 gives the isolated-vertex criterion
 $(1+y)\mid B_G$ if and only if $G$ has an isolated vertex.
 [Preprint, §2](https://arxiv.org/pdf/2505.04092v1)
 
-## Reported journal question and solution
+## Journal question and solution
 
-A reported publisher-indexed reading attributes to Problem 4.3 the
-existential question whether some finite connected $H\ne K_1$ has
-the following property for every finite simple graph $G$.
-The graph $H$ occurs as a connected component of $G$ if and only
-if $B_H$ divides $B_G$. This is a paraphrase. The publisher's
-article page and PDF returned HTTP 403 during verification.
-The available index excerpt confirms an added discussion in the
-journal abstract, and independently accessible preprint mirrors
-show the submitted version. The source review could not verify
-the published question's exact wording, number, quantifiers, or
-coefficient ring. [Journal article](https://www.sciencedirect.com/science/article/pii/S0012365X26004048)
-· [Preprint mirror](https://ar5iv.labs.arxiv.org/html/2505.04092v1)
+The indexed publisher text identifies Problem 4.3 in §4. It asks whether a
+graph other than the single isolated vertex can be characterized as a
+connected component by divisibility of the boundary polynomial. The
+surrounding paragraph identifies the component's polynomial as the factor
+and the final paragraph suggests testing small complete graphs. This section
+does not specify the coefficient ring in the accessible text. Some displayed
+symbols are absent from the index, and the publisher PDF was unavailable
+for an independent check of the typeset formulas. [Published §4](https://www.sciencedirect.com/science/article/abs/pii/S0012365X26004048)
 
-For the reported existential formulation, the solution gives
+For this existential question, the solution gives
 $H=K_2$. It proves the converse to the product implication for
 this witness and the exact multiplicity of $B_{K_2}=1+2xy+y^2$.
 The multiplicity is the number of $K_2$ components over the integers
