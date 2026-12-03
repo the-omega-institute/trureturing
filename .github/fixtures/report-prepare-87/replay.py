@@ -85,6 +85,8 @@ for version in ('original','candidate','rollback'):
         config.unlink()
     record.write_bytes(source)
     subprocess.run(['make','install-tools'], check=True)
+    subprocess.run(['make','-C','tools','dotnet','DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj'], check=True)
+    assert Path(env['STRATALINT_LEAN_PRODUCER_DLL']).is_file()
     print(f"version={version} tools_source={json.loads(tools_pin.read_bytes())['source_sha']} prepare_profile={config.is_file()}", flush=True)
     # Pin activation and the guarded compilation are both observed through the normal Make entry.
     # Direct evidence of exec distinguishes working compilation from incidental cache hits.
