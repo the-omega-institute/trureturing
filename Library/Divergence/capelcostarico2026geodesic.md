@@ -206,3 +206,36 @@ $W=R$. The radius comes from the least positive eigenvalue of the
 order-two contraction defect and exact Petz recovery on its kernel.
 The unrestricted endpoint remains open.
 [Proof and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7306535333)
+
+## Exact obstructions to three endpoint proof reductions
+
+Write \(D=R^{1/4}\), \(T=R^{-3/8}(W-R)R^{-3/8}\geq0\) and
+\[
+U=\operatorname{Tr}T^4,\quad V=\operatorname{Tr}DT^3,\quad
+P=\operatorname{Tr}D^2T^2,\quad M=\operatorname{Tr}DTDT.
+\]
+The ordered endpoint is equivalent to
+\(\Delta U+4\Delta V+4\Delta P\geq0\). Including every positive
+rescaling of \(W-R\) makes this equivalent to the one-sided estimate
+\(\Delta V\geq-\sqrt{\Delta U\,\Delta P}\).
+
+The trace function \(F_D(X)=\operatorname{Tr}X^4-2\operatorname{Tr}DXDX\)
+can decrease along a positive direction at \(X>D\).
+A rational two-dimensional certificate takes
+\(X=\operatorname{diag}(2,1)\),
+\(D=\frac1{16}\begin{pmatrix}27&-4\\-4&11\end{pmatrix}\)
+and \(Z=(1,-3)^{\mathsf T}(1,-3)\).
+Its increment at \(X+Z/1000\) is
+\(-264997/800000000\).
+
+The nonnegative correction \(P-M=\frac12\|DT-TD\|_2^2\)
+can increase under a faithful measure-and-prepare channel.
+An explicit two-dimensional example has input correction zero,
+output correction nine and positive endpoint deficit \(12879\).
+Even the separate sandwiched power contractions at every real
+order \(p\geq1\) for a chosen pair of experiments do not imply
+the endpoint comparison. An exact classical certificate has
+\(\Delta Q_2=1\) and \(\Delta Q_4=7/29\). A positive-part
+test excludes a common positive trace-preserving map for those
+experiments. The common-channel endpoint remains open.
+[Exact certificates and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1013#issuecomment-7368329580)

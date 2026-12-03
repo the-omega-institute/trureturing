@@ -28,7 +28,20 @@ If the sixth, seventh or eighth direction first leaves the cube, the horizontal 
 
 If the shifts stay in a cube, each of the eleven omitted shifts costs at least max(0,m-9,2m-27) in a cube with m occupied points. Sum the resulting cyclically subadditive deficit over the affine cubes. For attainment take the first sixteen shifts in base-three cube order. Fill whole cube cosets and take the first r points of one more cube in the same order. The finite calculation gives the attaining count for all 27 residual segment sizes.
 
+**Theorem 1.2 (Translation preserves directional overlap).**
+
+$$\forall S: \operatorname{Finset}\left(Cube\right), \forall t, a: Cube, \operatorname{Overlap}\left(\operatorname{Translate}\left(S, t\right), a\right) = \operatorname{Overlap}\left(S, a\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviSixteenShiftMaximum.shiftCount_translate` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Cube is the third power of the ternary field. For any finite subset S of the cube and any cube vectors t and a, translating every point of S by t preserves its overlap count in direction a. A point p and its neighbor p+a belong to S exactly when p+t and (p+t)+a belong to the translated set.
+
 ## References
 
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviSixteenShiftMaximum.result_sixteen`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviSixteenShiftMaximum.shiftCount_translate`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviFifteenShiftMaximum](JohnsonRaviFifteenShiftMaximum.md)

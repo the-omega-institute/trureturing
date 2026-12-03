@@ -45,12 +45,32 @@ internal sealed class JohnsonRaviTwentyShiftMaximumDocument : IScribeDocumentDef
                     "For attainment, use the first twenty cube shifts in base-three order. "
                     + "Each full cube coset contributes twenty times its occupancy. The first r "
                     + "points of a further coset attain the residual contribution."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("johnson-ravi-twenty-last-fiber"),
+                DeclarationHandle.Create(Module + ".last_fiber"),
+                H("Nineteen-prefix deficit in a four-dimensional fiber"),
+                StatementSource.FromAuthor(Disp(LastFiberFormula())),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("SliceOccupancy is the cardinality of a cube slice as a finite index below twenty-eight. CubeHorizontal embeds the shift set with zero final coordinate."))),
+                DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
 
     private static Formula Nat => Seq(Mathbb, Grp(F.Id("N")));
+
+    private static Formula LastFiberFormula()
+    {
+        Formula d = F.Id("D"), c = F.Id("C");
+        Formula cube = F.Id("Cube"), field = F.Id("F");
+        Formula O(long z) => Call("SliceOccupancy", c, Num(z));
+        return Seq(Forall, Sp, d, Colon, Sp, Call("Finset", cube), Comma, Sp,
+            Forall, Sp, c, Colon, Sp, Call("Finset", Seq(cube, Sp, Times, Sp, field)), Comma, Sp,
+            Call("card", d), Sp, Eq, Sp, D(1,9), Sp, Implies, Sp,
+            Call("LastLocal", O(0), O(1), O(2)), Sp, Leq, Sp, D(1,9), Sp, Cdot, Sp,
+            Call("card", c), Sp, Minus, Sp, Call("CountTriples", Call("CubeHorizontal", d), c));
+    }
 
     private static Formula ResultFormula()
     {
