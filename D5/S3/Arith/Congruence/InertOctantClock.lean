@@ -4,7 +4,7 @@
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
-   digest: An inert prime dividing the reduced clock denominator has twice its exponent in the least pivot denominator on the primitive rational sphere. -/
+   digest: At an inert prime the clock denominator exponent equals twice the pivot denominator exponent on a locally primitive rational sphere. -/
 
 module
 
@@ -25,15 +25,13 @@ private theorem eq_zero_of_sq_add_sq_eq_zero {p : ℕ} [Fact p.Prime]
 avoids all three sphere numerators, and occurs in the clock denominator with twice its
 exponent in the sphere denominator. -/
 public theorem clock_denominator_exponent {a b i j k d p : ℕ}
-    (ha : 0 < a) (hb : 0 < b) (hd : 0 < d)
-    (hab : Nat.Coprime a b) (hprimitive : Nat.Coprime d (Nat.gcd i (Nat.gcd j k)))
+    (hpa : ¬ p ∣ a) (hprim : ¬ (p ∣ i ∧ p ∣ j ∧ p ∣ k))
     (hp : p.Prime) (hp4 : p % 4 = 3) (hpb : p ∣ b)
     (hsphere : i ^ 2 + j ^ 2 + k ^ 2 = d ^ 2)
     (hclock : a ^ 2 * d ^ 2 + 2 * i * j * a * b = k ^ 2 * b ^ 2) :
     p ∣ d ∧ (¬ p ∣ i) ∧ (¬ p ∣ j) ∧ (¬ p ∣ k) ∧
       padicValNat p b = 2 * padicValNat p d := by
   let : Fact p.Prime := ⟨hp⟩
-  have hpa : ¬ p ∣ a := hp.coprime_iff_not_dvd.mp (hab.coprime_dvd_right hpb).symm
   have hsum : a ^ 2 * d ^ 2 + b * (2 * a * i * j) = b * (b * k ^ 2) := by
     convert hclock using 1 <;> ring
   have hfactor : a ^ 2 * d ^ 2 = b * (b * k ^ 2 - 2 * a * i * j) := by
@@ -43,10 +41,6 @@ public theorem clock_denominator_exponent {a b i j k d p : ℕ}
     exact hp.dvd_of_dvd_pow ((hp.dvd_mul.mp hprod).resolve_left
       (fun h => hpa (hp.dvd_of_dvd_pow h)))
 
-  have hprim : ¬ (p ∣ i ∧ p ∣ j ∧ p ∣ k) := by
-    rintro ⟨hi, hj, hk⟩
-    exact hp.coprime_iff_not_dvd.mp (hprimitive.coprime_dvd_left hpd)
-      (Nat.dvd_gcd hi (Nat.dvd_gcd hj hk))
   have hmod : (i : ZMod p) ^ 2 + (j : ZMod p) ^ 2 + (k : ZMod p) ^ 2 = 0 := by
     have h := congrArg (fun n : ℕ => (n : ZMod p)) hsphere
     push_cast at h
@@ -67,6 +61,15 @@ public theorem clock_denominator_exponent {a b i j k d p : ℕ}
       (by simpa [(ZMod.natCast_eq_zero_iff k p).mpr hk] using hmod)
     exact hpi ((ZMod.natCast_eq_zero_iff i p).mp hi)
 
+  have ha : 0 < a := Nat.pos_of_ne_zero (fun h => hpa (h ▸ dvd_zero p))
+  have hd : 0 < d := by
+    by_contra! h
+    have hi : i = 0 := by nlinarith [hsphere, show d = 0 by omega]
+    exact hpi (hi ▸ dvd_zero p)
+  have hb : 0 < b := by
+    by_contra! h
+    have hb0 : b = 0 := by omega
+    simp [hb0, ha.ne', hd.ne'] at hfactor
   have hp2 : ¬ p ∣ 2 := by
     intro h
     have := Nat.le_of_dvd (by decide : 0 < 2) h

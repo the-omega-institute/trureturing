@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Congruence;
 internal sealed class InertOctantClockDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "An inert prime in the reduced octant clock denominator has twice its exponent in the primitive pivot denominator.",
+        "The clock denominator exponent equals twice the pivot denominator exponent at an inert prime on a locally primitive rational sphere.",
         H("Inert-prime exponents of rational octant clocks"),
         Blocks(
             Describe.Lean(
@@ -19,26 +19,29 @@ internal sealed class InertOctantClockDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Write vₚ(n) for padicValNat p n on positive integers. The clock fraction "
-                        + "a/b is positive and reduced. The condition gcd(d,gcd(i,gcd(j,k))) = 1 "
-                        + "makes d the least common denominator of the nonnegative unit pivot "
-                        + "(i,j,k)/d.")),
+                        "Write vₚ(n) for padicValNat p n on positive integers. The assumptions "
+                        + "require p not to divide a and at least one of i,j,k to be nonzero modulo p. "
+                        + "They permit scaling the fraction and the pivot by factors prime to p.")),
                     Paragraph(Text(
-                        "Since p divides b and a and b are coprime, a is nonzero modulo p. "
+                        "By hypothesis a is nonzero modulo p. "
                         + "Reducing the cleared clock equation modulo p gives a²d² = 0, "
                         + "so p divides d. The sphere equation then gives i²+j²+k² = 0 modulo p. "
                         + "If one numerator vanishes modulo p, the other two satisfy u²+v² = 0. "
                         + "If one is nonzero, name it v so that (u/v)² = −1 in the field of "
                         + "residues modulo p. Since p ≡ 3 mod 4, "
                         + "−1 is a nonsquare, so both remaining numerators vanish. This would "
-                        + "give a common prime factor of i, j, k and d, contradicting primitivity. "
+                        + "make all three numerators zero modulo p, contrary to local primitivity. "
                         + "All three numerators are therefore units modulo p.")),
                     Paragraph(Text(
-                        "Rearrange the cleared clock as a²d² = b(bk²−2aij). The second factor "
+                        "The local hypotheses give a > 0 and exclude d = 0 by the sphere equation. The clock then excludes b = 0. Rearrange the cleared clock as a²d² = b(bk²−2aij). The second factor "
                         + "is positive because a, b and d are positive. Modulo p it equals "
                         + "−2aij, which is nonzero because p is odd and a, i and j are units. "
                         + "The second factor and a each have valuation zero. Taking valuations "
                         + "on both sides gives vₚ(b) = 2vₚ(d).")),
+                    Paragraph(Text(
+                        "For a reduced clock a/b with p dividing b, coprimality implies p does not divide a. "
+                        + "The cleared clock then gives p dividing d. If d is the least denominator, "
+                        + "primitivity prevents p from dividing i, j and k together. The local theorem applies.")),
                     Paragraph(Text(
                         "For the octant path from (1,0,0) to (0,1,0) through (x,y,z), "
                         + "the angular length ℓ is arccos(x) + arccos(y). The cosine addition formula and "
@@ -66,7 +69,6 @@ internal sealed class InertOctantClockDocument : IScribeDocumentDefinition
         var k = F.Id("k");
         var d = F.Id("d");
         var p = F.Id("p");
-        var gcd = Apply(Qualified("Nat", "gcd"), i, Apply(Qualified("Nat", "gcd"), j, k));
         var sphere = Equal(Add(Add(Square(i), Square(j)), Square(k)), Square(d));
         var clockCrossTerm = Multiply(Multiply(Multiply(Multiply(Num(2), i), j), a), b);
         var clock = Equal(
@@ -74,11 +76,8 @@ internal sealed class InertOctantClockDocument : IScribeDocumentDefinition
             Multiply(Square(k), Square(b)));
 
         var hypotheses = Conjoin(
-            Positive(a),
-            Positive(b),
-            Positive(d),
-            Apply(Qualified("Nat", "Coprime"), a, b),
-            Apply(Qualified("Nat", "Coprime"), d, gcd),
+            new Formula.Not(Parenthesized(Divides(p, a))),
+            new Formula.Not(Parenthesized(Conjoin(Divides(p, i), Divides(p, j), Divides(p, k)))),
             Apply(Qualified("Nat", "Prime"), p),
             Equal(new Formula.Modulo(p, Num(4)), Num(3)),
             Divides(p, b),
@@ -105,9 +104,6 @@ internal sealed class InertOctantClockDocument : IScribeDocumentDefinition
 
     private static Formula Apply(Formula function, params Formula[] arguments) =>
         new Formula.Apply(function, [.. arguments]);
-
-    private static Formula Positive(Formula value) =>
-        new Formula.Relation(Num(0), FormulaRelationOperator.LessThan, value);
 
     private static Formula Square(Formula value) => new Formula.Power(value, Num(2));
 

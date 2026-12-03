@@ -26,8 +26,7 @@ private def erased : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ {a b i j k d p : ℕ}
-    (_ha : 0 < a) (_hb : 0 < b) (_hd : 0 < d)
-    (_hab : Nat.Coprime a b) (_hprimitive : Nat.Coprime d (Nat.gcd i (Nat.gcd j k)))
+    (_hpa : ¬ p ∣ a) (_hprim : ¬ (p ∣ i ∧ p ∣ j ∧ p ∣ k))
     (_hp : p.Prime) (_hp4 : p % 4 = 3) (_hpb : p ∣ b)
     (_hsphere : i ^ 2 + j ^ 2 + k ^ 2 = d ^ 2)
     (_hclock : a ^ 2 * d ^ 2 + 2 * i * j * a * b = k ^ 2 * b ^ 2),
@@ -38,7 +37,7 @@ private theorem erased_fails : ¬ arena.Law erased := by
   intro law
   have witness := @law 1 9 2 2 1 3 3
     (by decide) (by decide) (by decide) (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) (by decide)
+    (by decide) (by decide)
   have exponent := witness.2.2.2.2
   change (0 : ℕ) = 2 * padicValNat 3 3 at exponent
   rw [padicValNat_base (by decide : 1 < 3)] at exponent
@@ -87,7 +86,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[6]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body",
         "arg", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
