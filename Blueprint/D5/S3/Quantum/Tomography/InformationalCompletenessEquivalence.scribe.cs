@@ -30,7 +30,21 @@ internal sealed class InformationalCompletenessEquivalenceDocument : IScribeDocu
                             + "perturbations about the maximally mixed state identify its "
                             + "injectivity with full centered span; finite-dimensional orthogonal "
                             + "decomposition identifies zero residual with full visibility."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem),
+            new DocumentBlock.Section(H("Gaussian crosstalk and shadow visibility"), Blocks(
+                Paragraph(Text(
+                    "In multiphoton shadow tomography the ideal frame eigenvalue on each "
+                        + "adjoint-tower sector is multiplied by the expected normalized character of "
+                        + "a Gaussian unitary crosstalk kick. The first nontrivial sector has a "
+                        + "strictly positive multiplier for two or more modes at every real noise "
+                        + "strength. Thus a visible adjoint sector remains identifiable, with the "
+                        + "inverse on that sector amplified by the reciprocal of its multiplier.")),
+                Paragraph(Text(
+                    "The proof uses the finite GUE form factor and rational Laguerre bounds. "
+                        + "Exact higher-sector certificates also cover three modes through rank 25, "
+                        + "four through rank 10, and five through rank 5. The proof and replay are in "
+                        + "Library/ProcessReconstruction/baumannkiskoltaivattay2026guecrosstalk.md and "
+                        + "request #1383.")))))));
 
     private static Formula CompletenessFormula()
     {
