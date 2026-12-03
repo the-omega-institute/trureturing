@@ -2,7 +2,7 @@ import D5.S3.Analytic.ShiftedXiPoisson.NymanThreeEndpointThresholdScale
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Both laws use the readout of the fixed-order residual derivative as the three upper depths move. -/
+/-! Both laws observe the fixed-order residual derivative as the three upper depths move. -/
 
 set_option autoImplicit false
 
@@ -99,7 +99,8 @@ private theorem dependence : ObservationalDependence signature actual := by
   have hn1 : (1 : ℝ) ∉ ({u,v} : Finset ℝ) := by simp [hu1.ne', hv1.ne']
   have hn2 : u ∉ ({v} : Finset ℝ) := by simp [hvu.ne']
   have hcard : B.card = 3 := by
-    rw [B, Finset.card_insert_of_notMem hn1, Finset.card_insert_of_notMem hn2,
+    dsimp [B]
+    rw [Finset.card_insert_of_notMem hn1, Finset.card_insert_of_notMem hn2,
       Finset.card_singleton]
   have hodd : Odd (B.card + 2) := by rw [hcard]; exact ⟨2, rfl⟩
   have hD := residual_odd_bound (a := z) ⟨hz.1.1, hzv.trans hv1⟩

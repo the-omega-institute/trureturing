@@ -40,7 +40,8 @@ private theorem inverse_quadratic_integral (a : ℝ) (ha : 0 < a) :
     (∫ v : ℝ in Ioi 0, (v^2 + a^2)⁻¹) = Real.pi / (2*a) := by
   simp_rw [inverse_quadratic_eq a ha]
   rw [integral_const_mul, integral_comp_mul_left_Ioi (fun x : ℝ => (1 + x^2)⁻¹) 0 (inv_pos.mpr ha)]
-  simp only [mul_zero, inv_inv, smul_eq_mul, integral_Ioi_inv_one_add_sq, Real.arctan_zero, sub_zero]
+  simp only [mul_zero, inv_inv, smul_eq_mul, integral_Ioi_inv_one_add_sq,
+    Real.arctan_zero, sub_zero]
   field_simp [ha.ne']
 
 private theorem shape_integral (a b : ℝ) (ha : 0 < a) (hab : a < b) :
