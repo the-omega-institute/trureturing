@@ -34,7 +34,12 @@ internal sealed class ClockOffsetSeparationDocument : IScribeDocumentDefinition
                             + "The resulting weighted box minimum is the weighted observation minus "
                             + "the tolerance times the sum of absolute weights. Conversely every point "
                             + "in the box has weighted value at least that minimum, while every convex "
-                            + "mixture of strictly lower columns lies strictly below it."))),
+                            + "mixture of strictly lower columns lies strictly below it.")),
+                    Paragraph(Text(
+                        "Boyd and Vandenberghe, Convex Optimization, section 2.5.1, gives the "
+                            + "strict separation principle. The proof uses the pinned Mathlib declaration "
+                            + "geometric_hahn_banach_compact_closed and computes the support value for "
+                            + "the coordinate box."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("separates-excludes-near"),
@@ -44,8 +49,9 @@ internal sealed class ClockOffsetSeparationDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Let u be the center offset and v a candidate offset within radius h. "
-                            + "Suppose each coefficient changes by at most L times the distance "
+                        "Let u be the center offset and v a candidate offset whose absolute "
+                            + "difference from u is at most h. Suppose each coefficient changes "
+                            + "by at most L times the distance "
                             + "between the two offsets, for a nonnegative L. A strict certificate "
                             + "at u for the tolerance increased by L times h rules out every fit "
                             + "at v at the original nonnegative tolerance. A nonnegative unit-mass "
@@ -72,9 +78,10 @@ internal sealed class ClockOffsetSeparationDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "With a finite nonempty cell family, every infeasible center and every "
-                            + "nonnegative L admit a positive h and a strict certificate for the "
-                            + "tolerance increased by L times h. For a fixed center certificate, "
+                        "With a finite nonempty cell family and a nonnegative coordinate tolerance, "
+                            + "every infeasible center and every nonnegative L admit a positive h and "
+                            + "a strict certificate for the tolerance increased by L times h. "
+                            + "For a fixed center certificate, "
                             + "take the minimum over cells of the strictly positive separation gaps. "
                             + "Dividing that minimum by one plus L times the sum of absolute weights "
                             + "gives one positive h. The same weights then obey the strict inequalities "
