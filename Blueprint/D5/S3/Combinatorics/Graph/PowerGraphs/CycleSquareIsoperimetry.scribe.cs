@@ -39,6 +39,18 @@ internal sealed class CycleSquareIsoperimetryDocument : IScribeDocumentDefinitio
                     Eq(Call("edist", cycle, x, y), D(2))))));
         var alternatingBody = And(Eq(n, D(6)), And(Eq(size, D(3)),
             ExistsIn(a, vertices, Eq(u, new Formula.SetLiteral([a, Add(a, D(2)), Add(a, D(4))])))));
+        var predicate = F.Id("P");
+        var step = F.Id("d");
+        var rises = Call("b", u);
+        var nonempty = Call("Nonempty", u);
+        var proper = Call("Nonempty", complement);
+        var member = Rel(x, FormulaRelationOperator.MemberOf, u);
+        var nextMember = Rel(Add(x, D(1)), FormulaRelationOperator.MemberOf, u);
+        var count = Call("count", predicate);
+        var predType = Seq(vertices, Sp, To, Sp, F.Id("Prop"));
+        var translated = Seq(Lambda, Sp, x, Sp, Mapsto, Sp, Call("P", Add(x, step)));
+        var closure = All(x, vertices, Implies(Call("P", x), Call("P", Add(x, D(1)))));
+        var embeddingPoint = Call("apply", Call("edgeEmbedding", step), x);
         var classification = All(m, Naturals(), All(u, subsets,
             Implies(AtLeastThree(size), Implies(AtMost(size, Sub(n, D(2))),
                 And(AtMost(edges, Bound(size)),
@@ -66,6 +78,48 @@ internal sealed class CycleSquareIsoperimetryDocument : IScribeDocumentDefinitio
                 Node("IsAlternatingTriple", "Alternating triple of a six-cycle",
                     All(m, Naturals(), All(u, subsets, IffOf(alternatingTriple, alternatingBody))),
                     DescribeRole.Definition, "The two possible sets are the two parity classes of the six-cycle."),
+                Node("count", "Cyclic predicate count",
+                    All(m, Naturals(), All(predicate, predType,
+                        Eq(count, Call("card", Call("filter", Call("univ", vertices), predicate))))),
+                    DescribeRole.Definition, "The predicate on vertices is decidable."),
+                Node("count_add", "Translation preserves the count",
+                    All(m, Naturals(), All(predicate, predType, All(step, vertices,
+                        Eq(Call("count", translated), count)))),
+                    DescribeRole.Lemma, "The predicate is decidable. Translation is a bijection with inverse subtraction."),
+                Node("stepEdges", "Count forward edge starts",
+                    All(m, Naturals(), All(u, subsets, All(step, vertices,
+                        Eq(Call("stepEdges", u, step), PatternCount(x, And(member,
+                            Rel(Add(x, step), FormulaRelationOperator.MemberOf, u))))))),
+                    DescribeRole.Definition, "A start counts when both endpoints belong to the set."),
+                Node("edgeEmbedding", "Embed forward starts as undirected pairs",
+                    All(m, Naturals(), All(step, vertices,
+                        Implies(new Formula.Not(Eq(Add(step, step), D(0))), All(x, vertices,
+                            Eq(embeddingPoint, Call("Sym2", x, Add(x, step))))))),
+                    DescribeRole.Definition, "The twice-step hypothesis excludes a collision from reversing the endpoints."),
+                Node("b", "Count run starts",
+                    All(m, Naturals(), All(u, subsets, Eq(rises, PatternCount(x,
+                        And(new Formula.Not(member), nextMember))))),
+                    DescribeRole.Definition, "Each 01 transition starts a run of members."),
+                Paragraph(DefinitionDsl.Text(
+                    "The counts p₀, p₁ and isolated₁ count the patterns 001, 011 and 010. "
+                    + "The identities edge₁_count and edge₂_count add b and p₀+p₁ respectively to "
+                    + "the one-step and two-step counts to recover the size of the set. "
+                    + "The identity b_eq_p₁_add_isolated splits the 01 transitions by their next bit. "
+                    + "For a proper set, p₁_zero_iff characterizes the absence of 011 by the absence of adjacent members.")),
+                Node("forward_closed", "Propagate a predicate around the cycle",
+                    All(m, Naturals(), All(predicate, predType, Implies(closure,
+                        All(a, vertices, Implies(Call("P", a), All(x, vertices, Call("P", x))))))),
+                    DescribeRole.Lemma, "For any initial vertex a and target x, repeatedly adding one reaches x."),
+                Node("b_pos", "A nonempty proper set starts a run",
+                    All(m, Naturals(), All(u, subsets, Implies(nonempty, Implies(proper,
+                        Rel(D(0), FormulaRelationOperator.LessThan, rises))))),
+                    DescribeRole.Lemma, "Without a 01 transition, nonmembership propagates around the cycle."),
+                Node("interval_iff_b_eq_one", "Characterize intervals by one run start",
+                    All(m, Naturals(), All(u, subsets,
+                        Implies(Rel(D(0), FormulaRelationOperator.LessThan, size),
+                            Implies(Rel(size, FormulaRelationOperator.LessThan, n),
+                                IffOf(interval, Eq(rises, D(1))))))),
+                    DescribeRole.Lemma, "A nonempty proper set with one run start consists of a single cyclic interval."),
                 Node("classification", "Uniform bound and equality cases", classification, DescribeRole.Theorem,
                     "The distance-two test uses MatchingCliqueCycle.cycle_distance, which gives the shorter cyclic separation as the graph distance. "
                     + "Connectedness identifies this distance with the finite extended distance. "
@@ -90,6 +144,8 @@ internal sealed class CycleSquareIsoperimetryDocument : IScribeDocumentDefinitio
             DeclarationHandle.Create(Owner + name), H(title), StatementSource.FromAuthor(Disp(statement)),
             AssessedProvenance.FromRepo(Source), Blocks(Paragraph(DefinitionDsl.Text(prose))), role, resolution);
 
+    private static Formula PatternCount(Formula x, Formula pattern) =>
+        Call("count", Seq(Lambda, Sp, x, Sp, Mapsto, Sp, pattern));
     private static Formula Naturals() => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
