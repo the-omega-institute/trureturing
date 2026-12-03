@@ -71,7 +71,9 @@ def largest_processes():
 def report_phase(pid, started_ns):
     try:
         args = (Path("/proc") / str(pid) / "cmdline").read_bytes().split(b"\0")
-        if not any(arg.endswith(b"/lean-inspector/scoped.py") for arg in args):
+        producers = {b"scoped.py", b"trureturing-lean-report"}
+        if not any(arg.rsplit(b"/", 1)[-1] in producers and operation == b"produce"
+                   for arg, operation in zip(args, args[1:])):
             return None
         report = Path(os.fsdecode(args[args.index(b"--report") + 1]))
         batch = report.parent
@@ -126,7 +128,8 @@ def report_resources(root_pid, cgroup, started_ns):
             for rss, pid, cpu, name in sorted(processes, reverse=True)[:4]
         ]
         for _, pid, _, name in processes:
-            if name.startswith("python") and (phase := report_phase(pid, started_ns)):
+            # Linux can expose the interpreter or a truncated script name here.
+            if name.startswith(("python", "trureturing-lea")) and (phase := report_phase(pid, started_ns)):
                 sample["native_phase"] = phase
                 break
     except (OSError, ValueError, subprocess.SubprocessError):
