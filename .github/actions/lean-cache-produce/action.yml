@@ -157,6 +157,13 @@ runs:
           echo 'restored=true' >> "$GITHUB_OUTPUT"
           echo "attempt=${RESUME_KEY##*-}" >> "$GITHUB_OUTPUT"
         fi
+    - name: Install the pinned compiler cache tools
+      if: steps.native_resume.outputs.restored != 'true' && (inputs.release-seed-tag != '' || inputs.release-seed-producer != '')
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: '2026.11.12'
+        install_args: 'http:trureturing-compiler-cache http:chrono-cache'
+        cache: false
     - id: release
       name: Restore the explicitly selected Release
       if: steps.native_resume.outputs.restored != 'true' && (inputs.release-seed-tag != '' || inputs.release-seed-producer != '')

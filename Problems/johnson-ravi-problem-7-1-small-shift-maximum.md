@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through eighteen shifts
+# Johnson–Ravi Problem 7.1 for four through twenty shifts
 
 ## Problem
 
@@ -69,6 +69,18 @@ For $s=18$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable 
 $$18(t-r)+r^2-9\max\{0,r-9,2r-27\}.$$
 
 The published restriction $18<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $18t$, including $t=0$.
+
+For $s=19$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$19(t-r)+r^2-8\max\{0,r-9,2r-27\}.$$
+
+The published restriction $19<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $19t$, including $t=0$.
+
+For $s=20$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$20(t-r)+r^2-7\max\{0,r-9,2r-27\}.$$
+
+The published case has $20<3^{n-1}$, $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $20t$, including $t=0$.
 
 [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2)
 
@@ -205,6 +217,8 @@ For seventeen shifts, the sixteen-shift theorem and parity bound the last greedy
 
 For eighteen shifts, select zero, eight greedy opposite pairs and one singleton. The increment from the seventeen-shift deficit is $\min(r,27-r,9)$. For a first departure from rank three, the horizontal prefix has size 7, 9, 11, 13, 15 or 17. The joint residue and spread bound uses the strengthened nine-shift profile and the exceptional seven- and eleven-shift occupancy estimates. [Eighteen-shift blueprint](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviEighteenShiftMaximum.md)
 
+For nineteen shifts, select zero and nine greedy opposite pairs. The nineteen-shift target deficit exceeds the seventeen-shift target by $2\min(r,27-r,9)$. Parity gives a directional deficit strictly below $\min(r,27-r,9)$ for the last pair in any strict counterexample. At the first departure from rank three, the horizontal occupancy losses and spreads satisfy the nineteen-shift terminal inequalities. When the shifts stay in a cube, the eight omitted shifts give the bound and cyclic subadditivity combines the cosets. [Nineteen-shift blueprint](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviNineteenShiftMaximum.md)
+
 ## Falsifier
 
 An admissible pair with more ordered triples than the formula gives, or an admissible size pair for which the proposed count cannot be attained, would refute the greatest-element assertion.
@@ -249,6 +263,10 @@ For seventeen shifts, take the first seventeen cube shifts in base-three order. 
 
 For eighteen shifts, take the first eighteen shifts in base-three cube order. The full cube cosets contribute $18\cdot27$ each, and the first $r$ points of one further cube contribute $r^2-9\max\{0,r-9,2r-27\}$. [Eighteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviEighteenShiftMaximum.lean)
 
+For nineteen shifts, take the first nineteen shifts in base-three cube order. Each full cube coset contributes $19\cdot27$, and the first $r$ points of one further cube contribute $r^2-8\max\{0,r-9,2r-27\}$. [Nineteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviNineteenShiftMaximum.lean)
+
+For twenty shifts, take the first twenty shifts in base-three cube order. Each full cube coset contributes $20\cdot27$. The first $r$ points of one further cube contribute $r^2-7\max\{0,r-9,2r-27\}$. [Twenty-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.lean)
+
 ## Triage
 
 ### What the settlement shows
@@ -273,7 +291,11 @@ The seventeen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviSeventeenShiftMaxim
 
 The eighteen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviEighteenShiftMaximum.result_eighteen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-18$ shifts by subtracting the eighteen-shift maximum from $t^2$. [Eighteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviEighteenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38525](https://github.com/the-omega-institute/trureturing/issues/38525)
 
-The instances of Problem 7.1 with $19\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
+The theorem `D5/S0/FiniteGeometry/JohnsonRaviNineteenShiftMaximum.result_nineteen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-19$ shifts by subtracting the nineteen-shift maximum from $t^2$. [Nineteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviNineteenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38558](https://github.com/the-omega-institute/trureturing/issues/38558)
+
+The theorem `D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.result_twenty` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. Deleting any one of the selected shifts bounds its directional loss by the nineteen-shift theorem in a strict counterexample. The rank-three case uses the seven omitted cube shifts. At a step into rank four, the occupancy certificate leaves one partial four-dimensional fiber. Bounds on the number of overlaps between its slices exclude all remaining patterns. The shift-complement identity gives the minimum for $3^n-20$ shifts by subtracting this maximum from $t^2$. [Twenty-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38570](https://github.com/the-omega-institute/trureturing/issues/38570)
+
+The instances of Problem 7.1 with $21\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
 
 ## ASSUMED-UNVERIFIED
 
