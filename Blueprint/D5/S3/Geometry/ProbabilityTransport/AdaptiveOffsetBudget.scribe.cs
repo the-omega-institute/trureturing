@@ -54,6 +54,25 @@ internal sealed class AdaptiveOffsetBudgetDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Both histories start empty. For each reading within the budget, the matching "
                             + "prefix forces the policy to choose the same command, and the corresponding "
-                            + "row supplies the same reading."))),
+                            + "row supplies the same reading.")),
+                    Paragraph(Text(
+                        "For the clipped hyperbolic-sine mean, the coefficient of a cell is log two "
+                            + "divided by the square root of two, times the hyperbolic sine of the "
+                            + "positive part of its rate times effective time minus log two. Effective "
+                            + "time is the command plus the common offset. For any real rate the "
+                            + "coefficient is continuous in the offset, including at activation. "
+                            + "Its dot product with the cell masses is the model mean.")),
+                    Paragraph(Text(
+                        "For a nonempty family of distinct positive rates and a fixed positive radius, "
+                            + "LateRateDelayStability.exists_late_uniform_stable_schedule gives one late "
+                            + "command per cell. Its stability bound at zero mean discrepancy gives "
+                            + "identification. The minimum exact budget in the abstract model therefore "
+                            + "equals the number of cells.")),
+                    Paragraph(Text(
+                        "For at least two cells, the late design spans at least one unit. The physical "
+                            + "first-prime window has length log three minus log two, less than one unit. "
+                            + "A single command still needs an admissible time. The minimum budget "
+                            + "within the window and the number of trials needed to estimate the means "
+                            + "remain open."))),
                 DescribeRole.Theorem))));
 }
