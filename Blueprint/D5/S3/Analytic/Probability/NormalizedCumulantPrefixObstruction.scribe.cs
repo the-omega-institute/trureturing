@@ -14,14 +14,10 @@ internal sealed class NormalizedCumulantPrefixObstructionDocument : IScribeDocum
     private static Formula Bound(Formula variable, Formula type) =>
         Seq(Open, variable, Sp, Colon, Sp, type, Close);
     private static Formula Par(Formula body) => Seq(Open, body, Close);
-    private static Formula Pow(Formula value, byte exponent) => new Formula.Power(value, D(exponent));
     private static Formula At(Formula function, params Formula[] arguments) =>
         new Formula.Apply(function, [.. arguments]);
     private static Formula C(byte order, Formula separation, Formula delta) =>
         At(new Formula.Subscript(F.Id("C"), D(order)), A, separation, delta);
-    private static Formula PolynomialStatement(byte order, Formula body) => Disp(Seq(
-        Forall, Sp, Bound(A, Real), Sp, Bound(Separation, Real), Sp, Bound(DeltaLower, Real),
-        Comma, Sp, C(order, Separation, DeltaLower), Sp, Eq, Sp, body));
 
     private static Formula ObstructionStatement()
     {

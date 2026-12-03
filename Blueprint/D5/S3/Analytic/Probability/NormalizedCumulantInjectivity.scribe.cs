@@ -192,7 +192,7 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
             Paragraph(Text(
                 "Set h=sqrt(u), z=aT/(15B), v=−a(u+1/3)−uz, and form d0=h+1, e0=h−1, delta0=v+hz, gamma0=v−hz. "
                 + "The separation difference is two. The third discrepancy vanishes identically; the fourth is −4hE; "
-                + "the fifth is (4/3)(15Bz−aT)+10a(1−u)E. Both E and 15Bz−aT vanish, so all three prefix observations coincide. "
+                + "the fifth is (4/3)(15Bz−aT)+10a(1−u)E. Both E and 15Bz−aT vanish, so all three prefix observations coincide."
                 )),
             Describe.Lean(
                 DescribeId.Create("normalized-cumulant-scale-c3"),
