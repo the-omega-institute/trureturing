@@ -573,4 +573,363 @@ theorem bestAnchoredAmplification_tendsto (n : ℕ) :
         exact mul_nonneg (pow_nonneg ht.1.le _) (norm_nonneg _)⟩
     · exact ⟨optimalDepth n, hopt, rfl⟩
 
+private def threeUnitCost (s x : ℝ) : ℝ :=
+  (8 - 2 * s) * (1 + Real.sqrt (1 - s * x)) / (x ^ 2 * (1 - x)) +
+    (-2 * s + s ^ 2 * (x + 1) / 2) / x
+
+def threeDesignCost (t x y : ℝ) : ℝ :=
+  Real.pi * (t ^ 3 * ‖(samplingMatrix (![x, y] : Fin 2 → ℝ) t)⁻¹‖)
+
+private lemma threeDesignCost_eq {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+    (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
+    threeDesignCost t x y = threeUnitCost (t * y) (x / y) / y ^ 3 := by
+  have hy₀ := hx.trans hxy
+  have hxy₁ : x / y < 1 := (div_lt_one hy₀).2 hxy
+  have hr : t * y * (x / y) = t * x := by field_simp
+  rw [threeDesignCost, three_anchored_inverse_norm ht hx hxy hy, threeUnitCost, hr]
+  field_simp [hx.ne', hy₀.ne', (sub_pos.mpr hxy).ne', (sub_pos.mpr hxy₁).ne']
+
+private lemma continuousOn_threeUnitCost (s : ℝ) :
+    ContinuousOn (threeUnitCost s) (Ioo (0 : ℝ) 1) := by
+  intro x hx
+  have hx₀ : x ≠ 0 := hx.1.ne'
+  have hgap : 1 - x ≠ 0 := (sub_pos.mpr hx.2).ne'
+  apply ContinuousAt.continuousWithinAt
+  unfold threeUnitCost
+  fun_prop (disch := positivity)
+
+private lemma threeUnitCost_lower {s x : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1)
+    (hx : x ∈ Ioo (0 : ℝ) 1) : 4 / (x ^ 2 * (1 - x)) ≤ threeUnitCost s x := by
+  have hgap : 0 < 1 - x := sub_pos.mpr hx.2
+  have hden : 0 < x ^ 2 * (1 - x) := mul_pos (pow_pos hx.1 _) hgap
+  have hdenx : x ^ 2 * (1 - x) ≤ x := by
+    calc
+      _ ≤ x ^ 2 * 1 := mul_le_mul_of_nonneg_left (by linarith [hx.1]) (sq_nonneg x)
+      _ ≤ x := by nlinarith [mul_nonneg hx.1.le hgap.le]
+  have hmain : 6 ≤ (8 - 2 * s) * (1 + Real.sqrt (1 - s * x)) := by
+    nlinarith only [hs.2, mul_nonneg (show 0 ≤ 8 - 2 * s by linarith [hs.2])
+      (Real.sqrt_nonneg (1 - s * x))]
+  have htail : (-2 : ℝ) ≤ -2 * s + s ^ 2 * (x + 1) / 2 := by
+    nlinarith only [hs.2, mul_nonneg (sq_nonneg s) (show 0 ≤ x + 1 by linarith [hx.1])]
+  have hinv : 2 / x ≤ 2 / (x ^ 2 * (1 - x)) :=
+    div_le_div_of_nonneg_left (by norm_num) hden hdenx
+  have h₁ := div_le_div_of_nonneg_right hmain hden.le
+  have h₂ := div_le_div_of_nonneg_right htail hx.1.le
+  calc
+    4 / (x ^ 2 * (1 - x)) =
+        6 / (x ^ 2 * (1 - x)) - 2 / (x ^ 2 * (1 - x)) := by ring
+    _ ≤ 6 / (x ^ 2 * (1 - x)) - 2 / x := sub_le_sub_left hinv _
+    _ ≤ threeUnitCost s x := by
+      simpa only [sub_eq_add_neg, neg_div, threeUnitCost] using add_le_add h₁ h₂
+
+private lemma threeUnitCost_strictAnti_scale {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) :
+    StrictAntiOn (fun s => threeUnitCost s x) (Ioc (0 : ℝ) 1) := by
+  intro a ha b hb hab
+  have hgap : 0 < 1 - x := sub_pos.mpr hx.2
+  have hden : 0 < x ^ 2 * (1 - x) := mul_pos (pow_pos hx.1 _) hgap
+  have hsqrt : Real.sqrt (1 - b * x) ≤ Real.sqrt (1 - a * x) :=
+    Real.sqrt_le_sqrt (by nlinarith only [mul_nonneg (sub_nonneg.mpr hab.le) hx.1.le])
+  have hmain : (8 - 2 * b) * (1 + Real.sqrt (1 - b * x)) <
+      (8 - 2 * a) * (1 + Real.sqrt (1 - a * x)) := by
+    calc
+      _ ≤ (8 - 2 * b) * (1 + Real.sqrt (1 - a * x)) :=
+        mul_le_mul_of_nonneg_left (by linarith only [hsqrt]) (by linarith [hb.2])
+      _ < _ := mul_lt_mul_of_pos_right (by linarith only [hab]) (by positivity)
+  have hsum : (b + a) * (x + 1) ≤ 4 := by
+    calc
+      _ ≤ 2 * (x + 1) := mul_le_mul_of_nonneg_right (by linarith [ha.2, hb.2]) (by linarith [hx.1])
+      _ ≤ _ := by linarith [hx.2]
+  have htail : -2 * b + b ^ 2 * (x + 1) / 2 ≤ -2 * a + a ^ 2 * (x + 1) / 2 := by
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hab.le) (sub_nonneg.mpr hsum)]
+  exact add_lt_add_of_lt_of_le (div_lt_div_of_pos_right hmain hden)
+    (div_le_div_of_nonneg_right htail hx.1.le)
+
+private lemma threeUnitCost_as_difference {s x : ℝ} (hx : 0 < x) :
+    threeUnitCost s x =
+      (8 - 2 * s) * (1 + Real.sqrt (1 - s * x)) / (x ^ 2 * (1 - x)) -
+        (2 * s - s ^ 2 / 2) / x + s ^ 2 / 2 := by
+  unfold threeUnitCost
+  rw [show (-2 * s + s ^ 2 * (x + 1) / 2) / x =
+      -((2 * s - s ^ 2 / 2) / x) + s ^ 2 / 2 by field_simp [hx.ne']; ring]
+  ring
+
+private lemma sqrt_depth_drop {s x y : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1)
+    (hx : 0 < x) (hxy : x ≤ y) (hy : y ≤ 1) :
+    s * (y - x) / 2 ≤ Real.sqrt (1 - s * x) - Real.sqrt (1 - s * y) := by
+  let u := Real.sqrt (1 - s * x)
+  let v := Real.sqrt (1 - s * y)
+  change s * (y - x) / 2 ≤ u - v
+  have hy₀ : 0 ≤ y := (hx.le.trans hxy)
+  have hsy : s * y ≤ 1 := (mul_le_mul_of_nonneg_right hs.2 hy₀).trans (by simpa using hy)
+  have hsx : s * x ≤ 1 := (mul_le_mul_of_nonneg_left hxy hs.1.le).trans hsy
+  have hu : u ^ 2 = 1 - s * x := Real.sq_sqrt (sub_nonneg.mpr hsx)
+  have hv : v ^ 2 = 1 - s * y := Real.sq_sqrt (sub_nonneg.mpr hsy)
+  have mul_le : s * x ≤ s * y := mul_le_mul_of_nonneg_left hxy hs.1.le
+  have huv : v ≤ u := Real.sqrt_le_sqrt (by linarith)
+  have hu₁ : u ≤ 1 := by
+    simpa [u] using (Real.sqrt_le_sqrt (show 1 - s * x ≤ 1 by
+      linarith only [mul_nonneg hs.1.le hx.le]))
+  have hv₁ := huv.trans hu₁
+  nlinarith only [hu, hv, mul_nonneg (sub_nonneg.mpr huv) (show 0 ≤ 2 - u - v by linarith)]
+
+private lemma threeUnitCost_strictAnti_ratio {s : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1) :
+    StrictAntiOn (threeUnitCost s) (Ioc (0 : ℝ) (2 / 3)) := by
+  intro x hx y hy hxy
+  let Dx := x ^ 2 * (1 - x)
+  let Dy := y ^ 2 * (1 - y)
+  let u := Real.sqrt (1 - s * x)
+  let v := Real.sqrt (1 - s * y)
+  let A := 8 - 2 * s
+  let B := 2 * s - s ^ 2 / 2
+  have hx₁ : x < 1 := by linarith [hx.2]
+  have hy₁ : y < 1 := by linarith [hy.2]
+  have hDx : 0 < Dx := mul_pos (pow_pos hx.1 _) (sub_pos.mpr hx₁)
+  have hDy : 0 < Dy := mul_pos (pow_pos hy.1 _) (sub_pos.mpr hy₁)
+  have hA : 0 < A := by dsimp [A]; linarith [hs.2]
+  have hB : 0 < B := by
+    dsimp [B]
+    nlinarith only [hs.1, mul_nonneg hs.1.le (sub_nonneg.mpr hs.2)]
+  have hDa : Dx ≤ Dy := by
+    have haux : 0 ≤ x + y - x ^ 2 - x * y - y ^ 2 := by
+      nlinarith only [mul_nonneg hx.1.le (sub_nonneg.mpr hx.2),
+        mul_nonneg hy.1.le (sub_nonneg.mpr hy.2),
+        mul_nonneg hx.1.le (sub_nonneg.mpr hy.2),
+        mul_nonneg hy.1.le (sub_nonneg.mpr hx.2)]
+    dsimp [Dx, Dy]
+    nlinarith only [mul_nonneg (sub_nonneg.mpr hxy.le) haux]
+  have hDxy : Dx ≤ x * y := by
+    calc
+      Dx ≤ x ^ 2 := by
+        dsimp [Dx]
+        nlinarith only [mul_nonneg (sq_nonneg x) hx.1.le]
+      _ ≤ _ := by nlinarith only [mul_nonneg hx.1.le (sub_nonneg.mpr hxy.le)]
+  have hstep : s * (y - x) / 2 ≤ u - v := sqrt_depth_drop hs hx.1 hxy.le hy₁.le
+  have hpart₁ : A * (1 + v) / Dy ≤ A * (1 + v) / Dx :=
+    div_le_div_of_nonneg_left (mul_nonneg hA.le (by dsimp [v]; positivity)) hDx hDa
+  have hpart₂ := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hstep hA.le) hDx.le
+  have hnum : A * (s * (y - x) / 2) = 2 * B * (y - x) := by dsimp [A, B]; ring
+  rw [hnum] at hpart₂
+  have hsep : 0 < y - x := sub_pos.mpr hxy
+  have hpart₃ : (2 * B * (y - x)) / (x * y) ≤ (2 * B * (y - x)) / Dx :=
+    div_le_div_of_nonneg_left (by positivity) hDx hDxy
+  have hdifference : B / x - B / y = B * (y - x) / (x * y) := by
+    field_simp [hx.1.ne', hy.1.ne']
+  have hstrict : 0 < B * (y - x) / (x * y) := div_pos (mul_pos hB hsep) (mul_pos hx.1 hy.1)
+  rw [threeUnitCost_as_difference hy.1, threeUnitCost_as_difference hx.1]
+  change A * (1 + v) / Dy - B / y + s ^ 2 / 2 <
+    A * (1 + u) / Dx - B / x + s ^ 2 / 2
+  have hrew :
+      A * (u - v) / Dx = A * (1 + u) / Dx - A * (1 + v) / Dx := by ring
+  rw [hrew] at hpart₂
+  have hpart₄ : 2 * (B * (y - x) / (x * y)) ≤
+      A * (1 + u) / Dx - A * (1 + v) / Dx := by
+    calc
+      _ = 2 * B * (y - x) / (x * y) := by ring
+      _ ≤ _ := hpart₃.trans hpart₂
+  linarith only [hpart₁, hpart₄, hdifference, hstrict]
+
+private lemma threeUnitCost_attains {s : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1) :
+    ∃ x ∈ Ioo (0 : ℝ) 1, IsMinOn (threeUnitCost s) (Ioo (0 : ℝ) 1) x := by
+  let base : ℝ := 2 / 3
+  let value := threeUnitCost s base
+  have hbase : base ∈ Ioo (0 : ℝ) 1 := by norm_num [base]
+  have hvalue : 0 < value :=
+    (by norm_num [base] : 0 < 4 / (base ^ 2 * (1 - base))).trans_le
+      (threeUnitCost_lower hs hbase)
+  let δ := 1 / (4 * (value + 1))
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  have hδle : δ ≤ 1 / 4 := by
+    dsimp [δ]
+    apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+    linarith
+  have hδvalue : value ≤ 4 / δ := by
+    have h₀ : 0 < 4 * (value + 1) := by positivity
+    dsimp [δ]
+    rw [div_div_eq_mul_div, div_one]
+    linarith
+  have hbaseK : base ∈ Icc δ (1 - δ) :=
+    ⟨by dsimp [base]; linarith, by dsimp [base]; linarith⟩
+  have hsub : Icc δ (1 - δ) ⊆ Ioo (0 : ℝ) 1 := by
+    intro x hx
+    exact ⟨hδ.trans_le hx.1, hx.2.trans_lt (by linarith)⟩
+  obtain ⟨x, hx, hmin⟩ := isCompact_Icc.exists_isMinOn ⟨base, hbaseK⟩
+    ((continuousOn_threeUnitCost s).mono hsub)
+  refine ⟨x, hsub hx, ?_⟩
+  intro y hy
+  by_cases hyK : y ∈ Icc δ (1 - δ)
+  · exact hmin hyK
+  have hgap : 0 < 1 - y := sub_pos.mpr hy.2
+  have hden : 0 < y ^ 2 * (1 - y) := mul_pos (pow_pos hy.1 _) hgap
+  have hyle : y ^ 2 ≤ y := by nlinarith only [mul_nonneg hy.1.le hgap.le]
+  have hshort : y ^ 2 * (1 - y) ≤ δ := by
+    rcases not_and_or.mp hyK with hl | hr
+    · calc
+        _ ≤ y ^ 2 := by nlinarith only [mul_nonneg (sq_nonneg y) hy.1.le]
+        _ ≤ y := hyle
+        _ ≤ δ := le_of_not_ge hl
+    · calc
+        _ ≤ 1 * (1 - y) := mul_le_mul_of_nonneg_right (hyle.trans hy.2.le) hgap.le
+        _ ≤ δ := by have := lt_of_not_ge hr; linarith
+  exact (hmin hbaseK).trans (hδvalue.trans
+    ((div_le_div_of_nonneg_left (by norm_num) hden hshort).trans (threeUnitCost_lower hs hy)))
+
+private lemma threeUnitCost_derivative_at_boundary {s : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1) :
+    ∃ d < 0, HasDerivAt (threeUnitCost s) d (2 / 3) := by
+  let a : ℝ := 2 / 3
+  let r := Real.sqrt (1 - s * a)
+  let D := a ^ 2 * (1 - a)
+  let B := 2 * s - s ^ 2 / 2
+  have ha : 0 < a := by norm_num [a]
+  have ha₁ : a < 1 := by norm_num [a]
+  have hroot : 0 < 1 - s * a := sub_pos.mpr
+    ((mul_le_mul_of_nonneg_right hs.2 ha.le).trans_lt (by simpa using ha₁))
+  have hr : 0 < r := Real.sqrt_pos.2 hroot
+  have hr₁ : r ≤ 1 := by
+    simpa [r] using (Real.sqrt_le_sqrt (show 1 - s * a ≤ 1 by
+      nlinarith only [mul_nonneg hs.1.le ha.le]))
+  have hD : D = 4 / 27 := by norm_num [D, a]
+  have hD₀ : 0 < D := by rw [hD]; norm_num
+  have hsqrtInput : HasDerivAt (fun x : ℝ => 1 - s * x) (-s) a := by
+    convert (hasDerivAt_const a (1 : ℝ)).sub ((hasDerivAt_id a).const_mul s) using 1
+    all_goals first | rfl | simp [id]
+  have hsqrt := (Real.hasDerivAt_sqrt hroot.ne').comp a hsqrtInput
+  have hnum := ((hsqrt.const_add 1).const_mul (8 - 2 * s))
+  have hden : HasDerivAt (fun x : ℝ => x ^ 2 * (1 - x)) 0 a := by
+    convert ((hasDerivAt_id a).pow 2).mul
+      ((hasDerivAt_const a (1 : ℝ)).sub (hasDerivAt_id a)) using 1
+    all_goals first | rfl | norm_num [a, id]
+  have htail := (hasDerivAt_const a B).div (hasDerivAt_id a) ha.ne'
+  let d := (8 - 2 * s) * ((1 / (2 * r)) * (-s)) / D + B / a ^ 2
+  have hd : HasDerivAt
+      (fun x : ℝ => (8 - 2 * s) * (1 + Real.sqrt (1 - s * x)) / (x ^ 2 * (1 - x)) -
+        B / x + s ^ 2 / 2) d a := by
+    convert ((hnum.div hden hD₀.ne').sub htail).add_const (s ^ 2 / 2) using 1
+    · rfl
+    · dsimp [r, d, D, id]
+      field_simp [show (Real.sqrt (1 - s * a)) ≠ 0 from hr.ne',
+        show a ^ 2 * (1 - a) ≠ 0 from hD₀.ne', ha.ne']
+      <;> ring
+  have hA : 0 < 8 - 2 * s := by linarith [hs.2]
+  have hB : 0 < B := by
+    dsimp [B]
+    nlinarith only [hs.1, mul_nonneg hs.1.le (sub_nonneg.mpr hs.2)]
+  have hquot : -(8 - 2 * s) * s / (2 * D) + B / a ^ 2 < 0 := by
+    rw [hD]
+    norm_num [a, B]
+    nlinarith only [hs.1, mul_nonneg hs.1.le (sub_nonneg.mpr hs.2)]
+  have hdenLe : 2 * r * D ≤ 2 * D := by nlinarith only [mul_nonneg (sub_nonneg.mpr hr₁) hD₀.le]
+  have hstrong : (8 - 2 * s) * s / (2 * D) ≤ (8 - 2 * s) * s / (2 * r * D) :=
+    div_le_div_of_nonneg_left (mul_nonneg hA.le hs.1.le) (by positivity) hdenLe
+  have hdle : d ≤ -(8 - 2 * s) * s / (2 * D) + B / a ^ 2 := by
+    have hrewrite : (8 - 2 * s) * (1 / (2 * r) * -s) / D =
+        -((8 - 2 * s) * s / (2 * r * D)) := by
+      field_simp [hr.ne', hD₀.ne']
+      <;> ring
+    dsimp [d]
+    rw [hrewrite, neg_mul, neg_div]
+    linarith only [hstrong]
+  refine ⟨d, hdle.trans_lt hquot, ?_⟩
+  apply hd.congr_of_eventuallyEq
+  filter_upwards [lt_mem_nhds ha] with x hx
+  exact threeUnitCost_as_difference (s := s) hx
+
+private lemma threeUnitCost_minimizer_right {s x : ℝ} (hs : s ∈ Ioc (0 : ℝ) 1)
+    (hx : x ∈ Ioo (0 : ℝ) 1) (hmin : IsMinOn (threeUnitCost s) (Ioo 0 1) x) :
+    2 / 3 < x := by
+  by_contra! h
+  rcases h.lt_or_eq with hlt | rfl
+  · exact (not_lt_of_ge (hmin (show (2 / 3 : ℝ) ∈ Set.Ioo 0 1 by norm_num)))
+      (threeUnitCost_strictAnti_ratio hs ⟨hx.1, hlt.le⟩ (by norm_num) hlt)
+  · obtain ⟨d, hneg, hd⟩ := threeUnitCost_derivative_at_boundary hs
+    exact hneg.ne ((hmin.isLocalMin (isOpen_Ioo.mem_nhds hx)).hasDerivAt_eq_zero hd)
+
+private lemma threeDesignCost_unit {t x : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+    (hx : x ∈ Ioo (0 : ℝ) 1) : threeDesignCost t x 1 = threeUnitCost t x := by
+  rw [threeDesignCost_eq ht hx.1 hx.2 le_rfl]
+  simp
+
+private lemma threeDesignCost_unit_le {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+    (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
+    threeUnitCost t (x / y) ≤ threeDesignCost t x y := by
+  have hy₀ := hx.trans hxy
+  have hz : x / y ∈ Ioo (0 : ℝ) 1 := ⟨div_pos hx hy₀, (div_lt_one hy₀).2 hxy⟩
+  have htyle : t * y ≤ t :=
+    (mul_le_mul_of_nonneg_left hy ht.1.le).trans_eq (mul_one t)
+  have hty : t * y ∈ Ioc (0 : ℝ) 1 := ⟨mul_pos ht.1 hy₀, htyle.trans ht.2⟩
+  have hmon := (threeUnitCost_strictAnti_scale hz).antitoneOn hty ht htyle
+  have hnonneg : 0 ≤ 4 / ((x / y) ^ 2 * (1 - x / y)) :=
+    div_nonneg (by norm_num) (mul_nonneg (sq_nonneg _) (sub_nonneg.mpr hz.2.le))
+  have hk := hnonneg.trans (threeUnitCost_lower hty hz)
+  rw [threeDesignCost_eq ht hx hxy hy]
+  apply hmon.trans
+  apply (le_div_iff₀ (pow_pos hy₀ _)).2
+  calc
+    _ ≤ threeUnitCost (t * y) (x / y) * 1 := mul_le_mul_of_nonneg_left
+      (by simpa using pow_le_pow_left₀ hy₀.le hy 3) hk
+    _ = _ := mul_one _
+
+private lemma threeDesignCost_unit_lt {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
+    (hx : 0 < x) (hxy : x < y) (hy : y < 1) :
+    threeDesignCost t (x / y) 1 < threeDesignCost t x y := by
+  have hy₀ := hx.trans hxy
+  have hz : x / y ∈ Ioo (0 : ℝ) 1 := ⟨div_pos hx hy₀, (div_lt_one hy₀).2 hxy⟩
+  have htylt : t * y < t :=
+    (mul_lt_mul_of_pos_left hy ht.1).trans_eq (mul_one t)
+  have hty : t * y ∈ Ioc (0 : ℝ) 1 := ⟨mul_pos ht.1 hy₀, htylt.le.trans ht.2⟩
+  have hmon := threeUnitCost_strictAnti_scale hz hty ht htylt
+  have hnonneg : 0 ≤ 4 / ((x / y) ^ 2 * (1 - x / y)) :=
+    div_nonneg (by norm_num) (mul_nonneg (sq_nonneg _) (sub_nonneg.mpr hz.2.le))
+  have hk := hnonneg.trans (threeUnitCost_lower hty hz)
+  rw [threeDesignCost_unit ht hz, threeDesignCost_eq ht hx hxy hy.le]
+  apply hmon.trans_le
+  apply (le_div_iff₀ (pow_pos hy₀ _)).2
+  calc
+    _ ≤ threeUnitCost (t * y) (x / y) * 1 := mul_le_mul_of_nonneg_left
+      (by simpa using pow_le_pow_left₀ hy₀.le hy.le 3) hk
+    _ = _ := mul_one _
+
+set_option maxHeartbeats 400000 in
+-- The nested minimum unfolds the finite matrix norm at two design arguments.
+/-- The three-sample optimum is attained, reaches the maximum depth, and has first ratio above
+the limiting value two thirds at every positive scale. -/
+theorem optimal_three_anchored_ratios {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
+    let cost (z : ℝ × ℝ) :=
+      Real.pi * (t ^ 3 * ‖(samplingMatrix (![z.1, z.2] : Fin 2 → ℝ) t)⁻¹‖)
+    let designs : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
+    (∃ z ∈ designs, IsMinOn cost designs z) ∧
+      ∀ z ∈ designs, IsMinOn cost designs z → z.2 = 1 ∧ 2 / 3 < z.1 := by
+  let designs : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
+  let cost (z : ℝ × ℝ) := threeDesignCost t z.1 z.2
+  change (∃ z ∈ designs, IsMinOn cost designs z) ∧
+    ∀ z ∈ designs, IsMinOn cost designs z → z.2 = 1 ∧ 2 / 3 < z.1
+  constructor
+  · obtain ⟨x, hx, hmin⟩ := threeUnitCost_attains ht
+    refine ⟨(x, 1), ⟨hx.1, hx.2, le_rfl⟩, ?_⟩
+    intro z hz
+    obtain ⟨u, v⟩ := z
+    obtain ⟨hu, huv, hv⟩ := hz
+    change threeDesignCost t x 1 ≤ threeDesignCost t u v
+    have hp : u / v ∈ Ioo (0 : ℝ) 1 :=
+      ⟨div_pos hu (hu.trans huv), (div_lt_one (hu.trans huv)).2 huv⟩
+    rw [threeDesignCost_unit ht hx]
+    exact (hmin hp).trans (threeDesignCost_unit_le ht hu huv hv)
+  · intro z hz hmin
+    obtain ⟨x, y⟩ := z
+    obtain ⟨hx, hxy, hy⟩ := hz
+    change y = 1 ∧ 2 / 3 < x
+    have hy₁ : y = 1 := by
+      rcases hy.lt_or_eq with hlt | h
+      · have hxy₀ : 0 < x / y := div_pos hx (hx.trans hxy)
+        have hxy₁ : x / y < 1 := (div_lt_one (hx.trans hxy)).2 hxy
+        have hm := hmin (show (x / y, 1) ∈ designs from ⟨hxy₀, hxy₁, le_rfl⟩)
+        change threeDesignCost t x y ≤ threeDesignCost t (x / y) 1 at hm
+        exact (not_lt_of_ge hm (threeDesignCost_unit_lt ht hx hxy hlt)).elim
+      · exact h
+    subst y
+    refine ⟨rfl, threeUnitCost_minimizer_right ht ⟨hx, hxy⟩ ?_⟩
+    intro u hu
+    have hm := hmin (show (u, 1) ∈ designs from ⟨hu.1, hu.2, le_rfl⟩)
+    change threeDesignCost t x 1 ≤ threeDesignCost t u 1 at hm
+    rwa [threeDesignCost_unit ht ⟨hx, hxy⟩, threeDesignCost_unit ht hu] at hm
+
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling

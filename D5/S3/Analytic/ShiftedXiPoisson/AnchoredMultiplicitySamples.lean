@@ -340,4 +340,67 @@ theorem fewer_samples_collision {M : ℕ} {S : Finset ℝ} (hS : S.card < M) :
   · intro k hk
     exact congrFun hmaps ⟨k,hk⟩
 
+
+open Filter
+open scoped Topology
+
+/-- The Cauchy moments satisfy the integration-by-parts recurrence. -/
+theorem moment_succ_recurrence (n : ℕ) :
+    (2 * (n + 1 : ℝ)) * moment (n + 2) =
+      (2 * (n + 1 : ℝ) - 1) * moment (n + 1) := by
+  let q (x : ℝ) := (1 + x ^ 2)⁻¹
+  have hq (x : ℝ) : 0 ≤ q x ∧ q x ≤ 1 := by
+    constructor
+    · dsimp [q]
+      positivity
+    · apply inv_le_one_of_one_le₀
+      nlinarith [sq_nonneg x]
+  have hlimit {l : Filter ℝ} (hl : Tendsto (fun x : ℝ => |x|) l atTop) :
+      Tendsto (fun x : ℝ => x * q x ^ (n + 1)) l (𝓝 0) := by
+    refine squeeze_zero_norm (fun x => ?_) (tendsto_inv_atTop_zero.comp hl)
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg (hq x).1 _)]
+    by_cases hx : x = 0
+    · simp [hx]
+    have hpos : 0 < |x| := abs_pos.mpr hx
+    have hpow : q x ^ (n + 1) ≤ q x := by
+      simpa only [pow_one] using
+        pow_le_pow_of_le_one (hq x).1 (hq x).2 (Nat.succ_pos n)
+    refine (mul_le_mul_of_nonneg_left hpow (abs_nonneg x)).trans ?_
+    change |x| * q x ≤ |x|⁻¹
+    rw [← one_div]
+    apply (le_div_iff₀ hpos).2
+    calc
+      |x| * q x * |x| = x ^ 2 * q x := by rw [← sq_abs]; ring
+      _ ≤ 1 := by
+        change x ^ 2 * (1 + x ^ 2)⁻¹ ≤ 1
+        rw [← div_eq_mul_inv]
+        exact (div_le_one (by positivity : 0 < 1 + x ^ 2)).2 (by linarith)
+  let g (x : ℝ) :=
+    (2 * (n + 1 : ℝ)) * q x ^ (n + 2) -
+      (2 * (n + 1 : ℝ) - 1) * q x ^ (n + 1)
+  have hderiv (x : ℝ) : HasDerivAt (fun u : ℝ => u * q u ^ (n + 1)) (g x) x := by
+    have hden : HasDerivAt (fun u : ℝ => 1 + u ^ 2) (2 * x) x := by
+      convert (hasDerivAt_const x (1 : ℝ)).add ((hasDerivAt_id x).pow 2) using 1
+      · rfl
+      · simp [id, mul_comm]
+    have hd := (hasDerivAt_id x).mul ((hden.inv (by positivity)).pow (n + 1))
+    convert hd using 1 <;> try rfl
+    dsimp [g, q, id]
+    simp only [Nat.cast_add, Nat.cast_one]
+    rw [show n + 2 = n + 1 + 1 by omega, pow_succ _ (n + 1), pow_succ _ n]
+    field_simp [show (1 + x ^ 2 : ℝ) ≠ 0 by positivity]
+    ring
+  have hg : Integrable g :=
+    ((moment_integrable (j := n + 2) (by omega)).const_mul
+      (2 * (n + 1 : ℝ))).sub
+    ((moment_integrable (j := n + 1) (by omega)).const_mul
+      (2 * (n + 1 : ℝ) - 1))
+  have hi := integral_of_hasDerivAt_of_tendsto hderiv hg
+    (hlimit tendsto_abs_atBot_atTop) (hlimit tendsto_abs_atTop_atTop)
+  dsimp only [g] at hi
+  rw [sub_self, integral_sub, integral_const_mul, integral_const_mul] at hi
+  · exact sub_eq_zero.mp hi
+  · exact (moment_integrable (j := n + 2) (by omega)).const_mul _
+  · exact (moment_integrable (j := n + 1) (by omega)).const_mul _
+
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples

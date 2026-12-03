@@ -233,4 +233,99 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end ScaleDependent
 
+
+namespace ThreeFiniteOptimum
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature ℝ (fun _ => ℝ × ℝ) (fun _ => ℝ)
+
+private def actual : Realization signature :=
+  realize signature
+    (fun _ t z => Real.pi * (t ^ 3 * ‖(samplingMatrix (![z.1, z.2] : Fin 2 → ℝ) t)⁻¹‖))
+    (fun e => nomatch e)
+
+private def zeroReadout : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def designs : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
+
+private def arena : Arena where
+  signature := signature
+  Law R := ∀ {t : ℝ}, t ∈ Ioc (0 : ℝ) 1 →
+    let cost := R.readout () t
+    let designs : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
+    (∃ z ∈ designs, IsMinOn cost designs z) ∧
+      ∀ z ∈ designs, IsMinOn cost designs z → z.2 = 1 ∧ 2 / 3 < z.1
+
+private lemma base_design : ((2 / 3 : ℝ), (1 : ℝ)) ∈ designs := by
+  norm_num [designs]
+
+private lemma zero_rejected : ¬ arena.Law zeroReadout := by
+  intro h
+  have h₁ := h (t := 1) (by norm_num)
+  have hbase : IsMinOn (zeroReadout.readout () 1) designs (2 / 3, 1) := by
+    intro u hu
+    change (0 : ℝ) ≤ 0
+    exact le_rfl
+  have hbad := (h₁.2 (2 / 3, 1) base_design hbase).2
+  norm_num at hbad
+
+private lemma dependence : ObservationalDependence signature actual := by
+  intro _
+  have h := optimal_three_anchored_ratios (t := 1) (by norm_num)
+  change (∃ z ∈ designs, IsMinOn (actual.readout () 1) designs z) ∧ _ at h
+  obtain ⟨z, hz, hmin⟩ := h.1
+  refine ⟨1, z, (2 / 3, 1), ?_⟩
+  intro he
+  have hbase : IsMinOn (actual.readout () 1) designs (2 / 3, 1) := by
+    intro u hu
+    change actual.readout () 1 (2 / 3, 1) ≤ actual.readout () 1 u
+    rw [← he]
+    exact hmin hu
+  have hbad := (h.2 (2 / 3, 1) base_design hbase).2
+  norm_num at hbad
+
+def family : Registration arena (type_of% @optimal_three_anchored_ratios) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@optimal_three_anchored_ratios, zeroReadout, zero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law
+    actual zeroReadout zero_rejected
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@optimal_three_anchored_ratios) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling.optimal_three_anchored_ratios.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling.ThreeFiniteOptimum.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ThreeFiniteOptimum
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
