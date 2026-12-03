@@ -3,6 +3,8 @@ import D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
 import Reg.Support.DependentFamily
 import Reg.Support.SingleDependentReadout
 
+/-! # Source realization for normalized cumulant injectivity -/
+
 open _root_.D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
@@ -50,7 +52,9 @@ private theorem constant_fails : ¬ arena.Law constant := by
 theorem dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨0, (0, 0), (0, 1), ?_⟩
-  norm_num [actual, realize, Phi, C3, C4, C5, C6]
+  intro h
+  have h4 := congrArg (fun v : ℝ × ℝ × ℝ × ℝ => v.2.1) h
+  norm_num [actual, realize, Phi, C4] at h4
 
 def source_registration : Registration arena
     (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.phi_injective_iff) where
@@ -65,7 +69,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.phi_injective_iff)
     (Realization signature) Unit Unit := {
   unitName := `Reg.D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.unit
-  realizationName := `Reg.D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.source_registration
+  realizationName :=
+    `Reg.D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.source_registration
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩

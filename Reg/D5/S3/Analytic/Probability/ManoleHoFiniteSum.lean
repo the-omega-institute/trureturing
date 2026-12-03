@@ -3,6 +3,8 @@ import D5.S3.Analytic.Probability.ManoleHoFiniteSum
 import Reg.Support.DependentFamily
 import Reg.Support.SingleDependentReadout
 
+/-! # Source realization for the original finite Gaussian moment equations -/
+
 open _root_.D5.S3.Analytic.Probability.ManoleHoFiniteSum
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
