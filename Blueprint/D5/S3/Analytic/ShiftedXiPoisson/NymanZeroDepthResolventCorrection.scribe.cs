@@ -18,10 +18,15 @@ internal sealed class NymanZeroDepthResolventCorrectionDocument : IScribeDocumen
             Blocks(
                 Paragraph(Text(
                     "Fix an order k, put n = k+3, and evaluate the three-node integral I at depth zero. "
+                    + "The half-line integral I includes the factor 4/π. "
                     + "Let q tend to zero with 0 < p < q eventually, and set N = pq(p+q). "
                     + "The expression (NI − 2 + 2npq)/N tends to twice the sum of "
                     + "(n−j) times the central binomial coefficient at j divided by 4^j, "
                     + "for j from zero through n−1.")),
+                Paragraph(Text(
+                    "Write A(u) = 1/[(u²+p²)(u²+q²)]. Its half-line mass is π/(2N). "
+                    + "The substitution u = pq/v gives the mass of u²A(u) as π/[2(p+q)]. "
+                    + "These masses give the constant term 2 and the quadratic contribution −2npq.")),
                 Paragraph(Text(
                     "The smooth factor is the n-th power of r(u) = 1/(1+u²). "
                     + "After removing the constant and quadratic terms, the remaining factor is "

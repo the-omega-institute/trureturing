@@ -64,7 +64,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   have hzero : Tendsto (fun e : ℝ => -2 + 6*(e*(2*e))) (𝓝[>] 0) (𝓝 0) := by
     refine (show Tendsto (fun e : ℝ =>
         correction (zeroReadout.readout () () 0) 0 e (2*e) * (e*(2*e)*(e+2*e)))
-        (𝓝[>] 0) (𝓝 0) by simpa only [mul_zero] using hh.mul hN).congr' ?_
+        (𝓝[>] 0) (𝓝 0) by simpa only [mul_zero, id_eq] using hh.mul hN).congr' ?_
     filter_upwards [sample_order] with e he
     have he₀ := he.1
     have hpos : 0 < e*(2*e)*(e+2*e) := by positivity
@@ -100,7 +100,7 @@ private theorem dependence : ObservationalDependence signature integralReadout :
     rw [hI, ← sub_div]
     push_cast
     field_simp [ne_of_gt he₀, hpos.ne']
-    <;> ring
+    ring
   have hbad := tendsto_nhds_unique h0
     (tendsto_const_nhds : Tendsto (fun _ : ℝ => (2 : ℝ)) (𝓝[>] 0) (𝓝 2))
   norm_num at hbad
