@@ -6,6 +6,7 @@
    utility: none
    digest: Classifies the largest induced edge counts in the square of a cycle. -/
 
+import D5.S3.Combinatorics.Graph.Walks.MatchingCliqueCycle
 import D5.S3.Combinatorics.Graph.ZeroForcing.GridPowerZeroForcingRefutation
 import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Combinatorics.SimpleGraph.Metric
@@ -99,10 +100,6 @@ private theorem cyclicDistance_eq_iff_of_le_two (x y : Vertex m)
     · have hv : (x - y).val = d := (val_eq _).mpr (by rw [← h, add_sub_cancel_left])
       rw [hv, min_eq_right (opposite y x h)]
 
-private theorem cyclicDistance_eq_one_iff (x y : Vertex m) :
-    cyclicDistance x y = 1 ↔ x + 1 = y ∨ y + 1 = x :=
-  cyclicDistance_eq_iff_of_le_two x y 1 (by decide) (by decide)
-
 private theorem cyclicDistance_eq_two_iff (x y : Vertex m) :
     cyclicDistance x y = 2 ↔ x + 2 = y ∨ y + 2 = x :=
   cyclicDistance_eq_iff_of_le_two x y 2 (by decide) (by decide)
@@ -121,34 +118,26 @@ private theorem add_step_ne_self (x : Vertex m) {d : Vertex m} (hd : d ≠ 0) :
 private theorem cycleGraph_edist_eq_two_iff (x y : Vertex m) :
     (SimpleGraph.cycleGraph (m + 6)).edist x y = 2 ↔ cyclicDistance x y = 2 := by
   let C := SimpleGraph.cycleGraph (m + 6)
-  have hadj (u v : Vertex m) : C.Adj u v ↔ cyclicDistance u v = 1 :=
-    (cycleGraph_adj_iff u v).trans (cyclicDistance_eq_one_iff u v).symm
-  have hstep {u v : Vertex m} (h : u + 2 = v) :
-      u ≠ v ∧ ¬ C.Adj u v ∧ (C.commonNeighbors u v).Nonempty := by
-    refine ⟨?_, ?_, u + 1, ?_⟩
-    · exact fun he => add_step_ne_self u two_ne_zero (h.trans he.symm)
-    · intro ha
-      have h₁ := (hadj u v).mp ha
-      have h₂ := (cyclicDistance_eq_two_iff u v).mpr (Or.inl h)
-      omega
-    · apply C.mem_commonNeighbors.mpr
-      exact ⟨(cycleGraph_adj_iff u _).mpr (Or.inl rfl),
-        (cycleGraph_adj_iff v _).mpr (Or.inr (by rw [add_assoc, add_one_one, h]))⟩
-  rw [SimpleGraph.edist_eq_two_iff, cyclicDistance_eq_two_iff]
-  constructor
-  · intro ⟨hne, _, z, hz⟩
-    obtain ⟨hx, hy⟩ := C.mem_commonNeighbors.mp hz
-    rcases (cycleGraph_adj_iff x z).mp hx with hx | hx <;>
-      rcases (cycleGraph_adj_iff y z).mp hy with hy | hy
-    · exact (hne (add_right_cancel (hx.trans hy.symm))).elim
-    · exact Or.inl (by rw [← add_one_one (m := m), ← add_assoc, hx, hy])
-    · exact Or.inr (by rw [← add_one_one (m := m), ← add_assoc, hy, hx])
-    · exact (hne (hx.symm.trans hy)).elim
-  · rintro (h | h)
-    · exact hstep h
-    · obtain ⟨hne, ha, z, hz⟩ := hstep h
-      obtain ⟨hzy, hzx⟩ := C.mem_commonNeighbors.mp hz
-      exact ⟨hne.symm, fun hxy => ha hxy.symm, z, C.mem_commonNeighbors.mpr ⟨hzx, hzy⟩⟩
+  have hfinite : C.edist x y ≠ ⊤ :=
+    SimpleGraph.edist_ne_top_iff_reachable.mpr (SimpleGraph.preconnected_cycleGraph x y)
+  have hdist : C.dist x y = WellCoveredPowerCliqueProduct.cycleMetric (m + 6) x y :=
+    MatchingCliqueCycle.cycle_distance (m + 3) x y
+  change C.edist x y = 2 ↔ _
+  rw [← ENat.natCast_toNat_eq_self.mpr hfinite]
+  change (C.dist x y : ℕ∞) = (↑(2 : ℕ) : ℕ∞) ↔ _
+  rw [Nat.cast_inj, hdist]
+  unfold WellCoveredPowerCliqueProduct.cycleMetric Nat.dist cyclicDistance
+  have hx := x.isLt
+  have hy := y.isLt
+  rcases lt_trichotomy x y with h | h | h
+  · have hv : x.val < y.val := h
+    rw [Fin.coe_sub_iff_le.mpr (le_of_lt h), Fin.coe_sub_iff_lt.mpr h]
+    omega
+  · subst y
+    simp
+  · have hv : y.val < x.val := h
+    rw [Fin.coe_sub_iff_le.mpr (le_of_lt h), Fin.coe_sub_iff_lt.mpr h, min_comm]
+    omega
 
 private theorem graphPower_adj_iff (x y : Vertex m) :
     (graphPower (SimpleGraph.cycleGraph (m + 6)) 2).Adj x y ↔

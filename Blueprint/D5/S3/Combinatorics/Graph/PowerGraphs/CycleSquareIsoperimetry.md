@@ -74,7 +74,7 @@ $$\forall m : \mathbb{N}, (\forall U : \operatorname{Finset}\left(\operatorname{
 
 *Commentary.*
 
-Every undirected edge of the square has exactly one forward start with step one or two. Writing N(w) for the number of cyclic occurrences of the binary word w, this gives the deficit 2k−e(U) = N(01)+N(001)+N(011). The size hypotheses force the deficit to be at least three. At deficit three, a single 01 gives one consecutive run, two 01s give the two omitted vertices two steps apart, and three 01s force strict alternation on six vertices. Each listed family has deficit three.
+The distance-two test uses MatchingCliqueCycle.cycle_distance, which gives the shorter cyclic separation as the graph distance. Connectedness identifies this distance with the finite extended distance. Every undirected edge of the square has exactly one forward start with step one or two. Writing N(w) for the number of cyclic occurrences of the binary word w, this gives the deficit 2k−e(U) = N(01)+N(001)+N(011). The size hypotheses force the deficit to be at least three. At deficit three, a single 01 gives one consecutive run, two 01s give the two omitted vertices two steps apart, and three 01s force strict alternation on six vertices. Each listed family has deficit three.
 
 **Theorem 1.6 (Attainment for every admissible size).**
 
@@ -98,4 +98,5 @@ The interval with vertices 0 through k−1 has cardinality k and attains the bou
 - Truth anchor: `D5/S3/Combinatorics/Graph/PowerGraphs/CycleSquareIsoperimetry.attains_bound`
 - Truth anchor: `D5/S3/Combinatorics/Graph/PowerGraphs/CycleSquareIsoperimetry.classification`
 - Truth anchor: `D5/S3/Combinatorics/Graph/PowerGraphs/CycleSquareIsoperimetry.edgeCount`
+- Dependency: [D5/S3/Combinatorics/Graph/Walks/MatchingCliqueCycle](../Walks/MatchingCliqueCycle.md)
 - Dependency: [D5/S3/Combinatorics/Graph/ZeroForcing/GridPowerZeroForcingRefutation](../ZeroForcing/GridPowerZeroForcingRefutation.md)

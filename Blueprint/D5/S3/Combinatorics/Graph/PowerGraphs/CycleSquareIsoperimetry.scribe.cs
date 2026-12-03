@@ -67,14 +67,18 @@ internal sealed class CycleSquareIsoperimetryDocument : IScribeDocumentDefinitio
                     All(m, Naturals(), All(u, subsets, IffOf(alternatingTriple, alternatingBody))),
                     DescribeRole.Definition, "The two possible sets are the two parity classes of the six-cycle."),
                 Node("classification", "Uniform bound and equality cases", classification, DescribeRole.Theorem,
-                    "Every undirected edge of the square has exactly one forward start with step one or two. "
+                    "The distance-two test uses MatchingCliqueCycle.cycle_distance, which gives the shorter cyclic separation as the graph distance. "
+                    + "Connectedness identifies this distance with the finite extended distance. "
+                    + "Every undirected edge of the square has exactly one forward start with step one or two. "
                     + "Writing N(w) for the number of cyclic occurrences of the binary word w, this gives "
                     + "the deficit 2k−e(U) = N(01)+N(001)+N(011). The size hypotheses force the deficit "
                     + "to be at least three. At deficit three, a single 01 gives one consecutive run, "
                     + "two 01s give the two omitted vertices two steps apart, and three 01s force strict "
                     + "alternation on six vertices. Each listed family has deficit three."),
                 Node("attains_bound", "Attainment for every admissible size", attainment, DescribeRole.Theorem,
-                    "The interval with vertices 0 through k−1 has cardinality k and attains the bound."))));
+                    "The interval with vertices 0 through k−1 has cardinality k and attains the bound.")),
+            [DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Combinatorics/Graph/Walks/MatchingCliqueCycle"))]));
     }
 
     private static DocumentBlock Node(string name, string title, Formula statement, DescribeRole role,
