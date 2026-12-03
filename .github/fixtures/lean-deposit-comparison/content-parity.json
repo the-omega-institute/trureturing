@@ -1,0 +1,22 @@
+{
+  "D5/S3/Analytic/Chebyshev/PositivityThreshold.lean": {
+    "fixed_sha256": "0c6704d0c1ba4949d770059bf73ec4244d8966df756e7582befab6e0a5e5c009",
+    "historical_sha256": "0c6704d0c1ba4949d770059bf73ec4244d8966df756e7582befab6e0a5e5c009",
+    "same_bytes": true
+  },
+  "Blueprint/D5/S3/Analytic/Chebyshev/PositivityThreshold.md": {
+    "fixed_sha256": "531e1f72a4fc883d83c67a247a53a5ec562d396c1a55e3c5fecee81e7d237a37",
+    "historical_sha256": "531e1f72a4fc883d83c67a247a53a5ec562d396c1a55e3c5fecee81e7d237a37",
+    "same_bytes": true
+  },
+  "Blueprint/D5/S3/Analytic/Chebyshev/PositivityThreshold.scribe.cs": {
+    "fixed_sha256": "1e436019d99da69153b5fde70336086816df8911ed8a2072951617553ecdac1c",
+    "historical_sha256": "1e436019d99da69153b5fde70336086816df8911ed8a2072951617553ecdac1c",
+    "same_bytes": true
+  },
+  "Golden/Frozen/state/D5/S3/Analytic/Chebyshev/PositivityThreshold.lean.json": {
+    "fixed_sha256": "e3d80a26892c1cd2aaf5be95f4d50347563af1743559c282b024305fc186e529",
+    "historical_sha256": "e3d80a26892c1cd2aaf5be95f4d50347563af1743559c282b024305fc186e529",
+    "same_bytes": true
+  }
+}

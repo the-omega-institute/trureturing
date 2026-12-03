@@ -1,0 +1,23 @@
+[
+  {
+    "name": "trureturing-lean-deposit-linux-aarch64",
+    "public_asset": 823805353,
+    "ci_artifact": 15646416203,
+    "binary_sha256": "sha256:e2261925299f152dd58222a879e630494c14ace18f3ebc2182b8fbe91d13e3b5",
+    "ci_zip_sha256": "sha256:e458d0ab927390c6d1ae1c033096f3de04d13f90a47e70bea122a45f9206d189"
+  },
+  {
+    "name": "trureturing-lean-deposit-linux-x86_64",
+    "public_asset": 823805354,
+    "ci_artifact": 15644783847,
+    "binary_sha256": "sha256:5d630248628f1bb09624198906b9d022497b8662f2d9f50dcdfadf2738644b69",
+    "ci_zip_sha256": "sha256:9bc00c74c55d7f10926d7e09a0957b2948c031692582905604fdad2cb2fc6271"
+  },
+  {
+    "name": "trureturing-lean-deposit-macos-aarch64",
+    "public_asset": 823805331,
+    "ci_artifact": 15646241750,
+    "binary_sha256": "sha256:de15e48bd214dbbc64855405b23693fedf9727fb6cc3c810b0991b97937ba05c",
+    "ci_zip_sha256": "sha256:9c6f11b6806737758be96c2e81f062d164f44993c3d98eea5b73746c9bd6fce9"
+  }
+]
