@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - omega-header-toolchain
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'omega-header-toolchain' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -221,4 +222,56 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  omega-header-toolchain:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'omega-header-toolchain' && github.ref == 'refs/heads/integration-ci-omega-header-1b04fe75-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    env:
+      OMEGA_HEADER_BASE: '6028c3dfdeea628cc7422194d942156322b89ece'
+      OMEGA_HEADER_CANDIDATE: '1b04fe75d5246b4417681359005bc3d2395c5e8c'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
+    defaults:
+      run:
+        working-directory: host
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/omega-header-toolchain
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '1b04fe75d5246b4417681359005bc3d2395c5e8c'
+          path: host
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: host/Meta/elan-cache-key
+          install_args: http:chrono-cache
+          cache: false
+          env: false
+      - id: key
+        run: |
+          key=$(mise -C Meta/elan-cache-key exec http:chrono-cache -- chrono-cache file-key --host-root "$GITHUB_WORKSPACE/host" elan-pinned-linux-arm64 lean-toolchain)
+          echo "elan_key=$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v5
+        if: steps.key.outputs.elan_key != ''
+        with:
+          path: ~/.elan
+          key: ${{ steps.key.outputs.elan_key }}
+      - name: Compare the actual Omega header setup with its installer rollback
+        run: /usr/bin/python3 -I -B ../controller/.github/fixtures/omega-header-toolchain/replay.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: omega-header-toolchain
+          path: ${{ runner.temp }}/omega-header-toolchain
           if-no-files-found: error
