@@ -58,6 +58,10 @@ $$\neg (\forall K, L, a, \varepsilon: \mathbb{N}, 1 \le K \to 1 \le a \to K + a 
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/booth-vraciu-2026-determinant-degree` (refuted) by `D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"booth-vraciu-2026-determinant-degree","declaration_gid":"D5/S0/Certificates/Polynomials/BoothVraciuDeterminant/Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Matthew Davidson Booth and Adela Vraciu (2026). *A family of matrices detecting the weak Lefschetz property for monomial almost complete intersections in three variables*. DOI: [10.48550/arXiv.2612.00554](https://doi.org/10.48550/arXiv.2612.00554). URL: <https://arxiv.org/abs/2612.00554v1>.

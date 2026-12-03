@@ -68,7 +68,10 @@ internal sealed class RefutationDocument : IScribeDocumentDefinition
                             + "witness therefore gives degree at least 83. These evaluations concern the "
                             + "polynomial with ε fixed at zero. The exact degree and the other parity "
                             + "are outside the scope of the Lean result."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("booth-vraciu-2026-determinant-degree"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Definition(string id, string declaration, string title,
         Formula formula, AssessedProvenance provenance, DocumentBlock narrative) =>
