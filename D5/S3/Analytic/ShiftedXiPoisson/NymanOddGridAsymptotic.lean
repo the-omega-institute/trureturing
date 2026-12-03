@@ -868,13 +868,14 @@ theorem kernel_even_unique_root (n : ℕ) (hn : Even n) (hnPos : 0 < n) :
 
 /-- Select the interior derivative zero at positive even orders. -/
 def threshold (n : ℕ) : ℝ :=
-  if h : Even n ∧ 0 < n then (kernel_even_derivative_root h.1 h.2).choose else 1 / 2
+  if h : Even n ∧ 0 < n then (kernel_even_unique_root n h.1 h.2).exists.choose
+  else 1 / 2
 
 private theorem threshold_mem (n : ℕ) : threshold n ∈ Ioo 0 1 := by
   unfold threshold
   split
   · rename_i h
-    exact (kernel_even_derivative_root h.1 h.2).choose_spec.1
+    exact (kernel_even_unique_root n h.1 h.2).exists.choose_spec.1
   · norm_num
 
 theorem threshold_derivative_eq_zero {n : ℕ} (hn : Even n) (hnPos : 0 < n) :
@@ -882,7 +883,7 @@ theorem threshold_derivative_eq_zero {n : ℕ} (hn : Even n) (hnPos : 0 < n) :
       (threshold n) = 0 := by
   unfold threshold
   rw [dif_pos ⟨hn, hnPos⟩]
-  exact (kernel_even_derivative_root hn hnPos).choose_spec.2
+  exact (kernel_even_unique_root n hn hnPos).exists.choose_spec.2
 
 /-- The positive even derivative orders give the centered depth limit. -/
 theorem threshold_asymptotic :

@@ -35,8 +35,9 @@ internal sealed class NymanOddGridAsymptoticDocument : IScribeDocumentDefinition
                     + "by rational partial fractions. On a neighborhood of an interior depth the differentiated "
                     + "integrands are bounded by a fixed multiple of (1+u²)⁻¹. "
                     + "The change of variables u² = (1−b)x/(1−x) reduces the normalized integral to the "
-                    + "interval (0,1). Its density lies between √x times (1−x) raised to n+1 and √x "
-                    + "times (1−x) raised to n−2. Both bounds give the same Gamma limit."))),
+                    + "interval (0,1). For n ≥ 2 and b and x in (0,1), the density lies between √x times "
+                    + "(1−x) raised to n+1 and √x times (1−x) raised to n−2. Both bounds give the same "
+                    + "Gamma limit."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("odd-grid-threshold-asymptotic"),
@@ -56,8 +57,10 @@ internal sealed class NymanOddGridAsymptoticDocument : IScribeDocumentDefinition
                         + "log-odds change of coordinates transfers this limit to the depth.")),
                     Paragraph(Text("The "),
                         Ref("D5/S3/Analytic/ShiftedXiPoisson/NymanOddLastDepth.singular_grid_ending_at_iff"),
-                        Text(" gives the sampling interpretation for n+1 distinct positive nodes at an "
-                            + "interior last depth. It permits all earlier depths to vary."))),
+                        Text(" characterizes singular grids at a prescribed interior last depth b. A grid with "
+                            + "n+1 distinct positive nodes exists with zero leading coefficient exactly when "
+                            + "b > bₙ, with all earlier depths free to vary. At b ≤ bₙ every such grid has "
+                            + "positive coefficient."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
