@@ -303,6 +303,20 @@ jobs:
           LEAN_NUM_THREADS: '1'
         with:
           operation: finalize-lane
+      - name: Check out the protected compiler checkpoint transport
+        if: inputs.kind != 'report' && inputs.source != github.workflow_sha
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: compiler-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/install-release-tools.sh
+            /.github/actions/lean-cache-shards/
+          persist-credentials: false
+      - name: Install the checkpoint transport for the historical source
+        if: inputs.kind != 'report' && inputs.source != github.workflow_sha
+        run: bash compiler-workflow/.github/scripts/install-release-tools.sh --compiler-checkpoints-only
       - name: Confirm the parent attempt before writing checkpoints
         if: inputs.kind != 'report'
         env:

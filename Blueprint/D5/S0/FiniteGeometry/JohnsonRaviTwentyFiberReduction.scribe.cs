@@ -19,7 +19,14 @@ internal sealed class JohnsonRaviTwentyFiberReductionDocument : IScribeDocumentD
                 "Horizontal(D) is the set of shifts (p,0) for p in D. Lift(e,p) sends p to the inverse image of (p,0), " +
                 "and Fiber(e,B,i) takes the section of e(B) at i. First, Second and Third are the three standard cube directions. " +
                 "The continuation K is stated for every finite index subspace and every candidate coordinate map " +
-                "satisfying the displayed constraints. The construction supplies one such map."),
+                "satisfying the displayed constraints. The adapter uses the direction-aware theorem to supply a map."),
+            Claim("johnson-ravi-twenty-with-full-transverse-coordinates-and-direction",
+                "with_full_transverse_coordinates_and_direction",
+                "Transverse coordinates with a specified transverse direction", Transfer(includeDirection: true),
+                "The ambient sets, basis, and prefix comparisons are those of the coordinate transfer above. "
+                + "The continuation also receives the identity e(z) = ((0,1),0) for the same W, e, and D. "
+                + "The direction z maps to the unit in the transverse field coordinate, with zero cube "
+                + "coordinate and zero W-coordinate. Residue sums are computed in ZMod 27."),
             Claim("johnson-ravi-twenty-unique-partial", "unique_partial",
                 "The occupancy constraints leave one partial fiber", UniquePartial(),
                 "The three functions record the cardinalities of the sections at levels zero, one and two. " +
@@ -62,7 +69,7 @@ internal sealed class JohnsonRaviTwentyFiberReductionDocument : IScribeDocumentD
             Or(Equal(fiber, Emptyset), Equal(fiber, V("Univ")))));
     }
 
-    private static Formula Transfer()
+    private static Formula Transfer(bool includeDirection = false)
     {
         Formula n = V("n"), ambient = Ambient(n), s = V("S"), b = V("B"), p = V("p");
         Formula u = V("u"), v = V("v"), w = V("w"), z = V("z");
@@ -77,11 +84,12 @@ internal sealed class JohnsonRaviTwentyFiberReductionDocument : IScribeDocumentD
         Formula statement = All(n, Nat, All(Join(Comma, s, b), Finset(ambient),
             All(Join(Comma, u, v, w, z), ambient, If(premises, V("False")))));
         Formula definition = All(n, Nat, All(Join(Comma, s, b), Finset(ambient),
-            All(z, ambient, Join(Iff, k, TransferContinuation(ambient, s, b, z)))));
+            All(z, ambient, Join(Iff, k, TransferContinuation(ambient, s, b, z, includeDirection)))));
         return new Formula.Aligned([statement, definition]);
     }
 
-    private static Formula TransferContinuation(Formula ambient, Formula s, Formula b, Formula z)
+    private static Formula TransferContinuation(Formula ambient, Formula s, Formula b, Formula z,
+        bool includeDirection)
     {
         Formula wType = V("W"), e = V("e"), d = V("D"), i = V("i"), p = V("p");
         Formula fiber = Call("Fiber", e, b, i), cap = Loss(b, z);
@@ -94,11 +102,17 @@ internal sealed class JohnsonRaviTwentyFiberReductionDocument : IScribeDocumentD
         Formula spread = AtMost(OverType(i, wType, Call("Spread", a0, a1, a2)), cap);
         Formula score = Equal(OverType(i, wType, Deficit(Card(s), Call("Horizontal", d), fiber)),
             Deficit(Card(s), s, b));
+        Formula[] coordinateConditions =
+        [
+            Equal(Mapped(d, e), s), Equal(Card(d), Card(s)), InSet(N(0), d),
+            Parenthesized(closed), InSet(V("First"), d), InSet(V("Second"), d), InSet(V("Third"), d)
+        ];
+        Formula[] direction = includeDirection
+            ? [Equal(Call(e, z), Tuple(Tuple(N(0), N(1)), N(0)))]
+            : [];
         return All(wType, Subspaces(ambient), All(V("finiteW"), Call("Fintype", wType),
             All(e, Coordinates(ambient, wType), All(d, Finset(Cube),
-                If(And(Equal(Mapped(d, e), s), Equal(Card(d), Card(s)), InSet(N(0), d),
-                        Parenthesized(closed), InSet(V("First"), d), InSet(V("Second"), d),
-                        InSet(V("Third"), d), Parenthesized(localCap), residue, spread, score),
+                If(And([.. coordinateConditions, .. direction, Parenthesized(localCap), residue, spread, score]),
                     V("False"))))));
     }
 
