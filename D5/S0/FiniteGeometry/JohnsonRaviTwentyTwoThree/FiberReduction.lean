@@ -502,7 +502,7 @@ theorem transport_unique {n : ℕ} (B : Finset (Ambient n))
   let B' := B.map e.toEquiv.toEmbedding
   have hB' : B'.card = B.card := card_map _
   have hC' (i : W) : productFiber (AddEquiv.refl ((Cube × F) × W)) B' i = C i :=
-    productFiber_map_refl e B i
+    TwentyTwoThree.productFiber_map_refl e B i
   have hother' (i : W) (hi : i ≠ w) :
       productFiber (AddEquiv.refl ((Cube × F) × W)) B' i = ∅ ∨
         productFiber (AddEquiv.refl ((Cube × F) × W)) B' i = univ := by
