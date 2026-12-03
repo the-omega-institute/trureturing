@@ -53,7 +53,7 @@ private def poleArena : Arena where
   signature := signature
   Law R := ∀ (k : ℕ),
     let P := R.readout () () k
-    Odd k → ∀ (p q z : ℝ → ℝ), Tendsto q (𝓝[>] 0) (𝓝 0) →
+    ∀ (p q z : ℝ → ℝ), Tendsto q (𝓝[>] 0) (𝓝 0) →
     (∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e) →
     (∀ᶠ e in 𝓝[>] (0 : ℝ), z e ∈ Ioo 0 (clusterDepth (q e) 1) ∧
       derivative (p e) (q e) k 1 (z e) = 0) →
@@ -110,7 +110,7 @@ private theorem sample_root_valid : ∀ᶠ e in 𝓝[>] (0 : ℝ),
 
 private theorem constant_pole_rejected : ¬ poleArena.Law zeroReadout := by
   intro h
-  have ht := h 1 (by decide) id (fun e => 2*e) sampleRoot
+  have ht := h 1 id (fun e => 2*e) sampleRoot
     tendsto_double sample_order sample_root_valid
   have ht' : Tendsto (fun e : ℝ => (2*((1-sampleRoot e)⁻¹)^2)/(e*(2*e))) (𝓝[>] 0) (𝓝 8) := by
     simpa [zeroReadout_eval, show (2 : ℝ) * (1+3) = 8 by norm_num] using ht

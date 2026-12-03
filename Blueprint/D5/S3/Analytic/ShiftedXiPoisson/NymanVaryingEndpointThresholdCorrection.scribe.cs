@@ -41,8 +41,9 @@ internal sealed class NymanVaryingEndpointThresholdCorrectionDocument : IScribeD
                 AssessedProvenance.FromRepo(
                     LibraryNoteRef.Create("D5/L/Estimation/deboor2005divideddifferences")),
                 Blocks(Paragraph(Text(
-                    "Assume also that k is odd, and take any eventual family of zeros z inside "
-                    + "(0, 1−q²) for the k-th derivative of the residual. The leading scale "
+                    "Take any eventual family of zeros z inside (0, 1−q²) for the k-th derivative "
+                    + "of the residual. A zero implies that k is odd because the even-order "
+                    + "derivative is strictly negative on this interval. The leading scale "
                     + "forces z to zero. In the first correction, evaluate at x=z and substitute "
                     + "the pole term for the integral by the equality at the zero. In the Lean "
                     + "formula scaledPole includes the factor z^(k+2). The limit is 2(k+3). "

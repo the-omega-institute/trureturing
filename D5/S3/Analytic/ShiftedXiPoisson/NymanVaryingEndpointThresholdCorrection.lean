@@ -373,10 +373,45 @@ theorem scaled_integral_first_correction (k : ℕ) :
   filter_upwards [hpq,hx.eventually (Iio_mem_nhds hx₀)] with e he hxe
   exact (scaledIntegral_correction_identity k he.1 he.2 (show x e < 1/2 from hxe).le).symm
 
+private theorem odd_of_eligible_root {p q z : ℝ} (hp : 0 < p) (hpq : p < q)
+    (k : ℕ) (hz : z ∈ Ioo 0 (clusterDepth q 1))
+    (hzero : derivative p q k 1 z = 0) : Odd k := by
+  let B := cluster p q 1
+  have hB_eq : B = {1, 1-p^2, 1-q^2} := by simp [B, cluster, clusterDepth]
+  have hq : 0 < q := hp.trans hpq
+  have hqp : 1-q^2 < 1-p^2 := by
+    nlinarith [mul_pos (sub_pos.mpr hpq) (add_pos hq hp)]
+  have hp₁ : 1-p^2 < 1 := by linarith [sq_pos_of_pos hp]
+  have hq₁ := hqp.trans hp₁
+  have hzq : z < 1-q^2 := by simpa [clusterDepth] using hz.2
+  have hB : ∀ b ∈ B, z < b ∧ b ≤ 1 := by
+    rw [hB_eq]
+    intro b hb
+    rcases Finset.mem_insert.mp hb with rfl | hb
+    · exact ⟨hzq.trans hq₁, le_rfl⟩
+    rcases Finset.mem_insert.mp hb with rfl | hb
+    · exact ⟨hzq.trans hqp, hp₁.le⟩
+    rw [Finset.mem_singleton.mp hb]
+    exact ⟨hzq, hq₁.le⟩
+  have hcard : B.card = 3 := by
+    rw [hB_eq, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
+      Finset.card_singleton]
+    · simp [hqp.ne']
+    · simp [hp₁.ne', hq₁.ne']
+  by_contra hk
+  obtain ⟨j, hj⟩ := Nat.not_odd_iff_even.mp hk
+  have ho : Odd (B.card + k) := ⟨j+1, by omega⟩
+  have hb := NymanPrescribedUpperBlock.residual_odd_bound
+    ⟨hz.1, hzq.trans hq₁⟩ hB ⟨hz.1, le_rfl⟩ k ho
+  change derivative p q k 1 z ≤ -2*(k.factorial : ℝ) at hb
+  rw [hzero] at hb
+  have hf : (0 : ℝ) < k.factorial := by positivity
+  linarith
+
 /-- At an eligible derivative zero, the pole balance has the same first correction. -/
 theorem pole_balance_first_correction (k : ℕ) :
     let P := fun p q z : ℝ => scaledPole p q k (1,z)
-    Odd k → ∀ (p q z : ℝ → ℝ), Tendsto q (𝓝[>] 0) (𝓝 0) →
+    ∀ (p q z : ℝ → ℝ), Tendsto q (𝓝[>] 0) (𝓝 0) →
     (∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e) →
     (∀ᶠ e in 𝓝[>] (0 : ℝ), z e ∈ Ioo 0 (clusterDepth (q e) 1) ∧
       derivative (p e) (q e) k 1 (z e) = 0) →
@@ -385,7 +420,9 @@ theorem pole_balance_first_correction (k : ℕ) :
         p e*q e*(p e+q e) * P (p e) (q e) (z e) / (z e)^(k+2)) / (p e*q e))
       (𝓝[>] 0) (𝓝 (2*((k : ℝ)+3))) := by
   dsimp only
-  intro hk p q z hq hpq hz
+  intro p q z hq hpq hz
+  obtain ⟨e, he, hze⟩ := (hpq.and hz).exists
+  have hk := odd_of_eligible_root he.1 he.2 k hze.1 hze.2
   have hz₀ := root_tendsto_zero k hk p q z hq hpq hz
   have hlim := scaled_integral_first_correction k (x₀ := 0) (by norm_num) p q z hq hpq hz₀
   simp only [sub_zero, inv_one, one_pow, mul_one, Nat.cast_add, Nat.cast_one] at hlim

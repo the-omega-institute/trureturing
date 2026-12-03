@@ -32,7 +32,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanVaryingEndpointThresholdCo
 
 *Commentary.*
 
-Assume also that k is odd, and take any eventual family of zeros z inside (0, 1−q²) for the k-th derivative of the residual. The leading scale forces z to zero. In the first correction, evaluate at x=z and substitute the pole term for the integral by the equality at the zero. In the Lean formula scaledPole includes the factor z^(k+2). The limit is 2(k+3). This compares the two terms in the balance while keeping the actual evaluation depth and both endpoint depths.
+Take any eventual family of zeros z inside (0, 1−q²) for the k-th derivative of the residual. A zero implies that k is odd because the even-order derivative is strictly negative on this interval. The leading scale forces z to zero. In the first correction, evaluate at x=z and substitute the pole term for the integral by the equality at the zero. In the Lean formula scaledPole includes the factor z^(k+2). The limit is 2(k+3). This compares the two terms in the balance while keeping the actual evaluation depth and both endpoint depths.
 
 ## References
 
