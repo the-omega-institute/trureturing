@@ -40,6 +40,14 @@ $$0 < h \Rightarrow \left(\left(\forall i \in \operatorname{Fin}\left(m\right),\
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Steiner/LinWeightedStarConverse.spanLaw_probability_injective_iff_of_affine` (`✓ std3`). ∎
 
+*Resolves.* `Problems/lin-2026-weighted-star-mixtures` (proved) by `D5/S3/Combinatorics/Graph/Steiner/LinWeightedStarConverse.spanLaw_probability_injective_iff_of_affine` and `D5/S3/Combinatorics/Graph/Steiner/LinWeightedStarSpans.spanLaw_injective` and `D5/S3/Combinatorics/Graph/Steiner/LinWeightedStarSpans.spanSequence_eq_cumulative`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"lin-2026-weighted-star-mixtures","declaration_gid":"D5/S3/Combinatorics/Graph/Steiner/LinWeightedStarConverse.spanLaw_probability_injective_iff_of_affine","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"lin-2026-weighted-star-mixtures","declaration_gid":"D5/S3/Combinatorics/Graph/Steiner/LinWeightedStarSpans.spanLaw_injective","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"lin-2026-weighted-star-mixtures","declaration_gid":"D5/S3/Combinatorics/Graph/Steiner/LinWeightedStarSpans.spanSequence_eq_cumulative","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Fangyuan Lin (2026). *What random subtree lengths reveal about trees*. DOI: [10.48550/arXiv.2612.02091](https://doi.org/10.48550/arXiv.2612.02091). URL: <https://arxiv.org/abs/2612.02091v1>.

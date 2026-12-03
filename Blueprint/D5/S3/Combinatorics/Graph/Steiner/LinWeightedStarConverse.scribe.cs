@@ -33,7 +33,13 @@ internal sealed class LinWeightedStarConverseDocument : IScribeDocumentDefinitio
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("Here the formula restricts injectivity to real masses on sorted profiles with nonnegative entries and total one. A positive affine step makes the palette strictly increasing. Up to size 2n − 2 every mixture is identified, and from size 2n − 1 the parity construction gives a collision. A positive start recovers the positive lengths in Lin's model. This gives a class and its exact affine threshold within the classification question in Section 6.1(4)."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("lin-2026-weighted-star-mixtures"), ResolutionKind.Proved,
+                    [
+                        DeclarationHandle.Create("D5/S3/Combinatorics/Graph/Steiner/LinWeightedStarSpans.spanLaw_injective"),
+                        DeclarationHandle.Create("D5/S3/Combinatorics/Graph/Steiner/LinWeightedStarSpans.spanSequence_eq_cumulative")
+                    ])))));
 
     private static Formula LawCollisionOfAffineFormula() =>
         Collision("law");
