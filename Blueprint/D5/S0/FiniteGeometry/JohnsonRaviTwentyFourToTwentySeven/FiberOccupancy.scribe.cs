@@ -1,0 +1,28 @@
+using StrataLint.Scribe;
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven;
+
+internal sealed class JohnsonRaviTwentyFourToTwentySevenFiberOccupancyDocument : IScribeDocumentDefinition
+{
+    private const string Module = "D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Basis-direction loss controls ternary fiber occupancy", H("Basis-direction loss controls ternary fiber occupancy"),
+        Blocks(
+            Claim("rankFour_fiber_occupancy", "Minority occupancy in each rank-four fiber",
+                "In coordinates on the span of the independent shifts, a fiber contributes one loss per standard axis. Split the grid into three slices along the last axis. Earlier losses add over the slices, while the last loss is at least the spread of their occupancies. The rank-four profile forces at least 30 losses when the minority occupancy is between 28 and 40."),
+            Claim("rankFive_rounding_error", "Error in majority rounding of rank-five fibers",
+                "Apply the same slice recurrence one rank higher. Below 58 losses, the fiber loss is at least twice the minority occupancy. The chosen shifts preserve the fibers, so the losses add across them. A total loss budget of 42 changes at most 21 points when rounding to full cosets."),
+            Claim("rankFour_rounding_error", "Error in majority rounding of rank-four fibers",
+                "With at most 20 basis losses, the rank-four occupancy profile charges at least twice the minority count in each fiber. The sum of the minority counts is the number of changed sites, which is at most ten."),
+            Claim("rankFour_majority_rounding", "Six one-sided edits at residue six or 75",
+                "The rounded size is a multiple of 81. Since rounding changes at most ten points, the two edit counts differ by six, with the direction fixed by the residue. The rank-four profile bounds the combined loss of the deletion and insertion counts by 20. If both counts were positive, their profile values would exceed 20."))));
+
+    private static DocumentBlock.Describe Claim(string declaration, string title, string proof) =>
+        Describe.Lean(
+            DescribeId.Create("johnson-ravi-24-27-" + declaration.Replace('_', '-').ToLowerInvariant()),
+            DeclarationHandle.Create(Module + "." + declaration),
+            H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text(proof))), DescribeRole.Theorem);
+}
