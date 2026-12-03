@@ -79,5 +79,7 @@ internal sealed class AgyingiGaba83Document : IScribeDocumentDefinition
                         + "of iterates of T at a, O is its range, and F is the set of fixed points of "
                         + "T above a. The limit s is the ambient supremum of O and least in F. "
                         + "The hypothesis that a is postfixed supplies monotonicity of the orbit."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("agyingi-gaba-2026-problem-8-3"), ResolutionKind.Proved)))));
 }
