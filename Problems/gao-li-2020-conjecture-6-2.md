@@ -58,9 +58,9 @@ Definition 2.1, Lemma 3.1 and Definition 3.2.
 
 ## Triage
 
-First-tier external conjecture. Lean proves the classification using
-the published width-two result and a repository proof of wider-grid
-exclusion. The mass annihilator is a necessary condition for complete
+First-tier external conjecture. Lean proves the width-two classification in
+`cmip_width_two`, which establishes Gao and Li's Proposition 6.1
+on the conjecture's domain. A separate Lean argument excludes all wider grids. The mass annihilator is a necessary condition for complete
 maximal identity. The column filtration and spanning-tree count give
 the contradiction for the unbounded range. The Cartesian clique–path
 conjecture is a separate question.

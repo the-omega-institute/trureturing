@@ -332,7 +332,7 @@ Lean statement: `D5/S3/StatisticalMechanics/Sandpiles/GaoLiStrongPathBridge.mass
 
 *Commentary.*
 
-Strong path adjacency, exact integer sink equations and total-mass annihilation.
+The repository's full-Laplacian formulation uses a difference of sink solutions to realize the total mass times a vertex difference. This is the compatibility argument of Gao and Li, Section 4, Lemma 4.1.
 
 **Theorem 1.25 (mass annihilation).**
 
@@ -346,7 +346,7 @@ Lean statement: `D5/S3/StatisticalMechanics/Sandpiles/GaoLiStrongPathBridge.mass
 
 *Commentary.*
 
-Strong path adjacency, exact integer sink equations and total-mass annihilation.
+The total mass sends each zero-sum integer vector into the full Laplacian image. This formalizes the annihilation argument following Gao and Li's Lemma 4.1.
 
 **Theorem 1.26 (mass annihilation reduced).**
 
@@ -360,7 +360,7 @@ Lean statement: `D5/S3/StatisticalMechanics/Sandpiles/GaoLiStrongPathBridge.mass
 
 *Commentary.*
 
-Strong path adjacency, exact integer sink equations and total-mass annihilation.
+Grounding at the sink transports the full-Laplacian result to the reduced integer Laplacian. This gives the critical-group annihilator from the discussion following Gao and Li's Lemma 4.1.
 
 ## References
 

@@ -23,7 +23,7 @@ open Finset Matrix
 
 namespace GaoLiStrongPath
 
-open D5.S3.Combinatorics.Graph.Products.LatticeRouting (strongProduct)
+open D5.S3.Combinatorics.Graph.Products.LatticeRouting (strongProduct strong_paths_iff kingAdj)
 
 /-- The strong product of the two paths on zero-based vertices. -/
 abbrev kingGraph (i j : ℕ) : SimpleGraph (Fin i × Fin j) :=
@@ -32,11 +32,11 @@ abbrev kingGraph (i j : ℕ) : SimpleGraph (Fin i × Fin j) :=
 theorem kingGraph_adj {i j : ℕ} (v w : Fin i × Fin j) :
     (kingGraph i j).Adj v w ↔
       v ≠ w ∧ |(v.1.val : ℤ) - w.1.val| ≤ 1 ∧ |(v.2.val : ℤ) - w.2.val| ≤ 1 := by
+  rw [kingGraph, strong_paths_iff, kingAdj]
   rcases v with ⟨a, b⟩
   rcases w with ⟨x, y⟩
-  simp only [kingGraph, strongProduct, SimpleGraph.boxProd_adj,
-    SimpleGraph.pathGraph_adj, ne_eq, Prod.mk.injEq, Fin.ext_iff, abs_le]
-  omega
+  simp only [ne_eq, Prod.mk.injEq, Fin.ext_iff, abs_le, abs_eq_max_neg, max_def]
+  split_ifs <;> omega
 
 /-- The full integer Laplacian. -/
 abbrev laplacian (i j : ℕ) : Matrix (Fin i × Fin j) (Fin i × Fin j) ℤ :=

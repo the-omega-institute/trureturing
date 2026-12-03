@@ -155,19 +155,19 @@ internal sealed class GaoLiStrongPathBridgeDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + ".mass_vertex_difference_mem_range"),
                 H("mass vertex difference mem range"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Strong path adjacency, exact integer sink equations and total-mass annihilation."))),
+                Blocks(Paragraph(Text("The repository's full-Laplacian formulation uses a difference of sink solutions to realize the total mass times a vertex difference. This is the compatibility argument of Gao and Li, Section 4, Lemma 4.1."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("gaolistrongpathbridge-mass-annihilation"),
                 DeclarationHandle.Create(Module + ".mass_annihilation"),
                 H("mass annihilation"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Strong path adjacency, exact integer sink equations and total-mass annihilation."))),
+                Blocks(Paragraph(Text("The total mass sends each zero-sum integer vector into the full Laplacian image. This formalizes the annihilation argument following Gao and Li's Lemma 4.1."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("gaolistrongpathbridge-mass-annihilation-reduced"),
                 DeclarationHandle.Create(Module + ".mass_annihilation_reduced"),
                 H("mass annihilation reduced"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Strong path adjacency, exact integer sink equations and total-mass annihilation."))),
+                Blocks(Paragraph(Text("Grounding at the sink transports the full-Laplacian result to the reduced integer Laplacian. This gives the critical-group annihilator from the discussion following Gao and Li's Lemma 4.1."))),
                 DescribeRole.Theorem))));
     private static Formula MaximalIdentityAtFormula()
     {
