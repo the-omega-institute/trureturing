@@ -8,7 +8,7 @@ internal sealed class ChandranSahooCubicityRefutationDocument : IScribeDocumentD
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/ZeroDivisor/ChandranSahooCubicityRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Certificates/chandransahoo2025boxicityzerodivisorgraphs");
+        LibraryNoteRef.Create("D5/L/ArithUnits/chandransahoo2025boxicityzerodivisorgraphs");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An induced complete multipartite family refutes the uniform cubicity upper bound.",
