@@ -7,6 +7,7 @@
    digest: Determine the derivative threshold scale for three upper depths approaching one. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanEarlyThresholdSign
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! The positive resolvent integral retains the distances between the upper nodes
 after scaling the spectral variable by the square root of their depth gaps. -/
