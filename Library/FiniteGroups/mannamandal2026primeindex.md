@@ -3,11 +3,13 @@ bibkey: mannamandal2026primeindex
 authors: "Pallabi Manna and Santanu Mandal"
 year: 2026
 title: "On the prime index elements graph of finite groups"
-doi: null
+doi: 10.48550/arXiv.2611.27642
 url: https://arxiv.org/pdf/2611.27642v1#page=15
-claim: "Problem 7.10 first asks whether H1 and H2 for every prime dividing the order of a finite nilpotent odd-order group suffice for Hamiltonicity after adjoining a cyclic factor of order two."
+claim: "Problem 7.10 asks whether the Sylow bounds (H1) and (H2) jointly suffice for Hamiltonicity, whether (H1) implies (H2), and whether a Hamiltonian path forces a Hamiltonian cycle."
 strata_touched:
   - D5/S3/Combinatorics/Graph/Walks/HamiltonianClosure
+  - D5/S3/FiniteGroups/StructureGraphs/MannaMandalSylowBoundsRefutation
+  - D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -22,11 +24,27 @@ Problem 7.10 is in §7.4, printed p. 15. The graph definition is on p. 1,
 the quotient and product description are on pp. 3–4, the H1 and H2
 formulas are on p. 13, and the two Hamiltonicity theorems are on p. 14.
 [Version record](https://arxiv.org/abs/2611.27642v1) ·
-[Source](https://arxiv.org/pdf/2611.27642v1#page=15)
+[Versioned PDF](https://arxiv.org/pdf/2611.27642v1) ·
+[Problem 7.10](https://arxiv.org/pdf/2611.27642v1#page=15)
 
 ## Source comparison
 
-The full quotation and formulas appear in the [problem dossier](../../Problems/manna-mandal-prime-index-hamiltonicity.md).
+For a finite nilpotent group $K$ of odd order, Problem 7.10 asks:
+
+1. Do (H1) and (H2) for every prime $p$ dividing $|K|$ suffice for a
+   Hamiltonian cycle in $\Gamma(K\times\mathbb{Z}_2)$?
+2. Does (H1) imply (H2), as it does for abelian Sylow subgroups in the
+   proof of Corollary 7.8(iii)?
+3. Does $\Gamma(K\times\mathbb{Z}_2)$ always have a Hamiltonian cycle
+   when it has a Hamiltonian path?
+
+For each such $p$, write $P$ for the Sylow $p$-subgroup and
+$m_p=|K|/|P|$. Condition (H1) is $N_p(P)\le 2m_p$, where $N_p(P)$
+counts order-$p$ subgroups. Condition (H2) is
+$c_P(C)\le 2\varphi(|C|)m_p-1$ for each nontrivial cyclic $C\le P$,
+where $c_P(C)$ counts cyclic overgroups in $P$ in which $C$ is maximal.
+[Conditions in §7.3](https://arxiv.org/pdf/2611.27642v1#page=13)
+
 Definition 1.1 gives prime-index containment of generated cyclic subgroups.
 Section 2.4 describes the independent generator classes, and Lemmas 2.11
 and 2.12 identify the rooted trees for Sylow factors and their Cartesian
@@ -38,11 +56,15 @@ cyclic complement to one potentially noncyclic Sylow subgroup.
 [Product](https://arxiv.org/pdf/2611.27642v1#page=4) ·
 [Hamiltonicity](https://arxiv.org/pdf/2611.27642v1#page=14)
 
-The dossier's $C_3^4\times C_5^2$ witness uses the paper's component
-obstruction with a cut involving both noncyclic Sylow factors.
-The issue records its independent discovery during screening before
-issue #36851. The remaining two questions in Problem 7.10 are outside
-the dossier's settlement. [Issue #36851](https://github.com/the-omega-institute/trureturing/issues/36851)
+The first-question refutation uses $K=C_3^4\times C_5^2$ and a cut
+involving both noncyclic Sylow factors. The second-question refutation
+uses the direct product of an algebra group of order 729 and a cyclic
+group of order 23. The Lean definitions quantify over Sylow subgroups
+and express maximality by the coatom predicate inside the cyclic
+overgroup. The path-to-cycle question is separate from both results.
+[First-question dossier](../../Problems/manna-mandal-prime-index-hamiltonicity.md) ·
+[Second-question dossier](../../Problems/manna-mandal-2026-sylow-bounds.md) ·
+[Issue #36851](https://github.com/the-omega-institute/trureturing/issues/36851)
 
 ## Literature search
 

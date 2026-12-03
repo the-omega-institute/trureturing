@@ -20,7 +20,7 @@ Let H=2(γ₁−γ₂), and abbreviate log n(A), log n(B), log n(C) by a,b,c. At
 
 Expand the three logarithms into sums of prime logarithms over A∪B∪C. Integer independence of prime logarithms makes k(1_B−1_A)=j(1_C−1_A) at every prime. At a coordinate where A and B differ, the C coordinate agrees with either A or B, so k is zero or equals j. If k is zero then A≠C forces j=0. If k=j is nonzero, the equality at every coordinate would give B=C. Thus j=k=0. Applying the same independence argument to coefficients (1,0) rules out b=a. The equation H(b−a)=0 contradicts a nonzero height difference.
 
-For two distinct addresses alone, choose the height difference π/(log n(B)−log n(A)) and cancel the phase at A with the origin difference. The phase at B then differs by 2π, allowing exact agreement in both ports. The three-port argument treats all real heights and exact circle equality. It gives no quantitative minimum phase separation for nearby heights or independently fitted prime phases.
+For two distinct addresses alone, set both clocks’ integer marks to zero at both addresses. Choose the height difference π/(log n(B)−log n(A)) and cancel the phase at A with the origin difference. The phase at B then differs by 2π, allowing exact agreement in both ports. The three-port argument treats all real heights and exact circle equality. It gives no quantitative minimum phase separation for nearby heights or independently fitted prime phases.
 
 ## References
 

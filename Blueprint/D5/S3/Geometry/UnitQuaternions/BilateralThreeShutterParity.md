@@ -4,7 +4,7 @@
 
 Can all three two-exposure laws agree while a three-exposure record identifies the spin page?
 
-Use gate 2 for bit zero and gate 49 for bit one. Their outputs on the scalar unit are opposite nonzero quaternions. The normalized relative right rotor acts on the three imaginary axes by minus, plus and minus. Complementing two selected bits preserves the entire observed relative rotation. The instrument keeps the signed standards and every pairwise relative rotation in the chosen exposures.
+Use gate 2 for bit zero and gate 49 for bit one. Their outputs on the scalar unit are opposite nonzero quaternions. Write R₀ and R₁ for the right rotors of gates 2 and 49. The native comparison first applies R₀ and then the inverse of R₁. Its rotor R₁*R₀ is j and acts on (i,j,k) by (−1,+1,−1), where the star denotes quaternion conjugation. The pair and triple letters record the opposite order of composition, applying R₀ inverse and then R₁. Its rotor R₁R₀* is −k and its axis action is (−1,−1,+1). Reversing the two unequal bits preserves that k-axis half-turn, and equal bits give the identity. Complementing two selected bits preserves the entire observed relative rotation. The instrument keeps the signed standards and every pairwise relative rotation in the chosen exposures.
 
 **Theorem 1.1 (Four positive routes are necessary and sufficient for the separation).**
 

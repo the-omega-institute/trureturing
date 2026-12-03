@@ -2,19 +2,22 @@
 set -euo pipefail
 
 compile=0
-if [[ ${1:-} == --compile ]]; then
-  compile=1
-  shift
-fi
+report=0
+case "${1:-}" in
+  --compile) compile=1; shift ;;
+  --report) report=1; shift ;;
+esac
 
 # Print live readings so a runner shutdown retains the last available sample.
-python3 -u - "$compile" <<'PY' &
+python3 -u - "$compile" "$report" "$$" <<'PY' &
 from pathlib import Path
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 def read(path):
@@ -66,8 +69,95 @@ def largest_processes():
         return None
 
 
+def report_phase(pid, started_ns):
+    try:
+        args = (Path("/proc") / str(pid) / "cmdline").read_bytes().split(b"\0")
+        producers = {b"scoped.py", b"trureturing-lean-report"}
+        if re.fullmatch(rb"python(?:[0-9]+(?:\.[0-9]+)*)?", args[0].rsplit(b"/", 1)[-1]):
+            args = args[2:] if args[1:2] == [b"-B"] else args[1:]
+        if len(args) < 2 or args[0].rsplit(b"/", 1)[-1] not in producers or args[1] != b"produce":
+            return None
+        report = Path(os.fsdecode(args[args.index(b"--report") + 1]))
+        batch = report.parent
+        if not (report.name == "scoped-lean-report.json" and batch.name.isdecimal()
+                and batch.parent.name.startswith("ci-pr-lean-")
+                and batch.parent.parent == Path(tempfile.gettempdir())):
+            return None
+        phases = Path(str(report) + ".logs") / "native-phases.jsonl"
+        with phases.open("rb") as stream:
+            stat = os.fstat(stream.fileno())
+            if stat.st_mtime_ns < started_ns:
+                return None
+            offset = max(0, stat.st_size - 4096)
+            starts_mid_line = False
+            if offset:
+                stream.seek(offset - 1)
+                starts_mid_line = stream.read(1) != b"\n"
+            lines = stream.read(4096).split(b"\n")
+        # Exclude any leading fragment and trailing unterminated row.
+        for line in reversed(lines[int(starts_mid_line):-1]):
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict) and isinstance(row.get("phase"), str):
+                return {key: row[key][:256] for key in ("phase", "boundary", "module", "operation")
+                        if isinstance(row.get(key), str)}
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
+def report_resources(root_pid, cgroup, started_ns):
+    sample = {}
+    for line in read(cgroup / "cpu.stat").splitlines():
+        if line.startswith("usage_usec "):
+            _, usage = line.split(" ", 1)
+            if usage.isdecimal():
+                sample["cgroup_cpu_usec"] = int(usage)
+            break
+    try:
+        table = subprocess.check_output(["ps", "-eo", "pid=,ppid=,rss=,cputimes=,comm="],
+                                        stderr=subprocess.DEVNULL, text=True, errors="replace", timeout=3)
+        children = {}
+        for line in table.splitlines():
+            pid, parent, rss, cpu, name = line.split(None, 4)
+            children.setdefault(int(parent), []).append((int(rss), int(pid), int(cpu), name))
+        pending = [root_pid]
+        seen = {root_pid, os.getpid()}
+        processes = []
+        while pending:
+            for process in children.get(pending.pop(), ()):
+                _, pid, _, _ = process
+                if pid in seen:
+                    continue
+                seen.add(pid)
+                pending.append(pid)
+                processes.append(process)
+        sample["report_processes"] = [
+            dict(pid=pid, comm=name, rss_KiB=rss, cpu_seconds=cpu)
+            for rss, pid, cpu, name in sorted(processes, reverse=True)[:4]
+        ]
+        for _, pid, _, name in processes:
+            # Linux can expose the interpreter or a truncated script name here.
+            if name.startswith(("python", "trureturing-lea")) and (phase := report_phase(pid, started_ns)):
+                sample["native_phase"] = phase
+                break
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return sample
+
+
 compiling = sys.argv[1] == "1"
+reporting = sys.argv[2] == "1"
+root_pid = int(sys.argv[3])
+started_ns = time.time_ns()
 cgroup = Path("/sys/fs/cgroup")
+if reporting:
+    for line in read(Path("/proc/self/cgroup")).splitlines():
+        if line.startswith("0::/"):
+            cgroup = cgroup / line.removeprefix("0::/")
+            break
 while True:
     disk = shutil.disk_usage(".")
     cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count()
@@ -99,7 +189,9 @@ while True:
         processes = largest_processes()
         if processes is not None:
             reading["largest_processes"] = processes
-    reading["next_sample_seconds"] = 10 if tight else 60
+    if reporting:
+        reading.update(report_resources(root_pid, cgroup, started_ns))
+    reading["next_sample_seconds"] = 10 if tight else 30 if reporting else 60
     print("LEAN_RUNNER_RESOURCES " + json.dumps(reading), flush=True)
     time.sleep(reading["next_sample_seconds"])
 PY
