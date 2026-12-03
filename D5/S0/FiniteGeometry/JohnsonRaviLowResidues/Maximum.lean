@@ -4,14 +4,14 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Johnson–Ravi Problem 7.1 for 28 to 81 shifts and residue distances 2 to 15. -/
+   digest: Johnson–Ravi Problem 7.1 for 28 to 81 shifts and residue distances 2 to 17. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.OddUpperBounds
 import D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy
 import D5.S0.FiniteGeometry.JohnsonRaviTransverseCubeFibers
 import Mathlib.FieldTheory.Finiteness
 
-/-! Johnson–Ravi Problem 7.1 for 28 through 81 shifts and residue distances two through fifteen. -/
+/-! Johnson–Ravi Problem 7.1 for 28 through 81 shifts and residue distances two through seventeen. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -149,22 +149,34 @@ private theorem attainment {n s t q : ℕ} (hn : 4 ≤ n) (hs : 28 ≤ s) (hs' :
       omega
     · simpa only [Twenty.loss_compl_general] using hloss
 
-private theorem endpoint27_add_loss_of_le_fifteen {t q : ℕ}
-    (hhi : q ≤ 15) (hq : q = min (t % 81) (81 - t % 81)) :
+private theorem endpoint27_add_residue_loss (t : ℕ) :
+    TwentyFourToTwentySeven.endpoint 27 t + (t % 27) * (27 - t % 27) = 27 * t := by
+  have hr : t % 27 ≤ 27 := (Nat.mod_lt _ (by decide)).le
+  have hrem : (t % 27) ^ 2 + (t % 27) * (27 - t % 27) = 27 * (t % 27) := by
+    rw [Nat.mul_sub, pow_two]
+    have hle := Nat.mul_le_mul_left (t % 27) hr
+    rw [Nat.mul_comm (t % 27) 27] at hle ⊢
+    omega
+  rw [TwentyFourToTwentySeven.endpoint_eq_published _ _ (by decide)]
+  simp only [Nat.sub_self, Nat.zero_mul, Nat.sub_zero]
+  rw [add_assoc, hrem, ← Nat.mul_add, Nat.sub_add_cancel (Nat.mod_le _ _)]
+
+private theorem endpoint27_add_loss_of_le_twentyseven {t q : ℕ}
+    (hhi : q ≤ 27) (hq : q = min (t % 81) (81 - t % 81)) :
     TwentyFourToTwentySeven.endpoint 27 t + q * (27 - q) = 27 * t := by
   have h : ∀ r : Fin 81, let d := min r.val (81 - r.val)
-      d ≤ 15 → (r.val % 27) ^ 2 + d * (27 - d) = 27 * (r.val % 27) := by
+      d ≤ 27 → d * (27 - d) = (r.val % 27) * (27 - r.val % 27) := by
     decide +kernel
   let r : Fin 81 := ⟨t % 81, Nat.mod_lt _ (by decide)⟩
   have h' := h r (by simpa only [r, ← hq] using hhi)
-  have hmod := Nat.mod_mod_of_dvd t (show 27 ∣ 81 by decide)
-  change ((t % 81) % 27) ^ 2 + _ = 27 * ((t % 81) % 27) at h'
-  rw [hmod, ← hq] at h'
-  rw [TwentyFourToTwentySeven.endpoint_eq_published _ _ (by decide)]
-  simp only [Nat.sub_self, Nat.zero_mul, Nat.sub_zero]
-  rw [Nat.mul_sub]
-  have hmul := Nat.mul_le_mul_left 27 (Nat.mod_le t 27)
-  omega
+  change _ = ((t % 81) % 27) * (27 - (t % 81) % 27) at h'
+  rw [Nat.mod_mod_of_dvd t (show 27 ∣ 81 by decide), ← hq] at h'
+  rw [h', endpoint27_add_residue_loss]
+
+private theorem endpoint27_add_loss_of_le_fifteen {t q : ℕ}
+    (hhi : q ≤ 15) (hq : q = min (t % 81) (81 - t % 81)) :
+    TwentyFourToTwentySeven.endpoint 27 t + q * (27 - q) = 27 * t :=
+  endpoint27_add_loss_of_le_twentyseven (by omega) hq
 
 private theorem endpoint27_add_loss {t q : ℕ}
     (hhi : q ≤ 6) (hq : q = min (t % 81) (81 - t % 81)) :
@@ -229,18 +241,28 @@ private theorem exists_four_linearlyIndependent_of_card_gt_27 {n : ℕ} (L : Fin
     exact (a (e i)).property
   · exact hli.comp e he
 
-/-- Low-loss shifts stabilize the rounded set. Their correction is bounded by the
-ordered pairs in each edit set, with the extra loss weighted by the number of low shifts. -/
-private theorem loss_add_sq_ge_of_rounding {G : Type*} [AddCommGroup G] [Finite G]
+private theorem sum_shiftCount_le_card_sq {G : Type*} [AddCommGroup G] [Finite G]
+    [DecidableEq G] (L E : Finset G) :
+    (∑ a ∈ L, shiftCount E a) ≤ E.card ^ 2 := by
+  let := Fintype.ofFinite G
+  calc
+    _ ≤ ∑ a ∈ univ, shiftCount E a :=
+      sum_le_sum_of_subset_of_nonneg (subset_univ L) fun _ _ _ => Nat.zero_le _
+    _ = _ := by rw [← shiftTripleCount_eq_sum_shiftCount, shiftTripleCount_univ]
+
+/-- Low-loss shifts stabilize the rounded set. A bound on the sum of both edit
+overlaps gives a bound on the loss over all selected shifts. -/
+private theorem loss_add_sq_ge_of_edit_overlaps {G : Type*} [AddCommGroup G] [Finite G]
     [DecidableEq G] (A B C : Finset G) (H : AddSubgroup G) (q w : ℕ)
     (hperiod : ∀ h ∈ H, ∀ x, h + x ∈ C ↔ x ∈ C)
     (hsize : (q - 1) + (B ∆ C).card < Nat.card H)
     (hweight : (B \ C).card + (C \ B).card = q + w)
-    (hsq : (B \ C).card ^ 2 + (C \ B).card ^ 2 ≤
+    (hoverlap : (∑ a ∈ A.filter (fun a => B.card - shiftCount B a < q),
+        (shiftCount (B \ C) a + shiftCount (C \ B) a)) ≤
       q ^ 2 + (A.filter fun a => B.card - shiftCount B a < q).card * w) :
     q * A.card ≤ (∑ a ∈ A, (B.card - shiftCount B a)) + q ^ 2 := by
   classical
-  letI := Fintype.ofFinite G
+  let := Fintype.ofFinite G
   let loss (a : G) := B.card - shiftCount B a
   let L := A.filter fun a => loss a < q
   let X := B \ C
@@ -265,19 +287,22 @@ private theorem loss_add_sq_ge_of_rounding {G : Type*} [AddCommGroup G] [Finite 
   rw [sum_add_distrib, sum_add_distrib, ← sum_filter, ← sum_filter] at hsum
   change (∑ _ ∈ A, q) + (∑ _ ∈ L, w) ≤ (∑ a ∈ A, loss a) + ∑ a ∈ L, overlap a at hsum
   simp only [sum_const, smul_eq_mul] at hsum
-  have hall (E : Finset G) : (∑ a ∈ L, shiftCount E a) ≤ E.card ^ 2 := by
-    calc
-      _ ≤ ∑ a ∈ univ, shiftCount E a :=
-        sum_le_sum_of_subset_of_nonneg (subset_univ L) fun _ _ _ => Nat.zero_le _
-      _ = _ := by rw [← shiftTripleCount_eq_sum_shiftCount, shiftTripleCount_univ]
-  have hoverlap : (∑ a ∈ L, overlap a) ≤ X.card ^ 2 + Y.card ^ 2 := by
-    dsimp only [overlap]
-    rw [sum_add_distrib]
-    exact Nat.add_le_add (hall X) (hall Y)
-  change X.card ^ 2 + Y.card ^ 2 ≤ q ^ 2 + L.card * w at hsq
+  change (∑ a ∈ L, overlap a) ≤ q ^ 2 + L.card * w at hoverlap
   rw [Nat.mul_comm A.card q] at hsum
   change q * A.card ≤ (∑ a ∈ A, loss a) + q ^ 2
   omega
+
+private theorem loss_add_sq_ge_of_rounding {G : Type*} [AddCommGroup G] [Finite G]
+    [DecidableEq G] (A B C : Finset G) (H : AddSubgroup G) (q w : ℕ)
+    (hperiod : ∀ h ∈ H, ∀ x, h + x ∈ C ↔ x ∈ C)
+    (hsize : (q - 1) + (B ∆ C).card < Nat.card H)
+    (hweight : (B \ C).card + (C \ B).card = q + w)
+    (hsq : (B \ C).card ^ 2 + (C \ B).card ^ 2 ≤
+      q ^ 2 + (A.filter fun a => B.card - shiftCount B a < q).card * w) :
+    q * A.card ≤ (∑ a ∈ A, (B.card - shiftCount B a)) + q ^ 2 := by
+  apply loss_add_sq_ge_of_edit_overlaps A B C H q w hperiod hsize hweight
+  rw [sum_add_distrib]
+  exact (Nat.add_le_add (sum_shiftCount_le_card_sq _ _) (sum_shiftCount_le_card_sq _ _)).trans hsq
 
 private theorem loss_add_sq_ge_of_pure_rounding {G : Type*} [AddCommGroup G] [Fintype G]
     [DecidableEq G] (A B C : Finset G) (H : AddSubgroup G) (q : ℕ)
@@ -401,6 +426,103 @@ private theorem mixed_loss_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
   rw [Nat.mul_sub]
   omega
 
+private def editOverlapCap (l z : ℕ) : ℕ :=
+  min (z ^ 2) (l * z - (z % 27) * (27 - z % 27))
+
+private theorem edit_overlap_le {n : ℕ} (L E : Finset (Ambient n)) (hn : 4 ≤ n)
+    (hL : 27 ≤ L.card) (hE : E.card < 3 ^ n) :
+    (∑ a ∈ L, shiftCount E a) ≤ editOverlapCap L.card E.card := by
+  unfold editOverlapCap
+  refine le_min (sum_shiftCount_le_card_sq L E) ?_
+  obtain ⟨S, hSL, hS⟩ := exists_subset_card_eq hL
+  have hcore := upper27 S E hn hE hS
+  rw [shiftTripleCount_eq_sum_shiftCount] at hcore
+  have hrest : (∑ a ∈ L \ S, shiftCount E a) ≤ (L.card - 27) * E.card := by
+    calc
+      _ ≤ ∑ _ ∈ L \ S, E.card := sum_le_sum fun a _ => shiftCount_le_card E a
+      _ = _ := by simp [card_sdiff_of_subset hSL, hS]
+  have htotal := Nat.add_le_add hrest hcore
+  rw [sum_sdiff hSL] at htotal
+  have he := endpoint27_add_residue_loss E.card
+  rw [Nat.sub_mul] at htotal
+  have hmul := Nat.mul_le_mul_right E.card hL
+  omega
+
+private theorem editOverlapCap_add_le {q y l : ℕ} (hlo : 16 ≤ q) (hhi : q ≤ 17)
+    (hy : y ≤ (if q = 16 then 14 else 18)) (hl : 28 ≤ l) :
+    editOverlapCap l (y + q) + editOverlapCap l y ≤ q ^ 2 + l * (2 * y) := by
+  by_cases hlarge : y + q ≤ l
+  · calc
+      _ ≤ (y + q) ^ 2 + y ^ 2 := Nat.add_le_add (min_le_left _ _) (min_le_left _ _)
+      _ = q ^ 2 + (y + q) * (2 * y) := by ring
+      _ ≤ _ := Nat.add_le_add_left (Nat.mul_le_mul_right _ hlarge) _
+  · have h : ∀ (i : Fin 2) (j : Fin 19) (k : Fin 7),
+        let q := i.val + 16
+        let l := k.val + 28
+        j.val ≤ (if q = 16 then 14 else 18) →
+        editOverlapCap l (j.val + q) + editOverlapCap l j.val ≤ q ^ 2 + l * (2 * j.val) := by
+      decide +kernel
+    let i : Fin 2 := ⟨q - 16, by omega⟩
+    let k : Fin 7 := ⟨l - 28, by split at hy <;> omega⟩
+    have hi : i.val + 16 = q := by dsimp [i]; omega
+    have hk : k.val + 28 = l := by dsimp [k]; omega
+    have h' := h i ⟨y, by split at hy <;> omega⟩ k
+    dsimp only at h'
+    rw [hi, hk] at h'
+    exact h' hy
+
+private theorem mixed_loss_of_many_low_sixteen_to_seventeen {n q : ℕ}
+    (A B : Finset (Ambient n)) (hn : 4 ≤ n) (hlo : 16 ≤ q) (hhi : q ≤ 17)
+    (hq : q = min (B.card % 81) (81 - B.card % 81))
+    (hlarge : 27 < (A.filter fun a => B.card - shiftCount B a < q).card) :
+    q * (A.card - q) ≤ ∑ a ∈ A, (B.card - shiftCount B a) := by
+  let L := A.filter fun a => B.card - shiftCount B a < q
+  change 27 < L.card at hlarge
+  obtain ⟨f, hfL, hf⟩ := exists_four_linearlyIndependent_of_card_gt_27 L hlarge
+  have hbudget : (∑ i, (B.card - shiftCount B (f i))) ≤ 4 * (q - 1) := by
+    calc
+      _ ≤ ∑ _ : Fin 4, (q - 1) :=
+        sum_le_sum fun i _ => Nat.le_sub_one_of_lt (mem_filter.mp (hfL i)).2
+      _ = _ := by simp
+  let H := Submodule.span F (Set.range f)
+  let C := majorityRound H B
+  obtain ⟨hH, _, hround⟩ := rankFour_majority_rounding_le_basis_loss B f hf
+  have herr : (B ∆ C).card ≤ 4 * (q - 1) := hround.trans hbudget
+  have hsize : (q - 1) + (B ∆ C).card < Nat.card H.toAddSubgroup := by
+    change _ < Nat.card H
+    change Nat.card H = 81 at hH
+    omega
+  let X := B \ C
+  let Y := C \ B
+  let x := max X.card Y.card
+  let y := min X.card Y.card
+  obtain ⟨hdiff, hx, hy⟩ :=
+    rankFour_majority_rounding_sixteen_to_seventeen B f hf hlo hhi hq hbudget
+  change x - y = q at hdiff
+  change x ≤ _ at hx
+  change y ≤ _ at hy
+  have hxy : x = y + q := by omega
+  have hweight : X.card + Y.card = q + 2 * y := by dsimp [x, y] at hdiff ⊢; omega
+  have hloss := loss_add_sq_ge_of_edit_overlaps A B C H.toAddSubgroup q (2 * y)
+    (majority_stable H B) hsize hweight ?_
+  · rw [pow_two] at hloss
+    rw [Nat.mul_sub]
+    omega
+  · change (∑ a ∈ L, (shiftCount X a + shiftCount Y a)) ≤ _
+    rw [sum_add_distrib]
+    have hpow : 81 ≤ 3 ^ n := Nat.pow_le_pow_right (by decide : 0 < 3) hn
+    have hX : X.card < 3 ^ n := by have := le_max_left X.card Y.card; split at hx <;> omega
+    have hY : Y.card < 3 ^ n := by have := le_max_right X.card Y.card; split at hx <;> omega
+    refine (Nat.add_le_add (edit_overlap_le L X hn hlarge.le hX)
+      (edit_overlap_le L Y hn hlarge.le hY)).trans ?_
+    change _ ≤ q ^ 2 + L.card * (2 * y)
+    have hcap := editOverlapCap_add_le hlo hhi hy hlarge
+    rw [← hxy] at hcap
+    by_cases h : X.card ≤ Y.card
+    · simpa only [x, y, max_eq_right h, min_eq_left h, add_comm] using hcap
+    · have h' : Y.card ≤ X.card := (Nat.lt_of_not_ge h).le
+      simpa only [x, y, max_eq_left h', min_eq_right h'] using hcap
+
 private theorem upper_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
     (hA : 28 ≤ A.card) (hhi : q ≤ 27)
     (hcore : ∀ S : Finset (Ambient n), S.card = 27 →
@@ -472,8 +594,8 @@ private theorem lt_grid_div_three {n s : ℕ} (hsmall : s < 3 ^ n / 3) :
   | zero => simp at hsmall
   | succ n => simpa [pow_succ] using hsmall
 
-private theorem publishedInteger_eq_cast_of_le_fifteen {s t r q : ℕ} (hs : 28 ≤ s)
-    (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hhi : q ≤ 15) :
+private theorem publishedInteger_eq_cast_of_le_twentyseven {s t r q : ℕ} (hs : 28 ≤ s)
+    (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hhi : q ≤ 27) :
     (s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
       (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81)) =
         ((s * t - q * (s - q) : ℕ) : ℤ) := by
@@ -495,6 +617,13 @@ private theorem publishedInteger_eq_cast_of_le_fifteen {s t r q : ℕ} (hs : 28 
     rw [max_eq_right (show (81 : ℤ) - q - 27 ≤ 2 * (81 - q) - 81 by omega),
       max_eq_right (show 0 ≤ (2 : ℤ) * (81 - q) - 81 by omega)]
     ring
+
+private theorem publishedInteger_eq_cast_of_le_fifteen {s t r q : ℕ} (hs : 28 ≤ s)
+    (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hhi : q ≤ 15) :
+    (s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
+      (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81)) =
+        ((s * t - q * (s - q) : ℕ) : ℤ) :=
+  publishedInteger_eq_cast_of_le_twentyseven hs hmod hq (by omega)
 
 private theorem publishedInteger_eq_cast {s t r q : ℕ} (hs : 28 ≤ s)
     (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hhi : q ≤ 6) :
@@ -617,7 +746,57 @@ theorem problem_7_1_thirteen_to_fifteen {n s t m r : ℕ}
   have hmax := greatest_ordered_triple_count_thirteen_to_fifteen hs hs'
     (lt_grid_div_three hsmall) ht (by rwa [hmod]) (by rwa [hmod])
   rw [hmod] at hmax
-  rw [publishedInteger_eq_cast_of_le_fifteen hs hmod rfl hhi]
+  rw [publishedInteger_eq_cast_of_le_fifteen hs hmod rfl (by omega)]
+  constructor
+  · obtain ⟨A, B, hA, hB, hcount⟩ := hmax.1
+    exact ⟨A, B, hA, hB, congrArg (fun k : ℕ => (k : ℤ)) hcount⟩
+  · rintro k ⟨A, B, hA, hB, rfl⟩
+    exact_mod_cast hmax.2 ⟨A, B, hA, hB, rfl⟩
+
+/-- The greatest count of ordered triples satisfying the additive relation
+for residue distances sixteen and seventeen modulo 81. -/
+theorem greatest_ordered_triple_count_sixteen_to_seventeen {n s t : ℕ}
+    (hs : 28 ≤ s) (hs' : s ≤ 81) (hsmall : s < 3 ^ (n - 1))
+    (ht : t < 3 ^ n)
+    (hlo : 16 ≤ min (t % 81) (81 - t % 81))
+    (hhi : min (t % 81) (81 - t % 81) ≤ 17) :
+    IsGreatest
+      {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
+        ((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card = k}
+      (s * t - min (t % 81) (81 - t % 81) * (s - min (t % 81) (81 - t % 81))) := by
+  have hn : 4 ≤ n := by
+    by_contra! h
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < 3) (show n - 1 ≤ 3 by omega)
+    omega
+  constructor
+  · exact attainment hn hs hs' ht (by omega) rfl
+  · rintro k ⟨A, B, hA, hB, rfl⟩
+    change shiftTripleCount A B ≤ _
+    subst s
+    subst t
+    have he := endpoint27_add_loss_of_le_twentyseven (t := B.card) (by omega) rfl
+    exact upper_of_many_low A B hs (by omega)
+      (fun S hS => loss_at_least_on_27_of_endpoint B S hn ht hS he)
+      (mixed_loss_of_many_low_sixteen_to_seventeen A B hn hlo hhi rfl)
+
+/-- The signed expression in Problem 7.1 on the 81-point slice
+at residue distances sixteen and seventeen. -/
+theorem problem_7_1_sixteen_to_seventeen {n s t m r : ℕ}
+    (hs : 28 ≤ s) (hs' : s ≤ 81) (hsmall : s < 3 ^ n / 3)
+    (ht : t < 3 ^ n)
+    (htr : t = m * 81 + r)
+    (hlo : 16 ≤ min r (81 - r)) (hhi : min r (81 - r) ≤ 17) :
+    IsGreatest
+      {k : ℤ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
+        (((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = k}
+      ((s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
+        (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81))) := by
+  have hr81 : r < 81 := by omega
+  have hmod : t % 81 = r := by omega
+  have hmax := greatest_ordered_triple_count_sixteen_to_seventeen hs hs'
+    (lt_grid_div_three hsmall) ht (by rwa [hmod]) (by rwa [hmod])
+  rw [hmod] at hmax
+  rw [publishedInteger_eq_cast_of_le_twentyseven hs hmod rfl (by omega)]
   constructor
   · obtain ⟨A, B, hA, hB, hcount⟩ := hmax.1
     exact ⟨A, B, hA, hB, congrArg (fun k : ℕ => (k : ℤ)) hcount⟩

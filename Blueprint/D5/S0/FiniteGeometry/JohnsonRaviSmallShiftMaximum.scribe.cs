@@ -68,10 +68,11 @@ internal sealed class JohnsonRaviSmallShiftMaximumDocument : IScribeDocumentDefi
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.problem_7_1_24_to_27"),
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1"),
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_seven_to_twelve"),
-                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_thirteen_to_fifteen")])),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_thirteen_to_fifteen"),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_sixteen_to_seventeen")])),
             Paragraph(DefinitionDsl.Text(
-                "The signed endpoint at residue distances thirteen through fifteen modulo 81 gives the published "
-                + "maximum for 28≤s≤81, s<3^n/3 and t<3^n. Its Euclidean remainder conditions imply t≥13.")),
+                "The signed endpoint at residue distances sixteen and seventeen modulo 81 gives the published "
+                + "maximum for 28≤s≤81, s<3^n/3 and t<3^n. Its Euclidean remainder conditions imply t≥16.")),
             Shared("johnson-ravi-assemble-product-fibers", "assembleProductFibers",
                 "Assembling prescribed fibers", AssemblyFormula(),
                 "Let M, P and C be additive commutative groups, with M finite and equality on P "

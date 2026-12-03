@@ -23,7 +23,11 @@ internal sealed class JohnsonRaviTwentyFourToTwentySevenFiberOccupancyDocument :
             Claim("rankFour_majority_rounding_edit_cap", "Majority edit sizes at residue distances thirteen through fifteen",
                 "Let q be the distance of |B| from a multiple of 81, with 13≤q≤15. If the four independent shifts have total directional loss at most 4(q−1), each of the two edit sets from majority rounding has size at most 21, 24 or 28 at q=13, q=14 or q=15, respectively. "
                 + "The total edit count is at most 56. In each fiber only one edit sign occurs, and its size is the minority occupancy. The rank-four profile is subadditive for arguments whose sum is at most 56. Summing separately by sign therefore bounds the sum of the two global profile values by the loss budget. "
-                + "If x≥y are the two edit counts, the divisibility of the rounded size by 81 and the total edit bound give x=y+q. A finite kernel check of the total and profile bounds for these sizes gives the three bounds on x."))));
+                + "If x≥y are the two edit counts, the divisibility of the rounded size by 81 and the total edit bound give x=y+q. A finite kernel check of the total and profile bounds for these sizes gives the three bounds on x."),
+            Claim("rankFour_majority_rounding_sixteen_to_seventeen", "Majority edit sizes at residue distances sixteen and seventeen",
+                "Let q be the distance of |B| from a multiple of 81, with q in {16,17}. Suppose four independent shifts have total directional loss at most 4(q−1), and let x and y be the larger and smaller sizes of the two edit sets from majority rounding on cosets of their span. Then x−y=q, with x≤30 and y≤14 at q=16, and x≤35 and y≤18 at q=17. "
+                + "Use the minimum sum of original profile values over partitions into minority sizes at most 40. The refined profile agrees with the original through 40 and is subadditive through total 64. Applying it separately to the two signs bounds the sum of the resulting profile values by 4(q−1). The total edit size is at most the same budget. "
+                + "The divisibility of the rounded size by 81 allows differences q and 81−q. The latter could only occur at q=17 with (x,y)=(64,0), but the refined profile at 64 is 65. The remaining budget-compatible pairs have sharp finite caps (30,14) and (35,18)."))));
 
     private static DocumentBlock.Describe Claim(string declaration, string title, string proof) =>
         Describe.Lean(

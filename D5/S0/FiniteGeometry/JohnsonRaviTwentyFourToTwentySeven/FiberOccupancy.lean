@@ -546,46 +546,65 @@ private theorem profileFour_add_le (a b : ℕ) (hab : a + b ≤ 56) :
     decide +kernel
   exact h ⟨a, by omega⟩ ⟨b, by omega⟩ hab
 
-private theorem profileFour_sum_le {ι : Type*} (s : Finset ι) (m : ι → ℕ)
-    (hm : (∑ i ∈ s, m i) ≤ 56) :
-    profileFour (∑ i ∈ s, m i) ≤ ∑ i ∈ s, profileFour (m i) := by
+private theorem occupancyProfile_sum_le {ι : Type*} (s : Finset ι) (m : ι → ℕ)
+    (profile : ℕ → ℕ) {budget : ℕ} (hzero : profile 0 = 0)
+    (hadd : ∀ a b, a + b ≤ budget → profile (a + b) ≤ profile a + profile b)
+    (hm : (∑ i ∈ s, m i) ≤ budget) :
+    profile (∑ i ∈ s, m i) ≤ ∑ i ∈ s, profile (m i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [profileFour]
+  | empty => simp [hzero]
   | @insert a s ha ih =>
       rw [sum_insert ha] at hm ⊢
       rw [sum_insert ha]
       calc
-        _ ≤ profileFour (m a) + profileFour (∑ i ∈ s, m i) :=
-          profileFour_add_le _ _ hm
+        _ ≤ profile (m a) + profile (∑ i ∈ s, m i) := hadd _ _ hm
         _ ≤ _ := Nat.add_le_add_left (ih (by omega)) _
 
-private theorem profileFour_sdiff_le {n : ℕ} (B : Finset (Ambient n)) (f : Fin 4 → Ambient n)
-    (hf : LinearIndependent F f) :
+private theorem profileFour_sum_le {ι : Type*} (s : Finset ι) (m : ι → ℕ)
+    (hm : (∑ i ∈ s, m i) ≤ 56) :
+    profileFour (∑ i ∈ s, m i) ≤ ∑ i ∈ s, profileFour (m i) :=
+  occupancyProfile_sum_le s m profileFour (by decide) profileFour_add_le hm
+
+private theorem occupancyProfile_sdiff_le {n : ℕ} (B : Finset (Ambient n))
+    (f : Fin 4 → Ambient n) (hf : LinearIndependent F f) (profile : ℕ → ℕ) {budget : ℕ}
+    (hzero : profile 0 = 0)
+    (hsum : ∀ {ι : Type} (s : Finset ι) (m : ι → ℕ), (∑ i ∈ s, m i) ≤ budget →
+      profile (∑ i ∈ s, m i) ≤ ∑ i ∈ s, profile (m i))
+    (hminority : ∀ m ≤ 40, profile m ≤ profileFour m) :
     let C := majorityRound (Submodule.span F (Set.range f)) B
-    (B \ C).card + (C \ B).card ≤ 56 →
-    profileFour (B \ C).card + profileFour (C \ B).card ≤
+    (B \ C).card + (C \ B).card ≤ budget →
+    profile (B \ C).card + profile (C \ B).card ≤
       ∑ i, (B.card - shiftCount B (f i)) := by
   intro C hedits
   let H := Submodule.span F (Set.range f)
   let e := (coordinates H).toAddEquiv
   have hX := card_eq_sum_productFibers e (B \ C)
   have hY := card_eq_sum_productFibers e (C \ B)
-  have hprofileX := profileFour_sum_le univ (fun w => (productFiber e (B \ C) w).card)
-    (by rw [← hX]; omega)
-  have hprofileY := profileFour_sum_le univ (fun w => (productFiber e (C \ B) w).card)
-    (by rw [← hY]; omega)
+  have hprofileX := hsum univ (fun w => (productFiber e (B \ C) w).card) (by rw [← hX]; omega)
+  have hprofileY := hsum univ (fun w => (productFiber e (C \ B) w).card) (by rw [← hY]; omega)
   rw [hX, hY]
   refine (Nat.add_le_add hprofileX hprofileY).trans ?_
   rw [← sum_add_distrib]
   refine (sum_le_sum fun w _ => ?_).trans_eq (sum_fiberBasisLoss B f)
   obtain ⟨D, hcard, hcompl, hloss⟩ := spanFiber_transport B f hf w
-  have h := profile_minority_le _ coordinateBasisLoss_four D
+  have hhalf : 2 * minority D ≤ 81 := by simpa using minority_le_half D
+  have h := (hminority (minority D) (by omega)).trans
+    (profile_minority_le _ coordinateBasisLoss_four D)
   rw [minority, ← card_compl, hcard, hcompl, hloss] at h
   dsimp only [e, H, C]
   rcases majority_sdiff_fibers B f w with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-  · simpa only [h₁, h₂, show profileFour 0 = 0 by decide, add_zero] using h
-  · simpa only [h₁, h₂, show profileFour 0 = 0 by decide, zero_add] using h
+  · simpa only [h₁, h₂, hzero, add_zero] using h
+  · simpa only [h₁, h₂, hzero, zero_add] using h
+
+private theorem profileFour_sdiff_le {n : ℕ} (B : Finset (Ambient n)) (f : Fin 4 → Ambient n)
+    (hf : LinearIndependent F f) :
+    let C := majorityRound (Submodule.span F (Set.range f)) B
+    (B \ C).card + (C \ B).card ≤ 56 →
+    profileFour (B \ C).card + profileFour (C \ B).card ≤
+      ∑ i, (B.card - shiftCount B (f i)) :=
+  occupancyProfile_sdiff_le B f hf profileFour (by decide) profileFour_sum_le
+    (fun _ _ => le_rfl)
 
 private theorem rankFour_rounded_card {n : ℕ} (B : Finset (Ambient n)) (f : Fin 4 → Ambient n)
     (hf : LinearIndependent F f) :
@@ -721,5 +740,94 @@ theorem rankFour_majority_rounding_edit_cap {n : ℕ} (B : Finset (Ambient n))
     rw [max_eq_right (by omega), hdiff]
     rw [hdiff, add_comm] at herr hprofile
     exact profileFour_edit_cap hlo hhi herr hprofile
+
+/-- The subadditive closure of the minority profile on totals through 64.
+Each part of a partition is the minority occupancy of a single coset and is at most 40. -/
+private def refinedMinorityProfile (m : ℕ) : ℕ :=
+  (#[0, 4, 7, 9, 12, 14, 15, 17, 18, 18, 21, 23, 24, 26, 27, 27, 28, 28, 27, 29,
+    30, 30, 31, 31, 30, 30, 29, 27, 30, 32, 33, 35, 36, 36, 37, 37, 36, 38, 39, 39,
+    40, 44, 47, 49, 52, 54, 55, 57, 57, 58, 58, 57, 57, 56, 54, 57, 59, 60, 62, 63,
+    63, 64, 64, 63, 65] : Array ℕ).getD m 0
+
+private theorem refinedMinorityProfile_eq (m : ℕ) (hm : m ≤ 40) :
+    refinedMinorityProfile m = profileFour m := by
+  have h : ∀ i : Fin 41, refinedMinorityProfile i.val = profileFour i.val := by decide +kernel
+  exact h ⟨m, by omega⟩
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 0 in
+-- Kernel reduction enumerates the 65-by-65 table of bounded arguments.
+private theorem refinedMinorityProfile_add_le (a b : ℕ) (hab : a + b ≤ 64) :
+    refinedMinorityProfile (a + b) ≤ refinedMinorityProfile a + refinedMinorityProfile b := by
+  have h : ∀ i j : Fin 65, i.val + j.val ≤ 64 →
+      refinedMinorityProfile (i.val + j.val) ≤
+        refinedMinorityProfile i.val + refinedMinorityProfile j.val := by
+    decide +kernel
+  exact h ⟨a, by omega⟩ ⟨b, by omega⟩ hab
+
+private theorem refinedMinorityProfile_edit_caps {q y : ℕ} (hlo : 16 ≤ q) (hhi : q ≤ 17)
+    (hedits : y + q + y ≤ 4 * (q - 1))
+    (hprofile : refinedMinorityProfile (y + q) + refinedMinorityProfile y ≤ 4 * (q - 1)) :
+    y + q ≤ (if q = 16 then 30 else 35) ∧ y ≤ (if q = 16 then 14 else 18) := by
+  have h : ∀ (i : Fin 2) (j : Fin 25),
+      let q := i.val + 16
+      (j.val + q + j.val ≤ 4 * (q - 1) ∧
+        refinedMinorityProfile (j.val + q) + refinedMinorityProfile j.val ≤ 4 * (q - 1)) ↔
+        (j.val + q ≤ (if q = 16 then 30 else 35) ∧ j.val ≤ (if q = 16 then 14 else 18) ∧
+          ¬ (q = 17 ∧ j.val = 17)) := by
+    decide +kernel
+  let i : Fin 2 := ⟨q - 16, by omega⟩
+  have hi : i.val + 16 = q := by dsimp [i]; omega
+  have h' := h i ⟨y, by omega⟩
+  dsimp only at h'
+  rw [hi] at h'
+  have hcap := h'.mp ⟨hedits, hprofile⟩
+  exact ⟨hcap.1, hcap.2.1⟩
+
+/-- At residue distances 16 and 17, the larger majority edit count exceeds the smaller
+by the residue distance. The two counts are bounded respectively by (30, 14) and (35, 18). -/
+theorem rankFour_majority_rounding_sixteen_to_seventeen {n : ℕ} (B : Finset (Ambient n))
+    (f : Fin 4 → Ambient n) (hf : LinearIndependent F f) {q : ℕ}
+    (hlo : 16 ≤ q) (hhi : q ≤ 17) (hq : q = min (B.card % 81) (81 - B.card % 81))
+    (hcost : (∑ i, (B.card - shiftCount B (f i))) ≤ 4 * (q - 1)) :
+    let C := majorityRound (Submodule.span F (Set.range f)) B
+    let x := max (B \ C).card (C \ B).card
+    let y := min (B \ C).card (C \ B).card
+    x - y = q ∧ x ≤ (if q = 16 then 30 else 35) ∧ y ≤ (if q = 16 then 14 else 18) := by
+  intro C x y
+  obtain ⟨_, hdiv, hround⟩ := rankFour_majority_rounding_le_basis_loss B f hf
+  have hmod : C.card % 81 = 0 := Nat.mod_eq_zero_of_dvd hdiv
+  have herr : (B ∆ C).card ≤ 4 * (q - 1) := hround.trans hcost
+  have hdisj : Disjoint (B \ C) (C \ B) :=
+    disjoint_left.mpr fun _ hx hy => (mem_sdiff.mp hx).2 (mem_sdiff.mp hy).1
+  rw [Finset.symmDiff_def, card_union_of_disjoint hdisj] at herr
+  have hedits : (B \ C).card + (C \ B).card ≤ 64 := by omega
+  have hprofile := (occupancyProfile_sdiff_le B f hf refinedMinorityProfile (by decide)
+    (fun s m => occupancyProfile_sum_le s m refinedMinorityProfile (by decide)
+      refinedMinorityProfile_add_le)
+    (fun m hm => (refinedMinorityProfile_eq m hm).le) hedits).trans hcost
+  have hX := card_sdiff_add_card_inter B C
+  have hY := card_sdiff_add_card_inter C B
+  rw [inter_comm C B] at hY
+  have hsum : x + y = (B \ C).card + (C \ B).card := by dsimp [x, y]; omega
+  have hcostXY : refinedMinorityProfile x + refinedMinorityProfile y ≤ 4 * (q - 1) := by
+    dsimp only [x, y]
+    by_cases h : (B \ C).card ≤ (C \ B).card
+    · simpa only [max_eq_right h, min_eq_left h, add_comm] using hprofile
+    · simpa only [max_eq_left (Nat.le_of_lt (Nat.lt_of_not_ge h)),
+        min_eq_right (Nat.le_of_lt (Nat.lt_of_not_ge h))] using hprofile
+  have hres : B.card % 81 = q ∨ B.card % 81 = 81 - q := by omega
+  have hdiff : x = y + q ∨ x = y + (81 - q) := by
+    dsimp only [x, y]
+    omega
+  have hexact : x = y + q := by
+    rcases hdiff with h | h
+    · exact h
+    · have hx : x = 64 := by omega
+      rw [hx, show refinedMinorityProfile 64 = 65 by decide +kernel] at hcostXY
+      omega
+  have hcaps := refinedMinorityProfile_edit_caps hlo hhi
+    (y := y) (by omega) (by rwa [← hexact])
+  exact ⟨by omega, by simpa only [hexact] using hcaps.1, hcaps.2⟩
 
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.TwentyFourToTwentySeven
