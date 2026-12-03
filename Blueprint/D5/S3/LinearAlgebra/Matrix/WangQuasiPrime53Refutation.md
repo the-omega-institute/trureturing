@@ -6,7 +6,7 @@ A rank-one matrix refutes Wang's orthogonal quasi-prime decomposition over the r
 
 **Definition 1.1 (Rectangular identities).**
 
-$$\operatorname{paddedIdentity}\left(K, m, n\right) = \operatorname{rectangularKroneckerDelta}\left(m, n\right)$$
+$$\forall K \in \operatorname{Type},\; \left(\operatorname{Zero}\left(K\right) \land \operatorname{One}\left(K\right)\right) \Rightarrow \left(\forall m \in \mathbb{N},\; \forall n \in \mathbb{N},\; \operatorname{paddedIdentity}\left(K, m, n\right) = \operatorname{rectangularKroneckerDelta}\left(K, m, n\right)\right)$$
 
 *Formalization.* `D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.paddedIdentity` (`✓ std3`).
 
@@ -18,7 +18,7 @@ The m by n matrix has entry one at equal row and column indices and zero elsewhe
 
 **Definition 1.2 (Left inverse).**
 
-$$\operatorname{HasLeftInverse}\left(A\right) \Leftrightarrow \left(m \le n \land \left(\exists B \in \operatorname{Mat}\left(K, m, m\right),\; B \cdot A = \operatorname{paddedIdentity}\left(K, m, n\right)\right)\right)$$
+$$\forall K \in \operatorname{Type},\; \operatorname{Field}\left(K\right) \Rightarrow \left(\forall m \in \mathbb{N},\; \forall n \in \mathbb{N},\; \forall A \in \operatorname{Mat}\left(K, m, n\right),\; \operatorname{HasLeftInverse}\left(A\right) \Leftrightarrow \left(m \le n \land \left(\exists B \in \operatorname{Mat}\left(K, m, m\right),\; B \cdot A = \operatorname{paddedIdentity}\left(K, m, n\right)\right)\right)\right)$$
 
 *Formalization.* `D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.HasLeftInverse` (`✓ std3`).
 
@@ -30,7 +30,7 @@ For A of size m by n require m ≤ n and an m by m matrix B with BA = [I_m | 0].
 
 **Definition 1.3 (Right inverse).**
 
-$$\operatorname{HasRightInverse}\left(A\right) \Leftrightarrow \left(n \le m \land \left(\exists C \in \operatorname{Mat}\left(K, n, n\right),\; A \cdot C = \operatorname{paddedIdentity}\left(K, m, n\right)\right)\right)$$
+$$\forall K \in \operatorname{Type},\; \operatorname{Field}\left(K\right) \Rightarrow \left(\forall m \in \mathbb{N},\; \forall n \in \mathbb{N},\; \forall A \in \operatorname{Mat}\left(K, m, n\right),\; \operatorname{HasRightInverse}\left(A\right) \Leftrightarrow \left(n \le m \land \left(\exists C \in \operatorname{Mat}\left(K, n, n\right),\; A \cdot C = \operatorname{paddedIdentity}\left(K, m, n\right)\right)\right)\right)$$
 
 *Formalization.* `D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.HasRightInverse` (`✓ std3`).
 
@@ -42,7 +42,7 @@ For A of size m by n require n ≤ m and an n by n matrix C with AC = [I_n; 0].
 
 **Definition 1.4 (Quasi-invertibility).**
 
-$$\operatorname{QuasiInvertible}\left(A\right) \Leftrightarrow \left(\left(\operatorname{HasLeftInverse}\left(A\right) \land \neg (\operatorname{HasRightInverse}\left(A\right))\right) \lor \left(\operatorname{HasRightInverse}\left(A\right) \land \neg (\operatorname{HasLeftInverse}\left(A\right))\right)\right)$$
+$$\forall K \in \operatorname{Type},\; \operatorname{Field}\left(K\right) \Rightarrow \left(\forall m \in \mathbb{N},\; \forall n \in \mathbb{N},\; \forall A \in \operatorname{Mat}\left(K, m, n\right),\; \operatorname{QuasiInvertible}\left(A\right) \Leftrightarrow \left(\left(\operatorname{HasLeftInverse}\left(A\right) \land \neg (\operatorname{HasRightInverse}\left(A\right))\right) \lor \left(\operatorname{HasRightInverse}\left(A\right) \land \neg (\operatorname{HasLeftInverse}\left(A\right))\right)\right)\right)$$
 
 *Formalization.* `D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.QuasiInvertible` (`✓ std3`).
 
@@ -54,7 +54,7 @@ Exactly one of the two inverse conditions holds.
 
 **Definition 1.5 (Semi-primality).**
 
-$$\operatorname{SemiPrime}\left(m, n\right) \Leftrightarrow \operatorname{Prime}\left(\operatorname{min}\left(m, n\right)\right)$$
+$$\forall m \in \mathbb{N},\; \forall n \in \mathbb{N},\; \operatorname{SemiPrime}\left(m, n\right) \Leftrightarrow \operatorname{Prime}\left(\operatorname{min}\left(m, n\right)\right)$$
 
 *Formalization.* `D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.SemiPrime` (`✓ std3`).
 
@@ -66,7 +66,7 @@ The smaller of the row and column counts is prime.
 
 **Definition 1.6 (Quasi-primality).**
 
-$$\operatorname{QuasiPrime}\left(A\right) \Leftrightarrow \left(\exists k \in \mathbb{N},\; \exists X \in \operatorname{Mat}\left(K, m, k\right),\; \exists Y \in \operatorname{Mat}\left(K, k, n\right),\; \operatorname{SemiPrime}\left(m, k\right) \land \left(\operatorname{QuasiInvertible}\left(X\right) \land \left(\operatorname{SemiPrime}\left(k, n\right) \land \left(\operatorname{QuasiInvertible}\left(Y\right) \land A = X \cdot Y\right)\right)\right)\right)$$
+$$\forall K \in \operatorname{Type},\; \operatorname{Field}\left(K\right) \Rightarrow \left(\forall m \in \mathbb{N},\; \forall n \in \mathbb{N},\; \forall A \in \operatorname{Mat}\left(K, m, n\right),\; \operatorname{QuasiPrime}\left(A\right) \Leftrightarrow \left(\exists k \in \mathbb{N},\; \exists X \in \operatorname{Mat}\left(K, m, k\right),\; \exists Y \in \operatorname{Mat}\left(K, k, n\right),\; \operatorname{SemiPrime}\left(m, k\right) \land \left(\operatorname{QuasiInvertible}\left(X\right) \land \left(\operatorname{SemiPrime}\left(k, n\right) \land \left(\operatorname{QuasiInvertible}\left(Y\right) \land A = X \cdot Y\right)\right)\right)\right)\right)$$
 
 *Formalization.* `D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.QuasiPrime` (`✓ std3`).
 
@@ -78,7 +78,7 @@ An m by n matrix A is a product XY through some inner dimension k. The m by k ma
 
 **Definition 1.7 (Orthogonality).**
 
-$$\operatorname{Orthogonal}\left(A, B\right) \Leftrightarrow \left(A \cdot \operatorname{adjoint}\left(B\right) = 0 \land \operatorname{adjoint}\left(A\right) \cdot B = 0\right)$$
+$$\forall K \in \operatorname{Type},\; \left(\operatorname{Field}\left(K\right) \land \operatorname{Star}\left(K\right)\right) \Rightarrow \left(\forall n \in \mathbb{N},\; \forall A \in \operatorname{Mat}\left(K, n, n\right),\; \forall B \in \operatorname{Mat}\left(K, n, n\right),\; \operatorname{Orthogonal}\left(A, B\right) \Leftrightarrow \left(A \cdot \operatorname{adjoint}\left(B\right) = 0 \land \operatorname{adjoint}\left(A\right) \cdot B = 0\right)\right)$$
 
 *Formalization.* `D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.Orthogonal` (`✓ std3`).
 
@@ -90,7 +90,7 @@ For square A and B the two requirements are AB* = 0 and A*B = 0. The star denote
 
 **Definition 1.8 (Conjecture 5.3 over a scalar field).**
 
-$$\operatorname{Conjecture53}\left(K\right) \Leftrightarrow \left(\forall n \in \mathbb{N},\; \left(\operatorname{Even}\left(n\right) \land 2 < n\right) \Rightarrow \left(\forall A \in \operatorname{Mat}\left(K, n, n\right),\; \exists X \in \operatorname{Mat}\left(K, n, n\right),\; \exists Y \in \operatorname{Mat}\left(K, n, n\right),\; \operatorname{QuasiPrime}\left(X\right) \land \left(\operatorname{QuasiPrime}\left(Y\right) \land \left(\left(X \cdot \operatorname{adjoint}\left(Y\right) = 0 \land \operatorname{adjoint}\left(X\right) \cdot Y = 0\right) \land A = X + Y\right)\right)\right)\right)$$
+$$\forall K \in \operatorname{Type},\; \left(\operatorname{Field}\left(K\right) \land \operatorname{Star}\left(K\right)\right) \Rightarrow \left(\operatorname{Conjecture53}\left(K\right) \Leftrightarrow \left(\forall n \in \mathbb{N},\; \left(\operatorname{Even}\left(n\right) \land 2 < n\right) \Rightarrow \left(\forall A \in \operatorname{Mat}\left(K, n, n\right),\; \exists X \in \operatorname{Mat}\left(K, n, n\right),\; \exists Y \in \operatorname{Mat}\left(K, n, n\right),\; \operatorname{QuasiPrime}\left(X\right) \land \left(\operatorname{QuasiPrime}\left(Y\right) \land \left(\left(X \cdot \operatorname{adjoint}\left(Y\right) = 0 \land \operatorname{adjoint}\left(X\right) \cdot Y = 0\right) \land A = X + Y\right)\right)\right)\right)\right)$$
 
 *Formalization.* `D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.Conjecture53` (`✓ std3`).
 
@@ -102,7 +102,7 @@ For every even n > 2 and every n by n matrix A, some quasi-prime matrices X and 
 
 **Definition 1.9 (Order-four rank-one witness).**
 
-$$\operatorname{witness}\left(K\right) = \operatorname{diag}\left(1, 0, 0, 0\right)$$
+$$\forall K \in \operatorname{Type},\; \operatorname{Field}\left(K\right) \Rightarrow \operatorname{witness}\left(K\right) = \operatorname{diag}\left(1, 0, 0, 0\right)$$
 
 *Formalization.* `D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.witness` (`✓ std3`).
 
@@ -116,7 +116,7 @@ The only nonzero entry is the leading diagonal entry, which is one.
 
 **Theorem 1.10 (Rank bound for a summand).**
 
-$$\forall A \in \operatorname{Mat}\left(K, 4, 4\right),\; \forall B \in \operatorname{Mat}\left(K, 4, 4\right),\; \operatorname{adjoint}\left(A\right) \cdot B = 0 \Rightarrow \left(\operatorname{witness}\left(K\right) = A + B \Rightarrow \operatorname{rank}\left(A\right) \le 1\right)$$
+$$\forall K \in \operatorname{Type},\; \left(\left(\operatorname{Field}\left(K\right) \land \operatorname{StarRing}\left(K\right)\right) \land \left(\operatorname{PartialOrder}\left(K\right) \land \operatorname{StarOrderedRing}\left(K\right)\right)\right) \Rightarrow \left(\forall A \in \operatorname{Mat}\left(K, 4, 4\right),\; \forall B \in \operatorname{Mat}\left(K, 4, 4\right),\; \operatorname{adjoint}\left(A\right) \cdot B = 0 \Rightarrow \left(\operatorname{witness}\left(K\right) = A + B \Rightarrow \operatorname{rank}\left(A\right) \le 1\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/Matrix/WangQuasiPrime53Refutation.rank_le_one_of_witness_sum` (`✓ std3`). ∎
 
@@ -126,7 +126,7 @@ $$\forall A \in \operatorname{Mat}\left(K, 4, 4\right),\; \forall B \in \operato
 
 *Commentary.*
 
-Here K is a field with a star ring structure, a partial order, a star ordered ring structure and proper star. If A + B is this witness, every column of B after the first is the negative of the corresponding column of A. When A*B vanishes, its diagonal entries give zero Hermitian squared norm for each such column of A. Then A is an outer product supported in the first column.
+Here K is a field with a star ring structure and a compatible partial order making it a star ordered ring. If A + B is this witness, every column of B after the first is the negative of the corresponding column of A. When A*B vanishes, its diagonal entries give zero Hermitian squared norm for each such column of A. Then A is an outer product supported in the first column.
 
 **Definition 1.11 (The real and complex readings).**
 

@@ -99,8 +99,9 @@ def witness (K : Type*) [Field K] : Mat K 4 4 :=
 /-- If the actual adjoint product vanishes, the sum constraint confines
 the first summand to the first column. -/
 theorem rank_le_one_of_witness_sum {K : Type} [Field K] [StarRing K]
-    [PartialOrder K] [StarOrderedRing K] [IsProperStar K] {A B : Mat K 4 4}
+    [PartialOrder K] [StarOrderedRing K] {A B : Mat K 4 4}
     (horth : Aᴴ * B = 0) (hsum : witness K = A + B) : A.rank ≤ 1 := by
+  letI : IsProperStar K := ⟨fun {_} ha => (mul_eq_zero.mp ha).elim (fun h => star_eq_zero.mp h) id⟩
   have hcols (j : Fin 4) (hj : j ≠ 0) : A.col j = 0 := by
     have hneg : B.col j = -A.col j := by
       funext i
@@ -127,7 +128,7 @@ theorem rank_le_one_of_witness_sum {K : Type} [Field K] [StarRing K]
   exact rank_vecMulVec_le _ _
 
 private theorem witness_not_decomposable {K : Type} [Field K] [StarRing K]
-    [PartialOrder K] [StarOrderedRing K] [IsProperStar K] :
+    [PartialOrder K] [StarOrderedRing K] :
     ¬ ∃ A B : Mat K 4 4, QuasiPrime A ∧ QuasiPrime B ∧ Orthogonal A B ∧
       witness K = A + B := by
   rintro ⟨A, B, hA, _, horth, hsum⟩
@@ -136,7 +137,7 @@ private theorem witness_not_decomposable {K : Type} [Field K] [StarRing K]
   omega
 
 private theorem conjecture53_false {K : Type} [Field K] [StarRing K]
-    [PartialOrder K] [StarOrderedRing K] [IsProperStar K] : ¬ Conjecture53 K := by
+    [PartialOrder K] [StarOrderedRing K] : ¬ Conjecture53 K := by
   intro h
   exact witness_not_decomposable (h 4 ⟨2, by decide⟩ (by decide) (witness K))
 

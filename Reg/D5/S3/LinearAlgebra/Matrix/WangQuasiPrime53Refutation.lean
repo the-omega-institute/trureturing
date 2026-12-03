@@ -42,7 +42,7 @@ private def raised : Realization rankSignature :=
 private abbrev arena : Arena where
   signature := rankSignature
   Law R := ∀ {K : Type} [inst : Field K] [StarRing K] [PartialOrder K]
-    [StarOrderedRing K] [IsProperStar K] {A B : Mat K 4 4},
+    [StarOrderedRing K] {A B : Mat K 4 4},
     Aᴴ * B = 0 → witness K = A + B → R.readout () ⟨K, inst⟩ A ≤ 1
 
 private theorem raised_fails : ¬ arena.Law raised := by
@@ -99,8 +99,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "fn", "arg"]
-      stateBinder := 6
+        "body", "fn", "arg"]
+      stateBinder := 5
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

@@ -16,46 +16,52 @@ internal sealed class WangQuasiPrime53RefutationDocument : IScribeDocumentDefini
     private static readonly Formula Real = Seq(Mathbb, Grp(F.Id("R")));
     private static readonly Formula Complex = Seq(Mathbb, Grp(F.Id("C")));
 
+    private static readonly Formula Field = Call("Field", K);
+    private static readonly Formula FieldWithStar = And(Field, Call("Star", K));
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A rank-one matrix refutes Wang's orthogonal quasi-prime decomposition over the reals and complexes.",
         H("Wang's orthogonal quasi-prime decomposition"),
         Blocks(
             Entry("padded-identity", "paddedIdentity", "Rectangular identities",
-                Equal(Call("paddedIdentity", K, M, N), Call("rectangularKroneckerDelta", M, N)),
+                ForScalars(And(Call("Zero", K), Call("One", K)), ForDimensions(
+                    Equal(Call("paddedIdentity", K, M, N), Call("rectangularKroneckerDelta", K, M, N)))),
                 "The m by n matrix has entry one at equal row and column indices and zero elsewhere. "
                 + "For m ≤ n it is the horizontal block [I_m | 0]. For n ≤ m it is the vertical block [I_n; 0]."),
             Entry("left-inverse", "HasLeftInverse", "Left inverse",
-                LeftInverse(),
+                ForRectangularMatrices(LeftInverse()),
                 "For A of size m by n require m ≤ n and an m by m matrix B with BA = [I_m | 0]."),
             Entry("right-inverse", "HasRightInverse", "Right inverse",
-                RightInverse(),
+                ForRectangularMatrices(RightInverse()),
                 "For A of size m by n require n ≤ m and an n by n matrix C with AC = [I_n; 0]."),
             Entry("quasi-invertible", "QuasiInvertible", "Quasi-invertibility",
-                QuasiInvertible(),
+                ForRectangularMatrices(QuasiInvertible()),
                 "Exactly one of the two inverse conditions holds."),
             Entry("semi-prime", "SemiPrime", "Semi-primality",
-                Logic(Call("SemiPrime", M, N), FormulaLogicOperator.Iff, Call("Prime", Call("min", M, N))),
+                ForDimensions(Logic(Call("SemiPrime", M, N), FormulaLogicOperator.Iff,
+                    Call("Prime", Call("min", M, N)))),
                 "The smaller of the row and column counts is prime."),
             Entry("quasi-prime", "QuasiPrime", "Quasi-primality",
-                QuasiPrime(),
+                ForRectangularMatrices(QuasiPrime()),
                 "An m by n matrix A is a product XY through some inner dimension k. "
                 + "The m by k matrix X and the k by n matrix Y are each semi-prime and quasi-invertible."),
             Entry("orthogonal", "Orthogonal", "Orthogonality",
-                Logic(Call("Orthogonal", A, B), FormulaLogicOperator.Iff, Orthogonality(A, B)),
+                ForScalars(FieldWithStar, Bind(FormulaQuantifier.ForAll, "n", Naturals,
+                    ForSquarePair(N, Logic(Call("Orthogonal", A, B), FormulaLogicOperator.Iff, Orthogonality(A, B))))),
                 "For square A and B the two requirements are AB* = 0 and A*B = 0. "
                 + "The star denotes transpose over the reals and conjugate transpose over the complexes."),
             Entry("conjecture", "Conjecture53", "Conjecture 5.3 over a scalar field",
-                Logic(Call("Conjecture53", K), FormulaLogicOperator.Iff, Conjecture()),
+                ForScalars(FieldWithStar, Logic(Call("Conjecture53", K), FormulaLogicOperator.Iff, Conjecture())),
                 "For every even n > 2 and every n by n matrix A, some quasi-prime matrices X and Y "
                 + "are orthogonal and A = X + Y."),
             Entry("witness", "witness", "Order-four rank-one witness",
-                Equal(Call("witness", K), Call("diag", D(1), D(0), D(0), D(0))),
+                ForScalars(Field, Equal(Call("witness", K), Call("diag", D(1), D(0), D(0), D(0)))),
                 "The only nonzero entry is the leading diagonal entry, which is one.",
                 provenance: AssessedProvenance.FromRepo(Source)),
             Entry("rank-obstruction", "rank_le_one_of_witness_sum", "Rank bound for a summand",
                 RankObstruction(),
-                "Here K is a field with a star ring structure, a partial order, a star ordered ring structure "
-                + "and proper star. If A + B is this witness, every column of B after the first is the negative of the "
+                "Here K is a field with a star ring structure and a compatible partial order making it a star ordered ring. "
+                + "If A + B is this witness, every column of B after the first is the negative of the "
                 + "corresponding column of A. When A*B vanishes, its diagonal entries give zero Hermitian "
                 + "squared norm for each such column of A. Then A is an outer product supported in the first column.",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
@@ -119,11 +125,27 @@ internal sealed class WangQuasiPrime53RefutationDocument : IScribeDocumentDefini
                             And(Call("QuasiPrime", X), And(Call("QuasiPrime", Y),
                                 And(Orthogonality(X, Y), Equal(A, Add(X, Y))))))))));
 
-    private static Formula RankObstruction() =>
-        Bind(FormulaQuantifier.ForAll, "A", Mat(D(4), D(4)),
-            Bind(FormulaQuantifier.ForAll, "B", Mat(D(4), D(4)),
-                Imp(Equal(Multiply(Call("adjoint", A), B), D(0)),
-                    Imp(Equal(Call("witness", K), Add(A, B)), LeqRel(Call("rank", A), D(1))))));
+    private static Formula RankObstruction()
+    {
+        Formula structure = And(And(Field, Call("StarRing", K)),
+            And(Call("PartialOrder", K), Call("StarOrderedRing", K)));
+        return ForScalars(structure, ForSquarePair(D(4),
+            Imp(Equal(Multiply(Call("adjoint", A), B), D(0)),
+                Imp(Equal(Call("witness", K), Add(A, B)), LeqRel(Call("rank", A), D(1))))));
+    }
+
+    private static Formula ForScalars(Formula structure, Formula body) =>
+        Bind(FormulaQuantifier.ForAll, "K", Call("Type"), Imp(structure, body));
+
+    private static Formula ForDimensions(Formula body) =>
+        Bind(FormulaQuantifier.ForAll, "m", Naturals, Bind(FormulaQuantifier.ForAll, "n", Naturals, body));
+
+    private static Formula ForRectangularMatrices(Formula body) =>
+        ForScalars(Field, ForDimensions(Bind(FormulaQuantifier.ForAll, "A", Mat(M, N), body)));
+
+    private static Formula ForSquarePair(Formula size, Formula body) =>
+        Bind(FormulaQuantifier.ForAll, "A", Mat(size, size),
+            Bind(FormulaQuantifier.ForAll, "B", Mat(size, size), body));
 
     private static Formula Claim() => Or(Call("Conjecture53", Real), Call("Conjecture53", Complex));
     private static Formula Mat(Formula m, Formula n) => Call("Mat", K, m, n);
