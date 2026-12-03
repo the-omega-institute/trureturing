@@ -68,12 +68,6 @@ private theorem certificate {n : ℕ} (p : Fin n → ℝ) (r : Fin n → Ray)
   dsimp only [ex,ey,eu,ev] at eq
   linarith only [hx,hy,hu,hv,eq]
 
-private theorem upper {n : ℕ} (p : Fin n → ℝ) (r : Fin n → Ray)
-    (pos : ∀ i,0 ≤ p i) (mass : ∑ i,p i=1) {g : ℝ} (bound : guarantee p r g) : g ≤ 4/25 := by
-  have c := certificate p r mass bound
-  have hn : 0 ≤ ∑ i,p i*((r i).a^2-1/5)^2 := Finset.sum_nonneg fun i _ => mul_nonneg (pos i) (sq_nonneg _)
-  linarith
-
 private theorem forced_latitude {n : ℕ} (p : Fin n → ℝ) (r : Fin n → Ray)
     (pos : ∀ i,0 < p i) (mass : ∑ i,p i=1) (bound : guarantee p r (4/25)) :
     ∀ i,(r i).a^2=1/5 := by
@@ -306,6 +300,48 @@ private theorem optimal_count {n : ℕ} (p : Fin n → ℝ) (r : Fin n → Ray)
   obtain ⟨lat,mom⟩ := (optimal_menu p r pos mass).mp opt
   exact fiveNecessary p _ mass (fun i => angle_unit (r i) (lat i)) mom
 
+private theorem positive_count {n : ℕ} (p : Fin n → ℝ) (r : Fin n → Ray)
+    {g : ℝ} (hg : 0 < g) (opt : guarantee p r g) :
+    4 ≤ Fintype.card {i // 0 < p i} := by
+  classical
+  let mkH (v : Fin 4 → ℝ) : Contrast := ⟨v 0,v 1,v 2,v 3⟩
+  let L : (Fin 4 → ℝ) →ₗ[ℝ] ({i // 0 < p i} → ℝ) := {
+    toFun := fun v j => intensity (r j.val) (mkH v)
+    map_add' := by intro v w; funext j; simp [intensity,mkH]; ring
+    map_smul' := by intro a v; funext j; simp [intensity,mkH]; ring }
+  have kernel : ∀ v, L v = 0 → v = 0 := by
+    intro v hv
+    have gt (i : Fin n) (hi : 0 < p i) : intensity (r i) (mkH v) = 0 :=
+      congrFun hv ⟨i,hi⟩
+    have total : (∑ i, p i*(intensity (r i) (mkH v))^2) ≤ 0 := by
+      apply Finset.sum_nonpos
+      intro i _
+      by_cases hi : 0 < p i
+      · simp [gt i hi]
+      · exact mul_nonpos_of_nonpos_of_nonneg (le_of_not_gt hi) (sq_nonneg _)
+    have limit := (opt (mkH v)).trans total
+    have zero : frob (mkH v) ≤ 0 := nonpos_of_mul_nonpos_right limit hg
+    dsimp [frob,mkH] at zero
+    have hz (j : Fin 4) : v j ^ 2 = 0 := by
+      fin_cases j
+      all_goals first | change v 0 ^ 2 = 0 | change v 1 ^ 2 = 0 | change v 2 ^ 2 = 0 | change v 3 ^ 2 = 0
+      all_goals linarith only [zero,sq_nonneg (v 0),sq_nonneg (v 1),sq_nonneg (v 2),sq_nonneg (v 3)]
+    exact funext fun j => (pow_eq_zero_iff (by decide : 2 ≠ 0)).mp (hz j)
+  have inj := LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr kernel)
+  have dim := L.finrank_le_finrank_of_injective inj
+  simpa only [Module.finrank_fintype_fun_eq_card,Fintype.card_fin] using dim
+
+private theorem signed_optimal_count {n : ℕ} (p : Fin n → ℝ) (r : Fin n → Ray)
+    (mass : ∑ i, p i = 1) (opt : guarantee p r (4/25)) : 5 ≤ n := by
+  classical
+  by_cases pos : ∀ i, 0 < p i
+  · exact optimal_count p r pos mass opt
+  · obtain ⟨i, hi⟩ := not_forall.mp pos
+    have four := positive_count p r (by norm_num : (0:ℝ) < 4/25) opt
+    have strict := Fintype.card_subtype_lt (p := fun j : Fin n => 0 < p j) hi
+    rw [Fintype.card_fin] at strict
+    omega
+
 open Finset Complex
 open scoped ComplexConjugate
 
@@ -369,7 +405,7 @@ def frameLaw (read : Observation → ℝ) :=
     ∀ g, measuredGain p r g read → g+(∑ i,p i*((r i).a^2-1/5)^2)/4≤4/25) ∧
   (∀ {n : ℕ} (p : Fin n → ℝ) (r : Fin n → Ray), (∀ i,0<p i) → (∑ i,p i)=1 →
     (measuredGain p r (4/25) read ↔ (∀ i,(r i).a^2=1/5) ∧ modes p (fun i => angular (r i)))) ∧
-  (∀ {n : ℕ} (p : Fin n → ℝ) (r : Fin n → Ray), (∀ i,0<p i) → (∑ i,p i)=1 →
+  (∀ {n : ℕ} (p : Fin n → ℝ) (r : Fin n → Ray), (∑ i,p i)=1 →
     measuredGain p r (4/25) read → 5≤n) ∧
   (∃ r : Fin 5 → Ray, measuredGain (fun _ => 1/5) r (4/25) read) ∧
   (∀ (p : Fin 5 → ℝ) (r : Fin 5 → Ray), (∀ i,0<p i) → (∑ i,p i)=1 →
@@ -383,7 +419,7 @@ unique up to a common rotation and permutation. -/
 theorem directional_intensity_frame : frameLaw reading :=
   ⟨fun p r mass _ lower => certificate p r mass lower,
    fun p r pos mass => optimal_menu p r pos mass,
-   fun p r pos mass lower => optimal_count p r pos mass lower,
+   fun p r mass lower => signed_optimal_count p r mass lower,
    pentagon_attains, fun p r pos mass lower => minimal_pentagon_unique p r pos mass lower⟩
 
 end D5.S3.Geometry.UnitQuaternions.DirectionalIntensityFrame
