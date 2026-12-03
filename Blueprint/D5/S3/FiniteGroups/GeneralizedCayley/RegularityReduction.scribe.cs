@@ -44,7 +44,7 @@ internal sealed class RegularityReductionDocument : IScribeDocumentDefinition
                 H("ExternalClassification"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For every natural number b, an exterior selection of degree b exists exactly when every exterior right coset has at least b points outside W and one of the following holds. Either b is even, or there is an exterior selection of one point in each exterior right coset."))),
+                Blocks(Paragraph(Text("For every natural number b, an exterior selection of degree b exists exactly when the natural cardinality (Set.ncard) of every exterior right coset after removing W is at least b and one of the following holds. Either b is even, or there is an exterior selection of one point in each exterior right coset."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("classification-of-external"),
