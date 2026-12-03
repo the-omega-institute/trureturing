@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - scribe-producer-inputs
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'scribe-producer-inputs' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -230,4 +231,67 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  scribe-producer-inputs:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'scribe-producer-inputs' && github.ref == 'refs/heads/integration-ci-scribe-producer-inputs-ae39546b-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/case/host
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/scribe-producer-inputs
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 'ae39546b9c3f212e53017eb53253522f849b1f1b'
+          path: case/host
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: case/host/global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: case/host/Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+          cache: false
+          env: false
+      - name: Prepare verified archives and the two published Evidence blobs
+        working-directory: case
+        run: |
+          cp -R ../controller/.github/fixtures/scribe-producer-inputs/. .
+          git -C host config user.name 'release-replay'
+          git -C host config user.email 'release-replay@users.noreply.github.com'
+          test "$(git hash-object a.result.json)" = "$(jq -r .before business.json)"
+          test "$(git hash-object b.result.json)" = "$(jq -r .after business.json)"
+          version=$(jq -r .version host/Meta/tools-release.json)
+          digest=$(jq -r .sha256 host/Meta/tools-release.json)
+          gh release download "$version" -R the-omega-institute/trureturing-tools -p trureturing-tools.tar.gz -D "$RUNNER_TEMP"
+          echo "$digest  $RUNNER_TEMP/trureturing-tools.tar.gz" | sha256sum --check
+          echo "PROBE_ARCHIVE=$RUNNER_TEMP/trureturing-tools.tar.gz" >> "$GITHUB_ENV"
+          echo "PROBE_RELEASED=$(mise -C host/Meta/local-gate where http:trureturing-scribe-lean-inputs)" >> "$GITHUB_ENV"
+          echo "SCRIBE_DOTNET=$(command -v dotnet)" >> "$GITHUB_ENV"
+      - name: Run the released planner on each actual registration and rollback
+        working-directory: case
+        run: python3 evidence.py
+      - name: Count strict registrations with the published .NET glob matcher
+        working-directory: case
+        run: python3 inventory.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: scribe-producer-inputs
+          path: |
+            case/*.json
+            case/*.stdout
+            case/*.stderr
           if-no-files-found: error
