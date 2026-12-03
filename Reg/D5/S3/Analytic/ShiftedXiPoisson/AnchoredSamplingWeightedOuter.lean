@@ -17,7 +17,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Set
 
 private abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (ℝ × ℝ × ℝ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, ℝ)
     (fun _ => ℝ × (ℝ × ℝ)) (fun _ => ℝ)
 
 private def actual : Realization signature :=
@@ -30,7 +30,7 @@ private def zeroReadout : Realization signature :=
 private def arena : Arena where
   signature := signature
   Law R := ∀ {α β γ : ℝ}, 0 ≤ α → 0 < β → 0 ≤ γ →
-    let cost := R.readout () (α, β, γ)
+    let cost := R.readout () ⟨α, β, γ⟩
     let optimal (t : ℝ) (z : ℝ × ℝ) :=
       z ∈ legalRatios ∧ IsMinOn (fun z => cost (t, z)) legalRatios z
     (∀ t ∈ Ioc (0 : ℝ) 1, ∃ z, optimal t z) ∧
@@ -47,7 +47,7 @@ private theorem one_scale : (1 : ℝ) ∈ Ioc 0 1 := by norm_num
 private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   intro h
   have hLaw := h (α := 0) (β := 1) (γ := 1) (by norm_num) (by norm_num) (by norm_num)
-  have hmin : IsMinOn (fun z => zeroReadout.readout () (0, 1, 1) (1, z))
+  have hmin : IsMinOn (fun z => zeroReadout.readout () ⟨0, 1, 1⟩ (1, z))
       legalRatios interiorDesign := by
     intro z hz
     change (0 : ℝ) ≤ 0
@@ -60,7 +60,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   have h := weighted_outer_endpoint_criterion (α := 0) (β := 1) (γ := 1)
     (by norm_num) (by norm_num) (by norm_num)
   obtain ⟨z, hz, hmin⟩ := h.1 1 one_scale
-  refine ⟨(0, 1, 1), (1, z), (1, interiorDesign), ?_⟩
+  refine ⟨⟨0, 1, 1⟩, (1, z), (1, interiorDesign), ?_⟩
   intro he
   change weightedCost 0 1 1 1 z.1 z.2 =
     weightedCost 0 1 1 1 interiorDesign.1 interiorDesign.2 at he
@@ -98,7 +98,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedOuter
     definition := none
-    coordinates := #[0]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "value"]
       stateBinder := 0

@@ -62,12 +62,15 @@ private theorem weightedCost_eq_row {α β γ t x y : ℝ} (hα : 0 ≤ α) (hβ
         γ * ‖tripleScaledRecovery t x y 1 2‖ := by
   have h := weighted_norm_eq_row (tripleScaledRecovery t x y) (![α, β, γ] : Fin 3 → ℝ) 1
     (tripleScaledRecovery_middle ht hx hxy hy).1
-  rw [tripleScaledRecovery_eq_scaled_inv ht hx hxy hy, Matrix.smul_mul, Matrix.smul_mul,
+  have hscaled : tripleScaledRecovery t x y =
+      Real.pi • (t ^ 3 • (samplingMatrix (![x,y] : Fin 2 → ℝ) t)⁻¹) :=
+    tripleScaledRecovery_eq_scaled_inv ht hx hxy hy
+  rw [hscaled, Matrix.smul_mul, Matrix.smul_mul,
     norm_smul, norm_smul, Real.norm_of_nonneg Real.pi_pos.le,
     Real.norm_of_nonneg (pow_nonneg ht.1.le 3)] at h
   unfold weightedCost
   rw [h, Fin.sum_univ_three]
-  rw [← tripleScaledRecovery_eq_scaled_inv ht hx hxy hy]
+  rw [← hscaled]
   change ‖tripleScaledRecovery t x y 1 0‖ * ‖α‖ + ‖tripleScaledRecovery t x y 1 1‖ * ‖β‖ +
     ‖tripleScaledRecovery t x y 1 2‖ * ‖γ‖ = _
   rw [Real.norm_of_nonneg hα, Real.norm_of_nonneg hβ, Real.norm_of_nonneg hγ]

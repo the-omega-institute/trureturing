@@ -809,7 +809,6 @@ def tripleScaledRecovery (t x y : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
     (8 - 2 * (t * y)) * a - 2 * t * b,
       -(8 - 2 * (t * y)) * c, (8 - 2 * (t * x)) * d;
     -(8 / 3) * a, (8 / 3) * c, -(8 / 3) * d]
-
 private lemma tripleScaledRecovery_eq {t x y : ℝ} (hx : 0 < x) (hxy : x < y) :
     Real.pi • recoveryMatrix (![x, y] : Fin 2 → ℝ) t = tripleScaledRecovery t x y := by
   have hm₁ : moment 1 = Real.pi := by simp [moment]
@@ -865,7 +864,7 @@ private lemma tripleAnchorFactor_bounds {t x y : ℝ}
 
 lemma tripleScaledRecovery_middle {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
-    let A := tripleScaledRecovery t x y
+    let A := fun i : Fin 3 => tripleScaledRecovery t x y i
     (∀ i j : Fin 3, ‖A i j‖₊ ≤ ‖A 1 j‖₊) ∧ 0 ≤ A 1 0 := by
   let a := (tripleAnchorFactor t x - tripleAnchorFactor t y) / (y - x)
   let b := tripleAnchorFactor t y
@@ -942,7 +941,6 @@ lemma tripleScaledRecovery_middle {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     · change |-(8 / 3) * d| ≤ |(8 - 2 * (t * x)) * d|
       simpa only [neg_mul, abs_neg] using hdx.2
   exact ⟨hdom, hmid₀⟩
-
 private lemma tripleScaledRecovery_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
     ‖tripleScaledRecovery t x y‖ =
@@ -970,8 +968,9 @@ private lemma tripleScaledRecovery_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 
 
 lemma tripleScaledRecovery_eq_scaled_inv {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     (hx : 0 < x) (hxy : x < y) (hy : y ≤ 1) :
-    tripleScaledRecovery t x y =
+    (fun i : Fin 3 => tripleScaledRecovery t x y i) =
       Real.pi • (t ^ 3 • (samplingMatrix (![x, y] : Fin 2 → ℝ) t)⁻¹) := by
+  change tripleScaledRecovery t x y = _
   let z : Fin 2 → ℝ := ![x, y]
   have hz (i : Fin 2) : z i ∈ Ioc (0 : ℝ) 1 := by
     fin_cases i
@@ -993,8 +992,9 @@ theorem three_anchored_inverse_norm {t x y : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1)
     Real.pi * (t ^ 3 * ‖(samplingMatrix (![x, y] : Fin 2 → ℝ) t)⁻¹‖) =
       (8 - 2 * (t * y)) * (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (y - x)) +
         (-2 * t + t ^ 2 * (x + y) / 2) / (x * y) := by
-  have h := congrArg norm (tripleScaledRecovery_eq_scaled_inv ht hx hxy hy)
+  have he : tripleScaledRecovery t x y = Real.pi • (t ^ 3 • (samplingMatrix ![x, y] t)⁻¹) :=
+    tripleScaledRecovery_eq_scaled_inv ht hx hxy hy
+  have h := congrArg norm he
   simpa only [tripleScaledRecovery_norm ht hx hxy hy, norm_smul, Real.norm_of_nonneg Real.pi_pos.le,
     Real.norm_of_nonneg (pow_nonneg ht.1.le 3)] using h.symm
-
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
