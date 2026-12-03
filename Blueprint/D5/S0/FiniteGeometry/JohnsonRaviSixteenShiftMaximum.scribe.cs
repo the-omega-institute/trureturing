@@ -79,7 +79,28 @@ internal sealed class JohnsonRaviSixteenShiftMaximumDocument : IScribeDocumentDe
                     + "Fill whole cube cosets and take the first r points of one more cube "
                     + "in the same order. The finite calculation gives the attaining count "
                     + "for all 27 residual segment sizes."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("johnson-ravi-shift-count-translate"),
+                DeclarationHandle.Create(Module + ".shiftCount_translate"),
+                H("Translation preserves directional overlap"),
+                StatementSource.FromAuthor(Disp(TranslationFormula())),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(DefinitionDsl.Text(
+                    "Cube is the third power of the ternary field. For any finite subset S of the cube "
+                    + "and any cube vectors t and a, translating every point of S by t preserves its "
+                    + "overlap count in direction a. A point p and its neighbor p+a belong to S "
+                    + "exactly when p+t and (p+t)+a belong to the translated set."))),
+                DescribeRole.Theorem))));
+
+    private static Formula TranslationFormula()
+    {
+        Formula s = F.Id("S"), t = F.Id("t"), a = F.Id("a"), cube = F.Id("Cube");
+        return Seq(
+            Forall, Sp, s, Colon, Sp, Call("Finset", cube), Comma, Sp,
+            Forall, Sp, t, Comma, Sp, a, Colon, Sp, cube, Comma, Sp,
+            Call("Overlap", Call("Translate", s, t), a), Sp, Eq, Sp, Call("Overlap", s, a));
+    }
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. arguments]);
