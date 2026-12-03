@@ -18,8 +18,9 @@ internal sealed class NymanTruncatedBalanceDisplacementDocument : IScribeDocumen
                     LibraryNoteRef.Create("D5/L/Estimation/deboor2005divideddifferences")),
                 Blocks(
                     Paragraph(Text(
-                        "Fix an order k and put m = k+1 and d = k+2. "
-                        + "Let q tend to zero with 0 < p < q eventually. "
+                        "Fix a natural order k and put m = k+1 and d = k+2. "
+                        + "As ε tends to zero from above, let p and q vary with ε. "
+                        + "Assume q tends to zero and 0 < p < q eventually. "
                         + "Write N = pq(p+q), λ = N^(1/d) and c = (2m)^(1/d). "
                         + "For a = 1−x, the first two normalized integral terms are "
                         + "B(x) = 2a^(−m) − 2pq[2a^(−m) + ma^(−m−1)]. "
@@ -30,7 +31,8 @@ internal sealed class NymanTruncatedBalanceDisplacementDocument : IScribeDocumen
                         + "is 2dy^(d−1), which is bounded away from zero. "
                         + "The derivative formula is continuous in the two gaps and the scale at zero, "
                         + "so one neighborhood of zero in the parameter space suffices for the whole interval. "
-                        + "The endpoint values tend to values of opposite sign, giving existence and uniqueness."))),
+                        + "The endpoint values tend to values of opposite sign. For every sufficiently small positive ε, "
+                        + "there is exactly one zero of F in [c/2, 3c/2]."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("moving-depth-root-displacement"),
@@ -42,9 +44,11 @@ internal sealed class NymanTruncatedBalanceDisplacementDocument : IScribeDocumen
                     LibraryNoteRef.Create("D5/L/Estimation/deboor2005divideddifferences")),
                 Blocks(
                     Paragraph(Text(
-                        "Assume k is odd and let z be any eventual zero of the corresponding derivative "
-                        + "for depths 1, 1−p² and 1−q², in (0, 1−q²). Let w be the truncated root in "
-                        + "[c/2, 3c/2]. If C is the centered second coefficient at zero depth, then "
+                        "Assume k is odd. Let z and w vary with ε under the same gap assumptions. "
+                        + "For all sufficiently small positive ε, take z in (0, 1−q²) to be a zero "
+                        + "of the k-th residual derivative for depths 1, 1−p² and 1−q². "
+                        + "Let w satisfy F(w) = 0 in [c/2, 3c/2] for each such ε. "
+                        + "If C is the centered second coefficient at zero depth, then "
                         + "(z−λw)/(λN) tends to −cC/(2d). The coefficient C is twice the sum from j = 0 "
                         + "through k+2 of (k+3−j) binom(2j,j)/4^j.")),
                     Paragraph(Text(
@@ -59,10 +63,10 @@ internal sealed class NymanTruncatedBalanceDisplacementDocument : IScribeDocumen
                         + "relative to the root retaining the exact pole and the two moving-depth integral terms."))),
                 DescribeRole.Theorem)
         ),
-        Edges(
+        [
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanMovingDepthResolventCorrection")),
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanVaryingEndpointThresholdScale"))
-        )));
+        ]));
 }
