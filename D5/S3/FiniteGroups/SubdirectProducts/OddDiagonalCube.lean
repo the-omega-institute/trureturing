@@ -4,10 +4,13 @@
    mirror-E: none(waiver:pure-group-theory)
    anchors: []
    utility: none
-   digest: A subdirect simple cube has a singleton or an automorphic diagonal witness with nonzero invariant readout. -/
+   digest: Singleton and diagonal witnesses detect invariant coefficients in a simple cube. -/
 
 import D5.S3.FiniteGroups.NikolovSegal.SubdirectSimpleFactorization
 import Mathlib.GroupTheory.Goursat
+
+/-! A subdirect subgroup of a simple cube cannot cancel an invariant readout at
+every tuple when a value and its triple are both nonzero. -/
 
 set_option autoImplicit false
 
@@ -29,14 +32,15 @@ private theorem pair_onto_or_graph {G : Type*} [Group G]
     intro a
     obtain ⟨g, rfl⟩ := hq a
     exact ⟨⟨(p g, q g), ⟨g, rfl⟩⟩, rfl⟩
-  haveI := Subgroup.normal_goursatFst hI₁
-  haveI := Subgroup.normal_goursatSnd hI₂
+  have := Subgroup.normal_goursatFst hI₁
+  have := Subgroup.normal_goursatSnd hI₂
   have hfst : I.goursatFst = ⊤ → Function.Surjective (p.prod q) := by
     intro h ⟨a, b⟩
     obtain ⟨y, hy⟩ := hq b
     have hx : (a * (p y)⁻¹, 1) ∈ I :=
       Subgroup.mem_goursatFst.mp (h ▸ Subgroup.mem_top _)
     have hmem := I.mul_mem hx (show (p y, q y) ∈ I from ⟨y, rfl⟩)
+    change (a, b) ∈ I
     simpa [Prod.mul_def, hy] using hmem
   have hsnd : I.goursatSnd = ⊤ → Function.Surjective (p.prod q) := by
     intro h ⟨a, b⟩
@@ -44,6 +48,7 @@ private theorem pair_onto_or_graph {G : Type*} [Group G]
     have hx : (1, (q y)⁻¹ * b) ∈ I :=
       Subgroup.mem_goursatSnd.mp (h ▸ Subgroup.mem_top _)
     have hmem := I.mul_mem (show (p y, q y) ∈ I from ⟨y, rfl⟩) hx
+    change (a, b) ∈ I
     simpa [Prod.mul_def, hy] using hmem
   rcases Subgroup.Normal.eq_bot_or_eq_top I.goursatFst with hf | hf
   · rcases Subgroup.Normal.eq_bot_or_eq_top I.goursatSnd with hs | hs
@@ -54,7 +59,7 @@ private theorem pair_onto_or_graph {G : Type*} [Group G]
         have hmem : (1, x.val.2 / y.val.2) ∈ I := by
           simpa [Prod.div_def, hxy] using I.div_mem x.property y.property
         have he := Subgroup.mem_goursatSnd.mpr hmem
-        rw [hs, Subgroup.mem_bot, div_eq_one_iff_eq] at he
+        rw [hs, Subgroup.mem_bot, div_eq_one] at he
         exact Subtype.ext (Prod.ext hxy he)
       have hinj₂ : Function.Injective (Prod.snd ∘ I.subtype) := by
         intro x y hxy
@@ -62,7 +67,7 @@ private theorem pair_onto_or_graph {G : Type*} [Group G]
         have hmem : (x.val.1 / y.val.1, 1) ∈ I := by
           simpa [Prod.div_def, hxy] using I.div_mem x.property y.property
         have he := Subgroup.mem_goursatFst.mpr hmem
-        rw [hf, Subgroup.mem_bot, div_eq_one_iff_eq] at he
+        rw [hf, Subgroup.mem_bot, div_eq_one] at he
         exact Subtype.ext (Prod.ext he hxy)
       obtain ⟨e, he⟩ := Subgroup.exists_mulEquiv_eq_graph ⟨hinj₁, hI₁⟩ ⟨hinj₂, hI₂⟩
       refine ⟨e, fun g => ?_⟩
@@ -84,7 +89,7 @@ private theorem singleton_of_pair_onto {G : Type*} [Group G]
       (p g = 1 ∧ q g = 1 ∧ r g = a) := by
   classical
   let N := p.ker ⊓ q.ker
-  haveI : (N.map r).Normal := Subgroup.Normal.map inferInstance r hr
+  have : (N.map r).Normal := Subgroup.Normal.map inferInstance r hr
   rcases Subgroup.Normal.eq_bot_or_eq_top (N.map r) with hN | hN
   · let P : G →* (Bool → S) :=
       { toFun := fun g i => if i then q g else p g
@@ -105,7 +110,7 @@ private theorem singleton_of_pair_onto {G : Type*} [Group G]
       have hq : q g = 1 := congrFun hg' true
       have hm : r g ∈ N.map r :=
         Subgroup.mem_map.mpr ⟨g, ⟨hp, hq⟩, rfl⟩
-      simpa only [hN, Subgroup.mem_bot] using hm
+      exact MonoidHom.mem_ker.mpr (by simpa only [hN, Subgroup.mem_bot] using hm)
     let phi : (Bool → S) →* S := P.liftOfSurjective hP ⟨r, hker⟩
     have hphi : ∀ g, phi (P g) = r g := by
       intro g
@@ -166,9 +171,12 @@ theorem singleton_or_automorphic_diagonal
       (a, 1, 1) ∈ T ∨ (1, a, 1) ∈ T ∨ (1, 1, a) ∈ T := by
     intro t ht
     rcases ht with ⟨hp, hq, hr⟩ | ⟨hp, hq, hr⟩ | ⟨hp, hq, hr⟩
-    · exact Or.inl ((Prod.ext hp (Prod.ext hq hr)) ▸ t.property)
-    · exact Or.inr (Or.inl ((Prod.ext hp (Prod.ext hq hr)) ▸ t.property))
-    · exact Or.inr (Or.inr ((Prod.ext hp (Prod.ext hq hr)) ▸ t.property))
+    · have he : t.val = (a, 1, 1) := Prod.ext hp (Prod.ext hq hr)
+      exact Or.inl (he ▸ t.property)
+    · have he : t.val = (1, a, 1) := Prod.ext hp (Prod.ext hq hr)
+      exact Or.inr (Or.inl (he ▸ t.property))
+    · have he : t.val = (1, 1, a) := Prod.ext hp (Prod.ext hq hr)
+      exact Or.inr (Or.inr (he ▸ t.property))
   rcases pair_onto_or_graph p q h₁ h₂ with hpq | ⟨e₂, he₂⟩
   · obtain ⟨t, ht⟩ := singleton_of_pair_onto noncomm p q r hpq h₃ a
     rcases hs t ht with h | h | h
@@ -191,8 +199,8 @@ theorem singleton_or_automorphic_diagonal
     · obtain ⟨t, ht⟩ := h₁ a
       have ht₂ : t.val.2.1 = e₂ a := (he₂ t).trans (congrArg e₂ ht)
       have ht₃ : t.val.2.2 = e₃ a := (he₃ t).trans (congrArg e₃ ht)
-      exact Or.inr (Or.inr (Or.inr ⟨e₂, e₃, by
-        simpa only [← ht, ← ht₂, ← ht₃] using t.property⟩))
+      have he : t.val = (a, e₂ a, e₃ a) := Prod.ext ht (Prod.ext ht₂ ht₃)
+      exact Or.inr (Or.inr (Or.inr ⟨e₂, e₃, he ▸ t.property⟩))
 
 /-- An automorphism-invariant subset supplies a singleton or three entries in
 that subset. A chosen member is sufficient; the identity need not belong. -/
@@ -237,6 +245,10 @@ theorem exists_nonzero_sum {C : Type*} [AddGroup C]
   · exact ⟨(1, a, 1), h, by simpa [hunit] using ha⟩
   · exact ⟨(1, 1, a), h, by simpa [hunit] using ha⟩
   · refine ⟨t, ht, ?_⟩
-    simpa [ht₁, ht₂, ht₃, succ_nsmul, add_assoc] using hthree
+    change f t.1 = f a at ht₁
+    change f t.2.1 = f a at ht₂
+    change f t.2.2 = f a at ht₃
+    rw [ht₁, ht₂, ht₃]
+    simpa only [three_nsmul, add_assoc] using hthree
 
 end D5.S3.FiniteGroups.SubdirectProducts.OddDiagonalCube
