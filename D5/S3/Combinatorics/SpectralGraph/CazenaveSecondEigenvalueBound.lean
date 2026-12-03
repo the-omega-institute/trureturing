@@ -17,7 +17,7 @@ open scoped InnerProductSpace
 open CazenaveRandicSpectralBound (adjEig)
 open private rayleigh_le_second from
   D5.S3.Combinatorics.SpectralGraph.CazenaveRandicSpectralBound
-open private lap_eigen_nonneg lap_second_order_two from
+open private lap_second_order_two from
   D5.S3.Combinatorics.SpectralGraph.CazenaveLaplacianRankBound
 open LinWangCaiBroomSpectralRatio (lapEig rayleigh_ge_of_support)
 
@@ -897,7 +897,6 @@ private theorem k2_values (G : SimpleGraph (Fin 2)) [DecidableRel G.Adj] (hG : G
 adjacency and Laplacian spectra counted with multiplicity. -/
 theorem result (n : ℕ) (G : SimpleGraph (Fin (n + 2))) [DecidableRel G.Adj]
     (hG : G.Connected) : 4 * adjEig G 1 + 1 ≤ (lapEig G 1)^2 := by
-  have hmu := lap_eigen_nonneg G 1
   by_cases hlarge : 1 < adjEig G 1
   · obtain ⟨d, hd, hm, _⟩ := positive_second G hG (by linarith)
     by_cases ht : adjEig G 1 ≤ 2
@@ -950,8 +949,6 @@ theorem result (n : ℕ) (G : SimpleGraph (Fin (n + 2))) [DecidableRel G.Adj]
     nlinarith only [ha, mul_nonneg (sub_nonneg.mpr hl) (show 0 ≤ lapEig G 1 + 2 by linarith)]
   · exact nonpos_case (star_adj_nonpos G b fun u v ha => ((hb u v).mp ha).elim
        (fun h => Or.inl h.1) (fun h => Or.inr h.1))
-
-#print axioms result
 
 end
 
