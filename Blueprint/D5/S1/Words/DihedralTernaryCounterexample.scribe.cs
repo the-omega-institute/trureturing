@@ -8,7 +8,7 @@ internal sealed class DihedralTernaryCounterexampleDocument : IScribeDocumentDef
 {
     private const string Prefix = "D5/S1/Words/DihedralTernaryCounterexample.";
     private static readonly AssessedProvenance Source =
-        AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Words/grytczuk2024variations"));
+        AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Automata/grytczuk2024variations"));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The even ternary word 00011022 refutes Conjecture 2 on dihedral shuffle squares.",
