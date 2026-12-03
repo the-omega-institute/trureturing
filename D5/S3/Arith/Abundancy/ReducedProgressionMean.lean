@@ -8,7 +8,7 @@
 
 import D5.S3.Arith.Robin.PrimeFiberPropagation
 import Mathlib.Data.Int.CardIntervalMod
-import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Field
 
 namespace D5.S3.Arith.Abundancy.ReducedProgressionMean
 
