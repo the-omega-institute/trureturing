@@ -15,7 +15,7 @@ triage: anchor
 
 An $E_d\mathbb Z_p$ space is a free, $(d-1)$-connected finite simplicial
 complex of dimension $d$. A map from this space into the $p$-periodic
-points gives coindex at least $d$. Section 3.2 gives the comparison with index. Problem 7.1 asks for a linear lower bound in this setting.
+points gives coindex at least $d$. The opening of Section 3 gives the comparison with index. Problem 7.1 asks for a linear lower bound in this setting.
 [Definitions and Problem 7.1](https://arxiv.org/html/2012.15372v1#S7)
 
 Shi and Tsukamoto prove divergence of the coindex for a circle shift
@@ -153,3 +153,38 @@ $C_p\times C_2$-complex of dimension at most $Dp$, the two Sylow
 restrictions force the primary section obstruction to vanish.
 Higher obstructions and the strict finite dimension gap remain open.
 [Proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7301891616)
+
+## Exact Fourier indices and the metastable deleted-pair obstruction
+
+For the admissible Fourier polytope models with \(k_p\)-skeleton
+\(A_p\) and clipped circle-name image \(Y_p\), both the mapping
+coindex and the mod-\(p\) cohomological index of each space
+equal \(k_p\). The skeleton is \((k_p-1)\)-connected.
+The circle-name map is Lipschitz at each fixed prime with
+positive normalizer, so the image has covering dimension
+at most \(k_p\). The image is free, and its classifying map
+factors through a \(k_p\)-dimensional free join model.
+Naturality gives the reverse index bounds. Using this
+cohomological index on the same models preserves the existing
+asymptotic density.
+
+For the separated deleted-pair models above, assuming
+\(\operatorname{mdim}(B)<D/2\), the block compression supplies
+an antipodal map for the swap subgroup \(C_2\). The cyclic
+subgroup \(C_p\) fixes a vector in
+\(W_p=\mathbb R[C_p]^D\otimes\operatorname{sign}\).
+The associated rank-\(Dp\) bundle over \(E_p/(C_p\times C_2)\)
+therefore admits sphere sections after covers of degrees \(p\)
+and two. Crabb's stable transfer gives annihilation of its
+stable cohomotopy Euler class by powers of each covering degree.
+The transfer of the unit differs from the degree by a
+nilpotent term in the finite CW base. Coprimality yields zero
+stable Euler class in every finite source dimension.
+Crabb's section theorem consequently gives an actual
+\(C_p\times C_2\)-equivariant map \(E_p\to S(W_p)\)
+when \(\dim E_p\leq2Dp-3\), for all sufficiently large odd
+primes. A no-map construction within this mechanism would
+have to use an unstable obstruction above this range.
+The finite strict-gap question remains open.
+[Crabb, Propositions 4.1–4.2](https://arxiv.org/html/2208.09637v2#S4)
+· [Full proofs and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7368361680)
