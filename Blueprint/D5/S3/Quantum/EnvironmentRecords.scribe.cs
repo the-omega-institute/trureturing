@@ -1649,6 +1649,32 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "prescribed location for the central node. In particular this gives rules on both "
                     + "signs of the transverse covariance, and choices with no conjugation-fixed node. "
                     + "The existence question for every positive planar covariance remains open.")))),
+            new DocumentBlock.Section(H("Seven optimal paths near the rank-one direction (1,2,−3)"), Blocks(
+                Paragraph(Text(
+                    "Take the rank-one covariance s vvᵀ for v=(1,2,−3) and s>0. "
+                    + "The seven feature frequencies restrict along the Gaussian line to "
+                    + "the consecutive integers −3 through 3. Put u=cos Y for Y of variance s. "
+                    + "The four-node left Gauss–Radau rule at −1 integrates through degree six "
+                    + "for the law of u. Lift −1 to the fixed phase (π,0,−π) and the "
+                    + "three interior nodes to conjugate pairs. The resulting positive "
+                    + "seven-path rule matches the nineteen scheduled moments.")),
+                Paragraph(Text(
+                    "For the interior Radau roots u₁,u₂,u₃, let a=exp(−s/2). Their sum is "
+                    + "(a²−a+1)(a²+a+1)(a⁷−a²+a+1)/2, which is strictly positive at every "
+                    + "positive scale. The exact coefficient follows from orthogonality for "
+                    + "the law of u weighted by 1+u.")),
+                Paragraph(Text(
+                    "An annihilator of the ten even derivative rows would restrict along "
+                    + "the line to a degree-six polynomial with a simple zero at −1 and "
+                    + "three double zeros at the interior nodes. Its restriction therefore "
+                    + "vanishes. The three remaining transverse derivative equations have "
+                    + "determinant proportional to the Vandermonde product times "
+                    + "u₁+u₂+u₃. The determinant is nonzero, so the analytic inverse "
+                    + "function theorem yields positive seven-path rules for every "
+                    + "sufficiently nearby positive planar covariance. Compact positive "
+                    + "scale intervals have a uniform neighborhood width, and coordinate "
+                    + "permutations preserve the conclusion. Rank seven gives optimality. "
+                    + "The exact certificate is in request #1205.")))),
             new DocumentBlock.Section(H("One-bit min-entropy limit for zero-sum phase records"), Blocks(
                 Paragraph(Text(
                     "Fix a rank-two zero-sum Gaussian shape ℓ on standard "
