@@ -30,6 +30,7 @@ structure IsCoupling (p q : I → K) (π : I → I → K) : Prop where
   row : ∀ j, ∑ k, π j k = p j
   col : ∀ k, ∑ j, π j k = q k
 
+omit [IsStrictOrderedRing K] in
 private theorem off_block_total [DecidableEq I] {p q : I → K} {π : I → I → K}
     (hπ : IsCoupling p q π) (hp : ∑ j, p j = 1) (i : I) :
     (∑ j, ∑ k, if j ≠ i ∧ k ≠ i then π j k else 0) =
@@ -223,6 +224,7 @@ def aliceResponse (x y : Bool × Bool) (b : Bool) : Bool :=
 def bobResponse (x y : Bool × Bool) (c : Bool) : Bool :=
   if c then y.1 else x.1
 
+omit [LinearOrder K] [IsStrictOrderedRing K] in
 private theorem supported_readout {π : (Bool × Bool) → (Bool × Bool) → K}
     (hz : ∀ x, π x (flipAlice x) = 0) (x y : Bool × Bool) (hs : π x y ≠ 0)
     (c : Bool) :
@@ -243,6 +245,7 @@ private theorem supported_readout {π : (Bool × Bool) → (Bool × Bool) → K}
       simp [bobResponse, aliceResponse]
     · simp [bobResponse, aliceResponse, hb]
 
+omit [IsStrictOrderedRing K] in
 private theorem readout_marginal {q₀ q₁ : (Bool × Bool) → K}
     {π : (Bool × Bool) → (Bool × Bool) → K}
     (hπ : IsCoupling q₀ q₁ π) (hz : ∀ x, π x (flipAlice x) = 0)
@@ -299,7 +302,7 @@ theorem boolean_uc_model (q₀ q₁ : (Bool × Bool) → K) (r : Bool → K)
           (if (bobResponse x y c, aliceResponse x y (bobResponse x y c)) = (b, a)
             then π x y else 0) * r c := by
       by_cases he : bobResponse x y c = b ∧ aliceResponse x y b = a
-      · simp [he, (event x y).mp he]
+      · simp [he]
       · simp [he, mt (event x y).mpr he]
     simp_rw [cell, ← Finset.sum_mul]
     rw [readout_marginal hπ hz, mul_comm]
