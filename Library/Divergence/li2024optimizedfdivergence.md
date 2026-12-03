@@ -416,3 +416,28 @@ the mapped physical parent has a Schur pivot bounded
 below by \(10^7I_9\). This provides an explicit case
 where inverse-Jensen gaps defeat the Schur witness.
 [Quantitative proof and rational certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7372117336)
+
+## Original-space dual of finite resolvent mixtures
+
+For \(f(t)=\sum_j w_j/(t+s_j)\), with \(w_j,s_j>0\), put
+\(A_0=\sum_jw_j/s_j\), and for \(H>0\) define
+\[
+G_\sigma(t)=\sum_j\frac{w_j}{s_j}\sigma(\sigma+s_jtI)^{-1},\qquad
+P_\sigma(H)=\int_0^\infty n_+(G_\sigma(t)-H)\,dt,
+\]
+where \(n_+\) counts strictly positive eigenvalues. The exact dual is
+\[
+\widetilde Q_f(\rho\|\sigma)=A_0\operatorname{Tr}\rho-
+\inf_{H>0,\ P_\sigma(H)\le1}\operatorname{Tr}(\rho H).
+\]
+The proof uses fidelity variational duality, the trace of a positive
+part, and congruence of the rank-one register perturbation to reduce
+its inertia to the original matrix space. It covers singular supports.
+For all positive trace-preserving maps, universal finite-mixture DPI
+is equivalent to \(P_\sigma(\Phi^*H)\le P_{\Phi(\sigma)}(H)\).
+Convex separation of upward sublevel sets and pole rescaling give
+both directions, including the density-state quantifiers.
+The comparison remains open. A fidelity estimate also gives
+an explicit sufficient bound for DPI when every pole is scaled up
+and the root fidelity strictly increases.
+[Exact duality and independent proof review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7377172424)
