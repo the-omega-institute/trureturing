@@ -94,7 +94,7 @@ theorem prefix_sixth_order_obstruction (a : ℝ) (ha : a ≠ 0)
   have hscaledSixth :
       |C6 a (t * d0) (t ^ 2 * delta0) - C6 a (t * e0) (t ^ 2 * gamma0)| =
         t ^ 6 * kappa := by
-    rw [scale_c6, scale_c6, ← mul_sub, abs_mul, abs_of_nonneg (by positivity : 0 ≤ t ^ 6)]
+    rw [c6_scale, c6_scale, ← mul_sub, abs_mul, abs_of_nonneg (by positivity : 0 ≤ t ^ 6)]
   have hpower : t ^ beta ≤ b := by
     have hh := Real.rpow_le_rpow ht.le htPower hbeta.le
     rwa [Real.rpow_inv_rpow hb.le (ne_of_gt hbeta)] at hh
@@ -116,9 +116,9 @@ theorem prefix_sixth_order_obstruction (a : ℝ) (ha : a ≠ 0)
     have hz : |t * d0 - t * e0| = 0 := by rw [heq, sub_self, abs_zero]
     rw [hscaledGap] at hz
     linarith only [ht, hz]
-  · rw [scale_c3, scale_c3, h3]
-  · rw [scale_c4, scale_c4, h4]
-  · rw [scale_c5, scale_c5, h5]
+  · rw [c3_scale, c3_scale, h3]
+  · rw [c4_scale, c4_scale, h4]
+  · rw [c5_scale, c5_scale, h5]
   · rw [hscaledSixth]
     exact mul_pos (pow_pos ht 6) hkappa
   · rw [hscaledSixth, hscaledGap, Real.mul_rpow (by positivity : 0 ≤ t ^ 6) hkappa.le,

@@ -176,7 +176,7 @@ private abbrev scale3Arena : Arena where
     r.readout () a (s * d, s ^ 2 * delta) = s ^ 3 * r.readout () a (d, delta)
 
 theorem scale3_source_bridge :
-    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c3) ↔
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.c3_scale) ↔
       scale3Arena.Law scale3Actual := Iff.rfl
 
 private theorem scale3_constant_fails : ¬ scale3Arena.Law scale3Constant := by
@@ -190,10 +190,10 @@ theorem scale3_dependence : ObservationalDependence scale3Signature scale3Actual
   norm_num [scale3Actual, realize, C3]
 
 def scale3_source_registration : Registration scale3Arena
-    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c3) where
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.c3_scale) where
   actual := scale3Actual
   bridge := scale3_source_bridge
-  variation := ⟨scale3_source_bridge.mp scale_c3, scale3Constant, scale3_constant_fails⟩
+  variation := ⟨scale3_source_bridge.mp c3_scale, scale3Constant, scale3_constant_fails⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     scale3Arena.Law scale3Actual scale3Constant scale3_constant_fails
   dependence := scale3_dependence
@@ -220,7 +220,7 @@ private abbrev scale4Arena : Arena where
     r.readout () a (s * d, s ^ 2 * delta) = s ^ 4 * r.readout () a (d, delta)
 
 theorem scale4_source_bridge :
-    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c4) ↔
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.c4_scale) ↔
       scale4Arena.Law scale4Actual := Iff.rfl
 
 private theorem scale4_constant_fails : ¬ scale4Arena.Law scale4Constant := by
@@ -234,10 +234,10 @@ theorem scale4_dependence : ObservationalDependence scale4Signature scale4Actual
   norm_num [scale4Actual, realize, C4]
 
 def scale4_source_registration : Registration scale4Arena
-    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c4) where
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.c4_scale) where
   actual := scale4Actual
   bridge := scale4_source_bridge
-  variation := ⟨scale4_source_bridge.mp scale_c4, scale4Constant, scale4_constant_fails⟩
+  variation := ⟨scale4_source_bridge.mp c4_scale, scale4Constant, scale4_constant_fails⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     scale4Arena.Law scale4Actual scale4Constant scale4_constant_fails
   dependence := scale4_dependence
@@ -264,7 +264,7 @@ private abbrev scale5Arena : Arena where
     r.readout () a (s * d, s ^ 2 * delta) = s ^ 5 * r.readout () a (d, delta)
 
 theorem scale5_source_bridge :
-    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c5) ↔
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.c5_scale) ↔
       scale5Arena.Law scale5Actual := Iff.rfl
 
 private theorem scale5_constant_fails : ¬ scale5Arena.Law scale5Constant := by
@@ -278,10 +278,10 @@ theorem scale5_dependence : ObservationalDependence scale5Signature scale5Actual
   norm_num [scale5Actual, realize, C5]
 
 def scale5_source_registration : Registration scale5Arena
-    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c5) where
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.c5_scale) where
   actual := scale5Actual
   bridge := scale5_source_bridge
-  variation := ⟨scale5_source_bridge.mp scale_c5, scale5Constant, scale5_constant_fails⟩
+  variation := ⟨scale5_source_bridge.mp c5_scale, scale5Constant, scale5_constant_fails⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     scale5Arena.Law scale5Actual scale5Constant scale5_constant_fails
   dependence := scale5_dependence
@@ -308,7 +308,7 @@ private abbrev scale6Arena : Arena where
     r.readout () a (s * d, s ^ 2 * delta) = s ^ 6 * r.readout () a (d, delta)
 
 theorem scale6_source_bridge :
-    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c6) ↔
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.c6_scale) ↔
       scale6Arena.Law scale6Actual := Iff.rfl
 
 private theorem scale6_constant_fails : ¬ scale6Arena.Law scale6Constant := by
@@ -322,10 +322,10 @@ theorem scale6_dependence : ObservationalDependence scale6Signature scale6Actual
   norm_num [scale6Actual, realize, C6]
 
 def scale6_source_registration : Registration scale6Arena
-    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.scale_c6) where
+    (type_of% @D5.S3.Analytic.Probability.NormalizedCumulantInjectivity.c6_scale) where
   actual := scale6Actual
   bridge := scale6_source_bridge
-  variation := ⟨scale6_source_bridge.mp scale_c6, scale6Constant, scale6_constant_fails⟩
+  variation := ⟨scale6_source_bridge.mp c6_scale, scale6Constant, scale6_constant_fails⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
     scale6Arena.Law scale6Actual scale6Constant scale6_constant_fails
   dependence := scale6_dependence

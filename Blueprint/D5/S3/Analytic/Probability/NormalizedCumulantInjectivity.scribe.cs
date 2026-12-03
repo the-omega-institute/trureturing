@@ -196,39 +196,39 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
                 )),
             Describe.Lean(
                 DescribeId.Create("normalized-cumulant-scale-c3"),
-                DeclarationHandle.Create(Module + ".scale_c3"),
+                DeclarationHandle.Create(Module + ".c3_scale"),
                 H("Weighted homogeneity of C3"),
                 StatementSource.FromAuthor(ScalingStatement(3)),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For all real a,d,delta,s, scaling d by s and delta by s² scales C3 by s^3. "
-                    + "This identity supplies the injectivity normalization and the analytic obstruction scaling."))),
+                    + "This public alias of the private scaling supplier is consumed by the analytic obstruction."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("normalized-cumulant-scale-c4"),
-                DeclarationHandle.Create(Module + ".scale_c4"),
+                DeclarationHandle.Create(Module + ".c4_scale"),
                 H("Weighted homogeneity of C4"),
                 StatementSource.FromAuthor(ScalingStatement(4)),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For all real a,d,delta,s, scaling d by s and delta by s² scales C4 by s^4. "
-                    + "This identity supplies the injectivity normalization and the analytic obstruction scaling."))),
+                    + "This public alias of the private scaling supplier is consumed by the analytic obstruction."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("normalized-cumulant-scale-c5"),
-                DeclarationHandle.Create(Module + ".scale_c5"),
+                DeclarationHandle.Create(Module + ".c5_scale"),
                 H("Weighted homogeneity of C5"),
                 StatementSource.FromAuthor(ScalingStatement(5)),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For all real a,d,delta,s, scaling d by s and delta by s² scales C5 by s^5. "
-                    + "This identity supplies the injectivity normalization and the analytic obstruction scaling."))),
+                    + "This public alias of the private scaling supplier is consumed by the analytic obstruction."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("normalized-cumulant-scale-c6"),
-                DeclarationHandle.Create(Module + ".scale_c6"),
+                DeclarationHandle.Create(Module + ".c6_scale"),
                 H("Weighted homogeneity of C6"),
                 StatementSource.FromAuthor(ScalingStatement(6)),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("For all real a,d,delta,s, scaling d by s and delta by s² scales C6 by s^6. "
-                    + "This identity supplies the injectivity normalization and the analytic obstruction scaling."))),
+                    + "This public alias of the private scaling supplier is consumed by the analytic obstruction."))),
                 DescribeRole.Theorem))));
 }
 

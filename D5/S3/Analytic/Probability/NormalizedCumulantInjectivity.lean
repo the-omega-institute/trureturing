@@ -222,17 +222,13 @@ private lemma normalized_pair_impossible (a h v w : ℝ) (ha : a ≠ 0)
         _ = 0 := by rw [hP6, hE]; ring
     exact reduced_impossible a (h ^ 2) z ha (sq_pos_of_ne_zero hh) hE hF hG
 
-/-- Weighted homogeneity of the order-3 observation. -/
-lemma scale_c3 (a d delta s : ℝ) :
+private lemma scale_c3 (a d delta s : ℝ) :
     C3 a (s * d) (s ^ 2 * delta) = s ^ 3 * C3 a d delta := by dsimp [C3]; ring
-/-- Weighted homogeneity of the order-4 observation. -/
-lemma scale_c4 (a d delta s : ℝ) :
+private lemma scale_c4 (a d delta s : ℝ) :
     C4 a (s * d) (s ^ 2 * delta) = s ^ 4 * C4 a d delta := by dsimp [C4]; ring
-/-- Weighted homogeneity of the order-5 observation. -/
-lemma scale_c5 (a d delta s : ℝ) :
+private lemma scale_c5 (a d delta s : ℝ) :
     C5 a (s * d) (s ^ 2 * delta) = s ^ 5 * C5 a d delta := by dsimp [C5]; ring
-/-- Weighted homogeneity of the order-6 observation. -/
-lemma scale_c6 (a d delta s : ℝ) :
+private lemma scale_c6 (a d delta s : ℝ) :
     C6 a (s * d) (s ^ 2 * delta) = s ^ 6 * C6 a d delta := by dsimp [C6]; ring
 
 private lemma injective_of_ne_zero (a : ℝ) (ha : a ≠ 0) : Function.Injective (Phi a) := by
@@ -290,6 +286,26 @@ theorem phi_injective_iff (a : ℝ) : Function.Injective (Phi a) ↔ a ≠ 0 := 
     have hvariance := congrArg Prod.snd hpair
     norm_num at hvariance
   · exact injective_of_ne_zero a
+
+/-- Weighted homogeneity of the order-3 observation. -/
+lemma c3_scale (a d delta s : ℝ) :
+    C3 a (s * d) (s ^ 2 * delta) = s ^ 3 * C3 a d delta :=
+  scale_c3 a d delta s
+
+/-- Weighted homogeneity of the order-4 observation. -/
+lemma c4_scale (a d delta s : ℝ) :
+    C4 a (s * d) (s ^ 2 * delta) = s ^ 4 * C4 a d delta :=
+  scale_c4 a d delta s
+
+/-- Weighted homogeneity of the order-5 observation. -/
+lemma c5_scale (a d delta s : ℝ) :
+    C5 a (s * d) (s ^ 2 * delta) = s ^ 5 * C5 a d delta :=
+  scale_c5 a d delta s
+
+/-- Weighted homogeneity of the order-6 observation. -/
+lemma c6_scale (a d delta s : ℝ) :
+    C6 a (s * d) (s ^ 2 * delta) = s ^ 6 * C6 a d delta :=
+  scale_c6 a d delta s
 
 /-- For every nonzero real parameter, the first three observations coincide at
 two real pairs whose separation difference is exactly two. -/
