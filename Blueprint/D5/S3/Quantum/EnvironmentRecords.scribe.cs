@@ -1620,6 +1620,26 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "algebraic parameters. Positivity of the limiting seven-feature Gram rules out collisions "
                     + "and vanishing masses. Request #1205 contains the full coefficient data and exact verifier.")),
                 Paragraph(Text(
+                    "For symmetric continuation with zero fixed, the ten even directions are invertible "
+                    + "at every independent-pair covariance. On the regular chart let P be the selected "
+                    + "cubic factor of the plane resultant and let S be the complementary cubic. The "
+                    + "product of the three intrinsic intersection Jacobians is a nonzero scalar times "
+                    + "disc(P)·Res(P,S)/Res(P,L₁), where L₁ is the lifting denominator modulo P. "
+                    + "The common vanishing factor in the resultants cancels. The quotient has no zeros "
+                    + "or poles at positive finite variances. The product remains nonzero along a "
+                    + "convergent subsequence of nodes through each exceptional parameter.")),
+                Paragraph(Text(
+                    "A first-order variation preserving the even moments preserves the full Gram by "
+                    + "conjugation symmetry. Its whitened square matrix of node vectors therefore "
+                    + "preserves inverse-Gram column orthogonality to first order. For each pair the "
+                    + "zero-anchor plane and the orthogonality to its conjugate confine the variation "
+                    + "to two curves on the cosine surface meeting transversely. The angles are fixed "
+                    + "to first order, and the outer products of the four independent even vectors "
+                    + "then force the mass variations to vanish. The analytic inverse function theorem "
+                    + "gives positive seven-path rules on both sides of the entire independent-pair "
+                    + "locus. Compact positive variance windows have a uniform open band. "
+                    + "Request #1205 gives the exact resultant identity and proof.")),
+                Paragraph(Text(
                     "On a dense open portion of the independent-pair locus, the nineteen-moment Jacobian "
                     + "with the central location fixed is invertible. The seven masses and twelve outer "
                     + "angles split into ten even and nine odd directions under conjugation. Rational "
@@ -1721,6 +1741,132 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "bath temperature T, Landauer accounting yields "
                     + "a limiting work lower bound of k_B T log 2 per "
                     + "exactly simulated block.")))),
+            new DocumentBlock.Section(H("Bound-energy work on a block-mass observation fibre"), Blocks(
+                Paragraph(Text(
+                    "Prepare the system independently of the environment. Use the fixed controlled-phase "
+                    + "interaction with uniform control populations, a diagonal system Hamiltonian, and "
+                    + "environment blocks resolving the identity. The environment output is its block pinching. "
+                    + "The interaction commutes with the bare system Hamiltonian. Between uses the protocol "
+                    + "allows system-side operations. Products of the environment action along the "
+                    + "system record histories lie in the span of the block projections, so the record "
+                    + "depends on the initial environment through the block masses p. Uniform superposition "
+                    + "on a full set of control labels gives orthogonal Fourier output states and reads out p. "
+                    + "The bound-energy work is B(S(Pρ))−B(S(ρ)), where B is the minimum energy at the given entropy "
+                    + "over all states of the specified environment Hamiltonian. Zero-mass blocks are omitted "
+                    + "from the spectral arrays while the bound-energy curve retains the full Hamiltonian.")),
+                Paragraph(Text(
+                    "For a fixed pinched output write z_bi for its descending block spectra, padded "
+                    + "with zeros, and s_i=Σ_b z_bi. Ky Fan inequalities give λ(ρ)≺s by applying them "
+                    + "to the sum of √ρ P_b √ρ. The matching Gram construction puts the i-th "
+                    + "eigenvectors of the blocks in one common column, with amplitudes √z_bi. "
+                    + "It realizes the prescribed blocks and spectrum s. Thus the minimum input "
+                    + "entropy is H(s). The full work interval is [0,M], where M is the compact "
+                    + "maximum over the sorted block arrays of B(H(z))−B(H(s)). Interpolating "
+                    + "a maximizing lift with its pinched state attains every value.")),
+                Paragraph(Text(
+                    "B is constant at the ground energy up to log g, for ground multiplicity g. "
+                    + "On the positive-temperature branch its derivative is the temperature and is "
+                    + "strictly increasing for a nonconstant Hamiltonian. For equal active block ranks m, "
+                    + "H(z)≤H(s)+H(p), H(s)≤log m, and convexity of B give the exact upper endpoint "
+                    + "B(H(p)+log m)−B(log m). Uniform spectra within each block attain both entropy "
+                    + "bounds. The same finite record can therefore leave a nontrivial interval of work.")),
+                Paragraph(Text(
+                    "All pure inputs give B(H(p)) minus the ground energy. For a nonconstant Hamiltonian, "
+                    + "strict improvement over that value occurs exactly when at least two block masses "
+                    + "are positive, some active rank exceeds one, and H(p)+Σ_b p_b log(rank P_b)>log g. "
+                    + "When pure outputs lie on the ground plateau, the flat block output and its aligned "
+                    + "lift give the improvement. Above the plateau, a small split of one rank-one block "
+                    + "spectrum raises output bound energy at positive slope while the input starts at "
+                    + "zero right derivative. For a rank-k projection and p_b=rank(P_b)/d, the absolute "
+                    + "upper bound k/d is attained exactly when the aligned lift of I/d has entropy at "
+                    + "most log(d−k).")),
+                Paragraph(Text(
+                    "For arbitrary active ranks the search reduces to a single scalar α in [0,1). "
+                    + "For each α, let z(α) maximize H(z)−αH(s) over all tables with the prescribed "
+                    + "row masses and cell supports. The objective is (1−α)H(z)+αH(block | column), "
+                    + "so the maximizer is unique. A small transfer into a missing cell raises it "
+                    + "by at least (1−α)ε log(1/ε)+O(ε), so every allowed cell is positive. "
+                    + "Stationarity within rows gives z_bi=c_b s_i^α and "
+                    + "s_i^(1−α)=Σ_(b:r_b≥i)c_b. The supports are nested, hence the rows are "
+                    + "already decreasing. For an upper-endpoint table with positive work and "
+                    + "H(z)<log d, take α=B′(H(s))/B′(H(z)), with zero right derivative at entropy "
+                    + "zero. This ratio is below one. The directional derivative along every feasible "
+                    + "segment in the sorted table domain is zero or negative. Dividing by the output "
+                    + "derivative gives the same condition for the concave objective, so the table is "
+                    + "its unique maximizer. An output with entropy log d uses α=0, and zero work "
+                    + "is attained by every candidate when the range is a singleton. The scalar "
+                    + "maximum is attained. For fixed α>0, the stationarity equations are constant "
+                    + "on rank intervals and admit a recursion with a monotone initial value. "
+                    + "The proof and recursion are in request #1259.")))),
+            new DocumentBlock.Section(H("A binary record in an independent-source network"), Blocks(
+                Paragraph(Text(
+                    "In the Unrelated Confounders network, two independent sources connect Alice and Bob "
+                    + "and Bob and Charlie. Bob broadcasts his binary outcome, which selects the outer "
+                    + "measurements. Sihag, Patra and Pan ask whether both Bob effects can be separable "
+                    + "across the source cut and still produce a nonclassical record.")),
+                Paragraph(Text(
+                    "Dilate each endpoint's two binary POVMs to two projections on a common space, and "
+                    + "purify each source at its Bob leg. The endpoint's two projections decompose into "
+                    + "blocks of dimension at most two. Conditional on a block, compress each Bob leg "
+                    + "to the corresponding Schmidt support. Both compressed effects stay separable, "
+                    + "and the flag weights multiply across the independent sources. For a fixed right "
+                    + "mix, the eight-entry left behavior vectors have affine dimension at most seven. "
+                    + "Carathéodory reduces the left flag law to eight points. Apply it again with "
+                    + "that left law fixed to reduce the right flag law. The resulting local dimension "
+                    + "is at most sixteen. The converse realizes the product flags directly. Two-qubit "
+                    + "PPT is equivalent to separability, giving a fixed-size polynomial decision problem.")),
+                Paragraph(Text(
+                    "A one-way Bob measurement with at most two outcomes in its first local step "
+                    + "always gives a classical record. For the two possible first-step values, couple "
+                    + "the corresponding second-source laws on the broadcast and Charlie's outcome. "
+                    + "The only forbidden pair uses the same broadcast and opposite Charlie outcomes. "
+                    + "Normalization of Charlie's unconditional marginals bounds each incompatible "
+                    + "singleton pair, which is exactly weighted Hall's condition for this graph. "
+                    + "The coupling on the second source is independent of the first source. "
+                    + "This uses the binary-input Instrumental construction.")),
+                Paragraph(Text(
+                    "Every unflagged binary projective separable measurement on two qubit legs has "
+                    + "such a one-way implementation. A rank-two separable projector either has one "
+                    + "fixed tensor factor or its range contains exactly two product rays. In the "
+                    + "second case positivity and the projector identity force the two product rays "
+                    + "to be orthogonal, so one leg supplies an orthogonal control basis.")),
+                Paragraph(Text(
+                    "Three first-leg outcomes suffice for nonclassicality. Use a shared classical "
+                    + "qutrit flag on the left source with weights (5/66,5/66,28/33) and Alice's "
+                    + "response tables (0,0),(1,0),(0,1). The independent right source is a Bell pair. "
+                    + "Bob reads the flag, then uses zero-effects (I+X)/2, (I+Z)/2, or zero, "
+                    + "announcing only the final bit. Both global effects are separable projections. "
+                    + "Charlie's binary observables are 7(X−Z)/10 and −7(X+Z)/10. The resulting "
+                    + "eight observed probabilities in lexicographic order are "
+                    + "(17,3,34,6,3,17,224,224)/528. Theorem 1 of Sihag, Patra and Pan "
+                    + "requires the observed witness to be nonnegative for every classical "
+                    + "independent-source model. Here its square-root term is 206/528 and "
+                    + "its exact value is −5/23232. Thus the minimum number of first outcomes "
+                    + "for one-way nonclassicality is three. Request #1303 gives the full proof. "
+                    + "For a direct classical contradiction, the independent response pairs give "
+                    + "the off-diagonal rectangle A₁=0, C₁=1 mass at least 32/528. Its two "
+                    + "opposite b=0 contributions are each at most 17/528 and total at least "
+                    + "20/528. Cauchy–Schwarz requires the squared remaining mass to be at "
+                    + "least 204/528² while the three remaining observed events give at most "
+                    + "144/528². This uses only independent response-pair probabilities.")),
+                Paragraph(Text(
+                    "Two-dimensional Bob source legs already suffice with nonprojective effects. "
+                    + "The independent source kets are (4|00⟩+23|11⟩)/√545 and "
+                    + "(|00⟩+|11⟩)/√2. Bob's first qubit measurement has the two rank-one "
+                    + "effects with diagonals 1/2 and 1/1058 and off-diagonals ±1/46, "
+                    + "and the diagonal complement with entries 0 and 528/529. On the second "
+                    + "qubit the zero-effects are the rank-one matrices with diagonals "
+                    + "49/50 and 1/50 and off-diagonals ±7/50, and zero on the third branch. "
+                    + "The two complete effects are sums of positive product terms. "
+                    + "With endpoint Pauli pairs (X,Z) and (X,−Z), the recorded probabilities "
+                    + "are (481,369,1568,32,369,481,52898,52802)/109000. In these units the "
+                    + "independent off-diagonal rectangle must have mass greater than 1560. "
+                    + "Its remaining mass after the two aligned contributions is at most 770, "
+                    + "whose square is 592900. Cauchy–Schwarz gives a squared lower bound "
+                    + "strictly greater than 594516. A one-dimensional Bob leg allows a "
+                    + "classical simulation by taking the isolated endpoint's response table "
+                    + "as an independent variable, so both leg dimensions are minimal. "
+                    + "Request #1303 gives the complete certificate.")))),
             new DocumentBlock.Section(H("Entropy rate of exact deterministic phase records"), Blocks(
                 Paragraph(Text(
                     "Let ρ be one normalized retained Choi state of the "

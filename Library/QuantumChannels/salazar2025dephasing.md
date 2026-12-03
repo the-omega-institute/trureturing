@@ -129,6 +129,13 @@ exact kernel orthogonality, then compactness at exceptional lifting
 parameters. The unrestricted positive planar covariance question
 remains open.
 [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-optimal-paths-on-the-independent-pair-covariance-boundary) · [Exact certificate and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7354794551)
+A nonzero product of intrinsic intersection Jacobians gives two-sided
+continuation at every independent-pair covariance for symmetric rules
+with zero fixed. Compact positive variance rectangles admit a uniform
+band width. The exact resultant quotient extends through exceptional
+parameters of the lifting coordinates.
+[All-parameter proof and exact certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7361688595)
+
 A full even-and-odd Jacobian certificate gives two-sided continuation
 around a dense open portion of the independent locus. Rules there allow
 any sufficiently nearby prescribed node, including choices that yield
