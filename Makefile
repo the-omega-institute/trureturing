@@ -98,7 +98,7 @@ lean-cache-from-github-without-mathlib:
 	mise exec http:trureturing-compiler-cache http:chrono-cache -- trureturing-lean-cache-fetch --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" --tag "$$LEAN_CACHE_TAG" $(if $(filter 1,$(REFRESH_STALE)),--refresh-stale) "$${args[@]}"
 
 warm-donor: require-full-build
-	@/bin/bash tools/scripts/worktree/warm-donor.sh
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/warm-donor exec http:trureturing-lean-warm-donor -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-warm-donor --repository "$(CURDIR)"
 
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
