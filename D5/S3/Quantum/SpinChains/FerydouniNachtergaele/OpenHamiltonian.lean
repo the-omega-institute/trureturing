@@ -672,14 +672,6 @@ private theorem applyPair_front (M : Matrix PairSpin PairSpin ℂ) (v : State (n
       v (prepend b.1 (prepend b.2 (Fin.tail (Fin.tail w)))) := by
   cases n <;> rfl
 
-private theorem applyPair_succ (M : Matrix PairSpin PairSpin ℂ) (i : Fin (n+1))
-    (v : State (n+3)) (w : Word (n+3)) :
-    applyPair M i.succ v w = applyPair M i (sectionAt (w 0) v) (Fin.tail w) := rfl
-
-private theorem section_applyPair (M : Matrix PairSpin PairSpin ℂ) (i : Fin (n+1))
-    (v : State (n+3)) (a : Spin) :
-    sectionAt a (applyPair M i.succ v) = applyPair M i (sectionAt a v) := rfl
-
 private theorem applyPair_weighted_sum (M : Matrix PairSpin PairSpin ℂ) (i : Fin (n+1))
     {α : Type*} (s : Finset α) (c : α → ℂ) (f : α → State (n+2)) :
     applyPair M i (∑ a ∈ s, c a • f a) = ∑ a ∈ s, c a • applyPair M i (f a) := by
@@ -702,7 +694,9 @@ private theorem applyPair_weighted_sum (M : Matrix PairSpin PairSpin ℂ) (i : F
         ∑ a ∈ s, c a • sectionAt (w 0) (f a) := by
       funext z
       simp [sectionAt]
-    simp only [applyPair_succ, Finset.sum_apply, Pi.smul_apply]
+    simp only [Finset.sum_apply, Pi.smul_apply]
+    change applyPair M j (sectionAt (w 0) (∑ a ∈ s, c a • f a)) (Fin.tail w) =
+      ∑ a ∈ s, c a * applyPair M j (sectionAt (w 0) (f a)) (Fin.tail w)
     rw [h, ih, Finset.sum_apply]
     rfl
 
@@ -750,11 +744,10 @@ theorem applyPair_commute (M N : Matrix PairSpin PairSpin ℂ)
         omega
       · intro h
         funext w
-        simp only [applyPair_succ, section_applyPair]
         have hab : a.val+2 ≤ b.val := by
           change a.val+1+2 ≤ b.val+1 at h
           omega
-        exact congrFun (ih a b _ hab) _
+        exact congrFun (ih a b (sectionAt (w 0) v) hab) (Fin.tail w)
 
 theorem singlet_commute (i j : Fin (n+1)) (v : State (n+2))
     (h : i.val+2 ≤ j.val ∨ j.val+2 ≤ i.val) :

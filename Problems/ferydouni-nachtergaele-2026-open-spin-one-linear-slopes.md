@@ -44,7 +44,7 @@ The canonical record is `Golden/Frozen/state/D5/S3/Quantum/SpinChains/FerydouniN
 
 Tier 1 open problem with preregistration in [#27269](https://github.com/the-omega-institute/trureturing/issues/27269). Resolution `proved`.
 
-- **Proved.** The two derivatives exist for every $L\ge2$ and have the common limiting magnitude per site stated above. The length-indexed theorem also gives $L/4\le-\mu_1^+(L)\le L-1$ and $L/4\le\mu_1^-(L)\le L-1$ for $L\ge150$.
+- **Proved.** The two derivatives exist for every $L\ge2$ and have the common limiting magnitude per site stated above.
 - **Computed in the source.** Table 2 reports open- and periodic-chain slopes for $L=3,4,5,6,7$.
 - **Unresolved here.** The value of $a$, the thermodynamic spacing at fixed nonzero perturbation, and slope analogues for periodic boundaries or higher spin lie outside the settlement. The proof takes the one-sided derivative at fixed length before taking the length limit.
 

@@ -266,46 +266,6 @@ end
 section
 
 open Filter Topology Set
-open scoped InnerProductSpace
-
-namespace FN27269
-noncomputable section
-
-theorem excitedTripletMax_upper (n : ℕ) : excitedTripletMax n ≤ (n+1 : ℝ) := by
-  obtain ⟨v, _, hn, hf⟩ := excitedMax_attained n
-  have h := (tripletMap_expectation_bounds n (WithLp.toLp 2 v)).2
-  change (⟪WithLp.toLp 2 v, WithLp.toLp 2 (tripletSum (n+2) v)⟫_ℂ).re ≤
-    (n+1 : ℝ)*l2 v^2 at h
-  rw [← pairing_inner, hf, hn, one_pow, mul_one] at h
-  exact h
-
-theorem finite_signed_slope_bounds (n : ℕ) (hn : 150 ≤ n+2) :
-    ((n:ℝ)+2)/4 ≤ excitedTripletMax n ∧ excitedTripletMax n ≤ (n:ℝ)+1 ∧
-    ((n:ℝ)+2)/4 ≤ groundTripletMax n-excitedTripletMin n ∧
-      groundTripletMax n-excitedTripletMin n ≤ (n:ℝ)+1 := by
-  have hN : (150:ℝ) ≤ (n:ℝ)+2 := by exact_mod_cast hn
-  have hsub : n-2+2=n := by omega
-  have hcmp := groundTripletMax_le_excitedTripletMax_add (n-2)
-  rw [hsub] at hcmp
-  have hg := groundTripletMax_lower (n-2)
-  rw [Nat.cast_sub (by omega : 2 ≤ n), Nat.cast_ofNat] at hg
-  have hgu := groundMaxLength_upper (n+2)
-  have hgu' := hgu.resolve_right (by omega)
-  change groundTripletMax n ≤ ((n+2:ℕ):ℝ)-1 at hgu'
-  push_cast at hgu'
-  refine ⟨?_, excitedTripletMax_upper n, ?_, ?_⟩
-  · linarith
-  · linarith [groundTripletMax_lower n, (excitedTripletMin_bounds n).2]
-  · linarith [(excitedTripletMin_bounds n).1]
-
-end
-end FN27269
-
-end
-
-section
-
-open Filter Topology Set
 
 namespace FN27269
 noncomputable section
@@ -332,9 +292,6 @@ theorem length_signed_slopes_result :
       0 < groundDimension (L-2) ∧ groundDimension (L-2) < 3^L ∧
       Tendsto (lengthSlopeQuotient L) (𝓝[>] (0:ℝ)) (𝓝 (lengthMuPlus L)) ∧
       Tendsto (lengthSlopeQuotient L) (𝓝[<] (0:ℝ)) (𝓝 (lengthMuMinus L))) ∧
-    (∀ L : ℕ, 150 ≤ L →
-      (L:ℝ)/4 ≤ -lengthMuPlus L ∧ -lengthMuPlus L ≤ (L:ℝ)-1 ∧
-      (L:ℝ)/4 ≤ lengthMuMinus L ∧ lengthMuMinus L ≤ (L:ℝ)-1) ∧
     ∃ a ∈ Icc (1/2:ℝ) 1,
       Tendsto (fun L : ℕ => lengthMuPlus L/L) atTop (𝓝 (-a)) ∧
       Tendsto (fun L : ℕ => lengthMuMinus L/L) atTop (𝓝 a) := by
@@ -345,14 +302,6 @@ theorem length_signed_slopes_result :
     exact ⟨(groundDimension_valid n).1, (groundDimension_valid n).2,
       by simpa [lengthSlopeQuotient] using (source_signed_gap_slopes n).1,
       by simpa [lengthSlopeQuotient] using (source_signed_gap_slopes n).2⟩
-  constructor
-  · intro L hL
-    obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le (show 2 ≤ L by omega)
-    rw [Nat.add_comm 2 n, lengthMuPlus_eq, lengthMuMinus_eq, neg_neg]
-    have hn : 150 ≤ n+2 := by omega
-    push_cast
-    have h := finite_signed_slope_bounds n hn
-    exact ⟨h.1, by linarith [h.2.1], h.2.2.1, by linarith [h.2.2.2]⟩
   · obtain ⟨a, ha, hp, hm⟩ := normalized_signed_gap_slopes
     refine ⟨a, ha, ?_, ?_⟩
     · apply (tendsto_add_atTop_iff_nat 2).1
@@ -757,7 +706,7 @@ private theorem muMinus_eq (L : ℕ) (hL : 2 ≤ L) : muMinus L = FN27269.length
   simp only [muMinus, FN27269.lengthMuMinus, slopeQuotient_eq L hL]
 
 theorem result : claim := by
-  obtain ⟨hslopes, _, a, ha, hp, hm⟩ := FN27269.length_signed_slopes_result
+  obtain ⟨hslopes, a, ha, hp, hm⟩ := FN27269.length_signed_slopes_result
   constructor
   · intro L hL
     have hd : groundDimension L = FN27269.groundDimension (L-2) := by

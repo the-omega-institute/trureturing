@@ -163,20 +163,6 @@ theorem groundMaxLength_nonneg (L : ℕ) : 0 ≤ groundMaxLength L := by
     rw [groundMaxLength, ← h, pairing_inner]
     exact (tripletMap_expectation_bounds n (WithLp.toLp 2 v)).1
 
-theorem groundMaxLength_upper (L : ℕ) : groundMaxLength L ≤ (L : ℝ) - 1 ∨ L = 0 := by
-  match L with
-  | 0 => exact Or.inr rfl
-  | 1 => norm_num [groundMaxLength]
-  | n+2 =>
-    left
-    obtain ⟨v, _, hv, h⟩ := groundMax_attained n
-    rw [groundMaxLength, ← h, pairing_inner]
-    have hb := (tripletMap_expectation_bounds n (WithLp.toLp 2 v)).2
-    change (⟪WithLp.toLp 2 v, WithLp.toLp 2 (tripletSum (n+2) v)⟫_ℂ).re ≤ (n+1 : ℝ) * l2 v^2 at hb
-    rw [hv] at hb
-    push_cast
-    linarith
-
 def blockForm (v : State (n+2)) (d k : ℕ) (h : d+k ≤ n+1) : ℝ :=
   ∑ i : Fin k, (pairing v (triplet ⟨d+i.val, by omega⟩ v)).re
 
@@ -377,9 +363,6 @@ def bondDeficit : {n : ℕ} → Fin (n+1) → Word (n+2) → ℕ
     bondDeficit (0 : Fin (n+1)) w = deficit (w 0) + deficit (Fin.tail w 0) := by
   cases n <;> rfl
 
-@[simp] theorem bondDeficit_succ (i : Fin (n+1)) (w : Word (n+3)) :
-    bondDeficit i.succ w = bondDeficit i (Fin.tail w) := rfl
-
 theorem bondDeficit_swap (i : Fin (n+1)) (w : Word (n+2)) :
     bondDeficit i (swapWord i w) = bondDeficit i w := by
   induction n with
@@ -390,7 +373,8 @@ theorem bondDeficit_swap (i : Fin (n+1)) (w : Word (n+2)) :
   | succ n ih =>
     refine Fin.cases ?_ (fun j => ?_) i
     · simp [frontSwapWord, prepend, add_comm]
-    · simp [prepend, ih]
+    · change bondDeficit j (Fin.tail (swapWord j.succ w)) = bondDeficit j (Fin.tail w)
+      simpa [prepend] using ih j (Fin.tail w)
 
 private theorem frontSwap_eq_of_deficit_zero (w : Word (n+2))
     (h : deficit (w 0) + deficit (Fin.tail w 0) = 0) :
@@ -500,7 +484,8 @@ theorem bondDeficit_total (w : Word (n+2)) :
     omega
   | succ n ih =>
     rw [Fin.sum_univ_succ, bondDeficit_zero]
-    simp only [bondDeficit_succ]
+    change (deficit (w 0) + deficit (Fin.tail w 0) +
+      ∑ j : Fin (n+1), bondDeficit j (Fin.tail w)) + deficit (w 0) ≤ _
     rw [wordDeficit]
     have h := ih (Fin.tail w)
     omega
