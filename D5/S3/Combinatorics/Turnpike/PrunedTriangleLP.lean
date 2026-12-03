@@ -102,5 +102,36 @@ theorem weightedAtoms_marginal {α β : Type*} [Fintype α] [DecidableEq α]
   · intro b _ hb
     simp [atom,hb]
   · simp
+
+/-- Weighted atoms give a feasible pruned block when their mass, marginals and masks agree. -/
+theorem prunedBlock_weightedAtoms {n d k : ℕ} {y : Fin d → ℝ} {μ : Fin d → ℕ}
+    [DecidableEq (Relation y μ)] (P : Assignment n d) (τ : Triangle n)
+    (a : Fin k → Relation y μ) (z : Fin k → ℝ)
+    (hnonneg : ∀ r, 0 ≤ weightedAtoms a z r)
+    (htotal : ∑ r, weightedAtoms a z r = 1)
+    (hmarginal : ∀ u q, (∑ r, if coordinate u r.1 = q then weightedAtoms a z r else 0) =
+      P (edge τ u) q)
+    (hmask : ∀ s, z s ≠ 0 → ProductAllowed μ τ (a s).1) :
+    PrunedBlock P τ (weightedAtoms a z) := by
+  have hupper (r : Relation y μ) : weightedAtoms a z r ≤ 1 := by
+    rw [← htotal]
+    exact Finset.single_le_sum (fun r _ => hnonneg r) (Finset.mem_univ r)
+  refine ⟨⟨fun r => ⟨hnonneg r, hupper r⟩, htotal,
+    hmarginal 0, hmarginal 1, hmarginal 2⟩, ?_⟩
+  intro r
+  classical
+  by_cases hr : ProductAllowed μ τ r.1
+  · simp only [ProductAllowed] at hr
+    simpa [rankMask, hr.1, hr.2.1, hr.2.2] using hupper r
+  · have hzero : weightedAtoms a z r = 0 := by
+      unfold weightedAtoms
+      refine Finset.sum_eq_zero fun s _ => ?_
+      by_cases hz : z s = 0
+      · simp [hz]
+      · have hne : r ≠ a s := fun h => hr (h ▸ hmask s hz)
+        simp [atom, hne]
+    rw [hzero]
+    unfold rankMask
+    split_ifs <;> norm_num
 end
 end Omega.Turnpike

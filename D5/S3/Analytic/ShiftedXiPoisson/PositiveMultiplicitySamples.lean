@@ -210,7 +210,7 @@ private theorem iteratedDeriv_squareRootTerm_continuousAt (n : ℕ) {r : ℝ} (h
   exact (hwithin.congr fun q hq => (iteratedDerivWithin_of_isOpen isOpen_Iio hq).symm).continuousAt
     (Iio_mem_nhds hr)
 
-private theorem kernel_deriv_even_pos_near_zero {n : ℕ} (hn : Even n) :
+theorem kernel_deriv_even_pos_near_zero {n : ℕ} (hn : Even n) :
     ∃ δ ∈ Ioc (0 : ℝ) 1, ∀ r ∈ Ioo 0 δ, 0 < iteratedDeriv n kernel r := by
   let scaled (r : ℝ) := (n.factorial : ℝ) * (4 * (n+1) - 2*r) -
     r ^ (n+2) * iteratedDeriv n (term 0 2) r
@@ -291,7 +291,7 @@ private theorem squareRootTerm_deriv_tendsto_atTop (n : ℕ) (hn : 0 < n) :
       exact mul_le_mul_of_nonneg_left (mul_le_mul hxpow hypow (by positivity) (by positivity)) (by positivity)
     _ ≤ _ := by simpa only [Nat.cast_one, one_pow, mul_one] using hm
 
-private theorem kernel_deriv_even_neg_near_one {n : ℕ} (hn : Even n) (hnpos : 0 < n) :
+theorem kernel_deriv_even_neg_near_one {n : ℕ} (hn : Even n) (hnpos : 0 < n) :
     ∃ δ ∈ Ico (0 : ℝ) 1, ∀ r ∈ Ioo δ 1, iteratedDeriv n kernel r < 0 := by
   let pole (r : ℝ) := (n.factorial : ℝ) * (r⁻¹)^(n+2) * (4 * (n+1) - 2*r)
   have hpcont : ContinuousAt pole 1 := by

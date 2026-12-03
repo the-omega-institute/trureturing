@@ -51,6 +51,8 @@ jobs:
             .github/scripts/report-resource-service.py
             Meta/local-ci-paths/mise.toml
             Meta/publication-dependency-cache/mise.toml
+            Meta/analysis-toolchain/mise.toml
+            Meta/benchmark-cache-keys/mise.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
@@ -174,9 +176,16 @@ jobs:
           python3 "$RUNNER_TEMP/stop-build-servers.py" candidate
       - name: Reconstruct the CI scope and select dependency cache keys
         id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller/Meta/benchmark-cache-keys
         run: |
           python3 -B tools/benchmarks/scoped_report.py plan --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
-          python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+          config="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-cache-keys"
+          mise -C "$config" install http:chrono-cache http:trureturing-dependency-cache
+          mise -C "$config" exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --check-project-paths
       - name: Bind the candidate and its comparison base to the same tools overlay
         env:
           HISTORICAL_HEAD: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
@@ -242,7 +251,11 @@ jobs:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
       - name: Install the pinned Lean toolchain
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C "$RUNNER_TEMP/benchmark-controller/Meta/analysis-toolchain" exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - name: Start measuring compiler preparation
         run: python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-start"
       - uses: actions/cache/restore@v5
