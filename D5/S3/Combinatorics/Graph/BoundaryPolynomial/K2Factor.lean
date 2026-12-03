@@ -539,11 +539,6 @@ private def weight {R : Type*} [CommSemiring R] (boundarySize subsetSize : ℕ) 
     Polynomial (Polynomial R) :=
   C (X ^ boundarySize) * X ^ subsetSize
 
-private theorem weight_add {R : Type*} [CommSemiring R] (a b c d : ℕ) :
-    weight (R := R) (a + b) (c + d) = weight a c * weight b d := by
-  simp only [weight, pow_add, map_mul]
-  ac_rfl
-
 private theorem weight_sum {R I : Type*} [CommSemiring R] [Fintype I] (a b : I → ℕ) :
     weight (R := R) (∑ i, a i) (∑ i, b i) = ∏ i, weight (a i) (b i) := by
   simp only [weight]
