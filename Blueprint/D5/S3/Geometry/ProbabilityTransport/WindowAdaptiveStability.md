@@ -1,0 +1,34 @@
+# Uniform adaptive recovery inside separated activation intervals
+
+## Abstract
+
+For a nonempty family of n plus one rates, n plus one adaptive commands control joint recovery under bounded error.
+
+**Theorem 1.1 (One command per rate with bounded errors).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/WindowAdaptiveStability.exists_noisy_scan`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/WindowAdaptiveStability.exists_noisy_scan` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let the positive offset radius be b. For every pair of rates in activation order, let the later activation time exceed the earlier one by at least four times b. The two commands at a level are its activation time plus two and three times b. For these rates and radius, the policy and a positive constant are fixed. For every real history of length n plus one and every nonnegative error bound, a fit consists of a nonnegative unit-mass table and an offset of magnitude at most b. Its true mean at each command selected from the preceding observations lies within the error bound of the next observation. Any two fits to one history differ in the offset and every cell by at most the fixed constant times the error bound.
+
+Use one command per level until the reading exceeds its threshold. The thresholds increase geometrically. For small enough error, earlier readings below or equal to threshold bound the total preceding mass. A crossing before the last level forces its mass to dominate that prefix. Take the second command there, then one per level through the penultimate cell. Normalization supplies the omitted final mass. With no earlier crossing, take one command at every cell. In this branch the final cell has at least three quarters of the mass in each fit under the small-error bound.
+
+For two fits, the earlier single readings form a triangular system. Its diagonal is bounded away from zero. The prefix error is bounded by a constant times the mean error plus the preceding mass times the offset gap. At a crossing the two diagonal coefficients have a determinant proportional to the hyperbolic sine of the offset gap times the cell rate. On the final-cell branch the single diagonal coefficient has a uniform lower slope, and normalization controls the difference of the last masses. In both branches the mass bound absorbs the preceding error term. With the offset controlled, forward substitution bounds the first cells and normalization bounds the last. For errors above the small-error bound the diameter of the parameter domain gives a bound with the same form.
+
+The estimate covers zero cells and offsets at the endpoints. Multiplying the mean gain by a positive factor multiplies all readings and their error bound by that factor. The original policy acts on the scaled history divided by the factor, and its error constant is divided by that factor.
+
+For the 64 three-clock rates, arrange the cells in activation order, then apply this result with the original shared offset interval. Every selected command is one of the paired commands whose effective time stays strictly between log two and log three. Permuting the table back preserves all means and coordinatewise bounds. At zero error AdaptiveOffsetBudget.adaptive_transcript_collision excludes any smaller deterministic budget, since the clipped-sinh response is continuous in the offset. The optimum is 64 commands.
+
+The calibrated population mean assumes a common zero ordinate independent of the full clock-rate triple in one preparation. The declaration D5.S3.Zeros.GRH.riemannHypothesis puts the nontrivial zeros on the critical line in the spectral phase reduction. The trial count and confidence needed to estimate those means require separate bounds.
+
+## References
+
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/WindowAdaptiveStability.exists_noisy_scan`
+- Dependency: [D5/S3/Geometry/ProbabilityTransport/FiniteRateDelayStability](FiniteRateDelayStability.md)
+- Dependency: [D5/S3/Geometry/ProbabilityTransport/ThreeClockDelayStability](ThreeClockDelayStability.md)
+- Dependency: [D5/S3/Geometry/ProbabilityTransport/WindowAdaptiveBudget](WindowAdaptiveBudget.md)
