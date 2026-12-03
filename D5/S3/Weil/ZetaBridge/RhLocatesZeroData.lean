@@ -38,11 +38,6 @@ theorem zeroData_zero_on_critical_line_of_rh
   unfold criticalAbscissa
   exact Zeta23.RH_implies_on_line hRH h
 
--- The conditional hypothesis context is jointly witnessable by its binders.
-example (hRH : RiemannHypothesis) (Z : ZeroData) (n : ℕ) :
-    RiemannHypothesis ∧ Nonempty ZeroData ∧ Nonempty ℕ :=
-  ⟨hRH, ⟨Z⟩, ⟨n⟩⟩
-
 -- The quantified index domain has a closed inhabitant.
 example : Nonempty ℕ := ⟨0⟩
 

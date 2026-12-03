@@ -42,13 +42,13 @@ set_option maxHeartbeats 0
 set_option Elab.async false
 
 private abbrev Row := Fin 3 → Fin 3
-private def horizontal : Finset (Fin 3 × Fin 3) := HardinA229588Strip.horizontal
-private def between : Finset (Fin 3 × Fin 3) := {(0, 0), (0, 1), (1, 0), (1, 1), (1, 2), (2, 1), (2, 2)}
-private def Valid (p : Row) (d : ℕ) : Prop :=
+def horizontal : Finset (Fin 3 × Fin 3) := HardinA229588Strip.horizontal
+def between : Finset (Fin 3 × Fin 3) := {(0, 0), (0, 1), (1, 0), (1, 1), (1, 2), (2, 1), (2, 2)}
+def Valid (p : Row) (d : ℕ) : Prop :=
   d ≤ 1 ∧ bondDefects horizontal p p ≤ 1 - d
 private instance decidableValid (p : Row) (d : ℕ) : Decidable (Valid p d) :=
   inferInstanceAs (Decidable (_ ∧ _))
-private def cl (p : Row) (d : ℕ) : Fin 8 :=
+def cl (p : Row) (d : ℕ) : Fin 8 :=
   if d = 1 ∧ (HardinColumnContinuations.classH p = 0) then 0 else
   if d = 1 ∧ (HardinColumnContinuations.classH p = 1) then 1 else
   if d = 1 ∧ (HardinColumnContinuations.classH p = 2) then 2 else
@@ -57,7 +57,7 @@ private def cl (p : Row) (d : ℕ) : Fin 8 :=
   if d = 0 ∧ (HardinColumnContinuations.classH p = 1) then 5 else
   if d = 0 ∧ (HardinColumnContinuations.classH p = 2) then 6 else
   7
-private def T : Matrix (Fin 8) (Fin 8) ℤ :=
+def T : Matrix (Fin 8) (Fin 8) ℤ :=
   ![![(HardinColumnContinuations.Hfull 0 0 : ℤ), (HardinColumnContinuations.Hfull 0 1 : ℤ), (HardinColumnContinuations.Hfull 0 2 : ℤ), (HardinColumnContinuations.Hfull 0 3 : ℤ), 0, 0, 0, 0],
     ![(HardinColumnContinuations.Hfull 1 0 : ℤ), (HardinColumnContinuations.Hfull 1 1 : ℤ), (HardinColumnContinuations.Hfull 1 2 : ℤ), (HardinColumnContinuations.Hfull 1 3 : ℤ), 0, 3, 2, 1],
     ![(HardinColumnContinuations.Hfull 2 0 : ℤ), (HardinColumnContinuations.Hfull 2 1 : ℤ), (HardinColumnContinuations.Hfull 2 2 : ℤ), (HardinColumnContinuations.Hfull 2 3 : ℤ), 0, 4, 1, 0],
@@ -66,9 +66,9 @@ private def T : Matrix (Fin 8) (Fin 8) ℤ :=
     ![0, 0, 0, 0, (HardinColumnContinuations.Hfull 1 0 : ℤ), (HardinColumnContinuations.Hfull 1 1 : ℤ), (HardinColumnContinuations.Hfull 1 2 : ℤ), (HardinColumnContinuations.Hfull 1 3 : ℤ)],
     ![0, 0, 0, 0, (HardinColumnContinuations.Hfull 2 0 : ℤ), (HardinColumnContinuations.Hfull 2 1 : ℤ), (HardinColumnContinuations.Hfull 2 2 : ℤ), (HardinColumnContinuations.Hfull 2 3 : ℤ)],
     ![0, 0, 0, 0, (HardinColumnContinuations.Hfull 3 0 : ℤ), (HardinColumnContinuations.Hfull 3 1 : ℤ), (HardinColumnContinuations.Hfull 3 2 : ℤ), (HardinColumnContinuations.Hfull 3 3 : ℤ)]]
-private def initial : Fin 8 → ℤ := ![3, 12, 6, 6, 0, 0, 0, 0]
-private def terminal : Fin 8 → ℤ := ![0, 0, 0, 0, 1, 1, 1, 1]
-private def W : Fin 9 → Fin 8 → ℤ :=
+def initial : Fin 8 → ℤ := ![3, 12, 6, 6, 0, 0, 0, 0]
+def terminal : Fin 8 → ℤ := ![0, 0, 0, 0, 1, 1, 1, 1]
+def W : Fin 9 → Fin 8 → ℤ :=
   ![![3, 12, 6, 6, 0, 0, 0, 0],
     ![24, 24, 6, 0, 0, 72, 30, 18],
     ![78, 120, 48, 0, 102, 168, 54, 24],
@@ -90,7 +90,7 @@ def a (n : ℕ) : ℕ :=
     (@Canonical (Fin 3 × Fin n)
       (LinearOrder.lift' finProdFinEquiv finProdFinEquiv.injective).toLT 3 A)).card
 
-private theorem finite_certificate :
+theorem finite_certificate :
     (∀ p (d : Fin 2), Valid p d.val →
       terminal (cl p d.val) = (if d.val = 0 then 1 else 0)) ∧
     (∀ p (d : Fin 2), Valid p d.val → ∀ r : Row,

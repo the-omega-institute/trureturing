@@ -15,7 +15,6 @@ open _root_.D5.S3.Weil.ZeroData.UnconditionalCanonicalZeroData
 open _root_.D5.S3.Analytic.Fourier.XiThetaTransform
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.ShiftedPoissonSemigroup
 open private source_map from D5.S3.Zeros.Jensen.SourceJensenIntegralExtension
-open private xi_square_source_at_zero from D5.S3.Zeros.Resolvent.XiSquareExteriorRemainder
 open LeanInformationAudit Filter Metric Polynomial Set
 open scoped Topology
 

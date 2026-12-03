@@ -64,55 +64,6 @@ open scoped BigOperators ComplexConjugate ComplexOrder Matrix
 
 variable {Z : ZeroData} {ι : Type*} [Fintype ι]
 
-private theorem node_sq_ne (F : FiniteEvenWeilOrbitFrame Z ι)
-    (u v : Sum ι ι) (huv : u ≠ v) :
-    (F.nodeEquiv u).1 ^ 2 ≠ (F.nodeEquiv v).1 ^ 2 := by
-  have hne : (F.nodeEquiv u).1 ≠ (F.nodeEquiv v).1 :=
-    fun h => huv (F.nodeEquiv.injective (Subtype.ext h))
-  have hneg := F.signSeparated (F.nodeEquiv u).property
-    (F.nodeEquiv v).property hne
-  exact fun h => (sq_eq_sq_iff_eq_or_eq_neg.mp h).elim hne hneg
-
-private theorem node_sq_ne_exception [DecidableEq ι]
-    (F : FiniteEvenWeilOrbitFrame Z ι) (R sigma : ℝ)
-    (u : Sum ι ι) (n : ℕ) (hn : n ∈ sparsePacketExceptions F R sigma) :
-    (F.nodeEquiv u).1 ^ 2 ≠ Z.gamma n ^ 2 := by
-  have hnot : n ∉ frameTargetIndices F := (Finset.mem_sdiff.mp hn).2
-  intro heq
-  apply hnot
-  cases u with
-  | inl i =>
-    apply orbit_subset_frameTargetIndices F i
-    rw [F.plusNode] at heq
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp heq with h | h
-    · have hi : n = F.index i := gamma_injective Z h.symm
-      simp [zeroOrbit, hi]
-    · have hi : n = Z.reflection (F.index i) := by
-        apply gamma_injective Z
-        simpa only [Z.gamma_reflection, neg_neg] using (congrArg Neg.neg h).symm
-      simp [zeroOrbit, hi]
-  | inr i =>
-    apply orbit_subset_frameTargetIndices F i
-    rw [F.minusNode] at heq
-    rcases sq_eq_sq_iff_eq_or_eq_neg.mp heq with h | h
-    · have hi : n = Z.conjugation (Z.reflection (F.index i)) := by
-        apply gamma_injective Z
-        simpa using h.symm
-      simp [zeroOrbit, hi]
-    · have hi : n = Z.conjugation (F.index i) := by
-        apply gamma_injective Z
-        simpa only [Z.gamma_conjugation, neg_neg] using (congrArg Neg.neg h).symm
-      simp [zeroOrbit, hi]
-
-private theorem finite_positive_lower_bound {α : Type*}
-    (s : Finset α) (f : α → ℝ) (hf : ∀ x ∈ s, 0 < f x) :
-    ∃ t : ℝ, 0 < t ∧ ∀ x ∈ s, t ≤ f x := by
-  classical
-  by_cases hs : s.Nonempty
-  · obtain ⟨x, hx, hmin⟩ := s.exists_min_image f hs
-    exact ⟨f x, hf x hx, hmin⟩
-  · exact ⟨1, zero_lt_one, fun x hx => (hs ⟨x, hx⟩).elim⟩
-
 /-- A supplied frame yields a sparse packet with proved geometry, cutoff and
 integer budget, hence explicit depth, support and quadratic margin three. -/
 theorem exists_instantiated_sparse_negative_certificate
@@ -149,15 +100,15 @@ theorem exists_instantiated_sparse_negative_certificate
       (Finset.mem_univ u)).trans (le_max_right _ _)
   let pairs := (Finset.univ : Finset (Sum ι ι × Sum ι ι)).filter
     (fun uv => uv.1 ≠ uv.2)
-  obtain ⟨sigma, hsigma, hgap⟩ := finite_positive_lower_bound pairs
+  obtain ⟨sigma, hsigma, hgap⟩ := FrameSeparationParameters.finite_positive_lower_bound pairs
     (fun uv => ‖(F.nodeEquiv uv.1).1 ^ 2 - (F.nodeEquiv uv.2).1 ^ 2‖)
     (fun uv huv => norm_pos_iff.mpr (sub_ne_zero.mpr
-      (node_sq_ne F uv.1 uv.2 (Finset.mem_filter.mp huv).2)))
+      (FrameSeparationParameters.node_sq_ne F uv.1 uv.2 (Finset.mem_filter.mp huv).2)))
   let cross := (Finset.univ : Finset (Sum ι ι)) ×ˢ sparsePacketExceptions F R sigma
-  obtain ⟨tau, htau, hcross⟩ := finite_positive_lower_bound cross
+  obtain ⟨tau, htau, hcross⟩ := FrameSeparationParameters.finite_positive_lower_bound cross
     (fun un => ‖(F.nodeEquiv un.1).1 ^ 2 - Z.gamma un.2 ^ 2‖)
     (fun un hun => norm_pos_iff.mpr (sub_ne_zero.mpr
-      (node_sq_ne_exception F R sigma un.1 un.2 (Finset.mem_product.mp hun).2)))
+      (FrameSeparationParameters.node_sq_ne_exception F R sigma un.1 un.2 (Finset.mem_product.mp hun).2)))
   have hgapAll (u v : Sum ι ι) (huv : u ≠ v) :
       sigma ≤ ‖(F.nodeEquiv u).1 ^ 2 - (F.nodeEquiv v).1 ^ 2‖ :=
     hgap (u, v) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, huv⟩)

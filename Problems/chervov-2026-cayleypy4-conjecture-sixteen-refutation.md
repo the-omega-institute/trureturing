@@ -94,10 +94,43 @@ The public theorem has `proof_shape: content`: the containment of the
 `m`-move reachable set in the listed ball is a new proposition on the live
 proof path. Its admission basis is `open-problem-resolution`.
 
+### What the five-cycle settlement shows
+
+The [five-cycle refutation](../D5/S3/Combinatorics/ShrunkenGrassmannian/FiveCycleRefutation.lean)
+in [#37866](https://github.com/the-omega-institute/trureturing/issues/37866)
+proves that the `k = 5` clause of this Tier 1 conjecture fails beyond every
+cutoff under both readings. The original resolution uses the `k = 4`
+counterexample. The five-cycle result rules out the formula even when
+tested on its own and when both counts are arbitrarily large.
+At length `8t + 3` the counts `4t + 1` and `4t + 2` are complementary.
+They give the same graph diameter by complement and the same central
+eccentricity by reverse-complement. The formula assigns the two counts
+different values, so at least one count fails for each statistic at every
+`t ≥ 1`. Both orderings are in the range printed on p. 75 of v1. Restricting
+to `L ≤ N − L` excludes the larger count in each pair and leaves that
+restricted formula open here. The three-cycle theorem still covers the
+`k = 3` clause.
+
+The five-cycle declaration is
+`D5/S3/Combinatorics/ShrunkenGrassmannian/FiveCycleRefutation.result`.
+The induction that transports reachability at every move budget supplies
+its `escape-witness` admission basis. The public result is the designated
+refutation result (`basis=refutes`) and is exempt from four-slot escape
+registration (CLAUDE.md §3.9).
+
+### Five-cycle literature check
+
+arXiv lists v1 for 2603.22195, and §8.8, pp. 73–75, gives the inverse-closed
+case over both ordered counts. The four citing abstracts indexed by Semantic
+Scholar (arXiv:2607.13219, 2607.12026, 2610.22571 and 2610.14373) concern
+TopSpin search, finite-group Cayley graphs, quantum periods, and transposition
+spectra, respectively. The related repository results cover the inverse-closed
+three-cycle clause (#10230), the four-cycle failure (#10252), and the
+five-cycle formula without inverses (PR #10540). The inverse-closed asymptotic
+five-cycle settlement is `not-found-in-searched-scope`.
+
 ## ASSUMED-UNVERIFIED
 
-The failures lie at the boundary `min(L, N − L) ≤ 3`; whether the formula
-holds for all `L ≥ 4`, `N − L ≥ 4` is not settled here. The `k = 5` clause
-is not settled here. The bounded literature check does not establish
-exhaustive worldwide novelty, priority, or the absence of an independent
-proof.
+The recorded `k = 4` scan finds failures at `min(L, N − L) ≤ 3`. Whether
+the four-cycle formula holds throughout `L ≥ 4`, `N − L ≥ 4` remains open
+here. Worldwide priority for the five-cycle result remains unverified.

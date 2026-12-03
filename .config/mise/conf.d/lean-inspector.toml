@@ -5,7 +5,7 @@ strip_components = 1
 bin_path = "tools/lean-inspector"
 
 [tools."http:trureturing-lean-report".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.1/trureturing-lean-report-linux-aarch64.tar.gz"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/inspector-v0.1.0-alpha.1/trureturing-lean-report-linux-aarch64.tar.gz?chrono_refresh={{ now() | date(format='%s') }}"
 checksum = "sha256:3cd04fce82e39ebd6cf18726b31381bb13596a5a6bc3edf7f365ac4a38367080"
 
 [tools."http:trureturing-lean-report".platforms.linux-x64]

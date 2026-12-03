@@ -98,7 +98,7 @@ def encode (q : ℕ) (hq : 0 < q) (x : ResetPath q) :
         ofAdd (x.val (t + 1)).1
       cases (x.val t).1 <;> cases (x.val (t + 1)).1 <;> rfl
 
-private theorem edge_support (q : ℕ) (e : Edge (resetMatrix q)) :
+theorem edge_support (q : ℕ) (e : Edge (resetMatrix q)) :
     (e.target.val = 0 ∧ e.label = ofAdd true) ∨
       (e.target.val = e.source.val + 1 ∧ e.label = 1) := by
   have hn : 0 < ((resetMatrix q) e.source e.target).coeff e.label :=

@@ -37,32 +37,6 @@ noncomputable def compatibleRestriction
   map_one' := Subtype.ext (map_one (jointRestriction L₁ L₂))
   map_mul' sigma tau := Subtype.ext (map_mul (jointRestriction L₁ L₂) sigma tau)
 
-private theorem restrictToSharedLeft_apply
-    {K E : Type*} [Field K] [Field E] [Algebra K E]
-    (L₁ L₂ : IntermediateField K E) [Normal K L₁] [Normal K L₂]
-    (sigma : Gal(L₁/K)) (x : sharedField L₁ L₂) :
-    ((restrictToSharedLeft L₁ L₂ sigma x : sharedField L₁ L₂) : E) =
-      ((sigma ⟨x, x.property.1⟩ : L₁) : E) := by
-  let S : IntermediateField K E := sharedField L₁ L₂
-  let hS : S ≤ L₁ := by
-    dsimp [S, sharedField]
-    exact inf_le_left
-  let T : IntermediateField K L₁ := S.restrict hS
-  letI : Normal K S := by
-    change Normal K (L₁ ⊓ L₂ : IntermediateField K E)
-    infer_instance
-  letI : Normal K T := Normal.of_algEquiv (S.restrict_algEquiv hS)
-  let equiv : S ≃ₐ[K] T := S.restrict_algEquiv hS
-  let y : T := (AlgEquiv.restrictNormalHom T sigma) (equiv x)
-  change ((equiv.symm y : S) : E) = ((sigma ⟨x, x.property.1⟩ : L₁) : E)
-  have htransport : ((equiv.symm y : S) : E) = ((y : T) : L₁) := by
-    exact congrArg (fun z : T => ((z : L₁) : E)) (equiv.apply_symm_apply y)
-  have hrestrict : ((y : T) : L₁) = sigma ((equiv x : T) : L₁) := by
-    exact AlgEquiv.restrictNormal_commutes sigma T (equiv x)
-  have hrestrictE : ((y : T) : L₁) = ((sigma ((equiv x : T) : L₁) : L₁) : E) :=
-    congrArg (fun z : L₁ => ((z : L₁) : E)) hrestrict
-  exact htransport.trans (hrestrictE.trans rfl)
-
 private theorem compatibleRestriction_injective
     {K E : Type*} [Field K] [Field E] [Algebra K E]
     (L₁ L₂ : IntermediateField K E) [Normal K L₁] [Normal K L₂]

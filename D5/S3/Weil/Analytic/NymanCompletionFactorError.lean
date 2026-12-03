@@ -99,9 +99,9 @@ private theorem gronwall_deviation {L a b : ℝ} (hL : 0 < L) (hab : a ≤ b) {F
   simpa [gronwallBound_of_K_ne_0 hL.ne', hL.ne'] using h
 
 
-private def completionA (s : ℂ) : ℂ := s * (s - 1) * Complex.Gammaℝ s * (1 / 2)
+def completionA (s : ℂ) : ℂ := s * (s - 1) * Complex.Gammaℝ s * (1 / 2)
 
-private theorem completionA_nonzero {s : ℂ} (hlo : 0 < s.re) (hhi : s.re < 1) :
+theorem completionA_nonzero {s : ℂ} (hlo : 0 < s.re) (hhi : s.re < 1) :
     completionA s ≠ 0 := by
   have hs : s ≠ 0 := by intro h; simp [h] at hlo
   have hs1 : s - 1 ≠ 0 := by
@@ -228,7 +228,7 @@ def correction (ε k t : ℝ) : ℂ :=
   let sHigh := horizontalPoint (1 / 2 + (1 + k) * ε) t
   (completionA sHigh / completionA sLow * (s₀ / sLow) - 1) / s₀
 
-private theorem correction_majorant (ε k t : ℝ) (he0 : 0 ≤ ε) (he1 : ε ≤ 1 / 8)
+theorem correction_majorant (ε k t : ℝ) (he0 : 0 ≤ ε) (he1 : ε ≤ 1 / 8)
     (hk0 : 0 ≤ k) (hk1 : k ≤ 1) :
     ‖correction ε k t‖ ≤ (5 * (96 * Real.exp 5 + 4)) * ε * (2 + |t|) ^ (-3 / 4 : ℝ) := by
   let a := 1 / 2 - (1 - k) * ε

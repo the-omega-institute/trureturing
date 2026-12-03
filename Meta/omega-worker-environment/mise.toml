@@ -1,0 +1,17 @@
+# Source f023574b8d77dd168e03e33f7af41e8a6b5364a7
+[tools."http:trureturing-omega-audit-profile"]
+version = "0.1.0-alpha.13"
+bin = "trureturing-omega-audit-profile"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:trureturing-omega-audit-profile".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.13/trureturing-omega-audit-profile-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:aee04c2a30bcf5a9e8992450d86be51dd2dae1bab13a668fa927574216502ff4"
+
+[tools."http:trureturing-omega-audit-profile".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.13/trureturing-omega-audit-profile-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:b1d4771b08178c14dec041426b5ed29bf35cde7c3e5b0dd64b8d1bdbab1aeda3"
+
+[tools."http:trureturing-omega-audit-profile".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.13/trureturing-omega-audit-profile-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:e5d48b75f8f29145651e7436df84995d6ff6f448e2797669588b4bc9a6100506"

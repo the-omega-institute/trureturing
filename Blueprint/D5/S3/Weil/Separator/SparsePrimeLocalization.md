@@ -4,7 +4,19 @@
 
 Five narrow source cells confine the logarithmic prime samples to four dyadic shifts.
 
-**Definition 1.1 (Five source cells).**
+**Theorem 1.1 (An explicit logarithmic gap).**
+
+$$\forall a \in Nat, b \in Nat,\; (0 < a \land a < b) \Rightarrow \frac{1}{a + 1} \le \operatorname{log}\left(b\right) - \operatorname{log}\left(a\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Weil/Separator/SparsePrimeLocalization.log_nat_step_lower` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For positive integers a<b, log b-log a is at least 1/(a+1). Apply log x≥1-1/x at x=(a+1)/a, then use monotonicity of log. This separates unequal integer logarithms when a correlation peak is confined to a sufficiently narrow interval.
+
+**Definition 1.2 (Five source cells).**
 
 $$\forall e \in Real,\; \operatorname{fiveClusterSupport}\left(e\right) = \operatorname{Icc}\left(-2 \cdot \operatorname{log}\left(2\right) - e, -2 \cdot \operatorname{log}\left(2\right) + e\right) \cup \operatorname{Icc}\left(-\operatorname{log}\left(2\right) - e, -\operatorname{log}\left(2\right) + e\right) \cup \operatorname{Icc}\left(0 - e, 0 + e\right) \cup \operatorname{Icc}\left(\operatorname{log}\left(2\right) - e, \operatorname{log}\left(2\right) + e\right) \cup \operatorname{Icc}\left(2 \cdot \operatorname{log}\left(2\right) - e, 2 \cdot \operatorname{log}\left(2\right) + e\right)$$
 
@@ -16,7 +28,7 @@ $$\forall e \in Real,\; \operatorname{fiveClusterSupport}\left(e\right) = \opera
 
 The cells have half-width e and centers at minus two, minus one, zero, one and two times log 2. The definition also includes nonpositive half-widths.
 
-**Theorem 1.2 (The full prime term equals its four dyadic contributions).**
+**Theorem 1.3 (The full prime term equals its four dyadic contributions).**
 
 $$\forall f \in WeilTestFunction, e \in Real,\; (e < \frac{1}{34} \land \operatorname{tsupport}\left(f\right) \subseteq \operatorname{fiveClusterSupport}\left(e\right)) \Rightarrow \operatorname{primeTerm}\left(\operatorname{convolutionSquare}\left(f\right)\right) = \sum_{n \in \{2, 4, 8, 16\}} \operatorname{primeSummand}\left(\operatorname{convolutionSquare}\left(f\right), n\right)$$
 
@@ -33,4 +45,5 @@ Since 2e is below 1/17, every surviving integer equals a power of two with expon
 ## References
 
 - Truth anchor: `D5/S3/Weil/Separator/SparsePrimeLocalization.fiveClusterSupport`
+- Truth anchor: `D5/S3/Weil/Separator/SparsePrimeLocalization.log_nat_step_lower`
 - Truth anchor: `D5/S3/Weil/Separator/SparsePrimeLocalization.primeTerm_eq_four_dyadic`

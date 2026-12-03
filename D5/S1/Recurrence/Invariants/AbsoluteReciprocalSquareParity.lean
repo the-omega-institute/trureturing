@@ -17,14 +17,14 @@ namespace D5.S1.Recurrence.Invariants.AbsoluteReciprocalSquareParity
 noncomputable def absSeries (F : PowerSeries ℤ) : PowerSeries ℤ :=
   mk (fun n => |coeff n F|)
 
-private def Agree (n : ℕ) (F G : PowerSeries ℤ) : Prop :=
+def Agree (n : ℕ) (F G : PowerSeries ℤ) : Prop :=
   ∀ i < n, coeff i F = coeff i G
 
-private theorem agree_iff (n : ℕ) (F G : PowerSeries ℤ) :
+theorem agree_iff (n : ℕ) (F G : PowerSeries ℤ) :
     Agree n F G ↔ (X : PowerSeries ℤ) ^ n ∣ F - G := by
   simp [Agree, X_pow_dvd_iff, map_sub, sub_eq_zero]
 
-private theorem agree_pow {n : ℕ} {F G : PowerSeries ℤ}
+theorem agree_pow {n : ℕ} {F G : PowerSeries ℤ}
     (h : Agree n F G) (k : ℕ) : Agree n (F ^ k) (G ^ k) :=
   (agree_iff _ _ _).mpr (((agree_iff _ _ _).mp h).trans (sub_dvd_pow_sub_pow F G k))
 
@@ -36,13 +36,13 @@ private theorem agree_mul {n : ℕ} {F G U V : PowerSeries ℤ}
   convert dvd_add h1 h2 using 1
   ring
 
-private theorem agree_abs {n : ℕ} {F G : PowerSeries ℤ} (h : Agree n F G) :
+theorem agree_abs {n : ℕ} {F G : PowerSeries ℤ} (h : Agree n F G) :
     Agree n (absSeries F) (absSeries G) := by
   intro i hi
   simp only [absSeries, coeff_mk, h i hi]
 
 -- Multiplication by the two inverses transports the difference without losing a degree.
-private theorem agree_inv {n : ℕ} {F G : PowerSeries ℤ}
+theorem agree_inv {n : ℕ} {F G : PowerSeries ℤ}
     (hF : constantCoeff F = 1) (hG : constantCoeff G = 1) (h : Agree n F G) :
     Agree n (invOfUnit F 1) (invOfUnit G 1) := by
   have hFI := mul_invOfUnit F 1 (by simpa using hF)
