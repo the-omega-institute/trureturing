@@ -1,0 +1,17 @@
+{
+  "schema": "scribe-published-inputs-v1",
+  "sources": [
+    {
+      "path": "tools/StrataLint.Scribe/Vendor/Katex/katex.min.js",
+      "sha256": "e8d885505949f3a5f4abdd5dd0d53696bd1371ad26ffbf4f310dcd77c8cdae89"
+    },
+    {
+      "path": "tools/StrataLint.Scribe/StrataLint.Scribe.csproj",
+      "sha256": "83e19fb2125342a79dc68b63e4cdab0913991a70d34adcd0f561b53ac1a3ee0b"
+    },
+    {
+      "path": "tools/StrataLint.Scribe/packages.lock.json",
+      "sha256": "64a670f3a9fdcf1387a668a168bea56fe18b9812cb68319dc077fd8c8bf0d2c0"
+    }
+  ]
+}

@@ -146,6 +146,29 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
+      - name: Read the Reg package pin for shard assembly
+        id: shard-reg
+        if: steps.assignment.outputs.assemble_only == 'true'
+        shell: bash
+        run: |
+          if jq -e 'any(.compiler_dag.files | keys[]; startswith(".lake/packages/leanInspectorInterface/"))' "$RUNNER_TEMP/module-plan.json" > /dev/null; then
+            revision=$(git show HEAD:Reg/lake-manifest.json | jq -er '
+              .packages[] | select(.name == "leanInspectorInterface" and .type == "git"
+                and .url == "https://github.com/the-omega-institute/trureturing-harness-lean")
+              | .rev | select(test("^[0-9a-f]{40}$"))')
+            echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check out the pinned Reg interface for shard verification
+        if: steps.shard-reg.outputs.revision != ''
+        uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-harness-lean
+          ref: ${{ steps.shard-reg.outputs.revision }}
+          path: .lake/packages/leanInspectorInterface
+          sparse-checkout: |
+            reg-interface
+            tools/lean-inspector-interface
+          persist-credentials: false
       - name: Check out the Reg installation configuration from the workflow revision
         uses: actions/checkout@v5
         with:
@@ -156,6 +179,8 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
+            /Meta/analysis-toolchain/mise.toml
+            /Meta/compiler-producer/mise.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
@@ -193,13 +218,13 @@ jobs:
         if: inputs.kind != 'report' && steps.assignment.outputs.assemble_only != 'true'
         run: |
           bundle="$RUNNER_TEMP/compiler-parent/compiler-resume-plan-$COMPILER_PARENT_ATTEMPT/compiler-producer"
-          if [[ -d "$bundle" && -f tools/scripts/workflow/judge-lean-producer.sh ]] &&
+          if [[ -d "$bundle" ]] &&
              [[ "$(cat "$bundle/source")" == "$(git rev-parse HEAD)" &&
                 "$(cat "$bundle/tools-pin")" == "$(jq -er .sha256 Meta/tools-release.json)" &&
                 "$(cat "$bundle/parent-run")" == "$COMPILER_PARENT_RUN" &&
                 "$(cat "$bundle/parent-attempt")" == "$COMPILER_PARENT_ATTEMPT" ]] &&
              (cd "$bundle" && sha256sum --check --status SHA256SUMS); then
-            producer="$(bash tools/scripts/workflow/judge-lean-producer.sh "$bundle")"
+            producer="$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C reg-interface-workflow/Meta/compiler-producer exec http:trureturing-compiler-producer -- trureturing-compiler-publication probe-producer "$bundle")"
             if [[ -n "$producer" ]]; then
               echo "STRATALINT_LEAN_PRODUCER_DLL=$producer" >> "$GITHUB_ENV"
               echo 'ready=true' >> "$GITHUB_OUTPUT"
@@ -239,7 +264,20 @@ jobs:
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
-      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Install the pinned Lean toolchain installer and Elan
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: reg-interface-workflow/Meta/analysis-toolchain
+          install_args: http:trureturing-lean-toolchain http:elan-init
+          cache: false
+          env: false
+      - shell: bash
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C reg-interface-workflow/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - id: dependency
         uses: actions/cache/restore@v5
         if: steps.assignment.outputs.assemble_only != 'true' && steps.keys.outputs.dependency_key != ''

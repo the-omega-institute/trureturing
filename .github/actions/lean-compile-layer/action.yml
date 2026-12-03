@@ -12,17 +12,41 @@ runs:
         global-json-file: global.json
     - shell: bash
       run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+    - name: Install the compiler layer's cache key reader
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        working_directory: Meta/compile-layer-cache-keys
+        install_args: http:chrono-cache http:trureturing-dependency-cache
+        cache: false
+        env: false
     - id: keys
       shell: bash
-      run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+      run: |
+        mise -C Meta/compile-layer-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --check-project-paths
     - uses: actions/cache/restore@v5
       if: steps.keys.outputs.elan_key != ''
       continue-on-error: true
       with:
         path: ~/.elan
         key: ${{ steps.keys.outputs.elan_key }}
+    - name: Install the pinned Lean toolchain installer and Elan
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        working_directory: Meta/analysis-toolchain
+        install_args: http:trureturing-lean-toolchain http:elan-init
+        cache: false
+        env: false
     - shell: bash
-      run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+      run: |
+        mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
     - id: dependency
       uses: actions/cache/restore@v5
       if: steps.keys.outputs.dependency_key != ''

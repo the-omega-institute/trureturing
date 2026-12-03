@@ -35,9 +35,21 @@ outputs:
 runs:
   using: composite
   steps:
+    - id: verification_selector
+      if: inputs.operation == 'select-base' && inputs.mode == 'verification'
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      env:
+        MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+      with:
+        version: 2026.11.12
+        working_directory: ${{ env.LEAN_CACHE_RELEASE_SPARSE_ONLY == '1' && 'Meta/verification-sparse-base' || 'Meta/verification-previous-base' }}
+        install_args: http:trureturing-compiler-cache
+        cache: false
+        env: false
     - id: base
       shell: bash
       env:
+        VERIFICATION_SELECTOR: ${{ steps.verification_selector.outcome }}
         OPERATION: ${{ inputs.operation }}
         RELEASE_MODE: ${{ inputs.mode }}
         PREVIOUS_COMMIT_ONLY: ${{ inputs.previous-commit-only }}
@@ -50,10 +62,22 @@ runs:
           verification) ref="$GITHUB_REF" ;;
           *) exit 2 ;;
         esac
-        args=(--mode "$RELEASE_MODE" --source-ref "$ref" --source-commit "$(git rev-parse HEAD)")
+        args=()
         case "$OPERATION" in
           select-base)
             if [[ "$PREVIOUS_COMMIT_ONLY" == true ]]; then args+=(--previous-commit-only); fi
+            if [[ "$VERIFICATION_SELECTOR" == success ]]; then
+              if [[ "${LEAN_CACHE_RELEASE_SPARSE_ONLY:-}" == 1 ]]; then
+                config=Meta/verification-sparse-base
+                reader=select-sparse-verification
+              else
+                config=Meta/verification-previous-base
+                reader=select-verification-base
+              fi
+              MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
+                exec mise -C "$config" exec http:trureturing-compiler-cache -- \
+                  /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication "$reader" "${args[@]}"
+            fi
             ;;
           install-base)
             [[ -n "$PREVIOUS_TAG" && -n "$PREVIOUS_SHA" && -n "$PREVIOUS_MANIFEST" ]]
@@ -61,4 +85,5 @@ runs:
             ;;
           *) exit 2 ;;
         esac
-        python3 tools/scripts/worktree/lean_cache_release.py "$OPERATION" "${args[@]}"
+        python3 tools/scripts/worktree/lean_cache_release.py "$OPERATION" \
+          --mode "$RELEASE_MODE" --source-ref "$ref" --source-commit "$(git rev-parse HEAD)" "${args[@]}"
