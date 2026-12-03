@@ -91,7 +91,7 @@ def command(directory, name, argv, *, expected=(0,), env=None, required=True):
         status = subprocess.run(args, cwd=ROOT, env=env or ENV, stdout=out, stderr=err).returncode
     result = dict(command=args, exit=status, expected=list(expected), matched=status in expected,
                   stdout=stdout.name, stderr=stderr.name)
-    save(directory / (name + '.json'), result)
+    save(directory / (name + '.command.json'), result)
     print(f'{directory.name}/{name} exit={status} expected={expected}', flush=True)
     if status not in expected:
         print(stderr.read_text(errors='replace')[-6000:], flush=True)
@@ -519,7 +519,7 @@ def compare():
                 'corrupt-scribe', 'protected-delta']
     statuses = {}
     for name in commands:
-        paths = [AREA / mode / (name + '.json') for mode in modes]
+        paths = [AREA / mode / (name + '.command.json') for mode in modes]
         exits = [json.loads(path.read_bytes())['exit'] if path.is_file() else None for path in paths]
         statuses[name] = dict(exits=exits, equal=None not in exits and len(set(exits)) == 1)
     comparison['exact-exits'] = dict(equal=all(row['equal'] for row in statuses.values()), commands=statuses)
