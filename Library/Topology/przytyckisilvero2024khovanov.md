@@ -376,3 +376,28 @@ For \(n\geq4\) the bipyramids are 4-connected, lack separating
 triangles, and have no universal vertex, so this family
 goes beyond the preceding cone and triangle reductions.
 [All-markings proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7374871002)
+
+## Essential attachments across Hamiltonian strips
+
+For each integer \(a\geq0\), put \(n=3a+4\). In the plane
+bipyramid \(B_n\), the Hamiltonian cycle
+\(h,v_0,b,v_1,\ldots,v_{n-1},h\) gives two triangulated
+polygons whose weak duals are paths. Select the spanning tree
+consisting of all \(h\)-spokes and \(bv_0\). The cotree diagonal
+\(f=v_0v_1\) supports an ear on the side containing the tree.
+The actual deletion/link cofibration for this marking is
+ordinarily homotopy equivalent to
+\[
+S^{2a+2}\longrightarrow S^{2a+2}\vee S^{3a+2}
+                  \longrightarrow S^{3a+2},
+\]
+with first map the inclusion of a primitive summand. All three
+spaces in the diagram for the single polygon containing the tree
+are contractible. Complementary planar duality preserves the
+diagram in the comb-marked prism.
+The maps follow from the explicit fundamental-path neighborhoods,
+ordinary folds, leaf suspensions, and the punctured-fan calculation.
+Hurewicz identifies the attaching map in its first homotopy degree.
+This supplies an obstruction to blanket null-ear restoration even
+when both sides are strips. Conjecture 5.8 remains open.
+[Complete construction and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7376540809)
