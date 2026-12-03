@@ -1,0 +1,34 @@
+# Source df1e7e7dd50b0507295575cdbbad94a318e934df
+[tools."http:trureturing-compiler-cache"]
+version = "0.1.0-alpha.2.pr.83"
+strip_components = 1
+bin_path = "bin"
+
+[tools."http:trureturing-compiler-cache".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.2.pr.83/trureturing-compiler-cache-macos-aarch64.tar.gz"
+checksum = "sha256:20f9205fdcc4da74e3e5f43daf20270638d57c622ce79e0d3e9022c9fa029658"
+
+[tools."http:trureturing-compiler-cache".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.2.pr.83/trureturing-compiler-cache-linux-x86_64.tar.gz"
+checksum = "sha256:a9af2c29f85f063131eabe5c25eff3a2b259bd84ca00c1e1d19a6db8f176620f"
+
+[tools."http:trureturing-compiler-cache".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.2.pr.83/trureturing-compiler-cache-linux-aarch64.tar.gz"
+checksum = "sha256:174e02b7a99e2c7179a7f928198428346d87bc9ced74209cba215843444f5436"
+
+# Source d7493aea72ce06d67e7b0d22e4dc4a00ad31d07a
+[tools."http:chrono-compiler-restore-cache"]
+version = "0.1.11-alpha.10"
+bin = "chrono-cache"
+
+[tools."http:chrono-compiler-restore-cache".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.10/chrono-cache-macos-aarch64"
+checksum = "sha256:be2d6967deba24f47b3a56f9be2709b88664007b91cadfdf8f581653f6918b8b"
+
+[tools."http:chrono-compiler-restore-cache".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.10/chrono-cache-linux-aarch64"
+checksum = "sha256:cb195f3fe4a0624eaf0f03c5979becdc27bc7195f8559a134e116d6393786568"
+
+[tools."http:chrono-compiler-restore-cache".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.10/chrono-cache-linux-x86_64"
+checksum = "sha256:31ee20c6477fa07ae4661ba7137b90f640718ec6d321459f6c41ef67c00a38d8"

@@ -243,4 +243,197 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Norm
 
+
+namespace UniformPolynomial
+
+open Polynomial
+
+private abbrev coefficientSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature ℕ (fun _ => ℝ[X]) (fun _ => ℝ)
+
+private def actualCoefficient : Realization coefficientSignature :=
+  realize coefficientSignature (fun _ n P => P.coeff (n+2)) (fun e => nomatch e)
+
+private def inflatedCoefficient : Realization coefficientSignature :=
+  realize coefficientSignature (fun _ _ _ => 4) (fun e => nomatch e)
+
+private def coefficientArena : Arena where
+  signature := coefficientSignature
+  Law R := ∀ (n : ℕ) (P : ℝ[X]), P.natDegree ≤ n+2 → P.coeff 1 = 0 →
+    (∀ x ∈ Icc (0:ℝ) 1, |P.eval x| ≤ 1) → ∀ (ε : ℝ), 0 < ε →
+    ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), ∀ z : Fin (n+1) → ℝ,
+      (∀ j, z j ∈ Ioc (0:ℝ) 1) → Function.Injective z →
+      ((n+2).choose ((n+2)/2) : ℝ) / moment (n+2) * |R.readout () n P| - ε ≤
+        t^(n+2) * ‖(samplingMatrix z t)⁻¹‖
+
+private theorem inflated_rejected : ¬ coefficientArena.Law inflatedCoefficient := by
+  intro h
+  let z : Fin 1 → ℝ := fun _ => 1
+  have hz : ∀ j, z j ∈ Ioc (0:ℝ) 1 := fun _ => by norm_num [z]
+  have hp : 0 < moment 2 := moment_pos (by norm_num)
+  have hlimit := (inverse_norm_tendsto hz (one_depth_injective z)).2.1
+  have hsize : ‖limitingMatrix z‖ = 4 / moment 2 := by
+    rw [show z = (fun _ => 1) by rfl, one_depth_norm 1 (by norm_num)]
+    norm_num
+    ring
+  have hnear := hlimit.eventually (Iio_mem_nhds (show ‖limitingMatrix z‖ < 5 / moment 2 by
+    rw [hsize]
+    exact div_lt_div_of_pos_right (by norm_num) hp))
+  have hlower := h 0 0 (by simp) (by simp) (by simp) (1 / moment 2) (by positivity)
+  obtain ⟨t, hl, hr⟩ := (hnear.and hlower).exists
+  have hb := hr z hz (one_depth_injective z)
+  change 5 / moment 2 > t^2 * ‖(samplingMatrix z t)⁻¹‖ at hl
+  change (2 / moment 2) * |(4:ℝ)| - 1 / moment 2 ≤
+    t^2 * ‖(samplingMatrix z t)⁻¹‖ at hb
+  norm_num at hb
+  have hpos : 0 < (moment 2)⁻¹ := inv_pos.mpr hp
+  simp only [div_eq_mul_inv] at hl hb
+  linarith only [hl, hb, hpos]
+
+private theorem coefficient_dependence : ObservationalDependence coefficientSignature
+    actualCoefficient := by
+  intro _
+  refine ⟨0, 0, (X:ℝ[X])^2, ?_⟩
+  change (0:ℝ[X]).coeff 2 ≠ ((X:ℝ[X])^2).coeff 2
+  simp
+
+def family : Registration coefficientArena (type_of% @eventually_lower_of_bounded_polynomial) where
+  actual := actualCoefficient
+  bridge := Iff.rfl
+  variation := ⟨@eventually_lower_of_bounded_polynomial, inflatedCoefficient, inflated_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity coefficientArena.Law
+    actualCoefficient inflatedCoefficient inflated_rejected
+  dependence := coefficient_dependence
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@eventually_lower_of_bounded_polynomial) (Realization coefficientSignature) Unit Unit where
+  unitName :=
+    `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.eventually_lower_of_bounded_polynomial.audit
+  realizationName :=
+    `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.UniformPolynomial.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨coefficientArena⟩
+  objectArena := .source ⟨coefficientArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source coefficientArena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize coefficientSignature actualCoefficient.readout actualCoefficient.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end UniformPolynomial
+
+
+namespace ThreeFiniteNorm
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, ℝ) (fun _ => ℝ) (fun _ => ℝ)
+
+private def actual : Realization signature :=
+  realize signature
+    (fun _ p y => Real.pi * (p.1 ^ 3 * ‖(samplingMatrix (![p.2, y] : Fin 2 → ℝ) p.1)⁻¹‖))
+    (fun e => nomatch e)
+
+private def zeroReadout : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def arena : Arena where
+  signature := signature
+  Law R := ∀ {t x y : ℝ}, t ∈ Ioc (0 : ℝ) 1 → 0 < x → x < y → y ≤ 1 →
+    R.readout () ⟨t, x⟩ y =
+      (8 - 2 * (t * y)) * (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (y - x)) +
+        (-2 * t + t ^ 2 * (x + y) / 2) / (x * y)
+
+private lemma cost_three_quarters :
+    actual.readout () ⟨1, 3 / 4⟩ 1 = 125 / 2 := by
+  change Real.pi * (1 ^ 3 * ‖(samplingMatrix (![(3 / 4), 1] : Fin 2 → ℝ) 1)⁻¹‖) = _
+  rw [three_anchored_inverse_norm (by norm_num) (by norm_num) (by norm_num) le_rfl]
+  norm_num
+
+private lemma cost_thirteen_sixteenths :
+    actual.readout () ⟨1, 3 / 4⟩ (13 / 16) = 270 / 1 := by
+  change Real.pi * (1 ^ 3 *
+    ‖(samplingMatrix (![(3 / 4), (13 / 16)] : Fin 2 → ℝ) 1)⁻¹‖) = _
+  rw [three_anchored_inverse_norm (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+private lemma zero_rejected : ¬ arena.Law zeroReadout := by
+  intro h
+  have hz := h (t := 1) (x := 3 / 4) (y := 1) (by norm_num) (by norm_num) (by norm_num) le_rfl
+  have ha := three_anchored_inverse_norm (t := 1) (x := 3 / 4) (y := 1)
+    (by norm_num) (by norm_num) (by norm_num) le_rfl
+  change actual.readout () ⟨1, 3 / 4⟩ 1 = _ at ha
+  change 0 = _ at hz
+  rw [cost_three_quarters, ← hz] at ha
+  norm_num at ha
+
+private lemma dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨⟨1, 3 / 4⟩, 1, 13 / 16, ?_⟩
+  rw [cost_three_quarters, cost_thirteen_sixteenths]
+  norm_num
+
+def family : Registration arena (type_of% @three_anchored_inverse_norm) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@three_anchored_inverse_norm, zeroReadout, zero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law
+    actual zeroReadout zero_rejected
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@three_anchored_inverse_norm) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.three_anchored_inverse_norm.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.ThreeFiniteNorm.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ThreeFiniteNorm
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability

@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through nineteen shifts
+# Johnson–Ravi Problem 7.1 for four through twenty-one shifts
 
 ## Problem
 
@@ -75,6 +75,18 @@ For $s=19$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable 
 $$19(t-r)+r^2-8\max\{0,r-9,2r-27\}.$$
 
 The published restriction $19<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $19t$, including $t=0$.
+
+For $s=20$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$20(t-r)+r^2-7\max\{0,r-9,2r-27\}.$$
+
+The published case has $20<3^{n-1}$, $0<t<3^n$ and $r\ne0$. At residue zero the formula gives $20t$, including $t=0$.
+
+For $s=21$, let $n\ge4$, $0\le t<3^n$ and $r=t\bmod27$. The greatest attainable ordered triple count is
+
+$$21(t-r)+r^2-6\max\{0,r-9,2r-27\}.$$
+
+The published restriction $21<3^{n-1}$ gives $n\ge4$, with $0<t<3^n$ and $r\ne0$. The formula gives $21t$ at residue zero, including $t=0$.
 
 [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2)
 
@@ -259,6 +271,8 @@ For eighteen shifts, take the first eighteen shifts in base-three cube order. Th
 
 For nineteen shifts, take the first nineteen shifts in base-three cube order. Each full cube coset contributes $19\cdot27$, and the first $r$ points of one further cube contribute $r^2-8\max\{0,r-9,2r-27\}$. [Nineteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviNineteenShiftMaximum.lean)
 
+For twenty shifts, take the first twenty shifts in base-three cube order. Each full cube coset contributes $20\cdot27$. The first $r$ points of one further cube contribute $r^2-7\max\{0,r-9,2r-27\}$. [Twenty-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.lean)
+
 ## Triage
 
 ### What the settlement shows
@@ -285,7 +299,11 @@ The eighteen-shift theorem `D5/S0/FiniteGeometry/JohnsonRaviEighteenShiftMaximum
 
 The theorem `D5/S0/FiniteGeometry/JohnsonRaviNineteenShiftMaximum.result_nineteen` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. The shift-complement identity gives the minimum for $3^n-19$ shifts by subtracting the nineteen-shift maximum from $t^2$. [Nineteen-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviNineteenShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38558](https://github.com/the-omega-institute/trureturing/issues/38558)
 
-The instances of Problem 7.1 with $20\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
+The theorem `D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.result_twenty` gives the exact maximum for every $n\ge4$ and $0\le t<3^n$. Deleting any one of the selected shifts bounds its directional loss by the nineteen-shift theorem in a strict counterexample. The rank-three case uses the seven omitted cube shifts. At a step into rank four, the occupancy certificate leaves one partial four-dimensional fiber. Bounds on the number of overlaps between its slices exclude all remaining patterns. The shift-complement identity gives the minimum for $3^n-20$ shifts by subtracting this maximum from $t^2$. [Twenty-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.lean) · [Source endpoint identity](https://arxiv.org/html/2611.37848v1#S7.SS1) · [Issue #38570](https://github.com/the-omega-institute/trureturing/issues/38570)
+
+The theorem `D5/S0/FiniteGeometry/JohnsonRaviTwentyOneShiftMaximum.result_twentyone` gives the exact maximum, including attainment, for every $n\ge4$ and $0\le t<3^n$. Deleting a shift uses the twenty-shift theorem, and opposite-pair symmetry gives the two-unit strict margin. The nineteen-shift prefix is excluded directly by the modular deficit bound. The other prefixes localize a strict violation to one partial four-dimensional fiber. At residue eleven the number of saturated shifts is bounded, at twelve the required saturation forces a common period of order three, and at thirteen the complement occupancy reduces to two seven-point slices. The rank-three bound and complementation cover the remaining cases. Initial segments in full and partial cube cosets attain the formula. The shift-complement identity gives the minimum for $3^n-21$ shifts by subtracting the maximum from $t^2$. [Twenty-one-shift Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyOneShiftMaximum.lean) · [Issue #38757](https://github.com/the-omega-institute/trureturing/issues/38757) · [Registration follow-up #38825](https://github.com/the-omega-institute/trureturing/issues/38825)
+
+The instances of Problem 7.1 with $22\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
 
 ## ASSUMED-UNVERIFIED
 
