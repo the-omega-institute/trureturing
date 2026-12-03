@@ -248,4 +248,121 @@ def auditPublishedSevenToTwelve : LeanInformationAudit.Contract.Registration.{_,
   familyRecord := none
   options := #[]
 
+def arenaNaturalThirteenToFifteen : Arena where
+  signature := signature
+  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → s < 3 ^ (n - 1) → t < 3 ^ n →
+      13 ≤ min (t % 81) (81 - t % 81) → min (t % 81) (81 - t % 81) ≤ 15 →
+    IsGreatest
+      {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
+        ((A ×ˢ R.readout () n B).filter fun p => p.1 + p.2.1 = p.2.2).card = k}
+      (s * t - min (t % 81) (81 - t % 81) * (s - min (t % 81) (81 - t % 81)))
+
+private theorem emptyB_fails_NaturalThirteenToFifteen : ¬ arenaNaturalThirteenToFifteen.Law emptyB := by
+  intro h
+  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 5) (s := 28) (t := 13)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).1
+  change ((A ×ˢ ((∅ : Finset (Fin 5 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card = 169 at hcount
+  simp at hcount
+
+def familyNaturalThirteenToFifteen : Registration arenaNaturalThirteenToFifteen (type_of% (@greatest_ordered_triple_count_thirteen_to_fifteen)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@greatest_ordered_triple_count_thirteen_to_fifteen, emptyB, emptyB_fails_NaturalThirteenToFifteen⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arenaNaturalThirteenToFifteen.Law actual emptyB
+    emptyB_fails_NaturalThirteenToFifteen
+  dependence := dependence
+
+def auditNaturalThirteenToFifteen : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@greatest_ordered_triple_count_thirteen_to_fifteen) (Realization signature) Unit Unit where
+  unitName := `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.greatest_ordered_triple_count_thirteen_to_fifteen.__information_unit
+  realizationName := `Reg.D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum.familyNaturalThirteenToFifteen
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arenaNaturalThirteenToFifteen⟩
+  objectArena := .source ⟨arenaNaturalThirteenToFifteen⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arenaNaturalThirteenToFifteen ⟨familyNaturalThirteenToFifteen⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ B => B ×ˢ B) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "arg", "body", "arg", "body", "arg", "body", "arg", "arg",
+        "fn", "arg", "arg", "arg", "arg"]
+      stateBinder := 11
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def arenaPublishedThirteenToFifteen : Arena where
+  signature := signature
+  Law R := ∀ {n s t m r : ℕ}, 28 ≤ s → s ≤ 81 → s < 3 ^ n / 3 → t < 3 ^ n →
+      t = m * 81 + r → 13 ≤ min r (81 - r) → min r (81 - r) ≤ 15 →
+    IsGreatest
+      {k : ℤ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
+        (((A ×ˢ R.readout () n B).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = k}
+      ((s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
+        (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81)))
+
+private theorem emptyB_fails_PublishedThirteenToFifteen : ¬ arenaPublishedThirteenToFifteen.Law emptyB := by
+  intro h
+  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 5) (s := 28) (t := 13) (m := 0) (r := 13)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).1
+  change (((A ×ˢ ((∅ : Finset (Fin 5 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = 169 at hcount
+  simp at hcount
+
+def familyPublishedThirteenToFifteen : Registration arenaPublishedThirteenToFifteen (type_of% (@problem_7_1_thirteen_to_fifteen)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@problem_7_1_thirteen_to_fifteen, emptyB, emptyB_fails_PublishedThirteenToFifteen⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arenaPublishedThirteenToFifteen.Law actual emptyB
+    emptyB_fails_PublishedThirteenToFifteen
+  dependence := dependence
+
+def auditPublishedThirteenToFifteen : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@problem_7_1_thirteen_to_fifteen) (Realization signature) Unit Unit where
+  unitName := `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.problem_7_1_thirteen_to_fifteen.__information_unit
+  realizationName := `Reg.D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum.familyPublishedThirteenToFifteen
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arenaPublishedThirteenToFifteen⟩
+  objectArena := .source ⟨arenaPublishedThirteenToFifteen⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arenaPublishedThirteenToFifteen ⟨familyPublishedThirteenToFifteen⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ B => B ×ˢ B) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "fn", "arg", "arg", "body", "arg", "body",
+        "arg", "body", "arg", "arg", "fn", "arg", "arg", "arg", "arg", "arg"]
+      stateBinder := 14
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum

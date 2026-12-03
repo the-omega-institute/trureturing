@@ -4,14 +4,14 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Johnson–Ravi Problem 7.1 for 28 to 81 shifts and residue distances 2 to 12. -/
+   digest: Johnson–Ravi Problem 7.1 for 28 to 81 shifts and residue distances 2 to 15. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.OddUpperBounds
 import D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy
 import D5.S0.FiniteGeometry.JohnsonRaviTransverseCubeFibers
 import Mathlib.FieldTheory.Finiteness
 
-/-! Johnson–Ravi Problem 7.1 for 28 through 81 shifts and residue distance two through twelve. -/
+/-! Johnson–Ravi Problem 7.1 for 28 through 81 shifts and residue distances two through fifteen. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -149,18 +149,27 @@ private theorem attainment {n s t q : ℕ} (hn : 4 ≤ n) (hs : 28 ≤ s) (hs' :
       omega
     · simpa only [Twenty.loss_compl_general] using hloss
 
-private theorem endpoint27_add_loss_of_le_twelve {t q : ℕ}
-    (hlo : 2 ≤ q) (hhi : q ≤ 12) (hq : q = min (t % 81) (81 - t % 81)) :
+private theorem endpoint27_add_loss_of_le_fifteen {t q : ℕ}
+    (hhi : q ≤ 15) (hq : q = min (t % 81) (81 - t % 81)) :
     TwentyFourToTwentySeven.endpoint 27 t + q * (27 - q) = 27 * t := by
+  have h : ∀ r : Fin 81, let d := min r.val (81 - r.val)
+      d ≤ 15 → (r.val % 27) ^ 2 + d * (27 - d) = 27 * (r.val % 27) := by
+    decide +kernel
+  let r : Fin 81 := ⟨t % 81, Nat.mod_lt _ (by decide)⟩
+  have h' := h r (by simpa only [r, ← hq] using hhi)
   have hmod := Nat.mod_mod_of_dvd t (show 27 ∣ 81 by decide)
+  change ((t % 81) % 27) ^ 2 + _ = 27 * ((t % 81) % 27) at h'
+  rw [hmod, ← hq] at h'
   rw [TwentyFourToTwentySeven.endpoint_eq_published _ _ (by decide)]
-  rcases residue_cases hq with h | h <;> rw [h] at hmod <;>
-    interval_cases q <;> norm_num at hmod ⊢ <;> rw [← hmod] <;> norm_num <;> omega
+  simp only [Nat.sub_self, Nat.zero_mul, Nat.sub_zero]
+  rw [Nat.mul_sub]
+  have hmul := Nat.mul_le_mul_left 27 (Nat.mod_le t 27)
+  omega
 
 private theorem endpoint27_add_loss {t q : ℕ}
-    (hlo : 2 ≤ q) (hhi : q ≤ 6) (hq : q = min (t % 81) (81 - t % 81)) :
+    (hhi : q ≤ 6) (hq : q = min (t % 81) (81 - t % 81)) :
     TwentyFourToTwentySeven.endpoint 27 t + q * (27 - q) = 27 * t :=
-  endpoint27_add_loss_of_le_twelve hlo (by omega) hq
+  endpoint27_add_loss_of_le_fifteen (by omega) hq
 
 private theorem loss_at_least_on_27_of_endpoint {n q : ℕ} (B S : Finset (Ambient n))
     (hn : 4 ≤ n) (hB : B.card < 3 ^ n) (hS : S.card = 27)
@@ -173,9 +182,9 @@ private theorem loss_at_least_on_27_of_endpoint {n q : ℕ} (B S : Finset (Ambie
 
 private theorem loss_at_least_on_27 {n q : ℕ} (B S : Finset (Ambient n))
     (hn : 4 ≤ n) (hB : B.card < 3 ^ n) (hS : S.card = 27)
-    (hlo : 2 ≤ q) (hhi : q ≤ 6) (hq : q = min (B.card % 81) (81 - B.card % 81)) :
+    (hhi : q ≤ 6) (hq : q = min (B.card % 81) (81 - B.card % 81)) :
     q * (27 - q) ≤ ∑ a ∈ S, (B.card - shiftCount B a) :=
-  loss_at_least_on_27_of_endpoint B S hn hB hS (endpoint27_add_loss hlo hhi hq)
+  loss_at_least_on_27_of_endpoint B S hn hB hS (endpoint27_add_loss hhi hq)
 
 /-- Any finite subset of `Ambient n` with more than 27 points contains four linearly
 independent members, selected as a `Fin 4` subfamily of a basis extracted from it. -/
@@ -302,7 +311,7 @@ private theorem lowLoss_card_le {n q : ℕ} (A B : Finset (Ambient n))
       _ ≤ ∑ _ ∈ S, (q - 1) := sum_le_sum fun a ha =>
         Nat.le_sub_one_of_lt (mem_filter.mp (hS ha)).2
       _ = _ := by simp [hcard]
-  have hlargeLoss := loss_at_least_on_27 B S hn hB hcard hlo (by omega) hq
+  have hlargeLoss := loss_at_least_on_27 B S hn hB hcard (by omega) hq
   have hstrict : 27 * (q - 1) < q * (27 - q) := by interval_cases q <;> decide
   exact (not_le_of_gt hstrict) (hlargeLoss.trans hsmall)
 
@@ -329,7 +338,7 @@ private theorem six_loss_of_many_low {n : ℕ} (A B : Finset (Ambient n))
   omega
 
 private theorem mixed_loss_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
-    (hlo : 7 ≤ q) (hhi : q ≤ 12) (hq : q = min (B.card % 81) (81 - B.card % 81))
+    (hlo : 7 ≤ q) (hhi : q ≤ 15) (hq : q = min (B.card % 81) (81 - B.card % 81))
     (hlarge : 27 < (A.filter fun a => B.card - shiftCount B a < q).card) :
     q * (A.card - q) ≤ ∑ a ∈ A, (B.card - shiftCount B a) := by
   classical
@@ -366,6 +375,13 @@ private theorem mixed_loss_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
     rcases residue_cases hq with h | h
     · exact Or.inl (by omega)
     · exact Or.inr (by omega)
+  have hcap : max x y ≤ 28 := by
+    by_cases h : q ≤ 12
+    · omega
+    · refine (rankFour_majority_rounding_edit_cap B f hf (by omega) hhi hq hbudget).trans ?_
+      split
+      · decide
+      · split <;> decide
   have hweight : x + y = q + 2 * min x y := by omega
   have hsq : x ^ 2 + y ^ 2 ≤ q ^ 2 + L.card * (2 * min x y) := by
     rcases hdiff with hx | hy
@@ -386,7 +402,7 @@ private theorem mixed_loss_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
   omega
 
 private theorem upper_of_many_low {n q : ℕ} (A B : Finset (Ambient n))
-    (hA : 28 ≤ A.card) (hhi : q ≤ 12)
+    (hA : 28 ≤ A.card) (hhi : q ≤ 27)
     (hcore : ∀ S : Finset (Ambient n), S.card = 27 →
       q * (27 - q) ≤ ∑ a ∈ S, (B.card - shiftCount B a))
     (hmany : 27 < (A.filter fun a => B.card - shiftCount B a < q).card →
@@ -419,7 +435,7 @@ private theorem upper {n q : ℕ} (A B : Finset (Ambient n))
     (hlo : 2 ≤ q) (hhi : q ≤ 6) (hq : q = min (B.card % 81) (81 - B.card % 81)) :
     shiftTripleCount A B ≤ A.card * B.card - q * (A.card - q) := by
   apply upper_of_many_low A B hA (by omega)
-    (fun S hS => loss_at_least_on_27 B S hn hB hS hlo hhi hq)
+    (fun S hS => loss_at_least_on_27 B S hn hB hS hhi hq)
   intro hlarge
   have h6 : q = 6 := by
     by_contra hne
@@ -456,8 +472,8 @@ private theorem lt_grid_div_three {n s : ℕ} (hsmall : s < 3 ^ n / 3) :
   | zero => simp at hsmall
   | succ n => simpa [pow_succ] using hsmall
 
-private theorem publishedInteger_eq_cast_of_le_twelve {s t r q : ℕ} (hs : 28 ≤ s)
-    (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hlo : 2 ≤ q) (hhi : q ≤ 12) :
+private theorem publishedInteger_eq_cast_of_le_fifteen {s t r q : ℕ} (hs : 28 ≤ s)
+    (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hhi : q ≤ 15) :
     (s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
       (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81)) =
         ((s * t - q * (s - q) : ℕ) : ℤ) := by
@@ -470,14 +486,22 @@ private theorem publishedInteger_eq_cast_of_le_twelve {s t r q : ℕ} (hs : 28 �
   rw [Nat.cast_sub hbound, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (show q ≤ s by omega)]
   have hr := residue_cases (t := t) (q := q) (by rwa [hmod])
   rw [hmod] at hr
-  rcases hr with hr | hr <;> rw [hr] <;> interval_cases q <;> norm_num <;> ring
+  rcases hr with hr | hr
+  · rw [hr, max_eq_left (show (2 : ℤ) * q - 81 ≤ q - 27 by omega),
+      max_eq_left (show (q : ℤ) - 27 ≤ 0 by omega)]
+    ring
+  · rw [hr, Nat.cast_sub (show q ≤ 81 by omega)]
+    simp only [Nat.cast_ofNat]
+    rw [max_eq_right (show (81 : ℤ) - q - 27 ≤ 2 * (81 - q) - 81 by omega),
+      max_eq_right (show 0 ≤ (2 : ℤ) * (81 - q) - 81 by omega)]
+    ring
 
 private theorem publishedInteger_eq_cast {s t r q : ℕ} (hs : 28 ≤ s)
-    (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hlo : 2 ≤ q) (hhi : q ≤ 6) :
+    (hmod : t % 81 = r) (hq : q = min r (81 - r)) (hhi : q ≤ 6) :
     (s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
       (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81)) =
         ((s * t - q * (s - q) : ℕ) : ℤ) :=
-  publishedInteger_eq_cast_of_le_twelve hs hmod hq hlo (by omega)
+  publishedInteger_eq_cast_of_le_fifteen hs hmod hq (by omega)
 
 /-- Problem 7.1 on the 81-point slice with signed arithmetic and its Euclidean remainder. -/
 theorem problem_7_1 {n s t m r : ℕ}
@@ -494,7 +518,7 @@ theorem problem_7_1 {n s t m r : ℕ}
   have hmax := greatest_ordered_triple_count hs hs' (lt_grid_div_three hsmall) ht0 ht
     (by rwa [hmod]) (by rwa [hmod])
   rw [hmod] at hmax
-  rw [publishedInteger_eq_cast hs hmod rfl hlo hhi]
+  rw [publishedInteger_eq_cast hs hmod rfl hhi]
   constructor
   · obtain ⟨A, B, hA, hB, hcount⟩ := hmax.1
     exact ⟨A, B, hA, hB, congrArg (fun k : ℕ => (k : ℤ)) hcount⟩
@@ -522,10 +546,10 @@ theorem greatest_ordered_triple_count_seven_to_twelve {n s t : ℕ}
     change shiftTripleCount A B ≤ _
     subst s
     subst t
-    have he := endpoint27_add_loss_of_le_twelve (t := B.card) (by omega) hhi rfl
-    exact upper_of_many_low A B hs hhi
+    have he := endpoint27_add_loss_of_le_fifteen (t := B.card) (by omega) rfl
+    exact upper_of_many_low A B hs (by omega)
       (fun S hS => loss_at_least_on_27_of_endpoint B S hn ht hS he)
-      (mixed_loss_of_many_low A B hlo hhi rfl)
+      (mixed_loss_of_many_low A B hlo (by omega) rfl)
 
 /-- The signed expression in Problem 7.1 on the 81-point slice
 at residue distances seven through twelve. -/
@@ -543,7 +567,57 @@ theorem problem_7_1_seven_to_twelve {n s t m r : ℕ}
   have hmax := greatest_ordered_triple_count_seven_to_twelve hs hs'
     (lt_grid_div_three hsmall) ht0 ht (by rwa [hmod]) (by rwa [hmod])
   rw [hmod] at hmax
-  rw [publishedInteger_eq_cast_of_le_twelve hs hmod rfl (by omega) hhi]
+  rw [publishedInteger_eq_cast_of_le_fifteen hs hmod rfl (by omega)]
+  constructor
+  · obtain ⟨A, B, hA, hB, hcount⟩ := hmax.1
+    exact ⟨A, B, hA, hB, congrArg (fun k : ℕ => (k : ℤ)) hcount⟩
+  · rintro k ⟨A, B, hA, hB, rfl⟩
+    exact_mod_cast hmax.2 ⟨A, B, hA, hB, rfl⟩
+
+/-- The greatest count of ordered triples satisfying the additive relation
+for residue distances thirteen through fifteen modulo 81. -/
+theorem greatest_ordered_triple_count_thirteen_to_fifteen {n s t : ℕ}
+    (hs : 28 ≤ s) (hs' : s ≤ 81) (hsmall : s < 3 ^ (n - 1))
+    (ht : t < 3 ^ n)
+    (hlo : 13 ≤ min (t % 81) (81 - t % 81))
+    (hhi : min (t % 81) (81 - t % 81) ≤ 15) :
+    IsGreatest
+      {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
+        ((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card = k}
+      (s * t - min (t % 81) (81 - t % 81) * (s - min (t % 81) (81 - t % 81))) := by
+  have hn : 4 ≤ n := by
+    by_contra! h
+    have hpow := Nat.pow_le_pow_right (by decide : 0 < 3) (show n - 1 ≤ 3 by omega)
+    omega
+  constructor
+  · exact attainment hn hs hs' ht (by omega) rfl
+  · rintro k ⟨A, B, hA, hB, rfl⟩
+    change shiftTripleCount A B ≤ _
+    subst s
+    subst t
+    have he := endpoint27_add_loss_of_le_fifteen hhi rfl
+    exact upper_of_many_low A B hs (by omega)
+      (fun S hS => loss_at_least_on_27_of_endpoint B S hn ht hS he)
+      (mixed_loss_of_many_low A B (by omega) hhi rfl)
+
+/-- The signed expression in Problem 7.1 on the 81-point slice
+at residue distances thirteen through fifteen. -/
+theorem problem_7_1_thirteen_to_fifteen {n s t m r : ℕ}
+    (hs : 28 ≤ s) (hs' : s ≤ 81) (hsmall : s < 3 ^ n / 3)
+    (ht : t < 3 ^ n)
+    (htr : t = m * 81 + r)
+    (hlo : 13 ≤ min r (81 - r)) (hhi : min r (81 - r) ≤ 15) :
+    IsGreatest
+      {k : ℤ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
+        (((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = k}
+      ((s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
+        (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81))) := by
+  have hr81 : r < 81 := by omega
+  have hmod : t % 81 = r := by omega
+  have hmax := greatest_ordered_triple_count_thirteen_to_fifteen hs hs'
+    (lt_grid_div_three hsmall) ht (by rwa [hmod]) (by rwa [hmod])
+  rw [hmod] at hmax
+  rw [publishedInteger_eq_cast_of_le_fifteen hs hmod rfl hhi]
   constructor
   · obtain ⟨A, B, hA, hB, hcount⟩ := hmax.1
     exact ⟨A, B, hA, hB, congrArg (fun k : ℕ => (k : ℤ)) hcount⟩

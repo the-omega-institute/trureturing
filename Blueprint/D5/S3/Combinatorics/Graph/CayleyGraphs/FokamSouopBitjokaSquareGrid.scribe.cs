@@ -10,7 +10,7 @@ internal sealed class FokamSouopBitjokaSquareGridDocument : IScribeDocumentDefin
         "D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid.";
     private const string Problem = "fokam-souop-bitjoka-2026-square-grid-abelian-cayley";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/EdgeLabeling/fokamsouopbitjoka2026minimumcayley");
+        LibraryNoteRef.Create("D5/L/CayleyGrowth/fokamsouopbitjoka2026doublestar");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "For a square grid of side at least three, the least abelian Cayley host order is the vertex count plus twice the side length.",
