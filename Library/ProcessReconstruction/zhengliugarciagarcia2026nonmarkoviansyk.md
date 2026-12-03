@@ -48,6 +48,29 @@ large-`ℓ` bound give a unique nonnegative crossing for sufficiently large
 `B`, at distance `O(B⁻²)` from its limit.
 [Finite-carrier proof](https://github.com/the-omega-institute/trureturing-requests/issues/1312#issuecomment-7366885609)
 
-Transfer to the physical model requires quantitative control of the
-self-consistent Green functions in a norm that controls the ladder.
-Transfer of the uniqueness claim also requires derivative control.
+## Self-consistent Green functions
+
+At fixed `J, Λ > 0` and `b = √(μΛ/π)`, the normalized causal Dyson
+solution has a symmetric nonnegative spectral measure. On every fixed
+finite time interval its real retarded amplitude is
+`q(t) cos(bt) + O(b⁻¹)`. The resonant cubic coefficient gives
+`q′ = −(3J²/64)(q³ ∗ q)` and `q(0) = 1`, the isolated infinite-temperature
+SYK equation at coupling `√3 J/4`. The initial derivatives of `q` rule out
+a sech envelope at every scale.
+
+A modulated Rayleigh test transfers an isolated-ladder lower bound to
+the self-consistent ladder. The finite-coupling bath density gives
+compactness and Cauchy averaging of frequency shifts gives strict
+spectral decrease with the growth rate. At sufficiently large `b`,
+the principal physical eigenvalue crosses one exactly once on positive
+growth rates, with `λ > 5√3 J/32`.
+
+For the matching spectral upper bound, positive frequency measures allow
+local root-mean-square averaging of nonnegative test functions. The
+resulting correlations are equicontinuous on fixed windows, so the
+shifted rung measures converge uniformly on those tests. The principal
+spectral values converge at each positive growth rate. The three-lines
+theorem gives strict decrease of the isolated spectral norm, so the
+physical crossing converges to `√3 J/4` times the isolated unit-coupling
+crossing. A certified numerical value for the latter remains open.
+[Self-consistent envelope and crossing](https://github.com/the-omega-institute/trureturing-requests/issues/1334) · [Proof of the limiting exponent](https://github.com/the-omega-institute/trureturing-requests/issues/1334#issuecomment-7367446932)

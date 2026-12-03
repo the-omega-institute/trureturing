@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { latestSeed, migrateSeed, selectSeed } from './legacy-seed.mjs';
 import { createReadStream } from 'node:fs';
@@ -458,7 +458,7 @@ async function checkpointRequest(core, request, succeeded,
       const reset = /rate limit will reset in (\d+) seconds?/i.exec(detail);
       if (reset) retrySeconds = Number(reset[1]);
       else if (/rate limited|too many requests|\b429\b/i.test(detail)) retrySeconds ??= 2;
-      else if (/\b(?:502|503|504|ECONNRESET|ETIMEDOUT|EAI_AGAIN)\b/i.test(detail)) retrySeconds ??= 1;
+      else if (/The server is busy|\b(?:502|503|504|ECONNRESET|ETIMEDOUT|EAI_AGAIN)\b/i.test(detail)) retrySeconds ??= 1;
       failure = detail;
     };
     const capture = log => (message, ...args) => {
@@ -499,12 +499,16 @@ async function checkpointRequest(core, request, succeeded,
   }
 }
 
-async function restoreCheckpoint(cache, core, path, key, waitForPublication = false) {
+async function restoreCheckpoint(cache, core, path, key, waitForPublication = false, recoverCompiler = false) {
+  const prefix = key + '-retry-';
+  const restoreKeys = recoverCompiler ? [prefix] : [];
+  const matchesKey = candidate => candidate === key || (recoverCompiler && typeof candidate === 'string' &&
+    candidate.startsWith(prefix) && /^[0-9a-f]{16}$/.test(candidate.slice(prefix.length)));
   // A successful upload or competing reservation can take time to become readable.
   for (const ms of waitForPublication ? [0, 1000, 2000, 4000, 8000, 16000] : [0]) {
     if (ms) await delay(ms);
-    const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, []), result => result === key);
-    if (matched === key) return true;
+    const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, restoreKeys), matchesKey);
+    if (matchesKey(matched)) return true;
     if (matched !== undefined) throw new Error('unexpected Actions cache key ' + matched);
   }
   return false;
@@ -582,7 +586,7 @@ async function compilerCheckpoint(kind, ...args) {
       process.exitCode = 4;
       return;
     }
-    const entry = matched.startsWith(address) && /^([0-9a-f]{64})-([1-9][0-9]*)$/.exec(matched.slice(address.length));
+    const entry = matched.startsWith(address) && /^([0-9a-f]{64})-([1-9][0-9]*)(?:-retry-[0-9a-f]{16})?$/.exec(matched.slice(address.length));
     if (!entry || !Number.isSafeInteger(Number(entry[2]))) throw new Error('unexpected compiler checkpoint address');
     await writeFile(output, JSON.stringify({ sha256: entry[1], bytes: Number(entry[2]) }));
     return;
@@ -594,7 +598,7 @@ async function compilerCheckpoint(kind, ...args) {
     const rows = [];
     for (const entry of await compilerEntries(prefix)) {
       if (entry.version !== version || !entry.key.startsWith(prefix)) continue;
-      const match = /^([0-9a-f]{64})-([0-9a-f]{64})-([1-9][0-9]*)$/.exec(entry.key.slice(prefix.length));
+      const match = /^([0-9a-f]{64})-([0-9a-f]{64})-([1-9][0-9]*)(?:-retry-[0-9a-f]{16})?$/.exec(entry.key.slice(prefix.length));
       if (!match || !Number.isSafeInteger(Number(match[3]))) continue;
       const [, id, sha256, bytes] = match;
       if (kind === 'catalog' && id !== sha256) continue;
@@ -627,13 +631,25 @@ async function compilerCheckpoint(kind, ...args) {
       await verify(path);
       if (await checkpointRequest(core, () => cache.saveCache([path], key), id => id > 0, { verifyReservation: true }) > 0) return;
       await rm(path, { force: true });
-      if (await restoreCheckpoint(cache, core, path, key, true)) {
+      if (await restoreCheckpoint(cache, core, path, key, true, true)) {
+        await verify(path);
+        return;
+      }
+      // A reservation can survive an interrupted upload. Keep the verified content
+      // address and give this upload its own reservation within that address.
+      const retryKey = key + '-retry-' + randomBytes(8).toString('hex');
+      await copyFile(file, path);
+      await verify(path);
+      console.log('Retrying compiler checkpoint under ' + retryKey);
+      await checkpointRequest(core, () => cache.saveCache([path], retryKey), id => id > 0, { verifyReservation: true });
+      await rm(path, { force: true });
+      if (await restoreCheckpoint(cache, core, path, retryKey, true)) {
         await verify(path);
         return;
       }
       throw new Error('Actions Cache did not publish compiler checkpoint ' + key);
     }
-    if (!await restoreCheckpoint(cache, core, path, key)) {
+    if (!await restoreCheckpoint(cache, core, path, key, false, true)) {
       process.exitCode = 4;
       throw new Error('Actions compiler checkpoint unavailable: ' + key);
     }
