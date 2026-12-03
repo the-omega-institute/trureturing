@@ -89,3 +89,44 @@ the unnormalized partial traces, the rank-sensitive Frobenius
 estimate for arbitrary complex matrices, and partial-transpose
 trace duality.
 [Proofs, original-source scope, and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1343)
+
+## Local support elimination
+
+For one site let \(L,R\) be the local left and right support
+subspaces of \(C\), and \(\tau=\operatorname{Tr}(P_LP_R)\).
+The compression of the local Werner endpoint factor is
+\(I-|v\rangle\langle v|\), where
+\(v=\operatorname{vec}(P_LP_R)/\sqrt2\) and
+\(\|v\|^2=\tau/2\).
+As used in Wu–Zou's Theorem 7.2, it is separable exactly when
+\(\tau\leq2\). Gurvits–Barnum's separable-ball theorem gives
+this implication. A finite four-phase decomposition in Schmidt
+coordinates also gives product projectors explicitly.
+
+Contracting \(C\) against the local product vectors preserves
+its matrix rank and writes \(Q_k(C)\) as a nonnegative sum of
+lower-copy forms. The other local support overlaps cannot
+increase on any contraction branch. By repeated elimination
+and the general two-copy partial-trace inequality of
+Fraser–Huber–Pozsgay–Vona, \(Q_k(C)\geq0\) for rank at most
+two whenever at most two local overlaps exceed two.
+A negative witness can be contracted to a negative core
+in which every remaining overlap exceeds two.
+
+The finite Schmidt-coordinate decomposition also extends
+algebraically across \(\tau=2\): the sole negative coefficient
+is \(1-\tau/2\) on the sum of matched basis projectors.
+Assuming the unrestricted residual rank-two inequality on the
+other \(k-1\) sites gives the bound
+\[
+Q_k(C)\geq-\max(\tau/2-1,0)
+\left[(3/2)^{k-1}+(1/2)^{k-1}-1\right]\|C\|_{\mathrm{HS}}^2 .
+\]
+The proof combines the exact signed decomposition with
+trace-norm contraction for each partial trace.
+The same elimination applies to weighted local terms with
+coefficient \(\beta\geq0\) whenever \(\beta\tau\leq1\).
+
+[Wu–Zou, Theorem 7.2](https://arxiv.org/abs/2608.02647v1)
+· [Fraser–Huber–Pozsgay–Vona, Theorem A](https://arxiv.org/abs/2607.24309v1)
+· [Proof of weighted and adaptive variants](https://github.com/the-omega-institute/trureturing-requests/issues/1343#issuecomment-7368864918)
