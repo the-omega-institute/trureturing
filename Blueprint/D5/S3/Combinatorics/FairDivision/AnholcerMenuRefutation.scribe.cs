@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.FairDivision;
 
@@ -25,20 +27,21 @@ internal sealed class AnholcerMenuRefutationDocument : IScribeDocumentDefinition
                 + "Bundles collect the goods assigned in the draft and values add the observer's scores. A target with an empty bundle has no deletion to check.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("claim", "Two fixed words suffice", "claim",
-                "There exist two words, each a list of six labels from the four agents, such that for every positive Borda profile at least one of those words gives an EFX draft. "
+                "Problem 7.4 (Menus), p. 14 of arXiv:2612.02800v1, asks \"Do two words suffice for K₄?\" "
+                + "There exist two words, each a list of six labels from the four agents, such that for every positive Borda profile at least one of those words gives an EFX draft. "
                 + "A word may omit agents, and the two words may coincide.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("result", "Every pair of words misses a profile", "result",
                 "On the unanimous profile at least one word in a covering pair must pass. The checker enumerates every six-letter word and verifies that all passing words are agent relabelings of 123344, 123434, or 123443. "
-                + "Each of the five certificate profiles defeats all three displayed words. For each of the 4096 possible second words, at least one of those five profiles also defeats it. "
+                + "Each of the five certificate profiles found in the preregistered probe (#39114) defeats all three displayed words. For each of the 4096 possible second words, at least one of those five profiles also defeats it. "
                 + "Renaming agents in both words and the selected profile preserves the assignments of goods and all EFX comparisons.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)))));
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source), StatementSource.FromAuthor(Disp(Seq(Neg, Sp, F.Id("claim"))))))));
 
     private static DocumentBlock Node(string id, string title, string declaration, string text,
-        DescribeRole role, AssessedProvenance provenance) =>
+        DescribeRole role, AssessedProvenance provenance, StatementSource? statement = null) =>
         Describe.Lean(
             DescribeId.Create("anholcer-menus-" + id),
             DeclarationHandle.Create(Prefix + declaration),
-            H(title), StatementSource.WithoutFormula(), provenance,
+            H(title), statement ?? StatementSource.WithoutFormula(), provenance,
             Blocks(Paragraph(Text(text))), role);
 }

@@ -50,11 +50,11 @@ Lean statement: `D5/S3/Combinatorics/FairDivision/AnholcerMenuRefutation.claim`
 
 *Commentary.*
 
-There exist two words, each a list of six labels from the four agents, such that for every positive Borda profile at least one of those words gives an EFX draft. A word may omit agents, and the two words may coincide.
+Problem 7.4 (Menus), p. 14 of arXiv:2612.02800v1, asks "Do two words suffice for K₄?" There exist two words, each a list of six labels from the four agents, such that for every positive Borda profile at least one of those words gives an EFX draft. A word may omit agents, and the two words may coincide.
 
 **Theorem 1.5 (Every pair of words misses a profile).**
 
-Lean statement: `D5/S3/Combinatorics/FairDivision/AnholcerMenuRefutation.result`
+$$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FairDivision/AnholcerMenuRefutation.result` (`✓ std3`). ∎
 
@@ -64,7 +64,7 @@ Lean statement: `D5/S3/Combinatorics/FairDivision/AnholcerMenuRefutation.result`
 
 *Commentary.*
 
-On the unanimous profile at least one word in a covering pair must pass. The checker enumerates every six-letter word and verifies that all passing words are agent relabelings of 123344, 123434, or 123443. Each of the five certificate profiles defeats all three displayed words. For each of the 4096 possible second words, at least one of those five profiles also defeats it. Renaming agents in both words and the selected profile preserves the assignments of goods and all EFX comparisons.
+On the unanimous profile at least one word in a covering pair must pass. The checker enumerates every six-letter word and verifies that all passing words are agent relabelings of 123344, 123434, or 123443. Each of the five certificate profiles found in the preregistered probe (#39114) defeats all three displayed words. For each of the 4096 possible second words, at least one of those five profiles also defeats it. Renaming agents in both words and the selected profile preserves the assignments of goods and all EFX comparisons.
 
 ## References
 
