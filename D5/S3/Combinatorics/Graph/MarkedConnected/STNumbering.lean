@@ -7,7 +7,11 @@
    digest: A finite graph that stays preconnected after any vertex deletion admits an st-order along any chosen edge. -/
 
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Data.Finset.Card
+
+/-!
+Admission basis: escape witness. Ear insertion extends the order strictly while preserving both
+adjacent-neighbor conditions. The cardinality induction in `exists_stOrder` uses this extension.
+-/
 
 namespace MarkedConnected
 

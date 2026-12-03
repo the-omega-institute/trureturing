@@ -6,7 +6,7 @@ Connected induced sets containing every mark satisfy the triangular gap lower bo
 
 **Definition 1.1 (Count of connected marked supersets).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.markedCount`
+$$\forall V \in Type,\; \forall G \in \operatorname{SimpleGraph}\left(V\right),\; \forall S \in \operatorname{Finset}\left(V\right),\; \operatorname{Fintype}\left(V\right) \Rightarrow \operatorname{markedCount}\left(G, S\right) = \operatorname{card}\left(\{A: \operatorname{Finset}\left(V\right) \mid S \subseteq A \land \operatorname{Connected}\left(\operatorname{induce}\left(G, \operatorname{toSet}\left(A\right)\right)\right)\}\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.markedCount` (`✓ std3`).
 
@@ -18,7 +18,7 @@ On a finite vertex type, count the finite vertex subsets A for which S is a subs
 
 **Definition 1.2 (Minimum triangular cost).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.gapMinimum`
+$$\forall \ell,m: \mathbb{N}, \operatorname{gapMinimum}\left(\ell, m\right) = \operatorname{sInf}\left(\{c: \mathbb{N} \mid \exists g \in (\operatorname{Fin}\left(\ell\right) \to \mathbb{N}),\; \sum_{i \in \operatorname{Fin}\left(\ell\right)} g\left(i\right) = m \land \sum_{i \in \operatorname{Fin}\left(\ell\right)} \operatorname{choose}\left(g\left(i\right) + 1, 2\right) = c\}\right)$$
 
 *Formalization.* `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.gapMinimum` (`✓ std3`).
 
@@ -30,7 +30,7 @@ For natural numbers ell and m, take the infimum in the naturals of the costs of 
 
 **Theorem 1.3 (The marked-set bound from an st-order).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.markedCount_of_stOrder`
+$$\forall V \in Type,\; \forall G \in \operatorname{SimpleGraph}\left(V\right),\; \forall S \in \operatorname{Finset}\left(V\right),\; \forall s \in V,\; \forall t \in V,\; \forall r \in (V \to \mathbb{N}),\; \left(\operatorname{Fintype}\left(V\right) \land \left(\operatorname{STOrderOn}\left(G, s, t, V, r\right) \land s \in S\right)\right) \Rightarrow 1 + \operatorname{gapMinimum}\left(\operatorname{card}\left(S\right), \operatorname{card}\left(V\right) - \operatorname{card}\left(S\right)\right) \le \operatorname{markedCount}\left(G, S\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.markedCount_of_stOrder` (`✓ std3`). ∎
 
@@ -42,11 +42,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.markedCo
 
 *Commentary.*
 
-Let V be finite and G a connected simple graph. Let s,t and r form an st-order on the full vertex set. For every finite set S containing s, the marked count is at least one plus gapMinimum applied to the cardinality of S and the number of unmarked vertices. Assign each unmarked vertex to its most recent marked predecessor. The gap sizes sum to the number of unmarked vertices. For each unordered pair of vertices in a gap, allowing equal endpoints, delete the closed rank interval between them. The prefix stays connected to s and any surviving suffix stays connected to t. The edge st joins the two surviving pieces. No mark is deleted. Distinct endpoint pairs give distinct complements, and the full vertex set supplies one additional connected set.
+Let V be finite and G a simple graph. Let s,t and r form an st-order on the full vertex set. For every finite set S containing s, the marked count is at least one plus gapMinimum applied to the cardinality of S and the number of unmarked vertices. Assign each unmarked vertex to its most recent marked predecessor. The gap sizes sum to the number of unmarked vertices. For each unordered pair of vertices in a gap, allowing equal endpoints, delete the closed rank interval between them. The prefix stays connected to s and any surviving suffix stays connected to t. The edge st joins the two surviving pieces. No mark is deleted. Distinct endpoint pairs give distinct complements, and the spanning order also connects the full vertex set, supplying one additional connected set.
 
 **Theorem 1.4 (Conjecture 51).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.conjecture51`
+$$\forall V \in Type,\; \forall G \in \operatorname{SimpleGraph}\left(V\right),\; \forall S \in \operatorname{Finset}\left(V\right),\; \left(\operatorname{Fintype}\left(V\right) \land \left(3 \le \operatorname{card}\left(V\right) \land \left(\operatorname{Connected}\left(G\right) \land \left(\left(\forall z \in V,\; \operatorname{Connected}\left(\operatorname{induce}\left(G, V \setminus \left\{z\right\}\right)\right)\right) \land \operatorname{Nonempty}\left(S\right)\right)\right)\right)\right) \Rightarrow 1 + \operatorname{gapMinimum}\left(\operatorname{card}\left(S\right), \operatorname{card}\left(V\right) - \operatorname{card}\left(S\right)\right) \le \operatorname{markedCount}\left(G, S\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.conjecture51` (`✓ std3`). ∎
 

@@ -7,11 +7,13 @@
    digest: The number of connected induced vertex sets containing every mark is bounded below by one plus the minimum triangular gap cost. -/
 
 import D5.S3.Combinatorics.Graph.MarkedConnected.STNumbering
-import Mathlib.Data.Finset.Sym
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Lattice
 import Mathlib.Order.Lattice.Nat
+
+/-!
+Admission basis: open problem resolution (preregistration #38222). The interval-complement
+injection in `markedCount_of_stOrder` supplies the count used by `conjecture51`.
+-/
 
 namespace MarkedConnected
 
@@ -163,7 +165,7 @@ private theorem gapMinimum_le {S : Finset V} {m : ℕ} (g : V → ℕ)
 
 /-- The st-order alone gives the marked connected-set count via gap intervals. -/
 theorem markedCount_of_stOrder [Fintype V] (ord : STOrderOn G s t Set.univ r)
-    (hG : G.Connected) (S : Finset V) (hs : s ∈ S) :
+    (S : Finset V) (hs : s ∈ S) :
     1 + gapMinimum S.card (Fintype.card V - S.card) ≤ markedCount G S := by
   classical
   obtain ⟨label, hlabel⟩ := exists_gap_label ord hs
@@ -235,7 +237,12 @@ theorem markedCount_of_stOrder [Fintype V] (ord : STOrderOn G s t Set.univ r)
   let f : Option pairs → {A : Finset V // S ⊆ A ∧ (G.induce (A : Set V)).Connected}
     | none => ⟨Finset.univ, Finset.subset_univ _, by
         rw [Finset.coe_univ]
-        exact G.induceUnivIso.connected_iff.mpr hG⟩
+        have all_vertices : remaining r (r s + 1) (r s) = Set.univ := by
+          ext v
+          simp only [remaining, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+          omega
+        rw [← all_vertices]
+        exact remaining_connected ord (Nat.lt_succ_self _)⟩
     | some q => ⟨retained r q.val, retained_spec q⟩
   have f_inj : Function.Injective f := by
     intro a b eq
@@ -268,6 +275,6 @@ theorem conjecture51 [Fintype V] (G : SimpleGraph V) (S : Finset V)
   obtain ⟨t, hadj⟩ := (SimpleGraph.mem_support (G := G)).mp
     (show s ∈ G.support by rw [hG.preconnected.support_eq_univ]; trivial)
   obtain ⟨r, ord⟩ := exists_stOrder hadj (fun z => (hdel z).preconnected)
-  exact markedCount_of_stOrder ord hG S hs
+  exact markedCount_of_stOrder ord S hs
 
 end MarkedConnected
