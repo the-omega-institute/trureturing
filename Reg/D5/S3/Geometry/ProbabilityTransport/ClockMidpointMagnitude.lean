@@ -43,8 +43,13 @@ abbrev fittingArena : Arena where
   signature := profileSignature
   Law R := ∀ {n : ℕ} (rate : Fin (n + 1) → ℝ) (b : ℝ),
     0 < b → 0 < rate 0 → (∀ j ≠ 0, 4 * b ≤ activation rate j - activation rate 0) →
-    ∀ τ : ℝ, (∃ u, |u| ≤ b ∧ Fits (firstColumns rate b u) (endpointMidpoint rate b) τ) ↔
-      (Real.log 2 / Real.sqrt 2) * R.readout () () (rate 0 * b) ≤ τ
+    let J := Real.log 2 / Real.sqrt 2
+    let d := rate 0 * b
+    let ε := J * R.readout () () d
+    (∀ τ : ℝ,
+      (∃ u, |u| ≤ b ∧ Fits (firstColumns rate b u) (endpointMidpoint rate b) τ) ↔ ε ≤ τ) ∧
+    (d ≤ 1 / 1000 →
+      J * ((5 / 21) * d ^ 3) ≤ ε ∧ ε ≤ J * (((101 / 100) ^ 3 / 4) * d ^ 3))
 
 private theorem fitting_rejected : ¬ fittingArena.Law rejected := by
   intro h
@@ -54,7 +59,7 @@ private theorem fitting_rejected : ¬ fittingArena.Law rejected := by
   have hg (j : Fin 1) (hj : j ≠ 0) :
       4 * (1 : ℝ) ≤ activation rate j - activation rate 0 :=
     (hj (Fin.fin_one_eq_zero j)).elim
-  obtain ⟨u, hu, hfit⟩ := (h rate 1 hb hr hg 0).2 (by simp [rejected, realize])
+  obtain ⟨u, hu, hfit⟩ := ((h rate 1 hb hr hg).1 0).2 (by simp [rejected, realize])
   exact ((endpoint_midpoint_pointwise_only rate 1 hb hr hg).1 u hu).1 hfit
 
 def fittingSource : Registration fittingArena (type_of% @midpoint_fits_iff_rationalized_tolerance) where
@@ -89,8 +94,8 @@ def fittingAudit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body",
-        "arg", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "value", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

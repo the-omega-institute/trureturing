@@ -183,12 +183,18 @@ theorem midpoint_tolerance_factor_bounds {d : ℝ} (hd : 0 < d) (hsmall : d ≤ 
   · have hD := mul_le_mul_of_nonneg_left hdenlo (by positivity : 0 ≤ ((101/100)^3/4) * d^3)
     linarith only [hhi,hD]
 
-/-- The rationalized quotient gives the exact lower endpoint of the fitting tolerances. -/
-theorem midpoint_fits_iff_rationalized_tolerance {n : ℕ} (rate : Fin (n + 1) → ℝ) (b : ℝ) (hb : 0 < b)
-    (hs : 0 < rate 0) (hgap : ∀ j ≠ 0, 4 * b ≤ activation rate j - activation rate 0)
-    (τ : ℝ) :
-    (∃ u, |u| ≤ b ∧ Fits (firstColumns rate b u) (endpointMidpoint rate b) τ) ↔
-      (log 2 / sqrt 2) * midpointToleranceFactor (rate 0 * b) ≤ τ := by
+/-- The positive quotient is the exact fitting threshold and admits explicit cubic bounds. -/
+theorem midpoint_fits_iff_rationalized_tolerance {n : ℕ} (rate : Fin (n + 1) → ℝ) (b : ℝ)
+    (hb : 0 < b) (hs : 0 < rate 0)
+    (hgap : ∀ j ≠ 0, 4 * b ≤ activation rate j - activation rate 0) :
+    let J := log 2 / sqrt 2
+    let d := rate 0 * b
+    let ε := J * midpointToleranceFactor d
+    (∀ τ : ℝ,
+      (∃ u, |u| ≤ b ∧ Fits (firstColumns rate b u) (endpointMidpoint rate b) τ) ↔ ε ≤ τ) ∧
+    (d ≤ 1 / 1000 →
+      J * ((5 / 21) * d ^ 3) ≤ ε ∧ ε ≤ J * (((101 / 100) ^ 3 / 4) * d ^ 3)) := by
+  dsimp only
   let J := log 2 / sqrt 2
   let d := rate 0 * b
   let a := firstColumns rate b
@@ -226,10 +232,15 @@ theorem midpoint_fits_iff_rationalized_tolerance {n : ℕ} (rate : Fin (n + 1) �
   have hgapform : r 1 - a u 0 1 = J * midpointToleranceFactor d := by
     rw [hry,hy, ← mul_sub]
     exact congrArg (J * ·) (rationalize_matching_difference d t hmatch)
-  have h := hfit τ
-  change (∃ v, |v| ≤ b ∧ Fits (a v) r τ) ↔ r 1 - a u 0 1 ≤ τ at h
-  rw [hgapform] at h
-  exact h
+  constructor
+  · intro τ
+    have h := hfit τ
+    change (∃ v, |v| ≤ b ∧ Fits (a v) r τ) ↔ r 1 - a u 0 1 ≤ τ at h
+    rw [hgapform] at h
+    exact h
+  · intro hsmall
+    obtain ⟨lower, upper⟩ := midpoint_tolerance_factor_bounds (mul_pos hs hb) hsmall
+    exact ⟨mul_le_mul_of_nonneg_left lower hp.le, mul_le_mul_of_nonneg_left upper hp.le⟩
 
 end
 

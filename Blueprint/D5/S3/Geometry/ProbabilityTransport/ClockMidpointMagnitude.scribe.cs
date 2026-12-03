@@ -26,7 +26,7 @@ internal sealed class ClockMidpointMagnitudeDocument : IScribeDocumentDefinition
                             + "is the gain times sinh(d/2) times the difference between "
                             + "cosh(d) cosh(5d/2) and cosh(z). The difference of the squares of the "
                             + "two factors is sinh(d) squared. Division by their positive sum gives "
-                            + "the stated quotient and the exact closed fitting criterion."))),
+                            + "the stated quotient and the exact closed fitting criterion. For d at most one thousandth, the two cubic bounds apply to this same threshold after multiplying by the gain."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("midpoint-cubic-limit"),
@@ -55,7 +55,9 @@ internal sealed class ClockMidpointMagnitudeDocument : IScribeDocumentDefinition
                             + "Combining these bounds gives the explicit two-sided inequality.")),
                     Paragraph(Text(
                         "The original first pair has first rate 387/512 and calibration radius "
-                            + "ten to the power minus ten. With gain log(2) over sqrt(2) the least "
+                            + "ten to the power minus ten. Both effective times remain strictly "
+                            + "between log two and log three throughout the offset window. With "
+                            + "gain log(2) over sqrt(2) the least "
                             + "tolerance is strictly between five and six times ten to the power "
                             + "minus thirty-two. This precision concerns the two exact, calibrated "
                             + "background-subtracted population means. Sampled readings require a "
