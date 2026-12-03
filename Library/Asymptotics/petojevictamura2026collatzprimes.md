@@ -13,6 +13,12 @@ triage: anchor
 
 # Prime density for finite-defect Collatz invariance
 
+## Verified locator
+
+The preprint DOI [10.48550/arXiv.2611.39424](https://doi.org/10.48550/arXiv.2611.39424)
+identifies the arXiv record. The declared URL <https://arxiv.org/abs/2611.39424v1>
+pins arXiv:2611.39424v1 (29 November 2026).
+
 The comparison in Theorem 12.53 and Problem 14.4 fixes a nonnegative cutoff.
 For each real input, it takes the supremum of the absolute difference between
 the prime fraction and the integer count divided by the real input. The
