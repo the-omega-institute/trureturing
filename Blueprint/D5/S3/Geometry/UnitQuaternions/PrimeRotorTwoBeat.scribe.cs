@@ -23,7 +23,7 @@ internal sealed class PrimeRotorTwoBeatDocument : IScribeDocumentDefinition
             DescribeRole.Definition);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Two consecutive lifted rational quaternion frames determine both the rotation direction and the central sign.",
+        "Starting at 1, i, j or k, two consecutive lifted frames determine which of the four steps ±z and ±conj(z) was used, for z=(−3+4k)/5.",
         H("Direction and lift of a rational rotor from two frames"), Blocks(
             Definition("sign", "sign", "Signed bits", "True denotes +1 and false denotes −1."),
             Definition("step", "step", "Four unit generators", "The quaternion 1+2k has squared norm five. Its square divided by five is z=(−3+4k)/5. The direction selects z or its conjugate and the lift multiplies the result by +1 or −1."),
@@ -35,6 +35,6 @@ internal sealed class PrimeRotorTwoBeatDocument : IScribeDocumentDefinition
             Definition("observe", "observe", "Readings for a lift", "Select the lift bit while holding the initial frame, direction and time fixed, then read the corresponding pair of frames."),
             Describe.Lean(DescribeId.Create("recovery"), DeclarationHandle.Create(Prefix+"two_beat_sign_readings"),
                 H("Two readings distinguish both signs"), StatementSource.FromAuthor(Statement()), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Write δ for the direction sign and σ for the lift sign. The three entries are 2, −48δ/25 and −3σ/5. Thus the signed horizontal determinant multiplied by the first height identifies δ and the relative scalar identifies σ. Recovering σ requires observing the quaternion lifts.")),
+                Blocks(Paragraph(Text("Write δ for the direction sign and σ for the lift sign. The three entries are 2, −48δ/25 and −3σ/5. Thus the signed horizontal determinant multiplied by the first height identifies δ and the relative scalar identifies σ. The scalar determines the central sign of the relative step. Simultaneously negating both frames preserves that scalar. Recovering σ requires access to their relative lift.")),
                     Paragraph(Text("For an axial power a+bk, its squared norm w equals one by induction. For an axial generator c+dk, quaternion multiplication gives the three entries 2w², 4cdw³, and cw. Left multiplication by i or j reverses both height and horizontal orientation. Their product keeps the same sign. Substitution of c=−3σ/5 and d=4σδ/5 gives the readings."))), DescribeRole.Theorem))));
 }
