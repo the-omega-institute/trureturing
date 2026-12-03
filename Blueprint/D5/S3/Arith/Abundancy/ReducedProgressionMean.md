@@ -32,4 +32,5 @@ When the upper bound on the sum is strictly below 2N, at least one index i<N giv
 
 - Truth anchor: `D5/S3/Arith/Abundancy/ReducedProgressionMean.divisor_ratio_sum_le`
 - Truth anchor: `D5/S3/Arith/Abundancy/ReducedProgressionMean.exists_divisor_ratio_lt_two`
+- Dependency: [D5/S3/Arith/GoldenResource/ObjectiveCore](../GoldenResource/ObjectiveCore.md)
 - Dependency: [D5/S3/Arith/Robin/PrimeFiberPropagation](../Robin/PrimeFiberPropagation.md)
