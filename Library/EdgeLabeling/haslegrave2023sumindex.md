@@ -6,7 +6,8 @@ title: Sum index, difference index and exclusive sum number of graphs
 doi: 10.1007/s00373-023-02624-0
 url: https://arxiv.org/abs/2104.06959v3
 claim: "Question 5.1 asks whether the bipartite index gap is unbounded. Question 5.4 asks whether the exclusive sum number can be unbounded with bounded sum index."
-strata_touched: []
+strata_touched:
+  - D5/S3/Combinatorics/EdgeLabeling/HaslegraveExclusiveSums
 license: citation-only
 triage: anchor
 ---
