@@ -942,4 +942,13 @@ theorem problem_7_1_eighteen_to_nineteen {n s t : ℕ}
   · rintro k ⟨A, B, hA, hB, rfl⟩
     exact_mod_cast hmax.2 ⟨A, B, hA, hB, rfl⟩
 
+namespace Endpoint
+
+export LowResidues
+  (attainment endpoint27_add_loss_of_le_twentyseven loss_at_least_on_27_of_endpoint
+   exists_four_linearlyIndependent_of_card_gt_27 editOverlapCap edit_overlap_le
+   upper_of_many_low publishedInteger_eq_cast_of_le_twentyseven)
+
+end Endpoint
+
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues

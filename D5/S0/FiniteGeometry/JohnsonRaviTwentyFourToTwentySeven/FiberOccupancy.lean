@@ -889,7 +889,10 @@ namespace FiberOccupancy
 
 -- Export names for the existing declarations while retaining their kernel identities.
 export TwentyFourToTwentySeven
-  (profileFour mem_majorityRound_iff_fiber majority_error_eq_sum_minority)
+  (basisLoss coordinateAxis coordinateSlice splitLast splitLast_castSucc
+   basisLoss_eq_sum_fibers lastAxis_loss_ge_spread slice_card_bound profileThree profileFour
+   coordinateBasisLoss_three coordinateBasisLoss_four basisDirection sum_fiberBasisLoss
+   majority_sdiff_fibers mem_majorityRound_iff_fiber majority_error_eq_sum_minority)
 
 end FiberOccupancy
 

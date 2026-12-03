@@ -519,4 +519,12 @@ theorem rankFour_low_shift_loss {n q : ℕ} (L B : Finset (Ambient n))
     · omega
     · exact hbound hlarge
 
+namespace QuotientLoss
+
+export LowResidues
+  (card_fiber_drop card_fiber_drop_neg add_eq_neg orbit_distinct sum_three_le
+   sum_erase_three fiber_deficit_identity)
+
+end QuotientLoss
+
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues

@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through twenty-seven shifts and thirty-six residues modulo 81
+# Johnson–Ravi Problem 7.1 for four through twenty-seven shifts and forty-two residues modulo 81
 
 ## Problem
 
@@ -100,7 +100,7 @@ $$s(t-r)+r^2-(27-s)\max\{0,r-9,2r-27\}.$$
 
 The published restriction uses $s<3^{n-1}$, positive $t$ and nonzero $r$. At $s=27$ the strict shift inequality requires $n\ge5$. The formula also holds at residue zero, including $t=0$.
 
-For $28\le s\le81$, $s<3^{n-1}$ and $0<t<3^n$, write $r=t\bmod81$ and $q=\min\{r,81-r\}$. For $2\le q\le19$, the greatest ordered triple count is $st-q(s-q)$, and it is attained. The thirty-six residues are $2$ through $19$ and $62$ through $79$.
+For $28\le s\le81$, $s<3^{n-1}$ and $0<t<3^n$, write $r=t\bmod81$ and $q=\min\{r,81-r\}$. For $2\le q\le22$, the greatest ordered triple count is $st-q(s-q)$, and it is attained. The forty-two residues are $2$ through $22$ and $59$ through $79$.
 
 Here $81$ is the least power of three at least $s$. With $t=81m+r$ and $0<r<81$, the published expression, evaluated over the integers, is
 
@@ -177,6 +177,11 @@ Proposition 5.1 gives attainment throughout these four residue classes. Lemma 4.
 ### Prior cases at residue distances eighteen and nineteen
 
 Proposition 5.1 supplies attainment throughout the published range at residues $18,19,62,63$. Lemma 4.4 gives equality at $t=q$ and, when $s=81$, at $t=81-q$. Complementation gives the corresponding cases at $t=3^n-q$ and $t=3^n-81+q$. At $(n,s)=(5,28)$ and $t=99,100$, Proposition 5.2 and Theorem 5.3 give upper bounds $st-s+1$ of $2745,2773$, while the exact counts are $2592,2629$. The preregistered source screen found no matching upper bound covering the remaining instances. Forward citation coverage remains incomplete. [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Theorem 5.3](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem3) · [Issue #39314](https://github.com/the-omega-institute/trureturing/issues/39314)
+
+
+### Prior cases at residue distances twenty through twenty-two
+
+Proposition 5.1 attains the values on the published restriction. Lemma 4.4 and complementation give the all-pairs cases at $t=q$ and $t=3^n-q$, and at $t=81-q$ and $t=3^n-81+q$ when $s=81$. For $(n,s)=(5,28)$ and $t=101,102,103$, the attained maxima are $2668,2709,2752$, compared to the upper bounds $2801,2829,2857$ of Theorem 5.3. The screened sources yield no matching published upper bound for these middle sizes. Forward citation coverage remains incomplete. [Issue #39358](https://github.com/the-omega-institute/trureturing/issues/39358) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Theorem 5.3](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem3)
 
 ## Route
 
@@ -289,6 +294,11 @@ For $q=18,19$ with $l\ge28$, let $e=x+y\le4(q-1)$ be the number of edits. If a s
 
 For $x-y=81-q$, let $p$ be the rank-four minority profile and $P_M(w)$ the minimum profile cost of a partition of $w$ with parts at most $M$. A transverse low-loss shift through a maximum-occupancy fiber of size $M$ forces the other two occupancies $u,v$ to be at least $M-q+1$. At $q=18$, the costs for $(x,y)=(63,0),(64,1),(65,2)$ are at least 63, 69 and 73. Only $(63,0)$ is within budget 68. Then $M\le32$ and $P_{32}(63)=71$ excludes a transverse shift. At $q=19$, $62\le x\le67$ and the marked occupancies give $M\le c=\lfloor(x+36)/3\rfloor$. For $M\ge9$, the checked lower bound $p(M)+p(u)+p(v)+P_c(x-M-u-v)+P_{40}(y)$ exceeds 72. For $M\le8$, the profile costs at least twice the dominant mass. The shifts therefore lie in the span. On a dominant fiber of size $z$, the omitted-overlap inequality gives loss at least $d(z)+(l-27)\min(z,27)$, where $d(z)=(z\bmod27)(27-z\bmod27)$. For $l\ge28$, cyclic subadditivity bounds the dominant-sign loss below by $d(x)+(l-27)\sum\min(z,27)$. Since $d(x)\ge152$ and $\sum\min(z,27)\ge x/2\ge31$, this loss is at least $183+31(l-28)>q(l-q)$. The other shifts contribute at least $q(s-l)$. Hence a maximizer with at least 28 low-loss shifts has $x-y=q$ for this rounding. At $q=20$ the occupancies $(9,26,26)$ have profile cost 76 and spread 17. This certificate does not exclude transverse shifts at that threshold. [Quotient and certificate proof](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/EighteenNineteen.lean) · [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
 
+
+For $20\le q\le22$, each independent basis direction preserves majority rounding before any stability claim for the other low-loss shifts. Its loss splits across signs and cosets, so each edit fiber has loss at most $q-1\le21$ on each axis. In a fiber, take a largest-loss axis of loss $\ell$. Its three slice sizes have spread at most $\ell$, and the rank-three profile charges their other directions at least $Q$. The total $D$ satisfies $D\le4\ell$ and $D\ge Q+\ell$, giving $3D\ge4Q$. The 1,771 sorted slice triples give a common profile $p_{21}$ that strengthens $p_4$ at sizes 22 through 35. A mixed quotient orbit of a low-loss shift would have $81-m-\min(u,v)<q$ after orienting the signs. Its minority charges total at least 99 against budget at most 84. [Capped profile](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/CappedFiberProfile.lean) · [Orbit comparison](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyToTwentyTwo.lean)
+
+The ordinary difference $x-y=q$ permits $0\le y\le21$ for each $q$ under the whole-sign partition costs. The corrected overlap bound gives loss at least $q(l-q)$. For the wrapped difference $x-y=81-q$, the same costs filter the sizes before marking the orbit of a maximum dominant fiber. The marked occupancies $M,u,v$ satisfy $\max(0,M-q+1)\le u,v\le M$. The remaining dominant fibers use cap 22 if $M\le22$ and cap 40 otherwise. The minimum combined costs are $89,87,87$ over $3079,9930,17705$ sorted comparisons. The budgets are $76,80,84$, so every low-loss shift lies in the span. The omitted-overlap bound and $\sum\min(z,27)\ge\lceil x/2\rceil$ give at least $q(l-q)$ again. The complementary shifts supply the remaining $q(s-l)$. [Endpoint proof](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyToTwentyTwo.lean)
+
 ## Falsifier
 
 An admissible pair with more ordered triples than the formula gives, or an admissible size pair for which the proposed count cannot be attained, would refute the greatest-element assertion.
@@ -385,11 +395,14 @@ For $q\in\{16,17\}$, `greatest_ordered_triple_count_sixteen_to_seventeen` gives 
 
 For $n\ge4$, $28\le s\le81$, $t\le3^n$ and $q=\min(r,81-r)\in\{18,19\}$ with $r=t\bmod81$, `greatest_ordered_triple_count_eighteen_to_nineteen` gives the attained natural maximum $st-q(s-q)$. The signed endpoint `problem_7_1_eighteen_to_nineteen` gives the published expression on the same domain. The four residues imply $t\ge18$ and $t<3^n$ because $81$ divides $3^n$. The original slice satisfies $n\ge4$ by $28\le s<3^{n-1}$ and recovers $r$ from $t=81m+r$. The larger domain includes dimension four for every $28\le s\le81$, and $s=81$ in dimension five. Johnson–Ravi Theorem 4.2 already gives the exact maxima in these two cases by its formula for $3^{n-1}\le s\le3^n$. [Maximum and signed endpoint](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.lean) · [Preregistered strengthening](https://github.com/the-omega-institute/trureturing/issues/39314#issuecomment-7394151813) · [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
 
+
+For $n\ge4$, $28\le s\le81$, $t\le3^n$ and $q=\min(t\bmod81,81-(t\bmod81))\in\{20,21,22\}$, `greatest_ordered_triple_count_twenty_to_twenty_two` gives the attained natural maximum $st-q(s-q)$. The signed endpoint `problem_7_1_twenty_to_twenty_two` gives the published expression with internal remainder $r=t\bmod81$. This contains the published slice and the cases $n=4$ and $(n,s)=(5,81)$, whose exact values already follow from Theorem 4.2. [Endpoint proof](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyToTwentyTwo.lean) · [Issue #39358](https://github.com/the-omega-institute/trureturing/issues/39358) · [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)
+
 Three auxiliary audits still need source-bound four-slot registrations, with compiled proofs and validated bindings for their original statements. These cover the ten-edit bound in `rankFour_rounding_error`, the residue-dependent six one-sided edits in `rankFour_majority_rounding`, and subgroup-order divisibility in `card_dvd_of_stabilized`. [Occupancy proofs](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.lean) · [Divisibility proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding.lean) · [Three-item audit comment on #39059](https://github.com/the-omega-institute/trureturing/issues/39059#issuecomment-7384037384)
 
 **Audit inventory for the visibility repair.** The newly public `majority_stable` needs a source-bound four-slot registration with a compiled proof and validated binding for its full shift-invariance statement. [Original proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds.lean)
 
-Beyond the source's exact cases, the remaining open instances here have $28\le s\le81$ with residue distance outside $2\le q\le19$, or $81<s<3^{n-1}$, within the published hypotheses. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
+Beyond the source's exact cases, the remaining open instances here have $28\le s\le81$ with residue distance outside $2\le q\le22$, or $81<s<3^{n-1}$, within the published hypotheses. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
 
 ## ASSUMED-UNVERIFIED
 
