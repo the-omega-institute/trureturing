@@ -8,7 +8,7 @@ internal sealed class FokamSouopBitjokaOddCycleDocument : IScribeDocumentDefinit
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaOddCycle.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGroups/fokamsouopbitjoka2026isometriccayley");
+        LibraryNoteRef.Create("D5/L/CayleyGrowth/fokamsouopbitjoka2026isometriccayley");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Every odd modulus satisfies the cyclic interval lemma. An odd cycle of order m has least isometric binary Cayley host dimension m − 1.",

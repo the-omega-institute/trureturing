@@ -14,7 +14,7 @@ motivation_gids:
 
 > Lemma 3 holds for every odd m; consequently k_min(C_m) = m − 1 for every odd cycle.
 
-Lemma 3 quantifies over every nonempty proper subset X of the residues modulo odd m. It asks for a cyclic interval W with symmetric-difference cardinality strictly below both |W| and m − |W|. The dimension clause uses the shortest-walk metric and ranges over simple odd cycles of order m ≥ 3 and binary hosts with any connection set. [Conjecture 1](https://arxiv.org/html/2607.07939v1#Thmconjecture1) · [Lemma 3](https://arxiv.org/html/2607.07939v1#Thmlemma3) · [Library note](../Library/FiniteGroups/fokamsouopbitjoka2026isometriccayley.md)
+Lemma 3 quantifies over every nonempty proper subset X of the residues modulo odd m. It asks for a cyclic interval W with symmetric-difference cardinality strictly below both |W| and m − |W|. The dimension clause uses the shortest-walk metric and ranges over simple odd cycles of order m ≥ 3 and binary hosts with any connection set. [Conjecture 1](https://arxiv.org/html/2607.07939v1#Thmconjecture1) · [Lemma 3](https://arxiv.org/html/2607.07939v1#Thmlemma3) · [Library note](../Library/CayleyGrowth/fokamsouopbitjoka2026isometriccayley.md)
 
 ## Motivation
 
