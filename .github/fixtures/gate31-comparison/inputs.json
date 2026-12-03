@@ -1,0 +1,22 @@
+{
+  "host_base": "9b0b11a5b68f270022ff97182132cc30e44c4b41",
+  "host_base_tree": "90d923990ca9c610fbf70ac9c7f5b9991f71a3cf",
+  "host_candidate": "d7c9f34d902dce571fb33c40705bd6202501dc2c",
+  "host_candidate_tree": "981bd40d8e833751b15d3bbfcb157b915d28d268",
+  "ci_check_source": "cdd4e8833e5eb91475d555559410406a9d71eba8",
+  "ci_check_tag": "ci-check-v0.1.0-alpha.10.pr.32",
+  "candidate_files": {
+    "Makefile": {
+      "path": "Makefile",
+      "sha256": "5c3409486714b5328d074194d6004a4e75e743c07ce2919dd80fef7fba367307"
+    },
+    "FILEMAP.toml": {
+      "path": "Meta/FILEMAP.toml",
+      "sha256": "a30a51984c04c7f770888e03f09b710013b573c71c0bafa64f901fe45180eb16"
+    },
+    "mise.toml": {
+      "path": "Meta/local-gate/mise.toml",
+      "sha256": "e8577e8b484ed07dd67b53e4cf0f5c45d3e429e353147b426eb862b373b9f158"
+    }
+  }
+}
