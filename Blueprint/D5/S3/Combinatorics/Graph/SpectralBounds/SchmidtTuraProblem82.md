@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Minimal signatures for two positive distance eigenvalues at three and four levels.
+Minimal signatures for at least two positive distance eigenvalues at two, three and four levels.
 
 **Definition 1.1 (Graph of a signature).**
 
@@ -27,6 +27,8 @@ Lean statement: `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.Q
 *Commentary.*
 
 All coordinates are strictly positive. The real shortest-path distance matrix has at least two strictly positive eigenvalues, counted with their multiplicities. Minimality uses the coordinatewise order on signatures.
+
+At two levels, the frozen theorem two_positive_iff_listed characterizes qualification by domination of the fifteen patterns of Conjecture 8.3. These patterns are all positive and pairwise incomparable in the coordinatewise order. Every qualifying signature dominates a listed pattern, which itself qualifies by the reverse implication. Thus a minimal qualifying signature equals that pattern. Conversely, if a qualifying signature lies below a listed pattern, it dominates another listed pattern. Incomparability forces the two patterns to coincide, and antisymmetry forces equality with the intermediate signature. The fifteen patterns are therefore exactly the minimal qualifying signatures at two levels.
 
 **Definition 1.3 (Three-level list).**
 
@@ -75,6 +77,14 @@ There are 47 entries in the list M. For any six-coordinate natural signature, mi
 $$\operatorname{length}(M)=76 \land (\forall x \in \mathbb{N}^{8}, \operatorname{MinimalQualifies}(x)\iff x \in M) \land (\forall x \in \mathbb{N}^{8}, (\forall i, 0<x_{i}) \Rightarrow (i_{+}(D(G_{x}))\geq 2 \iff \exists r \in M, r\leq x))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.problem82_four_levels` (`✓ std3`). ∎
+
+*Resolves.* `Problems/schmidt-tura-2026-problem-82` (proved) by `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.problem82_four_levels` and `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.problem82_three_levels` and `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia.two_positive_iff_listed`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"schmidt-tura-2026-problem-82","declaration_gid":"D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.problem82_four_levels","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"schmidt-tura-2026-problem-82","declaration_gid":"D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82.problem82_three_levels","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"schmidt-tura-2026-problem-82","declaration_gid":"D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia.two_positive_iff_listed","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

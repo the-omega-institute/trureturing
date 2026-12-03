@@ -10,7 +10,7 @@ internal sealed class SchmidtTuraProblem82Document : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/LinearAlgebra/schmidttura2026thresholdinertia");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Minimal signatures for two positive distance eigenvalues at three and four levels.",
+        "Minimal signatures for at least two positive distance eigenvalues at two, three and four levels.",
         H("Schmidt–Tura Problem 8.2"),
         Blocks(
             Describe.Lean(DescribeId.Create("signature-graph"),
@@ -23,6 +23,12 @@ internal sealed class SchmidtTuraProblem82Document : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("All coordinates are strictly positive. The real shortest-path distance matrix has at least two strictly positive eigenvalues, counted with their multiplicities. Minimality uses the coordinatewise order on signatures."))),
                 DescribeRole.Definition),
+            Paragraph(Text("At two levels, the frozen theorem two_positive_iff_listed characterizes qualification by domination of the fifteen patterns of Conjecture 8.3. "
+                + "These patterns are all positive and pairwise incomparable in the coordinatewise order. "
+                + "Every qualifying signature dominates a listed pattern, which itself qualifies by the reverse implication. "
+                + "Thus a minimal qualifying signature equals that pattern. Conversely, if a qualifying signature lies below a listed pattern, it dominates another listed pattern. "
+                + "Incomparability forces the two patterns to coincide, and antisymmetry forces equality with the intermediate signature. "
+                + "The fifteen patterns are therefore exactly the minimal qualifying signatures at two levels.")),
             Describe.Lean(DescribeId.Create("three-level-minima"),
                 DeclarationHandle.Create(Prefix + "threeLevelMinima"), H("Three-level list"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
@@ -42,7 +48,12 @@ internal sealed class SchmidtTuraProblem82Document : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "problem82_four_levels"), H("Four levels"),
                 StatementSource.FromAuthor(Classification(D(8), D(7, 6))), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("There are 76 entries in the list M. For any eight-coordinate natural signature, minimality for the qualifying predicate is equivalent to membership in M. For any strictly positive signature, qualification is equivalent to dominating one of those entries. The checker verifies 46 boxes covering the complement."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("schmidt-tura-2026-problem-82"),
+                    ResolutionKind.Proved,
+                    [DeclarationHandle.Create(Prefix + "problem82_three_levels"),
+                     DeclarationHandle.Create("D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia.two_positive_iff_listed")])))));
 
     private static Formula Classification(Formula dimension, Formula count)
     {
