@@ -195,9 +195,9 @@ private theorem signed_aggregation {I : Type*} [Fintype I] {n : ℕ}
 /-- A final-rate pair can exclude the entire offset window even when the center fits
 at the inflated tolerance. -/
 theorem final_pair_strictly_improves_uniform_inflation {n : ℕ} (rate : Fin (n+1) → ℝ) (b : ℝ)
-    (hb : 0 < b) (hr : ∀ j, 0 < rate j ∧ rate j ≤ 1) (horder : StrictAnti rate)
-    (hgap : ∀ i j, i < j → 4*b ≤ activation rate j - activation rate i)
-    (hwindow : ∀ i k x, |x| ≤ b → pairedCommand rate b (i,k) + x ≤ Real.log 3) :
+    (hb : 0 < b) (hr : 0 < rate (Fin.last n) ∧ rate (Fin.last n) ≤ 1)
+    (hmin : ∀ j, rate (Fin.last n) ≤ rate j)
+    (hwindow : ∀ k x, |x| ≤ b → pairedCommand rate b (Fin.last n,k) + x ≤ Real.log 3) :
     let jlast := Fin.last n
     let columns (u : ℝ) (j : Fin (n+1)) (i : Fin 2) :=
       coeff rate (pairedCommand rate b (jlast,i)) u j
@@ -210,7 +210,8 @@ theorem final_pair_strictly_improves_uniform_inflation {n : ℕ} (rate : Fin (n+
     coeff rate (pairedCommand rate b (jlast,i)) u j
   let g := Real.log 2 / Real.sqrt 2
   let h := g * rate jlast * b / 2
-  have hh : 0 < h := half_pos (mul_pos (mul_pos gain_positive (hr jlast).1) hb)
+  have hpos (j : Fin (n+1)) : 0 < rate j := hr.1.trans_le (hmin j)
+  have hh : 0 < h := half_pos (mul_pos (mul_pos gain_positive hr.1) hb)
   have hgain : 0 < g := gain_positive
   let w : Fin 2 → ℝ := fun i => if i = 0 then 1 else -1
   let readings : Fin 2 → ℝ := fun i => if i = 0 then columns 0 jlast 1 - h else columns 0 jlast 1
@@ -221,16 +222,24 @@ theorem final_pair_strictly_improves_uniform_inflation {n : ℕ} (rate : Fin (n+
       dsimp [t, pairedCommand]
       norm_num
       ring
-    have ht := sub_nonneg.mp (ht₂.symm ▸ mul_nonneg hb.le (hr j).1.le)
+    have ht := sub_nonneg.mp (ht₂.symm ▸ mul_nonneg hb.le (hpos j).le)
     have hex := Real.sinh_sub_id_strictMono.monotone ht
     have h₀ (i : Fin 2) : columns u j i = g * Real.sinh (t i) := by
       unfold columns coeff
-      rw [max_eq_right (active_arg_pos i hb hu (fun j => (hr j).1) horder (Fin.le_last j)).le]
-    have hmin := horder.antitone (Fin.le_last j)
+      have hfirst : activation rate j ≤ activation rate jlast :=
+        div_le_div_of_nonneg_left log_positive.le hr.1 (hmin j)
+      have hafter : activation rate jlast < pairedCommand rate b (jlast,i) + u := by
+        have hi : (0 : ℝ) ≤ i.val := by positivity
+        unfold pairedCommand
+        dsimp only
+        nlinarith [(abs_le.mp hu).1, mul_nonneg hi hb.le]
+      have htime := hfirst.trans_lt hafter
+      have harg := sub_pos.mpr ((div_lt_iff₀ (hpos j)).mp htime)
+      rw [max_eq_right harg.le]
     rw [h₀ 1, h₀ 0, ← mul_sub]
     have hslope : b * rate j ≤ Real.sinh (t 1) - Real.sinh (t 0) := by linarith
     have hj := mul_le_mul_of_nonneg_left
-      ((mul_le_mul_of_nonneg_left hmin hb.le).trans hslope) hgain.le
+      ((mul_le_mul_of_nonneg_left (hmin j) hb.le).trans hslope) hgain.le
     dsimp [h]
     nlinarith only [hj]
   refine ⟨readings,w,?_,?_⟩
@@ -250,8 +259,17 @@ theorem final_pair_strictly_improves_uniform_inflation {n : ℕ} (rate : Fin (n+
         ring
       unfold columns coeff
       rw [heq]
-    have hupper := (paired_command_bounds hb hr hgap hwindow).2.2
-      jlast 0 jlast b 0 (by simp [abs_of_pos hb]) (by simpa using hb.le)
+    let singleRate : Fin 1 → ℝ := fun _ => rate jlast
+    have singleGap (i j : Fin 1) (hij : i < j) :
+        4 * b ≤ activation singleRate j - activation singleRate i := by
+      have hi : i = j := Subsingleton.elim _ _
+      exact False.elim (hij.ne hi)
+    have singleWindow (i : Fin 1) (k : Fin 2) (x : ℝ) (hx : |x| ≤ b) :
+        pairedCommand singleRate b (i,k) + x ≤ Real.log 3 := by
+      exact hwindow k x hx
+    have hupper := (paired_command_bounds hb (fun (_ : Fin 1) => hr)
+      singleGap singleWindow).2.2 0 0 0 b 0
+      (by simp [abs_of_pos hb]) (by simpa using hb.le)
     change |columns b jlast 0 - columns 0 jlast 0| ≤ 2 * |b-0| at hupper
     rw [← hnext, sub_zero, abs_of_pos hb] at hupper
     have hd := (le_abs_self _).trans hupper
@@ -273,7 +291,7 @@ cell’s attained-maximum candidate. -/
 theorem paired_certificate_iff_candidates {I : Type*} [Fintype I] {n : ℕ}
     (rate : Fin n → ℝ) (b : ℝ) (cmd : I → Fin n × Fin 2) (w readings : I → ℝ)
     (τ l r : ℝ) (hl : -b ≤ l) (hr : r ≤ b) (hlr : l ≤ r)
-    (hb : 0 < b) (hpos : ∀ i, 0 < rate i) (horder : StrictAnti rate)
+    (hb : 0 < b) (hpos : ∀ i, 0 < rate i)
     (hgap : ∀ i j, i < j → 4 * b ≤ activation rate j - activation rate i) :
     (∀ u ∈ Icc l r,
       Separates (fun j i => coeff rate (pairedCommand rate b (cmd i)) u j) readings w τ) ↔
@@ -282,6 +300,12 @@ theorem paired_certificate_iff_candidates {I : Type*} [Fintype I] {n : ℕ}
         (signedParts rate b cmd w j).2 (rate j) l r u →
       expScore (signedParts rate b cmd w j).1 (signedParts rate b cmd w j).2 (rate j) u +
         τ * weightNorm w < pairing w readings := by
+  have horder : StrictAnti rate := by
+    intro i j hij
+    by_contra! hle
+    have hact : activation rate j ≤ activation rate i :=
+      div_le_div_of_nonneg_left log_positive.le (hpos i) hle
+    linarith [hgap i j hij]
   have hbound (u : ℝ) (hu : u ∈ Icc l r) : |u| ≤ b :=
     abs_le.mpr ⟨hl.trans hu.1, hu.2.trans hr⟩
   constructor

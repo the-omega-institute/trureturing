@@ -46,9 +46,10 @@ internal sealed class ClockSignedIntervalDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "Fix a finite history of paired commands, its observed real vector, and one "
-                            + "real vector of signed weights. Use positive rates in decreasing order, "
-                            + "a positive allowed offset radius b, and activation gaps of at least "
-                            + "four b. The nonempty closed interval of offsets lies inside the "
+                            + "real vector of signed weights. Use positive rates, a positive allowed "
+                            + "offset radius b, and activation gaps of at least four b in index order. "
+                            + "These gaps put the rates in strictly decreasing order. "
+                            + "The nonempty closed interval of offsets lies inside the "
                             + "window from minus b to b. The certificate is strict at every offset "
                             + "of this interval exactly when the inequality holds at each cell's "
                             + "endpoint and applicable stationary candidates. At each candidate, add "
@@ -73,11 +74,11 @@ internal sealed class ClockSignedIntervalDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Let a nonempty finite decreasing rate family in the range above zero and "
-                            + "at most one satisfy the paired activation-gap condition at positive b. "
-                            + "Require every effective paired command to be at most log three in the "
-                            + "allowed window. There are readings at the two commands for the last "
-                            + "rate and one signed witness that strictly separates at zero tolerance "
+                        "Let the last rate in a nonempty finite family be the smallest. Require "
+                            + "that rate to be positive and at most one, and let b be positive. "
+                            + "The last rate's two effective commands are at most log three "
+                            + "throughout the allowed window. There are readings at those two commands "
+                            + "and one signed witness that strictly separates at zero tolerance "
                             + "on the whole window from minus b to b. A normalized table at center "
                             + "zero fits the same readings at tolerance twice b.")),
                     Paragraph(Text(
