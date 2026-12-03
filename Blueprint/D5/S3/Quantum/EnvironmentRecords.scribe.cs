@@ -2193,6 +2193,26 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "physical record and its Shannon weights. Here the "
                     + "optimization ranges over exact deterministic simulators "
                     + "of the fixed process.")))),
+            new DocumentBlock.Section(H("Three-use optimum for conjugate dephasing channels"), Blocks(
+                Paragraph(Text(
+                    "Take three independent queries to a qubit dephasing channel. The two equal-prior "
+                    + "hypotheses multiply the upper coherence by z or its conjugate, with |z|≤1. "
+                    + "In the causal path Gram, conjugation and simultaneous bit complement preserve "
+                    + "the strategy constraints and the contrast objective. After averaging, the two "
+                    + "potential off-diagonal entries in the two-query prefix Gram are equal and sum "
+                    + "to zero. The prefix is therefore diagonal. A pure two-qubit input realizes "
+                    + "its weights in parallel, and a common square-root isometry realizes the "
+                    + "final query Gram using four-dimensional memory.")),
+                Paragraph(Text(
+                    "For z=3/4+5i/16, the swap of the two prefix bits reduces the contrast to a "
+                    + "scalar block and a three-dimensional block. The scalar term is 435b/2048, "
+                    + "where b is the common diagonal weight in the middle two prefix coordinates. "
+                    + "The singular values of the other block determine a quartic equation for their "
+                    + "sum. Existence of an interior stationary point follows by an exact rational "
+                    + "contraction on a box of radius 10⁻¹⁷. Concavity makes this point a global "
+                    + "maximum over the causal strategy class. The optimal trace distance lies "
+                    + "between 0.540346671662962641 and 0.540346671662962661. The polynomial "
+                    + "system, rational certificate and formalization target are in request #1342.")))),
             new DocumentBlock.Section(H("Approximate phase records under adaptive observation"), Blocks(
                 Paragraph(Text(
                     "Fix m windows per block and K distinct equally spaced "
