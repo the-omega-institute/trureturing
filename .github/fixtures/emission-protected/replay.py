@@ -261,7 +261,7 @@ def plan():
                            '--read-plan', directory / 'cache-plan.json'])
     require(output.strip(), 'no compiler cache targets')
     (AREA / 'cache-targets.txt').write_bytes(output)
-    command(directory, 'report-selection', ['python3', PLANNER, paths, '--cache-targets',
+    command(directory, 'write-report-selection', ['python3', PLANNER, paths, '--cache-targets',
             '--read-plan', directory / 'plan.json', '--report-selection', directory / 'report-selection.json'])
     selected = json.loads((directory / 'report-selection.json').read_bytes())
     require(selected['roots'] == scope['targets'] and set(selected['roots']) <= set(selected['members']),
@@ -737,8 +737,8 @@ def protected_cases(mode, report, *, control=False):
     external = mode in ('alpha.7', 'candidate')
     cases = [
         ('valid', report, selection, True, None),
-        ('no-selection', report, None, False, (b'material', b'lean report schema')),
-        ('wrong-selection', report, inputs / 'wrong-selection.json', False, (b'differs from protected module',)),
+        ('no-selection', report, None, False, (b'material', b'lean report schema', b'requires its cache restore selection')),
+        ('wrong-selection', report, inputs / 'wrong-selection.json', False, (b'differs from protected module', b'protected row or required material mismatch')),
         ('missing-row-selection', report, inputs / 'missing-row-selection.json', False, (b'material',)),
         ('missing-material', inputs / 'missing-material' / report.name, selection, False, (b'material',)),
         ('wrong-origin', inputs / 'wrong-origin' / report.name, selection, False, (b'module production origin',)),
