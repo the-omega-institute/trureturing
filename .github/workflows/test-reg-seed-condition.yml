@@ -1,0 +1,35 @@
+name: Verify the seed-selection condition
+on:
+  workflow_call:
+    inputs:
+      strategy: {type: string, required: true}
+      source: {type: string, required: true}
+      supported: {type: string, required: true}
+      expected: {type: string, required: true}
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.source }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/lean-compile-layer/action.yml
+            /.config/mise/conf.d/reg-interface.toml
+          persist-credentials: false
+      - id: support
+        env:
+          REPLAY_SUPPORTED: ${{ inputs.supported }}
+        run: |
+          test -f .github/actions/lean-compile-layer/action.yml
+          echo "supported=$REPLAY_SUPPORTED" >> "$GITHUB_OUTPUT"
+      - id: selection
+        if: steps.support.outputs.supported == 'true' && inputs.strategy != 'parallel' && hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        run: echo "seed selection enabled"
+      - env:
+          ACTUAL: ${{ steps.selection.outcome }}
+          EXPECTED: ${{ inputs.expected }}
+        run: test "$ACTUAL" = "$EXPECTED"

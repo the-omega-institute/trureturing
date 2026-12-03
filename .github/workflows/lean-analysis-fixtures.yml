@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - seed-toolchain
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'seed-toolchain' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -230,4 +231,108 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  seed-toolchain-gates:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'seed-toolchain' && github.ref == 'refs/heads/integration-ci-seed-toolchain-31c8b71f-tests'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {label: auto, strategy: auto, source: bf484f2e85f2e65024b380c3e30ff215675c822d, supported: 'true', expected: success}
+          - {label: release, strategy: release, source: bf484f2e85f2e65024b380c3e30ff215675c822d, supported: 'true', expected: success}
+          - {label: parallel, strategy: parallel, source: bf484f2e85f2e65024b380c3e30ff215675c822d, supported: 'true', expected: skipped}
+          - {label: unsupported, strategy: auto, source: bf484f2e85f2e65024b380c3e30ff215675c822d, supported: 'false', expected: skipped}
+          - {label: pre-reg, strategy: auto, source: 35e618b5eba61f8e3b0089ec31e442c11515c36e, supported: 'true', expected: skipped}
+    name: Seed condition / ${{ matrix.label }}
+    uses: ./.github/workflows/test-reg-seed-condition.yml
+    with:
+      strategy: ${{ matrix.strategy }}
+      source: ${{ matrix.source }}
+      supported: ${{ matrix.supported }}
+      expected: ${{ matrix.expected }}
+
+  seed-toolchain:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'seed-toolchain' && github.ref == 'refs/heads/integration-ci-seed-toolchain-31c8b71f-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/seed-toolchain
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '31c8b71f36ce15c27d28e0233e35b5d2da9bb4c4'
+          path: host
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 'bf484f2e85f2e65024b380c3e30ff215675c822d'
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '35e618b5eba61f8e3b0089ec31e442c11515c36e'
+          path: ancient
+          sparse-checkout: .github/actions/lean-compile-layer
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '31c8b71f36ce15c27d28e0233e35b5d2da9bb4c4'
+          path: source/reg-interface-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/analysis-toolchain/mise.toml
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: source/Meta/elan-cache-key
+          install_args: http:chrono-cache
+          cache: false
+          env: false
+      - id: key
+        working-directory: source
+        run: |
+          key=$(mise -C Meta/elan-cache-key exec http:chrono-cache -- chrono-cache file-key --host-root "$GITHUB_WORKSPACE/source" elan-pinned-linux-arm64 lean-toolchain)
+          echo "elan_key=$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v5
+        if: steps.key.outputs.elan_key != ''
+        with:
+          path: ~/.elan
+          key: ${{ steps.key.outputs.elan_key }}
+      - name: Install the historical archive
+        working-directory: source
+        run: python3 .github/scripts/install-tools.py
+      - name: Install workflow-owned Lean and Elan producers
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/source/reg-interface-workflow
+        with:
+          version: 2026.11.12
+          working_directory: source/reg-interface-workflow/Meta/analysis-toolchain
+          install_args: http:trureturing-lean-toolchain http:elan-init
+          cache: false
+          env: false
+      - name: Fetch the selected historical manifests
+        working-directory: source
+        run: /usr/bin/python3 -I -B ../controller/.github/fixtures/seed-toolchain/dependencies.py
+      - name: Exercise the original, candidate and workflow-only rollback
+        run: /usr/bin/python3 -I -B controller/.github/fixtures/seed-toolchain/replay.py host source ancient "$RUNNER_TEMP/seed-toolchain" 4e3f05e200cd3d305f057d780f0e97f7d1012234 31c8b71f36ce15c27d28e0233e35b5d2da9bb4c4
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: seed-toolchain
+          path: ${{ runner.temp }}/seed-toolchain
           if-no-files-found: error
