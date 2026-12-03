@@ -13,14 +13,14 @@ internal sealed class SubgroupRegularSetDocument : IScribeDocumentDefinition
         "Exact classification of regular subgroups in generalized Cayley graphs.",
         H("Subgroup Regular Set"),
         Blocks(
-            Paragraph(Text("The minimum admissible size of an exterior right coset is the exact exterior bound. When the forbidden set is a subgroup, this minimum equals the piecewise capacity in Theorem 4.7.")),
+            Paragraph(Text("The minimum admissible size of an exterior right coset is the exact exterior bound. For a proper subgroup H of a finite group, when W is a subgroup, this minimum equals the piecewise capacity in Lemma 4.1 and Definition 4.4 of Khaefi–Seiedali. If W is contained in H, every exterior right coset avoids W and has size |H|. Otherwise, for any right coset that meets W, right multiplication by an element of its intersection with W identifies H outside W with the admissible part of that coset. Disjoint cosets have size |H|, and an element of W outside H supplies an exterior coset that attains the smaller bound. Substituting the paper’s capacity identity into the theorem gives the same existence criterion in the notation of Theorem 4.7 for every subgroup W of the indicated form.")),
             Describe.Lean(
                 DescribeId.Create("classification-lmin"),
                 DeclarationHandle.Create(Prefix + "classification_lmin"),
                 H("classification_lmin"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Let G be a finite group, α an involutory automorphism, and H a proper α-invariant subgroup. For every pair of natural numbers a and b, H is a regular set of valencies a and b exactly when a is at most the size of H outside W, b is at most the exterior capacity, a is even or H contains a point of Omega, and b is even or H is a subgroup perfect code. The exterior capacity is the minimum of the sizes of Hx outside W over x outside H."))),
+                Blocks(Paragraph(Text("Let G be a finite group, α an involutory automorphism, and H a proper α-invariant subgroup. For every pair of natural numbers a and b, H is an (a,b)-regular set in some admissible generalized Cayley graph exactly when a is at most the size of H outside W, b is at most the exterior capacity, a is even or H contains a point of Omega, and b is even or H is a subgroup perfect code. The exterior capacity is the minimum of the sizes of Hx outside W over x outside H."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("result"),
@@ -28,15 +28,7 @@ internal sealed class SubgroupRegularSetDocument : IScribeDocumentDefinition
                 H("result"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Let G be a finite group, α an involutory automorphism, and H a proper α-invariant subgroup. Assume W is a subgroup. For every pair of natural numbers a and b, H is a regular set of valencies a and b exactly when a is at most the size of H outside W, b is at most the exterior capacity, a is even or H contains a point of Omega, and b is even or H is a subgroup perfect code. The exterior capacity is the minimum of the sizes of Hx outside W over x outside H."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("classification-piecewise"),
-                DeclarationHandle.Create(Prefix + "classification_piecewise"),
-                H("classification_piecewise"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Let G be a finite group, α an involutory automorphism, and H a proper α-invariant subgroup. Assume W is a subgroup. For every pair of natural numbers a and b, H is a regular set of valencies a and b exactly when a is at most the size of H outside W, b is at most the exterior capacity, a is even or H contains a point of Omega, and b is even or H is a subgroup perfect code. The exterior capacity is the size of H if W is contained in H and the size of H outside W otherwise."))),
+                Blocks(Paragraph(Text("Let G be a finite group, α an involutory automorphism, and H a proper α-invariant subgroup. Assume W is a subgroup. For every pair of natural numbers a and b, H is an (a,b)-regular set in some admissible generalized Cayley graph exactly when a is at most the size of H outside W, b is at most the exterior capacity, a is even or H contains a point of Omega, and b is even or H is a subgroup perfect code. The exterior capacity is the minimum of the sizes of Hx outside W over x outside H."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("block"),
@@ -92,7 +84,7 @@ internal sealed class SubgroupRegularSetDocument : IScribeDocumentDefinition
                 H("stable_block_selection"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("∀ {G : Type u_1} [Fintype G] [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ {x : G}, D H (iota α x) = D H x → ∀ (b : ℕ), (∀ y ∈ D H x, b ≤ (rightCoset H y \\ omega α).ncard) → (b % 2 = 0 ∨ Nat.card ↑(Rows H (D H x)) % 2 = 0 ∨ ∃ y ∈ D H x, y ∈ Omega α) → RowSelection H (iota α) (block α H x) (block α H x \\ omega α) b"))),
+                Blocks(Paragraph(Text("∀ {G : Type u_1} [Fintype G] [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ {x : G}, D H (iota α x) = D H x → ∀ (b : ℕ), b ≤ (rightCoset H x \\ omega α).ncard → (b % 2 = 0 ∨ Nat.card ↑(Rows H (D H x)) % 2 = 0 ∨ ∃ y ∈ D H x, y ∈ Omega α) → RowSelection H (iota α) (block α H x) (block α H x \\ omega α) b"))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("selection-card"),
@@ -107,8 +99,8 @@ internal sealed class SubgroupRegularSetDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "odd_selection_block_condition"),
                 H("odd_selection_block_condition"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("∀ {G : Type u_1} [Fintype G] [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ {x : G}, x ∉ H → D H (iota α x) = D H x → ∀ {b : ℕ}, b % 2 ≠ 0 → ExternalSelection α H b → Nat.card ↑(Rows H (D H x)) % 2 = 0 ∨ ∃ y ∈ D H x, y ∈ Omega α"))),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For b = 1 this gives the stable-block necessity direction of Lemma 2.2 of Khaefi–Seiedali. ∀ {G : Type u_1} [Fintype G] [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ {x : G}, x ∉ H → D H (iota α x) = D H x → ∀ {b : ℕ}, b % 2 ≠ 0 → ExternalSelection α H b → Nat.card ↑(Rows H (D H x)) % 2 = 0 ∨ ∃ y ∈ D H x, y ∈ Omega α"))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("external-of-blocks"),

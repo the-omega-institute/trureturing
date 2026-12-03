@@ -4,7 +4,7 @@
 
 Generalized Cayley adjacency and right-coset capacities.
 
-Connection-set admissibility gives the simple graph adjacency relation. Counting neighbors in the subgroup reduces to measuring a right-coset intersection. Translation by a member of a forbidden subgroup gives the two cases of the exterior capacity.
+Connection-set admissibility gives the simple graph adjacency relation. Counting neighbors in the subgroup reduces to measuring a right-coset intersection.
 
 **Definition 1.1 (rightCoset).**
 
@@ -426,31 +426,7 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_s
 
 ∀ {G : Type u_1} [inst : Group G] (H : Subgroup G) (x : G), x ∈ rightCoset H x
 
-**Theorem 1.36 (rightCoset_eq_image).**
-
-Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_eq_image`
-
-*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_eq_image` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-∀ {G : Type u_1} [inst : Group G] (H : Subgroup G) (x : G), rightCoset H x = (fun h => h * x) '' ↑H
-
-**Theorem 1.37 (rightCoset_card).**
-
-Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_card`
-
-*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_card` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-∀ {G : Type u_1} [inst : Group G] (H : Subgroup G) (x : G), (rightCoset H x).ncard = (↑H).ncard
-
-**Theorem 1.38 (rightCoset_one).**
+**Theorem 1.36 (rightCoset_one).**
 
 Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_one`
 
@@ -462,7 +438,7 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_o
 
 ∀ {G : Type u_1} [inst : Group G] (H : Subgroup G), rightCoset H 1 = ↑H
 
-**Theorem 1.39 (mem_iff_coset_eq).**
+**Theorem 1.37 (mem_iff_coset_eq).**
 
 Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.mem_iff_coset_eq`
 
@@ -474,19 +450,7 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.mem_iff_cose
 
 ∀ {G : Type u_1} [inst : Group G] (H : Subgroup G) (x : G), x ∈ H ↔ rightCoset H x = ↑H
 
-**Theorem 1.40 (capacity_of_intersects).**
-
-Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.capacity_of_intersects`
-
-*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.capacity_of_intersects` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-∀ {G : Type u_1} [inst : Group G] {H : Subgroup G} (K : Subgroup G) {x : G}, (rightCoset H x ∩ ↑K).Nonempty → (rightCoset H x \ ↑K).ncard = (↑H \ ↑K).ncard
-
-**Definition 1.41 (Lmin).**
+**Definition 1.38 (Lmin).**
 
 Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.Lmin`
 
@@ -498,7 +462,7 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.Lmin`
 
 For proper H, take the minimum of the cardinalities of Hx outside W over all x outside H. The definition assigns zero when there are no exterior elements.
 
-**Theorem 1.42 (le_Lmin_iff).**
+**Theorem 1.39 (le_Lmin_iff).**
 
 Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.le_Lmin_iff`
 
@@ -510,19 +474,7 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.le_Lmin_iff`
 
 ∀ {G : Type u_1} [inst : Group G] {α : G ≃* G} {H : Subgroup G} [inst_1 : Fintype G], ↑H ≠ Set.univ → ∀ (b : ℕ), b ≤ Lmin α H ↔ ∀ x ∉ H, b ≤ (rightCoset H x \ omega α).ncard
 
-**Theorem 1.43 (Lmin_eq_piecewise).**
-
-Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.Lmin_eq_piecewise`
-
-*Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.Lmin_eq_piecewise` (`✓ std3`). ∎
-
-*Citation.* Yasamin Khaefi, Fateme Sadat Seiedali (2026). *On subgroup perfect codes and regular sets in generalized Cayley graphs*. DOI: [10.48550/arXiv.2611.00893](https://doi.org/10.48550/arXiv.2611.00893). URL: <https://arxiv.org/abs/2611.00893v1>.
-
-*Commentary.*
-
-For proper H with W a subgroup, the exterior minimum equals the size of H when W is contained in H, and the size of H outside W otherwise.
-
-**Theorem 1.44 (iota_rightCoset).**
+**Theorem 1.40 (iota_rightCoset).**
 
 Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.iota_rightCoset`
 
@@ -534,7 +486,7 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.iota_rightCo
 
 ∀ {G : Type u_1} [inst : Group G] {α : G ≃* G} {H : Subgroup G}, AlphaInvariant α H → ∀ (x : G), Function.Involutive ⇑α → iota α '' rightCoset H x = leftCoset H (iota α x)
 
-**Theorem 1.45 (doubleCoset_cells).**
+**Theorem 1.41 (doubleCoset_cells).**
 
 Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.doubleCoset_cells`
 
@@ -554,7 +506,6 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.doubleCoset_
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.IsPerfectCode`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.IsRegularSet`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.Lmin`
-- Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.Lmin_eq_piecewise`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.Omega`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.OmegaIsSubgroup`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.SubgroupPerfectCode`
@@ -562,7 +513,6 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.doubleCoset_
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.TAlpha`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.admissible_iff`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.alpha_mem_iff`
-- Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.capacity_of_intersects`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.doubleCoset_cells`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.fixed_iff`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.generalizedCayleyGraph`
@@ -582,8 +532,6 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.doubleCoset_
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.omega`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.omega_fixed`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset`
-- Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_card`
-- Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_eq_image`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_eq_of_mem`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_one`
 - Truth anchor: `D5/S3/FiniteGroups/GeneralizedCayley/CayleyAlgebra.rightCoset_self`

@@ -13,7 +13,7 @@ internal sealed class CayleyAlgebraDocument : IScribeDocumentDefinition
         "Generalized Cayley adjacency and right-coset capacities.",
         H("Cayley Algebra"),
         Blocks(
-            Paragraph(Text("Connection-set admissibility gives the simple graph adjacency relation. Counting neighbors in the subgroup reduces to measuring a right-coset intersection. Translation by a member of a forbidden subgroup gives the two cases of the exterior capacity.")),
+            Paragraph(Text("Connection-set admissibility gives the simple graph adjacency relation. Counting neighbors in the subgroup reduces to measuring a right-coset intersection.")),
             Describe.Lean(
                 DescribeId.Create("rightcoset"),
                 DeclarationHandle.Create(Prefix + "rightCoset"),
@@ -295,22 +295,6 @@ internal sealed class CayleyAlgebraDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("∀ {G : Type u_1} [inst : Group G] (H : Subgroup G) (x : G), x ∈ rightCoset H x"))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("rightcoset-eq-image"),
-                DeclarationHandle.Create(Prefix + "rightCoset_eq_image"),
-                H("rightCoset_eq_image"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("∀ {G : Type u_1} [inst : Group G] (H : Subgroup G) (x : G), rightCoset H x = (fun h => h * x) '' ↑H"))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("rightcoset-card"),
-                DeclarationHandle.Create(Prefix + "rightCoset_card"),
-                H("rightCoset_card"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("∀ {G : Type u_1} [inst : Group G] (H : Subgroup G) (x : G), (rightCoset H x).ncard = (↑H).ncard"))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("rightcoset-one"),
                 DeclarationHandle.Create(Prefix + "rightCoset_one"),
                 H("rightCoset_one"),
@@ -327,14 +311,6 @@ internal sealed class CayleyAlgebraDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("∀ {G : Type u_1} [inst : Group G] (H : Subgroup G) (x : G), x ∈ H ↔ rightCoset H x = ↑H"))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("capacity-of-intersects"),
-                DeclarationHandle.Create(Prefix + "capacity_of_intersects"),
-                H("capacity_of_intersects"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("∀ {G : Type u_1} [inst : Group G] {H : Subgroup G} (K : Subgroup G) {x : G}, (rightCoset H x ∩ ↑K).Nonempty → (rightCoset H x \\ ↑K).ncard = (↑H \\ ↑K).ncard"))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("lmin"),
                 DeclarationHandle.Create(Prefix + "Lmin"),
                 H("Lmin"),
@@ -349,14 +325,6 @@ internal sealed class CayleyAlgebraDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("∀ {G : Type u_1} [inst : Group G] {α : G ≃* G} {H : Subgroup G} [inst_1 : Fintype G], ↑H ≠ Set.univ → ∀ (b : ℕ), b ≤ Lmin α H ↔ ∀ x ∉ H, b ≤ (rightCoset H x \\ omega α).ncard"))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("lmin-eq-piecewise"),
-                DeclarationHandle.Create(Prefix + "Lmin_eq_piecewise"),
-                H("Lmin_eq_piecewise"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(Source),
-                Blocks(Paragraph(Text("For proper H with W a subgroup, the exterior minimum equals the size of H when W is contained in H, and the size of H outside W otherwise."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("iota-rightcoset"),

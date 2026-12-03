@@ -203,14 +203,6 @@ lemma twist_transitive_on_rows (hH : AlphaInvariant α H) {x y : G}
 lemma rightCoset_self (H : Subgroup G) (x : G) : x ∈ rightCoset H x :=
   ⟨1, H.one_mem, one_mul x⟩
 
-lemma rightCoset_eq_image (H : Subgroup G) (x : G) :
-    rightCoset H x = (fun h : G => h * x) '' (H : Set G) := rfl
-
-lemma rightCoset_card (H : Subgroup G) (x : G) :
-    (rightCoset H x).ncard = (H : Set G).ncard := by
-  rw [rightCoset_eq_image]
-  exact Set.InjOn.ncard_image (fun _ _ _ _ h => mul_right_cancel h)
-
 lemma rightCoset_one (H : Subgroup G) : rightCoset H 1 = (H : Set G) := by
   ext y
   change (∃ h, h ∈ H ∧ h * 1 = y) ↔ y ∈ H
@@ -224,23 +216,6 @@ lemma mem_iff_coset_eq (H : Subgroup G) (x : G) :
       have hh := rightCoset_self H x
       rw [he, rightCoset_one] at hh
       exact hh⟩
-
-theorem capacity_of_intersects (K : Subgroup G) {x : G}
-    (hint : (rightCoset H x ∩ (K : Set G)).Nonempty) :
-    (rightCoset H x \ (K : Set G)).ncard = ((H : Set G) \ (K : Set G)).ncard := by
-  obtain ⟨w, hw, hwK⟩ := hint
-  rw [← rightCoset_eq_of_mem hw]
-  have he : rightCoset H w \ (K : Set G) =
-      (fun h : G => h * w) '' ((H : Set G) \ (K : Set G)) := by
-    ext z
-    constructor
-    · rintro ⟨⟨u, hu, rfl⟩, hnot⟩
-      exact ⟨u, ⟨hu, fun huK => hnot (K.mul_mem huK hwK)⟩, rfl⟩
-    · rintro ⟨u, ⟨hu, hunot⟩, rfl⟩
-      refine ⟨⟨u, hu, rfl⟩, fun h => hunot ?_⟩
-      simpa using K.mul_mem h (K.inv_mem hwK)
-  rw [he]
-  exact Set.InjOn.ncard_image (fun _ _ _ _ h => mul_right_cancel h)
 
 noncomputable def Lmin (α : G ≃* G) (H : Subgroup G) [Fintype G] : Nat := by
   classical
@@ -256,55 +231,6 @@ lemma le_Lmin_iff [Fintype G] (hproper : (H : Set G) ≠ univ) (b : ℕ) :
     obtain ⟨x, hx⟩ := Set.nonempty_compl.mpr hproper
     exact ⟨x, by simpa using hx⟩
   simp [Lmin, hn, Finset.le_inf'_iff]
-
-theorem Lmin_eq_piecewise [Fintype G] (hproper : (H : Set G) ≠ univ)
-    (hW : OmegaIsSubgroup α) [Decidable (omega α ⊆ (H : Set G))] :
-    Lmin α H = if omega α ⊆ (H : Set G) then (H : Set G).ncard
-      else ((H : Set G) \ omega α).ncard := by
-  classical
-  obtain ⟨K, hK⟩ := hW
-  have hKW : (K : Set G) = omega α := Set.ext hK
-  have cap (x : G) : (rightCoset H x \ omega α).ncard =
-      if (rightCoset H x ∩ omega α).Nonempty then ((H : Set G) \ omega α).ncard
-      else (H : Set G).ncard := by
-    split
-    · rw [← hKW] at *
-      exact capacity_of_intersects K (by assumption)
-    · rename_i he
-      have hd : rightCoset H x \ omega α = rightCoset H x := by
-        ext y
-        exact ⟨And.left, fun hy => ⟨hy, fun hw => he ⟨y, hy, hw⟩⟩⟩
-      rw [hd, rightCoset_card]
-  split
-  · rename_i hsub
-    have he (x : G) (hx : x ∉ H) :
-        (rightCoset H x \ omega α).ncard = (H : Set G).ncard := by
-      rw [cap]
-      split
-      · rename_i h
-        exfalso
-        rcases h with ⟨w, hw, hwW⟩
-        obtain ⟨u, hu, rfl⟩ := hw
-        have hh : u⁻¹ * (u * x) ∈ H := H.mul_mem (H.inv_mem hu) (hsub hwW)
-        exact hx (by simpa using hh)
-      · rfl
-    apply le_antisymm
-    · obtain ⟨x, hx⟩ := Set.nonempty_compl.mpr hproper
-      simpa [he x hx] using (le_Lmin_iff (α := α) hproper _).1 le_rfl x hx
-    · exact (le_Lmin_iff hproper _).2 fun x hx => (he x hx).ge
-  · rename_i hsub
-    obtain ⟨w, hw, hwH⟩ := Set.not_subset.mp hsub
-    have he : (rightCoset H w \ omega α).ncard = ((H : Set G) \ omega α).ncard := by
-      rw [cap]
-      exact ite_eq_left ⟨w, rightCoset_self H w, hw⟩
-    apply le_antisymm
-    · simpa [he] using (le_Lmin_iff (α := α) hproper _).1 le_rfl w hwH
-    · apply (le_Lmin_iff hproper _).2
-      intro x _
-      rw [cap]
-      split
-      · exact le_rfl
-      · exact Set.ncard_le_ncard Set.sdiff_subset
 
 lemma iota_rightCoset (hH : AlphaInvariant α H) (x : G) (ha : Involutive α) :
     iota α '' rightCoset H x = leftCoset H (iota α x) := by

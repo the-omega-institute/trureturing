@@ -6,6 +6,9 @@ internal sealed class DiagonalCellsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/FiniteGroups/GeneralizedCayley/DiagonalCells.";
 
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/CayleyGrowth/khaefiseiedali2026generalizedcayley");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Equivariant diagonal cells and selection inside a subgroup.",
         H("Diagonal Cells"),
@@ -48,7 +51,7 @@ internal sealed class DiagonalCellsDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "select_internal"),
                 H("select_internal"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("∀ {G : Type u_1} [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ [Fintype G] (a : ℕ), (∃ S ⊆ ↑H \\ omega α, Stable (iota α) S ∧ S.ncard = a) ↔ a ≤ (↑H \\ omega α).ncard ∧ (a % 2 = 0 ∨ Nonempty ↑((↑H).inter (Omega α)))"))),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("The internal criterion is the finite-group argument of Lemma 4.2 of Khaefi–Seiedali. ∀ {G : Type u_1} [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ [Fintype G] (a : ℕ), (∃ S ⊆ ↑H \\ omega α, Stable (iota α) S ∧ S.ncard = a) ↔ a ≤ (↑H \\ omega α).ncard ∧ (a % 2 = 0 ∨ Nonempty ↑((↑H).inter (Omega α)))"))),
                 DescribeRole.Theorem))));
 }

@@ -114,21 +114,5 @@ internal sealed class InvolutionSelectionDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("∀ (n : ℕ) [NeZero n] {Y : Type u_1} [Finite Y] (c : ℕ), 0 < c → ∀ {j : Y → Y}, Function.Involutive j → ∀ (b : ℕ), (∃ T, Stable (flipSlot n c j) T ∧ T.ncard = b) ↔ b ≤ (n - 1) * c + Nat.card Y ∧ (b % 2 = 0 ∨ n % 2 = 0 ∨ ∃ y, j y = y)"))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("finish"),
-                DeclarationHandle.Create(Prefix + "finish"),
-                H("finish"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Add the offset to the row label for an off-diagonal slot. A diagonal slot stays at the same row."))),
-                DescribeRole.Definition),
-            Describe.Lean(
-                DescribeId.Create("reverseslot"),
-                DeclarationHandle.Create(Prefix + "reverseSlot"),
-                H("reverseSlot"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Move to the endpoint row and reverse the slot."))),
-                DescribeRole.Definition))));
+                DescribeRole.Theorem))));
 }

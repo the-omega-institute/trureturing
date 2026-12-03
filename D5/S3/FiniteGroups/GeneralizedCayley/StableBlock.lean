@@ -55,11 +55,6 @@ private def endpointOf (x : ZMod n) (o : Offset n) : {y : ZMod n // y ≠ x} :=
   ⟨x + o.1, fun h => o.2 (add_left_cancel (h.trans (add_zero x).symm))⟩
 
 omit [NeZero n] in
-private lemma endpoint_offset (x : ZMod n) (y : {y : ZMod n // y ≠ x}) :
-    endpointOf x (offsetOf x y) = y :=
-  Subtype.ext (by change x + (y.1 - x) = y.1; rw [add_comm, sub_add_cancel])
-
-omit [NeZero n] in
 private lemma offset_endpoint (x : ZMod n) (o : Offset n) :
     offsetOf x (endpointOf x o) = o :=
   Subtype.ext (add_sub_cancel_left x o.1)

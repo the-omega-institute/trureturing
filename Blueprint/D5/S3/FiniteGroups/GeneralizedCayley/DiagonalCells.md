@@ -60,11 +60,11 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/DiagonalCells.select_inter
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/GeneralizedCayley/DiagonalCells.select_internal` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Yasamin Khaefi, Fateme Sadat Seiedali (2026). *On subgroup perfect codes and regular sets in generalized Cayley graphs*. DOI: [10.48550/arXiv.2611.00893](https://doi.org/10.48550/arXiv.2611.00893). URL: <https://arxiv.org/abs/2611.00893v1>.
 
 *Commentary.*
 
-∀ {G : Type u_1} [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ [Fintype G] (a : ℕ), (∃ S ⊆ ↑H \ omega α, Stable (iota α) S ∧ S.ncard = a) ↔ a ≤ (↑H \ omega α).ncard ∧ (a % 2 = 0 ∨ Nonempty ↑((↑H).inter (Omega α)))
+The internal criterion is the finite-group argument of Lemma 4.2 of Khaefi–Seiedali. ∀ {G : Type u_1} [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ [Fintype G] (a : ℕ), (∃ S ⊆ ↑H \ omega α, Stable (iota α) S ∧ S.ncard = a) ↔ a ≤ (↑H \ omega α).ncard ∧ (a % 2 = 0 ∨ Nonempty ↑((↑H).inter (Omega α)))
 
 ## References
 

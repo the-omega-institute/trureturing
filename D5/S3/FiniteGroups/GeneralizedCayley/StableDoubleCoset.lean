@@ -67,7 +67,7 @@ def stable_cell_equiv {D A : Set G} (hAD : A ⊆ D) (j : G → G)
 
 include ha hH in
 theorem select_stable_coset {x : G} (hd : D H (iota α x) = D H x) (b : ℕ)
-    (hb : ∀ y ∈ D H x, b ≤ (rightCoset H y \ omega α).ncard)
+    (hb : b ≤ (rightCoset H x \ omega α).ncard)
     (hp : b % 2 = 0 ∨ Nat.card (Rows H (D H x)) % 2 = 0 ∨
       ∃ y ∈ D H x, y ∈ Omega α) :
     RowSelection H (iota α) (D H x) (D H x \ omega α) b := by
@@ -154,7 +154,7 @@ theorem select_stable_coset {x : G} (hd : D H (iota α x) = D H x) (b : ℕ)
         fun a => ⟨⟨a.1, coset_in_double hx a.2.1, a.2.2⟩, (hh _).2 a.2.1⟩,
         fun _ => rfl, fun _ => rfl⟩
     rw [← card_slot n c, ← Nat.card_congr f, he]
-    exact hb x hx
+    exact hb
   have hpc : b % 2 = 0 ∨ n % 2 = 0 ∨ ∃ y, k y = y := by
     rcases hp with he | he | ⟨y, hy, hyo⟩
     · exact Or.inl he

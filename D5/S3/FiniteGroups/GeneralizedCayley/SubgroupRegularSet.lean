@@ -73,7 +73,7 @@ lemma paired_block_selection {x : G} (hd : D H (iota α x) ≠ D H x) (b : ℕ)
 
 include ha hH in
 lemma stable_block_selection {x : G} (hd : D H (iota α x) = D H x) (b : ℕ)
-    (hb : ∀ y ∈ D H x, b ≤ (rightCoset H y \ omega α).ncard)
+    (hb : b ≤ (rightCoset H x \ omega α).ncard)
     (hp : b % 2 = 0 ∨ Nat.card (Rows H (D H x)) % 2 = 0 ∨
       ∃ y ∈ D H x, y ∈ Omega α) :
     RowSelection H (iota α) (block α H x) (block α H x \ omega α) b := by
@@ -189,7 +189,7 @@ theorem external_classification : ExternalClassification α H := by
     intro x hx
     by_cases hd : D H (iota α x) = D H x
     · apply stable_block_selection ha hH hd
-        (hb := fun y hy => hbpos.trans (hcap y (double_outside hx hy)))
+        (hb := hbpos.trans (hcap x hx))
       exact Or.inr (odd_selection_block_condition ha hH hx hd hb hOrig)
     · exact paired_block_selection ha hH hd 1 (hbpos.trans (hcap x hx))
   · rintro ⟨hcap, hp⟩
@@ -197,7 +197,7 @@ theorem external_classification : ExternalClassification α H := by
     intro x hx
     by_cases hd : D H (iota α x) = D H x
     · apply stable_block_selection ha hH hd
-        (hb := fun y hy => hcap y (double_outside hx hy))
+        (hb := hcap x hx)
       rcases hp with hb | hperf
       · exact Or.inl hb
       · exact Or.inr (odd_selection_block_condition ha hH hx hd (by decide) hperf)
@@ -214,20 +214,8 @@ theorem classification_lmin (α : G ≃* G) (ha : Involutive α) (H : Subgroup G
   classification_of_external ha hH hp (external_classification ha hH) a b
 
 /-- The classification with the hypotheses of the second closing Problem. -/
-theorem result : claim :=
-  claim_of_external (fun _ _ _ _ ha _ _ hH _ => external_classification ha hH)
-
-/-- The classification in the capacity notation of Theorem 4.7. -/
-theorem classification_piecewise (α : G ≃* G) (ha : Involutive α) (H : Subgroup G)
-    (hp : (H : Set G) ≠ univ) (hH : AlphaInvariant α H) (hW : OmegaIsSubgroup α)
-    [Decidable (omega α ⊆ (H : Set G))] (a b : ℕ) :
-    SubgroupRegularSet α H a b ↔
-      a ≤ ((H : Set G) \ omega α).ncard ∧
-      b ≤ (if omega α ⊆ (H : Set G) then (H : Set G).ncard
-        else ((H : Set G) \ omega α).ncard) ∧
-      (a % 2 = 0 ∨ Nonempty (Set.inter (H : Set G) (Omega α))) ∧
-      (b % 2 = 0 ∨ SubgroupPerfectCode α H) := by
-  rw [← Lmin_eq_piecewise hp hW]
+theorem result : claim := by
+  intro G _ _ α ha H hp hH _ a b
   exact classification_lmin α ha H hp hH a b
 
 end D5.S3.FiniteGroups.GeneralizedCayley

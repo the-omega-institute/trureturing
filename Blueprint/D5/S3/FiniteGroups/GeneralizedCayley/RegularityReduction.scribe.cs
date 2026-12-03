@@ -13,7 +13,7 @@ internal sealed class RegularityReductionDocument : IScribeDocumentDefinition
         "Internal and exterior selections characterize subgroup regularity.",
         H("Regularity Reduction"),
         Blocks(
-            Paragraph(Text("Split the connection set into its part in H and its exterior part. The perfect-code condition is exactly the existence of a uniform exterior selection of size one in each right coset.")),
+            Paragraph(Text("Split the connection set into its part in H and its exterior part. For an involutory automorphism and an invariant subgroup H, the perfect-code condition is equivalent to an invariant selection outside H and W with exactly one point in each exterior right coset.")),
             Describe.Lean(
                 DescribeId.Create("externalselection"),
                 DeclarationHandle.Create(Prefix + "ExternalSelection"),
@@ -27,8 +27,8 @@ internal sealed class RegularityReductionDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Prefix + "regular_split"),
                 H("regular_split"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("∀ {G : Type u_1} [Fintype G] [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ (a b : ℕ), SubgroupRegularSet α H a b ↔ (∃ S ⊆ ↑H \\ omega α, Stable (iota α) S ∧ S.ncard = a) ∧ ExternalSelection α H b"))),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("This is the split in Lemma 2.1 of Khaefi–Seiedali. ∀ {G : Type u_1} [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ (a b : ℕ), SubgroupRegularSet α H a b ↔ (∃ S ⊆ ↑H \\ omega α, Stable (iota α) S ∧ S.ncard = a) ∧ ExternalSelection α H b"))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("perfect-iff-external"),
@@ -36,7 +36,7 @@ internal sealed class RegularityReductionDocument : IScribeDocumentDefinition
                 H("perfect_iff_external"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("∀ {G : Type u_1} [Fintype G] [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → (SubgroupPerfectCode α H ↔ ExternalSelection α H 1)"))),
+                Blocks(Paragraph(Text("∀ {G : Type u_1} [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → (SubgroupPerfectCode α H ↔ ExternalSelection α H 1)"))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("externalclassification"),
@@ -68,14 +68,6 @@ internal sealed class RegularityReductionDocument : IScribeDocumentDefinition
                 H("claim"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Let G be a finite group, α an involutory automorphism, and H a proper α-invariant subgroup. Assume W is a subgroup. For every pair of natural numbers a and b, H is a regular set of valencies a and b exactly when a is at most the size of H outside W, b is at most the exterior capacity, a is even or H contains a point of Omega, and b is even or H is a subgroup perfect code. The exterior capacity is the minimum of the sizes of Hx outside W over x outside H."))),
-                DescribeRole.Definition),
-            Describe.Lean(
-                DescribeId.Create("claim-of-external"),
-                DeclarationHandle.Create(Prefix + "claim_of_external"),
-                H("claim_of_external"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("(∀ (G : Type) [Fintype G] [inst : Group G] (α : G ≃* G), Function.Involutive ⇑α → ∀ (H : Subgroup G), ↑H ≠ Set.univ → AlphaInvariant α H → OmegaIsSubgroup α → ExternalClassification α H) → claim"))),
-                DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Let G be a finite group, α an involutory automorphism, and H a proper α-invariant subgroup. Assume W is a subgroup. For every pair of natural numbers a and b, H is an (a,b)-regular set in some admissible generalized Cayley graph exactly when a is at most the size of H outside W, b is at most the exterior capacity, a is even or H contains a point of Omega, and b is even or H is a subgroup perfect code. The exterior capacity is the minimum of the sizes of Hx outside W over x outside H."))),
+                DescribeRole.Definition))));
 }

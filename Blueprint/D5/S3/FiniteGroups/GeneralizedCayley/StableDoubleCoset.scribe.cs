@@ -57,7 +57,7 @@ internal sealed class StableDoubleCosetDocument : IScribeDocumentDefinition
                 H("stable_cell_equiv"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Represent a cell of the row involution as the intersection of admissible points with a right coset and the image of a right coset."))),
+                Blocks(Paragraph(Text("Let j be an involution on G preserving a subset A of D, and let x and y lie in D. The cell is indexed by the row of a point and the row of its image. It is equivalent to the intersection of A with Hx and the image of Hy under j. The stable double-coset application takes j to be iota and A to be the admissible points."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("select-stable-coset"),
@@ -65,6 +65,6 @@ internal sealed class StableDoubleCosetDocument : IScribeDocumentDefinition
                 H("select_stable_coset"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("∀ {G : Type u_1} [Fintype G] [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ {x : G}, D H (iota α x) = D H x → ∀ (b : ℕ), (∀ y ∈ D H x, b ≤ (rightCoset H y \\ omega α).ncard) → (b % 2 = 0 ∨ Nat.card ↑(Rows H (D H x)) % 2 = 0 ∨ ∃ y ∈ D H x, y ∈ Omega α) → RowSelection H (iota α) (D H x) (D H x \\ omega α) b"))),
+                Blocks(Paragraph(Text("∀ {G : Type u_1} [Fintype G] [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ {x : G}, D H (iota α x) = D H x → ∀ (b : ℕ), b ≤ (rightCoset H x \\ omega α).ncard → (b % 2 = 0 ∨ Nat.card ↑(Rows H (D H x)) % 2 = 0 ∨ ∃ y ∈ D H x, y ∈ Omega α) → RowSelection H (iota α) (D H x) (D H x \\ omega α) b"))),
                 DescribeRole.Theorem))));
 }

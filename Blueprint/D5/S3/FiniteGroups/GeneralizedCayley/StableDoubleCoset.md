@@ -76,7 +76,7 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/StableDoubleCoset.stable_c
 
 *Commentary.*
 
-Represent a cell of the row involution as the intersection of admissible points with a right coset and the image of a right coset.
+Let j be an involution on G preserving a subset A of D, and let x and y lie in D. The cell is indexed by the row of a point and the row of its image. It is equivalent to the intersection of A with Hx and the image of Hy under j. The stable double-coset application takes j to be iota and A to be the admissible points.
 
 **Theorem 1.7 (select_stable_coset).**
 
@@ -88,7 +88,7 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/StableDoubleCoset.select_s
 
 *Commentary.*
 
-∀ {G : Type u_1} [Fintype G] [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ {x : G}, D H (iota α x) = D H x → ∀ (b : ℕ), (∀ y ∈ D H x, b ≤ (rightCoset H y \ omega α).ncard) → (b % 2 = 0 ∨ Nat.card ↑(Rows H (D H x)) % 2 = 0 ∨ ∃ y ∈ D H x, y ∈ Omega α) → RowSelection H (iota α) (D H x) (D H x \ omega α) b
+∀ {G : Type u_1} [Fintype G] [inst : Group G] {α : G ≃* G}, Function.Involutive ⇑α → ∀ {H : Subgroup G}, AlphaInvariant α H → ∀ {x : G}, D H (iota α x) = D H x → ∀ (b : ℕ), b ≤ (rightCoset H x \ omega α).ncard → (b % 2 = 0 ∨ Nat.card ↑(Rows H (D H x)) % 2 = 0 ∨ ∃ y ∈ D H x, y ∈ Omega α) → RowSelection H (iota α) (D H x) (D H x \ omega α) b
 
 ## References
 

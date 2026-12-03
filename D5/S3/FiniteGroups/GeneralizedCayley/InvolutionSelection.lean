@@ -204,14 +204,6 @@ theorem stable_slots (c : ℕ) (hc : 0 < c) {j : Y → Y} (hj : Involutive j) (b
     (invariant_subset_iff (flipSlot_involutive n c hj) (S := univ)
       (fun _ => iff_of_true trivial trivial) b)
 
-/-- The endpoint of a slot in row x, with diagonal slots kept in row x. -/
-def finish (c : ℕ) (x : ZMod n) : Slot n c Y → ZMod n
-  | Sum.inl p => x + p.1.1
-  | Sum.inr _ => x
-
-def reverseSlot (c : ℕ) (j : Y → Y) (p : ZMod n × Slot n c Y) :
-    ZMod n × Slot n c Y := (finish n c p.1 p.2, flipSlot n c j p.2)
-
 end Cyclic
 
 end D5.S3.FiniteGroups.GeneralizedCayley.Selection

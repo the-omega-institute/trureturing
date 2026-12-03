@@ -21,12 +21,14 @@ def ExternalSelection (α : G ≃* G) (H : Subgroup G) (b : ℕ) : Prop :=
   ∃ S ⊆ (H : Set G)ᶜ \ omega α, Stable (iota α) S ∧
     ∀ x ∉ H, (S ∩ rightCoset H x).ncard = b
 
+omit [Fintype G] in
 private lemma rightCoset_subset_compl {x : G} (hx : x ∉ H) :
     rightCoset H x ⊆ (H : Set G)ᶜ := by
   rintro y ⟨h, hh, rfl⟩ hy
   have he := H.mul_mem (H.inv_mem hh) hy
   exact hx (by simpa using he)
 
+omit [Fintype G] in
 include ha hH in
 theorem regular_split (a b : ℕ) :
     SubgroupRegularSet α H a b ↔
@@ -78,6 +80,7 @@ theorem regular_split (a b : ℕ) :
         · exact fun ⟨hz, hr⟩ => ⟨Or.inr hz, hr⟩
       rw [heq, hEc x hx]
 
+omit [Fintype G] in
 include ha hH in
 theorem perfect_iff_external :
     SubgroupPerfectCode α H ↔ ExternalSelection α H 1 := by
@@ -117,12 +120,5 @@ def claim : Prop :=
           b ≤ Lmin α H ∧
           (a % 2 = 0 ∨ Nonempty (Set.inter (H : Set G) (Omega α))) ∧
           (b % 2 = 0 ∨ SubgroupPerfectCode α H)
-
-theorem claim_of_external
-    (h : ∀ (G : Type) [Fintype G] [Group G] (α : G ≃* G), Involutive α →
-      ∀ H : Subgroup G, (H : Set G) ≠ univ → AlphaInvariant α H → OmegaIsSubgroup α →
-        ExternalClassification α H) : claim := by
-  intro G _ _ α ha H hp hH hW a b
-  exact classification_of_external ha hH hp (h G α ha H hp hH hW) a b
 
 end D5.S3.FiniteGroups.GeneralizedCayley
