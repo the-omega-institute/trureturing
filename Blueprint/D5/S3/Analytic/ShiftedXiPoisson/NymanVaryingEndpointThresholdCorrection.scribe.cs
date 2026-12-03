@@ -24,7 +24,7 @@ internal sealed class NymanVaryingEndpointThresholdCorrectionDocument : IScribeD
                         + "including its factor 4/π. Then [2(1−x)^−(k+1)−NI]/(pq) tends to "
                         + "2[2(1−ξ)^−(k+1)+(k+1)(1−ξ)^−(k+2)].")),
                     Paragraph(Text(
-                        "Subtract the smooth factor's value at spectral coordinate zero. Its difference "
+                        "Subtract the smooth factor's value at spectral coordinate u from its value at zero. The difference "
                         + "is the square of the spectral coordinate times a continuous function. The "
                         + "value of that continuous factor at zero follows from a finite geometric sum. "
                         + "Rescale the resulting weighted kernel by q. At r=p/q, its density is "

@@ -18,7 +18,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanVaryingEndpointThresholdCo
 
 Fix a natural order k. Suppose q tends to zero as ε tends to zero from above, and 0 < p < q eventually. Let the evaluation depth x tend to ξ < 1/2. Write N = pq(p+q) and I for the integral term of the three-node residual, including its factor 4/π. Then [2(1−x)^−(k+1)−NI]/(pq) tends to 2[2(1−ξ)^−(k+1)+(k+1)(1−ξ)^−(k+2)].
 
-Subtract the smooth factor's value at spectral coordinate zero. Its difference is the square of the spectral coordinate times a continuous function. The value of that continuous factor at zero follows from a finite geometric sum. Rescale the resulting weighted kernel by q. At r=p/q, its density is (1+r)w²/[(r²+w²)(1+w²)]. It has mass π/2 and is bounded by 2/(1+w²). Dominated convergence for the difference from the limiting smooth factor uses this common bound for every ratio in (0, 1).
+Subtract the smooth factor's value at spectral coordinate u from its value at zero. The difference is the square of the spectral coordinate times a continuous function. The value of that continuous factor at zero follows from a finite geometric sum. Rescale the resulting weighted kernel by q. At r=p/q, its density is (1+r)w²/[(r²+w²)(1+w²)]. It has mass π/2 and is bounded by 2/(1+w²). Dominated convergence for the difference from the limiting smooth factor uses this common bound for every ratio in (0, 1).
 
 **Theorem 1.2 (The normalized pole balance at the derivative zero).**
 
