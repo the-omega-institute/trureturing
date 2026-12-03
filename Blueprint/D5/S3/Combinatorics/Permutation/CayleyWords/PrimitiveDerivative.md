@@ -116,6 +116,8 @@ Lean statement: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative
 
 Relabel the partition and transport each word along the corresponding restriction of the order isomorphism. The two alphabet sizes remain fixed.
 
+Every finite linear order has a unique increasing enumeration by Fin n. This enumeration supplies the successive positions for the scan and every order isomorphism preserves them. On three positions the primitive word 121 becomes 112 if the final two positions are exchanged. On the integers in their usual order there is no first position from which this finite scan could start. The family theorem ranges over finite linear orders within each universe. The concrete transport law also compares orders in different universes.
+
 **Definition 1.10 (Slot scan and alphabet cut).**
 
 Lean statement: `D5/S3/Combinatorics/Permutation/CayleyWords/PrimitiveDerivative.primEquivCayProduct`
