@@ -145,7 +145,7 @@ internal sealed class ManoleHoFiniteSumDocument : IScribeDocumentDefinition
             Paragraph(Text("For centered moments, k3=m3, k4=m4−3m2², k5=m5−10m2 m3 and "
                 + "k6=m6−15m2 m4−10m3²+30m2³. Their polynomial expansions are p(1−p) Cj(1−2p,d,delta), "
                 + "and similarly for (e,gamma). Cancellation is valid since p(1−p) is nonzero. "
-                + "The saved phi_injective_iff is applied at 1−2p≠0 to obtain d=e and delta=gamma. "
+                + "The theorem phi_injective_iff is applied at 1−2p≠0 to obtain d=e and delta=gamma. "
                 + "These imply x1=0 and y1=y2; the original second moment then gives y1=y2=0. "
                 + "No variable branch is removed by dividing by a coordinate.")))));
 }

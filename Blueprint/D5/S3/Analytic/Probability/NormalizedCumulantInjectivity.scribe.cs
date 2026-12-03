@@ -146,8 +146,8 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
             Paragraph(Text(
                 "For a fixed mixture weight 0<p<1/2, the polynomial parameter is a=1−2p and the common cumulant factor is b=p(1−p)>0. "
                 + "The separation and variance-difference coordinates attached to the original five variables are d=(x1−x2)/(1−p), e=−x2/(1−p), "
-                + "delta=y1−y2−y3, and gamma=−y3. Applying this classifier to that system requires a coefficient correspondence proving that its six finite-sum equations "
-                + "imply equality of all four observations. The order-five witness and that source correspondence are separate from this polynomial theorem. "
+                + "delta=y1−y2−y3, and gamma=−y3. The companion ManoleHoFiniteSum theorem proves the coefficient correspondence from its six finite-sum equations "
+                + "to equality of all four observations and supplies the order-five witness. These are separate from this polynomial theorem. "
                 + "At a=±1 these formulas still define a polynomial map, although division of mixture cumulants by b would no longer define them. "
                 + "No probability domain beyond 0<p<1/2, statistical inverse rate, estimator rate, or uniform endpoint constant is asserted.")))));
 }
