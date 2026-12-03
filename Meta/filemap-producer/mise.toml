@@ -1,19 +1,19 @@
-# CI adapter source 47f4bdd511a4a4b8f51e8bacc2696f85f0b50842
+# CI adapter source a558ff1924b4ec65e32e4509baa17bf87d21b7ac
 [tools."http:trureturing-ci-check"]
-version = "0.1.0-alpha.17.pr.50"
+version = "0.1.0-alpha.18.pr.53"
 bin = "trureturing-ci-check"
 
 [tools."http:trureturing-ci-check".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.17.pr.50/trureturing-ci-check-macos-aarch64.tar.gz"
-checksum = "sha256:942a587a96cd37eb090993f17dc21d612a6f9ceb22858e46d95ae8a7e33aafe4"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.18.pr.53/trureturing-ci-check-macos-aarch64.tar.gz"
+checksum = "sha256:021f34aca93a5cfa619cda8cddd3a54f23e10fde99f691bf8979b730ff558da5"
 
 [tools."http:trureturing-ci-check".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.17.pr.50/trureturing-ci-check-linux-aarch64.tar.gz"
-checksum = "sha256:5b7015058e07b8fbb497f630ee8f2be20fa96469cf73cdccb515de751030dc87"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.18.pr.53/trureturing-ci-check-linux-aarch64.tar.gz"
+checksum = "sha256:d98dca055a0d4b843d3b964fc167019d578a3363ab0e74f5345ecd7889445f59"
 
 [tools."http:trureturing-ci-check".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.17.pr.50/trureturing-ci-check-linux-x86_64.tar.gz"
-checksum = "sha256:cdc3ace1008d3124ec5167387cde89e063ce883da4de3be014fc8de2383a579d"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.18.pr.53/trureturing-ci-check-linux-x86_64.tar.gz"
+checksum = "sha256:8af8f7cb324e89528554b50c1a01b73a0ea123f4d9338a8d52390bd4a9b21ef8"
 
 # Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11
 [tools."http:chrono-ci"]
@@ -44,3 +44,4 @@ bin_path = "bin"
 [env]
 TRURETURING_FILEMAP_SCRIBE_BINDINGS = "1"
 TRURETURING_FILEMAP_SCRIBE_RELEASE_BINDING = "1"
+TRURETURING_FILEMAP_SCRIBE_FETCH_BINDING = "1"
