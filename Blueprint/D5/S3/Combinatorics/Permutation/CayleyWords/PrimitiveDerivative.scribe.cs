@@ -41,6 +41,13 @@ internal sealed class PrimitiveDerivativeDocument : IScribeDocumentDefinition
             Node("transport-product", "transportProduct", "Transport of the two factors",
                 "Relabel the partition and transport each word along the corresponding restriction of "
                 + "the order isomorphism. The two alphabet sizes remain fixed."),
+            Paragraph(Text("Every finite linear order has a unique increasing enumeration by Fin n. "
+                + "This enumeration supplies the successive positions for the scan and every order "
+                + "isomorphism preserves them. On three positions the primitive word 121 becomes "
+                + "112 if the final two positions are exchanged. On the integers in their usual "
+                + "order there is no first position from which this finite scan could start. "
+                + "The family theorem ranges over finite linear orders within each universe. "
+                + "The concrete transport law also compares orders in different universes.")),
             Node("equivalence", "primEquivCayProduct", "Slot scan and alphabet cut",
                 "Put the first letter a in slot zero and place the other letters in the positive "
                 + "slots in increasing order. At each subsequent position record the slot of its "

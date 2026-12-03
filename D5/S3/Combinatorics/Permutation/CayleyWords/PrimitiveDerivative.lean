@@ -5,6 +5,7 @@
    anchors: []
    utility: none
    digest: A positive-slot scan and an alphabet cut give the natural Cayley derivative equivalence. -/
+import Mathlib.GroupTheory.GroupAction.Basic
 import Mathlib.Data.List.Chain
 import Mathlib.Data.Set.Image
 import Mathlib.Logic.Equiv.Basic
@@ -40,15 +41,6 @@ private def advance (e : Option I ≃ α) (i : I) : Option I ≃ α :=
 @[simp] private theorem advance_none (e : Option I ≃ α) (i : I) :
     advance e i none = e (some i) := by
   simp [advance]
-
-@[simp] private theorem advance_some (e : Option I ≃ α) (i : I) :
-    advance e i (some i) = e none := by
-  simp [advance]
-
-private theorem advance_some_of_ne (e : Option I ≃ α) {i j : I} (h : j ≠ i) :
-    advance e i (some j) = e (some j) := by
-  classical
-  exact congrArg e (Equiv.swap_apply_of_ne_of_ne (by simp) (by simpa using h))
 
 /-- Decode the letters after the prescribed initial letter. -/
 private def decodeTail (e : Option I ≃ α) : List I → List α
@@ -153,29 +145,30 @@ private def slotSupport (trace : List I) : Set (Option I) :=
     some i ∈ slotSupport trace ↔ i ∈ trace := by
   simp [slotSupport]
 
+open scoped Pointwise in
 private theorem support_advance (e : Option I ≃ α) (i : I) (trace : List I) :
     insert (e none) (advance e i '' slotSupport trace) = e '' slotSupport (i :: trace) := by
-  ext a
-  constructor
-  · rintro (ha | ⟨s, hs, rfl⟩)
-    · exact ⟨none, none_mem_slotSupport _, ha.symm⟩
-    · cases s with
-      | none => exact ⟨some i, by simp, (advance_none e i).symm⟩
-      | some j =>
-          by_cases hj : j = i
-          · subst j
-            exact ⟨none, none_mem_slotSupport _, (advance_some e i).symm⟩
-          · exact ⟨some j, by simp [some_mem_slotSupport.mp hs], (advance_some_of_ne e hj).symm⟩
-  · rintro ⟨s, hs, rfl⟩
-    cases s with
-    | none => exact Set.mem_insert _ _
-    | some j =>
-        by_cases hj : j = i
-        · subst j
-          exact Set.mem_insert_of_mem _ ⟨none, none_mem_slotSupport _, advance_none e i⟩
-        · have hjt : j ∈ trace := (List.mem_cons.mp (some_mem_slotSupport.mp hs)).resolve_left hj
-          exact Set.mem_insert_of_mem _
-            ⟨some j, some_mem_slotSupport.mpr hjt, advance_some_of_ne e hj⟩
+
+  classical
+  let S := slotSupport trace
+  let B := insert (some i) S
+  let τ := Equiv.swap (none : Option I) (some i)
+  have hB : slotSupport (i :: trace) = B := by
+    ext j
+    cases j with
+    | none => simp [B, S]
+    | some j => simp [B, S]
+  have hfix : τ '' B = B := by
+    change τ • B = B
+    apply MulAction.mem_stabilizer_iff.mp
+    apply Equiv.swap_mem_stabilizer.mpr
+    simp [B, S]
+  have he : insert none (τ '' S) = B := by
+    calc
+      insert none (τ '' S) = τ '' B := by simp [B, Set.image_insert_eq, τ]
+      _ = B := hfix
+  rw [hB, ← he, Set.image_insert_eq, Set.image_image]
+  rfl
 
 private theorem decodeWord_support (e : Option I ≃ α) (trace : List I) :
     {a | a ∈ decodeWord e trace} = e '' slotSupport trace := by
