@@ -51,3 +51,4 @@ Increasing coordinates adds a nonnegative diagonal form. Inside a box, intersect
 - Truth anchor: `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82Bridge.graph_positiveCount_ge_two_iff_of_signature_certificates`
 - Truth anchor: `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82Bridge.sigPos_masked_eq_principal`
 - Truth anchor: `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem82Bridge.signatureDual`
+- Dependency: [D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem84](SchmidtTuraProblem84.md)
