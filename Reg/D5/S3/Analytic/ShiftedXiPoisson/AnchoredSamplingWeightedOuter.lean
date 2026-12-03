@@ -47,8 +47,12 @@ private theorem one_scale : (1 : ℝ) ∈ Ioc 0 1 := by norm_num
 private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   intro h
   have hLaw := h (α := 0) (β := 1) (γ := 1) (by norm_num) (by norm_num) (by norm_num)
-  have hz := hLaw.2.1.mpr zero_le_one 1 one_scale interiorDesign
-    ⟨interiorDesign_mem, fun _ _ => le_rfl⟩
+  have hmin : IsMinOn (fun z => zeroReadout.readout () (0, 1, 1) (1, z))
+      legalRatios interiorDesign := by
+    intro z hz
+    change (0 : ℝ) ≤ 0
+    exact le_rfl
+  have hz := hLaw.2.1.mpr zero_le_one 1 one_scale interiorDesign ⟨interiorDesign_mem, hmin⟩
   norm_num [interiorDesign] at hz
 
 private theorem dependence : ObservationalDependence signature actual := by
