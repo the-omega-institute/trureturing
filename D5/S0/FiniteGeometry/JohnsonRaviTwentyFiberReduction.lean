@@ -29,9 +29,9 @@ private theorem sum_fiber_losses {n : ℕ} (W : Submodule F (Ambient n)) [Fintyp
   rw [card_eq_sum_productFibers e B, shiftCount_eq_sum_productFibers e B z t hz,
     sum_tsub_distrib _ (fun i _ => shiftCount_le_card (productFiber e B i) t)]
 
-/-- Retain the coordinate map while transferring the score and spread constraints.
-The map lets the terminal step transport directions outside the horizontal prefix. -/
-theorem with_full_transverse_coordinates
+/-- Put the horizontal prefix and transverse unit direction in the same coordinates,
+and transfer the score and spread constraints to the indexed fibers. -/
+theorem with_full_transverse_coordinates_and_direction
     {n : ℕ} (S B : Finset (Ambient n))
     (hneg : ∀ p ∈ S, -p ∈ S) (h0 : 0 ∈ S)
     (u v w z : Ambient n) (hu : u ∈ S) (hv : v ∈ S) (hw : w ∈ S)
@@ -44,6 +44,7 @@ theorem with_full_transverse_coordinates
       (cubeHorizontal D).map (liftProductShift e) = S →
       D.card = S.card → 0 ∈ D → (∀ p ∈ D, -p ∈ D) →
       cubeFirst ∈ D → cubeSecond ∈ D → cubeThird ∈ D →
+      e z = ((0, 1), 0) →
       let C := productFiber e B
       let a := fun i => Eighteen.sliceOccupancy (C i) 0
       let b := fun i => Eighteen.sliceOccupancy (C i) 1
@@ -68,7 +69,7 @@ theorem with_full_transverse_coordinates
   have axis {p : Ambient n} {d : Cube} (hp : p ∈ S) (he : f p = ((d, 0), 0)) : d ∈ D :=
     (hmem d).mp ((f.symm_apply_eq.mpr he.symm).symm ▸ hp)
   refine finish W f D hmap hD (axis h0 (map_zero f)) ?_
-    (axis hu eu) (axis hv ev) (axis hw ew) ?_ ?_ ?_ ?_
+    (axis hu eu) (axis hv ev) (axis hw ew) ez ?_ ?_ ?_ ?_
   · intro d hd
     exact axis (hneg _ ((hmem d).mpr hd)) (by simp)
   · intro i d hd
@@ -97,6 +98,34 @@ theorem with_full_transverse_coordinates
       simpa only [cubeHorizontal, card_map, hD] using score_le_mul_card (cubeHorizontal D) (C i)
     rw [sum_tsub_distrib _ (fun i _ => hlocal i), ← mul_sum,
       ← card_eq_sum_productFibers f B, ← shiftTripleCount_liftProductShift, hmap]
+
+/-- Retain the coordinate map while transferring the score and spread constraints.
+The map lets the terminal step transport directions outside the horizontal prefix. -/
+theorem with_full_transverse_coordinates
+    {n : ℕ} (S B : Finset (Ambient n))
+    (hneg : ∀ p ∈ S, -p ∈ S) (h0 : 0 ∈ S)
+    (u v w z : Ambient n) (hu : u ∈ S) (hv : v ∈ S) (hw : w ∈ S)
+    (hLI : LinearIndependent F ![u, v, w])
+    (hspan : ∀ p ∈ S, p ∈ Submodule.span F (Set.range ![u, v, w]))
+    (hz : z ∉ Submodule.span F (Set.range ![u, v, w]))
+    (hInside : ∀ p ∈ S, shiftCount B z ≤ shiftCount B p)
+    (finish : ∀ (W : Submodule F (Ambient n)) [Fintype W]
+      (e : Ambient n ≃+ (Cube × F) × W) (D : Finset Cube),
+      (cubeHorizontal D).map (liftProductShift e) = S →
+      D.card = S.card → 0 ∈ D → (∀ p ∈ D, -p ∈ D) →
+      cubeFirst ∈ D → cubeSecond ∈ D → cubeThird ∈ D →
+      let C := productFiber e B
+      let a := fun i => Eighteen.sliceOccupancy (C i) 0
+      let b := fun i => Eighteen.sliceOccupancy (C i) 1
+      let c := fun i => Eighteen.sliceOccupancy (C i) 2
+      (∀ i p, p ∈ D → (C i).card - shiftCount (C i) (p, 0) ≤ B.card - shiftCount B z) →
+      (∑ i : W, tripleResidue (a i) (b i) (c i)) = (B.card : ZMod 27) →
+      (∑ i : W, spread (a i).val (b i).val (c i).val) ≤ B.card - shiftCount B z →
+      (∑ i : W, (S.card * (C i).card - shiftTripleCount (cubeHorizontal D) (C i))) =
+        S.card * B.card - shiftTripleCount S B → False) : False := by
+  refine with_full_transverse_coordinates_and_direction S B hneg h0 u v w z hu hv hw hLI hspan hz hInside ?_
+  intro W _ e D hmap hD hd0 hdneg hfirst hsecond hthird _
+  exact finish W e D hmap hD hd0 hdneg hfirst hsecond hthird
 
 theorem unique_partial {W : Type*} [Fintype W]
     (C : W → Finset (Cube × F)) (a b c : W → Fin 28) (s m q f low : ℕ)
