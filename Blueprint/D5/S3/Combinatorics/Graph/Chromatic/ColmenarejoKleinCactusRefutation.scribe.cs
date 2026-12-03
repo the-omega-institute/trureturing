@@ -37,7 +37,7 @@ internal sealed class ColmenarejoKleinCactusRefutationDocument : IScribeDocument
                         + "The difference of the two allowed counts is therefore 2 for every n≥0.")),
                     Paragraph(Text("Acyclicity is proved equivalent to excluding a consistently directed cycle. Mathlib's Walk.IsCycle is used directly, and every simple cycle has exactly the indexed cycle edges, so the cactus condition and the original acyclic-orientation notion are represented explicitly. "
                         + "The positive-color bijection preserves properness, multiplicities, orientations and ascent counts. Extracting coefficient 1 of the polynomial sum identifies the q-linear coefficients with the degree-one pair counts.")),
-                    Paragraph(Text("The theorem uniform_q_linear_difference_of_ge_four gives the exact identity for every m≥4. The refutation uses its length-four specialization."))),
+                    Paragraph(Text("The lemma uniform_q_linear_difference gives the exact identity for every cycle length n+4. The proof of result calls uniform_q_linear_difference 0 directly to contradict the equality at m=4."))),
                 DescribeRole.Theorem))
         ));
 
