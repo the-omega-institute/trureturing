@@ -15,16 +15,16 @@ internal sealed class PartialObservationBeliefSafetyDocument : IScribeDocumentDe
                 DescribeId.Create("greatest-downward-closed"),
                 DeclarationHandle.Create(Prefix + "greatest_downward_closed"),
                 H("Indefinite viability is hereditary"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "A belief is a predicate on states. An available action must send its whole image into the safe predicate and preserve viability along every nonempty observation fiber. A smaller belief uses the same action; its image and every fiber are included in the larger corresponding sets. The downward closure of any postfixed family is therefore postfixed."))),
+                    "For any types of states, actions and observations, deterministic step map and observation function, and safe predicate K: if B is included in C and C belongs to the greatest viable family, then B does too. A belief is a predicate on states. An available action must send its whole image into the safe predicate and preserve viability along every nonempty observation fiber. A smaller belief uses the same action; its image and every fiber are included in the larger corresponding sets. The downward closure of any postfixed family is therefore postfixed."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("greatest-empty-iff-nonempty-action"),
                 DeclarationHandle.Create(Prefix + "greatest_empty_iff_nonempty_action"),
                 H("The empty belief is viable exactly when an action exists"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "For the empty belief all safety and observation obligations are vacuous, but the existential action requirement is not. Accordingly an empty action type makes even the empty belief nonviable. This handles the degenerate fiber explicitly."))),
@@ -33,20 +33,20 @@ internal sealed class PartialObservationBeliefSafetyDocument : IScribeDocumentDe
                 DescribeId.Create("horizon-downward-closed"),
                 DeclarationHandle.Create(Prefix + "horizon_downward_closed"),
                 H("Every finite horizon is hereditary"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "At horizon zero the only condition is inclusion in the safe predicate. The successor horizon inherits the action and applies the induction hypothesis to each nonempty smaller observation fiber, which is included in the larger fiber."))),
+                    "For every natural horizon n, if B is included in C and C survives n steps, then B survives n steps. At horizon zero the only condition is inclusion in the safe predicate. The successor horizon inherits the action and applies the induction hypothesis to each nonempty smaller observation fiber, which is included in the larger fiber."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("finite-safe-state-horizon-bound"),
                 DeclarationHandle.Create(Prefix + "finite_safe_state_horizon_bound"),
                 H("A finite list of safe states bounds stabilization by its powerset size"),
-                StatementSource.FromLean(),
+                StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "A list covering the safe states enumerates all safe beliefs, with repetitions allowed, by taking each state either present or absent. The enumeration has length two to the power of the list length. Every successor horizon is included in its predecessor.")),
+                        "For any finite list of length m that contains every safe state, there exists a natural n no greater than 2^m such that, for every belief B, membership in the greatest viable family is equivalent to n-step safety. A list covering the safe states enumerates all safe beliefs, with repetitions allowed, by taking each state either present or absent. The enumeration has length two to the power of the list length. Every successor horizon is included in its predecessor.")),
                     Paragraph(Text(
                         "Until stabilization, a surviving safe belief has been lost at each step, so the count of surviving entries in the enumeration decreases strictly. A decreasing natural count cannot drop more often than its initial bound. At stabilization the horizon is postfixed and equals the semantic greatest viable family.")),
                     Paragraph(Text(
