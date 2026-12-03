@@ -153,6 +153,7 @@ jobs:
             .github/workflows/lean-cache-publish.yml
             .github/workflows/cache-release-publish.yml
             .github/actions/lean-cache-produce/action.yml
+            Meta/publication-dependency-cache/mise.toml
             .github/actions/lean-cache-release-seed/*
             .github/actions/lean-compile-layer/*
             .github/actions/lean-compile-checkpoint/*
