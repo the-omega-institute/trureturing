@@ -8,6 +8,7 @@ url: https://arxiv.org/pdf/2611.41513v1#page=87
 claim: Conjecture 7.28 asks whether full-support bifix-free right-sided words give the same cycle structure as the reference cyclic map.
 strata_touched:
   - D5/S1/Dynamics/PeriodicOrbits/BifixCycles/Kriepke
+  - D5/S1/Dynamics/Symbolic/KriepkeOneStepRefutation
 license: citation-only
 triage: anchor
 ---
@@ -28,3 +29,15 @@ to the item printed as Remark 4.3. Remark 5.20 gives the periodic restriction.
 Lemma 4.6 specifies the higher masks, Lemma 4.8 analyzes offsets within one block,
 and Lemma 6.43 gives the monoid iterate formula. Lemma 6.28 and Theorem 6.30 give
 the invertibility criterion m ∤ n.
+
+### Open Problem 5.19
+
+[arXiv:2611.41513v1, §5, PDF p. 47](https://arxiv.org/pdf/2611.41513v1#page=47)
+prints the one-step equivalence. The versioned HTML numbers it
+[Open Problem 4.19](https://arxiv.org/html/2611.41513v1#S4.Thmtheorem19).
+Definition 2.8 gives the landscape indicator and support. Definition 3.1
+requires nonconservation, Table 1 lists the conserved landscape `01*01`,
+and Definition 3.11 defines removal of the test at the chosen support index.
+[Definition 3.1, p. 17](https://arxiv.org/pdf/2611.41513v1#page=17) ·
+[Table 1, p. 19](https://arxiv.org/pdf/2611.41513v1#page=19) ·
+[Definition 3.11, p. 23](https://arxiv.org/pdf/2611.41513v1#page=23)
