@@ -7,6 +7,7 @@ import io
 import json
 import zipfile
 import os
+import subprocess
 from pathlib import Path
 import tarfile
 import tempfile
@@ -278,6 +279,37 @@ class DeploymentTests(unittest.TestCase):
         status, = self.states[1]
         self.assertEqual(status["description"], detail[:139] + "…")
         self.assertEqual(status["environment_url"], summary_url)
+
+    def test_limited_status_write_resamples_the_publisher_after_reset(self):
+        attempted = []
+        def limited(path, **options):
+            if path.endswith("/statuses"):
+                attempted.append(options["body"]["state"])
+                if len(attempted) == 1:
+                    raise subprocess.CalledProcessError(1, ["gh", "api"], stderr=
+                        "gh: API rate limit exceeded for installation. (HTTP 403)")
+            return self.api(path, **options)
+        with patch.object(observer, "api", side_effect=limited), \
+                patch("report_coordinator.subprocess.check_output", return_value=b'{"remaining":0,"reset":150}'), \
+                patch("report_coordinator.time.time", return_value=100), \
+                patch("report_coordinator.time.sleep", side_effect=lambda _: self.row.update(
+                    status="completed", conclusion="success")) as sleep:
+            self.reconcile()
+        sleep.assert_called_once_with(51)
+        self.assertEqual(attempted, ["in_progress", "success"])
+        self.assertEqual([s["state"] for s in self.states[1]], ["success"])
+
+    def test_other_write_failures_propagate_without_replaying(self):
+        for message in ("gh: Resource not accessible by integration (HTTP 403)",
+                        "gh: upstream API rate limit exceeded (HTTP 502)"):
+            with self.subTest(message=message), patch("report_coordinator.time.sleep") as sleep:
+                def reject(path, **options):
+                    if path.endswith("/statuses"):
+                        raise subprocess.CalledProcessError(1, ["gh", "api"], stderr=message)
+                    return self.api(path, **options)
+                with patch.object(observer, "api", side_effect=reject), self.assertRaises(subprocess.CalledProcessError):
+                    self.reconcile()
+                sleep.assert_not_called()
 
     def test_authorized_manual_and_schedule_track_the_publisher_attempt_sha(self):
         self.row.update(event="workflow_dispatch", actor={"login": "loning"}, triggering_actor={"login": "loning"})

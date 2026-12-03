@@ -10,7 +10,7 @@ $$\forall G \in \operatorname{Type}*,\; [\operatorname{Group}\left(G\right)] (\f
 
 *Formalization.* `D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.primeIndexGraph` (`✓ std3`).
 
-*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
+*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
 
 *Commentary.*
 
@@ -24,7 +24,7 @@ $$\forall p \in \mathbb{N},\; \forall P \in \operatorname{Type}*,\; [\operatorna
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
+*Acknowledgement.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
 
 *Commentary.*
 
@@ -36,7 +36,7 @@ $$\forall p \in \mathbb{N},\; \forall P \in \operatorname{Type}*,\; [\operatorna
 
 *Formalization.* `D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.orderPSubgroupCount` (`✓ std3`).
 
-*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
+*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
 
 *Commentary.*
 
@@ -48,7 +48,7 @@ $$\forall G \in \operatorname{Type}*,\; [\operatorname{Group}\left(G\right)] (\f
 
 *Formalization.* `D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.cyclicChildCount` (`✓ std3`).
 
-*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
+*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
 
 *Commentary.*
 
@@ -60,7 +60,7 @@ $$\forall K \in \operatorname{Type}*,\; [\operatorname{Group}\left(K\right)] (\o
 
 *Formalization.* `D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.sylowBounds` (`✓ std3`).
 
-*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
+*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
 
 *Commentary.*
 
@@ -72,7 +72,7 @@ $$(\operatorname{claim} : \operatorname{Prop}) = (\forall K \in \operatorname{Ty
 
 *Formalization.* `D5/S3/FiniteGroups/StructureGraphs/PrimeIndexHamiltonicityRefutation.claim` (`✓ std3`).
 
-*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
+*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
 
 *Commentary.*
 
@@ -86,7 +86,7 @@ $$\neg \operatorname{claim}$$
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
+*Acknowledgement.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
 
 *Commentary.*
 
