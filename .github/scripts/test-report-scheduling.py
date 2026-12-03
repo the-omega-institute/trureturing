@@ -17,6 +17,34 @@ import report_schedule as schedule
 
 
 class ReportScheduleTest(unittest.TestCase):
+    def test_report_worker_retries_gateway_errors_before_building_facets(self):
+        workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
+        step = workflow.read_text().split("      - name: Prepare pinned Omega package facets", 1)[1]
+        command = textwrap.dedent(step.split("        run: |\n", 1)[1].split("      - name:", 1)[0])
+        cases = [
+            ("E_DISTRIBUTION: download failed: HTTP 502 (exit status: 22)", 1, 0, 2),
+            ("E_DISTRIBUTION: download failed: HTTP 504", 3, 22, 3),
+            ("E_DISTRIBUTION: digest mismatch", 1, 22, 1),
+        ]
+        for error, failures, status, attempts in cases:
+            with self.subTest(error=error), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                setup = """
+                trureturing-omega-release() {
+                  test "$1" = --install-only || return 2
+                  echo attempt >> calls
+                  if (( $(wc -l < calls) <= FAILURES )); then echo "$ERROR" >&2; return 22; fi
+                }
+                sleep() { :; }
+                lake() { touch built; }
+                """
+                result = subprocess.run(["bash", "-e", "-c", textwrap.dedent(setup) + command],
+                                        cwd=root, capture_output=True,
+                                        env=dict(os.environ, ERROR=error, FAILURES=str(failures)))
+                self.assertEqual(result.returncode, status)
+                self.assertEqual(len((root / "calls").read_text().splitlines()), attempts)
+                self.assertEqual((root / "built").exists(), status == 0)
+
     def setUp(self):
         self.old, self.live = "a" * 40, "b" * 40
         self.repo = "owner/project"
@@ -55,6 +83,24 @@ class ReportScheduleTest(unittest.TestCase):
         self.backlog.matching_parent.assert_called_once_with(self.live, 42)
         self.outputs.assert_called_with(source=self.live, upload="true")
 
+    def test_explicit_published_backfill_uses_only_its_pinned_source(self):
+        self.enterContext(patch.dict(os.environ, REPORT_BACKFILL_SOURCE=self.old))
+        self.backlog.publication_status.return_value = "published"
+        with patch.object(schedule, "select_report") as select:
+            schedule.pin_report_phase("backlog")
+            select.assert_not_called()
+        self.outputs.assert_has_calls([call(already_published="true", cache_source=self.old),
+                                       call(source=self.old, upload="true")])
+        self.backlog.publication_status.assert_has_calls([call("compiler", self.old), call("report", self.old)])
+        self.assertEqual(json.loads(Path(os.environ["RUNNER_TEMP"], "pin/selection.json").read_text()),
+                         {"source": self.old, "parent_run": None})
+        for missing in ("compiler", "report"):
+            self.outputs.reset_mock()
+            self.backlog.publication_status.side_effect = lambda kind, source: "staged" if kind == missing else "published"
+            with self.assertRaisesRegex(ValueError, "exact " + missing):
+                schedule.pin_report_phase("backlog")
+            self.outputs.assert_not_called()
+
     def test_pending_old_source_without_compiler_pins_work_for_the_waiter(self):
         self.backlog.select_backlog.return_value = dict(source="", pending_source=self.old, parent_run="")
         self.backlog.publication_status.return_value = "missing"
@@ -76,18 +122,36 @@ class ReportScheduleTest(unittest.TestCase):
         schedule.pin_report_phase("backlog")
         self.outputs.assert_called_with(source=self.old, upload="true")
 
+    def test_retry_preserves_a_successful_pin_under_the_writer(self):
+        with (patch.dict(os.environ, GITHUB_RUN_ATTEMPT="2"),
+              patch.object(schedule, "run_artifacts", return_value=[]),
+              patch.object(schedule.pin, "api", return_value=[{"jobs": [{"name": "writer / current / pin",
+                                                                         "conclusion": "success"}]}]),
+              self.assertRaisesRegex(ValueError, "lost its source pin")):
+            schedule.pin_report_phase("current")
+
     def test_automatic_and_manual_wakes_enter_the_same_exclusive_report_job(self):
         workflows = Path(__file__).resolve().parents[1] / "workflows"
         entry = (workflows / "report-release-publish.yml").read_text()
         source = (workflows / "ci-lean-report-source.yml").read_text()
+        writer = (workflows / "ci-lean-report-writer.yml").read_text()
         concurrency, jobs = entry.split("concurrency:", 1)[1].split("jobs:", 1)
         for trigger in ("workflow_run", "schedule", "workflow_dispatch"):
             self.assertIn(f"github.event_name == '{trigger}'", concurrency)
             self.assertIn(f"github.event_name == '{trigger}'", jobs)
-        self.assertEqual(concurrency.count("lean-report-generation-publisher-v1"), 1)
+        self.assertIn("github.run_attempt == 1 && !inputs.source && 'lean-report-generation-intake-v1'", concurrency)
+        self.assertIn("format('lean-report-request-{0}-{1}', github.run_id, github.run_attempt)", concurrency)
+        self.assertIn("queue: single", concurrency)
+        self.assertNotIn("lean-report-generation-publisher-v1", concurrency)
+        self.assertEqual(jobs.count("group: lean-report-generation-publisher-v1"), 1)
+        self.assertIn("group: lean-report-generation-publisher-v1\n      cancel-in-progress: false\n      queue: max", jobs)
+        self.assertIn("uses: ./.github/workflows/ci-lean-report-writer.yml", jobs)
+        self.assertNotIn("concurrency:", writer)
         self.assertIn("cancel-in-progress: false", concurrency)
+        self.assertIn("backfill_source: ${{ inputs.source || '' }}", jobs)
+        self.assertIn("if: ${{ !inputs.backfill_source }}", writer)
         parent, worker = jobs.split("\n  worker:", 1)
-        self.assertEqual(parent.count("actions: write"), 2)
+        self.assertEqual(parent.count("actions: write"), 1)
         self.assertNotIn("actions: write", worker)
         self.assertIn("actions: read", worker)
         self.assertIn("github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]'", worker)
@@ -111,8 +175,8 @@ class ReportScheduleTest(unittest.TestCase):
         self.assertIn("run-id: ${{ inputs.owner_run }}", worker)
         self.assertIn("artifact-ids: ${{ inputs.artifact }}", worker)
         self.assertIn("digest-mismatch: error", worker)
-        self.assertIn("needs: backlog", jobs)
-        self.assertEqual(jobs.count("uses: ./.github/workflows/ci-lean-report-source.yml"), 2)
+        self.assertIn("needs: backlog", writer)
+        self.assertEqual(writer.count("uses: ./.github/workflows/ci-lean-report-source.yml"), 2)
 
     def test_child_plan_must_agree_with_verified_source_attempt_and_nonempty_lane(self):
         workflow = Path(__file__).resolve().parents[1] / "workflows/report-release-publish.yml"
@@ -262,10 +326,11 @@ class ReportScheduleTest(unittest.TestCase):
         expected = dict(schema=schedule.INDEX_SCHEMA, source=self.old, version=schedule.PREFIX + self.old,
                         kind="compiler", compiler_dag={})
 
-        def plan_zip(fields):
+        def plan_zip(fields, members=("module-plan.json",)):
             data = io.BytesIO()
             with zipfile.ZipFile(data, "w") as archive:
-                archive.writestr("module-plan.json", json.dumps(fields))
+                for name in members:
+                    archive.writestr(name, json.dumps(fields) if name == "module-plan.json" else b"bundle")
             return data.getvalue()
 
         data = plan_zip(expected)
@@ -290,15 +355,30 @@ class ReportScheduleTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from its digest"):
             schedule.read_compiler_plan(self.old, session)
 
+        def select_archive(data):
+            selected = dict(session, digest="sha256:" + hashlib.sha256(data).hexdigest())
+            official.return_value = selected
+            download.return_value = (data, {})
+            return selected
+
+        root = "module-plan.json"
+        bundle = "compiler-producer/StrataLint.Lean.dll"
+        bundled = plan_zip(expected, (bundle, root))
+        self.assertEqual(schedule.read_compiler_plan(self.old, select_archive(bundled)), expected)
+
+        with self.assertWarnsRegex(UserWarning, "Duplicate name"):
+            duplicate = plan_zip(expected, (root, root))
+        for reason, invalid in [("duplicate plan", duplicate), ("missing plan", plan_zip(expected, (bundle,))),
+                                ("unexpected member", plan_zip(expected, (root, "unexpected.json")))]:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, "invalid compiler plan archive"):
+                schedule.read_compiler_plan(self.old, select_archive(invalid))
+
         for changes in (dict(source=self.live), dict(version=schedule.PREFIX + self.live), dict(kind="report"),
                         dict(schema="other"), dict(compiler_dag=[])):
             with self.subTest(changes=changes):
                 changed = plan_zip(dict(expected, **changes))
-                another = dict(session, digest="sha256:" + hashlib.sha256(changed).hexdigest())
-                official.return_value = another
-                download.return_value = (changed, {})
                 with self.assertRaisesRegex(ValueError, "invalid metadata"):
-                    schedule.read_compiler_plan(self.old, another)
+                    schedule.read_compiler_plan(self.old, select_archive(changed))
 
 
 if __name__ == "__main__":

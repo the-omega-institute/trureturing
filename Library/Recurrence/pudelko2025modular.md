@@ -5,8 +5,9 @@ year: 2025
 title: Modular Periodicity of Random Initialized Recurrences
 doi: null
 url: https://arxiv.org/abs/2510.24882v5
-claim: Conjecture 8 and equation (14) predict that the bounded-initialization probability of a Fibonacci absolute minimum at position zero converges to one quarter.
+claim: Conjecture 2 asks for the period count of the alternating prime cyclotomic recurrence, while Conjecture 8 and equation (14) predict that the bounded-initialization probability of a Fibonacci absolute minimum at position zero converges to one quarter.
 strata_touched:
+  - D5/S1/Recurrence/Periodic/PudelkoPhiTwoP
   - D5/S1/Recurrence/PudelkoFibonacciMinimumLimitRefutation
 license: citation-only
 triage: anchor
@@ -32,8 +33,29 @@ The bounded literature audit through 17 September 2026 found no later
 independent proof or refutation of this clause. Exhaustive publication
 priority remains unverified.
 
+## Alternating prime cyclotomic period count
+
+Section 2, Conjecture 2 and equation (5) count the distinct periods
+of the recurrence with characteristic polynomial `Phi_(2p)(x) =
+sum_{i=0}^{p-1} (-x)^i` over all initial vectors modulo positive `m`,
+for odd prime `p`. The worked example at `p=5,m=10` selects the
+joint-divisibility row of the printed formula. The first two rows must
+therefore be read with the other divisibility excluded. The fourth
+case, when neither prime divides the modulus, is implicit in the
+problem's quantifiers.
+
+The count is
+`(m^(p-1) + (p-1)*(1+gcd(p,m)) + gcd(2,m)^(p-1))/(2*p)`.
+The exact recurrence-to-word conjugacy and cyclic least-block
+criterion prove this count for every allowed modulus, including one.
+The four rational cases agree with the three printed expressions on
+their disjoint domains and complete the missing case.
+
 ## Verified locator
 
 - URL: https://arxiv.org/abs/2510.24882v5
 - arXiv: 2510.24882v5, section 3, Conjecture 8, equation (13), and the
   bounded-initialization remark containing equation (14).
+
+- arXiv: 2510.24882v5, section 2, printed pp. 3–4, Conjecture 2, equation (5),
+  and the example at p=5, m=10.

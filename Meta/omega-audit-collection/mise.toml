@@ -1,0 +1,33 @@
+# Source d9d9218ed1d68cbf06f945cfbf47e44844546a3e
+[tools."http:trureturing-omega-audit-profile"]
+version = "0.1.0-alpha.23"
+bin = "trureturing-omega-audit-profile"
+
+[tools."http:trureturing-omega-audit-profile".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.23/trureturing-omega-audit-profile-linux-aarch64"
+checksum = "sha256:05160d49252dc42374867fd2f1f47af9caa1b2627e59dd873cd33b290bbf2997"
+
+[tools."http:trureturing-omega-audit-profile".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.23/trureturing-omega-audit-profile-linux-x86_64"
+checksum = "sha256:3ea9d986481138eca494cbd8619772ed0c00d3d2d7c08b85cad49931629d237a"
+
+[tools."http:trureturing-omega-audit-profile".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.23/trureturing-omega-audit-profile-macos-aarch64"
+checksum = "sha256:d78021cd1876d71994cc288a0893a2461d6dddc5c5f9d99b945d83b8fa8bfc0b"
+
+# Source 9f6ddd4aefd9a10a3b0a29ae49d4665761bac181
+[tools."http:chrono-cache"]
+version = "0.1.11-alpha.6"
+bin = "chrono-cache"
+
+[tools."http:chrono-cache".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.6/chrono-cache-linux-aarch64"
+checksum = "sha256:20b618e1e965681faf478868c9c8c8a5f0acf0a1c39333be458528c197134cbb"
+
+[tools."http:chrono-cache".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.6/chrono-cache-linux-x86_64"
+checksum = "sha256:1657c180f71cebd2faa1968f5414bc5deeb4efce7cc5fbeaab51a16c2cb5aa37"
+
+[tools."http:chrono-cache".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.6/chrono-cache-macos-aarch64"
+checksum = "sha256:39faf2fec80331636fd6994ddb24c9657cd41aa3285222595fa6ea81bbf8f0ef"

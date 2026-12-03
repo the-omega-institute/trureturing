@@ -24,7 +24,7 @@ The exact normalization actualPhi(v)=C*v*exp(E1(v)) retains E1(v)=integral over 
 
 For v>=1, E1(v)<=exp(-v)/v<=exp(-v). The strict exponential tangent inequality therefore gives exp(E1(v))*(1-exp(-v))<1. The full far kernel is strictly negative and its absolute value is bounded by 2*C*exp(1)*exp(-v). This pays the complete infinite tail's absolute integrability and strict negative integral.
 
-The literal Phi, rate and finite Ein binding retain the attribution to PrimorialGlobalLaplaceEnvelope; rate differentiation and curvature retain the attribution to PrimePrefixPhiCurvature and its original supplier PrimorialFirstOrderConcentrationCounterexample. The log-exponential integrability and Gamma integral retain the attribution to Mertens.Gamma. The original A estimate is the repository derivation in actual-prefix theory section 444.1. The full Robin pairing and RH remain separate mathematical obligations.
+The literal Phi, rate and finite Ein binding retain the attribution to PrimorialGlobalLaplaceEnvelope; rate differentiation and curvature retain the attribution to PrimePrefixPhiCurvature and its original supplier PrimorialFirstOrderConcentrationCounterexample. The log-exponential integrability and Gamma integral retain the attribution to Mertens.Gamma. The original A estimate is the repository derivation in actual-prefix theory section 444.1. This estimate leaves the full Robin pairing to be proved on the prime-prefix route. The repository proves RH independently in D5/S3/Zeros/GRH.
 
 ## References
 

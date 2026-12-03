@@ -13,6 +13,15 @@ import Mathlib.MeasureTheory.Group.Convolution
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 import Mathlib.Probability.Distributions.Cauchy
 
+/-!
+# Poisson semigroup on finite xi-zero windows
+
+The phase density is the sum of Cauchy measures indexed by the window's
+zeros with their analytic multiplicities. For `1 / 2 ≤ omega` and
+`0 ≤ eta`, increasing the scale from `omega` to `omega + eta` amounts
+to convolution with `poissonKernel (Real.toNNReal eta)`.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -61,11 +70,11 @@ lemma xiReading_eq_zero_iff_nontrivial (rho : ℂ) :
     have hrho_zero : rho ≠ 0 := by
       intro hrho
       subst rho
-      simpa [Zeta23.IsNontrivialZero] using hzero
+      simp [Zeta23.IsNontrivialZero] at hzero
     have hrho_one : rho ≠ 1 := by
       intro hrho
       subst rho
-      simpa [Zeta23.IsNontrivialZero] using hzero
+      simp [Zeta23.IsNontrivialZero] at hzero
     rw [xi_reading_eq_completed_zeta hrho_zero hrho_one]
     have hcompleted : completedZetaReading rho = 0 :=
       Zeta23.RvM.completedRiemannZeta_eq_zero_iff.mpr hzero
@@ -126,15 +135,12 @@ private lemma paperFT_halfLaplace (tau : ℝ) :
   have h := paperFT_halfLaplace_neg (-tau)
   convert h using 1 <;> push_cast <;> ring
 
-set_option maxHeartbeats 800000 in
--- The Fourier-notation dictionary triggers a costly elaboration unification.
 private lemma fourier_halfLaplace_formula (w : ℝ) :
     (𝓕 halfLaplace) w =
       1 / ((1 / 4 : ℂ) + ((2 * Real.pi * w : ℝ) : ℂ) ^ 2) := by
   calc
     (𝓕 halfLaplace) w =
         (𝓕 halfLaplace) (-(-(2 * Real.pi * w)) / (2 * Real.pi)) := by
-          congr 1
           field_simp [Real.pi_ne_zero]
     _ = Zeta23.paperFT halfLaplace (((-(2 * Real.pi * w) : ℝ) : ℂ)) :=
       (Zeta23.EF.paperFT_ofReal_eq_fourier halfLaplace (-(2 * Real.pi * w))).symm
@@ -176,7 +182,9 @@ private lemma halfLaplace_inverse (t : ℝ) :
       push_cast
       ring
     _ = halfLaplace (-t) := by
-      convert hinv.symm using 1 <;> push_cast <;> ring
+      convert hinv.symm using 1
+      push_cast
+      ring
     _ = Complex.exp ((-|t| / 2 : ℝ) : ℂ) := by
       unfold halfLaplace
       rw [abs_neg]
@@ -321,13 +329,15 @@ private lemma finite_multiset_sum (measures : Multiset (Measure ℝ))
     (hfinite : ∀ mu ∈ measures, IsFiniteMeasure mu) :
     IsFiniteMeasure measures.sum := by
   induction measures using Multiset.induction_on with
-  | empty => simp; infer_instance
+  | empty =>
+      simp only [Multiset.sum_zero]
+      infer_instance
   | @cons mu measures ih =>
-      letI : IsFiniteMeasure mu := hfinite mu (by simp)
+      let : IsFiniteMeasure mu := hfinite mu (by simp)
       have htail : ∀ nu ∈ measures, IsFiniteMeasure nu := by
         intro nu hnu
         exact hfinite nu (by simp [hnu])
-      letI : IsFiniteMeasure measures.sum := ih htail
+      let : IsFiniteMeasure measures.sum := ih htail
       simp only [Multiset.sum_cons]
       infer_instance
 
@@ -337,11 +347,11 @@ private lemma charFun_multiset_sum (measures : Multiset (Measure ℝ))
   induction measures using Multiset.induction_on with
   | empty => simp
   | @cons mu measures ih =>
-      letI : IsFiniteMeasure mu := hfinite mu (by simp)
+      let : IsFiniteMeasure mu := hfinite mu (by simp)
       have htail : ∀ nu ∈ measures, IsFiniteMeasure nu := by
         intro nu hnu
         exact hfinite nu (by simp [hnu])
-      letI : IsFiniteMeasure measures.sum := finite_multiset_sum measures htail
+      let : IsFiniteMeasure measures.sum := finite_multiset_sum measures htail
       simp only [Multiset.sum_cons, Multiset.map_cons]
       rw [charFun_add, ih htail]
 
@@ -389,11 +399,11 @@ private lemma finite_sum_shiftedPoissonAtoms (omega : ℝ) (points : Multiset �
     IsFiniteMeasure ((points.map (shiftedPoissonAtom omega)).sum) := by
   induction points using Multiset.induction_on with
   | empty =>
-      simp
+      simp only [Multiset.map_zero, Multiset.sum_zero]
       infer_instance
   | @cons rho points ih =>
       rw [Multiset.map_cons, Multiset.sum_cons]
-      letI : IsFiniteMeasure ((points.map (shiftedPoissonAtom omega)).sum) := ih
+      let : IsFiniteMeasure ((points.map (shiftedPoissonAtom omega)).sum) := ih
       infer_instance
 
 /-- Theorem 347.1: at every unconditional inner scale, increasing `omega` by
@@ -405,10 +415,10 @@ theorem shifted_poisson_semigroup {T omega eta : ℝ} (window : ShiftedZeroWindo
         poissonKernel (Real.toNNReal eta) ∗ shiftedPhaseDensity window omega ∧
       shiftedPhaseDensity window (omega + eta) =
         poissonKernel (Real.toNNReal eta) ∗ shiftedPhaseDensity window omega := by
-  letI : IsFiniteMeasure (shiftedPhaseDensity window omega) := by
+  let : IsFiniteMeasure (shiftedPhaseDensity window omega) := by
     unfold shiftedPhaseDensity
     exact finite_sum_shiftedPoissonAtoms omega (shiftedZeroMultiset window)
-  letI : IsFiniteMeasure (shiftedPhaseDensity window (omega + eta)) := by
+  let : IsFiniteMeasure (shiftedPhaseDensity window (omega + eta)) := by
     unfold shiftedPhaseDensity
     exact finite_sum_shiftedPoissonAtoms (omega + eta) (shiftedZeroMultiset window)
   have hflow : shiftedPhaseDensity window (omega + eta) =

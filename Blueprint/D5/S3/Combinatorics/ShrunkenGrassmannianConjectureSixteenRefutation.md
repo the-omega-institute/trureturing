@@ -58,9 +58,11 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/ShrunkenGrassmannianConjectureSixteenRefutation.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/chervov-2026-cayleypy4-conjecture-sixteen-refutation` (refuted) by `D5/S3/Combinatorics/ShrunkenGrassmannianConjectureSixteenRefutation.result`.
+*Resolves.* `Problems/chervov-2026-cayleypy4-conjecture-sixteen-refutation` (refuted) by `D5/S3/Combinatorics/ShrunkenGrassmannianConjectureSixteenRefutation.result` and `D5/S3/Combinatorics/ShrunkenGrassmannian/FiveCycleRefutation.result`.
 
 <!-- scribe-open-problem-resolution-v1 {"problem_slug":"chervov-2026-cayleypy4-conjecture-sixteen-refutation","declaration_gid":"D5/S3/Combinatorics/ShrunkenGrassmannianConjectureSixteenRefutation.result","resolution_kind":"refuted"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chervov-2026-cayleypy4-conjecture-sixteen-refutation","declaration_gid":"D5/S3/Combinatorics/ShrunkenGrassmannian/FiveCycleRefutation.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 

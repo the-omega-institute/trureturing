@@ -357,6 +357,15 @@ files and checkout metadata. The failure receipt includes any saved ignored-file
 Other ignored files keep the checkout in place. Both commands accept
 `WORKTREE_CLEANUP=legacy` to run the previous forced-removal implementation.
 
+Install or refresh this clone's worker with `make -C tools worktree-maintenance-install`.
+The release supplies macOS arm64 and Linux x86-64 workers. The installer
+verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
+`worktree-maintenance-notify` queues a request, `worktree-maintenance-status`
+shows the installed provider and last result, and `worktree-maintenance-run`
+runs one sweep. To restore the previous worker use
+`make -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
+Remove the service with `make -C tools worktree-maintenance-uninstall`.
+
 To reuse this worktree for the next independent task, finish delivery of the
 previous change and confirm the tree is clean, with no undelivered commits or
 unfinished Git operations. If the tree is compatible, fetch upstream `dev` again

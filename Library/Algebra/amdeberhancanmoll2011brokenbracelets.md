@@ -13,13 +13,15 @@ triage: anchor
 
 # Broken Bracelets, Molien Series, Paraffin Wax, and an Elliptic Curve of Conductor 48
 
-## Verified locators
+## Verified locator
 
 The author-hosted manuscript dated 10 October 2010 gives the same question as Problem 3.4 on printed p. 10. ArXiv v1 was submitted on 23 June 2011. The journal citation is *SIAM Journal on Discrete Mathematics* **25**(4) (2011), 1843–1859, published online on 20 December 2011. The numbered problem is cited to the inspected preprints. Access to the SIAM full text returned HTTP 403, leaving retention, numbering and wording in the journal version unverified. [2010 manuscript, p. 10](https://www.math.tulane.edu/~vhm/papers_html/par.pdf#page=10) · [arXiv version history](https://arxiv.org/abs/1106.4693v1) · [Journal record](https://doi.org/10.1137/110819925) · [Crossref](https://api.crossref.org/works/10.1137/110819925)
 
 The pinned arXiv v1 PDF has SHA-256 `5d9b2c28aaa97ae22a57e7821ab345da9a4eba385c78c1a258d6859c638986d5`. Equation (3.2) on p. 10 gives $2N_t(Y)=(1+Y)^t+(1+Y^2)^{\lfloor t/2\rfloor}(1+Y)^{t\bmod 2}$. Example 3.1 gives $N_1=1+Y$ and $N_2=1+Y+Y^2$. Corollary 3.2 gives odd-multiple divisibility. Problem 3.3 asks, “Prove that $N_{2^j}(y)$ is irreducible.” The statement leaves the base ring and lower endpoint implicit. The dossier takes $\mathbb Q[Y]$ and all integers $j\ge0$. The two numerator terms are monic of degree $t$ and equal modulo $2$, so Gauss’s lemma gives the corresponding result in $\mathbb Z[Y]$. [Equation (3.2)](https://arxiv.org/pdf/1106.4693v1#page=10) · [Example, corollary and question](https://arxiv.org/pdf/1106.4693v1#page=11)
 
 These are the row polynomials of Losanitsch’s triangle. Binary words of length $t$ counted by weight contribute $(1+Y)^t$. Under reversal the fixed words contribute $(1+Y^2)^{\lfloor t/2\rfloor}(1+Y)^{t\bmod 2}$ because each reflected pair has weight zero or two and the middle position, if present, has weight zero or one. Averaging counts each reversal orbit once. Cigler records the even and odd rows in §3.2, equation (3.6). [Cigler, p. 9](https://arxiv.org/pdf/1711.03340#page=9) · [OEIS A034851](https://oeis.org/A034851) · [Losanitsch (1897)](https://doi.org/10.1002/cber.189703002144)
+
+Problem 3.6 on printed pp. 11–12 of arXiv v1 asks whether the coefficient rows of Equation (3.2) are infinitely log-concave under $L(a)_i=a_i^2-a_{i-1}a_{i+1}$. It requires nonnegative coefficients at every iteration, including iteration zero. Example 3.1 gives the row $(1,1,1)$ at $t=2$, which has a negative middle entry on the second iteration. The positive-index classification has fixed rows at $t=1,3$ and a second-iteration obstruction at index 1 for every other row. [Problem 3.6](https://arxiv.org/pdf/1106.4693v1#page=11) · [Preregistration #38018](https://github.com/the-omega-institute/trureturing/issues/38018) · [Proof dossier](../../Problems/amdeberhan-can-moll-2011-problem-3-6.md)
 
 ## Proof and attribution
 

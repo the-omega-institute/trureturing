@@ -39,7 +39,7 @@ geometric_input: proof_shape: bind-only; escape_witness: none; consumers: D5.S1.
 The claim inlines the source exponential input; the proof uses
 HannaDiagonalGhostPowerIntegrality.logarithmicInput through logSum_constants.
 The formal exponential is PowerSeries.subst, without a forwarding definition.
-The proof reuses the frozen private Dold suppliers through open private.
+The proof uses the local integrality criterion and combines its conclusions over all primes.
 claim_of_preservation carries the integral-iterate and coefficient-agreement induction.
 This is consumed bind-only reasoning: the frozen integer instance of
 PowerSeriesNormalizedContraction.exists_unique_fixed already supplies the
@@ -65,9 +65,9 @@ set_option autoImplicit false
 namespace D5.S1.Recurrence.Algebraic.HannaSelfSubstitutionIntegrality
 
 open PowerSeries
-open private integral_of_local expSeries_constant local_exp_of_log_difference
-  local_int_div_nat IsRIntegralRat.sum
-  from D5.S1.Recurrence.Algebraic.DoldExponentialIntegrality
+open private integral_of_local from D5.S1.Recurrence.Algebraic.DoldExponentialIntegrality
+open D5.S1.Recurrence.Algebraic.DoldExponentialIntegrality
+  (expSeries_constant local_exp_of_log_difference local_int_div_nat IsRIntegralRat.sum)
 open D5.S1.Recurrence.Algebraic.HannaLogarithmicPowerClosure (IntegralSeries)
 open D5.S1.Recurrence.Invariants.UnitReversionSquareParity
 open D5.S1.Recurrence.Invariants.PowerSeriesNormalizedContraction

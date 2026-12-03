@@ -13,6 +13,18 @@ internal sealed class SparsePrimeLocalizationDocument : IScribeDocumentDefinitio
         H("Dyadic localization of the Weil prime term"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("positive-integer-logarithmic-separation"),
+                DeclarationHandle.Create(Prefix + "log_nat_step_lower"),
+                H("An explicit logarithmic gap"),
+                StatementSource.FromAuthor(LogStepStatement()),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For positive integers a<b, log b-log a is at least 1/(a+1). "
+                        + "Apply log x≥1-1/x at x=(a+1)/a, then use monotonicity of log. "
+                        + "This separates unequal integer logarithms when a correlation "
+                        + "peak is confined to a sufficiently narrow interval."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("five-logarithmic-source-cells"),
                 DeclarationHandle.Create(Prefix + "fiveClusterSupport"),
                 H("Five source cells"),
@@ -45,6 +57,18 @@ internal sealed class SparsePrimeLocalizationDocument : IScribeDocumentDefinitio
                             + "The identity alone does not assert positivity of the Weil form."))),
                 DescribeRole.Theorem)),
         []));
+
+    private static Formula LogStepStatement()
+    {
+        Formula a = F.Id("a"), b = F.Id("b");
+        Formula positive = new Formula.Relation(D(0), FormulaRelationOperator.LessThan, a);
+        Formula ordered = new Formula.Relation(a, FormulaRelationOperator.LessThan, b);
+        Formula gap = new Formula.Relation(new Formula.Fraction(D(1), Add(a, D(1))),
+            FormulaRelationOperator.LessThanOrEqual, Subtract(Call("log", b), Call("log", a)));
+        return Disp(new Formula.BindMany(FormulaQuantifier.ForAll,
+            [Bound("a", F.Id("Nat")), Bound("b", F.Id("Nat"))],
+            Seq(Open, positive, Sp, Land, Sp, ordered, Close, Sp, Rightarrow, Sp, gap)));
+    }
 
     private static Formula SupportStatement()
     {

@@ -39,25 +39,6 @@ theorem standardVertices_affineIndependent :
   · simpa using h2
   · simpa using h3
 
-private lemma prefix_coordinate
-    (π : Equiv.Perm (Fin 4)) (i : Fin 4) (hπ : π 0 = i) (k : Fin 4) :
-    (barycenter standardVertices (prefixFace π k)) i =
-      (((k.val + 1 : ℕ) : ℝ)⁻¹) := by
-  have hne : ∀ {a b : Fin 4}, a ≠ b → π a ≠ π b := by
-    intro a b hab h
-    exact hab (π.injective h)
-  have hi1 : i ≠ π 1 := by
-    rw [← hπ]
-    exact hne (by decide)
-  have hi2 : i ≠ π 2 := by
-    rw [← hπ]
-    exact hne (by decide)
-  have hi3 : i ≠ π 3 := by
-    rw [← hπ]
-    exact hne (by decide)
-  rw [prefix_barycenters]
-  fin_cases k <;> simp [standardVertices, hπ, hi1, hi2, hi3]
-
 private lemma prefix_coordinate_perm
     (π : Equiv.Perm (Fin 4)) (k l : Fin 4) :
     (barycenter standardVertices (prefixFace π k)) (π l) =
@@ -68,7 +49,15 @@ private lemma prefix_coordinate_perm
   rw [prefix_barycenters]
   fin_cases k <;> fin_cases l <;> simp [standardVertices, hne]
 
-private lemma parent_flag_affineIndependent (π : Equiv.Perm (Fin 4)) :
+/-- The coordinate at the initial vertex of a prefix face. -/
+lemma prefix_coordinate
+    (π : Equiv.Perm (Fin 4)) (i : Fin 4) (hπ : π 0 = i) (k : Fin 4) :
+    (barycenter standardVertices (prefixFace π k)) i =
+      (((k.val + 1 : ℕ) : ℝ)⁻¹) := by
+  simpa [hπ] using prefix_coordinate_perm π k 0
+
+/-- The barycenters of the four prefix faces form an affine independent flag. -/
+lemma parent_flag_affineIndependent (π : Equiv.Perm (Fin 4)) :
     AffineIndependent ℝ
       (fun k => barycenter standardVertices (prefixFace π k)) := by
   rw [affineIndependent_iff_eq_of_fintype_affineCombination_eq]
