@@ -363,3 +363,8 @@ In the globally support-minimal all-nonzero-apex regime, every serving exterior 
 
 For the two-per-column regime, an isolated singleton source patch cannot have its three choices contained in another apex's row. The rational top-dimensional trimming lemma proves the support drop for that transfer and also handles connected traces with two shared choices. As a consequence, all five-singleton isolated patterns are excluded by complementary binary words, including the repeated-word case. The unrestricted degree-five and lower-branching cases remain open.
 [Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7388200683)
+
+## Exclusion of the zero-opposite-base-edge configuration
+
+Every serving exterior vertex of the all-nonzero degree-five normal form has an existing opposite-base edge with nonzero period. The earlier forced exceptional pattern with two unused column labels is impossible. Actual boundary cancellation at each ordinary apex gives a complete list of return paths between the common columns. Maximal-triangle indicators and the complementary restriction inequality handle all cases except a common-spoke configuration. In that configuration the supported chain separates into cycles on proper subsets of the fourteen labels, contradicting the one-dimensional top homology and the general triple-product vertex bound. The result covers missing and zero opposite-base edges, and missing ordinary column edges.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7389100575)

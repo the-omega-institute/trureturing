@@ -118,6 +118,13 @@ jobs:
           ref: ${{ needs.pin.outputs.producer }}
           path: truth-tools
           persist-credentials: false
+      - name: Set up mise for the source workspace pins
+        if: steps.reports.outputs.existing == '' && hashFiles('.config/mise/conf.d/reg-workspace.toml') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
       - name: Install the tools pinned by the source
         if: steps.reports.outputs.existing == ''
         run: make install-tools
