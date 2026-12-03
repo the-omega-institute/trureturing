@@ -13,25 +13,27 @@ internal sealed class DisjointMaximalArcsDocument : IScribeDocumentDefinition
                 DescribeId.Create("disjointmaximalarcs-conjecture45"),
                 DeclarationHandle.Create("D5/S3/Geometry/FiniteGeometry/HegerNagy/DisjointMaximalArcs.conjecture45"),
                 H("Two disjoint maximal arcs in every even order"),
-                StatementSource.FromAuthor(Disp(Statement())),
+                StatementSource.FromAuthor(Disp(
+                    Seq(Forall, Sp, V("F"), InMacro, Sp, Named("FiniteFields"), Comma, Sp,
+                    Parenthesized(Seq(App(Named("Even"), App(Named("natCard"), V("F"))), Sp, Land, Sp, D(1,
+                    6), Le, Sp, App(Named("natCard"), V("F")))), Sp, Rightarrow, Sp, Parenthesized(Seq(Exists,
+                    Sp, V("A"), Comma, Sp, V("B"), Subseteq, Sp, App(V("PG"), D(2), App(Named("natCard"),
+                    V("F"))), Comma, Sp, App(Named("ncard"), V("A")), Eq, D(3), Cdot, Sp,
+                    App(Named("natCard"), V("F")), Plus, D(4), Sp, Land, Sp, App(Named("ncard"), V("B")), Eq,
+                    D(3), Cdot, Sp, App(Named("natCard"), V("F")), Plus, D(4), Sp, Land, Sp,
+                    App(Named("Disjoint"), V("A"), V("B")), Sp, Land, Sp, Parenthesized(Seq(Forall, Sp,
+                    V("L"), InMacro, Sp, App(Named("Subspaces"), V("F"), Seq(V("F"), Caret, Grp(D(3)))),
+                    Comma, Sp, App(Named("finrank"), V("F"), V("L")), Eq, D(2), Sp, Rightarrow, Sp,
+                    Parenthesized(Seq(App(Named("ncard"), App(Named("inter"), V("A"), App(V("PG"), V("F"),
+                    V("L")))), InMacro, Sp, OpenBrace, D(0), Comma, Sp, D(4), CloseBrace, Sp, Land, Sp,
+                    App(Named("ncard"), App(Named("inter"), V("B"), App(V("PG"), V("F"), V("L")))), InMacro,
+                    Sp, OpenBrace, D(0), Comma, Sp, D(4), CloseBrace))))))))),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/LinearAlgebra/hegernagy2025avoidingsecants")),
-                Blocks(Paragraph(Text("Write the field order as 2^m. At m=4 a projectivity separates two copies of a 52-point arc. For 5≤m≤15 use the checked binary translation data. For m≥16 the character-sum estimate supplies translation data uniformly. Each arc has 3q+4 points and meets every line in zero or four points."))),
+                Blocks(Paragraph(Text("For q equal to the natural cardinality of the finite field F, PG(2,q) is the Desarguesian plane of one-dimensional F-subspaces of F³. For each rank-two F-subspace L, PG(F,L) is the set of points contained in L. ncard is ordinary finite cardinality here. At order 16 a projectivity separates two 52-point arcs. Héger and Nagy credit the order-16 existence result to Hamilton, Stoichev and Tonchev. The proof uses checked binary translation data for exponents 5 through 15 and the uniform character-sum estimate for exponents at least 16."))),
                 DescribeRole.Theorem))));
 
-    private static Formula Named(string name) => Seq(Operatorname, Grp(FormulaDsl.Id(name)));
-    private static Formula App(Formula f, params Formula[] args) => new Formula.Apply(f, [.. args]);
-    private static Formula Statement()
-    {
-        Formula f = FormulaDsl.Id("F");
-        Formula q = FormulaDsl.Id("q");
-        Formula a = FormulaDsl.Id("A");
-        Formula b = FormulaDsl.Id("B");
-        Formula plane = App(Named("PG"), D(2), f);
-        Formula isArc(Formula s) => App(Named("MaximalFourArc"), s);
-        return Seq(Forall, Sp, f, Sp, InMacro, Sp, Named("FiniteFields"), Comma, Sp,
-            q, Sp, Eq, Sp, Bar, f, Bar, Sp, Land, Sp, App(Named("Even"), q),
-            Sp, Land, Sp, q, Sp, Ge, Sp, D(1, 6), Sp, Rightarrow, Sp, Exists, Sp, a, Comma, b,
-            Sp, Subseteq, Sp, plane, Comma, Sp, isArc(a), Sp, Land, Sp, isArc(b),
-            Sp, Land, Sp, App(Named("Disjoint"), a, b));
-    }
+    private static Formula V(string name) => FormulaDsl.Id(name);
+    private static Formula Named(string name) => Seq(Operatorname, Grp(V(name)));
+    private static Formula App(Formula function, params Formula[] arguments) => new Formula.Apply(function, [.. arguments]);
+    private static Formula Parenthesized(Formula body) => Seq(Open, body, Close);
 }

@@ -6,11 +6,8 @@
    utility: kind=checker; basis=consumer=D5/S3/Geometry/FiniteGeometry/HegerNagy/DisjointMaximalArcs.conjecture45; instance=D5/S3/Geometry/FiniteGeometry/HegerNagy/BinaryCertificates.checkPair5
    digest: Decode finite-field certificates for the exceptional orders. -/
 
-import Init.Data.Nat.Bitwise
 import Mathlib.FieldTheory.Finite.Extension
 import Mathlib.FieldTheory.Finite.Trace
-import Mathlib.RingTheory.Polynomial.UniqueFactorization
-import Mathlib.Tactic.Ring
 
 section GapCertificates
 

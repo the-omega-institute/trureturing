@@ -7,7 +7,6 @@
    digest: Find disjoint translated norm arcs over large finite fields. -/
 
 import D5.S3.Geometry.FiniteGeometry.HegerNagy.CharacterSums
-import Mathlib.Tactic.Ring
 
 section CertificateReduction
 

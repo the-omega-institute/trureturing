@@ -7,11 +7,7 @@
    digest: Norm fibers and line intersections for projective arcs. -/
 
 import Mathlib.FieldTheory.Finite.Trace
-import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Projectivization.Basic
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 section ArtinSchreier
 

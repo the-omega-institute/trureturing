@@ -6,21 +6,8 @@
    utility: none
    digest: Bound characteristic-two character sums by their second moment. -/
 
-import Mathlib.Algebra.Algebra.ZMod
-import Mathlib.Algebra.Group.AddChar
-import Mathlib.Algebra.GroupWithZero.Units.Equiv
-import Mathlib.Algebra.GroupWithZero.Units.Fintype
-import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.FieldTheory.Finite.Trace
-import Mathlib.GroupTheory.Index
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 section TraceQuotient
 
@@ -292,7 +279,7 @@ private def artinSchreier : F →+ F where
     have h : (2 : F) = 0 := CharP.cast_eq_zero F 2
     linear_combination x * y * h
 
-@[simp] theorem artinSchreier_apply (x : F) : artinSchreier x = x ^ 2 + x := rfl
+@[simp] private theorem artinSchreier_apply (x : F) : artinSchreier x = x ^ 2 + x := rfl
 
 private theorem artinSchreier_eq_zero_iff (x : F) : artinSchreier x = 0 ↔ x = 0 ∨ x = 1 := by
   have h : artinSchreier x = x * (x + 1) := by simp [pow_two, mul_add]

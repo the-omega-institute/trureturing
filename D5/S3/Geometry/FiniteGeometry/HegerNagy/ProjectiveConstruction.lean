@@ -9,7 +9,6 @@
 import D5.S3.Geometry.FiniteGeometry.HegerNagy.NormIncidence
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.LinearAlgebra.Projectivization.Subspace
-import Mathlib.RingTheory.AdjoinRoot
 
 section ProjectiveEndpoint
 
