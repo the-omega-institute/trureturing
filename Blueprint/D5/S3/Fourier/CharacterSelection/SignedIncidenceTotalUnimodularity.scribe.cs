@@ -9,7 +9,7 @@ internal sealed class SignedIncidenceTotalUnimodularityDocument : IScribeDocumen
     private const string Prefix =
         "D5/S3/Fourier/CharacterSelection/SignedIncidenceTotalUnimodularity.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/vondrak2017totalunimodularity");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/vondrak2017totalunimodularity");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Integer signed endpoint boundaries are totally unimodular for arbitrary parallel directed edges and loops.",
