@@ -152,11 +152,7 @@ filemap-conform:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check filemap-conform $(if $(value FILEMAP_SCOPE),--scope "$$QUERY_SCOPE") --producer-write-set "$$QUERY_PRODUCER"
 else
 filemap-conform: | $(if $(wildcard Meta/tools-release.json),install-tools)
-ifneq ($(value FILEMAP_SCOPE),)
-	@$(show_tool_make) $(MAKE) -C tools filemap-conform
-else
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check http:chrono-ci http:trureturing-scribe-filemap -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check filemap-conform
-endif
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check http:chrono-ci http:trureturing-scribe-filemap -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check filemap-conform $(if $(value FILEMAP_SCOPE),--scope "$$QUERY_SCOPE")
 endif
 
 scribe-release:
