@@ -375,7 +375,8 @@ private theorem singular_deficit_bound (B T : Finset ℝ) (k : ℕ) {a z L : ℝ
     (fun x hx => (hdiff x hx).differentiableAt)
     (fun x hx => by rw [(hdiff x hx).deriv, Real.norm_eq_abs]; exact hfirst x hx)
     ⟨le_rfl, hza.le⟩ ⟨hza.le, le_rfl⟩
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, hz, zero_div, sub_zero, abs_of_pos (sub_pos.mpr hza)] at hb
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, hz, zero_div, sub_zero,
+    abs_of_pos (sub_pos.mpr hza)] at hb
   linarith only [hmain, (abs_le.mp hb).1]
 
 private theorem uniform_tangent (B : Finset ℝ) (k : ℕ) {z : ℝ}
@@ -437,7 +438,8 @@ private theorem indexed_coeff (F : ℝ → ℝ) {n : ℕ} (v : Fin (n + 1) → �
     simpa only [Finset.card_univ, Fintype.card_fin, ← hcard] using
       Lagrange.degree_interpolate_lt F (s := Finset.univ.image v) Function.injective_id.injOn
   have he (i : Fin (n + 1)) : p.eval (v i) = F (v i) :=
-    Lagrange.eval_interpolate_at_node F Function.injective_id.injOn (Finset.mem_image_of_mem v (by simp))
+    Lagrange.eval_interpolate_at_node F Function.injective_id.injOn
+      (Finset.mem_image_of_mem v (by simp))
   simpa only [Finset.card_univ, Fintype.card_fin, Nat.add_sub_cancel, he] using
     Lagrange.coeff_eq_sum (s := Finset.univ) (v := v) hv.injOn hp
 
@@ -455,7 +457,8 @@ private theorem continuous_grid_coeff (B : Finset ℝ) (k : ℕ) {a l u : ℝ}
   have hiv (scale : ℝ) (hscale : scale ∈ Icc l u) : Function.Injective (v scale) :=
     Fin.cons_injective_of_injective (by rintro ⟨i, hi⟩; exact ((ht scale hscale).2 i).2.ne hi)
       (ht scale hscale).1.injective
-  have hdom (scale : ℝ) (hscale : scale ∈ Icc l u) (i : Fin (k + 1)) : v scale i ∈ Ioc (0 : ℝ) a := by
+  have hdom (scale : ℝ) (hscale : scale ∈ Icc l u) (i : Fin (k + 1)) :
+      v scale i ∈ Ioc (0 : ℝ) a := by
     induction i using Fin.cases with
     | zero => exact ⟨ha.1, le_rfl⟩
     | succ i => exact ⟨((ht scale hscale).2 i).1, ((ht scale hscale).2 i).2.le⟩
@@ -476,8 +479,11 @@ private theorem continuous_grid_coeff (B : Finset ℝ) (k : ℕ) {a l u : ℝ}
       (∏ j ∈ Finset.univ.erase i, (v scale i - v scale j)) ≠ 0 :=
     Finset.prod_ne_zero_iff.mpr fun j hj =>
       sub_ne_zero.mpr ((hiv scale hscale).ne (Finset.ne_of_mem_erase hj).symm)
-  refine (continuousOn_finsetSum _ fun i _ => (hs i).div (den i).continuousOn (hd i)).congr ?_
+  refine (continuousOn_finsetSum Finset.univ
+    fun i _ => (hs i).div (den i).continuousOn (hd i)).congr ?_
   intro scale hscale
+  change _ = ∑ i, residual B (v scale i) /
+    ∏ j ∈ Finset.univ.erase i, (v scale i - v scale j)
   rw [← indexed_coeff (residual B) (v scale) (hiv scale hscale), himage]
   apply coefficient_on_lower B _ hB
   · simp [Finset.card_image_of_injective _ (ht scale hscale).1.injective]
@@ -530,7 +536,8 @@ private theorem singular_on_ray (B : Finset ℝ) (k : ℕ) {z ρ M : ℝ}
         let a := z + h
         let t := fun i => a - scale * h * w i
         a ∈ Ioo z 1 ∧ (∀ b ∈ B, a < b) ∧ StrictMono t ∧ (∀ i, t i ∈ Ioo (0 : ℝ) a) ∧
-          (Lagrange.interpolate (B ∪ insert a (Finset.univ.image t)) id kernel).coeff (B.card + k) = 0 := by
+          (Lagrange.interpolate (B ∪ insert a (Finset.univ.image t)) id kernel).coeff
+            (B.card + k) = 0 := by
   let N := (k : ℝ) + 1
   let R := 1 + 2 * N
   let c := iteratedDeriv (k + 1) (residual B) z / (k.factorial : ℝ) / N
@@ -577,7 +584,8 @@ private theorem singular_on_ray (B : Finset ℝ) (k : ℕ) {z ρ M : ℝ}
     dsimp [t, a, R]
     nlinarith only [h₁, h₂, mul_pos hN hh, hh]
   have htfree (scale : ℝ) (hscale : scale ∈ Icc (1 / 2 : ℝ) (3 / 2)) (i : Fin k) :
-      t scale i ∈ Ioo (0 : ℝ) a := ⟨(hdom _ (hsubset (htI scale hscale i))).1.1, htLt scale hscale i⟩
+      t scale i ∈ Ioo (0 : ℝ) a :=
+    ⟨(hdom _ (hsubset (htI scale hscale i))).1.1, htLt scale hscale i⟩
   have happrox (scale : ℝ) (hscale : scale ∈ Icc (1 / 2 : ℝ) (3 / 2)) :
       |D scale - c * (N * h * (1 - scale))| ≤ E * h ^ 2 := by
     have hcard : (T scale).card = k := by
@@ -600,7 +608,8 @@ private theorem singular_on_ray (B : Finset ℝ) (k : ℕ) {z ρ M : ℝ}
       show M * (R * h) ^ 2 = E * h ^ 2 by dsimp [E]; ring] at hb
   have hcont : ContinuousOn D (Icc (1 / 2 : ℝ) (3 / 2)) :=
     continuous_grid_coeff B k ha.1 (fun b hb => (ha.2 b hb).1)
-      t (fun i => by dsimp [t]; fun_prop) (fun scale hscale => ⟨hmono scale hscale, htfree scale hscale⟩)
+      t (fun i => by dsimp [t]; fun_prop)
+      (fun scale hscale => ⟨hmono scale hscale, htfree scale hscale⟩)
   have hab : (1 / 2 : ℝ) ≤ 3 / 2 := by norm_num
   have herr := mul_lt_mul_of_pos_right herror hh
   have hl : D (1 / 2) < 0 := by
@@ -609,8 +618,8 @@ private theorem singular_on_ray (B : Finset ℝ) (k : ℕ) {z ρ M : ℝ}
   have hu : 0 < D (3 / 2) := by
     have he := (abs_le.mp (happrox (3 / 2) (right_mem_Icc.mpr hab))).1
     nlinarith only [he, herr, mul_pos (mul_pos hcneg hN) hh]
-  obtain ⟨scale, hscale, hD⟩ := intermediate_value_Icc hab hcont (show 0 ∈ Icc (D (1 / 2)) (D (3 / 2)) from
-    ⟨hl.le, hu.le⟩)
+  have hzero : 0 ∈ Icc (D (1 / 2)) (D (3 / 2)) := ⟨hl.le, hu.le⟩
+  obtain ⟨scale, hscale, hD⟩ := intermediate_value_Icc hab hcont hzero
   exact ⟨scale, hscale, ⟨lt_add_of_pos_right _ hh, ha.1.2⟩, fun b hb => (ha.2 b hb).1,
     hmono scale hscale, htfree scale hscale, hD⟩
 
@@ -659,7 +668,8 @@ theorem singular_grid_coalescence (B : Finset ℝ) {z : ℝ} (hz : z ∈ Ioo (0 
     refine ⟨fun i j hij => le_of_tendsto_of_tendsto' (hy j) (hy i) (fun n => ?_),
       fun i => ge_of_tendsto' (hy i) (fun n => div_nonneg (sub_nonneg.mpr
         ((hgrid n).2.2.2.1 i).2.le) (hpos n).le), ?_⟩
-    · exact div_le_div_of_nonneg_right (sub_le_sub_left ((hgrid n).2.2.1.monotone hij) _) (hpos n).le
+    · exact div_le_div_of_nonneg_right
+        (sub_le_sub_left ((hgrid n).2.2.1.monotone hij) _) (hpos n).le
     · let s := fun n => ∑ i, (a n - t n i) / (a n - z)
       have hs : Tendsto s atTop (𝓝 (∑ i, y i)) := tendsto_finsetSum _ (fun i _ => hy i)
       have hsr : Tendsto s atTop (𝓝 ((k : ℝ) + 1)) := by

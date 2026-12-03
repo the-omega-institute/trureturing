@@ -14,7 +14,8 @@ internal sealed class NymanCoalescenceDocument : IScribeDocumentDefinition
                     "D5/S3/Analytic/ShiftedXiPoisson/NymanCoalescence.singular_grid_coalescence"),
                 H("Uniform tangent estimate and exact limiting shapes"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(
+                    LibraryNoteRef.Create("D5/L/Estimation/deboor2005divideddifferences")),
                 Blocks(
                     Paragraph(Text(
                         "Fix a finite upper block B of depths in (0, 1], a positive integer k "
