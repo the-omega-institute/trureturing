@@ -323,7 +323,10 @@ jobs:
       - name: Select the protected compiler shard publisher
         if: inputs.kind != 'report' && inputs.phase == 'shards'
         working-directory: compiler-upload-workflow
-        run: echo "TRURETURING_COMPILER_SHARD_STAGER=$(mise which chrono-host-release)" >> "$GITHUB_ENV"
+        run: |
+          stager=$(mise which chrono-host-release)
+          test -x "$stager"
+          printf 'TRURETURING_COMPILER_SHARD_STAGER=%s\n' "$stager" >> "$GITHUB_ENV"
       - name: Confirm the parent attempt before writing checkpoints
         if: inputs.kind != 'report'
         env:
