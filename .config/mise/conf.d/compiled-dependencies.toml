@@ -1,16 +1,16 @@
-# Source eda398eeaa2c15765f0fb6bb33b3c0c9788699cb
+# Source 7aa6017d8b5cdf48d9d69be940d43d85e2b95e91
 [tools."http:trureturing-compiled-dependencies"]
-version = "0.1.0-alpha.2.pr.17"
+version = "0.1.0-alpha.3.pr.17"
 bin = "trureturing-compiled-dependencies"
 
 [tools."http:trureturing-compiled-dependencies".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.2.pr.17/trureturing-compiled-dependencies-linux-aarch64.tar.gz"
-checksum = "sha256:6045626e1c08e5b70def1959d666a685637cbdfef587ae4d71924d22640681e2"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.3.pr.17/trureturing-compiled-dependencies-linux-aarch64.tar.gz"
+checksum = "sha256:9b73bb49bcf30c15ba975ec9557d6e9824710ee4c2637bbc86096479a01c9700"
 
 [tools."http:trureturing-compiled-dependencies".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.2.pr.17/trureturing-compiled-dependencies-linux-x86_64.tar.gz"
-checksum = "sha256:f4f2dee1cb02fb1b66045033e2f7cdb24b03724024084a04a3c11575b0442a67"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.3.pr.17/trureturing-compiled-dependencies-linux-x86_64.tar.gz"
+checksum = "sha256:bfba7f855426850533bcf48b8f0d98680b858ac37cb96cd9285b34c3570c9ebe"
 
 [tools."http:trureturing-compiled-dependencies".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.2.pr.17/trureturing-compiled-dependencies-macos-aarch64.tar.gz"
-checksum = "sha256:1ff19b0d23892bb972e53ae063ab15d260a0b19074325021583a8e8b69b151a7"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-dependencies-v0.1.0-alpha.3.pr.17/trureturing-compiled-dependencies-macos-aarch64.tar.gz"
+checksum = "sha256:54dca93b4d90eff47afdb6f831db6acc06aa307a99b36e7c618406fe9c2d6b11"

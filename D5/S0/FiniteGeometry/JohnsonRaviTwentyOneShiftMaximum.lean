@@ -32,7 +32,7 @@ private theorem attainment {n t : ℕ} (hn : 4 ≤ n) (ht : t < 3 ^ n) :
   exact ⟨A, B, hA, hB, by omega⟩
 
 /-- The rank-three bound on one cube follows from the common omitted-shift inequality. -/
-private theorem cube_upper (D C : Finset Cube) (hD : D.card = 21) :
+theorem cube_upper (D C : Finset Cube) (hD : D.card = 21) :
     shiftTripleCount D C + twentyOneDeficit (C.card : ZMod 27) ≤ 21 * C.card := by
   have hC : C.card < 28 := (C.card_le_univ.trans_eq card_cube).trans_lt (by decide)
   have hOcc := (by decide +kernel : ∀ m : Fin 28,

@@ -31,17 +31,17 @@ namespace D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget
 
 variable {n : ℕ}
 
-private def coeff (rate : Fin n → ℝ) (t x : ℝ) (j : Fin n) : ℝ :=
+@[expose] def coeff (rate : Fin n → ℝ) (t x : ℝ) (j : Fin n) : ℝ :=
   Real.log 2 / Real.sqrt 2 * Real.sinh (max 0 ((t + x) * rate j - Real.log 2))
 
-private theorem read_eq (rate p : Fin n → ℝ) (t x : ℝ) :
+theorem read_eq (rate p : Fin n → ℝ) (t x : ℝ) :
     coeff rate t x ⬝ᵥ p = finiteMean rate p x t := by
   simp only [dotProduct, coeff, finiteMean, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
   ring
 
-private theorem coeff_eq_zero {rate : Fin n → ℝ} {b x : ℝ} {i j : Fin n} (k : Fin 2)
+theorem coeff_eq_zero {rate : Fin n → ℝ} {b x : ℝ} {i j : Fin n} (k : Fin 2)
     (hb : 0 < b) (hx : |x| ≤ b) (hr : ∀ l, 0 < rate l)
     (hgap : ∀ i j, i < j → 4 * b ≤ activation rate j - activation rate i)
     (hij : i < j) : coeff rate (pairedCommand rate b (i, k)) x j = 0 := by
@@ -51,7 +51,7 @@ private theorem coeff_eq_zero {rate : Fin n → ℝ} {b x : ℝ} {i j : Fin n} (
   have ha := (le_div_iff₀ (hr j)).mp hle
   simp [coeff, max_eq_left (sub_nonpos.mpr ha)]
 
-private theorem active_arg_pos {rate : Fin n → ℝ} {b x : ℝ} {i j : Fin n} (k : Fin 2)
+theorem active_arg_pos {rate : Fin n → ℝ} {b x : ℝ} {i j : Fin n} (k : Fin 2)
     (hb : 0 < b) (hx : |x| ≤ b) (hr : ∀ l, 0 < rate l)
     (horder : StrictAnti rate) (hji : j ≤ i) :
     0 < (pairedCommand rate b (i, k) + x) * rate j - Real.log 2 :=
@@ -59,7 +59,7 @@ private theorem active_arg_pos {rate : Fin n → ℝ} {b x : ℝ} {i j : Fin n} 
     (((activation_strict hr horder).monotone hji).trans_lt
       (command_bounds hb hx (rate := rate) (i, k)).1))
 
-private theorem own_coeff_pos {rate : Fin n → ℝ} {b x : ℝ} (i : Fin n) (k : Fin 2)
+theorem own_coeff_pos {rate : Fin n → ℝ} {b x : ℝ} (i : Fin n) (k : Fin 2)
     (hb : 0 < b) (hx : |x| ≤ b) (hr : ∀ l, 0 < rate l)
     (horder : StrictAnti rate) : 0 < coeff rate (pairedCommand rate b (i, k)) x i := by
   have harg := active_arg_pos k hb hx hr horder (le_refl i)

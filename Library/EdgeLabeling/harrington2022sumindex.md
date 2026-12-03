@@ -6,7 +6,8 @@ title: Sum Index and Difference Index of Graphs
 doi: 10.1016/j.dam.2022.10.020
 url: https://arxiv.org/abs/2008.09265v2
 claim: "An injective vertex labelling gives a proper edge colouring by edge sums. The sum index is at most the exclusive sum number. Theorem 3.3 bounds the two indices on bipartite graphs."
-strata_touched: []
+strata_touched:
+  - D5/S3/Combinatorics/EdgeLabeling/HaslegraveExclusiveSums
 license: citation-only
 triage: anchor
 ---
