@@ -23,7 +23,7 @@ open scoped Matrix.Norms.Operator
 private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature ℝ (fun _ => ℝ × ℝ) (fun _ => ℝ)
 
-private def actual : Realization signature :=
+def actual : Realization signature :=
   realize signature
     (fun _ t z => Real.pi * (t ^ 3 * ‖(samplingMatrix (![z.1, z.2] : Fin 2 → ℝ) t)⁻¹‖))
     (fun e => nomatch e)
@@ -31,7 +31,7 @@ private def actual : Realization signature :=
 private def zeroReadout : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
-private def designs : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
+def designs : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
 
 private def arena : Arena where
   signature := signature
@@ -52,7 +52,7 @@ private theorem zero_rejected : ¬ arena.Law zeroReadout := by
   change (0 : ℝ) < (1 / 2 : ℝ) * 0 + (1 / 2 : ℝ) * 0 at hlt
   norm_num at hlt
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro _
   have h := optimal_three_anchored_ratios (t := 1) (by norm_num)
   change (∃ z ∈ designs, IsMinOn (actual.readout () 1) designs z) ∧ _ at h
