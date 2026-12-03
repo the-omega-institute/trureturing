@@ -1,0 +1,38 @@
+---
+bibkey: pinedaetal2026spinalfiedler
+authors: Santiago Pineda Montoya; Edisson Gallego González; Jaiberth Porras Barrera; Johan Heriberto Rúa Muñoz
+year: 2026
+title: "When the branches fit inside the diameter: extremal entries of Fiedler vectors on trees"
+doi: 10.48550/arXiv.2612.02764
+url: https://arxiv.org/abs/2612.02764v1
+claim: "Question 9.1 asks whether Theorem A extends to arbitrary positive edge weights or to weights constant along each pendant path."
+strata_touched:
+  - D5/S3/Combinatorics/SpectralGraph/SpinalWeightedFiedlerRefutation
+license: citation-only
+triage: anchor
+---
+
+# Weighted Fiedler extrema on spinal trees
+
+A spine is a diametral path containing every vertex of degree at least three
+(Definition 1.1). Theorem A asserts that for every Fiedler vector of an unweighted
+spinal tree, every global maximum and every global minimum are at a distance
+equal to the diameter. Both distance and diameter count edges. Theorem 2.1
+describes the off-spine components as pendant paths attached to that spine.
+[Sections 1 and 2](https://arxiv.org/pdf/2612.02764v1)
+
+> Does Theorem A hold for spinal trees with arbitrary positive edge weights, or
+> at least for weights that are constant along each pendant path?
+
+In the weighted extension, the spectral operator is the weighted combinatorial
+Laplacian on vertices with counting measure. The graph distance and diameter
+retain their edge-count definitions. [Question 9.1](https://arxiv.org/pdf/2612.02764v1)
+
+Lin and Shirazi's Type I construction realizes a Fiedler vector with opposite
+signs on two branches and zero on a third. Their Algorithm 2.13 assigns least
+Dirichlet eigenvalue one to the two nonzero branches and allows the zero branch
+to have least Dirichlet eigenvalue at least one. Scaling all the unit weights on
+the zero branch by a common factor meets that threshold while preserving
+constant weights along the branch. This gives the spectral mechanism for both
+parts of Question 9.1. The exact integer-weight example uses an independent
+Rayleigh certificate. [Definition 2.1, Algorithm 2.13 and Theorem 2.14](https://arxiv.org/abs/2410.09736v1)
