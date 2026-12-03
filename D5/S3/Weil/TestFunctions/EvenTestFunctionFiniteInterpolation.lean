@@ -231,7 +231,8 @@ theorem fourierLaplace_evenPolynomialDifferential
       funext x
       ring]
     rw [integral_const_mul,
-      FourierLaplaceClosedStripDecay.fourier_laplace_iterate_deriv (2 * k) psi psi.contDiff psi.hasCompactSupport z]
+      FourierLaplaceClosedStripDecay.fourier_laplace_iterate_deriv
+        (2 * k) psi psi.contDiff psi.hasCompactSupport z]
     rfl
   simp_rw [htermTransform]
   rw [Polynomial.eval_eq_sum]
