@@ -128,3 +128,26 @@ power of \(\log X\), the remaining weighted aggregate over
 larger Farey denominators is equivalent to the original
 logarithmic bound. Cancellation in that aggregate remains open.
 [Exact dissection, estimates and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1217#issuecomment-7339436540)
+
+## Completing the large common-divisor sector
+
+For each trace in the Farey partition, let \(a\) be the center
+denominator and \(g=\gcd(a,m)\). Uniformly over sharp subintervals
+of \((Y,2Y]\), the signed squarefree portion with \(g>G\) is
+\(O_{f,\varepsilon}(\tau(d)Y^{3/2+\varepsilon}G^{-3/2})\).
+This gives a power saving for \(G\ge Y^{1/3+\delta}\).
+For the rows \(a=g>G\), the sharper bound is
+\(O_{f,\varepsilon}(\tau(d)Y^{1+\varepsilon}G^{-1/2})\).
+
+For fixed \(a,g,k,v\), the center numerator lies in one class
+modulo \(a/g\). Write it as \(b=b_0+(a/g)s\). The relevant
+neighbor denominator is the lift of \(\pm b^{-1}\) to \((A-a,A]\).
+The sharp endpoint condition becomes a cyclic interval in the
+lift coordinate modulo \(g\). Complete that interval additively.
+The linear phase in \(s\) and the split Jacobi factor give a
+mixed-character Weil bound at every odd prime dividing \(g\),
+including primes dividing \(a/g\). The Rankin–Selberg second
+moment supplies the final summation. The full signed conjecture
+still requires the high-denominator sector with small \(g\).
+[Proof and exact checks](https://github.com/the-omega-institute/trureturing-requests/issues/1217#issuecomment-7361790188)
+[Fu–Wan, Theorem 4.6](https://arxiv.org/html/1303.3650v3#S4.Thmtheorem6)
