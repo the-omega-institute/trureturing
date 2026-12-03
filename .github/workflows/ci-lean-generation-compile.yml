@@ -146,6 +146,29 @@ jobs:
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
+      - name: Read the Reg package pin for shard assembly
+        id: shard-reg
+        if: steps.assignment.outputs.assemble_only == 'true'
+        shell: bash
+        run: |
+          if jq -e 'any(.compiler_dag.files | keys[]; startswith(".lake/packages/leanInspectorInterface/"))' "$RUNNER_TEMP/module-plan.json" > /dev/null; then
+            revision=$(git show HEAD:Reg/lake-manifest.json | jq -er '
+              .packages[] | select(.name == "leanInspectorInterface" and .type == "git"
+                and .url == "https://github.com/the-omega-institute/trureturing-harness-lean")
+              | .rev | select(test("^[0-9a-f]{40}$"))')
+            echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check out the pinned Reg interface for shard verification
+        if: steps.shard-reg.outputs.revision != ''
+        uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-harness-lean
+          ref: ${{ steps.shard-reg.outputs.revision }}
+          path: .lake/packages/leanInspectorInterface
+          sparse-checkout: |
+            reg-interface
+            tools/lean-inspector-interface
+          persist-credentials: false
       - name: Check out the Reg installation configuration from the workflow revision
         uses: actions/checkout@v5
         with:
