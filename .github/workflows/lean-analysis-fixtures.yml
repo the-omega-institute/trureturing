@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - compile-layer-cache-keys
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'compile-layer-cache-keys' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -230,4 +231,46 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  compile-layer-cache-keys:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'compile-layer-cache-keys' && github.ref == 'refs/heads/integration-ci-layer-keys-cb2fbe3d-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    env:
+      LAYER_BASE: 'ff4eb13bc4f2d2bfddf7613efdf90656f5fd2856'
+      LAYER_HEAD: 'cb2fbe3df1c5034a4b51e51a8c2e6f78a9c65144'
+      LAYER_HISTORICAL: '5ca58ad50c2c8d2c7dcc1b961358c5a3df940067'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/compile-layer-cache-keys
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 'cb2fbe3df1c5034a4b51e51a8c2e6f78a9c65144'
+          path: host
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: host/Meta/elan-cache-key
+          install_args: http:chrono-cache
+          cache: false
+          env: false
+      - name: Exercise the cache keys consumed by the shared and exclusive compiler layers
+        working-directory: host
+        run: /usr/bin/python3 -I -B ../controller/.github/fixtures/compile-layer-cache-keys/replay.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: compile-layer-cache-keys
+          path: ${{ runner.temp }}/compile-layer-cache-keys
           if-no-files-found: error
