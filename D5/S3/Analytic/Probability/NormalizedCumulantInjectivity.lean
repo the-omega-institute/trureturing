@@ -472,6 +472,7 @@ theorem prefix_sixth_order_obstruction (a : ℝ) (ha : a ≠ 0)
     rwa [hid] at hh
   have hrealPower : (t ^ 6) ^ alpha = t * t ^ beta := by
     rw [← Real.rpow_natCast_mul ht.le 6 alpha]
+    norm_num only [Nat.cast_ofNat]
     have hexp : (6 : ℝ) * alpha = 1 + beta := by dsimp [beta]; ring
     rw [hexp, Real.rpow_add ht, Real.rpow_one]
   refine ⟨t * d0, t * e0, t ^ 2 * delta0, t ^ 2 * gamma0,
