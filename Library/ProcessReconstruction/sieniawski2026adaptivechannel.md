@@ -46,6 +46,24 @@ realizes the adaptive Gram matrix using positive square roots.
 The source paper gives numerical longitudinal-dephasing benchmarks in
 Section V.4 and discusses the strategy hierarchy in Section VI. The constructive finite-use separation here is a
 repository derivation for the channel model of Eq. (39).
-The exact adaptive optimum remains open. The searched sources leave priority for this specific pair undetermined.
 
 [arXiv:2510.15506v3, Section VI](https://arxiv.org/html/2510.15506v3#S6.p4).
+
+## Exact adaptive optimum
+
+For every pair of conjugate dephasing multipliers, the unrestricted
+three-use optimum can use a pure two-qubit probe for the first two
+queries in parallel and one isometry before the third. Conjugation and
+simultaneous bit complement diagonalize the prefix Gram after averaging
+over feasible testers. Four-dimensional retained memory suffices at the
+last query.
+
+For the multipliers 3/4 ± 5i/16, the optimal trace distance is the fourth
+coordinate of the isolated root of a rational polynomial system. A
+three-dimensional singular-value identity gives the quartic and the
+other three equations express stationarity. An exact rational contraction
+certificate isolates the root, and concavity proves global optimality.
+The value lies strictly between 0.540346671662962641 and
+0.540346671662962661. The root also determines a unique Gram in the
+reduced symmetric family.
+[Proof, exact verifier and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1342)

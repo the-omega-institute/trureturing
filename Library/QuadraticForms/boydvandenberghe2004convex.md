@@ -30,3 +30,10 @@ are $(H,d/2,A-c)$; the difference after multiplication is the displayed
 $9\times9$ PSD certificate. The S-procedure proves equivalence for each
 fixed common triple. It supplies no universal feasible multiplier or
 the numerical constant for the full family.
+
+## Verified locator
+
+- URL: https://web.stanford.edu/~boyd/cvxbook/
+- Edition: Stephen Boyd and Lieven Vandenberghe, *Convex Optimization*, Cambridge University Press, 2004. [Author-hosted full text](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf)
+- Section 3.5.1, printed p. 104 (PDF p. 118), defines log-convexity for positive functions. Example 3.39 states that positive affine functions are log-concave and that powers with nonpositive exponent are log-convex on the positive real axis. These facts support the composition argument for the finite Nyman design cost.
+- Appendix B.2, printed p. 655 (PDF p. 669), gives the quadratic alternative in equations (B.6)–(B.7) under strict feasibility, as described above.

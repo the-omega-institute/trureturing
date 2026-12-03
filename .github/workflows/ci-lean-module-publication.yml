@@ -47,8 +47,10 @@ jobs:
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
+            /.github/actions/lean-cache-shards/
             /.github/scripts/check-staged-compiler.py
             /.github/actions/lean-publication-plan/
+            /Meta/source-tool-route/mise.toml
           persist-credentials: false
       - id: plan
         uses: ./release-workflow/.github/actions/lean-publication-plan
@@ -102,6 +104,7 @@ jobs:
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
+            /.github/actions/lean-cache-shards/
           persist-credentials: false
       - run: bash release-workflow/.github/scripts/install-release-tools.sh
       - uses: actions/download-artifact@v8
@@ -178,6 +181,7 @@ jobs:
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
+            /.github/actions/lean-cache-shards/
           persist-credentials: false
       - run: bash release-workflow/.github/scripts/install-release-tools.sh
       - name: Publish the verified index

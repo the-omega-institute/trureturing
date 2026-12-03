@@ -26,13 +26,15 @@ internal sealed class WidePrimeWindowMassDocument : IScribeDocumentDefinition
                     + "power window in the relevant set above each prescribed threshold. "
                     + "Here the width condition gives a whole subinterval of each measured interval, "
                     + "and nonnegativity of the integrand transfers its mass lower bound to [A,B].")),
-                Paragraph(Text("If RH fails, right-half-strip reduction gives a zero with real "
+                Paragraph(Text("For the conditional divergence claim, assume the negation of RH. Right-half-strip reduction gives a zero with real "
                     + "part β > 1/2. For any 0 < η < β−1/2, apply the pole estimate on [Y,Y^b] "
                     + "with loss b(β−1/2−η). This gives N(A,B) ≥ B^η above a threshold on B "
                     + "alone. Since log(B/A) ≤ log B and log B = o(B^η), the discrepancy "
                     + "diverges uniformly over admissible A.")),
-                Paragraph(Text("By the Riemann Hypothesis, the uniform bound on the absolute logarithmic remainder "
-                    + "applies to every ordered pair in the domain. If RH fails, uniform divergence "
+                Paragraph(Text("The lower-bound proof splits on RH. In the RH branch, the uniform bound on the "
+                    + "absolute logarithmic remainder applies to every ordered pair in the domain. The "
+                    + "frozen theorem riemannHypothesis supplies this branch for the actual zeta function. "
+                    + "In the other branch, uniform divergence "
                     + "gives a nonnegative discrepancy above the cutoff for K = 0. Below that cutoff, "
                     + "nonnegative mass and monotonicity of the logarithm give a common lower bound "
                     + "for the discrepancy."))),

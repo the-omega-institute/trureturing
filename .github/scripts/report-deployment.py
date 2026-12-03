@@ -16,6 +16,9 @@ import zlib
 import zipfile
 
 
+from report_progress_stats import artifact_stats
+
+
 REPOSITORY = "the-omega-institute/trureturing"
 WORKFLOW = ".github/workflows/report-release-publish.yml"
 NAME = "Report Release Publish"
@@ -64,7 +67,7 @@ def activation(run, attempt, row):
                     continue
                 # Only an admitted reusable workflow expands to named child
                 # jobs. This lets the observer start while the pin is queued.
-                admitted = job["name"].startswith(("backlog / ", "current / "))
+                admitted = job["name"].removeprefix("writer / ").startswith(("backlog / ", "current / "))
                 if (admitted and job["status"] in ("queued", "in_progress")) or job.get("runner_id"):
                     return row
         if row["status"] == "completed":
@@ -81,14 +84,16 @@ def download(path, *, release_asset=False):
 
 def progress_snapshot(run, attempt):
     jobs = api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
-    jobs = [job for page in jobs for job in page["jobs"] if job["run_id"] == run and job["run_attempt"] == attempt]
+    jobs = [dict(job, name=job["name"].removeprefix("writer / ")) for page in jobs for job in page["jobs"]
+            if job["run_id"] == run and job["run_attempt"] == attempt]
     active = [job["name"] for job in jobs if job["status"] in ("queued", "in_progress")]
     phase = next((p for p in ("current", "backlog") if any(n.startswith(p + " / ") for n in active)), None)
     if not phase:
         return None
     stages = {n.split(" / ")[1].split()[0] for n in active if n.startswith(phase + " / ")}
-    stage = next((s for s in ("confirm", "publish", "compiler-ready", "coordinate", "progress", "prepare", "pin")
-                  if s in stages), phase)
+    priority = ("confirm", "publish", "compiler-ready", "coordinate", "progress", "prepare", "pin",
+                "backfill-final-units", "cache-published-reports")
+    stage = next((s for s in priority if s in stages), phase)
     activity = f"{phase}/{stage}"
     attempt_url = f"https://github.com/{REPOSITORY}/actions/runs/{run}/attempts/{attempt}"
     name = f"report-pin-{phase}-{run}"
@@ -158,7 +163,21 @@ def progress_snapshot(run, attempt):
                            if r["display_title"].startswith(prefix) and r["actor"]["login"] == "github-actions[bot]"]
         running = sum(j["status"] == "in_progress" for j in workers)
         failed = sum(j.get("conclusion") in ("failure", "timed_out") for j in workers)
-        cached, newest = observed_module_cache(source, keys)
+        snapshot = observed_units(run, attempt, phase, source)
+        observation = ""
+        observation_detail = ""
+        if snapshot:
+            (ready_units, cached_units, cached, published), created = snapshot
+            cache_text = f"编译单元就绪 {ready_units} | 报告单元缓存 {cached_units} | 模块 {cached}/{len(keys)}"
+            observation = f" | 派工 {created[11:19]}Z"
+            observation_detail = f"最近观察到的编译单元派工记录生成于 {created}。"
+        else:
+            cached, newest = observed_module_cache(source, keys)
+            cache_text = f"CI 缓存已见 {cached}/{len(keys)}"
+            if newest:
+                created, module = newest
+                observation = f" | cache {created[11:19]}Z"
+                observation_detail = f"最近观察到的模块缓存：`{module}`（{created}）。"
         release_count = f"{'≥' if pending else ''}{len(seen)}"
         matrix = (f"worker 运行 {running} 排队 {sum(j['status'] not in ('completed', 'in_progress') for j in workers)}"
                   if stage == "coordinate" else f"matrix {running}/{len(workers)}" if workers else "")
@@ -166,17 +185,18 @@ def progress_snapshot(run, attempt):
             matrix += f" 失败 {failed}"
         if matrix:
             matrix += " | "
-        text += (f"{matrix}CI 缓存已见 {cached}/{len(keys)} | Release 已见 {release_count}/{len(keys)} | "
+        text += (f"{matrix}{cache_text} | Release 已见 {release_count}/{len(keys)} | "
                  f"{len(physical)} 分片")
+        if snapshot:
+            text += f" | 已核验 {published} 分片"
         last = max((last, *(r["created_at"] for r in physical)))
-        if newest:
-            text += f" | cache {newest[0][11:19]}Z"
+        text += observation
         if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
             with Path(summary).open("a") as out:
                 print(f"## Lean Report Release · `{source[:9]}`\n\n{text}\n", file=out)
                 print(f"[报告任务]({attempt_url}) · [报告分片]({release_url})\n", file=out)
-                if newest:
-                    print(f"最近观察到的模块缓存：`{newest[1]}`（{newest[0]}）。\n", file=out)
+                if observation_detail:
+                    print(observation_detail + "\n", file=out)
                 full = sum(g["members"].keys() <= seen for g in groups.values())
                 print(f"最近上传的报告分片：{last or '尚无'}。Release 已覆盖 {full}/{len(groups)} 个完整组。\n", file=out)
                 print("CI 缓存按本轮输入键累计去重，Release 按已观察到的分片成员去重。\n", file=out)
@@ -192,6 +212,21 @@ def progress_snapshot(run, attempt):
         total = sum(len(v) for v in old.values())
         text += f"{len(uploaded)}/{len(old)} early groups | {len(seen)}/{total} modules | last upload {last or 'none'}"
     return text, release_url
+
+
+def observed_units(run, attempt, phase, source):
+    listing = api(f"actions/runs/{run}/artifacts?per_page=100")
+    prefix = re.compile(rf"report-work-{phase}-{attempt}-([1-9][0-9]*)")
+    observations = []
+    for artifact in listing["artifacts"]:
+        label, pinned, counts = artifact_stats(artifact["name"])
+        match = prefix.fullmatch(label)
+        if (match and pinned == source and not artifact["expired"]
+                and artifact["workflow_run"]["id"] == run):
+            observations.append((int(match[1]), counts, artifact["created_at"]))
+    if observations:
+        _, counts, created = max(observations)
+        return counts, created
 
 
 def observed_module_cache(source, keys):

@@ -42,18 +42,41 @@ jobs:
       REPEAT: ${{ matrix.repeat }}
     steps:
       - uses: actions/checkout@v5
-        if: inputs.request_cgroup
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
           path: benchmark-controller
           sparse-checkout-cone-mode: false
-          sparse-checkout: .github/scripts/report-resource-service.py
-      - name: Retain the reviewed request controller
-        if: inputs.request_cgroup
+          sparse-checkout: |
+            .github/scripts/report-resource-service.py
+            Meta/local-ci-paths/mise.toml
+            Meta/publication-dependency-cache/mise.toml
+            Meta/analysis-toolchain/mise.toml
+            Meta/benchmark-cache-keys/mise.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-controller/Meta/local-ci-paths
+          install_args: http:chrono-ci
+          env: false
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-controller/Meta/publication-dependency-cache
+          install_args: http:trureturing-dependency-cache
+          env: false
+          cache: false
+      - name: Retain the reviewed benchmark tools
         run: |
+          binary=$(mise -C benchmark-controller/Meta/local-ci-paths which chrono-ci)
+          echo "BENCHMARK_CHRONO_CI=$binary" >> "$GITHUB_ENV"
+          dependency=$(mise -C benchmark-controller/Meta/publication-dependency-cache which trureturing-dependency-cache)
+          echo "BENCHMARK_DEPENDENCY_BIN=${dependency%/*}" >> "$GITHUB_ENV"
           mv benchmark-controller "$RUNNER_TEMP/benchmark-controller"
-          mv "$RUNNER_TEMP/benchmark-controller/.github/scripts/report-resource-service.py" "$RUNNER_TEMP/report-resource-service.py"
+      - name: Retain the request accounting controller
+        if: inputs.request_cgroup
+        run: mv "$RUNNER_TEMP/benchmark-controller/.github/scripts/report-resource-service.py" "$RUNNER_TEMP/report-resource-service.py"
       - name: Select the reviewed candidate or the invoking branch
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
@@ -153,9 +176,16 @@ jobs:
           python3 "$RUNNER_TEMP/stop-build-servers.py" candidate
       - name: Reconstruct the CI scope and select dependency cache keys
         id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller/Meta/benchmark-cache-keys
         run: |
           python3 -B tools/benchmarks/scoped_report.py plan --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
-          python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+          config="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-cache-keys"
+          mise -C "$config" install http:chrono-cache http:trureturing-dependency-cache
+          mise -C "$config" exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --check-project-paths
       - name: Bind the candidate and its comparison base to the same tools overlay
         env:
           HISTORICAL_HEAD: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
@@ -200,8 +230,8 @@ jobs:
               raise ValueError("historical paths, modes or blob identities differ after applying the overlay")
           comparison = git("-c", "user.name=Benchmark", "-c", "user.email=benchmark@invalid",
                            "commit-tree", base_tree, "-p", base, "-m", "Historical benchmark parent with candidate tools").decode().strip()
-          subprocess.run([sys.executable, "tools/scripts/workflow/ci_contract.py", "--base", comparison,
-                          "--output", str(area / "paired-paths")], check=True)
+          subprocess.run([os.environ["BENCHMARK_CHRONO_CI"], "worktree-paths", comparison,
+                          str(area / "paired-paths")], check=True)
           if (area / "paired-paths").read_bytes() != (area / "changed").read_bytes():
               raise ValueError("paired checkout differs from the original changed-path manifest")
           overlay = ("Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json")
@@ -221,7 +251,11 @@ jobs:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
       - name: Install the pinned Lean toolchain
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C "$RUNNER_TEMP/benchmark-controller/Meta/analysis-toolchain" exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - name: Start measuring compiler preparation
         run: python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-start"
       - uses: actions/cache/restore@v5
@@ -236,7 +270,7 @@ jobs:
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
-          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          PATH="$BENCHMARK_DEPENDENCY_BIN:$PATH" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
       - name: Prepare shared compiler inputs and time the candidate report additions
         run: |
