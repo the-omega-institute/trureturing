@@ -59,7 +59,8 @@ internal sealed class OrderedCoordinateSamplingDocument : IScribeDocumentDefinit
                         + "gives the failure bound for the batches the policy actually reads.")),
                     Paragraph(Text(
                         "The original 64-rate clock application uses one fixed probability table "
-                        + "and one allowed common offset. A sample is the cell's clipped-sinh "
+                        + "and one common offset of magnitude at most ten to the minus ten. "
+                        + "A sample is the cell's clipped-sinh "
                         + "response at the selected command. Its expectation is the calibrated "
                         + "model mean. Every allowed command lies inside the first-prime window, "
                         + "and the threshold policy uses 64 distinct commands along a history. "
@@ -69,11 +70,15 @@ internal sealed class OrderedCoordinateSamplingDocument : IScribeDocumentDefinit
                     Paragraph(Text(
                         "Take m fresh independent samples at each selected command from the "
                         + "same preparation law. A uniform amplitude bound is the gain times "
-                        + "the hyperbolic sine of log three. The probability that any candidate "
-                        + "fits all 64 observations within the tolerance yet lies farther than "
-                        + "the stability constant times that tolerance from the true table or "
-                        + "offset is at most 128 times the exponential of minus two m times "
-                        + "the squared tolerance divided by the squared amplitude bound. The "
+                        + "the hyperbolic sine of log three. Apply the bound of "
+                        + "WindowAdaptiveStability.exists_noisy_scan with tolerance eta. "
+                        + "Consider a candidate nonnegative table of total mass one and a "
+                        + "candidate offset of magnitude at most ten to the minus ten. "
+                        + "The probability that there exists such a candidate fitting all 64 "
+                        + "observations within eta and differing from the true offset or from "
+                        + "any individual true cell mass by more than the stability constant "
+                        + "times eta is at most 128 times the exponential of minus two m "
+                        + "times eta squared divided by the squared amplitude bound. The "
                         + "sample assumptions include stability of the preparation law and the "
                         + "offset during acquisition. A numerical tolerance in the recovered "
                         + "parameters also needs an explicit stability constant."))),
