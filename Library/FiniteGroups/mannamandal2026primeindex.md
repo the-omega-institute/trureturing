@@ -3,7 +3,7 @@ bibkey: mannamandal2026primeindex
 authors: "Pallabi Manna and Santanu Mandal"
 year: 2026
 title: "On the prime index elements graph of finite groups"
-doi: 10.48550/arXiv.2611.27642
+doi: null
 url: https://arxiv.org/pdf/2611.27642v1#page=15
 claim: "Problem 7.10 first asks whether H1 and H2 for every prime dividing the order of a finite nilpotent odd-order group suffice for Hamiltonicity after adjoining a cyclic factor of order two."
 strata_touched:

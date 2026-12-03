@@ -62,6 +62,7 @@ jobs:
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/omegamath-verifier/mise.toml
             /Meta/source-tool-route/mise.toml
+            /Meta/analysis-toolchain/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
@@ -99,6 +100,7 @@ jobs:
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-job-checkout/mise.toml
             Meta/source-tool-route/mise.toml
+            Meta/analysis-toolchain/mise.toml
             .github/actions/lean-cache-shards/*
             .github/actions/lean-publication-plan/*
             .github/workflows/ci-compiler-release-writer.yml
@@ -162,7 +164,12 @@ jobs:
           path: ~/.elan
           key: ${{ (steps.keys.outputs.elan_key || steps.historical_keys.outputs.elan_key) }}
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+        env:
+          TOOLCHAIN_CONFIG: ${{ inputs.exact && 'release-workflow/Meta/analysis-toolchain' || 'Meta/analysis-toolchain' }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C "$TOOLCHAIN_CONFIG" exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         id: dependency
         uses: actions/cache/restore@v5
