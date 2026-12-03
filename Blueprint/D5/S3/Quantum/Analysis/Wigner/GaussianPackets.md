@@ -220,6 +220,14 @@ Let a and b be the sums of the first and last N packets, each scaled by N⁻¹�
 
 The continuous-angle conclusion also follows from the vacuum/high-index Hermite sign pair, using the Filippov–Man’ko tomogram and local Hermite amplitude estimates. For normalized wavefunctions the modulus discrepancy is √2 times their outcome Hellinger distance. The finite-group result and its operator-algebra examples constrain the source's three- and four-setting problem, whose arbitrary-unitary case remains open.
 
+## Three stable settings for real pure states
+
+On nonzero separable atomless L², restrict the pure states to wavefunctions that are real after a global phase. Three complex-linear unitaries that commute with conjugation suffice for uniform modulus stability on this class. The phase distance is at most 2³³ times the largest of the three L² modulus discrepancies. One setting can be the identity.
+
+Three independent Haar orthogonal bases give a finite-dimensional estimate by a sphere-cap bound over all sign choices and a net over pairs. Uniform fourth moments of the lattice expressions pass the estimate to a whole atomless L² space. Including the inverse operators in those expressions makes the limiting settings surjective. Two conjugation-preserving settings admit real orthogonal sign pairs with arbitrarily close data, so three is optimal within that operator class.
+
+In the constructed triple, no pair of settings jointly localizes. A jointly localizing complex sequence could be made real by choosing its larger real or imaginary part, giving a real near-collision with the remaining singleton setting. Conjugate complex inputs from two orthogonal real vectors still give exact equal data for this triple. The existence of uniformly stable arbitrary complex triples and quadruples remains open. The proof is in request #1247.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Analysis/Wigner/GaussianPackets.crossKernel`
