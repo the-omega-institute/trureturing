@@ -120,6 +120,8 @@ separate machine evidence, not replaced by this exposition.
 
 ## Triage
 
+### What the settlement shows
+
 The failure mechanism is relative induced heredity within the allowed
 maximal triangle-free class. The formal target is the whole Conjecture 5.2,
 not one obstruction, a bounded table, a template classification or another
