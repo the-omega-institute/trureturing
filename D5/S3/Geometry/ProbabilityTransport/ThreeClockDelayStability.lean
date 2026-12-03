@@ -28,7 +28,7 @@ open ThreeClockDelay
 
 noncomputable section
 
-private theorem sinh_determinant (a b u v : ℝ) :
+theorem sinh_determinant (a b u v : ℝ) :
     Real.sinh (a + u) * Real.sinh (b + v) -
         Real.sinh (b + u) * Real.sinh (a + v) =
       Real.sinh (b - a) * Real.sinh (u - v) := by

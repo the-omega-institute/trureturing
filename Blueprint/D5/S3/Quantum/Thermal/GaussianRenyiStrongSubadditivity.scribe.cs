@@ -185,5 +185,64 @@ internal sealed class GaussianRenyiStrongSubadditivityDocument : IScribeDocument
                 DescribeRole.Theorem,
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("camilo-landi-eliens-2019-bosonic-gaussian-renyi-strong-subadditivity"),
-                    ResolutionKind.Proved)))));
+                    ResolutionKind.Proved)),
+            new DocumentBlock.Section(H("Balanced entropy inequalities for bosonic Gaussian states"), Blocks(
+                Paragraph(Text(
+                    "Gross and Walter ask whether the balanced entropy inequalities of "
+                    + "classical Gaussian vectors transfer to bosonic Gaussian von Neumann entropy. "
+                    + "For any fixed 0<α≤2, a balanced homogeneous inequality holds on every "
+                    + "finite-mode bosonic Gaussian Rényi entropy vector of order α exactly when "
+                    + "it holds on every nonsingular classical Gaussian differential entropy vector. "
+                    + "The statement allows arbitrary finite mode counts and party block sizes. "
+                    + "Order one denotes von Neumann entropy.")),
+                Paragraph(Text(
+                    "At order one the one-mode entropy at symplectic eigenvalue ν≥1 is "
+                    + "1−log 2+(1/2)∫₀¹ log(ν²−t²)dt. Integrating the two logarithms proves "
+                    + "the identity, including ν=1 where the endpoint singularity is integrable. "
+                    + "Thus the same Hermitian pencil V+itω represents the order-one marginal "
+                    + "entropies by a positive log-determinant integral. For the other orders use "
+                    + "the Stieltjes formula or the determinant at order two.")),
+                Paragraph(Text(
+                    "Realify each positive definite Hermitian pencil matrix P+iQ as the "
+                    + "real block covariance with rows (P,−Q) and (Q,P). Give each party "
+                    + "both real copies of its quadratures, so all principal determinants are "
+                    + "squared simultaneously. Gaussian differential entropy is then the "
+                    + "original log determinant plus an additive term proportional to the "
+                    + "mode count. Balance cancels that term and the corresponding quantum "
+                    + "entropy constant. Positive integration proves transfer. This gives "
+                    + "Sun's conditioned Zhang–Yeung inequality for bosonic Gaussian states "
+                    + "at order one.")),
+                Paragraph(Text(
+                    "Conversely, for a classical covariance K in party blocks, the physical "
+                    + "covariance λ(K⊕K) has marginal symplectic spectrum λ times the "
+                    + "spectrum of K on the corresponding block. As λ grows, each marginal "
+                    + "entropy is its classical log determinant plus additive party terms "
+                    + "and a term tending to zero. The balanced functional cancels the additive "
+                    + "terms and recovers the classical inequality. The proof is in request #1369.")))),
+            new DocumentBlock.Section(H("Three-mode violations above order two"), Blocks(
+                Paragraph(Text(
+                    "Take the real precision matrix J with rows (2,1,0), (1,2,1) "
+                    + "and (0,1,2). Put K=J⁻¹ and use the physical covariance λ(K⊕K) "
+                    + "in quadrature-major order for λ≥2+√2. The symplectic eigenvalues "
+                    + "on every subsystem X are λ times the eigenvalues of K_X.")),
+                Paragraph(Text(
+                    "For every fixed finite α>2, Taylor expansion of the entropy formula gives "
+                    + "s_α(z)=log z+log(α)/(α−1)−log 2+(α−2)/(6z²)+O_α(z⁻⁴). "
+                    + "The classical Gaussian Markov condition J_AC=0 cancels the log "
+                    + "determinant in S_α(AB)+S_α(BC)−S_α(ABC)−S_α(B). The squared "
+                    + "traces of the inverse marginal covariances are 33/4, 33/4, 16 and 1 "
+                    + "in that order, by Schur complementation. Hence the entropy combination "
+                    + "is −(α−2)/(12λ²)+O_α(λ⁻⁴), which is strictly negative at sufficiently "
+                    + "large finite λ for each α>2. This gives the violation half of the "
+                    + "positive finite-order range in Camilo, Landi and Eliëns's question. "
+                    + "The proof is in request #1369.")),
+                Paragraph(Text(
+                    "At the min-entropy endpoint use distinct quadrature precisions, "
+                    + "each with unit diagonal and one off-diagonal pair e. Use the AB "
+                    + "pair in the first and the BC pair in the second. Each classical "
+                    + "conditional log determinant vanishes. In s_∞(z)=log((z+1)/2), the "
+                    + "z⁻¹ correction contributes −5e⁴/32+O(e⁵) to the coefficient of λ⁻¹ "
+                    + "when both covariance blocks are scaled by λ. This gives a strict "
+                    + "violation for sufficiently small fixed e>0 and large finite λ. "
+                    + "The exact trace expansion is in request #1369.")))))));
 }

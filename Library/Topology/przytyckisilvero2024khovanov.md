@@ -330,3 +330,49 @@ which is contractible for \(k\equiv0\pmod3\), and a sphere
 of dimension \(\lfloor4k/3\rfloor\) otherwise.
 The general all-markings ordinary conjecture remains open.
 [Rooted branch proof and exact examples](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7370613762)
+
+## Every spanning-tree marking of an outerplanar cone
+
+Let \(H\) be any nonempty finite simple outerplanar graph,
+and let \(G=h*H\). For every spanning tree \(T\) of \(G\),
+\(\operatorname{Ind}(F(G,T))\) is either contractible or
+homotopy equivalent to a finite ordinary wedge of spheres.
+
+The earlier relative domination folds reduce the graph to
+the once-subdivided root graph with rooted branch complexes
+attached at single vertices. The rooted elimination lemma
+now permits an arbitrary marked outerplanar branch. An
+outerplanar ear away from the root gives a leaf suspension,
+a domination fold, or the threefold-subdivision formula in
+the protected triangular case. Contractions retain the
+potential forbidden singleton constraints from parallel
+edges. The induction establishes the three actual root
+spaces needed in the ordinary gluing lemma. This removes
+the earlier cactus hypothesis and covers every marking
+of every cone over a polygon quadrangulation, including
+hub-leaf markings with a noncactus branch.
+
+[Rooted elimination and ordinary homotopy proof](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7373600341)
+
+## All markings of cycle bipyramids and prisms
+
+For \(n\geq3\), let \(B_n\) be the plane bipyramid with rim
+\(C_n\) and two nonadjacent hubs on opposite sides of it.
+For every spanning tree \(T\), the complex
+\(\operatorname{Ind}(F(B_n,T))\) is contractible or an ordinary
+finite wedge of spheres. Planar fundamental-graph duality
+gives the same theorem for every marking of the prism
+\(C_n\square K_2\).
+
+The proof classifies the rim intervals of the spanning tree.
+Domination retractions, leaf suspensions, and length-three
+path contractions handle the interval cases. When the hub
+spokes meet at the same rim vertex and both hub colors
+remain, the star-cluster suspension is a path independence
+complex with a specified maximal facet removed. A retained
+leaf cone supplies the nullhomotopy of the puncture's
+attaching map. This completes the ordinary calculation.
+For \(n\geq4\) the bipyramids are 4-connected, lack separating
+triangles, and have no universal vertex, so this family
+goes beyond the preceding cone and triangle reductions.
+[All-markings proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7374871002)

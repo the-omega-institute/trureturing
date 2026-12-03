@@ -268,3 +268,35 @@ general mixed even-conductor and unrestricted-conductor
 assertions remain open.
 
 [Complete proof and exact Fourier coefficient bounds](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7372666293)
+
+## Mixed even conductors with unbounded exponents
+
+For every \(a\geq7\) and \(b\geq1\), both Ni–Xue conjectures
+at weight 24 hold at conductor \(2^a3^b\) for every permitted
+critical index, parity, and primitive-character tuple.
+Both 2 and 3 are ramified. Simultaneous Galois powers act
+independently on the 2-primary and 3-primary character
+coordinates by the Chinese remainder theorem.
+A partial odd-frequency Fourier projection on the 2-primary
+coordinate has a unique dominant coefficient containing
+prime 5, uniformly over the unprojected 3-primary variable.
+The coefficient fixes the first power coordinate; variation
+in the second Galois coordinate fixes the second power.
+The remaining possible quadratic ratio \(\chi_{24}\) is
+invisible at \(-1\) and 5, but its coefficient at 13
+excludes it. The bound is uniform by an exact fixed
+modulus-64 residue estimate. The mixed family with smaller
+2-primary exponent remains to be settled.
+[Full proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7373409152)
+
+The remaining exponents in this mixed family also satisfy
+both conjectures at weight 24. For \(b\geq6\), project on the
+wild 3-primary coordinate and use the fixed modulus-243
+coefficient bound to force agreement at 5. The remaining
+ratio is detected at 13. Exact finite Fourier coefficient
+identities handle \(2\leq a\leq6,\ 1\leq b\leq5\).
+Together with the previous large-\(a\) theorem, this proves
+the full two-parameter family \(2^a3^b\) for all \(a\geq2\),
+\(b\geq1\), with every original index, parity and character
+tuple. The case \(a=1\) is vacuous for primitive characters.
+[Completion proof and independently checked coefficient bounds](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7374962224)

@@ -8,7 +8,7 @@ internal sealed class PrimeMedialRacksDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/FiniteGroups/Quandles/PrimeMedialRacks.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGroups/vojtechovskyyang2019racks");
+        LibraryNoteRef.Create("D5/L/Algebra/vojtechovskyyang2019racks");
     private static readonly Formula N = Seq(Mathbb, Grp(F.Id("N")));
     private static readonly Formula P = F.Id("p");
     private static readonly Formula R = F.Id("R");
