@@ -1,0 +1,16 @@
+# Source 511a3c62fb5365951e88641b01ad8bbad4621760
+[tools."http:trureturing-frozen-refresh"]
+version = "0.1.0-alpha.4.pr.93"
+bin = "trureturing-frozen-refresh"
+
+[tools."http:trureturing-frozen-refresh".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.4.pr.93/trureturing-frozen-refresh-linux-aarch64"
+checksum = "sha256:c73b62fb36f93fd43ad7c09ba8b8e1b9e241d9848d795922991dbc26ea6628d2"
+
+[tools."http:trureturing-frozen-refresh".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.4.pr.93/trureturing-frozen-refresh-linux-x86_64"
+checksum = "sha256:3c7bd2f4231c6e87ee817a272ff84b0fc2aa383d79cc068729e6e2341f8e3619"
+
+[tools."http:trureturing-frozen-refresh".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.4.pr.93/trureturing-frozen-refresh-macos-aarch64"
+checksum = "sha256:517262a7abca5d5da9badd2861c286ed734028b7cdddf0ea311da7f36df5e0e0"

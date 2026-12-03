@@ -1,0 +1,9 @@
+#!/usr/bin/python3
+import json, os, sys
+from pathlib import Path
+args = sys.argv[1:]
+for index, arg in enumerate(args[:-1]):
+    if arg.endswith("tools/lean-inspector/build_inputs.py") and args[index + 1] == "prepare":
+        with (Path(os.environ["FROZEN_REPORT_CAPTURE"]) / "python-prepare.jsonl").open("a") as out:
+            out.write(json.dumps(args) + "\n")
+os.execv(os.environ["FROZEN_REAL_PYTHON"], [os.environ["FROZEN_REAL_PYTHON"], *args])
