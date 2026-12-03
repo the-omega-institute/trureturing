@@ -33,7 +33,10 @@ internal sealed class NadlerFiniteStateDocument : IScribeDocumentDefinition
                 + "words of that length. The bijection makes this the exact permutation "
                 + "count. For the singleton increasing pattern of length k, this counts "
                 + "permutations with no increasing subsequence of length k. For positive k, "
-                + "this is precisely the condition that the longest length is at most k − 1."),
+                + "this is precisely the condition that the longest length is at most k − 1.",
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("nadler-2026-bounded-jump-finite-state"),
+                    ResolutionKind.Proved)),
             Node("table_binary_bound", "Binary size of the suffix counts",
                 DescribeRole.Theorem,
                 "Write A = 2m + 1 and Q for the state set. Every count at length t and every "
@@ -51,9 +54,11 @@ internal sealed class NadlerFiniteStateDocument : IScribeDocumentDefinition
                 "D5/S3/Combinatorics/Nadler/NadlerSuccessorCode")),
         ]));
 
-    private static DocumentBlock Node(string name, string title, DescribeRole role, string prose) =>
+    private static DocumentBlock Node(string name, string title, DescribeRole role,
+        string prose, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("nadler-finite-state-" + name.Replace('_', '-')
                 .ToLowerInvariant()),
             DeclarationHandle.Create(Root + name), H(title), StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), role);
+            AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(prose))), role,
+            openProblemResolutionClaim: resolution);
 }

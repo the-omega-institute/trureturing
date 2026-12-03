@@ -34,6 +34,10 @@ Lean statement: `D5/S3/Combinatorics/Nadler/NadlerFiniteState.count_eq`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Nadler/NadlerFiniteState.count_eq` (`✓ std3`). ∎
 
+*Resolves.* `Problems/nadler-2026-bounded-jump-finite-state` (proved) by `D5/S3/Combinatorics/Nadler/NadlerFiniteState.count_eq`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"nadler-2026-bounded-jump-finite-state","declaration_gid":"D5/S3/Combinatorics/Nadler/NadlerFiniteState.count_eq","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Commentary.*
