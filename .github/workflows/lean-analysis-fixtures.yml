@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - indexed-recovery-toolchain
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'indexed-recovery-toolchain' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -230,4 +231,55 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  indexed-recovery-toolchain:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'indexed-recovery-toolchain' && github.ref == 'refs/heads/integration-ci-indexed-toolchain-53ff5fc7-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    env:
+      INDEXED_BASE: '4e3f05e200cd3d305f057d780f0e97f7d1012234'
+      INDEXED_HEAD: '53ff5fc7af3c6fd6148a0b2f465503ebe9aa90f4'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/indexed-recovery-toolchain
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '53ff5fc7af3c6fd6148a0b2f465503ebe9aa90f4'
+          path: host
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: host/Meta/elan-cache-key
+          install_args: http:chrono-cache
+          cache: false
+          env: false
+      - id: key
+        working-directory: host
+        run: |
+          key=$(mise -C Meta/elan-cache-key exec http:chrono-cache -- chrono-cache file-key --host-root "$GITHUB_WORKSPACE/host" elan-pinned-linux-arm64 lean-toolchain)
+          echo "elan_key=$key" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v5
+        if: steps.key.outputs.elan_key != ''
+        with:
+          path: ~/.elan
+          key: ${{ steps.key.outputs.elan_key }}
+      - name: Exercise the indexed consumer toolchain and its Reg interface
+        working-directory: host
+        run: /usr/bin/python3 -I -B ../controller/.github/fixtures/indexed-recovery-toolchain/replay.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: indexed-recovery-toolchain
+          path: ${{ runner.temp }}/indexed-recovery-toolchain
           if-no-files-found: error
