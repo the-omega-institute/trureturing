@@ -34,7 +34,6 @@ internal sealed class C2PoissonQuotientDocument : IScribeDocumentDefinition
             Result("algebra", "quotientAlgebra", "The complex algebra", "The inherited complex scalar multiplication is compatible with the quotient ring product.", DescribeRole.Definition),
             Result("lie-ring", "instLieRingQuotient", "The quotient Lie ring", "The actual quotient zero-mode bracket is alternating and satisfies the Jacobi identity.", DescribeRole.Definition),
             Result("lie-algebra", "instLieAlgebraComplexQuotient", "The complex Lie algebra", "The zero-mode Lie bracket is compatible with the inherited complex scalar multiplication.", DescribeRole.Definition),
-            Result("leibniz", "leibniz", "The Poisson Leibniz identity", "For every x,y,z in V/C2, [x,yz]=[x,y]z+y[x,z], with the actual zero-mode bracket and normal-product multiplication."),
             Result("positive", "positiveImage", "The positive image Lie algebra", "The image of the positive sector in the actual C2 quotient, closed under the zero-mode bracket.", DescribeRole.Definition),
             Result("ideal", "positiveIdeal", "The positive image ring ideal", "Multiplication by every quotient element preserves the positive image.", DescribeRole.Definition),
             Result("square", "squareSpan", "Products of positive classes", "The complex span of products xy with both x and y in the positive image.", DescribeRole.Definition),

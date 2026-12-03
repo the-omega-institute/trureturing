@@ -17,19 +17,33 @@ The C2 subspace is the span of a_(-2)b for all states. No ideal stability,
 commutative product, associative product, Lie law or Poisson law is assumed.
 The standard C2 construction is described by Li, Abelianizing vertex algebras.
 The imported state-field and residue constructions retain their supplier attribution.
-proof_shape: quotientRing, instLieRingQuotient, leibniz, c1CotangentEquiv: content
-proof_shape: mode_stability, normalProduct_mk, bracket_mk, normal_comm,
-zero_skew, translation_creation, translation_zero, generator_mem, mode_mem,
-quotientAlgebra: bind-only
+proof_shape: higher_mem, mode_mem, mode_stability, quotientRing, instLieRingQuotient,
+squareSpan_eq_ideal_square, c1CotangentEquiv, augmentation,
+augmentation_kernel, augmentation_bracket: content
+proof_shape: normalProduct_mk, bracket_mk, normal_comm, zero_skew,
+translation_creation, translation_zero, generator_mem,
+quotientAlgebra, instLieAlgebraComplexQuotient, leibniz: bind-only
 consumers: mode_stability -> normalProduct, bracketMap;
-normalProduct_mk, normal_comm -> quotientRing, leibniz;
-bracket_mk, zero_skew -> instLieRingQuotient, c1CotangentEquiv;
-translation_creation, generator_mem, mode_mem -> higher_mem, normal_right, normal_assoc;
+normalProduct_mk -> quotientRing, leibniz;
+normal_comm -> normal_left, quotientRing;
+bracket_mk -> instLieRingQuotient, positiveImage, c1CotangentEquiv, augmentation_bracket;
+zero_skew -> zero_left, instLieRingQuotient;
+translation_creation -> translated_negative, translation_mem;
+generator_mem -> higher_mem, translation_mem, normal_right, zero_right, normal_assoc;
+higher_mem -> mode_mem;
+mode_mem -> normal_right, normal_assoc;
 translation_zero -> quotient_skew, image_c1_eq_square;
-quotientAlgebra -> square_left_mul, augmentation
+quotientAlgebra -> square_left_mul, augmentation;
+instLieAlgebraComplexQuotient -> positiveImage, squareLieIdeal, c1CotangentEquiv;
+leibniz -> square_bracket -> squareLieIdeal -> c1CotangentEquiv;
+squareSpan_eq_ideal_square -> squareLieIdeal, cotangent_kernel;
+augmentation -> augmentation_kernel, augmentation_bracket
 escape_witness: Translation and finite-support Borcherds give both C2 stability
 proofs and the associator corrections. Skew symmetry kills the translation
 corrections, and the actual zero-mode derivation supplies Jacobi and Leibniz.
+The C1 image is identified with the ordinary ideal square to compute the
+cotangent kernel. The independent vacuum coefficient descends to an algebra
+augmentation with the stated positive kernel and zero bracket value.
 admission_basis: escape-witness
 -/
 
@@ -416,8 +430,8 @@ private theorem square_left_mul (r : Quotient F) {x : Quotient F}
       rw [← mul_assoc]
       exact Submodule.subset_span ⟨r * a, positive_left_mul F P r ha, b, hb, rfl⟩
   | zero => simpa using (squareSpan F P).zero_mem
-  | add a b ha hb => simpa only [mul_add] using (squareSpan F P).add_mem ha hb
-  | smul c a ha => simpa only [mul_smul_comm] using (squareSpan F P).smul_mem c ha
+  | add a b _ _ ha hb => simpa only [mul_add] using (squareSpan F P).add_mem ha hb
+  | smul c a _ ha => simpa only [mul_smul_comm] using (squareSpan F P).smul_mem c ha
 
 private def squareIdeal : Ideal (Quotient F) where
   carrier := squareSpan F P
@@ -449,8 +463,8 @@ private theorem square_bracket (x : Quotient F) (hx : x ∈ positiveImage F P)
         (Submodule.subset_span ⟨⁅x, a⁆, (positiveImage F P).lie_mem hx ha, b, hb, rfl⟩)
         (Submodule.subset_span ⟨a, ha, ⁅x, b⁆, (positiveImage F P).lie_mem hx hb, rfl⟩)
   | zero => simpa using (squareSpan F P).zero_mem
-  | add a b ha hb => simpa only [lie_add] using (squareSpan F P).add_mem ha hb
-  | smul r a ha => simpa only [lie_smul] using (squareSpan F P).smul_mem r ha
+  | add a b _ _ ha hb => simpa only [lie_add] using (squareSpan F P).add_mem ha hb
+  | smul r a _ ha => simpa only [lie_smul] using (squareSpan F P).smul_mem r ha
 
 /-- The square is a Lie ideal in the positive image, by the Poisson Leibniz law. -/
 def squareLieIdeal : LieIdeal ℂ (positiveImage F P) where
@@ -568,7 +582,7 @@ private theorem coefficient_normal (a b : V) :
 
 /-- The algebra augmentation is derived from the vacuum coefficient. -/
 def augmentation : Quotient F →ₐ[ℂ] ℂ where
-  __ := (c2 F).liftQ A.coefficient (coefficient_kills_c2 F P A)
+  __ := ((c2 F).liftQ A.coefficient (coefficient_kills_c2 F P A)).toAddMonoidHom
   map_one' := A.vacuum
   map_mul' x y := by
     obtain ⟨a, rfl⟩ := (c2 F).mkQ_surjective x
