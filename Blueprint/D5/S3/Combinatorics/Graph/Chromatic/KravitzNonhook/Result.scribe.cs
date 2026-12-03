@@ -24,5 +24,8 @@ internal sealed class ResultDocument : IScribeDocumentDefinition
                     Paragraph(Text("At the padded tuple, that coefficient is −(r − l) times the product of the factorials of the shore-size multiplicities and is strictly negative. At the shore count the signed contributions are the adjacent transpositions in the transferred interval. Zero specialization proves equality at every larger finite palette.")),
                     Paragraph(Text("Kravitz poses the question in §1.2. To compare the ordinary coefficient with the Lean result, set all but the first m variables to zero. This retains exactly the proper colorings in those m colors. Littlewood’s tableau formula makes the Schur functions with more than m parts vanish. Cauchy’s bialternant formula gives the determinant quotients for the remaining partitions, padded with zeros. See Tamvakis, §3.2, equation (24), and equation (1).")),
                     Paragraph(Text("After embedding the specialized expansion in the fraction field, multiplication by the nonzero Vandermonde and extraction at the strictly decreasing staircase-shifted index recover the ordinary coefficient for m at least the length of λ. Lean proves the finite expansion, extraction and stability. The ordinary symmetric-function identification uses the classical identities above."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kravitz-2026-nonhook-chromatic-schur"),
+                    ResolutionKind.Proved)))));
 }

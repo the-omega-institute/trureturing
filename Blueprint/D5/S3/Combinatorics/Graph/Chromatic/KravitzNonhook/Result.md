@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/Chromatic/KravitzNonhook/Result.resul
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Chromatic/KravitzNonhook/Result.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kravitz-2026-nonhook-chromatic-schur` (proved) by `D5/S3/Combinatorics/Graph/Chromatic/KravitzNonhook/Result.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kravitz-2026-nonhook-chromatic-schur","declaration_gid":"D5/S3/Combinatorics/Graph/Chromatic/KravitzNonhook/Result.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Noah Kravitz (2026). *e-positive partitions for chromatic symmetric functions*. DOI: [10.48550/arXiv.2606.10176](https://doi.org/10.48550/arXiv.2606.10176). URL: <https://arxiv.org/abs/2606.10176v2>.
