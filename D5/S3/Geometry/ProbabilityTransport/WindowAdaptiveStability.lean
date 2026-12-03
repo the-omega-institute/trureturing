@@ -11,9 +11,7 @@ module
 public import D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Data.List.Enum
-import all D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget
-import all D5.S3.Geometry.ProbabilityTransport.FiniteRateDelayStability
-import all D5.S3.Geometry.ProbabilityTransport.ThreeClockDelayStability
+import D5.S3.Geometry.ProbabilityTransport.ThreeClockDelayStability
 
 /-! Geometric thresholds concentrate the two-reading calibration at a cell with sufficient mass. -/
 

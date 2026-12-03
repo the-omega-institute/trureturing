@@ -39,10 +39,10 @@ def finiteMean (rate p : Fin n → ℝ) (offset command : ℝ) : ℝ :=
     Real.sinh (max 0 ((command + offset) * rate j - Real.log 2))
 
 /-- The time at which the rate's first-prime term turns on. -/
-def activation (rate : Fin n → ℝ) (j : Fin n) : ℝ := Real.log 2 / rate j
+@[expose] def activation (rate : Fin n → ℝ) (j : Fin n) : ℝ := Real.log 2 / rate j
 
 /-- Both commands lie after the indexed activation for every allowed offset. -/
-def pairedCommand (rate : Fin n → ℝ) (radius : ℝ) (index : Fin n × Fin 2) : ℝ :=
+@[expose] def pairedCommand (rate : Fin n → ℝ) (radius : ℝ) (index : Fin n × Fin 2) : ℝ :=
   activation rate index.1 + ((index.2.val : ℝ) + 2) * radius
 
 private def amplitude (rate p : Fin n → ℝ) (offset : ℝ) (index : Fin n × Fin 2) : ℝ :=
@@ -57,9 +57,9 @@ private def liftedMatrix (rate : Fin n → ℝ) (radius : ℝ) :
     coefficient (pairedCommand rate radius i * rate j.1 - Real.log 2) j.2
   else 0
 
-private theorem log_positive : 0 < Real.log 2 := Real.log_pos (by norm_num)
+theorem log_positive : 0 < Real.log 2 := Real.log_pos (by norm_num)
 
-private theorem gain_positive : 0 < Real.log 2 / Real.sqrt 2 :=
+theorem gain_positive : 0 < Real.log 2 / Real.sqrt 2 :=
   div_pos log_positive (Real.sqrt_pos.2 (by norm_num))
 
 private theorem activation_strict {rate : Fin n → ℝ} (hpos : ∀ j, 0 < rate j)
