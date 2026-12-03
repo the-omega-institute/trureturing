@@ -4,15 +4,21 @@ on:
     paths:
       - '.github/workflows/truth-offline-verify.yml'
       - '.github/workflows/truth-release-publish.yml'
+      - '.github/scripts/truth-mirror.py'
+      - '.github/scripts/test-truth-mirror.py'
       - 'Meta/tools-release.json'
   push:
     branches: [dev, 'integration-**']
     paths:
       - '.github/workflows/truth-offline-verify.yml'
       - '.github/workflows/truth-release-publish.yml'
+      - '.github/scripts/truth-mirror.py'
+      - '.github/scripts/test-truth-mirror.py'
       - 'Meta/tools-release.json'
 permissions:
   contents: read
+  packages: read
+  attestations: read
 jobs:
   verify:
     runs-on: ubuntu-24.04-arm
@@ -20,24 +26,32 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Exercise public mirror verification and Latest recovery
+        run: python3 -B .github/scripts/test-truth-mirror.py
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
         with:
           global-json-file: global.json
-      - name: Download the published archive and external record
+      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6
+        with:
+          version: 1.3.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Read back the three public assets and verify the historical OCI attestation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MIRROR_TAG: truth-release-c83b8fc4631bb15a2e19f19b32d99837815b8ab4a8904f488de1591472b0f44b
+          PINNED_SOURCE: 5ad2c386f72d1b7f2996b499ab79ac4d1c9d97ea
         run: |
-          set -euo pipefail
-          digest=c83b8fc4631bb15a2e19f19b32d99837815b8ab4a8904f488de1591472b0f44b
-          tag="truth-release-$digest"
-          base="https://github.com/the-omega-institute/trureturing/releases/download/$tag"
-          mkdir "$RUNNER_TEMP/truth-assets"
-          cd "$RUNNER_TEMP/truth-assets"
-          curl -fsSL "$base/$tag.tar.gz" -o "$tag.tar.gz"
-          curl -fsSL "$base/truth-release-publication.v1.json" -o truth-release-publication.v1.json
-          echo "7386ac639b7120697d51c84f33d3489739f96066e3df3689e0adcffd309a9560  $tag.tar.gz" | sha256sum -c -
+          python3 -I .github/scripts/truth-mirror.py verify
+          cd "$RUNNER_TEMP/truth-public-mirror"
+          echo "7386ac639b7120697d51c84f33d3489739f96066e3df3689e0adcffd309a9560  $MIRROR_TAG.tar.gz" | sha256sum -c -
       - id: verify
         uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
         with:
-          assets: ${{ runner.temp }}/truth-assets
+          assets: ${{ runner.temp }}/truth-public-mirror
           digest: sha256:c83b8fc4631bb15a2e19f19b32d99837815b8ab4a8904f488de1591472b0f44b
       - name: Check the hash returned from the archived publication
         env:
@@ -53,7 +67,7 @@ jobs:
       - name: Replay the protected publisher and rejected inputs using the historical record
         run: |
           rustup run 1.95.0 rustc --edition=2021 truth-publication-producer/verification/publication.rs -o "$RUNNER_TEMP/truth-admit"
-          python3 truth-publication-producer/tests/truth_publication.py "$RUNNER_TEMP/truth-admit" "$RUNNER_TEMP/truth-assets/truth-release-publication.v1.json"
+          python3 truth-publication-producer/tests/truth_publication.py "$RUNNER_TEMP/truth-admit" "$RUNNER_TEMP/truth-public-mirror/truth-release-publication.v1.json"
       - name: Check out the immutable source used to issue the historical release
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -70,7 +84,7 @@ jobs:
           set -euo pipefail
           bundle="$RUNNER_TEMP/historical-export"
           mkdir "$bundle"
-          tar -xzf "$RUNNER_TEMP"/truth-assets/truth-release-*.tar.gz -C "$bundle" \
+          tar -xzf "$RUNNER_TEMP"/truth-public-mirror/truth-release-*.tar.gz -C "$bundle" \
             ./truth-graph.v1.json ./raw-lean-report.json ./truth-export.v1.json
           "$EXPORTER" historical-source/Golden/Frozen/state "$bundle/truth-graph.v1.json" \
             "$bundle/raw-lean-report.json" "$(git -C historical-source rev-parse HEAD)" \

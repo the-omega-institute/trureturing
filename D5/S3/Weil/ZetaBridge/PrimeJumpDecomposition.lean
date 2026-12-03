@@ -47,49 +47,6 @@ private theorem convolution_square_eq_weil_test (f : WeilTestFunction) :
       Zeta23.EF.weilTest (f : ℝ → ℂ) (f : ℝ → ℂ) := by
   rfl
 
-private theorem integrable_normSq (f : WeilTestFunction) :
-    Integrable (fun y : ℝ => Complex.normSq (f y)) := by
-  exact (Complex.continuous_normSq.comp f.continuous).integrable_of_hasCompactSupport
-    (f.hasCompactSupport.comp_left (by simp))
-
-private theorem integrable_correlation (f : WeilTestFunction) (x : ℝ) :
-    Integrable (fun y : ℝ => f y * conj (f (y - x))) := by
-  apply Continuous.integrable_of_hasCompactSupport
-  · have hf : Continuous (f : ℝ → ℂ) := f.continuous
-    fun_prop
-  · exact f.hasCompactSupport.mul_right
-
-private theorem convolution_square_re (f : WeilTestFunction) (x : ℝ) :
-    (convolutionSquare f x).re =
-      ∫ y : ℝ, (f y * conj (f (y - x))).re := by
-  rw [convolutionSquare_apply]
-  exact (integral_re (integrable_correlation f x)).symm
-
-private theorem translation_energy_eq_correlation (f : WeilTestFunction) (x : ℝ) :
-    translationEnergy f x =
-      2 * l2Mass f - 2 * (convolutionSquare f x).re := by
-  have hNorm := integrable_normSq f
-  have hShift : Integrable (fun y : ℝ => Complex.normSq (f (y - x))) := by
-    simpa using hNorm.comp_sub_right x
-  have hCorrRe := (integrable_correlation f x).re.const_mul 2
-  rw [translationEnergy]
-  simp_rw [Complex.normSq_sub]
-  calc
-    (∫ y : ℝ, Complex.normSq (f y) + Complex.normSq (f (y - x)) -
-        2 * (f y * conj (f (y - x))).re) =
-        (∫ y : ℝ, Complex.normSq (f y) + Complex.normSq (f (y - x))) -
-          ∫ y : ℝ, 2 * (f y * conj (f (y - x))).re :=
-      integral_sub (hNorm.add hShift) hCorrRe
-    _ = ((∫ y : ℝ, Complex.normSq (f y)) +
-          ∫ y : ℝ, Complex.normSq (f (y - x))) -
-          2 * ∫ y : ℝ, (f y * conj (f (y - x))).re := by
-      rw [integral_add hNorm hShift, integral_const_mul]
-    _ = 2 * l2Mass f - 2 * (convolutionSquare f x).re := by
-      rw [integral_sub_right_eq_self (fun y : ℝ => Complex.normSq (f y)) x]
-      rw [← convolution_square_re]
-      unfold l2Mass
-      ring
-
 private theorem convolution_square_real (f : WeilTestFunction) (x : ℝ) :
     convolutionSquare f x = ((convolutionSquare f x).re : ℂ) := by
   have hfixed : involution (convolutionSquare f) = convolutionSquare f := by

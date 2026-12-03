@@ -44,7 +44,7 @@ set_option maxHeartbeats 0
 set_option Elab.async false
 
 private abbrev Row := Fin 4 → Fin 3
-private def horizontal : Finset (Fin 4 × Fin 4) := HardinA229582Strip.horizontal
+def horizontal : Finset (Fin 4 × Fin 4) := HardinA229582Strip.horizontal
 def between : Finset (Fin 4 × Fin 4) :=
   HardinA229582Strip.antidiagonal ∪ HardinA229582Strip.antidiagonal.image Prod.swap
 def Valid (p : Row) (d : ℕ) : Prop :=
@@ -74,7 +74,7 @@ def T : Matrix (Fin 10) (Fin 10) ℤ :=
     ![0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     ![0, 0, 0, 1, 0, 0, 0, 0, 0, 0]]
 def initial : Fin 10 → ℤ := ![6, 6, 12, 0, 0, 0, 12, 12, 6, 6]
-private def terminal : Fin 10 → ℤ := ![0, 0, 0, 1, 1, 1, 1, 1, 1, 1]
+def terminal : Fin 10 → ℤ := ![0, 0, 0, 1, 1, 1, 1, 1, 1, 1]
 def W : Fin 7 → Fin 10 → ℤ :=
   ![![6, 6, 12, 0, 0, 0, 12, 12, 6, 6],
     ![48, 24, 72, 54, 24, 84, 24, 24, 0, 6],

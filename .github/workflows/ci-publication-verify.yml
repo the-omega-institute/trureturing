@@ -119,11 +119,21 @@ jobs:
           [[ "$ANCHOR" =~ ^[0-9a-f]{40}$ ]]
           git fetch --no-tags --depth=2002 origin "$ANCHOR"
           [[ "$(git rev-parse FETCH_HEAD)" == "$ANCHOR" ]]
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/publication-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - id: entry
         name: Validate candidate, check the input patterns and strip checkout remote
         env:
           # The publication and restore programs and the build configuration they read.
           CI_HIT_PATHS: |
+            Meta/publication-job-checkout/mise.toml
+            .config/mise/conf.d/chrono-cache.toml
+            .config/mise/conf.d/trureturing-compiler-cache.toml
             .editorconfig
             .globalconfig
             .github/scripts/install-tools.py
@@ -164,8 +174,9 @@ jobs:
             lean-toolchain
             nuget.config
           CI_PUSH_BEFORE: ${{ github.event.before }}
-          CI_PUSH_RANGE: optional
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/publication-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-optional-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$CI_PUSH_BEFORE" "$CI_HIT_PATHS" >> "$GITHUB_OUTPUT"
       - name: Validate entry result
         env:
           HIT: ${{ steps.entry.outputs.hit }}
@@ -344,6 +355,13 @@ jobs:
             fi
             jq -e '.status == "404"' "$RUNNER_TEMP/prior-tag.json"
           done
+      - name: Install the pinned compiler cache tools
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          install_args: 'http:trureturing-compiler-cache http:chrono-cache'
+          cache: false
       - name: Restore from Release assets
         run: |
           test ! -e .lake/build
@@ -387,16 +405,25 @@ jobs:
           persist-credentials: false
       - name: Install the pinned tools release
         run: python3 .github/scripts/install-tools.py
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/publication-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
       - id: entry
         name: Validate candidate, check the input patterns and strip checkout remote
         env:
           CI_HIT_PATHS: |
+            Meta/publication-job-checkout/mise.toml
             .editorconfig
             .globalconfig
             .github/scripts/install-tools.py
             Meta/tools-release.json
             .github/workflows/ci-publication-verify.yml
             .github/workflows/scribe-release-publish.yml
+            .github/scripts/publish-scribe-release.py
             Meta/scribe-fetch/mise.toml
             Meta/scribe-publish/mise.toml
             .gitignore
@@ -411,8 +438,9 @@ jobs:
             global.json
             nuget.config
           CI_PUSH_BEFORE: ${{ github.event.before }}
-          CI_PUSH_RANGE: optional
-        run: bash tools/scripts/workflow/ci-entry.sh
+        run: |
+          mise -C Meta/publication-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-optional-job \
+            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$CI_PUSH_BEFORE" "$CI_HIT_PATHS" >> "$GITHUB_OUTPUT"
       - name: Validate entry result
         env:
           HIT: ${{ steps.entry.outputs.hit }}
@@ -448,6 +476,28 @@ jobs:
           VERIFY_BRANCH: ${{ github.event.repository.default_branch }}
         run: make scribe-release-verify-publish PREFIX="$VERIFY_PREFIX" VERIFY_BRANCH="$VERIFY_BRANCH"
       - if: steps.entry.outputs.hit == 'true'
+        id: reuse
+        name: Reuse the verified pack under the same content digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCRIBE_RELEASE_EVENTS: ${{ runner.temp }}/scribe-reuse-events.jsonl
+          VERIFY_BRANCH: ${{ github.event.repository.default_branch }}
+        run: make scribe-release-verify-publish PREFIX="$VERIFY_PREFIX" VERIFY_BRANCH="$VERIFY_BRANCH"
+      - if: steps.entry.outputs.hit == 'true'
+        name: Verify reuse kept the existing release and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CREATED_DIGEST: ${{ steps.publish.outputs.digest }}
+          REUSED_DIGEST: ${{ steps.reuse.outputs.digest }}
+          REUSE_EVENTS: ${{ runner.temp }}/scribe-reuse-events.jsonl
+        run: |
+          test "$CREATED_DIGEST" = "$REUSED_DIGEST"
+          test -f "$REUSE_EVENTS"
+          test ! -s "$REUSE_EVENTS"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERIFY_PREFIX-$REUSED_DIGEST" |
+            jq -e --arg title "Scribe verification pack · ${REUSED_DIGEST:0:8}" --arg url "https://github.com/$GITHUB_REPOSITORY/releases/latest" \
+              '.draft == false and .name == $title and (.body | split($url) | length == 2)'
+      - if: steps.entry.outputs.hit == 'true'
         name: Install the pinned Scribe fetch and release transport
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
@@ -461,6 +511,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DIGEST: ${{ steps.publish.outputs.digest }}
         run: make scribe-release-fetch PREFIX="$VERIFY_PREFIX" DIGEST="$DIGEST"
+      - if: always() && steps.reuse.outputs.target_commit != ''
+        name: Clean any release and tag created by the replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SCRIBE_RELEASE_EVENTS: ${{ runner.temp }}/scribe-reuse-events.jsonl
+          RELEASE_TARGET: ${{ steps.reuse.outputs.target_commit }}
+        run: mise -C Meta/scribe-publish exec http:chrono-host-release -- chrono-host-release cleanup-created-assets "$SCRIBE_RELEASE_EVENTS" "$GITHUB_REPOSITORY" "$VERIFY_PREFIX" "$RELEASE_TARGET"
       - if: always() && steps.publish.outputs.target_commit != ''
         name: Clean the verification release and tag created by this job
         env:

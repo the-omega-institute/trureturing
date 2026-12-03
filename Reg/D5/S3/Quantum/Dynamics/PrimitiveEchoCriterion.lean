@@ -97,5 +97,70 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   familyRecord := none
   options := #[]
 
+abbrev ControlParam := Σ d : ℕ, Step d
+abbrev controlSig := Reg.Support.SingleDependentReadout.signature ControlParam
+  (fun q => Vec q.1) (fun q => Vec q.1)
+
+def controlled : Realization controlSig :=
+  realize controlSig (fun _ q x => q.2.control *ᵥ x) (fun e => nomatch e)
+def disconnected : Realization controlSig :=
+  realize controlSig (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev controlArena : Arena where
+  signature := controlSig
+  Law R := ∀ {d : ℕ} (g : Step d) (x y : Vec d),
+    R.readout () ⟨d,g⟩ x ⬝ᵥ (g.control *ᵥ y) = (2:ℤ)^g.shift * (x ⬝ᵥ y)
+
+private theorem disconnected_fails : ¬controlArena.Law disconnected := by
+  intro law
+  have test := law (rankOneGate 0 dual) dual dual
+  change ((0 : Vec 3) ⬝ᵥ ((1 : Mat 3) *ᵥ dual)) = (2:ℤ)^0 * (dual ⬝ᵥ dual) at test
+  exact (by decide : ¬ ((0 : Vec 3) ⬝ᵥ ((1 : Mat 3) *ᵥ dual)) = (2:ℤ)^0 * (dual ⬝ᵥ dual)) test
+
+private theorem depends : ObservationalDependence controlSig controlled := by
+  intro _
+  refine ⟨⟨3,rankOneGate 0 dual⟩,0,dual,?_⟩
+  change ((1 : Mat 3) *ᵥ 0) ≠ (1 : Mat 3) *ᵥ dual
+  decide
+
+def controlEvidence : Registration controlArena (type_of% @control_pairing) where
+  actual := controlled
+  bridge := Iff.rfl
+  variation := ⟨control_pairing,disconnected,disconnected_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity controlArena.Law controlled disconnected disconnected_fails
+  dependence := depends
+
+def gainAudit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@control_pairing) (Realization controlSig) Unit Unit where
+  unitName := `Reg.D5.S3.Quantum.Dynamics.PrimitiveEchoCriterion.controlUnit
+  realizationName := `Reg.D5.S3.Quantum.Dynamics.PrimitiveEchoCriterion.controlEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨controlArena⟩
+  objectArena := .source ⟨controlArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source controlArena ⟨controlEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize controlSig (fun _ q x => q.2.control *ᵥ x) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Dynamics.PrimitiveEchoCriterion
+    definition := none
+    coordinates := #[0,1]
+    readouts := #[{
+      path := #["body","body","body","body","fn","arg","fn","arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 end Reg.D5.S3.Quantum.Dynamics.PrimitiveEchoCriterion

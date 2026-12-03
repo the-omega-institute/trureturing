@@ -128,19 +128,6 @@ private theorem sum_fib_succ_sub_mul (l : List ℕ) :
       simp only [List.map_cons, List.sum_cons]
       rw [Real.fib_succ_sub_goldenRatio_mul_fib, ih]
 
-private theorem pow_add_pow_succ {r : ℝ} (hr : r ^ 2 + r = 1) {a : ℕ} (ha : 1 ≤ a) :
-    r ^ a + r ^ (a + 1) = r ^ (a - 1) := by
-  conv_lhs =>
-    lhs
-    rw [show a = a - 1 + 1 by omega, pow_succ]
-  conv_lhs =>
-    rhs
-    rw [show a + 1 = (a - 1) + 2 by omega, pow_add]
-  calc
-    r ^ (a - 1) * r + r ^ (a - 1) * r ^ 2 =
-        r ^ (a - 1) * (r ^ 2 + r) := by ring
-    _ = r ^ (a - 1) := by rw [hr, mul_one]
-
 private theorem betaContraction_eq_digit_sum (v : ℕ) :
     betaContraction v = ((wdigits v).map (fun k => Real.goldenConj ^ k)).sum := by
   rw [betaContraction_eq_displacement]
@@ -170,50 +157,6 @@ private theorem betaContraction_eq_digit_sum (v : ℕ) :
         simp only [List.map_cons, List.sum_cons]
         linear_combination ih
   rw [hdisp, sum_fib_succ_sub_mul]
-
-private theorem sum_powers_le_sub_head {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
-    (hr : r ^ 2 + r = 1) {d a : ℕ} {l : List ℕ}
-    (hgap : (a :: l).Pairwise fun x y => y + 2 ≤ x)
-    (hmin : ∀ k ∈ a :: l, d + 1 ≤ k) :
-    ((a :: l).map fun k => r ^ k).sum ≤ r ^ d - r ^ (a + 1) := by
-  induction l generalizing a with
-  | nil =>
-      simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-      rw [le_sub_iff_add_le, pow_add_pow_succ hr (by have := hmin a (by simp); omega)]
-      rw [pow_le_pow_iff_right_of_lt_one₀ hr0 hr1]
-      have := hmin a (by simp)
-      omega
-  | cons b l ih =>
-      rw [List.pairwise_cons] at hgap
-      have hab : b + 2 ≤ a := hgap.1 b (by simp)
-      have htail : (b :: l).Pairwise fun x y => y + 2 ≤ x := hgap.2
-      have hmin_tail : ∀ k ∈ b :: l, d + 1 ≤ k := by
-        intro k hk
-        exact hmin k (by simp [hk])
-      have hih := ih htail hmin_tail
-      simp only [List.map_cons, List.sum_cons]
-      calc
-        r ^ a + (r ^ b + (l.map fun k => r ^ k).sum) ≤
-            r ^ a + (r ^ d - r ^ (b + 1)) := by
-              gcongr
-              simpa only [List.map_cons, List.sum_cons] using hih
-        _ ≤ r ^ d - r ^ (a + 1) := by
-          have hpowers : r ^ a + r ^ (a + 1) ≤ r ^ (b + 1) := by
-            rw [pow_add_pow_succ hr (by omega)]
-            rw [pow_le_pow_iff_right_of_lt_one₀ hr0 hr1]
-            omega
-          linarith
-
-private theorem sum_powers_lt {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
-    (hr : r ^ 2 + r = 1) {d : ℕ} {l : List ℕ}
-    (hgap : l.Pairwise fun x y => y + 2 ≤ x)
-    (hmin : ∀ k ∈ l, d + 1 ≤ k) :
-    (l.map fun k => r ^ k).sum < r ^ d := by
-  cases l with
-  | nil => simpa using pow_pos hr0 d
-  | cons a l =>
-      refine (sum_powers_le_sub_head hr0 hr1 hr hgap hmin).trans_lt ?_
-      exact sub_lt_self _ (pow_pos hr0 (a + 1))
 
 private theorem abs_sum_le_sum_abs : ∀ l : List ℝ, |l.sum| ≤ (l.map abs).sum
   | [] => by simp
@@ -290,7 +233,7 @@ private theorem least_digit_sum_sign {v k : ℕ}
         rw [abs_pow, abs_of_neg Real.goldenConj_neg, hpsi]
         simp
       _ < r ^ (k + 1) := by
-        apply sum_powers_lt hr0 hr1 hr htail_gap
+        apply ZeckendorfDisplacementReading.sum_powers_lt hr0 hr1 hr htail_gap
         intro j hj
         exact htail_min j hj
   have htail_small :

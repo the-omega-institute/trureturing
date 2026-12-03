@@ -19,46 +19,12 @@ namespace D5.S3.ArithSums.SpeziaA320043PrimeRowCriterion
 
 open D5.S3.ArithSums.SpeziaA320043SquareValuesRefutation
 
-private theorem prime_row (p : ℕ) (hp : p.Prime) :
-    (12 : ℤ) * (a (p - 1) : ℤ) = (p : ℤ) ^ 2 * ((p : ℤ) ^ 2 - 1) := by
-  have hp2 := hp.two_le
-  have he : p - 1 + 1 = p := Nat.sub_add_cancel (by omega)
-  have hs : a (p - 1) = ∑ k ∈ Finset.Icc 1 (p - 1), (p - k) ^ 2 * k := by
-    unfold a
-    rw [he]
-    apply Finset.sum_congr rfl
-    intro k hk
-    obtain ⟨hk1, hk2⟩ := Finset.mem_Icc.mp hk
-    have hcop : Nat.Coprime (p - k) k :=
-      (Nat.coprime_sub_self_left (by omega)).mpr
-        (hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hk1 (by omega)))
-    rw [hcop.gcd_eq_one]
-    simp
-  rw [hs, Nat.cast_sum, Finset.mul_sum]
-  let F : ℕ → ℤ := fun k =>
-    6 * (p : ℤ) ^ 2 * k * (k - 1) -
-    4 * p * k * (k - 1) * (2 * k - 1) + 3 * k ^ 2 * (k - 1) ^ 2
-  calc
-    (∑ k ∈ Finset.Icc 1 (p - 1), (12 : ℤ) * (((p - k) ^ 2 * k : ℕ) : ℤ)) =
-        ∑ k ∈ Finset.Icc 1 (p - 1), (F (k + 1) - F k) := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      have hk2 : k ≤ p := (Finset.mem_Icc.mp hk).2.trans (Nat.sub_le p 1)
-      simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_sub hk2]
-      dsimp [F]
-      ring
-    _ = F (p - 1 + 1) - F 1 := Finset.sum_Icc_sub (by omega) F
-    _ = (p : ℤ) ^ 2 * ((p : ℤ) ^ 2 - 1) := by
-      rw [he]
-      dsimp [F]
-      ring
-
 /-- For every prime `p ≥ 5`, `a(p-1)` is a perfect square if and only if `p^2 - 12 y^2 = 1`
 for some natural `y ≥ 1`; for every such `y`, `a(p-1) = (p y)^2`. -/
 theorem prime_row_square_iff (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) :
     ((∃ m : ℕ, a (p - 1) = m ^ 2) ↔ ∃ y : ℕ, 1 ≤ y ∧ (p : ℤ) ^ 2 - 12 * (y : ℤ) ^ 2 = 1) ∧
       ∀ y : ℕ, (p : ℤ) ^ 2 - 12 * (y : ℤ) ^ 2 = 1 → a (p - 1) = (p * y) ^ 2 := by
-  have hr := prime_row p hp
+  have hr := SpeziaA320043SquareValuesRefutation.prime_row p hp
   have hsuff : ∀ y : ℕ, (p : ℤ) ^ 2 - 12 * (y : ℤ) ^ 2 = 1 → a (p - 1) = (p * y) ^ 2 := by
     intro y hy
     have he : (a (p - 1) : ℤ) = ((p * y) ^ 2 : ℕ) := by

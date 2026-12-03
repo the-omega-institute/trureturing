@@ -177,3 +177,133 @@ priority or open-problem resolution is claimed for this module.
 These sources identify the target, scalar predecessor, and analytic radial
 measure implication. This note does not establish bibliographic priority or
 exclude a later resolution.
+
+## Commuting relative denominator and radial numerator
+
+Keep the actual trace curve \(g(t)\) and the four endpoint
+conditions above. For \(\alpha\ge2\) write
+\(p=1-1/\alpha\) and \(S=Y^{-1/2}KY^{-1/2}\).
+
+If \([S,Y]=[S,X]=0\), then
+\[
+ |g'''(0)|\le[(\alpha-2)+(\alpha+1)\|S\|]g''(0),\qquad
+ g''(0)\ge0 .
+\]
+The numerator direction \(H\) may couple distinct eigenspaces
+of \(S\). After normalizing \(Y\), write the sandwich as a
+commuting affine trace-power baseline plus the perturbation
+\(t(I+tS)^{-p/2}(B-AS)(I+tS)^{-p/2}\), where
+\(A=Y^{-p/2}XY^{-p/2}\) and \(B=Y^{-p/2}HY^{-p/2}\).
+The divided-difference Hessian weights have logarithmic
+derivatives between \(-\lambda_{\max}(S)\) and
+\(-\lambda_{\min}(S)\). The trace-pencil measure bounds the
+remaining cubic. If \([S,H]=0\), the older radial-denominator
+theorem already applies on each \(S\)-eigenspace.
+[Trace-pencil measure](https://arxiv.org/abs/2310.03227v1)
+· [Identity-center cubic checkpoint](https://github.com/the-omega-institute/trureturing/pull/23635)
+
+If \(H=0\), the denominator center and its direction may
+be arbitrary and noncommuting. For every real \(\alpha\ge2\),
+\[
+ g''(0)\ge0,\qquad
+ |g'''(0)|\le \frac{3\alpha}{2}\,g''(0)
+                \le(2\alpha-1)g''(0).
+\]
+The isospectral pencil \(P(t)=X^{1/2}(Y+tK)^{-p}X^{1/2}\)
+has a positive resolvent integral. Set \(A=P(0)\) and
+\(E=A^{(\alpha-2)/2}\). Sector bounds and the Herglotz
+representation give a positive scalar resolvent measure on
+\([-1,1]\) for the auxiliary trace
+\(\operatorname{Tr}[(EP(t)E)^{1/p}]\).
+The two normalized gradients agree, cancelling the third-order
+matrix coefficient. The normalized Hessian weights are reciprocal
+hyperbolic divided differences times a common positive factor.
+Their difference controls the remaining mixed derivative.
+
+For \(H=hX\), joint degree-one homogeneity gives the cubic
+coefficient \((3\alpha/2)(1+|h|)+3|h|\). This implies the
+conjectured coefficient whenever
+\(|h|\le(\alpha-2)/(3\alpha+6)\).
+The earlier direct resolvent estimate supplies another coefficient
+and slope interval in the initial proof.
+[All-exponent proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1201#issuecomment-7329891042)
+· [Earlier proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1201)
+
+The full conjecture with independent \(H,K\) remains open.
+
+## Proportional centers with independent directions
+
+Suppose \(X=cY\) with \(c>0\). For all real \(\alpha\ge2\)
+and every finite dimension, let \(h=X^{-1/2}HX^{-1/2}\)
+and \(k=Y^{-1/2}KY^{-1/2}\). Then
+\[
+ |g'''(0)|\le[(\alpha-2)\|h-k\|+3\|k\|]g''(0),
+ \qquad g''(0)\ge0 .
+\]
+Under the endpoint conditions this gives the sharp conjectured
+coefficient \(2\alpha-1\) for independent \(H,K\), including
+noncommuting directions. The center normalization \(c=1\) gives
+\(g''(0)=Q_Y(H-K)\), where
+\(Q_Y(U)=D_X^2\Psi_\alpha(Y,Y)[U,U]\).
+
+Joint convexity and degree-one homogeneity imply the
+subadditivity inequality
+\[
+ \Psi_\alpha(Y+P+sU,Y+P)
+ \le \Psi_\alpha(Y+sU,Y)+\operatorname{Tr}P\qquad (P\succeq0).
+\]
+Equality at \(s=0\) gives \(Q_{Y+P}(U)\le Q_Y(U)\).
+The degree \(-1\) scaling of \(Q_Y\) then controls its
+derivative along \(K\) by \(\|k\|Q_Y\).
+The moving-center Taylor formula isolates this derivative with
+factor three, and the trace-pencil measure controls the remaining
+pure cubic. The case \(H=X,K=-Y\) attains the sharp coefficient.
+[Frank–Lieb, Proposition 3](https://arxiv.org/abs/1306.5358)
+· [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1201#issuecomment-7330500472)
+
+The same relative-norm bound holds under a common orthogonal
+decomposition for \(X,Y,K\) when, in each block, either
+\(X_j=c_jY_j\) or \(K_j=k_jY_j\). The direction \(H\) can
+couple different blocks. For the moving-center expansion, let
+\(J_j=c_jK_j\) in a proportional block and \(J_j=k_jX_j\)
+in a radial block. Along \((X+tJ,Y+tK)\) the trace is affine
+and its numerator gradient is constant. Subadditivity has
+exact contact with the corresponding positive block increments,
+so the Hessian comparison applies to the full perturbation
+\(H-J\), including its off-diagonal blocks.
+[Direct-sum proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1201#issuecomment-7330585287)
+
+## A strict qubit bound for commuting denominator pencils
+
+Let \(X,Y>0\) and \(H,K\) be complex Hermitian \(2\times2\)
+matrices with \(X\pm H,Y\pm K\succeq0\) and \([Y,K]=0\).
+Set \(A=Y^{-1/3}XY^{-1/3}\), \(B=Y^{-1/3}HY^{-1/3}\),
+and \(S=Y^{-1/2}KY^{-1/2}\). Write \(a,b\) for the eigenvalues
+of \(A\) and \(k_-\le k_+\) for those of \(S\). For
+\(g(t)=\Psi_3(X+tH,Y+tK)\), the commutator gives the lower bound
+\[
+ (2+3\|S\|)g''(0)-|g'''(0)|
+ \ \ge\
+ \frac{7(a^2+3ab+b^2)}{36(a+b)}
+ (k_+-k_-)\|[A,S]\|_{\mathrm F}^2 .
+\]
+Here \(\|\cdot\|\) is the operator norm and
+\(\|\cdot\|_{\mathrm F}\) is the Frobenius norm.
+Commuting \(Y,K\) reduce the entire curve to the identity
+denominator center. The existing qubit theorem supplies the uniform
+coefficient \(5\). Keeping two positive summands of the existing
+Gram decomposition gives the displayed strictness estimate.
+[Identity-center qubit theorem](https://github.com/the-omega-institute/trureturing/pull/23154)
+· [Proof and exact examples](https://github.com/the-omega-institute/trureturing-requests/issues/1201#issuecomment-7333245619)
+
+With distinct ratios, positive-curvature equality in
+\(g'''(0)\le5g''(0)\) forces \(A,B,S\) to be simultaneously
+diagonal. Up to swapping the two coordinates,
+\(S=\operatorname{diag}(-1,k_+)\) and
+\(B=\operatorname{diag}(a,bk_+)\) in that basis.
+Reversing both directions gives the negative equality case.
+An explicit strictly feasible noncommuting family approaches
+the uniform coefficient \(5\). A second exact example has a
+negative signed gap for the off-diagonal trace term on its own
+and a positive signed gap for the full trace.
+[Equality analysis and rational checks](https://github.com/the-omega-institute/trureturing-requests/issues/1201#issuecomment-7333245619)
