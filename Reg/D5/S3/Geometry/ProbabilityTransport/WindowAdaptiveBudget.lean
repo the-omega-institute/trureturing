@@ -1,6 +1,7 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 import D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-! Source-bound table readouts for the exact adaptive recovery laws. -/
 
@@ -11,7 +12,7 @@ open _root_.D5.S3.Geometry.ProbabilityTransport
 open AdaptiveOffsetBudget (transcript)
 open FiniteRateDelayStability (activation finiteMean pairedCommand)
 open ThreeClockDelay (mean offsetBound)
-open WindowAdaptiveBudget (exists_scan_identifies exists_three_clock_scan)
+open WindowAdaptiveBudget (exists_scan_identifies exists_three_clock_scan coeff paired_command_bounds)
 open LeanInformationAudit
 
 namespace Reg.D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget
@@ -199,5 +200,115 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end ThreeClocks
+
+namespace PairedCommands
+
+abbrev Parameters := Σ n : ℕ, Σ _ : Fin n → ℝ, Σ _ : ℝ, Σ _ : Fin n, Σ _ : Fin 2, Fin n
+
+abbrev signature : Signature where
+  Params := Parameters
+  State _ := ℝ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output _ _ := ℝ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : Realization signature :=
+  realize signature (fun _ ⟨_, rate, b, i, k, j⟩ x =>
+    coeff rate (pairedCommand rate b (i, k)) x j) (fun e => nomatch e)
+
+def rejected : Realization signature := realize signature (fun _ _ _ => 3) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ} {rate : Fin n → ℝ} {b : ℝ},
+    0 < b → (∀ j, 0 < rate j ∧ rate j ≤ 1) →
+    (∀ i j, i < j → 4 * b ≤ activation rate j - activation rate i) →
+    (∀ i k x, |x| ≤ b → pairedCommand rate b (i, k) + x ≤ Real.log 3) →
+    Function.Injective (pairedCommand rate b) ∧
+    (∀ i k j x, |x| ≤ b →
+      0 ≤ R.readout () ⟨n, rate, b, i, k, j⟩ x ∧
+        R.readout () ⟨n, rate, b, i, k, j⟩ x ≤ 2) ∧
+    (∀ i k j x y, |x| ≤ b → |y| ≤ b →
+      |R.readout () ⟨n, rate, b, i, k, j⟩ x -
+        R.readout () ⟨n, rate, b, i, k, j⟩ y| ≤ 2 * |x - y|)
+
+private theorem bridge : (type_of% @paired_command_bounds) ↔ arena.Law actual := Iff.rfl
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have hwindow (i : Fin 1) (k : Fin 2) (x : ℝ) (hx : |x| ≤ 1 / 1000) :
+      pairedCommand (fun _ : Fin 1 => 1) (1 / 1000) (i, k) + x ≤ Real.log 3 := by
+    have hk : (k.val : ℝ) ≤ 1 := by exact_mod_cast (show k.val ≤ 1 by omega)
+    have hx' := (abs_le.mp hx).2
+    simp only [pairedCommand, activation, div_one]
+    linarith [Real.log_two_lt_d9, Real.log_three_gt_d9]
+  have hw := h (n := 1) (rate := fun _ => 1) (b := 1 / 1000) (by norm_num)
+    (by intro j; norm_num) (by
+      intro i j hij
+      exfalso
+      exact (Fin.fin_one_eq_zero i ▸ Fin.fin_one_eq_zero j ▸ hij).false) hwindow
+  have hbad := (hw.2.1 0 0 0 0 (by norm_num)).2
+  norm_num [rejected, realize] at hbad
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro i
+  refine ⟨⟨1, fun _ => 1, 1, 0, 0, 0⟩, 0, 1, ?_⟩
+  intro he
+  have hp : 0 < Real.log 2 / Real.sqrt 2 := FiniteRateDelayStability.gain_positive
+  simp only [actual, realize, coeff, pairedCommand, activation, div_one, Fin.val_zero, Nat.cast_zero,
+    zero_add, mul_one, add_zero] at he
+  rw [show (Real.log 2 + 2 : ℝ) - Real.log 2 = 2 by ring,
+    show (Real.log 2 + 2 + 1 : ℝ) - Real.log 2 = 3 by ring,
+    max_eq_right (by norm_num : (0 : ℝ) ≤ 2), max_eq_right (by norm_num : (0 : ℝ) ≤ 3)] at he
+  have hneq := Real.sinh_injective (mul_left_cancel₀ hp.ne' he)
+  norm_num at hneq
+
+def source : Registration arena (type_of% @paired_command_bounds) where
+  actual := actual
+  bridge := bridge
+  variation := ⟨bridge.mp (@paired_command_bounds), rejected, rejected_law⟩
+  sensitivity := ⟨fun i => ⟨rejected,
+    fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected_law⟩,
+    fun e => nomatch e⟩
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@paired_command_bounds) (Realization signature) Unit Unit where
+  unitName := `Reg.D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget.PairedCommands.unit
+  realizationName :=
+    `Reg.D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget.PairedCommands.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget
+    definition := none
+    coordinates := #[0, 1, 2, 7, 8, 9]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "fn",
+        "arg", "body", "body", "body", "body", "body", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end PairedCommands
 
 end Reg.D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget

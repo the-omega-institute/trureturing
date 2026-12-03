@@ -10,6 +10,7 @@ module
 
 public import D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Data.List.Enum
 import D5.S3.Geometry.ProbabilityTransport.ThreeClockDelayStability
 
@@ -24,7 +25,7 @@ noncomputable section
 open scoped BigOperators Matrix
 open Finset
 open D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveBudget
-  (coeff coeff_eq_zero active_arg_pos read_eq)
+  (coeff coeff_eq_zero active_arg_pos read_eq paired_command_bounds)
 open D5.S3.Geometry.ProbabilityTransport.FiniteRateDelayStability
 
 namespace D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveStability
@@ -102,6 +103,70 @@ private theorem diag_det_lower {rate : Fin n → ℝ} {b x y : ℝ} (i : Fin n)
       ring
     _ ≤ g ^ 2 * (Real.sinh d * |Real.sinh (u - v)|) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (abs_sinh_ge_abs _) hd.le) (sq_nonneg g)
+
+private theorem gain_ge_quarter : (1 / 4 : ℝ) ≤ Real.log 2 / Real.sqrt 2 := by
+  apply (le_div_iff₀ (Real.sqrt_pos.2 (by norm_num))).2
+  have hs : Real.sqrt 2 ≤ 2 := (Real.sqrt_le_left (by norm_num)).2 (by norm_num)
+  linarith [Real.log_two_gt_d9]
+
+private theorem explicit_rows {rate : Fin n → ℝ} {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1)
+    (hrange : ∀ j, (1 / 2 : ℝ) ≤ rate j ∧ rate j ≤ 1)
+    (horder : StrictAnti rate)
+    (hgap : ∀ i j, i < j → 4*b ≤ activation rate j - activation rate i)
+    (hwindow : ∀ i k x, |x| ≤ b → pairedCommand rate b (i, k) + x ≤ Real.log 3) :
+    Function.Injective (pairedCommand rate b) ∧
+    (∀ i k j x, |x| ≤ b →
+      0 ≤ coeff rate (pairedCommand rate b (i,k)) x j ∧
+        coeff rate (pairedCommand rate b (i,k)) x j ≤ 2) ∧
+    (∀ i k j x y, |x| ≤ b → |y| ≤ b →
+      |coeff rate (pairedCommand rate b (i,k)) x j -
+        coeff rate (pairedCommand rate b (i,k)) y j| ≤ 2 * |x-y|) ∧
+    (∀ i x, |x| ≤ b → b/64 ≤ coeff rate (pairedCommand rate b (i,0)) x i) ∧
+    (∀ i x y, |x| ≤ b → |y| ≤ b → (b/64)*|x-y| ≤
+      |coeff rate (pairedCommand rate b (i,0)) x i -
+        coeff rate (pairedCommand rate b (i,0)) y i|) ∧
+    (∀ i x y, |x| ≤ b → |y| ≤ b → (b/64)*|x-y| ≤
+      |coeff rate (pairedCommand rate b (i,0)) x i * coeff rate (pairedCommand rate b (i,1)) y i -
+        coeff rate (pairedCommand rate b (i,1)) x i * coeff rate (pairedCommand rate b (i,0)) y i|) := by
+  let g := Real.log 2 / Real.sqrt 2
+  have hr (j) : 0 < rate j := (by norm_num : (0 : ℝ) < 1 / 2).trans_le (hrange j).1
+  obtain ⟨hinjective, hvals, hlip⟩ :=
+    paired_command_bounds hb (fun j => ⟨hr j, (hrange j).2⟩) hgap hwindow
+  refine ⟨hinjective, hvals, hlip, ?_, ?_, ?_⟩
+  · intro i x hx
+    have hprod : b / 2 ≤ ((2 : ℝ) * b + x) * rate i := by
+      have hmul := mul_le_mul_of_nonneg_left (hrange i).1 hb.le
+      have hmono := mul_le_mul_of_nonneg_right (show b ≤ 2 * b + x by
+        linarith [(abs_le.mp hx).1]) (hr i).le
+      linarith
+    have hs : b / 2 ≤ Real.sinh (((2 : ℝ) * b + x) * rate i) :=
+      hprod.trans (Real.self_le_sinh_iff.mpr (by linarith))
+    rw [diag_coeff i 0 hb hx hr horder]
+    norm_num
+    calc
+      b / 64 ≤ (1/4 : ℝ) * (b/2) := by linarith
+      _ ≤ g * Real.sinh ((2*b+x)*rate i) := mul_le_mul gain_ge_quarter hs
+        (by linarith) gain_positive.le
+  · intro i x y hx hy
+    refine (mul_le_mul_of_nonneg_right ?_ (abs_nonneg (x-y))).trans
+      (diag_slope i hb hx hy hr horder)
+    calc
+      b / 64 ≤ (1/4 : ℝ) * (1/2) := by linarith
+      _ ≤ g * rate i := mul_le_mul gain_ge_quarter (hrange i).1 (by norm_num) gain_positive.le
+  · intro i x y hx hy
+    refine (mul_le_mul_of_nonneg_right ?_ (abs_nonneg (x-y))).trans
+      (diag_det_lower i hb hx hy hr horder)
+    have hs : b / 2 ≤ Real.sinh (b * rate i) := by
+      have hmul := mul_le_mul_of_nonneg_left (hrange i).1 hb.le
+      have hmono := Real.self_le_sinh_iff.mpr (mul_nonneg hb.le (hr i).le)
+      linarith
+    calc
+      b / 64 = (1/4 : ℝ)^2 * (b/2) * (1/2) := by ring
+      _ ≤ g^2 * Real.sinh (b * rate i) * rate i := by
+        have hp : (1/4 : ℝ)^2 ≤ g^2 := pow_le_pow_left₀ (by norm_num) gain_ge_quarter 2
+        have hm := mul_le_mul hp hs (by linarith) (sq_nonneg g)
+        exact mul_le_mul hm (hrange i).1 (by norm_num)
+          (mul_nonneg (sq_nonneg g) (Real.sinh_nonneg_iff.mpr (mul_nonneg hb.le (hr i).le)))
 
 private theorem unclipped_lipschitz (b t s : ℝ) : ∃ L ≥ 0,
     ∀ x y : ℝ, |x| ≤ b → |y| ≤ b →
@@ -214,18 +279,21 @@ private theorem abs_weighted_sum_le {ι : Type*} (s : Finset ι) (a v : ι → �
       exact mul_le_mul_of_nonneg_right (hB j hj) (abs_nonneg _)
     _ = B * ∑ j ∈ s, |v j| := (mul_sum _ _ _).symm
 
-private theorem triangular_bound (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B) :
-    ∃ T ≥ 1, ∀ (a : Fin n → Fin n → ℝ) (v : Fin n → ℝ) (k : ℕ) (ε : ℝ),
+private def triangularFactor (n : ℕ) (m B : ℝ) : ℝ :=
+  (1 + (1 + B * n) / m) ^ n
+
+private theorem triangular_bound_explicit (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B) :
+    1 ≤ triangularFactor n m B ∧ ∀ (a : Fin n → Fin n → ℝ) (v : Fin n → ℝ) (k : ℕ) (ε : ℝ),
       (∀ i, m ≤ a i i) → (∀ i j, |a i j| ≤ B) → (∀ i j, i < j → a i j = 0) →
       0 ≤ ε → (∀ i, i.val < k → |∑ j, a i j * v j| ≤ ε) →
-      ∀ i, i.val < k → |v i| ≤ T * ε := by
+      ∀ i, i.val < k → |v i| ≤ triangularFactor n m B * ε := by
   let D := 1 + (1 + B * n) / m
   have hD : 1 ≤ D := le_add_of_nonneg_right (div_nonneg (by positivity) hm.le)
   have hmD : 1 + B * n ≤ m * D := by
     dsimp [D]
     rw [mul_add, mul_one, mul_div_cancel₀ _ hm.ne']
     exact le_add_of_nonneg_left hm.le
-  refine ⟨D ^ n, one_le_pow₀ hD, ?_⟩
+  refine ⟨one_le_pow₀ hD, ?_⟩
   intro a v k ε hdiag hupper hzero hε hread i hi
   suffices hrec : ∀ l : Fin n, l.val < k → |v l| ≤ D ^ (l.val + 1) * ε by
     exact (hrec i hi).trans (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hD i.isLt) hε)
@@ -270,6 +338,13 @@ private theorem triangular_bound (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B) :
       _ ≤ m * D * (D ^ l.val * ε) := mul_le_mul_of_nonneg_right hmD (by positivity)
       _ = m * (D ^ (l.val + 1) * ε) := by rw [pow_succ]; ring
 
+private theorem triangular_bound (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B) :
+    ∃ T ≥ 1, ∀ (a : Fin n → Fin n → ℝ) (v : Fin n → ℝ) (k : ℕ) (ε : ℝ),
+      (∀ i, m ≤ a i i) → (∀ i j, |a i j| ≤ B) → (∀ i j, i < j → a i j = 0) →
+      0 ≤ ε → (∀ i, i.val < k → |∑ j, a i j * v j| ≤ ε) →
+      ∀ i, i.val < k → |v i| ≤ T * ε := by
+  exact ⟨triangularFactor n m B, triangular_bound_explicit m B hm hB⟩
+
 private theorem observation_difference {ι : Type*} (s : Finset ι) (a b p q : ι → ℝ)
     {B δ : ℝ} (hp : ∀ j, 0 ≤ p j) (hB : ∀ j ∈ s, |b j| ≤ B)
     (hL : ∀ j ∈ s, |a j - b j| ≤ B * δ) :
@@ -282,15 +357,15 @@ private theorem observation_difference {ι : Type*} (s : Finset ι) (a b p q : �
       (abs_weighted_sum_le s (fun j => a j - b j) p hL)
   exact (abs_add_le _ _).trans (add_le_add (abs_weighted_sum_le s b (fun j => p j - q j) hB) hpert)
 
-private theorem prefix_difference (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B) :
-    ∃ T ≥ 1, ∀ (a b : Fin n → Fin n → ℝ) (p q : Fin n → ℝ) (k : ℕ) (E δ : ℝ),
+private theorem prefix_difference_explicit (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B) :
+    1 ≤ triangularFactor n m B ∧ ∀ (a b : Fin n → Fin n → ℝ) (p q : Fin n → ℝ) (k : ℕ) (E δ : ℝ),
       (∀ i, m ≤ b i i) → (∀ i j, |b i j| ≤ B) → (∀ i j, i < j → a i j = 0 ∧ b i j = 0) →
       (∀ i, 0 ≤ p i) → 0 ≤ E → 0 ≤ δ →
       (∀ i j, |a i j - b i j| ≤ B * δ) →
       (∀ i, i.val < k → |(∑ j, a i j * p j) - (∑ j, b i j * q j)| ≤ E) →
-      ∀ i, i.val < k → |p i - q i| ≤ T * (E + B * δ * ∑ j ∈ univ.filter (fun j => j.val < k), p j) := by
-  obtain ⟨T,hT,hSolve⟩ := triangular_bound (n := n) m B hm hB
-  refine ⟨T,hT,?_⟩
+      ∀ i, i.val < k → |p i - q i| ≤ triangularFactor n m B * (E + B * δ * ∑ j ∈ univ.filter (fun j => j.val < k), p j) := by
+  obtain ⟨hT,hSolve⟩ := triangular_bound_explicit (n := n) m B hm hB
+  refine ⟨hT,?_⟩
   intro a b p q k E δ hdiag hupper hzero hp hE hδ hL hRead
   let s := univ.filter (fun j : Fin n => j.val < k)
   apply hSolve b (fun j => p j - q j) k (E + B * δ * ∑ j ∈ s, p j) hdiag hupper
@@ -312,6 +387,15 @@ private theorem prefix_difference (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B) :
       have h := abs_weighted_sum_le s (fun j => a i j - b i j) p (fun j _ => hL i j)
       simpa only [abs_of_nonneg (hp _)] using h
     exact (abs_sub _ _).trans (add_le_add (hRead i hi) hpert)
+
+private theorem prefix_difference (m B : ℝ) (hm : 0 < m) (hB : 0 ≤ B) :
+    ∃ T ≥ 1, ∀ (a b : Fin n → Fin n → ℝ) (p q : Fin n → ℝ) (k : ℕ) (E δ : ℝ),
+      (∀ i, m ≤ b i i) → (∀ i j, |b i j| ≤ B) → (∀ i j, i < j → a i j = 0 ∧ b i j = 0) →
+      (∀ i, 0 ≤ p i) → 0 ≤ E → 0 ≤ δ →
+      (∀ i j, |a i j - b i j| ≤ B * δ) →
+      (∀ i, i.val < k → |(∑ j, a i j * p j) - (∑ j, b i j * q j)| ≤ E) →
+      ∀ i, i.val < k → |p i - q i| ≤ T * (E + B * δ * ∑ j ∈ univ.filter (fun j => j.val < k), p j) := by
+  exact ⟨triangularFactor n m B, prefix_difference_explicit m B hm hB⟩
 
 private theorem paired_residual {a₀ a₁ b₀ b₁ p q B m δ R : ℝ}
     (hp : 0 ≤ p) (hB : 0 ≤ B) (hb₀ : |b₀| ≤ B) (hb₁ : |b₁| ≤ B)
@@ -452,6 +536,37 @@ private theorem rows_for_history {threshold : ℕ → ℝ} {h : List ℝ}
         simp [List.length_take, min_eq_left (by omega : j.val+1 ≤ h.length)]
       simp [noisyRow, hf, hlen', Nat.mod_eq_of_lt j.isLt, show j.val ≠ i by omega]
 
+private theorem noisyRow_injective {n : ℕ} {threshold : ℕ → ℝ} {h : List ℝ}
+    (hlen : h.length = n+1) :
+    Function.Injective (fun j : Fin (n+1) => noisyRow (n := n) threshold (h.take j.val)) := by
+  obtain ⟨k,_,hbefore,hcase⟩ := rows_for_history (n := n) (threshold := threshold) hlen
+  rcases hcase with hk | ⟨hkn,_,hpaired,hafter⟩
+  · intro i j he
+    change noisyRow (n := n) threshold (h.take i.val) = noisyRow (n := n) threshold (h.take j.val) at he
+    have hi : i ≤ k := by change i.val ≤ k.val; omega
+    have hj : j ≤ k := by change j.val ≤ k.val; omega
+    rw [hbefore i hi, hbefore j hj] at he
+    exact congrArg Prod.fst he
+  · let position (index : Fin (n+1) × Fin 2) : ℕ :=
+      index.1.val + if index.2 = 1 ∨ k < index.1 then 1 else 0
+    have hinv (i : Fin (n+1)) : position (noisyRow threshold (h.take i.val)) = i.val := by
+      by_cases hi : i ≤ k
+      · rw [hbefore i hi]
+        have hki : ¬ k < i := not_lt_of_ge hi
+        simp [position, hki]
+      · by_cases hs : i.val = k.val+1
+        · rw [hs, hpaired]
+          simp [position]
+        · have hlt : k.val < i.val := (lt_of_not_ge hi : k < i)
+          let p : Fin (n+1) := ⟨i.val-1, by omega⟩
+          have hp : k < p := by change k.val < p.val; dsimp [p]; omega
+          have hpn : p.val < n := by dsimp [p]; omega
+          have he : i.val = p.val+1 := by dsimp [p]; omega
+          rw [he, hafter p hp hpn]
+          simp [position, hp]
+    intro i j h
+    exact Fin.ext ((hinv i).symm.trans ((congrArg position h).trans (hinv j)))
+
 private theorem sum_at_cell {r p : Fin (n+1) → ℝ} {k : Fin (n+1)} (hz : ∀ j, k < j → r j = 0) :
     (∑ j, r j * p j) = ∑ j ∈ univ.filter (fun j : Fin (n+1) => j.val < k.val), r j * p j + r k * p k := by
   let s := univ.filter (fun j : Fin (n+1) => j.val < k.val)
@@ -485,8 +600,19 @@ private theorem sum_prefix_bound {u : Fin (n+1) → ℝ} {k : ℕ} {L : ℝ} (hL
       apply mul_le_mul_of_nonneg_right _ hL
       exact_mod_cast (Finset.card_le_univ (s := s)).trans_eq (Fintype.card_fin (n+1))
 
+/-- A uniform stability constant for the threshold scan with certified row bounds. -/
+@[expose] def stabilityConstant (size : ℕ) (b B m : ℝ) : ℝ :=
+  let N : ℝ := size
+  let T := (1 + (1+B*N)/m)^size
+  let H := B * (1+B*N*T)
+  let J := 2*B*(1+H) + 2*H + 1
+  let R := 1 + (2*N/m)*(4*B + 4*B*J/m)
+  let c := (R^(size-1))⁻¹
+  let L := 8*B*J/(m*c)
+  L + N*T*(2+B*L) + 4*(1+2*b)/c
+
 set_option maxHeartbeats 800000 in
-private theorem threshold_scan_bound (row : Fin (n+1) × Fin 2 → ℝ → Fin (n+1) → ℝ)
+private theorem threshold_scan_bound_explicit (row : Fin (n+1) × Fin 2 → ℝ → Fin (n+1) → ℝ)
     {b B m : ℝ} (hb : 0 < b) (hB : 1 ≤ B) (hm : 0 < m)
     (hvals : ∀ i k j x, |x|≤b → 0 ≤ row (i,k) x j ∧ row (i,k) x j ≤ B)
     (hlip : ∀ i k j x y, |x|≤b → |y|≤b → |row (i,k) x j - row (i,k) y j| ≤ B*|x-y|)
@@ -495,16 +621,17 @@ private theorem threshold_scan_bound (row : Fin (n+1) × Fin 2 → ℝ → Fin (
     (hdet : ∀ i x y, |x|≤b → |y|≤b → m*|x-y| ≤
       |row (i,0) x i * row (i,1) y i - row (i,1) x i * row (i,0) y i|)
     (hzero : ∀ i k j x, |x|≤b → i < j → row (i,k) x j = 0) :
-    ∃ (threshold : ℕ → ℝ) (C : ℝ), 0 < C ∧
+    ∃ (threshold : ℕ → ℝ), 0 < stabilityConstant (n+1) b B m ∧
       ∀ (h : List ℝ), h.length = n+1 → ∀ (p q : Fin (n+1) → ℝ) (x y η : ℝ),
       (∀ j, 0 ≤ p j) → (∀ j, 0 ≤ q j) → (∑ j,p j)=1 → (∑ j,q j)=1 →
       |x|≤b → |y|≤b → 0 ≤ η →
       (∀ l (hl : l < h.length), |row (noisyRow threshold (h.take l)) x ⬝ᵥ p - h[l]| ≤ η) →
       (∀ l (hl : l < h.length), |row (noisyRow threshold (h.take l)) y ⬝ᵥ q - h[l]| ≤ η) →
-      |x-y| ≤ C*η ∧ ∀ j, |p j-q j| ≤ C*η := by
+      |x-y| ≤ stabilityConstant (n+1) b B m * η ∧ ∀ j, |p j-q j| ≤ stabilityConstant (n+1) b B m * η := by
   classical
   have hB0 : 0 < B := zero_lt_one.trans_le hB
-  obtain ⟨T,hT,ht⟩ := prefix_difference (n := n+1) m B hm hB0.le
+  let T := triangularFactor (n+1) m B
+  obtain ⟨hT,ht⟩ := prefix_difference_explicit (n := n+1) m B hm hB0.le
   have hT0 : 0 < T := zero_lt_one.trans_le hT
   let N : ℝ := (n+1 : ℕ)
   have hN : 1 ≤ N := by dsimp [N]; exact_mod_cast Nat.succ_le_succ (Nat.zero_le n)
@@ -543,7 +670,10 @@ private theorem threshold_scan_bound (row : Fin (n+1) × Fin 2 → ℝ → Fin (
   have hL : 0 < L := by dsimp [L]; positivity
   let C := L + N*T*(2+B*L) + 4*(1+2*b)/c
   have hC : 0 < C := by dsimp [C]; positivity
-  refine ⟨threshold,C,hC,?_⟩
+  have hCeq : stabilityConstant (n+1) b B m = C := by
+    simp only [stabilityConstant, N, T, triangularFactor, H, J, R, c, L, C, Nat.add_sub_cancel]
+  rw [hCeq]
+  refine ⟨threshold,hC,?_⟩
   intro h hlen p q x y η hp hq hp1 hq1 hx hy hη hpFit hqFit
   have hp_le (j) : p j ≤ 1 := hp1 ▸ single_le_sum (fun i _ => hp i) (mem_univ j)
   have hq_le (j) : q j ≤ 1 := hq1 ▸ single_le_sum (fun i _ => hq i) (mem_univ j)
@@ -771,6 +901,26 @@ private theorem threshold_scan_bound (row : Fin (n+1) × Fin 2 → ℝ → Fin (
         rw [hlast] at hmatch
         exact hmatch.trans ((sum_prefix_bound (n := n) (k := n) (by positivity) hMassEach).trans hMassCap)
 
+private theorem threshold_scan_bound (row : Fin (n+1) × Fin 2 → ℝ → Fin (n+1) → ℝ)
+    {b B m : ℝ} (hb : 0 < b) (hB : 1 ≤ B) (hm : 0 < m)
+    (hvals : ∀ i k j x, |x|≤b → 0 ≤ row (i,k) x j ∧ row (i,k) x j ≤ B)
+    (hlip : ∀ i k j x y, |x|≤b → |y|≤b → |row (i,k) x j - row (i,k) y j| ≤ B*|x-y|)
+    (hdiag : ∀ i x, |x|≤b → m ≤ row (i,0) x i)
+    (hslope : ∀ i x y, |x|≤b → |y|≤b → m*|x-y| ≤ |row (i,0) x i-row (i,0) y i|)
+    (hdet : ∀ i x y, |x|≤b → |y|≤b → m*|x-y| ≤
+      |row (i,0) x i * row (i,1) y i - row (i,1) x i * row (i,0) y i|)
+    (hzero : ∀ i k j x, |x|≤b → i < j → row (i,k) x j = 0) :
+    ∃ (threshold : ℕ → ℝ) (C : ℝ), 0 < C ∧
+      ∀ (h : List ℝ), h.length = n+1 → ∀ (p q : Fin (n+1) → ℝ) (x y η : ℝ),
+      (∀ j, 0 ≤ p j) → (∀ j, 0 ≤ q j) → (∑ j,p j)=1 → (∑ j,q j)=1 →
+      |x|≤b → |y|≤b → 0 ≤ η →
+      (∀ l (hl : l < h.length), |row (noisyRow threshold (h.take l)) x ⬝ᵥ p - h[l]| ≤ η) →
+      (∀ l (hl : l < h.length), |row (noisyRow threshold (h.take l)) y ⬝ᵥ q - h[l]| ≤ η) →
+      |x-y| ≤ C*η ∧ ∀ j, |p j-q j| ≤ C*η := by
+  obtain ⟨threshold, hC, hStable⟩ :=
+    threshold_scan_bound_explicit row hb hB hm hvals hlip hdiag hslope hdet hzero
+  exact ⟨threshold, stabilityConstant (n+1) b B m, hC, hStable⟩
+
 /-- A single policy and constant control all tables compatible with one noisy history. -/
 theorem exists_noisy_scan (rate : Fin (n+1) → ℝ) (b : ℝ)
     (hb : 0 < b) (hr : ∀ j, 0 < rate j)
@@ -795,6 +945,45 @@ theorem exists_noisy_scan (rate : Fin (n+1) → ℝ) (b : ℝ)
     (fun i k j x hx hij => coeff_eq_zero k hb hx hr hgap hij)
   let step (history : List ℝ) := pairedCommand rate b (noisyRow threshold history)
   refine ⟨step,C,hC,fun history => ⟨noisyRow threshold history,rfl⟩,?_⟩
+  intro h hlen p q x y η hp hq hp1 hq1 hx hy hη hpFit hqFit
+  exact hStable h hlen p q x y η hp hq hp1 hq1 hx hy hη
+    (fun l hl => by simpa only [row,read_eq,step] using hpFit l hl)
+    (fun l hl => by simpa only [row,read_eq,step] using hqFit l hl)
+
+/-- Rows bounded in the first-prime window give an explicit stability constant and distinct commands. -/
+theorem exists_explicit_noisy_scan (rate : Fin (n+1) → ℝ) (b : ℝ)
+    (hb : 0 < b) (hb1 : b ≤ 1)
+    (hrange : ∀ j, (1/2 : ℝ) ≤ rate j ∧ rate j ≤ 1)
+    (hgap : ∀ i j, i < j → 4*b ≤ activation rate j - activation rate i)
+    (hwindow : ∀ (a : Fin (n+1) × Fin 2) x, |x| ≤ b →
+      pairedCommand rate b a + x ≤ Real.log 3) :
+    let C := stabilityConstant (n+1) b 2 (b/64)
+    ∃ (step : List ℝ → ℝ), 0 < C ∧
+      (∀ history, ∃ i : Fin (n+1) × Fin 2, step history = pairedCommand rate b i) ∧
+      (∀ (h : List ℝ), h.length = n+1 →
+        Function.Injective (fun j : Fin (n+1) => step (h.take j.val))) ∧
+      ∀ (h : List ℝ), h.length = n+1 → ∀ (p q : Fin (n+1) → ℝ) (x y η : ℝ),
+      (∀ j, 0 ≤ p j) → (∀ j, 0 ≤ q j) → (∑ j,p j)=1 → (∑ j,q j)=1 →
+      |x|≤b → |y|≤b → 0 ≤ η →
+      (∀ l (hl : l < h.length), |finiteMean rate p x (step (h.take l)) - h[l]| ≤ η) →
+      (∀ l (hl : l < h.length), |finiteMean rate q y (step (h.take l)) - h[l]| ≤ η) →
+      |x-y| ≤ C*η ∧ ∀ j, |p j-q j| ≤ C*η := by
+  have hr (j) : 0 < rate j := (by norm_num : (0 : ℝ) < 1 / 2).trans_le (hrange j).1
+  have horder : StrictAnti rate := by
+    intro i j hij
+    by_contra! h
+    have hle : activation rate j ≤ activation rate i :=
+      div_le_div_of_nonneg_left log_positive.le (hr i) h
+    linarith [hgap i j hij]
+  obtain ⟨hinjective, hvals, hlip, hdiag, hslope, hdet⟩ :=
+    explicit_rows hb hb1 hrange horder hgap (fun i k x hx => hwindow (i,k) x hx)
+  let row (a : Fin (n+1) × Fin 2) (x : ℝ) := coeff rate (pairedCommand rate b a) x
+  obtain ⟨threshold, hC, hStable⟩ :=
+    threshold_scan_bound_explicit row hb (by norm_num) (by positivity : 0 < b/64)
+      hvals hlip hdiag hslope hdet (fun i k j x hx hij => coeff_eq_zero k hb hx hr hgap hij)
+  let step (history : List ℝ) := pairedCommand rate b (noisyRow threshold history)
+  refine ⟨step, hC, fun history => ⟨noisyRow threshold history, rfl⟩,
+    fun h hlen => hinjective.comp (noisyRow_injective hlen), ?_⟩
   intro h hlen p q x y η hp hq hp1 hq1 hx hy hη hpFit hqFit
   exact hStable h hlen p q x y η hp hq hp1 hq1 hx hy hη
     (fun l hl => by simpa only [row,read_eq,step] using hpFit l hl)
