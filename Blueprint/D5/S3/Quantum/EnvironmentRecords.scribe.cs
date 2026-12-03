@@ -2277,6 +2277,49 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "exactly at c≥1/3. For k=3 the bound is strict, since the fourth vector "
                     + "completing three maximally entangled vectors is itself maximally entangled. "
                     + "The exact score in the strict regimes remains open. The proof is in request #1354.")))),
+            new DocumentBlock.Section(H("Sharp local entropy order for products of free fermion primaries"), Blocks(
+                Paragraph(Text(
+                    "Lashkari, Mohanty, Shi, Song and Wang conjecture the small-mixture entropy "
+                    + "law for a vacuum and a primary on an interval of fraction x>1/2. For a "
+                    + "tensor product of m independent single-fermion primaries, restrict each "
+                    + "species to normalized bands of its added mode at modular frequencies "
+                    + "in [j,j+1). At large j, the vacuum occupation is comparable to e^(−2πj) "
+                    + "and the added mode weight is comparable to e^(−2π(1−x)j).")),
+                Paragraph(Text(
+                    "In each species, project to the sector with one particle "
+                    + "in the selected bands. The rank-one covariance update gives a positive "
+                    + "rank-one contribution to that sector's unnormalized density. On the tensor "
+                    + "product sector, project onto its coherent component with total band index M. "
+                    + "The vacuum probability is comparable to e^(−2πM). The primary probability "
+                    + "is at least a constant times M^(m−1)e^(−2π(1−x)M), from the number of tuples "
+                    + "with that total index. The projection is a bounded even observable in the "
+                    + "same interval.")),
+                Paragraph(Text(
+                    "For mixture weight t, choose M so that t M^(m−1)e^(2πxM) has constant "
+                    + "order. Binary measurement data processing then bounds the relative "
+                    + "entropy below by a positive constant times "
+                    + "t^(1/x)[log(1/t)]^((m−1)/x).")),
+                Paragraph(Text(
+                    "For the upper bound, exhaust the interval by finite CAR subalgebras "
+                    + "compatible with the modular frequency bands. On each restriction the full "
+                    + "primary Fock density is (1−ξ)R+ARA*, where R is the vacuum density, "
+                    + "A is a creation operator and 0≤ξ≤1. For a product term with k creation "
+                    + "insertions, split its vacuum-conjugated operator by total band index N, "
+                    + "using bands of unit width for the modular energy 2πω. The output of one shell "
+                    + "has trace at most a constant times (N+1)^(k−1)e^(−(1−x)N). Wick's "
+                    + "four-point rule bounds its sandwiched Hilbert–Schmidt norm by a "
+                    + "constant times (N+1)^(k−1)e^((x−1/2)N).")),
+                Paragraph(Text(
+                    "Weighted Cauchy–Schwarz controls cross terms among the low shells. "
+                    + "Hilbert–Schmidt orthogonality gives the trace of the high shells. "
+                    + "For finite primary density σ and tensor vacuum density ρ, balancing the two "
+                    + "estimates bounds Tr(σ−λρ)₊ by order "
+                    + "λ^(1−1/x)(1+log λ)^((m−1)/x) on every finite restriction. The "
+                    + "hockey-stick integral gives the entropy upper bound, and Hiai's "
+                    + "martingale convergence theorem passes it to the same interval. The "
+                    + "bounds match for m independent single-fermion primaries at fixed "
+                    + "1/2<x<1. The paper gives the m=1 exponent. Equation (148) for "
+                    + "general primaries remains open. Both proofs are in request #1359.")))),
             new DocumentBlock.Section(H("Approximate phase records under adaptive observation"), Blocks(
                 Paragraph(Text(
                     "Fix m windows per block and K distinct equally spaced "

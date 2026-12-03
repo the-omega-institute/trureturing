@@ -380,3 +380,39 @@ mapped entangled Schur remainder. The separability of this
 active parent remains open.
 [Cariello, qubit-factor symmetry theorem](https://arxiv.org/abs/1405.3634v1)
 · [Proofs and exact certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7369899167)
+
+## Jensen gap rigidity and separable parents with entangled remainders
+
+For the full-pole binary interpolation parent, write
+\(f_g(t)=t^2/(1+gt)\), \(Y=\Phi(C)\), and
+\(\Delta_g=\Phi(f_g(C))-f_g(Y)\) for a unital positive map.
+The exact inverse-Jensen identity expresses \(\Delta_g\) as a
+sum of positive spectral-effect squares. The six gaps
+control the failure of the effects \(\Phi(E_j)\) to be
+projections. Their common zero subspace reduces the effects,
+and on that subspace \(\Phi\) agrees with a completely
+positive map on real symmetric inputs. In particular the
+mapped positive Schur remainder stays strictly positive
+on the common zero subspace.
+
+Adding a sufficiently large scalar multiple of the identity
+to every interpolation residue \(R_g\), with the matching
+diagonal compensation in \(B\), preserves the Schur remainder
+exactly and yields a physically separable parent. The proof
+bounds its mapped remainder by a positive identity minus
+a controlled multiple of the gap sum. The extra scalar
+residues dominate that loss. For the explicit rational
+example the sufficient additional shift is
+\(151596274404357603061632000\).
+The estimate is conservative. The originally supplied
+unshifted parent remains undecided.
+
+Every positive map annihilating the complementary support
+penalty factors through the corresponding local real
+qutrit compression of the parent and cannot detect it.
+For the exact map associated with the Choi witness, the
+mapped Schur remainder has expectation \(-12\), whereas
+the mapped physical parent has a Schur pivot bounded
+below by \(10^7I_9\). This provides an explicit case
+where inverse-Jensen gaps defeat the Schur witness.
+[Quantitative proof and rational certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7372117336)
