@@ -279,7 +279,7 @@ pr-watch: | install-tools
 endif
 
 gate:
-	@/bin/bash tools/scripts/local-harness-gate.sh --base "$$GATE_BASE" --purpose "$$GATE_PURPOSE"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check local-gate "$$GATE_BASE" "$$GATE_PURPOSE"
 gate: export GATE_BASE := $(value BASE)
 gate: export GATE_PURPOSE := $(if $(PURPOSE),$(value PURPOSE),pull-request)
 
