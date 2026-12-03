@@ -76,6 +76,18 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOc
 
 Let q be the distance of |B| from a multiple of 81, with 13≤q≤15. If the four independent shifts have total directional loss at most 4(q−1), each of the two edit sets from majority rounding has size at most 21, 24 or 28 at q=13, q=14 or q=15, respectively. The total edit count is at most 56. In each fiber only one edit sign occurs, and its size is the minority occupancy. The rank-four profile is subadditive for arguments whose sum is at most 56. Summing separately by sign therefore bounds the sum of the two global profile values by the loss budget. If x≥y are the two edit counts, the divisibility of the rounded size by 81 and the total edit bound give x=y+q. A finite kernel check of the total and profile bounds for these sizes gives the three bounds on x.
 
+**Theorem 1.7 (Majority edit sizes at residue distances sixteen and seventeen).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_sixteen_to_seventeen`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_sixteen_to_seventeen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let r be |B| mod 81 and q=min(r,81−r) in {16,17}. Suppose four independent shifts have total directional loss at most 4(q−1). Write x and y for the larger and smaller edit sizes from majority rounding on cosets of their span. Then x=y+q. Deletions exceed insertions by q at r=q, and insertions exceed deletions by q at r=81−q. Use the minimum sum of original profile values over partitions into minority sizes at most 40. The refined profile agrees with the original through 40 and is subadditive through total 64. Applying it separately to the two signs bounds the sum of the resulting profile values by 4(q−1). The total edit size is at most the same budget. The signed difference between deletions and insertions is congruent to r modulo 81 because the rounded size is divisible by 81. Its magnitude could be 81−q only for q=17 with (x,y)=(64,0), which costs 65 against the budget of 64. With magnitude q, the congruence fixes the sign. The two arithmetic budget inequalities hold exactly for y=0,…,14 at q=16 and y∈{0,…,16,18} at q=17, with x=y+q. At q=17, the pair (34,17) costs 65. These ranges describe the arithmetic constraints on geometric edits.
+
 ## References
 
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFive_rounding_error`
@@ -83,5 +95,6 @@ Let q be the distance of |B| from a multiple of 81, with 13≤q≤15. If the fou
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_edit_cap`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_le_basis_loss`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_sixteen_to_seventeen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_rounding_error`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding](Rounding.md)
