@@ -298,7 +298,11 @@ jobs:
       - id: omega_toolchain
         name: Select the pinned Lean toolchain
         if: ${{ !cancelled() && steps.omega_headers.outputs.activation == 'headers' }}
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - id: omega_impact
         name: Refine the Omega hit
         if: ${{ !cancelled() && (steps.omega_headers.outputs.activation == 'skip' || steps.omega_toolchain.outcome == 'success') }}
@@ -560,9 +564,17 @@ jobs:
           LAKE_ARTIFACT_CACHE: 'true'
           LAKE_RESTORE_ARTIFACTS: 'true'
           STRATALINT_NATIVE_REPORT_WORKERS: auto
+          STRATALINT_RUNNER_DIAGNOSTICS: ${{ runner.debug == '1' || contains(github.event.pull_request.labels.*.name, 'lean-cache-diagnostics') }}
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json"
+        run: |
+          check=(mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE"
+            trureturing-ci-check current pr-lean --scope-file "$RUNNER_TEMP/current-lean-plan.json")
+          if [[ "$STRATALINT_RUNNER_DIAGNOSTICS" == true ]]; then
+            bash .github/actions/lean-compile-layer/measure.sh --report "${check[@]}"
+          else
+            "${check[@]}"
+          fi
       - id: checked
         name: Confirm selected current checks succeeded
         run: echo 'unit=current' >> "$GITHUB_OUTPUT"

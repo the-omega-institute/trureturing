@@ -378,3 +378,25 @@ For the degree-five (4,1,1) service distribution, every edge on a graph cycle mu
 
 The common-zero-neighbor branch of the two exact 2+1+1 resource partitions is also impossible. Different positive-role sets force a single nonzero boundary term. Equal positive-role sets force the degree-two restriction rank on an eleven-label core to be at most one, whereas the complementary three-label cut requires rank at least two. Together with the distinct-zero-neighbor exclusion, this proves that no all-serving (4,1,1) configuration has both partitions saturated. Its common-column edge must exist with period zero or one of the two exceptional nonzero values, and in the latter case at most one partition is saturated.
 [Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7390828387)
+
+## Exclusion of the all-serving (4,1,1) zero-common-edge case
+
+The two common column vertices cannot have a zero-period mutual edge. The six-set rank condition makes each apex's zero-spoke graph on the four remaining exterior labels a matching. Signed three-to-two support reduction preserves rational first and second homology, with top trimming preserving the torus ring. This rules out the cross-period edges that would be required by the cyclic-edge cup obstruction. The complete local theorem includes arbitrary mixed supported rows. The two exceptional nonzero common-edge periods remain to be addressed.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7391843057)
+
+## Complete exclusion of the all-serving (4,1,1) distribution
+
+Every all-serving degree-five configuration with two unique common columns and four serving labels in the third column is impossible, including arbitrary mixed supported rows. The matching and signed three-to-two support reduction are independent of the common-column edge. Applying the forbidden-period lemma symmetrically forces two actual triangular cofaces of cyclic edges. Their period equations contradict the six-set restriction rank. This closes the entire (4,1,1) distribution for every status or period of the common-column edge.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7392322658)
+
+## Complete exclusion of the all-serving (3,2,1) distribution
+
+A globally support-minimal degree-five configuration with six serving exterior labels and a unique common column is impossible. Pivot the base triangle to that column. The opposite edge has an actual triangular coface by the cyclic-edge cup obstruction. Three possible coface labels force three common columns, one permits a free collapse, and two permit deletion of the opposite edge and its cofaces while retaining the detecting cycle. The resulting seven-label restriction has rank at most two, contradicting injectivity for a nonzero triple product. This closes (3,2,1) and supplies a second proof for (4,1,1). Among the all-serving distributions only (2,2,2) remains.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7393256724)
+
+## Supported edge links and the all-serving (2,2,2) distribution
+
+Every edge of a globally support-minimal detecting three-cycle has at least four supported edge-link vertices. A triangular supported link admits a signed three-to-two correction preserving first and second rational homology, followed by top-dimensional trimming. Two apices with zero-period spokes to two exterior labels joined by a zero edge force the corresponding opposite-base edges into the detecting support. Consequently each has at least four supported triangular coface labels.
+
+The (2,2,2) all-serving distribution cannot have an exterior label serving all five apices in its assigned column. The pivot uses the maximum support incidence five and the restriction-rank obstructions. The remaining six service sets are nonempty and proper, with the two sets in each column covering all five apices.
+[Independent review and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7393719897)
