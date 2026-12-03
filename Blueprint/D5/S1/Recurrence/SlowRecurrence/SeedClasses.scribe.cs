@@ -65,14 +65,6 @@ internal sealed class SeedClassesDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Supporting declaration for the proof of the full critical-set count."))),
                 DescribeRole.Definition),
             Describe.Lean(
-                DescribeId.Create("capital-w"),
-                DeclarationHandle.Create(Module + ".W"),
-                H("W"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Supporting declaration for the proof of the full critical-set count."))),
-                DescribeRole.Definition),
-            Describe.Lean(
                 DescribeId.Create("mem-winning-seeds"),
                 DeclarationHandle.Create(Module + ".mem_winningSeeds"),
                 H("Winning seed test"),

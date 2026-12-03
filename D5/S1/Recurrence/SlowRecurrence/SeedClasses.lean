@@ -233,10 +233,6 @@ def seedValue (m : ℤ) (t : ℕ) (i : Σ _ : ℕ, ℕ) : ℤ :=
 def winningValues (m : ℤ) (t : ℕ) : Finset ℤ :=
   (winningSeeds m (t % 4)).image (seedValue m t)
 
-def W (m : ℤ) (r : ℕ) : ℕ :=
-  ∑ c ∈ Finset.Icc 2 (D m).toNat,
-    if (c : ℤ) * (m + 1) ^ 2 ≤ m * residue m r c then c - 1 else 0
-
 theorem mem_winningSeeds {m : ℤ} {r : ℕ} {i : Σ _ : ℕ, ℕ} :
     i ∈ winningSeeds m r ↔
       (2 : ℕ) ≤ i.1 ∧ i.1 ≤ (D m).toNat ∧ i.2 < i.1 - 1 ∧
