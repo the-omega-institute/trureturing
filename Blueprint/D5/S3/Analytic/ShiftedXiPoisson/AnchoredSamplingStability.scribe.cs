@@ -1,0 +1,70 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.ShiftedXiPoisson;
+
+internal sealed class AnchoredSamplingStabilityDocument : IScribeDocumentDefinition
+{
+    private const string Module = "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Stability of shrinking anchored Nyman samples",
+        H("The highest profile coefficient determines the limiting inverse"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("anchored-nyman-scaled-inverse"),
+                DeclarationHandle.Create(Module + ".scaled_inverse_tendsto"),
+                H("Limit of the scaled inverse"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Fix a known multiplicity bound M of at least two and M − 1 distinct "
+                        + "positive relative depths zᵢ in (0, 1]. Sample the original coefficient "
+                        + "at zero and at parameters whose depths are t zᵢ. For the original "
+                        + "real weights, the sampling operator is a square matrix L(t).")),
+                    Paragraph(Text(
+                        "For profile coefficients fⱼ and moments Iⱼ = ∫ (1 + u²)⁻ʲ du, "
+                        + "interpolate ∑ⱼ Iⱼ tʲ fⱼ Xʲ⁻¹ at the fixed nodes zero and zᵢ. "
+                        + "The original readings a give the value t a₀/4 "
+                        + "at zero and (a₀ − aᵢ)/((1 + kᵢ) zᵢ) at zᵢ. Reconstruction of "
+                        + "the weights from these coefficients, multiplied by tᴹ, extends continuously "
+                        + "to t = 0. This extension equals tᴹ L(t)⁻¹ for 0 < t ≤ 1."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("anchored-nyman-limit-rank"),
+                DeclarationHandle.Create(Module + ".limitingMatrix_rank"),
+                H("One-dimensional limiting image"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Only the highest profile coefficient survives in the scaled inverse. "
+                        + "Its interpolation functional has coefficient −βᵢ at the positive "
+                        + "reading aᵢ, with βᵢ = 1/(zᵢ² ∏ⱼ≠ᵢ (zᵢ − zⱼ)). The product ranges "
+                        + "over the other positive nodes. The anchor coefficient "
+                        + "is the sum of the βᵢ. The output vector comes from the negative "
+                        + "positive-degree coefficients of (1 − X)ᴹ divided by the moment "
+                        + "of order M. Its last coordinate is nonzero. "
+                        + "Distinct positive nodes make every βᵢ nonzero."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("anchored-nyman-amplification"),
+                DeclarationHandle.Create(Module + ".inverse_norm_tendsto"),
+                H("Positive leading constant for maximum-norm errors"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Equip the reading and weight spaces with their maximum norms. The "
+                        + "induced matrix norm is the maximum absolute row sum. Multiplying "
+                        + "the inverse norm by tᴹ gives a finite positive limit equal to "
+                        + "the norm of the explicit limiting matrix. The binomial coefficient "
+                        + "binom(M, floor(M/2)) divided by the moment of order M multiplies "
+                        + "the absolute row sum |∑ᵢ βᵢ| + ∑ᵢ |βᵢ|. Its first term comes from "
+                        + "the anchor reading and its second term comes from the positive readings.")),
+                    Paragraph(Text(
+                        "The result holds for a fixed finite support bound and fixed relative "
+                        + "depths with arbitrary signed reading errors."))),
+                DescribeRole.Theorem)),
+        []));
+}
