@@ -12,7 +12,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \forall h \in \mathbb{
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. DOI: [10.48550/arXiv.2611.38607](https://doi.org/10.48550/arXiv.2611.38607). URL: <https://arxiv.org/abs/2611.38607v1>.
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. URL: <https://arxiv.org/abs/2611.38607v1>.
 
 *Commentary.*
 
@@ -26,7 +26,7 @@ $$\forall A \in \mathbb{N},\; \forall B \in \mathbb{N},\; \operatorname{upperTer
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. DOI: [10.48550/arXiv.2611.38607](https://doi.org/10.48550/arXiv.2611.38607). URL: <https://arxiv.org/abs/2611.38607v1>.
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. URL: <https://arxiv.org/abs/2611.38607v1>.
 
 *Commentary.*
 
@@ -40,7 +40,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \operatorname{lowerMin
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. DOI: [10.48550/arXiv.2611.38607](https://doi.org/10.48550/arXiv.2611.38607). URL: <https://arxiv.org/abs/2611.38607v1>.
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. URL: <https://arxiv.org/abs/2611.38607v1>.
 
 *Commentary.*
 
@@ -54,7 +54,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; \operatorname{upperMin
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. DOI: [10.48550/arXiv.2611.38607](https://doi.org/10.48550/arXiv.2611.38607). URL: <https://arxiv.org/abs/2611.38607v1>.
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. URL: <https://arxiv.org/abs/2611.38607v1>.
 
 *Commentary.*
 
@@ -72,7 +72,7 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; 0<a \Rightarrow 0<b \R
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. DOI: [10.48550/arXiv.2611.38607](https://doi.org/10.48550/arXiv.2611.38607). URL: <https://arxiv.org/abs/2611.38607v1>.
+*Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. URL: <https://arxiv.org/abs/2611.38607v1>.
 
 *Commentary.*
 
