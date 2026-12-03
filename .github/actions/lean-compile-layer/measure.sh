@@ -72,8 +72,9 @@ def report_phase(pid, started_ns):
     try:
         args = (Path("/proc") / str(pid) / "cmdline").read_bytes().split(b"\0")
         producers = {b"scoped.py", b"trureturing-lean-report"}
-        if not any(arg.rsplit(b"/", 1)[-1] in producers and operation == b"produce"
-                   for arg, operation in zip(args, args[1:])):
+        if args[0].rsplit(b"/", 1)[-1].startswith(b"python"):
+            args = args[2:] if args[1:2] == [b"-B"] else args[1:]
+        if len(args) < 2 or args[0].rsplit(b"/", 1)[-1] not in producers or args[1] != b"produce":
             return None
         report = Path(os.fsdecode(args[args.index(b"--report") + 1]))
         batch = report.parent
@@ -86,13 +87,19 @@ def report_phase(pid, started_ns):
             stat = os.fstat(stream.fileno())
             if stat.st_mtime_ns < started_ns:
                 return None
-            stream.seek(max(0, stat.st_size - 4096))
+            offset = max(0, stat.st_size - 4096)
+            stream.seek(offset)
             lines = stream.read(4096).split(b"\n")
-        if len(lines) >= 2:
-            row = json.loads(lines[-2])
-            return {key: row[key][:256] for key in ("phase", "boundary", "module", "operation")
-                    if isinstance(row.get(key), str)}
-    except (OSError, ValueError, IndexError, AttributeError):
+        # Exclude any leading fragment and trailing unterminated row.
+        for line in reversed(lines[int(offset > 0):-1]):
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict) and isinstance(row.get("phase"), str):
+                return {key: row[key][:256] for key in ("phase", "boundary", "module", "operation")
+                        if isinstance(row.get(key), str)}
+    except (OSError, ValueError, IndexError):
         pass
     return None
 
