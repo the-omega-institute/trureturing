@@ -101,3 +101,48 @@ Each subsequential limit is non-atomic by a surviving prime term or the
 Lindeberg theorem. The primitive functional equation transfers the result
 to the lower critical integers.
 [Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7364743325)
+
+## Full tuple sizes in two additional conductor ranges
+
+The fixed-weight density-one conclusion and uniform zero count also
+hold in each of the following ranges, for every tuple size up to the
+cusp-space dimension.
+
+- The conductor \(D\) is divisible by every prime up to
+  \(\sqrt{\log D}\). The Rankin–Selberg prime number theorem supplies a
+  uniform covariance lower bound from the available primes in an
+  interval of size proportional to \(\log D\). At that variance scale
+  the composite-index tail tends to zero, leaving a non-atomic limit
+  for the normalized prime sum.
+- The least bound \(P_K(D)\) for a set of primes outside \(D\) whose
+  Hecke eigenvalues distinguish every pair of eigenforms satisfies
+  \(\log P_K(D)=o(\log\log D)\). Hecke products of degree at most
+  \(d-1\) give a Fourier coefficient witness for every nonzero cusp
+  form. A logarithmic small-value estimate and Bernstein polynomial
+  comparison transfer the Haar bound to the growing character modulus.
+
+Both ranges allow an unbounded number of distinct prime divisors.
+The density theorem below removes the conductor conditions.
+[Proofs and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7364860428)
+
+## Fixed-weight density at arbitrary common conductors
+
+Fix even weight \(K\), a parity, and a tuple size at most
+\(\dim S_K\). As the common conductor tends to infinity through
+admissible primitive conductors, a proportion \(1-o(1)\) of ordered
+distinct primitive-character tuples gives independent twisted periods
+simultaneously at every noncentral critical integer. The proportion
+of twists vanishing on a nonzero form tends to zero uniformly over
+the form. There is no condition on the factorization of the conductor.
+
+Polarized Cayley–Hamilton and the prime-power Hecke recurrence control
+the tails in total prime multiplicity relative to the Haar variance.
+Carbery–Wright and Jensen's inequality give a uniform small-value bound
+on the normalized Haar model. Quantitative primitive-character
+orthogonality supplies an exactly finitely independent phase model
+after smoothing and a vanishing correction in total variation.
+Introducing independent radii and applying Kane's Gaussian polynomial
+threshold theorem transfers the small-value estimate to the exact
+twist ensemble. The primitive functional equation supplies the
+lower critical integers. The every-tuple conjectures remain open.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7365304566)
