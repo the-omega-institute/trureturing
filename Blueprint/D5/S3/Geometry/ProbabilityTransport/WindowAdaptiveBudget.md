@@ -36,10 +36,25 @@ Use the original 64 three-clock rates and offset bound. Sort the rates for the a
 
 The 64 exact calibrated model means identify both unknowns, including tables with empty cells and offsets at the endpoints. The exact lower bound applies to arbitrary deterministic policies with the same budget interpretation. Error sensitivity of a decision at a zero reading and finite-trial estimation require different guarantees.
 
+**Theorem 1.3 (Separated paired commands with bounded offset sensitivity).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/WindowAdaptiveBudget.paired_command_bounds`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/WindowAdaptiveBudget.paired_command_bounds` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Take positive rates at most one and a positive offset radius b. Suppose every later activation is at least four b after the earlier activation, and every paired command with an admissible offset has effective time at most log three. Each pair lies two and three b beyond its activation. These command times are distinct, their coefficients lie between zero and two, and each coefficient changes by at most twice the offset change.
+
+The activation gaps keep the active indices fixed over the closed offset interval. A coefficient at a later inactive index is zero, including a possible activation equality at the endpoint. For an active index, the smooth hyperbolic-sine argument lies between zero and log three. Its derivative in the offset has magnitude at most the gain times the rate times the hyperbolic cosine of log three. The gain and the rate are at most one and that cosine is five thirds. The mean value theorem gives the stated offset bound.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/WindowAdaptiveBudget.exists_scan_identifies`
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/WindowAdaptiveBudget.exists_three_clock_scan`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/WindowAdaptiveBudget.paired_command_bounds`
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/AdaptiveOffsetBudget](AdaptiveOffsetBudget.md)
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/FiniteRateDelayStability](FiniteRateDelayStability.md)
 - Dependency: [D5/S3/Geometry/ProbabilityTransport/ThreeClockDelay](ThreeClockDelay.md)
