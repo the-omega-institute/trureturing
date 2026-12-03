@@ -31,7 +31,7 @@ private theorem depends : ObservationalDependence observation measured := by
 
 abbrev distributionArena : Arena where
   signature := observation
-  Law observer := ∀ (L : ℝ≥0) (_ : (2 : ℝ) ≤ L) (μ : Measure ℝ) [IsProbabilityMeasure μ],
+  Law observer := ∀ (L : ℝ≥0) (μ : Measure ℝ) [IsProbabilityMeasure μ],
     μ (Icc (0 : ℝ) 1)ᶜ = 0 → distributionLaw L μ (observer.readout () ())
 
 private theorem erased_fails : ¬distributionArena.Law erased := by
@@ -40,7 +40,7 @@ private theorem erased_fails : ¬distributionArena.Law erased := by
   have mass : U univ = 1 := by simp [U, Real.volume_Icc]
   let _ : IsProbabilityMeasure U := ⟨mass⟩
   have carried : U (Icc (0 : ℝ) 1)ᶜ = 0 := by simp [U]
-  have haveLaw := law 2 (by norm_num) U carried
+  have haveLaw := law 2 U carried
   obtain ⟨_,_,_,impossible⟩ := haveLaw.mpr (by
     intro E hE inside
     simp [U,Measure.restrict_apply hE,inter_eq_left.mpr inside])
@@ -79,7 +79,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body","body","body","body","body","arg"]
+      path := #["body","body","body","body","arg"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

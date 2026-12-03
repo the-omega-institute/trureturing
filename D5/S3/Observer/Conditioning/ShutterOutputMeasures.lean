@@ -309,13 +309,21 @@ private theorem mount_quantile (L : ℝ≥0) (μ : Measure ℝ) (Q : ℝ → ℝ
 
 /-- A probability carried by the calibrated interval is attainable at gain L exactly when it
 dominates the two-arc Lebesgue baseline on every measurable part of the interval. -/
-theorem shutter_output_measures (L : ℝ≥0) (hL : (2 : ℝ) ≤ L) (μ : Measure ℝ)
+theorem shutter_output_measures (L : ℝ≥0) (μ : Measure ℝ)
     [IsProbabilityMeasure μ] (carried : μ (Icc (0 : ℝ) 1)ᶜ = 0) :
     distributionLaw L μ output := by
   constructor
   · rintro ⟨g,travel,lip,rfl⟩ E meas inc
     exact shutter_output_measure_necessity L g travel lip E meas inc
   · intro baseline
+    have total := baseline (Icc (0 : ℝ) 1) measurableSet_Icc Subset.rfl
+    have threshold : (2 : ℝ≥0∞) ≤ L := calc
+      2 ≤ (L : ℝ≥0∞) * μ (Icc (0 : ℝ) 1) := by simpa [Real.volume_Icc] using total
+      _ ≤ (L : ℝ≥0∞) * 1 := by
+        gcongr
+        exact prob_le_one
+      _ = L := mul_one _
+    have hL : (2 : ℝ) ≤ L := by exact_mod_cast threshold
     obtain ⟨lip,zero,one,rangeQ,law⟩ := quantile_realization hL carried
       (fun E inc meas => baseline E meas inc)
     exact mount_quantile L μ (quantile μ) lip zero one rangeQ law
