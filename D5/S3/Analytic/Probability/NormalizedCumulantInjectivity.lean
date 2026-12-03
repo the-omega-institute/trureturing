@@ -1,0 +1,287 @@
+/- GID: D5/S3/Analytic/Probability/NormalizedCumulantInjectivity
+   generality: G
+   mirror-B: D5/B/S3/Analytic/Probability/NormalizedCumulantInjectivity
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: Global real injectivity classification of four normalized cumulant polynomials. -/
+import Mathlib.Algebra.QuadraticDiscriminant
+import Mathlib.Algebra.Order.Ring.Basic
+import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-! # Four normalized cumulant polynomials
+
+The variance-difference coordinate is an arbitrary real number. The parameter also
+ranges over all reals: outside the mixture-weight domain these formulas define
+their polynomial extension, including at the two parameters whose square is one.
+The finite-sum mixture equations and statistical rate conclusions are separate
+from the polynomial identification statement here.
+-/
+
+set_option autoImplicit false
+
+noncomputable section
+
+namespace D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
+
+/-- The normalized third cumulant polynomial. -/
+def C3 (a d delta : ℝ) : ℝ := a * d ^ 3 + 3 * d * delta
+
+/-- The normalized fourth cumulant polynomial. -/
+def C4 (a d delta : ℝ) : ℝ :=
+  (3 * a ^ 2 - 1) * d ^ 4 / 2 + 6 * a * d ^ 2 * delta + 3 * delta ^ 2
+
+/-- The normalized fifth cumulant polynomial. -/
+def C5 (a d delta : ℝ) : ℝ :=
+  a * (3 * a ^ 2 - 2) * d ^ 5 + 5 * (3 * a ^ 2 - 1) * d ^ 3 * delta
+    + 15 * a * d * delta ^ 2
+
+/-- The normalized sixth cumulant polynomial. -/
+def C6 (a d delta : ℝ) : ℝ :=
+  (2 - 15 * a ^ 2 + 15 * (a ^ 2) ^ 2) * d ^ 6 / 2
+    + 15 * a * (3 * a ^ 2 - 2) * d ^ 4 * delta
+    + (45 / 2 : ℝ) * (3 * a ^ 2 - 1) * d ^ 2 * delta ^ 2 + 15 * a * delta ^ 3
+
+/-- The complete four-coordinate polynomial observation of a real pair. -/
+def Phi (a : ℝ) (x : ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
+  (C3 a x.1 x.2, C4 a x.1 x.2, C5 a x.1 x.2, C6 a x.1 x.2)
+
+private def R (A u : ℝ) := (1 + 3 * A) * u + 1 - A
+private def D (A u : ℝ) := (1 - u) * (A - u)
+private def T (A u : ℝ) := -15 * u ^ 2 + 15 * (1 + A) * u + 8 - 7 * A
+private def J (A u : ℝ) := 3 * u ^ 2 - 3 * (2 + A) * u + 2 * A
+private def K (A u : ℝ) :=
+  9 * (1 + 5 * A) * u ^ 3 + 15 * (2 - 3 * A - 3 * A ^ 2) * u ^ 2
+    + (9 - 35 * A) * u - 5 * A * (1 - A)
+private def E (a u z : ℝ) :=
+  3 * u * z ^ 2 + 2 * a * (3 * u - 1) * z + R (a ^ 2) u
+private def P5 (a u z : ℝ) :=
+  a * (5 * (1 - 3 * a ^ 2) * u ^ 2 - 10 * (1 - a ^ 2) * u - (1 + a ^ 2) / 3)
+    + 10 * (3 * a ^ 2 - 1) * u * (1 - u) * z + 15 * a * u * (1 - u) * z ^ 2
+private def P6 (a u z : ℝ) :=
+  6 * (1 + 5 * a ^ 2) * u ^ 2 + 20 * (1 - a ^ 2) * u + 6 - 10 * a ^ 2
+    + 5 * a * (3 * u + 1) * (3 * (1 + a ^ 2) * u + a ^ 2 - 3) * z
+    + 15 * a * u * (3 * u + 1) * z ^ 2 * (z + 2 * a)
+private def S (A u : ℝ) :=
+  A * u * T A u ^ 2 + 10 * A * (3 * u - 1) * T A u * D A u
+    + 75 * R A u * D A u ^ 2
+private def Q (A u : ℝ) :=
+  3 * D A u * K A u + A * (3 * u + 1) * J A u * T A u
+private def W (A u : ℝ) :=
+  105 * u ^ 4 + 120 * (1 + A) * u ^ 3 - 15 * (13 + 16 * A + 13 * A ^ 2) * u ^ 2
+    - 10 * (1 + A) * (3 + 4 * A + 3 * A ^ 2) * u - 9 * A * (2 - A + 2 * A ^ 2)
+
+private lemma reduced_impossible (a u z : ℝ) (ha : a ≠ 0) (hu : 0 < u)
+    (hE : E a u z = 0)
+    (hF : 15 * D (a ^ 2) u * z = a * T (a ^ 2) u)
+    (hG : K (a ^ 2) u + 5 * a * (3 * u + 1) * J (a ^ 2) u * z = 0) : False := by
+  have hA : 0 < a ^ 2 := sq_pos_of_ne_zero ha
+  have hquadratic : (3 * u) * (z * z) + (2 * a * (3 * u - 1)) * z
+      + R (a ^ 2) u = 0 := by
+    simpa only [E, pow_two] using hE
+  have hdiscriminant := discrim_eq_sq_of_quadratic_eq_zero hquadratic
+  have hbound : 0 ≤ a ^ 2 - 3 * (1 + a ^ 2) * u - 3 * u ^ 2 := by
+    have hid : discrim (3 * u) (2 * a * (3 * u - 1)) (R (a ^ 2) u) =
+        4 * (a ^ 2 - 3 * (1 + a ^ 2) * u - 3 * u ^ 2) := by
+      dsimp [discrim, R]
+      ring
+    rw [hid] at hdiscriminant
+    nlinarith only [hdiscriminant, sq_nonneg (2 * (3 * u) * z + 2 * a * (3 * u - 1))]
+  have huThird : u < (1 / 3 : ℝ) := by
+    by_contra hn
+    have hn' : (1 / 3 : ℝ) ≤ u := le_of_not_gt hn
+    have hp : 0 ≤ a ^ 2 * (3 * u - 1) := mul_nonneg hA.le (by linarith)
+    nlinarith only [hbound, hp, hu, sq_nonneg u]
+  have hS : S (a ^ 2) u = 0 := by
+    calc
+      S (a ^ 2) u = 75 * D (a ^ 2) u ^ 2 * E a u z
+          - (u * (15 * D (a ^ 2) u * z + a * T (a ^ 2) u)
+              + 10 * a * (3 * u - 1) * D (a ^ 2) u)
+            * (15 * D (a ^ 2) u * z - a * T (a ^ 2) u) := by
+        dsimp [S, E]
+        ring
+      _ = 0 := by rw [hE, hF]; ring
+  have hQ : Q (a ^ 2) u = 0 := by
+    calc
+      Q (a ^ 2) u = 3 * D (a ^ 2) u *
+          (K (a ^ 2) u + 5 * a * (3 * u + 1) * J (a ^ 2) u * z)
+          - a * (3 * u + 1) * J (a ^ 2) u *
+            (15 * D (a ^ 2) u * z - a * T (a ^ 2) u) := by
+        dsimp [Q]
+        ring
+      _ = 0 := by rw [hG, hF]; ring
+  have hcertificate (A u : ℝ) : S A u + 5 * Q A u = 2 * u * W A u := by
+    dsimp [S, Q, W, R, D, T, J, K]
+    ring
+  have hW : W (a ^ 2) u < 0 := by
+    have hu2 : u ^ 2 ≤ (1 / 9 : ℝ) := by
+      have hp := mul_pos (show 0 < (1 / 3 : ℝ) - u by linarith)
+        (show 0 < (1 / 3 : ℝ) + u by linarith)
+      nlinarith only [hp]
+    have hu3 : u ^ 3 ≤ u ^ 2 / 3 := by
+      have hp := mul_le_mul_of_nonneg_right huThird.le (sq_nonneg u)
+      nlinarith only [hp]
+    have hu4 : u ^ 4 ≤ u ^ 2 / 9 := by
+      have hp := mul_le_mul_of_nonneg_right hu2 (sq_nonneg u)
+      nlinarith only [hp]
+    have hhigh : 105 * u ^ 4 + 120 * (1 + a ^ 2) * u ^ 3 ≤
+        (105 / 9 + 40 * (1 + a ^ 2)) * u ^ 2 := by
+      have hp := mul_le_mul_of_nonneg_left hu3
+        (show 0 ≤ 120 * (1 + a ^ 2) by positivity)
+      nlinarith only [hp, hu4]
+    have hlinear : 0 < 10 * (1 + a ^ 2) * (3 + 4 * a ^ 2 + 3 * (a ^ 2) ^ 2) * u := by
+      positivity
+    have hconstant : 0 < 9 * a ^ 2 * (2 - a ^ 2 + 2 * (a ^ 2) ^ 2) := by
+      have hp : 0 < 2 - a ^ 2 + 2 * (a ^ 2) ^ 2 := by
+        nlinarith only [sq_nonneg (a ^ 2 - 1), sq_nonneg (a ^ 2), hA]
+      exact mul_pos (mul_pos (by norm_num) hA) hp
+    have hmargin : 0 < (430 / 3 + 200 * a ^ 2 + 195 * (a ^ 2) ^ 2) * u ^ 2 := by
+      exact mul_pos (by positivity) (sq_pos_of_pos hu)
+    dsimp [W]
+    nlinarith only [hhigh, hlinear, hconstant, hmargin]
+  have hnegative : 2 * u * W (a ^ 2) u < 0 :=
+    mul_neg_of_pos_of_neg (by positivity) hW
+  rw [← hcertificate, hS, hQ] at hnegative
+  norm_num at hnegative
+
+private lemma normalized_pair_impossible (a h v w : ℝ) (ha : a ≠ 0)
+    (h3 : C3 a (h + 1) (v + w) = C3 a (h - 1) (v - w))
+    (h4 : C4 a (h + 1) (v + w) = C4 a (h - 1) (v - w))
+    (h5 : C5 a (h + 1) (v + w) = C5 a (h - 1) (v - w))
+    (h6 : C6 a (h + 1) (v + w) = C6 a (h - 1) (v - w)) : False := by
+  have hv : v = -a * (h ^ 2 + 1 / 3) - h * w := by
+    dsimp [C3] at h3
+    nlinarith only [h3]
+  rw [hv] at h4 h5 h6
+  by_cases hh : h = 0
+  · subst h
+    have haw : a * w = 0 := by
+      dsimp [C4] at h4
+      nlinarith only [h4]
+    have hw : w = 0 := (mul_eq_zero.mp haw).resolve_left ha
+    subst w
+    have hbad : a * (1 + a ^ 2) = 0 := by
+      dsimp [C5] at h5
+      nlinarith only [h5]
+    exact (mul_ne_zero ha (by positivity)) hbad
+  · let z := w / h
+    have hw : w = h * z := by
+      dsimp [z]
+      field_simp [hh] <;> ring
+    rw [hw] at h4 h5 h6
+    have hE : E a (h ^ 2) z = 0 := by
+      have hid : C4 a (h + 1) (-a * (h ^ 2 + 1 / 3) - h * (h * z) + h * z)
+          - C4 a (h - 1) (-a * (h ^ 2 + 1 / 3) - h * (h * z) - h * z)
+          = (-4 * h) * E a (h ^ 2) z := by
+        dsimp [C4, E, R]
+        ring
+      rw [h4, sub_self] at hid
+      exact (mul_eq_zero.mp hid.symm).resolve_left (mul_ne_zero (by norm_num) hh)
+    have hP5 : P5 a (h ^ 2) z = 0 := by
+      have hid : C5 a (h + 1) (-a * (h ^ 2 + 1 / 3) - h * (h * z) + h * z)
+          - C5 a (h - 1) (-a * (h ^ 2 + 1 / 3) - h * (h * z) - h * z)
+          = 2 * P5 a (h ^ 2) z := by
+        dsimp [C5, P5]
+        ring
+      rw [h5, sub_self] at hid
+      nlinarith only [hid]
+    have hP6 : P6 a (h ^ 2) z = 0 := by
+      have hid : C6 a (h + 1) (-a * (h ^ 2 + 1 / 3) - h * (h * z) + h * z)
+          - C6 a (h - 1) (-a * (h ^ 2 + 1 / 3) - h * (h * z) - h * z)
+          = (2 * h) * P6 a (h ^ 2) z := by
+        dsimp [C6, P6]
+        ring
+      rw [h6, sub_self] at hid
+      exact (mul_eq_zero.mp hid.symm).resolve_left (mul_ne_zero (by norm_num) hh)
+    have hF : 15 * D (a ^ 2) (h ^ 2) * z = a * T (a ^ 2) (h ^ 2) := by
+      apply sub_eq_zero.mp
+      calc
+        15 * D (a ^ 2) (h ^ 2) * z - a * T (a ^ 2) (h ^ 2) =
+            (3 / 2 : ℝ) * P5 a (h ^ 2) z
+              - (15 / 2 : ℝ) * a * (1 - h ^ 2) * E a (h ^ 2) z := by
+          dsimp [D, T, P5, E, R]
+          ring
+        _ = 0 := by rw [hP5, hE]; ring
+    have hG : K (a ^ 2) (h ^ 2) + 5 * a * (3 * h ^ 2 + 1) * J (a ^ 2) (h ^ 2) * z = 0 := by
+      calc
+        _ = (3 * h ^ 2 / 2) * P6 a (h ^ 2) z
+            - (5 / 2 : ℝ) * a * (3 * h ^ 2 + 1) * (3 * h ^ 2 * z + 2 * a)
+              * E a (h ^ 2) z := by
+          dsimp [K, J, P6, E, R]
+          ring
+        _ = 0 := by rw [hP6, hE]; ring
+    exact reduced_impossible a (h ^ 2) z ha (sq_pos_of_ne_zero hh) hE hF hG
+
+private lemma scale_c3 (a d delta s : ℝ) :
+    C3 a (s * d) (s ^ 2 * delta) = s ^ 3 * C3 a d delta := by dsimp [C3]; ring
+private lemma scale_c4 (a d delta s : ℝ) :
+    C4 a (s * d) (s ^ 2 * delta) = s ^ 4 * C4 a d delta := by dsimp [C4]; ring
+private lemma scale_c5 (a d delta s : ℝ) :
+    C5 a (s * d) (s ^ 2 * delta) = s ^ 5 * C5 a d delta := by dsimp [C5]; ring
+private lemma scale_c6 (a d delta s : ℝ) :
+    C6 a (s * d) (s ^ 2 * delta) = s ^ 6 * C6 a d delta := by dsimp [C6]; ring
+
+private lemma injective_of_ne_zero (a : ℝ) (ha : a ≠ 0) : Function.Injective (Phi a) := by
+  rintro ⟨d, delta⟩ ⟨e, gamma⟩ heq
+  have h3 : C3 a d delta = C3 a e gamma := congrArg Prod.fst heq
+  have h4 : C4 a d delta = C4 a e gamma := congrArg (fun x => x.2.1) heq
+  have h5 : C5 a d delta = C5 a e gamma := congrArg (fun x => x.2.2.1) heq
+  have h6 : C6 a d delta = C6 a e gamma := congrArg (fun x => x.2.2.2) heq
+  by_cases hde : d = e
+  · subst e
+    have hdg : delta = gamma := by
+      by_cases hd : d = 0
+      · subst d
+        have hh : a * (delta ^ 3 - gamma ^ 3) = 0 := by
+          dsimp [C6] at h6
+          nlinarith only [h6]
+        have hc : delta ^ 3 = gamma ^ 3 := sub_eq_zero.mp ((mul_eq_zero.mp hh).resolve_left ha)
+        exact (show Odd 3 by decide).pow_injective hc
+      · have hh : d * (delta - gamma) = 0 := by
+          dsimp [C3] at h3
+          nlinarith only [h3]
+        exact sub_eq_zero.mp ((mul_eq_zero.mp hh).resolve_left hd)
+    exact Prod.ext rfl hdg
+  · exfalso
+    let s : ℝ := 2 / (d - e)
+    have hgap : s * d - s * e = 2 := by
+      dsimp [s]
+      field_simp [sub_ne_zero.mpr hde] <;> ring
+    let h := (s * d + s * e) / 2
+    let v := (s ^ 2 * delta + s ^ 2 * gamma) / 2
+    let w := (s ^ 2 * delta - s ^ 2 * gamma) / 2
+    have hd : s * d = h + 1 := by dsimp [h]; linarith only [hgap]
+    have he : s * e = h - 1 := by dsimp [h]; linarith only [hgap]
+    have hdelta : s ^ 2 * delta = v + w := by dsimp [v, w]; ring
+    have hgamma : s ^ 2 * gamma = v - w := by dsimp [v, w]; ring
+    have h3' : C3 a (h + 1) (v + w) = C3 a (h - 1) (v - w) := by
+      rw [← hd, ← he, ← hdelta, ← hgamma, scale_c3, scale_c3, h3]
+    have h4' : C4 a (h + 1) (v + w) = C4 a (h - 1) (v - w) := by
+      rw [← hd, ← he, ← hdelta, ← hgamma, scale_c4, scale_c4, h4]
+    have h5' : C5 a (h + 1) (v + w) = C5 a (h - 1) (v - w) := by
+      rw [← hd, ← he, ← hdelta, ← hgamma, scale_c5, scale_c5, h5]
+    have h6' : C6 a (h + 1) (v + w) = C6 a (h - 1) (v - w) := by
+      rw [← hd, ← he, ← hdelta, ← hgamma, scale_c6, scale_c6, h6]
+    exact normalized_pair_impossible a h v w ha h3' h4' h5' h6'
+
+/-- The four fixed real polynomial observations identify every input pair exactly
+when the asymmetry parameter is nonzero. -/
+theorem phi_injective_iff (a : ℝ) : Function.Injective (Phi a) ↔ a ≠ 0 := by
+  constructor
+  · intro hinj ha
+    subst a
+    have heq : Phi 0 (0, 1) = Phi 0 (0, -1) := by
+      norm_num [Phi, C3, C4, C5, C6]
+    have hpair := hinj heq
+    have hvariance := congrArg Prod.snd hpair
+    norm_num at hvariance
+  · exact injective_of_ne_zero a
+
+end D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
+
+end
