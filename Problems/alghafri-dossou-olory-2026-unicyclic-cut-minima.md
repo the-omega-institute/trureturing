@@ -1,6 +1,6 @@
 ---
 slug: alghafri-dossou-olory-2026-unicyclic-cut-minima
-bibkey: alghafridossouolory2026cutminima
+bibkey: alghafridossouolory2026connectedsets
 doi: 10.48550/arXiv.2612.00029
 url: https://arxiv.org/abs/2612.00029v1
 triage: theorem
@@ -24,7 +24,7 @@ The fixed-cut condition can force a different extremal graph from the unconstrai
 
 ## Gap
 
-The source gives low-cut and deficit-four cases. The listed deficit-three case follows from Dossou-Olory’s Theorem 9, whose unique unconstrained minimizer is feasible at c = n − 3. The middle interval asks for all ties at each pair, with no upper bound on the order. [Library locator](../Library/GraphInvariants/alghafridossouolory2026cutminima.md) · [Preregistration](https://github.com/the-omega-institute/trureturing/issues/39189)
+The source gives low-cut and deficit-four cases. The listed deficit-three case follows from Dossou-Olory’s Theorem 9, whose unique unconstrained minimizer is feasible at c = n − 3. The middle interval asks for all ties at each pair, with no upper bound on the order. [Library locator](../Library/Combinatorics/alghafridossouolory2026connectedsets.md) · [Preregistration](https://github.com/the-omega-institute/trureturing/issues/39189)
 
 ## Route
 

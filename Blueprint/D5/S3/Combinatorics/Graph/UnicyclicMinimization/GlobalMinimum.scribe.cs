@@ -8,7 +8,7 @@ internal sealed class GlobalMinimumDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Graph/UnicyclicMinimization/GlobalMinimum.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/alghafridossouolory2026cutminima");
+        LibraryNoteRef.Create("D5/L/Combinatorics/alghafridossouolory2026connectedsets");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An exact finite search gives the smallest connected induced set count and all minimizing unicyclic graphs at fixed order and cut count.",
