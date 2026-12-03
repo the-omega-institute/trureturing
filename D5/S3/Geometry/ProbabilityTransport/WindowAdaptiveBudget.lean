@@ -110,7 +110,8 @@ private theorem transcript_length (rate p : Fin (n + 1) → ℝ) (b x : ℝ) (m 
   | zero => rfl
   | succ m ih => simp [transcript, ih]
 
-private theorem transcript_take (rate p : Fin (n + 1) → ℝ) (b x : ℝ) {m M : ℕ} (hm : m ≤ M) :
+private theorem transcript_take (rate p : Fin (n + 1) → ℝ) (b x : ℝ)
+    {m M : ℕ} (hm : m ≤ M) :
     (transcript (coeff rate) (scanCommand rate b) p x M).take m =
       transcript (coeff rate) (scanCommand rate b) p x m := by
   induction M with
@@ -137,7 +138,8 @@ private theorem find_first_positive {p : Fin (n + 1) → ℝ}
   refine ⟨S.min' hS, (Finset.mem_filter.mp (S.min'_mem hS)).2, ?_⟩
   intro j hj
   apply le_antisymm _ (hp j)
-  exact le_of_not_gt fun hj' => hj.not_ge (S.min'_le j (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj'⟩))
+  exact le_of_not_gt fun hj' =>
+    hj.not_ge (S.min'_le j (Finset.mem_filter.mpr ⟨Finset.mem_univ j, hj'⟩))
 
 private theorem transcript_first {rate p : Fin (n + 1) → ℝ} {b x : ℝ} (k : Fin (n + 1))
     (hb : 0 < b) (hx : |x| ≤ b) (hr : ∀ j, 0 < rate j) (horder : StrictAnti rate)
@@ -186,7 +188,8 @@ private theorem readout_for_row {rate p q : Fin (n + 1) → ℝ} {b x y : ℝ}
     (hsame : transcript (coeff rate) (scanCommand rate b) p x (n + 1) =
       transcript (coeff rate) (scanCommand rate b) q y (n + 1))
     (k : Fin (n + 1)) (hb : 0 < b) (hx : |x| ≤ b) (hr : ∀ j, 0 < rate j)
-    (horder : StrictAnti rate) (hgap : ∀ i j, i < j → 4 * b ≤ activation rate j - activation rate i)
+    (horder : StrictAnti rate)
+    (hgap : ∀ i j, i < j → 4 * b ≤ activation rate j - activation rate i)
     (hk : 0 < p k) (hprev : ∀ j < k, p j = 0) (i : Fin (n + 1))
     (hi : i.val < n ∨ i ≤ k) :
     coeff rate (pairedCommand rate b (i, 0)) x ⬝ᵥ p =
@@ -243,13 +246,19 @@ private theorem last_mass {p : Fin (n + 1) → ℝ} (k : Fin (n + 1)) (hk : k.va
   exact hsum.symm.trans hp
 
 private theorem scan_identifies (rate : Fin (n + 1) → ℝ) (b : ℝ)
-    (hb : 0 < b) (hr : ∀ j, 0 < rate j) (horder : StrictAnti rate)
+    (hb : 0 < b) (hr : ∀ j, 0 < rate j)
     (hgap : ∀ i j, i < j → 4 * b ≤ activation rate j - activation rate i)
     (p q : Fin (n + 1) → ℝ) (x y : ℝ) (hp : ∀ j, 0 ≤ p j) (hq : ∀ j, 0 ≤ q j)
     (hp1 : ∑ j, p j = 1) (hq1 : ∑ j, q j = 1) (hx : |x| ≤ b) (hy : |y| ≤ b)
     (hsame : transcript (coeff rate) (scanCommand rate b) p x (n + 1) =
       transcript (coeff rate) (scanCommand rate b) q y (n + 1)) :
     p = q ∧ x = y := by
+  have horder : StrictAnti rate := by
+    intro i j hij
+    by_contra! h
+    have hle : activation rate j ≤ activation rate i :=
+      div_le_div_of_nonneg_left log_positive.le (hr i) h
+    linarith [hgap i j hij]
   obtain ⟨k, hpk, hpzero⟩ := find_first_positive hp hp1
   obtain ⟨j, hqj, hqzero⟩ := find_first_positive hq hq1
   have hpFirst := transcript_first k hb hx hr horder hgap hpk hpzero
@@ -360,11 +369,8 @@ private theorem original_scan_identifies (p q : Fin 64 → ℝ) (x y : ℝ)
         (scanCommand (n := 63) sortedRate offsetBound) q y 64) : p = q ∧ x = y := by
   rw [original_transcript, original_transcript] at hsame
   have hb : 0 < offsetBound := by norm_num [offsetBound]
-  have horder : StrictAnti sortedRate := by
-    intro i j hij
-    linarith [sorted_rate_gap i j hij]
   obtain ⟨hpq, hxy⟩ := scan_identifies sortedRate offsetBound hb sorted_rate_positive
-    horder (fun i j hij => (sorted_activation_gap i j hij).le)
+    (fun i j hij => (sorted_activation_gap i j hij).le)
     (p ∘ descendingOrder) (q ∘ descendingOrder) x y
     (fun j => hp (descendingOrder j)) (fun j => hq (descendingOrder j))
     ((descendingOrder.sum_comp p).trans hp1) ((descendingOrder.sum_comp q).trans hq1)
@@ -373,10 +379,9 @@ private theorem original_scan_identifies (p q : Fin 64 → ℝ) (x y : ℝ)
   simpa only [Function.comp_apply, Equiv.apply_symm_apply]
     using congrFun hpq (descendingOrder.symm i)
 
-
 /-- The exact adaptive budget is at most one command per rate on the closed simplex. -/
 theorem exists_scan_identifies (rate : Fin (n + 1) → ℝ) (b : ℝ)
-    (hb : 0 < b) (hr : ∀ j, 0 < rate j) (horder : StrictAnti rate)
+    (hb : 0 < b) (hr : ∀ j, 0 < rate j)
     (hgap : ∀ i j, i < j → 4 * b ≤ activation rate j - activation rate i) :
     ∃ (coefficient : ℝ → ℝ → Fin (n + 1) → ℝ) (step : List ℝ → ℝ),
       (∀ t x p, coefficient t x ⬝ᵥ p = finiteMean rate p x t) ∧
@@ -388,7 +393,7 @@ theorem exists_scan_identifies (rate : Fin (n + 1) → ℝ) (b : ℝ)
   refine ⟨coeff rate, scanCommand rate b, fun t x p => read_eq rate p t x, ?_, ?_⟩
   · intro history
     exact ⟨_, rfl⟩
-  · exact scan_identifies rate b hb hr horder hgap
+  · exact scan_identifies rate b hb hr hgap
 
 /-- Sixty-four exact adaptive commands in the first-prime window identify the original law. -/
 theorem exists_three_clock_scan :
