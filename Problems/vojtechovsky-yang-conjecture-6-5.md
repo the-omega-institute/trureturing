@@ -62,7 +62,7 @@ The declaration `D5/S3/FiniteGroups/Quandles/PrimeMedialRacks.result`
 gives both differences and idempotence on an arbitrary prime-cardinality
 rack carrier. The counts use actual operation tables on `Fin p` modulo
 operation-preserving bijections. Idempotence is the additional law for the
-quandle counts. [Preregistered statement and literature scope](https://github.com/the-omega-institute/trureturing/issues/37536) · [Library locator](../Library/FiniteGroups/vojtechovskyyang2019racks.md)
+quandle counts. [Preregistered statement and literature scope](https://github.com/the-omega-institute/trureturing/issues/37536) · [Library locator](../Library/Algebra/vojtechovskyyang2019racks.md)
 
 ## Falsifier
 
