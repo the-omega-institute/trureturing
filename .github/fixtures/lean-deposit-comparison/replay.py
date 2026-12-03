@@ -263,7 +263,7 @@ def observe(directory, entry, native, env, before, phase, base=PROTECTED, gid=GI
     if phase == "first":
         wanted += ["ledger-align", "ledger-frozen"]
         statuses[-1:] = [1, 0, 0]
-        require("LEDGER_ALIGN selectors_considered=1 changed=1 added=1 unchanged=0 conflicts=0" in log,
+        require("LEDGER_ALIGN selectors_considered=1 changed=0 added=1 unchanged=0 conflicts=0" in log,
                 f"{directory}: ledger did not report a new freeze")
         require(before.keys() == after.keys() and before[MEMBER] is None and after[MEMBER] is not None and
                 all(before[path] == after[path] for path in before if path != MEMBER),
