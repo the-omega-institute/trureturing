@@ -78,7 +78,7 @@ private theorem inverse_root_sq_integral_closed {b : ℝ} (hb : b ∈ Ioc 0 1) :
       simpa only [kernel, zero_add, pow_one, Pi.mul_def, Pi.inv_def] using hucont.mul hi
     exact hk.tendsto.mono_left nhdsWithin_le_nhds
 
-private def blockWeight (B : Finset ℝ) (u : ℝ) : ℝ :=
+def blockWeight (B : Finset ℝ) (u : ℝ) : ℝ :=
   u ^ 2 / (1 + u ^ 2) ^ 2 * ∏ b ∈ B, (1 + u ^ 2 - b)⁻¹
 
 private theorem blockWeight_nonneg (B : Finset ℝ) (hB : ∀ b ∈ B, b ≤ 1) (u : ℝ) :
@@ -132,7 +132,7 @@ private theorem blockWeight_bound (B : Finset ℝ) (hB : ∀ b ∈ B, b ≤ 1) :
       _ ≤ u ^ 2 / (1 + u ^ 2) ^ 2 * C := mul_le_mul_of_nonneg_left hprod (by positivity)
       _ ≤ _ := by simpa only [mul_comm] using mul_le_mul_of_nonneg_right hFrac hC.le
 
-private def blockKernel (B : Finset ℝ) (n : ℕ) (x u : ℝ) : ℝ :=
+def blockKernel (B : Finset ℝ) (n : ℕ) (x u : ℝ) : ℝ :=
   blockWeight B u * (1 + u ^ 2 - x)⁻¹ ^ (n + 1)
 
 private theorem measurable_blockKernel (B : Finset ℝ) (n : ℕ) (x : ℝ) :
@@ -425,7 +425,7 @@ private def polePart (B : Finset ℝ) (x : ℝ) : ℝ :=
   ((Lagrange.nodal B id).eval 0)⁻¹ *
     (4 * (x⁻¹)^2 + (4 * (∑ b ∈ B, b⁻¹) - 2) * x⁻¹)
 
-private def integralPart (B : Finset ℝ) (n : ℕ) (x : ℝ) : ℝ :=
+def integralPart (B : Finset ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   (4 / Real.pi) * ∫ u in Ioi (0 : ℝ), blockKernel B n x u
 
 private theorem residual_split (B : Finset ℝ) {x : ℝ} (hx : x ∈ Ioo 0 1)
@@ -481,13 +481,13 @@ private theorem derivative_of_polePart (B : Finset ℝ) (n : ℕ) {x : ℝ} (hx 
   linear_combination -2 * ((Lagrange.nodal B id).eval 0)⁻¹ * (-1:ℝ)^n *
     (n.factorial : ℝ) * (x⁻¹)^(n+1) * hinv
 
-private def poleProduct (B : Finset ℝ) (n : ℕ) (x : ℝ) : ℝ :=
+def poleProduct (B : Finset ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   (∏ b ∈ B, b⁻¹) * (x⁻¹)^(n+1)
 
-private def poleFactor (B : Finset ℝ) (n : ℕ) (x : ℝ) : ℝ :=
+def poleFactor (B : Finset ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   4 * (((n : ℝ) + 1) * x⁻¹ + ∑ b ∈ B, b⁻¹) - 2
 
-private theorem even_residual_derivative (B : Finset ℝ) (n : ℕ) {x : ℝ} (hx : x ∈ Ioo 0 1)
+theorem even_residual_derivative (B : Finset ℝ) (n : ℕ) {x : ℝ} (hx : x ∈ Ioo 0 1)
     (hB : ∀ b ∈ B, x < b ∧ b ≤ 1) (heven : Even (B.card + n)) :
     iteratedDeriv n (NymanPrescribedUpperBlock.residual B) x =
       (n.factorial : ℝ) * (poleProduct B n x * poleFactor B n x - integralPart B n x) := by
