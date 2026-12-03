@@ -383,3 +383,8 @@ The common-zero-neighbor branch of the two exact 2+1+1 resource partitions is al
 
 The two common column vertices cannot have a zero-period mutual edge. The six-set rank condition makes each apex's zero-spoke graph on the four remaining exterior labels a matching. Signed three-to-two support reduction preserves rational first and second homology, with top trimming preserving the torus ring. This rules out the cross-period edges that would be required by the cyclic-edge cup obstruction. The complete local theorem includes arbitrary mixed supported rows. The two exceptional nonzero common-edge periods remain to be addressed.
 [Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7391843057)
+
+## Complete exclusion of the all-serving (4,1,1) distribution
+
+Every all-serving degree-five configuration with two unique common columns and four serving labels in the third column is impossible, including arbitrary mixed supported rows. The matching and signed three-to-two support reduction are independent of the common-column edge. Applying the forbidden-period lemma symmetrically forces two actual triangular cofaces of cyclic edges. Their period equations contradict the six-set restriction rank. This closes the entire (4,1,1) distribution for every status or period of the common-column edge.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7392322658)
