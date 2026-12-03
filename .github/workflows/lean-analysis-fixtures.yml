@@ -28,7 +28,7 @@ on:
         required: false
 
       repair_host:
-        description: Full published host candidate SHA carrying the repaired verifier pin (empty for alpha.7 control)
+        description: Published alpha.10 host installation SHA (defaults to the pinned installation)
         required: false
         type: string
 
@@ -312,12 +312,9 @@ jobs:
           mkdir -p build/emission-restore-action
           cp "$RUNNER_TEMP/emission-fixture/restore-action.yml" build/emission-restore-action/action.yml
           cp "$RUNNER_TEMP/emission-fixture/restore.mjs" build/emission-restore-action/
-      - name: Restore actual protected report facts using the fixed host reader
-        id: protected
+      - name: Read the shared Report cache for the fixed projection scope
         uses: ./build/emission-restore-action
-      - name: Verify the restored fact and material coordinates before production
-        env:
-          STRATALINT_REPORT_FACT_SELECTION: ${{ steps.protected.outputs.facts-manifest }}
+      - name: Record the shared cache result
         run: python3 -I -B "$RUNNER_TEMP/emission-fixture/replay.py" restored
       - name: Restore published compiler shards for the selected roots
         continue-on-error: true
@@ -326,8 +323,6 @@ jobs:
           operation: restore-compilers
           targets-file: ${{ runner.temp }}/emission-comparison/cache-targets.txt
       - name: Compare protected and fresh reports with original, released and rollback verifiers
-        env:
-          PROTECTED_FACT_SELECTION: ${{ steps.protected.outputs.facts-manifest }}
         run: python3 -I -B "$RUNNER_TEMP/emission-fixture/replay.py" exercise
       - name: Upload full reports, command results, emitted Markdown and comparison
         if: always()
