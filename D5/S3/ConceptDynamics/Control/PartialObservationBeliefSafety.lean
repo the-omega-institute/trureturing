@@ -292,16 +292,28 @@ private theorem enumerateBeliefs_covers (xs : List S) (B : Belief S)
         · exact fun hc => hc.1
       exact List.mem_append.mpr (Or.inl (heq ▸ hc))
 
+/-- Pure finite enumeration budget; each new state doubles the choices. -/
+def beliefBudget : List S → Nat
+  | [] => 1
+  | _ :: xs => beliefBudget xs + beliefBudget xs
+
+private theorem beliefBudget_eq_pow (xs : List S) : beliefBudget xs = 2 ^ xs.length := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [beliefBudget, List.length_cons, Nat.pow_succ, ih]
+    omega
+
 /-- A complete list of safe states of length m bounds the stabilization horizon by 2^m. -/
 theorem finite_safe_state_horizon_bound (step : S → A → S) (obs : S → Y)
     (K : Belief S) (safeStates : List S) (covers : ∀ s, K s → s ∈ safeStates) :
-    ∃ n ≤ 2 ^ safeStates.length, ∀ B,
+    ∃ n ≤ beliefBudget safeStates, ∀ B,
       greatest step obs K B ↔ horizon step obs K n B := by
   have allBeliefs : ∀ B, Included B K → B ∈ enumerateBeliefs safeStates :=
     fun B h => enumerateBeliefs_covers safeStates B (fun s hs => covers s (h s hs))
   obtain ⟨n, hn, h⟩ := finite_enumerated_horizon_stabilizes step obs K
     (enumerateBeliefs safeStates) allBeliefs
-  exact ⟨n, enumerateBeliefs_length safeStates ▸ hn, h⟩
+  exact ⟨n, (beliefBudget_eq_pow safeStates).symm ▸ (enumerateBeliefs_length safeStates ▸ hn), h⟩
 
 #print axioms finite_safe_state_horizon_bound
 #print axioms greatest_empty_iff_nonempty_action

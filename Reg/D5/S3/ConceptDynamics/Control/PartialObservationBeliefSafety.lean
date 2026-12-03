@@ -77,96 +77,6 @@ private theorem rejected_horizon_inclusion_law :
 
 
 
-abbrev EmptyLaw (readout : Type v → Prop) : Prop :=
-  ∀ {S : Type u} {A : Type v} {Y : Type w}
-    (step : S → A → S) (obs : S → Y) (K : Belief S),
-    greatest step obs K (fun _ => False) ↔ readout A
-
-private theorem actual_empty_law : EmptyLaw.{u,v,w} (fun A => Nonempty A) :=
-  @greatest_empty_iff_nonempty_action.{u,v,w}
-
-private theorem rejected_empty_law : ¬ EmptyLaw.{u,v,w} (fun _ => False) := by
-  intro h
-  let S := ULift.{u} Unit
-  let A := ULift.{v} Unit
-  let Y := ULift.{w} Unit
-  let step : S → A → S := fun x _ => x
-  let obs : S → Y := fun _ => ⟨()⟩
-  let K : Belief S := fun _ => False
-  exact (h step obs K).mp ((greatest_empty_iff_nonempty_action step obs K).mpr ⟨⟨()⟩⟩)
-
-private theorem empty_observational_dependence : ∃ A A' : Type v, Nonempty A ≠ Nonempty A' := by
-  refine ⟨ULift.{v} Unit, ULift.{v} Empty, ?_⟩
-  intro h
-  have he : Nonempty (ULift.{v} Empty) := h ▸ (show Nonempty (ULift.{v} Unit) from ⟨⟨()⟩⟩)
-  obtain ⟨⟨e⟩⟩ := he
-  exact nomatch e
-
-abbrev FiniteLaw (readout : (S : Type u) → List S → Nat) : Prop :=
-  ∀ {S : Type u} {A : Type v} {Y : Type w}
-    (step : S → A → S) (obs : S → Y) (K : Belief S)
-    (safeStates : List S), (∀ s, K s → s ∈ safeStates) →
-    ∃ n ≤ 2 ^ readout S safeStates, ∀ B,
-      greatest step obs K B ↔ horizon step obs K n B
-
-private theorem actual_finite_law : FiniteLaw.{u,v,w} (fun _ xs => xs.length) :=
-  @finite_safe_state_horizon_bound.{u,v,w}
-
-private theorem rejected_finite_law : ¬ FiniteLaw.{u,v,w} (fun _ _ => 0) := by
-  intro h
-  let S := ULift.{u} Nat
-  let A := ULift.{v} Unit
-  let Y := ULift.{w} Unit
-  let step : S → A → S := fun x _ => ⟨x.down + 1⟩
-  let obs : S → Y := fun _ => ⟨()⟩
-  let K : Belief S := fun x => x.down < 2
-  let B : Belief S := fun x => x.down = 0
-  have covers : ∀ s, K s → s ∈ [⟨0⟩, ⟨1⟩] := by
-    intro s hs
-    obtain ⟨n⟩ := s
-    change n < 2 at hs
-    have hh : n = 0 ∨ n = 1 := by omega
-    rcases hh with h | h <;> subst n <;> simp
-  have h0 : horizon step obs K 0 B := by
-    intro s hs
-    change s.down = 0 at hs
-    change s.down < 2
-    omega
-  have hI : Included (image step (⟨()⟩ : A) B) K := by
-    intro s hs
-    obtain ⟨t, ht, he⟩ := hs
-    change t.down = 0 at ht
-    have he' : t.down + 1 = s.down := congrArg ULift.down he
-    change s.down < 2
-    omega
-  have h1 : horizon step obs K 1 B := by
-    refine ⟨h0, ⟨()⟩, hI, ?_⟩
-    intro y hn s hs
-    exact hI s hs.1
-  have hg : ¬ greatest step obs K B := by
-    intro hgreatest
-    obtain ⟨P, hp, hB⟩ := hgreatest
-    obtain ⟨_, a, _, hbranches⟩ := hp B hB
-    let B1 := branch step obs a (⟨()⟩ : Y) B
-    have hB1 : B1 ⟨1⟩ := ⟨⟨⟨0⟩, rfl, rfl⟩, rfl⟩
-    have hP1 := hbranches ⟨()⟩ ⟨⟨1⟩, hB1⟩
-    obtain ⟨_, a1, ha1, _⟩ := hp B1 hP1
-    have hh : K ⟨2⟩ := ha1 ⟨2⟩ ⟨⟨1⟩, hB1, rfl⟩
-    exact (by decide : ¬ 2 < 2) hh
-  obtain ⟨n, hn, heq⟩ := h step obs K [⟨0⟩, ⟨1⟩] covers
-  change n ≤ 1 at hn
-  have hcase : n = 0 ∨ n = 1 := by omega
-  rcases hcase with hn0 | hn1
-  · subst n
-    exact hg ((heq B).mpr h0)
-  · subst n
-    exact hg ((heq B).mpr h1)
-
-private theorem finite_observational_dependence : ∃ (S : Type u) (xs ys : List S), xs.length ≠ ys.length := by
-  exact ⟨ULift.{u} Unit, [], [⟨()⟩], by decide⟩
-
-
-
 namespace GreatestInclusion
 
 abbrev signature : Signature where
@@ -332,40 +242,67 @@ end HorizonInclusion
 namespace EmptyAction
 
 abbrev signature : Signature where
-  Params := Unit
-  State _ := Type v
-  Output _ _ := Prop
+  Params := Σ S : Type u, Σ A : Type v, Σ Y : Type w, Σ _step : S → A → S,
+    S → Y
+  State p := Belief p.1
+  Output _ p := Belief p.1 → Prop
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
   Anchor := Empty
   finiteAnchor := inferInstance
 
-def actual : Realization signature.{v} :=
-  realize signature (fun _ _ A => Nonempty A) (fun e => nomatch e)
+def actual : Realization signature.{u,v,w} :=
+  realize signature (fun _ p K B => greatest p.2.2.2.1 p.2.2.2.2 K B)
+    (fun e => nomatch e)
 
-def rejected : Realization signature.{v} :=
-  realize signature (fun _ _ _ => False) (fun e => nomatch e)
+def rejected : Realization signature.{u,v,w} :=
+  realize signature (fun _ _ _ _ => False) (fun e => nomatch e)
 
 abbrev arena : Arena where
-  signature := signature.{v}
+  signature := signature.{u,v,w}
   Law R := ∀ {S : Type u} {A : Type v} {Y : Type w}
     (step : S → A → S) (obs : S → Y) (K : Belief S),
-    greatest step obs K (fun _ => False) ↔ R.readout () () A
+    R.readout () ⟨S,A,Y,step,obs⟩ K (fun _ => False) ↔ Nonempty A
 
-private theorem dependence : ObservationalDependence signature.{v} actual := by
+private theorem rejected_law : ¬ arena.{u,v,w}.Law rejected := by
+  intro h
+  let S := ULift.{u} Unit
+  let A := ULift.{v} Unit
+  let Y := ULift.{w} Unit
+  let step : S → A → S := fun x _ => x
+  let obs : S → Y := fun _ => ⟨()⟩
+  let K : Belief S := fun _ => False
+  exact (h step obs K).mpr ⟨⟨()⟩⟩
+
+private theorem dependence : ObservationalDependence signature.{u,v,w} actual := by
   intro i
-  obtain ⟨A, A', h⟩ := empty_observational_dependence.{v}
-  exact ⟨(), A, A', h⟩
+  cases i
+  let S := ULift.{u} Unit
+  let A := ULift.{v} Unit
+  let Y := ULift.{w} Unit
+  let step : S → A → S := fun x _ => x
+  let obs : S → Y := fun _ => ⟨()⟩
+  refine ⟨⟨S,A,Y,step,obs⟩, (fun _ => False), (fun _ => True), ?_⟩
+  change (fun B => greatest step obs (fun _ => False) B) ≠ (fun B => greatest step obs (fun _ => True) B)
+  intro h
+  have hfull : greatest step obs (fun _ => True) (fun _ => True) := by
+    let P : Family S := fun _ => True
+    refine ⟨P, ?_, trivial⟩
+    intro B hB
+    exact ⟨(fun _ _ => trivial), ⟨()⟩, (fun _ _ => trivial), (fun _ _ => trivial)⟩
+  have heq := congrFun h (fun _ => True)
+  have hbad : greatest step obs (fun _ => False) (fun _ => True) := heq.symm ▸ hfull
+  exact greatest_preserves_initial_safety step obs (fun _ => False) (fun _ => True) hbad ⟨()⟩ trivial
 
 def family : Registration arena.{u,v,w} (type_of% (@greatest_empty_iff_nonempty_action.{u,v,w})) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨actual_empty_law.{u,v,w}, rejected, rejected_empty_law.{u,v,w}⟩
+  variation := ⟨@greatest_empty_iff_nonempty_action.{u,v,w}, rejected, rejected_law.{u,v,w}⟩
   sensitivity := by
     constructor
     · intro i
-      refine ⟨rejected, ?_, rfl, rejected_empty_law.{u,v,w}⟩
+      refine ⟨rejected, ?_, rfl, rejected_law.{u,v,w}⟩
       intro j hj
       exact (hj (Subsingleton.elim j i)).elim
     · intro e
@@ -374,7 +311,7 @@ def family : Registration arena.{u,v,w} (type_of% (@greatest_empty_iff_nonempty_
 
 def registration :
     LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-      (@greatest_empty_iff_nonempty_action.{u,v,w}) (Realization signature.{v}) Unit Unit := {
+      (@greatest_empty_iff_nonempty_action.{u,v,w}) (Realization signature.{u,v,w}) Unit Unit := {
   unitName := `Reg.D5.S3.ConceptDynamics.Control.PartialObservationBeliefSafety.EmptyAction.unit
   realizationName := `Reg.D5.S3.ConceptDynamics.Control.PartialObservationBeliefSafety.EmptyAction.family
   realizationSource := none
@@ -386,7 +323,8 @@ def registration :
   realization := .source arena.{u,v,w} ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ A => Nonempty A) (fun e => nomatch e))
+  readout := some (realize signature (fun _ p K B => greatest p.2.2.2.1 p.2.2.2.2 K B)
+    (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -394,9 +332,9 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.ConceptDynamics.Control.PartialObservationBeliefSafety
     definition := none
-    coordinates := #[]
+    coordinates := #[0,1,2,3,4]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -409,6 +347,71 @@ def registration :
 #print axioms registration
 
 end EmptyAction
+
+abbrev FiniteLaw (readout : (S : Type u) → List S → Nat) : Prop :=
+  ∀ {S : Type u} {A : Type v} {Y : Type w}
+    (step : S → A → S) (obs : S → Y) (K : Belief S)
+    (safeStates : List S), (∀ s, K s → s ∈ safeStates) →
+    ∃ n ≤ readout S safeStates, ∀ B,
+      greatest step obs K B ↔ horizon step obs K n B
+
+private theorem actual_finite_law : FiniteLaw.{u,v,w} (fun _ xs => beliefBudget xs) :=
+  @finite_safe_state_horizon_bound.{u,v,w}
+
+private theorem rejected_finite_law : ¬ FiniteLaw.{u,v,w} (fun _ _ => 1) := by
+  intro h
+  let S := ULift.{u} Nat
+  let A := ULift.{v} Unit
+  let Y := ULift.{w} Unit
+  let step : S → A → S := fun x _ => ⟨x.down + 1⟩
+  let obs : S → Y := fun _ => ⟨()⟩
+  let K : Belief S := fun x => x.down < 2
+  let B : Belief S := fun x => x.down = 0
+  have covers : ∀ s, K s → s ∈ [⟨0⟩, ⟨1⟩] := by
+    intro s hs
+    obtain ⟨n⟩ := s
+    change n < 2 at hs
+    have hh : n = 0 ∨ n = 1 := by omega
+    rcases hh with h | h <;> subst n <;> simp
+  have h0 : horizon step obs K 0 B := by
+    intro s hs
+    change s.down = 0 at hs
+    change s.down < 2
+    omega
+  have hI : Included (image step (⟨()⟩ : A) B) K := by
+    intro s hs
+    obtain ⟨t, ht, he⟩ := hs
+    change t.down = 0 at ht
+    have he' : t.down + 1 = s.down := congrArg ULift.down he
+    change s.down < 2
+    omega
+  have h1 : horizon step obs K 1 B := by
+    refine ⟨h0, ⟨()⟩, hI, ?_⟩
+    intro y hn s hs
+    exact hI s hs.1
+  have hg : ¬ greatest step obs K B := by
+    intro hgreatest
+    obtain ⟨P, hp, hB⟩ := hgreatest
+    obtain ⟨_, a, _, hbranches⟩ := hp B hB
+    let B1 := branch step obs a (⟨()⟩ : Y) B
+    have hB1 : B1 ⟨1⟩ := ⟨⟨⟨0⟩, rfl, rfl⟩, rfl⟩
+    have hP1 := hbranches ⟨()⟩ ⟨⟨1⟩, hB1⟩
+    obtain ⟨_, a1, ha1, _⟩ := hp B1 hP1
+    have hh : K ⟨2⟩ := ha1 ⟨2⟩ ⟨⟨1⟩, hB1, rfl⟩
+    exact (by decide : ¬ 2 < 2) hh
+  obtain ⟨n, hn, heq⟩ := h step obs K [⟨0⟩, ⟨1⟩] covers
+  change n ≤ 1 at hn
+  have hcase : n = 0 ∨ n = 1 := by omega
+  rcases hcase with hn0 | hn1
+  · subst n
+    exact hg ((heq B).mpr h0)
+  · subst n
+    exact hg ((heq B).mpr h1)
+
+private theorem finite_observational_dependence : ∃ (S : Type u) (xs ys : List S), beliefBudget xs ≠ beliefBudget ys := by
+  exact ⟨ULift.{u} Unit, [], [⟨()⟩], by decide⟩
+
+
 
 namespace FiniteHorizon
 
@@ -423,17 +426,17 @@ abbrev signature : Signature where
   finiteAnchor := inferInstance
 
 def actual : Realization signature.{u} :=
-  realize signature (fun _ _ xs => xs.length) (fun e => nomatch e)
+  realize signature (fun _ _ xs => beliefBudget xs) (fun e => nomatch e)
 
 def rejected : Realization signature.{u} :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
 
 abbrev arena : Arena where
   signature := signature.{u}
   Law R := ∀ {S : Type u} {A : Type v} {Y : Type w}
     (step : S → A → S) (obs : S → Y) (K : Belief S)
     (safeStates : List S), (∀ s, K s → s ∈ safeStates) →
-    ∃ n ≤ 2 ^ R.readout () S safeStates, ∀ B,
+    ∃ n ≤ R.readout () S safeStates, ∀ B,
       greatest step obs K B ↔ horizon step obs K n B
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
@@ -469,7 +472,7 @@ def registration :
   realization := .source arena.{u,v,w} ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ xs => xs.length) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ xs => beliefBudget xs) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -479,7 +482,7 @@ def registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "fn", "arg", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "body", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

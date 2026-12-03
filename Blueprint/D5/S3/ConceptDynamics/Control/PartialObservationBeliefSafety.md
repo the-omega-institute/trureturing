@@ -50,7 +50,7 @@ Lean statement: `D5/S3/ConceptDynamics/Control/PartialObservationBeliefSafety.fi
 
 *Commentary.*
 
-For any finite list of length m that contains every safe state, there exists a natural n no greater than 2^m such that, for every belief B, membership in the greatest viable family is equivalent to n-step safety. A list covering the safe states enumerates all safe beliefs, with repetitions allowed, by taking each state either present or absent. The enumeration has length two to the power of the list length. Every successor horizon is included in its predecessor.
+For any finite list of length m that contains every safe state, there exists a natural n no greater than 2^m such that, for every belief B, membership in the greatest viable family is equivalent to n-step safety. The formal bound uses the recursive budget of the covering list: the empty list has budget one, and adding a state doubles the budget. The proof identifies it with two to the power of the list length. A list covering the safe states enumerates all safe beliefs, with repetitions allowed, by taking each state either present or absent. The enumeration has length two to the power of the list length. Every successor horizon is included in its predecessor.
 
 Until stabilization, a surviving safe belief has been lost at each step, so the count of surviving entries in the enumeration decreases strictly. A decreasing natural count cannot drop more often than its initial bound. At stabilization the horizon is postfixed and equals the semantic greatest viable family.
 
