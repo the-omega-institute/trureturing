@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanEarlyThresholdSign.early_t
 
 *Commentary.*
 
-Fix an interior depth z in (0, 1/2] and a finite upper block B in (z, 1]. Let g be the kernel residual after subtracting the interpolant on B and dividing by the monic node polynomial Q. If |B| + k is even and the k-th derivative of g vanishes at z, then its (k + 2)-nd derivative is positive. For the coalescence law this gives a negative quadratic correction, since the intervening odd derivative is strictly negative.
+Fix an interior depth z in (0, 1/2] and a finite upper block B in (z, 1]. Let g be the kernel residual after subtracting the interpolant on B and dividing by the monic node polynomial Q. If |B| + k is even and the k-th derivative of g vanishes at z, then its (k + 2)-nd derivative is positive. When k ≥ 1, the coalescence law gives a negative quadratic correction, since the intervening odd derivative is strictly negative.
 
 The kernel is 4/x² − 2/x minus the inverse square of 1 + √(1 − x). The square-root term has a positive integral over u > 0 with spectral parameter s = 1 + u² and factor (s − x)⁻¹. In the residual for the fixed block, the error of interpolating this factor is Q(x)/(Q(s)(s − x)). The integral formula at depth one follows by dominated convergence. When 1 belongs to B, its factor in Q(s) cancels u² in the integral density. All other upper-node denominators have positive uniform lower bounds.
 

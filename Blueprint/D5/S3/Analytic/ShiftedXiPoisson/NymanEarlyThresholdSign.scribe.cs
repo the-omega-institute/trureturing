@@ -22,7 +22,7 @@ internal sealed class NymanEarlyThresholdSignDocument : IScribeDocumentDefinitio
                         + "Let g be the kernel residual after subtracting the interpolant on B and "
                         + "dividing by the monic node polynomial Q. If |B| + k is even and the "
                         + "k-th derivative of g vanishes at z, then its (k + 2)-nd derivative is positive. "
-                        + "For the coalescence law this gives a negative quadratic correction, since "
+                        + "When k ≥ 1, the coalescence law gives a negative quadratic correction, since "
                         + "the intervening odd derivative is strictly negative.")),
                     Paragraph(Text(
                         "The kernel is 4/x² − 2/x minus the inverse square of 1 + √(1 − x). "
