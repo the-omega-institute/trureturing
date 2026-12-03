@@ -443,3 +443,26 @@ intersections cannot always be replaced by the joined quotient state
 even up to homotopy. A separate domination fold handles a degree-three
 vertex with exactly two marked incident edges.
 [Proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7378799182)
+
+## Iterated triangle-deleting wheel assemblies
+
+The ordinary all-markings sphere-wedge theorem extends to every
+finite legal binary assembly of plane wheels by facial triangle
+identification and deletion of the three shared edges, including
+composite operands. The dual multigraph retains a full wheel/cycle
+clique-sum decomposition in which every degree-three vertex is
+private to a wheel. The port identifications preserve this condition
+and all parallel edge labels, so complementary tree duality and the
+ordinary full-clique-sum theorem apply.
+
+Every actual mixed intersection of the deleted-triangle state
+diagram also has a common-tree model with exactly the union of its
+forbidden paths. Adding those constraint edges realizes the actual
+inclusion maps on one tree-edge ground set. General cancellation
+for this diagram remains open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7381036164)
+
+## Degree-three reduction and planar completion
+
+A vertex of degree three whose incident edges all belong to the marked tree admits an ordinary wedge reduction if two edges among its neighbors share an endpoint. The smaller marked minors retain the labeled connector and any original parallel cotree edge. The planar partial 3-tree assertion is equivalent to hereditary ordinary wedge closure of full planar K4 assemblies under the corresponding deletions. Moreover every such marked fundamental graph occurs as an induced subgraph of a planar 3-tree fundamental graph with contractible independence complex. The completion's ordinary homotopy type alone therefore cannot settle the hereditary assertion.
+[Proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7385533470)
