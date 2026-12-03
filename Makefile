@@ -139,7 +139,11 @@ filemap:
 	@mise exec http:trureturing-scribe-filemap -- trureturing-scribe filemap
 
 filemap-conform:
+ifneq ($(strip $(FILEMAP_PRODUCER)),)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check -- /usr/bin/env -C "$(CURDIR)" TRURETURING_FILEMAP_PRODUCER_SELECTOR=trureturing-ci-check $(MAKE) -C tools filemap-conform
+else
 	@$(show_tool_make) $(MAKE) -C tools filemap-conform
+endif
 
 scribe-release:
 	@mise exec http:trureturing-scribe -- trureturing-scribe release
