@@ -1,0 +1,143 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.FiniteGeometry.HegerNagy;
+
+internal sealed class ProjectiveConstructionDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Translation and projectivity give two constructions of disjoint maximal arcs in the projective plane over a finite field.",
+        H("Projective construction of disjoint arcs"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("projectiveconstruction-coordinatenorm"),
+                DeclarationHandle.Create("D5/S3/Geometry/FiniteGeometry/HegerNagy/ProjectiveConstruction.coordinateNorm"),
+                H("Coordinate Norm"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, DeltaLower, Sp, Comma, FormulaDsl.Id("x"), Comma, FormulaDsl.Id("y"), InMacro,
+                    Sp, FormulaDsl.Id("F"), Comma, Grp(Operatorname, Grp(FormulaDsl.Id("coordinateNorm"))), Sp,
+                    Open, DeltaLower, Sp, Comma, FormulaDsl.Id("x"), Comma, FormulaDsl.Id("y"), Close, Eq,
+                    FormulaDsl.Id("x"), Caret, Grp(D(2)), Plus, FormulaDsl.Id("x"), Cdot, Sp,
+                    FormulaDsl.Id("y"), Plus, DeltaLower, Sp, Cdot, Sp, FormulaDsl.Id("y"), Caret, Grp(D(2))))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The element represented by (x,y) in a quadratic basis with relative trace one and norm δ has this norm."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("projectiveconstruction-ismaximalfourarc"),
+                DeclarationHandle.Create("D5/S3/Geometry/FiniteGeometry/HegerNagy/ProjectiveConstruction.IsMaximalFourArc"),
+                H("Is Maximal Four Arc"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, FormulaDsl.Id("S"), Subseteq, Sp, Grp(Operatorname, Grp(FormulaDsl.Id("PG"))),
+                    Sp, Open, FormulaDsl.Id("F"), Comma, FormulaDsl.Id("V"), Close, Comma, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("IsMaximalFourArc"))), Sp, Open, FormulaDsl.Id("S"), Close,
+                    Leftrightarrow, Sp, Open, Grp(Operatorname, Grp(FormulaDsl.Id("card"))), Sp, Open,
+                    FormulaDsl.Id("S"), Close, Eq, D(3), Cdot, Sp, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("card"))), Sp, Open, FormulaDsl.Id("F"), Close, Plus, D(4), Land, Sp,
+                    Forall, Sp, FormulaDsl.Id("L"), InMacro, Sp, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("Subspaces"))), Sp, Open, FormulaDsl.Id("F"), Comma, FormulaDsl.Id("V"),
+                    Close, Comma, Grp(Operatorname, Grp(FormulaDsl.Id("dim"))), Sp, Open, FormulaDsl.Id("L"),
+                    Close, Eq, D(2), Rightarrow, Sp, Grp(Operatorname, Grp(FormulaDsl.Id("card"))), Sp, Open,
+                    Grp(Operatorname, Grp(FormulaDsl.Id("inter"))), Sp, Open, FormulaDsl.Id("S"), Comma,
+                    Grp(Operatorname, Grp(FormulaDsl.Id("PG"))), Sp, Open, FormulaDsl.Id("F"), Comma,
+                    FormulaDsl.Id("L"), Close, Close, Close, InMacro, Sp, OpenBrace, D(0), Comma, D(4),
+                    CloseBrace, Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The size is 3q+4. The incidence clause ranges over every two-dimensional vector subspace, whose projectivization is a line."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("projectiveconstruction-hasdisjointfourarcs"),
+                DeclarationHandle.Create("D5/S3/Geometry/FiniteGeometry/HegerNagy/ProjectiveConstruction.HasDisjointFourArcs"),
+                H("Has Disjoint Four Arcs"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Grp(Operatorname, Grp(FormulaDsl.Id("HasDisjointFourArcs"))), Sp, Open, FormulaDsl.Id("F"),
+                    Close, Leftrightarrow, Sp, Open, Exists, Sp, FormulaDsl.Id("A"), Comma, FormulaDsl.Id("B"),
+                    Subseteq, Sp, Grp(Operatorname, Grp(FormulaDsl.Id("PG"))), Sp, Open, D(2), Comma,
+                    FormulaDsl.Id("F"), Close, Comma, Grp(Operatorname, Grp(FormulaDsl.Id("IsMaximalFourArc"))),
+                    Sp, Open, FormulaDsl.Id("A"), Close, Land, Sp, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("IsMaximalFourArc"))), Sp, Open, FormulaDsl.Id("B"), Close, Land, Sp,
+                    Grp(Operatorname, Grp(FormulaDsl.Id("Disjoint"))), Sp, Open, FormulaDsl.Id("A"), Comma,
+                    FormulaDsl.Id("B"), Close, Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The plane is the space of rays of triples over the field. Each of the two sets satisfies the maximal-arc predicate."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("projectiveconstruction-translationcertificate"),
+                DeclarationHandle.Create("D5/S3/Geometry/FiniteGeometry/HegerNagy/ProjectiveConstruction.TranslationCertificate"),
+                H("Translation Certificate"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, FormulaDsl.Id("H"), Comma, FormulaDsl.Id("K"), Le, Sp, FormulaDsl.Id("F"),
+                    Comma, Grp(Operatorname, Grp(FormulaDsl.Id("TranslationCertificate"))), Sp, Open,
+                    FormulaDsl.Id("H"), Comma, FormulaDsl.Id("K"), Close, Leftrightarrow, Sp, Open, Forall, Sp,
+                    FormulaDsl.Id("h"), InMacro, Sp, FormulaDsl.Id("H"), Comma, Forall, Sp, FormulaDsl.Id("k"),
+                    InMacro, Sp, FormulaDsl.Id("K"), Comma, FormulaDsl.Id("h"), Plus, FormulaDsl.Id("k"), Neq,
+                    Sp, D(1), Land, Sp, Grp(Operatorname, Grp(FormulaDsl.Id("absTrace"))), Sp, Open,
+                    FormulaDsl.Id("F"), Comma, FormulaDsl.Id("h"), Slash, Open, D(1), Plus, FormulaDsl.Id("h"),
+                    Plus, FormulaDsl.Id("k"), Close, Caret, Grp(D(2)), Close, Eq, D(0), Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Every pair of subgroup values has a nonzero relative trace candidate and satisfies the indicated absolute-trace equation."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("projectiveconstruction-projectivitycertificate"),
+                DeclarationHandle.Create("D5/S3/Geometry/FiniteGeometry/HegerNagy/ProjectiveConstruction.ProjectivityCertificate"),
+                H("Projectivity Certificate"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, DeltaLower, Sp, InMacro, Sp, FormulaDsl.Id("F"), Comma, Forall, Sp,
+                    FormulaDsl.Id("H"), Le, Sp, FormulaDsl.Id("F"), Comma, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("ProjectivityCertificate"))), Sp, Open, DeltaLower, Sp, Comma,
+                    FormulaDsl.Id("H"), Close, Leftrightarrow, Sp, Open, Forall, Sp, FormulaDsl.Id("x"), Comma,
+                    FormulaDsl.Id("y"), InMacro, Sp, FormulaDsl.Id("F"), Comma, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("coordinateNorm"))), Sp, Open, DeltaLower, Sp, Comma, FormulaDsl.Id("x"),
+                    Comma, FormulaDsl.Id("y"), Close, InMacro, Sp, FormulaDsl.Id("H"), Rightarrow, Sp,
+                    FormulaDsl.Id("y"), Plus, D(1), Neq, Sp, D(0), Rightarrow, Sp, Forall, Sp,
+                    FormulaDsl.Id("h"), InMacro, Sp, FormulaDsl.Id("H"), Comma, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("coordinateNorm"))), Sp, Open, DeltaLower, Sp, Comma, FormulaDsl.Id("x"),
+                    Plus, D(1), Comma, FormulaDsl.Id("y"), Close, Neq, Sp, FormulaDsl.Id("h"), Cdot, Sp, Open,
+                    FormulaDsl.Id("y"), Plus, D(1), Close, Caret, Grp(D(2)), Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For an affine point of the first arc whose image is affine, the second norm equation must fail for every subgroup element."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("projectiveconstruction-hasdisjointfourarcs-of-translation"),
+                DeclarationHandle.Create("D5/S3/Geometry/FiniteGeometry/HegerNagy/ProjectiveConstruction.hasDisjointFourArcs_of_translation"),
+                H("Has Disjoint Four Arcs of translation"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, FormulaDsl.Id("H"), Comma, FormulaDsl.Id("K"), Le, Sp, FormulaDsl.Id("F"),
+                    Comma, Grp(Operatorname, Grp(FormulaDsl.Id("card"))), Sp, Open, FormulaDsl.Id("H"), Close,
+                    Eq, D(4), Land, Sp, Grp(Operatorname, Grp(FormulaDsl.Id("card"))), Sp, Open,
+                    FormulaDsl.Id("K"), Close, Eq, D(4), Land, Sp, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("TranslationCertificate"))), Sp, Open, FormulaDsl.Id("H"), Comma,
+                    FormulaDsl.Id("K"), Close, Rightarrow, Sp, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("HasDisjointFourArcs"))), Sp, Open, FormulaDsl.Id("F"), Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Adjoin a root of a quadratic with trace-one constant and apply the translation certificate in its affine chart."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("projectiveconstruction-hasdisjointfourarcs-of-projectivity"),
+                DeclarationHandle.Create("D5/S3/Geometry/FiniteGeometry/HegerNagy/ProjectiveConstruction.hasDisjointFourArcs_of_projectivity"),
+                H("Has Disjoint Four Arcs of projectivity"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Forall, Sp, DeltaLower, Sp, InMacro, Sp, FormulaDsl.Id("F"), Comma, Forall, Sp,
+                    FormulaDsl.Id("H"), Le, Sp, FormulaDsl.Id("F"), Comma, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("absTrace"))), Sp, Open, FormulaDsl.Id("F"), Comma, DeltaLower, Sp, Close,
+                    Eq, D(1), Land, Sp, Grp(Operatorname, Grp(FormulaDsl.Id("card"))), Sp, Open,
+                    FormulaDsl.Id("H"), Close, Eq, D(4), Land, Sp, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("ProjectivityCertificate"))), Sp, Open, DeltaLower, Sp, Comma,
+                    FormulaDsl.Id("H"), Close, Rightarrow, Sp, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("HasDisjointFourArcs"))), Sp, Open, FormulaDsl.Id("F"), Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Use the projectivity [x:y:z] ↦ [x+z:y:y+z]. Points that map to infinity cannot lie in the original arc."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("projectiveconstruction-of-ringequiv"),
+                DeclarationHandle.Create("D5/S3/Geometry/FiniteGeometry/HegerNagy/ProjectiveConstruction.of_ringEquiv"),
+                H("Of ring Equiv"),
+                StatementSource.FromAuthor(Disp(Seq(
+                    Open, Exists, Sp, FormulaDsl.Id("r"), InMacro, Sp, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("RingEquiv"))), Sp, Open, FormulaDsl.Id("F"), Comma, FormulaDsl.Id("G"),
+                    Close, Comma, Grp(Operatorname, Grp(FormulaDsl.Id("HasDisjointFourArcs"))), Sp, Open,
+                    FormulaDsl.Id("F"), Close, Close, Rightarrow, Sp, Grp(Operatorname,
+                    Grp(FormulaDsl.Id("HasDisjointFourArcs"))), Sp, Open, FormulaDsl.Id("G"), Close))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Transport homogeneous coordinates componentwise. The induced semilinear equivalence preserves line dimension, point count and disjointness."))),
+                DescribeRole.Theorem))));
+}
