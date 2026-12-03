@@ -595,10 +595,7 @@ theorem flat_map_iff {β : Type*} [LinearOrder α] [LinearOrder β]
     (c d : OrderMode) (f : α ↪o β) (w : List α) :
     Flattened c d (w.map f) ↔ Flattened c d w := by
   rw [Flattened, Flattened, runs_map, List.filterMap_map]
-  have h : (fun u : List α => (u.map f).head?) = fun u => u.head?.map f := by
-    funext u
-    cases u <;> rfl
-  simp only [Function.comp_def, h]
+  simp only [Function.comp_def, List.head?_map]
   rw [← List.map_filterMap, List.isChain_map]
   have hr (a b : α) : d.rel (f a) (f b) = d.rel a b := by
     apply propext
