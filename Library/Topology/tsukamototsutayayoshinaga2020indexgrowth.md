@@ -269,3 +269,37 @@ closed equality systems or such inverse limits. The free finite
 strict-gap existence question remains open.
 [Meyerovitch, Lemmas 2.2 and 2.5](https://arxiv.org/html/2601.13161v3)
 · [Complete proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7376923409)
+
+## Finite-dimensional invariant bases and bounded-growth isometric systems
+
+Let \(\pi:X\to B\) be an invariant continuous surjection onto a compact
+metrizable space, so \(\pi T=\pi\). If \(d=\dim B<\infty\) and
+\(C=\sup_b\operatorname{Ddim}(\pi^{-1}(b))<\infty\), then
+\[
+C\leq\operatorname{Ddim}(X)\leq(d+1)C+d.
+\]
+The overlap formula for consecutive intervals of partition-of-unity
+weights leaves at most \(d\) interpolated wall coordinates. Compactness
+of the invariant measure graph, fiber disintegration and closed-cover
+thickening preserve the uniform estimate. When \(d=0\) the formula is
+exact. If every invariant fiber has zero mean dimension, compactness
+and subadditive block-cover estimates give zero total mean dimension.
+
+Every free isometric system whose natural orbit-closure quotient is
+finite-dimensional has the small boundary property. Sparse high-order
+character coordinates and a fixed spectral approximation give finite
+factors of bounded dimension. Their exact-support strata have either
+free finite-dimensional dynamics or large common finite periods. The
+closed-sum theorem and the exact periodic dimension formula give
+arbitrarily small bounds for any prescribed cover of the original space.
+
+For the product of spheres \(S(\mathbb C^{n_i})\) with rotations of
+orders \(p^i\), the system is free and isometric, with zero mean dimension,
+and
+\[
+\operatorname{Ddim}(X)\leq\liminf_m p^{-m}\sum_{i\leq m}(2n_i-1).
+\]
+In particular \(n_i=\lceil ap^i\rceil\), \(a>0\), yields upper bound
+\(2ap/(p-1)\). Establishing a positive lower bound for such controlled
+products remains open.
+[Full comparison proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7377452899)
