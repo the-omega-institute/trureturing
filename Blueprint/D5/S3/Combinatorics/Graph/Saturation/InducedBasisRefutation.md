@@ -28,6 +28,10 @@ $$\neg (\mathrm{claim})$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Saturation/InducedBasisRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/luczak-polcyn-reiher-conjecture-5-2` (refuted) by `D5/S3/Combinatorics/Graph/Saturation/InducedBasisRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"luczak-polcyn-reiher-conjecture-5-2","declaration_gid":"D5/S3/Combinatorics/Graph/Saturation/InducedBasisRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Tomasz Łuczak, Joanna Polcyn, and Christian Reiher (2024). *Strong Brandt–Thomassé Theorems*. DOI: [10.48550/arXiv.2406.10745](https://doi.org/10.48550/arXiv.2406.10745). URL: <https://arxiv.org/abs/2406.10745v1>.

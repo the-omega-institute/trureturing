@@ -114,7 +114,7 @@ used here. Source intent about a corrected conjecture is not inferred.
 
 ## Evidence
 
-The complete candidate is
+The formal refutation is
 [InducedBasisRefutation.lean](../D5/S3/Combinatorics/Graph/Saturation/InducedBasisRefutation.lean),
 with `claim : Prop` and designated `result : Not claim`. The
 [Blueprint](../Blueprint/D5/S3/Combinatorics/Graph/Saturation/InducedBasisRefutation.md)
@@ -125,8 +125,10 @@ The designated literal refutation result falls under the four-slot escape
 registration exemption, subject to the current typed utility check; the
 remaining proof helpers are private and consumed. No completed utility or
 axiom validation is inferred from this source description.
-The candidate is unfrozen, and this dossier asserts no official acceptance,
-merge, priority or prediction settlement. Producer and axiom receipts are
+The canonical [frozen module record](../Golden/Frozen/state/D5/S3/Combinatorics/Graph/Saturation/InducedBasisRefutation.lean.json)
+identifies the declarations, and the Scribe result binds this theorem as a
+refutation of this exact problem. This dossier asserts no official acceptance,
+merge, priority or prediction settlement. Producer and axiom receipts remain
 separate machine evidence, not replaced by this exposition.
 
 ## Triage
@@ -152,6 +154,6 @@ and attribution.
 
 Independent journal-version text comparison, worldwide priority and author
 intent about a correction are unverified. The cited mathematical source is
-arXiv:2406.10745v1. The ordinary review is not formal validation. First-freeze
-and external-resolution binding are subsequent admission steps and are not
-asserted by this unfrozen candidate dossier.
+arXiv:2406.10745v1. The ordinary review is not formal validation.
+Formal declaration identity and the resolution binding are checked by the native frozen-state and Scribe
+workflows; they do not establish priority or journal-version equivalence.
