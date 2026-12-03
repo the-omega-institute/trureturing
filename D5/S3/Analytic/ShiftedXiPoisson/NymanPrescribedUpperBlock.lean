@@ -24,7 +24,7 @@ open D5.S3.Analytic.ShiftedXiPoisson.TranslatedSamplingCoefficient
   (fixed_tail_slope odd_coeff_closed_right)
 open D5.S3.Analytic.ShiftedXiPoisson.NymanConfluentFirstDepth (confluent_fixed_tail)
 
-private theorem coefficient_union_eq_residual (B U : Finset ℝ)
+theorem coefficient_union_eq_residual (B U : Finset ℝ)
     (hBU : Disjoint B U) (k : ℕ) (hU : U.card = k + 1) (f : ℝ → ℝ) :
     let p := Lagrange.interpolate B id f
     let q := Lagrange.nodal B id
@@ -80,7 +80,7 @@ private theorem coefficient_union_eq_residual (B U : Finset ℝ)
 def residual (B : Finset ℝ) (x : ℝ) : ℝ :=
   (kernel x - (Lagrange.interpolate B id kernel).eval x) / (Lagrange.nodal B id).eval x
 
-private theorem residual_smooth {B : Finset ℝ} {a x : ℝ} {m : ℕ}
+theorem residual_smooth {B : Finset ℝ} {a x : ℝ} {m : ℕ}
     (hB : ∀ b ∈ B, a < b) (hx : x ∈ Ioo (0 : ℝ) 1) (hxa : x ≤ a) :
     ContDiffAt ℝ m (residual B) x := by
   let p := Lagrange.interpolate B id kernel
@@ -129,7 +129,7 @@ private theorem local_cluster (f : ℝ → ℝ) (m : ℕ) {x ε : ℝ}
   rw [heq, ← Real.dist_eq]
   exact hclose hdist
 
-private theorem residual_odd_bound {B : Finset ℝ} {a x : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1)
+theorem residual_odd_bound {B : Finset ℝ} {a x : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1)
     (hB : ∀ b ∈ B, a < b ∧ b ≤ 1) (hx : x ∈ Ioc (0 : ℝ) a)
     (m : ℕ) (hodd : Odd (B.card + m)) :
     iteratedDeriv m (residual B) x ≤ -2 * (m.factorial : ℝ) := by
