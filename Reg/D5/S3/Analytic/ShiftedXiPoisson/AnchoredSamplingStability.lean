@@ -343,4 +343,96 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end UniformPolynomial
 
+
+namespace ThreeFiniteNorm
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature (ℝ × ℝ) (fun _ => ℝ) (fun _ => ℝ)
+
+private def actual : Realization signature :=
+  realize signature
+    (fun _ p x => Real.pi * (p.1 ^ 3 * ‖(samplingMatrix (![x, p.2] : Fin 2 → ℝ) p.1)⁻¹‖))
+    (fun e => nomatch e)
+
+private def zeroReadout : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def arena : Arena where
+  signature := signature
+  Law R := ∀ {t x y : ℝ}, t ∈ Ioc (0 : ℝ) 1 → 0 < x → x < y → y ≤ 1 →
+    R.readout () (t, y) x =
+      (8 - 2 * (t * y)) * (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (y - x)) +
+        (-2 * t + t ^ 2 * (x + y) / 2) / (x * y)
+
+private lemma cost_three_quarters :
+    actual.readout () (1, 1) (3 / 4) = 125 / 2 := by
+  change Real.pi * (1 ^ 3 * ‖(samplingMatrix (![(3 / 4), 1] : Fin 2 → ℝ) 1)⁻¹‖) = _
+  rw [three_anchored_inverse_norm (by norm_num) (by norm_num) (by norm_num) le_rfl]
+  norm_num
+
+private lemma cost_five_ninths :
+    actual.readout () (1, 1) (5 / 9) = 707 / 10 := by
+  change Real.pi * (1 ^ 3 * ‖(samplingMatrix (![(5 / 9), 1] : Fin 2 → ℝ) 1)⁻¹‖) = _
+  rw [three_anchored_inverse_norm (by norm_num) (by norm_num) (by norm_num) le_rfl]
+  norm_num
+
+private lemma zero_rejected : ¬ arena.Law zeroReadout := by
+  intro h
+  have hz := h (t := 1) (x := 3 / 4) (y := 1) (by norm_num) (by norm_num) (by norm_num) le_rfl
+  have ha := three_anchored_inverse_norm (t := 1) (x := 3 / 4) (y := 1)
+    (by norm_num) (by norm_num) (by norm_num) le_rfl
+  change actual.readout () (1, 1) (3 / 4) = _ at ha
+  change 0 = _ at hz
+  rw [cost_three_quarters, ← hz] at ha
+  norm_num at ha
+
+private lemma dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(1, 1), 3 / 4, 5 / 9, ?_⟩
+  rw [cost_three_quarters, cost_five_ninths]
+  norm_num
+
+def family : Registration arena (type_of% @three_anchored_inverse_norm) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@three_anchored_inverse_norm, zeroReadout, zero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law
+    actual zeroReadout zero_rejected
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@three_anchored_inverse_norm) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.three_anchored_inverse_norm.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.ThreeFiniteNorm.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
+    definition := none
+    coordinates := #[0, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ThreeFiniteNorm
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
