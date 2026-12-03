@@ -331,25 +331,6 @@ private theorem iteratedDeriv_inverse_root_sq (n : ℕ) {b : ℝ} (hb : b ∈ Io
     push_cast
     ring
 
-private theorem even_derivative_formula {n : ℕ} (hn : Even n) {b : ℝ} (hb : b ∈ Ioo 0 1) :
-    iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel b =
-      (n.factorial : ℝ) / b ^ (n + 2) * (4 * (n + 1 : ℝ) - 2 * b) -
-      (2 / Real.pi) * (n.factorial : ℝ) * (Real.sqrt (1-b) / (1-b)^n) *
-      (∫ x : ℝ in 0..1, Real.sqrt x * (1 - x) ^ ((n : ℝ) + 1/2) / (1-b*x)^2) := by
-  open D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples in
-  rw [iteratedDeriv_kernel n hb, hn.neg_one_pow, one_mul]
-  have hterm :
-      D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.term 0 2 =
-        fun x : ℝ => ((1 + Real.sqrt (1-x))⁻¹)^2 := by
-    funext x
-    unfold D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.term
-    rw [pow_zero, one_mul]
-    rfl
-  rw [hterm, iteratedDeriv_inverse_root_sq n hb, kernel_integral_rescale n hb,
-    show (-2 - (n : ℤ)) = -((n + 2 : ℕ) : ℤ) by push_cast; omega,
-    zpow_neg, zpow_natCast]
-  ring
-
 private theorem density_sandwich (n : ℕ) (hn : 2 ≤ n) {b x : ℝ}
     (hb : b ∈ Ioo 0 1) (hx : x ∈ Ioo 0 1) :
     let density := Real.sqrt x * (1 - x) ^ ((n : ℝ) + 1 / 2) / (1 - b * x) ^ 2
@@ -472,7 +453,7 @@ private theorem tendsto_shifted_integer_beta (k : ℕ) :
   rw [Real.div_rpow (Nat.cast_nonneg _) hpos.le, ← mul_assoc,
     div_mul_cancel₀ _ (Real.rpow_pos_of_pos hpos _).ne']
 
-private theorem tendsto_beta_control (b : ℕ → ℝ) (hb : ∀ n, b n ∈ Ioo 0 1) :
+private theorem tendsto_beta_control (b : ℕ → ℝ) (hb : ∀ᶠ n in atTop, b n ∈ Ioo 0 1) :
     Tendsto (fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ) *
         (∫ x : ℝ in 0..1, betaControl n (b n) x)) atTop
       (𝓝 (Real.sqrt Real.pi / 2)) := by
@@ -490,15 +471,17 @@ private theorem tendsto_beta_control (b : ℕ → ℝ) (hb : ∀ n, b n ∈ Ioo 
     have hpos : (0 : ℝ) < n := by exact_mod_cast hn
     rw [Real.div_rpow (by positivity) hpos.le, ← mul_assoc,
       div_mul_cancel₀ _ (Real.rpow_pos_of_pos hpos _).ne']
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le (hbound 3) (hbound 0)
-  · intro n
+  have htail : ∀ᶠ n in atTop, b (n + 2) ∈ Ioo 0 1 :=
+    (tendsto_add_atTop_nat 2).eventually hb
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (hbound 3) (hbound 0)
+  · filter_upwards [htail] with n hn
     simp only [Nat.cast_add, Nat.cast_ofNat]
-    exact mul_le_mul_of_nonneg_left (integral_sandwich (n + 2) (by omega) (hb _)).1
+    exact mul_le_mul_of_nonneg_left (integral_sandwich (n + 2) (by omega) hn).1
       (by positivity)
-  · intro n
+  · filter_upwards [htail] with n hn
     simp only [Nat.cast_add, Nat.cast_ofNat, add_zero]
     exact mul_le_mul_of_nonneg_left
-      (by simpa only [Nat.add_sub_cancel] using (integral_sandwich (n + 2) (by omega) (hb _)).2)
+      (by simpa only [Nat.add_sub_cancel] using (integral_sandwich (n + 2) (by omega) hn).2)
       (by positivity)
 
 private theorem term_zero_two :
@@ -508,10 +491,10 @@ private theorem term_zero_two :
   rw [pow_zero, one_mul]
   rfl
 
-/-- For every sequence of interior depths, the normalized derivative of the
+/-- For a sequence eventually in the interior, the normalized derivative of the
 square-root branch converges to the same constant. -/
 theorem tendsto_normalized_sqrt_branch_derivative (b : ℕ → ℝ)
-    (hb : ∀ n, b n ∈ Ioo 0 1) :
+    (hb : ∀ᶠ n in atTop, b n ∈ Ioo 0 1) :
     Tendsto (fun n : ℕ =>
       (n : ℝ) ^ (3 / 2 : ℝ) * ((1 - b n) ^ n / Real.sqrt (1 - b n)) *
       (iteratedDeriv n (term 0 2) (b n) / (n.factorial : ℝ))) atTop
@@ -522,13 +505,14 @@ theorem tendsto_normalized_sqrt_branch_derivative (b : ℕ → ℝ)
     field_simp [hp.ne', Real.pi_ne_zero]
     nlinarith
   rw [← hconst]
-  refine ((tendsto_beta_control b hb).const_mul (2 / Real.pi)).congr ?_
-  intro n
-  rw [term_zero_two, iteratedDeriv_inverse_root_sq n (hb n), kernel_integral_rescale n (hb n)]
+  refine ((tendsto_beta_control b hb).const_mul (2 / Real.pi)).congr' ?_
+  filter_upwards [hb] with n hnInterior
+  rw [term_zero_two, iteratedDeriv_inverse_root_sq n hnInterior,
+    kernel_integral_rescale n hnInterior]
   unfold betaControl
   generalize (∫ x : ℝ in 0..1,
     Real.sqrt x * (1 - x) ^ ((n : ℝ) + 1 / 2) / (1 - b n * x) ^ 2) = integralValue
-  have hd := sub_pos.mpr (hb n).2
+  have hd := sub_pos.mpr hnInterior.2
   have hs := Real.sqrt_pos_of_pos hd
   have hn : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
   field_simp [hd.ne', hs.ne', hn.ne', Real.pi_ne_zero]
@@ -618,7 +602,7 @@ private theorem tendsto_branchFactor {b : ℕ → ℝ} {l : Filter ℕ} (hl : l 
     Tendsto (fun n => normalizedBranchFactor n (b n)) l
       (𝓝 (c^2 * Real.sqrt (1-c) * (1 / Real.sqrt Real.pi))) := by
   exact ((hlim.pow 2).mul ((tendsto_const_nhds.sub hlim).sqrt)).mul
-    ((tendsto_normalized_sqrt_branch_derivative b hb).mono_left hl)
+    ((tendsto_normalized_sqrt_branch_derivative b (Eventually.of_forall hb)).mono_left hl)
 
 private theorem eventually_derivative_pos {b : ℝ} (hb : b ∈ Ioo 0 1) (hbHalf : b < 1/2) :
     ∀ᶠ n : ℕ in atTop, Even n →
@@ -854,14 +838,27 @@ private theorem tendsto_even_root_first_order {l : Filter ℕ} (hl : l ≤ atTop
   simpa only [show (5 / 2 : ℝ) / 4 = 5 / 8 by norm_num] using h
 
 
-open D5.S3.Analytic.ShiftedXiPoisson.NymanOddLastDepth (derivative_strictAnti)
-open D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples (kernel_even_derivative_root)
+open D5.S3.Analytic.ShiftedXiPoisson.NymanOddLastDepth
+  (continuous_derivative derivative_strictAnti)
+open D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
+  (kernel_deriv_even_pos_near_zero kernel_deriv_even_neg_near_one)
 
 /-- The order-n derivative has a unique interior zero for every positive even n. -/
 theorem kernel_even_unique_root (n : ℕ) (hn : Even n) (hnPos : 0 < n) :
     ∃! b : ℝ, b ∈ Ioo 0 1 ∧
       iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel b = 0 := by
-  obtain ⟨b, hb, hzero⟩ := kernel_even_derivative_root hn hnPos
+  obtain ⟨δ, hδ, hpos⟩ := kernel_deriv_even_pos_near_zero hn
+  obtain ⟨ε, hε, hneg⟩ := kernel_deriv_even_neg_near_one hn hnPos
+  obtain ⟨a, ha0, haδ⟩ := exists_between hδ.1
+  have ha1 := haδ.trans_le hδ.2
+  obtain ⟨d, hmax, hd1⟩ := exists_between (max_lt hε.2 ha1)
+  have had := (le_max_right ε a).trans_lt hmax
+  have hεd := (le_max_left ε a).trans_lt hmax
+  have hsub : Icc a d ⊆ Ioo (0 : ℝ) 1 :=
+    fun _ hx => ⟨ha0.trans_le hx.1, hx.2.trans_lt hd1⟩
+  obtain ⟨b, hbClosed, hzero⟩ := intermediate_value_Icc' had.le
+    ((continuous_derivative n).mono hsub) ⟨(hneg d ⟨hεd, hd1⟩).le, (hpos a ⟨ha0, haδ⟩).le⟩
+  have hb := hsub hbClosed
   refine ⟨b, ⟨hb, hzero⟩, ?_⟩
   intro c hc
   exact (derivative_strictAnti hn).injOn hc.1 hb (hc.2.trans hzero.symm)

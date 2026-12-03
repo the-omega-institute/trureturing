@@ -17,9 +17,10 @@ internal sealed class NymanOddGridAsymptoticDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "For every positive even n, the n-th derivative of the Nyman interpolation kernel H has "
-                    + "one zero in (0,1). The existing interior singular design has zero leading "
-                    + "interpolation coefficient. The divided-difference mean value theorem supplies a zero "
-                    + "of the derivative between its nodes. The odd derivative sign gives strict decrease."))),
+                    + "one zero in (0,1). The derivative is positive sufficiently near zero and negative "
+                    + "sufficiently near one. Continuity supplies an interior zero, and the odd derivative "
+                    + "sign gives strict decrease. For n = 2, put s = √(1−b). Direct differentiation gives "
+                    + "H''(b) = (4s−1)/(2s³(1−s)⁴), hence the zero occurs at b = 15/16."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("normalized-square-root-branch"),
@@ -30,7 +31,7 @@ internal sealed class NymanOddGridAsymptoticDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "Write F(b) = (1 + √(1−b))⁻², so H(b) = 4/b² − 2/b − F(b) in the interior. "
-                    + "For any sequence of depths b in (0,1), n raised to 3/2 times (1−b) raised to n, "
+                    + "For any depth sequence eventually in (0,1), n raised to 3/2 times (1−b) raised to n, "
                     + "multiplied by F^(n)(b)/(n! √(1−b)), tends to 1/√π. The integral formula for F follows "
                     + "by rational partial fractions. On a neighborhood of an interior depth the differentiated "
                     + "integrands are bounded by a fixed multiple of (1+u²)⁻¹. "
