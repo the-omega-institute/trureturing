@@ -1,0 +1,69 @@
+name: Replay the staged report index on Linux ARM64
+on:
+  push:
+    branches: [integration-ci/report-readback-54600497]
+permissions:
+  contents: read
+jobs:
+  report-index:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          persist-credentials: false
+          sparse-checkout: .github/scripts/report-readback-fixture
+      - uses: actions/checkout@v5
+        with:
+          ref: 54600497c5a998de506a626581d30b0cd70681af
+          path: baseline
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/actions/lean-cache-shards
+            Meta
+      - uses: actions/checkout@v5
+        with:
+          ref: 0e5b0f2562b6b4da11a38c1aa928899e3b77f937
+          path: candidate
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/actions/lean-cache-shards
+            Meta
+      - uses: actions/checkout@v5
+        with:
+          ref: ad653c9183be609d7bd58c80280216b288550a80
+          path: historical
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/actions/lean-cache-shards
+            Meta
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/candidate
+        with:
+          version: 2026.11.12
+          working_directory: candidate/Meta/report-index-readback
+          install_args: http:chrono-host-release
+          cache: false
+      - name: Install the historical tools pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: historical
+        run: python3 -I -B .github/scripts/install-tools.py
+      - name: Download the 27,601-target report and replay staging
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --location --silent --show-error \
+            https://github.com/the-omega-institute/trureturing/releases/download/lean-modules-ad653c9183be609d7bd58c80280216b288550a80-report/index.json \
+            --output "$RUNNER_TEMP/historical-index.json"
+          python3 controller/.github/scripts/report-readback-fixture/compare.py \
+            historical baseline candidate "$RUNNER_TEMP/historical-index.json" > "$RUNNER_TEMP/report-readback.json"
+          cat "$RUNNER_TEMP/report-readback.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-index-readback
+          path: ${{ runner.temp }}/report-readback.json
