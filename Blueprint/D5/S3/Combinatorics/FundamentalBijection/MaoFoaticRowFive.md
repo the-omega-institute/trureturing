@@ -38,3 +38,4 @@ Rotation exchanges the first and last labels in the fixed-point condition. The c
 
 - Truth anchor: `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticRowFive.inversionRotation`
 - Truth anchor: `D5/S3/Combinatorics/FundamentalBijection/MaoFoaticRowFive.table4_row5`
+- Dependency: [D5/S3/Combinatorics/FundamentalBijection/MaoFoatic](MaoFoatic.md)
