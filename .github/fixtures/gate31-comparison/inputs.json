@@ -1,8 +1,8 @@
 {
   "host_base": "9b0b11a5b68f270022ff97182132cc30e44c4b41",
   "host_base_tree": "90d923990ca9c610fbf70ac9c7f5b9991f71a3cf",
-  "host_candidate": "d7c9f34d902dce571fb33c40705bd6202501dc2c",
-  "host_candidate_tree": "981bd40d8e833751b15d3bbfcb157b915d28d268",
+  "host_candidate": "b78a4160d97dd0961debd7a7b7d77d93422f10ee",
+  "host_candidate_tree": "c95a4c33dc712b45b73d4616e70b9c00c2d73ddb",
   "ci_check_source": "cdd4e8833e5eb91475d555559410406a9d71eba8",
   "ci_check_tag": "ci-check-v0.1.0-alpha.10.pr.32",
   "candidate_files": {
@@ -12,7 +12,7 @@
     },
     "FILEMAP.toml": {
       "path": "Meta/FILEMAP.toml",
-      "sha256": "a30a51984c04c7f770888e03f09b710013b573c71c0bafa64f901fe45180eb16"
+      "sha256": "b4d4d87d778a51f67d5b4b668a2bc05cca7691a9d6f6ad39e024b4db65296f80"
     },
     "mise.toml": {
       "path": "Meta/local-gate/mise.toml",

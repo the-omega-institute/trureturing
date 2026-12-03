@@ -118,7 +118,14 @@ def prepare_lean(area):
         subprocess.run(["python3", SCOPE_DRIVER, str(manifest), "--base", BASE,
                         "--write-plan", str(plan_path)], check=True)
         plan = json.loads(plan_path.read_text())
-        require(plan["targets"] == [TARGET] and plan["paths"] == [SCRIBE]
+        projection = {
+            row["source_path"].removesuffix(".lean").replace("/", ".")
+            for fixture in Path("Golden/Projection").glob("*.json")
+            for row in json.loads(fixture.read_bytes())["declarations"]
+        }
+        require(len(projection) == 18, "fixed projection scope has changed")
+        require(plan["targets"] == sorted(projection | {TARGET})
+                and plan["definitions"] == {SCRIBE: [TARGET]} and plan["paths"] == [SCRIBE]
                 and not plan["programs"], f"unexpected Scribe scope: {plan}")
         result = subprocess.run(["python3", SCOPE_DRIVER, str(manifest), "--read-plan",
                                  str(plan_path), "--cache-targets"], capture_output=True)
