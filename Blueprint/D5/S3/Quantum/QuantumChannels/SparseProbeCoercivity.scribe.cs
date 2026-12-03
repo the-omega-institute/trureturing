@@ -20,7 +20,65 @@ internal sealed class SparseProbeCoercivityDocument : IScribeDocumentDefinition
             Node("residual-identity","residual_identity",ResidualIdentityFormula(),"For a unit vector v, subtracting the orthogonal projection of x onto v reduces its squared norm by exactly the squared modulus of their complex inner product.",DescribeRole.Lemma),
             Node("hs-split","hs_split",SplitFormula(),"Separating the diagonal entries gives the Hilbert--Schmidt decomposition.",DescribeRole.Lemma),
             Node("sparse-probe-coercivity","sparse_probe_coercivity",CoercivityFormula(),
-                "Let c be the complex inner product of v with Cv, and let B be the off-diagonal part of C. The diagonal residual (Cii-c)vi is (Cv-cv)i-(Bv)i. Its squared norm is at most twice the sum of the two squared norms. The unit-vector Cauchy--Schwarz estimate bounds the squared norm of Bv by offSq. Full support bounds the unweighted diagonal residual by its weighted counterpart divided by mu. The trace mean minimizes the unweighted residual, giving the displayed coefficient mu/(2+mu). The argument allows arbitrary complex matrices; no real, Hermitian, or unital condition is present.",DescribeRole.Theorem))));
+                "Let c be the complex inner product of v with Cv, and let B be the off-diagonal part of C. The diagonal residual (Cii-c)vi is (Cv-cv)i-(Bv)i. Its squared norm is at most twice the sum of the two squared norms. The unit-vector Cauchy--Schwarz estimate bounds the squared norm of Bv by offSq. Full support bounds the unweighted diagonal residual by its weighted counterpart divided by mu. The trace mean minimizes the unweighted residual, giving the displayed coefficient mu/(2+mu). The argument allows arbitrary complex matrices; no real, Hermitian, or unital condition is present.",DescribeRole.Theorem),
+            new DocumentBlock.Section(H("The sharp two-fidelity process bound in every dimension"), Blocks(
+                Paragraph(Text(
+                    "Fiurášek and Sedlák give a tight two-qubit bound and ask whether their multi-qubit "
+                    + "construction is optimal. The following argument gives the exact minimum over all "
+                    + "channels on a complex space of dimension d ≥ 2. Write F for average computational-basis "
+                    + "survival fidelity, G for uniform-superposition survival fidelity, and T for process "
+                    + "fidelity against the reference unitary. Compare the outputs after applying the inverse "
+                    + "reference unitary. Every pair (F,G) in the unit square has an attaining channel.")),
+                Paragraph(Text(
+                    "Let R = d − 1, c = (d²F − R² − 1)/2 and c₀ = −G + √((1−G)(R²−G)). "
+                    + "The minimum is zero for c ≤ c₀. For c ≥ c₀ it is the square of "
+                    + "[(1+c)√G − √((1−G)(R²−c²))]/d. At the boundary both formulas give zero. "
+                    + "For d a power of two, this reproduces Eqs. (55) and (56) of the paper.")),
+                Paragraph(Text(
+                    "Use the normalized Choi matrix J with the input factor first, so its input marginal is I/d. "
+                    + "Write s for the uniform unit vector, g = s ⊗ s, Φ = Σᵢ |ii⟩/√d, and D for the projection "
+                    + "onto the span of |ii⟩. Thus F = Tr(JD), G = d⟨g,Jg⟩ and T = ⟨Φ,JΦ⟩. "
+                    + "The input projections P = |s⟩⟨s| ⊗ I and Q = I−P have masses 1/d and R/d under J. "
+                    + "Write Φ = g/√d + √(R/d)v for the unit vector v in the Q sector. "
+                    + "By the reverse triangle inequality for J^(1/2), ⟨v,Jv⟩ ≥ h²/(dR) "
+                    + "for h = d√T−√G, so |h| ≤ R.")),
+                Paragraph(Text(
+                    "Take an orthonormal basis xⱼ of the diagonal subspace orthogonal to Φ. "
+                    + "The compression of P to this subspace is I/d, because its matrix elements between "
+                    + "|ii⟩ and |kk⟩ equal δᵢₖ/d. The normalized projections zⱼ = √d P xⱼ and "
+                    + "wⱼ = √(d/R) Q xⱼ are orthonormal frames perpendicular to g and v in their "
+                    + "respective sectors. The squared norms of J^(1/2) applied to these frames sum "
+                    + "to at most (1−G)/d and (R²−h²)/(dR), respectively. Taking the triangle inequality "
+                    + "in the direct sum on the index j gives "
+                    + "F−T ≤ [√(1−G) + √(R²−h²)]²/d². Expanding gives "
+                    + "c ≤ √G h + √(1−G)√(R²−h²).")),
+                Paragraph(Text(
+                    "Since h ≥ −√G, the increasing branch of the upper semicircle expression starts "
+                    + "at c₀ and reaches R at h = R√G. For c ≥ c₀ the least feasible h is "
+                    + "c√G − √((1−G)(R²−c²)), as follows by writing h/R as a cosine with angle "
+                    + "in [0,π]. This also handles G = 0 and G = 1. Converting h back to T gives the bound.")),
+                Paragraph(Text(
+                    "For attainment, set a = √(G/d), b = h/√(dR), p = (1−G)/d and q = R/d−b². "
+                    + "Use the Choi matrix given by the sum of outer products of ξ = ag+bv and "
+                    + "ηⱼ = √(p/R) zⱼ+√(q/R) wⱼ. It is positive with trace one and with input "
+                    + "mass 1/d in the s direction. Simultaneous permutations fix ξ and act "
+                    + "identically on the z and w frames, so the input marginal has constant diagonal "
+                    + "and constant off-diagonal. Its s mass and trace then force the marginal to be I/d. "
+                    + "The constructed matrix attains equality in the diagonal-subspace bound.")),
+                Paragraph(Text(
+                    "At h = −√G the construction gives T = 0 and c = c₀. A cyclic shift unitary "
+                    + "has identically zero basis fidelities and process fidelity, and has G = 1. "
+                    + "Postcomposing it with the diagonal roots-of-unity phase gives those same zero "
+                    + "fidelities and G = 0. Mix the resulting channels to realize F = T = 0 at any G. "
+                    + "Mixing that channel with the threshold channel fills the remaining zero branch.")),
+                Paragraph(Text(
+                    "For a fixed weight on the superposition probe and equal weights on the basis "
+                    + "probes, this theorem also gives the exact finite-error envelope discussed "
+                    + "by Lin and Li. At fixed T, maximize the weighted fidelity over G using "
+                    + "the attained upper formula for F and the domain |d√T−√G| ≤ R. "
+                    + "The smallest T whose maximum meets the observed fidelity requirement "
+                    + "is the exact certification value. The bound uses static input-output tests "
+                    + "and the trace-preserving Choi marginal.")))))));
     private static Formula V(string n) => F.Id(n);
     private static Formula N => Seq(Mathbb, Grp(V("N")));
     private static Formula R => Seq(Mathbb, Grp(V("R")));

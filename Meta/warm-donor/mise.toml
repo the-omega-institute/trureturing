@@ -1,0 +1,16 @@
+# Source da5475e99f6e86dfad1ad42989aaf4d5bbf70838
+[tools."http:trureturing-lean-warm-donor"]
+version = "0.1.0-alpha.1.pr.86"
+bin = "trureturing-lean-warm-donor"
+
+[tools."http:trureturing-lean-warm-donor".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-warm-donor-v0.1.0-alpha.1.pr.86/trureturing-lean-warm-donor-linux-aarch64"
+checksum = "sha256:1dd75bbfb71636c98b4a9d7101a2b54f494a1fb3202ea373026d90099935810d"
+
+[tools."http:trureturing-lean-warm-donor".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-warm-donor-v0.1.0-alpha.1.pr.86/trureturing-lean-warm-donor-linux-x86_64"
+checksum = "sha256:512235202d5dcd42a21958fefb340517822140bc4cadf0687a76de2b6f370670"
+
+[tools."http:trureturing-lean-warm-donor".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-warm-donor-v0.1.0-alpha.1.pr.86/trureturing-lean-warm-donor-macos-aarch64"
+checksum = "sha256:b9d344b8f3f8b49961a01edf1e1554ae5f812a9a9a02711fa88b9608226c7581"

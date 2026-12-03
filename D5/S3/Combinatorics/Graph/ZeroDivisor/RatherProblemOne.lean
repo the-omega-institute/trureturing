@@ -73,7 +73,7 @@ private theorem support_nonempty (e : R ≃+* ∀ i, K i) (x : R) : (support e x
       simp [support, coordinateSupport]
   exact not_congr h
 variable [∀ i, NoZeroDivisors (K i)] [∀ i, Nontrivial (K i)]
-private theorem mul_eq_zero_iff (e : R ≃+* ∀ i, K i) (x y : R) : x * y = 0 ↔ Disjoint (support e x) (support e y) := by
+theorem mul_eq_zero_iff (e : R ≃+* ∀ i, K i) (x y : R) : x * y = 0 ↔ Disjoint (support e x) (support e y) := by
   rw [Finset.disjoint_left]
   constructor
   · intro h i hx hy
@@ -89,7 +89,7 @@ private theorem mul_eq_zero_iff (e : R ≃+* ∀ i, K i) (x y : R) : x * y = 0 �
         by_contra hy
         exact h ((mem_support e x i).mpr hx) ((mem_support e y i).mpr hy)
       simp [hy]
-private theorem vertex_iff (e : R ≃+* ∀ i, K i) (x : R) : (x ≠ 0 ∧ ∃ y : R, y ≠ 0 ∧ x * y = 0) ↔ (support e x).Nonempty ∧ support e x ≠ Finset.univ := by
+theorem vertex_iff (e : R ≃+* ∀ i, K i) (x : R) : (x ≠ 0 ∧ ∃ y : R, y ≠ 0 ∧ x * y = 0) ↔ (support e x).Nonempty ∧ support e x ≠ Finset.univ := by
   rw [← support_nonempty e x]
   apply and_congr_right
   intro _
@@ -114,7 +114,7 @@ private theorem vertex_iff (e : R ≃+* ∀ i, K i) (x : R) : (x ≠ 0 ∧ ∃ y
       have hx : e x i = 0 := by simpa [mem_support] using hi
       simp [y, hx]
     · simp [y, Pi.single_eq_of_ne hji]
-private def fiberEquiv (e : R ≃+* ∀ i, K i) (S : Finset ι) (hS : S.Nonempty) (hSu : S ≠ Finset.univ) : {x : Vertex R // support e x.1 = S} ≃ (∀ i : S, {a : K i.1 // a ≠ 0}) where
+def fiberEquiv (e : R ≃+* ∀ i, K i) (S : Finset ι) (hS : S.Nonempty) (hSu : S ≠ Finset.univ) : {x : Vertex R // support e x.1 = S} ≃ (∀ i : S, {a : K i.1 // a ≠ 0}) where
   toFun x i := ⟨e x.1.1 i.1, (mem_support e _ _).mp (x.2.symm ▸ i.2)⟩
   invFun f := by
     let z : ∀ i, K i := fun i => if hi : i ∈ S then (f ⟨i, hi⟩).1 else 0

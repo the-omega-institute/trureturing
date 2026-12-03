@@ -87,7 +87,7 @@ private lemma gram_quadratic_vecMul
     _ = lorentz (x ᵥ* M) (x ᵥ* M) := by
       rw [lorentz_vecMul_linear]
 
-private lemma lorentz_vecMul_cap
+lemma lorentz_vecMul_cap
     (l : Fin 6 → ℝ) (M : Matrix (Fin 4) (Fin 4) ℝ)
     (hM : ∀ i j, lorentz (M i) (M j) = lengthGram l i j)
     (x : V) (i : Fin 4) :
@@ -98,7 +98,7 @@ private lemma lorentz_vecMul_cap
   rw [lorentz_symm, hM]
   ring
 
-private lemma lorentz_vecMul_dual
+lemma lorentz_vecMul_dual
     (l : Fin 6 → ℝ) (M : Matrix (Fin 4) (Fin 4) ℝ)
     (hM : ∀ i j, lorentz (M i) (M j) = lengthGram l i j)
     (hdet : (lengthGram l).det < 0) (x : V) (i : Fin 4) :
@@ -122,7 +122,7 @@ private lemma matrix_det_ne_zero
   rw [hzero] at hfactor
   exact (ne_of_lt hdet) (by simpa using hfactor)
 
-private lemma radial_lift_unit
+lemma radial_lift_unit
     (l : Fin 6 → ℝ) (M : Matrix (Fin 4) (Fin 4) ℝ)
     (hM : ∀ i j, lorentz (M i) (M j) = lengthGram l i j)
     (hl : ∀ k, 0 < l k)
@@ -132,7 +132,7 @@ private lemma radial_lift_unit
   obtain ⟨_, _, _, _, _, _, _, _, hnormalized, _⟩ := shared_radial_body l hl
   exact hnormalized v.val v.property
 
-private lemma radial_lift_time
+lemma radial_lift_time
     (l : Fin 6 → ℝ) (M : Matrix (Fin 4) (Fin 4) ℝ)
     (hM : ∀ i j, lorentz (M i) (M j) = lengthGram l i j)
     (hl : ∀ k, 0 < l k) (hrows : ∀ i, 0 ≤ M i 3) (v : cutBody l) :

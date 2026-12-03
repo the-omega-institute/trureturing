@@ -37,7 +37,9 @@ open scoped ContDiff Convolution
 
 namespace D5.S3.Weil.TestFunctions.FourierLaplaceClosedStripDecay
 
-private theorem fourier_laplace_iterate_deriv
+/-- The Fourier–Laplace transform of the repeated derivative of a smooth compactly
+supported function is the transform of the function times the corresponding frequency power. -/
+theorem fourier_laplace_iterate_deriv
     (q : ℕ) (g : ℝ → ℂ) (hgSmooth : ContDiff ℝ ∞ g)
     (hgCompact : HasCompactSupport g) (z : ℂ) :
     (∫ x : ℝ, Complex.exp (-Complex.I * z * (x : ℂ)) * ((deriv^[q]) g) x) =

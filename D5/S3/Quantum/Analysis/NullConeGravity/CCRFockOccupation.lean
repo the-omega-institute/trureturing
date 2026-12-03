@@ -453,7 +453,7 @@ theorem fockExponential_dense_span (b : HilbertBasis I ℂ H) :
   exact Submodule.inner_left_of_mem_orthogonal hz hv
 
 /-- Pairing with a coherent vector is entire along every affine complex line. -/
-private theorem exponential_pairing_analytic (b : HilbertBasis I ℂ H) (v : BosonFock I)
+theorem exponential_pairing_analytic (b : HilbertBasis I ℂ H) (v : BosonFock I)
     (x y : H) : AnalyticOnNhd ℂ (fun c : ℂ => ⟪v, fockExponential b (x + c • y)⟫_ℂ) univ := by
   classical
   apply (Complex.analyticOnNhd_iff_differentiableOn isOpen_univ).2

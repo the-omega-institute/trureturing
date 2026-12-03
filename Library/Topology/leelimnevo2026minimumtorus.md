@@ -209,3 +209,150 @@ first-homology detection on the remaining vertices. A
 nine-vertex example with integral cocycles attains the
 three-deletion bound.
 [Nine-vertex proof and exact example](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7309854507)
+
+## Normalization and the fourteen-vertex boundary
+
+A pure three-dimensional complex with two tetrahedra at
+every triangle and circular edge links has at least fifteen
+vertices if its rational cohomology ring is exterior on
+three degree-one generators. Splitting each vertex according
+to the components of its link gives a collection of normal
+pseudomanifolds. Their components and the vertex
+identifications form a bipartite incidence graph. A cycle in
+that graph contributes a degree-one class annihilated by all
+degree-two classes, contrary to the perfect cup pairing.
+The normalized component on which the triple product
+survives therefore injects on vertices. Its Euler
+characteristic is the sum of the genera of its vertex
+links, so every link is a sphere. The Lee–Lim–Nevo
+Euler-counting argument applies to this orientable manifold
+with the torus cohomology ring.
+[Proof for isolated singularities](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311092925)
+
+When the tetrahedron dual graph is connected, the
+normalization can also split edges into their circular link
+components. The induced map on chain groups has a kernel
+only in degrees zero and one. The top pairing gives
+surjectivity on rational first homology, so the kernel has
+zero zeroth homology. The normalized Euler characteristic
+is nonnegative by the link-genus formula and nonpositive
+by the kernel Euler characteristic. Both vanish. The
+normalization is an orientable three-manifold with the same
+cohomology ring. Acyclicity also excludes parallel lifts of
+an edge, so it is simplicial. The integral conclusion holds
+when the original cohomology ring is integral exterior.
+[Normalization proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311172803)
+[Simpliciality](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311343987)
+
+For a balanced vertex cut, the relative top rank is the
+number of components of the normalized complementary side.
+If the normalization has $r$ extra vertices, it has $r$
+extra edges, and the sum of extra components over seven-sets
+is at most $924r$. At fourteen vertices the corrected
+Euler inequality and the Novik–Swartz bound give
+$198+62q\le462r$ and $3r\le15-q$, where $q$ counts missing
+edges of the original complex. When $r=1$, the single split
+edge joins the split vertex to an unsplit vertex. Counting
+the seven-sets that miss one neighborhood of the two split
+copies makes the correction too small. The cases with two extra vertices can also be excluded.
+If only one original vertex splits, its link spheres have
+at least four vertices each, and one needs at least six to
+prevent a flag filling. This limits a single splitting
+vertex to two extra copies, whose component count is too
+small. For two original vertices that split once each,
+their cross edges and distinct unsplit neighbors give the
+same contradiction by a finite integer count. With three
+extra vertices the same count excludes two splitting
+vertices. Thus $3\le r\le5$, and at $r=3$ three distinct
+original vertices must split.
+[Relative rank and Euler correction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311266640)
+[Single split exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311310352)
+
+[Single splitting vertex](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7311904241)
+[Two extra vertices](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7312007116)
+[Three extra vertices on two fibers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7312107423)
+
+## The connected pseudomanifold case
+
+A finite pure simplicial three-complex with exactly two
+tetrahedra at every triangle and a connected tetrahedron dual
+graph needs at least fifteen vertices to realize the rational
+cohomology ring of \(T^3\).
+
+For a fourteen-vertex candidate, the normalized seven-label
+cuts give \(C\ge198+126q+462r-D\), where \(C\) is the total
+increase in component counts on the cuts and \(D\) is the
+original total count in excess of one. The induced sides in
+the normalization have first Betti number at least three by
+Poincaré–Alexander duality and vanishing degree-two restriction
+on the original sides. The normalized Euler sum then gives the
+inequality. Equality in the stacked-manifold edge bound would
+kill every degree-one cup product, so \(q+3r\le14\). Counting
+split copies detached from the selected unsplit vertices gives
+incompatible upper bounds for all permitted fiber sizes.
+
+The conjecture for arbitrary simplicial complexes remains
+open, including complexes with branching triangle incidence.
+[Proof of the connected pseudomanifold case](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7313199437)
+
+## Primitive top-cycle normalization and branching defects
+
+For a three-dimensional finite complex with the rational cohomology
+ring of \(T^3\), any sign-respecting pairing of the face occurrences
+in the primitive integral top cycle, followed by normalization, has
+one tetrahedron-dual component. The oriented normal pseudomanifold
+maps its integral top class isomorphically and surjects onto rational
+first and second homology.
+
+Let \(h_i\) be the respective rational homology-kernel dimensions
+and \(G\) the sum of vertex-link genera. If \(m\) is the excess
+tetrahedron multiplicity, \(b=2f_3(S)-f_2(S)\) for the cycle support,
+and \(u=f_3(K)-f_3(S)\), then
+\(0\leq G=h_2-h_1\) and \(h_2\leq m+b+u\).
+When the opposite edge of adjacent tetrahedra is absent, their
+complementary nine labels must detect all three ambient degree-two
+directions. Coincident restriction kernels of two face-completion
+vertices force a mutual edge with no triangles to the original five
+labels. An exact local example verifies that coincidence is possible.
+The general branching case on fourteen labels remains open.
+[Proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7379839261)
+
+## Bounds on triangle branching
+
+In the fourteen-vertex case, every triangle of the primitive
+detecting cycle has at most seven supporting apices. A missing
+apex edge forces at most five, and a present zero-period apex
+edge forces at most six. In the six-apex equality case the
+zero-period edges form three pairs and the exterior completions
+use the same base pair. In the seven-apex case all apex edges
+are present with nonzero period. The proof uses the six-label
+rank restriction, exterior completion patterns and allowed-flag
+filling surgery for the eight-apex case.
+[Exact branching restrictions and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7380877172)
+
+## Branching at most five in a support-minimal realization
+
+Every supported triangle in a hypothetical fourteen-vertex torus-ring complex has at most six apices. A triangle with six apices and a zero-period pair admits an elementary expansion and alternative collapse that preserves the full homotopy type and all fourteen vertices while reducing the primitive cycle support by three. A six-apex triangle with nonzero mutual periods is impossible, by the exhaustive row/column completion classification. The three-common-column, repeated-column and dedicated-row cases admit cocycle-compatible link closures and potential-labeled auxiliary complexes. In the final two-dedicated-row case a relative edge-incidence map bounds the second Betti number by three, and componentwise conservation closes the four ordinary links even when their original boundaries are nonzero. The comparison cycles use at most eleven labels. Homological relations among the lifted links give zero alternating triple-cup correction cycles that delete an apex.
+
+Consequently a support-minimal fourteen-vertex realization has maximum supported triangle incidence five. Lower branching degrees and extra ambient homology defects remain open, and the arbitrary-complex vertex interval is still 14–15.
+[Seven-apex exclusion and zero-period surgery](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7381959830)
+· [Complete nonzero six-apex exclusion and independent case review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7383768169)
+
+## Lower-incidence support reduction and signed normalization correction
+
+Choose a hypothetical realization minimizing top-cycle support, then total simplices. An inactive apex pair at a triangle with at least three supporting apices cannot have two supported internal completions, by an elementary expansion and collapse. At degree five a single internal completion also admits a support-reducing three-to-two move, and a zero-period apex edge without a supported completion has a tree link and can be removed by collapses. Thus every present apex edge at degree five has nonzero period. A missing pair forces two exterior vertices in each of the three base-pair columns. The primitive normalization admits an exact defect formula \(h_2=h_1+G=m+b+u-a-t-c\), where the last three nonnegative terms are signed-incidence ranks and the correction for ambient attachments. The full branching obstruction remains open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7384530814)
+
+## Complete five-apex exclusion with three common columns
+
+Five nonzero-period supporting apices cannot share three common exterior completion columns. The actual coupled marked-triangle system closes using a second potential copy for a shared pendant, flat extensions, and a sixteen-tetrahedron correction whose coefficient is forced by the boundary. The weighted closed-link sum lifts and bounds in the resulting potential complex. Global potentials make the pulled-back cup factors exact, permitting relations involving all apices and compatible link transfers. The remaining degree-five cases have no common three-column transversal or have missing apex pairs.
+[Core-lifting and transfer lemmas](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7384996411)
+· [Complete exclusion and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7385892173)
+
+## Exclusion of all degree-five missing apex pairs
+
+In the support-minimal fourteen-vertex normal form, a degree-five base triangle must have all ten apex edges present with nonzero period. If an apex pair is missing, the two forced complementary sets of single-column exterior vertices give two actual punctured octahedral links. In the eleven-vertex core obtained by omitting the other three apices, every alternating degree-two cup cochain vanishes except possibly on three opposite-column triangles. Each actual such triangle is ambient-maximal. Its indicator is a cocycle annihilating degree-one cohomology under cup product, hence exact by the perfect torus-ring pairing. Consequently the entire ambient degree-two cohomology restricts to zero on the core, contradicting the complementary-cut rank inequality. The argument covers one or two missing matching edges. Complete nonzero-period degree-five patterns outside the common-column case, and lower branching degrees, remain open.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7387255789)
+
+A top-dimensional trimming lemma also permits support-minimizing surgeries after attaching flat tetrahedra. If a three-dimensional extension on the same labels preserves first and second rational homology, choose a minimal detecting cycle in the extension and retain enough additional top simplices to span the full third boundary image. The resulting torus-ring subcomplex has one-dimensional top homology and retains that detecting cycle. This converts an explicit support reduction in the extension into a valid support-minimality contradiction.
+[Proof, octahedral transfer and connected-link extension](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7387267147)

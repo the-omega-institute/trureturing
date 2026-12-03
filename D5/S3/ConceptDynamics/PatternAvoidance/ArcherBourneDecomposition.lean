@@ -76,8 +76,6 @@ private lemma contains321_iff {n : Nat} (pi : Equiv.Perm (Fin n)) :
     fin_cases i <;> fin_cases j <;>
       simp [pattern321] <;> omega
 
-private abbrev Position (d : List Nat) := Sigma fun i : Fin d.length => Fin (d.get i)
-
 private abbrev Before {d : List Nat} : Position d → Position d → Prop :=
   Sigma.Lex (fun i j : Fin d.length => i < j) (fun _ x y => x < y)
 
@@ -133,41 +131,6 @@ private def TaggedContains321 (d : List Nat) : Prop :=
     Before a b ∧ Before b c ∧
     Before (taggedRotate d c) (taggedRotate d b) ∧
     Before (taggedRotate d b) (taggedRotate d a)
-
-private def blockOffset (d : List Nat) (k : Nat) : Nat :=
-  ∑ x ∈ Finset.range k, d.getD x 0
-
-private lemma blockOffset_succ (d : List Nat) (k : Nat) :
-    blockOffset d (k + 1) = blockOffset d k + d.getD k 0 := by
-  simp [blockOffset, Finset.sum_range_succ]
-
-private lemma finSigmaFinEquiv_val (d : List Nat) (p : Position d) :
-    ((@finSigmaFinEquiv d.length (fun i => d.get i)) p : Nat) =
-      blockOffset d p.1.val + p.2.val := by
-  rw [finSigmaFinEquiv_apply]
-  simp only [blockOffset]
-  rw [← Fin.sum_univ_eq_sum_range (fun x => d.getD x 0) p.1.val]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro k _hk
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (k.isLt.trans p.1.isLt)]
-  simp only [Option.getD_some, List.get_eq_getElem]
-  rfl
-
-private lemma blockOffset_add_block_le {d : List Nat} {i j : Fin d.length}
-    (hij : i.val < j.val) :
-    blockOffset d i.val + d.get i ≤ blockOffset d j.val := by
-  have hi : d.getD i.val 0 = d.get i := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem i.isLt]
-    simp [List.get_eq_getElem]
-  have hfirst : blockOffset d i.val + d.get i = blockOffset d (i.val + 1) := by
-    rw [blockOffset_succ, hi]
-  have hle : i.val + 1 ≤ j.val := by omega
-  have hs := Finset.sum_range_add_sum_Ico (fun x => d.getD x 0) hle
-  change blockOffset d (i.val + 1) +
-    (∑ k ∈ Finset.Ico (i.val + 1) j.val, d.getD k 0) = blockOffset d j.val at hs
-  rw [hfirst, ← hs]
-  exact Nat.le_add_right _ _
 
 private lemma before_iff_fin_lt {d : List Nat} (p q : Position d) :
     Before p q ↔

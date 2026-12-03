@@ -94,7 +94,7 @@ def claim : Prop :=
         ∃ i : ℕ, ∃ j : ℕ, 1 < i ∧ 1 < j ∧ a k = a i * a j
 
 
-private noncomputable def Q {R : Type*} [CommRing R] (a : R) : ℕ → R[X]
+noncomputable def Q {R : Type*} [CommRing R] (a : R) : ℕ → R[X]
   | 0 => 1
   | m+1 => (C a * X + C (m+1 : R)) * Q a m + 1
 
@@ -116,11 +116,11 @@ private theorem Q_sum {R : Type*} [CommRing R] (a : R) (m : ℕ) :
     simp only [Nat.cast_add, Nat.cast_one]
     exact mul_comm _ _
 
-private theorem source_Q (n : ℕ) (hn : 0 < n) : sourcePolynomial n = Q (n : ℤ) (n-1) := by
+theorem source_Q (n : ℕ) (hn : 0 < n) : sourcePolynomial n = Q (n : ℤ) (n-1) := by
   rw [Q_sum]
   simp [Nat.sub_add_cancel hn, sourcePolynomial]
 
-private theorem Q_coeff {R : Type*} [CommRing R] (a : R) (m : ℕ) :
+theorem Q_coeff {R : Type*} [CommRing R] (a : R) (m : ℕ) :
     (∀ k, m < k → (Q a m).coeff k = 0) ∧ (Q a m).coeff m = a^m := by
   induction m with
   | zero =>
@@ -142,7 +142,7 @@ private theorem Q_coeff {R : Type*} [CommRing R] (a : R) (m : ℕ) :
       rw [ih.2, ih.1 (m+1) (by omega)]
       simp [pow_succ, mul_comm]
 
-private theorem Q_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (a : R) (m : ℕ) :
+theorem Q_map {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (a : R) (m : ℕ) :
     (Q a m).map f = Q (f a) m := by
   induction m with
   | zero => simp [Q]
@@ -162,7 +162,7 @@ private theorem Q_reset {R : Type*} [CommRing R] (b j : ℕ) (hb : (b : R) = 0) 
     rw [Nat.cast_add, hb, zero_add, ih]
     rfl
 
-private theorem primitive_iff_no_prime (P : ℤ[X]) :
+theorem primitive_iff_no_prime (P : ℤ[X]) :
     P.IsPrimitive ↔ ∀ p : ℕ, Nat.Prime p → ¬ C (p : ℤ) ∣ P := by
   constructor
   · intro h p hp hd
@@ -173,7 +173,7 @@ private theorem primitive_iff_no_prime (P : ℤ[X]) :
     obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hnu
     exact h p hp (dvd_trans (map_dvd C (Int.natCast_dvd.mpr hpd)) hr)
 
-private theorem C_dvd_iff_zmod (P : ℤ[X]) (p : ℕ) :
+theorem C_dvd_iff_zmod (P : ℤ[X]) (p : ℕ) :
     C (p : ℤ) ∣ P ↔ P.map (Int.castRingHom (ZMod p)) = 0 := by
   rw [C_dvd_iff_dvd_coeff]
   simp only [Polynomial.ext_iff, coeff_map, coeff_zero,

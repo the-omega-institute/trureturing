@@ -18,7 +18,7 @@ noncomputable section
 
 namespace D5.S3.Analytic.Interpolation.HermiteUpperEnvelope
 
-private theorem extension_near_interval {s : Set ℝ} (hs : IsOpen s)
+theorem extension_near_interval {s : Set ℝ} (hs : IsOpen s)
     (L H : ℝ) (hsub : Icc L H ⊆ s) (f : ℝ → ℝ) (hf : ContDiffOn ℝ 3 f s) :
     ∃ g : ℝ → ℝ, ContDiff ℝ 3 g ∧ ∀ x ∈ Icc L H, g =ᶠ[𝓝 x] f := by
   obtain ⟨K, hKnhds, hKclosed, hKs⟩ :=
@@ -83,7 +83,7 @@ theorem hermite_two_point_remainder_on
       Pi.sub_apply] using hneg
 
 
-private theorem negative_left_of_double_node (x L H : ℝ) (g : ℝ → ℝ)
+theorem negative_left_of_double_node (x L H : ℝ) (g : ℝ → ℝ)
     (hxL : x < L) (hLH : L < H) (hg : ContDiff ℝ 3 g)
     (hgL : g L = 0) (hgH : g H = 0) (hdL : deriv g L = 0)
     (hpos : ∀ t ∈ Ioo x H, 0 < iteratedDeriv 3 g t) : g x < 0 := by
@@ -156,7 +156,7 @@ private theorem hermite_majorant (L H x : ℝ) (f p : ℝ → ℝ)
       linarith
     · exact hvalH.ge
 
-private theorem quadratic_derivatives (a b c L : ℝ) :
+theorem quadratic_derivatives (a b c L : ℝ) :
     deriv (fun t : ℝ => a + b * (t - L) + c * (t - L)^2) L = b ∧
       ∀ t, iteratedDeriv 3 (fun t : ℝ => a + b * (t - L) + c * (t - L)^2) t = 0 := by
   have hd : deriv (fun t : ℝ => a + b * (t - L) + c * (t - L)^2) =
@@ -174,7 +174,7 @@ private theorem quadratic_derivatives (a b c L : ℝ) :
   · rw [hd]; ring
   · simp [iteratedDeriv_succ, iteratedDeriv_zero, hd, hd2]
 
-private theorem quadratic_sum_of_moments {k : ℕ} (x : Fin k → ℝ) (μ r a b c : ℝ)
+theorem quadratic_sum_of_moments {k : ℕ} (x : Fin k → ℝ) (μ r a b c : ℝ)
     (hsum : ∑ i, x i = (k : ℝ) * μ)
     (hvar : ∑ i, (x i - μ)^2 = (k : ℝ) * ((k : ℝ) - 1) * r^2) :
     let p := fun t => a + b * (t - (μ - r)) + c * (t - (μ - r))^2

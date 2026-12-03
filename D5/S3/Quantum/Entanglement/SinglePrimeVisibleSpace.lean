@@ -31,6 +31,7 @@ namespace D5.S3.Quantum.Entanglement.SinglePrimeVisibleSpace
 
 open D5.S3.Quantum.Measurement.BasisMeasurementProjection
 open D5.S3.Quantum.Entanglement.BipartiteSectorDecomposition
+open D5.S3.Quantum.Dynamics.ProductDynamicsLocalSupport (expanded_sector_le)
 open Module
 
 namespace ProductSupport
@@ -57,67 +58,6 @@ private theorem sector_mono
     intro y
     simp [LinearMap.compMultilinearMap_apply, PiTensorProduct.mapIncl, inclusion]
   exact LinearMap.congr_fun hmaps x
-
-private theorem expanded_sector_le
-    (U Z : ∀ i, Submodule ℝ (M i))
-    (S : Finset ι) :
-    LinearMap.range
-        (PiTensorProduct.mapIncl
-          (fun i => if i ∈ S then U i ⊔ Z i else U i)) ≤
-      ⨆ T : {T : Finset ι // T ⊆ S}, tensorSector M U Z T.1 := by
-  rintro A ⟨a, rfl⟩
-  induction a using PiTensorProduct.induction_on with
-  | smul_tprod r x =>
-      rw [LinearMap.map_smul]
-      apply Submodule.smul_mem
-      simp only [PiTensorProduct.mapIncl, PiTensorProduct.map_tprod]
-      have hsplit : ∀ i, ∃ z u : M i,
-          z ∈ Z i ∧ u ∈ U i ∧ z + u = (x i : M i) ∧ (i ∉ S → z = 0) := by
-        intro i
-        by_cases hi : i ∈ S
-        · have hx : (x i : M i) ∈ U i ⊔ Z i := by
-            simpa only [hi, if_true] using (x i).property
-          obtain ⟨u, hu, z, hz, huz⟩ := Submodule.mem_sup.mp hx
-          exact ⟨z, u, hz, hu, by simpa [add_comm] using huz, fun h => (h hi).elim⟩
-        · have hx : (x i : M i) ∈ U i := by
-            simpa [hi] using (x i).property
-          exact ⟨0, x i, Submodule.zero_mem _, hx, by simp, fun _ => rfl⟩
-      choose z u hz hu hsum hzoutside using hsplit
-      have htprod :
-          PiTensorProduct.tprod ℝ (fun i => (x i : M i)) =
-            ∑ T ∈ S.powerset, PiTensorProduct.tprod ℝ (T.piecewise z u) := by
-        calc
-          PiTensorProduct.tprod ℝ (fun i => (x i : M i)) =
-              PiTensorProduct.tprod ℝ (S.piecewise (z + u) u) := by
-                congr 1
-                funext i
-                by_cases hi : i ∈ S
-                · simp [hi, hsum i]
-                · have hui : u i = (x i : M i) := by
-                    simpa [hzoutside i hi] using hsum i
-                  simp [hi, hui]
-          _ = ∑ T ∈ S.powerset, PiTensorProduct.tprod ℝ (T.piecewise z u) :=
-            (PiTensorProduct.tprod ℝ).map_piecewise_add z u S
-      change PiTensorProduct.tprod ℝ (fun i => (x i : M i)) ∈
-        ⨆ T : {T : Finset ι // T ⊆ S}, tensorSector M U Z T.1
-      rw [htprod]
-      apply Submodule.sum_mem
-      intro T hT
-      let Tsub : {T : Finset ι // T ⊆ S} :=
-        ⟨T, Finset.mem_powerset.mp hT⟩
-      apply (le_iSup (fun R : {R : Finset ι // R ⊆ S} =>
-        tensorSector M U Z R.1) Tsub)
-      refine ⟨PiTensorProduct.tprod ℝ (fun i =>
-        ⟨T.piecewise z u i, ?_⟩), ?_⟩
-      · change T.piecewise z u i ∈ if i ∈ T then Z i else U i
-        by_cases hi : i ∈ T
-        · simpa [hi] using hz i
-        · simpa [hi] using hu i
-      · simp only [PiTensorProduct.mapIncl, PiTensorProduct.map_tprod]
-        rfl
-  | add a b ha hb =>
-      rw [LinearMap.map_add]
-      exact Submodule.add_mem _ ha hb
 
 end ProductSupport
 
@@ -205,7 +145,7 @@ private theorem singleFactorEffectSector_eq (d : ι → Nat) (i : ι) :
   have hExpanded : singleFactorEffectSector d i ≤
       ⨆ T : {T : Finset ι // T ⊆ {i}}, primeSector d T.1 := by
     simpa [singleFactorEffectSector, primeSector, M, U, Z] using
-      (ProductSupport.expanded_sector_le (M := M) U Z {i})
+      (expanded_sector_le (M := M) U Z {i})
   have hSubsets :
       (⨆ T : {T : Finset ι // T ⊆ {i}}, primeSector d T.1) =
         primeSector d ∅ ⊔ primeSector d {i} := by

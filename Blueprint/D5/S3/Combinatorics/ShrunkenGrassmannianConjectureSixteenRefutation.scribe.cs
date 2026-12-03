@@ -32,7 +32,10 @@ internal sealed class ShrunkenGrassmannianConjectureSixteenRefutationDocument : 
                 "result", DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
                 new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("chervov-2026-cayleypy4-conjecture-sixteen-refutation"),
-                    ResolutionKind.Refuted))),
+                    ResolutionKind.Refuted,
+                    additionalMembers: [
+                        DeclarationHandle.Create("D5/S3/Combinatorics/ShrunkenGrassmannian/FiveCycleRefutation.result")
+                    ]))),
         []));
 
     private static DocumentBlock Node(

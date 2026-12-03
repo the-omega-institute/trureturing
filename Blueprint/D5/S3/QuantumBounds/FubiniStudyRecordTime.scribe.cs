@@ -66,6 +66,18 @@ internal sealed class FubiniStudyRecordTimeDocument : IScribeDocumentDefinition
                         + "including patchwise Stokes, transition winding and the 4 pi "
                         + "ambiguity of solid angle."))),
                 DescribeRole.Theorem),
+            Paragraph(Text(
+                "A circle representation supplies a separate observation of a ray by "
+                + "Haar projection onto invariant vectors. Its weight is the probability "
+                + "of the zero generator eigenvalue. The Fubini–Study orbit speed is "
+                + "determined by generator variance. A disconnected ray stabilizer can "
+                + "act by a phase and force the invariant projection to vanish.")),
+            Paragraph(Text(
+                "The Corichi Library entry gives explicit limits on inferring this weight "
+                + "from local overlap data. A centered binomial modulation keeps every "
+                + "fixed cumulant to all algebraic orders and changes the claimed relative "
+                + "error. A tilted binomial with Gaussian overlap localization gives a "
+                + "nonzero cubic correction away from the zero moment surface.")),
             AutonomousHamiltonianApplication(),
             Describe.Lean(
                 DescribeId.Create("orthogonal-records-require-contact-time-under-speed-bounds"),

@@ -5,6 +5,7 @@
    anchors: []
    digest: Even test functions interpolate finite data at sign-separated nodes. -/
 
+import D5.S3.Weil.TestFunctions.FourierLaplaceClosedStripDecay
 import D5.S3.Weil.TestFunctions.FinitePaleyWienerInterpolation
 import D5.S3.Weil.InterpolationJets.QuantitativeEvenSeed
 
@@ -40,65 +41,6 @@ private theorem square_nodes_injective
   · by_contra hne
     have hzw : z.1 ≠ w.1 := fun heq => hne (Subtype.ext heq)
     exact (hsep z.2 w.2 hzw) h
-
-private theorem fourierLaplace_iterate_deriv
-    (q : Nat) (g : Real -> Complex) (hgSmooth : ContDiff Real ∞ g)
-    (hgCompact : HasCompactSupport g) (z : Complex) :
-    (∫ x : Real, Complex.exp (-Complex.I * z * (x : Complex)) * ((deriv^[q]) g) x) =
-      (Complex.I * z) ^ q *
-        (∫ x : Real, Complex.exp (-Complex.I * z * (x : Complex)) * g x) := by
-  have hcompact (n : Nat) : HasCompactSupport ((deriv^[n]) g) := by
-    induction n with
-    | zero => simpa
-    | succ n ih =>
-        rw [Function.iterate_succ_apply']
-        exact ih.deriv
-  induction q with
-  | zero => simp
-  | succ q ih =>
-      let v : Real -> Complex := (deriv^[q]) g
-      let v' : Real -> Complex := (deriv^[q + 1]) g
-      let u : Real -> Complex := fun x =>
-        Complex.exp (-Complex.I * z * (x : Complex))
-      let u' : Real -> Complex := fun x =>
-        (-Complex.I * z) * Complex.exp (-Complex.I * z * (x : Complex))
-      have hvSmooth : ContDiff Real ∞ v :=
-        ContDiff.iterate_deriv q hgSmooth
-      have hvCompact : HasCompactSupport v := by
-        simpa only [v] using hcompact q
-      have hv'Compact : HasCompactSupport v' := by
-        simpa only [v, v', Function.iterate_succ_apply'] using hvCompact.deriv
-      have huDeriv (x : Real) : HasDerivAt u (u' x) x := by
-        have hinner : HasDerivAt (fun y : Real =>
-            (-Complex.I * z) * (y : Complex)) (-Complex.I * z) x :=
-          by simpa using
-            ((hasDerivAt_id x).ofReal_comp).const_mul (-Complex.I * z)
-        simpa only [u, u', neg_mul, mul_comm] using hinner.cexp
-      have hvDeriv (x : Real) : HasDerivAt v (v' x) x := by
-        simpa only [v, v', Function.iterate_succ_apply'] using
-          ((ContDiff.iterate_deriv q hgSmooth).differentiable (by simp) x).hasDerivAt
-      have huv' : Integrable (u * v') :=
-        ((by fun_prop : Continuous u).mul
-          (ContDiff.iterate_deriv (q + 1) hgSmooth).continuous).integrable_of_hasCompactSupport
-          hv'Compact.mul_left
-      have hu'v : Integrable (u' * v) :=
-        (by fun_prop : Continuous (u' * v)).integrable_of_hasCompactSupport
-          hvCompact.mul_left
-      have huv : Integrable (u * v) :=
-        (by fun_prop : Continuous (u * v)).integrable_of_hasCompactSupport
-          hvCompact.mul_left
-      have hparts := MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
-        (u := u) (u' := u') (v := v) (v' := v')
-        (fun x _ => huDeriv x) (fun x _ => hvDeriv x) huv' hu'v huv
-      change (∫ x : Real, u x * v' x) = _
-      rw [hparts]
-      change -(∫ x : Real, ((-Complex.I * z) * u x) * v x) = _
-      rw [show (fun x : Real => ((-Complex.I * z) * u x) * v x) =
-          fun x => (-Complex.I * z) * (u x * v x) by
-        funext x
-        ring]
-      rw [integral_const_mul, ih, pow_succ]
-      ring
 
 private theorem iterate_deriv_even
     (k : Nat) (g : Real -> Complex) (hgEven : forall x, g (-x) = g x) (x : Real) :
@@ -280,7 +222,7 @@ theorem fourierLaplace_evenPolynomialDifferential
       funext x
       ring]
     rw [integral_const_mul,
-      fourierLaplace_iterate_deriv (2 * k) psi psi.contDiff psi.hasCompactSupport z]
+      FourierLaplaceClosedStripDecay.fourier_laplace_iterate_deriv (2 * k) psi psi.contDiff psi.hasCompactSupport z]
     rfl
   simp_rw [htermTransform]
   rw [Polynomial.eval_eq_sum]

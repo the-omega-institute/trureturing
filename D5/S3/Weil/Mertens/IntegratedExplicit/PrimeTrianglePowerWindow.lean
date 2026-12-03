@@ -334,42 +334,6 @@ namespace PairedLaplacePoleWindow
 private def coeff (F : ℂ → ℂ) (k : ℕ) (s : ℂ) : ℂ :=
   ((-1 : ℂ) ^ k / k.factorial) * iteratedDeriv k F s
 
-private lemma normalize_coefficients (q c : ℂ) (a : ℕ → ℂ) {r B : ℝ}
-    (hq : q ≠ 0) (hc : c ≠ 0) (hr : 0 < r)
-    (h : ∀ n : ℕ, ‖a n - c * ((-1 : ℂ)^n * n.factorial * q^(-1-(n : ℤ)))‖ ≤
-      (n.factorial : ℝ) * B / r^n) :
-    let J := fun n : ℕ => q^(n+1) * ((-1 : ℂ)^n / n.factorial) * a n
-    (∀ n : ℕ, ‖J n - c‖ ≤ B * ‖q‖ * (‖q‖ / r)^n) ∧
-    (‖q‖ < r → Tendsto J atTop (𝓝 c) ∧ ∀ᶠ n in atTop, ‖c‖ / 2 ≤ ‖J n‖) := by
-  intro J
-  have bound (n : ℕ) : ‖J n - c‖ ≤ B * ‖q‖ * (‖q‖ / r)^n := by
-    let K := q^(n+1) * ((-1 : ℂ)^n / n.factorial)
-    have hn : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hpow : q^(-1-(n : ℤ)) = (q^(n+1))⁻¹ := by
-      rw [show (-1-(n : ℤ)) = -((n+1 : ℕ) : ℤ) by push_cast; ring, zpow_neg, zpow_natCast]
-    have hsign : (-1 : ℂ)^n * (-1 : ℂ)^n = 1 := by rw [← mul_pow]; simp
-    have cancel : K * (c * ((-1 : ℂ)^n * n.factorial * q^(-1-(n : ℤ)))) = c := by
-      rw [hpow]
-      dsimp only [K]
-      field_simp [hn, hq]
-      simpa only [pow_two] using hsign
-    have herr : J n - c = K * (a n - c * ((-1 : ℂ)^n * n.factorial * q^(-1-(n : ℤ)))) := by
-      rw [mul_sub, cancel]
-    rw [herr, norm_mul]
-    apply (mul_le_mul_of_nonneg_left (h n) (norm_nonneg K)).trans_eq
-    dsimp only [K]
-    simp only [norm_mul, norm_pow, norm_div, norm_neg, norm_one, one_pow, Complex.norm_natCast,
-      div_pow, pow_succ]
-    field_simp [hr.ne', Nat.factorial_ne_zero]
-  refine ⟨bound, fun hqr => ?_⟩
-  have hdecay := (tendsto_pow_atTop_nhds_zero_of_lt_one
-    (div_nonneg (norm_nonneg q) hr.le) ((div_lt_one hr).mpr hqr)).const_mul (B * ‖q‖)
-  have hlim : Tendsto J atTop (𝓝 c) := by
-    apply tendsto_iff_norm_sub_tendsto_zero.mpr
-    exact squeeze_zero (fun _ => norm_nonneg _) bound (by simpa using hdecay)
-  exact ⟨hlim, (hlim.norm.eventually (eventually_gt_nhds (half_lt_self (norm_pos_iff.mpr hc)))).mono
-    fun n hn => hn.le⟩
-
 private lemma complex_disk_dominance {F H : ℂ → ℂ} {p z c : ℂ} {r : ℝ}
     (hpz : p ≠ z) (hc0 : c ≠ 0) (hr : 0 < r) (hdr : ‖p - z‖ < r)
     (haF : ∀ s ∈ Metric.closedBall p r, s ≠ z → AnalyticAt ℂ F s)
@@ -412,7 +376,7 @@ private lemma complex_disk_dominance {F H : ℂ → ℂ} {p z c : ℂ} {r : ℝ}
       rw [iteratedDeriv_comp_sub_const (f := Inv.inv), iteratedDeriv_eq_iterate]
       exact congrArg (c * ·) (iter_deriv_inv n (p - z))
     rwa [hP] at hc
-  simpa only [coeff, mul_assoc] using ((normalize_coefficients (p - z) c
+  simpa only [coeff, mul_assoc] using ((CompleteMangoldtAtOne.normalize_coefficients (p - z) c
     (fun n => iteratedDeriv n F p) (sub_ne_zero.mpr hpz) hc0 hr hraw).2 hdr).2
 
 

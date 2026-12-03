@@ -12,31 +12,10 @@ import D5.S1.Recurrence.Invariants.AbsoluteReciprocalSquareParity
 import D5.S1.Recurrence.Parity.StripThreeTernaryCatalanParity
 
 open PowerSeries
-open D5.S1.Recurrence.Invariants.AbsoluteReciprocalSquareParity (absSeries)
+open D5.S1.Recurrence.Invariants.AbsoluteReciprocalSquareParity
+  (absSeries Agree agree_iff agree_pow agree_inv)
 
 namespace D5.S1.Recurrence.Parity.AbsoluteReciprocalSquareShiftParity
-
-private def Agree (n : ℕ) (F G : PowerSeries ℤ) : Prop :=
-  ∀ i < n, coeff i F = coeff i G
-
-private theorem agree_iff (n : ℕ) (F G : PowerSeries ℤ) :
-    Agree n F G ↔ (X : PowerSeries ℤ) ^ n ∣ F - G := by
-  simp [Agree, X_pow_dvd_iff, map_sub, sub_eq_zero]
-
-private theorem agree_pow {n : ℕ} {F G : PowerSeries ℤ}
-    (h : Agree n F G) (k : ℕ) : Agree n (F ^ k) (G ^ k) :=
-  (agree_iff _ _ _).mpr (((agree_iff _ _ _).mp h).trans (sub_dvd_pow_sub_pow F G k))
-
-private theorem agree_inv {n : ℕ} {F G : PowerSeries ℤ}
-    (hF : constantCoeff F = 1) (hG : constantCoeff G = 1) (h : Agree n F G) :
-    Agree n (invOfUnit F 1) (invOfUnit G 1) := by
-  have hFI := mul_invOfUnit F 1 (by simpa using hF)
-  have hGI := mul_invOfUnit G 1 (by simpa using hG)
-  apply (agree_iff _ _ _).mpr
-  have hd := dvd_mul_of_dvd_left ((agree_iff _ _ _).mp h)
-    (-(invOfUnit F 1 * invOfUnit G 1))
-  convert hd using 1
-  linear_combination invOfUnit G 1 * hFI - invOfUnit F 1 * hGI
 
 private noncomputable def step (F : PowerSeries ℤ) : PowerSeries ℤ :=
   absSeries (1 + X * invOfUnit (F ^ 2) 1)

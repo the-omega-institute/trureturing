@@ -64,19 +64,6 @@ noncomputable def probabilityVectorExposedRatio {d : Nat} (B : RankOneContext d)
   (Module.finrank ℝ (LinearMap.range (contextProbabilityDirection B)) : ℚ) /
     (Module.finrank ℝ (traceZeroHermitian d) : ℚ)
 
-private theorem hermitian_trace_eq_real {d : Nat} (A : HermitianSpace d) :
-    Matrix.trace A.1 = ((Matrix.trace A.1).re : ℂ) := by
-  have hAstar := A.2
-  change star A.1 = A.1 at hAstar
-  have hA : A.1ᴴ = A.1 := by
-    simpa only [Matrix.star_eq_conjTranspose] using hAstar
-  have hstar : star (Matrix.trace A.1) = Matrix.trace A.1 := by
-    calc
-      star (Matrix.trace A.1) = Matrix.trace A.1ᴴ :=
-        (Matrix.trace_conjTranspose A.1).symm
-      _ = Matrix.trace A.1 := by rw [hA]
-  exact (Complex.conj_eq_iff_re.mp hstar).symm
-
 private theorem projector_trace_mul_real {d : Nat} (B : RankOneContext d)
     (A : HermitianSpace d) (j : Fin d) :
     Matrix.trace (B.projector j * A.1) =
@@ -147,7 +134,7 @@ private noncomputable def diagonalTraceZeroEquiv {d : Nat} (B : RankOneContext d
     have hreal : (Matrix.trace A.1.1.1).re = 0 := by
       simpa [diagonalRealTrace] using A.2
     have htrace : Matrix.trace A.1.1.1 = 0 := by
-      rw [hermitian_trace_eq_real A.1.1, hreal]
+      rw [hermitian_trace_eq_re A.1.1, hreal]
       rfl
     exact ⟨⟨A.1.1, htrace⟩, A.1.2⟩
   left_inv _ := rfl

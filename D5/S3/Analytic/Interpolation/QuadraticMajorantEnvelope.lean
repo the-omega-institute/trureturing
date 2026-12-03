@@ -8,6 +8,7 @@
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Analytic.Interpolation.EnvelopeKMonotone
+import D5.S3.Analytic.Interpolation.HermiteUpperEnvelope
 
 open Set
 open scoped Topology
@@ -19,7 +20,7 @@ namespace D5.S3.Analytic.Interpolation.QuadraticMajorantEnvelope
 open TwoPointGridDominance EnvelopeKMonotone
 open private logValue_hasDerivAt logValue_deriv_strictAnti radius_lt_mean from
   D5.S3.Analytic.Interpolation.EnvelopeKMonotone
-open private hermite_majorant quadratic_derivatives from
+open private hermite_majorant from
   D5.S3.Analytic.Interpolation.HermiteUpperEnvelope
 
 /-- The coefficient of the quadratic tangent at L and interpolating H. -/
@@ -60,7 +61,8 @@ theorem majorant_at_nodes {L H : ℝ} (hLH : L < H) :
 theorem logValue_le_majorant {L H x : ℝ} (hL : 0 < L) (hLH : L < H)
     (hx : 0 < x) (hxH : x ≤ H) : logValue x ≤ majorant L H x := by
   have hlog := LogOneSubExpDerivatives.log_one_sub_exp_derivatives
-  have hpd := quadratic_derivatives (logValue L) (deriv logValue L) (majorantCoeff L H) L
+  have hpd :=
+    HermiteUpperEnvelope.quadratic_derivatives (logValue L) (deriv logValue L) (majorantCoeff L H) L
   have hnodes := majorant_at_nodes hLH
   exact hermite_majorant L H x logValue (majorant L H) hL hLH hx hxH hlog.1
     (by unfold majorant; fun_prop) hpd.2 hnodes.1 hpd.1 hnodes.2

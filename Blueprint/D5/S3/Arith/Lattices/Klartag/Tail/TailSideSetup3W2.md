@@ -25,3 +25,4 @@ TailSideHyp from the initial gap alone. TailSideSetup2.tailSideHyp_of_rawData's 
 - Dependency: [D5/S3/Arith/Lattices/Klartag/State/PaddedLawSetupRW2](../State/PaddedLawSetupRW2.md)
 - Dependency: [D5/S3/Arith/Lattices/Klartag/State/RawDataInst2RW2](../State/RawDataInst2RW2.md)
 - Dependency: [D5/S3/Arith/Lattices/Klartag/Tail/TailSideSetup2](TailSideSetup2.md)
+- Dependency: [D5/S3/Arith/Lattices/Klartag/Tail/TailSideSetup3](TailSideSetup3.md)

@@ -183,3 +183,59 @@ exhaustive check of their possible words and the 19 conjugacy
 classes of generating pairs for $A_5$ finds no meridian basis.
 Thus only the graph collapse case remains at fourteen vertices.
 [Graph collapse proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7310484892)
+
+## Tetrahedron traces at fourteen vertices
+
+For any tetrahedron $T$, at most one outside vertex can have
+fewer than two components in the trace of its link on $T$.
+If two traces are nonempty and connected, coning them onto
+$T$ leaves a simply connected complex. On the six vertices
+the edge between the two outside vertices must be present
+and lie in no triangle. Otherwise their induced complex
+would have zero first Betti number. The bare edge gives a
+rank-one cut with a trefoil complement. Its link would be
+the same primitive simple meridian excluded by the exact
+cycle check. An empty trace paired with a connected or empty
+one likewise gives zero first Betti number on six vertices.
+[Trace proof](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7310759164)
+
+Call a face adjacency exceptional if the edge joining the
+opposite vertices is absent or belongs to a triangle with
+a vertex of the shared face. This occurs exactly when the
+trace of the outside vertex on the first tetrahedron is
+connected. Two distinct faces of one tetrahedron cannot
+have the same outside vertex in their neighboring
+tetrahedra, since that would make a three-cycle the entire
+link of an edge, whose degree is at least four. Thus the
+exceptional adjacencies form a matching in the dual graph.
+In every spherical vertex link, at most one edge of any
+face can have adjacent opposite vertices across that edge.
+[Matching argument](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7310944053)
+
+## The graph-collapse case
+
+For a degree-four star, the eight-vertex complement $E$
+has first Betti number two and every edge of $E$ belongs to
+a triangle of $E$. Its graph is 3-vertex-connected after
+deleting at most one vertex of degree two. Writing $e,t,f$
+for its edges, triangles and tetrahedra gives
+$t=e-9+f$, $e\ge19+f$, and $f\le9$. Removing the
+tetrahedra by elementary collapses and completing the
+graph by edge–triangle expansions gives an eight-vertex
+two-dimensional complex with 19 triangles. The two simple
+meridians and the quotient map persist.
+
+An explicit eight-vertex model satisfies the homology,
+group and meridian constraints of this reduction. All 126
+possible pairs of meridians in that model fail the mixed
+tetrahedral incidence constraints for an actual
+fourteen-vertex completion. Two solvers reproduced these
+exclusions and 136,884 RUP steps were checked. In the
+general fourteen-vertex case, the two meridians must
+intersect, and two meridians of length four must have
+different supports. The disjoint case is excluded by
+enumerating the link traces of their two degree-four
+stars. A connected intersection would allow a single
+cone to impose both meridian relations and would give
+$\operatorname{KW}(\mathrm{SL}(2,5))=9$.
+[Graph and mixed-link proofs with replay](https://github.com/the-omega-institute/trureturing-requests/issues/1103#issuecomment-7312107530)

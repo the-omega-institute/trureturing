@@ -23,3 +23,4 @@ Conjugation-compatible nodes and values make the coefficientwise conjugation ave
 ## References
 
 - Truth anchor: `D5/S3/Weil/TestFunctions/FinitePaleyWienerInterpolation.finite_exact_paley_wiener_interpolation`
+- Dependency: [D5/S3/Weil/TestFunctions/FourierLaplaceClosedStripDecay](FourierLaplaceClosedStripDecay.md)

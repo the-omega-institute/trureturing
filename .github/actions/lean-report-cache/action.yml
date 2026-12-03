@@ -7,7 +7,12 @@ inputs:
   targets-file:
     required: false
     description: Scoped module list for restore
+  report-selection:
+    required: false
+    description: PR Report roots and members selected by the Inspector
 outputs:
+  facts-manifest:
+    description: Local selection of restored protected Report facts
   complete:
     description: Whether the assigned report work finished during reuse
 runs:

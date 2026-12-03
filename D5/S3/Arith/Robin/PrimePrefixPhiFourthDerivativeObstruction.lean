@@ -150,13 +150,13 @@ private theorem continuous_fourth : Continuous (deriv (deriv (deriv (deriv actua
   unfold phiFourth
   fun_prop
 
-private theorem continuous_second : Continuous (deriv (deriv actualPhi)) := by
+theorem continuous_second : Continuous (deriv (deriv actualPhi)) := by
   rw [second_binding]
   exact continuous_iff_continuousAt.mpr
     (fun v => (hasDerivAt_second v).continuousAt)
 
 /-- The literal fourth derivative is the second derivative of the literal curvature. -/
-private theorem curvature_strict_concavity {η : ℝ}
+theorem curvature_strict_concavity {η : ℝ}
     (hneg : ∀ v : ℝ, 0 < v → v < η →
       deriv (deriv (deriv (deriv actualPhi))) v < 0) :
     StrictConcaveOn ℝ (Ioo 0 η) (deriv (deriv actualPhi)) := by
@@ -200,7 +200,7 @@ private theorem joint_interval : ∃ η : ℝ, 0 < η ∧
 
 /-- Three genuinely integrable exponential kernels satisfy midpoint log-convexity.
 Apply Cauchy–Schwarz to the square roots of the endpoint kernels. -/
-private theorem positive_laplace_logconvex (μ : Measure ℝ) (a b : ℝ)
+theorem positive_laplace_logconvex (μ : Measure ℝ) (a b : ℝ)
     (ha : Integrable (fun t : ℝ => Real.exp (-a*t)) μ)
     (hb : Integrable (fun t : ℝ => Real.exp (-b*t)) μ)
     (hm : Integrable (fun t : ℝ => Real.exp (-((a+b)/2)*t)) μ) :
@@ -234,7 +234,7 @@ private theorem positive_laplace_logconvex (μ : Measure ℝ) (a b : ℝ)
 /-- A log-convex triple cannot lie closer than the sharp K at all three points.
 The strict positivity of the shifted midpoint and its exact square identity are
 precisely the algebraic conditions paid by the sharp formula in the main plan. -/
-private theorem sharp_error_lower {x y z X Y Z K : ℝ}
+theorem sharp_error_lower {x y z X Y Z K : ℝ}
     (hxp : 0 < x+K) (hym : 0 < y-K)
     (hZ : 0 ≤ Z)
     (hidentity : (y-K)^2 = (x+K)*(z+K)) (hCS : Y^2 ≤ X*Z) :
@@ -253,7 +253,7 @@ private theorem sharp_error_lower {x y z X Y Z K : ℝ}
 
 
 /-- The sharp formula pays all shifted positivity and the exact exponential boundary identity. -/
-private theorem sharp_data {x y z : ℝ} (hx : 0 < x) (hz : 0 < z)
+theorem sharp_data {x y z : ℝ} (hx : 0 < x) (hz : 0 < z)
     (hconc : (x+z)/2 < y) :
     let K : ℝ := (y^2-x*z)/(2*y+x+z)
     0 < K ∧ 0 < y-K ∧ (y-K)^2 = (x+K)*(z+K) := by
@@ -277,7 +277,7 @@ private theorem sharp_data {x y z : ℝ} (hx : 0 < x) (hz : 0 < z)
   nlinarith
 
 /-- A positive atom, with positive location, attains the sharp three-point data. -/
-private theorem positive_atom_attains {a b x y z K : ℝ} (hab : a < b)
+theorem positive_atom_attains {a b x y z K : ℝ} (hab : a < b)
     (hxz : z < x) (hxK : 0 < x+K) (hzK : 0 < z+K) (hyK : 0 < y-K)
     (hidentity : (y-K)^2 = (x+K)*(z+K)) :
     ∃ τ w : ℝ, 0 < τ ∧ 0 < w ∧
@@ -317,7 +317,7 @@ private theorem positive_atom_attains {a b x y z K : ℝ} (hab : a < b)
   have hM : q = y-K := (sq_eq_sq₀ hq.le hyK.le).mp (hqsq.trans hidentity.symm)
   exact ⟨τ, w, hτ, hw, hA, hB, hM⟩
 
-private theorem atom_kernel_integrable (τ w v : ℝ) :
+theorem atom_kernel_integrable (τ w v : ℝ) :
     Integrable (fun t : ℝ => Real.exp (-v*t))
       (ENNReal.ofReal w • Measure.dirac τ) := by
   have h : Integrable (fun t : ℝ => Real.exp (-v*t)) (Measure.dirac τ) :=

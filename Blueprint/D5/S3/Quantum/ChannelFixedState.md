@@ -4,6 +4,8 @@
 
 Positive trace-preserving finite-dimensional matrix maps admit invariant states.
 
+For a channel with GNS or KMS detailed balance, sector projections commuting with its faithful stationary state preserve detailed balance of the retained dynamics and the sector return channels. The resulting hybrid coupling matrix is reversible. A three-level example shows that repeated observation in a noncommuting basis can yield a nonreversible coupling.
+
 **Theorem 1.1 (Positive trace-preserving matrix maps admit invariant states).**
 
 $$\forall n\ [\operatorname{Fintype}(n)] [\operatorname{Nonempty}(n)],\ \forall \phi: \operatorname{LinearMap}_{\mathbb{C}}(M_{n}(\mathbb{C}), M_{n}(\mathbb{C})),\ (\forall \rho,\ \operatorname{PosSemidef}(\rho) \Rightarrow \operatorname{PosSemidef}(\phi(\rho))) \land (\forall \rho,\ \operatorname{tr}(\phi(\rho))=\operatorname{tr}(\rho)) \Rightarrow \exists \rho,\ \operatorname{PosSemidef}(\rho) \land \operatorname{tr}(\rho)=1 \land \phi(\rho)=\rho$$

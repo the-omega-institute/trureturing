@@ -5,6 +5,7 @@
    anchors: []
    digest: Prove window entropy; uniform attains the bound, while Gibbs uniqueness is excluded. -/
 
+import D5.S3.Entropy.NamingWindow.SumProductUpdate
 import D5.S3.Entropy.MaxEntropy
 import D5.S0.Asymptotics.MetricGeometry.VaryingMarginalGreenClassMeasure
 
@@ -47,30 +48,6 @@ private theorem negMulLog_prod {ι : Type*} [Fintype ι] [DecidableEq ι] (x : �
     rw [← Finset.mul_prod_erase _ x (Finset.mem_univ i)]
     ring
 
-private theorem sum_prod_update {ι O : Type*} [Fintype ι] [DecidableEq ι] [Fintype O]
-    (p : ι → O → ℝ) (i : ι) (g : O → ℝ) :
-    (∑ u : ι → O, (∏ j ∈ Finset.univ.erase i, p j (u j)) * g (u i)) =
-      (∏ j ∈ Finset.univ.erase i, ∑ a, p j a) * ∑ a, g a := by
-  classical
-  have hupd : ∀ u : ι → O,
-      (∏ j ∈ Finset.univ.erase i, p j (u j)) * g (u i) =
-        ∏ j, (Function.update p i g) j (u j) := by
-    intro u
-    rw [← Finset.mul_prod_erase _ (fun j => (Function.update p i g) j (u j))
-      (Finset.mem_univ i), Function.update_self]
-    refine (mul_comm _ _).trans ?_
-    congr 1
-    exact Finset.prod_congr rfl fun j hj => by
-      rw [Function.update_of_ne (Finset.mem_erase.mp hj).1]
-  rw [Finset.sum_congr rfl fun u _ => hupd u,
-    ← Fintype.prod_sum (fun j => (Function.update p i g) j),
-    ← Finset.mul_prod_erase _ (fun j => ∑ a, (Function.update p i g) j a)
-      (Finset.mem_univ i), Function.update_self]
-  refine (mul_comm _ _).trans ?_
-  congr 1
-  exact Finset.prod_congr rfl fun j hj => by
-    rw [Function.update_of_ne (Finset.mem_erase.mp hj).1]
-
 /-- Normalisation: a window law of normalised coordinate laws is normalised. -/
 theorem windowLaw_sum_eq_one {ι O : Type*} [Fintype ι] [DecidableEq ι] [Fintype O]
     (p : ι → O → ℝ) (hp : ∀ i, ∑ a, p i a = 1) :
@@ -95,7 +72,7 @@ theorem shannonEntropy_windowLaw {ι O : Type*} [Fintype ι] [DecidableEq ι] [F
           Real.negMulLog (p i (u i)) := Finset.sum_comm
     _ = ∑ i, (∏ j ∈ Finset.univ.erase i, ∑ a, p j a) *
           ∑ a, Real.negMulLog (p i a) :=
-      Finset.sum_congr rfl fun i _ => sum_prod_update p i (fun a => Real.negMulLog (p i a))
+      Finset.sum_congr rfl fun i _ => SumProductUpdate.sum_prod_update p i (fun a => Real.negMulLog (p i a))
     _ = ∑ i, shannonEntropy (p i) := by
       refine Finset.sum_congr rfl fun i _ => ?_
       rw [Finset.prod_congr rfl fun j _ => hp j, Finset.prod_const_one, one_mul, shannonEntropy]
@@ -111,7 +88,7 @@ theorem greenClass_toReal_eq_windowLaw {O : Type*} [MeasurableSpace O]
   exact (Finset.prod_coe_sort S (fun i => coordLaw μ i (t i))).symm
 
 /-- Each coordinate law of a probability family is normalised. -/
-private theorem coordLaw_sum_eq_one {O : Type*} [Fintype O] [MeasurableSpace O]
+theorem coordLaw_sum_eq_one {O : Type*} [Fintype O] [MeasurableSpace O]
     [MeasurableSingletonClass O] (μ : ℕ → Measure O) [∀ i, IsProbabilityMeasure (μ i)]
     (i : ℕ) : ∑ a, coordLaw μ i a = 1 := by
   simp only [coordLaw]

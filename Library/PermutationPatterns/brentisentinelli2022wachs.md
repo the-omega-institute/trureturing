@@ -5,8 +5,9 @@ year: 2022
 title: "Wachs permutations, Bruhat order and weak order"
 doi: null
 url: https://arxiv.org/abs/2212.04932v1
-claim: "Conjectures 6.1 and 6.2 ask whether every interval of ordinary and signed Wachs permutations, respectively, in induced strong Bruhat order has Möbius value in {-1, 0, 1}."
-strata_touched: []
+claim: "Conjectures 6.1 and 6.2 ask whether every interval of ordinary and signed Wachs permutations, respectively, in induced strong Bruhat order has Möbius value in {-1, 0, 1}. Problem 1 asks whether the induced left weak order on odd ordinary Wachs permutations is a lattice."
+strata_touched:
+  - D5/S3/Combinatorics/Permutation/WachsWeakOrder/ProblemOne
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -61,3 +62,15 @@ assertion refers to the preprint.
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ·
 [Journal DOI](https://doi.org/10.1016/j.ejc.2023.103804) ·
 [Crossref metadata](https://api.crossref.org/works/10.1016/j.ejc.2023.103804)
+
+## Verified locator
+
+The versioned record is https://arxiv.org/abs/2212.04932v1.
+
+Problem 1 asks whether the ordinary Wachs permutations in degree
+$2m+1$, ordered by the induced left weak order, form a lattice for every
+positive integer $m$. The authors report verifying the assertion through
+$m=4$. The general proof constructs joins and meets in that induced
+order. The one-based formulation uses §2's inverse-position condition
+and type-A inversion count. [Problem 1, p. 37](https://arxiv.org/pdf/2212.04932v1#page=37) ·
+[Left weak order dossier](../../Problems/brenti-sentinelli-wachs-left-weak-lattice.md)

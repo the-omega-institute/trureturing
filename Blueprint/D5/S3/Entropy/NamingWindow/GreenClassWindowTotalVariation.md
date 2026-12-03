@@ -54,5 +54,6 @@ Applying the general window upper bound to the coordinates selected by the finit
 - Truth anchor: `D5/S3/Entropy/NamingWindow/GreenClassWindowTotalVariation.totalVariation_le_totalVariation_windowLaw`
 - Truth anchor: `D5/S3/Entropy/NamingWindow/GreenClassWindowTotalVariation.totalVariation_windowLaw_le_sum`
 - Dependency: [D5/S3/Entropy/NamingWindow/GreenClassWindowEntropy](GreenClassWindowEntropy.md)
+- Dependency: [D5/S3/Entropy/NamingWindow/SumProductUpdate](SumProductUpdate.md)
 - Dependency: [D5/S3/TotalVariation/DataProcessing](../../TotalVariation/DataProcessing.md)
 - Dependency: [D5/S3/TotalVariation/Metric](../../TotalVariation/Metric.md)

@@ -169,6 +169,20 @@ class SelectorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "promotion differs"):
             backlog.pin.published_source("report")
 
+    def test_exact_status_reads_the_marker_only_after_the_index_arrives(self):
+        version = tag(C)
+        self.remote.release(version, C)
+        with patch.object(backlog.pin, "marker_source", wraps=backlog.pin.marker_source) as marker:
+            self.assertEqual(backlog.publication_status("compiler", C), "missing")
+            self.remote.asset(version, "candidate-index.json", {})
+            self.assertEqual(backlog.publication_status("compiler", C), "staged")
+            self.remote.releases[version]["assets"].append(dict(name="index.json", state="starter", size=0))
+            self.assertEqual(backlog.publication_status("compiler", C), "staged")
+            marker.assert_not_called()
+            self.remote.compiler(C)
+            self.assertEqual(backlog.publication_status("compiler", C), "published")
+            marker.assert_called_once_with("compiler")
+
     def test_truth_selects_verified_report_index_and_backlog_keeps_a_newer_candidate(self):
         remote = self.remote
         remote.ref["report"] = None
