@@ -1,0 +1,8 @@
+name: Restore protected report facts for the emission fixture
+description: Invoke the fixed host's read-only PR report reader on its real selection
+outputs:
+  facts-manifest:
+    description: Verified fact selection written by the host reader
+runs:
+  using: node24
+  main: restore.mjs
