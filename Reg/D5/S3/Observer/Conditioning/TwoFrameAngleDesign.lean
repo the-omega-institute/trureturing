@@ -25,8 +25,7 @@ private theorem depends : ObservationalDependence angularSignature measured := b
 abbrev angularArena : Arena where
   signature := angularSignature
   Law observer := ∀ d : ℝ, 0≤d → d≤Real.pi →
-    ((∀ q : ℝ, -Real.pi≤q → q≤Real.pi → gain (Real.pi-angle)≤observer.readout () () (d,q)) ↔
-      d=2*angle) ∧ reading (2*angle,Real.pi-angle)=gain (Real.pi-angle)
+    designLaw (observer.readout () ()) d
 
 private theorem erased_fails : ¬angularArena.Law erased := by
   intro law
@@ -72,10 +71,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body","body","body","fn","arg","fn","arg","body","body","body","arg"]
+      path := #["body","body","body","fn","arg"]
       stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
+      functionOperand := true
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

@@ -11,7 +11,7 @@ noncomputable section
 namespace D5.S3.Observer.Conditioning.TwoFrameAngleDesign
 open Real
 
-/-- The raw antipodal change at doubled endpoint angle q. -/
+/-- The absolute change of either labelled port across a diameter with doubled endpoint angle q. -/
 def gain (q : ℝ) : ℝ := 60*|sin q|/(257-32*cos q)
 
 /-- The proposed physical angle between freely selected observation frames. -/
@@ -179,11 +179,15 @@ private theorem suboptimal (d : ℝ) (lo : 0≤d) (hi : d≤π) (different : d�
     · exact lt_of_not_ge fun h => (not_le.mpr (by linarith : π-angle<q+d))
         ((floor_arc (by linarith) (by linarith)).mp h).2
 
+/-- The proposed uniform floor and its attained value for an arbitrary two-frame readout. -/
+def designLaw (f : ℝ × ℝ → ℝ) (d : ℝ) : Prop :=
+  ((∀ q : ℝ, -π≤q → q≤π → gain (π-angle)≤f (d,q)) ↔ d=2*angle) ∧
+      (∀ p : ℝ × ℝ, p=(2*angle,π-angle) → f p=gain (π-angle))
+
 /-- On the fundamental doubled displacement interval [0,π], the displayed uniform
 antipodal threshold is feasible at a unique frame displacement and is attained there. -/
 theorem unique_frame_threshold (d : ℝ) (lo : 0≤d) (hi : d≤π) :
-    ((∀ q : ℝ, -π≤q → q≤π → gain (π-angle)≤reading (d,q)) ↔ d=2*angle) ∧
-      reading (2*angle,π-angle)=gain (π-angle) := by
+    designLaw reading d := by
   constructor
   · constructor
     · intro h
@@ -192,7 +196,8 @@ theorem unique_frame_threshold (d : ℝ) (lo : 0≤d) (hi : d≤π) :
       exact (not_lt_of_ge (h q l r)) fail
     · rintro rfl
       exact optimal
-  · change max (gain (π-angle)) (gain (π-angle+2*angle))=gain (π-angle)
+  · rintro p rfl
+    change max (gain (π-angle)) (gain (π-angle+2*angle))=gain (π-angle)
     rw [show π-angle+2*angle=2*π-(π-angle) by ring,gain_mirror,max_self]
 
 end D5.S3.Observer.Conditioning.TwoFrameAngleDesign
