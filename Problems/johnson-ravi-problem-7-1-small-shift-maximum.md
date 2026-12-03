@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through twenty-seven shifts
+# Johnson–Ravi Problem 7.1 for four through twenty-seven shifts and ten residues modulo 81
 
 ## Problem
 
@@ -99,6 +99,14 @@ For $24\le s\le27$, let $n\ge4$, $0\le t<3^n$, and $r=t\bmod27$. The greatest or
 $$s(t-r)+r^2-(27-s)\max\{0,r-9,2r-27\}.$$
 
 The published restriction uses $s<3^{n-1}$, positive $t$ and nonzero $r$. At $s=27$ the strict shift inequality requires $n\ge5$. The formula also holds at residue zero, including $t=0$.
+
+For $28\le s\le81$, $s<3^{n-1}$ and $0<t<3^n$, write $r=t\bmod81$ and $q=\min\{r,81-r\}$. For $2\le q\le6$, the greatest ordered triple count is $st-q(s-q)$, and it is attained. The ten residues are $2,3,4,5,6,75,76,77,78,79$.
+
+Here $81$ is the least power of three at least $s$. With $t=81m+r$ and $0<r<81$, the published expression, evaluated over the integers, is
+
+$$s(t-r)+r^2-(81-s)\max\{0,r-27,2r-81\}.$$
+
+The maximum inside the correction is zero at $r=q$ and $81-2q$ at $r=81-q$. Substituting either value gives $st-q(s-q)$.
 
 [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2)
 
@@ -239,6 +247,12 @@ For nineteen shifts, select zero and nine greedy opposite pairs. The nineteen-sh
 
 For twenty-three shifts, choose zero and eleven greedy opposite pairs. A strict violation has an even deficit gap, and deleting an opposite pair applies the twenty-one-shift bound to cap the loss of each chosen direction. Shifts in rank three are handled by the four omitted cube shifts and the modular deficit bound. At the first step into rank four, certified horizontal and transverse inequalities localize the slice occupancies. At cyclic distance at most nine, first pass to the complement when the original residue is at least fourteen. Then discard the union of the full 81-point fibers, which is invariant under every capped shift, and use the square of the normalized residue. At larger distances, use the unique partial fiber, the nested-slice bounds, and the joint axial overlap bounds from coordinate compression. For twenty-two shifts, the largest sum at twenty-two shifts is the mean of the largest sums at twenty-one and twenty-three shifts for each fixed $B$. The proposed values obey the same midpoint relation. [Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyTwoThree/Maximum.lean) · [Issue #38860](https://github.com/the-omega-institute/trureturing/issues/38860)
 
+For the ten residues modulo $81$, fix $A,B$ and let $\ell(a)=t-|B\cap(B-a)|$. The total loss from $st$ is $\sum_{a\in A}\ell(a)$. Since $27$ divides $81$, the residue of $t$ modulo $27$ is $q$ or $27-q$, and the sharp 27-shift theorem requires at least $q(27-q)$ total loss on any 27 selected shifts. If at most 27 members of $A$ have $\ell(a)<q$, extend them to a 27-element subset of $A$. Each remaining shift loses at least $q$, giving total loss at least $q(27-q)+(s-27)q=q(s-q)$. For $2\le q\le5$, even 27 shifts with loss below $q$ would have total loss at most $27(q-1)<q(27-q)$. [Issue #39024](https://github.com/the-omega-institute/trureturing/issues/39024)
+
+At $q=6$, more than 27 shifts with loss below six contain four independent shifts, because a subspace of rank at most three has at most 27 points. Their basis losses total at most $4\cdot5=20$. In their rank-four span, the occupancy profile bounds the basis loss on each 81-point coset. The profile is checked by splitting into three coordinate slices, adding the lower-dimensional losses and charging at least the spread of the three slice sizes in the transverse direction. Summing the profile bounds shows that majority rounding changes at most ten points. The rounded set $C$ is a union of full cosets, so $81$ divides $|C|$. The residue of $t$ forces the two edit counts to differ by six, and the profile applied separately to the two edit counts rules out totals of eight and ten under the budget of 20. Thus rounding deletes six points at residue six or inserts six at residue 75. [Occupancy proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.lean) · [Issue #39059](https://github.com/the-omega-institute/trureturing/issues/39059)
+
+For every shift of loss below six, the loss on $C$ is a multiple of $81$ and is at most $\ell(a)+6<81$. The shift therefore stabilizes $C$, and its loss on $B$ is the loss on the six-point edit set $E$, namely $6-|E\cap(E-a)|$. Summed over these shifts, the overlaps count at most $|E|^2=36$ ordered pairs. The other shifts each lose at least six, so the total loss is at least $6s-36$. [Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.lean)
+
 ## Falsifier
 
 An admissible pair with more ordered triples than the formula gives, or an admissible size pair for which the proposed count cannot be attained, would refute the greatest-element assertion.
@@ -289,6 +303,8 @@ For twenty shifts, take the first twenty shifts in base-three cube order. Each f
 
 For twenty-two and twenty-three shifts, use the corresponding number of initial cube shifts in base-three order. The full cube cosets contribute $27s$ each. The first $r$ points of one more coset contribute $r^2-(27-s)c$. [Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyTwoThree/Maximum.lean)
 
+At $r=q$, take all $s$ shifts inside a rank-four subspace and include a rank-three subspace among them. Fill $\lfloor t/81\rfloor$ whole cosets of the rank-four subspace and place $q$ points in a coset of the rank-three subspace inside one additional rank-four coset. The full cosets contribute $s(t-q)$, and every ordered pair of the $q$ points contributes in the partial coset because its difference is a selected shift. At $r=81-q$, apply the construction at size $3^n-t$ and complement the point set. Complementation preserves each directional loss, so both constructions attain $st-q(s-q)$. [Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.lean) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1)
+
 ## Triage
 
 ### What the settlement shows
@@ -323,7 +339,13 @@ The theorems `D5/S0/FiniteGeometry/JohnsonRaviTwentyTwoThree/Maximum.result_twen
 
 At 25 shifts, opposite-pair deletion bounds each directional loss using the 23-shift theorem. A basis of four selected directions forces every span coset to have minority size at most 27. The ten-point difference-set bound and Turán's theorem give the upper bound on those small occupancies. At 27 shifts in rank four, the omitted-shift overlap bound gives the cube-residue formula. For both odd endpoints in rank at least five, majority rounding changes at most 21 points and all selected shifts preserve the rounded set. The added and removed points separately obey the small-set deficit. At 24 and 26 shifts, adjacent odd bounds interpolate on each fixed $B$. Full cube cosets and one partial initial segment attain every proposed value. [Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.lean) · [Issue #38938](https://github.com/the-omega-institute/trureturing/issues/38938) · [Registration follow-up #38978](https://github.com/the-omega-institute/trureturing/issues/38978)
 
-The instances of Problem 7.1 with $28\le s<3^{n-1}$ beyond the source's exact cases remain open here. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
+The endpoint declarations in the JohnsonRaviLowResidues module are `greatest_ordered_triple_count` for the natural-number maximum and `problem_7_1` for the signed published expression. The two endpoint registrations have validated bindings. Issues #39024 and #39059 cover $q\in\{2,3,4,5\}$ and $q=6$, respectively. [Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.lean) · [Registration source](../Reg/D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.lean) · [Issue #39024](https://github.com/the-omega-institute/trureturing/issues/39024) · [Issue #39059](https://github.com/the-omega-institute/trureturing/issues/39059)
+
+Three auxiliary audits still need source-bound four-slot registrations, with compiled proofs and validated bindings for their original statements. These cover the ten-edit bound in `rankFour_rounding_error`, the residue-dependent six one-sided edits in `rankFour_majority_rounding`, and subgroup-order divisibility in `card_dvd_of_stabilized`. [Occupancy proofs](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.lean) · [Divisibility proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding.lean) · [Three-item audit comment on #39059](https://github.com/the-omega-institute/trureturing/issues/39059#issuecomment-7384037384)
+
+**Audit inventory for the visibility repair.** The newly public `majority_stable` needs a source-bound four-slot registration with a compiled proof and validated binding for its full shift-invariance statement. [Original proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds.lean)
+
+Beyond the source's exact cases, the remaining open instances here have $28\le s\le81$ with residue distance outside $2\le q\le6$, or $81<s<3^{n-1}$, within the published hypotheses. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
 
 ## ASSUMED-UNVERIFIED
 
