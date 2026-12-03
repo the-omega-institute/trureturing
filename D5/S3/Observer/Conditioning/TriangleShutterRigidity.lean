@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A full-travel unit-circle shutter has Lipschitz gain at least two, with rigid triangular equality and uniform Haar output. -/
+   digest: Endpoint attainment forces circle shutter gain at least two, with triangular equality and uniform Haar output. -/
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.Tactic
 
@@ -68,10 +68,9 @@ private theorem calibration (a : Phase) : fullTravel (triangle a) := by
     ⟨a,by simp [triangle]⟩,a+half,?_⟩
   rw [triangle,half_distance];norm_num
 
-private theorem lower (g : Phase → ℝ) (travel : fullTravel g) (L : ℝ≥0) (lip : LipschitzWith L g) :
-    (2:ℝ)≤L := by
-  obtain ⟨a,ha⟩ := travel.2.1
-  obtain ⟨b,hb⟩ := travel.2.2
+private theorem lower (g : Phase → ℝ) (ends : (∃ a, g a = 0) ∧ ∃ b, g b = 1)
+    (L : ℝ≥0) (lip : LipschitzWith L g) : (2:ℝ)≤L := by
+  obtain ⟨⟨a,ha⟩,⟨b,hb⟩⟩ := ends
   have h := lip.dist_le_mul b a
   rw [ha,hb] at h
   norm_num [Real.dist_eq] at h
@@ -82,23 +81,23 @@ private theorem lower (g : Phase → ℝ) (travel : fullTravel g) (L : ℝ≥0) 
     _ ≤ 2*((L:ℝ)*(1/2)) := mul_le_mul_of_nonneg_left bound (by norm_num)
     _ = (L:ℝ) := by ring
 
-private theorem rigid (g : Phase → ℝ) (travel : fullTravel g) (lip : LipschitzWith 2 g) :
-    ∃ a, g=triangle a := by
-  obtain ⟨a,ha⟩ := travel.2.1
-  obtain ⟨b,hb⟩ := travel.2.2
+private theorem rigid (g : Phase → ℝ) (ends : (∃ a, g a = 0) ∧ ∃ b, g b = 1)
+    (lip : LipschitzWith 2 g) : ∃ a, g=triangle a := by
+  obtain ⟨⟨a,ha⟩,⟨b,hb⟩⟩ := ends
   have length := lip.dist_le_mul b a
   rw [ha,hb] at length
   norm_num [Real.dist_eq] at length
-  have opposite : b=a+half := dist_eq_zero.mp (by linarith [split_dist a b,(dist_nonneg : 0≤dist b (a+half))])
+  have opposite : b=a+half :=
+    dist_eq_zero.mp (by linarith [split_dist a b,(dist_nonneg : 0≤dist b (a+half))])
   subst b
   refine ⟨a,funext fun x=>?_⟩
   have low := lip.dist_le_mul x a
   have high := lip.dist_le_mul (a+half) x
-  rw [ha,Real.dist_eq,sub_zero,abs_of_nonneg (travel.1 x).1] at low
-  rw [hb,Real.dist_eq,abs_of_nonneg (sub_nonneg.mpr (travel.1 x).2),dist_comm] at high
+  rw [ha,Real.dist_eq,sub_zero] at low
+  rw [hb,Real.dist_eq,dist_comm] at high
   norm_num at low high
   unfold triangle
-  linarith [split_dist a x]
+  linarith [le_abs_self (g x), le_abs_self (1 - g x), split_dist a x]
 
 private theorem uniform (a : Phase) : Measure.map (triangle a) volume =
     (volume : Measure ℝ).restrict (Icc 0 1) := by
@@ -116,19 +115,20 @@ private theorem uniform (a : Phase) : Measure.map (triangle a) volume =
   congr 2
   ring
 
-/-- The observation law compares every full-travel Lipschitz shutter with the explicit family
-and gives the pushforward of circle volume at each triangle origin. -/
+/-- The constructed readout is calibrated and uniform. The comparison applies to every
+real readout that attains both endpoint values. -/
 def shutterLaw (read : Phase → ℝ) : Prop :=
   (fullTravel read ∧ LipschitzWith 2 read ∧
     Measure.map read volume=(volume : Measure ℝ).restrict (Icc 0 1)) ∧
-    ∀ (g : Phase → ℝ), fullTravel g →
+    ∀ (g : Phase → ℝ), ((∃ a, g a = 0) ∧ ∃ b, g b = 1) →
       (∀ (L : ℝ≥0), LipschitzWith L g → (2:ℝ)≤L) ∧
       (LipschitzWith 2 g ↔ ∃ b, g=triangle b)
 
-/-- Every orientation of the triangular shutter has uniform output and gain two; all
-full-travel shutters with this least possible gain are its translates. -/
+/-- Every triangular shutter is calibrated and has uniform output and gain two.
+Every real shutter attaining zero and one has gain at least two, with equality precisely
+for triangular shutters. -/
 theorem triangle_shutter_rigidity (a : Phase) : shutterLaw (triangle a) := by
-  refine ⟨⟨calibration a,triangle_lip a,uniform a⟩,fun g travel=>⟨lower g travel,rigid g travel,?_⟩⟩
+  refine ⟨⟨calibration a,triangle_lip a,uniform a⟩,fun g ends=>⟨lower g ends,rigid g ends,?_⟩⟩
   rintro ⟨b,rfl⟩
   exact triangle_lip b
 

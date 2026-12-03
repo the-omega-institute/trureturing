@@ -32,7 +32,8 @@ abbrev shutterArena : Arena where
 
 private theorem erased_fails : ¬shutterArena.Law erased := by
   intro law
-  obtain ⟨x,hx⟩ := (law 0).1.1.2.2
+  have hcal : fullTravel (erased.readout () 0) := (law 0).1.1
+  obtain ⟨x,hx⟩ := hcal.2.2
   change (0 : ℝ) = 1 at hx
   norm_num at hx
 
@@ -60,7 +61,6 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  -- The open source selection identifies the triangle as a function of origin and sampled phase.
   escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Observer.Conditioning.TriangleShutterRigidity
