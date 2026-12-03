@@ -309,6 +309,9 @@ jobs:
         run: |
           impact=false
           if [[ "$OMEGA_ACTIVATION" == headers ]]; then
+            if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then
+              lake -d Reg env true
+            fi
             mise -C Meta/ci-compute-run install http:chrono-ci
             meter=$(mise -C Meta/ci-compute-run which chrono-ci)
             impact=$("$meter" run-budget "$STRATALINT_CI_COMPUTE_BUDGET" 21600 STRATALINT_CI_COMPUTE_ACTIVE -- /usr/bin/python3 -B .github/scripts/omega-consumer.py --host-impact --changed "$RUNNER_TEMP/changed-paths")

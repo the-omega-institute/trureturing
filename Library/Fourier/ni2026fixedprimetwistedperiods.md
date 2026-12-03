@@ -425,3 +425,8 @@ At odd common conductor, every primitive same-parity pair whose ratio at 2 has o
 
 Every pair differing at 2 also satisfies both conjectures at reflected critical arguments \(s\ge14\), by separately scaling the higher-2 and odd-prime log budgets. The only remaining ratio order for distinct-at-2 pairs is six at \(s=13\), beyond the proven special cases. A sufficient whole-conductor condition is generation by 2 and −1 with \(6\nmid\varphi(D)/2\).
 [Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7386786141)
+
+## Uniform order-six phase resonance
+
+For a primitive same-parity pair at odd common conductor, suppose the ratio \(a/b\) of its values at 2 has order six and put \(\alpha=a^2/b\). Dependence at either original boundary entry reflecting to \(s=13\) forces an unramified prime \(p\in\{3,5,7\}\) where \(\chi_1(p)=\alpha\) or \(\chi_2(p)=-\alpha\). Its local ratio order must belong to \(\{2,3,5,7,11,13,17,19,23,30,42,66\}\). If neither \(a\) nor \(b\) is −1, only orders 2, 3 and 5 remain. If either is 1, the exact ordered phase pair must be \((\alpha,-\alpha)\). The compatible higher powers of the values at 2 sharpen the Galois correlation bound, with all infinite Euler-log tails retained. Absence of resonance proves independence at every original permitted index. The unrestricted boundary case remains open.
+[Full proof and independent exact verification](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7389314310)
