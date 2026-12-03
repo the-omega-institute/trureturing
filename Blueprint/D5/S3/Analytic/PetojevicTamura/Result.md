@@ -18,17 +18,13 @@ Lean statement: `D5/S3/Analytic/PetojevicTamura/Result.problem144Original`
 
 The shortcut map T sends even n to n/2 and odd n to (3n+1)/2. Fix a natural cutoff K and a positive real tolerance ε. There exists a real X at least 2 such that, for every real x at least X and every set G of positive integers, if the symmetric difference of G and the inverse image of G under T is finite and its maximum is at most K, then discrepancy G x is strictly less than ε. The empty defect has maximum zero.
 
-Petojević–Tamura, Theorem 12.53, gives the mathematical comparison using classical RH. The repository proof applies the frozen riemannHypothesis theorem in D5.S3.Zeros.GRH. In the Selberg estimate this locates each open-strip zero of the zeta function on the critical line.
+Theorem 12.53 of Aleksandar Petojević and Shunya Tamura gives the comparison from classical RH. The frozen riemannHypothesis theorem in D5.S3.Zeros.GRH supplies that premise, so their published theorem already entails the limit in Problem 14.4. The Lean reconstruction uses the frozen theorem to locate each open-strip zero of the zeta function on the critical line in the Selberg estimate. The reconstruction uses a uniform logarithmic-depth coalescence estimate for the entire signed-shift window, transferred to exceptional dyadic residue classes.
 
 **Theorem 1.2 (The limit in Problem 14.4).**
 
 Lean statement: `D5/S3/Analytic/PetojevicTamura/Result.problem144OriginalSupremum`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/PetojevicTamura/Result.problem144OriginalSupremum` (`✓ std3`). ∎
-
-*Resolves.* `Problems/petojevic-tamura-2026-collatz-prime-comparison` (proved) by `D5/S3/Analytic/PetojevicTamura/Result.problem144OriginalSupremum`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"petojevic-tamura-2026-collatz-prime-comparison","declaration_gid":"D5/S3/Analytic/PetojevicTamura/Result.problem144OriginalSupremum","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

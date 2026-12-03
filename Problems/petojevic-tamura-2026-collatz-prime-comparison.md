@@ -12,7 +12,7 @@ motivation_gids:
 
 ## Problem
 
-Petojević and Tamura ask in Problem 14.4 of arXiv:2611.39424v1 to “Remove the Riemann hypothesis from Theorem 12.53.” For each fixed nonnegative cutoff, they ask whether the supremum of $|\pi_G(x)/\pi(x)-F_G(x)/x|$ tends to zero as the real variable $x$ tends to infinity. The supremum ranges over subsets of the positive integers whose symmetric difference with their inverse image under the shortcut Collatz map is finite and has maximum at most the cutoff. The map sends even $n$ to $n/2$ and odd $n$ to $(3n+1)/2$. The empty defect has maximum zero. The integer count $F_G(x)$ and both prime counts use the inclusive endpoint $x$. [Problem 14.4](https://arxiv.org/html/2611.39424v1#S14.Thmtheorem4) · [Definition 5.1](https://arxiv.org/html/2611.39424v1#S5.Thmtheorem1) · [Tier 1 preregistration](https://github.com/the-omega-institute/trureturing/issues/38603)
+Aleksandar Petojević and Shunya Tamura ask in Problem 14.4 of arXiv:2611.39424v1 to “Remove the Riemann hypothesis from Theorem 12.53.” For each fixed nonnegative cutoff, they ask whether the supremum of $|\pi_G(x)/\pi(x)-F_G(x)/x|$ tends to zero as the real variable $x$ tends to infinity. The supremum ranges over subsets of the positive integers whose symmetric difference with their inverse image under the shortcut Collatz map is finite and has maximum at most the cutoff. The map sends even $n$ to $n/2$ and odd $n$ to $(3n+1)/2$. The empty defect has maximum zero. The integer count $F_G(x)$ and both prime counts use the inclusive endpoint $x$. [Problem 14.4](https://arxiv.org/html/2611.39424v1#S14.Thmtheorem4) · [Definition 5.1](https://arxiv.org/html/2611.39424v1#S5.Thmtheorem1) · [Formalization issue](https://github.com/the-omega-institute/trureturing/issues/38603)
 
 ## Motivation
 
@@ -20,7 +20,7 @@ The supremum asks for one threshold at each cutoff and tolerance that applies to
 
 ## Gap
 
-Theorem 12.53 gives the limit from classical RH. Its use of RH enters through the short-interval estimate needed by the prime comparison. The formal construction uses the repository's frozen `D5.S3.Zeros.GRH.riemannHypothesis : RiemannHypothesis` to put each open-strip zeta zero on the critical line in `SelbergPort.re_half`. [Theorem 12.53](https://arxiv.org/html/2611.39424v1#S12.Thmtheorem53)
+Theorem 12.53 gives the limit from classical RH. Its use of RH enters through the short-interval estimate needed by the prime comparison. The formal construction uses the repository's frozen `D5.S3.Zeros.GRH.riemannHypothesis : RiemannHypothesis` to put each open-strip zeta zero on the critical line in `SelbergPort.re_half`. Applying Theorem 12.53 to the frozen RH theorem already entails the stated limit. The gap addressed here is the Lean reconstruction of that deduction. [Theorem 12.53](https://arxiv.org/html/2611.39424v1#S12.Thmtheorem53)
 
 ## Route
 
@@ -32,11 +32,11 @@ To disprove the limit, exhibit a fixed nonnegative cutoff and a positive toleran
 
 ## Evidence
 
-`Result.problem144OriginalSupremum` proves the published limit, with statement identity `sha256:9a23f854b9e7183afed0ff574421af4990327566f058b57667742f28474e8cb6`. `Result.problem144Original` supplies the common threshold, with statement identity `sha256:e1fd506b108d3309c9c9505ea04f37907616ca6805c978e51f41c186b0261e9e`. Both compiled declarations use `Classical.choice`, `Quot.sound` and `propext`. [Production proof](https://github.com/the-omega-institute/trureturing/pull/38813)
+`Result.problem144OriginalSupremum` proves the formal limit, with statement identity `sha256:9a23f854b9e7183afed0ff574421af4990327566f058b57667742f28474e8cb6`. `Result.problem144Original` supplies the common threshold, with statement identity `sha256:e1fd506b108d3309c9c9505ea04f37907616ca6805c978e51f41c186b0261e9e`. Both compiled declarations use `Classical.choice`, `Quot.sound` and `propext`. [Production proof](https://github.com/the-omega-institute/trureturing/pull/38813)
 
 ## Triage
 
-The uniform estimate gives the full supremum limit at every fixed cutoff, including zero. For each eligible set the discrepancy therefore tends to zero. Its upper and lower relative densities among primes agree with its respective upper and lower natural densities.
+The uniform estimate gives the full formal supremum limit at every fixed cutoff, including zero. For each eligible set the discrepancy therefore tends to zero. Its upper and lower relative densities among primes agree with its respective upper and lower natural densities.
 
 ## ASSUMED-UNVERIFIED
 
