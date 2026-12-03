@@ -70,8 +70,11 @@ private def poleArena : Arena where
       (∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e) →
       (∀ᶠ e in 𝓝[>] (0 : ℝ), z e ∈ Ioo 0 (clusterDepth (q e) 1) ∧
         derivative (p e) (q e) k 1 (z e) = 0) →
+      let normalizer := fun e => p e * q e * (p e + q e)
       Tendsto (fun e =>
-        correction (P (p e) (q e) (z e) / (z e) ^ (k + 2)) k (p e) (q e) (z e))
+        (normalizer e * (P (p e) (q e) (z e) / (z e) ^ (k + 2)) -
+          2 * smoothFactor (k + 1) (1 - z e) 0 +
+          2 * p e * q e * firstFactor (k + 1) (1 - z e) 0) / normalizer e)
         (𝓝[>] 0) (𝓝 (poleCoefficient k))
 
 private theorem correction_add_one (I : ℝ) (k : ℕ) (p q x : ℝ)
