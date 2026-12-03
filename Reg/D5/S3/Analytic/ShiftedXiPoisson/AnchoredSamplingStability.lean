@@ -351,7 +351,7 @@ private abbrev signature : Signature :=
 
 private def actual : Realization signature :=
   realize signature
-    (fun _ p x => Real.pi * (p.1 ^ 3 * ‖(samplingMatrix (![x, p.2] : Fin 2 → ℝ) p.1)⁻¹‖))
+    (fun _ p y => Real.pi * (p.1 ^ 3 * ‖(samplingMatrix (![p.2, y] : Fin 2 → ℝ) p.1)⁻¹‖))
     (fun e => nomatch e)
 
 private def zeroReadout : Realization signature :=
@@ -360,20 +360,21 @@ private def zeroReadout : Realization signature :=
 private def arena : Arena where
   signature := signature
   Law R := ∀ {t x y : ℝ}, t ∈ Ioc (0 : ℝ) 1 → 0 < x → x < y → y ≤ 1 →
-    R.readout () (t, y) x =
+    R.readout () (t, x) y =
       (8 - 2 * (t * y)) * (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (y - x)) +
         (-2 * t + t ^ 2 * (x + y) / 2) / (x * y)
 
 private lemma cost_three_quarters :
-    actual.readout () (1, 1) (3 / 4) = 125 / 2 := by
+    actual.readout () (1, 3 / 4) 1 = 125 / 2 := by
   change Real.pi * (1 ^ 3 * ‖(samplingMatrix (![(3 / 4), 1] : Fin 2 → ℝ) 1)⁻¹‖) = _
   rw [three_anchored_inverse_norm (by norm_num) (by norm_num) (by norm_num) le_rfl]
   norm_num
 
-private lemma cost_five_ninths :
-    actual.readout () (1, 1) (5 / 9) = 707 / 10 := by
-  change Real.pi * (1 ^ 3 * ‖(samplingMatrix (![(5 / 9), 1] : Fin 2 → ℝ) 1)⁻¹‖) = _
-  rw [three_anchored_inverse_norm (by norm_num) (by norm_num) (by norm_num) le_rfl]
+private lemma cost_thirteen_sixteenths :
+    actual.readout () (1, 3 / 4) (13 / 16) = 270 / 1 := by
+  change Real.pi * (1 ^ 3 *
+    ‖(samplingMatrix (![(3 / 4), (13 / 16)] : Fin 2 → ℝ) 1)⁻¹‖) = _
+  rw [three_anchored_inverse_norm (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
   norm_num
 
 private lemma zero_rejected : ¬ arena.Law zeroReadout := by
@@ -381,15 +382,15 @@ private lemma zero_rejected : ¬ arena.Law zeroReadout := by
   have hz := h (t := 1) (x := 3 / 4) (y := 1) (by norm_num) (by norm_num) (by norm_num) le_rfl
   have ha := three_anchored_inverse_norm (t := 1) (x := 3 / 4) (y := 1)
     (by norm_num) (by norm_num) (by norm_num) le_rfl
-  change actual.readout () (1, 1) (3 / 4) = _ at ha
+  change actual.readout () (1, 3 / 4) 1 = _ at ha
   change 0 = _ at hz
   rw [cost_three_quarters, ← hz] at ha
   norm_num at ha
 
 private lemma dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨(1, 1), 3 / 4, 5 / 9, ?_⟩
-  rw [cost_three_quarters, cost_five_ninths]
+  refine ⟨(1, 3 / 4), 1, 13 / 16, ?_⟩
+  rw [cost_three_quarters, cost_thirteen_sixteenths]
   norm_num
 
 def family : Registration arena (type_of% @three_anchored_inverse_norm) where
@@ -422,10 +423,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
     definition := none
-    coordinates := #[0, 2]
+    coordinates := #[0, 1]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
-      stateBinder := 1
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

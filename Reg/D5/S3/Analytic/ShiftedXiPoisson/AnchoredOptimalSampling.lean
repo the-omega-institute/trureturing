@@ -253,6 +253,7 @@ private def arena : Arena where
   signature := signature
   Law R := ∀ {t : ℝ}, t ∈ Ioc (0 : ℝ) 1 →
     let cost := R.readout () t
+    let designs : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
     (∃ z ∈ designs, IsMinOn cost designs z) ∧
       ∀ z ∈ designs, IsMinOn cost designs z → z.2 = 1 ∧ 2 / 3 < z.1
 
