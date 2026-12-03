@@ -281,9 +281,15 @@ def arenaEditFiberProfile : Arena where
     let e := (coordinates H).toAddEquiv
     let x := fun w => (productFiber e (B \ C) w).card
     let y := fun w => (productFiber e (C \ B) w).card
-    (∀ w, x w ≤ 40 ∧ y w ≤ 40) ∧
-      (∑ w, profileFour (x w)) + (∑ w, profileFour (y w)) ≤
-        ∑ i, (B.card - shiftCount B (f i))
+    (∀ w,
+      let D := productFiber e B w
+      let m := min D.card Dᶜ.card
+      ((x w = m ∧ y w = 0) ∨ (x w = 0 ∧ y w = m)) ∧
+      x w + y w ≤ 40 ∧
+      profileFour (x w) + profileFour (y w) ≤
+        ∑ i, (D.card - shiftCount D (⟨f i, Submodule.subset_span ⟨i, rfl⟩⟩ : H))) ∧
+    (∑ w, profileFour (x w)) + (∑ w, profileFour (y w)) ≤
+      ∑ i, (B.card - shiftCount B (f i))
 
 private theorem universal_fails_editFiberProfile : ¬ arenaEditFiberProfile.Law universal := by
   intro h
@@ -294,8 +300,9 @@ private theorem universal_fails_editFiberProfile : ¬ arenaEditFiberProfile.Law 
   have hcard : Fintype.card H = 81 := by
     rw [Fintype.card_congr (Module.Basis.span hf).equivFun.toEquiv]
     simp
-  have hc := ((h ∅ f hf).1 0).2
-  change (productFiber e (Finset.univ \ ∅) 0).card ≤ 40 at hc
+  have hc := ((h ∅ f hf).1 0).2.1
+  change (productFiber e (∅ \ Finset.univ) 0).card +
+    (productFiber e (Finset.univ \ ∅) 0).card ≤ 40 at hc
   have hfull : productFiber e (Finset.univ \ ∅) 0 = Finset.univ := by
     ext p
     simp [mem_productFiber]

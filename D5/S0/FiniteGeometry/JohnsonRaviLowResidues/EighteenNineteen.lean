@@ -211,6 +211,33 @@ private theorem sum_erase_three {ι : Type*} [DecidableEq ι] (S : Finset ι)
   have h₃ := sum_erase_add ((S.erase a).erase b) z (mem_erase.mpr ⟨hcb, mem_erase.mpr ⟨hca, hc⟩⟩)
   omega
 
+private theorem wrapped_eighteen_sizes {n : ℕ} {H : Submodule F (Ambient n)}
+    (X Y : Finset (Ambient n)) (hwrap : X.card = Y.card + 63)
+    (hedit : X.card + Y.card ≤ 68)
+    (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40 ∧
+      (productFiber (coordinates H).toAddEquiv Y w).card ≤ 40)
+    (hcost : (∑ w, profileFour (productFiber (coordinates H).toAddEquiv X w).card) +
+      (∑ w, profileFour (productFiber (coordinates H).toAddEquiv Y w).card) ≤ 68) :
+    X.card = 63 ∧ Y.card = 0 := by
+  let e := (coordinates H).toAddEquiv
+  change (∑ w, profileFour (productFiber e X w).card) +
+    (∑ w, profileFour (productFiber e Y w).card) ≤ 68 at hcost
+  have hx : partitionCost 40 X.card ≤ ∑ w, profileFour (productFiber e X w).card := by
+    rw [card_eq_sum_productFibers e X]
+    exact partitionCost_le_sum univ _ (by decide) (fun w _ => (hcap w).1)
+      (by rw [← card_eq_sum_productFibers e X]; omega)
+  have hy : partitionCost 40 Y.card ≤ ∑ w, profileFour (productFiber e Y w).card := by
+    rw [card_eq_sum_productFibers e Y]
+    exact partitionCost_le_sum univ _ (by decide) (fun w _ => (hcap w).2)
+      (by rw [← card_eq_sum_productFibers e Y]; omega)
+  by_contra hne
+  have h : ∀ y : Fin 3, 0 < y.val →
+      68 < partitionCost 40 (63 + y.val) + partitionCost 40 y.val := by decide +kernel
+  have h' := h ⟨Y.card, by omega⟩ (by dsimp; omega)
+  dsimp only at h'
+  rw [show 63 + Y.card = X.card by omega] at h'
+  omega
+
 private theorem wrapped_no_transverse {n q : ℕ} {H : Submodule F (Ambient n)}
     (X Y : Finset (Ambient n)) (a : Ambient n)
     (hqlo : 18 ≤ q) (hqhi : q ≤ 19)
@@ -220,6 +247,7 @@ private theorem wrapped_no_transverse {n q : ℕ} {H : Submodule F (Ambient n)}
       (productFiber (coordinates H).toAddEquiv Y w).card ≤ 40)
     (hcost : (∑ w, profileFour (productFiber (coordinates H).toAddEquiv X w).card) +
       (∑ w, profileFour (productFiber (coordinates H).toAddEquiv Y w).card) ≤ 4 * (q - 1))
+    (hsize : q = 18 → X.card = 63)
     (hlow : X.card - shiftCount X a < q) : a ∈ H := by
   let e := (coordinates H).toAddEquiv
   let d := (e a).2
@@ -248,17 +276,7 @@ private theorem wrapped_no_transverse {n q : ℕ} {H : Submodule F (Ambient n)}
     rw [← hy]
     exact partitionCost_le_sum univ k (by decide) (fun w _ => (hcap w).2) (by omega)
   rcases (show q = 18 ∨ q = 19 by omega) with rfl | rfl
-  · have hxcost : partitionCost 40 X.card ≤ ∑ w, profileFour (z w) := by
-      rw [← hx]
-      exact partitionCost_le_sum univ z (by decide) (fun w _ => (hcap w).1) (by omega)
-    have hx63 : X.card = 63 := by
-      have h : ∀ y : Fin 3, 0 < y.val →
-          68 < partitionCost 40 (63 + y.val) + partitionCost 40 y.val := by decide +kernel
-      by_contra hne
-      have h' := h ⟨Y.card, by omega⟩ (by dsimp; omega)
-      dsimp only at h'
-      rw [show 63 + Y.card = X.card by omega] at h'
-      omega
+  · have hx63 := hsize rfl
     have hcost32 : partitionCost 32 X.card ≤ ∑ w, profileFour (z w) := by
       rw [← hx]
       exact partitionCost_le_sum univ z (by decide)
@@ -319,12 +337,15 @@ private theorem fiber_deficit_identity (l : Fin 54) (z : Fin 41) :
   revert l z
   decide +kernel
 
-private theorem horizontal_loss {n q : ℕ} {H : Submodule F (Ambient n)}
+private theorem horizontal_loss {n : ℕ} {H : Submodule F (Ambient n)}
     (L X : Finset (Ambient n)) (hH : Nat.card H = 81)
     (hL : ∀ a ∈ L, a ∈ H) (hlarge : 28 ≤ L.card)
-    (hqlo : 18 ≤ q) (hqhi : q ≤ 19) (hxlo : 62 ≤ X.card) (hxhi : X.card ≤ 67)
+    (hxlo : 62 ≤ X.card) (hxhi : X.card ≤ 67)
     (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40) :
-    q * (L.card - q) ≤ ∑ a ∈ L, (X.card - shiftCount X a) := by
+    TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27) +
+          (L.card - 27) * (∑ w, min (productFiber (coordinates H).toAddEquiv X w).card 27) ≤
+        ∑ a ∈ L, (X.card - shiftCount X a) ∧
+      183 + 31 * (L.card - 28) ≤ ∑ a ∈ L, (X.card - shiftCount X a) := by
   let e := (coordinates H).toAddEquiv
   let j : L ↪ H :=
     ⟨fun a => ⟨a.val, hL _ a.property⟩,
@@ -375,25 +396,41 @@ private theorem horizontal_loss {n q : ℕ} {H : Submodule F (Ambient n)}
     ← shiftTripleCount_liftProductShift e D X, hmap, hD] at hsum
   have hweighted := Nat.mul_le_mul_left (L.card - 27) h31
   have htotal := Twenty.sum_losses_eq L X
-  rcases (show q = 18 ∨ q = 19 by omega) with rfl | rfl <;> omega
+  refine ⟨?_, ?_⟩
+  · change _ + (L.card - 27) * (∑ w, m w) ≤ _
+    omega
+  · rw [show 183 + 31 * (L.card - 28) = 152 + (L.card - 27) * 31 by omega]
+    omega
 
-/-- At residue distances eighteen and nineteen, a low-loss shift fixes the
-rank-four majority rounding. In the wrapped branch the low shifts already
-supply the required loss, by the dominant edit sign alone. -/
+/-- At residue distances eighteen and nineteen, each low-loss shift stabilizes
+the rank-four majority rounding and its loss splits over the two edit signs.
+The wrapped branch forces horizontal shifts and gives a strict lower bound
+on the dominant sign's loss when there are at least 28 low shifts. -/
 theorem rankFour_low_shift_loss {n q : ℕ} (L B : Finset (Ambient n))
     (f : Fin 4 → Ambient n) (hf : LinearIndependent F f)
     (hqlo : 18 ≤ q) (hqhi : q ≤ 19)
-    (hq : q = min (B.card % 81) (81 - B.card % 81)) (hlarge : 28 ≤ L.card)
+    (hq : q = min (B.card % 81) (81 - B.card % 81))
     (hL : ∀ a ∈ L, B.card - shiftCount B a < q)
     (hbudget : (∑ i, (B.card - shiftCount B (f i))) ≤ 4 * (q - 1)) :
     let C := majorityRound (Submodule.span F (Set.range f)) B
     let X := B \ C
     let Y := C \ B
+    (∀ a ∈ L, (∀ x, a + x ∈ C ↔ x ∈ C) ∧
+      B.card - shiftCount B a = (X.card - shiftCount X a) + (Y.card - shiftCount Y a)) ∧
     (∑ a ∈ L, (B.card - shiftCount B a)) =
       (∑ a ∈ L, (X.card - shiftCount X a)) + (∑ a ∈ L, (Y.card - shiftCount Y a)) ∧
     X.card + Y.card ≤ 4 * (q - 1) ∧
     (max X.card Y.card = min X.card Y.card + q ∨
-      q * (L.card - q) ≤ ∑ a ∈ L, (B.card - shiftCount B a)) := by
+      max X.card Y.card = min X.card Y.card + (81 - q) ∧
+      (∀ a ∈ L, a ∈ Submodule.span F (Set.range f)) ∧
+      (q = 18 → max X.card Y.card = 63 ∧ min X.card Y.card = 0) ∧
+      (28 ≤ L.card → ∀ U : Finset (Ambient n), (U = X ∨ U = Y) →
+        U.card = max X.card Y.card →
+        let e := (coordinates (Submodule.span F (Set.range f))).toAddEquiv
+        let loss := ∑ a ∈ L, (U.card - shiftCount U a)
+        TwentyFourToTwentySeven.deficit 27 (U.card : ZMod 27) +
+            (L.card - 27) * (∑ w, min (productFiber e U w).card 27) ≤ loss ∧
+          183 + 31 * (L.card - 28) ≤ loss ∧ q * (L.card - q) < loss)) := by
   intro C X Y
   let H := Submodule.span F (Set.range f)
   obtain ⟨hH, hC, herror⟩ := rankFour_majority_rounding_le_basis_loss B f hf
@@ -406,16 +443,18 @@ theorem rankFour_low_shift_loss {n q : ℕ} (L B : Finset (Ambient n))
     have hc : (B ∆ C).card = X.card + Y.card := by
       rw [Finset.symmDiff_def, card_union_of_disjoint disjoint_sdiff_sdiff]
     omega
+  have hstable (a : Ambient n) (ha : a ∈ L) : ∀ x, a + x ∈ C ↔ x ∈ C :=
+    low_stabilizes_majority B f a hqhi hH herr72 (hL a ha)
   have hsplit (a : Ambient n) (ha : a ∈ L) :
       B.card - shiftCount B a =
         (X.card - shiftCount X a) + (Y.card - shiftCount Y a) :=
     Rounding.loss_eq_loss_sdiff_add_loss_sdiff B C a
-      (low_stabilizes_majority B f a hqhi hH herr72 (hL a ha))
+      (hstable a ha)
   have hsum : (∑ a ∈ L, (B.card - shiftCount B a)) =
       (∑ a ∈ L, (X.card - shiftCount X a)) + (∑ a ∈ L, (Y.card - shiftCount Y a)) := by
     rw [← sum_add_distrib]
     exact sum_congr rfl hsplit
-  refine ⟨hsum, he, ?_⟩
+  refine ⟨fun a ha => ⟨hstable a ha, hsplit a ha⟩, hsum, he, ?_⟩
   have hbalance : B.card + Y.card = C.card + X.card := by
     have h₁ := card_sdiff_add_card_inter B C
     have h₂ := card_sdiff_add_card_inter C B
@@ -429,10 +468,13 @@ theorem rankFour_low_shift_loss {n q : ℕ} (L B : Finset (Ambient n))
       max X.card Y.card = min X.card Y.card + (81 - q) := by omega
   rcases hbranch with h | h
   · exact Or.inl h
-  right
-  obtain ⟨hcap, hcost⟩ := rankFour_edit_fiber_profile B f hf
+  refine Or.inr ⟨h, ?_⟩
+  obtain ⟨hlocal, hcost⟩ := rankFour_edit_fiber_profile B f hf
   let e := (coordinates H).toAddEquiv
-  change (∀ w, (productFiber e X w).card ≤ 40 ∧ (productFiber e Y w).card ≤ 40) at hcap
+  have hcap (w) : (productFiber e X w).card ≤ 40 ∧ (productFiber e Y w).card ≤ 40 := by
+    have hc := (hlocal w).2.1
+    change (productFiber e X w).card + (productFiber e Y w).card ≤ 40 at hc
+    omega
   change (∑ w, profileFour (productFiber e X w).card) +
     (∑ w, profileFour (productFiber e Y w).card) ≤ _ at hcost
   have hdom (U V : Finset (Ambient n)) (hw : U.card = V.card + (81 - q))
@@ -441,23 +483,40 @@ theorem rankFour_low_shift_loss {n q : ℕ} (L B : Finset (Ambient n))
       (hcost : (∑ w, profileFour (productFiber e U w).card) +
         (∑ w, profileFour (productFiber e V w).card) ≤ 4 * (q - 1))
       (hlow : ∀ a ∈ L, U.card - shiftCount U a < q) :
-      q * (L.card - q) ≤ ∑ a ∈ L, (U.card - shiftCount U a) := by
+      (∀ a ∈ L, a ∈ H) ∧ (q = 18 → U.card = 63 ∧ V.card = 0) ∧
+      (28 ≤ L.card →
+        let loss := ∑ a ∈ L, (U.card - shiftCount U a)
+        TwentyFourToTwentySeven.deficit 27 (U.card : ZMod 27) +
+            (L.card - 27) * (∑ w, min (productFiber e U w).card 27) ≤ loss ∧
+          183 + 31 * (L.card - 28) ≤ loss ∧ q * (L.card - q) < loss) := by
+    have hsize (h18 : q = 18) : U.card = 63 ∧ V.card = 0 := by
+      rw [h18] at hw he
+      exact wrapped_eighteen_sizes U V hw he hcap (by simpa only [h18] using hcost)
     have hhorizontal : ∀ a ∈ L, a ∈ H := fun a ha =>
-      wrapped_no_transverse U V a hqlo hqhi hw he hcap hcost (hlow a ha)
-    exact horizontal_loss L U hH hhorizontal hlarge hqlo hqhi (by omega) (by omega)
-      (fun w => (hcap w).1)
-  rw [hsum]
+      wrapped_no_transverse U V a hqlo hqhi hw he hcap hcost
+        (fun h => (hsize h).1) (hlow a ha)
+    refine ⟨hhorizontal, hsize, fun hlarge => ?_⟩
+    obtain ⟨hdef, hlinear⟩ := horizontal_loss L U hH hhorizontal hlarge
+      (by omega) (by omega) (fun w => (hcap w).1)
+    refine ⟨hdef, hlinear, ?_⟩
+    rcases (show q = 18 ∨ q = 19 by omega) with rfl | rfl <;> omega
   by_cases hXY : Y.card ≤ X.card
-  · rw [max_eq_left hXY, min_eq_right hXY] at h
-    have hb := hdom X Y h he hcap (hcost.trans hbudget)
+  · rw [max_eq_left hXY, min_eq_right hXY] at h ⊢
+    obtain ⟨hhorizontal, hsize, hbound⟩ := hdom X Y h he hcap (hcost.trans hbudget)
       (fun a ha => by have h₁ := hsplit a ha; have h₂ := hL a ha; omega)
-    omega
+    refine ⟨hhorizontal, hsize, ?_⟩
+    rintro hlarge U (rfl | rfl) hcard
+    · exact hbound hlarge
+    · omega
   · have hYX : X.card ≤ Y.card := by omega
-    rw [max_eq_right hYX, min_eq_left hYX] at h
+    rw [max_eq_right hYX, min_eq_left hYX] at h ⊢
     have hc : _ ≤ 4 * (q - 1) := hcost.trans hbudget
     rw [add_comm] at hc
-    have hb := hdom Y X h (by omega) (fun w => (hcap w).symm) hc
+    obtain ⟨hhorizontal, hsize, hbound⟩ := hdom Y X h (by omega) (fun w => (hcap w).symm) hc
       (fun a ha => by have h₁ := hsplit a ha; have h₂ := hL a ha; omega)
-    omega
+    refine ⟨hhorizontal, hsize, ?_⟩
+    rintro hlarge U (rfl | rfl) hcard
+    · omega
+    · exact hbound hlarge
 
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues

@@ -30,7 +30,7 @@ internal sealed class JohnsonRaviTwentyFourToTwentySevenFiberOccupancyDocument :
                 + "The signed difference between deletions and insertions is congruent to r modulo 81 because the rounded size is divisible by 81. Its magnitude could be 81−q only for q=17 with (x,y)=(64,0), which costs 65 against the budget of 64. With magnitude q, the congruence fixes the sign. "
                 + "The two arithmetic budget inequalities hold exactly for y=0,…,14 at q=16 and y∈{0,…,16,18} at q=17, with x=y+q. At q=17, the pair (34,17) costs 65. These ranges describe the arithmetic constraints on geometric edits."),
             Claim("rankFour_edit_fiber_profile", "Separate local profiles for the two signs of majority edits",
-                "On a coset of the rank-four span, the nonempty edit sign has size equal to the minority occupancy, at most 40. Its coordinate basis loss bounds the profile evaluated at that size. The unused sign contributes profile value zero. Sum over the fibers to retain the full profile cost of both signs."))));
+                "Given B and four linearly independent directions, round each coset of their span to its majority. In each fiber with minority occupancy m, the deletion and insertion sizes are (m,0) or (0,m), and their sum is at most 40. The sum of the two local profile values is at most the original fiber’s total loss along the four basis directions. Summing gives the aggregate profile bound by the total basis loss of B. The wrapped-case proof in rankFour_low_shift_loss uses the fiber cap and the aggregate profile bound."))));
 
     private static DocumentBlock.Describe Claim(string declaration, string title, string proof) =>
         Describe.Lean(

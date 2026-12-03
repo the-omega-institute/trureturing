@@ -484,7 +484,7 @@ def auditPublishedSixteenToSeventeen : LeanInformationAudit.Contract.Registratio
 
 def arenaNaturalEighteenToNineteen : Arena where
   signature := signature
-  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → s < 3 ^ (n - 1) → t < 3 ^ n →
+  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → 4 ≤ n → t ≤ 3 ^ n →
       18 ≤ min (t % 81) (81 - t % 81) → min (t % 81) (81 - t % 81) ≤ 19 →
     IsGreatest
       {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
@@ -493,9 +493,9 @@ def arenaNaturalEighteenToNineteen : Arena where
 
 private theorem emptyB_fails_NaturalEighteenToNineteen : ¬ arenaNaturalEighteenToNineteen.Law emptyB := by
   intro h
-  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 5) (s := 28) (t := 18)
+  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 4) (s := 28) (t := 18)
     (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).1
-  change ((A ×ˢ ((∅ : Finset (Fin 5 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card = 324 at hcount
+  change ((A ×ˢ ((∅ : Finset (Fin 4 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card = 324 at hcount
   simp at hcount
 
 def familyNaturalEighteenToNineteen : Registration arenaNaturalEighteenToNineteen (type_of% (@greatest_ordered_triple_count_eighteen_to_nineteen)) where
@@ -542,8 +542,9 @@ def auditNaturalEighteenToNineteen : LeanInformationAudit.Contract.Registration.
 
 def arenaPublishedEighteenToNineteen : Arena where
   signature := signature
-  Law R := ∀ {n s t m r : ℕ}, 28 ≤ s → s ≤ 81 → s < 3 ^ n / 3 → t < 3 ^ n →
-      t = m * 81 + r → 18 ≤ min r (81 - r) → min r (81 - r) ≤ 19 →
+  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → 4 ≤ n → t ≤ 3 ^ n →
+      18 ≤ min (t % 81) (81 - t % 81) → min (t % 81) (81 - t % 81) ≤ 19 →
+    let r := t % 81
     IsGreatest
       {k : ℤ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
         (((A ×ˢ R.readout () n B).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = k}
@@ -552,9 +553,9 @@ def arenaPublishedEighteenToNineteen : Arena where
 
 private theorem emptyB_fails_PublishedEighteenToNineteen : ¬ arenaPublishedEighteenToNineteen.Law emptyB := by
   intro h
-  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 5) (s := 28) (t := 18) (m := 0) (r := 18)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).1
-  change (((A ×ˢ ((∅ : Finset (Fin 5 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = 324 at hcount
+  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 4) (s := 28) (t := 18)
+    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)).1
+  change (((A ×ˢ ((∅ : Finset (Fin 4 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = 324 at hcount
   simp at hcount
 
 def familyPublishedEighteenToNineteen : Registration arenaPublishedEighteenToNineteen (type_of% (@problem_7_1_eighteen_to_nineteen)) where
@@ -589,9 +590,9 @@ def auditPublishedEighteenToNineteen : LeanInformationAudit.Contract.Registratio
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "fn", "arg", "arg", "body", "arg", "body",
+        "body", "fn", "arg", "arg", "body", "arg", "body",
         "arg", "body", "arg", "arg", "fn", "arg", "arg", "arg", "arg", "arg"]
-      stateBinder := 14
+      stateBinder := 12
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

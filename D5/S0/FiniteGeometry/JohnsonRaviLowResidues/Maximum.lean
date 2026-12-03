@@ -559,7 +559,7 @@ private theorem loss_of_many_low_eighteen_to_nineteen {n q : ℕ} (A B : Finset 
   let C := majorityRound (Submodule.span F (Set.range f)) B
   let X := B \ C
   let Y := C \ B
-  obtain ⟨hdecomp, he, hdifference⟩ := rankFour_low_shift_loss L B f hf hlo hhi hq hlarge
+  obtain ⟨_, hdecomp, he, hdifference⟩ := rankFour_low_shift_loss L B f hf hlo hhi hq
     (fun _ ha => (mem_filter.mp ha).2) hbudget
   have hlow : q * (L.card - q) ≤ ∑ a ∈ L, (B.card - shiftCount B a) := by
     rcases hdifference with hxy | hwrapped
@@ -591,7 +591,16 @@ private theorem loss_of_many_low_eighteen_to_nineteen {n q : ℕ} (A B : Finset 
       change _ = (∑ a ∈ L, (X.card - shiftCount X a)) +
         (∑ a ∈ L, (Y.card - shiftCount Y a)) at hdecomp
       omega
-    · exact hwrapped
+    · change _ = (∑ a ∈ L, (X.card - shiftCount X a)) +
+        (∑ a ∈ L, (Y.card - shiftCount Y a)) at hdecomp
+      by_cases hXY : Y.card ≤ X.card
+      · have hstrict := (hwrapped.2.2.2 hlarge X (Or.inl rfl) (max_eq_left hXY).symm).2.2
+        change _ < ∑ a ∈ L, (X.card - shiftCount X a) at hstrict
+        omega
+      · have hYX : X.card ≤ Y.card := by omega
+        have hstrict := (hwrapped.2.2.2 hlarge Y (Or.inr rfl) (max_eq_right hYX).symm).2.2
+        change _ < ∑ a ∈ L, (Y.card - shiftCount Y a) at hstrict
+        omega
   have hLA : L ⊆ A := filter_subset _ _
   have hrest : (A.card - L.card) * q ≤ ∑ a ∈ A \ L, (B.card - shiftCount B a) := by
     calc
@@ -887,47 +896,46 @@ theorem problem_7_1_sixteen_to_seventeen {n s t m r : ℕ}
 /-- The greatest count of ordered triples satisfying the additive relation
 for residue distances eighteen and nineteen modulo 81. -/
 theorem greatest_ordered_triple_count_eighteen_to_nineteen {n s t : ℕ}
-    (hs : 28 ≤ s) (hs' : s ≤ 81) (hsmall : s < 3 ^ (n - 1))
-    (ht : t < 3 ^ n)
+    (hs : 28 ≤ s) (hs' : s ≤ 81) (hn : 4 ≤ n)
+    (ht : t ≤ 3 ^ n)
     (hlo : 18 ≤ min (t % 81) (81 - t % 81))
     (hhi : min (t % 81) (81 - t % 81) ≤ 19) :
     IsGreatest
       {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
         ((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card = k}
       (s * t - min (t % 81) (81 - t % 81) * (s - min (t % 81) (81 - t % 81))) := by
-  have hn : 4 ≤ n := by
-    by_contra! h
-    have hpow := Nat.pow_le_pow_right (by decide : 0 < 3) (show n - 1 ≤ 3 by omega)
-    omega
+  have hgrid : 81 ∣ 3 ^ n := ⟨3 ^ (n - 4), by
+    change 3 ^ n = 3 ^ 4 * 3 ^ (n - 4)
+    rw [← pow_add, show 4 + (n - 4) = n by omega]⟩
+  have ht' : t < 3 ^ n := lt_of_le_of_ne ht (fun h => by
+    have hzero : t % 81 = 0 := Nat.mod_eq_zero_of_dvd (h.symm ▸ hgrid)
+    omega)
   constructor
-  · exact attainment hn hs hs' ht (by omega) rfl
+  · exact attainment hn hs hs' ht' (by omega) rfl
   · rintro k ⟨A, B, hA, hB, rfl⟩
     change shiftTripleCount A B ≤ _
     subst s
     subst t
     have he := endpoint27_add_loss_of_le_twentyseven (t := B.card) (by omega) rfl
     exact upper_of_many_low A B hs (by omega)
-      (fun S hS => loss_at_least_on_27_of_endpoint B S hn ht hS he)
+      (fun S hS => loss_at_least_on_27_of_endpoint B S hn ht' hS he)
       (loss_of_many_low_eighteen_to_nineteen A B hn hlo hhi rfl)
 
 /-- The signed expression in Problem 7.1 on the 81-point slice
 at residue distances eighteen and nineteen. -/
-theorem problem_7_1_eighteen_to_nineteen {n s t m r : ℕ}
-    (hs : 28 ≤ s) (hs' : s ≤ 81) (hsmall : s < 3 ^ n / 3)
-    (ht : t < 3 ^ n)
-    (htr : t = m * 81 + r)
-    (hlo : 18 ≤ min r (81 - r)) (hhi : min r (81 - r) ≤ 19) :
+theorem problem_7_1_eighteen_to_nineteen {n s t : ℕ}
+    (hs : 28 ≤ s) (hs' : s ≤ 81) (hn : 4 ≤ n) (ht : t ≤ 3 ^ n)
+    (hlo : 18 ≤ min (t % 81) (81 - t % 81))
+    (hhi : min (t % 81) (81 - t % 81) ≤ 19) :
+    let r := t % 81
     IsGreatest
       {k : ℤ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
         (((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = k}
       ((s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
         (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81))) := by
-  have hr81 : r < 81 := by omega
-  have hmod : t % 81 = r := by omega
-  have hmax := greatest_ordered_triple_count_eighteen_to_nineteen hs hs'
-    (lt_grid_div_three hsmall) ht (by rwa [hmod]) (by rwa [hmod])
-  rw [hmod] at hmax
-  rw [publishedInteger_eq_cast_of_le_twentyseven hs hmod rfl (by omega)]
+  intro r
+  have hmax := greatest_ordered_triple_count_eighteen_to_nineteen hs hs' hn ht hlo hhi
+  rw [publishedInteger_eq_cast_of_le_twentyseven hs (rfl : t % 81 = r) rfl (by omega)]
   constructor
   · obtain ⟨A, B, hA, hB, hcount⟩ := hmax.1
     exact ⟨A, B, hA, hB, congrArg (fun k : ℕ => (k : ℤ)) hcount⟩

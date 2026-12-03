@@ -20,21 +20,35 @@ open _root_.Reg.D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOcc
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open scoped BigOperators
 
+private noncomputable local instance submoduleFintype {n : ℕ}
+    (H : Submodule F (Ambient n)) : Fintype H := Fintype.ofFinite H
+
 def arena : Arena where
   signature := signature
   Law R := ∀ {n q : ℕ} (L B : Finset (Ambient n))
       (f : Fin 4 → Ambient n) (_hf : LinearIndependent F f),
-      18 ≤ q → q ≤ 19 → q = min (B.card % 81) (81 - B.card % 81) → 28 ≤ L.card →
+      18 ≤ q → q ≤ 19 → q = min (B.card % 81) (81 - B.card % 81) →
       (∀ a ∈ L, B.card - shiftCount B a < q) →
       (∑ i, (B.card - shiftCount B (f i))) ≤ 4 * (q - 1) →
     let C := R.readout () ⟨n, f⟩ B
     let X := B \ C
     let Y := C \ B
+    (∀ a ∈ L, (∀ x, a + x ∈ C ↔ x ∈ C) ∧
+      B.card - shiftCount B a = (X.card - shiftCount X a) + (Y.card - shiftCount Y a)) ∧
     (∑ a ∈ L, (B.card - shiftCount B a)) =
       (∑ a ∈ L, (X.card - shiftCount X a)) + (∑ a ∈ L, (Y.card - shiftCount Y a)) ∧
     X.card + Y.card ≤ 4 * (q - 1) ∧
     (max X.card Y.card = min X.card Y.card + q ∨
-      q * (L.card - q) ≤ ∑ a ∈ L, (B.card - shiftCount B a))
+      max X.card Y.card = min X.card Y.card + (81 - q) ∧
+      (∀ a ∈ L, a ∈ Submodule.span F (Set.range f)) ∧
+      (q = 18 → max X.card Y.card = 63 ∧ min X.card Y.card = 0) ∧
+      (28 ≤ L.card → ∀ U : Finset (Ambient n), (U = X ∨ U = Y) →
+        U.card = max X.card Y.card →
+        let e := (coordinates (Submodule.span F (Set.range f))).toAddEquiv
+        let loss := ∑ a ∈ L, (U.card - shiftCount U a)
+        deficit 27 (U.card : ZMod 27) +
+            (L.card - 27) * (∑ w, min (productFiber e U w).card 27) ≤ loss ∧
+          183 + 31 * (L.card - 28) ≤ loss ∧ q * (L.card - q) < loss))
 
 private def complemented : Realization signature :=
   realize signature (fun _ _ B => Bᶜ) (fun e => nomatch e)
@@ -55,12 +69,11 @@ private theorem complemented_fails : ¬ arena.Law complemented := by
   let f : Fin 4 → Ambient 4 := Pi.basisFun F (Fin 4)
   have hf : LinearIndependent F f := (Pi.basisFun F (Fin 4)).linearIndependent
   have hr : 18 = min (points.card % 81) (81 - points.card % 81) := by decide +kernel
-  have hL : 28 ≤ shifts.card := by decide +kernel
   have hbudget : (∑ i, (points.card - shiftCount points (f i))) ≤ 4 * (18 - 1) := by
     simp_rw [f, Pi.basisFun_apply]
     decide +kernel
-  have hc := (h shifts points f hf (by decide) (by decide) hr hL
-    (fun a ha => (Finset.mem_filter.mp ha).2) hbudget).2.1
+  have hc := (h shifts points f hf (by decide) (by decide) hr
+    (fun a ha => (Finset.mem_filter.mp ha).2) hbudget).2.2.1
   change (points \ pointsᶜ).card + (pointsᶜ \ points).card ≤ 68 at hc
   have hxy : points \ pointsᶜ = points := by ext a; simp
   have hyx : pointsᶜ \ points = pointsᶜ := by ext a; simp
@@ -105,7 +118,7 @@ def audit : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[0, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "value"]
+        "body", "body", "body", "value"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

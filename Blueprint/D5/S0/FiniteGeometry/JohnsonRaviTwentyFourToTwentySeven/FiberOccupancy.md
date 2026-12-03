@@ -98,7 +98,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOc
 
 *Commentary.*
 
-On a coset of the rank-four span, the nonempty edit sign has size equal to the minority occupancy, at most 40. Its coordinate basis loss bounds the profile evaluated at that size. The unused sign contributes profile value zero. Sum over the fibers to retain the full profile cost of both signs.
+Given B and four linearly independent directions, round each coset of their span to its majority. In each fiber with minority occupancy m, the deletion and insertion sizes are (m,0) or (0,m), and their sum is at most 40. The sum of the two local profile values is at most the original fiber’s total loss along the four basis directions. Summing gives the aggregate profile bound by the total basis loss of B. The wrapped-case proof in rankFour_low_shift_loss uses the fiber cap and the aggregate profile bound.
 
 ## References
 
