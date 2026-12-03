@@ -34,7 +34,8 @@ private theorem fiber_mem (B : Finset (P × W)) (w : W) (x : P) :
   mem_productFiber (AddEquiv.refl (P × W)) B w x
 
 omit [Fintype W] in
-private theorem across_le_loss (B : Finset (P × W)) (d : P × W) (w : W) :
+/-- The drop in occupancy between a fiber and its shifted fiber is bounded by directional loss. -/
+theorem across_le_loss (B : Finset (P × W)) (d : P × W) (w : W) :
     (fiber B w).card - (fiber B (d.2 + w)).card ≤ B.card - shiftCount B d := by
   classical
   let hits := (fiber B w).filter fun x => d.1 + x ∈ fiber B (d.2 + w)
