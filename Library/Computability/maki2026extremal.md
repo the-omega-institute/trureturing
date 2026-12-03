@@ -14,6 +14,8 @@ triage: anchor
 
 # Least subtraction sets with a prescribed P-position set
 
+## Verified locator
+
 DOI: 10.48550/arXiv.2612.03786
 
 Source: https://arxiv.org/abs/2612.03786v1
@@ -26,4 +28,4 @@ Conjecture 4.2 on page 8 states:
 >
 > (S − M ) ∩ W = {0}.
 
-The least element is with respect to inclusion. The example after Theorem 4.3 considers \(W=5\mathbb N_0+\{0,1\}\) and concludes under Conjecture 4.2 that no least set exists. This same \(W\) admits a least set \(\{2,3\}\), which refutes Conjecture 4.2. [Problem dossier](../../Problems/maki-2026-least-subtraction-set.md)
+The least element is with respect to inclusion. The example after Theorem 4.3 considers \(W=5\mathbb N_0+\{0,1\}\) and concludes under Conjecture 4.2 that no least set exists. This same \(W\) admits a least set \(\{2,3\}\), which refutes Conjecture 4.2. [Preregistration #39019](https://github.com/the-omega-institute/trureturing/issues/39019)
