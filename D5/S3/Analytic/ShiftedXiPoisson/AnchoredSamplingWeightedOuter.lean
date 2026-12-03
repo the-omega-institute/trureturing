@@ -483,19 +483,6 @@ private lemma reciprocal_rootSum_gap {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
   rw [hdiv, div_le_iff₀ (mul_pos h₁pos hrpos)]
   nlinarith only [hgap, hprod', hr₁]
 
-open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability (tripleAnchorFactor)
-
-private lemma anchorFactor_sq {s z : ℝ} (hz : 0 < z) (hsz : s*z ≤ 1) :
-    tripleAnchorFactor s z = (1 + Real.sqrt (1-s*z))^2 / (4*z^2) := by
-  have hsq := Real.sq_sqrt (show 0 ≤ 1-s*z by linarith)
-  have hex : (1 + Real.sqrt (1-s*z))^2 = 2+2*Real.sqrt (1-s*z)-s*z := by
-    nlinarith only [hsq]
-  rw [hex]
-  unfold tripleAnchorFactor
-    D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.triplePositiveFactor
-  field_simp [hz.ne']
-  ring
-
 private lemma anchorFactor_sub {a b z : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (ha₁ : a ≤ 1/2) (hb₁ : b ≤ 1/2) (hz : 0 < z) (hz₁ : z ≤ 1) :
     tripleAnchorFactor a z - tripleAnchorFactor b z =
@@ -525,8 +512,8 @@ private lemma anchorFactor_ge {a r : ℝ} (ha : 0 ≤ a) (ha₁ : a ≤ 1/2)
     tripleAnchorFactor a 1 ≤ tripleAnchorFactor a r := by
   have har : a*r ≤ a := by simpa using mul_le_mul_of_nonneg_left hr₁ ha
   have hroot : Real.sqrt (1-a*1) ≤ Real.sqrt (1-a*r) := Real.sqrt_le_sqrt (by linarith)
-  rw [anchorFactor_sq (by norm_num : (0 : ℝ) < 1) (by linarith),
-    anchorFactor_sq hr (by linarith)]
+  rw [tripleAnchorFactor_eq (by norm_num : (0 : ℝ) < 1) (by linarith),
+    tripleAnchorFactor_eq hr (by linarith)]
   apply div_le_div₀ (by positivity)
   · gcongr
   · positivity
@@ -575,7 +562,7 @@ private lemma halfScale_anchor_comparison {a b r : ℝ} (ha : 0 ≤ a) (hab : a 
     nlinarith only [hlarge, hloss, hr₁]
   have hF₁ : 0 < F a 1 := by
     change 0 < tripleAnchorFactor a 1
-    rw [anchorFactor_sq (by norm_num) (by linarith)]
+    rw [tripleAnchorFactor_eq (by norm_num) (by linarith)]
     have := Real.sqrt_nonneg (1-a*1)
     positivity
   have hF : r * F a 1 < F a r := by
