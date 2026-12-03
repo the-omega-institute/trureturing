@@ -46,3 +46,15 @@ $M$ free. The power-set question is Question 1 in both preprints.
 [ArXiv v1](https://arxiv.org/pdf/1802.05124v1#page=6) ·
 [ArXiv v2](https://arxiv.org/pdf/1802.05124v2#page=6) ·
 [Translate dossier](../../Problems/agama-2018-complete-translates.md)
+
+## Interval subset counts
+
+- Journal version of record, hosted by the Indian National Science Academy.
+  [Definition 3.1, p. 818](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=2) · [Conjecture 4.1, p. 823](https://insa.nic.in/writereaddata/UpLoadedFiles/IJPAM/Vol51_2020_3_ART04.pdf#page=7) · [DOI](https://doi.org/10.1007/s13226-020-0433-5)
+- Author preprint. [arXiv v2, Definition 3.1, p. 2](https://arxiv.org/pdf/1802.05124v2#page=2) · [arXiv v2, Conjecture 4.1, p. 6](https://arxiv.org/pdf/1802.05124v2#page=6)
+
+Definition 3.1 requires the product of the elements of a finite integer set
+to equal an integer multiple of their sum. Conjecture 4.1 takes the set
+$\{1,\ldots,N\}$ and proposes $C(N)=O(N\log N\log\log N)$ for the count
+$C(N)$ of all its complete subsets. The definition and conjecture have the same
+numbering and mathematical content in arXiv v2.
