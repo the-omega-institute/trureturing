@@ -1,9 +1,9 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { latestSeed, migrateSeed, selectSeed } from './legacy-seed.mjs';
 import { createReadStream } from 'node:fs';
-import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { appendFile, copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { performance } from 'node:perf_hooks';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -458,7 +458,7 @@ async function checkpointRequest(core, request, succeeded,
       const reset = /rate limit will reset in (\d+) seconds?/i.exec(detail);
       if (reset) retrySeconds = Number(reset[1]);
       else if (/rate limited|too many requests|\b429\b/i.test(detail)) retrySeconds ??= 2;
-      else if (/\b(?:502|503|504|ECONNRESET|ETIMEDOUT|EAI_AGAIN)\b/i.test(detail)) retrySeconds ??= 1;
+      else if (/The server is busy|\b(?:502|503|504|ECONNRESET|ETIMEDOUT|EAI_AGAIN)\b/i.test(detail)) retrySeconds ??= 1;
       failure = detail;
     };
     const capture = log => (message, ...args) => {
@@ -499,12 +499,16 @@ async function checkpointRequest(core, request, succeeded,
   }
 }
 
-async function restoreCheckpoint(cache, core, path, key, waitForPublication = false) {
+async function restoreCheckpoint(cache, core, path, key, waitForPublication = false, recoverCompiler = false) {
+  const prefix = key + '-retry-';
+  const restoreKeys = recoverCompiler ? [prefix] : [];
+  const matchesKey = candidate => candidate === key || (recoverCompiler && typeof candidate === 'string' &&
+    candidate.startsWith(prefix) && /^[0-9a-f]{16}$/.test(candidate.slice(prefix.length)));
   // A successful upload or competing reservation can take time to become readable.
   for (const ms of waitForPublication ? [0, 1000, 2000, 4000, 8000, 16000] : [0]) {
     if (ms) await delay(ms);
-    const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, []), result => result === key);
-    if (matched === key) return true;
+    const matched = await checkpointRequest(core, () => cache.restoreCache([path], key, restoreKeys), matchesKey);
+    if (matchesKey(matched)) return true;
     if (matched !== undefined) throw new Error('unexpected Actions cache key ' + matched);
   }
   return false;
@@ -582,7 +586,7 @@ async function compilerCheckpoint(kind, ...args) {
       process.exitCode = 4;
       return;
     }
-    const entry = matched.startsWith(address) && /^([0-9a-f]{64})-([1-9][0-9]*)$/.exec(matched.slice(address.length));
+    const entry = matched.startsWith(address) && /^([0-9a-f]{64})-([1-9][0-9]*)(?:-retry-[0-9a-f]{16})?$/.exec(matched.slice(address.length));
     if (!entry || !Number.isSafeInteger(Number(entry[2]))) throw new Error('unexpected compiler checkpoint address');
     await writeFile(output, JSON.stringify({ sha256: entry[1], bytes: Number(entry[2]) }));
     return;
@@ -594,7 +598,7 @@ async function compilerCheckpoint(kind, ...args) {
     const rows = [];
     for (const entry of await compilerEntries(prefix)) {
       if (entry.version !== version || !entry.key.startsWith(prefix)) continue;
-      const match = /^([0-9a-f]{64})-([0-9a-f]{64})-([1-9][0-9]*)$/.exec(entry.key.slice(prefix.length));
+      const match = /^([0-9a-f]{64})-([0-9a-f]{64})-([1-9][0-9]*)(?:-retry-[0-9a-f]{16})?$/.exec(entry.key.slice(prefix.length));
       if (!match || !Number.isSafeInteger(Number(match[3]))) continue;
       const [, id, sha256, bytes] = match;
       if (kind === 'catalog' && id !== sha256) continue;
@@ -627,13 +631,25 @@ async function compilerCheckpoint(kind, ...args) {
       await verify(path);
       if (await checkpointRequest(core, () => cache.saveCache([path], key), id => id > 0, { verifyReservation: true }) > 0) return;
       await rm(path, { force: true });
-      if (await restoreCheckpoint(cache, core, path, key, true)) {
+      if (await restoreCheckpoint(cache, core, path, key, true, true)) {
+        await verify(path);
+        return;
+      }
+      // A reservation can survive an interrupted upload. Keep the verified content
+      // address and give this upload its own reservation within that address.
+      const retryKey = key + '-retry-' + randomBytes(8).toString('hex');
+      await copyFile(file, path);
+      await verify(path);
+      console.log('Retrying compiler checkpoint under ' + retryKey);
+      await checkpointRequest(core, () => cache.saveCache([path], retryKey), id => id > 0, { verifyReservation: true });
+      await rm(path, { force: true });
+      if (await restoreCheckpoint(cache, core, path, retryKey, true)) {
         await verify(path);
         return;
       }
       throw new Error('Actions Cache did not publish compiler checkpoint ' + key);
     }
-    if (!await restoreCheckpoint(cache, core, path, key)) {
+    if (!await restoreCheckpoint(cache, core, path, key, false, true)) {
       process.exitCode = 4;
       throw new Error('Actions compiler checkpoint unavailable: ' + key);
     }
@@ -644,6 +660,51 @@ async function compilerCheckpoint(kind, ...args) {
     process.env.GITHUB_WORKSPACE = workspace;
     await rm(temporary, { recursive: true, force: true });
   }
+}
+
+// Select this runner's verified inputs from the parent dispatch. Shared prerequisite
+// rows occur once in the bundle even when many parallel jobs need the same module.
+async function matrixAssignment(env, planPath, receiptPath) {
+  const jobs = JSON.parse(env.COMPILER_ASSIGNMENT);
+  const id = Number(env.COMPILER_BATCH);
+  if (!Array.isArray(jobs) || !jobs.length || jobs.length > 256 ||
+      !jobs.every(job => job && Number.isSafeInteger(job.batch) && job.batch > 0 &&
+        ['units', 'shards'].includes(job.phase)) ||
+      String(id) !== env.COMPILER_BATCH || !env.COMPILER_BUNDLE || env.COMPILER_RECEIPTS || env.COMPILER_RECEIPT_DIGEST) {
+    throw new Error('invalid compiler matrix dispatch');
+  }
+  const ids = jobs.map(job => job.batch);
+  const job = jobs.find(entry => entry.batch === id);
+  if (new Set(ids).size !== ids.length || !job || job.phase !== env.COMPILER_BATCH_PHASE) {
+    throw new Error('invalid compiler matrix dispatch');
+  }
+  let data;
+  if (env.COMPILER_BUNDLE.startsWith('sha256:')) {
+    const bundlePath = join(env.RUNNER_TEMP, 'compiler-bundle.json');
+    await generationIndex(env.COMPILER_BUNDLE.slice(7), bundlePath);
+    data = await readFile(bundlePath);
+  } else {
+    data = gunzipSync(Buffer.from(env.COMPILER_BUNDLE, 'base64'), { maxOutputLength: 64 * 1024 * 1024 });
+  }
+  const { batches, receipts } = JSON.parse(data);
+  if (!batches || !receipts || typeof receipts !== 'object' || Array.isArray(receipts) ||
+      Object.keys(batches).length !== ids.length || !ids.every(n => Object.hasOwn(batches, n))) {
+    throw new Error('compiler bundle does not match dispatched batches');
+  }
+  const { phase, assignment, receipts: required } = batches[id];
+  if (!Array.isArray(required) || !required.every(key => typeof key === 'string' &&
+      /^[0-9a-f]{64}$/.test(key) && Object.hasOwn(receipts, key)) || new Set(required).size !== required.length) {
+    throw new Error('invalid matrix prerequisite receipts');
+  }
+  const plan = JSON.parse(await readFile(planPath));
+  if (phase !== job.phase || plan.source !== env.COMPILER_SOURCE || plan.kind !== 'compiler' ||
+      !Array.isArray(assignment) || !assignment.every(value => phase === 'units'
+        ? typeof value === 'string' && Object.hasOwn(plan.compiler_dag.units, value)
+        : Number.isSafeInteger(value) && value >= 0 && value < plan.lanes.length)) {
+    throw new Error('compiler matrix assignment differs from pinned plan');
+  }
+  await writeFile(receiptPath, JSON.stringify(Object.fromEntries(required.map(key => [key, receipts[key]]))));
+  return { phase, assignment };
 }
 
 async function runCompilerDispatch() {
@@ -659,8 +720,15 @@ async function runCompilerDispatch() {
     const controller = '.github/scripts/compiler-release-coordinator.py';
     if (operation === 'compiler-coordinate-prepare') {
       run(controller, '--prepare-only', '--plan', plan, '--directory', resume);
+      const producer = join(temp, 'compiler-producer');
+      if ((await readdir(temp)).includes('compiler-producer')) {
+        const destination = join(resume, 'compiler-producer');
+        await rename(producer, destination);
+        await writeFile(join(destination, 'parent-attempt'), env.GITHUB_RUN_ATTEMPT + '\n');
+      }
     } else {
       const args = ['--plan', join(resume, 'module-plan.json'), '--pending', join(resume, 'pending.json')];
+      if (env.COMPILER_DISPATCH_MATRICES === 'true') args.push('--matrix');
       for (const [name, flag] of [['COMPILER_MAX_ACTIVE', '--max-active'],
         ['COMPILER_UNITS_PER_BATCH', '--units-per-batch'], ['COMPILER_SHARDS_PER_BATCH', '--shards-per-batch']]) {
         if (env[name]) args.push(flag, env[name]);
@@ -673,9 +741,11 @@ async function runCompilerDispatch() {
       env.GITHUB_WORKFLOW_REF !== env.GITHUB_REPOSITORY + '/.github/workflows/ci-lean-generation-compile.yml@refs/heads/dev') {
     throw new Error('compiler assignment requires the protected child workflow');
   }
-  const phase = env.COMPILER_PHASE;
+  const receipts = join(temp, 'compiler-receipts.json');
+  const matrix = env.COMPILER_PHASE === 'matrix';
+  const { phase, assignment: assignments } = matrix ? await matrixAssignment(env, plan, receipts)
+    : { phase: env.COMPILER_PHASE, assignment: JSON.parse(env.COMPILER_ASSIGNMENT) };
   const units = phase === 'units';
-  const assignments = JSON.parse(env.COMPILER_ASSIGNMENT);
   if ((!units && phase !== 'shards') || !Array.isArray(assignments) || !assignments.length ||
       new Set(assignments).size !== assignments.length || !assignments.every(value => units
         ? typeof value === 'string' && /^[0-9a-f]{64}$/.test(value)
@@ -683,7 +753,6 @@ async function runCompilerDispatch() {
   const directory = join(temp, 'compiler-result');
   await mkdir(directory, { recursive: true });
   const result = join(directory, 'result.json');
-  const receipts = join(temp, 'compiler-receipts.json');
   if (env.COMPILER_RECEIPT_DIGEST && env.COMPILER_RECEIPTS) throw new Error('multiple compiler receipt inputs');
   if (env.COMPILER_RECEIPT_DIGEST) {
     await generationIndex(env.COMPILER_RECEIPT_DIGEST, receipts);
@@ -691,7 +760,7 @@ async function runCompilerDispatch() {
     // The verified parent supplies the prerequisite addresses already checked against its plan.
     const decoded = gunzipSync(Buffer.from(env.COMPILER_RECEIPTS, 'base64'), { maxOutputLength: 64 * 1024 * 1024 });
     await writeFile(receipts, decoded);
-  } else {
+  } else if (!matrix) {
     run(tool, 'compiler-receipts', '--plan', plan, '--output', receipts);
   }
   if (units) {
@@ -759,9 +828,35 @@ async function runModuleCache() {
     }
   }
   try {
-    execFileSync('python3', ['-B', tool, ...args], {
-      stdio: 'inherit', env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
+    const reportPromotion = operation === 'module-promote' && kind === 'compiler';
+    const output = execFileSync('python3', ['-B', tool, ...args], {
+      stdio: reportPromotion ? ['inherit', 'pipe', 'inherit'] : 'inherit',
+      env: { ...process.env, LEAN_MODULE_ACTIONS_CACHE: '1' },
     });
+    if (reportPromotion) {
+      process.stdout.write(output);
+      let result;
+      try {
+        result = JSON.parse(output.toString().trim().split('\n').at(-1));
+      } catch {
+        console.warn('No compiler promotion status was reported.');
+        return;
+      }
+      if (result?.version !== process.env.INPUT_VERSION || !['published', 'superseded'].includes(result.status)) {
+        console.warn('Unrecognized compiler promotion status.');
+        return;
+      }
+      const message = result.status === 'published' ? 'Compiler cache release published and verified (100%).'
+        : 'A newer compiler cache release superseded this version.';
+      console.log(message);
+      if (process.env.GITHUB_STEP_SUMMARY) {
+        try {
+          await appendFile(process.env.GITHUB_STEP_SUMMARY, message + '\n');
+        } catch (error) {
+          console.warn('Could not write the compiler cache job summary:', error.message);
+        }
+      }
+    }
   } catch (error) {
     if (operation !== 'restore-published' || error.status !== 3 || process.env.INPUT_VERSION) throw error;
     console.log('No published module cache yet. Continuing with the local Lean build.');

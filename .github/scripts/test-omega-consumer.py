@@ -17,7 +17,13 @@ spec.loader.exec_module(consumer)
 sys.path.insert(0, str(consumer.ROOT / "src/D5Checks"))
 
 from ci_contract import load, selection
-import ci_required
+
+
+def release_verifier():
+    pins = consumer.ROOT / "Meta/omegamath-verifier"
+    return ["mise", "-C", str(pins), "exec", "http:trureturing-omega-release",
+            "http:chrono-distribution", "--", "/usr/bin/env", "-C", str(consumer.ROOT),
+            "trureturing-omega-release"]
 
 
 class ConsumerTests(unittest.TestCase):
@@ -212,7 +218,8 @@ jobs:
 
     def test_package_pin_and_adapter_changes_select_all_consumer_roots(self):
         expected = ["D5.Direct", "D5.Independent", "D5.Inherited", "Reg.Observation", "Reg.Separate", "Trureturing"]
-        for paths in (None, ["lake-manifest.json"], ["src/D5Checks/portable.py"]):
+        for paths in (None, ["lake-manifest.json"], ["src/D5Checks/portable.py"],
+                      ["Meta/analysis-toolchain/mise.toml"]):
             self.assertEqual(consumer.select(self.graph, self.eligible, paths), expected)
 
     def test_pinned_module_changes_follow_all_three_backend_graphs(self):
@@ -321,6 +328,19 @@ jobs:
             scope, _, _ = consumer.discover(path)
             self.assertFalse(scope["verify_release"])
 
+    def assert_required(self, needs, hits, expected):
+        result = subprocess.run(
+            ["mise", "-C", "Meta/ci-selected-jobs", "exec", "http:chrono-ci", "--", "chrono-ci", "check-selected-jobs"],
+            cwd=consumer.ROOT,
+            env=os.environ | {
+                "MISE_ACTIVATE_AGGRESSIVE": "1",
+                "CHRONO_CI_NEEDS": json.dumps(needs),
+                "CHRONO_UNIT_SELECTION": json.dumps(hits),
+            },
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+        )
+        self.assertEqual(result.returncode, expected, result.stdout)
+
     def test_required_unit_accounts_for_release_and_dag_on_both_events(self):
         contract, _ = load(consumer.ROOT)
         cases = [(path,) for path in sorted(consumer.RELEASE_INPUTS | consumer.SHARED)]
@@ -337,11 +357,9 @@ jobs:
                              "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}}}
                     needs.update({name: {"result": "success" if hit else "skipped", "outputs": {"unit": name} if hit else {}}
                                   for name, hit in hits.items()})
-                    with patch.dict(os.environ, {"NEEDS": json.dumps(needs), "HITS": json.dumps(hits)}), patch("builtins.print"):
-                        self.assertEqual(ci_required.main(), 0)
+                    self.assert_required(needs, hits, 0)
                     needs["omega-consumer"]["result"] = "skipped"
-                    with patch.dict(os.environ, {"NEEDS": json.dumps(needs), "HITS": json.dumps(hits)}), patch("builtins.print"):
-                        self.assertEqual(ci_required.main(), 1)
+                    self.assert_required(needs, hits, 1)
 
     def test_required_rejects_failed_source_after_host_only_hit_is_refined_away(self):
         contract, _ = load(consumer.ROOT)
@@ -359,8 +377,7 @@ jobs:
                 for source_status, result, required in (("accepted", "success", 0), ("judge-failed", "failure", 1)):
                     needs["source"]["result"] = result
                     needs["source"]["outputs"]["source_status"] = source_status
-                    with patch.dict(os.environ, {"NEEDS": json.dumps(needs), "HITS": json.dumps(hits)}), patch("builtins.print"):
-                        self.assertEqual(ci_required.main(), required)
+                    self.assert_required(needs, hits, required)
 
     def test_release_only_paths_run_just_the_release_verifier(self):
         with tempfile.TemporaryDirectory() as temporary, \
@@ -383,13 +400,15 @@ jobs:
                     run.assert_not_called()
                     with patch.dict(os.environ, {"OMEGA_SCOPE_FILE": str(scope)}), patch.object(sys, "argv", ["omega-consumer.py"]):
                         consumer.main()
-                    run.assert_called_once_with(["python3", "-I", "-B", ".github/scripts/verify-omegamath-release.py"],
-                                                cwd=consumer.ROOT, check=True)
+                    run.assert_called_once_with(
+                        release_verifier(), cwd=consumer.ROOT, check=True,
+                        env=os.environ | {"OMEGA_SCOPE_FILE": str(scope), "MISE_ACTIVATE_AGGRESSIVE": "1"},
+                    )
                     load_adapter.assert_not_called()
 
     def test_release_and_backend_checks_run_in_order_and_propagate_release_failure(self):
         adapter = Mock()
-        verifier = ["python3", "-I", "-B", ".github/scripts/verify-omegamath-release.py"]
+        verifier = release_verifier()
         with tempfile.TemporaryDirectory() as temporary, \
              patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")) as load_adapter, \
              patch.object(consumer.subprocess, "run") as run:
@@ -404,11 +423,13 @@ jobs:
                 self.assertIs(error.exception, failure)
                 load_adapter.assert_not_called()
                 adapter.check.assert_not_called()
-                run.assert_called_once_with(verifier, cwd=consumer.ROOT, check=True)
+                run.assert_called_once_with(verifier, cwd=consumer.ROOT, check=True,
+                    env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"})
                 run.reset_mock()
                 run.side_effect = None
                 adapter.check.side_effect = lambda *args, **kwargs: run.assert_called_once_with(
-                    verifier, cwd=consumer.ROOT, check=True)
+                    verifier, cwd=consumer.ROOT, check=True,
+                    env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"})
                 consumer.main()
                 adapter.check.assert_called_once_with(names, "both", basis_roots=[], common_roots=(), discovered=None)
 

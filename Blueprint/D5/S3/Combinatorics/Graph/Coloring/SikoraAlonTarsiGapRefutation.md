@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiGapRefutation
 
 *Formalization.* `D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiGapRefutation.claim` (`✓ std3`).
 
-*Citation.* Witold Sikora (2026). *An Alon–Tarsi Analogue Of Ohba's Theorem*. URL: <https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2>.
+*Citation.* Witold Sikora (2026). *An Alon–Tarsi Analogue Of Ohba's Theorem*. URL: <https://arxiv.org/html/2611.37757v1>.
 
 *Commentary.*
 
@@ -32,7 +32,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiGapRefutation
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Witold Sikora (2026). *An Alon–Tarsi Analogue Of Ohba's Theorem*. URL: <https://arxiv.org/html/2611.37757v1#S9.Thmtheorem2>.
+*Acknowledgement.* Witold Sikora (2026). *An Alon–Tarsi Analogue Of Ohba's Theorem*. URL: <https://arxiv.org/html/2611.37757v1>.
 
 *Commentary.*
 

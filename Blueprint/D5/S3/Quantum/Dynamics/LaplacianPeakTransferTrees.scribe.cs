@@ -22,6 +22,12 @@ internal sealed class LaplacianPeakTransferTreesDocument : IScribeDocumentDefini
                 + "The conclusion includes the zero vector and does not require a graph Laplacian. "
                 + "It follows from the orthogonality of distinct eigenspaces of the symmetric Euclidean linear map defined by A.",
                 DescribeRole.Lemma, AssessedProvenance.FromRepo(Source)),
+            Node("spectral-projector", "specProj", "Hermitian eigenspace projectors", SpecProjFormula(),
+                "The projector sums the outer products of the real orthonormal eigenbasis vectors with eigenvalue theta.",
+                DescribeRole.Definition, AssessedProvenance.FromRepo(Source)),
+            Node("spectral-projector-action", "specProj_eigenvector", "Action on an eigenvector", SpecProjActionFormula(),
+                "On any vector with A w = mu w, the projector fixes w at theta = mu and gives zero at every other theta.",
+                DescribeRole.Lemma, AssessedProvenance.FromRepo(Source)),
             Node("idempotent", "lapIdempotent", "Laplacian spectral idempotents", IdempotentFormula(),
                 "Section 3, p. 5: \"E_r is the idempotent projection onto the θ_r-eigenspace.\" "
                 + "The source writes M as the sum of θ_r E_r over its distinct eigenvalues. Here M is G.lapMatrix over the reals. "
@@ -123,6 +129,36 @@ internal sealed class LaplacianPeakTransferTreesDocument : IScribeDocumentDefini
                     All("hA", Call(Dotted("Matrix", "IsHermitian"), a),
                         All("w", Seq(v, Sp, Rightarrow, Sp, Real()),
                             All("mu", Real(), new Formula.Logic(eigenvector, FormulaLogicOperator.Implies, conclusion))))))));
+    }
+
+    private static Formula WithHermitianMatrix(Formula body)
+    {
+        Formula v = F.Id("V"), a = F.Id("A");
+        return All("V", Named("Type"), Seq(OpenBracket, Call("Fintype", v), CloseBracket, Comma, Sp,
+            OpenBracket, Call("DecidableEq", v), CloseBracket, Comma, Sp,
+            All("A", Call("Matrix", v, v, Real()), All("hA", Call(Dotted("Matrix", "IsHermitian"), a), body))));
+    }
+
+    private static Formula SpecProjFormula()
+    {
+        Formula i = F.Id("i"), theta = F.Id("theta");
+        Formula index = Seq(i, Colon, Sp, F.Id("V"), Comma, Sp,
+            Call(Member("hA", "eigenvalues"), i), Sp, Eq, Sp, theta);
+        Formula e = Call(Dotted("WithLp", "ofLp"), Call(Member("hA", "eigenvectorBasis"), i));
+        return Disp(WithHermitianMatrix(All("theta", Real(),
+            Eqn(Call("specProj", F.Id("hA"), theta), SumOver(index, Call("vecMulVec", e, e))))));
+    }
+
+    private static Formula SpecProjActionFormula()
+    {
+        Formula w = F.Id("w"), mu = F.Id("mu"), theta = F.Id("theta");
+        Formula mul = Dotted("Matrix", "mulVec");
+        Formula eigen = Eqn(Call(mul, F.Id("A"), w), Call(Dotted("HSMul", "hSMul"), mu, w));
+        Formula projection = Call(mul, Call("specProj", F.Id("hA"), theta), w);
+        Formula readout = Call("ite", Eqn(theta, mu), w, D(0));
+        return Disp(WithHermitianMatrix(All("w", Seq(F.Id("V"), Sp, Rightarrow, Sp, Real()),
+            All("mu", Real(), All("theta", Real(),
+                new Formula.Logic(eigen, FormulaLogicOperator.Implies, Eqn(projection, readout)))))));
     }
 
     private static Formula IdempotentFormula()

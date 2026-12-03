@@ -38,3 +38,22 @@ conjectured value must have collision probability strictly
 between \(1/q\) and \((3q-1)/(q(q+1))\) in every Clifford
 translate of the computational basis.
 [Proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1147)
+
+## A sharp bound on a complex modulation subspace
+
+For every additive line \(H\subset\mathbb F_{p^2}\), take the
+complex span of the cubic state's modulations by characters
+annihilating \(H\). Every normalized state in this \(p\)-dimensional
+subspace satisfies the conjectured upper bound for the second
+stabilizer Rényi entropy when \(p\ge5\). Nonuniform probabilities
+on \(\mathbb F_{p^2}/H\) give a strict inequality.
+
+In the rectangle Parseval identity, one step in \(H\) cancels
+the phases of the arbitrary complex quotient factor. The
+orthogonal line for the cubic trace lets the other step
+supply a full character sum on the quotient. Depending on
+whether the two lines coincide, retaining these rectangles
+gives one of two sharp lower bounds for the raw Weyl fourth
+moment. The cubic state attains both bounds at uniform
+quotient probabilities.
+[Proof of the global subspace bound](https://github.com/the-omega-institute/trureturing-requests/issues/1147#issuecomment-7315236039)
