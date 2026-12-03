@@ -49,7 +49,7 @@ internal sealed class SchurComplementAssociativityDocument : IScribeDocumentDefi
                             + "balanced outward fluxes (1, -1), the physical entropy change "
                             + "is unbounded below even with a strictly positive frozen block.")),
                     Paragraph(Text(
-                        "Library/Entropy/rostampour2026geometricduality.md records the "
+                        "Library/Divergence/rostampour2026geometricduality.md records the "
                             + "constitutive hypotheses, the analytic proof and the distinction "
                             + "between the gradients of z and I.")))))));
 
