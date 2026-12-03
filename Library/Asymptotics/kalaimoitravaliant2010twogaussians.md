@@ -14,11 +14,17 @@ triage: anchor
 
 # Finite moment identification for two Gaussian mixtures
 
-## Source and exact scope
+## Verified locator
+
+DOI: https://doi.org/10.1145/1806689.1806765
+
+Author-hosted full version: https://people.csail.mit.edu/moitra/docs/2g-full.pdf
 
 The STOC paper occupies pages 553–562. In the author-hosted full version,
 Definition 1 and Theorem 4 occur on printed page 5, PDF page 6. The full PDF
 has SHA-256 `3511107f15e89021c47a1ffbdee2523c5527d7f8a9a2cfec3ec107d2a4056034`.
+
+## Exact scope
 
 Write each mixture as a sum of two Gaussian probability densities with positive
 weights summing to one. An epsilon-standard pair has all component variances

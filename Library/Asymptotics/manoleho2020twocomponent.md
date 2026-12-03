@@ -14,6 +14,15 @@ triage: anchor
 
 # The original asymmetric finite-sum system
 
+## Verified locator
+
+DOI: https://doi.org/10.48550/arXiv.2006.00704
+
+Versioned primary text: https://arxiv.org/html/2006.00704v1
+
+The source scope is arXiv:2006.00704v1, Section 2.1, equation (2.2),
+Proposition 2.2 and Appendix B.2, equations (B.18)–(B.20).
+
 ## Source scope
 
 Section 2.1 fixes a known weight p in (0,1/2), puts q=1-p and c=p/q,
