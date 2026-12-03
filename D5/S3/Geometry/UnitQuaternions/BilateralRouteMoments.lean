@@ -14,7 +14,7 @@ noncomputable section
 namespace D5.S3.Geometry.UnitQuaternions.BilateralRouteMoments
 
 open HurwitzEndpointMoment (Address unit sign)
-open HurwitzAxisCovariance (avg)
+open HurwitzAxisCovariance (avg avg_const avg_scale)
 open QuaternionQuarticFrame (coord)
 open scoped Quaternion
 
@@ -25,15 +25,6 @@ def observed (d : ℍ[ℝ]) (l r : Address) (i : Fin 4) : ℝ :=
 /-- Independent uniform left and right addresses. -/
 def gateMean (f : Address → Address → ℝ) : ℝ :=
   avg (fun r => avg (fun l => f l r))
-
-private theorem avg_const (c : ℝ) : avg (fun _ => c) = c := by
-  simp [avg]
-  ring
-
-private theorem avg_div (f : Address → ℝ) (c : ℝ) :
-    avg (fun a => f a / c) = avg f / c := by
-  simp [avg]
-  ring
 
 private theorem unit_normSq (r : Address) : Quaternion.normSq (unit r) = 1 := by
   obtain ⟨i,j,k⟩ := r
@@ -68,9 +59,11 @@ private theorem gate_moments (d : ℍ[ℝ]) (i j : Fin 4) :
     gateMean (fun l r => observed d l r i) = coord d i / 4 ∧
     gateMean (fun l r => observed d l r i * observed d l r j) =
       (if i = j then Quaternion.normSq d / 4 else 0) := by
+  have scaled (f : Address → ℝ) : avg (fun r => f r / 2) = avg f / 2 := by
+    simpa only [div_eq_mul_inv,mul_comm] using avg_scale (2:ℝ)⁻¹ f
   unfold gateMean
   simp only [(fixed_right_moments _ _ _ j).1, (fixed_right_moments _ _ _ _).2,
-    avg_const, avg_div, right_first]
+    avg_const, scaled, right_first]
   constructor
   · ring
   · trivial
