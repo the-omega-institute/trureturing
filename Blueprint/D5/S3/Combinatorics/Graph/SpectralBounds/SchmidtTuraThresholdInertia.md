@@ -66,6 +66,10 @@ $$\forall (a : \mathbb{N}), \forall (b : \mathbb{N}), \forall (c : \mathbb{N}), 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia.two_positive_iff_listed` (`✓ std3`). ∎
 
+*Resolves.* `Problems/schmidt-tura-threshold-distance-inertia` (proved) by `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia.two_positive_iff_listed`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"schmidt-tura-threshold-distance-inertia","declaration_gid":"D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraThresholdInertia.two_positive_iff_listed","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Dionatan R. Schmidt and Fernando C. Tura (2026). *The inertia of the distance matrix of threshold graphs*. DOI: [10.48550/arXiv.2612.02794](https://doi.org/10.48550/arXiv.2612.02794). URL: <https://arxiv.org/abs/2612.02794v1>.

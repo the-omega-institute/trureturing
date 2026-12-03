@@ -49,7 +49,10 @@ internal sealed class SchmidtTuraThresholdInertiaDocument : IScribeDocumentDefin
                         + "the form is nonpositive. Every two-dimensional plane meets that hyperplane in a nonzero vector. "
                         + "At each listed pattern, the proof exhibits a plane on which the form is strictly positive "
                         + "away from zero. The cellwise constant lift realizes the reduced form in the distance quadratic form."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("schmidt-tura-threshold-distance-inertia"),
+                    ResolutionKind.Proved))), []));
 
     private static DocumentBlock Definition(string id, string title, string name, string prose) =>
         Describe.Lean(DescribeId.Create("threshold-" + id), DeclarationHandle.Create(Prefix + name),
