@@ -8,7 +8,7 @@ internal sealed class BubboloniCaceresNeighbourhoodUpsetsDocument : IScribeDocum
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/BubboloniCaceresNeighbourhoodUpsets.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/bubbolonicaceres2026neighbourhood");
+        LibraryNoteRef.Create("D5/L/Convexity/bubbolonicaceres2026neighbourhood");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Let V be any finite nonempty vertex set and G any simple undirected graph on V. Closed neighbourhoods include their centre. No connectivity, absence of universal vertices, or distinction of equal neighbourhoods is assumed.",
