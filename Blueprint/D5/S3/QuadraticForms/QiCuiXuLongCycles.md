@@ -380,7 +380,7 @@ Lean statement: `D5/S3/QuadraticForms/QiCuiXuLongCycles.claim`
 
 Section 9, Open Problem 2 asks, “Could longer cycles also be allowed while preserving irreducibility?” Here irreducibility means that the minimum number of squares of real bilinear forms equals the number of displayed one-edges and two-edges.
 
-The quantified statement asks for every natural k at least three for a configuration with m rows and n columns, where m is at least n and n is at least two. The one-edge set is nonempty. Simplicity holds and W1, W2′ and W3 are avoided. There are no complementary two-edges, and k distinct nondegenerate two-edges form a directed cycle. The associated form is irreducible.
+The Lean statement strengthens the existence question by asking for every natural k at least three for a configuration with m rows and n columns, where m is at least n and n is at least two. The one-edge set is nonempty. Simplicity holds and W1, W2′ and W3 are avoided. There are no complementary two-edges, and k distinct nondegenerate two-edges form a directed cycle. The associated form is irreducible.
 
 An arc requires both opposite cells of its source to be occupied and at least one to be a half of the target. W3 uses the journal’s cross-cells between the row vertices of either edge and the column vertices of the other.
 
@@ -389,6 +389,10 @@ An arc requires both opposite cells of its source to be occupied and at least on
 Lean statement: `D5/S3/QuadraticForms/QiCuiXuLongCycles.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/QiCuiXuLongCycles.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/qi-cui-xu-2026-open-problem-2` (proved) by `D5/S3/QuadraticForms/QiCuiXuLongCycles.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"qi-cui-xu-2026-open-problem-2","declaration_gid":"D5/S3/QuadraticForms/QiCuiXuLongCycles.result","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 
@@ -414,13 +418,13 @@ Lean statement: `D5/S3/QuadraticForms/QiCuiXuLongCycles.cyclic_violates_W2`
 
 *Commentary.*
 
-For each k at least three, every two-edge of the explicit configuration lies in a singleton contraction block. The successor arcs give a directed cycle through k distinct blocks, so the acyclicity requirement W2 fails.
+For k at least three, every two-edge lies in a singleton contraction block and the successors give a directed cycle through k distinct blocks. There are no eligible blocks for k equal to zero or one. At k equal to two the complementary edges form one block. Thus W2 fails exactly when k is at least three.
 
-**Theorem 1.30 (The limited condition in two columns).**
+**Theorem 1.30 (Row occupancy at the C4-free maximum).**
 
-Lean statement: `D5/S3/QuadraticForms/QiCuiXuLongCycles.two_columns_no_nondegenerate_of_limited`
+Lean statement: `D5/S3/QuadraticForms/QiCuiXuLongCycles.limited_row_nonempty`
 
-*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/QiCuiXuLongCycles.two_columns_no_nondegenerate_of_limited` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/QiCuiXuLongCycles.limited_row_nonempty` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -428,9 +432,23 @@ Lean statement: `D5/S3/QuadraticForms/QiCuiXuLongCycles.two_columns_no_nondegene
 
 *Commentary.*
 
-For any number of rows and two columns, if the one-edge set has maximum cardinality among C4-free sets, simplicity and avoidance of W2′ imply that every selected two-edge is degenerate.
+A maximum C4-free one-edge set in two columns meets every row. Adding a cell to an empty row preserves C4-freeness and would increase the edge count.
 
-A maximum one-edge set meets every row, because adding one cell to an empty row cannot create a C4. Simplicity excludes the halves of any nondegenerate two-edge from the one-edge set. In two columns the row incidences must therefore occupy both opposite cells, which triggers W2′.
+**Theorem 1.31 (The limited condition in two columns).**
+
+Lean statement: `D5/S3/QuadraticForms/QiCuiXuLongCycles.two_columns_W2prime_iff_same_column`
+
+*Proof.* Machine-checked in Lean as `D5/S3/QuadraticForms/QiCuiXuLongCycles.two_columns_W2prime_iff_same_column` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Liqun Qi, Chunfeng Cui and Yi Xu (2026). *A Weak Condition for Limited Augmented Zarankiewicz Numbers*. DOI: [10.3390/math14173052](https://doi.org/10.3390/math14173052). URL: <https://arxiv.org/abs/2607.07071v4>.
+
+*Commentary.*
+
+In two columns, assume half-disjointness from the one-edge set and one-edge incidences in both endpoint rows of every edge spanning both columns. Then W2′ is avoided exactly when every selected two-edge stays in one column.
+
+A two-edge using both columns must use distinct rows to leave a one-edge in each row. Those incidences fill both opposite cells and trigger W2′. If every two-edge stays in one column, there is no nondegenerate edge to trigger W2′.
 
 A limited witness preserving W2′ with a dependency cycle requires at least three columns. The cyclic family above addresses the existence question for general augmented graphs.
 
@@ -457,6 +475,7 @@ A limited witness preserving W2′ with a dependency cycle requires at least thr
 - Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.hasSOS`
 - Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.irreducible`
 - Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.limited`
+- Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.limited_row_nonempty`
 - Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.next`
 - Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.nondegenerate`
 - Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.occupied`
@@ -464,5 +483,5 @@ A limited witness preserving W2′ with a dependency cycle requires at least thr
 - Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.oppositeBetween`
 - Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.result`
 - Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.simplicity`
-- Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.two_columns_no_nondegenerate_of_limited`
+- Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.two_columns_W2prime_iff_same_column`
 - Truth anchor: `D5/S3/QuadraticForms/QiCuiXuLongCycles.vertexDisjoint`

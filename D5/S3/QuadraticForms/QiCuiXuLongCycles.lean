@@ -13,6 +13,7 @@ import Mathlib.Data.Fintype.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.LinearAlgebra.BilinearMap
 import Mathlib.LinearAlgebra.Pi
+import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -63,7 +64,7 @@ def dependency {m n : ℕ} (G : Configuration m n) (e f : TwoEdge m n) : Prop :=
 
 /-- Successor around a k-cycle. Fin's modular arithmetic includes wraparound. -/
 def next {k : ℕ} (i : Fin k) : Fin k :=
-  ⟨(i.val + 1) % k, Nat.mod_lt _ (Nat.zero_lt_of_lt i.isLt)⟩
+  finRotate k i
 
 def hasDependencyCycle {m n : ℕ} (G : Configuration m n) (k : ℕ) : Prop :=
   2 ≤ k ∧ ∃ e : Fin k → TwoEdge m n, Function.Injective e ∧
@@ -132,43 +133,21 @@ def claim : Prop :=
       (∀ e ∈ G.two, ∀ f ∈ G.two, ¬ complementary e f) ∧
       hasDependencyCycle G k ∧ irreducible G
 
-private theorem next_value {k : ℕ} (i : Fin k) :
-    (next i).val = if i.val + 1 < k then i.val + 1 else 0 := by
-  unfold next
-  split
-  · exact Nat.mod_eq_of_lt (by assumption)
-  · have h : i.val + 1 = k := by have := i.isLt; omega
-    simp [h]
-
-private theorem next_injective {k : ℕ} : Function.Injective (@next k) := by
-  intro i j heq
-  have hi := i.isLt
-  have hj := j.isLt
-  have h := congrArg Fin.val heq
-  rw [next_value, next_value] at h
-  split at h <;> split at h <;> exact Fin.ext (by omega)
-
-private theorem next_ne {k : ℕ} (hk : 3 ≤ k) (i : Fin k) : next i ≠ i := by
-  intro heq
-  have hi := i.isLt
-  have h := congrArg Fin.val heq
-  rw [next_value] at h
-  split at h <;> omega
+private theorem next_ne {k : ℕ} (hk : 2 ≤ k) (i : Fin k) : next i ≠ i := by
+  apply Equiv.Perm.mem_support.mp
+  rw [support_finRotate_of_le hk]
+  exact Finset.mem_univ i
 
 private theorem next_next_ne {k : ℕ} (hk : 3 ≤ k) (i : Fin k) :
     next (next i) ≠ i := by
-  intro heq
-  have hi := i.isLt
-  have h := congrArg Fin.val heq
-  rw [next_value, next_value] at h
-  by_cases ht : i.val + 1 < k
-  · rw [ite_eq_left ht] at h
-    split at h <;> omega
-  · rw [ite_eq_right ht, ite_eq_left (show 0 + 1 < k by omega)] at h
-    omega
-
-private theorem next_surjective {k : ℕ} : Function.Surjective (@next k) :=
-  Finite.surjective_of_injective next_injective
+  intro h
+  have hk₂ : 2 ≤ k := by omega
+  have hc := isCycle_finRotate_of_le hk₂
+  have hpow : finRotate k ^ 2 = 1 :=
+    (hc.pow_eq_one_iff' (next_ne hk₂ i)).2 (by simpa [pow_two, Equiv.Perm.mul_apply, next] using h)
+  have hdvd := orderOf_dvd_iff_pow_eq_one.mpr hpow
+  rw [hc.orderOf, support_finRotate_of_le hk₂, Finset.card_univ, Fintype.card_fin] at hdvd
+  exact (by omega : ¬ k ≤ 2) (Nat.le_of_dvd (by decide) hdvd)
 
 private def edge {k : ℕ} (i : Fin k) : TwoEdge (k + 1) 2 :=
   ((i.castSucc, 0), ((next i).castSucc, 1))
@@ -193,7 +172,7 @@ private theorem edge_mem_two {k : ℕ} (i : Fin k) :
 private theorem edge_nondegenerate {k : ℕ} (hk : 3 ≤ k) (i : Fin k) :
     nondegenerate (edge i) := by
   refine ⟨?_, (by decide : (0 : Fin 2) ≠ 1)⟩
-  exact fun h => next_ne hk i (Fin.castSucc_injective _ h.symm)
+  exact fun h => next_ne (by omega : 2 ≤ k) i (Fin.castSucc_injective _ h.symm)
 
 private theorem cyclic_simplicity {k : ℕ} (hk : 3 ≤ k) : simplicity (cyclic k) := by
   constructor
@@ -210,7 +189,7 @@ private theorem cyclic_simplicity {k : ℕ} (hk : 3 ≤ k) : simplicity (cyclic 
     obtain ⟨i, rfl⟩ := mem_two.mp he
     obtain ⟨j, rfl⟩ := mem_two.mp hf
     have hij : i ≠ j := fun eq => hne (congrArg edge eq)
-    have hn : next i ≠ next j := fun eq => hij (next_injective eq)
+    have hn : next i ≠ next j := fun eq => hij ((finRotate _).injective eq)
     simp [halves, edge, Ne.symm hij, Ne.symm hn]
 
 private theorem cyclic_W1 (k : ℕ) : W1 (cyclic k) := by
@@ -261,11 +240,12 @@ private theorem cyclic_no_complementary {k : ℕ} (hk : 3 ≤ k)
 private theorem cyclic_dependency {k : ℕ} (hk : 3 ≤ k) (i : Fin k) :
     dependency (cyclic k) (edge i) (edge (next i)) := by
   refine ⟨edge_mem_two i, edge_mem_two (next i), edge_nondegenerate hk i,
-    edge_nondegenerate hk (next i), fun h => next_ne hk i (edge_injective h).symm, ?_, ?_⟩
+    edge_nondegenerate hk (next i), fun h => next_ne (by omega : 2 ≤ k) i (edge_injective h).symm, ?_, ?_⟩
   · intro c hc
     simp only [opposite, edge, Finset.mem_insert, Finset.mem_singleton] at hc
     rcases hc with rfl | rfl
-    · obtain ⟨j, hj⟩ := next_surjective i
+    · obtain ⟨j, hj⟩ := (finRotate _).surjective i
+      change next j = i at hj
       exact Or.inr ⟨edge j, edge_mem_two j, by simp [halves, edge, hj]⟩
     · exact Or.inr ⟨edge (next i), edge_mem_two (next i), by simp [halves, edge]⟩
   · exact ⟨((next i).castSucc, 0), by simp [halves, edge], by simp [opposite, edge]⟩
@@ -341,8 +321,7 @@ theorem result : claim := by
   · intro e he f hf
     exact cyclic_no_complementary hk e he f hf
 
-/-- The displayed cycle survives the journal's complementary contraction. -/
-theorem cyclic_violates_W2 {k : ℕ} (hk : 3 ≤ k) : ¬ W2 (cyclic k) := by
+private theorem cyclic_violates_W2_of_three_le {k : ℕ} (hk : 3 ≤ k) : ¬ W2 (cyclic k) := by
   intro h
   have hblock (i : Fin k) : contractionBlock (cyclic k) {edge i} :=
     Or.inl ⟨edge i, edge_mem_two i, edge_nondegenerate hk i, fun f hf =>
@@ -351,14 +330,59 @@ theorem cyclic_violates_W2 {k : ℕ} (hk : 3 ≤ k) : ¬ W2 (cyclic k) := by
     intro i j hij
     exact edge_injective (Finset.singleton_inj.mp hij)
   refine h ⟨k, by omega, fun i => {edge i}, hinj, fun i => ?_⟩
-  exact ⟨hblock i, hblock (next i), fun he => next_ne hk i (hinj he).symm,
+  exact ⟨hblock i, hblock (next i), fun he => next_ne (by omega : 2 ≤ k) i (hinj he).symm,
     edge i, by simp, edge (next i), by simp, cyclic_dependency hk i⟩
+
+private theorem cyclic_small_block (k : ℕ) (hk : k < 3)
+    (B : Finset (TwoEdge (k + 1) 2)) (hB : contractionBlock (cyclic k) B) :
+    B = (cyclic k).two := by
+  have cases_k : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+  rcases cases_k with rfl | rfl | rfl
+  · rcases hB with ⟨e, he, _, _, _⟩ | ⟨e, he, _, _, _, _⟩
+    all_goals obtain ⟨i, _⟩ := mem_two.mp he; exact Fin.elim0 i
+  · rcases hB with ⟨e, he, hn, _, _⟩ | ⟨e, he, _, _, hn, _⟩
+    · obtain ⟨i, rfl⟩ := mem_two.mp he
+      have hi : i = 0 := Subsingleton.elim _ _
+      subst i
+      exact (hn.1 (by decide)).elim
+    · obtain ⟨i, rfl⟩ := mem_two.mp he
+      have hi : i = 0 := Subsingleton.elim _ _
+      subst i
+      exact (hn.1.1 (by decide)).elim
+  · let (e f : TwoEdge 3 2) : Decidable (complementary e f) := by
+      unfold complementary nondegenerate
+      infer_instance
+    have hcomp (i : Fin 2) : complementary (edge i) (edge (next i)) := by
+      fin_cases i <;> decide
+    rcases hB with ⟨e, he, _, hno, _⟩ | ⟨e, he, f, hf, hcf, rfl⟩
+    · obtain ⟨i, rfl⟩ := mem_two.mp he
+      exact (hno _ (edge_mem_two (next i)) (hcomp i)).elim
+    · obtain ⟨i, rfl⟩ := mem_two.mp he
+      obtain ⟨j, rfl⟩ := mem_two.mp hf
+      have hne : i ≠ j := by
+        intro h
+        subst j
+        have hfalse (i : Fin 2) : ¬ complementary (edge i) (edge i) := by
+          fin_cases i <;> decide
+        exact hfalse i hcf
+      fin_cases i <;> fin_cases j <;> first | decide | exact (hne rfl).elim
+
+/-- The cyclic construction violates W2 exactly at lengths at least three. -/
+theorem cyclic_violates_W2 {k : ℕ} : ¬ W2 (cyclic k) ↔ 3 ≤ k := by
+  refine ⟨fun h => ?_, cyclic_violates_W2_of_three_le⟩
+  by_contra! hk
+  apply h
+  rintro ⟨n, hn, B, _, hArc⟩
+  have hpos : 0 < n := by omega
+  obtain ⟨h₁, h₂, hne, _⟩ := hArc ⟨0, hpos⟩
+  exact hne ((cyclic_small_block k hk _ h₁).trans (cyclic_small_block k hk _ h₂).symm)
 
 /-- Attaining the C4-free one-edge maximum, the paper's limited condition. -/
 def limited {m n : ℕ} (G : Configuration m n) : Prop :=
   W1 G ∧ ∀ H : Configuration m n, W1 H → H.one.card ≤ G.one.card
 
-private theorem limited_row_nonempty {m : ℕ} {G : Configuration m 2}
+/-- A maximum C4-free one-edge set in two columns meets every row. -/
+theorem limited_row_nonempty {m : ℕ} {G : Configuration m 2}
     (hG : limited G) (i : Fin m) : ∃ j : Fin 2, (i,j) ∈ G.one := by
   by_contra hi
   let H : Configuration m 2 := ⟨insert (i, 0) G.one, ∅⟩
@@ -381,14 +405,31 @@ private theorem limited_row_nonempty {m : ℕ} {G : Configuration m 2}
   rw [Finset.card_insert_of_notMem hnew] at hcard
   omega
 
-/-- With two columns, extremality and W2′ exclude all nondegenerate two-edges. -/
-theorem two_columns_no_nondegenerate_of_limited {m : ℕ} {G : Configuration m 2}
-    (hG : limited G) (hS : simplicity G) (hW : W2prime G) :
-    ∀ e ∈ G.two, ¬ nondegenerate e := by
-  intro e he hn
-  obtain ⟨a, ha⟩ := limited_row_nonempty hG e.1.1
-  obtain ⟨b, hb⟩ := limited_row_nonempty hG e.2.1
-  have hd := Finset.disjoint_left.mp (hS.1 e he).2
+/-- In two columns, if each edge spanning both columns has one-edge incidences
+in its endpoint rows and its halves avoid those one-edges, W2′ is avoided exactly
+when every two-edge uses one column. Limitedness supplies the row incidences. -/
+theorem two_columns_W2prime_iff_same_column {m : ℕ} {G : Configuration m 2}
+    (hRows : ∀ e ∈ G.two, e.1.2 ≠ e.2.2 →
+      (∃ j : Fin 2, (e.1.1, j) ∈ G.one) ∧ (∃ j : Fin 2, (e.2.1, j) ∈ G.one))
+    (hS : ∀ e ∈ G.two, Disjoint (halves e) G.one) :
+    W2prime G ↔ ∀ e ∈ G.two, e.1.2 = e.2.2 := by
+  refine ⟨fun hW e he => ?_, fun h e he hn => (hn.2 (h e he)).elim⟩
+  by_contra hcol
+  have hd := Finset.disjoint_left.mp (hS e he)
+  obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := hRows e he hcol
+  have hrow : e.1.1 ≠ e.2.1 := by
+    intro hr
+    have hleft : a ≠ e.1.2 := by
+      rintro rfl
+      exact hd (by simp [halves]) ha
+    have hright : a ≠ e.2.2 := by
+      rintro rfl
+      exact hd (by simp [halves]) (hr ▸ ha)
+    exact hcol (Fin.ext (by
+      have hl : a.val ≠ e.1.2.val := fun h => hleft (Fin.ext h)
+      have hr' : a.val ≠ e.2.2.val := fun h => hright (Fin.ext h)
+      omega))
+  have hn : nondegenerate e := ⟨hrow, hcol⟩
   have ha' : a ≠ e.1.2 := by
     rintro rfl
     exact hd (by simp [halves]) ha
