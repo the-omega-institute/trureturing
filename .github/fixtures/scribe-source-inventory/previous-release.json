@@ -1,0 +1,29 @@
+{
+  "source": "74b80135335ff2bac8f65c9060e26e36af6943c1",
+  "digest": "f6e4986628642a67bc5e1f3e65d30f2db22649864fe298ea8750db4ea3072be8",
+  "tag": "scribe-lean-inputs-v0.1.0-alpha.4.pr.40",
+  "members": 298,
+  "release": {
+    "assets": [
+      {
+        "apiUrl": "https://api.github.com/repos/the-omega-institute/trureturing-harness-scribe/releases/assets/829234787",
+        "contentType": "application/x-gtar",
+        "createdAt": "2026-12-03T21:55:40Z",
+        "digest": "sha256:f6e4986628642a67bc5e1f3e65d30f2db22649864fe298ea8750db4ea3072be8",
+        "downloadCount": 0,
+        "id": "RA_kwDOWBoGfs4xbR5j",
+        "label": "",
+        "name": "trureturing-scribe.tar.gz",
+        "size": 500661,
+        "state": "uploaded",
+        "updatedAt": "2026-12-03T21:55:41Z",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lean-inputs-v0.1.0-alpha.4.pr.40/trureturing-scribe.tar.gz"
+      }
+    ],
+    "isDraft": false,
+    "isPrerelease": true,
+    "tagName": "scribe-lean-inputs-v0.1.0-alpha.4.pr.40",
+    "targetCommitish": "74b80135335ff2bac8f65c9060e26e36af6943c1",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/tag/scribe-lean-inputs-v0.1.0-alpha.4.pr.40"
+  }
+}
