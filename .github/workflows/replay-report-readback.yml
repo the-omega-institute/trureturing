@@ -24,7 +24,7 @@ jobs:
             Meta
       - uses: actions/checkout@v5
         with:
-          ref: 0e5b0f2562b6b4da11a38c1aa928899e3b77f937
+          ref: 712c44a98d9be73175fe1f395f57fbd9a2ae1555
           path: candidate
           persist-credentials: false
           sparse-checkout: |
