@@ -26,8 +26,23 @@ For attainment assign equal weights within each parity class. A fully uniform ad
 
 The one-turn and two-turn rational waist rotors have slopes 144/745 and 65/756. With no drift, the least uniform click-rate difference is 2425135680/331500729121. The corresponding exact-matching drift is five times this number. The model allows arbitrary address probabilities. A height-constrained preparation must additionally realize the selected table. https://github.com/the-omega-institute/trureturing-books/issues/3967#issuecomment-7341775797
 
+Now use each route's same address distribution at the identity and its own terminal slope. Put B for the statement that any pair of probability tables whose two exposure errors are uniformly at most e satisfies 2τ/15≤e. For 0≤λ≤1, let I(λ) mean that there exist two probability tables with total variation λτ, starting error uniformly at most 2λτ/5, and terminal error uniformly at most (1−λ)τ/5.
+
+**Theorem 1.2 (Contrasts and interpolation for two exposures).**
+
+$$B \land \forall \lambda, (0\le\lambda\le1 \Rightarrow I(\lambda))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/AngularReadouts/AxialAddressMinimax.two_exposure_bounds` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+At the identity the four-axis mean is 4/5 minus two fifths of the positive-parity mass. Combining its discrepancy with the terminal contrast yields the stated floor. Mixing the endpoint-matching tables into the uniform pair with weight λ yields the exact drift. At the start the quartic angular factor has absolute value at most one. At the endpoint the unmatched uniform fraction determines the error bound.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/AngularReadouts/AxialAddressMinimax.axial_address_minimax`
+- Truth anchor: `D5/S3/Geometry/AngularReadouts/AxialAddressMinimax.two_exposure_bounds`
 - Dependency: [D5/S3/Geometry/AngularReadouts/PairedRouteReference](PairedRouteReference.md)
 - Dependency: [D5/S3/Geometry/UnitQuaternions/HurwitzEndpointMoment](../UnitQuaternions/HurwitzEndpointMoment.md)
