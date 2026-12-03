@@ -10,6 +10,11 @@ internal sealed class ChandranSahooCubicityRefutationDocument : IScribeDocumentD
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/ArithUnits/chandransahoo2025boxicityzerodivisorgraphs");
 
+    private static readonly LibraryNoteRef GcdDecomposition =
+        LibraryNoteRef.Create("D5/L/ArithUnits/chattopadhyaypatrasahoo2019laplacian");
+    private static readonly LibraryNoteRef GcdClassCounts =
+        LibraryNoteRef.Create("D5/L/ArithUnits/young2015adjacencymatrices");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "An induced complete multipartite family refutes the uniform cubicity upper bound.",
         H("Chandran–Sahoo Question 3.1"),
@@ -27,7 +32,7 @@ internal sealed class ChandranSahooCubicityRefutationDocument : IScribeDocumentD
             Describe.Lean(DescribeId.Create("cubicity-upper-bound-refuted"),
                 DeclarationHandle.Create(Prefix + "result"), H("Refutation"),
                 StatementSource.FromAuthor(Disp(Seq(Neg, Sp, Open, ClaimBody(), Close))),
-                AssessedProvenance.FromRepo(Source),
+                AssessedProvenance.FromRepo(Source, GcdDecomposition, GcdClassCounts),
                 Blocks(
                     Paragraph(Text(
                         "Let a be at least two, let P be the product of the first a primes and take N = P³. For each prime pᵢ put bᵢ = P/pᵢ and take the residues P bᵢ + P²t for 0 ≤ t < P. All lie strictly between 0 and P³, and the nonzero residue P² annihilates them. The bᵢ are distinct in the interval from 1 to P−1, so the remainders modulo P² distinguish parts. Within a part, distinct t give distinct residues.")),
@@ -36,7 +41,9 @@ internal sealed class ChandranSahooCubicityRefutationDocument : IScribeDocumentD
                     Paragraph(Text(
                         "The geometry uses the classical complete multipartite cubicity bound of Roberts. The Lean proof derives the lower bound directly. Each coordinate separates pairs within at most one part, since the four cross distances between two such pairs are at most one. For one part, compare the vertex coordinates with a fixed vertex of another part. On each separating coordinate the two half-intervals give a binary choice. Distinct vertices have different codes, so P ≤ 2^dᵢ for the dᵢ coordinates assigned to that part. Multiplying and using disjointness gives Pᵃ ≤ 2ᵈ.")),
                     Paragraph(Text(
-                        "The number of distinct prime factors of N is a. Choose a = 5C + N₀ + 2. Since P ≥ 2ᵃ, N exceeds the cutoff. A representation within the proposed bound would give 2ᵈ ≤ (2ᵃ)ᶜ(2^L(N))ᶜ ≤ Pᶜ(2N)ᶜ ≤ P^(5C) < Pᵃ. This contradicts the coding bound. The residue embedding is the arithmetic step that applies Roberts’s bound to this zero-divisor graph family."))),
+                        "The number of distinct prime factors of N is a. Choose a = 5C + N₀ + 2. Since P ≥ 2ᵃ, N exceeds the cutoff. A representation within the proposed bound would give 2ᵈ ≤ (2ᵃ)ᶜ(2^L(N))ᶜ ≤ Pᶜ(2N)ᶜ ≤ P^(5C) < Pᵃ. This contradicts the coding bound.")),
+                    Paragraph(Text(
+                        "The independent review obtained the same asymptotic contradiction from Chattopadhyay, Patra and Sahoo’s 2019 gcd decomposition (Lemmas 2.3–2.4 and 2.7). With P a product of a distinct odd primes, the classes of gcd P²/pᵢ modulo P³ induce a complete multipartite graph. The class sizes are φ(Ppᵢ) = pᵢφ(P) by Young’s 2015 Proposition 2.1. Since p−1 ≥ √p for every odd prime p, each size is at least √P. The classical multipartite bound then gives cubicity at least (a/2) log₂ P, yielding a ratio of at least a/8 to a + log₂(P³). The reviewed literature contained no earlier explicit refutation of the cubicity upper bound."))),
                 DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] args) =>

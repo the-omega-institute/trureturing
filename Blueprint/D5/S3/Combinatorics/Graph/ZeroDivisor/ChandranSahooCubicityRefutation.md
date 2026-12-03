@@ -28,6 +28,10 @@ $$\neg (\exists C \in \mathbb{N},\; \exists N_{0}: \mathbb{N}, \forall N \in \ma
 
 *Acknowledgement.* L. Sunil Chandran and Suraj Kumar Sahoo (2025). *Boxicity of Zero Divisor Graphs*. DOI: [10.48550/arXiv.2505.12376](https://doi.org/10.48550/arXiv.2505.12376). URL: <https://arxiv.org/abs/2505.12376v1>.
 
+*Acknowledgement.* Sriparna Chattopadhyay, Kamal Lochan Patra and Binod Kumar Sahoo (2019). *Laplacian eigenvalues of the zero divisor graph of the ring Z_n*. DOI: [10.1016/j.laa.2019.08.015](https://doi.org/10.1016/j.laa.2019.08.015). URL: <https://arxiv.org/abs/1903.07841v1>.
+
+*Acknowledgement.* Matthew Young (2015). *Adjacency matrices of zero-divisor graphs of integers modulo n*. DOI: [10.2140/involve.2015.8.753](https://doi.org/10.2140/involve.2015.8.753). URL: <https://msp.org/involve/2015/8-5/involve-v8-n5-p05-p.pdf>.
+
 *Commentary.*
 
 Let a be at least two, let P be the product of the first a primes and take N = P³. For each prime pᵢ put bᵢ = P/pᵢ and take the residues P bᵢ + P²t for 0 ≤ t < P. All lie strictly between 0 and P³, and the nonzero residue P² annihilates them. The bᵢ are distinct in the interval from 1 to P−1, so the remainders modulo P² distinguish parts. Within a part, distinct t give distinct residues.
@@ -36,7 +40,9 @@ For distinct i and j, P divides bᵢbⱼ, so all cross products vanish modulo P�
 
 The geometry uses the classical complete multipartite cubicity bound of Roberts. The Lean proof derives the lower bound directly. Each coordinate separates pairs within at most one part, since the four cross distances between two such pairs are at most one. For one part, compare the vertex coordinates with a fixed vertex of another part. On each separating coordinate the two half-intervals give a binary choice. Distinct vertices have different codes, so P ≤ 2^dᵢ for the dᵢ coordinates assigned to that part. Multiplying and using disjointness gives Pᵃ ≤ 2ᵈ.
 
-The number of distinct prime factors of N is a. Choose a = 5C + N₀ + 2. Since P ≥ 2ᵃ, N exceeds the cutoff. A representation within the proposed bound would give 2ᵈ ≤ (2ᵃ)ᶜ(2^L(N))ᶜ ≤ Pᶜ(2N)ᶜ ≤ P^(5C) < Pᵃ. This contradicts the coding bound. The residue embedding is the arithmetic step that applies Roberts’s bound to this zero-divisor graph family.
+The number of distinct prime factors of N is a. Choose a = 5C + N₀ + 2. Since P ≥ 2ᵃ, N exceeds the cutoff. A representation within the proposed bound would give 2ᵈ ≤ (2ᵃ)ᶜ(2^L(N))ᶜ ≤ Pᶜ(2N)ᶜ ≤ P^(5C) < Pᵃ. This contradicts the coding bound.
+
+The independent review obtained the same asymptotic contradiction from Chattopadhyay, Patra and Sahoo’s 2019 gcd decomposition (Lemmas 2.3–2.4 and 2.7). With P a product of a distinct odd primes, the classes of gcd P²/pᵢ modulo P³ induce a complete multipartite graph. The class sizes are φ(Ppᵢ) = pᵢφ(P) by Young’s 2015 Proposition 2.1. Since p−1 ≥ √p for every odd prime p, each size is at least √P. The classical multipartite bound then gives cubicity at least (a/2) log₂ P, yielding a ratio of at least a/8 to a + log₂(P³). The reviewed literature contained no earlier explicit refutation of the cubicity upper bound.
 
 ## References
 

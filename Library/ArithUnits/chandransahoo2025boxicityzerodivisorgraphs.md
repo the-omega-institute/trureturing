@@ -30,6 +30,15 @@ classical complete multipartite cubicity formula. Its lower bound on the
 graph with a parts of size P gives a dimension of at least
 a times the ceiling of the base-two logarithm of P. The Lean proof
 establishes the sufficient inequality P raised to a at most 2 raised to
-the dimension by a direct binary coding argument. The residue embedding
-is the step that realizes the multipartite graphs as induced subgraphs in
-the setting of Question 3.1. [Chandran–Sahoo reference Rob69](https://arxiv.org/pdf/2505.12376v1#page=11)
+the dimension by a direct binary coding argument. The bibliography lists
+Roberts as Rob69. [Chandran–Sahoo reference Rob69](https://arxiv.org/pdf/2505.12376v1#page=11)
+
+## Earlier gcd decomposition
+
+Chattopadhyay, Patra and Binod Kumar Sahoo give the gcd-class sizes and
+adjacency in Lemmas 2.3–2.4 and the generalized join in Lemma 2.7 of their
+2019 preprint. Their class count cites Young’s 2015 Proposition 2.1.
+The independent review combines these class facts with the classical
+multipartite cubicity bound to derive the asymptotic refutation. The
+reviewed literature contained no earlier explicit refutation of the
+cubicity upper bound. [2019 decomposition](https://arxiv.org/pdf/1903.07841v1#page=3) · [Young 2015](https://doi.org/10.2140/involve.2015.8.753)

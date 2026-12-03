@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2505.12376
 url: https://arxiv.org/abs/2505.12376v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/Graph/ZeroDivisor/ChandranSahooCubicityRefutation.result
+  - D5/S3/Combinatorics/Graph/ZeroDivisor/DJSNaturalCompression
 ---
 
 # Chandran–Sahoo Question 3.1
@@ -21,6 +21,8 @@ the eventual upper bound. [Question 3.1, arXiv:2505.12376v1, §3](https://arxiv.
 
 The question asks how much extra dimension the cube representation
 requires after the paper gives boxicity and threshold dimension bounds.
+The frozen DJS natural compression module gives a related description
+of adjacency through classes of zero divisors.
 
 ## Gap
 
@@ -57,11 +59,25 @@ fixed logarithm bases greater than one and nonnegative real constants.
 
 ## Triage
 
-First-tier external question. The arithmetic embedding supplies the
-counterexample family. The geometric lower bound uses the classical
-multipartite argument of Roberts.
+First-tier external question. The counterexample family is proved in
+Lean using explicit residues and the classical multipartite argument
+of Roberts.
+
+The independent review derived a second asymptotic argument from the
+published gcd classes. For a product $P$ of distinct odd primes, put
+$d_i=P^2/p_i$. Chattopadhyay, Patra and Sahoo’s 2019 Lemmas 2.3–2.4 and
+2.7 give complete adjacency across these classes because $P^3$ divides
+$d_i d_j$ for $i\ne j$, and independence within each class because
+$P^3$ does not divide $d_i^2$. Young’s 2015 Proposition 2.1 gives
+$|A_{d_i}|=\varphi(Pp_i)=p_i\varphi(P)$. Each class has at least
+$\sqrt P$ vertices since $p-1\geq\sqrt p$ for every odd prime $p$.
+The multipartite lower bound gives cubicity at least
+$(a/2)\log_2 P$. Since $a\leq\log_2 P$, the ratio to
+$a+\log_2(P^3)$ is at least $a/8$ and grows without bound.
+[2019 decomposition](https://arxiv.org/pdf/1903.07841v1#page=3) · [Young 2015](https://doi.org/10.2140/involve.2015.8.753)
 
 ## ASSUMED-UNVERIFIED
 
-Publication priority for the residue embedding and the refutation
-remains unverified. [Search scope](https://github.com/the-omega-institute/trureturing/issues/38955)
+The reviewed literature contained no earlier explicit refutation of the
+cubicity upper bound. Publication priority remains unverified.
+[Question and preregistration](https://github.com/the-omega-institute/trureturing/issues/38955)
