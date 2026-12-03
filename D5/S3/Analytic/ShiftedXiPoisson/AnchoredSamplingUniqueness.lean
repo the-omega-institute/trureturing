@@ -7,6 +7,7 @@
    digest: Prove uniqueness of the three-point anchored Nyman optimum at each positive scale. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
+import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-! The positive-scale three-reading cost has a unique optimal design. -/
@@ -22,43 +23,42 @@ noncomputable section
 namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness
 
 open AnchoredSamplingStability (samplingMatrix three_anchored_inverse_norm)
-open AnchoredOptimalSampling (optimal_three_anchored_ratios)
+open AnchoredOptimalSampling (optimal_three_anchored_ratios threeDesignCost)
 
 private def normalizedCost (t x : ℝ) : ℝ :=
   (1 + Real.sqrt (1 - t * x)) / (x ^ 2 * (1 - x)) - t / (4 * x)
 
 private theorem convex_negLog_affine (a b : ℝ)
-    (hf : ∀ x ∈ Set.Ioo (0 : ℝ) 1, 0 < a + b * x) :
+    (hf : ∀ x ∈ Ioo (0 : ℝ) 1, 0 < a + b * x) :
     ConvexOn ℝ (Ioo 0 1) (fun x => -Real.log (a + b * x)) := by
-  refine ⟨convex_Ioo .., ?_⟩
-  intro x hx y hy p q hp hq hpq
-  have hmix : a + b * (p * x + q * y) = p * (a + b * x) + q * (a + b * y) := by
-    linear_combination -a * hpq
-  have hc := strictConcaveOn_log_Ioi.concaveOn.2 (hf x hx) (hf y hy) hp hq hpq
-  change -Real.log (a + b * (p * x + q * y)) ≤
-    p * (-Real.log (a + b * x)) + q * (-Real.log (a + b * y))
-  rw [hmix]
-  change p * Real.log (a + b * x) + q * Real.log (a + b * y) ≤
-    Real.log (p * (a + b * x) + q * (a + b * y)) at hc
-  linarith only [hc]
+  let f : ℝ →ᵃ[ℝ] ℝ := AffineMap.lineMap a (a + b)
+  have hf_eq (x : ℝ) : f x = a + b * x := by
+    change AffineMap.lineMap a (a + b) x = a + b * x
+    rw [AffineMap.lineMap_apply_ring']
+    ring
+  have hlog := (strictConcaveOn_log_Ioi.concaveOn.neg.comp_affineMap f).subset
+    (show Ioo (0 : ℝ) 1 ⊆ f ⁻¹' Ioi (0 : ℝ) from fun x hx => by
+      change 0 < f x
+      rw [hf_eq]
+      exact hf x hx)
+    (convex_Ioo ..)
+  exact hlog.congr (fun x _ => by simp [hf_eq])
 
 private theorem strictConvex_negLog :
     StrictConvexOn ℝ (Set.Ioo (0 : ℝ) 1) (fun x => -Real.log x) :=
   (strictConcaveOn_log_Ioi.subset (fun _ hx => hx.1) (convex_Ioo ..)).neg
 
-private theorem convex_exp_convex {f : ℝ → ℝ} {S : Set ℝ} (hf : ConvexOn ℝ S f) :
-    ConvexOn ℝ S (fun x => Real.exp (f x)) := by
-  refine ⟨hf.1, ?_⟩
-  intro x hx y hy p q hp hq hpq
-  exact (Real.exp_le_exp.mpr <| hf.2 hx hy hp hq hpq).trans
-    (convexOn_exp.2 (mem_univ _) (mem_univ _) hp hq hpq)
+private theorem convex_exp_convex {f : ℝ → ℝ} (hf : ConvexOn ℝ (Ioo 0 1) f) :
+    ConvexOn ℝ (Ioo 0 1) (fun x => Real.exp (f x)) := by
+  have himage := (hf.1.isPreconnected.image f (hf.continuousOn isOpen_Ioo)).convex
+  exact (convexOn_exp.subset (subset_univ _) himage).comp hf (Real.exp_monotone.monotoneOn _)
 
-private theorem strictConvex_exp_strictConvex {f : ℝ → ℝ} {S : Set ℝ}
-    (hf : StrictConvexOn ℝ S f) : StrictConvexOn ℝ S (fun x => Real.exp (f x)) := by
-  refine ⟨hf.1, ?_⟩
-  intro x hx y hy hxy p q hp hq hpq
-  exact (Real.exp_lt_exp.mpr <| hf.2 hx hy hxy hp hq hpq).trans_le
-    (convexOn_exp.2 (mem_univ _) (mem_univ _) hp.le hq.le hpq)
+private theorem strictConvex_exp_strictConvex {f : ℝ → ℝ}
+    (hf : StrictConvexOn ℝ (Ioo 0 1) f) :
+    StrictConvexOn ℝ (Ioo 0 1) (fun x => Real.exp (f x)) := by
+  have himage := (hf.1.isPreconnected.image f (hf.convexOn.continuousOn isOpen_Ioo)).convex
+  exact (convexOn_exp.subset (subset_univ _) himage).comp_strictConvexOn hf
+    (Real.exp_strictMono.strictMonoOn _)
 
 private theorem normalizedCost_strictConvex {t : ℝ} (ht : t ∈ Ioc 0 1) :
     StrictConvexOn ℝ (Ioo 0 1) (normalizedCost t) := by
@@ -107,33 +107,31 @@ private theorem normalizedCost_strictConvex {t : ℝ} (ht : t ∈ Ioc 0 1) :
   have hinv : s * s⁻¹ = 1 := mul_inv_cancel₀ hs.ne'
   linear_combination -4 * s⁻¹ * hss + 4 * s * hinv
 
-private def samplingCost (t : ℝ) (z : ℝ × ℝ) :=
-  Real.pi * (t ^ 3 * ‖(samplingMatrix (![z.1, z.2] : Fin 2 → ℝ) t)⁻¹‖)
-
 private def legalRatios : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
 
 private theorem samplingCost_normalize {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1) :
-    samplingCost t (x, 1) = (8 - 2 * t) * normalizedCost t x + t ^ 2 / 2 := by
-  unfold samplingCost normalizedCost
+    threeDesignCost t x 1 = (8 - 2 * t) * normalizedCost t x + t ^ 2 / 2 := by
+  unfold threeDesignCost normalizedCost
   rw [three_anchored_inverse_norm ht hx.1 hx.2 le_rfl]
   field_simp [hx.1.ne', (sub_pos.mpr hx.2).ne']
   ring
 
 private theorem normalize_minimizer {t x : ℝ} (ht : t ∈ Ioc 0 1) (hx : x ∈ Ioo 0 1)
-    (hmin : IsMinOn (samplingCost t) legalRatios (x, 1)) :
+    (hmin : IsMinOn (fun z : ℝ × ℝ => threeDesignCost t z.1 z.2) legalRatios (x, 1)) :
     IsMinOn (normalizedCost t) (Ioo 0 1) x := by
   intro u hu
   have h := hmin (show (u, 1) ∈ legalRatios from ⟨hu.1, hu.2, le_rfl⟩)
-  change samplingCost t (x, 1) ≤ samplingCost t (u, 1) at h
+  change threeDesignCost t x 1 ≤ threeDesignCost t u 1 at h
   rw [samplingCost_normalize ht hx, samplingCost_normalize ht hu] at h
   have hpos : 0 < 8 - 2 * t := by linarith [ht.2]
   exact (mul_le_mul_iff_right₀ hpos).mp (le_of_add_le_add_right h)
 
 private theorem sampling_unique {t : ℝ} (ht : t ∈ Ioc 0 1) :
-    ∃! z, z ∈ legalRatios ∧ IsMinOn (samplingCost t) legalRatios z := by
+    ∃! z, z ∈ legalRatios ∧ IsMinOn (fun z : ℝ × ℝ => threeDesignCost t z.1 z.2) legalRatios z := by
   have h := optimal_three_anchored_ratios ht
-  change (∃ z ∈ legalRatios, IsMinOn (samplingCost t) legalRatios z) ∧
-    ∀ z ∈ legalRatios, IsMinOn (samplingCost t) legalRatios z → z.2 = 1 ∧ 2 / 3 < z.1 at h
+  let cost (z : ℝ × ℝ) := threeDesignCost t z.1 z.2
+  change (∃ z ∈ legalRatios, IsMinOn cost legalRatios z) ∧
+    ∀ z ∈ legalRatios, IsMinOn (fun z : ℝ × ℝ => threeDesignCost t z.1 z.2) legalRatios z → z.2 = 1 ∧ 2 / 3 < z.1 at h
   obtain ⟨⟨z, hz, hzmin⟩, hpos⟩ := h
   refine ⟨z, ⟨hz, hzmin⟩, ?_⟩
   rintro u ⟨hu, humin⟩
@@ -159,15 +157,15 @@ theorem three_anchored_unique_optimum {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) :
     let designs : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
     StrictConvexOn ℝ (Ioo 0 1) (fun x => cost (x, 1)) ∧
       ∃! z, z ∈ designs ∧ IsMinOn cost designs z := by
-  change StrictConvexOn ℝ (Ioo 0 1) (fun x => samplingCost t (x, 1)) ∧
-    ∃! z, z ∈ legalRatios ∧ IsMinOn (samplingCost t) legalRatios z
+  change StrictConvexOn ℝ (Ioo 0 1) (fun x => threeDesignCost t x 1) ∧
+    ∃! z, z ∈ legalRatios ∧ IsMinOn (fun z : ℝ × ℝ => threeDesignCost t z.1 z.2) legalRatios z
   refine ⟨?_, sampling_unique ht⟩
   have hcvx := normalizedCost_strictConvex ht
   refine ⟨hcvx.1, ?_⟩
   intro x hx y hy hxy p q hp hq hpq
   have hm : p * x + q * y ∈ Ioo 0 1 := hcvx.1 hx hy hp.le hq.le hpq
-  change samplingCost t (p * x + q * y, 1) <
-    p * samplingCost t (x, 1) + q * samplingCost t (y, 1)
+  change threeDesignCost t (p * x + q * y) 1 <
+    p * threeDesignCost t x 1 + q * threeDesignCost t y 1
   rw [samplingCost_normalize ht hm, samplingCost_normalize ht hx, samplingCost_normalize ht hy]
   have hpos : 0 < 8 - 2 * t := by linarith [ht.2]
   have hab := hcvx.2 hx hy hxy hp hq hpq
