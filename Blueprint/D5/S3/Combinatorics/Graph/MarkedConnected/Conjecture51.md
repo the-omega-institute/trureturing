@@ -50,6 +50,10 @@ $$\forall V \in Type,\; \forall G \in \operatorname{SimpleGraph}\left(V\right),\
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.conjecture51` (`✓ std3`). ∎
 
+*Resolves.* `Problems/alghafri-dossou-olory-2026-conjecture-51` (proved) by `D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.conjecture51`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"alghafri-dossou-olory-2026-conjecture-51","declaration_gid":"D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51.conjecture51","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. URL: <https://arxiv.org/abs/2612.00029v1>.

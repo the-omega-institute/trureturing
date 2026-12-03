@@ -29,7 +29,10 @@ internal sealed class Conjecture51Document : IScribeDocumentDefinition
                 H("Conjecture 51"), StatementSource.FromAuthor(Conjecture()),
                 AssessedProvenance.FromRepo(Source, Numbering),
                 Blocks(Paragraph(Text("For every finite simple graph G with at least three vertices, assume G is connected and every graph obtained by deleting one vertex is connected. For every nonempty finite marked subset S, markedCount G S is at least 1 + gapMinimum(|S|, |V| - |S|). Choose a marked vertex s and a neighbor t, use the st-order existence theorem for that edge, and apply the marked-set bound. This gives the asserted inequality for every 2-connected graph in the stated class."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("alghafri-dossou-olory-2026-conjecture-51"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock Node(string id, string title, string name, Formula formula, string prose, DescribeRole role) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name), H(title),
