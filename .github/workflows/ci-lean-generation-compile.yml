@@ -315,6 +315,8 @@ jobs:
       - name: Install the compiler shard publisher
         if: inputs.kind != 'report' && inputs.phase == 'shards'
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/compiler-upload-workflow
         with:
           version: 2026.11.12
           cache: false
@@ -323,6 +325,8 @@ jobs:
       - name: Select the protected compiler shard publisher
         if: inputs.kind != 'report' && inputs.phase == 'shards'
         working-directory: compiler-upload-workflow
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/compiler-upload-workflow
         run: |
           stager=$(mise which chrono-host-release)
           test -x "$stager"
