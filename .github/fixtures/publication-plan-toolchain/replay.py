@@ -26,6 +26,22 @@ def data(sha,p):
 def step(steps,name):
     item,=[x for x in steps if x.get('name')==name or x.get('id')==name]
     return item
+def github_outputs(text):
+    result={}
+    lines=iter(text.splitlines())
+    for line in lines:
+        if '<<' in line and ('=' not in line or line.index('<<')<line.index('=')):
+            key,delimiter=line.split('<<',1)
+            collected=[]
+            for value in lines:
+                if value==delimiter:break
+                collected.append(value)
+            else:raise ValueError('missing delimiter for '+key)
+            result[key]='\n'.join(collected)
+        else:
+            key,value=line.split('=',1)
+            result[key]=value
+    return result
 def run(work,script,label,extra=None,check=True):
     path=out/(label+'.path')
     output=out/(label+'.outputs')
@@ -36,7 +52,7 @@ def run(work,script,label,extra=None,check=True):
     (out/(label+'.stdout')).write_bytes(p.stdout)
     (out/(label+'.stderr')).write_bytes(p.stderr)
     if check and p.returncode:raise RuntimeError((label,p.returncode,p.stderr.decode(errors='replace')[-2500:]))
-    return p,[*path.read_text().splitlines()] if path.exists() else [],dict(line.split('=',1) for line in output.read_text().splitlines()) if output.exists() else {}
+    return p,[*path.read_text().splitlines()] if path.exists() else [],github_outputs(output.read_text()) if output.exists() else {}
 def call(work,s,label,extra=None,**kw):
     env={k:v for k,v in s.get('env',{}).items() if '${{' not in v}
     return run(work,s['run'],label,env | dict(extra or {}),**kw)
