@@ -2,7 +2,7 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Congruence;
+namespace StrataLint.Scribe.Blueprint.D5.S3.PrimeForms.Obstructions;
 
 internal sealed class InertOctantClockDocument : IScribeDocumentDefinition
 {
@@ -13,7 +13,7 @@ internal sealed class InertOctantClockDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("clock-denominator-exponent"),
                 DeclarationHandle.Create(
-                    "D5/S3/Arith/Congruence/InertOctantClock.clock_denominator_exponent"),
+                    "D5/S3/PrimeForms/Obstructions/InertOctantClock.clock_denominator_exponent"),
                 H("The clock denominator doubles the pivot denominator exponent"),
                 StatementSource.FromAuthor(ClockDenominatorFormula()),
                 AssessedProvenance.FromRepo(),

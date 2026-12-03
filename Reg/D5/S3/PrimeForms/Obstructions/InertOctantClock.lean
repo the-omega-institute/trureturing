@@ -1,16 +1,16 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
-import D5.S3.Arith.Congruence.InertOctantClock
+import D5.S3.PrimeForms.Obstructions.InertOctantClock
 
 /-! The observed value is the clock denominator's `p`-adic exponent.
 At `H = 1/9` and the primitive pivot `(2,2,1)/3`, replacing it by zero
 falsifies the concluding equality. -/
 
-namespace Reg.D5.S3.Arith.Congruence.InertOctantClock
+namespace Reg.D5.S3.PrimeForms.Obstructions.InertOctantClock
 
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Arith.Congruence.InertOctantClock
+open _root_.D5.S3.PrimeForms.Obstructions.InertOctantClock
 
 noncomputable section
 
@@ -62,8 +62,8 @@ def evidence : Registration arena (type_of% (@clock_denominator_exponent)) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@clock_denominator_exponent) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Arith.Congruence.InertOctantClock.clock_denominator_exponent.audit
-  realizationName := `Reg.D5.S3.Arith.Congruence.InertOctantClock.evidence
+  unitName := `D5.S3.PrimeForms.Obstructions.InertOctantClock.clock_denominator_exponent.audit
+  realizationName := `Reg.D5.S3.PrimeForms.Obstructions.InertOctantClock.evidence
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -79,7 +79,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Arith.Congruence.InertOctantClock
+    owner := `D5.S3.PrimeForms.Obstructions.InertOctantClock
     definition := none
     -- The final equality reads padicValNat p b. Its argument b precedes p
     -- in the source telescope, so select that operand directly.
@@ -98,4 +98,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end
 
-end Reg.D5.S3.Arith.Congruence.InertOctantClock
+end Reg.D5.S3.PrimeForms.Obstructions.InertOctantClock

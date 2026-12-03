@@ -8,7 +8,7 @@ The clock denominator exponent equals twice the pivot denominator exponent at an
 
 $$\forall a \in \mathbb{N}, b \in \mathbb{N}, i \in \mathbb{N}, j \in \mathbb{N}, k \in \mathbb{N}, d \in \mathbb{N}, p \in \mathbb{N},\; (\left(\neg (p \mid a)\right) \land \left(\left(\neg (p \mid i \land \left(p \mid j \land p \mid k\right))\right) \land \left(\operatorname{Nat}.\operatorname{Prime}\left(p\right) \land \left(p \bmod 4 = 3 \land \left(p \mid b \land \left(i^{2} + j^{2} + k^{2} = d^{2} \land a^{2} \cdot d^{2} + 2 \cdot i \cdot j \cdot a \cdot b = k^{2} \cdot b^{2}\right)\right)\right)\right)\right)) \Rightarrow (p \mid d \land \left(\left(\neg (p \mid i)\right) \land \left(\left(\neg (p \mid j)\right) \land \left(\left(\neg (p \mid k)\right) \land padicValNat\left(p, b\right) = 2 \cdot padicValNat\left(p, d\right)\right)\right)\right))$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/Congruence/InertOctantClock.clock_denominator_exponent` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/PrimeForms/Obstructions/InertOctantClock.clock_denominator_exponent` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -28,4 +28,5 @@ The pivots (2,2,1)/3 and (22,142,31)/147 both have H = 1/9. For p = 3, their lea
 
 ## References
 
-- Truth anchor: `D5/S3/Arith/Congruence/InertOctantClock.clock_denominator_exponent`
+- Truth anchor: `D5/S3/PrimeForms/Obstructions/InertOctantClock.clock_denominator_exponent`
+- Dependency: [D5/S3/PrimeForms/ThreeModFourDescent](../ThreeModFourDescent.md)

@@ -1,30 +1,32 @@
-/- GID: D5/S3/Arith/Congruence/InertOctantClock
+/- GID: D5/S3/PrimeForms/Obstructions/InertOctantClock
    generality: G
-   mirror-B: D5/B/S3/Arith/Congruence/InertOctantClock
+   mirror-B: D5/B/S3/PrimeForms/Obstructions/InertOctantClock
    mirror-E: none(waiver:exact-symbolic-proof)
    anchors: []
    utility: none
    digest: At an inert prime the clock denominator exponent equals twice the pivot denominator exponent on a locally primitive rational sphere. -/
 
-module
 
-public import Mathlib.NumberTheory.Padics.PadicVal.Basic
-import Mathlib.NumberTheory.LegendreSymbol.Basic
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import D5.S3.PrimeForms.ThreeModFourDescent
 
-namespace D5.S3.Arith.Congruence.InertOctantClock
+namespace D5.S3.PrimeForms.Obstructions.InertOctantClock
 
 private theorem eq_zero_of_sq_add_sq_eq_zero {p : ℕ} [Fact p.Prime]
     (hp4 : p % 4 = 3) {x y : ZMod p} (h : x ^ 2 + y ^ 2 = 0) : x = 0 ∧ y = 0 := by
-  have hy : y = 0 := by
-    by_contra hne
-    exact ZMod.mod_four_ne_three_of_sq_eq_neg_sq' hne (eq_neg_of_add_eq_zero_left h) hp4
-  have hx : x ^ 2 = 0 := by simpa [hy] using h
-  exact ⟨mul_self_eq_zero.mp (by simpa only [pow_two] using hx), hy⟩
+  have hdvd : p ∣ x.val ^ 2 + y.val ^ 2 := by
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    push_cast
+    simpa using h
+  obtain ⟨hx, hy⟩ := _root_.D5.S3.PrimeForms.ThreeModFourDescent.prime_dvd_dvd_of_dvd_sq_add_sq
+    p x.val y.val (Fact.out : p.Prime) hp4 hdvd
+  exact ⟨by simpa using (ZMod.natCast_eq_zero_iff x.val p).mpr hx,
+    by simpa using (ZMod.natCast_eq_zero_iff y.val p).mpr hy⟩
 
 /-- An inert prime dividing the reduced clock denominator divides the sphere denominator,
 avoids all three sphere numerators, and occurs in the clock denominator with twice its
 exponent in the sphere denominator. -/
-public theorem clock_denominator_exponent {a b i j k d p : ℕ}
+theorem clock_denominator_exponent {a b i j k d p : ℕ}
     (hpa : ¬ p ∣ a) (hprim : ¬ (p ∣ i ∧ p ∣ j ∧ p ∣ k))
     (hp : p.Prime) (hp4 : p % 4 = 3) (hpb : p ∣ b)
     (hsphere : i ^ 2 + j ^ 2 + k ^ 2 = d ^ 2)
@@ -92,4 +94,4 @@ public theorem clock_denominator_exponent {a b i j k d p : ℕ}
     mul_zero, zero_add, add_zero] at hval
   exact hval.symm
 
-end D5.S3.Arith.Congruence.InertOctantClock
+end D5.S3.PrimeForms.Obstructions.InertOctantClock
