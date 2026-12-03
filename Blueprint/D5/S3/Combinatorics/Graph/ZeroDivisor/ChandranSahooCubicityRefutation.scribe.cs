@@ -43,8 +43,11 @@ internal sealed class ChandranSahooCubicityRefutationDocument : IScribeDocumentD
                     Paragraph(Text(
                         "The number of distinct prime factors of N is a. Choose a = 5C + N₀ + 2. Since P ≥ 2ᵃ, N exceeds the cutoff. A representation within the proposed bound would give 2ᵈ ≤ (2ᵃ)ᶜ(2^L(N))ᶜ ≤ Pᶜ(2N)ᶜ ≤ P^(5C) < Pᵃ. This contradicts the coding bound.")),
                     Paragraph(Text(
-                        "The independent review obtained the same asymptotic contradiction from Chattopadhyay, Patra and Sahoo’s 2019 gcd decomposition (Lemmas 2.3–2.4 and 2.7). With P a product of a distinct odd primes, the classes of gcd P²/pᵢ modulo P³ induce a complete multipartite graph. The class sizes are φ(Ppᵢ) = pᵢφ(P) by Young’s 2015 Proposition 2.1. Since p−1 ≥ √p for every odd prime p, each size is at least √P. The classical multipartite bound then gives cubicity at least (a/2) log₂ P, yielding a ratio of at least a/8 to a + log₂(P³). The reviewed literature contained no earlier explicit refutation of the cubicity upper bound."))),
-                DescribeRole.Theorem))));
+                        "A second derivation of the same asymptotic contradiction follows from Chattopadhyay, Patra and Sahoo’s 2019 gcd decomposition (Lemmas 2.3–2.4 and 2.7). With P a product of a distinct odd primes, the classes of gcd P²/pᵢ modulo P³ induce a complete multipartite graph. The class sizes are φ(Ppᵢ) = pᵢφ(P) by Young’s 2015 Proposition 2.1. Since p−1 ≥ √p for every odd prime p, each size is at least √P. The classical multipartite bound then gives cubicity at least (a/2) log₂ P, yielding a ratio of at least a/8 to a + log₂(P³). The gcd decomposition and class counts are published results of those authors. The asymptotic contradiction is a deduction from those results and Roberts’s classical multipartite bound. The reviewed material contained no earlier explicit statement of the cubicity refutation. Publication priority remains unverified."))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("chandran-sahoo-question-3-1"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(new Formula.NamedConstant(FormulaIdentifier.Create(name)), [.. args]);

@@ -24,6 +24,10 @@ $$\neg (\exists C \in \mathbb{N},\; \exists N_{0}: \mathbb{N}, \forall N \in \ma
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/ZeroDivisor/ChandranSahooCubicityRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chandran-sahoo-question-3-1` (refuted) by `D5/S3/Combinatorics/Graph/ZeroDivisor/ChandranSahooCubicityRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chandran-sahoo-question-3-1","declaration_gid":"D5/S3/Combinatorics/Graph/ZeroDivisor/ChandranSahooCubicityRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* L. Sunil Chandran and Suraj Kumar Sahoo (2025). *Boxicity of Zero Divisor Graphs*. DOI: [10.48550/arXiv.2505.12376](https://doi.org/10.48550/arXiv.2505.12376). URL: <https://arxiv.org/abs/2505.12376v1>.
@@ -42,7 +46,7 @@ The geometry uses the classical complete multipartite cubicity bound of Roberts.
 
 The number of distinct prime factors of N is a. Choose a = 5C + N₀ + 2. Since P ≥ 2ᵃ, N exceeds the cutoff. A representation within the proposed bound would give 2ᵈ ≤ (2ᵃ)ᶜ(2^L(N))ᶜ ≤ Pᶜ(2N)ᶜ ≤ P^(5C) < Pᵃ. This contradicts the coding bound.
 
-The independent review obtained the same asymptotic contradiction from Chattopadhyay, Patra and Sahoo’s 2019 gcd decomposition (Lemmas 2.3–2.4 and 2.7). With P a product of a distinct odd primes, the classes of gcd P²/pᵢ modulo P³ induce a complete multipartite graph. The class sizes are φ(Ppᵢ) = pᵢφ(P) by Young’s 2015 Proposition 2.1. Since p−1 ≥ √p for every odd prime p, each size is at least √P. The classical multipartite bound then gives cubicity at least (a/2) log₂ P, yielding a ratio of at least a/8 to a + log₂(P³). The reviewed literature contained no earlier explicit refutation of the cubicity upper bound.
+A second derivation of the same asymptotic contradiction follows from Chattopadhyay, Patra and Sahoo’s 2019 gcd decomposition (Lemmas 2.3–2.4 and 2.7). With P a product of a distinct odd primes, the classes of gcd P²/pᵢ modulo P³ induce a complete multipartite graph. The class sizes are φ(Ppᵢ) = pᵢφ(P) by Young’s 2015 Proposition 2.1. Since p−1 ≥ √p for every odd prime p, each size is at least √P. The classical multipartite bound then gives cubicity at least (a/2) log₂ P, yielding a ratio of at least a/8 to a + log₂(P³). The gcd decomposition and class counts are published results of those authors. The asymptotic contradiction is a deduction from those results and Roberts’s classical multipartite bound. The reviewed material contained no earlier explicit statement of the cubicity refutation. Publication priority remains unverified.
 
 ## References
 

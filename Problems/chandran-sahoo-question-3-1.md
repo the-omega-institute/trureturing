@@ -49,7 +49,9 @@ $2^d\leq P^{5C}<P^a$.
 ## Evidence
 
 `D5/S3/Combinatorics/Graph/ZeroDivisor/ChandranSahooCubicityRefutation.result`
-negates the eventual upper bound. Its claim quantifies over all natural
+negates the eventual upper bound. The typed Scribe resolution binds the
+result to this dossier and the canonical frozen state records its declaration
+identity. Its claim quantifies over all natural
 constants and cutoffs and expresses the bound by the existence of a
 representation in the allowed dimension. Normalizing closed cubes of
 common positive side length gives the distance predicate in Lean.
@@ -63,8 +65,7 @@ First-tier external question. The counterexample family is proved in
 Lean using explicit residues and the classical multipartite argument
 of Roberts.
 
-The independent review derived a second asymptotic argument from the
-published gcd classes. For a product $P$ of distinct odd primes, put
+A second derivation follows from the published gcd classes. For a product $P$ of distinct odd primes, put
 $d_i=P^2/p_i$. Chattopadhyay, Patra and Sahoo’s 2019 Lemmas 2.3–2.4 and
 2.7 give complete adjacency across these classes because $P^3$ divides
 $d_i d_j$ for $i\ne j$, and independence within each class because
@@ -78,6 +79,9 @@ $a+\log_2(P^3)$ is at least $a/8$ and grows without bound.
 
 ## ASSUMED-UNVERIFIED
 
-The reviewed literature contained no earlier explicit refutation of the
-cubicity upper bound. Publication priority remains unverified.
+The gcd decomposition and class counts are credited to their published
+authors. The asymptotic contradiction above is a deduction from those
+results and Roberts’s classical bound. The reviewed literature contained
+no earlier explicit statement of the cubicity refutation. Publication
+priority remains unverified.
 [Question and preregistration](https://github.com/the-omega-institute/trureturing/issues/38955)
