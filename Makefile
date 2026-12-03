@@ -88,6 +88,13 @@ lean-cache-from-github-without-mathlib: export LEAN_CACHE_LOCAL_ASSETS ?=
 lean-cache-to-github-without-mathlib: $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),,require-full-build)
 	@/bin/bash tools/scripts/worktree/lean-cache-publish.sh publish --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),--no-build) $(if $(filter 1,$(LEAN_CACHE_INDEXED)),--indexed)
 
+ifeq ($(LEAN_COMPILER_CACHE),bundle)
+lean-cache-from-github-without-mathlib: | install-tools
+lean_cache_fetch = env -u TRURETURING_COMPILER_CACHE_COMPONENT /bin/bash tools/scripts/worktree/lean-cache-publish.sh fetch
+else
+lean_cache_fetch = MISE_ACTIVATE_AGGRESSIVE=1 mise exec http:trureturing-compiler-cache http:chrono-compiler-restore-cache http:trureturing-lean-report -- trureturing-lean-cache-fetch
+endif
+
 lean-cache-from-github-without-mathlib:
 	@args=(); \
 	if [[ -n "$$LEAN_CACHE_APPROVED_TAG" ]]; then args+=(--approved-tag "$$LEAN_CACHE_APPROVED_TAG"); fi; \
@@ -95,7 +102,7 @@ lean-cache-from-github-without-mathlib:
 	if [[ -n "$$LEAN_CACHE_LOCAL_ASSETS" ]]; then args+=(--local-assets "$$LEAN_CACHE_LOCAL_ASSETS"); fi; \
 	if [[ "$$LEAN_CACHE_INDEXED" == 1 ]]; then args+=(--indexed); fi; \
 	read -ra targets <<< "$$LEAN_CACHE_TARGETS"; for target in "$${targets[@]}"; do args+=(--target "$$target"); done; \
-	mise exec http:trureturing-compiler-cache http:chrono-compiler-restore-cache http:trureturing-lean-report -- trureturing-lean-cache-fetch --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" --tag "$$LEAN_CACHE_TAG" $(if $(filter 1,$(REFRESH_STALE)),--refresh-stale) "$${args[@]}"
+	$(lean_cache_fetch) --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" --tag "$$LEAN_CACHE_TAG" $(if $(filter 1,$(REFRESH_STALE)),--refresh-stale) "$${args[@]}"
 
 warm-donor: require-full-build
 	@/bin/bash tools/scripts/worktree/warm-donor.sh
