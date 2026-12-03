@@ -7,20 +7,21 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Observer.Conditioning;
 internal sealed class UnlabelledCalibrationOverlapDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Can the whole set of matched catalogue ranks be recovered from local unordered subset signatures?",
-        H("Recovering globally matched catalogue ranks"),
+        "When do coincident readings identify the labels of every matched subset?",
+        H("Recovering ranks from two separate calibrations"),
         Blocks(
-            Paragraph(Text("Two finite rank sets I and J are observed through their own injective scalar calibrations f and g. Denote the number of common calibrated values by h, and let L and R be the sets of source ranks responsible for those common values on the two sides. Fix a positive integer k. Write H for the following identification condition: whenever k ranks of I and k ranks of J have the same set of calibrated values, their two rank sets are equal.")),
+            Paragraph(Text("Two finite rank sets I,J are observed through independent injective scalar calibrations f,g. Their common calibrated values have cardinality h. Let L and R be the source labels of these values in I and J. Fix a positive integer k. Write H when every k-subset in I and k-subset in J with equal calibrated images have the same source labels. Write D when every i in I and j in J with f(i)=g(j) satisfies i=j.")),
             Describe.Lean(DescribeId.Create("unlabelled-calibration-overlap"),
                 DeclarationHandle.Create("D5/S3/Observer/Conditioning/UnlabelledCalibrationOverlap.recognized_overlap"),
-                H("Local subset recognition controls all matched labels"),
+                H("Recognition at, above and below the threshold"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    Open, F.Id("k"), Sp, Gt, Sp, D(0), Sp, Land, Sp, F.Id("H"), Close, Sp, Implies, Sp,
-                    Open, Open, F.Id("k"), Sp, Le, Sp, F.Id("h"), Sp, Implies, Sp, F.Id("L"), Sp, Eq, Sp, F.Id("R"), Close, Sp, Land, Sp,
-                    F.Id("h"), Sp, Le, Sp, F.Id("max"), Open, F.Id("k"), Minus, D(1), Comma, F.Id("card"), Open, F.Id("intersection"), Open, F.Id("I"), Comma, F.Id("J"), Close, Close, Close, Close))),
+                    Open, F.Id("H"), Sp, Iff, Sp, Open, F.Id("k"), Sp, Le, Sp, F.Id("h"), Sp, Implies, Sp,
+                    F.Id("L"), Sp, Eq, Sp, F.Id("R"), Close, Sp, Land, Sp, Open, F.Id("k"), Sp, Lt, Sp,
+                    F.Id("h"), Sp, Implies, Sp, F.Id("D"), Close, Close, Sp, Land, Sp,
+                    Open, F.Id("H"), Sp, Implies, Sp, F.Id("h"), Sp, Le, Sp, F.Id("M"), Close))),
                 AssessedProvenance.FromRepo(), Blocks(
-                    Paragraph(Text("Each common output has one source rank in each record. Thus the calibrated image of L under f is the calibrated image of R under g, and both rank sets have cardinality h. If h≥k, pick any i in L and extend its singleton to k matched source ranks A. Pull the observed set f(A) back through the second calibration within J to form B. Each selected value already occurs on the second side, so g(B)=f(A). Injectivity gives |B|=k. The recognition hypothesis yields A=B, placing i in R. Interchanging the two records gives the other inclusion.")),
-                    Paragraph(Text("When h≥k this common matched rank set lies inside I∩J. When h<k its size is at most k−1. These alternatives yield the stated bound. A set can be recovered even if a calibration permutes its members. For instance, on four common ranks an order reversal can preserve the full unordered set while exchanging rank positions within it.")),
-                    Paragraph(Text("For the six-height projective clock, k=4. A no-pole projective calibration on the sampled interval preserves or reverses its order. The experiment compares cross-ratios of the sorted quadruples to check the required identification condition on its finite catalogue. Aligning three points and using the identity calibration on all previously shared ranks are separate attainment witnesses for that application. The general theorem starts from injectivity and subset recognition. https://github.com/the-omega-institute/trureturing-books/issues/6171#issuecomment-7358085363"))),
+                    Paragraph(Text("Here M=max(k−1,|I∩J|). If h<k there are too few common outputs to match any k-subset. If h=k the only possible pair consists of L and R, so equality of these sets characterizes recognition. If h>k recognition recovers each individual partner. For a purported unequal matched pair i,j remove j from L. At least k labels remain, including i. Choose k of these labels containing i. The inverse image of their outputs in J contains j, contradicting equality of the two source sets.")),
+                    Paragraph(Text("Conversely, when the individual partners agree, take a label in one of two subsets with the same output set. A matching label exists in the other subset and must be identical. This works in both directions. At equality of the counts, equal-size containment in L and R gives the same conclusion. For h≥k the recovered common matched set lies in I∩J; when h<k its size is at most k−1.")),
+                    Paragraph(Text("For example with k=h=4, four ranks with an identity calibration on one side and reversed order on the other recover the set while permuting its partners. To apply the criterion to a finite six-height projective clock one still needs a certificate for recognition under the allowed calibrations. Sorted quadruple cross-ratios distinguish source quadruples if they are pairwise distinct on the particular catalogue. The general theorem makes this a separate input."))),
                 DescribeRole.Theorem))));
 }

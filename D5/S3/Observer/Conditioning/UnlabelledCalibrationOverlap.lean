@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Identification of every matched positive-size subset forces global recovery of the unordered matched labels above that threshold. -/
+   digest: Recognition of matched subsets is equivalent to unordered rank recovery at threshold and pointwise recovery strictly above it. -/
 import Mathlib.Tactic
 
 noncomputable section
@@ -67,9 +67,7 @@ private theorem recover_side {R S : Record} {k : ℕ} (hk : 0<k)
   have hb' := Finset.mem_filter.mp hb
   exact Finset.mem_filter.mpr ⟨hb'.1, Finset.map_subset_map.mpr hAR hb'.2⟩
 
-/-- Once k common observations exist, both records identify exactly the same
-set of contributing catalogue labels. The cardinality bound applies at all overlaps. -/
-theorem recognized_overlap (T : Trial) (k : ℕ) (hk : 0<k) (h : recognizes T k) :
+private theorem recognized_bound (T : Trial) (k : ℕ) (hk : 0<k) (h : recognizes T k) :
     (k≤overlap T → matched T.1 T.2=matched T.2 T.1) ∧
       overlap T ≤ max (k-1) (T.1.ranks∩T.2.ranks).card := by
   classical
@@ -90,5 +88,100 @@ theorem recognized_overlap (T : Trial) (k : ℕ) (hk : 0<k) (h : recognizes T k)
     exact (Finset.card_le_card sub).trans (le_max_right _ _)
   · apply le_trans _ (le_max_left _ _)
     omega
+
+private theorem pointwise (R S : Record) (k : ℕ) (hk : 0 < k) (H : recognizes (R,S) k)
+    (enough : k < overlap (R,S)) {i j : ℕ}
+    (hi : i ∈ R.ranks) (hj : j ∈ S.ranks)
+    (observation : R.calibrate i = S.calibrate j) : i = j := by
+  classical
+  by_contra distinct
+  let L := matched R S
+  have hiL : i ∈ L :=
+    Finset.mem_filter.mpr ⟨hi, Finset.mem_map.mpr ⟨j, hj, observation.symm⟩⟩
+  have hiErase : i ∈ L.erase j := Finset.mem_erase.mpr ⟨distinct, hiL⟩
+  have enoughErase : k ≤ (L.erase j).card := by
+    change k < L.card at enough
+    by_cases hjL : j ∈ L
+    · rw [Finset.card_erase_of_mem hjL]
+      omega
+    · rw [Finset.erase_eq_of_notMem hjL]
+      exact enough.le
+  obtain ⟨A, h_i_A, hA, hkA⟩ := Finset.exists_subsuperset_card_eq
+    (Finset.singleton_subset_iff.mpr hiErase)
+    (by simp; omega : ({i} : Finset ℕ).card ≤ k) enoughErase
+  have hAR : A ⊆ R.ranks := fun _ ha =>
+    (Finset.mem_filter.mp (Finset.mem_erase.mp (hA ha)).2).1
+  let B := S.ranks.filter fun x => S.calibrate x ∈ A.map R.calibrate
+  have same : A.map R.calibrate = B.map S.calibrate := by
+    ext value
+    constructor
+    · intro hv
+      obtain ⟨rank, hrank, rfl⟩ := Finset.mem_map.mp hv
+      have hL : rank ∈ L := (Finset.mem_erase.mp (hA hrank)).2
+      obtain ⟨other, hother, heq⟩ := Finset.mem_map.mp (Finset.mem_filter.mp hL).2
+      exact Finset.mem_map.mpr ⟨other, Finset.mem_filter.mpr ⟨hother, heq ▸ hv⟩, heq⟩
+    · intro hv
+      obtain ⟨rank, hrank, rfl⟩ := Finset.mem_map.mp hv
+      exact (Finset.mem_filter.mp hrank).2
+  have hkB : B.card = k := by simpa [hkA] using (congrArg Finset.card same).symm
+  have hjB : j ∈ B := Finset.mem_filter.mpr
+    ⟨hj, Finset.mem_map.mpr ⟨i, h_i_A (Finset.mem_singleton_self i), observation⟩⟩
+  have equalSets := H A B hAR (Finset.filter_subset _ _) hkA hkB same
+  have hjA : j ∈ A := equalSets ▸ hjB
+  exact (Finset.notMem_erase j L) (hA hjA)
+
+/-- Calibrated values agree at a common output only across the same label. -/
+def diagonal (T : Trial) := ∀ i∈T.1.ranks, ∀ j∈T.2.ranks, T.1.calibrate i=T.2.calibrate j → i=j
+
+/-- Recognition in terms of the one measured cardinality and its two possible identification laws. -/
+def classification (T : Trial) (k h : ℕ) : Prop :=
+  (recognizes T k ↔ (k≤h → matched T.1 T.2=matched T.2 T.1) ∧ (k<h → diagonal T)) ∧
+  (recognizes T k → h≤max (k-1) (T.1.ranks∩T.2.ranks).card)
+
+private theorem submatched {R S : Record} {A B : Finset ℕ} (a : A⊆R.ranks) (b : B⊆S.ranks)
+    (same : A.map R.calibrate=B.map S.calibrate) : A⊆matched R S := by
+  classical
+  intro i hi
+  refine Finset.mem_filter.mpr ⟨a hi,?_⟩
+  exact Finset.map_subset_map.mpr b ((same ▸ Finset.mem_map.mpr ⟨i,hi,rfl⟩) :
+    R.calibrate i ∈ B.map S.calibrate)
+
+private theorem reverse_recognition (T : Trial) (k : ℕ)
+    (common : k≤overlap T → matched T.1 T.2=matched T.2 T.1)
+    (diag : k<overlap T → diagonal T) : recognizes T k := by
+  classical
+  obtain ⟨R,S⟩ := T
+  intro A B a b sizeA sizeB same
+  have left := submatched a b same
+  have right := submatched b a same.symm
+  have enough : k≤overlap (R,S) := sizeA ▸ Finset.card_le_card left
+  by_cases strict : k<overlap (R,S)
+  · have d := diag strict
+    ext i
+    constructor
+    · intro hi
+      have h : R.calibrate i ∈ B.map S.calibrate := same ▸ Finset.mem_map.mpr ⟨i,hi,rfl⟩
+      obtain ⟨j,hj,eq⟩ := Finset.mem_map.mp h
+      exact (d i (a hi) j (b hj) eq.symm) ▸ hj
+    · intro hi
+      have h : S.calibrate i ∈ A.map R.calibrate := same.symm ▸ Finset.mem_map.mpr ⟨i,hi,rfl⟩
+      obtain ⟨j,hj,eq⟩ := Finset.mem_map.mp h
+      exact (d j (a hj) i (b hi) eq) ▸ hj
+  · have eq : (matched R S).card=k := le_antisymm (Nat.le_of_not_gt strict) enough
+    have both := common enough
+    change matched R S=matched S R at both
+    have al : A = matched R S := Finset.eq_of_subset_of_card_le left (by rw [eq,sizeA])
+    apply al.trans
+    rw [both]
+    apply (Finset.eq_of_subset_of_card_le right _).symm
+    rw [← both,eq,sizeB]
+
+/-- Recognition is equivalent to unordered recovery at and above the threshold together
+with pointwise recovery strictly above it. These conditions also imply the sharp overlap bound. -/
+theorem recognized_overlap (T : Trial) (k : ℕ) (hk : 0<k) : classification T k (overlap T) := by
+  refine ⟨⟨fun h => ⟨(recognized_bound T k hk h).1,?_⟩,fun h => reverse_recognition T k h.1 h.2⟩,
+    fun h => (recognized_bound T k hk h).2⟩
+  intro enough i hi j hj eq
+  exact pointwise T.1 T.2 k hk h enough hi hj eq
 
 end D5.S3.Observer.Conditioning.UnlabelledCalibrationOverlap

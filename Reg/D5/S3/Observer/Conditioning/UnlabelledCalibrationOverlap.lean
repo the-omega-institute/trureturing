@@ -28,9 +28,7 @@ private theorem depends : ObservationalDependence overlapSignature measured := b
 
 abbrev overlapArena : Arena where
   signature := overlapSignature
-  Law observer := ∀ (T : Trial) (k : ℕ), 0<k → recognizes T k →
-    (k≤overlap T → matched T.1 T.2=matched T.2 T.1) ∧
-      observer.readout () () T ≤ max (k-1) (T.1.ranks∩T.2.ranks).card
+  Law observer := ∀ (T : Trial) (k : ℕ), 0<k → classification T k (observer.readout () () T)
 
 private theorem erased_fails : ¬overlapArena.Law erased := by
   intro law
@@ -38,7 +36,7 @@ private theorem erased_fails : ¬overlapArena.Law erased := by
     intro A B h _ size _ _
     have empty : A=∅ := Finset.subset_empty.mp h
     simp [empty] at size
-  have bad := (law (catalogue ∅,catalogue ∅) 1 (by decide) vac).2
+  have bad := (law (catalogue ∅,catalogue ∅) 1 (by decide)).2 vac
   change 1 ≤ max (1-1) ((∅ : Finset ℕ) ∩ ∅).card at bad
   simp at bad
 
@@ -74,7 +72,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body","body","body","body","arg","fn","arg"]
+      path := #["body","body","body","arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
