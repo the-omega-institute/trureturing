@@ -76,6 +76,8 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; 0<a \Rightarrow 0<b \R
 
 *Commentary.*
 
+Each positivity assumption is necessary. For leaf counts (0, 2) or (2, 0), the only allowed denominator is one, giving lower minimum 5. The upper minimum is 4, attained at the same pair. Every enlargement has gcd at most its coordinate sum, and its larger coordinate is at least two, so its construction value is at least 4.
+
 At denominator one the lower term is three times the total leaf count minus one. At any denominator at least the total leaf count, all three ceilings are one and the term is three times the denominator. Thus the lower minimum bounds the term at every positive denominator.
 
 For each enlargement, use its greatest common divisor as denominator to bound the lower minimum by the first upper term. Use the maximum as denominator for the second upper term. At that denominator the individual ceilings are one and the ceiling of the sum is at most two.

@@ -38,7 +38,7 @@ A positive pair with unequal attained values would refute the claim. Both minima
 
 ## Evidence
 
-The Lean theorem `D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.result` proves the equality over all positive natural-number inputs. The definitions take the natural-number infima of the paper's exact value sets, and the proof establishes attainment of each. [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.lean) · [Library note](../Library/FiniteGroups/fokamsouopbitjoka2026doublestar.md)
+The Lean theorem `D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.result` proves the equality over all positive natural-number inputs. The definitions take the natural-number infima of the paper's exact value sets, and the proof establishes attainment of each. [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.lean) · [Library note](../Library/CayleyGrowth/fokamsouopbitjoka2026doublestar.md)
 
 ## Triage
 

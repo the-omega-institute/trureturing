@@ -8,7 +8,7 @@ internal sealed class DoubleStarArithmeticDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGroups/fokamsouopbitjoka2026doublestar");
+        LibraryNoteRef.Create("D5/L/CayleyGrowth/fokamsouopbitjoka2026doublestar");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The two attained arithmetic bounds for a double star coincide for all positive leaf counts.",
@@ -31,6 +31,10 @@ internal sealed class DoubleStarArithmeticDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(Disp(Result())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
+                    Paragraph(Text("Each positivity assumption is necessary. For leaf counts (0, 2) or (2, 0), "
+                        + "the only allowed denominator is one, giving lower minimum 5. The upper minimum is 4, "
+                        + "attained at the same pair. Every enlargement has gcd at most its coordinate sum, "
+                        + "and its larger coordinate is at least two, so its construction value is at least 4.")),
                     Paragraph(Text("At denominator one the lower term is three times the total leaf count minus one. "
                         + "At any denominator at least the total leaf count, all three ceilings are one and the term is three times the denominator. "
                         + "Thus the lower minimum bounds the term at every positive denominator.")),
