@@ -17,6 +17,8 @@ jobs:
   backfill:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: ${{ inputs.timeout_minutes }}
+    env:
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/build/report-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:
@@ -28,6 +30,8 @@ jobs:
           path: build/report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
@@ -41,6 +45,15 @@ jobs:
             /.github/scripts/report_cache_facts.py
             /.github/scripts/restore_report_progress.py
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('build/report-workflow/.config/mise/conf.d/reg-interface.toml', 'build/report-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/build/report-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: build/report-workflow/.config/mise/conf.d
+          cache: false
       - env:
           REPORT_BACKFILL_MINUTES: ${{ inputs.timeout_minutes }}
         run: |
@@ -52,6 +65,9 @@ jobs:
           global-json-file: global.json
           cache: false
       - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Materialize the source-pinned Reg interface
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        run: lake -d Reg env true
       - name: Cache verified reports and migrate complete physical report groups
         uses: ./build/report-workflow/.github/actions/lean-report-cache
         with:

@@ -37,6 +37,16 @@ runs:
         path: ${{ fromJSON(inputs.cache-keys || '{}').dependency_archive_path }}
         key: ${{ fromJSON(inputs.cache-keys || '{}').dependency_key }}
         restore-keys: ${{ fromJSON(inputs.cache-keys || '{}').dependency_restore_prefix }}
+    - name: Validate and install the dependency seed
+      shell: bash
+      env:
+        DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+        DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+      run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+    - name: Resolve the Reg interface before reading project seeds
+      if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+      shell: bash
+      run: lake -d Reg env true
     - id: previous_checkpoint
       name: Find the last published cold Release checkpoint
       if: inputs.verification-history-anchor != '' && (inputs.checkpoint-run != '' || (inputs.checkpoint-seconds != '0' && fromJSON(github.run_attempt) > 1))
@@ -91,8 +101,6 @@ runs:
         AVAILABLE: ${{ steps.sharded.outputs.available || '0' }}
         COMPLETE: ${{ steps.sharded.outputs.complete || 'false' }}
         RESUMED: ${{ steps.resumed.outputs.available || '0' }}
-        DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-        DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
         PROJECT_OUTCOME: ${{ steps.project.outcome }}
       run: |
@@ -111,13 +119,9 @@ runs:
           [[ "$RESUMED" =~ ^[1-9][0-9]*$ && ( "$HANDOFF" == none || "$HANDOFF" == partial ) ]]
         fi
         echo "LEAN_RELEASE_HANDOFF seed=$HANDOFF available=$AVAILABLE complete=$COMPLETE resumed=$RESUMED"
-        args=(--dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME")
         if [[ "$AVAILABLE" == 0 && "$RESUMED" == 0 ]]; then
-          args+=(--project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME")
-        else
-          args+=(--layers dependency)
+          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers project --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
         fi
-        python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" "${args[@]}"
         if [[ "$COMPLETE" == true ]]; then
           echo 'STRATALINT_ACTIONS_CACHE_SEEDED=1' >> "$GITHUB_ENV"
         fi

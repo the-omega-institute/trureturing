@@ -25,7 +25,7 @@ if [[ ${1:-} != --transport-only ]]; then
 fi
 transport=tools/scripts/worktree
 if ! cmp -s Meta/tools-release.json "$publisher/Meta/tools-release.json"; then
-  python3 "$publisher/.github/scripts/install-tools.py" --cache-from "$PWD"
+  python3 "$publisher/.github/scripts/install-tools.py" --archive-only --cache-from "$PWD"
   cp "$publisher/$transport/lean_module_remote.py" "$publisher/$transport/lean_generation_objects.py" "$transport/"
 fi
 
