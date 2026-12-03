@@ -17,8 +17,9 @@ triage: anchor
 Equations (108)–(111) give the rank-one update of the interval covariance
 for the single-fermion primary and its modular frequency density.
 Equations (141)–(144) use one high-frequency occupation effect to give a
-lower bound at scaling dimension 1/2. Equation (148) conjectures the
-exponent and logarithmic factor at general dimension. [Section 5.5](https://arxiv.org/html/2612.02581v1#S5.SS5)
+lower bound at scaling dimension 1/2, and Eqs. (138)–(139) give the
+single-fermion exponent. Equation (148) conjectures the exponent and
+logarithmic factor for general primaries. [Section 5.5](https://arxiv.org/html/2612.02581v1#S5.SS5)
 
 At fixed interval fraction 1/2<x<1, take a product of m independent
 single-fermion primaries with total dimension m/2. Restrict each species
@@ -31,5 +32,21 @@ finite-mode projection is even and belongs to the interval algebra.
 For a small primary mixture weight t, that binary test gives a
 relative-entropy lower bound of order
 t^(1/x)[log(1/t)]^((m−1)/x), including the conjectured logarithmic power.
-The proof applies at the fixed interval and the upper bound remains
-open. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1359)
+For the matching upper bound, the finite-mode primary Fock density
+is a sum of a vacuum term and a positive creation-operator update.
+Tensor expansion and decomposition by total modular energy bound
+the high-shell trace by two-point orthogonality and the sandwiched
+Hilbert–Schmidt norm of the low shells by the four-point Wick rule
+and weighted Cauchy–Schwarz. This gives a finite-cutoff-uniform bound
+of order λ^(1−1/x)(1+log λ)^((m−1)/x) for the hockey-stick divergence
+of the primary relative to the vacuum. The integral formula gives
+the same entropy order as the lower bound. Hiai's martingale
+convergence theorem carries the upper bound to the interval algebra.
+[Hirche–Tomamichel, Corollary 2.3](https://arxiv.org/abs/2306.12343) · [Hiai, Theorem 4.1(v)](https://arxiv.org/abs/1805.02050)
+
+The two bounds establish the order from Eq. (148) for independent
+single-fermion products of dimension m/2 at fixed interval fraction
+1/2<x<1. The logarithmic factor for m≥2 comes from the multiplicity
+of tuples at comparable total modular frequency. The conjecture for
+general primaries remains open.
+[Proofs and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1359)
