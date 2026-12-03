@@ -294,3 +294,92 @@ incompatible upper bounds for all permitted fiber sizes.
 The conjecture for arbitrary simplicial complexes remains
 open, including complexes with branching triangle incidence.
 [Proof of the connected pseudomanifold case](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7313199437)
+
+## Primitive top-cycle normalization and branching defects
+
+For a three-dimensional finite complex with the rational cohomology
+ring of \(T^3\), any sign-respecting pairing of the face occurrences
+in the primitive integral top cycle, followed by normalization, has
+one tetrahedron-dual component. The oriented normal pseudomanifold
+maps its integral top class isomorphically and surjects onto rational
+first and second homology.
+
+Let \(h_i\) be the respective rational homology-kernel dimensions
+and \(G\) the sum of vertex-link genera. If \(m\) is the excess
+tetrahedron multiplicity, \(b=2f_3(S)-f_2(S)\) for the cycle support,
+and \(u=f_3(K)-f_3(S)\), then
+\(0\leq G=h_2-h_1\) and \(h_2\leq m+b+u\).
+When the opposite edge of adjacent tetrahedra is absent, their
+complementary nine labels must detect all three ambient degree-two
+directions. Coincident restriction kernels of two face-completion
+vertices force a mutual edge with no triangles to the original five
+labels. An exact local example verifies that coincidence is possible.
+The general branching case on fourteen labels remains open.
+[Proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7379839261)
+
+## Bounds on triangle branching
+
+In the fourteen-vertex case, every triangle of the primitive
+detecting cycle has at most seven supporting apices. A missing
+apex edge forces at most five, and a present zero-period apex
+edge forces at most six. In the six-apex equality case the
+zero-period edges form three pairs and the exterior completions
+use the same base pair. In the seven-apex case all apex edges
+are present with nonzero period. The proof uses the six-label
+rank restriction, exterior completion patterns and allowed-flag
+filling surgery for the eight-apex case.
+[Exact branching restrictions and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7380877172)
+
+## Branching at most five in a support-minimal realization
+
+Every supported triangle in a hypothetical fourteen-vertex torus-ring complex has at most six apices. A triangle with six apices and a zero-period pair admits an elementary expansion and alternative collapse that preserves the full homotopy type and all fourteen vertices while reducing the primitive cycle support by three. A six-apex triangle with nonzero mutual periods is impossible, by the exhaustive row/column completion classification. The three-common-column, repeated-column and dedicated-row cases admit cocycle-compatible link closures and potential-labeled auxiliary complexes. In the final two-dedicated-row case a relative edge-incidence map bounds the second Betti number by three, and componentwise conservation closes the four ordinary links even when their original boundaries are nonzero. The comparison cycles use at most eleven labels. Homological relations among the lifted links give zero alternating triple-cup correction cycles that delete an apex.
+
+Consequently a support-minimal fourteen-vertex realization has maximum supported triangle incidence five. Lower branching degrees and extra ambient homology defects remain open, and the arbitrary-complex vertex interval is still 14–15.
+[Seven-apex exclusion and zero-period surgery](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7381959830)
+· [Complete nonzero six-apex exclusion and independent case review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7383768169)
+
+## Lower-incidence support reduction and signed normalization correction
+
+Choose a hypothetical realization minimizing top-cycle support, then total simplices. An inactive apex pair at a triangle with at least three supporting apices cannot have two supported internal completions, by an elementary expansion and collapse. At degree five a single internal completion also admits a support-reducing three-to-two move, and a zero-period apex edge without a supported completion has a tree link and can be removed by collapses. Thus every present apex edge at degree five has nonzero period. A missing pair forces two exterior vertices in each of the three base-pair columns. The primitive normalization admits an exact defect formula \(h_2=h_1+G=m+b+u-a-t-c\), where the last three nonnegative terms are signed-incidence ranks and the correction for ambient attachments. The full branching obstruction remains open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7384530814)
+
+## Complete five-apex exclusion with three common columns
+
+Five nonzero-period supporting apices cannot share three common exterior completion columns. The actual coupled marked-triangle system closes using a second potential copy for a shared pendant, flat extensions, and a sixteen-tetrahedron correction whose coefficient is forced by the boundary. The weighted closed-link sum lifts and bounds in the resulting potential complex. Global potentials make the pulled-back cup factors exact, permitting relations involving all apices and compatible link transfers. The remaining degree-five cases have no common three-column transversal or have missing apex pairs.
+[Core-lifting and transfer lemmas](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7384996411)
+· [Complete exclusion and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7385892173)
+
+## Exclusion of all degree-five missing apex pairs
+
+In the support-minimal fourteen-vertex normal form, a degree-five base triangle must have all ten apex edges present with nonzero period. If an apex pair is missing, the two forced complementary sets of single-column exterior vertices give two actual punctured octahedral links. In the eleven-vertex core obtained by omitting the other three apices, every alternating degree-two cup cochain vanishes except possibly on three opposite-column triangles. Each actual such triangle is ambient-maximal. Its indicator is a cocycle annihilating degree-one cohomology under cup product, hence exact by the perfect torus-ring pairing. Consequently the entire ambient degree-two cohomology restricts to zero on the core, contradicting the complementary-cut rank inequality. The argument covers one or two missing matching edges. Complete nonzero-period degree-five patterns outside the common-column case, and lower branching degrees, remain open.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7387255789)
+
+A top-dimensional trimming lemma also permits support-minimizing surgeries after attaching flat tetrahedra. If a three-dimensional extension on the same labels preserves first and second rational homology, choose a minimal detecting cycle in the extension and retain enough additional top simplices to span the full third boundary image. The resulting torus-ring subcomplex has one-dimensional top homology and retains that detecting cycle. This converts an explicit support reduction in the extension into a valid support-minimality contradiction.
+[Proof, octahedral transfer and connected-link extension](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7387267147)
+
+## Exclusion of multiple-column exterior vertices at degree five
+
+In the globally support-minimal all-nonzero-apex regime, every serving exterior vertex serves just one base-pair column. A multiple-column row would saturate the five exterior completion resources of its zero-period five-set. The signed boundary budget and homology-preserving support surgeries exclude each possibility, including the case of an ambient maximal triangle. When a single-column serving vertex has a zero or missing opposite-base edge, the forced pattern has exactly two exterior vertices that serve no column and a four-tetrahedron edge star. The exceptional pattern remains open.
+
+For the two-per-column regime, an isolated singleton source patch cannot have its three choices contained in another apex's row. The rational top-dimensional trimming lemma proves the support drop for that transfer and also handles connected traces with two shared choices. As a consequence, all five-singleton isolated patterns are excluded by complementary binary words, including the repeated-word case. The unrestricted degree-five and lower-branching cases remain open.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7388200683)
+
+## Exclusion of the zero-opposite-base-edge configuration
+
+Every serving exterior vertex of the all-nonzero degree-five normal form has an existing opposite-base edge with nonzero period. The earlier forced exceptional pattern with two unused column labels is impossible. Actual boundary cancellation at each ordinary apex gives a complete list of return paths between the common columns. Maximal-triangle indicators and the complementary restriction inequality handle all cases except a common-spoke configuration. In that configuration the supported chain separates into cycles on proper subsets of the fourteen labels, contradicting the one-dimensional top homology and the general triple-product vertex bound. The result covers missing and zero opposite-base edges, and missing ordinary column edges.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7389100575)
+
+## The all-serving two-common-column regime
+
+For the degree-five (4,1,1) service distribution, every edge on a graph cycle must belong to a triangle, by the torus-ring degree-one multiplication pairing. This forces actual signed nonzero cross-period triangles at both common-column vertices and excludes flat exterior periods. If their mutual edge is missing or has period outside zero and the two exceptional nonzero values, the four remaining exterior labels give two exact 2+1+1 resource partitions. Distinct unique zero-neighbor labels in those partitions are impossible by actual signed boundary cancellation. This last exclusion holds whenever both partitions saturate and the common-column edge is missing or nonzero. Same-zero-neighbor and unused-label cases remain open.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7390256978)
+
+## Exclusion of all doubly saturated (4,1,1) cases
+
+The common-zero-neighbor branch of the two exact 2+1+1 resource partitions is also impossible. Different positive-role sets force a single nonzero boundary term. Equal positive-role sets force the degree-two restriction rank on an eleven-label core to be at most one, whereas the complementary three-label cut requires rank at least two. Together with the distinct-zero-neighbor exclusion, this proves that no all-serving (4,1,1) configuration has both partitions saturated. Its common-column edge must exist with period zero or one of the two exceptional nonzero values, and in the latter case at most one partition is saturated.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7390828387)
+
+## Exclusion of the all-serving (4,1,1) zero-common-edge case
+
+The two common column vertices cannot have a zero-period mutual edge. The six-set rank condition makes each apex's zero-spoke graph on the four remaining exterior labels a matching. Signed three-to-two support reduction preserves rational first and second homology, with top trimming preserving the torus ring. This rules out the cross-period edges that would be required by the cyclic-edge cup obstruction. The complete local theorem includes arbitrary mixed supported rows. The two exceptional nonzero common-edge periods remain to be addressed.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7391843057)

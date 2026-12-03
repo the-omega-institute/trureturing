@@ -36,6 +36,15 @@ runs:
     - name: Reserve time to save producer progress
       shell: bash
       run: echo "STRATALINT_CACHE_PRODUCER_DEADLINE_AT=$(( $(date +%s) + 18000 ))" >> "$GITHUB_ENV"
+    - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      if: hashFiles('.config/mise/conf.d/reg-interface.toml', '.config/mise/conf.d/reg-workspace.toml') != ''
+      env:
+        MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+        MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+      with:
+        version: 2026.11.12
+        working_directory: .config/mise/conf.d
+        cache: false
     - name: Install the pinned tools release
       if: hashFiles('Meta/tools-release.json', '.github/scripts/install-tools.py') != ''
       shell: bash
@@ -157,6 +166,13 @@ runs:
           echo 'restored=true' >> "$GITHUB_OUTPUT"
           echo "attempt=${RESUME_KEY##*-}" >> "$GITHUB_OUTPUT"
         fi
+    - name: Install the pinned compiler cache tools
+      if: steps.native_resume.outputs.restored != 'true' && (inputs.release-seed-tag != '' || inputs.release-seed-producer != '')
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: '2026.11.12'
+        install_args: 'http:trureturing-compiler-cache http:chrono-cache'
+        cache: false
     - id: release
       name: Restore the explicitly selected Release
       if: steps.native_resume.outputs.restored != 'true' && (inputs.release-seed-tag != '' || inputs.release-seed-producer != '')

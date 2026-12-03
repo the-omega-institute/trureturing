@@ -236,3 +236,275 @@ multiplicity at least \(n-3\) in dimension \(3\times n\).
 The unrestricted higher-dimensional question remains open.
 
 [Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7360828905)
+
+## Real symmetric pencils with sparse supports or a controlled Schur remainder
+
+Let \(W=I_m\otimes A+D\otimes B+H\otimes C\geq0\), with
+\(D\) real diagonal, \(H\) real symmetric, and \(A,B,C\) Hermitian.
+The off-diagonal support graph of \(H\) may contain cycles.
+If its 2-core has a vertex cover of size at most two, \(W\)
+is separable for every finite second-factor dimension. Schur
+elimination of a leaf with coupling \(v\otimes C\) separates a
+positive product sum by the spectral resolution of
+\(K^{-1/2}CK^{-1/2}\), with \(K\) the positive pivot. After pruning
+leaves, eliminate the independent complement of the cover.
+All Schur corrections are supported on the cover, and the
+two-index remainder is positive and fixed by first partial
+transpose. The same spectral split separates that remainder.
+Regularization and closure handle singular pivots.
+
+There is also a transfer-span criterion for binary \(D=P\), where
+\(P=I_3\oplus0_q\) and
+\(H=\begin{pmatrix}F&V\\ V^{\mathsf T}&G\end{pmatrix}\).
+After shifting by an eigenvalue of \(G\) and filtering the
+second factor to normalize the identity coefficient, the
+positive Schur remainder is
+\[
+I_3\otimes(I+B)+F\otimes C-
+ \sum_g VE_gV^{\mathsf T}\otimes C^2(I+gC)^{-1}.
+\]
+Here \(E_g\) are the spectral projections of \(G\). If
+\(\dim_{\mathbb R}\operatorname{span}\{I_3,F,VE_gV^{\mathsf T}:g\}\leq3\),
+the remainder meets Cariello's real qutrit separability
+theorem. The removed term is separable in a spectral basis of
+\(C\). An explicit irreducible pencil acting on \(\mathbb C^9\)
+satisfies this criterion and contains no nonzero complex rank-at-most-two
+coefficient direction. Every positive operator in its tensor
+product with \(M_n\) is separable for all finite \(n\).
+
+A strictly positive rational \(6\times6\)-factor pencil of
+operator Schmidt rank three has a Schur remainder of rank four
+in that sense, so the general induction lacks rank control.
+A separate signed eight-cycle on a \(4\times4\) product basis
+has commuting off-diagonal blocks, is fixed by both partial
+transposes, is positive for \(|a|\leq1/\sqrt{2+\sqrt2}\),
+and is separable exactly for \(|a|\leq1/2\). Its operator Schmidt
+rank is eight for nonzero \(a\). The unrestricted rank-three
+question remains open.
+[Cariello, Theorem 16](https://arxiv.org/abs/2004.04226v4)
+· [Proofs, explicit matrices and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7368329593)
+
+## Entangled Schur remainders of positive rank-three pencils
+
+Positivity and scalar identity off-diagonal blocks do not imply
+separability. Every strictly positive real tensor in
+\(\operatorname{Sym}_p(\mathbb R)\otimes\operatorname{Sym}_m(\mathbb R)\)
+is a local compression of a positive scalar-coupling tensor.
+Choose the rows of \(R\) to be the vectors \(e_i\) and \(e_i+e_j\).
+Their outer products span the real symmetric matrices, so the
+given tensor has a representation
+\[
+W_0=(I_p\otimes R^{\mathsf T})
+   \bigl(\sum_j D_j\otimes E_j\bigr)(I_p\otimes R).
+\]
+Adding \(tI_p\otimes P_0\), where \(P_0\) projects onto
+\(\operatorname{ran}(R)^\perp\), makes the larger tensor positive
+definite for sufficiently large \(t\), while preserving this
+compression. Thus entanglement survives the lift.
+An explicit integer \(3\times6\) example has operator Schmidt
+rank six and an ambient block-positive witness of pairing \(-12\),
+obtained by lifting a symmetrized Choi witness.
+
+For rational data \(S=I_p\otimes B_0+\sum_j D_j\otimes E_j\),
+the binary Schur family can realize this entire class with
+unrestricted lower-block dimension. Set \(c_j=1/j\) and
+\(g=0,\ldots,n-1\), so \(K_{jg}=1/[j(j+g)]\) is invertible.
+Interpolate symmetric matrices \(A_g\) satisfying
+\(D_j=I_p-\sum_g K_{jg}A_g\). Shift each residue by a scalar
+\(\lambda_g I_p\) to obtain a positive rational Gram matrix
+\(V_gV_g^{\mathsf T}\), and absorb
+\(\sum_g K_{jg}\lambda_g\) into the corresponding diagonal
+entry of \(B\). This gives the prescribed remainder exactly.
+A concrete rational positive \(107\times6\) parent has operator
+Schmidt rank three and the entangled \(3\times6\) remainder
+above. The triangular Schur congruence generally acts nonlocally.
+The separability of the whole parent remains open.
+
+For the special subtractive rank-one coupling
+\(S=\operatorname{diag}(A_i)-bb^*\otimes I_p\geq0\),
+separability does hold in arbitrary dimensions. With strictly
+positive pivots, Schur positivity is equivalent to
+\(\sum_i|b_i|^2 A_i^{-1}\leq I_p\).
+Inverse Jensen for each \(A_i\) preserves this condition under
+every unital positive map on the \(p\)-dimensional factor.
+The positive-map separability criterion and regularization
+then establish the full claim.
+
+[Ha–Kye, generalized Choi witness](https://arxiv.org/abs/1107.2720v1)
+· [Proofs and exact rational construction](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7368858372)
+
+## Sharp rank-two subtractive coupling and the whole-parent test
+
+The subtractive coupling criterion extends to a real matrix
+\(U\) with at most two columns. Every positive operator
+\[
+T=\operatorname{diag}(A_i)-UU^{\mathsf T}\otimes K,\qquad K\geq0,
+\]
+with arbitrary complex Hermitian \(A_i\), is physically
+separable at all finite dimensions. For an invertible \(K\),
+filter it to the identity. After regularization the Schur
+condition is
+\[
+R=I_r\otimes I-\sum_i u_i u_i^{\mathsf T}\otimes A_i^{-1}
+\geq0,\qquad r\leq2 .
+\]
+Since \(U\) is real, \(R\) is invariant under transpose on
+its actual one- or two-dimensional factor. It is separable
+by the one-factor symmetry theorem. Every unital positive
+map preserves its positivity, and inverse Jensen supplies
+the positive difference between the mapped inverse and the
+inverse of the mapped diagonal block. The positive-map
+criterion and regularization then prove separability of \(T\).
+The rank-three scalar coupling example above makes the rank
+bound sharp in this class.
+
+Consequently, a binary parent with diagonal \(D\),
+\(H=D-UU^{\mathsf T}\), and \(C\geq0\) is separable. An
+explicit irreducible rational balanced \(3+3\) parent in
+this class has transfer span five and no nonzero coefficient
+direction of complex rank at most two.
+
+For the earlier 107-by-6 parent, the Schur elimination map
+sends vectors with a fixed second-factor product direction
+onto the entire upper \(3\times6\) vector space. Thus pulling
+back a Hermitian Schur witness along that map is block-positive
+only if the original witness is positive semidefinite. The
+explicit transported Choi witness has a negative product
+expectation despite its negative pairing with the parent.
+
+The parent also decomposes locally into a rational active
+21-by-6 parent and 86 first-factor dimensions carrying
+positive products. The exact positive-map test on the active
+parent retains an inverse-Jensen gap in addition to the
+mapped entangled Schur remainder. The separability of this
+active parent remains open.
+[Cariello, qubit-factor symmetry theorem](https://arxiv.org/abs/1405.3634v1)
+· [Proofs and exact certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7369899167)
+
+## Jensen gap rigidity and separable parents with entangled remainders
+
+For the full-pole binary interpolation parent, write
+\(f_g(t)=t^2/(1+gt)\), \(Y=\Phi(C)\), and
+\(\Delta_g=\Phi(f_g(C))-f_g(Y)\) for a unital positive map.
+The exact inverse-Jensen identity expresses \(\Delta_g\) as a
+sum of positive spectral-effect squares. The six gaps
+control the failure of the effects \(\Phi(E_j)\) to be
+projections. Their common zero subspace reduces the effects,
+and on that subspace \(\Phi\) agrees with a completely
+positive map on real symmetric inputs. In particular the
+mapped positive Schur remainder stays strictly positive
+on the common zero subspace.
+
+Adding a sufficiently large scalar multiple of the identity
+to every interpolation residue \(R_g\), with the matching
+diagonal compensation in \(B\), preserves the Schur remainder
+exactly and yields a physically separable parent. The proof
+bounds its mapped remainder by a positive identity minus
+a controlled multiple of the gap sum. The extra scalar
+residues dominate that loss. For the explicit rational
+example the sufficient additional shift is
+\(151596274404357603061632000\).
+The estimate is conservative. The originally supplied
+unshifted parent remains undecided.
+
+Every positive map annihilating the complementary support
+penalty factors through the corresponding local real
+qutrit compression of the parent and cannot detect it.
+For the exact map associated with the Choi witness, the
+mapped Schur remainder has expectation \(-12\), whereas
+the mapped physical parent has a Schur pivot bounded
+below by \(10^7I_9\). This provides an explicit case
+where inverse-Jensen gaps defeat the Schur witness.
+[Quantitative proof and rational certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7372117336)
+
+## Original-space dual of finite resolvent mixtures
+
+For \(f(t)=\sum_j w_j/(t+s_j)\), with \(w_j,s_j>0\), put
+\(A_0=\sum_jw_j/s_j\), and for \(H>0\) define
+\[
+G_\sigma(t)=\sum_j\frac{w_j}{s_j}\sigma(\sigma+s_jtI)^{-1},\qquad
+P_\sigma(H)=\int_0^\infty n_+(G_\sigma(t)-H)\,dt,
+\]
+where \(n_+\) counts strictly positive eigenvalues. The exact dual is
+\[
+\widetilde Q_f(\rho\|\sigma)=A_0\operatorname{Tr}\rho-
+\inf_{H>0,\ P_\sigma(H)\le1}\operatorname{Tr}(\rho H).
+\]
+The proof uses fidelity variational duality, the trace of a positive
+part, and congruence of the rank-one register perturbation to reduce
+its inertia to the original matrix space. It covers singular supports.
+For all positive trace-preserving maps, universal finite-mixture DPI
+is equivalent to \(P_\sigma(\Phi^*H)\le P_{\Phi(\sigma)}(H)\).
+Convex separation of upward sublevel sets and pole rescaling give
+both directions, including the density-state quantifiers.
+The comparison remains open. A fidelity estimate also gives
+an explicit sufficient bound for DPI when every pole is scaled up
+and the root fidelity strictly increases.
+[Exact duality and independent proof review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7377172424)
+
+## Log-determinant representation of the comparison
+
+With the preceding notation, put \(\kappa=\sum_j w_j/s_j^2\) and
+\(M_{\sigma,H}(z)=I-H^{-1/2}G_\sigma(z)H^{-1/2}\). Then
+\[
+P_\sigma(H)=\frac{\kappa}{2}\operatorname{Tr}(\sigma H^{-1})+
+\frac1\pi\int_0^\infty\log|\det M_{\sigma,H}(iu)|\,du.
+\]
+The determinant lemma and the finite Hermitian spectral sum give
+absolute convergence, including singular references and threshold
+zeros. Subtracting the formulas for the input and output of a
+positive trace-preserving map isolates a nonnegative inverse-Jensen
+gap and a log-determinant ratio integral. Exact rational examples
+with equal integrated value exclude pointwise determinant ordering
+and the proposed Ky Fan majorization route. The integrated inequality
+remains open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7378667287)
+
+## Equivalence with rank-one-ancilla product testing
+
+For every fixed positive integer \(k\), universal data processing
+for optimized divergences of at most \(k\) positive shifted-resolvent
+terms is equivalent to trace-positive-part contraction of the
+pencils \(bb^*\otimes A-E\otimes B\) under positive trace-preserving
+maps on the second factor, for positive definite diagonal \(E\),
+\(A,B\geq0\), and ancillary dimension at most \(k\).
+
+The new reverse implication preserves a strict product-testing
+violation exactly under the shared shifts \(A\mapsto A+tB\) and
+\(E\mapsto E+tbb^*\). A normalized reverse positive map and an
+observable \((tI+B^{-1/2}AB^{-1/2})^{-1}\) give a finite-mixture
+comparison defect with inverse-Jensen loss bounded explicitly
+by \(O(1/t)\). Diagonalizing the shifted ancillary matrix and
+rescaling the poles preserve the term-count bound and yield a
+constructive density witness for the divergence violation.
+The universal product-testing inequality remains open.
+[Full equivalence proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7380793570)
+
+## Breuer–Hall interpolation and exact Helstrom derivative pencils
+
+Every standard Breuer–Hall map in even dimension at least four admits a decomposable trace-preserving interpolant on each fixed pair of Hermitian inputs. In dimension four, the traceless quaternionic self-dual space is a Clifford spin system, whose two-dimensional subspaces can be negated by unitary conjugation. Compressing to pairs of quaternionic coordinate blocks and summing the corresponding interpolants gives the all-even-dimensional theorem. An antisymmetric Kraus expansion extends it to positive extended reduction maps in dimension at least three with explicit trace-preserving input normalization. These maps satisfy the preceding testing inequality and the decomposable-map divergence theorem.
+
+Every exact optimal joint Helstrom effect yields a PPT operator of Schmidt rank at most three whose kernel contains the maximally entangled vector. Its Choi pairing gives the exact directional score. Compression of the Choi matrix off that vector excludes positive scores from the identity for standard Breuer–Hall and cyclic/generalized Choi maps. Finite-step cyclic contraction and unrestricted positive-map DPI remain open.
+[Proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7381990166)
+
+## Weighted four-input interpolation
+
+Every extended reduction map has a self-adjoint decomposable interpolant on any four fixed Hermitian inputs with the same trace functional on every input. Choosing one of the four inputs as the adjoint output weight preserves the interpolation under arbitrary completely positive input and output operations whose composite is trace preserving. This gives joint positive-part contraction and optimized-divergence DPI for the resulting positive maps, including normalized invertible output filters of standard Breuer–Hall maps. An exact rational nonunital indecomposable map in this class has a normalized PPT witness of Choi pairing \(-49/3174\).
+
+An explicit two-by-two joint testing problem has unrestricted Helstrom value 1 and every PPT effect has score at most 323/324. The general positive-map inequality remains open.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7384847945)
+
+## Finite-step contraction for cyclic averages of Ha maps
+
+Let \(\Phi_{n,k}\) be Ha's normalized positive TP cyclic map, with \(n\ge4\) and \(1\le k\le n-2\). Both
+\[
+U_n=\frac1{n-2}\sum_{k=1}^{n-2}\Phi_{n,k},\qquad
+V_n=\frac{\Phi_{n,1}+\Phi_{n,n-2}}2
+\]
+admit decomposable TP interpolation on every fixed positive input pair. The uniform average is an exact sum of embedded cyclic qutrit Choi branches over triples. The endpoint average has an exact polygon-fan branch identity with additional two-level CP and coCP terms. Trace weights are preserved by the local interpolants. Their convex combinations, and TP sums of CP sandwiches of the displayed branches, therefore satisfy finite-step joint positive-part contraction and Li's optimized-divergence DPI. A common exact PPT Choi witness proves indecomposability with normalized pairing \(-1/[(n-1)(2n+1)]\). The individual Ha endpoints in dimension at least four and the unrestricted positive-map DPI remain open. The coordinate qutrit-and-edge branch cone cannot represent any single endpoint.
+[Full proof and independent exact verification](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7386903586)
+
+## Singular-output decomposition obstruction for individual Ha maps
+
+Neither four-level Ha endpoint is a finite sum of a decomposable map and positive maps whose value on the identity is singular. Phase-torus saturation and exact rational linear elimination determine the possible matrix-unit supports. For the first endpoint, the nonnegative forwards transport is a balanced cycle, whereas each singular-output summand has a missing coordinate. For the second, a three-coordinate corner has diagonal self budget at least \((1+\sqrt3)/2\) times its forwards transport, violating the target budget. The first-endpoint obstruction holds analytically for every \(n\ge3\), also excluding CP sandwiches through arbitrary strictly smaller positive-map cores. This leaves pair-dependent interpolation and individual endpoint optimized-divergence DPI open.
+[Proof, exact kernel certificate and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7387810556)

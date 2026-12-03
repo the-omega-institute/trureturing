@@ -129,8 +129,22 @@ exact kernel orthogonality, then compactness at exceptional lifting
 parameters. The unrestricted positive planar covariance question
 remains open.
 [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-optimal-paths-on-the-independent-pair-covariance-boundary) · [Exact certificate and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7354794551)
+A nonzero product of intrinsic intersection Jacobians gives two-sided
+continuation at every independent-pair covariance for symmetric rules
+with zero fixed. Compact positive variance rectangles admit a uniform
+band width. The exact resultant quotient extends through exceptional
+parameters of the lifting coordinates.
+[All-parameter proof and exact certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7361688595)
+
 A full even-and-odd Jacobian certificate gives two-sided continuation
 around a dense open portion of the independent locus. Rules there allow
 any sufficiently nearby prescribed node, including choices that yield
 an asymmetric rule with no conjugation-fixed atom.
 [Continuation proof and exact derivative certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7357019901)
+
+Along the rank-one direction (1,2,−3), a positive Gauss–Radau rule
+has an invertible ten-even-moment Jacobian at every positive scale.
+Consequently a neighborhood of each compact positive scale interval
+has seven optimal paths for positive planar covariance. The fixed
+corner is (π,0,−π), with three conjugate pairs.
+[Scribe result](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-optimal-paths-near-the-rank-one-direction-123) · [Proof and exact certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7365965185)

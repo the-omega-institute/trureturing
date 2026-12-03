@@ -41,12 +41,14 @@ private theorem avg_sum {ι : Type} [Fintype ι] (f : ι → Address → ℝ) :
   simp only [Fintype.sum_bool]
   simp only [← Finset.sum_div, ← Finset.sum_add_distrib]
 
-private theorem avg_scale (r : ℝ) (f : Address → ℝ) :
+/-- A scalar coefficient can be taken outside the uniform native address average. -/
+theorem avg_scale (r : ℝ) (f : Address → ℝ) :
     avg (fun a => r * f a) = r * avg f := by
   simp [avg]
   ring
 
-private theorem avg_const (r : ℝ) : avg (fun _ => r) = r := by
+/-- A constant address observation equals its uniform native average. -/
+theorem avg_const (r : ℝ) : avg (fun _ => r) = r := by
   simp [avg]
   ring
 

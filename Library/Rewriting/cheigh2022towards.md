@@ -85,3 +85,27 @@ status stated in this arXiv version.
 
 - arXiv: https://arxiv.org/abs/2210.11038
 - DOI: https://doi.org/10.48550/arXiv.2210.11038
+
+## Entropy of uniform complete ordered histories
+
+Let \(H_N\) count complete ordered move words from \(N\) chips at
+zero. Then
+\[
+\frac{N^2}{18}\log N-O(N^2)\le\log H_N\le N^2\log N+O(N^2).
+\]
+For fixed \(0<\alpha<1/18\), both complete histories of length
+at most \(\alpha N^2\) and histories with a forward normal form
+of at most that length have uniform probability at most
+\(\exp(-(1/18-\alpha)N^2\log N+O(N^2))\).
+
+Overlay four translated split-stable alternating boards to obtain
+an interval of width \(N/2-O(\log N)\) with at least two chips at
+each site. Firing every site once in any order gives factorially
+many move words and leaves a shorter double-stock interval. The
+abelian split stabilization allows the four smaller histories to
+vary independently, giving the coefficient \(1/18\) after
+recursion. The upper bound uses the linear move alphabet and
+quadratic maximum length. The normal-form fibre weights are at
+most \(\exp(O(N\log N))\). The signed contribution of the long
+all-even normal forms remains open.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1294#issuecomment-7362187158)
