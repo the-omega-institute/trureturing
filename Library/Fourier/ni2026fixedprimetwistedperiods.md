@@ -81,3 +81,23 @@ twist functional equation transfer the density statement to the
 critical integers. The dimension-only conjectures concern every tuple.
 [Common-prime proof](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7363663049)
 [Composite-conductor proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7363756690)
+
+## Pairs at arbitrary common primitive conductors
+
+Fix an even weight with at least two normalized Hecke eigenforms.
+At any admissible common conductor tending to infinity, a proportion
+\(1-o(1)\) of ordered distinct pairs of primitive characters of a fixed
+parity gives independent twisted periods at all noncentral critical
+integers. Independence holds already on the span of any chosen two
+distinct eigenforms. On that span, the proportion of vanishing twists
+tends to zero uniformly over nonzero forms.
+
+The variance of the Euler logarithm of the ratio of two twisted
+eigenform values can tend to zero. Rankin–Selberg prime orthogonality
+bounds its decay by a power of the logarithm of the conductor.
+Quantitative primitive character orthogonality then compares the moments
+of the normalized ratio logarithm with the independent Haar model.
+Each subsequential limit is non-atomic by a surviving prime term or the
+Lindeberg theorem. The primitive functional equation transfers the result
+to the lower critical integers.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7364743325)
