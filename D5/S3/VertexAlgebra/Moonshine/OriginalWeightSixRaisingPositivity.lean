@@ -19,14 +19,19 @@ The vacuum map is the conjugate-field pairing, without norm division.
 The two full raising Grams are derived using `WardResolution.mixed_gram`
 from unsolved orthogonal resolutions into actual projected Virasoro words.
 The same S, R and vacuum map occur in both resolutions. Radial compression
-identifies opposite modes with adjoints, and the two actual downward
-products have the common value (4/9) times the opposite rank-one map.
-Neither a solved Gram decomposition nor the final operator is an input.
+identifies opposite modes with adjoints. The actual lowering modes land in
+the spans of L₋₃𝟙 and L₋₂𝟙, of squared norms 144 and 36. The generic
+weight-four primary commutator and VOA creation give the upward images
+8a and 4a. Radial adjunction then determines the two lowering coordinates,
+so both downward products equal (4/9) times the opposite rank-one map.
+No finished rank-one equation is an input of the public theorem.
 
 At r=0, Borcherds with p=5 and p=4 has finite binomial support, independently
 of OPE truncation. Subtraction leaves the five actual singular insertions
 with coefficients 1,4,6,4,1. Their compressed operator is a positive sum
-of primary Grams and the vacuum pairing Gram. Reduction of these singular
+of primary Grams and the vacuum pairing Gram. Strict positivity of all
+four coefficients identifies the kernel with the four simultaneous transfer
+zeros and bounds each transfer rank by the operator rank. Reduction of these singular
 states to primary neutral zero modes is not asserted here.
 
 This is a conditional finite-algebra theorem. The supplied grades,
@@ -35,12 +40,14 @@ inputs, not a construction of a unitary extremal VOA. The label `abar`
 is tied to `a` by the radial identities and the explicit conjugate-field
 vacuum overlaps, rather than by a constructed ambient conjugation.
 
-proof_shape: content. Finite Borcherds cancellation and exact contraction
-of the raw Ward rows eliminate the two full-target Grams.
-admission_basis: escape-witness. The five singular states remain on the
-left of the derived operator identity; its positive right side is proved.
+proof_shape: content. Actual lower-mode reconstruction determines both
+rank-one Grams on the path to the singular operator and joint kernel.
+admission_basis: escape-witness. Span membership and ambient radial
+adjunction fix the lower coordinates using the derived vacuum images.
+The finite Borcherds and Ward calculation is a consumed private helper;
+`positive_primary_gram` consumes `positive_primary_gram_of_radial`.
 Source and unfinished source-bound escape registration:
-https://github.com/the-omega-institute/trureturing-requests/issues/1240#issuecomment-7363628453.
+https://github.com/the-omega-institute/trureturing-requests/issues/1240#issuecomment-7364381742.
 -/
 
 set_option autoImplicit false
@@ -52,6 +59,7 @@ open LatticeActualVertexAlgebra (StateFieldVertexAlgebra)
 open StateField.BorcherdsPermutations (modesOfStateField)
 open StateFieldResidueReconstruction (integerBinomial epsilon)
 open WeightSevenMixedPrimaryGram (WardResolution)
+open WeightSevenMixedPrimaryGram.PrimaryData (virasoroWord)
 open scoped BigOperators
 
 noncomputable section
@@ -146,11 +154,8 @@ def transfer (w : Fin 3) (a : G.primarySpace 0) :
 def vacuumMap (abar : G.primarySpace 0) : G.primarySpace 0 →ₗ[ℂ] ℂ :=
   innerₛₗ ℂ abar
 
-/-- Actual radial identifications. The first equation identifies compressed
-opposite modes with the Hilbert adjoint of the whole upward map. The second
-keeps both actual downward products, with their common raw Ward value.
-These are not hypotheses about a solved upward Gram. -/
-structure Radial (a abar : G.primarySpace 0) : Prop where
+/-- Internal interface consumed by the adjacent-commutator calculation. -/
+private structure Radial (a abar : G.primarySpace 0) : Prop where
   adjoint : ∀ (w : Fin 2) (v : V),
     G.primaryProj 0 (μ (4 + (w : ℤ)) (G.primaryIncl 0 abar) v) =
       (G.raw (F := F) w.succ a).adjoint (G.project w.succ v)
@@ -158,6 +163,80 @@ structure Radial (a abar : G.primarySpace 0) : Prop where
     G.primaryProj 0 (μ (2 - (w : ℤ)) (G.primaryIncl 0 a)
       (μ (4 + (w : ℤ)) (G.primaryIncl 0 abar) (G.primaryIncl 0 x))) =
         (4 / 9 : ℂ) • (inner ℂ a x • a)
+
+/-- The actual grade-three (index 0) and grade-two (index 1) vacuum descendants. -/
+def lowerVacuum (ω : V) (w : Fin 2) : V :=
+  μ (-2 + (w : ℤ)) ω F.vacuum
+
+/-- Structural conformal and radial inputs. The generic weight-four primary
+commutator is the relation supplied by `C48CasimirVacuumProjection.primary_commutator`.
+No upward vacuum image, lowering coordinate or rank-one equation is assumed. -/
+structure Lowering (a abar : G.primarySpace 0) (ω : V) : Prop where
+  upward_adjoint : ∀ (w : Fin 2) (v : V),
+    G.primaryProj 0 (μ (4 + (w : ℤ)) (G.primaryIncl 0 abar) v) =
+      (G.raw (F := F) w.succ a).adjoint (G.project w.succ v)
+  primary_commutator : ∀ (m n : ℤ) (v : V),
+    μ (m + 1) ω (μ n (G.primaryIncl 0 a) v) -
+      μ n (G.primaryIncl 0 a) (μ (m + 1) ω v) =
+        ((((m + 1) * (4 - 1) - n : ℤ) : ℂ)) •
+          μ (m + n) (G.primaryIncl 0 a) v
+  landing : ∀ (w : Fin 2) (x : G.primarySpace 0),
+    μ (4 + (w : ℤ)) (G.primaryIncl 0 abar) (G.primaryIncl 0 x) ∈
+      Submodule.span ℂ {lowerVacuum (F := F) ω w}
+  norm_sq : ∀ w : Fin 2, ‖lowerVacuum (F := F) ω w‖ ^ 2 =
+    (![144, 36] : Fin 2 → ℝ) w
+  radial : ∀ (w : Fin 2) (u v : V),
+    inner ℂ u (μ (4 + (w : ℤ)) (G.primaryIncl 0 abar) v) =
+      inner ℂ (μ (2 - (w : ℤ)) (G.primaryIncl 0 a) u) v
+
+private theorem upward_vacuum (a abar : G.primarySpace 0) (ω : V)
+    (L : G.Lowering (F := F) a abar ω) (w : Fin 2) :
+    μ (2 - (w : ℤ)) (G.primaryIncl 0 a) (lowerVacuum (F := F) ω w) =
+      ((![8, 4] : Fin 2 → ℂ) w) • G.primaryIncl 0 a := by
+  have h := L.primary_commutator (-3 + (w : ℤ)) (2 - (w : ℤ)) F.vacuum
+  have creative : μ (2 - (w : ℤ)) (G.primaryIncl 0 a) F.vacuum = 0 :=
+    F.creativity _ _ (by have := w.isLt; omega)
+  rw [creative, map_zero, zero_sub] at h
+  have creation : μ (-1) (G.primaryIncl 0 a) F.vacuum = G.primaryIncl 0 a :=
+    F.creation _
+  fin_cases w <;> norm_num [lowerVacuum, creation] at h ⊢ <;>
+    exact h
+
+/-- Radial adjunction fixes the coordinates in the actual one-dimensional
+vacuum targets: (1/18)⟨a,x⟩ and (1/9)⟨a,x⟩, respectively. -/
+private theorem lowering_coordinate (a abar : G.primarySpace 0) (ω : V)
+    (L : G.Lowering (F := F) a abar ω) (w : Fin 2) (x : G.primarySpace 0) :
+    μ (4 + (w : ℤ)) (G.primaryIncl 0 abar) (G.primaryIncl 0 x) =
+      (((![1 / 18, 1 / 9] : Fin 2 → ℂ) w) * inner ℂ a x) •
+        lowerVacuum (F := F) ω w := by
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (L.landing w x)
+  have h := L.radial w (lowerVacuum (F := F) ω w) (G.primaryIncl 0 x)
+  rw [← hc, inner_smul_right, G.upward_vacuum a abar ω L,
+    inner_smul_left, inner_self_eq_norm_sq_to_K] at h
+  have hi : inner ℂ (G.primaryIncl 0 a) (G.primaryIncl 0 x) = inner ℂ a x := rfl
+  rw [hi] at h
+  rw [← RCLike.ofReal_pow, L.norm_sq] at h
+  have coord : c = ((![1 / 18, 1 / 9] : Fin 2 → ℂ) w) * inner ℂ a x := by
+    fin_cases w
+    · norm_num [starRingEnd_apply] at h ⊢
+      linear_combination h / 144
+    · norm_num [starRingEnd_apply] at h ⊢
+      linear_combination h / 36
+  rw [← hc, coord]
+
+private theorem primaryProj_primaryIncl (x : G.primarySpace 0) :
+    G.primaryProj 0 (G.primaryIncl 0 x) = x := by
+  have h := congrArg (fun f : Module.End ℂ (G.primarySpace 0) => f x)
+    (G.primary 0).subtypeₗᵢ.adjoint_comp_self'
+  simpa [primaryProj, primaryIncl, project] using h
+
+private theorem radial_of_lowering (a abar : G.primarySpace 0) (ω : V)
+    (L : G.Lowering (F := F) a abar ω) : G.Radial (F := F) a abar := by
+  refine ⟨L.upward_adjoint, ?_⟩
+  intro w x
+  rw [G.lowering_coordinate a abar ω L, map_smul, G.upward_vacuum a abar ω L,
+    map_smul, map_smul, G.primaryProj_primaryIncl]
+  fin_cases w <;> norm_num <;> module
 
 private structure HilbertSpace where
   carrier : Type*
@@ -221,10 +300,6 @@ private def word (w : Fin 2) (h : Fin 4) : Fin (count w h) → List ℕ :=
   | ⟨1, _⟩, ⟨3, _⟩ => ![[6], [4, 2], [3, 3], [2, 2, 2]]
   | ⟨n + 2, hn⟩, _ => (by omega : False).elim
   | _, ⟨n + 4, hn⟩ => (by omega : False).elim
-
-private def virasoroWord (ω : V) : List ℕ → V →ₗ[ℂ] V
-  | [] => LinearMap.id
-  | p :: ps => (μ (1 - (p : ℤ)) ω).comp (virasoroWord ω ps)
 
 private def projectedWord (ω : V) (w : Fin 2) (h : Fin 4)
     (r : Fin (count w h)) : G.blockSpace h →ₗ[ℂ] G.grade w.succ :=
@@ -370,7 +445,7 @@ private theorem compressed_difference (a abar : G.primarySpace 0)
 primary Gram sum. The left side retains all five actual neutral singular
 insertions. Every dagger is `LinearMap.adjoint`; the vacuum Gram uses the
 unnormalised conjugate-field pairing. -/
-theorem positive_primary_gram (a abar : G.primarySpace 0) (ω : V)
+private theorem positive_primary_gram_of_radial (a abar : G.primarySpace 0) (ω : V)
     (R : G.Radial (F := F) a abar)
     (W5 : G.WardProjection (F := F) a abar ω 0)
     (W6 : G.WardProjection (F := F) a abar ω 1) :
@@ -402,7 +477,78 @@ theorem positive_primary_gram (a abar : G.primarySpace 0) (ω : V)
   norm_num [Complex.add_re, Complex.mul_re, pow_two]
   positivity
 
+
+/-- The actual five-insertion operator is positive, and its kernel is exactly
+the joint zero set of S, R, Q and the conjugate vacuum pairing. Each transfer
+rank is bounded by the singular operator rank. The two lower Grams on the
+live proof path are reconstructed from actual modes and vacuum spans. -/
+theorem positive_primary_gram (a abar : G.primarySpace 0) (ω : V)
+    (L : G.Lowering (F := F) a abar ω)
+    (W5 : G.WardProjection (F := F) a abar ω 0)
+    (W6 : G.WardProjection (F := F) a abar ω 1) :
+    G.singularOperator (F := F) a abar =
+      (G.transfer (F := F) 2 a).adjoint.comp (G.transfer (F := F) 2 a) +
+      (3 / 2 : ℂ) • (G.transfer (F := F) 1 a).adjoint.comp (G.transfer (F := F) 1 a) +
+      (133 / 108 : ℂ) • (G.transfer (F := F) 0 a).adjoint.comp (G.transfer (F := F) 0 a) +
+      (235712 / 3905759 : ℂ) • (G.vacuumMap abar).adjoint.comp (G.vacuumMap abar) ∧
+    (∀ x, 0 ≤ (inner ℂ x (G.singularOperator (F := F) a abar x)).re) ∧
+    (G.singularOperator (F := F) a abar).ker =
+      (G.transfer (F := F) 0 a).ker ⊓ (G.transfer (F := F) 1 a).ker ⊓
+        (G.transfer (F := F) 2 a).ker ⊓ (G.vacuumMap abar).ker ∧
+    (∀ h : Fin 4, Module.finrank ℂ (G.blockMap (F := F) a abar h).range ≤
+      Module.finrank ℂ (G.singularOperator (F := F) a abar).range) := by
+  obtain ⟨identity, positive⟩ := G.positive_primary_gram_of_radial a abar ω
+    (G.radial_of_lowering a abar ω L) W5 W6
+  have joint (x : G.primarySpace 0) :
+      G.singularOperator (F := F) a abar x = 0 ↔
+        G.transfer (F := F) 0 a x = 0 ∧ G.transfer (F := F) 1 a x = 0 ∧
+          G.transfer (F := F) 2 a x = 0 ∧ G.vacuumMap abar x = 0 := by
+    constructor
+    · intro hx
+      have energy := congrArg (fun y => (inner ℂ x y).re) hx
+      rw [identity] at energy
+      simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearMap.comp_apply,
+        inner_add_right, inner_smul_right, LinearMap.adjoint_inner_right,
+        inner_self_eq_norm_sq_to_K, inner_zero_right] at energy
+      norm_num [Complex.add_re, Complex.mul_re, pow_two] at energy
+      change ‖G.transfer (F := F) 2 a x‖ * ‖G.transfer (F := F) 2 a x‖ +
+        3 / 2 * (‖G.transfer (F := F) 1 a x‖ * ‖G.transfer (F := F) 1 a x‖) +
+        133 / 108 * (‖G.transfer (F := F) 0 a x‖ * ‖G.transfer (F := F) 0 a x‖) +
+        235712 / 3905759 * (‖G.vacuumMap abar x‖ * ‖G.vacuumMap abar x‖) = 0 at energy
+      have hs : 0 ≤ ‖G.transfer (F := F) 0 a x‖ ^ 2 := sq_nonneg _
+      have hr : 0 ≤ ‖G.transfer (F := F) 1 a x‖ ^ 2 := sq_nonneg _
+      have hq : 0 ≤ ‖G.transfer (F := F) 2 a x‖ ^ 2 := sq_nonneg _
+      have hv : 0 ≤ ‖G.vacuumMap abar x‖ ^ 2 := sq_nonneg _
+      have zs : ‖G.transfer (F := F) 0 a x‖ ^ 2 = 0 := by nlinarith
+      have zr : ‖G.transfer (F := F) 1 a x‖ ^ 2 = 0 := by nlinarith
+      have zq : ‖G.transfer (F := F) 2 a x‖ ^ 2 = 0 := by nlinarith
+      have zv : ‖G.vacuumMap abar x‖ ^ 2 = 0 := by nlinarith
+      exact ⟨norm_eq_zero.mp (sq_eq_zero_iff.mp zs),
+        norm_eq_zero.mp (sq_eq_zero_iff.mp zr),
+        norm_eq_zero.mp (sq_eq_zero_iff.mp zq),
+        norm_eq_zero.mp (sq_eq_zero_iff.mp zv)⟩
+    · rintro ⟨hs, hr, hq, hv⟩
+      simp [identity, LinearMap.comp_apply, hs, hr, hq, hv]
+  refine ⟨identity, positive, ?_, ?_⟩
+  · ext x
+    simpa only [Submodule.mem_inf, LinearMap.mem_ker, and_assoc] using joint x
+  · intro h
+    have inclusion : (G.singularOperator (F := F) a abar).ker ≤
+        (G.blockMap (F := F) a abar h).ker := by
+      intro x hx
+      have hx' := (joint x).mp hx
+      fin_cases h
+      · exact hx'.1
+      · exact hx'.2.1
+      · exact hx'.2.2.1
+      · exact hx'.2.2.2
+    have dim := Submodule.finrank_mono inclusion
+    have source := (G.singularOperator (F := F) a abar).finrank_range_add_finrank_ker
+    have target := (G.blockMap (F := F) a abar h).finrank_range_add_finrank_ker
+    omega
+
 #print axioms positive_primary_gram
+
 
 end Geometry
 
