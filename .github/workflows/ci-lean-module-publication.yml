@@ -53,6 +53,7 @@ jobs:
             /.github/scripts/check-staged-compiler.py
             /.github/actions/lean-publication-plan/
             /Meta/source-tool-route/mise.toml
+            /Meta/analysis-toolchain/mise.toml
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
           persist-credentials: false
