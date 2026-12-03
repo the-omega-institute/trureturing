@@ -18,10 +18,12 @@ TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lea
 WORKTREE_PROTOCOL_TARGETS := worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale
 $(filter-out lean-cache-ensure pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
+TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
+REG_INTERFACE_MISE = MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$(abspath $(TRURETURING_REG_CONFIG_DIR)/..)" mise -C "$(abspath $(TRURETURING_REG_CONFIG_DIR))"
 REG_TARGETS := test lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit
 $(REG_TARGETS): | install-reg-interface
-$(REG_TARGETS) lean-cache-ensure: export TRURETURING_INTERFACE_INVENTORY ?= $(shell mise which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
-$(REG_TARGETS) lean-cache-ensure: export TRURETURING_REG_MANIFEST ?= $(shell mise which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
+$(REG_TARGETS) lean-cache-ensure: export TRURETURING_INTERFACE_INVENTORY ?= $(shell $(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
+$(REG_TARGETS) lean-cache-ensure: export TRURETURING_REG_MANIFEST ?= $(shell $(REG_INTERFACE_MISE) which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
 # An unconfirmed full-cache request must fail before the release installer can run.
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
 $(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools install-reg-interface
@@ -39,7 +41,7 @@ verify-omegamath-release:
 
 .PHONY: install-reg-interface
 install-reg-interface:
-	@mise install http:trureturing-interface-inventory
+	@$(REG_INTERFACE_MISE) install http:trureturing-interface-inventory
 
 ifneq ($(filter install-tools,$(MAKECMDGOALS)),)
 install-tools: | install-reg-interface

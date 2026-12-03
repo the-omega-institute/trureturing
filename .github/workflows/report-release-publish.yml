@@ -102,6 +102,7 @@ jobs:
       actions: read
       contents: write
     env:
+      TRURETURING_REG_CONFIG_DIR: reg-interface-workflow/.config/mise/conf.d
       WORKFLOW_SHA: ${{ github.workflow_sha }}
       FULL_BUILD: '1'
       STRATALINT_ACCEPT_COLD_BUILD: '1'

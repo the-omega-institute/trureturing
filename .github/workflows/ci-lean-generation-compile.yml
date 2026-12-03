@@ -74,6 +74,7 @@ jobs:
     timeout-minutes: 360
     runs-on: ubuntu-24.04-arm
     env:
+      TRURETURING_REG_CONFIG_DIR: reg-interface-workflow/.config/mise/conf.d
       FULL_BUILD: '1'
       STRATALINT_ACCEPT_COLD_BUILD: '1'
       STRATALINT_BUILD_TIMEOUT_SECONDS: '21600'

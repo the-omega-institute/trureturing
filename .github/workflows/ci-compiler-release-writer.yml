@@ -87,6 +87,8 @@ jobs:
     outputs:
       source: ${{ needs.pin.outputs.source }}
       has_work: ${{ steps.plan.outputs.has_work }}
+    env:
+      TRURETURING_REG_CONFIG_DIR: release-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:

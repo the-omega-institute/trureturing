@@ -41,6 +41,7 @@ jobs:
       contents: read
       actions: read
     env:
+      TRURETURING_REG_CONFIG_DIR: release-workflow/.config/mise/conf.d
       STRATALINT_CACHE_WRITES: 'false'
       CACHE_SCOPE: D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
       IMPORT_SCOPE: D5.S3.VertexAlgebra.TwistedGround.BinaryGauss
@@ -91,6 +92,9 @@ jobs:
         name: Validate source and select cache transport changes
         env:
           CI_HIT_PATHS: |
+            .config/mise/conf.d/reg-interface.toml
+            Reg/lake-manifest.json
+            Reg/lakefile.toml
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-job-checkout/mise.toml
             Meta/source-tool-route/mise.toml

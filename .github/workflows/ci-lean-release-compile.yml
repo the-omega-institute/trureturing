@@ -55,6 +55,8 @@ jobs:
       sparse: ${{ steps.sparse.outputs.found || 'false' }}
       history-depth: ${{ steps.ancestry.outputs.depth }}
       base: ${{ steps.sparse.outputs.found == 'true' && toJSON(steps.sparse.outputs) || steps.previous.outputs.found == 'true' && toJSON(steps.previous.outputs) || '' }}
+    env:
+      TRURETURING_REG_CONFIG_DIR: reg-interface-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:
@@ -196,6 +198,8 @@ jobs:
         stage: [0, 1, 2, 3]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
+    env:
+      TRURETURING_REG_CONFIG_DIR: reg-interface-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:
