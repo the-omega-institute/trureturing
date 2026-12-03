@@ -1,0 +1,41 @@
+# An adaptive lower bound for joint recovery
+
+## Abstract
+
+Fewer readings than cells leave local ambiguity for a positive table with a common offset.
+
+**Definition 1.1 (Exact adaptive transcript).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/AdaptiveOffsetBudget.transcript`
+
+*Formalization.* `D5/S3/Geometry/ProbabilityTransport/AdaptiveOffsetBudget.transcript` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The history starts empty. The policy chooses the next real command from the current list of readings. At the common offset, the command supplies a coefficient for every cell. Append their dot product with the table.
+
+**Theorem 1.2 (Local ambiguity with fewer readings than cells).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/AdaptiveOffsetBudget.adaptive_transcript_collision`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/AdaptiveOffsetBudget.adaptive_transcript_collision` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Take a strictly positive finite table of total mass one and an offset in a closed interval centered at zero with positive radius. Use fewer exact readings than there are cells. It suffices that each cell coefficient at each command chosen on this history is continuous in the offset at the starting offset. The policy may depend arbitrarily on the history.
+
+For every positive tolerance there is a distinct table and offset pair with the identical ordered history. The new table is strictly positive with mass one, the new offset lies in the same interval, and the offset difference and each cell difference are strictly below the tolerance. The result includes both interval endpoints and the empty history.
+
+Use the coefficient rows for the commands on the starting history and append the mass constraint. Complete the resulting matrix to a square matrix with zero rows. If it is singular at the starting offset, perturb the table in a nonzero kernel direction while keeping the offset fixed. If it is invertible there, choose a nearby distinct offset within the interval and invert its matrix against the original right-hand side. Continuity preserves strict positivity and lets the new table approach the original table.
+
+The first row gives the same reading at the initial command. Each matching history prefix forces the policy to choose the same next command, so the matching row extends the equality by one reading.
+
+## References
+
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/AdaptiveOffsetBudget.adaptive_transcript_collision`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/AdaptiveOffsetBudget.transcript`
+- Dependency: [D5/S3/Geometry/ProbabilityTransport/ThreeClockDelay](ThreeClockDelay.md)

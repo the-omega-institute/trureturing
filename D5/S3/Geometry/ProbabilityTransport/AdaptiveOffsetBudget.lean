@@ -67,14 +67,16 @@ private theorem eventually_close_positive {f : ℝ → Fin n → ℝ} {x : ℝ}
     ((hvalue.sub continuousAt_const).abs.eventually (eventually_lt_nhds hclose))
 
 private theorem nearby_same_product (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
-    {bound offset ε : ℝ} (hA : ContinuousAt A offset) (p : Fin n → ℝ) (hp : ∀ j, 0 < p j)
+    {bound offset ε : ℝ} (hA : IsUnit ((A offset).det) → ContinuousAt A offset)
+    (p : Fin n → ℝ) (hp : ∀ j, 0 < p j)
     (hb : 0 < bound) (ho : |offset| ≤ bound) (hε : 0 < ε) :
     ∃ (q : Fin n → ℝ) (offset' : ℝ), |offset'| ≤ bound ∧ |offset' - offset| < ε ∧
       (∀ j, 0 < q j ∧ |q j - p j| < ε) ∧ (q ≠ p ∨ offset' ≠ offset) ∧
       A offset' *ᵥ q = A offset *ᵥ p := by
   classical
   by_cases hdet : IsUnit ((A offset).det)
-  · let readings := A offset *ᵥ p
+  · have hContinuous := hA hdet
+    let readings := A offset *ᵥ p
     let fit (z : ℝ) := (A z)⁻¹ *ᵥ readings
     have hFitOffset : fit offset = p := by
       dsimp [fit, readings]
@@ -82,13 +84,13 @@ private theorem nearby_same_product (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
     have hInv : ContinuousAt (fun z => (A z)⁻¹) offset :=
       (continuousAt_matrix_inv (A offset)
         (by simpa only [Ring.inverse_eq_inv'] using continuousAt_inv₀ hdet.ne_zero)).comp
-          hA
+          hContinuous
     have hMap : Continuous fun B : Matrix (Fin n) (Fin n) ℝ => B *ᵥ readings :=
       continuous_id.matrix_mulVec continuous_const
     have hFit : ContinuousAt fit offset := hMap.continuousAt.comp hInv
     have hNear := eventually_close_positive hFit hFitOffset hp hε
     have hDetNear : ∀ᶠ z in 𝓝 offset, (A z).det ≠ 0 :=
-      (continuous_id.matrix_det.continuousAt.comp hA).eventually_ne hdet.ne_zero
+      (continuous_id.matrix_det.continuousAt.comp hContinuous).eventually_ne hdet.ne_zero
     obtain ⟨r, hr, hBall⟩ := Metric.mem_nhds_iff.mp (hNear.and hDetNear)
     obtain ⟨z, hz, hdist, hne⟩ := ThreeClockDelay.interval_has_nearby_point hb ho (lt_min hε hr)
     have hMem : z ∈ Metric.ball offset r := by
@@ -126,20 +128,29 @@ private theorem nearby_same_product (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
       rw [Matrix.mulVec_add, Matrix.mulVec_smul, hker, smul_zero, add_zero]
 
 /-- Fewer than one reading per cell leaves an arbitrarily close distinct positive table and offset
-pair on the same exact transcript. Continuity is needed at the original offset and commands. -/
+pair on the same exact transcript. Continuity is only assumed at the one-reading deficit. -/
 theorem adaptive_transcript_collision (coefficient : ℝ → ℝ → Fin n → ℝ)
     (step : List ℝ → ℝ) (budget : ℕ) (hbudget : budget < n)
     (p : Fin n → ℝ) (hp : ∀ j, 0 < p j) (hp1 : ∑ j, p j = 1)
     {b x ε : ℝ} (hb : 0 < b) (hx : |x| ≤ b) (hε : 0 < ε)
-    (hcontinuous : ∀ i < budget, ∀ j, ContinuousAt (fun y =>
+    (hcontinuous : budget + 1 = n → ∀ i < budget, ∀ j, ContinuousAt (fun y =>
       coefficient (step (transcript coefficient step p x i)) y j) x) :
     ∃ (q : Fin n → ℝ) (y : ℝ), (∑ j, q j) = 1 ∧
       |y| ≤ b ∧ |y - x| < ε ∧ (∀ j, 0 < q j ∧ |q j - p j| < ε) ∧
       (q ≠ p ∨ y ≠ x) ∧
       transcript coefficient step p x budget = transcript coefficient step q y budget := by
+  have hRegular (hdet : IsUnit ((fixedRows coefficient step p x budget x).det)) :
+      ContinuousAt (fixedRows coefficient step p x budget) x := by
+    apply continuousAt_fixedRows coefficient step p x budget
+    apply hcontinuous
+    by_contra h
+    let i : Fin n := ⟨budget + 1, by omega⟩
+    apply hdet.ne_zero
+    apply Matrix.det_eq_zero_of_row_eq_zero i
+    intro j
+    simp [fixedRows, i]
   obtain ⟨q, y, hy, hclose, htable, hdiff, hrows⟩ :=
-    nearby_same_product (fixedRows coefficient step p x budget)
-      (continuousAt_fixedRows coefficient step p x budget hcontinuous) p hp hb hx hε
+    nearby_same_product (fixedRows coefficient step p x budget) hRegular p hp hb hx hε
   have hmass := congrFun hrows (⟨budget, hbudget⟩ : Fin n)
   have hq1 : ∑ j, q j = 1 := by
     simpa [Matrix.mulVec, dotProduct, fixedRows, hp1] using hmass

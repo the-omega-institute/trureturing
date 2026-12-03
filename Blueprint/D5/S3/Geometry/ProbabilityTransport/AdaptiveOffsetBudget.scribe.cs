@@ -31,9 +31,10 @@ internal sealed class AdaptiveOffsetBudgetDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Take a strictly positive finite table of total mass one and an offset in a "
                             + "closed interval centered at zero with positive radius. Use fewer exact "
-                            + "readings than there are cells. It suffices that each cell coefficient at "
-                            + "each command chosen on this history is continuous in the offset at the "
-                            + "starting offset. The policy may depend arbitrarily on the history.")),
+                            + "readings than there are cells. If the budget is exactly one fewer than "
+                            + "the number of cells, require that each cell coefficient at each chosen "
+                            + "command be continuous at the starting offset. The policy may depend "
+                            + "arbitrarily on the history.")),
                     Paragraph(Text(
                         "For every positive tolerance there is a distinct table and offset pair "
                             + "with the identical ordered history. The new table is strictly positive "
@@ -43,15 +44,16 @@ internal sealed class AdaptiveOffsetBudgetDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "Use the coefficient rows for the commands on the starting history and append "
                             + "the mass constraint. Complete the resulting matrix to a square matrix "
-                            + "with zero rows. If it is singular at the starting offset, perturb the "
+                            + "with zero rows. Any zero row makes the matrix singular. If it is singular "
+                            + "at the starting offset, perturb the "
                             + "table in a nonzero kernel direction while keeping the offset fixed. If "
                             + "it is invertible there, choose a nearby distinct offset within the "
                             + "interval and invert its matrix against the original right-hand side. "
                             + "Continuity preserves strict positivity and lets the new table approach "
                             + "the original table.")),
                     Paragraph(Text(
-                        "The first row gives the same reading at the initial command. Each matching "
-                            + "history prefix forces the policy to choose the same next command, so "
-                            + "the matching row extends the equality by one reading."))),
+                        "Both histories start empty. For each reading within the budget, the matching "
+                            + "prefix forces the policy to choose the same command, and the corresponding "
+                            + "row supplies the same reading."))),
                 DescribeRole.Theorem))));
 }
