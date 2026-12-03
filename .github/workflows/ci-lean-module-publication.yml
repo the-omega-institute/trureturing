@@ -101,10 +101,19 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/tools-release.json
+            /.config/mise/conf.d/cache-inventory.toml
+            /.config/mise/conf.d/chrono-host-release.toml
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
           persist-credentials: false
       - run: bash release-workflow/.github/scripts/install-release-tools.sh
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('release-workflow/.config/mise/conf.d/cache-inventory.toml') != ''
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow
+          install_args: http:trureturing-cache-inventory http:chrono-host-release
+          cache: false
       - uses: actions/download-artifact@v8
         with:
           name: module-plan-${{ inputs.kind == 'report' && inputs.source || github.run_id }}
@@ -114,6 +123,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
+          TRURETURING_CACHE_INVENTORY_ROOT: ${{ github.workspace }}/release-workflow
         uses: ./.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
@@ -177,16 +187,26 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/tools-release.json
+            /.config/mise/conf.d/cache-inventory.toml
+            /.config/mise/conf.d/chrono-host-release.toml
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
           persist-credentials: false
       - run: bash release-workflow/.github/scripts/install-release-tools.sh
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('release-workflow/.config/mise/conf.d/cache-inventory.toml') != ''
+        with:
+          version: 2026.11.12
+          working_directory: release-workflow
+          install_args: http:trureturing-cache-inventory http:chrono-host-release
+          cache: false
       - name: Publish the verified index
         env:
           LEAN_REPORT_VERIFIED_INDEX_SHA256: ${{ needs.stage.outputs.report_sha256 }}
           LEAN_COMPILER_VERIFIED_INDEX_SHA256: ${{ needs.verify.outputs.candidate_sha256 }}
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
+          TRURETURING_CACHE_INVENTORY_ROOT: ${{ github.workspace }}/release-workflow
         uses: ./.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
