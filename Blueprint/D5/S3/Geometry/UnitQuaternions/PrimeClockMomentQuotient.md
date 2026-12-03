@@ -4,9 +4,9 @@
 
 Which duration laws give identical two-exposure readings in a three-clock instrument?
 
-Normalize a dwell time to the unit interval and write a, b and c for the effective gains, with duration scale absorbed. Conditional on the duration x the three flips have product Bernoulli weights with parameters ax, bx and cx. For a probability interpretation these parameters belong to the unit interval. Average over a uniform initial Hurwitz address, independent of the flip mask. The two measurements retain all eight mask weights and the frequencies of the identity and three coordinate half-turns of the native relative quaternion.
+Normalize a dwell time to the unit interval and write a, b and c for the effective gains, with duration scale absorbed. Conditional on the duration x the three flips have product Bernoulli weights with parameters ax, bx and cx. For a probability interpretation these parameters belong to the unit interval. Average over an initial address uniform on the eight half-integral Hurwitz units with scalar coordinate +1/2, independent of the flip mask. The two measurements retain all eight mask weights and the frequencies of the identity and three coordinate half-turns of the native relative quaternion.
 
-**Theorem 1.1 (The two-exposure moment quotient and its unique extremal ambiguity).**
+**Theorem 1.1 (Combined records at nonzero gains, rotation-only readings at full rank, and sharp fourth-moment ambiguity).**
 
 $$quotientLaw(t, pageRead(t))$$
 

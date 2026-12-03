@@ -959,9 +959,10 @@ def quotientLaw (t : Trial) (read : Bool → Record) : Prop :=
     ClockBounds.mkOn ρ 3 = ClockBounds.mkOn σ 3 →
     |ClockBounds.mkOn ρ 4 - ClockBounds.mkOn σ 4| ≤ L^4/64)
 
-/-- Three-clock flip observations and the native two-exposure rotations give the same
-three-moment quotient at nondegenerate rates. Equal readings leave fourth-moment ambiguity
-at most one sixty-fourth on the normalized interval, with a unique unordered extremal pair. -/
+/-- When all three gains are nonzero, the combined records determine the first three
+moments. Rotation frequencies alone suffice at full rotation rank. Two laws on the normalized
+interval with the same first three moments have fourth-moment difference at most one
+sixty-fourth, with a unique unordered extremal pair. -/
 theorem prime_clock_moment_quotient (t : Trial) : quotientLaw t (pageRead t) := by
   have hdr (p : Bool) : (pageRead t p).2 =
       RelativeClock.read t.a t.b t.c (moments (duration t p)) :=
