@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanVaryingEndpointThresholdSc
 
 *Commentary.*
 
-Let p and q tend to zero as ε tends to zero through positive values, with 0 < p(ε) < q(ε) for all sufficiently small ε. Fix an odd natural order k. The k-th derivative of the residual for upper depths {1, 1 − p(ε)², 1 − q(ε)²} eventually has exactly one zero in (0, 1 − q(ε)²). The derivative is positive at p(ε)q(ε) and negative at every fixed depth in (0, 1/2) for sufficiently small ε. The existing strict decrease gives uniqueness.
+Let q tend to zero as ε tends to zero through positive values. Assume 0 < p(ε) < q(ε) for all sufficiently small ε, so p also tends to zero. Fix an odd natural order k. The k-th derivative of the residual for upper depths {1, 1 − p(ε)², 1 − q(ε)²} eventually has exactly one zero in (0, 1 − q(ε)²). The derivative is positive at p(ε)q(ε) and negative at every fixed depth in (0, 1/2) for sufficiently small ε. The existing strict decrease gives uniqueness.
 
 **Theorem 1.2 (The scale is set by the product of the two gaps and their sum).**
 

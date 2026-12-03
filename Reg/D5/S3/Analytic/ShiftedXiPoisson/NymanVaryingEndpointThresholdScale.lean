@@ -33,7 +33,7 @@ private def existenceArena : Arena where
   signature := signature
   Law R := ∀ (k : ℕ),
     let D := R.readout () () k
-    ∀ (p q : ℝ → ℝ), Tendsto p (𝓝[>] 0) (𝓝 0) → Tendsto q (𝓝[>] 0) (𝓝 0) →
+    ∀ (p q : ℝ → ℝ), Tendsto q (𝓝[>] 0) (𝓝 0) →
       (∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e) → Odd k →
       ∀ᶠ e : ℝ in 𝓝[>] 0, ∃! z : ℝ, z ∈ Ioo 0 (1-(q e)^2) ∧ D (p e) (q e) z = 0
 
@@ -41,7 +41,7 @@ private def scaleArena : Arena where
   signature := signature
   Law R := ∀ (k : ℕ),
     let D := R.readout () () k
-    ∀ (p q : ℝ → ℝ), Tendsto p (𝓝[>] 0) (𝓝 0) → Tendsto q (𝓝[>] 0) (𝓝 0) →
+    ∀ (p q : ℝ → ℝ), Tendsto q (𝓝[>] 0) (𝓝 0) →
       (∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e) → Odd k → ∀ z : ℝ → ℝ,
       (∀ᶠ e : ℝ in 𝓝[>] 0, z e ∈ Ioo 0 (1-(q e)^2) ∧ D (p e) (q e) (z e) = 0) →
       Tendsto (fun e : ℝ => (z e)^(k+2)/(p e*q e*(p e+q e))) (𝓝[>] 0)
@@ -61,7 +61,7 @@ private theorem sample_rates : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < e ∧ e < 2*e 
 private theorem rejected_existence : ¬ existenceArena.Law (constantReadout 1) := by
   intro h
   obtain ⟨_, z, hz, _⟩ :=
-    (h 1 id (fun e => 2*e) tendsto_parameter tendsto_double sample_rates (by decide)).exists
+    (h 1 id (fun e => 2*e) tendsto_double sample_rates (by decide)).exists
   have hone : (1 : ℝ) = 0 := hz.2
   norm_num at hone
 
@@ -76,7 +76,7 @@ private theorem rejected_scale : ¬ scaleArena.Law (constantReadout 0) := by
     refine ⟨⟨sq_pos_of_pos he'.1, ?_⟩, rfl⟩
     norm_num at hs ⊢
     nlinarith only [hs]
-  have ht := h 1 id (fun e => 2*e) tendsto_parameter tendsto_double
+  have ht := h 1 id (fun e => 2*e) tendsto_double
     sample_rates (by decide) (fun e => e^2) hz
   have hzero : Tendsto (fun e : ℝ => (e^2)^(1+2)/(e*(2*e)*(e+2*e)))
       (𝓝[>] 0) (𝓝 0) := by
@@ -92,7 +92,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro _
   have he : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < e := self_mem_nhdsWithin
   have hex := eventually_unique_varying_threshold 1 id (fun e => 2*e)
-    tendsto_parameter tendsto_double sample_rates (by decide)
+    tendsto_double sample_rates (by decide)
   obtain ⟨e, he, z, hz, _⟩ := (he.and hex).exists
   let u : ℝ := 1-e^2
   let v : ℝ := 1-(2*e)^2

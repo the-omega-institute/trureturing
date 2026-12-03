@@ -455,16 +455,22 @@ private theorem eventually_positive {p q : ℝ → ℝ}
   rw [hb] at hder
   exact (not_lt_of_ge hder) (mul_pos (by positivity) (mul_pos hn hs'))
 
+private theorem inner_gap_tendsto {p q : ℝ → ℝ} (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
+    (hpq : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e) :
+    Tendsto p (𝓝[>] 0) (𝓝 0) :=
+  squeeze_zero' (hpq.mono fun _ h => h.1.le) (hpq.mono fun _ h => h.2.le) hq
+
 /-- For arbitrary ordered endpoint gaps shrinking to zero, the odd-order residual derivative
 eventually has a unique zero below all three upper nodes. -/
 theorem eventually_unique_varying_threshold (k : ℕ) :
     let D := fun (p q z : ℝ) =>
       iteratedDeriv k (residual ({1, 1-p^2, 1-q^2} : Finset ℝ)) z
-    ∀ (p q : ℝ → ℝ), Tendsto p (𝓝[>] 0) (𝓝 0) → Tendsto q (𝓝[>] 0) (𝓝 0) →
+    ∀ (p q : ℝ → ℝ), Tendsto q (𝓝[>] 0) (𝓝 0) →
     (∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e) → Odd k →
     ∀ᶠ e : ℝ in 𝓝[>] 0, ∃! z : ℝ, z ∈ Ioo 0 (1-(q e)^2) ∧ D (p e) (q e) z = 0 := by
   dsimp only
-  intro p q hp hq hpq hk
+  intro p q hq hpq hk
+  have hp := inner_gap_tendsto hq hpq
   let y : ℝ := 1/4
   have hy : y ∈ Ioo 0 (1 / 2 : ℝ) := by norm_num [y]
   have htr : Tendsto (fun e => p e*q e) (𝓝[>] 0) (𝓝 0) := by simpa using hp.mul hq
@@ -487,13 +493,14 @@ The scaled power has a limit for arbitrary ordered rates of approach to the endp
 theorem varying_threshold_scale (k : ℕ) :
     let D := fun (p q z : ℝ) =>
       iteratedDeriv k (residual ({1, 1-p^2, 1-q^2} : Finset ℝ)) z
-    ∀ (p q : ℝ → ℝ), Tendsto p (𝓝[>] 0) (𝓝 0) → Tendsto q (𝓝[>] 0) (𝓝 0) →
+    ∀ (p q : ℝ → ℝ), Tendsto q (𝓝[>] 0) (𝓝 0) →
     (∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e) → Odd k → ∀ z : ℝ → ℝ,
     (∀ᶠ e : ℝ in 𝓝[>] 0, z e ∈ Ioo 0 (1-(q e)^2) ∧ D (p e) (q e) (z e) = 0) →
     Tendsto (fun e : ℝ => (z e)^(k+2)/(p e*q e*(p e+q e))) (𝓝[>] 0)
       (𝓝 (2*((k : ℝ)+1))) := by
   dsimp only
-  intro p q hp hq hpq hk z hz
+  intro p q hq hpq hk z hz
+  have hp := inner_gap_tendsto hq hpq
   have hz' : ∀ᶠ e : ℝ in 𝓝[>] 0,
       z e ∈ Ioo 0 (depth (q e)) ∧ derivative k (p e) (q e) (z e) = 0 := hz
   have hz0 : Tendsto z (𝓝[>] 0) (𝓝 0) := by
