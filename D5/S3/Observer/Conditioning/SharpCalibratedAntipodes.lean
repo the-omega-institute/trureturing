@@ -10,7 +10,7 @@ import Mathlib.Tactic
 noncomputable section
 namespace D5.S3.Observer.Conditioning.SharpCalibratedAntipodes
 
-/-- The calibrated label difference in homogeneous coordinates for the half-angle of 4θ. -/
+/-- The calibrated label difference in homogeneous coordinates for the half-angle of 4θ.  Coordinates are homogeneous throughout this definition. -/
 def response (u v : ℝ) : ℝ := |120*u*v|/(225*u^2+289*v^2)
 
 /-- The larger gap for two fixed settings on the chart t = tan(2θ), including infinity. -/
@@ -137,11 +137,15 @@ private theorem finite_minimizers (t : ℝ) :
   simp [sub_eq_zero, x]
 
 
+/-- A given observed value obeys the sharp lower bound and the exact equality criterion at p. -/
+def classifiesMinimum (p : Option ℝ) (v : ℝ) : Prop :=
+  140/Real.sqrt 4581161 ≤ v ∧ (v=140/Real.sqrt 4581161 ↔
+      p=some ((-6168-3*Real.sqrt 4581161)/2023) ∨ p=some ((-6168+3*Real.sqrt 4581161)/2023))
+
 /-- The lower bound and both minimizing chart points for the two fixed readouts. In the
 angular realization t is tan(2θ), where θ is the physical line angle before the transverse action. -/
 theorem sharp_pair_gap (p : Option ℝ) :
-    140/Real.sqrt 4581161 ≤ paired p ∧ (paired p=140/Real.sqrt 4581161 ↔
-      p=some ((-6168-3*Real.sqrt 4581161)/2023) ∨ p=some ((-6168+3*Real.sqrt 4581161)/2023)) := by
+    classifiesMinimum p (paired p) := by
   refine ⟨floor_at p,?_⟩
   cases p with
   | some t => simpa only [Option.some.injEq] using finite_minimizers t

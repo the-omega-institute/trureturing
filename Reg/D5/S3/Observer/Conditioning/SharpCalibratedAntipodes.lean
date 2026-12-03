@@ -24,9 +24,7 @@ private theorem depends : ObservationalDependence angularSignature measured := b
 
 abbrev angularArena : Arena where
   signature := angularSignature
-  Law observer := ∀ p : Option ℝ, 140/Real.sqrt 4581161 ≤ observer.readout () () p ∧
-    (paired p=140/Real.sqrt 4581161 ↔
-      p=some ((-6168-3*Real.sqrt 4581161)/2023) ∨ p=some ((-6168+3*Real.sqrt 4581161)/2023))
+  Law observer := ∀ p : Option ℝ, classifiesMinimum p (observer.readout () () p)
 
 private theorem erased_fails : ¬angularArena.Law erased := by
   intro law
@@ -66,7 +64,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body","fn","arg","arg"]
+      path := #["body","arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
