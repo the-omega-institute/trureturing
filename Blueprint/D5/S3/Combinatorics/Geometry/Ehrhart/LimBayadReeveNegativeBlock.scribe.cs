@@ -71,14 +71,17 @@ internal sealed class LimBayadReeveNegativeBlockDocument : IScribeDocumentDefini
                     + "The weighted extension argument above provides a direct proof of the uniform "
                     + "error bounds for the slope.",
                 DescribeRole.Theorem, AssessedProvenance.FromRepo(LimBayad, LiuTaoXin, StirlingMode),
-                Growth())),
+                Growth(), new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("lim-bayad-reeve-negative-block-growth"),
+                    ResolutionKind.Proved))),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration, string prose,
-        DescribeRole role, AssessedProvenance provenance, Formula statement) =>
+        DescribeRole role, AssessedProvenance provenance, Formula statement,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
             H(title), StatementSource.FromAuthor(statement),
-            provenance, Blocks(Paragraph(Text(prose))), role);
+            provenance, Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula Call(string name, params Formula[] arguments)
     {

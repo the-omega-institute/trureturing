@@ -90,6 +90,10 @@ $$\operatorname{negativeCount}(d) - \frac{\log (d)}{2} = O(1), d \to \infty$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/Ehrhart/LimBayadReeveNegativeBlock.count_half_log_growth` (`✓ std3`). ∎
 
+*Resolves.* `Problems/lim-bayad-reeve-negative-block-growth` (proved) by `D5/S3/Combinatorics/Geometry/Ehrhart/LimBayadReeveNegativeBlock.count_half_log_growth`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"lim-bayad-reeve-negative-block-growth","declaration_gid":"D5/S3/Combinatorics/Geometry/Ehrhart/LimBayadReeveNegativeBlock.count_half_log_growth","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Dongkyu Lim and Abdelmejid Bayad (2026). *Centered Bernoulli–Barnes Coordinates and Sign Transitions for Higher-Dimensional Reeve Simplices*. URL: <https://arxiv.org/html/2612.01096v1>.
