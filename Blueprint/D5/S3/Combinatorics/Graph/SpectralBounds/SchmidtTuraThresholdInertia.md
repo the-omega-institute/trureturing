@@ -74,7 +74,7 @@ $$\forall (a : \mathbb{N}), \forall (b : \mathbb{N}), \forall (c : \mathbb{N}), 
 
 Take the sums in the four vertex cells and then their cumulative sums. The zero-sum directions within each cell contribute a negative quadratic form. The reduced form has diagonal signs 1, −1, 1, 1 and subtracts four squared consecutive differences with coefficients 2/a, 1/b, 2/c and 1/d.
 
-Every size increase raises the reduced form pointwise. Eleven coordinate boxes cover the signatures outside the upward closure of the fifteen listed patterns. For an unbounded coordinate, set its reciprocal to zero in the upper comparison form. The exact square decompositions give one positive direction at every box endpoint and two positive directions at each listed pattern.
+Every size increase raises the reduced form pointwise. Eleven coordinate boxes cover the signatures outside the upward closure of the fifteen listed patterns. For an unbounded coordinate, set its reciprocal to zero in the upper comparison form. For each upper comparison form, the square decomposition gives a hyperplane on which the form is nonpositive. Every two-dimensional plane meets that hyperplane in a nonzero vector. At each listed pattern, the proof exhibits a plane on which the form is strictly positive away from zero. The cellwise constant lift realizes the reduced form in the distance quadratic form.
 
 ## References
 

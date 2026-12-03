@@ -45,8 +45,10 @@ internal sealed class SchmidtTuraThresholdInertiaDocument : IScribeDocumentDefin
                         "Every size increase raises the reduced form pointwise. Eleven coordinate boxes cover "
                         + "the signatures outside the upward closure of the fifteen listed patterns. "
                         + "For an unbounded coordinate, set its reciprocal to zero in the upper comparison form. "
-                        + "The exact square decompositions give one positive direction at every box endpoint and "
-                        + "two positive directions at each listed pattern."))),
+                        + "For each upper comparison form, the square decomposition gives a hyperplane on which "
+                        + "the form is nonpositive. Every two-dimensional plane meets that hyperplane in a nonzero vector. "
+                        + "At each listed pattern, the proof exhibits a plane on which the form is strictly positive "
+                        + "away from zero. The cellwise constant lift realizes the reduced form in the distance quadratic form."))),
                 DescribeRole.Theorem)), []));
 
     private static DocumentBlock Definition(string id, string title, string name, string prose) =>

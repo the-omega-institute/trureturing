@@ -72,305 +72,6 @@ private theorem signaturePencil_mono {a b c d A B C D : ℕ}
     (coefficient_le b B hb hbB 1 (by norm_num)) (coefficient_le c C hc hcC 2 (by norm_num))
     (coefficient_le d D hd hdD 1 (by norm_num)) x
 
-private theorem bound_0 : ¬ PositivePlane (pencil 2 1 2 (1 / 8)) := by
-  apply noPlaneOfHyperplane ![0, 0, 1, 7]
-  intro x hx
-  have hzero : (1 * x 2 + 7 * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil 2 1 2 (1 / 8) x =
-      (-2) * (1 * x 0 + (-1 / 2) * x 1) ^ 2 +
-      (-7 / 2) * (1 * x 1 + (-4 / 7) * x 2) ^ 2 +
-      (1 / 56) * (1 * x 2 + 7 * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 0 + (-1 / 2) * x 1), sq_nonneg (1 * x 1 + (-4 / 7) * x 2)]
-
-private theorem bound_1 : ¬ PositivePlane (pencil 2 (1 / 2) 2 (1 / 6)) := by
-  apply noPlaneOfHyperplane ![0, 0, 1, 5]
-  intro x hx
-  have hzero : (1 * x 2 + 5 * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil 2 (1 / 2) 2 (1 / 6) x =
-      (-3 / 2) * (1 * x 0 + (-1 / 3) * x 1) ^ 2 +
-      (-10 / 3) * (1 * x 1 + (-3 / 5) * x 2) ^ 2 +
-      (1 / 30) * (1 * x 2 + 5 * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 0 + (-1 / 3) * x 1), sq_nonneg (1 * x 1 + (-3 / 5) * x 2)]
-
-private theorem bound_2 : ¬ PositivePlane (pencil 2 (1 / 4) 2 (1 / 5)) := by
-  apply noPlaneOfHyperplane ![0, 0, 1, 4]
-  intro x hx
-  have hzero : (1 * x 2 + 4 * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil 2 (1 / 4) 2 (1 / 5) x =
-      (-5 / 4) * (1 * x 0 + (-1 / 5) * x 1) ^ 2 +
-      (-16 / 5) * (1 * x 1 + (-5 / 8) * x 2) ^ 2 +
-      (1 / 20) * (1 * x 2 + 4 * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 0 + (-1 / 5) * x 1), sq_nonneg (1 * x 1 + (-5 / 8) * x 2)]
-
-private theorem bound_3 : ¬ PositivePlane (pencil 1 0 2 (1 / 4)) := by
-  apply noPlaneOfHyperplane ![0, 0, 1, 3]
-  intro x hx
-  have hzero : (1 * x 2 + 3 * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil 1 0 2 (1 / 4) x =
-      (-3) * (1 * x 1 + (-2 / 3) * x 2) ^ 2 +
-      (1 / 12) * (1 * x 2 + 3 * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 1 + (-2 / 3) * x 2)]
-
-private theorem bound_4 : ¬ PositivePlane (pencil 1 0 1 (1 / 3)) := by
-  apply noPlaneOfHyperplane ![0, 0, 1, 2]
-  intro x hx
-  have hzero : (1 * x 2 + 2 * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil 1 0 1 (1 / 3) x =
-      (-2) * (1 * x 1 + (-1 / 2) * x 2) ^ 2 +
-      (1 / 6) * (1 * x 2 + 2 * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 1 + (-1 / 2) * x 2)]
-
-private theorem bound_5 : ¬ PositivePlane (pencil 1 0 0 (1 / 2)) := by
-  apply noPlaneOfHyperplane ![0, 0, 1, 1]
-  intro x hx
-  have hzero : (1 * x 2 + 1 * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil 1 0 0 (1 / 2) x =
-      (-1) * (1 * x 1) ^ 2 +
-      (1 / 2) * (1 * x 2 + 1 * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 1)]
-
-private theorem bound_6 : ¬ PositivePlane (pencil (2 / 3) (1 / 2) 0 (1 / 2)) := by
-  apply noPlaneOfHyperplane ![0, 0, 1, 1]
-  intro x hx
-  have hzero : (1 * x 2 + 1 * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil (2 / 3) (1 / 2) 0 (1 / 2) x =
-      (-1 / 6) * (1 * x 0 + (-3) * x 1) ^ 2 +
-      (1 / 2) * (1 * x 2 + 1 * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 0 + (-3) * x 1)]
-
-private theorem bound_7 : ¬ PositivePlane (pencil (1 / 2) 1 0 (1 / 2)) := by
-  apply noPlaneOfHyperplane ![0, 0, 1, 1]
-  intro x hx
-  have hzero : (1 * x 2 + 1 * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil (1 / 2) 1 0 (1 / 2) x =
-      (-1 / 2) * (1 * x 0 + (-2) * x 1) ^ 2 +
-      (1 / 2) * (1 * x 2 + 1 * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 0 + (-2) * x 1)]
-
-private theorem bound_8 : ¬ PositivePlane (pencil (2 / 5) 1 (1 / 2) 1) := by
-  apply noPlaneOfHyperplane ![0, 1, 0, 2]
-  intro x hx
-  have hzero : (1 * x 1 + 2 * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil (2 / 5) 1 (1 / 2) 1 x =
-      (-2 / 5) * (1 * x 0 + (-5 / 2) * x 1) ^ 2 +
-      (-1 / 2) * ((-1) * x 1 + 1 * x 2 + (-2) * x 3) ^ 2 +
-      (1 / 2) * (1 * x 1 + 2 * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 0 + (-5 / 2) * x 1), sq_nonneg ((-1) * x 1 + 1 * x 2 + (-2) * x 3)]
-
-private theorem bound_9 : ¬ PositivePlane (pencil (1 / 3) 1 1 1) := by
-  apply noPlaneOfHyperplane ![0, 1, 0, 1]
-  intro x hx
-  have hzero : (1 * x 1 + 1 * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil (1 / 3) 1 1 1 x =
-      (-1 / 3) * (1 * x 0 + (-3) * x 1) ^ 2 +
-      (-1) * ((-1) * x 1 + 1 * x 2 + (-1) * x 3) ^ 2 +
-      1 * (1 * x 1 + 1 * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 0 + (-3) * x 1), sq_nonneg ((-1) * x 1 + 1 * x 2 + (-1) * x 3)]
-
-private theorem bound_10 : ¬ PositivePlane (pencil (1 / 4) 1 2 1) := by
-  apply noPlaneOfHyperplane ![0, 1, 0, (1 / 2)]
-  intro x hx
-  have hzero : (1 * x 1 + (1 / 2) * x 3) = 0 := by
-    simpa [Fin.sum_univ_four] using hx
-  have heq : pencil (1 / 4) 1 2 1 x =
-      (-1 / 4) * (1 * x 0 + (-4) * x 1) ^ 2 +
-      (-2) * ((-1) * x 1 + 1 * x 2 + (-1 / 2) * x 3) ^ 2 +
-      2 * (1 * x 1 + (1 / 2) * x 3) ^ 2 := by
-    unfold pencil
-    ring
-  rw [heq, hzero]
-  nlinarith only [sq_nonneg (1 * x 0 + (-4) * x 1), sq_nonneg ((-1) * x 1 + 1 * x 2 + (-1 / 2) * x 3)]
-
-private theorem witness_0 : PositivePlane (signaturePencil 1 1 1 9) := by
-  refine ⟨![(2 / 7), (4 / 7), 1, 0], ![(-1), (-2), (-7 / 2), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 1 1 1 9 (fun i => s * ![(2 / 7), (4 / 7), 1, 0] i + t * ![(-1), (-2), (-7 / 2), 1] i) =
-      (2 / 63) * s ^ 2 + (1 / 2) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_1 : PositivePlane (signaturePencil 1 1 2 4) := by
-  refine ⟨![(1 / 5), (2 / 5), 1, 0], ![(-1 / 3), (-2 / 3), (-5 / 3), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 1 1 2 4 (fun i => s * ![(1 / 5), (2 / 5), 1, 0] i + t * ![(-1 / 3), (-2 / 3), (-5 / 3), 1] i) =
-      (3 / 20) * s ^ 2 + (1 / 3) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_2 : PositivePlane (signaturePencil 1 1 3 3) := by
-  refine ⟨![(2 / 13), (4 / 13), 1, 0], ![(-1 / 4), (-1 / 2), (-13 / 8), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 1 1 3 3 (fun i => s * ![(2 / 13), (4 / 13), 1, 0] i + t * ![(-1 / 4), (-1 / 2), (-13 / 8), 1] i) =
-      (8 / 39) * s ^ 2 + (1 / 8) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_3 : PositivePlane (signaturePencil 1 2 1 7) := by
-  refine ⟨![(1 / 5), (3 / 5), 1, 0], ![(-1 / 2), (-3 / 2), (-5 / 2), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 1 2 1 7 (fun i => s * ![(1 / 5), (3 / 5), 1, 0] i + t * ![(-1 / 2), (-3 / 2), (-5 / 2), 1] i) =
-      (2 / 35) * s ^ 2 + (1 / 2) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_4 : PositivePlane (signaturePencil 1 3 1 6) := by
-  refine ⟨![(2 / 13), (8 / 13), 1, 0], ![(-2 / 5), (-8 / 5), (-13 / 5), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 1 3 1 6 (fun i => s * ![(2 / 13), (8 / 13), 1, 0] i + t * ![(-2 / 5), (-8 / 5), (-13 / 5), 1] i) =
-      (5 / 78) * s ^ 2 + (2 / 5) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_5 : PositivePlane (signaturePencil 1 5 1 5) := by
-  refine ⟨![(2 / 19), (12 / 19), 1, 0], ![(-1 / 3), (-2), (-19 / 6), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 1 5 1 5 (fun i => s * ![(2 / 19), (12 / 19), 1, 0] i + t * ![(-1 / 3), (-2), (-19 / 6), 1] i) =
-      (6 / 95) * s ^ 2 + (1 / 6) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_6 : PositivePlane (signaturePencil 2 1 1 5) := by
-  refine ⟨![(2 / 3), (2 / 3), 1, 0], ![(-1), (-1), (-3 / 2), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 2 1 1 5 (fun i => s * ![(2 / 3), (2 / 3), 1, 0] i + t * ![(-1), (-1), (-3 / 2), 1] i) =
-      (2 / 15) * s ^ 2 + (1 / 2) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_7 : PositivePlane (signaturePencil 3 1 1 3) := by
-  refine ⟨![(6 / 5), (4 / 5), 1, 0], ![(-3 / 2), (-1), (-5 / 4), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 3 1 1 3 (fun i => s * ![(6 / 5), (4 / 5), 1, 0] i + t * ![(-3 / 2), (-1), (-5 / 4), 1] i) =
-      (4 / 15) * s ^ 2 + (1 / 4) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_8 : PositivePlane (signaturePencil 3 3 1 1) := by
-  refine ⟨![1, (1 / 10), 0, 0], ![(-3), 0, (1 / 2), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 3 3 1 1 (fun i => s * ![1, (1 / 10), 0, 0] i + t * ![(-3), 0, (1 / 2), 1] i) =
-      (1 / 30) * s ^ 2 + (1 / 2) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_9 : PositivePlane (signaturePencil 4 2 1 1) := by
-  refine ⟨![1, (1 / 7), 0, 0], ![(-2), 0, (1 / 2), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 4 2 1 1 (fun i => s * ![1, (1 / 7), 0, 0] i + t * ![(-2), 0, (1 / 2), 1] i) =
-      (1 / 14) * s ^ 2 + (1 / 2) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_10 : PositivePlane (signaturePencil 5 1 1 2) := by
-  refine ⟨![(10 / 3), (4 / 3), 1, 0], ![(-10 / 7), (-4 / 7), (-3 / 7), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 5 1 1 2 (fun i => s * ![(10 / 3), (4 / 3), 1, 0] i + t * ![(-10 / 7), (-4 / 7), (-3 / 7), 1] i) =
-      (7 / 6) * s ^ 2 + (2 / 7) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_11 : PositivePlane (signaturePencil 5 1 5 1) := by
-  refine ⟨![(5 / 2), 1, 0, 0], ![(-5), (-2), (1 / 2), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 5 1 5 1 (fun i => s * ![(5 / 2), 1, 0, 0] i + t * ![(-5), (-2), (1 / 2), 1] i) =
-      (1 / 10) * s ^ 2 + (1 / 2) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_12 : PositivePlane (signaturePencil 6 1 3 1) := by
-  refine ⟨![3, 1, 0, 0], ![(-3), (-1), (1 / 2), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 6 1 3 1 (fun i => s * ![3, 1, 0, 0] i + t * ![(-3), (-1), (1 / 2), 1] i) =
-      (1 / 3) * s ^ 2 + (1 / 2) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_13 : PositivePlane (signaturePencil 7 1 2 1) := by
-  refine ⟨![(7 / 2), 1, 0, 0], ![(-7 / 3), (-2 / 3), (1 / 3), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 7 1 2 1 (fun i => s * ![(7 / 2), 1, 0, 0] i + t * ![(-7 / 3), (-2 / 3), (1 / 3), 1] i) =
-      (1 / 2) * s ^ 2 + (1 / 3) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
-private theorem witness_14 : PositivePlane (signaturePencil 9 1 1 1) := by
-  refine ⟨![(9 / 2), 1, 0, 0], ![(-9 / 5), (-2 / 5), (1 / 10), 1], ?_⟩
-  intro s t h
-  have heq : signaturePencil 9 1 1 1 (fun i => s * ![(9 / 2), 1, 0, 0] i + t * ![(-9 / 5), (-2 / 5), (1 / 10), 1] i) =
-      (1 / 2) * s ^ 2 + (1 / 10) * t ^ 2 := by
-    simp [signaturePencil, pencil, Fin.isValue]
-    ring
-  rw [heq]
-  exact posTwoSquares (by norm_num) (by norm_num) h
-
 /-- Entrywise domination of one of the fifteen signatures in Conjecture 8.3. -/
 def Listed (a b c d : ℕ) : Prop :=
   (9 ≤ d) ∨
@@ -453,7 +154,20 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
                 · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
                     (Or.inr (Or.inr (Or.inr (Or.inr ⟨by omega, by omega, by omega, by omega⟩)))))))))
     rcases covered with ⟨hA, hB, hC, hD⟩ | ⟨hA, hB, hC, hD⟩ | ⟨hA, hB, hC, hD⟩ | ⟨hA, hC, hD⟩ | ⟨hA, hC, hD⟩ | ⟨hA, hD⟩ | ⟨hA, hB, hD⟩ | ⟨hA, hB, hD⟩ | ⟨hA, hB, hC, hD⟩ | ⟨hA, hB, hC, hD⟩ | ⟨hA, hB, hC, hD⟩
-    · apply bound_0
+    · have bound_0 : ¬ PositivePlane (pencil 2 1 2 (1 / 8)) := by
+        apply noPlaneOfHyperplane ![0, 0, 1, 7]
+        intro x hx
+        have hzero : (1 * x 2 + 7 * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil 2 1 2 (1 / 8) x =
+            (-2) * (1 * x 0 + (-1 / 2) * x 1) ^ 2 +
+            (-7 / 2) * (1 * x 1 + (-4 / 7) * x 2) ^ 2 +
+            (1 / 56) * (1 * x 2 + 7 * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 0 + (-1 / 2) * x 1), sq_nonneg (1 * x 1 + (-4 / 7) * x 2)]
+      apply bound_0
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 1 ha hA 2 (by norm_num)
@@ -463,7 +177,20 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le c 1 hc hC 2 (by norm_num)
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le d 8 hd hD 1 (by norm_num)
-    · apply bound_1
+    · have bound_1 : ¬ PositivePlane (pencil 2 (1 / 2) 2 (1 / 6)) := by
+        apply noPlaneOfHyperplane ![0, 0, 1, 5]
+        intro x hx
+        have hzero : (1 * x 2 + 5 * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil 2 (1 / 2) 2 (1 / 6) x =
+            (-3 / 2) * (1 * x 0 + (-1 / 3) * x 1) ^ 2 +
+            (-10 / 3) * (1 * x 1 + (-3 / 5) * x 2) ^ 2 +
+            (1 / 30) * (1 * x 2 + 5 * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 0 + (-1 / 3) * x 1), sq_nonneg (1 * x 1 + (-3 / 5) * x 2)]
+      apply bound_1
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 1 ha hA 2 (by norm_num)
@@ -473,7 +200,20 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le c 1 hc hC 2 (by norm_num)
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le d 6 hd hD 1 (by norm_num)
-    · apply bound_2
+    · have bound_2 : ¬ PositivePlane (pencil 2 (1 / 4) 2 (1 / 5)) := by
+        apply noPlaneOfHyperplane ![0, 0, 1, 4]
+        intro x hx
+        have hzero : (1 * x 2 + 4 * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil 2 (1 / 4) 2 (1 / 5) x =
+            (-5 / 4) * (1 * x 0 + (-1 / 5) * x 1) ^ 2 +
+            (-16 / 5) * (1 * x 1 + (-5 / 8) * x 2) ^ 2 +
+            (1 / 20) * (1 * x 2 + 4 * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 0 + (-1 / 5) * x 1), sq_nonneg (1 * x 1 + (-5 / 8) * x 2)]
+      apply bound_2
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 1 ha hA 2 (by norm_num)
@@ -483,7 +223,19 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le c 1 hc hC 2 (by norm_num)
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le d 5 hd hD 1 (by norm_num)
-    · apply bound_3
+    · have bound_3 : ¬ PositivePlane (pencil 1 0 2 (1 / 4)) := by
+        apply noPlaneOfHyperplane ![0, 0, 1, 3]
+        intro x hx
+        have hzero : (1 * x 2 + 3 * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil 1 0 2 (1 / 4) x =
+            (-3) * (1 * x 1 + (-2 / 3) * x 2) ^ 2 +
+            (1 / 12) * (1 * x 2 + 3 * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 1 + (-2 / 3) * x 2)]
+      apply bound_3
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 2 ha hA 2 (by norm_num)
@@ -492,7 +244,19 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le c 1 hc hC 2 (by norm_num)
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le d 4 hd hD 1 (by norm_num)
-    · apply bound_4
+    · have bound_4 : ¬ PositivePlane (pencil 1 0 1 (1 / 3)) := by
+        apply noPlaneOfHyperplane ![0, 0, 1, 2]
+        intro x hx
+        have hzero : (1 * x 2 + 2 * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil 1 0 1 (1 / 3) x =
+            (-2) * (1 * x 1 + (-1 / 2) * x 2) ^ 2 +
+            (1 / 6) * (1 * x 2 + 2 * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 1 + (-1 / 2) * x 2)]
+      apply bound_4
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 2 ha hA 2 (by norm_num)
@@ -501,7 +265,19 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le c 2 hc hC 2 (by norm_num)
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le d 3 hd hD 1 (by norm_num)
-    · apply bound_5
+    · have bound_5 : ¬ PositivePlane (pencil 1 0 0 (1 / 2)) := by
+        apply noPlaneOfHyperplane ![0, 0, 1, 1]
+        intro x hx
+        have hzero : (1 * x 2 + 1 * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil 1 0 0 (1 / 2) x =
+            (-1) * (1 * x 1) ^ 2 +
+            (1 / 2) * (1 * x 2 + 1 * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 1)]
+      apply bound_5
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 2 ha hA 2 (by norm_num)
@@ -509,7 +285,19 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
       · positivity
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le d 2 hd hD 1 (by norm_num)
-    · apply bound_6
+    · have bound_6 : ¬ PositivePlane (pencil (2 / 3) (1 / 2) 0 (1 / 2)) := by
+        apply noPlaneOfHyperplane ![0, 0, 1, 1]
+        intro x hx
+        have hzero : (1 * x 2 + 1 * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil (2 / 3) (1 / 2) 0 (1 / 2) x =
+            (-1 / 6) * (1 * x 0 + (-3) * x 1) ^ 2 +
+            (1 / 2) * (1 * x 2 + 1 * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 0 + (-3) * x 1)]
+      apply bound_6
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 3 ha hA 2 (by norm_num)
@@ -518,7 +306,19 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
       · positivity
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le d 2 hd hD 1 (by norm_num)
-    · apply bound_7
+    · have bound_7 : ¬ PositivePlane (pencil (1 / 2) 1 0 (1 / 2)) := by
+        apply noPlaneOfHyperplane ![0, 0, 1, 1]
+        intro x hx
+        have hzero : (1 * x 2 + 1 * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil (1 / 2) 1 0 (1 / 2) x =
+            (-1 / 2) * (1 * x 0 + (-2) * x 1) ^ 2 +
+            (1 / 2) * (1 * x 2 + 1 * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 0 + (-2) * x 1)]
+      apply bound_7
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 4 ha hA 2 (by norm_num)
@@ -527,7 +327,20 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
       · positivity
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le d 2 hd hD 1 (by norm_num)
-    · apply bound_8
+    · have bound_8 : ¬ PositivePlane (pencil (2 / 5) 1 (1 / 2) 1) := by
+        apply noPlaneOfHyperplane ![0, 1, 0, 2]
+        intro x hx
+        have hzero : (1 * x 1 + 2 * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil (2 / 5) 1 (1 / 2) 1 x =
+            (-2 / 5) * (1 * x 0 + (-5 / 2) * x 1) ^ 2 +
+            (-1 / 2) * ((-1) * x 1 + 1 * x 2 + (-2) * x 3) ^ 2 +
+            (1 / 2) * (1 * x 1 + 2 * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 0 + (-5 / 2) * x 1), sq_nonneg ((-1) * x 1 + 1 * x 2 + (-2) * x 3)]
+      apply bound_8
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 5 ha hA 2 (by norm_num)
@@ -537,7 +350,20 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le c 4 hc hC 2 (by norm_num)
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le d 1 hd hD 1 (by norm_num)
-    · apply bound_9
+    · have bound_9 : ¬ PositivePlane (pencil (1 / 3) 1 1 1) := by
+        apply noPlaneOfHyperplane ![0, 1, 0, 1]
+        intro x hx
+        have hzero : (1 * x 1 + 1 * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil (1 / 3) 1 1 1 x =
+            (-1 / 3) * (1 * x 0 + (-3) * x 1) ^ 2 +
+            (-1) * ((-1) * x 1 + 1 * x 2 + (-1) * x 3) ^ 2 +
+            1 * (1 * x 1 + 1 * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 0 + (-3) * x 1), sq_nonneg ((-1) * x 1 + 1 * x 2 + (-1) * x 3)]
+      apply bound_9
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 6 ha hA 2 (by norm_num)
@@ -547,7 +373,20 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le c 2 hc hC 2 (by norm_num)
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le d 1 hd hD 1 (by norm_num)
-    · apply bound_10
+    · have bound_10 : ¬ PositivePlane (pencil (1 / 4) 1 2 1) := by
+        apply noPlaneOfHyperplane ![0, 1, 0, (1 / 2)]
+        intro x hx
+        have hzero : (1 * x 1 + (1 / 2) * x 3) = 0 := by
+          simpa [Fin.sum_univ_four] using hx
+        have heq : pencil (1 / 4) 1 2 1 x =
+            (-1 / 4) * (1 * x 0 + (-4) * x 1) ^ 2 +
+            (-2) * ((-1) * x 1 + 1 * x 2 + (-1 / 2) * x 3) ^ 2 +
+            2 * (1 * x 1 + (1 / 2) * x 3) ^ 2 := by
+          unfold pencil
+          ring
+        rw [heq, hzero]
+        nlinarith only [sq_nonneg (1 * x 0 + (-4) * x 1), sq_nonneg ((-1) * x 1 + 1 * x 2 + (-1 / 2) * x 3)]
+      apply bound_10
       apply PositivePlane.mono (fun v => pencil_mono ?_ ?_ ?_ ?_ v) hplane
       · simpa only [Nat.cast_ofNat, Nat.cast_one, div_one, show (2 : ℝ) / 2 = 1 by norm_num,
           show (2 : ℝ) / 4 = 1 / 2 by norm_num, show (2 : ℝ) / 6 = 1 / 3 by norm_num, show (2 : ℝ) / 8 = 1 / 4 by norm_num] using coefficient_le a 8 ha hA 2 (by norm_num)
@@ -560,35 +399,170 @@ private theorem classified (a b c d : ℕ) (ha : 0 < a) (hb : 0 < b)
   · intro hlist
     unfold Listed at hlist
     rcases hlist with hD | ⟨hC, hD⟩ | ⟨hC, hD⟩ | ⟨hB, hD⟩ | ⟨hB, hD⟩ | ⟨hB, hD⟩ | ⟨hA, hD⟩ | ⟨hA, hD⟩ | ⟨hA, hB⟩ | ⟨hA, hB⟩ | ⟨hA, hD⟩ | ⟨hA, hC⟩ | ⟨hA, hC⟩ | ⟨hA, hC⟩ | hA
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_0 : PositivePlane (signaturePencil 1 1 1 9) := by
+        refine ⟨![(2 / 7), (4 / 7), 1, 0], ![(-1), (-2), (-7 / 2), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 1 1 1 9 (fun i => s * ![(2 / 7), (4 / 7), 1, 0] i + t * ![(-1), (-2), (-7 / 2), 1] i) =
+            (2 / 63) * s ^ 2 + (1 / 2) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         (by omega) (by omega) (by omega) hD) witness_0
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_1 : PositivePlane (signaturePencil 1 1 2 4) := by
+        refine ⟨![(1 / 5), (2 / 5), 1, 0], ![(-1 / 3), (-2 / 3), (-5 / 3), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 1 1 2 4 (fun i => s * ![(1 / 5), (2 / 5), 1, 0] i + t * ![(-1 / 3), (-2 / 3), (-5 / 3), 1] i) =
+            (3 / 20) * s ^ 2 + (1 / 3) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         (by omega) (by omega) hC hD) witness_1
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_2 : PositivePlane (signaturePencil 1 1 3 3) := by
+        refine ⟨![(2 / 13), (4 / 13), 1, 0], ![(-1 / 4), (-1 / 2), (-13 / 8), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 1 1 3 3 (fun i => s * ![(2 / 13), (4 / 13), 1, 0] i + t * ![(-1 / 4), (-1 / 2), (-13 / 8), 1] i) =
+            (8 / 39) * s ^ 2 + (1 / 8) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         (by omega) (by omega) hC hD) witness_2
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_3 : PositivePlane (signaturePencil 1 2 1 7) := by
+        refine ⟨![(1 / 5), (3 / 5), 1, 0], ![(-1 / 2), (-3 / 2), (-5 / 2), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 1 2 1 7 (fun i => s * ![(1 / 5), (3 / 5), 1, 0] i + t * ![(-1 / 2), (-3 / 2), (-5 / 2), 1] i) =
+            (2 / 35) * s ^ 2 + (1 / 2) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         (by omega) hB (by omega) hD) witness_3
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_4 : PositivePlane (signaturePencil 1 3 1 6) := by
+        refine ⟨![(2 / 13), (8 / 13), 1, 0], ![(-2 / 5), (-8 / 5), (-13 / 5), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 1 3 1 6 (fun i => s * ![(2 / 13), (8 / 13), 1, 0] i + t * ![(-2 / 5), (-8 / 5), (-13 / 5), 1] i) =
+            (5 / 78) * s ^ 2 + (2 / 5) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         (by omega) hB (by omega) hD) witness_4
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_5 : PositivePlane (signaturePencil 1 5 1 5) := by
+        refine ⟨![(2 / 19), (12 / 19), 1, 0], ![(-1 / 3), (-2), (-19 / 6), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 1 5 1 5 (fun i => s * ![(2 / 19), (12 / 19), 1, 0] i + t * ![(-1 / 3), (-2), (-19 / 6), 1] i) =
+            (6 / 95) * s ^ 2 + (1 / 6) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         (by omega) hB (by omega) hD) witness_5
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_6 : PositivePlane (signaturePencil 2 1 1 5) := by
+        refine ⟨![(2 / 3), (2 / 3), 1, 0], ![(-1), (-1), (-3 / 2), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 2 1 1 5 (fun i => s * ![(2 / 3), (2 / 3), 1, 0] i + t * ![(-1), (-1), (-3 / 2), 1] i) =
+            (2 / 15) * s ^ 2 + (1 / 2) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         hA (by omega) (by omega) hD) witness_6
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_7 : PositivePlane (signaturePencil 3 1 1 3) := by
+        refine ⟨![(6 / 5), (4 / 5), 1, 0], ![(-3 / 2), (-1), (-5 / 4), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 3 1 1 3 (fun i => s * ![(6 / 5), (4 / 5), 1, 0] i + t * ![(-3 / 2), (-1), (-5 / 4), 1] i) =
+            (4 / 15) * s ^ 2 + (1 / 4) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         hA (by omega) (by omega) hD) witness_7
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_8 : PositivePlane (signaturePencil 3 3 1 1) := by
+        refine ⟨![1, (1 / 10), 0, 0], ![(-3), 0, (1 / 2), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 3 3 1 1 (fun i => s * ![1, (1 / 10), 0, 0] i + t * ![(-3), 0, (1 / 2), 1] i) =
+            (1 / 30) * s ^ 2 + (1 / 2) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         hA hB (by omega) (by omega)) witness_8
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_9 : PositivePlane (signaturePencil 4 2 1 1) := by
+        refine ⟨![1, (1 / 7), 0, 0], ![(-2), 0, (1 / 2), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 4 2 1 1 (fun i => s * ![1, (1 / 7), 0, 0] i + t * ![(-2), 0, (1 / 2), 1] i) =
+            (1 / 14) * s ^ 2 + (1 / 2) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         hA hB (by omega) (by omega)) witness_9
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_10 : PositivePlane (signaturePencil 5 1 1 2) := by
+        refine ⟨![(10 / 3), (4 / 3), 1, 0], ![(-10 / 7), (-4 / 7), (-3 / 7), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 5 1 1 2 (fun i => s * ![(10 / 3), (4 / 3), 1, 0] i + t * ![(-10 / 7), (-4 / 7), (-3 / 7), 1] i) =
+            (7 / 6) * s ^ 2 + (2 / 7) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         hA (by omega) (by omega) hD) witness_10
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_11 : PositivePlane (signaturePencil 5 1 5 1) := by
+        refine ⟨![(5 / 2), 1, 0, 0], ![(-5), (-2), (1 / 2), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 5 1 5 1 (fun i => s * ![(5 / 2), 1, 0, 0] i + t * ![(-5), (-2), (1 / 2), 1] i) =
+            (1 / 10) * s ^ 2 + (1 / 2) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         hA (by omega) hC (by omega)) witness_11
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_12 : PositivePlane (signaturePencil 6 1 3 1) := by
+        refine ⟨![3, 1, 0, 0], ![(-3), (-1), (1 / 2), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 6 1 3 1 (fun i => s * ![3, 1, 0, 0] i + t * ![(-3), (-1), (1 / 2), 1] i) =
+            (1 / 3) * s ^ 2 + (1 / 2) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         hA (by omega) hC (by omega)) witness_12
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_13 : PositivePlane (signaturePencil 7 1 2 1) := by
+        refine ⟨![(7 / 2), 1, 0, 0], ![(-7 / 3), (-2 / 3), (1 / 3), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 7 1 2 1 (fun i => s * ![(7 / 2), 1, 0, 0] i + t * ![(-7 / 3), (-2 / 3), (1 / 3), 1] i) =
+            (1 / 2) * s ^ 2 + (1 / 3) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         hA (by omega) hC (by omega)) witness_13
-    · exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
+    · have witness_14 : PositivePlane (signaturePencil 9 1 1 1) := by
+        refine ⟨![(9 / 2), 1, 0, 0], ![(-9 / 5), (-2 / 5), (1 / 10), 1], ?_⟩
+        intro s t h
+        have heq : signaturePencil 9 1 1 1 (fun i => s * ![(9 / 2), 1, 0, 0] i + t * ![(-9 / 5), (-2 / 5), (1 / 10), 1] i) =
+            (1 / 2) * s ^ 2 + (1 / 10) * t ^ 2 := by
+          simp [signaturePencil, pencil, Fin.isValue]
+          ring
+        rw [heq]
+        exact posTwoSquares (by norm_num) (by norm_num) h
+      exact PositivePlane.mono (signaturePencil_mono (by decide) (by decide) (by decide) (by decide)
         hA (by omega) (by omega) (by omega)) witness_14
 
 private def matrixForm {ι : Type*} [Fintype ι] (A : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
