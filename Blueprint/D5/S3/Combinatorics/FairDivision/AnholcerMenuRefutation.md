@@ -58,6 +58,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FairDivision/AnholcerMenuRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/anholcer-2026-problem-7-4-k4-menus` (refuted) by `D5/S3/Combinatorics/FairDivision/AnholcerMenuRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"anholcer-2026-problem-7-4-k4-menus","declaration_gid":"D5/S3/Combinatorics/FairDivision/AnholcerMenuRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* M. Anholcer, M. Bartkowiak, B. Bosek and J. Grytczuk (2026). *First in, last out: fair drafts along a line and in the long run*. DOI: [10.48550/arXiv.2612.02800](https://doi.org/10.48550/arXiv.2612.02800). URL: <https://arxiv.org/abs/2612.02800v1>.

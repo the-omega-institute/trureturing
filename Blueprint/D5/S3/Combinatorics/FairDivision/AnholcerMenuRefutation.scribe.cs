@@ -35,13 +35,18 @@ internal sealed class AnholcerMenuRefutationDocument : IScribeDocumentDefinition
                 "On the unanimous profile at least one word in a covering pair must pass. The checker enumerates every six-letter word and verifies that all passing words are agent relabelings of 123344, 123434, or 123443. "
                 + "Each of the five certificate profiles found in the preregistered probe (#39114) defeats all three displayed words. For each of the 4096 possible second words, at least one of those five profiles also defeats it. "
                 + "Renaming agents in both words and the selected profile preserves the assignments of goods and all EFX comparisons.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source), StatementSource.FromAuthor(Disp(Seq(Neg, Sp, F.Id("claim"))))))));
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
+                StatementSource.FromAuthor(Disp(Seq(Neg, Sp, F.Id("claim")))),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("anholcer-2026-problem-7-4-k4-menus"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Node(string id, string title, string declaration, string text,
-        DescribeRole role, AssessedProvenance provenance, StatementSource? statement = null) =>
+        DescribeRole role, AssessedProvenance provenance, StatementSource? statement = null,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(
             DescribeId.Create("anholcer-menus-" + id),
             DeclarationHandle.Create(Prefix + declaration),
             H(title), statement ?? StatementSource.WithoutFormula(), provenance,
-            Blocks(Paragraph(Text(text))), role);
+            Blocks(Paragraph(Text(text))), role, resolution);
 }
