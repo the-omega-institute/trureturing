@@ -34,6 +34,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/ShufflePermutationCover.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/grytczuk-pawlik-pleszczynski-shuffle-permutation-cover` (refuted) by `D5/S1/Words/ShufflePermutationCover.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"grytczuk-pawlik-pleszczynski-shuffle-permutation-cover","declaration_gid":"D5/S1/Words/ShufflePermutationCover.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Commentary.*

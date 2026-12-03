@@ -38,12 +38,16 @@ internal sealed class ShufflePermutationCoverDocument : IScribeDocumentDefinitio
                     + "and a direction bit determine a covered word, giving at most 2|X|·32^n "
                     + "covered words. A cover of size at most Cn then forces "
                     + "2^m ≤ 65536 C(m + 3). The proof takes m = 2(65536 C + 4) and contradicts "
-                    + "this inequality."))));
+                    + "this inequality.",
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("grytczuk-pawlik-pleszczynski-shuffle-permutation-cover"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Entry(string id, string title, string declaration, Formula statement,
-        AssessedProvenance provenance, DescribeRole role, string prose) =>
+        AssessedProvenance provenance, DescribeRole role, string prose,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
-            H(title), StatementSource.FromAuthor(statement), provenance, Blocks(Paragraph(Text(prose))), role);
+            H(title), StatementSource.FromAuthor(statement), provenance, Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula SimilarFormula()
     {
