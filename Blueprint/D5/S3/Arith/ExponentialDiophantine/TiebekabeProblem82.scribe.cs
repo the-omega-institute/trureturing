@@ -2,13 +2,13 @@ using F = StrataLint.Scribe.FormulaDsl;
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Arith;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.ExponentialDiophantine;
 
 internal sealed class TiebekabeProblem82Document : IScribeDocumentDefinition
 {
-    private const string Owner = "D5/S3/Arith/TiebekabeProblem82";
+    private const string Owner = "D5/S3/Arith/ExponentialDiophantine/TiebekabeProblem82";
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create(
-        "D5/L/Arith/tiebekabe2026primeplussix");
+        "D5/L/ArithUnits/tiebekabe2026primeplussix");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The integer solutions to the exponential equation in Tiebekabe's Problem 8.2.",

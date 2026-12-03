@@ -1,6 +1,6 @@
-/- GID: D5/S3/Arith/TiebekabeProblem82
+/- GID: D5/S3/Arith/ExponentialDiophantine/TiebekabeProblem82
    generality: I
-   mirror-B: D5/B/S3/Arith/TiebekabeProblem82
+   mirror-B: D5/B/S3/Arith/ExponentialDiophantine/TiebekabeProblem82
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace D5.S3.Arith.TiebekabeProblem82
+namespace D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82
 
 private theorem equation_iff_cleared (a y : ℕ) :
     ((5 : ℚ) ^ a = (3 : ℚ) ^ y - (2 : ℚ) ^ ((y : ℤ) - 2)) ↔
@@ -97,4 +97,4 @@ theorem result : claim := by
   · rintro ⟨rfl, rfl⟩
     decide
 
-end D5.S3.Arith.TiebekabeProblem82
+end D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82

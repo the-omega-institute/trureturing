@@ -7,7 +7,7 @@ doi: 10.48550/arXiv.2609.09214
 url: https://arxiv.org/pdf/2609.09214v1#page=12
 claim: "Problem 8.2 asks to prove that the equation 5^a = 3^y - 2^(y-2) has exactly one solution in positive integers with y odd."
 strata_touched:
-  - D5/S3/Arith/TiebekabeProblem82
+  - D5/S3/Arith/ExponentialDiophantine/TiebekabeProblem82
 license: citation-only
 triage: anchor
 ---

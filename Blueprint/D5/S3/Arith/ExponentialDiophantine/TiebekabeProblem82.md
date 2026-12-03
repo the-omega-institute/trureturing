@@ -8,7 +8,7 @@ The integer solutions to the exponential equation in Tiebekabe's Problem 8.2.
 
 $$\forall a,y\in\mathbb{N}, 0<a \implies 0<y \implies Odd y \implies ((5:\mathbb{Q})^{a}=(3:\mathbb{Q})^{y}-(2:\mathbb{Q})^{(y:\mathbb{Z})-2} \iff a=2 \land y=3)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Arith/TiebekabeProblem82.result` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Arith/ExponentialDiophantine/TiebekabeProblem82.result` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -22,4 +22,4 @@ For odd y at least five the power of 2 vanishes modulo eight and the power of 3 
 
 ## References
 
-- Truth anchor: `D5/S3/Arith/TiebekabeProblem82.result`
+- Truth anchor: `D5/S3/Arith/ExponentialDiophantine/TiebekabeProblem82.result`

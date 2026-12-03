@@ -1,4 +1,4 @@
-import D5.S3.Arith.TiebekabeProblem82
+import D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
@@ -8,9 +8,9 @@ The readout observes the rational power on the left of the source equation. -/
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace Reg.D5.S3.Arith.TiebekabeProblem82
+namespace Reg.D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82
 
-open _root_.D5.S3.Arith.TiebekabeProblem82
+open _root_.D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -51,8 +51,8 @@ def family : Registration arena claim where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     result (Realization signature) Unit Unit where
-  unitName := `D5.S3.Arith.TiebekabeProblem82.result.__information_unit
-  realizationName := `Reg.D5.S3.Arith.TiebekabeProblem82.family
+  unitName := `D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82.result.__information_unit
+  realizationName := `Reg.D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -68,10 +68,10 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Arith.TiebekabeProblem82
+    owner := `D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82
     definition := some {
-      owner := `D5.S3.Arith.TiebekabeProblem82
-      name := `D5.S3.Arith.TiebekabeProblem82.claim
+      owner := `D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82
+      name := `D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82.claim
       path := #[] }
     coordinates := #[]
     readouts := #[{
@@ -86,4 +86,4 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end
 
-end Reg.D5.S3.Arith.TiebekabeProblem82
+end Reg.D5.S3.Arith.ExponentialDiophantine.TiebekabeProblem82
