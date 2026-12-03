@@ -2,16 +2,16 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/NymanVaryingEndpointThresholdScale
    mirror-E: none(waiver:noncomputational-analytic-estimate)
-   anchors: [mathlib/module/Mathlib.MeasureTheory.Integral.DominatedConvergence]
+   anchors: [mathlib/module/Mathlib.Analysis.SpecialFunctions.ImproperIntegrals]
    utility: none
    digest: Determine the three-node derivative threshold scale for varying endpoint gaps. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanThreeEndpointThresholdScale
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
-/-! The integral of the normalized two-gap kernel is constant even when the ratio of gaps
-varies. Domination of the difference from the limiting smooth factor gives the threshold
-scale for two independent rates of approach to depth one. -/
+/-! The normalized two-gap kernel has constant mass for every gap ratio. A linear error
+bound uniform in that ratio gives the threshold scale for two independent rates of
+approach to depth one. -/
 
 set_option autoImplicit false
 
@@ -64,107 +64,164 @@ private theorem shape_mass {r : ℝ} (hr : 0 < r) (hr1 : r < 1) :
 private def smoothFactor (k : ℕ) (p x v : ℝ) : ℝ :=
   ((1+(p*v)^2)⁻¹)^2 * ((1+(p*v)^2-x)⁻¹)^(k+1)
 
+private def errorFactor (k : ℕ) : ℝ := (2 : ℝ)^(k+2) * ((k : ℝ)+2)
+
+private theorem smoothFactor_error (k : ℕ) {p x v : ℝ} (hx : x ≤ 1 / 2) :
+    0 ≤ ((1-x)⁻¹)^(k+1) - smoothFactor k p x v ∧
+      ((1-x)⁻¹)^(k+1) - smoothFactor k p x v ≤
+        errorFactor k * ((p*v)^2 / (1+(p*v)^2)) := by
+  let a : ℝ := 1-x
+  let s : ℝ := (p*v)^2
+  let u : ℝ := a⁻¹
+  let w : ℝ := (a+s)⁻¹
+  let A : ℝ := (1+s)⁻¹
+  have ha : 1 / 2 ≤ a := by dsimp [a]; linarith
+  have ha₀ : 0 < a := by linarith
+  have hs : 0 ≤ s := by dsimp [s]; positivity
+  have hw₀ : 0 ≤ w := inv_nonneg.mpr (by linarith)
+  have hwu : w ≤ u := inv_anti₀ ha₀ (by linarith)
+  have hu₂ : u ≤ 2 := by simpa [u] using inv_anti₀ (show (0 : ℝ) < 1 / 2 by norm_num) ha
+  have hA₀ : 0 ≤ A := inv_nonneg.mpr (by linarith)
+  have hA₁ : A ≤ 1 := by
+    simpa [A] using inv_anti₀ (zero_lt_one : (0 : ℝ) < 1) (show 1 ≤ 1+s by linarith)
+  have hsub : u-w ≤ 4*(s/(1+s)) := by
+    have heq : u-w = s/(a*(a+s)) := by
+      dsimp [u,w]
+      field_simp [ha₀.ne', (show 0 < a+s by linarith).ne']
+      <;> ring
+    rw [heq]
+    calc
+      _ ≤ s / ((1+s)/4) := by
+        apply div_le_div_of_nonneg_left hs (by positivity)
+        have hprod := mul_le_mul ha (show (1+s)/2 ≤ a+s by linarith)
+          (by positivity : 0 ≤ (1+s)/2) ha₀.le
+        linarith only [hprod]
+      _ = 4*(s/(1+s)) := by
+        field_simp [show 1+s ≠ 0 by positivity]
+        <;> ring
+  have hpw : w^(k+1) ≤ u^(k+1) := pow_le_pow_left₀ hw₀ hwu _
+  have hpow : u^(k+1) - w^(k+1) ≤ 4*(s/(1+s))*((k : ℝ)+1)*2^k := by
+    have h := abs_pow_sub_pow_le u w (k+1)
+    rw [abs_of_nonneg (sub_nonneg.mpr hpw), abs_of_nonneg (sub_nonneg.mpr hwu),
+      abs_of_nonneg (hw₀.trans hwu), abs_of_nonneg hw₀, max_eq_left hwu,
+      Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at h
+    refine h.trans ?_
+    gcongr
+  have hA : 1-A^2 ≤ 2*(s/(1+s)) := by
+    have hid : 1-A = s/(1+s) := by
+      dsimp [A]
+      field_simp [show (1+s) ≠ 0 by positivity]
+      ring
+    rw [show 1-A^2 = (1-A)*(1+A) by ring, hid]
+    calc
+      _ ≤ s/(1+s)*2 := mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+      _ = _ := by ring
+  have hA₂ : A^2 ≤ 1 := by simpa using pow_le_pow_left₀ hA₀ hA₁ 2
+  have hw₂ : w^(k+1) ≤ (2 : ℝ)^(k+1) := pow_le_pow_left₀ hw₀ (hwu.trans hu₂) _
+  have hprod : w^(k+1)*(1-A^2) ≤ (2 : ℝ)^(k+1)*(2*(s/(1+s))) :=
+    mul_le_mul hw₂ hA (sub_nonneg.mpr hA₂) (by positivity)
+  have hsmooth : smoothFactor k p x v = A^2*w^(k+1) := by
+    unfold smoothFactor
+    dsimp [A,w,a,s]
+    rw [show 1-x+(p*v)^2 = 1+(p*v)^2-x by ring]
+  rw [hsmooth]
+  change 0 ≤ u^(k+1) - A^2*w^(k+1) ∧
+    u^(k+1) - A^2*w^(k+1) ≤ errorFactor k * (s/(1+s))
+  constructor
+  · have hmul := mul_le_mul_of_nonneg_right hA₂ (pow_nonneg hw₀ (k+1))
+    linarith only [hmul,hpw]
+  · calc
+      _ = (u^(k+1)-w^(k+1)) + w^(k+1)*(1-A^2) := by ring
+      _ ≤ 4*(s/(1+s))*((k : ℝ)+1)*2^k + 2^(k+1)*(2*(s/(1+s))) := add_le_add hpow hprod
+      _ = _ := by
+        unfold errorFactor
+        rw [show k+2 = (k+1)+1 by omega, pow_succ (2 : ℝ) (k+1), pow_succ (2 : ℝ) k]
+        ring
+
+private theorem shape_bound {r : ℝ} (hr : r ∈ Ioo 0 1) (v : ℝ) :
+    0 ≤ shape r v ∧ shape r v ≤ 2*(1+v^2)⁻¹ := by
+  have hr₀ := hr.1
+  have hr₁ := hr.2
+  have hInv : (1+(r*v)^2)⁻¹ ≤ 1 := by
+    simpa only [inv_one] using inv_anti₀ (zero_lt_one : (0 : ℝ) < 1)
+      (le_add_of_nonneg_right (sq_nonneg (r*v)))
+  unfold shape
+  refine ⟨by positivity, ?_⟩
+  calc
+    _ ≤ (1+r)*(1+v^2)⁻¹*1 := mul_le_mul_of_nonneg_left hInv (by positivity)
+    _ ≤ _ := by rw [mul_one]; gcongr; linarith
+
+private theorem varying_shape_integral_error (k : ℕ) {p r x : ℝ}
+    (hp : 0 < p) (hr : r ∈ Ioo 0 1) (hx : x ≤ 1 / 2) :
+    |(∫ v in Ioi 0, shape r v * smoothFactor k p x v) -
+      ((1-x)⁻¹)^(k+1) * (Real.pi/2)| ≤ Real.pi * errorFactor k * p := by
+  let L := ((1-x)⁻¹)^(k+1)
+  let f := fun v : ℝ => shape r v * (smoothFactor k p x v - L)
+  let g := fun v : ℝ => (2*errorFactor k*p^2)*(1+(p*v)^2)⁻¹
+  have hg : Integrable g := (integrable_inv_one_add_mul_sq hp.ne').const_mul _
+  have hpoint (v : ℝ) : ‖f v‖ ≤ g v := by
+    have hs := shape_bound hr v
+    have hf := smoothFactor_error k (p := p) (v := v) hx
+    have hC : 0 ≤ errorFactor k := by unfold errorFactor; positivity
+    dsimp only [f,g,L]
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hs.1,
+      abs_of_nonpos (by linarith only [hf.1]), neg_sub]
+    calc
+      _ ≤ (2*(1+v^2)⁻¹)*(errorFactor k*((p*v)^2/(1+(p*v)^2))) :=
+        mul_le_mul hs.2 hf.2 hf.1 (by positivity)
+      _ = (2*errorFactor k*p^2)*(v^2/(1+v^2))*(1+(p*v)^2)⁻¹ := by
+        simp only [div_eq_mul_inv]
+        ring
+      _ ≤ _ := by
+        have hratio := (div_le_one (show (0 : ℝ) < 1+v^2 by positivity)).2
+          (show v^2 ≤ 1+v^2 by linarith)
+        nth_rw 2 [← mul_one (2*errorFactor k*p^2)]
+        gcongr
+  have hmeas : Measurable f := by dsimp [f, shape, smoothFactor]; fun_prop
+  have hfi := hg.mono' hmeas.aestronglyMeasurable (ae_of_all _ hpoint)
+  have hL : Integrable (fun v => L*shape r v) := (shape_integrable hr.1.le).const_mul L
+  have hRewrite : (∫ v in Ioi 0, shape r v * smoothFactor k p x v) -
+        L*(Real.pi/2) = ∫ v in Ioi 0, f v := by
+    have hadd : (∫ v in Ioi 0, shape r v * smoothFactor k p x v) =
+        (∫ v in Ioi 0, f v) + L*(Real.pi/2) := by
+      rw [← shape_mass hr.1 hr.2, ← integral_const_mul,
+        ← integral_add hfi.integrableOn hL.integrableOn]
+      apply setIntegral_congr_fun measurableSet_Ioi
+      intro v _
+      dsimp only [f]
+      ring
+    linarith only [hadd]
+  change |(∫ v in Ioi 0, shape r v * smoothFactor k p x v) - L*(Real.pi/2)| ≤ _
+  rw [hRewrite, ← Real.norm_eq_abs]
+  calc
+    _ ≤ ∫ v in Ioi 0, ‖f v‖ := norm_integral_le_integral_norm f
+    _ ≤ ∫ v in Ioi 0, g v := integral_mono hfi.norm.integrableOn hg.integrableOn hpoint
+    _ = _ := by
+      dsimp only [g]
+      rw [integral_const_mul, integral_comp_mul_left_Ioi (fun v => (1+v^2)⁻¹) 0 hp]
+      simp only [mul_zero, smul_eq_mul, integral_Ioi_inv_one_add_sq, Real.arctan_zero, sub_zero]
+      field_simp [hp.ne']
+
 private theorem varying_shape_integral (k : ℕ) {x₀ : ℝ} (hx₀ : x₀ < 1 / 2)
     (p r x : ℝ → ℝ) (hp : Tendsto p (𝓝[>] 0) (𝓝 0))
+    (hp₀ : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e)
     (hx : Tendsto x (𝓝[>] 0) (𝓝 x₀))
     (hr : ∀ᶠ e in 𝓝[>] (0 : ℝ), r e ∈ Ioo 0 1) :
     Tendsto (fun e => ∫ v in Ioi 0, shape (r e) v * smoothFactor k (p e) (x e) v)
       (𝓝[>] 0) (𝓝 (((1-x₀)⁻¹)^(k+1) * (Real.pi/2))) := by
-  let L := ((1-x₀)⁻¹)^(k+1)
-  have hx₁ : x₀ < 1 := hx₀.trans (by norm_num)
-  have hgap := sub_pos.mpr hx₁
-  have hL : 0 ≤ L := by dsimp [L]; positivity
-  have hxev := hx.eventually (Iio_mem_nhds hx₀)
-  have hFactor (v : ℝ) : Tendsto (fun e => smoothFactor k (p e) (x e) v) (𝓝[>] 0) (𝓝 L) := by
-    have h0 : Tendsto (fun e => 1+(p e*v)^2) (𝓝[>] 0) (𝓝 1) := by
-      simpa using ((hp.mul_const v).pow 2).const_add 1
-    have h1 := h0.sub hx
-    have ht := (h0.inv₀ one_ne_zero).pow 2 |>.mul ((h1.inv₀ hgap.ne').pow (k+1))
-    simpa [L, smoothFactor] using ht
-  let f := fun e v : ℝ => shape (r e) v * (smoothFactor k (p e) (x e) v - L)
-  have hmeas (e : ℝ) : Measurable (f e) := by
-    dsimp [f, shape, smoothFactor]
-    fun_prop
-  have hshape (s v : ℝ) (hs : s ∈ Ioo 0 1) : 0 ≤ shape s v ∧ shape s v ≤ 2*(1+v^2)⁻¹ := by
-    have hs0 : 0 < s := hs.1
-    have hs1 : s < 1 := hs.2
-    have hInv : (1+(s*v)^2)⁻¹ ≤ 1 := by
-      simpa only [inv_one] using inv_anti₀ (show (0 : ℝ) < 1 by norm_num)
-        (show (1 : ℝ) ≤ 1+(s*v)^2 by nlinarith [sq_nonneg (s*v)])
-    unfold shape
-    refine ⟨by positivity, ?_⟩
-    calc
-      _ ≤ (1+s) * (1+v^2)⁻¹ * 1 := mul_le_mul_of_nonneg_left hInv (by positivity)
-      _ ≤ _ := by rw [mul_one]; gcongr; linarith
-  have hFactorBound (e v : ℝ) (he : x e < 1 / 2) :
-      0 ≤ smoothFactor k (p e) (x e) v ∧ smoothFactor k (p e) (x e) v ≤ 2^(k+1) := by
-    have hden : 0 < 1+(p e*v)^2-x e := by linarith [sq_nonneg (p e*v)]
-    have h1 : ((1+(p e*v)^2)⁻¹)^2 ≤ 1 := by
-      have hbase : (1+(p e*v)^2)⁻¹ ≤ 1 := by
-        simpa only [inv_one] using inv_anti₀ (show (0 : ℝ) < 1 by norm_num)
-          (show (1 : ℝ) ≤ 1+(p e*v)^2 by nlinarith [sq_nonneg (p e*v)])
-      simpa only [one_pow] using pow_le_pow_left₀ (by positivity) hbase 2
-    have h2 : ((1+(p e*v)^2-x e)⁻¹)^(k+1) ≤ 2^(k+1) := by
-      have hbase : (1+(p e*v)^2-x e)⁻¹ ≤ 2 := by
-        have hden' : (1 / 2 : ℝ) ≤ 1+(p e*v)^2-x e := by linarith [sq_nonneg (p e*v)]
-        simpa using inv_anti₀ (show (0 : ℝ) < 1 / 2 by norm_num) hden'
-      exact pow_le_pow_left₀ (by positivity) hbase _
-    unfold smoothFactor
-    refine ⟨by positivity, ?_⟩
-    calc
-      _ ≤ 1 * (2 : ℝ)^(k+1) := by gcongr
-      _ = _ := one_mul _
-  have hf_bound (e v : ℝ) (he : x e < 1 / 2) (hr' : r e ∈ Ioo 0 1) :
-      ‖f e v‖ ≤ (2*(2^(k+1)+L))*(1+v^2)⁻¹ := by
-    obtain ⟨hs0, hs⟩ := hshape (r e) v hr'
-    obtain ⟨hf0,hf⟩ := hFactorBound e v he
-    have hdist : |smoothFactor k (p e) (x e) v - L| ≤ 2^(k+1)+L := by
-      rw [abs_le]
-      constructor <;> linarith
-    dsimp only [f]
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hs0]
-    calc
-      _ ≤ (2*(1+v^2)⁻¹) * (2^(k+1)+L) := by gcongr
-      _ = _ := by ring
-  have himp : Tendsto (fun e => ∫ v in Ioi 0, f e v) (𝓝[>] 0) (𝓝 0) := by
-    have hdom := tendsto_integral_filter_of_dominated_convergence
-      (l := 𝓝[>] (0 : ℝ)) (μ := volume.restrict (Ioi (0 : ℝ))) (F := f) (f := fun _ => (0 : ℝ))
-      (fun v => (2*(2^(k+1)+L))*(1+v^2)⁻¹)
-      (Eventually.of_forall fun e => (hmeas e).aestronglyMeasurable)
-      ?_ (integrable_inv_one_add_sq.const_mul _).integrableOn ?_
-    · simpa using hdom
-    · filter_upwards [hxev, hr] with e he hr'
-      exact ae_of_all _ (fun v => hf_bound e v he hr')
-    · exact ae_of_all _ (fun v => by
-        have hc : Tendsto (fun _ : ℝ => L) (𝓝[>] 0) (𝓝 L) := tendsto_const_nhds
-        have h0 := (hFactor v).sub hc
-        rw [sub_self] at h0
-        have habs := h0.abs
-        rw [abs_zero] at habs
-        have hn := habs.const_mul (2*(1+v^2)⁻¹)
-        rw [mul_zero] at hn
-        refine squeeze_zero_norm' ?_ hn
-        filter_upwards [hr] with e hre
-        have hs := hshape (r e) v hre
-        dsimp only [f]
-        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hs.1]
-        exact mul_le_mul_of_nonneg_right hs.2 (abs_nonneg _))
-  have hlim := himp.add (tendsto_const_nhds : Tendsto (fun _ : ℝ => L*(Real.pi/2))
-    (𝓝[>] 0) (𝓝 (L*(Real.pi/2))))
-  rw [zero_add] at hlim
-  refine hlim.congr' ?_
-  filter_upwards [hxev, hr] with e he hr'
-  have hF : Integrable (f e) (volume.restrict (Ioi (0 : ℝ))) :=
-    ((integrable_inv_one_add_sq.const_mul (2*(2^(k+1)+L))).integrableOn).mono'
-      (hmeas e).aestronglyMeasurable (ae_of_all _ (fun v => hf_bound e v he hr'))
-  have hC : Integrable (fun v => L * shape (r e) v) (volume.restrict (Ioi (0 : ℝ))) :=
-    ((shape_integrable hr'.1.le).const_mul L).integrableOn
-  rw [← shape_mass hr'.1 hr'.2, ← integral_const_mul, ← integral_add hF hC]
-  apply setIntegral_congr_fun measurableSet_Ioi
-  intro v _
-  dsimp [f]
-  ring
-
+  let L := fun t : ℝ => ((1-t)⁻¹)^(k+1)*(Real.pi/2)
+  let f := fun e => ∫ v in Ioi 0, shape (r e) v * smoothFactor k (p e) (x e) v
+  have hLt : Tendsto (fun e => L (x e)) (𝓝[>] 0) (𝓝 (L x₀)) := by
+    have hgap : 1-x₀ ≠ 0 := by linarith
+    exact (((hx.const_sub 1).inv₀ hgap).pow (k+1)).mul_const _
+  have hRate : Tendsto (fun e => Real.pi*errorFactor k*p e) (𝓝[>] 0) (𝓝 0) := by
+    simpa only [mul_zero] using hp.const_mul (Real.pi*errorFactor k)
+  have hErr : Tendsto (fun e => f e - L (x e)) (𝓝[>] 0) (𝓝 0) := by
+    refine squeeze_zero_norm' ?_ hRate
+    filter_upwards [hx.eventually (Iio_mem_nhds hx₀), hp₀, hr] with e he hep her
+    rw [Real.norm_eq_abs]
+    exact varying_shape_integral_error k hep her he.le
+  simpa [f,L] using hErr.add hLt
 
 private def unscaled (k : ℕ) (p q x u : ℝ) : ℝ :=
   ((1+u^2)⁻¹)^2 * (u^2+p^2)⁻¹ * (u^2+q^2)⁻¹ * ((1+u^2-x)⁻¹)^(k+1)
@@ -208,10 +265,10 @@ private theorem normalized_cluster_integral_limit (k : ℕ) {x₀ : ℝ} (hx₀ 
     filter_upwards [hpq] with e he
     have hq : 0 < q e := he.1.trans he.2
     exact ⟨div_pos he.1 hq, (div_lt_one hq).2 he.2⟩
-  refine (varying_shape_integral k hx₀ p (fun e => p e/q e) x hp hx hr).congr' ?_
+  refine (varying_shape_integral k hx₀ p (fun e => p e/q e) x hp
+    (hpq.mono fun _ h => h.1) hx hr).congr' ?_
   filter_upwards [hpq] with e he
   exact (normalized_cluster_integral k he.1 he.2 (x e)).symm
-
 
 private def depth (p : ℝ) : ℝ := 1-p^2
 
@@ -233,7 +290,8 @@ private theorem derivative_eq (p q : ℝ) (k : ℕ) :
     NymanThreeEndpointThresholdScale.derivative p q k 1 = derivative k p q := by
   funext z
   unfold NymanThreeEndpointThresholdScale.derivative derivative
-    NymanThreeEndpointThresholdScale.cluster NymanThreeEndpointThresholdScale.clusterDepth upper depth
+    NymanThreeEndpointThresholdScale.cluster
+    NymanThreeEndpointThresholdScale.clusterDepth upper depth
   simp only [one_pow, one_mul]
 
 private theorem balance {p q z : ℝ} (hp : 0 < p) (hpq : p < q)
@@ -254,7 +312,8 @@ private theorem balance {p q z : ℝ} (hp : 0 < p) (hpq : p < q)
     simp only [NymanThreeEndpointThresholdScale.scaledKernel, unscaled, one_mul]
     ring
   have hPole : NymanThreeEndpointThresholdScale.scaledPole p q k (1,z) = rescaledPole k p q z := by
-    simp [NymanThreeEndpointThresholdScale.scaledPole, NymanThreeEndpointThresholdScale.clusterDepth, rescaledPole, depth]
+    simp [NymanThreeEndpointThresholdScale.scaledPole,
+      NymanThreeEndpointThresholdScale.clusterDepth, rescaledPole, depth]
   simp only [one_pow, one_mul, hPole, derivative_eq] at h
   calc
     _ = normalizer p q * (z^(k+2) * derivative k p q z) := by ring

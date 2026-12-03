@@ -43,9 +43,10 @@ internal sealed class NymanVaryingEndpointThresholdScaleDocument : IScribeDocume
                         + "divided by k!. Substitute u = pv and set r = p/q. Multiplying the "
                         + "half-line integral by pq(p+q) leaves a shape factor "
                         + "(1+r)/[(1+v²)(1+r²v²)] with integral π/2. "
-                        + "The difference between the remaining smooth factor and its limit, "
-                        + "multiplied by that shape factor, is dominated by a constant times "
-                        + "(1+v²)⁻¹. This gives convergence for all eventual choices of r.")),
+                        + "For depths z ≤ 1/2, the difference of the smooth factor from "
+                        + "(1−z)^−(k+1) is bounded by 2^(k+2)(k+2)(pv)²/(1+(pv)²). "
+                        + "Multiplying by the shape factor bounds the integrated difference "
+                        + "by π·2^(k+2)(k+2)p, uniformly over 0 < r < 1.")),
                     Paragraph(Text(
                         "The sign at each fixed small depth and strict decrease force the root "
                         + "to tend to zero. At the root, multiplying the pole term by z^(k+2) "
