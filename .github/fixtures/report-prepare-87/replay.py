@@ -93,7 +93,7 @@ for version in ('original','candidate','rollback'):
     receipt['prepare'] = invoke(version+'-prepare',True,'',command=prepare,trace=True)
     receipt['option'] = invoke(version+'-option',False,'argument --targets: expected one argument',command=['make','lean-report-prepare','LEAN_TARGETS=--help'])
     receipt['bad_dll'] = invoke(version+'-bad-dll',False,'missing prebuilt Lean producer DLL',command=prepare,overrides={'STRATALINT_LEAN_PRODUCER_DLL':'relative.dll'})
-    receipt['equals_option'] = invoke(version+'-literal-option',False,'scoped report requires explicit nonempty Lean module roots',command=['python3','-B','tools/lean-inspector/build_inputs.py','prepare','--targets=--help'])
+    receipt['equals_option'] = invoke(version+'-literal-option',False,'argument --targets: expected one argument',command=['python3','-B','tools/lean-inspector/build_inputs.py','prepare','--targets=--help'])
     receipt['success'] = invoke(version,True,'FROZEN_REFRESH_OK selectors=1',trace=True)
     data = record.read_bytes()
     annotated = json.loads(data)
