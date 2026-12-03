@@ -21,6 +21,13 @@ open scoped BigOperators
 open _root_.D5.S3.ConceptDynamics.CausalMoments.FiniteForbiddenMatchingCoupling
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
+private instance couplingDecidable {I : Type u} {K : Type v}
+    [Fintype I] [Field K] [LinearOrder K] (p q : I → K) (π : I → I → K) :
+    Decidable (IsCoupling p q π) :=
+  decidable_of_iff
+    ((∀ j k, 0 ≤ π j k) ∧ (∀ j, ∑ k, π j k = p j) ∧ (∀ k, ∑ j, π j k = q k))
+    ⟨fun h => ⟨h.1, h.2.1, h.2.2⟩, fun h => ⟨h.nonneg, h.row, h.col⟩⟩
+
 abbrev Parameters := Σ I : Type u, Σ K : Type v, Σ _ : Fintype I,
   Σ _ : Field K, Σ _ : LinearOrder K, Σ _ : I → K, I → K
 
@@ -40,17 +47,17 @@ abbrev signature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := Bool
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature.{u, v} :=
-  realize signature.{u, v} (fun _ P π => IsCoupling P.p P.q π) (fun e => nomatch e)
+  realize signature.{u, v} (fun _ P π => decide (IsCoupling P.p P.q π)) (fun e => nomatch e)
 
 def observed (r : Realization signature.{u, v})
     {I : Type u} {K : Type v} [Fintype I] [Field K] [LinearOrder K]
     (p q : I → K) (π : I → I → K) : Prop :=
-  r.readout () ⟨I, K, inferInstance, inferInstance, inferInstance, p, q⟩ π
+  r.readout () ⟨I, K, inferInstance, inferInstance, inferInstance, p, q⟩ π = true
 
 abbrev lowerArena : Arena where
   signature := signature.{u, v}
@@ -63,7 +70,7 @@ abbrev repairArena : Arena where
   Law r := ∀ {I : Type u} {K : Type v} [Fintype I] [Field K] [LinearOrder K]
       [IsStrictOrderedRing K] {p q : I → K} {π : I → I → K},
     observed r p q π → (∑ j, p j = 1) → ∀ i,
-    ∃ ρ, observed r p q ρ ∧ ρ i i = max 0 (p i + q i - 1) ∧
+    ∃ ρ, IsCoupling p q ρ ∧ ρ i i = max 0 (p i + q i - 1) ∧
       ∀ j, j ≠ i → ρ j j ≤ π j j
 
 abbrev simultaneousArena : Arena where
@@ -82,13 +89,17 @@ abbrev matchingArena : Arena where
       ∀ i, p i + q (e i) ≤ 1
 
 theorem lower_bridge : (type_of% @diagonal_lower_bound.{u, v}) ↔
-    lowerArena.{u, v}.Law actual.{u, v} := Iff.rfl
+    lowerArena.{u, v}.Law actual.{u, v} := by
+  simp only [lowerArena, observed, actual, realize, decide_eq_true_eq]
 theorem repair_bridge : (type_of% @repair_diagonal.{u, v}) ↔
-    repairArena.{u, v}.Law actual.{u, v} := Iff.rfl
+    repairArena.{u, v}.Law actual.{u, v} := by
+  simp only [repairArena, observed, actual, realize, decide_eq_true_eq]
 theorem simultaneous_bridge : (type_of% @exists_minimal_diagonal.{u, v}) ↔
-    simultaneousArena.{u, v}.Law actual.{u, v} := Iff.rfl
+    simultaneousArena.{u, v}.Law actual.{u, v} := by
+  simp only [simultaneousArena, observed, actual, realize, decide_eq_true_eq]
 theorem matching_bridge : (type_of% @zero_forbidden_matching_iff.{u, v}) ↔
-    matchingArena.{u, v}.Law actual.{u, v} := Iff.rfl
+    matchingArena.{u, v}.Law actual.{u, v} := by
+  simp only [matchingArena, observed, actual, realize, decide_eq_true_eq]
 
 theorem lower_actual : lowerArena.{u, v}.Law actual.{u, v} := lower_bridge.{u, v}.mp @diagonal_lower_bound.{u, v}
 theorem repair_actual : repairArena.{u, v}.Law actual.{u, v} := repair_bridge.{u, v}.mp @repair_diagonal.{u, v}
@@ -113,20 +124,20 @@ abbrev booleanSignature : Signature where
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := Bool
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def booleanActual : Realization booleanSignature.{v} :=
-  realize booleanSignature.{v} (fun _ P π => IsCoupling P.p P.q π) (fun e => nomatch e)
+  realize booleanSignature.{v} (fun _ P π => decide (IsCoupling P.p P.q π)) (fun e => nomatch e)
 
 def booleanObserved (r : Realization booleanSignature.{v})
     {K : Type v} [Field K] [LinearOrder K]
     (p q : (Bool × Bool) → K) (π : (Bool × Bool) → (Bool × Bool) → K) : Prop :=
-  r.readout () ⟨K, inferInstance, inferInstance, p, q⟩ π
+  r.readout () ⟨K, inferInstance, inferInstance, p, q⟩ π = true
 
 def booleanRejected : Realization booleanSignature.{v} :=
-  realize booleanSignature.{v} (fun _ _ _ => False) (fun e => nomatch e)
+  realize booleanSignature.{v} (fun _ _ _ => false) (fun e => nomatch e)
 
 abbrev booleanArena : Arena where
   signature := booleanSignature.{v}
@@ -148,7 +159,8 @@ abbrev booleanArena : Arena where
       (∀ a b c, (∑ x, ∑ y, if bobResponse x y c = b ∧ aliceResponse x y b = a
         then π x y * r c else 0) = r c * (if c then q₁ (b, a) else q₀ (b, a)))
 
-theorem boolean_bridge : (type_of% @boolean_uc_model.{v}) ↔ booleanArena.{v}.Law booleanActual.{v} := Iff.rfl
+theorem boolean_bridge : (type_of% @boolean_uc_model.{v}) ↔ booleanArena.{v}.Law booleanActual.{v} := by
+  simp only [booleanArena, booleanObserved, booleanActual, realize, decide_eq_true_eq]
 theorem boolean_actual : booleanArena.{v}.Law booleanActual.{v} := boolean_bridge.{v}.mp @boolean_uc_model.{v}
 
 local instance : IsStrictOrderedRing (ULift.{v} ℚ) :=
@@ -156,27 +168,26 @@ local instance : IsStrictOrderedRing (ULift.{v} ℚ) :=
     (fun _ _ => rfl) (fun _ _ => rfl) .rfl .rfl
 
 def rejectedAll : Realization signature.{u, v} :=
-  realize signature.{u, v} (fun _ _ _ => False) (fun e => nomatch e)
+  realize signature.{u, v} (fun _ _ _ => false) (fun e => nomatch e)
 
 def acceptedAll : Realization signature.{u, v} :=
-  realize signature.{u, v} (fun _ _ _ => True) (fun e => nomatch e)
-
-def zeroOnly : Realization signature.{u, v} :=
-  realize signature.{u, v} (fun _ _ π => ∀ j k, π j k = 0) (fun e => nomatch e)
+  realize signature.{u, v} (fun _ _ _ => true) (fun e => nomatch e)
 
 private theorem actual_dependence : ObservationalDependence signature.{u, v} actual.{u, v} := by
   intro role
   let P : Parameters.{u, v} := ⟨ULift.{u} Unit, ULift.{v} ℚ,
     inferInstance, inferInstance, inferInstance, fun _ => 0, fun _ => 0⟩
   refine ⟨P, (fun _ _ => 0), (fun _ _ => 1), ?_⟩
-  have hz : actual.{u, v}.readout role P (fun _ _ => 0) := by
+  have hz : actual.{u, v}.readout role P (fun _ _ => 0) = true := by
+    simp only [actual, realize, decide_eq_true_eq]
     exact ⟨fun _ _ => le_rfl, by intro j; simp [P], by intro k; simp [P]⟩
-  have hn : ¬ actual.{u, v}.readout role P (fun _ _ => 1) := by
+  have hn : actual.{u, v}.readout role P (fun _ _ => 1) ≠ true := by
     intro h
-    have he := h.row (ULift.up ())
+    have hcoupling : IsCoupling P.p P.q (fun _ _ => 1) := of_decide_eq_true h
+    have he := hcoupling.row (ULift.up ())
     norm_num [P] at he
   intro he
-  exact hn (Eq.mp he hz)
+  exact hn (he ▸ hz)
 
 private theorem lower_rejected : ¬ lowerArena.{u, v}.Law acceptedAll := by
   intro h
@@ -185,21 +196,25 @@ private theorem lower_rejected : ¬ lowerArena.{u, v}.Law acceptedAll := by
     (by trivial) (by simp) (ULift.up ())
   norm_num at he
 
-private theorem repair_rejected : ¬ repairArena.{u, v}.Law zeroOnly := by
+private theorem repair_rejected : ¬ repairArena.{u, v}.Law acceptedAll := by
   intro h
-  obtain ⟨ρ, hρ, hd, _⟩ := @h (ULift.{u} Unit) (ULift.{v} ℚ) inferInstance inferInstance
-    inferInstance inferInstance (fun _ => 1) (fun _ => 1) (fun _ _ => 0)
-    (by intro j k; rfl) (by simp) (ULift.up ())
-  have hz := hρ (ULift.up ()) (ULift.up ())
-  rw [hz] at hd
-  norm_num at hd
+  let p : ULift.{u} Bool → ULift.{v} ℚ := fun _ => 1 / 2
+  have ht : ∑ i, p i = 1 := by
+    norm_num [p, Finset.sum_const, nsmul_eq_mul, Fintype.card_ulift]
+  obtain ⟨ρ, hρ, _, other⟩ := @h (ULift.{u} Bool) (ULift.{v} ℚ)
+    inferInstance inferInstance inferInstance inferInstance p p (fun _ _ => -1)
+    (by trivial) ht (ULift.up false)
+  have hbound := other (ULift.up true) (by decide)
+  have hnonneg := hρ.nonneg (ULift.up true) (ULift.up true)
+  norm_num at hbound
+  linarith
 
 private theorem simultaneous_rejected : ¬ simultaneousArena.{u, v}.Law rejectedAll := by
   intro h
   obtain ⟨π, impossible, _⟩ := @h (ULift.{u} Unit) (ULift.{v} ℚ) inferInstance inferInstance
     inferInstance inferInstance (fun _ => 1) (fun _ => 1)
     (fun _ => by norm_num) (fun _ => by norm_num) (by simp) (by simp)
-  exact impossible
+  exact Bool.false_ne_true impossible
 
 private theorem matching_rejected : ¬ matchingArena.{u, v}.Law rejectedAll := by
   intro h
@@ -210,7 +225,7 @@ private theorem matching_rejected : ¬ matchingArena.{u, v}.Law rejectedAll := b
   have he := @h (ULift.{u} Bool) (ULift.{v} ℚ) inferInstance inferInstance
     inferInstance inferInstance p p h0 h0 ht ht (Equiv.refl _)
   obtain ⟨π, impossible, _⟩ := he.mpr (by intro i; norm_num [p])
-  exact impossible
+  exact Bool.false_ne_true impossible
 
 private theorem boolean_rejected : ¬ booleanArena.{v}.Law booleanRejected := by
   intro h
@@ -222,7 +237,7 @@ private theorem boolean_rejected : ¬ booleanArena.{v}.Law booleanRejected := by
     (fun _ => 1 / 4) (fun _ => 1 / 4) (fun _ => 1 / 2)
     (fun _ => by norm_num) (fun _ => by norm_num) (fun _ => by norm_num)
     ht ht hr (by intro x; norm_num)
-  exact impossible
+  exact Bool.false_ne_true impossible
 
 def lowerSource : Registration lowerArena.{u, v}
     (type_of% @diagonal_lower_bound.{u, v}) where
@@ -243,11 +258,11 @@ def repairSource : Registration repairArena.{u, v}
     (type_of% @repair_diagonal.{u, v}) where
   actual := actual.{u, v}
   bridge := repair_bridge.{u, v}
-  variation := ⟨repair_actual, zeroOnly, repair_rejected⟩
+  variation := ⟨repair_actual, acceptedAll, repair_rejected⟩
   sensitivity := by
     constructor
     · intro i
-      refine ⟨zeroOnly, ?_, rfl, repair_rejected⟩
+      refine ⟨acceptedAll, ?_, rfl, repair_rejected⟩
       intro j hj
       exact (hj (Subsingleton.elim _ _)).elim
     · intro e
@@ -289,14 +304,16 @@ private theorem boolean_dependence : ObservationalDependence booleanSignature.{v
   let P : BooleanParameters.{v} := ⟨ULift.{v} ℚ, inferInstance, inferInstance,
     fun _ => 0, fun _ => 0⟩
   refine ⟨P, (fun _ _ => 0), (fun _ _ => 1), ?_⟩
-  have hz : booleanActual.{v}.readout role P (fun _ _ => 0) := by
+  have hz : booleanActual.{v}.readout role P (fun _ _ => 0) = true := by
+    simp only [booleanActual, realize, decide_eq_true_eq]
     exact ⟨fun _ _ => le_rfl, by intro j; simp [P], by intro k; simp [P]⟩
-  have hn : ¬ booleanActual.{v}.readout role P (fun _ _ => 1) := by
+  have hn : booleanActual.{v}.readout role P (fun _ _ => 1) ≠ true := by
     intro h
-    have he := h.row (false, false)
+    have hcoupling : IsCoupling P.p P.q (fun _ _ => 1) := of_decide_eq_true h
+    have he := hcoupling.row (false, false)
     norm_num [P, Finset.sum_const, nsmul_eq_mul, Fintype.card_prod] at he
   intro he
-  exact hn (Eq.mp he hz)
+  exact hn (he ▸ hz)
 
 def booleanSource : Registration booleanArena.{v} (type_of% @boolean_uc_model.{v}) where
   actual := booleanActual.{v}
@@ -313,7 +330,7 @@ def booleanSource : Registration booleanArena.{v} (type_of% @boolean_uc_model.{v
   dependence := boolean_dependence.{v}
 
 def lowerRegistration :
-    LeanInformationAudit.Contract.Registration
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@diagonal_lower_bound.{u, v}) (Realization signature.{u, v}) Unit Unit := {
   unitName :=
     `Reg.D5.S3.ConceptDynamics.CausalMoments.FiniteForbiddenMatchingCoupling.lowerUnit
@@ -329,7 +346,7 @@ def lowerRegistration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature.{u, v}
-    (fun _ P π => IsCoupling P.p P.q π) (fun e => nomatch e))
+    (fun _ P π => decide (IsCoupling P.p P.q π)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -341,14 +358,14 @@ def lowerRegistration :
     readouts := #[{
       path := #["body", "body",
         "body", "body", "body", "body",
-        "body", "body", "body", "domain", "fn"],
-      stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
+        "body", "body", "body", "domain"],
+      stateBinder := 0, functionOperand := false, stateOperand := some #["arg"], booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
 
 def repairRegistration :
-    LeanInformationAudit.Contract.Registration
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@repair_diagonal.{u, v}) (Realization signature.{u, v}) Unit Unit := {
   unitName :=
     `Reg.D5.S3.ConceptDynamics.CausalMoments.FiniteForbiddenMatchingCoupling.repairUnit
@@ -364,7 +381,7 @@ def repairRegistration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature.{u, v}
-    (fun _ P π => IsCoupling P.p P.q π) (fun e => nomatch e))
+    (fun _ P π => decide (IsCoupling P.p P.q π)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -376,14 +393,14 @@ def repairRegistration :
     readouts := #[{
       path := #["body", "body",
         "body", "body", "body", "body",
-        "body", "body", "body", "domain", "fn"],
-      stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
+        "body", "body", "body", "domain"],
+      stateBinder := 0, functionOperand := false, stateOperand := some #["arg"], booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
 
 def simultaneousRegistration :
-    LeanInformationAudit.Contract.Registration
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@exists_minimal_diagonal.{u, v}) (Realization signature.{u, v}) Unit Unit := {
   unitName :=
     `Reg.D5.S3.ConceptDynamics.CausalMoments.FiniteForbiddenMatchingCoupling.simultaneousUnit
@@ -399,7 +416,7 @@ def simultaneousRegistration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature.{u, v}
-    (fun _ P π => IsCoupling P.p P.q π) (fun e => nomatch e))
+    (fun _ P π => decide (IsCoupling P.p P.q π)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -412,14 +429,14 @@ def simultaneousRegistration :
       path := #["body", "body",
         "body", "body", "body", "body",
         "body", "body", "body", "body",
-        "body", "body", "arg", "body", "fn", "arg", "fn"],
-      stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
+        "body", "body", "arg", "body", "fn", "arg"],
+      stateBinder := 0, functionOperand := false, stateOperand := some #["arg"], booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
 
 def matchingRegistration :
-    LeanInformationAudit.Contract.Registration
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@zero_forbidden_matching_iff.{u, v}) (Realization signature.{u, v}) Unit Unit := {
   unitName :=
     `Reg.D5.S3.ConceptDynamics.CausalMoments.FiniteForbiddenMatchingCoupling.matchingUnit
@@ -435,7 +452,7 @@ def matchingRegistration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature.{u, v}
-    (fun _ P π => IsCoupling P.p P.q π) (fun e => nomatch e))
+    (fun _ P π => decide (IsCoupling P.p P.q π)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -448,14 +465,14 @@ def matchingRegistration :
       path := #["body", "body",
         "body", "body", "body", "body",
         "body", "body", "body", "body",
-        "body", "body", "body", "fn", "arg", "arg", "body", "fn", "arg", "fn"],
-      stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
+        "body", "body", "body", "fn", "arg", "arg", "body", "fn", "arg"],
+      stateBinder := 0, functionOperand := false, stateOperand := some #["arg"], booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
 
 def booleanRegistration :
-    LeanInformationAudit.Contract.Registration
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@boolean_uc_model.{v}) (Realization booleanSignature.{v}) Unit Unit := {
   unitName :=
     `Reg.D5.S3.ConceptDynamics.CausalMoments.FiniteForbiddenMatchingCoupling.booleanUnit
@@ -471,7 +488,7 @@ def booleanRegistration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize booleanSignature.{v}
-    (fun _ P π => IsCoupling P.p P.q π) (fun e => nomatch e))
+    (fun _ P π => decide (IsCoupling P.p P.q π)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -484,8 +501,8 @@ def booleanRegistration :
       path := #["body", "body",
         "body", "body", "body", "body",
         "body", "body", "body", "body",
-        "body", "body", "body", "body", "arg", "body", "fn", "arg", "fn"],
-      stateBinder := 0, functionOperand := true, stateOperand := none, booleanPredicate := false }] }
+        "body", "body", "body", "body", "arg", "body", "fn", "arg"],
+      stateBinder := 0, functionOperand := false, stateOperand := some #["arg"], booleanPredicate := true }] }
   continuation := .unknown
   familyRecord := none
   options := #[] }
