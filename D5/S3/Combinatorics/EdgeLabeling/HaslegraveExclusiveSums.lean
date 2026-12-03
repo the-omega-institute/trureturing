@@ -8,6 +8,7 @@
 
 module
 
+public import D5.S3.Combinatorics.EdgeLabeling.HaslegraveIndexCore
 public import Mathlib.Combinatorics.SimpleGraph.Sum
 import Mathlib.Data.Nat.Digits.Defs
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -34,40 +35,11 @@ set_option linter.style.longLine false
 namespace D5.S3.Combinatorics.EdgeLabeling.HaslegraveExclusiveSums
 
 open Finset
+open HaslegraveIndexCore (edgeSums mem_edgeSums sumIndex sumIndex_attained)
 open scoped BigOperators
 public noncomputable section
 
 variable {V : Type*} [Fintype V]
-
-/-- All distinct sums over edges, counted once even when both orientations occur. -/
-def edgeSums (G : SimpleGraph V) (f : V → ℤ) : Finset ℤ := by
-  classical
-  exact (univ.filter (fun p : V × V => G.Adj p.1 p.2)).image
-    (fun p => f p.1 + f p.2)
-
-private theorem mem_edgeSums (G : SimpleGraph V) (f : V → ℤ) (t : ℤ) :
-    t ∈ edgeSums G f ↔ ∃ u v, G.Adj u v ∧ f u + f v = t := by
-  classical
-  simp [edgeSums, mem_image, mem_filter, Prod.exists]
-
-omit [Fintype V] in
-private theorem exists_integer_label [Finite V] : ∃ f : V → ℤ, Function.Injective f := by
-  let _ := Fintype.ofFinite V
-  let e := Fintype.equivFin V
-  refine ⟨fun v => (e v).val, ?_⟩
-  intro x y h
-  change ((e x).val : ℤ) = ((e y).val : ℤ) at h
-  exact e.injective (Fin.ext (by exact_mod_cast h))
-
-private theorem exists_sum_count (G : SimpleGraph V) :
-    ∃ k : ℕ, ∃ f : V → ℤ, Function.Injective f ∧ (edgeSums G f).card = k := by
-  obtain ⟨f, hf⟩ := exists_integer_label (V := V)
-  exact ⟨_, f, hf, rfl⟩
-
-/-- Haslegrave's sum index: the least attained cardinality over integer injections. -/
-def sumIndex (G : SimpleGraph V) : ℕ := by
-  classical
-  exact Nat.find (exists_sum_count G)
 
 /-- Exclusive sum labelling of the actual disjoint union with r isolated vertices.
 Only added vertices can be working. The translation below makes every added vertex working. -/
@@ -378,7 +350,7 @@ omit [Fintype V] in
 private theorem exists_exclusive [Finite V] (G : SimpleGraph V) :
     ∃ r : ℕ, ∃ f : V ⊕ Fin r → ℤ, ExclusiveLabelling G r f := by
   let _ := Fintype.ofFinite V
-  obtain ⟨f, hf⟩ := exists_integer_label (V := V)
+  obtain ⟨f, hf, _⟩ := sumIndex_attained G
   let T := edgeSums G f
   let t : Fin T.card → ℤ := fun i => (T.equivFin.symm i).val
   have hc (u v : V) (huv : G.Adj u v) : ∃ i, f u + f v = t i := by
@@ -463,7 +435,7 @@ private theorem proposition_one_three [Finite V] (G : SimpleGraph V) :
 private theorem uniform_bound (G : SimpleGraph V) :
     exclusiveSumNumber G ≤ sumIndex G * 3 ^ (sumIndex G - 1) := by
   classical
-  obtain ⟨f,hf,hk⟩ := Nat.find_spec (exists_sum_count G)
+  obtain ⟨f,hf,hk⟩ := sumIndex_attained G
   let T := edgeSums G f
   let t : Fin T.card → ℤ := fun i => (T.equivFin.symm i).val
   have hc (u v : V) (huv : G.Adj u v) : ∃ i, f u + f v = t i := by
@@ -474,7 +446,7 @@ private theorem uniform_bound (G : SimpleGraph V) :
   rw [proposition_one_three]
   have hh := Nat.find_min' (exists_representation G)
     ⟨_, _, representation_of_exclusive G _ l hl⟩
-  exact hh.trans (by simpa [T, hk, sumIndex] using hcard)
+  exact hh.trans (by simpa [T, hk] using hcard)
 
 /-- Literal uniform existential in Question 5.4. Fin n represents every finite
 simple graph by relabelling its finite vertex type. -/

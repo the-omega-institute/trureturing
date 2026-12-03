@@ -16,12 +16,8 @@ internal sealed class HaslegraveExclusiveSumsDocument : IScribeDocumentDefinitio
         "Ternary incidence digits bound the exclusive sum number in terms of the sum index.",
         H("Haslegrave Question 5.4"),
         Blocks(
-            Definition("edgeSums", "Distinct edge sums",
-                "Take the image of the ordered adjacent vertex pairs under addition of their integer labels. "
-                + "Reversing the endpoints gives the same sum."),
-            Definition("sumIndex", "Sum index",
-                "The least attained cardinality of the distinct edge sums over all injective "
-                + "integer vertex labellings."),
+            Paragraph(Text("The shared sum index minimizes the number of distinct edge sums over "
+                + "injective integer vertex labellings. Reversing the endpoints of an edge preserves its sum.")),
             Definition("ExclusiveLabelling", "Exclusive sum labelling",
                 "Adjoin r isolated vertices by taking the disjoint graph sum with the edgeless graph "
                 + "on Fin r. Use distinct positive integer labels. A pair of distinct augmented vertices "
@@ -67,10 +63,7 @@ internal sealed class HaslegraveExclusiveSumsDocument : IScribeDocumentDefinitio
                     + "refined sums. Interval translation produces positive exclusive labels. Edgeless "
                     + "graphs use zero added vertices. Taking N = K times 3 to the power (K - 1) "
                     + "contradicts the asserted strict excess for every natural K."))),
-                DescribeRole.Theorem,
-                openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("haslegrave-exclusive-sum-bounded-sum-index"),
-                    ResolutionKind.Refuted))),
+                DescribeRole.Theorem)),
         []));
 
     private static DocumentBlock Definition(string name, string title, string text) => Describe.Lean(
