@@ -160,7 +160,7 @@ scribe-release:
 scribe-release-publish: scribe_target = --target "$$TARGET"
 scribe-release-verify-publish: scribe_target = --verification-branch "$$VERIFY_BRANCH"
 scribe-release-publish scribe-release-verify-publish:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- /usr/bin/env -C "$(CURDIR)" python3 -B .github/scripts/publish-scribe-release.py $(scribe_target)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-publish exec http:trureturing-scribe-publish http:chrono-host-release -- /usr/bin/env -C "$(CURDIR)" trureturing-scribe-publish --release-page --prefix "$$PREFIX" $(scribe_target)
 
 scribe-release-fetch:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scribe-fetch exec http:trureturing-scribe-fetch http:chrono-distribution -- trureturing-scribe-fetch "$$DIGEST" --prefix "$$PREFIX"
