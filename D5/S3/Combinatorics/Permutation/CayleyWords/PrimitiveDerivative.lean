@@ -133,10 +133,6 @@ private def primitiveTailEquivTrace (e : Option I ≃ α) (n : ℕ) :
   left_inv tail := Subtype.ext (decodeTail_encodeTail e tail.1 tail.2.2)
   right_inv trace := Subtype.ext (encodeTail_decodeTail e trace.1)
 
-@[simp] private theorem primitiveTailEquivTrace_apply (e : Option I ≃ α) (n : ℕ)
-    (tail : PrimitiveTail e n) :
-    (primitiveTailEquivTrace e n tail).1 = encodeTail e tail.1 tail.2.2 := rfl
-
 /-- Taking the first `t` tail letters is equivalent to decoding the first `t` slots. -/
 private theorem take_decodeTail (e : Option I ≃ α) (trace : List I) (t : ℕ) :
     (decodeTail e trace).take t = decodeTail e (trace.take t) := by
@@ -235,7 +231,9 @@ private theorem primitiveTailEquivTrace_surjective_iff (e : Option I ≃ α) (n 
       Function.Surjective (primitiveTailEquivTrace e n tail).1.get := by
   have h := decodeWord_uses_all_iff e (encodeTail e tail.1 tail.2.2)
   simp only [decodeWord, decodeTail_encodeTail] at h
-  simpa only [primitiveTailEquivTrace_apply, Function.Surjective, List.mem_iff_get] using h
+  change Function.Surjective (e none :: tail.1).get ↔
+    Function.Surjective (encodeTail e tail.1 tail.2.2).get
+  simpa only [Function.Surjective, List.mem_iff_get] using h
 
 /-- Restrict the fixed-start bijection to words and traces using their entire alphabets. -/
 private def surjectivePrimitiveTailEquivTrace (e : Option I ≃ α) (n : ℕ) :
@@ -691,5 +689,16 @@ theorem primEquivCayProduct_natural (e : U ≃o V) (w : Prim U) :
   rw [h]
   exact equivAtRank_natural (ranking U).2 e w
 
+
+/-- A single assignment of bijections on finite linear orders commutes with every
+increasing relabeling. Each chosen equivalence includes its inverse on actual words. -/
+theorem exists_natural_primitive_bijection :
+    ∃ family : (T : Type u) → [LinearOrder T] → [Finite T] → Prim T ≃ CayProduct T,
+      ∀ (S T : Type u) [LinearOrder S] [Finite S] [LinearOrder T] [Finite T]
+        (e : S ≃o T) (w : Prim S),
+        family T (transportPrim e w) = transportProduct e (family S w) := by
+  refine ⟨fun T _ _ => primEquivCayProduct T, ?_⟩
+  intro S T _ _ _ _ e w
+  exact primEquivCayProduct_natural e w
 
 end CayPrim.Exact

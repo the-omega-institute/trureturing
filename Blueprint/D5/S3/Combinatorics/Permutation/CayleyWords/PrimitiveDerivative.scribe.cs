@@ -58,7 +58,12 @@ internal sealed class PrimitiveDerivativeDocument : IScribeDocumentDefinition
                 + "input before encoding gives the same pair as encoding before transporting both "
                 + "factors. Increasing relabeling preserves the numeric scan sequence and the cut "
                 + "depends only on the letter values. The inverse commutes with transport by the "
-                + "two inverse laws.", DescribeRole.Theorem))));
+                + "two inverse laws.", DescribeRole.Theorem),
+            Node("family", "exists_natural_primitive_bijection", "A natural family of bijections",
+                "A single family assigns a bijection to every finite linearly ordered ground set. "
+                + "For every increasing bijection of ground sets and every primitive word, the family "
+                + "commutes with relabeling. The slot scan supplies the family and its inverse.",
+                DescribeRole.Theorem))));
 
     private static DocumentBlock Node(string id, string name, string title, string text,
         DescribeRole role = DescribeRole.Definition) =>
