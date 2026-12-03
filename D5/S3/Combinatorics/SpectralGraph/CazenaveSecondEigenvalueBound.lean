@@ -7,18 +7,13 @@
    digest: The square of the second Laplacian eigenvalue bounds four times the second adjacency eigenvalue plus one. -/
 
 import D5.S3.Combinatorics.SpectralGraph.CazenaveRandicSpectralBound
-import D5.S3.Combinatorics.SpectralGraph.CazenaveLaplacianRankBound
-import Batteries.Tactic.OpenPrivate
+import D5.S3.Combinatorics.SpectralGraph.LinWangCaiBroomSpectralRatio
 
 namespace D5.S3.Combinatorics.SpectralGraph.CazenaveSecondEigenvalueBound
 
 open Matrix Finset
 open scoped InnerProductSpace
 open CazenaveRandicSpectralBound (adjEig)
-open private rayleigh_le_second from
-  D5.S3.Combinatorics.SpectralGraph.CazenaveRandicSpectralBound
-open private lap_second_order_two from
-  D5.S3.Combinatorics.SpectralGraph.CazenaveLaplacianRankBound
 open LinWangCaiBroomSpectralRatio (lapEig rayleigh_ge_of_support)
 
 noncomputable section
@@ -45,9 +40,46 @@ private theorem second_ge_of_plane {n : ℕ}
         simpa [u, v] using congrArg Prod.fst h
       · simp only [map_sub, map_smul, smul_eq_mul]; ring
   have hfp : f p ≠ 0 := fun h => hp (hf (h.trans f.map_zero.symm))
-  have hn : 0 < f p ⬝ᵥ f p := by
-    simpa only [star_trivial] using dotProduct_star_self_pos_iff.mpr hfp
-  exact (mul_le_mul_iff_left₀ hn).mp ((hq p).trans (rayleigh_le_second A hA (f p) hz))
+  by_contra! hc
+  let y := WithLp.toLp 2 (f p)
+  have hy : y ≠ 0 := (WithLp.toLp_eq_zero 2).ne.mpr hfp
+  have htop : B.repr y 0 = 0 := hz
+  obtain ⟨j, hj⟩ : ∃ j, B.repr y j ≠ 0 := by
+    by_contra! h
+    apply hy
+    apply B.repr.injective
+    ext i
+    simpa using h i
+  let k := Fin.cast (Fintype.card_fin (n + 2)).symm (1 : Fin (n + 2))
+  have hgap (i) (hi : i ≠ 0) : 0 < c - hA.eigenvalues₀ i := by
+    have hki : k ≤ i := by
+      change 1 ≤ i.val
+      have := Fin.val_ne_zero_iff.mpr hi
+      omega
+    exact sub_pos.mpr ((hA.eigenvalues₀_antitone hki).trans_lt hc)
+  -- In the eigenbasis, the shifted quadratic form is strictly positive on this vector.
+  have hpositive : 0 < ∑ i, (c - hA.eigenvalues₀ i) * (B.repr y i)^2 := by
+    apply sum_pos'
+    · intro i _
+      by_cases hi : i = 0
+      · simp [hi, htop]
+      · exact mul_nonneg (hgap i hi).le (sq_nonneg _)
+    · exact ⟨j, mem_univ j, mul_pos (hgap j (fun he => hj (he ▸ htop)))
+        (sq_pos_of_ne_zero hj)⟩
+  have hform : inner ℝ (c • y - A.toEuclideanLin y) y =
+      ∑ i, (c - hA.eigenvalues₀ i) * (B.repr y i)^2 := by
+    rw [← B.repr.inner_map_map, PiLp.inner_apply]
+    apply sum_congr rfl
+    intro i _
+    rw [map_sub, map_smul, RCLike.inner_apply]
+    simp only [PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul, RCLike.conj_to_real, B,
+      Matrix.IsHermitian.eigenvalues₀, LinearMap.IsSymmetric.eigenvectorBasis_apply_self_apply,
+      RCLike.ofReal_real_eq_id, id_eq]
+    ring
+  rw [← hform, inner_sub_left, real_inner_smul_left] at hpositive
+  exact (not_lt_of_ge (hq p)) (by
+    simpa only [y, EuclideanSpace.inner_eq_star_dotProduct, Matrix.toLpLin_apply,
+      WithLp.ofLp_toLp, star_trivial, dotProduct_comm] using (sub_pos.mp hpositive))
 
 private theorem second_le_of_functional {n : ℕ}
     {A : Matrix (Fin (n + 2)) (Fin (n + 2)) ℝ} (hA : A.IsHermitian)
@@ -861,8 +893,8 @@ private theorem four_path_or_cycle_adj (G : SimpleGraph (Fin 4)) [DecidableRel G
     nlinarith only [sq_nonneg (3 * x (e 0) - 4 * x (e 1)),
       sq_nonneg (3 * x (e 3) + 4 * x (e 1)), sq_nonneg (x (e 1))]
 
-private theorem k2_values (G : SimpleGraph (Fin 2)) [DecidableRel G.Adj] (hG : G.Connected) :
-    adjEig G 1 = -1 ∧ lapEig G 1 = 0 := by
+private theorem k2_adj (G : SimpleGraph (Fin 2)) [DecidableRel G.Adj] (hG : G.Connected) :
+    adjEig G 1 = -1 := by
   have h01 : G.Adj 0 1 := by
     obtain ⟨v, hv⟩ := hG.preconnected.exists_adj_of_nontrivial (0 : Fin 2)
     fin_cases v
@@ -875,7 +907,7 @@ private theorem k2_values (G : SimpleGraph (Fin 2)) [DecidableRel G.Adj] (hG : G
     ring
   have hnorm (x : Fin 2 → ℝ) : x ⬝ᵥ x = (x 0)^2 + (x 1)^2 := by
     simp [dotProduct, Fin.sum_univ_two, pow_two]
-  refine ⟨le_antisymm ?_ ?_, lap_second_order_two G⟩
+  apply le_antisymm
   · change (G.isHermitian_adjMatrix ℝ).eigenvalues₀
       (Fin.cast (Fintype.card_fin (0+2)).symm 1) ≤ _
     apply second_le_of_functional (G.isHermitian_adjMatrix ℝ) (coord 0 + coord 1)
@@ -915,9 +947,8 @@ theorem result (n : ℕ) (G : SimpleGraph (Fin (n + 2))) [DecidableRel G.Adj]
   have hlow := le_of_not_gt hlarge
   by_cases htwo : n = 0
   · subst n
-    obtain ⟨hl, hm⟩ := k2_values G hG
-    rw [hl, hm]
-    norm_num
+    rw [k2_adj G hG]
+    exact (by norm_num : (4 : ℝ) * (-1) + 1 ≤ 0).trans (sq_nonneg _)
   have h1 : 1 ≤ lapEig G 1 := by
     obtain ⟨e, ha, hb⟩ := connected_path3 G hG (by omega)
     exact path3_bound G e ha hb

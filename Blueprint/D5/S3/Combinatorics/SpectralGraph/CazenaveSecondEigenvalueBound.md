@@ -21,5 +21,5 @@ For a finite simple connected graph with at least two vertices, both spectra are
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/SpectralGraph/CazenaveSecondEigenvalueBound.result`
-- Dependency: [D5/S3/Combinatorics/SpectralGraph/CazenaveLaplacianRankBound](CazenaveLaplacianRankBound.md)
 - Dependency: [D5/S3/Combinatorics/SpectralGraph/CazenaveRandicSpectralBound](CazenaveRandicSpectralBound.md)
+- Dependency: [D5/S3/Combinatorics/SpectralGraph/LinWangCaiBroomSpectralRatio](LinWangCaiBroomSpectralRatio.md)
