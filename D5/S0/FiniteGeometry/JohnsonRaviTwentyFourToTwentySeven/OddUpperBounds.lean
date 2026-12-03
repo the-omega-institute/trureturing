@@ -173,7 +173,8 @@ private theorem span27 {n : ℕ} (A B : Finset (Ambient n)) (H : Submodule F (Am
     omega
 
 
-private theorem majority_stable {n : ℕ} (H : Submodule F (Ambient n)) (B : Finset (Ambient n)) :
+/-- Majority rounding is invariant under shifts in the rounding subspace. -/
+theorem majority_stable {n : ℕ} (H : Submodule F (Ambient n)) (B : Finset (Ambient n)) :
     ∀ h ∈ H.toAddSubgroup, ∀ x, h + x ∈ majorityRound H B ↔ x ∈ majorityRound H B := by
   classical
   intro h hh x

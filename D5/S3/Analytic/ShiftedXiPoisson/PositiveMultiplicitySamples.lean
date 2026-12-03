@@ -137,7 +137,7 @@ private theorem iteratedDeriv_term_lower (n a b : ℕ) {r : ℝ} (hr : r < 1) :
 
 open scoped Nat
 
-private theorem iteratedDeriv_inv (n : ℕ) (r : ℝ) :
+theorem iteratedDeriv_inv (n : ℕ) (r : ℝ) :
     iteratedDeriv n (fun q : ℝ => q⁻¹) r = (-1 : ℝ)^n * n.factorial * r ^ (-1 - n : ℤ) := by
   simpa only [iteratedDerivWithin_univ, one_div, one_mul] using
     (iteratedDerivWithin_one_div (𝕜 := ℝ) n isOpen_univ) (mem_univ r)

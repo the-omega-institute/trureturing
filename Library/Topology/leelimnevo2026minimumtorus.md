@@ -294,3 +294,57 @@ incompatible upper bounds for all permitted fiber sizes.
 The conjecture for arbitrary simplicial complexes remains
 open, including complexes with branching triangle incidence.
 [Proof of the connected pseudomanifold case](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7313199437)
+
+## Primitive top-cycle normalization and branching defects
+
+For a three-dimensional finite complex with the rational cohomology
+ring of \(T^3\), any sign-respecting pairing of the face occurrences
+in the primitive integral top cycle, followed by normalization, has
+one tetrahedron-dual component. The oriented normal pseudomanifold
+maps its integral top class isomorphically and surjects onto rational
+first and second homology.
+
+Let \(h_i\) be the respective rational homology-kernel dimensions
+and \(G\) the sum of vertex-link genera. If \(m\) is the excess
+tetrahedron multiplicity, \(b=2f_3(S)-f_2(S)\) for the cycle support,
+and \(u=f_3(K)-f_3(S)\), then
+\(0\leq G=h_2-h_1\) and \(h_2\leq m+b+u\).
+When the opposite edge of adjacent tetrahedra is absent, their
+complementary nine labels must detect all three ambient degree-two
+directions. Coincident restriction kernels of two face-completion
+vertices force a mutual edge with no triangles to the original five
+labels. An exact local example verifies that coincidence is possible.
+The general branching case on fourteen labels remains open.
+[Proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7379839261)
+
+## Bounds on triangle branching
+
+In the fourteen-vertex case, every triangle of the primitive
+detecting cycle has at most seven supporting apices. A missing
+apex edge forces at most five, and a present zero-period apex
+edge forces at most six. In the six-apex equality case the
+zero-period edges form three pairs and the exterior completions
+use the same base pair. In the seven-apex case all apex edges
+are present with nonzero period. The proof uses the six-label
+rank restriction, exterior completion patterns and allowed-flag
+filling surgery for the eight-apex case.
+[Exact branching restrictions and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7380877172)
+
+## Branching at most five in a support-minimal realization
+
+Every supported triangle in a hypothetical fourteen-vertex torus-ring complex has at most six apices. A triangle with six apices and a zero-period pair admits an elementary expansion and alternative collapse that preserves the full homotopy type and all fourteen vertices while reducing the primitive cycle support by three. A six-apex triangle with nonzero mutual periods is impossible, by the exhaustive row/column completion classification. The three-common-column, repeated-column and dedicated-row cases admit cocycle-compatible link closures and potential-labeled auxiliary complexes. In the final two-dedicated-row case a relative edge-incidence map bounds the second Betti number by three, and componentwise conservation closes the four ordinary links even when their original boundaries are nonzero. The comparison cycles use at most eleven labels. Homological relations among the lifted links give zero alternating triple-cup correction cycles that delete an apex.
+
+Consequently a support-minimal fourteen-vertex realization has maximum supported triangle incidence five. Lower branching degrees and extra ambient homology defects remain open, and the arbitrary-complex vertex interval is still 14–15.
+[Seven-apex exclusion and zero-period surgery](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7381959830)
+· [Complete nonzero six-apex exclusion and independent case review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7383768169)
+
+## Lower-incidence support reduction and signed normalization correction
+
+Choose a hypothetical realization minimizing top-cycle support, then total simplices. An inactive apex pair at a triangle with at least three supporting apices cannot have two supported internal completions, by an elementary expansion and collapse. At degree five a single internal completion also admits a support-reducing three-to-two move, and a zero-period apex edge without a supported completion has a tree link and can be removed by collapses. Thus every present apex edge at degree five has nonzero period. A missing pair forces two exterior vertices in each of the three base-pair columns. The primitive normalization admits an exact defect formula \(h_2=h_1+G=m+b+u-a-t-c\), where the last three nonnegative terms are signed-incidence ranks and the correction for ambient attachments. The full branching obstruction remains open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7384530814)
+
+## Complete five-apex exclusion with three common columns
+
+Five nonzero-period supporting apices cannot share three common exterior completion columns. The actual coupled marked-triangle system closes using a second potential copy for a shared pendant, flat extensions, and a sixteen-tetrahedron correction whose coefficient is forced by the boundary. The weighted closed-link sum lifts and bounds in the resulting potential complex. Global potentials make the pulled-back cup factors exact, permitting relations involving all apices and compatible link transfers. The remaining degree-five cases have no common three-column transversal or have missing apex pairs.
+[Core-lifting and transfer lemmas](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7384996411)
+· [Complete exclusion and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7385892173)
