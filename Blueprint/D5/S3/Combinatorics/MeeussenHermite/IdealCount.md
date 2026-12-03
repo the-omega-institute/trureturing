@@ -256,21 +256,7 @@ Lean statement: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.boundedNodes`
 
 All multisets of degree at most m+1 form a finite set via the finite symmetric powers on the labelled axes.
 
-**Theorem 1.19 (Finiteness of the actual count).**
-
-Lean statement: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.finite_idealCount`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MeeussenHermite/IdealCount.finite_idealCount` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Suresh Govindarajan (2012). *Notes on higher-dimensional partitions*. DOI: [10.1016/j.jcta.2012.11.005](https://doi.org/10.1016/j.jcta.2012.11.005). URL: <https://arxiv.org/abs/1203.4419v1>.
-
-*Commentary.*
-
-Every coordinatewise ideal of the specified size lies in the finite family obtained from subsets of the degree bound.
-
-**Definition 1.20 (Finite skeleton family).**
+**Definition 1.19 (Finite skeleton family).**
 
 Lean statement: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.skeletons`
 
@@ -284,7 +270,7 @@ Lean statement: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.skeletons`
 
 All skeletons of size at most m, enumerated within the finite degree bound.
 
-**Theorem 1.21 (Exact enumeration domain).**
+**Theorem 1.20 (Exact enumeration domain).**
 
 Lean statement: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.mem_skeletons`
 
@@ -298,7 +284,7 @@ Lean statement: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.mem_skeletons`
 
 Membership of the skeleton family is equivalent to being a skeleton of size at most m.
 
-**Theorem 1.22 (Count over skeleton fibers).**
+**Theorem 1.21 (Count over skeleton fibers).**
 
 Lean statement: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.idealCount_sum`
 
@@ -322,7 +308,6 @@ Sum the binomial counts of the free quadratic subsets over every possible labell
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.card_quadratics`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.coordinateIdealEquiv`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.degree_bound`
-- Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.finite_idealCount`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.fullIdealEquiv`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.idealCount`
 - Truth anchor: `D5/S3/Combinatorics/MeeussenHermite/IdealCount.idealCount_sum`
