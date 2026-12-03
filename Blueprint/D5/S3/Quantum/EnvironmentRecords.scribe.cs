@@ -2319,7 +2319,29 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "martingale convergence theorem passes it to the same interval. The "
                     + "bounds match for m independent single-fermion primaries at fixed "
                     + "1/2<x<1. The paper gives the m=1 exponent. Equation (148) for "
-                    + "general primaries remains open. Both proofs are in request #1359.")))),
+                    + "general primaries remains open. Both proofs are in request #1359.")),
+                Paragraph(Text(
+                    "For q≥1 added consecutive modes in one chiral Dirac species, the primary "
+                    + "has integer charge q and dimension q²/2. In the interval modular "
+                    + "representation its added vectors share the single-mode envelope. The "
+                    + "remaining factors are polynomials of degrees 0 through q−1, by a beta "
+                    + "integral for the Fourier transform of each circle mode.")),
+                Paragraph(Text(
+                    "The finite rank-q density expansion gives one positive term for each "
+                    + "subset of added columns. A k-fold exterior coefficient uses distinct "
+                    + "polynomial degrees. Its squared norm on a shell of total band index N "
+                    + "is at most a constant times (N+1)^(k(2q−k)−1)e^(xN). The Wick expansion "
+                    + "for antisymmetric coefficients bounds the fourth moment using the same "
+                    + "weighted and unweighted coefficient norms as in the independent-species "
+                    + "argument. The resulting upper bound has logarithmic power (q²−1)/x.")),
+                Paragraph(Text(
+                    "For the lower bound, project onto the coherent part of the full insertion "
+                    + "with q occupied bands of total index M. In separated ordered bands, the "
+                    + "wedge coefficients contain a Vandermonde determinant of degree q(q−1)/2. "
+                    + "Its squared norm gains M^(q(q−1)), and there are order M^(q−1) eligible "
+                    + "tuples. This gives the matching order t^(1/x)[log(1/t)]^((q²−1)/x) "
+                    + "on the interval CAR algebra and its even observables. The proof is in "
+                    + "request #1370.")))),
             new DocumentBlock.Section(H("Approximate phase records under adaptive observation"), Blocks(
                 Paragraph(Text(
                     "Fix m windows per block and K distinct equally spaced "

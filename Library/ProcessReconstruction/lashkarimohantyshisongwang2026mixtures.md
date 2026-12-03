@@ -50,3 +50,19 @@ single-fermion products of dimension m/2 at fixed interval fraction
 of tuples at comparable total modular frequency. The conjecture for
 general primaries remains open.
 [Proofs and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1359)
+
+## Consecutive modes in one chiral species
+
+For a positive integer charge q, Eqs. (98)–(99) give a single chiral
+Dirac primary formed by adding q consecutive modes to the sea.
+The scaling dimension is q²/2. Their modular transforms share the
+single-mode envelope from Eq. (111) and have polynomial factors of
+degrees 0 through q−1. The rank-q Fock density update and the
+four-point Wick bound for antisymmetric creation coefficients give
+a cutoff-uniform hockey-stick tail with logarithmic power (q²−1)/x.
+For the lower bound, projecting onto a coherent shell of separated
+bands retains a Vandermonde determinant. Its squared degree
+q(q−1) and the shell multiplicity of order M^(q−1) give the same
+power. Thus the order of the vacuum-to-mixture interval relative
+entropy is t^(1/x)[log(1/t)]^((q²−1)/x) on the chiral Dirac CAR algebra
+and its even observable algebra. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1370)
