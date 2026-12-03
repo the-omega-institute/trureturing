@@ -1,4 +1,5 @@
 import D5.S3.Analytic.ShiftedXiPoisson.NymanCoalescence
+import D5.S3.Analytic.ShiftedXiPoisson.NymanOddGridAsymptotic
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
@@ -15,9 +16,8 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanCoalescence
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanCoalescence (singular_grid_coalescence)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanPrescribedUpperBlock (residual)
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
-  (kernel kernel_formula contDiffAt_kernel kernel_deriv_even_pos_near_zero
-    kernel_deriv_even_neg_near_one)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanOddGridAsymptotic (kernel_even_unique_root)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples (kernel kernel_formula)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 private abbrev signature : Signature :=
@@ -55,40 +55,12 @@ private def arena : Arena where
 
 private theorem empty_block_threshold :
     ∃ z ∈ Ioo (0 : ℝ) 1, iteratedDeriv 2 (residual ∅) z = 0 := by
-  have he : Even (2 : ℕ) := by decide
-  obtain ⟨l, hl, hpos⟩ := kernel_deriv_even_pos_near_zero he
-  obtain ⟨u, hu, hneg⟩ := kernel_deriv_even_neg_near_one he (by decide)
-  let x := min l (1 / 2) / 2
-  let y := (max u (1 / 2) + 1) / 2
-  have hlhalf : 0 < min l (1 / 2) := lt_min hl.1 (by norm_num)
-  have huhalf : max u (1 / 2) < 1 := max_lt hu.2 (by norm_num)
-  have hx0 : 0 < x := half_pos hlhalf
-  have hxl : x < l := (half_lt_self hlhalf).trans_le (min_le_left _ _)
-  have hy1 : y < 1 := by dsimp [y]; linarith
-  have huy : u < y := by
-    have hum := le_max_left u (1 / 2)
-    dsimp [y]
-    linarith
-  have hxy : x < y := by
-    have h₁ := min_le_right l (1 / 2 : ℝ)
-    have h₂ := le_max_right u (1 / 2 : ℝ)
-    dsimp [x, y]
-    linarith
-  have hcont : ContinuousOn (iteratedDeriv 2 kernel) (Icc x y) := by
-    intro z hz
-    have hs : ContDiffAt ℝ 2 kernel z :=
-      contDiffAt_kernel ⟨hx0.trans_le hz.1, hz.2.trans_lt hy1⟩
-    rw [iteratedDeriv_eq_equiv_comp]
-    exact ((ContinuousMultilinearMap.piFieldEquiv ℝ (Fin 2) ℝ).symm.continuous.continuousAt.comp
-      (hs.continuousAt_iteratedFDeriv (by norm_num))).continuousWithinAt
-  have hmem : 0 ∈ Icc (iteratedDeriv 2 kernel y) (iteratedDeriv 2 kernel x) :=
-    ⟨(hneg y ⟨huy, hy1⟩).le, (hpos x ⟨hx0, hxl⟩).le⟩
-  obtain ⟨z, hz, hzero⟩ := intermediate_value_Icc' hxy.le hcont hmem
+  obtain ⟨z, hz, hzero⟩ := (kernel_even_unique_root 2 (by decide) (by decide)).exists
   have hempty : residual ∅ = kernel := by
     funext t
     simp [_root_.D5.S3.Analytic.ShiftedXiPoisson.NymanPrescribedUpperBlock.residual,
-      Lagrange.interpolate_empty, Lagrange.nodal_empty]
-  exact ⟨z, ⟨hx0.trans_le hz.1, hz.2.trans_lt hy1⟩, hempty.symm ▸ hzero⟩
+      Lagrange.nodal_empty]
+  exact ⟨z, hz, hempty.symm ▸ hzero⟩
 
 private theorem rejected_law : ¬ arena.Law bad := by
   intro h
