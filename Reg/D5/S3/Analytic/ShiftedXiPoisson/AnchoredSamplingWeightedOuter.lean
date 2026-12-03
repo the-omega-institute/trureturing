@@ -109,4 +109,75 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+
+private def earlyArena : Arena where
+  signature := signature
+  Law R := ∀ {α β γ t : ℝ}, 0 ≤ α → 0 < β → 0 ≤ γ → t ∈ Ioc 0 (1/2 : ℝ) →
+    let cost := R.readout () ⟨α, β, γ⟩
+    (∀ x y : ℝ, 0 < x → x < y → y < 1 → cost (t, (x/y, 1)) < cost (t, (x, y))) ∧
+    (∀ z : ℝ × ℝ, z ∈ legalRatios →
+      IsMinOn (fun z => cost (t, z)) legalRatios z → z.2 = 1)
+
+private theorem half_scale : (1/2 : ℝ) ∈ Ioc 0 (1/2 : ℝ) := by norm_num
+
+private theorem early_zero_rejected : ¬ earlyArena.Law zeroReadout := by
+  intro h
+  have hbad : (0 : ℝ) < 0 :=
+    (h (α := 1) (β := 1) (γ := 0) (by norm_num) (by norm_num) (by norm_num) half_scale).1
+      (1/3) (2/3) (by norm_num) (by norm_num) (by norm_num)
+  exact (lt_irrefl 0) hbad
+
+private theorem early_dependence : ObservationalDependence signature actual := by
+  intro _
+  let x : ℝ := 1/3
+  let y : ℝ := 2/3
+  let t : ℝ := 1/2
+  have h :=
+    (weighted_outer_early_scale (α := 1) (β := 1) (γ := 0)
+      (by norm_num) (by norm_num) (by norm_num) half_scale).1
+      x y (by norm_num [x]) (by norm_num [x, y]) (by norm_num [y])
+  refine ⟨⟨1, 1, 0⟩, (t, (x/y, 1)), (t, (x, y)), ?_⟩
+  exact h.ne
+
+def earlyFamily : Registration earlyArena (type_of% @weighted_outer_early_scale) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@weighted_outer_early_scale, zeroReadout, early_zero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    earlyArena.Law actual zeroReadout early_zero_rejected
+  dependence := early_dependence
+
+set_option linter.style.longLine false in
+def earlyAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@weighted_outer_early_scale) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedOuter.weighted_outer_early_scale.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedOuter.earlyFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨earlyArena⟩
+  objectArena := .source ⟨earlyArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source earlyArena ⟨earlyFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedOuter
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedOuter

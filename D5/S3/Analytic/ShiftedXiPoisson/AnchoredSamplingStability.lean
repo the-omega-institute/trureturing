@@ -698,7 +698,7 @@ def triplePositiveFactor (t z : ℝ) : ℝ :=
 def tripleAnchorFactor (t z : ℝ) : ℝ :=
   triplePositiveFactor t z - t / (4 * z)
 
-private lemma tripleAnchorFactor_eq {t z : ℝ} (hz : 0 < z) (h : t * z ≤ 1) :
+lemma tripleAnchorFactor_eq {t z : ℝ} (hz : 0 < z) (h : t * z ≤ 1) :
     tripleAnchorFactor t z = (1 + Real.sqrt (1 - t * z)) ^ 2 / (4 * z ^ 2) := by
   unfold tripleAnchorFactor triplePositiveFactor
   have hs := Real.sq_sqrt (sub_nonneg.mpr h)

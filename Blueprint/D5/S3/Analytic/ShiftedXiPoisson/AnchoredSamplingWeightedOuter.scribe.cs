@@ -26,7 +26,7 @@ internal sealed class AnchoredSamplingWeightedOuterDocument : IScribeDocumentDef
                         + "at t = 1 has y < 1.")),
                     Paragraph(Text(
                         "The middle reconstruction row dominates each column in absolute value, "
-                        + "so its sum gives the norm of the weighted inverse. Its inner-reading "
+                        + "so its sum gives the norm of the weighted inverse. After scaling by πt³, its inner-reading "
                         + "term gives the lower bound 3β/[x²(y − x)]. The bound restricts the search "
                         + "to a compact set where x and y − x stay positive, and the scalar row "
                         + "formula is continuous there.")),
@@ -38,6 +38,29 @@ internal sealed class AnchoredSamplingWeightedOuterDocument : IScribeDocumentDef
                         + "keep x fixed and set y = 1 − s². The change proportional to s has "
                         + "a strictly negative coefficient and dominates the quadratic terms "
                         + "for an explicit small positive s."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("weighted-outer-early-scale"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWeightedOuter.weighted_outer_early_scale"),
+                H("The largest available outer depth is optimal at early scales"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Use the same deterministic error box with α, γ ≥ 0 and β > 0. "
+                        + "For each 0 < t ≤ 1/2 and each design 0 < x < y < 1, replacing "
+                        + "(x, y) by (x/y, 1) strictly decreases the cost. Consequently every "
+                        + "minimizer over 0 < x < y ≤ 1 has outer ratio one.")),
+                    Paragraph(Text(
+                        "At fixed r = x/y, the numerator separates into the anchor term and "
+                        + "the two positive-depth terms. The earlier radial comparison with zero "
+                        + "anchor tolerance handles the two positive-depth terms. For the anchor "
+                        + "term, subtract at two outer depths a < b ≤ 1/2. Rationalizing bounds the "
+                        + "difference of the reciprocal root sums by 1 − r, while the polynomial "
+                        + "coefficient gap is at least 6(1 − r). These inequalities give the anchor "
+                        + "comparison uniformly as the two positive depths approach one another. "
+                        + "The stated interval is a sufficient bound."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(

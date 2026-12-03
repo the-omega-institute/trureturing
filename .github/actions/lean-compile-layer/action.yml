@@ -21,8 +21,20 @@ runs:
       with:
         path: ~/.elan
         key: ${{ steps.keys.outputs.elan_key }}
+    - name: Install the pinned Lean toolchain installer and Elan
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        working_directory: Meta/analysis-toolchain
+        install_args: http:trureturing-lean-toolchain http:elan-init
+        cache: false
+        env: false
     - shell: bash
-      run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+      run: |
+        mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
     - id: dependency
       uses: actions/cache/restore@v5
       if: steps.keys.outputs.dependency_key != ''
@@ -49,6 +61,10 @@ runs:
       run: |
         mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
         bash .github/actions/lean-compile-layer/prepare-dependencies.sh
+    - name: Resolve the Reg interface before planning compiler layers
+      if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+      shell: bash
+      run: lake -d Reg env true
     - if: inputs.stage != 'common'
       uses: ./.github/actions/lean-recover-layer
       with:
