@@ -206,7 +206,30 @@ internal sealed class ClockGlobalContrastDocument : IScribeDocumentDefinition
                     + "a positive pointwise expectation and the same "
                     + "divergence. The proof uses the invariant-vacuum "
                     + "argument of Section II for the translated window "
-                    + "family in the Minkowski representation.")))))));
+                    + "family in the Minkowski representation.")))),
+            new DocumentBlock.Section(H("Finite form domains of translated conditional effects"), Blocks(
+                Paragraph(Text(
+                    "For a bounded positive effect E and strongly continuous unitary group U, let "
+                    + "D consist of x for which the integral of ‖E^(1/2)U(t)x‖² over the real line "
+                    + "is finite. Let P_λ project onto the vectors on which U(t) acts by exp(−iλt). "
+                    + "The rephased time average converges strongly to P_λ. By Cauchy–Schwarz its "
+                    + "image under E^(1/2) has squared norm at most the full integral divided by 2R. "
+                    + "Thus D lies in ker(E^(1/2)P_λ). A stationary vector with positive response "
+                    + "makes this kernel proper. For every positive-measure outcome J, the local "
+                    + "vacuum argument supplies such a vector at identity input in Eq. (54). "
+                    + "The positive integral therefore has a nondense finite form domain. "
+                    + "Brunetti and Fredenhagen, Section II, give the general separation of "
+                    + "finite-duration, divergent and dark sectors.")),
+                Paragraph(Text(
+                    "Simmons's Eqs. (45)–(46) identify the invariant common dark subspace with the "
+                    + "kernel of the integrated detector and give its complementary projection as "
+                    + "the full-window effect p. Use positive outcome smearings at identity input "
+                    + "and translations in [−R,R]. For a finite Borel partition of the whole window, "
+                    + "the cutoff effects sum to 2R(p⊗I), so their joint finite domain is ker(p⊗I). "
+                    + "In the vacuum representation with forward-cone spectrum and bounded-energy "
+                    + "Reeh–Schlieder separation, an energy cutoff of a nonzero dark vector would "
+                    + "be a nonzero separating vector annihilated by the local detector, contradicting "
+                    + "Witten, Sections 2.3–2.4. Here p=I and the joint finite domain is {0}.")))))));
 
     private static Formula Statement()
     {
