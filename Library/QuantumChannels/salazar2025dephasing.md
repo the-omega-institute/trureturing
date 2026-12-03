@@ -120,3 +120,24 @@ the points with nonzero elimination pivots and strict spectral bounds.
 The middle-dispersion region with three distinct marginal variances
 outside the established neighborhoods remains open.
 [Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-optimal-paths-with-two-equal-marginal-variances) · [Lean request and exact symbolic verifier](https://github.com/the-omega-institute/trureturing-requests/issues/1205)
+
+At zero pair covariance the independent Gaussian attenuations are
+`A,B,AB`. For all `0<A,B<1` the exact minimum is seven deterministic
+paths, and an optimal rule contains zero with the maximal inverse-Gram
+mass. The proof uses a symbolic cubic, global sign certificates, and
+exact kernel orthogonality, then compactness at exceptional lifting
+parameters. The unrestricted positive planar covariance question
+remains open.
+[Proof](../../Blueprint/D5/S3/Quantum/EnvironmentRecords.md#seven-optimal-paths-on-the-independent-pair-covariance-boundary) · [Exact certificate and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7354794551)
+A nonzero product of intrinsic intersection Jacobians gives two-sided
+continuation at every independent-pair covariance for symmetric rules
+with zero fixed. Compact positive variance rectangles admit a uniform
+band width. The exact resultant quotient extends through exceptional
+parameters of the lifting coordinates.
+[All-parameter proof and exact certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7361688595)
+
+A full even-and-odd Jacobian certificate gives two-sided continuation
+around a dense open portion of the independent locus. Rules there allow
+any sufficiently nearby prescribed node, including choices that yield
+an asymmetric rule with no conjugation-fixed atom.
+[Continuation proof and exact derivative certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1205#issuecomment-7357019901)

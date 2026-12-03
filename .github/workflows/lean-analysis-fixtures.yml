@@ -145,13 +145,11 @@ jobs:
           key: ${{ steps.keys.outputs.elan_key }}
 
       - name: Install the pinned Lean toolchain
-        shell: bash
         env:
-          TOOLCHAIN_FILE: ${{ github.workspace }}/lean-toolchain
+          MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
-          set -euo pipefail
-          "$GITHUB_WORKSPACE/tools/scripts/workflow/install-lean-toolchain.sh" \
-            "${TOOLCHAIN_FILE}" --github-path "$GITHUB_PATH"
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
 
       - name: Restore the Lean dependency layer
         id: dependency
@@ -175,11 +173,12 @@ jobs:
 
       - name: Restore optional validated seeds
         env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           PROJECT_OUTCOME: ${{ steps.project.outcome }}
-        run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --project-key "$PROJECT_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" --project-outcome "$PROJECT_OUTCOME"
+        run: mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
 
       - name: Install the artifact hashing tool
         shell: bash

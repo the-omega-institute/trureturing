@@ -22,7 +22,7 @@ There exist real L>=2 and B>=0 such that whenever 0<abs(t) and L*abs(t)<=1, abs(
 
 The unconditional dyadic Riemann-von Mangoldt count yields a cumulative count error of order Y at every sufficiently large real height. A unit shift converts the closed upper cutoff to a strict upper cutoff within the same error order. The finitely many positive ordinates at or below the fixed high cutoff are restored with quadratic cost and linear slope bounds.
 
-This is an unconditional model defined from positive ordinates. Identifying it with a Robin spectral expression involving the real parts of the zeros requires the corresponding Riemann hypothesis interpretation. The result does not assert a sign for a Robin remainder or any conclusion about a second derivative at zero.
+This is an unconditional model defined from positive ordinates. For the Robin spectral interpretation, the frozen theorem riemannHypothesis in D5/S3/Zeros/GRH supplies the critical-line location of the actual zeta zeros. The result does not assert a sign for a Robin remainder or any conclusion about a second derivative at zero.
 
 ## References
 
