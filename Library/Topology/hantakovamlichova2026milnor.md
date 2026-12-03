@@ -913,6 +913,27 @@ with a locally separating target and connected complement.
 [Björn–Björn–Shanmugalingam, Theorem 1.1](https://arxiv.org/abs/1311.5122)
 [Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7365978166)
 
+### Exact obstruction to compact boundary resolution
+
+For a proper connected open domain of a Menger curve, Property S,
+the existence of finite connected covers of arbitrarily small
+ambient diameter, is equivalent to a compact Menger resolution with
+non-locally-separating remainder and a continuous map back to the
+original closure restricting to the identity on the domain.
+
+In the standard Menger cube, take the closed target given by
+the plane slices at first coordinate zero and the negative powers
+of three, restricted to second coordinate at least one half.
+It is nowhere dense, one-dimensional and locally separating.
+The complement component containing the bottom edge contains
+points at the top of infinitely many vertical segments. Any
+connected subset joining two such points must cross one of the
+slices below its target part, giving ambient diameter at least
+one half. This precludes every compact non-locally-separating
+boundary resolution over that component. The actual dynamics
+for this prescribed target remain an open question.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7366244387)
+
 ## Nonplanar spaces with no singleton homeomorphism realization
 
 Attach \(k\ge 2\) carpets to a Menger core along disjoint embedded
