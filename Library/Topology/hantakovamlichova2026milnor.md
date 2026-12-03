@@ -824,6 +824,27 @@ boundary of \(A\) is zero-dimensional. It uses the identity on the
 interior, where each starting point has its own singleton limit.
 [Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362440149)
 
+### Graph-embeddable closed targets
+
+A nonempty closed non-locally-separating subset that embeds in a
+finite graph can be fixed pointwise and realized as the exact global
+Milnor attractor for every full-support measure and the exact generic
+limit set by the same Menger-curve homeomorphism. Every orbit converges
+to an individual target point in each time direction. The class
+includes disconnected targets and nonplanar finite graphs.
+
+Take a finite graph containing the target and a one-ended half-plane
+grid. The grid translation supplies the motion toward infinity. On
+edge gaps of the target, the graph coordinate flows toward an endpoint.
+A monotone staircase gives positive-width strips with shared limits
+at a dense set of target labels. Put a null family of moving holes
+inside the rectangular faces and attach Menger copies along their
+boundaries. Grid tails stay connected locally at infinity after path
+detours around the holes. This keeps the target non-locally-separating
+and lets the prescribed embedding be recovered by the
+Mayer–Oversteegen–Tymchatyn extension theorem.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7363586712)
+
 ## Nonplanar spaces with no singleton homeomorphism realization
 
 Attach \(k\ge 2\) carpets to a Menger core along disjoint embedded
