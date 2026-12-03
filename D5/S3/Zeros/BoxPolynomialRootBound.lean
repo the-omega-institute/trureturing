@@ -524,7 +524,7 @@ private theorem newton_two (s : Multiset ℂ) :
   let f := s.toList.get
   have hs : Finset.univ.val.map f = s := by
     rw [Fin.univ_val_map, List.ofFn_get, Multiset.coe_toList]
-  have hp (k : ℕ) : aeval f (psum (Fin s.toList.length) ℂ k) =
+  have hp (k : ℕ) : MvPolynomial.aeval f (psum (Fin s.toList.length) ℂ k) =
       (s.map (fun z : ℂ => z ^ k)).sum := by
     calc
       _ = ∑ i, (f i)^k := by simp [psum]
@@ -540,11 +540,11 @@ private theorem newton_two (s : Multiset ℂ) :
     simp [esymm_one, psum_one] at h ⊢
     linear_combination h
   calc
-    2 * s.esymm 2 = 2 * (aeval f) (esymm σ ℂ 2) := by
+    2 * s.esymm 2 = 2 * (MvPolynomial.aeval f) (esymm σ ℂ 2) := by
       rw [aeval_esymm_eq_multiset_esymm, hs]
-    _ = (aeval f (psum σ ℂ 1)) ^ 2 - aeval f (psum σ ℂ 2) := by
+    _ = (MvPolynomial.aeval f (psum σ ℂ 1)) ^ 2 - MvPolynomial.aeval f (psum σ ℂ 2) := by
       simpa only [map_mul, map_ofNat, map_sub, map_pow] using
-        congrArg (aeval (R := ℂ) f) polynomial
+        congrArg (MvPolynomial.aeval (R := ℂ) f) polynomial
     _ = _ := by rw [hp 1, hp 2]; simp
 
 private theorem sum_squares_eq_neg_re (s : Multiset ℂ) (h : ∀ z ∈ s, (z : ℂ).re = 0) :
