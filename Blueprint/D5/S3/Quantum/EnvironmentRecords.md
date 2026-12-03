@@ -472,6 +472,14 @@ Condition on the bridge from the initial time to the final measurement, leaving 
 
 The leading error has the form K Σⱼ hⱼ³g(aⱼ), with g a positive continuous profile of the likelihood at the full decision threshold and aⱼ the bin's left endpoint. Equal widths give loss of order n⁻². With n bins, placing the cuts at equal masses of the cube root of g minimizes the leading error. In a separate observation model with perfect independent emission flags, the terminal increment and the flag preserve the full Bayes error exactly. The coefficient and proofs are in request #1353.
 
+## Branch ranks in qubit teleportation
+
+In Sanders's four-message tetrahedral test, write p for the subnormalized Choi trace of a corrected branch, f for its overlap with the Bell projector, and s for its smallest linear singular value on the matrix space. For f≥p/2, a Pauli expansion of the Kraus operators gives s≥(√f−√(p−f))². The inequality applies to the subnormalized completely positive branches.
+
+If all four branches satisfy s≤ηp, the largest deterministic score is (2+√(η(2−η)))/3. A partially entangled resource and four corrected Bell outcomes attain it. At η=0, allowing at most k invertible corrected branches gives the sharp score 2/3+k/12. Invertibility of a corrected map certifies full linear rank of both agents' maps on that same outcome.
+
+Put c=√(η(2−η)). For 0<η<1 and at most k branches with s>ηp, the score is at most (2+c)/3+k(1−c)/12. When k≥1, equality requires an orthonormal two-qubit Choi basis with k maximally entangled vectors and concurrence c on every other vector. The bound is attained for k=2. For k=1 it is attained exactly at c≥1/3. For k=3 the bound is strict, since the fourth vector completing three maximally entangled vectors is itself maximally entangled. The exact score in the strict regimes remains open. The proof is in request #1354.
+
 ## Approximate phase records under adaptive observation
 
 Fix m windows per block and K distinct equally spaced phases with 2 ≤ K ≤ m+1. In each of N independent target blocks a common phase is sampled from the grid with law q. The simulated deterministic record may use arbitrary phases in individual windows and correlate all its labels across blocks. Error ε is the supremum of half the trace norm of the output difference over testers with coherent retained memory. Write Q for the sorted word probabilities of q^⊗N. The minimum Shannon entropy at error at most ε is H(Q↑), where Q↑ moves min(ε, 1−Q₁) mass from the smallest entries to the largest, exhausting entries in order.
