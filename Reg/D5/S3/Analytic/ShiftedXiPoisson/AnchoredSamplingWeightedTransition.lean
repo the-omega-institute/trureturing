@@ -58,8 +58,12 @@ private theorem transition_zero_rejected : ¬ transitionArena.Law zeroReadout :=
   have horiginal := h (α := 0) (β := 1) (γ := 1) (by norm_num) (by norm_num) (by norm_num)
   obtain ⟨_, _, huniq, _⟩ := horiginal
   obtain ⟨z, _, hz⟩ := huniq 1 one_scale
-  have hfirst := hz interiorDesign ⟨interiorDesign_mem, fun _ _ => le_rfl⟩
-  have hsecond := hz ((1 / 3 : ℝ), 1) ⟨by norm_num [legalRatios], fun _ _ => le_rfl⟩
+  have hfirst := hz interiorDesign ⟨interiorDesign_mem, fun _ _ => by
+    change (0 : ℝ) ≤ 0
+    exact le_rfl⟩
+  have hsecond := hz ((1 / 3 : ℝ), 1) ⟨by norm_num [legalRatios], fun _ _ => by
+    change (0 : ℝ) ≤ 0
+    exact le_rfl⟩
   have hbad := congrArg Prod.snd (hfirst.trans hsecond.symm)
   norm_num [interiorDesign] at hbad
 

@@ -27,8 +27,9 @@ internal sealed class AnchoredSamplingWeightedTransitionDocument : IScribeDocume
                         "Write the actual positive depths as a(2 − a) and b(2 − b), with "
                         + "0 < a < b ≤ 1. The node difference becomes (b − a)(2 − a − b). "
                         + "The middle reconstruction row gives an exact positive sum after dividing "
-                        + "the weighted cost by t³. Each summand has convex logarithm, and the "
-                        + "positive inner-tolerance term is strictly convex because its reciprocal "
+                        + "the weighted cost by t³. Each positive quotient has convex logarithm "
+                        + "before multiplication by its tolerance. The inner-tolerance term "
+                        + "is strictly convex because its reciprocal "
                         + "factors a and b − a distinguish the two coordinates. For the mixed "
                         + "anchor numerator, its logarithm is the increasing convex function "
                         + "log(8/3 + r²) on the range of an affine Euclidean norm r.")),
