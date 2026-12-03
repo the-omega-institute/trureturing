@@ -283,3 +283,52 @@ rank is eight for nonzero \(a\). The unrestricted rank-three
 question remains open.
 [Cariello, Theorem 16](https://arxiv.org/abs/2004.04226v4)
 · [Proofs, explicit matrices and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7368329593)
+
+## Entangled Schur remainders of positive rank-three pencils
+
+Positivity and scalar identity off-diagonal blocks do not imply
+separability. Every strictly positive real tensor in
+\(\operatorname{Sym}_p(\mathbb R)\otimes\operatorname{Sym}_m(\mathbb R)\)
+is a local compression of a positive scalar-coupling tensor.
+Choose the rows of \(R\) to be the vectors \(e_i\) and \(e_i+e_j\).
+Their outer products span the real symmetric matrices, so the
+given tensor has a representation
+\[
+W_0=(I_p\otimes R^{\mathsf T})
+   \bigl(\sum_j D_j\otimes E_j\bigr)(I_p\otimes R).
+\]
+Adding \(tI_p\otimes P_0\), where \(P_0\) projects onto
+\(\operatorname{ran}(R)^\perp\), makes the larger tensor positive
+definite for sufficiently large \(t\), while preserving this
+compression. Thus entanglement survives the lift.
+An explicit integer \(3\times6\) example has operator Schmidt
+rank six and an ambient block-positive witness of pairing \(-12\),
+obtained by lifting a symmetrized Choi witness.
+
+For rational data \(S=I_p\otimes B_0+\sum_j D_j\otimes E_j\),
+the binary Schur family can realize this entire class with
+unrestricted lower-block dimension. Set \(c_j=1/j\) and
+\(g=0,\ldots,n-1\), so \(K_{jg}=1/[j(j+g)]\) is invertible.
+Interpolate symmetric matrices \(A_g\) satisfying
+\(D_j=I_p-\sum_g K_{jg}A_g\). Shift each residue by a scalar
+\(\lambda_g I_p\) to obtain a positive rational Gram matrix
+\(V_gV_g^{\mathsf T}\), and absorb
+\(\sum_g K_{jg}\lambda_g\) into the corresponding diagonal
+entry of \(B\). This gives the prescribed remainder exactly.
+A concrete rational positive \(107\times6\) parent has operator
+Schmidt rank three and the entangled \(3\times6\) remainder
+above. The triangular Schur congruence generally acts nonlocally.
+The separability of the whole parent remains open.
+
+For the special subtractive rank-one coupling
+\(S=\operatorname{diag}(A_i)-bb^*\otimes I_p\geq0\),
+separability does hold in arbitrary dimensions. With strictly
+positive pivots, Schur positivity is equivalent to
+\(\sum_i|b_i|^2 A_i^{-1}\leq I_p\).
+Inverse Jensen for each \(A_i\) preserves this condition under
+every unital positive map on the \(p\)-dimensional factor.
+The positive-map separability criterion and regularization
+then establish the full claim.
+
+[Ha–Kye, generalized Choi witness](https://arxiv.org/abs/1107.2720v1)
+· [Proofs and exact rational construction](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7368858372)
