@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/FundamentalBijection/MaoFoaticRowFive
    mirror-E: none(waiver:pointwise-foatic-telescoping-identity)
-   anchors: [D5/S3/Combinatorics/FundamentalBijection/MaoFoatic]
+   anchors: [mathlib/module/Mathlib.Data.Fin.Rev]
    utility: none
    digest: The first fixed-point indicator telescopes the endpoint difference under inversion followed by Foata inversion and rotation. -/
 
