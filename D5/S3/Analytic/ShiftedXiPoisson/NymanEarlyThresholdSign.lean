@@ -507,7 +507,6 @@ private theorem even_residual_derivative (B : Finset ℝ) (n : ℕ) {x : ℝ} (h
   have heq' : integralPart B 0 =ᶠ[𝓝 x] fun y => polePart B y - NymanPrescribedUpperBlock.residual B y := by
     filter_upwards [heq] with y hy
     change NymanPrescribedUpperBlock.residual B y = polePart B y - integralPart B 0 y at hy
-    change integralPart B 0 y = polePart B y - NymanPrescribedUpperBlock.residual B y
     linarith
   have hI := (hP.sub hR).congr_of_eventuallyEq heq'
   have hD : iteratedDeriv n (integralPart B 0) x = (n.factorial : ℝ) * integralPart B n x := by
@@ -559,8 +558,11 @@ private theorem integral_order_increment (B : Finset ℝ) (hB : ∀ b ∈ B, b �
 derivative is positive, including when the upper block contains depth one. -/
 theorem early_threshold_derivative_pos (B : Finset ℝ) (k : ℕ) {z : ℝ}
     (hz : z ∈ Ioc 0 (1/2 : ℝ)) (hB : ∀ b ∈ B, z < b ∧ b ≤ 1)
-    (heven : Even (B.card + k)) (hzero : iteratedDeriv k (NymanPrescribedUpperBlock.residual B) z = 0) :
-    0 < iteratedDeriv (k+2) (NymanPrescribedUpperBlock.residual B) z := by
+    (heven : Even (B.card + k)) :
+    let D := fun j x => iteratedDeriv j (NymanPrescribedUpperBlock.residual B) x
+    D k z = 0 → 0 < D (k+2) z := by
+  dsimp only
+  intro hzero
   have hz' : z ∈ Ioo (0 : ℝ) 1 := ⟨hz.1, hz.2.trans_lt (by norm_num)⟩
   have heven' : Even (B.card + (k+2)) := by
     rw [← Nat.add_assoc]
@@ -585,5 +587,231 @@ theorem early_threshold_derivative_pos (B : Finset ℝ) (k : ℕ) {z : ℝ}
   have hzinv : 0 < z⁻¹ := inv_pos.mpr hz.1
   have hpos : 0 < (z⁻¹)^2 * poleProduct B k z * (8 * z⁻¹) := by positivity
   linarith
+
+private def endpointBlock (e : ℝ) : Finset ℝ := {1, 1-e^2}
+
+private theorem endpoint_block_nodes {e x : ℝ} (he : 0 < e) (he' : e ≤ 1/2)
+    (hx : x ≤ 1/2) : ∀ b ∈ endpointBlock e, x < b ∧ b ≤ 1 := by
+  have hs := pow_le_pow_left₀ he.le he' 2
+  intro b hb
+  rcases Finset.mem_insert.mp hb with rfl | hb
+  · constructor <;> linarith
+  · have hb' : b = 1-e^2 := Finset.mem_singleton.mp hb
+    rw [hb']
+    constructor <;> nlinarith [sq_nonneg e]
+
+private theorem endpoint_block_card {e : ℝ} (he : 0 < e) :
+    (endpointBlock e).card = 2 := by
+  unfold endpointBlock
+  rw [Finset.card_insert_of_notMem, Finset.card_singleton]
+  simp only [Finset.mem_singleton]
+  nlinarith [sq_pos_of_pos he]
+
+private theorem endpoint_block_kernel {e x u : ℝ} (he : 0 < e) (hu : 0 < u) :
+    blockKernel (endpointBlock e) 2 x u =
+      ((1+u^2)^2)⁻¹ * (u^2+e^2)⁻¹ * ((1+u^2-x)⁻¹)^3 := by
+  have hne : (1 : ℝ) ∉ ({1-e^2} : Finset ℝ) := by
+    simp only [Finset.mem_singleton]
+    nlinarith [sq_pos_of_pos he]
+  unfold blockKernel blockWeight endpointBlock
+  rw [Finset.prod_insert hne, Finset.prod_singleton]
+  rw [show 1+u^2-1 = u^2 by ring, show 1+u^2-(1-e^2) = u^2+e^2 by ring]
+  field_simp [hu.ne']
+  simp only [one_div, inv_pow]
+
+private theorem endpoint_integral_lower {e : ℝ} (he : 0 < e) (he' : e ≤ 1/2) :
+    (4*e)⁻¹ ≤ integralPart (endpointBlock e) 2 (1/2) := by
+  let W := blockKernel (endpointBlock e) 2 (1/2)
+  have hB (b : ℝ) (hb : b ∈ endpointBlock e) : b ≤ 1 :=
+    (endpoint_block_nodes he he' (x := (1/2 : ℝ)) le_rfl b hb).2
+  have hInt : IntegrableOn W (Ioi 0) :=
+    integrable_blockKernel _ hB 2 (by norm_num)
+  have hSmall : Ioo (0 : ℝ) e ⊆ Ioi 0 := Ioo_subset_Ioi_self
+  have hconst : IntegrableOn (fun _ : ℝ => (4*e^2)⁻¹) (Ioo 0 e) :=
+    integrableOn_const (by rw [Real.volume_Ioo]; simp)
+  have hIntLow : (∫ u in Ioo (0 : ℝ) e, (4*e^2)⁻¹) ≤ ∫ u in Ioo (0 : ℝ) e, W u := by
+    refine integral_mono_ae hconst (hInt.mono_set hSmall) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
+    have hu2 := pow_le_pow_left₀ hu.1.le hu.2.le 2
+    have he2 := pow_le_pow_left₀ he.le he' 2
+    have hA : (1+u^2)^2 ≤ 2 := by
+      calc
+        _ ≤ ((5/4 : ℝ))^2 := pow_le_pow_left₀ (by positivity) (by nlinarith) 2
+        _ ≤ _ := by norm_num
+    have hC : 0 < 1+u^2-(1/2 : ℝ) := by linarith [sq_nonneg u]
+    have hC' : (1+u^2-(1/2 : ℝ))^3 ≤ 1 := by
+      exact (pow_le_pow_left₀ hC.le (show 1+u^2-(1/2 : ℝ) ≤ 1 by nlinarith) 3).trans_eq (by norm_num)
+    have hprod : (1+u^2)^2 * (u^2+e^2) * (1+u^2-(1/2 : ℝ))^3 ≤ 4*e^2 := by
+      calc
+        _ ≤ 2 * (2*e^2) * 1 := mul_le_mul
+          (mul_le_mul hA (by linarith) (by positivity) (by norm_num))
+          hC' (by positivity) (by positivity)
+        _ = _ := by ring
+    change (4*e^2)⁻¹ ≤ blockKernel (endpointBlock e) 2 (1/2) u
+    rw [endpoint_block_kernel he hu.1]
+    simp only [inv_pow, ← mul_inv]
+    exact inv_anti₀ (by positivity) hprod
+  have hPos : ∀ᵐ u ∂volume.restrict (Ioi (0 : ℝ)), 0 ≤ W u := by
+    apply Eventually.of_forall
+    intro u
+    change 0 ≤ blockWeight (endpointBlock e) u * (1+u^2-(1/2 : ℝ))⁻¹ ^ (2+1)
+    exact mul_nonneg (blockWeight_nonneg _ hB u)
+      (pow_nonneg (inv_nonneg.mpr (by nlinarith [sq_nonneg u])) _)
+  have hIntBig := hIntLow.trans
+    (setIntegral_mono_set hInt hPos (Eventually.of_forall fun u hu => hSmall hu))
+  have hval : (∫ u in Ioo (0 : ℝ) e, (4*e^2)⁻¹) = (4*e)⁻¹ := by
+    rw [setIntegral_const, measureReal_def, Real.volume_Ioo, sub_zero, ENNReal.toReal_ofReal he.le,
+      smul_eq_mul]
+    field_simp [he.ne']
+  rw [hval] at hIntBig
+  unfold integralPart
+  change (4*e)⁻¹ ≤ (4/Real.pi) * ∫ u in Ioi (0 : ℝ), W u
+  have hpi : 1 ≤ (4/Real.pi : ℝ) :=
+    (le_div_iff₀ Real.pi_pos).2 (by linarith [Real.pi_lt_four])
+  have hIntNonneg := (inv_nonneg.mpr (by positivity : 0 ≤ 4*e)).trans hIntBig
+  exact hIntBig.trans (le_mul_of_one_le_left hIntNonneg hpi)
+
+private theorem endpoint_integral_upper {e : ℝ} (he : 0 < e) (he' : e ≤ 1/2) :
+    integralPart (endpointBlock e) 2 e ≤ 16*(e⁻¹)^2 := by
+  have hB (b : ℝ) (hb : b ∈ endpointBlock e) : b ≤ 1 :=
+    (endpoint_block_nodes he he' he' b hb).2
+  have hInt := integrable_blockKernel (endpointBlock e) hB 2 (he'.trans_lt (by norm_num))
+  let C : ℝ := 8*(e⁻¹)^2
+  have hBound : (∫ u in Ioi (0 : ℝ), blockKernel (endpointBlock e) 2 e u) ≤
+      ∫ u in Ioi (0 : ℝ), C * (1+u^2)⁻¹ := by
+    refine integral_mono_ae hInt (integrable_inv_one_add_sq.const_mul C).integrableOn ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
+    have hBase : 0 < 1+u^2 := by positivity
+    have hA : ((1+u^2)^2)⁻¹ ≤ (1+u^2)⁻¹ := by
+      apply inv_anti₀ hBase
+      nlinarith only [sq_nonneg u, sq_nonneg (u^2)]
+    have hB' : (u^2+e^2)⁻¹ ≤ (e⁻¹)^2 := by
+      rw [inv_pow]
+      exact inv_anti₀ (sq_pos_of_pos he) (by linarith [sq_nonneg u])
+    have hDen : (1/2 : ℝ) ≤ 1+u^2-e := by linarith [he', sq_nonneg u]
+    have hDenPos : 0 < 1+u^2-e := (by norm_num : (0 : ℝ) < 1/2).trans_le hDen
+    have hC : ((1+u^2-e)⁻¹)^3 ≤ 8 := by
+      have h := inv_anti₀ (by norm_num : (0 : ℝ) < 1/2) hDen
+      have := pow_le_pow_left₀ (inv_nonneg.mpr hDenPos.le) h 3
+      norm_num at this
+      simpa only [inv_pow] using this
+    change blockKernel (endpointBlock e) 2 e u ≤ C*(1+u^2)⁻¹
+    rw [endpoint_block_kernel he hu]
+    calc
+      _ ≤ (1+u^2)⁻¹*(e⁻¹)^2*8 := mul_le_mul (mul_le_mul hA hB' (by positivity)
+        (by positivity)) hC
+        (pow_nonneg (inv_nonneg.mpr hDenPos.le) 3)
+        (mul_nonneg (inv_nonneg.mpr hBase.le) (sq_nonneg _))
+      _ = _ := by unfold C; ring
+  rw [integral_const_mul, integral_Ioi_inv_one_add_sq, Real.arctan_zero, sub_zero] at hBound
+  unfold integralPart
+  have h := mul_le_mul_of_nonneg_left hBound (by positivity : 0 ≤ 4/Real.pi)
+  convert h using 1
+  unfold C
+  field_simp [Real.pi_ne_zero]
+  ring
+
+private theorem endpoint_pole_data {e : ℝ} (he : 0 < e) (x : ℝ) :
+    poleProduct (endpointBlock e) 2 x = (1-e^2)⁻¹ * (x⁻¹)^3 ∧
+      poleFactor (endpointBlock e) 2 x = 12*x⁻¹ + 2 + 4*(1-e^2)⁻¹ := by
+  have hne : (1 : ℝ) ∉ ({1-e^2} : Finset ℝ) := by
+    simp only [Finset.mem_singleton]
+    nlinarith [sq_pos_of_pos he]
+  unfold poleProduct poleFactor endpointBlock
+  rw [Finset.prod_insert hne, Finset.sum_insert hne]
+  simp only [Finset.prod_singleton, Finset.sum_singleton, inv_one, one_mul]
+  norm_num
+  ring
+
+/-- A fixed block containing depth one realizes an interior threshold below one half. -/
+theorem endpoint_block_has_early_threshold {e : ℝ} (he : 0 < e) (he' : e ≤ 1/2048) :
+    let D := fun j z =>
+      iteratedDeriv j (NymanPrescribedUpperBlock.residual ({1, 1-e^2} : Finset ℝ)) z
+    ∃ z ∈ Ioo e (1/2 : ℝ), D 2 z = 0 := by
+  dsimp only
+  let B := endpointBlock e
+  let d := iteratedDeriv 2 (NymanPrescribedUpperBlock.residual B)
+  have heHalf : e < 1/2 := he'.trans_lt (by norm_num)
+  have hB (x : ℝ) (hx : x ≤ 1/2) : ∀ b ∈ B, x < b ∧ b ≤ 1 :=
+    endpoint_block_nodes he heHalf.le hx
+  have hEven : Even (B.card + 2) := by
+    dsimp [B]
+    rw [endpoint_block_card he]
+    exact ⟨2, rfl⟩
+  have hB' : 3/4 ≤ 1-e^2 := by
+    nlinarith only [pow_le_pow_left₀ he.le heHalf.le 2]
+  have hInv : (1-e^2)⁻¹ ≤ 4/3 := by
+    have h := inv_anti₀ (by norm_num : (0 : ℝ) < 3/4) hB'
+    norm_num at h
+    exact h
+  have hInvPos : 0 < (1-e^2)⁻¹ := inv_pos.mpr (lt_of_lt_of_le (by norm_num) hB')
+  have hInvLow : 1 ≤ (1-e^2)⁻¹ := by
+    simpa only [inv_one] using inv_anti₀ (by linarith : 0 < 1-e^2) (by nlinarith : 1-e^2 ≤ 1)
+  have hneg : d (1/2) < 0 := by
+    have hpt : (1/2 : ℝ) ∈ Ioo 0 1 := ⟨by norm_num, by norm_num⟩
+    unfold d
+    rw [even_residual_derivative B 2 hpt (hB _ le_rfl) hEven,
+      (endpoint_pole_data he (1/2)).1, (endpoint_pole_data he (1/2)).2]
+    have hi := endpoint_integral_lower he heHalf.le
+    have h512 : (512 : ℝ) ≤ (4*e)⁻¹ := by
+      rw [← one_div]
+      apply (le_div_iff₀ (by positivity : (0 : ℝ) < 4*e)).2
+      linarith
+    have hR : (1-e^2)⁻¹ * ((1/2 : ℝ)⁻¹)^3 *
+        (12*(1/2 : ℝ)⁻¹ + 2 + 4*(1-e^2)⁻¹) ≤ (32/3)*(94/3) := by
+      apply mul_le_mul
+      · norm_num
+        linarith
+      · norm_num
+        linarith
+      · positivity
+      · norm_num
+    norm_num at hR ⊢
+    linarith only [hR, hi, h512]
+  have hpos : 0 < d e := by
+    have hpt : e ∈ Ioo (0 : ℝ) 1 := ⟨he, heHalf.trans (by norm_num)⟩
+    unfold d
+    rw [even_residual_derivative B 2 hpt (hB _ heHalf.le) hEven,
+      (endpoint_pole_data he e).1, (endpoint_pole_data he e).2]
+    have hi := endpoint_integral_upper he heHalf.le
+    have hE : 0 < e⁻¹ := inv_pos.mpr he
+    have hE2 : (2 : ℝ) ≤ e⁻¹ := by
+      have h := inv_anti₀ he heHalf.le
+      norm_num at h
+      exact h
+    have hlow : 10*(e⁻¹)^4 ≤ (1-e^2)⁻¹*(e⁻¹)^3*(12*e⁻¹+2+4*(1-e^2)⁻¹) := by
+      calc
+        _ = (e⁻¹)^3*(10*e⁻¹) := by ring
+        _ ≤ _ := mul_le_mul
+          (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hInvLow (by positivity : 0 ≤ (e⁻¹)^3))
+          (by linarith) (by positivity) (by positivity)
+    have hsquare : (4 : ℝ) ≤ (e⁻¹)^2 := by
+      have h := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 2) hE2 2
+      norm_num at h
+      simpa only [inv_pow] using h
+    have hUpperPole : 16*(e⁻¹)^2 < 10*(e⁻¹)^4 := by
+      calc
+        _ < 40*(e⁻¹)^2 := mul_lt_mul_of_pos_right (by norm_num) (by positivity)
+        _ ≤ _ := by
+          calc
+            _ = 10 * ((e⁻¹)^2 * 4) := by ring
+            _ ≤ 10 * ((e⁻¹)^2 * (e⁻¹)^2) := by gcongr
+            _ = _ := by ring
+    exact mul_pos (by positivity) (sub_pos.mpr (hi.trans_lt (hUpperPole.trans_le hlow)))
+  have hContinuous : ContinuousOn d (Icc e (1/2 : ℝ)) := by
+    intro x hx
+    have hpt : x ∈ Ioo (0 : ℝ) 1 :=
+      ⟨he.trans_le hx.1, hx.2.trans_lt (by norm_num)⟩
+    have hs : ContDiffAt ℝ (2 : ℕ) (NymanPrescribedUpperBlock.residual B) x :=
+      residual_smooth (fun b hb => (hB (1/2) le_rfl b hb).1) hpt hx.2
+    apply ContinuousAt.continuousWithinAt
+    unfold d
+    rw [iteratedDeriv_eq_equiv_comp]
+    exact (ContinuousMultilinearMap.piFieldEquiv ℝ (Fin 2) ℝ).symm.continuous.continuousAt.comp
+      (hs.continuousAt_iteratedFDeriv le_rfl)
+  obtain ⟨z, hz, hz0⟩ := intermediate_value_Icc' heHalf.le hContinuous ⟨hneg.le, hpos.le⟩
+  have hzl : e < z := lt_of_le_of_ne hz.1 (fun eq => hpos.ne' (eq ▸ hz0))
+  have hzu : z < 1/2 := lt_of_le_of_ne hz.2 (fun eq => hneg.ne (eq ▸ hz0))
+  exact ⟨z, ⟨hzl, hzu⟩, hz0⟩
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanEarlyThresholdSign
