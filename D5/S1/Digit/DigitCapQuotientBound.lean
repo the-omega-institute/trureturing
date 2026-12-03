@@ -21,47 +21,6 @@ namespace D5.S1.Digit.DigitCapQuotientBound
 open D5.S1.Digit.CoonsAdjacentGrowthRefutation
 open scoped BigOperators
 
-private def window (ell m : ℕ) (u : ℕ → ℕ) : ℕ :=
-  ∑ i ∈ Finset.range m, u i * ell ^ i
-
-private lemma window_succ (ell m : ℕ) (u : ℕ → ℕ) :
-    window ell (m + 1) u = u 0 + ell * window ell m (fun i => u (i + 1)) := by
-  simp only [window, Finset.sum_range_succ', pow_zero, mul_one, pow_succ,
-    Finset.mul_sum]
-  rw [add_comm]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro i _
-  ring
-
-private lemma weight_window (ell m : ℕ) (a : ℕ →₀ ℕ)
-    (h : ∀ i, m ≤ i → a i = 0) : weight ell a = window ell m a := by
-  unfold weight window
-  apply Finsupp.sum_of_support_subset
-  · intro i hi
-    simp only [Finset.mem_range]
-    by_contra hn
-    exact Finsupp.mem_support_iff.mp hi (h i (by omega))
-  · simp
-
-private lemma term_le_weight (ell : ℕ) (a : ℕ →₀ ℕ) (i : ℕ) :
-    a i * ell ^ i ≤ weight ell a := by
-  by_cases hi : a i = 0
-  · simp [hi]
-  · unfold weight Finsupp.sum
-    exact Finset.single_le_sum (f := fun j => a j * ell ^ j)
-      (fun j _ => Nat.zero_le (a j * ell ^ j)) (Finsupp.mem_support_iff.mpr hi)
-
-private lemma support_bound {ell n m : ℕ} (hell : 2 ≤ ell) (hn : n < ell ^ m)
-    (a : ℕ →₀ ℕ) (ha : weight ell a = n) : ∀ i, m ≤ i → a i = 0 := by
-  intro i hi
-  by_contra h
-  have hp : ell ^ m ≤ ell ^ i := Nat.pow_le_pow_right (by omega) hi
-  have ht := term_le_weight ell a i
-  have : 1 ≤ a i := by omega
-  rw [ha] at ht
-  nlinarith
-
 private lemma quotient_injective (ell : ℕ) (hell : 0 < ell) (m : ℕ) (u v : ℕ → ℕ)
     (hs : window ell m u = window ell m v)
     (hq : ∀ i, i < m → u i / ell = v i / ell) :

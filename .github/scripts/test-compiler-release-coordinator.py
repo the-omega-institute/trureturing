@@ -78,7 +78,108 @@ class Actions:
         return {k: receipt(self.plan, k) for k in assignment}
 
 
+class MatrixActions:
+    def __init__(self, plan, latency=1):
+        self.plan = plan
+        self.latency = latency
+        self.matrices = {}
+        self.submitted = []
+        self.receipts = {}
+        self.delays = {}
+        self.conclusions = {}
+        self.missing_jobs = set()
+        self.dispatched_at = {}
+        self.accepted = []
+        self.tick = 0
+        self.peak = 0
+
+    def title(self, batch, phase):
+        return f"{batch}/{phase}"
+
+    def dispatch_group(self, assignments):
+        assert 0 < len(assignments) <= 256
+        run = 1000 + assignments[0][0]
+        self.matrices[run] = {}
+        for batch, phase, values, receipts in assignments:
+            due = self.tick + self.delays.get(batch, self.latency)
+            self.matrices[run][batch] = (phase, values, due)
+            self.submitted.append((phase, values))
+            self.receipts[batch] = receipts
+            self.dispatched_at[batch] = self.tick
+        running = sum(due > self.tick for matrix in self.matrices.values() for _, _, due in matrix.values())
+        self.peak = max(self.peak, running)
+        return run
+
+    def run_row(self, run):
+        matrix = self.matrices[run]
+        terminal = all(self.tick >= due for _, _, due in matrix.values())
+        return dict(id=run, display_title=self.title(min(matrix), "matrix"),
+                    status="completed" if terminal else "in_progress",
+                    conclusion="success" if terminal else None)
+
+    def runs(self, *args, **options):
+        self.tick += 1
+        return [self.run_row(run) for run in self.matrices]
+
+    def json(self, endpoint):
+        return self.run_row(int(endpoint.rsplit("/", 1)[1]))
+
+    def jobs(self, run):
+        return [dict(run_id=run, name=f"compiler batch {batch}",
+                     status="completed" if self.tick >= due else "in_progress",
+                     conclusion=self.conclusions.get(batch, "success") if self.tick >= due else None)
+                for batch, (_, _, due) in self.matrices[run].items() if batch not in self.missing_jobs]
+
+    def matches(self, row, title):
+        return row["display_title"] == title
+
+    def result(self, run, batch):
+        self.accepted.append((run, batch))
+        phase, assignment, _ = self.matrices[run][batch]
+        if phase == "shards":
+            return {"lanes": assignment}
+        return {k: receipt(self.plan, k) for k in assignment}
+
+
+
 class ScheduleTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
+    def test_prepared_inputs_cross_the_first_attempt_job_boundary(self):
+        import yaml
+
+        workflows = Path(__file__).resolve().parents[1] / "workflows"
+        jobs = yaml.safe_load((workflows / "ci-compiler-release-writer.yml").read_text())["jobs"]
+        prepare = jobs["prepare"]
+        coordinate = jobs["coordinate"]
+        self.assertIn("github.run_attempt == 1", prepare["if"])
+        self.assertEqual(prepare["permissions"], {"contents": "read", "actions": "read"})
+        self.assertIn("prepare", coordinate["needs"])
+        self.assertIn("github.run_attempt > 1 && needs.prepare.result == 'skipped'", coordinate["if"])
+        uploads = {step["with"]["name"]: step["with"]["path"] for step in prepare["steps"]
+                   if step.get("uses", "").startswith("actions/upload-artifact@")}
+        downloads = [step for step in coordinate["steps"]
+                     if step.get("uses", "").startswith("actions/download-artifact@")]
+        restored = {}
+        for step in downloads:
+            self.assertEqual(step["with"]["digest-mismatch"], "error")
+            name = step["with"]["name"]
+            if name in uploads:
+                self.assertEqual(step["if"], "github.run_attempt == 1")
+                paths = uploads[name].strip().splitlines()
+                if name.startswith("compiler-resume-plan-"):
+                    self.assertEqual(paths[1:], ["${{ runner.temp }}/compiler-resume/compiler-producer/"])
+                filename = Path(paths[0]).name
+                restored[filename] = f'{step["with"]["path"]}/{filename}'
+            else:
+                self.assertEqual(name, "module-plan-${{ github.run_id }}")
+                self.assertEqual(step["if"], "github.run_attempt > 1")
+        self.assertEqual(restored, {filename: "${{ runner.temp }}/compiler-resume/" + filename
+                                    for filename in ("module-plan.json", "pending.json")})
+        retry = [step for step in coordinate["steps"]
+                 if step.get("with", {}).get("operation") == "compiler-coordinate-prepare"]
+        self.assertEqual([step["if"] for step in retry],
+                         ["github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'"])
+
     def test_dispatch_uses_prepared_receipts_and_refreshes_after_failure(self):
         plan, pending = example([[]], [[0]])
         source = "a" * 40
@@ -191,6 +292,47 @@ class ScheduleTests(unittest.TestCase):
             self.assertIn("scheduling failed", summary.read_text())
             self.assertIn("0/1 (0.0%) | recovered at start 0 | in flight 0 | waiting 1", summary.read_text())
 
+    def test_full_matrices_and_immediate_tail_can_use_all_runner_slots(self):
+        plan, pending = example([[] for _ in range(600)], [])
+        for limit, sizes in [(None, [256, 256, 88]), (500, [256, 244, 100])]:
+            with self.subTest(limit=limit), contextlib.redirect_stdout(io.StringIO()):
+                github = MatrixActions(plan)
+                github.jobs = Mock(wraps=github.jobs)
+                controller.coordinate(github, controller.Schedule(plan, pending, {}), limit, 1, 1, matrix=True)
+                self.assertEqual([len(matrix) for matrix in github.matrices.values()], sizes)
+                self.assertEqual(github.peak, limit or 600)
+                self.assertEqual(github.jobs.call_count, len(sizes))
+                self.assertEqual(len(set(github.accepted)), 600)
+
+    def test_dependents_start_while_slow_siblings_in_the_same_matrix_run(self):
+        plan, pending = example([[], [], [], [0], [2]], [])
+        github = MatrixActions(plan)
+        github.delays[2] = 5
+        with patch.object(controller.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+            controller.coordinate(github, controller.Schedule(plan, pending, {}), 3, 1, 1, matrix=True)
+        self.assertEqual([list(matrix) for matrix in github.matrices.values()], [[1, 2, 3], [4, 5]])
+        self.assertEqual(github.dispatched_at[4], 1)
+        self.assertEqual(github.dispatched_at[5], 1)
+        self.assertEqual(github.receipts[4], {key(0): receipt(plan, key(0))})
+        self.assertEqual(github.receipts[5], {key(2): receipt(plan, key(2))})
+
+    def test_missing_job_and_failed_job_retry_without_repeating_successful_or_running_siblings(self):
+        plan, pending = example([[], [], [], []], [])
+        github = MatrixActions(plan)
+        github.delays[3] = 4
+        github.conclusions[1] = "failure"
+        github.missing_jobs.add(4)
+        refresh = Mock(return_value=({}, None))
+        with patch.object(controller.time, "sleep"), contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            controller.coordinate(github, controller.Schedule(plan, pending, {}), 4, 1, 1, refresh, matrix=True)
+        self.assertEqual([list(matrix) for matrix in github.matrices.values()], [[1, 2, 3, 4], [5], [6]])
+        self.assertEqual(github.submitted[4:], [("units", [key(0)]), ("units", [key(3)])])
+        self.assertEqual(github.dispatched_at[5], 1)
+        self.assertEqual(github.dispatched_at[6], 4)
+        self.assertEqual(refresh.call_count, 2)
+        self.assertEqual(len(github.accepted), 4)
+
     def test_dispatch_hands_off_only_verified_prerequisites(self):
         plan, pending = example([[], [], [0], [2]], [[0, 2, 3]])
         first = {key(0): receipt(plan, key(0)), key(1): receipt(plan, key(1))}
@@ -260,6 +402,19 @@ class ScheduleTests(unittest.TestCase):
                     self.assertTrue(done.issuperset(plan["compiler_dag"]["units"][k]["deps"]))
                     done.add(k)
         self.assertEqual(done, set(pending["units"]))
+
+    def test_serial_prefix_larger_plan_preserves_batch_cap_and_shard_boundary(self):
+        deps = [[], [0], [0], [1, 2], [3], [3], [4, 5]] + [[6] for _ in range(10)]
+        for cap, lanes in [(5, []), (8, [[3]])]:
+            with self.subTest(cap=cap, lanes=lanes):
+                plan, pending = example(deps, lanes)
+                schedule = controller.Schedule(plan, pending, {})
+                phase, prefix = schedule.take(cap, 1)
+                self.assertEqual((phase, prefix), ("units", [key(i) for i in range(4)]))
+                schedule.accept(phase, prefix, {k: receipt(plan, k) for k in prefix})
+                if lanes:
+                    self.assertEqual(schedule.take(cap, 1), ("shards", [0]))
+                self.assertEqual(schedule.take(cap, 1), ("units", [key(i) for i in (4, 5, 6)]))
 
     def test_narrow_tail_waits_for_active_units_and_keeps_parallel_batches(self):
         deps = [[], [0], [0], [1, 2]] + [[3] for _ in range(6)] + [[i] for i in range(4, 10)]
@@ -677,6 +832,93 @@ class ApiTests(unittest.TestCase):
                 self.assertRaises(controller.DispatchRejected):
             self.github.dispatch(1, "units", [key(1)], {})
         self.github.runs.assert_not_called()
+
+    def test_truncated_dispatch_rejection_uses_response_headers(self):
+        for status, limited in ((403, False), (422, False), (403, True), (429, True)):
+            with self.subTest(status=status, limited=limited):
+                retry = "Retry-After: 17\r\n" if limited else ""
+                headers = f"HTTP/2.0 {status}\r\n{retry}X-GitHub-Request-Id: A:B\r\n\r\n"
+                response = subprocess.CompletedProcess([], 1, headers.encode(), b"unexpected end of JSON input")
+                accepted = subprocess.CompletedProcess([], 0, b'HTTP/2.0 200 OK\r\n\r\n{"id":91}', b'')
+                with (patch.object(controller.subprocess, "run", side_effect=[response, accepted]) as run,
+                      patch.object(controller.time, "sleep") as sleep,
+                      patch.object(self.github, "runs") as observe,
+                      contextlib.redirect_stderr(io.StringIO()) as log):
+                    if limited:
+                        self.assertEqual(self.github.dispatch(1, "units", [key(1)], {}), 91)
+                        sleep.assert_any_call(17)
+                        self.assertEqual(run.call_args_list[0], run.call_args_list[1])
+                        self.assertIn("Retry-After: 17", log.getvalue())
+                        self.assertIn("A:B", log.getvalue())
+                    else:
+                        with self.assertRaisesRegex(controller.DispatchRejected, f"HTTP {status}.*A:B"):
+                            self.github.dispatch(1, "units", [key(1)], {})
+                        run.assert_called_once()
+                    observe.assert_not_called()
+
+    def test_large_matrix_uploads_one_deduplicated_manifest_by_digest(self):
+        opaque = base64.b64encode(random.Random(1).randbytes(70_000)).decode()
+        rows = {key(1): {"physical": [opaque]}}
+        assignments = [(batch, "shards", [batch], rows) for batch in range(1, 257)]
+        def save(command, **options):
+            data = Path(command[-1]).read_bytes()
+            manifest = json.loads(data)
+            self.assertEqual(len(manifest["batches"]), 256)
+            self.assertEqual(manifest["receipts"], rows)
+            self.assertEqual(data.count(opaque.encode()), 1)
+            for batch, phase, values, _ in assignments:
+                self.assertEqual(manifest["batches"][str(batch)],
+                                 dict(phase=phase, assignment=values, receipts=[key(1)]))
+            self.assertEqual(hashlib.sha256(data).hexdigest(), command[-2])
+            self.assertEqual(command[-3], "compiler-receipts-put")
+        self.github.json = Mock(return_value={"id": 91})
+        with patch.object(controller.subprocess, "run", side_effect=save) as upload:
+            self.assertEqual(self.github.dispatch_group(assignments), 91)
+        upload.assert_called_once()
+        self.github.json.assert_called_once()
+        payload = self.github.json.call_args.kwargs["payload"]
+        self.assertEqual(json.loads(payload["inputs"]["assignment"]),
+                         [{"batch": n, "phase": "shards"} for n in range(1, 257)])
+        self.assertEqual(payload["inputs"]["bundle"], "sha256:" + upload.call_args.args[0][-2])
+        self.assertLessEqual(len(json.dumps(payload).encode()), controller.DISPATCH_INPUT_LIMIT)
+
+    def test_matrix_rejects_duplicate_batches_and_conflicting_receipts_before_dispatch(self):
+        first = (1, "units", [key(1)], {key(0): {"bytes": 1}})
+        self.github.json = Mock()
+        for invalid in ([], [first] * 257, [first, first], [first, (2, "shards", [0], {key(0): {"bytes": 2}})]):
+            with self.subTest(size=len(invalid)), self.assertRaises(ValueError):
+                self.github.dispatch_group(invalid)
+        self.github.json.assert_not_called()
+
+    def test_inlines_exactly_fitting_matrix_or_uses_one_shared_cache_entry(self):
+        plan, _ = example([[]], [])
+        receipts = {key(0): receipt(plan, key(0))}
+        group = [(8, "units", [key(1)], receipts), (9, "shards", [0], {})]
+        self.github.json = Mock(return_value={"id": 91})
+        with patch.object(controller.time, "sleep"):
+            self.github.dispatch_group(group)
+        payload = self.github.json.call_args.kwargs["payload"]
+        inputs = payload["inputs"]
+        self.assertEqual(inputs["batch"], "8")
+        self.assertEqual(json.loads(inputs["assignment"]), [
+            {"batch": 8, "phase": "units"}, {"batch": 9, "phase": "shards"}])
+        self.assertEqual(inputs["source"], self.github.source)
+        decoded = json.loads(gzip.decompress(base64.b64decode(inputs["bundle"])))
+        self.assertEqual(decoded, dict(receipts=receipts, batches={
+            "8": dict(phase="units", assignment=[key(1)], receipts=[key(0)]),
+            "9": dict(phase="shards", assignment=[0], receipts=[])}))
+        size = len(json.dumps(payload).encode())
+        with (patch.object(controller.time, "sleep"), patch.object(controller.subprocess, "run") as upload,
+              patch.object(controller, "DISPATCH_INPUT_LIMIT", size)):
+            self.github.dispatch_group(group)
+            upload.assert_not_called()
+            self.assertEqual(self.github.json.call_args.kwargs["payload"], payload)
+        with (patch.object(controller.time, "sleep"), patch.object(controller.subprocess, "run") as upload,
+              patch.object(controller, "DISPATCH_INPUT_LIMIT", size - 1)):
+            self.github.dispatch_group(group)
+            upload.assert_called_once()
+            self.assertEqual(self.github.json.call_args.kwargs["payload"]["inputs"]["bundle"],
+                             "sha256:" + upload.call_args.args[0][-2])
 
     def test_dispatch_encodes_receipts_and_preserves_large_assignment_fallback(self):
         plan, _ = example([[]], [])

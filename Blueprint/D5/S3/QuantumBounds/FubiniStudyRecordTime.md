@@ -24,6 +24,10 @@ In finite complex dimension, differentiating the actual rank-one map P(t)=rankOn
 
 This amplitude calculation does not supply the original real algebra's complex Hilbert structure H_J, J=L_e, or the identification of rankOne with (I-L_e R_n)/2 on its oriented unit sphere. The sphere differential, the tensor on all tangent pairs with its quarter metric and oriented area normalization, the Berry connection i inner(psi,dpsi), its curvature -2 Im Q, and the phase -Omega/2 modulo 2 pi for every smooth or piecewise smooth closed loop require their own proofs, including patchwise Stokes, transition winding and the 4 pi ambiguity of solid angle.
 
+A circle representation supplies a separate observation of a ray by Haar projection onto invariant vectors. Its weight is the probability of the zero generator eigenvalue. The Fubini–Study orbit speed is determined by generator variance. A disconnected ray stabilizer can act by a phase and force the invariant projection to vanish.
+
+The Corichi Library entry gives explicit limits on inferring this weight from local overlap data. A centered binomial modulation keeps every fixed cumulant to all algebraic orders and changes the claimed relative error. A tilted binomial with Gaussian overlap localization gives a nonzero cubic correction away from the zero moment surface.
+
 ## Application: autonomous Hamiltonian displacement
 
 The following is a classical application of the pinned operator and calculus library. The frozen triangle statement is geometric; the record-time and record-count statements additionally assume endpoint displacement bounds. None proves Hamiltonian dynamics. The Mandelstam–Tamm estimate below is an application, separate from those frozen statements.

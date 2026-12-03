@@ -16,7 +16,8 @@ import portable
 
 
 GUARDED_WALL = "D5.S0.Computability.GuardedWall"
-MATHLIB_ONLY = "D5.S0.Automata.FernauRystsovIntermediateReset"
+PURE_MATHLIB = "D5.S0.Automata.FernauRystsovIntermediateReset"
+MATHLIB_ONLY = "D5.S3.FiniteGroups.HeapDiscrepancy.WeightedDigitHeap"
 OFFICIAL = "D5.S0.Computability.KernelComponentPayload"
 PRIVATE_INDUCTIVE = "D5.S0.Computability.ConditionalComplexityFloor"
 TETRAHEDRON = "D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron"
@@ -55,7 +56,7 @@ class FrozenMeasurement(unittest.TestCase):
     def test_compiled_pair(self):
         inspector = portable.ROOT / ".lake/build/lean-inspector/producer/bin/reportInspector"
         self.assertTrue(inspector.is_file(), "prepare reportInspector before running this test")
-        names = [OFFICIAL, GUARDED_WALL, TETRAHEDRON, PRIVATE_INDUCTIVE, MATHLIB_ONLY]
+        names = [OFFICIAL, GUARDED_WALL, TETRAHEDRON, PRIVATE_INDUCTIVE, PURE_MATHLIB, MATHLIB_ONLY]
         subprocess.run(["lake", "build", *("+" + name for name in names)],
                        cwd=portable.ROOT, check=True)
         with tempfile.TemporaryDirectory(prefix="omega-frozen-test-") as temporary:
@@ -66,12 +67,18 @@ class FrozenMeasurement(unittest.TestCase):
                            cwd=portable.ROOT, check=True)
             portable.frozen_measurement(request, official, inspector, result)
             published = result.read_bytes()
-            ordinary, guarded_wall, tetrahedron, private_inductive, mathlib_only = json.loads(published)
+            ordinary, guarded_wall, tetrahedron, private_inductive, pure_mathlib, mathlib_only = json.loads(published)
+            self.assertFalse(pure_mathlib["strictEligible"])
+            self.assertNotIn("mathlibOnly", pure_mathlib)
+            self.assertTrue(any("Threshold" in row["nameKey"] and "Mathlib" in row["libraries"]
+                                for row in pure_mathlib["declarations"] if row["includeInStatement"]))
             self.assertFalse(mathlib_only["strictEligible"])
             self.assertEqual(mathlib_only["mathlibOnly"], [MATHLIB_ONLY])
-            self.assertTrue(any("Threshold" in row["nameKey"] and "Mathlib" in row["libraries"]
+            self.assertTrue(any(row["nameKey"].endswith(",11:switchValue)")
+                                and {"Mathlib", "OmegaMath"}.issubset(row["libraries"])
                                 for row in mathlib_only["declarations"] if row["includeInStatement"]))
-            self.assertTrue(all("strict_omega" not in row for row in mathlib_only["declarations"]))
+            for module in (pure_mathlib, mathlib_only):
+                self.assertTrue(all("strict_omega" not in row for row in module["declarations"]))
             self.assertFalse(ordinary["strictEligible"])
             self.assertNotIn("mathlibOnly", ordinary)
             self.assertTrue(guarded_wall["strictEligible"])

@@ -20,7 +20,7 @@ variable {d : ℕ}
 def overlap (a b : ℤ) (v : Vec d) (w : List (Step d)) : ℤ :=
   (paths a b v w).1 ⬝ᵥ (paths a b v w).2
 
-private theorem control_pairing (g : Step d) (x y : Vec d) :
+theorem control_pairing (g : Step d) (x y : Vec d) :
     (g.control *ᵥ x) ⬝ᵥ (g.control *ᵥ y) = (2:ℤ)^g.shift * (x ⬝ᵥ y) := by
   rw [← dotProduct_transpose_mulVec, mulVec_mulVec, g.gram, smul_mulVec, one_mulVec,
     dotProduct_smul, smul_eq_mul, dotProduct_comm y x]
@@ -73,12 +73,13 @@ def rankOneGate (z : ℤ) (h : Vec d) : Step d where
 private theorem rank_one_overlap (a b z : ℤ) (u h : Vec d) (dot : h ⬝ᵥ u = 1) :
     overlap a b u [rankOneGate z h] = a^2*(u ⬝ᵥ u) + b^2*z := by
   have image : (rankOneGate z h).turn *ᵥ u = z • h := by
-    funext i
-    change (∑ j, z*h i*h j*u j) = z*h i
-    simp_rw [mul_assoc (z*h i)]
-    rw [← Finset.mul_sum]
-    change z*h i*(h ⬝ᵥ u) = _
-    rw [dot, mul_one]
+    have eq : (rankOneGate z h).turn = z • vecMulVec h h := by
+      ext i j
+      change z*h i*h j=z*(h i*h j)
+      ring
+    rw [eq]
+    rw [smul_mulVec, vecMulVec_mulVec,dot]
+    simp
   change ((1:Mat d) *ᵥ u) ⬝ᵥ
     (a^2 • ((1:Mat d) *ᵥ u) + b^2 • ((rankOneGate z h).turn *ᵥ ((1:Mat d) *ᵥ u))) = _
   rw [one_mulVec, image, dotProduct_add, dotProduct_smul, dotProduct_smul, dotProduct_smul,

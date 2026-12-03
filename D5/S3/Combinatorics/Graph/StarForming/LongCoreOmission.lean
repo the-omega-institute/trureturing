@@ -68,29 +68,6 @@ def omitted (S : Finset (Fin 20)) (f : Bool) : ℕ :=
   (if iota f 14∉S ∧ iota f 15∉S then 1 else 0)+
   (if iota f 16∉S ∧ iota f 17∉S then 1 else 0)
 
-private theorem pair_score (S : Finset (Fin 20)) (f : Bool) (a b : Fin 20) :
-    bit S f a+bit S f b+(if iota f a∉S ∧ iota f b∉S then 1 else 0)=1+full S f a b := by
-  by_cases ha : iota f a∈S <;> by_cases hb : iota f b∈S <;> simp [bit,full,ha,hb]
-
-set_option maxHeartbeats 1600000 in
-set_option maxRecDepth 8192 in
-private theorem score (S : Finset (Fin 20)) (f : Bool) :
-    S.card+omitted S f=3+(cell S f 0).weight+(cell S f 1).weight+
-      (cell S f 2).weight+bit S f 18+bit S f 19 := by
-  have hcard : S.card=∑ v : Fin 20, bit S false v := by simp [bit,iota]
-  norm_num only [Fin.sum_univ_succ,Fin.sum_univ_zero,Nat.add_zero] at hcard
-  change S.card=bit S false 0+(bit S false 1+(bit S false 2+(bit S false 3+(bit S false 4+(bit S false 5+(bit S false 6+(bit S false 7+(bit S false 8+(bit S false 9+(bit S false 10+(bit S false 11+(bit S false 12+(bit S false 13+(bit S false 14+(bit S false 15+(bit S false 16+(bit S false 17+(bit S false 18+(bit S false 19))))))))))))))))))) at hcard
-  have h0 := pair_score S f 12 13
-  have h1 := pair_score S f 14 15
-  have h2 := pair_score S f 16 17
-  have href (v : Fin 20) : bit S true v=bit S false (reflection v) := rfl
-  cases f <;>
-    simp [cell,Cell.weight,omitted,iota,reflection,href] at h0 h1 h2 ⊢ <;>
-    omega
-
-private theorem omitted_reflection (S : Finset (Fin 20)) : omitted S true=omitted S false := by
-  simp [omitted,iota,reflection,and_comm] <;> omega
-
 private theorem valid (S : Finset (Fin 20)) (hS : IsKIndependent graph 2 S) (f : Bool)
     (j : Fin 3) : Valid (cell S f j) (bit S f 18) (bit S f 19) := by
   fin_cases j
@@ -163,12 +140,14 @@ private theorem oriented_cap (S : Finset (Fin 20)) (hS : IsKIndependent graph 2 
   have hb := across S hS f 1
   have hu0 := bit_bound S f 18
   have hu1 := bit_bound S f 19
+  have hs : S.card + omitted S f =
+      3 + (cell S f 0).weight + (cell S f 1).weight + (cell S f 2).weight +
+        bit S f 18 + bit S f 19 := ClosedCore.score S f
   have hcases : (bit S f 18=0 ∧ bit S f 19=0) ∨
       (bit S f 18=1 ∧ bit S f 19=0) ∨ (bit S f 18=1 ∧ bit S f 19=1) := by omega
   rcases hcases with ⟨he,ho⟩ | ⟨he,ho⟩ | ⟨he,ho⟩
   · rw [he,ho] at h0 h1 h2
     have h := ClosedHighCycle.zero_hub_score _ _ _ h0 h1 h2
-    have hs := score S f
     rw [he,ho] at hs
     exact ⟨by omega,by omega⟩
   · rw [he,ho] at h0 h1 h2
@@ -177,12 +156,10 @@ private theorem oriented_cap (S : Finset (Fin 20)) (hS : IsKIndependent graph 2 
       dsimp [cell]
       omega
     have h := one_hub_block _ _ _ h0 h1 h2 ha hb hhub
-    have hs := score S f
     rw [he,ho] at hs
     exact ⟨by omega,by omega⟩
   · rw [he,ho] at h0 h1 h2
     have h := two_hub_block _ _ _ h0 h1 h2 ha hb
-    have hs := score S f
     rw [he,ho] at hs
     refine ⟨by omega,?_⟩
     intro ht
@@ -205,7 +182,8 @@ theorem local_bound (S : Finset (Fin 20)) (hS : IsKIndependent graph 2 S) :
   · have he : bit S true 19≤bit S true 18 := by
       simpa [bit,iota,reflection] using (Nat.le_of_lt (Nat.lt_of_not_ge h))
     have hh := oriented_cap S hS true he
-    rw [omitted_reflection] at hh
+    have heq : omitted S true = omitted S false := ClosedCore.omitted_reflection S
+    rw [heq] at hh
     refine ⟨hh.1,?_⟩
     intro ht
     have hp := hh.2 ht

@@ -58,8 +58,8 @@ kernel-checked.
   most 3(n + 2)²/8 vertices; Problem 29 holds with ε_n = 4/n.
 - Not formalized: by the paper's remark after Problem 29, the affirmative answer settles the odd
   independence density of the infinite square grid at the paper's lower bound 3/8.
-- Open: the higher-dimensional analogue, Conjecture 28 of the paper (density 1/3 in the limit of
-  dimension d).
+- The higher-dimensional Conjecture 28 is refuted by the limit 1/2.
+  [Conjecture 28 dossier](caro-petrusevski-skrekovski-tuza-grid-conjecture-28.md)
 
 ## ASSUMED-UNVERIFIED
 

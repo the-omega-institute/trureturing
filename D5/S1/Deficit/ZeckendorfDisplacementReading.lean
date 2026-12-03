@@ -66,7 +66,7 @@ private theorem sum_powers_le_sub_head {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
             omega
           linarith
 
-private theorem sum_powers_lt {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
+theorem sum_powers_lt {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1)
     (hr : r ^ 2 + r = 1) {d : ℕ} {l : List ℕ}
     (hgap : l.Pairwise fun x y => y + 2 ≤ x)
     (hmin : ∀ k ∈ l, d + 1 ≤ k) :

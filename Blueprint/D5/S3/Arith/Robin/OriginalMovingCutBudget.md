@@ -42,7 +42,7 @@ For 256<=ell<R and t in [ell,R], sum the actual signed-row magnitudes over every
 
 Applying the source-specific row estimate and |mu(d)|<=1, then b(t)<=t^(-3/10), gives the complete bound sum_d |mu(d)|*|latticeRowRemainder(ell,R,t,d)| <= 6*t^(-99/500)*log(2t). The original divisor rows remain available with their signed Mobius factors for later aggregation; absolute values pay only this pointwise budget.
 
-The complete crossing budget supplies the aggregate estimate below on any measurable complete S. The paired baseline inequality, early-error decay, cofinal witnesses and full signed Robin/RH conclusion remain separate obligations.
+The complete crossing budget supplies the aggregate estimate below on any measurable complete S. A derivation of the signed Robin inequality along this route would still require the paired baseline inequality, early-error decay and cofinal witnesses.
 
 ## References
 

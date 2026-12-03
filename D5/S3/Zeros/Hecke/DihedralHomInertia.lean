@@ -112,7 +112,7 @@ private theorem entries_intertwine
   exact matrix_entries_intertwine χ ψ g (LinearMap.toMatrix' X)
 
 /-- Frobenius acts on actual inertia invariants when it normalizes the inertia image. -/
-def inertiaFrobenius {G H W : Type*} [Group G] [Group H]
+@[expose] def inertiaFrobenius {G H W : Type*} [Group G] [Group H]
     [AddCommGroup W] [Module k W] (ρ : Representation k H W)
     (π : G →* H) (I : Subgroup G) (φ : G)
     (hφ : π φ ∈ Subgroup.normalizer (I.map π : Set H)) :

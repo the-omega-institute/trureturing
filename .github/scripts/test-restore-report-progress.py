@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -77,6 +78,55 @@ class ReportProgressTests(unittest.TestCase):
             scope_roots.add("Demo.Utility")
         self.scoped_roots.append(scope_roots)
         return self.modules, self.targets
+
+    def test_pr_uses_protected_root_without_ancestor_queries(self):
+        import report_cache_facts as policy
+        import report_progress_units as unit_cache
+
+        names = {"Demo.Root", "Demo.Dependency", "Demo.Changed", "Demo.Utility"}
+        for n in names:
+            self.targets[n]["report_inputs"] = [n]
+        self.targets["Demo.Dependency"]["deps"] = ["Demo.Utility"]
+        keys, parents = policy.fact_inputs(self.targets, root=self.root)
+        unit = {"id": "f" * 64, "members": sorted(names), "facts": keys}
+        digest_rows = {n: {"origin": {"report_sha256": self.targets[n]["key"]}} for n in names}
+        facts = Mock()
+        facts.read.side_effect = lambda build, name, key: {"facts": digest_rows}
+        facts.named_materials.return_value = {}
+        reads = []
+        def install(root, bridge, units, modules, wanted, **options):
+            self.assertTrue(options["trusted_report_cache"])
+            reads.append(set(wanted))
+            return set(wanted)
+        result = {}
+        manifest = self.root / "facts.json"
+        with (patch.object(unit_cache, "discover_units", return_value=({"unit": unit}, names)),
+              patch.object(unit_cache, "restore_units", side_effect=install),
+              patch.object(reader.lean_module_shards, "inspector_publication", return_value=facts),
+              patch.object(reader, "restore_actions", side_effect=AssertionError("ancestor lookup"))):
+            reader.restore_pr_reports(self.root, "bridge", self.mathlib, self.modules, self.targets, {"Demo.Root"},
+                                      names, set(), manifest, result)
+        self.assertEqual(reads, [{"Demo.Root"}])
+        self.assertEqual((result["fact_hits"], result["fact_covered"], result["missed"]), (1, 4, 0))
+        self.assertEqual(json.loads(manifest.read_text())["keys"], {"Demo.Root": keys["Demo.Root"]})
+        changed = {n: dict(v) for n, v in self.targets.items()}
+        changed["Demo.Utility"]["key"] = digest(b"changed utility")
+        new, _ = policy.fact_inputs(changed, root=self.root)
+        self.assertNotEqual(keys["Demo.Root"], new["Demo.Root"])
+        self.assertEqual(keys["Demo.Changed"], new["Demo.Changed"])
+
+    def test_frontier_cold_shared_utility_and_mixed_hits(self):
+        from report_cache_facts import restore_frontiers
+        parents = {"A": {"B", "C"}, "B": {"X"}, "C": {"X"}, "X": set(), "U": set()}
+        for warm, expected in (({}, [{"A"}, {"B", "C"}, {"X"}, {"U"}]),
+                               ({"B": {"B", "X"}}, [{"A"}, {"B", "C"}, {"U"}])):
+            calls = []
+            def lookup(layer):
+                calls.append(set(layer))
+                return {n: warm[n] for n in layer if n in warm}
+            visited, covered = restore_frontiers({"A"}, set(parents), parents, lookup)
+            self.assertEqual(calls, expected)
+            self.assertEqual(visited | covered, set(parents))
 
     def gh(self, deadline, *args):
         self.assertGreater(deadline, 0)
@@ -230,6 +280,176 @@ class ReportProgressTests(unittest.TestCase):
         (judge / (name + ".json.classification.json")).write_text(json.dumps(proof))
         return proof
 
+    def test_unit_write_catalog_and_standard_consumer_read_back(self):
+        import report_progress_units as units
+        names = {"Demo.Unrelated", "Demo.Local"}
+        for name in names:
+            self.write_report(self.producer, name)
+        key = digest(b"compiler unit")
+        row = units.unit_row(key, [digest(b"compiler input"), digest(b"compiler archive"), 123],
+                             self.mathlib, self.targets, names)
+        plan = {key: row}
+        fallback = "Demo.Changed"
+        tag, asset = self.stage_group("singleton", [fallback])
+        facet_key = self.targets[fallback]["key"]
+        cache, operations = {facet_key: self.payloads[tag, asset]}, []
+        def bridge(command, **options):
+            if command[0] == "lean":
+                return self.read_lake_hashes(command, **options)
+            _, _, operation, request, output = command
+            operations.append(operation)
+            inputs = json.loads(Path(request).read_text())
+            if operation.startswith("put-"):
+                entry, = inputs
+                data = Path(entry["path"]).read_bytes()
+                self.assertEqual((digest(data), len(data)), (entry["sha256"], entry["bytes"]))
+                cache[entry["id"]] = data
+                Path(output).write_text(json.dumps([entry["id"]]))
+                return
+            hits = {}
+            for identity in inputs:
+                if identity in cache:
+                    data = cache[identity]
+                    (Path(output) / (identity + ".tar.gz")).write_bytes(data)
+                    hits[identity] = dict(bytes=len(data), sha256=digest(data), source=self.source)
+            (Path(output) / "hits.json").write_text(json.dumps(hits))
+            if operation == "get":
+                # Only completed, hashed blobs enter hits.json before an interrupted read.
+                (Path(output) / "unfinished").write_bytes(b"partial retry")
+                raise subprocess.CalledProcessError(-6, command)
+        with (patch.dict(os.environ, LEAN_REPORT_CACHE_BRIDGE="bridge.mjs"),
+              patch.object(subprocess, "run", side_effect=bridge)):
+            self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan,
+                                              {"Demo.Local"}), set())
+            self.assertEqual(operations, [])
+            self.assertEqual(units.save_units(self.producer, "bridge", self.source, self.modules, plan, names), {key})
+            self.assertTrue(units.publish_catalog(self.producer, "bridge", self.source, self.mathlib, plan, self.targets,
+                                                  present={row["id"]}, fact_keys={}, planned=plan))
+            self.assertEqual(operations, ["put-unit", "get-catalog-base", "put-catalog"])
+            with redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()):
+                result = reader.restore(self.root, sorted(names | {fallback}), actions_only=True)
+            self.assertEqual(set(result["actions_cache_module_names"]), names | {fallback})
+            self.assertEqual(operations[3:], ["get-catalog", "get-unit", "get"])
+            catalog_key = units.digest([units.CATALOG_SCHEMA, self.mathlib])
+            byte_prefix = "Report cache verified bytes "
+            catalog_prefix = "Report selected protected catalog "
+            logs = out.getvalue().splitlines()
+            totals = [json.loads(line.removeprefix(byte_prefix)) for line in logs if line.startswith(byte_prefix)]
+            self.assertEqual(totals, [dict(family=family, blobs=1, bytes=len(cache[identity]))
+                                      for family, identity in [("catalog", catalog_key), ("unit", row["id"]),
+                                                               ("legacy-facet", facet_key)]])
+            selected = [json.loads(line.removeprefix(catalog_prefix)) for line in logs if line.startswith(catalog_prefix)]
+            self.assertEqual(selected, [dict(source=self.source, key_sha256=catalog_key,
+                                             content_sha256=digest(cache[catalog_key]))])
+            self.assertEqual(self.requests, [])
+            self.assert_present(names | {fallback})
+            changed = {**self.targets, "Demo.Local": {"key": digest(b"changed")}}
+            selected, _ = units.discover_units(self.root, "bridge", self.mathlib, {"Demo.Unrelated"}, changed)
+            self.assertEqual(selected, {})
+            del cache[row["id"]]
+            self.assertEqual(units.restore_units(self.root, "bridge", plan, self.modules, names), set())
+
+    def test_sparse_succeeding_catalog_preserves_only_compatible_live_units_for_prs(self):
+        import report_progress_units as units
+        names = ["Demo.Root", "Demo.Local", "Demo.Utility", "Demo.Unrelated", "Demo.Dependency"]
+        root, local, utility, unrelated, dependency = names
+        for n in names:
+            self.targets[n]["report_inputs"] = [n]
+        def unit(label, members, facts=None):
+            key = digest(label.encode())
+            return key, units.unit_row(key, [key, digest(b"compiler receipt"), 42],
+                                       self.mathlib, self.targets, members, facts=facts)
+        fact = digest(b"facts")
+        older = dict([unit("overlap", [root, local], {root: fact}), unit("absent", [utility]),
+                      unit("changed sibling", [dependency, unrelated])])
+        fresh = dict([unit("new root", [root])])
+        present = {row["id"] for row in [*older.values(), *fresh.values()]}
+        original = units.merge_catalog(self.base, self.mathlib, older, self.targets, None, present, {}, older)
+        changed = {**self.targets, unrelated: {"key": digest(b"new input")}}
+        present.remove(older[digest(b"absent")]["id"])
+        def publish(current, previous, facts):
+            return units.merge_catalog(self.source, self.mathlib, current, changed, previous, present, facts, fresh)
+        carried = publish(fresh, original, {root: fact})
+        overlap = {digest(b"overlap"): older[digest(b"overlap")]}
+        self.assertEqual(carried["units"], fresh)
+        self.assertEqual(carried["inherited"], [[self.base, overlap]])
+        self.assertEqual(set(carried["keys"]), {root, local})
+        self.assertEqual(publish(fresh, carried, {root: fact}), carried)
+        with patch.object(units, "read_catalog", return_value=carried) as read:
+            all_rows, matched = units.discover_units(self.root, "bridge", self.mathlib, set(names), changed)
+            self.assertEqual(all_rows, fresh | overlap)
+            self.assertEqual(matched, {root, local})
+            self.assertEqual(units.discover_units(self.root, "bridge", self.mathlib, set(names), changed,
+                                                  source=self.source), (fresh, {root}))
+            self.assertEqual(read.call_count, 2)
+            # A pinned plan can still restore its exact native unit from older protected bytes.
+            pinned, matched = units.discover_units(self.root, "bridge", self.mathlib, {root, local}, changed,
+                                                   source=self.source)
+            latest = fresh[digest(b"new root")]["id"]
+            old_blob = dict(source=self.base, sha256=digest(b"archive"), bytes=42)
+            with (patch.object(units, "read_entries", return_value={latest: old_blob}) as blobs,
+                  patch.object(reader, "install_report_archive", side_effect=lambda *args, **kw: args[3])):
+                self.assertEqual(units.restore_units(self.root, "bridge", pinned, self.modules, matched), {root})
+                self.assertEqual(blobs.call_args.args[3], [latest])
+                self.assertNotIn(local, matched)
+        fresh.update([unit("new local", [local])])
+        pending = publish(fresh, carried, {})
+        self.assertEqual(pending["inherited"], [[self.base, overlap]])
+        present.update(row["id"] for row in fresh.values())
+        self.assertIn("inherited", publish(fresh, pending, {root: fact}))
+        superseded = publish(fresh, pending, {root: digest(b"changed tools pin")})
+        self.assertNotIn("inherited", superseded)
+        # A retry with only one same-source compiler receipt keeps its other confirmed unit.
+        retry = publish({digest(b"new local"): fresh[digest(b"new local")]}, superseded, {})
+        self.assertEqual(retry, superseded)
+        # A previously native unit that leaves the same-source formal plan stays PR-only.
+        narrower = {digest(b"new local"): fresh[digest(b"new local")]}
+        replanned = units.merge_catalog(self.source, self.mathlib, narrower, changed, superseded, present, {}, narrower)
+        self.assertEqual(replanned["units"], narrower)
+        self.assertEqual(replanned["inherited"], [[self.source, {digest(b"new root"): fresh[digest(b"new root")]}]])
+
+    def test_overlapping_unit_reads_use_primary_then_only_missing_and_match_current_facts(self):
+        import report_progress_units as units
+        root, other = "Demo.Root", "Demo.Local"
+        key, older = digest(b"primary"), digest(b"older")
+        fact = digest(b"fact")
+        rows = {"primary": dict(id=key, members=[root], fingerprint=key, facts={root: digest(b"former fact")}),
+                "older": dict(id=older, members=[root, other], fingerprint=older, facts={root: fact})}
+        receipt = dict(source=self.base, sha256=digest(b"archive"), bytes=1)
+        def restore(names, available, **options):
+            requests = []
+            def fetch(_, __, op, inputs, directory, source=None):
+                requests.append(inputs)
+                return {i: receipt for i in inputs if i in available}
+            def install(_, path, row, selected, *args, **kwargs):
+                return selected
+            with (patch.object(units, "read_entries", side_effect=fetch),
+                  patch.object(reader, "install_report_archive", side_effect=install)):
+                restored = units.restore_units(self.root, "bridge", rows, self.modules, names, **options)
+            return requests, restored
+        self.assertEqual(restore({root}, {key, older}), ([[key]], {root}))
+        self.assertEqual(restore({root}, {older}), ([[key], [older]], {root}))
+        self.assertEqual(restore({root, other}, {older}), ([sorted([key, older])], {root, other}))
+        self.assertEqual(restore({root}, {key, older}, fact_keys={root: fact}), ([[older]], {root}))
+
+    def test_producer_baseline_is_read_once_and_only_acknowledged_updates_are_reused(self):
+        import report_progress_units as units
+        key = digest(b"current")
+        row = units.unit_row(key, [key, key, 1], self.mathlib, self.targets, ["Demo.Root"])
+        options = dict(present={row["id"]}, fact_keys={}, planned={key: row}, state={})
+        args = self.root, "bridge", self.source, self.mathlib, {key: row}, self.targets
+        with (patch.object(units, "read_catalog", side_effect=[OSError("unreadable"), None]) as read,
+              patch.object(units, "write_entry", side_effect=[False, True]) as put):
+            with self.assertRaises(OSError):
+                units.publish_catalog(*args, **options)
+            put.assert_not_called()
+            self.assertFalse(units.publish_catalog(*args, **options))
+            self.assertTrue(units.publish_catalog(*args, **options))
+            self.assertEqual(read.call_count, 2)
+            self.assertEqual(options["state"]["catalog"]["units"], {key: row})
+            self.assertTrue(units.publish_catalog(*args, **options))
+            self.assertEqual(put.call_count, 2)
+
     def test_direct_module_hit_uses_no_release_or_history_lookups(self):
         name = "Demo.Unrelated"
         key = self.targets[name]["key"]
@@ -241,6 +461,9 @@ class ReportProgressTests(unittest.TestCase):
             if command[0] == "lean":
                 return self.read_lake_hashes(command, **kwargs)
             _, bridge, operation, request, destination = command
+            if operation == "get-catalog":
+                (Path(destination) / "hits.json").write_text("{}")
+                return
             self.assertEqual((bridge, operation), ("bridge.mjs", "get"))
             self.assertEqual(json.loads(Path(request).read_text()), [key])
             directory = Path(destination)
@@ -529,6 +752,30 @@ class ReportProgressTests(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue()),
                          dict(requested=0, already_present=0, restored=0, missed=0, versions=[], actions_cache_restored=0, release_restored=0))
         self.assertEqual(self.requests, [])
+
+
+class ScopedReportEntryTests(unittest.TestCase):
+    def test_make_passes_protected_selection_to_fact_aware_producer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scripts = root / "tools/scripts/report"
+            scripts.mkdir(parents=True)
+            shutil.copy2(reader.ROOT / "tools/scripts/report/lean-report-scoped.sh", scripts)
+            supervisor = scripts / "report-supervisor.sh"
+            supervisor.write_text('#!/bin/bash\nprintf "%s\\n" "$STRATALINT_REPORT_FACT_SELECTION" "$@"\n')
+            supervisor.chmod(0o755)
+            selection = str(root / "selected facts.json")
+            report, logs = str(root / "output report.json"), str(root / "work logs")
+            result = subprocess.run(
+                ["make", "--no-print-directory", "-f", str(reader.ROOT / "Makefile"), "-o", "install-tools",
+                 "lean-report-scoped", "LEAN_TARGETS=Demo.Root Demo.Utility"],
+                cwd=root, env=dict(os.environ, STRATALINT_REPORT_FACT_SELECTION=selection,
+                                   LEAN_REPORT=report, STRATALINT_LEAN_REPORT_LOG_DIR=logs),
+                text=True, capture_output=True, check=True)
+            self.assertEqual(result.stdout.splitlines(), [
+                selection, "--role", "lean-producer", "--lean-slot", "--", "python3", "-B",
+                str(root / "tools/lean-inspector/scoped.py"), "produce", "--repository", str(root),
+                "--report", report, "--targets", "Demo.Root Demo.Utility", "--log-dir", logs])
 
 
 if __name__ == "__main__":
