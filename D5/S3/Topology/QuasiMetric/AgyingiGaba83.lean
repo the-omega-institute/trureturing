@@ -74,10 +74,10 @@ def DirectedConvergence : Prop :=
 
 def PreservesDirected : Prop :=
   ∀ f, Q.Nonexpansive f → ∀ S : Set X, S.Nonempty → DirectedOn (· ≤ ·) S →
-    Q.Bounded S → ∀ s, IsLUB S s → IsLUB (f '' S) (f s)
+    ∀ s, IsLUB S s → IsLUB (f '' S) (f s)
 
 def PreservesSeq : Prop :=
-  ∀ f, Q.Nonexpansive f → ∀ x : ℕ → X, Monotone x → Q.Bounded (range x) →
+  ∀ f, Q.Nonexpansive f → ∀ x : ℕ → X, Monotone x →
     ∀ s, IsLUB (range x) s → IsLUB (f '' range x) (f s)
 
 def YonedaContinuous : Prop :=
@@ -112,7 +112,17 @@ private theorem balls {J : Type w} (c : J → X) (r t : J → ℝ)
     (by rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩; exact h i j)
   exact ⟨z, fun j => hz _ ⟨j, rfl⟩⟩
 
-/-- The metric formula for bounded joins (Agyingi–Gaba, Proposition 3.1). -/
+private theorem bounded_of_interval {S : Set X} {a s : X}
+    (lower : a ∈ lowerBounds S) (upper : s ∈ upperBounds S) : Q.Bounded S := by
+  refine ⟨Q.d s a, ?_⟩
+  intro x hx y hy
+  have hxs := (Q.zero_iff x s).2 (upper hx)
+  have hay := (Q.zero_iff a y).2 (lower hy)
+  have hxy := Q.triangle x s y
+  have hsy := Q.triangle s a y
+  linarith
+
+/-- The metric formula for bounded joins (Agyingi–Gaba, Theorem 3.1). -/
 private theorem exists_lub_formula {S : Set X} (hn : S.Nonempty) (hb : Q.Bounded S) :
     ∃ s, IsLUB S s ∧ ∀ y, Q.d s y = sSup ((fun x => Q.d x y) '' S) := by
   classical
@@ -475,7 +485,7 @@ private theorem seq_of_preserves (h : Q.PreservesSeq) : Q.SeqConvergence := by
       exact mem_singleton_iff.2 (constant n)
     · rintro rfl
       exact ⟨x 0, mem_range_self 0, rfl⟩
-  have hp := h c hne x hm hb s hs
+  have hp := h c hne x hm s hs
   rw [image, hcs] at hp
   have heq := hp.unique (isLUB_singleton : IsLUB {c (x 0)} (c (x 0)))
   have hv := hform (x 0) (x 0)
@@ -495,20 +505,47 @@ private theorem directed_of_seq (h : Q.SeqConvergence) : Q.DirectedConvergence :
   exact ⟨s, hr ▸ Q.symm_lub hm hs, hs⟩
 
 private theorem preserves_of_directed (h : Q.DirectedConvergence) : Q.PreservesDirected := by
-  intro f hf S hn hd hb s hs
-  obtain ⟨t, ht, hc⟩ := h S hn hd hb
-  rw [← hs.unique ht] at hc
-  let : IsDirectedOrder S := ⟨fun i j => by
-    obtain ⟨k, hk, hik, hjk⟩ := hd i.1 i.2 j.1 j.2
+  intro f hf S hn hd s hs
+  obtain ⟨a, ha⟩ := hn
+  let T : Set X := {x ∈ S | a ≤ x}
+  have ht : T.Nonempty := ⟨a, ha, le_rfl⟩
+  have htD : DirectedOn (· ≤ ·) T := by
+    intro x hx y hy
+    obtain ⟨z, hz, hxz, hyz⟩ := hd x hx.1 y hy.1
+    exact ⟨z, ⟨hz, hx.2.trans hxz⟩, hxz, hyz⟩
+  have htB : Q.Bounded T := Q.bounded_of_interval
+    (fun _ hx => hx.2) (fun _ hx => hs.1 hx.1)
+  have cofinal (x : X) (hx : x ∈ S) : ∃ z ∈ T, x ≤ z := by
+    obtain ⟨z, hz, hxz, haz⟩ := hd x hx a ha
+    exact ⟨z, ⟨hz, haz⟩, hxz⟩
+  have htL : IsLUB T s := by
+    refine ⟨fun _ hx => hs.1 hx.1, fun b hb => hs.2 ?_⟩
+    intro x hx
+    obtain ⟨z, hz, hxz⟩ := cofinal x hx
+    exact hxz.trans (hb hz)
+  obtain ⟨t, ht', hc⟩ := h T ht htD htB
+  rw [← htL.unique ht'] at hc
+  let : IsDirectedOrder T := ⟨fun i j => by
+    obtain ⟨k, hk, hik, hjk⟩ := htD i.1 i.2 j.1 j.2
     exact ⟨⟨k, hk⟩, hik, hjk⟩⟩
-  have hm : Monotone (f ∘ (Subtype.val : S → X)) := fun _ _ hij => Q.small_mono hf hij
-  simpa only [range_comp, Subtype.range_coe] using Q.symm_lub hm (Q.symm_map hf hc)
+  have hfM := Q.small_mono hf
+  have hm : Monotone (f ∘ (Subtype.val : T → X)) := fun _ _ hij => hfM hij
+  have hi : IsLUB (f '' T) (f s) := by
+    simpa only [range_comp, Subtype.range_coe] using Q.symm_lub hm (Q.symm_map hf hc)
+  refine ⟨?_, ?_⟩
+  · rintro _ ⟨x, hx, rfl⟩
+    obtain ⟨z, hz, hxz⟩ := cofinal x hx
+    exact (hfM hxz).trans (hi.1 (mem_image_of_mem f hz))
+  · intro b hb
+    apply hi.2
+    rintro _ ⟨z, hz, rfl⟩
+    exact hb (mem_image_of_mem f hz.1)
 
 private theorem preservesSeq_of_directed (h : Q.PreservesDirected) : Q.PreservesSeq := by
-  intro f hf x hm hb s hs
+  intro f hf x hm s hs
   exact h f hf _ (range_nonempty x) (by
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
-    exact ⟨x (max i j), mem_range_self _, hm (le_max_left _ _), hm (le_max_right _ _)⟩) hb s hs
+    exact ⟨x (max i j), mem_range_self _, hm (le_max_left _ _), hm (le_max_right _ _)⟩) s hs
 
 private theorem seq_of_smyth (h : Q.BoundedSmyth.{u, v}) : Q.SeqConvergence := by
   intro x hm hb
@@ -523,7 +560,10 @@ private theorem seq_of_smyth (h : Q.BoundedSmyth.{u, v}) : Q.SeqConvergence := b
   exact ⟨a.down, fun n hn => ha (ULift.up n) hn⟩
 
 private theorem preservesSeq_of_yoneda (h : Q.BoundedYonedaContinuous.{u, v}) : Q.PreservesSeq := by
-  intro f hf x hm hb s hs
+  intro f hf x hm s hs
+  have hb : Q.Bounded (range x) := Q.bounded_of_interval (by
+    rintro _ ⟨n, rfl⟩
+    exact hm (Nat.zero_le n)) hs.1
   let y : ULift.{v} ℕ → X := x ∘ ULift.down
   have hr : range y = range x := by
     rw [show y = x ∘ ULift.down from rfl, range_comp, ULift.down_surjective.range_eq,
@@ -572,9 +612,10 @@ end Space
 
 variable {X : Type u} [PartialOrder X] (Q : Space X)
 
-/-- Agyingi–Gaba Problem 8.3. The six conditions of Theorem 6.5 extend to
-possibly unbounded spaces, and a bounded orbit from a postfixed point converges
-to the least fixed point above that point. Yoneda continuity is unrestricted. -/
+/-- Agyingi–Gaba Problem 8.3. The convergence clauses (i)–(iii) concern bounded
+sequences, nets, and sets. Clauses (iv) and (v) concern all existing ambient
+suprema, and Yoneda continuity is unrestricted. A bounded orbit from a
+postfixed point converges to the least fixed point above that point. -/
 theorem problem8_3 :
     (Q.SeqConvergence ↔ Q.BoundedSmyth.{u, v}) ∧
     (Q.SeqConvergence ↔ Q.DirectedConvergence) ∧

@@ -16,7 +16,7 @@ Agyingi and Gaba ask for the analogue of their bounded Theorem 6.5 in a possibly
 
 ## Motivation
 
-The exact transfinite stages in Problem 8.2 show that finite iteration in q-hyperconvex spaces need not reach a fixed point at the first limit stage. Problem 8.3 asks which convergence properties ensure an ambient least fixed point when the ordinary iteration has bounded orbit.
+The exact transfinite stages in Problem 8.2 show that the stage-ω supremum of the ordinary finite iterates in a q-hyperconvex space can fail to be fixed. Problem 8.3 asks which convergence properties ensure an ambient least fixed point when the ordinary iteration has bounded orbit.
 
 ## Gap
 
@@ -29,17 +29,19 @@ Let the space be a possibly unbounded q-hyperconvex T₀ quasi-metric space with
 1. Every bounded increasing sequence converges in the symmetrized metric to its ambient supremum.
 2. Every bounded left K-Cauchy net over a nonempty directed preorder converges in that metric.
 3. Every nonempty bounded directed subset, viewed as its own net, converges in that metric to its ambient supremum.
-4. Every nonexpansive self-map preserves the ambient suprema of nonempty bounded directed subsets.
-5. Every nonexpansive self-map preserves the ambient suprema of bounded increasing sequences.
+4. Every nonexpansive self-map preserves each existing ambient supremum of a nonempty directed subset.
+5. Every nonexpansive self-map preserves each existing ambient supremum of an increasing natural sequence.
 6. Every nonexpansive self-map preserves Yoneda limits of left K-Cauchy nets. Preservation restricted to bounded nets is also equivalent to these six conditions. The unrestricted form allows an unbounded initial part and is the stronger formulation of the preservation clause.
 
 Under these conditions, if a nonexpansive self-map has a postfixed point with bounded orbit, the orbit converges in the symmetrized metric to its ambient supremum. This point is the least fixed point above the start. On the directed real line with distance given by the positive part of the difference, the sequence of natural numbers witnesses failure of ordinary Smyth completeness, while bounded increasing sequences converge. [Source discussion of the real line](https://arxiv.org/html/2611.32417v2#S8.SSx1.p4)
 
 ## Route
 
-For each nonempty bounded set, the pointwise supremum of distances to a test point is finite. A compatible family of double balls forces an upper bound whose distance to each test point is at most that supremum. The triangle inequality gives equality and the least upper bound property. Another compatible family gives the copower of any point at any finite nonnegative radius, with distance to a test point given by truncated subtraction. Lean proves both constructions from q-hyperconvexity. [Propositions 3.1 and 3.3](https://arxiv.org/html/2611.32417v2#S3)
+For each nonempty bounded set, the pointwise supremum of distances to a test point is finite. A compatible family of double balls forces an upper bound whose distance to each test point is at most that supremum. The triangle inequality gives equality and the least upper bound property. Another compatible family gives the copower of any point at any finite nonnegative radius, with distance to a test point given by truncated subtraction. Lean proves both constructions from q-hyperconvexity. [Theorem 3.1](https://arxiv.org/html/2611.32417v2#S3.Thmtheorem1) · [Proposition 3.3](https://arxiv.org/html/2611.32417v2#S3.Thmtheorem3)
 
 For a bounded left K-Cauchy sequence, copowers at dyadically shrinking radii form an increasing sequence within vanishing symmetric distance of a subsequence. Its symmetric limit also attracts the full sequence. If a bounded left K-Cauchy net has reverse gaps of some fixed positive size in every tail, successively choosing points beyond its forward-Cauchy cutoffs gives a bounded left K-Cauchy sequence with persistent reverse gaps. This contradicts the sequential conclusion. The net is therefore symmetric Cauchy. Double balls at a sequence of tail cutoffs with radii tending to zero yield a symmetric limit for the net.
+
+A nonempty directed set with supremum s has a cofinal tail above any chosen member a. The tail has diameter at most d(s,a) and the same supremum. A nonexpansive self-map is monotone, so the image of the tail is cofinal in the whole image. This transfers preservation on bounded directed sets to every existing directed supremum. An increasing sequence with a supremum lies between its first term and that supremum.
 
 If an increasing sequence fails to converge to its supremum s, its distances from s have a common positive lower bound δ. The nonexpansive map taking x to the copower of s at radius min(δ,d(s,x)) fixes s and sends the sequence to a single point below and distinct from s. Thus preservation of sequence suprema forces their symmetric convergence.
 

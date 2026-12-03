@@ -59,14 +59,21 @@ internal sealed class AgyingiGaba83Document : IScribeDocumentDefinition
                         + "convergence of every bounded left K-Cauchy net over a nonempty directed preorder. DirectedConvergence "
                         + "requires every nonempty bounded directed subset to converge as its own "
                         + "net to its ambient supremum. PreservesDirected and PreservesSeq require "
-                        + "every nonexpansive self-map to preserve the indicated ambient suprema.")),
+                        + "every nonexpansive self-map to preserve each existing ambient supremum "
+                        + "of a nonempty directed subset and of an increasing natural sequence, respectively.")),
+                    Paragraph(Text(
+                        "For a nonempty directed subset with supremum s, choose a member a. "
+                        + "The cofinal tail above a lies between a and s and has diameter at most "
+                        + "the directed distance from s to a. This tail has supremum s, and its "
+                        + "nonexpansive image is cofinal in the full image by monotonicity. "
+                        + "An increasing sequence with supremum s is bounded between its first term and s.")),
                     Paragraph(Text(
                         "YonedaContinuous requires every nonexpansive self-map to preserve Yoneda "
                         + "limits of left K-Cauchy nets over nonempty directed preorders. "
                         + "BoundedYonedaContinuous imposes a boundedness hypothesis on those nets. "
                         + "The equivalent unrestricted clause applies because any left K-Cauchy net with a Yoneda "
                         + "limit has a bounded tail. The bounded-supremum and copower formulas are "
-                        + "proved from the double-ball property, following Propositions 3.1 and 3.3.")),
+                        + "proved from the double-ball property, following Theorem 3.1 and Proposition 3.3.")),
                     Paragraph(Text(
                         "In the orbit conclusion, T is a nonexpansive self-map, x is the sequence "
                         + "of iterates of T at a, O is its range, and F is the set of fixed points of "
