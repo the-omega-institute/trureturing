@@ -44,7 +44,7 @@ internal sealed class ClockMidpointMagnitudeDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("midpoint-finite-cubic-bounds"),
                 DeclarationHandle.Create(Prefix + "midpoint_tolerance_factor_bounds"),
-                H("Cubic bounds for positive radii up to one thousandth"),
+                H("Cubic bounds for normalized radii up to one thousandth"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(

@@ -105,7 +105,7 @@ abbrev cubicLimitArena : Arena where
 
 private theorem cubicLimit_rejected : ¬ cubicLimitArena.Law rejected := by
   intro h
-  simp [cubicLimitArena, rejected, realize] at h
+  simp [rejected, realize] at h
 
 def cubicLimitSource : Registration cubicLimitArena (type_of% @midpoint_tolerance_factor_cubic_limit) where
   actual := actual

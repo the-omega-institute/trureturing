@@ -10,6 +10,8 @@ module
 
 public import D5.S3.Geometry.ProbabilityTransport.ClockMidpointTolerance
 public import Mathlib.Analysis.SpecialFunctions.Arsinh
+import D5.S3.Arith.DiophantineApproximation.CountingVolume
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 /-! Rationalizing the matching-coordinate difference gives an explicit positive quotient. -/
 
@@ -41,8 +43,7 @@ private theorem rationalize_matching_difference (d t : ℝ)
   let A := cosh d * cosh z0
   let B := cosh z
   have hsum (a : ℝ) : sinh (a-h) + sinh (a+h) = 2 * sinh a * cosh h := by
-    rw [sinh_sub, sinh_add]
-    ring
+    linear_combination (norm := ring) 2 * midpoint_sinh h a
   have hmatch' : sinh (t+h) = cosh d * sinh z0 := by
     have ht := hsum (t+h)
     have hz := hsum z0
@@ -115,21 +116,24 @@ theorem midpoint_tolerance_factor_cubic_limit : Tendsto (fun d => midpointTolera
   rw [← hend]
   exact h
 
+private theorem small_exp_upper {x : ℝ} (hx : 0 ≤ x) (hsmall : x ≤ 1/10000) :
+    exp x ≤ 101/100 := by
+  have hlt : x < 1 := by linarith
+  apply (Real.exp_bound_div_one_sub_of_interval hx hlt).trans
+  exact (div_le_iff₀ (sub_pos.mpr hlt)).2 (by linarith)
+
 private theorem sinh_upper {x : ℝ} (hx : 0 ≤ x) (hsmall : x ≤ 1/100) :
     sinh x ≤ 101/100 * x := by
-  have habs : |x| ≤ 1 := by rw [abs_of_nonneg hx]; linarith
-  have he := abs_le.mp (Real.abs_exp_sub_one_sub_id_le habs)
-  have hen := abs_le.mp (Real.abs_exp_sub_one_sub_id_le (by simpa [abs_neg] using habs : |-x| ≤ 1))
-  rw [sinh_eq]
-  nlinarith only [he.2, hen.1, mul_nonneg hx (show 0 ≤ 1/100-x by linarith)]
+  have hsq : x^2/6 ≤ 1/10000 := by
+    nlinarith only [hsmall, mul_nonneg hx (show 0 ≤ 1/100-x by linarith)]
+  have hmul := mul_le_mul_of_nonneg_left (small_exp_upper (by positivity) hsq) hx
+  exact (Real.sinh_le_mul_exp_sq_div_six hx).trans (by simpa only [mul_comm] using hmul)
 
 private theorem cosh_upper {x : ℝ} (hx : 0 ≤ x) (hsmall : x ≤ 1/100) :
     cosh x ≤ 101/100 := by
-  have habs : |x| ≤ 1 := by rw [abs_of_nonneg hx]; linarith
-  have he := abs_le.mp (Real.abs_exp_sub_one_sub_id_le habs)
-  have hen := abs_le.mp (Real.abs_exp_sub_one_sub_id_le (by simpa [abs_neg] using habs : |-x| ≤ 1))
-  rw [cosh_eq]
-  nlinarith only [he.2, hen.2, mul_nonneg hx (show 0 ≤ 1/100-x by linarith), hsmall]
+  have hsq : x^2/2 ≤ 1/10000 := by
+    nlinarith only [hsmall, mul_nonneg hx (show 0 ≤ 1/100-x by linarith)]
+  exact (Real.cosh_le_exp_half_sq x).trans (small_exp_upper (by positivity) hsq)
 
 /-- Explicit bounds for the cubic scale on a small interval of positive radii. -/
 theorem midpoint_tolerance_factor_bounds {d : ℝ} (hd : 0 < d) (hsmall : d ≤ 1/1000) :
@@ -215,7 +219,7 @@ theorem midpoint_fits_iff_rationalized_tolerance {n : ℕ} (rate : Fin (n + 1) �
     simpa only [Fin.val_one, Nat.cast_one, show (2 : ℝ) + 1 = 3 by norm_num] using h
   change a u 0 0 + a u 0 1 = r 0 + r 1 at hsum
   rw [hx,hy,hrx,hry] at hsum
-  have hp : 0 < J := div_pos (Real.log_pos (by norm_num)) (Real.sqrt_pos.2 (by norm_num))
+  have hp : 0 < J := gain_positive
   have hmatch : sinh t + sinh (t+d) = cosh d * (sinh (2*d) + sinh (3*d)) := by
     apply mul_left_cancel₀ hp.ne'
     linear_combination (norm := ring) hsum

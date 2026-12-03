@@ -1,0 +1,51 @@
+# Magnitude of the first-activation midpoint tolerance
+
+## Abstract
+
+A positive quotient gives the sharp midpoint tolerance and its cubic scale.
+
+**Theorem 1.1 (Exact tolerance as a positive quotient).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midpoint_fits_iff_rationalized_tolerance`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midpoint_fits_iff_rationalized_tolerance` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Use the fixed first pair of commands and the midpoint of the two endpoint first-cell responses. Write d for the product of the positive first rate and the positive radius. The activation gap to each other cell is at least four radii. At the sum-matching offset, the shifted hyperbolic argument z satisfies sinh(z) = cosh(d) sinh(5d/2). The coordinate error is the gain times sinh(d/2) times the difference between cosh(d) cosh(5d/2) and cosh(z). The difference of the squares of the two factors is sinh(d) squared. Division by their positive sum gives the stated quotient and the exact closed fitting criterion.
+
+**Theorem 1.2 (The normalized cubic coefficient).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midpoint_tolerance_factor_cubic_limit`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midpoint_tolerance_factor_cubic_limit` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The two numerator factors normalized by d tend to one half and one, with the second factor squared. The denominator tends to two. The tolerance divided by the gain and by d cubed therefore tends to one quarter through positive d. For a fixed positive first rate, this applies along admissible positive radii tending to zero.
+
+**Theorem 1.3 (Cubic bounds for normalized radii up to one thousandth).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midpoint_tolerance_factor_bounds`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midpoint_tolerance_factor_bounds` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For positive d at most one thousandth, the hyperbolic sine factors are bounded below by their arguments and above by 101/100 times their arguments. The denominator lies between 2 and 21/10. Combining these bounds gives the explicit two-sided inequality.
+
+The original first pair has first rate 387/512 and calibration radius ten to the power minus ten. With gain log(2) over sqrt(2) the least tolerance is strictly between five and six times ten to the power minus thirty-two. This precision concerns the two exact, calibrated background-subtracted population means. Sampled readings require a verified error bound. The spectral reduction uses the critical-line location from D5.S3.Zeros.GRH.riemannHypothesis and one zero ordinate shared independently of the rate triple.
+
+## References
+
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midpoint_fits_iff_rationalized_tolerance`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midpoint_tolerance_factor_bounds`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/ClockMidpointMagnitude.midpoint_tolerance_factor_cubic_limit`
+- Dependency: [D5/S3/Arith/DiophantineApproximation/CountingVolume](../../Arith/DiophantineApproximation/CountingVolume.md)
+- Dependency: [D5/S3/Geometry/ProbabilityTransport/ClockMidpointTolerance](ClockMidpointTolerance.md)
