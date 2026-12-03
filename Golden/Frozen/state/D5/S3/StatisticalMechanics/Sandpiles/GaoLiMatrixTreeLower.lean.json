@@ -1,0 +1,1 @@
+{"statement_id":"sha256:ad0b851ce830ff614c087b491323e103c3121f38a2e99177f3149909747b01d1","declarations":[{"declaration_name_key":"ns(ns(n0,15:GaoLiStrongPath),25:det_ge_earlierAssignments)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
