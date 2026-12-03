@@ -108,7 +108,7 @@ Reindex the nonzero terms in each column by removing its initial factor of $q$. 
 Conjecture 5.95 in §5.3.2 fixes an invertible lower triangular $D$ and sets $M_{D,k}(x)=\sum_{1\le n\le x}D^{-1}(n,k)$ for $1\le k\le x$. Its exponent is
 
 $$
-\delta=\frac12\inf\bigl\{\rho>0:\ \max_{1\le k\le x}M_{D,k}(x)=O(x^{\rho+\varepsilon})\ \text{for every }\varepsilon>0\bigr\}.
+\sqrt{\delta}=\inf\bigl\{\rho>0:\ \max_{1\le k\le x}M_{D,k}(x)=O(x^{\rho+\varepsilon})\ \text{for every }\varepsilon>0\bigr\}.
 $$
 
 The conjecture predicts $\rho_C(n)\asymp n^\delta$ as $n\to\infty$, where $\rho_C(n)=\sqrt{S_n}$, for an integer-coefficient $C$ with $C(0)\ne0$ that attains the theoretical maximum of $\mathrm{Corr}(C,D)$. For the kernel here the maximum of the signed column sums is $1$ for $x\ge1$, so $\delta=0$. On the finite-score domain the conjecture’s attainment premise is absent. The unbounded polynomial witnesses also belong to the wider integer-coefficient class with $C(0)\ne0$ used in Conjecture 5.95. [§5.2, definition of $\rho_C$ and discussion after Definition 5.88](https://arxiv.org/pdf/2209.12287v1#page=98) · [§5.3.2, Conjecture 5.95, printed p. 89, PDF p. 106](https://arxiv.org/pdf/2209.12287v1#page=106).
