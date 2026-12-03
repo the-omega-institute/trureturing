@@ -49,7 +49,8 @@ internal sealed class JohnsonRaviLowResiduesMaximumDocument : IScribeDocumentDef
                 + "If x=y+81−q, the profile recurrence forces all low-loss shifts into the rank-four span. The dominant edit sign then costs at least 183+31(l−28), strictly more than q(l−q). Both cases give at least q(l−q) on the selected low-loss shifts. Each other shift adds at least q, so a maximizer with l≥28 has x=y+q for this rounding."),
             Claim("problem_7_1_eighteen_to_nineteen", "The signed published expression at residue distances eighteen and nineteen",
                 "For n≥4, 28≤s≤81, t≤3^n, r=t mod 81 and q=min(r,81−r) in {18,19}, the greatest integer count of the same ordered triples is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The correction is zero at r=q and 81−2q at r=81−q, giving the integer cast of st−q(s−q). "
-                + "Problem 7.1 assumes s<3^n/3 and writes t=81m+r with 0<r<81 on this slice. The size bounds and that inequality imply n≥4, and Euclidean division recovers the displayed remainder. The theorem includes all these published instances and also applies in dimension four, where the published inequality would require s<27. It includes s=81 in dimension five as well."))));
+                + "Problem 7.1 assumes s<3^n/3 and writes t=81m+r with 0<r<81 on this slice. The size bounds and that inequality imply n≥4, and Euclidean division recovers the displayed remainder. The theorem includes all these published instances and also applies in dimension four, where the published inequality would require s<27. It includes s=81 in dimension five as well. "
+                + "Johnson–Ravi Theorem 4.2 already gives the exact maxima in these two cases by its formula for 3^n/3≤s≤3^n (https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2)."))));
 
     private static DocumentBlock.Describe Claim(string declaration, string title, string proof) =>
         Describe.Lean(

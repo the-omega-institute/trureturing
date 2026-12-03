@@ -142,7 +142,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1
 
 *Commentary.*
 
-For n≥4, 28≤s≤81, t≤3^n, r=t mod 81 and q=min(r,81−r) in {18,19}, the greatest integer count of the same ordered triples is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The correction is zero at r=q and 81−2q at r=81−q, giving the integer cast of st−q(s−q). Problem 7.1 assumes s<3^n/3 and writes t=81m+r with 0<r<81 on this slice. The size bounds and that inequality imply n≥4, and Euclidean division recovers the displayed remainder. The theorem includes all these published instances and also applies in dimension four, where the published inequality would require s<27. It includes s=81 in dimension five as well.
+For n≥4, 28≤s≤81, t≤3^n, r=t mod 81 and q=min(r,81−r) in {18,19}, the greatest integer count of the same ordered triples is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The correction is zero at r=q and 81−2q at r=81−q, giving the integer cast of st−q(s−q). Problem 7.1 assumes s<3^n/3 and writes t=81m+r with 0<r<81 on this slice. The size bounds and that inequality imply n≥4, and Euclidean division recovers the displayed remainder. The theorem includes all these published instances and also applies in dimension four, where the published inequality would require s<27. It includes s=81 in dimension five as well. Johnson–Ravi Theorem 4.2 already gives the exact maxima in these two cases by its formula for 3^n/3≤s≤3^n (https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2).
 
 ## References
 
