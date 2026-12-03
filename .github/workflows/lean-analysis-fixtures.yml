@@ -311,6 +311,8 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the planned compiler inputs with the installed Lean toolchain
+        run: python3 -I -B ../controller/.github/fixtures/local-test-scope/replay.py compilers
       - name: Restore published compiler shards for the fixture
         continue-on-error: true
         uses: ./host/.github/actions/lean-report-cache
