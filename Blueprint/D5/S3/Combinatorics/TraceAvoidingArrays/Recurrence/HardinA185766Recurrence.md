@@ -62,7 +62,7 @@ $$\mathrm{claim} \Leftrightarrow \left(\forall n \in \mathrm{Nat},\; 19 \le n \R
 
 *Commentary.*
 
-The OEIS A185766 FORMULA field states verbatim: Empirical: a(n)=a(n-1)+54*a(n-2)+60*a(n-3)-400*a(n-4)-155*a(n-5)+924*a(n-6)-1220*a(n-7)-76*a(n-8)+1725*a(n-9)-642*a(n-10)-412*a(n-11)-88*a(n-12)+100*a(n-13)+40*a(n-14) for n>18 The indices are natural numbers and all signed arithmetic is in Int. The bound n>18 is expressed as 19 ≤ n.
+The OEIS A185766 FORMULA field states verbatim: `Empirical: a(n)=a(n-1)+54*a(n-2)+60*a(n-3)-400*a(n-4)-155*a(n-5)+924*a(n-6)-1220*a(n-7)-76*a(n-8)+1725*a(n-9)-642*a(n-10)-412*a(n-11)-88*a(n-12)+100*a(n-13)+40*a(n-14) for n>18` The indices are natural numbers and all signed arithmetic is in Int. The bound n>18 is expressed as 19 ≤ n.
 
 **Theorem 1.6 (The recurrence is proved).**
 

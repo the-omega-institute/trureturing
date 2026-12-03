@@ -27,7 +27,7 @@ internal sealed class HardinA185766RecurrenceDocument : IScribeDocumentDefinitio
                 "The count is Nat.card of the subtype of admissible arrays, cast into Int.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("claim", "The printed recurrence", "claim", Disp(Iff(Name("claim"), ClaimBody())),
-                "The OEIS A185766 FORMULA field states verbatim: Empirical: a(n)=a(n-1)+54*a(n-2)+60*a(n-3)-400*a(n-4)-155*a(n-5)+924*a(n-6)-1220*a(n-7)-76*a(n-8)+1725*a(n-9)-642*a(n-10)-412*a(n-11)-88*a(n-12)+100*a(n-13)+40*a(n-14) for n>18" +
+                "The OEIS A185766 FORMULA field states verbatim: `Empirical: a(n)=a(n-1)+54*a(n-2)+60*a(n-3)-400*a(n-4)-155*a(n-5)+924*a(n-6)-1220*a(n-7)-76*a(n-8)+1725*a(n-9)-642*a(n-10)-412*a(n-11)-88*a(n-12)+100*a(n-13)+40*a(n-14) for n>18`" +
                 " The indices are natural numbers and all signed arithmetic is in Int. The bound n>18 is expressed as 19 ≤ n.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("result", "The recurrence is proved", "result", Disp(ClaimBody()),
