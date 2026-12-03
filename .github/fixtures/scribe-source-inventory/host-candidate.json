@@ -1,0 +1,11 @@
+{
+  "base": "b575b87d05bf7941844880fd83fe87aa018ae70e",
+  "head": "3d2f630442f16abe0c7fab6b618de66bbc68dad1",
+  "version": "0.1.0-alpha.5.pr.45",
+  "files": [
+    "Meta/ReportProducers/scribe-published-inputs.json",
+    "Meta/local-gate/mise.toml",
+    "Meta/ci-unit-definition/mise.toml"
+  ],
+  "previous_pr": 39376
+}
