@@ -812,6 +812,16 @@ theorem positive_samples_identify_of_even_or_one {n : ℕ} (hn : n = 0 ∨ Odd n
     exact shifted_poly_injective hpos (depth ∘ k) hx
       (interp_coeff_odd_neg hn _ hx (fun i => depth_mem (hk i))).ne hdw hdv hreads
 
+/-- An interior singular grid furnishes an interior zero of the even derivative. -/
+theorem kernel_even_derivative_root {n : ℕ} (hn : Even n) (hnPos : 0 < n) :
+    ∃ b ∈ Ioo (0 : ℝ) 1, iteratedDeriv n kernel b = 0 := by
+  obtain ⟨x, hmono, hdom, hzero⟩ := interp_coeff_even_zero hn hnPos
+  obtain ⟨b, hb, hderiv⟩ := kernel_deriv_at_interpolant_coeff hnPos x hmono
+    (fun i => ⟨(hdom i).1, (hdom i).2.le⟩) (interp x) (interp_degree x hmono)
+    (interp_eval x hmono)
+  refine ⟨b, ⟨(hdom 0).1.trans hb.1, hb.2.trans (hdom (Fin.last n)).2⟩, ?_⟩
+  rw [hderiv, hzero, mul_zero]
+
 /-- With an odd number of possible multiplicities greater than one, some strictly positive
 sampling design of that size gives the same readings on two different nonnegative weight vectors. -/
 theorem positive_samples_collision_of_odd {n : ℕ} (hn : Even n) (hnpos : 0 < n) :

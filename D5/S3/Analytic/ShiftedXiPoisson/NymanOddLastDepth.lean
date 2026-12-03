@@ -40,7 +40,7 @@ private theorem continuous_derivative (n : ℕ) :
   exact (hSmooth.continuousOn_iteratedDerivWithin le_rfl isOpen_Ioo.uniqueDiffOn).congr
     fun _ hx => (iteratedDerivWithin_of_isOpen isOpen_Ioo hx).symm
 
-private theorem derivative_strictAnti {n : ℕ} (hn : Even n) :
+theorem derivative_strictAnti {n : ℕ} (hn : Even n) :
     StrictAntiOn (iteratedDeriv n kernel) (Ioo (0 : ℝ) 1) := by
   apply strictAntiOn_of_deriv_neg (convex_Ioo (0 : ℝ) 1) (continuous_derivative n)
   intro x hx

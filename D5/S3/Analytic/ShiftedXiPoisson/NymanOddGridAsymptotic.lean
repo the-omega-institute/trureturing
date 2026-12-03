@@ -4,9 +4,9 @@
    mirror-E: none(waiver:noncomputational-analytic-estimate)
    anchors: [mathlib/module/Mathlib.Analysis.SpecialFunctions.Gamma.Beta]
    utility: none
-   digest: Estimate the Nyman square-root branch derivatives by uniform Beta integral bounds. -/
+   digest: Determine the large-order asymptotic of the odd Nyman grid threshold. -/
 
-import D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples
+import D5.S3.Analytic.ShiftedXiPoisson.NymanOddLastDepth
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -852,5 +852,48 @@ private theorem tendsto_even_root_first_order {l : Filter ℕ} (hl : l ≤ atTop
   have h := tendsto_centered_log_odds_transfer (tendsto_natCast_atTop_atTop.mono_left hl)
     (Eventually.of_forall hb) (Eventually.of_forall (fun _ => rfl)) hlog
   simpa only [show (5 / 2 : ℝ) / 4 = 5 / 8 by norm_num] using h
+
+
+open D5.S3.Analytic.ShiftedXiPoisson.NymanOddLastDepth (derivative_strictAnti)
+open D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples (kernel_even_derivative_root)
+
+/-- The order-n derivative has a unique interior zero for every positive even n. -/
+theorem kernel_even_unique_root (n : ℕ) (hn : Even n) (hnPos : 0 < n) :
+    ∃! b : ℝ, b ∈ Ioo 0 1 ∧
+      iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel b = 0 := by
+  obtain ⟨b, hb, hzero⟩ := kernel_even_derivative_root hn hnPos
+  refine ⟨b, ⟨hb, hzero⟩, ?_⟩
+  intro c hc
+  exact (derivative_strictAnti hn).injOn hc.1 hb (hc.2.trans hzero.symm)
+
+/-- Select the interior derivative zero at positive even orders. -/
+def threshold (n : ℕ) : ℝ :=
+  if h : Even n ∧ 0 < n then (kernel_even_derivative_root h.1 h.2).choose else 1 / 2
+
+private theorem threshold_mem (n : ℕ) : threshold n ∈ Ioo 0 1 := by
+  unfold threshold
+  split
+  · rename_i h
+    exact (kernel_even_derivative_root h.1 h.2).choose_spec.1
+  · norm_num
+
+theorem threshold_derivative_eq_zero {n : ℕ} (hn : Even n) (hnPos : 0 < n) :
+    iteratedDeriv n D5.S3.Analytic.ShiftedXiPoisson.PositiveMultiplicitySamples.kernel
+      (threshold n) = 0 := by
+  unfold threshold
+  rw [dif_pos ⟨hn, hnPos⟩]
+  exact (kernel_even_derivative_root hn hnPos).choose_spec.2
+
+/-- The positive even derivative orders give the centered depth limit. -/
+theorem threshold_asymptotic :
+    Tendsto (fun n : ℕ => (n : ℝ) * (threshold n - 1 / 2) -
+        (5 / 8 : ℝ) * Real.log n)
+      (atTop ⊓ 𝓟 {n : ℕ | Even n}) (𝓝 (Real.log (16 * Real.sqrt (2 * Real.pi)) / 4)) := by
+  have heven : ∀ᶠ n : ℕ in (atTop ⊓ 𝓟 {n : ℕ | Even n}), Even n :=
+    mem_inf_of_right (mem_principal_self _)
+  apply tendsto_even_root_first_order inf_le_left threshold_mem heven
+    (hanti := fun _ hn => derivative_strictAnti hn)
+  filter_upwards [heven, mem_inf_of_left (eventually_gt_atTop (0 : ℕ))] with n hn hpos
+  exact threshold_derivative_eq_zero hn hpos
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanOddGridAsymptotic
