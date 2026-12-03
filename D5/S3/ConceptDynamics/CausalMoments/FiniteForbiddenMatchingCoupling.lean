@@ -9,7 +9,7 @@
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.FieldSimp
+import Mathlib.Data.Fintype.Prod
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -207,6 +207,104 @@ theorem zero_forbidden_matching_iff (p q : I → K)
     · intro i
       simp only [e.symm_apply_apply]
       rw [hd, max_eq_left (by linarith [h i])]
+
+/-- The forbidden column has the same Bob value and opposite Alice value. -/
+def flipAlice : (Bool × Bool) ≃ (Bool × Bool) where
+  toFun x := (x.1, !x.2)
+  invFun x := (x.1, !x.2)
+  left_inv := by intro x; simp
+  right_inv := by intro x; simp
+
+/-- A single Alice table, used for both values of Charlie's source label. -/
+def aliceResponse (x y : Bool × Bool) (b : Bool) : Bool :=
+  if b = x.1 then x.2 else y.2
+
+/-- Bob selects the potential output indexed by Charlie's independent label. -/
+def bobResponse (x y : Bool × Bool) (c : Bool) : Bool :=
+  if c then y.1 else x.1
+
+private theorem supported_readout {π : (Bool × Bool) → (Bool × Bool) → K}
+    (hz : ∀ x, π x (flipAlice x) = 0) (x y : Bool × Bool) (hs : π x y ≠ 0)
+    (c : Bool) :
+    (bobResponse x y c, aliceResponse x y (bobResponse x y c)) = if c then y else x := by
+  have same : y.1 = x.1 → y.2 = x.2 := by
+    intro hb
+    by_contra ha
+    have hy : y = flipAlice x := by
+      rcases x with ⟨xb, xa⟩
+      rcases y with ⟨yb, ya⟩
+      cases xa <;> cases ya <;> simp_all [flipAlice]
+    exact hs (hy ▸ hz x)
+  cases c
+  · simp [bobResponse, aliceResponse]
+  · by_cases hb : y.1 = x.1
+    · have hxy : x = y := Prod.ext hb.symm (same hb).symm
+      subst y
+      simp [bobResponse, aliceResponse]
+    · simp [bobResponse, aliceResponse, hb]
+
+private theorem readout_marginal {q₀ q₁ : (Bool × Bool) → K}
+    {π : (Bool × Bool) → (Bool × Bool) → K}
+    (hπ : IsCoupling q₀ q₁ π) (hz : ∀ x, π x (flipAlice x) = 0)
+    (c : Bool) (z : Bool × Bool) :
+    (∑ x, ∑ y, if (bobResponse x y c,
+      aliceResponse x y (bobResponse x y c)) = z then π x y else 0) =
+      if c then q₁ z else q₀ z := by
+  have cell (x y : Bool × Bool) :
+      (if (bobResponse x y c, aliceResponse x y (bobResponse x y c)) = z
+        then π x y else 0) = (if (if c then y else x) = z then π x y else 0) := by
+    by_cases hs : π x y = 0
+    · simp [hs]
+    · rw [supported_readout hz x y hs c]
+  simp_rw [cell]
+  cases c
+  · rw [Finset.sum_comm]
+    simp [hπ.row]
+  · simp [hπ.col]
+
+/-- Four-outcome coupling gives one Alice table and two Bob potentials.
+The left source is the pair of potentials; its product with an arbitrary
+independent Charlie label reproduces both conditional laws and the joint law. -/
+theorem boolean_uc_model (q₀ q₁ : (Bool × Bool) → K) (r : Bool → K)
+    (h₀ : ∀ x, 0 ≤ q₀ x) (h₁ : ∀ y, 0 ≤ q₁ y) (hr : ∀ c, 0 ≤ r c)
+    (t₀ : ∑ x, q₀ x = 1) (t₁ : ∑ y, q₁ y = 1) (tr : ∑ c, r c = 1)
+    (capacity : ∀ x, q₀ x + q₁ (x.1, !x.2) ≤ 1) :
+    ∃ π : (Bool × Bool) → (Bool × Bool) → K,
+      IsCoupling q₀ q₁ π ∧
+      (∀ x y c, 0 ≤ π x y * r c) ∧
+      (∑ x, ∑ y, ∑ c, π x y * r c) = 1 ∧
+      (∀ x y, π x y ≠ 0 → ∀ c,
+        (bobResponse x y c, aliceResponse x y (bobResponse x y c)) =
+          if c then y else x) ∧
+      (∀ c z, (∑ x, ∑ y, if (bobResponse x y c,
+        aliceResponse x y (bobResponse x y c)) = z then π x y else 0) =
+          if c then q₁ z else q₀ z) ∧
+      (∀ a b c, (∑ x, ∑ y, if bobResponse x y c = b ∧ aliceResponse x y b = a
+        then π x y * r c else 0) = r c * (if c then q₁ (b, a) else q₀ (b, a))) := by
+  obtain ⟨π, hπ, hz⟩ := (zero_forbidden_matching_iff q₀ q₁ h₀ h₁ t₀ t₁ flipAlice).mpr capacity
+  refine ⟨π, hπ, fun x y c => mul_nonneg (hπ.nonneg x y) (hr c), ?_,
+    fun x y hs c => supported_readout hz x y hs c, readout_marginal hπ hz, ?_⟩
+  · simp_rw [← Finset.mul_sum, tr, mul_one, hπ.row]
+    exact t₀
+  · intro a b c
+    have event (x y : Bool × Bool) :
+        (bobResponse x y c = b ∧ aliceResponse x y b = a) ↔
+          (bobResponse x y c, aliceResponse x y (bobResponse x y c)) = (b, a) := by
+      simp only [Prod.mk.injEq]
+      constructor
+      · rintro ⟨hb, ha⟩; exact ⟨hb, hb.symm ▸ ha⟩
+      · rintro ⟨hb, ha⟩; exact ⟨hb, hb ▸ ha⟩
+    have cell (x y : Bool × Bool) :
+        (if bobResponse x y c = b ∧ aliceResponse x y b = a then π x y * r c else 0) =
+          (if (bobResponse x y c, aliceResponse x y (bobResponse x y c)) = (b, a)
+            then π x y else 0) * r c := by
+      by_cases he : bobResponse x y c = b ∧ aliceResponse x y b = a
+      · simp [he, (event x y).mp he]
+      · simp [he, mt (event x y).mpr he]
+    simp_rw [cell, ← Finset.sum_mul]
+    rw [readout_marginal hπ hz, mul_comm]
+
+#print axioms boolean_uc_model
 
 #print axioms diagonal_lower_bound
 #print axioms repair_diagonal
