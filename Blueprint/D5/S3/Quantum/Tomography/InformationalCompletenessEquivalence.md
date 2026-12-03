@@ -28,6 +28,8 @@ At fixed nonzero noise, the high-rank multiplier decays as a positive constant t
 
 In three modes, when the squared noise strength is c/(k+1) with c positive, the multiplier decays exponentially as the rank k increases. The logarithmic growth rate of the inverse amplification per rank is the smaller of c and π²/c. The Library proof gives the two leading contributions across this transition.
 
+For every fixed mode count M of at least three, write the squared noise strength as c/(k+(M−1)/2). In the large-rank limit the multiplier is positive throughout each closed interval of c below π and each closed interval above π times the square root of twice the integer part of M²/4 divided by M. For positive c in the first range the inverse amplification has logarithmic rate c per rank. In the second range its rate is π²/c.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Tomography/InformationalCompletenessEquivalence.informational_completeness_four_way`
