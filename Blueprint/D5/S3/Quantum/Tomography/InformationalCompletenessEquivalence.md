@@ -26,6 +26,8 @@ The GUE form factor and a Laguerre comparison bound the multiplier below by 1/(2
 
 At fixed nonzero noise, the high-rank multiplier decays as a positive constant times rank to the power 1−M. The constant is proportional to the periodized GUE eigenvalue-difference density at zero. For each mode count, sufficiently high ranks are positive uniformly over noise strengths bounded away from zero. For three modes the rank cutoff can be chosen uniformly over every noise strength.
 
+In three modes, when the squared noise strength is c/(k+1) with c positive, the multiplier decays exponentially as the rank k increases. The logarithmic growth rate of the inverse amplification per rank is the smaller of c and π²/c. The Library proof gives the two leading contributions across this transition.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Tomography/InformationalCompletenessEquivalence.informational_completeness_four_way`
