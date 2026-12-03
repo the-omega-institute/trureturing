@@ -326,10 +326,11 @@ class ReportScheduleTest(unittest.TestCase):
         expected = dict(schema=schedule.INDEX_SCHEMA, source=self.old, version=schedule.PREFIX + self.old,
                         kind="compiler", compiler_dag={})
 
-        def plan_zip(fields):
+        def plan_zip(fields, members=("module-plan.json",)):
             data = io.BytesIO()
             with zipfile.ZipFile(data, "w") as archive:
-                archive.writestr("module-plan.json", json.dumps(fields))
+                for name in members:
+                    archive.writestr(name, json.dumps(fields) if name == "module-plan.json" else b"bundle")
             return data.getvalue()
 
         data = plan_zip(expected)
@@ -354,15 +355,30 @@ class ReportScheduleTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs from its digest"):
             schedule.read_compiler_plan(self.old, session)
 
+        def select_archive(data):
+            selected = dict(session, digest="sha256:" + hashlib.sha256(data).hexdigest())
+            official.return_value = selected
+            download.return_value = (data, {})
+            return selected
+
+        root = "module-plan.json"
+        bundle = "compiler-producer/StrataLint.Lean.dll"
+        bundled = plan_zip(expected, (bundle, root))
+        self.assertEqual(schedule.read_compiler_plan(self.old, select_archive(bundled)), expected)
+
+        with self.assertWarnsRegex(UserWarning, "Duplicate name"):
+            duplicate = plan_zip(expected, (root, root))
+        for reason, invalid in [("duplicate plan", duplicate), ("missing plan", plan_zip(expected, (bundle,))),
+                                ("unexpected member", plan_zip(expected, (root, "unexpected.json")))]:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, "invalid compiler plan archive"):
+                schedule.read_compiler_plan(self.old, select_archive(invalid))
+
         for changes in (dict(source=self.live), dict(version=schedule.PREFIX + self.live), dict(kind="report"),
                         dict(schema="other"), dict(compiler_dag=[])):
             with self.subTest(changes=changes):
                 changed = plan_zip(dict(expected, **changes))
-                another = dict(session, digest="sha256:" + hashlib.sha256(changed).hexdigest())
-                official.return_value = another
-                download.return_value = (changed, {})
                 with self.assertRaisesRegex(ValueError, "invalid metadata"):
-                    schedule.read_compiler_plan(self.old, another)
+                    schedule.read_compiler_plan(self.old, select_archive(changed))
 
 
 if __name__ == "__main__":
