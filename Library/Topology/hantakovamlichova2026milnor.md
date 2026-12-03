@@ -885,6 +885,34 @@ target remains non-locally-separating after the null Menger
 attachments and can be identified with the prescribed embedding.
 [Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7364048899)
 
+### Locally separating targets with finitely many local approaches
+
+Let a nonempty closed target have arbitrarily small ambient
+neighborhoods at every boundary point whose complements of the
+target have finitely many connected components. One homeomorphism
+of the Menger curve fixes the prescribed target pointwise and
+realizes it for every full-support probability and for category.
+Every orbit has a singleton limit in each time direction.
+
+For each complementary component use the Mazurkiewicz distance,
+defined by the infimum of diameters of connected sets joining
+two points within the component. The finite approach hypothesis
+gives a compact completion. Its resolved neighborhoods have
+connected complements of the added boundary, and the projection
+onto the original component closure has zero-dimensional fibers.
+Dimension lowering and Anderson's theorem identify the completion
+as a Menger curve. Its added boundary is non-locally-separating.
+The realizing dynamics descends through the projection and pastes
+over the finitely many component closures. The same argument applies
+to a null family of closures if each component is finitely connected
+at its boundary.
+
+Identifying two disjoint non-locally-separating copies of a
+nondegenerate Peano continuum in a Menger curve produces examples
+with a locally separating target and connected complement.
+[Björn–Björn–Shanmugalingam, Theorem 1.1](https://arxiv.org/abs/1311.5122)
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7365978166)
+
 ## Nonplanar spaces with no singleton homeomorphism realization
 
 Attach \(k\ge 2\) carpets to a Menger core along disjoint embedded
