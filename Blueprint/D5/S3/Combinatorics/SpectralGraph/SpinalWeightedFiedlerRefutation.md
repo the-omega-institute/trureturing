@@ -48,6 +48,10 @@ Lean statement: `D5/S3/Combinatorics/SpectralGraph/SpinalWeightedFiedlerRefutati
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/SpectralGraph/SpinalWeightedFiedlerRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/pineda-etal-2026-question-9-1-weighted-spinal-fiedler` (refuted) by `D5/S3/Combinatorics/SpectralGraph/SpinalWeightedFiedlerRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"pineda-etal-2026-question-9-1-weighted-spinal-fiedler","declaration_gid":"D5/S3/Combinatorics/SpectralGraph/SpinalWeightedFiedlerRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Santiago Pineda Montoya; Edisson Gallego González; Jaiberth Porras Barrera; Johan Heriberto Rúa Muñoz (2026). *When the branches fit inside the diameter: extremal entries of Fiedler vectors on trees*. DOI: [10.48550/arXiv.2612.02764](https://doi.org/10.48550/arXiv.2612.02764). URL: <https://arxiv.org/abs/2612.02764v1>.
