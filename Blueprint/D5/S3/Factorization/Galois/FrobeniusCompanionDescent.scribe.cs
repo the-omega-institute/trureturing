@@ -46,9 +46,10 @@ internal sealed class FrobeniusCompanionDescentDocument : IScribeDocumentDefinit
                 "Here a=a(v) is the displayed orbit average. For each v solving the ordinary system, its average has consecutive conjugate coordinates and its first coordinate is a scalar root. This theorem is used in the reverse implication of the solvability equivalence."),
             Entry("scalar_solvable_iff_linear_system", "Scalar solvability equals consistency of the two-coordinate system",
                 Seq(I("B"), Neq, Sp, D(0), Land, Sp, Pow(I("tau"), I("n")), Eq, D(1), Land, Sp,
-                    I("n"), Neq, Sp, D(0), Rightarrow, Sp, Open, Exists, Sp, I("x"), Comma, Scalar(I("x")),
-                    Iff, Sp, Exists, Sp, I("v"), Comma, Open, I("I"), Minus, Sub(I("P"), I("n")),
-                    Close, I("v"), Eq, Sub(I("q"), I("n")), Close),
+                    I("n"), Neq, Sp, D(0), Rightarrow, Sp, Open,
+                    Open, Exists, Sp, I("x"), Comma, Scalar(I("x")), Close, Iff, Sp,
+                    Open, Exists, Sp, I("v"), Comma, Open, I("I"), Minus, Sub(I("P"), I("n")),
+                    Close, I("v"), Eq, Sub(I("q"), I("n")), Close, Close),
                 "A scalar root gives a fixed and hence periodic companion state. Conversely average any solution of the full-period ordinary system and take its first coordinate. The preceding theorems provide the explicit lift, rather than a criterion whose affine compatibility is assumed."),
             Paragraph(Text("In the normalized six-term support S3={0,1,2,3,5,8} for the Castello et al. arXiv:2501.03802v1 section 9(2) search, take K=GF(4^17), tau=sigma^3, x=c_3, W=b_9+d_6 d_9, A=d_1 d_9, B=d_1 d_4+b_4 and t=d_1+d_9. Subscripts denote sigma conjugates. Either Frobenius direction has period 17. Since K has characteristic two, 17 equals one in K and the average is the unscaled orbit sum. Thus the nonzero-period premise preserves the intended application. The B=0 branch is not part of this two-coordinate theorem.")),
             Paragraph(Text("This formalizes the companion reduction and affine lift used by the exact support census; it does not formalize the numerical census or settle the paper's overall open problem. The separate computation excludes distance twelve for this support and its reflection. Homogeneous invariant bases and dimension descent are already available in GaloisVectorDescent.exists_invariant_basis and GaloisVectorDescent.descentEquiv; those general results are not reproved or claimed as new here. Root counting and characteristic-dividing-period trace-one weights are not conclusions of this module.")))));

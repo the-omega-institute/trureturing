@@ -74,7 +74,7 @@ Here a=a(v) is the displayed orbit average. For each v solving the ordinary syst
 
 **Theorem 1.6 (Scalar solvability equals consistency of the two-coordinate system).**
 
-$$B\neq 0\land tau^{n}=1\land n\neq 0\Rightarrow (\exists x,Wx+Atau(x)+Btau(tau(x))=t\iff \exists v,(I-P_{n})v=q_{n})$$
+$$B\neq 0\land tau^{n}=1\land n\neq 0\Rightarrow ((\exists x,Wx+Atau(x)+Btau(tau(x))=t)\iff (\exists v,(I-P_{n})v=q_{n}))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Factorization/Galois/FrobeniusCompanionDescent.scalar_solvable_iff_linear_system` (`✓ std3`). ∎
 
