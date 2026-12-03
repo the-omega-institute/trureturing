@@ -10,15 +10,19 @@ module
 
 public import Mathlib.Algebra.Quaternion
 public import Mathlib.Data.Nat.Prime.Defs
-public import Mathlib.Basic.Real.Basic
+public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Prime.Lemmas
 import Mathlib.Data.Nat.Prime.Int
+import Mathlib.Data.List.Find
 
 import OmegaBuild.Commands
 public import OmegaMath.Computability.QuaternionFractran
 import OmegaMath.Geometry.BargmannGram.Identities
 
-/-! Exact selection and output of prime-power flagged quaternion gates. -/
+/-! Omega original.
+
+Exact selection and output of prime-power flagged quaternion gates.
+-/
 
 compile_only_with_mathlib
 
@@ -121,37 +125,35 @@ private theorem actual_selected_step {p : ℕ} (hp : p.Prime) (r : ℕ) (work ro
   rw [asQuaternion_mul, asQuaternion_scale, asQuaternion_scale, asQuaternion_mul, smul_mul_assoc]
 
 private theorem ordered_find_selected {r : ℕ} (indices : List ℕ)
-    (descending : indices.Pairwise (· > ·)) (contains : r ∈ indices) :
+    (descending : indices.Pairwise (· ≥ ·)) (contains : r ∈ indices) :
     indices.find? (fun j => decide (j ≤ r)) = some r := by
   induction indices with
   | nil => simp at contains
   | cons j rest ih =>
     obtain ⟨before, restDescending⟩ := List.pairwise_cons.mp descending
-    rcases List.mem_cons.mp contains with equal | inRest
+    by_cases same : j = r
     · subst j
       simp
-    · have excluded := Nat.not_le_of_lt (before r inRest)
+    · have inRest := (List.mem_cons.mp contains).resolve_left (Ne.symm same)
+      have excluded := Nat.not_le_of_lt (lt_of_le_of_ne (before r inRest) (Ne.symm same))
       simp [excluded, ih restDescending inRest]
 
 private theorem actual_list_selects {p : ℕ} (hp : p.Prime) {r : ℕ} (work : Quad4)
     (rotor : ℕ → Quad4) (indices : List ℕ)
-    (descending : indices.Pairwise (· > ·)) (contains : r ∈ indices)
-    (hwork : ¬ p ∣ work.normSq) (hrotor : ∀ j, ¬ p ∣ (rotor j).normSq) :
+    (descending : indices.Pairwise (· ≥ ·)) (contains : r ∈ indices)
+    (hwork : ¬ p ∣ work.normSq) (hrotor : ∀ j ∈ indices, ¬ p ∣ (rotor j).normSq) :
     letI := Classical.propDecidable
     (indices.find? (fun j => decide
       (Enabled (Quad4.scale (Omega.Int.ofNat (p ^ r)) work) (rotor j) (p ^ j)))) =
       some r := by
   classical
-  have equalPredicates :
-      (fun j => decide
-        (Enabled (Quad4.scale (Omega.Int.ofNat (p ^ r)) work) (rotor j) (p ^ j))) =
-      (fun j => decide (j ≤ r)) := by
-    funext j
-    exact decide_eq_decide.mpr
-      (enabled_iff_flag_covers_index (r := r) (j := j) hp work (rotor j) hwork (hrotor j))
-  change List.find? _ indices = _
-  rw [equalPredicates]
-  exact ordered_find_selected indices descending contains
+  calc
+    _ = indices.find? (fun j => decide (j ≤ r)) := by
+      apply List.find?_congr
+      intro j member
+      exact decide_eq_decide.mpr
+        (enabled_iff_flag_covers_index hp work (rotor j) hwork (hrotor j member))
+    _ = some r := ordered_find_selected indices descending contains
 
 private theorem output_norm_coprime {p : ℕ} (hp : p.Prime) (work rotor : Quad4)
     (hwork : ¬ p ∣ work.normSq) (hrotor : ¬ p ∣ rotor.normSq) :
@@ -160,19 +162,19 @@ private theorem output_norm_coprime {p : ℕ} (hp : p.Prime) (work rotor : Quad4
   exact fun divisibility => (hp.dvd_mul.mp divisibility).elim hwork hrotor
 
 
-/-- A decreasing list selects the flagged rotor, emits the unflagged product, and
+/-- A nonincreasing list selects the flagged rotor, emits the unflagged product, and
 preserves the norm's coprimality with the flag prime for subsequent selections. -/
 public theorem select_gate {p : ℕ} (hp : p.Prime) {r : ℕ} (work : Quad4)
     (rotor : ℕ → Quad4) (indices : List ℕ)
-    (descending : indices.Pairwise (· > ·)) (contains : r ∈ indices)
-    (hwork : ¬ p ∣ work.normSq) (hrotor : ∀ j, ¬ p ∣ (rotor j).normSq) :
+    (descending : indices.Pairwise (· ≥ ·)) (contains : r ∈ indices)
+    (hwork : ¬ p ∣ work.normSq) (hrotor : ∀ j ∈ indices, ¬ p ∣ (rotor j).normSq) :
     letI := Classical.propDecidable
     let input := Quad4.scale (Omega.Int.ofNat (p ^ r)) work
     (indices.find? (fun j => decide (Enabled input (rotor j) (p ^ j)))) = some r ∧
       (∀ next, Step input (rotor r) (p ^ r) next ↔ next = work.mul (rotor r)) ∧
         ¬ p ∣ (work.mul (rotor r)).normSq := by
   refine ⟨actual_list_selects hp work rotor indices descending contains hwork hrotor,
-    ?_, output_norm_coprime hp work (rotor r) hwork (hrotor r)⟩
+    ?_, output_norm_coprime hp work (rotor r) hwork (hrotor r contains)⟩
   intro next
   have selected := actual_selected_step hp r work (rotor r)
   exact ⟨fun transition => transition.deterministic selected, fun h => h.symm ▸ selected⟩
@@ -190,27 +192,34 @@ private theorem asRealQuaternion_mul (x y : Quad4) :
 public noncomputable def radialReadout (x : Quad4) (d : ℝ) : ℍ[ℝ] :=
   d⁻¹ • asRealQuaternion x
 
-/-- A table of rational unit rotors with positive denominators below the flag prime
+/-- The radial readout using the positive norm of a nonzero work quaternion. -/
+public noncomputable def normalizedReadout (x : Quad4) : ℍ[ℝ] :=
+  radialReadout x (Real.sqrt (x.normSq : ℝ))
+
+/-- A table of rational unit rotors with denominators coprime to the flag prime
 selects the required rotor and multiplies the work readout by that unit rotor. -/
 public theorem select_normalized_phase {p : ℕ} (hp : p.Prime) {r : ℕ} (work : Quad4)
     (rotor : ℕ → Quad4) (denom : ℕ → ℕ) (indices : List ℕ)
-    (descending : indices.Pairwise (· > ·)) (contains : r ∈ indices)
-    (hwork : ¬ p ∣ work.normSq) (hdenom : ∀ j, 0 < denom j ∧ denom j < p)
-    (hunit : ∀ j, (rotor j).normSq = denom j ^ 2) (workRadius : ℝ) :
+    (descending : indices.Pairwise (· ≥ ·)) (contains : r ∈ indices)
+    (hwork : ¬ p ∣ work.normSq) (hdenom : ∀ j ∈ indices, ¬ p ∣ denom j)
+    (hunit : ∀ j ∈ indices, (rotor j).normSq = denom j ^ 2) :
     letI := Classical.propDecidable
     let input := Quad4.scale (Omega.Int.ofNat (p ^ r)) work
     (indices.find? (fun j => decide (Enabled input (rotor j) (p ^ j)))) = some r ∧
-      ∀ next, Step input (rotor r) (p ^ r) next →
-        radialReadout next (workRadius * denom r) =
-          radialReadout work workRadius * radialReadout (rotor r) (denom r) := by
-  have hrotor (j : ℕ) : ¬ p ∣ (rotor j).normSq := by
-    rw [hunit]
-    intro h
-    have dvdDenom : p ∣ denom j := hp.dvd_of_dvd_pow h
-    exact (Nat.not_le_of_gt (hdenom j).2) (Nat.le_of_dvd (hdenom j).1 dvdDenom)
+      (∀ next, Step input (rotor r) (p ^ r) next ↔ next = work.mul (rotor r)) ∧
+        normalizedReadout (work.mul (rotor r)) =
+          normalizedReadout work * radialReadout (rotor r) (denom r) := by
+  have hrotor (j : ℕ) (member : j ∈ indices) : ¬ p ∣ (rotor j).normSq := by
+    rw [hunit j member]
+    exact fun h => hdenom j member (hp.dvd_of_dvd_pow h)
   obtain ⟨chosen, output, _⟩ := select_gate hp work rotor indices descending contains hwork hrotor
-  refine ⟨chosen, fun next transition => ?_⟩
-  rw [(output next).mp transition, radialReadout, radialReadout, radialReadout,
+  refine ⟨chosen, output, ?_⟩
+  have outputNorm : (work.mul (rotor r)).normSq = work.normSq * denom r ^ 2 := by
+    rw [Omega.Geometry.BargmannGram.Quad4.normSq_mul, hunit r contains]
+    rfl
+  rw [normalizedReadout, outputNorm, Nat.cast_mul, Nat.cast_pow,
+    Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq (Nat.cast_nonneg _),
+    normalizedReadout, radialReadout, radialReadout, radialReadout,
     asRealQuaternion_mul, smul_mul_smul_comm, mul_inv_rev, mul_comm (denom r : ℝ)⁻¹]
 
 end

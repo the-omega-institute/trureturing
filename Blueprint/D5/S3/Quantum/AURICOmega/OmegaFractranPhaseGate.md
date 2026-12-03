@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A prime-power flag selects a specified integer-quaternion divisibility gate in a decreasing list.
+A prime-power flag selects a specified integer-quaternion divisibility gate in a nonincreasing list.
 
 **Theorem 1.1 (The flag exponent bounds the enabled divisor exponents).**
 
@@ -26,9 +26,9 @@ Lean statement: `D5/S3/Quantum/AURICOmega/OmegaFractranPhaseGate.select_gate`
 
 *Commentary.*
 
-Scan a decreasing list of gate indices that contains the selected index. The prime-power enabling criterion rejects every earlier gate. At the selected index the flag cancels, so determinism gives the unflagged quaternion product as the unique output.
+Scan a nonincreasing list that contains the selected index. The prime-power enabling criterion rejects every gate before the first occurrence of that index. The flag cancels there, so determinism gives the unflagged quaternion product as the unique output.
 
-The norm of the product remains coprime to the flag prime. For a table of rational unit phases this permits repeated phase writing on a separate integer work register.
+The norm of the product remains coprime to the flag prime, so the updated integer work value can be used in subsequent applications of the selection theorem.
 
 **Theorem 1.3 (The selected rotor multiplies the normalized work phase).**
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/OmegaFractranPhaseGate.select_normaliz
 
 *Commentary.*
 
-For each rotor, its squared norm is the square of its positive denominator. Choosing a flag prime greater than the denominators ensures that every gate obeys the enabling criterion. The real quaternion readout of the exact output is the product of the work readout and the selected unit rotor.
+Each rotor in the list has squared norm equal to the square of its denominator, which is coprime to the flag prime. A prime above the table's denominator budget suffices. Normalizing the unique output using its norm gives the product of the normalized work quaternion and the selected unit rotor.
 
 ## References
 
