@@ -418,3 +418,10 @@ Both original weight-24 conjectures hold at every \(5^a7^b\) and \(5^a19^b\), \(
 
 At weight 24 and odd common conductor, distinct values at 2 and equal values at 3 suffice for both original independence conjectures at every permitted index. For ratio order four at 2, the same conclusion follows if the ratio at 3 has order dividing four and is different from −1, or if 3 ramifies. The refined Euler-log estimates and simultaneous cyclotomic unit powers prove these statements. In particular all prime powers \(p^b\), \(b\ge1\), for \(p=613,661,757,853\) satisfy both conjectures, by tame-quotient generation and multiplicative-order lifting. The unrestricted conductor assertions remain open.
 [Complete proof, exact arithmetic and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7386342589)
+
+## Uniform order-four separation and distinct values at 2
+
+At odd common conductor, every primitive same-parity pair whose ratio at 2 has order outside \(\{1,6\}\) satisfies both weight-24 conjectures at all original indices. For order four, the squared norm of the leading difference on the simultaneous cyclotomic-unit orbit is two. Each root-power function has inner product of absolute value at most one with that difference, by multiplicativity of the normalized Ramanujan sum and the fourth-root shift of its 2-primary factor. The nonleading positive log norm is smaller than the leading coefficient. This removes all additional conditions at 3 for order four.
+
+Every pair differing at 2 also satisfies both conjectures at reflected critical arguments \(s\ge14\), by separately scaling the higher-2 and odd-prime log budgets. The only remaining ratio order for distinct-at-2 pairs is six at \(s=13\), beyond the proven special cases. A sufficient whole-conductor condition is generation by 2 and −1 with \(6\nmid\varphi(D)/2\).
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7386786141)

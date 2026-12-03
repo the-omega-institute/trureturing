@@ -493,3 +493,13 @@ Every extended reduction map has a self-adjoint decomposable interpolant on any 
 
 An explicit two-by-two joint testing problem has unrestricted Helstrom value 1 and every PPT effect has score at most 323/324. The general positive-map inequality remains open.
 [Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7384847945)
+
+## Finite-step contraction for cyclic averages of Ha maps
+
+Let \(\Phi_{n,k}\) be Ha's normalized positive TP cyclic map, with \(n\ge4\) and \(1\le k\le n-2\). Both
+\[
+U_n=\frac1{n-2}\sum_{k=1}^{n-2}\Phi_{n,k},\qquad
+V_n=\frac{\Phi_{n,1}+\Phi_{n,n-2}}2
+\]
+admit decomposable TP interpolation on every fixed positive input pair. The uniform average is an exact sum of embedded cyclic qutrit Choi branches over triples. The endpoint average has an exact polygon-fan branch identity with additional two-level CP and coCP terms. Trace weights are preserved by the local interpolants. Their convex combinations, and TP sums of CP sandwiches of the displayed branches, therefore satisfy finite-step joint positive-part contraction and Li's optimized-divergence DPI. A common exact PPT Choi witness proves indecomposability with normalized pairing \(-1/[(n-1)(2n+1)]\). The individual Ha endpoints in dimension at least four and the unrestricted positive-map DPI remain open. The coordinate qutrit-and-edge branch cone cannot represent any single endpoint.
+[Full proof and independent exact verification](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7386903586)
