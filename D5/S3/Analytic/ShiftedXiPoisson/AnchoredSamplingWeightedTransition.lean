@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingWeightedTransition
    mirror-E: none(waiver:noncomputational-analytic-estimate)
-   anchors: [mathlib/module/Mathlib.Analysis.Convex.Function]
+   anchors: [mathlib/module/Mathlib.Analysis.Convex.Deriv]
    utility: none
    digest: Prove uniqueness and the exact outer-depth transition for weighted three-reading sampling. -/
 
