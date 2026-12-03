@@ -66,6 +66,10 @@ $$\forall a \in \mathbb{N},\; \forall b \in \mathbb{N},\; 0<a \Rightarrow 0<b \R
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/fokam-souop-bitjoka-2026-double-star-problem-1` (proved) by `D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"fokam-souop-bitjoka-2026-double-star-problem-1","declaration_gid":"D5/S3/Combinatorics/Graph/CayleyGraphs/DoubleStarArithmetic.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Rigobert Fokam Souop and Laurent Bitjoka (2026). *Minimum Abelian Cayley Hosts: Complete Multipartite Graphs, Double Stars, and a Lower Bound for the Tree Problem of Babai and Sós*. DOI: [10.48550/arXiv.2611.38607](https://doi.org/10.48550/arXiv.2611.38607). URL: <https://arxiv.org/abs/2611.38607v1>.

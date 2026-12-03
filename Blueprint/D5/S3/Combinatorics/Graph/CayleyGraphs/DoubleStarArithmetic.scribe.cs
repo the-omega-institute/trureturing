@@ -48,7 +48,10 @@ internal sealed class DoubleStarArithmeticDocument : IScribeDocumentDefinition
                     Paragraph(Text("Theorems 6.1 and 6.4 of the paper, together with induced-subgraph monotonicity as used in Theorem 6.8, "
                         + "place the minimum abelian Cayley host order between these two values. Through those published graph bounds, "
                         + "the arithmetic identity gives the exact host order."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("fokam-souop-bitjoka-2026-double-star-problem-1"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock.Describe Definition(string id, string name, string title, Formula statement, string text) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name), H(title),
