@@ -240,3 +240,32 @@ question remains open.
 [Dranishnikov–Levin](https://arxiv.org/abs/2508.14628v1)
 · [Shi, sharp embedding theorem](https://arxiv.org/abs/2609.05664v1)
 · [Proofs with reviewed null-boundary repair](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7370781058)
+
+## Countable closed invariant sums at arbitrary real dimension bounds
+
+Let \(F_n\) be nonempty closed invariant subsystems of a nonempty
+compact metrizable system \((X,T)\). If every invariant probability
+measure gives \(\bigcup_nF_n\) full mass, then
+\[
+\operatorname{Ddim}(X,T)=\sup_n\operatorname{Ddim}(F_n,T|_{F_n}).
+\]
+The equality includes arbitrary finite real bounds and infinity.
+The Ostrand–Kolmogorov cover lemma gives dense wall-avoidance
+constraints for each piece through bounded Tietze extensions.
+Upper semicontinuity of the integrated wall counts and compactness
+of invariant measures give open constraints. Baire category yields
+a simultaneous continuous map for all pieces. Restricting every
+invariant measure to the disjoint successive pieces preserves the
+same bound. Brickwall covers and uniform closed-cover thickening
+then supply one finite open refinement for every prescribed cover.
+
+If the two dynamical dimension invariants agree on each piece,
+then they agree on the entire system, including pieces of positive
+mean dimension. The same conclusion holds for surjective sequential
+inverse limits of such systems when all coordinate projections have
+continuous, possibly nonequivariant, sections. Thus a strict gap
+cannot arise solely from a universally full countable family of
+closed equality systems or such inverse limits. The free finite
+strict-gap existence question remains open.
+[Meyerovitch, Lemmas 2.2 and 2.5](https://arxiv.org/html/2601.13161v3)
+· [Complete proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7376923409)
