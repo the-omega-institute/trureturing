@@ -1,0 +1,47 @@
+--- a/Makefile
++++ b/Makefile
+@@ -158,11 +158,10 @@
+ scribe-release-verify-publish: export VERIFY_BRANCH ?=
+ scribe-release-fetch: export DIGEST ?=
+ 
+-deposit:
+-	@/bin/bash tools/scripts/workflow/playbook-workflows.sh deposit "$(BASE)" "$(GID)"
+-
+-deposit-uncovered:
+-	@/bin/bash tools/scripts/workflow/playbook-workflows.sh deposit-uncovered "$(BASE)" "$(GID)"
++deposit deposit-uncovered: export DEPOSIT_BASE := $(value BASE)
++deposit deposit-uncovered: export DEPOSIT_GID := $(value GID)
++deposit deposit-uncovered:
++	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
+ 
+ frozen-refresh:
+ 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- /usr/bin/env -C "$(CURDIR)" trureturing-frozen-refresh
+--- a/Meta/FILEMAP.toml
++++ b/Meta/FILEMAP.toml
+@@ -371,6 +371,7 @@
+   { pattern = "Meta/fork-scribe-inputs/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/frozen-refresh/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/judge-cache-index/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
++  { pattern = "Meta/lean-deposit/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["automation", "developer"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/local-ci-paths/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/local-ci-unit/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+   { pattern = "Meta/local-gate-plan/mise.toml", kind = "program", admission_plane = "judge", produced_by = "none", consumed_by = ["GitHub-Actions", "automation"], verified_by = ["repository-policy"], artifact_id = "none", runtime_disposition = "committed-source" },
+--- /dev/null
++++ b/Meta/lean-deposit/mise.toml
+@@ -0,0 +1,16 @@
++# Lean deposit source 8bb46483eb4ad72ea8e134ea8fdc86c7a654f179
++[tools."http:trureturing-lean-deposit"]
++version = "0.1.0-alpha.1"
++bin = "trureturing-lean-deposit"
++
++[tools."http:trureturing-lean-deposit".platforms.linux-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.1/trureturing-lean-deposit-linux-aarch64"
++checksum = "sha256:e2261925299f152dd58222a879e630494c14ace18f3ebc2182b8fbe91d13e3b5"
++
++[tools."http:trureturing-lean-deposit".platforms.linux-x64]
++url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.1/trureturing-lean-deposit-linux-x86_64"
++checksum = "sha256:5d630248628f1bb09624198906b9d022497b8662f2d9f50dcdfadf2738644b69"
++
++[tools."http:trureturing-lean-deposit".platforms.macos-arm64]
++url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/deposit-v0.1.0-alpha.1/trureturing-lean-deposit-macos-aarch64"
++checksum = "sha256:de15e48bd214dbbc64855405b23693fedf9727fb6cc3c810b0991b97937ba05c"
