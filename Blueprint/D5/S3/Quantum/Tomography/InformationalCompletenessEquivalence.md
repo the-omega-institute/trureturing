@@ -18,14 +18,14 @@ Each E_i is a real traceless Hermitian effect direction. Its span is the centere
 
 The observer signature records the real trace expectation of every centered effect on each positive trace-one density state. Explicit perturbations about the maximally mixed state identify its injectivity with full centered span; finite-dimensional orthogonal decomposition identifies zero residual with full visibility.
 
-## References
-
-- Truth anchor: `D5/S3/Quantum/Tomography/InformationalCompletenessEquivalence.informational_completeness_four_way`
-- Dependency: [D5/S3/Quantum/Divergence/QuantumRelativeEntropyDefectComposition](../Divergence/QuantumRelativeEntropyDefectComposition.md)
-- Dependency: [D5/S3/Quantum/Entanglement/BipartiteSectorDecomposition](../Entanglement/BipartiteSectorDecomposition.md)
-
 ## Gaussian crosstalk and shadow visibility
 
 In multiphoton shadow tomography the ideal frame eigenvalue on each adjoint-tower sector is multiplied by the expected normalized character of a Gaussian unitary crosstalk kick. The first nontrivial sector has a strictly positive multiplier for two or more modes at every real noise strength. Thus a visible adjoint sector remains identifiable, with the inverse on that sector amplified by the reciprocal of its multiplier.
 
 The GUE form factor and a Laguerre comparison bound the multiplier below by 1/(20(M²−1)) for M modes. Exact higher-sector certificates also cover three modes through rank 25, four through rank 10, and five through rank 5. The proof and replay are in Library/ProcessReconstruction/baumannkiskoltaivattay2026guecrosstalk.md and request #1383.
+
+## References
+
+- Truth anchor: `D5/S3/Quantum/Tomography/InformationalCompletenessEquivalence.informational_completeness_four_way`
+- Dependency: [D5/S3/Quantum/Divergence/QuantumRelativeEntropyDefectComposition](../Divergence/QuantumRelativeEntropyDefectComposition.md)
+- Dependency: [D5/S3/Quantum/Entanglement/BipartiteSectorDecomposition](../Entanglement/BipartiteSectorDecomposition.md)
