@@ -509,7 +509,7 @@ namespace Trureturing.Quantum
 namespace FerydouniNachtergaeleLinearSlopes
 
 noncomputable section
-open scoped BigOperators
+open scoped BigOperators InnerProductSpace
 open Filter Matrix
 
 abbrev PairIndex := Fin 3 × Fin 3
@@ -526,8 +526,10 @@ def pairP0 : Matrix PairIndex PairIndex ℂ :=
 def pairSwap : Matrix PairIndex PairIndex ℂ :=
   fun p q => if p = (q.2, q.1) then 1 else 0
 
-/-- The antisymmetric pair space is precisely total spin 1. -/
-def pairP1 : Matrix PairIndex PairIndex ℂ := (1 / 2 : ℂ) • (1 - pairSwap)
+/-- The orthogonal projector onto total spin 1, the eigenvalue-2 space of the pair Casimir. -/
+def pairP1 : Matrix PairIndex PairIndex ℂ :=
+  let E := Module.End.eigenspace (Matrix.toEuclideanLin FN27269.pairCasimir) (2 : ℂ)
+  Matrix.toEuclideanLin.symm E.starProjection.toLinearMap
 
 private theorem pairP0_hermitian : pairP0.IsHermitian := by
   unfold pairP0
@@ -536,14 +538,10 @@ private theorem pairP0_hermitian : pairP0.IsHermitian := by
   · simp [IsSelfAdjoint]
 
 private theorem pairP1_hermitian : pairP1.IsHermitian := by
-  have hs : pairSwap.IsHermitian := by
-    apply Matrix.IsHermitian.ext
-    intro p q
-    have hh : (q = (p.2, p.1)) ↔ (p = (q.2, q.1)) := by
-      constructor <;> intro h <;> rcases p with ⟨p₁,p₂⟩ <;> rcases q with ⟨q₁,q₂⟩ <;>
-        simp_all only [Prod.mk.injEq]
-    simp [pairSwap, hh]
-  exact (Matrix.isHermitian_one.sub hs).smul (by simp [IsSelfAdjoint])
+  apply Matrix.isSymmetric_toEuclideanLin_iff.mp
+  unfold pairP1
+  rw [LinearEquiv.apply_symm_apply]
+  exact Submodule.starProjection_isSymmetric _
 
 abbrev bondOperator (L : ℕ) (i : Fin (L - 1))
     (P : Matrix PairIndex PairIndex ℂ) : Matrix (ChainIndex L) (ChainIndex L) ℂ :=
@@ -625,10 +623,49 @@ private theorem pairP0_eq : pairP0 = FN27269.singletMatrix := by
       Matrix.vecMulVec, div_eq_mul_inv, mul_comm]
 
 private theorem pairP1_eq : pairP1 = FN27269.tripletMatrix := by
-  ext a b
-  simp only [pairP1, FN27269.tripletMatrix, Matrix.smul_apply, Matrix.sub_apply,
-    Matrix.one_apply, smul_eq_mul, pairSwap, Prod.swap]
-  ring
+  let swapProjection : Matrix PairIndex PairIndex ℂ := (1 / 2 : ℂ) • (1 - pairSwap)
+  have hmatrix : swapProjection = FN27269.tripletMatrix := by
+    ext a b
+    simp only [swapProjection, FN27269.tripletMatrix, Matrix.smul_apply, Matrix.sub_apply,
+      Matrix.one_apply, smul_eq_mul, pairSwap, Prod.swap]
+    ring
+  rw [← hmatrix]
+  have hproj : swapProjection.IsHermitian := by
+    have hs : pairSwap.IsHermitian := by
+      apply Matrix.IsHermitian.ext
+      intro p q
+      have hh : (q = (p.2, p.1)) ↔ (p = (q.2, q.1)) := by
+        constructor <;> intro h <;> rcases p with ⟨p₁,p₂⟩ <;> rcases q with ⟨q₁,q₂⟩ <;>
+          simp_all only [Prod.mk.injEq]
+      simp [pairSwap, hh]
+    exact (Matrix.isHermitian_one.sub hs).smul (by simp [IsSelfAdjoint])
+  let E := Module.End.eigenspace (Matrix.toEuclideanLin FN27269.pairCasimir) (2 : ℂ)
+  let T := Matrix.toEuclideanLin swapProjection
+  have hsym := Matrix.isSymmetric_toEuclideanLin_iff.mpr hproj
+  have hfix (v : EuclideanSpace ℂ PairIndex) : v ∈ E ↔ T v = v := by
+    rw [Module.End.mem_eigenspace_iff]
+    change (WithLp.toLp 2 (FN27269.pairCasimir.mulVec (WithLp.ofLp v)) =
+        WithLp.toLp 2 ((2 : ℂ) • WithLp.ofLp v)) ↔
+      (WithLp.toLp 2 (swapProjection.mulVec (WithLp.ofLp v)) = WithLp.toLp 2 (WithLp.ofLp v))
+    simpa only [(WithLp.toLp_injective 2).eq_iff, hmatrix] using
+      FN27269.pairCasimir_two_iff (WithLp.ofLp v)
+  have hodd (v : EuclideanSpace ℂ PairIndex) (a : PairIndex) :
+      WithLp.ofLp (T v) a = (WithLp.ofLp v a - WithLp.ofLp v a.swap) / 2 := by
+    change (swapProjection.mulVec (WithLp.ofLp v)) a = _
+    rw [hmatrix, FN27269.tripletMatrix_mulVec, FN27269.pairSwapAction]
+  apply Matrix.toEuclideanLin.injective
+  change Matrix.toEuclideanLin (Matrix.toEuclideanLin.symm E.starProjection.toLinearMap) = T
+  rw [LinearEquiv.apply_symm_apply]
+  ext v : 1
+  refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero ((hfix (T v)).2 ?_) ?_
+  · apply (WithLp.equiv 2 (PairIndex → ℂ)).injective
+    funext a
+    change WithLp.ofLp (T (T v)) a = WithLp.ofLp (T v) a
+    rw [hodd (T v) a, hodd v a, hodd v a.swap, Prod.swap_swap]
+    ring
+  · intro w hw
+    change inner ℂ (v - T v) w = 0
+    rw [inner_sub_left, hsym v w, (hfix w).1 hw, sub_self]
 
 /-- The magnetic-word coefficients in the issue's base-three order. -/
 private def stateIndex (L : ℕ) : FN27269.Hilbert L ≃ₗ[ℂ] (ChainIndex L → ℂ) :=
