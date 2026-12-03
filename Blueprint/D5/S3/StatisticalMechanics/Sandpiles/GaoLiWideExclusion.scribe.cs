@@ -36,7 +36,10 @@ internal sealed class GaoLiWideExclusionDocument : IScribeDocumentDefinition
                 H("Gao–Li Conjecture 6.2"), StatementSource.FromAuthor(Disp(ClaimProposition())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("For every natural i and j with 2 ≤ i ≤ j, complete maximal identity holds exactly when i = 2 and either j = 2 or j is congruent to 1 modulo 3. The width-two equivalence and the exclusion of all wider ordered grids give the two directions."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("gao-li-2020-conjecture-6-2"),
+                    ResolutionKind.Proved)))));
     private static Formula ClaimProposition()
     {
         Formula i = X("i"), j = X("j"), s = X("s");

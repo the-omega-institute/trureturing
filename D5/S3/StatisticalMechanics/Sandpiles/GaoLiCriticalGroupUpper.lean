@@ -275,7 +275,7 @@ private theorem earlierColumns_step {n m : ℕ} [Finite (CornerGroup n m)]
       exact pathBlock_column_mem_earlier b hb g
     rw [hEq, mul_one]
 
-/-- Gao–Li's column-filtration upper bound under complete maximal identity. -/
+/-- The column-filtration upper bound under complete maximal identity. -/
 theorem criticalGroup_card_upper {n m : ℕ} (hn : 1 ≤ n)
     (hc : CMIP (n + 1) (m + 1)) (hmass : 0 < mass (n + 1) (m + 1)) :
     Nat.card (CornerGroup n m) ≤ (mass (n + 1) (m + 1)).natAbs ^ n *

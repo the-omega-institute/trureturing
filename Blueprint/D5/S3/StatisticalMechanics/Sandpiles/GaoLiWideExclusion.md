@@ -52,6 +52,10 @@ $$\forall (i: \mathbb{N}), (\forall (j: \mathbb{N}), ((2 \le i) \Rightarrow ((i 
 
 *Proof.* Machine-checked in Lean as `D5/S3/StatisticalMechanics/Sandpiles/GaoLiWideExclusion.gao_li_conjecture62` (`✓ std3`). ∎
 
+*Resolves.* `Problems/gao-li-2020-conjecture-6-2` (proved) by `D5/S3/StatisticalMechanics/Sandpiles/GaoLiWideExclusion.gao_li_conjecture62`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gao-li-2020-conjecture-6-2","declaration_gid":"D5/S3/StatisticalMechanics/Sandpiles/GaoLiWideExclusion.gao_li_conjecture62","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Yibo Gao, Rupert Li (2021). *Compatible recurrent identities of the sandpile group and maximal stable configurations*. DOI: [10.1016/j.dam.2020.08.028](https://doi.org/10.1016/j.dam.2020.08.028). URL: <https://arxiv.org/abs/2008.10079v1>.
