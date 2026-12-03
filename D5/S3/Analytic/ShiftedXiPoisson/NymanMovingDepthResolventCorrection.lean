@@ -7,6 +7,7 @@
    digest: Control the second resolvent remainder at a moving evaluation depth. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanVaryingEndpointThresholdScale
+import D5.S3.Analytic.ShiftedXiPoisson.NymanZeroDepthResolventCorrection
 import Mathlib.Analysis.Calculus.Taylor
 
 /-! Centering the Taylor subtraction at the actual evaluation depth gives a
@@ -24,10 +25,10 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanMovingDepthResolventCorrection
 private def inversePower (a : ℝ) (m : ℕ) (s : ℝ) : ℝ :=
   ((a + s)⁻¹)^m
 
-private def smoothFactor (m : ℕ) (a s : ℝ) : ℝ :=
+def smoothFactor (m : ℕ) (a s : ℝ) : ℝ :=
   inversePower 1 2 s * inversePower a m s
 
-private def firstFactor (m : ℕ) (a s : ℝ) : ℝ :=
+def firstFactor (m : ℕ) (a s : ℝ) : ℝ :=
   2 * inversePower 1 3 s * inversePower a m s +
     (m : ℝ) * inversePower 1 2 s * inversePower a (m+1) s
 
@@ -111,7 +112,7 @@ private theorem secondFactor_bounds (m : ℕ) {a s : ℝ}
         all_goals first | apply hn₂ | apply hpow₁ | apply hpow₂
       _ = _ := by rw [pow_succ _ (m+1), pow_succ _ m]; ring
 
-private def centeredRemainder (m : ℕ) (a s : ℝ) : ℝ :=
+def centeredRemainder (m : ℕ) (a s : ℝ) : ℝ :=
   (smoothFactor m a s - smoothFactor m a 0 + s * firstFactor m a 0) / s^2
 
 private theorem smoothFactor_contDiffOn (m : ℕ) {a b : ℝ} (ha : 0 < a) :
@@ -285,16 +286,15 @@ private theorem weighted_centered_remainder_limit (m : ℕ) {a₀ : ℝ}
     simpa [Function.comp_def] using hK.mul hR
 
 open NymanThreeEndpointThresholdScale (scaledIntegral scaledKernel shape_integral)
+open NymanZeroDepthResolventCorrection (nodeWeight nodeWeight_second_moment)
 
 private theorem movingDepth_integral_identity (k : ℕ) {p q x : ℝ}
-    (hp : 0 < p) (hpq : p < q) (hx : x ≤ 1/2)
-    (hmass₂ : (∫ u : ℝ in Ioi 0, u^2 * ((u^2+p^2)*(u^2+q^2))⁻¹) =
-      Real.pi / (2*(p+q))) :
+    (hp : 0 < p) (hpq : p < q) (hx : x ≤ 1 / 2) :
     (p*q*(p+q) * scaledIntegral p q k (1,x) - 2 * smoothFactor (k+1) (1-x) 0 +
       2*p*q*firstFactor (k+1) (1-x) 0) / (p*q*(p+q)) =
     (4 / Real.pi) * ∫ u : ℝ in Ioi 0,
       (u^4 / ((u^2+p^2)*(u^2+q^2))) * centeredRemainder (k+1) (1-x) (u^2) := by
-  let A := fun u : ℝ => ((u^2+p^2)*(u^2+q^2))⁻¹
+  let A := nodeWeight p q
   let f := smoothFactor (k+1) (1-x)
   let d := firstFactor (k+1) (1-x) 0
   let w := fun u : ℝ => u^2 * A u
@@ -303,7 +303,8 @@ private theorem movingDepth_integral_identity (k : ℕ) {p q x : ℝ}
   have hq := hp.trans hpq
   have hmassA : (∫ u : ℝ in Ioi 0, A u) = Real.pi / (2*p*q*(p+q)) :=
     shape_integral p q hp hpq
-  have hmassW : (∫ u : ℝ in Ioi 0, w u) = Real.pi / (2*(p+q)) := hmass₂
+  have hmassW : (∫ u : ℝ in Ioi 0, w u) = Real.pi / (2*(p+q)) :=
+    nodeWeight_second_moment hp hpq
   have hA : IntegrableOn A (Ioi 0) := Integrable.of_integral_ne_zero
     (hmassA ▸ div_ne_zero Real.pi_ne_zero (by positivity))
   have hW : IntegrableOn w (Ioi 0) := Integrable.of_integral_ne_zero
@@ -332,7 +333,7 @@ private theorem movingDepth_integral_identity (k : ℕ) {p q x : ℝ}
       scaledKernel p q k (1,x) u = f 0 * A u - d * w u + C u := by
     have hu₀ : 0 < u := hu
     have hAeq : scaledKernel p q k (1,x) u = A u * f (u^2) := by
-      simp only [scaledKernel, one_mul, A, f, smoothFactor, inversePower, mul_inv]
+      simp only [scaledKernel, one_mul, A, nodeWeight, f, smoothFactor, inversePower, mul_inv]
       rw [show 1 + u^2 - x = 1-x + u^2 by ring]
       ring
     have hdiv (u : ℝ) : (u^2)^2 = u^4 := by ring
@@ -360,13 +361,11 @@ private theorem movingDepth_integral_identity (k : ℕ) {p q x : ℝ}
   field_simp [hp.ne', hq.ne', (add_pos hp hq).ne', Real.pi_ne_zero]
   <;> ring
 
-private theorem movingDepth_integral_limit (k : ℕ) {x₀ : ℝ} (hx₀ : x₀ < 1/2)
+/-- The second correction centered at the actual evaluation depth. -/
+theorem moving_depth_integral_limit (k : ℕ) {x₀ : ℝ} (hx₀ : x₀ < 1 / 2)
     (p q x : ℝ → ℝ) (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
     (hpq : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e)
-    (hx : Tendsto x (𝓝[>] 0) (𝓝 x₀))
-    (hmass₂ : ∀ᶠ e in 𝓝[>] (0 : ℝ),
-      (∫ u : ℝ in Ioi 0, u^2 * ((u^2+(p e)^2)*(u^2+(q e)^2))⁻¹) =
-        Real.pi / (2*(p e+q e))) :
+    (hx : Tendsto x (𝓝[>] 0) (𝓝 x₀)) :
     Tendsto (fun e =>
       (p e*q e*(p e+q e) * scaledIntegral (p e) (q e) k (1,x e) -
         2 * smoothFactor (k+1) (1-x e) 0 + 2*p e*q e*firstFactor (k+1) (1-x e) 0) /
@@ -378,25 +377,44 @@ private theorem movingDepth_integral_limit (k : ℕ) {x₀ : ℝ} (hx₀ : x₀ 
   have hbound : (1 : ℝ) / 2 < 1-x₀ := by linarith
   have hlim := weighted_centered_remainder_limit (k+1) hbound (fun e => 1-x e) p q ha hp hq
   refine (hlim.const_mul (4 / Real.pi)).congr' ?_
-  filter_upwards [hpq, hx.eventually (Iio_mem_nhds hx₀), hmass₂] with e he hxe hmoment
-  exact (movingDepth_integral_identity k he.1 he.2 (le_of_lt hxe) hmoment).symm
+  filter_upwards [hpq, hx.eventually (Iio_mem_nhds hx₀)] with e he hxe
+  exact (movingDepth_integral_identity k he.1 he.2 (le_of_lt hxe)).symm
+
+private theorem zeroDepth_centered_moment (k : ℕ) (p q : ℝ → ℝ)
+    (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
+    (hpq : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e) :
+    (4 / Real.pi) * (∫ u : ℝ in Ioi 0, centeredRemainder (k+1) 1 (u^2)) =
+      2 * ∑ j ∈ Finset.range (k+3),
+        ((k+3 : ℕ)-j : ℝ) * ((Nat.centralBinom j : ℝ) / 4^j) := by
+  have h := moving_depth_integral_limit k (by norm_num : (0 : ℝ) < 1 / 2)
+    p q (fun _ => 0) hq hpq tendsto_const_nhds
+  have hG : smoothFactor (k+1) 1 0 = 1 := by simp [smoothFactor, inversePower]
+  have hD : firstFactor (k+1) 1 0 = ((k+3 : ℕ) : ℝ) := by
+    simp [firstFactor, inversePower, Nat.cast_add] <;> ring
+  simp only [sub_zero, hG, hD, mul_one] at h
+  have hzero := NymanZeroDepthResolventCorrection.zero_depth_resolvent_second_correction k p q hq hpq
+  refine tendsto_nhds_unique h (hzero.congr' ?_)
+  exact Eventually.of_forall fun e => by
+    dsimp only
+    congr 1
+    ring
 
 open NymanThreeEndpointThresholdScale (clusterDepth scaledPole)
 
-private theorem movingDepth_pole_limit (k : ℕ) (hk : Odd k) (p q z : ℝ → ℝ)
+/-- The correction at actual derivative zeros, with the two subtractions evaluated
+at the moving zero. -/
+theorem moving_depth_pole_limit (k : ℕ) (hk : Odd k) (p q z : ℝ → ℝ)
     (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
     (hpq : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e)
     (hz : ∀ᶠ e in 𝓝[>] (0 : ℝ), z e ∈ Ioo 0 (clusterDepth (q e) 1) ∧
-      NymanThreeEndpointThresholdScale.derivative (p e) (q e) k 1 (z e) = 0)
-    (hmass₂ : ∀ᶠ e in 𝓝[>] (0 : ℝ),
-      (∫ u : ℝ in Ioi 0, u^2 * ((u^2+(p e)^2)*(u^2+(q e)^2))⁻¹) =
-        Real.pi / (2*(p e+q e))) :
+      NymanThreeEndpointThresholdScale.derivative (p e) (q e) k 1 (z e) = 0) :
     let normalizer := fun e => p e*q e*(p e+q e)
     Tendsto (fun e =>
       (normalizer e * scaledPole (p e) (q e) k (1,z e) / (z e)^(k+2) -
         2 * smoothFactor (k+1) (1-z e) 0 + 2*p e*q e*firstFactor (k+1) (1-z e) 0) /
         normalizer e) (𝓝[>] 0)
-      (𝓝 ((4 / Real.pi) * ∫ u : ℝ in Ioi 0, centeredRemainder (k+1) 1 (u^2))) := by
+      (𝓝 (2 * ∑ j ∈ Finset.range (k+3),
+        ((k+3 : ℕ)-j : ℝ) * ((Nat.centralBinom j : ℝ) / 4^j))) := by
   dsimp only
   have hp : Tendsto p (𝓝[>] 0) (𝓝 0) :=
     squeeze_zero' (hpq.mono fun _ h => h.1.le) (hpq.mono fun _ h => h.2.le) hq
@@ -419,8 +437,9 @@ private theorem movingDepth_pole_limit (k : ℕ) (hk : Odd k) (p q z : ℝ → �
     have hyPow : 0 < y^(k+2) := pow_pos hy _
     filter_upwards [hpower.eventually (Iio_mem_nhds hyPow)] with e he
     exact lt_of_not_ge fun hge => (not_le_of_gt he) (pow_le_pow_left₀ hy.le hge _)
-  have hlimit := movingDepth_integral_limit k (by norm_num : (0 : ℝ) < 1/2) p q z hq hpq hz₀ hmass₂
+  have hlimit := moving_depth_integral_limit k (by norm_num : (0 : ℝ) < 1/2) p q z hq hpq hz₀
   simp only [sub_zero] at hlimit
+  rw [zeroDepth_centered_moment k p q hq hpq] at hlimit
   refine hlimit.congr' ?_
   filter_upwards [hpq, hz] with e he hr
   have hbal := NymanThreeEndpointThresholdScale.scaled_balance he.1 he.2 zero_lt_one k hk hr.1
