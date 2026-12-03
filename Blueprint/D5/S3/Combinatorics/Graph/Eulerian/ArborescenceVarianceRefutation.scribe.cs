@@ -42,7 +42,10 @@ internal sealed class ArborescenceVarianceRefutationDocument : IScribeDocumentDe
                     + "uniform graph law to independent balanced rows conditioned on zero column sums. "
                     + "The normalized count agrees with the Gram determinant on matched outcomes. "
                     + "The first sentence of Question 3.4 and the equal-side case remain open."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("gilman-2026-arborescence-variance"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula ClaimFormula()
     {

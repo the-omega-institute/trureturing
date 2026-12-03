@@ -22,6 +22,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Eulerian/ArborescenceVarianceRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/gilman-2026-arborescence-variance` (refuted) by `D5/S3/Combinatorics/Graph/Eulerian/ArborescenceVarianceRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gilman-2026-arborescence-variance","declaration_gid":"D5/S3/Combinatorics/Graph/Eulerian/ArborescenceVarianceRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Pico Gilman (2026). *Ratios of Bounds on Arborescences*. DOI: [10.48550/arXiv.2612.00800](https://doi.org/10.48550/arXiv.2612.00800). URL: <https://arxiv.org/abs/2612.00800v1>.
