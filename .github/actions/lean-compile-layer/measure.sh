@@ -13,6 +13,7 @@ python3 -u - "$compile" "$report" "$$" <<'PY' &
 from pathlib import Path
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -72,7 +73,7 @@ def report_phase(pid, started_ns):
     try:
         args = (Path("/proc") / str(pid) / "cmdline").read_bytes().split(b"\0")
         producers = {b"scoped.py", b"trureturing-lean-report"}
-        if args[0].rsplit(b"/", 1)[-1].startswith(b"python"):
+        if re.fullmatch(rb"python(?:[0-9]+(?:\.[0-9]+)*)?", args[0].rsplit(b"/", 1)[-1]):
             args = args[2:] if args[1:2] == [b"-B"] else args[1:]
         if len(args) < 2 or args[0].rsplit(b"/", 1)[-1] not in producers or args[1] != b"produce":
             return None
@@ -88,10 +89,13 @@ def report_phase(pid, started_ns):
             if stat.st_mtime_ns < started_ns:
                 return None
             offset = max(0, stat.st_size - 4096)
-            stream.seek(offset)
+            starts_mid_line = False
+            if offset:
+                stream.seek(offset - 1)
+                starts_mid_line = stream.read(1) != b"\n"
             lines = stream.read(4096).split(b"\n")
         # Exclude any leading fragment and trailing unterminated row.
-        for line in reversed(lines[int(offset > 0):-1]):
+        for line in reversed(lines[int(starts_mid_line):-1]):
             try:
                 row = json.loads(line)
             except ValueError:
