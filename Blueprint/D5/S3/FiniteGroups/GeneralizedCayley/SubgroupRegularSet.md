@@ -26,6 +26,10 @@ Lean statement: `D5/S3/FiniteGroups/GeneralizedCayley/SubgroupRegularSet.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/GeneralizedCayley/SubgroupRegularSet.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/khaefi-seiedali-generalized-cayley-regular-subgroups` (proved) by `D5/S3/FiniteGroups/GeneralizedCayley/SubgroupRegularSet.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"khaefi-seiedali-generalized-cayley-regular-subgroups","declaration_gid":"D5/S3/FiniteGroups/GeneralizedCayley/SubgroupRegularSet.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Yasamin Khaefi, Fateme Sadat Seiedali (2026). *On subgroup perfect codes and regular sets in generalized Cayley graphs*. DOI: [10.48550/arXiv.2611.00893](https://doi.org/10.48550/arXiv.2611.00893). URL: <https://arxiv.org/abs/2611.00893v1>.
