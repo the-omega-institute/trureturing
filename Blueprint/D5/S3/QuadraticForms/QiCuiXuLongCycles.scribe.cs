@@ -1,0 +1,106 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.QuadraticForms;
+
+internal sealed class QiCuiXuLongCyclesDocument : IScribeDocumentDefinition
+{
+    private const string Module = "D5/S3/QuadraticForms/QiCuiXuLongCycles";
+    private static LibraryNoteRef Source =>
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/qicuixu2026weaklimitedzarankiewicz");
+
+    private static DocumentBlock.Describe Definition(string name, string slug, string title, string body) =>
+        Describe.Lean(DescribeId.Create("qi-cui-xu-" + slug),
+            DeclarationHandle.Create(Module + "." + name),
+            H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+            Blocks(Paragraph(Text(body))), DescribeRole.Definition);
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Long dependency cycles with minimum bilinear SOS length",
+        H("Long dependency cycles with minimum bilinear SOS length"),
+        Blocks(
+            Definition("Cell", "cell", "Cells",
+                "A cell is a pair of zero-based row and column indices."),
+            Definition("TwoEdge", "two-edge", "Two-edge representatives",
+                "A two-edge is represented by a pair of cells. Simplicity rules out equal halves and overlapping representatives."),
+            Definition("Configuration", "configuration", "Configurations",
+                "A configuration on m rows and n columns consists of finite sets of one-edge cells and two-edge representatives."),
+            Definition("halves", "halves", "Halves",
+                "The halves of a two-edge are the two cells in its representative."),
+            Definition("opposite", "opposite", "Opposite cells of a two-edge",
+                "The opposite cells exchange the column indices of the two halves."),
+            Definition("nondegenerate", "nondegenerate", "Nondegeneracy",
+                "A two-edge is nondegenerate when its row indices differ and its column indices differ."),
+            Definition("occupied", "occupied", "Occupation",
+                "A cell is occupied when it is a one-edge or a half of a selected two-edge."),
+            Definition("simplicity", "simplicity", "Simplicity",
+                "Every two-edge has distinct halves disjoint from the one-edges. Distinct two-edges have disjoint halves."),
+            Definition("W1", "w1", "Avoidance of W1",
+                "No rectangle of two distinct rows and two distinct columns has all four cells in the one-edge set."),
+            Definition("complementary", "complementary", "Complementary pairs",
+                "Two nondegenerate two-edges are complementary when the halves of the second are the opposite cells of the first."),
+            Definition("dependency", "dependency", "Dependency arcs",
+                "An arc joins distinct selected nondegenerate two-edges when both opposite cells of the source are occupied and one is a half of the target."),
+            Definition("next", "next", "Cyclic successor",
+                "The successor of a finite index increases its value by one modulo the number of indices."),
+            Definition("hasDependencyCycle", "has-dependency-cycle", "Directed cycles",
+                "A cycle of length k requires k at least two and an injection from Fin k to two-edges with a dependency arc from each index to its cyclic successor."),
+            Definition("contractionBlock", "contraction-block", "Contraction blocks",
+                "A block is a singleton selected nondegenerate edge with no selected complement, or a pair of selected complementary edges."),
+            Definition("contractedDependency", "contracted-dependency", "Arcs between blocks",
+                "An arc joins distinct contraction blocks when a dependency arc joins a member of the first to a member of the second."),
+            Definition("W2", "w2", "Avoidance of W2",
+                "There is no cycle of length at least two through distinct contraction blocks linked by the contracted dependency relation."),
+            Definition("W2prime", "w2prime", "Avoidance of W2′",
+                "Every selected nondegenerate two-edge has an opposite cell outside the one-edge set."),
+            Definition("vertexDisjoint", "vertex-disjoint", "Vertex disjointness",
+                "The row projections are disjoint and the column projections are disjoint."),
+            Definition("oppositeBetween", "opposite-between", "Cross-cells",
+                "Cross-cells pair rows of either edge with columns of the other."),
+            Definition("W3", "w3", "Avoidance of W3",
+                "Every vertex-disjoint mixed pair or pair of distinct two-edges has at least one unoccupied cross-cell."),
+            Definition("displayedLength", "displayed-length", "Displayed length",
+                "The displayed length is the number of one-edges plus the number of two-edges."),
+            Definition("form", "form", "The displayed form",
+                "The form sums the square of the coordinate product on each one-edge and the square of the sum of the two coordinate products on each two-edge."),
+            Definition("hasSOS", "has-sos", "Bilinear SOS representations",
+                "A representation of length r uses r real bilinear maps, with equality to the sum of their squares at every pair of input vectors."),
+            Definition("irreducible", "irreducible", "Minimum displayed SOS length",
+                "The form admits a representation of displayed length and every real bilinear SOS representation has length at least the displayed length."),
+            Definition("cyclic", "cyclic", "The cyclic configuration",
+                "With k+1 rows and two columns, the one-edge lies in the last row of the first column. Each of the first k rows gives a two-edge from that row in the first column to its cyclic successor in the second column."),
+            Definition("limited", "limited", "Limited configurations",
+                "The one-edge set is C4-free and its cardinality is at least that of every C4-free one-edge set on the same row and column types."),
+            Describe.Lean(DescribeId.Create("qi-cui-xu-long-cycle-claim"),
+                DeclarationHandle.Create(Module + ".claim"),
+                H("Qi–Cui–Xu’s question"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromLiterature(Source),
+                Blocks(
+                    Paragraph(Text("Section 9, Open Problem 2 asks, “Could longer cycles also be allowed while preserving irreducibility?” Here irreducibility means that the minimum number of squares of real bilinear forms equals the number of displayed one-edges and two-edges.")),
+                    Paragraph(Text("The quantified statement asks for every natural k at least three for a configuration with m rows and n columns, where m is at least n and n is at least two. The one-edge set is nonempty. Simplicity holds and W1, W2′ and W3 are avoided. There are no complementary two-edges, and k distinct nondegenerate two-edges form a directed cycle. The associated form is irreducible.")),
+                    Paragraph(Text("An arc requires both opposite cells of its source to be occupied and at least one to be a half of the target. W3 uses the journal’s cross-cells between the row vertices of either edge and the column vertices of the other."))),
+                DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("qi-cui-xu-long-cycle-result"),
+                DeclarationHandle.Create(Module + ".result"),
+                H("An irreducible witness for every cycle length"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("For k at least three, use k+1 rows and two columns. Put a single one-edge in the last row of the first column, and join the first-column cell of each of the first k rows to the second-column cell of the next row, with wraparound. The halves are disjoint and avoid the one-edge. The one-edge set is C4-free, and each pair involving a two-edge shares a column. Both opposite cells of each two-edge lie in the first k rows.")),
+                    Paragraph(Text("The predecessor and successor supply the two occupied opposite cells. They are distinct for k at least three, so no complementary pair occurs. Following successors gives the directed cycle.")),
+                    Paragraph(Text("Specialization at y=(1,0) gives the sum of the k+1 row-coordinate squares. In any r-square real bilinear representation, the specialized summands define a linear map from the k+1 row coordinates into r coordinates. Its kernel is zero because the sum of real coordinate squares vanishes only at zero. Thus r is at least k+1, and the displayed decomposition attains k+1."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("qi-cui-xu-contracted-cycle"),
+                DeclarationHandle.Create(Module + ".cyclic_violates_W2"),
+                H("The cycle after complementary-pair contraction"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For each k at least three, every two-edge of the explicit configuration lies in a singleton contraction block. The successor arcs give a directed cycle through k distinct blocks, so the acyclicity requirement W2 fails."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("qi-cui-xu-limited-two-columns"),
+                DeclarationHandle.Create(Module + ".two_columns_no_nondegenerate_of_limited"),
+                H("The limited condition in two columns"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("For any number of rows and two columns, if the one-edge set has maximum cardinality among C4-free sets, simplicity and avoidance of W2′ imply that every selected two-edge is degenerate.")),
+                    Paragraph(Text("A maximum one-edge set meets every row, because adding one cell to an empty row cannot create a C4. Simplicity excludes the halves of any nondegenerate two-edge from the one-edge set. In two columns the row incidences must therefore occupy both opposite cells, which triggers W2′.")),
+                    Paragraph(Text("A limited witness preserving W2′ with a dependency cycle requires at least three columns. The cyclic family above addresses the existence question for general augmented graphs."))),
+                DescribeRole.Theorem))));
+}
