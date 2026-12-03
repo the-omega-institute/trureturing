@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/Incidence/GraphObservationFiber
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/Incidence/GraphObservationFiber
+   mirror-E: none(waiver:registration-template-not-established)
+   anchors: []
+   utility: none
+   digest: Edge differences, pinned vertex values, and a total sum give an exact description of the ambiguity in a vertex function. -/
+
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
