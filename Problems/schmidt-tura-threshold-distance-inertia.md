@@ -50,7 +50,7 @@ above by a four-variable form with diagonal signs $1,-1,1,1$ and four
 subtracted squared consecutive differences with coefficients $2/a,1/b,2/c,1/d$.
 The lift by vectors constant on each cell attains equality. This transports
 the existence of a two-dimensional positive plane in both directions.
-The reduced form increases pointwise with each cell size. Eleven boxes
+The reduced form is pointwise nondecreasing in each cell size. Eleven boxes
 cover the complement of the upward closure. At each upper endpoint the
 comparison form is nonpositive on a hyperplane. The reciprocal value zero
 represents an unbounded upper endpoint. At each listed tuple the form

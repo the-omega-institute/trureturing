@@ -7,7 +7,6 @@
    digest: Fifteen signatures classify positive distance inertia at two levels. -/
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Algebra.BigOperators.Fin
 
 open Matrix BigOperators
 
@@ -779,21 +778,6 @@ private theorem blockForm {a b c d : ℕ} (hd : 0 < d) (z : Vertex a b c d → �
     intro v _
     ring
 
-private theorem cell_variance {n : ℕ} (hn : 0 < n) (z : Fin n → ℝ) :
-    (∑ i, z i) ^ 2 / (n : ℝ) ≤ ∑ i, z i ^ 2 := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  let m := (∑ i, z i) / (n : ℝ)
-  have hs : 0 ≤ ∑ i, (z i - m) ^ 2 :=
-    Finset.sum_nonneg fun i _ => sq_nonneg _
-  have hexp : (∑ i, (z i - m) ^ 2) =
-      (∑ i, z i ^ 2) - (∑ i, z i) ^ 2 / (n : ℝ) := by
-    simp_rw [sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul,
-      ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    dsimp [m]
-    field_simp
-    ring
-  linarith
-
 private theorem diffs_cum (x : Fin 4 → ℝ) : differences (cumulative x) = x := by
   funext i
   fin_cases i <;> simp [cumulative, differences]
@@ -813,14 +797,20 @@ private theorem pencil_by_differences {a b c d : ℕ} (x : Fin 4 → ℝ) :
   simp [signaturePencil, pencil, differences, blockWeight, Fin.sum_univ_four, div_eq_mul_inv]
   ring
 
-private theorem blockPencilLe {a b c d : ℕ} (ha : 0 < a) (hb : 0 < b)
-    (hc : 0 < c) (hd : 0 < d) (z : Vertex a b c d → ℝ) :
+private theorem blockPencilLe {a b c d : ℕ} (_ha : 0 < a) (_hb : 0 < b)
+    (_hc : 0 < c) (hd : 0 < d) (z : Vertex a b c d → ℝ) :
     matrixForm (distanceMatrix a b c d) z ≤ signaturePencil a b c d (cumulative (blockSums z)) := by
   rw [blockForm hd, telescopes, pencil_by_differences, diffs_cum]
   apply sub_le_sub_left
   apply Finset.sum_le_sum
   intro i _
-  exact mul_le_mul_of_nonneg_left (cell_variance (cells_pos ha hb hc hd i) (fun v => z ⟨i,v⟩))
+  have hvariance :
+      (∑ v : Fin (![a, b, c, d] i), z ⟨i, v⟩) ^ 2 / ((![a, b, c, d] i : ℕ) : ℝ) ≤
+        ∑ v : Fin (![a, b, c, d] i), z ⟨i, v⟩ ^ 2 := by
+    simpa using
+      (Finset.sq_sum_div_le_sum_sq_div Finset.univ (fun v : Fin (![a, b, c, d] i) => z ⟨i, v⟩)
+        (g := fun _ => (1 : ℝ)) (fun _ _ => zero_lt_one))
+  exact mul_le_mul_of_nonneg_left hvariance
     (by unfold blockWeight; split <;> norm_num)
 
 private noncomputable def lift {a b c d : ℕ} (x : Fin 4 → ℝ) (p : Vertex a b c d) : ℝ :=

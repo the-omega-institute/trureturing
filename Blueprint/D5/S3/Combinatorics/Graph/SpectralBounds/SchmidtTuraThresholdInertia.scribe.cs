@@ -42,7 +42,7 @@ internal sealed class SchmidtTuraThresholdInertiaDocument : IScribeDocumentDefin
                         + "The reduced form has diagonal signs 1, −1, 1, 1 and subtracts four squared consecutive differences "
                         + "with coefficients 2/a, 1/b, 2/c and 1/d.")),
                     Paragraph(Text(
-                        "Every size increase raises the reduced form pointwise. Eleven coordinate boxes cover "
+                        "The reduced form is pointwise nondecreasing in each cell size. Eleven coordinate boxes cover "
                         + "the signatures outside the upward closure of the fifteen listed patterns. "
                         + "For an unbounded coordinate, set its reciprocal to zero in the upper comparison form. "
                         + "For each upper comparison form, the square decomposition gives a hyperplane on which "
