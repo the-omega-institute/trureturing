@@ -176,17 +176,12 @@ theorem leaders_eq_run_heads [LinearOrder α] (c : OrderMode) (w : List α) :
 
 private theorem run_count_eq_leaders_length [LinearOrder α] (c : OrderMode) (w : List α) :
     (runs c w).length = (leaders c w).length := by
-  rw [leaders_eq_run_heads]
-  have hlength (bs : List (List α)) (hn : [] ∉ bs) :
-      bs.length = (bs.filterMap List.head?).length := by
-    induction bs with
-    | nil => rfl
-    | cons b bs ih =>
-      have htail : [] ∉ bs := fun h => hn (List.mem_cons_of_mem _ h)
-      cases b with
-      | nil => exact (hn (by simp)).elim
-      | cons => simp [ih htail]
-  exact hlength _ ((maximal_runs_iff c w _).mp rfl).2.1
+  rw [leaders_eq_run_heads, List.length_filterMap_eq_countP]
+  apply Eq.symm
+  apply List.countP_eq_length.mpr
+  intro row hrow
+  apply List.isSome_head?.mpr
+  exact fun he => ((maximal_runs_iff c w _).mp rfl).2.1 (he ▸ hrow)
 
 private theorem flattened_iff_leaders [LinearOrder α] (c d : OrderMode) (w : List α) :
     Flattened c d w ↔ (leaders c w).IsChain (d.rel) := by
@@ -344,13 +339,9 @@ private theorem blocks_fit (c d : OrderMode) (a : Leaders m (r + 1))
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hu
       exact (makeRun_chain_iff c _ _).mpr (hh i)
   have hf : (blocks a qs).filterMap List.head? = List.ofFn a := by
-    have hfilter {k : ℕ} (f : Fin k → Fin m) (g : Fin k → List (Fin m)) :
-        (List.ofFn (fun i => f i :: g i)).filterMap List.head? = List.ofFn f := by
-      induction k with
-      | zero => rfl
-      | succ k ih => simp only [List.ofFn_succ, List.filterMap_cons, List.head?_cons,
-          ih]
-    exact hfilter a (fun i => sortedTail (qs i))
+    simp only [blocks, List.ofFn_eq_map, List.filterMap_map]
+    change ((List.finRange _).filterMap fun i => some (a i)) = _
+    rw [List.filterMap_eq_map']
   simp only [Flattened]
   constructor
   · rintro ⟨he, hf'⟩
