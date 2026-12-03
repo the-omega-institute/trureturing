@@ -6,6 +6,8 @@ Cyclic companion products and an affine lift for the sparse S3 coefficient equat
 
 Let K be a field, tau a field automorphism, M a two by two matrix and u a two-coordinate vector. Set S(v)=tau inverse applied coordinatewise to Mv+u. No invertibility of M is assumed. The forward recurrences start at P_0=I and q_0=0, with P_(i+1)=tau^i(M)P_i and q_(i+1)=tau^i(M)q_i+tau^i(u). Matrix twisting is entrywise; the multiplication order is part of the construction.
 
+McGuire and Sheekey give the homogeneous companion product and root counts in arXiv:1806.05853, sections 2.3 and 3.3. The column convention transposes their homogeneous product. The affine forcing and explicit lift are derived here.
+
 **Theorem 1.1 (Forward cyclic companion induction).**
 
 $$S^{i}(v)=tau^{-i}(P_{i}v+q_{i})$$

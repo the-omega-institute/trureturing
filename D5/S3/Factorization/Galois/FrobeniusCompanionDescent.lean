@@ -16,6 +16,10 @@ public import Mathlib.Tactic.LinearCombination
 /-!
 Omega original.
 
+McGuire and Sheekey (arXiv:1806.05853, sections 2.3 and 3.3) give the
+homogeneous companion product and root counts. This proof uses the column
+companion convention and includes the explicit inhomogeneous affine lift.
+
 The live companion recurrence for a cyclic field automorphism. The affine lift
 uses division by the period, so the period must be nonzero in the field. This
 includes period 17 in characteristic two, hence the GF(4^17)/GF(4) application.
