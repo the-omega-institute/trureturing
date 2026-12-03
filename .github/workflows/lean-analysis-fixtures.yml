@@ -20,11 +20,30 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - emission-verifier-comparison
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
         type: string
         required: false
+
+      tools_tag:
+        description: 'Published tools PR 133 preview tag'
+        required: false
+        type: string
+      tools_source:
+        description: 'Full published tools commit SHA'
+        required: false
+        type: string
+      tools_sha256:
+        description: 'Published trureturing-tools.tar.gz SHA-256 (64 hex)'
+        required: false
+        type: string
+      paired_host_base:
+        description: 'Actual host base commit with the paired predecessor pin'
+        required: false
+        default: '27d1c082d8a232aa164ab525744bab6141f3518d'
+        type: string
 
 permissions:
   contents: read
@@ -77,7 +96,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'emission-verifier-comparison' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -222,3 +241,101 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  emission-verifier-comparison:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'emission-verifier-comparison' && github.ref == 'refs/heads/integration-ci-emission-27d1c082-tests'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TOOLS_TAG: ${{ inputs.tools_tag }}
+      TOOLS_SOURCE: ${{ inputs.tools_source }}
+      TOOLS_SHA256: ${{ inputs.tools_sha256 }}
+      PAIRED_HOST_BASE: ${{ inputs.paired_host_base }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: validation
+          ref: ${{ github.sha }}
+          sparse-checkout: .github/fixtures/emission-verifier-133
+          persist-credentials: false
+      - run: |
+          mv validation/.github/fixtures/emission-verifier-133 "$RUNNER_TEMP/emission-fixture"
+          rm -rf validation
+      - uses: actions/checkout@v5
+        with:
+          ref: 134736939e4725bc419512c5b006617282e919c0
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Validate the public pairing and install the original tools
+        run: python3 -I -B "$RUNNER_TEMP/emission-fixture/replay.py" setup
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          cache: false
+          env: false
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report http:trureturing-lean-emission'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - name: Select compiler cache inputs from the fixed host's actual plans
+        run: python3 -I -B "$RUNNER_TEMP/emission-fixture/replay.py" plan
+      - id: keys
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Lean toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Install restored compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Restore published compiler shards for the selected roots
+        continue-on-error: true
+        uses: ./.github/actions/lean-report-cache
+        with:
+          operation: restore-compilers
+          targets-file: ${{ runner.temp }}/emission-comparison/cache-targets.txt
+      - name: Compare original, independent alpha.7, and verifier-only rollback
+        run: python3 -I -B "$RUNNER_TEMP/emission-fixture/replay.py" exercise
+      - name: Upload full reports, command results, emitted Markdown and comparison
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: scoped-emission-verifier-comparison
+          path: ${{ runner.temp }}/emission-comparison/
+          if-no-files-found: error
+          retention-days: 7
