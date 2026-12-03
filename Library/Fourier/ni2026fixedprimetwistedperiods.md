@@ -122,6 +122,27 @@ cusp-space dimension.
   comparison transfer the Haar bound to the growing character modulus.
 
 Both ranges allow an unbounded number of distinct prime divisors.
-The full-tuple density question for unrestricted conductors and the
-original every-tuple conjectures remain open.
+The density theorem below removes the conductor conditions.
 [Proofs and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7364860428)
+
+## Fixed-weight density at arbitrary common conductors
+
+Fix even weight \(K\), a parity, and a tuple size at most
+\(\dim S_K\). As the common conductor tends to infinity through
+admissible primitive conductors, a proportion \(1-o(1)\) of ordered
+distinct primitive-character tuples gives independent twisted periods
+simultaneously at every noncentral critical integer. The proportion
+of twists vanishing on a nonzero form tends to zero uniformly over
+the form. There is no condition on the factorization of the conductor.
+
+Polarized Cayley–Hamilton and the prime-power Hecke recurrence control
+the tails in total prime multiplicity relative to the Haar variance.
+Carbery–Wright and Jensen's inequality give a uniform small-value bound
+on the normalized Haar model. Quantitative primitive-character
+orthogonality supplies an exactly finitely independent phase model
+after smoothing and a vanishing correction in total variation.
+Introducing independent radii and applying Kane's Gaussian polynomial
+threshold theorem transfers the small-value estimate to the exact
+twist ensemble. The primitive functional equation supplies the
+lower critical integers. The every-tuple conjectures remain open.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7365304566)
