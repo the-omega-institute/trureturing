@@ -55,7 +55,7 @@ private lemma profilePoly_eval {M : ℕ} (w : Fin M → ℝ) (y : ℝ) :
     (profilePoly w).eval y = multiplicityProfile (finiteMultiplicityWeights w) y := by
   simp [profilePoly, multiplicityProfile, tsum_extend, eval_finsetSum]
 
-private lemma profilePoly_degree {M : ℕ} (w : Fin M → ℝ) :
+lemma profilePoly_degree {M : ℕ} (w : Fin M → ℝ) :
     (profilePoly w).natDegree ≤ M := by
   unfold profilePoly
   refine natDegree_sum_le_of_forall_le Finset.univ _ ?_
@@ -68,7 +68,7 @@ private lemma profilePoly_degree {M : ℕ} (w : Fin M → ℝ) :
     (natDegree_sub_le _ _).trans (max_le (by simp) hpow)
   exact (natDegree_mul_le.trans (by simpa using hsub)).trans n.isLt
 
-private lemma profilePoly_coeff_zero {M : ℕ} (w : Fin M → ℝ) :
+lemma profilePoly_coeff_zero {M : ℕ} (w : Fin M → ℝ) :
     (profilePoly w).coeff 0 = 0 := by
   rw [coeff_zero_eq_eval_zero, profilePoly_eval]
   simp [multiplicityProfile]
@@ -94,7 +94,7 @@ private lemma moment_integrable {j : ℕ} (hj : 1 ≤ j) :
   rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg h₀ _)]
   simpa only [pow_one] using pow_le_pow_of_le_one h₀ h₁ hj
 
-private lemma moment_pos {j : ℕ} (hj : 1 ≤ j) : 0 < moment j := by
+lemma moment_pos {j : ℕ} (hj : 1 ≤ j) : 0 < moment j := by
   refine (integral_pos_iff_support_of_nonneg (fun u => by positivity) (moment_integrable hj)).2 ?_
   have h : Function.support (fun u : ℝ => ((1 + u^2)⁻¹)^j) = univ := by
     ext u
@@ -106,7 +106,7 @@ private lemma moment_pos {j : ℕ} (hj : 1 ≤ j) : 0 < moment j := by
 def normalizedPoly {M : ℕ} (w : Fin M → ℝ) : ℝ[X] :=
   ∑ j ∈ Finset.range M, monomial j ((profilePoly w).coeff (j+1) * moment (j+1))
 
-private lemma normalizedPoly_eval {M : ℕ} (w : Fin M → ℝ) (r : ℝ) :
+lemma normalizedPoly_eval {M : ℕ} (w : Fin M → ℝ) (r : ℝ) :
     (normalizedPoly w).eval r =
       ∑ j ∈ Finset.range M, (profilePoly w).coeff (j+1) * moment (j+1) * r^j := by
   simp [normalizedPoly, eval_finsetSum, eval_monomial]
@@ -158,7 +158,7 @@ lemma normalizedPoly_coeff {M : ℕ} (w : Fin M → ℝ) {j : ℕ} (hj : j < M) 
   · intro hn
     exact (hn (Finset.mem_range.mpr hj)).elim
 
-private lemma profilePoly_comp_coeff {M : ℕ} (w : Fin M → ℝ) (i : Fin M) :
+lemma profilePoly_comp_coeff {M : ℕ} (w : Fin M → ℝ) (i : Fin M) :
     ((profilePoly w).comp (1-X)).coeff (i.val+1) = -w i := by
   unfold profilePoly
   simp only [sum_comp, mul_comp, C_comp, sub_comp, one_comp, pow_comp, X_comp, sub_sub_cancel,
@@ -287,7 +287,7 @@ lemma coefficient_add {M : ℕ} (w v : Fin M → ℝ) (k : ℝ) :
     Finset.sum_add_distrib, mul_add]
   ring
 
-private lemma coefficient_smul {M : ℕ} (a : ℝ) (w : Fin M → ℝ) (k : ℝ) :
+lemma coefficient_smul {M : ℕ} (a : ℝ) (w : Fin M → ℝ) (k : ℝ) :
     multiplicityCoefficient (finiteMultiplicityWeights (a • w)) k =
       a * multiplicityCoefficient (finiteMultiplicityWeights w) k := by
   simp_rw [coefficient_eq_poly, normalizedPoly_eval, profilePoly_smul, coeff_C_mul, mul_assoc,
