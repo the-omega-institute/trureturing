@@ -400,3 +400,18 @@ Every edge of a globally support-minimal detecting three-cycle has at least four
 
 The (2,2,2) all-serving distribution cannot have an exterior label serving all five apices in its assigned column. The pivot uses the maximum support incidence five and the restriction-rank obstructions. The remaining six service sets are nonempty and proper, with the two sets in each column covering all five apices.
 [Independent review and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7393719897)
+
+## Supported-incidence inequalities for the proper (2,2,2) remainder
+
+Let \(t\) count the supported opposite-base edges and \(g\) count actual zero-period cross-column exterior edges. The supported edge-link bound and the forced support theorem give \(3\le t\le4\), \(3\le g\le12-2t\), and the refinement \(2t+g+r\le12\), where \(r\) counts cross-column pairs outside the supported opposite-base set that lack an actual zero edge. The three remaining column support counts are \((1,1,1),(2,2,0),(2,1,1)\). The full mixed-row case remains open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7394967015)
+
+## Exclusion of opposite-base support counts (2,2,0)
+
+For the all-serving (2,2,2) distribution, both cases with opposite-base support counts (2,2,0) are impossible. Delete the two unsupported opposite-base edges while retaining the detecting cycle. The directed coface budget leaves at most one exceptional cross-column pair, which would have to occur in every supported three-column choice by the seven-set restriction theorem. Such a pair cannot meet every choice when all six labels serve. The remaining support counts are (1,1,1) and (2,1,1).
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7395467821)
+
+## Five serving exterior labels
+
+When exactly five exterior labels serve, at most one can serve all five apices in its assigned column. This excludes the entire (3,1,1) distribution, with the unused exterior label retaining arbitrary actual periods and cofaces. It also excludes the (2,2,1) subclass with another universally serving label. The (2,2,1) distribution with four proper service sets remains open.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7395586983)
