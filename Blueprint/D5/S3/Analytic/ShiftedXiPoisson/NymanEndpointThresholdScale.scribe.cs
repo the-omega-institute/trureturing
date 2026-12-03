@@ -38,9 +38,9 @@ internal sealed class NymanEndpointThresholdScaleDocument : IScribeDocumentDefin
                         + "that z(ε) lies in (0,1−ε²) and g⁽ᵏ⁾(z(ε)) = 0 for all sufficiently small "
                         + "positive ε, z(ε) raised to k+2 and divided by ε tends to 2(k+1).")),
                     Paragraph(Text(
-                        "The interpolant through depths 1 and b contributes a simple pole at b "
-                        + "with coefficient −(2−ε)/(ε(1−ε)²) when written against (b−x)⁻¹. "
-                        + "Separating that term and the rational poles at zero gives "
+                        "Write b = 1−ε² with 0 < ε < 1. After division by the node polynomial, "
+                        + "the subtracted interpolant's slope term is −(2−ε)/(ε(1−ε)²(b−x)). "
+                        + "Separate that term and the rational terms at zero to obtain, for 0 < x < b, "
                         + "ε x^(k+2) g⁽ᵏ⁾(x)/k! = ε Rₖ(ε,x) − x^(k+2) Sₖ(ε,x). "
                         + "The coefficients are continuous at (0,0), where Rₖ = 4(k+1) and Sₖ = 2.")),
                     Paragraph(Text(

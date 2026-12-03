@@ -125,9 +125,9 @@ private theorem continuousAt_slice_derivative (k : ℕ) {f : ℝ → ℝ → ℝ
 
 private theorem iteratedDeriv_inv_real (k : ℕ) (x : ℝ) :
     iteratedDeriv k (fun y : ℝ => y⁻¹) x = (-1 : ℝ)^k * k.factorial * (x⁻¹)^(k+1) := by
-  have h := (iteratedDerivWithin_one_div (𝕜 := ℝ) k isOpen_univ) (mem_univ x)
-  simpa only [iteratedDerivWithin_univ, one_div, show (-1 - (k : ℤ)) = -((k+1 : ℕ) : ℤ) by
-    push_cast; omega, zpow_neg, zpow_natCast, inv_pow] using h
+  simpa only [show (-1 - (k : ℤ)) = -((k+1 : ℕ) : ℤ) by
+    push_cast; omega, zpow_neg, zpow_natCast, inv_pow] using
+    PositiveMultiplicitySamples.iteratedDeriv_inv k x
 
 private theorem iteratedDeriv_depth_inv (k : ℕ) (b x : ℝ) :
     iteratedDeriv k (fun y : ℝ => (b - y)⁻¹) x = (k.factorial : ℝ) * ((b - x)⁻¹)^(k+1) := by
