@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Arith;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Additive;
 
 internal sealed class NathansonAdditiveHBasisWeakRefutationDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Arith/NathansonAdditiveHBasisWeakRefutation.";
+    private const string Prefix = "D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.";
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/nathanson2026hbases");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(

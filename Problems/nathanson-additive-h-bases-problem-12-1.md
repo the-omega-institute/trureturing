@@ -5,7 +5,7 @@ doi: null
 url: https://arxiv.org/abs/2605.26425v3
 triage: theorem
 motivation_gids:
-  - D5/S3/Arith/NathansonAdditiveHBasisWeakRefutation.result
+  - D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.result
 ---
 
 # Refutation of Nathanson's additive h-basis weak inequality
@@ -51,7 +51,7 @@ and the exclusion of every four-set from covering through 90.
 
 - Preregistration [#37961](https://github.com/the-omega-institute/trureturing/issues/37961)
 - [Nathanson, arXiv:2605.26425v3, printed page 9](https://arxiv.org/pdf/2605.26425v3#page=9)
-- Lean declaration `D5/S3/Arith/NathansonAdditiveHBasisWeakRefutation.result`
+- Lean declaration `D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.result`
 
 ## Triage
 

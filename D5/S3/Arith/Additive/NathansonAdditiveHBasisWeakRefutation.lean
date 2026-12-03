@@ -1,16 +1,16 @@
-/- GID: D5/S3/Arith/NathansonAdditiveHBasisWeakRefutation
+/- GID: D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation
    generality: I
-   mirror-B: D5/B/S3/Arith/NathansonAdditiveHBasisWeakRefutation
+   mirror-B: D5/B/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation
    mirror-E: none(waiver:kernel-checked-refutation)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/NathansonAdditiveHBasisWeakRefutation.claim; result=D5/S3/Arith/NathansonAdditiveHBasisWeakRefutation.result; claim=D5/S3/Arith/NathansonAdditiveHBasisWeakRefutation.claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.claim; result=D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.result; claim=D5/S3/Arith/Additive/NathansonAdditiveHBasisWeakRefutation.claim
    digest: Refutes Nathanson Problem 12(1) by comparing endpoints 99 and 89 at h=8 and k=4. -/
 
 import D5.S3.Arith.NathansonAdditiveHBasisRefutation
 
 open scoped Pointwise
 
-namespace D5.S3.Arith.NathansonAdditiveHBasisWeakRefutation
+namespace D5.S3.Arith.Additive.NathansonAdditiveHBasisWeakRefutation
 
 open NathansonAdditiveHBasisRefutation (segmentLength nonnegativeMaximum)
 
@@ -294,4 +294,4 @@ theorem result : ¬ claim := by
 
 end
 
-end D5.S3.Arith.NathansonAdditiveHBasisWeakRefutation
+end D5.S3.Arith.Additive.NathansonAdditiveHBasisWeakRefutation
