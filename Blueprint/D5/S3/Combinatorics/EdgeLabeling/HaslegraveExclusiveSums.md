@@ -72,6 +72,10 @@ $$\neg \left(\exists K \in \mathbb{N},\; \forall N \in \mathbb{N},\; \exists n \
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/HaslegraveExclusiveSums.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/haslegrave-exclusive-sum-bounded-sum-index` (refuted) by `D5/S3/Combinatorics/EdgeLabeling/HaslegraveExclusiveSums.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"haslegrave-exclusive-sum-bounded-sum-index","declaration_gid":"D5/S3/Combinatorics/EdgeLabeling/HaslegraveExclusiveSums.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* John Haslegrave (2023). *Sum index, difference index and exclusive sum number of graphs*. DOI: [10.1007/s00373-023-02624-0](https://doi.org/10.1007/s00373-023-02624-0). URL: <https://arxiv.org/abs/2104.06959v3>.

@@ -63,7 +63,10 @@ internal sealed class HaslegraveExclusiveSumsDocument : IScribeDocumentDefinitio
                     + "refined sums. Interval translation produces positive exclusive labels. Edgeless "
                     + "graphs use zero added vertices. Taking N = K times 3 to the power (K - 1) "
                     + "contradicts the asserted strict excess for every natural K."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("haslegrave-exclusive-sum-bounded-sum-index"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static DocumentBlock Definition(string name, string title, string text) => Describe.Lean(
