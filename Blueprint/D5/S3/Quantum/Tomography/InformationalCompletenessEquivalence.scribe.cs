@@ -52,7 +52,13 @@ internal sealed class InformationalCompletenessEquivalenceDocument : IScribeDocu
                         + "periodized GUE eigenvalue-difference density at zero. For each mode count, "
                         + "sufficiently high ranks are positive uniformly over noise strengths bounded "
                         + "away from zero. For three modes the rank cutoff can be chosen uniformly "
-                        + "over every noise strength.")))))));
+                        + "over every noise strength.")),
+                Paragraph(Text(
+                    "In three modes, when the squared noise strength is c/(k+1) with c positive, "
+                        + "the multiplier decays exponentially as the rank k increases. The "
+                        + "logarithmic growth rate of the inverse amplification per rank is the "
+                        + "smaller of c and π²/c. The Library proof gives the two leading "
+                        + "contributions across this transition.")))))));
 
     private static Formula CompletenessFormula()
     {

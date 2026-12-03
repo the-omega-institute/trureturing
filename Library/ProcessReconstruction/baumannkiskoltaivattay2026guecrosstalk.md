@@ -228,7 +228,7 @@ B_K(x) = K g_x(0) + (3/(2pi)) integral
 This uses J(cos(K theta))=K to move the value at zero into the displayed
 positive first term.
 
-The marginal integral is positive in the regime under discussion.
+The integral over the torus density slice is positive in the regime under discussion.
 For a fixed dimensional constant C>0, on [0,2pi],
 
 ```text
@@ -313,6 +313,67 @@ Consequently only finitely many three-mode ranks, beyond the exact
 certificates through rank 25, can possibly violate all-strength positivity.
 A numerical cutoff and the sign in the remaining finite range are open. At fixed positive noise the inverse amplification is asymptotic to
 2 k^(M−1)/[(M−1)! g_sigma(0)] on any sector visible in the ideal frame.
+
+### Exponential inverse amplification at three-mode weak noise
+
+Let K=k+1 and take σ²=c/K with c>0. There are two positive leading
+contributions to the three-mode multiplier, uniformly for c in compact
+subsets of (0,∞).
+
+```text
+εₖ(3,√(c/K)) = A(c) exp(−cK) (1+o(1))
+             + B(c) √K exp(−π²K/c) (1+o(1)),
+A(c) = 2c³ exp(−2c) / [(1−exp(−c))² (1−exp(−2c))],
+B(c) = π^(13/2) / [2 c^(7/2)].
+```
+
+Thus −log(εₖ)/K tends to min(c,π²/c). The corner sum gives the
+dominant term for fixed c<π. For fixed c≥π, the one-coordinate
+integral gives the dominant term. At c=π the exponential rates
+coincide and the integral carries the additional factor √K.
+When the ideal frame eigenvalue is nonzero, the sector survives and
+the noise-induced inverse amplification grows exponentially in K.
+
+For the corner sum in the preceding proof, first consider exactly two
+coordinates with |mᵢ|>K. They have opposite signs. There are six
+ordered choices for their positions. In each choice write the weights
+as (K+r,−K−s,s−r), with integers r,s≥1 and |r−s|≤K. Then
+R_K=min(r,s) and q=K²+K(r+s)+r²−rs+s². For fixed r,s the normalized
+summand has the following limit.
+
+```text
+K^(-3) exp(cK) R_K Φ(√(c/K) m)
+    → −(c³/3) min(r,s) exp(−c(r+s)).
+```
+
+The discriminant of m/K tends to 4, and only its cubic Gaussian
+term survives the K^(-3) factor. After removing exp(−cK), each
+summand is bounded by a polynomial in r+s times exp(−a(r+s)),
+where a is the minimum c of the compact interval. This majorant
+and the individual uniform limits justify summation. If all three
+absolute coordinates exceed K, two have the same sign and the
+third exceeds 2K in magnitude. Then q≥3K². Bound the entire polynomial in absolute value and split
+the Gaussian as exp(−2cK) times a summable Gaussian in m/K on this
+region. The result is negligible after multiplying by K^(-3) exp(cK). Summing the six leading corner limits gives A(c),
+using min(r,s)=Σ_(j≥1) 1_(r,s≥j) to evaluate the two geometric sums.
+
+For the one-coordinate integral, the unordered eigenvalue density
+is normalized by 12(2π)^(3/2). Integrating out λ₃ in the difference
+coordinates contributes √(2π/3). Converting to probability Haar
+measure on the torus contributes (2π)². Hence the alias formula in
+the preceding proof has C=π/(6√3). Its scaled L1 limit yields
+
+```text
+∫ A_x(θ) dθ ~ 4 C π^6 √(3π) x^(-7/2) exp(−π²/x).
+```
+
+The cosine integral is negligible uniformly since K√x=√(cK)
+tends uniformly to infinity. A nonzero density term at the origin
+requires two nonzero distinct integer lifts ℓ,n. These satisfy
+ℓ²−ℓn+n²≥3. Their exponential rate is at least 4π²/x, so
+K g_x(0) is negligible as well. The integral in B_K has coefficient
+3/(4π) after the cosine term is removed. Substituting C and x=c/K
+and dividing by K³ gives the stated B(c).
 
 ## Reproducing the rational checks
 
