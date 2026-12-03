@@ -2231,6 +2231,31 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                     + "maximum over the causal strategy class. The optimal trace distance lies "
                     + "between 0.540346671662962641 and 0.540346671662962661. The polynomial "
                     + "system, rational certificate and formalization target are in request #1342.")))),
+            new DocumentBlock.Section(H("Optimal bin placement for relaxing-qubit readout"), Blocks(
+                Paragraph(Text(
+                    "In Bugu's continuous measurement model, a qubit changes its measured drift "
+                    + "at an independent exponentially distributed relaxation time. A finite partition "
+                    + "reports only measurement increments. Conditional on those increments, the "
+                    + "discarded paths in the bins are independent Brownian bridges. When relaxation "
+                    + "can go unobserved, the conditional likelihood crosses every positive threshold "
+                    + "above its fixed survival contribution. This makes the optimal Bayes error "
+                    + "strictly larger for every finite partition at a positive horizon.")),
+                Paragraph(Text(
+                    "Condition on the bridge from the initial time to the final measurement, "
+                    + "leaving the terminal Gaussian increment random. The full and binned likelihoods "
+                    + "are strictly increasing functions of that increment. The risk difference is "
+                    + "an integral between their decision thresholds. Changing variables by the full "
+                    + "likelihood makes its leading term a weighted conditional variance. The covariance "
+                    + "integrated over one discarded bridge is h³/12 for bin width h, and the "
+                    + "conditional fourth moment controls the remainder uniformly as the mesh vanishes.")),
+                Paragraph(Text(
+                    "The leading error has the form K Σⱼ hⱼ³g(aⱼ), with g a positive continuous "
+                    + "profile of the likelihood at the full decision threshold and aⱼ the bin's left "
+                    + "endpoint. Equal widths give loss of order n⁻². With n bins, placing the cuts at "
+                    + "equal masses of the cube root of g minimizes the leading error. In a separate "
+                    + "observation model with perfect independent emission flags, the terminal "
+                    + "increment and the flag preserve the full Bayes error exactly. The coefficient "
+                    + "and proofs are in request #1353.")))),
             new DocumentBlock.Section(H("Approximate phase records under adaptive observation"), Blocks(
                 Paragraph(Text(
                     "Fix m windows per block and K distinct equally spaced "
