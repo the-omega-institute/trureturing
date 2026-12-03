@@ -327,3 +327,10 @@ product gives the complexified vanishing for every prime, including
 2. This leaves the higher equivariant obstructions open, including
 on the bounded-growth range of the finite strict-gap problem.
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7378250803)
+
+## Actual real and chromatic Euler obstructions
+
+For the binary cyclic sphere-product candidate, the Euler class of the actual real reduced regular representation vanishes in canonically twisted real KO at every stage \(m\ge4n_1+3\). The equivariant real spinor model retains real two-torsion. A cyclotomic divisibility estimate and the skeletal filtration of the initial sign line give the bound independently of later sphere ranks.
+
+Under \(n_m\le A p^m\), a single sufficiently late stage threshold kills the actual Euler class in every finite-height Morava K-theory simultaneously, together with the ordinary mod-prime and rational images. The finite stable Euler map is therefore externally smash nilpotent at each such stage, with a stage-dependent exponent. Stable or actual sections and a positive dynamical-dimension lower bound remain open.
+[Complete proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1016#issuecomment-7383608600)

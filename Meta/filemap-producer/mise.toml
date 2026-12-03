@@ -1,19 +1,19 @@
-# CI adapter source a66d91920f2345f3ba5083788b90a7a62ea560b0
+# CI adapter source db32449424e9ac9c9e56ec71036e7ffbac81dbc9
 [tools."http:trureturing-ci-check"]
-version = "0.1.0-alpha.11.pr.36.2"
+version = "0.1.0-alpha.15.pr.44"
 bin = "trureturing-ci-check"
 
 [tools."http:trureturing-ci-check".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.11.pr.36.2/trureturing-ci-check-macos-aarch64.tar.gz"
-checksum = "sha256:f5b0964bce91d7bb10607b59bdbb5c119ddca2ec83831f31bb4a67f0afaf8629"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.15.pr.44/trureturing-ci-check-macos-aarch64.tar.gz"
+checksum = "sha256:9a227f16e9f6a9c1f2adfb5912dd4ff5adea4f7612f13f03c0c606163ad0d8ba"
 
 [tools."http:trureturing-ci-check".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.11.pr.36.2/trureturing-ci-check-linux-aarch64.tar.gz"
-checksum = "sha256:eadf4cb07f64427209e08e17d468762388b30ca9bef90899a30db94ee8c5a52a"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.15.pr.44/trureturing-ci-check-linux-aarch64.tar.gz"
+checksum = "sha256:273502318a3cad9131472c2d6734fa066f9d0fa41f9950b420ad5ab851b7d1cc"
 
 [tools."http:trureturing-ci-check".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.11.pr.36.2/trureturing-ci-check-linux-x86_64.tar.gz"
-checksum = "sha256:402c18b965f7815cfbca3581605d97f46faacdb3dbeb6adba65bd45581a757cf"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.15.pr.44/trureturing-ci-check-linux-x86_64.tar.gz"
+checksum = "sha256:af8c7b82d9a97a43260097bc86fead04aab13e628b3f742b6c9b02f9909a7b5f"
 
 # Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11
 [tools."http:chrono-ci"]
@@ -32,11 +32,14 @@ checksum = "sha256:a713fd4f011212e3ff7580594b097a51531c49c3c548f3254af62985c75fd
 url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-aarch64"
 checksum = "sha256:00daf0a95c8ab10c8a41ef4d81a895e38a76badba67f2b5c999d4eaa771c2f0c"
 
-# Source 08090abf007ac13ca48227fb0f47866f399c482c
+# Source 6afbcacbabbf468df30676d0d5e2f66174bfd596
 [tools."http:trureturing-scribe-filemap"]
-version = "source-08090abf007a"
-url = "https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/08090abf007ac13ca48227fb0f47866f399c482c"
-checksum = "sha256:e87c1c58e611496c18ae6900546fb5f0487891b4307fe6a6dd00f9d43f426128"
+version = "source-6afbcacbabbf"
+url = "https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/6afbcacbabbf468df30676d0d5e2f66174bfd596"
+checksum = "sha256:ae2644137f43d6eb2896ed2964a790b9bed969c8b323a093aa48588e18bae294"
 format = "tar.gz"
 strip_components = 1
 bin_path = "bin"
+
+[env]
+TRURETURING_FILEMAP_SCRIBE_BINDINGS = "1"

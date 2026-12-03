@@ -59,7 +59,7 @@ internal sealed class CanonicalLiDiskEquivalenceDocument : IScribeDocumentDefini
             Describe.Lean(DescribeId.Create("rh-iff-canonical-li-disk-summable"),
                 DeclarationHandle.Create(Prefix + "rh_iff_canonical_li_disk_summable"), H("Close both directions of the canonical criterion"),
                 StatementSource.FromAuthor(Iff(RH, AllSummable)), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The forward proof is combined with the prior analytic-order converse. Neither the arithmetic condition nor RH is asserted unconditionally."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("The forward proof is combined with the prior analytic-order converse. Applying rh_canonical_li_disk_summable to the frozen theorem D5/S3/Zeros/GRH.riemannHypothesis gives absolute summability at every nonnegative radius below one."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rh-iff-canonical-li-global-expansion"),
                 DeclarationHandle.Create(Prefix + "rh_iff_canonical_li_global_expansion"), H("The actual full-disk expansion is equivalent to RH"),
                 StatementSource.FromAuthor(Iff(RH, Disk(Expansion))), AssessedProvenance.FromRepo(),

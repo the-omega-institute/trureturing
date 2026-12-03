@@ -1,0 +1,16 @@
+# Source 2ab4dd9c68678d699b9ee011add1ab946ad30040
+[tools."http:trureturing-lean-slot"]
+version = "0.1.0-alpha.1.pr.94"
+bin = "trureturing-lean-slot"
+
+[tools."http:trureturing-lean-slot".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-slot-v0.1.0-alpha.1.pr.94/trureturing-lean-slot-linux-aarch64"
+checksum = "sha256:9b537ae24c38c53949901ae2e90792920d095edd753840e822a8109b1667b958"
+
+[tools."http:trureturing-lean-slot".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-slot-v0.1.0-alpha.1.pr.94/trureturing-lean-slot-linux-x86_64"
+checksum = "sha256:5b4e9eb3b2f094f4b269c426fdd3ea7e827297ff81a982505a00e35a3b11770e"
+
+[tools."http:trureturing-lean-slot".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lean-slot-v0.1.0-alpha.1.pr.94/trureturing-lean-slot-macos-aarch64"
+checksum = "sha256:0e9e58515ae845fd096fd5ad26ea7351526a7ffbd23055a2d30a2f166570a90e"

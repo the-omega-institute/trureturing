@@ -459,3 +459,52 @@ with equal integrated value exclude pointwise determinant ordering
 and the proposed Ky Fan majorization route. The integrated inequality
 remains open.
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7378667287)
+
+## Equivalence with rank-one-ancilla product testing
+
+For every fixed positive integer \(k\), universal data processing
+for optimized divergences of at most \(k\) positive shifted-resolvent
+terms is equivalent to trace-positive-part contraction of the
+pencils \(bb^*\otimes A-E\otimes B\) under positive trace-preserving
+maps on the second factor, for positive definite diagonal \(E\),
+\(A,B\geq0\), and ancillary dimension at most \(k\).
+
+The new reverse implication preserves a strict product-testing
+violation exactly under the shared shifts \(A\mapsto A+tB\) and
+\(E\mapsto E+tbb^*\). A normalized reverse positive map and an
+observable \((tI+B^{-1/2}AB^{-1/2})^{-1}\) give a finite-mixture
+comparison defect with inverse-Jensen loss bounded explicitly
+by \(O(1/t)\). Diagonalizing the shifted ancillary matrix and
+rescaling the poles preserve the term-count bound and yield a
+constructive density witness for the divergence violation.
+The universal product-testing inequality remains open.
+[Full equivalence proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7380793570)
+
+## Breuer–Hall interpolation and exact Helstrom derivative pencils
+
+Every standard Breuer–Hall map in even dimension at least four admits a decomposable trace-preserving interpolant on each fixed pair of Hermitian inputs. In dimension four, the traceless quaternionic self-dual space is a Clifford spin system, whose two-dimensional subspaces can be negated by unitary conjugation. Compressing to pairs of quaternionic coordinate blocks and summing the corresponding interpolants gives the all-even-dimensional theorem. An antisymmetric Kraus expansion extends it to positive extended reduction maps in dimension at least three with explicit trace-preserving input normalization. These maps satisfy the preceding testing inequality and the decomposable-map divergence theorem.
+
+Every exact optimal joint Helstrom effect yields a PPT operator of Schmidt rank at most three whose kernel contains the maximally entangled vector. Its Choi pairing gives the exact directional score. Compression of the Choi matrix off that vector excludes positive scores from the identity for standard Breuer–Hall and cyclic/generalized Choi maps. Finite-step cyclic contraction and unrestricted positive-map DPI remain open.
+[Proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7381990166)
+
+## Weighted four-input interpolation
+
+Every extended reduction map has a self-adjoint decomposable interpolant on any four fixed Hermitian inputs with the same trace functional on every input. Choosing one of the four inputs as the adjoint output weight preserves the interpolation under arbitrary completely positive input and output operations whose composite is trace preserving. This gives joint positive-part contraction and optimized-divergence DPI for the resulting positive maps, including normalized invertible output filters of standard Breuer–Hall maps. An exact rational nonunital indecomposable map in this class has a normalized PPT witness of Choi pairing \(-49/3174\).
+
+An explicit two-by-two joint testing problem has unrestricted Helstrom value 1 and every PPT effect has score at most 323/324. The general positive-map inequality remains open.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7384847945)
+
+## Finite-step contraction for cyclic averages of Ha maps
+
+Let \(\Phi_{n,k}\) be Ha's normalized positive TP cyclic map, with \(n\ge4\) and \(1\le k\le n-2\). Both
+\[
+U_n=\frac1{n-2}\sum_{k=1}^{n-2}\Phi_{n,k},\qquad
+V_n=\frac{\Phi_{n,1}+\Phi_{n,n-2}}2
+\]
+admit decomposable TP interpolation on every fixed positive input pair. The uniform average is an exact sum of embedded cyclic qutrit Choi branches over triples. The endpoint average has an exact polygon-fan branch identity with additional two-level CP and coCP terms. Trace weights are preserved by the local interpolants. Their convex combinations, and TP sums of CP sandwiches of the displayed branches, therefore satisfy finite-step joint positive-part contraction and Li's optimized-divergence DPI. A common exact PPT Choi witness proves indecomposability with normalized pairing \(-1/[(n-1)(2n+1)]\). The individual Ha endpoints in dimension at least four and the unrestricted positive-map DPI remain open. The coordinate qutrit-and-edge branch cone cannot represent any single endpoint.
+[Full proof and independent exact verification](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7386903586)
+
+## Singular-output decomposition obstruction for individual Ha maps
+
+Neither four-level Ha endpoint is a finite sum of a decomposable map and positive maps whose value on the identity is singular. Phase-torus saturation and exact rational linear elimination determine the possible matrix-unit supports. For the first endpoint, the nonnegative forwards transport is a balanced cycle, whereas each singular-output summand has a missing coordinate. For the second, a three-coordinate corner has diagonal self budget at least \((1+\sqrt3)/2\) times its forwards transport, violating the target budget. The first-endpoint obstruction holds analytically for every \(n\ge3\), also excluding CP sandwiches through arbitrary strictly smaller positive-map cores. This leaves pair-dependent interpolation and individual endpoint optimized-divergence DPI open.
+[Proof, exact kernel certificate and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7387810556)
