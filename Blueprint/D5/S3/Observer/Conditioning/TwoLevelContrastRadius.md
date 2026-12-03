@@ -16,7 +16,7 @@ $$\forall t, d, radiusLaw(t,d,E(t))$$
 
 *Commentary.*
 
-The first clause bounds the absolute change from E(t) to E(U(t,d)) by the unit-circle norm of the class of (d−c)/2. The second clause attains this bound as a positive increment for every pair of lifts, with an initially exact singleton trial at contrast c. The last clause characterizes all protocols for which the attained least feasible radius at every real s equals half the circular distance of s from zero. This holds exactly when zero is feasible at zero contrast and every feasible radius at half contrast is at least one quarter.
+The first clause bounds the absolute change from E(t) to E(U(t,d)) by the unit-circle norm of the class of (d−c)/2. The second clause attains this bound as a nonnegative increment for every pair of lifts, with an initially exact singleton trial at contrast c. This increase is strictly positive exactly when the lift difference is outside the even integers. The last clause characterizes all protocols for which the attained least feasible radius at every real s equals half the circular distance of s from zero. This holds exactly when zero is feasible at zero contrast and every feasible radius at half contrast is at least one quarter.
 
 The two roles have opposite relative displacements of equal circle norm. The triangle inequality bounds the error change after taking the largest retained residual. Applying the inverse origin shift gives the reverse bound. A zero-role singleton at origin zero attains the full circle norm. Thus a lift change of two has zero effect, while a lift change of three halves has worst increase one quarter.
 
