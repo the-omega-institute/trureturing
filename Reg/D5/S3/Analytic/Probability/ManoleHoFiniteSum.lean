@@ -1,7 +1,9 @@
-import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Analytic.Probability.ManoleHoFiniteSum
-import Reg.Support.DependentFamily
-import Reg.Support.SingleDependentReadout
+module
+
+public import LeanInformationAuditInterface.Contract.Registration
+public import D5.S3.Analytic.Probability.ManoleHoFiniteSum
+public import Reg.Support.DependentFamily
+public import Reg.Support.SingleDependentReadout
 
 /-! # Source realization for the original finite Gaussian moment equations -/
 
@@ -11,7 +13,7 @@ open LeanInformationAudit
 
 set_option autoImplicit false
 
-noncomputable section
+@[expose] public noncomputable section
 namespace Reg.D5.S3.Analytic.Probability.ManoleHoFiniteSum
 
 private abbrev signature : Signature where
