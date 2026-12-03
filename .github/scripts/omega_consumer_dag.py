@@ -10,8 +10,6 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/scripts/worktree"))
-from lean_module_dag import receipt_cache_id, unit_key, unit_row
-from lean_generation_plan import digest
 
 OMEGA_URL = "https://github.com/the-omega-institute/omegamath"
 
@@ -41,8 +39,15 @@ def reachable(graph, roots):
     return result
 
 
+def unit_row(key, members):
+    from lean_module_dag import unit_row as compiler_unit_row
+    return compiler_unit_row(key, members)
+
+
 def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, strict_needs=(),
           audit_driver="OmegaChecks.Audit", root=ROOT):
+    from lean_module_dag import unit_key
+
     selected = scope["consumers"]
     strict = graphs["strict"]
     members = reachable(strict, selected)
@@ -193,6 +198,8 @@ def discover_plan(scope, adapter, discovered, lean, *, root=ROOT):
 
 
 def compiler_context(root, package, sources, graph):
+    from lean_generation_plan import digest
+
     # The checkout and release verifier pin the Omega revision. A unit checkpoint
     # depends on the selected sources, compiler options and prerequisite outputs.
     def files(paths):
@@ -223,6 +230,8 @@ def compiler_context(root, package, sources, graph):
 
 
 def collect_reports(plan_path, parts, output):
+    from lean_module_dag import receipt_cache_id
+
     plan = json.loads(plan_path.read_bytes())
     units = plan["compiler_dag"]["units"]
     expected = {key: unit["module"] for key, unit in units.items() if unit["kind"] == "audit"}

@@ -12,7 +12,6 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/scripts/workflow"))
-from ci_detect import read_changed
 from omega_consumer_dag import OMEGA_URL, host_pin_file, reachable
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
@@ -30,6 +29,11 @@ RELEASE_INPUTS = {"lean-toolchain", "lakefile.toml", "lake-manifest.json",
                   "Meta/omegamath-release.json", "Meta/omegamath-verifier/mise.toml",
                   ".github/scripts/verify-omegamath-release.py"} | REG_INPUTS
 REPORT = ".lake/build/omega-checks/selected-official-axioms.json"
+
+
+def read_changed(path):
+    from ci_detect import read_changed as read_manifest
+    return read_manifest(path)
 
 
 def namespace(name):
@@ -313,7 +317,24 @@ def main():
     preflight.add_argument("--activation", action="store_true")
     preflight.add_argument("--host-impact", action="store_true")
     args = parser.parse_args()
-    if args.activation or args.host_impact:
+    if args.activation:
+        if args.changed is None:
+            parser.error("activation requires a changed-path manifest")
+        try:
+            manifest = args.changed.read_bytes()
+        except FileNotFoundError:
+            parser.error("activation requires a changed-path manifest")
+        flags = []
+        if CURRENT_WORKFLOW.encode() in manifest.split(b"\0") and not effective_paths([CURRENT_WORKFLOW], args.base):
+            flags.append("--unchanged-workflow")
+        subprocess.run(
+            ["mise", "-C", str(ROOT / "Meta/ci-path-selection"), "exec",
+             "http:trureturing-ci-detect", "http:chrono-ci", "--", "/usr/bin/env", "-C", str(ROOT),
+             "trureturing-ci-detect", "--omega-activation", *flags],
+            input=manifest, check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        return
+    if args.host_impact:
         from ci_contract import load
         paths = read_changed(args.changed) if args.changed else None
         if paths is None:
@@ -321,9 +342,7 @@ def main():
         contract, _ = load(ROOT)
         paths = effective_paths(paths, args.base)
         route = activation(contract, paths)
-        if args.activation:
-            print(route)
-        elif route == "headers":
+        if route == "headers":
             print(str(host_source_impact(paths)).lower())
         else:
             parser.error("--host-impact requires a host-source hit")
