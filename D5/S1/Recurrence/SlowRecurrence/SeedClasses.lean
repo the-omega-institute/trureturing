@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S1/Recurrence/SlowRecurrence/SeedClasses
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [lit/aliabadi2026slowrecurrences]
+   anchors: []
    utility: none
    digest: Bounded seeds are classified by the index modulo four. -/
 

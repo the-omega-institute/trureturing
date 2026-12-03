@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S1/Recurrence/SlowRecurrence/CriticalSet
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [lit/aliabadi2026slowrecurrences]
+   anchors: []
    utility: none
    digest: Logarithmic asymptotics for Aliabadi’s full critical set. -/
 
