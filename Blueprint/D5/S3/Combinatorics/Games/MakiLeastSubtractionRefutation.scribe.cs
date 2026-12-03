@@ -34,9 +34,7 @@ internal sealed class MakiLeastSubtractionRefutationDocument : IScribeDocumentDe
                     + "Move one would take heap one to zero, and move four would take heap five to one. "
                     + "Those pairs of P-positions forbid the two alternative moves. Finally three equals "
                     + "one plus two, so the proposed singleton contains the positive heap one."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("maki-2026-least-subtraction-set"), ResolutionKind.Refuted)))));
+                DescribeRole.Theorem))));
 
     private static Formula Claim()
     {

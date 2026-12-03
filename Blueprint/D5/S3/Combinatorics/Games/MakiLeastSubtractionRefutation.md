@@ -22,10 +22,6 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Games/MakiLeastSubtractionRefutation.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/maki-2026-least-subtraction-set` (refuted) by `D5/S3/Combinatorics/Games/MakiLeastSubtractionRefutation.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"maki-2026-least-subtraction-set","declaration_gid":"D5/S3/Combinatorics/Games/MakiLeastSubtractionRefutation.result","resolution_kind":"refuted"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Takuto Maki (2026). *Extremal elements of the family of subtraction sets with common P-positions in subtraction games*. DOI: [10.48550/arXiv.2612.03786](https://doi.org/10.48550/arXiv.2612.03786). URL: <https://arxiv.org/abs/2612.03786v1>.
