@@ -19,3 +19,4 @@ Let o be an Eulerian orientation of the labeled complete bipartite graph with po
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/Eulerian/BipartiteArborescence.normalized_inward_count`
+- Dependency: [D5/S3/Combinatorics/Graph/DirectedAllMinorsMatrixTree](../DirectedAllMinorsMatrixTree.md)
