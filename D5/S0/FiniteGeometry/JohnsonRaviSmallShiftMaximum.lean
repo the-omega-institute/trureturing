@@ -792,7 +792,7 @@ theorem weighted_shiftCount_eq_sum_planeFibers {M C : Type*}
     Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   rfl
 
-theorem orderedTriples_add_deficit_le {n s : ℕ} (hs : s = 4 ∨ s = 5)
+private theorem orderedTriples_add_deficit_le {n s : ℕ} (hs : s = 4 ∨ s = 5)
     (A B : Finset (Ambient n)) (hA : A.card = s) :
     shiftTripleCount A B + deficit s (B.card : ZMod 9) ≤ s * B.card := by
   obtain ⟨u, _, v, _, huv, hselect⟩ :=

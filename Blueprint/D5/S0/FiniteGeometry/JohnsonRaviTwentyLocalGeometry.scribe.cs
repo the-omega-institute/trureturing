@@ -32,7 +32,49 @@ internal sealed class JohnsonRaviTwentyLocalGeometryDocument : IScribeDocumentDe
                 "The unique partial fiber satisfies the twenty-shift bound", ClosePartial(),
                 "The ternary field is F and Cube is its three-dimensional vector space. Slice(C,k) is the cube section at level k. " +
                 "The row supplies the permitted occupancy, directional cap, spread and lower budget. " +
-                "The proof uses the cardinality-square bound for sizes five and eight and directional matching bounds for the other sizes."))));
+                "The proof uses the cardinality-square bound for sizes five and eight and directional matching bounds for the other sizes."),
+            Claim("johnson-ravi-twenty-translate", "translate",
+                "Cube translation", TranslationDefinition(),
+                "The image of X under addition of u.", DescribeRole.Definition),
+            Claim("johnson-ravi-twenty-mem-translate", "mem_translate",
+                "Membership in a translated set", TranslationMembership(),
+                "Translation by u is a bijection with inverse translation by minus u."),
+            Claim("johnson-ravi-twenty-translate-add", "translate_add",
+                "Composing translations", TranslationComposition(),
+                "Composition adds the two translation vectors."),
+            Claim("johnson-ravi-twenty-cross", "cross",
+                "Overlap between successive slices", CrossDefinition(),
+                "Count points in slice z whose translate lies in slice 1+z.", DescribeRole.Definition),
+            Claim("johnson-ravi-twenty-cross-le", "cross_le",
+                "Cross overlap bound", CrossBound(),
+                "A matched point belongs to both slices after translation."),
+            Claim("johnson-ravi-twenty-cross-eq-sum", "cross_eq_sum",
+                "Transverse overlap decomposition", CrossSum(),
+                "Every point has one second coordinate."),
+            Claim("johnson-ravi-twenty-full-cross-forces-translation", "full_cross_forces_translation",
+                "Saturated cross forces a translate", FullCross(),
+                "Equal slice sizes and saturation force equality after translation."),
+            Claim("johnson-ravi-twenty-saturated-transverse-count", "saturated_transverse_count",
+                "Divisibility of saturated alignment count", SaturatedCount(),
+                "The number of matching translations is bounded by the order of the stabilizer of the nonempty slice."),
+            Claim("johnson-ravi-twenty-count-high-overlap", "count_high_overlap",
+                "Bound on shifts with high overlap", HighCount(),
+                "The horizontal mass bounds the horizontal count. The two other signs contribute equally."),
+            Claim("johnson-ravi-twenty-score-bound-at-threshold", "score_bound_at_threshold",
+                "Score bound at an overlap threshold", ThresholdScore(),
+                "Every overlap below k is at most k-1."),
+            Claim("johnson-ravi-twenty-tail-score-le", "tail_score_le",
+                "Tail score bound", TailScore(),
+                "Separate the horizontal mass and the two signs of transverse high overlap."),
+            Claim("johnson-ravi-twenty-shape-geometry", "shape_geometry",
+                "Geometry of the twenty-shift partial patterns", ShapeGeometry(),
+                "The three occupancies determine the horizontal mass and the sum of adjacent minima."),
+            Claim("johnson-ravi-twenty-horizontal-score-le", "horizontal_score_le",
+                "Horizontal score bound", HorizontalScore(),
+                "Only pairs in the same slice contribute to horizontal shifts."),
+            Claim("johnson-ravi-twenty-saturated-prefix", "saturated_prefix",
+                "Saturation of the nonzero prefix losses", PrefixSaturation(),
+                "The zero shift contributes zero loss. The total budget forces the other losses to attain the cap."))));
 
     private static DocumentBlock.Describe Claim(string id, string name, string title, Formula statement,
         string explanation, DescribeRole role = DescribeRole.Theorem) =>
@@ -108,6 +150,151 @@ internal sealed class JohnsonRaviTwentyLocalGeometryDocument : IScribeDocumentDe
                     Call("PartialPattern", m, Slices(0), Slices(1), Slices(2)),
                     Parenthesized(inside), Parenthesized(outside), AtMost(low, Deficit(s, sSet, c))),
                 AtMost(Call("DeficitTwenty", Call("Residue", m)), Deficit(N(20), a, c)))));
+    }
+
+    private static Formula Translation(Formula u, Formula x) => Call("Translate", u, x);
+    private static Formula Slice(Formula c, Formula z) => Call("Slice", c, z);
+    private static Formula SliceSize(Formula c, Formula z) => Card(Slice(c, z));
+    private static Formula Cross(Formula c, Formula u, Formula z) => Call("Cross", c, u, z);
+    private static Formula SumField(Formula w, Formula term) =>
+        Seq(new Formula.Subscript(Sum, Join(InMacro, w, V("F"))), Sp, Parenthesized(term));
+    private static Formula CrossMass(Formula c) => SumField(V("w"),
+        Call("min", SliceSize(c, V("w")), SliceSize(c, Add(N(1), V("w")))));
+    private static Formula HorizontalMass(Formula c) =>
+        Add(new Formula.Power(SliceSize(c, N(0)), N(2)),
+            new Formula.Power(SliceSize(c, N(1)), N(2)),
+            new Formula.Power(SliceSize(c, N(2)), N(2)));
+    private static Formula Overlap(Formula c, Formula d) => Call("Overlap", c, d);
+    private static Formula Filter(Formula x, Formula domain, Formula condition) =>
+        Seq(OpenBrace, x, Sp, InMacro, Sp, domain, Sp, Mid, Sp, condition, CloseBrace);
+
+    private static Formula TranslationDefinition()
+    {
+        Formula u = V("u"), x = V("x"), X = V("X");
+        return All(u, V("Cube"), All(X, Finset(V("Cube")),
+            Equal(Translation(u, X), Filter(x, V("Cube"), InSet(Subtract(x, u), X)))));
+    }
+
+    private static Formula TranslationMembership()
+    {
+        Formula u = V("u"), x = V("x"), X = V("X");
+        return All(Join(Comma, u, x), V("Cube"), All(X, Finset(V("Cube")),
+            Join(Iff, InSet(x, Translation(u, X)), InSet(Subtract(x, u), X))));
+    }
+
+    private static Formula TranslationComposition()
+    {
+        Formula u = V("u"), v = V("v"), X = V("X");
+        return All(Join(Comma, u, v), V("Cube"), All(X, Finset(V("Cube")),
+            Equal(Translation(Add(u, v), X), Translation(u, Translation(v, X)))));
+    }
+
+    private static Formula CrossDefinition()
+    {
+        Formula c = V("C"), u = V("u"), z = V("z"), x = V("x");
+        return All(c, Finset(CubeProduct), All(u, V("Cube"), All(z, V("F"),
+            Equal(Cross(c, u, z), Card(Filter(x, Slice(c, z), InSet(Add(u, x), Slice(c, Add(N(1), z)))))))));
+    }
+
+    private static Formula CrossBound()
+    {
+        Formula c = V("C"), u = V("u"), z = V("z");
+        return All(c, Finset(CubeProduct), All(u, V("Cube"), All(z, V("F"),
+            AtMost(Cross(c, u, z), Call("min", SliceSize(c, z), SliceSize(c, Add(N(1), z)))))));
+    }
+
+    private static Formula CrossSum()
+    {
+        Formula c = V("C"), u = V("u"), z = V("z");
+        return All(c, Finset(CubeProduct), All(u, V("Cube"),
+            Equal(Overlap(c, Tuple(u, N(1))), SumField(z, Cross(c, u, z)))));
+    }
+
+    private static Formula FullCross()
+    {
+        Formula c = V("C"), u = V("u"), z = V("z");
+        return All(c, Finset(CubeProduct), All(u, V("Cube"), All(z, V("F"),
+            If(And(Equal(SliceSize(c, z), SliceSize(c, Add(N(1), z))),
+                AtMost(CrossMass(c), Overlap(c, Tuple(u, N(1))))),
+                Equal(Translation(u, Slice(c, z)), Slice(c, Add(N(1), z)))))));
+    }
+
+    private static Formula SaturatedCount()
+    {
+        Formula c = V("C"), z = V("z"), u = V("u"), k = V("k");
+        Formula saturated = Card(Filter(u, V("Cube"), AtMost(CrossMass(c), Overlap(c, Tuple(u, N(1))))));
+        return All(c, Finset(CubeProduct), All(z, V("F"),
+            If(And(Call("Nonempty", Slice(c, z)), Equal(SliceSize(c, z), SliceSize(c, Add(N(1), z)))),
+                Seq(Exists, Sp, k, Colon, Sp, Nat, Comma, Sp,
+                    And(AtMost(saturated, k), Parenthesized(Or(Equal(k, N(0)),
+                        Parenthesized(And(Call("Divides", k, N(27)), AtMost(k, SliceSize(c, z)))))))))));
+    }
+
+    private static Formula PositiveHigh(Formula c, Formula k) =>
+        Card(Filter(V("u"), V("Cube"), AtMost(k, Overlap(c, Tuple(V("u"), N(1))))));
+
+    private static Formula HighCount()
+    {
+        Formula c = V("C"), k = V("k"), h = V("h"), t = V("t"), d = V("d");
+        return All(c, Finset(CubeProduct), All(Join(Comma, k, h, t), Nat,
+            If(And(Less(Subtract(HorizontalMass(c), Card(c)), Multiply(k, Parenthesized(Add(h, N(1))))),
+                AtMost(PositiveHigh(c, k), t)),
+                AtMost(Card(Filter(d, Parenthesized(CubeProduct),
+                    And(Join(Neq, d, N(0)), AtMost(k, Overlap(c, d))))), Add(h, Multiply(N(2), t))))));
+    }
+
+    private static Formula ThresholdScore()
+    {
+        Formula c = V("C"), r = V("R"), k = V("k"), d = V("d");
+        return All(Join(Comma, c, r), Finset(CubeProduct), All(k, Nat,
+            If(And(Less(N(0), k), Parenthesized(All(d, CubeProduct, If(InSet(d, r), AtMost(Overlap(c, d), k))))),
+                AtMost(Prescribed(d, r, Overlap(c, d)),
+                    Add(Multiply(Subtract(k, N(1)), Card(r)), Card(Filter(d, r, AtMost(k, Overlap(c, d)))))))));
+    }
+
+    private static Formula TailScore()
+    {
+        Formula s = V("S"), a = V("A"), c = V("C"), k = V("k"), m = V("m"), t = V("t"), d = V("d");
+        Formula tail = Parenthesized(Join(Setminus, a, s));
+        Formula prefix = Call("CountTriples", s, c);
+        return All(Join(Comma, s, a, c), Finset(CubeProduct), All(Join(Comma, k, m, t), Nat,
+            If(And(Less(N(0), k), Join(Subseteq, s, a),
+                Parenthesized(All(d, CubeProduct, If(InSet(d, s), Equal(Call("snd", d), N(0))))),
+                AtMost(HorizontalMass(c), Add(prefix, m)), AtMost(PositiveHigh(c, k), t),
+                Parenthesized(All(d, CubeProduct, If(InSet(d, tail), AtMost(Overlap(c, d), k))))),
+                AtMost(Call("CountTriples", a, c),
+                    Add(prefix, m, Multiply(Subtract(k, N(1)), Card(tail)), Multiply(N(2), t))))));
+    }
+
+    private static Formula ShapeGeometry()
+    {
+        Formula c = V("C"), m = V("m"), z = V("z");
+        Formula Case(long size, long sliceBound, long crossMass, long horizontal) =>
+            Parenthesized(And(Equal(m, N(size)), AtMost(SliceSize(c, z), N(sliceBound)),
+                Equal(CrossMass(c), N(crossMass)), Equal(HorizontalMass(c), N(horizontal))));
+        return All(c, Finset(CubeProduct), All(m, Nat,
+            If(And(Equal(Card(c), m), Call("PartialPattern", m, SliceSize(c, N(0)), SliceSize(c, N(1)), SliceSize(c, N(2))),
+                Join(Neq, m, N(5)), Join(Neq, m, N(8))),
+                Seq(Exists, Sp, z, Colon, Sp, V("F"), Comma, Sp,
+                    And(Equal(SliceSize(c, z), SliceSize(c, Add(N(1), z))), Less(N(0), SliceSize(c, z)),
+                        Parenthesized(Or(Case(12, 6, 6, 72), Case(11, 2, 3, 83), Case(13, 2, 6, 89))))))));
+    }
+
+    private static Formula HorizontalScore()
+    {
+        Formula s = V("S"), c = V("C"), d = V("d");
+        return All(Join(Comma, s, c), Finset(CubeProduct),
+            If(Parenthesized(All(d, CubeProduct, If(InSet(d, s), Equal(Call("snd", d), N(0))))),
+                AtMost(Call("CountTriples", s, c), HorizontalMass(c))));
+    }
+
+    private static Formula PrefixSaturation()
+    {
+        Formula s = V("S"), c = V("C"), q = V("q"), d = V("d");
+        return All(Join(Comma, s, c), Finset(CubeProduct), All(q, Nat,
+            If(And(InSet(N(0), s), Parenthesized(All(d, CubeProduct, If(InSet(d, s), AtMost(Loss(c, d), q)))),
+                AtMost(Multiply(Subtract(Card(s), N(1)), q), Deficit(Card(s), s, c))),
+                All(d, CubeProduct, If(And(InSet(d, s), Join(Neq, d, N(0))), AtMost(q, Loss(c, d)))))));
     }
 
     private static Formula V(string name) => F.Id(name);

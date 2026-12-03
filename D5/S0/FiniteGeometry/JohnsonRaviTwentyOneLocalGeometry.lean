@@ -267,16 +267,16 @@ private theorem two_cube_losses (X : Finset Cube) (hX : X.card = 5) (u v : Cube)
   have hX' : X'.card = 5 := (card_map _).trans hX
   have hs1 := adjoin_pair_score X' hn0 h0 h1
   have hs2 := adjoin_pair_score X' (adjoin_neg_closed hn0) h0' h2
-  have hbound := orderedTriples_add_deficit_le (Or.inr rfl : (5 : ℕ) = 4 ∨ 5 = 5) A X' hA
+  have hbound := (result (n := 3) (s := 5) (t := 5) (by decide) (Or.inr rfl)
+    (by decide)).2 ⟨A, X', hA, hX', rfl⟩
+  change shiftTripleCount A X' ≤ 17 at hbound
   have hz : shiftTripleCount ({0} : Finset (Ambient 3)) X' = 5 := by
     simp [shiftTripleCount_eq_sum_shiftCount, hX']
   have hx (a : Cube) : shiftCount X' (e a) = shiftCount X a := shiftCount_map e X a
   change shiftTripleCount A X' = _ at hs2
   have hsc : shiftTripleCount A X' = 5 + 2 * shiftCount X u + 2 * shiftCount X v := by
     rw [hs2, hs1, hz, hx u, hx v]
-  rw [hsc, hX'] at hbound
-  have hd : deficit 5 (↑(5 : ℕ) : ZMod 9) = 8 := by decide
-  rw [hd] at hbound
+  rw [hsc] at hbound
   omega
 
 private theorem sub_add_sub_right {G : Type*} [AddCommGroup G] (x u v : G) :
@@ -434,7 +434,7 @@ private theorem eleven_transverse_count (C : Finset (Cube × F)) (z : F)
     rw [h5,h6] at h
     exact mem_filter.mpr ⟨mem_univ _, reverse_cross_subset C u z (h5.symm ▸ h)⟩
 
-/-- The residue-eleven part of `RemainingLocalBounds`. -/
+/-- The residue-eleven local exclusion. -/
 theorem close_remaining_eleven (A S C : Finset (Cube × F)) (s m q f low : ℕ)
     (hrow : (s,m,q,f,low) ∈ profileRows)
     (hA : A.card = 21) (hS : S.card = s) (hSA : S ⊆ A) (h0 : 0 ∈ S)
@@ -527,7 +527,7 @@ private theorem total_loss_compl (A C : Finset (Cube × F)) :
   rw [← Twenty.sum_losses_eq, ← Twenty.sum_losses_eq]
   exact sum_congr rfl fun d _ => Twenty.loss_compl_general C d
 
-/-- The residue-thirteen complement-occupancy part of `RemainingLocalBounds`. -/
+/-- The residue-thirteen complement-occupancy local exclusion. -/
 theorem close_remaining_thirteen_complement (A S C : Finset (Cube × F)) (s m q f low : ℕ)
     (hrow : (s,m,q,f,low) ∈ profileRows)
     (hA : A.card = 21) (hS : S.card = s) (hSA : S ⊆ A) (_h0 : 0 ∈ S)
@@ -697,7 +697,7 @@ private theorem twelve_score_bound (A C : Finset (Cube × F))
   rw [hsum, hR, hT16] at hstrong
   omega
 
-/-- The residue-twelve part of `RemainingLocalBounds`. -/
+/-- The residue-twelve local exclusion. -/
 theorem close_remaining_twelve (A S C : Finset (Cube × F)) (s m q f low : ℕ)
     (hrow : (s,m,q,f,low) ∈ profileRows)
     (hA : A.card = 21) (hS : S.card = s) (hSA : S ⊆ A) (h0 : 0 ∈ S)
@@ -721,7 +721,6 @@ theorem close_remaining_twelve (A S C : Finset (Cube × F)) (s m q f low : ℕ)
     omega
   exact twelve_score_bound A C hA (hSA h0) hC hmass z heq hsize hmin hsc hstrict
 
-#print axioms close_remaining_twelve
 
 end TwentyOne
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum
