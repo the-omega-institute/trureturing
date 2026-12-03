@@ -284,8 +284,8 @@ jobs:
         with:
           global-json-file: host/global.json
           cache: false
-      - name: Select the fixture and its compiler inputs
-        run: python3 -I -B ../controller/.github/fixtures/local-test-scope/replay.py select
+      - name: Install the pinned tools used by the cache key reader
+        run: make install-tools
       - id: keys
         run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$PWD" --layers dependency
       - name: Restore the pinned Elan toolchain
@@ -311,8 +311,8 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-      - name: Resolve the planned compiler inputs with the installed Lean toolchain
-        run: python3 -I -B ../controller/.github/fixtures/local-test-scope/replay.py compilers
+      - name: Select the fixture and its compiler inputs
+        run: python3 -I -B ../controller/.github/fixtures/local-test-scope/replay.py select
       - name: Restore published compiler shards for the fixture
         continue-on-error: true
         uses: ./host/.github/actions/lean-report-cache

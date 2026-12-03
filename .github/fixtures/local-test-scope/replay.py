@@ -29,10 +29,6 @@ def select():
     subprocess.run(["python3","tools/scripts/workflow/ci_pr_lean.py",paths,"--base",base,"--write-plan",scope], check=True)
     planned = json.loads(scope.read_bytes())
     assert planned["targets"] and str(source) in planned["paths"], planned
-
-def select_compilers():
-    paths=directory / "paths"
-    scope=directory / "scope.json"
     with (directory / "cache-targets.txt").open("wb") as stream:
         subprocess.run(["python3","tools/scripts/workflow/ci_pr_lean.py",paths,"--cache-targets","--read-plan",scope], check=True,stdout=stream)
 
@@ -73,6 +69,5 @@ def exercise():
     assert first["stages"]==[["prepare","passed"],["report","passed"]],first
     assert all({k:v for k,v in row.items() if k not in ("mode","revision")}=={k:v for k,v in first.items() if k not in ("mode","revision")} for row in records),records
 if sys.argv[1]=="select": select()
-elif sys.argv[1]=="compilers": select_compilers()
 elif sys.argv[1]=="exercise": exercise()
 else: raise SystemExit(2)
