@@ -10,8 +10,8 @@ module
 public import D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 public import Mathlib.Data.Nat.Factorial.Basic
-public import Mathlib.Tactic.IntervalCases
-public import Lean.Elab.Tactic.Omega
+import Mathlib.Tactic.IntervalCases
+import Lean.Elab.Tactic.Omega
 
 /-! # The original Manole--Ho finite sums
 
