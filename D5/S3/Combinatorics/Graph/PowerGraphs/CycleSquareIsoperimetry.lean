@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/Graph/PowerGraphs/CycleSquareIsoperimetry
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Combinatorics/Graph/PowerGraphs/CycleSquareIsoperimetry
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.CycleGraph]
