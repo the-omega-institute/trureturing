@@ -4,7 +4,21 @@
 
 The sharp ordered additive triple count for twenty-one shifts at every residue.
 
-**Theorem 1.1 (The greatest attainable twenty-one-shift count).**
+**Theorem 1.1 (The upper bound on one cube).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyOneShiftMaximum.cube_upper`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyOneShiftMaximum.cube_upper` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+For finite subsets D and C of the three-dimensional ternary cube with D of size 21, the ordered additive triple count for D and C plus the twenty-one-shift deficit at the residue of the size of C modulo 27 is at most 21 times the size of C. The bound uses the six omitted cube shifts.
+
+**Theorem 1.2 (The greatest attainable twenty-one-shift count).**
 
 $$\forall n: \mathbb{N}, \forall t: \mathbb{N}, \forall r: \mathbb{N}, 4 \leq n \land t < 3^n \land r = \operatorname{mod}\left(t, 27\right) \implies \operatorname{IsGreatest}\left(\{z \mid \exists A: \operatorname{Finset}\left(\mathbb{F}_{3}^{n}\right), \exists B: \operatorname{Finset}\left(\mathbb{F}_{3}^{n}\right), \operatorname{card}\left(A\right) = 21 \land \operatorname{card}\left(B\right) = t \land \operatorname{CountTriples}\left(A, B\right) = z\}, 21(t - r) + r^2 - 6\operatorname{max}\left(0, \operatorname{max}\left(r - 9, 2r - 27\right)\right)\right)$$
 
@@ -26,5 +40,6 @@ For attainment, use the first twenty-one cube shifts in base-three order. Each f
 
 ## References
 
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyOneShiftMaximum.cube_upper`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyOneShiftMaximum.result_twentyone`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyOneLocalGeometry](JohnsonRaviTwentyOneLocalGeometry.md)

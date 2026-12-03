@@ -10,7 +10,7 @@ $$H1 \Rightarrow H2$$
 
 *Formalization.* `D5/S3/FiniteGroups/StructureGraphs/MannaMandalSylowBoundsRefutation.claim` (`✓ std3`).
 
-*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the Prime Index Elements Graph of Finite Groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/abs/2611.27642v1>.
+*Citation.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
 
 *Commentary.*
 
@@ -28,7 +28,7 @@ $$\neg claim$$
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Pallabi Manna and Santanu Mandal (2026). *On the Prime Index Elements Graph of Finite Groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/abs/2611.27642v1>.
+*Acknowledgement.* Pallabi Manna and Santanu Mandal (2026). *On the prime index elements graph of finite groups*. DOI: [10.48550/arXiv.2611.27642](https://doi.org/10.48550/arXiv.2611.27642). URL: <https://arxiv.org/pdf/2611.27642v1#page=15>.
 
 *Commentary.*
 

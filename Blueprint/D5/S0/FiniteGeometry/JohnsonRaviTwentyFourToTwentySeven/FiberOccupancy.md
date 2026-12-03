@@ -1,0 +1,87 @@
+# Basis-direction loss controls ternary fiber occupancy
+
+## Abstract
+
+Basis-direction loss controls ternary fiber occupancy
+
+**Theorem 1.1 (Minority occupancy in each rank-four fiber).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_fiber_occupancy`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_fiber_occupancy` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+In coordinates on the span of the independent shifts, a fiber contributes one loss per standard axis. Split the grid into three slices along the last axis. Earlier losses add over the slices, while the last loss is at least the spread of their occupancies. The rank-four profile forces at least 30 losses when the minority occupancy is between 28 and 40.
+
+**Theorem 1.2 (Error in majority rounding of rank-five fibers).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFive_rounding_error`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFive_rounding_error` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Apply the same slice recurrence one rank higher. Below 58 losses, the fiber loss is at least twice the minority occupancy. The chosen shifts preserve the fibers, so the losses add across them. A total loss budget of 42 changes at most 21 points when rounding to full cosets.
+
+**Theorem 1.3 (Error in majority rounding of rank-four fibers).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_rounding_error`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_rounding_error` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+With at most 20 basis losses, the rank-four occupancy profile charges at least twice the minority count in each fiber. The sum of the minority counts is the number of changed sites, which is at most ten.
+
+**Theorem 1.4 (Six one-sided edits at residue six or 75).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The rounded size is a multiple of 81. Since rounding changes at most ten points, the two edit counts differ by six, with the direction fixed by the residue. The rank-four profile bounds the combined loss of the deletion and insertion counts by 20. If both counts were positive, their profile values would exceed 20.
+
+**Theorem 1.5 (Rounding error bounded by four basis losses).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_le_basis_loss`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_le_basis_loss` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a finite set B in the ternary grid and four linearly independent shifts, let H be their span and C the majority rounding of B on the H-cosets. The span has 81 points, and 81 divides the size of C. Each fiber has minority occupancy between zero and 40. Complementation preserves the directional losses, so the checked rank-four profile evaluated at the minority occupancy bounds the fiber loss from below. The profile is at least the minority occupancy throughout this range. Summing over the fibers bounds the symmetric difference of B and C by the sum of the four directional losses.
+
+**Theorem 1.6 (Majority edit sizes at residue distances thirteen through fifteen).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_edit_cap`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_edit_cap` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let q be the distance of |B| from a multiple of 81, with 13≤q≤15. If the four independent shifts have total directional loss at most 4(q−1), each of the two edit sets from majority rounding has size at most 21, 24 or 28 at q=13, q=14 or q=15, respectively. The total edit count is at most 56. In each fiber only one edit sign occurs, and its size is the minority occupancy. The rank-four profile is subadditive for arguments whose sum is at most 56. Summing separately by sign therefore bounds the sum of the two global profile values by the loss budget. If x≥y are the two edit counts, the divisibility of the rounded size by 81 and the total edit bound give x=y+q. A finite kernel check of the total and profile bounds for these sizes gives the three bounds on x.
+
+## References
+
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFive_rounding_error`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_fiber_occupancy`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_edit_cap`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_majority_rounding_le_basis_loss`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.rankFour_rounding_error`
+- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding](Rounding.md)

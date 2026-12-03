@@ -24,7 +24,8 @@ jobs:
       queue: max
       cancel-in-progress: false
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
+    # Allow an hourly installation quota to reset before sampling the publisher again.
+    timeout-minutes: 80
     permissions:
       actions: read
       contents: read
@@ -36,6 +37,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /.github/scripts/report-deployment.py
+            /.github/scripts/report_coordinator.py
+            /.github/scripts/compiler-release-coordinator.py
             /.github/scripts/report_progress_stats.py
           persist-credentials: false
       - name: Restore previously observed physical report members

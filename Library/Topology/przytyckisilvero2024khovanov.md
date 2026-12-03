@@ -248,3 +248,221 @@ to one circle. These computations also give a split-prime
 example with neither shore circular-convex.
 [Engström, Theorem 3.7](https://arxiv.org/abs/math/0508148v1)
 [Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7367319238)
+
+## Separating triangles and stable sphere wedges
+
+For a marked plane graph with spanning tree \(T\), write \(J(G,T)\)
+for the complex of forest-edge subsets whose components are
+induced subgraphs. A separating triangle \(Q\) divides \(G\)
+into \(G_1,G_2\). Put \(R=E(T)\cap E(Q)\) and
+\(E_i=(E(T)\cap E(G_i))\setminus R\).
+For \(D_i=J(G_i,E_i)\) let \(A_i^s\) be the link of the
+triangle tree edge \(s\) in \(J(G_i,E_i\cup\{s\})\).
+There are at most two such edges and no face containing both.
+The exact gluing is
+\[
+J(G,T)=(D_1*D_2)\cup
+   \bigcup_{s\in R}s*(A_1^s*A_2^s).
+\]
+All local subcollections of these cones are smaller marked-forest
+complexes. Their component restrictions and contractions are
+planar, keeping forbidden singleton constraints from parallel
+edges.
+
+The two-map stable join lemma uses the actual link inclusions
+and the single- and double-cone cofibers. Primitivity of the two
+images and their sum gives a common direct-sum basis in integral
+homology. For the intersection of the two images, the local
+double-cone boundary supplies genuine stable lifts of the
+difference of preimages. Smashing those lifts with representatives
+in the other factor yields stable spherical generators of the
+global homology kernel. The resulting global cofiber has a
+finite wedge of sphere spectra whenever the smaller spaces do.
+The integral torsion-freeness conclusion also follows without
+the stable lifts.
+
+A minimum counterexample to the stable sphere-wedge assertion,
+or to integral homology freeness, has no separating triangle
+in either the primal or dual graph after the split reduction.
+Every spanning-tree marking of a planar graph assembled from
+wheels and cycles by full clique sums of order at most three
+therefore has a stable sphere-wedge fundamental independence
+complex and torsion-free integral homology. The family includes
+cones over polygon quadrangulations with arbitrary markings.
+
+Compatibility at three ports requires more information than
+pairwise coordinate bases. In a marked \(K_4\), three deletion
+inclusions have homology images \(\mathbb Zp,\mathbb Zq,
+\mathbb Z(p-q)\) in \(\mathbb Z^2\). All pairs have primitive
+coordinate normal forms but the three lines do not admit a
+common coordinate basis. The general ordinary homotopy
+conjecture remains open.
+[Stable relative-map proof and examples](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7369533844)
+
+## Ordinary wedges for rooted cactus branches in plane cones
+
+Let \(H\) be a nonempty outerplanar graph and \(G=h*H\)
+its cone, with prescribed spanning tree \(T\).
+If each component \(B_i\) of \(T-h\) induces a cactus in \(H\),
+including the tree case, the fundamental independence complex
+is contractible or an ordinary wedge of spheres.
+
+Write \(r_i\) for the unique root in \(B_i\) adjacent to \(h\)
+along \(T\), and \(t_i=hr_i\). A cotree spoke to a vertex at
+depth one from \(r_i\) has neighborhood \(\{t_i,r_i u\}\).
+Its neighborhood is contained in those of deeper spokes and
+cross-branch cotree edges ending at nonroots. The corresponding
+domination retractions remove these latter vertices.
+The retained graph consists of the once-subdivided graph
+\(H[\{r_i\}]\) with branches attached at their respective
+single vertices \(t_i\). Each attached branch comes from the
+marked cone over \(H[B_i]\), with only root-depth-one spokes
+retained. The cactus block decomposition, degree-two
+independence-complex results, and ordinary split closure
+with their hereditary hypotheses give the wedge assertion.
+
+This covers every hub-distance-at-most-two spanning tree
+on a cone over a polygon quadrangulation. It also covers
+deeper markings. In an explicit family of cones over
+quadrangulated polygons with \(k\geq2\) faces, the specified
+marking gives \(\Sigma^2\operatorname{Ind}(P_{4k-5})\),
+which is contractible for \(k\equiv0\pmod3\), and a sphere
+of dimension \(\lfloor4k/3\rfloor\) otherwise.
+The general all-markings ordinary conjecture remains open.
+[Rooted branch proof and exact examples](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7370613762)
+
+## Every spanning-tree marking of an outerplanar cone
+
+Let \(H\) be any nonempty finite simple outerplanar graph,
+and let \(G=h*H\). For every spanning tree \(T\) of \(G\),
+\(\operatorname{Ind}(F(G,T))\) is either contractible or
+homotopy equivalent to a finite ordinary wedge of spheres.
+
+The earlier relative domination folds reduce the graph to
+the once-subdivided root graph with rooted branch complexes
+attached at single vertices. The rooted elimination lemma
+now permits an arbitrary marked outerplanar branch. An
+outerplanar ear away from the root gives a leaf suspension,
+a domination fold, or the threefold-subdivision formula in
+the protected triangular case. Contractions retain the
+potential forbidden singleton constraints from parallel
+edges. The induction establishes the three actual root
+spaces needed in the ordinary gluing lemma. This removes
+the earlier cactus hypothesis and covers every marking
+of every cone over a polygon quadrangulation, including
+hub-leaf markings with a noncactus branch.
+
+[Rooted elimination and ordinary homotopy proof](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7373600341)
+
+## All markings of cycle bipyramids and prisms
+
+For \(n\geq3\), let \(B_n\) be the plane bipyramid with rim
+\(C_n\) and two nonadjacent hubs on opposite sides of it.
+For every spanning tree \(T\), the complex
+\(\operatorname{Ind}(F(B_n,T))\) is contractible or an ordinary
+finite wedge of spheres. Planar fundamental-graph duality
+gives the same theorem for every marking of the prism
+\(C_n\square K_2\).
+
+The proof classifies the rim intervals of the spanning tree.
+Domination retractions, leaf suspensions, and length-three
+path contractions handle the interval cases. When the hub
+spokes meet at the same rim vertex and both hub colors
+remain, the star-cluster suspension is a path independence
+complex with a specified maximal facet removed. A retained
+leaf cone supplies the nullhomotopy of the puncture's
+attaching map. This completes the ordinary calculation.
+For \(n\geq4\) the bipyramids are 4-connected, lack separating
+triangles, and have no universal vertex, so this family
+goes beyond the preceding cone and triangle reductions.
+[All-markings proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7374871002)
+
+## Essential attachments across Hamiltonian strips
+
+For each integer \(a\geq0\), put \(n=3a+4\). In the plane
+bipyramid \(B_n\), the Hamiltonian cycle
+\(h,v_0,b,v_1,\ldots,v_{n-1},h\) gives two triangulated
+polygons whose weak duals are paths. Select the spanning tree
+consisting of all \(h\)-spokes and \(bv_0\). The cotree diagonal
+\(f=v_0v_1\) supports an ear on the side containing the tree.
+The actual deletion/link cofibration for this marking is
+ordinarily homotopy equivalent to
+\[
+S^{2a+2}\longrightarrow S^{2a+2}\vee S^{3a+2}
+                  \longrightarrow S^{3a+2},
+\]
+with first map the inclusion of a primitive summand. All three
+spaces in the diagram for the single polygon containing the tree
+are contractible. Complementary planar duality preserves the
+diagram in the comb-marked prism.
+The maps follow from the explicit fundamental-path neighborhoods,
+ordinary folds, leaf suspensions, and the punctured-fan calculation.
+Hurewicz identifies the attaching map in its first homotopy degree.
+This supplies an obstruction to blanket null-ear restoration even
+when both sides are strips. Conjecture 5.8 remains open.
+[Complete construction and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7376540809)
+
+## Ordinary wedges under full wheel clique sums
+
+Let \(G\) be a connected planar graph with an edge, generated by
+wheels, cycles, \(K_1\) and \(K_2\) under full clique sums of order
+at most three, retaining the common clique edges. For every spanning
+tree \(T\), \(\operatorname{Ind}(F(G,T))\) is contractible or an
+ordinary finite wedge of spheres, including \(S^0\).
+
+The marked-forest separator diagram gives an ordinary Alexander-dual
+cofiber. For two marked boundary edges, its map is the suspension pinch
+followed by the two actual local dual maps smashed across the sides,
+with opposite signs. A leaf wheel has pure local single-port cofibers
+and single-sphere-or-contractible packages when two ports are marked.
+The resulting cancellation reduces the global cofiber to the opposite
+side's smaller ordinary spaces. Wheel contractions retain their parallel
+edge constraints and the induction allows the required induced restrictions.
+This establishes the ordinary class theorem beyond the earlier stable
+claim, including arbitrarily large assemblies with different wheel hubs.
+The general planar conjecture and triangle-deleting 3-sums remain open.
+[Full ordinary gluing proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7377647253)
+
+## Triangle-deleting sums and marked boundary conflicts
+
+Glue two plane wheels with rim lengths at least four along facial
+triangles and delete all three common edges. For every global spanning
+tree, the resulting fundamental independence complex is contractible
+or an ordinary finite wedge of spheres. The explicit planar dual is
+either a wheel with two parallel spoke pairs or a full triangle sum
+of two wheels with a parallel common edge. The full-clique-sum theorem
+and complementary dual markings prove the assertion.
+
+For general deleted-triangle sums, the marked-forest connectivity
+partitions have types (1,3), (2,2), and (3,1). The exact forbidden-path
+complex is a union of local constraint-and-quotient complexes with
+respectively five, four, and five terms. Boundary connectivity alone
+does not determine validity. The conflict graph of selected components
+supplies the missing data. A prism example proves that mixed
+intersections cannot always be replaced by the joined quotient state
+even up to homotopy. A separate domination fold handles a degree-three
+vertex with exactly two marked incident edges.
+[Proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7378799182)
+
+## Iterated triangle-deleting wheel assemblies
+
+The ordinary all-markings sphere-wedge theorem extends to every
+finite legal binary assembly of plane wheels by facial triangle
+identification and deletion of the three shared edges, including
+composite operands. The dual multigraph retains a full wheel/cycle
+clique-sum decomposition in which every degree-three vertex is
+private to a wheel. The port identifications preserve this condition
+and all parallel edge labels, so complementary tree duality and the
+ordinary full-clique-sum theorem apply.
+
+Every actual mixed intersection of the deleted-triangle state
+diagram also has a common-tree model with exactly the union of its
+forbidden paths. Adding those constraint edges realizes the actual
+inclusion maps on one tree-edge ground set. General cancellation
+for this diagram remains open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7381036164)
+
+## Degree-three reduction and planar completion
+
+A vertex of degree three whose incident edges all belong to the marked tree admits an ordinary wedge reduction if two edges among its neighbors share an endpoint. The smaller marked minors retain the labeled connector and any original parallel cotree edge. The planar partial 3-tree assertion is equivalent to hereditary ordinary wedge closure of full planar K4 assemblies under the corresponding deletions. Moreover every such marked fundamental graph occurs as an induced subgraph of a planar 3-tree fundamental graph with contractible independence complex. The completion's ordinary homotopy type alone therefore cannot settle the hereditary assertion.
+[Proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7385533470)

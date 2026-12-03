@@ -1,0 +1,188 @@
+import D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.SingleDependentReadout
+
+/-! Source audit of the majority-rounded set in the rank-four rounding bound. -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+noncomputable section
+
+namespace Reg.D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy
+
+open _root_.D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum
+open _root_.D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.TwentyFourToTwentySeven
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open scoped BigOperators symmDiff
+
+abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature (Σ n : ℕ, Fin 4 → Ambient n)
+    (fun p => Finset (Ambient p.1)) (fun p => Finset (Ambient p.1))
+
+def actual : Realization signature :=
+  realize signature (fun _ p B => majorityRound (Submodule.span F (Set.range p.2)) B)
+    (fun e => nomatch e)
+
+private def singleton : Realization signature :=
+  realize signature (fun _ _ _ => {0}) (fun e => nomatch e)
+
+def arena : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ} (B : Finset (Ambient n)) (f : Fin 4 → Ambient n)
+      (_hf : LinearIndependent F f),
+    let H := Submodule.span F (Set.range f)
+    let C := R.readout () ⟨n, f⟩ B
+    Nat.card H = 81 ∧ 81 ∣ C.card ∧
+      (B ∆ C).card ≤ ∑ i, (B.card - shiftCount B (f i))
+
+private theorem singleton_fails : ¬ arena.Law singleton := by
+  intro h
+  have hdvd := (h ∅ (Pi.basisFun F (Fin 4)) (Pi.basisFun F (Fin 4)).linearIndependent).2.1
+  change 81 ∣ ({0} : Finset (Ambient 4)).card at hdvd
+  norm_num at hdvd
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  let f : Fin 4 → Ambient 1 := fun _ => 0
+  refine ⟨⟨1, f⟩, {0}, ∅, ?_⟩
+  have hspan : Submodule.span F (Set.range f) = ⊥ := by simp [f]
+  change majorityRound (Submodule.span F (Set.range f)) {0} ≠
+    majorityRound (Submodule.span F (Set.range f)) ∅
+  rw [hspan]
+  intro heq
+  have hmem : (0 : Ambient 1) ∈ majorityRound ⊥ {0} := by
+    simp [majorityRound, Finset.filter_singleton]
+  have hnot : (0 : Ambient 1) ∉ majorityRound ⊥ ∅ := by
+    simp [majorityRound]
+  exact hnot (heq ▸ hmem)
+
+def family : Registration arena (type_of% (@rankFour_majority_rounding_le_basis_loss)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@rankFour_majority_rounding_le_basis_loss, singleton, singleton_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual singleton
+    singleton_fails
+  dependence := dependence
+
+def audit : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@rankFour_majority_rounding_le_basis_loss) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.TwentyFourToTwentySeven.rankFour_majority_rounding_le_basis_loss.__information_unit
+  realizationName :=
+    `Reg.D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ p B => majorityRound (Submodule.span F (Set.range p.2)) B) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy
+    definition := none
+    coordinates := #[0, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "value"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def universal : Realization signature :=
+  realize signature (fun _ _ _ => Finset.univ) (fun e => nomatch e)
+
+def arenaEditCap : Arena where
+  signature := signature
+  Law R := ∀ {n : ℕ} (B : Finset (Ambient n)) (f : Fin 4 → Ambient n)
+      (_hf : LinearIndependent F f) {q : ℕ},
+    13 ≤ q → q ≤ 15 → q = min (B.card % 81) (81 - B.card % 81) →
+    (∑ i, (B.card - shiftCount B (f i))) ≤ 4 * (q - 1) →
+    let H := Submodule.span F (Set.range f)
+    let C := R.readout () ⟨n, f⟩ B
+    max (B \ C).card (C \ B).card ≤ (if q = 13 then 21 else if q = 14 then 24 else 28)
+
+private theorem universal_fails_editCap : ¬ arenaEditCap.Law universal := by
+  classical
+  intro h
+  let f : Fin 4 → Ambient 4 := Pi.basisFun F (Fin 4)
+  have hf : LinearIndependent F f := (Pi.basisFun F (Fin 4)).linearIndependent
+  let E : Finset (Ambient 4) := insert 0 (Finset.univ.image f)
+  have hE : E.card ≤ 13 := by
+    have hi := Finset.card_insert_le 0 (Finset.univ.image f)
+    have hj : (Finset.univ.image f).card ≤ 4 := Finset.card_image_le.trans_eq (by simp)
+    exact (hi.trans (Nat.add_le_add_right hj 1)).trans (by decide)
+  have hgrid : Fintype.card (Ambient 4) = 81 := by simp [ZMod.card]
+  obtain ⟨B, hEB, _, hB⟩ := Finset.exists_subsuperset_card_eq
+    (Finset.subset_univ E) hE (by rw [Finset.card_univ, hgrid]; decide)
+  have hcost : (∑ i, (B.card - shiftCount B (f i))) ≤ 4 * (13 - 1) := by
+    calc
+      _ ≤ ∑ _ : Fin 4, 12 := Finset.sum_le_sum fun i _ => by
+        have hpos : 1 ≤ shiftCount B (f i) := by
+          apply Finset.one_le_card.mpr
+          refine ⟨0, Finset.mem_filter.mpr ⟨hEB (Finset.mem_insert_self _ _), ?_⟩⟩
+          simpa only [add_zero] using
+            hEB (Finset.mem_insert_of_mem (Finset.mem_image_of_mem f (Finset.mem_univ i)))
+        omega
+      _ = _ := by simp
+  have hcap := h B f hf (q := 13) (by decide) (by decide) (by rw [hB]; decide) hcost
+  change max (B \ Finset.univ).card (Finset.univ \ B).card ≤ 21 at hcap
+  rw [← Finset.compl_eq_univ_sdiff, Finset.card_compl, hgrid, hB] at hcap
+  exact (not_le_of_gt (by decide : 21 < 81 - 13)) ((le_max_right _ _).trans hcap)
+
+def familyEditCap : Registration arenaEditCap (type_of% (@rankFour_majority_rounding_edit_cap)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@rankFour_majority_rounding_edit_cap, universal, universal_fails_editCap⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arenaEditCap.Law actual universal
+    universal_fails_editCap
+  dependence := dependence
+
+def auditEditCap : LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@rankFour_majority_rounding_edit_cap) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.TwentyFourToTwentySeven.rankFour_majority_rounding_edit_cap.__information_unit
+  realizationName :=
+    `Reg.D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy.familyEditCap
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arenaEditCap⟩
+  objectArena := .source ⟨arenaEditCap⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arenaEditCap ⟨familyEditCap⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ p B => majorityRound (Submodule.span F (Set.range p.2)) B) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy
+    definition := none
+    coordinates := #[0, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "value"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Reg.D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy

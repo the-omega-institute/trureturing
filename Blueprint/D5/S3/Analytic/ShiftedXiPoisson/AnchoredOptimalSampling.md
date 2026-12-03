@@ -40,8 +40,25 @@ At each scale 0 < t ≤ 1, take the infimum of the scaled inverse norm over all 
 
 The shifted Chebyshev polynomial has zero linear term, so the uniform polynomial lower bound applies to every design at sufficiently small scales, even near collisions. The fixed optimal design supplies the upper limit. The minimizing ratios at positive scales are a separate problem.
 
+**Theorem 1.3 (Optimal ratios at a positive scale for three anchored samples).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.optimal_three_anchored_ratios`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.optimal_three_anchored_ratios` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each fixed 0 < t ≤ 1, the scaled inverse norm attains its minimum over 0 < x < y ≤ 1. Every minimizing design satisfies y = 1 and x > 2/3.
+
+At a fixed ratio x/y, increasing the largest depth to t decreases the exact norm. With y = 1, the cost is continuous in x and diverges at zero and one, giving attainment. The cost decreases up to x = 2/3 and has a strictly negative derivative there, which excludes that entire interval from the set of minimizers.
+
+This is a statement about signed errors in the three original readings with the same absolute error bound. Uniqueness and the exact minimizing ratio within (2/3, 1) remain separate questions.
+
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.bestAnchoredAmplification_tendsto`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.optimal_inverse_amplification`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.optimal_three_anchored_ratios`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability](AnchoredSamplingStability.md)

@@ -68,6 +68,26 @@ internal sealed class AnchoredOptimalSamplingDocument : IScribeDocumentDefinitio
                         + "small scales, even near collisions. The fixed optimal design "
                         + "supplies the upper limit. The minimizing ratios at positive scales "
                         + "are a separate problem."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("three-anchored-finite-optimum"),
+                DeclarationHandle.Create(Module + ".optimal_three_anchored_ratios"),
+                H("Optimal ratios at a positive scale for three anchored samples"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "For each fixed 0 < t ≤ 1, the scaled inverse norm attains its minimum over 0 < x <"
+                        + " y ≤ 1. Every minimizing design satisfies y = 1 and x > 2/3.")),
+                    Paragraph(Text(
+                        "At a fixed ratio x/y, increasing the largest depth to t decreases the exact norm."
+                        + " With y = 1, the cost is continuous in x and diverges at zero and one, giving"
+                        + " attainment. The cost decreases up to x = 2/3 and has a strictly negative"
+                        + " derivative there, which excludes that entire interval from the set of minimizers.")),
+                    Paragraph(Text(
+                        "This is a statement about signed errors in the three original readings with the"
+                        + " same absolute error bound. Uniqueness and the exact minimizing ratio within (2/3,"
+                        + " 1) remain separate questions."))),
                 DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create(Stability))]));
 }

@@ -85,6 +85,24 @@ internal sealed class AnchoredSamplingStabilityDocument : IScribeDocumentDefinit
                         + "The reading norm is at most 1 + 3t. The central recovered weight, "
                         + "multiplied by tᴹ, is continuous in the scale and independent of the depths. At "
                         + "scale zero its magnitude is the claimed coefficient bound."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("three-anchored-finite-norm"),
+                DeclarationHandle.Create(Module + ".three_anchored_inverse_norm"),
+                H("Exact noise amplification for three anchored samples"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let the depths be 0, tx, and ty with 0 < t ≤ 1 and 0 < x < y ≤ 1. For weights on"
+                        + " multiplicities one through three, multiply the induced maximum norm of the inverse"
+                        + " by πt³. The result is the sum of (8 − 2ty)(1 + √(1 − tx)) divided by x²(y − x) and"
+                        + " (−2t + t²(x + y)/2) divided by xy.")),
+                    Paragraph(Text(
+                        "Interpolate the normalized readout by a quadratic and use the second and third"
+                        + " Cauchy moments π/2 and 3π/8 to recover the original weights. The absolute row sum"
+                        + " for the weight of multiplicity two achieves the matrix norm. The alternating"
+                        + " signed original readings attain that row sum."))),
                 DescribeRole.Theorem)),
         []));
 }
