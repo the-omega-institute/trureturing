@@ -33,6 +33,15 @@ everywhere on the window. The proof uses Section II's invariant-vacuum
 argument and the local normalized effects of Section V.
 [Vacuum proof](../../Blueprint/D5/S3/Quantum/ClockGlobalContrast.md#vacuum-divergence-of-translated-conditional-effects) · [Formalization request #1225](https://github.com/the-omega-institute/trureturing-requests/issues/1225)
 
+Every positive-measure smearing at identity input has a nondense
+finite form domain. A phase-corrected mean-ergodic average projects
+onto the corresponding point spectrum, where finite integrated
+response forces the observed component to vanish. With forward-cone
+spectrum and bounded-energy Reeh–Schlieder separation, the full-window
+normalization has no dark subspace, and the finite domains of any
+complete finite partition have zero intersection.
+[Domain proof](../../Blueprint/D5/S3/Quantum/ClockGlobalContrast.md#finite-form-domains-of-translated-conditional-effects) · [Witten, §§2.3–2.4](https://arxiv.org/html/1803.04993#S2.SS3) · [Brunetti–Fredenhagen](https://arxiv.org/abs/quant-ph/0103144) · [Formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1225#issuecomment-7356875935)
+
 In the finite observer model, a specified time generator and a pure clock
 give a total-energy pinching channel. The error of optimal deterministic
 recovery in half-diamond distance is \(1-\min_p p^\mathsf{T}Gp\), where \(G\)

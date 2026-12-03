@@ -104,10 +104,29 @@ runs:
       with:
         kind: ${{ inputs.kind }}
         operation: module-plan
+    - name: Build the shared compiler cache reader
+      if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'
+      shell: bash
+      run: |
+        # Historical sources with an older tools layout build their reader on each worker.
+        if [[ -f tools/scripts/workflow/judge-lean-producer.sh ]]; then
+          project=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          make -C tools dotnet DOTNET_PROJECT="$project"
+          producer="$(dotnet msbuild "$project" -p:Configuration=Release -getProperty:TargetPath)"
+          [[ "$producer" == "$GITHUB_WORKSPACE/"* && -f "$producer" ]]
+          bundle="$RUNNER_TEMP/compiler-producer"
+          cp -R "$(dirname "$producer")" "$bundle"
+          git rev-parse HEAD > "$bundle/source"
+          jq -er .sha256 Meta/tools-release.json > "$bundle/tools-pin"
+          echo "$GITHUB_RUN_ID" > "$bundle/parent-run"
+          (cd "$bundle" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+        fi
     - uses: actions/upload-artifact@v6
       with:
         name: module-plan-${{ inputs.artifact-suffix }}
-        path: ${{ runner.temp }}/module-plan.json
+        path: |
+          ${{ runner.temp }}/module-plan.json
+          ${{ runner.temp }}/compiler-producer/
         if-no-files-found: error
         overwrite: true
     - if: inputs.kind == 'compiler' && steps.shards.outputs.has_work == 'true'

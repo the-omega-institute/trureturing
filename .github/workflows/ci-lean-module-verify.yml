@@ -58,6 +58,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/omegamath-verifier/mise.toml
+            /Meta/source-tool-route/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
@@ -81,6 +82,7 @@ jobs:
           CI_HIT_PATHS: |
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-job-checkout/mise.toml
+            Meta/source-tool-route/mise.toml
             .github/actions/lean-cache-shards/*
             .github/actions/lean-publication-plan/*
             .github/workflows/ci-compiler-release-writer.yml
@@ -99,8 +101,28 @@ jobs:
       - if: steps.entry.outputs.hit == 'true'
         name: Check read-only cache requests on hits and misses
         run: node --test .github/actions/lean-cache-shards/test-generation.mjs
+      - name: Install the publication tool selector
+        if: inputs.exact || steps.entry.outputs.hit == 'true'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: ${{ inputs.exact && 'release-workflow/Meta/source-tool-route' || 'Meta/source-tool-route' }}
+          install_args: http:chrono-ci
+          cache: false
+          env: false
+      - name: Select the recovery source's dependency tools
+        id: source_tool
+        if: inputs.exact || steps.entry.outputs.hit == 'true'
+        env:
+          SELECTOR: ${{ inputs.exact && 'release-workflow/Meta/source-tool-route' || 'Meta/source-tool-route' }}
+          EXACT: ${{ inputs.exact }}
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C "$SELECTOR" exec http:chrono-ci -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
+            Meta/publication-dependency-cache/mise.toml --exact "$EXACT" >> "$GITHUB_OUTPUT"
       - name: Install the source-pinned dependency cache tools for exact recovery
-        if: inputs.exact && hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
+        if: inputs.exact && steps.source_tool.outputs.route == 'pinned'
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
@@ -108,46 +130,48 @@ jobs:
           install_args: http:chrono-cache http:trureturing-dependency-cache
           cache: false
           env: false
-      - if: inputs.exact || steps.entry.outputs.hit == 'true'
+      - if: steps.source_tool.outputs.route == 'pinned'
         id: keys
         env:
-          HISTORICAL_SOURCE: ${{ inputs.exact && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
-          if [[ "$HISTORICAL_SOURCE" == true ]]; then
-            exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
-          fi
           mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - if: steps.source_tool.outputs.route == 'historical'
+        id: historical_keys
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         uses: actions/cache/restore@v5
         with:
           path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
+          key: ${{ (steps.keys.outputs.elan_key || steps.historical_keys.outputs.elan_key) }}
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
       - if: inputs.exact || steps.entry.outputs.hit == 'true'
         id: dependency
         uses: actions/cache/restore@v5
         with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-      - if: inputs.exact || steps.entry.outputs.hit == 'true'
+          path: ${{ (steps.keys.outputs.dependency_archive_path || steps.historical_keys.outputs.dependency_archive_path) }}
+          key: ${{ (steps.keys.outputs.dependency_key || steps.historical_keys.outputs.dependency_key) }}
+          restore-keys: ${{ (steps.keys.outputs.dependency_restore_prefix || steps.historical_keys.outputs.dependency_restore_prefix) }}
+      - if: steps.source_tool.outputs.route == 'pinned'
         name: Restore Lean dependencies
         env:
-          HISTORICAL_SOURCE: ${{ inputs.exact && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           STRATALINT_ACCEPT_COLD_BUILD: '1'
         run: |
-          if [[ "$HISTORICAL_SOURCE" == true ]]; then
-            exec python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          fi
           mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" \
             --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - if: steps.source_tool.outputs.route == 'historical'
+        name: Restore historical Lean dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          STRATALINT_ACCEPT_COLD_BUILD: '1'
+        run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Install the pinned OmegaMath verifier and release transport
         if: inputs.exact && inputs.kind == 'compiler' && hashFiles('Meta/omegamath-release.json') != ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78

@@ -62,6 +62,13 @@ jobs:
           cache: false
           working_directory: Meta/omega-prepare-allowance
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
+      - name: Install the pinned Omega worker environment reader
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-worker-environment
+          install_args: http:trureturing-omega-audit-profile
       - id: assignment
         name: Verify prerequisite receipts and claim the pinned assignment
         run: |
@@ -90,7 +97,11 @@ jobs:
           key: ${{ steps.keys.outputs.elan_key }}
       - id: toolchain
         if: ${{ !cancelled() && steps.keys.outcome == 'success' }}
-        run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - id: dependency
         if: steps.toolchain.outcome == 'success' && steps.keys.outputs.dependency_key != ''
         continue-on-error: true
@@ -185,6 +196,9 @@ jobs:
         env:
           CI: 'true'
           LEAN_NUM_THREADS: '1'
+          LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+          LAKE_ARTIFACT_CACHE: 'true'
+          LAKE_RESTORE_ARTIFACTS: 'true'
           # The ARM64 runner has four vCPUs. Each product compiler uses its pinned -j1.
           OMEGA_PRODUCT_LAKE_THREADS: '4'
         with:

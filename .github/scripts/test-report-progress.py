@@ -856,7 +856,8 @@ class ProgressTest(unittest.TestCase):
         lane = checkpoints.ReportCompilerInputs(self.root, snap)
         with (patch.object(checkpoints.time, "monotonic", return_value=lane.next_poll + 1),
               patch.object(lane, "api", return_value={"actions_caches": [
-                  item("c", late), item("b", allow), item("a", "e" * 64)]}) as api):
+                  {**item("c", late), "key": item("c", late)["key"] + "-retry-0123456789abcdef"},
+                  item("b", allow), item("a", "e" * 64)]}) as api):
             lane.poll()
             lane.poll()
         api.assert_called_once_with(checkpoints.ENDPOINT + "1")

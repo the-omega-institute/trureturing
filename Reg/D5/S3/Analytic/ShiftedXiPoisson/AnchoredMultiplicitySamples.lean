@@ -182,4 +182,80 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Lower
 
+
+namespace MomentRecurrence
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℝ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ n => moment (n + 2)) (fun e => nomatch e)
+
+private def zeroReadout : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def arena : Arena where
+  signature := signature
+  Law R := ∀ n : ℕ, (2 * (n + 1 : ℝ)) * R.readout () () n =
+    (2 * (n + 1 : ℝ) - 1) * moment (n + 1)
+
+private lemma zero_rejected : ¬ arena.Law zeroReadout := by
+  intro h
+  have h₀ := h 0
+  change 2 * (↑(0 : ℕ) + 1) * 0 = (2 * (↑(0 : ℕ) + 1) - 1) * moment (0 + 1) at h₀
+  norm_num at h₀
+  linarith only [h₀, moment_pos (j := 1) (by decide)]
+
+private lemma dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨(), 0, 1, ?_⟩
+  change moment 2 ≠ moment 3
+  have h := moment_succ_recurrence 1
+  norm_num at h
+  intro heq
+  linarith only [h, heq, moment_pos (j := 2) (by decide)]
+
+def family : Registration arena (type_of% @moment_succ_recurrence) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@moment_succ_recurrence, zeroReadout, zero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law
+    actual zeroReadout zero_rejected
+  dependence := dependence
+
+set_option linter.style.longLine false in
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@moment_succ_recurrence) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples.moment_succ_recurrence.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples.MomentRecurrence.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end MomentRecurrence
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredMultiplicitySamples
