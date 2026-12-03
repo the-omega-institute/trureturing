@@ -1,10 +1,10 @@
-import D5.S3.Quantum.Information.OctantRouteInterference
+import D5.S3.Quantum.Information.GroupInvariantPsi.OctantRouteInterference
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-namespace Reg.D5.S3.Quantum.Information.OctantRouteInterference
+namespace Reg.D5.S3.Quantum.Information.GroupInvariantPsi.OctantRouteInterference
 noncomputable section
-open _root_.D5.S3.Quantum.Information.OctantRouteInterference
+open _root_.D5.S3.Quantum.Information.GroupInvariantPsi.OctantRouteInterference
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
@@ -45,8 +45,8 @@ def evidence : Registration arena (type_of% @equal_clock_distinct_ports) where
 
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@equal_clock_distinct_ports) (Realization signature) Unit Unit where
-  unitName := `Reg.D5.S3.Quantum.Information.OctantRouteInterference.unit
-  realizationName := `Reg.D5.S3.Quantum.Information.OctantRouteInterference.evidence
+  unitName := `Reg.D5.S3.Quantum.Information.GroupInvariantPsi.OctantRouteInterference.unit
+  realizationName := `Reg.D5.S3.Quantum.Information.GroupInvariantPsi.OctantRouteInterference.evidence
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -62,7 +62,7 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Information.OctantRouteInterference
+    owner := `D5.S3.Quantum.Information.GroupInvariantPsi.OctantRouteInterference
     definition := none
     coordinates := #[0]
     readouts := #[{
@@ -76,4 +76,4 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   options := #[]
 
 end
-end Reg.D5.S3.Quantum.Information.OctantRouteInterference
+end Reg.D5.S3.Quantum.Information.GroupInvariantPsi.OctantRouteInterference

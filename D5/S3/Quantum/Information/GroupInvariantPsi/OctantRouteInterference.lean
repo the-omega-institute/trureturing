@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Information/OctantRouteInterference
+/- GID: D5/S3/Quantum/Information/GroupInvariantPsi/OctantRouteInterference
    generality: G
-   mirror-B: D5/B/S3/Quantum/Information/OctantRouteInterference
+   mirror-B: D5/B/S3/Quantum/Information/GroupInvariantPsi/OctantRouteInterference
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -8,7 +8,7 @@
 
 import D5.S3.Quantum.Information.GroupInvariantPsi.C129QubitBargmann
 
-namespace D5.S3.Quantum.Information.OctantRouteInterference
+namespace D5.S3.Quantum.Information.GroupInvariantPsi.OctantRouteInterference
 open Matrix
 open D5.S3.Quantum.Information.GroupInvariantPsi.C129QubitBargmann
 open scoped Matrix
@@ -71,4 +71,4 @@ theorem equal_clock_distinct_ports (gain : ℂˣ) (interior : Bool) :
       Complex.div_ofNat_re, Complex.div_ofNat_im]
 
 end
-end D5.S3.Quantum.Information.OctantRouteInterference
+end D5.S3.Quantum.Information.GroupInvariantPsi.OctantRouteInterference

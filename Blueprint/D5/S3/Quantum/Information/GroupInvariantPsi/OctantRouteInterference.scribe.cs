@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Information;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Information.GroupInvariantPsi;
 
 internal sealed class OctantRouteInterferenceDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Quantum/Information/OctantRouteInterference.";
+    private const string Prefix = "D5/S3/Quantum/Information/GroupInvariantPsi/OctantRouteInterference.";
 
     private static Formula Statement()
     {
