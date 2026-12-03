@@ -40,13 +40,13 @@ private def edges : Finset (ℕ × ℕ) :=
    (3, 7), (3, 8), (4, 9), (4, 10),
    (11, 12), (11, 5), (11, 7), (11, 9), (12, 6), (12, 8), (12, 10)}
 
-private def K : SimpleGraph (Vertex 13) where
+private def K : SimpleGraph (Vertex.{u} 13) where
   Adj a b := a.down ≠ b.down ∧
     ((a.down.val, b.down.val) ∈ edges ∨ (b.down.val, a.down.val) ∈ edges)
   symm := ⟨by intro a b h; exact ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨by intro a h; exact h.1 rfl⟩
 
-private instance : DecidableRel K.Adj := fun a b =>
+private instance : DecidableRel K.{u}.Adj := fun a b =>
   inferInstanceAs (Decidable (a.down ≠ b.down ∧
     ((a.down.val, b.down.val) ∈ edges ∨ (b.down.val, a.down.val) ∈ edges)))
 
@@ -81,31 +81,31 @@ private theorem maximal_of_data {V : Type*} (A : SimpleGraph V)
     obtain ⟨c, hac, hbc⟩ := hcommon a b hab.ne hmissing
     exact hH {a, b, c} (is3Clique_triple_iff.mpr ⟨hab, hle hac, hle hbc⟩)
 
-private theorem maximalG : Maximal (fun H : SimpleGraph (Vertex 11) => H.CliqueFree 3) G :=
+private theorem maximalG : Maximal (fun H : SimpleGraph (Vertex.{u} 11) => H.CliqueFree 3) G :=
   maximal_of_data G (by decide) (by decide)
 
-private theorem maximalK : Maximal (fun H : SimpleGraph (Vertex 13) => H.CliqueFree 3) K :=
+private theorem maximalK : Maximal (fun H : SimpleGraph (Vertex.{u} 13) => H.CliqueFree 3) K :=
   maximal_of_data K (by decide) (by decide)
 
-private def badSequence (i : Fin (3 * 2)) : Vertex 11 :=
+private def badSequence (i : Fin (3 * 2)) : Vertex.{u} 11 :=
   ⟨![5, 8, 9, 6, 7, 10] i⟩
 
-private theorem not_hasD_G : ¬ HasD G 4 := by
+private theorem not_hasD_G : ¬ HasD G.{u} 4 := by
   intro h
   unfold HasD at h
   rw [Subsingleton.elim (Classical.decRel G.Adj) (inferInstance : DecidableRel G.Adj)] at h
   obtain ⟨y, hy⟩ := h 2 (by decide) (by decide) badSequence
-  have hc : ∀ y : Vertex 11,
-      (univ.filter fun i => G.Adj y (badSequence i)).card = 2 := by decide
+  have hc : ∀ y : Vertex.{u} 11,
+      (univ.filter fun i => G.{u}.Adj y (badSequence.{u} i)).card = 2 := by decide
   rw [hc] at hy
   omega
 
-private def weight (v : Vertex 13) : ℕ :=
+private def weight (v : Vertex.{u} 13) : ℕ :=
   ![1, 3, 3, 1, 3, 4, 4, 4, 4, 3, 3, 1, 1] v.down
 
-private theorem weight_total : ∑ v : Vertex 13, weight v = 35 := by decide
+private theorem weight_total : ∑ v : Vertex.{u} 13, weight v = 35 := by decide
 
-private theorem neighborhood_weight : ∀ z : Vertex 13,
+private theorem neighborhood_weight : ∀ z : Vertex.{u} 13,
     (∑ v ∈ univ.filter (fun v => K.Adj v z), weight v) = 12 := by decide
 
 private theorem weighted_positions {V : Type*} [Fintype V]
@@ -140,7 +140,7 @@ private theorem weighted_positions {V : Type*} [Fintype V]
   have hstrict := Nat.mul_lt_mul_of_pos_right hgap (by omega : 0 < j)
   nlinarith
 
-private theorem hasD_K : HasD K 4 := by
+private theorem hasD_K : HasD K.{u} 4 := by
   unfold HasD
   rw [Subsingleton.elim (Classical.decRel K.Adj) (inferInstance : DecidableRel K.Adj)]
   intro j hj _ s
@@ -149,9 +149,9 @@ private theorem hasD_K : HasD K 4 := by
 /-- The literal negation of the entire finite induced-basis conjecture. -/
 theorem result : ¬ claim.{u} := by
   rintro ⟨ι, hι, V, hV, F, hfamily⟩
-  have hk := hfamily (Vertex 13) inferInstance K
+  have hk := hfamily (Vertex.{u} 13) inferInstance K
     (by simp [Nat.card_eq_fintype_card]) maximalK
-  have hg := hfamily (Vertex 11) inferInstance G
+  have hg := hfamily (Vertex.{u} 11) inferInstance G
     (by simp [Nat.card_eq_fintype_card]) maximalG
   apply not_hasD_G
   apply hg.mpr
