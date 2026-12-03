@@ -7,20 +7,20 @@ headers = { "Cache-Control" = "no-cache" }
 strip_components = 1
 bin_path = "bin"
 
-# Host Release source c163d6a174a64b68d96a2f343bae219bd06ef036
+# Host Release source 9d7802c55be9fe810337cc1fbc71465827473f07
 [tools."http:chrono-host-release"]
-version = "0.1.16-alpha.5"
+version = "0.1.16-alpha.9"
 bin = "chrono-host-release"
 headers = { "Cache-Control" = "no-cache" }
 
 [tools."http:chrono-host-release".platforms.linux-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.5/chrono-host-release-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:e20fc9961cc2ff18c4ed28a32116ba9ddfa95362db385fbffb359557de3042a2"
+url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.9/chrono-host-release-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:9bd4f91b7196d4eb73f854ec5b0920c9fa50af6d4e651b558c8658c34c9c059b"
 
 [tools."http:chrono-host-release".platforms.linux-x64]
-url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.5/chrono-host-release-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:2b32a729835f7818d836343e029c9e7830031655796c4280b7cf1d1b869fc46a"
+url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.9/chrono-host-release-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:9a8754ced43d0924fae0e126af6bfc0867c05f197fff32264d54d6a51ea3e5e4"
 
 [tools."http:chrono-host-release".platforms.macos-arm64]
-url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.5/chrono-host-release-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
-checksum = "sha256:aa7457098c87345b5f66a5b44c09a2cf2ae55755f8d5b8087ac935c8f9e508a6"
+url = "https://github.com/chrono-harness/chrono-harness-host-release/releases/download/v0.1.16-alpha.9/chrono-host-release-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:78cab5dc23dd82f8fc25d2d7e0a1ddbffc3cfad765ac19dffa579bfcb59b0c26"
