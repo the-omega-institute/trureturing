@@ -24,6 +24,10 @@ $$(\forall L \in Nat,\; 2 \le L \Rightarrow \left(0 < \mathrm{groundDimension}\l
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/SpinChains/FerydouniNachtergaeleLinearSlopes.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ferydouni-nachtergaele-2026-open-spin-one-linear-slopes` (proved) by `D5/S3/Quantum/SpinChains/FerydouniNachtergaeleLinearSlopes.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ferydouni-nachtergaele-2026-open-spin-one-linear-slopes","declaration_gid":"D5/S3/Quantum/SpinChains/FerydouniNachtergaeleLinearSlopes.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Robert Ferydouni and Bruno Nachtergaele (2026). *On the Spectrum of Some Temperley-Lieb Spin Chains*. DOI: [10.48550/arXiv.2609.38074](https://doi.org/10.48550/arXiv.2609.38074). URL: <https://arxiv.org/abs/2609.38074v1>.
@@ -39,4 +43,3 @@ Joining ground states yields a triplet density by subadditivity. The bilinear in
 - Truth anchor: `D5/S3/Quantum/SpinChains/FerydouniNachtergaeleLinearSlopes.claim`
 - Truth anchor: `D5/S3/Quantum/SpinChains/FerydouniNachtergaeleLinearSlopes.result`
 - Dependency: [D5/S3/Quantum/SpinChains/FerydouniNachtergaele/DensityBounds](FerydouniNachtergaele/DensityBounds.md)
-- Dependency: [D5/S3/Quantum/SpinChains/QuantumGroupChainRealSpectrumRefutation](QuantumGroupChainRealSpectrumRefutation.md)

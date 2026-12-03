@@ -39,7 +39,10 @@ internal sealed class FerydouniNachtergaeleLinearSlopesDocument : IScribeDocumen
                         + "The fixed-block upper comparison then gives the same limiting density. "
                         + "A polarized insertion bounds the minimum excited compression uniformly. "
                         + "These estimates give the common signed limits and prove the conjecture following Eq. (6.10)."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ferydouni-nachtergaele-2026-open-spin-one-linear-slopes"),
+                    ResolutionKind.Proved)))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(new Formula.NamedConstant(FormulaIdentifier.Create(name)), [.. args]);
