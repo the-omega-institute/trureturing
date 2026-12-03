@@ -6,6 +6,7 @@
    utility: none
    digest: A finite divisor incidence count bounds the mean abundancy in a reduced progression. -/
 
+import D5.S3.Arith.GoldenResource.ObjectiveCore
 import D5.S3.Arith.Robin.PrimeFiberPropagation
 import Mathlib.Data.Int.CardIntervalMod
 import Mathlib.Algebra.BigOperators.Field
@@ -14,17 +15,6 @@ namespace D5.S3.Arith.Abundancy.ReducedProgressionMean
 
 open Finset
 open D5.S3.Arith.Robin.PrimeFiberPropagation
-
-private lemma ratio_sum (n : ℕ) :
-    divisorRatio n = ∑ d ∈ n.divisors, (d : ℝ)⁻¹ := by
-  rw [divisorRatio, ArithmeticFunction.sigma_one_apply, Nat.cast_sum, Finset.sum_div]
-  rw [← Nat.sum_div_divisors n (fun d => (d : ℝ)⁻¹)]
-  apply sum_congr rfl
-  intro d hd
-  have hdiv := Nat.dvd_of_mem_divisors hd
-  have hpos := Nat.pos_of_mem_divisors hd
-  rw [Nat.cast_div hdiv (by exact_mod_cast hpos.ne')]
-  simp [inv_div]
 
 private lemma divisor_hit_card {a b d N : ℕ} (hab : a.Coprime b) (hd : 0 < d) :
     ((range N).filter (fun i => d ∣ a + b * i)).card ≤ N / d + 1 := by
@@ -65,7 +55,12 @@ theorem divisor_ratio_sum_le {a b N Y : ℕ} (ha : 0 < a) (hab : a.Coprime b)
   calc
     ∑ i ∈ range N, divisorRatio (a + b * i) =
         ∑ i ∈ range N, ∑ d ∈ Icc 1 Y, if d ∣ a + b * i then (d : ℝ)⁻¹ else 0 := by
-          apply sum_congr rfl; intro i hi; rw [ratio_sum, hrow i hi, sum_filter]
+          apply sum_congr rfl
+          intro i hi
+          have hpos : 1 ≤ a + b * i := by omega
+          rw [divisorRatio,
+            ← D5.S3.Arith.GoldenResourceOptimalInteger.reciprocal_divisor_sum hpos,
+            hrow i hi, sum_filter]
     _ = ∑ d ∈ Icc 1 Y, (((range N).filter (fun i => d ∣ a + b * i)).card : ℝ) * (d : ℝ)⁻¹ := by
           rw [sum_comm]; apply sum_congr rfl; intro d hd; rw [← sum_filter]; simp
     _ ≤ ∑ d ∈ Icc 1 Y, ((N : ℝ) / d + 1) * (d : ℝ)⁻¹ := by
