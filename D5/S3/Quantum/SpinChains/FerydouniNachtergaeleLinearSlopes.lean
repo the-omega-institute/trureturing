@@ -298,27 +298,6 @@ theorem finite_signed_slope_bounds (n : ℕ) (hn : 150 ≤ n+2) :
   · linarith [groundTripletMax_lower n, (excitedTripletMin_bounds n).2]
   · linarith [(excitedTripletMin_bounds n).1]
 
-/-- The ordered eigenvalue quotient has both finite-length one-sided slopes, their
-linear bounds from length 150, and a common normalized asymptotic coefficient.
-The physical length is n+2, and the finite and asymptotic slopes are the same functions. -/
-theorem source_ordered_signed_slopes_result :
-    ∃ (muPlus muMinus : ℕ → ℝ) (a : ℝ),
-      a ∈ Icc (1/2:ℝ) 1 ∧
-      (∀ n : ℕ,
-        Tendsto (sourceSlopeQuotient n) (𝓝[>] (0:ℝ)) (𝓝 (muPlus n)) ∧
-        Tendsto (sourceSlopeQuotient n) (𝓝[<] (0:ℝ)) (𝓝 (muMinus n))) ∧
-      (∀ n : ℕ, 150 ≤ n+2 →
-        ((n:ℝ)+2)/4 ≤ -muPlus n ∧ -muPlus n ≤ (n:ℝ)+1 ∧
-        ((n:ℝ)+2)/4 ≤ muMinus n ∧ muMinus n ≤ (n:ℝ)+1) ∧
-      Tendsto (fun n : ℕ => muPlus n/((n:ℝ)+2)) atTop (𝓝 (-a)) ∧
-      Tendsto (fun n : ℕ => muMinus n/((n:ℝ)+2)) atTop (𝓝 a) := by
-  obtain ⟨a, ha, hp, hm⟩ := normalized_signed_gap_slopes
-  refine ⟨fun n => -excitedTripletMax n, fun n => groundTripletMax n-excitedTripletMin n,
-    a, ha, source_signed_gap_slopes, ?_, hp, hm⟩
-  intro n hn
-  simpa only [neg_neg] using finite_signed_slope_bounds n hn
-
-
 end
 end FN27269
 
@@ -754,14 +733,6 @@ theorem result : claim := by
       rw [muPlus_eq L hL]
     · filter_upwards [Filter.eventually_ge_atTop (2 : ℕ)] with L hL
       rw [muMinus_eq L hL]
-
-private theorem finite_signed_slope_bounds (L : ℕ) (hL : 150 ≤ L) :
-    (L : ℝ)/4 ≤ -muPlus L ∧ -muPlus L ≤ (L : ℝ)-1 ∧
-    (L : ℝ)/4 ≤ muMinus L ∧ muMinus L ≤ (L : ℝ)-1 := by
-  have h : 2 ≤ L := by omega
-  rw [muPlus_eq L h, muMinus_eq L h]
-  exact FN27269.length_signed_slopes_result.2.1 L hL
-
 
 end
 end FerydouniNachtergaeleLinearSlopes

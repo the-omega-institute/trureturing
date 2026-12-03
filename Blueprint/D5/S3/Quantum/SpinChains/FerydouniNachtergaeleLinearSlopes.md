@@ -32,7 +32,7 @@ $$(\forall L \in Nat,\; 2 \le L \Rightarrow \left(0 < \mathrm{groundDimension}\l
 
 Termwise reindexing of bond matrix columns gives conjugate linear operators. The conjugacy preserves the kernel dimension and characteristic polynomial. Sorting the roots with multiplicity and reversing the order gives the same increasing eigenvalue list.
 
-Joining ground states yields a triplet density by subadditivity. Inserting a sine-weighted singlet and comparing fixed blocks give the same density for the maximal first-excited compression. A polarized insertion bounds the minimum excited compression uniformly. These estimates give the common signed limits and prove the conjecture following Eq. (6.10).
+Joining ground states yields a triplet density by subadditivity. The bilinear insertion defect gives a lower comparison for the maximal first-excited compression. The fixed-block upper comparison then gives the same limiting density. A polarized insertion bounds the minimum excited compression uniformly. These estimates give the common signed limits and prove the conjecture following Eq. (6.10).
 
 ## References
 

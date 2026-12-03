@@ -35,7 +35,8 @@ internal sealed class FerydouniNachtergaeleLinearSlopesDocument : IScribeDocumen
                         + "Sorting the roots with multiplicity and reversing the order gives the same increasing eigenvalue list.")),
                     Paragraph(Text(
                         "Joining ground states yields a triplet density by subadditivity. "
-                        + "Inserting a sine-weighted singlet and comparing fixed blocks give the same density for the maximal first-excited compression. "
+                        + "The bilinear insertion defect gives a lower comparison for the maximal first-excited compression. "
+                        + "The fixed-block upper comparison then gives the same limiting density. "
                         + "A polarized insertion bounds the minimum excited compression uniformly. "
                         + "These estimates give the common signed limits and prove the conjecture following Eq. (6.10)."))),
                 DescribeRole.Theorem))));

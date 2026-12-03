@@ -313,12 +313,6 @@ open Filter Topology Set
 namespace FN27269
 noncomputable section
 
-theorem groundTripletMax_join (m n : ℕ) :
-    groundTripletMax (m+n+2) ≤ groundTripletMax m + groundTripletMax n + 1 := by
-  have h := groundMaxLength_join (m+2) (n+2) (by omega) (by omega)
-  rw [show m+2+(n+2)=m+n+2+2 by omega] at h
-  exact h
-
 theorem groundMaxLength_subadditive : Subadditive (fun L => groundMaxLength L + 1) := by
   intro m n
   change groundMaxLength (m+n)+1 ≤ groundMaxLength m+1 + (groundMaxLength n+1)

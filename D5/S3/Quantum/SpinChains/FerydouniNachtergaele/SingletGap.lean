@@ -348,13 +348,6 @@ theorem gap_is_least_positive (n : ℕ) :
     obtain ⟨hp,v,hv,he⟩ := heigen
     exact positive_eigenvalue_ge_gap v eigen hv hp he
 
-/-- Existing local insertion band, applied to the actual normalized compressed maps. -/
-theorem actual_gap_band (n : ℕ) :
-    IsLeast {eigen : ℝ | 0 < eigen ∧ ∃ v : State (n+2), v ≠ 0 ∧ hamiltonian v = (eigen : ℂ) • v}
-      (gap (n+2)) ∧ ‖insertedTriplet n - groundTriplet n‖ ≤ 36 :=
-  ⟨gap_is_least_positive n, insertion_perturbation_opNorm n⟩
-
-
 end
 end FN27269
 

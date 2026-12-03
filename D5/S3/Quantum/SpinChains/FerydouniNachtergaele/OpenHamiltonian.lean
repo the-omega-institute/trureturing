@@ -61,31 +61,6 @@ theorem mem_groundSpace_iff (x : Hilbert n) :
         rw [h]
         rfl
 
-private theorem insert_add (i : Fin (n+1)) (x y : State n) :
-    insert i (x+y) = insert i x + insert i y := by
-  have h := insert_sum (Finset.univ : Finset (Fin 2)) i (fun k => if k = 0 then x else y)
-  simpa [Fin.sum_univ_two] using h
-
-def insertionLinear (n : ℕ) : Hilbert n →ₗ[ℂ] Hilbert (n+2) where
-  toFun x := WithLp.toLp 2 (normalizedInsertion n (WithLp.ofLp x))
-  map_add' x y := by
-    change WithLp.toLp 2 (normalizedInsertion n (WithLp.ofLp x+WithLp.ofLp y)) = _
-    simp only [normalizedInsertion, wave, insert_add, smul_add, Finset.sum_add_distrib,
-      WithLp.toLp_add]
-  map_smul' a x := by
-    change WithLp.toLp 2 (normalizedInsertion n (a • WithLp.ofLp x)) =
-      a • WithLp.toLp 2 (normalizedInsertion n (WithLp.ofLp x))
-    rw [← WithLp.toLp_smul]
-    congr 1
-    simp only [normalizedInsertion, wave, insert_scale, Finset.smul_sum, smul_smul]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    congr 1
-    ring
-
-/-- The normalized insertion restricted to the common singlet kernel. -/
-def insertionMap (n : ℕ) : groundSpace n →L[ℂ] Hilbert (n+2) :=
-  ((insertionLinear n).comp (groundSpace n).subtype).toContinuousLinearMap
-
 def tripletMap (n : ℕ) : Hilbert n →L[ℂ] Hilbert n :=
   LinearMap.toContinuousLinearMap
     { toFun := fun x => WithLp.toLp 2 (tripletSum n (WithLp.ofLp x))
@@ -98,55 +73,6 @@ def tripletMap (n : ℕ) : Hilbert n →L[ℂ] Hilbert n :=
 
 def groundTriplet (n : ℕ) : groundSpace n →L[ℂ] groundSpace n :=
   (groundSpace n).orthogonalProjectionOnto ∘L (tripletMap n ∘L (groundSpace n).subtypeL)
-
-def insertedTriplet (n : ℕ) : groundSpace n →L[ℂ] groundSpace n :=
-  let WAdj : Hilbert (n+2) →L[ℂ] groundSpace n :=
-    ContinuousLinearMap.adjoint (𝕜 := ℂ) (E := groundSpace n)
-      (F := Hilbert (n+2)) (insertionMap n)
-  WAdj ∘L (tripletMap (n+2) ∘L insertionMap n)
-
-theorem insertionMap_inner (u v : groundSpace n) :
-    ⟪insertionMap n u, insertionMap n v⟫_ℂ = ⟪u, v⟫_ℂ := by
-  change ⟪WithLp.toLp 2 (normalizedInsertion n (WithLp.ofLp u.val)),
-    WithLp.toLp 2 (normalizedInsertion n (WithLp.ofLp v.val))⟫_ℂ = ⟪u.val, v.val⟫_ℂ
-  rw [← pairing_inner, normalized_insertion_isometry _ _ ((mem_groundSpace_iff _).mp v.property)]
-  exact pairing_inner _ _
-
-private theorem compression_form (u v : groundSpace n) :
-    ⟪u, (insertedTriplet n - groundTriplet n) v⟫_ℂ =
-      pairing (normalizedInsertion n (WithLp.ofLp u.val))
-        (tripletSum (n+2) (normalizedInsertion n (WithLp.ofLp v.val))) -
-      pairing (WithLp.ofLp u.val) (tripletSum n (WithLp.ofLp v.val)) := by
-  rw [sub_apply, inner_sub_right]
-  unfold insertedTriplet groundTriplet
-  simp only [ContinuousLinearMap.comp_apply, ← Submodule.adjoint_subtypeL,
-    ContinuousLinearMap.adjoint_inner_right]
-  change ⟪(WithLp.toLp 2 (normalizedInsertion n (WithLp.ofLp u.val)) : Hilbert (n+2)),
-      WithLp.toLp 2 (tripletSum (n+2) (normalizedInsertion n (WithLp.ofLp v.val)))⟫_ℂ -
-    ⟪u.val, WithLp.toLp 2 (tripletSum n (WithLp.ofLp v.val))⟫_ℂ = _
-  rw [pairing_inner, pairing_inner]
-
-/-- Operator norm of the difference between the transported perturbation and its
-ground-space compression on the shortened chain. -/
-theorem insertion_perturbation_opNorm (n : ℕ) :
-    ‖insertedTriplet n - groundTriplet n‖ ≤ 36 := by
-  let D := insertedTriplet n - groundTriplet n
-  change ‖D‖ ≤ 36
-  apply D.opNorm_le_bound (by norm_num)
-  intro v
-  have h := normalized_triplet_defect_le (WithLp.ofLp (D v).val) (WithLp.ofLp v.val)
-    ((mem_groundSpace_iff _).mp (D v).property) ((mem_groundSpace_iff _).mp v.property)
-  rw [← compression_form, inner_self_eq_norm_sq_to_K, norm_pow] at h
-  change ‖((‖D v‖ : ℝ) : ℂ)‖^2 ≤ _ at h
-  rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)] at h
-  change ‖D v‖^2 ≤ 36 * (‖D v‖ * ‖v‖) at h
-  by_cases hzero : ‖D v‖ = 0
-  · rw [hzero]
-    positivity
-  · have hpos : 0 < ‖D v‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hzero)
-    apply le_of_mul_le_mul_right _ hpos
-    nlinarith only [h]
-
 
 end
 end FN27269
@@ -318,10 +244,87 @@ def tripletMatrix : Matrix PairSpin PairSpin ℂ := fun a b =>
 eigenvalues are 0, 2 and 6, with the eigenvalue 2 assigned to the swap-odd space. -/
 theorem pairCasimir_entry (a b : PairSpin) :
     pairCasimir a b = (if a = b then 6 else 0) - 4 * tripletMatrix a b - 6 * singletMatrix a b := by
-  obtain ⟨a₁, a₂⟩ := a
-  obtain ⟨b₁, b₂⟩ := b
-  fin_cases a₁ <;> fin_cases a₂ <;> fin_cases b₁ <;> fin_cases b₂ <;>
-    norm_num [pairCasimir, magneticWeight, tripletMatrix, singletMatrix, cup, Prod.ext_iff]
+  obtain ⟨i, j⟩ := a
+  obtain ⟨k, l⟩ := b
+  have hi := i.isLt
+  have hj := j.isLt
+  have hk := k.isLt
+  have hl := l.isLt
+  -- A ladder cross term transfers one unit of magnetic weight between the sites.
+  let step := i.val = k.val + 1 ∧ j.val + 1 = l.val ∨
+    i.val + 1 = k.val ∧ j.val = l.val + 1
+  have ladder :
+      (if i.val = k.val + 1 ∧ j.val + 1 = l.val then (2 : ℂ) else 0) +
+      (if i.val + 1 = k.val ∧ j.val = l.val + 1 then 2 else 0) =
+        if step then 2 else 0 := by
+    unfold step
+    split <;> split <;> split <;> first | omega | simp_all
+  simp only [pairCasimir, tripletMatrix, singletMatrix, Prod.mk.injEq, Prod.swap_prod_mk,
+    Fin.ext_iff, add_assoc, ladder]
+  by_cases hdiag : i.val = k.val ∧ j.val = l.val
+  · -- A diagonal coefficient has no weight transfer.
+    have hstep : ¬ step := by dsimp [step]; omega
+    have hswap : (i.val = l.val ∧ j.val = k.val) ↔ i.val = j.val := by omega
+    simp only [ite_eq_left hdiag, ite_eq_right hstep, add_zero]
+    simp only [hswap]
+    by_cases hzero : i.val + j.val = 2
+    · have hzero' : k.val + l.val = 2 := by omega
+      by_cases hmid : i.val = 1
+      · have hjmid : j.val = 1 := by omega
+        have hkmid : k.val = 1 := by omega
+        have hlmid : l.val = 1 := by omega
+        norm_num [cup, magneticWeight, hzero, hzero', hmid, hjmid, hkmid, hlmid]
+      · have hkmid : k.val ≠ 1 := by omega
+        have hdistinct : i.val ≠ j.val := by omega
+        simp only [cup, hzero, hzero', hmid, hkmid, hdistinct, ite_true, ite_false]
+        -- At an extreme of the zero-weight sector the magnetic weights are ±1.
+        have hend : i.val = 0 ∧ j.val = 2 ∨ i.val = 2 ∧ j.val = 0 := by omega
+        rcases hend with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
+          norm_num [magneticWeight, h₁, h₂]
+    · simp only [cup, hzero, ite_false, zero_mul, zero_div, mul_zero, sub_zero]
+      by_cases hsame : i.val = j.val
+      · simp only [hsame, ite_true]
+        have hend : i.val = 0 ∧ j.val = 0 ∨ i.val = 2 ∧ j.val = 2 := by omega
+        rcases hend with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
+          norm_num [magneticWeight, h₁, h₂]
+      · simp only [hsame, ite_false]
+        have hmid : i.val = 1 ∨ j.val = 1 := by omega
+        rcases hmid with hmid | hmid <;> norm_num [magneticWeight, hmid]
+  · simp only [hdiag, ite_false, zero_add]
+    by_cases hsector : i.val + j.val = k.val + l.val
+    · by_cases hzero : i.val + j.val = 2
+      · have hzero' : k.val + l.val = 2 := by omega
+        simp only [cup, hzero, hzero', ite_true]
+        -- The zero sector has the central vector and two opposite extremes.
+        -- A ladder step connects the centre to an extreme, where the singlet
+        -- coefficients have opposite signs. The swap exchanges the extremes.
+        by_cases hstep : step
+        · have hswap : ¬ (i.val = l.val ∧ j.val = k.val) := by dsimp [step] at hstep; omega
+          have hmid : i.val = 1 ∧ k.val ≠ 1 ∨ i.val ≠ 1 ∧ k.val = 1 := by
+            dsimp [step] at hstep
+            omega
+          simp only [hstep, hswap, ite_true, ite_false]
+          rcases hmid with ⟨himid, hkmid⟩ | ⟨himid, hkmid⟩ <;> norm_num [himid, hkmid]
+        · have hswap : i.val = l.val ∧ j.val = k.val := by dsimp [step] at hstep; omega
+          have himid : i.val ≠ 1 := by dsimp [step] at hstep; omega
+          have hkmid : k.val ≠ 1 := by omega
+          rw [ite_eq_left hswap]
+          norm_num [hstep, himid, hkmid]
+      · -- Outside weight zero any distinct pair in the sector is a swap
+        -- partner, connected by a single ladder step. The singlet vanishes.
+        have hswap : i.val = l.val ∧ j.val = k.val := by omega
+        have hstep : step := by dsimp [step]; omega
+        rw [ite_eq_left hswap, ite_eq_left hstep]
+        norm_num [cup, hzero]
+    · -- Different sectors are uncoupled by all three operators.
+      have hswap : ¬ (i.val = l.val ∧ j.val = k.val) := by omega
+      have hstep : ¬ step := by dsimp [step]; omega
+      have hcup : cup i j * cup k l = 0 := by
+        by_cases hzero : i.val + j.val = 2
+        · have hzero' : k.val + l.val ≠ 2 := by omega
+          simp only [cup, hzero', ite_false, mul_zero]
+        · simp only [cup, hzero, ite_false, zero_mul]
+      norm_num only [hswap, hstep, hcup, ite_false, sub_zero, zero_div, mul_zero]
 
 private theorem pair_swap_sum (v : PairSpin → ℂ) (a : PairSpin) :
     ∑ b, (if a = b.swap then 1 else 0 : ℂ) * v b = v a.swap := by
