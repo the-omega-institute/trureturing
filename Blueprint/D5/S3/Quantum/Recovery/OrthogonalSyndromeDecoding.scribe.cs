@@ -188,5 +188,28 @@ internal sealed class OrthogonalSyndromeDecodingDocument : IScribeDocumentDefini
                     + "arguments give minimum spacing t+1 for d=2t+1, t≥2, with "
                     + "exactly d+2 weights. Thus n≥2t²+4t+2 in this sector. "
                     + "The unrestricted leading coefficient remains open. "
-                    + "The signed polynomial argument is in request #1292.")))))));
+                    + "The signed polynomial argument is in request #1292.")),
+                Paragraph(Text(
+                    "A quadratic improvement also holds in a small growing-excess regime "
+                    + "when F·F=U² for a real polynomial U. Let d=2t+1, t≥2^140 and "
+                    + "1≤r≤2^−120 t. The bound is n>(2+2^−120)t², including cases "
+                    + "with noncollinear Bloch directions. Choose a constant logical "
+                    + "rotation so U+F₃ is nonzero at every occupied weight. Two "
+                    + "polynomial spinors diagonalize the local row Gram matrices "
+                    + "in that chart. Applying their off-diagonal matrix element to "
+                    + "the shift equations isolates one alternating edge orientation "
+                    + "without imposing any restriction on the row phases.")),
+                Paragraph(Text(
+                    "At the minimum gap the surviving edges of a fixed orientation "
+                    + "are disjoint pairs. Removing at most deg U same-color edges "
+                    + "uses a polynomial filter. The modulus of the surviving scalar "
+                    + "interpolation is the Dicke factorial factor times a polynomial "
+                    + "factor of degree at most 12 deg F, divided by the paired and "
+                    + "unpaired barycentric denominators. Near coefficient two, the "
+                    + "length budget forces both residual degrees to be small. The "
+                    + "factorial factor suppresses early samples exponentially relative "
+                    + "to a central sample. Lagrange interpolation from the early "
+                    + "samples contradicts that nonzero central value. The constants "
+                    + "are explicit in request #1292. The unrestricted coefficient "
+                    + "remains open.")))))));
 }

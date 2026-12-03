@@ -403,7 +403,7 @@ private theorem coeff_insert_pair (tail : Finset ℝ) {t s : ℝ} (hts : t < s)
   field_simp [sub_ne_zero.mpr hts.ne, sub_ne_zero.mpr hts.ne']
   ring
 
-private theorem odd_coeff_closed_right (u : Finset ℝ) (n : ℕ) (hn : Odd n)
+theorem odd_coeff_closed_right (u : Finset ℝ) (n : ℕ) (hn : Odd n)
     (hcard : u.card = n + 1) (a : ℝ) (ha : 0 < a) (hu : ∀ x ∈ u, x ∈ Icc a 1) :
     (Lagrange.interpolate u id kernel).coeff n ≤ -2 := by
   let F (ε : ℝ) := (Lagrange.interpolate u id (fun x => kernel (x - ε))).coeff n
