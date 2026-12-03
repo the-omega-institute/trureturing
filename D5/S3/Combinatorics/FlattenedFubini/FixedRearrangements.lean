@@ -35,7 +35,8 @@ def contentSize (f : Fin m → ℕ) : ℕ := ∑ x, f x
 
 instance (f : Fin m → ℕ) (c d : OrderMode) (s t : ℕ) :
     Finite (FixedWords f c d s t) := by
-  let := finite_length_words (Fin m) (contentSize f)
+  let _ : Finite {w : List (Fin m) // w.length = contentSize f} :=
+    inferInstanceAs (Finite (List.Vector (Fin m) (contentSize f)))
   refine Finite.of_injective (fun w : FixedWords f c d s t =>
     (⟨w.val, by rw [length_eq_sum_count]; exact Finset.sum_congr rfl (fun x _ => w.property.1 x)⟩ :
       {w : List (Fin m) // w.length = contentSize f})) ?_
@@ -90,20 +91,9 @@ private theorem transferTerm_eq_card (f : Fin m → ℕ) (c d : OrderMode) (s t 
       simp [transferTerm, h]
   | succ k =>
     rw [transferTerm]
-    have hf := pathCoeff_eq_card c d
-      (fun w : List (Fin m) => (∀ x, w.count x = f x) ∧
-        (runs .strict w).length = s ∧ (runs .weak w).length = t)
-      (fun (a : Leaders m (k + 1)) (qs : Rows m (contentSize f) (k + 1)) =>
-        (∀ x, pathContent a qs x = f x) ∧
-        1 + pathDegree c .strict a qs = s ∧ 1 + pathDegree c .weak a qs = t)
-      (fun _ _ => inferInstance)
-      (fun w h => by
-        rw [length_eq_sum_count]
-        exact le_of_eq (Finset.sum_congr rfl (fun x _ => h.1 x)))
-      (fun a qs h => by
-        simp only [block_content, path_degree_eq c d .strict _ _ h,
-          path_degree_eq c d .weak _ _ h])
-    rw [hf]
+    have hf := pathCoeff_eq_card (r := k) c d (.fixed f s t)
+    simp only [CoefficientQuery.row, CoefficientQuery.word] at hf
+    refine hf.trans ?_
     exact Nat.card_congr
       ⟨fun w => ⟨⟨w.val, w.property.1.1, w.property.2.1, w.property.1.2⟩,
         w.property.2.2⟩,

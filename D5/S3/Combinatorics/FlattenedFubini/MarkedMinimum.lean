@@ -33,7 +33,7 @@ abbrev Words (α : Type*) [LinearOrder α] (z : α) (c d : OrderMode) (n j r : �
 
 instance [LinearOrder α] [Finite α] (z : α) (c d : OrderMode) (n j r : ℕ) :
     Finite (Words α z c d n j r) := by
-  let := finite_length_words α n
+  let _ : Finite {w : List α // w.length = n} := inferInstanceAs (Finite (List.Vector α n))
   exact Finite.of_injective (fun w => (⟨w.val, w.property.1⟩ :
     {w : List α // w.length = n}))
     (fun _ _ h => Subtype.ext (congrArg (fun v : {w : List α // w.length = n} => v.val) h))
@@ -71,12 +71,9 @@ theorem availableCoeff_eq_card (z : Fin m) (c d : OrderMode) (n j r : ℕ) :
       simp [availableCoeff, h]
   | succ r =>
     rw [availableCoeff]
-    have h := pathCoeff_eq_card (n := n) (r := r) c d (fun w => w.length = n ∧ w.count z = j)
-      (fun a qs => totalDegree a qs = n ∧ pathContent a qs z = j)
-      (fun _ _ => inferInstance)
-      (fun _ h => le_of_eq h.1)
-      (fun a qs _ => by rw [block_length, block_content])
-    rw [h]
+    have h := pathCoeff_eq_card (r := r) c d (.marked n z j)
+    simp only [CoefficientQuery.row, CoefficientQuery.word] at h
+    refine h.trans ?_
     exact Nat.card_congr (Equiv.subtypeEquivRight fun _ => and_assoc)
 
 end Transfer
@@ -431,7 +428,7 @@ def RankingsAnyRuns (c d : OrderMode) (n j : ℕ) (hn : 0 < n) :=
 
 instance (c d : OrderMode) (n j : ℕ) (hn : 0 < n) :
     Finite (RankingsAnyRuns c d n j hn) := by
-  let := finite_length_words (Fin n) n
+  let _ : Finite {w : List (Fin n) // w.length = n} := inferInstanceAs (Finite (List.Vector (Fin n) n))
   exact Finite.of_injective
     (fun w : RankingsAnyRuns c d n j hn => (⟨w.val, w.property.1⟩ :
       {w : List (Fin n) // w.length = n}))

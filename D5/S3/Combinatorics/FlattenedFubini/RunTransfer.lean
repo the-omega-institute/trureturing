@@ -7,6 +7,7 @@
    digest: A maximal-run transfer counts actual words by content and both run statistics. -/
 
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Data.List.SplitBy
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Count
@@ -50,22 +51,7 @@ def runs [LinearOrder α] (c : OrderMode) (w : List α) : List (List α) :=
 def Flattened [LinearOrder α] (c d : OrderMode) (w : List α) : Prop :=
   ((runs c w).filterMap List.head?).IsChain (d.rel)
 
-theorem finite_length_words (α : Type*) [Finite α] (n : ℕ) :
-    Finite {w : List α // w.length = n} := by
-  apply Finite.of_injective (fun w i => w.val.get (Fin.cast w.property.symm i))
-  intro u v h
-  apply Subtype.ext
-  have eu : List.ofFn (fun i => u.val.get (Fin.cast u.property.symm i)) = u.val := by
-    apply List.ext_getElem
-    · simp [u.property]
-    · intro i hi hi'
-      simp
-  have ev : List.ofFn (fun i => v.val.get (Fin.cast v.property.symm i)) = v.val := by
-    apply List.ext_getElem
-    · simp [v.property]
-    · intro i hi hi'
-      simp
-  exact eu.symm.trans ((congrArg List.ofFn h).trans ev)
+
 
 theorem maximal_runs_iff [LinearOrder α] (c : OrderMode) (w : List α)
     (bs : List (List α)) :
@@ -342,9 +328,7 @@ private theorem makeRun_forbidden_iff (c : OrderMode) (a b : Fin m) (q : Multipl
 def blocks (a : Leaders m (r + 1)) (qs : Rows m n (r + 1)) :
     List (List (Fin m)) := List.ofFn (fun i => makeRun (a i) (qs i))
 
-private theorem count_flatten [BEq α] [LawfulBEq α] (z : α) (l : List (List α)) :
-    l.flatten.count z = (l.map (List.count z)).sum := by
-  induction l <;> simp_all [List.count_append]
+
 
 private theorem blocks_fit (c d : OrderMode) (a : Leaders m (r + 1))
     (qs : Rows m n (r + 1)) (w : List (Fin m)) :
@@ -398,15 +382,7 @@ private theorem blocks_fit (c d : OrderMode) (a : Leaders m (r + 1))
       exact fun hb => ((h k).2 hk).2
         ((makeRun_forbidden_iff c _ _ _ (h k).1).mp hb)
 
-private theorem length_le_of_mem_flatten {u : List α} {bs : List (List α)}
-    (h : u ∈ bs) : u.length ≤ bs.flatten.length := by
-  induction bs with
-  | nil => simp at h
-  | cons b bs ih =>
-    rcases List.mem_cons.mp h with rfl | h'
-    · simp
-    · simp only [List.flatten_cons, List.length_append]
-      exact (ih h').trans (Nat.le_add_left ..)
+
 
 /-- Multiplicity in a row includes its forced leader. -/
 def rowContent (a : Fin m) (q : Multiplicities m n) (x : Fin m) : ℕ :=
@@ -422,7 +398,7 @@ def pathContent (a : Leaders m r) (qs : Rows m n r) (x : Fin m) : ℕ :=
 theorem block_content (a : Leaders m (r + 1))
     (qs : Rows m n (r + 1)) (x : Fin m) :
     (blocks a qs).flatten.count x = pathContent a qs x := by
-  simp only [count_flatten, blocks, pathContent, List.map_ofFn, List.sum_ofFn,
+  simp only [List.count_flatten, blocks, pathContent, List.map_ofFn, List.sum_ofFn,
     Function.comp_apply, count_makeRun]
 
 theorem length_eq_sum_count (w : List (Fin m)) :
@@ -665,20 +641,67 @@ theorem run_count_pos [LinearOrder α] (c : OrderMode) {w : List α}
 instance [LinearOrder α] (c d : OrderMode) (w : List α) : Decidable (Flattened c d w) :=
   inferInstanceAs (Decidable (((runs c w).filterMap List.head?).IsChain (d.rel)))
 
-/-- At positive run count, a legal row path reconstructs a unique actual word. The
-extra predicate on the row path can impose any degree filter that agrees on legal
-paths with a predicate on words. -/
-theorem pathCoeff_eq_card (c d : OrderMode)
-    (P : List (Fin m) → Prop)
-    (Q : Leaders m (r + 1) → Rows m n (r + 1) → Prop)
-    (decideQ : ∀ a qs, Decidable (Q a qs))
-    (hP : ∀ w, P w → w.length ≤ n)
-    (hfilter : ∀ a qs, (∀ i, RowOK c d a qs i) →
-      (Q a qs ↔ P (blocks a qs).flatten)) :
+/-- The total degree of a row path includes one forced leader per row. -/
+def totalDegree (_a : Leaders m r) (qs : Rows m n r) : ℕ :=
+  ∑ i, (1 + ∑ b, (qs i b).val)
+
+private theorem length_sortedTail (q : Multiplicities m n) :
+    (sortedTail q).length = ∑ b, (q b).val := by
+  rw [length_eq_sum_count]
+  simp [count_sortedTail]
+
+theorem block_length (a : Leaders m (r + 1)) (qs : Rows m n (r + 1)) :
+    (blocks a qs).flatten.length = totalDegree a qs := by
+  simp only [blocks, totalDegree, List.length_flatten, List.map_ofFn, List.sum_ofFn,
+    makeRun, Function.comp_apply, List.length_cons, length_sortedTail, Nat.add_comm 1]
+
+
+/-- The two coefficient questions use fixed content and both run counts, or
+length and the multiplicity of one marked letter. Each specifies its tail bound. -/
+inductive CoefficientQuery (m : ℕ) : ℕ → Type
+  | fixed (f : Fin m → ℕ) (s t : ℕ) : CoefficientQuery m (∑ x, f x)
+  | marked (n : ℕ) (z : Fin m) (j : ℕ) : CoefficientQuery m n
+
+def CoefficientQuery.word : CoefficientQuery m n → List (Fin m) → Prop
+  | .fixed f s t, w => (∀ x, w.count x = f x) ∧
+      (runs .strict w).length = s ∧ (runs .weak w).length = t
+  | .marked n z j, w => w.length = n ∧ w.count z = j
+
+def CoefficientQuery.row (c : OrderMode) : (q : CoefficientQuery m n) →
+    Leaders m (r + 1) → Rows m n (r + 1) → Prop
+  | .fixed f s t, a, qs => (∀ x, pathContent a qs x = f x) ∧
+      1 + pathDegree c .strict a qs = s ∧ 1 + pathDegree c .weak a qs = t
+  | .marked n z j, a, qs => totalDegree a qs = n ∧ pathContent a qs z = j
+
+instance (c : OrderMode) (q : CoefficientQuery m n) (a : Leaders m (r + 1))
+    (qs : Rows m n (r + 1)) : Decidable (q.row c a qs) := by
+  cases q <;> unfold CoefficientQuery.row <;> infer_instance
+
+/-- For either coefficient question the legal row paths count exactly its
+actual words with the specified positive run count and flattening comparisons. -/
+theorem pathCoeff_eq_card (c d : OrderMode) (query : CoefficientQuery m n) :
     (∑ a : Leaders m (r + 1), ∑ qs : Rows m n (r + 1),
-      @ite ℕ (Q a qs) (decideQ a qs) (∏ i, weight c d a qs i) 0) =
-      Nat.card {w : List (Fin m) // P w ∧ Flattened c d w ∧ (runs c w).length = r + 1} := by
+      if query.row c a qs then ∏ i, weight c d a qs i else 0) =
+      Nat.card {w : List (Fin m) // query.word w ∧ Flattened c d w ∧
+        (runs c w).length = r + 1} := by
   classical
+  let P := query.word
+  let Q := fun (a : Leaders m (r + 1)) (qs : Rows m n (r + 1)) => query.row c a qs
+  have hP (w : List (Fin m)) (h : P w) : w.length ≤ n := by
+    dsimp only [P] at h
+    cases query with
+    | fixed f s t =>
+      rw [length_eq_sum_count]
+      exact le_of_eq (Finset.sum_congr rfl (fun x _ => h.1 x))
+    | marked n z j => exact h.1.le
+  have hfilter (a : Leaders m (r + 1)) (qs : Rows m n (r + 1))
+      (h : ∀ i, RowOK c d a qs i) : Q a qs ↔ P (blocks a qs).flatten := by
+    dsimp only [Q, P]
+    cases query with
+    | fixed f s t =>
+      simp only [CoefficientQuery.row, CoefficientQuery.word, block_content,
+        path_degree_eq c d .strict _ _ h, path_degree_eq c d .weak _ _ h]
+    | marked n z j => simp only [CoefficientQuery.row, CoefficientQuery.word, block_length, block_content]
   let M := {p : Leaders m (r + 1) × Rows m n (r + 1) //
     Q p.1 p.2 ∧ ∀ i, RowOK c d p.1 p.2 i}
   let W := {w : List (Fin m) // P w ∧ Flattened c d w ∧ (runs c w).length = r + 1}
@@ -715,7 +738,9 @@ theorem pathCoeff_eq_card (c d : OrderMode)
       let qs : Rows m n (r + 1) := fun i b => ⟨(u i).tail.count b, by
         have h₁ : (u i).tail.count b ≤ (u i).tail.length := List.count_le_length
         have h₂ : (u i).tail.length ≤ (u i).length := by rw [List.length_tail]; omega
-        have h₃ := length_le_of_mem_flatten (hu i)
+        have h₃ : (u i).length ≤ (runs c w.val).flatten.length := by
+          rw [List.length_flatten]
+          exact List.le_sum_of_mem (List.mem_map.mpr ⟨u i, hu i, rfl⟩)
         rw [← hw] at h₃
         have h₄ := hP w.val w.property.1
         omega⟩
@@ -745,28 +770,15 @@ theorem pathCoeff_eq_card (c d : OrderMode)
   rw [Finset.card_eq_sum_ones, Finset.sum_filter]
   apply Finset.sum_congr rfl
   rintro ⟨a, qs⟩ _
-  by_cases h : Q a qs
+  by_cases h : query.row c a qs
   · rw [ite_eq_left h]
     by_cases hrow : ∀ i, RowOK c d a qs i
-    · simp [h, hrow, weight_eq_indicator]
-    · simp only [h, true_and, hrow, ite_false]
+    · simp [Q, h, hrow, weight_eq_indicator]
+    · simp only [Q, h, true_and, hrow, ite_false]
       obtain ⟨i, hi⟩ := not_forall.mp hrow
       exact Finset.prod_eq_zero (mem_univ i) (by simp [weight_eq_indicator, hi])
-  · simp [h]
+  · simp [Q, h]
 
-/-- The total degree of a row path includes one forced leader per row. -/
-def totalDegree (_a : Leaders m r) (qs : Rows m n r) : ℕ :=
-  ∑ i, (1 + ∑ b, (qs i b).val)
-
-private theorem length_sortedTail (q : Multiplicities m n) :
-    (sortedTail q).length = ∑ b, (q b).val := by
-  rw [length_eq_sum_count]
-  simp [count_sortedTail]
-
-theorem block_length (a : Leaders m (r + 1)) (qs : Rows m n (r + 1)) :
-    (blocks a qs).flatten.length = totalDegree a qs := by
-  simp only [blocks, totalDegree, List.length_flatten, List.map_ofFn, List.sum_ofFn,
-    makeRun, Function.comp_apply, List.length_cons, length_sortedTail, Nat.add_comm 1]
 
 end Transfer
 
