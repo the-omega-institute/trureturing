@@ -44,7 +44,7 @@ private def scaleArena : Arena where
 
 private theorem rejected_existence : ¬ existenceArena.Law (constantReadout 1) := by
   intro h
-  obtain ⟨_, z, hz, _⟩ := (h 0 even_zero).exists
+  obtain ⟨_, z, hz, _⟩ := (h 0 ⟨0, rfl⟩).exists
   have hone : (1 : ℝ) = 0 := hz.2
   norm_num at hone
 
@@ -56,9 +56,10 @@ private theorem rejected_scale : ¬ scaleArena.Law (constantReadout 0) := by
       (constantReadout 0).readout () () 0 e e = 0 := by
     filter_upwards [he] with e he'
     have hs := pow_le_pow_left₀ he'.1.le he'.2.le 2
-    exact ⟨⟨he'.1, by linarith⟩, rfl⟩
-  have hlim := h 0 even_zero (fun e => e) hz
-  change Tendsto (fun e : ℝ => e^2/e) (𝓝[>] 0) (𝓝 (2 * ((0 : ℝ) + 1))) at hlim
+    norm_num at hs
+    exact ⟨⟨he'.1, by linarith [he'.2]⟩, rfl⟩
+  have hlim : Tendsto (fun e : ℝ => e^2/e) (𝓝[>] 0) (𝓝 2) := by
+    simpa using h 0 ⟨0, rfl⟩ (fun e => e) hz
   have hid : Tendsto (fun e : ℝ => e^2/e) (𝓝[>] 0) (𝓝 0) := by
     refine (tendsto_id.mono_left nhdsWithin_le_nhds).congr' ?_
     filter_upwards [he] with e he'
@@ -71,7 +72,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro _
   have he : ∀ᶠ e : ℝ in 𝓝[>] 0, 0 < e := self_mem_nhdsWithin
   obtain ⟨e, he, z, hz, _⟩ :=
-    (he.and (eventually_unique_endpoint_threshold 0 even_zero)).exists
+    (he.and (eventually_unique_endpoint_threshold 0 ⟨0, rfl⟩)).exists
   let B : Finset ℝ := {1, 1 - e^2}
   have hlt : (1 : ℝ) - e^2 < 1 := by linarith [sq_pos_of_pos he]
   have hB : ∀ b ∈ B, z < b ∧ b ≤ 1 := by
@@ -92,10 +93,11 @@ private theorem dependence : ObservationalDependence signature actual := by
   have heq' : iteratedDeriv 0 (residual B) z = iteratedDeriv 1 (residual B) z :=
     congrFun (congrFun heq e) z
   have hz0 : iteratedDeriv 0 (residual B) z = 0 := hz.2
-  rw [hz0, ← heq'] at hD
+  rw [← heq', hz0] at hD
   norm_num at hD
 
-def existenceFamily : Registration existenceArena (type_of% @eventually_unique_endpoint_threshold) where
+def existenceFamily :
+    Registration existenceArena (type_of% @eventually_unique_endpoint_threshold) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@eventually_unique_endpoint_threshold, constantReadout 1, rejected_existence⟩
@@ -114,7 +116,8 @@ def scaleFamily : Registration scaleArena (type_of% @endpoint_threshold_scale) w
 def existenceAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@eventually_unique_endpoint_threshold) (Realization signature) Unit Unit where
   unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanEndpointThresholdScale.existenceAudit
-  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanEndpointThresholdScale.existenceFamily
+  realizationName :=
+    `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanEndpointThresholdScale.existenceFamily
   realizationSource := none
   generated := false
   arena := .source ⟨existenceArena⟩
