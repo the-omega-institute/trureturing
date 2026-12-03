@@ -5,10 +5,11 @@ year: 2026
 title: An Alon–Tarsi Analogue Of Ohba's Theorem
 doi: null
 url: https://arxiv.org/html/2611.37757v1
-claim: Question 9.2 asks whether the clipped collapse predicts the Alon–Tarsi join threshold to within a bound depending only on the chromatic number. Question 9.3 asks whether the balanced complete bipartite graph attains the maximum Alon–Tarsi join threshold.
+claim: Question 9.2 asks whether the clipped collapse predicts the Alon–Tarsi join threshold to within a bound depending only on the chromatic number. Question 9.3 asks whether the balanced complete bipartite graph attains the maximum Alon–Tarsi join threshold. Question 9.5 asks whether the paint threshold of the balanced complete bipartite join grows linearly in the side size.
 strata_touched:
   - D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiExtremal
   - D5/S3/Combinatorics/Graph/Coloring/SikoraAlonTarsiGapRefutation
+  - D5/S3/Combinatorics/Graph/Coloring/PaintThreshold
 license: citation-only
 triage: anchor
 ---
@@ -53,3 +54,12 @@ has circuit rank $m^2-2m+1$ and each isolated vertex has circuit rank zero.
 [Question 9.3 of arXiv:2611.37757v1](https://arxiv.org/html/2611.37757v1#S9.Thmtheorem3)
 asks whether $F(n)=f(K_{\lceil n/2\rceil,\lfloor n/2\rfloor})$ for all $n$,
 where $F(n)$ is the maximum of $f(G)$ over graphs with $n$ vertices.
+
+### Verified locator for Question 9.5
+
+For a positive side size $m$, Question 9.5 asks for the order of the least
+nonnegative $k$ such that the paint number of the balanced complete bipartite
+graph joined with a $k$-clique is $k+2$. The question states the prior bound
+$\lfloor(m-1)^2/2\rfloor$ from Theorem 1.1 and asks whether the order is
+linear. [Question 9.5 of arXiv:2611.37757v1](https://arxiv.org/html/2611.37757v1#S9.Thmtheorem5)
+The same question appears in v2. [Question 9.5 of arXiv:2611.37757v2](https://arxiv.org/html/2611.37757v2#S9.Thmtheorem5)

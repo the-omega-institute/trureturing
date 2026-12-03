@@ -269,6 +269,16 @@ class DeploymentTests(unittest.TestCase):
             observer.reconcile(self.run, self.attempt, sample=True)
         self.assertEqual([s["state"] for s in self.states[1]], ["success", "in_progress"])
 
+    def test_long_progress_description_fits_the_deployment_status_and_deduplicates(self):
+        detail = "模块进度 " * 35
+        summary_url = "https://github.com/example/actions/runs/321#summary"
+        with patch.object(observer, "progress_snapshot", return_value=(detail, summary_url)):
+            for _ in range(2):
+                observer.reconcile(self.run, self.attempt, sample=True)
+        status, = self.states[1]
+        self.assertEqual(status["description"], detail[:139] + "…")
+        self.assertEqual(status["environment_url"], summary_url)
+
     def test_authorized_manual_and_schedule_track_the_publisher_attempt_sha(self):
         self.row.update(event="workflow_dispatch", actor={"login": "loning"}, triggering_actor={"login": "loning"})
         self.assertEqual(self.reconcile(), 1)
