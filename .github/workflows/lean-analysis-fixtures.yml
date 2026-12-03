@@ -15,6 +15,7 @@ on:
         type: choice
         options:
           - fixtures
+          - report-prepare-comparison
           - scoped-report
           - scoped-report-cgroup-smoke
           - scoped-report-cgroup
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'report-prepare-comparison' && inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -222,3 +223,88 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  report-prepare-comparison:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'report-prepare-comparison' && github.ref == 'refs/heads/integration-ci-report-prepare-64e445d3-tests'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: validation
+          ref: ${{ github.sha }}
+          sparse-checkout: .github/fixtures/report-prepare-87
+          persist-credentials: false
+      - run: mv validation/.github/fixtures/report-prepare-87 "$RUNNER_TEMP/frozen-acceptance"
+      - uses: actions/checkout@v5
+        with:
+          ref: 64e445d37126102f929266b120410d8128194a4f
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Prepare the fixed host and pinned tools
+        run: |
+          test "$(git rev-parse HEAD)" = 64e445d37126102f929266b120410d8128194a4f
+          python3 -c 'import sys; assert sys.version_info >= (3,12), sys.version'
+          make install-tools
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          env: false
+          install_args: http:trureturing-lean-report
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build the frozen dependency measurement and inspector
+        run: |
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          echo "STRATALINT_LEAN_PRODUCER_DLL=$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll" >> "$GITHUB_ENV"
+      - id: keys
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Lean toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Install restored compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - run: command -v strace
+      - name: Exercise scoped preparation and frozen refresh with original, published and rolled-back pins
+        run: python3 -I -B "$RUNNER_TEMP/frozen-acceptance/replay.py" "$RUNNER_TEMP/frozen-acceptance"
+      - name: Upload each measured report and command result
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: report-prepare-comparison
+          path: |
+            ${{ runner.temp }}/frozen-comparison/original*
+            ${{ runner.temp }}/frozen-comparison/candidate*
+            ${{ runner.temp }}/frozen-comparison/rollback*
+          if-no-files-found: warn
+          retention-days: 7

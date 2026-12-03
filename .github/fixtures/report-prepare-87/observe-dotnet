@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+import os
+from pathlib import Path
+import shutil
+import sys
+
+if 'ledger-align' in sys.argv:
+    report = Path(sys.argv[sys.argv.index('--candidate-lean-report') + 1])
+    capture = Path(os.environ['FROZEN_REPORT_CAPTURE'])
+    capture.mkdir(parents=True, exist_ok=True)
+    for suffix in ('', '.sha256', '.provenance.json', '.input.attestation', '.materials.zip'):
+        source = Path(str(report) + suffix)
+        shutil.copyfile(source, capture / ('report.json' + suffix))
+os.execv(os.environ['FROZEN_REAL_DOTNET'], [os.environ['FROZEN_REAL_DOTNET'], *sys.argv[1:]])
