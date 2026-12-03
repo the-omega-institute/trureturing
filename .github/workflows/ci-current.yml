@@ -165,7 +165,7 @@ jobs:
             python3 -B .github/scripts/test-restore-report-progress.py
             python3 -B .github/scripts/test-seed-final-reports.py
           fi
-          if grep -zEq '^(Meta/omega-worker-environment/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/omega-worker-environment/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
@@ -978,14 +978,27 @@ jobs:
           cache: false
           working_directory: Meta/omega-result-collection
           install_args: http:trureturing-omega-audit-profile http:chrono-ci
+      - name: Install the pinned Omega official report collector
+        if: hashFiles('Meta/omega-official-report/mise.toml') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: Meta/omega-official-report
+          install_args: http:trureturing-omega-audit-profile
       - name: Verify and collect all assigned consumer reports
         id: collect
         run: |
           report="$RUNNER_TEMP/selected-official-axioms.json"
           plan="$RUNNER_TEMP/omega-plan/plan.json"
           python3 -B .github/scripts/omega-ci-workers.py collect "$plan" "$RUNNER_TEMP/omega-parts"
-          python3 -B .github/scripts/omega-consumer.py --collect-dag "$plan" \
-            --reports "$RUNNER_TEMP/omega-parts" --output "$report"
+          if [[ -f Meta/omega-official-report/mise.toml ]]; then
+            mise -C Meta/omega-official-report exec http:trureturing-omega-audit-profile -- \
+              trureturing-omega-audit-profile collect-reports "$plan" "$RUNNER_TEMP/omega-parts" "$report"
+          else
+            python3 -B .github/scripts/omega-consumer.py --collect-dag "$plan" \
+              --reports "$RUNNER_TEMP/omega-parts" --output "$report"
+          fi
           echo "unit=omega-consumer" >> "$GITHUB_OUTPUT"
           if [[ -f "$report" ]]; then
             echo "report=$report" >> "$GITHUB_OUTPUT"
