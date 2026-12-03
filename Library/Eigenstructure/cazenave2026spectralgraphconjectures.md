@@ -5,10 +5,11 @@ year: 2026
 title: Lemmas and Conjectures in Spectral Graph Theory
 doi: null
 url: https://arxiv.org/abs/2611.03879v1
-claim: "Conjectures 4 (#112951) and 5 (#239534): λ₁ ≤ R + µ₂ and µ₂ + rk(A) ≤ 2m for connected simple undirected graphs of order at least two."
+claim: "Conjectures 4 (#112951) and 5 (#239534): λ₁ ≤ R + µ₂ and µ₂ + rk(A) ≤ 2m for connected simple undirected graphs of order at least two. Conjecture 6(ii) asks whether µ₂² ≥ 4λ₂ + 1 on the same domain."
 strata_touched:
   - D5/S3/Combinatorics/SpectralGraph/CazenaveRandicSpectralBound
   - D5/S3/Combinatorics/SpectralGraph/CazenaveLaplacianRankBound
+  - D5/S3/Combinatorics/SpectralGraph/CazenaveSecondEigenvalueBound
 license: citation-only
 triage: anchor
 ---
@@ -65,3 +66,18 @@ $m$ counts unordered edges once. In the corresponding Lean statement,
 LinWangCaiBroomSpectralRatio.lapEig G 1 is exactly this second largest
 Laplacian eigenvalue, including the smaller eigenvalue at order two.
 The parameter Fin (n + 2) covers every order at least two.
+
+
+## Conjecture 6(ii)
+
+Section 7, Conjecture 6(ii), states:
+
+> $\mu_2^2\ge4\lambda_2+1$, with equality for stars.
+
+Both spectra have the order and multiplicity conventions of Section 1.
+In Lean, `adjEig G 1` and `lapEig G 1` are the second-largest eigenvalues
+of the ordinary real adjacency and Laplacian matrices. Stars of order
+at least three attain equality. For the two-vertex star $K_2$, the
+second eigenvalues are $\lambda_2=-1$ and $\mu_2=0$, giving $0>-3$.
+
+[Conjecture 6(ii), arXiv:2611.03879v1](https://arxiv.org/html/2611.03879v1#S7.I2.i2)
