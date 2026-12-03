@@ -6,7 +6,7 @@ internal sealed class SpinalWeightedFiedlerRefutationDocument : IScribeDocumentD
 {
     private const string Prefix = "D5/S3/Combinatorics/SpectralGraph/SpinalWeightedFiedlerRefutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/pinedaetal2026spinalfiedler");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/pinedaetal2026spinalfiedler");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A positively weighted spinal tree can have Fiedler extrema at a distance below its diameter.",
