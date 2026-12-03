@@ -356,3 +356,10 @@ In the support-minimal fourteen-vertex normal form, a degree-five base triangle 
 
 A top-dimensional trimming lemma also permits support-minimizing surgeries after attaching flat tetrahedra. If a three-dimensional extension on the same labels preserves first and second rational homology, choose a minimal detecting cycle in the extension and retain enough additional top simplices to span the full third boundary image. The resulting torus-ring subcomplex has one-dimensional top homology and retains that detecting cycle. This converts an explicit support reduction in the extension into a valid support-minimality contradiction.
 [Proof, octahedral transfer and connected-link extension](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7387267147)
+
+## Exclusion of multiple-column exterior vertices at degree five
+
+In the globally support-minimal all-nonzero-apex regime, every serving exterior vertex serves just one base-pair column. A multiple-column row would saturate the five exterior completion resources of its zero-period five-set. The signed boundary budget and homology-preserving support surgeries exclude each possibility, including the case of an ambient maximal triangle. When a single-column serving vertex has a zero or missing opposite-base edge, the forced pattern has exactly two exterior vertices that serve no column and a four-tetrahedron edge star. The exceptional pattern remains open.
+
+For the two-per-column regime, an isolated singleton source patch cannot have its three choices contained in another apex's row. The rational top-dimensional trimming lemma proves the support drop for that transfer and also handles connected traces with two shared choices. As a consequence, all five-singleton isolated patterns are excluded by complementary binary words, including the repeated-word case. The unrestricted degree-five and lower-branching cases remain open.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7388200683)
