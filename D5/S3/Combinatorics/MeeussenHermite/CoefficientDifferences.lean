@@ -102,21 +102,13 @@ private theorem diff_affine (b : ℚ) (f : ℕ → ℚ) (k x : ℕ) :
 
 private theorem diff_sub (f g : ℕ → ℚ) (k : ℕ) :
     (fwdDiff 1)^[k] (f - g) = (fwdDiff 1)^[k] f - (fwdDiff 1)^[k] g := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    ext x
-    simp only [diff_succ, Pi.sub_apply, congrFun ih]
-    ring
+  simpa only [fwdDiff_aux.coe_fwdDiffₗ_pow] using
+    (map_sub (fwdDiff_aux.fwdDiffₗ ℕ ℚ 1 ^ k) f g)
 
 private theorem diff_mul_const (c : ℚ) (f : ℕ → ℚ) (k : ℕ) :
     (fwdDiff 1)^[k] (fun q => c * f q) = fun q => c * (fwdDiff 1)^[k] f q := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    ext x
-    simp only [diff_succ, congrFun ih]
-    ring
+  change (fwdDiff 1)^[k] (c • f) = c • (fwdDiff 1)^[k] f
+  exact fwdDiff_iter_const_smul (h := (1 : ℕ)) c f k
 
 private theorem diff_deficit_step (b d k x : ℕ) :
     (fwdDiff 1)^[k + 1] (deficit b (d + 2)) x =
@@ -297,14 +289,8 @@ private theorem deficit_newton (b d q : ℕ) :
 
 private theorem choose_shift (m p j : ℕ) :
     m.choose p * (m - p).choose j = (p + j).choose p * m.choose (p + j) := by
-  by_cases h : p ≤ m
-  · by_cases hj : p + j ≤ m
-    · simpa [Nat.add_sub_cancel_left, Nat.mul_comm] using
-        (Nat.choose_mul (n := m) (k := p + j) (s := p) (by omega)).symm
-    · rw [Nat.choose_eq_zero_of_lt (by omega : m - p < j), Nat.choose_eq_zero_of_lt (by omega : m < p + j)]
-      simp
-  · rw [Nat.choose_eq_zero_of_lt (by omega : m < p), Nat.choose_eq_zero_of_lt (by omega : m < p + j)]
-    simp
+  simpa only [Nat.add_sub_cancel_left, Nat.mul_comm] using
+    (Nat.choose_mul (n := m) (k := p + j) (s := p) (Nat.le_add_right p j)).symm
 
 /-- Multiplication by the descending factorial and a shift of the row index
     raises the difference order by at most p. The factorial is zero at m<p,
