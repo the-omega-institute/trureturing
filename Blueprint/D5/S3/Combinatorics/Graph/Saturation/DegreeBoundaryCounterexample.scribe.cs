@@ -28,7 +28,10 @@ internal sealed class DegreeBoundaryCounterexampleDocument : IScribeDocumentDefi
                     Paragraph(Text("Brendan McKay’s Ramsey (3,5,9) catalogue, r35_9.g6, line 78 (graph6 H?qahro), contains this graph. The isomorphism sends vertices 0 through 8 to catalogue vertices (4,0,5,6,3,7,1,8,2). It also occurs as the induced subgraph obtained by deleting 7, 9 and 11 from the k=2 Cayley graph on Z/12Z with differences ±2 and ±3 in §5.1 of the source. The graph has the six-cycle on vertices 0 through 5, the path 6–7–8 and attachments 6–0, 6–3, 7–1, 7–4, 8–2, 8–5. Every distinct nonadjacent pair has a common neighbor and there are no triangles. Thus it is maximal triangle-free under edge inclusion. Its minimum degree is three and vertex 7 has degree four.")),
                     Paragraph(Text("All nine open neighborhoods differ. Equal images under a blow-up quotient would force equal neighborhoods, so the surjective quotient would be bijective. The base would have order nine. Nine is neither an Andrásfai order nor a Vega order, the latter being at least eleven. The graph therefore excludes even the enlarged class.")),
                     Paragraph(Text("The contribution is the use of this catalogued graph as a formally verified counterexample to Question 5.4. Literature priority for that use remains unverified."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("luczak-polcyn-reiher-question-5-4"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Call(string name, params Formula[] args) =>
         new Formula.Apply(new Formula.NamedConstant(FormulaIdentifier.Create(name)), [.. args]);

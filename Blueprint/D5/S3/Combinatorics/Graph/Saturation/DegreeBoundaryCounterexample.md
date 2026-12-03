@@ -24,6 +24,10 @@ $$\neg (\forall n \in \mathbb{N},\; \forall G \in \mathrm{SimpleGraph}\left(\mat
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Saturation/DegreeBoundaryCounterexample.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/luczak-polcyn-reiher-question-5-4` (refuted) by `D5/S3/Combinatorics/Graph/Saturation/DegreeBoundaryCounterexample.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"luczak-polcyn-reiher-question-5-4","declaration_gid":"D5/S3/Combinatorics/Graph/Saturation/DegreeBoundaryCounterexample.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Tomasz Łuczak, Joanna Polcyn, and Christian Reiher (2024). *Strong Brandt–Thomassé Theorems*. DOI: [10.48550/arXiv.2406.10745](https://doi.org/10.48550/arXiv.2406.10745). URL: <https://arxiv.org/abs/2406.10745v1>.

@@ -64,6 +64,10 @@ graph on Z/12Z with differences ±2 and ±3 in [§5.1 of the source](https://arx
 The contribution here is the formally verified use of the graph as a
 counterexample to Question 5.4.
 
+The repository records the question as refuted by this frozen result under
+the open-problem-resolution basis. The sole public theorem is the designated
+refutation result and is exempt from four-slot registration.
+
 ## Triage
 
 First-tier external question. The explicit counterexample shows that
