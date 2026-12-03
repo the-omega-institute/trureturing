@@ -1,0 +1,9 @@
+{
+  "module": "D5.S3.Combinatorics.Graph.TriangleFactors.MagyarMartinTriangleFactors",
+  "paths": [
+    "Blueprint/D5/S3/Combinatorics/Graph/TriangleFactors/MagyarMartinTriangleFactors.md",
+    "Blueprint/D5/S3/Combinatorics/Graph/TriangleFactors/MagyarMartinTriangleFactors.scribe.cs"
+  ],
+  "report_sha256": "c300bf5b10a04f3210889815ebe2498154ea6e800923bbc8b4230469a39ca0b4",
+  "materials_sha256": "12f86d8ede357911bfe7987c6dee86e6979feae5c2cfc71433bca3f95ad999cf"
+}

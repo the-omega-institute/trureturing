@@ -1,0 +1,29 @@
+{
+  "source": "8eb688332dac2751b70584cb830ad61394fdb9d8",
+  "tag": "scribe-content-checks-v0.1.0-alpha.1.pr.47",
+  "digest": "4dbc71d4194159b99bdf30215ec3c3a7857fe7aeb1604a69ca76ea8dc5923ae7",
+  "run": 47224205392,
+  "release": {
+    "assets": [
+      {
+        "apiUrl": "https://api.github.com/repos/the-omega-institute/trureturing-harness-scribe/releases/assets/829485649",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-03T23:07:52Z",
+        "digest": "sha256:4dbc71d4194159b99bdf30215ec3c3a7857fe7aeb1604a69ca76ea8dc5923ae7",
+        "downloadCount": 0,
+        "id": "RA_kwDOWBoGfs4xcPJR",
+        "label": "",
+        "name": "scribe-content-checks",
+        "size": 1137,
+        "state": "uploaded",
+        "updatedAt": "2026-12-03T23:07:52Z",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-content-checks-v0.1.0-alpha.1.pr.47/scribe-content-checks"
+      }
+    ],
+    "isDraft": false,
+    "isPrerelease": true,
+    "tagName": "scribe-content-checks-v0.1.0-alpha.1.pr.47",
+    "targetCommitish": "8eb688332dac2751b70584cb830ad61394fdb9d8",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/tag/scribe-content-checks-v0.1.0-alpha.1.pr.47"
+  }
+}
