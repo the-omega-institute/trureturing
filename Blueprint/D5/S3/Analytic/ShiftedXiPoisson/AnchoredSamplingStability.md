@@ -44,8 +44,23 @@ Equip the reading and weight spaces with their maximum norms. The induced matrix
 
 The result holds for a fixed finite support bound and fixed relative depths with arbitrary signed reading errors.
 
+**Theorem 1.4 (A lower bound independent of the choice of depths).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.eventually_lower_of_bounded_polynomial`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.eventually_lower_of_bounded_polynomial` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let P have degree at most M, zero linear coefficient, and magnitude at most one on the unit interval. Near scale zero, every admissible design has scaled amplification at least binom(M, floor(M/2)) times the absolute degree-M coefficient of P divided by the moment of order M, up to any prescribed positive error.
+
+Set the anchor reading to P(0). Choose the positive readings so that interpolation recovers (P(0) − P(X))/X + t P(0)/4 on every design. The reading norm is at most 1 + 3t. The central recovered weight, multiplied by tᴹ, is continuous in the scale and independent of the depths. At scale zero its magnitude is the claimed coefficient bound.
+
 ## References
 
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.eventually_lower_of_bounded_polynomial`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.inverse_norm_tendsto`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.limitingMatrix_rank`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability.scaled_inverse_tendsto`

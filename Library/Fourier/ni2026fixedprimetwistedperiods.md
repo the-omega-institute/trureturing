@@ -146,3 +146,28 @@ threshold theorem transfers the small-value estimate to the exact
 twist ensemble. The primitive functional equation supplies the
 lower critical integers. The every-tuple conjectures remain open.
 [Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7365304566)
+
+## Exact weight-24 independence for separated character values
+
+On \(S_{24}\), the twisted L-functionals for any two Dirichlet
+characters satisfying
+\[
+|\chi_1(2)-\chi_2(2)|\ge\sqrt{3}
+\]
+are independent at every complex argument with real part at
+least 15. The normalized eigenvalue gap at 2 has square
+\(1297521/131072\), obtained from the Hecke matrix in the basis
+\(\Delta E_4^3,\Delta^2\). The Cauchy–Binet expansion of the determinant
+has a leading term at the pair of indices 1 and 2. The absolute
+divisor-sum estimate makes the ratio of the remaining terms to
+that term strictly smaller than one, uniformly for all conductors.
+
+For primitive same-parity characters of common conductor this
+proves Conjecture 6.3 at \(3\le\ell\le9\) and Conjecture 6.4 at
+\(3\le\ell\le8\) under the original parity requirement and the
+displayed separation. In particular the pair of primitive quartic
+characters at every prime congruent to 5 modulo 8 satisfies the
+criterion. The argument sharpens Ni's leading-term method at this
+fixed weight.
+[Ni, Section 7](https://arxiv.org/html/2610.11974v1#S7)
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7366244374)

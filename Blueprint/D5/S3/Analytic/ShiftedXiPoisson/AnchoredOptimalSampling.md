@@ -26,7 +26,22 @@ At the listed extrema the readout values match the alternating signs of the posi
 
 The result concerns fixed relative depths as their common scale tends to zero, a known finite support bound, and arbitrary signed errors measured in the original coefficient readings.
 
+**Theorem 1.2 (Optimal leading amplification for scale-dependent designs).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.bestAnchoredAmplification_tendsto`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.bestAnchoredAmplification_tendsto` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+At each scale 0 < t ≤ 1, take the infimum of the scaled inverse norm over all distinct positive depth ratios in (0, 1], with the anchor at zero and the support bound fixed. As the scale tends to zero, this infimum converges to the same constant as the optimal fixed design.
+
+The shifted Chebyshev polynomial has zero linear term, so the uniform polynomial lower bound applies to every design at sufficiently small scales, even near collisions. The fixed optimal design supplies the upper limit. The minimizing ratios at positive scales are a separate problem.
+
 ## References
 
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.bestAnchoredAmplification_tendsto`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/AnchoredOptimalSampling.optimal_inverse_amplification`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/AnchoredSamplingStability](AnchoredSamplingStability.md)
