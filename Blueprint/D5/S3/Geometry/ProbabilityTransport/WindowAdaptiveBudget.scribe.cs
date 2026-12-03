@@ -71,5 +71,29 @@ internal sealed class WindowAdaptiveBudgetDocument : IScribeDocumentDefinition
                             + "applies to arbitrary deterministic policies with the same budget "
                             + "interpretation. Error sensitivity of a decision at a zero reading and "
                             + "finite-trial estimation require different guarantees."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("paired-command-bounds"),
+                DeclarationHandle.Create(Prefix + "paired_command_bounds"),
+                H("Separated paired commands with bounded offset sensitivity"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Take positive rates at most one and a positive offset radius b. Suppose every "
+                            + "later activation is at least four b after the earlier activation, and every paired "
+                            + "command with an admissible offset has effective time at most log three. "
+                            + "Each pair lies two and three b beyond its activation. These command times "
+                            + "are distinct, their coefficients lie between zero and two, and each "
+                            + "coefficient changes by at most twice the offset change.")),
+                    Paragraph(Text(
+                        "The activation gaps keep the active indices fixed over the closed offset interval. "
+                            + "A coefficient at a later inactive index is zero, including a possible "
+                            + "activation equality at the endpoint. For an active index, the smooth "
+                            + "hyperbolic-sine argument lies between zero and log three. Its derivative "
+                            + "in the offset has magnitude at most the gain times the rate times "
+                            + "the hyperbolic cosine of log three. The gain and the rate are at most "
+                            + "one and that cosine is five thirds. The mean value theorem gives the "
+                            + "stated offset bound."))),
                 DescribeRole.Theorem))));
 }
