@@ -248,3 +248,53 @@ to one circle. These computations also give a split-prime
 example with neither shore circular-convex.
 [Engström, Theorem 3.7](https://arxiv.org/abs/math/0508148v1)
 [Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7367319238)
+
+## Separating triangles and stable sphere wedges
+
+For a marked plane graph with spanning tree \(T\), write \(J(G,T)\)
+for the complex of forest-edge subsets whose components are
+induced subgraphs. A separating triangle \(Q\) divides \(G\)
+into \(G_1,G_2\). Put \(R=E(T)\cap E(Q)\) and
+\(E_i=(E(T)\cap E(G_i))\setminus R\).
+For \(D_i=J(G_i,E_i)\) let \(A_i^s\) be the link of the
+triangle tree edge \(s\) in \(J(G_i,E_i\cup\{s\})\).
+There are at most two such edges and no face containing both.
+The exact gluing is
+\[
+J(G,T)=(D_1*D_2)\cup
+   \bigcup_{s\in R}s*(A_1^s*A_2^s).
+\]
+All local subcollections of these cones are smaller marked-forest
+complexes. Their component restrictions and contractions are
+planar, keeping forbidden singleton constraints from parallel
+edges.
+
+The two-map stable join lemma uses the actual link inclusions
+and the single- and double-cone cofibers. Primitivity of the two
+images and their sum gives a common direct-sum basis in integral
+homology. For the intersection of the two images, the local
+double-cone boundary supplies genuine stable lifts of the
+difference of preimages. Smashing those lifts with representatives
+in the other factor yields stable spherical generators of the
+global homology kernel. The resulting global cofiber has a
+finite wedge of sphere spectra whenever the smaller spaces do.
+The integral torsion-freeness conclusion also follows without
+the stable lifts.
+
+A minimum counterexample to the stable sphere-wedge assertion,
+or to integral homology freeness, has no separating triangle
+in either the primal or dual graph after the split reduction.
+Every spanning-tree marking of a planar graph assembled from
+wheels and cycles by full clique sums of order at most three
+therefore has a stable sphere-wedge fundamental independence
+complex and torsion-free integral homology. The family includes
+cones over polygon quadrangulations with arbitrary markings.
+
+Compatibility at three ports requires more information than
+pairwise coordinate bases. In a marked \(K_4\), three deletion
+inclusions have homology images \(\mathbb Zp,\mathbb Zq,
+\mathbb Z(p-q)\) in \(\mathbb Z^2\). All pairs have primitive
+coordinate normal forms but the three lines do not admit a
+common coordinate basis. The general ordinary homotopy
+conjecture remains open.
+[Stable relative-map proof and examples](https://github.com/the-omega-institute/trureturing-requests/issues/1105#issuecomment-7369533844)
