@@ -4,14 +4,18 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Fewer adaptive linear readings than the table length leave local ambiguity in a common offset model. -/
+   digest: Local ambiguity from fewer adaptive readings than cells. -/
 
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Topology.MetricSpace.Basic
 import all D5.S3.Geometry.ProbabilityTransport.ThreeClockDelay
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Tactic.Linarith
+
+/-! A square matrix on a fixed adaptive history gives a local lower bound for joint recovery. -/
 
 set_option autoImplicit false
 
@@ -19,7 +23,7 @@ public section
 
 namespace D5.S3.Geometry.ProbabilityTransport.AdaptiveOffsetBudget
 
-open scoped Matrix
+open scoped Matrix Topology
 
 noncomputable section
 
@@ -35,7 +39,8 @@ def transcript (coefficient : ℝ → ℝ → Fin n → ℝ) (step : List ℝ �
 
 private def fixedRows (coefficient : ℝ → ℝ → Fin n → ℝ) (step : List ℝ → ℝ)
     (p : Fin n → ℝ) (offset : ℝ) (budget : ℕ) (y : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
-  fun i j => if i.val < budget then coefficient (step (transcript coefficient step p offset i.val)) y j
+  fun i j => if i.val < budget then
+    coefficient (step (transcript coefficient step p offset i.val)) y j
     else if i.val = budget then 1 else 0
 
 private theorem continuousAt_fixedRows (coefficient : ℝ → ℝ → Fin n → ℝ)
@@ -45,8 +50,8 @@ private theorem continuousAt_fixedRows (coefficient : ℝ → ℝ → Fin n → 
     ContinuousAt (fixedRows coefficient step p x budget) x := by
   refine continuousAt_pi' fun i => continuousAt_pi' fun j => ?_
   by_cases hi : i.val < budget
-  · simpa only [fixedRows, if_pos hi] using h i.val hi j
-  · simpa only [fixedRows, if_neg hi] using
+  · simpa only [fixedRows, ite_eq_left hi] using h i.val hi j
+  · simpa only [fixedRows, ite_eq_right hi] using
       (continuousAt_const : ContinuousAt (fun _ : ℝ => if i.val = budget then (1 : ℝ) else 0) x)
 
 private theorem eventually_close_positive {f : ℝ → Fin n → ℝ} {x : ℝ}
@@ -61,8 +66,8 @@ private theorem eventually_close_positive {f : ℝ → Fin n → ℝ} {x : ℝ}
   exact (hvalue.eventually (eventually_gt_nhds hp')).and
     ((hvalue.sub continuousAt_const).abs.eventually (eventually_lt_nhds hclose))
 
-private theorem nearby_same_product (A : ℝ → Matrix (Fin n) (Fin n) ℝ) {bound offset ε : ℝ} (hA : ContinuousAt A offset)
-    (p : Fin n → ℝ) (hp : ∀ j, 0 < p j)
+private theorem nearby_same_product (A : ℝ → Matrix (Fin n) (Fin n) ℝ)
+    {bound offset ε : ℝ} (hA : ContinuousAt A offset) (p : Fin n → ℝ) (hp : ∀ j, 0 < p j)
     (hb : 0 < bound) (ho : |offset| ≤ bound) (hε : 0 < ε) :
     ∃ (q : Fin n → ℝ) (offset' : ℝ), |offset'| ≤ bound ∧ |offset' - offset| < ε ∧
       (∀ j, 0 < q j ∧ |q j - p j| < ε) ∧ (q ≠ p ∨ offset' ≠ offset) ∧
@@ -130,7 +135,8 @@ theorem adaptive_transcript_collision (coefficient : ℝ → ℝ → Fin n → �
       coefficient (step (transcript coefficient step p x i)) y j) x) :
     ∃ (q : Fin n → ℝ) (y : ℝ), (∑ j, q j) = 1 ∧
       |y| ≤ b ∧ |y - x| < ε ∧ (∀ j, 0 < q j ∧ |q j - p j| < ε) ∧
-      (q ≠ p ∨ y ≠ x) ∧ transcript coefficient step p x budget = transcript coefficient step q y budget := by
+      (q ≠ p ∨ y ≠ x) ∧
+      transcript coefficient step p x budget = transcript coefficient step q y budget := by
   obtain ⟨q, y, hy, hclose, htable, hdiff, hrows⟩ :=
     nearby_same_product (fixedRows coefficient step p x budget)
       (continuousAt_fixedRows coefficient step p x budget hcontinuous) p hp hb hx hε

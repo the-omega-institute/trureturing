@@ -1,0 +1,57 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Geometry.ProbabilityTransport;
+
+internal sealed class AdaptiveOffsetBudgetDocument : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Geometry/ProbabilityTransport/AdaptiveOffsetBudget.";
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Fewer readings than cells leave local ambiguity for a positive table with a common offset.",
+        H("An adaptive lower bound for joint recovery"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("adaptive-offset-transcript"),
+                DeclarationHandle.Create(Prefix + "transcript"),
+                H("Exact adaptive transcript"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "The history starts empty. The policy chooses the next real command from the "
+                        + "current list of readings. At the common offset, the command supplies a "
+                        + "coefficient for every cell. Append their dot product with the table."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("adaptive-transcript-collision"),
+                DeclarationHandle.Create(Prefix + "adaptive_transcript_collision"),
+                H("Local ambiguity with fewer readings than cells"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Take a strictly positive finite table of total mass one and an offset in a "
+                            + "closed interval centered at zero with positive radius. Use fewer exact "
+                            + "readings than there are cells. It suffices that each cell coefficient at "
+                            + "each command chosen on this history is continuous in the offset at the "
+                            + "starting offset. The policy may depend arbitrarily on the history.")),
+                    Paragraph(Text(
+                        "For every positive tolerance there is a distinct table and offset pair "
+                            + "with the identical ordered history. The new table is strictly positive "
+                            + "with mass one, the new offset lies in the same interval, and the offset "
+                            + "difference and each cell difference are strictly below the tolerance. "
+                            + "The result includes both interval endpoints and the empty history.")),
+                    Paragraph(Text(
+                        "Use the coefficient rows for the commands on the starting history and append "
+                            + "the mass constraint. Complete the resulting matrix to a square matrix "
+                            + "with zero rows. If it is singular at the starting offset, perturb the "
+                            + "table in a nonzero kernel direction while keeping the offset fixed. If "
+                            + "it is invertible there, choose a nearby distinct offset within the "
+                            + "interval and invert its matrix against the original right-hand side. "
+                            + "Continuity preserves strict positivity and lets the new table approach "
+                            + "the original table.")),
+                    Paragraph(Text(
+                        "The first row gives the same reading at the initial command. Each matching "
+                            + "history prefix forces the policy to choose the same next command, so "
+                            + "the matching row extends the equality by one reading."))),
+                DescribeRole.Theorem))));
+}
