@@ -33,6 +33,7 @@ jobs:
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/tools-release.json
+            /Meta/analysis-toolchain/mise.toml
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
             /.github/scripts/install-report-tools.sh
@@ -64,7 +65,20 @@ jobs:
         with:
           global-json-file: global.json
           cache: false
-      - run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Install the pinned Lean toolchain installer and Elan
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: build/report-workflow/Meta/analysis-toolchain
+          install_args: http:trureturing-lean-toolchain http:elan-init
+          cache: false
+          env: false
+      - shell: bash
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C build/report-workflow/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - name: Materialize the source-pinned Reg interface
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         run: lake -d Reg env true
