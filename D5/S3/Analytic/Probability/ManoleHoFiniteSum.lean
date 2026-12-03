@@ -5,11 +5,13 @@
    anchors: []
    utility: none
    digest: Exact original finite-sum order-five witness and order-six identification. -/
-import D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Data.Nat.Factorial.Basic
-import Mathlib.Tactic.IntervalCases
-import Lean.Elab.Tactic.Omega
+module
+
+public import D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Data.Nat.Factorial.Basic
+public import Mathlib.Tactic.IntervalCases
+public import Lean.Elab.Tactic.Omega
 
 /-! # The original Manole--Ho finite sums
 
@@ -22,7 +24,7 @@ polynomial moments and their centered cumulants, without analytic densities.
 
 set_option autoImplicit false
 
-noncomputable section
+@[expose] public noncomputable section
 
 open scoped BigOperators
 open D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
