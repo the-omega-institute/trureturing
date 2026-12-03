@@ -98,7 +98,11 @@ runs:
         key: ${{ steps.keys.outputs.elan_key || steps.historical_keys.outputs.elan_key }}
     - name: Ensure the pinned Lean header parser is on PATH
       shell: bash
-      run: tools/scripts/workflow/install-lean-toolchain.sh lean-toolchain --github-path "$GITHUB_PATH"
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+      run: |
+        mise -C release-workflow/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
     - name: Materialize the source-pinned Reg interface
       if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
       shell: bash
