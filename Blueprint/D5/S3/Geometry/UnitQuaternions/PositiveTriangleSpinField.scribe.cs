@@ -82,9 +82,16 @@ internal sealed class PositiveTriangleSpinFieldDocument : IScribeDocumentDefinit
 
     private static Formula Membership(Formula item) => Seq(item, Sp, InMacro, Sp, F.Id("K"));
 
-    private static Formula FieldCriterion() => Seq(
-        Call("HasProjectiveCoefficients", F.Id("K"), F.Id("Q")), Sp, Iff, Sp,
-        Membership(Root("AB")), Sp, Land, Sp,
-        Membership(Root("BC")), Sp, Land, Sp,
-        Membership(Root("CA")));
+    private static Formula FieldCriterion() => new Formula.Aligned([
+        Seq(Forall, Sp, F.Id("K"), Colon, Sp,
+            Call("IntermediateField", Seq(Mathbb, Grp(F.Id("Q"))), Seq(Mathbb, Grp(F.Id("R")))),
+            Comma, Sp, Forall, Sp, F.Id("a"), Comma, F.Id("b"), Comma, F.Id("c"), Sp,
+            InMacro, Sp, Seq(Mathbb, Grp(F.Id("Q")), Caret, Grp(Num(3))), Comma),
+        Seq(F.Id("D"), Sp, Neq, Sp, Num(0), Sp, Land, Sp, F.Id("u"), Sp, Gt, Sp, Num(0),
+            Sp, Land, Sp, F.Id("v"), Sp, Gt, Sp, Num(0), Sp, Land, Sp,
+            F.Id("w"), Sp, Gt, Sp, Num(0), Sp, Implies),
+        Seq(Open, Call("HasProjectiveCoefficients", F.Id("K"), F.Id("Q")), Sp, Iff, Sp,
+            Membership(Root("AB")), Sp, Land, Sp,
+            Membership(Root("BC")), Sp, Land, Sp, Membership(Root("CA")), Close)
+    ]);
 }

@@ -22,7 +22,7 @@ For nonzero endpoints with strictly positive dot product, dividing the factor by
 
 **Theorem 1.2 (Projective coefficient criterion).**
 
-$$\operatorname{HasProjectiveCoefficients}\left(K, Q\right) \iff \sqrt{AB} \in K \land \sqrt{BC} \in K \land \sqrt{CA} \in K$$
+$$\begin{aligned}\forall K: \operatorname{IntermediateField}\left(\mathbb{Q}, \mathbb{R}\right), \forall a,b,c \in \mathbb{Q}^{3},\\D \neq 0 \land u > 0 \land v > 0 \land w > 0 \implies\\(\operatorname{HasProjectiveCoefficients}\left(K, Q\right) \iff \sqrt{AB} \in K \land \sqrt{BC} \in K \land \sqrt{CA} \in K)\end{aligned}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/PositiveTriangleSpinField.boundary_coefficients_iff` (`✓ std3`). ∎
 
