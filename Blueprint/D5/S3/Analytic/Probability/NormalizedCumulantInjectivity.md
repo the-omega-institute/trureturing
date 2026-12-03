@@ -86,6 +86,24 @@ Polynomial combinations, without division by D, now give S=AuT²+10A(3u−1)TD+7
 
 For a fixed mixture weight 0<p<1/2, the polynomial parameter is a=1−2p and the common cumulant factor is b=p(1−p)>0. The separation and variance-difference coordinates attached to the original five variables are d=(x1−x2)/(1−p), e=−x2/(1−p), delta=y1−y2−y3, and gamma=−y3. The companion ManoleHoFiniteSum theorem proves the coefficient correspondence from its six finite-sum equations to equality of all four observations and supplies the order-five witness. These are separate from this polynomial theorem. At a=±1 these formulas still define a polynomial map, although division of mixture cumulants by b would no longer define them. No probability domain beyond 0<p<1/2, statistical inverse rate, estimator rate, or uniform endpoint constant is asserted.
 
+**Theorem 1.7 (Prefix collisions and a sixth-order obstruction).**
+
+$$\forall (a : \mathbb{R}), (a \neq 0) \to (\forall (rho : \mathbb{R}), (0 < rho) \to (\forall (alpha : \mathbb{R}), (\frac{1}{6} < alpha) \to (\forall (C : \mathbb{R}), (0 < C) \to (\exists (d : \mathbb{R}), \exists (e : \mathbb{R}), \exists (\delta : \mathbb{R}), \exists (gamma : \mathbb{R}), (\operatorname{abs}\left(d\right) < rho) \land ((\operatorname{abs}\left(e\right) < rho) \land ((\operatorname{abs}\left(\delta\right) < rho) \land ((\operatorname{abs}\left(gamma\right) < rho) \land ((d \neq e) \land ((\left(C_{3}\right)\left(a, d, \delta\right) = \left(C_{3}\right)\left(a, e, gamma\right)) \land ((\left(C_{4}\right)\left(a, d, \delta\right) = \left(C_{4}\right)\left(a, e, gamma\right)) \land ((\left(C_{5}\right)\left(a, d, \delta\right) = \left(C_{5}\right)\left(a, e, gamma\right)) \land ((0 < \operatorname{abs}\left(\left(C_{6}\right)\left(a, d, \delta\right) - \left(C_{6}\right)\left(a, e, gamma\right)\right)) \land (C \cdot (\operatorname{abs}\left(\left(C_{6}\right)\left(a, d, \delta\right) - \left(C_{6}\right)\left(a, e, gamma\right)\right))^{alpha} < \operatorname{abs}\left(d - e\right))))))))))))))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.prefix_sixth_order_obstruction` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For every real a≠0, every radius rho>0, every real exponent alpha>1/6, and every C>0, there are real d,e,delta,gamma whose four absolute values are strictly below rho, with d≠e, equal C3, C4, C5 observations, and a strictly positive sixth discrepancy kappa. These same inputs satisfy C kappa^alpha<|d−e|. The real power has a strictly positive base. Both signs of a and a=±1 are included.
+
+Write A=a²>0 and H(u)=A−3(1+A)u−3u². Since H(0)>0 and H(1/3)<0, continuity gives a root r with 0<r<1/3. The equation H(r)=0 also gives r<A. Thus B(u)=(1−u)(A−u), the auxiliary polynomial previously denoted D, is positive on [0,r]. For z=aT/(15B), the identity S=75B²E follows by polynomial expansion. Also S(0)=−5A²(1+A)<0. At r, the completed-square identity 3rE=(3rz+a(3r−1))²−H(r) gives E≥0, hence S(r)≥0. A second application of the intermediate value theorem gives a root u in (0,r], including the endpoint when S(r)=0.
+
+Set h=sqrt(u), z=aT/(15B), v=−a(u+1/3)−uz, and form d0=h+1, e0=h−1, delta0=v+hz, gamma0=v−hz. The separation difference is two. The third discrepancy vanishes identically; the fourth is −4hE; the fifth is (4/3)(15Bz−aT)+10a(1−u)E. Both E and 15Bz−aT vanish, so all three prefix observations coincide. If the sixth observations also coincided, phi_injective_iff would force d0=e0, contradicting their difference of two. Consequently kappa0=|C6(a,d0,delta0)−C6(a,e0,gamma0)| is strictly positive.
+
+Let beta=6alpha−1>0, M=1+|d0|+|e0|+|delta0|+|gamma0|, b=(C kappa0^alpha)⁻¹, and t=min(1/2,rho/(2M),b^(1/beta))>0. Use the common scaling d=td0, e=te0, delta=t²delta0, gamma=t²gamma0. The weighted identities Cj(a,tx,t²y)=t^j Cj(a,x,y) preserve the prefix equalities and give the sixth absolute discrepancy t⁶kappa0. Since t²≤t and tM≤rho/2, all four scaled coordinates have absolute value at most rho/2<rho. Moreover t^beta≤b, so C(t⁶kappa0)^alpha=t(C kappa0^alpha t^beta)≤t<2t=|d−e|. This is a pairwise obstruction for the explicit real polynomial map. A matching upper estimate, positive-variance mixture realization, density or divergence bound, and statistical rate require separate conclusions.
+
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.C3`
@@ -94,3 +112,4 @@ For a fixed mixture weight 0<p<1/2, the polynomial parameter is a=1−2p and the
 - Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.C6`
 - Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.Phi`
 - Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.phi_injective_iff`
+- Truth anchor: `D5/S3/Analytic/Probability/NormalizedCumulantInjectivity.prefix_sixth_order_obstruction`
