@@ -502,13 +502,6 @@ open IsLocalRing
 
 variable [IsRegularLocalRing R] [Infinite (ResidueField R)]
 
-omit [Infinite (ResidueField R)] in
-private theorem radical_prod {ι : Type*} (s : Finset ι) (hs : s.Nonempty)
-    (I : ι → Ideal R) (hI : ∀ i ∈ s, (I i).radical = maximalIdeal R) :
-    (∏ i ∈ s, I i).radical = maximalIdeal R := by
-  exact (tail_product (P := fun _ => True) (maximalIdeal.isMaximal R).isPrime
-    (fun _ _ _ _ _ _ => trivial) s hs I (fun _ => 0) hI (fun _ _ _ _ => trivial)).1
-
 private theorem regular_eventual_mFull (hdim : ringKrullDim R = 2) {I : Ideal R}
     (hI : I.radical = maximalIdeal R) :
     ∃ n, Tail (maximalIdeal R) (MFull (cotangentCoordinates hdim)) I n := by
@@ -532,7 +525,9 @@ theorem question23 (hdim : ringKrullDim R = 2) {ι : Type*}
     (s : Finset ι) (hs : s.Nonempty) (I : ι → Ideal R)
     (hI : ∀ i ∈ s, (I i).radical = maximalIdeal R)
     (r : Kind) :
-    daoNumber hdim r (∏ i ∈ s, I i) (radical_prod s hs I hI) ≤
+    daoNumber hdim r (∏ i ∈ s, I i)
+      (Finset.prod_induction_nonempty I (fun J => J.radical = maximalIdeal R)
+        (fun _ _ ha hb => by rw [Ideal.radical_mul, ha, hb, inf_idem]) hs hI) ≤
       ∑ i ∈ s.attach, daoNumber hdim r (I i) (hI i i.prop) := by
   let := isDomain_of_regularLocal hdim
   obtain ⟨_, h⟩ := dao_subadditivity (cotangentCoordinates hdim)
