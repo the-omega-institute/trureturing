@@ -337,4 +337,10 @@ theorem upper27 : Upper 27 := by
   exact (not_le_of_gt hbad) (span27 P.shifts B K hcl P.zero_mem P.neg_mem
     (fun _ ha => Submodule.subset_span ha) hRank)
 
+namespace OddUpperBounds
+
+export TwentyFourToTwentySeven (deficit_subadditive)
+
+end OddUpperBounds
+
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.TwentyFourToTwentySeven
