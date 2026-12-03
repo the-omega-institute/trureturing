@@ -55,12 +55,33 @@ jobs:
       sparse: ${{ steps.sparse.outputs.found || 'false' }}
       history-depth: ${{ steps.ancestry.outputs.depth }}
       base: ${{ steps.sparse.outputs.found == 'true' && toJSON(steps.sparse.outputs) || steps.previous.outputs.found == 'true' && toJSON(steps.previous.outputs) || '' }}
+    env:
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/build/reg-interface-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
-      # Historical manual sources continue through their own publication entry.
+      - name: Check out the Reg and Lean installer configuration from the workflow revision
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: build/reg-interface-workflow
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
+            /Meta/analysis-toolchain/mise.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('build/reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'build/reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/build/reg-interface-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: build/reg-interface-workflow/.config/mise/conf.d
+          cache: false
       - id: support
         shell: bash
         env:
@@ -81,6 +102,28 @@ jobs:
               echo 'sparse=true' >> "$GITHUB_OUTPUT"
             fi
           fi
+      - name: Install the pinned Lean toolchain installer and Elan for Reg seed selection
+        if: steps.support.outputs.supported == 'true' && inputs.strategy != 'parallel' && hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/build/reg-interface-workflow
+        with:
+          version: 2026.11.12
+          working_directory: build/reg-interface-workflow/Meta/analysis-toolchain
+          install_args: http:trureturing-lean-toolchain http:elan-init
+          cache: false
+          env: false
+      - name: Install Lean for Reg seed selection
+        if: steps.support.outputs.supported == 'true' && inputs.strategy != 'parallel' && hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_CEILING_PATHS: ${{ github.workspace }}/build/reg-interface-workflow
+        run: |
+          mise -C build/reg-interface-workflow/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Resolve the Reg interface before looking up seeds
+        if: steps.support.outputs.supported == 'true' && inputs.strategy != 'parallel' && hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        run: lake -d Reg env true
       - id: sparse
         if: >-
           steps.support.outputs.sparse == 'true' &&
@@ -176,11 +219,32 @@ jobs:
         stage: [0, 1, 2, 3]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
+    env:
+      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/reg-interface-workflow/.config/mise/conf.d
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
           persist-credentials: false
+      - name: Check out the Reg installation configuration from the workflow revision
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: reg-interface-workflow
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.config/mise/conf.d/reg-interface.toml
+            /.config/mise/conf.d/reg-workspace.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: reg-interface-workflow/.config/mise/conf.d
+          cache: false
       - run: python3 .github/scripts/install-tools.py
       - uses: ./.github/actions/lean-compile-layer
         with:

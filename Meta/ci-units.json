@@ -38,6 +38,8 @@
     "src/D5Checks/CompareLocalDecls.lean",
     "D5/*.lean",
     "Reg/*.lean",
+    ".config/mise/conf.d/reg-interface.toml",
+    ".config/mise/conf.d/reg-workspace.toml",
     "Reg/lakefile.toml",
     "Reg/lake-manifest.json",
     "Trureturing.lean",
