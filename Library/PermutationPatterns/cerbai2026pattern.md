@@ -14,6 +14,10 @@ triage: anchor
 
 # Cerbai, Claesson, Ernst and Golab on primitive Cayley words
 
+## Verified locator
+
+The published article defines pattern occurrences in §4 and states Conjecture 8.8 in §8, p. 296. [Journal PDF](https://ajc.maths.uq.edu.au/download/94/ajc_v94_p267.pdf)
+
 *Australasian Journal of Combinatorics* **94**(2), 267–299 (2026). Section 2 defines the linear-order species operations. Section 3 identifies packed words with ballots, whose ordered nonempty blocks are the letter fibers. Section 7 defines the primitive words on p. 288. Theorem 7.2 on p. 290 uses the virtual inverse of the set species and its composition with ballots. The authors ask for a direct bijection on p. 292, followed by the separate scalar Conjecture 7.4 on p. 293. The v1 preprint has Theorem 7.2 on p. 21 and the request on p. 25. [Journal PDF](https://ajc.maths.uq.edu.au/download/94/ajc_v94_p267.pdf) · [Preprint v1](https://arxiv.org/pdf/2407.19583v1) · [Direct constructions](../../Problems/cerbai-et-al-2026-primitive-cayley-bijection.md)
 
 ## Classical antecedents
