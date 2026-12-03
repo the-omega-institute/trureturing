@@ -460,7 +460,8 @@ def mountLaw (e : Experiment) (read : Bool → Triple) : Prop :=
 
 /-- Right half-turns change the flip masks of a pair of exposures by an XOR permutation.
 In the conditional product model this yields an exact orientation statistic independent
-of the second moment. Distinct prime clocks identify the mount at nonzero mean duration. -/
+of the second moment. When all three rate labels are primes and the two moving labels differ, a specified
+wrong half-turn at nonzero mean duration excludes every fitted clean mean. -/
 theorem prime_flip_mount_identification (e : Experiment) : mountLaw e (mountRead e) := by
   refine ⟨rotate_rightAddress e.axis, xorAddress_rightAddress e.axis, clean_read e, ?_⟩
   intro h₁ h₂
