@@ -1,0 +1,1 @@
+{"base": "014e81e7bc702a6fbc216f075ce4efeb61618e59", "head": "61ce73062cd6e87493bd4b41707417c5e445ee15", "version": "0.1.0-alpha.4.pr.40", "files": ["lean-report-inputs.json", "Meta/ReportProducers/scribe-published-inputs.json", "Meta/local-gate/mise.toml", "Meta/ci-unit-definition/mise.toml"], "previous_pr": 39337}
