@@ -121,3 +121,59 @@ jobs:
           project=tools/tests/StrataLint.Tests/StrataLint.Tests.csproj
           dotnet restore --locked-mode "$project"
           dotnet test --no-restore -c Release "$project" --filter 'FullyQualifiedName~NativeExporterMatchesManagedBundleAndDag'
+
+  failure-summary:
+    if: github.event_name == 'pull_request'
+    name: Truth failure summary / ${{ matrix.case }}
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [attestation, mirror]
+    runs-on: ubuntu-24.04-arm
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REFERENCE: ghcr.io/the-omega-institute/trureturing/truth-release@sha256:1db5467981a891080a545921c6d75f7d9920e5d1f4925b4b1d0967256275c2b3
+    steps:
+      - name: Resolve the current verified download
+        id: before
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^truth-release-[0-9a-f]{64}$ ]]
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        if: matrix.case == 'attestation'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Reject a certificate from a different workflow
+        id: attestation
+        if: matrix.case == 'attestation'
+        run: |
+          gh attestation verify "oci://$REFERENCE" --repo "$GITHUB_REPOSITORY" --source-ref refs/heads/dev \
+            --cert-identity "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/.github/workflows/not-the-publisher.yml@refs/heads/dev"
+      - name: Read an unavailable mirror
+        id: mirror
+        if: matrix.case == 'mirror'
+        run: gh api "repos/$GITHUB_REPOSITORY/releases/tags/truth-release-missing-$GITHUB_RUN_ID"
+      - name: Link the failed step and the latest downloadable snapshot
+        if: failure()
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          failed=$(jq -r --arg status "$JOB_STATUS" 'to_entries | map(select(.value.outcome == $status) | .key) | join(", ")' <<< "$STEPS")
+          printf 'Truth publication failed at %s. [View failed steps](%s/%s/actions/runs/%s/attempts/%s) · [Download the current snapshot](%s/%s/releases/latest)\n' \
+            "${failed:-publish}" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY"
+          test "$failed" = "${{ matrix.case }}"
+          summary_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+          expected="Truth publication failed at $failed. [View failed steps]($summary_url) · [Download the current snapshot]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest)"
+          test "$(cat "$GITHUB_STEP_SUMMARY")" = "$expected"
+          current=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          test "$current" = "${{ steps.before.outputs.tag }}"
+          for name in DAG.md "$current.tar.gz" truth-release-publication.v1.json; do
+            curl --fail --silent --show-error --location --head --output /dev/null "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$current/$name"
+          done
+          echo "Validated the failure summary and three download targets for $current"
