@@ -268,15 +268,14 @@ private theorem scalarCost_ray {α β γ t x y : ℝ}
   field_simp [hx.ne', hy.ne', (sub_pos.mpr hxy).ne']
   ring
 
-private theorem boundary_beats_inside {α β γ t x y : ℝ}
-    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) (hαγ : α ≤ γ)
-    (ht : t ∈ Ioc 0 1) (hx : 0 < x) (hxy : x < y) (hy : y < 1) :
+private theorem boundary_of_decreasing_numerator {α β γ t x y : ℝ}
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ)
+    (ht : t ∈ Ioc 0 1) (hx : 0 < x) (hxy : x < y) (hy : y < 1)
+    (hscale : unitNumerator α β γ t (x/y) < unitNumerator α β γ (t*y) (x/y)) :
     weightedCost α β γ t (x/y) 1 < weightedCost α β γ t x y := by
   have hy₀ := hx.trans hxy
   have hr : 0 < x/y := div_pos hx hy₀
   have hr₁ : x/y < 1 := (div_lt_one hy₀).2 hxy
-  have hscale := unitNumerator_strictly_decreases hα hβ hαγ
-    (mul_pos ht.1 hy₀) (by nlinarith [mul_pos ht.1 (sub_pos.mpr hy)]) ht.2 hr hr₁
   have hunit (s : ℝ) : scalarCost α β γ s (x/y) 1 = unitNumerator α β γ s (x/y)/(1-x/y) := by
     simpa using scalarCost_ray (α := α) (β := β) (γ := γ) (t := s) hr hr₁
   rw [weightedCost_eq_scalar hα hβ.le hγ ht hr hr₁ le_rfl,
@@ -291,6 +290,17 @@ private theorem boundary_beats_inside {α β γ t x y : ℝ}
   exact (div_lt_div_of_pos_right hscale hden).trans_le
     (div_le_div_of_nonneg_left hnonneg (by positivity)
       (by simpa using mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hy₀.le hy.le 3) hden.le))
+
+private theorem boundary_beats_inside {α β γ t x y : ℝ}
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) (hαγ : α ≤ γ)
+    (ht : t ∈ Ioc 0 1) (hx : 0 < x) (hxy : x < y) (hy : y < 1) :
+    weightedCost α β γ t (x/y) 1 < weightedCost α β γ t x y := by
+  have hy₀ := hx.trans hxy
+  have hr : 0 < x/y := div_pos hx hy₀
+  have hr₁ : x/y < 1 := (div_lt_one hy₀).2 hxy
+  have hscale := unitNumerator_strictly_decreases hα hβ hαγ
+    (mul_pos ht.1 hy₀) (by nlinarith [mul_pos ht.1 (sub_pos.mpr hy)]) ht.2 hr hr₁
+  exact boundary_of_decreasing_numerator hα hβ hγ ht hx hxy hy hscale
 
 private theorem interior_beats_boundary {α β γ x : ℝ}
     (hα : 0 ≤ α) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hγα : γ < α)
@@ -406,5 +416,234 @@ theorem weighted_outer_endpoint_criterion {α β γ : ℝ}
         ⟨div_pos hz.1.1 hy, (div_lt_one hy).2 hz.1.2.1, le_rfl⟩
       exact False.elim (not_lt_of_ge (hz.2 hlegal) hbetter)
     · exact heq
+
+
+private lemma sqrt_lower {z : ℝ} (hz : z ≤ 1/2) :
+    (2/3 : ℝ) ≤ Real.sqrt (1-z) := by
+  exact (Real.le_sqrt (by norm_num) (by linarith)).2 (by linarith)
+
+private lemma sqrt_gap {z r : ℝ} (hz : 0 ≤ z) (hz₁ : z ≤ 1/2)
+    (hr₁ : r ≤ 1) :
+    Real.sqrt (1-z*r) - Real.sqrt (1-z) ≤ 3/4 * (z*(1-r)) := by
+  have hzr : z*r ≤ z := by
+    simpa using mul_le_mul_of_nonneg_left hr₁ hz
+  have hgap : 0 ≤ Real.sqrt (1-z*r) - Real.sqrt (1-z) :=
+    sub_nonneg.mpr (Real.sqrt_le_sqrt (by linarith))
+  have hp := sqrt_lower (hzr.trans hz₁)
+  have hq := sqrt_lower hz₁
+  have hsum : 1 ≤ (3/4 : ℝ) * (Real.sqrt (1-z*r) + Real.sqrt (1-z)) := by linarith
+  have heq : (Real.sqrt (1-z*r) - Real.sqrt (1-z)) *
+      (Real.sqrt (1-z*r) + Real.sqrt (1-z)) = z*(1-r) := by
+    rw [sub_mul, mul_add, mul_add]
+    have hp' := Real.sq_sqrt (show 0 ≤ 1-z*r by linarith)
+    have hq' := Real.sq_sqrt (show 0 ≤ 1-z by linarith)
+    nlinarith only [hp', hq']
+  calc
+    _ = (Real.sqrt (1-z*r) - Real.sqrt (1-z)) * 1 := (mul_one _).symm
+    _ ≤ (Real.sqrt (1-z*r) - Real.sqrt (1-z)) *
+        (3/4 * (Real.sqrt (1-z*r) + Real.sqrt (1-z))) :=
+      mul_le_mul_of_nonneg_left hsum hgap
+    _ = _ := by rw [← heq]; ring
+
+private def rootSum (a b r : ℝ) : ℝ :=
+  Real.sqrt (1-a*r) + Real.sqrt (1-b*r)
+
+private lemma rootSum_ge {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (ha₁ : a ≤ 1/2) (hb₁ : b ≤ 1/2) (hr : r ≤ 1) :
+    4/3 ≤ rootSum a b r := by
+  have har : a*r ≤ a := by simpa using mul_le_mul_of_nonneg_left hr ha
+  have hbr : b*r ≤ b := by simpa using mul_le_mul_of_nonneg_left hr hb
+  have h₁ := sqrt_lower (har.trans ha₁)
+  have h₂ := sqrt_lower (hbr.trans hb₁)
+  unfold rootSum
+  linarith
+
+private lemma reciprocal_rootSum_gap {a b r : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (ha₁ : a ≤ 1/2) (hb₁ : b ≤ 1/2) (hr₁ : r ≤ 1) :
+    2 / rootSum a b 1 - 2 / rootSum a b r ≤ 1-r := by
+  have h₁ := rootSum_ge ha hb ha₁ hb₁ (le_rfl (a := (1 : ℝ)))
+  have hr := rootSum_ge ha hb ha₁ hb₁ hr₁
+  have h₁pos : 0 < rootSum a b 1 := by linarith
+  have hrpos : 0 < rootSum a b r := by linarith
+  have hgap : rootSum a b r - rootSum a b 1 ≤ 3/4 * (1-r) := by
+    have hga := sqrt_gap ha ha₁ hr₁
+    have hgb := sqrt_gap hb hb₁ hr₁
+    have hscale : (a+b)*(1-r) ≤ 1-r := by
+      simpa using mul_le_mul_of_nonneg_right
+        (show a+b ≤ 1 by linarith) (sub_nonneg.mpr hr₁)
+    simp only [rootSum, mul_one]
+    nlinarith only [hga, hgb, hscale]
+  have hprod : (16/9 : ℝ) ≤ rootSum a b 1 * rootSum a b r := by
+    exact (show (16/9 : ℝ) = (4/3)*(4/3) by norm_num).le.trans
+      (mul_le_mul h₁ hr (by norm_num) h₁pos.le)
+  have hprod' := mul_le_mul_of_nonneg_left hprod (sub_nonneg.mpr hr₁)
+  have hdiv : 2 / rootSum a b 1 - 2 / rootSum a b r =
+      2 * (rootSum a b r - rootSum a b 1) / (rootSum a b 1 * rootSum a b r) := by
+    field_simp [h₁pos.ne', hrpos.ne']
+  rw [hdiv, div_le_iff₀ (mul_pos h₁pos hrpos)]
+  nlinarith only [hgap, hprod', hr₁]
+
+open D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability (tripleAnchorFactor)
+
+private lemma anchorFactor_sq {s z : ℝ} (hz : 0 < z) (hsz : s*z ≤ 1) :
+    tripleAnchorFactor s z = (1 + Real.sqrt (1-s*z))^2 / (4*z^2) := by
+  have hsq := Real.sq_sqrt (show 0 ≤ 1-s*z by linarith)
+  have hex : (1 + Real.sqrt (1-s*z))^2 = 2+2*Real.sqrt (1-s*z)-s*z := by
+    nlinarith only [hsq]
+  rw [hex]
+  unfold tripleAnchorFactor
+    D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.triplePositiveFactor
+  field_simp [hz.ne']
+  ring
+
+private lemma anchorFactor_sub {a b z : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (ha₁ : a ≤ 1/2) (hb₁ : b ≤ 1/2) (hz : 0 < z) (hz₁ : z ≤ 1) :
+    tripleAnchorFactor a z - tripleAnchorFactor b z =
+      (b-a)*(1+2/rootSum a b z)/(4*z) := by
+  have haz : a*z ≤ a := by simpa using mul_le_mul_of_nonneg_left hz₁ ha
+  have hbz : b*z ≤ b := by simpa using mul_le_mul_of_nonneg_left hz₁ hb
+  have hs := rootSum_ge ha hb ha₁ hb₁ hz₁
+  have hsp : 0 < rootSum a b z := by linarith
+  have hsqrt : Real.sqrt (1-a*z) - Real.sqrt (1-b*z) = (b-a)*z/rootSum a b z := by
+    apply (eq_div_iff hsp.ne').2
+    have hsq₁ := Real.sq_sqrt (show 0 ≤ 1-a*z by linarith)
+    have hsq₂ := Real.sq_sqrt (show 0 ≤ 1-b*z by linarith)
+    unfold rootSum
+    nlinarith only [hsq₁, hsq₂]
+  unfold tripleAnchorFactor
+    D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.triplePositiveFactor
+  have hrewrite :
+      (1 + Real.sqrt (1-a*z))/(2*z^2) - a/(4*z) -
+      ((1 + Real.sqrt (1-b*z))/(2*z^2) - b/(4*z)) =
+      (Real.sqrt (1-a*z) - Real.sqrt (1-b*z))/(2*z^2) + (b-a)/(4*z) := by ring
+  rw [hrewrite, hsqrt]
+  field_simp [hsp.ne', hz.ne']
+  ring
+
+private lemma anchorFactor_ge {a r : ℝ} (ha : 0 ≤ a) (ha₁ : a ≤ 1/2)
+    (hr : 0 < r) (hr₁ : r ≤ 1) :
+    tripleAnchorFactor a 1 ≤ tripleAnchorFactor a r := by
+  have har : a*r ≤ a := by simpa using mul_le_mul_of_nonneg_left hr₁ ha
+  have hroot : Real.sqrt (1-a*1) ≤ Real.sqrt (1-a*r) := Real.sqrt_le_sqrt (by linarith)
+  rw [anchorFactor_sq (by norm_num : (0 : ℝ) < 1) (by linarith),
+    anchorFactor_sq hr (by linarith)]
+  apply div_le_div₀ (by positivity)
+  · gcongr
+  · positivity
+  · apply mul_le_mul_of_nonneg_left _ (by norm_num)
+    gcongr
+
+private lemma halfScale_anchor_comparison {a b r : ℝ} (ha : 0 ≤ a) (hab : a < b)
+    (hb₁ : b ≤ 1/2) (hr : 0 < r) (hr₁ : r < 1) :
+    (8-2*b)*tripleAnchorFactor b r - (8-2*b*r)*tripleAnchorFactor b 1 <
+    (8-2*a)*tripleAnchorFactor a r - (8-2*a*r)*tripleAnchorFactor a 1 := by
+  have hb := ha.trans hab.le
+  have ha₁ := hab.le.trans hb₁
+  let F := tripleAnchorFactor
+  let U (z : ℝ) := 1 + 2/rootSum a b z
+  have hg := reciprocal_rootSum_gap ha hb ha₁ hb₁ hr₁.le
+  have hUgap : U 1 - U r ≤ 1-r := by
+    dsimp [U]
+    linarith
+  have hS₁ := rootSum_ge ha hb ha₁ hb₁ (le_rfl (a := (1 : ℝ)))
+  have hspos : 0 < rootSum a b 1 := by linarith
+  have hsle : rootSum a b 1 ≤ 2 := by
+    have ha' : Real.sqrt (1-a*1) ≤ 1 := by
+      simpa using Real.sqrt_le_sqrt (show 1-a*1 ≤ 1 by linarith)
+    have hb' : Real.sqrt (1-b*1) ≤ 1 := by
+      simpa using Real.sqrt_le_sqrt (show 1-b*1 ≤ 1 by linarith)
+    unfold rootSum
+    linarith
+  have hU₁ : 2 ≤ U 1 := by
+    have hlo : 1 ≤ 2 / rootSum a b 1 :=
+      (le_div_iff₀ hspos).2 (by simpa using hsle)
+    dsimp only [U]
+    linarith
+  have hstep : 6*(1-r) ≤ (8-2*b) - r*(8-2*b*r) := by
+    have h₁ : b*(1+r) ≤ 1 := by
+      have h := mul_le_mul_of_nonneg_left (show 1+r ≤ 2 by linarith) hb
+      linarith
+    nlinarith only [mul_nonneg (show 0 ≤ 1-r by linarith) (show 0 ≤ 1-b*(1+r) by linarith)]
+  have hlarge : 12*(1-r) ≤ ((8-2*b) - r*(8-2*b*r))*U 1 := by
+    have hnonneg : 0 ≤ 6*(1-r) := by positivity
+    have h := mul_le_mul hstep hU₁ (by norm_num) (hnonneg.trans hstep)
+    nlinarith only [h]
+  have hloss : (8-2*b)*(U 1-U r) ≤ 8*(1-r) := by
+    refine (mul_le_mul_of_nonneg_left hUgap (by linarith)).trans ?_
+    exact mul_le_mul_of_nonneg_right (by linarith) (sub_nonneg.mpr hr₁.le)
+  have hu : (8-2*b*r)*r*U 1 ≤ (8-2*b)*U r := by
+    nlinarith only [hlarge, hloss, hr₁]
+  have hF₁ : 0 < F a 1 := by
+    change 0 < tripleAnchorFactor a 1
+    rw [anchorFactor_sq (by norm_num) (by linarith)]
+    have := Real.sqrt_nonneg (1-a*1)
+    positivity
+  have hF : r * F a 1 < F a r := by
+    calc
+      r * F a 1 < 1 * F a 1 := mul_lt_mul_of_pos_right hr₁ hF₁
+      _ ≤ F a r := by simpa [F] using anchorFactor_ge ha ha₁ hr hr₁.le
+  have hdiff₁ : F a 1-F b 1 = (b-a)*U 1/4 := by
+    simpa [F, U] using anchorFactor_sub ha hb ha₁ hb₁ (by norm_num : (0 : ℝ) < 1) le_rfl
+  have hdiffr : F a r-F b r = (b-a)*U r/(4*r) :=
+    anchorFactor_sub ha hb ha₁ hb₁ hr hr₁.le
+  have hweighted : (8-2*b*r)*(F a 1-F b 1) ≤ (8-2*b)*(F a r-F b r) := by
+    rw [hdiff₁, hdiffr]
+    have hi := mul_le_mul_of_nonneg_right hu (sub_nonneg.mpr hab.le)
+    apply (le_of_mul_le_mul_right _ (show 0 < 4*r by positivity))
+    calc
+      _ = (8-2*b*r)*r*U 1*(b-a) := by ring
+      _ ≤ (8-2*b)*U r*(b-a) := hi
+      _ = _ := by field_simp [hr.ne']
+  have hbase : 0 < 2*(b-a)*(F a r-r*F a 1) := by positivity
+  change (8-2*b)*F b r - (8-2*b*r)*F b 1 < (8-2*a)*F a r - (8-2*a*r)*F a 1
+  nlinarith only [hbase, hweighted]
+
+private lemma unitNumerator_decomposition (α β γ s r : ℝ) :
+    unitNumerator α β γ s r =
+      unitNumerator 0 β γ s r +
+        α *((8-2*s)*tripleAnchorFactor s r - (8-2*s*r)*tripleAnchorFactor s 1) := by
+  simp only [unitNumerator, zero_mul, zero_add, sub_zero, anchorContribution,
+    tripleAnchorFactor, mul_one]
+  ring
+
+private lemma unitNumerator_early_decreases {α β γ a b r : ℝ}
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ)
+    (ha : 0 < a) (hab : a < b) (hb : b ≤ 1/2) (hr : 0 < r) (hr₁ : r < 1) :
+    unitNumerator α β γ b r < unitNumerator α β γ a r := by
+  rw [unitNumerator_decomposition α β γ b r, unitNumerator_decomposition α β γ a r]
+  exact add_lt_add_of_lt_of_le
+    (unitNumerator_strictly_decreases le_rfl hβ hγ ha hab (by linarith) hr hr₁)
+    (mul_le_mul_of_nonneg_left (halfScale_anchor_comparison ha.le hab hb hr hr₁).le hα)
+
+private theorem boundary_beats_inside_early {α β γ t x y : ℝ}
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ)
+    (ht : t ∈ Ioc 0 (1/2 : ℝ)) (hx : 0 < x) (hxy : x < y) (hy : y < 1) :
+    weightedCost α β γ t (x/y) 1 < weightedCost α β γ t x y := by
+  have hy₀ := hx.trans hxy
+  have hr : 0 < x/y := div_pos hx hy₀
+  have hr₁ : x/y < 1 := (div_lt_one hy₀).2 hxy
+  have hscale := unitNumerator_early_decreases hα hβ hγ
+    (mul_pos ht.1 hy₀) (by nlinarith [mul_pos ht.1 (sub_pos.mpr hy)]) ht.2 hr hr₁
+  have ht₁ : t ∈ Ioc 0 (1 : ℝ) := ⟨ht.1, by linarith [ht.2]⟩
+  exact boundary_of_decreasing_numerator hα hβ hγ ht₁ hx hxy hy hscale
+
+/-- At scales through one half, increasing the outer ratio at fixed inner-to-outer
+ratio strictly improves the weighted three-reading design. -/
+theorem weighted_outer_early_scale {α β γ t : ℝ}
+    (hα : 0 ≤ α) (hβ : 0 < β) (hγ : 0 ≤ γ) (ht : t ∈ Ioc 0 (1/2 : ℝ)) :
+    let cost := fun p : ℝ × (ℝ × ℝ) => weightedCost α β γ p.1 p.2.1 p.2.2
+    (∀ x y : ℝ, 0 < x → x < y → y < 1 → cost (t, (x/y, 1)) < cost (t, (x, y))) ∧
+    (∀ z : ℝ × ℝ, z ∈ legalRatios →
+      IsMinOn (fun z => cost (t, z)) legalRatios z → z.2 = 1) := by
+  dsimp only
+  refine ⟨fun x y => boundary_beats_inside_early hα hβ hγ ht, ?_⟩
+  intro z hz hmin
+  rcases hz.2.2.lt_or_eq with hlt | heq
+  · have hy := hz.1.trans hz.2.1
+    have hcompetitor : (z.1/z.2,1) ∈ legalRatios :=
+      ⟨div_pos hz.1 hy, (div_lt_one hy).2 hz.2.1, le_rfl⟩
+    exact False.elim (not_lt_of_ge (hmin hcompetitor)
+      (boundary_beats_inside_early hα hβ hγ ht hz.1 hz.2.1 hlt))
+  · exact heq
 
 end D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingWeightedOuter
