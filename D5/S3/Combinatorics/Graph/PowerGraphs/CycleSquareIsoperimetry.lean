@@ -174,7 +174,8 @@ noncomputable def edgeCount (U : Finset (Fin (m + 6))) : ℕ :=
   (((graphPower (SimpleGraph.cycleGraph (m + 6)) 2).induce
     (U : Set (Fin (m + 6)))).edgeFinset).card
 
-private def count (P : Vertex m → Prop) [DecidablePred P] : ℕ := (univ.filter P).card
+/-- Count the vertices satisfying a decidable predicate. -/
+def count (P : Vertex m → Prop) [DecidablePred P] : ℕ := (univ.filter P).card
 
 private theorem count_congr {P Q : Vertex m → Prop} [DecidablePred P] [DecidablePred Q]
     (h : ∀ x, P x ↔ Q x) : count P = count Q := by
@@ -183,7 +184,8 @@ private theorem count_congr {P Q : Vertex m → Prop} [DecidablePred P] [Decidab
   ext x
   simpa only [mem_filter, mem_univ, true_and] using h x
 
-private theorem count_add (P : Vertex m → Prop) [DecidablePred P] (d : Vertex m) :
+/-- Translating a predicate around the cycle preserves its count. -/
+theorem count_add (P : Vertex m → Prop) [DecidablePred P] (d : Vertex m) :
     count (fun x => P (x + d)) = count P := by
   unfold count
   refine Finset.card_bij' (fun x _ => x + d) (fun y _ => y - d) ?_ ?_ ?_ ?_
@@ -212,10 +214,12 @@ private theorem count_eq_zero_iff (P : Vertex m → Prop) [DecidablePred P] :
     count P = 0 ↔ ∀ x, ¬ P x := by
   simp only [count, card_eq_zero, filter_eq_empty_iff, mem_univ, true_implies]
 
-private def stepEdges (U : Finset (Vertex m)) (d : Vertex m) : ℕ :=
+/-- Count starts of forward steps with both endpoints in the vertex set. -/
+def stepEdges (U : Finset (Vertex m)) (d : Vertex m) : ℕ :=
   count (fun x => x ∈ U ∧ x + d ∈ U)
 
-private def edgeEmbedding (d : Vertex m) (hd : d + d ≠ 0) : Vertex m ↪ Sym2 (Vertex m) where
+/-- Encode starts as undirected edges when twice the step is nonzero. -/
+def edgeEmbedding (d : Vertex m) (hd : d + d ≠ 0) : Vertex m ↪ Sym2 (Vertex m) where
   toFun x := s(x, x + d)
   inj' := by
     intro x y h
@@ -286,15 +290,19 @@ private theorem edgeCount_eq_forward_counts (U : Finset (Vertex m)) :
 private def rises (U : Finset (Vertex m)) : Finset (Vertex m) :=
   univ.filter (fun x => x ∉ U ∧ x + 1 ∈ U)
 
-private def b (U : Finset (Vertex m)) : ℕ := (rises U).card
+/-- Count the transitions from outside to inside the vertex set. -/
+def b (U : Finset (Vertex m)) : ℕ := (rises U).card
 
-private def p₀ (U : Finset (Vertex m)) : ℕ :=
+/-- Count the cyclic membership pattern 001. -/
+def p₀ (U : Finset (Vertex m)) : ℕ :=
   count (fun x => x ∉ U ∧ x + 1 ∉ U ∧ x + 2 ∈ U)
 
-private def p₁ (U : Finset (Vertex m)) : ℕ :=
+/-- Count the cyclic membership pattern 011. -/
+def p₁ (U : Finset (Vertex m)) : ℕ :=
   count (fun x => x ∉ U ∧ x + 1 ∈ U ∧ x + 2 ∈ U)
 
-private def isolated₁ (U : Finset (Vertex m)) : ℕ :=
+/-- Count the cyclic membership pattern 010. -/
+def isolated₁ (U : Finset (Vertex m)) : ℕ :=
   count (fun x => x ∉ U ∧ x + 1 ∈ U ∧ x + 2 ∉ U)
 
 private theorem count_mem (U : Finset (Vertex m)) :
@@ -305,7 +313,8 @@ private theorem count_not_mem (U : Finset (Vertex m)) :
   have h : (univ.filter (fun x => x ∉ U)) = Uᶜ := by ext x; simp
   rw [count, h]
 
-private theorem edge₁_count (U : Finset (Vertex m)) :
+/-- Each member either follows another member or starts a run. -/
+theorem edge₁_count (U : Finset (Vertex m)) :
     stepEdges U 1 + b U = U.card := by
   rw [← count_mem U, ← count_add (fun x => x ∈ U) 1,
     ← count_split (fun x => x + 1 ∈ U) (fun x => x ∈ U)]
@@ -317,7 +326,8 @@ private theorem edge₁_count (U : Finset (Vertex m)) :
     intro x
     exact and_comm
 
-private theorem edge₂_count (U : Finset (Vertex m)) :
+/-- Split the two-step starts ending in the set by the first two memberships. -/
+theorem edge₂_count (U : Finset (Vertex m)) :
     stepEdges U 2 + (p₀ U + p₁ U) = U.card := by
   let P : Vertex m → Prop := fun x => x + 2 ∈ U
   have h₁ : stepEdges U 2 + count (fun x => P x ∧ x ∉ U) = count P := by
@@ -332,7 +342,8 @@ private theorem edge₂_count (U : Finset (Vertex m)) :
   rw [h₂, h₁, ← count_mem U]
   exact count_add (fun x => x ∈ U) 2
 
-private theorem b_eq_p₁_add_isolated (U : Finset (Vertex m)) :
+/-- Split the starts of runs according to whether the run is a singleton. -/
+theorem b_eq_p₁_add_isolated (U : Finset (Vertex m)) :
     b U = p₁ U + isolated₁ U := by
   unfold b rises
   change count (fun x => x ∉ U ∧ x + 1 ∈ U) = _
@@ -347,7 +358,8 @@ private theorem edge_deficit (U : Finset (Vertex m)) :
   have h₂ := edge₂_count U
   omega
 
-private theorem forward_closed {P : Vertex m → Prop}
+/-- A predicate closed under adding one holds everywhere if it holds anywhere. -/
+theorem forward_closed {P : Vertex m → Prop}
     (h : ∀ x, P x → P (x + 1)) {a : Vertex m} (ha : P a) (z : Vertex m) : P z := by
   have aux (i : ℕ) : P (a + (i : Vertex m)) := by
     induction i with
@@ -363,7 +375,8 @@ private theorem backward_closed {P : Vertex m → Prop}
     | succ i ih => simpa [Nat.cast_succ, sub_sub] using h _ ih
   simpa using aux (a - z).val
 
-private theorem b_pos (U : Finset (Vertex m)) (hU : U.Nonempty) (hC : Uᶜ.Nonempty) :
+/-- A nonempty proper vertex set has a transition from outside to inside. -/
+theorem b_pos (U : Finset (Vertex m)) (hU : U.Nonempty) (hC : Uᶜ.Nonempty) :
     0 < b U := by
   by_contra! hb
   have hzero : count (fun x => x ∉ U ∧ x + 1 ∈ U) = 0 := Nat.eq_zero_of_le_zero hb
@@ -390,7 +403,8 @@ private theorem p₀_zero_iff (U : Finset (Vertex m)) (hU : U.Nonempty) :
   · intro h x hx
     exact hx.2.1 (h x hx.1)
 
-private theorem p₁_zero_iff (U : Finset (Vertex m)) (hC : Uᶜ.Nonempty) :
+/-- In a proper set, the pattern 011 is absent exactly when all members are isolated. -/
+theorem p₁_zero_iff (U : Finset (Vertex m)) (hC : Uᶜ.Nonempty) :
     p₁ U = 0 ↔ ∀ x, x ∈ U → x + 1 ∉ U := by
   rw [p₁, count_eq_zero_iff]
   constructor
@@ -475,7 +489,8 @@ private theorem mem_rises {U : Finset (Vertex m)} {x : Vertex m} :
     x ∈ rises U ↔ x ∉ U ∧ x + 1 ∈ U := by
   simp [rises]
 
-private theorem interval_iff_b_eq_one (U : Finset (Vertex m))
+/-- A nonempty proper vertex set is an interval exactly when it starts one run. -/
+theorem interval_iff_b_eq_one (U : Finset (Vertex m))
     (hk : 0 < U.card) (hK : U.card < m + 6) : IsInterval U ↔ b U = 1 := by
   constructor
   · rintro ⟨a, ha⟩

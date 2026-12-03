@@ -300,3 +300,44 @@ the full two-parameter family \(2^a3^b\) for all \(a\geq2\),
 \(b\geq1\), with every original index, parity and character
 tuple. The case \(a=1\) is vacuous for primitive characters.
 [Completion proof and independently checked coefficient bounds](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7374962224)
+
+## Joint Fourier rigidity with arbitrary odd conductor factors
+
+Write a common primitive conductor as \(D=2^aC\), with \(C\) odd,
+and decompose each character into its two CRT factors
+\(\chi_i=\lambda_i\theta_i\). Set
+\(t=\max(1,v_2(\operatorname{ord}\theta_1),v_2(\operatorname{ord}\theta_2))\).
+At weight 24, if \(a\geq t+8\) and two primitive same-parity characters
+have different values at one of \(3,5,7\), then both Ni–Xue conjectures
+hold for the pair at every allowed critical index. The proof compares
+partial Fourier coefficient arrays directly under simultaneous Galois
+powers, including unequal orders of the odd character factors. Exact
+residue estimates give sequential recovery of the values at 3, 5 and 7.
+
+All allowed tuples satisfy both conjectures at conductors \(2^a5^b\)
+for \(a\geq8\), \(2^a11^b\) for \(a\geq9\), and \(2^a17^b\) for
+\(a\geq12\), with \(b\geq1\) throughout. Generation of the local unit
+groups with the recovered prime values proves these unbounded families.
+A finite rational Ramanujan-trace criterion also applies to arbitrary
+common conductors and unequal full character orders. The unrestricted
+conjectures remain open.
+[Complete proof and independent arithmetic review](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7377390423)
+
+## Complementary odd-primary projection
+
+Both weight-24 conjectures hold for all permitted tuples and indices
+at every conductor \(2^a5^b\), \(a\ge2,b\ge1\), and at every
+\(2^ap^b\), \(a\ge2,b\ge3\), for \(p=11,17\).
+The wild-prime Fourier projection retains the common complementary
+Galois variable and includes the negative Ramanujan siblings.
+Exact residue estimates and phase recovery treat unequal orders.
+The bounded base identities complete the entire mixed 2–5 family.
+
+For an odd prime \(p\) and \(D=p^b C\), with \(C\) even and coprime
+to \(p\), let \(t\) be the maximum \(p\)-primary order exponent
+of the two complementary local characters. If
+\(p^{b-\max(1,t)}>(500p)^{p-1}\), any dependent pair agrees at
+each unramified prime among 3, 5 and 7. The resulting criterion also
+applies to arbitrary even complementary conductors.
+The unrestricted conjectures remain open.
+[Proof and independent exact arithmetic review](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7378932034)

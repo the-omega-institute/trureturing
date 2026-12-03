@@ -13,6 +13,12 @@ internal sealed class JohnsonRaviTwentyLocalGeometryDocument : IScribeDocumentDe
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Directional loss in the unique partial fiber", H("Directional loss in the unique partial fiber"),
         Blocks(
+            Claim("johnson-ravi-twenty-across-le-loss", "across_le_loss",
+                "The drop in fiber occupancy is bounded by directional loss", AcrossLoss(),
+                "Fiber(B,w) consists of the first coordinates of the points of B with second coordinate w. " +
+                "Loss is cardinality minus overlap under the shift, with subtraction in the naturals. " +
+                "Points of the starting fiber that survive the shift inject into the target fiber. " +
+                "Each remaining point contributes to the directional loss in B."),
             Claim("johnson-ravi-twenty-stays-in-unique-partial-fiber", "stays_in_unique_partial_fiber",
                 "Small loss forces the shift to preserve the fiber", Stays(),
                 "Fiber(B,w) consists of the first coordinates of the points of B with second coordinate w. " +
@@ -118,6 +124,18 @@ internal sealed class JohnsonRaviTwentyLocalGeometryDocument : IScribeDocumentDe
 
     private static Formula Stays() => ProductStatement(stays: true);
     private static Formula FiberLoss() => ProductStatement(stays: false);
+
+    private static Formula AcrossLoss()
+    {
+        Formula p = V("P"), wType = V("W"), b = V("B"), d = V("d"), w = V("w");
+        Formula product = Join(Times, p, wType);
+        Formula drop = Subtract(Card(Fiber(b, w)), Card(Fiber(b, Add(Call("snd", d), w))));
+        Formula data = All(b, Finset(product), All(d, product, All(w, wType, AtMost(drop, Loss(b, d)))));
+        return All(p, V("Type"), All(wType, V("Type"),
+            All(V("groupP"), Call("AddCommGroup", p), All(V("finiteP"), Call("Fintype", p),
+                All(V("decEqP"), Call("DecidableEq", p), All(V("groupW"), Call("AddCommGroup", wType),
+                    All(V("decEqW"), Call("DecidableEq", wType), data)))))));
+    }
 
     private static Formula SumLosses()
     {

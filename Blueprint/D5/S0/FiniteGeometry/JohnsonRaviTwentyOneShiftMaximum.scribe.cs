@@ -15,6 +15,18 @@ internal sealed class JohnsonRaviTwentyOneShiftMaximumDocument : IScribeDocument
         "The sharp ordered additive triple count for twenty-one shifts at every residue.",
         H("Johnson–Ravi's twenty-one-shift maximum"),
         Blocks(Describe.Lean(
+            DescribeId.Create("johnson-ravi-twenty-one-cube-upper"),
+            DeclarationHandle.Create(Module + ".cube_upper"),
+            H("The upper bound on one cube"),
+            StatementSource.WithoutFormula(),
+            AssessedProvenance.FromRepo(Source),
+            Blocks(Paragraph(DefinitionDsl.Text(
+                "For finite subsets D and C of the three-dimensional ternary cube with D of size 21, "
+                + "the ordered additive triple count for D and C plus the twenty-one-shift deficit "
+                + "at the residue of the size of C modulo 27 is at most 21 times the size of C. "
+                + "The bound uses the six omitted cube shifts."))),
+            DescribeRole.Theorem),
+        Describe.Lean(
             DescribeId.Create("johnson-ravi-twenty-one-shift-maximum"),
             DeclarationHandle.Create(Module + ".result_twentyone"),
             H("The greatest attainable twenty-one-shift count"),
