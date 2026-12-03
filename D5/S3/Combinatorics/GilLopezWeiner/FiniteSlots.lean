@@ -1,5 +1,5 @@
 /- GID: D5/S3/Combinatorics/GilLopezWeiner/FiniteSlots
-   generality: G
+   generality: I
    mirror-B: none(waiver:covered-by-gil-lopez-weiner-blueprint)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
