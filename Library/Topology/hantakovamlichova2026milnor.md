@@ -695,6 +695,150 @@ equator cannot put all the lens interiors on one side.
 [General proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358744465)
 [Finite-contact proof](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7358510776)
 
+## Exact attractors for buried continua
+
+Let \(A\) be any nonempty continuum in a Sierpiński carpet
+\(X\) that is disjoint from every peripheral circle. There is
+a homeomorphism of \(X\) fixing \(A\) pointwise. For each
+component \(U\) of the sphere minus \(A\), the orbit of
+every \(x\in X\cap U\) has omega-limit set exactly
+\(\partial U\). Its exact global Milnor attractor for every
+full-support probability and its exact generic limit set
+are both \(A\). This includes buried pseudo-arcs, for which
+the complement is connected and every orbit starting outside
+\(A\) has all of \(A\) as its omega-limit set.
+
+Parametrize each simply connected complementary domain by
+a disk. Conjugate a plane translation through radial bands
+that complete slow turns at conformal radii tending to one.
+Each level curve approaches the entire geometric boundary
+in Hausdorff distance. Bounded translations move points
+vanishingly far near that boundary, without requiring a
+continuous Riemann boundary extension. Lift a dense family
+of small disks from the translation's orbit cylinder to
+obtain an invariant carpet model.
+
+To transfer the dynamics, collapse peripheral disks and
+use Youngs' approximation on compact annuli to transfer a
+fine triangulation to each quotient. Perturb the skeleton
+off the collapsed points and lift it. The prescribed
+Whyburn boundary theorem matches the corresponding disk
+carpets. Mesh tending to zero at the target keeps the
+matching continuous there. Across distinct complementary
+domains, displacement is controlled by the null diameters
+of the original and model holes. This gives global pasting
+even when the complementary domains themselves have
+nonvanishing diameters.
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7359930391)
+
+## Universal realization by carpet homeomorphisms
+
+Every nonempty closed subset \(A\) of a Sierpiński carpet is
+the exact global Milnor attractor for every full-support Borel
+probability and the exact generic limit set of one homeomorphism.
+The homeomorphism fixes \(A\) pointwise and every omega-limit
+set is contained in \(A\). Every neighborhood of a point of
+\(A\) receives singleton limits from a nonempty relatively open
+set of starting points. The singleton can be chosen the same for
+all those starting points when the neighborhood misses the
+relative interior of \(A\). This settles the Sierpiński carpet case
+of the one-dimensional classification and homeomorphism questions
+in §6.5.
+
+In the Moore quotient by the unmarked disks, connect the
+peripheral saturation by minimum-distance bridges between nested
+finite clopen chain classes. Cut minimality keeps the open bridges
+disjoint. Exterior collar deformations route each bridge endpoint
+on a marked gap to an endpoint in \(A\). A relative Baire
+perturbation keeps all bridges away from the collapsed holes. The
+result is a continuum with locally isolated Jordan arcs outside
+\(A\) on its complementary boundaries.
+
+Each complementary domain has ideal boundary arcs over its regular
+sides. Prescribe the same physical flow on both sides of a bridge.
+A translation in half-plane coordinates produces strips with
+singleton physical limits. Angular limits on those strips suffice
+for the invariant null family of holes. One continuous time change
+controls the displacement near \(A\), including at nontrivial
+prime-end impressions. Relative Whyburn matching transfers the
+invariant model to the original carpet, fixing the boundary of every
+region. The matching uses Youngs approximation on compact annuli
+and the prescribed-boundary version of Whyburn's theorem on disk
+carpets inside the lifted triangles.
+[Iwaniec–Onninen, Theorem 2.1](https://arxiv.org/abs/1505.06439)
+[Dijkstra–Visser, Theorem 2.3](https://doi.org/10.4064/fm207-1-1)
+
+[Complete proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7361103026)
+
+## Milnor attractors on the Menger curve
+
+For every prescribed finite nonempty subset \(A\) of a Menger
+curve, one homeomorphism fixes \(A\) pointwise and every forward
+orbit converges to a point of \(A\). Each point of \(A\) has a
+nonempty open basin. Thus \(A\) is both the exact global Milnor
+attractor for every full-support Borel probability and the exact
+generic limit set.
+
+Use a finite target in the invariant carpet model. Its ordinary
+peripheral disks are translated in doubly infinite null families
+and each witness strip contains one of the disks. Attach a null
+family of Menger copies to the ordinary peripheral circles and
+shift each copy along with its attaching circle. Each orbit in
+a copy stays asymptotic to a seam orbit, and the copy off its
+seam supplies an open witness. The attached space is a
+one-dimensional Peano continuum without local cut points or
+planar neighborhoods, so Anderson's characterization applies.
+Mayer–Oversteegen–Tymchatyn extension transports the fixed target
+by conjugacy.
+
+For a closed non-locally-separating set homeomorphic to a compact
+subset of a circle, use a copy of the target on the outer circle
+of the standard carpet. The outer circle is non-locally-separating,
+as seen by deleting its sides from the local grid skeletons. The
+action transfers by the same attachment, with every omega-limit
+contained in the target and an open singleton witness for every
+target neighborhood. The one-point case follows from Levitt's proper
+action on the complement of the point.
+[Finite targets](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362128355)
+[Non-locally-separating circle targets](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362326452)
+[Levitt, §4](https://www.mathnet.ru/eng/tm/v244/p305)
+
+### Zero-dimensional targets and boundaries
+
+Every nonempty closed zero-dimensional subset \(A\) of a Menger
+curve has the same global realization, even when its embedding
+separates the curve. Every forward orbit converges to an individual
+point of \(A\). In each neighborhood of a target point, there is a
+singleton approached from a nonempty open set of starting points.
+
+Replace each open component of the complement by its Freudenthal
+end compactification. It is a Menger curve with a zero-dimensional,
+non-locally-separating end set. Nested connected closures assign
+every end a single point of \(A\). The end dynamics fixes the end
+set pointwise, so it descends through this endpoint map. Distinct
+component closures are null, since any nondegenerate Hausdorff
+limit would be a continuum inside \(A\). This gives a global
+pasting, and the local open witnesses descend through the dense
+open complementary components. The same proof applies when the
+boundary of \(A\) is zero-dimensional. It uses the identity on the
+interior, where each starting point has its own singleton limit.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7362440149)
+
+## Nonplanar spaces with no singleton homeomorphism realization
+
+Attach \(k\ge 2\) carpets to a Menger core along disjoint embedded
+circles, using one peripheral circle from each carpet. The resulting
+one-dimensional Peano continuum has no local cut points. Its planar
+open locus has exactly \(k\) components, with closures the attached
+carpets. Every homeomorphism therefore permutes these compact
+regions. Each has nonempty interior, and a power preserves it.
+For a singleton outside one of the regions, every orbit starting in
+that region has an omega-limit point there. The singleton basin thus
+misses a nonempty open set for every homeomorphism. The Menger core
+itself can be realized by applying the peripheral-circle attraction
+inside each carpet and fixing the core.
+[Proof and formalization scope](https://github.com/the-omega-institute/trureturing-requests/issues/1165#issuecomment-7361744492)
+
 ## Smooth flow realization on closed manifolds
 
 On a closed connected smooth manifold of any dimension,

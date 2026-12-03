@@ -145,13 +145,11 @@ jobs:
           key: ${{ steps.keys.outputs.elan_key }}
 
       - name: Install the pinned Lean toolchain
-        shell: bash
         env:
-          TOOLCHAIN_FILE: ${{ github.workspace }}/lean-toolchain
+          MISE_ACTIVATE_AGGRESSIVE: "1"
         run: |
-          set -euo pipefail
-          "$GITHUB_WORKSPACE/tools/scripts/workflow/install-lean-toolchain.sh" \
-            "${TOOLCHAIN_FILE}" --github-path "$GITHUB_PATH"
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
 
       - name: Restore the Lean dependency layer
         id: dependency

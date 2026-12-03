@@ -289,7 +289,7 @@ gate-plan: export GATE_BASE := $(value BASE)
 gate-plan: export GATE_PURPOSE := $(if $(PURPOSE),$(value PURPOSE),pull-request)
 
 ci-unit:
-	@python3 tools/scripts/workflow/ci_checks.py local-unit "$$CI_UNIT"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-unit exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check local-unit "$$CI_UNIT"
 ci-unit: export CI_UNIT := $(value UNIT)
 
 compiled-judge-test:
