@@ -619,24 +619,15 @@ theorem flat_map_iff {β : Type*} [LinearOrder α] [LinearOrder β]
 theorem run_count_le_length [LinearOrder α] (c : OrderMode) (w : List α) :
     (runs c w).length ≤ w.length := by
   obtain ⟨he, hn, _, _⟩ := (maximal_runs_iff c w _).mp rfl
-  have h : ∀ bs : List (List α), [] ∉ bs → bs.length ≤ bs.flatten.length := by
-    intro bs
-    induction bs with
-    | nil => simp
-    | cons b bs ih =>
-      intro h
-      have hne : b ≠ [] := fun hh => h (by simp [hh])
-      have hb : 0 < b.length := List.length_pos_iff.mpr hne
-      have ht := ih (fun hf => h (List.mem_cons_of_mem _ hf))
-      simp only [List.length_cons, List.flatten_cons, List.length_append]
-      omega
-  exact (h _ hn).trans_eq (congrArg List.length he.symm)
+  have h := List.length_le_sum_of_one_le ((runs c w).map List.length) (by
+    intro i hi
+    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hi
+    exact List.length_pos_iff.mpr (fun hz => hn (hz ▸ hu)))
+  simpa only [List.length_map, ← List.length_flatten, ← he] using h
 
 theorem run_count_pos [LinearOrder α] (c : OrderMode) {w : List α}
     (hw : w ≠ []) : 0 < (runs c w).length := by
-  apply List.length_pos_iff.mpr
-  intro h
-  exact hw ((maximal_runs_iff c w []).mp h).1
+  exact List.length_pos_iff.mpr (List.splitBy_ne_nil.mpr hw)
 
 instance [LinearOrder α] (c d : OrderMode) (w : List α) : Decidable (Flattened c d w) :=
   inferInstanceAs (Decidable (((runs c w).filterMap List.head?).IsChain (d.rel)))

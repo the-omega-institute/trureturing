@@ -182,15 +182,7 @@ private theorem lowerCount_lt {w : List α} {a b : α} (ha : a ∈ w) (hab : a <
 
 private theorem lowerCount_lt_length {w : List α} {a : α} (ha : a ∈ w) :
     lowerCount w a < w.length := by
-  induction w with
-  | nil => simp at ha
-  | cons i w ih =>
-    rcases List.mem_cons.mp ha with rfl | ha
-    · simpa [lowerCount, List.countP_cons] using
-        Nat.lt_succ_of_le (List.countP_le_length (l := w) (p := fun b => decide (b < a)))
-    · specialize ih ha
-      simp only [lowerCount, List.countP_cons, List.length_cons] at *
-      split <;> omega
+  exact List.countP_lt_length_iff.mpr ⟨a, ha, by simp⟩
 
 private theorem lowerCount_map (f : α ↪o β) (w : List α) (a : α) :
     lowerCount (w.map f) (f a) = lowerCount w a := by
