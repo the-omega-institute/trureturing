@@ -14,6 +14,8 @@ triage: anchor
 
 # The Edge-Isoperimetric Inequality for Powers of Cycles
 
+## Verified locator
+
 Kristiyan Vasilev, *Mathematics and Education in Mathematics*, Proceedings of the Fifty-Fifth Spring Conference of the Union of Bulgarian Mathematicians, pp. 78–84. Theorem 1 and the request for the classification of maximizers are on printed p. 79. [DOI 10.55630/mem.2026.55.078-084](https://doi.org/10.55630/mem.2026.55.078-084) · [arXiv:2601.06912v1](https://arxiv.org/abs/2601.06912v1) · [Vasilev, p. 79](https://smb.math.bas.bg/mem/index.php/memjournal/article/download/233/187#page=2) · [Published question in the versioned text](https://arxiv.org/html/2601.06912v1#S1.p4.1)
 
 For positive integers $n,k,s$ with $k \le n$ and $s < n$, any set of $k$ consecutive vertices attains the maximum of the induced edge count in $C_n^s$. The paper asks which other sets are maximizers and gives $\{1,3,5\}$ at $(n,s,k)=(6,2,3)$ as a nonconsecutive maximizer. [Vasilev, Theorem 1, p. 79](https://smb.math.bas.bg/mem/index.php/memjournal/article/download/233/187#page=2)
