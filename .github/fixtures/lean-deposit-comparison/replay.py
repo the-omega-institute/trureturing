@@ -187,7 +187,7 @@ def installed_inputs(area):
     paths = [PIN, SCRIPT, "global.json", "lean-toolchain", "lake-manifest.json", "lakefile.toml",
              "Meta/scribe-emit/mise.toml", "Meta/analysis-toolchain/mise.toml", "Meta/elan-cache-key/mise.toml",
              "Meta/ci-cache-paths.json", PRODUCER_DLL,
-             "tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.Cli.dll"]
+             "tools/StrataLint.Cli/bin/Release/net10.0/StrataLint.dll"]
     result = dict(pin=pin, sha256={path: digest(path) for path in paths})
     save(area / "installed.json", result)
     return result
