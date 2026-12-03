@@ -20,7 +20,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Set
 open scoped Matrix.Norms.Operator
 
-abbrev signature : Signature :=
+private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature ℝ (fun _ => ℝ × ℝ) (fun _ => ℝ)
 
 def actual : Realization signature :=
@@ -28,7 +28,7 @@ def actual : Realization signature :=
     (fun _ t z => Real.pi * (t ^ 3 * ‖(samplingMatrix (![z.1, z.2] : Fin 2 → ℝ) t)⁻¹‖))
     (fun e => nomatch e)
 
-def zeroReadout : Realization signature :=
+private def zeroReadout : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 def designs : Set (ℝ × ℝ) := {z | 0 < z.1 ∧ z.1 < z.2 ∧ z.2 ≤ 1}
