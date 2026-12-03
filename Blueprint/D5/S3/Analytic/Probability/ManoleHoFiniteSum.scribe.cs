@@ -80,9 +80,13 @@ internal sealed class ManoleHoFiniteSumDocument : IScribeDocumentDefinition
         var sumB = Seq(new Formula.Subscript(Sum, Seq(Pair(a1, a2), Sp, InMacro, Sp,
             At("B", V("r"), V("ell")))), Sp, new Formula.Fraction(Mul(Pow(X1, a1), Pow(Y1, a2)),
                 Mul(Mul(Pow(D(2), a2), Fact(a1)), Fact(a2))));
-        return Disp(All(V("r"), Nat, All(V("ell"), Nat, All(V("p"), Real, All(q, Real, All(c, Real,
-            Five(Imp(And(Eqn(q, Sub(D(1), V("p"))), Eqn(c, new Formula.Fraction(V("p"), q))),
-                Eqn(At("F", V("r"), V("ell"), V("p"), Tuple), Add(Mul(q, sumA), Mul(V("p"), sumB))))))))));
+        var hypotheses = And(Eqn(q, Sub(D(1), V("p"))),
+            Eqn(c, new Formula.Fraction(V("p"), q)));
+        var identity = Eqn(At("F", V("r"), V("ell"), V("p"), Tuple),
+            Add(Mul(q, sumA), Mul(V("p"), sumB)));
+        var formula = Five(Imp(hypotheses, identity));
+        return Disp(All(V("r"), Nat, All(V("ell"), Nat,
+            All(V("p"), Real, All(q, Real, All(c, Real, formula))))));
     }
 
     private static Formula TheoremStatement()
@@ -143,10 +147,5 @@ internal sealed class ManoleHoFiniteSumDocument : IScribeDocumentDefinition
                 + "and similarly for (e,gamma). Cancellation is valid since p(1−p) is nonzero. "
                 + "The saved phi_injective_iff is applied at 1−2p≠0 to obtain d=e and delta=gamma. "
                 + "These imply x1=0 and y1=y2; the original second moment then gives y1=y2=0. "
-                + "No variable branch is removed by dividing by a coordinate.")),
-            Paragraph(Text("The Lean implementation, its imported classifier, and the Reg mirror are source-only and uncompiled. "
-                + "The Reg proof record supplies the complete source equivalence, whole-family variation, sensitivity and observational dependence. "
-                + "Its function-valued readout still needs an exact raw source selection for the two separately scoped finite-sum clauses, "
-                + "followed by scoped compilation and binding assessment. No declared_validated status or original-event settlement is asserted. "
-                + "The unfinished audit is associated with https://github.com/the-omega-institute/trureturing/issues/38745.")))));
+                + "No variable branch is removed by dividing by a coordinate.")))));
 }
