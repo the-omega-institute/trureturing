@@ -501,30 +501,9 @@ private def gramObservable (m n : ℕ) (w : Fin n → BalancedRow m) : ℝ :=
 private def balancedLaw (m n : ℕ) : Measure (Fin n → BalancedRow m) :=
   uniformOn (zeroColumns (rowEntry (m := m)) n)
 
-/-- Conditioning the independent uniform row law gives exactly `balancedLaw`. -/
-private theorem balancedLaw_eq_cond_product (m n : ℕ) :
-    balancedLaw m n = cond (Measure.pi fun _ : Fin n => uniformOn (Set.univ : Set (BalancedRow m)))
-      (zeroColumns (rowEntry (m := m)) n) := by
-  have hproduct : (uniformOn Set.univ : Measure (Fin n → BalancedRow m)) =
-      Measure.pi fun _ : Fin n => uniformOn (Set.univ : Set (BalancedRow m)) := by
-    simpa using (uniformOn_pi (f := fun _ : Fin n => (Set.univ : Set (BalancedRow m))))
-  rw [← hproduct]
-  let E := zeroColumns (rowEntry (m := m)) n
-  change cond Measure.count E = cond (cond Measure.count Set.univ) E
-  rw [cond_cond_eq_cond_inter (μ := Measure.count) MeasurableSet.univ
-    E.to_countable.measurableSet, Set.univ_inter]
-
 private theorem rowEntry_bounded {m : ℕ} (a : BalancedRow m) (j : Fin m) :
     -1 ≤ rowEntry a j ∧ rowEntry a j ≤ 1 := by
   rcases rowEntry_sign a j with h | h <;> simp [h]
-
-/-- At `n = k + k`, conditioning has probability at least `1 / (2*k + 1)^m`. -/
-private theorem balancedEvent_lower (m k : ℕ) (hm : Even m) :
-    1 / (2 * (k : ℝ) + 1)^m ≤
-      (uniformOn Set.univ).real (zeroColumns (rowEntry (m := m)) (k+k)) := by
-  let := balancedRow_nonempty hm
-  simpa only [Fintype.card_fin] using
-    uniform_zeroColumns_lower rowEntry (negateRow m) rowEntry_negate rowEntry_bounded k
 
 private def gramFeature (m : ℕ) (p : Fin m × Fin m) (a : BalancedRow m) : ℝ :=
   (rowEntry a p.1 : ℝ) * (rowEntry a p.2 : ℝ)
@@ -628,17 +607,6 @@ private def balancedWordEquiv (m n : ℕ) :
     apply Subtype.ext
     ext i j
     exact hbits B i j
-
-private theorem balancedLaw_isProbability (m k : ℕ) (hm : Even m) :
-    IsProbabilityMeasure (balancedLaw m (k+k)) := by
-  let E := zeroColumns (rowEntry (m := m)) (k+k)
-  have hp := balancedEvent_lower m k hm
-  have hE : E.Nonempty := by
-    by_contra! h
-    change _ ≤ (uniformOn Set.univ).real E at hp
-    rw [h, measureReal_empty] at hp
-    exact (not_le_of_gt (by positivity)) hp
-  exact isProbabilityMeasure_uniformOn E.toFinite hE
 
 end
 
@@ -771,18 +739,6 @@ private theorem eulerianWord_measurePreserving (n m : ℕ) :
     ⟨measurable_subtype_coe, columnWords_law m n⟩
   exact hcoe.comp ((balancedWord_measurePreserving m n).comp
     ((balancedSignsCast_measurePreserving n m).comp (eulerianSigns_measurePreserving n m)))
-
-/-- The source law is a probability measure for every even pair, including the
-positive even dimensions occurring in the claim. -/
-private theorem eulerianLaw_isProbability (n m : ℕ) (hn : Even n) (hm : Even m) :
-    IsProbabilityMeasure (eulerianLaw n m) := by
-  obtain ⟨k, rfl⟩ := hn
-  have h := eulerianWord_measurePreserving (k+k) m
-  have hp := balancedLaw_isProbability m k hm
-  constructor
-  have heq := congrArg (fun μ : Measure (Fin (k+k) → BalancedRow m) => μ Set.univ) h.map_eq
-  rw [Measure.map_apply h.measurable MeasurableSet.univ, Set.preimage_univ] at heq
-  exact heq.trans hp.measure_univ
 
 /-- Fixed-root inward spanning-tree count with the two normalizing powers in Question 3.4. -/
 private def arborescenceObservable {n m : ℕ} (root : Fin n ⊕ Fin m)
