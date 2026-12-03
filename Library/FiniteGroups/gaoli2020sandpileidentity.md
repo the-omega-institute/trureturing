@@ -5,9 +5,11 @@ year: 2021
 title: "Compatible recurrent identities of the sandpile group and maximal stable configurations"
 doi: 10.1016/j.dam.2020.08.028
 url: https://arxiv.org/abs/2008.10079v1
-claim: "The paper studies graphs whose recurrent identities for different sinks are compatible and graphs whose maximal stable configuration is the recurrent identity, proves this complete maximal identity property for several families including K_4 □ P_2, and conjectures, after computations for 1 < i, j <= 50, that K_4 □ P_2 is the only Cartesian product K_i □ P_j with the property."
+claim: "The paper studies graphs whose recurrent identities for different sinks are compatible and graphs whose maximal stable configuration is the recurrent identity, proves this complete maximal identity property for several families including K_4 □ P_2, and conjectures, after computations for 1 < i, j <= 50, that K_4 □ P_2 is the only Cartesian product K_i □ P_j with the property. Conjecture 6.2 classifies strong path products with 2 ≤ i ≤ j by i = 2 and j = 2 or j ≡ 1 modulo 3."
 strata_touched:
   - D5/S3/StatisticalMechanics/SandpileCompleteMaximalIdentity
+  - D5/S3/StatisticalMechanics/Sandpiles/GaoLiStrongPathBridge
+  - D5/S3/StatisticalMechanics/Sandpiles/GaoLiWideExclusion
 license: citation-only
 triage: anchor
 ---
@@ -30,8 +32,10 @@ In the abelian sandpile model on a graph $G$ with sink $s$, the maximal stable c
 
 with $\cp$ the Cartesian product, and proves the cases $j=2$ and $j=3$.
 
+Conjecture 6.2 of the same version concerns the strong product $P_i\boxtimes P_j$ for integers $2\le i\le j$. Its complete maximal identity property is equivalent to $i=2$ and either $j=2$ or $j\equiv1\pmod3$. Proposition 6.1 establishes the width-two classification. [Conjecture 6.2](https://arxiv.org/html/2008.10079v1#S6.Thmtheorem2).
+
 ## Encoding and boundary
 
-The candidate source states the property at a sink as membership of $m_G$ in the image of the integer reduced Laplacian (the maximal stable configuration is recurrent, and each class contains exactly one recurrent configuration), and contains a proof term asserting for all $i,j\ge2$ that every sink of $K_i\square P_j$ has the property exactly when $(i,j)=(4,2)$: a difference of firing values across two clique coordinates satisfies a tridiagonal system along the path whose corner cofactor is $1$, so integrality forces a continuant to divide $ij-2$. The companion conjecture for the strong product $P_i\boxtimes P_j$ (Conjecture 6.2 of the source) and recurrence theory itself are outside this conclusion.
+The candidate source states the property at a sink as membership of $m_G$ in the image of the integer reduced Laplacian (the maximal stable configuration is recurrent, and each class contains exactly one recurrent configuration), and contains a proof term asserting for all $i,j\ge2$ that every sink of $K_i\square P_j$ has the property exactly when $(i,j)=(4,2)$: a difference of firing values across two clique coordinates satisfies a tridiagonal system along the path whose corner cofactor is $1$, so integrality forces a continuant to divide $ij-2$. The companion strong-product conjecture uses the same integer-image criterion. Its graph has pairs of path vertices, with two distinct pairs adjacent when both coordinate differences have absolute value at most one. The complete property requires image membership for every sink, and the reduced matrix retains the degrees of the original graph. This interpretation relies on the source recurrence theory.
 
 Current-base compilation and admission of this candidate remain unverified. The bounded literature search reported in [#26439](https://github.com/the-omega-institute/trureturing/issues/26439) does not establish exhaustive novelty, priority, or the absence of other versions or later solutions. The recurrent-identity interpretation uses the source literature and is not a Lean theorem of this module.
