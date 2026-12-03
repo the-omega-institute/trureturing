@@ -322,3 +322,22 @@ A finite rational Ramanujan-trace criterion also applies to arbitrary
 common conductors and unequal full character orders. The unrestricted
 conjectures remain open.
 [Complete proof and independent arithmetic review](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7377390423)
+
+## Complementary odd-primary projection
+
+Both weight-24 conjectures hold for all permitted tuples and indices
+at every conductor \(2^a5^b\), \(a\ge2,b\ge1\), and at every
+\(2^ap^b\), \(a\ge2,b\ge3\), for \(p=11,17\).
+The wild-prime Fourier projection retains the common complementary
+Galois variable and includes the negative Ramanujan siblings.
+Exact residue estimates and phase recovery treat unequal orders.
+The bounded base identities complete the entire mixed 2–5 family.
+
+For an odd prime \(p\) and \(D=p^b C\), with \(C\) even and coprime
+to \(p\), let \(t\) be the maximum \(p\)-primary order exponent
+of the two complementary local characters. If
+\(p^{b-\max(1,t)}>(500p)^{p-1}\), any dependent pair agrees at
+each unramified prime among 3, 5 and 7. The resulting criterion also
+applies to arbitrary even complementary conductors.
+The unrestricted conjectures remain open.
+[Proof and independent exact arithmetic review](https://github.com/the-omega-institute/trureturing-requests/issues/1229#issuecomment-7378932034)
