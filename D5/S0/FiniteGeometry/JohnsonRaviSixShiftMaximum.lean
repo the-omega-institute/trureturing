@@ -434,7 +434,7 @@ private theorem cubeScore_upper (C : Finset Cube) :
   dsimp only [S] at hocc h0 h1 h2
   omega
 
-private def cubeCoordinates : (Fin 3 → F) ≃ₗ[F] Cube where
+def cubeCoordinates : (Fin 3 → F) ≃ₗ[F] Cube where
   toFun a := ((a 0, a 1), a 2)
   invFun p := ![p.1.1, p.1.2, p.2]
   left_inv a := by
