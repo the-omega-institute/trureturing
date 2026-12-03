@@ -1,0 +1,38 @@
+name: Verify the report source coordinator condition
+on:
+  workflow_call:
+    inputs:
+      source: {type: string, required: true}
+      published: {type: string, required: true}
+      expected: {type: string, required: true}
+permissions:
+  contents: read
+jobs:
+  pin:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      source: ${{ steps.pin.outputs.source }}
+      already_published: ${{ steps.pin.outputs.already_published }}
+    steps:
+      - id: pin
+        env:
+          SOURCE: ${{ inputs.source }}
+          PUBLISHED: ${{ inputs.published }}
+        run: |
+          echo "source=$SOURCE" >> "$GITHUB_OUTPUT"
+          echo "already_published=$PUBLISHED" >> "$GITHUB_OUTPUT"
+  coordinate:
+    needs: pin
+    if: needs.pin.outputs.source != '' && needs.pin.outputs.already_published != 'true'
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - run: echo "report source selected"
+  result:
+    if: always()
+    needs: [pin, coordinate]
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - env:
+          EXPECTED: ${{ inputs.expected }}
+          ACTUAL: ${{ needs.coordinate.result }}
+        run: test "$ACTUAL" = "$EXPECTED"
