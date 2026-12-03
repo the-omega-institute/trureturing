@@ -178,12 +178,13 @@ private theorem residual_odd_bound {B : Finset ℝ} {a x : ℝ} (ha : a ∈ Ioo 
 criterion for singularity with a prescribed upper block. -/
 theorem prescribed_upper_block (B : Finset ℝ) {a : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1)
     (hB : ∀ b ∈ B, a < b ∧ b ≤ 1) (k : ℕ) (hk : 0 < k) (heven : Even (B.card + k)) :
-    let D (T : Finset ℝ) := (Lagrange.interpolate (B ∪ insert a T) id kernel).coeff (B.card + k)
+    let D (x : ℝ) (j : ℕ) (T : Finset ℝ) :=
+      (Lagrange.interpolate (B ∪ insert x T) id kernel).coeff (B.card + j)
     let C := iteratedDeriv k (residual B) a / (k.factorial : ℝ)
-    (∀ T : Finset ℝ, T.card = k → (∀ x ∈ T, x ∈ Ioo (0 : ℝ) a) → C < D T) ∧
+    (∀ T : Finset ℝ, T.card = k → (∀ x ∈ T, x ∈ Ioo (0 : ℝ) a) → C < D a k T) ∧
     (∀ ε : ℝ, 0 < ε → ∃ T : Finset ℝ, T.card = k ∧ (∀ x ∈ T, x ∈ Ioo (0 : ℝ) a) ∧
-      D T < C + ε) ∧
-    ((∃ T : Finset ℝ, T.card = k ∧ (∀ x ∈ T, x ∈ Ioo (0 : ℝ) a) ∧ D T = 0) ↔ C < 0) := by
+      D a k T < C + ε) ∧
+    ((∃ T : Finset ℝ, T.card = k ∧ (∀ x ∈ T, x ∈ Ioo (0 : ℝ) a) ∧ D a k T = 0) ↔ C < 0) := by
   let D (T : Finset ℝ) := (Lagrange.interpolate (B ∪ insert a T) id kernel).coeff (B.card + k)
   let C := iteratedDeriv k (residual B) a / (k.factorial : ℝ)
   have hfac : (0 : ℝ) < k.factorial := by positivity

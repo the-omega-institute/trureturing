@@ -35,12 +35,12 @@ private def arena : Arena where
   signature := signature
   Law R := ∀ (B : Finset ℝ) {a : ℝ}, a ∈ Ioo (0 : ℝ) 1 →
     (∀ b ∈ B, a < b ∧ b ≤ 1) → ∀ (k : ℕ), 0 < k → Even (B.card + k) →
-    let D := R.readout () () B a k
+    let D := R.readout () () B
     let C := iteratedDeriv k (residual B) a / (k.factorial : ℝ)
-    (∀ T : Finset ℝ, T.card = k → (∀ x ∈ T, x ∈ Ioo (0 : ℝ) a) → C < D T) ∧
+    (∀ T : Finset ℝ, T.card = k → (∀ x ∈ T, x ∈ Ioo (0 : ℝ) a) → C < D a k T) ∧
     (∀ ε : ℝ, 0 < ε → ∃ T : Finset ℝ, T.card = k ∧ (∀ x ∈ T, x ∈ Ioo (0 : ℝ) a) ∧
-      D T < C + ε) ∧
-    ((∃ T : Finset ℝ, T.card = k ∧ (∀ x ∈ T, x ∈ Ioo (0 : ℝ) a) ∧ D T = 0) ↔ C < 0)
+      D a k T < C + ε) ∧
+    ((∃ T : Finset ℝ, T.card = k ∧ (∀ x ∈ T, x ∈ Ioo (0 : ℝ) a) ∧ D a k T = 0) ↔ C < 0)
 
 private theorem rejected_law : ¬ arena.Law bad := by
   intro h
