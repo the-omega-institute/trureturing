@@ -110,7 +110,7 @@ jobs:
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('release-workflow/.config/mise/conf.d/cache-inventory.toml') != ''
         env:
-          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow
+          MISE_CEILING_PATHS: ${{ github.workspace }}
         with:
           version: 2026.11.12
           working_directory: release-workflow
@@ -126,7 +126,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           TRURETURING_CACHE_INVENTORY_ROOT: ${{ github.workspace }}/release-workflow
-          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow
+          MISE_CEILING_PATHS: ${{ github.workspace }}
         uses: ./.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
@@ -199,7 +199,7 @@ jobs:
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('release-workflow/.config/mise/conf.d/cache-inventory.toml') != ''
         env:
-          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow
+          MISE_CEILING_PATHS: ${{ github.workspace }}
         with:
           version: 2026.11.12
           working_directory: release-workflow
@@ -212,7 +212,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           STRATALINT_CACHE_WRITES: 'true'
           TRURETURING_CACHE_INVENTORY_ROOT: ${{ github.workspace }}/release-workflow
-          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow
+          MISE_CEILING_PATHS: ${{ github.workspace }}
         uses: ./.github/actions/lean-cache-shards
         with:
           kind: ${{ inputs.kind }}
