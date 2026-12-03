@@ -44,3 +44,4 @@ Against a deterministic tree, answer one on the first distinct coordinate querie
 
 - Truth anchor: `D5/S3/Observer/Budget/HussainMembershipDepth.claim`
 - Truth anchor: `D5/S3/Observer/Budget/HussainMembershipDepth.result`
+- Dependency: [D5/S3/Observer/Budget/HussainRecognitionDepth](HussainRecognitionDepth.md)
