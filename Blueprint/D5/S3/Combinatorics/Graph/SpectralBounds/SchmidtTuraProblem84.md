@@ -62,6 +62,10 @@ $$\left(i_{+}\right)\left(D\left(G\right)\right) \le \lfloor\frac{n + 4}{6}\rflo
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem84.problem84` (`✓ std3`). ∎
 
+*Resolves.* `Problems/schmidt-tura-2026-problem-84` (proved) by `D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem84.problem84`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"schmidt-tura-2026-problem-84","declaration_gid":"D5/S3/Combinatorics/Graph/SpectralBounds/SchmidtTuraProblem84.problem84","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Dionatan R. Schmidt and Fernando C. Tura (2026). *The inertia of the distance matrix of threshold graphs*. DOI: [10.48550/arXiv.2612.02794](https://doi.org/10.48550/arXiv.2612.02794). URL: <https://arxiv.org/abs/2612.02794v1>.

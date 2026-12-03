@@ -72,10 +72,6 @@ private noncomputable def formSum {X Y : Type*} [AddCommGroup X] [AddCommGroup Y
     QuadraticForm ℝ (X × Y) :=
   q.comp (LinearMap.fst ℝ X Y) + r.comp (LinearMap.snd ℝ X Y)
 
-private theorem formSum_apply {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
-    [Module ℝ X] [Module ℝ Y] (q : QuadraticForm ℝ X) (r : QuadraticForm ℝ Y)
-    (p : X × Y) : formSum q r p = q p.1 + r p.2 := rfl
-
 private theorem sigPos_formSum {X Y : Type*} [AddCommGroup X] [AddCommGroup Y]
     [Module ℝ X] [Module ℝ Y] [FiniteDimensional ℝ X] [FiniteDimensional ℝ Y]
     (q : QuadraticForm ℝ X) (r : QuadraticForm ℝ Y) :
