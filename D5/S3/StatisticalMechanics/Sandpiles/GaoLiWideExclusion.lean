@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/StatisticalMechanics/Sandpiles/GaoLiWideExclusion
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/StatisticalMechanics/Sandpiles/GaoLiCriticalGroupUpper, D5/S3/StatisticalMechanics/Sandpiles/GaoLiGridLower, D5/S3/StatisticalMechanics/Sandpiles/GaoLiStrongPathWidthTwo, D5/S3/StatisticalMechanics/Sandpiles/GaoLiWideArithmetic]
+   anchors: []
    utility: none
    digest: All ordered strong path grids satisfy the complete maximal identity classification. -/
 import D5.S3.StatisticalMechanics.Sandpiles.GaoLiCriticalGroupUpper

@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/StatisticalMechanics/Sandpiles/GaoLiEarlierParents
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/DirectedAllMinorsMatrixTree]
+   anchors: []
    utility: none
    digest: Earlier-parent assignments inject into rooted forests. -/
 import D5.S3.StatisticalMechanics.Sandpiles.GaoLiStrongPathBridge

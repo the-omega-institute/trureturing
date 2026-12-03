@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/StatisticalMechanics/Sandpiles/GaoLiStrongPathBridge
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/Products/LatticeRouting, mathlib/module/Mathlib.Combinatorics.SimpleGraph.LapMatrix, mathlib/module/Mathlib.Tactic.Ring]
+   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.LapMatrix, mathlib/module/Mathlib.Tactic.Ring]
    utility: none
    digest: Strong path adjacency, exact integer sink equations and total-mass annihilation. -/
 import D5.S3.Combinatorics.Graph.Products.LatticeRouting
