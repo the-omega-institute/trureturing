@@ -28,8 +28,21 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Roundin
 
 A union of full subgroup cosets has directional losses divisible by the size of the subgroup. The change in loss is bounded by the size of the symmetric difference. A strict bound below one full coset forces the rounded loss to vanish.
 
+**Theorem 1.3 (Cardinality of a union of cosets).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding.card_dvd_of_stabilized`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding.card_dvd_of_stabilized` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Invariance under the subgroup makes the set a union of its cosets. Each coset has the cardinality of the subgroup, which therefore divides the size of the set.
+
 ## References
 
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding.card_dvd_of_stabilized`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding.loss_eq_loss_sdiff_add_loss_sdiff`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding.loss_eq_zero_of_loss_add_card_symmDiff_lt`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyLocalGeometry](../JohnsonRaviTwentyLocalGeometry.md)
