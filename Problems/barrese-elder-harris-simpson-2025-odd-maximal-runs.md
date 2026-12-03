@@ -1,6 +1,6 @@
 ---
 slug: barrese-elder-harris-simpson-2025-odd-maximal-runs
-bibkey: barrese2025enumerating
+bibkey: barreseelderharrissimpson2026flatfubini
 doi: 10.26493/2590-9770.1883.9e1
 url: https://arxiv.org/abs/2504.06466v1
 triage: theorem
