@@ -5,18 +5,20 @@
    anchors: []
    utility: none
    digest: Global real injectivity classification of four normalized cumulant polynomials. -/
-import Mathlib.Algebra.QuadraticDiscriminant
-import Mathlib.Algebra.Order.Ring.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Topology.Order.IntermediateValue
+module
+
+public import Mathlib.Algebra.QuadraticDiscriminant
+public import Mathlib.Algebra.Order.Ring.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Order.IntermediateValue
 
 /-! # Four normalized cumulant polynomials
 
@@ -29,7 +31,7 @@ from the polynomial identification statement here.
 
 set_option autoImplicit false
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
 
