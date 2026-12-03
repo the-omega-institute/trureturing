@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - generation-producer-probe
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'generation-producer-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -230,4 +231,47 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  generation-producer-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'generation-producer-probe' && github.ref == 'refs/heads/integration-ci-compiler-probe-686beaff-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    env:
+      PROBE_BASE: 'ebde173d2c6de10d0f81eefcc3ed93aa170bfdf6'
+      PROBE_HEAD: '686beaffd0503e39ee2719d965a635131af7d388'
+      PROBE_HISTORY: '5ca58ad50c2c8d2c7dcc1b961358c5a3df940067'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/generation-producer-probe
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '686beaffd0503e39ee2719d965a635131af7d388'
+          path: host
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: host/global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          cache: false
+          install: false
+      - name: Compile both source readers and compare the generation worker probes
+        working-directory: host
+        run: /usr/bin/python3 -I -B ../controller/.github/fixtures/generation-producer-probe/replay.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: generation-producer-probe
+          path: ${{ runner.temp }}/compiler-probe
           if-no-files-found: error
