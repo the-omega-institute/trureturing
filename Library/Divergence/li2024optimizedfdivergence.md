@@ -441,3 +441,21 @@ The comparison remains open. A fidelity estimate also gives
 an explicit sufficient bound for DPI when every pole is scaled up
 and the root fidelity strictly increases.
 [Exact duality and independent proof review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7377172424)
+
+## Log-determinant representation of the comparison
+
+With the preceding notation, put \(\kappa=\sum_j w_j/s_j^2\) and
+\(M_{\sigma,H}(z)=I-H^{-1/2}G_\sigma(z)H^{-1/2}\). Then
+\[
+P_\sigma(H)=\frac{\kappa}{2}\operatorname{Tr}(\sigma H^{-1})+
+\frac1\pi\int_0^\infty\log|\det M_{\sigma,H}(iu)|\,du.
+\]
+The determinant lemma and the finite Hermitian spectral sum give
+absolute convergence, including singular references and threshold
+zeros. Subtracting the formulas for the input and output of a
+positive trace-preserving map isolates a nonnegative inverse-Jensen
+gap and a log-determinant ratio integral. Exact rational examples
+with equal integrated value exclude pointwise determinant ordering
+and the proposed Ky Fan majorization route. The integrated inequality
+remains open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1220#issuecomment-7378667287)
