@@ -24,9 +24,11 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/LocalBo
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
 *Commentary.*
 
-There are 81 shifts in the fiber and 54 are omitted. Count the union of two and of three translates to bound each omitted overlap. The resulting expression reduces to the stated residue bound at all occupancies from zero through 81.
+For 0<|B|<81, this is the upper bound from Johnson–Ravi, arXiv:2611.37848v1, Theorem 4.2 at N=81 and s=N/3=27. There are 81 shifts in the fiber and 54 are omitted. Count the union of two and of three translates to bound each omitted overlap. The resulting expression reduces to the stated residue bound at all occupancies from zero through 81.
 
 ## References
 

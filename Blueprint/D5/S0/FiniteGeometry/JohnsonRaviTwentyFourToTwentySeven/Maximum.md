@@ -16,7 +16,7 @@ $$\forall n,s,t,m,r: \mathbb{N}, 24 \leq s \leq 27 \land s < \frac{3^{n}}{3} \la
 
 *Commentary.*
 
-CountTriples counts ordered triples (a,b,b′) in A × B × B with a+b=b′. The paper takes N=3^n and h to be the least power of three at least s. For each of the four shift counts h=27, and the stated quotient and remainder are the Euclidean division of t by 27. IsGreatest asserts attainment and bounds every admissible pair of sets.
+CountTriples counts ordered triples (a,b,b′) in A × B × B with a+b=b′. The paper takes N=3^n and h to be the least power of three at least s. For each of the four shift counts, 3²=9<s≤27=3³, so h=27. The stated quotient and remainder are the Euclidean division of t by 27. IsGreatest asserts attainment and bounds every admissible pair of sets.
 
 **Theorem 1.2 (The maximum at every residue in dimension at least four).**
 
@@ -34,23 +34,8 @@ Use the upper bounds at 23, 25 and 27 shifts. For a fixed B, overlaps of opposit
 
 For each s, take the first s cube shifts in base-three order. Fill whole cube cosets and an initial segment of r sites in a further coset. Every full coset contributes 27s. In the last coset, each of the 27−s omitted shifts contributes max(0,r−9,2r−27) to the full r² overlap sum. At residue zero the formula gives st, including t=0.
 
-**Theorem 1.3 (The least admissible power of three is 27).**
-
-Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.least_power_of_three`
-
-*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.least_power_of_three` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
-
-*Commentary.*
-
-The preceding power is nine, below every s in this range.
-
 ## References
 
-- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.least_power_of_three`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.problem_7_1_24_to_27`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.result_24_to_27_all_residues`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds](OddUpperBounds.md)

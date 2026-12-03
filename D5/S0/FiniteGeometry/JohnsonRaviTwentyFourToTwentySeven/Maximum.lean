@@ -115,19 +115,6 @@ theorem result_24_to_27_all_residues
     change shiftTripleCount A B ≤ endpoint s t
     exact hB ▸ upper s hlo hhi A B hn (hB ▸ ht) hA
 
-
-/-- From 24 through 27 shifts, 27 is the least power of 3
-that is at least the number of shifts. -/
-theorem least_power_of_three {s : ℕ} (hlo : 24 ≤ s) (hhi : s ≤ 27) :
-    IsLeast {h : ℕ | ∃ k : ℕ, h = 3 ^ k ∧ s ≤ h} 27 := by
-  refine ⟨⟨3, rfl, hhi⟩, ?_⟩
-  rintro h ⟨k, rfl, hk⟩
-  have h3 : 3 ≤ k := by
-    by_contra! hc
-    have h9 := Nat.pow_le_pow_right (by decide : 0 < 3) (show k ≤ 2 by omega)
-    omega
-  exact Nat.pow_le_pow_right (by decide : 0 < 3) h3
-
 /-- Problem 7.1 as stated with N/3 and the Euclidean remainder r. -/
 theorem problem_7_1_24_to_27
     {n s t m r : ℕ} (hlo : 24 ≤ s) (hhi : s ≤ 27)

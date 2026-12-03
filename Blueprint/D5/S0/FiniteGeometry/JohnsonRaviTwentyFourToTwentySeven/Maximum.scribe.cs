@@ -24,7 +24,7 @@ internal sealed class JohnsonRaviTwentyFourToTwentySevenMaximumDocument : IScrib
                 Blocks(Paragraph(Text(
                     "CountTriples counts ordered triples (a,b,b′) in A × B × B with a+b=b′. "
                     + "The paper takes N=3^n and h to be the least power of three at least s. "
-                    + "For each of the four shift counts h=27, and the stated quotient and "
+                    + "For each of the four shift counts, 3²=9<s≤27=3³, so h=27. The stated quotient and "
                     + "remainder are the Euclidean division of t by 27. IsGreatest asserts "
                     + "attainment and bounds every admissible pair of sets."))),
                 DescribeRole.Theorem),
@@ -46,13 +46,6 @@ internal sealed class JohnsonRaviTwentyFourToTwentySevenMaximumDocument : IScrib
                         + "full coset contributes 27s. In the last coset, each of the 27−s omitted "
                         + "shifts contributes max(0,r−9,2r−27) to the full r² overlap sum. "
                         + "At residue zero the formula gives st, including t=0."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("johnson-ravi-24-27-least-power"),
-                DeclarationHandle.Create(Module + ".least_power_of_three"),
-                H("The least admissible power of three is 27"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The preceding power is nine, below every s in this range."))),
                 DescribeRole.Theorem))));
 
     private static Formula Call(string name, params Formula[] arguments) =>
