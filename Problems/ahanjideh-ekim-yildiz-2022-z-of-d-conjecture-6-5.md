@@ -37,7 +37,7 @@ The source's Lemma 4.7 brackets $Z(d)$ between $\lfloor5(d-1)/4\rfloor$ and $\lf
 
 Preregistration #19633 gives the source quotation, quantified conventions and literature screen. The inspected Banak–Ekim–Taşkın arXiv:2304.01729v1 gives small cases and leaves the target range unsettled. The original source's full journal text and all later literature have not been exhaustively verified. Literature status is `not-found-in-searched-scope`; completeness is `ASSUMED-UNVERIFIED`.
 
-The structural input is the strict three-eighths theorem of Häggkvist: every finite triangle-free graph with $3|V|<8\delta$ admits a homomorphism to the pentagon. Its source is identified in `Library/GraphInvariants/haggkvist1982oddcycles.md`; the original chapter's full text is unverified. The delivered graph modules prove the structural reduction from finite counting.
+The structural input is the strict three-eighths theorem of Häggkvist: every finite triangle-free graph with $3|V|<8\delta$ admits a homomorphism to the pentagon. Its source is identified in `Library/TriangleFreeGraphs/haggkvist1982oddcycles.md`; the original chapter's full text is unverified. The delivered graph modules prove the structural reduction from finite counting.
 
 ## Route
 
