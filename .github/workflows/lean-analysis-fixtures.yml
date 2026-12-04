@@ -138,8 +138,22 @@ jobs:
         with:
           dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
 
-      - name: Build the candidate cache owner with locked dependencies
-        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+      - name: Select the published StrataLint.Lean assembly
+        shell: bash
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/analysis-managed-lean
+        run: |
+          profile="$GITHUB_WORKSPACE/Meta/analysis-managed-lean"
+          tool=http:trureturing-compiled-judge-runtime
+          mise -C "$profile" install "$tool"
+          runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+          dll="$(dirname "$runtime")/managed/StrataLint.Lean.dll"
+          [[ "$dll" == /* && -f "$dll" && -f "${dll%.dll}.deps.json" && -f "${dll%.dll}.runtimeconfig.json" ]]
+          echo "Using published StrataLint.Lean from $(mise -C "$profile" current "$tool")"
+          echo "STRATALINT_LEAN_PRODUCER_DLL=$dll" >> "$GITHUB_ENV"
 
       - name: Resolve optional cache partitions
         id: keys
