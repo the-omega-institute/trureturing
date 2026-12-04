@@ -75,7 +75,10 @@ internal sealed class ChorgeCosineRefutationDocument : IScribeDocumentDefinition
         DescribeRole role, AssessedProvenance provenance, BlockSequence body) => Describe.Lean(
         DescribeId.Create("chorge-cosine-" + name.ToLowerInvariant()),
         DeclarationHandle.Create(Prefix + name), H(title), StatementSource.FromAuthor(Disp(formula)),
-        provenance, body, role);
+        provenance, body, role,
+        name == "result" ? new OpenProblemResolutionClaim(
+            ProblemSlugRef.Create("chorge-dixit-kumar-2026-cosine-formula"),
+            ResolutionKind.Refuted) : null);
 
     private static Formula V(string name) => F.Id(name);
     private static Formula N => V("n");

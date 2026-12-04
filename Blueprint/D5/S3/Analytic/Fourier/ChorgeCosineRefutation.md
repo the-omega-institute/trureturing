@@ -144,6 +144,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Fourier/ChorgeCosineRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chorge-dixit-kumar-2026-cosine-formula` (refuted) by `D5/S3/Analytic/Fourier/ChorgeCosineRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chorge-dixit-kumar-2026-cosine-formula","declaration_gid":"D5/S3/Analytic/Fourier/ChorgeCosineRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Shashank Chorge, Atul Dixit, and Gaurav Kumar (2026). *An inversion formula for the Lambert series of log^k(n), a mean-value theorem, and the Mittag-Leffler function E_{2,b}(z)*. URL: <https://arxiv.org/abs/2612.05967v1>.
