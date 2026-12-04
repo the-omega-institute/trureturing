@@ -1,0 +1,574 @@
+{
+  "tools/lean-inspector/DependencyReadoutMain.lean": {
+    "sha256": "6a6050a24d9a0140d53352c3341f268b5ebf85e4f1c021334ba77ef1ac57db09",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/InformationSourceFixture.lean": {
+    "sha256": "c325523ce3c8e7695267a6da11c8b159c7fc5ed2ad5e9bc4fe9f4bcbf0d0eb37",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/Inspector.lean": {
+    "sha256": "1db22d02d1fea94f24b60588d5573004960ab6be829b5c5034c6a19d82615696",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/ArtifactAssessment.lean": {
+    "sha256": "63618e625a8061409d713839df24f9eacc50dc5a96024ea3daa361cd277fcfd2",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/ArtifactRegistration.lean": {
+    "sha256": "55ea1b86cafb6b2d09b6c838db6558b111f687b1173b2f03497f1f7b7de11f42",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/BindingRecords.lean": {
+    "sha256": "edc1414c7f1da53ed95f4a370a77fec8280eab09a5b5bbd81a9dd4570a0e1d73",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/BindingWire.lean": {
+    "sha256": "72eeb2ab7a9e568d567d90e66a1fa97684787e2d3274ddcd52182e7bb7b33b72",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CatalogData.lean": {
+    "sha256": "d9c8e7be299a20c4bd82b44dec6996d43aa188b8e8416d3238dd6c00ab14faf9",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledAssessment.lean": {
+    "sha256": "12652fc8f38601dd6b065486ab22796446db61f4879910c89f87604abc2801a3",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledAxioms.lean": {
+    "sha256": "36e8b40721ff6541fa699518313fa019a2a4b6fe6597bf778f6c7c6cb5f77c0e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledEvidence.lean": {
+    "sha256": "78fdf9defcef532665deb8ee9412c0ab7eb9d399b8572dc0647f16182ea226a7",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledMetadata.lean": {
+    "sha256": "6cb0ce18ac5b348fec9648342b0ca7b0189c00801bfd57ada2e7f8cac5cfbc8c",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledRegistration.lean": {
+    "sha256": "e84fb589d63d321c3a59f10106c0c830ae51bde80b9211f72879ee0fb9fe15d3",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledSeal.lean": {
+    "sha256": "e45e6263af32ab9e944b5c98047f8eca3608b3cf32e897718261854e4edaa575",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledSnapshots.lean": {
+    "sha256": "0aea5248160d612f60c633fa204295734d1527c6f2e17644d8679c4d559b1b76",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledSourceContract.lean": {
+    "sha256": "d0eaab45a7e90e43292451cd1438caf3cc8c4a9d200f18a4c9e0e4dfb5d40255",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledSourceOperands.lean": {
+    "sha256": "1844e5d4427aa5e353143cf1cf6fb4324d21534d7a5798ed30e393bf7c2dc8ae",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/CompiledSourceScope.lean": {
+    "sha256": "eb617aa04b9cf75436f238edc4c3de4e87edc6d5994e97ce177e14f4aaf9af60",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Contract/CompiledExpressions.lean": {
+    "sha256": "5fdc978b5a48260451dbbcc4b6b7e165058edc0856b4f54da79ad812d843850f",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Contract/Decoder.lean": {
+    "sha256": "4f6d8cd58cf9d4cabe6e36686db41cf8ed3c88d5ed7106d81bd860122d472b93",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Contract/Discovery.lean": {
+    "sha256": "82703f638cc33f2aaf43df21b41f95e71cbb47236a104cba72dc045e041be131",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Contract/InputDiscovery.lean": {
+    "sha256": "71e6e877e59fd4a4ebcbfc60ad7e03905fb641b7f0fa32c06b5deb2484ee10c3",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Contract/Literal.lean": {
+    "sha256": "e27d273b47ffe234ada34a12d44694bef4db7b063705015b962630ac89507e56",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Contract/RootStructure.lean": {
+    "sha256": "eeeb0e4c39c14bda55faed662b2fb6e52b686b1c6b7bec49b6a7e57a6df07c6e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Contract/SourceAudit.lean": {
+    "sha256": "61428c25f42d0712b586318601989dbe0ae95f225bb3de56057e00dec84ad68f",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/DependencyReadout.lean": {
+    "sha256": "aafa60086a881bbfea8c07626b3da6ea0b435918ade967934ff1e3b1f59ceea8",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/EscapeEvidence.lean": {
+    "sha256": "423a6a85a8f4d5448725154483a0b9cfab85e6fe3690fc0c0670d5fb4dea3bd4",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/FrozenDependencies.lean": {
+    "sha256": "fecd8d517a554a56981df085eacb62994ff4e5c48f0753de053a8b741841675b",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/InputTypes.lean": {
+    "sha256": "275cb1988c8e1fd84ce87100cae9b992eac64e834ebd4973d962821ac6a66701",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/RawArtifacts.lean": {
+    "sha256": "90a081bf22eed02f56ae6f2256fc861111b5cb1eb77e6b7ed1cbd0136861a5ab",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance.lean": {
+    "sha256": "d473ac73468bef8354fa31765e6f3fb9f393966e7673530a38ef8f7da81a0c61",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Carriers.lean": {
+    "sha256": "6e904148a06d0479093e44458e9725cf80814ef6da60d1e86efe320fc8f743bf",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Family.lean": {
+    "sha256": "b0976076cca2f1faa1e1371af40e534862346c511378a202fcfb1cc871126479",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/State.lean": {
+    "sha256": "58f96b8855555e2d0cb60975b6dcc89eeba0864b169ba714be57c347148ba35d",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/Types.lean": {
+    "sha256": "57cbf830c9e8ccdb418702139007a0f3f27b9e910b1bcda76c99847fec4d771d",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/ReadoutProvenance/View.lean": {
+    "sha256": "464c52608b36e7c374389ca2257f32a66ca0cb2c3ed0309f89062eaa1093e6e2",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/RegistrationData.lean": {
+    "sha256": "cef1aad8be2b0ed15a85b1fce76578be56574c7c4c273e28a93cc6c9ef7891fa",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/RegistrationRelations.lean": {
+    "sha256": "b479ae648b6a76a05dba726a81ad9eac18a373761d944c29b22494e73732cfc1",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Registry/ArenaProvenance.lean": {
+    "sha256": "eee1b8824a0c306ca389da7ff186b06d39981c451ea18b128101364d1962c4b0",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Registry/Repository.lean": {
+    "sha256": "4180fc924086b063ce5d3e2e7cd69a6314d9783d507803c6feb5446260467a82",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Registry/SourceBinder.lean": {
+    "sha256": "4f6e240b3807fe8d6fb663881803a25081e782e5df4417a6f616d85e633bd455",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/Sha256.lean": {
+    "sha256": "3c5d23108c945b6e5f96df521d337bde7b0ed42dd3f51e4809e46d62d250353a",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/SnapshotTypes.lean": {
+    "sha256": "55e6107fcdea4b84d43ded99205279de14ccc9031abafefab1fd37dca4259991",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/SourceSelection.lean": {
+    "sha256": "6e7829692021a5ed09d1bbd6c51e2412dd57c509cbcbe6a6891382f633af9f27",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/TemplateData.lean": {
+    "sha256": "401c93044084f38df6ea2ee249641ea823509517c63849b7cd0eb6c3558b6457",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/TemplateEnrollment.lean": {
+    "sha256": "4d4b8f05dffa3f84d81a73f9a7c805770c83fb5184615520f1fe55da207fecc9",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAudit/TemplateWire.lean": {
+    "sha256": "ea5c9c889f68c419cb675c06bca4c6162ef1d3f3f21048e20b26f49be709b55a",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegAnalysis/OutputSyntax.lean": {
+    "sha256": "101a3b91cb0e84a696b90842f8cd19f6b7027b0b6c2a26b817112568e3f8f63d",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegAnalysis/Projection/AsciiHierarchy.lean": {
+    "sha256": "b5036e58d86d0e2670fda0a352aa23b05552ac3399a87861e04a2c0970f53b8e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegAnalysis/Projection/ProjectionCounts.lean": {
+    "sha256": "fe8da7a8ea73328207fb75c57781fcfa89af4a0c48df7c1823bcb43a528ab7a9",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegAnalysis/Projection/ProjectionKernel.lean": {
+    "sha256": "d4067b64213786f53ad528fc0409f207455b67b788bae12879b8f08b56589419",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegAnalysis/Projection/ProjectionRefinement.lean": {
+    "sha256": "d67cc3ad6e0ff694dc10010aefb64d45bdc067b3ed681af280edf3bd936515ff",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegAnalysis/Projection/ProjectionSchema.lean": {
+    "sha256": "52a41554c4893acf2daabea13f433f660245c854de1dc6a9676c2bbe9d962d57",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegAnalysis/Projection/ProjectionValidation.lean": {
+    "sha256": "88e52c92837db4abf7af890e6bbc4bce1259369de6e69dde1655d9d620429296",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CompiledCalculations.lean": {
+    "sha256": "9a4873dcaaad1211374d67edf380a7d06d4d3ffe777bd9a48bc633d7991f40a4",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CompiledCyclicWire.lean": {
+    "sha256": "f76032331f946dad333a30b2ef179ec05f18fdd7bd856d8175c55cc0d904903e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CompiledDiscovery.lean": {
+    "sha256": "5f55df501581b1eae926e3e8eb2d23793f0953f8b7354ee0c3272472fd009bb4",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CompiledFixtureReader.lean": {
+    "sha256": "f885c0ea5b13b91aacb1ed28bad4ec21228ffcbf959798bf25a3f698b8028248",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CompiledNamedClaimWire.lean": {
+    "sha256": "b36fdef10826344a3e7af561abcef93654d0fea2a01131be70fc6df435860716",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CompiledProvenance.lean": {
+    "sha256": "26ea14ba396ecea38fa21c41f8284cfff78dff41eff75b7dea548c60960ba4ce",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CompiledQuantumWire.lean": {
+    "sha256": "aabdd90a7e70db256a3c0bccf1bbc378af9a9a7352f5c9ad1945e64f465fb765",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CompiledSeal.lean": {
+    "sha256": "eeb250bfb2367efb6a5d800a775e30130732ce825e9f0cfab165fd5d753ba3ae",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CompiledSourceWire.lean": {
+    "sha256": "3f141887c2aaff57724bd491fd489989964fb45f796789fdf52028c1da999079",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CompiledTorusWire.lean": {
+    "sha256": "ecdd39e3ca5152d5582ad87b91d58e6d6527699cd9874d4dcc06f493d4bbfa16",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractAssertions.lean": {
+    "sha256": "f0d9af4d5184590e7968b258b290eeed4ae305d59d1d86f0cda5dce9d7bda9e0",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractControl.lean": {
+    "sha256": "70b3d6dc26b3e8caaf28dc21716bfe4b3b3d6cfecaed0c74fe483c59f894aecb",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractExactPolicy.lean": {
+    "sha256": "f1e46510608b36e6d8fd66b06979727a0b289ee933d3e29560c5dbc9417a4241",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractFixtures.lean": {
+    "sha256": "5ea7de458e193370a4c9d367b0ced2ac489dc00c8e3542e1fc66ac7b294f85f3",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractGuards.lean": {
+    "sha256": "2e98054dbe4d6c94f7c097c70c26b0c67b3271bf644d778d0f24bf7536427063",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractInference.lean": {
+    "sha256": "c45961b32ffd0ea5aed4cefe7ce47914e7d991e74b655b2a3ae4d0b1ad6e2476",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractLiterals.lean": {
+    "sha256": "f915e9585b210f64dc233de19e0aa56fadbc539bc068f104e7280f7bade509c7",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/Complete/RootCatalog.lean": {
+    "sha256": "0dfe5dc1bb08d2ac447fe492f483648b32b43e72ab5a937a7c056e368a2a0289",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/Complete/SealedCatalog.lean": {
+    "sha256": "5e18b35764a8c4ceb73599594f6b379e2ca533c6768de0ee23e7f202f1302d8e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/DuplicateCatalog/RootCatalog.lean": {
+    "sha256": "995249723b871c9e5bfc0346ae6e5c38793f0d4eb30e2f57553063f1b58063e8",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/DuplicateSeal/SealedCatalog.lean": {
+    "sha256": "615869c8788fcfe51994fccce6db303203d27c06b59d22ddef9098ab03d04de7",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/IndependentExpected/SealedCatalog.lean": {
+    "sha256": "01ef63413d0e4efac0ebe98f595128165b99da7358f5cbcd5187eb3493b3e3a4",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/Membership/RootCatalog.lean": {
+    "sha256": "c1e9b68410dea8a04c5513d4e75eb4b07e05936c2806cc05b8428e001cdd63eb",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/MissingCatalog/SealedCatalog.lean": {
+    "sha256": "48826f9af3a62540010e513e22768f69261b7763b2b4a0bb7eb3d9b6603f2030",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/MissingSeal/SealedCatalog.lean": {
+    "sha256": "0cddf974511ea825f7dc85099795d4cef38bb78aa68994a4c6f803c715455fa0",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/Ordinary/Entry.lean": {
+    "sha256": "51d493f9be2dad8a5e164dbd5db7ab1779e389f921e23771bed877ef2eb4b466",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/Spelling/RootCatalogs.lean": {
+    "sha256": "4033ca5dc60edcc8d5544e9bfe0b9c932a18ffec7fe5fec180c41b0583a755fb",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/Spelling/Rootcatalog.lean": {
+    "sha256": "e7a7d58c334dd615b1552c9a34d2daca81a2ec3f018474239d1f60ef822f8c20",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/UnexpectedCatalog/Entry.lean": {
+    "sha256": "f43efca4787a201f0ef50c724c92efcb0d82cbd243c63231d85cbf60e89c430e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/Catalogs/UnexpectedSeal/RootCatalog.lean": {
+    "sha256": "58e7602788382b318bd9b474633c74e53df3f5f55a5752c49c5815820f2186b5",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/D5/Mirror/RootCatalog.lean": {
+    "sha256": "2a41bf51869b7d06d8d424089c407b4b075ef15243de8e8ea04ac24624ff9379",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPathFixtures/Reg/D5/Mirror/SealedCatalog.lean": {
+    "sha256": "bb2e51d391c022ebac7b5a55d3883727d49f285354b692907d99e83cb16a74c7",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractPaths.lean": {
+    "sha256": "dac7a7ed8e7d17bb6c85fa1f941d2edb8fc3cd0b077bac7302e540614389f58f",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractReferenceHeads.lean": {
+    "sha256": "844b6b149f3981fb90f2ac5314f9b374b10f9ae646383362dc4735d1999d0273",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/Complete.lean": {
+    "sha256": "881339ee1888412fe2093773f0a4e7f76686ed0fb10d721fff3e72735db32a3d",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/DuplicateCatalog.lean": {
+    "sha256": "793dc6d7ffc9e9cce5eccf72b754cd5fc1883a7e7fd8867d39329d149a80335c",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/DuplicateSeal.lean": {
+    "sha256": "5fe824c77af5f7fe39fc6bb43d6c8f8934625ba87687125f06d850fe681c2671",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/Empty.lean": {
+    "sha256": "c1835cf091f7a4f4dd8041aa9fa6cb50c87c680518fa1ced883bbc548bf129c2",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/HiddenCatalog.lean": {
+    "sha256": "909cdc57790bd20b12c9569bea4f9fb178b9eef2d29d07c88068d94b4c94af8f",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/HiddenExpected.lean": {
+    "sha256": "02160c8317ce414e5120355cf75c30b1f22e0695f4f553923161df4450eaf738",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/HiddenSeal.lean": {
+    "sha256": "fa6dbc4c7e8ec9ba7fe337fb611668af8e1de62c1eef5cf22abefbf5dfbddb87",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/IndependentExpected.lean": {
+    "sha256": "227e3b07dd8c4ec9850d4846b05a36d98f7d7597f8467c5750d9f7102929ab0f",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/MissingCatalog.lean": {
+    "sha256": "ee2b1194f9904d0ea52320ae17b1db25cbb120210d1a0fff0a5e012e2d461dcf",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/MissingSeal.lean": {
+    "sha256": "be07d4fe850049e629cacab6450cb14a32ac65d2bbfad2713cfdefe453bdc60e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/UnexpectedCatalog.lean": {
+    "sha256": "8a79cd376970af31c1a05f97fdeab3e519a6e15aeb72bd1a10fc6e59d7b87c0b",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/UnexpectedSeal.lean": {
+    "sha256": "b3421d6ed3978dea67d72675993c390aa1dd676de13a92cdab6d7d64542d8173",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/WrongCatalogOwner.lean": {
+    "sha256": "ed02bc28c4c1bb05295fe78abc54275ae7f1dc840f88377dc9337d88640bf024",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRootFixtures/WrongSealOwner.lean": {
+    "sha256": "6688a2afe0a99d062cc122665a501db05658eba205c686e42e5b0728c9b61036",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractRoots.lean": {
+    "sha256": "abadfe36cf79ec6202bfb6fe95c6bb1cbdc0e837672cc52b26b58e680f218d00",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractSealFixtures/Reg/Catalogs/PointwiseDisequality/SealedCatalog.lean": {
+    "sha256": "b398ebaa1e53e7509b66a5634dcfcd46c80665ac83cf33777ce91c1f3304e255",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractTargetHead.lean": {
+    "sha256": "56788b3e5a97585068b674dd3ad0a461a56c7fb99f28cae6558e8b6052bc1fc0",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractTypeCarrier.lean": {
+    "sha256": "5f2685bace3a4c7e8942611e8c40740d1c5bd45536451ba5e6ba9b0c772c9df1",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/ContractTypeCarrierFixture.lean": {
+    "sha256": "c900d331bee07f32ebf6bac1ef2c5c82919d50b7164b720da957bdae9f1554a7",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/CyclicSourceInventory.lean": {
+    "sha256": "64aafe43900674c294cd74014a8c311f7b1f7a3c048e1bc3c535311efb1ac5b0",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/DependencyFixtures/Base.lean": {
+    "sha256": "57ed8f3fc32694d4f51f704721119ed6244721c2b4cb39a067ae69415a0c45a4",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/DependencyFixtures/Users.lean": {
+    "sha256": "acc345bfb9df5704ebabd5b9b0adc3f9ba2f4e12651ae1f3c2420cbe26970ee6",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/DependencyReadoutTests.lean": {
+    "sha256": "56e6d986636c0e5e98250ec2b43252bdfcf057fec82337f53c56c4f8eb22e532",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Fixtures/CompiledInputs.lean": {
+    "sha256": "daaa287e147390b9a48580bf8f3239df0c114544e76f3c0ce3fa154ec0299b51",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Fixtures/Provenance.lean": {
+    "sha256": "025c8275b688a7dd38ba310216cca053644e4c993a5c57a282add2e7ce570f13",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Fixtures/TemplateBodies.lean": {
+    "sha256": "139ed672df3aa925273e4c7ccbf2218b852228d1f60baf09858290d6071b3a20",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/NamedReferenceIdentity.lean": {
+    "sha256": "d883d1a58549002ed3043e097574b54bca9de7a6a546e7f5ed09e257f69013d4",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/NativeCapacity/ConflictRight.lean": {
+    "sha256": "699e4e493ffa55ebc101218d5859955b9161c815fb99b2650bc50e4138db3364",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/NativeCapacity/Left.lean": {
+    "sha256": "71749d2e361f3bcf6a1e7c769758ac840aac32f3f560d1f026279e857b1e5926",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/NativeCapacity/Right.lean": {
+    "sha256": "f5996ee0e535f1df162c1bdb8c11b8f153ee63804f9ccb78f58b55231f794f47",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/NativeCapacity/SharedRight.lean": {
+    "sha256": "72f0f77370617af297c8823c81c4480b73d369fbdda799cd549a249b58fa776e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/NativeCapacity/Source.lean": {
+    "sha256": "e9f65eed89c150069470895b1fedf53103a8a19d26845a1d13c4ff23e690764d",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/CohortArena.lean": {
+    "sha256": "e048a52a52515653e31a0f6712b1621f09eee97f52b96c6925aec3757b5ec5c0",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/Occurrence/ImportedArenaAlignmentSource.lean": {
+    "sha256": "d0e4a3bc004dab8831dff200ecf04a56c6280d6b691e39ec0c4a5356f7fc4eee",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/Occurrence/ImportedArenaContractSource.lean": {
+    "sha256": "e2cfc615fc9ba3959a66f894b04e23da71456c5eaeccbd700ab3f7efdfad5610",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/Occurrence/ImportedArenaSource.lean": {
+    "sha256": "13d2bc86994776f646e6176c5f8079f2677a63176c76d2b47960da0d14ab92a1",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/Projection/FixtureState.lean": {
+    "sha256": "ce686ea7b192a059ebab9c081a55bc670161ab6ff6b5a8e3784ab293aed36b6f",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/Projection/KernelLaws.lean": {
+    "sha256": "26ec407c3630c0c97c2d533e8e306fd4bb8d87e12ff97772b78d7b30660a9b21",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/Projection/Mutations.lean": {
+    "sha256": "dec0889528bdbc1214b0d73a7fd13d9e97f580b44c9ede850199d1835473b582",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/Projection/ReflectedBridge.lean": {
+    "sha256": "a091d93d230eb0b54131ca981f36e563fa4c0b1225aa4224d219fe161bac6152",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/Projection/RendererContract.lean": {
+    "sha256": "3ce396ce2d96e7767734cb5e2a8cf057a35fd55bbfe59ac64dfdf1548d183213",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/Projection/SchemaContract.lean": {
+    "sha256": "e7132855b8a7c40ee12fb97523c73fa12adce83012407df23b69163bb9746c8a",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/RegistrationGates/InlineProofHelper.lean": {
+    "sha256": "9720c3364b5275e77209bfa62546b141a88516f37434db4f1d2f63642ab17089",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/RegistrationGates/InlineRealizationSource.lean": {
+    "sha256": "5012e67c5c998670857b7396fbe9b86d094e6aaf87bef61dc386f0531a51229a",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/RegistrationGates/NativeCoherence/Modern.lean": {
+    "sha256": "768c6e54df21fc76d64a8a949260252862a1880bb7cd790cdbd7f71b59206722",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/RegistrationGates/NativeCoherence/ModernDependency.lean": {
+    "sha256": "f042bda4cba0670e33180e2dd207ef6402b5257e1d228210be55b8f7bedaab0b",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/RegistrationGates/NativeCoherence/Plain.lean": {
+    "sha256": "4fc7b1582a2ff27c88a037d0e8f7c9372150224d38a2896da7e04e538e3a75c2",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/LeanInformationAuditRegTests/Research/RegistrationGates/StatementAliasMemo/SharedArenaFiniteTemplates.lean": {
+    "sha256": "f8d3c55b02ed15202713c789f5e98a3e1d76f56287a422b7240339d48780232b",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/ReportWorkspace.lean": {
+    "sha256": "c66465d9980922ece4abdeaba0197cd4b88ea863dccdbc59de6b9c4342675f4e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/lakefile.lean": {
+    "sha256": "a5fcf5b4c777afb9ec4796f03e310b1d79cc8647e7e0714482bffeed366d5b9d",
+    "mode": "100644"
+  },
+  "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Analysis/Source.lean": {
+    "sha256": "2c93efb167651ec3e3087d87885733abbb1e97daf0c01a824109645840bca68e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Catalog.lean": {
+    "sha256": "ed42dc91a4ac6075fdbe3450bf8036f2f6edda52052bd9e4777471ebd4cb5210",
+    "mode": "100644"
+  },
+  "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Core.lean": {
+    "sha256": "ed49c3c95fb453b270ddb32d14bc3160f474d9db2b254d492ab78cda5f872efa",
+    "mode": "100644"
+  },
+  "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Implementation.lean": {
+    "sha256": "06f2fd408fc12c3e3973de2893460aac2da48dc2c37b7be972eabb1c6b646a44",
+    "mode": "100644"
+  },
+  "tools/lean-inspector-interface/LeanInformationAuditInterface/Contract/Registration.lean": {
+    "sha256": "70d1ce9bb15cb27c9d823c1cfe7801c159dcd44e2ede8396b298e08544220a45",
+    "mode": "100644"
+  }
+}
