@@ -1055,3 +1055,18 @@ counts. All finite checks were independently replayed. Higher kernel
 dimensions and the incidence-three branch remain open.
 
 [Proofs and independent replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7415006966)
+
+## Exclusion of a ten-dimensional incidence-two attachment defect
+
+A globally minimum fourteen-label signed detecting support with triangle
+incidence two has rational second-homology attachment kernel of
+dimension at least eleven. The projected-link rank excludes split vertex
+fibers, and a five-pair projection check forces at least six split
+edges at a spherical endpoint. At ten torus links, the six-label rank
+bounds and the ordinary traces reduce the singular graph to thirty
+types. Counting missing edges in the five-label triangle caps excludes
+those types. Independent replays cover the four-split six-torus profiles
+and ten-torus finite checks. Higher kernel dimensions and the
+incidence-three branch remain open.
+
+[Proofs and independent replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7415424944)
