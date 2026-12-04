@@ -55,6 +55,20 @@ def authorized(row, run, attempt):
                      and all((row.get(key) or {}).get("login") == "loning" for key in ("actor", "triggering_actor")))))
 
 
+def attempt_jobs(run, attempt):
+    path = f"actions/runs/{run}"
+    try:
+        pages = api(f"{path}/attempts/{attempt}/jobs?per_page=100", pages=True)
+    except subprocess.CalledProcessError as error:
+        if not re.search(r"\(HTTP (500|502|503|504)\)\s*$", error.stderr or ""):
+            raise
+        # The run-level listing can still serve smaller pages during a gateway failure.
+        # Include earlier attempts so delayed completion events can find their own jobs.
+        pages = api(f"{path}/jobs?filter=all&per_page=20", pages=True)
+    return [job for page in pages for job in page["jobs"]
+            if job["run_id"] == run and job["run_attempt"] == attempt]
+
+
 def activation(run, attempt, row):
     path = f"actions/runs/{run}/attempts/{attempt}"
     while True:
@@ -62,19 +76,15 @@ def activation(run, attempt, row):
             return None
         if row["status"] not in ("in_progress", "completed"):
             return None
-        jobs = api(path + "/jobs?per_page=100", pages=True)
         # A scheduled job in the guarded publisher proves that it acquired its
         # slot. A run cancelled while waiting may have no jobs or only skipped ones.
-        for page in jobs:
-            for job in page["jobs"]:
-                if (job["run_id"] != run or job["run_attempt"] != attempt
-                        or job.get("conclusion") == "skipped"):
-                    continue
-                # Only an admitted reusable workflow expands to named child
-                # jobs. This lets the observer start while the pin is queued.
-                admitted = job["name"].removeprefix("writer / ").startswith(("backlog / ", "current / "))
-                if (admitted and job["status"] in ("queued", "in_progress")) or job.get("runner_id"):
-                    return row
+        for job in attempt_jobs(run, attempt):
+            if job.get("conclusion") == "skipped":
+                continue
+            # Only an admitted reusable workflow expands to named child jobs.
+            admitted = job["name"].removeprefix("writer / ").startswith(("backlog / ", "current / "))
+            if (admitted and job["status"] in ("queued", "in_progress")) or job.get("runner_id"):
+                return row
         if row["status"] == "completed":
             return None
         time.sleep(5)
@@ -88,9 +98,7 @@ def download(path, *, release_asset=False):
 
 
 def progress_snapshot(run, attempt):
-    jobs = api(f"actions/runs/{run}/attempts/{attempt}/jobs?per_page=100", pages=True)
-    jobs = [dict(job, name=job["name"].removeprefix("writer / ")) for page in jobs for job in page["jobs"]
-            if job["run_id"] == run and job["run_attempt"] == attempt]
+    jobs = [dict(job, name=job["name"].removeprefix("writer / ")) for job in attempt_jobs(run, attempt)]
     active = [job["name"] for job in jobs if job["status"] in ("queued", "in_progress")]
     phase = next((p for p in ("current", "backlog") if any(n.startswith(p + " / ") for n in active)), None)
     if not phase:
