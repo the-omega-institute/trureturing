@@ -252,7 +252,7 @@ theorem measurableSet_markedSlice (x : P) (t : ℝ) :
   (isClosed_sliceRelation x).measurableSet.preimage (by
     fun_prop : Measurable (fun z : Deletion x → ℝ => (t, z)))
 
-private theorem sliceMoment_eq_integral_markedSlice (x : P) (t : ℝ) (f : (Deletion x → ℝ) → ℝ) :
+theorem sliceMoment_eq_integral_markedSlice (x : P) (t : ℝ) (f : (Deletion x → ℝ) → ℝ) :
     sliceMoment (ι := Deletion x) ↑(markPred x) ↑(markSucc x) t f = ∫ z in markedSlice x t, f z := by
   have hb : (unitCube : Set (Deletion x → ℝ)) =ᵐ[volume] Icc (fun _ => 0) (fun _ => 1) := by
     rw [volume_pi]
@@ -811,7 +811,7 @@ private theorem integral_upperGapRatio_mark (x : P) {g : ℝ → ℝ} (hg : Cont
   field_simp [hn]
 
 /-- The three insertion identities required by the covariance argument. -/
-private theorem uniformInsertion_gap_moments (x : P) :
+theorem uniformInsertion_gap_moments (x : P) :
     let A := lowerGapRatio (markPred x) (↑(markSucc x) : Set (Deletion x))
     let B := upperGapRatio (↑(markPred x) : Set (Deletion x)) (markSucc x)
     (∫ t, t * A t ∂markLaw x) = meanWindow x / 2 ∧

@@ -33,6 +33,11 @@ factors. In the remaining block of size \(m\), the marked element has fixed
 rank \(u\) in every linear extension. Its coordinate has the
 \(\operatorname{Beta}(u,m+1-u)\) law and the expected window is \(2/(m+1)\).
 
+The Lean equality theorem for (66) proves the converse on the same
+uniform order-polytope law. Equality occurs exactly under the factorization
+condition above. A cross-comparison gives a positive-volume increase of the
+corrected deletion mass and forces strict inequality.
+
 ## Verified locator
 
 - https://doi.org/10.48550/arXiv.2509.11549
