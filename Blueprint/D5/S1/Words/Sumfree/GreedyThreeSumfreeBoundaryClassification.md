@@ -4,7 +4,7 @@
 
 The strict boundary family has an exact range and least periodic parameters.
 
-Conjecture 4 in [arXiv:2609.16843v2, printed p. 3](https://arxiv.org/pdf/2609.16843v2#page=3) concerns the strict greedy sequences with seeds 1, d−1, and 2d−1 for d at least 3. The general folklore conjecture is Conjecture 4 in v1 and Conjecture 5 in v2. The earlier [d = 4 refutation](https://github.com/the-omega-institute/trureturing/issues/37695) uses membership of 29 and absence of 60 to exclude the printed shift 31.
+Conjecture 4 in [arXiv:2609.16843v2, Section 1, printed p. 3](https://arxiv.org/pdf/2609.16843v2#page=3) concerns the strict greedy sequences with seeds 1, d−1, and 2d−1 for d at least 3. It asserts eventual periodicity for every d at least 3 and proposes the least parameters (d+3, d, 8d−1) except at d = 3 and d = 5. The classification proves periodicity throughout the family and computes the corrected minima. The general folklore conjecture is Conjecture 4 in v1 and Conjecture 5 in v2. At d = 4 the printed parameters are (7, 4, 31), while the least parameters are (7, 3, 27). The shift 31 fails at arbitrarily large positions. For every j ≥ 0, 29 + 27j is present and 60 + 27j is absent. The three tail residues modulo 27 are 2, 8, and 9, whereas 60 has residue 6. Every positive eventual shift is a multiple of 27. For d ≥ 6, the least shift 8d−3 also fails to divide the printed shift 8d−1. [Earlier d = 4 counterexample](https://github.com/the-omega-institute/trureturing/issues/37695)
 
 **Definition 1.1 (First differences).**
 
@@ -98,13 +98,17 @@ $$\forall d : \mathbb{N}, 3 \le d \implies ((\forall z : \mathbb{N}, \operatorna
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/Sumfree/GreedyThreeSumfreeBoundaryClassification.classification` (`✓ std3`). ∎
 
+*Resolves.* `Problems/van-berkel-bosma-2609-16843v2-conjecture-4-eventual-periodicity` (proved) by `D5/S1/Words/Sumfree/GreedyThreeSumfreeBoundaryClassification.classification`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"van-berkel-bosma-2609-16843v2-conjecture-4-eventual-periodicity","declaration_gid":"D5/S1/Words/Sumfree/GreedyThreeSumfreeBoundaryClassification.classification","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Daan van Berkel, Wieb Bosma (2026). *On t-sumfree sequences*. DOI: [10.48550/arXiv.2609.16843](https://doi.org/10.48550/arXiv.2609.16843). URL: <https://arxiv.org/html/2609.16843v1>.
 
 *Commentary.*
 
-Above the third seed, sums of three distinct members fill precisely the complement of the proposed range. For d at least 6, triples in the head give the initial gaps. Two head terms plus one tail term cover every later gap, and sums with more tail terms stay in those gaps. In the small cases, finite witnesses for omitted values extend by shifting the largest tail summand. The unique largest gap fixes its phase under every eventual gap period. The preceding gap differs from the corresponding cyclic gap and excludes every earlier onset. A membership shift carries consecutive entries to consecutive entries and hence induces a gap period.
+Above the third seed, sums of three distinct members fill precisely the complement of the proposed range. For d at least 6, triples in the head give the initial gaps. Two head terms plus one tail term cover every later gap, and sums with more tail terms stay in those gaps. In the small cases, finite witnesses for omitted values extend by shifting the largest tail summand. The unique largest gap fixes its phase under every eventual gap period. The preceding gap differs from the corresponding cyclic gap and excludes every earlier onset. A membership shift carries consecutive entries to consecutive entries and hence induces a gap period. The proved claim refers to the eventual-periodicity clause of Conjecture 4. Taking q = m in ExactPeriods gives a positive eventual membership shift for each d ≥ 3.
 
 ## References
 
