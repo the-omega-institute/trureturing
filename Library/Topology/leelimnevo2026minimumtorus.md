@@ -487,3 +487,15 @@ Every multi-apex tetrahedron then lies on the four apices and at most one unused
 Together with the earlier no-arrow and outward-star exclusions, this proves that the support-minimal fourteen-label rational torus-ring normal form has no degree-four base with exactly three serving vertices. The minimum remaining degree-four service count is four. The four-, five-, six-, seven-serving cases and lower supported incidence remain open.
 
 [Complete proofs, exact certificate, and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399031027)
+
+## Complete exclusion of four-serving bad opposite edges
+
+In the degree-four normal form with minimum serving count four, every serving label now has an actual nonzero opposite-base edge. The flat five-label bad-edge table forces both common singleton opposite edges into the detecting support. At the two common-label pivots, actual coface exclusions yield an original unused label that is an opposite-edge coface and serves both pivots. When the common-cross period lies in the span of the two opposite periods, the seven-label restriction contradicts the required rank. Otherwise the actual coface equations rule out enough triangular cofaces of the common-cross edge to delete it from the detecting support and obtain the same rank contradiction. The argument covers all signed detour counts and both possibilities for the fourth serving label. Only the all-good four-serving distribution survives.
+
+[Complete proofs and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399348949)
+
+## Common singleton support and coface restrictions at four serving labels
+
+For a minimum-four-serving degree-four base with all serving opposite edges actual and nonzero, both singleton opposite edges are supported. Their periods are independent, and the cross edge between the singleton labels is actual, with zero period or the period forced by exactly one actual directed coface. The two simultaneous coface-and-pivot service sets among the three unused labels are nonempty and disjoint. Hence the actual coface counts of the two singleton opposite edges are ((4,4),(4,5),(5,4)). The proof uses support-preserving edge deletion, explicit pivot service rank constraints, and signed corner forcing of incompatible independent diagonals in three square links. The zero-cross and single-direction configurations remain open.
+
+[Complete proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399585351)
