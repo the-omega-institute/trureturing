@@ -1,4 +1,4 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9FourNeighbourObstruction
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/SignCancellation/Q9FourNeighbourObstruction
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9FourNeighbourObstruction
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
