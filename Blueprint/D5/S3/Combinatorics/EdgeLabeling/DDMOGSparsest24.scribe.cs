@@ -8,7 +8,7 @@ internal sealed class DDMOGSparsest24Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/aceskalortrippergerwilcher2026minimality");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The minimum arc count of a connected DDMOG on twenty-four vertices is 36.",
