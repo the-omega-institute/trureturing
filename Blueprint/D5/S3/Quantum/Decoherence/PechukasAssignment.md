@@ -21,3 +21,5 @@ Trace normalization extends positivity and consistency from density matrices to 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Decoherence/PechukasAssignment.positive_consistent_assignment_iff_product`
+- Dependency: [D5/S3/Quantum/Information/PartialTraceMutualInformation](../Information/PartialTraceMutualInformation.md)
+- Dependency: [D5/S3/Quantum/Reduction/PositiveRefinementRigidity](../Reduction/PositiveRefinementRigidity.md)
