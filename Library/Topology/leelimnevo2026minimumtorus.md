@@ -405,3 +405,31 @@ The (2,2,2) all-serving distribution cannot have an exterior label serving all f
 
 Let \(t\) count the supported opposite-base edges and \(g\) count actual zero-period cross-column exterior edges. The supported edge-link bound and the forced support theorem give \(3\le t\le4\), \(3\le g\le12-2t\), and the refinement \(2t+g+r\le12\), where \(r\) counts cross-column pairs outside the supported opposite-base set that lack an actual zero edge. The three remaining column support counts are \((1,1,1),(2,2,0),(2,1,1)\). The full mixed-row case remains open.
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7394967015)
+
+## Exclusion of opposite-base support counts (2,2,0)
+
+For the all-serving (2,2,2) distribution, both cases with opposite-base support counts (2,2,0) are impossible. Delete the two unsupported opposite-base edges while retaining the detecting cycle. The directed coface budget leaves at most one exceptional cross-column pair, which would have to occur in every supported three-column choice by the seven-set restriction theorem. Such a pair cannot meet every choice when all six labels serve. The remaining support counts are (1,1,1) and (2,1,1).
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7395467821)
+
+## Five serving exterior labels
+
+When exactly five exterior labels serve, at most one can serve all five apices in its assigned column. This excludes the entire (3,1,1) distribution, with the unused exterior label retaining arbitrary actual periods and cofaces. It also excludes the (2,2,1) subclass with another universally serving label. The (2,2,1) distribution with four proper service sets remains open.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7395586983)
+## Complete exclusion of the remaining four- and five-serving distributions
+
+A degree-five base with two common serving labels necessarily has four serving labels, with distribution (2,1,1). Support-preserving deletion and the seven-label rank obstruction force both singleton opposite-base edges into the detecting support. Each has exactly four actual triangular coface labels, and their two common labels have mutual period zero. Successive base pivots force a fourth common base triangle. The two originally unused labels must then serve in incompatible columns, violating an actual triangle's period equation. This excludes the entire four-serving distribution with arbitrary unused periods and ambient cofaces.
+
+In the remaining five-serving (2,2,1) distribution, the singleton's opposite-base edge is unsupported. After deleting it, any label serving at least two original apices cannot participate in either new column of a pivot across the singleton, by the seven-label rank bound. Both original pairs have such a label, so the pivot would have at most four serving labels, already excluded. Three serving labels are the earlier three-common-column case. Thus six serving labels are necessary.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7396388876)
+
+## Complete elimination of support incidence five
+
+In the proper all-serving (2,2,2) case, let an exceptional cross-column pair be one that is neither a zero-period edge nor an actual supported opposite-edge coface incidence. Delete all unsupported opposite-base edges while retaining the detecting cycle. The seven-label rank condition forces each three-column service choice with \(k\) unsupported opposite-base edges to have at least \(k\) exceptional cross pairs.
+
+For opposite-base support counts (2,1,1), the coface budget gives at most one exceptional pair. The two unsupported labels cannot serve a common apex, and the two choices witnessing their respective service have disjoint cross-pair sets. This gives the contradiction. For (1,1,1), all six labels serving requires at least three exceptional pairs. Equality in the coface budget forces exactly two outgoing incidences from each supported label and no reciprocal pair. Its unsupported same-column partner cannot belong to its supported link, so the four-vertex link bound gives two actual apex witnesses to both outgoing incidences. The seven-label rank condition after deletion bars two unsupported labels from sharing two actual zero spokes. Both outgoing neighbors must therefore themselves be supported, forcing reciprocity among the three supported labels. This contradicts the equality case. Along with the (2,2,0) exclusion, all remaining degree-five cases are impossible. A support-minimal hypothetical fourteen-vertex realization therefore has maximum supported triangle incidence four. The arbitrary-complex vertex interval remains 14–15.
+[Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7396338957)
+
+## Inactive-pair surgery at support incidence four
+
+Choose a hypothetical fourteen-vertex realization minimizing the detecting support, then the number of supported triangles of incidence four. At a triangle with four supported apices, an inactive apex pair has no supported internal completion tetrahedron. The six distinct mandatory exterior completions force two of three formal facet coefficients to align. An elementary expansion and alternative collapse either reduce the supported tetrahedron count or preserve it while reducing the incidence-four triangle count. In the case with an extra ambient triangle, the torus-ring pairing forces a unique unused coface and hence a free-face collapse. With no supported internal completion, a present zero-period apex edge is itself outside the detecting support. The remaining one-spare missing and zero-edge configurations are unresolved.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7396602381)
