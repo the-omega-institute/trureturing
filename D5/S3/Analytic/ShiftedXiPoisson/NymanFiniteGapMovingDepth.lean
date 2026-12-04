@@ -25,10 +25,10 @@ open D5.S3.Analytic.ShiftedXiPoisson.NymanMultipleGapCompensation (nodeFactor no
 open D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError
   (gapDefect gapDefectMass gapDefect_mul_sq_le gap_defect_mass_properties)
 
-private noncomputable def reciprocalProduct (rates : List ℝ) (s : ℝ) : ℝ :=
+noncomputable def reciprocalProduct (rates : List ℝ) (s : ℝ) : ℝ :=
   (rates.map fun rate => (1 + s * rate)⁻¹).prod
 
-private noncomputable def positiveRemainder : List ℝ → ℕ → ℝ → ℝ
+noncomputable def positiveRemainder : List ℝ → ℕ → ℝ → ℝ
   | rates, 0, s => reciprocalProduct rates s
   | [], _ + 1, _ => 0
   | rate :: rest, order + 1, s =>
@@ -45,7 +45,7 @@ private theorem reciprocalProduct_nonneg (rates : List ℝ) (s : ℝ)
     simp only [reciprocalProduct, List.map_cons, List.prod_cons]
     exact mul_nonneg (inv_nonneg.mpr (by positivity)) (ih hrest)
 
-private theorem positiveRemainder_nonneg (rates : List ℝ) (hr : ∀ rate ∈ rates, 0 ≤ rate)
+theorem positiveRemainder_nonneg (rates : List ℝ) (hr : ∀ rate ∈ rates, 0 ≤ rate)
     (s : ℝ) (hs : 0 ≤ s) (order : ℕ) : 0 ≤ positiveRemainder rates order s := by
   induction rates generalizing order with
   | nil => cases order <;> simp [positiveRemainder, reciprocalProduct]
@@ -293,9 +293,9 @@ private theorem positiveRemainder_measurable (rates : List ℝ) (order : ℕ) :
         funext s; rw [positiveRemainder]]
       exact (tail (n + 1)).add (measurable_const.mul ih)
 
-private noncomputable def depthRates (m : ℕ) (a : ℝ) : List ℝ := 1 :: 1 :: List.replicate m a⁻¹
+noncomputable def depthRates (m : ℕ) (a : ℝ) : List ℝ := 1 :: 1 :: List.replicate m a⁻¹
 
-private theorem depthRates_nonneg (m : ℕ) {a : ℝ} (ha : 0 < a) :
+theorem depthRates_nonneg (m : ℕ) {a : ℝ} (ha : 0 < a) :
     ∀ rate ∈ depthRates m a, 0 ≤ rate := by
   intro rate hrate
   simp only [depthRates, List.mem_cons] at hrate

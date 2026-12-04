@@ -385,7 +385,7 @@ private theorem integrated_expectation {Ω : Type*} [MeasurableSpace Ω] (μ : M
   <;> ring
 
 
-private theorem unit_exponential_rpow_integrable {r : ℝ} (hr : 0 ≤ r) :
+theorem unit_exponential_rpow_integrable {r : ℝ} (hr : 0 ≤ r) :
     Integrable (fun t : ℝ => t ^ r) (expMeasure 1) := by
   apply Integrable.of_integral_ne_zero
   rw [show expMeasure 1 = gammaMeasure ((0 : ℕ) + 1) 1 by simp [expMeasure],
@@ -396,7 +396,7 @@ private theorem unit_exponential_rpow_integrable {r : ℝ} (hr : 0 ≤ r) :
   rw [← hg]
   exact (Real.Gamma_pos_of_pos (by positivity)).ne'
 
-private theorem weighted_exponential_rpow_integrable (n : ℕ) (a : Fin (n + 1) → ℝ)
+theorem weighted_exponential_rpow_integrable (n : ℕ) (a : Fin (n + 1) → ℝ)
     (ha : ∀ i, 0 ≤ a i) {r : ℝ} (hr : 0 ≤ r) :
     Integrable (fun x : Fin (n + 1) → ℝ => (∑ i, a i * x i) ^ r)
       (Measure.pi (fun _ : Fin (n + 1) => expMeasure 1)) := by
@@ -452,7 +452,7 @@ private theorem gapVariable_ae_nonneg (n : ℕ) (p : Fin (n + 1) → ℝ) :
 noncomputable def gapMoment (k n : ℕ) (p : Fin (n + 1) → ℝ) : ℝ :=
   ∫ x, scalarMoment k (gapVariable p x) ∂gapLaw n
 
-private noncomputable def gapRemainder (k n : ℕ) (p : Fin (n + 1) → ℝ) (u : ℝ) : ℝ :=
+noncomputable def gapRemainder (k n : ℕ) (p : Fin (n + 1) → ℝ) (u : ℝ) : ℝ :=
   ∫ x, scalarRemainder k (gapVariable p x) u ∂gapLaw n
 
 private theorem gapLaw_integrable_moment (k n : ℕ) (p : Fin (n + 1) → ℝ) :
@@ -474,7 +474,7 @@ private theorem gapLaw_integrable_remainder (k n : ℕ) (p : Fin (n + 1) → ℝ
     rw [Real.norm_of_nonneg (scalarRemainder_nonneg k hx hu)]
     exact sub_nonneg.mp (scalarDefect_nonneg k hx hu)
 
-private theorem gapRemainder_bounds (k n : ℕ) (p : Fin (n + 1) → ℝ)
+theorem gapRemainder_bounds (k n : ℕ) (p : Fin (n + 1) → ℝ)
     {u : ℝ} (hu : 0 < u) :
     0 ≤ gapRemainder k n p u ∧ gapRemainder k n p u ≤ gapMoment k n p := by
   unfold gapRemainder gapMoment
@@ -485,7 +485,7 @@ private theorem gapRemainder_bounds (k n : ℕ) (p : Fin (n + 1) → ℝ)
       (gapLaw_integrable_moment k n p) ((gapVariable_ae_nonneg n p).mono
       (fun _ hx => sub_nonneg.mp (scalarDefect_nonneg k hx hu)))
 
-private theorem gapRemainder_adjacent (k n : ℕ) (p : Fin (n + 1) → ℝ)
+theorem gapRemainder_adjacent (k n : ℕ) (p : Fin (n + 1) → ℝ)
     {u : ℝ} (hu : 0 < u) :
     u ^ 2 * (gapMoment k n p - gapRemainder k n p u) = gapRemainder (k + 1) n p u := by
   unfold gapMoment gapRemainder
@@ -501,7 +501,7 @@ private theorem gapRemainder_measurable (k n : ℕ) (p : Fin (n + 1) → ℝ) :
     fun_prop
   exact (h.stronglyMeasurable.integral_prod_right' (ν := gapLaw n)).measurable
 
-private theorem gapDefect_integrable (k n : ℕ) (p : Fin (n + 1) → ℝ) :
+theorem gapDefect_integrable (k n : ℕ) (p : Fin (n + 1) → ℝ) :
     IntegrableOn (fun u => gapMoment k n p - gapRemainder k n p u) (Ioi 0) := by
   let c := gapMoment k n p + gapMoment (k + 1) n p
   refine (integrable_inv_one_add_sq.const_mul c).integrableOn.mono'
@@ -517,10 +517,10 @@ private theorem gapDefect_integrable (k n : ℕ) (p : Fin (n + 1) → ℝ) :
   nlinarith
 
 
-private noncomputable def gapHalfIntegerMass (k n : ℕ) (p : Fin (n + 1) → ℝ) : ℝ :=
+noncomputable def gapHalfIntegerMass (k n : ℕ) (p : Fin (n + 1) → ℝ) : ℝ :=
   (4 / Real.pi) * ∫ u in Ioi (0 : ℝ), gapMoment k n p - gapRemainder k n p u
 
-private theorem gapHalfIntegerMass_eq_moment (k n : ℕ) (p : Fin (n + 1) → ℝ) :
+theorem gapHalfIntegerMass_eq_moment (k n : ℕ) (p : Fin (n + 1) → ℝ) :
     gapHalfIntegerMass k n p =
       (2 / Real.Gamma ((k : ℝ) + 3 / 2)) *
         ∫ x, gapVariable p x ^ ((k : ℝ) + 1 / 2) ∂gapLaw n := by
