@@ -33,24 +33,24 @@ namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 variable {α : Type*} [Fintype α]
 
 /-- The actual ornament label, with the base order added to the one-based offset. -/
-private def label {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) (v : α) : ℕ :=
+def label {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) (v : α) : ℕ :=
   n + (offset v).val + 1
 
-private def magnitudes (w : α → ℤ) : Finset ℕ :=
+def magnitudes (w : α → ℤ) : Finset ℕ :=
   univ.image (fun v => (w v).natAbs)
 
 private def group (w : α → ℤ) (k : ℕ) : Finset α :=
   univ.filter (fun v => (w v).natAbs = k)
 
-private def positive (w : α → ℤ) (k : ℕ) : Finset α :=
+def positive (w : α → ℤ) (k : ℕ) : Finset α :=
   univ.filter (fun v => w v = (k : ℤ))
 
-private def negative (w : α → ℤ) (k : ℕ) : Finset α :=
+def negative (w : α → ℤ) (k : ℕ) : Finset α :=
   univ.filter (fun v => w v = -(k : ℤ))
 
 /-- Under the unshifted convention a positive internal weight sends its vertex to the
 base node with that label. A negative internal weight receives the arc from that node. -/
-private def Balanced {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) (w : α → ℤ) : Prop :=
+def Balanced {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) (w : α → ℤ) : Prop :=
   ∀ k ∈ magnitudes w,
     ∑ v ∈ positive w k, label n offset v = ∑ v ∈ negative w k, label n offset v
 
@@ -80,7 +80,7 @@ private theorem card_group (w : α → ℤ) {k : ℕ} (hk : 0 < k) :
   classical
   rw [← split_group w k, card_union_of_disjoint (disjoint_signs w hk)]
 
-private theorem sum_groups (w : α → ℤ) {R : Type*} [AddCommMonoid R] (f : α → R) :
+theorem sum_groups (w : α → ℤ) {R : Type*} [AddCommMonoid R] (f : α → R) :
     ∑ k ∈ magnitudes w, ∑ v ∈ group w k, f v = ∑ v, f v :=
   sum_fiberwise_of_maps_to (fun v _ => mem_magnitudes w v) f
 
@@ -88,7 +88,7 @@ private theorem card_groups {m : ℕ} (offset : α ≃ Fin m) (w : α → ℤ) :
     ∑ k ∈ magnitudes w, (group w k).card = m := by
   simpa [Fintype.card_congr offset] using sum_groups w (fun _ => (1 : ℕ))
 
-private theorem sum_label_group {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ)
+theorem sum_label_group {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ)
     (bal : Balanced n offset w) {k : ℕ} (hk : k ∈ magnitudes w) (hk₀ : 0 < k) :
     ∑ v ∈ group w k, label n offset v = 2 * ∑ v ∈ positive w k, label n offset v := by
   classical
@@ -122,7 +122,7 @@ private theorem label_bounds {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) (v : α
   unfold label
   omega
 
-private theorem sum_label {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) :
+theorem sum_label {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) :
     ∑ v, label n offset v = m * n + (∑ i : Fin m, (i.val + 1)) := by
   rw [show (∑ v, label n offset v) = ∑ i : Fin m, (n + (i.val + 1)) by
     simpa only [label, Nat.add_assoc] using offset.sum_comp (fun i : Fin m => n + (i.val + 1))]
@@ -419,16 +419,16 @@ private theorem short_of_weight_balance {m n : ℕ} (offset : α ≃ Fin m) (w :
 /-- The unshifted weighted sum attaches once at each ornament vertex. The
 attachment label is its positive, in-range weight magnitude. The image has
 exactly three elements and each of its base nodes receives net weight zero. -/
-private def ThreeAttachments {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) (w : α → ℤ) : Prop :=
+def ThreeAttachments {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) (w : α → ℤ) : Prop :=
   (∀ v, 0 < (w v).natAbs ∧ (w v).natAbs ≤ n) ∧
     Balanced n offset w ∧ (magnitudes w).card = 3
 
 /-- Incoming minus outgoing label contributions of the new arcs at base label `k`. -/
-private def baseContribution {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) (w : α → ℤ) (k : ℕ) : ℤ :=
+def baseContribution {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) (w : α → ℤ) (k : ℕ) : ℤ :=
   ((∑ v ∈ positive w k, label n offset v : ℕ) : ℤ) -
     ((∑ v ∈ negative w k, label n offset v : ℕ) : ℤ)
 
-private theorem balanced_iff_baseContribution_zero {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ) :
+theorem balanced_iff_baseContribution_zero {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ) :
     Balanced n offset w ↔ ∀ k, baseContribution n offset w k = 0 := by
   classical
   have absent {k : ℕ} (hk : k ∉ magnitudes w) (v : α) : v ∉ group w k := by
@@ -453,11 +453,11 @@ private theorem balanced_iff_baseContribution_zero {m n : ℕ} (offset : α ≃ 
 /-- A cyclic order is read by position. Its offsets are zero-based in Lean, so
 adding one to both neighbor offsets, or shifting both by the base order, cancels
 from the difference. -/
-private def cycleWeight {L m : ℕ} (offset : Fin L → Fin m) (i : Fin L) : ℤ :=
+def cycleWeight {L m : ℕ} (offset : Fin L → Fin m) (i : Fin L) : ℤ :=
   ((offset ((finRotate L).symm i)).val : ℤ) - (offset (finRotate L i)).val
 
 /-- The rows of the bijection are the disjoint cycles of a common length. -/
-private def rowWeight {p L : ℕ} (offset : Fin p × Fin L ≃ Fin (p * L)) (v : Fin p × Fin L) : ℤ :=
+def rowWeight {p L : ℕ} (offset : Fin p × Fin L ≃ Fin (p * L)) (v : Fin p × Fin L) : ℤ :=
   cycleWeight (fun i => offset (v.1, i)) v.2
 
 private theorem cycleWeight_sum {L m : ℕ} (offset : Fin L → Fin m) :
@@ -496,7 +496,7 @@ private theorem cycleWeight_nonzero {L m : ℕ} {offset : Fin L → Fin m}
 
 /-- An offset bijection for equally long directed cycles, with the unshifted
 attachment conditions taken at base order `n`. -/
-private def IsCycleOrnament (n p L : ℕ) : Prop :=
+def IsCycleOrnament (n p L : ℕ) : Prop :=
   3 ≤ L ∧ ∃ offset : Fin p × Fin L ≃ Fin (p * L),
     ThreeAttachments n offset (rowWeight offset)
 
@@ -566,7 +566,7 @@ private def twoOffset : Fin 2 × Fin 6 ≃ Fin (2 * 6) where
   left_inv := by decide
   right_inv := by decide
 
-private def threeOffset : Fin 3 × Fin 4 ≃ Fin (3 * 4) where
+def threeOffset : Fin 3 × Fin 4 ≃ Fin (3 * 4) where
   toFun v := (![![0, 2, 1, 3], ![4, 9, 6, 11], ![7, 5, 10, 8]] :
     Fin 3 → Fin 4 → Fin 12) v.1 v.2
   invFun := ![(0, 0), (0, 2), (0, 1), (0, 3), (1, 0), (2, 1),
@@ -793,7 +793,7 @@ def threeNodeLengths (p : ℕ) : Set ℕ :=
       Std.Asymm G.Adj ∧ IsDDMLabeling G g ∧
         WeightedSum.UnshiftedAttachment 3 G g (WeightedSum.cycles p L) h }
 
-private theorem mem_threeNodeLengths_iff {p L : ℕ} :
+theorem mem_threeNodeLengths_iff {p L : ℕ} :
     L ∈ threeNodeLengths p ↔ ∃ n, IsCycleOrnament n p L := by
   constructor
   · rintro ⟨hL, V, _, G, g, h, hG, hg, ha⟩
