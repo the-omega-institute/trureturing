@@ -4,9 +4,9 @@
 
 Two integrations by parts justify complex differentiation of the cosine series. At k=1 and w=1 the last addend in (5.8) makes the printed right side exceed the left side by π/2.
 
-**Definition 1.1 (Improper cosine integral).**
+**Definition 1.1 (Totalized cosine integral).**
 
-$$\forall n: \mathbb{N}, \forall f: \mathbb{R} \to \mathbb{C}, \operatorname{J}\left(n, f\right) = \lim_{T\to+\infty} \int_{0}^{T}f(t)\operatorname{cos}\left(2\pi(n + 1)t\right) dt$$
+$$\forall n: \mathbb{N}, \forall f: \mathbb{R} \to \mathbb{C}, \operatorname{J}\left(n, f\right) = \operatorname{limUnder}(\operatorname{atTop}, (T\mapsto\int_{0}^{T}f(t)\operatorname{cos}\left(2\pi(n + 1)t\right) dt))$$
 
 *Formalization.* `D5/S3/Analytic/Fourier/ChorgeCosineRefutation.cosineIntegral` (`✓ std3`).
 
@@ -16,11 +16,11 @@ $$\forall n: \mathbb{N}, \forall f: \mathbb{R} \to \mathbb{C}, \operatorname{J}\
 
 *Commentary.*
 
-The Lean index n starts at zero and corresponds to m=n+1 in the paper.
+Lean’s total limUnder selects the limit of the truncated integrals along atTop when it exists and a default complex value otherwise. The Lean index n starts at zero and corresponds to m=n+1 in the paper.
 
-**Definition 1.2 (Cosine series).**
+**Definition 1.2 (Totalized cosine series).**
 
-$$\forall f: \mathbb{R} \to \mathbb{C}, \operatorname{S}\left(f\right) = \sum_{n = 0}^{\infty}\operatorname{J}\left(n, f\right)$$
+$$\forall f: \mathbb{R} \to \mathbb{C}, \operatorname{S}\left(f\right) = \operatorname{tsum}((n\mapsto\operatorname{J}\left(n, f\right)))$$
 
 *Formalization.* `D5/S3/Analytic/Fourier/ChorgeCosineRefutation.cosineSeries` (`✓ std3`).
 
@@ -30,7 +30,7 @@ $$\forall f: \mathbb{R} \to \mathbb{C}, \operatorname{S}\left(f\right) = \sum_{n
 
 *Commentary.*
 
-The series sums the separately evaluated improper integrals.
+Lean’s total tsum gives the unconditional sum of these integral values when the sequence is summable and zero otherwise.
 
 **Definition 1.3 (Principal power kernels).**
 
@@ -76,7 +76,7 @@ The exponent k−2 is an integer, including at k=0 and k=1.
 
 **Definition 1.6 (Printed derivative limit).**
 
-$$\forall k: \mathbb{N}, \forall w: \mathbb{C}, \operatorname{B}\left(k, w\right) = \lim_{z\to0} \frac{d^{k}}{dz^{k}}\operatorname{S}\left((t\mapsto\operatorname{P}\left(w, z, t\right))\right)$$
+$$\forall k: \mathbb{N}, \forall w: \mathbb{C}, \operatorname{B}\left(k, w\right) = \operatorname{limUnder}(\mathcal{N}[\neq](0), (z\mapsto\frac{d^{k}}{dz^{k}}\operatorname{S}\left((t\mapsto\operatorname{P}\left(w, z, t\right))\right)))$$
 
 *Formalization.* `D5/S3/Analytic/Fourier/ChorgeCosineRefutation.printedLeft` (`✓ std3`).
 
@@ -86,7 +86,7 @@ $$\forall k: \mathbb{N}, \forall w: \mathbb{C}, \operatorname{B}\left(k, w\right
 
 *Commentary.*
 
-The derivative is taken over ℂ before the limit through the punctured neighborhood of zero.
+Lean takes the iterated complex derivative first and applies the total limUnder along the punctured neighborhood filter of zero. The corrected theorem proves that this derivative has a limit on its stated domain.
 
 **Definition 1.7 (Printed right-hand side).**
 
@@ -114,7 +114,13 @@ $$claim = (\forall k: \mathbb{N}, \forall w: \mathbb{R}, 0 < w \implies \operato
 
 *Commentary.*
 
-The printed claim quantifies over all natural orders and all positive real parameters.
+On p. 18, Corollary 5.3 states “For $k\in\mathbb{N}\cup\{0\}$ and $w>0$,” followed by equation (5.8).
+
+$$
+\lim_{z\to0} \frac{d^{k}}{dz^{k}}(\sum_{m = 1}^{\infty}\int_{0}^{\infty}(\frac{1}{(v-iw)^{2z + 1}} + \frac{1}{(v + iw)^{2z + 1}})\operatorname{cos}\left(2\pi mv\right) dv) = (-2)^{k}\sum_{m = 1}^{\infty}\int_{0}^{\infty}(\frac{\operatorname{log}\left(v-iw\right)^{k}}{v-iw} + \frac{\operatorname{log}\left(v + iw\right)^{k}}{v + iw})\operatorname{cos}\left(2\pi mv\right) dv + \frac{(-2)^{k-2}}{iw}\{\operatorname{log}\left(-iw\right)^{k}-\operatorname{log}\left(iw\right)^{k}\}
+$$
+
+Lean uses natural orders including zero, embeds the positive real w in ℂ, and reindexes the sum by m=n+1. B and C are the two sides of the equation, encoded using the total operations above.
 
 **Theorem 1.9 (Corrected identity on the right half-plane).**
 
