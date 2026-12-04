@@ -4,7 +4,7 @@
 
 Which two common phases best reveal departures from a circular three-node design?
 
-Three unknown points zⱼ on the complex unit circle have positive weights wⱼ of sum one. Their first two moments are μ₁=Σwⱼzⱼ and μ₂=Σwⱼzⱼ². Measure the mean rank-one real projector along the unit vectors (k,Re zⱼ,Im zⱼ)/√(1+k²), repeat after a common rotation θ, and call the squared Frobenius distance between the two matrices D. A squared Frobenius distance counts both copies of each off-diagonal entry. Set x=k², c=cos θ and E=4|μ₁|²+2|μ₂|².
+Three points zⱼ on the complex unit circle have real weights wⱼ of sum one. Signed weights form a normalized linear combination of the three projectors. Ordinary exposures use nonnegative weights. Their first two moments are μ₁=Σwⱼzⱼ and μ₂=Σwⱼzⱼ². Measure the mean rank-one real projector along the unit vectors (k,Re zⱼ,Im zⱼ)/√(1+k²), repeat after a common rotation θ, and call the squared Frobenius distance between the two matrices D. A squared Frobenius distance counts both copies of each off-diagonal entry. Set x=k², c=cos θ and E=4|μ₁|²+2|μ₂|².
 
 **Theorem 1.1 (The minimum observable fraction of the two-harmonic defect).**
 
@@ -16,12 +16,25 @@ $$optimalLaw(k,g,reading)$$
 
 *Commentary.*
 
-A number b satisfies bE≤D for every positive three-node design with distinct locations if and only if b≤(1−c)min(x,1+c)/(1+x)². The largest universally retained fraction is 1/3. It occurs exactly at x=1/2 and c=−1/2, for example at k=1/√2 and θ=2π/3. At those settings every normalized nonnegative three-node design satisfies 3D=E. Its two measured matrices agree exactly when the weights are all one third and all distinct pairs of indices have inner product −1/2.
+A number b satisfies bE≤D for every signed mass-one triple with arbitrary node repetitions if and only if b≤(1−c)min(x,1+c)/(1+x)². The largest universally retained fraction is 1/3. It occurs exactly at x=1/2 and c=−1/2, for example at k=1/√2 and θ=2π/3. The same optimal bound holds when one restricts to strictly positive weights and distinct nodes. At those settings every signed mass-one triple satisfies 3D=E. For nonnegative normalized weights, its two measured matrices agree exactly when the weights are all one third and all distinct pairs of indices have inner product −1/2.
 
 The axial–tangent matrix entries transform in the first harmonic. The traceless tangent block transforms in the second. Their squared contributions to D have respective numerators 4x(1−c)|μ₁|² and 2(1−c²)|μ₂|² with common denominator (1+x)². The two possible limiting fractions are both attained by distinct positive designs. For the first mode use the nodes 1 and 3/5±4i/5 with weights 7/32,25/64,25/64. For the second use 1 and −3/5±4i/5 with weights 3/8,5/16,5/16.
 
 The identity for E splits it into the sum of (3wⱼ−1)² and twice the sum of wᵢwⱼ(1+2 Re(conj(zᵢ)zⱼ))² over distinct unordered pairs. This gives the zero classification, including possible zero weights or repeated input nodes. The least-visible fraction compares the full mean matrices at two observation phases. An experiment with only one chosen quadratic form need not retain it.
 
+**Theorem 1.2 (The six entries of a mean projector from the first two circular moments).**
+
+$$P = H$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/OptimalTwoPhaseGain.coords` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let μ₁ and μ₂ be the first two moments of three circular nodes with real weights of total mass one. At common unit phase g, put U+iV=gμ₁, X+iY=g²μ₂ and d=1+k². The mean projector P has its six upper-triangular entries in axial-first order. They equal H=(k²/d,kU/d,kV/d,(1+X)/(2d),Y/(2d),(1−X)/(2d)). Applying any prescribed real symmetric quadratic to P gives its mean reading on the normalized rays.
+
 ## References
 
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/OptimalTwoPhaseGain.coords`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/OptimalTwoPhaseGain.optimal_two_phase_gain`
