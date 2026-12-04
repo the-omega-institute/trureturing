@@ -93,6 +93,8 @@ help:
 
 ifneq ($(current_admission),)
 ifeq ($(wildcard Meta/tools-release.json),)
+test gate: resolve_program_workspace = program_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/local-gate exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
+test gate: bind_program_workspace = TRURETURING_PROGRAM_WORKSPACE="$$program_workspace"
 ifneq ($(wildcard Meta/scoped-report-workspace/mise.toml),)
 gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
 gate: bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
@@ -104,7 +106,7 @@ endif
 gate: resolve_delta_projects = runtime=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C "$(CURDIR)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime); $(resolve_report_workspace) $(resolve_scribe_content)
 gate: source_admission = TRURETURING_SOURCE_ADMISSION="$$admission" TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$${runtime%/*}/engineering-project-files.txt" $(bind_report_workspace) $(bind_scribe_content)
 endif
-test gate: admission_runner = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-admission exec http:trureturing-admission -- /bin/sh -ec 'admission=$$(mise -q which trureturing-admission --tool http:trureturing-admission); cd "$$1"; shift; scribe=$$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- sh -c "command -v trureturing-scribe"); $(resolve_delta_projects) exec env $(source_admission) TRURETURING_ADMISSION="$$admission" TRURETURING_SCRIBE_PROJECTION="$$scribe" "$$@"' sh "$(CURDIR)" env
+test gate: admission_runner = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-admission exec http:trureturing-admission -- /bin/sh -ec 'admission=$$(mise -q which trureturing-admission --tool http:trureturing-admission); cd "$$1"; shift; scribe=$$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- sh -c "command -v trureturing-scribe"); $(resolve_delta_projects) $(resolve_program_workspace) exec env $(bind_program_workspace) $(source_admission) TRURETURING_ADMISSION="$$admission" TRURETURING_SCRIBE_PROJECTION="$$scribe" "$$@"' sh "$(CURDIR)" env
 endif
 test:
 ifeq ($(standalone_test),)
