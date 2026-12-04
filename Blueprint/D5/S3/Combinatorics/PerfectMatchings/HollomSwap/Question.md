@@ -12,6 +12,10 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/HollomSwap/Question.result
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PerfectMatchings/HollomSwap/Question.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hollom-2025-strict-swap-maxima` (proved) by `D5/S3/Combinatorics/PerfectMatchings/HollomSwap/Question.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hollom-2025-strict-swap-maxima","declaration_gid":"D5/S3/Combinatorics/PerfectMatchings/HollomSwap/Question.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Lawrence Hollom (2025). *A Uniform Bound on Almost Colour-Balanced Perfect Matchings in Colour-Balanced Complete Graphs*. DOI: [10.37236/13491](https://doi.org/10.37236/13491). URL: <https://arxiv.org/abs/2410.07993v1>.

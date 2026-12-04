@@ -19,6 +19,9 @@ internal sealed class HollomSwapQuestionDocument : IScribeDocumentDefinition
                     Paragraph(Text("For the same colouring and target as M there is a perfect matching N of minimum score among all perfect matchings. The score of M minus the score of N lies between zero and two, inclusive.")),
                     Paragraph(Text("With the additional hypothesis that each colour occurs on n(2kn − 1) host edges, every strict perfect matching has score at most zero when k is at most three and at most two otherwise. For each positive k, a balanced colouring and a strict perfect matching on Fin m times Bool with m equal to kn attain this bound at some positive n. The four-colour witness uses n equal to two. The other balanced witnesses use n equal to one.")),
                     Paragraph(Text("For every k at least five, a single balanced k-colouring on Fin k times Bool at target one has a strict perfect matching of score two and a perfect matching of score zero. Zero is the global minimum, so the gap of two is attained in every such palette."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hollom-2025-strict-swap-maxima"),
+                    ResolutionKind.Proved))),
         []));
 }
