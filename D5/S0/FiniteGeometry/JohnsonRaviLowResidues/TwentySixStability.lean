@@ -10,16 +10,12 @@ import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixMixedRows
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixMixedCertificate
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFiveStability
 import Mathlib.Data.Fin.Tuple.Sort
-import Batteries.Tactic.OpenPrivate
 
 open Finset
 open BitVec
 open D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum
 open D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.Residue25
 open D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.TwentyFourToTwentySeven.FiberOccupancy
-open private Residue25.slice coordinateDownset_slice axisLoss_eq_sum_slice_axisLoss rankOne_axisLoss
-  slice_antitone axisLoss_eq_slice_spread basisLoss_eq_axis_add_slice_losses
-  card_eq_sum_slices slice_card_le lossTotals_eq_fourSum from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFiveSlices
 
 namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.Distance26Mixed
 
@@ -329,7 +325,6 @@ namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.Residue25
 open LowResidues
 
 open TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupancy
-open private normalize_mixed_product orbitProduct_losses orbitProduct_mixed_of_majority_change from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFiveStability
 
 /-- Five coordinate losses at most 25 force all three rank-four sections to
 have the same majority status. -/

@@ -7,7 +7,6 @@
    digest: Kernel checks for wrapped rows at caps 14 through 19. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
-import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -18,7 +17,6 @@ open Finset Module TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupanc
 open CappedAxes WrappedFibers
 open scoped BigOperators Classical
 
-open private massFloors massFloor floorRow fastPartitions factoredCheck tailCheck from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 set_option maxRecDepth 65536
 set_option maxHeartbeats 0
@@ -37,7 +35,6 @@ open Finset Module TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupanc
 open CappedAxes WrappedFibers
 open scoped BigOperators Classical
 
-open private massFloors massFloor floorRow fastPartitions factoredCheck tailCheck from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 set_option maxRecDepth 65536
 set_option maxHeartbeats 0
@@ -56,7 +53,6 @@ open Finset Module TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupanc
 open CappedAxes WrappedFibers
 open scoped BigOperators Classical
 
-open private massFloors massFloor floorRow fastPartitions factoredCheck tailCheck from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 set_option maxRecDepth 65536
 set_option maxHeartbeats 0
@@ -75,7 +71,6 @@ open Finset Module TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupanc
 open CappedAxes WrappedFibers
 open scoped BigOperators Classical
 
-open private massFloors massFloor floorRow fastPartitions factoredCheck tailCheck from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 set_option maxRecDepth 65536
 set_option maxHeartbeats 0
@@ -97,7 +92,6 @@ open Finset Module TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupanc
 open CappedAxes WrappedFibers
 open scoped BigOperators Classical
 
-open private massFloors massFloor floorRow fastPartitions factoredCheck tailCheck from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 set_option maxRecDepth 65536
 set_option maxHeartbeats 0
@@ -122,7 +116,6 @@ open Finset Module TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupanc
 open CappedAxes WrappedFibers
 open scoped BigOperators Classical
 
-open private massFloors massFloor floorRow fastPartitions factoredCheck tailCheck from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 set_option maxRecDepth 65536
 set_option maxHeartbeats 0

@@ -7,12 +7,10 @@
    digest: Head decomposition for cap twenty-five at mass zero. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
-import Batteries.Tactic.OpenPrivate
 
 namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.Distance26Wrapped
 
 open CappedAxes WrappedFibers
-open private massFloor fastPartitions factoredCheck wrappedRow from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 /-- The branch of the original partition generator with leading part `i+1`. -/
 def massZeroPartitions (i : Nat) : List (List Nat) :=
@@ -49,7 +47,6 @@ end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.Distance26Wrap
 
 namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.Distance26Wrapped
 
-open private fastPartitions from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 /-- Lower charge for mass up to 55 when all parts are at most 15. -/
 private def smallPartFloor (m : Nat) : Nat :=

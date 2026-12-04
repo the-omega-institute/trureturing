@@ -7,7 +7,6 @@
    digest: Costed wrapped partitions, affine bounds, and factored row checks at distance twenty-six. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFiveWrappedCertificate
-import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -20,9 +19,9 @@ open scoped BigOperators Classical
 
 -- The weak wrapped charge uses the canonical rank-four profile at cap 25.
 open Distance25.Wrapped (totalPairs crossPairs outsidePerShift)
-open private occupancySquares horizontalBaseline foldl_min_le horizontalBaseline_le_squares
-  occupancySquares_le_sum_sq lineSlope lineOffset baseline_le_line transpose_outside
-  from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFiveWrappedCertificate
+open Distance25.Wrapped (occupancySquares horizontalBaseline foldl_min_le
+  horizontalBaseline_le_squares occupancySquares_le_sum_sq lineSlope lineOffset
+  baseline_le_line transpose_outside)
 
 def capCost26 (c z : ℕ) : ℕ :=
   if c = 25 then profileFour z else Distance25.Wrapped.capCost25 c z
@@ -40,7 +39,7 @@ private theorem occupancy_le_cost {c z : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 25) 
   dsimp only at h
   rwa [show 14 + (c - 14) = c by omega] at h
 
-private theorem partition_mass_le_cost {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 25) (xs : List ℕ)
+theorem partition_mass_le_cost {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 25) (xs : List ℕ)
     (hx : ∀ z ∈ xs, z ≤ 40) : xs.sum ≤ partitionCost c xs := by
   induction xs with
   | nil => simp [partitionCost]
@@ -50,7 +49,7 @@ private theorem partition_mass_le_cost {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 2
 
 private abbrev partitions (c : ℕ) := WrappedPartitions.partitions (capCost26 c)
 
-private def wrappedCasesAtMass (c y : ℕ) : List (List ℕ × List ℕ) :=
+def wrappedCasesAtMass (c y : ℕ) : List (List ℕ × List ℕ) :=
     (partitions c y y (4*c-55-y) 40).flatMap fun b =>
       if topSpread b ≤ 25 then
         ((partitions c (55+y) (55+y) (4*c-partitionCost c b) 40).filter
@@ -59,7 +58,7 @@ private def wrappedCasesAtMass (c y : ℕ) : List (List ℕ × List ℕ) :=
 
 /-- Candidate pairs at a fixed cap. The outside shift forces the sum of the
 two largest-minus-third-largest spreads to be at most 24. -/
-private def wrappedCases (c : ℕ) : List (List ℕ × List ℕ) :=
+def wrappedCases (c : ℕ) : List (List ℕ × List ℕ) :=
   (List.range ((4*c - 55)/2 + 1)).flatMap (wrappedCasesAtMass c)
 
 /-- On the checked cap range, the generator covers every eligible pair. -/
@@ -117,7 +116,7 @@ private theorem horizontalCap_le_baseline (h c : ℕ) (a b : List ℕ) :
     horizontalCap h c a b ≤ horizontalBaseline h (a ++ b) :=
   foldl_min_le _ _
 
-private theorem horizontalCap_add_crossPairs_le_totalPairs (h c : ℕ) (a b : List ℕ) :
+theorem horizontalCap_add_crossPairs_le_totalPairs (h c : ℕ) (a b : List ℕ) :
     horizontalCap h c a b + crossPairs a b ≤ totalPairs a b := by
   have hs : occupancySquares (a ++ b) ≤ totalPairs a b := by
     simpa only [occupancySquares, totalPairs, List.map_append, List.sum_append]
@@ -139,7 +138,7 @@ private def breakpointCheck (c : ℕ) (a b : List ℕ) (h k : ℕ) : Bool :=
     decide (horizontalBaseline h (a ++ b) + outside ≤ target) ||
     decide (horizontalCap h c a b + outside ≤ target)
 
-private theorem breakpointCheck_sound {c h k : ℕ} {a b : List ℕ}
+theorem breakpointCheck_sound {c h k : ℕ} {a b : List ℕ}
     (hx : breakpointCheck c a b h k = true) :
     horizontalCap h c a b + min (k * outsidePerShift c a b) (crossPairs a b) ≤
       scoreTarget a b h k := by
@@ -163,7 +162,7 @@ private def affineCheck (c : ℕ) (a b : List ℕ) : Bool :=
       decide (u*(t*l + lineOffset xs (t-1)) + (u-d)*q ≤ u*(d*t+676)) &&
       decide (u*(t*r + lineOffset xs t) + (u-d)*q ≤ u*(d*t+676))
 
-private theorem affineCheck_sound {c h k : ℕ} {a b : List ℕ}
+theorem affineCheck_sound {c h k : ℕ} {a b : List ℕ}
     (hu : 0 < outsidePerShift c a b)
     (hdu : a.sum+b.sum-26 ≤ outsidePerShift c a b) (hh : 1 ≤ h)
     (hcheck : affineCheck c a b = true) :
@@ -212,7 +211,7 @@ private theorem affineCheck_sound {c h k : ℕ} {a b : List ℕ}
     rw [Nat.mul_comm r j] at hj'
     omega
 
-private def wrappedRow (c : ℕ) (ab : List ℕ × List ℕ) : Bool :=
+def wrappedRow (c : ℕ) (ab : List ℕ × List ℕ) : Bool :=
   let (a, b) := ab
   let u := outsidePerShift c a b
   let q := crossPairs a b
@@ -240,9 +239,9 @@ private def massFloors : Array (Array ℕ) :=
     #[0, 4, 7, 9, 12, 14, 15, 17, 18, 18, 21, 23, 24, 26, 27, 27, 28, 28, 27, 29, 30, 30, 31, 31, 30, 30, 29, 27, 30, 32, 33, 35, 36, 36, 37, 37, 36, 38, 39, 39, 40, 44, 47, 49, 52, 54, 55, 57, 57, 58, 58, 57, 57, 56, 54, 57, 59, 60, 62, 63, 63, 64, 64, 63, 65, 66, 66, 67, 70, 72, 73, 73, 72, 74, 75, 75, 76, 78],
     #[0, 4, 7, 9, 12, 14, 15, 17, 18, 18, 21, 23, 24, 26, 27, 27, 28, 28, 27, 29, 30, 30, 31, 31, 30, 30, 29, 27, 30, 32, 33, 35, 36, 36, 37, 37, 36, 38, 39, 39, 40, 44, 47, 49, 52, 54, 55, 57, 57, 58, 58, 57, 57, 56, 54, 57, 59, 60, 62, 63, 63, 64, 64, 63, 65, 66, 66, 67, 70, 72, 73, 73, 72, 74, 75, 75, 76, 78]
   ]
-private def massFloor (c m : ℕ) : ℕ := (massFloors.getD (c - 14) #[]).getD m 0
+def massFloor (c m : ℕ) : ℕ := (massFloors.getD (c - 14) #[]).getD m 0
 
-private def floorRow (c : ℕ) : Bool :=
+def floorRow (c : ℕ) : Bool :=
   decide (massFloor c 0 = 0) &&
   (List.range 78).all fun m =>
     (List.range (min m 40)).all fun i =>
@@ -251,7 +250,7 @@ private def floorRow (c : ℕ) : Bool :=
 
 /-- Enumerate one side only within the budget left by the other side's floor.
 The floor test at each recursive step also prunes infeasible tails. -/
-private def fastPartitions (c : ℕ) : ℕ → ℕ → ℕ → ℕ → List (List ℕ)
+def fastPartitions (c : ℕ) : ℕ → ℕ → ℕ → ℕ → List (List ℕ)
   | 0, mass, _, _ => if mass = 0 then [[]] else []
   | fuel + 1, mass, budget, top =>
     if mass = 0 then [[]]
@@ -264,7 +263,7 @@ private def fastPartitions (c : ℕ) : ℕ → ℕ → ℕ → ℕ → List (Lis
 
 /-- Check each partition list against a common budget once, then join on
 the two exact charges and spreads. -/
-private def factoredCheck (c y : ℕ) : Bool :=
+def factoredCheck (c y : ℕ) : Bool :=
   let x := 55 + y
   if massFloor c x + massFloor c y > 4 * c then true
   else
@@ -279,7 +278,7 @@ private def factoredCheck (c y : ℕ) : Bool :=
         else true
 
 /-- Every mass in the tail has combined lower charge above the budget. -/
-private def tailCheck (c first : ℕ) : Bool :=
+def tailCheck (c first : ℕ) : Bool :=
   (List.range' first ((4 * c - 55) / 2 + 1 - first)).all fun y =>
     decide (4 * c < massFloor c (55 + y) + massFloor c y)
 

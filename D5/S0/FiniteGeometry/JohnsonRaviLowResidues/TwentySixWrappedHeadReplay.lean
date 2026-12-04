@@ -7,7 +7,6 @@
    digest: Head-range decomposition and small-head exclusion for wrapped rows. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
-import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -15,7 +14,6 @@ set_option relaxedAutoImplicit false
 namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.Distance26Wrapped
 
 open CappedAxes WrappedFibers
-open private massFloor fastPartitions factoredCheck wrappedRow from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 /-- One branch of the original partition generator. Index `i` selects part `i+1`. -/
 def headPartitions (c fuel mass budget i : Nat) : List (List Nat) :=
@@ -71,7 +69,6 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.Distance26Wrapped
 
-open private massFloor fastPartitions from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 /-- Lower charges for mass up to 58 with all parts at most 15. -/
 private def smallPartFloor (m : Nat) : Nat :=

@@ -7,7 +7,6 @@
    digest: Factored wrapped row at cap 25, mass 2. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedHeadReplay
-import Batteries.Tactic.OpenPrivate
 
 namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.Distance26Wrapped
 
@@ -77,7 +76,6 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.Distance26Wrapped
 
-open private factoredCheck from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 private def intervals_25_2 : List (Nat × Nat) := [(0, 15), (15, 9), (24, 1), (25, 1), (26, 1), (27, 2), (29, 4), (33, 7)]
 

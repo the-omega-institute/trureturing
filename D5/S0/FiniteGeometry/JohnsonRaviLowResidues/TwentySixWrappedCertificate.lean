@@ -20,7 +20,6 @@ import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedRows25Part1
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedRows25Mass2
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedRows25Mass3
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedRows25Part3
-import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -32,11 +31,6 @@ open CappedAxes WrappedFibers
 open Distance25.Wrapped (totalPairs crossPairs outsidePerShift)
 open scoped BigOperators Classical
 
-open private massFloors massFloor floorRow fastPartitions factoredCheck tailCheck from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
-open private partition_mass_le_cost wrappedCasesAtMass
-  wrappedCases wrappedRow affineCheck affineCheck_sound breakpointCheck breakpointCheck_sound
-  horizontalCap_add_crossPairs_le_totalPairs scoreTarget
-  from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentySixWrappedCore
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 0 in
