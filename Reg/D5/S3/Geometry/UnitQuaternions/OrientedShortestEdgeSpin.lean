@@ -27,16 +27,8 @@ private theorem first_ne_zero : first ≠ 0 := by
   have value := congrFun h 0
   norm_num [first] at value
 
-private theorem second_ne_zero : second ≠ 0 := by
-  intro h
-  have value := congrFun h 1
-  norm_num [second] at value
-
 private theorem first_dot_first : first ⬝ᵥ first = 1 := by
   norm_num [first, vec3_dotProduct]
-
-private theorem first_dot_second : first ⬝ᵥ second = 0 := by
-  norm_num [first, second, vec3_dotProduct]
 
 private theorem direction_first : direction first = first := by
   simp [direction, rayNorm, first_dot_first]
@@ -185,10 +177,6 @@ private theorem firstBoundary_ne_zero : boundary first first first ≠ 0 := by
   obtain ⟨k, hk, h⟩ := boundary_eq_pos_smul_shortestBoundary
     first_ne_zero first_ne_zero first_ne_zero first_dot_nonneg first_dot_nonneg first_dot_nonneg
   exact h.symm ▸ smul_ne_zero hk.ne' shortestFirstBoundary_ne_zero
-
-private theorem projectiveTop {q : ℍ[ℝ]} (hq : q ≠ 0) :
-    HasProjectiveCoefficients (⊤ : IntermediateField ℚ ℝ) q :=
-  ⟨hq, 1, one_ne_zero, by simp⟩
 
 private abbrev boundarySignature :=
   signature Unit (fun _ => Triple) (fun _ => Triple → Triple → ℍ[ℝ])
