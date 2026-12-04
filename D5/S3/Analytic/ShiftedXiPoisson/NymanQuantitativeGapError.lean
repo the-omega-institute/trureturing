@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/NymanQuantitativeGapError
    mirror-E: none(waiver:noncomputational-analytic-estimate)
-   anchors: [mathlib/module/Mathlib.MeasureTheory.Integral.IntegralEqImproper]
+   anchors: [mathlib/module/Mathlib.Data.Nat.Choose.Sum]
    utility: none
    digest: Separate the linear and quadratic finite-gap compensation errors. -/
 
