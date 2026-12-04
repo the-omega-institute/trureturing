@@ -16,24 +16,17 @@ import Mathlib.Tactic
 noncomputable section
 open scoped BigOperators
 namespace D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity
-open D5.S3.Geometry.UnitQuaternions.BilateralPuncturedParity (Route antisym pageMass)
+open D5.S3.Geometry.UnitQuaternions.BilateralPuncturedParity (Route antisym pageMass toggle toggleInv)
 
 
 namespace CubePath
 
 abbrev Route (m : ℕ) := Finset (Fin m)
 
-def tau {m : ℕ} (i : Fin m) (s : Route m) : Route m :=
-  if i ∈ s then s.erase i else insert i s
-
-private theorem tau_involutive {m : ℕ} (i : Fin m) : Function.Involutive (tau i) := by
-  intro s
-  by_cases h : i ∈ s <;> simp [tau, h]
-
 /-- Toggle the coordinates in the given order. -/
 def follow {m : ℕ} : List (Fin m) → Route m → Route m
   | [], s => s
-  | i :: l, s => follow l (tau i s)
+  | i :: l, s => follow l (toggle i s)
 
 private theorem mem_follow {m : ℕ} (l : List (Fin m)) (h : l.Nodup) (s : Route m) (j : Fin m) :
     j ∈ follow l s ↔ (j ∈ s ↔ j ∉ l) := by
@@ -43,21 +36,21 @@ private theorem mem_follow {m : ℕ} (l : List (Fin m)) (h : l.Nodup) (s : Route
     obtain ⟨hi, hl⟩ := List.nodup_cons.mp h
     by_cases hji : j = i
     · subst j
-      by_cases hs : i ∈ s <;> simp [follow, ih hl, tau, hi, hs]
-    · by_cases hs : i ∈ s <;> simp [follow, ih hl, tau, hji, hs]
+      by_cases hs : i ∈ s <;> simp [follow, ih hl, toggle, hi, hs]
+    · by_cases hs : i ∈ s <;> simp [follow, ih hl, toggle, hji, hs]
 
 /-- Summed variation along a path with no repeated coordinate. -/
 private theorem path_inequality {m : ℕ} (f : Route m → ℝ) (l : List (Fin m)) (h : l.Nodup) :
     (∑ s : Route m, |f s - f (follow l s)|) ≤
-      ∑ i ∈ l.toFinset, ∑ s : Route m, |f s - f (tau i s)| := by
+      ∑ i ∈ l.toFinset, ∑ s : Route m, |f s - f (toggle i s)| := by
   classical
   induction l with
   | nil => simp [follow]
   | cons i l ih =>
     obtain ⟨hi, hl⟩ := List.nodup_cons.mp h
-    let e : Route m ≃ Route m := ⟨tau i, tau i, tau_involutive i, tau_involutive i⟩
+    let e : Route m ≃ Route m := ⟨toggle i, toggle i, toggleInv i, toggleInv i⟩
     have reindex :
-        (∑ s : Route m, |f (tau i s) - f (follow l (tau i s))|) =
+        (∑ s : Route m, |f (toggle i s) - f (follow l (toggle i s))|) =
           ∑ s : Route m, |f s - f (follow l s)| :=
       e.sum_comp (fun s => |f s - f (follow l s)|)
     have hnot : i ∉ l.toFinset := by simpa using hi
@@ -66,22 +59,22 @@ private theorem path_inequality {m : ℕ} (f : Route m → ℝ) (l : List (Fin m
       simp
     calc
       (∑ s : Route m, |f s - f (follow (i :: l) s)|) ≤
-          ∑ s : Route m, (|f s - f (tau i s)| + |f (tau i s) - f (follow l (tau i s))|) := by
+          ∑ s : Route m, (|f s - f (toggle i s)| + |f (toggle i s) - f (follow l (toggle i s))|) := by
         apply Finset.sum_le_sum
         intro s _
         exact abs_sub_le _ _ _
-      _ = (∑ s : Route m, |f s - f (tau i s)|) +
+      _ = (∑ s : Route m, |f s - f (toggle i s)|) +
           (∑ s : Route m, |f s - f (follow l s)|) := by
         rw [Finset.sum_add_distrib, reindex]
-      _ ≤ (∑ s : Route m, |f s - f (tau i s)|) +
-          ∑ j ∈ l.toFinset, ∑ s : Route m, |f s - f (tau j s)| :=
+      _ ≤ (∑ s : Route m, |f s - f (toggle i s)|) +
+          ∑ j ∈ l.toFinset, ∑ s : Route m, |f s - f (toggle j s)| :=
         add_le_add (le_refl _) (ih hl)
       _ = _ := by rw [hcons, Finset.sum_insert hnot]
 
 /-- Opposite-corner variation is bounded by the sum of coordinate variations. -/
 private theorem opposite_corner_path_inequality {m : ℕ} (f : Route m → ℝ) :
     (∑ s : Route m, |f s - f sᶜ|) ≤
-      ∑ i : Fin m, ∑ s : Route m, |f s - f (tau i s)| := by
+      ∑ i : Fin m, ∑ s : Route m, |f s - f (toggle i s)| := by
   classical
   let l := (Finset.univ : Finset (Fin m)).toList
   have hl : l.Nodup := Finset.nodup_toList _
@@ -100,15 +93,8 @@ namespace Walsh
 
 abbrev Route (m : ℕ) := Finset (Fin m)
 
-def tau {m : ℕ} (i : Fin m) (x : Route m) : Route m :=
-  if i ∈ x then x.erase i else insert i x
-
 def character {m : ℕ} (A x : Route m) : ℝ :=
   (-1 : ℝ) ^ (A ∩ x).card
-
-private theorem tau_involutive {m : ℕ} (i : Fin m) : Function.Involutive (tau i) := by
-  intro x
-  by_cases h : i ∈ x <;> simp [tau, h]
 
 private theorem character_comm {m : ℕ} (A x : Route m) : character A x = character x A := by
   simp [character, Finset.inter_comm]
@@ -119,15 +105,15 @@ private theorem character_sq {m : ℕ} (A x : Route m) : character A x ^ 2 = 1 :
   norm_num
 
 private theorem character_tau {m : ℕ} (A x : Route m) (i : Fin m) :
-    character A (tau i x) = if i ∈ A then -character A x else character A x := by
+    character A (toggle i x) = if i ∈ A then -character A x else character A x := by
   by_cases hA : i ∈ A
-  · have eq : A ∩ tau i x = tau i (A ∩ x) := by
+  · have eq : A ∩ toggle i x = toggle i (A ∩ x) := by
       by_cases hx : i ∈ x
       · ext j
-        simp [tau, hA, hx]
+        simp [toggle, hA, hx]
         tauto
       · ext j
-        simp [tau, hA, hx]
+        simp [toggle, hA, hx]
     rw [ite_eq_left hA]
     unfold character
     rw [eq]
@@ -135,13 +121,13 @@ private theorem character_tau {m : ℕ} (A x : Route m) (i : Fin m) :
     · have hc : ((A ∩ x).erase i).card + 1 = (A ∩ x).card := by
         rw [← Finset.card_insert_of_notMem (by simp : i ∉ (A ∩ x).erase i),
           Finset.insert_erase h]
-      rw [tau, ite_eq_left h, ← hc, pow_succ]
+      rw [toggle, ite_eq_left h, ← hc, pow_succ]
       ring
-    · rw [tau, ite_eq_right h, Finset.card_insert_of_notMem h, pow_succ]
+    · rw [toggle, ite_eq_right h, Finset.card_insert_of_notMem h, pow_succ]
       ring
-  · have eq : A ∩ tau i x = A ∩ x := by
+  · have eq : A ∩ toggle i x = A ∩ x := by
       by_cases hx : i ∈ x <;> ext j <;> by_cases hj : j = i <;>
-        simp_all [tau, Finset.mem_inter]
+        simp_all [toggle, Finset.mem_inter]
     simp [character, hA, eq]
 
 /-- Unnormalized real Walsh characters form an orthogonal system. -/
@@ -157,14 +143,14 @@ private theorem character_orthogonal {m : ℕ} (A B : Route m) :
     obtain ⟨i, hi⟩ : ∃ i : Fin m, ¬ (i ∈ A ↔ i ∈ B) := by
       by_contra! h
       exact hAB (Finset.ext h)
-    let e : Route m ≃ Route m := ⟨tau i, tau i, tau_involutive i, tau_involutive i⟩
+    let e : Route m ≃ Route m := ⟨toggle i, toggle i, toggleInv i, toggleInv i⟩
     have point (x : Route m) :
-        character A (tau i x) * character B (tau i x) =
+        character A (toggle i x) * character B (toggle i x) =
           -(character A x * character B x) := by
       rw [character_tau, character_tau]
       by_cases ha : i ∈ A <;> by_cases hb : i ∈ B <;> simp_all
     have hs := e.sum_comp (fun x => character A x * character B x)
-    change (∑ x : Route m, character A (tau i x) * character B (tau i x)) = _ at hs
+    change (∑ x : Route m, character A (toggle i x) * character B (toggle i x)) = _ at hs
     simp_rw [point, Finset.sum_neg_distrib] at hs
     linarith
 
@@ -239,22 +225,22 @@ private theorem fourier_odd_eq_zero {m : ℕ} (f : Route m → ℝ)
   linarith
 
 private theorem fourier_tau {m : ℕ} (f : Route m → ℝ) (i : Fin m) (A : Route m) :
-    fourier (fun x => f (tau i x)) A =
+    fourier (fun x => f (toggle i x)) A =
       if i ∈ A then -fourier f A else fourier f A := by
-  let e : Route m ≃ Route m := ⟨tau i, tau i, tau_involutive i, tau_involutive i⟩
-  have hs := e.sum_comp (fun x => f (tau i x) * character A x)
-  change (∑ x : Route m, f (tau i (tau i x)) * character A (tau i x)) =
-    fourier (fun x => f (tau i x)) A at hs
-  have inv (x : Route m) : tau i (tau i x) = x := tau_involutive i x
+  let e : Route m ≃ Route m := ⟨toggle i, toggle i, toggleInv i, toggleInv i⟩
+  have hs := e.sum_comp (fun x => f (toggle i x) * character A x)
+  change (∑ x : Route m, f (toggle i (toggle i x)) * character A (toggle i x)) =
+    fourier (fun x => f (toggle i x)) A at hs
+  have inv (x : Route m) : toggle i (toggle i x) = x := toggleInv i x
   simp_rw [inv, character_tau] at hs
   rw [← hs]
   by_cases hi : i ∈ A <;> simp [hi, fourier]
 
 private theorem fourier_difference {m : ℕ} (f : Route m → ℝ) (i : Fin m) (A : Route m) :
-    fourier (fun x => f x - f (tau i x)) A =
+    fourier (fun x => f x - f (toggle i x)) A =
       if i ∈ A then 2 * fourier f A else 0 := by
-  have hd : fourier (fun x => f x - f (tau i x)) A =
-      fourier f A - fourier (fun x => f (tau i x)) A := by
+  have hd : fourier (fun x => f x - f (toggle i x)) A =
+      fourier f A - fourier (fun x => f (toggle i x)) A := by
     simp [fourier, sub_mul, Finset.sum_sub_distrib]
   rw [hd, fourier_tau]
   by_cases hi : i ∈ A
@@ -264,11 +250,11 @@ private theorem fourier_difference {m : ℕ} (f : Route m → ℝ) (i : Fin m) (
 
 /-- Exact spectral formula for the oriented edge energy. -/
 private theorem edge_energy {m : ℕ} (f : Route m → ℝ) :
-    (2 : ℝ) ^ m * (∑ i : Fin m, ∑ x : Route m, (f x - f (tau i x)) ^ 2) =
+    (2 : ℝ) ^ m * (∑ i : Fin m, ∑ x : Route m, (f x - f (toggle i x)) ^ 2) =
       ∑ A : Route m, 4 * (A.card : ℝ) * fourier f A ^ 2 := by
   classical
   calc
-    _ = ∑ i : Fin m, ∑ A : Route m, fourier (fun x => f x - f (tau i x)) A ^ 2 := by
+    _ = ∑ i : Fin m, ∑ A : Route m, fourier (fun x => f x - f (toggle i x)) A ^ 2 := by
       rw [Finset.mul_sum]
       simp_rw [parseval]
     _ = ∑ A : Route m, ∑ i : Fin m,
@@ -295,7 +281,7 @@ is at least eight times the squared counting-measure norm. -/
 private theorem antipodal_spectral_gap {m : ℕ} (f : Route m → ℝ)
     (h : ∀ x, f xᶜ = f x) (hmean : (∑ x : Route m, f x) = 0) :
     8 * (∑ x : Route m, f x ^ 2) ≤
-      ∑ i : Fin m, ∑ x : Route m, (f x - f (tau i x)) ^ 2 := by
+      ∑ i : Fin m, ∑ x : Route m, (f x - f (toggle i x)) ^ 2 := by
   have bound (A : Route m) : 8 * fourier f A ^ 2 ≤
       4 * (A.card : ℝ) * fourier f A ^ 2 := by
     by_cases hc : 2 ≤ A.card
@@ -533,29 +519,28 @@ private theorem l1_median_le_of_level_expansion [Fintype X] [DecidableEq X]
   rw [hvertices, hedges, mul_add]
   exact add_le_add hpos hneg
 
-/-- Expansion on all sets of at most half the vertices gives the L1 inequality
-around any median. -/
+/-- Only strict level sets on the two sides of the median enter the coarea integral. -/
 private theorem l1_median_le [Fintype X] [DecidableEq X] (edges : Multiset (X × X))
     (f : X → ℝ) (c h : ℝ) (hc : IsMedian f c)
-    (hexpand : ∀ S : Finset X, 2 * S.card ≤ Fintype.card X →
-      h * (S.card : ℝ) ≤ (boundaryCard edges S : ℝ)) :
+    (upper : ∀ t, 2*(strictUpper f t).card ≤ Fintype.card X →
+      h*((strictUpper f t).card : ℝ) ≤ (boundaryCard edges (strictUpper f t) : ℝ))
+    (lower : ∀ t, 2*(strictLower f t).card ≤ Fintype.card X →
+      h*((strictLower f t).card : ℝ) ≤ (boundaryCard edges (strictLower f t) : ℝ)) :
     h * (∑ x, |f x - c|) ≤ edgeVariation edges f := by
   apply l1_median_le_of_level_expansion edges f c h
   · intro t ht
-    apply hexpand
-    have hsub : strictUpper f t ⊆ strictUpper f c := fun _ hx =>
+    apply upper
+    have sub : strictUpper f t ⊆ strictUpper f c := fun _ hx =>
       mem_strictUpper.mpr (ht.trans (mem_strictUpper.mp hx))
-    exact (Nat.mul_le_mul_left 2 (Finset.card_le_card hsub)).trans hc.1
+    exact (Nat.mul_le_mul_left 2 (Finset.card_le_card sub)).trans hc.1
   · intro t ht
-    apply hexpand
-    have hsub : strictLower f t ⊆ strictLower f c := fun _ hx =>
+    apply lower
+    have sub : strictLower f t ⊆ strictLower f c := fun _ hx =>
       mem_strictLower.mpr ((mem_strictLower.mp hx).trans ht)
-    exact (Nat.mul_le_mul_left 2 (Finset.card_le_card hsub)).trans hc.2
-
+    exact (Nat.mul_le_mul_left 2 (Finset.card_le_card sub)).trans hc.2
 
 end DiscreteCoarea
 
-def flip {m : ℕ} (i : Fin m) (s : Route m) := if i∈s then s.erase i else insert i s
 def spin {m : ℕ} (s : Route m) : ℝ := (-1:ℝ)^s.card
 def twist {m : ℕ} (w : Route m→ℝ) (s : Route m) := spin s * antisym w s
 
@@ -568,17 +553,14 @@ def deletionTV {m : ℕ} (w : Route m→ℝ) (i : Fin m) : ℝ :=
     |(pageMass w false s + pageMass w false (insert i s))-
       (pageMass w true s + pageMass w true (insert i s))|)/2
 
-private theorem inv {m : ℕ} (i : Fin m) : Function.Involutive (flip i) := by
-  intro s; by_cases h : i∈s <;> simp [flip,h]
-
-private theorem spin_flip {m : ℕ} (i : Fin m) (s : Route m) : spin (flip i s) = -spin s := by
+private theorem spin_flip {m : ℕ} (i : Fin m) (s : Route m) : spin (toggle i s) = -spin s := by
   by_cases h : i∈s
   · have restore := Finset.insert_erase h
     have card : (s.erase i).card+1=s.card := by rw [←Finset.card_insert_of_notMem (show i∉s.erase i by simp),restore]
-    simp only [flip,ite_eq_left h,spin]
+    simp only [toggle,ite_eq_left h,spin]
     rw [←card,pow_succ]
     ring
-  · simp [flip,h,spin,Finset.card_insert_of_notMem h,pow_succ]
+  · simp [toggle,h,spin,Finset.card_insert_of_notMem h,pow_succ]
 
 private theorem abs_spin {m : ℕ} (s : Route m) : |spin s|=1 := by simp [spin,abs_pow]
 
@@ -596,8 +578,8 @@ private theorem antipodal {m : ℕ} (w : Route m→ℝ) (s : Route m) :
   ring
 
 private theorem edge {m : ℕ} (w : Route m→ℝ) (i : Fin m) (s : Route m) :
-    |twist w s-twist w (flip i s)|=|antisym w s+antisym w (flip i s)| := by
-  have e : twist w s-twist w (flip i s)=spin s*(antisym w s+antisym w (flip i s)) := by
+    |twist w s-twist w (toggle i s)|=|antisym w s+antisym w (toggle i s)| := by
+  have e : twist w s-twist w (toggle i s)=spin s*(antisym w s+antisym w (toggle i s)) := by
     unfold twist;rw [spin_flip];ring
   rw [e,abs_mul,abs_spin,one_mul]
 
@@ -619,13 +601,13 @@ private theorem half_sum {m : ℕ} (w : Route m→ℝ) (i : Fin m) :
   ring
 
 private theorem edge_total {m : ℕ} (w : Route m→ℝ) (i : Fin m) :
-    (∑ s, |twist w s-twist w (flip i s)|) = 4*deletionTV w i := by
-  have point (s : Route m) : |twist w s-twist w (flip i s)| =
-      halfEdge w i s+halfEdge w i (flip i s) := by
+    (∑ s, |twist w s-twist w (toggle i s)|) = 4*deletionTV w i := by
+  have point (s : Route m) : |twist w s-twist w (toggle i s)| =
+      halfEdge w i s+halfEdge w i (toggle i s) := by
     rw [edge]
-    by_cases h : i∈s <;> simp [halfEdge,flip,h,add_comm]
-  let perm : Route m ≃ Route m := ⟨flip i,flip i,inv i,inv i⟩
-  have sumperm : (∑ s, halfEdge w i (flip i s))=∑ s, halfEdge w i s := perm.sum_comp _
+    by_cases h : i∈s <;> simp [halfEdge,toggle,h,add_comm]
+  let perm : Route m ≃ Route m := ⟨toggle i,toggle i,toggleInv i,toggleInv i⟩
+  have sumperm : (∑ s, halfEdge w i (toggle i s))=∑ s, halfEdge w i s := perm.sum_comp _
   simp_rw [point,Finset.sum_add_distrib,sumperm,half_sum]
   ring
 
@@ -688,7 +670,7 @@ private theorem median_exists {X : Type} [Fintype X] [Nonempty X] (f : X→ℝ) 
 
 
 private theorem even_bound {m : ℕ} (w : Route m→ℝ) (hm : Even m)
-    (path : ∀ f : Route m→ℝ, (∑ s, |f s-f sᶜ|)≤∑ i : Fin m,∑ s, |f s-f (flip i s)|) :
+    (path : ∀ f : Route m→ℝ, (∑ s, |f s-f sᶜ|)≤∑ i : Fin m,∑ s, |f s-f (toggle i s)|) :
     fullTV w ≤ ∑ i : Fin m, deletionTV w i := by
   have obs := path (twist w)
   have val (s : Route m) : |twist w s-twist w sᶜ|=2*|antisym w s| := by
@@ -710,11 +692,11 @@ private theorem indicator_sum {m : ℕ} (A : Finset (Route m)) :
 
 /-- The directed gradient counts each crossing edge in both directions. -/
 private def cut {m : ℕ} (A : Finset (Route m)) : ℝ :=
-  ∑ i : Fin m, ∑ s, (indicator A s-indicator A (flip i s))^2
+  ∑ i : Fin m, ∑ s, (indicator A s-indicator A (toggle i s))^2
 
 private theorem antipodal_cut {m : ℕ}
     (gap : ∀ f : Route m→ℝ, (∀ s, f sᶜ=f s) → (∑ s, f s)=0 →
-      8*(∑ s, (f s)^2) ≤ ∑ i : Fin m, ∑ s, (f s-f (flip i s))^2)
+      8*(∑ s, (f s)^2) ≤ ∑ i : Fin m, ∑ s, (f s-f (toggle i s))^2)
     (A : Finset (Route m)) (sym : ∀ s, s∈A ↔ sᶜ∈A)
     (small : 2*A.card ≤ Fintype.card (Route m)) : 4*(A.card:ℝ) ≤ cut A := by
   classical
@@ -742,7 +724,7 @@ private theorem antipodal_cut {m : ℕ}
       Finset.card_univ,nsmul_eq_mul]
     change a-2*b*a+N*b^2=a-b*a
     linear_combination b*prod
-  have energy : (∑ i : Fin m,∑ s, (f s-f (flip i s))^2)=cut A := by simp [f,cut]
+  have energy : (∑ i : Fin m,∑ s, (f s-f (toggle i s))^2)=cut A := by simp [f,cut]
   have g := gap f fsym mean
   rw [variance,energy] at g
   have half : b≤1/2 := by unfold b;apply (div_le_iff₀ Npos).2;linarith
@@ -752,14 +734,14 @@ private theorem antipodal_cut {m : ℕ}
 
 
 private def edges (m : ℕ) : Multiset (Route m×Route m) :=
-  (Finset.univ : Finset (Fin m×Route m)).val.map (fun p => (p.2,flip p.1 p.2))
+  (Finset.univ : Finset (Fin m×Route m)).val.map (fun p => (p.2,toggle p.1 p.2))
 
 private theorem edge_variation {m : ℕ} (f : Route m→ℝ) :
-    DiscreteCoarea.edgeVariation (edges m) f = ∑ i : Fin m, ∑ s, |f s-f (flip i s)| := by
+    DiscreteCoarea.edgeVariation (edges m) f = ∑ i : Fin m, ∑ s, |f s-f (toggle i s)| := by
   classical
   unfold DiscreteCoarea.edgeVariation edges
   rw [Multiset.map_map]
-  exact Fintype.sum_prod_type (fun p : Fin m × Route m => |f p.2-f (flip p.1 p.2)|)
+  exact Fintype.sum_prod_type (fun p : Fin m × Route m => |f p.2-f (toggle p.1 p.2)|)
 
 private theorem cross_eq {m : ℕ} (A : Finset (Route m)) :
     ((DiscreteCoarea.boundaryCard (edges m) A : ℕ):ℝ) = cut A := by
@@ -775,36 +757,28 @@ private theorem cross_eq {m : ℕ} (A : Finset (Route m)) :
       all_goals linarith
   change (((edges m).filter crosses).card:ℝ)=cut A
   rw [count,edges,Multiset.map_map,cut]
-  exact Fintype.sum_prod_type (fun p : Fin m × Route m => (indicator A p.2-indicator A (flip p.1 p.2))^2)
+  exact Fintype.sum_prod_type (fun p : Fin m × Route m => (indicator A p.2-indicator A (toggle p.1 p.2))^2)
 
 private theorem centered_odd {m : ℕ} (w : Route m → ℝ) (hm : Odd m)
     (gap : ∀ f : Route m→ℝ, (∀ s, f sᶜ=f s) → (∑ s, f s)=0 →
-      8*(∑ s, (f s)^2) ≤ ∑ i : Fin m, ∑ s, (f s-f (flip i s))^2) :
-    ∃ c : ℝ, (∑ s, |twist w s-c|)/2 ≤ (∑ i : Fin m, deletionTV w i)/2 := by
+      8*(∑ s, (f s)^2) ≤ ∑ i : Fin m, ∑ s, (f s-f (toggle i s))^2) :
+    ∀ c : ℝ, DiscreteCoarea.IsMedian (twist w) c →
+      (∑ s, |twist w s-c|)/2 ≤ (∑ i : Fin m, deletionTV w i)/2 := by
   classical
+  intro c hc
   let f := twist w
   have evenF (s : Route m) : f sᶜ=f s := by simp only [f,antipodal,hm.neg_one_pow,neg_neg,one_mul]
-  obtain ⟨c,left,right⟩ := median_exists f
-  have spread := DiscreteCoarea.l1_median_le_of_level_expansion (edges m) f c 4
-  have up (t : ℝ) (h : c<t) :
-      4*((DiscreteCoarea.strictUpper f t).card:ℝ) ≤ DiscreteCoarea.boundaryCard (edges m) (DiscreteCoarea.strictUpper f t) := by
-    rw [cross_eq]
-    apply antipodal_cut gap _ (fun s => by simp [evenF])
-    apply le_trans (Nat.mul_le_mul_left 2 (Finset.card_le_card ?_)) right
-    intro x hx
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,h.trans (DiscreteCoarea.mem_strictUpper.mp hx)⟩
-  have lo (t : ℝ) (h : t<c) :
-      4*((DiscreteCoarea.strictLower f t).card:ℝ) ≤ DiscreteCoarea.boundaryCard (edges m) (DiscreteCoarea.strictLower f t) := by
-    rw [cross_eq]
-    apply antipodal_cut gap _ (fun s => by simp [evenF])
-    apply le_trans (Nat.mul_le_mul_left 2 (Finset.card_le_card ?_)) left
-    intro x hx
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,(DiscreteCoarea.mem_strictLower.mp hx).trans h⟩
-  have result := spread up lo
+  have result := DiscreteCoarea.l1_median_le (edges m) f c 4 hc
+    (fun t small => by
+      rw [cross_eq]
+      exact antipodal_cut gap _ (fun s => by simp [evenF]) small)
+    (fun t small => by
+      rw [cross_eq]
+      exact antipodal_cut gap _ (fun s => by simp [evenF]) small)
   rw [edge_variation] at result
-  change 4*(∑ s, |twist w s-c|) ≤ ∑ i : Fin m,∑ s, |twist w s-twist w (flip i s)| at result
+  change 4*(∑ s, |twist w s-c|) ≤ ∑ i : Fin m,∑ s, |twist w s-twist w (toggle i s)| at result
   simp_rw [edge_total,←Finset.mul_sum] at result
-  exact ⟨c,by linarith⟩
+  linarith
 
 
 private def ex2 (s : Route 2) : ℝ := if 0∈s then 0 else 1/2
@@ -865,22 +839,27 @@ def measured (e : Experiment) (i : Fin e.length) : ℝ := deletionTV e.masses i
 def noiseLaw (e : Experiment) (obs : Fin e.length→ℝ) : Prop :=
   (∀ i, obs i=deletionTV e.masses i) ∧
   (Even e.length → fullTV e.masses ≤ ∑ i, obs i) ∧
-  (Odd e.length → ∃ c : ℝ, parityError e.masses c ≤ (∑ i, obs i)/2) ∧
+  (Odd e.length →
+    (∃ c : ℝ, DiscreteCoarea.IsMedian (twist e.masses) c) ∧
+    ∀ c : ℝ, DiscreteCoarea.IsMedian (twist e.masses) c →
+      parityError e.masses c ≤ (∑ i, obs i)/2) ∧
   (∃ w : Route 2→ℝ, (∀ s, 0≤w s) ∧ (∑ s,w s)=1 ∧ fullTV w=1 ∧
     (∑ i, deletionTV w i)=1) ∧
   (∃ w : Route 3→ℝ, (∀ s, 0≤w s) ∧ (∑ s,w s)=1 ∧ (∑ i, deletionTV w i)=2 ∧
     ∀ c : ℝ, 1 ≤ parityError w c)
 
-/-- The total variation lost on one-coordinate deletions bounds full page error
-at even lengths and distance to the parity ambiguity at odd lengths.
+/-- The sum of the total variations after individual deletions bounds full page error
+at even lengths and the error at every median of the parity-twisted discrepancy at odd lengths.
 Normalized two- and three-coordinate examples attain the respective universal constants. -/
 theorem noisy_punctured_parity (e : Experiment) : noiseLaw e (measured e) := by
   refine ⟨fun _ => rfl,?_,?_,⟨ex2,ex2_values⟩,?_⟩
   · intro even
     exact even_bound e.masses even CubePath.opposite_corner_path_inequality
   · intro odd
-    obtain ⟨c,h⟩ := centered_odd e.masses odd Walsh.antipodal_spectral_gap
-    exact ⟨c,(centered_error _ _).trans_le h⟩
+    obtain ⟨c, left, right⟩ := median_exists (twist e.masses)
+    refine ⟨⟨c, right, left⟩, ?_⟩
+    intro d hd
+    exact (centered_error _ _).trans_le (centered_odd e.masses odd Walsh.antipodal_spectral_gap d hd)
   · obtain ⟨nn,prob,tv,all⟩ := ex3_values
     exact ⟨ex3,nn,prob,tv,fun c => (all c).trans_eq (centered_error _ _).symm⟩
 

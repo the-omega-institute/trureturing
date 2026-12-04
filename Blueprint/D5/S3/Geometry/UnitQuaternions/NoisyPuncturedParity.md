@@ -16,9 +16,9 @@ $$noiseLaw(e, measured(e))$$
 
 *Commentary.*
 
-At even length, the complete signed total variation is at most the sum of the measured deletion variations. At odd length there exists a real coefficient c for which one half of the L1 distance from D to c times the full parity character is at most one half of that same sum. Normalized examples with two and three exposures show that the universal constants one and one half are sharp.
+At even length, the complete signed total variation is at most the sum of the measured deletion variations. At odd length, multiply D by the full parity character and take a median c of the resulting route values. Such a median exists, and every such c bounds one half of the L1 distance from D to c times the parity character by one half of the same sum. Normalized examples with two and three exposures show that the universal constants one and one half are sharp.
 
-Multiplying D by the parity character turns the deletion measurements into edge gradients. At even length the transformed discrepancy is opposite at antipodal vertices, and an opposite-corner path gives the bound. At odd length it is antipodally invariant. The nonconstant even Walsh modes have cube Laplacian eigenvalue at least four. Applying the spectral bound to characteristic functions and integrating the boundaries of the level sets around a median yields the L1 inequality. The scalar c can be taken to be such a median.
+Multiplying D by the parity character turns the deletion measurements into edge gradients. At even length the transformed discrepancy is opposite at antipodal vertices, and an opposite-corner path gives the bound. At odd length it is antipodally invariant. The nonconstant even Walsh modes have cube Laplacian eigenvalue at least four. Applying the spectral bound to characteristic functions and integrating the boundaries of the level sets around a median yields the L1 inequality. Each strict side of any median contains at most half the routes, including when the middle two values differ and the median ranges over an interval.
 
 ## References
 
