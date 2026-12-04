@@ -511,4 +511,29 @@ theorem scalar_latitude_threshold (m : ℕ) (k : ℝ) (g : Node) : thresholdLaw 
     refine ⟨q,fun w z pos one inj read => ?_⟩
     exact (regular_iff w z pos one).mpr (valid w z pos one inj read)
 
+/-- A detector channel records one of the two real first-harmonic and two real
+second-harmonic coordinates of an anchored three-setting design. -/
+structure QuadratureProbe where
+  weights : Fin 3 → ℝ
+  nodes : Fin 3 → Node
+  coordinate : Fin 4
+
+def quadratureReading (probe : QuadratureProbe) : ℝ :=
+  moments probe.weights probe.nodes probe.coordinate
+
+def quadratureLaw (read : QuadratureProbe → ℝ) : Prop :=
+  ∀ a b c d : ℝ, 0<a → 0<a*c-b^2 →
+    a*d^2-2*b*c*d+c^3 < (1-a-2*c)*(a*c-b^2) →
+    ∃ (w : Fin 3 → ℝ) (z : Fin 3 → Node), z 0=east ∧ Function.Injective z ∧
+      (∀ i,0<w i) ∧ (∑ i,w i)=1 ∧ read ⟨w,z,0⟩=1-2*(a+c) ∧
+      read ⟨w,z,1⟩=2*(b+d) ∧ read ⟨w,z,2⟩=1-8*c ∧ read ⟨w,z,3⟩=4*(d-b)
+
+/-- Two positive stereographic Gaussian atoms and a positive east-point residual
+realize the four prescribed harmonic coordinates. -/
+theorem anchored_circle_quadrature : quadratureLaw quadratureReading := by
+  intro a b c d positive determinant residual
+  obtain ⟨w,z,eastPoint,injective,pos,mass,m1,m2,m3,m4⟩ :=
+    anchored_realization a b c d positive determinant residual
+  exact ⟨w,z,eastPoint,injective,pos,mass,m1,m2,m3,m4⟩
+
 end D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold

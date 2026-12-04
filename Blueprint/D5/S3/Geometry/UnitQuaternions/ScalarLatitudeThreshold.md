@@ -22,7 +22,22 @@ To prove the lower bound one needs an attainable nonzero harmonic vector in the 
 
 The upper bound follows by inverting the planar first- and second-harmonic differences whenever k≠0 and Im g≠0. The mean-projector coordinate formula gives the exact contrast of each quadratic. Regularity then follows from the three-node rigidity of the optimal two-phase measurement.
 
+**Theorem 1.2 (Three strictly positive settings from two strict moment minors).**
+
+$$quadratureLaw(quadratureReading)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/ScalarLatitudeThreshold.anchored_circle_quadrature` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For real a,b,c,d assume a>0, ac−b²>0 and ad²−2bcd+c³<(1−a−2c)(ac−b²). Three distinct unit-circle nodes with strictly positive weights of sum one can realize the first two complex moments having real and imaginary parts (1−2(a+c),2(b+d)) and (1−8c,4(d−b)). The first node is fixed at the east point 1.
+
+The positive two-node real quadrature matches the four stereographic moments. After restoring the circular weights its two points occupy less than total mass one by the last strict inequality. The remaining positive mass goes at 1. The stereographic parametrization keeps the two Gaussian nodes distinct from one another and from the prescribed point.
+
 ## References
 
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/ScalarLatitudeThreshold.anchored_circle_quadrature`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/ScalarLatitudeThreshold.scalar_latitude_threshold`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/OptimalTwoPhaseGain](OptimalTwoPhaseGain.md)
