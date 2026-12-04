@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - retirements-through-cache-shards-files-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'retirements-through-cache-shards-files-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,79 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  retirements-through-cache-shards-files-fixed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'retirements-through-cache-shards-files-fixed' &&
+      github.ref == 'refs/heads/integration-ci-retirements-through-cache-shards-files-fixed-d4bfac7793-paired-diagnostics-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      FILEMAP_REPLAY: '{"base": "315815f5bbed65b03529f8a432d65bd38d648d58", "head": "d4bfac7793f915984956af502d6f4b267a5fd3d9", "rollback": "62315422da120021244ef200d01dc75c56035fb6", "states": {"original": "315815f5bbed65b03529f8a432d65bd38d648d58", "candidate": "d4bfac7793f915984956af502d6f4b267a5fd3d9", "cold_original": "dc729666763afb53d57fc8b31e81cb52b049b172", "cold_candidate": "fbd8924e4ec034b79cf3885aa96608073496eb2d", "archive_only": "85b4b6f7962ee3873c856312f4ace37d0f1eb5cd", "rollback": "62315422da120021244ef200d01dc75c56035fb6"}, "files": ["Meta/FILEMAP.toml", "Meta/tools-release.json"], "names": ["tools/scripts/workflow/ci-entry-test.sh", "tools/scripts/workflow/test_ci_checks.py", "tools/scripts/workflow/test_ci_compute.py", "tools/scripts/workflow/test_ci_contract.py", "tools/scripts/workflow/test_ci_detect.py", "tools/consumer/tests/*.py", "tools/scripts/worktree/test_lean_cache_generation.py", "tools/scripts/worktree/test_lean_generation_plan.py", "tools/scripts/worktree/test_lean_generation_seed.py", "tools/scripts/worktree/test_lean_compile_layers.py", "tools/scripts/worktree/test_lean_release_volumes.py", "tools/scripts/worktree/test_restore_observations.py", "tools/scripts/workflow/ci-entry.sh", "tools/scripts/worktree/test_lean_module_cache.py", "tools/scripts/worktree/test_lean_module_shards.py"], "members": ["tools/scripts/workflow/ci-entry-test.sh", "tools/scripts/workflow/test_ci_checks.py", "tools/scripts/workflow/test_ci_compute.py", "tools/scripts/workflow/test_ci_contract.py", "tools/scripts/workflow/test_ci_detect.py", "tools/consumer/tests/test_bootstrap.py", "tools/consumer/tests/test_pin.py", "tools/consumer/tests/test_source_pr.py", "tools/scripts/worktree/test_lean_cache_generation.py", "tools/scripts/worktree/test_lean_generation_plan.py", "tools/scripts/worktree/test_lean_generation_seed.py", "tools/scripts/worktree/test_lean_compile_layers.py", "tools/scripts/worktree/test_lean_release_volumes.py", "tools/scripts/worktree/test_restore_observations.py", "tools/scripts/workflow/ci-entry.sh", "tools/scripts/worktree/test_lean_module_cache.py", "tools/scripts/worktree/test_lean_module_shards.py"], "old_pin": {"version": "v0.1.1-pr.184.317.g9ffed006c613", "sha256": "e7ad267e4634cffa184eb9f0d2e28f1469668a6bc56a438d7fa47f9355b3b5d4", "source_sha": "9ffed006c613a295f6e1096c5b50baeff69e58cf", "previous_pin": "60eccd7fcbe34b1e631af7c0b1db24d4c5006c09"}, "new_pin": {"version": "v0.1.1-pr.195.324.g681c9b47c9e6", "sha256": "d943e696746b3002d4e694dbdd9d0cfde3cefcb2317fd047cb8541323475a6c2", "source_sha": "681c9b47c9e6d4c70af44c210a2a44bb7ff4dbdc", "previous_pin": "b6766ed372c286a202713fd5fed6809004ed644c"}, "stages": [{"pr": 189, "ref": "103c70533c6a86bfc146fcde963f4a7608a707bc", "version": "v0.1.1-pr.189.318.g863f29a4ec14", "removed": ["tools/scripts/workflow/ci-entry-test.sh"], "patterns": ["tools/scripts/workflow/ci-entry-test.sh"], "changed": [], "remaining": 1464}, {"pr": 190, "ref": "601c292281aa4470f3a30be7feaba2ab2e131b8e", "version": "v0.1.1-pr.190.319.g768e0e0336ed", "removed": ["tools/scripts/workflow/test_ci_checks.py", "tools/scripts/workflow/test_ci_compute.py", "tools/scripts/workflow/test_ci_contract.py", "tools/scripts/workflow/test_ci_detect.py"], "patterns": ["tools/scripts/workflow/test_ci_checks.py", "tools/scripts/workflow/test_ci_compute.py", "tools/scripts/workflow/test_ci_contract.py", "tools/scripts/workflow/test_ci_detect.py"], "changed": [], "remaining": 1460}, {"pr": 191, "ref": "3b2d568bf58ebe022bfad7db862178bc5d84ffef", "version": "v0.1.1-pr.191.320.gadbef9024c37", "removed": ["tools/consumer/tests/test_bootstrap.py", "tools/consumer/tests/test_pin.py", "tools/consumer/tests/test_source_pr.py"], "patterns": ["tools/consumer/tests/*.py"], "changed": [], "remaining": 1457}, {"pr": 192, "ref": "7db7337137ed1a349fd833fdc8dfa8089cb2aa35", "version": "v0.1.1-pr.192.321.gf7e3e5b241cb", "removed": ["tools/scripts/worktree/test_lean_cache_generation.py", "tools/scripts/worktree/test_lean_generation_plan.py", "tools/scripts/worktree/test_lean_generation_seed.py"], "patterns": ["tools/scripts/worktree/test_lean_cache_generation.py", "tools/scripts/worktree/test_lean_generation_plan.py", "tools/scripts/worktree/test_lean_generation_seed.py"], "changed": [], "remaining": 1454}, {"pr": 193, "ref": "099a732e1a9bce6769b1d80db20a31db77400ccd", "version": "v0.1.1-pr.193.322.gbfffda8d87b5", "removed": ["tools/scripts/worktree/test_lean_compile_layers.py", "tools/scripts/worktree/test_lean_release_volumes.py", "tools/scripts/worktree/test_restore_observations.py"], "patterns": ["tools/scripts/worktree/test_lean_compile_layers.py", "tools/scripts/worktree/test_lean_release_volumes.py", "tools/scripts/worktree/test_restore_observations.py"], "changed": [], "remaining": 1451}, {"pr": 194, "ref": "ada63294be7c3f0806cbfc63f8c4fe38e540b2b2", "version": "v0.1.1-pr.194.323.g11a2968879d5", "removed": ["tools/scripts/workflow/ci-entry.sh"], "patterns": ["tools/scripts/workflow/ci-entry.sh"], "changed": [], "remaining": 1450}, {"pr": 195, "ref": "d4bfac7793f915984956af502d6f4b267a5fd3d9", "version": "v0.1.1-pr.195.324.g681c9b47c9e6", "removed": ["tools/scripts/worktree/test_lean_module_cache.py", "tools/scripts/worktree/test_lean_module_shards.py"], "patterns": ["tools/scripts/worktree/test_lean_module_cache.py", "tools/scripts/worktree/test_lean_module_shards.py"], "changed": [], "remaining": 1448}]}'
+      FILEMAP_STATES: '{"original": "315815f5bbed65b03529f8a432d65bd38d648d58", "candidate": "d4bfac7793f915984956af502d6f4b267a5fd3d9", "cold_original": "dc729666763afb53d57fc8b31e81cb52b049b172", "cold_candidate": "fbd8924e4ec034b79cf3885aa96608073496eb2d", "archive_only": "85b4b6f7962ee3873c856312f4ace37d0f1eb5cd", "rollback": "62315422da120021244ef200d01dc75c56035fb6"}'
+      TEST_HOST_BASE: '315815f5bbed65b03529f8a432d65bd38d648d58'
+      TEST_HOST_CANDIDATE: 'd4bfac7793f915984956af502d6f4b267a5fd3d9'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/retirements-through-cache-shards-files-fixed
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/retirements-through-cache-shards-files-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 'd4bfac7793f915984956af502d6f4b267a5fd3d9'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Fetch the complete and aggregate-free host and rollback snapshots
+        run: |
+          for rev in $(jq -r '.[]' <<< "$FILEMAP_STATES"); do
+            git fetch --no-tags --no-write-fetch-head origin "$rev"
+          done
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the public FILEMAP Make and registered CI unit on the paired archives
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: retirements-through-cache-shards-files-fixed
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
