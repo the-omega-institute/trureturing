@@ -1,8 +1,8 @@
-# Source 6afbcacbabbf468df30676d0d5e2f66174bfd596
+# Source 55de4a960571e7a257dd01929f2dcba681c461ee
 [tools."http:trureturing-scribe"]
-version = "source-6afbcacbabbf"
-url = "https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/6afbcacbabbf468df30676d0d5e2f66174bfd596"
-checksum = "sha256:ae2644137f43d6eb2896ed2964a790b9bed969c8b323a093aa48588e18bae294"
+version = "source-55de4a960571"
+url = "https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/55de4a960571e7a257dd01929f2dcba681c461ee"
+checksum = "sha256:0c3542687b8990c3b6978f730604129168930ea1bf30eafd5563ba8400c9a719"
 format = "tar.gz"
 strip_components = 1
 bin_path = "bin"
