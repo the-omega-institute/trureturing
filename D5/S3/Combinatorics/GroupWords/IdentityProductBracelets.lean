@@ -328,8 +328,6 @@ private theorem card_rotation {n : ℕ} [NeZero n] [Finite G] (k : ZMod n) :
 @[simp] private theorem revInv_append (l r : List G) :
     revInv (l ++ r) = revInv r ++ revInv l := by simp [revInv]
 
-@[simp] private theorem revInv_singleton (a : G) : revInv [a] = [a⁻¹] := rfl
-
 omit [Group G] in
 private theorem split_even (l : List G) (m : ℕ) (h : l.length = 2 * m) :
     ∃ u v : List G, u.length = m ∧ v.length = m ∧ l = u ++ v := by
@@ -361,7 +359,8 @@ private theorem reflect_odd_shape (l : List G) (m : ℕ) (hl : l.length = 2 * m 
     (h : revInv l = l) :
     ∃ a : G, a⁻¹ = a ∧ l = l.take m ++ [a] ++ revInv (l.take m) := by
   obtain ⟨u, a, v, hu, hv, rfl⟩ := split_odd l m hl
-  simp only [revInv_append, revInv_singleton, ← List.append_assoc] at h
+  simp only [revInv_append, (show ∀ a : G, revInv [a] = [a⁻¹] from fun _ => rfl),
+    ← List.append_assoc] at h
   obtain ⟨hprefix, hsuffix⟩ := List.append_inj h (by simp [hu, hv])
   obtain ⟨_, ha⟩ := List.append_inj hprefix (by simp [hu, hv])
   have ht : List.take m (u ++ [a] ++ v) = u := by
@@ -404,7 +403,7 @@ private theorem card_reflect_odd (m : ℕ) [NeZero (2 * m + 1)] [Finite G] :
         by
           rw [MulAction.mem_fixedBy, sr_zero_eq]
           apply Subtype.ext
-          simp only [reflect, revInv_append, revInv_singleton,
+          simp only [reflect, revInv_append, (show ∀ a : G, revInv [a] = [a⁻¹] from fun _ => rfl),
             inv_one, revInv_revInv, List.append_assoc]⟩
       left_inv := fun w => by
         have h := MulAction.mem_fixedBy.mp w.property
@@ -484,8 +483,8 @@ private theorem card_reflect_two_fixed (j : ℕ) [NeZero (2 * (j + 1))] [Finite 
     apply (reflect_cons_iff _ _).mpr
     refine ⟨?_, head_inv a.val a.property⟩
     have ha := head_inv a.val a.property
-    simp only [revInv_append, revInv_singleton, revInv_revInv, List.append_assoc,
-      mul_inv_rev, inv_inv]
+    simp only [revInv_append, (show ∀ a : G, revInv [a] = [a⁻¹] from fun _ => rfl),
+      revInv_revInv, List.append_assoc, mul_inv_rev, inv_inv]
     rw [ha, mul_assoc]
   have hnonempty (l : List G) (hlen : l.length = n) : l ≠ [] := by
     apply List.length_pos_iff.mp
