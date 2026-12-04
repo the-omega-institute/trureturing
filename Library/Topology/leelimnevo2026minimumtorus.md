@@ -971,3 +971,22 @@ endpoints gives a contradiction. Other link profiles at dimension
 six remain open.
 
 [Proof, small sphere data, and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412579424)
+
+## Six-torus exclusion and the three-torus spherical split matching
+
+At kernel dimension six, six torus links exhaust the genus budget
+and leave all edges unsplit. Summing the torus degree excesses
+forces too many triangles through two singular labels and an
+ordinary label. Exact trace bounds for the ordinary icosahedral
+links exclude all 2,595 necessary singular profiles. The independent
+replay obtained contradiction margins at least ten and six in the
+two groups.
+
+With three torus links, the three split edges cannot be a matching
+on spherical labels. The spherical links with two torus poles
+restrict the available common neighbors in each torus link. The
+remaining degree counts force a third torus to be a common
+neighbor of the two poles in the normalized antiprism link.
+
+[Six-torus proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412805410)
+[Three-torus matching exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412724095)
