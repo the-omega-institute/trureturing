@@ -465,10 +465,7 @@ theorem all_probes_posSemidef_iff_bounded_patterns {n : ℕ} (hn : 0 < n)
       · simp [v, hmem, hx hmem]
     have hv : MemLp v 2 volume := hu.indicator measurableSet_Icc.nullMeasurableSet
     have hv0 (x : ℝ) (hx : x ∉ Set.Icc b (b + w)) : v x = 0 := by simp [v, hx]
-    have hnorm : normalization u = normalization v := by
-      have hc := correlation_ae_eq hAE 0
-      rw [correlation_zero, correlation_zero] at hc
-      exact Complex.ofReal_injective hc
+    have hnorm := normalization_ae_eq hAE
     have heq : gram u L q a t = gram v L q a t := by
       unfold gram kernel
       simp only [correlation_ae_eq hAE, hnorm]

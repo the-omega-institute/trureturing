@@ -527,7 +527,7 @@ theorem correlation_ae_eq {u v : ℝ → ℂ} (h : u =ᵐ[volume] v) (s : ℝ) :
   change u (x + s) = v (x + s) at hxs
   rw [hx, hxs]
 
-private theorem normalization_ae_eq {u v : ℝ → ℂ} (h : u =ᵐ[volume] v) :
+theorem normalization_ae_eq {u v : ℝ → ℂ} (h : u =ᵐ[volume] v) :
     normalization u = normalization v :=
   Complex.ofReal_injective (by
     rw [← correlation_zero, ← correlation_zero, correlation_ae_eq h])
