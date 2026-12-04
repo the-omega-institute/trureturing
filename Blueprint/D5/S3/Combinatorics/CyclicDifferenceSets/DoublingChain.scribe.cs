@@ -18,7 +18,7 @@ internal sealed class DoublingChainDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + ".existsUnique_double_shift_cyclic"),
                 H("Doubling counts and the small-order obstruction"),
                 StatementSource.FromAuthor(Statement()),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Combinatorics/alexeevmixon2025forbiddensidon")),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/ArithUnits/alexeevmixon2025forbiddensidon")),
                 Blocks(
                     Paragraph(Text("R(q) is the residue ring modulo q² + q + 1. Perfect(D) means that each nonzero residue has exactly one ordered representation as a difference of members of D. Counting such pairs gives k = |D| = q + 1.")),
                     Paragraph(Text("Let c(z) count x in D such that 2x − z is also in D. The sum of c(z) is k². The sum of c(z)(c(z) − 1) is k(k − 1) because every ordered pair of distinct first coordinates determines the unique ordered difference equal to twice their difference. Doubling is invertible because the modulus is odd.")),
