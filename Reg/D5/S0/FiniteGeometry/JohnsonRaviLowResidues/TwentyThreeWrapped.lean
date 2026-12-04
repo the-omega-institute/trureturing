@@ -126,7 +126,7 @@ def arena : Arena where
   signature := signature
   Law R := ∀ {n : ℕ} {H : Submodule F (Ambient n)}
     (X Y : Finset (Ambient n)) (a : Ambient n)
-    (_hwrap : X.card = 58 + Y.card) (_hedit : X.card + Y.card ≤ 84)
+    (_hwrap : X.card = 58 + Y.card)
     (_hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40 ∧
       (productFiber (coordinates H).toAddEquiv Y w).card ≤ 40)
     (_hcost : (∑ w, cappedProfile (productFiber (coordinates H).toAddEquiv X w).card) +
@@ -150,8 +150,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     rw [Fintype.sum_equiv complementHeight _ (fun z => cappedProfile (if z = 2 then 4 else 27))
       (fun _ => rfl)]
     decide +kernel
-  have hfalse := @h 5 kernel cap21Set ∅ 0 (by simp [cap21_card])
-    (by simp [cap21_card]) hcap hcost.le (by simp)
+  have hfalse := @h 5 kernel cap21Set ∅ 0 (by simp [cap21_card]) hcap hcost.le (by simp)
   exact Bool.noConfusion hfalse
 
 def family : Registration arena (type_of% (@cap21_wrapped_no_transverse)) where
@@ -194,7 +193,7 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -308,10 +307,6 @@ private theorem outside_loss : roundSet.card - shiftCount roundSet outsideShift 
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 10000000 in
-private theorem round_shifts_card : roundShifts.card = 28 := by decide +kernel
-
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 10000000 in
 private theorem markedBasis_in_shifts (i : Fin 4) : markedBasis i ∈ roundShifts := by
   revert i
   decide +kernel
@@ -341,7 +336,7 @@ def actual : Realization signature :=
   realize signature (fun _ p X => shiftTripleCount p.2 X) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ p X => shiftTripleCount p.2 X + (35 * p.2.card + 529))
+  realize signature (fun _ p X => shiftTripleCount p.2 X + (58 ^ 2 + 1))
     (fun e => nomatch e)
 
 def law (R : Realization signature) : Prop :=
@@ -353,7 +348,7 @@ def law (R : Realization signature) : Prop :=
     (_hmark : B.card - shiftCount B (f iMax) = 22)
     (_hround : ∀ a ∈ L, ∀ b, a + b ∈ B₀ ↔ b ∈ B₀)
     (_hedits : (X = B \ B₀ ∧ Y = B₀ \ B) ∨ (X = B₀ \ B ∧ Y = B \ B₀))
-    (_hL : 28 ≤ L.card) (_hx : X.card = 58 + Y.card)
+    (_hx : X.card = 58 + Y.card)
     (a : Ambient n) (_haL : a ∈ L) (_haH : a ∉ Submodule.span (ZMod 3) (Set.range f))
     (_halow : B.card - shiftCount B a ≤ 22),
     let H := Submodule.span (ZMod 3) (Set.range f)
@@ -362,16 +357,16 @@ def law (R : Realization signature) : Prop :=
     let y := fun w => (productFiber coord Y w).card
     (∀ w, x w ≤ 40 ∧ y w ≤ 40) →
     ((∑ w, cap22Cost (x w)) + (∑ w, cap22Cost (y w)) ≤ 88) →
-    Y.card = 0 ∧ shiftTripleCount L X ≤ 36 * L.card + 442 ∧
-        R.readout () ⟨n, L⟩ X < 35 * L.card + 529
+    Y.card = 0 ∧ R.readout () ⟨n, L⟩ X ≤ min (36 * L.card + 442) (58 ^ 2)
 
 def arena : Arena where
   signature := signature
   Law := law
 
-private theorem rejected_not_lt {n : ℕ} (L X : Finset (Ambient n)) :
-    ¬ rejected.readout () ⟨n, L⟩ X < 35 * L.card + 529 :=
-  Nat.not_lt.mpr (Nat.le_add_left _ _)
+private theorem rejected_not_le {n : ℕ} (L X : Finset (Ambient n)) :
+    ¬ rejected.readout () ⟨n, L⟩ X ≤ 58 ^ 2 :=
+  (Nat.lt_of_lt_of_le (Nat.lt_succ_self (58 ^ 2))
+    (Nat.le_add_left (58 ^ 2 + 1) (shiftTripleCount L X))).not_ge
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
@@ -392,8 +387,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     decide +kernel
   have hb := @h 5 roundShifts roundSet ∅ roundSet ∅ markedBasis 0 markedBasis_independent
     markedBasis_in_shifts marked_minimum marked_loss (by simp) (by simp)
-    (by rw [round_shifts_card]) (by simp [round_card])
-    outsideShift (Finset.mem_insert_self _ _) outside_not_in_span
+    (by simp [round_card]) outsideShift (Finset.mem_insert_self _ _) outside_not_in_span
     (by rw [outside_loss])
   have profile (H : Submodule F (Ambient 5)) (he : H = kernel) :
       (∀ c, (productFiber (coordinates H).toAddEquiv roundSet c).card ≤ 40 ∧
@@ -403,7 +397,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     subst H
     exact ⟨hcap, hcost.le.trans (by decide)⟩
   have hw := profile _ markedBasis_span
-  exact rejected_not_lt roundShifts roundSet (hb hw.1 hw.2).2.2
+  exact rejected_not_le roundShifts roundSet ((hb hw.1 hw.2).2.trans (min_le_right _ _))
 
 def family : Registration arena (type_of% (@wrapped_transverse_of_live_rounding)) where
   actual := actual
@@ -441,7 +435,7 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg"]
       stateBinder := 4
       functionOperand := false
       stateOperand := none

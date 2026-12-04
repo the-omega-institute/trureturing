@@ -8,6 +8,7 @@
 
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.CappedFiberProfile
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.EighteenNineteen
+import D5.S0.FiniteGeometry.JohnsonRaviTwentyOneLocalGeometry
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -19,45 +20,6 @@ open scoped BigOperators
 
 attribute [local instance] CappedAxes.submoduleFintype
 
-/-- A finite set closed under translation by a nonzero ternary vector is
-a union of full cosets of its span. -/
-private theorem three_dvd_card_of_translation_closed
-    {G : Type*} [AddCommGroup G] [Module (ZMod 3) G]
-    (E : Finset G) {a : G} (ha : a ≠ 0)
-    (hclosed : ∀ x ∈ E, a + x ∈ E) : 3 ∣ E.card := by
-  classical
-  let H := Submodule.span (ZMod 3) ({a} : Set G)
-  have htranslate (x : G) (hx : x ∈ E) (c : ZMod 3) : c • a + x ∈ E := by
-    have hnat (n : ℕ) : n • a + x ∈ E := by
-      induction n with
-      | zero => simpa using hx
-      | succ n ih => simpa [succ_nsmul, add_assoc, add_left_comm] using hclosed _ ih
-    rw [← ZMod.natCast_zmod_val c, Nat.cast_smul_eq_nsmul]
-    exact hnat c.val
-  rw [Finset.card_eq_sum_card_image H.mkQ E]
-  apply Finset.dvd_sum
-  intro y hy
-  obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hy
-  suffices hcard : (E.filter fun x => H.mkQ x = H.mkQ b).card = 3 by
-    rw [hcard]
-  calc
-    _ = (Finset.univ : Finset (ZMod 3)).card := by
-      symm
-      apply Finset.card_bij (fun c _ => c • a + b)
-      · intro c _
-        refine Finset.mem_filter.mpr ⟨htranslate b hb c, ?_⟩
-        apply (Submodule.Quotient.eq H).mpr
-        rw [add_sub_cancel_right]
-        exact Submodule.mem_span_singleton.mpr ⟨c, rfl⟩
-      · intro c _ d _ heq
-        exact (LinearEquiv.toSpanNonzeroSingleton (ZMod 3) G a ha).injective
-          (Subtype.ext (add_right_cancel heq))
-      · intro x hx
-        have hsub : x - b ∈ H := (Submodule.Quotient.eq H).mp (Finset.mem_filter.mp hx).2
-        obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hsub
-        exact ⟨c, Finset.mem_univ c, by rw [hc, sub_add_cancel]⟩
-    _ = 3 := by rw [Finset.card_univ, ZMod.card]
-
 /-- A nonzero ternary shift loses a point of any finite set whose size is not divisible by three. -/
 private theorem shift_loss_pos_of_card_mod_three_ne_zero
     {G : Type*} [AddCommGroup G] [Module (ZMod 3) G] [DecidableEq G]
@@ -65,8 +27,15 @@ private theorem shift_loss_pos_of_card_mod_three_ne_zero
     0 < E.card - shiftCount E a := by
   apply Nat.sub_pos_of_lt
   refine lt_of_le_of_ne (shiftCount_le_card E a) fun heq => hcard ?_
-  exact Nat.mod_eq_zero_of_dvd (three_dvd_card_of_translation_closed E ha
-    (Finset.card_filter_eq_iff.mp heq))
+  have hclosed := Finset.card_filter_eq_iff.mp heq
+  have hthree : a + (a + a) = 0 := by
+    rw [← three_nsmul, ← Nat.cast_smul_eq_nsmul (ZMod 3),
+      show ((3 : ℕ) : ZMod 3) = 0 by decide, zero_smul]
+  apply Nat.mod_eq_zero_of_dvd (TranslationPeriod.three_dvd_card_of_period E a ha hthree ?_)
+  intro x
+  refine ⟨fun hx => ?_, hclosed x⟩
+  have h := hclosed _ (hclosed _ hx)
+  rwa [← add_assoc a a x, ← add_assoc a (a + a) x, hthree, zero_add] at h
 
 /-- The unit loss forced by a nonzero shift on a ternary fiber. -/
 private def modThreeDefect (z : ℕ) : ℕ := if z % 3 = 0 then 0 else 1
@@ -505,7 +474,7 @@ private theorem wrapped_outside_of_minimum_basis
     (hmark : B.card - shiftCount B (f iMax) = 22)
     (hround : ∀ a ∈ L, ∀ b, a + b ∈ B₀ ↔ b ∈ B₀)
     (hedits : (X = B \ B₀ ∧ Y = B₀ \ B) ∨ (X = B₀ \ B ∧ Y = B \ B₀))
-    (hL : 28 ≤ L.card) (hx : X.card = 58 + Y.card) :
+    (hx : X.card = 58 + Y.card) :
     let H := Submodule.span (ZMod 3) (Set.range f)
     let e := (coordinates H).toAddEquiv
     let x := fun w => (productFiber e X w).card
@@ -516,8 +485,7 @@ private theorem wrapped_outside_of_minimum_basis
       (∀ w, w ∉ ({i, j, k} : Finset _) → x w ≤ x k) →
       (∀ w, y w ≤ 40) → x i ≤ x k + 22 →
       ((∑ w, cap22Cost (x w)) + (∑ w, cap22Cost (y w)) ≤ 88) →
-      Y.card = 0 ∧ shiftTripleCount L X ≤ 36 * L.card + 442 ∧
-        shiftTripleCount L X < 35 * L.card + 529 := by
+      Y.card = 0 ∧ shiftTripleCount L X ≤ min (36 * L.card + 442) (58 ^ 2) := by
   classical
   intro H e x y i j k hij hik hjk horder hrest hycap hspread hbudget
   let D := horizontalShifts H L
@@ -564,8 +532,7 @@ private theorem wrapped_outside_of_minimum_basis
       i j k (mem_univ _) (mem_univ _) (mem_univ _) hij hik hjk
       d hdD hdn hlo hhi hmarked horder (fun w hw => hrest w (mem_sdiff.mp hw).2)
       (fun w _ => hycap w) hspread hsum_mass hbudget).2
-  refine ⟨hy0, ?_⟩
-  by_cases hl : L.card ≤ 81
+  refine ⟨hy0, le_min ?_ (hx58 ▸ all_pair_overlap X L)⟩
   · let Li := L.filter fun a => a ∈ H
     let Lo := L.filter fun a => a ∉ H
     have hiCard : D.card = Li.card := by
@@ -590,11 +557,7 @@ private theorem wrapped_outside_of_minimum_basis
       simpa only [sum_const, Nat.nsmul_eq_mul, Nat.mul_comm] using hsum
     rw [shiftTripleCount_eq_sum_shiftCount, ← sum_filter_add_sum_filter_not L (fun a => a ∈ H)]
     simp only [← shiftTripleCount_eq_sum_shiftCount]
-    change shiftTripleCount Li X + shiftTripleCount Lo X ≤ _ ∧
-      shiftTripleCount Li X + shiftTripleCount Lo X < _
-    omega
-  · have hp := all_pair_overlap X L
-    rw [hx58] at hp
+    change shiftTripleCount Li X + shiftTripleCount Lo X ≤ _
     omega
 
 variable {n : ℕ} (H : Submodule (ZMod 3) (Ambient n))
@@ -670,7 +633,7 @@ theorem wrapped_transverse_of_live_rounding
     (hmark : B.card - shiftCount B (f iMax) = 22)
     (hround : ∀ a ∈ L, ∀ b, a + b ∈ B₀ ↔ b ∈ B₀)
     (hedits : (X = B \ B₀ ∧ Y = B₀ \ B) ∨ (X = B₀ \ B ∧ Y = B \ B₀))
-    (hL : 28 ≤ L.card) (hx : X.card = 58 + Y.card)
+    (hx : X.card = 58 + Y.card)
     (a : Ambient n) (haL : a ∈ L) (haH : a ∉ Submodule.span (ZMod 3) (Set.range f))
     (halow : B.card - shiftCount B a ≤ 22) :
     let H := Submodule.span (ZMod 3) (Set.range f)
@@ -679,8 +642,7 @@ theorem wrapped_transverse_of_live_rounding
     let y := fun w => (productFiber coord Y w).card
     (∀ w, x w ≤ 40 ∧ y w ≤ 40) →
     ((∑ w, cap22Cost (x w)) + (∑ w, cap22Cost (y w)) ≤ 88) →
-    Y.card = 0 ∧ shiftTripleCount L X ≤ 36 * L.card + 442 ∧
-        shiftTripleCount L X < 35 * L.card + 529 := by
+    Y.card = 0 ∧ shiftTripleCount L X ≤ min (36 * L.card + 442) (58 ^ 2) := by
   classical
   intro H coord x y hcap hbudget
   have halowX : X.card - shiftCount X a ≤ 22 := by
@@ -689,7 +651,7 @@ theorem wrapped_transverse_of_live_rounding
   obtain ⟨i, j, k, hij, hik, hjk, horder, hrest, hspread⟩ :=
     exists_wrapped_top_three H X a haH halowX (fun w => (hcap w).1)
   exact wrapped_outside_of_minimum_basis L B B₀ X Y f iMax hf hfL hmin hmark hround hedits
-    hL hx i j k hij hik hjk horder hrest (fun w => (hcap w).2) hspread hbudget
+    hx i j k hij hik hjk horder hrest (fun w => (hcap w).2) hspread hbudget
 
 end Ambient
 
@@ -741,7 +703,7 @@ private theorem cap21_marked_certificate {y m u v : ℕ} (hy : y ≤ 13)
 transverse low shift make the wrapped configuration impossible. -/
 theorem cap21_wrapped_no_transverse {n : ℕ} {H : Submodule F (Ambient n)}
     (X Y : Finset (Ambient n)) (a : Ambient n)
-    (hwrap : X.card = 58 + Y.card) (hedit : X.card + Y.card ≤ 84)
+    (hwrap : X.card = 58 + Y.card)
     (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40 ∧
       (productFiber (coordinates H).toAddEquiv Y w).card ≤ 40)
     (hcost : (∑ w, cappedProfile (productFiber (coordinates H).toAddEquiv X w).card) +
@@ -751,6 +713,15 @@ theorem cap21_wrapped_no_transverse {n : ℕ} {H : Submodule F (Ambient n)}
   let x := fun w => (productFiber e X w).card
   let y := fun w => (productFiber e Y w).card
   change (∑ w, cappedProfile (x w)) + (∑ w, cappedProfile (y w)) ≤ 84 at hcost
+  have point_le_profile (z : ℕ) (hz : z ≤ 40) : z ≤ cappedProfile z := by
+    let i : Fin 41 := ⟨z, by omega⟩
+    have h := chargeRate_check i ⟨40, by decide⟩ hz
+    exact (show z ≤ cap22Cost z by simpa [i, chargeRate] using h).trans
+      (cap22Cost_le_cappedProfile i)
+  have hedit : X.card + Y.card ≤ 84 := by
+    rw [card_eq_sum_productFibers e X, card_eq_sum_productFibers e Y]
+    exact (add_le_add (sum_le_sum fun w _ => point_le_profile (x w) (hcap w).1)
+      (sum_le_sum fun w _ => point_le_profile (y w) (hcap w).2)).trans hcost
   by_contra ha
   obtain ⟨i, j, k, hij, hik, hjk, horder, hrest, hspread⟩ :=
     exists_wrapped_top_three H X a ha hlow (fun w => (hcap w).1)

@@ -616,14 +616,21 @@ private theorem loss_of_many_low_twenty_three {n : ℕ} (A B : Finset (Ambient n
               · exact hcost21 hc21
               · rw [add_comm]
                 exact hcost21 hc21
-            exact (haH (cap21_wrapped_no_transverse (H := H) U V a hw' (by omega) hcap hcUV halow)).elim
+            exact (haH (cap21_wrapped_no_transverse (H := H) U V a hw' hcap hcUV halow)).elim
           · have hmark : B.card - shiftCount B (f iMax) = 22 := by
               change c = 22
               omega
-            obtain ⟨hy0, _, hscore⟩ :=
+            obtain ⟨hy0, hscore⟩ :=
               wrapped_transverse_of_live_rounding L B C U V f iMax hf hfL
-                (fun a ha haH => hexc a ha haH iMax) hmark hround hedits (by omega) hw' a haL haH
+                (fun a ha haH => hexc a ha haH iMax) hmark hround hedits hw' a haL haH
                 (hL a haL) hcap hcostUV
+            have hoverlap : shiftTripleCount L U ≤ 35 * L.card + 523 := by
+              by_cases hl : L.card ≤ 81
+              · have h := hscore.trans (min_le_left _ _)
+                omega
+              · have h := hscore.trans (min_le_right _ _)
+                norm_num at h
+                omega
             have hsum := Twenty.sum_losses_eq L U
             change totalLoss U = L.card * U.card - shiftTripleCount L U at hsum
             rw [show U.card = 58 by omega, Nat.mul_comm L.card 58] at hsum
