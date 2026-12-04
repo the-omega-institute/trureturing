@@ -1,5 +1,8 @@
 {
-  "schema": "report-shell-inputs-v1",
+  "schema": "report-shell-inputs-v2",
   "provenance_sha256": "00e52cd888f2844ac5219e6141f4ab08e4c420f5b061a3b0671483183abaa795",
-  "files_sha256": "3ec2c9190cce70458d0807e27a90c7a436f5487d2f2b70cf34c0a407c205645e"
+  "additional_scripts": [
+    "tools/scripts/lean-report-pair.sh"
+  ],
+  "files_sha256": "cb1c59d1b097758b999668e825204debe06ffd7cab0d25b7eee30f2c19463e27"
 }
