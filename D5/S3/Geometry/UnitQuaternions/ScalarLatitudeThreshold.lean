@@ -180,6 +180,258 @@ private theorem anchored_realization (a b c d : ℝ) (ha : 0<a) (hD : 0<a*c-b^2)
 
 
 
+private theorem stereo_of_ne_east (z : Node) (off : z ≠ east) : ∃ t : ℝ, z = stereo t := by
+  obtain ⟨a,b,unit⟩ := z
+  have den : 1-a ≠ 0 := by
+    intro zero
+    have ha : a = 1 := by linarith
+    have hb : b = 0 := by nlinarith only [unit, ha, sq_nonneg b]
+    apply off
+    subst a b
+    rfl
+  let t := b/(1-a)
+  have slope : b = t*(1-a) := (div_mul_cancel₀ b den).symm
+  have identity := unit
+  rw [slope] at identity
+  have product : (1-a)*((1+t^2)*(1-a)-2)=0 := by linear_combination identity
+  have scale := (mul_eq_zero.mp product).resolve_left den
+  have positive : 1+t^2 ≠ 0 := by positivity
+  have re : a=(stereo t).x := by
+    apply (eq_div_iff positive).2
+    linarith only [scale]
+  have im : b=(stereo t).y := by
+    apply (eq_div_iff positive).2
+    rw [slope]
+    linear_combination t*scale
+  refine ⟨t, ?_⟩
+  cases eqn : stereo t with
+  | mk c d cd =>
+    rw [eqn] at re im
+    dsimp only at re im
+    subst c d
+    rfl
+
+private theorem anchored_coordinates (a b c d : ℝ) (w : Fin 3 → ℝ) (z : Fin 3 → Node)
+    (anchor : z 0=east) (distinct : Function.Injective z) (positive : ∀ i, 0<w i)
+    (total : (∑ i,w i)=1) (mx : moment w z Node.x=1-2*(a+c))
+    (my : moment w z Node.y=2*(b+d)) (mhx : moment w z hx=1-8*c)
+    (mhy : moment w z hy=4*(d-b)) :
+    ∃ x y u v : ℝ, z 1=stereo x ∧ z 2=stereo y ∧ mass u x=w 1 ∧ mass v y=w 2 ∧
+      x ≠ y ∧ 0<u ∧ 0<v ∧ u+v=a ∧ u*x+v*y=b ∧ u*x^2+v*y^2=c ∧ u*x^3+v*y^3=d := by
+  have off (i : Fin 3) (hi : i ≠ 0) : z i ≠ east :=
+    fun eq => hi (distinct (eq.trans anchor.symm))
+  obtain ⟨x,zx⟩ := stereo_of_ne_east (z 1) (off _ (by decide))
+  obtain ⟨y,zy⟩ := stereo_of_ne_east (z 2) (off _ (by decide))
+  have xy : x ≠ y := by
+    intro eq
+    have collision := distinct (zx.trans ((congrArg stereo eq).trans zy.symm))
+    exact (by decide : (1 : Fin 3) ≠ 2) collision
+  let u := w 1 / (1+x^2)^2
+  let v := w 2 / (1+y^2)^2
+  have hu : 0<u := div_pos (positive 1) (by positivity)
+  have hv : 0<v := div_pos (positive 2) (by positivity)
+  have wu : mass u x = w 1 := div_mul_cancel₀ _ (by positivity)
+  have wv : mass v y = w 2 := div_mul_cancel₀ _ (by positivity)
+  rw [Fin.sum_univ_three, ←wu, ←wv] at total
+  have ex : east.x=1 := rfl
+  have ey : east.y=0 := rfl
+  have ehx : hx east=1 := by norm_num [east,hx]
+  have ehy : hy east=0 := by norm_num [east,hy]
+  simp only [moment, Fin.sum_univ_three, anchor, zx, zy, ←wu, ←wv, ex, ey, ehx, ehy,
+    mul_one, mul_zero, zero_add] at mx my mhx mhy
+  obtain ⟨ux,uy,uhx,uhy⟩ := basis u x
+  obtain ⟨vx,vy,vhx,vhy⟩ := basis v y
+  refine ⟨x,y,u,v,zx,zy,wu,wv,xy,hu,hv,?_,?_,?_,?_⟩
+  · linarith only [total,mx,mhx,ux,vx,uhx,vhx]
+  · linarith only [my,mhy,uy,vy,uhy,vhy]
+  · linarith only [total,mhx,uhx,vhx]
+  · linarith only [my,mhy,uy,vy,uhy,vhy]
+
+private theorem anchored_pullback (a b c d : ℝ)
+    (h : realization (1-2*(a+c)) (2*(b+d)) (1-8*c) (4*(d-b))) :
+    ∃ x y u v e : ℝ, x ≠ y ∧ 0<u ∧ 0<v ∧ 0<e ∧ u+v=a ∧ u*x+v*y=b ∧
+      u*x^2+v*y^2=c ∧ u*x^3+v*y^3=d ∧ e + mass u x + mass v y = 1 := by
+  obtain ⟨w,z,anchor,distinct,positive,total,mx,my,mhx,mhy⟩ := h
+  obtain ⟨x,y,u,v,_,_,wu,wv,xy,hu,hv,m0,m1,m2,m3⟩ :=
+    anchored_coordinates a b c d w z anchor distinct positive total mx my mhx mhy
+  rw [Fin.sum_univ_three, ←wu, ←wv] at total
+  exact ⟨x,y,u,v,w 0,xy,hu,hv,positive 0,m0,m1,m2,m3,total⟩
+
+private theorem positive_quadrature_minors (x y u v e : ℝ)
+    (hxy : x ≠ y) (hu : 0 < u) (hv : 0 < v) (he : 0 < e)
+    (a b c d : ℝ) (m0 : u+v=a) (m1 : u*x+v*y=b)
+    (m2 : u*x^2+v*y^2=c) (m3 : u*x^3+v*y^3=d)
+    (total : e+mass u x+mass v y=1) :
+    0<a ∧ 0<a*c-b^2 ∧ a*d^2-2*b*c*d+c^3 < (1-a-2*c)*(a*c-b^2) := by
+  have determinant : a*c-b^2 = u*v*(x-y)^2 := by
+    rw [←m0,←m1,←m2]
+    ring
+  have positive : 0 < a*c-b^2 := by
+    rw [determinant]
+    exact mul_pos (mul_pos hu hv) (sq_pos_of_ne_zero (sub_ne_zero.mpr hxy))
+  have anchor : 1-mass u x-mass v y=e := by linarith only [total]
+  have gap : (1-a-2*c)*(a*c-b^2)-(a*d^2-2*b*c*d+c^3) = e*(a*c-b^2) := by
+    rw [←anchor,←m0,←m1,←m2,←m3]
+    unfold mass
+    ring
+  refine ⟨m0 ▸ add_pos hu hv,positive,?_⟩
+  exact sub_pos.mp (gap.trans_gt (mul_pos he positive))
+
+abbrev Four := Fin 4 → ℝ
+
+def moments (w : Fin 3 → ℝ) (z : Fin 3 → Node) : Four :=
+  ![moment w z Node.x,moment w z Node.y,moment w z hx,moment w z hy]
+
+/-- A detector channel records one of the two real first-harmonic and two real
+second-harmonic coordinates of an anchored three-setting design. -/
+structure QuadratureProbe where
+  weights : Fin 3 → ℝ
+  nodes : Fin 3 → Node
+  coordinate : Fin 4
+
+def quadratureReading (probe : QuadratureProbe) : ℝ :=
+  moments probe.weights probe.nodes probe.coordinate
+
+private theorem two_atom_moments_unique (x y u v X Y U V : ℝ)
+    (hXY : X ≠ Y) (hU : 0 < U) (hV : 0 < V)
+    (m0 : U+V=u+v) (m1 : U*X+V*Y=u*x+v*y)
+    (m2 : U*X^2+V*Y^2=u*x^2+v*y^2) (m3 : U*X^3+V*Y^3=u*x^3+v*y^3) :
+    (x=X ∧ y=Y ∧ u=U ∧ v=V) ∨ (x=Y ∧ y=X ∧ u=V ∧ v=U) := by
+  let P := fun t : ℝ => (t-x)*(t-y)
+  have e0 : U*P X+V*P Y=0 := by
+    dsimp only [P]
+    linear_combination m2 - (x+y)*m1 + x*y*m0
+  have e1 : U*X*P X+V*Y*P Y=0 := by
+    dsimp only [P]
+    linear_combination m3 - (x+y)*m2 + x*y*m1
+  have ex : ((X-Y)*U)*P X=0 := by linear_combination e1 - Y*e0
+  have ey : ((Y-X)*V)*P Y=0 := by linear_combination e1 - X*e0
+  have rx := (mul_eq_zero.mp ex).resolve_left (mul_ne_zero (sub_ne_zero.mpr hXY) hU.ne')
+  have ry := (mul_eq_zero.mp ey).resolve_left (mul_ne_zero (sub_ne_zero.mpr hXY.symm) hV.ne')
+  have weights (a b A B s t : ℝ) (hst : s ≠ t)
+      (h0 : A+B=a+b) (h1 : A*s+B*t=a*s+b*t) : a=A ∧ b=B := by
+    have product : (s-t)*(A-a)=0 := by linear_combination h1 - t*h0
+    have eq := sub_eq_zero.mp ((mul_eq_zero.mp product).resolve_left (sub_ne_zero.mpr hst))
+    exact ⟨eq.symm, by linarith only [h0,eq]⟩
+  rcases mul_eq_zero.mp rx with e | e
+  · have Xx := sub_eq_zero.mp e
+    rcases mul_eq_zero.mp ry with f | f
+    · exact False.elim (hXY (Xx.trans (sub_eq_zero.mp f).symm))
+    · have Yy := sub_eq_zero.mp f
+      subst x y
+      exact Or.inl ⟨rfl,rfl,weights u v U V X Y hXY m0 m1⟩
+  · have Xy := sub_eq_zero.mp e
+    rcases mul_eq_zero.mp ry with f | f
+    · have Yx := sub_eq_zero.mp f
+      subst x y
+      refine Or.inr ⟨rfl,rfl,weights u v V U Y X hXY.symm ?_ ?_⟩
+      · simpa only [add_comm V U] using m0
+      · simpa only [add_comm (V*Y) (U*X)] using m1
+    · exact False.elim (hXY (Xy.trans (sub_eq_zero.mp f).symm))
+
+private theorem anchored_identifiable
+    (w W : Fin 3 → ℝ) (z Z : Fin 3 → Node)
+    (az : z 0=east) (aZ : Z 0=east)
+    (iz : Function.Injective z) (iZ : Function.Injective Z)
+    (pw : ∀ i, 0<w i) (pW : ∀ i, 0<W i)
+    (sw : (∑ i,w i)=1) (sW : (∑ i,W i)=1)
+    (readings : ∀ i, quadratureReading ⟨w,z,i⟩=quadratureReading ⟨W,Z,i⟩) :
+    ∃ π : Equiv.Perm (Fin 3), π 0=0 ∧
+      (∀ i, z i=Z (π i)) ∧ ∀ i, w i=W (π i) := by
+  let s := moment w z Node.x
+  let t := moment w z Node.y
+  let h := moment w z hx
+  let j := moment w z hy
+  let a := (3-4*s+h)/8
+  let b := (2*t-j)/8
+  let c := (1-h)/8
+  let d := (2*t+j)/8
+  have r0 : s=1-2*(a+c) := by dsimp [a,c]; ring
+  have r1 : t=2*(b+d) := by dsimp [b,d]; ring
+  have r2 : h=1-8*c := by dsimp [c]; ring
+  have r3 : j=4*(d-b) := by dsimp [d,b]; ring
+  obtain ⟨x,y,u,v,zx,zy,wu,wv,_,_,_,m0,m1,m2,m3⟩ :=
+    anchored_coordinates a b c d w z az iz pw sw r0 r1 r2 r3
+  have eq0 : s=moment W Z Node.x := readings 0
+  have eq1 : t=moment W Z Node.y := readings 1
+  have eq2 : h=moment W Z hx := readings 2
+  have eq3 : j=moment W Z hy := readings 3
+  obtain ⟨X,Y,U,V,ZX,ZY,WU,WV,hXY,hU,hV,M0,M1,M2,M3⟩ :=
+    anchored_coordinates a b c d W Z aZ iZ pW sW (eq0.symm.trans r0) (eq1.symm.trans r1)
+      (eq2.symm.trans r2) (eq3.symm.trans r3)
+  rw [Fin.sum_univ_three] at sw sW
+  rcases two_atom_moments_unique x y u v X Y U V hXY hU hV (M0.trans m0.symm)
+      (M1.trans m1.symm) (M2.trans m2.symm) (M3.trans m3.symm) with
+    ⟨eqx,eqy,equ,eqv⟩ | ⟨eqx,eqy,equ,eqv⟩
+  · subst X Y U V
+    have w1 := wu.symm.trans WU
+    have w2 := wv.symm.trans WV
+    refine ⟨Equiv.refl _, rfl, ?_, ?_⟩
+    · intro i
+      fin_cases i
+      · exact az.trans aZ.symm
+      · exact zx.trans ZX.symm
+      · exact zy.trans ZY.symm
+    · intro i
+      fin_cases i
+      · change w 0=W 0
+        linarith only [w1,w2,sw,sW]
+      · exact w1
+      · exact w2
+  · subst X Y U V
+    have w1 := wu.symm.trans WV
+    have w2 := wv.symm.trans WU
+    refine ⟨Equiv.swap (1 : Fin 3) 2, by decide, ?_, ?_⟩
+    · intro i
+      fin_cases i
+      · simpa [Equiv.swap_apply_def] using az.trans aZ.symm
+      · simpa [Equiv.swap_apply_def] using zx.trans ZY.symm
+      · simpa [Equiv.swap_apply_def] using zy.trans ZX.symm
+    · intro i
+      fin_cases i
+      · have w0 : w 0=W 0 := by linarith only [w1,w2,sw,sW]
+        simpa [Equiv.swap_apply_def] using w0
+      · simpa [Equiv.swap_apply_def] using w1
+      · simpa [Equiv.swap_apply_def] using w2
+
+/-- A normalized positive design at the east anchor giving the four prescribed readings. -/
+def quadratureWitness (read : QuadratureProbe → ℝ) (a b c d : ℝ)
+    (w : Fin 3 → ℝ) (z : Fin 3 → Node) : Prop :=
+  z 0=east ∧ Function.Injective z ∧ (∀ i,0<w i) ∧ (∑ i,w i)=1 ∧
+    read ⟨w,z,0⟩=1-2*(a+c) ∧ read ⟨w,z,1⟩=2*(b+d) ∧
+    read ⟨w,z,2⟩=1-8*c ∧ read ⟨w,z,3⟩=4*(d-b)
+
+/-- The strict moment region gives the image of the four detectors, and its
+physical design is identifiable up to relabeling the non-anchor nodes. -/
+def quadratureLaw (read : QuadratureProbe → ℝ) : Prop :=
+  ∀ a b c d : ℝ,
+    ((∃ w z, quadratureWitness read a b c d w z) ↔
+        0<a ∧ 0<a*c-b^2 ∧ a*d^2-2*b*c*d+c^3 < (1-a-2*c)*(a*c-b^2)) ∧
+    ∀ w z W Z, quadratureWitness read a b c d w z → quadratureWitness read a b c d W Z →
+      ∃ π : Equiv.Perm (Fin 3), π 0=0 ∧ (∀ i, z i=Z (π i)) ∧ ∀ i, w i=W (π i)
+
+/-- Positive, normalized three-node designs anchored at the east point give
+precisely the strict stereographic moment region. Its readings determine the
+nodes and weights up to the permutation fixing the anchor. -/
+theorem anchored_circle_quadrature : quadratureLaw quadratureReading := by
+  intro a b c d
+  constructor
+  · change realization (1-2*(a+c)) (2*(b+d)) (1-8*c) (4*(d-b)) ↔ _
+    constructor
+    · intro h
+      obtain ⟨x,y,u,v,e,hxy,hu,hv,he,m0,m1,m2,m3,one⟩ := anchored_pullback a b c d h
+      exact positive_quadrature_minors x y u v e hxy hu hv he a b c d m0 m1 m2 m3 one
+    · rintro ⟨ha,hD,rest⟩
+      exact anchored_realization a b c d ha hD rest
+  · rintro w z W Z ⟨az,iz,pw,sw,r0,r1,r2,r3⟩ ⟨aZ,iZ,pW,sW,R0,R1,R2,R3⟩
+    apply anchored_identifiable w W z Z az aZ iz iZ pw pW sw sW
+    intro i
+    fin_cases i
+    · exact r0.trans R0.symm
+    · exact r1.trans R1.symm
+    · exact r2.trans R2.symm
+    · exact r3.trans R3.symm
+
 /-- An explicit four-dimensional neighborhood is realized by three positive distinct
 circle nodes with one prescribed anchor. -/
 private theorem box_realizable (s t h j : ℝ) (hs : |s|≤1/8) (ht : |t|≤1/8)
@@ -223,15 +475,12 @@ private theorem box_realizable (s t h j : ℝ) (hs : |s|≤1/8) (ht : |t|≤1/8)
   have right : (17/64:ℝ)*(124/4096)≤(1-a-2*c)*(a*c-b^2) := by gcongr
   have bound : a*d^2-2*b*c*d+c^3 < (1-a-2*c)*(a*c-b^2) := by
     linarith only [cap,right]
-  convert anchored_realization a b c d ha hD bound using 1 <;> dsimp [a,b,c,d] <;> ring
+  have actual : realization (1-2*(a+c)) (2*(b+d)) (1-8*c) (4*(d-b)) :=
+    (anchored_circle_quadrature a b c d).1.mpr ⟨ha,hD,bound⟩
+  convert actual using 1 <;> dsimp [a,b,c,d] <;> ring
 
 
 
-
-abbrev Four := Fin 4 → ℝ
-
-def moments (w : Fin 3 → ℝ) (z : Fin 3 → Node) : Four :=
-  ![moment w z Node.x,moment w z Node.y,moment w z hx,moment w z hy]
 
 /-- Any system of at most three real linear scalar outputs on the harmonic coordinates
 has a strictly positive, three-distinct-node realization in its kernel with nonzero defect. -/
@@ -510,30 +759,5 @@ theorem scalar_latitude_threshold (m : ℕ) (k : ℝ) (g : Node) : thresholdLaw 
   · rintro ⟨q,valid⟩
     refine ⟨q,fun w z pos one inj read => ?_⟩
     exact (regular_iff w z pos one).mpr (valid w z pos one inj read)
-
-/-- A detector channel records one of the two real first-harmonic and two real
-second-harmonic coordinates of an anchored three-setting design. -/
-structure QuadratureProbe where
-  weights : Fin 3 → ℝ
-  nodes : Fin 3 → Node
-  coordinate : Fin 4
-
-def quadratureReading (probe : QuadratureProbe) : ℝ :=
-  moments probe.weights probe.nodes probe.coordinate
-
-def quadratureLaw (read : QuadratureProbe → ℝ) : Prop :=
-  ∀ a b c d : ℝ, 0<a → 0<a*c-b^2 →
-    a*d^2-2*b*c*d+c^3 < (1-a-2*c)*(a*c-b^2) →
-    ∃ (w : Fin 3 → ℝ) (z : Fin 3 → Node), z 0=east ∧ Function.Injective z ∧
-      (∀ i,0<w i) ∧ (∑ i,w i)=1 ∧ read ⟨w,z,0⟩=1-2*(a+c) ∧
-      read ⟨w,z,1⟩=2*(b+d) ∧ read ⟨w,z,2⟩=1-8*c ∧ read ⟨w,z,3⟩=4*(d-b)
-
-/-- Two positive stereographic Gaussian atoms and a positive east-point residual
-realize the four prescribed harmonic coordinates. -/
-theorem anchored_circle_quadrature : quadratureLaw quadratureReading := by
-  intro a b c d positive determinant residual
-  obtain ⟨w,z,eastPoint,injective,pos,mass,m1,m2,m3,m4⟩ :=
-    anchored_realization a b c d positive determinant residual
-  exact ⟨w,z,eastPoint,injective,pos,mass,m1,m2,m3,m4⟩
 
 end D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold
