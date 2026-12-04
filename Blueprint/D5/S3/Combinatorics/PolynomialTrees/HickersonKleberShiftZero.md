@@ -184,6 +184,10 @@ $$\forall (A: \operatorname{Multiset}\left(\mathbb{Z}\right)), ((\neg (A = 0)) \
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PolynomialTrees/HickersonKleberShiftZero.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hickerson-kleber-1999-open-problem-0` (proved) by `D5/S3/Combinatorics/PolynomialTrees/HickersonKleberShiftZero.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hickerson-kleber-1999-open-problem-0","declaration_gid":"D5/S3/Combinatorics/PolynomialTrees/HickersonKleberShiftZero.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Dean Hickerson and Michael Kleber (1999). *Reducing a Set by Subtracting Squares*. URL: <https://cs.uwaterloo.ca/journals/JIS/HICKERSON/hickerson.html>.
