@@ -63,18 +63,9 @@ theorem conjugate_involutive : Function.Involutive conjugate := by
   intro x
   ext <;> simp [conjugate, Nat.add_sub_of_le x.size_lt.le]
 
-@[simp] theorem dyson_conjugate (x : Partition) : x.conjugate.dyson = -x.dyson := by
-  simp only [dyson, conjugate, Nat.cast_add, Nat.cast_sub x.size_lt.le]
-  ring
-
 @[simp] theorem rankTwo_conjugate (x : Partition) : x.conjugate.rankTwo = -x.rankTwo := by
   simp only [rankTwo, conjugate, Nat.cast_add, Nat.cast_sub x.size_lt.le]
   ring
-
-theorem conjugate_rank_parity (x : Partition) :
-    x.conjugate.dyson % 2 = x.dyson % 2 ∧ x.conjugate.rankTwo % 2 = x.rankTwo % 2 := by
-  rw [dyson_conjugate, rankTwo_conjugate]
-  constructor <;> omega
 
 /-- The two sorted size–multiplicity pairs after transposing their coordinates. -/
 def reorder (x : Partition) (h : x.m ≠ x.k) : Partition :=

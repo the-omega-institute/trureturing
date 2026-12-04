@@ -19,6 +19,6 @@ internal sealed class ConjectureOneDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("conjecture-one"), DeclarationHandle.Create(Prefix + "conjectureOne"),
                 H("Conjecture one"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(DeWittKeith, Keith),
-                Blocks(Paragraph(Text("For every n at least zero, the counts in each of the two parity classes of the proposed rank are divisible by four on 16n+14, 36n+30, 72n+42, 196n+70 and 252n+114. The same conclusion holds for Dyson’s rank on 36n+30, 72n+42, 196n+70 and 252n+114. The proposed-even congruence, the exact Dyson transfer of Lemma 9, and the unrefined totals give both odd classes by subtraction. The separate residue-zero observation following the numbered conjecture is outside this result."))), DescribeRole.Theorem)
+                Blocks(Paragraph(Text("For every n at least zero, the counts in each of the two parity classes of the proposed rank are divisible by four on 16n+14, 36n+30, 72n+42, 196n+70 and 252n+114. The same conclusion holds for Dyson’s rank on 36n+30, 72n+42, 196n+70 and 252n+114. Lemma 9 gives the EOEO–OEOE class difference. Conjugation turns twice that difference into the Dyson-even count minus the proposed-even count. Subtracting each even count from the unrefined total gives the corresponding odd count. The separate residue-zero observation following the numbered conjecture is outside this result."))), DescribeRole.Theorem)
         )));
 }

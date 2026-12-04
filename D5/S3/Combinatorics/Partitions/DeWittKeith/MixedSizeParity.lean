@@ -147,8 +147,10 @@ private theorem conjugateWeight_ne {N : ℕ} (hN : N % 4 = 2) (x : AtWeight N) :
     rcases hm x.val.k with h₂ | h₂ <;> omega
 
 private theorem rank_parity_conjugate {N : ℕ} (x : AtWeight N) :
-    (conjugateWeight x).val.rankTwo % 2 = x.val.rankTwo % 2 :=
-  (x.val.conjugate_rank_parity).2
+    (conjugateWeight x).val.rankTwo % 2 = x.val.rankTwo % 2 := by
+  change x.val.conjugate.rankTwo % 2 = x.val.rankTwo % 2
+  rw [x.val.rankTwo_conjugate]
+  omega
 
 private theorem mixed_conjugate_iff {N : ℕ} (x : AtWeight N) :
     (conjugateWeight x).val.a % 2 ≠ (conjugateWeight x).val.b % 2 ↔
