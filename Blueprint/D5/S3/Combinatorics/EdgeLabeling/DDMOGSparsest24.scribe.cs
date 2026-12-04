@@ -39,7 +39,18 @@ internal sealed class DDMOGSparsest24Document : IScribeDocumentDefinition
                         + "of a cubic underlying graph also gives the converse.")),
                     Paragraph(Text("The argument formalizes the degree-sum part of Lemma 3.1, using "
                         + "Definitions 1.1–1.2 and the degree restriction in Lemma 1.3. The equality "
-                        + "criterion records the exact equality condition for that part of the bound."))),
+                        + "criterion records the exact equality condition for that part of the bound.")),
+                    Paragraph(Text("Mathematical checks of the hypotheses. Without positive degree, "
+                        + "the edgeless singleton is asymmetric and label 1 gives a DDM labeling with weight 0. "
+                        + "The bound fails because n = 1 and m = 0 give 3 > 0.")),
+                    Paragraph(Text("Without the DDM-labeling hypothesis, take the single arc from the "
+                        + "vertex labeled 1 to the vertex labeled 2. The relation is asymmetric and "
+                        + "both underlying degrees are 1. The weights are −2 and 1, respectively, "
+                        + "and n = 2 and m = 1 give 6 > 2.")),
+                    Paragraph(Text("Without Asymm, put both opposite arcs between the vertices labeled "
+                        + "1 and 2. Both underlying degrees are 1. Each vertex has the same in-neighbor "
+                        + "and out-neighbor, so both weights are 0 and the labels give a DDM labeling. "
+                        + "The two arcs give n = 2 and m = 2, hence 6 > 4."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("ddmog-connected-minimum-order-24"),

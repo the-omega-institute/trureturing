@@ -83,6 +83,16 @@ Theorem 1.14 and Table 2 of the same version. [arXiv:2611.10196v1](https://arxiv
 
 ## Triage
 
-The exact connected minimum at order 24 is proved in Lean. The general
-classification of connected minima and the orders at which they differ from
-$MS(n)$ remain outside this dossier's settlement.
+The exact connected minimum at order 24 is proved in Lean. Two proved
+consequences follow from the general bound and the attainment certificate.
+
+- The minimum is also 36 among 24-vertex oriented DDM graphs with no isolated
+  vertices. `three_mul_card_le_two_mul_edgeCount` gives the lower bound, and the
+  connected witness from `connectedArcCounts24_isLeast` still qualifies because
+  connectivity on 24 vertices ensures positive degree everywhere.
+- A connected 24-vertex DDMOG attains the minimum of 36 arcs exactly when its
+  underlying graph is cubic. This is the equality criterion in
+  `three_mul_card_le_two_mul_edgeCount` at $3\cdot24=2\cdot36$.
+
+The general classification of connected minima and the orders at which they
+differ from $MS(n)$ remain outside this dossier's settlement.

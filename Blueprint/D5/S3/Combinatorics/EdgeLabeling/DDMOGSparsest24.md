@@ -22,6 +22,12 @@ Multiplying each vertex weight by its label and summing gives zero because each 
 
 The argument formalizes the degree-sum part of Lemma 3.1, using Definitions 1.1–1.2 and the degree restriction in Lemma 1.3. The equality criterion records the exact equality condition for that part of the bound.
 
+Mathematical checks of the hypotheses. Without positive degree, the edgeless singleton is asymmetric and label 1 gives a DDM labeling with weight 0. The bound fails because n = 1 and m = 0 give 3 > 0.
+
+Without the DDM-labeling hypothesis, take the single arc from the vertex labeled 1 to the vertex labeled 2. The relation is asymmetric and both underlying degrees are 1. The weights are −2 and 1, respectively, and n = 2 and m = 1 give 6 > 2.
+
+Without Asymm, put both opposite arcs between the vertices labeled 1 and 2. Both underlying degrees are 1. Each vertex has the same in-neighbor and out-neighbor, so both weights are 0 and the labels give a DDM labeling. The two arcs give n = 2 and m = 2, hence 6 > 4.
+
 **Theorem 1.2 (The connected minimum at order 24 is 36).**
 
 $$\operatorname{IsLeast}\left(\{m : Nat | \exists D \in \operatorname{Digraph}\left(\operatorname{Fin}\left(24\right)\right),\; \exists f \in \operatorname{Fin}\left(24\right) \to Int,\; \operatorname{Asymm}\left(\operatorname{Adj}\left(D\right)\right) \land \left(\operatorname{Connected}\left(\operatorname{U}\left(D\right)\right) \land \left(\operatorname{IsDDMLabeling}\left(D, f\right) \land \operatorname{edgeCount}\left(D\right) = m\right)\right)\}, 36\right)$$
