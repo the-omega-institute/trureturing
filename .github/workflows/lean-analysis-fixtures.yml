@@ -243,14 +243,14 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'omega-unit-make-adopted' &&
-      github.ref == 'refs/heads/integration-ci-omega-unit-make-adopted-426a155446'
+      github.ref == 'refs/heads/integration-ci-omega-unit-make-adopted-426a155446-mac-timer'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-15]
+        runner: [macos-15]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
@@ -327,6 +327,28 @@ jobs:
         run: |
           lake env lean --version
           lake -d Reg env lean --version
+      - name: Check the compute timer and replay command
+        run: |
+          set -eu
+          command -v gtimeout || true
+          python3 --version
+          echo 30 > "$RUNNER_TEMP/probe-seconds"
+          set +e
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-unit exec http:chrono-ci -- chrono-ci run-budget "$RUNNER_TEMP/probe-seconds" 30 BUDGET_PROBE_ACTIVE -- /usr/bin/true
+          initial_status=$?
+          set -e
+          echo "Initial compute probe exit $initial_status"
+          if ! command -v gtimeout; then
+            brew install coreutils
+            export PATH="$(brew --prefix coreutils)/bin:$PATH"
+            echo "$(brew --prefix coreutils)/bin" >> "$GITHUB_PATH"
+          fi
+          gtimeout --version
+          echo 30 > "$RUNNER_TEMP/probe-seconds"
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-unit exec http:chrono-ci -- chrono-ci run-budget "$RUNNER_TEMP/probe-seconds" 30 BUDGET_PROBE_ACTIVE -- /usr/bin/true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
       - name: Replay the local Omega unit and hosted scope writer
         run: |
           git config user.name scope-replay
