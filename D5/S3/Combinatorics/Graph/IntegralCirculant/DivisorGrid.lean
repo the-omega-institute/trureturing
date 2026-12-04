@@ -72,12 +72,6 @@ private theorem sum_divisors_grid {α : Type*} [AddCommMonoid α] {p q r : ℕ}
     simp only [Nat.sum_divisors_prime_pow hq, Nat.sum_divisors_prime_pow hr, gridDivisor]
   simpa using h (by simpa using h₁) (by simpa using h₂)
 
-private theorem grid_dvd {p q r : ℕ} {x : Index}
-    (h₁ : x.1 ≤ 2) (h₂ : x.2.1 ≤ 1) (h₃ : x.2.2 ≤ 1) :
-    gridDivisor p q r x ∣ p ^ 2 * q * r := by
-  simpa only [pow_one, gridDivisor] using mul_dvd_mul (mul_dvd_mul
-    (Nat.pow_dvd_pow p h₁) (Nat.pow_dvd_pow q h₂)) (Nat.pow_dvd_pow r h₃)
-
 private theorem div_grid {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (x : Index)
     (h₁ : x.1 ≤ 2) (h₂ : x.2.1 ≤ 1) (h₃ : x.2.2 ≤ 1) :
     p ^ 2 * q * r / gridDivisor p q r x =
