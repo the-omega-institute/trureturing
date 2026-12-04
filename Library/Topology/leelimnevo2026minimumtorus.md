@@ -684,3 +684,18 @@ entire proper six-serving degree-four branch. The cap-free seven-serving
 branch and lower supported incidence remain to be excluded.
 
 [Proof and independent mathematical and exact arithmetic review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407689118)
+
+## Complete exclusion of maximum supported triangle incidence four
+
+In the proper seven-serving (3,2,2) case, all seven opposite edges have
+supported links. A Boolean model retains the actual shared tetrahedra,
+the rational cocycle face constraints, and the minimum degrees of the
+signed link cycles. Independent replay verifies that the absence of a
+four-cycle makes this necessary model unsatisfiable. A supported
+four-cycle gives an actual square cap by R6, so the cap exclusion rules
+out the seven-serving case. Combined with the lower serving counts,
+this excludes maximum supported triangle incidence four in the
+support-minimal fourteen-label normal form. The remaining branch has
+supported triangle incidence at most three.
+
+[Complete proof, exact certificate replay and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407956697)
