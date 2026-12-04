@@ -25,7 +25,8 @@ internal sealed class MandalMohanStepFiveDocument : IScribeDocumentDefinition
                         + "number at index 2p. Its 2p-th power is scalar modulo that number, "
                         + "and the determinant gives a scalar square of one. Fibonacci strong "
                         + "divisibility and the scalar value exclude smaller orders.")),
-                    Paragraph(Text("The proof of Theorem 1.27(4)(b) gives the Fibonacci number at "
+                    Paragraph(Text("The [proof of Theorem 1.27(4)(b)]"
+                        + "(https://arxiv.org/html/2611.32519v1#S3.p60.1) gives the Fibonacci number at "
                         + "index 2p congruent to minus one modulo 4p for primes in the classes "
                         + "17 and 23 modulo 30. The fifth power of the Fibonacci matrix minus "
                         + "the identity has determinant minus eleven. The Fibonacci number at "
@@ -42,8 +43,15 @@ internal sealed class MandalMohanStepFiveDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Dirichlet's theorem supplies arbitrarily large primes "
                     + "in the class 17 modulo 30. Their Fibonacci values at twice the prime "
                     + "index are unbounded. The summation index starts at zero, so the first "
-                    + "term is the fifth Fibonacci number and the last is at index 5n."))),
-                DescribeRole.Theorem))));
+                    + "term is the fifth Fibonacci number and the last is at index 5n. "
+                    + "An odd divisibility length exists above every bound, so there are "
+                    + "infinitely many such lengths for offset zero and step five in [Remark 1.6]"
+                    + "(https://arxiv.org/html/2611.32519v1#S1.Thmtheorem6)."))),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mandal-mohan-step-five-remark-1-6"),
+                    ResolutionKind.Proved,
+                    [DeclarationHandle.Create(Owner + ".prime_family")])))));
 
     private static Formula Naturals() => Seq(Mathbb, Grp(F.Id("N")));
 

@@ -62,15 +62,25 @@ or fails the divisibility condition contradicts the prime-family theorem.
 ## Evidence
 
 The declaration D5/S3/Arith/Recurrence/MandalMohanStepFive.prime_family
-proves the family in both residue classes.
-The declaration D5/S3/Arith/Recurrence/MandalMohanStepFive.result proves
-unboundedness. The sum starts at index zero with summand $F_{5(i+1)}$.
+proves that for every prime $p$ in either class $17$ or $23$ modulo $30$,
+$n=F_{2p}$ is odd and divides $\sum_{i=1}^n F_{5i}$.
+The declaration D5/S3/Arith/Recurrence/MandalMohanStepFive.result gives
+such a length $n>\max(B,1)$ for every natural bound $B$. A finite set
+of solution lengths would have an upper bound, so the set is infinite.
+The Lean sum starts at index zero with summand $F_{5(i+1)}$.
 
 ## Triage
 
 - **Admission.** The tier-one slice was preregistered in [issue #39614](https://github.com/the-omega-institute/trureturing/issues/39614).
-- **Proved.** The offset-zero, step-five case of Remark 1.6 has an unbounded family.
-- **Open in this settlement.** The other slices of Remark 1.6 and the square-sum Conjecture 1.9 fall outside the two theorem statements.
+
+### What the settlement shows
+
+- **Proved.** The public theorems in Evidence establish an unbounded family
+  for offset zero and step five. The congruence $4p∣(F_{2p}+1)$
+  closes the matrix power and the unit determinant permits geometric-sum
+  cancellation. Each of the two prime classes gives valid lengths.
+- **Open in this settlement.** Remark 1.6 still asks about the other
+  offsets and steps. Conjecture 1.9 separately asks about sums of squares.
 
 ## ASSUMED-UNVERIFIED
 
