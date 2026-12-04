@@ -9,13 +9,13 @@
 import D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
 import D5.S3.Analytic.ShiftedXiPoisson.NymanSimplexGapMass
 
-/-! One integration in the exponential parameter gives the cubic half-line moment. -/
+/-! A cubic moment of the squared-gap residual and the quartic error after its subtraction. -/
 
 set_option autoImplicit false
 
 namespace D5.S3.Analytic.ShiftedXiPoisson.NymanCubicGapDefect
 
-open MeasureTheory Set
+open MeasureTheory ProbabilityTheory Set
 open scoped BigOperators
 open D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
   (gapDefect_ge_normalized_mass depthRemainder depthRemainderMass depthQuadraticDefect
@@ -24,7 +24,12 @@ open D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
 open D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError
   (gapDefect gapDefect_mul_sq_le cauchyTail cauchyTail_integrable cauchyTail_mass)
 open D5.S3.Analytic.ShiftedXiPoisson.NymanMultipleGapCompensation (nodeFactor nodeFactor_mem)
-open D5.S3.Analytic.ShiftedXiPoisson.NymanSimplexGapMass (integral_deficit)
+open D5.S3.Analytic.ShiftedXiPoisson.NymanSimplexGapMass
+  (integral_deficit weighted_exp_ae_pos weighted_exp_deficit
+    weighted_exponential_integral_factorization iteratedDeriv_clamped_rpow_add)
+open D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound
+  (expMeasure_one_density normalizedGamma_integral simplexCoords simplexCoords_eq_Ak simplexMeasure)
+open D5.S3.Geometry.AlphaGeometry.PositiveSimplexGeometryAndMixing (chart)
 
 private noncomputable def deficit (t u : ℝ) : ℝ :=
   1 - Real.exp (-t / u ^ 2)
@@ -113,6 +118,42 @@ private theorem integrated_subtracted_deficit (y : ℝ) (hy : 0 ≤ y) :
         integral_rpow (Or.inl (by norm_num))]
       norm_num
 
+private theorem integrated_residual_expectation {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (Y : Ω → ℝ) (hYm : Measurable Y) (hY : ∀ᵐ x ∂μ, 0 ≤ Y x)
+    (hYint : Integrable Y μ)
+    (hi : IntegrableOn (fun u : ℝ => ∫ x, (Y x - u ^ 2 * deficit (Y x) u) ∂μ) (Ioi 0)) :
+    (∫ u : ℝ in Ioi 0, ∫ x, (Y x - u ^ 2 * deficit (Y x) u) ∂μ) =
+      (√Real.pi / (3 / 2)) * ∫ x, Y x ^ (3 / 2 : ℝ) ∂μ := by
+  let mu := (volume : Measure ℝ).restrict (Ioi 0)
+  let f : ℝ × Ω → ℝ := fun ux => Y ux.2 - ux.1 ^ 2 * deficit (Y ux.2) ux.1
+  have hfmeas : Measurable f := by
+    unfold f deficit
+    fun_prop
+  have hsection (u : ℝ) (hu : 0 < u) : ∀ᵐ x ∂μ, 0 ≤ f (u, x) ∧ f (u, x) ≤ Y x := by
+    filter_upwards [hY] with x hx
+    change 0 ≤ Y x - u ^ 2 * deficit (Y x) u ∧ Y x - u ^ 2 * deficit (Y x) u ≤ Y x
+    refine ⟨?_, sub_le_self _ (mul_nonneg (sq_nonneg u) (deficit_nonneg hx))⟩
+    rw [integrated_parameter_deficit hx hu]
+    exact setIntegral_nonneg measurableSet_Ioc (fun t ht => deficit_nonneg ht.1.le)
+  have hf : Integrable f (mu.prod μ) := by
+    refine (integrable_prod_iff hfmeas.aestronglyMeasurable).mpr ⟨?_, ?_⟩
+    · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
+      refine hYint.mono'
+        (hfmeas.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable ?_
+      filter_upwards [hsection u hu] with x hx
+      simpa only [Real.norm_eq_abs, abs_of_nonneg hx.1] using hx.2
+    · refine hi.congr ?_
+      filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
+      exact integral_congr_ae ((hsection u hu).mono (fun x hx => (Real.norm_of_nonneg hx.1).symm))
+  change (∫ u, ∫ x, f (u, x) ∂μ ∂mu) = _
+  rw [integral_integral_swap hf, ← integral_const_mul]
+  refine integral_congr_ae ?_
+  filter_upwards [hY] with x hx
+  change (∫ u in Ioi (0 : ℝ), (Y x - u ^ 2 * deficit (Y x) u)) = _
+  rw [integrated_subtracted_deficit _ hx]
+  ring
+
 private noncomputable def squaredGapSum {L : ℕ} (p : Fin L → ℝ) : ℝ := ∑ i, (p i) ^ 2
 
 private theorem squaredGapSum_nonneg {L : ℕ} (p : Fin L → ℝ) : 0 ≤ squaredGapSum p :=
@@ -168,15 +209,171 @@ private theorem residual_integrable {L : ℕ} (p : Fin L → ℝ) :
 noncomputable def cubicGapMass {L : ℕ} (p : Fin L → ℝ) : ℝ :=
   (4 / Real.pi) * ∫ u in Ioi (0 : ℝ), residual p u
 
+private instance : IsProbabilityMeasure (expMeasure 1) :=
+  isProbabilityMeasure_expMeasure zero_lt_one
+
+private theorem exp_unit_mean :
+    Integrable (fun t : ℝ => t) (expMeasure 1) ∧ (∫ t, t ∂expMeasure 1) = 1 := by
+  rw [expMeasure_one_density]
+  have hpoint (t : ℝ) : (Real.exp (-t) : ℝ) * t = Real.exp (-t) * t ^ ((2 : ℝ) - 1) := by
+    norm_num
+  constructor
+  · refine (integrable_withDensity_iff_integrable_smul₀' (by fun_prop)
+      (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)).2 ?_
+    simp only [ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul]
+    change IntegrableOn (fun t : ℝ => Real.exp (-t) * t) (Ioi 0)
+    simp_rw [hpoint]
+    exact Real.GammaIntegral_convergent (by norm_num : (0 : ℝ) < 2)
+  · rw [integral_withDensity_eq_integral_toReal_smul (by fun_prop)]
+    · simp only [ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul, hpoint,
+        ← Real.Gamma_eq_integral (by norm_num : (0 : ℝ) < 2)]
+      simp
+    · exact ae_of_all _ (fun _ => ENNReal.ofReal_lt_top)
+
+/-- The cubic gap mass is the three-halves moment of a weighted sum of exponentials. -/
+theorem cubicGapMass_eq_fractional_moment (n : ℕ) :
+    let M := cubicGapMass (L := n + 1)
+    ∀ p : Fin (n + 1) → ℝ, M p = (8 / (3 * √Real.pi)) *
+      ∫ x : Fin (n + 1) → ℝ, (∑ i, (p i) ^ 2 * x i) ^ (3 / 2 : ℝ)
+        ∂Measure.pi (fun _ : Fin (n + 1) => expMeasure 1) := by
+  dsimp only
+  intro p
+  let μ := Measure.pi (fun _ : Fin (n + 1) => expMeasure 1)
+  let _ : IsProbabilityMeasure μ := inferInstanceAs (IsProbabilityMeasure (Measure.pi _))
+  let Y (x : Fin (n + 1) → ℝ) := ∑ i, (p i) ^ 2 * x i
+  have hYm : Measurable Y :=
+    Finset.measurable_sum _ (fun i _ => measurable_const.mul (measurable_pi_apply i))
+  have hY : ∀ᵐ x ∂μ, 0 ≤ Y x := by
+    filter_upwards [weighted_exp_ae_pos n] with x hx
+    exact Finset.sum_nonneg (fun i _ => mul_nonneg (sq_nonneg _) (hx i).le)
+  have hcoord_preserving (i : Fin (n + 1)) : MeasurePreserving (fun x => x i) μ (expMeasure 1) :=
+    measurePreserving_eval (μ := fun _ : Fin (n + 1) => expMeasure 1) i
+  have hcoord (i : Fin (n + 1)) : Integrable (fun x : Fin (n + 1) → ℝ => x i) μ :=
+    (hcoord_preserving i).integrable_comp_of_integrable exp_unit_mean.1
+  have hYint : Integrable Y μ :=
+    integrable_finsetSum _ (fun i _ => (hcoord i).const_mul ((p i) ^ 2))
+  have hYmean : (∫ x, Y x ∂μ) = squaredGapSum p := by
+    unfold Y squaredGapSum
+    rw [integral_finsetSum _ (fun i _ => (hcoord i).const_mul ((p i) ^ 2))]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [integral_const_mul]
+    have hi : (∫ x : Fin (n + 1) → ℝ, x i ∂μ) = 1 := by
+      have hi_map := integral_map (μ := μ) (hcoord_preserving i).measurable.aemeasurable
+        (f := fun t : ℝ => t) aestronglyMeasurable_id
+      rw [(hcoord_preserving i).map_eq] at hi_map
+      exact hi_map.symm.trans exp_unit_mean.2
+    rw [hi, mul_one]
+  have hident (u : ℝ) (hu : 0 < u) :
+      (∫ x, (Y x - u ^ 2 * deficit (Y x) u) ∂μ) = residual p u := by
+    have hint : Integrable (fun x => deficit (Y x) u) μ := by
+      refine (integrable_const (1 : ℝ)).mono' ?_ ?_
+      · have hm : Measurable (fun x => deficit (Y x) u) := by unfold deficit; fun_prop
+        exact hm.aestronglyMeasurable
+      · filter_upwards [hY] with x hx
+        rw [Real.norm_of_nonneg (deficit_nonneg hx)]
+        exact sub_le_self _ (Real.exp_pos _).le
+    rw [integral_sub hYint (hint.const_mul _), integral_const_mul, hYmean]
+    have hd : (∫ x, deficit (Y x) u ∂μ) = gapDefect p u := weighted_exp_deficit n p hu
+    rw [hd]
+    unfold residual
+    ring
+  have hAE :
+      (fun u : ℝ => ∫ x, (Y x - u ^ 2 * deficit (Y x) u) ∂μ)
+        =ᵐ[(volume : Measure ℝ).restrict (Ioi 0)] residual p := by
+    filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
+    exact hident u hu
+  have hint := (residual_integrable p).congr hAE.symm
+  have hm := integrated_residual_expectation μ Y hYm hY hYint hint
+  unfold cubicGapMass
+  rw [← integral_congr_ae hAE, hm]
+  have hπ : √Real.pi ≠ 0 := (Real.sqrt_pos.2 Real.pi_pos).ne'
+  have hπsq : √Real.pi ^ 2 = Real.pi := Real.sq_sqrt Real.pi_nonneg
+  have hscale : (4 / Real.pi) * (√Real.pi / (3 / 2)) = 8 / (3 * √Real.pi) := by
+    field_simp [Real.pi_ne_zero, hπ]
+    nlinarith
+  rw [← mul_assoc, hscale]
+
+private theorem gamma_three_halves (n : ℕ) :
+    (∫ t : ℝ, t ^ (3 / 2 : ℝ) ∂gammaMeasure (n + 1) 1) =
+      (n.factorial : ℝ)⁻¹ * Real.Gamma ((n : ℝ) + 5 / 2) := by
+  rw [normalizedGamma_integral, Real.Gamma_eq_integral (by positivity)]
+  congr 1
+  refine setIntegral_congr_fun measurableSet_Ioi ?_
+  intro t ht
+  dsimp only
+  have ht' : 0 < t := mem_Ioi.mp ht
+  rw [← Real.rpow_natCast]
+  rw [show (n : ℝ) + 5 / 2 - 1 = n + 3 / 2 by ring, Real.rpow_add ht']
+  ring
+
+private theorem gamma_five_halves : Real.Gamma (5 / 2) = 3 * √Real.pi / 4 := by
+  have h₁ := Real.Gamma_add_one (s := (1 / 2 : ℝ)) (by norm_num)
+  have h₂ := Real.Gamma_add_one (s := (3 / 2 : ℝ)) (by norm_num)
+  rw [show (1 / 2 : ℝ) + 1 = 3 / 2 by norm_num, Real.Gamma_one_half_eq] at h₁
+  rw [show (3 / 2 : ℝ) + 1 = 5 / 2 by norm_num, h₁] at h₂
+  linarith
+
+/-- The cubic mass is the same simplex integral for coincident, zero, and separated knots. -/
+theorem cubicGapMass_eq_simplex_integral (n : ℕ) :
+    let M := cubicGapMass (L := n + 1)
+    ∀ p : Fin (n + 1) → ℝ, M p = 2 * ∫ w in simplexCoords (n + 1),
+      iteratedDeriv n (fun t : ℝ => (max t 0) ^ ((n : ℝ) + 3 / 2))
+        (∑ i, (p i) ^ 2 * (chart (n := n + 1)) w i) := by
+  dsimp only
+  intro p
+  let profile (t : ℝ) := (max t 0) ^ (3 / 2 : ℝ)
+  let P (w : Fin n → ℝ) := ∑ i, (p i) ^ 2 * (chart (n := n + 1)) w i
+  have hp : Continuous profile := by
+    exact (Real.continuous_rpow_const (by norm_num)).comp (continuous_id.max continuous_const)
+  have hr : Continuous (fun t : ℝ => t ^ (3 / 2 : ℝ)) :=
+    Real.continuous_rpow_const (by norm_num)
+  have hmul (t : ℝ) (ht : 0 < t) (z : ℝ) :
+      profile (t * z) = t ^ (3 / 2 : ℝ) * profile z := by
+    unfold profile
+    conv_lhs =>
+      rw [← mul_zero t, ← mul_max_of_nonneg _ _ ht.le, Real.mul_rpow ht.le (le_max_right _ _)]
+  rw [cubicGapMass_eq_fractional_moment n p]
+  have hPos : (fun x : Fin (n + 1) → ℝ => (∑ i, (p i) ^ 2 * x i) ^ (3 / 2 : ℝ))
+      =ᵐ[Measure.pi (fun _ : Fin (n + 1) => expMeasure 1)]
+      fun x => profile (∑ i, (p i) ^ 2 * x i) := by
+    filter_upwards [weighted_exp_ae_pos n] with x hx
+    unfold profile
+    rw [max_eq_left (Finset.sum_nonneg fun i _ => mul_nonneg (sq_nonneg _) (hx i).le)]
+  rw [integral_congr_ae hPos,
+    weighted_exponential_integral_factorization n (fun i => (p i) ^ 2) profile
+      (fun t => t ^ (3 / 2 : ℝ)) hp hr hmul, gamma_three_halves]
+  unfold simplexMeasure
+  rw [← simplexCoords_eq_Ak, integral_smul_measure]
+  simp only [Nat.add_sub_cancel, ENNReal.toReal_natCast, smul_eq_mul]
+  have hd := iteratedDeriv_clamped_rpow_add n (q := 3 / 2) (by norm_num)
+  dsimp only at hd
+  rw [hd, integral_const_mul]
+  change 8 / (3 * √Real.pi) *
+      ((n.factorial : ℝ)⁻¹ * Real.Gamma ((n : ℝ) + 5 / 2) *
+        ((n.factorial : ℝ) * ∫ w in simplexCoords (n + 1), profile (P w))) =
+    2 * ((Real.Gamma ((n : ℝ) + 3 / 2 + 1) / Real.Gamma (3 / 2 + 1)) *
+      ∫ w in simplexCoords (n + 1), profile (P w))
+  rw [show (n : ℝ) + 3 / 2 + 1 = n + 5 / 2 by ring,
+    show (3 : ℝ) / 2 + 1 = 5 / 2 by norm_num, gamma_five_halves]
+  have hπ : √Real.pi ≠ 0 := (Real.sqrt_pos.2 Real.pi_pos).ne'
+  have hn : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
+  field_simp [hπ, hn]
+  ring
+
 private theorem residual_le_cauchyTail {L : ℕ} (p : Fin L → ℝ) {u : ℝ} (hu : 0 < u) :
     residual p u ≤ squaredGapSum p * cauchyTail (√(squaredGapSum p)) u := by
   simpa only [cauchyTail, Real.sq_sqrt (squaredGapSum_nonneg p), mul_div_assoc, pow_two]
     using (residual_bounds p hu).2
 
-/-- The universal cubic bound is attained by a single nonzero gap. -/
-theorem cubicGapMass_bound {L : ℕ} (p : Fin L → ℝ) :
-    let S := ∑ i, (p i) ^ 2
-    0 ≤ cubicGapMass p ∧ cubicGapMass p ≤ 2 * S * √S := by
+/-- The scaled Cauchy profile bounds the cubic mass by twice the cubed gap norm. -/
+theorem cubicGapMass_bound {L : ℕ} :
+    let M := cubicGapMass (L := L)
+    ∀ p : Fin L → ℝ,
+      let S := ∑ i, (p i) ^ 2
+      0 ≤ M p ∧ M p ≤ 2 * S * √S := by
+  dsimp only
+  intro p
   let S := squaredGapSum p
   have hC := (cauchyTail_integrable (√S)).const_mul S
   have h := setIntegral_mono_on (residual_integrable p) hC.integrableOn
@@ -191,7 +388,7 @@ theorem cubicGapMass_bound {L : ℕ} (p : Fin L → ℝ) :
     _ ≤ (4 / Real.pi) * (S * ((Real.pi / 2) * √S)) := mul_le_mul_of_nonneg_left h hk
     _ = _ := by field_simp [Real.pi_ne_zero]; ring
 
-private theorem weighted_residual_integrable {L : ℕ} (p : Fin L → ℝ)
+private theorem weighted_spectral_deficit_integrable {L : ℕ} (p : Fin L → ℝ)
     {R : ℝ → ℝ} (hR : IntegrableOn R (Ioi 0)) (hpos : ∀ u > 0, 0 ≤ R u) :
     IntegrableOn (fun u => gapDefect p u * u ^ 2 * R u) (Ioi 0) := by
   have hD : Measurable (gapDefect p) := by unfold gapDefect nodeFactor; fun_prop
@@ -205,11 +402,15 @@ private theorem weighted_residual_integrable {L : ℕ} (p : Fin L → ℝ)
   exact mul_le_mul_of_nonneg_right (gapDefect_mul_sq_le p hu0) (hpos u hu0)
 
 /-- Subtracting the cubic gap mass leaves a nonnegative, uniformly quartic residual. -/
-theorem cubic_quartic_bound (m n : ℕ) {a : ℝ} (ha : 0 < a) (p : Fin (n + 1) → ℝ) :
-    let S := ∑ i, (p i) ^ 2
-    let E := depthRemainder m (n + 2) a 0 * cubicGapMass p -
-      (depthRemainderMass m (n + 2) a * S - depthQuadraticDefect m a p)
-    0 ≤ E ∧ E ≤ depthRemainderMass m (n + 3) a * S ^ 2 := by
+theorem cubic_quartic_bound (m : ℕ) :
+    let J := depthRemainderMass m
+    ∀ (n : ℕ) {a : ℝ}, 0 < a → ∀ p : Fin (n + 1) → ℝ,
+      let S := ∑ i, (p i) ^ 2
+      let E := depthRemainder m (n + 2) a 0 * cubicGapMass p -
+        (J (n + 2) a * S - depthQuadraticDefect m a p)
+      0 ≤ E ∧ E ≤ J (n + 3) a * S ^ 2 := by
+  dsimp only
+  intro n a ha p
   let S := squaredGapSum p
   let R (u : ℝ) := depthRemainder m (n + 2) a (u ^ 2)
   let T (u : ℝ) := depthRemainder m (n + 3) a (u ^ 2)
@@ -223,7 +424,7 @@ theorem cubic_quartic_bound (m n : ℕ) {a : ℝ} (ha : 0 < a) (p : Fin (n + 1) 
     (depthRemainder_bound m (n + 2) ha (sq_pos_of_pos hu)).1
   have hS : 0 ≤ S := squaredGapSum_nonneg p
   have hS_R : IntegrableOn (fun u => S * R u) (Ioi 0) := hR.const_mul S
-  have hgapR := weighted_residual_integrable p hR hR0
+  have hgapR := weighted_spectral_deficit_integrable p hR hR0
   have hprod_eq (u : ℝ) :
       residual p u * R u = S * R u - gapDefect p u * u ^ 2 * R u := by
     unfold residual
