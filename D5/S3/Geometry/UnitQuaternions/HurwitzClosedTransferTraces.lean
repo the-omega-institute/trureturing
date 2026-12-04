@@ -1,5 +1,5 @@
 /- GID: D5/S3/Geometry/UnitQuaternions/HurwitzClosedTransferTraces
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/HurwitzClosedTransferTraces
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
