@@ -20,6 +20,8 @@ internal sealed class GaiserZavhorodkoK2Document : IScribeDocumentDefinition
                 Paragraph(Text("If 1 is blue, symmetric denominators about l give the two half-sums when the parity matches a small red entry. For odd l with 3 blue, two short groups of reciprocals instead force a red Schur triple.")),
                 Paragraph(Text("If 1 is red, avoiding red sums and blue reciprocals forces all positive multiples of 12 through l-2 to be blue. A blue multiple y of 16 close to 3l and coprime to 3 then gives a block of 5y/16 copies of 1/y. The denominators 48 and 96 supply a block of length 4, 5, or 6 with sum 1/16. Choosing the length modulo 3 leaves room for a block of x/8 copies of 1/x, where x is a positive multiple of 24 at most l-2. Together the three blocks sum to 1/2.")),
                 Paragraph(Text("Taking the least forcing endpoint gives f(L_2,U_l) at most 3l for every l at least 98. The least sufficient cutoff and the branches k at least 3 remain open here."))),
-            DescribeRole.Theorem)),
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("gaiser-zavhorodko-2026-problem-5-1-k2"), ResolutionKind.Proved))),
         []));
 }
