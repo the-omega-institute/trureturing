@@ -864,3 +864,22 @@ unicyclic even dual.
 
 [Seven-tetrahedron proof, exact replay and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409784729)
 [Uniform fan proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409802861)
+
+## Exclusion of a four-dimensional incidence-two attachment defect
+
+For the same globally minimum fourteen-label detecting support with
+supported triangle incidence two, the kernel of the rational
+second-homology map from support to ambient has dimension at least
+five. The proof excludes dimension four for any arrangement of the
+unused ambient tetrahedra.
+
+At dimension four the normalization has spherical vertex links and
+no split vertices. The path-and-pair split pattern fails an exact
+local compatibility table on labeled sphere links. In the disjoint
+case, ring occurrence counts on the degree-six eight-cycle force
+each split pair to have cyclic distance three. The antiprism ring
+projections then force a tetrahedron whose vertices are absent from
+one of its edge links. The ring occurrence calculation distinguishes
+the two possible lifted edges before using a unique lifted neighbor.
+
+[Corrected proof, exact table and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7410339417)
