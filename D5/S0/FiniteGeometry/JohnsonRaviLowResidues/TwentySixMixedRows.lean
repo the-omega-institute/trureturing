@@ -28,7 +28,7 @@ theorem rankThree_complete {a b c : Slice}
     List.mem_flatMap.mpr ⟨a, List.mem_filter.mpr ⟨ha, hba⟩,
       List.mem_map.mpr ⟨c, List.mem_filter.mpr ⟨hc, hcb⟩, rfl⟩⟩⟩
 
-theorem mass_group_complete {a : Slice} (ha : a ∈ rankThree) (hm : a.mass < 28) :
+private theorem mass_group_complete {a : Slice} (ha : a ∈ rankThree) (hm : a.mass < 28) :
     a ∈ byMass.getD a.mass [] := by
   have hr : a.mass < (List.range 28).length := by simpa using hm
   have hvalue : (List.range 28)[a.mass]'hr = a.mass := by simp
@@ -36,7 +36,7 @@ theorem mass_group_complete {a : Slice} (ha : a ∈ rankThree) (hm : a.mass < 28
     (List.mem_filter.mpr ⟨ha, by simp⟩ :
       a ∈ rankThree.filter (fun s => s.mass == a.mass))
 
-theorem realized_complete {a b c : Slice}
+private theorem realized_complete {a b c : Slice}
     (ha : a ∈ rankThree) (hb : b ∈ rankThree) (hc : c ∈ rankThree)
     (hma : a.mass < 28) (hba : b.mass ≤ a.mass) (hcb : c.mass ≤ b.mass)
     (hbelowBA : below b a = true) (hbelowCB : below c b = true) :
@@ -88,7 +88,7 @@ theorem sections_complete {a b c T : Nat}
   dsimp [sectionsCost] at hP
   simp [hd, hP]
 
-theorem occupancy_complete {m u v : Nat}
+private theorem occupancy_complete {m u v : Nat}
     (hm : m ≤ 40) (huv : u ≤ v) (hv : v ≤ 40) (hspread : 81-m-u ≤ 25)
     (hcost : p4 (81-m) + p4 u + p4 v ≤ 100) :
     (81-m,u,v) ∈ occupancies m := by
@@ -109,7 +109,7 @@ theorem occupancy_complete {m u v : Nat}
   rw [hu', hv']
   exact ite_eq_left hcost
 
-theorem totals_complete {sizes T : Triple}
+private theorem totals_complete {sizes T : Triple}
     (h1 : (lower sizes).1 ≤ T.1)
     (h2 : (lower sizes).2.1 ≤ T.2.1)
     (h3 : (lower sizes).2.2 ≤ T.2.2) (hT : sum T ≤ 100) :
@@ -138,7 +138,7 @@ theorem totals_complete {sizes T : Triple}
   change (x+p,y+q,z+r) = T
   rw [hP,hQ,hR]
 
-theorem sections_mono_cost {s : Triple} {d n T U : Nat} (h : (s,d) ∈ sections n T)
+private theorem sections_mono_cost {s : Triple} {d n T U : Nat} (h : (s,d) ∈ sections n T)
     (hTU : T ≤ U) : (s,d) ∈ sections n U := by
   simp only [sections, List.mem_flatMap, List.mem_filterMap] at h ⊢
   rcases h with ⟨a,ha,i,hi,h⟩
@@ -151,7 +151,7 @@ theorem sections_mono_cost {s : Triple} {d n T U : Nat} (h : (s,d) ∈ sections 
     exact h
   next => contradiction
 
-theorem sections_cost {s : Triple} {d n T : Nat} (h : (s,d) ∈ sections n T) :
+private theorem sections_cost {s : Triple} {d n T : Nat} (h : (s,d) ∈ sections n T) :
     sectionsCost s d ≤ T := by
   simp only [sections, List.mem_flatMap, List.mem_filterMap] at h
   rcases h with ⟨a,ha,i,hi,h⟩
@@ -165,7 +165,7 @@ theorem sections_cost {s : Triple} {d n T : Nat} (h : (s,d) ∈ sections n T) :
 
 def FourSum (a b c d : Triple) : Triple := add (add a b) (add c d)
 
-theorem possible_complete {ds : List Triple} {a b c d : Triple}
+private theorem possible_complete {ds : List Triple} {a b c d : Triple}
     (ha : a ∈ ds) (hb : b ∈ ds) (hc : c ∈ ds) (hd : d ∈ ds) :
     possible ds (FourSum a b c d) = true := by
   let T := FourSum a b c d
@@ -185,7 +185,7 @@ theorem possible_complete {ds : List Triple} {a b c d : Triple}
   change sub T (add a b) ∈ pairs ds T
   rwa [hsub]
 
-theorem reaches_complete {ds : List Triple} {a b c d : Triple}
+private theorem reaches_complete {ds : List Triple} {a b c d : Triple}
     (ha : a ∈ ds) (hb : b ∈ ds) (hc : c ∈ ds) (hd : d ∈ ds) :
     reaches ds (FourSum a b c d) = true := by
   have facet (f : Triple → Nat) (n : Nat) (hn : n ≤ f a + f b + f c + f d) :
@@ -236,7 +236,7 @@ private theorem le_components {x y : Triple} :
     le x y = true ↔ x.1 ≤ y.1 ∧ x.2.1 ≤ y.2.1 ∧ x.2.2 ≤ y.2.2 := by
   simp [le, and_assoc]
 
-theorem requirements_complete {sizes T a b c : Triple} {i j k : Nat}
+private theorem requirements_complete {sizes T a b c : Triple} {i j k : Nat}
     (h : ValidRow sizes T a b c i j k) (hl : le (lower sizes) T = true)
     (hT : sum T ≤ 100) (haxis : sum T ≤ i+j+k+75) :
     ∃ req, ((i,j,k),req) ∈ rowRequirements sizes ∧ le req T = true := by
@@ -315,11 +315,11 @@ private theorem partners_of_valid {sizes T : Triple} {i j k : Nat}
          fun hk => hasPartners_complete hc' ha' hb' hk (by omega) (by omega)
             (Nat.le_trans v4 hv) (Nat.le_trans v6 hv)⟩
 
-theorem direction_cap {sizes T d : Triple} (h : AdmitsDirection sizes T d) : sum d ≤ 25 := by
+private theorem direction_cap {sizes T d : Triple} (h : AdmitsDirection sizes T d) : sum d ≤ 25 := by
   obtain ⟨a,b,c,_,_,_,hh,_⟩ := h
   exact hh
 
-theorem quick_complete {sizes a b c d : Triple}
+private theorem quick_complete {sizes a b c d : Triple}
     (hl : le (lower sizes) (FourSum a b c d) = true) (hT : sum (FourSum a b c d) ≤ 100)
     (ha : AdmitsDirection sizes (FourSum a b c d) a)
     (hb : AdmitsDirection sizes (FourSum a b c d) b)
@@ -356,7 +356,7 @@ theorem quick_complete {sizes a b c d : Triple}
     · exact wc.2.2 h
     · exact wd.2.2 h
 
-theorem eligible_complete {sizes T d : Triple}
+private theorem eligible_complete {sizes T d : Triple}
     (h : AdmitsDirection sizes T d) (hl : le (lower sizes) T = true)
     (hT : sum T ≤ 100) (haxis : sum T ≤ sum d+75) :
     d ∈ eligible (rowRequirements sizes) T := by
@@ -366,7 +366,7 @@ theorem eligible_complete {sizes T d : Triple}
   unfold eligible
   exact List.mem_eraseDups.mpr (List.mem_filterMap.mpr ⟨((i,j,k),req), hmem, by simp [hle,haxis]⟩)
 
-theorem bounds_complete {ds : List Triple} {a b c d : Triple}
+private theorem bounds_complete {ds : List Triple} {a b c d : Triple}
     (ha : a ∈ ds) (hb : b ∈ ds) (hc : c ∈ ds) (hd : d ∈ ds) :
     bounds ds (FourSum a b c d) = true := by
   have facet (f : Triple → Nat) (n : Nat) (hn : f a + f b + f c + f d ≤ n) :

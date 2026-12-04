@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixEditProfile
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixLoss.low_loss26; instance=D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixEditProfile.sliceRow
+   utility: kind=checker; basis=consumer=D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixLoss.low_loss26; instance=D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixEditProfile.cap25Cost
    digest: Strong cap-twenty-five charge for rank-four majority edits. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFour
