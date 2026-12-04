@@ -34,7 +34,10 @@ internal sealed class MittagLefflerParameterGrowthDocument : IScribeDocumentDefi
         DescribeRole role, AssessedProvenance provenance, params string[] paragraphs) => Describe.Lean(
             DescribeId.Create(id), DeclarationHandle.Create(Prefix + name), H(title),
             StatementSource.FromAuthor(Disp(statement)), provenance,
-            Blocks(paragraphs.Select(p => Paragraph(Text(p))).ToArray()), role);
+            Blocks(paragraphs.Select(p => Paragraph(Text(p))).ToArray()), role,
+            name == "result" ? new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("chorge-dixit-kumar-2026-mittag-leffler-parameter-order"),
+                ResolutionKind.Proved) : null);
 
     private static Formula V(string name) => FormulaDsl.Id(name);
     private static Formula C => Seq(Mathbb, Grp(V("C")));
