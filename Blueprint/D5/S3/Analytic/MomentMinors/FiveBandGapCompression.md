@@ -42,7 +42,7 @@ Fix a positive probe count n, a period L > 0, and a complex square-integrable ge
 
 Retain the members of every neighboring pair of unit gaps and replace the other gaps by two. Over one gap this can raise the weight from x to r or from zero to r. Over two gaps the only possible nonzero original entry comes from a pair of unit gaps, which is retained. Larger intervals contribute zero. The resulting matrix B subtracted from the identity dominates the original A entry by entry.
 
-Test the larger section on the vector of coordinate moduli of any complex test vector. The real part of the quadratic form for A is bounded below by the quadratic form for B on those moduli. This transfers positivity even at a singular section and gives the universal real-probe criterion by the bounded lattice equivalence.
+Test the larger section on the vector of coordinate moduli of any complex test vector. The real part of the quadratic form for I−A is bounded below by the quadratic form for I−B on those moduli. This transfers positivity even at a singular section and gives the universal real-probe criterion by the bounded lattice equivalence.
 
 ## References
 

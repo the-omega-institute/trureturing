@@ -38,8 +38,8 @@ internal sealed class FiveBandGapCompressionDocument : IScribeDocumentDefinition
                         + "dominates the original A entry by entry.")),
                     Paragraph(Text(
                         "Test the larger section on the vector of coordinate moduli of any complex "
-                        + "test vector. The real part of the quadratic form for A is bounded below "
-                        + "by the quadratic form for B on those moduli. This transfers positivity "
+                        + "test vector. The real part of the quadratic form for I−A is bounded "
+                        + "below by the quadratic form for I−B on those moduli. This transfers positivity "
                         + "even at a singular section and gives the universal real-probe criterion "
                         + "by the bounded lattice equivalence."))),
                 DescribeRole.Theorem))));
