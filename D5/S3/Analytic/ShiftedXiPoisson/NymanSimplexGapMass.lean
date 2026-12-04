@@ -80,7 +80,7 @@ private lemma gaussian_profile (t : ℝ) (ht : 0 < t) :
   rw [Real.sqrt_div Real.pi_nonneg, Real.rpow_neg ht.le, ← Real.sqrt_eq_rpow]
   ring
 
-private theorem integral_deficit (y : ℝ) (hy : 0 ≤ y) :
+theorem integral_deficit (y : ℝ) (hy : 0 ≤ y) :
     (∫ u : ℝ in Ioi 0, (1 - Real.exp (-y / u ^ 2))) = √(Real.pi * y) := by
   let mt := (volume : Measure ℝ).restrict (Ioc 0 y)
   let mu := (volume : Measure ℝ).restrict (Ioi 0)
