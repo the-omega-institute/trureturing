@@ -34,25 +34,11 @@ Let S = Σᵢpᵢ². The residual E after the cubic term is A₂. Its order-four
 
 The order-five term is −16C_(L+2)(a) E[Y^(5/2)]/(15√π). Subtracting both terms from E gives A₃, bounded between zero and h₃J_(L+3)(a). Applying these integral formulas to a root requires the pole balance at the same depth and a comparison with the corresponding truncated root.
 
-**Theorem 1.3 (The fourth-order remainder along ordered two-gap paths).**
-
-Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanHigherGapCorrections.pairFourthResidual_tendsto`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/NymanHigherGapCorrections.pairFourthResidual_tendsto` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Fix m and let the depth a tend to a₀ > 0 along any filter. Suppose q tends to zero and eventually 0 ≤ p < q. For two gaps, put h₂ = p⁴+p²q²+q⁴. Then A₂/h₂ tends to J₄(a₀). The nonnegative deficit h₂−H₂ has half-line mass K₂ = 2(q⁷−p⁷)/(q²−p²), with factor 4/π in the integral. The two-point divided difference gives 2q ≤ K₂/h₂ ≤ 7q/3. Since 0 ≤ R₄(a,u²) ≤ C₄(a), the difference J₄(a)−A₂/h₂ lies between zero and (7q/3) C₄(a). The depth comparison bounds C₄(a) and makes J₄ continuous near a₀.
-
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanHigherGapCorrections.higher_gap_recurrence`
-- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanHigherGapCorrections.pairFourthResidual_tendsto`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanHigherGapCorrections.quartic_quintic_correction`
 - Dependency: [D5/S3/Analytic/HypergeometricShiftTuran/Defs](../HypergeometricShiftTuran/Defs.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanCubicGapDefect](NymanCubicGapDefect.md)
-- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison](NymanDepthRemainderComparison.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanFiniteGapMovingDepth](NymanFiniteGapMovingDepth.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanSimplexGapMass](NymanSimplexGapMass.md)

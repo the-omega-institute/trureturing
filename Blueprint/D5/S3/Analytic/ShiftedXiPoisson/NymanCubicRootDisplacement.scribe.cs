@@ -58,37 +58,12 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                     + " " + "The actual and truncated roots both tend to c in rescaled coordinates."
                     + " " + "The secant of the two-term balance tends to 2(k+2)c^(k+1), and the secant contribution of the quadratic correction tends to zero."
                     + " " + "At the rescaled actual zero, multiplying the pole imbalance by (z/λ)^(k+2) gives the limit c^(k+2) C₃(1) after division by N K. Dividing by the positive limiting slope gives the stated displacement."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("unique-cubic-root"),
-                DeclarationHandle.Create(
-                    "D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.eventually_unique_cubic_gap_root"),
-                H("Existence and uniqueness for the cubic truncation"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "Fix k and let t tend to zero from the right, with q(t) tending to zero and eventually 0 < p(t) < q(t). Define B₃(x) = B₂(x) − N C₃(1−x) K and F₃(y) = y^(k+2) B₃(λ y) − P̃(λ y)."
-                    + " " + "The additional term retains a uniform Lipschitz bound before multiplying by N. The same positive secant estimate and the endpoint signs give an eventual root in (c/2, 3c/2) that is unique in [c/2, 3c/2]."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("quartic-root-displacement"),
-                DeclarationHandle.Create(
-                    "D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.quartic_gap_root_displacement"),
-                H("The signed displacement at the fourth-order gap scale"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "Under the actual-zero hypotheses above, take a family w that eventually solves F₃(w) = 0 in [c/2, 3c/2]. Put h₂ = p⁴+p²q²+q⁴. Then (z − λ w)/(λ N h₂) tends to −c J₄(1)/(2(k+2))."
-                    + " " + "At the actual zero B₃(z) − N P̃(z)/z^(k+2) = −N A₂, where A₂ is the fourth-order integral residual at depth 1−z. The normalized numerator in rescaled coordinates tends to −c^(k+2) J₄(1)."
-                    + " " + "Both rescaled roots tend to c. The secant tends to 2(k+2)c^(k+1), with a vanishing contribution from the correction. The limit applies even when the gap ratio has no limit."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison")),
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanCubicGapDefect")),
-            DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanHigherGapCorrections")),
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanTruncatedBalanceDisplacement")),
             DocumentEdge.Dependency.Create(

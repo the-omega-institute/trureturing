@@ -7,8 +7,6 @@
    digest: Compare the actual two-gap balance with its moving-depth quadratic truncation. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanDepthRemainderComparison
-import D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections
-
 import D5.S3.Analytic.ShiftedXiPoisson.NymanCubicGapDefect
 import D5.S3.Analytic.ShiftedXiPoisson.NymanTruncatedBalanceDisplacement
 import D5.S3.Analytic.ShiftedXiPoisson.NymanVaryingEndpointThresholdCorrection
@@ -66,7 +64,7 @@ private theorem centered_remainder_eq (m : ℕ) {a s : ℝ} (ha : 0 < a) (hs : 0
   apply (div_eq_iff (pow_ne_zero 2 hs.ne')).2
   linear_combination h2
 
-private theorem centered_integral_eq (k : ℕ) {p q x : ℝ} (hp : 0 < p) (hpq : p < q)
+theorem centered_integral_eq (k : ℕ) {p q x : ℝ} (hp : 0 < p) (hpq : p < q)
     (hx : x ≤ 1 / 2) :
     (gapNormalizer p q * scaledIntegral p q k (1, x) -
         truncatedIntegral (k + 1) (p * q) x) / gapNormalizer p q =
@@ -91,7 +89,7 @@ private theorem centered_integral_eq (k : ℕ) {p q x : ℝ} (hp : 0 < p) (hpq :
         div_mul_div_comm]
       ring
 
-private noncomputable def gapCorrection (m : ℕ) (p q a : ℝ) : ℝ :=
+noncomputable def gapCorrection (m : ℕ) (p q a : ℝ) : ℝ :=
   depthRemainderMass m 2 a -
     (2 * gapDefectMass (![p, q] : Fin 2 → ℝ)) * depthRemainder m 2 a 0 +
     (p ^ 2 + q ^ 2) * depthRemainderMass m 3 a
@@ -300,7 +298,7 @@ private theorem abs_gap_combination_le
       gcongr
       exact (abs_sub _ _).trans_eq (by rw [abs_mul, abs_of_nonneg hr])
 
-private theorem uniform_gap_correction (m : ℕ) :
+theorem uniform_gap_correction (m : ℕ) :
     ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
       ∀ {p q : ℝ}, |p| ≤ 1 → |q| ≤ 1 →
       ∀ {a b : ℝ}, a ∈ Icc (1 / 2 : ℝ) (3 / 2) → b ∈ Icc (1 / 2 : ℝ) (3 / 2) →
@@ -389,30 +387,17 @@ private theorem uniform_gap_correction (m : ℕ) :
 
 open NymanTruncatedBalanceDisplacement (limitScale limitScale_pos)
 
-private def HasUniformGapCorrectionBound (correction : ℝ → ℝ → ℝ → ℝ) : Prop :=
-  ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
-    ∀ {p q : ℝ}, |p| ≤ 1 → |q| ≤ 1 →
-    ∀ {a b : ℝ}, a ∈ Icc (1 / 2 : ℝ) (3 / 2) → b ∈ Icc (1 / 2 : ℝ) (3 / 2) →
-      |correction p q a| ≤ A ∧
-      |correction p q a - correction p q b| ≤ B * |a - b|
-
-private noncomputable def rescaledGapCorrection
-    (correction : ℝ → ℝ → ℝ → ℝ) (k : ℕ) (p q l y : ℝ) : ℝ :=
-  y ^ (k + 2) * correction p q (1 - l * y)
-
 private noncomputable def gapBalanceCorrection (k : ℕ) (p q l y : ℝ) : ℝ :=
-  rescaledGapCorrection (gapCorrection (k + 1)) k p q l y
+  y ^ (k + 2) * gapCorrection (k + 1) p q (1 - l * y)
 
-private theorem bounded_rescaledGapCorrection
-    (correction : ℝ → ℝ → ℝ → ℝ) (hbound : HasUniformGapCorrectionBound correction)
-    (k : ℕ) :
+private theorem bounded_gapBalanceCorrection (k : ℕ) :
     let c := limitScale k
     let band := Icc (c / 2) (3 * c / 2)
     ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
       ∀ {p q l : ℝ}, |p| ≤ 1 → |q| ≤ 1 → 0 ≤ l → l ≤ 1 → l * (3 * c / 2) ≤ 1 / 2 →
       ∀ {x y : ℝ}, x ∈ band → y ∈ band →
-        |rescaledGapCorrection correction k p q l x| ≤ A ∧
-        |rescaledGapCorrection correction k p q l x - rescaledGapCorrection correction k p q l y| ≤ B * |x - y| := by
+        |gapBalanceCorrection k p q l x| ≤ A ∧
+        |gapBalanceCorrection k p q l x - gapBalanceCorrection k p q l y| ≤ B * |x - y| := by
   dsimp only
   let c := limitScale k
   let R := 3 * c / 2
@@ -420,7 +405,7 @@ private theorem bounded_rescaledGapCorrection
   let P := R ^ (k + 2)
   have hc := limitScale_pos k
   have hR : 0 ≤ R := by dsimp [R, c]; positivity
-  obtain ⟨A, B, hA, hB, hAB⟩ := hbound
+  obtain ⟨A, B, hA, hB, hAB⟩ := uniform_gap_correction (k + 1)
   refine ⟨P * A, D * A + P * B, by dsimp [P]; positivity,
     by dsimp [D, P]; positivity, ?_⟩
   intro p q l hp hq hl0 hl1 hlR x y hx hy
@@ -433,7 +418,7 @@ private theorem bounded_rescaledGapCorrection
     exact ⟨by linarith, by linarith [mul_nonneg hl0 hz0]⟩
   have hax := ha x hx0 hx.2
   have hay := ha y hy0 hy.2
-  let U (z : ℝ) := correction p q (1 - l * z)
+  let U (z : ℝ) := gapCorrection (k + 1) p q (1 - l * z)
   have hUx : |U x| ≤ A := (hAB hp hq hax hax).1
   have hUy : |U y| ≤ A := (hAB hp hq hay hay).1
   have hU : |U x - U y| ≤ B * |x - y| := by
@@ -475,27 +460,22 @@ open NymanTruncatedBalanceDisplacement
     truncatedBalance_tendsto truncatedBalance_hasDerivAt balance_secant
     eventually_uniform_balance_slope)
 
-private noncomputable def correctedGapBalance (correction : ℝ → ℝ → ℝ → ℝ)
-    (k : ℕ) (p q l y : ℝ) : ℝ :=
-  truncatedBalance k p q l y + gapNormalizer p q * rescaledGapCorrection correction k p q l y
-
 /-- The quadratic truncation keeps the pole exactly and applies the correction at the actual depth. -/
 noncomputable def quadraticGapBalance (k : ℕ) (p q l y : ℝ) : ℝ :=
   truncatedBalance k p q l y + gapNormalizer p q * gapBalanceCorrection k p q l y
 
-private theorem eventually_uniform_rescaledGapCorrection
-    (correction : ℝ → ℝ → ℝ → ℝ) (hbound : HasUniformGapCorrectionBound correction) (k : ℕ) (p q : ℝ → ℝ)
+private theorem eventually_uniform_gapBalanceCorrection (k : ℕ) (p q : ℝ → ℝ)
     (hq : Tendsto q (𝓝[>] 0) (𝓝 0)) (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t) :
     let l := fun t => gapScale k (p t) (q t)
     let c := limitScale k
     let band := Icc (c / 2) (3 * c / 2)
-    let g t := rescaledGapCorrection correction k (p t) (q t) (l t)
+    let g t := gapBalanceCorrection k (p t) (q t) (l t)
     ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ ∀ᶠ t in 𝓝[>] (0 : ℝ), ∀ x ∈ band, ∀ y ∈ band,
       |g t x| ≤ A ∧ |g t x - g t y| ≤ B * |x - y| := by
   let l := fun t => gapScale k (p t) (q t)
   let R := 3 * limitScale k / 2
   obtain ⟨hp, _, hl⟩ := gap_limits k hq hpq
-  obtain ⟨A, B, hA, hB, h⟩ := bounded_rescaledGapCorrection correction hbound k
+  obtain ⟨A, B, hA, hB, h⟩ := bounded_gapBalanceCorrection k
   have hp1 : ∀ᶠ t in 𝓝[>] (0 : ℝ), |p t| ≤ 1 := by
     have H := hp.abs.eventually (Iio_mem_nhds (by norm_num : |(0 : ℝ)| < 1))
     exact H.mono fun _ ht => le_of_lt ht
@@ -515,13 +495,12 @@ private theorem eventually_uniform_rescaledGapCorrection
   intro x hx y hy
   exact h hpt hqt (gapScale_pos k ht.1 ht.2).le hlt hRt hx hy
 
-private theorem corrected_gap_balance_on_band
-    (correction : ℝ → ℝ → ℝ → ℝ) (hbound : HasUniformGapCorrectionBound correction) (k : ℕ) (p q : ℝ → ℝ)
+private theorem quadratic_gap_balance_on_band (k : ℕ) (p q : ℝ → ℝ)
     (hq : Tendsto q (𝓝[>] 0) (𝓝 0)) (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t) :
     let l := fun t => gapScale k (p t) (q t)
     let c := limitScale k
     let band := Icc (c / 2) (3 * c / 2)
-    let f t := correctedGapBalance correction k (p t) (q t) (l t)
+    let f t := quadraticGapBalance k (p t) (q t) (l t)
     (∀ᶠ t in 𝓝[>] (0 : ℝ), ContinuousOn (f t) band ∧ StrictMonoOn (f t) band) ∧
     (∀ v ∈ band, Tendsto (fun t => f t v) (𝓝[>] 0)
       (𝓝 (2 * v ^ (k + 2) - 4 * ((k : ℝ) + 1)))) := by
@@ -531,11 +510,11 @@ private theorem corrected_gap_balance_on_band
   let band := Icc (c / 2) (3 * c / 2)
   let L := ((k : ℝ) + 2) * (c / 2) ^ (k + 1)
   let f t := truncatedBalance k (p t) (q t) (l t)
-  let g t := rescaledGapCorrection correction k (p t) (q t) (l t)
+  let g t := gapBalanceCorrection k (p t) (q t) (l t)
   have hc := limitScale_pos k
   have hL : 0 < L := by dsimp [L, c]; positivity
   obtain ⟨hp, hN, hl⟩ := gap_limits k hq hpq
-  obtain ⟨A, B, hA, hB, hcorr⟩ := eventually_uniform_rescaledGapCorrection correction hbound k p q hq hpq
+  obtain ⟨A, B, hA, hB, hcorr⟩ := eventually_uniform_gapBalanceCorrection k p q hq hpq
   have hsmall : ∀ᶠ t in 𝓝[>] (0 : ℝ), N t * B < L := by
     have H := hN.mul_const B
     rw [zero_mul] at H
@@ -580,18 +559,18 @@ private theorem corrected_gap_balance_on_band
     change Tendsto (fun t => f t v + N t * g t v) (𝓝[>] 0) _
     simpa only [add_zero] using (truncatedBalance_tendsto k hp hq hl tendsto_const_nhds).add hzero
 
-private theorem eventually_unique_corrected_gap_root (correction : ℝ → ℝ → ℝ → ℝ)
-    (hbound : HasUniformGapCorrectionBound correction) (k : ℕ) (p q : ℝ → ℝ)
+/-- The exact-pole quadratic truncation eventually has one root in the rescaled band. -/
+theorem eventually_unique_quadratic_gap_root (k : ℕ) (p q : ℝ → ℝ)
     (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
     (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t) :
     let c := limitScale k
-    let f t := correctedGapBalance correction k (p t) (q t) (gapScale k (p t) (q t))
+    let f t := quadraticGapBalance k (p t) (q t) (gapScale k (p t) (q t))
     ∀ᶠ t in 𝓝[>] (0 : ℝ), ∃ y ∈ Ioo (c / 2) (3 * c / 2), f t y = 0 ∧
       ∀ z ∈ Icc (c / 2) (3 * c / 2), f t z = 0 → z = y := by
   let c := limitScale k
   let lo := c / 2
   let hi := 3 * c / 2
-  let f t := correctedGapBalance correction k (p t) (q t) (gapScale k (p t) (q t))
+  let f t := quadraticGapBalance k (p t) (q t) (gapScale k (p t) (q t))
   have hc : 0 < c := limitScale_pos k
   have hcp : c ^ (k + 2) = 2 * ((k : ℝ) + 1) := limitScale_pow k
   have hband : lo ≤ hi := by dsimp [lo, hi]; linarith
@@ -603,7 +582,7 @@ private theorem eventually_unique_corrected_gap_root (correction : ℝ → ℝ �
     have h := pow_lt_pow_left₀ (show c < hi by dsimp [hi]; linarith) hc.le
       (by omega : k + 2 ≠ 0)
     linarith
-  obtain ⟨hmono, hlim⟩ := corrected_gap_balance_on_band correction hbound k p q hq hpq
+  obtain ⟨hmono, hlim⟩ := quadratic_gap_balance_on_band k p q hq hpq
   filter_upwards [hmono, (hlim lo ⟨le_rfl, hband⟩).eventually (Iio_mem_nhds hleft),
     (hlim hi ⟨hband, le_rfl⟩).eventually (Ioi_mem_nhds hright)] with t ht hl hr
   obtain ⟨y, hy, hy0⟩ := intermediate_value_Icc hband ht.1
@@ -623,22 +602,10 @@ private theorem eventually_unique_corrected_gap_root (correction : ℝ → ℝ �
 open NymanTruncatedBalanceDisplacement
   (gapScale_pow balanceSlope slope_continuousAt slope_at_origin tendsto_of_nonneg_power)
 
-/-- The exact-pole quadratic truncation eventually has one root in the rescaled band. -/
-theorem eventually_unique_quadratic_gap_root (k : ℕ) (p q : ℝ → ℝ)
-    (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
-    (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t) :
-    let c := limitScale k
-    let f t := quadraticGapBalance k (p t) (q t) (gapScale k (p t) (q t))
-    ∀ᶠ t in 𝓝[>] (0 : ℝ), ∃ y ∈ Ioo (c / 2) (3 * c / 2), f t y = 0 ∧
-      ∀ z ∈ Icc (c / 2) (3 * c / 2), f t z = 0 → z = y := by
-  exact eventually_unique_corrected_gap_root (gapCorrection (k + 1))
-    (uniform_gap_correction (k + 1)) k p q hq hpq
-
-private theorem corrected_gap_root_tendsto (correction : ℝ → ℝ → ℝ → ℝ)
-    (hbound : HasUniformGapCorrectionBound correction) (k : ℕ) (p q w : ℝ → ℝ)
+private theorem quadratic_gap_root_tendsto (k : ℕ) (p q w : ℝ → ℝ)
     (hq : Tendsto q (𝓝[>] 0) (𝓝 0)) (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t)
     (hw : ∀ᶠ t in 𝓝[>] (0 : ℝ), w t ∈ Icc (limitScale k / 2) (3 * limitScale k / 2) ∧
-      correctedGapBalance correction k (p t) (q t) (gapScale k (p t) (q t)) (w t) = 0) :
+      quadraticGapBalance k (p t) (q t) (gapScale k (p t) (q t)) (w t) = 0) :
     Tendsto w (𝓝[>] 0) (𝓝 (limitScale k)) := by
   let c := limitScale k
   let lo := c / 2
@@ -648,7 +615,7 @@ private theorem corrected_gap_root_tendsto (correction : ℝ → ℝ → ℝ →
   have hlc : lo < c := by dsimp [lo]; linarith
   have hch : c < hi := by dsimp [hi]; linarith
   have hlo : 0 ≤ lo := by dsimp [lo]; positivity
-  obtain ⟨hmono, hlim⟩ := corrected_gap_balance_on_band correction hbound k p q hq hpq
+  obtain ⟨hmono, hlim⟩ := quadratic_gap_balance_on_band k p q hq hpq
   apply tendsto_order.2
   constructor
   · intro a ha
@@ -678,37 +645,69 @@ private theorem corrected_gap_root_tendsto (correction : ℝ → ℝ → ℝ →
     rw [ht.2] at hle
     exact (not_le.mpr hsign) hle
 
-private theorem corrected_gap_displacement
-    (correction : ℝ → ℝ → ℝ → ℝ) (hbound : HasUniformGapCorrectionBound correction)
-    (k : ℕ) (p q y w scale : ℝ → ℝ) (value : ℝ)
-    (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
-    (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t)
-    (hy : Tendsto y (𝓝[>] 0) (𝓝 (limitScale k)))
+/-- The signed displacement from the quadratic truncation, at the cubic gap scale. -/
+theorem cubic_gap_root_displacement (k : ℕ) (p q z w : ℝ → ℝ)
+    (hq : Tendsto q (𝓝[>] 0) (𝓝 0)) (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t)
+    (hz : ∀ᶠ t in 𝓝[>] (0 : ℝ), z t ∈ Ioo 0 (clusterDepth (q t) 1) ∧
+      derivative (p t) (q t) k 1 (z t) = 0)
     (hw : ∀ᶠ t in 𝓝[>] (0 : ℝ), w t ∈ Icc (limitScale k / 2) (3 * limitScale k / 2) ∧
-      correctedGapBalance correction k (p t) (q t) (gapScale k (p t) (q t)) (w t) = 0)
-    (hF : Tendsto (fun t => correctedGapBalance correction k (p t) (q t)
-      (gapScale k (p t) (q t)) (y t) / scale t) (𝓝[>] 0) (𝓝 value)) :
-    Tendsto (fun t => (y t - w t) / scale t) (𝓝[>] 0)
-      (𝓝 (value / (2 * ((k : ℝ) + 2) * limitScale k ^ (k + 1)))) := by
+      quadraticGapBalance k (p t) (q t) (gapScale k (p t) (q t)) (w t) = 0) :
+    let l t := gapScale k (p t) (q t)
+    let N t := gapNormalizer (p t) (q t)
+    let K t := cubicGapMass (![p t, q t] : Fin 2 → ℝ)
+    Tendsto (fun t => (z t - l t * w t) / (l t * N t * K t)) (𝓝[>] 0)
+      (𝓝 (limitScale k * depthRemainder (k + 1) 3 1 0 / (2 * ((k : ℝ) + 2)))) := by
   let c := limitScale k
-  change Tendsto y (𝓝[>] 0) (𝓝 c) at hy
   let l t := gapScale k (p t) (q t)
   let N t := gapNormalizer (p t) (q t)
+  let K t := cubicGapMass (![p t, q t] : Fin 2 → ℝ)
+  let y t := z t / l t
   let band := Icc (c / 2) (3 * c / 2)
-  let F t := correctedGapBalance correction k (p t) (q t) (l t)
+  let C := depthRemainder (k + 1) 3 1 0
+  let F t := quadraticGapBalance k (p t) (q t) (l t)
   let f t := truncatedBalance k (p t) (q t) (l t)
-  let g t := rescaledGapCorrection correction k (p t) (q t) (l t)
+  let g t := gapBalanceCorrection k (p t) (q t) (l t)
   have hc : 0 < c := limitScale_pos k
   obtain ⟨hp, hN, hl⟩ := gap_limits k hq hpq
   have hNpos {t : ℝ} (ht : 0 < p t ∧ p t < q t) : 0 < N t := by
     have hqt := ht.1.trans ht.2
     exact mul_pos (mul_pos ht.1 hqt) (add_pos ht.1 hqt)
-  have hwlim : Tendsto w (𝓝[>] 0) (𝓝 c) :=
-    corrected_gap_root_tendsto correction hbound k p q w hq hpq hw
+  have hwlim : Tendsto w (𝓝[>] 0) (𝓝 c) := quadratic_gap_root_tendsto k p q w hq hpq hw
+  obtain ⟨e, he, hze⟩ := (hpq.and hz).exists
+  have hk : Odd k := odd_of_eligible_root he.1 he.2 k hze.1 hze.2
+  have hzPow := NymanVaryingEndpointThresholdScale.varying_threshold_scale k p q hq hpq hk z
+    (by simpa only [clusterDepth, NymanThreeEndpointThresholdScale.derivative,
+      NymanThreeEndpointThresholdScale.cluster, one_pow, one_mul] using hz)
+  have hy : Tendsto y (𝓝[>] 0) (𝓝 c) := by
+    apply tendsto_of_nonneg_power k
+    · filter_upwards [hpq, hz] with t ht hzt
+      exact div_nonneg hzt.1.1.le (gapScale_pos k ht.1 ht.2).le
+    · refine hzPow.congr' ?_
+      filter_upwards [hpq] with t ht
+      dsimp only [y, l]
+      rw [div_pow, gapScale_pow k ht.1 ht.2, gapNormalizer]
   have hyband : ∀ᶠ t in 𝓝[>] (0 : ℝ), y t ∈ band :=
     (hy.eventually
       (Ioo_mem_nhds (show c / 2 < c by linarith) (show c < 3 * c / 2 by linarith))).mono
       fun _ ht => Ioo_subset_Icc_self ht
+  have hF : Tendsto (fun t => F t (y t) / (N t * K t)) (𝓝[>] 0)
+      (𝓝 (c ^ (k + 2) * C)) := by
+    refine ((hy.pow (k + 2)).mul (cubic_gap_balance_limit k p q z hq hpq hz)).congr' ?_
+    filter_upwards [hpq, hz] with t ht hzt
+    have hx : l t * y t = z t := mul_div_cancel₀ _ (gapScale_pos k ht.1 ht.2).ne'
+    have hpow : y t ^ (k + 2) * N t = z t ^ (k + 2) := by
+      have hlPow : l t ^ (k + 2) = N t := gapScale_pow k ht.1 ht.2
+      rw [← hlPow, ← mul_pow, mul_comm, hx]
+    have hpole : y t ^ (k + 2) *
+        (N t * (scaledPole (p t) (q t) k (1, z t) / z t ^ (k + 2))) =
+        scaledPole (p t) (q t) k (1, z t) := by
+      rw [← mul_assoc, hpow, mul_div_cancel₀ _ (pow_ne_zero _ hzt.1.1.ne')]
+    change y t ^ (k + 2) * ((_ - _) / (N t * K t)) = F t (y t) / (N t * K t)
+    rw [← mul_div_assoc, mul_sub, hpole]
+    unfold F quadraticGapBalance truncatedBalance gapBalanceCorrection quadraticGapIntegral
+    rw [hx]
+    congr 1
+    ring
   let secant t v := v ∈ Icc (min (w t) (y t)) (max (w t) (y t)) ∧
     f t (y t) - f t (w t) = balanceSlope k (p t) (q t) (l t) v * (y t - w t)
   have hs : ∀ᶠ t in 𝓝[>] (0 : ℝ), ∃ v, secant t v := by
@@ -730,7 +729,7 @@ private theorem corrected_gap_displacement
     simpa only [Function.comp_def, slope_at_origin, slope, D] using
       (slope_continuousAt k c).tendsto.comp ((hp.prodMk_nhds (hq.prodMk_nhds hl)).prodMk_nhds hvlim)
   let r t := N t * (g t (y t) - g t (w t)) / (y t - w t)
-  obtain ⟨A, B, _, hB, hcorr⟩ := eventually_uniform_rescaledGapCorrection correction hbound k p q hq hpq
+  obtain ⟨A, B, _, hB, hcorr⟩ := eventually_uniform_gapBalanceCorrection k p q hq hpq
   have hrlim : Tendsto r (𝓝[>] 0) (𝓝 0) := by
     have hbound := hN.mul_const B
     rw [zero_mul] at hbound
@@ -747,8 +746,14 @@ private theorem corrected_gap_displacement
   have htotal := hslim.add hrlim
   rw [add_zero] at htotal
   have hquot := hF.div htotal hD.ne'
+  have hconst : c ^ (k + 2) * C / D = c * C / (2 * ((k : ℝ) + 2)) := by
+    rw [show k + 2 = (k + 1) + 1 by omega, pow_succ]
+    dsimp only [D]
+    field_simp [hc.ne']
+  rw [hconst] at hquot
   refine hquot.congr' ?_
-  filter_upwards [hw, hv, htotal.eventually (Ioi_mem_nhds hD)] with t hwt hvt hst
+  filter_upwards [hpq, hw, hv, htotal.eventually (Ioi_mem_nhds hD)] with t ht hwt hvt hst
+  have hl0 : l t ≠ 0 := (gapScale_pos k ht.1 ht.2).ne'
   have hs0 : slope t + r t ≠ 0 := (show 0 < slope t + r t from hst).ne'
   have hr : r t * (y t - w t) = N t * (g t (y t) - g t (w t)) := by
     by_cases h : y t = w t
@@ -759,283 +764,10 @@ private theorem corrected_gap_displacement
     have hsec : f t (y t) - f t (w t) = slope t * (y t - w t) := hvt.2
     change f t (y t) + N t * g t (y t) = _
     linear_combination hsec + hw0 - hr
-  change (F t (y t) / scale t) / (slope t + r t) = _
-  rw [hdiff, div_div, mul_comm (scale t), mul_div_mul_left _ _ hs0]
-
-/-- The signed displacement from the quadratic truncation, at the cubic gap scale. -/
-theorem cubic_gap_root_displacement (k : ℕ) (p q z w : ℝ → ℝ)
-    (hq : Tendsto q (𝓝[>] 0) (𝓝 0)) (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t)
-    (hz : ∀ᶠ t in 𝓝[>] (0 : ℝ), z t ∈ Ioo 0 (clusterDepth (q t) 1) ∧
-      derivative (p t) (q t) k 1 (z t) = 0)
-    (hw : ∀ᶠ t in 𝓝[>] (0 : ℝ), w t ∈ Icc (limitScale k / 2) (3 * limitScale k / 2) ∧
-      quadraticGapBalance k (p t) (q t) (gapScale k (p t) (q t)) (w t) = 0) :
-    let l t := gapScale k (p t) (q t)
-    let N t := gapNormalizer (p t) (q t)
-    let K t := cubicGapMass (![p t, q t] : Fin 2 → ℝ)
-    Tendsto (fun t => (z t - l t * w t) / (l t * N t * K t)) (𝓝[>] 0)
-      (𝓝 (limitScale k * depthRemainder (k + 1) 3 1 0 / (2 * ((k : ℝ) + 2)))) := by
-  let c := limitScale k
-  let l t := gapScale k (p t) (q t)
-  let N t := gapNormalizer (p t) (q t)
-  let K t := cubicGapMass (![p t, q t] : Fin 2 → ℝ)
-  let y t := z t / l t
-  let C := depthRemainder (k + 1) 3 1 0
-  let F t := quadraticGapBalance k (p t) (q t) (l t)
-  have hc : 0 < c := limitScale_pos k
-  obtain ⟨e, he, hze⟩ := (hpq.and hz).exists
-  have hk : Odd k := odd_of_eligible_root he.1 he.2 k hze.1 hze.2
-  have hzPow := NymanVaryingEndpointThresholdScale.varying_threshold_scale k p q hq hpq hk z
-    (by simpa only [clusterDepth, NymanThreeEndpointThresholdScale.derivative,
-      NymanThreeEndpointThresholdScale.cluster, one_pow, one_mul] using hz)
-  have hy : Tendsto y (𝓝[>] 0) (𝓝 c) := by
-    apply tendsto_of_nonneg_power k
-    · filter_upwards [hpq, hz] with t ht hzt
-      exact div_nonneg hzt.1.1.le (gapScale_pos k ht.1 ht.2).le
-    · refine hzPow.congr' ?_
-      filter_upwards [hpq] with t ht
-      dsimp only [y, l]
-      rw [div_pow, gapScale_pow k ht.1 ht.2, gapNormalizer]
-  have hF : Tendsto (fun t => F t (y t) / (N t * K t)) (𝓝[>] 0)
-      (𝓝 (c ^ (k + 2) * C)) := by
-    refine ((hy.pow (k + 2)).mul (cubic_gap_balance_limit k p q z hq hpq hz)).congr' ?_
-    filter_upwards [hpq, hz] with t ht hzt
-    have hx : l t * y t = z t := mul_div_cancel₀ _ (gapScale_pos k ht.1 ht.2).ne'
-    have hpow : y t ^ (k + 2) * N t = z t ^ (k + 2) := by
-      have hlPow : l t ^ (k + 2) = N t := gapScale_pow k ht.1 ht.2
-      rw [← hlPow, ← mul_pow, mul_comm, hx]
-    have hpole : y t ^ (k + 2) *
-        (N t * (scaledPole (p t) (q t) k (1, z t) / z t ^ (k + 2))) =
-        scaledPole (p t) (q t) k (1, z t) := by
-      rw [← mul_assoc, hpow, mul_div_cancel₀ _ (pow_ne_zero _ hzt.1.1.ne')]
-    change y t ^ (k + 2) * ((_ - _) / (N t * K t)) = F t (y t) / (N t * K t)
-    rw [← mul_div_assoc, mul_sub, hpole]
-    unfold F quadraticGapBalance truncatedBalance gapBalanceCorrection rescaledGapCorrection quadraticGapIntegral
-    rw [hx]
-    congr 1
-    ring
-  have hquot := corrected_gap_displacement (gapCorrection (k + 1))
-    (uniform_gap_correction (k + 1)) k p q y w (fun t => N t * K t) (c ^ (k + 2) * C)
-    hq hpq hy hw hF
-  have hconst : c ^ (k + 2) * C / (2 * ((k : ℝ) + 2) * c ^ (k + 1)) =
-      c * C / (2 * ((k : ℝ) + 2)) := by
-    rw [show k + 2 = (k + 1) + 1 by omega, pow_succ]
-    field_simp [hc.ne']
-  rw [show limitScale k = c from rfl, hconst] at hquot
-  refine hquot.congr' ?_
-  filter_upwards [hpq] with t ht
-  have hl0 : l t ≠ 0 := (gapScale_pos k ht.1 ht.2).ne'
   have hscale : l t * (y t - w t) = z t - l t * w t := by
     rw [mul_sub, mul_div_cancel₀ _ hl0]
-  change (y t - w t) / (N t * K t) = _
-  rw [← hscale, mul_assoc (l t), mul_div_mul_left _ _ hl0]
-
-open NymanHigherGapCorrections (higherRemainderMass higherRemainderMass_two pairFourthResidual_tendsto)
-
-private noncomputable def cubicGapIntegral (k : ℕ) (p q x : ℝ) : ℝ :=
-  quadraticGapIntegral k p q x -
-    gapNormalizer p q * (depthRemainder (k+1) 3 (1-x) 0 * cubicGapMass (![p,q] : Fin 2 → ℝ))
-
-private theorem cubic_gap_integral_exact (k : ℕ) {p q x : ℝ} (hp : 0 < p) (hpq : p < q)
-    (hx : x ≤ 1/2) :
-    cubicGapIntegral k p q x - gapNormalizer p q * scaledIntegral p q k (1,x) =
-      -(gapNormalizer p q * higherRemainderMass (k+1) 2 1 (1-x) (![p,q] : Fin 2 → ℝ)) := by
-  have ha : 0 < 1-x := by linarith
-  let gaps : Fin 2 → ℝ := ![p,q]
-  let N := gapNormalizer p q
-  have hN : N ≠ 0 := by
-    dsimp [N, gapNormalizer]
-    exact (mul_pos (mul_pos hp (hp.trans hpq)) (add_pos hp (hp.trans hpq))).ne'
-  have hI := (div_eq_iff hN).mp (centered_integral_eq k hp hpq hx)
-  have h := higherRemainderMass_two (k+1) 1 ha gaps
-  change higherRemainderMass (k+1) 2 1 (1-x) gaps =
-    depthRemainder (k+1) 3 (1-x) 0 * cubicGapMass gaps -
-      (depthRemainderMass (k+1) 3 (1-x) * (∑ i : Fin 2, (gaps i)^2) -
-        depthQuadraticDefect (k+1) (1-x) gaps) at h
-  rw [show (∑ i : Fin 2, (gaps i)^2) = p^2+q^2 by
-    simp only [gaps, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]] at h
-  unfold cubicGapIntegral quadraticGapIntegral gapCorrection
-  unfold depthQuadraticDefect at h
-  change _ = - (N * higherRemainderMass (k+1) 2 1 (1-x) gaps)
-  linear_combination -hI + N * h
-
-private theorem quartic_gap_balance_limit (k : ℕ) (p q z : ℝ → ℝ)
-    (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
-    (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t)
-    (hz : ∀ᶠ t in 𝓝[>] (0 : ℝ), z t ∈ Ioo 0 (clusterDepth (q t) 1) ∧
-      derivative (p t) (q t) k 1 (z t) = 0) :
-    let N t := gapNormalizer (p t) (q t)
-    let h t := (p t)^4 + (p t)^2*(q t)^2 + (q t)^4
-    Tendsto (fun t => (cubicGapIntegral k (p t) (q t) (z t) -
-        N t * (scaledPole (p t) (q t) k (1,z t) / (z t)^(k+2))) / (N t * h t))
-      (𝓝[>] 0) (𝓝 (-depthRemainderMass (k+1) 4 1)) := by
-  dsimp only
-  let N t := gapNormalizer (p t) (q t)
-  let a t := 1 - z t
-  obtain ⟨e, he, hze⟩ := (hpq.and hz).exists
-  have hk : Odd k := odd_of_eligible_root he.1 he.2 k hze.1 hze.2
-  have hz0 := root_tendsto_zero k hk p q z hq hpq hz
-  have ha : Tendsto a (𝓝[>] 0) (𝓝 1) := by
-    simpa only [a, sub_zero] using tendsto_const_nhds.sub hz0
-  have hA := (pairFourthResidual_tendsto (k+1) p q a (by norm_num) ha hq
-    (hpq.mono fun _ h => ⟨h.1.le,h.2⟩)).neg
-  refine hA.congr' ?_
-  filter_upwards [hpq, hz, hz0.eventually (Iio_mem_nhds (by norm_num : (0:ℝ) < 1/2))] with t ht hzt hsmall
-  have hq0 : 0 < q t := ht.1.trans ht.2
-  have hN : N t ≠ 0 := (mul_pos (mul_pos ht.1 hq0) (add_pos ht.1 hq0)).ne'
-  have hbal := scaled_balance ht.1 ht.2 zero_lt_one k hk hzt.1
-  simp only [hzt.2, one_pow, one_mul, mul_zero] at hbal
-  have hfac : (k.factorial : ℝ) ≠ 0 := by positivity
-  have hread := sub_eq_zero.mp ((mul_eq_zero.mp hbal.symm).resolve_left hfac)
-  have hpole : scaledPole (p t) (q t) k (1,z t) / (z t)^(k+2) =
-      scaledIntegral (p t) (q t) k (1,z t) :=
-    (div_eq_iff (pow_ne_zero _ hzt.1.1.ne')).2 (hread.trans (mul_comm _ _))
-  rw [hpole, cubic_gap_integral_exact k ht.1 ht.2 hsmall.le]
-  change -(higherRemainderMass (k+1) 2 1 (a t) (![p t,q t] : Fin 2 → ℝ) /
-    ((p t)^4+(p t)^2*(q t)^2+(q t)^4)) = _
-  rw [neg_div, mul_div_mul_left _ _ hN]
-
-
-open NymanCubicGapDefect (cubicGapMass_bound)
-
-private noncomputable def cubicGapCorrection (m : ℕ) (p q a : ℝ) : ℝ :=
-  gapCorrection m p q a - depthRemainder m 3 a 0 * cubicGapMass (![p,q] : Fin 2 → ℝ)
-
-private theorem uniform_cubic_gap_correction (m : ℕ) :
-    ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
-      ∀ {p q : ℝ}, |p| ≤ 1 → |q| ≤ 1 →
-      ∀ {a b : ℝ}, a ∈ Icc (1 / 2 : ℝ) (3 / 2) → b ∈ Icc (1 / 2 : ℝ) (3 / 2) →
-        |cubicGapCorrection m p q a| ≤ A ∧
-        |cubicGapCorrection m p q a - cubicGapCorrection m p q b| ≤ B * |a - b| := by
-  let lo : ℝ := 1/2
-  have hlo : 0 < lo := by norm_num [lo]
-  let C (x : ℝ) := depthRemainder m 3 x 0
-  let L := ((m + 3 : ℕ) : ℝ) * C lo / lo
-  have hC₀ : 0 ≤ C lo := (depthRemainder_compare hlo le_rfl le_rfl m 3).1
-  have hL : 0 ≤ L := by dsimp [L]; positivity
-  obtain ⟨A,B,hA,hB,hAB⟩ := uniform_gap_correction m
-  refine ⟨A+8*C lo,B+8*L,by positivity,by positivity,?_⟩
-  intro p q hp hq a b ha hb
-  let K := cubicGapMass (![p,q] : Fin 2 → ℝ)
-  have hK := cubicGapMass_bound (![p,q] : Fin 2 → ℝ)
-  simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at hK
-  have hS : p^2+q^2 ≤ 2 := by
-    linarith [(sq_le_one_iff_abs_le_one p).2 hp, (sq_le_one_iff_abs_le_one q).2 hq]
-  have hS0 : 0 ≤ p^2+q^2 := by positivity
-  have hs : √(p^2+q^2) ≤ 2 := by
-    rw [Real.sqrt_le_iff]
-    constructor <;> linarith
-  have hKcap : |K| ≤ 8 := by
-    rw [abs_of_nonneg hK.1]
-    calc
-      _ ≤ 2 * (p^2+q^2) * √(p^2+q^2) := hK.2
-      _ ≤ 2 * 2 * 2 :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hS (by norm_num)) hs
-          (Real.sqrt_nonneg _) (by norm_num)
-      _ = _ := by norm_num
-  have hCa := depthRemainder_compare hlo ha.1 (le_rfl : (0:ℝ) ≤ 0) m 3
-  have haC : |C a| ≤ C lo := by rw [abs_of_nonneg hCa.1]; exact hCa.2.1
-  obtain ⟨hma,hml⟩ := hAB hp hq ha hb
-  have hcl : |C a - C b| ≤ L * |a-b| :=
-    depthRemainder_depth_lipschitz m 3 hlo (le_rfl : (0:ℝ) ≤ 0) ha.1 hb.1
-  constructor
-  · change |gapCorrection m p q a - C a * K| ≤ _
-    calc
-      _ ≤ |gapCorrection m p q a| + |C a * K| := abs_sub _ _
-      _ ≤ _ := by
-        rw [abs_mul, mul_comm 8 (C lo)]
-        exact add_le_add hma (mul_le_mul haC hKcap (abs_nonneg _) hC₀)
-  · change |(gapCorrection m p q a - C a*K) - (gapCorrection m p q b - C b*K)| ≤ _
-    rw [show (gapCorrection m p q a - C a*K) - (gapCorrection m p q b - C b*K) =
-      (gapCorrection m p q a - gapCorrection m p q b) - (C a-C b)*K by ring]
-    calc
-      _ ≤ |gapCorrection m p q a - gapCorrection m p q b| + |(C a-C b)*K| := abs_sub _ _
-      _ ≤ B*|a-b| + (L*|a-b|)*8 := by rw [abs_mul]; gcongr
-      _ = _ := by ring
-
-private noncomputable def cubicGapBalanceCorrection (k : ℕ) (p q l y : ℝ) : ℝ :=
-  rescaledGapCorrection (cubicGapCorrection (k + 1)) k p q l y
-
-/-- The cubic truncation keeps the pole exactly and applies the correction at the actual depth. -/
-noncomputable def cubicGapBalance (k : ℕ) (p q l y : ℝ) : ℝ :=
-  truncatedBalance k p q l y + gapNormalizer p q * cubicGapBalanceCorrection k p q l y
-
-/-- The exact-pole cubic truncation eventually has one root in the rescaled band. -/
-theorem eventually_unique_cubic_gap_root (k : ℕ) (p q : ℝ → ℝ)
-    (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
-    (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t) :
-    let c := limitScale k
-    let f t := cubicGapBalance k (p t) (q t) (gapScale k (p t) (q t))
-    ∀ᶠ t in 𝓝[>] (0 : ℝ), ∃ y ∈ Ioo (c / 2) (3 * c / 2), f t y = 0 ∧
-      ∀ z ∈ Icc (c / 2) (3 * c / 2), f t z = 0 → z = y := by
-  exact eventually_unique_corrected_gap_root (cubicGapCorrection (k + 1))
-    (uniform_cubic_gap_correction (k + 1)) k p q hq hpq
-
-/-- Relative to the cubic truncation, the actual root has a signed fourth-order displacement. -/
-theorem quartic_gap_root_displacement (k : ℕ) (p q z w : ℝ → ℝ)
-    (hq : Tendsto q (𝓝[>] 0) (𝓝 0)) (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t)
-    (hz : ∀ᶠ t in 𝓝[>] (0 : ℝ), z t ∈ Ioo 0 (clusterDepth (q t) 1) ∧
-      derivative (p t) (q t) k 1 (z t) = 0)
-    (hw : ∀ᶠ t in 𝓝[>] (0 : ℝ), w t ∈ Icc (limitScale k / 2) (3 * limitScale k / 2) ∧
-      cubicGapBalance k (p t) (q t) (gapScale k (p t) (q t)) (w t) = 0) :
-    let l t := gapScale k (p t) (q t)
-    let N t := gapNormalizer (p t) (q t)
-    let H t := (p t) ^ 4 + (p t) ^ 2 * (q t) ^ 2 + (q t) ^ 4
-    Tendsto (fun t => (z t - l t * w t) / (l t * N t * H t)) (𝓝[>] 0)
-      (𝓝 (limitScale k * (-depthRemainderMass (k + 1) 4 1) / (2 * ((k : ℝ) + 2)))) := by
-  let c := limitScale k
-  let l t := gapScale k (p t) (q t)
-  let N t := gapNormalizer (p t) (q t)
-  let H t := (p t) ^ 4 + (p t) ^ 2 * (q t) ^ 2 + (q t) ^ 4
-  let y t := z t / l t
-  let C := (-depthRemainderMass (k + 1) 4 1)
-  let F t := cubicGapBalance k (p t) (q t) (l t)
-  have hc : 0 < c := limitScale_pos k
-  obtain ⟨e, he, hze⟩ := (hpq.and hz).exists
-  have hk : Odd k := odd_of_eligible_root he.1 he.2 k hze.1 hze.2
-  have hzPow := NymanVaryingEndpointThresholdScale.varying_threshold_scale k p q hq hpq hk z
-    (by simpa only [clusterDepth, NymanThreeEndpointThresholdScale.derivative,
-      NymanThreeEndpointThresholdScale.cluster, one_pow, one_mul] using hz)
-  have hy : Tendsto y (𝓝[>] 0) (𝓝 c) := by
-    apply tendsto_of_nonneg_power k
-    · filter_upwards [hpq, hz] with t ht hzt
-      exact div_nonneg hzt.1.1.le (gapScale_pos k ht.1 ht.2).le
-    · refine hzPow.congr' ?_
-      filter_upwards [hpq] with t ht
-      dsimp only [y, l]
-      rw [div_pow, gapScale_pow k ht.1 ht.2, gapNormalizer]
-  have hF : Tendsto (fun t => F t (y t) / (N t * H t)) (𝓝[>] 0)
-      (𝓝 (c ^ (k + 2) * C)) := by
-    refine ((hy.pow (k + 2)).mul (quartic_gap_balance_limit k p q z hq hpq hz)).congr' ?_
-    filter_upwards [hpq, hz] with t ht hzt
-    have hx : l t * y t = z t := mul_div_cancel₀ _ (gapScale_pos k ht.1 ht.2).ne'
-    have hpow : y t ^ (k + 2) * N t = z t ^ (k + 2) := by
-      have hlPow : l t ^ (k + 2) = N t := gapScale_pow k ht.1 ht.2
-      rw [← hlPow, ← mul_pow, mul_comm, hx]
-    have hpole : y t ^ (k + 2) *
-        (N t * (scaledPole (p t) (q t) k (1, z t) / z t ^ (k + 2))) =
-        scaledPole (p t) (q t) k (1, z t) := by
-      rw [← mul_assoc, hpow, mul_div_cancel₀ _ (pow_ne_zero _ hzt.1.1.ne')]
-    change y t ^ (k + 2) * ((_ - _) / (N t * H t)) = F t (y t) / (N t * H t)
-    rw [← mul_div_assoc, mul_sub, hpole]
-    unfold F cubicGapBalance truncatedBalance cubicGapBalanceCorrection rescaledGapCorrection
-      cubicGapIntegral quadraticGapIntegral cubicGapCorrection
-    rw [hx]
-    congr 1
-    ring
-  have hquot := corrected_gap_displacement (cubicGapCorrection (k + 1))
-    (uniform_cubic_gap_correction (k + 1)) k p q y w (fun t => N t * H t) (c ^ (k + 2) * C)
-    hq hpq hy hw hF
-  have hconst : c ^ (k + 2) * C / (2 * ((k : ℝ) + 2) * c ^ (k + 1)) =
-      c * C / (2 * ((k : ℝ) + 2)) := by
-    rw [show k + 2 = (k + 1) + 1 by omega, pow_succ]
-    field_simp [hc.ne']
-  rw [show limitScale k = c from rfl, hconst] at hquot
-  refine hquot.congr' ?_
-  filter_upwards [hpq] with t ht
-  have hl0 : l t ≠ 0 := (gapScale_pos k ht.1 ht.2).ne'
-  have hscale : l t * (y t - w t) = z t - l t * w t := by
-    rw [mul_sub, mul_div_cancel₀ _ hl0]
-  change (y t - w t) / (N t * H t) = _
-  rw [← hscale, mul_assoc (l t), mul_div_mul_left _ _ hl0]
+  change (F t (y t) / (N t * K t)) / (slope t + r t) = _
+  rw [hdiff, ← hscale, mul_assoc (l t), mul_div_mul_left _ _ hl0]
+  rw [div_div, mul_comm (N t * K t), mul_div_mul_left _ _ hs0]
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanCubicRootDisplacement
