@@ -1,0 +1,16 @@
+{
+  "lane": "fixed",
+  "base": "fc1e1279147e9c73f9373d5f0a21e161be00df24",
+  "head": "cd698f7f351f6d15a81f78fde54c3efa8313860d",
+  "rollback": "45706298338cfa04f1f24b96818fed061b2bfc09",
+  "profile": "Meta/analysis-managed-lean/mise.toml",
+  "changed": [
+    ".github/workflows/lean-analysis-fixtures.yml",
+    "Meta/FILEMAP.toml",
+    "Meta/analysis-managed-lean/mise.toml"
+  ],
+  "destination": "integration-analysis-fixture-cache-keys-4585b89dcb",
+  "adoption_ref": "feature/analysis-managed-lean-fixed-cd698f7f351f",
+  "replay_ref": "feature/analysis-managed-lean-replay-fixed-cd698f7f351f",
+  "production_ref": "integration-ci-analysis-managed-lean-fixed-cd698f7f351f-tests"
+}
