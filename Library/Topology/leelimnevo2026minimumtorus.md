@@ -1296,3 +1296,23 @@ particular one can collapse any five-simplices along free
 four-faces to obtain a four-dimensional model.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420148011)
+
+## The twenty-one-vertex fourfold case requires a rank-two cut
+
+Suppose a simplicial complex on twenty-one vertices has a nonzero
+rational fourfold cup product. Some seven-label induced subcomplex
+has restriction rank exactly two on the four detecting classes.
+The complementary fourteen-label subcomplex retains all four
+degree-one directions and has exactly two independent triple
+products from those directions.
+
+If all seven-label cuts had rank at least three, a supported
+four-simplex would require five or six exterior facet apices and
+ten distinct exterior ridge apices. Changing the base four-simplex
+across a facet then forces the same period between two ridge apices
+to vanish by a supported triangle and to be nonzero by seven-label
+restriction rank. The preceding three-triple theorem gives the
+lower bound of two for all seven-label cuts. The complementary
+relative cup pairing gives the exact triple-product rank.
+
+[Proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420615531)
