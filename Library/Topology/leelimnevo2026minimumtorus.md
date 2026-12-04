@@ -457,3 +457,33 @@ At a proper six-serving (2,2,2) base with one unrestricted unused exterior label
 
 With exactly three singleton serving labels, all three opposite-base edges are supported. Signed exterior-link constraints exclude the one-unsupported case, completing the earlier two-unsupported rank obstruction. The all-supported coface patterns remain open.
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398164752)
+
+## Additional degree-four restrictions on the spare and the proper five-serving case
+
+If both mandatory triples at an inactive pair have a bad cross pair, the spare serves no column. The signed four-facet surgery also excludes supported spare service at either matched apex in the remaining configurations. In particular the seven-serving inactive-pair case cannot have bad pairs in both triples. The complementary core may still contain nonzero cup-support triangles involving the bad edge and the opposite matched apex or the other mandatory triple.
+[Proof and corrected independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398518114)
+
+In the normalized proper (2,2,1) case with minimum serving count five, all five opposite-base edges belong to the detecting support at both the original and the common-label pivot bases. The four base/pivot labels are universal in the support graph. Exact signed detour links and seven-label restrictions give further incidence conditions with two arbitrary unused exterior labels.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398518068)
+
+## Cone transfer in the two noncyclic three-serving configurations
+
+At a degree-four base with exactly three common serving labels and all three opposite edges supported, the no-arrow and outward-star common coface patterns are impossible. The signed links at two sinks yield a common four-cycle on the four unused labels. The residual one-apex boundaries are scalar multiples of this cycle and their coefficients sum to zero. A single auxiliary vertex closes the multi-apex chain on at most nine labels, with zero alternating-cup contribution from each added tetrahedron. The outward-star proof also uses the actual boundary at the source's common face and independence of the two unused diagonals to exclude supported source tetrahedra using those diagonals. The auxiliary cycle retains the original nonzero triple cup evaluation, contradicting the general fourteen-vertex bound. The directed-cycle configuration is excluded by the next result.
+
+[Complete proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398743652)
+
+## All-supported proper six-serving link restrictions
+
+At a proper (2,2,2) degree-four base with all six opposite edges in the detecting support, the two reviewed conditional exclusions give at least two spare incidences, at least seven directed ordinary coface incidences in total, and at most five of the twelve cross-column pairs without a directed supported coface. The general six-serving distribution remains open.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398744116)
+
+## Complete exclusion of three-serving degree-four bases
+
+In the last common-coface pattern, a directed three-cycle, the six mandatory corner faces at each apex force actual equalities among unused-label periods. Exact six- and seven-label rank tests on the simultaneous equality classes show that at least three of the four unused labels have identical actual spoke periods across all four apices. An independent analytic route rules out two source links omitting the same label and proves the same rigidity by the fifteen corner-pair tests.
+
+Every multi-apex tetrahedron then lies on the four apices and at most one unused label. The actual signed boundary equations separate this chain from the four one-apex cones, and every apex link in those cones is a closed two-cycle. The multi-apex cycle has zero triple-cup evaluation by the fourteen-vertex lower bound. Among the four closed links, two can be made compatible on the remaining unused label: when all use it, its nonzero signed link cycle in each two-chain requires at least three neighbors among the nine vertices with fixed apex periods. There are at most three distinct compatible periods, by disjointness of the corresponding neighbor sets. An explicit double-cone extension then transfers one apex link to another, preserving the nonzero triple-cup evaluation while removing an apex. This contradicts the fourteen-vertex lower bound.
+
+Together with the earlier no-arrow and outward-star exclusions, this proves that the support-minimal fourteen-label rational torus-ring normal form has no degree-four base with exactly three serving vertices. The minimum remaining degree-four service count is four. The four-, five-, six-, seven-serving cases and lower supported incidence remain open.
+
+[Complete proofs, exact certificate, and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399031027)
