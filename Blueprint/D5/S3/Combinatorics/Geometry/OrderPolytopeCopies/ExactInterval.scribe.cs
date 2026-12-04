@@ -12,7 +12,7 @@ internal sealed class ExactIntervalDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef PosetPolytopes =
         LibraryNoteRef.Create("D5/L/Convexity/stanley1986posetpolytopes");
     private static readonly LibraryNoteRef BinaryPatterns =
-        LibraryNoteRef.Create("D5/L/Combinatorics/codex2026first");
+        LibraryNoteRef.Create("D5/L/Convexity/codex2026first");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact copy counts for three disjoint two-element chains.",

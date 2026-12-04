@@ -8,7 +8,7 @@ internal sealed class HomothetsDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Descent/mou2026homotheticbarcodes");
     private static readonly LibraryNoteRef BinaryPatterns =
-        LibraryNoteRef.Create("D5/L/Combinatorics/codex2026first");
+        LibraryNoteRef.Create("D5/L/Convexity/codex2026first");
     private static readonly LibraryNoteRef PosetPolytopes =
         LibraryNoteRef.Create("D5/L/Convexity/stanley1986posetpolytopes");
 

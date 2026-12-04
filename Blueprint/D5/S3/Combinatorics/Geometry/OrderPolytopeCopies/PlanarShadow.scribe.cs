@@ -8,7 +8,7 @@ internal sealed class PlanarShadowDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Descent/mou2026homotheticbarcodes");
     private static readonly LibraryNoteRef Translates =
-        LibraryNoteRef.Create("D5/L/Combinatorics/abrego2010maximum");
+        LibraryNoteRef.Create("D5/L/Convexity/abrego2010maximum");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Planar triangle shadows over the reals.",
