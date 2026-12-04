@@ -1550,3 +1550,24 @@ Completing the signed boundary while retaining all six exterior
 double products remains open.
 
 [Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7424195649)
+
+## Minimum degree for three triple products on fifteen labels
+
+Every joint pure support of three independent rational triple
+evaluations from one four-dimensional degree-one subspace has
+minimum degree at least eleven on fifteen labels. The localized
+two-cycles in the allowed clique link must span at least two
+homology classes. Two cycles in the localization kernel could
+be filled and transferred away from the vertex while preserving
+both independent evaluations, which is impossible on fourteen
+labels.
+
+Seven-label injectivity permits at most eleven allowed edges
+on any six rim labels. The exact classification through ten
+neighbors uses that bound and rational boundary matrices. For
+each link candidate, the coordinate functionals on its second
+homology bound the number of triangles that require an exterior
+coface. The rank constraints make the available exterior apices
+insufficient. Independent replays verified each exclusion.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7424572733)
