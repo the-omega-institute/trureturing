@@ -1,0 +1,30 @@
+using StrataLint.Scribe;
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S0.FiniteGeometry.JohnsonRaviLowResidues;
+
+internal sealed class JohnsonRaviLowResiduesTwentyThreeDocument : IScribeDocumentDefinition
+{
+    private const string Module = "D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyThree";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/FiniteGeometry/johnsonravi2026additive");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "Attained ordered triple maxima at residue distance twenty-three modulo 81.",
+        H("Johnson–Ravi Problem 7.1 at residue distance twenty-three"),
+        Blocks(
+            Claim("greatest_ordered_triple_count_twenty_three", "The attained natural maximum",
+                "Let r=t mod 81 and min(r,81−r)=23. For 27≤s≤81 and s,t≤3^n, the greatest count of ordered triples (a,b,b′) in A × B × B with a+b=b′, |A|=s and |B|=t is st−23(s−23). For s≥28 feasibility implies n≥4. At r=23 the construction uses full rank-four cosets and 23 points in a rank-three slice of a partial coset. At r=58 use the construction for 3^n−t and complement B. For s=27 and n≥4 the 27-shift theorem gives the same endpoint by reduction modulo 27. For n=3 feasibility gives s=27 and t=23, and the whole shift group counts all t² pairs.",
+                "Any 27 selected shifts have total loss at least 23(27−23). If at most 27 shifts have loss below 23, extend them to a set of 27 shifts and charge each remaining shift at least 23. Otherwise take a minimum-total-loss independent family of four low shifts and let c be its largest loss. Every low shift outside the span has loss at least c by exchange. Round B to a majority on cosets of that span. The two edit sizes sum to at most 4c≤88, and the per-axis slice estimate bounds the total cap-22 occupancy charges by the same budget. A low shift moving the rounding would force a mixed quotient orbit of charge at least 98. Thus each low shift preserves the rounding and its loss splits over the two edit signs.",
+                "The dominant edit size exceeds the other by 23 or 58. In the ordinary case the partition charge restricts the smaller edit size, and the two overlap bounds give loss at least 23(l−23) on the l low shifts. Equality forces the smaller sign to be empty. In the wrapped case, if all low shifts lie in the span, the omitted-overlap bound gives a surplus of at least six. An outside low shift is impossible at c≤21 by the three largest occupancy bound. At c=22 it forces an empty smaller sign and overlap strictly below 35l+529 on the dominant sign of size 58. This also gives strict loss above 23(l−23). At equality with at least 28 low shifts, the rounding has exactly 23 removals at r=23 or 23 additions at r=58. All differences of two edits lie among the low shifts, and each selected shift outside that set has loss exactly 23."),
+            Claim("problem_7_1_twenty_three", "The signed published expression",
+                "Under the same hypotheses the greatest integer count is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The correction factor is zero at r=23 and 35 at r=58. In both cases the expression equals the integer cast of the natural maximum. The result includes the published 81-point slice with 28≤s≤81 and s<3^(n−1)."))));
+
+    private static DocumentBlock.Describe Claim(string declaration, string title, params string[] paragraphs) =>
+        Describe.Lean(
+            DescribeId.Create("johnson-ravi-low-residues-" + declaration.Replace('_', '-')),
+            DeclarationHandle.Create(Module + "." + declaration),
+            H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+            Blocks(System.Array.ConvertAll(paragraphs, paragraph => Paragraph(Text(paragraph)))),
+            DescribeRole.Theorem);
+}
