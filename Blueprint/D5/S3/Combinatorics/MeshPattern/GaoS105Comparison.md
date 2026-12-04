@@ -10,9 +10,7 @@ Lean statement: `D5/S3/Combinatorics/MeshPattern/GaoS105Comparison.occ_s105`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MeshPattern/GaoS105Comparison.occ_s105` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* A. L. L. Gao, S. Kitaev, Y.-X. Li, Y. Li (2026). *Distributions of mesh patterns of short lengths on separable permutations*. DOI: [10.48550/arXiv.2610.08865](https://doi.org/10.48550/arXiv.2610.08865). URL: <https://arxiv.org/abs/2610.08865v1>.
+*Citation.* A. Galehenbek, A. L. L. Gao, S. Kitaev, Y.-X. Li, Y. Li, A. Zhanseitov (2026). *Distributions of mesh patterns of short lengths on 132-avoiding permutations*. DOI: [10.48550/arXiv.2612.02532](https://doi.org/10.48550/arXiv.2612.02532). URL: <https://arxiv.org/abs/2612.02532v2>.
 
 *Commentary.*
 
