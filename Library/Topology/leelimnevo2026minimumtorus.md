@@ -971,3 +971,55 @@ endpoints gives a contradiction. Other link profiles at dimension
 six remain open.
 
 [Proof, small sphere data, and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412579424)
+
+## Six-torus exclusion and the three-torus spherical split matching
+
+At kernel dimension six, six torus links exhaust the genus budget
+and leave all edges unsplit. Summing the torus degree excesses
+forces too many triangles through two singular labels and an
+ordinary label. Exact trace bounds for the ordinary icosahedral
+links exclude all 2,595 necessary singular profiles. The independent
+replay obtained contradiction margins at least ten and six in the
+two groups.
+
+With three torus links, the three split edges cannot be a matching
+on spherical labels. The spherical links with two torus poles
+restrict the available common neighbors in each torus link. The
+remaining degree counts force a third torus to be a common
+neighbor of the two poles in the normalized antiprism link.
+
+[Six-torus proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412805410)
+[Three-torus matching exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412724095)
+
+## Exclusion of a six-dimensional incidence-two attachment defect
+
+A globally minimum fourteen-label signed detecting support with triangle
+incidence two has rational second-homology attachment kernel of
+dimension at least seven. At dimension six, the six-label restriction
+rank forbids nine projected link edges on five distinct neighbor labels.
+The small sphere catalogue then forces a spherical split endpoint to
+have at least three split edges. This excludes the all-spherical profile
+and, with torus degree excess, the three- and four-torus profiles. A
+trace count over the ordinary icosahedral links excludes the five-torus
+profile, including both occurrences of its sole split edge. Together
+with the one-, two-, and six-torus exclusions this exhausts dimension
+six. Higher attachment dimensions and the incidence-three branch of
+Conjecture 4.1 remain open.
+
+[Proofs and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7413678566)
+
+## Exclusion of a seven-dimensional incidence-two attachment defect
+
+A globally minimum fourteen-label signed detecting support with triangle
+incidence two has rational second-homology attachment kernel of
+dimension at least eight. At dimension seven the normalized vertices
+are unsplit. The spherical split constraint and torus degree excess
+exclude up to four positive-genus links. A five-label triangle-boundary
+rank formula provides the trace contradiction for five such links. At
+six links the Euler face count excludes genus two, and a trace replay
+excludes the sole split pair among six tori. At seven links the
+icosahedral trace forces more singular triangles than the six-label
+rank bounds allow. Independent checks cover every profile. Higher
+attachment dimensions and the incidence-three branch remain open.
+
+[Proofs and independent replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7413993565)
