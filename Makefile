@@ -29,6 +29,12 @@ endif
 endif
 endif
 TOOLS_TARGETS := $(filter-out $(compiled_judge_without_installer),$(TOOLS_TARGETS))
+ifeq ($(wildcard Meta/tools-release.json),)
+ifneq ($(wildcard Meta/lean-cache-prepare/mise.toml),)
+lean_cache_prepare_workspace := 1
+TOOLS_TARGETS := $(filter-out lean-cache-prepare,$(TOOLS_TARGETS))
+endif
+endif
 WORKTREE_PROTOCOL_TARGETS := worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale
 # A default public production request can finish in the standalone preflight.
 # Other repository spellings and option-like arguments retain the general CLI.
@@ -248,7 +254,11 @@ lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
 	@$(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
 
 lean-cache-prepare: require-full-build
+ifneq ($(lean_cache_prepare_workspace),)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-prepare exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
+else
 	@python3 -B tools/lean-inspector/build_inputs.py prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
+endif
 
 build: lean
 
