@@ -70,6 +70,10 @@ $$\forall n \in \mathrm{Nat},\; 19 \le n \Rightarrow \operatorname{a}\left(n\rig
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/HardinA185766Recurrence.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hardin185766` (proved) by `D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/HardinA185766Recurrence.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hardin185766","declaration_gid":"D5/S3/Combinatorics/TraceAvoidingArrays/Recurrence/HardinA185766Recurrence.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* R. H. Hardin (2011). *OEIS A185766, seven-column trace-avoiding binary arrays*. URL: <https://oeis.org/A185766>.

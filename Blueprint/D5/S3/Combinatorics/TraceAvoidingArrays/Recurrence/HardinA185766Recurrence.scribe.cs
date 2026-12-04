@@ -32,13 +32,16 @@ internal sealed class HardinA185766RecurrenceDocument : IScribeDocumentDefinitio
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("result", "The recurrence is proved", "result", Disp(ClaimBody()),
                 "Overlapping row pairs encode the literal arrays. Their continuation counts descend to 103 classes because every pair in a class has the same multiset of outgoing classes. Initial class multiplicities recover the literal count. Linearity extends the vector recurrence from n = 21, and scalar identities give the cases n = 19 and n = 20.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source))), []));
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source),
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hardin185766"), ResolutionKind.Proved))), []));
 
     private static DocumentBlock Node(string id, string title, string declaration,
-        Formula formula, string prose, DescribeRole role, AssessedProvenance provenance) =>
+        Formula formula, string prose, DescribeRole role, AssessedProvenance provenance,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("hardin185766-" + id), DeclarationHandle.Create(Prefix + declaration),
             H(title), StatementSource.FromAuthor(formula), provenance,
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula BinaryArrayFormula()
     {
