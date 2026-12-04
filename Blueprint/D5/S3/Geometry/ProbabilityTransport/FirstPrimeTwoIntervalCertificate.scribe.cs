@@ -44,6 +44,10 @@ internal sealed class FirstPrimeTwoIntervalCertificateDocument : IScribeDocument
                         + "generators, which may coincide, so it is closed. The separation theorem "
                         + "for a closed convex set would give one certificate for a point outside "
                         + "it. The absence of such a certificate therefore puts the point in "
-                        + "the swept hull."))),
+                        + "the swept hull.")),
+                    Paragraph(Text(
+                        "When t₀=t₁, the fixed-time hull equals the full swept hull, so every "
+                        + "point in that hull has a common offset. The open split interval is "
+                        + "empty, so the certificate region is empty as well."))),
                 DescribeRole.Theorem))));
 }

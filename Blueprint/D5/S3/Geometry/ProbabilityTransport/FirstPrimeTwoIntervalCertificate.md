@@ -24,6 +24,8 @@ For the suffix, the upper support through its initial fast vertex gives a strict
 
 Conversely, a realisation at one time would contradict the certificate on the half containing that time. The full hull has four listed generators, which may coincide, so it is closed. The separation theorem for a closed convex set would give one certificate for a point outside it. The absence of such a certificate therefore puts the point in the swept hull.
 
+When t₀=t₁, the fixed-time hull equals the full swept hull, so every point in that hull has a common offset. The open split interval is empty, so the certificate region is empty as well.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/FirstPrimeTwoIntervalCertificate.exactly_two`
