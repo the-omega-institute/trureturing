@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/NymanFiniteGapSeries
    mirror-E: none(waiver:noncomputational-analytic-estimate)
-   anchors: [mathlib/module/Mathlib.Probability.Moments.Basic, mathlib/module/Mathlib.Analysis.SpecificLimits.Normed]
+   anchors: [mathlib/module/Mathlib.Probability.Moments.Basic]
    utility: none
    digest: Determine exactly when the degree-ordered finite-gap series represents the integral. -/
 
@@ -212,7 +212,8 @@ private theorem gap_moment_geometric (n : ℕ) (p : Fin (n + 1) → ℝ) {t : �
   change 0 ≤ (∫ x, moment x ∂μ) ∧ (∫ x, moment x ∂μ) ≤ _
   have hdom := hf.mul_const (t⁻¹ ^ k)
   have hm : Integrable moment μ := by
-    refine hdom.mono' (show Measurable moment by unfold moment gapVariable; fun_prop).aestronglyMeasurable ?_
+    have measurableMoment : Measurable moment := by unfold moment gapVariable; fun_prop
+    refine hdom.mono' measurableMoment.aestronglyMeasurable ?_
     filter_upwards [hb] with x hx
     simpa [Real.norm_of_nonneg hx.1] using hx.2
   rw [← integral_mul_const]
@@ -439,7 +440,8 @@ theorem finite_gap_series_convergence (m n : ℕ) {a : ℝ} (ha : 0 < a) (p : Fi
       (b * v < 1 → HasSum T (depthWeightedMass m (n + 1) a p) ∧
         ∃ c ρ : ℝ, 0 ≤ c ∧ 0 ≤ ρ ∧ ρ < 1 ∧ ∀ k : ℕ,
           0 ≤ higherRemainderMass m (k + 1) n a p ∧
-            higherRemainderMass m (k + 1) n a p ≤ c * ρ ^ (k + 1)) := by
+            higherRemainderMass m (k + 1) n a p ≤ c * ρ ^ (k + 1)) ∧
+      (1 ≤ b * v → ∃ c : ℝ, 0 < c ∧ ∀ k : ℕ, T (2 * k + 1) ≤ -c) := by
   dsimp only
   let A := fun k => higherRemainderMass m k n a p
   have himp (h : inversePoleScale m a * largestGapSquare p < 1) :
@@ -484,19 +486,21 @@ theorem finite_gap_series_convergence (m n : ℕ) {a : ℝ} (ha : 0 < a) (p : Fi
     have h0 := (higher_gap_recurrence m n ha p).1
     rw [hvalue, show A 0 = depthWeightedMass m (n + 1) a p from h0] at hsplit
     exact ⟨Equiv.natSumNatEquivNat.symm.hasSum_iff.mpr hsplit, c, ρ, hc, hρ, hρ1, hA⟩
-  refine ⟨⟨?_, fun h => (himp h).1.summable⟩, himp⟩
+  have oddBound (h : 1 ≤ inversePoleScale m a * largestGapSquare p) :
+      ∃ c : ℝ, 0 < c ∧ ∀ k : ℕ, finiteGapSeriesTerm m n a p (2 * k + 1) ≤ -c := by
+    obtain ⟨c, hc, hb⟩ := odd_magnitudes_bounded_away m n ha p h
+    refine ⟨c, hc, fun k => ?_⟩
+    rw [finiteGapSeriesTerm_odd]
+    exact neg_le_neg (hb k)
+  refine ⟨⟨?_, fun h => (himp h).1.summable⟩, himp, oddBound⟩
   intro hT
   by_contra! h
-  obtain ⟨c, hc, hb⟩ := odd_magnitudes_bounded_away m n ha p h
+  obtain ⟨c, hc, hle⟩ := oddBound h
   have hseq : Tendsto (fun k : ℕ => 2 * k + 1) atTop atTop :=
     tendsto_atTop_mono (fun k => by
       change k ≤ 2 * k + 1
       omega) tendsto_id
   have hlim := hT.tendsto_atTop_zero.comp hseq
-  have hle : ∀ k, finiteGapSeriesTerm m n a p (2 * k + 1) ≤ -c := by
-    intro k
-    rw [finiteGapSeriesTerm_odd]
-    exact neg_le_neg (hb k)
   have hn : (0 : ℝ) ≤ -c := le_of_tendsto hlim (Eventually.of_forall hle)
   linarith
 

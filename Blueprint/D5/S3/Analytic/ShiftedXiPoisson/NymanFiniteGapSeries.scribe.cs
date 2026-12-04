@@ -29,14 +29,16 @@ internal sealed class NymanFiniteGapSeriesDocument : IScribeDocumentDefinition
                         + "exponential moment at t bounds the normalized integer moments by a "
                         + "constant times t^(−k). Integrating the Cauchy profile bounds Jⱼ by "
                         + "2(Cⱼ + Cⱼ₋₁) and Kₖ by 2(hₖ + hₖ₊₁). Both kinds of coefficients "
-                        + "have a common summable geometric majorant. Telescoping the recurrence "
-                        + "and sending the positive remainder to zero gives the original "
-                        + "finite-gap integral.")),
+                        + "have a common summable geometric majorant. There exist C ≥ 0 and "
+                        + "0 ≤ ρ < 1 such that 0 ≤ Aₖ₊₁ ≤ Cρ^(k+1) for every k. Telescoping "
+                        + "the recurrence and letting the remainder tend to zero gives the "
+                        + "original finite-gap integral.")),
                     Paragraph(Text(
                         "At bv ≥ 1, a maximizing pole supplies a lower bound proportional to bᵏ. "
                         + "A single maximizing gap coordinate supplies the lower bound "
-                        + "Kₖ ≥ 2v^(k+1/2) from its unit-exponential moment. The odd coefficients "
-                        + "therefore fail to tend to zero, including at bv = 1. The criterion "
+                        + "Kₖ ≥ 2v^(k+1/2) from its unit-exponential moment. There is a c > 0 "
+                        + "such that the coefficient in degree 2k+1 is at most −c for every k, "
+                        + "including at bv = 1. The criterion "
                         + "applies to the individual coefficients with repeated or zero gaps."))),
                 DescribeRole.Theorem)),
         [

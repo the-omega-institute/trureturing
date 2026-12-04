@@ -19,11 +19,11 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth (depthWeig
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 private abbrev seriesSignature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (ℕ × ℕ)
-    (fun mn => ℝ × (Fin (mn.2 + 1) → ℝ)) (fun _ => ℕ → ℝ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, Σ _ : ℕ, ℝ)
+    (fun inputs => Fin (inputs.2.1 + 1) → ℝ) (fun _ => ℕ → ℝ)
 
 private def coefficientReadout : Realization seriesSignature :=
-  realize seriesSignature (fun _ mn input => finiteGapSeriesTerm mn.1 mn.2 input.1 input.2)
+  realize seriesSignature (fun _ inputs p => finiteGapSeriesTerm inputs.1 inputs.2.1 inputs.2.2 p)
     (fun e => nomatch e)
 
 private def constantCoefficientReadout : Realization seriesSignature :=
@@ -34,12 +34,13 @@ private def seriesArena : Arena where
   Law R := ∀ (m n : ℕ) {a : ℝ}, 0 < a → ∀ (p : Fin (n + 1) → ℝ),
     let b := inversePoleScale m a
     let v := largestGapSquare p
-    let T := R.readout () (m, n) (a, p)
+    let T := R.readout () ⟨m, n, a⟩ p
     (Summable T ↔ b * v < 1) ∧
       (b * v < 1 → HasSum T (depthWeightedMass m (n + 1) a p) ∧
         ∃ c ρ : ℝ, 0 ≤ c ∧ 0 ≤ ρ ∧ ρ < 1 ∧ ∀ k : ℕ,
           0 ≤ higherRemainderMass m (k + 1) n a p ∧
-            higherRemainderMass m (k + 1) n a p ≤ c * ρ ^ (k + 1))
+            higherRemainderMass m (k + 1) n a p ≤ c * ρ ^ (k + 1)) ∧
+      (1 ≤ b * v → ∃ c : ℝ, 0 < c ∧ ∀ k : ℕ, T (2 * k + 1) ≤ -c)
 
 private theorem constantCoefficientsRejected : ¬ seriesArena.Law constantCoefficientReadout := by
   intro h
@@ -62,7 +63,7 @@ def seriesFamily : Registration seriesArena (type_of% @finite_gap_series_converg
     coefficientReadout constantCoefficientReadout constantCoefficientsRejected
   dependence := by
     intro _
-    refine ⟨(0, 0), (1, fun _ => 0), (1, fun _ => 1), fun h => ?_⟩
+    refine ⟨⟨0, 0, 1⟩, (fun _ => 0), (fun _ => 1), fun h => ?_⟩
     let zeroGap : Fin 1 → ℝ := fun _ => 0
     let unitGap : Fin 1 → ℝ := fun _ => 1
     change finiteGapSeriesTerm 0 0 1 zeroGap = finiteGapSeriesTerm 0 0 1 unitGap at h
@@ -97,10 +98,10 @@ def seriesAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapSeries
     definition := none
-    coordinates := #[]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "value"]
-      stateBinder := 0
+      stateBinder := 4
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
