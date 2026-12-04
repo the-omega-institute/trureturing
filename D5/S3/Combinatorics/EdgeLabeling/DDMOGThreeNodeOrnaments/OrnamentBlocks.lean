@@ -4,10 +4,12 @@
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Shifted blocks realizing triangle and quadrilateral families with three attachment nodes. -/
+   digest: Shifted blocks realizing three-node triangle and quadrilateral families. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 import Mathlib.Data.Vector.Basic
+
+/-! Shifted blocks of directed cycles with equal signed label sums. -/
 
 set_option autoImplicit false
 set_option warningAsError true
@@ -93,7 +95,8 @@ private theorem balanced_iff_weightSum {α : Type*} [Fintype α] {m n : ℕ}
     (e : α ≃ Fin m) (w : α → ℤ) :
     Balanced n e w ↔ ∀ k : ℕ, weightSum w k (label n e) = weightSum w (-k : ℤ) (label n e) := by
   rw [balanced_iff_baseContribution_zero]
-  simp only [baseContribution, sub_eq_zero, Int.ofNat_inj, positive, negative, sum_filter, weightSum]
+  simp only [baseContribution, sub_eq_zero, Int.ofNat_inj, positive, negative,
+    sum_filter, weightSum]
 
 private theorem weightSum_shiftedAppend {p q L : ℕ} (a : Fin p × Fin L ≃ Fin (p * L))
     (b : Fin q × Fin L ≃ Fin (q * L)) (n : ℕ) (k : ℤ) :
@@ -210,7 +213,8 @@ private theorem quadrilateralThree_valid (n : ℕ) : HasMagnitudes n 3 4 {1, 2, 
 private theorem triangles_four_mul (n k : ℕ) (hn : 3 ≤ n) :
     ∃ e : Fin (4 + 4 * k) × Fin 3 ≃ Fin ((4 + 4 * k) * 3),
       ThreeAttachments n e (rowWeight e) :=
-  ((triangleFour_valid n).append_repeat triangleFour_valid (Finset.Subset.rfl) k).threeAttachments hn
+  ((triangleFour_valid n).append_repeat triangleFour_valid
+    (Finset.Subset.rfl) k).threeAttachments hn
 
 private theorem triangles_seven_add_four_mul (k : ℕ) :
     ∃ e : Fin (7 + 4 * k) × Fin 3 ≃ Fin ((7 + 4 * k) * 3),
