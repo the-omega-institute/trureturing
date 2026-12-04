@@ -69,7 +69,7 @@ private theorem u_three (x R : ℝ) : u x R 3 = 4 * x ^ 3 - 3 * R * x := by
 
 private theorem m_one (B x R : ℝ) : m B x R 1 = B * x := rfl
 
-private theorem m_two (B x R : ℝ) : m B x R 2 = B * (2 * x ^ 2 - R) := by
+theorem m_two (B x R : ℝ) : m B x R 2 = B * (2 * x ^ 2 - R) := by
   rw [m, u_two]
 
 private theorem m_three (B x R : ℝ) : m B x R 3 = B * (4 * x ^ 3 - 3 * R * x) := by
@@ -215,7 +215,7 @@ private theorem u_eq_harmonic (r θ : ℝ) :
     simp only [pow_succ]
     ring
 
-private theorem m_eq_harmonic (B r θ : ℝ) (n : ℕ) :
+theorem m_eq_harmonic (B r θ : ℝ) (n : ℕ) :
     m B (r * Real.cos θ) (r ^ 2) n = B * r ^ n * Real.cos ((n : ℝ) * θ) := by
   rw [m, u_eq_harmonic, mul_assoc]
 
