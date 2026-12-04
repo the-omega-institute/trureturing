@@ -34,7 +34,10 @@ internal sealed class PowerOfTwoTileDocument : IScribeDocumentDefinition
                     + "tile point with the representatives 0, 1, 2 yield the residue triples (1, 2, 3), "
                     + "(4, 5, 6), and (7, 8, 0) modulo 9. Each integer therefore selects one tile point s "
                     + "and one translation x − s. The tile has cardinality three. Question 9 also asks "
-                    + "for the full count at each cutoff."))), DescribeRole.Theorem))));
+                    + "for the full count at each cutoff."))), DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("benjamini-kozma-tzalik-2026-power-of-two-tiles"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Tiles()
     {

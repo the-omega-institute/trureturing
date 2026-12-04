@@ -34,6 +34,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/IntegerTilings/PowerOfTwoTile.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/benjamini-kozma-tzalik-2026-power-of-two-tiles` (refuted) by `D5/S3/Combinatorics/IntegerTilings/PowerOfTwoTile.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"benjamini-kozma-tzalik-2026-power-of-two-tiles","declaration_gid":"D5/S3/Combinatorics/IntegerTilings/PowerOfTwoTile.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Itai Benjamini, Gady Kozma, Elad Tzalik (2026). *The Number of Tiles of ℤᵈ*. DOI: [10.37236/14513](https://doi.org/10.37236/14513). URL: <https://arxiv.org/abs/2303.07956v2>.
