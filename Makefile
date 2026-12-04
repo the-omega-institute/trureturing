@@ -177,8 +177,10 @@ help:
 ifneq ($(current_admission),)
 ifeq ($(wildcard Meta/tools-release.json),)
 ifneq ($(wildcard Meta/scoped-report-workspace/mise.toml),)
-gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
-gate: bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
+test gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime);
+test: resolve_delta_projects = $(resolve_report_workspace)
+test: source_admission = TRURETURING_PROGRAM_WORKSPACE="$$report_workspace"
+gate: bind_report_workspace = TRURETURING_PROGRAM_WORKSPACE="$$report_workspace" TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
 endif
 ifneq ($(wildcard Meta/scribe-content/mise.toml),)
 gate: resolve_scribe_content = scribe_content=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe);
