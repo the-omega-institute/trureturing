@@ -52,7 +52,7 @@ private theorem boxProfile_log_concave : ConcaveOn ℝ (Set.Ioo 0 1) (Real.log �
 private abbrev sharpArena : Arena where
   signature := signature
   Law readout := ∀ {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ},
-    2 ≤ N → (N : ℝ) * w ≤ L → L < (N + 1 : ℝ) * w → 0 < r →
+    2 ≤ N → (N : ℝ) * w ≤ L → L < (N + 1 : ℝ) * w → 0 ≤ r →
     (∀ s, w ≤ |s| → H s = 0) → Function.Even H →
     (∀ s ∈ Set.Ioo 0 w, 0 < H s) → ConcaveOn ℝ (Set.Ioo 0 w) (Real.log ∘ H) →
     let d := L / (N + 1 : ℝ)

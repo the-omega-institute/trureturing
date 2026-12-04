@@ -45,84 +45,16 @@ private theorem adjustedBand_residual {N : ℕ} (L : ℝ) (v : Fin (N + 1) → �
   simp [liftedProbes, adjustedBand]
   ring
 
-private theorem adjustedBand_unit {N : ℕ} {w L : ℝ} (hw : 0 < w) (hL : 2 * w ≤ L)
-    {v : Fin (N + 1) → ℝ} (hv : Monotone v) (hspan : v (Fin.last N) - v 0 < L)
-    (σ : Equiv.Perm (Fin (N + 1))) (b : Fin (N + 1) → ℤ)
-    (hres : ∀ i, v i - v (σ i) - L * (b i : ℝ) ∈ Set.Ioo (-w) 0) :
-    ∀ i, 0 ≤ b i ∧ b i ≤ 1 := by
-  have hLp : 0 < L := by linarith
-  intro i
-  have hmin := hv (Fin.zero_le i)
-  have hmax := hv (Fin.le_last (σ i))
-  have hmin' := hv (Fin.zero_le (σ i))
-  have hmax' := hv (Fin.le_last i)
-  have e := hres i
-  constructor
-  · by_contra! hi
-    have h : (b i : ℝ) ≤ -1 := by exact_mod_cast (show b i ≤ -1 by omega)
-    have hm := mul_le_mul_of_nonneg_left h hLp.le
-    linarith [e.2]
-  · by_contra! hi
-    have h : 2 ≤ (b i : ℝ) := by exact_mod_cast (show 2 ≤ b i by omega)
-    have hm := mul_le_mul_of_nonneg_left h hLp.le
-    linarith [e.1]
-
 private theorem positive_winding_of_lifts {N : ℕ} {w L : ℝ}
-    (hN : 0 < N) (hw : 0 < w) (hL : 2 * w ≤ L) (hwidth : (N : ℝ) * w ≤ L)
+    (hN : 0 < N) (hwidth : (N : ℝ) * w ≤ L)
     {v : Fin (N + 1) → ℝ} (hv : Monotone v) (hspan : v (Fin.last N) - v 0 < L)
     (q B : Fin (N + 1) → ℤ) (σ : Equiv.Perm (Fin (N + 1))) (htot : ∑ i, B i = 1)
     (hres : ∀ i, |liftedProbes L v q i - liftedProbes L v q (σ i) - L * (B i : ℝ)| < w) :
     σ = finRotate (N + 1) ∧ ∀ i, circularGap L v i ∈ Set.Ioo 0 w ∧
       adjustedBand q B σ i = if i = Fin.last N then 1 else 0 := by
-  let b := adjustedBand q B σ
-  let e := fun i => v i - v (σ i) - L * (b i : ℝ)
-  have hs : ∑ i, b i = 1 := (adjustedBand_sum q B σ).trans htot
-  have he : ∀ i, |e i| < w := by
-    intro i
-    simpa only [e, b, adjustedBand_residual] using hres i
-  have hesum : ∑ i, e i = -L := by
-    dsimp [e]
-    rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Equiv.sum_comp σ v, sub_self,
-      ← Finset.mul_sum, ← Int.cast_sum, hs]
-    simp
-  have hneg := negative_residuals hN hwidth e he hesum
-  have hbs : ∀ i, 0 ≤ b i ∧ b i ≤ 1 :=
-    adjustedBand_unit hw hL hv hspan σ b fun i => ⟨(abs_lt.mp (he i)).1, hneg i⟩
-  obtain ⟨hrot, hgap⟩ := positive_winding_forces_rotation hN hwidth hv hspan σ b
-    (fun i => ⟨by have := (hbs i).1; omega, (hbs i).2⟩) hs he
-  refine ⟨hrot, fun i => ?_⟩
-  have hci := hbs i
-  have helow := (abs_lt.mp (he i)).1
-  have hev := hneg i
-  by_cases hi : i = Fin.last N
-  · subst i
-    have hwrap : σ (Fin.last N) = 0 := by rw [hrot]; simp
-    have hnonneg := hv (Fin.zero_le (Fin.last N))
-    have hbn : b (Fin.last N) = 1 := by
-      by_contra! hb
-      have hzero : b (Fin.last N) = 0 := by omega
-      simp [e, hwrap, hzero] at hev
-      linarith
-    refine ⟨⟨?_, hgap _⟩, by simpa [b] using hbn⟩
-    simp [e, hwrap, hbn] at hev
-    simp [circularGap]
-    linarith
-  · have hmono : v i ≤ v (σ i) := by
-      apply hv
-      rw [hrot]
-      change i.val ≤ (finRotate (N + 1) i).val
-      rw [coe_finRotate_of_ne_last hi]
-      omega
-    have hbn : b i = 0 := by
-      by_contra! hb
-      have hone : b i = 1 := by omega
-      simp [e, hone] at helow
-      linarith
-    refine ⟨⟨?_, hgap _⟩, by simpa [hi, b] using hbn⟩
-    simp [e, hbn] at hev
-    rw [hrot] at hev
-    simp only [circularGap, hi, ite_false, add_zero]
-    linarith
+  have hs := (adjustedBand_sum q B σ).trans htot
+  exact positive_winding_forces_rotation hN hwidth hv hspan σ _ hs
+    (fun i => by rw [← adjustedBand_residual]; exact hres i)
 
 private def outgoingBand {N : ℕ} (q : Fin (N + 1) → ℤ) (i : Fin (N + 1)) : ℤ :=
   q i - q (finRotate (N + 1) i) + if i = Fin.last N then 1 else 0
@@ -245,7 +177,7 @@ private theorem lifted_contrast_support {N : ℕ} {H : ℝ → ℝ} {L r w φ ψ
       (hlocal : ∀ i, |u i - u (p i) - L * (c i : ℝ)| < w) :
       p = finRotate (N + 1) ∧ ∀ i, circularGap L v i ∈ Set.Ioo 0 w ∧
         -1 ≤ outgoingBand q i ∧ outgoingBand q i ≤ 1 := by
-    obtain ⟨hrot, hcases⟩ := positive_winding_of_lifts hN hw hL hwidth hv hspan q c p hsum hlocal
+    obtain ⟨hrot, hcases⟩ := positive_winding_of_lifts hN hwidth hv hspan q c p hsum hlocal
     refine ⟨hrot, fun i => ⟨(hcases i).1, ?_⟩⟩
     have hre := (hcases i).2
     rw [hrot] at hre
@@ -386,18 +318,18 @@ private theorem phase_norm_of_product {N : ℕ} {r φ ψ : ℝ} (hr : 0 ≤ r)
     Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hr,
     abs_of_nonneg (Finset.prod_nonneg fun i _ => hg i)]
 
-private theorem amplitude_le {m b : ℕ} {r : ℝ} (hr : 0 < r)
+private theorem amplitude_le {m b : ℕ} {r : ℝ} (hr : 0 ≤ r)
     (hodd : Odd b) (hb : b ≤ m) :
     r ^ b ≤ max r (r ^ (2 * ((m - 1) / 2) + 1)) := by
   have hmod := Nat.odd_iff.mp hodd
   have hpositive : 1 ≤ b := by omega
   have hmax : b ≤ 2 * ((m - 1) / 2) + 1 := by omega
   by_cases hr' : r ≤ 1
-  · exact (pow_le_pow_of_le_one hr.le hr' hpositive).trans (by simp)
+  · exact (pow_le_pow_of_le_one hr hr' hpositive).trans (by simp)
   · exact (pow_le_pow_right₀ (le_of_lt (lt_of_not_ge hr')) hmax).trans (le_max_right r _)
 
 private theorem det_sub_global_norm_le {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ}
-    (hN : 2 ≤ N) (hwidth : (N : ℝ) * w ≤ L) (hupper : L < (N + 1 : ℝ) * w) (hr : 0 < r)
+    (hN : 2 ≤ N) (hwidth : (N : ℝ) * w ≤ L) (hupper : L < (N + 1 : ℝ) * w) (hr : 0 ≤ r)
     (hz : ∀ s, w ≤ |s| → H s = 0) (heven : Function.Even H)
     (hp : ∀ s ∈ Set.Ioo 0 w, 0 < H s)
     (hc : ConcaveOn ℝ (Set.Ioo 0 w) (Real.log ∘ H))
@@ -440,7 +372,7 @@ private theorem det_sub_global_norm_le {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ 
   · rename_i hgood
     let g := circularGap L v
     have hg (i) : g i ∈ Set.Ioo 0 w := (hgood i).1
-    rw [phase_norm_of_product hr.le (fun i => H (g i)) (fun i => (hp _ (hg i)).le)]
+    rw [phase_norm_of_product hr (fun i => H (g i)) (fun i => (hp _ (hg i)).le)]
     have hprod := (gap_product_comparison hL hupper hz hp hc g
       (fun i => (hg i).1) (circularGap_sum L v)).1
     obtain ⟨hodd, hcount⟩ := translatedCount_bounds q (fun i => (hgood i).2)
@@ -527,7 +459,7 @@ private theorem alternatingLift_count (N : ℕ) :
 
 private theorem equal_lifts_contrast_norm {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ}
     (hN : 2 ≤ N) (hwidth : (N : ℝ) * w ≤ L) (hupper : L < (N + 1 : ℝ) * w)
-    (hr : 0 < r) (hz : ∀ s, w ≤ |s| → H s = 0) (heven : Function.Even H)
+    (hr : 0 ≤ r) (hz : ∀ s, w ≤ |s| → H s = 0) (heven : Function.Even H)
     (hp : ∀ s ∈ Set.Ioo 0 w, 0 < H s)
     (q : Fin (N + 1) → ℤ) (hband : ∀ i, -1 ≤ outgoingBand q i ∧ outgoingBand q i ≤ 1) :
     let d := L / (N + 1 : ℝ)
@@ -552,13 +484,13 @@ private theorem equal_lifts_contrast_norm {N : ℕ} {H : ℝ → ℝ} {w L r φ 
   rw [det_sub_lifts hN hw hwidth hz heven _ (equalProbes_mono hL) (equalProbes_span hL) q,
     ite_eq_left hgood]
   simp_rw [equalProbes_gap]
-  rw [phase_norm_of_product hr.le (fun _ : Fin (N + 1) => H d) (fun _ => (hp d hd).le)]
+  rw [phase_norm_of_product hr (fun _ : Fin (N + 1) => H d) (fun _ => (hp d hd).le)]
   simp [d]
 
 /-- The critical-order contrast is bounded over all real probes, and both amplitude regimes
 have explicit maximizing configurations. -/
 theorem det_sub_global_sharp {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ}
-    (hN : 2 ≤ N) (hwidth : (N : ℝ) * w ≤ L) (hupper : L < (N + 1 : ℝ) * w) (hr : 0 < r)
+    (hN : 2 ≤ N) (hwidth : (N : ℝ) * w ≤ L) (hupper : L < (N + 1 : ℝ) * w) (hr : 0 ≤ r)
     (hz : ∀ s, w ≤ |s| → H s = 0) (heven : Function.Even H)
     (hp : ∀ s ∈ Set.Ioo 0 w, 0 < H s)
     (hc : ConcaveOn ℝ (Set.Ioo 0 w) (Real.log ∘ H)) :
@@ -575,7 +507,7 @@ theorem det_sub_global_sharp {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ}
   refine ⟨fun u => det_sub_global_norm_le hN hwidth hupper hr hz heven hp hc u, ?_, ?_⟩
   · intro hr'
     have hb : r ^ (2 * (N / 2) + 1) ≤ r :=
-      (pow_le_pow_of_le_one hr.le hr' (by omega : 1 ≤ 2 * (N / 2) + 1)).trans_eq (pow_one r)
+      (pow_le_pow_of_le_one hr hr' (by omega : 1 ≤ 2 * (N / 2) + 1)).trans_eq (pow_one r)
     rw [max_eq_left hb]
     have h := equal_lifts_contrast_norm (φ := φ) (ψ := ψ) hN hwidth hupper hr hz heven hp
       (fun _ => 0) zeroLift_bands

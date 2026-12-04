@@ -14,9 +14,9 @@ Lean statement: `D5/S3/Analytic/MomentMinors/ThreeBandProbeLifts.det_sub_global_
 
 *Commentary.*
 
-Let n be at least three and take the first-order width bounds, with (n minus one) w at most L and L strictly below nw. The even profile vanishes at and beyond the support cutoff, is positive on the positive half of the band, and has concave logarithm there. The amplitude r is positive.
+Let n be at least three and take the first-order width bounds, with (n minus one) w at most L and L strictly below nw. The even profile vanishes at and beyond the support cutoff, is positive on the positive half of the band, and has concave logarithm there. The amplitude r is nonnegative.
 
-Reduce arbitrary probes modulo L and sort the residues. The integer shifts telescope along a permutation. A phase-sensitive term has residuals of one sign, so the sorted configuration admits just the two orientations of the full cycle. Each contributes the product of the profile at the circular gaps. Repeated residues preclude such a term.
+Reduce arbitrary probes modulo L and sort the residues. The integer shifts telescope along a permutation. A phase-sensitive term has residuals of one sign, so the sorted configuration admits just the two orientations of the full cycle. Each contributes the product of the profile at the circular gaps, the sign of an n-cycle, an amplitude power, and the phase factor in the corresponding orientation. Repeated residues preclude such a term.
 
 The original lifts determine how many edges lie in side bands. This number is odd and at most n, so their amplitude factor is at most the larger of r and r raised to the largest odd integer at most n. Concavity bounds the remaining product by the equal-gap value. Equal spacing attains the bound for r at most one. Shifting the odd-indexed equally spaced probes by minus L attains it for r at least one.
 
