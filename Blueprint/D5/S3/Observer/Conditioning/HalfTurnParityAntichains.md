@@ -28,7 +28,20 @@ For any x and nonnegative r, take origin −2x and all six increments equal to x
 
 Comparable odd ranks differ by at most four, so the retained odd sets form an antichain. For the even sets the only additional possible inclusion runs from the empty word to the full word. If the empty word is retained, no intermediate even rank can be retained and the even count is at most two. Otherwise the even sets also form an antichain. In the permutation-chain bound each retained word of weight j contributes 1/binomial(6,j). The largest even coefficient is 15 and the largest odd coefficient is 20, so at most 35 words remain. At the threshold, words of weights 2, 4 and 5 have residuals −x/3, x/3 and −x/3 for Q(x,r). Their counts 15, 15 and 6 attain the required 36. Translating each increment and the target by one half preserves every address residual because its weight minus its parity is even. Negating all phases also preserves its norm. These symmetries give the interpretation of the folded arc around zero and one half.
 
+**Theorem 1.2 (A sharp bound for two parity classes).**
+
+$$H(F) \implies card(F) \le 35$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.split_size` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Here F is a family of subsets of six coordinates. H(F) excludes a proper inclusion of equal parity with rank difference less than six. The odd members form an antichain of size at most twenty. The even members contribute at most fifteen by the permutation-chain bound. If they include the empty set, only the full set can accompany it. The union of ranks two and three attains thirty-five.
+
 ## References
 
 - Truth anchor: `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.half_turn_noise_threshold`
+- Truth anchor: `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.split_size`
 - Dependency: [D5/S3/Observer/Conditioning/QuarterTurnParityNoise](QuarterTurnParityNoise.md)

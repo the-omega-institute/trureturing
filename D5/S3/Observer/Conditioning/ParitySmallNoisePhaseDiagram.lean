@@ -276,56 +276,6 @@ private theorem four_rank_gaps (x r : ℝ) (rr : 0≤r) (left : 3*r<x) (right : 
       linarith only [cap3,target.1,right]
     exact (circle_interior low top).not_ge close
 
-private theorem even_antichain_size (f : Finset (Word 6))
-    (anti : IsAntichain (· ⊆ ·) (f : Set (Word 6))) (even : ∀ x ∈ f, x.card%2=0) : f.card ≤ 15 := by
-  have lym := Finset.lubell_yamamoto_meshalkin_inequality_sum_inv_choose (𝕜:=ℚ) anti
-  have each (x : Word 6) (hx : x∈f) : (15:ℚ)⁻¹ ≤ ((Fintype.card (Fin 6)).choose x.card : ℚ)⁻¹ := by
-    have top : x.card ≤ 6 := by simpa using x.card_le_univ
-    have rank := even x hx
-    have h : x.card=0 ∨ x.card=2 ∨ x.card=4 ∨ x.card=6 := by omega
-    rcases h with h|h|h|h <;> norm_num [h,Nat.choose]
-  have le := (Finset.sum_le_sum each).trans lym
-  simp at le
-  exact_mod_cast (show (f.card:ℚ) ≤ 15 by linarith)
-
-private theorem split_size (f : Finset (Word 6))
-    (anti : ∀ x ∈ f, ∀ y ∈ f, x ⊆ y → x.card%2=y.card%2 → y.card-x.card < 6 → x=y) : f.card ≤ 35 := by
-  classical
-  let even := f.filter fun x => x.card%2=0
-  let odd := f.filter fun x => ¬x.card%2=0
-  have od : IsAntichain (· ⊆ ·) (odd : Set (Word 6)) := by
-    intro x hx y hy ne xy
-    obtain ⟨ax,rx⟩ := Finset.mem_filter.mp hx
-    obtain ⟨by',ry⟩ := Finset.mem_filter.mp hy
-    have top : y.card≤6 := by simpa using y.card_le_univ
-    exact ne (anti x ax y by' xy (by omega) (by omega))
-  have left : even.card ≤ 15 := by
-    by_cases emp : (∅ : Word 6) ∈ even
-    · have subset : even ⊆ {∅,Finset.univ} := by
-        intro z hz
-        obtain ⟨zf,zp⟩ := Finset.mem_filter.mp hz
-        by_cases high : z.card=6
-        · have all : z=Finset.univ := Finset.eq_univ_of_card z (by simpa using high)
-          simp [all]
-        · have top : z.card≤6 := by simpa using z.card_le_univ
-          have zero := anti ∅ (Finset.mem_filter.mp emp).1 z zf (Finset.empty_subset z)
-            (by simpa using zp.symm) (by simp; omega)
-          simp [←zero]
-      have upper := Finset.card_le_card subset
-      have pair : ({∅,Finset.univ} : Finset (Word 6)).card ≤ 2 := by decide +kernel
-      omega
-    · apply even_antichain_size even _ (fun _ hx => (Finset.mem_filter.mp hx).2)
-      intro x hx y hy ne xy
-      obtain ⟨xf,xp⟩ := Finset.mem_filter.mp hx
-      obtain ⟨yf,yp⟩ := Finset.mem_filter.mp hy
-      have xne : x ≠ ∅ := by rintro rfl; exact emp hx
-      have pos := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr xne)
-      have top : y.card≤6 := by simpa using y.card_le_univ
-      exact ne (anti x xf y yf xy (xp.trans yp.symm) (by omega))
-  have right : odd.card ≤ 20 := by simpa [Nat.choose] using od.sperner
-  have counts : even.card + odd.card = f.card := Finset.card_filter_add_card_filter_not _
-  omega
-
 /-- On four coordinates the allowed ranks carry at most ten subsets. Including both
 extreme ranks leaves only the empty and full subsets. -/
 private theorem four_rank_weights :
@@ -407,7 +357,7 @@ private theorem outside_cap (x r : ℝ) (rr : 0 ≤ r) (left : 3*r<x) (right : x
   by_contra! hit
   obtain ⟨keep,neg,v,many,step,near⟩ := oriented_lift x r a e hit
   have few : keep.card≤35 := by
-    apply split_size
+    apply HalfTurnParityAntichains.split_size
     intro u hu w hw inc parity shortRange
     by_contra different
     let f := w \ u

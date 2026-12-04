@@ -22,6 +22,8 @@ On the folded arc, a common increment of x/3 fits all words of weights 2, 4 and 
 
 Fix the other two coordinate bits and group words by the number of chosen coordinates among those four. Ranks differing by two or three cannot both occur among the matches. Each of the four groups therefore contributes at most ten matches. The group containing the two comparable words includes both extreme ranks and contributes at most two. This gives at most 32 matches under the four-coordinate hypothesis, contradicting the required 36.
 
+The third-step witness uses offset −x and all six increments x/3. The quarter-step witness uses offset x/2 − 5/8 and six increments of one quarter turn.
+
 Unfolding gives five intervals because the band centred at zero wraps around the turn. For 0≤r<1/20 their lengths are 3r, 4r, 6r, 4r and 3r, with adjacent gaps of 1/4−5r. At r=1/20 these gaps close, so the bands cover the full turn at that radius and every larger radius. At zero radius the five endpoints represent four distinct circular phases.
 
 ## References

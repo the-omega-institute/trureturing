@@ -68,7 +68,9 @@ private theorem even_antichain_size (f : Finset (Word 6))
   simp at le
   exact_mod_cast (show (f.card:ℚ) ≤ 15 by linarith)
 
-private theorem split_size (f : Finset (Word 6))
+/-- A six-bit family with no proper same-parity inclusion at distance two or four
+has at most thirty-five members. The two middle ranks of sizes fifteen and twenty attain the bound. -/
+theorem split_size (f : Finset (Word 6))
     (anti : ∀ x ∈ f, ∀ y ∈ f, x ⊆ y → x.card%2=y.card%2 → y.card-x.card < 6 → x=y) : f.card ≤ 35 := by
   classical
   let even := f.filter fun x => x.card%2=0
