@@ -1149,3 +1149,30 @@ vertices without a split spoke. The independent reviews reproduced the
 histogram bounds and checked the fourteen-vertex census receipts and filter.
 
 [Proofs and independent audits](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7417513689)
+
+## Complete exclusion of supported triangle incidence two
+
+Two independently replayed exact arguments exclude incidence two in
+the globally support-minimal fourteen-label rational torus-ring
+setting. The earlier lower bound is $L=s+G-14\ge14$, where $s$ counts
+the extra normalized edges and $G$ sums the orientable link genera.
+
+A seven-vertex complex with rational first Betti number at least three
+and first Betti number at least two after each vertex deletion
+satisfies $f_2\le f_1-1$. This sharp inequality uses a finite enumeration
+of triangle boundary ranks. An independent replay reproduced the 381
+terminal graph and triangle pairs and verified the same bound without
+the maximal-six-set pruning. Applying it to the detecting support and
+summing over seven-sets gives $5L\le E-26$, with $E$ the number of
+supported edges. Equality at $L=13$ would force exactly twenty triangles
+on every seven-set, which is impossible by counting inside ten labels.
+Thus $L\le12$.
+
+The second argument bounds six-label triangle traces and uses the
+independent-set bound in 2-regular edge links. It gives
+$20L\le E+182\le273$ and hence $L\le13$. Both upper bounds contradict
+$L\ge14$. The Lean formalization of the seven-label inequality is
+registered in the request. The fourteen-label incidence-three branch
+of Conjecture 4.1 remains open.
+
+[Proofs, reproducible computations, and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418187129)
