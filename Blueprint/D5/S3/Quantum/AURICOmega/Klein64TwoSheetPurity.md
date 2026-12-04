@@ -48,7 +48,7 @@ $$\begin{aligned}&\forall r \in \mathbb{Q}, k \in \mathbb{N}, N \in \operatornam
 
 Let S(x,z) be the symmetric two-by-two matrix with diagonal entries (1 + z)/2 and (1 − z)/2 and off-diagonal entries x/2. The partial trace over the payload of a rational positive semidefinite trace-one input is S(x,z) with x² + z² ≤ 1. Conversely every rational point of that disk has the input S(x,z) ⊗ I₄/4.
 
-At positive depth n = k + 1, a disk point (x,z) gives the output S(rⁿ x,(−1)ⁿ z) ⊗ I₄/4. Each step attenuates x by r and reverses z.
+At positive depth n = k + 1, a disk point (x,z) gives the output S(rⁿ x,(−1)ⁿ z) ⊗ I₄/4. Each step multiplies x by r and reverses z. The physical dephasing model takes 0 ≤ r ≤ 1.
 
 An arbitrary rational eight-by-eight target is reachable exactly when it has the form output(X,Z) = S(X,Z) ⊗ I₄/4 and its coordinates satisfy the range condition. For nonzero rational r this is (X/rⁿ)² + Z² ≤ 1. For r = 0 it is X = 0 and Z² ≤ 1. Both cases include their boundaries. See formalization request https://github.com/the-omega-institute/trureturing-requests/issues/1485.
 

@@ -77,7 +77,7 @@ internal sealed class Klein64TwoSheetPurityDocument : IScribeDocumentDefinition
                         + "point of that disk has the input S(x,z) ⊗ I₄/4.")),
                     Paragraph(Text(
                         "At positive depth n = k + 1, a disk point (x,z) gives the output "
-                        + "S(rⁿ x,(−1)ⁿ z) ⊗ I₄/4. Each step attenuates x by r and reverses z.")),
+                        + "S(rⁿ x,(−1)ⁿ z) ⊗ I₄/4. Each step multiplies x by r and reverses z. The physical dephasing model takes 0 ≤ r ≤ 1.")),
                     Paragraph(Text(
                         "An arbitrary rational eight-by-eight target is reachable exactly when "
                         + "it has the form output(X,Z) = S(X,Z) ⊗ I₄/4 and its coordinates satisfy the range "
