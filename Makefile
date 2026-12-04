@@ -348,9 +348,7 @@ endif
 
 gate: | $(if $(wildcard Meta/tools-release.json),install-tools)
 gate:
-	@set -e; selector="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/rule-build-inputs exec http:trureturing-ci-check -- /usr/bin/which trureturing-ci-check)"; \
-	  export TRURETURING_RULE_BUILD_INPUTS="$$selector"; \
-	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check local-gate "$$GATE_BASE" "$$GATE_PURPOSE"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check local-gate "$$GATE_BASE" "$$GATE_PURPOSE"
 gate: export GATE_BASE := $(value BASE)
 gate: export GATE_PURPOSE := $(if $(PURPOSE),$(value PURPOSE),pull-request)
 
