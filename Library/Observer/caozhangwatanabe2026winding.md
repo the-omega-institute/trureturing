@@ -78,3 +78,86 @@ The phase profile remains open. The reduction identifies a
 sufficient estimate on the actual three-dimensional coupled
 thermal model, namely that the event covariance $\alpha$ of the
 zero-winding records decays between separated tubes. [Finite formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1426)
+
+## Corrected core readers at the original coupling
+
+At $K=2J$ and $T_1<T<T_2$, choose primitive local cores in the
+separated collared solid-torus observations. A core reader can
+subtract a deterministic local cyclic filling of the odd-flux
+components before evaluating the winding sum. At fixed temperature
+and tube width, the error is $O(L^{-n})$ for any fixed $n$ when the
+logarithmic cutoff constant depends on $n$. The once-winding pair
+is then uniform on the eight pairs with matching parity. The
+twice-winding outputs are independent and uniform on $\{0,2\}$.
+
+The odd-flux support is subcritical. The larger allowed-flux graph
+contains a subgraph admitting a local surface projection with high
+probability. Projecting a binary cocycle defined in the collar of
+one tube gives an even cyclic shift that switches the high bit in
+that tube. The two shifts preserve the parity and toggle the two
+high bits independently. The corrected low bits are evaluations
+of a uniform flat binary field.
+
+For the optimal four-outcome readers the event-covariance reduction
+also has a converse. Each once-winding reader can output its
+corrected parity and one binary event in its zero-winding record.
+The shared parity is fair and independent of the local flux records
+on the good event. Two binary event indicators with covariance $c$
+have mutual information at least $8c^2$ nats by Pinsker's inequality.
+For twice winding the event indicators alone are admissible readers.
+Thus the optimal values $\log 2$ and $0$ are equivalent to the
+vanishing of the corresponding event-covariance coefficients in
+the prescribed successive limits. Establishing that mixing estimate
+for the coupled model remains open.
+[Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1426#issuecomment-7406371324)
+
+## An exact cyclic profile at separated couplings
+
+Write $b=e^{-2J/T}$ and $u=e^{-(J+2K)/T}$. If $0<u<b<1$ and
+$$
+\frac{2u+1-b}{b-u}\le\frac1{600},
+$$
+the cyclic Gibbs field and the uniform flat binary field prepare
+each other through local stochastic channels of polylogarithmic
+range and depth with vanishing whole-lattice total variation error.
+The optimized once- and twice-winding profile is therefore $(1,0)$
+bits. For instance the hypothesis holds throughout
+$4000J\le T\le K/4$ when $K/J>16000$.
+Proposition C.2 gives qualitative stability for the parity gauge
+field with weak local couplings to ancillary bits. The criterion
+above supplies explicit constants and a direct joint sampler.
+[Ancillary stability theorem](https://arxiv.org/html/2610.27939v1)
+
+
+To count directly on physical periodic link fields, mark dual edges
+in $U$ when the expansion permits arbitrary flux and in $D$ when
+it requires zero flux. The remaining edges require even flux.
+The odd-flux choices are binary cycles in $U$. A cycle in a small
+component has a local conserved cyclic lift and a local filling.
+Removing the latter leaves a flat parity field. Conditional on
+its canonical low-bit lift, high bits solve an affine curl system
+on the plaquettes dual to $D$. Its rank is $|D|-d(D)$, where $d(D)$
+is the dimension of the binary flat dual cochains supported in $D$.
+The count retains all flat link holonomies.
+
+The relaxed flag law uses the cycle-space count for $U$ and the
+rank count for $D$ on every support. The physical count is at most
+this count and agrees when the $U$ components fit in contractible
+boxes. Both rank factors split over connected marked supports if
+two dual edges are adjacent when they share a vertex or a plaquette.
+The resulting hard-core polymer activity of a support of size $n$
+is at most $q^n$, where $q=(2u+1-b)/(b-u)$. At $q\le1/600$,
+the backwards Poisson dependency chains have exponential size
+and time tails. Local truncation at order $\log L$ therefore
+samples all marked components up to a vanishing total variation
+error on the $L$-torus.
+
+From an independent flat parity field, add the local odd-flux
+fillings and sample each small high-bit affine system independently.
+The systems use disjoint link variables because any two constraint
+plaquettes sharing a link belong to the same marked component.
+In the other direction, remove the local odd-flux fillings from
+the parity of the cyclic field. The paper's local-channel invariance
+then gives the flat binary winding profile. At $K=2J$ the above
+activity ratio is greater than two at every temperature. Its
+middle-temperature profile remains open. [Source definitions](https://arxiv.org/html/2612.05798v1) · [Formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1426#issuecomment-7406047461)
