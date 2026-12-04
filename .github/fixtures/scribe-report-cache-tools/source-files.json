@@ -1,0 +1,30 @@
+{
+  "tools/scripts/worktree/lean-cache-input.sh": {
+    "mode": "100755",
+    "sha256": "04c0587304c61849c8e7d5ca7e94fb3928018d1ff009d7ca9aa22165d998225f"
+  },
+  "tools/scripts/worktree/lean_cache.py": {
+    "mode": "100644",
+    "sha256": "f6b1c5a77b8ed75c7348c90051302677c676b0c326c39aeacbb4d8a9c2b1a5ac"
+  },
+  "tools/scripts/worktree/cache_material.py": {
+    "mode": "100644",
+    "sha256": "2d7c9bed87775a303326d940aa1d29e46399ebb768c7bbb75e195e8587734873"
+  },
+  "tools/scripts/worktree/lean-cache-ensure.sh": {
+    "mode": "100644",
+    "sha256": "71aac28016292e1634ca9f8c2b8e0749596ad294820c95d4374949bd3984a9e9"
+  },
+  "tools/scripts/worktree/lean-cache-run.sh": {
+    "mode": "100755",
+    "sha256": "0d2c772e13ebc3576fde8f9c49531f956d16f0027cd63b6757df58db270c254b"
+  },
+  "tools/scripts/worktree/lean-git/git": {
+    "mode": "100755",
+    "sha256": "64a1fc2931dd51a3f57be5ca6704d2d56c007eb033e5e1ff793e6fe9736843e5"
+  },
+  "tools/scripts/worktree/lean-cache-publish.sh": {
+    "mode": "100755",
+    "sha256": "bfa68db5ee00bdfaaf4ff33887777281cc477790f214a3005cbbe459bc96d268"
+  }
+}
