@@ -239,8 +239,8 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
   scribe-engineering-project-inventory:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'scribe-engineering-project-inventory' && github.ref == 'refs/heads/integration-ci-scribe-engineering-project-inventory-f7870a67-tests'
-    runs-on: ubuntu-24.04-arm
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'scribe-engineering-project-inventory' && github.ref == 'refs/heads/feature/mac-coreutils-scribe-engineering-project-inventory-f7870a67-tests'
+    runs-on: macos-15
     permissions:
       contents: read
       actions: read
@@ -248,6 +248,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
     steps:
+      - name: Verify hosted Apple Silicon
+        run: |
+          test "$(uname -s):$(uname -m)" = Darwin:arm64
+          if ! command -v gtimeout; then
+            brew install coreutils
+          fi
+          command -v gtimeout
+          gtimeout --version
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
@@ -342,7 +350,7 @@ jobs:
           version=$(jq -r .version host/Meta/tools-release.json)
           digest=$(jq -r .sha256 host/Meta/tools-release.json)
           gh release download "$version" -R the-omega-institute/trureturing-tools -p trureturing-tools.tar.gz -D "$RUNNER_TEMP"
-          echo "$digest  $RUNNER_TEMP/trureturing-tools.tar.gz" | sha256sum --check
+          echo "$digest  $RUNNER_TEMP/trureturing-tools.tar.gz" | shasum -a 256 -c
           python3 -u "$fixture/physical.py" "$fixture" host inventory "$RUNNER_TEMP/trureturing-tools.tar.gz"
           (cd host && python3 .github/scripts/install-tools.py --archive "$RUNNER_TEMP/trureturing-tools.tar.gz")
           jq '{paths:(.files|sort),actors:false}' "$fixture/host-candidate.json" > "$RUNNER_TEMP/scope.json"
@@ -364,6 +372,15 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: scribe-engineering-project-inventory-comparison
+          path: |
+            gate/results.json
+            inventory/results.json
+            inventory/members
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: macos-comparison
           path: |
             gate/results.json
             inventory/results.json
