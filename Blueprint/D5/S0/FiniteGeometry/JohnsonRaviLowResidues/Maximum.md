@@ -1,8 +1,8 @@
-# Johnson–Ravi Problem 7.1 at residue distances two through seventeen modulo 81
+# Johnson–Ravi Problem 7.1 at residue distances two through nineteen modulo 81
 
 ## Abstract
 
-The ordered triple maximum for 28 through 81 shifts at residue distances two through seventeen.
+The ordered triple maximum for 28 through 81 shifts at residue distances two through nineteen.
 
 **Theorem 1.1 (The attained maximum).**
 
@@ -116,16 +116,46 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1
 
 For 28≤s≤81, s<3^n/3, t<3^n, t=81m+r, and q=min(r,81−r) in {16,17}, the greatest integer count is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The residue distance implies 16≤r≤65 and t≥16. The correction is zero at r=q and equals 81−2q at r=81−q, so both cases give the integer cast of st−q(s−q).
 
+**Theorem 1.9 (The attained maximum at residue distances eighteen and nineteen).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_eighteen_to_nineteen`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_eighteen_to_nineteen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+Let r=t mod 81 and q=min(r,81−r). For n≥4, 28≤s≤81, t≤3^n and q in {18,19}, the greatest count of ordered triples (a,b,b′) in A × B × B satisfying a+b=b′ is st−q(s−q), with |A|=s and |B|=t. The allowed residues are 18, 19, 62 and 63. They imply t≥18 and t<3^n, since 81 divides 3^n. Proposition 5.1 supplies attainment within the published range. The same construction applies throughout this theorem’s range. Put all s shifts in a rank-four subspace and include a rank-three subspace among them. At r=q, fill whole rank-four cosets and put q points in a rank-three slice of one partial coset, so all their ordered differences are selected shifts. At r=81−q, apply this construction at size 3^n−t and complement the point set. Lemma 4.4 and complementation give prior exact cases at t=q and t=3^n−q, and at t=81−q and t=3^n−81+q when s=81. At n=5 and s=28, the general upper bound st−s+1 in Proposition 5.2 and Theorem 5.3 gives 2745 and 2773 for t=99 and t=100. The exact counts are 2592 and 2629, respectively. If at most 27 shifts have loss below q, choose 27 shifts containing them. Their aggregate loss is at least q(27−q), and each remaining shift costs at least q. With l≥28 low-loss shifts, choose four independent ones. Majority rounding in their span costs at most 4(q−1) edits. The quotient-orbit comparison makes every low-loss shift stabilize the rounding. If the sorted edit sizes satisfy x=y+q, the two overlaps total at most q²+2ly. Use ordered-pair counting for l≥x and the corrected cap min(z²,lz−(z mod 27)(27−z mod 27)) for l<x. If x=y+81−q, the profile recurrence forces all low-loss shifts into the rank-four span. The dominant edit sign then costs at least 183+31(l−28), strictly more than q(l−q). Both cases give at least q(l−q) on the selected low-loss shifts. Each other shift adds at least q, so a maximizer with l≥28 has x=y+q for this rounding.
+
+**Theorem 1.10 (The signed published expression at residue distances eighteen and nineteen).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_eighteen_to_nineteen`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_eighteen_to_nineteen` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Laura Johnson and Ananthakrishnan Ravi (2026). *The additive triple spectrum in F_3^n*. DOI: [10.48550/arXiv.2611.37848](https://doi.org/10.48550/arXiv.2611.37848). URL: <https://arxiv.org/abs/2611.37848v1>.
+
+*Commentary.*
+
+For n≥4, 28≤s≤81, t≤3^n, r=t mod 81 and q=min(r,81−r) in {18,19}, the greatest integer count of the same ordered triples is s(t−r)+r²−(81−s)max(0,r−27,2r−81). The correction is zero at r=q and 81−2q at r=81−q, giving the integer cast of st−q(s−q). Problem 7.1 assumes s<3^n/3 and writes t=81m+r with 0<r<81 on this slice. The size bounds and that inequality imply n≥4, and Euclidean division recovers the displayed remainder. The theorem includes all these published instances and also applies in dimension four, where the published inequality would require s<27. It includes s=81 in dimension five as well. Johnson–Ravi Theorem 4.2 already gives the exact maxima in these two cases by its formula for 3^n/3≤s≤3^n (https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2).
+
 ## References
 
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_eighteen_to_nineteen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_seven_to_twelve`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_sixteen_to_seventeen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.greatest_ordered_triple_count_thirteen_to_fifteen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_eighteen_to_nineteen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_seven_to_twelve`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_sixteen_to_seventeen`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_thirteen_to_fifteen`
+- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviLowResidues/EighteenNineteen](EighteenNineteen.md)
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTransverseCubeFibers](../JohnsonRaviTransverseCubeFibers.md)
-- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy](../JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.md)
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds](../JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds.md)

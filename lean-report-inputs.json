@@ -76,9 +76,9 @@
     "scribe-content": {
       "include": [
         {"pattern": "tools/StrataLint.Scribe/**/*.cs", "optional": false},
-        {"pattern": "tools/StrataLint.Scribe/StrataLint.Scribe.csproj", "optional": false},
-        {"pattern": "tools/StrataLint.Scribe/packages.lock.json", "optional": false},
-        {"pattern": "tools/StrataLint.Scribe/Vendor/Katex/katex.min.js", "optional": false},
+        {"pattern": "Meta/ReportProducers/scribe-published-inputs.json", "optional": false},
+        {"pattern": "Meta/local-gate/mise.toml", "optional": false},
+        {"pattern": "Meta/ci-unit-definition/mise.toml", "optional": false},
         {"pattern": "tools/scripts/workflow/scribe-content-checks.sh", "optional": false},
         {"pattern": "Blueprint/**/*.scribe.cs", "optional": true}
       ],
