@@ -27,3 +27,4 @@ The book example and its quaternion calculation appear in https://github.com/the
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HurwitzPrimeRegisterSplice.register_splice_iff`
+- Dependency: [D5/S3/Quantum/AURICOmega/HurwitzGateRelation](HurwitzGateRelation.md)
