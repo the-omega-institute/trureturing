@@ -115,3 +115,4 @@ Above the third seed, sums of three distinct members fill precisely the compleme
 - Truth anchor: `D5/S1/Words/Sumfree/GreedyThreeSumfreeBoundaryClassification.leastModulus`
 - Truth anchor: `D5/S1/Words/Sumfree/GreedyThreeSumfreeBoundaryClassification.period`
 - Truth anchor: `D5/S1/Words/Sumfree/GreedyThreeSumfreeBoundaryClassification.preperiod`
+- Dependency: [D5/S1/Words/Sumfree/GreedyThreeSumfreeGeneralFamily](GreedyThreeSumfreeGeneralFamily.md)
