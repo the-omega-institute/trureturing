@@ -1118,3 +1118,19 @@ case of Conjecture 4.1 remain open.
 [Global vertex rigidity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416352611)
 [Icosahedral obstruction and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416462953)
 [Independent connectivity argument for one spherical link](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416369761)
+
+## Exclusion of attachment-kernel dimensions fourteen through twenty
+
+A globally support-minimal fourteen-label signed detecting support with
+triangle incidence two has rational second-homology attachment kernel of
+dimension at least twenty-one. Any two genus-one vertices with no split
+incident edge must be adjacent. For adjacent such vertices, the joint
+five-label Betti bound depends on the component counts of two rooted
+torus traces. Sorting their component counts gives an upper bound valid
+for every relative labeling. Sulanke's triangulation census through
+thirteen vertices supplies the exact marginals. The resulting length
+bounds and the link degree sum exclude all remaining budgets through
+dimension twenty. Independent replay regenerated the retained
+triangulations and verified the counts.
+
+[Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7417375898)
