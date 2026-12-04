@@ -17,11 +17,11 @@ internal sealed class NymanMultipleGapCompensationDocument : IScribeDocumentDefi
                 LibraryNoteRef.Create("D5/L/Estimation/deboor2005divideddifferences")),
             Blocks(
                 Paragraph(Text(
-                    "Fix k, put n = k+3, and let L be the number of gaps. "
+                    "Fix k, put n = k+3, and let L ≥ 1 be the number of gaps. "
                     + "Multiply the Taylor remainder of (1+s) to the power −n at s = u² "
                     + "after L terms by (−1)^L and by the product of the inverse gap quadratics. "
-                    + "Integrate over u > 0 and multiply by 4/π. As every gap tends to zero, "
-                    + "the result tends to twice the sum over j = 0 through n−1 of "
+                    + "Integrate over u > 0 and multiply by 4/π. Let the parameter approach zero from the right and require each gap to tend to zero. "
+                    + "The result tends to twice the sum over j = 0 through n−1 of "
                     + "the binomial coefficient choosing L−1 from n+L−2−j "
                     + "times the central binomial coefficient at j divided by 4^j.")),
                 Paragraph(Text(

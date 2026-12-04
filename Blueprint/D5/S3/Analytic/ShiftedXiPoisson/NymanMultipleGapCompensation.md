@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanMultipleGapCompensation.ze
 
 *Commentary.*
 
-Fix k, put n = k+3, and let L be the number of gaps. Multiply the Taylor remainder of (1+s) to the power −n at s = u² after L terms by (−1)^L and by the product of the inverse gap quadratics. Integrate over u > 0 and multiply by 4/π. As every gap tends to zero, the result tends to twice the sum over j = 0 through n−1 of the binomial coefficient choosing L−1 from n+L−2−j times the central binomial coefficient at j divided by 4^j.
+Fix k, put n = k+3, and let L ≥ 1 be the number of gaps. Multiply the Taylor remainder of (1+s) to the power −n at s = u² after L terms by (−1)^L and by the product of the inverse gap quadratics. Integrate over u > 0 and multiply by 4/π. Let the parameter approach zero from the right and require each gap to tend to zero. The result tends to twice the sum over j = 0 through n−1 of the binomial coefficient choosing L−1 from n+L−2−j times the central binomial coefficient at j divided by 4^j.
 
 Set v = 1/(1+s). The signed remainder is s^L times a positive sum of powers v^(j+1) with coefficients choosing L−1 from n+L−2−j. Pascal’s identity and a finite telescoping sum propagate this formula from L to L+1. The s^L factor pairs one u² with each gap quadratic. The resulting product lies in [0,1] and tends to one for each u > 0. The positive inverse-quadratic sum is integrable and gives a common bound and the stated coefficient through its moments.
 
