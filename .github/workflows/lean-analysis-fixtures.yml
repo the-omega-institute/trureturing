@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - scoped-provenance-installation-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'scoped-provenance-installation-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -231,3 +232,73 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  scoped-provenance-installation-fixed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'scoped-provenance-installation-fixed' &&
+      github.ref == 'refs/heads/integration-ci-scoped-provenance-installation-fixed-69a919e1e8-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      TOPOLOGY_REFS: '{"original":{"base":"8a428cd4de34b83020022a8f9b496d0d4bbe43e7","head":"7a6adcc19978ed36e894ee5fe68d7cb98bbee327"},"candidate":{"base":"0bd6e23b6e99c65fe1e5638ea4c81d98d513ffd4","head":"69a919e1e8f2efa7137a34938feb9895b911101b"},"previous-admission":{"base":"db67a88dbd675137426b59bb1524713e8dbc79f1","head":"c2241cc83094c8ad8e6594d70e08050ef8c1830b"},"previous-workspace":{"base":"c4c849400d29e16631e9d43bdacc962298a71cce","head":"43c4a907743b8075742922be377b59a90ee66da3"},"previous-content":{"base":"8ec86916dbf6351ec9931cbd66c4cc683b773ac6","head":"b7542831c899f6c7f9b7ae9e9c848030a3adb7e9"}}'
+      TEST_HOST_CANDIDATE: 69a919e1e8f2efa7137a34938feb9895b911101b
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/scoped-provenance-installation-fixed
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/scoped-provenance-installation-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '69a919e1e8f2efa7137a34938feb9895b911101b'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the selected hosts and protected bases
+        run: git fetch --no-tags --no-write-fetch-head origin 8a428cd4de34b83020022a8f9b496d0d4bbe43e7 7a6adcc19978ed36e894ee5fe68d7cb98bbee327 0bd6e23b6e99c65fe1e5638ea4c81d98d513ffd4 69a919e1e8f2efa7137a34938feb9895b911101b db67a88dbd675137426b59bb1524713e8dbc79f1 c2241cc83094c8ad8e6594d70e08050ef8c1830b c4c849400d29e16631e9d43bdacc962298a71cce 43c4a907743b8075742922be377b59a90ee66da3 8ec86916dbf6351ec9931cbd66c4cc683b773ac6 b7542831c899f6c7f9b7ae9e9c848030a3adb7e9
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          working_directory: Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+      - name: Compare the released report commands and each single binding rollback
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: scoped-provenance-installation-fixed
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
