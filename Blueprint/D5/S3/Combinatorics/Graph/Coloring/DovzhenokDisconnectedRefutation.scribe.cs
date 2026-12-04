@@ -37,7 +37,10 @@ internal sealed class DovzhenokDisconnectedRefutationDocument : IScribeDocumentD
                 StatementSource.FromAuthor(Disp(new Formula.Not(Named("claim")))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("Use the disjoint union of two edges, one with red vertices and one with blue vertices, and color both edges red. A qualifying subgraph is uniquely the union of a red edge on red vertices and a red edge on blue vertices. If such a pair exists, the red vertex class has at least two vertices. Its simple degrees have a repetition, since injectivity would force both an isolated and a universal vertex. Multiplying two equal red-class degrees by the number of blue-class edges gives equal pattern degrees. If no pair exists, every pattern degree is zero. Thus an irregular host has at most one vertex. The empty graph and the two colors of singleton graphs give only three color-isomorphism types."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("dovzhenok-2026-problem-1-2"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Node(string id, string title, string declaration, string prose,
         DescribeRole role) =>

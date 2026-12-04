@@ -82,6 +82,10 @@ $$\neg \operatorname{claim}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/DovzhenokDisconnectedRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/dovzhenok-2026-problem-1-2` (refuted) by `D5/S3/Combinatorics/Graph/Coloring/DovzhenokDisconnectedRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"dovzhenok-2026-problem-1-2","declaration_gid":"D5/S3/Combinatorics/Graph/Coloring/DovzhenokDisconnectedRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Tatiana Dovzhenok (2026). *Totally colored (F, φ)-irregular graphs*. DOI: [10.48550/arXiv.2612.05704](https://doi.org/10.48550/arXiv.2612.05704). URL: <https://arxiv.org/abs/2612.05704v1>.
