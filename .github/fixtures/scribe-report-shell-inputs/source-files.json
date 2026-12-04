@@ -1,0 +1,18 @@
+{
+  "tools/scripts/report/lean-report-input.sh": {
+    "mode": "100755",
+    "sha256": "b36d28dde4daca7afbfa946784d214a2b861a6bab824d4feff3185bc5abd3737"
+  },
+  "tools/scripts/report/lean-report-scoped.sh": {
+    "mode": "100755",
+    "sha256": "4ed2ff147ad010371101b6477a130b4e972333e59ae5aceff9fcaef1f4c493ca"
+  },
+  "tools/scripts/report/report-consumer.sh": {
+    "mode": "100755",
+    "sha256": "4771e456ec4a0758fa41f1f7aaed762f92ceec9619da0e55ef9c0677d48e8353"
+  },
+  "tools/scripts/report/report-supervisor.sh": {
+    "mode": "100755",
+    "sha256": "d47fce2f3144531859d3a620228eb58ae4608f2aee97d49583b7102b0f9c0f01"
+  }
+}
