@@ -14,11 +14,24 @@ triage: anchor
 
 # Cyclic Sylow subgroups
 
-In the pinned Z-group module, `IsZGroup` requires every Sylow subgroup to
-be cyclic. The results `IsZGroup.isCyclic_commutator`,
-`IsZGroup.coprime_commutator_index` and the cyclic abelianization instance
-give the three structural inputs. The conjugation proof uses
+## Verified locator
+
+`Mathlib/GroupTheory/SpecificGroups/ZGroup.lean` at commit `56a005855ea17e0b0958f73ec801ae140b0a1679`
+defines `IsZGroup` by requiring every Sylow subgroup to be cyclic.
+For finite Z-groups, `IsZGroup.isCyclic_commutator` gives a cyclic
+commutator subgroup, `IsZGroup.coprime_commutator_index` makes its order
+coprime to its index, and `IsZGroup.isCyclic_abelianization` gives a cyclic
+abelianization.
+[Pinned Z-group source](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/GroupTheory/SpecificGroups/ZGroup.lean) ·
+[Definition](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/GroupTheory/SpecificGroups/ZGroup.lean#L37-L42) ·
+[Cyclicity](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/GroupTheory/SpecificGroups/ZGroup.lean#L136-L148) ·
+[Hall property](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/GroupTheory/SpecificGroups/ZGroup.lean#L284-L291)
+
+The coprime-action proof in the same module uses
 `MulDistribMulAction.toMonoidHomZModOfIsCyclic` and
-`ZMod.eq_one_or_isUnit_sub_one` in the same module. Schur–Zassenhaus provides
-the complement of a normal Hall subgroup.
-[Z-group source](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/GroupTheory/SpecificGroups/ZGroup.lean) · [Schur–Zassenhaus source](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/GroupTheory/SchurZassenhaus.lean)
+`ZMod.eq_one_or_isUnit_sub_one` for a cyclic `p`-group.
+The linked Lean proof also uses `Subgroup.exists_left_complement'_of_coprime`,
+the Schur–Zassenhaus left-complement theorem for a normal subgroup
+whose order is coprime to its index.
+[Coprime-action proof](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/GroupTheory/SpecificGroups/ZGroup.lean#L185-L205) ·
+[Pinned Schur–Zassenhaus theorem](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/GroupTheory/SchurZassenhaus.lean#L294-L299)
