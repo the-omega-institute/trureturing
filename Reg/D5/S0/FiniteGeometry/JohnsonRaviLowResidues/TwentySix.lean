@@ -16,7 +16,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 def arenaNaturalTwentySix : Arena where
   signature := signature
-  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → s < 3 ^ (n - 1) → 0 < t → t < 3 ^ n →
+  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → s ≤ 3 ^ n → t < 3 ^ n →
       (t % 81 = 26 ∨ t % 81 = 55) →
     IsGreatest
       {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
@@ -25,9 +25,9 @@ def arenaNaturalTwentySix : Arena where
 
 private theorem emptyB_fails_NaturalTwentySix : ¬ arenaNaturalTwentySix.Law emptyB := by
   intro h
-  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 5) (s := 28) (t := 26)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (Or.inl rfl)).1
-  change ((A ×ˢ ((∅ : Finset (Fin 5 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card = 676 at hcount
+  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 4) (s := 28) (t := 26)
+    (by decide) (by decide) (by decide) (by decide) (Or.inl rfl)).1
+  change ((A ×ˢ ((∅ : Finset (Fin 4 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card = 676 at hcount
   simp at hcount
 
 def familyNaturalTwentySix : Registration arenaNaturalTwentySix (type_of% (@greatest_distance26)) where
@@ -61,10 +61,10 @@ def auditNaturalTwentySix : LeanInformationAudit.Contract.Registration.{_,_,_,0,
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "fn", "arg", "arg", "body", "arg", "body", "arg", "body", "arg", "arg",
         "fn", "arg", "arg", "arg", "arg"]
-      stateBinder := 11
+      stateBinder := 10
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -74,7 +74,7 @@ def auditNaturalTwentySix : LeanInformationAudit.Contract.Registration.{_,_,_,0,
 
 def arenaPublishedTwentySix : Arena where
   signature := signature
-  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → s < 3 ^ (n - 1) → 0 < t → t < 3 ^ n →
+  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → s ≤ 3 ^ n → t < 3 ^ n →
       (t % 81 = 26 ∨ t % 81 = 55) →
     let r := t % 81
     IsGreatest
@@ -85,9 +85,9 @@ def arenaPublishedTwentySix : Arena where
 
 private theorem emptyB_fails_PublishedTwentySix : ¬ arenaPublishedTwentySix.Law emptyB := by
   intro h
-  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 5) (s := 28) (t := 26)
-    (by decide) (by decide) (by decide) (by decide) (by decide) (Or.inl rfl)).1
-  change (((A ×ˢ ((∅ : Finset (Fin 5 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = 676 at hcount
+  obtain ⟨A, B, _, _, hcount⟩ := (h (n := 4) (s := 28) (t := 26)
+    (by decide) (by decide) (by decide) (by decide) (Or.inl rfl)).1
+  change (((A ×ˢ ((∅ : Finset (Fin 4 → ZMod 3)) ×ˢ ∅)).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = 676 at hcount
   simp at hcount
 
 def familyPublishedTwentySix : Registration arenaPublishedTwentySix (type_of% (@problem_7_1_distance26)) where
@@ -121,10 +121,10 @@ def auditPublishedTwentySix : LeanInformationAudit.Contract.Registration.{_,_,_,
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "fn", "arg", "arg", "body", "arg", "body",
         "arg", "body", "arg", "arg", "fn", "arg", "arg", "arg", "arg", "arg"]
-      stateBinder := 12
+      stateBinder := 11
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

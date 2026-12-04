@@ -7,8 +7,8 @@ internal sealed class JohnsonRaviLowResiduesTwentySixDocument : IScribeDocumentD
 {
     private const string Module = "D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySix";
     private const string Hypotheses =
-        "Let n, s and t be natural numbers with 28 ≤ s ≤ 81, s < 3^(n − 1), and 0 < t < 3ⁿ, "
-        + "where n − 1 is natural-number subtraction. Put r = t mod 81 and suppose r = 26 or r = 55. "
+        "Let n, s and t be natural numbers with 28 ≤ s ≤ 81, s ≤ 3ⁿ, and t < 3ⁿ. "
+        + "Put r = t mod 81 and suppose r = 26 or r = 55. "
         + "For finite subsets A and B of (ℤ/3ℤ)ⁿ of sizes s and t, count the ordered triples "
         + "(a, b, b′) ∈ A × B × B satisfying a + b = b′. ";
     private static readonly LibraryNoteRef Source =
@@ -18,6 +18,11 @@ internal sealed class JohnsonRaviLowResiduesTwentySixDocument : IScribeDocumentD
         "Attained ordered triple maxima at residues 26 and 55 modulo 81.",
         H("Johnson–Ravi Problem 7.1 at residue distance twenty-six"),
         Blocks(
+            Paragraph(Text(
+                "On this residue slice, the published Problem 7.1 domain requires s < 3^(n − 1) and 0 < t < 3ⁿ. "
+                + "The size condition implies s ≤ 3ⁿ, and the residues force t > 0. "
+                + "The stated range also includes n = 4, s = 28, t = 26, where both formulas give the attained maximum 676. "
+                + "This example lies in the range of Johnson–Ravi Theorem 4.2.")),
             Claim("greatest_distance26", "The attained natural maximum",
                 Hypotheses + "The greatest attainable count in ℕ is st − 26(s − 26), with natural-number subtraction.",
                 "The upper bound applies a loss inequality to low-loss shifts via majority rounding along four independent shifts of minimum total loss. "

@@ -227,7 +227,7 @@ private theorem ordinary_exception_forces_horizontal {n : ℕ} {H : Submodule F 
   omega
 
 theorem ordinary26_loss {n : ℕ} {H : Submodule F (Ambient n)}
-    (L X Y : Finset (Ambient n)) (hn : 4 ≤ n) (hH : Nat.card H = 81)
+    (L X Y : Finset (Ambient n)) (hH : Nat.card H = 81)
     (hlarge : 28 ≤ L.card) (hord : X.card = Y.card + 26) (hedit : X.card + Y.card ≤ 100)
     (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40 ∧
       (productFiber (coordinates H).toAddEquiv Y w).card ≤ 40)
@@ -236,7 +236,15 @@ theorem ordinary26_loss {n : ℕ} {H : Submodule F (Ambient n)}
     (hloss : ∀ a ∈ L, Y.card - shiftCount Y a ≤ 25) :
     26 * (L.card - 26) ≤ (∑ a ∈ L, (X.card - shiftCount X a)) +
       ∑ a ∈ L, (Y.card - shiftCount Y a) := by
-  have hpow : 81 ≤ 3 ^ n := Nat.pow_le_pow_right (by decide : 0 < 3) hn
+  have hpow : 81 ≤ 3 ^ n := by
+    have hcard := Nat.card_le_card_of_injective (fun a : H => (a : Ambient n))
+      Subtype.val_injective
+    rw [hH] at hcard
+    simpa [Nat.card_eq_fintype_card, Fintype.card_fun] using hcard
+  have hn : 4 ≤ n := by
+    by_contra! h
+    have hp := Nat.pow_le_pow_right (by decide : 0 < 3) (show n ≤ 3 by omega)
+    omega
   have hxcap w := (hcap w).1
   have hycap w := (hcap w).2
   have hX := edit_overlap_le L X hn (by omega) (by omega)

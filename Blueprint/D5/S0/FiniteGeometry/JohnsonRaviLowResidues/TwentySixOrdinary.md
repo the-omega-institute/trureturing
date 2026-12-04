@@ -16,7 +16,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixOrdinary.o
 
 *Commentary.*
 
-For the stated rank-four fiber bounds and cap-25 charge bound, a pair of edits of total size at most 100 and size difference 26 contributes total loss at least 26(|L| − 26) when |L| is at least 28 and every shift in L has loss at most 25 on the smaller edit.
+For the stated fiber bounds over an 81-point subspace and the cap-25 charge bound, a pair of edits of total size at most 100 and size difference 26 contributes total loss at least 26(|L| − 26) when |L| is at least 28 and every shift in L has loss at most 25 on the smaller edit. The subspace cardinality forces the ambient dimension to be at least four.
 
 **Theorem 1.2 (A horizontal loss estimate for the larger wrapped edit).**
 

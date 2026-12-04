@@ -16,7 +16,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues
 
-open Finset Module TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupancy
+open Finset TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupancy
 open Endpoint WeightedBasis Residue25
 open Distance26Edit
 open scoped BigOperators symmDiff Classical
@@ -34,10 +34,6 @@ theorem low_loss26 {n : ℕ} (L B : Finset (Ambient n))
   obtain ⟨f, iMax, hfL, hf, hmin, hmax, _⟩ :=
     exists_min_weight_independent_with_max (K := F) (by decide) L loss
       (exists_four_linearlyIndependent_of_card_gt_27 L (by omega))
-  have hn : 4 ≤ n := by
-    have hd := hf.fintype_card_le_finrank
-    change 4 ≤ Module.finrank F (Fin n → F) at hd
-    rwa [Module.finrank_fin_fun] at hd
   let H := Submodule.span F (Set.range f)
   let C := majorityRound H B
   let X := B \ C
@@ -92,7 +88,7 @@ theorem low_loss26 {n : ℕ} (L B : Finset (Ambient n))
   rcases le_total Y.card X.card with hYX | hXY
   · rw [max_eq_left hYX, min_eq_right hYX] at hbranch
     rcases hbranch with hOrd | hWrap
-    · exact ordinary26_loss L X Y hn hH hL hOrd hedit hfiber hcost
+    · exact ordinary26_loss L X Y hH hL hOrd hedit hfiber hcost
         (fun u hu => by
           have hs := hsplit u hu
           have hb : loss u ≤ 25 := hlow u hu
@@ -107,7 +103,7 @@ theorem low_loss26 {n : ℕ} (L B : Finset (Ambient n))
     rw [add_comm]
     rcases hbranch with hOrd | hWrap
     · rw [add_comm] at hedit hcost
-      exact ordinary26_loss L Y X hn hH hL hOrd hedit
+      exact ordinary26_loss L Y X hH hL hOrd hedit
         (fun w => ⟨(hfiber w).2, (hfiber w).1⟩) hcost
         (fun u hu => by
           have hs := hsplit u hu
