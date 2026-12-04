@@ -22,7 +22,7 @@ open scoped BigOperators Pointwise symmDiff
 
 variable {G : Type*} [AddCommGroup G] [DecidableEq G]
 
-private theorem loss_eq_card_filter (B : Finset G) (a : G) :
+theorem loss_eq_card_filter (B : Finset G) (a : G) :
     B.card - shiftCount B a = (B.filter fun x => a + x ∉ B).card := by
   have h := card_filter_add_card_filter_not (s := B) (fun x => a + x ∈ B)
   unfold shiftCount
@@ -56,7 +56,7 @@ private theorem card_symmDiff_triangle (B C D : Finset G) :
 
 /-- The directional loss increases by at most the number of changed points.
 Swapping the two finsets gives the reverse bound. -/
-private theorem loss_le_loss_add_card_symmDiff (B B₀ : Finset G) (a : G) :
+theorem loss_le_loss_add_card_symmDiff (B B₀ : Finset G) (a : G) :
     B.card - shiftCount B a ≤ B₀.card - shiftCount B₀ a + (B ∆ B₀).card := by
   let e := Equiv.addLeft (-a)
   have h₁ := card_symmDiff_triangle B B₀ (B₀.map e.toEmbedding)
@@ -138,7 +138,7 @@ theorem card_dvd_of_stabilized (H : AddSubgroup G) (S : Finset G)
 
 /-- If membership in a finset is constant on the cosets of H, each shift loses
 a multiple of the subgroup order. The tested shift is arbitrary. -/
-private theorem card_addSubgroup_dvd_loss (H : AddSubgroup G) (B₀ : Finset G) (a : G)
+theorem card_addSubgroup_dvd_loss (H : AddSubgroup G) (B₀ : Finset G) (a : G)
     (hH : ∀ h ∈ H, ∀ x, h + x ∈ B₀ ↔ x ∈ B₀) :
     Nat.card H ∣ B₀.card - shiftCount B₀ a := by
   rw [loss_eq_card_filter]

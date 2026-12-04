@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through twenty-seven shifts and fifty residues modulo 81
+# Johnson–Ravi Problem 7.1 for small shift sizes and selected residues modulo 81
 
 ## Problem
 
@@ -107,6 +107,8 @@ Here $81$ is the least power of three at least $s$. With $t=81m+r$ and $0<r<81$,
 $$s(t-r)+r^2-(81-s)\max\{0,r-27,2r-81\}.$$
 
 The maximum inside the correction is zero at $r=q$ and $81-2q$ at $r=81-q$. Substituting either value gives $st-q(s-q)$.
+
+For $s\in\{29,30\}$ and $r\in\{27,54\}$, the greatest ordered triple count is $st-27(s-27)$ for every ambient dimension in which $s$ and $t$ are feasible. Under these size and residue restrictions, the Lean hypothesis $t<3^n$ is equivalent to $s,t\le3^n$. Indeed $t\ge27$, and $t<3^n$ forces $n\ge4$. Conversely $s\le3^n$ forces $n\ge4$, so $3^n$ is divisible by $81$ and $t\le3^n$ is strict at both residues. The correction in the signed expression is zero at $r=27$ and $27$ at $r=54$, giving deficits of $54$ for $s=29$ and $81$ for $s=30$.
 
 [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2)
 
@@ -307,6 +309,8 @@ At distance $q=25$, simultaneous coordinate compression bounds the four horizont
 
 At distance $q=26$, the coupled slice constraints and the realized downset profiles exclude mixed-majority orbits at loss cap 25. In the ordinary edit case, the only exceptional masses are 54 and 28. The smaller edit set occupies one horizontal fiber, so every selected low shift is horizontal. The wrapped transverse proof uses the rank threshold and cross-fiber overlap bound with the cap-25 partition counts. [Majority stability](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixStability.lean) · [Loss bound](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixLoss.lean)
 
+At distance $q=27$, the translation stabilizer of $B$ has order $1$, $3$, $9$ or $27$, since its order is a power of three dividing $t$. Shifts outside it lose a positive multiple of its order. With trivial stabilizer every nonzero shift loses at least two, which suffices for $s=29$. For $s=30$, if a shift loses exactly two, rounding its three-point orbits to their majority removes one point and adds one point. When the rounded stabilizer has order three, the quotient set still has size divisible by three. Positive quotient loss is at least two, so the rounded loss is at least six outside the stabilizer and at least four of that loss survives the edits. Rounded orders nine and twenty-seven give outside losses of at least seven and twenty-five after the edits. Together with the original positive-loss bound these estimates give total loss at least $81$. [Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/DistanceTwentySeven.lean) · [Proposition 7.4](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem4)
+
 ## Falsifier
 
 An admissible pair with more ordered triples than the formula gives, or an admissible size pair for which the proposed count cannot be attained, would refute the greatest-element assertion.
@@ -414,13 +418,15 @@ For $27\le s\le81$, $s,t\le3^n$ and $t\bmod81\in\{25,56\}$, the attained natural
 
 For $28\le s\le81$, $s\le3^n$, $t<3^n$, and $t\bmod81\in\{26,55\}$, the attained natural maximum is $st-26(s-26)$. The exact signed theorem gives the expression from Problem 7.1. [Endpoint](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySix.lean) · [Endpoint registrations](../Reg/D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySix.lean) · [Issue #39574](https://github.com/the-omega-institute/trureturing/issues/39574)
 
+At $t\bmod81\in\{27,54\}$, `greatest_ordered_triple_count` gives the attained natural maximum $st-27(s-27)$ for $s=29,30$, and `problem_7_1` gives the signed expression on the same domain. The published range for these sizes starts at $n=5$. Theorem 4.2 already covers dimension four, and Lemma 4.4 and complementation give the exact values at $t=27$ and $t=3^n-27$ in every feasible dimension. For the adjacent size $s=28$, Theorem 5.3 already gives $28t-27$ at both residues in the published range because its construction and its bound $st-s+1$ agree. Theorem 4.2 also covers $s=28$ in dimension four. [Endpoint](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/DistanceTwentySeven.lean) · [Blueprint](../Blueprint/D5/S0/FiniteGeometry/JohnsonRaviLowResidues/DistanceTwentySeven.md) · [Registration source](../Reg/D5/S0/FiniteGeometry/JohnsonRaviLowResidues/DistanceTwentySeven.lean) · [Issue #39701](https://github.com/the-omega-institute/trureturing/issues/39701) · [Theorem 4.2](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem2) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Theorem 5.3](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem3)
+
 The auxiliary distance-26 registrations that still need a faithful source observation and compiled binding are tracked in the linked audit. [Auxiliary audit](https://github.com/the-omega-institute/trureturing/issues/39688)
 
 Three auxiliary audits still need source-bound four-slot registrations, with compiled proofs and validated bindings for their original statements. These cover the ten-edit bound in `rankFour_rounding_error`, the residue-dependent six one-sided edits in `rankFour_majority_rounding`, and subgroup-order divisibility in `card_dvd_of_stabilized`. [Occupancy proofs](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.lean) · [Divisibility proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding.lean) · [Three-item audit comment on #39059](https://github.com/the-omega-institute/trureturing/issues/39059#issuecomment-7384037384)
 
 **Audit inventory for the visibility repair.** The newly public `majority_stable` needs a source-bound four-slot registration with a compiled proof and validated binding for its full shift-invariance statement. [Original proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds.lean)
 
-Beyond the source's exact cases, the remaining open instances here have $28\le s\le81$ with residue distance outside $2\le q\le26$, or $81<s<3^{n-1}$, within the published hypotheses. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
+Within the published hypotheses, the residue coverage for $28\le s\le81$ includes $2\le q\le26$ at every size and $q=27$ at $s=28,29,30$, with the $s=28$ case supplied by the paper. Beyond the source's other exact cases, the remaining open instances here have $28\le s\le81$ and $q\ge28$, or $31\le s\le81$ and $q=27$, or $81<s<3^{n-1}$. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
 
 ## ASSUMED-UNVERIFIED
 
