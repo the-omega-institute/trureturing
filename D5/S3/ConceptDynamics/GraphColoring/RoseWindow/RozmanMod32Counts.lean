@@ -7,6 +7,7 @@
    digest: Supporting results for the self-reverse distance magic obstruction for Rose window graphs. -/
 
 import D5.S3.ConceptDynamics.GraphColoring.RoseWindow.RozmanMod32
+import Mathlib.Tactic.NormNum
 
 /-! Signed residue classes on the interval of positive odd labels. -/
 
@@ -28,28 +29,38 @@ theorem signedResidueClass_neg {m : ℕ} (hm : 0 < m) (z : ℤ) :
     dsimp only
     rw [Nat.sub_sub_self (show (z % (m : ℤ)).toNat ≤ m by omega), min_comm]
 
-private theorem class_block_small {m : ℕ}
-    (hm : m = 8 ∨ m = 16 ∨ m = 32) (j : Fin (m / 4)) (b : Fin 2) :
-    ∑ i ∈ Finset.range 8,
-      (if signedResidueClass m (2 * (8 * (b.val : ℤ) + (i : ℤ)) + 1) = j.val then 1 else 0) =
-        32 / m := by
-  rcases hm with rfl | rfl | rfl <;> fin_cases j <;> fin_cases b <;> decide +kernel
+private theorem signed_class_in_block {m : ℕ} (hm : m = 8 ∨ m = 16 ∨ m = 32)
+    (b i : ℕ) (hi : i < m / 4) :
+    signedResidueClass m (2 * (((m / 4 * b + i : ℕ) : ℤ)) + 1) =
+      if b % 2 = 0 then i else m / 4 - 1 - i := by
+  rcases hm with rfl | rfl | rfl <;>
+    norm_num [signedResidueClass, Nat.cast_add, Nat.cast_mul] at hi ⊢ <;>
+    split <;> rename_i parity <;> simp only [min_def] <;> split <;> omega
 
+/-- Every block of `m/4` consecutive positive odd labels, starting at the first
+label of such a block, represents each signed class once. -/
 private theorem class_block {m j : ℕ}
     (hm : m = 8 ∨ m = 16 ∨ m = 32) (hj : j < m / 4) (b : ℕ) :
-    ∑ i ∈ Finset.range 8,
-      (if signedResidueClass m (2 * (8 * (b : ℤ) + (i : ℤ)) + 1) = j then 1 else 0) =
-        32 / m := by
-  have reduce (i : ℕ) :
-      signedResidueClass m (2 * (8 * (b : ℤ) + (i : ℤ)) + 1) =
-        signedResidueClass m (2 * (8 * ((b % 2 : ℕ) : ℤ) + (i : ℤ)) + 1) := by
-    unfold signedResidueClass
-    have h : (2 * (8 * (b : ℤ) + (i : ℤ)) + 1) % (m : ℤ) =
-        (2 * (8 * ((b % 2 : ℕ) : ℤ) + (i : ℤ)) + 1) % (m : ℤ) := by
-      rcases hm with rfl | rfl | rfl <;> omega
-    rw [h]
-  simp only [reduce]
-  exact class_block_small hm ⟨j, hj⟩ ⟨b % 2, Nat.mod_lt _ (by decide)⟩
+    ∑ i ∈ Finset.range (m / 4),
+      (if signedResidueClass m (2 * (((m / 4 * b + i : ℕ) : ℤ)) + 1) = j then 1 else 0) = 1 := by
+  by_cases hb : b % 2 = 0
+  · calc
+      _ = ∑ i ∈ Finset.range (m / 4), (if i = j then 1 else 0) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [signed_class_in_block hm b i (Finset.mem_range.mp hi), ite_eq_left hb]
+      _ = 1 := by simp [hj]
+  · calc
+      _ = ∑ i ∈ Finset.range (m / 4), (if i = m / 4 - 1 - j then 1 else 0) := by
+        apply Finset.sum_congr rfl
+        intro i hi
+        rw [signed_class_in_block hm b i (Finset.mem_range.mp hi), ite_eq_right hb]
+        have hi' := Finset.mem_range.mp hi
+        have eq : m / 4 - 1 - i = j ↔ i = m / 4 - 1 - j := by omega
+        simp only [eq]
+      _ = 1 := by
+        have hj' : m / 4 - 1 - j < m / 4 := by omega
+        simp [hj']
 
 /-- In the positive odd labels from 1 to `48*t-1`, each signed class has
 `(96/m)*t` members. -/
@@ -62,14 +73,14 @@ theorem positiveOddClassCount {m j : ℕ}
     if signedResidueClass m (2 * (i : ℤ) + 1) = j then 1 else 0
   change (∑ i : Fin (24 * t), membership i.val) = _
   rw [Fin.sum_univ_eq_sum_range]
-  have blocks (n : ℕ) : ∑ i ∈ Finset.range (8 * n), membership i = (32 / m) * n := by
+  have blocks (n : ℕ) : ∑ i ∈ Finset.range (m / 4 * n), membership i = n := by
     induction n with
     | zero => simp
     | succ n ih =>
-      rw [Nat.mul_succ, Finset.sum_range_add, ih, Nat.mul_succ]
-      congr 1
-      simpa [membership, Nat.cast_add, Nat.cast_mul] using class_block hm hj n
-  rw [show 24 * t = 8 * (3 * t) by omega, blocks]
-  rcases hm with rfl | rfl | rfl <;> omega
+      rw [Nat.mul_succ, Finset.sum_range_add, ih]
+      exact congrArg (n + ·) (class_block hm hj n)
+  have length : 24 * t = m / 4 * ((96 / m) * t) := by
+    rcases hm with rfl | rfl | rfl <;> omega
+  exact length ▸ blocks ((96 / m) * t)
 
 end Rozman38798

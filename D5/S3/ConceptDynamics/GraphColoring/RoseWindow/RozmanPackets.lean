@@ -8,6 +8,7 @@
 
 import D5.S3.ConceptDynamics.GraphColoring.RoseWindow.RozmanIntegerKernel
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.FinCases
 
 namespace Rozman
@@ -387,9 +388,54 @@ private def negativeSlot (w : Fin 4 × Bool) : Bool × Fin 4 :=
 private def positiveSlot (w : Fin 4 × Bool) : Fin 8 :=
   w.1.castLE (by decide) + if w.2 then 4 else 0
 
-private theorem reflectionSlot_bijective : Function.Bijective reflectionSlot := by decide
-private theorem negativeSlot_bijective : Function.Bijective negativeSlot := by decide
-private theorem positiveSlot_bijective : Function.Bijective positiveSlot := by decide
+private def slotBits : Fin 4 ≃ Bool × Bool :=
+  finProdFinEquiv.symm.trans (Equiv.prodCongr finTwoEquiv finTwoEquiv)
+
+/-- Reindex the low bit within a row and toggle the last bit according to the new column. -/
+private def slotPermutation (lowFlip : Bool → Bool) (highFlip : Bool → Bool → Bool) :
+    (Bool × Bool) × Bool ≃ (Bool × Bool) × Bool where
+  toFun := fun ((row, low), high) =>
+    let column := Bool.xor low (lowFlip row)
+    ((row, column), Bool.xor high (highFlip row column))
+  invFun := fun ((row, column), high) =>
+    ((row, Bool.xor column (lowFlip row)), Bool.xor high (highFlip row column))
+  left_inv := by rintro ⟨⟨row, low⟩, high⟩; simp
+  right_inv := by rintro ⟨⟨row, low⟩, high⟩; simp
+
+private def pairedSlotEquiv (lowFlip : Bool → Bool) (highFlip : Bool → Bool → Bool) :
+    Fin 4 × Bool ≃ Bool × Fin 4 :=
+  (Equiv.prodCongr slotBits (Equiv.refl Bool)).trans <|
+    (slotPermutation lowFlip highFlip).trans <|
+      (Equiv.prodAssoc _ _ _).trans <|
+        Equiv.prodCongr (Equiv.refl Bool) ((Equiv.prodComm Bool Bool).trans slotBits.symm)
+
+private theorem reflectionSlot_bijective : Function.Bijective reflectionSlot := by
+  let e := pairedSlotEquiv id (· && ·)
+  have he : reflectionSlot = e := by
+    funext w
+    rcases w with ⟨i, b⟩
+    fin_cases i <;> cases b <;> rfl
+  exact he ▸ e.bijective
+
+private theorem negativeSlot_bijective : Function.Bijective negativeSlot := by
+  let e := pairedSlotEquiv (fun _ => false) (· && ·)
+  have he : negativeSlot = e := by
+    funext w
+    rcases w with ⟨i, b⟩
+    fin_cases i <;> cases b <;> rfl
+  exact he ▸ e.bijective
+
+private theorem positiveSlot_bijective : Function.Bijective positiveSlot := by
+  let e : Fin 4 × Bool ≃ Fin 8 :=
+    (Equiv.prodComm _ _).trans <|
+      (Equiv.prodCongr finTwoEquiv.symm (Equiv.refl _)).trans finProdFinEquiv
+  have he : positiveSlot = e := by
+    funext w
+    rcases w with ⟨i, b⟩
+    apply Fin.ext
+    have hi := i.isLt
+    cases b <;> simp [positiveSlot, e, finTwoEquiv, finProdFinEquiv, Fin.val_add] <;> omega
+  exact he ▸ e.bijective
 
 private noncomputable def index4 {t : ℕ} [NeZero t] (ht : Odd (t : ℤ)) :=
   packetIndexEquiv (t := t) (m := 6) (L := 4) (by decide) (square_factor ht).1

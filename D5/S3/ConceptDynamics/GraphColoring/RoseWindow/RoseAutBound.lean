@@ -3,12 +3,15 @@
    mirror-B: none(waiver:explained-by-rozman-self-reverse-blueprint)
    mirror-E: none(waiver:unbounded-constructive-proof)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RoseAutBound.normalized_full_automorphism_order_upper_bound; instance=D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RoseAutBound.roseWalkTable
    digest: Local walk invariants bound the order of the full normalized Rose window automorphism group. -/
 
 import D5.S3.ConceptDynamics.GraphColoring.RoseWindow.RoseWalkCoordinates
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.List.Nodup
+
+/-! Local walk invariants for automorphisms of the normalized Rose window. -/
 
 namespace Rozman
 
@@ -109,23 +112,66 @@ private theorem twoStepCoord_bound (i j : Fin 4) : |(twoStepCoord i j).2.1| ≤ 
 
 private def oppositePort (i : Fin 4) : Fin 4 := ![3, 2, 1, 0] i
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
-private theorem matching_certificate : ∀ i j : Fin 4,
-    walkCount (ports 3 (-1)) 6 (ports 3 (-1) (root 3) i) (ports 3 (-1) (root 3) j) = 160
-      ↔ j = oppositePort i := by
-  intro i
-  fin_cases i <;> decide +kernel
+/-- Counts between root neighbors in six steps and from root neighbors to
+two-step endpoints in three steps. -/
+structure LocalWalkTable where
+  six : Fin 4 → Fin 4 → ℕ
+  three : Fin 4 → Fin 4 → Fin 4 → ℕ
+
+/-- The local walk table for the comparison graph with parameters `3` and `-1`. -/
+def roseWalkTable : LocalWalkTable where
+  six := ![![256, 150, 150, 160],
+    ![150, 256, 160, 150],
+    ![150, 160, 256, 150],
+    ![160, 150, 150, 256]]
+  three := ![![![7, 2, 1, 2], ![7, 7, 7, 7], ![7, 2, 2, 1], ![7, 1, 2, 2]],
+    ![![7, 7, 7, 7], ![2, 7, 2, 1], ![1, 7, 2, 2], ![2, 7, 1, 2]],
+    ![![2, 1, 7, 2], ![1, 2, 7, 2], ![7, 7, 7, 7], ![2, 2, 7, 1]],
+    ![![2, 1, 2, 7], ![1, 2, 2, 7], ![2, 2, 1, 7], ![7, 7, 7, 7]]]
+
+private def checkMatching {α : Type*} [BEq α] (step : α → Fin 4 → α)
+    (x : α) (table : LocalWalkTable) : Bool :=
+  decide (∀ i j, walkCount step 6 (step x i) (step x j) = table.six i j) &&
+  decide (∀ i j, table.six i j = 160 ↔ j = oppositePort i)
+
+private theorem matching_sound {α : Type*} [BEq α] {step : α → Fin 4 → α}
+    {x : α} {table : LocalWalkTable} (h : checkMatching step x table = true) (i j : Fin 4) :
+    walkCount step 6 (step x i) (step x j) = 160 ↔ j = oppositePort i := by
+  obtain ⟨counts, matching⟩ := Bool.and_eq_true_iff.mp h
+  rw [(of_decide_eq_true counts : ∀ i j, walkCount step 6 (step x i) (step x j) =
+    table.six i j) i j]
+  exact (of_decide_eq_true matching : ∀ i j, table.six i j = 160 ↔ j = oppositePort i) i j
+
+private def checkTwoStep {α : Type*} [BEq α] [DecidableEq α] (step : α → Fin 4 → α)
+    (x : α) (table : LocalWalkTable) : Bool :=
+  decide (∀ i j k, walkCount step 3 (step x k) (step (step x i) j) = table.three i j k) &&
+  decide (∀ i j l m, (∀ k, table.three i j k = table.three l m k) →
+    step (step x i) j = step (step x l) m)
+
+private theorem twoStep_sound {α : Type*} [BEq α] [DecidableEq α]
+    {step : α → Fin 4 → α} {x : α} {table : LocalWalkTable}
+    (h : checkTwoStep step x table = true) (i j l m : Fin 4)
+    (eqCounts : ∀ k, walkCount step 3 (step x k) (step (step x i) j) =
+      walkCount step 3 (step x k) (step (step x l) m)) :
+    step (step x i) j = step (step x l) m := by
+  obtain ⟨counts, separates⟩ := Bool.and_eq_true_iff.mp h
+  have countEq : ∀ i j k, walkCount step 3 (step x k) (step (step x i) j) =
+      table.three i j k := of_decide_eq_true counts
+  exact (of_decide_eq_true separates : ∀ i j l m,
+    (∀ k, table.three i j k = table.three l m k) → step (step x i) j = step (step x l) m)
+    i j l m (fun k => (countEq i j k).symm.trans ((eqCounts k).trans (countEq l m k)))
 
 set_option maxHeartbeats 0 in
+-- Checking the 16 entries traverses six steps from every root neighbor.
 set_option maxRecDepth 32768 in
-private theorem twoStep_certificate : ∀ i j l m : Fin 4,
-    (∀ k : Fin 4, walkCount (ports 3 (-1)) 3 (ports 3 (-1) (root 3) k)
-        (ports 3 (-1) (ports 3 (-1) (root 3) i) j) =
-      walkCount (ports 3 (-1)) 3 (ports 3 (-1) (root 3) k)
-        (ports 3 (-1) (ports 3 (-1) (root 3) l) m)) →
-    ports 3 (-1) (ports 3 (-1) (root 3) i) j =
-      ports 3 (-1) (ports 3 (-1) (root 3) l) m := by decide +kernel
+private theorem roseWalkTable_matching_checked :
+    checkMatching (ports 3 (-1)) (root 3) roseWalkTable = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+-- The profile test compares all pairs of two-step walks.
+set_option maxRecDepth 32768 in
+private theorem roseWalkTable_twoStep_checked :
+    checkTwoStep (ports 3 (-1)) (root 3) roseWalkTable = true := by decide +kernel
 
 private theorem matching_transfer {t : ℕ} {ε : ℤ} (ht : 3 ≤ t) (he : ε = 1 ∨ ε = -1)
     (i j : Fin 4) :
@@ -136,7 +182,7 @@ private theorem matching_transfer {t : ℕ} {ε : ℤ} (ht : 3 ≤ t) (he : ε =
   have h := walkCount_transfer ht he 6 (rootPortCoord i) (rootPortCoord j) (by omega)
   simp only [eval_rootPort] at h
   rw [h]
-  exact matching_certificate i j
+  exact matching_sound roseWalkTable_matching_checked i j
 
 private theorem twoStep_transfer {t : ℕ} {ε : ℤ} (ht : 3 ≤ t) (he : ε = 1 ∨ ε = -1)
     (i j l m : Fin 4)
@@ -147,7 +193,7 @@ private theorem twoStep_transfer {t : ℕ} {ε : ℤ} (ht : 3 ≤ t) (he : ε = 
     ports t ε (ports t ε (root t) i) j = ports t ε (ports t ε (root t) l) m := by
   have h₁ := twoStepCoord_bound i j
   have h₂ := twoStepCoord_bound l m
-  have e := twoStep_certificate i j l m (fun k => by
+  have e := twoStep_sound roseWalkTable_twoStep_checked i j l m (fun k => by
     have h₀ := rootPortCoord_bound k
     have hl := walkCount_transfer ht he 3 (rootPortCoord k) (twoStepCoord i j) (by omega)
     have hr := walkCount_transfer ht he 3 (rootPortCoord k) (twoStepCoord l m) (by omega)
@@ -241,9 +287,43 @@ private theorem root_star_rigid {t : ℕ} [NeZero t] {ε : ℤ}
 private abbrev RootAction := {f : Fin 4 → Fin 4 //
   Function.Injective f ∧ f 3 = oppositePort (f 0)}
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 32768 in
-private theorem rootAction_card : Fintype.card RootAction = 8 := by decide +kernel
+private theorem rootAction_card_le : Fintype.card RootAction ≤ 8 := by
+  classical
+  let choices (i : Fin 4) := (Finset.univ.erase i).erase (oppositePort i)
+  have opposite_ne (i : Fin 4) : oppositePort i ≠ i := by
+    fin_cases i <;> decide
+  have hcard (i : Fin 4) : (choices i).card = 2 := by
+    unfold choices
+    rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨opposite_ne i, Finset.mem_univ _⟩),
+      Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
+  let key (f : RootAction) : Σ i : Fin 4, ↥(choices i) :=
+    ⟨f.val 0, ⟨f.val 1, Finset.mem_erase.mpr
+      ⟨fun e => (by decide : (1 : Fin 4) ≠ 3) (f.prop.1 (e.trans f.prop.2.symm)),
+        Finset.mem_erase.mpr
+          ⟨fun e => (by decide : (1 : Fin 4) ≠ 0) (f.prop.1 e), Finset.mem_univ _⟩⟩⟩⟩
+  have injective : Function.Injective key := by
+    intro f g e
+    have h0 : f.val 0 = g.val 0 := congrArg Sigma.fst e
+    have h1 : f.val 1 = g.val 1 := congrArg (fun p => p.2.val) e
+    have h3 : f.val 3 = g.val 3 := f.prop.2.trans ((congrArg oppositePort h0).trans g.prop.2.symm)
+    obtain ⟨i, hi⟩ := (Finite.injective_iff_surjective.mp g.prop.1) (f.val 2)
+    have h2 : f.val 2 = g.val 2 := by
+      fin_cases i
+      · exact False.elim ((by decide : (2 : Fin 4) ≠ 0) (f.prop.1 (hi.symm.trans h0.symm)))
+      · exact False.elim ((by decide : (2 : Fin 4) ≠ 1) (f.prop.1 (hi.symm.trans h1.symm)))
+      · exact hi.symm
+      · exact False.elim ((by decide : (2 : Fin 4) ≠ 3) (f.prop.1 (hi.symm.trans h3.symm)))
+    apply Subtype.ext
+    funext i
+    fin_cases i
+    · exact h0
+    · exact h1
+    · exact h2
+    · exact h3
+  calc
+    Fintype.card RootAction ≤ Fintype.card (Σ i : Fin 4, ↥(choices i)) :=
+      Fintype.card_le_of_injective key injective
+    _ = 8 := by simp [Fintype.card_sigma, Fintype.card_coe, hcard]
 
 private noncomputable def encodeAut {t : ℕ} {ε : ℤ} (ht : 3 ≤ t) (he : ε = 1 ∨ ε = -1)
     (hc : ε * (t : ℤ) ≡ 1 [ZMOD 4]) (g : NormalizedAut t ε) : Vertex (N t) × RootAction := by
@@ -299,10 +379,11 @@ theorem normalized_full_automorphism_order_upper_bound {t : ℕ} {ε : ℤ}
   · let : NeZero t := ⟨by omega⟩
     unfold FullAutomorphismOrderUpperBound
     have h := Nat.card_le_card_of_injective (encodeAut ht he hc) (encodeAut_injective ht he hc)
-    rw [Nat.card_eq_fintype_card (α := Vertex (N t) × RootAction), Fintype.card_prod, rootAction_card, Fintype.card_prod,
-      Fintype.card_bool, ZMod.card] at h
+    rw [Nat.card_eq_fintype_card (α := Vertex (N t) × RootAction), Fintype.card_prod,
+      Fintype.card_prod, Fintype.card_bool, ZMod.card] at h
     calc
-      Nat.card (NormalizedAut t ε) ≤ 2 * N t * 8 := h
+      Nat.card (NormalizedAut t ε) ≤ 2 * N t * Fintype.card RootAction := h
+      _ ≤ 2 * N t * 8 := Nat.mul_le_mul_left _ rootAction_card_le
       _ = 384 * t := by unfold N; omega
   · have ht1 : t = 1 := by obtain ⟨k, hk⟩ := ho; omega
     subst t

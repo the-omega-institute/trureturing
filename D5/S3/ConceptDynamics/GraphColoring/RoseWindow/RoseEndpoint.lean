@@ -51,14 +51,15 @@ theorem normalizedRepresentative_apply (x : Vertex (N t)) :
   all_goals
     first | (ring; done) | linear_combination s_mul_a hc
 
-set_option maxRecDepth 8192 in
 private theorem qRepresentative_apply : ∀ (j : Fin 4) (x : QV),
     (qRepresentative j).val x =
       (![ (x.1, x.2 + 12),
            (x.1, if x.1 then 1 - 16 - x.2 else 1 - x.2),
            (!x.1, -19 * x.2),
            (!x.1, if x.1 then 2 + 19 * x.2 else 2 - 16 + 19 * x.2) ] :
-        Fin 4 → QV) j := by decide +kernel
+        Fin 4 → QV) j := by
+  intro j x
+  exact normalizedRepresentative_apply (t := 1) (ε := 1) (by decide) x j
 
 private theorem normalizedRepresentative_project (ho : Odd t) (j : Fin 4) (x : Vertex (N t)) :
     project ((normalizedRepresentative hc j).val x) = (qRepresentative j).val (project x) := by
