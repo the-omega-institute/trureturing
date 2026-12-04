@@ -60,6 +60,8 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                     + " " + "At the rescaled actual zero, multiplying the pole imbalance by (z/λ)^(k+2) gives the limit c^(k+2) C₃(1) after division by N K. Dividing by the positive limiting slope gives the stated displacement."))),
                 DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(
+                "D5/S3/Analytic/ShiftedXiPoisson/GapAsymptotics/NymanCorrectedBalance")),
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison")),
             DocumentEdge.Dependency.Create(

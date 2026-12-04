@@ -45,6 +45,8 @@ internal sealed class NymanQuarticRootDisplacementDocument : IScribeDocumentDefi
                     + " " + "Both rescaled roots tend to c. The secant tends to 2(k+2)c^(k+1), with a vanishing contribution from the correction. The limit applies even when the gap ratio has no limit."))),
                 DescribeRole.Theorem)),
         [
+            DocumentEdge.Dependency.Create(GidRef.Create(
+                "D5/S3/Analytic/ShiftedXiPoisson/GapAsymptotics/NymanCorrectedBalance")),
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanHigherGapCorrections")),
             DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement"))
         ]));

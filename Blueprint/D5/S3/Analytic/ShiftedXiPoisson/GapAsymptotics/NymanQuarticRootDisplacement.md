@@ -45,5 +45,6 @@ Let z eventually be a zero of the order-k residual derivative in (0,1−q²) for
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/GapAsymptotics/NymanQuarticRootDisplacement.eventually_unique_cubic_gap_root`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/GapAsymptotics/NymanQuarticRootDisplacement.pairFourthResidual_tendsto`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/GapAsymptotics/NymanQuarticRootDisplacement.quartic_gap_root_displacement`
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/GapAsymptotics/NymanCorrectedBalance](NymanCorrectedBalance.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement](../NymanCubicRootDisplacement.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanHigherGapCorrections](../NymanHigherGapCorrections.md)
