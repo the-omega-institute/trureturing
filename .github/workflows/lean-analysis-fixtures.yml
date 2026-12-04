@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - compiled-runtime-transport-dev
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'compiled-runtime-transport-dev' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,79 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  compiled-runtime-transport-dev:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'compiled-runtime-transport-dev' &&
+      github.ref == 'refs/heads/integration-ci-compiled-runtime-transport-dev-924d20b186-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      FILEMAP_REPLAY: '{"base": "3699dd5d35836d7b431635fc006b505c9639c167", "head": "924d20b1869101d514e35d26c58412f55a4588f5", "rollback": "82daca9d653a14b455141b4292f160cc369fa8ae", "anchor": "dde65e307a71acf0a37c198a3fa690590289ffba", "states": {"original": "3699dd5d35836d7b431635fc006b505c9639c167", "candidate": "924d20b1869101d514e35d26c58412f55a4588f5", "rollback": "82daca9d653a14b455141b4292f160cc369fa8ae", "cold_original": "44407d23e66aaa6f93814df156bb69b51abe470d", "cold_candidate": "76e8b547aaf2c022b979bbfce9253a788ce59bf7", "cold_rollback": "2f9e2905572c99a8cb5791ecc44869f4dd9c9f12"}, "files": ["Meta/filemap-producer/mise.toml"], "names": [], "release": {"tag": "ci-check-v0.1.0-alpha.33.pr.93", "source": "f2d7e873d89cff69171da82f3395765a991cf693", "pr": 93, "run": 47328445524, "files": {"linux-x86_64": {"name": "trureturing-ci-check-linux-x86_64.tar.gz", "sha256": "e2272eb2b8ae894c8150aedde06096551e7f8f5eb08872abdf63b2afed79fee6", "bytes": 1668514, "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.33.pr.93/trureturing-ci-check-linux-x86_64.tar.gz", "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47328445524/job/145025577155"}, "linux-aarch64": {"name": "trureturing-ci-check-linux-aarch64.tar.gz", "sha256": "c6cee1409a88e7ce0c5ccb67f32d68a5b944942d1ad066a93a37fa76b521745b", "bytes": 1629356, "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.33.pr.93/trureturing-ci-check-linux-aarch64.tar.gz", "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47328445524/job/145025576723"}, "macos-aarch64": {"name": "trureturing-ci-check-macos-aarch64.tar.gz", "sha256": "be8623bbbd80f6f7f7f93166d9db69eacdc611bb502b5638f168059e088ef7e1", "bytes": 1472598, "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.33.pr.93/trureturing-ci-check-macos-aarch64.tar.gz", "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47328445524/job/145025577163"}}}}'
+      FILEMAP_STATES: '{"original": "3699dd5d35836d7b431635fc006b505c9639c167", "candidate": "924d20b1869101d514e35d26c58412f55a4588f5", "rollback": "82daca9d653a14b455141b4292f160cc369fa8ae", "cold_original": "44407d23e66aaa6f93814df156bb69b51abe470d", "cold_candidate": "76e8b547aaf2c022b979bbfce9253a788ce59bf7", "cold_rollback": "2f9e2905572c99a8cb5791ecc44869f4dd9c9f12"}'
+      TEST_HOST_BASE: '3699dd5d35836d7b431635fc006b505c9639c167'
+      TEST_HOST_CANDIDATE: '924d20b1869101d514e35d26c58412f55a4588f5'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/compiled-runtime-transport-dev
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/compiled-runtime-transport-dev/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '924d20b1869101d514e35d26c58412f55a4588f5'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Fetch the complete and aggregate-free host and rollback snapshots
+        run: |
+          for rev in $(jq -r '.[]' <<< "$FILEMAP_STATES"); do
+            git fetch --no-tags --no-write-fetch-head origin "$rev"
+          done
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the public FILEMAP Make and registered CI unit on the paired archives
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: compiled-runtime-transport-dev
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
