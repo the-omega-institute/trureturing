@@ -7,6 +7,7 @@
    digest: Separate the linear and quadratic finite-gap compensation errors. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanMultipleGapCompensation
+import D5.S3.Factorization.JordanCototientRecordLimitInfinity
 
 /-! Product defects give a weighted integral estimate uniform in the relative gaps. -/
 
@@ -21,24 +22,7 @@ open scoped BigOperators
 open NymanMultipleGapCompensation (nodeFactor nodeFactor_mem positiveTail compensatedIntegrand
   compensated_integrand)
 
-private theorem prod_defect_le {ι : Type*} (s : Finset ι) (q : ι → ℝ)
-    (hq0 : ∀ i ∈ s, 0 ≤ q i) (hq1 : ∀ i ∈ s, q i ≤ 1) :
-    1 - (∏ i ∈ s, q i) ≤ ∑ i ∈ s, (1 - q i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert i s hi ih =>
-    have hqi := hq1 i (Finset.mem_insert_self _ _)
-    have h0 := fun j hj => hq0 j (Finset.mem_insert_of_mem hj)
-    have h1 := fun j hj => hq1 j (Finset.mem_insert_of_mem hj)
-    have hs1 := Finset.prod_le_one₀ h0 h1
-    have hi' := ih h0 h1
-    rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    calc
-      _ = (1 - q i) + q i * (1 - ∏ j ∈ s, q j) := by ring
-      _ ≤ (1 - q i) + (1 - ∏ j ∈ s, q j) :=
-        add_le_add le_rfl (mul_le_of_le_one_left (sub_nonneg.mpr hs1) hqi)
-      _ ≤ _ := add_le_add le_rfl hi'
+open D5.S3.Factorization.JordanCototientRecordLimitInfinity (one_sub_prod_le_sum)
 
 private theorem power_defect_le (x : ℝ) (hx0 : 0 ≤ x) (j : ℕ) :
     1 - x^j ≤ (j : ℝ) * (1 - x) := by
@@ -57,15 +41,21 @@ private theorem gapDefect_nonneg {L : ℕ} (p : Fin L → ℝ) (u : ℝ) :
 private theorem gapDefect_le {L : ℕ} (p : Fin L → ℝ) {u : ℝ} (hu : 0 < u) :
     gapDefect p u ≤ ∑ i, (p i)^2 / (u^2 + (p i)^2) := by
   unfold gapDefect nodeFactor
-  refine (prod_defect_le Finset.univ (fun i => u^2 / (u^2 + (p i)^2))
-    (by intro i _; positivity) (fun i _ => ?_)).trans ?_
-  · exact div_le_one_of_le₀ (by nlinarith [sq_nonneg (p i)]) (by positivity)
-  · apply Finset.sum_le_sum
-    intro i _
-    have hden : 0 < u^2 + (p i)^2 := by positivity
-    rw [le_div_iff₀ hden, sub_mul, one_mul, div_mul_cancel₀ _ hden.ne']
-    ring_nf
-    rfl
+  let q (i : Fin L) : ℝ := u^2 / (u^2 + (p i)^2)
+  have hq (i : Fin L) : q i ∈ Icc 0 1 :=
+    ⟨by dsimp [q]; positivity, by
+      dsimp [q]
+      exact div_le_one_of_le₀ (by nlinarith [sq_nonneg (p i)]) (by positivity)⟩
+  have hprod : 1 - ∏ i, q i ≤ ∑ i, (1 - q i) := by
+    simpa only [sub_sub_cancel] using
+      one_sub_prod_le_sum Finset.univ (fun i => 1 - q i)
+        (fun i _ => sub_nonneg.mpr (hq i).2) (fun i _ => sub_le_self 1 (hq i).1)
+  refine hprod.trans (Finset.sum_le_sum fun i _ => ?_)
+  have hden : 0 < u^2 + (p i)^2 := by positivity
+  dsimp [q]
+  rw [le_div_iff₀ hden, sub_mul, one_mul, div_mul_cancel₀ _ hden.ne']
+  ring_nf
+  rfl
 
 private theorem gapDefect_mul_sq_le {L : ℕ} (p : Fin L → ℝ) {u : ℝ} (hu : 0 < u) :
     gapDefect p u * u^2 ≤ ∑ i, (p i)^2 := by

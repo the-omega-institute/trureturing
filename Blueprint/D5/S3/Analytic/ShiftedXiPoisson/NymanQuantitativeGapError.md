@@ -54,3 +54,4 @@ For two nonnegative gaps a and b with positive sum, the normalized mass is (a²+
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanQuantitativeGapError.gap_defect_mass_properties`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanQuantitativeGapError.gap_defect_mass_two`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanMultipleGapCompensation](NymanMultipleGapCompensation.md)
+- Dependency: [D5/S3/Factorization/JordanCototientRecordLimitInfinity](../../Factorization/JordanCototientRecordLimitInfinity.md)

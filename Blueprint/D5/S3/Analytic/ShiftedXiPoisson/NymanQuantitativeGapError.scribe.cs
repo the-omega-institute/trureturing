@@ -68,6 +68,8 @@ internal sealed class NymanQuantitativeGapErrorDocument : IScribeDocumentDefinit
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanMultipleGapCompensation"))
+                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanMultipleGapCompensation")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Factorization/JordanCototientRecordLimitInfinity"))
         ]));
 }
