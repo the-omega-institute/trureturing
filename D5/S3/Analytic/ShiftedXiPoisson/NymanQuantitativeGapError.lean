@@ -204,5 +204,35 @@ private theorem gapDefectMass_bounds {L : ℕ} (p : Fin L → ℝ) (i : Fin L) :
     convert hb using 1
     field_simp
 
+
+private theorem gapDefect_scaled {L : ℕ} (p : Fin L → ℝ) {t : ℝ} (ht : t ≠ 0) (u : ℝ) :
+    gapDefect (fun i => t * p i) (|t| * u) = gapDefect p u := by
+  unfold gapDefect
+  congr 1
+  apply Finset.prod_congr rfl
+  intro i _
+  simp only [mul_pow, sq_abs]
+  rw [← mul_add, mul_div_mul_left _ _ (pow_ne_zero _ ht)]
+
+private theorem gapDefectMass_scale {L : ℕ} (p : Fin L → ℝ) (t : ℝ) :
+    gapDefectMass (fun i => t * p i) = |t| * gapDefectMass p := by
+  by_cases ht : t = 0
+  · subst t
+    have heq : (∫ u : ℝ in Ioi 0, gapDefect (fun _ : Fin L => 0) u) = 0 := by
+      calc
+        _ = ∫ u : ℝ in Ioi 0, (fun _ : ℝ => (0 : ℝ)) u := by
+          apply setIntegral_congr_fun measurableSet_Ioi
+          intro u hu
+          have h : u^2 ≠ 0 := pow_ne_zero _ (show 0 < u from hu).ne'
+          simp [gapDefect, h]
+        _ = 0 := integral_zero _ _
+    simp [gapDefectMass, heq]
+  · have hchange := integral_comp_mul_left_Ioi' (gapDefect (fun i => t * p i)) 0
+      (abs_pos.mpr ht)
+    simp_rw [gapDefect_scaled p ht, mul_zero, smul_eq_mul] at hchange
+    unfold gapDefectMass
+    rw [← hchange]
+    ring
+
 end D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError
 
