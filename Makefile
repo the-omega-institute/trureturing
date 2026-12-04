@@ -110,7 +110,12 @@ lean-cache-from-github-without-mathlib: export LEAN_CACHE_TARGETS ?=
 lean-cache-from-github-without-mathlib: export LEAN_CACHE_LOCAL_ASSETS ?=
 
 lean-cache-to-github-without-mathlib: $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),,require-full-build)
-	@/bin/bash tools/scripts/worktree/lean-cache-publish.sh publish --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),--no-build) $(if $(filter 1,$(LEAN_CACHE_INDEXED)),--indexed)
+	@if [[ "$$LEAN_CACHE_MODE" == verification && "$$LEAN_CACHE_PUBLISH_ONLY" == 1 && "$$LEAN_CACHE_INDEXED" == 1 && "$$LEAN_CACHE_PUBLISHER" != bundle ]]; then \
+	  MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
+	    exec mise -C Meta/verification-indexed-writer exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" \
+	      trureturing-compiler-publication publish-verified-indexed "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"; \
+	fi; \
+	exec /bin/bash tools/scripts/worktree/lean-cache-publish.sh publish --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),--no-build) $(if $(filter 1,$(LEAN_CACHE_INDEXED)),--indexed)
 
 ifeq ($(LEAN_COMPILER_CACHE),bundle)
 lean-cache-from-github-without-mathlib: | install-tools
