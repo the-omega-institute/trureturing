@@ -157,7 +157,7 @@ private theorem positiveRemainder_tendsto {α : Type*} {l : Filter α}
         (fun r hmem => hpos r (.tail _ hmem)) (n + 1)
       simpa only [List.map_cons, positiveRemainder] using htail.add (h.mul ih)
 
-private theorem gapDefect_ge_normalized_mass {L : ℕ} (p : Fin L → ℝ)
+theorem gapDefect_ge_normalized_mass {L : ℕ} (p : Fin L → ℝ)
     {u : ℝ} (hu : 0 < u) :
     let h := ∑ i, (p i) ^ 2 / u ^ 2
     h / (1 + h) ≤ gapDefect p u := by
@@ -337,7 +337,7 @@ private theorem depthRemainder_tendsto {α : Type*} {l : Filter α}
   simp only [hmap] at h
   exact ((ha.pow m).inv₀ (pow_ne_zero m ha₀.ne')).mul (h.comp ha)
 
-private theorem depthRemainder_difference (m order : ℕ) {a : ℝ} (ha : 0 < a)
+theorem depthRemainder_difference (m order : ℕ) {a : ℝ} (ha : 0 < a)
     {s : ℝ} (hs : 0 ≤ s) :
     depthRemainder m order a 0 - depthRemainder m order a s =
       s * depthRemainder m (order + 1) a s := by
@@ -345,7 +345,7 @@ private theorem depthRemainder_difference (m order : ℕ) {a : ℝ} (ha : 0 < a)
   linear_combination (a ^ m)⁻¹ * positiveRemainder_difference (depthRates m a)
     (depthRates_nonneg m ha) s hs order
 
-private theorem depthRemainder_bound (m order : ℕ) {a : ℝ} (ha : 0 < a)
+theorem depthRemainder_bound (m order : ℕ) {a : ℝ} (ha : 0 < a)
     {s : ℝ} (hs : 0 < s) :
     0 ≤ depthRemainder m (order + 1) a s ∧
     depthRemainder m (order + 1) a s ≤
@@ -363,7 +363,7 @@ private theorem depthMajorant_integrable (c : ℝ) :
   simp_rw [div_eq_mul_inv]
   exact (integrable_inv_one_add_sq.const_mul _).integrableOn
 
-private theorem integrable_depthRemainder (m order : ℕ) {a : ℝ} (ha : 0 < a) :
+theorem integrable_depthRemainder (m order : ℕ) {a : ℝ} (ha : 0 < a) :
     IntegrableOn (fun u : ℝ => depthRemainder m (order + 1) a (u ^ 2)) (Ioi 0) := by
   refine (depthMajorant_integrable
     (depthRemainder m (order + 1) a 0 + depthRemainder m order a 0)).mono'
@@ -418,7 +418,7 @@ noncomputable def depthQuadraticDefect {L : ℕ} (m : ℕ) (a : ℝ) (p : Fin L 
   2 * depthRemainder m L a 0 * gapDefectMass p -
     (depthRemainderMass m L a - depthWeightedMass m L a p)
 
-private theorem depthQuadraticDefect_eq_integral (m n : ℕ) {a : ℝ} (ha : 0 < a)
+theorem depthQuadraticDefect_eq_integral (m n : ℕ) {a : ℝ} (ha : 0 < a)
     (p : Fin (n + 1) → ℝ) :
     depthQuadraticDefect m a p = (4 / Real.pi) * ∫ u in Ioi (0 : ℝ),
       gapDefect p u * u ^ 2 * depthRemainder m (n + 2) a (u ^ 2) := by
