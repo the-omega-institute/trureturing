@@ -47,3 +47,34 @@ recovers the degree. The proof was independently reviewed. The
 general dimension-five conjecture remains open.
 [Proof, family, and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1507)
 
+## Smooth complete-intersection singular surfaces
+
+A nonlinear maximal singular cone is also covered when its
+projectivization $S$ is a smooth complete intersection of type
+$(a,b)$ and the determinant divisor $D$ is nonempty and smooth.
+The same local Milnor Euler test recovers both cones from the
+embedded germ. Their punctured topology determines the degree
+$m$ and genus $g$ of $D$ and the Euler characteristic of $S$.
+
+Let $s=a+b$, $p=ab$, and $t=2(d-s)$. The determinant line
+bundle, adjunction, and the Chern class of $S$ give
+$$
+m=tp,\qquad 5+(2g-2)/m=s+t,\qquad
+\chi(S)=p(s^2-5s+10-p).
+$$
+These invariants determine $s$, $p$, and $t$. For fixed $m$ and
+$s+t$, the admissible product $p$ increases with $s$. From
+$s=8$ onward the Euler polynomial increases with both inputs
+on $s-1\leq p\leq s^2/4$. The possible Euler values for the
+six smaller sums are disjoint and are below all values for
+$s\geq8$. Thus the topology determines $d$ and the unordered
+bidegree of $S$.
+
+On a linear maximal singular plane, the determinant divisor can
+instead be any reduced curve. Its smooth parts still detect the
+entire determinant cone by closure. Componentwise punctured-cone
+torsion gives the degrees of all of its irreducible components.
+Their sum is $2(d-2)$.
+
+[Independently reviewed proofs](https://github.com/the-omega-institute/trureturing-requests/issues/1507#issuecomment-7426942836)
+
