@@ -16,9 +16,9 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFourPartition
 
 *Commentary.*
 
-For a rank-four basis whose shifts have loss at most c, where 14≤c≤23, the sum of the cap-dependent occupancy charges over the two signs of the majority edits is at most the total loss of the four shifts. Each charge comes from the corresponding three-slice bounds.
+For an independent family of four shifts whose losses are at most c, the sum of the cap-dependent occupancy charges over the two signs of the majority edits is at most the total loss of the four shifts. Caps at most 14 use the row at 14, caps from 15 through 23 use their checked three-slice bounds, and caps at least 24 give zero charges.
 
-**Theorem 1.2 (Completeness of the wrapped occupancy lists).**
+**Theorem 1.2 (Classification of the wrapped occupancy lists).**
 
 Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFourPartition.wrappedCases_complete`
 
@@ -30,7 +30,9 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFourPartition
 
 *Commentary.*
 
-The finite list of wrapped cases contains each pair of positive, nonincreasing occupancy lists that satisfies the cardinality, cap-cost and spread constraints in the theorem.
+For caps from 14 through 23, a pair is in the finite list of wrapped cases exactly when both lists are nonincreasing with entries from 1 through 40, the first mass is 57 plus the second, the joint charge is at most four times the cap, and the two largest-minus-third-largest spreads sum to at most 23.
+
+Each generator step chooses a positive head within the occupancy cap, uses it as the cap for the tail, and deducts its mass and charge. The outer enumeration sets the two masses and the joint charge budget and filters by the spread bound.
 
 **Theorem 1.3 (The wrapped partition inequality).**
 

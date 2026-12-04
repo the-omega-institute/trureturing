@@ -15,7 +15,7 @@ open _root_.D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open CappedAxes WrappedFibers Finset
 open scoped BigOperators Classical
-open private wrappedCases partitions from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFourPartition
+open private wrappedCases from D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFourPartition
 attribute [local instance] submoduleFintype
 
 noncomputable section
@@ -40,7 +40,7 @@ def arena : Arena where
   signature := signature
   Law R := ∀ {n : ℕ} (B : Finset (Ambient n))
       (f : Fin 4 → Ambient n) (_hf : LinearIndependent F f)
-      (cap : ℕ) (_hlo : 14 ≤ cap) (_hhi : cap ≤ 23)
+      (cap : ℕ)
       (_hbasis : ∀ i, B.card - shiftCount B (f i) ≤ cap),
       let H := Submodule.span F (Set.range f)
       let C := majorityRound H B
@@ -60,7 +60,7 @@ private theorem majority_empty (H : Submodule F (Ambient 4)) :
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have bad := @h 4 ∅ basis basis_independent 14 (by decide) (by decide) (by simp)
+  have bad := @h 4 ∅ basis basis_independent 14 (by simp)
   simp [majority_empty, rejected, realize, productFiber,
     show capCost 14 0 = 0 by decide +kernel] at bad
 
@@ -102,7 +102,8 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
     definition := none
     coordinates := #[0, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -126,28 +127,13 @@ private theorem sample_budget : partitionCost 23 [19, 19, 19] + partitionCost 23
   decide +kernel
 
 private theorem sample_mem : ([19, 19, 19], []) ∈ wrappedCases 23 :=
-  wrappedCases_complete (by decide) (by decide) _ _ sample_positive (by simp)
-    sample_sorted (by simp) (by decide) sample_budget (by decide)
+  (wrappedCases_complete (by decide) (by decide) _ _).mpr
+    ⟨sample_positive, by simp, sample_sorted, by simp, by decide, sample_budget, by decide⟩
 
 private theorem empty_not_mem_wrappedCases : (([], []) : List ℕ × List ℕ) ∉ wrappedCases 23 := by
   intro h
-  have h' := h
-  unfold wrappedCases at h'
-  rcases List.mem_flatMap.mp h' with ⟨y, _, hy⟩
-  rcases List.mem_flatMap.mp hy with ⟨b, _, hb⟩
-  split at hb
-  · obtain ⟨a, ha, he⟩ := List.mem_map.mp hb
-    have ha' := (List.mem_filter.mp ha).1
-    have hea : a = [] := congrArg Prod.fst he
-    subst a
-    rw [show 57 + y = (56 + y) + 1 by omega] at ha'
-    rw [partitions] at ha'
-    simp only [Nat.succ_ne_zero, ite_false] at ha'
-    split at ha'
-    · exact List.not_mem_nil ha'
-    · obtain ⟨j, _, hj⟩ := List.mem_flatMap.mp ha'
-      split at hj <;> simp at hj
-  · exact List.not_mem_nil hb
+  obtain ⟨_, _, _, _, hmass, _, _⟩ := (wrappedCases_complete (by decide) (by decide) [] []).mp h
+  simpa using hmass
 
 namespace WrappedCasesComplete
 
@@ -164,19 +150,17 @@ private def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ {c : ℕ} (_hlo : 14 ≤ c) (_hhi : c ≤ 23)
-      (a b : List ℕ) (_ha : ∀ z ∈ a, 0 < z ∧ z ≤ 40)
-      (_hb : ∀ z ∈ b, 0 < z ∧ z ≤ 40)
-      (_hsa : a.Pairwise (fun x y => y ≤ x)) (_hsb : b.Pairwise (fun x y => y ≤ x))
-      (_hm : a.sum = 57 + b.sum)
-      (_hc : partitionCost c a + partitionCost c b ≤ 4*c)
-      (_hspread : topSpread a + topSpread b ≤ 23),
-    R.readout () ⟨c, b⟩ a = true
+  Law R := ∀ {c : ℕ} (_hlo : 14 ≤ c) (_hhi : c ≤ 23) (a b : List ℕ),
+    R.readout () ⟨c, b⟩ a = true ↔
+      (∀ z ∈ a, 0 < z ∧ z ≤ 40) ∧ (∀ z ∈ b, 0 < z ∧ z ≤ 40) ∧
+      a.Pairwise (fun x y => y ≤ x) ∧ b.Pairwise (fun x y => y ≤ x) ∧
+      a.sum = 57 + b.sum ∧ partitionCost c a + partitionCost c b ≤ 4*c ∧
+      topSpread a + topSpread b ≤ 23
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  exact Bool.noConfusion (@h 23 (by decide) (by decide) _ _ sample_positive (by simp)
-    sample_sorted (by simp) (by decide) sample_budget (by decide))
+  exact Bool.noConfusion ((@h 23 (by decide) (by decide) [19, 19, 19] []).mpr
+    ⟨sample_positive, by simp, sample_sorted, by simp, by decide, sample_budget, by decide⟩)
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
@@ -223,7 +207,7 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
     definition := none
     coordinates := #[0, 4]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body"]
+      path := #["body", "body", "body", "body", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg", "fn", "arg"]

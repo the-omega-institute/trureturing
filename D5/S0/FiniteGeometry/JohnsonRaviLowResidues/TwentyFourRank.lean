@@ -26,14 +26,13 @@ variable {K V ι : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
 
 /-- Independence is preserved by replacement outside the span of the unchanged indices. -/
 private theorem independent_update_of_notMem_span_omitting [DecidableEq ι]
-    {f : ι → V} (hf : LinearIndependent K f) (i : ι) {u : V}
-    (hu : u ∉ span K (f '' {j | j ≠ i})) :
+    {f : ι → V} (i : ι) (hf : LinearIndepOn K f ({i}ᶜ : Set ι)) {u : V}
+    (hu : u ∉ span K (f '' ({i}ᶜ : Set ι))) :
     LinearIndependent K (Function.update f i u) := by
-  let s : Set ι := {j | j ≠ i}
+  let s : Set ι := {i}ᶜ
   let g := Function.update f i u
   have hEq : Set.EqOn f g s := fun _ hj => (Function.update_of_ne hj u f).symm
-  have hrest : LinearIndepOn K g s :=
-    ((linearIndepOn_univ_iff.mpr hf).mono (Set.subset_univ s)).congr hEq
+  have hrest : LinearIndepOn K g s := hf.congr hEq
   have hnew : g i ∉ span K (g '' s) := by
     rw [← hEq.image_eq]
     simpa [g] using hu
@@ -43,17 +42,17 @@ private theorem independent_update_of_notMem_span_omitting [DecidableEq ι]
   exact linearIndepOn_univ_iff.mp (hall ▸ hrest.insert hnew)
 
 private theorem weight_le_of_independent_update [Fintype ι] [DecidableEq ι]
-    (L : Finset V) (weight : V → ℕ) {f : ι → V}
-    (hfL : ∀ i, f i ∈ L)
+    (L : Finset V) (weight : V → ℕ) {f : ι → V} (i : ι)
+    (hfL : ∀ j ≠ i, f j ∈ L)
     (hmin : ∀ g : ι → V, (∀ i, g i ∈ L) → LinearIndependent K g →
       (∑ i, weight (f i)) ≤ ∑ i, weight (g i))
-    {u : V} (huL : u ∈ L) (i : ι) (hupdate : LinearIndependent K (Function.update f i u)) :
+    {u : V} (huL : u ∈ L) (hupdate : LinearIndependent K (Function.update f i u)) :
     weight (f i) ≤ weight u := by
   let g := Function.update f i u
   have hgL (j : ι) : g j ∈ L := by
     by_cases hj : j = i
     · simpa [g, hj] using huL
-    · simpa [g, Function.update_of_ne hj] using hfL j
+    · simpa [g, Function.update_of_ne hj] using hfL j hj
   have hle := hmin g hgL hupdate
   have hsum : (∑ j ∈ Finset.univ.erase i, weight (f j)) =
       ∑ j ∈ Finset.univ.erase i, weight (g j) := by
@@ -63,18 +62,19 @@ private theorem weight_le_of_independent_update [Fintype ι] [DecidableEq ι]
       ← Finset.sum_erase_add _ (fun j => weight (g j)) (Finset.mem_univ i), ← hsum] at hle
   simpa [g] using hle
 
-/-- In a minimum-weight independent family, an admissible replacement
-outside the span of the unchanged indices cannot be lighter. -/
+/-- If the retained indices are admissible and independent, and the original
+total weight bounds every admissible independent total from below, then an
+admissible replacement outside the retained span cannot be lighter. -/
 theorem weight_le_of_notMem_span_omitting [Fintype ι]
-    (L : Finset V) (weight : V → ℕ) {f : ι → V}
-    (hfL : ∀ i, f i ∈ L) (hf : LinearIndependent K f)
+    (L : Finset V) (weight : V → ℕ) {f : ι → V} (i : ι)
+    (hfL : ∀ j ≠ i, f j ∈ L) (hf : LinearIndepOn K f ({i}ᶜ : Set ι))
     (hmin : ∀ g : ι → V, (∀ i, g i ∈ L) → LinearIndependent K g →
       (∑ i, weight (f i)) ≤ ∑ i, weight (g i))
-    {u : V} (huL : u ∈ L) (i : ι) (hu : u ∉ span K (f '' {j | j ≠ i})) :
+    {u : V} (huL : u ∈ L) (hu : u ∉ span K (f '' ({i}ᶜ : Set ι))) :
     weight (f i) ≤ weight u := by
   classical
-  exact weight_le_of_independent_update L weight hfL hmin huL i
-    (independent_update_of_notMem_span_omitting hf i hu)
+  exact weight_le_of_independent_update L weight i hfL hmin huL
+    (independent_update_of_notMem_span_omitting i hf hu)
 
 /-- Below a threshold reached by some selected vector, every candidate
 belongs to the span of the selected vectors below the threshold. -/
@@ -100,12 +100,13 @@ private theorem mem_span_below_weight [Fintype ι]
       have heq : coefficients = other := hf.repr_eq hrepr
       have hzero : other i = 0 := (Finsupp.mem_supported' K other).1 hother i (by simp)
       exact (Finsupp.mem_support_iff.1 hi) (heq ▸ hzero)
-    exact (Nat.not_lt.mpr (Nat.le_of_not_lt hiHeavy))
-      (lt_of_le_of_lt (weight_le_of_notMem_span_omitting L weight hfL hf hmin huL i homitted) huv)
+    have hw := weight_le_of_notMem_span_omitting L weight i (fun j _ => hfL j)
+      (hf.linearIndepOn _) hmin huL homitted
+    exact (Nat.not_lt.mpr (Nat.le_of_not_lt hiHeavy)) (hw.trans_lt huv)
   · classical
     obtain ⟨i, hi⟩ := hheavy
     have hupdate := WeightedBasis.linearIndependent_update_of_notMem_span hf i hspan
-    have hw := weight_le_of_independent_update L weight hfL hmin huL i hupdate
+    have hw := weight_le_of_independent_update L weight i (fun j _ => hfL j) hmin huL hupdate
     exact (hi.not_gt (hw.trans_lt huv)).elim
 
 /-- A pointwise submodule membership test gives a cardinality bound for a
@@ -361,7 +362,8 @@ theorem live_horizontal_rank_overlap {n : ℕ} (L B X Y : Finset (Ambient n))
       (∑ i, (B.card - shiftCount B (f i))) ≤ ∑ i, (B.card - shiftCount B (g i)))
     (hcap : ∀ i, B.card - shiftCount B (f i) ≤ B.card - shiftCount B (f iMax))
     (P : ℕ) (hP : P ≤ ∑ i, (B.card - shiftCount B (f i)))
-    (hsplit : ∀ a ∈ L, B.card - shiftCount B a =
+    (hsplit : ∀ a ∈ L, a ∈ Submodule.span F (Set.range f) →
+      B.card - shiftCount B a ≤
       (X.card - shiftCount X a) + (Y.card - shiftCount Y a)) :
     let H := Submodule.span F (Set.range f)
     let D := horizontalShifts H L
@@ -383,10 +385,10 @@ theorem live_horizontal_rank_overlap {n : ℕ} (L B X Y : Finset (Ambient n))
   have hw : ∀ a ∈ D, weight a ≤ ∑ w, ((C w).card - shiftCount (C w) a) := by
     intro a ha
     have hmem : (a : Ambient n) ∈ L := (mem_filter.mp ha).2
-    have h := hsplit _ hmem
+    have h := hsplit _ hmem a.property
     rw [horizontal_shift_loss_eq_sum H X a, horizontal_shift_loss_eq_sum H Y a] at h
     simp only [C, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr]
-    exact h.le
+    exact h
   have hcut := live_horizontal_cutoff L (fun a => B.card - shiftCount B a)
     f iMax hfL hf hmin hcap P hP
   have h := grouped_rank_fiber_overlap D C univ I (subset_univ I) weight c P hzero hw hcut

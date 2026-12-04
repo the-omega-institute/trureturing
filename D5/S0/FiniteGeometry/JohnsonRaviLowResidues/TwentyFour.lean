@@ -417,7 +417,7 @@ private theorem loss_of_many_low_twenty_four_of_transverse {n : ℕ} (A B : Fins
     change (productFiber e X w).card + (productFiber e Y w).card ≤ 40 at h
     omega
   have hcost : cost (capCost 23) X + cost (capCost 23) Y ≤ 92 :=
-    (cap_edit_budget B f hf 23 (by decide) (by decide) (fun i => hL _ (hfL i))).trans (hbudget.trans (by omega))
+    (cap_edit_budget B f hf 23 (fun i => hL _ (hfL i))).trans (hbudget.trans (by omega))
   have hcard : Fintype.card H = 81 := by rw [← Nat.card_eq_fintype_card]; exact hH
   have hminor :
       (∑ w, (capCost 23) (min (productFiber e B w).card (81 - (productFiber e B w).card))) ≤ 92 := by
@@ -479,8 +479,7 @@ private theorem loss_of_many_low_twenty_four_of_transverse {n : ℕ} (A B : Fins
         change _ ≤ totalLoss U at h
         omega
       · push Not at hHorz
-        have hcLo : 14 ≤ c := by omega
-        have hcostCap := cap_edit_budget B f hf c hcLo hc hmax
+        have hcostCap := cap_edit_budget B f hf c hmax
         have hcostCapUV : cost (capCost c) U + cost (capCost c) V ≤ ∑ i, loss (f i) := by
           rcases hedits with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
           · exact hcostCap
@@ -791,10 +790,10 @@ private theorem wrapped_transverse24_of_partition_implication
     rw [hspreadA, hspreadB, hsplit u huL]
     exact Nat.add_le_add (hxloss u huH) (hyloss u huH)
   have hcases :=
-    wrappedCases_complete hcLo hcHi a b (positive_occupancies x xs hsx hxcap)
-      (positive_occupancies y ys hsy hycap) hsortA hsortB
-      (by rw [haSum, hbSum]; exact hmass) (hp.trans hbasis)
-      ((hSpreadLoss u₀ hu₀L hu₀H).trans (hL u₀ hu₀L))
+    (wrappedCases_complete hcLo hcHi a b).mpr
+      ⟨positive_occupancies x xs hsx hxcap, positive_occupancies y ys hsy hycap,
+        hsortA, hsortB, by rw [haSum, hbSum]; exact hmass, hp.trans hbasis,
+        (hSpreadLoss u₀ hu₀L hu₀H).trans (hL u₀ hu₀L)⟩
   have hh : 4 ≤ h :=
     four_le_card_horizontalShifts H L f hf hfL (fun i => Submodule.subset_span ⟨i, rfl⟩)
   have hk : 1 ≤ k := card_pos.mpr ⟨u₀, mem_filter.mpr ⟨hu₀L, hu₀H⟩⟩
@@ -815,8 +814,8 @@ private theorem wrapped_transverse24_of_partition_implication
     exact Nat.add_le_add (family_baseline D (productFiber e X) univ)
       (family_baseline D (productFiber e Y) univ)
   have hrank (i j : ℕ) : inside ≤ wrappedPartitionRankBound c h a b i j := by
-    have hb := live_horizontal_rank_overlap L B X Y f iMax hfL hf hmin hmax p hp hsplit
-      (prefixFibers xs ys i j)
+    have hb := live_horizontal_rank_overlap L B X Y f iMax hfL hf hmin hmax p hp
+      (fun u hu _ => (hsplit u hu).le) (prefixFibers xs ys i j)
     let occ (w : Sum W W) := (Sum.elim (productFiber e X) (productFiber e Y) w).card
     have hocc (w : Sum W W) : occ w = Sum.elim x y w := by
       cases w <;> rfl
@@ -843,7 +842,7 @@ private theorem wrapped_transverse24_of_partition_implication
       shiftCount X u + shiftCount Y u ≤ outsidePerShift := by
     obtain ⟨huL, huH⟩ := mem_filter.mp hu
     have hcLower : c ≤ loss u :=
-      weight_le_of_notMem_span_omitting L loss hfL hf hmin huL iMax
+      weight_le_of_notMem_span_omitting L loss iMax (fun j _ => hfL j) (hf.linearIndepOn _) hmin huL
         (fun hm => huH (Submodule.span_mono (Set.image_subset_range f _) hm))
     have huLoss := max_le hcLower (hSpreadLoss u huL huH)
     rw [hsplit u huL] at huLoss

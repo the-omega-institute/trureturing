@@ -16,7 +16,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFourRank.weig
 
 *Commentary.*
 
-Replacing one basis member preserves independence when the new vector lies outside the span of the unchanged members. Minimum total weight then forces the replacement to have at least the weight of the omitted member.
+The retained indices form an independent family in L. A replacement in L that lies outside their span gives an admissible independent family. If the original total weight is at most every admissible independent total, cancellation on the retained indices gives that the replacement weighs at least as much as the omitted vector.
 
 **Theorem 1.2 (A joint overlap bound for selected fibers).**
 
@@ -32,7 +32,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFourRank.live
 
 Choose a minimum-total-loss independent family of four shifts from L. Let c be its maximum loss and let P be a lower bound on its total loss. Below a threshold v≤c, the candidates lie in the span of the chosen family members below v. There are at most three such members, and each costs at least c−v+1 from the total deficit 4c−P.
 
-Index the horizontal fibers of the two edit signs together. For a selected subfamily, count the levels of the ambient loss above the modular baseline and the mass of the omitted fibers. The resulting rank deficit reduces the overlap bound on the selected fibers. The squared sizes of the omitted fibers bound their within-fiber pairs.
+Assume the ambient loss is at most the sum of the two edit losses on the shifts in L that lie in the span of the chosen family. Index the horizontal fibers of both edits together. For a selected subfamily, count the levels of ambient loss above the modular baseline and the mass of the omitted fibers. The resulting rank deficit reduces the overlap bound on the selected fibers. The squared sizes of the omitted fibers bound their within-fiber pairs.
 
 ## References
 

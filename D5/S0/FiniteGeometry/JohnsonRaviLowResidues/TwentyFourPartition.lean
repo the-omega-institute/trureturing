@@ -147,7 +147,8 @@ private theorem capCost_le_of_last_largest (B : Finset (Ambient 4)) (cap : ℕ) 
   change max _ (max (Q + spread') ((4 * Q + 2) / 3)) ≤ D
   exact max_le hp (max_le (by omega) (by omega))
 
-private theorem capCost_le_basisLoss (B : Finset (Ambient 4)) (cap : ℕ) (hlo : 14 ≤ cap) (hhi : cap ≤ 23) (hsize : B.card ≤ 40)
+private theorem capCost_le_basisLoss_in_range (B : Finset (Ambient 4)) (cap : ℕ)
+    (hlo : 14 ≤ cap) (hhi : cap ≤ 23) (hsize : B.card ≤ 40)
     (hcap : ∀ i, axisLoss B i ≤ cap) : capCost cap B.card ≤ basisLoss B coordinateAxis := by
   obtain ⟨i, _, hi⟩ := exists_mem_eq_sup univ
     (univ_nonempty : (univ : Finset (Fin 4)).Nonempty) (axisLoss B)
@@ -166,13 +167,32 @@ private theorem capCost_le_basisLoss (B : Finset (Ambient 4)) (cap : ℕ) (hlo :
   simp only [T, axisLoss_move]
   exact Equiv.sum_comp (Equiv.swap (Fin.last 3) i) (axisLoss B)
 
+private theorem capCost_eq_zero {cap : ℕ} (hcap : 24 ≤ cap) (z : ℕ) : capCost cap z = 0 := by
+  have houtside : capCosts.size ≤ cap - 14 := by
+    change 10 ≤ cap - 14
+    omega
+  simp [capCost, Array.getElem?_eq_none houtside]
+
+private theorem capCost_le_basisLoss (B : Finset (Ambient 4)) (cap : ℕ) (hsize : B.card ≤ 40)
+    (hcap : ∀ i, axisLoss B i ≤ cap) : capCost cap B.card ≤ basisLoss B coordinateAxis := by
+  by_cases hlo : cap ≤ 14
+  · have hrow : capCost cap B.card = capCost 14 B.card := by
+      simp [capCost, Nat.sub_eq_zero_of_le hlo]
+    rw [hrow]
+    exact capCost_le_basisLoss_in_range B 14 le_rfl (by decide) hsize
+      (fun i => (hcap i).trans hlo)
+  by_cases hhi : cap ≤ 23
+  · exact capCost_le_basisLoss_in_range B cap (by omega) hhi hsize hcap
+  · rw [capCost_eq_zero (by omega)]
+    exact Nat.zero_le _
+
 attribute [local instance] submoduleFintype
 
 /-- The cap-specific charges for the two majority edits add within the original
 basis loss, using the predecessor's directional decomposition. -/
 theorem cap_edit_budget {n : ℕ} (B : Finset (Ambient n))
     (f : Fin 4 → Ambient n) (hf : LinearIndependent F f)
-    (cap : ℕ) (hlo : 14 ≤ cap) (hhi : cap ≤ 23)
+    (cap : ℕ)
     (hbasis : ∀ i, B.card - shiftCount B (f i) ≤ cap) :
     let H := Submodule.span F (Set.range f)
     let C := majorityRound H B
@@ -195,7 +215,7 @@ theorem cap_edit_budget {n : ℕ} (B : Finset (Ambient n))
     let T := (productFiber e E w).map (Module.Basis.span hf).equivFun.toEquiv.toEmbedding
     have hcard : T.card = (productFiber e E w).card := card_map _
     have haxis := (spanFiber_transport_axis E f hf w).2.2
-    have h := capCost_le_basisLoss T cap hlo hhi (hcard ▸ hsize)
+    have h := capCost_le_basisLoss T cap (hcard ▸ hsize)
       (fun i => (haxis i).trans_le (hcap i))
     rw [hcard] at h
     exact h.trans_eq (sum_congr rfl fun i _ => haxis i)
@@ -276,6 +296,47 @@ private theorem partitions_complete {c fuel budget top : ℕ} (hlo : 14 ≤ c) (
         (fun w hw => ⟨(hx w (by simp [hw])).1, (List.pairwise_cons.mp hs).1 w hw⟩)
         (List.pairwise_cons.mp hs).2 (by omega) (by omega), rfl⟩
 
+private theorem partitions_sound {c fuel mass budget top : ℕ} {xs : List ℕ}
+    (h : xs ∈ partitions c fuel mass budget top) :
+    (∀ z ∈ xs, 0 < z ∧ z ≤ top) ∧ xs.Pairwise (fun a b => b ≤ a) ∧
+      xs.sum = mass ∧ partitionCost c xs ≤ budget := by
+  induction fuel generalizing mass budget top xs with
+  | zero =>
+    by_cases hm : mass = 0
+    · simp only [partitions, if_pos hm, List.mem_singleton] at h
+      subst xs
+      simp [hm, partitionCost]
+    · simp [partitions, hm] at h
+  | succ fuel ih =>
+    by_cases hm : mass = 0
+    · simp only [partitions, if_pos hm, List.mem_singleton] at h
+      subst xs
+      simp [hm, partitionCost]
+    by_cases hb : mass > budget
+    · simp [partitions, hm, hb] at h
+    simp only [partitions, if_neg hm, if_neg hb, List.mem_flatMap] at h
+    obtain ⟨k, hk, h⟩ := h
+    have hk' := List.mem_range.mp hk
+    let z := k + 1
+    change xs ∈ (if capCost c z + (mass - z) ≤ budget then
+      (partitions c fuel (mass - z) (budget - capCost c z) z).map (z :: ·) else []) at h
+    by_cases hcost : capCost c z + (mass - z) ≤ budget
+    · rw [if_pos hcost] at h
+      obtain ⟨zs, hzs, rfl⟩ := List.mem_map.mp h
+      obtain ⟨hpos, hsorted, hmass, hbudget⟩ := ih hzs
+      have htop : z ≤ top := by dsimp [z]; omega
+      refine ⟨?_, List.pairwise_cons.mpr ⟨fun w hw => (hpos w hw).2, hsorted⟩, ?_, ?_⟩
+      · intro w hw
+        rcases List.mem_cons.mp hw with rfl | hw
+        · exact ⟨Nat.succ_pos _, htop⟩
+        · exact ⟨(hpos w hw).1, (hpos w hw).2.trans htop⟩
+      · rw [List.sum_cons, hmass]
+        dsimp [z]
+        omega
+      · change capCost c z + partitionCost c zs ≤ budget
+        omega
+    · simp [hcost] at h
+
 /-- Candidate pairs at a fixed cap. The outside shift forces the sum of the
 two largest-minus-third-largest spreads to be at most 23. -/
 private def wrappedCases (c : ℕ) : List (List ℕ × List ℕ) :=
@@ -286,25 +347,39 @@ private def wrappedCases (c : ℕ) : List (List ℕ × List ℕ) :=
           (fun a => decide (topSpread a + topSpread b ≤ 23))).map (fun a => (a,b))
       else []
 
-theorem wrappedCases_complete {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 23)
-    (a b : List ℕ) (ha : ∀ z ∈ a, 0 < z ∧ z ≤ 40)
-    (hb : ∀ z ∈ b, 0 < z ∧ z ≤ 40)
-    (hsa : a.Pairwise (fun x y => y ≤ x)) (hsb : b.Pairwise (fun x y => y ≤ x))
-    (hm : a.sum = 57 + b.sum)
-    (hc : partitionCost c a + partitionCost c b ≤ 4*c)
-    (hspread : topSpread a + topSpread b ≤ 23) :
-    (a,b) ∈ wrappedCases c := by
-  have hma := partition_mass_le_cost hlo hhi a (fun z hz => (ha z hz).2)
-  have hmb := partition_mass_le_cost hlo hhi b (fun z hz => (hb z hz).2)
-  apply List.mem_flatMap.mpr
-  refine ⟨b.sum, List.mem_range.mpr (by omega), ?_⟩
-  apply List.mem_flatMap.mpr
-  refine ⟨b, partitions_complete hlo hhi b (by decide) hb hsb (by omega) (by omega), ?_⟩
-  rw [ite_eq_left (by omega)]
-  apply List.mem_map.mpr
-  refine ⟨a, List.mem_filter.mpr ⟨?_, by simpa only [decide_eq_true_eq] using hspread⟩, rfl⟩
-  rw [← hm]
-  exact partitions_complete hlo hhi a (by decide) ha hsa (by omega) (by omega)
+/-- On the checked cap range, the generator enumerates exactly the eligible pairs. -/
+theorem wrappedCases_complete {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 23) (a b : List ℕ) :
+    (a, b) ∈ wrappedCases c ↔
+      (∀ z ∈ a, 0 < z ∧ z ≤ 40) ∧ (∀ z ∈ b, 0 < z ∧ z ≤ 40) ∧
+      a.Pairwise (fun x y => y ≤ x) ∧ b.Pairwise (fun x y => y ≤ x) ∧
+      a.sum = 57 + b.sum ∧ partitionCost c a + partitionCost c b ≤ 4*c ∧
+      topSpread a + topSpread b ≤ 23 := by
+  constructor
+  · intro h
+    obtain ⟨y, _, h⟩ := List.mem_flatMap.mp h
+    obtain ⟨bs, hbs, h⟩ := List.mem_flatMap.mp h
+    split at h
+    next =>
+      obtain ⟨as, has, heq⟩ := List.mem_map.mp h
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq
+      obtain ⟨has, hspread⟩ := List.mem_filter.mp has
+      obtain ⟨ha, hsa, hma, hca⟩ := partitions_sound has
+      obtain ⟨hb, hsb, hmb, hcb⟩ := partitions_sound hbs
+      refine ⟨ha, hb, hsa, hsb, hmb ▸ hma, ?_, of_decide_eq_true hspread⟩
+      omega
+    next => simp at h
+  · rintro ⟨ha, hb, hsa, hsb, hm, hc, hspread⟩
+    have hma := partition_mass_le_cost hlo hhi a (fun z hz => (ha z hz).2)
+    have hmb := partition_mass_le_cost hlo hhi b (fun z hz => (hb z hz).2)
+    apply List.mem_flatMap.mpr
+    refine ⟨b.sum, List.mem_range.mpr (by omega), ?_⟩
+    apply List.mem_flatMap.mpr
+    refine ⟨b, partitions_complete hlo hhi b (by decide) hb hsb (by omega) (by omega), ?_⟩
+    rw [ite_eq_left (by omega)]
+    apply List.mem_map.mpr
+    refine ⟨a, List.mem_filter.mpr ⟨?_, by simpa only [decide_eq_true_eq] using hspread⟩, rfl⟩
+    rw [← hm]
+    exact partitions_complete hlo hhi a (by decide) ha hsa (by omega) (by omega)
 
 private def occupancySquares (xs : List ℕ) : ℕ :=
   (xs.map (fun z => z ^ 2)).sum

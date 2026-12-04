@@ -44,11 +44,11 @@ def arena : Arena where
   signature := signature.{v}
   Law R := ∀ {K : Type k} {V : Type v} {ι : Type j}
     [DivisionRing K] [AddCommGroup V] [Module K V] [Fintype ι]
-    (L : Finset V) (weight : V → ℕ) {f : ι → V}
-    (_hfL : ∀ i, f i ∈ L) (_hf : LinearIndependent K f)
+    (L : Finset V) (weight : V → ℕ) {f : ι → V} (i : ι)
+    (_hfL : ∀ j ≠ i, f j ∈ L) (_hf : LinearIndepOn K f ({i}ᶜ : Set ι))
     (_hmin : ∀ g : ι → V, (∀ i, g i ∈ L) → LinearIndependent K g →
       (∑ i, weight (f i)) ≤ ∑ i, weight (g i))
-    {u : V} (_huL : u ∈ L) (i : ι) (_hu : u ∉ span K (f '' {j | j ≠ i})),
+    {u : V} (_huL : u ∈ L) (_hu : u ∉ span K (f '' ({i}ᶜ : Set ι))),
     weight (f i) ≤ R.readout () ⟨V, weight⟩ u
 
 private def sampleWeight (x : ULift.{v} F) : ℕ := if x.down = 1 then 1 else 0
@@ -69,12 +69,13 @@ private theorem rejected_law : ¬ arena.{k,v,j}.Law rejected := by
     intro g hg _
     have he : g = f := funext fun i => mem_singleton.mp (hg i)
     rw [he]
-  have hempty : {a : ι | a ≠ i} = ∅ := by
+  have hempty : ({i}ᶜ : Set ι) = ∅ := by
     ext a
     simp [Subsingleton.elim a i]
-  have hu : u ∉ span K (f '' {a | a ≠ i}) := by simpa [hempty] using hne
+  have hu : u ∉ span K (f '' ({i}ᶜ : Set ι)) := by simpa [hempty] using hne
   have bad := @h K V ι inferInstance inferInstance inferInstance inferInstance
-    {u} sampleWeight f (fun _ => mem_singleton_self u) hf hmin u (mem_singleton_self u) i hu
+    {u} sampleWeight f i (fun _ _ => mem_singleton_self u) (hf.linearIndepOn _) hmin
+      u (mem_singleton_self u) hu
   change sampleWeight (ULift.up 1 : ULift.{v} F) ≤ 0 at bad
   simp [sampleWeight] at bad
 
@@ -123,7 +124,7 @@ def registration :
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 13
+      stateBinder := 14
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -162,7 +163,8 @@ def overlapLaw (R : Realization signature) : Prop :=
       (∑ i, (B.card - shiftCount B (f i))) ≤ ∑ i, (B.card - shiftCount B (g i)))
     (_hcap : ∀ i, B.card - shiftCount B (f i) ≤ B.card - shiftCount B (f iMax))
     (P : ℕ) (_hP : P ≤ ∑ i, (B.card - shiftCount B (f i)))
-    (_hsplit : ∀ a ∈ L, B.card - shiftCount B a =
+    (_hsplit : ∀ a ∈ L, a ∈ Submodule.span F (Set.range f) →
+      B.card - shiftCount B a ≤
       (X.card - shiftCount X a) + (Y.card - shiftCount Y a)),
     let H := Submodule.span F (Set.range f)
     let D := horizontalShifts H L

@@ -14,9 +14,10 @@ internal sealed class JohnsonRaviLowResiduesTwentyFourPartitionDocument : IScrib
         H("Occupancy charges and wrapped overlap bounds"),
         Blocks(
             Claim("cap_edit_budget", "Fiber charges for both edit signs",
-                "For a rank-four basis whose shifts have loss at most c, where 14≤c≤23, the sum of the cap-dependent occupancy charges over the two signs of the majority edits is at most the total loss of the four shifts. Each charge comes from the corresponding three-slice bounds."),
-            Claim("wrappedCases_complete", "Completeness of the wrapped occupancy lists",
-                "The finite list of wrapped cases contains each pair of positive, nonincreasing occupancy lists that satisfies the cardinality, cap-cost and spread constraints in the theorem."),
+                "For an independent family of four shifts whose losses are at most c, the sum of the cap-dependent occupancy charges over the two signs of the majority edits is at most the total loss of the four shifts. Caps at most 14 use the row at 14, caps from 15 through 23 use their checked three-slice bounds, and caps at least 24 give zero charges."),
+            Claim("wrappedCases_complete", "Classification of the wrapped occupancy lists",
+                "For caps from 14 through 23, a pair is in the finite list of wrapped cases exactly when both lists are nonincreasing with entries from 1 through 40, the first mass is 57 plus the second, the joint charge is at most four times the cap, and the two largest-minus-third-largest spreads sum to at most 23.",
+                "Each generator step chooses a positive head within the occupancy cap, uses it as the cap for the tail, and deducts its mass and charge. The outer enumeration sets the two masses and the joint charge budget and filters by the spread bound."),
             Claim("wrapped_partition_implication24", "The wrapped partition inequality",
                 "For a wrapped pair of lists and admissible numbers of horizontal and transverse shifts, take the horizontal cap plus the smaller of the transverse per-shift bound and the cross-fiber pair bound. Also cap the sum by the total number of pairs. The result is at most (M−24)(h+k)+576, where M is the combined occupancy and h and k are the shift counts. The finite check uses the breakpoints of the transverse bound."))));
 
