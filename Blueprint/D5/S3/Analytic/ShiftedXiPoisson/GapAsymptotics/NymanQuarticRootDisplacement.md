@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/GapAsymptotics/NymanQuarticRoot
 
 *Commentary.*
 
-Fix k and let t tend to zero from the right, with q(t) tending to zero and eventually 0 < p(t) < q(t). Set N = pq(p+q), λ = N^(1/(k+2)) and c = (2(k+1))^(1/(k+2)). Let B₂ be the quadratic integral from the cubic-displacement comparison. Define B₃(x) = B₂(x) − N C₃(1−x) K and F₃(y) = y^(k+2) B₃(λ y) − P̃(λ y). The additional term retains a uniform Lipschitz bound before multiplying by N. The same positive secant estimate and the endpoint signs give an eventual root in (c/2, 3c/2) that is unique in [c/2, 3c/2].
+Fix k and let t tend to zero from the right, with q(t) tending to zero and eventually 0 < p(t) < q(t). Set N = pq(p+q), λ = N^(1/(k+2)) and c = (2(k+1))^(1/(k+2)). Use the depth exponent m = k+1. Write Rⱼ(a,s) for the corresponding resolvent remainder, C₃(a) = R₃(a,0) for its cubic coefficient, and J₄(a) for 4/π times the integral of R₄(a,u²) over u > 0. Let K be the cubic gap mass 2(q⁵−p⁵)/(q²−p²). Use the quadratic approximation B₂ and exact pole numerator P̃ from the cubic-displacement comparison. Define B₃(x) = B₂(x) − N C₃(1−x) K and F₃(y) = y^(k+2) B₃(λ y) − P̃(λ y). The additional term retains a uniform Lipschitz bound before multiplying by N. The same positive secant estimate and the endpoint signs give an eventual root in (c/2, 3c/2) that is unique in [c/2, 3c/2].
 
 **Theorem 1.3 (The signed displacement at the fourth-order gap scale).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/GapAsymptotics/NymanQuarticRoot
 
 *Commentary.*
 
-Let z eventually be a zero of the order-k residual derivative in (0,1−q²) for sample depths 1, 1−p², 1−q². Keep the same gap path and take a family w that eventually solves F₃(w) = 0 in [c/2, 3c/2]. Put h₂ = p⁴+p²q²+q⁴. Then (z − λ w)/(λ N h₂) tends to −c J₄(1)/(2(k+2)). At the actual zero B₃(z) − N P̃(z)/z^(k+2) = −N A₂, where A₂ is the fourth-order integral residual at depth 1−z. The normalized numerator in rescaled coordinates tends to −c^(k+2) J₄(1). Both rescaled roots tend to c. The secant tends to 2(k+2)c^(k+1), with a vanishing contribution from the correction. The limit applies even when the gap ratio has no limit.
+Let z eventually be a zero of the order-k residual derivative in (0,1−q²) for sample depths 1, 1−p², 1−q². Use the same gap path and depth exponent m = k+1. Take a family w that eventually solves F₃(w) = 0 in [c/2, 3c/2]. Put h₂ = p⁴+p²q²+q⁴. Then (z − λ w)/(λ N h₂) tends to −c J₄(1)/(2(k+2)). At the actual zero B₃(z) − N P̃(z)/z^(k+2) = −N A₂, where A₂ is the fourth-order integral residual at depth 1−z. The normalized numerator in rescaled coordinates tends to −c^(k+2) J₄(1). Both rescaled roots tend to c. The secant tends to 2(k+2)c^(k+1), with a vanishing contribution from the correction. The limit applies even when the gap ratio has no limit.
 
 ## References
 
