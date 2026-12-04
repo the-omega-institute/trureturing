@@ -132,7 +132,7 @@ warm-donor: require-full-build
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/warm-donor exec http:trureturing-lean-warm-donor -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-warm-donor --repository "$(CURDIR)"
 
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
-	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lake-build-plan exec http:trureturing-lake-build-plan -- /usr/bin/env -C "$(CURDIR)" TRURETURING_LAKE_BUILD_PLAN=trureturing-lake-build-plan /bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
 
 ifneq ($(wildcard Meta/lean-report-slot/mise.toml),)
 lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-slot run
