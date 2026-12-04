@@ -16,9 +16,10 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For two ordered positive gaps, the centered remainder is R₂(a,u²) at a = 1−x. The normalized centered integral is 4/π times the integral of Q(u) R₂(a,u²) over u > 0, where Q(u) = u⁴/((u²+p²)(u²+q²))."
-                    + " " + "Keeping the integral through its quadratic term at depth a = 1−x yields a difference from the full integral equal to the normalizer times the cubic contribution minus a nonnegative error."
-                    + " " + "The stated quartic bound applies at x ≤ 1/2."))),
+                    "Take 0 < p < q and x ≤ 1/2. Write a = 1−x, S = p²+q², N = pq(p+q), and M and K for the first-order and cubic gap masses of (p,q). Let I(x) be the scaled integral and B(x) the two-term approximation to N I(x)."
+                    + " " + "The difference I(x) − B(x)/N is 4/π times the integral of Q(u) R₂(a,u²) over u > 0, where Q(u) = u⁴/((u²+p²)(u²+q²)). Write Cⱼ(a) = Rⱼ(a,0) and Jⱼ(a) for 4/π times the integral of Rⱼ(a,u²) over u > 0."
+                    + " " + "Define B₂(x) = B(x) + N [J₂(a) − 2 C₂(a) M + J₃(a) S]."
+                    + " " + "Then E = C₃(a) K − (B₂(x) − N I(x))/N satisfies 0 ≤ E ≤ J₄(a) S²."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cubic-balance-limit"),
@@ -28,8 +29,8 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Along ordered gap paths with q tending to zero, take actual derivative zeros z in (0,1−q²) at a fixed order. The existence of an eligible zero forces the order to be odd, and the exact pole equals the integral there."
-                    + " " + "Dividing the resulting imbalance by N K leaves the third remainder at unit depth."
+                    "Fix k and let t tend to 0 from the right. Assume q(t) tends to zero and eventually 0 < p(t) < q(t), z(t) lies in (0,1−q(t)²), and the order-k residual derivative at z(t) vanishes for sampling depths 1, 1−p(t)², and 1−q(t)²."
+                    + " " + "An eligible zero forces k to be odd. At such a zero the scaled pole numerator P̃ satisfies P̃(z)/z^(k+2) = I(z). Then (B₂(z) − N P̃(z)/z^(k+2))/(N K) tends to C₃(1)."
                     + " " + "Partial fractions give K = 2(q⁵−p⁵)/(q²−p²) ≥ 2q³. The quartic error divided by K is bounded by a constant times q."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -40,7 +41,8 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "On the rescaled interval [c/2, 3c/2], the two-term balance has a uniform positive secant lower bound."
+                    "Fix k and let t tend to 0 from the right, with q(t) tending to zero and eventually 0 < p(t) < q(t). With λ = N^(1/(k+2)) and c = (2(k+1))^(1/(k+2)), set F₂(y) = y^(k+2) B₂(λ y) − P̃(λ y)."
+                    + " " + "On the rescaled interval [c/2, 3c/2], the two-term balance has a uniform positive secant lower bound."
                     + " " + "The correction at the moving depth is uniformly Lipschitz and is multiplied by N tending to zero."
                     + " " + "The corrected balance is eventually continuous and strictly increasing, and its limiting values at the two ends have opposite signs. The root lies in the open interval and is unique on the closed interval."))),
                 DescribeRole.Theorem),
@@ -52,10 +54,10 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The actual and truncated roots both tend to c in rescaled coordinates."
+                    "Under the actual-zero hypotheses above, take any w that eventually satisfies F₂(w) = 0 and w in [c/2, 3c/2]. Then (z − λ w)/(λ N K) tends to c C₃(1)/(2(k+2))."
+                    + " " + "The actual and truncated roots both tend to c in rescaled coordinates."
                     + " " + "The secant of the two-term balance tends to 2(k+2)c^(k+1), and the secant contribution of the quadratic correction tends to zero."
-                    + " " + "At the rescaled actual zero, multiplying the pole imbalance by the rescaled root raised to k+2 gives the limit c^(k+2) C₃(1) after division by N K. Dividing by the positive limiting slope gives c C₃(1)/(2(k+2)) for the displacement on the scale λ N K."
-                    + " " + "The theorem covers arbitrary eventually ordered paths with q tending to zero, for a fixed order and derivative zeros in (0,1−q²)."))),
+                    + " " + "At the rescaled actual zero, multiplying the pole imbalance by (z/λ)^(k+2) gives the limit c^(k+2) C₃(1) after division by N K. Dividing by the positive limiting slope gives the stated displacement."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
