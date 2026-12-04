@@ -601,49 +601,210 @@ private theorem good_eq_support_prime (hp : n.Prime) (h5 : 5 ≤ n) :
     · exact hd (by linear_combination -hh)
     · exact ha (by linear_combination -hh)
 
-private theorem support_ssubset_composite (hn : IsPolya n) (hc : ¬ n.Prime) :
-    Support (ZMod n) ⊂ Good (ZMod n) := by
-  let p := n.minFac
-  have hp : p.Prime := Nat.minFac_prime (by have := hn.1; omega)
-  have hpd : p ∣ n := Nat.minFac_dvd n
-  have hpn : p < n := (Nat.not_prime_iff_minFac_lt (by have := hn.1; omega)).1 hc
-  have hp2 : 2 < p := by
-    have h := hp.two_le
-    by_contra! h'
-    have hep : p = 2 := by omega
-    exact hn.2.1 (hep ▸ hpd)
-  have hp1n : p + 1 < n := by
-    obtain ⟨k, hkn⟩ := hpd
-    have hk : 2 ≤ k := by
-      by_contra! h'
-      interval_cases k <;> simp_all
-    nlinarith
-  have hp0 : (p : ZMod n) ≠ 0 := by
-    rw [Ne, ZMod.natCast_eq_zero_iff]
-    exact Nat.not_dvd_of_pos_of_lt hp.pos hpn
-  have hplus : (p : ZMod n) + 1 ≠ 0 := by
-    rw [← Nat.cast_one, ← Nat.cast_add, Ne, ZMod.natCast_eq_zero_iff]
-    exact Nat.not_dvd_of_pos_of_lt (by omega) hp1n
-  have hminus : (p : ZMod n) - 1 ≠ 0 := by
-    rw [← Nat.cast_one, ← Nat.cast_sub (by omega : 1 ≤ p), Ne, ZMod.natCast_eq_zero_iff]
-    exact Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
-  have hone : (1 : ZMod n) ≠ 0 := by
-    rw [← Nat.cast_one, Ne, ZMod.natCast_eq_zero_iff]
-    exact Nat.not_dvd_of_pos_of_lt (by decide) hn.1
-  refine Set.ssubset_iff_subset_ne.2 ⟨support_subset_good, ?_⟩
-  intro he
-  have hgood : ((p : ZMod n), (1 : ZMod n)) ∈ Good (ZMod n) :=
-    Or.inr fun f => by
-      cases f
-      exact hone
-      exact hp0
-      exact hplus
-      exact hminus
-  rw [← he] at hgood
-  obtain ⟨a, ha, heq⟩ := hgood
-  have hpa : (p : ZMod n) = -a := by simpa using heq
-  have hpu : IsUnit (p : ZMod n) := hpa ▸ ha.1.neg
-  exact (ZMod.isUnit_prime_iff_not_dvd hp).1 hpu hpd
+/-- Exact real rank of the affine span in every Pólya order. -/
+theorem affine_span_rank_formula (hn : IsPolya n) :
+    Module.finrank ℝ (affineSpan n) =
+      ∏ p ∈ n.primeFactors, localFactor p (n.factorization p) :=
+  affine_span_finrank.trans (support_card_factorization (NeZero.ne n) hn.2.1 hn.2.2)
+
+omit [NeZero n] in
+private theorem good_nonzero (r s : ZMod n) :
+    (∀ f : Family, direction f (r, s) ≠ 0) ↔ s ≠ 0 ∧ r ≠ 0 ∧ r ≠ s ∧ r ≠ -s := by
+  constructor
+  · intro h
+    exact ⟨h .row, h .column, fun hr => h .sum (sub_eq_zero.mpr hr),
+      fun hr => h .difference (eq_neg_iff_add_eq_zero.mp hr)⟩
+  · rintro ⟨hs, hr, hdiff, hsum⟩ f
+    cases f
+    · exact hs
+    · exact hr
+    · exact fun h => hsum (eq_neg_iff_add_eq_zero.mpr h)
+    · exact fun h => hdiff (sub_eq_zero.mp h)
+
+private theorem good_count (h2 : IsUnit (2 : ZMod n)) :
+    Nat.card ↥(Good (ZMod n)) = 1 + (n - 1) * (n - 3) := by
+  classical
+  let J := {s : ZMod n // s ≠ 0}
+  let B (s : J) := {r : ZMod n // r ≠ 0 ∧ r ≠ s.val ∧ r ≠ -s.val}
+  let h0 : (0 : ZMod n × ZMod n) ∈ Good (ZMod n) := Or.inl rfl
+  let map : Unit ⊕ (Σ s : J, B s) → ↥(Good (ZMod n)) :=
+    Sum.elim (fun _ => ⟨0, h0⟩) (fun z =>
+      ⟨(z.2.val, z.1.val), Or.inr ((good_nonzero _ _).2 ⟨z.1.property, z.2.property⟩)⟩)
+  have hmap : Function.Bijective map := by
+    constructor
+    · intro x y h
+      have he := congrArg Subtype.val h
+      cases x with
+      | inl u =>
+        cases y with
+        | inl v => cases u; cases v; rfl
+        | inr v => exact (v.1.property (congrArg Prod.snd he).symm).elim
+      | inr u =>
+        cases y with
+        | inl v => exact (u.1.property (congrArg Prod.snd he)).elim
+        | inr v =>
+          obtain ⟨⟨s, hs⟩, ⟨r, hr⟩⟩ := u
+          obtain ⟨⟨t, ht⟩, ⟨q, hq⟩⟩ := v
+          have hst : s = t := congrArg Prod.snd he
+          have hrq : r = q := congrArg Prod.fst he
+          subst t
+          subst q
+          rfl
+    · rintro ⟨⟨r, s⟩, h | h⟩
+      · exact ⟨.inl (), Subtype.ext h.symm⟩
+      · obtain ⟨hs, hr⟩ := (good_nonzero r s).1 h
+        exact ⟨.inr ⟨⟨s, hs⟩, r, hr⟩, rfl⟩
+  have hc (s : J) : Nat.card (B s) = n - 3 := by
+    let bad : Finset (ZMod n) := {0, s.val, -s.val}
+    have hne : s.val ≠ -s.val := by
+      intro h
+      have hz : (2 : ZMod n) * s.val = 0 := by
+        rw [two_mul]
+        nth_rw 1 [h]
+        simp
+      obtain ⟨u, hu⟩ := h2
+      exact s.property (u.mulLeft.injective (by simpa [hu] using hz))
+    have hb : bad.card = 3 := by simp [bad, s.property, Ne.symm s.property, hne]
+    have he (r : ZMod n) : (r ≠ 0 ∧ r ≠ s.val ∧ r ≠ -s.val) ↔ r ∉ bad := by
+      simp [bad]
+    change Nat.card {r : ZMod n // r ≠ 0 ∧ r ≠ s.val ∧ r ≠ -s.val} = _
+    rw [Nat.card_congr ((Equiv.refl _).subtypeEquiv (q := fun r => r ∉ bad) he)]
+    simp only [Nat.card_eq_fintype_card]
+    rw [Fintype.card_subtype_compl (· ∈ bad), ZMod.card, Fintype.card_coe, hb]
+  have hJ : Nat.card J = n - 1 := by
+    change Nat.card {x : ZMod n // x ≠ 0} = _
+    simp only [Nat.card_eq_fintype_card]
+    rw [Fintype.card_subtype_compl (fun x : ZMod n => x = 0), ZMod.card]
+    simp
+  let : Fintype J := Fintype.ofFinite J
+  rw [← Nat.card_congr (Equiv.ofBijective map hmap), Nat.card_sum, Nat.card_unique,
+    Nat.card_sigma]
+  simp_rw [hc]
+  rw [sum_const, card_univ, ← Nat.card_eq_fintype_card, hJ, nsmul_eq_mul]
+  rfl
+
+private theorem panmagic_rank_formula (hn : IsPolya n) :
+    Module.finrank ℝ (panmagic (n := n) ℝ) = (n - 2)^2 := by
+  have h2 : IsUnit (2 : ZMod n) := by
+    rw [← Nat.cast_two]
+    exact ZMod.isUnit_prime_of_not_dvd Nat.prime_two hn.2.1
+  rw [panmagic_finrank, good_count h2]
+  have h3 : 3 ≤ n := by
+    have hne : n ≠ 2 := by intro h; exact hn.2.1 (h.symm ▸ dvd_refl 2)
+    have := hn.1
+    omega
+  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h3
+  subst n
+  simp only [Nat.add_sub_cancel_left, show 3 + k - 1 = k + 2 by omega,
+    show 3 + k - 2 = k + 1 by omega]
+  ring
+
+/-- The geometric sum in the local count can be cleared without division. -/
+private theorem localFactor_scaled {p : ℕ} (hp : 5 ≤ p) (e : ℕ) :
+    ((p : ℤ) + 1) * (localFactor p e : ℤ) =
+      ((p : ℤ) - 3) * ((p : ℤ) ^ e) ^ 2 + 4 := by
+  induction e with
+  | zero =>
+    simp [localFactor]
+    ring
+  | succ e ih =>
+    have hstep : localFactor p (e + 1) =
+        localFactor p e + (p - 1) * (p - 3) * (p ^ e) ^ 2 := by
+      simp only [localFactor, sum_range_succ, mul_add]
+      rw [Nat.mul_comm 2 e, pow_mul]
+      ac_rfl
+    rw [hstep]
+    push_cast [Nat.cast_sub (by omega : 1 ≤ p), Nat.cast_sub (by omega : 3 ≤ p)]
+    rw [mul_add, ih, pow_succ]
+    ring
+
+/-- Each prime-power contribution is bounded by the full dimension at that modulus.
+Equality forces the modulus to be the underlying prime. -/
+private theorem localFactor_bound {p e : ℕ} (hp : 5 ≤ p) (he : 0 < e) :
+    localFactor p e ≤ (p ^ e - 2) ^ 2 ∧
+      (localFactor p e = (p ^ e - 2) ^ 2 → p ^ e = p) := by
+  have hpN : p ≤ p ^ e := Nat.le_self_pow he.ne' _
+  have hscaled := localFactor_scaled hp e
+  have hdifference :
+      ((p : ℤ) + 1) * (((p : ℤ) ^ e - 2) ^ 2 - (localFactor p e : ℤ)) =
+        4 * ((p : ℤ) ^ e - 1) * ((p : ℤ) ^ e - p) := by
+    rw [mul_sub, hscaled]
+    ring
+  have hN : (p : ℤ) ≤ (p : ℤ) ^ e := by exact_mod_cast hpN
+  have hp' : (5 : ℤ) ≤ p := by exact_mod_cast hp
+  have hpos : 0 < (p : ℤ) + 1 := by omega
+  have hfirst : 0 < (p : ℤ) ^ e - 1 := by omega
+  have hnonneg : 0 ≤ ((p : ℤ) ^ e - 2) ^ 2 - (localFactor p e : ℤ) :=
+    nonneg_of_mul_nonneg_right
+      (hdifference ▸ mul_nonneg (mul_nonneg (by decide) hfirst.le) (sub_nonneg.mpr hN)) hpos
+  have hcast : (((p ^ e - 2) ^ 2 : ℕ) : ℤ) = ((p : ℤ) ^ e - 2) ^ 2 := by
+    push_cast [Nat.cast_sub (by omega : 2 ≤ p ^ e)]
+    rfl
+  refine ⟨?_, ?_⟩
+  · have hle : (localFactor p e : ℤ) ≤ (((p ^ e - 2) ^ 2 : ℕ) : ℤ) :=
+      hcast.symm ▸ sub_nonneg.mp hnonneg
+    exact_mod_cast hle
+  · intro h
+    have hzero : (localFactor p e : ℤ) = ((p : ℤ) ^ e - 2) ^ 2 :=
+      (congrArg (fun k : ℕ => (k : ℤ)) h).trans hcast
+    rw [hzero, sub_self, mul_zero, eq_comm, mul_eq_zero] at hdifference
+    have hz := hdifference.resolve_left (mul_ne_zero (by decide) hfirst.ne')
+    have hEq := sub_eq_zero.mp hz
+    exact_mod_cast hEq
+
+private theorem product_dimension_lt {x y : ℕ} (hx : 5 ≤ x) (hy : 5 ≤ y) :
+    (x - 2) ^ 2 * (y - 2) ^ 2 < (x * y - 2) ^ 2 := by
+  obtain ⟨a, rfl⟩ := Nat.exists_eq_add_of_le hx
+  obtain ⟨b, rfl⟩ := Nat.exists_eq_add_of_le hy
+  rw [← mul_pow]
+  apply Nat.pow_lt_pow_left _ (by decide : 2 ≠ 0)
+  have h1 : 5 + a - 2 = 3 + a := by omega
+  have h2 : 5 + b - 2 = 3 + b := by omega
+  rw [h1, h2, Nat.lt_sub_iff_add_lt]
+  nlinarith
+
+/-- The product is bounded by the full dimension, with equality possible only for a single
+prime factor of exponent one. -/
+private theorem factor_product_bound (s : Finset ℕ) (e : ℕ → ℕ) (hne : s.Nonempty)
+    (hs : ∀ p ∈ s, p.Prime ∧ 5 ≤ p ∧ 0 < e p) :
+    let m := ∏ p ∈ s, p ^ e p
+    let f := ∏ p ∈ s, localFactor p (e p)
+    5 ≤ m ∧ f ≤ (m - 2) ^ 2 ∧ (f = (m - 2) ^ 2 → m.Prime) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => exact (Finset.not_nonempty_empty hne).elim
+  | @insert p s hp ih =>
+    dsimp only
+    rw [prod_insert hp, prod_insert hp]
+    obtain ⟨hprime, h5, he⟩ := hs p (mem_insert_self p s)
+    have hpN := h5.trans (Nat.le_self_pow he.ne' p)
+    obtain ⟨hle, heq⟩ := localFactor_bound h5 he
+    by_cases hs' : s.Nonempty
+    · obtain ⟨hsN, hsle, _⟩ := ih hs' (fun q hq => hs q (mem_insert_of_mem hq))
+      have hlt := (Nat.mul_le_mul hle hsle).trans_lt (product_dimension_lt hpN hsN)
+      exact ⟨hpN.trans (Nat.le_mul_of_pos_right _ (by omega)), hlt.le,
+        fun h => (hlt.ne h).elim⟩
+    · rw [Finset.not_nonempty_iff_eq_empty.mp hs', prod_empty, prod_empty, mul_one, mul_one]
+      exact ⟨hpN, hle, fun h => (heq h).symm ▸ hprime⟩
+
+omit [NeZero n] in
+private theorem factor_product_lt (hn : IsPolya n) (hc : ¬ n.Prime) :
+    (∏ p ∈ n.primeFactors, localFactor p (n.factorization p)) < (n - 2) ^ 2 := by
+  have hn0 : n ≠ 0 := by have := hn.1; omega
+  have hm := Nat.prod_primeFactors_pow_factorization hn0
+  have hne : n.primeFactors.Nonempty := by
+    by_contra! h
+    rw [h, prod_empty] at hm
+    exact (ne_of_gt hn.1) hm
+  obtain ⟨_, hle, heq⟩ := factor_product_bound n.primeFactors n.factorization hne
+    (fun p hp => by
+      obtain ⟨hprime, hd, _⟩ := Nat.mem_primeFactors.mp hp
+      have h2 : p ≠ 2 := by rintro rfl; exact hn.2.1 hd
+      have h3 : p ≠ 3 := by rintro rfl; exact hn.2.2 hd
+      have h4 : p ≠ 4 := by rintro rfl; exact (by decide : ¬ Nat.Prime 4) hprime
+      exact ⟨hprime, by have := hprime.two_le; omega, hprime.factorization_pos_of_dvd hn0 hd⟩)
+  rw [← hm] at hle heq
+  exact lt_of_le_of_ne hle (fun h => hc (heq h))
 
 /-- In each Pólya order, the affine matrices span precisely in prime order. -/
 theorem affine_spans_iff_prime (hn : IsPolya n) :
@@ -655,10 +816,10 @@ theorem affine_spans_iff_prime (hn : IsPolya n) :
   constructor
   · intro h
     by_contra hc
-    have hlt := Set.ncard_lt_ncard (support_ssubset_composite hn hc)
-    rw [Set.ncard_def, Set.ncard_def] at hlt
-    change Nat.card ↥(Support (ZMod n)) < Nat.card ↥(Good (ZMod n)) at hlt
-    rw [← hrank, h, panmagic_finrank] at hlt
+    have hlt := factor_product_lt hn hc
+    rw [← affine_span_rank_formula hn,
+      ← (uncurrySquare (n := n)).finrank_map_eq (affineSpan n), h,
+      panmagic_rank_formula hn] at hlt
     exact (lt_irrefl _) hlt
   · intro hp
     apply Submodule.eq_of_le_of_finrank_le affine_le_panmagic
@@ -668,12 +829,6 @@ theorem affine_spans_iff_prime (hn : IsPolya n) :
     have h4 : n ≠ 4 := by intro h; exact hn.2.1 (h.symm ▸ (by decide : 2 ∣ 4))
     have := hp.two_le
     omega
-
-/-- Exact real rank of the affine span in every Pólya order. -/
-theorem affine_span_rank_formula (hn : IsPolya n) :
-    Module.finrank ℝ (affineSpan n) =
-      ∏ p ∈ n.primeFactors, localFactor p (n.factorization p) :=
-  affine_span_finrank.trans (support_card_factorization (NeZero.ne n) hn.2.1 hn.2.2)
 
 /-- The affine alternative in Koshkin–Lee §8 fails at order 25. -/
 theorem result : ¬ claim := by
