@@ -88,17 +88,43 @@ private theorem slope_norm_classes (a b s u v w p q : ℚ)
   exact ⟨hab, hs, by linarith only [hc₃]⟩
 
 omit [DecidableEq ι] in
-private theorem gram_reading (A : Matrix ι ι ℚ) (x : ι → ℚ) :
-    x ⬝ᵥ ((A.transpose * A) *ᵥ x) = (A *ᵥ x) ⬝ᵥ (A *ᵥ x) := by
-  rw [← mulVec_mulVec, dotProduct_transpose_mulVec]
+private theorem line_reading (A : Matrix ι ι ℚ) (x y : ι → ℚ) (t : ℚ) :
+    quadraticProbe A (x + t • y) =
+      (x ⬝ᵥ (A *ᵥ x) + (x ⬝ᵥ (A *ᵥ y) + y ⬝ᵥ (A *ᵥ x)) * t + y ⬝ᵥ (A *ᵥ y) * t^2,
+       (A *ᵥ x) ⬝ᵥ (A *ᵥ x) + 2 * ((A *ᵥ x) ⬝ᵥ (A *ᵥ y)) * t + (A *ᵥ y) ⬝ᵥ (A *ᵥ y) * t^2) := by
+  unfold quadraticProbe
+  simp only [mulVec_add, mulVec_smul, add_dotProduct, dotProduct_add, smul_dotProduct,
+    dotProduct_smul, smul_eq_mul, dotProduct_comm (A *ᵥ y) (A *ᵥ x)]
+  congr 1 <;> ring
 
-private theorem plane_reading (A : Matrix ι ι ℚ) (i j : ι) (t : ℚ) :
-    let x : ι → ℚ := Pi.single i 1 + Pi.single j t
-    x ⬝ᵥ (A *ᵥ x) = A i i + (A i j + A j i) * t + A j j * t ^ 2 := by
-  dsimp
-  rw [mulVec_add, add_dotProduct, dotProduct_add, dotProduct_add]
-  simp only [single_dotProduct, mulVec_single, Pi.smul_apply, one_mul]
-  change A i i * 1 + A i j * t + (t * (A j i * 1) + t * (A j j * t)) = _
+private theorem complete_orthonormal_line (A : Matrix ι ι ℚ) (x y : ι → ℚ)
+    (xx : x ⬝ᵥ x = 1) (yy : y ⬝ᵥ y = 1) (xy : x ⬝ᵥ y = 0) (p q : ℚ)
+    (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ≠ q) (hprod : p*q ≠ 1)
+    (hnorm : ¬IsSquare ((1+p^2)*(1+q^2)))
+    (hx : HalfAt (quadraticProbe A) x) (hy : HalfAt (quadraticProbe A) y)
+    (hxp : HalfAt (quadraticProbe A) (x+p • y)) (hxq : HalfAt (quadraticProbe A) (x+q • y)) :
+    ∀ t : ℚ, HalfAt (quadraticProbe A) (x+t • y) := by
+  let a := x ⬝ᵥ (A *ᵥ x)
+  let b := y ⬝ᵥ (A *ᵥ y)
+  let s := (x ⬝ᵥ (A *ᵥ y) + y ⬝ᵥ (A *ᵥ x))/2
+  let u := (A *ᵥ x) ⬝ᵥ (A *ᵥ x)
+  let v := (A *ᵥ x) ⬝ᵥ (A *ᵥ y)
+  let w := (A *ᵥ y) ⬝ᵥ (A *ᵥ y)
+  have coeffs (t : ℚ) : HalfAt (quadraticProbe A) (x + t • y) ↔
+      2*(a+2*s*t+b*t^2)^2 = (1+t^2)*(u+2*v*t+w*t^2) := by
+    unfold HalfAt
+    rw [line_reading]
+    simp only [add_dotProduct, dotProduct_add, smul_dotProduct, dotProduct_smul, smul_eq_mul,
+      dotProduct_comm y x, xx, yy, xy]
+    dsimp [a,b,s,u,v,w]
+    ring_nf
+  have h₀ : 2*a^2 = u := by simpa [HalfAt,quadraticProbe,a,u,xx] using hx
+  have h₁ : 2*b^2 = w := by simpa [HalfAt,quadraticProbe,b,w,yy] using hy
+  obtain ⟨hab,hs,hv⟩ := slope_norm_classes a b s u v w p q hp hq hpq hprod hnorm
+    h₀ h₁ ((coeffs p).mp hxp) ((coeffs q).mp hxq)
+  intro t
+  apply (coeffs t).mpr
+  rw [←h₀,←h₁,hab,hs,hv]
   ring
 
 private theorem complete_plane (A : Matrix ι ι ℚ) (i j : ι) (hij : i ≠ j) (p q : ℚ)
@@ -108,37 +134,16 @@ private theorem complete_plane (A : Matrix ι ι ℚ) (i j : ι) (hij : i ≠ j)
     (at_p : HalfAt (quadraticProbe A) (Pi.single i 1 + Pi.single j p))
     (at_q : HalfAt (quadraticProbe A) (Pi.single i 1 + Pi.single j q)) :
     ∀ t : ℚ, HalfAt (quadraticProbe A) (Pi.single i 1 + Pi.single j t) := by
-  let G := A.transpose * A
-  let s := (A i j + A j i) / 2
-  have axis (k : ι) : 2 * (A k k) ^ 2 = G k k := by
-    have h := axes k
-    unfold HalfAt quadraticProbe at h
-    dsimp only at h
-    rw [← gram_reading] at h
-    simpa [G, single_dotProduct, mulVec_single_one] using h
-  have symmetry : G j i = G i j :=
-    congrArg (fun B : Matrix ι ι ℚ => B i j) (by simp [G] : G.transpose = G)
-  have reading (t : ℚ) :
-      HalfAt (quadraticProbe A) (Pi.single i 1 + Pi.single j t) ↔
-        2 * (A i i + 2 * s * t + A j j * t ^ 2) ^ 2 =
-          (1 + t ^ 2) * (G i i + 2 * G i j * t + G j j * t ^ 2) := by
-    have length : (Pi.single i 1 + Pi.single j t : ι → ℚ) ⬝ᵥ
-        (Pi.single i 1 + Pi.single j t) = 1 + t ^ 2 := by
-      simpa [one_mulVec, one_apply, hij, Ne.symm hij] using
-        plane_reading (1 : Matrix ι ι ℚ) i j t
-    unfold HalfAt quadraticProbe
-    dsimp only
-    rw [← gram_reading, length, plane_reading]
-    change _ = _ * (_ ⬝ᵥ (G *ᵥ _)) ↔ _
-    rw [plane_reading, symmetry]
-    have twice_s : 2 * s = A i j + A j i := by dsimp [s]; ring
-    rw [twice_s, ← two_mul]
-  obtain ⟨equal, mixed, gram⟩ := slope_norm_classes _ _ _ _ _ _ p q hp hq hpq hprod
-    hnorm (axis i) (axis j) ((reading p).mp at_p) ((reading q).mp at_q)
-  intro t
-  apply (reading t).mpr
-  rw [← axis i, ← axis j, equal, mixed, gram]
-  ring
+  let e (k : ι) : ι → ℚ := Pi.single k 1
+  have scale (k : ι) (z : ℚ) : z • e k = Pi.single k z := by
+    ext l
+    by_cases h : l = k <;> simp [e,h]
+  have norm (k : ι) : (e k) ⬝ᵥ (e k) = 1 := by simp [e]
+  have orthog : (e i) ⬝ᵥ (e j) = 0 := by simp [e,hij.symm]
+  have call := complete_orthonormal_line A (e i) (e j) (norm i) (norm j) orthog
+    p q hp hq hpq hprod hnorm (axes i) (axes j)
+  simp only [scale] at call
+  exact call at_p at_q
 
 private theorem finite_test_of_slopes (A : Matrix ι ι ℚ) (origin : ι) (p q : ℚ)
     (hp : p ≠ 0) (hq : q ≠ 0) (hpq : p ≠ q) (hprod : p * q ≠ 1)

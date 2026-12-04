@@ -7,6 +7,7 @@
    digest: Four fixed rational projective probes are optimal for planar half fidelity. -/
 
 import D5.S3.Geometry.Orthogonality.RationalHalfFidelityProbeSlopes
+import Mathlib.LinearAlgebra.Matrix.DotProduct
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
 
@@ -39,17 +40,6 @@ private theorem wedge_ne_swap {p q : Plane} (h : wedge p q ≠ 0) : wedge q p �
 private theorem dot_coords (p q : Plane) :
     p ⬝ᵥ q = p 0 * q 0 + p 1 * q 1 := Fin.sum_univ_two _
 
-private theorem dot_self_ne_zero {p : Plane} (hp : p ≠ 0) : p ⬝ᵥ p ≠ 0 := by
-  intro h
-  rw [dot_coords] at h
-  have h₀ : p 0 = 0 := by nlinarith only [h, sq_nonneg (p 1)]
-  have h₁ : p 1 = 0 := by nlinarith only [h, sq_nonneg (p 0)]
-  apply hp
-  funext i
-  fin_cases i
-  · exact h₀
-  · exact h₁
-
 private theorem left_ne_zero {p q : Plane} (h : wedge p q ≠ 0) : p ≠ 0 := by
   rintro rfl
   exact h (by simp [wedge])
@@ -61,7 +51,7 @@ private theorem no_common_perpendicular {p q r : Plane} (hpq : wedge p q ≠ 0)
     simp only [dot_coords, wedge]
     ring
   rw [hp, hq, mul_zero, mul_zero, sub_self] at h
-  exact (mul_ne_zero hpq (dot_self_ne_zero hr)) h
+  exact (mul_ne_zero hpq (mt dotProduct_self_eq_zero.mp hr)) h
 
 private def plusTurn : Gate := !![1, -1; 1, 1]
 
@@ -152,7 +142,7 @@ private theorem fails_some_input {p q : Plane} {a b : ℚ} (hpq : wedge p q ≠ 
   have hconstant : a * (p ⬝ᵥ p) = 0 := by
     linear_combination 3 * sample 1 (Or.inl rfl) - 3 * sample 2 (Or.inr (Or.inl rfl)) +
       sample 3 (Or.inr (Or.inr rfl))
-  exact (mul_ne_zero ha (dot_self_ne_zero (left_ne_zero hpq))) hconstant
+  exact (mul_ne_zero ha (mt dotProduct_self_eq_zero.mp (left_ne_zero hpq))) hconstant
 
 private theorem ordered_three (p q r : Plane)
     (hpq : wedge p q ≠ 0) (hpr : wedge p r ≠ 0) (hqr : wedge q r ≠ 0)
@@ -177,7 +167,7 @@ private theorem ordered_three (p q r : Plane)
       simp only [wedge, dot_coords]
       ring
     exact (mul_ne_zero (mul_ne_zero ha hpq)
-      (dot_self_ne_zero (left_ne_zero (wedge_ne_swap hpr)))) (hfactor ▸ hr_dot)
+      (mt dotProduct_self_eq_zero.mp (left_ne_zero (wedge_ne_swap hpr)))) (hfactor ▸ hr_dot)
   obtain ⟨t, _, hx, hfail⟩ := fails_some_input hpq ha hab
   refine ⟨plusTurn * D, ?_, ?_, ?_, ?_, p + t • q, hx, hfail⟩
   · apply (Matrix.isUnit_iff_isUnit_det _).mpr
@@ -234,7 +224,7 @@ private theorem one_probe (p : Plane) (hp : p ≠ 0) :
   let q : Plane := ![-p 1, p 0]
   have h : wedge p q = p ⬝ᵥ p := by
     simp [wedge, q]
-  obtain ⟨A, hA, hpass, _, hfail⟩ := two_probes p q (h ▸ dot_self_ne_zero hp)
+  obtain ⟨A, hA, hpass, _, hfail⟩ := two_probes p q (h ▸ mt dotProduct_self_eq_zero.mp hp)
   exact ⟨A, hA, hpass, hfail⟩
 
 /-- A fixed set of at most three rational rays always has an invertible counterexample,
