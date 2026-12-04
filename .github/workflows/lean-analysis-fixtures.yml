@@ -143,7 +143,13 @@ jobs:
 
       - name: Resolve optional cache partitions
         id: keys
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          if [[ -f Meta/analysis-cache-keys/mise.toml ]]; then
+            exec mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+          fi
+          exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
 
       - name: Restore the pinned Lean toolchain
         if: steps.keys.outputs.elan_key != ''
