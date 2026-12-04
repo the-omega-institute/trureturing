@@ -193,14 +193,18 @@ def select(graph, consumers, paths, *, omega_modules=()):
     return sorted(eligible & affected)
 
 
-def activation(contract, paths):
-    """Refine host-source hits through the header preflight."""
-    from ci_contract import matches, parse
-    units = parse("\n".join(contract["CI_UNITS"]))
-    other_paths = [path for path in paths if not downstream_module(path)]
-    if matches(units, other_paths)["omega-consumer"]:
-        return "run"
-    return "headers" if matches(units, paths)["omega-consumer"] else "skip"
+def classify_manifest(manifest, flags=()):
+    result = subprocess.run(
+        ["mise", "-C", str(ROOT / "Meta/ci-path-selection"), "exec",
+         "http:trureturing-ci-detect", "http:chrono-ci", "--", "/usr/bin/env", "-C", str(ROOT),
+         "trureturing-ci-detect", "--omega-activation", *flags],
+        input=manifest, stdout=subprocess.PIPE, check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    )
+    return result.stdout.decode("utf-8").rstrip("\n")
+
+
+def activation(paths):
+    return classify_manifest(b"".join(path.encode("utf-8") + b"\0" for path in paths))
 
 
 def host_source_impact(paths):
@@ -261,9 +265,7 @@ def discover(changed, base=None, *, preflight=False):
                                   or any(downstream_module(path) for path in paths)):
         return scope, None, None
     if preflight and paths is not None and modules is None:
-        from ci_contract import load
-        contract, _ = load(ROOT)
-        if activation(contract, paths) == "headers" and not host_source_impact(paths):
+        if activation(paths) == "headers" and not host_source_impact(paths):
             return scope, None, None
     adapter, lean = portable_adapter()
     sources, graph = adapter.import_graph(lean, with_reg=True)
@@ -330,21 +332,14 @@ def main():
         flags = []
         if CURRENT_WORKFLOW.encode() in manifest.split(b"\0") and not effective_paths([CURRENT_WORKFLOW], args.base):
             flags.append("--unchanged-workflow")
-        subprocess.run(
-            ["mise", "-C", str(ROOT / "Meta/ci-path-selection"), "exec",
-             "http:trureturing-ci-detect", "http:chrono-ci", "--", "/usr/bin/env", "-C", str(ROOT),
-             "trureturing-ci-detect", "--omega-activation", *flags],
-            input=manifest, check=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
-        )
+        print(classify_manifest(manifest, flags))
         return
     if args.host_impact:
-        from ci_contract import load
         paths = read_changed(args.changed) if args.changed else None
         if paths is None:
             parser.error("activation requires a changed-path manifest")
-        contract, _ = load(ROOT)
         paths = effective_paths(paths, args.base)
-        route = activation(contract, paths)
+        route = activation(paths)
         if route == "headers":
             print(str(host_source_impact(paths)).lower())
         else:
