@@ -15,14 +15,8 @@ internal sealed class PrimePowerLiftDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("spectruminjective-large-prime"), DeclarationHandle.Create(Prefix + "spectrumInjective_large_prime"),
                 H("Large-prime lift"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(So),
                 Blocks(Paragraph(Text("Let m,t,e be natural with m positive, t prime, m coprime to t^e, e equal to 1 or 2, and m < t − 1. Assume equality of integer Ramanujan spectrum multisets at m implies equality of the two divisor sets whenever both are subsets of all positive divisors of m. Then equality of the ordinary adjacency-root multisets at mt^e implies equality of any two proper-divisor subsets. Multiplicity reduction modulo t − 1 selects the layer whose second frequency is trivial. The maximal eigenvalue determines the degree digits. Each layer digit lies in an integer interval of width m, which makes mixed-radix decoding unique. Its coordinate projections give the base spectra."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("base15"), DeclarationHandle.Create(Prefix + "base15"),
-                H("Base spectrum at 15"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(So),
-                Blocks(Paragraph(Text("For arbitrary finite subsets D and E of all positive divisors of 15, equality of their integer Ramanujan spectrum multisets implies D equals E. The all-divisor domain permits the uniform loop and is the base condition used in slice recovery."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("base45"), DeclarationHandle.Create(Prefix + "base45"),
-                H("Base spectrum at 45"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(So),
-                Blocks(Paragraph(Text("For arbitrary finite subsets D and E of all positive divisors of 45, equality of their integer Ramanujan spectrum multisets implies D equals E. The all-divisor domain permits the uniform loop and is the base condition used in slice recovery."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("base75"), DeclarationHandle.Create(Prefix + "base75"),
-                H("Base spectrum at 75"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(So),
-                Blocks(Paragraph(Text("For arbitrary finite subsets D and E of all positive divisors of 75, equality of their integer Ramanujan spectrum multisets implies D equals E. The all-divisor domain permits the uniform loop and is the base condition used in slice recovery."))), DescribeRole.Theorem)), []));
+            Describe.Lean(DescribeId.Create("base-of-key"), DeclarationHandle.Create(Prefix + "base_of_key"),
+                H("Moment keys for the base spectrum"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(So),
+                Blocks(Paragraph(Text("Let ls be a list without duplicates whose elements are exactly the positive divisors of m. Assume the multiplicity-weighted moment vectors of degrees 1 through 5 are distinct across the enumerated subsets of ls. Then equality of the integer Ramanujan spectrum multisets forces equality of any two subsets of the divisors of m. The family proofs check the moment-key premise for their bases 15, 45 and 75. The base domain includes m itself, as required for slices that can have uniform loops."))), DescribeRole.Theorem)), []));
 
 }

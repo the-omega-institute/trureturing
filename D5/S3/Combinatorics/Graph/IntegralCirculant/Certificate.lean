@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/IntegralCirculant/Certificate
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/IntegralCirculant/SoFortyFive.spectrumInjective_45_mul_prime; instance=D5/S3/Combinatorics/Graph/IntegralCirculant/SoFortyFive.finite_certificate_315
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/IntegralCirculant/SoFortyFive.spectrumInjective_45_mul_prime; instance=D5/S3/Combinatorics/Graph/IntegralCirculant/SoFortyFive.witness315
    digest: A checked order of moment vectors certifies injectivity of the full weighted spectrum. -/
 
 import D5.S3.Combinatorics.Graph.IntegralCirculant.MaskModel
@@ -244,6 +244,14 @@ private theorem checkBlock_of_fast {p q r packed start count : ℕ} {data : List
 end SoSpectral
 
 namespace SoSpectral
+
+/-- Packed row data and the kernel-checked premises for a single ordering. -/
+structure BlockCertificate (p q r packed : ℕ) where
+  data : List (ℕ × ℕ × ℕ)
+  rows_eq : packRows (rowData p q r) = data
+  rows_fit : rowsFit (rowData p q r) = true
+  blocks : ∀ k : Fin 16,
+    checkFastBlock data packed (k.val * 128) (if k.val = 15 then 127 else 128) = true
 
 /-- The sixteen consecutive certificate blocks account for all adjacent masks. -/
 theorem spectrum_injective_of_blocks {p q r packed : ℕ}

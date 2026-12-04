@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/IntegralCirculant/Certificate.spectru
 
 *Commentary.*
 
-For arbitrary natural p, q, r and packed ordering, let data be a list of triples of natural numbers. Assume data equals the packed rows of rowData(p,q,r), all row partials fit, and each block k from 0 through 15 passes checkFastBlock at offset 128k with length 128 for k below 15 and 127 for k equal to 15. Then any two masks a,b below 2048 with equal expanded integer spectrum multisets are equal. Strict adjacent comparison of the four moment keys gives 2048 distinct keys and distinct mask indices, hence the packed permutation covers the mask domain.
+For arbitrary natural p, q, r and packed ordering, let data be a list of triples of natural numbers. Assume data equals the packed rows of rowData(p,q,r), all row partials fit, and each block k from 0 through 15 passes checkFastBlock at offset 128k with length 128 for k below 15 and 127 for k equal to 15. Then any two masks a,b below 2048 with equal expanded integer spectrum multisets are equal. Strict adjacent comparison of the four moment keys gives 2048 distinct keys and distinct mask indices, hence the packed permutation covers the mask domain. At order 315 = 3² · 5 · 7, the certificate data contain the packed ordering witness315 and a proof that all sixteen blocks pass. The 45t proof consumes those fields in the branch t = 7. Soundness gives the mask injectivity used to recover the divisor set.
 
 ## References
 

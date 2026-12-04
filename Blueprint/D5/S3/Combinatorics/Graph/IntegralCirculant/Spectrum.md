@@ -66,3 +66,4 @@ For each natural order n, the proposition says that for any finite sets D,E cont
 - Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/Spectrum.ordinarySpectrum_divisors`
 - Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/Spectrum.ordinarySpectrum_eq_intSpectrum`
 - Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/Spectrum.spectrumInjective`
+- Dependency: [D5/S3/Arith/RoldanCirculantEnergyP2Q3](../../../Arith/RoldanCirculantEnergyP2Q3.md)

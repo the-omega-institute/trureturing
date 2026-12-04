@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/IntegralCirculant/PrimePowerLift
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/IntegralCirculant/SoFortyFive.spectrumInjective_45_mul_prime; premises=D5/S3/Combinatorics/Graph/IntegralCirculant/PrimePowerLift.base45,D5/S3/Combinatorics/Graph/IntegralCirculant/PrimePowerLift.base75,D5/S3/Combinatorics/Graph/IntegralCirculant/PrimePowerLift.base15
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/IntegralCirculant/SoFortyFive.spectrumInjective_45_mul_prime; premises=D5/S3/Combinatorics/Graph/IntegralCirculant/SoFortyFive.spectrumInjective_45_mul_prime,D5/S3/Combinatorics/Graph/IntegralCirculant/SoSeventyFive.spectrumInjective_75_mul_prime,D5/S3/Combinatorics/Graph/IntegralCirculant/SoFifteenSquare.spectrumInjective_15_mul_prime_sq
    digest: The large-prime layer and signed digit intervals recover the spectrum of every base slice. -/
 
 import D5.S3.Combinatorics.Graph.IntegralCirculant.Spectrum
@@ -122,7 +122,6 @@ private theorem digit_multiset_eq {prime : ℤ} {lo hi : ℤ × ℤ × ℤ}
       have hyz := decode_unique hprime hwidth₀ hwidth₁ (hU y hy) (hV z hv) he
       exact hu (hyz ▸ hy)
     exact (Multiset.count_eq_zero.mpr hu).trans (Multiset.count_eq_zero.mpr hv).symm
-
 
 end SoSpectral
 
@@ -372,28 +371,12 @@ private theorem baseKey_eq (m : ℕ) (ls : List ℕ) (hls : ls.Nodup) (h : ls.to
   rw [intSpectrum, intMoment_weighted, ← h]
   exact (List.sum_toFinset _ hls).symm
 
-private theorem base_of_key {m : ℕ} (ls : List ℕ) (hn : ls.Nodup) (hls : ls.toFinset = m.divisors)
+/-- Distinct weighted moment keys certify injectivity on all subsets of the base divisors. -/
+theorem base_of_key {m : ℕ} (ls : List ℕ) (hn : ls.Nodup) (hls : ls.toFinset = m.divisors)
     (hkey : ((subsets ls).map (baseKey m ls)).Nodup)
     {D E : Finset ℕ} (hD : D ⊆ m.divisors) (hE : E ⊆ m.divisors)
     (h : intSpectrum m D = intSpectrum m E) : D = E := by
   apply List.inj_on_of_nodup_map hkey (mem_subsets (hls.symm ▸ hD)) (mem_subsets (hls.symm ▸ hE))
   rw [baseKey_eq _ _ hn hls, baseKey_eq _ _ hn hls, h]
-
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
-
--- These three internal premises include divisors equal to the order, so they
--- apply directly to the possibly looped slices of the extension theorem.
-theorem base15 {D E : Finset ℕ} (hD : D ⊆ (15 : ℕ).divisors) (hE : E ⊆ (15 : ℕ).divisors) :
-    intSpectrum 15 D = intSpectrum 15 E → D = E := by
-  exact base_of_key [1, 3, 5, 15] (by decide) (by decide) (by decide +kernel) hD hE
-
-theorem base45 {D E : Finset ℕ} (hD : D ⊆ (45 : ℕ).divisors) (hE : E ⊆ (45 : ℕ).divisors) :
-    intSpectrum 45 D = intSpectrum 45 E → D = E := by
-  exact base_of_key [1, 3, 5, 9, 15, 45] (by decide) (by decide) (by decide +kernel) hD hE
-
-theorem base75 {D E : Finset ℕ} (hD : D ⊆ (75 : ℕ).divisors) (hE : E ⊆ (75 : ℕ).divisors) :
-    intSpectrum 75 D = intSpectrum 75 E → D = E := by
-  exact base_of_key [1, 3, 5, 15, 25, 75] (by decide) (by decide) (by decide +kernel) hD hE
 
 end SoSpectral
