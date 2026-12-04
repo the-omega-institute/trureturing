@@ -29,7 +29,7 @@ $\binom{k}{r}\binom{n-k}{r}$. Summing from $r=0$ to $j$ gives the closed form, w
 index of each binomial coefficient where the display and proof print $i$.
 
 Conjecture 25 concerns adjacent entries at a fixed cutoff. Its denominator is a positive Rascal number
-for $1\le k<n$ and is zero at $k=0,n$ under the paper's zero extension. The endpoint statement uses the
+for $1\le k<n$ and $j\ge0$. For $n\ge2$ and $j\ge0$ it is zero at $k=0,n$ under the paper's zero extension, so the quotient is undefined there throughout the printed range $j\ge1$. The endpoint statement uses the
 cross-multiplied identity, where the correction is zero. This recurrence is distinct from the
 Gregory–Kronholm–White row-sum conjecture settled in Gibbs and Miceli's Corollary 21.
 
@@ -37,7 +37,7 @@ Gregory–Kronholm–White row-sum conjecture settled in Gibbs and Miceli's Coro
 
 https://cs.uwaterloo.ca/journals/JIS/VOL27/Miceli/miceli9.pdf
 
-- Journal §4, Theorem 19 and proof, pp. 15–16, for the binomial sum and its binary-word interpretation.
-- Journal §4, Conjecture 25, p. 20, for the proposed recurrence and its printed domain.
+- Journal §5, Theorem 19 and proof, p. 16, for the binomial sum and its binary-word interpretation.
+- Journal §5, Conjecture 25, p. 20, for the proposed recurrence and its printed domain.
 - Journal colophon, p. 21, for the publication history.
 - Preprint v1 §4, p. 15, for the unnumbered recurrence conjecture and Theorem 18.

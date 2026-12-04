@@ -24,7 +24,7 @@ internal sealed class GibbsMiceliRascalDocument : IScribeDocumentDefinition
                 H("Generalized Rascal number"), StatementSource.FromAuthor(RascalFormula()),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("Amelia Gibbs and Brian K. Miceli posted arXiv:2405.11045v1 on 17 May 2024. The Journal of Integer Sequences published Article 24.8.2 on 12 November 2024. The unnumbered conjecture in §4 of the preprint became Conjecture 25 in the journal.")),
-                    Paragraph(Text("Theorem 19 of the journal article counts binary words of length n with k ones and at most j adjacent ascents 01. Its proof counts exact ascent classes by two independent choices of run lengths, so the lower indices in the displayed binomial coefficients are both the summation index r. Each binomial coefficient is computed in the naturals, then included in the integers. The signed-index definition gives zero outside the triangle and also at negative cutoffs."))),
+                    Paragraph(Text("Theorem 19 in journal §5, p. 16, counts binary words of length n with k ones and at most j adjacent ascents 01. Its proof counts exact ascent classes by two independent choices of run lengths, so the lower indices in the displayed binomial coefficients are both the summation index r. Each binomial coefficient is computed in the naturals, then included in the integers. The signed-index definition gives zero outside the triangle and also at negative cutoffs."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("gibbs-miceli-rascal-correction"), DeclarationHandle.Create(Prefix + "correction"),
                 H("Correction from adjacent binomial minors"), StatementSource.FromAuthor(CorrectionFormula()),
@@ -32,12 +32,15 @@ internal sealed class GibbsMiceliRascalDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("For the interior correction use adjacent rows t−1 and t of Pascal's triangle. The minor M has columns r and s in increasing order. For positive t and r less than s, multiplying M by t gives the product of s−r and the two entries in row t. This identity holds even outside binomial support. The resulting minor is nonnegative and M(t,0,1) equals one. The sum of products of minors is therefore nonnegative in the interior, making conversion from the integers to the naturals exact there."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("gibbs-miceli-rascal-result"), DeclarationHandle.Create(Prefix + "result"),
-                H("Product identity, interior quotient and weighted correction"), StatementSource.FromAuthor(ResultFormula()),
+                H("Amended product identity, interior quotient and weighted correction"), StatementSource.FromAuthor(ResultFormula()),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("Apply the order-two Cauchy–Binet identity to adjacent binomial rows of sizes k−1, k and n−k−1, n−k, truncated at j. The paired determinant expansion gives the correction. At cutoff zero the sum over pairs is empty, so the correction vanishes. The pair (0,1) contributes one for every j at least one. The zero-index term of the denominator's binomial sum gives a lower bound of one. Multiplying each minor by its positive row size gives the weighted binomial formula.")),
-                    Paragraph(Text("At k=0 the denominator uses column −1, and at k=n it uses column n−1 in row n−2. Both denominators are zero under the zero extension, so the printed quotient is undefined at the two endpoints. At each endpoint one factor of the parent product is also zero and the correction is zero. The amended product identity holds throughout the stated triangle for every nonnegative cutoff. For the same cutoffs the quotient is defined over the rationals on the interior.")),
+                    Paragraph(Text("In journal §5, p. 20, Conjecture 25 prints the quotient for n at least two, both endpoints included, and j at least one. At k=0 the denominator uses column −1, and at k=n it uses column n−1 in row n−2. The zero extension makes both denominators zero for every such n and j. Thus the printed quotient is undefined at either endpoint for every correction. At each endpoint one factor of the parent product is also zero and the correction is zero. The amended identity gives the product equation throughout the triangle for every nonnegative cutoff. It gives the rational quotient and weighted correction for the same cutoffs on the interior. Positive interior correction requires j at least one. At cutoff zero the correction vanishes for every signed row and column.")),
                     Paragraph(Text("This is an identity between adjacent entries at a fixed cutoff. The generalized row-sum conjecture of Gregory, Kronholm and White is the separate result proved in Gibbs and Miceli's Corollary 21."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("gibbs-miceli-2024-amended-rascal-recurrence"),
+                    ResolutionKind.Proved))), []));
 
     private static Formula RascalFormula()
     {
