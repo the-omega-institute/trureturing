@@ -238,7 +238,7 @@ private theorem weighted_correction_limit (k : ℕ) {a₀ : ℝ} (ha₀ : 1/2 < 
 open D5.S3.Analytic.ShiftedXiPoisson.NymanThreeEndpointThresholdScale
 open D5.S3.Analytic.ShiftedXiPoisson.NymanVaryingEndpointThresholdScale
 
-private theorem root_tendsto_zero (k : ℕ) (hk : Odd k)
+theorem root_tendsto_zero (k : ℕ) (hk : Odd k)
     (p q z : ℝ → ℝ) (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
     (hpq : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e)
     (hz : ∀ᶠ e in 𝓝[>] (0 : ℝ), z e ∈ Ioo 0 (clusterDepth (q e) 1) ∧
