@@ -11,7 +11,6 @@ import sys
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools/scripts/workflow"))
 from omega_consumer_dag import OMEGA_URL, host_pin_file, reachable
 
 CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}

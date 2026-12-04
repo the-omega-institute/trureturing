@@ -16,7 +16,7 @@ spec.loader.exec_module(consumer)
 
 sys.path.insert(0, str(consumer.ROOT / "src/D5Checks"))
 
-from ci_contract import load, selection
+from omega_test_selection import selected_hits
 
 
 def release_verifier():
@@ -108,10 +108,9 @@ class ConsumerTests(unittest.TestCase):
                 consumer.host_source_impact(["D5/Markers.lean"])
 
     def test_only_source_hits_need_headers_and_test_changes_skip_consumers(self):
-        contract, _ = load(consumer.ROOT)
         tests = [".github/scripts/test-omega-ci-workers.py", "src/D5Checks/test_pure_mathlib.py"]
         for purpose in ("pull-request", "push"):
-            self.assertFalse(selection(contract, tests, purpose)["hits"]["omega-consumer"])
+            self.assertFalse(selected_hits(consumer.ROOT, tests, purpose)["omega-consumer"])
         self.assertEqual(consumer.activation(tests), "skip")
         source = ["Reg/Example.lean", "Blueprint/Example.md", *tests]
         self.assertEqual(consumer.activation(source), "headers")
@@ -191,13 +190,12 @@ jobs:
                 adapter.assert_not_called()
 
     def test_scribe_makefile_changes_skip_omega(self):
-        contract, _ = load(consumer.ROOT)
         with patch.object(consumer, "portable_adapter") as adapter:
             for paths in (["Makefile"], ["Makefile", ".config/mise/conf.d/scribe.toml", "Meta/FILEMAP.toml"]):
                 with self.subTest(paths=paths), patch.object(consumer, "read_changed", return_value=paths), \
                      patch.object(sys, "argv", ["omega-consumer.py", "--changed", "changed"]):
                     for purpose in ("pull-request", "push"):
-                        self.assertEqual(selection(contract, paths, purpose)["hits"],
+                        self.assertEqual(selected_hits(consumer.ROOT, paths, purpose),
                                          {"current": True, "filemap": True, "omega-consumer": False})
                     self.assertEqual(consumer.activation(paths), "skip")
                     with patch.object(consumer.subprocess, "run") as run:
@@ -337,7 +335,6 @@ jobs:
         self.assertEqual(result.returncode, expected, result.stdout)
 
     def test_required_unit_accounts_for_release_and_dag_on_both_events(self):
-        contract, _ = load(consumer.ROOT)
         cases = [(path,) for path in sorted(consumer.RELEASE_INPUTS | consumer.SHARED)]
         cases.extend([("D5/Pure.lean", "Meta/omegamath-release.json"),
                       ("D5/Pure.lean", ".github/workflows/ci-omega-batch.yml")])
@@ -345,7 +342,7 @@ jobs:
             for purpose in ("pull-request", "push"):
                 with self.subTest(paths=changed, purpose=purpose):
                     self.assertEqual(consumer.activation(changed), "run")
-                    hits = selection(contract, changed, purpose)["hits"]
+                    hits = selected_hits(consumer.ROOT, changed, purpose)
                     self.assertTrue(hits["omega-consumer"])
                     self.assertNotIn("omega", hits)
                     needs = {"detect": {"result": "success"},
@@ -357,11 +354,10 @@ jobs:
                     self.assert_required(needs, hits, 1)
 
     def test_required_rejects_failed_source_after_host_only_hit_is_refined_away(self):
-        contract, _ = load(consumer.ROOT)
         paths = ["D5/Pure.lean"]
         for purpose in ("pull-request", "push"):
             with self.subTest(purpose=purpose):
-                hits = selection(contract, paths, purpose)["hits"]
+                hits = selected_hits(consumer.ROOT, paths, purpose)
                 self.assertTrue(hits["omega-consumer"])
                 self.assertEqual(consumer.activation(paths), "headers")
                 hits["omega-consumer"] = False
@@ -442,10 +438,31 @@ jobs:
 
 
 class DagTests(unittest.TestCase):
+    def audit_unit(self, name):
+        import omega_consumer_dag as dag
+        source = name.replace(".", "/") + ".lean"
+        row, = dag.unit_rows(consumer.ROOT, "lean", [(source, "a" * 64, ["audit", "both", name, None, {}])])
+        return row["fingerprint"], {**row, "kind": "audit", "module": name}
+
+    def collect(self, plan, parts, output, *, error=None):
+        result = subprocess.run(
+            ["mise", "-C", str(consumer.ROOT / "Meta/omega-official-report"), "exec",
+             "http:trureturing-omega-audit-profile", "--", "trureturing-omega-audit-profile",
+             "collect-reports", str(plan), str(parts), str(output)],
+            capture_output=True, text=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        if error is None:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        else:
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertRegex(result.stderr, error)
+
     def test_one_module_per_unit_and_actual_backend_dependencies(self):
         import omega_consumer_dag as dag
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
+            (root / "Meta").mkdir()
+            (root / "Meta/omega-plan-units").symlink_to(consumer.ROOT / "Meta/omega-plan-units", target_is_directory=True)
             graph = {"OmegaInit.A": set(), "D5.A": {"OmegaInit.A"}, "Reg.B": {"D5.A", "D5.Parent"},
                      "D5.Leaf": {"Mathlib.Fake"}, "D5.Parent": {"D5.Leaf"},
                      "OmegaChecks.InitPort.Hosted": set(), "OmegaChecks.Certificate": set(),
@@ -502,7 +519,6 @@ class DagTests(unittest.TestCase):
 
     def test_collect_keeps_equation_names_emitted_by_different_modules(self):
         import hashlib
-        import omega_consumer_dag as dag
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
             names = ["D5.A", "D5.B"]
@@ -511,8 +527,7 @@ class DagTests(unittest.TestCase):
             (part / "audits").mkdir(parents=True)
             expected = []
             for name in names:
-                key = hashlib.sha256(name.encode()).hexdigest()
-                unit = {**dag.unit_row(key, [name]), "kind": "audit", "module": name}
+                key, unit = self.audit_unit(name)
                 units[key] = unit
                 row = {"module": name, "name": "Shared.f.eq_1", "axioms": ["propext"]}
                 expected.append(row)
@@ -527,23 +542,20 @@ class DagTests(unittest.TestCase):
                                         "compiler_dag": {"units": units}}))
             (part / "result.json").write_text(json.dumps(receipts))
             out = root / "out.json"
-            dag.collect_reports(plan, root / "parts", out)
+            self.collect(plan, root / "parts", out)
             self.assertEqual(json.loads(out.read_bytes())["declarations"], expected)
             report["declarations"].append({**row, "axioms": []})
             data = json.dumps(report).encode()
             (part / "audits" / (key + ".json")).write_bytes(data)
             receipts[key].update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
             (part / "result.json").write_text(json.dumps(receipts))
-            with self.assertRaisesRegex(ValueError, "inconsistent official axiom measurement"):
-                dag.collect_reports(plan, root / "parts", out)
+            self.collect(plan, root / "parts", out, error="inconsistent official axiom measurement")
 
     def test_collect_only_verified_complete_unit_reports(self):
         import hashlib
-        import omega_consumer_dag as dag
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
-            key = "a" * 64
-            unit = {**dag.unit_row(key, ["D5.A"]), "kind": "audit", "module": "D5.A"}
+            key, unit = self.audit_unit("D5.A")
             plan = {"selected": ["D5.A"], "report_modules": ["D5.A"],
                     "compiler_dag": {"units": {key: unit}}}
             (root / "plan.json").write_text(json.dumps(plan))
@@ -557,14 +569,12 @@ class DagTests(unittest.TestCase):
             receipt = {**unit, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
                        "cache_id": key, "outcome": "audit"}
             (part / "result.json").write_text(json.dumps({key: receipt}))
-            dag.collect_reports(root / "plan.json", root / "parts", output)
+            self.collect(root / "plan.json", root / "parts", output)
             self.assertEqual(json.loads(output.read_bytes()), report)
             (part / "audits" / (key + ".json")).write_bytes(data + b" ")
-            with self.assertRaisesRegex(ValueError, "digest"):
-                dag.collect_reports(root / "plan.json", root / "parts", output)
+            self.collect(root / "plan.json", root / "parts", output, error="digest")
             (part / "result.json").write_text("{}")
-            with self.assertRaisesRegex(ValueError, "missing"):
-                dag.collect_reports(root / "plan.json", root / "parts", output)
+            self.collect(root / "plan.json", root / "parts", output, error="missing")
 
 
 if __name__ == "__main__":

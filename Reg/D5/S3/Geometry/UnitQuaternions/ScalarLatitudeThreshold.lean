@@ -157,4 +157,75 @@ def quadratureAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+
+abbrev chartSignature := SingleDependentReadout.signature Unit (fun _ => ℝ) (fun _ => Node)
+
+private def chartRead : Realization chartSignature :=
+  realize chartSignature (fun _ _ t => stereo t) (fun e => nomatch e)
+
+private def eastOnly : Realization chartSignature :=
+  realize chartSignature (fun _ _ _ => east) (fun e => nomatch e)
+
+abbrev chartArena : Arena where
+  signature := chartSignature
+  Law observer := ∀ z : Node, z ≠ east → ∃ t : ℝ, z = observer.readout () () t
+
+private theorem chartDepends : ObservationalDependence chartSignature chartRead := by
+  intro _
+  refine ⟨(), 0, 1, ?_⟩
+  change stereo 0 ≠ stereo 1
+  intro same
+  have eq := congrArg Node.x same
+  norm_num [stereo] at eq
+
+private theorem eastOnlyMissesWest : ¬ chartArena.Law eastOnly := by
+  intro covers
+  have off : west ≠ east := by
+    intro same
+    have eq := congrArg Node.x same
+    norm_num [west,east] at eq
+  obtain ⟨t, eq⟩ := covers west off
+  exact off eq
+
+def chartEvidence : Registration chartArena (type_of% (@stereo_of_ne_east)) where
+  actual := chartRead
+  bridge := Iff.rfl
+  variation := ⟨@stereo_of_ne_east, eastOnly, eastOnlyMissesWest⟩
+  sensitivity := SingleDependentReadout.sensitivity chartArena.Law chartRead eastOnly eastOnlyMissesWest
+  dependence := chartDepends
+
+def chartAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@stereo_of_ne_east) (Realization chartSignature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold.stereo_of_ne_east.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold.chartEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨chartArena⟩
+  objectArena := .source ⟨chartArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source chartArena ⟨chartEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize chartSignature (fun _ _ t => stereo t) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  -- The source-bound producer derives escape_from from the source selection for the circle node reached by a real chart coordinate.
+  -- CompiledSourceContract.validate requires an empty fromObject and an open continuation.
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body","body","arg","body","arg","fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold

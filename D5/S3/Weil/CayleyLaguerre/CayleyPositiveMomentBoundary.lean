@@ -6,7 +6,8 @@
    utility: none
    digest: Sharp positive Cayley error sensitivity on the boundary of the anchored moment domain. -/
 
-import D5.S3.Weil.CayleyLaguerre.CayleyThirdHarmonicSeparator
+import D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold
+import D5.S3.Weil.CayleyLaguerre.CayleyFixedAnchorWeights
 import D5.S3.Weil.Mertens.Cryptids.VonMangoldtCount.Foundation
 
 noncomputable section
@@ -476,5 +477,342 @@ theorem coalesced_positive_budget : coalescedLaw reading := by
     change 30*(-(discrepancy p z q 1 1 1).re) ≤ |(∑ i,p i*normSq (vanish 1 1 (z i)))-gap p z q 1 1|
     rw [(coalesced_equality p z q unit pos mass model).mpr support]
     exact mul_le_mul_of_nonneg_left (projection_le_norm _) (by norm_num)
+
+
+open D5.S3.Weil.CayleyLaguerre.CayleyFixedAnchorWeights
+
+open D5.S3.Geometry.UnitQuaternions.OptimalTwoPhaseGain (Node) in
+open D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold (east stereo_of_ne_east) in
+private theorem stereo_covers (z : ℂ) (unit : z*conj z=1) (hne : z≠1) :
+    ∃ x : ℝ, stereoComplex x=z := by
+  let n : Node := ⟨z.re,z.im,by
+    simpa [Complex.mul_re,pow_two] using congrArg Complex.re unit⟩
+  have off : n ≠ east := fun h => hne (congrArg circleComplex h)
+  obtain ⟨t,ht⟩ := stereo_of_ne_east n off
+  exact ⟨t,congrArg circleComplex ht.symm⟩
+
+open Complex Filter
+open scoped Topology
+
+def normal (x α β γ : ℝ) := γ-2*x*β+x^2*α
+
+/-- An interior normal direction opens both leading principal minors at a two-atom model. -/
+private theorem opens_minors (A x α β γ δ : ℝ) (ha : 0<A) (hm : 0<1-A*(1+x^2)^2)
+    (hL : 0<normal x α β γ) :
+    ∀ᶠ e in 𝓝[>] (0:ℝ), strictCoordinates (A+e*α) (A*x+e*β)
+      (A*x^2+e*γ) (A*x^3+e*δ) := by
+  let L := normal x α β γ
+  let B := β-x*α
+  let C := γ-x^2*α
+  let F := δ-x*γ-x^2*β+x^3*α
+  let G := -α-2*γ-2*x^2*γ+x^4*α
+  let m := 1-A*(1+x^2)^2
+  let a (e : ℝ) := A+e*α
+  let b (e : ℝ) := A*x+e*β
+  let c (e : ℝ) := A*x^2+e*γ
+  let d (e : ℝ) := A*x^3+e*δ
+  let det (e : ℝ) := a e*L-e*B^2
+  let full (e : ℝ) := a e*(L*(m+e*G)-e*F^2)
+    -e*B*(B*(m+e*G)-e*F*C)+e*C*(B*e*F-L*e*C)
+  have id2 (e : ℝ) : a e*c e-(b e)^2=e*det e := by dsimp [a,b,c,det,L,B,normal];ring
+  have id3 (e : ℝ) : (1-a e-2*c e)*(a e*c e-(b e)^2)-
+      (a e*(d e)^2-2*b e*c e*d e+(c e)^3)=e*full e := by
+    dsimp [a,b,c,d,full,L,B,C,F,G,m,normal]
+    ring
+  have atA : 0<a 0 := by simpa [a] using ha
+  have atD : 0<det 0 := by simpa [det,a,L] using mul_pos ha hL
+  have atF : 0<full 0 := by simpa [full,a,m,L] using mul_pos ha (mul_pos hL hm)
+  have ac : Continuous a := by dsimp [a];fun_prop
+  have dc : Continuous det := by dsimp [det,a];fun_prop
+  have fc : Continuous full := by dsimp [full,a];fun_prop
+  have posA := ac.continuousAt.eventually (eventually_gt_nhds atA)
+  have posD := dc.continuousAt.eventually (eventually_gt_nhds atD)
+  have posF := fc.continuousAt.eventually (eventually_gt_nhds atF)
+  filter_upwards [self_mem_nhdsWithin,posA.filter_mono nhdsWithin_le_nhds,
+    posD.filter_mono nhdsWithin_le_nhds,posF.filter_mono nhdsWithin_le_nhds]
+    with e he ea ed ef
+  have ep : 0<e := he
+  exact ⟨ea,(id2 e).trans_gt (mul_pos ep ed),sub_pos.mp ((id3 e).trans_gt (mul_pos ep ef))⟩
+
+def circularFirst (a b c d : ℝ) : ℂ := ⟨1-2*(a+c),2*(b+d)⟩
+def circularSecond (b c d : ℝ) : ℂ := ⟨1-8*c,4*(d-b)⟩
+
+private theorem exact_inward (A x α β γ δ : ℝ) (ha : 0<A) (hm : 0<1-A*(1+x^2)^2)
+    (hL : 0<normal x α β γ) : ∀ᶠ e in 𝓝[>] (0:ℝ),
+    positiveRealization (circularFirst (A+e*α) (A*x+e*β) (A*x^2+e*γ) (A*x^3+e*δ))
+      (circularSecond (A*x+e*β) (A*x^2+e*γ) (A*x^3+e*δ)) := by
+  filter_upwards [opens_minors A x α β γ δ ha hm hL] with e pos
+  let a := A+e*α
+  let b := A*x+e*β
+  let c := A*x^2+e*γ
+  let d := A*x^3+e*δ
+  let z := circularFirst a b c d
+  let w := circularSecond b c d
+  have strict : strictCoordinates ((3-4*z.re+w.re)/8) ((2*z.im-w.im)/8)
+      ((1-w.re)/8) ((2*z.im+w.im)/8) := by
+    change strictCoordinates a b c d at pos
+    convert pos using 1 <;> dsimp [z,w,circularFirst,circularSecond] <;> ring
+  exact (fixed_anchor_moment_sensitivity.2 z w).2 strict
+
+open Complex Finset
+open scoped ComplexConjugate Topology
+
+private def squareLoss (x : ℝ) (z : ℂ) : ℝ := ((z.im-x*(1-z.re))/2)^2
+
+private theorem zeros_loss (x : ℝ) (z : ℂ) (u : z*conj z=1) (none : z≠1)
+    (eq : squareLoss x z=0) : z=stereoComplex x := by
+  obtain ⟨t,rfl⟩ := stereo_covers z u none
+  have l : (stereoComplex t).im-x*(1-(stereoComplex t).re)=0 := by
+    unfold squareLoss at eq
+    nlinarith only [eq]
+  have den : 1+t^2≠0 := by positivity
+  dsimp [stereoComplex,circleComplex,D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold.stereo] at l
+  field_simp [den] at l
+  have e : t=x := by linarith only [l]
+  rw [e]
+
+private theorem point_loss (x : ℝ) (z : ℂ) (u : z*conj z=1) :
+    8*squareLoss x z=(1-(z^2).re)-2*x*(2*z.im-(z^2).im)+x^2*(3-4*z.re+(z^2).re) := by
+  have c := congrArg Complex.re u
+  simp [Complex.mul_re] at c
+  dsimp [squareLoss]
+  simp only [pow_two,Complex.mul_re,Complex.mul_im]
+  linear_combination (1+x^2)*c
+
+private theorem weight_loss (p : Fin 3 → ℝ) (z : Fin 3 → ℂ) (x : ℝ)
+    (u : ∀ i,z i*conj (z i)=1) (m : ∑ i,p i=1) :
+    ∑ i,p i*squareLoss x (z i)=
+      normal x ((3-4*(moment p z 1).re+(moment p z 2).re)/8)
+        ((2*(moment p z 1).im-(moment p z 2).im)/8) ((1-(moment p z 2).re)/8) := by
+  have h (i : Fin 3) := point_loss x (z i) (u i)
+  simp only [moment,Fin.sum_univ_three,pow_one,Complex.add_re,Complex.add_im,Complex.mul_re,
+    Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero,add_zero] at m ⊢
+  unfold normal
+  linear_combination p 0/8*h 0+p 1/8*h 1+p 2/8*h 2+(1+3*x^2)/8*m
+
+private theorem realized_normal_positive (x : ℝ) (a b c d : ℝ)
+    (h : positiveRealization (circularFirst a b c d) (circularSecond b c d)) :
+    0<normal x a b c := by
+  obtain ⟨p,z,z0,inj,unit,pos,mass,h1,h2⟩ := h
+  have nonzero : ∃ i,squareLoss x (z i)≠0 := by
+    by_contra! zero
+    have none (i : Fin 3) (hi : i≠0) : z i≠1 := fun eq => hi (inj (eq.trans z0.symm))
+    have a := zeros_loss x (z 1) (unit _) (none 1 (by decide)) (zero 1)
+    have b := zeros_loss x (z 2) (unit _) (none 2 (by decide)) (zero 2)
+    exact (by decide : (1:Fin 3)≠2) (inj (a.trans b.symm))
+  obtain ⟨i,hit⟩ := nonzero
+  have positive := mul_pos (pos i) (lt_of_le_of_ne (sq_nonneg _) (Ne.symm hit))
+  have bound := single_le_sum (s:=Finset.univ) (f:=fun j => p j*squareLoss x (z j))
+    (fun j _ => mul_nonneg (pos j).le (sq_nonneg _)) (mem_univ i)
+  have w := weight_loss p z x unit mass
+  rw [h1,h2] at w
+  have eq : (∑ i,p i*squareLoss x (z i))=normal x a b c := by
+    convert w using 1
+    dsimp [circularFirst,circularSecond,normal]
+    ring
+  exact (lt_of_lt_of_le positive bound).trans_eq eq
+
+private theorem two_support_direction_iff (A x α β γ δ : ℝ) (ha : 0<A)
+    (hm : 0<1-A*(1+x^2)^2) :
+    (∃ e : ℝ, 0<e ∧ positiveRealization
+      (circularFirst (A+e*α) (A*x+e*β) (A*x^2+e*γ) (A*x^3+e*δ))
+      (circularSecond (A*x+e*β) (A*x^2+e*γ) (A*x^3+e*δ))) ↔ 0<normal x α β γ := by
+  constructor
+  · rintro ⟨e,he,h⟩
+    have n := realized_normal_positive x _ _ _ _ h
+    have eq : normal x (A+e*α) (A*x+e*β) (A*x^2+e*γ)=e*normal x α β γ := by unfold normal;ring
+    rw [eq] at n
+    exact pos_of_mul_pos_right n he.le
+  · intro h
+    have ev : ∀ᶠ e in 𝓝[>] (0:ℝ), 0<e := self_mem_nhdsWithin
+    exact (Filter.Eventually.and ev (exact_inward A x α β γ δ ha hm h)).exists
+
+open Complex Finset Filter
+open scoped ComplexConjugate Topology
+
+def dirOne (α β γ δ : ℝ) : ℂ := ⟨-2*(α+γ),2*(β+δ)⟩
+def dirTwo (β γ δ : ℝ) : ℂ := ⟨-8*γ,4*(δ-β)⟩
+def directionalEstimate (C D : ℂ) (r s : ℝ) (l k : ℂ) :=
+  |2*(C*l+D*k).re| ≤ r*‖l‖+s*‖k‖
+
+private theorem scaled (C D l k : ℂ) (r s e : ℝ) (he : 0<e) :
+    directionalEstimate C D r s ((e:ℂ)*l) ((e:ℂ)*k) ↔ directionalEstimate C D r s l k := by
+  have swap : C*((e:ℂ)*l)+D*((e:ℂ)*k)=(e:ℂ)*(C*l+D*k) := by ring
+  unfold directionalEstimate
+  rw [swap,norm_mul,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos he]
+  simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+  rw [show 2*(e*(C*l+D*k).re)=e*(2*(C*l+D*k).re) by ring,abs_mul,abs_of_pos he,
+    show r*(e*‖l‖)+s*(e*‖k‖)=e*(r*‖l‖+s*‖k‖) by ring]
+  exact mul_le_mul_iff_right₀ he
+
+private theorem in_cone (q : Fin 3 → ℝ) (u v : ℂ) (R S A x α β γ δ : ℝ)
+    (U : u*conj u=1) (V : v*conj v=1) (mass : ∑ i,q i=1)
+    (m1 : moment q (anchor u v) 1=circularFirst A (A*x) (A*x^2) (A*x^3))
+    (m2 : moment q (anchor u v) 2=circularSecond (A*x) (A*x^2) (A*x^3))
+    (ha : 0<A) (hm : 0<1-A*(1+x^2)^2) (hL : 0<normal x α β γ)
+    (law : fixedPositiveLaw reading q u v R S) :
+    directionalEstimate (lowerOne u v) (lowerTwo u v) R S (dirOne α β γ δ) (dirTwo β γ δ) := by
+  obtain ⟨e,he,p,z,h0,inj,unit,pos,ms,one,two⟩ :=
+    (two_support_direction_iff A x α β γ δ ha hm).mpr hL
+  have first : discrepancy p z q u v 1=e*dirOne α β γ δ := by
+    rw [discrepancy,m1,one]
+    apply Complex.ext <;> simp [dirOne,circularFirst,Complex.mul_re,Complex.mul_im] <;> ring
+  have second : discrepancy p z q u v 2=e*dirTwo β γ δ := by
+    rw [discrepancy,m2,two]
+    apply Complex.ext <;> simp [dirTwo,circularSecond,Complex.mul_re,Complex.mul_im] <;> ring
+  have bd := law p z h0 inj unit pos ms
+  change |_-gap p z q u v|≤_ at bd
+  rw [correction p z q u v unit U V ms mass,first,second] at bd
+  exact (scaled _ _ _ _ _ _ _ he).mp bd
+
+private theorem extend_cone (x : ℝ) (C D : ℂ) (R S : ℝ)
+    (valid : ∀ α β γ δ, 0<normal x α β γ →
+      directionalEstimate C D R S (dirOne α β γ δ) (dirTwo β γ δ)) (α β γ δ : ℝ) :
+    directionalEstimate C D R S (dirOne α β γ δ) (dirTwo β γ δ) := by
+  rcases lt_trichotomy (normal x α β γ) 0 with neg|zero|pos
+  · have h := valid (-α) (-β) (-γ) (-δ) (by dsimp [normal] at neg ⊢; linarith)
+    have one : dirOne (-α) (-β) (-γ) (-δ) = -dirOne α β γ δ := by
+      apply Complex.ext <;> simp [dirOne] <;> ring
+    have two : dirTwo (-β) (-γ) (-δ) = -dirTwo β γ δ := by
+      apply Complex.ext <;> simp [dirTwo]
+      ring
+    rw [one,two] at h
+    unfold directionalEstimate at h ⊢
+    simpa only [mul_neg,←neg_add,Complex.neg_re,abs_neg,norm_neg] using h
+  · have bound : ∀ᶠ t in 𝓝[>] (0:ℝ), directionalEstimate C D R S
+        (dirOne α β (γ+t) δ) (dirTwo β (γ+t) δ) := by
+      filter_upwards [self_mem_nhdsWithin] with t ht
+      have hp : 0<t := ht
+      apply valid
+      dsimp [normal] at zero ⊢
+      linarith
+    have l : Continuous (fun t : ℝ => |2*(C*dirOne α β (γ+t) δ+D*dirTwo β (γ+t) δ).re|) := by
+      dsimp [dirOne,dirTwo];fun_prop
+    have r : Continuous (fun t : ℝ => R*‖dirOne α β (γ+t) δ‖+S*‖dirTwo β (γ+t) δ‖) := by
+      have oa (t : ℝ) : dirOne α β (γ+t) δ=((-2*(α+(γ+t)):ℝ):ℂ)+(2*(β+δ):ℝ)*I := by
+        apply Complex.ext <;> simp [dirOne]
+      have ob (t : ℝ) : dirTwo β (γ+t) δ=((-8*(γ+t):ℝ):ℂ)+(4*(δ-β):ℝ)*I := by
+        apply Complex.ext <;> simp [dirTwo]
+      simp only [oa,ob]
+      fun_prop
+    have b := le_of_tendsto_of_tendsto l.continuousWithinAt.tendsto r.continuousWithinAt.tendsto bound
+    simpa [directionalEstimate] using b
+  · exact valid α β γ δ pos
+
+private theorem two_support_budget (q : Fin 3 → ℝ) (u v : ℂ) (R S A x : ℝ)
+    (U : u*conj u=1) (V : v*conj v=1) (mass : ∑ i,q i=1)
+    (m1 : moment q (anchor u v) 1=circularFirst A (A*x) (A*x^2) (A*x^3))
+    (m2 : moment q (anchor u v) 2=circularSecond (A*x) (A*x^2) (A*x^3))
+    (ha : 0<A) (hm : 0<1-A*(1+x^2)^2) :
+    fixedPositiveLaw reading q u v R S ↔ 2*‖lowerOne u v‖≤R ∧ 2*‖lowerTwo u v‖≤S := by
+  constructor
+  · intro law
+    have all (l k : ℂ) : directionalEstimate (lowerOne u v) (lowerTwo u v) R S l k := by
+      let α := (-4*l.re+k.re)/8
+      let β := (2*l.im-k.im)/8
+      let γ := -k.re/8
+      let δ := (2*l.im+k.im)/8
+      have first : dirOne α β γ δ=l := by apply Complex.ext <;> dsimp [dirOne,α,β,γ,δ] <;> ring
+      have second : dirTwo β γ δ=k := by apply Complex.ext <;> dsimp [dirTwo,β,γ,δ] <;> ring
+      rw [←first,←second]
+      exact extend_cone x _ _ R S
+        (fun a b c d h => in_cone q u v R S A x a b c d U V mass m1 m2 ha hm h law) α β γ δ
+    have a := all (aligning (lowerOne u v)) 0
+    have b := all 0 (aligning (lowerTwo u v))
+    simp only [directionalEstimate,mul_zero,add_zero,zero_add,(alignment _).property.1,(alignment _).property.2,
+      norm_zero,mul_one] at a b
+    exact ⟨(le_abs_self _).trans a,(le_abs_self _).trans b⟩
+  · intro h p z _ _ unit _ ms
+    exact ((fixed_anchor_moment_sensitivity.1 q u v mass U V).1 R S).mpr h p z unit ms
+
+open Complex Finset
+open scoped ComplexConjugate
+
+private theorem two_moments (P x : ℝ) (hP : 0<P) (hlt : P<1) :
+    let A := P/(1+x^2)^2
+    let w := stereoComplex x
+    0<A ∧ 0<1-A*(1+x^2)^2 ∧
+    (1-(P:ℂ))+(P:ℂ)*w = circularFirst A (A*x) (A*x^2) (A*x^3) ∧
+    (1-(P:ℂ))+(P:ℂ)*w^2 = circularSecond (A*x) (A*x^2) (A*x^3) := by
+  let A := P/(1+x^2)^2
+  have h : (1+x^2)^2≠0 := by positivity
+  have H : 1+x^2≠0 := by positivity
+  have m : A*(1+x^2)^2=P := div_mul_cancel₀ _ h
+  refine ⟨div_pos hP (by positivity),?_,?_,?_⟩
+  · change 0<1-A*(1+x^2)^2
+    rwa [m,sub_pos]
+  · apply Complex.ext <;> simp [circularFirst,stereoComplex,circleComplex,
+      D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold.stereo,Complex.mul_re,Complex.mul_im] <;> field_simp [H]
+    ring
+  · apply Complex.ext <;> simp [circularSecond,stereoComplex,circleComplex,
+      D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold.stereo,pow_two,Complex.mul_re,Complex.mul_im] <;> field_simp <;> ring
+
+/-- The signed thresholds persist for a positive mass strictly divided between the east
+point and one other unit point, with the two model moments specified physically. -/
+private theorem two_atom_optimum (q : Fin 3 → ℝ) (u v w : ℂ) (R S P : ℝ) (U : u*conj u=1)
+    (V : v*conj v=1) (W : w*conj w=1) (wn : w≠1) (mass : ∑ i,q i=1) (hp : 0<P) (hlt : P<1)
+    (first : moment q (anchor u v) 1=(1-(P:ℂ))+(P:ℂ)*w)
+    (second : moment q (anchor u v) 2=(1-(P:ℂ))+(P:ℂ)*w^2) :
+    fixedPositiveLaw reading q u v R S ↔ 2*‖lowerOne u v‖≤R ∧ 2*‖lowerTwo u v‖≤S := by
+  obtain ⟨x,rfl⟩ := stereo_covers w W wn
+  obtain ⟨a,m,h,k⟩ := two_moments P x hp hlt
+  exact two_support_budget q u v R S _ x U V mass (first.trans h) (second.trans k) a m
+
+/-- Every strictly positive model with at least two distinct locations has both signed
+thresholds already on the class of positive, distinct, east-anchored source triples. -/
+private theorem positive_model_iff (q : Fin 3 → ℝ) (u v : ℂ) (R S : ℝ) (U : u*conj u=1)
+    (V : v*conj v=1) (mass : ∑ i,q i=1) (pos : ∀ i,0<q i) (distinct : u≠1 ∨ v≠1) :
+    fixedPositiveLaw reading q u v R S ↔ 2*‖lowerOne u v‖≤R ∧ 2*‖lowerTwo u v‖≤S := by
+  have total : q 0+q 1+q 2=1 := by simpa [Fin.sum_univ_three] using mass
+  have cast : (q 0:ℂ)+(q 1:ℂ)+(q 2:ℂ)=1 := by exact_mod_cast total
+  have weights (i : Fin 3) := pos i
+  by_cases un : u=1
+  · subst u
+    apply two_atom_optimum q 1 v v R S (q 2) U V V (distinct.resolve_left (by simp)) mass (pos _)
+    · linarith only [total,weights 0,weights 1]
+    · simp [moment,anchor,Fin.sum_univ_three]
+      linear_combination cast
+    · simp [moment,anchor,Fin.sum_univ_three]
+      linear_combination cast
+  by_cases vn : v=1
+  · subst v
+    apply two_atom_optimum q u 1 u R S (q 1) U V U un mass (pos _)
+    · linarith only [total,weights 0,weights 2]
+    · simp [moment,anchor,Fin.sum_univ_three]
+      linear_combination cast
+    · simp [moment,anchor,Fin.sum_univ_three]
+      linear_combination cast
+  by_cases uv : u=v
+  · subst v
+    apply two_atom_optimum q u u u R S (q 1+q 2) U U U un mass (add_pos (pos _) (pos _))
+    · linarith only [total,weights 0]
+    · simp [moment,anchor,Fin.sum_univ_three]
+      linear_combination cast
+    · simp [moment,anchor,Fin.sum_univ_three]
+      linear_combination cast
+  exact ((fixed_anchor_moment_sensitivity.1 q u v mass U V).2.2.1 un vn uv pos).1 R S
+
+/-- The open normal half-space is the exact cone of realizable perturbations into
+positive distinct anchored designs, and every noncollapsed positive model retains both
+calibrated sensitivity thresholds. -/
+def twoSupportLaw (read : Observation → ℂ) : Prop :=
+  (∀ A x α β γ δ : ℝ, 0<A → 0<1-A*(1+x^2)^2 →
+    ((∃ e : ℝ, 0<e ∧ positiveRealization
+      (circularFirst (A+e*α) (A*x+e*β) (A*x^2+e*γ) (A*x^3+e*δ))
+      (circularSecond (A*x+e*β) (A*x^2+e*γ) (A*x^3+e*δ))) ↔ 0<normal x α β γ) ∧
+    (0<normal x α β γ → ∀ᶠ e in 𝓝[>] (0:ℝ), positiveRealization
+      (circularFirst (A+e*α) (A*x+e*β) (A*x^2+e*γ) (A*x^3+e*δ))
+      (circularSecond (A*x+e*β) (A*x^2+e*γ) (A*x^3+e*δ)))) ∧
+  ∀ (q : Fin 3 → ℝ) (u v : ℂ), u*conj u=1 → v*conj v=1 → (∑ i,q i)=1 →
+    (∀ i,0<q i) → (u≠1 ∨ v≠1) → ∀ R S : ℝ, fixedPositiveLaw read q u v R S ↔
+      2*‖lowerOne u v‖≤R ∧ 2*‖lowerTwo u v‖≤S
+
+/-- A positive two-support model admits exactly the strictly inward moment directions.
+After taking absolute errors and limits the fixed coefficients are sharp whenever the
+positive model has at least two distinct unit positions. -/
+theorem two_support_sensitivity : twoSupportLaw reading :=
+  ⟨fun A x a b c d hp hm => ⟨two_support_direction_iff A x a b c d hp hm,
+    exact_inward A x a b c d hp hm⟩,
+    fun q u v U V mass pos distinct R S => positive_model_iff q u v R S U V mass pos distinct⟩
 
 end D5.S3.Weil.CayleyLaguerre.CayleyPositiveMomentBoundary

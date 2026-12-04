@@ -11,6 +11,15 @@ internal sealed class ScalarLatitudeThresholdDocument : IScribeDocumentDefinitio
         H("Four scalar observations and their two geometric exceptions"),
         Blocks(
             Paragraph(Text("Three distinct unknown points on the circle have positive weights of total mass one. Each point determines the spatial unit direction (k,Re z,Im z)/√(1+k²). A scalar channel measures the mean value of one real symmetric quadratic on these directions at two common phases and subtracts the first reading from the second. Let g be their relative unit phase. A regular design has three equal weights and all three pairwise dot products of the planar unit-circle nodes equal to −1/2.")),
+            Describe.Lean(DescribeId.Create("stereo-of-ne-east"),
+                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ScalarLatitudeThreshold.stereo_of_ne_east"),
+                H("Stereographic coverage away from the east point"),
+                StatementSource.FromAuthor(Disp(Seq(F.Id("z"), Sp, Neq, Sp, F.Id("east"), Sp,
+                    Implies, Sp, Exists, Sp, F.Id("t"), Comma, Sp, F.Id("z"), Sp, Eq, Sp,
+                    F.Id("stereo"), Open, F.Id("t"), Close))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("For a node (a,b) on the unit circle away from (1,0), the real coordinate t=b/(1−a) recovers the node as ((t²−1)/(1+t²),2t/(1+t²)). This gives a common coordinate for the non-east nodes in anchored moment designs."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("scalar-latitude-threshold"),
                 DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/ScalarLatitudeThreshold.scalar_latitude_threshold"),
                 H("The exact channel count for detecting the regular design"),
