@@ -29,7 +29,7 @@ internal sealed class DigitDeletionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("common-prefix-length-remove-nth"), DeclarationHandle.Create(Module + ".commonPrefixLength_removeNth"),
                 H("Commonprefixlength removenth"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The first disagreement after deleting one digit is obtained from the reduced prefix length and the agreement or disagreement at the deleted digit."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("The original common-prefix length is recovered from the reduced words and the two deleted digits. If the reduced prefix length is less than the deleted index or the deleted digits agree, restore the reduced depth (leaving it unchanged below the index and adding one otherwise). In the remaining case the original prefix length is the deleted index."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("adj-delete-digit-iff"), DeclarationHandle.Create(Module + ".adj_deleteDigit_iff"),
                 H("Adj deletedigit iff"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),

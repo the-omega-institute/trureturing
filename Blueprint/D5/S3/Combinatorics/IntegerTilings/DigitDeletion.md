@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Combinatorics/IntegerTilings/DigitDeletion.commonPrefixLe
 
 *Commentary.*
 
-The first disagreement after deleting one digit is obtained from the reduced prefix length and the agreement or disagreement at the deleted digit.
+The original common-prefix length is recovered from the reduced words and the two deleted digits. If the reduced prefix length is less than the deleted index or the deleted digits agree, restore the reduced depth (leaving it unchanged below the index and adding one otherwise). In the remaining case the original prefix length is the deleted index.
 
 **Theorem 1.6 (Adj deletedigit iff).**
 
