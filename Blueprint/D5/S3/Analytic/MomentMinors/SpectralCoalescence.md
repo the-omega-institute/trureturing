@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The three-point determinant has the centered spectral curvature as its quadratic limit.
+The three-point determinant has a quadratic limit uniformly over the lag, with the variance and a mean-corrected derivative as its two inputs.
 
 **Definition 1.1 (The three-point determinant).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Analytic/MomentMinors/SpectralCoalescence.threePointDeter
 
 At the probes zero, t minus h/2 and t plus h/2, take the determinant of the matrix whose i,j entry is the characteristic function at probe j minus probe i.
 
-**Theorem 1.2 (The two-sided limit under a finite second moment).**
+**Theorem 1.2 (The two-sided uniform limit under a finite second moment).**
 
 Lean statement: `D5/S3/Analytic/MomentMinors/SpectralCoalescence.tendsto_threePointDeterminant`
 
@@ -26,11 +26,11 @@ Lean statement: `D5/S3/Analytic/MomentMinors/SpectralCoalescence.tendsto_threePo
 
 *Commentary.*
 
-Let a real probability law have mean zero and a finite second absolute moment. At every fixed real t, divide the three-point determinant by the square of the nonzero real separation h and let h tend to zero. The complex limit is the centered coalescence curvature of the same law.
+Fix a real probability law with finite second absolute moment. Divide the three-point determinant by the square of the nonzero separation h and let h tend to zero from either side. The convergence is uniform over all real lags t. The limit is the variance times one minus the power at t, minus the squared modulus of the characteristic-function derivative at t corrected by subtracting i times the mean times the characteristic function at t.
 
 Write a, b and c for characteristic-function values at t minus h/2, t plus h/2 and h. Subtracting the squared modulus of b minus a times c from the product of the two power defects at a and c gives the determinant. Conjugate symmetry supplies the corresponding entries below the diagonal.
 
-The second-order Taylor expansion at zero gives the second moment as the limit of the power defect at c divided by h squared. The first derivative of b minus a times c at h zero is the characteristic-function derivative at t. Its value at h zero is zero, so its difference quotient gives the second term in the curvature. These two limits apply to the same separation and law, including zero variance.
+The second-order Taylor expansion at zero gives the variance as the limit of the power defect at c divided by h squared. For the mixed term, subtract the product of a and the quotient of c minus one by h from the symmetric difference quotient between a and b. The integral formulas bound the first and second derivatives on the entire real line. The symmetric quotient and the shifted value a therefore converge uniformly in t. At zero mean the variance and the corrected derivative give the centered coalescence curvature.
 
 For the Fourier convention with argument 2 pi times the lag, the curvature is evaluated at 2 pi times the lag and multiplied by the square of 2 pi. The determinant is defined for every real probability law. In the scalar determinantal occupation model of intensity one, an occupation density between zero and one gives this matrix the interpretation of a three-point correlation. The result supplies the raw curvature input to spectral moment recovery.
 
