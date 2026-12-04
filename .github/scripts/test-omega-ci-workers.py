@@ -224,7 +224,7 @@ class WorkerTests(unittest.TestCase):
     def test_product_and_checkpoint_changes_select_the_required_unit(self):
         contract, _ = load(ROOT)
         paths = {
-            ".github/scripts/omega-current-products.py": True,
+            "Meta/omega-product-restore/mise.toml": True,
             ".github/actions/lean-compile-checkpoint/action.yml": True,
             ".github/actions/lean-compile-checkpoint/run.mjs": True,
             ".github/scripts/test-omega-current-products.py": False,
