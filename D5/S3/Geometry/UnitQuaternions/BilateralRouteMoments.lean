@@ -26,7 +26,7 @@ def observed (d : ℍ[ℝ]) (l r : Address) (i : Fin 4) : ℝ :=
 def gateMean (f : Address → Address → ℝ) : ℝ :=
   avg (fun r => avg (fun l => f l r))
 
-private theorem unit_normSq (r : Address) : Quaternion.normSq (unit r) = 1 := by
+theorem unit_normSq (r : Address) : Quaternion.normSq (unit r) = 1 := by
   obtain ⟨i,j,k⟩ := r
   cases i <;> cases j <;> cases k <;> norm_num [unit, sign, Quaternion.normSq_def']
 
