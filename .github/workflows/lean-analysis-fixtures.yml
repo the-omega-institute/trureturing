@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - full-catalog-retirement-gate
+          - retirement-gate-pinned-toolchain
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'full-catalog-retirement-gate' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'retirement-gate-pinned-toolchain' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,11 +239,11 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  full-catalog-retirement-gate:
+  retirement-gate-pinned-toolchain:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'full-catalog-retirement-gate' &&
-      github.ref == 'refs/heads/integration-ci-full-catalog-retirement-gate-70d84fe7a5-tests'
+      inputs.suite == 'retirement-gate-pinned-toolchain' &&
+      github.ref == 'refs/heads/integration-ci-retirement-gate-pinned-toolchain-70d84fe7a5-tests'
     permissions:
       contents: read
       actions: read
@@ -269,10 +269,10 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/full-catalog-retirement-gate
+          sparse-checkout: .github/fixtures/retirement-gate-pinned-toolchain
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
-        run: cp controller/.github/fixtures/full-catalog-retirement-gate/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+        run: cp controller/.github/fixtures/retirement-gate-pinned-toolchain/replay.py "$RUNNER_TEMP/test-scope-replay.py"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
@@ -294,13 +294,13 @@ jobs:
         with:
           global-json-file: global.json
           cache: false
-      - name: Run the actual Make test and gate on the complete retirement diff
+      - name: Provision the registered Lean toolchain and rerun the same gate
         run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
       - name: Upload the full replay receipt
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: full-catalog-retirement-gate
+          name: retirement-gate-pinned-toolchain
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/
