@@ -12,7 +12,7 @@ open _root_.D5.S3.Analytic.MomentMinors.MultibandProbePositivity
 open _root_.D5.S3.Analytic.MomentMinors.ThreeBandProbePositivity (normalization)
 open _root_.Reg.D5.S3.Analytic.MomentMinors.ThreeBandProbePositivity
   (box box_memLp box_normalization box_support)
-open MeasureTheory Matrix
+open MeasureTheory
 open scoped ComplexConjugate ComplexOrder
 
 noncomputable section
@@ -29,11 +29,11 @@ private def rejected : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law reading := ∀ {n : ℕ} (hn : 0 < n) {u : ℝ → ℂ} (hu : MemLp u 2 volume)
-    (hU : 0 < normalization u) {L w b : ℝ} (hL : 0 < L) (hw : w < L)
-    (hsupp : ∀ᵐ x : ℝ, x ∉ Set.Icc b (b + w) → u x = 0)
-    (q : ℕ) (a : ℤ → ℂ) (ha : ∀ j, (q : ℤ) < |j| → a j = 0)
-    (hconj : ∀ j, a (-j) = conj (a j)),
+  Law reading := ∀ {n : ℕ} (hn : 0 < n) {u : ℝ → ℂ} (_hu : MemLp u 2 volume)
+    (_hU : 0 < normalization u) {L w b : ℝ} (_hL : 0 < L) (_hw : w < L)
+    (_hsupp : ∀ᵐ x : ℝ, x ∉ Set.Icc b (b + w) → u x = 0)
+    (q : ℕ) (a : ℤ → ℂ) (_ha : ∀ j, (q : ℤ) < |j| → a j = 0)
+    (_hconj : ∀ j, a (-j) = conj (a j)),
     (∀ t : Fin n → ℝ, (reading.readout () n u L q a t).PosSemidef) ↔
       (∀ p : Fin n → ℤ, p ⟨0, hn⟩ = 0 → StrictMono p →
         (∀ i j : Fin n, j.val = i.val + 1 → p j - p i ≤ (q : ℤ) + 1) →
@@ -46,7 +46,8 @@ private theorem negativeCenter_support (j : ℤ) (hj : (0 : ℤ) < |j|) :
   rw [abs_pos] at hj
   simp [negativeCenter, hj]
 
-private theorem negativeCenter_symmetry (j : ℤ) : negativeCenter (-j) = conj (negativeCenter j) := by
+private theorem negativeCenter_symmetry (j : ℤ) :
+    negativeCenter (-j) = conj (negativeCenter j) := by
   by_cases h : j = 0 <;> simp [negativeCenter, h]
 
 private theorem no_positive_sections (reading : Realization signature) (h : arena.Law reading) :
@@ -72,8 +73,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro i
   refine ⟨1, fun _ => 0, box, ?_⟩
   intro h
-  apply no_positive_sections actual (fun hn hu hU hL hw hsupp q a ha hconj =>
-    all_probes_posSemidef_iff_bounded_patterns hn hu hU hL hw hsupp q a ha hconj)
+  apply no_positive_sections actual @all_probes_posSemidef_iff_bounded_patterns
   intro t
   have he := congrFun (congrFun (congrFun (congrFun h 2) 0) negativeCenter) t
   change gram (fun _ => 0) 2 0 negativeCenter t = gram box 2 0 negativeCenter t at he
@@ -82,7 +82,8 @@ private theorem dependence : ObservationalDependence signature actual := by
   have hzero : gram (fun _ => 0) 2 0 negativeCenter t = 0 := by
     ext i j
     simp [gram, kernel, normalization]
-  exact hzero ▸ Matrix.PosSemidef.zero
+  rw [hzero]
+  exact Matrix.PosSemidef.zero
 
 def source : Registration arena (type_of% @all_probes_posSemidef_iff_bounded_patterns) where
   actual := actual
@@ -118,7 +119,7 @@ def registration :
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "body",
-        "arg", "fn", "fn", "fn", "fn"]
+        "arg", "fn", "fn", "fn", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
