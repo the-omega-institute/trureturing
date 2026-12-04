@@ -181,7 +181,7 @@ Proposition 5.1 supplies attainment throughout the published range at residues $
 
 ### Prior cases at residue distances twenty through twenty-two
 
-Proposition 5.1 attains the values on the published restriction. Lemma 4.4 and complementation give the all-pairs cases at $t=q$ and $t=3^n-q$, and at $t=81-q$ and $t=3^n-81+q$ when $s=81$. For $(n,s)=(5,28)$ and $t=101,102,103$, the attained maxima are $2668,2709,2752$, compared to the upper bounds $2801,2829,2857$ of Theorem 5.3. The screened sources yield no matching published upper bound for these middle sizes. Forward citation coverage remains incomplete. [Issue #39358](https://github.com/the-omega-institute/trureturing/issues/39358) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Theorem 5.3](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem3)
+Proposition 5.1 attains the values on the published restriction. Lemma 4.4 and complementation give the exact maxima at $t=q$ and $t=3^n-q$, and at $t=81-q$ and $t=3^n-81+q$ when $s=81$. For $(n,s)=(5,28)$ and $t=101,102,103$, the attained maxima are $2668,2709,2752$, compared to the upper bounds $2801,2829,2857$ of Theorem 5.3. The screened sources yield no matching published upper bound for these middle sizes. Forward citation coverage remains incomplete. [Issue #39358](https://github.com/the-omega-institute/trureturing/issues/39358) · [Lemma 4.4](https://arxiv.org/html/2611.37848v1#S4.Thmtheorem4) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1) · [Theorem 5.3](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem3)
 
 ## Route
 
