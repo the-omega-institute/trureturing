@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - cumulative-five-retirements-files-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'cumulative-five-retirements-files-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,79 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  cumulative-five-retirements-files-fixed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'cumulative-five-retirements-files-fixed' &&
+      github.ref == 'refs/heads/integration-ci-cumulative-five-retirements-files-fixed-bffba6d141-paired-diagnostics-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      FILEMAP_REPLAY: '{"base": "900bc35d734f40aa8a0834b8ae7967dc5403f0c3", "head": "bffba6d14180092da0a767a6a79edeea74bef205", "rollback": "a60d891e60bf9a8b07da023de1d794f98ec3a650", "states": {"original": "900bc35d734f40aa8a0834b8ae7967dc5403f0c3", "candidate": "bffba6d14180092da0a767a6a79edeea74bef205", "cold_original": "d56353e1b95f69e6d3a5ea4d21f60c54f0e607bf", "cold_candidate": "99edb753eba2d6777b39e3ea1535c50d769ec230", "archive_only": "3f8b261041db2bc1f37767ea165d17662388c0c6", "rollback": "a60d891e60bf9a8b07da023de1d794f98ec3a650"}, "files": ["Meta/FILEMAP.toml", "Meta/tools-release.json"], "names": ["tools/scripts/workflow/ci_required.py", "tools/scripts/workflow/test_ci_required.py", "tools/scripts/workflow/ci-entry-test.sh", "tools/scripts/workflow/test_ci_checks.py", "tools/scripts/workflow/test_ci_compute.py", "tools/scripts/workflow/test_ci_contract.py", "tools/scripts/workflow/test_ci_detect.py", "tools/consumer/tests/*.py", "tools/scripts/worktree/test_lean_cache_generation.py", "tools/scripts/worktree/test_lean_generation_plan.py", "tools/scripts/worktree/test_lean_generation_seed.py"], "members": ["tools/scripts/workflow/ci_required.py", "tools/scripts/workflow/test_ci_required.py", "tools/scripts/workflow/ci-entry-test.sh", "tools/scripts/workflow/test_ci_checks.py", "tools/scripts/workflow/test_ci_compute.py", "tools/scripts/workflow/test_ci_contract.py", "tools/scripts/workflow/test_ci_detect.py", "tools/consumer/tests/test_bootstrap.py", "tools/consumer/tests/test_pin.py", "tools/consumer/tests/test_source_pr.py", "tools/scripts/worktree/test_lean_cache_generation.py", "tools/scripts/worktree/test_lean_generation_plan.py", "tools/scripts/worktree/test_lean_generation_seed.py"], "old_pin": {"version": "v0.1.1-pr.171.314.g82a08a4902c1", "sha256": "5538fad57f758d44ffe56a0b5501c35b98c74a52ce213a5bb053fd79bb8635e3", "source_sha": "82a08a4902c138dc655c0108cff3f356009c8b39", "previous_pin": "ab1c6fd55ab70140e8999307fcc972acf32933e3"}, "new_pin": {"version": "v0.1.1-pr.192.321.gf7e3e5b241cb", "sha256": "8ef0eebb6317632b66916b57e235d931a1f7a6b115e1bcc6c5aa286a5de648a8", "source_sha": "f7e3e5b241cba26985ebd2d3154a7177cc0b76a7", "previous_pin": "ad44a21fe0b5d0b9c899873828097d1b72519aca"}, "stages": [{"pr": 184, "ref": "575826d3b23d550d560ace9dd8a9f92dcfabac3b", "version": "v0.1.1-pr.184.317.g9ffed006c613", "removed": ["tools/scripts/workflow/ci_required.py", "tools/scripts/workflow/test_ci_required.py"], "patterns": ["tools/scripts/workflow/ci_required.py", "tools/scripts/workflow/test_ci_required.py"], "changed": ["tools/scripts/workflow/test_ci_contract.py"], "remaining": 1465}, {"pr": 189, "ref": "ec5f50be1c4319b5739c28cc367c1eeaf8454802", "version": "v0.1.1-pr.189.318.g863f29a4ec14", "removed": ["tools/scripts/workflow/ci-entry-test.sh"], "patterns": ["tools/scripts/workflow/ci-entry-test.sh"], "changed": [], "remaining": 1464}, {"pr": 190, "ref": "22d61835d00f4354700eb6b82f469ebdbed21ea6", "version": "v0.1.1-pr.190.319.g768e0e0336ed", "removed": ["tools/scripts/workflow/test_ci_checks.py", "tools/scripts/workflow/test_ci_compute.py", "tools/scripts/workflow/test_ci_contract.py", "tools/scripts/workflow/test_ci_detect.py"], "patterns": ["tools/scripts/workflow/test_ci_checks.py", "tools/scripts/workflow/test_ci_compute.py", "tools/scripts/workflow/test_ci_contract.py", "tools/scripts/workflow/test_ci_detect.py"], "changed": [], "remaining": 1460}, {"pr": 191, "ref": "23c5d2a51dff1e006a3a02d71ba503f2e5d22b0b", "version": "v0.1.1-pr.191.320.gadbef9024c37", "removed": ["tools/consumer/tests/test_bootstrap.py", "tools/consumer/tests/test_pin.py", "tools/consumer/tests/test_source_pr.py"], "patterns": ["tools/consumer/tests/*.py"], "changed": [], "remaining": 1457}, {"pr": 192, "ref": "bffba6d14180092da0a767a6a79edeea74bef205", "version": "v0.1.1-pr.192.321.gf7e3e5b241cb", "removed": ["tools/scripts/worktree/test_lean_cache_generation.py", "tools/scripts/worktree/test_lean_generation_plan.py", "tools/scripts/worktree/test_lean_generation_seed.py"], "patterns": ["tools/scripts/worktree/test_lean_cache_generation.py", "tools/scripts/worktree/test_lean_generation_plan.py", "tools/scripts/worktree/test_lean_generation_seed.py"], "changed": [], "remaining": 1454}]}'
+      FILEMAP_STATES: '{"original": "900bc35d734f40aa8a0834b8ae7967dc5403f0c3", "candidate": "bffba6d14180092da0a767a6a79edeea74bef205", "cold_original": "d56353e1b95f69e6d3a5ea4d21f60c54f0e607bf", "cold_candidate": "99edb753eba2d6777b39e3ea1535c50d769ec230", "archive_only": "3f8b261041db2bc1f37767ea165d17662388c0c6", "rollback": "a60d891e60bf9a8b07da023de1d794f98ec3a650"}'
+      TEST_HOST_BASE: '900bc35d734f40aa8a0834b8ae7967dc5403f0c3'
+      TEST_HOST_CANDIDATE: 'bffba6d14180092da0a767a6a79edeea74bef205'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/cumulative-five-retirements-files-fixed
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/cumulative-five-retirements-files-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 'bffba6d14180092da0a767a6a79edeea74bef205'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Fetch the complete and aggregate-free host and rollback snapshots
+        run: |
+          for rev in $(jq -r '.[]' <<< "$FILEMAP_STATES"); do
+            git fetch --no-tags --no-write-fetch-head origin "$rev"
+          done
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the public FILEMAP Make and registered CI unit on the paired archives
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: cumulative-five-retirements-files-fixed
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
