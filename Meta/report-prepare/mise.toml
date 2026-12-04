@@ -1,0 +1,16 @@
+# Source b8eb230026d50ac507966b04c8b126f28c335bc0
+[tools."http:trureturing-report-prepare"]
+version = "0.1.0-alpha.1.pr.87"
+bin = "trureturing-report-prepare"
+
+[tools."http:trureturing-report-prepare".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-prepare-v0.1.0-alpha.1.pr.87/trureturing-report-prepare-linux-aarch64"
+checksum = "sha256:19b7d4d162fe735eeb94b428eea5de6a0f7d1bfb4694a734e9d0aaac7520afaa"
+
+[tools."http:trureturing-report-prepare".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-prepare-v0.1.0-alpha.1.pr.87/trureturing-report-prepare-linux-x86_64"
+checksum = "sha256:e2326f4a6ee30acf8a3611f0df968e6656cddd802454e2b42c8e4468b7fee899"
+
+[tools."http:trureturing-report-prepare".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-prepare-v0.1.0-alpha.1.pr.87/trureturing-report-prepare-macos-aarch64"
+checksum = "sha256:2131f1616a5043c1a764ac14141bb51baad99c1723ea97ad25dc0630a261bcbe"
