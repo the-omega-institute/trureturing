@@ -43,11 +43,10 @@ private theorem erased_fails : ¬comparisonArena.Law erased := by
   have uu : up*conj up=1 := by apply Complex.ext <;> norm_num [up,Complex.mul_re,Complex.mul_im]
   have vv : down*conj down=1 := by apply Complex.ext <;> norm_num [down,Complex.mul_re,Complex.mul_im]
   have units (i : Fin 3) : z i*conj (z i)=1 := by fin_cases i <;> simp [z,anchor,uu,vv]
-  have mass : ∑ i,w i=1 := by norm_num [w,Fin.sum_univ_three]
   have one : moment w z 1=moment w (anchor up down) 1 := by
     apply Complex.ext <;> norm_num [moment,w,z,anchor,up,down,Fin.sum_univ_three,Complex.mul_re,Complex.mul_im]
   have two : moment w z 2=moment w (anchor up down) 2 := by simp [moment,z]
-  have bad := law.1 w z w up down units uu vv mass mass one two
+  have bad := (law.1 w z w up down units uu vv rfl one two).1
   change (-2*(conj (up*down)*(0-0)).re:ℝ) = ∑ i,w i*normSq (vanish up down (z i)) at bad
   norm_num [vanish,w,z,anchor,up,down,Fin.sum_univ_three,Complex.normSq_apply,Complex.mul_re,Complex.mul_im] at bad
 

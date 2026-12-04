@@ -52,9 +52,9 @@ private theorem weighted_real {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) 
   ring
 
 private theorem weighted_energy {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ)
-    (mass : ∑ i,p i=1) (unit : ∀ i,z i*conj (z i)=1) (u v : ℂ) :
+    (unit : ∀ i,z i*conj (z i)=1) (u v : ℂ) :
     (∑ i,p i*normSq (vanish u v (z i))) =
-       constant (-(1+u+v)) (u+v+u*v) (-(u*v))+
+       (∑ i,p i) * constant (-(1+u+v)) (u+v+u*v) (-(u*v))+
        2*(first (-(1+u+v)) (u+v+u*v) (-(u*v))*moment p z 1).re+
        2*(second (-(1+u+v)) (u+v+u*v) (-(u*v))*moment p z 2).re-
        2*(conj (u*v)*moment p z 3).re := by
@@ -68,7 +68,7 @@ private theorem weighted_energy {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ
     rw [Finset.mul_sum]
     apply sum_congr rfl
     intro i _;ring
-  simp only [mul_add,Finset.sum_add_distrib,←Finset.sum_mul,mass,one_mul,collect]
+  simp only [mul_add,Finset.sum_add_distrib,←Finset.sum_mul,collect]
   have one := weighted_real p z (first a b c) 1
   simp only [pow_one] at one
   rw [one,weighted_real,weighted_real]
@@ -82,19 +82,39 @@ def gap {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ) (u
 
 private theorem energy_of_match {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ)
     (u v : ℂ) (unit : ∀ i,z i*conj (z i)=1) (unit_u : u*conj u=1) (unit_v : v*conj v=1)
-    (mass : ∑ i,p i=1) (modelMass : ∑ i,q i=1)
+    (common : (∑ i,p i) = ∑ i,q i)
     (m1 : moment p z 1=moment q (anchor u v) 1)
     (m2 : moment p z 2=moment q (anchor u v) 2) :
     gap p z q u v = ∑ i,p i*normSq (vanish u v (z i)) := by
   have target (j : Fin 3) : anchor u v j*conj (anchor u v j)=1 := by
     fin_cases j <;> simp [anchor,unit_u,unit_v]
   have zeros (i : Fin 3) : vanish u v (anchor u v i)=0 := by fin_cases i <;> simp [vanish,anchor]
-  have e := weighted_energy q (anchor u v) modelMass target u v
+  have e := weighted_energy q (anchor u v) target u v
   simp only [zeros,map_zero,mul_zero,sum_const_zero] at e
-  rw [weighted_energy p z mass unit u v,m1,m2]
+  rw [weighted_energy p z unit u v,common,m1,m2]
   dsimp only [gap]
   rw [mul_sub,Complex.sub_re]
   linarith only [e]
+
+private theorem energy_zero_iff {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ)
+    (u v : ℂ) (nonneg : ∀ i, 0 ≤ p i) :
+    (∑ i,p i*normSq (vanish u v (z i))) = 0 ↔
+      ∀ i, 0 < p i → z i = 1 ∨ z i = u ∨ z i = v := by
+  have terms (i : Fin n) : 0 ≤ p i * normSq (vanish u v (z i)) :=
+    mul_nonneg (nonneg i) (Complex.normSq_nonneg _)
+  constructor
+  · intro zero i positive
+    have upper := Finset.single_le_sum (s := Finset.univ)
+      (f := fun k => p k * normSq (vanish u v (z k))) (fun k _ => terms k) (mem_univ i)
+    rw [zero] at upper
+    have atom := (mul_eq_zero.mp (le_antisymm upper (terms i))).resolve_left positive.ne'
+    simpa [vanish, mul_eq_zero, sub_eq_zero, or_assoc] using (Complex.normSq_eq_zero.mp atom)
+  · intro support
+    apply Finset.sum_eq_zero
+    intro i _
+    rcases (nonneg i).eq_or_lt with zero | positive
+    · rw [←zero, zero_mul]
+    · rcases support i positive with h | h | h <;> simp [vanish, h]
 
 private theorem exists_uncovered {n : ℕ} (z : Fin n → ℂ) (u v : ℂ)
     (three : Fin 3 → Fin n) (inj : Function.Injective (fun i => z (three i))) :
@@ -113,21 +133,61 @@ private theorem exists_uncovered {n : ℕ} (z : Fin n → ℂ) (u v : ℂ)
   have dim := Fintype.card_le_of_injective f inject
   norm_num at dim
 
-private theorem positive_witness {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ)
-    (u v : ℂ) (pos : ∀ i,0<p i) (nonAnchor : ∀ i,z i≠1)
-    (three : Fin 3 → Fin n) (inj : Function.Injective (fun i => z (three i)))
-    (eq : gap p z q u v=∑ i,p i*normSq (vanish u v (z i))) :
-    ∃ i, 0 < p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v) ∧
-      p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v)≤gap p z q u v := by
-  obtain ⟨j,hu,hv⟩ := exists_uncovered z u v three inj
-  let i := three j
-  have expand : p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v)=p i*normSq (vanish u v (z i)) := by
-    simp [vanish,map_mul,mul_assoc]
-  refine ⟨i,?_,?_⟩
-  · exact mul_pos (mul_pos (mul_pos (pos i) (Complex.normSq_pos.mpr (sub_ne_zero.mpr (nonAnchor i))))
-      (Complex.normSq_pos.mpr (sub_ne_zero.mpr hu))) (Complex.normSq_pos.mpr (sub_ne_zero.mpr hv))
-  · rw [expand,eq]
-    exact Finset.single_le_sum (fun k _ => mul_nonneg (pos k).le (Complex.normSq_nonneg (vanish u v (z k)))) (mem_univ i)
+private theorem weighted_cubic {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ)
+    (unit : ∀ i,z i*conj (z i)=1) (u v : ℂ) :
+    (∑ i,(p i:ℂ)*conj (z i)*vanish u v (z i)) =
+      moment p z 2 - (1+u+v)*moment p z 1 +
+      (u+v+u*v)*((∑ i,p i):ℝ) - u*v*conj (moment p z 1) := by
+  simp only [moment, pow_one, Complex.ofReal_sum, map_sum, map_mul, Complex.conj_ofReal,
+    Finset.mul_sum, ←Finset.sum_sub_distrib, ←Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  dsimp [vanish]
+  linear_combination (p i:ℂ) * ((z i)^2-(1+u+v)*z i+(u+v+u*v)) * unit i
+
+private theorem cubic_cancellation {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ)
+    (q : Fin 3 → ℝ) (u v : ℂ) (unit : ∀ i,z i*conj (z i)=1)
+    (U : u*conj u=1) (V : v*conj v=1) (common : (∑ i,p i) = ∑ i,q i)
+    (one : moment p z 1=moment q (anchor u v) 1)
+    (two : moment p z 2=moment q (anchor u v) 2) :
+    (∑ i,(p i:ℂ)*conj (z i)*vanish u v (z i)) = 0 := by
+  have target (i : Fin 3) : anchor u v i*conj (anchor u v i)=1 := by
+    fin_cases i <;> simp [anchor,U,V]
+  rw [weighted_cubic p z unit u v,common,one,two,←weighted_cubic q _ target]
+  apply Finset.sum_eq_zero
+  intro i _
+  fin_cases i <;> simp [anchor,vanish]
+
+private theorem atom_strict {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (u v : ℂ)
+    (nonneg : ∀ i, 0 ≤ p i) (unit : ∀ i,z i*conj (z i)=1)
+    (cancel : (∑ i,(p i:ℂ)*conj (z i)*vanish u v (z i)) = 0)
+    (i : Fin n) (positive : 0 < p i*normSq (vanish u v (z i))) :
+    p i * normSq (vanish u v (z i)) < ∑ k,p k * normSq (vanish u v (z k)) := by
+  classical
+  let term (k : Fin n) := (p k:ℂ)*conj (z k)*vanish u v (z k)
+  let energy (k : Fin n) := p k*normSq (vanish u v (z k))
+  have nonnegative (k) : 0 ≤ energy k := mul_nonneg (nonneg k) (Complex.normSq_nonneg _)
+  have active : term i ≠ 0 := by
+    have hw : 0 < p i := pos_of_mul_pos_left positive (Complex.normSq_nonneg _)
+    have hv : vanish u v (z i) ≠ 0 := Complex.normSq_pos.mp (pos_of_mul_pos_right positive (nonneg i))
+    have hz : conj (z i) ≠ 0 := by intro h; simpa [h] using unit i
+    exact mul_ne_zero (mul_ne_zero (by exact_mod_cast hw.ne') hz) hv
+  have other : ∃ j, j≠i ∧ term j≠0 := by
+    by_contra! alone
+    apply active
+    calc
+      term i = ∑ j, term j := (Finset.sum_eq_single i (fun j _ hj => alone j hj) (by simp)).symm
+      _ = 0 := cancel
+  obtain ⟨j,diff,nonzero⟩ := other
+  have otherPos : 0 < energy j := by
+    have pw : p j ≠ 0 := by intro h; exact nonzero (by simp [term,h])
+    have pv : vanish u v (z j) ≠ 0 := by intro h; exact nonzero (by simp [term,h])
+    exact mul_pos (lt_of_le_of_ne (nonneg j) pw.symm) (Complex.normSq_pos.mpr pv)
+  have pair : energy i + energy j ≤ ∑ k,energy k := by
+    have bound := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ ({i,j} : Finset (Fin n)))
+      (f := energy) (fun k _ _ => nonnegative k)
+    simpa [diff.symm] using bound
+  exact lt_of_lt_of_le (lt_add_of_pos_right _ otherPos) pair
 
 /-- A finite sample from the project predicate for nontrivial zeros of classical zeta. -/
 abbrev ZeroPacket (n : ℕ) := Fin n → {ρ : ℂ // IsNontrivialZetaZero ρ}
@@ -155,23 +215,34 @@ private theorem inject_phase {x y : ℂ} (hx : x≠0) (hy : y≠0) (eq : cayleyC
 model matching its first two complex moments. -/
 private theorem rh_third_harmonic (hRH : RiemannHypothesis) {n : ℕ} (s : ZeroPacket n)
     (p : Fin n → ℝ) (q : Fin 3 → ℝ) (u v : ℂ)
-    (pos : ∀ i,0<p i) (mass : ∑ i,p i=1) (modelMass : ∑ i,q i=1)
+    (nonneg : ∀ i,0≤p i) (common : (∑ i,p i) = ∑ i,q i)
     (unit_u : u*conj u=1) (unit_v : v*conj v=1)
     (three : Fin 3 → Fin n) (distinct : Function.Injective (fun i => (s (three i)).val))
+    (positive : ∀ j, 0 < p (three j))
     (m1 : moment p (fun i => cayleyCoefficient ((s i).val)) 1=moment q (anchor u v) 1)
     (m2 : moment p (fun i => cayleyCoefficient ((s i).val)) 2=moment q (anchor u v) 2) :
     let z := fun i => cayleyCoefficient ((s i).val)
     gap p z q u v= ∑ i,p i*normSq (vanish u v (z i)) ∧
     ∃ i,0 < p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v) ∧
-      p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v)≤gap p z q u v := by
+      p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v)<gap p z q u v := by
   let z := fun i => cayleyCoefficient ((s i).val)
   have line (i : Fin n) := hRH ((s i).val) (s i).property.1 (s i).property.2.1 (s i).property.2.2
   have fact (i : Fin n) := phase_geometry ((s i).val) (line i)
   have nz (i : Fin n) := isNontrivialZetaZero_ne_zero (s i).property
   have separation : Function.Injective (fun i => z (three i)) :=
     fun i j eq => distinct (inject_phase (nz (three i)) (nz (three j)) eq)
-  have identity := energy_of_match p z q u v (fun i => (fact i).1) unit_u unit_v mass modelMass m1 m2
-  exact ⟨identity,positive_witness p z q u v pos (fun i => (fact i).2) three separation identity⟩
+  have identity := energy_of_match p z q u v (fun i => (fact i).1) unit_u unit_v common m1 m2
+  obtain ⟨j,hu,hv⟩ := exists_uncovered z u v three separation
+  let i := three j
+  have hi : 0 < p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v) :=
+    mul_pos (mul_pos (mul_pos (positive j) (Complex.normSq_pos.mpr (sub_ne_zero.mpr (fact i).2)))
+      (Complex.normSq_pos.mpr (sub_ne_zero.mpr hu))) (Complex.normSq_pos.mpr (sub_ne_zero.mpr hv))
+  have factor : p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v) = p i*normSq (vanish u v (z i)) := by
+    simp [vanish,map_mul,mul_assoc]
+  refine ⟨identity,i,hi,?_⟩
+  rw [identity,factor]
+  exact atom_strict p z u v nonneg (fun i => (fact i).1)
+    (cubic_cancellation p z q u v (fun i => (fact i).1) unit_u unit_v common m1 m2) i (factor ▸ hi)
 
 structure Observation where
   length : ℕ
@@ -191,23 +262,38 @@ def identityLaw {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 →
 def separatorLaw (read : Observation → ℂ) :=
   (∀ {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ) (u v : ℂ),
     (∀ i,z i*conj (z i)=1) → u*conj u=1 → v*conj v=1 →
-    (∑ i,p i)=1 → (∑ i,q i)=1 → moment p z 1=moment q (anchor u v) 1 →
-    moment p z 2=moment q (anchor u v) 2 → identityLaw p z q u v read) ∧
+    (∑ i,p i)=(∑ i,q i) → moment p z 1=moment q (anchor u v) 1 →
+    moment p z 2=moment q (anchor u v) 2 → identityLaw p z q u v read ∧
+      ((∀ i, 0 ≤ p i) → (measuredGap p z q u v read = 0 ↔
+        ∀ i, 0 < p i → z i = 1 ∨ z i = u ∨ z i = v) ∧
+        ∀ i, 0 < p i * normSq (vanish u v (z i)) →
+          p i * normSq (vanish u v (z i)) < measuredGap p z q u v read)) ∧
   (∀ (_ : RiemannHypothesis) {n : ℕ} (s : ZeroPacket n) (p : Fin n → ℝ) (q : Fin 3 → ℝ)
-    (u v : ℂ), (∀ i,0<p i) → (∑ i,p i)=1 → (∑ i,q i)=1 →
+    (u v : ℂ), (∀ i,0≤p i) → (∑ i,p i)=(∑ i,q i) →
     u*conj u=1 → v*conj v=1 → ∀ three : Fin 3 → Fin n,
-    Function.Injective (fun i => (s (three i)).val) →
+    Function.Injective (fun i => (s (three i)).val) → (∀ j,0<p (three j)) →
     let z := fun i => cayleyCoefficient ((s i).val)
     moment p z 1=moment q (anchor u v) 1 → moment p z 2=moment q (anchor u v) 2 →
     ∃ i,0 < p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v) ∧
-      p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v)≤measuredGap p z q u v read)
+      p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v)<measuredGap p z q u v read)
 
-/-- On the unit circle, matching mass and two moments identifies a signed cubic energy.
-With RH, a positively weighted packet containing three distinct nontrivial zeta zeros has a
-strictly positive measured gap against each matching anchored model. -/
+/-- Equal real masses and two matched unit-circle moments identify the signed cubic energy.
+For nonnegative source weights the gap vanishes exactly on anchored positive support, and
+every positive summand is strictly below the gap. RH supplies a positive witness when
+three distinct nontrivial zeta zeros have positive source weights. -/
 theorem cayley_third_harmonic_separator : separatorLaw reading := by
-  refine ⟨fun p z q u v => energy_of_match p z q u v,?_⟩
-  intro rh n packet p q u v pos mass model U V three inj z one two
-  exact (rh_third_harmonic rh packet p q u v pos mass model U V three inj one two).2
+  constructor
+  · intro n p z q u v unit U V common one two
+    have h := energy_of_match p z q u v unit U V common one two
+    refine ⟨h, fun nonneg => ?_⟩
+    constructor
+    · change gap p z q u v = 0 ↔ _
+      rw [h, energy_zero_iff p z u v nonneg]
+    · intro i positive
+      change _ < gap p z q u v
+      rw [h]
+      exact atom_strict p z u v nonneg unit (cubic_cancellation p z q u v unit U V common one two) i positive
+  · intro rh n packet p q u v nonneg common U V three inj positive z one two
+    exact (rh_third_harmonic rh packet p q u v nonneg common U V three inj positive one two).2
 
 end D5.S3.Weil.CayleyLaguerre.CayleyThirdHarmonicSeparator
