@@ -1176,3 +1176,31 @@ registered in the request. The fourteen-label incidence-three branch
 of Conjecture 4.1 remains open.
 
 [Proofs, reproducible computations, and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418187129)
+
+## Chamber constraints at arbitrary branching rank
+
+In the fourteen-label support-minimal setting with maximum supported
+triangle incidence three, every supported tetrahedron has at most two
+branching faces. In the supported link of one of its edges, a branching
+face gives a degree-three vertex. The radius-two counts in the link
+give lower bounds on the number of outside triangle labels. The
+six-label restriction rank allows at most one connected outside trace
+on the four tetrahedron labels. With three branching faces, the trace
+budget would be tight and forces odd degree at their common vertex,
+contradicting the even degree sum of eighteen from the link counts.
+
+Every chamber dual graph therefore has minimum degree two. If $b$
+counts branching triangles and $t$ counts supported tetrahedra, then
+$3b\le2t$ and $f_2\ge5t/3$. Equality holds exactly when all the chamber
+duals are cycles.
+
+No chamber can be a whole common-edge fan. Its internal face adjacency
+is a cycle, so the incidence-two adjacencies must retain at least a
+spanning path. The signed coefficients then cancel across all its
+shared triangles, forcing all of its outer faces to branch. For each
+outside apex the completed rim edges form a matching. The cyclic
+distance restriction on rim apices reduces the total capacity below
+the two external completions required per outer face. This holds at
+every chamber magnitude and branching rank.
+
+[Branching bound and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418377577) · [Fan exclusion and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418530211)
