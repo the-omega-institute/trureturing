@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Averaging the 64 native quaternion gates retains the trace of each block. The four block traces determine the trace of the squared output at every positive step.
+Averaging the 64 native quaternion gates retains the trace of each block. The block traces determine purity and give the exact reachable set at every positive depth.
 
 Each sheet carries the four rational quaternion coordinates in the order 1, i, j, k. The channel and its purity question come from Quantum Geometry, §39.11.3, as specified in formalization request https://github.com/the-omega-institute/trureturing-requests/issues/1452.
 
@@ -36,8 +36,25 @@ For a symmetric trace-one rational input, let a be the trace of the first diagon
 
 For a density input and rational dephasing strength 0 ≤ η ≤ 1, the two squares show that finite-step purity equals 1/8 exactly when a = 1/2 and either c = 0 or η = 1. If a = 1/2, c is nonzero and 0 < η < 1, the purity approaches 1/8 while staying above it at every finite step.
 
+**Theorem 1.3 (Exact reachable states after any positive number of steps).**
+
+$$\begin{aligned}&\forall r \in \mathbb{Q}, k \in \mathbb{N}, N \in \operatorname{Mat}_{8}(\mathbb{Q}),\\&(\exists M \in \operatorname{Mat}_{8}(\mathbb{Q}), \operatorname{PSD}(M) \land \operatorname{tr}(M) = 1 \land (\operatorname{step}_{r})^{\circ(k + 1)}(M) = N)\\&\Leftrightarrow (\exists X, Z \in \mathbb{Q}, N = \operatorname{output}(X, Z) \land\\&\quad((r = 0 \land X = 0 \land Z^{2} \le 1) \lor\\&\quad(r \neq 0 \land (\frac{X}{r^{k + 1}})^{2} + Z^{2} \le 1)))\end{aligned}$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64TwoSheetPurity.two_sheet_reachability` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Let S(x,z) be the symmetric two-by-two matrix with diagonal entries (1 + z)/2 and (1 − z)/2 and off-diagonal entries x/2. The partial trace over the payload of a rational positive semidefinite trace-one input is S(x,z) with x² + z² ≤ 1. Conversely every rational point of that disk has the input S(x,z) ⊗ I₄/4.
+
+At positive depth n = k + 1, a disk point (x,z) gives the output S(rⁿ x,(−1)ⁿ z) ⊗ I₄/4. Each step multiplies x by r and reverses z. The physical dephasing model takes 0 ≤ r ≤ 1.
+
+An arbitrary rational eight-by-eight target is reachable exactly when it has the form output(X,Z) = S(X,Z) ⊗ I₄/4 and its coordinates satisfy the range condition. For nonzero rational r this is (X/rⁿ)² + Z² ≤ 1. For r = 0 it is X = 0 and Z² ≤ 1. Both cases include their boundaries. See formalization request https://github.com/the-omega-institute/trureturing-requests/issues/1485.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64TwoSheetPurity.two_sheet_purity`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64TwoSheetPurity.two_sheet_reachability`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64TwoSheetPurity.uniform_gate_twirl`
 - Dependency: [D5/S3/Quantum/AURICOmega/HurwitzGateRelation](HurwitzGateRelation.md)
