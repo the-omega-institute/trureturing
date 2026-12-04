@@ -2,7 +2,7 @@
    generality: G
    mirror-B: none(waiver:no-B-plane-mirror-for-source-module)
    mirror-E: none(waiver:registration-audit-pending)
-   anchors: [D5/S3/VertexAlgebra/Moonshine/ThreeBLocalCover]
+   anchors: [mathlib/module/Mathlib.GroupTheory.SemidirectProduct]
    utility: none
    digest: The fifth correlated coordinate subgroup and its actual central-cover witnesses. -/
 
