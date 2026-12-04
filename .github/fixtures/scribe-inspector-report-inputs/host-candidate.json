@@ -1,0 +1,14 @@
+{
+  "head": "a3b8278f61e21ad90d541a8d852320c848ba2c48",
+  "base": "af2aa79418827543ecf6018f3e1fc300abb7974e",
+  "files": [
+    "Meta/ReportProducers/inspector-report-inputs.json",
+    "Meta/ReportProducers/scribe-published-inputs.json",
+    "Meta/FILEMAP.toml",
+    "lean-report-inputs.json",
+    "Meta/local-gate/mise.toml",
+    "Meta/ci-unit-definition/mise.toml"
+  ],
+  "phase": "formal",
+  "release": "scribe-lean-inputs-v0.1.0-alpha.15.pr.67"
+}

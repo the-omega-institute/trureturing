@@ -1,0 +1,74 @@
+{
+  "tools/lean-inspector/Inspector.lean": {
+    "sha256": "1db22d02d1fea94f24b60588d5573004960ab6be829b5c5034c6a19d82615696",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/ReportWorkspace.lean": {
+    "sha256": "c66465d9980922ece4abdeaba0197cd4b88ea863dccdbc59de6b9c4342675f4e",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/build_inputs.py": {
+    "sha256": "e0330685d5a60b74d067db089e09fae1b52ea2042f9eac24360d5916843ccec2",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/build_work.py": {
+    "sha256": "af2b12e15bf5b262e24f47c6cb7478964b9550f3c44f05c611e07245047e6886",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/cached_roots.py": {
+    "sha256": "b31899ca77da4aaaa4e200685be79fa646b4c1ec67b1760fefab896b4d1dd9db",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/compiled_scope.py": {
+    "sha256": "c8e66ec440d38d7cbf3263ef3dbb0315735669d8b8a15c45ca5028e7db71dae0",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/direct_report.py": {
+    "sha256": "259cdbc54ade9e30cf59a0c537cdd0a3fc4003023079b2ea3d6ba8c2b327c9aa",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/independent.py": {
+    "sha256": "a37fd91e53b87aab74ed6ca88d0750a5bdb35feb6cb3edc58b9592b66fbcf43f",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/lake-manifest.json": {
+    "sha256": "27604e6a1844f05cdb089a5768089aed72be930a928787eb09d4d1df6f1d00d9",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/lakefile.lean": {
+    "sha256": "a5fcf5b4c777afb9ec4796f03e310b1d79cc8647e7e0714482bffeed366d5b9d",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/materials.py": {
+    "sha256": "da512cdc3521441b28180b1e626d55e4b857544c34cf9ef00e26854a91cc1a73",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/native.py": {
+    "sha256": "c04858e03aa7bd7454d738217a63a6f0abaff5d6bfc54e4c4ae71f4198ebc6c4",
+    "mode": "100755"
+  },
+  "tools/lean-inspector/program_inputs.py": {
+    "sha256": "740d23ca17747600ed187953f38ac2966471e9788f1714459756b1e71346d3e1",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/projection_cache.py": {
+    "sha256": "2c02a056b7d6893676e6ac7cb59c103c8f8fb9396716d10f1628d342a8eec341",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/publication.py": {
+    "sha256": "681758a92985c3682c7c8db6f2f1df7b0d13dc6f88583f921ca6f227a46a36f1",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/report_trace.py": {
+    "sha256": "54cf211814e44f95386ef10c549c99f766507aa89bb04ddea4dc6eafae838f3c",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/report_workspace.py": {
+    "sha256": "c631c025209359c84702c77551e6e96f38e3f59e965cd524248bcf093a84dcb6",
+    "mode": "100644"
+  },
+  "tools/lean-inspector/scoped.py": {
+    "sha256": "0c4010a2d85324b4c9a1f47b5f954ea464c473e7ded1f4b6e6ec478bc59eaec9",
+    "mode": "100755"
+  }
+}
