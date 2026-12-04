@@ -5,7 +5,7 @@ year: 2020
 title: Ramanujan's theorem and highest abundant numbers
 doi: null
 url: https://arxiv.org/abs/1905.09327v4
-claim: The preprint extends the Ramanujan lower margin from the critical-line theorem to all integers and shows that global highest-abundant contacts at the square-root logarithmic weight cannot exist if RH is false; finite hull contacts do not supply an unconditional Robin anchor.
+claim: The preprint extends the Ramanujan lower margin from the critical-line theorem to all integers and shows that global highest-abundant contacts at the square-root logarithmic weight cannot exist if a nontrivial zeta zero lies in the right half-strip; finite hull contacts do not supply an unconditional Robin anchor.
 strata_touched: []
 license: citation-only
 triage: anchor

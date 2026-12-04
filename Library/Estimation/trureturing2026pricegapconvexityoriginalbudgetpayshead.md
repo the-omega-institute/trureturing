@@ -1392,8 +1392,8 @@ comparison remains unproved.
 
 ## The existing PNT modulus bounds original clocks also at supremum one
 
-Work conditionally under the original H1 source hypotheses. Assume RH
-failure, retain the actual zero-real-part supremum and supplied parameters
+Retain the original H1 source hypotheses. For the right-half-strip zero
+implication, retain the zero-real-part supremum and supplied parameters
 
 $$
 \Theta\in(1/2,1],\qquad 1-\Theta<\eta<1/2,\qquad d>0,

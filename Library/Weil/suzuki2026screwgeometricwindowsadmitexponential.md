@@ -532,7 +532,7 @@ $$
 
 For every fixed actual seed W102, the construction W105 therefore yields a negative physical sample on at most $n_A$ sites in every window $(A-w,A+w)$ beyond a single seed-dependent start. The count has no width dependence; the stencil's resolution does depend on $w$. No optimality of the exponent2 or the factor8 is asserted.
 
-If RH fails, the already-owned W40 applied to the fixed interval $(1,2)$ supplies precisely a finite negative seed W102: the kernel is real symmetric, so real coefficients suffice, and they may be normalized by total variation. Therefore
+If a nontrivial zeta zero lies in the right half-strip, the already-owned W40 applied to the fixed interval $(1,2)$ supplies precisely a finite negative seed W102: the kernel is real symmetric, so real coefficients suffice, and they may be normalized by total variation. Therefore
 
 $$
 \begin{gathered}
@@ -548,7 +548,7 @@ Here $w>0$ is arbitrary and fixed. This is conditional source-specific witness l
 
 An immediate actual consumer is now available: if, for some fixed $w>0$ and an unbounded set of centers $A$, the complete actual $L_0$ is PSD on every real sample of at most $n_A$ sites in $(A-w,A+w)$, then RH follows. The hypothesis quantifies over every location and coefficient on each admitted sample, not one grid or a finite scan. It only requires finite order at each center and a cofinal collection of centers. In particular a local sign-degree estimate valid up to $e^{\kappa A}$ with any fixed $\kappa>2$ on an unbounded sequence of large centers would suffice, because any real $n$-point measure has a polynomial sign separator of degree at most $n-1$, and complex coefficients split into real and imaginary parts.
 
-Existing W91 has a small fixed $\kappa$, not $\kappa>2$, and does not meet this target. Under RH failure, combining its positivity with W108 bounds the minimum number of sites needed for a negative local witness from below and above; this supplies neither sign nor a contradiction. W96--W100 and their geometric interaction estimates are reused unchanged. The new input is the actual near-boundary strip bound and complete finite-node reconstruction making the qualitative W40 obstruction quantitative. No identity with Suzuki's physical Weil operator, original prime form or Robin functional is asserted.
+Existing W91 has a small fixed $\kappa$, not $\kappa>2$, and does not meet this target. Under the right-half-strip zero condition, combining its positivity with W108 bounds the minimum number of sites needed for a negative local witness from below and above; this supplies neither sign nor a contradiction. W96--W100 and their geometric interaction estimates are reused unchanged. The new input is the actual near-boundary strip bound and complete finite-node reconstruction making the qualitative W40 obstruction quantitative. No identity with Suzuki's physical Weil operator, original prime form or Robin functional is asserted.
 
 ## A larger positive sign range for the complete theta kernel
 
@@ -1006,7 +1006,7 @@ stencil spacing and precision are not. This is the existing
 construction, not an executed solver or a stable finite-precision
 certificate.
 
-By (W40), RH failure supplies the required fixed real negative seed
+By (W40), a right-half-strip zero supplies the required fixed real negative seed
 in $(1,2)$. Therefore
 
 $$
@@ -1434,7 +1434,7 @@ Both the complete actual source and the final original Gaussian Hardy metric are
 
 Compared with W140, the admitted degree increases by a factor of order $(A/\log A)^{1/6}$, which tends to infinity; the margin constant is smaller. The additional input is the whole actual second coefficient and its weighted logarithmic payment. The first correction, higher coefficient bounds, complete remainders and norm return are reused.
 
-If RH fails, on this same fixed small window beyond all relevant starts, W126 and W148 put the minimum local negative-witness site count between the new positive count and the conditional upper count $\lceil12e^{2A}\log(A+1)\rceil$. The ratio of these bracket bounds is $O(A^{1/3}(\log A)^{2/3})$. This compares bounds only; it supplies no actual minimum, optimum, contradiction or negative seed/sample. Positivity for the sufficient full count, a larger-rate multiwindow estimate and all-order positivity and the original signed Robin upper remain unproved. No numerical start, effective finite RH test or Lean certification is supplied. Classical weighted moment and logarithmic tools are reused in this repository-derived paper application, with no literature-priority claim.
+If a nontrivial zeta zero lies in the right half-strip, on this same fixed small window beyond all relevant starts, W126 and W148 put the minimum local negative-witness site count between the new positive count and the conditional upper count $\lceil12e^{2A}\log(A+1)\rceil$. The ratio of these bracket bounds is $O(A^{1/3}(\log A)^{2/3})$. This compares bounds only; it supplies no actual minimum, optimum, contradiction or negative seed/sample. Positivity for the sufficient full count, a larger-rate multiwindow estimate and all-order positivity and the original signed Robin upper remain unproved. No numerical start, effective finite RH test or Lean certification is supplied. Classical weighted moment and logarithmic tools are reused in this repository-derived paper application, with no literature-priority claim.
 
 ## Localized filtering gives a smaller actual negative-witness horizon
 
@@ -1558,7 +1558,7 @@ Every node lies in $[A,A+w)\subset(A-w,A+w)$ and the site count is at most $n$. 
 
 ### The conditional horizon and the remaining positive-range gap
 
-Under RH failure, W40 supplies the fixed seed in $(1,2)$. With $C_\varepsilon=4B_\varepsilon+1$, W154--W155 imply
+Under the right-half-strip zero condition, W40 supplies the fixed seed in $(1,2)$. With $C_\varepsilon=4B_\varepsilon+1$, W154--W155 imply
 $$
 \begin{gathered}
 \mathrm{RH\ false}\ \Longrightarrow\ \exists C_\varepsilon>0\ \forall A\ge2\ \forall w>0:\\
@@ -1571,7 +1571,7 @@ The sample may depend on $A,w$ and the seed. The constant depends on the seed ma
 
 For any fixed $w>0$, suppose $A_j\to\infty$ and the actual kernel is PSD for every real sample of at most $n_j$ sites in $(A_j-w,A_j+w)$, with $n_je^{-2A_j}\to\infty$. Then RH follows: if it failed, the one fixed seed would give a fixed $C_\varepsilon$, eventually below $n_je^{-2A_j}$. Thus any predetermined divergent factor $g(A)$ in $n_A=\lceil e^{2A}g(A)\rceil$ gives a sufficient cofinal all-sample positivity schedule. Its positivity is unproved. A fixed universal constant times $e^{2A}$ is not shown sufficient by this argument.
 
-On the same fixed small window as W148, conditional on RH failure and beyond that theorem's common start, the minimum negative-witness count is greater than $\lfloor c_{\rm cub}e^{2A}(\log A/A)^{1/3}\rfloor+1$ and at most $\lceil C_\varepsilon e^{2A}\rceil$. The ratio of these bounds is $O_\varepsilon((A/\log A)^{1/3})$. This improves the preceding bracket comparison by a factor $\log A$, and compares bounds only. It determines neither an actual minimum nor an optimum or contradiction. W148's positive range is unchanged. The sufficient full count, all-order and larger-rate multiwindow positivity and original signed prime/Robin upper remain unproved. No actual negative seed/sample, numerical negative margin, numerical $C_\varepsilon$ or W148 positive start, effective finite RH test, Lean certification or literature-priority claim is supplied. Classical Jackson localization, the complete-source strip bound and the physical reconstruction are reused; W149--W155 supply their actual-source interface.
+On the same fixed small window as W148, conditional on a right-half-strip zero and beyond that theorem's common start, the minimum negative-witness count is greater than $\lfloor c_{\rm cub}e^{2A}(\log A/A)^{1/3}\rfloor+1$ and at most $\lceil C_\varepsilon e^{2A}\rceil$. The ratio of these bounds is $O_\varepsilon((A/\log A)^{1/3})$. This improves the preceding bracket comparison by a factor $\log A$, and compares bounds only. It determines neither an actual minimum nor an optimum or contradiction. W148's positive range is unchanged. The sufficient full count, all-order and larger-rate multiwindow positivity and original signed prime/Robin upper remain unproved. No actual negative seed/sample, numerical negative margin, numerical $C_\varepsilon$ or W148 positive start, effective finite RH test, Lean certification or literature-priority claim is supplied. Classical Jackson localization, the complete-source strip bound and the physical reconstruction are reused; W149--W155 supply their actual-source interface.
 
 ## Logarithmic centering pays the actual third theta correction
 
@@ -1715,7 +1715,7 @@ Q_{\mathcal K_A^g}(\nu_g)\ge\frac{\log A}{256A}Q_H(\nu_g)>0,
 $$
 The source and final original Gaussian Hardy metric are unchanged. Repeated roots, root atoms, arbitrary density and confluence remain included. Existing real/imaginary splitting admits arbitrary complex coefficients on at most $\lfloor M_A\rfloor+1$ distinct sites in the same fixed small physical window, without an internal gap assumption.
 
-The degree cap increases over W148 by a factor of order $(A/\log A)^{1/12}$, with the stated smaller margin constant. This uses the actual indefinite rank observable and its logarithmic centering; it does not assert that higher direct coefficients are all nonnegative. Under RH failure, on this same fixed small window beyond all positive starts, W156 and W164 give an upper/lower bracket ratio $O_\varepsilon((A/\log A)^{1/4})$ for the minimum negative-witness site count. This compares bounds only and determines neither an actual minimum nor an optimum or contradiction. The sufficient full count, all-order or larger-rate multiwindow positivity and original signed prime/Robin upper remain unproved. No actual negative seed/sample, numerical negative margin, numerical $C_\varepsilon$ or positive start, effective finite RH test, Lean certification or literature-priority claim is supplied. Classical logarithmic and weighted-moment tools, complete remainders and exact norm transport are reused in this source-specific paper application.
+The degree cap increases over W148 by a factor of order $(A/\log A)^{1/12}$, with the stated smaller margin constant. This uses the actual indefinite rank observable and its logarithmic centering; it does not assert that higher direct coefficients are all nonnegative. Under the right-half-strip zero condition, on this same fixed small window beyond all positive starts, W156 and W164 give an upper/lower bracket ratio $O_\varepsilon((A/\log A)^{1/4})$ for the minimum negative-witness site count. This compares bounds only and determines neither an actual minimum nor an optimum or contradiction. The sufficient full count, all-order or larger-rate multiwindow positivity and original signed prime/Robin upper remain unproved. No actual negative seed/sample, numerical negative margin, numerical $C_\varepsilon$ or positive start, effective finite RH test, Lean certification or literature-priority claim is supplied. Classical logarithmic and weighted-moment tools, complete remainders and exact norm transport are reused in this source-specific paper application.
 
 ## Complete direct logarithmic control admits a fixed exponential fraction
 
@@ -1868,7 +1868,7 @@ Q_{\mathcal K_A^g}(\nu_g)\ge\frac1{8A}Q_H(\nu_g)>0,
 $$
 The complete source, fixed window, original sign contract and original Gaussian Hardy metric are unchanged. Repeated roots and root atoms, arbitrary density and confluence remain included. The existing real/imaginary split admits arbitrary complex coefficients on at most $\lfloor c_{\rm frac}e^{2A}\rfloor+1$ distinct sites, without an internal gap. Nonzero moment norm uses the owned compact moment uniqueness; the zero measure contributes zero.
 
-The cap exceeds W164 by a factor of order $(A/\log A)^{1/4}$, with the stated smaller margin. Under RH failure, on this same small window beyond all positive starts, W156 and W173 put the minimum negative-witness count strictly above $\lfloor c_{\rm frac}e^{2A}\rfloor+1$ and at most $\lceil C_\varepsilon e^{2A}\rceil$. The ratio of these bracket bounds is $O_\varepsilon(1)$. This compares bounds only; no actual seed, negative margin, numerical count constant, exact minimum or contradiction is supplied. Positivity for the sufficient cofinal count $e^{2A}g(A)$ with $g(A)\to\infty$, all-order PSD, larger-rate multiwindow positivity, and the original signed prime/Robin upper estimate remain unproved by this argument. No numerical $c_{\rm frac}$ or start, effective finite RH test, Lean/CI/merge certification or literature-priority claim is supplied. Classical logarithm, shift, moment and complete-source estimates are reused in this source-specific paper application.
+The cap exceeds W164 by a factor of order $(A/\log A)^{1/4}$, with the stated smaller margin. Under the right-half-strip zero condition, on this same small window beyond all positive starts, W156 and W173 put the minimum negative-witness count strictly above $\lfloor c_{\rm frac}e^{2A}\rfloor+1$ and at most $\lceil C_\varepsilon e^{2A}\rceil$. The ratio of these bracket bounds is $O_\varepsilon(1)$. This compares bounds only; no actual seed, negative margin, numerical count constant, exact minimum or contradiction is supplied. Positivity for the sufficient cofinal count $e^{2A}g(A)$ with $g(A)\to\infty$, all-order PSD, larger-rate multiwindow positivity, and the original signed prime/Robin upper estimate remain unproved by this argument. No numerical $c_{\rm frac}$ or start, effective finite RH test, Lean/CI/merge certification or literature-priority claim is supplied. Classical logarithm, shift, moment and complete-source estimates are reused in this source-specific paper application.
 
 ## Exact Carleman channels for the whole reflected model
 
