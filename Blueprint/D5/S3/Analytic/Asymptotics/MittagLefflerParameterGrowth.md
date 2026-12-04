@@ -70,3 +70,4 @@ Absolute convergence gives F(z,b)−zF(z,b+2)=g(b). For each integer m≥1, take
 - Truth anchor: `D5/S3/Analytic/Asymptotics/MittagLefflerParameterGrowth.positiveMaximum`
 - Truth anchor: `D5/S3/Analytic/Asymptotics/MittagLefflerParameterGrowth.result`
 - Truth anchor: `D5/S3/Analytic/Asymptotics/MittagLefflerParameterGrowth.value`
+- Dependency: [D5/S3/Analytic/Asymptotics/GammaVerticalReciprocalBounds](GammaVerticalReciprocalBounds.md)
