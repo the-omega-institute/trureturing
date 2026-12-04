@@ -86,7 +86,8 @@ endif
 endif
 
 frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(wildcard Meta/frozen-workspace/mise.toml))
-$(filter-out $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(frozen_workspace),frozen-refresh) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+scoped_prepare_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(strip $(LEAN_TARGETS)),$(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml)))
+$(filter-out $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(frozen_workspace),frozen-refresh) $(if $(scoped_prepare_workspace),lean-report-prepare) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -245,8 +246,14 @@ ifneq ($(strip $(LEAN_TARGETS)),)
 lean-report-prepare: prepare_runner := mise exec http:trureturing-scoped-report --
 lean-report-prepare: export STRATALINT_LEAN_SCOPE_SELECTOR := trureturing-scoped-report
 endif
+lean-report-prepare: export SCOPED_PREPARE_ROOTS := $(value LEAN_TARGETS)
 lean-report-prepare: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
+ifneq ($(scoped_prepare_workspace),)
+	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/report-prepare-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
+	  $(prepare_runner) "$$workspace" --host-root "$(CURDIR)" prepare "$$SCOPED_PREPARE_ROOTS"
+else
 	@$(prepare_runner) python3 -B tools/lean-inspector/build_inputs.py prepare --targets "$(LEAN_TARGETS)"
+endif
 
 lean-cache-prepare: require-full-build
 	@python3 -B tools/lean-inspector/build_inputs.py prepare-cache $(if $(filter 1,$(REGENERATE_REPORT_ARTIFACTS)),--regenerate,)
