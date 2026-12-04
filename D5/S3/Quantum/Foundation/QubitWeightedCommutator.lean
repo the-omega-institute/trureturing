@@ -43,7 +43,7 @@ private theorem traceless_commutator_hs_sq (A V : Q)
     Complex.conj_re, Complex.conj_im]
   ring
 
-private theorem traceless_square (H : Q) (ht : H.trace = 0) :
+theorem traceless_square (H : Q) (ht : H.trace = 0) :
     H * H = ((H * H).trace / 2) • (1 : Q) := by
   have hd : H 1 1 = -H 0 0 := by
     rw [Matrix.trace_fin_two] at ht

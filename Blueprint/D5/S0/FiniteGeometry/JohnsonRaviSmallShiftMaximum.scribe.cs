@@ -64,7 +64,17 @@ internal sealed class JohnsonRaviSmallShiftMaximumDocument : IScribeDocumentDefi
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTwentyShiftMaximum.result_twenty"),
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTwentyOneShiftMaximum.result_twentyone"),
                      DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTwentyTwoThree/Maximum.result_twentytwo"),
-                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTwentyTwoThree/Maximum.result_twentythree")])),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTwentyTwoThree/Maximum.result_twentythree"),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.problem_7_1_24_to_27"),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1"),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_seven_to_twelve"),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_thirteen_to_fifteen"),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_sixteen_to_seventeen"),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/Maximum.problem_7_1_eighteen_to_nineteen"),
+                     DeclarationHandle.Create("D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyToTwentyTwo.problem_7_1_twenty_to_twenty_two")])),
+            Paragraph(DefinitionDsl.Text(
+                "The signed endpoints at residue distances sixteen through twenty-two modulo 81 give the published "
+                + "maximum for 28≤s≤81, s<3^n/3 and t<3^n. This range requires n≥5 and, at s=81, n≥6. The residue conditions imply t≥16. At distances twenty through twenty-two, the attained formula also holds for 27≤s≤81 and s,t≤3^n.")),
             Shared("johnson-ravi-assemble-product-fibers", "assembleProductFibers",
                 "Assembling prescribed fibers", AssemblyFormula(),
                 "Let M, P and C be additive commutative groups, with M finite and equality on P "

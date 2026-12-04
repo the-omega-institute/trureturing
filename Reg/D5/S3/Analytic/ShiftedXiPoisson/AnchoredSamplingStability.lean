@@ -436,4 +436,143 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end ThreeFiniteNorm
 
+namespace ThreeRecoveryRows
+
+private abbrev rowSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, ℝ)
+    (fun _ => Fin 3) (fun _ => Fin 3 → ℝ)
+
+private def rowActual : Realization rowSignature :=
+  realize rowSignature (fun _ p i => tripleScaledRecovery p.1 p.2.1 p.2.2 i) (fun e => nomatch e)
+
+private def nonDominatedRows : Realization rowSignature :=
+  realize rowSignature (fun _ _ i _ => if i = 0 then 1 else 0) (fun e => nomatch e)
+
+private def shiftedRows : Realization rowSignature :=
+  realize rowSignature (fun _ p i j => rowActual.readout () p i j + 1) (fun e => nomatch e)
+
+private def dominanceArena : Arena where
+  signature := rowSignature
+  Law R := ∀ {t x y : ℝ}, t ∈ Ioc 0 1 → 0 < x → x < y → y ≤ 1 →
+    let A := R.readout () ⟨t, x, y⟩
+    (∀ i j : Fin 3, ‖A i j‖₊ ≤ ‖A 1 j‖₊) ∧ 0 ≤ A 1 0
+
+private def inverseArena : Arena where
+  signature := rowSignature
+  Law R := ∀ {t x y : ℝ}, t ∈ Ioc 0 1 → 0 < x → x < y → y ≤ 1 →
+    R.readout () ⟨t, x, y⟩ = Real.pi • (t ^ 3 • (samplingMatrix (![x,y] : Fin 2 → ℝ) t)⁻¹)
+
+private theorem dominance_rejects : ¬ dominanceArena.Law nonDominatedRows := by
+  intro h
+  have hrow := (h (t := 1) (x := 1/2) (y := 1) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)).1 0 0
+  change ‖(1 : ℝ)‖₊ ≤ ‖(0 : ℝ)‖₊ at hrow
+  norm_num at hrow
+
+private theorem scaling_rejects : ¬ inverseArena.Law shiftedRows := by
+  intro h
+  have ht : (1 : ℝ) ∈ Ioc 0 1 := by norm_num
+  have hx : (0 : ℝ) < 1/2 := by norm_num
+  have hxy : (1/2 : ℝ) < 1 := by norm_num
+  have he := congrFun (congrFun (h ht hx hxy le_rfl) 0) 0
+  have he' := congrFun (congrFun (tripleScaledRecovery_eq_scaled_inv ht hx hxy le_rfl) 0) 0
+  change tripleScaledRecovery 1 (1/2) 1 0 0 + 1 =
+    (Real.pi • (1 ^ 3 • (samplingMatrix (![(1/2 : ℝ),1] : Fin 2 → ℝ) 1)⁻¹)) 0 0 at he
+  rw [← he'] at he
+  linarith
+
+private theorem rowDependence : ObservationalDependence rowSignature rowActual := by
+  intro _
+  refine ⟨⟨1, 1/2, 1⟩, 0, 1, ?_⟩
+  intro h
+  have he := congrFun h 1
+  let c := triplePositiveFactor 1 (1/2) / (1 - 1/2)
+  change (8-4*(1*1))*c = (-(8-2*(1*1)))*c at he
+  have hc : 0 < c := by unfold c triplePositiveFactor; positivity
+  linarith
+
+def dominanceFamily : Registration dominanceArena (type_of% @tripleScaledRecovery_middle) where
+  actual := rowActual
+  bridge := Iff.rfl
+  variation := ⟨@tripleScaledRecovery_middle, nonDominatedRows, dominance_rejects⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity dominanceArena.Law
+    rowActual nonDominatedRows dominance_rejects
+  dependence := rowDependence
+
+def inverseFamily : Registration inverseArena (type_of% @tripleScaledRecovery_eq_scaled_inv) where
+  actual := rowActual
+  bridge := Iff.rfl
+  variation := ⟨@tripleScaledRecovery_eq_scaled_inv, shiftedRows, scaling_rejects⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity inverseArena.Law
+    rowActual shiftedRows scaling_rejects
+  dependence := rowDependence
+
+set_option linter.style.longLine false in
+def dominanceAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@tripleScaledRecovery_middle) (Realization rowSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.tripleScaledRecovery_middle.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.ThreeRecoveryRows.dominanceFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨dominanceArena⟩
+  objectArena := .source ⟨dominanceArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source dominanceArena ⟨dominanceFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize rowSignature rowActual.readout rowActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+set_option linter.style.longLine false in
+def inverseAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@tripleScaledRecovery_eq_scaled_inv) (Realization rowSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.tripleScaledRecovery_eq_scaled_inv.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability.ThreeRecoveryRows.inverseFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨inverseArena⟩
+  objectArena := .source ⟨inverseArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source inverseArena ⟨inverseFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize rowSignature rowActual.readout rowActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ThreeRecoveryRows
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingStability

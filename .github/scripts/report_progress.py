@@ -626,9 +626,16 @@ def current_compilers(plan, remote, *, physical_rows=None, unit_receipts=None):
         # A cache unit can unblock extraction. Only matched physical rows establish Release owners.
         previous = len(rows)
         for row in receipts.values():
-            if not row.get("physical"):
-                for name in row["members"]:
-                    rows.setdefault(name, row)
+            if row.get("physical"):
+                # A mixed shard may still be waiting for a sibling unit. The same
+                # compiler output can already be readable at its exact cache address.
+                address = entries.get(row["cache_id"])
+                if not address or any(address[k] != row[k] for k in ("version", "sha256", "bytes")):
+                    continue
+                row = row.copy()
+                del row["physical"]
+            for name in row["members"]:
+                rows.setdefault(name, row)
         remote.unit_count = len(rows) - previous
     return rows
 

@@ -5,6 +5,7 @@ from contextlib import chdir, nullcontext
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -204,49 +205,12 @@ class Installation(unittest.TestCase):
         pin_path = self.root / installer.PIN
         pin_path.parent.mkdir()
         pin_path.write_text(json.dumps(self.pin))
-        self.omega = {"url": "https://github.com/the-omega-institute/omegamath", "type": "git",
-                      "subDir": None, "scope": "the-omega-institute", "rev": A, "name": "omegamath",
-                      "manifestFile": "lake-manifest.json", "inputRev": "v0.1.0", "inherited": False,
-                      "configFile": "lakefile.toml"}
-        self.write_manifest(self.omega)
-
-    def test_retired_host_omega_imports_leave_d5_packages_and_unrelated_files_intact(self):
-        stale = []
-        for variant in ("", "omega-strict", "omega-reference/reg", "omega-common/leanInspectorInterface"):
-            base = self.root / ".lake/build" / variant / "lib/lean"
-            for name in ("OmegaBuild/Commands.olean", "OmegaBuild/Commands.olean.private",
-                         "OmegaBuild/Commands.trace", "OmegaInit.olean", "OmegaInit.olean.hash"):
-                artifact = base / name
-                artifact.parent.mkdir(parents=True, exist_ok=True)
-                artifact.write_bytes(b"previous compiled output")
-                stale.append(artifact)
-        keep = [self.root / ".lake/build/lib/lean/D5/Consumer.olean",
-                self.root / ".lake/build/lib/lean/OmegaBuild/notes.txt",
-                self.root / ".lake/packages/omegamath/.lake/build/lib/lean/OmegaBuild/Commands.olean"]
-        for path in keep:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(b"keep")
-        installer.retire_host_omega_imports(self.root.resolve())
-        installer.retire_host_omega_imports(self.root.resolve())
-        self.assertFalse(any(path.exists() for path in stale))
-        self.assertTrue(all(path.read_bytes() == b"keep" for path in keep))
-
-    def write_manifest(self, omega):
-        entries = [{"name": "mathlib", "type": "git", "rev": OLD}]
-        if omega is not None:
-            entries.append(omega)
-        (self.root / "lake-manifest.json").write_text(json.dumps({
-            "version": "1.3.0", "packagesDir": ".lake/packages", "packages": entries,
-        }))
-
-    def override(self, workspace):
-        return self.root / "tools" / workspace / ".lake/package-overrides.json"
 
     def run_installer(self, *args, fetch=None):
         if fetch is None:
             fetch = Mock(side_effect=AssertionError("unexpected download"))
         with (patch.object(installer, "ROOT", self.root), patch.object(installer, "CACHE", self.cache),
-              patch.object(sys, "argv", ["install-tools.py", *args]),
+              patch.object(sys, "argv", ["install-tools.py", "--archive-only", *args]),
               patch.object(installer.subprocess, "check_output", return_value=b"") as commands,
               patch.object(installer, "urlopen", fetch),
               chdir(self.other)):
@@ -257,14 +221,6 @@ class Installation(unittest.TestCase):
         for name, content in self.payload.items():
             self.assertEqual((self.root / name).read_bytes(), content)
         self.assertEqual((self.root / "tools" / installer.STAMP).read_text(), self.pin["sha256"] + "\n")
-
-    def assert_overrides(self, omega):
-        expected = {"version": "1.3.0", "packages": [omega | {"inherited": True}]}
-        for workspace in self.workspaces:
-            path = self.override(workspace)
-            self.assertEqual(json.loads(path.read_bytes()), expected)
-        self.assert_release_bytes()
-        self.assertFalse((self.root / ".lake/packages/omegamath").exists())
 
     def expired_redirect(self):
         return HTTPError(SIGNED_FIXTURE_URL, 618, "jwt:expired", {}, io.BytesIO())
@@ -300,7 +256,7 @@ class Installation(unittest.TestCase):
         self.assertTrue(expired.fp.closed)
         cached = self.cache / (self.pin["sha256"] + ".tar.gz")
         self.assertEqual(cached.read_bytes(), self.archive.read_bytes())
-        self.assert_overrides(self.omega)
+        self.assert_release_bytes()
 
     def test_repeated_expiry_preserves_the_previous_release(self):
         version = self.prepare_upgrade()
@@ -345,40 +301,114 @@ class Installation(unittest.TestCase):
         self.assert_release_requests(fetch, version, 1)
         self.assert_previous_release_preserved()
 
-    def test_fresh_installs_exact_overrides_before_package_checkout(self):
-        self.run_installer("--archive", str(self.archive))
-        self.assert_overrides(self.omega)
-        self.assertFalse((self.other / "tools").exists())
-        manifest = json.loads((self.root / "lake-manifest.json").read_bytes())
-        self.assertEqual(manifest["packages"][-1], self.omega)
+    @unittest.skipUnless(os.environ.get("REG_WORKSPACE_TEST_CONFIG_DIR"), "requires the Reg workspace release")
+    def test_direct_install_uses_the_pinned_owner_on_full_and_sparse_sources(self):
+        host = Path(__file__).resolve().parents[2]
+        config = os.environ["REG_WORKSPACE_TEST_CONFIG_DIR"]
+        script = self.root / ".github/scripts/install-tools.py"
+        script.parent.mkdir(parents=True)
+        script.write_bytes(Path(installer.__file__).read_bytes())
+        subprocess.run(["git", "init", "-q", self.root], check=True)
 
-    def test_valid_installation_refreshes_overrides_and_preserves_build_files(self):
-        self.run_installer("--archive", str(self.archive))
-        self.assert_overrides(self.omega)
-        build = self.override(self.workspaces[0]).parent / "existing-build"
+        def install(*args, check=True, controller=config):
+            env = os.environ.copy()
+            env.pop("TRURETURING_REG_CONFIG_DIR", None)
+            trusted = env.get("MISE_TRUSTED_CONFIG_PATHS", "")
+            env["MISE_TRUSTED_CONFIG_PATHS"] = os.pathsep.join(
+                [trusted, str(self.root), str(config)])
+            if controller is not None:
+                env["TRURETURING_REG_CONFIG_DIR"] = str(controller)
+            return subprocess.run([sys.executable, "-I", "-B", script, *args], cwd=self.other,
+                                  env=env, capture_output=True, text=True, check=check)
+
+        def override(workspace):
+            return self.root / "tools" / workspace / ".lake/package-overrides.json"
+
+        marker = self.root / ".config/mise/conf.d/reg-interface.toml"
+        marker.parent.mkdir(parents=True)
+        marker.write_bytes((host / ".config/mise/conf.d/reg-interface.toml").read_bytes())
+        (marker.parent / "reg-workspace.toml").write_bytes((Path(config) / "reg-workspace.toml").read_bytes())
+        reg = self.root / "Reg"
+        reg.mkdir()
+        for path in ("lake-manifest.json", "lakefile.toml"):
+            (reg / path).write_bytes((host / "Reg" / path).read_bytes())
+        manifest = self.root / "lake-manifest.json"
+        manifest.write_bytes((host / "lake-manifest.json").read_bytes())
+        # Explicit controller inputs must not fall back to the source pin.
+        missing = self.other / "missing"
+        incomplete = self.other / "incomplete"
+        incomplete.mkdir()
+        (incomplete / "reg-interface.toml").write_bytes(marker.read_bytes())
+        for controller in (missing, incomplete):
+            rejected = install("--archive", str(self.archive), check=False, controller=controller)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("missing required Reg workspace pin", rejected.stderr)
+            self.assertFalse((self.root / "tools").exists())
+
+        lock = reg / "lakefile.toml"
+        original = lock.read_text()
+        lock.write_text(original.replace("reg-interface", "wrong-directory"))
+        rejected = install("--archive", str(self.archive), check=False)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("trureturing-reg-workspace", rejected.stderr)
+        self.assertFalse((self.root / "tools").exists())
+        inode = (self.cache / "install.lock").stat().st_ino
+        lock.write_text(original)
+        stale = self.root / ".lake/build/lib/lean/OmegaMath.olean"
+        stale.parent.mkdir(parents=True, exist_ok=True)
+        stale.write_bytes(b"obsolete host import")
+        trace = stale.with_suffix(".trace")
+        trace.write_bytes(b"obsolete trace")
+
+        install()
+        self.assertFalse(stale.exists())
+        self.assertFalse(trace.exists())
+        for workspace, expected in zip(self.workspaces, (
+            {"omegamath", "leanInspectorInterface"}, {"omegamath", "leanInspectorInterface"}, {"omegamath"}
+        )):
+            packages = json.loads(override(workspace).read_bytes())["packages"]
+            self.assertEqual({entry["name"] for entry in packages}, expected)
+        self.assertFalse((self.root / ".lake/packages").exists())
+        self.assert_release_bytes()
+
+        stamp = self.root / "tools" / installer.STAMP
+        stamp_inode = stamp.stat().st_ino
+        override(self.workspaces[0]).write_text("{}")
+        build = override(self.workspaces[0]).parent / "existing-build"
         build.write_bytes(b"saved compiler output")
-        self.override(self.workspaces[1]).unlink()
-        updated = self.omega | {"rev": B_NEW, "inputRev": "v0.1.1"}
-        self.write_manifest(updated)
-        with patch.object(installer, "unpack", side_effect=AssertionError("valid tools should be reused")):
-            self.run_installer()
-        self.assert_overrides(updated)
+        install(controller=None)
         self.assertEqual(build.read_bytes(), b"saved compiler output")
-        self.assertEqual(list(self.cache.glob("previous-*")), [])
+        self.assertEqual((self.cache / "install.lock").stat().st_ino, inode)
+        self.assertEqual(stamp.stat().st_ino, stamp_inode)
+        self.assertEqual(
+            {entry["name"] for entry in json.loads(override(self.workspaces[0]).read_bytes())["packages"]},
+            {"omegamath", "leanInspectorInterface"},
+        )
 
-    def test_protected_base_without_omega_and_stale_override(self):
-        self.write_manifest(None)
-        self.run_installer("--archive", str(self.archive))
-        self.assert_release_bytes()
-        self.assertTrue(all(not self.override(workspace).exists() for workspace in self.workspaces))
-        self.write_manifest(self.omega)
-        self.run_installer()
-        self.assert_overrides(self.omega)
-        self.write_manifest(None)
-        with patch.object(installer, "unpack", side_effect=AssertionError("valid tools should be reused")):
-            self.run_installer()
-        self.assertTrue(all(not self.override(workspace).exists() for workspace in self.workspaces))
-        self.assert_release_bytes()
+        # Cone-sparse source retains its root manifest and uses a declared
+        # controller owner, even without the Reg configuration and subtree.
+        marker.unlink()
+        (marker.parent / "reg-workspace.toml").unlink()
+        for path in reg.iterdir():
+            path.unlink()
+        reg.rmdir()
+        install()
+        for workspace in self.workspaces:
+            packages = json.loads(override(workspace).read_bytes())["packages"]
+            self.assertEqual([entry["name"] for entry in packages], ["omegamath"])
+        before = [override(workspace).read_bytes() for workspace in self.workspaces]
+        # The archive-only bootstrap has no manifest and requires no owner.
+        manifest.unlink()
+        install("--archive-only", controller=missing)
+        self.assertEqual([override(workspace).read_bytes() for workspace in self.workspaces], before)
+        self.assertEqual(stamp.stat().st_ino, stamp_inode)
+
+        # On a source without Omega or the registered Reg interface, obsolete
+        # overrides disappear on active preparation without reinstalling.
+        manifest.write_text(json.dumps({"version": "1.3.0", "packages": []}))
+        install()
+        self.assertTrue(all(not override(workspace).exists() for workspace in self.workspaces))
+        self.assertEqual(stamp.stat().st_ino, stamp_inode)
 
     def test_reinstall_preserves_the_inspectors_live_report_workspace(self):
         self.run_installer("--archive", str(self.archive))
@@ -393,30 +423,6 @@ class Installation(unittest.TestCase):
             self.assertTrue((view / manifest.name).samefile(manifest))
             saved, = self.cache.glob("previous-*/tools/local-notes")
             self.assertEqual(saved.read_text(), "local")
-
-    def test_sparse_bootstrap_without_manifest(self):
-        manifest = self.root / "lake-manifest.json"
-        manifest.unlink()
-        self.run_installer("--archive", str(self.archive))
-        self.assert_release_bytes()
-        self.assertTrue(all(not self.override(workspace).exists() for workspace in self.workspaces))
-        self.write_manifest(self.omega)
-        self.run_installer()
-        self.assert_overrides(self.omega)
-        manifest.unlink()
-        with patch.object(installer, "unpack", side_effect=AssertionError("valid tools should be reused")):
-            self.run_installer()
-        self.assert_overrides(self.omega)
-
-    def test_rejects_ambiguous_or_unpinned_omega(self):
-        path = self.root / "lake-manifest.json"
-        for entries in ([self.omega, self.omega], [self.omega | {"rev": A[:12]}],
-                        [self.omega | {"type": "path"}]):
-            with self.subTest(entries=entries):
-                path.write_text(json.dumps({"version": "1.3.0", "packages": entries}))
-                with self.assertRaisesRegex(ValueError, "omegamath"):
-                    self.run_installer("--archive", str(self.archive))
-                self.assertFalse((self.root / "tools").exists())
 
     def test_cache_revision_only_caches_the_historical_release(self):
         with (patch.object(installer, "ROOT", self.root), patch.object(installer, "CACHE", self.cache),
@@ -435,17 +441,24 @@ class Installation(unittest.TestCase):
         self.assertFalse((self.root / "tools").exists())
         self.assertEqual(installer.digest(self.cache / (self.pin["sha256"] + ".tar.gz")), self.pin["sha256"])
 
-    def test_failed_atomic_replace_preserves_existing_override(self):
+    def test_failed_archive_activation_preserves_previous_install(self):
         self.run_installer("--archive", str(self.archive))
-        self.assert_overrides(self.omega)
-        override = self.override(self.workspaces[0])
-        before = override.read_bytes()
-        self.write_manifest(self.omega | {"rev": B_NEW})
-        with patch.object(installer.os, "replace", side_effect=OSError("fixture replacement failure")):
-            with self.assertRaisesRegex(OSError, "fixture replacement failure"):
+        target = self.root / "tools"
+        # Force a staged upgrade and fail only the activation rename.
+        program = target / "Makefile"
+        program.write_text("local edit")
+        original_rename = Path.rename
+
+        def reject_activation(path, destination):
+            if destination == target and path.name == "tools" and path.parent.parent == self.cache and not path.parent.name.startswith("previous-"):
+                raise OSError("fixture activation failure")
+            return original_rename(path, destination)
+
+        with patch.object(Path, "rename", reject_activation):
+            with self.assertRaisesRegex(OSError, "fixture activation failure"):
                 self.run_installer()
-        self.assertEqual(override.read_bytes(), before)
-        self.assertEqual(list(override.parent.iterdir()), [override])
+        self.assertEqual(program.read_text(), "local edit")
+        self.assertEqual((target / installer.STAMP).read_text(), self.pin["sha256"] + "\n")
 
 
 class ConsumerGit(unittest.TestCase):

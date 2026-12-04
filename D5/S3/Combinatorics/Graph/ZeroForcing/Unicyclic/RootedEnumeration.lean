@@ -12,8 +12,8 @@ import Batteries.Tactic.OpenPrivate
 
 namespace D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic
 
-open private depth Child Descendant descendant_depth_le siblings_descendants_disjoint ParentClosed.ancestor_mem
-  from D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic.NativeForest
+open D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic (depth Child Descendant descendant_depth_le siblings_descendants_disjoint)
+open private ParentClosed.ancestor_mem from D5.S3.Combinatorics.Graph.ZeroForcing.Unicyclic.NativeForest
 
 section
 

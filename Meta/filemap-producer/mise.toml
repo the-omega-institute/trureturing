@@ -1,16 +1,66 @@
-# CI adapter source e2072e21172e5b0dec6430fe274549f45f2d1de3
+# CI adapter source 7c7923f0b4de171d9862eb0c9d9a770df3f18f8b
 [tools."http:trureturing-ci-check"]
-version = "0.1.0-alpha.10.pr.34.2"
+version = "0.1.0-alpha.23.pr.60"
 bin = "trureturing-ci-check"
 
 [tools."http:trureturing-ci-check".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.10.pr.34.2/trureturing-ci-check-macos-aarch64.tar.gz"
-checksum = "sha256:73cd2d8ac769d9d16475d1add30bbc8338eee9af7c9e190cf858a42af6f89178"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.23.pr.60/trureturing-ci-check-macos-aarch64.tar.gz"
+checksum = "sha256:84c1bc26c11597052597a770df806dea7a80e3cb310db04e51854d82fcb6a69a"
 
 [tools."http:trureturing-ci-check".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.10.pr.34.2/trureturing-ci-check-linux-aarch64.tar.gz"
-checksum = "sha256:29960b7b0c65ffdd6bb4bf9d31e75680756a3da14778adf15527661c588f27a1"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.23.pr.60/trureturing-ci-check-linux-aarch64.tar.gz"
+checksum = "sha256:0eae87c30e008348fc6fb9be6222dcac6331acbb1587084ca3b5492a89f2617b"
 
 [tools."http:trureturing-ci-check".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.10.pr.34.2/trureturing-ci-check-linux-x86_64.tar.gz"
-checksum = "sha256:2b1a988422290f1171126626462cafad539ade166e07a0b528b5c31b3512c3f3"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.23.pr.60/trureturing-ci-check-linux-x86_64.tar.gz"
+checksum = "sha256:80b75ef8f2a1622ed79210c8785f26e8a786d2fa573c354fba8b9552df533c89"
+
+# Chrono CI source ec6ab11d513a911629f0528f353f8cf108ba6c11
+[tools."http:chrono-ci"]
+version = "0.1.17-alpha.3"
+bin = "chrono-ci"
+
+[tools."http:chrono-ci".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-macos-aarch64"
+checksum = "sha256:bbc12f4f211c0e17f6f88252e185d223e21628620f6f7e06d941e24939b41412"
+
+[tools."http:chrono-ci".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-x86_64"
+checksum = "sha256:a713fd4f011212e3ff7580594b097a51531c49c3c548f3254af62985c75fd63f"
+
+[tools."http:chrono-ci".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.17-alpha.3/chrono-ci-linux-aarch64"
+checksum = "sha256:00daf0a95c8ab10c8a41ef4d81a895e38a76badba67f2b5c999d4eaa771c2f0c"
+
+# Source f38d85d2696d6e07cd23faf747bb1edbc6db2c3c
+[tools."http:trureturing-scribe-filemap"]
+version = "source-f38d85d2696d"
+url = "https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/f38d85d2696d6e07cd23faf747bb1edbc6db2c3c"
+checksum = "sha256:8062b52bed09ca36225e38778b4581969ee3b965e700a89ed4914296a0b34461"
+format = "tar.gz"
+strip_components = 1
+bin_path = "bin"
+
+# Lean dependency cache source c759683dc302b9e8b14966aed04996dda4cc3f14
+[tools."http:trureturing-dependency-cache"]
+version = "0.1.0-alpha.6.pr.104"
+bin = "trureturing-dependency-cache"
+
+[tools."http:trureturing-dependency-cache".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-linux-aarch64"
+checksum = "sha256:1e935ccd94a5f81244db3730f32af640c02fccb7cb9f6a3261098ec778679702"
+
+[tools."http:trureturing-dependency-cache".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-linux-x86_64"
+checksum = "sha256:a298f6c53ef8a686690b50a96d9d263ab2df00b9117defcb829baf1c6f04ba7e"
+
+[tools."http:trureturing-dependency-cache".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.6.pr.104/trureturing-dependency-cache-macos-aarch64"
+checksum = "sha256:913a1d8e001015e5c940db4f452703b98c4b12133da708c7c16d599d2bee2ae6"
+
+[env]
+TRURETURING_FILEMAP_SCRIBE_BINDINGS = "1"
+TRURETURING_FILEMAP_SCRIBE_RELEASE_BINDING = "1"
+TRURETURING_FILEMAP_SCRIBE_FETCH_BINDING = "1"
+TRURETURING_FILEMAP_SCRIBE_SDK_BINDING = "1"
+TRURETURING_FILEMAP_SCRIBE_REPORT_BINDING = "1"
