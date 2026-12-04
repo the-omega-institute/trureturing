@@ -43,10 +43,7 @@ internal sealed class MandalMohanStepFiveDocument : IScribeDocumentDefinition
                     + "in the class 17 modulo 30. Their Fibonacci values at twice the prime "
                     + "index are unbounded. The summation index starts at zero, so the first "
                     + "term is the fifth Fibonacci number and the last is at index 5n."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("mandal-mohan-step-five-remark-1-6"),
-                    ResolutionKind.Proved)))));
+                DescribeRole.Theorem))));
 
     private static Formula Naturals() => Seq(Mathbb, Grp(F.Id("N")));
 

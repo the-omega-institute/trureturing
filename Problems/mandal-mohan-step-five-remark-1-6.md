@@ -2,10 +2,9 @@
 slug: mandal-mohan-step-five-remark-1-6
 bibkey: mandalmohan2026integralmeans
 doi: 10.48550/arXiv.2611.32519
-url: https://arxiv.org/html/2611.32519v1#S1.Thmtheorem6
 triage: theorem
 motivation_gids:
-  - D5/S3/Arith/Recurrence/MandalMohanStepFive.result
+  - D5/S3/Arith/GoldenApparition.fibonacci_apparition_entry_point
 ---
 
 # Mandal and Mohan's Step-Five Fibonacci Sum
@@ -72,3 +71,8 @@ unboundedness. The sum starts at index zero with summand $F_{5(i+1)}$.
 - **Admission.** The tier-one slice was preregistered in [issue #39614](https://github.com/the-omega-institute/trureturing/issues/39614).
 - **Proved.** The offset-zero, step-five case of Remark 1.6 has an unbounded family.
 - **Open in this settlement.** The other slices of Remark 1.6 and the square-sum Conjecture 1.9 fall outside the two theorem statements.
+
+## ASSUMED-UNVERIFIED
+
+Literature completeness beyond the sources inspected for issue #39614 is
+ASSUMED-UNVERIFIED.
