@@ -8,7 +8,7 @@ internal sealed class RozmanSelfReverseDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RozmanSelfReverse.";
     private static readonly LibraryNoteRef Paper =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/rozman2026selfreverse");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/rozman2026selfreverse");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Every remaining Rose window graph in Rozman's Section 5.3 lacks a self-reverse distance magic labeling.",
