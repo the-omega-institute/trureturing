@@ -1440,3 +1440,25 @@ edge bounds follow from disjoint crossing diagonals and the
 structure of the graph of missing fiber edges.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7422214013)
+
+## Independence number of a minimal fifteen-label two-triple support
+
+A jointly tetrahedron-minimal pure support on fifteen labels with
+two independent rational triple products from four degree-one
+classes has independence number at most four. The top cycle space
+has dimension two, and the vertices that some nonzero top cycle
+can omit form an independent set. Consequently at least eleven
+vertices occur in every nonzero top cycle.
+
+An independent five-set would leave a ten-label complement with
+injective six-label restrictions and five-label kernels contained
+in one plane. Filling the localized cycles in the clique complex
+of a vertex link would remove its apex while preserving both
+evaluations. The flag homology and restriction ranks therefore
+force each link of an independent apex to be one of two graphs
+on the ten complementary labels. The simultaneous period-rank
+test leaves at most one labeled partner for any fixed link.
+The graph enumeration and the relabeling test were reproduced
+by independent implementations.
+
+[Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7422361207)
