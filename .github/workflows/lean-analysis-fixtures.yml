@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - producer-workflow-python-files-dev
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'producer-workflow-python-files-dev' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,79 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  producer-workflow-python-files-dev:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'producer-workflow-python-files-dev' &&
+      github.ref == 'refs/heads/integration-ci-producer-workflow-python-files-dev-1f31ffdf18-paired-diagnostics-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      FILEMAP_REPLAY: '{"base": "5a39059aa3c35b7d9faa61ac11a1a3a0227ff269", "head": "1f31ffdf183c393cd8c01e2aba860d4787f0bf66", "rollback": "ff71fd6eeaef629310b89a84e024fcec325c3c2c", "anchor": "332aa9b164286bf9968d8436ff4841f2c754d933", "states": {"original": "5a39059aa3c35b7d9faa61ac11a1a3a0227ff269", "candidate": "1f31ffdf183c393cd8c01e2aba860d4787f0bf66", "rollback": "ff71fd6eeaef629310b89a84e024fcec325c3c2c", "archive_only": "c94e103a8f7f534238e024285a72551997679f2d", "cold_original": "f0a1ec430426fb4eb0e0b885a36a81fecebed2ad", "cold_candidate": "3bf086e5a51b10c047180292ddb5486429ae9948"}, "files": ["Meta/FILEMAP.toml", "Meta/tools-release.json"], "names": ["tools/scripts/workflow/test_ci_checks.py", "tools/scripts/workflow/test_ci_compute.py", "tools/scripts/workflow/test_ci_contract.py", "tools/scripts/workflow/test_ci_detect.py"], "new_pin": {"version": "v0.1.1-pr.190.319.g768e0e0336ed", "sha256": "b4701897edf78fc1c1e3f5f810306505039d97730782c2fedad65c5aa491d8cc", "source_sha": "768e0e0336ed176f6da82e046610ff07e4f45819", "previous_pin": "f3ea6eedb3f72436239b5f2a38f5827a7b2a8f69"}, "old_pin": {"version": "v0.1.1-pr.189.318.g863f29a4ec14", "sha256": "9dbca25433de575534785e08248202bc5a4cfc7156d73999ab01dc393b26ba96", "source_sha": "863f29a4ec14d837ceb721fdf7470062485dc874", "previous_pin": "2b7e45ffd6e5c81209731fe7691a297b0f9c0ec5"}}'
+      FILEMAP_STATES: '{"original": "5a39059aa3c35b7d9faa61ac11a1a3a0227ff269", "candidate": "1f31ffdf183c393cd8c01e2aba860d4787f0bf66", "rollback": "ff71fd6eeaef629310b89a84e024fcec325c3c2c", "archive_only": "c94e103a8f7f534238e024285a72551997679f2d", "cold_original": "f0a1ec430426fb4eb0e0b885a36a81fecebed2ad", "cold_candidate": "3bf086e5a51b10c047180292ddb5486429ae9948"}'
+      TEST_HOST_BASE: '5a39059aa3c35b7d9faa61ac11a1a3a0227ff269'
+      TEST_HOST_CANDIDATE: '1f31ffdf183c393cd8c01e2aba860d4787f0bf66'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/producer-workflow-python-files-dev
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/producer-workflow-python-files-dev/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '1f31ffdf183c393cd8c01e2aba860d4787f0bf66'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Fetch the complete and aggregate-free host and rollback snapshots
+        run: |
+          for rev in $(jq -r '.[]' <<< "$FILEMAP_STATES"); do
+            git fetch --no-tags --no-write-fetch-head origin "$rev"
+          done
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the public FILEMAP Make and registered CI unit on the paired archives
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: producer-workflow-python-files-dev
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
