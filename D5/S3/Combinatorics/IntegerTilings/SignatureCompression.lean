@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/SignatureCompression
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Preserve the packing ratio when compressing all unused digit depths. -/
 import D5.S3.Combinatorics.IntegerTilings.DigitDeletion
 import Mathlib.Logic.Equiv.Prod

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/CRTWords
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Identify common-prefix lengths of CRT digit strings with prime-power difference depths. -/
 import D5.S3.Combinatorics.IntegerTilings.TilingChineseRemainder
 import D5.S3.Combinatorics.IntegerTilings.DigitDeletion

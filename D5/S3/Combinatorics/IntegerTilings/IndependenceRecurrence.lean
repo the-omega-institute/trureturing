@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/IndependenceRecurrence
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Compute finite graph independence numbers by splitting on a selected vertex. -/
 import D5.S3.Combinatorics.IntegerTilings.SignatureCompression
 

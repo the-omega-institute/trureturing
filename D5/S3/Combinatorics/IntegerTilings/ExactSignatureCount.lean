@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/ExactSignatureCount
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Count subsets with exact edge-label signatures by signed clique inclusion–exclusion. -/
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.SimpleGraph.Clique

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/ExactCutoffCount
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Count all power-of-two tiles of the integers at each natural exponent cutoff. -/
 import D5.S3.Combinatorics.IntegerTilings.PowerEven
 

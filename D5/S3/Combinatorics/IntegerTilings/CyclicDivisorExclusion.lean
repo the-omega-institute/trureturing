@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/CyclicDivisorExclusion
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Characterize cyclic integer tilings by divisor exclusion and cardinality. -/
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.Field.ZMod

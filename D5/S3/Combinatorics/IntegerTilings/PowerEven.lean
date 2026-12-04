@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/PowerEven
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Exclude even-cardinality tiles of powers of two of size at least four. -/
 import D5.S3.Combinatorics.IntegerTilings.PowerSignatures
 

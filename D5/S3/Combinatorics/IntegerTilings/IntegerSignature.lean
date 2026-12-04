@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/IntegerSignature
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Characterize finite integer tiles by a compressed graph of difference valuations. -/
 import D5.S3.Combinatorics.IntegerTilings.CRTWords
 import D5.S3.Combinatorics.IntegerTilings.SignatureCompression

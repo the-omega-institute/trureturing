@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/TilingChineseRemainder
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Identify residues with their prime-power coordinates. -/
 import D5.S3.Combinatorics.IntegerTilings.IntegerTilingPeriodicity
 import Mathlib.Data.ZMod.QuotientRing

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/PowerSignatures
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Express the integer tiling criterion for powers of two in terms of exponent gaps. -/
 import D5.S3.Combinatorics.IntegerTilings.IntegerSignature
 import D5.S3.Combinatorics.IntegerTilings.ExactSignatureCount

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/IntegerTilingPeriodicity
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Relate integer tilings to finite cyclic factorizations with supported periods. -/
 import D5.S3.Combinatorics.IntegerTilings.PrimeSupportPeriodReduction
 import D5.S3.Combinatorics.IntegerTilings.PowerOfTwoTile

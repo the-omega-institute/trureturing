@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/IntegerTilings/PrimeSupportPeriodReduction
    mirror-E: none(waiver:symbolic-proof)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Remove period prime factors outside the cardinality support of a finite tile. -/
 import D5.S3.Combinatorics.IntegerTilings.CyclicDivisorExclusion
 
