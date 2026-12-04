@@ -3,6 +3,8 @@
 from graphlib import TopologicalSorter
 import hashlib
 import json
+import os
+import subprocess
 import re
 import tomllib
 from pathlib import Path
@@ -44,10 +46,24 @@ def unit_row(key, members):
     return compiler_unit_row(key, members)
 
 
+def unit_rows(root, toolchain, requests):
+    profile = root / "Meta/omega-plan-units"
+    if (profile / "mise.toml").is_file():
+        payload = {"toolchain": toolchain, "units": requests}
+        result = subprocess.check_output(
+            ["mise", "-C", str(profile), "exec", "http:trureturing-omega-audit-profile", "--",
+             "trureturing-omega-audit-profile", "plan-unit-rows"],
+            cwd=root, input=json.dumps(payload).encode(), env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        return json.loads(result)
+
+    from lean_module_dag import unit_key
+    return [unit_row(unit_key(toolchain, {source: digest}, identity), [identity[2]])
+            for source, digest, identity in requests]
+
+
 def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, strict_needs=(),
           audit_driver="OmegaChecks.Audit", root=ROOT):
-    from lean_module_dag import unit_key
-
     selected = scope["consumers"]
     strict = graphs["strict"]
     members = reachable(strict, selected)
@@ -56,20 +72,16 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
         return n.partition(".")[0]
 
     report_modules = sorted(n for n in members if family(n) not in bases | {"OmegaBuild"})
-    units = {}
-    parents = {}
-    ids = {}
+    requests = []
+    prerequisites = []
     hashes = {}
     def add(kind, backend, name, source, deps, **options):
         rel = source.relative_to(root).as_posix()
         if rel not in hashes:
             hashes[rel] = hashlib.sha256(source.read_bytes()).hexdigest()
         identity = [kind, backend, name, context.get(backend), options]
-        key = unit_key(toolchain, {rel: hashes[rel]}, identity)
-        units[key] = {**unit_row(key, [name]), "kind": kind, "backend": backend,
-                      "module": name, "source": rel, "context": identity, **options}
-        ids[(kind, backend, name)] = key
-        parents[key] = set(deps)
+        requests.append((rel, hashes[rel], identity))
+        prerequisites.append(deps)
 
     # Model actual imports for each underlying Lake descriptor. The release's
     # product, strict and official facades retain names while changing sources.
@@ -160,6 +172,17 @@ def build(scope, sources, graphs, *, mixed, certificates, toolchain, context, st
                 deps.add(("compile", "hosted", n))
         add("audit", "both", n, sources["product"][n], deps, basis_only=basis_only,
             basis=sorted(ports), owners=sorted(project & imports), comparisons=comparisons)
+
+    units = {}
+    parents = {}
+    ids = {}
+    for (rel, _, identity), deps, row in zip(requests, prerequisites, unit_rows(root, toolchain, requests), strict=True):
+        kind, backend, name, _, options = identity
+        key = row["fingerprint"]
+        units[key] = {**row, "kind": kind, "backend": backend, "module": name, "source": rel,
+                      "context": identity, **options}
+        ids[(kind, backend, name)] = key
+        parents[key] = deps
 
     for key, deps in parents.items():
         units[key]["deps"] = sorted(ids[d] for d in deps)
