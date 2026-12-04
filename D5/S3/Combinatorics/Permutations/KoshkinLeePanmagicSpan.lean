@@ -19,11 +19,9 @@ namespace D5.Combinatorics.Permutations.KoshkinLeePanmagicSpan
 open scoped BigOperators
 open Finset
 
-abbrev Square (n : ℕ) := Matrix (ZMod n) (ZMod n) ℝ
-
 def IsPolya (n : ℕ) : Prop := 1 < n ∧ ¬ 2 ∣ n ∧ ¬ 3 ∣ n
 
-def IsPanmagic (n : ℕ) [NeZero n] (M : Square n) : Prop :=
+def IsPanmagic (n : ℕ) [NeZero n] (M : Matrix (ZMod n) (ZMod n) ℝ) : Prop :=
   ∃ magicSum : ℝ,
     (∀ i : ZMod n, ∑ j : ZMod n, M i j = magicSum) ∧
     (∀ j : ZMod n, ∑ i : ZMod n, M i j = magicSum) ∧
@@ -33,19 +31,19 @@ def IsPanmagic (n : ℕ) [NeZero n] (M : Square n) : Prop :=
 def affinePermutation (n : ℕ) (a : (ZMod n)ˣ) (b : ZMod n) : Equiv.Perm (ZMod n) :=
   a.mulLeft.trans (Equiv.addRight b)
 
-def affineMatrix (n : ℕ) (a : (ZMod n)ˣ) (b : ZMod n) : Square n :=
+def affineMatrix (n : ℕ) (a : (ZMod n)ˣ) (b : ZMod n) : Matrix (ZMod n) (ZMod n) ℝ :=
   ((affinePermutation n a b).permMatrix ℝ).transpose
 
-def affinePanmagicMatrices (n : ℕ) [NeZero n] : Set (Square n) :=
+def affinePanmagicMatrices (n : ℕ) [NeZero n] : Set (Matrix (ZMod n) (ZMod n) ℝ) :=
   {M | ∃ (a : (ZMod n)ˣ) (b : ZMod n), M = affineMatrix n a b ∧ IsPanmagic n M}
 
-def affineSpan (n : ℕ) [NeZero n] : Submodule ℝ (Square n) :=
+def affineSpan (n : ℕ) [NeZero n] : Submodule ℝ (Matrix (ZMod n) (ZMod n) ℝ) :=
   Submodule.span ℝ (affinePanmagicMatrices n)
 
 def claim : Prop :=
   ∀ n : ℕ, ∀ hn : 1 < n, ¬ 2 ∣ n → ¬ 3 ∣ n →
     letI : NeZero n := ⟨Nat.ne_zero_of_lt hn⟩
-    ∀ M : Square n, M ∈ affineSpan n ↔ IsPanmagic n M
+    ∀ M : Matrix (ZMod n) (ZMod n) ℝ, M ∈ affineSpan n ↔ IsPanmagic n M
 
 section Fourier
 variable {n : ℕ} [NeZero n]
@@ -59,7 +57,7 @@ private noncomputable def mode (z : ZMod n × ZMod n) : AddChar (ZMod n × ZMod 
     congr 1
     ring
 
-@[simp] theorem mode_apply (z w : ZMod n × ZMod n) :
+@[simp] private theorem mode_apply (z w : ZMod n × ZMod n) :
     mode z w = ZMod.stdAddChar (z.1 * w.1 + z.2 * w.2) := rfl
 
 private theorem mode_injective : Function.Injective (mode (n := n)) := by
@@ -291,7 +289,7 @@ private theorem affine_panmagic_iff (a : (ZMod n)ˣ) (b : ZMod n) :
     exact ⟨1, hrow, hcol, fun k => (hdiag k).trans ((unit_iff_delta _ b).1 hd k),
       fun k => (hanti k).trans ((unit_iff_delta _ b).1 ha k)⟩
 
-private def uncurrySquare : Square n ≃ₗ[ℝ] (ZMod n × ZMod n → ℝ) where
+private def uncurrySquare : Matrix (ZMod n) (ZMod n) ℝ ≃ₗ[ℝ] (ZMod n × ZMod n → ℝ) where
   toEquiv := (Equiv.curry _ _ _).symm
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -380,7 +378,7 @@ private theorem mem_panmagic {K : Type*} [Field K] {M : ZMod n × ZMod n → K} 
   simp only [panmagic, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply, sub_eq_zero]
   exact ⟨fun h => ⟨_, h⟩, fun ⟨c, h⟩ f k => (h f k).trans (h .row 0).symm⟩
 
-private theorem square_panmagic (M : Square n) :
+private theorem square_panmagic (M : Matrix (ZMod n) (ZMod n) ℝ) :
     uncurrySquare M ∈ panmagic ℝ ↔ IsPanmagic n M := by
   rw [mem_panmagic]
   constructor
@@ -552,7 +550,7 @@ private theorem affine_le_panmagic :
   exact (square_panmagic _).2 h
 
 private theorem affine_iff_eq_panmagic :
-    (∀ M : Square n, M ∈ affineSpan n ↔ IsPanmagic n M) ↔
+    (∀ M : Matrix (ZMod n) (ZMod n) ℝ, M ∈ affineSpan n ↔ IsPanmagic n M) ↔
       (affineSpan n).map (uncurrySquare (n := n)).toLinearMap = panmagic ℝ := by
   constructor
   · intro h
@@ -649,7 +647,7 @@ private theorem support_ssubset_composite (hn : IsPolya n) (hc : ¬ n.Prime) :
 
 /-- In each Pólya order, the affine matrices span precisely in prime order. -/
 theorem affine_spans_iff_prime (hn : IsPolya n) :
-    (∀ M : Square n, M ∈ affineSpan n ↔ IsPanmagic n M) ↔ n.Prime := by
+    (∀ M : Matrix (ZMod n) (ZMod n) ℝ, M ∈ affineSpan n ↔ IsPanmagic n M) ↔ n.Prime := by
   rw [affine_iff_eq_panmagic]
   have hrank : Module.finrank ℝ ((affineSpan n).map (uncurrySquare (n := n)).toLinearMap) =
       Nat.card ↥(Support (ZMod n)) :=
@@ -677,117 +675,15 @@ theorem affine_span_rank_formula (hn : IsPolya n) :
       ∏ p ∈ n.primeFactors, localFactor p (n.factorization p) :=
   affine_span_finrank.trans (support_card_factorization (NeZero.ne n) hn.2.1 hn.2.2)
 
-omit [NeZero n] in
-private theorem good_nonzero (r s : ZMod n) :
-    (∀ f : Family, direction f (r, s) ≠ 0) ↔ s ≠ 0 ∧ r ≠ 0 ∧ r ≠ s ∧ r ≠ -s := by
-  constructor
-  · intro h
-    exact ⟨h .row, h .column, fun hr => h .sum (sub_eq_zero.mpr hr),
-      fun hr => h .difference (eq_neg_iff_add_eq_zero.mp hr)⟩
-  · rintro ⟨hs, hr, hdiff, hsum⟩ f
-    cases f
-    · exact hs
-    · exact hr
-    · exact fun h => hsum (eq_neg_iff_add_eq_zero.mpr h)
-    · exact fun h => hdiff (sub_eq_zero.mp h)
-
-private theorem good_count (h2 : IsUnit (2 : ZMod n)) :
-    Nat.card ↥(Good (ZMod n)) = 1 + (n - 1) * (n - 3) := by
-  classical
-  let J := {s : ZMod n // s ≠ 0}
-  let B (s : J) := {r : ZMod n // r ≠ 0 ∧ r ≠ s.val ∧ r ≠ -s.val}
-  let h0 : (0 : ZMod n × ZMod n) ∈ Good (ZMod n) := Or.inl rfl
-  let map : Unit ⊕ (Σ s : J, B s) → ↥(Good (ZMod n)) :=
-    Sum.elim (fun _ => ⟨0, h0⟩) (fun z =>
-      ⟨(z.2.val, z.1.val), Or.inr ((good_nonzero _ _).2 ⟨z.1.property, z.2.property⟩)⟩)
-  have hmap : Function.Bijective map := by
-    constructor
-    · intro x y h
-      have he := congrArg Subtype.val h
-      cases x with
-      | inl u =>
-        cases y with
-        | inl v => cases u; cases v; rfl
-        | inr v => exact (v.1.property (congrArg Prod.snd he).symm).elim
-      | inr u =>
-        cases y with
-        | inl v => exact (u.1.property (congrArg Prod.snd he)).elim
-        | inr v =>
-          obtain ⟨⟨s, hs⟩, ⟨r, hr⟩⟩ := u
-          obtain ⟨⟨t, ht⟩, ⟨q, hq⟩⟩ := v
-          have hst : s = t := congrArg Prod.snd he
-          have hrq : r = q := congrArg Prod.fst he
-          subst t
-          subst q
-          rfl
-    · rintro ⟨⟨r, s⟩, h | h⟩
-      · exact ⟨.inl (), Subtype.ext h.symm⟩
-      · obtain ⟨hs, hr⟩ := (good_nonzero r s).1 h
-        exact ⟨.inr ⟨⟨s, hs⟩, r, hr⟩, rfl⟩
-  have hc (s : J) : Nat.card (B s) = n - 3 := by
-    let bad : Finset (ZMod n) := {0, s.val, -s.val}
-    have hne : s.val ≠ -s.val := by
-      intro h
-      have hz : (2 : ZMod n) * s.val = 0 := by
-        rw [two_mul]
-        nth_rw 1 [h]
-        simp
-      obtain ⟨u, hu⟩ := h2
-      exact s.property (u.mulLeft.injective (by simpa [hu] using hz))
-    have hb : bad.card = 3 := by simp [bad, s.property, Ne.symm s.property, hne]
-    have he (r : ZMod n) : (r ≠ 0 ∧ r ≠ s.val ∧ r ≠ -s.val) ↔ r ∉ bad := by
-      simp [bad]
-    change Nat.card {r : ZMod n // r ≠ 0 ∧ r ≠ s.val ∧ r ≠ -s.val} = _
-    rw [Nat.card_congr ((Equiv.refl _).subtypeEquiv (q := fun r => r ∉ bad) he)]
-    simp only [Nat.card_eq_fintype_card]
-    rw [Fintype.card_subtype_compl (· ∈ bad), ZMod.card, Fintype.card_coe, hb]
-  have hJ : Nat.card J = n - 1 := by
-    change Nat.card {x : ZMod n // x ≠ 0} = _
-    simp only [Nat.card_eq_fintype_card]
-    rw [Fintype.card_subtype_compl (fun x : ZMod n => x = 0), ZMod.card]
-    simp
-  let : Fintype J := Fintype.ofFinite J
-  rw [← Nat.card_congr (Equiv.ofBijective map hmap), Nat.card_sum, Nat.card_unique,
-    Nat.card_sigma]
-  simp_rw [hc]
-  rw [sum_const, card_univ, ← Nat.card_eq_fintype_card, hJ, nsmul_eq_mul]
-  rfl
-
-private theorem panmagic_rank_formula (hn : IsPolya n) :
-    Module.finrank ℝ (panmagic (n := n) ℝ) = (n - 2)^2 := by
-  have h2 : IsUnit (2 : ZMod n) := by
-    rw [← Nat.cast_two]
-    exact ZMod.isUnit_prime_of_not_dvd Nat.prime_two hn.2.1
-  rw [panmagic_finrank, good_count h2]
-  have h3 : 3 ≤ n := by
-    have hne : n ≠ 2 := by intro h; exact hn.2.1 (h.symm ▸ dvd_refl 2)
-    have := hn.1
-    omega
-  obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le h3
-  subst n
-  simp only [Nat.add_sub_cancel_left, show 3 + k - 1 = k + 2 by omega,
-    show 3 + k - 2 = k + 1 by omega]
-  ring
-
-private theorem rank_25 : Module.finrank ℝ (affineSpan 25) = 209 := by
-  have hn : IsPolya 25 := by unfold IsPolya; decide
-  have hpf : (25 : ℕ).primeFactors = {5} :=
-    Nat.primeFactors_prime_pow (p := 5) (k := 2) (by decide) (by decide)
-  have hfc : (25 : ℕ).factorization 5 = 2 :=
-    Nat.factorization_pow_self (p := 5) (n := 2) (by decide)
-  rw [affine_span_rank_formula hn, hpf, prod_singleton, hfc]
-  norm_num [localFactor, sum_range_succ]
-
 /-- The affine alternative in Koshkin–Lee §8 fails at order 25. -/
 theorem result : ¬ claim := by
   intro h
   have hn : IsPolya 25 := by unfold IsPolya; decide
-  have ha : ∀ M : Square 25, M ∈ affineSpan 25 ↔ IsPanmagic 25 M :=
-    h 25 hn.1 hn.2.1 hn.2.2
-  have heq := affine_iff_eq_panmagic.1 ha
-  have hr := (uncurrySquare (n := 25)).finrank_map_eq (affineSpan 25)
-  rw [heq, panmagic_rank_formula hn, rank_25] at hr
-  norm_num at hr
+  have h25 : ¬ (∀ M : Matrix (ZMod 25) (ZMod 25) ℝ,
+      M ∈ affineSpan 25 ↔ IsPanmagic 25 M) := by
+    rw [affine_spans_iff_prime hn]
+    decide
+  exact h25 (h 25 hn.1 hn.2.1 hn.2.2)
 
 end
 
