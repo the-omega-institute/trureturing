@@ -604,3 +604,22 @@ yield three independent ambient degree-two classes, and no such simple
 link can bound an actual disk in the seven-label complement. A second
 fully supported octahedral cone is also excluded.
 [Proof and independent extensions](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7402161077)
+
+## Nearly complete seven-label complement of an octahedral cap overlap
+
+For an actual octahedral overlap, the common seven-label complement is
+connected and has at least 20 of its 21 possible edges. If q is the
+number of missing edges, each of the three signed diagonal link support
+graphs is connected and has at least 5+q vertices. The six actual
+endpoint eight-sets have first Betti number at most 5−q. The proof
+uses simultaneous signed link fillings and the three independent cap
+pairings, rather than classification of each cap in isolation.
+
+For ambient first Betti number three, actual outer-face completion
+capacities and vertex splitting exclude the link-size pattern (7,7,6)
+as well as (7,7,7). When q=1 the only possible size patterns are
+(7,6,6) and (6,6,6). The corrected class-two holonomy of each signed
+link detects its nonzero complementary cup pairing. Its proof uses
+the free quotient of the seven-label fundamental group and the actual
+endpoint spoke equations. The complete octahedral exclusion remains open.
+[Proof and independent extensions](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7403404385)
