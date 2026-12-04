@@ -803,3 +803,23 @@ The support-to-ambient second homology kernel must have dimension
 at least four, for any arrangement of the unused tetrahedra.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409437830)
+
+## Seven even tetrahedra and all common-edge fans
+
+A seven-tetrahedron even chamber is impossible. Its dual theta graph
+would contain two pentagonal fans about the same edge. A cyclic dual
+on nine labels would be a heptagonal fan. On eight labels it gives a
+cone over a triangulated annulus with boundary lengths three and four.
+The rank bound leaves two annulus types, whose odd coface capacities
+are twenty and nineteen against twenty-eight required. The even chamber
+therefore has at least eight tetrahedra.
+
+The excluded fan family includes every rim length. At each completing
+label the two pole colors together give one matching on the rim.
+Internal rim labels can complete only edges whose two endpoints are at
+cyclic distance at least three from the label. This gives a uniform
+coface deficit. In particular a genuine spherical seam cannot have a
+unicyclic even dual.
+
+[Seven-tetrahedron proof, exact replay and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409784729)
+[Uniform fan proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409802861)
