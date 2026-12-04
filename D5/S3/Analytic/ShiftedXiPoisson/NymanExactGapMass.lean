@@ -20,7 +20,8 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanExactGapMass
 
 open Polynomial MeasureTheory Set Filter
 open Finset (univ mem_univ prod_ne_zero_iff prod_div_distrib prod_const card_fin)
-open NymanQuantitativeGapError (gapDefect gapDefectMass gap_defect_mass_properties)
+open NymanQuantitativeGapError (gapDefect gapDefectMass gap_defect_mass_properties
+  cauchyTail cauchyTail_integrable cauchyTail_mass)
 open NymanMultipleGapCompensation (nodeFactor)
 open NymanZeroDepthResolventCorrection (profile profile_moment)
 
@@ -86,52 +87,29 @@ private theorem residue {L : ℕ} (hL : 0 < L) (x : Fin L → ℝ) (hx : ∀ i, 
   exact (mul_left_cancel₀ hsign h).symm
 
 private theorem mass_integral_formula {L : ℕ} (hL : 0 < L) (p : Fin L → ℝ)
-    (hi : Function.Injective (fun i => (p i) ^ 2))
-    (hIntegrable : ∀ a : ℝ, IntegrableOn (fun u : ℝ => a ^ 2 / (u ^ 2 + a ^ 2)) (Ioi 0))
-    (hMass : ∀ a : ℝ, (∫ u : ℝ in Ioi 0, a ^ 2 / (u ^ 2 + a ^ 2)) = (Real.pi / 2) * |a|) :
+    (hi : Function.Injective (fun i => (p i) ^ 2)) :
     (2 / Real.pi) * (∫ u : ℝ in Ioi 0, 1 - ∏ i, u ^ 2 / (u ^ 2 + (p i) ^ 2)) =
       ∑ i, Lagrange.nodalWeight univ (fun j => (p j) ^ 2) i * ((p i) ^ 2) ^ (L - 1) * |p i| := by
   let x (i : Fin L) := (p i) ^ 2
   let c (i : Fin L) := Lagrange.nodalWeight univ x i * (x i) ^ (L - 1)
   have hpoint (u : ℝ) (hu : u ∈ Ioi (0 : ℝ)) :
       1 - (∏ i, u ^ 2 / (u ^ 2 + (p i) ^ 2)) =
-        ∑ i, c i * ((p i) ^ 2 / (u ^ 2 + (p i) ^ 2)) := by
+        ∑ i, c i * cauchyTail (p i) u := by
     rw [residue hL x (fun i => sq_nonneg _) hi (u ^ 2) (pow_pos hu 2)]
     apply Finset.sum_congr rfl
     intro i _
-    dsimp [c]
+    dsimp [c, cauchyTail]
     have hL' : L - 1 + 1 = L := Nat.sub_add_cancel hL
     have hpowers : x i ^ L = x i ^ (L - 1) * x i := by
       rw [← pow_succ, hL']
     rw [hpowers]
     ring
   rw [setIntegral_congr_fun measurableSet_Ioi hpoint]
-  rw [integral_finsetSum Finset.univ (fun i _ => (hIntegrable (p i)).const_mul (c i))]
-  simp_rw [integral_const_mul, hMass]
+  rw [integral_finsetSum Finset.univ (fun i _ => ((cauchyTail_integrable (p i)).integrableOn).const_mul (c i))]
+  simp_rw [integral_const_mul, cauchyTail_mass]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   change (2 / Real.pi) * (c i * (Real.pi / 2 * |p i|)) = c i * |p i|
-  field_simp [Real.pi_ne_zero]
-
-private theorem singleton_cauchy_moment (a : ℝ) :
-    IntegrableOn (fun u : ℝ => a ^ 2 / (u ^ 2 + a ^ 2)) (Ioi 0) ∧
-    (∫ u : ℝ in Ioi 0, a ^ 2 / (u ^ 2 + a ^ 2)) = (Real.pi / 2) * |a| := by
-  let p : Fin 1 → ℝ := fun _ => a
-  have hp := gap_defect_mass_properties 0 p
-  have hM : gapDefectMass p = |a| :=
-    le_antisymm (by simpa [p] using hp.2.2.1) (by simpa [p] using hp.2.1 0)
-  have hpoint (u : ℝ) (hu : u ∈ Ioi (0 : ℝ)) :
-      gapDefect p u = a ^ 2 / (u ^ 2 + a ^ 2) := by
-    change 0 < u at hu
-    have hden : u ^ 2 + a ^ 2 ≠ 0 := (by positivity : 0 < u ^ 2 + a ^ 2).ne'
-    simp only [gapDefect, nodeFactor, Fin.prod_univ_one, p]
-    field_simp [hden]
-    ring
-  refine ⟨hp.1.congr_fun hpoint measurableSet_Ioi, ?_⟩
-  unfold gapDefectMass at hM
-  rw [setIntegral_congr_fun measurableSet_Ioi hpoint] at hM
-  apply (mul_left_cancel₀ (a := (2 / Real.pi : ℝ)) (by positivity : 2 / Real.pi ≠ 0))
-  rw [hM]
   field_simp [Real.pi_ne_zero]
 
 /-- For distinct squared gaps, the half-line mass is a barycentric sum. -/
@@ -142,7 +120,6 @@ theorem mass_eq_barycentric_sum (r : ℕ) :
   dsimp only
   intro p hi
   have h := mass_integral_formula (Nat.zero_lt_succ r) p hi
-    (fun a => (singleton_cauchy_moment a).1) (fun a => (singleton_cauchy_moment a).2)
   simpa [gapDefectMass, gapDefect, nodeFactor] using h
 
 private theorem inverseMoment (n : ℕ) :
