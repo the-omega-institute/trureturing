@@ -136,7 +136,7 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ {rates : Set ℝ} {a b d t₀ t₁ : ℝ},
-    0 < a → a < b → 0 < d → 0 < t₀ → t₀ ≤ t₁ →
+    a < b → 0 < d → 0 < t₀ → t₀ ≤ t₁ →
     log 2 < a*t₀ → b*(t₁+d)<log 3 →
     a ∈ rates → b ∈ rates → rates ⊆ Set.Icc a b →
     let A := response a d t₀
@@ -180,7 +180,7 @@ private theorem sample_value (R : Realization signature) (h : arena.Law R) :
     intro s hs
     rcases hs with rfl | rfl <;> norm_num
   have hsample := h (rates := {4/5,9/10}) (a := 4/5) (b := 9/10)
-    (d := 1/10) (t₀ := 1) (t₁ := 1) (by norm_num) (by norm_num) (by norm_num)
+    (d := 1/10) (t₀ := 1) (t₁ := 1) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by linarith only [Real.log_two_lt_d9])
     (by linarith only [Real.log_three_gt_d9]) (by simp) (by simp) bounds
   have hs := (hsample.2.2.2 fast.1 ⟨first_lt.le, le_rfl⟩).1
@@ -243,9 +243,9 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #[
         "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body",
         "arg", "arg", "arg", "body", "body", "fn", "arg", "fn", "arg"]
-      stateBinder := 23
+      stateBinder := 22
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

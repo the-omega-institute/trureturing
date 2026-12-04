@@ -53,9 +53,9 @@ internal sealed class FirstPrimeChordMonotonicityDocument : IScribeDocumentDefin
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Take positive extreme rates a<b contained in a set of rates all between a and b. "
+                        "Take extreme rates a<b contained in a set of rates all between a and b. "
                         + "The command spacing d is positive. Let the closed interval run from t₀ to t₁, "
-                        + "with 0<t₀≤t₁, log(2)<a*t₀, and b*(t₁+d)<log(3). "
+                        + "with 0<t₀≤t₁, log(2)<a*t₀, and b*(t₁+d)<log(3). The lower time bound forces a>0. "
                         + "Let A and B be the responses at rates a and b at t₀, and include the dormant zero "
                         + "in the convex hull K of all paired responses swept over the interval.")),
                     Paragraph(Text(

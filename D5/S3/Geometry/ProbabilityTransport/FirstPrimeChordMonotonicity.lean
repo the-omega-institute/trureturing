@@ -333,7 +333,7 @@ public def startVertices (a b d t₀ : ℝ) : Set (ℝ × ℝ) :=
 /-- The starting vertices attain the upper boundary of the swept convex hull
 on the closed initial bracket, with one affine support on the whole sweep. -/
 public theorem upper_boundary {rates : Set ℝ} {a b d t₀ t₁ : ℝ}
-    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (ht₀ : 0 < t₀) (h01 : t₀ ≤ t₁)
+    (hab : a < b) (hd : 0 < d) (ht₀ : 0 < t₀) (h01 : t₀ ≤ t₁)
     (hlo : log 2 < a*t₀) (hhi : b*(t₁+d)<log 3)
     (haS : a ∈ rates) (hbS : b ∈ rates) (hS : rates ⊆ Icc a b) :
     let A := response a d t₀
@@ -345,6 +345,7 @@ public theorem upper_boundary {rates : Set ℝ} {a b d t₀ t₁ : ℝ}
     let T := convexHull ℝ (startVertices a b d t₀)
     T ⊆ K ∧ 0 ≤ L 0 ∧ (∀ p ∈ K, p.2 ≤ L p.1) ∧
       ∀ x ∈ Icc A.1 B.1, L x = max (C x) (R x) ∧ (x,L x) ∈ T := by
+  have ha : 0 < a := pos_of_mul_pos_left ((Real.log_pos (by norm_num : (1 : ℝ) < 2)).trans hlo) ht₀.le
   let A := response a d t₀
   let B := response b d t₀
   let c := (B.2-A.2)/(B.1-A.1)

@@ -32,7 +32,7 @@ Lean statement: `D5/S3/Geometry/ProbabilityTransport/FirstPrimeChordMonotonicity
 
 *Commentary.*
 
-Take positive extreme rates a<b contained in a set of rates all between a and b. The command spacing d is positive. Let the closed interval run from t₀ to t₁, with 0<t₀≤t₁, log(2)<a*t₀, and b*(t₁+d)<log(3). Let A and B be the responses at rates a and b at t₀, and include the dormant zero in the convex hull K of all paired responses swept over the interval.
+Take extreme rates a<b contained in a set of rates all between a and b. The command spacing d is positive. Let the closed interval run from t₀ to t₁, with 0<t₀≤t₁, log(2)<a*t₀, and b*(t₁+d)<log(3). The lower time bound forces a>0. Let A and B be the responses at rates a and b at t₀, and include the dormant zero in the convex hull K of all paired responses swept over the interval.
 
 Let c be the slope of the chord from A to B and r the slope of the ray from zero to B. The affine line of slope min(c,r) through B lies above zero and every point of K. On the closed bracket from the first coordinate of A to that of B, its ordinate is the maximum of the chord ordinate and the ray ordinate. A point on the appropriate segment of the initial triangle attains the bound at each abscissa.
 
