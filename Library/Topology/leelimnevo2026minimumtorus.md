@@ -383,3 +383,35 @@ The common-zero-neighbor branch of the two exact 2+1+1 resource partitions is al
 
 The two common column vertices cannot have a zero-period mutual edge. The six-set rank condition makes each apex's zero-spoke graph on the four remaining exterior labels a matching. Signed three-to-two support reduction preserves rational first and second homology, with top trimming preserving the torus ring. This rules out the cross-period edges that would be required by the cyclic-edge cup obstruction. The complete local theorem includes arbitrary mixed supported rows. The two exceptional nonzero common-edge periods remain to be addressed.
 [Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7391843057)
+
+## Complete exclusion of the all-serving (4,1,1) distribution
+
+Every all-serving degree-five configuration with two unique common columns and four serving labels in the third column is impossible, including arbitrary mixed supported rows. The matching and signed three-to-two support reduction are independent of the common-column edge. Applying the forbidden-period lemma symmetrically forces two actual triangular cofaces of cyclic edges. Their period equations contradict the six-set restriction rank. This closes the entire (4,1,1) distribution for every status or period of the common-column edge.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7392322658)
+
+## Complete exclusion of the all-serving (3,2,1) distribution
+
+A globally support-minimal degree-five configuration with six serving exterior labels and a unique common column is impossible. Pivot the base triangle to that column. The opposite edge has an actual triangular coface by the cyclic-edge cup obstruction. Three possible coface labels force three common columns, one permits a free collapse, and two permit deletion of the opposite edge and its cofaces while retaining the detecting cycle. The resulting seven-label restriction has rank at most two, contradicting injectivity for a nonzero triple product. This closes (3,2,1) and supplies a second proof for (4,1,1). Among the all-serving distributions only (2,2,2) remains.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7393256724)
+
+## Supported edge links and the all-serving (2,2,2) distribution
+
+Every edge of a globally support-minimal detecting three-cycle has at least four supported edge-link vertices. A triangular supported link admits a signed three-to-two correction preserving first and second rational homology, followed by top-dimensional trimming. Two apices with zero-period spokes to two exterior labels joined by a zero edge force the corresponding opposite-base edges into the detecting support. Consequently each has at least four supported triangular coface labels.
+
+The (2,2,2) all-serving distribution cannot have an exterior label serving all five apices in its assigned column. The pivot uses the maximum support incidence five and the restriction-rank obstructions. The remaining six service sets are nonempty and proper, with the two sets in each column covering all five apices.
+[Independent review and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7393719897)
+
+## Supported-incidence inequalities for the proper (2,2,2) remainder
+
+Let \(t\) count the supported opposite-base edges and \(g\) count actual zero-period cross-column exterior edges. The supported edge-link bound and the forced support theorem give \(3\le t\le4\), \(3\le g\le12-2t\), and the refinement \(2t+g+r\le12\), where \(r\) counts cross-column pairs outside the supported opposite-base set that lack an actual zero edge. The three remaining column support counts are \((1,1,1),(2,2,0),(2,1,1)\). The full mixed-row case remains open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7394967015)
+
+## Exclusion of opposite-base support counts (2,2,0)
+
+For the all-serving (2,2,2) distribution, both cases with opposite-base support counts (2,2,0) are impossible. Delete the two unsupported opposite-base edges while retaining the detecting cycle. The directed coface budget leaves at most one exceptional cross-column pair, which would have to occur in every supported three-column choice by the seven-set restriction theorem. Such a pair cannot meet every choice when all six labels serve. The remaining support counts are (1,1,1) and (2,1,1).
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7395467821)
+
+## Five serving exterior labels
+
+When exactly five exterior labels serve, at most one can serve all five apices in its assigned column. This excludes the entire (3,1,1) distribution, with the unused exterior label retaining arbitrary actual periods and cofaces. It also excludes the (2,2,1) subclass with another universally serving label. The (2,2,1) distribution with four proper service sets remains open.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7395586983)

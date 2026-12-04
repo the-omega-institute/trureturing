@@ -806,6 +806,39 @@ class ProgressTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid compiler manifest"):
                 progress.current_compilers(plan, reader, physical_rows=owners)
 
+    def test_mixed_shard_keeps_an_exact_unit_cache_readable(self):
+        units, receipts = {}, {}
+        for members in (["D5.A"], ["D5.B", "Reg.Claim"]):
+            inputs = {n: self.compiler["targets"][n]["key"] for n in members}
+            key = unit_key(self.mathlib, inputs, "fixture")
+            unit = dict(unit_row(key, members), context="fixture", deps=[])
+            units[key] = unit
+            receipts[key] = dict(cache_id=receipt_cache_id(key, unit, {}),
+                                 sha256=progress.digest(members), bytes=10)
+        plan = dict(self.compiler, compiler_dag=dict(coherent=True, units=units, seeds={"rows": {}, "owners": {}}))
+        members = ["D5.A", "D5.B"]
+        shard = shard_row(self.mathlib, self.mathlib_version, plan["targets"], "Mixed", members, kind="compiler")
+        manifest = assembly_manifest(plan, "Mixed", members, receipts)
+        outputs = [(name, receipts[key]["sha256"]) for key, unit in units.items()
+                   for name in unit["members"] if name in members]
+        physical = dict(assembly_row(shard, compiler_assembly(shard, outputs)), **manifest,
+                        version=plan["version"], bytes=100, sha256="b" * 64)
+        complete = receipts[next(k for k, unit in units.items() if unit["members"] == ["D5.A"])]
+        address = dict(version="actions-cache", sha256=complete["sha256"], bytes=complete["bytes"])
+        reader = checkpoints.ReportCompilerInputs(self.root)
+        with (patch.object(reader, "physical_checkpoints", return_value=[physical]),
+              patch.object(reader, "splits", return_value={})):
+            for entry in (None, dict(address, sha256="c" * 64), dict(address, bytes=11), address):
+                with self.subTest(entry=entry):
+                    reader.entries = {complete["cache_id"]: entry} if entry else {}
+                    owners = {}
+                    available = progress.current_compilers(plan, reader, physical_rows=owners)
+                    self.assertEqual(owners, {})
+                    self.assertEqual(set(available), {"D5.A"} if entry == address else set())
+                    if available:
+                        self.assertNotIn("physical", available["D5.A"])
+                        self.assertEqual(available["D5.A"]["cache_id"], complete["cache_id"])
+
     def test_compiler_reader_retries_only_a_crash_and_discards_the_interrupted_stage(self):
         key, payload = "a" * 64, b"verified"
         row = dict(sha256=hashlib.sha256(payload).hexdigest(), bytes=len(payload))

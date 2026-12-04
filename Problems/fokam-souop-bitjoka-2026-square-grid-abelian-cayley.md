@@ -1,6 +1,6 @@
 ---
 slug: fokam-souop-bitjoka-2026-square-grid-abelian-cayley
-bibkey: fokamsouopbitjoka2026minimumcayley
+bibkey: fokamsouopbitjoka2026doublestar
 doi: 10.48550/arXiv.2611.38607
 url: https://arxiv.org/abs/2611.38607v1
 triage: theorem
@@ -36,7 +36,7 @@ An induced square grid in an admissible finite abelian Cayley host of order smal
 
 ## Evidence
 
-The Lean theorem `result` gives the induced cyclic witness of exact order and the universal lower bound, with a connection set of type `Set A` in an arbitrary finite additive commutative group. [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid.lean)
+The Lean theorem `result` gives the induced cyclic witness of exact order and the universal lower bound, with a connection set of type `Set A` in an arbitrary finite additive commutative group. [Lean source](../D5/S3/Combinatorics/Graph/CayleyGraphs/FokamSouopBitjokaSquareGrid.lean) · [Library note](../Library/CayleyGrowth/fokamsouopbitjoka2026doublestar.md#square-grids)
 
 ## Triage
 

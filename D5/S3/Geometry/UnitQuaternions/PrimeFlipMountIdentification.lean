@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Prime logarithmic rates detect every nonidentity Klein mount from integrated pairwise flip probabilities. -/
+   digest: In the conditional product model, three integrated bit marginals distinguish a specified right half-turn from every clean fit at nonzero mean dwell and prime logarithmic rates with distinct moving primes. -/
 import D5.S3.Geometry.UnitQuaternions.HurwitzAxisCovariance
 import D5.S3.TotalVariation.Metric
 import D5.S3.Analytic.Probability.BernoulliTriangularLimits
