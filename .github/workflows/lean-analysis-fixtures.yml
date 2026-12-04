@@ -243,14 +243,14 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'formalization-scoped-build-fixed' &&
-      github.ref == 'refs/heads/integration-ci-formalization-scoped-build-fixed-e11f47f14c-tests'
+      github.ref == 'refs/heads/integration-ci-formalization-scoped-build-fixed-e11f47f14c-tests-mac-asset'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-15]
+        runner: [macos-15]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
@@ -318,6 +318,20 @@ jobs:
         with:
           path: ~/.elan
           key: ${{ steps.keys.outputs.elan_key }}
+      - name: Restore the pinned Darwin toolchain from its official release asset
+        if: runner.os == 'macOS'
+        run: |
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0'
+          toolchain="${ELAN_HOME:-$HOME/.elan}/toolchains/leanprover--lean4---v4.35.0"
+          if test ! -x "$toolchain/bin/lean"; then
+            file="$RUNNER_TEMP/lean-4.35.0-darwin_aarch64.tar.zst"
+            gh release download v4.35.0 -R leanprover/lean4 -p "${file##*/}" --output "$file"
+            printf '%s  %s\n' 'c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2' "$file" | shasum -a 256 -c -
+            mkdir -p "$toolchain"
+            tar -xf "$file" -C "$toolchain" --strip-components 1
+            rm "$file"
+          fi
+          "$toolchain/bin/lean" --version
       - name: Install the pinned Lean toolchain
         env:
           MISE_ACTIVATE_AGGRESSIVE: '1'
