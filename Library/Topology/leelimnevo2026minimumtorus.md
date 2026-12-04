@@ -507,3 +507,119 @@ When the primitive integral top cycle has maximum supported triangle incidence t
 A cocycle-compatible cone substitution with connected attachment trace and prescribed homology hypotheses strictly decreases support when the block has more tetrahedra than the boundary has triangles. It excludes the eight-vertex projective-plane suspension block with the specified orientation seam in a globally support-minimal fourteen-label rational torus-ring realization, with arbitrary ambient attachments. The support bound counts the entire substituted cone, including possible old tetrahedra. An exact twenty-vertex rational torus-ring example has primitive integral triple evaluation two, showing why the parity argument alone cannot guarantee mod-two detection. The general incidence-three configuration remains open.
 
 [Proof, examples, and independent review with corrected support count](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399831282)
+
+## Complete exclusion of minimum-four-serving degree-four bases
+
+The single directed common-to-common coface case is impossible. The two opposite links have exactly four coface labels, and the disjoint coface-service witness sets force the exact pivot resources. If the supported common-cross edge has four cofaces, the remaining service at a minimum pivot forces a zero normalized opposite period, contradicting the preceding all-good theorem.
+
+In the zero-cross case, the reciprocal common detour tetrahedra occur at every apex. Two supported edges with identical four-label coface sets have identical square links, whose spoke-potential differences are constant. This rules out a proper reciprocal detour via an actual six-label rank obstruction. With the detour saturated, the four degree-four bases impose at least seven incidences of outside labels among six service types. Membership in the two opposite coface sets gives service capacities one or two, and at most one additional label can have fixed apex spokes. The three equality profiles of the resulting count all contradict the actual coface and common-detour equations.
+
+Thus the entire minimum-four-serving case is excluded. In any surviving degree-four branch the minimum service count is at least five. The five-, six-, and seven-serving cases and lower supported incidence remain open.
+
+[Complete proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7400416520)
+
+## Complete exclusion of minimum-five-serving degree-four bases
+
+The proper (2,2,1) case is the entire surviving minimum-five-serving
+configuration. Its common opposite edge has four actual supported coface
+labels. The supported link is a square and the two diagonal periods are
+independent. The induced six-label subcomplex has the homotopy type of a
+wedge of two circles, so a nonzero class from the detecting three-dimensional
+space vanishes there. Capping the detecting three-cycle with a representative
+vanishing on those six labels yields a closed two-cycle on the complementary
+eight labels with nonzero double-cup evaluation.
+
+The actual boundary at each apex face, and the classification of rational
+cup products on seven vertices in Govc–Marzantowicz–Michalak–Pavešić
+(arXiv:2511.02586v1), exclude both remaining signed configurations. The
+auxiliary extension retains the nonzero triple product on fourteen labels,
+which suffices for the seven-label restriction bound. This argument handles
+arbitrary rational coefficients. Consequently if the maximum supported
+triangle incidence is four, the minimum serving count of a degree-four
+base is at least six. Minimum six/seven and incidence at most three remain
+open.
+
+[Complete proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7401009847)
+
+## Exact rank-one branching cone-intersection surgery
+
+For the signed two-chamber rank-one incidence-three normal form, the full
+cone on the odd chamber is admissible at an actual vertex v whenever its
+intersection J_v with the original complex is connected and rationally
+H1-acyclic. The exact support reduction is r+d_v−1+2a_v, where a_v counts
+overlapping even tetrahedra. Every such overlap cancels with its actual
+signed coefficient. This makes additional outside apices eligible.
+A smaller seam-only cone suffices if its own intersection is acyclic and
+the ambient degree-one restriction to the odd chamber has rank at most
+two. The proof also gives actual-edge cycle-rank bounds and complementary
+cup-rank bounds without assuming that the odd chamber is flat. The full
+rank-one exclusion remains open.
+[Proof and independent extensions](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7401268265)
+
+## Six-serving cap transfer and global signed-link restriction
+
+If four vertices in an actual supported opposite-edge link span at least
+four supported edges, their union with the edge has restriction rank
+exactly two. Capping the detecting three-cycle with a class vanishing on
+that six-set produces a closed double-cup-detecting cycle using every
+one of the eight complementary labels. The corrected signed analysis
+excludes isolated triangular link components by support surgery. In the
+t=6 subcase, absence of every such cap forces p≥4, strengthening the
+previous p≥2 bound. The cases p=2 and p=3 therefore force a cap. The
+remaining common-coface cancellation and complete six-serving exclusion
+are open.
+[Corrected proof and independent additional theorem](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7401268773)
+
+## Eight-label cap classification and the deletion counterexample
+
+An eight-vertex edge subdivision of the seven-vertex torus, with its
+four missing edges added as one-dimensional simplices, has fundamental
+group Z²*F₄ and a full-support torus cycle. A rational three-space of
+degree-one classes has rank three on every seven-label deletion and
+rank at least two on every six-label restriction. Two disjoint added
+edges already suffice for the counterexample. Thus R6/R7 and the
+eight-vertex fundamental-group classification alone cannot exclude
+complementary caps.
+
+An eight-label cup-detecting complex under R7 has first Betti number
+at most six. Equality forces an eight-vertex triangulated torus of
+minimum degree at least four with all four missing edges added.
+The additional actual three-coface feature of a seven-serving cap
+excludes equality, giving first Betti number at most five. The signed
+global coface constraints remain essential.
+[Exact example, proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7401509975)
+
+## Simultaneous cap-star overlaps
+
+Both independent period-carrying diagonals of an actual six-label cap
+star belong to the full detecting three-cycle support. Their signed links
+bound in the complementary eight-label complex, with the actual vector
+cap chain supplying both fillings simultaneously. If two cap stars share
+five labels, their distinguished edges must meet. The proof covers
+square and triangle-tail links, including two tails, through the
+period constraints and a support-reducing signed five-facet subtraction.
+Thus opposite-base cap stars from different serving columns cannot have
+this overlap. For the octahedral pattern the three matching-edge fillings
+yield three independent ambient degree-two classes, and no such simple
+link can bound an actual disk in the seven-label complement. A second
+fully supported octahedral cone is also excluded.
+[Proof and independent extensions](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7402161077)
+
+## Nearly complete seven-label complement of an octahedral cap overlap
+
+For an actual octahedral overlap, the common seven-label complement is
+connected and has at least 20 of its 21 possible edges. If q is the
+number of missing edges, each of the three signed diagonal link support
+graphs is connected and has at least 5+q vertices. The six actual
+endpoint eight-sets have first Betti number at most 5−q. The proof
+uses simultaneous signed link fillings and the three independent cap
+pairings, rather than classification of each cap in isolation.
+
+For ambient first Betti number three, actual outer-face completion
+capacities and vertex splitting exclude the link-size pattern (7,7,6)
+as well as (7,7,7). When q=1 the only possible size patterns are
+(7,6,6) and (6,6,6). The corrected class-two holonomy of each signed
+link detects its nonzero complementary cup pairing. Its proof uses
+the free quotient of the seven-label fundamental group and the actual
+endpoint spoke equations. The complete octahedral exclusion remains open.
+[Proof and independent extensions](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7403404385)

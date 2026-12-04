@@ -307,3 +307,23 @@ the uniform coefficient \(5\). A second exact example has a
 negative signed gap for the off-diagonal trace term on its own
 and a positive signed gap for the full trace.
 [Equality analysis and rational checks](https://github.com/the-omega-institute/trureturing-requests/issues/1201#issuecomment-7333245619)
+
+## Two noncommuting qubit compatibility results at order three
+
+Let X,Y be positive definite Hermitian qubit matrices and retain the
+four original endpoint inequalities. For α=3 the sharp inequality
+|g‴(0)|≤5g″(0) holds when H=hX, K=κY+K₀, and in a diagonal basis of Y,
+K₀ is purely offdiagonal with Re(X₀₁ conjugate((K₀)₀₁))=0.
+Writing ρ=|(K₀)₀₁|/√(Y₀₀Y₁₁), projective homogeneity yields the
+stronger coefficient |h−κ|+4ρ+3|κ|. This case allows pairwise
+noncommuting X,Y,K.
+
+The same sharp inequality holds for simultaneously diagonal X,Y with
+arbitrary feasible diagonal entries of H, purely offdiagonal K, and
+Re(H₀₁ conjugate(K₀₁))=0. The exact ordered cubic recurrence and
+tensor Bernstein/SOS certificate prove the inequalities at the original
+PSD endpoints, including singular endpoints and zero curvature. The
+qubit Cayley–Hamilton identity is g=T³−3DT with
+T=Tr((X+tH)(Y+tK)^(−2/3)) and
+D=det(X+tH)/det(Y+tK)^(2/3). General qubit directions remain open.
+[Exact proofs and independent mathematical audit](https://github.com/the-omega-institute/trureturing-requests/issues/1201#issuecomment-7403182375)
