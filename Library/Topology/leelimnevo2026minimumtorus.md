@@ -746,3 +746,32 @@ limits the total number of odd cofaces to sixteen, below the required
 twenty. The even chamber therefore has at least six tetrahedra.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7408944341)
+
+## Six even tetrahedra and dual girth
+
+The even tetrahedron dual has girth at least five. A dual triangle
+admits a signed three-to-two support reduction. A chordless square
+gives an actual four-edge cap. With six tetrahedra the dual is a
+six-cycle, and the chamber is either a hexagonal fan or a cone over
+an octahedral annulus. Both require more odd seam cofaces than the
+outside labels can supply. The even chamber has at least seven
+tetrahedra in the rank-one incidence-three form.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409125812)
+
+## Exclusion of a one-dimensional incidence-two attachment defect
+
+In the incidence-two form, the original edge links have no three- or
+four-cycle components. If the kernel of the support-to-ambient second
+homology map has dimension one, the resulting minimum-degree-five
+normalization has no split vertices and at most one split edge.
+The small sphere-link classification reduces the spherical-link case
+to a locally spherical three-manifold or a split edge whose components
+together use all twelve other labels. The first implies finite
+fundamental group. In the second, identifying the edge endpoints
+preserves the detecting cup product on thirteen labels. If there is
+one torus vertex link, its degree sum contradicts the spherical links
+at all its neighbors. Thus the killed second-homology subspace must
+have dimension at least two, independently of the attachment chains.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409249616)
