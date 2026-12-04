@@ -253,7 +253,9 @@ deposit deposit-uncovered:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 
 frozen-refresh:
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- /usr/bin/env -C "$(CURDIR)" trureturing-frozen-refresh
+	@set -e; inventory="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-ledger-interface exec http:trureturing-interface-inventory -- /usr/bin/which trureturing-interface-inventory)"; \
+	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$inventory"; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- /usr/bin/env -C "$(CURDIR)" trureturing-frozen-refresh
 
 ifneq ($(WORKTREE_ALLOCATOR),legacy)
 worktree: export ALLOCATE_KIND := $(value KIND)
