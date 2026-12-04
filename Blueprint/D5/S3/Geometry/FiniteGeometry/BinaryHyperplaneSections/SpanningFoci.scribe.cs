@@ -7,7 +7,7 @@ internal sealed class BinarySectionSpanningFociDocument : IScribeDocumentDefinit
 {
     private const string Prefix = "D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/SpanningFoci.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/kurz2026alphapoints");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/kurz2026alphapoints");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The nonfocal bound for a spanning focal set.",

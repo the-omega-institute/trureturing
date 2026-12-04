@@ -7,9 +7,9 @@ internal sealed class BinarySectionBound42Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/Bound42.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/kurz2026alphapoints");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/kurz2026alphapoints");
     private static readonly LibraryNoteRef PriorBound =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/codexzakharov2026nonfocal");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/codexzakharov2026nonfocal");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The 42-point bound for abstract binary sections.",

@@ -7,7 +7,7 @@ internal sealed class BinarySectionFocalSpanDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FocalSpan.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGeometry/kurz2026alphapoints");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/kurz2026alphapoints");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The rank and dimension of the focal span.",

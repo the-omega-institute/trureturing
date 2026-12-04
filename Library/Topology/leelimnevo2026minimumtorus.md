@@ -1249,3 +1249,25 @@ the rank cap. The independent review checked the overlap
 argument without using computational exhaustion.
 
 [Combinatorial proof and scope of the rank inputs](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419232737)
+
+## The dimension-three case of Conjecture 4.1
+
+A simplicial complex with the rational cohomology ring of $T^3$
+has at least fifteen vertices. The fifteen-vertex triangulation in
+the source attains the bound.
+
+The remaining fourteen-label case had maximum supported triangle
+incidence three. At a branching vertex the girth and five-label
+trace bounds force at least ten supported neighbors. The local
+link conditions exclude ten and eleven. For twelve and thirteen,
+every triangle of the supported vertex link must be completed by
+an exterior tetrahedron. The short-cycle exclusions and exact
+six- and seven-label boundary ranks rule out all simultaneous
+completions. The four finite exclusions have checked
+unsatisfiability proofs. The earlier support-minimal reductions
+and the incidence-two exclusion cover the other cases.
+
+This is a computer-assisted proof. The replay source and Lean
+formalization targets are recorded in the request.
+
+[Full proof, exact replay and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419516504)
