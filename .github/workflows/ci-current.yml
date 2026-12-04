@@ -1010,7 +1010,8 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
+      - name: Install tools for the historical Omega report collector
+        if: hashFiles('Meta/omega-official-report/mise.toml') == ''
         run: python3 .github/scripts/install-tools.py
       - uses: actions/download-artifact@v8
         with:
