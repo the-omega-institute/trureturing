@@ -28,7 +28,12 @@ endif
 endif
 endif
 endif
-TOOLS_TARGETS := $(filter-out $(compiled_judge_without_installer),$(TOOLS_TARGETS))
+ifneq ($(wildcard Meta/lean-build-workspace/mise.toml),)
+ifeq ($(filter lean,$(compiled_judge_without_installer)),)
+lean_build_workspace := lean build
+endif
+endif
+TOOLS_TARGETS := $(filter-out $(compiled_judge_without_installer) $(lean_build_workspace),$(TOOLS_TARGETS))
 ifeq ($(wildcard Meta/tools-release.json),)
 ifneq ($(wildcard Meta/lean-cache-prepare/mise.toml),)
 lean_cache_prepare_workspace := 1
@@ -237,7 +242,11 @@ warm-donor: require-full-build
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/warm-donor exec http:trureturing-lean-warm-donor -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-warm-donor --repository "$(CURDIR)"
 
 lean: $(if $(strip $(LEAN_TARGETS)),,require-full-build)
+ifneq ($(lean_build_workspace),)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-build-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" build $(LEAN_TARGETS)
+else
 	@/bin/bash tools/scripts/worktree/lean-cache-run.sh --build $(LEAN_TARGETS)
+endif
 
 ifneq ($(wildcard Meta/lean-report-slot/mise.toml),)
 lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-slot run
