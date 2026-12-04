@@ -16,7 +16,7 @@ $$spacingLaw(offset, read(offset))$$
 
 *Commentary.*
 
-Start with the earliest positive order k at which the coefficient is nonzero. Retain k and the readings at k, 2k and 3k. Two primitive resonances have equal records exactly when their primes, numerator exponents, spacings and relative phase cosines agree. Obtaining the earliest order requires inspecting earlier coefficients for zeros.
+Start with the earliest positive order k at which the coefficient is nonzero. Retain k and the readings at k, 2k and 3k. Two primitive resonances have equal records exactly when their primes, numerator exponents, spacings and relative phase cosines agree. The three ordinates equal the signal coefficients at those exact orders. Every order with nonzero coefficient is a multiple of k. A first detection can be certified by inspecting earlier coefficients or by inferring their zeros. For example, if order six is detected, the only earlier candidates for k are one, two and three. Certifying those three zeros establishes k=6.
 
 If the fundamental cosine is nonzero, k equals q. If it vanishes, the second cosine equals minus one, so k equals 2q. In that case the aligned coefficients have the same prime, doubled exponent and doubled phase. The three-order inverse gives the effective prime and exponent. The greatest common divisor of the effective exponent and k is one in the ordinary case and two in the doubled case. Dividing by that common divisor recovers the primitive exponent and spacing. The doubled case also records that the original cosine was zero.
 

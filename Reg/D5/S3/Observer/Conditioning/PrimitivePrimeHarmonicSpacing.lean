@@ -17,7 +17,7 @@ def measured : Realization harmonicSignature :=
   realize harmonicSignature (fun _ a s => read a s) (fun e => nomatch e)
 
 def erased : Realization harmonicSignature :=
-  realize harmonicSignature (fun _ _ _ => (0, fun _ => 0)) (fun e => nomatch e)
+  realize harmonicSignature (fun _ a s => ((read a s).1, fun _ => 0)) (fun e => nomatch e)
 
 private def signal : Resonance := ⟨2,by decide,1,by decide,0⟩
 private def one : Install := ⟨signal,1,by decide,by decide⟩
@@ -37,9 +37,12 @@ abbrev harmonicArena : Arena where
 
 private theorem erased_fails : ¬harmonicArena.Law erased := by
   intro law
-  have h := ((law 0).1 one).1
-  change 0 < (0:ℕ) at h
-  omega
+  have clauses := (law 0).1 one
+  have first := clauses.2.1
+  have same := clauses.2.2.2.2 (0 : Fin 3)
+  change sample (atOrigin 0 one) (read 0 one).1 ≠ 0 at first
+  change (0 : ℝ) = sample (atOrigin 0 one) ((0+1)*(read 0 one).1) at same
+  exact first (by simpa using same.symm)
 
 def registrationEvidence : Registration harmonicArena (type_of% (@primitive_prime_harmonic_spacing)) where
   actual := measured

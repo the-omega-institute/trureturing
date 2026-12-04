@@ -6,6 +6,7 @@
    utility: none
    digest: The first nonzero order and three aligned readings recover the primitive prime, exponent, harmonic spacing and projected phase, including a vanished fundamental. -/
 import D5.S3.Observer.Conditioning.PrimeTripleHarmonicIdentification
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 import Mathlib.Tactic
 
 noncomputable section
@@ -175,18 +176,42 @@ def atOrigin (offset : ℝ) (s : Install) : Install :=
 
 def read (offset : ℝ) (s : Install) : Report := record (atOrigin offset s)
 
+private theorem first_dvd_of_detected (s : Install) (j : ℕ) (detected : sample s j ≠ 0) :
+    firstIndex s ∣ j := by
+  by_cases supported : s.spacing ∣ j
+  · obtain ⟨k, rfl⟩ := supported
+    by_cases zero : Real.cos s.signal.phase = 0
+    · have even : 2 ∣ k := by
+        by_contra odd
+        have hk : Odd k := Nat.not_even_iff_odd.mp (fun h => odd (even_iff_two_dvd.mp h))
+        have trig := Polynomial.Chebyshev.T_real_cos s.signal.phase (k : ℤ)
+        rw [zero, Polynomial.Chebyshev.T_eval_zero_of_odd ℝ ((Int.odd_coe_nat k).mpr hk)] at trig
+        apply detected
+        rw [Nat.mul_comm,sampled]
+        simp [primeRead, show Real.cos ((k:ℝ)*s.signal.phase) = 0 by exact_mod_cast trig.symm]
+      obtain ⟨t,rfl⟩ := even
+      refine ⟨t, ?_⟩
+      simp [firstIndex,stride,zero,Nat.mul_left_comm,Nat.mul_comm]
+    · simp [firstIndex,stride,zero]
+  · exact False.elim (detected (by simp [sample,supported]))
+
 /-- The reported index is the first positive nonzero coefficient. Its three aligned readings
 identify the original prime and coprime exponent and spacing, together with the relative cosine. -/
 def spacingLaw (offset : ℝ) (observe : Install → Report) : Prop :=
   (∀ s : Install, let p := atOrigin offset s
     0 < (observe s).1 ∧ sample p (observe s).1 ≠ 0 ∧
-      ∀ j : ℕ, 0 < j → j < (observe s).1 → sample p j = 0) ∧
+      (∀ j : ℕ, 0 < j → j < (observe s).1 → sample p j = 0) ∧
+      (∀ j : ℕ, sample p j ≠ 0 → (observe s).1 ∣ j) ∧
+      (∀ i : Fin 3, (observe s).2 i = sample p ((i.val+1)*(observe s).1))) ∧
   (∀ s t : Install, observe s = observe t ↔ key (atOrigin offset s) = key (atOrigin offset t))
 
 /-- Detecting the first nonzero harmonic permits blind reconstruction of the primitive
 single-prime resonance from its first three aligned orders. -/
 theorem primitive_prime_harmonic_spacing (offset : ℝ) : spacingLaw offset (read offset) := by
-  exact ⟨fun s => first_nonzero (atOrigin offset s), fun s t =>
-    record_equivalence (prime_triple_harmonic_identification 0).1 (atOrigin offset s) (atOrigin offset t)⟩
+  refine ⟨?_, fun s t => record_equivalence (prime_triple_harmonic_identification 0).1
+    (atOrigin offset s) (atOrigin offset t)⟩
+  intro s
+  have first := first_nonzero (atOrigin offset s)
+  exact ⟨first.1,first.2.1,first.2.2,first_dvd_of_detected (atOrigin offset s),fun _ => rfl⟩
 
 end D5.S3.Observer.Conditioning.PrimitivePrimeHarmonicSpacing
