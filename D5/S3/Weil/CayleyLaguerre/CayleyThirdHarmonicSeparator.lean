@@ -202,7 +202,9 @@ def separatorLaw (read : Observation → ℂ) :=
     ∃ i,0 < p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v) ∧
       p i*normSq (z i-1)*normSq (z i-u)*normSq (z i-v)≤measuredGap p z q u v read)
 
-/-- The measured third Fourier moment gives a positive separator for any matched anchored model. -/
+/-- On the unit circle, matching mass and two moments identifies a signed cubic energy.
+With RH, a positively weighted packet containing three distinct nontrivial zeta zeros has a
+strictly positive measured gap against each matching anchored model. -/
 theorem cayley_third_harmonic_separator : separatorLaw reading := by
   refine ⟨fun p z q u v => energy_of_match p z q u v,?_⟩
   intro rh n packet p q u v pos mass model U V three inj z one two
