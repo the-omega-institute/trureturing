@@ -548,9 +548,11 @@ private lemma simplex_phi_integrable (n : ℕ) (lam : Fin n → ℝ) : Integrabl
   by
   apply Integrable.smul_measure _ (by exact ENNReal.natCast_ne_top (n - 1).factorial)
   exact (Real.continuous_mul_log.comp (continuous_finsetSum _ (fun i _ => continuous_const.mul (simplexPoint_continuous n i)))).continuousOn.integrableOn_compact (simplexCoords_isCompact n)
-private lemma positiveExponential_first_moment : (∫ t : ℝ, t ∂(ProbabilityTheory.expMeasure 1)) = 1 := by
+lemma positiveExponential_first_moment : (∫ t : ℝ, t ∂(ProbabilityTheory.expMeasure 1)) = 1 := by
   simpa only [ProbabilityTheory.expMeasure, Nat.cast_zero, zero_add] using normalizedGamma_first_moment 0
-private lemma positiveExponential_integrable_id : Integrable (fun t : ℝ => t) (ProbabilityTheory.expMeasure 1) := by exact integrable_of_integral_eq_one positiveExponential_first_moment
+lemma positiveExponential_integrable_id :
+    Integrable (fun t : ℝ => t) (ProbabilityTheory.expMeasure 1) := by
+  exact integrable_of_integral_eq_one positiveExponential_first_moment
 private lemma exponentialTail_linear_moment (n : ℕ) (lam : Fin (n + 1) → ℝ) : (∫ p, (∑ i : Fin n, lam i.castSucc * p.1 i) + lam (Fin.last n) * p.2 ∂exponentialTailMeasure n) = ∑ i, lam i :=
   by
   letI := orthantExponentialMeasure_probability n

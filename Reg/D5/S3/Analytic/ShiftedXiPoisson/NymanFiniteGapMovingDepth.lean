@@ -283,4 +283,240 @@ def limitAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+private def spectralRemainder : Realization remainderSignature :=
+  realize remainderSignature (fun _ _ _ _ _ s => s) (fun e => nomatch e)
+
+private def negativeRemainder : Realization remainderSignature :=
+  realize remainderSignature (fun _ _ _ _ _ _ => -1) (fun e => nomatch e)
+
+private def unitRemainder : Realization remainderSignature :=
+  realize remainderSignature (fun _ _ _ _ _ _ => 1) (fun e => nomatch e)
+
+private def differenceArena : Arena where
+  signature := remainderSignature
+  Law A := ∀ (m order : ℕ) {a : ℝ}, 0 < a → ∀ {s : ℝ}, 0 ≤ s →
+    A.readout () () m order a 0 - A.readout () () m order a s =
+      s * A.readout () () m (order + 1) a s
+
+private theorem spectral_remainder_rejected : ¬ differenceArena.Law spectralRemainder := by
+  intro h
+  have he := h 0 0 (a := 1) (by norm_num) (s := 1) (by norm_num)
+  change (0 : ℝ) - 1 = 1 * 1 at he
+  norm_num at he
+
+def differenceFamily : Registration differenceArena (type_of% @depthRemainder_difference) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@depthRemainder_difference, spectralRemainder, spectral_remainder_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity differenceArena.Law
+    actual spectralRemainder spectral_remainder_rejected
+  dependence := actual_dependence
+
+def differenceAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@depthRemainder_difference) (Realization remainderSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.differenceAudit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.differenceFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨differenceArena⟩
+  objectArena := .source ⟨differenceArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source differenceArena ⟨differenceFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize remainderSignature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "fn", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def majorantArena : Arena where
+  signature := remainderSignature
+  Law A := ∀ (m order : ℕ) {a : ℝ}, 0 < a → ∀ {s : ℝ}, 0 < s →
+    0 ≤ A.readout () () m (order + 1) a s ∧
+      A.readout () () m (order + 1) a s ≤
+        (A.readout () () m (order + 1) a 0 + A.readout () () m order a 0) / (1 + s)
+
+private theorem negative_remainder_rejected : ¬ majorantArena.Law negativeRemainder := by
+  intro h
+  have he := (h 0 0 (a := 1) (by norm_num) (s := 1) (by norm_num)).1
+  change 0 ≤ (-1 : ℝ) at he
+  norm_num at he
+
+def majorantFamily : Registration majorantArena (type_of% @depthRemainder_bound) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@depthRemainder_bound, negativeRemainder, negative_remainder_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity majorantArena.Law
+    actual negativeRemainder negative_remainder_rejected
+  dependence := actual_dependence
+
+def majorantAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@depthRemainder_bound) (Realization remainderSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.majorantAudit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.majorantFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨majorantArena⟩
+  objectArena := .source ⟨majorantArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source majorantArena ⟨majorantFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize remainderSignature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "fn", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def integrableArena : Arena where
+  signature := remainderSignature
+  Law A := ∀ (m order : ℕ) {a : ℝ}, 0 < a →
+    IntegrableOn (fun u : ℝ => A.readout () () m (order + 1) a (u ^ 2)) (Ioi 0)
+
+private theorem unit_remainder_rejected : ¬ integrableArena.Law unitRemainder := by
+  intro h
+  have he : IntegrableOn (fun _ : ℝ => (1 : ℝ)) (Ioi 0) :=
+    h 0 0 (a := 1) (by norm_num)
+  rw [IntegrableOn, integrable_const_iff, isFiniteMeasure_restrict] at he
+  simpa [Real.volume_Ioi] using he
+
+def integrableFamily : Registration integrableArena (type_of% @integrable_depthRemainder) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@integrable_depthRemainder, unitRemainder, unit_remainder_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity integrableArena.Law
+    actual unitRemainder unit_remainder_rejected
+  dependence := actual_dependence
+
+def integrableAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@integrable_depthRemainder) (Realization remainderSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.integrableAudit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.integrableFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨integrableArena⟩
+  objectArena := .source ⟨integrableArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source integrableArena ⟨integrableFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize remainderSignature actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "fn", "fn", "arg", "body", "fn", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError (gapDefect)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanMultipleGapCompensation (nodeFactor)
+
+private abbrev gapSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature ℕ (fun n => Fin n → ℝ) (fun _ => ℝ → ℝ)
+
+private def actualGap : Realization gapSignature :=
+  realize gapSignature (fun _ _ p => gapDefect p) (fun e => nomatch e)
+
+private def negativeGap : Realization gapSignature :=
+  realize gapSignature (fun _ _ _ _ => -1) (fun e => nomatch e)
+
+private def gapArena : Arena where
+  signature := gapSignature
+  Law A := ∀ {L : ℕ} (p : Fin L → ℝ) {u : ℝ}, 0 < u →
+    let h := ∑ i, (p i) ^ 2 / u ^ 2
+    h / (1 + h) ≤ A.readout () L p u
+
+private theorem negative_gap_rejected : ¬ gapArena.Law negativeGap := by
+  intro h
+  have he := h (L := 1) (fun _ => 0) (u := 1) (by norm_num)
+  change (∑ _ : Fin 1, (0 : ℝ) ^ 2 / 1 ^ 2) /
+    (1 + ∑ _ : Fin 1, (0 : ℝ) ^ 2 / 1 ^ 2) ≤ (-1 : ℝ) at he
+  norm_num at he
+
+def gapFamily : Registration gapArena (type_of% @gapDefect_ge_normalized_mass) where
+  actual := actualGap
+  bridge := Iff.rfl
+  variation := ⟨@gapDefect_ge_normalized_mass, negativeGap, negative_gap_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity gapArena.Law
+    actualGap negativeGap negative_gap_rejected
+  dependence := by
+    intro _
+    refine ⟨(1 : ℕ), (fun _ : Fin 1 => (0 : ℝ)), (fun _ : Fin 1 => (1 : ℝ)), fun h => ?_⟩
+    have he := congrFun h 1
+    change gapDefect (fun _ : Fin 1 => 0) 1 = gapDefect (fun _ : Fin 1 => 1) 1 at he
+    norm_num [gapDefect, nodeFactor] at he
+
+def gapAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@gapDefect_ge_normalized_mass) (Realization gapSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.gapAudit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.gapFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨gapArena⟩
+  objectArena := .source ⟨gapArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source gapArena ⟨gapFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize gapSignature actualGap.readout actualGap.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg", "fn"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
