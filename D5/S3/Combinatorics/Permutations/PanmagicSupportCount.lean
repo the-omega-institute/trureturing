@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Permutations/PanmagicSupportCount
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Counts the affine panmagic frequency support by prime power and the Chinese remainder theorem. -/
 
 import Mathlib.Data.ZMod.Basic

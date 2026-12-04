@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Permutations/KoshkinLeePanmagicSpan
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Computes the affine panmagic rank in every Pólya order and refutes the affine alternative of Koshkin and Lee's span question in order 25. -/
 
 import D5.S3.Combinatorics.Permutations.PanmagicSupportCount
