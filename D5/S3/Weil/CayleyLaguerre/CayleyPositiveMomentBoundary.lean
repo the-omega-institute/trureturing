@@ -237,25 +237,139 @@ private theorem coalesced_equality {n : ℕ} (p : Fin n → ℝ) (z : Fin n → 
     simp [Complex.norm_real,abs_of_nonneg hx]
     exact (abs_of_nonneg (show 0≤x from hx)).symm
 
-/-- The real displacement of a Cayley phase on the critical line in terms of zero height. -/
-private theorem packet_coordinate {s : ℂ} (line : s.re = 1/2) (root : riemannZeta s = 0) :
+/-- The frozen product estimate in the coordinate t = 1/(2u). -/
+private theorem product_iff_cubic {u t : ℝ} (hu : 0 < u) (coord : t = (1/2)/u) :
+    (57600 ≤ u^2*(u+2) ↔ 460800*t^3 ≤ 1+4*t) := by
+  rw [coord]
+  field_simp
+  constructor <;> intro h <;> nlinarith only [h]
+
+private theorem product_coordinate {s : ℂ} (line : s.re = 1/2) (root : riemannZeta s = 0) :
     let t := 1-(cayleyCoefficient s).re
-    t=(1/2)/(1/4+s.im^2) ∧ 0<t ∧ t<2/149 := by
+    t=(1/2)/(1/4+s.im^2) ∧ 0<t ∧ 460800*t^3≤1+4*t := by
   intro t
-  have height := thirty_seven_lt_im_sq_of_riemannZeta_eq_zero_of_re_eq_half line root
+  let u := 1/4+s.im^2
+  have hu : 0<u := by dsimp [u]; positivity
   have nz : s ≠ 0 := by intro h; rw [h] at line; norm_num at line
   have affine : cayleyCoefficient s = 1-s⁻¹ := by
     change (s-1)/s=1-s⁻¹
     rw [sub_div,div_self nz,one_div]
-  have coord : t=(1/2)/(1/4+s.im^2) := by
-    simp [t,affine,Complex.inv_re,Complex.normSq_apply,line,pow_two]
+  have coord : t=(1/2)/u := by
+    simp [t,u,affine,Complex.inv_re,Complex.normSq_apply,line,pow_two]
     ring
-  refine ⟨coord, ?_, ?_⟩
-  · rw [coord]
-    exact div_pos (by norm_num) (by linarith only [height])
-  · rw [coord]
-    apply (div_lt_iff₀ (by linarith only [height] : 0 < 1/4+s.im^2)).2
-    linarith only [height]
+  have sq0 : ‖s‖^2=u := by rw [Complex.sq_norm,Complex.normSq_apply,line]; dsimp [u]; ring
+  have sqm : ‖s-1‖^2=u := by
+    rw [Complex.sq_norm,Complex.normSq_apply]; simp [line,u]; ring
+  have sqp : ‖s+1‖^2=u+2 := by
+    rw [Complex.sq_norm,Complex.normSq_apply]; simp [line,u]; ring
+  have bound := two_hundred_forty_le_norm_prod_of_riemannZeta_eq_zero_of_re_eq_half line root
+  have squared := pow_le_pow_left₀ (by norm_num : 0 ≤ (240:ℝ)) bound 2
+  rw [mul_pow,mul_pow,sq0,sqm,sqp] at squared
+  exact ⟨coord,coord ▸ div_pos (by norm_num) hu,
+    (product_iff_cubic hu coord).mp (by nlinarith only [squared])⟩
+
+private def cubicLevel (t : ℝ) := 460800*t^2-1/t
+
+private theorem cubic_strict {a b : ℝ} (ha : 0<a) (ab : a<b) :
+    cubicLevel a < cubicLevel b := by
+  have squares : a^2 < b^2 := by nlinarith only [mul_pos (sub_pos.mpr ab) (by linarith : 0<b+a)]
+  have inv := one_div_le_one_div_of_le ha ab.le
+  dsimp [cubicLevel]
+  linarith only [squares,inv]
+
+private theorem cubic_sign {t : ℝ} (ht : 0<t) :
+    (460800*t^3 ≤ 1+4*t ↔ cubicLevel t ≤ 4) ∧
+    (1+4*t ≤ 460800*t^3 ↔ 4 ≤ cubicLevel t) ∧
+    (1+4*t < 460800*t^3 ↔ 4 < cubicLevel t) := by
+  have ident : cubicLevel t*t=460800*t^3-1 := by
+    dsimp [cubicLevel]; field_simp
+  refine ⟨?_,?_,?_⟩
+  · calc
+      _ ↔ cubicLevel t*t ≤ 4*t := by rw [ident]; constructor <;> intro h <;> linarith
+      _ ↔ _ := mul_le_mul_iff_left₀ ht
+  · calc
+      _ ↔ 4*t ≤ cubicLevel t*t := by rw [ident]; constructor <;> intro h <;> linarith
+      _ ↔ _ := mul_le_mul_iff_left₀ ht
+  · calc
+      _ ↔ 4*t < cubicLevel t*t := by rw [ident]; constructor <;> intro h <;> linarith
+      _ ↔ _ := mul_lt_mul_iff_left₀ ht
+
+private theorem cubic_endpoint : ∃ c : ℝ, 0<c ∧ 460800*c^3=1+4*c ∧
+    ∀ t : ℝ, 0<t →
+      (460800*t^3≤1+4*t ↔ t≤c) ∧ (460800*t^3=1+4*t ↔ t=c) := by
+  let f := fun t : ℝ => 460800*t^3-(1+4*t)
+  have cont : Continuous f := by dsimp [f]; fun_prop
+  have zero := intermediate_value_Icc (show (0:ℝ)≤1 by norm_num) cont.continuousOn
+    (show (0:ℝ) ∈ Set.Icc (f 0) (f 1) by norm_num [f])
+  obtain ⟨c,hc,root⟩ := zero
+  have eq : 460800*c^3=1+4*c := by simpa [f,sub_eq_zero] using root
+  have pos : 0<c := lt_of_le_of_ne hc.1 (by rintro rfl; norm_num at eq)
+  have ce : cubicLevel c=4 :=
+    le_antisymm ((cubic_sign pos).1.mp eq.le) ((cubic_sign pos).2.1.mp eq.ge)
+  refine ⟨c,pos,eq,?_⟩
+  intro t ht
+  have below : 460800*t^3≤1+4*t ↔ t≤c := by
+    rw [(cubic_sign ht).1,←ce]
+    constructor
+    · intro h; by_contra! rev; exact (cubic_strict pos rev).not_ge h
+    · intro h
+      rcases h.eq_or_lt with e|l
+      · rw [e]
+      · exact (cubic_strict ht l).le
+  refine ⟨below,?_⟩
+  constructor
+  · intro e
+    apply le_antisymm (below.mp e.le)
+    by_contra! rev
+    have high := (cubic_sign ht).2.1.mp e.ge
+    rw [←ce] at high
+    exact (cubic_strict ht rev).not_ge high
+  · rintro rfl; exact eq
+
+/-- The exact positive scalar range allowed by the product estimate and its
+closed and strict consequences for the packet's second displacement moment. -/
+def packetProductEnvelope {n : ℕ} (x : Fin n → ℝ) (Q X excess : ℝ) : Prop :=
+  (∀ i, 460800*x i^3≤1+4*x i) ∧
+  (∃ c : ℝ, 0<c ∧ 460800*c^3=1+4*c ∧
+    ∀ t : ℝ, 0<t → (460800*t^3≤1+4*t ↔ t≤c) ∧ (460800*t^3=1+4*t ↔ t=c)) ∧
+  ∀ b : ℝ, 0<b →
+    (1+4*b ≤ 460800*b^3 → (∀ i, x i≤b) ∧ Q≤b*X ∧ (18-24*b)*X≤excess) ∧
+    (1+4*b < 460800*b^3 → (∀ i, x i<b) ∧ Q<b*X ∧ (18-24*b)*X<excess)
+
+private theorem envelope_of_packet {n : ℕ} (p x : Fin n → ℝ) (X Q excess : ℝ)
+    (nonneg : ∀ i, 0 ≤ p i) (j : Fin n) (hj : 0 < p j) (lo : ∀ i, 0 < x i)
+    (atom : ∀ i, 460800*x i^3≤1+4*x i)
+    (first : X=∑ i, p i*x i) (second : Q=∑ i, p i*x i^2)
+    (identity : excess=18*X-24*Q) : packetProductEnvelope x Q X excess := by
+  refine ⟨atom,cubic_endpoint,?_⟩
+  intro b hb
+  have xp (i : Fin n) := (cubic_sign (lo i)).1.mp (atom i)
+  have sumform : b*X=∑ i, p i*(b*x i) := by
+    rw [first,mul_sum]; exact sum_congr rfl (fun i _ => by ring)
+  constructor
+  · intro cap
+    have high := (cubic_sign hb).2.1.mp cap
+    have each (i : Fin n) : x i ≤ b := by
+      by_contra! h
+      exact (cubic_strict hb h).not_ge ((xp i).trans high)
+    have bound : Q≤b*X := by
+      rw [second,sumform]
+      exact sum_le_sum (fun i _ => mul_le_mul_of_nonneg_left
+        (by rw [pow_two]; exact mul_le_mul_of_nonneg_right (each i) (lo i).le) (nonneg i))
+    exact ⟨each,bound,by nlinarith only [bound,identity]⟩
+  · intro cap
+    have high := (cubic_sign hb).2.2.mp cap
+    have each (i : Fin n) : x i < b := by
+      by_contra! h
+      rcases h.eq_or_lt with e|l
+      · have contra := xp i; rw [←e] at contra; exact high.not_ge contra
+      · exact (cubic_strict hb l).not_ge ((xp i).trans high.le)
+    have one (i : Fin n) : x i^2 < b*x i := by rw [pow_two]; exact mul_lt_mul_of_pos_right (each i) (lo i)
+    have bound : Q<b*X := by
+      rw [second,sumform]
+      exact sum_lt_sum (fun i _ => mul_le_mul_of_nonneg_left (one i).le (nonneg i))
+        ⟨j,mem_univ j,mul_lt_mul_of_pos_left (one j) hj⟩
+    exact ⟨each,bound,by nlinarith only [bound,identity]⟩
 
 /-- The measured gap of a normalized packet of nontrivial zeros exceeds its total
 energy. Its excess is determined by the first two moments of the real displacements. -/
@@ -269,18 +383,18 @@ def coalescedMargin (q : Fin 3 → ℝ) (read : Observation → ℂ) : Prop :=
     let total := ∑ i, energy i
     let observed := measuredGap p z q 1 1 read
     observed-total = 18*X-24*(∑ i, p i*x i^2) ∧
-      ((18-48/149)*X < observed-total ∧ observed-total < 18*X) ∧
+      ((18-48/151)*X < observed-total ∧ observed-total < 18*X) ∧
       total < observed ∧ X = (∑ i, p i*x i) ∧
-      ∀ i, (0 < energy i ↔ 0 < p i) ∧ energy i ≤ total ∧
-        x i=(1/2)/(1/4+(packet i).val.im^2) ∧ 0<x i ∧ x i<2/149
+      (∀ i, (0 < energy i ↔ 0 < p i) ∧ energy i ≤ total ∧
+        x i=(1/2)/(1/4+(packet i).val.im^2) ∧ 0<x i ∧ x i<2/151) ∧
+      packetProductEnvelope x (∑ i, p i*x i^2) X (observed-total)
 
 private theorem strict_coalesced_margin (q : Fin 3 → ℝ) (model : ∑ i,q i=1) :
     coalescedMargin q reading := by
   intro rh n packet p nonneg mass z x X energy total observed
   have line (i : Fin n) := rh _ (packet i).property.1 (packet i).property.2.1 (packet i).property.2.2
-  have coord (i : Fin n) := packet_coordinate (line i) (packet i).property.1
+  have coord (i : Fin n) := product_coordinate (line i) (packet i).property.1
   have lo (i : Fin n) : 0 < x i := (coord i).2.1
-  have hi (i : Fin n) : x i < 2/149 := (coord i).2.2
   have unit (k : Fin n) : z k*conj (z k)=1 := by
     have u :=
       (D5.S3.Midline.Cayley.CayleyCriticalLineZetaCriterion.cayley_critical_line_zeta_criterion.1 _).2 (line k)
@@ -312,17 +426,11 @@ private theorem strict_coalesced_margin (q : Fin 3 → ℝ) (model : ∑ i,q i=1
   have positive : 0 < ∑ i, p i*x i^2 :=
     sum_pos' (fun i _ => mul_nonneg (nonneg i) (sq_nonneg _))
       ⟨j,mem_univ j,mul_pos hj (sq_pos_of_pos (lo j))⟩
-  have individual (i : Fin n) : x i^2 < (2/149)*x i := by
-    rw [pow_two]
-    exact mul_lt_mul_of_pos_right (hi i) (lo i)
-  have less : (∑ i, p i*x i^2) < (2/149)*X := by
-    rw [first,Finset.mul_sum]
-    have h (i : Fin n) : (2/149)*(p i*x i)=p i*((2/149)*x i) := by ring
-    simp only [h]
-    exact sum_lt_sum (fun i _ => mul_le_mul_of_nonneg_left (individual i).le (nonneg i))
-      ⟨j,mem_univ j,mul_lt_mul_of_pos_left (individual j) hj⟩
-  refine ⟨identity,⟨by linarith only [identity,less],by linarith only [identity,positive]⟩,
-    by linarith only [identity,less,positive],first,?_⟩
+  have envelope := envelope_of_packet p x X _ (observed-total) nonneg j hj lo
+    (fun i => (coord i).2.2) first rfl identity
+  have cut := (envelope.2.2 (2/151) (by norm_num)).2 (by norm_num)
+  refine ⟨identity,⟨by linarith only [cut.2.2],by linarith only [identity,positive]⟩,
+    by linarith only [identity,cut.2.1,positive],first,?_,envelope⟩
   intro i
   have away : z i ≠ 1 := by
     intro h
@@ -334,7 +442,7 @@ private theorem strict_coalesced_margin (q : Fin 3 → ℝ) (model : ∑ i,q i=1
   have single : energy i ≤ total :=
     Finset.single_le_sum (s:=univ) (f:=energy)
       (fun k _ => mul_nonneg (nonneg k) (normSq_nonneg _)) (mem_univ i)
-  exact ⟨mul_pos_iff_of_pos_right factor,single,coord i⟩
+  exact ⟨mul_pos_iff_of_pos_right factor,single,(coord i).1,lo i,cut.1 i⟩
 
 /-- At a collapsed model positivity allows a budget involving only the first moment.
 The sharp coefficient is already forced by distinct, positive, east-anchored triples. -/
