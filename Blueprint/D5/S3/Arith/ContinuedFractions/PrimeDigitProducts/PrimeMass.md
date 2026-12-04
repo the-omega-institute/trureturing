@@ -6,7 +6,7 @@ Prime-pair minorants for event masses
 
 **Theorem 1.1 (Comparison with a divergent prime-pair minorant).**
 
-$$\operatorname{TendsUp}\left(t\right)\land 0\le c\land \operatorname{Eventually}\left(j\mapsto c\cdot \operatorname{Q}\left(\operatorname{t}\left(j\right)\right)\le \operatorname{Mass}\left(j\right)\right)\land \neg \operatorname{Summable}\left(j\mapsto c\cdot \operatorname{Lower}\left(\operatorname{t}\left(j\right)\right)\right)\implies \neg \operatorname{Summable}\left(j\mapsto \operatorname{Mass}\left(j\right)\right)$$
+$$\forall (\omega: Type*) [\operatorname{MeasurableSpace}\left(\omega\right)] (\mu: \operatorname{Measure}\left(\omega\right)) (E: \mathbb{N}\to \operatorname{Set}\left(\omega\right)) (t: \mathbb{N}\to \mathbb{R}) (C: \mathbb{R}), \operatorname{Tendsto}\left(t, atTop, atTop\right)\land 0\le C\land \operatorname{Eventually}\left(atTop, j\mapsto C\cdot \operatorname{Q}\left(\operatorname{t}\left(j\right)\right)\le \operatorname{RealMass}\left(\mu, \operatorname{E}\left(j\right)\right)\right)\land \neg \operatorname{Summable}\left(j\mapsto C\cdot \operatorname{Lower}\left(\operatorname{t}\left(j\right)\right)\right)\implies \neg \operatorname{Summable}\left(j\mapsto \operatorname{RealMass}\left(\mu, \operatorname{E}\left(j\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/PrimeMass.not_summable_mass_of_prime_pair_cylinders` (`✓ std3`). ∎
 
@@ -14,7 +14,7 @@ $$\operatorname{TendsUp}\left(t\right)\land 0\le c\land \operatorname{Eventually
 
 *Commentary.*
 
-For any measurable space, measure and sequence of subsets E(j), Mass(j) is the real-valued measure of E(j). The real sequence t tends to +∞, c is real, and Eventually is atTop on natural indices. Q(u) sums (qp)⁻² over primes q up to the natural floor of √u and primes p in (u/q, 16u/q] for u ≥ 0. Lower(u) is log 2 divided by 256u log u, multiplied by the sum of 1/q over the same outer primes.
+RealMass(μ, A) is μ.real A, the conversion of μ(A) to a real value, which sends infinite measure to zero. The eventual bound uses the atTop filter on natural indices. For real u, Q(u) sums (qp)⁻² over primes q up to the natural floor of √u. For each q, the inner sum uses primes p up to the natural floor of 16(u/q), excluding the primes up to the natural floor of u/q. Lower(u) is log 2 divided by 256u log u, multiplied by the sum of 1/q over the same outer primes. The formulas use Lean’s real square root, logarithm and division and its natural floor.
 
 **Theorem 1.2 (Lower bound for the actual exceedance set).**
 

@@ -6,7 +6,7 @@ Divergent masses and recurrent pair events
 
 **Definition 1.1 (First-pair exceedance).**
 
-$$\operatorname{E}\left(t\right)= \{x| 0< x< 1\land t< \operatorname{X}\left(0, x\right)\}$$
+$$\forall t: \mathbb{R}, \operatorname{E}\left(t\right)= \{x\in \mathbb{R} | 0< x< 1\land t< \operatorname{X}\left(0, x\right)\}$$
 
 *Formalization.* `D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/Excursions.firstProductExceedance` (`✓ std3`).
 
@@ -14,7 +14,7 @@ $$\operatorname{E}\left(t\right)= \{x| 0< x< 1\land t< \operatorname{X}\left(0, 
 
 *Commentary.*
 
-X(j, x) is the product of the prime-selected digits at zero-based indices j and j + 1.
+X(j, x) is the product of the prime-selected digits at zero-based indices j and j + 1, viewed as a real number in the inequality.
 
 **Theorem 1.2 (Recurrence along disjoint pairs).**
 
