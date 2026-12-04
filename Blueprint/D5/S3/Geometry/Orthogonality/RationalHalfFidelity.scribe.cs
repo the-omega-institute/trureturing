@@ -21,7 +21,7 @@ internal sealed class RationalHalfFidelityDocument : IScribeDocumentDefinition
                     + "nonzero x, squared normalized overlap one half is equivalent to "
                     + "2(x·Ax)²=(x·x)(Ax·Ax). The polynomial equation also holds at zero and the theorem "
                     + "quantifies over every rational vector, including zero.")),
-                Paragraph(Text("The universal equation holds exactly when A=λ(I+J) for a nonzero rational λ and "
+                Paragraph(Text("For invertible A, the universal equation holds exactly when A=λ(I+J) for a nonzero rational λ and "
                     + "a rational matrix J with Jᵀ=−J and J²=−I. The scalar is the common diagonal entry of A. "
                     + "The origin in the Lean statement supplies one coordinate from which to read that entry.")),
                 Paragraph(Text("Fix any numbering of the coordinates. Test the axes eᵢ and, once per unordered "

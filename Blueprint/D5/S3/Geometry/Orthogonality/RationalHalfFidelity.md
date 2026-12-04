@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Geometry/Orthogonality/RationalHalfFidelity.characterizat
 
 Let A act on a positive-dimensional finite rational coordinate space with the ordinary dot product. The readout at x is the pair (x·Ax, Ax·Ax). For invertible A and nonzero x, squared normalized overlap one half is equivalent to 2(x·Ax)²=(x·x)(Ax·Ax). The polynomial equation also holds at zero and the theorem quantifies over every rational vector, including zero.
 
-The universal equation holds exactly when A=λ(I+J) for a nonzero rational λ and a rational matrix J with Jᵀ=−J and J²=−I. The scalar is the common diagonal entry of A. The origin in the Lean statement supplies one coordinate from which to read that entry.
+For invertible A, the universal equation holds exactly when A=λ(I+J) for a nonzero rational λ and a rational matrix J with Jᵀ=−J and J²=−I. The scalar is the common diagonal entry of A. The origin in the Lean statement supplies one coordinate from which to read that entry.
 
 Fix any numbering of the coordinates. Test the axes eᵢ and, once per unordered pair i<j, the vectors eᵢ+t eⱼ at t=1, −1, and 2. These tests are equivalent to the matrix identities A+Aᵀ=2λI and AᵀA=2λ²I with λ the chosen diagonal entry, together with the predicted readout (λ(x·x), 2λ²(x·x)) on every rational x. The finite criterion applies to singular matrices as well.
 
