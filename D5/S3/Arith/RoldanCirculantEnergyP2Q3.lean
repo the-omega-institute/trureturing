@@ -102,7 +102,7 @@ set_option maxHeartbeats 1000000
 set_option linter.unusedTactic false
 set_option linter.unreachableTactic false
 open D5.S3.Analytic.Certified.FiniteRamanujanDivisorIdentity
-private theorem ramanujan_prime_power_values (p j k : ℕ) (hp : p.Prime) :
+theorem ramanujan_prime_power_values (p j k : ℕ) (hp : p.Prime) :
     ramanujanSum (p ^ (k + 1)) j =
       if p ^ (k + 1) ∣ j then (Nat.totient (p ^ (k + 1)) : ℂ)
       else if p ^ k ∣ j then -(p ^ k : ℂ) else 0 := by
@@ -124,7 +124,7 @@ private theorem ramanujan_moebius (m j : ℕ) (hm : 0 < m) :
   have h := ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq.mp
     (fun d hd => sum_ramanujanSum_divisors d j hd)
   exact (h m hm).symm
-private theorem ramanujan_gcd_of_dvd (m n j : ℕ) (hm : 0 < m) (hmn : m ∣ n) :
+theorem ramanujan_gcd_of_dvd (m n j : ℕ) (hm : 0 < m) (hmn : m ∣ n) :
     ramanujanSum m j = ramanujanSum m (n.gcd j) := by
   rw [ramanujan_moebius m j hm, ramanujan_moebius m (n.gcd j) hm]
   apply Finset.sum_congr rfl
@@ -204,7 +204,7 @@ private theorem gcd_val_neg (n : ℕ) [NeZero n] (k : ZMod n) :
   by_cases hk : k = 0
   · simp [hk]
   · rw [ZMod.neg_val, ite_eq_right hk, Nat.gcd_self_sub_right (Nat.le_of_lt (ZMod.val_lt k))]
-private theorem gcdRow_even (n : ℕ) [NeZero n] (D : Finset ℕ) (k : ZMod n) :
+theorem gcdRow_even (n : ℕ) [NeZero n] (D : Finset ℕ) (k : ZMod n) :
     (fun k : ZMod n => if n.gcd k.val ∈ D then (1 : ℝ) else 0) (-k) = (fun k : ZMod n => if n.gcd k.val ∈ D then (1 : ℝ) else 0) k := by
   simp only [gcd_val_neg]
 private theorem fin_equiv_val (n : ℕ) [NeZero n] (k : Fin n) :
@@ -330,7 +330,7 @@ namespace D5.S3.Arith.RoldanCirculantEnergyP2Q3
 open scoped BigOperators
 open Matrix
 noncomputable section
-private theorem adjacency_reindex (n : ℕ) [NeZero n] (D : Finset ℕ) :
+theorem adjacency_reindex (n : ℕ) [NeZero n] (D : Finset ℕ) :
     D5.S3.Arith.RoldanCirculantEnergyP2Q3.adjacency n D =
       Matrix.reindex (ZMod.finEquiv n).symm.toEquiv (ZMod.finEquiv n).symm.toEquiv
         (Matrix.circulant ((fun k : ZMod n => if n.gcd k.val ∈ D then (1 : ℝ) else 0))) := by

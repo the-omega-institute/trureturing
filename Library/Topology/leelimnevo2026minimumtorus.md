@@ -1271,3 +1271,99 @@ This is a computer-assisted proof. The replay source and Lean
 formalization targets are recorded in the request.
 
 [Full proof, exact replay and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419516504)
+
+## A vertex bound for three independent triple products
+
+If the triple cup products of a four-dimensional subspace of
+rational first cohomology span at least three dimensions, then
+the simplicial complex has at least fifteen vertices.
+
+At fourteen labels, the detecting triples through a common line
+give restriction rank at least three on six labels and injectivity
+on seven labels. The signed support reduction preserves a
+nonsingular matrix of three cycle evaluations. The stronger
+six-label rank excludes a square or a triangle with a tail in
+an edge link. The trace bound excludes incidence four and above.
+The incidence-three certificate then applies. At incidence two,
+vertex-link connectivity forces the detecting support to have
+a one-dimensional top cycle space, contradicting the three
+independent evaluations.
+
+For a fourfold cup product on twenty-one labels, the relative
+cup pairing and this bound force rank at least two on every
+seven-label restriction of the four detecting classes. In
+particular one can collapse any five-simplices along free
+four-faces to obtain a four-dimensional model.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420148011)
+
+## The twenty-one-vertex fourfold case requires a rank-two cut
+
+Suppose a simplicial complex on twenty-one vertices has a nonzero
+rational fourfold cup product. Some seven-label induced subcomplex
+has restriction rank exactly two on the four detecting classes.
+The complementary fourteen-label subcomplex retains all four
+degree-one directions and has exactly two independent triple
+products from those directions.
+
+If all seven-label cuts had rank at least three, a supported
+four-simplex would require five or six exterior facet apices and
+ten distinct exterior ridge apices. Changing the base four-simplex
+across a facet then forces the same period between two ridge apices
+to vanish by a supported triangle and to be nonzero by seven-label
+restriction rank. The preceding three-triple theorem gives the
+lower bound of two for all seven-label cuts. The complementary
+relative cup pairing gives the exact triple-product rank.
+
+[Proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420615531)
+
+## A nonzero rational fourfold cup product needs at least twenty-two vertices
+
+Two independent triple products from a four-dimensional rational
+degree-one subspace require at least fifteen vertices. At fourteen
+vertices, all six-label restrictions of rank two have the same
+two-dimensional kernel. Two such cuts cannot share a connected
+five-label set. This excludes triangles in supported edge links.
+A square would require eight distinct exterior apices for its eight
+boundary triangles. The resulting cube of assignments forces the two
+rim-diagonal links to have disjoint vertex sets, each corresponding
+to a coordinate face of the cube. Such faces intersect. Thus the
+supported edge links have girth at least five.
+
+The resulting trace bound puts branching triangle incidence under
+the hypotheses of the verified incidence-three certificates. At
+incidence two, vertex-link connectivity forces a one-dimensional
+top cycle space. This is incompatible with two independent triple
+products. The preceding twenty-one-vertex reduction would force
+exactly this rank-two configuration on a fourteen-label complement.
+
+Consequently $m(4)\geq22$. The original 31-vertex construction
+gives the upper bound for the rational torus ring in dimension four.
+The proof of the lower bound uses the previously replayed finite
+certificates. Lean formalization is recorded in the request.
+
+[Proof and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420827734)
+
+## Eight-label restrictions at fifteen vertices
+
+If a four-dimensional rational degree-one subspace on fifteen
+vertices carries two independent triple products, every eight-label
+restriction has rank at least three. If it carries at least three
+independent triple products, every seven- and eight-label restriction
+is injective.
+
+A rank-two eight-label cut forces its complement to be the
+seven-vertex torus. Both sides would have the same two-dimensional
+restriction kernel. The Mayer–Vietoris connecting map would then
+give at least three middle-section components on which the same
+double product survives. Each must project onto all fourteen
+triangles of the seven-vertex torus, and use at least seven labels
+on the other side. Counting neighbors of each of the eight labels
+across these components excludes the required triangle coverage.
+At triple-product rank at least three, each nonzero degree-one
+class gives at least two independent triple products by
+multiplication. A complementary cut on at most eight labels can
+detect at most one degree-two product, so a degree-one class
+cannot vanish on either side.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421112746)

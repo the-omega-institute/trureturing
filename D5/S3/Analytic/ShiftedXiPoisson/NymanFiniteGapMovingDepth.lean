@@ -25,10 +25,10 @@ open D5.S3.Analytic.ShiftedXiPoisson.NymanMultipleGapCompensation (nodeFactor no
 open D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError
   (gapDefect gapDefectMass gapDefect_mul_sq_le gap_defect_mass_properties)
 
-private noncomputable def reciprocalProduct (rates : List ℝ) (s : ℝ) : ℝ :=
+noncomputable def reciprocalProduct (rates : List ℝ) (s : ℝ) : ℝ :=
   (rates.map fun rate => (1 + s * rate)⁻¹).prod
 
-private noncomputable def positiveRemainder : List ℝ → ℕ → ℝ → ℝ
+noncomputable def positiveRemainder : List ℝ → ℕ → ℝ → ℝ
   | rates, 0, s => reciprocalProduct rates s
   | [], _ + 1, _ => 0
   | rate :: rest, order + 1, s =>
