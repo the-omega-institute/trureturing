@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanHigherGapCorrections.highe
 
 Fix a positive depth parameter a, a nonnegative integer exponent m, and a finite nonempty real gap vector p. Let Y = Σᵢpᵢ²Xᵢ for independent unit-rate exponentials Xᵢ, and set hₖ = E[Yᵏ]/k!. The scaled signed exponential Taylor remainder averaged over Y is Hₖ(u). It satisfies 0 ≤ Hₖ ≤ hₖ and u²(hₖ − Hₖ) = Hₖ₊₁ at positive u.
 
-For k > 0, Taylor's integral remainder expresses hₖ − Hₖ as the integral of the Laplace deficit weighted by (Y − t)^(k−1)/(k−1)!. The half-line deficit integral is √(πt), and the beta integral gives the multiplier 2/Γ(k+3/2) after scaling. At k = 0 the half-line deficit gives the same formula directly.
+For k > 0, Taylor's integral remainder expresses hₖ − Hₖ as the expectation of the integral from 0 to Y of the Laplace deficit weighted by (Y − t)^(k−1)/(k−1)!. The half-line deficit integral is √(πt), and the beta integral gives the multiplier 2/Γ(k+3/2) after scaling. At k = 0 the half-line deficit gives the same formula directly.
 
 Writing L for the number of gaps, let Aₖ be the half-line mass of Hₖ(u) times the mixed-rate remainder R_(L+k)(a,u²). Then A₀ is the original weighted resolvent integral. For every k, Aₖ equals hₖJ_(L+k)(a) minus the half-integer moment term times C_(L+k)(a), plus Aₖ₊₁. The latter lies between zero and hₖ₊₁J_(L+k+1)(a). The formulas allow zero and repeated squared gaps.
 

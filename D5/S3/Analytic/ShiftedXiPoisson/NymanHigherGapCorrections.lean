@@ -33,7 +33,8 @@ open D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError (gapDefect)
 open D5.S3.Analytic.ShiftedXiPoisson.NymanMultipleGapCompensation (nodeFactor)
 open D5.S3.Analytic.ShiftedXiPoisson.NymanCubicGapDefect
   (cubicGapMass cubicGapMass_eq_fractional_moment)
-open D5.S3.Analytic.HypergeometricShiftTuran.Defs (gamma_five_halves)
+open D5.S3.Analytic.HypergeometricShiftTuran.Defs
+  (gamma_three_halves gamma_five_halves gamma_seven_halves)
 
 private noncomputable def deficit (t u : ℝ) : ℝ :=
   1 - Real.exp (-t / u ^ 2)
@@ -146,14 +147,10 @@ private theorem scaled_beta_integral (n : ℕ) {y : ℝ} (hy : 0 ≤ y) :
       Real.sqrt_eq_rpow t]
     ring
   rw [hscale, unit_beta_integral, Real.sqrt_mul Real.pi_nonneg, Real.sqrt_eq_rpow y]
-  have hg : Real.Gamma (3 / 2) = √Real.pi / 2 := by
-    rw [show (3 / 2 : ℝ) = 1 / 2 + 1 by norm_num,
-      Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq]
-    ring
   have hp : y ^ ((n : ℝ) + 3 / 2) = y * y ^ n * y ^ (1 / 2 : ℝ) := by
     rw [show (n : ℝ) + 3 / 2 = 1 + (n : ℝ) + 1 / 2 by ring,
       Real.rpow_add hy, Real.rpow_add hy, Real.rpow_one, Real.rpow_natCast]
-  rw [hg, hp]
+  rw [gamma_three_halves, hp]
   field_simp [(Real.Gamma_pos_of_pos (by positivity : 0 < (n : ℝ) + 5 / 2)).ne']
   nlinarith [Real.sq_sqrt Real.pi_nonneg]
 
@@ -336,11 +333,7 @@ private theorem integrated_scalar (k : ℕ) {y : ℝ} (hy : 0 ≤ y) :
   cases k with
   | zero =>
     simp only [scalarMoment_zero, scalarRemainder_zero, Nat.cast_zero, zero_add]
-    have hg : Real.Gamma (3 / 2) = √Real.pi / 2 := by
-      rw [show (3 / 2 : ℝ) = 1 / 2 + 1 by norm_num,
-        Real.Gamma_add_one (by norm_num), Real.Gamma_one_half_eq]
-      ring
-    rw [integral_deficit y hy, hg]
+    rw [integral_deficit y hy, gamma_three_halves]
     change (4 / Real.pi) * √(Real.pi * y) = 2 * y ^ (1 / 2 : ℝ) / (√Real.pi / 2)
     rw [Real.sqrt_mul Real.pi_nonneg, ← Real.sqrt_eq_rpow]
     have hp := (Real.sqrt_pos.2 Real.pi_pos).ne'
@@ -829,8 +822,7 @@ theorem quartic_quintic_correction (m : ℕ) :
   intro n a ha p
   obtain ⟨h, hb⟩ := (higher_gap_recurrence m n ha p).2 2
   have hcoef : (2 : ℝ) / Real.Gamma (7 / 2) = 16 / (15 * √Real.pi) := by
-    rw [show (7 / 2 : ℝ) = 5 / 2 + 1 by norm_num,
-      Real.Gamma_add_one (by norm_num), gamma_five_halves]
+    rw [gamma_seven_halves]
     field_simp [(Real.sqrt_pos.2 Real.pi_pos).ne']
     <;> ring
   norm_num only [Nat.cast_ofNat, show (2 : ℝ) + 1 / 2 = 5 / 2 by norm_num] at h

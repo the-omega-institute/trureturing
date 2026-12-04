@@ -24,8 +24,9 @@ internal sealed class NymanHigherGapCorrectionsDocument : IScribeDocumentDefinit
                         + "exponential Taylor remainder averaged over Y is Hₖ(u). It satisfies "
                         + "0 ≤ Hₖ ≤ hₖ and u²(hₖ − Hₖ) = Hₖ₊₁ at positive u.")),
                     Paragraph(Text(
-                        "For k > 0, Taylor's integral remainder expresses hₖ − Hₖ as the integral "
-                        + "of the Laplace deficit weighted by (Y − t)^(k−1)/(k−1)!. The half-line "
+                        "For k > 0, Taylor's integral remainder expresses hₖ − Hₖ as the expectation "
+                        + "of the integral from 0 to Y of the Laplace deficit weighted "
+                        + "by (Y − t)^(k−1)/(k−1)!. The half-line "
                         + "deficit integral is √(πt), and the beta integral gives the multiplier "
                         + "2/Γ(k+3/2) after scaling. At k = 0 the half-line deficit gives the "
                         + "same formula directly.")),
