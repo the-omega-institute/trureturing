@@ -1204,3 +1204,70 @@ the two external completions required per outer face. This holds at
 every chamber magnitude and branching rank.
 
 [Branching bound and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418377577) · [Fan exclusion and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418530211)
+
+## Size and spherical boundary of a maximal-coefficient chamber
+
+At any branching rank, a chamber of maximal coefficient magnitude
+contains at least nine tetrahedra. Two cofaces with that magnitude
+at a branching triangle would force a zero third coefficient or
+one of twice the magnitude. Thus each boundary triangle of the
+chamber needs two exterior cofaces. The seven-label face bound
+gives the necessary label counts for small dual graphs. The earlier
+coface capacity checks then apply using the exclusion of actual
+edge-link triangles and squares. The independent review replayed
+the graph classification and finite capacity bounds.
+
+The boundary of such a chamber cannot be a stacked sphere or an
+octahedron. An admissible ball filling gives two closed comparison
+cycles after splitting the detecting cycle along the chamber.
+Both have smaller support when the ball uses fewer tetrahedra
+than the chamber and its complement. The bound of two branching
+faces per tetrahedron supplies the requisite complement size.
+In the octahedral case with no admissible diagonal filling, the
+outside traces give the contradiction. Any spherical boundary
+therefore has at least seven labels. The incidence-three branch
+remains open.
+
+[Chamber size proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418743243) · [Spherical boundary proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418934413)
+
+## Supported vertex links are connected across triangles
+
+At support incidence three, the triangles of each original vertex
+link form one component under adjacency across all shared edges.
+Each such component uses at least nine labels. At nine labels
+it is a torus with graph $K_{3,3,3}$, and the five-label trace cap
+prevents any second component from overlapping it.
+
+Two larger components would share at least seven labels. Each
+shared label has at least ten distinct neighbors in their union,
+since the two component edge sets are disjoint. The missing
+graph on the shared labels has maximum degree two. Its
+independent sets and odd cycles give a four-label set with at
+most one missing edge and an exclusive label adjacent to all
+four. Their five-set then has at least nine link edges, violating
+the rank cap. The independent review checked the overlap
+argument without using computational exhaustion.
+
+[Combinatorial proof and scope of the rank inputs](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419232737)
+
+## The dimension-three case of Conjecture 4.1
+
+A simplicial complex with the rational cohomology ring of $T^3$
+has at least fifteen vertices. The fifteen-vertex triangulation in
+the source attains the bound.
+
+The remaining fourteen-label case had maximum supported triangle
+incidence three. At a branching vertex the girth and five-label
+trace bounds force at least ten supported neighbors. The local
+link conditions exclude ten and eleven. For twelve and thirteen,
+every triangle of the supported vertex link must be completed by
+an exterior tetrahedron. The short-cycle exclusions and exact
+six- and seven-label boundary ranks rule out all simultaneous
+completions. The four finite exclusions have checked
+unsatisfiability proofs. The earlier support-minimal reductions
+and the incidence-two exclusion cover the other cases.
+
+This is a computer-assisted proof. The replay source and Lean
+formalization targets are recorded in the request.
+
+[Full proof, exact replay and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419516504)
