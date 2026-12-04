@@ -16,12 +16,13 @@ internal sealed class MultibandSymbolLowerBoundDocument : IScribeDocumentDefinit
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text(
-                    "Take a positive band period L, a nonzero square-integrable generator essentially "
-                    + "supported in an interval shorter than L, and a band radius q smaller than the "
-                    + "number of probes n. The coefficients at negative indices are conjugates of "
-                    + "those at positive indices, and the coefficients outside the band vanish. If "
+                    "Take a positive band period L and a square-integrable generator of positive squared "
+                    + "norm, essentially supported in an interval shorter than L. The kernel is the band "
+                    + "sum of shifts by multiples of L of the autocorrelation divided by that squared norm. "
+                    + "The band radius q is smaller than the probe count n. The negative coefficients are "
+                    + "conjugates of the positive ones, and the coefficients outside the band vanish. If "
                     + "every real n-probe Gram matrix is positive semidefinite, the real part of the "
-                    + "full band symbol at each unit phase is bounded below by "
+                    + "sum of a_j z^j over offsets from minus q to q is bounded below at every unit z by "
                     + "−2(1 − cos(π/(n+1))) times the sum of j² times the modulus of the jth coefficient "
                     + "over the positive band indices.")),
                 Paragraph(Text(
@@ -39,6 +40,10 @@ internal sealed class MultibandSymbolLowerBoundDocument : IScribeDocumentDefinit
                     + "nonnegative, and the modulus bound for each complex coefficient controls the "
                     + "error of removing its weight. For a fixed finite band, the error tends to zero "
                     + "as n increases. A stationary determinantal point process also needs an "
-                    + "occupation upper bound and local trace-class evidence."))),
+                    + "occupation upper bound and local trace-class evidence.")),
+                Paragraph(Text(
+                    "At n = 2 and q = 1 with central coefficient one and both side coefficients minus one, "
+                    + "the two lattice gap tests give a rank-one positive semidefinite matrix and the identity. "
+                    + "At the unit phase z = 1, the full symbol and the lower bound are both minus one."))),
             DescribeRole.Theorem))));
 }
