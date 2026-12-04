@@ -367,7 +367,7 @@ private theorem actual_length_projection (μ : PMF Depth) (h : List Operation)
   exact (Measure.map_map (measurable_of_countable lengthProjection)
     ((measurable_stopped_read_word s).comp (by unfold rawTail; fun_prop))).symm
 
-private theorem posterior_length_law (μ : PMF Depth) (h : List Operation)
+theorem posterior_length_law (μ : PMF Depth) (h : List Operation)
     (c : AcquiredNativeState) (hc : run h = some c) (s : ActivePhase) :
     lengthLaw μ h c s = lengthMixture (posterior μ h c hc) s := by
   rw [actual_length_projection,posterior_word_law μ h c hc]
@@ -470,7 +470,7 @@ private theorem mean_bounds (ν : PMF Depth) : (1/3:ℝ) ≤ mean ν ∧ mean ν
   simp only [tsum_mul_right,pmf_real_sum,one_mul] at hlo hup
   exact ⟨hlo,hup⟩
 
-private theorem real_five_atoms (ν : PMF Depth) (j : ℕ) :
+theorem real_five_atoms (ν : PMF Depth) (j : ℕ) :
     (lengthMixture ν .p {some (2*j+1)}).toReal =
       (∑' k,(ν k).toReal*(rate k:ℝ)*xi k^j) ∧
     (lengthMixture ν .p {some (2*j+2)}).toReal =
