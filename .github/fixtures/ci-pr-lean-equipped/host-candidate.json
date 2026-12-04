@@ -1,0 +1,11 @@
+{
+  "base": "56a3a4a2bc9926a33266194a6edffd4024fb2bba",
+  "head": "6e58a54dad9728d61d2e5e4329254fab86c786da",
+  "files": [
+    "Makefile",
+    "Meta/local-gate/mise.toml"
+  ],
+  "original": "d0090794ae9bbd74122407fbaf30ee1a79a0069a",
+  "phase": "rehearsal",
+  "release": "ci-check-v0.1.0-alpha.32.pr.78"
+}
