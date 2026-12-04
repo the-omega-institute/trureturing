@@ -345,33 +345,52 @@ private theorem full_moment_neighborhood (q : Fin 3 → ℝ) (u v : ℂ)
 
 def calibratedMargin (q : Fin 3 → ℝ) (u v : ℂ) (read : Observation → ℂ) : Prop :=
   ∀ (_ : RiemannHypothesis) {n : ℕ} (packet : ZeroPacket n) (p : Fin n → ℝ),
-    (∀ i,0<p i) → (∑ i,p i)=1 → ∀ three : Fin 3 → Fin n,
-    Function.Injective (fun i => (packet (three i)).val) →
+    (∀ i,0≤p i) → (∑ i,p i)=1 → ∀ three : Fin 3 → Fin n,
+    Function.Injective (fun i => (packet (three i)).val) → (∀ t, 0 < p (three t)) →
     let z := fun i => cayleyCoefficient (packet i).val
-    let budget := 2*‖lowerOne u v‖*‖discrepancy p z q u v 1‖+2*‖lowerTwo u v‖*‖discrepancy p z q u v 2‖
-    ∃ i, 0<p i*normSq (vanish u v (z i)) ∧
-      p i*normSq (vanish u v (z i))-budget ≤ measuredGap p z q u v read
+    let e := fun i => p i*normSq (vanish u v (z i))
+    let d₁ := discrepancy p z q u v 1
+    let d₂ := discrepancy p z q u v 2
+    let B := 2*‖lowerOne u v‖*‖d₁‖ + 2*‖lowerTwo u v‖*‖d₂‖
+    let G := measuredGap p z q u v read
+    (∃ i, 0<e i ∧ e i-B≤G) ∧
+      (∑ i,e i)-B ≤ G ∧ G ≤ (∑ i,e i)+B ∧
+      (G = (∑ i,e i)-B ↔
+        (lowerOne u v*d₁).re = ‖lowerOne u v‖*‖d₁‖ ∧
+        (lowerTwo u v*d₂).re = ‖lowerTwo u v‖*‖d₂‖)
 
 private theorem calibrated_margin (q : Fin 3 → ℝ) (u v : ℂ) (model : ∑ i,q i=1)
     (U : u*conj u=1) (V : v*conj v=1) : calibratedMargin q u v reading := by
-  intro rh n packet p pos mass three inj z budget
+  intro rh n packet p nonneg mass three inj pos z e d₁ d₂ B G
   have unit (i : Fin n) : z i*conj (z i)=1 := by
     have line := rh _ (packet i).property.1 (packet i).property.2.1 (packet i).property.2.2
     have norm := (D5.S3.Midline.Cayley.CayleyCriticalLineZetaCriterion.cayley_critical_line_zeta_criterion.1 _).2 line
     simp only [z, Complex.mul_conj, Complex.normSq_eq_norm_sq, norm, one_pow, Complex.ofReal_one]
   obtain ⟨j,positive⟩ := (cayley_moment_error_transfer.2.2 rh packet p q u v
-    (fun i => (pos i).le) (mass.trans model.symm) U V three inj (fun i => pos _)).1
+    nonneg (mass.trans model.symm) U V three inj pos).1
   have single := Finset.single_le_sum (s := Finset.univ)
     (f := fun i => p i*normSq (vanish u v (z i)))
-    (fun k _ => mul_nonneg (pos k).le (Complex.normSq_nonneg _)) (Finset.mem_univ j)
+    (fun k _ => mul_nonneg (nonneg k) (Complex.normSq_nonneg _)) (Finset.mem_univ j)
   have sharp : fixedErrorLaw reading q u v (2*‖lowerOne u v‖) (2*‖lowerTwo u v‖) :=
     (fixed_signed_iff q u v (2*‖lowerOne u v‖) (2*‖lowerTwo u v‖)
     model U V).mpr ⟨le_rfl,le_rfl⟩
-  have b := (abs_le.mp (sharp p z unit mass)).2
-  refine ⟨j,positive,?_⟩
-  change p j*normSq (vanish u v (z j))-budget ≤ gap p z q u v
-  change (∑ i,p i*normSq (vanish u v (z i)))-gap p z q u v≤budget at b
-  linarith only [single,b]
+  have b := abs_le.mp (sharp p z unit mass)
+  change -B ≤ (∑ i,e i)-G ∧ (∑ i,e i)-G ≤ B at b
+  change e j ≤ ∑ i,e i at single
+  refine ⟨⟨j,positive,by linarith only [single,b.2]⟩,by linarith only [b.2],
+    by linarith only [b.1],?_⟩
+  have identity := correction p z q u v unit U V mass model
+  change (∑ i,e i)-G = 2*(lowerOne u v*d₁+lowerTwo u v*d₂).re at identity
+  rw [Complex.add_re] at identity
+  have upper (c w : ℂ) : (c*w).re ≤ ‖c‖*‖w‖ := by
+    rw [←norm_mul]
+    exact (le_abs_self _).trans (Complex.abs_re_le_norm _)
+  dsimp only [B]
+  constructor
+  · intro h
+    constructor <;> linarith only [h,identity,upper (lowerOne u v) d₁,upper (lowerTwo u v) d₂]
+  · rintro ⟨h₁,h₂⟩
+    linarith only [h₁,h₂,identity]
 
 /-- For a fixed pair of unit model phases, the two coefficient norms are attained
 coordinatewise. Strictly positive distinct triples also realize an entire moment neighborhood. -/
