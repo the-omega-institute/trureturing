@@ -10,7 +10,7 @@ $$\operatorname{claim}\iff (\exists \sigma: \mathbb{N}\to \mathbb{R}_{>0}, \exis
 
 *Formalization.* `D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/Refutation.claim` (`✓ std3`).
 
-*Citation.* Gerardo González Robert, Mumtaz Hussain, Benjamin Ward, and Lewis White (2025). *Continued fractions with large prime partial quotients*. DOI: [10.1016/j.jmaa.2026.130827](https://doi.org/10.1016/j.jmaa.2026.130827). URL: <https://arxiv.org/abs/2507.17167v1>.
+*Citation.* Gerardo González Robert, Mumtaz Hussain, Benjamin Ward, and Lauren White (2025). *Continued fractions with large prime partial quotients*. DOI: [10.1016/j.jmaa.2026.130827](https://doi.org/10.1016/j.jmaa.2026.130827). URL: <https://arxiv.org/abs/2507.17167v1>.
 
 *Commentary.*
 
@@ -26,7 +26,7 @@ $$\neg (\exists \sigma: \mathbb{N}\to \mathbb{R}_{>0}, \exists d> 0, \operatorna
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Gerardo González Robert, Mumtaz Hussain, Benjamin Ward, and Lewis White (2025). *Continued fractions with large prime partial quotients*. DOI: [10.1016/j.jmaa.2026.130827](https://doi.org/10.1016/j.jmaa.2026.130827). URL: <https://arxiv.org/abs/2507.17167v1>.
+*Acknowledgement.* Gerardo González Robert, Mumtaz Hussain, Benjamin Ward, and Lauren White (2025). *Continued fractions with large prime partial quotients*. DOI: [10.1016/j.jmaa.2026.130827](https://doi.org/10.1016/j.jmaa.2026.130827). URL: <https://arxiv.org/abs/2507.17167v1>.
 
 *Commentary.*
 
@@ -38,3 +38,7 @@ Two-digit cylinder lower bounds and prime reciprocal estimates give a divergent 
 
 - Truth anchor: `D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/Refutation.claim`
 - Truth anchor: `D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/Refutation.result`
+- Dependency: [D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/Digits](Digits.md)
+- Dependency: [D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/Excursions](Excursions.md)
+- Dependency: [D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/MassDivergence](MassDivergence.md)
+- Dependency: [D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/UpperTail](UpperTail.md)

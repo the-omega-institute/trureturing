@@ -1,6 +1,6 @@
 ---
 bibkey: gonzalezroberthussainwardwhite2025primecf
-authors: Gerardo González Robert, Mumtaz Hussain, Benjamin Ward, and Lewis White
+authors: Gerardo González Robert, Mumtaz Hussain, Benjamin Ward, and Lauren White
 year: 2025
 title: "Continued fractions with large prime partial quotients"
 doi: 10.1016/j.jmaa.2026.130827
