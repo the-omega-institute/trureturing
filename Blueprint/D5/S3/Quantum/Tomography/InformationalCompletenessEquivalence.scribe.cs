@@ -72,6 +72,13 @@ internal sealed class InformationalCompletenessEquivalenceDocument : IScribeDocu
                         + "min(c,π²/c) per rank, including at c=π. The Library proof gives both exact "
                         + "prefactors for every fixed M.")),
                 Paragraph(Text(
+                    "For four modes every rank has a positive multiplier when squared noise "
+                        + "satisfies 0 ≤ σ² ≤ 1/512 or σ² ≥ 3. The weak-noise proof uses "
+                        + "quantitative winding localization and exact cutoff cancellation. "
+                        + "The strong-noise proof retains the sign of a complete Fourier shell "
+                        + "and controls the rest by an explicit Gaussian tail. The Library "
+                        + "includes the bounds and exact rational certificates.")),
+                Paragraph(Text(
                     "At fixed M and large rank, put K=k+(M−1)/2. The minimum multiplier over "
                         + "all strengths is asymptotic to 2√(AB) K^(1/4) exp(−πK), with A and B the "
                         + "two prefactors at c=π. The unique minimizing absolute strength satisfies "
