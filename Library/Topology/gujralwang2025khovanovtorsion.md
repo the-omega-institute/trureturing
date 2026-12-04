@@ -31,3 +31,13 @@ For a fixed two-strand tangle admitting a knot closure \(J\), the double branche
 
 The proper rational tangle maps also give homological-degree torsion-count inequalities. If \(K\) differs by one proper rational tangle replacement from a rationally Khovanov-thin knot, then its integral unreduced order-two subgroup has dimension at least \((\det K-1)/2\). The signed Jones evaluation on the pawn and knight decomposition, together with the torsion-length bound from proper tangle maps, proves this inequality. In particular it holds for every almost-alternating knot by changing its dealternating crossing. This establishes the existence of 2-torsion when \(\det K>1\). The determinant-one almost-alternating case and the universal conjecture remain open.
 [Full proof, grading conventions and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7397465868)
+
+## Determinant-one almost-alternating knots of nondefinite signature
+
+The rational reduced Bar-Natan decomposition into a pawn and knights, together with the bigraded mod-two splitting of ordinary Khovanov homology, yields an extremal order-two torsion criterion. For an A-almost-alternating diagram in the precise Dasbach–Lowrance sense with negative crossing count unequal to one, a nonzero element of order two occurs in integral Khovanov homology at bidegree ((2-c_-,j_{\min}+2)). The mirrored B-almost-alternating statement holds when the positive crossing count is unequal to one.
+
+A nontrivial determinant-one almost-alternating knot has integral Khovanov order-two torsion if its Seifert genus is not divisible by four or its absolute signature is strictly less than twice its Seifert genus. In particular this covers the determinant-one genus-at-most-three subclass, and every nontrivial almost-alternating knot of signature zero. The proof uses the extremal rational Bar-Natan knight profile, the almost-positive Rasmussen invariant, and the divisibility of the rank of a definite even unimodular Seifert lattice.
+
+Any surviving determinant-one counterexample, after possible mirroring, is genuinely almost positive, inadequate, definite, and has positive Seifert genus divisible by four, with rational Bar-Natan knights all of length two. The independent review further excludes a type-II chosen almost-positive diagram and braid index at most three. The definite remaining class is open. Historical priority of the new subclass deduction has not been established.
+
+[Complete proof and independent source and mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7399379001)

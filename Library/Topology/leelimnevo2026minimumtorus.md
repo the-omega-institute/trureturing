@@ -487,3 +487,9 @@ Every multi-apex tetrahedron then lies on the four apices and at most one unused
 Together with the earlier no-arrow and outward-star exclusions, this proves that the support-minimal fourteen-label rational torus-ring normal form has no degree-four base with exactly three serving vertices. The minimum remaining degree-four service count is four. The four-, five-, six-, seven-serving cases and lower supported incidence remain open.
 
 [Complete proofs, exact certificate, and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399031027)
+
+## Complete exclusion of four-serving bad opposite edges
+
+In the degree-four normal form with minimum serving count four, every serving label now has an actual nonzero opposite-base edge. The flat five-label bad-edge table forces both common singleton opposite edges into the detecting support. At the two common-label pivots, actual coface exclusions yield an original unused label that is an opposite-edge coface and serves both pivots. When the common-cross period lies in the span of the two opposite periods, the seven-label restriction contradicts the required rank. Otherwise the actual coface equations rule out enough triangular cofaces of the common-cross edge to delete it from the detecting support and obtain the same rank contradiction. The argument covers all signed detour counts and both possibilities for the fourth serving label. Only the all-good four-serving distribution survives.
+
+[Complete proofs and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399348949)
