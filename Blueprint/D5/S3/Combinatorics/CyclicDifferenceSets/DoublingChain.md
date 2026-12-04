@@ -31,3 +31,4 @@ At q = 6, the modulus is 43 and the set has seven members. Since s = 0, repeated
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/CyclicDifferenceSets/DoublingChain.existsUnique_double_shift_cyclic`
+- Dependency: [D5/S3/ArithUnits/CyclicPlaneTwelveMultiplierObstruction](../../ArithUnits/CyclicPlaneTwelveMultiplierObstruction.md)
