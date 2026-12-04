@@ -63,10 +63,6 @@ private theorem primeCap_positive (i : ℕ) : 0 < primeCap i := by
   · rw [primeCap_tail (by omega)]
     decide
 
-private theorem card_eligible_below_cap (i : Fin 10) :
-    ((range (primeCap i.val)).filter EligiblePrime).card = i.val := by
-  fin_cases i <;> decide
-
 /-- The indexed prime cap is a lower bound on the corresponding eligible prime
 in any increasing enumeration of a finite prime support. -/
 private theorem primeCap_le {P : Finset ℕ} (hP : ∀ p ∈ P, EligiblePrime p)
@@ -82,8 +78,11 @@ private theorem primeCap_le {P : Finset ℕ} (hP : ∀ p ∈ P, EligiblePrime p)
       exact mem_filter.mpr ⟨mem_range.mpr ((e.monotone hi).trans_lt hlt),
         hP _ (P.orderEmbOfFin_mem hr _)⟩
     have h := card_le_card hsub
+    have hcounts (i : Fin 10) :
+        ((range (primeCap i.val)).filter EligiblePrime).card = i.val := by
+      fin_cases i <;> decide
     have hcount : ((range (primeCap j.val)).filter EligiblePrime).card = j.val :=
-      card_eligible_below_cap ⟨j.val, hj⟩
+      hcounts ⟨j.val, hj⟩
     rw [card_map, Fin.card_Iic, hcount] at h
     omega
   by_cases hi : i.val < 10
@@ -136,22 +135,6 @@ private def orderFloor (r : ℕ) : ℕ :=
 private noncomputable def primeSumCap (r : ℕ) : ℝ :=
   if 8 ≤ r then 3/4 else ∑ i : Fin r, 1 / (primeCap i.val : ℝ)
 
-private theorem reciprocal_sum_lt_three_quarters {r : ℕ} (hr₈ : 8 ≤ r) (hr₉ : r ≤ 9) :
-    (∑ i : Fin r, 1 / (primeCap i.val : ℝ)) < 3 / 4 := by
-  interval_cases r <;> norm_num [primeCap, Fin.sum_univ_succ, Fin.val_succ]
-
-private theorem prime_sum_caps {r : ℕ} (hr₂ : 2 ≤ r) (hr₉ : r ≤ 9) :
-    (∑ i : Fin r, 1 / (primeCap i.val : ℝ)) ≤ primeSumCap r ∧
-      primeSumCap r < 1 ∧
-      ((r : ℝ) - primeSumCap r) ^ 2 < (orderFloor r : ℝ) * (1 - primeSumCap r) ^ 2 := by
-  constructor
-  · by_cases hr₈ : 8 ≤ r
-    · rw [primeSumCap, ite_eq_left hr₈]
-      exact (reciprocal_sum_lt_three_quarters hr₈ hr₉).le
-    · rw [primeSumCap, ite_eq_right hr₈]
-  · interval_cases r <;>
-      norm_num [primeSumCap, orderFloor, primeCap, Fin.sum_univ_succ, Fin.val_succ]
-
 private theorem modulus_mono : Monotone (fun q : ℕ => q * q + q + 1) := by
   intro a b hab
   change a * a + a + 1 ≤ b * b + b + 1
@@ -159,12 +142,6 @@ private theorem modulus_mono : Monotone (fun q : ℕ => q * q + q + 1) := by
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1500000 in
-private theorem check_small_orders :
-    ∀ q : Fin 92, 8 ≤ q.val → q.val % 2 = 0 →
-      let r := (q.val * q.val + q.val + 1).primeFactors.card
-      (r = 2 → 10 ≤ q.val) ∧ (r = 3 → 30 ≤ q.val ∨ q.val = 16) ∧ r ≠ 4 := by
-  decide +kernel
-
 private theorem orderFloor_of_middle_support {q r : ℕ}
     (hq : 8 ≤ q) (he : Even q)
     (hr : (q * q + q + 1).primeFactors.card = r) (hr₂ : 2 ≤ r) (hr₉ : r ≤ 9) :
@@ -179,7 +156,12 @@ private theorem orderFloor_of_middle_support {q r : ℕ}
     have hEven : q % 2 = 0 := by
       obtain ⟨k, hk⟩ := he
       omega
-    have h := check_small_orders ⟨q, hlt₉₂⟩ hq hEven
+    have hsmall : ∀ n : Fin 92, 8 ≤ n.val → n.val % 2 = 0 →
+        let support := (n.val * n.val + n.val + 1).primeFactors.card
+        (support = 2 → 10 ≤ n.val) ∧
+          (support = 3 → 30 ≤ n.val ∨ n.val = 16) ∧ support ≠ 4 := by
+      decide +kernel
+    have h := hsmall ⟨q, hlt₉₂⟩ hq hEven
     dsimp only at h
     rw [hr] at h
     interval_cases r <;> norm_num [orderFloor] at hlt h <;> omega
@@ -208,7 +190,18 @@ theorem prime_sum_bound_of_middle_support {q : ℕ} (hq : 8 ≤ q) (he : Even q)
   · exact Or.inl hex
   refine Or.inr ?_
   change (q + 1 : ℝ) * s + ((r : ℝ) - s) * t < q + 1
-  obtain ⟨hcap, hcap_lt, hcomparison⟩ := prime_sum_caps hr₂ hr₉
+  have hcaps {r : ℕ} (hr₂ : 2 ≤ r) (hr₉ : r ≤ 9) :
+      (∑ i : Fin r, 1 / (primeCap i.val : ℝ)) ≤ primeSumCap r ∧
+        primeSumCap r < 1 ∧
+        ((r : ℝ) - primeSumCap r) ^ 2 < (orderFloor r : ℝ) * (1 - primeSumCap r) ^ 2 := by
+    constructor
+    · by_cases hr₈ : 8 ≤ r
+      · rw [primeSumCap, ite_eq_left hr₈]
+        interval_cases r <;> norm_num [primeCap, Fin.sum_univ_succ, Fin.val_succ]
+      · rw [primeSumCap, ite_eq_right hr₈]
+    · interval_cases r <;>
+        norm_num [primeSumCap, orderFloor, primeCap, Fin.sum_univ_succ, Fin.val_succ]
+  obtain ⟨hcap, hcap_lt, hcomparison⟩ := hcaps hr₂ hr₉
   have hs : s ≤ cap := (prime_sum_le_cap_sum (rfl : P.card = r)).trans hcap
   have hqfloor' : (orderFloor r : ℝ) ≤ q := by exact_mod_cast hqfloor
   have ht₀ : 0 ≤ t := Real.sqrt_nonneg _
@@ -248,15 +241,6 @@ private theorem primeScore_le {p t : ℕ} (hp : 0 < p) (hpt : p ≤ t) :
   unfold primeScore
   gcongr
 
-/-- Normalizing the rational product proves the exact integer comparison
-`∏ (p - 1)^4 > 16^10 * ∏ p^3` after clearing the positive denominators. -/
-private theorem first_ten_score : (16 : ℝ) ^ 10 <
-    ∏ i : Fin 10, primeScore (primeCap i.val) := by
-  norm_num [primeScore, primeCap, Fin.prod_univ_succ, Fin.val_succ]
-
-private theorem primeScore_tail : (16 : ℝ) ≤ primeScore 73 := by
-  norm_num [primeScore]
-
 /-- Multiplying the first ten eligible prime comparisons and then extending
 the product gives the strict positivity needed by inclusion–exclusion. -/
 theorem prime_product_bound_of_large_support {q : ℕ}
@@ -275,7 +259,9 @@ theorem prime_product_bound_of_large_support {q : ℕ}
     primeScore_le (primeCap_positive _) (primeCap_le hP hn i)
   have hfirst : (16 : ℝ)^10 <
       ∏ i : Fin 10, primeScore (e (i.castAdd n)) := by
-    refine first_ten_score.trans_le ?_
+    have hscore : (16 : ℝ) ^ 10 < ∏ i : Fin 10, primeScore (primeCap i.val) := by
+      norm_num [primeScore, primeCap, Fin.prod_univ_succ, Fin.val_succ]
+    refine hscore.trans_le ?_
     exact Finset.prod_le_prod₀ (fun _ _ => primeScore_nonneg _) (fun i _ => hp (i.castAdd n))
   have htail : (16 : ℝ)^n ≤ ∏ i : Fin n, primeScore (e (Fin.natAdd 10 i)) := by
     rw [← Fin.prod_const]
@@ -283,7 +269,8 @@ theorem prime_product_bound_of_large_support {q : ℕ}
     have hi : 10 ≤ (Fin.natAdd 10 i).val := by simp
     have h := hp (Fin.natAdd 10 i)
     rw [primeCap_tail hi] at h
-    exact primeScore_tail.trans h
+    have hscore : (16 : ℝ) ≤ primeScore 73 := by norm_num [primeScore]
+    exact hscore.trans h
   have hscore : (16 : ℝ)^P.card < ∏ p ∈ P, primeScore p := by
     have hmap := Finset.prod_map univ e.toEmbedding primeScore
     rw [show univ.map e.toEmbedding = P from Finset.map_orderEmbOfFin_univ P hn] at hmap

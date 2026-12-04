@@ -6,6 +6,7 @@
    utility: none
    digest: Parity and collision counts give the doubling translate and the four-mark obstruction. -/
 
+import D5.S3.ArithUnits.CyclicPlaneTwelveMultiplierObstruction
 import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Tactic
@@ -459,12 +460,6 @@ private theorem orbit_subset {R : Type*} [Monoid R] [DecidableEq R] {D : Finset 
   obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hx
   exact hpow j
 
-private theorem orbit_4 :
-    ((Finset.range 6).image fun j => (2 : Residue 4) ^ j).card = 6 := by decide
-
-private theorem orbit_6 :
-    ((Finset.range 8).image fun j => (2 : Residue 6) ^ j).card = 8 := by decide
-
 /-- Direct obstruction for every odd order and for the even orders below eight. -/
 private theorem necessary_of_fourMarks {q : ℕ} (hq : 2 ≤ q)
     {D : Finset (Residue q)} (hD : Perfect D) (hm : FourMarks D) :
@@ -487,11 +482,15 @@ private theorem necessary_of_fourMarks {q : ℕ} (hq : 2 ≤ q)
   · exact ((by decide : ({1, 2, 4, 8} : Finset (Residue 2)).card ≠ 4) hm.1).elim
   · have hsub := orbit_subset 2 (double_closed_of_fourMarks hq hqeven hD hm) hm.2.1 6
     have hcard := Finset.card_le_card hsub
-    rw [orbit_4] at hcard
+    have horbit : ((Finset.range 6).image fun j => (2 : Residue 4) ^ j).card = 6 := by
+      decide
+    rw [horbit] at hcard
     omega
   · have hsub := orbit_subset 2 (double_closed_of_fourMarks hq hqeven hD hm) hm.2.1 8
     have hcard := Finset.card_le_card hsub
-    rw [orbit_6] at hcard
+    have horbit : ((Finset.range 8).image fun j => (2 : Residue 6) ^ j).card = 8 := by
+      decide
+    rw [horbit] at hcard
     omega
 
 
@@ -578,12 +577,22 @@ theorem affineContains_of_unit_in_double_shift {q : ℕ} (hq : 8 ≤ q)
 theorem double_closed_translate {q : ℕ} {D : Finset (Residue q)} {s : Residue q}
     (hs : D.image (fun x => 2 * x - s) = D) :
     ∀ x ∈ D.image (fun y => y - s), 2 * x ∈ D.image (fun y => y - s) := by
+  have hrel : D.image (fun x => 2 * x) = D.image (fun x => x + s) := by
+    calc
+      _ = (D.image (fun x => 2 * x - s)).image (fun x => x + s) := by
+        simp [Finset.image_image, Function.comp_def]
+      _ = _ := by rw [hs]
+  have himage (g : Residue q → Residue q) (A : Finset (Residue q)) :
+      @Finset.image _ _ (Classical.decEq _) g A = A.image g := by
+    ext z
+    simp only [Finset.mem_image]
+  have hclosed :=
+    D5.S3.ArithUnits.CyclicPlaneTwelveMultiplierObstruction.affine_multiplier_conjugacy
+      D 2 s s (two_mul s) (by simpa only [himage] using hrel)
+  simp only [himage] at hclosed
   intro x hx
-  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
-  have hz := Finset.mem_image_of_mem (fun y : Residue q => 2 * y - s) hy
-  rw [hs] at hz
-  refine Finset.mem_image.mpr ⟨2 * y - s, hz, ?_⟩
-  ring
+  rw [← hclosed]
+  exact Finset.mem_image_of_mem _ hx
 
 /-- If the modulus is a prime power, every perfect difference set contains a unit. -/
 theorem has_unit_of_modulus_prime_power {q p m : ℕ}
@@ -608,19 +617,6 @@ theorem has_unit_of_modulus_prime_power {q p m : ℕ}
   rw [map_sub, hzero _ ha, hzero _ hb, map_one, sub_self] at he
   exact zero_ne_one he
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
-/-- A single orbital collision suffices for each of the two nonunit cases outside
-the multiples of 13 at order sixteen. -/
-private theorem collision_arithmetic_16 :
-    ∀ i : Fin 273, ¬ 13 ∣ i.val → ¬ i.val.Coprime 273 →
-      let x : Residue 16 := (i.val : Residue 16)
-      ((2 : Residue 16)^0 * x - 2^9 * x = 2^3 * x - 2^6 * x ∧
-        (2 : Residue 16)^0 * x ≠ 2^9 * x ∧ (2 : Residue 16)^0 * x ≠ 2^3 * x) ∨
-      ((2 : Residue 16)^0 * x - 2^10 * x = 2^1 * x - 2^7 * x ∧
-        (2 : Residue 16)^0 * x ≠ 2^10 * x ∧ (2 : Residue 16)^0 * x ≠ 2^1 * x) := by
-  decide +revert
-
 /-- The normalized perfect difference set at order sixteen contains a unit. -/
 theorem has_unit_order_16 {D : Finset (Residue 16)} (hD : Perfect D)
     (hclosed : ∀ x ∈ D, 2 * x ∈ D) : ∃ x ∈ D, IsUnit x := by
@@ -636,14 +632,38 @@ theorem has_unit_order_16 {D : Finset (Residue 16)} (hD : Perfect D)
       induction j with
       | zero => simpa using hx
       | succ j ih => simpa only [pow_succ', mul_assoc] using hclosed _ ih
-    let i : Fin 273 := ⟨x.val, ZMod.val_lt x⟩
-    have hxi : (i.val : Residue 16) = x := ZMod.natCast_zmod_val x
-    have h := collision_arithmetic_16 i hd hnc
-    dsimp only at h
-    rw [hxi] at h
-    rcases h with ⟨he, hne, hd⟩ | ⟨he, hne, hd⟩
-    · exact hd (difference_unique hD (hpow 0) (hpow 9) (hpow 3) (hpow 6) hne he).1
-    · exact hd (difference_unique hD (hpow 0) (hpow 10) (hpow 1) (hpow 7) hne he).1
+    have hdiv : 3 ∣ x.val ∨ 7 ∣ x.val := by
+      by_contra! h
+      have h₃ := (Nat.prime_three.coprime_iff_not_dvd.mpr h.1).symm
+      have h₇ := ((by decide : Nat.Prime 7).coprime_iff_not_dvd.mpr h.2).symm
+      have h₁₃ := ((by decide : Nat.Prime 13).coprime_iff_not_dvd.mpr hd).symm
+      exact hnc (show x.val.Coprime (3 * (7 * 13)) from h₃.mul_right (h₇.mul_right h₁₃))
+    have hfx : f x ≠ 0 := by
+      intro he
+      apply hd
+      rwa [← ZMod.natCast_zmod_val x, map_natCast, ZMod.natCast_eq_zero_iff] at he
+    have hne (j : ℕ) (hj : (2 : ZMod 13)^0 ≠ 2^j) :
+        (2 : Residue 16)^0 * x ≠ 2^j * x := by
+      intro he
+      have h := congrArg f he
+      simp only [map_mul, map_pow, map_ofNat] at h
+      have : Fact (Nat.Prime 13) := ⟨by decide⟩
+      exact hj (mul_right_cancel₀ hfx h)
+    rcases hdiv with ⟨k, hk⟩ | ⟨k, hk⟩
+    · have hz : (91 : Residue 16) * x = 0 := by
+        rw [← ZMod.natCast_zmod_val x, hk, Nat.cast_mul, Nat.cast_ofNat, ← mul_assoc]
+        rw [show (91 : Residue 16) * 3 = 0 by decide, zero_mul]
+      have he : (2 : Residue 16)^0 * x - 2^9 * x = 2^3 * x - 2^6 * x := by
+        linear_combination (-5 : Residue 16) * hz
+      exact hne 3 (by decide)
+        (difference_unique hD (hpow 0) (hpow 9) (hpow 3) (hpow 6) (hne 9 (by decide)) he).1
+    · have hz : (39 : Residue 16) * x = 0 := by
+        rw [← ZMod.natCast_zmod_val x, hk, Nat.cast_mul, Nat.cast_ofNat, ← mul_assoc]
+        rw [show (39 : Residue 16) * 7 = 0 by decide, zero_mul]
+      have he : (2 : Residue 16)^0 * x - 2^10 * x = 2^1 * x - 2^7 * x := by
+        linear_combination (-23 : Residue 16) * hz
+      exact hne 1 (by decide)
+        (difference_unique hD (hpow 0) (hpow 10) (hpow 1) (hpow 7) (hne 10 (by decide)) he).1
   have hzero (x : Residue 16) (hx : x ∈ D) : f x = 0 := by
     rw [← ZMod.natCast_zmod_val x, map_natCast, ZMod.natCast_eq_zero_iff]
     exact hnondiv x hx

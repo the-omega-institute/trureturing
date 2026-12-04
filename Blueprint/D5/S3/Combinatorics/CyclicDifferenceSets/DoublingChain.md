@@ -22,7 +22,7 @@ Let c(z) count x in D such that 2x − z is also in D. The sum of c(z) is k². T
 
 For z in D, uniqueness of differences gives c(z) = 1. For z outside D, the involution sending x to a in the unique representation z − x = a − b has exactly c(z) fixed points. This is the fixed-point involution used in Alexeev–Mixon §3. Hence c(z) has the parity of k outside D.
 
-At odd order, each c(z) outside D is even and satisfies c(z)(c(z) − 1) ≥ c(z). The two totals outside D are equal, so every such c(z) is 0 or 2. At even order, each c(z) is positive. The inequalities c(z)(c(z) − 1) ≤ k(c(z) − 1) sum to equality, so there is a unique s with c(s) = k and all other counts equal 1. Thus 2D = D + s and D − s is closed under doubling.
+At odd order, each c(z) outside D is even and satisfies c(z)(c(z) − 1) ≥ c(z). The two totals outside D are equal, so every such c(z) is 0 or 2. At even order, each c(z) is positive. The inequalities c(z)(c(z) − 1) ≤ k(c(z) − 1) sum to equality, so there is a unique s with c(s) = k and all other counts equal 1. Thus 2D = D + s. The first multiplier theorem, as stated in Gordon Theorem 2, already gives existence of this affine relation at even order. The formal proof derives it from the counts, and applies the frozen affine_multiplier_conjugacy theorem with shift and center both equal to s to obtain closure of D − s under doubling.
 
 An image containing the four distinct marks has c(0) ≥ 3 from the adjacent pairs (1,2), (2,4), and (4,8). Consequently q is even and s = 0 in that image. At q = 2 the marks 1 and 8 coincide modulo 7. At q = 4 the orbit segment 1, 2, 4, 8, 16, 11 modulo 21 would give six members when only five are possible.
 
