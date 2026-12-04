@@ -57,11 +57,10 @@ theorem uniform_gate_twirl (X : Mat) : gateMean X = (X.trace / 4) • (1 : Mat) 
     ring_nf
   · simp [hij]
 
-/-- The four blocks are multiples of I₄/4, with sheet masses a and 1-a
-and a common cross-sheet trace c. -/
-private def scalarBlocks (a c : ℚ) : State := fun i j =>
+/-- Scalar four-dimensional blocks with their four independent traces. -/
+private def scalarBlocks (a b c d : ℚ) : State := fun i j =>
   if i.2 = j.2 then
-    (if i.1 = j.1 then (if i.1 then 1 - a else a) else c) / 4
+    (if i.1 then (if j.1 then d else c) else (if j.1 then b else a)) / 4
   else 0
 
 /-- Swap both sheet indices, then attenuate the off-diagonal entries of the
@@ -69,49 +68,17 @@ full computational basis. This is defined on arbitrary eight-by-eight matrices. 
 private def swapDephase (r : ℚ) (M : State) : State := fun i j =>
   (if i = j then 1 else r) * M (!i.1, i.2) (!j.1, j.2)
 
-private theorem step_scalarBlocks (r a c : ℚ) :
-    swapDephase r (scalarBlocks a c) = scalarBlocks (1 - a) (r*c) := by
+private theorem step_scalarBlocks (r a b c d : ℚ) :
+    swapDephase r (scalarBlocks a b c d) = scalarBlocks d (r*c) (r*b) a := by
   funext ⟨s,i⟩ ⟨t,j⟩
   by_cases h : i = j <;> cases s <;> cases t <;>
     simp [swapDephase, scalarBlocks, h] <;> ring
 
-private theorem trace_square (a c : ℚ) :
-    ((scalarBlocks a c) * (scalarBlocks a c)).trace =
-      1/8 + ((a - 1/2)^2 + c^2)/2 := by
+private theorem trace_square (a b c d : ℚ) :
+    ((scalarBlocks a b c d) * (scalarBlocks a b c d)).trace =
+      (a^2 + d^2 + 2*b*c)/4 := by
   simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_prod_type,
     scalarBlocks, Fin.sum_univ_four]
-  ring
-
-/-- The closed expression is derived from the matrix recurrence, including
-the sign alternation of the sheet imbalance. -/
-private theorem iterate_scalarBlocks (r a c : ℚ) (n : ℕ) :
-    (swapDephase r)^[n] (scalarBlocks a c) =
-      scalarBlocks (1/2 + (-1 : ℚ)^n * (a - 1/2)) (r^n*c) := by
-  induction n with
-  | zero =>
-    simp only [Function.iterate_zero_apply, pow_zero, one_mul]
-    congr 1
-    ring
-  | succ n ih =>
-    rw [Function.iterate_succ_apply', ih, step_scalarBlocks, pow_succ, pow_succ]
-    congr 1 <;> ring
-
-/-- Interface to the gate twirl: the first observed matrix, after one full
-step, has sheet mass 1-a and cross-sheet trace r*c. Each subsequent gate
-twirl fixes scalar blocks, leaving the swap and dephasing above. -/
-private theorem purity_after_first (r a c : ℚ) (first : State)
-    (hfirst : first = scalarBlocks (1-a) (r*c)) (k : ℕ) :
-    let M := (swapDephase r)^[k] first
-    (M * M).trace = 1/8 + ((a-1/2)^2 + r^(2*(k+1))*c^2)/2 := by
-  subst first
-  dsimp only
-  rw [iterate_scalarBlocks, trace_square]
-  have sign_sq : ((-1 : ℚ)^k)^2 = 1 := by
-    rw [← pow_mul, Nat.mul_comm, pow_mul]
-    norm_num
-  rw [show (1/2 + (-1 : ℚ)^k * (1-a-1/2) - 1/2) =
-      (-1 : ℚ)^k * (1-a-1/2) by ring, mul_pow, sign_sq]
-  rw [show 2*(k+1) = k*2+2 by omega, pow_add, pow_mul]
   ring
 
 /-- The four-by-four block at the ordered pair of sheets. -/
@@ -136,11 +103,8 @@ private def sharedPayload (M : State) : State := fun i j =>
 full-basis dephasing with off-diagonal retention factor r. -/
 def step (r : ℚ) (M : State) : State := swapDephase r (sharedPayload M)
 
-/-- Probability mass on the first sheet. -/
-def mass (M : State) : ℚ := (block M false false).trace
-
-/-- Trace of the cross-sheet block. -/
-def coherence (M : State) : ℚ := (block M false true).trace
+/-- Partial trace of the four-dimensional payload at an ordered pair of sheets. -/
+def sheetTrace (M : State) (s t : Bool) : ℚ := (block M s t).trace
 
 private theorem payload_apply (M : State) (s t : Bool) (i j : Axis) :
     sharedPayload M (s,i) (t,j) =
@@ -148,50 +112,42 @@ private theorem payload_apply (M : State) (s t : Bool) (i j : Axis) :
   unfold sharedPayload
   rw [uniform_gate_twirl, throat_scalar]
 
-private theorem payload_scalar (a c : ℚ) :
-    sharedPayload (scalarBlocks a c) = scalarBlocks a c := by
+private theorem payload_scalar (a b c d : ℚ) :
+    sharedPayload (scalarBlocks a b c d) = scalarBlocks a b c d := by
   funext ⟨s,i⟩ ⟨t,j⟩
   rw [payload_apply]
   cases s <;> cases t <;> by_cases h : i = j <;>
     simp [block, scalarBlocks, Matrix.trace, Matrix.diag, h]
 
-private theorem payload_initial (M : State) (hs : M.IsSymm) (ht : M.trace = 1) :
-    sharedPayload M = scalarBlocks (mass M) (coherence M) := by
-  have hdiag : (block M true true).trace = 1 - mass M := by
-    have hsum : M.trace = mass M + (block M true true).trace := by
-      simp [Matrix.trace, Matrix.diag, Fintype.sum_prod_type, mass, block, add_comm]
-    rw [hsum] at ht
-    exact eq_sub_of_add_eq' ht
-  have hcross : (block M true false).trace = coherence M := by
-    apply Finset.sum_congr rfl
-    intro j _
-    exact hs.apply (false,j) (true,j)
+private theorem payload_initial (M : State) :
+    sharedPayload M = scalarBlocks (sheetTrace M false false) (sheetTrace M false true)
+      (sheetTrace M true false) (sheetTrace M true true) := by
   funext ⟨s,i⟩ ⟨t,j⟩
   rw [payload_apply]
-  cases s <;> cases t <;> by_cases h : i = j <;>
-    simp [scalarBlocks, hdiag, hcross, mass, coherence, h]
+  cases s <;> cases t <;> by_cases h : i = j <;> simp [scalarBlocks, sheetTrace, h]
 
-private theorem channel_scalar_iterate (r a c : ℚ) (k : ℕ) :
-    (step r)^[k] (scalarBlocks a c) = (swapDephase r)^[k] (scalarBlocks a c) := by
-  induction k generalizing a c with
-  | zero => rfl
+private theorem scalar_iterate_trace (r : ℚ) (k : ℕ) (a b c d : ℚ) :
+    let N := (step r)^[k] (scalarBlocks a b c d)
+    (N * N).trace = (a^2 + d^2 + 2*r^(2*k)*b*c)/4 := by
+  induction k generalizing a b c d with
+  | zero => simpa using trace_square a b c d
   | succ k ih =>
-    rw [Function.iterate_succ_apply, Function.iterate_succ_apply]
-    simp only [step, payload_scalar, step_scalarBlocks]
-    apply ih
+    dsimp only
+    rw [Function.iterate_succ_apply, step, payload_scalar, step_scalarBlocks]
+    have h := ih d (r*c) (r*b) a
+    dsimp only at h
+    rw [h, show 2*(k+1) = 2*k+2 by omega, pow_add]
+    ring
 
-/-- The averaged state at every positive depth, starting from any symmetric
-unit-trace rational eight-by-eight matrix. Positive semidefinite states are included. -/
-theorem two_sheet_purity (r : ℚ) (M : State) (hs : M.IsSymm) (ht : M.trace = 1)
-    (k : ℕ) :
+/-- The trace of the squared averaged operator at every positive depth for arbitrary rational
+eight-by-eight input. On symmetric trace-one inputs this is the two-sheet purity formula. -/
+theorem two_sheet_purity (r : ℚ) (M : State) (k : ℕ) :
     let N := (step r)^[k+1] M
-    (N * N).trace =
-      1/8 + ((mass M - 1/2)^2 + r^(2*(k+1))*(coherence M)^2)/2 := by
+    (N * N).trace = ((sheetTrace M false false)^2 + (sheetTrace M true true)^2 +
+      2*r^(2*(k+1))*sheetTrace M false true*sheetTrace M true false)/4 := by
   dsimp only
-  rw [Function.iterate_succ_apply]
-  have hfirst : step r M = scalarBlocks (1 - mass M) (r * coherence M) := by
-    rw [step, payload_initial M hs ht, step_scalarBlocks]
-  rw [hfirst, channel_scalar_iterate]
-  exact purity_after_first r (mass M) (coherence M) _ rfl k
+  rw [Function.iterate_succ_apply, step, payload_initial, step_scalarBlocks]
+  rw [scalar_iterate_trace, show 2*(k+1) = 2*k+2 by omega, pow_add]
+  ring
 
 end D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity

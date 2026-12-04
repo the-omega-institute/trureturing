@@ -9,7 +9,7 @@ internal sealed class Klein64TwoSheetPurityDocument : IScribeDocumentDefinition
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Averaging the 64 native quaternion gates retains the trace of each block. "
-        + "Two initial block traces then determine the purity at every positive step.",
+        + "The four block traces determine the trace of the squared output at every positive step.",
         H("Purity of the two-sheet quaternion channel"),
         Blocks(
             Paragraph(Text(
@@ -42,6 +42,11 @@ internal sealed class Klein64TwoSheetPurityDocument : IScribeDocumentDefinition
                         + "and sends each quaternion q to its conjugate times i on the right. "
                         + "Dephasing then multiplies every off-diagonal entry in the full "
                         + "eight-dimensional coordinate basis by the same factor r = 1 − η.")),
+                    Paragraph(Text(
+                        "For any rational eight-by-eight input, let a, b, c, d be its four block "
+                        + "traces in row order. At depth n ≥ 1 the trace of the squared output is "
+                        + "(a² + d² + 2 r²ⁿ b c)/4. Each swap interchanges the two diagonal traces "
+                        + "and the two cross traces. Dephasing scales each cross trace by r.")),
                     Paragraph(Text(
                         "For a symmetric trace-one rational input, let a be the trace of the first "
                         + "diagonal block and c the trace of the upper cross-sheet block. The swap "

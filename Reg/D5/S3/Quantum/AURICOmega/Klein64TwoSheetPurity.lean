@@ -92,36 +92,28 @@ private def erased : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (r : ℚ) (M : State), M.IsSymm → M.trace = 1 → ∀ (k : ℕ),
+  Law R := ∀ (r : ℚ) (M : State) (k : ℕ),
     let N := R.readout () ⟨r,k⟩ M
-    (N * N).trace = 1/8 + ((mass M - 1/2)^2 + r^(2*(k+1))*(coherence M)^2)/2
+    (N * N).trace = ((sheetTrace M false false)^2 + (sheetTrace M true true)^2 +
+      2*r^(2*(k+1))*sheetTrace M false true*sheetTrace M true false)/4
 
 /-- Uniform on both sheets, or uniform on the first sheet only. -/
 private def initial (both : Bool) : State := fun i j =>
   if i = j then (if both then 1/8 else if i.1 then 0 else 1/4) else 0
 
-private theorem initial_symm (b : Bool) : (initial b).IsSymm := by
-  ext i j
-  by_cases h : i = j
-  · subst j
-    rfl
-  · simp [Matrix.transpose_apply, initial, h, Ne.symm h]
-
-private theorem initial_trace (b : Bool) : (initial b).trace = 1 := by
-  cases b <;> decide +kernel
-
 private theorem orbit_purity (b : Bool) :
     let N := (step 0)^[0+1] (initial b)
     (N * N).trace = (if b then 1/8 else 1/4 : ℚ) := by
-  have h := two_sheet_purity 0 (initial b) (initial_symm b) (initial_trace b) 0
+  have h := two_sheet_purity 0 (initial b) 0
   exact h.trans (by cases b <;> decide +kernel)
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have bad := h 0 (initial true) (initial_symm true) (initial_trace true) 0
+  have bad := h 0 (initial true) 0
   change ((0 : State) * 0).trace = _ at bad
   exact (by decide +kernel : ¬ ((0 : State) * 0).trace =
-    1/8 + ((mass (initial true) - 1/2)^2 + (0:ℚ)^(2*(0+1))*(coherence (initial true))^2)/2) bad
+    ((sheetTrace (initial true) false false)^2 + (sheetTrace (initial true) true true)^2 +
+      2*(0:ℚ)^(2*(0+1))*sheetTrace (initial true) false true*sheetTrace (initial true) true false)/4) bad
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
@@ -159,9 +151,9 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
     definition := none
-    coordinates := #[0, 4]
+    coordinates := #[0, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "value"], stateBinder := 0, functionOperand := false,
+      path := #["body", "body", "body", "value"], stateBinder := 0, functionOperand := false,
       stateOperand := some #["arg"], booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

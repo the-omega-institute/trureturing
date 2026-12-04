@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Averaging the 64 native quaternion gates retains the trace of each block. Two initial block traces then determine the purity at every positive step.
+Averaging the 64 native quaternion gates retains the trace of each block. The four block traces determine the trace of the squared output at every positive step.
 
 Each sheet carries the four rational quaternion coordinates in the order 1, i, j, k. The channel and its purity question come from Quantum Geometry, §39.11.3, as specified in formalization request https://github.com/the-omega-institute/trureturing-requests/issues/1452.
 
@@ -29,6 +29,8 @@ Lean statement: `D5/S3/Quantum/AURICOmega/Klein64TwoSheetPurity.two_sheet_purity
 *Commentary.*
 
 Each step draws a fresh gate, applies it to both sheets, swaps the sheets and sends each quaternion q to its conjugate times i on the right. Dephasing then multiplies every off-diagonal entry in the full eight-dimensional coordinate basis by the same factor r = 1 − η.
+
+For any rational eight-by-eight input, let a, b, c, d be its four block traces in row order. At depth n ≥ 1 the trace of the squared output is (a² + d² + 2 r²ⁿ b c)/4. Each swap interchanges the two diagonal traces and the two cross traces. Dephasing scales each cross trace by r.
 
 For a symmetric trace-one rational input, let a be the trace of the first diagonal block and c the trace of the upper cross-sheet block. The swap alternates the first-sheet mass between a and 1 − a. The cross-sheet trace after n steps is rⁿ c. From step n = 1 onward the purity of the averaged state is 1/8 + ((a − 1/2)² + (rⁿ c)²)/2.
 
