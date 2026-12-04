@@ -54,7 +54,10 @@ internal sealed class KimberlingMosesConjectureTwentyDocument : IScribeDocumentD
                         + "to be the first integer above b(n) outside the preceding a-values. "
                         + "The recurrence then determines a(n). This gives equality of both "
                         + "sequences with the displayed solution at every index."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("kimberling-moses-conjecture-20"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula ClaimBody()
     {

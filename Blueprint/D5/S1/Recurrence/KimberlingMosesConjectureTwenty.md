@@ -46,6 +46,10 @@ $$\neg (\forall u \in \mathbb{Z}, v \in \mathbb{Z}, c \in \mathbb{Z}, k \in \mat
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/KimberlingMosesConjectureTwenty.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kimberling-moses-conjecture-20` (refuted) by `D5/S1/Recurrence/KimberlingMosesConjectureTwenty.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kimberling-moses-conjecture-20","declaration_gid":"D5/S1/Recurrence/KimberlingMosesConjectureTwenty.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Clark Kimberling and Peter J. C. Moses (2021). *Complementary Equations with Advanced Subscripts*. URL: <https://cs.uwaterloo.ca/journals/JIS/VOL24/Kimberling/kimb23.pdf>.
