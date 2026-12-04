@@ -24,6 +24,6 @@ internal sealed class ProductShadowDocument : IScribeDocumentDefinition
                 H("The three-factor shadow bound"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The product of three copies of the planar summand has shadow size at least the threshold value for every real set of at most seven translations. The layer cardinalities form nonincreasing integer partitions. Applying the weighted inequality twice and checking the partitions gives the lower bounds 0, 27, 45, 54, 72, 81, 90 and 99."))),
+                Blocks(Paragraph(Text("Assume that adding the planar summand to each planar set of at most seven points gives at least the stated planar shadow bound for that set's size. Then the shadow of the product of three copies of the summand has size at least the threshold value for every real set of at most seven translations. The layer cardinalities form nonincreasing integer partitions. Applying the weighted inequality twice and checking the partitions gives the lower bounds 0, 27, 45, 54, 72, 81, 90 and 99."))),
                 DescribeRole.Theorem))));
 }

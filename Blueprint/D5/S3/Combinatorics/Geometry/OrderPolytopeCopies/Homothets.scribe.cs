@@ -45,6 +45,6 @@ internal sealed class HomothetsDocument : IScribeDocumentDefinition
                 H("Vertices of the two-element chain"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The chain triangle has precisely the binary pairs whose lower coordinate is at most the upper coordinate."))),
+                Blocks(Paragraph(Text("The vertices of the chain triangle are precisely the binary pairs whose first coordinate is at most its second coordinate."))),
                 DescribeRole.Theorem))));
 }

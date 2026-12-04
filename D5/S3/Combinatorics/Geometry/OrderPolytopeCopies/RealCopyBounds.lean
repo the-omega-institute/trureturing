@@ -50,27 +50,14 @@ private theorem realTriangle_map_shear :
   tauto
 
 open scoped Classical in
-private theorem map_add_finset (A B : Finset Plane) :
-    (A + B).map shear.toEquiv.toEmbedding =
-      A.map shear.toEquiv.toEmbedding + B.map shear.toEquiv.toEmbedding := by
-  ext x
-  rw [Finset.mem_map, Finset.mem_add]
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := Finset.mem_add.mp hu
-    exact ⟨shear a, Finset.mem_map.mpr ⟨a, ha, rfl⟩,
-      shear b, Finset.mem_map.mpr ⟨b, hb, rfl⟩, (shear.map_add a b).symm⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp ha
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hb
-    exact ⟨u + v, Finset.mem_add.mpr ⟨u, hu, v, hv, rfl⟩, shear.map_add u v⟩
-
-open scoped Classical in
 private theorem planarCount_le_real_triangle_shadow (A : Finset Plane) (hA : A.card ≤ 7) :
     planarCount A.card ≤ (A + realTriangle).card := by
   let B := A.map shear.toEquiv.toEmbedding
   have he : B + standardTriangle = (A + realTriangle).map shear.toEquiv.toEmbedding := by
-    rw [map_add_finset, realTriangle_map_shear]
+    rw [← realTriangle_map_shear]
+    simp only [B, Finset.map_eq_image]
+    change A.image shear + realTriangle.image shear = (A + realTriangle).image shear
+    exact (Finset.image_add shear).symm
   have h := planarCount_le_plane_shadow B (by simpa [B] using hA)
   simpa only [he, B, Finset.card_map] using h
 

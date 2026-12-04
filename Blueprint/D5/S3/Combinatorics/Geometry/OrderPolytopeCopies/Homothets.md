@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/Homothets.chai
 
 *Commentary.*
 
-The chain triangle has precisely the binary pairs whose lower coordinate is at most the upper coordinate.
+The vertices of the chain triangle are precisely the binary pairs whose first coordinate is at most its second coordinate.
 
 ## References
 
