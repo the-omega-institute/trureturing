@@ -9,6 +9,7 @@ claim: "The paper expresses the Rényi entropies of bosonic and fermionic Gaussi
 strata_touched:
   - D5/S3/Quantum/Thermal/GaussianRenyiStrongSubadditivity
   - D5/S3/Quantum/Analysis/BosonicRenyiStieltjes
+  - D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel
   - D5/S3/Quantum/Analysis/BosonicRenyiStieltjes/PoissonWeight
 license: citation-only
 triage: anchor
@@ -36,7 +37,7 @@ and for fermions: "Again, we lack a formal proof for SSA to hold for $\alpha \in
 
 ## Encoding and boundary
 
-The repository defines the bosonic Gaussian Rényi entropy of a physical covariance matrix through the eigenvalues of $V^{1/2}(i\Omega)V^{1/2}$ (the symplectic eigenvalues with both signs) and proves strong subadditivity over pairwise disjoint mode sets for every order $0<\alpha\le2$, $\alpha\ne1$. The proof writes the entropy as a positive mixture $n c_\alpha+\int_0^1w_\alpha(x)\ln\det(V+ix\Omega)\,dx$ and applies Koteljanskii's classical determinant inequality to the Hermitian positive definite matrices $V+ix\Omega$. Order one (von Neumann strong subadditivity, Lieb–Ruskai), order zero, the violation half for $\alpha>2$, the fermionic conjecture and non-Gaussian states are outside this conclusion.
+The repository defines the bosonic Gaussian Rényi entropy of a physical covariance matrix through the eigenvalues of $V^{1/2}(i\Omega)V^{1/2}$ (the symplectic eigenvalues with both signs) and proves strong subadditivity over pairwise disjoint mode sets for every order $0<\alpha\le2$, $\alpha\ne1$. The proof writes the entropy as a positive mixture $n c_\alpha+\int_0^1w_\alpha(x)\ln\det(V+ix\Omega)\,dx$ and applies Koteljanskii's classical determinant inequality to the Hermitian positive definite matrices $V+ix\Omega$. Order one (von Neumann strong subadditivity, Lieb–Ruskai), order zero, the violation half for $\alpha>2$, the full fermionic matrix conjecture and non-Gaussian states are outside this conclusion.
 
 ## Balanced inequalities at orders up to two
 
@@ -87,3 +88,58 @@ min-entropy at large covariance scale λ gives the coefficient
 −5e⁴/32+O(e⁵) of λ⁻¹. Small fixed e>0 and large λ give a strict
 violation here as well.
 [Min-entropy proof](https://github.com/the-omega-institute/trureturing-requests/issues/1369#issuecomment-7373303343)
+
+## Fermionic scalar positive kernel
+
+For 0<α<1 and |λ|≤1, the single-mode entropy is
+hα(λ)=log(((1+λ)/2)^α+((1−λ)/2)^α)/(1−α). The module
+`D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel` gives the explicit density
+
+wα(x)=2α sin(πα)(1−x²)^(α−1) /
+[π(1−α)((1+x)^(2α)+(1−x)^(2α)+2(1−x²)^α cos(πα))]
+
+and the representation hα(λ)=log 2+∫₀¹wα(x)log(1−λ²x²)dx,
+with an integrable logarithmic integrand, positive density for 0≤x<1,
+and exact density mass α/(2(1−α)). This is a repository derivation from
+the existing bosonic scalar theorem at orders α and 2α by difference
+of squares. Multiplying the bosonic formula of order β by β−1 makes
+β=1 a zero identity; thus α=1/2 is included. The bosonic pure-mode
+endpoint gives |λ|=1, zero modes are immediate, and evenness gives
+negative λ.
+
+The scalar theorem supplies the positive kernel for the fermionic
+matrix problem; it does not by itself prove the principal-submatrix
+entropy inequality, the balanced transfer, or the limiting orders
+zero and one. These remain separate obligations of
+[Request #1410](https://github.com/the-omega-institute/trureturing-requests/issues/1410).
+The related scalar resolvent formula in Ferro, Pfeiffer and Spitzer
+([arXiv:2404.07068v1](https://arxiv.org/abs/2404.07068v1)) predates this
+repository derivation. He proves strict SSA violations for every finite
+α>1 in [DOI 10.5281/zenodo.24666624](https://doi.org/10.5281/zenodo.24666624).
+The full text of Jiang's version 2 proves the forward balanced transfer
+at order one and leaves its reverse inclusion open
+([DOI 10.5281/zenodo.24796672](https://doi.org/10.5281/zenodo.24796672),
+Theorem 4 and Appendix A5).
+
+## Common balanced inequality cone for fermionic Gaussian states
+
+The independently reviewed mathematical proof establishes, for every finite
+party set, equality between the balanced classical Gaussian logdet inequality
+cone and the common balanced inequality cone of all finite Gaussian CAR
+restriction entropy vectors at orders in any subset of (0,1) accumulating
+at zero. The equality holds already for faithful number-conserving states
+at those positive orders, and for all even Gaussian states over [0,1].
+
+For a positive-definite real block covariance K, choose a fixed sufficiently
+small t>0 so C=tK is a strict positive contraction. Its number-conserving
+Gaussian state has principal correlation matrices tK_I. If L(K) denotes
+a balanced logdet combination, the derivative at zero of the corresponding
+entropy combination equals (L(K)+L(I−tK))/2. Letting t tend to zero yields
+L(K)/2. Thus a classical strict violation transfers to one fixed faithful
+state at all sufficiently small positive orders. The positive determinant
+kernel supplies the forward implication. Fixed positive-order equality,
+including the von Neumann case, remains open. At order zero the entropy
+equals (rank(I+iΓ_I)−n_I)log 2, so Ingleton holds by representable subspace
+rank inequalities, whereas some classical Gaussian covariances violate it.
+
+[Proof, full-text literature comparison and independent audit](https://github.com/the-omega-institute/trureturing-requests/issues/1410#issuecomment-7400878572)
