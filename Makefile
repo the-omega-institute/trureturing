@@ -100,7 +100,9 @@ current_admission := $(wildcard Meta/current-admission/mise.toml)
 standalone_test := $(if $(wildcard Meta/tools-release.json),,$(current_admission))
 report_prepare_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml)))
 report_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard Meta/tools-release.json),,$(wildcard Meta/scoped-report-workspace/mise.toml))
-$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(report_workspace),lean-report-scoped) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(wildcard Meta/frozen-workspace/mise.toml))
+deposit_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/lean-deposit-standalone/mise.toml),$(wildcard Meta/report-prepare-workspace/mise.toml),$(report_workspace),$(wildcard Meta/frozen-ledger-interface/mise.toml),$(wildcard Meta/frozen-refresh/mise.toml)))
+$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(report_workspace),lean-report-scoped) $(if $(deposit_workspace),deposit deposit-uncovered) $(if $(frozen_workspace),frozen-refresh) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -370,10 +372,25 @@ scribe-release-fetch: export DIGEST ?=
 deposit deposit-uncovered: export DEPOSIT_BASE := $(value BASE)
 deposit deposit-uncovered: export DEPOSIT_GID := $(value GID)
 deposit deposit-uncovered:
+ifneq ($(deposit_workspace),)
+	@set -e; inventory="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-ledger-interface exec http:trureturing-interface-inventory -- /usr/bin/which trureturing-interface-inventory)"; \
+	  measurer="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- /usr/bin/which trureturing-frozen-refresh)"; \
+	  workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
+	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$inventory" STRATALINT_FROZEN_REFRESH_MEASURER="$$measurer" SCRIBE_LEAN_INTERFACE_INVENTORY="$$inventory"; \
+	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit-standalone exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
+else
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
+endif
 
 frozen-refresh:
+ifneq ($(frozen_workspace),)
+	@set -e; inventory="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-ledger-interface exec http:trureturing-interface-inventory -- /usr/bin/which trureturing-interface-inventory)"; \
+	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$inventory"; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" frozen-refresh
+else
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- /usr/bin/env -C "$(CURDIR)" trureturing-frozen-refresh
+endif
 
 ifneq ($(WORKTREE_ALLOCATOR),legacy)
 worktree: export ALLOCATE_KIND := $(value KIND)
