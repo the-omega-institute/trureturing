@@ -1093,3 +1093,59 @@ Higher kernel dimensions and the incidence-three branch remain open.
 
 [Dimension-eleven proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7415725058)
 [Dimension-twelve proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416009211)
+
+
+## All fourteen incidence-two links have positive genus
+
+In a globally support-minimal fourteen-label signed detecting support
+with triangle incidence two, every original vertex has one normalized
+lift and every normalized link has positive genus. Thus the rational
+second-homology attachment kernel has dimension at least fourteen.
+
+The five-neighbor rank bound and closed-surface face incidence allow
+at most three repeated labels within any normalized link, and the
+overlap edge counts exclude multiple lifts of a vertex at any kernel
+dimension. A spherical link would be the supported icosahedral link
+of its original vertex. Its twenty faces must each have an exterior
+tetrahedral completion. Short edge-link components and six- and
+seven-label boundary rank forbid all simultaneous completions. The
+independent replay checked all 500 forbidden combinations. The argument
+allows split edges outside the ordinary link.
+
+The all-positive-genus incidence-two case and the incidence-three
+case of Conjecture 4.1 remain open.
+
+[Global vertex rigidity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416352611)
+[Icosahedral obstruction and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416462953)
+[Independent connectivity argument for one spherical link](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416369761)
+
+## Exclusion of attachment-kernel dimensions fourteen through twenty
+
+A globally support-minimal fourteen-label signed detecting support with
+triangle incidence two has rational second-homology attachment kernel of
+dimension at least twenty-one. Any two genus-one vertices with no split
+incident edge must be adjacent. For adjacent such vertices, the joint
+five-label Betti bound depends on the component counts of two rooted
+torus traces. Sorting their component counts gives an upper bound valid
+for every relative labeling. Sulanke's triangulation census through
+thirteen vertices supplies the exact marginals. The resulting length
+bounds and the link degree sum exclude all remaining budgets through
+dimension twenty. Independent replay regenerated the retained
+triangulations and verified the counts.
+
+[Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7417375898)
+
+## Exclusion of attachment-kernel dimensions twenty-one through twenty-seven
+
+A globally support-minimal fourteen-label signed detecting support with
+triangle incidence two has rational second-homology attachment kernel of
+dimension at least twenty-eight. The fourteen-vertex torus census and the
+projected rank condition leave two projections with one repeated neighbor.
+Their rooted component histograms exclude a pair of genus-one vertices
+with exactly one split spoke. Counting split incidences leaves a final
+budget, which is ruled out by averaging the Euler contributions and
+applying the single-trace bound. The result also excludes genus-one
+vertices without a split spoke. The independent reviews reproduced the
+histogram bounds and checked the fourteen-vertex census receipts and filter.
+
+[Proofs and independent audits](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7417513689)
