@@ -339,5 +339,177 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end underlying_adj_iff
 
+
+namespace three_le_degree
+
+private abbrev Params := Σ V : Type, Σ _ : Fintype V, Digraph V
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature Params (fun p => p.1) (fun _ => ℕ)
+
+open Classical in
+private def actual : Realization signature :=
+  realize signature (fun _ p v => letI : Fintype p.1 := p.2.1; p.2.2.toSimpleGraphInclusive.degree v) (fun e => nomatch e)
+
+private def zero : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+open Classical in
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {V : Type} [Fintype V] {D : Digraph V} {f : V → ℤ},
+    Std.Asymm D.Adj → (∀ v, 0 < f v) → Function.Injective f →
+      ∀ v : V, 0 < D.toSimpleGraphInclusive.degree v → weight D f v = 0 →
+        3 ≤ R.readout () ⟨V, inferInstance, D⟩ v
+
+open Classical in
+private theorem zero_rejected : ¬ arena.Law zero := by
+  intro h
+  obtain ⟨D, f, ha, hc, hl, _⟩ := connectedArcCounts24_isLeast.1
+  have hpos (v : Fin 24) : 0 < f v := by
+    have hv := (hl.1.mapsTo (Set.mem_univ v)).1
+    omega
+  have hinj : Function.Injective f := fun _ _ h => hl.1.injOn (Set.mem_univ _) (Set.mem_univ _) h
+  have hd := hc.preconnected.degree_pos_of_nontrivial (0 : Fin 24)
+  exact (by decide : ¬ (3 : ℕ) ≤ 0) (h ha hpos hinj 0 hd (DDMOGSparsest24.weight_eq_zero hl 0))
+
+open Classical in
+private theorem actual_dependence : ObservationalDependence signature actual := by
+  let D : Digraph (Fin 3) := ⟨fun u v => u = 0 ∧ v = 1⟩
+  have ha : Std.Asymm D.Adj := by
+    apply asymm_def.mpr
+    intro u v huv hvu
+    exact (by decide : (0 : Fin 3) ≠ 1) (huv.1.symm.trans hvu.2)
+  intro i
+  cases i
+  refine ⟨⟨Fin 3, inferInstance, D⟩, 0, 2, ?_⟩
+  change D.toSimpleGraphInclusive.degree 0 ≠ D.toSimpleGraphInclusive.degree 2
+  have hpos : 0 < D.toSimpleGraphInclusive.degree 0 :=
+    (SimpleGraph.degree_pos_iff_exists_adj _ _).mpr
+      ⟨1, (DDMOGSparsest24.underlying_adj_iff ha 0 1).mpr (Or.inl ⟨rfl, rfl⟩)⟩
+  have hzero : D.toSimpleGraphInclusive.degree 2 = 0 := by
+    apply Nat.eq_zero_of_not_pos
+    intro h
+    obtain ⟨v, hv⟩ := (SimpleGraph.degree_pos_iff_exists_adj _ _).mp h
+    rcases (DDMOGSparsest24.underlying_adj_iff ha 2 v).mp hv with h | h
+    · exact (by decide : (2 : Fin 3) ≠ 0) h.1
+    · exact (by decide : (2 : Fin 3) ≠ 1) h.2
+  omega
+
+def family : Registration arena (type_of% @DDMOGSparsest24.three_le_degree) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@DDMOGSparsest24.three_le_degree, zero, zero_rejected⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual zero zero_rejected
+  dependence := actual_dependence
+
+open Classical in
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@DDMOGSparsest24.three_le_degree) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24.three_le_degree.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24.three_le_degree.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p v => letI : Fintype p.1 := p.2.1; p.2.2.toSimpleGraphInclusive.degree v) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
+    definition := none
+    coordinates := #[0, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      stateBinder := 7
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end three_le_degree
+
+namespace edgeCount_eq_card_edgeFinset
+
+private abbrev Params := Σ V : Type, Fintype V
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature Params (fun p => Digraph p.1) (fun _ => ℕ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ p D => @edgeCount p.1 p.2 D) (fun e => nomatch e)
+
+private def zero : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+open Classical in
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {V : Type} [Fintype V] (D : Digraph V), Std.Asymm D.Adj →
+    R.readout () ⟨V, inferInstance⟩ D = D.toSimpleGraphInclusive.edgeFinset.card
+
+open Classical in
+private theorem zero_rejected : ¬ arena.Law zero := by
+  intro h
+  obtain ⟨D, _, ha, _, _, hcount⟩ := connectedArcCounts24_isLeast.1
+  change edgeCount D = 36 at hcount
+  have hcard := DDMOGSparsest24.edgeCount_eq_card_edgeFinset D ha
+  have hzero := h D ha
+  change 0 = D.toSimpleGraphInclusive.edgeFinset.card at hzero
+  omega
+
+private theorem actual_dependence : ObservationalDependence signature actual := by
+  exact three_mul_card_le_two_mul_edgeCount.actual_dependence
+
+def family : Registration arena (type_of% @DDMOGSparsest24.edgeCount_eq_card_edgeFinset) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@DDMOGSparsest24.edgeCount_eq_card_edgeFinset, zero, zero_rejected⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual zero zero_rejected
+  dependence := actual_dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@DDMOGSparsest24.edgeCount_eq_card_edgeFinset) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24.edgeCount_eq_card_edgeFinset.__information_unit
+  realizationName := `Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24.edgeCount_eq_card_edgeFinset.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p D => @edgeCount p.1 p.2 D) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end edgeCount_eq_card_edgeFinset
+
 end
 end Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
