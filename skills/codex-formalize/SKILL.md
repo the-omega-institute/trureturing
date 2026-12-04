@@ -179,10 +179,14 @@ A new theorem must go in a new Lean module. Before writing into an existing modu
 
 Exit 0 means frozen; exit 1 means not frozen; any other result is a failed check. State membership is explicit: `Golden/Frozen/state/<module>.lean.json` exists exactly for registered modules. Each state record pins the module statement and all included declaration names and kinds. Registration or repinning uses the module scope report and writes only that module record, skipping identical bytes. If the atom genuinely belongs inside an existing frozen module, do not edit it: end `open`, naming that module and the frozen-ledger constraint.
 
-Before creating the new module, set `lean_dir` to its target directory and `blueprint_dir` to the corresponding `Blueprint/` mirror directory, then read the live limit from its owner (`DirectoryFileLimit` in `tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs`; never a number remembered from this file), measure both, and confirm that adding one counted file to each stays within that limit:
+Before creating a module, set `lean_dir` to its repository-relative D5 directory. From the repository root, check that this directory and its Blueprint mirror each have room for one new file. The command prints the admission limit from the packaged enforcement rules and both direct file counts.
 
 ```sh
-limit=$(sed -nE 's/.*DirectoryFileLimit = ([0-9]+);.*/\1/p' tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs); test -n "$limit"; lean_count=$(git ls-files "$lean_dir" | awk 'END { print NR+0 }'); blueprint_count=$(git ls-files "$blueprint_dir" | awk '!/\.md$/ { n++ } END { print n+0 }'); printf 'limit %s\n%s %s\n%s %s\n' "$limit" "$lean_dir" "$lean_count" "$blueprint_dir" "$blueprint_count"; test $((lean_count + 1)) -le "$limit" && test $((blueprint_count + 1)) -le "$limit"
+(
+  mise -q -C Meta/formalization-capacity install http:trureturing-admission || exit 2
+  admission=$(mise -C Meta/formalization-capacity which --tool http:trureturing-admission trureturing-admission) || exit 2
+  "$admission" formalization-capacity "$lean_dir"
+)
 ```
 
 Committed Blueprint `.md` renderer oracles are excluded from capacity, but `.scribe.cs` sources count. If the natural target directory is full, do not place the module in a semantically wrong directory to evade the limit. Split the bucket instead: create a topical sub-bucket under the same parent directory, with its mirrored `Blueprint/` directory and, for the registration source, its mirrored `Reg/D5/` directory, place the module there, and move nothing (see "Artifact shape"). A split is ordinary work, not a stopping condition. Reserve `open` for what is genuinely unresolvable, such as an ambiguity that cannot be settled without weakening the claim or a proof that will not close, never for work that merely costs more.
@@ -589,7 +593,7 @@ local proof supplies the cited conclusion, name that declaration and its premise
 - Never hand-edit the frozen ledger; the deposit door owns it.
 - Never add a declaration to a frozen state member; this is a formalization discipline. State records contain all included module declarations; SL-008 checks the pin and declaration list against the current report and reports pin changes as Observe, with no cross-tree declaration-set monotonicity or invariance gate.
 - Never modify the judge during formalization (CLAUDE.md §1.2 「形式化不改判官」): a formalization lane changes only content surfaces (D5, Blueprint, Reg declaration sources and content templates, digestion ledger, theory volumes); `tools/**` (StrataLint, lean-inspector, report producers and schedulers, scripts), the judge Interface/Impl packages, `.github/**` and other admission surfaces are out of scope. If the judge is wrong or blocks you, open or reuse an issue with the verdict and readings, report the blocker, and continue other mathematical work; do not carry a judge fix in the delivery.
-- Never exceed directory capacity; `tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs` owns this rule.
+- Check directory capacity with the admission command pinned in `Meta/formalization-capacity/mise.toml`.
 - Never weaken the echoed statement to make a proof close; the statement echo and this fidelity gate own that obligation.
 - Identify the applicable first-freeze admission basis in `CLAUDE.md` §3.2. For a book citation of an existing OmegaMath theorem, apply the publication rule in §3.2 and record the actual book location, the missing D5 GID and the original proof. Otherwise a wholly bind-only module has no admission basis, even with an atom requirement or promised downstream consumer.
 - Never invent a "needs human review" outcome; `CLAUDE.md` 22 forbids human-review gates outright.
@@ -597,7 +601,7 @@ local proof supplies the cited conclusion, name that declaration and its premise
 ## What this skill does not own
 
 - Path policy is owned by `tools/StrataLint.Engine/Coordinates/RepositoryPathPolicy.cs` and its registered policy data.
-- Capacity limits are owned by `tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs`.
+- The admission archive derives its directory limit from `RepositoryRules.Structure.cs` at its pinned rules revision.
 - Lean header shape is owned by the live harness and demonstrated by current tracked neighbours.
 - Import direction is owned by the repository specification and its StrataLint rules.
 - Main owns admission and freezing. The source theories repository owns atom coverage and digestion status.
