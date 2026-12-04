@@ -132,7 +132,7 @@ theorem quadratic_gap_integral_error (k : ℕ) {p q x : ℝ} (hp : 0 < p) (hpq :
 
 open Filter
 open NymanThreeEndpointThresholdScale (clusterDepth derivative scaledPole scaled_balance)
-open NymanVaryingEndpointThresholdCorrection (root_tendsto_zero)
+open NymanVaryingEndpointThresholdCorrection (odd_of_eligible_root root_tendsto_zero)
 open NymanDepthRemainderComparison
   (depthRemainder_depth_lipschitz depthRemainderMass_compare)
 private theorem two_gap_residual_eq {p q u : ℝ} (hp : 0 ≤ p) (hpq : p < q)
@@ -196,7 +196,7 @@ private theorem cubically_normalized_quartic {p q : ℝ} (hp : 0 ≤ p) (hpq : p
     _ ≤ _ := mul_le_mul_of_nonneg_left hK (by positivity)
 
 /-- At the actual zero, the pole imbalance after quadratic truncation has the cubic coefficient. -/
-theorem cubic_gap_balance_limit (k : ℕ) (hk : Odd k) (p q z : ℝ → ℝ)
+theorem cubic_gap_balance_limit (k : ℕ) (p q z : ℝ → ℝ)
     (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
     (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t)
     (hz : ∀ᶠ t in 𝓝[>] (0 : ℝ), z t ∈ Ioo 0 (clusterDepth (q t) 1) ∧
@@ -215,6 +215,8 @@ theorem cubic_gap_balance_limit (k : ℕ) (hk : Odd k) (p q z : ℝ → ℝ)
   let E (t : ℝ) := C (a t) * K t - (quadraticGapIntegral k (p t) (q t) (z t) -
     N t * scaledIntegral (p t) (q t) k (1, z t)) / N t
   let bound := depthRemainderMass (k + 1) 4 (1 / 2)
+  obtain ⟨e, he, hze⟩ := (hpq.and hz).exists
+  have hk : Odd k := odd_of_eligible_root he.1 he.2 k hze.1 hze.2
   have hz0 := root_tendsto_zero k hk p q z hq hpq hz
   have ha : Tendsto a (𝓝[>] 0) (𝓝 1) := by
     simpa only [a, sub_zero] using tendsto_const_nhds.sub hz0
@@ -644,7 +646,7 @@ private theorem quadratic_gap_root_tendsto (k : ℕ) (p q w : ℝ → ℝ)
     exact (not_le.mpr hsign) hle
 
 /-- The signed displacement from the quadratic truncation, at the cubic gap scale. -/
-theorem cubic_gap_root_displacement (k : ℕ) (hk : Odd k) (p q z w : ℝ → ℝ)
+theorem cubic_gap_root_displacement (k : ℕ) (p q z w : ℝ → ℝ)
     (hq : Tendsto q (𝓝[>] 0) (𝓝 0)) (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t)
     (hz : ∀ᶠ t in 𝓝[>] (0 : ℝ), z t ∈ Ioo 0 (clusterDepth (q t) 1) ∧
       derivative (p t) (q t) k 1 (z t) = 0)
@@ -671,6 +673,8 @@ theorem cubic_gap_root_displacement (k : ℕ) (hk : Odd k) (p q z w : ℝ → �
     have hqt := ht.1.trans ht.2
     exact mul_pos (mul_pos ht.1 hqt) (add_pos ht.1 hqt)
   have hwlim : Tendsto w (𝓝[>] 0) (𝓝 c) := quadratic_gap_root_tendsto k p q w hq hpq hw
+  obtain ⟨e, he, hze⟩ := (hpq.and hz).exists
+  have hk : Odd k := odd_of_eligible_root he.1 he.2 k hze.1 hze.2
   have hzPow := NymanVaryingEndpointThresholdScale.varying_threshold_scale k p q hq hpq hk z
     (by simpa only [clusterDepth, NymanThreeEndpointThresholdScale.derivative,
       NymanThreeEndpointThresholdScale.cluster, one_pow, one_mul] using hz)
@@ -688,7 +692,7 @@ theorem cubic_gap_root_displacement (k : ℕ) (hk : Odd k) (p q z w : ℝ → �
       fun _ ht => Ioo_subset_Icc_self ht
   have hF : Tendsto (fun t => F t (y t) / (N t * K t)) (𝓝[>] 0)
       (𝓝 (c ^ (k + 2) * C)) := by
-    refine ((hy.pow (k + 2)).mul (cubic_gap_balance_limit k hk p q z hq hpq hz)).congr' ?_
+    refine ((hy.pow (k + 2)).mul (cubic_gap_balance_limit k p q z hq hpq hz)).congr' ?_
     filter_upwards [hpq, hz] with t ht hzt
     have hx : l t * y t = z t := mul_div_cancel₀ _ (gapScale_pos k ht.1 ht.2).ne'
     have hpow : y t ^ (k + 2) * N t = z t ^ (k + 2) := by

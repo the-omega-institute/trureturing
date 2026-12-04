@@ -16,7 +16,7 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For two ordered positive gaps, the centered resolvent kernel in the actual three-node balance agrees with the second mixed-rate remainder."
+                    "For two ordered positive gaps, the centered remainder is R₂(a,u²) at a = 1−x. The normalized centered integral is 4/π times the integral of Q(u) R₂(a,u²) over u > 0, where Q(u) = u⁴/((u²+p²)(u²+q²))."
                     + " " + "Keeping the integral through its quadratic term at depth a = 1−x yields a difference from the full integral equal to the normalizer times the cubic contribution minus a nonnegative error."
                     + " " + "The stated quartic bound applies at x ≤ 1/2."))),
                 DescribeRole.Theorem),
@@ -28,7 +28,7 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Along ordered gap paths with q tending to zero, an actual zero at odd order converts the full integral to the exact pole."
+                    "Along ordered gap paths with q tending to zero, take actual derivative zeros z in (0,1−q²) at a fixed order. The existence of an eligible zero forces the order to be odd, and the exact pole equals the integral there."
                     + " " + "Dividing the resulting imbalance by N K leaves the third remainder at unit depth."
                     + " " + "Partial fractions give K = 2(q⁵−p⁵)/(q²−p²) ≥ 2q³. The quartic error divided by K is bounded by a constant times q."))),
                 DescribeRole.Theorem),
@@ -54,8 +54,8 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                 Blocks(Paragraph(Text(
                     "The actual and truncated roots both tend to c in rescaled coordinates."
                     + " " + "The secant of the two-term balance tends to 2(k+2)c^(k+1), and the secant contribution of the quadratic correction tends to zero."
-                    + " " + "Dividing the normalized residual by this positive limiting slope gives c C₃(1)/(2(k+2))."
-                    + " " + "The theorem covers arbitrary eventually ordered paths with q tending to zero, for fixed odd order and the stated actual-zero interval."))),
+                    + " " + "At the rescaled actual zero, multiplying the pole imbalance by the rescaled root raised to k+2 gives the limit c^(k+2) C₃(1) after division by N K. Dividing by the positive limiting slope gives c C₃(1)/(2(k+2)) for the displacement on the scale λ N K."
+                    + " " + "The theorem covers arbitrary eventually ordered paths with q tending to zero, for a fixed order and derivative zeros in (0,1−q²)."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(

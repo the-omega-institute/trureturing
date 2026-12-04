@@ -14,7 +14,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.quad
 
 *Commentary.*
 
-For two ordered positive gaps, the centered resolvent kernel in the actual three-node balance agrees with the second mixed-rate remainder. Keeping the integral through its quadratic term at depth a = 1−x yields a difference from the full integral equal to the normalizer times the cubic contribution minus a nonnegative error. The stated quartic bound applies at x ≤ 1/2.
+For two ordered positive gaps, the centered remainder is R₂(a,u²) at a = 1−x. The normalized centered integral is 4/π times the integral of Q(u) R₂(a,u²) over u > 0, where Q(u) = u⁴/((u²+p²)(u²+q²)). Keeping the integral through its quadratic term at depth a = 1−x yields a difference from the full integral equal to the normalizer times the cubic contribution minus a nonnegative error. The stated quartic bound applies at x ≤ 1/2.
 
 **Theorem 1.2 (Read the normalized cubic imbalance at an actual zero).**
 
@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.cubi
 
 *Commentary.*
 
-Along ordered gap paths with q tending to zero, an actual zero at odd order converts the full integral to the exact pole. Dividing the resulting imbalance by N K leaves the third remainder at unit depth. Partial fractions give K = 2(q⁵−p⁵)/(q²−p²) ≥ 2q³. The quartic error divided by K is bounded by a constant times q.
+Along ordered gap paths with q tending to zero, take actual derivative zeros z in (0,1−q²) at a fixed order. The existence of an eligible zero forces the order to be odd, and the exact pole equals the integral there. Dividing the resulting imbalance by N K leaves the third remainder at unit depth. Partial fractions give K = 2(q⁵−p⁵)/(q²−p²) ≥ 2q³. The quartic error divided by K is bounded by a constant times q.
 
 **Theorem 1.3 (Existence and uniqueness for the quadratic truncation).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.cubi
 
 *Commentary.*
 
-The actual and truncated roots both tend to c in rescaled coordinates. The secant of the two-term balance tends to 2(k+2)c^(k+1), and the secant contribution of the quadratic correction tends to zero. Dividing the normalized residual by this positive limiting slope gives c C₃(1)/(2(k+2)). The theorem covers arbitrary eventually ordered paths with q tending to zero, for fixed odd order and the stated actual-zero interval.
+The actual and truncated roots both tend to c in rescaled coordinates. The secant of the two-term balance tends to 2(k+2)c^(k+1), and the secant contribution of the quadratic correction tends to zero. At the rescaled actual zero, multiplying the pole imbalance by the rescaled root raised to k+2 gives the limit c^(k+2) C₃(1) after division by N K. Dividing by the positive limiting slope gives c C₃(1)/(2(k+2)) for the displacement on the scale λ N K. The theorem covers arbitrary eventually ordered paths with q tending to zero, for a fixed order and derivative zeros in (0,1−q²).
 
 ## References
 

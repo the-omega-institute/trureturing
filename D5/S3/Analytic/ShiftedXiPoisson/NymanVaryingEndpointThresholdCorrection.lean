@@ -373,7 +373,7 @@ theorem scaled_integral_first_correction (k : ℕ) :
   filter_upwards [hpq,hx.eventually (Iio_mem_nhds hx₀)] with e he hxe
   exact (scaledIntegral_correction_identity k he.1 he.2 (show x e < 1/2 from hxe).le).symm
 
-private theorem odd_of_eligible_root {p q z : ℝ} (hp : 0 < p) (hpq : p < q)
+theorem odd_of_eligible_root {p q z : ℝ} (hp : 0 < p) (hpq : p < q)
     (k : ℕ) (hz : z ∈ Ioo 0 (clusterDepth q 1))
     (hzero : derivative p q k 1 z = 0) : Odd k := by
   let B := cluster p q 1
