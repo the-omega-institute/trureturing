@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/Fourier/ChorgeCosineRefutation
    mirror-E: none(waiver:analytic-improper-integrals)
-   anchors: [D5/L/AnalyticClosure/chorgedixitkumar2026mittag]
+   anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S3/Analytic/Fourier/ChorgeCosineRefutation.claim; result=D5/S3/Analytic/Fourier/ChorgeCosineRefutation.result; claim=D5/S3/Analytic/Fourier/ChorgeCosineRefutation.claim
    digest: Refute the printed cosine formula at k=1 and w=1 and establish the corrected formula throughout the right half-plane. -/
 
