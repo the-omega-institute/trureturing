@@ -37,7 +37,7 @@ private def FitsTwo {m : ℕ} {α : Type*} [Fintype α] (n : ℕ)
 
 private theorem mem_twoNodeLengths_iff {p L : ℕ} :
     L ∈ twoNodeLengths p ↔
-      3 ≤ L ∧ ∃ n (e : Fin p × Fin L ≃ Fin (p * L)), FitsTwo n e (rowWeight e) := by
+      3 ≤ L ∧ ∃ (n : ℕ) (e : Fin p × Fin L ≃ Fin (p * L)), FitsTwo n e (rowWeight e) := by
   constructor
   · rintro ⟨hL, V, _, G, g, h, hG, hg, ha⟩
     have : NeZero L := ⟨by omega⟩
@@ -143,9 +143,10 @@ private theorem triangle_midpoint_aux {a b x y z : ℤ} (ha : 0 < a) (hab : a < 
     rcases int_gap hz with hz | hz | hz | hz <;>
     first
     | exfalso; omega
-    | have hna : |(-a)| = a := by rw [abs_neg, abs_of_pos ha]
-      have hnb : |(-b)| = b := by rw [abs_neg, abs_of_pos (show 0 < b by omega)]
-      simp only [hx, hy, hz, abs_of_pos ha, abs_of_pos (show 0 < b by omega), hna, hnb]
+    | have ax := congrArg abs hx
+      have ay := congrArg abs hy
+      have az := congrArg abs hz
+      simp only [abs_neg, abs_of_pos ha, abs_of_pos (show 0 < b by omega)] at ax ay az
       omega
 
 private theorem triangle_midpoint {p : ℕ} (e : Fin p × Fin 3 ≃ Fin (p * 3))
@@ -166,8 +167,8 @@ private theorem triangle_midpoint {p : ℕ} (e : Fin p × Fin 3 ≃ Fin (p * 3))
     have hmem : (rowWeight e (r, i)).natAbs ∈ magnitudes (rowWeight e) :=
       mem_image.mpr ⟨_, mem_univ _, rfl⟩
     rw [hs, mem_insert, mem_singleton] at hmem
-    simpa only [Int.natCast_natAbs] using hmem.imp
-      (fun h => congrArg (Int.ofNat) h) (fun h => congrArg (Int.ofNat) h)
+    rw [← Int.natCast_natAbs]
+    exact hmem.imp (fun h => by exact_mod_cast h) (fun h => by exact_mod_cast h)
   have h0 := hgap 0
   have h1 := hgap 1
   have h2 := hgap 2
@@ -184,18 +185,18 @@ private theorem triangle_midpoint {p : ℕ} (e : Fin p × Fin 3 ≃ Fin (p * 3))
   have hz := (e (r, 2)).isLt
   have hne : (a : ℤ) ≠ b := by omega
   rw [Fin.sum_univ_three]
-  rcases hmid with ⟨h₀, h₁, h₂, hm, hmax⟩ | ⟨h₀, h₁, h₂, hm, hmax⟩ | ⟨h₀, h₁, h₂, hm, hmax⟩
-  · refine ⟨0, ?_, by dsimp [x, y, z] at hm; omega, ?_⟩
+  rcases hmid with ⟨h₀, h₁, h₂, hsum, hmax⟩ | ⟨h₀, h₁, h₂, hsum, hmax⟩ | ⟨h₀, h₁, h₂, hsum, hmax⟩
+  · refine ⟨0, ?_, by dsimp [x, y, z] at hsum; omega, ?_⟩
     · intro i
       fin_cases i <;> simp [hm, w0, w1, w2, h₀, h₁, h₂, hne]
     · dsimp [x, y, z] at hmax
       omega
-  · refine ⟨1, ?_, by dsimp [x, y, z] at hm; omega, ?_⟩
+  · refine ⟨1, ?_, by dsimp [x, y, z] at hsum; omega, ?_⟩
     · intro i
       fin_cases i <;> simp [hm, w0, w1, w2, h₀, h₁, h₂, hne]
     · dsimp [x, y, z] at hmax
       omega
-  · refine ⟨2, ?_, by dsimp [x, y, z] at hm; omega, ?_⟩
+  · refine ⟨2, ?_, by dsimp [x, y, z] at hsum; omega, ?_⟩
     · intro i
       fin_cases i <;> simp [hm, w0, w1, w2, h₀, h₁, h₂, hne]
     · dsimp [x, y, z] at hmax
@@ -212,7 +213,9 @@ private theorem no_three_triangles (e : Fin 3 × Fin 3 ≃ Fin (3 * 3))
     rw [group, sum_filter, Fintype.sum_prod_type]
     apply sum_congr rfl
     intro r _
-    simp only [show ∀ i : Fin 3, (rowWeight e (r, i)).natAbs = b ↔ i = mid r from hmid r]
+    have hr : ∀ i : Fin 3, (rowWeight e (r, i)).natAbs = b ↔ i = mid r := by
+      simpa only [group, mem_filter, mem_univ, true_and] using hmid r
+    simp only [hr]
     simp
   have hcard : (group (rowWeight e) b).card = 3 := by
     simpa using sum_mid (fun _ => 1)
@@ -235,7 +238,7 @@ private theorem no_three_triangles (e : Fin 3 × Fin 3 ≃ Fin (3 * 3))
     have hv' : v = (v.1, mid v.1) := Prod.ext rfl hmidv
     rw [hv']
     exact hbound v.1
-  simp only [label] at hbal
+  change (∑ r, label n e (r, mid r)) = 2 * (n + (e v).val + 1) at hbal
   omega
 
 end LowerBounds
@@ -288,9 +291,12 @@ private theorem HasMagnitudes.feasible {n p L : ℕ} {s : Finset ℕ}
     (hn : ∀ k ∈ s, 0 < k ∧ k ≤ n) : L ∈ twoNodeLengths p := by
   obtain ⟨e, hb, he⟩ := h
   apply mem_twoNodeLengths_iff.mpr
-  refine ⟨hL, n, e, fun v => hn _ ?_, hb, he.trans (rfl : s = s) ▸ hs⟩
-  rw [← he]
-  exact mem_image.mpr ⟨v, mem_univ _, rfl⟩
+  refine ⟨hL, n, e, ?_, hb, ?_⟩
+  · intro v
+    apply hn
+    rw [← he]
+    exact mem_image.mpr ⟨v, mem_univ _, rfl⟩
+  · rw [he, hs]
 
 private theorem triangle_feasible {n p : ℕ} (hn : 2 ≤ n)
     (h : HasMagnitudes n p 3 {1, 2}) : 3 ∈ twoNodeLengths p :=
