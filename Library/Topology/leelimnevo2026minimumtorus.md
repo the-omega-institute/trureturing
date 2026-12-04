@@ -1571,3 +1571,23 @@ coface. The rank constraints make the available exterior apices
 insufficient. Independent replays verified each exclusion.
 
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7424572733)
+
+## Minimum degree in fourteen-label triple supports
+
+A pure rational triple-detecting support on fourteen labels has
+minimum vertex degree at least nine. A graph-preserving signed move
+and the six-label cap exclusion reduce to edge links of girth at
+least five. At a degree-eight vertex the link must support a
+nonzero two-cycle on eight labels. Its six-label edge bounds and
+the girth constraints leave one triangle carrier, whose oriented
+triangle boundary map is injective over the rationals.
+
+If a twenty-two-label fourfold detector has a degree-nine vertex,
+every eight-label restriction avoiding that vertex is injective.
+A lost direction would give a fourteen-label triple detector in
+the complement. Its detecting support would include the marked
+vertex with degree at most eight if the cut meets its neighbors.
+If the cut misses all its neighbors, adjoining the isolated
+marked vertex gives the same rank as the nine-label restriction.
+
+[Proof, exact replay, and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7424902385)
