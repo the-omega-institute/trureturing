@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity
    mirror-E: none(waiver:exact-double-cover-proof)
-   anchors: [mathlib/module/Mathlib]
+   anchors: []
    utility: none
    digest: The crossing inequality and plane sections of exact double covers. -/
 

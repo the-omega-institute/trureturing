@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/TernaryDoubleCover/WhiteInequality
    mirror-E: none(waiver:exact-double-cover-proof)
-   anchors: [mathlib/module/Mathlib]
+   anchors: []
    utility: none
    digest: White's aggregated rigidity inequality for ternary six-cube double covers. -/
 
