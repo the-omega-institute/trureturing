@@ -4,19 +4,29 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.MomentMinors;
 
 internal sealed class ThreeBandProbePositivityDocument : IScribeDocumentDefinition
 {
+    private const string Prefix = "D5/S3/Analytic/MomentMinors/ThreeBandProbePositivity.";
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Finite probe positivity of a three-band autocorrelation has an exact amplitude threshold.",
-        H("Sharp positivity of three-band probe matrices"),
-        Blocks(Describe.Lean(
-            DescribeId.Create("three-band-relative-gram-sharp"),
-            DeclarationHandle.Create("D5/S3/Analytic/MomentMinors/ThreeBandProbePositivity.relative_gram_sharp"),
-            H("Sharp relative Gram bounds over all real probes"),
-            StatementSource.WithoutFormula(),
-            AssessedProvenance.FromRepo(),
-            Blocks(
-                Paragraph(Text("Take a nonzero square-integrable complex generator supported almost everywhere in an interval shorter than the band separation L. Normalize its autocorrelation by its squared integral norm. Add side bands shifted by L and minus L, with conjugate phases of unit modulus and common nonnegative amplitude r.")),
-                Paragraph(Text("For n real probes, each translated generator occupies at most one site in a fiber modulo L. Sort the occupied sites. Two sites separated by one period are consecutive in that order. The nearest-neighbor product for the sorted vector therefore bounds the original adjacent products after taking absolute values. Apply the finite Dirichlet path bound and integrate over one period.")),
-                Paragraph(Text("Write c for the cosine of pi divided by n plus one. The probe matrix lies between one minus twice r c and one plus twice r c times the central-band matrix, in positive semidefinite order. Consecutive period probes attain both bounds through the sine path vector with the respective phase and alternating sign. For n at least two, every probe matrix of order n is positive semidefinite exactly when r is at most the reciprocal of twice c.")),
-                Paragraph(Text("The all-order positivity limit restricts r to at most one half. A stationary determinantal point-process interpretation also requires an admissible occupation."))),
-            DescribeRole.Theorem))));
+        "A generator supported in an interval shorter than one period gives sharp relative bounds for every finite probe tuple.",
+        H("Finite positivity of three-band autocorrelation probes"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("three-band-autocorrelation-gram"),
+                DeclarationHandle.Create(Prefix + "bandGram"),
+                H("The normalized three-band matrix"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For a complex generator u, form the autocorrelation at the column position minus the row position. Add the autocorrelation at that lag minus L with coefficient r times the phase, and at the lag plus L with the conjugate coefficient. Divide by the integral of the squared modulus of u."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("three-band-finite-positive-threshold"),
+                DeclarationHandle.Create(Prefix + "relative_gram_sharp"),
+                H("Sharp relative bounds and the finite positivity threshold"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text("Take at least two real probes, a nonzero square-integrable generator essentially supported in an interval of width less than L, and side coefficients of modulus r with conjugate phases. With c equal to the cosine of pi divided by one plus the probe count, the three-band matrix lies between 1 minus 2rc and 1 plus 2rc times the central-band Gram matrix, in positive semidefinite order. Both factors are attained by nonzero vectors at probes separated by L. Every matrix of that size is positive semidefinite exactly when r is at most the reciprocal of 2c.")),
+                    Paragraph(Text("On each orbit modulo L, the translate belonging to an individual probe contributes at most one location. The sum of the translates has at most as many nonzero locations as probes. Sorting these locations carries every pair of adjacent occupied lattice sites to consecutive positions and introduces only nonnegative products in the bound for the absolute shifted pairing. The finite Dirichlet path inequality therefore controls that pairing by the squared norm with constant c. Integrating the inequality over one period yields the relative bounds.")),
+                    Paragraph(Text("On the period lattice the central Gram matrix is the identity, and the three-band matrix is tridiagonal. A diagonal unitary change of coordinates removes the phase. The first Dirichlet sine vector and its alternating-sign version attain the two endpoint factors. As the number of probes grows, the thresholds decrease to one half. A determinantal point process also requires a positive contraction on the underlying function space."))),
+                DescribeRole.Theorem))));
 }

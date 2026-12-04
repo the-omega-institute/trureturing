@@ -4,8 +4,7 @@
    mirror-E: none(waiver:three-band-probe-positivity)
    anchors: []
    utility: none
-   digest: Sharp relative Gram bounds at finite real probe tuples for three-band autocorrelations. -/
-
+   digest: Sharp Gram bounds for finite probes of three-band autocorrelations. -/
 import Mathlib.Analysis.Matrix.PosDef
 import D5.S3.Weil.ZetaGamma.ShiftFiberPoincareInequality
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -17,6 +16,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 /-! # Finite positivity of three-band autocorrelation probes -/
 
 namespace D5.S3.Analytic.MomentMinors.ThreeBandProbePositivity
+
+noncomputable section
 
 open scoped BigOperators
 
@@ -77,7 +78,6 @@ private theorem adjacent_le_path_cos (n : ℕ) (a : Fin n → ℝ) :
       nlinarith [Real.sin_sq_add_cos_sq (Real.pi / (2 * ((n + 1 : ℕ) + 1 : ℝ)))]
     rw [htrig] at hreal
     nlinarith
-
 
 open scoped BigOperators
 
@@ -182,7 +182,8 @@ private theorem sparse_adjacent_gap {n : ℕ} (s : Finset ℤ) (hs : s.card ≤ 
   apply Real.cos_le_cos_of_nonneg_of_le_pi (by positivity)
   · have hd : (1 : ℝ) ≤ s.card + 1 := by exact le_add_of_nonneg_left (Nat.cast_nonneg _)
     exact (div_le_iff₀ (by positivity)).2 (by nlinarith [Real.pi_pos])
-  · exact div_le_div_of_nonneg_left Real.pi_pos.le (by positivity) (by exact_mod_cast Nat.succ_le_succ hs)
+  · exact div_le_div_of_nonneg_left Real.pi_pos.le (by positivity)
+      (by exact_mod_cast Nat.succ_le_succ hs)
 
 open scoped ComplexConjugate
 
@@ -201,11 +202,8 @@ private theorem sparse_shift_pairing {n : ℕ} (s : Finset ℤ) (hs : s.card ≤
     _ ≤ _ := sparse_adjacent_gap s hs (fun j => ‖z j‖)
       (fun _ => norm_nonneg _) (fun j hj => by simp [hz _ hj])
 
-
 open MeasureTheory Set
 open scoped BigOperators
-
-noncomputable section
 
 private theorem integral_eq_finite_period_sum (L : ℝ) (hL : 0 < L) (s : Finset ℤ)
     (g : ℝ → ℝ) (hg : Integrable g)
@@ -224,16 +222,14 @@ private theorem integral_eq_finite_period_sum (L : ℝ) (hL : 0 < L) (s : Finset
   rw [h', tsum_eq_sum (s := s)]
   · rw [integral_finsetSum]
     intro j _
-    exact ((measurePreserving_add_right volume ((j : ℝ) * L)).integrable_comp_of_integrable hg).integrableOn
+    have hpres := measurePreserving_add_right volume ((j : ℝ) * L)
+    exact (hpres.integrable_comp_of_integrable hg).integrableOn
   · intro j hj
     rw [setIntegral_congr_fun measurableSet_Ioc (hzero j hj)]
     simp
 
-
 open MeasureTheory Set
 open scoped BigOperators ComplexConjugate
-
-noncomputable section
 
 private def correlation (u : ℝ → ℂ) (s : ℝ) :=
   ∫ x, conj (u x) * u (x + s)
@@ -433,16 +429,19 @@ private theorem correlation_zero (u : ℝ → ℂ) :
   rw [← integral_complex_ofReal]
   congr 1
   ext x
-  apply Complex.ext <;> simp only [add_zero, Complex.sq_norm, Complex.normSq_apply, Complex.ofReal_re,
+  apply Complex.ext <;> simp only [add_zero, Complex.sq_norm, Complex.normSq_apply,
+    Complex.ofReal_re,
     Complex.ofReal_im, Complex.mul_re, Complex.mul_im, Complex.conj_re, Complex.conj_im] <;> ring
 
 private theorem bandGram_hermitian {n : ℕ} (u : ℝ → ℂ) (L r : ℝ)
     (phase : ℂ) (t : Fin n → ℝ) : (bandGram u L r phase t).IsHermitian := by
   ext i j
   change conj (bandGram u L r phase t j i) = bandGram u L r phase t i j
-  simp only [bandGram, Matrix.of_apply, div_eq_mul_inv, map_inv₀, map_add, map_mul, Complex.conj_ofReal,
+  simp only [bandGram, Matrix.of_apply, div_eq_mul_inv, map_inv₀, map_add, map_mul,
+    Complex.conj_ofReal,
     starRingEnd_self_apply, ← correlation_neg]
-  rw [show -(t i - t j) = t j - t i by ring, show -(t i - t j - L) = t j - t i + L by ring,
+  rw [show -(t i - t j) = t j - t i by ring,
+    show -(t i - t j - L) = t j - t i + L by ring,
     show -(t i - t j + L) = t j - t i - L by ring]
   ring
 
@@ -497,8 +496,10 @@ private theorem bandGram_relative_quadratic {n : ℕ} {u : ℝ → ℂ} (hu : Me
     (hsupp : ∀ y ∉ Set.Icc b (b + w), u y = 0)
     (phase : ℂ) (hphase : ‖phase‖ = 1) (t : Fin n → ℝ) (c : Fin n → ℂ) :
     let α := 2 * r * Real.cos (Real.pi / (n + 1 : ℝ))
-    (1 - α) * (readout (bandGram u L 0 phase t) c).re ≤ (readout (bandGram u L r phase t) c).re ∧
-      (readout (bandGram u L r phase t) c).re ≤ (1 + α) * (readout (bandGram u L 0 phase t) c).re := by
+    (1 - α) * (readout (bandGram u L 0 phase t) c).re ≤
+      (readout (bandGram u L r phase t) c).re ∧
+      (readout (bandGram u L r phase t) c).re ≤
+      (1 + α) * (readout (bandGram u L 0 phase t) c).re := by
   dsimp only
   rw [bandGram_readout_eq_real hu, bandGram_readout_eq_real hu]
   simp only [Complex.ofReal_re, mul_zero, zero_mul, add_zero]
@@ -542,8 +543,10 @@ private theorem bandGram_quadratic_essential_support {n : ℕ} {u : ℝ → ℂ}
     (hsupp : ∀ᵐ y : ℝ, y ∉ Set.Icc b (b + w) → u y = 0)
     (phase : ℂ) (hphase : ‖phase‖ = 1) (t : Fin n → ℝ) (c : Fin n → ℂ) :
     let α := 2 * r * Real.cos (Real.pi / (n + 1 : ℝ))
-    (1 - α) * (readout (bandGram u L 0 phase t) c).re ≤ (readout (bandGram u L r phase t) c).re ∧
-      (readout (bandGram u L r phase t) c).re ≤ (1 + α) * (readout (bandGram u L 0 phase t) c).re := by
+    (1 - α) * (readout (bandGram u L 0 phase t) c).re ≤
+      (readout (bandGram u L r phase t) c).re ∧
+      (readout (bandGram u L r phase t) c).re ≤
+      (1 + α) * (readout (bandGram u L 0 phase t) c).re := by
   classical
   let v := (Set.Icc b (b + w)).indicator u
   have hAE : u =ᵐ[volume] v := by
@@ -554,7 +557,8 @@ private theorem bandGram_quadratic_essential_support {n : ℕ} {u : ℝ → ℂ}
   have hv : MemLp v 2 volume := hu.indicator measurableSet_Icc.nullMeasurableSet
   have hv0 (y : ℝ) (hy : y ∉ Set.Icc b (b + w)) : v y = 0 := by simp [v, hy]
   rw [bandGram_ae_eq hAE, bandGram_ae_eq hAE]
-  exact bandGram_relative_quadratic hv ((normalization_ae_eq hAE) ▸ hU) hL hw hr hv0 phase hphase t c
+  exact bandGram_relative_quadratic hv ((normalization_ae_eq hAE) ▸ hU) hL hw hr hv0
+    phase hphase t c
 
 private theorem correlation_eq_zero_of_width {u : ℝ → ℂ} {w b s : ℝ}
     (hsupp : ∀ᵐ y : ℝ, y ∉ Set.Icc b (b + w) → u y = 0)
@@ -781,7 +785,8 @@ private theorem readout_eigen {n : ℕ} {A : Matrix (Fin n) (Fin n) ℂ} {lam : 
     (hv : A *ᵥ v = lam • v) : readout A v = lam * (star v ⬝ᵥ v) := by
   simp [readout, hv, dotProduct_smul]
 
-/-- Sharp relative bounds hold at every real probe tuple, with the two endpoints attained on the period lattice. -/
+/-- Sharp relative bounds hold at every real probe tuple.
+Both endpoints are attained on the period lattice. -/
 theorem relative_gram_sharp {n : ℕ} (hn : 2 ≤ n) {u : ℝ → ℂ} (hu : MemLp u 2 volume)
     (hU : 0 < normalization u) {L w b r : ℝ} (hL : 0 < L) (hw : w < L) (hr : 0 ≤ r)
     (hsupp : ∀ᵐ y : ℝ, y ∉ Set.Icc b (b + w) → u y = 0)
@@ -864,7 +869,6 @@ theorem relative_gram_sharp {n : ℕ} (hn : 2 ≤ n) {u : ℝ → ℂ} (hu : Mem
     rwa [read0]
   · change readout (A lattice) q = ((1 + 2 * r * γ : ℝ) : ℂ) * readout (A0 lattice) q
     rwa [read0]
-
   change (∀ t, (A t).PosSemidef) ↔ r ≤ 1 / (2 * γ)
   constructor
   · intro h
