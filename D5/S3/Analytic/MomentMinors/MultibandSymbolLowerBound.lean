@@ -81,11 +81,11 @@ private theorem symbol_of_weighted_lags (q : ℕ) (a : ℤ → ℂ) (z : ℂ) (h
   simp_rw [sub_mul, one_mul, Finset.sum_sub_distrib] at hsum
   linarith only [hsum, hpsd]
 
-private def rotate {m : ℕ} [NeZero m] (j : Fin m) :
+def rotate {m : ℕ} [NeZero m] (j : Fin m) :
     EuclideanSpace ℝ (Fin m) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin m) :=
   LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.addRight j).symm
 
-private theorem rotate_apply {m : ℕ} [NeZero m] (j i : Fin m) (v : EuclideanSpace ℝ (Fin m)) :
+theorem rotate_apply {m : ℕ} [NeZero m] (j i : Fin m) (v : EuclideanSpace ℝ (Fin m)) :
     (rotate j v).ofLp i = v.ofLp (i + j) := by
   simp [rotate]
 
@@ -103,10 +103,10 @@ private theorem rotate_iterate_apply {m : ℕ} [NeZero m] (v : EuclideanSpace �
       simp [Fin.ofNat, Nat.add_comm]
     rw [hj]
 
-private def pad {n m : ℕ} (v : Fin n → ℝ) : EuclideanSpace ℝ (Fin m) :=
+def pad {n m : ℕ} (v : Fin n → ℝ) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun i : Fin m => if hi : i.val < n then v ⟨i.val, hi⟩ else 0)
 
-private theorem padded_norm_sq {n : ℕ} (v : Fin n → ℝ) :
+theorem padded_norm_sq {n : ℕ} (v : Fin n → ℝ) :
     ‖(pad v : EuclideanSpace ℝ (Fin (n + n)))‖ ^ 2 = ∑ i : Fin n, v i ^ 2 := by
   rw [EuclideanSpace.norm_eq, Real.sq_sqrt (by positivity)]
   simp_rw [Real.norm_eq_abs, sq_abs]
@@ -118,7 +118,7 @@ private theorem padded_norm_sq {n : ℕ} (v : Fin n → ℝ) :
   simp only [hleft, hright, zero_pow (by decide : 2 ≠ 0), Finset.sum_const_zero, add_zero]
 
 -- In the first half of the padded cycle, a shift shorter than n never wraps.
-private theorem padded_lag {n : ℕ} [NeZero (n + n)]
+theorem padded_lag {n : ℕ} [NeZero (n + n)]
     (v : Fin n → ℝ) (j : ℕ) (hj : j < n) :
     ⟪(pad v : EuclideanSpace ℝ (Fin (n + n))),
       ((rotate (1 : Fin (n + n)))^[j]) (pad v)⟫ =
@@ -136,7 +136,7 @@ private theorem padded_lag {n : ℕ} [NeZero (n + n)]
     rw [Nat.mod_eq_of_lt (by omega : j < n + n), Nat.mod_eq_of_lt (by omega)]
   simp only [pad, WithLp.ofLp_toLp, hval, Fin.val_castAdd, dite_eq_left i.isLt, mul_comm]
 
-private def sineWave (n : ℕ) (i : Fin n) : ℝ :=
+def sineWave (n : ℕ) (i : Fin n) : ℝ :=
   Real.sin ((i.val + 1) * (Real.pi / (n + 1 : ℝ)))
 
 private theorem backward_rotate {n : ℕ} [NeZero (n + n)] (v : Fin n → ℝ) (i : Fin n) :
@@ -206,7 +206,7 @@ private theorem sine_first_lag (n : ℕ) [NeZero (n + n)] :
   rw [hrev] at hsum
   linarith only [hsum]
 
-private def lag {n : ℕ} (v : Fin n → ℝ) (j : ℕ) : ℝ :=
+def lag {n : ℕ} (v : Fin n → ℝ) (j : ℕ) : ℝ :=
   ∑ i : Fin n, v i * if h : i.val + j < n then v ⟨i.val + j, h⟩ else 0
 
 private theorem exists_sine_lag_bounds (n : ℕ) (hn : 0 < n) :
@@ -369,7 +369,7 @@ private theorem upper_row_reindex {n : ℕ} (q : ℕ) (a : ℤ → ℂ)
     rw [phasedEntry_upper_re a z hz v i j hlt.le, dite_eq_left hvalid, hFin]
     rfl
 
-private theorem weighted_lags_nonneg {n : ℕ} (q : ℕ) (a : ℤ → ℂ)
+theorem weighted_lags_nonneg {n : ℕ} (q : ℕ) (a : ℤ → ℂ)
     (ha : ∀ d, (q : ℤ) < |d| → a d = 0) (hc : ∀ d, a (-d) = conj (a d))
     (z : ℂ) (hz : ‖z‖ = 1) (v : Fin n → ℝ) (hv : (∑ i, v i ^ 2) = 1)
     (hPSD : (sectionMatrix a (fun i : Fin n => (i.val : ℤ))).PosSemidef) :

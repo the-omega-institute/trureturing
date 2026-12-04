@@ -1249,3 +1249,70 @@ the rank cap. The independent review checked the overlap
 argument without using computational exhaustion.
 
 [Combinatorial proof and scope of the rank inputs](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419232737)
+
+## The dimension-three case of Conjecture 4.1
+
+A simplicial complex with the rational cohomology ring of $T^3$
+has at least fifteen vertices. The fifteen-vertex triangulation in
+the source attains the bound.
+
+The remaining fourteen-label case had maximum supported triangle
+incidence three. At a branching vertex the girth and five-label
+trace bounds force at least ten supported neighbors. The local
+link conditions exclude ten and eleven. For twelve and thirteen,
+every triangle of the supported vertex link must be completed by
+an exterior tetrahedron. The short-cycle exclusions and exact
+six- and seven-label boundary ranks rule out all simultaneous
+completions. The four finite exclusions have checked
+unsatisfiability proofs. The earlier support-minimal reductions
+and the incidence-two exclusion cover the other cases.
+
+This is a computer-assisted proof. The replay source and Lean
+formalization targets are recorded in the request.
+
+[Full proof, exact replay and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419516504)
+
+## A vertex bound for three independent triple products
+
+If the triple cup products of a four-dimensional subspace of
+rational first cohomology span at least three dimensions, then
+the simplicial complex has at least fifteen vertices.
+
+At fourteen labels, the detecting triples through a common line
+give restriction rank at least three on six labels and injectivity
+on seven labels. The signed support reduction preserves a
+nonsingular matrix of three cycle evaluations. The stronger
+six-label rank excludes a square or a triangle with a tail in
+an edge link. The trace bound excludes incidence four and above.
+The incidence-three certificate then applies. At incidence two,
+vertex-link connectivity forces the detecting support to have
+a one-dimensional top cycle space, contradicting the three
+independent evaluations.
+
+For a fourfold cup product on twenty-one labels, the relative
+cup pairing and this bound force rank at least two on every
+seven-label restriction of the four detecting classes. In
+particular one can collapse any five-simplices along free
+four-faces to obtain a four-dimensional model.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420148011)
+
+## The twenty-one-vertex fourfold case requires a rank-two cut
+
+Suppose a simplicial complex on twenty-one vertices has a nonzero
+rational fourfold cup product. Some seven-label induced subcomplex
+has restriction rank exactly two on the four detecting classes.
+The complementary fourteen-label subcomplex retains all four
+degree-one directions and has exactly two independent triple
+products from those directions.
+
+If all seven-label cuts had rank at least three, a supported
+four-simplex would require five or six exterior facet apices and
+ten distinct exterior ridge apices. Changing the base four-simplex
+across a facet then forces the same period between two ridge apices
+to vanish by a supported triangle and to be nonzero by seven-label
+restriction rank. The preceding three-triple theorem gives the
+lower bound of two for all seven-label cuts. The complementary
+relative cup pairing gives the exact triple-product rank.
+
+[Proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420615531)

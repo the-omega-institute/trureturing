@@ -35,7 +35,7 @@ def limitScale (k : ℕ) : ℝ :=
 
 private def depthPower (m : ℕ) (x : ℝ) : ℝ := ((1 - x)⁻¹) ^ m
 
-private def truncatedIntegral (m : ℕ) (r x : ℝ) : ℝ :=
+def truncatedIntegral (m : ℕ) (r x : ℝ) : ℝ :=
   2 * depthPower m x - 2 * r * (2 * depthPower m x + (m : ℝ) * depthPower (m + 1) x)
 
 /-- Multiply the two retained integral terms by the rescaled pole power. -/
@@ -51,7 +51,7 @@ private def poleSlope (p q : ℝ) : ℝ :=
   (clusterDepth p 1)⁻¹ * (clusterDepth q 1)⁻¹ *
     (2 + 4 * (clusterDepth p 1)⁻¹ + 4 * (clusterDepth q 1)⁻¹)
 
-private def balanceSlope (k : ℕ) (p q l y : ℝ) : ℝ :=
+def balanceSlope (k : ℕ) (p q l y : ℝ) : ℝ :=
   ((k : ℝ) + 2) * y ^ (k + 1) * truncatedIntegral (k + 1) (p * q) (l * y) +
     y ^ (k + 2) * (l * truncatedIntegralSlope (k + 1) (p * q) (l * y)) -
     l * poleSlope p q
@@ -81,7 +81,7 @@ private theorem truncatedIntegral_hasDerivAt (m : ℕ) (r : ℝ) {x : ℝ} (hx :
   · simp only [truncatedIntegralSlope, Nat.cast_add, Nat.cast_one]
     ring
 
-private theorem truncatedBalance_hasDerivAt (k : ℕ) (p q l y : ℝ) (hy : l * y < 1) :
+theorem truncatedBalance_hasDerivAt (k : ℕ) (p q l y : ℝ) (hy : l * y < 1) :
     HasDerivAt (truncatedBalance k p q l) (balanceSlope k p q l y) y := by
   have hlin := (hasDerivAt_id y).const_mul l
   have hI := (truncatedIntegral_hasDerivAt (k + 1) (p * q) hy).comp y hlin
@@ -99,7 +99,7 @@ private theorem truncatedBalance_hasDerivAt (k : ℕ) (p q l y : ℝ) (hy : l * 
       id_eq, show k + 2 - 1 = k + 1 by omega, mul_one]
     ring
 
-private theorem truncatedIntegral_eq (m : ℕ) (p q x : ℝ) :
+theorem truncatedIntegral_eq (m : ℕ) (p q x : ℝ) :
     truncatedIntegral m (p * q) x =
       2 * smoothFactor m (1 - x) 0 - 2 * p * q * firstFactor m (1 - x) 0 := by
   unfold truncatedIntegral depthPower smoothFactor firstFactor
@@ -116,22 +116,22 @@ private theorem gapNormalizer_pos {p q : ℝ} (hp : 0 < p) (hpq : p < q) :
   unfold gapNormalizer
   positivity
 
-private theorem gapScale_pos (k : ℕ) {p q : ℝ} (hp : 0 < p) (hpq : p < q) :
+theorem gapScale_pos (k : ℕ) {p q : ℝ} (hp : 0 < p) (hpq : p < q) :
     0 < gapScale k p q :=
   Real.rpow_pos_of_pos (gapNormalizer_pos hp hpq) _
 
-private theorem gapScale_pow (k : ℕ) {p q : ℝ} (hp : 0 < p) (hpq : p < q) :
+theorem gapScale_pow (k : ℕ) {p q : ℝ} (hp : 0 < p) (hpq : p < q) :
     gapScale k p q ^ (k + 2) = gapNormalizer p q :=
   Real.rpow_inv_natCast_pow (gapNormalizer_pos hp hpq).le (by omega)
 
-private theorem limitScale_pos (k : ℕ) : 0 < limitScale k :=
+theorem limitScale_pos (k : ℕ) : 0 < limitScale k :=
   Real.rpow_pos_of_pos (by positivity) _
 
-private theorem limitScale_pow (k : ℕ) :
+theorem limitScale_pow (k : ℕ) :
     limitScale k ^ (k + 2) = 2 * ((k : ℝ) + 1) :=
   Real.rpow_inv_natCast_pow (by positivity) (by omega)
 
-private theorem gap_limits (k : ℕ) {p q : ℝ → ℝ}
+theorem gap_limits (k : ℕ) {p q : ℝ → ℝ}
     (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
     (hpq : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e) :
     Tendsto p (𝓝[>] 0) (𝓝 0) ∧
@@ -147,7 +147,7 @@ private theorem gap_limits (k : ℕ) {p q : ℝ → ℝ}
   rw [Real.zero_rpow hexp] at hroot
   exact hroot
 
-private theorem truncatedBalance_tendsto (k : ℕ) {p q l y : ℝ → ℝ} {v : ℝ}
+theorem truncatedBalance_tendsto (k : ℕ) {p q l y : ℝ → ℝ} {v : ℝ}
     (hp : Tendsto p (𝓝[>] 0) (𝓝 0)) (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
     (hl : Tendsto l (𝓝[>] 0) (𝓝 0)) (hy : Tendsto y (𝓝[>] 0) (𝓝 v)) :
     Tendsto (fun e => truncatedBalance k (p e) (q e) (l e) (y e)) (𝓝[>] 0)
@@ -162,18 +162,18 @@ private theorem truncatedBalance_tendsto (k : ℕ) {p q l y : ℝ → ℝ} {v : 
   simpa only [Function.comp_def, f, hv] using
     hf.tendsto.comp (hp.prodMk_nhds (hq.prodMk_nhds (hl.prodMk_nhds hy)))
 
-private theorem slope_continuousAt (k : ℕ) (v : ℝ) :
+theorem slope_continuousAt (k : ℕ) (v : ℝ) :
     ContinuousAt (fun a : (ℝ × ℝ × ℝ) × ℝ =>
       balanceSlope k a.1.1 a.1.2.1 a.1.2.2 a.2) ((0, 0, 0), v) := by
   unfold balanceSlope truncatedIntegral truncatedIntegralSlope depthPower poleSlope clusterDepth
   fun_prop (disch := norm_num)
 
-private theorem slope_at_origin (k : ℕ) (v : ℝ) :
+theorem slope_at_origin (k : ℕ) (v : ℝ) :
     balanceSlope k 0 0 0 v = 2 * ((k : ℝ) + 2) * v ^ (k + 1) := by
   simp [balanceSlope, truncatedIntegral, depthPower]
   ring
 
-private theorem eventually_uniform_balance_slope (k : ℕ) {p q l : ℝ → ℝ}
+theorem eventually_uniform_balance_slope (k : ℕ) {p q l : ℝ → ℝ}
     (hp : Tendsto p (𝓝[>] 0) (𝓝 0)) (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
     (hl : Tendsto l (𝓝[>] 0) (𝓝 0)) :
     let c := limitScale k
@@ -258,7 +258,7 @@ theorem eventually_unique_truncated_root (k : ℕ) (p q : ℝ → ℝ)
   exact ⟨y, ⟨hy, hy0⟩, fun v hv => hmono.injOn hv.1 hy (hv.2.trans hy0.symm)⟩
 
 
-private theorem tendsto_of_nonneg_power (k : ℕ) {y : ℝ → ℝ}
+theorem tendsto_of_nonneg_power (k : ℕ) {y : ℝ → ℝ}
     (hy : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 ≤ y e)
     (hpow : Tendsto (fun e => y e ^ (k + 2)) (𝓝[>] 0) (𝓝 (2 * ((k : ℝ) + 1)))) :
     Tendsto y (𝓝[>] 0) (𝓝 (limitScale k)) := by
@@ -312,7 +312,7 @@ private theorem truncated_root_tendsto (k : ℕ) {p q w : ℝ → ℝ}
   filter_upwards [hw, hB.eventually (Ioi_mem_nhds (by norm_num : (0 : ℝ) < 2))] with e he hbe
   exact ((eq_div_iff (show 0 < B (p e, q e, x e) from hbe).ne').2 (sub_eq_zero.mp he.2)).symm
 
-private theorem balance_secant (k : ℕ) (p q l : ℝ) {a b x y : ℝ}
+theorem balance_secant (k : ℕ) (p q l : ℝ) {a b x y : ℝ}
     (hx : x ∈ Icc a b) (hy : y ∈ Icc a b)
     (hdom : ∀ v ∈ Icc a b, l * v < 1) :
     let f := truncatedBalance k p q l
