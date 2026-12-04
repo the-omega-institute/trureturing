@@ -85,6 +85,8 @@ test:
 		python3 .github/scripts/install-tools.py --cache-revision "$$base"; \
 		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-paths exec http:chrono-ci -- /usr/bin/env -C "$(CURDIR)" chrono-ci worktree-paths "$$base" "$$paths"; \
 		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/ci-unit-definition exec http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$(CURDIR)" trureturing-scribe lean-inputs --affected --paths-from "$$paths" --base "$$base" > "$$work/plan.json"; \
+		current_capacity="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-capacity exec http:trureturing-ci-check -- /usr/bin/which trureturing-ci-check)"; \
+		export TRURETURING_CURRENT_CAPACITY="$$current_capacity"; \
 		python3 tools/scripts/workflow/ci_pr_lean.py "$$paths" --base "$$base" --read-plan "$$work/plan.json"
 
 test: export CHECK_BASE := $(value BASE)
