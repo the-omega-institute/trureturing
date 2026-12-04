@@ -11,8 +11,8 @@ internal sealed class RozmanSelfReverseDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/EdgeLabeling/rozman2026selfreverse");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Every remaining Rose window graph in Rozman's Section 5.3 lacks a self-reverse distance magic labeling.",
-        H("Self-reverse distance magic labelings of the remaining Rose windows"),
+        "No Rose window graph satisfying the congruence in Rozman's Section 5.3 admits a self-reverse distance magic labeling.",
+        H("Self-reverse distance magic labelings in Rose window family (iii)"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("no-paper-self-reverse-labeling"),
@@ -26,9 +26,12 @@ internal sealed class RozmanSelfReverseDocument : IScribeDocumentDefinition
                         + "where a = 3m + 2ε and r = 3m − ε. L is the set of all odd integers "
                         + "from 1 − 2n through 2n − 1. N is the open neighborhood and A is adjacency in G. "
                         + "For a bijection l from V to L the permutation T sends x to the vertex with label −l(x).")),
-                    Paragraph(Text("The hypotheses give m = 8k + 2 with k ≥ 1 for ε = 1, "
-                        + "and m = 8k + 6 with k ≥ 0 for ε = −1. Rozman treats the excluded graph "
-                        + "R₂₄(8, 5) separately. Ordinary distance magic existence in the remaining family stays open here.")),
+                    Paragraph(Text("The sign chooses one of the two progressions from §5.3, "
+                        + "m = 8k + 2 for ε = 1 and m = 8k + 6 for ε = −1, with k ≥ 0 in both cases. "
+                        + "The congruence forces m > 0 and gives the odd cover used in the proof. "
+                        + "This includes R₂₄(8, 5), for which Rozman reports ordinary nonexistence. "
+                        + "Ordinary distance magic existence for the other graphs remains open here, "
+                        + "as does the broader classification in Problem 5.14.")),
                     Paragraph(Text("The graph isomorphism reduces each case to an odd cover of the graph "
                         + "with 24 cyclic indices. Walk invariants bound the full automorphism group, and "
                         + "the action on the cover yields four conjugacy representatives for its fixed-point-free "
@@ -48,11 +51,8 @@ internal sealed class RozmanSelfReverseDocument : IScribeDocumentDefinition
         return Disp(Seq(Begin, Grp(F.Id("gathered")),
             Forall, Sp, Typed(m, Seq(Mathbb, Grp(F.Id("N")))), Comma, Sp,
             Typed(e, Seq(Mathbb, Grp(F.Id("Z")))), Comma, Sp,
-            D(1), Sp, Le, Sp, m, Sp, Rightarrow, Sp,
             Open, e, Eq, D(1), Sp, Lor, Sp, e, Eq, Minus, D(1), Close, Sp, Rightarrow, RowBreak,
-            m, Sp, Equiv, Sp, D(2), e, Sp, Pmod, Grp(D(8)), Sp, Rightarrow, Sp,
-            Open, m, Comma, e, Close, Sp, Neq, Sp, Open, D(2), Comma, D(1), Close,
-            Sp, Rightarrow, RowBreak,
+            m, Sp, Equiv, Sp, D(2), e, Sp, Pmod, Grp(D(8)), Sp, Rightarrow, RowBreak,
             Neg, Sp, Exists, Sp, Typed(l, Seq(vert, Sp, Equiv, Sp, labels)), Comma, Sp,
             Open, Forall, Sp, Typed(x, vert), Comma, Sp, zeroSum, Close, Sp, Land, RowBreak,
             Open, Forall, Sp, Typed(Seq(x, Comma, y), vert), Comma, Sp, adjT, Sp,

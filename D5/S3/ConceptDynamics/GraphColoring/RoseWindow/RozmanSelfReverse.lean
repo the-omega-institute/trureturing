@@ -4,10 +4,12 @@
    mirror-E: none(waiver:unbounded-constructive-proof)
    anchors: []
    utility: none
-   digest: The remaining Rose window family in Rozman §5.3 admits no self-reverse distance magic labeling. -/
+   digest: Rozman’s congruence family admits no self-reverse distance magic labeling. -/
 
 import D5.S3.ConceptDynamics.GraphColoring.RoseWindow.RoseAutBound
 import D5.S3.ConceptDynamics.GraphColoring.RoseWindow.RozmanGraphExclusion
+
+/-! # Self-reverse distance magic in Rose window family (iii) -/
 
 namespace Rozman
 
@@ -27,22 +29,30 @@ def labelNeg (n : ℕ) : Equiv.Perm (LabelValue n) where
   left_inv z := Subtype.ext (neg_neg z.val)
   right_inv z := Subtype.ext (neg_neg z.val)
 
-/-- Rozman §5.3. No surviving member of the family admits a distance magic
-labeling whose label-induced sign permutation is a graph automorphism. -/
+private theorem positivePaperIndex {m : ℕ} {ε : ℤ}
+    (he : ε = 1 ∨ ε = -1) (hc : (m : ℤ) ≡ 2 * ε [ZMOD 8]) : 0 < m := by
+  by_contra h
+  have hz : m = 0 := by omega
+  subst m
+  rcases he with h | h <;> subst ε
+  · exact (by decide : ¬ ((0 : ℤ) ≡ 2 * 1 [ZMOD 8])) hc
+  · exact (by decide : ¬ ((0 : ℤ) ≡ 2 * (-1) [ZMOD 8])) hc
+
+/-- Rozman §5.3. No member of the family satisfying the congruence admits a
+distance magic labeling whose label-induced sign permutation is a graph automorphism. -/
 theorem no_paper_self_reverse_labeling (m : ℕ) (ε : ℤ)
-    (hm : 1 ≤ m) (he : ε = 1 ∨ ε = -1) (hc : (m : ℤ) ≡ 2 * ε [ZMOD 8])
-    (_hex : (m, ε) ≠ (2, 1)) :
-    letI : NeZero (12 * m) := ⟨by omega⟩
+    (he : ε = 1 ∨ ε = -1) (hc : (m : ℤ) ≡ 2 * ε [ZMOD 8]) :
+    letI : NeZero (12 * m) :=
+      ⟨Nat.mul_ne_zero (by decide) (Nat.ne_of_gt (positivePaperIndex he hc))⟩
     ¬ ∃ l : Vertex (12 * m) ≃ LabelValue (12 * m),
       (∀ x, ∑ y ∈ (paperGraph m ε).neighborFinset x, (l y).val = 0) ∧
       ∀ x y, (paperGraph m ε).Adj (l.symm (labelNeg _ (l x))) (l.symm (labelNeg _ (l y))) ↔
         (paperGraph m ε).Adj x y := by
-  let : NeZero (12 * m) := ⟨by omega⟩
+  let : NeZero (12 * m) := ⟨Nat.mul_ne_zero (by decide) (Nat.ne_of_gt (positivePaperIndex he hc))⟩
   rintro ⟨l, hz, hadj⟩
   obtain ⟨t, hmt, ho, htc, ⟨e⟩⟩ := paperGraph_normalizes he hc
-  let : NeZero t := ⟨by omega⟩
+  let : NeZero t := ⟨by obtain ⟨k, hk⟩ := ho; omega⟩
   change paperGraph m ε ≃g rose (a t ε) (s t ε) at e
-
   let τ : Equiv.Perm (Vertex (12 * m)) := (l.trans (labelNeg _)).trans l.symm
   have hτ (x y : Vertex (12 * m)) :
       (paperGraph m ε).Adj (τ x) (τ y) ↔ (paperGraph m ε).Adj x y := hadj x y
@@ -51,7 +61,6 @@ theorem no_paper_self_reverse_labeling (m : ℕ) (ε : ℤ)
       intro x y
       change (rose (a t ε) (s t ε)).Adj (e (τ (e.symm x))) (e (τ (e.symm y))) ↔ _
       rw [e.map_adj_iff, hτ, e.symm.map_adj_iff]⟩
-
   have hN : 12 * m = N t := hmt ▸ paperGraph_even t
   let c : LabelValue (12 * m) ≃ LabelValue (N t) :=
     { toFun := fun z => ⟨z.val, by simpa only [← hN] using z.prop⟩
@@ -67,7 +76,6 @@ theorem no_paper_self_reverse_labeling (m : ℕ) (ε : ℤ)
     change (l (l.symm (labelNeg _ (l (e.symm x))))).val = _
     rw [l.apply_symm_apply]
     rfl
-
   have hinj : Function.Injective (fun x => (L x).val) :=
     fun _ _ h => L.injective (Subtype.ext h)
   have hnonzero (x : Vertex (N t)) : (L x).val ≠ 0 := by
@@ -75,7 +83,6 @@ theorem no_paper_self_reverse_labeling (m : ℕ) (ε : ℤ)
     omega
   obtain ⟨hsq, hfp⟩ := reversal_square_and_fixedPointFree g hinj hnonzero hrL
   obtain ⟨j, k, hk⟩ := normalized_all_involutions_of_odd_parameter ho he htc g hsq hfp
-
   let L' : Vertex (N t) ≃ LabelValue (N t) := k.val.symm.trans L
   have hzL' : NeighborSumsZero (rose (a t ε) (s t ε)) (fun x => (L' x).val) :=
     labeling_transport (autToIso k).symm (fun x => (L x).val) hzL

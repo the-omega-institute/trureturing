@@ -14,12 +14,15 @@ triage: anchor
 
 # Rose window graphs in family (iii)
 
-Proposition 5.6 gives the necessary condition \(m\equiv 2\varepsilon\pmod 8\) for
+Proposition 5.6 gives the necessary condition \(\gcd(12m,3m+2\varepsilon)=8\) for
 \(R_{12m}(3m+2\varepsilon,3m-\varepsilon)\) with \(m\geq1\) and \(\varepsilon\in\{-1,1\}\).
-Section 5.3 reports that \(R_{24}(8,5)\) admits no distance magic labeling and asks
+Section 5.3 derives the equivalent congruence \(m\equiv2\varepsilon\pmod 8\).
+It reports that \(R_{24}(8,5)\) admits no distance magic labeling and asks
 which of the other graphs satisfying the condition admit a distance magic or
-self-reverse distance magic labeling. Problem 5.14 asks about the broader class
-of vertex-transitive Rose window graphs.
+self-reverse distance magic labeling. The repo proof rules out self-reverse
+labelings throughout the congruence family, including \(R_{24}(8,5)\).
+Ordinary existence for the other graphs remains open here. Problem 5.14
+asks about the broader class of vertex-transitive Rose window graphs.
 
 Section 5 defines the rim, hub, and the two sets of spokes. Section 2 gives the
 symmetric odd label interval for even graph order and defines self-reversibility
