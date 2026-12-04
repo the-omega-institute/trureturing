@@ -2,7 +2,7 @@ import D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanCorrectedBalance
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! The observed limit scale in the root convergence theorem. -/
+/-! Readouts for the corrected balance and its root convergence. -/
 
 set_option autoImplicit false
 
@@ -209,6 +209,241 @@ def balanceAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "value", "body", "fn", "fn", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def bandArena : Arena where
+  signature := balanceSignature
+  Law R := ∀ (U : ℝ → ℝ → ℝ → ℝ), HasUniformGapCorrectionBound U →
+    ∀ (k : ℕ) (p q : ℝ → ℝ), Tendsto q (𝓝[>] 0) (𝓝 0) →
+    (∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t) →
+    let l := fun t => gapScale k (p t) (q t)
+    let c := limitScale k
+    let band := Icc (c / 2) (3 * c / 2)
+    let f t := R.readout () () U k (p t) (q t) (l t)
+    (∀ᶠ t in 𝓝[>] (0 : ℝ), ContinuousOn (f t) band ∧ StrictMonoOn (f t) band) ∧
+    (∀ v ∈ band, Tendsto (fun t => f t v) (𝓝[>] 0)
+      (𝓝 (2 * v ^ (k + 2) - 4 * ((k : ℝ) + 1))))
+
+private theorem constantBandRejected : ¬ bandArena.Law constantBalance := by
+  intro h
+  let U : ℝ → ℝ → ℝ → ℝ := fun _ _ _ => 0
+  have hU : HasUniformGapCorrectionBound U := by
+    refine ⟨0, 0, le_rfl, le_rfl, ?_⟩
+    intros
+    simp [U]
+  obtain ⟨t, _, hmono⟩ := (h U hU 0 halfGap id linearGap_tendsto halfGap_ordered).1.exists
+  have hc := limitScale_pos 0
+  have hlt : limitScale 0 / 2 < 3 * limitScale 0 / 2 := by linarith
+  have hstrict := hmono ⟨le_rfl, hlt.le⟩ ⟨hlt.le, le_rfl⟩ hlt
+  exact (lt_irrefl (1 : ℝ)) hstrict
+
+def bandFamily : Registration bandArena (type_of% @corrected_gap_balance_on_band) where
+  actual := actualBalance
+  bridge := Iff.rfl
+  variation := ⟨@corrected_gap_balance_on_band, constantBalance, constantBandRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity bandArena.Law
+    actualBalance constantBalance constantBandRejected
+  dependence := balanceDependence
+
+def bandAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@corrected_gap_balance_on_band) (Realization balanceSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanCorrectedBalance.bandAudit
+  realizationName :=
+    `Reg.D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanCorrectedBalance.bandFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨bandArena⟩
+  objectArena := .source ⟨bandArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source bandArena ⟨bandFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize balanceSignature actualBalance.readout actualBalance.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanCorrectedBalance
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "value", "body", "fn", "fn", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def reciprocalGap : Realization balanceSignature :=
+  realize balanceSignature (fun _ _ _ _ _ q _ _ => q⁻¹) (fun e => nomatch e)
+
+private def actualRescaled : Realization balanceSignature :=
+  realize balanceSignature (fun _ _ U => rescaledGapCorrection U) (fun e => nomatch e)
+
+private def boundedRescaledArena : Arena where
+  signature := balanceSignature
+  Law R := ∀ (U : ℝ → ℝ → ℝ → ℝ), HasUniformGapCorrectionBound U → ∀ k : ℕ,
+    let c := limitScale k
+    let band := Icc (c / 2) (3 * c / 2)
+    ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧
+      ∀ {p q l : ℝ}, |p| ≤ 1 → |q| ≤ 1 → 0 ≤ l → l ≤ 1 → l * (3 * c / 2) ≤ 1 / 2 →
+      ∀ {x y : ℝ}, x ∈ band → y ∈ band →
+        |R.readout () () U k p q l x| ≤ A ∧
+        |rescaledGapCorrection U k p q l x - rescaledGapCorrection U k p q l y| ≤
+          B * |x - y|
+
+private def uniformRescaledArena : Arena where
+  signature := balanceSignature
+  Law R := ∀ (U : ℝ → ℝ → ℝ → ℝ), HasUniformGapCorrectionBound U →
+    ∀ (k : ℕ) (p q : ℝ → ℝ), Tendsto q (𝓝[>] 0) (𝓝 0) →
+    (∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t) →
+    let l := fun t => gapScale k (p t) (q t)
+    let c := limitScale k
+    let band := Icc (c / 2) (3 * c / 2)
+    let g t := R.readout () () U k (p t) (q t) (l t)
+    ∃ A B : ℝ, 0 ≤ A ∧ 0 ≤ B ∧ ∀ᶠ t in 𝓝[>] 0, ∀ x ∈ band, ∀ y ∈ band,
+      |g t x| ≤ A ∧ |g t x - g t y| ≤ B * |x - y|
+
+private theorem zeroCorrectionBound : HasUniformGapCorrectionBound (fun _ _ _ => 0) := by
+  refine ⟨0, 0, le_rfl, le_rfl, ?_⟩
+  intros
+  simp
+
+private theorem limitScale_mem_band (k : ℕ) :
+    limitScale k ∈ Icc (limitScale k / 2) (3 * limitScale k / 2) := by
+  have h := limitScale_pos k
+  exact ⟨by linarith, by linarith⟩
+
+private theorem reciprocalBoundRejected : ¬ boundedRescaledArena.Law reciprocalGap := by
+  intro h
+  obtain ⟨A, B, hA, _, hbound⟩ := h (fun _ _ _ => 0) zeroCorrectionBound 0
+  have hAp : 0 < A + 1 := by linarith
+  have hq : |(A + 1)⁻¹| ≤ 1 := by
+    rw [abs_of_pos (inv_pos.mpr hAp)]
+    exact inv_le_one_of_one_le₀ (by linarith)
+  have ha := (hbound (p := 0) (q := (A + 1)⁻¹) (l := 0)
+    (by norm_num) hq le_rfl (by norm_num) (by norm_num)
+    (limitScale_mem_band 0) (limitScale_mem_band 0)).1
+  change |((A + 1)⁻¹)⁻¹| ≤ A at ha
+  rw [inv_inv, abs_of_pos hAp] at ha
+  linarith
+
+private theorem reciprocalUniformRejected : ¬ uniformRescaledArena.Law reciprocalGap := by
+  intro h
+  obtain ⟨A, B, hA, _, hbound⟩ :=
+    h (fun _ _ _ => 0) zeroCorrectionBound 0 halfGap id linearGap_tendsto halfGap_ordered
+  have hAp : 0 < A + 1 := by linarith
+  have hsmall := linearGap_tendsto.eventually (Iio_mem_nhds (inv_pos.mpr hAp))
+  obtain ⟨t, ht, hlt, h⟩ := (halfGap_ordered.and (hsmall.and hbound)).exists
+  have htp : 0 < t := ht.1.trans ht.2
+  have ha := (h (limitScale 0) (limitScale_mem_band 0)
+    (limitScale 0) (limitScale_mem_band 0)).1
+  change |t⁻¹| ≤ A at ha
+  rw [abs_of_pos (inv_pos.mpr htp)] at ha
+  change t < (A + 1)⁻¹ at hlt
+  have hrec := (lt_inv_comm₀ htp hAp).mp hlt
+  linarith
+
+private theorem rescaledDependence : ObservationalDependence balanceSignature actualRescaled := by
+  intro i
+  have hi : i = () := Subsingleton.elim _ _
+  subst i
+  refine ⟨(), (fun _ _ _ => 0), (fun _ _ _ => 1), ?_⟩
+  intro he
+  have heval := congrFun (congrFun (congrFun (congrFun (congrFun he 0) 0) 0) 0) 1
+  norm_num [actualRescaled, realize, rescaledGapCorrection] at heval
+
+def boundedRescaledFamily : Registration boundedRescaledArena
+    (type_of% @bounded_rescaledGapCorrection) where
+  actual := actualRescaled
+  bridge := Iff.rfl
+  variation := ⟨@bounded_rescaledGapCorrection, reciprocalGap, reciprocalBoundRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity boundedRescaledArena.Law
+    actualRescaled reciprocalGap reciprocalBoundRejected
+  dependence := rescaledDependence
+
+def uniformRescaledFamily : Registration uniformRescaledArena
+    (type_of% @eventually_uniform_rescaledGapCorrection) where
+  actual := actualRescaled
+  bridge := Iff.rfl
+  variation := ⟨@eventually_uniform_rescaledGapCorrection, reciprocalGap, reciprocalUniformRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity uniformRescaledArena.Law
+    actualRescaled reciprocalGap reciprocalUniformRejected
+  dependence := rescaledDependence
+
+def boundedRescaledAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@bounded_rescaledGapCorrection) (Realization balanceSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanCorrectedBalance.boundedRescaledAudit
+  realizationName :=
+    `Reg.D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanCorrectedBalance.boundedRescaledFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨boundedRescaledArena⟩
+  objectArena := .source ⟨boundedRescaledArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source boundedRescaledArena ⟨boundedRescaledFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize balanceSignature actualRescaled.readout actualRescaled.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanCorrectedBalance
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg", "body", "arg", "body", "arg",
+        "arg", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "fn", "fn",
+        "fn", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def uniformRescaledAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@eventually_uniform_rescaledGapCorrection) (Realization balanceSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanCorrectedBalance.uniformRescaledAudit
+  realizationName :=
+    `Reg.D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanCorrectedBalance.uniformRescaledFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨uniformRescaledArena⟩
+  objectArena := .source ⟨uniformRescaledArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source uniformRescaledArena ⟨uniformRescaledFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize balanceSignature actualRescaled.readout actualRescaled.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanCorrectedBalance
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "value", "body", "fn", "fn", "fn", "fn"]
       stateBinder := 0
       functionOperand := false
