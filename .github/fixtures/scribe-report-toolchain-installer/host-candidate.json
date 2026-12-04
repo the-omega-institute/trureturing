@@ -1,0 +1,16 @@
+{
+  "files": [
+    "Meta/ReportProducers/report-shell-inputs.json"
+  ],
+  "first": "tools/scripts/workflow/install-lean-toolchain.sh",
+  "after": null,
+  "paths": [
+    "tools/scripts/workflow/install-lean-toolchain.sh"
+  ],
+  "label": "Lean toolchain installer",
+  "phase": "staged-install",
+  "archive": "9dbca25433de575534785e08248202bc5a4cfc7156d73999ab01dc393b26ba96",
+  "base": "44e01af2383f989a63a34509227069738bc51aed",
+  "predecessor": "c8e054ae57ebb38dc3c115b0fcb30fa305e257b7",
+  "head": "c529e81453d353ae848e5b4cd89f5885b2ba59ae"
+}

@@ -1,0 +1,6 @@
+{
+  "tools/scripts/workflow/install-lean-toolchain.sh": {
+    "mode": "100755",
+    "sha256": "9def7174faf6728164aa2372684f6842d5183d2f405583f9ff4325546095cf45"
+  }
+}
