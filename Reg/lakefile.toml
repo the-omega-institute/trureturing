@@ -25,4 +25,4 @@ subDir = "reg-interface"
 name = "Reg"
 srcDir = ".."
 roots = ["Reg"]
-globs = ["Reg.+"]
+globs = ["Reg.Support.SourceSelection"]
