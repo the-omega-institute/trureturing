@@ -1,4 +1,5 @@
 import D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections
+import D5.S3.Analytic.ShiftedXiPoisson.NymanDepthRemainderComparison
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
 import Reg.Support.SingleDependentReadout
@@ -19,6 +20,7 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
   (depthRemainder depthRemainderMass depthWeightedMass depthQuadraticDefect)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanCubicGapDefect (cubicGapMass)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanDepthRemainderComparison (depthRemainderMass_compare)
 open _root_.D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound (normalizedGamma_integral)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
@@ -84,6 +86,67 @@ private theorem recurrenceNegativeRejected : ¬ recurrenceArena.Law negativeRema
   change higherRemainderMass 0 1 0 1 (fun _ => 1) ≤ gapMoment 1 0 (fun _ => 1) * (-1) at hhi
   rw [unitGapMoment, one_mul] at hhi
   linarith only [hlo, hhi]
+
+private def adjacentArena : Arena where
+  signature := remainderSignature
+  Law R := ∀ (m k n : ℕ) {a : ℝ}, 0 < a → ∀ p : Fin (n + 1) → ℝ,
+    higherRemainderMass m k n a p =
+      gapMoment k n p * R.readout () () m (n + k + 1) a -
+        depthRemainder m (n + k + 1) a 0 * gapHalfIntegerMass k n p +
+        higherRemainderMass m (k + 1) n a p
+
+private theorem adjacentNegativeRejected : ¬ adjacentArena.Law negativeRemainderMass := by
+  intro h
+  have actual := higherRemainderMass_recurrence 0 0 0 (a := 1) one_pos (fun _ => 1)
+  have altered := h 0 0 0 (a := 1) one_pos (fun _ => 1)
+  change higherRemainderMass 0 0 0 1 (fun _ => 1) =
+    gapMoment 0 0 (fun _ => 1) * (-1) -
+      depthRemainder 0 1 1 0 * gapHalfIntegerMass 0 0 (fun _ => 1) +
+      higherRemainderMass 0 1 0 1 (fun _ => 1) at altered
+  rw [unitGapMoment, one_mul] at actual altered
+  have nonnegative := (depthRemainderMass_compare (a := 1) one_pos le_rfl 0 0).1
+  linarith only [actual, altered, nonnegative]
+
+def adjacentFamily : Registration adjacentArena (type_of% @higherRemainderMass_recurrence) where
+  actual := remainderMass
+  bridge := Iff.rfl
+  variation := ⟨@higherRemainderMass_recurrence, negativeRemainderMass, adjacentNegativeRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity adjacentArena.Law
+    remainderMass negativeRemainderMass adjacentNegativeRejected
+  dependence := quadraticBoundFamily.dependence
+
+def adjacentAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@higherRemainderMass_recurrence) (Realization remainderSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections.adjacentAudit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections.adjacentFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨adjacentArena⟩
+  objectArena := .source ⟨adjacentArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source adjacentArena ⟨adjacentFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize remainderSignature remainderMass.readout remainderMass.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body",
+        "arg", "fn", "arg", "fn", "arg", "arg", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
 
 def recurrenceFamily : Registration recurrenceArena (type_of% @higher_gap_recurrence) where
   actual := remainderMass
