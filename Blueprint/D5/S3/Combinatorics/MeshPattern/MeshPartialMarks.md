@@ -21,3 +21,4 @@ For arbitrary finite sets of marked positions in two permutation blocks, the occ
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/MeshPattern/MeshPartialMarks.blockSum_hull_and_order`
+- Dependency: [D5/S1/Words/Patterns/Separable/CutFactorization](../../../S1/Words/Patterns/Separable/CutFactorization.md)

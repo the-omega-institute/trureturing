@@ -51,3 +51,5 @@ For any finite marking-state space satisfying the degree, split transport, incre
 - Truth anchor: `D5/S3/Combinatorics/MeshPattern/SeparableHistogram.coefficient_eq_literal_of_transitions`
 - Truth anchor: `D5/S3/Combinatorics/MeshPattern/SeparableHistogram.signedHistogram_eq_card`
 - Truth anchor: `D5/S3/Combinatorics/MeshPattern/SeparableHistogram.stateCounts_eq_convolution`
+- Dependency: [D5/S1/Words/Patterns/Separable/ActualCardinality](../../../S1/Words/Patterns/Separable/ActualCardinality.md)
+- Dependency: [D5/S3/Combinatorics/MeshPattern/Class69InvolutionRefutation](Class69InvolutionRefutation.md)
