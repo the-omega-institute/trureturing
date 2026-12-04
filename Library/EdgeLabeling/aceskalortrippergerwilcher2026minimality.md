@@ -10,6 +10,7 @@ strata_touched:
   - D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest11
   - D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest12
   - D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24
+  - D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest25
 license: citation-only
 triage: anchor
 ---
@@ -78,3 +79,9 @@ The order-11 literature screen recorded on 4 December 2026 checked the
 preprint and related DDMOG papers, citation indexes and the authors' example
 data. It found no earlier exact connected minimum for order 11. Priority
 beyond the checked sources remains `ASSUMED-UNVERIFIED`.
+
+The order-25 settlement applies the same degree-sum bound to get
+$75 \le 2m$, then attains 38 arcs with a connected orientation and an explicit
+spanning tree. Theorem 1.14 and Table 2 give $MS(25)=38$ for DDMOGs with no
+isolated vertices. The authors' order-25 companion example has component
+orders 6, 6 and 13. [Issue #39965](https://github.com/the-omega-institute/trureturing/issues/39965) · [Pinned companion example](https://github.com/zachwilcher/DDMOG/blob/e087045a726b8e760dac7307a3e762d79c3ddc34/graphs/sparsest_ddmogs/order_25_ddmog_not_connected.txt)
