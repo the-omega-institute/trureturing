@@ -134,3 +134,16 @@ remain pending.
 [Earlier finite genus-four proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7404980029)
 
 [Independent GPT Pro review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7405498175)
+
+## Order-two Khovanov torsion for every Turaev-genus-one knot
+
+Every knot of Turaev genus one has a nonzero element of order exactly two
+in ordinary even, unreduced, integral Khovanov homology. Dasbach–Lowrance
+Theorem 3.5 supplies an A-adequate, B-adequate, or almost-alternating
+diagram for the knot. Cheng Theorem 1.8 covers the adequate alternatives
+and the all-genus result above covers the almost-alternating alternative.
+The classification applies to non-split links and includes composite
+knots. Together with adequacy of alternating knots this covers every
+nontrivial knot of Turaev genus at most one. Lean formalization is pending.
+
+[Proof and source references](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7407060436)

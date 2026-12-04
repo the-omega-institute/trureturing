@@ -638,3 +638,18 @@ eight-label double-cup detecting chain and both signed diagonal fillings.
 The cap-bearing and seven-serving branches remain open.
 
 [Complete proof and independent certificate replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7406203957)
+
+## Complete triangle carrier in an actual cap complement
+
+The complement of any actual six-label cap has all 28 edges, and every
+edge belongs to a complementary triangle. The dense carrier theorem
+first forces triangle-boundary rank at least 17. A complement with a
+missing or bare edge must then contain an eight-vertex torus and exactly
+two extra triangles on a path of three added edges. The exact period
+profiles force both exceptional cap diagonals into the original signed
+link of a terminal path edge. The link cycles through those diagonals
+give paths between the two remaining cap vertices, forcing a nonzero
+degree-one class to restrict to a coboundary on seven labels. This
+contradicts R7 and excludes both the missing-edge and bare-edge cases.
+
+[Proof, exact arithmetic and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407438909)
