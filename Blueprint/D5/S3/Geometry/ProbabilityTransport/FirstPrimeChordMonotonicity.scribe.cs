@@ -7,8 +7,8 @@ internal sealed class FirstPrimeChordMonotonicityDocument : IScribeDocumentDefin
     private const string Prefix = "D5/S3/Geometry/ProbabilityTransport/FirstPrimeChordMonotonicity.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The active first-prime chord descends with offset. The initial extreme-rate triangle also gives the upper boundary of the swept convex hull on the initial bracket.",
-        H("Chord height and upper support in the active first-prime window"),
+        "The active first-prime chord descends with offset. The initial triangle gives the swept upper boundary on the initial bracket. The fastest final ray gives the lower boundary on the entire projection.",
+        H("Chord height and swept hull boundaries in the active first-prime window"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("derivative-neg"),
@@ -80,7 +80,38 @@ internal sealed class FirstPrimeChordMonotonicityDocument : IScribeDocumentDefin
                         + "and the resulting half-plane contains its entire swept convex hull.")),
                     Paragraph(Text(
                         "The upper boundary result uses the two effective-time inequalities throughout "
-                        + "the window and the dormant zero. Lower separation and abscissas outside the "
-                        + "initial bracket have their own geometric conditions."))),
+                        + "the window and the dormant zero. The upper boundary outside the initial bracket "
+                        + "requires a separate estimate."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("swept-lower-boundary"),
+                DeclarationHandle.Create(Prefix + "lower_boundary"),
+                H("The fastest final ray attains the swept lower boundary"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "The rates lie between a and b and include b. Fix positive spacing d and a "
+                        + "closed time interval with 0<t₀≤t₁, log(2)<a*t₀ and b*(t₁+d)≤log(3). "
+                        + "Let F be the response at rate b and time t₁. Its first coordinate is positive. "
+                        + "The swept convex hull with the dormant zero projects to the interval "
+                        + "from 0 to the first coordinate of F. The ray through F bounds it below, "
+                        + "and the segment from zero to F attains that bound at every abscissa.")),
+                    Paragraph(Text(
+                        "For each active vertex write u=s*t-log(2) and v=s*(t+d)-log(2). "
+                        + "At a fixed rate, the antitonicity of sinh(u+s*d)/sinh(u) in positive u "
+                        + "allows comparison with t₁. At t₁ the rate derivative has numerator "
+                        + "d*cosh(v)*sinh(u)-t₁*sinh(s*d) and positive denominator sinh(u) squared. "
+                        + "The first-prime cap bounds cosh(v)*sinh(u) by 65/144, "
+                        + "which is less than log(2) and hence less than s*t. As sinh(s*d) "
+                        + "is at least s*d, the rate numerator is negative.")),
+                    Paragraph(Text(
+                        "The smallest active-vertex ratio is therefore attained at F. Each vertex also has "
+                        + "first coordinate at most the first coordinate of F. These linear "
+                        + "inequalities extend to the convex hull. Interpolating between zero and F "
+                        + "gives the attaining segment. The result allows a single active rate or "
+                        + "a singleton sweep interval t₀=t₁. Equality at the upper cap applies "
+                        + "to the normalized paired sinh formula. Activation crossings and "
+                        + "subsequent prime terms require separate control."))),
                 DescribeRole.Theorem))));
 }
