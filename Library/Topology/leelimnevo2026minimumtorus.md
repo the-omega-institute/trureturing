@@ -653,3 +653,19 @@ degree-one class to restrict to a coboundary on seven labels. This
 contradicts R7 and excludes both the missing-edge and bare-edge cases.
 
 [Proof, exact arithmetic and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407438909)
+
+## Exclusion of rank-seventeen cap complements
+
+The complete eight-label complement of an actual cap must have
+triangle-boundary rank 18. For rank 17, exact enumeration reduces the
+four-active-edge case to three possible maximal triangle carriers.
+The detecting three-space is a hyperplane in the four-dimensional
+first cohomology. For each possible annihilator line, cycles in one
+original signed link have compatible vertex potentials. After dividing
+their corrected areas by their periods along that line, compatible
+cycles have equal vectors in every remaining case. The signed filling
+forces the total period to vanish, contradicting the independent cap
+pairings. The same argument allows any actual subset of the maximal
+triangle carrier with the given boundary span.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407550703)
