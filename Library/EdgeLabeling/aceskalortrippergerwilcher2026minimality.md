@@ -12,6 +12,12 @@ license: citation-only
 triage: anchor
 ---
 
+## Verified locator
+
+DOI: 10.48550/arXiv.2611.10196
+
+Source: https://arxiv.org/abs/2611.10196v1
+
 ## Source locators
 
 The first version is dated 6 November 2026. Section 1.1 deals with finite
