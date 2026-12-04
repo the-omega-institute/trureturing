@@ -16,7 +16,25 @@ export DOTNET_EnableDiagnostics ?= 0
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
 WORKTREE_PROTOCOL_TARGETS := worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale
-$(filter-out emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+# A default public production request can finish in the standalone preflight.
+# Other repository spellings and option-like arguments retain the general CLI.
+lean_publish_with_tools := lean-cache-to-github-without-mathlib
+ifeq ($(LEAN_CACHE_PUBLISHER),bundle)
+else ifneq ($(filter -%,$(LEAN_CACHE_REPOSITORY) $(LEAN_CACHE_SOURCE_REF) $(LEAN_CACHE_SOURCE_COMMIT)),)
+else ifeq ($(origin LEAN_CACHE_MODE):$(LEAN_CACHE_MODE),undefined:)
+lean_public_production := 1
+else ifeq ($(LEAN_CACHE_MODE),production)
+lean_public_production := 1
+endif
+ifeq ($(lean_public_production),1)
+ifeq ($(origin STRATALINT_CACHE_REPO):$(STRATALINT_CACHE_REPO),undefined:)
+lean_publish_with_tools :=
+else ifeq ($(STRATALINT_CACHE_REPO),the-omega-institute/trureturing)
+lean_publish_with_tools :=
+endif
+endif
+
+$(filter-out $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -29,7 +47,7 @@ override TRURETURING_REG_CONFIG_DIR := $(CURDIR)/$(TRURETURING_REG_CONFIG_DIR)
 endif
 export TRURETURING_REG_CONFIG_DIR
 REG_INTERFACE_MISE = MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml MISE_CEILING_PATHS="$(TRURETURING_REG_CONFIG_DIR)/.." mise -C "$(TRURETURING_REG_CONFIG_DIR)"
-REG_TARGETS := test lean-cache-to-github-without-mathlib $(if $(filter bundle,$(LEAN_COMPILER_CACHE)),lean-cache-from-github-without-mathlib) lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit compiled-judge-test
+REG_TARGETS := test $(lean_publish_with_tools) $(if $(filter bundle,$(LEAN_COMPILER_CACHE)),lean-cache-from-github-without-mathlib) lean lean-report-scoped lean-report-prepare lean-cache-prepare deposit deposit-uncovered frozen-refresh gate ci-unit compiled-judge-test
 $(REG_TARGETS): | install-reg-interface
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_INTERFACE_INVENTORY ?= $(shell $(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_REG_MANIFEST ?= $(shell $(REG_INTERFACE_MISE) which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
@@ -111,12 +129,17 @@ lean-cache-from-github-without-mathlib: export LEAN_CACHE_TARGETS ?=
 lean-cache-from-github-without-mathlib: export LEAN_CACHE_LOCAL_ASSETS ?=
 
 lean-cache-to-github-without-mathlib: $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),,require-full-build)
+ifeq ($(lean_publish_with_tools),)
+	@MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/public-cache-preflight exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" trureturing-compiler-publication public-production-preflight "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
+else
 	@if [[ "$$LEAN_CACHE_MODE" == verification && "$$LEAN_CACHE_PUBLISH_ONLY" == 1 && "$$LEAN_CACHE_INDEXED" == 1 && "$$LEAN_CACHE_PUBLISHER" != bundle ]]; then \
 	  MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
 	    exec mise -C Meta/verification-indexed-writer exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" \
 	      trureturing-compiler-publication publish-verified-indexed "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"; \
 	fi; \
 	exec /bin/bash tools/scripts/worktree/lean-cache-publish.sh publish --repository "$$LEAN_CACHE_REPOSITORY" --mode "$$LEAN_CACHE_MODE" --source-ref "$$LEAN_CACHE_SOURCE_REF" --source-commit "$$LEAN_CACHE_SOURCE_COMMIT" $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),--no-build) $(if $(filter 1,$(LEAN_CACHE_INDEXED)),--indexed)
+
+endif
 
 ifeq ($(LEAN_COMPILER_CACHE),bundle)
 lean-cache-from-github-without-mathlib: | install-tools
@@ -204,11 +227,10 @@ scribe-release-publish: export TARGET ?=
 scribe-release-verify-publish: export VERIFY_BRANCH ?=
 scribe-release-fetch: export DIGEST ?=
 
-deposit:
-	@/bin/bash tools/scripts/workflow/playbook-workflows.sh deposit "$(BASE)" "$(GID)"
-
-deposit-uncovered:
-	@/bin/bash tools/scripts/workflow/playbook-workflows.sh deposit-uncovered "$(BASE)" "$(GID)"
+deposit deposit-uncovered: export DEPOSIT_BASE := $(value BASE)
+deposit deposit-uncovered: export DEPOSIT_GID := $(value GID)
+deposit deposit-uncovered:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 
 frozen-refresh:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- /usr/bin/env -C "$(CURDIR)" trureturing-frozen-refresh
@@ -345,4 +367,8 @@ ci-unit:
 ci-unit: export CI_UNIT := $(value UNIT)
 
 compiled-judge-test:
+ifneq ($(wildcard .config/mise/conf.d/compiled-judge.toml),)
+	@mise exec http:trureturing-compiled-judge -- trureturing-compiled-judge --host-root "$(CURDIR)"
+else
 	@$(show_tool_make) $(MAKE) -C tools compiled-judge-test
+endif

@@ -27,9 +27,11 @@ def reading (x : ℍ[ℝ] × Axis) : ℝ :=
   let y := x.1*(⟨0,v 0,v 1,v 2⟩ : ℍ[ℝ])*star x.1
   projection y v / (Quaternion.normSq x.1 * squared v)
 
-private def quadratic (p : ℍ[ℝ]) (v : Axis) := p.re^2*squared v+projection p v^2
+/-- The scalar and axial contributions to the coaxial quadratic readout. -/
+def quadratic (p : ℍ[ℝ]) (v : Axis) := p.re^2*squared v+projection p v^2
 
-private theorem expansion (p : ℍ[ℝ]) (v : Axis) :
+/-- Expand a normalized coaxial reading in its quadratic numerator and line energy. -/
+theorem expansion (p : ℍ[ℝ]) (v : Axis) :
     reading (p,v)=(2*quadratic p v-Quaternion.normSq p*squared v)/(Quaternion.normSq p*squared v) := by
   unfold reading quadratic projection squared
   simp [Quaternion.normSq_def']

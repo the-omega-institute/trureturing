@@ -22,7 +22,8 @@ nonzero eigenvalue there. On that sector the inverse gains a factor 1/εₖ.
 [Baumann et al., §V.2](https://arxiv.org/html/2612.03989v1#S5.SS2)
 
 The adjoint sector k=1 satisfies ε₁(M,σ)>1/[20(M²−1)] for every M ≥ 2
-and every real σ.
+and every real σ. The second sector is also strictly positive for every
+mode count and strength.
 Every sector in three modes has a strictly positive multiplier at every real
 noise strength. For M=4, exact certificates cover ranks through 10, and
 for M=5 they cover ranks through 5. At each fixed M≥4, possible failures
@@ -1298,6 +1299,692 @@ The finite weight sum extends `E_k` to an entire function of `c`, since each coe
 After division by `D_K`, the Gaussian exponents tend to $e^{-u}$ and $e^u$ with their stated prefactors, uniformly on every fixed complex `u`-disc. By Cauchy's integral formula all derivatives converge locally uniformly. The limiting second derivative $A e^{-u}+B e^u$ is positive on every bounded real interval. Choose one such interval containing `u_*` in its interior. Every global minimizer is in the interval for large `k`, and strict convexity there proves uniqueness. Evaluation at the minimizing `u` gives the curvature and translation by that `u` gives the normalized profile $\cosh(v)$. At the positive signed minimizer, changing strength by $w/K^{3/2}$ changes `c` by $(2\sqrt{c_k}\,w+O(K^{-1}))/K$, yielding the stated strength profile.
 
 For three modes, consider the inverse amplification over strengths and ideally visible ranks $0\le k\le N$. If rank `N` is visible, it eventually attains the overall maximum. Indeed the successive minimum multipliers have ratio tending to $e^{-\pi}<1$, and the finitely many lower-rank minima are strictly positive by the three-mode theorem and their positive limits at large strength. For other fixed mode counts the same conclusion applies among ranks above the all-strength positivity cutoff.
+
+## Strict positivity in the second sector for every number of modes
+
+The variance-one GUE eigenvalue density is
+``` math
+Z_M^{-1}\exp\left(-\frac12\sum_{j=1}^M\lambda_j^2\right)
+ \Delta(\lambda)^2.
+```
+Put $`x=\sigma^2`$, $`y=Mx`$, $`T=\sum_j e^{i\sqrt{x}\lambda_j}`$, $`S=\sum_j e^{2i\sqrt{x}\lambda_j}`$ and $`h_2=(T^2+S)/2`$. The character identity in Proposition 6 is
+``` math
+N_2(M,x):=d_2(M)\epsilon_2(M,\sigma)
+ =\mathbb E|h_2|^2-\mathbb E|T|^2,
+ \qquad d_2(M)=\frac{M^2(M-1)(M+3)}4.                 \tag{1}
+```
+
+For every integer $`M\ge6`$ and every real $`\sigma`$,
+``` math
+N_2(M,\sigma^2)\ge\frac1{100000},\qquad
+ \epsilon_2(M,\sigma)\ge
+ \frac1{25000 M^2(M-1)(M+3)}>0.                    \tag{2}
+```
+More specifically, $`N_2\ge1/1000`$ for $`M\ge256`$ at every strength, and $`N_2\ge2149/20000`$ for $`M\ge6`$ and $`M\sigma^2\ge25`$. Together with the supplied $`M=2,3,4,5`$ results, this proves strict second-sector positivity for every integer $`M\ge2`$ and real $`\sigma`$. The finite part of (2) uses the exact rational certificates specified below.
+
+For two modes the result follows from Proposition 6. The three-mode theorem and the earlier finite certificates cover the remaining mode counts below six.
+
+### An exact projection-DPP identity
+
+Let $`P`$ be a finite-rank orthogonal projection of rank $`M`$ defining a projection determinantal point process. Let $`U`$ be multiplication by a function of modulus one and $`Q=I-P`$. On $`P\mathcal H`$ set
+``` math
+A=PUP,\quad B=PU^2P,\quad a=\operatorname{Tr}A,\quad b=\operatorname{Tr}B,
+ \quad R=B-A^2=PUQUP,\quad V=P-AA^*.
+```
+Write
+``` math
+C=\operatorname{Tr}V=\operatorname{Var}(L_U),\qquad t=\operatorname{Tr}V^2,\qquad
+ r=\|R\|_\mathrm{HS}^2,\qquad g=\operatorname{Tr}(AR^*),
+ \quad m=\frac{a^2+b+\operatorname{Tr}R}{2}=\mathbb Eh_2.
+```
+Here $`T=L_U`$, $`S=L_{U^2}`$, and $`h_2=(T^2+S)/2`$, for the actual DPP. All traces are finite-rank or trace-class traces.
+
+For every such projection DPP,
+``` math
+\boxed{\quad
+ \mathbb E|h_2|^2-\mathbb E|T|^2
+ =|m|^2+(C-1)|a|^2-2\operatorname{Re}(ag)+\frac{C^2}{2}-r-\frac t2.
+ \quad}                                                        \tag{3}
+```
+Moreover
+``` math
+0\le t\le C,\qquad r\le t,\qquad |g|^2\le C(C-t).             \tag{4}
+```
+Consequently
+``` math
+\boxed{\quad
+ \mathbb E|h_2|^2-\mathbb E|T|^2
+ \ge |m|^2+(C-3)\left(\frac{|a|^2}{3}+\frac C2\right).
+ \quad}                                                        \tag{5}
+```
+In particular $`C>3`$ suffices for strict positivity.
+
+*Proof.* The finite-dimensional determinant identity $`\mathbb E\prod_j(1+f(\lambda_j))=\det(I+PfP)`$ and the power series for $`\log\det`$ give the mixed cumulants. For clarity, put $`f=\operatorname{Tr}(AA^*)`$, $`q=\operatorname{Tr}(A^2(A^*)^2)`$, $`h=\operatorname{Tr}((AA^*)^2)`$, and $`u=\operatorname{Tr}(A^2B^*)`$. Direct expansion gives
+``` math
+\begin{align*}
+ \kappa(T,T)&=b-\operatorname{Tr}A^2=\operatorname{Tr}R,\\
+ \kappa(T,\overline T,\overline T)+\kappa(T,\overline S)
+ &=-2\operatorname{Tr}(AR^*)=-2g,\\
+ \kappa(T,T,\overline S)&=M-\operatorname{Tr}(BB^*)-2f+2u,\\
+ \kappa(T,T,\overline T,\overline T)
+ &=-M+4f-\operatorname{Tr}(BB^*)+4\operatorname{Re}u-4q-2h,\\
+ \operatorname{Var}(S)&=M-\operatorname{Tr}(BB^*).
+\end{align*}
+```
+In particular the last three expressions satisfy the exact cancellation
+``` math
+\kappa(T,T,\overline T,\overline T)+\operatorname{Var}(S)
+       +2\operatorname{Re}\kappa(T,T,\overline S)
+ =2M-4\|B-A^2\|_\mathrm{HS}^2-2h.                          \tag{6}
+```
+If $`Z=T-a`$ and $`Y=Z^2-\mathbb EZ^2+S-b`$, then $`h_2-m=aZ+Y/2`$. The centered moment–cumulant identities yield
+``` math
+\mathbb E|Y|^2=2C^2+2M-4r-2h,
+ \qquad \mathbb E(Z\overline Y)=-2g.
+```
+Subtract $`\mathbb E|T|^2=|a|^2+C`$ and use $`h=M-2C+t`$ to obtain (3).
+
+For (4), put $`K=PUQ`$ and $`L=QUP`$. Unitarity gives $`KK^*=P-AA^*=V`$ and $`L^*L=P-A^*A`$. Since $`AA^*`$ and $`A^*A`$ have the same eigenvalues on $`P\mathcal H`$, both positive contractions have squared trace $`t`$ and trace $`C`$. Thus
+``` math
+r=\operatorname{Tr}(K^*KLL^*)
+ \le\|K^*K\|_\mathrm{HS}\|LL^*\|_\mathrm{HS}=t.
+```
+Cyclicity and Hilbert–Schmidt Cauchy–Schwarz also give
+``` math
+|g|=|\operatorname{Tr}(K^*AL^*)|
+ \le\|K^*A\|_\mathrm{HS}\|L^*\|_\mathrm{HS}
+ =\sqrt{(C-t)C}.
+```
+Finally, Young’s inequality in the form
+``` math
+2|a|\sqrt{C(C-t)}
+ \le\frac{2C}{3}|a|^2+\frac32(C-t)
+```
+combined with (3) and $`r\le t`$ proves (5). ◻
+
+The non-strict endpoint in (5) cannot be changed to strict positivity for an arbitrary projection DPP. Take three independent choices between $`\{v_j,-v_j\}`$, each with probability $`1/2`$, where $`v_j=e^{\pi i j/3}`$ for $`j=0,1,2`$. This is the rank-three projection DPP whose kernel on each pair is the two-by-two matrix with all entries $`1/2`$. Then $`a=0`$, $`C=3`$, $`S=\sum_jv_j^2=0`$, $`\mathbb E|T|^4=12`$, and $`\mathbb E|h_2|^2-\mathbb E|T|^2=12/4-3=0`$. The low-variance estimates below use the Gaussian-Hermite structure.
+
+### Hermite means, variance and the dimension-uniform tail
+
+For GUE, $`P=P_M`$ is the projection onto the first $`M`$ normalized probabilists’ Hermite polynomials in $`L^2`$ of the standard Gaussian, and $`U`$ multiplies by $`e^{i\sqrt{x}\lambda}`$. Define
+``` math
+p_M(y)=\frac1M e^{-y/(2M)}L_{M-1}^{(1)}(y/M),
+ \quad p(y)=\frac{J_1(2\sqrt y)}{\sqrt y},\quad p(0)=1.
+```
+The exact finite-GUE form-factor formulas, equivalently direct Hermite integration, give
+``` math
+\begin{align}
+ a&=Mp_M(y),& b&=Mp_M(4y),                         \tag{7}\\
+ C_M'(x)&=e^{-x}\sum_{j=0}^{M-1}L_j(x)^2\ge0,      \tag{8}\\
+ C_M(y/M)&=y-\int_0^y(y-v)p_M(v)^2\,dv.            \tag{9}
+\end{align}
+```
+The relation to the spectral form factor uses the scaling $x=t^2/M$. [Okuyama, Eqs. (9), (20)](https://arxiv.org/abs/1811.09988) Equation (9) also follows by differentiating $`d_M(y)=e^{-y/M}\sum_{j<M}L_j(y/M)^2/M`$: $`d_M(0)=1`$ and $`d_M'=-p_M^2`$.
+
+The regular solution of the Laguerre equation satisfies
+``` math
+yp_M''+2p_M'+(1-ay)p_M=0,\quad a=\frac1{4M^2},
+ \qquad p_M(0)=1,\ p_M'(0)=-\frac12.
+```
+For its Taylor coefficients $`p_M(y)=\sum_{n\ge0}c_n(a)y^n`$,
+``` math
+c_0=1,\quad c_1=-\frac12,\qquad
+ c_n=\frac{-c_{n-1}+a c_{n-2}}{n(n+1)}.             \tag{10}
+```
+This recurrence supplies an especially short exact uniform tail certificate. Let $`R=25`$, $`a_0=1/144`$, $`N=64`$, and $`v=a/a_0\in[0,1]`$. Set $`P_N(y,a)=\sum_{n=0}^N c_n(a)y^n`$ and
+``` math
+H(v)=25-\int_0^{25}(25-y)P_N(y,a_0v)^2\,dy.
+```
+This is an explicit degree-64 rational polynomial. Define positive majorants
+``` math
+u_0=1,\quad u_1=25/2,\qquad
+ u_n=\frac{25u_{n-1}+a_0 25^2u_{n-2}}{n(n+1)}.
+```
+They bound $`|c_n(a)y^n|`$ on $`a\in[0,a_0]`$, $`y\in[0,25]`$. Put $`\rho=1/2`$, $`K=\max(u_N,\rho u_{N-1})`$, $`E=K\rho/(1-\rho)`$, and $`B=\sum_{n=0}^N u_n`$. The rational inequality
+``` math
+\frac{25/\rho+a_0 25^2/\rho^2}{(N+1)(N+2)}<1
+```
+proves by induction that the entire omitted Taylor tail has absolute value at most $`E`$. Hence the error in (9) from using $`H`$ is at most
+``` math
+E_C=\frac{25^2}{2}(2B+E)E.                         \tag{11}
+```
+If $`H(v)=\sum_{j=0}^{64}h_jv^j`$, its degree-64 Bernstein coefficients are
+``` math
+\beta_i=\sum_{j=0}^i h_j\frac{\binom ij}{\binom{64}j}.
+```
+The executable exact rational certificate `tail_certificate.py` verifies
+``` math
+\min_i\beta_i-E_C>\frac{307}{100}>3.              \tag{12}
+```
+Its output stores every Bernstein coefficient and both error bounds. Thus (12) proves $`C_M(25/M)>307/100`$ for every integer $`M\ge6`$. By (8) and (5),
+``` math
+M\ge6,\quad y\ge25\quad\Longrightarrow\quad
+ N_2(M,y/M)\ge\frac{307\cdot7}{20000}
+ =\frac{2149}{20000}.                              \tag{13}
+```
+
+### An independent uniform proof for all dimensions at least 256
+
+The following bounds hold for every $`M\ge1`$ and $`y\ge0`$:
+``` math
+\begin{align}
+ |p_M(y)-p(y)|&\le\frac{y^{3/2}}{6M^2},             \tag{14}\\
+ |C_M(y/M)-C_\infty(y)|&\le
+ E_M(y):=\frac{y^3}{18M^2}+\frac{y^5}{720M^4},       \tag{15}\\
+ C_\infty(y)&=2yJ_0(2\sqrt y)^2+2y^2p(y)^2
+                 -yJ_0(2\sqrt y)p(y).              \tag{16}
+\end{align}
+```
+Here $`C_\infty'=J_0(2\sqrt y)^2+J_1(2\sqrt y)^2\in[0,1]`$. To prove (14), put $`q_M(t)=p_M(t^2/4)`$ and $`q(t)=2J_1(t)/t`$. Their difference $`e`$ satisfies
+``` math
+e''+3e'/t+e=\frac{t^2}{16M^2}q_M(t),\qquad e(0)=e'(0)=0.
+```
+The characteristic-function bound $`|q_M|\le1`$ and the energy $`e'^2+e^2`$ give $`|e(t)|\le t^3/(48M^2)`$. For (15), $`|p(y)|\le y^{-1/2}`$ and (14) give the integrable bound $`|p_M^2-p^2|\le y/(3M^2)+y^3/(36M^4)`$ in (9). Equation (16) follows from the Bessel recurrence and the same integral.
+
+Fix $`M_0=256`$ and $`R=25`$. The certificate `improved_certificate.py 256` covers $`[0,25]`$ by 70 exact rational intervals. On an interval $`[l,u]`$ of center $`c`$ and radius $`h`$, it encloses $`p(c)`$, $`p(4c)`$ and $`C_\infty(c)`$ by alternating Bessel series and extends these enclosures using
+``` math
+|p'|\le\min(1/2,1/l),\quad
+ |(p(4y))'|\le\min(2,1/l),\quad |C_\infty'|\le1,   \tag{17}
+```
+with $`1/2`$ and 2 used when $`l=0`$. The Bessel series are $`\sum(-y)^n/[n!(n+\alpha)!]`$, $`\alpha=0,1`$. Adjacent partial sums enclose the limit once the terms decrease. The $`1/l`$ bounds use $`p'(y)=-J_2(2\sqrt y)/y`$ and $`|J_2|\le1`$. The other derivative bounds follow from the variance-one semicircle characteristic function and $`|\sin z|\le|z|`$. All rational square-root bounds are checked by squaring. All dyadic rounding is outwards.
+
+Let $`[c_-,c_+]`$ be the resulting uniform enclosure of $`C_M(y/M)`$ for every $`M\ge M_0`$, using (15) at $`u`$ and $`M_0`$. Let $`A`$ be the nonnegative lower bound for $`|p_M(y)|`$ from (14), and let $`q_-`$ and $`Q`$ be lower and absolute upper bounds for $`p_M(4y)`$. Put $`w=M_0^2A^2`$, $`b_0=M_0q_-`$, and $`\lambda=M/M_0\ge1`$. Then $`|a|^2\ge\lambda^2w`$ and $`b\ge\lambda b_0`$. Reflection symmetry makes $`a,b,\operatorname{Tr}R`$ real, and $`|\operatorname{Tr}R|=|\mathbb E(T-a)^2|\le C_M`$. Every accepted interval satisfies one of the following tests.
+
+1.  $`c_-\ge3`$ and $`c_-(c_--3)/2\ge1/1000`$. Equation (5) immediately gives the asserted lower bound.
+
+2.  $`w\ge4(M_0Q+c_++1)`$, $`w\ge4`$, and $`9w^2/64-w-c_+\ge1/1000`$. Jensen’s inequality gives $`N_2\ge(|a|^2+b+\operatorname{Tr}R)^2/4-|a|^2-C_M`$. The test implies the argument of the square is at least $`3|a|^2/4`$. The resulting lower bound is increasing for $`|a|^2\ge w\ge4`$. The first inequality remains valid at every $`\lambda\ge1`$.
+
+3.  Put $`\alpha=\min(0,(c_--3)/3)`$ and $`\beta=\min_{z\in[c_-,c_+]}z(z-3)/2`$. Let $`h_0=w+b_0-c_+`$. Check
+    ``` math
+    h_0\ge\begin{cases}-2\alpha,&b_0\ge0,\\-4\alpha,&b_0<0,\end{cases}
+     \qquad h_0^2/4+\alpha w+\beta\ge1/1000.             \tag{18}
+    ```
+    By (5) the lower bound is $`(r+b-c_+)^2/4+\alpha r+\beta`$, where $`r=|a|^2`$, provided its squared argument is nonnegative. It increases in $`r`$ and $`b`$ on the tested range. At the lower endpoints it is $`F(\lambda)=h(\lambda)^2/4+\alpha\lambda^2w+\beta`$, $`h(\lambda)=\lambda^2w+\lambda b_0-c_+`$. Since $`w+b_0=h_0+c_+\ge0`$, $`h`$ increases. For $`b_0\ge0`$, $`F'=\lambda w(h+2\alpha)+hb_0/2\ge0`$. For $`b_0<0`$, write $`F'=\lambda w(h/2+2\alpha)+(h/2)(\lambda w+b_0)\ge0`$. These are exactly the two alternatives in (18).
+
+All endpoints and adjacencies are verified exactly. Equations (13)–(18) prove the $`M\ge256`$ bound.
+
+### Exact Hermite-block certificate for the remaining finite dimensions
+
+It remains to prove the claim for $`6\le M\le255`$, $`0\le y\le25`$. The variable used by `finite_certificate.py` is $`z=\sqrt y\in[0,5]`$, so $`U(z)=\exp(i zX/\sqrt M)`$, where $`X`$ is multiplication by the standard Gaussian coordinate in the orthonormal Hermite basis. In this section the symbol $`t`$ continues to mean $`\operatorname{Tr}V^2`$ as in (3), and is not the variable $`z`$.
+
+For $`n\ge0`$, $`d\ge0`$, the exact entry is $`U_{n+d,n}=i^d F_{n,d}`$, where
+``` math
+F_{n,d}=e^{-y/(2M)}z^d
+ \sqrt{\prod_{j=1}^d\frac{n+j}{M}}
+ \sum_{r=0}^n\frac{(-y)^r}{r!(r+d)!}
+             \prod_{j=0}^{r-1}\frac{n-j}{M}.        \tag{19}
+```
+Hermite parity makes $`a,b,D,g`$ real. The retained matrices have the same parity pattern, so their displayed traces are real as well. The matrix is symmetric. Formula (19) follows directly by integrating the Hermite generating functions against $`e^{i zX/\sqrt M}`$; it is also the associated Laguerre displacement formula.
+
+At a rational center $`z_0`$, let $`L=QUP`$. Retain the 16 outside indices $`M,\ldots,M+15`$ and the $`b=\min(16,M)`$ inside indices $`M-1,\ldots,M-b`$. Call this finite submatrix $`L_0`$. Retain the same inside-by-inside block $`A_0`$ of $`A`$. The exact scalar enclosures of (19) are rounded to dyadics of denominator $`2^{100}`$, giving matrices $`\widetilde L,\widetilde A`$ and entrywise error bounds. Let their Frobenius error bounds be $`\delta_L`$ and $`\delta_A`$. Then 16 times the maximal entry error suffices for $`L_0`$, and $`b`$ times the maximal entry error suffices for $`A_0`$.
+
+The means $`a,b`$ use the exact finite Laguerre series in (7). The scalar variance uses the degree-64 $`p_M`$ truncation (10) in (9) and the uniform error (11). Hence there is no numerical quadrature or spectral sampling. If $`C_+`$ is its rational upper bound and $`\ell_-`$ a rational lower bound for $`\|L_0\|_\mathrm{HS}^2`$, put
+``` math
+e=\max(0,C_+-\ell_-),\qquad
+ d_L=\sqrt e+\delta_L,\qquad e_R=(2+\delta_L)d_L.
+```
+The entire omitted block has squared Hilbert–Schmidt norm at most $`e`$, since $`C=\|QUP\|_\mathrm{HS}^2`$. Embedding the finite matrices by zero therefore gives
+``` math
+\|L-\widetilde L\|_\mathrm{HS}\le d_L,
+ \qquad \|L^TL-\widetilde L^T\widetilde L\|_\mathrm{HS}\le e_R,
+ \qquad \|L^*L-\widetilde L^*\widetilde L\|_\mathrm{HS}\le e_R.       \tag{20}
+```
+Indeed $`\|L\|\le1`$ and $`\|\widetilde L\|\le1+\delta_L`$. Symmetry of the full Hermite matrix gives $`R=L^TL`$, while $`L^*L=P-A^*A`$ has squared trace $`t`$.
+
+Compute exactly with the dyadic matrices
+``` math
+\widetilde R=\widetilde L^T\widetilde L,\quad
+ \widetilde W=\widetilde L^*\widetilde L,\quad
+ \widetilde g=\operatorname{Tr}(\widetilde A\widetilde R^*),\quad
+ \widetilde D=\operatorname{Tr}\widetilde R.
+```
+At the center, valid bounds are
+``` math
+\begin{align*}
+ r&\le(\|\widetilde R\|_\mathrm{HS}+e_R)^2=:r_0^+,\\
+ t&\le(\|\widetilde W\|_\mathrm{HS}+e_R)^2=:t_0^+,\\
+ |g|&\le|\widetilde g|+\sqrt M e_R
+                   +\delta_A\|\widetilde R\|_\mathrm{HS}=:g_0^+,\\
+ D:=\operatorname{Tr}R&\in[\widetilde D-\sqrt M e_R,
+               \widetilde D+\sqrt M e_R]=:[D_0^-,D_0^+].
+\end{align*}
+```
+The omitted part of $`A`$ is harmless in the third bound: $`\widetilde R`$ is supported on the retained block, and $`|\operatorname{Tr}(A(R-\widetilde R)^*)|\le\|A\|_\mathrm{HS}e_R\le\sqrt M e_R`$. Every square root in these upper bounds is rounded upwards by integer square root and checked by squaring.
+
+Here are all interval-extension bounds. In the Hermite basis $`\operatorname{Tr}(P_M X^2P_M)=\sum_{j<M}(2j+1)=M^2`$, whence
+``` math
+\|U'(z)P_M\|_\mathrm{HS}=\sqrt M,
+ \quad |a'(z)|\le M,\quad |b'(z)|\le2M,
+ \quad 0\le C'(z)\le2z.                            \tag{21}
+```
+The mean bounds in (21) also follow from the normalized mean eigenvalue measure’s second moment one. Unitarity and symmetry then imply
+``` math
+\|R'(z)\|_\mathrm{HS}\le2\sqrt M,\qquad
+ \|(L^*L)'(z)\|_\mathrm{HS}\le2\sqrt M,\qquad |D'(z)|\le2M,
+```
+``` math
+|g(z)-g(z_0)|\le(\sqrt{M C_+}+2M)|z-z_0|,         \tag{22}
+```
+where $`C_+`$ is an upper bound throughout the interval. For (22), split $`\operatorname{Tr}(A(z)R(z)^*)-\operatorname{Tr}(A(z_0)R(z_0)^*)`$ into the two differences, and use $`\|R(z)\|_\mathrm{HS}\le\sqrt{C_+}`$ and $`\|A(z_0)\|_\mathrm{HS}\le\sqrt M`$.
+
+On an interval $`[l,u]`$ of center $`z_0`$ and radius $`h`$, extend the scalar center enclosures by (21). Let $`[a_-,a_+]`$, $`[b_-,b_+]`$, $`[c_-,c_+]`$ be the resulting enclosures. From (20)–(22), take
+``` math
+\begin{align*}
+ r^+&=(\sqrt{r_0^+}+2\sqrt M h)^2,
+ &t^+&=(\sqrt{t_0^+}+2\sqrt M h)^2,\\
+ g^+&=g_0^++(\sqrt{Mc_+}+2M)h,
+ &[D_-,D_+]&=[D_0^--2Mh,D_0^++2Mh].
+\end{align*}
+```
+Put $`a_{\min}=\operatorname{dist}(0,[a_-,a_+])`$, $`a_{\max}=\max(|a_-|,|a_+|)`$, $`r_-=a_{\min}^2`$, $`r_+=a_{\max}^2`$, and
+``` math
+I=[r_-+b_-+D_-,\ r_++b_++D_+].
+```
+The following entirely rational number is a valid lower bound in (3):
+``` math
+\frac{\operatorname{dist}(0,I)^2}{4}
+ +(c_--1)\begin{cases}r_-,&c_-\ge1,\\r_+,&c_-<1,\end{cases}
+ -2a_{\max}g^++\frac{c_-^2}{2}-r^+-\frac{t^+}{2}.  \tag{23}
+```
+The program accepts a Hermite-block interval only when (23) is at least $`1/100000`$. It can also accept by the three scalar tests following (17), now for the one fixed dimension, without any $`\lambda`$ extension. For the fixed-dimension combined test it is enough that $`h_0=r_-+b_--c_+\ge-2\alpha`$ and $`h_0^2/4+\alpha r_-+\beta\ge1/100000`$.
+
+All scalar series have explicit absolute tails. For the means, stop after $`r=96`$ or at the exact finite endpoint. After that the absolute term ratio is at most $`y/[(r+1)(r+2)]`$ with $`y\le100`$. For (19), stop after $`r=48`$ or at the finite endpoint. Subsequent ratios are at most $`25/[(r+1)(r+d+1)]`$. The first omitted term times the appropriate geometric factor bounds the remainder. The exponential enclosure uses the positive degree-120 Taylor series for $`e^s`$ and a geometric tail, then reciprocates. Here $`0\le s\le100/12<122`$, as checked by the program. These are absolute bounds and remain valid when terms have not alternated monotonically earlier in the series.
+
+After generating the Bernstein certificate with `tail_certificate.py`, run `python3.12 -B finite_certificate.py 6 255`. For each of the 250 integer dimensions the resulting JSON file lists accepted rational intervals and their test types. Every accepted interval meets the common lower bound of $1/100000$. The program verifies sorted adjacency and exact endpoints 0 and 5, so it certifies every real point of the compact interval, including its endpoints. Together with (13) and the $`M\ge256`$ proof, these certificates prove the second-sector bound.
+
+### Reproducing the second-sector checks
+
+Save the following three scripts in one directory and run them using Python 3.12 with `python-flint` 0.8.0. The first command generates the variance certificate consumed by the last. The compact checks cover 70 intervals uniformly for M≥256 and 42,116 intervals for 6≤M≤255.
+
+```sh
+python3.12 -B tail_certificate.py
+python3.12 -B improved_certificate.py 256
+python3.12 -B finite_certificate.py 6 255
+```
+
+#### `tail_certificate.py`
+
+```python
+"""Rational proof C_M(25/M)>3 for every M>=6.
+The ODE parameter is a=1/(4 M^2); Bernstein certificate on 0<=144a<=1.
+"""
+from fractions import Fraction as Q
+from math import comb
+from pathlib import Path
+from flint import fmpq, fmpq_poly
+import json
+
+N=64
+R=25
+A0=Q(1,144)
+
+def fq(q):return fmpq(q.numerator,q.denominator)
+def qf(q):return Q(int(q.numerator),int(q.denominator))
+
+def main():
+    # Coefficients p_n(v), v=144a, of p(y,a)=sum p_n(v)y^n.
+    a=fmpq_poly([0,fmpq(1,144)])
+    pp=[fmpq_poly([1]),fmpq_poly([fmpq(-1,2)])]
+    major=[Q(1),Q(R,2)]
+    for n in range(2,N+1):
+        pp.append((-pp[-1]+a*pp[-2])/fmpq(n*(n+1)))
+        major.append((R*major[-1]+A0*R*R*major[-2])/(n*(n+1)))
+    # For all n>N, successive weighted majorants decay geometrically by 1/2.
+    rho=Q(1,2)
+    assert (R/rho+A0*R*R/rho**2)/((N+1)*(N+2))<=1
+    K=max(major[-1],rho*major[-2])
+    eps=K*rho/(1-rho)
+    B=sum(major)
+    c=fmpq_poly([R])
+    for i in range(N+1):
+        for j in range(N+1):
+            c-=pp[i]*pp[j]*fmpq(R**(i+j+2),(i+j+1)*(i+j+2))
+    # C=y-int_0^y (y-v)p(v)^2 dv.
+    err=Q(R*R,2)*(2*B+eps)*eps
+    coeff=[qf(z) for z in c.coeffs()]
+    degree=len(coeff)-1
+    bern=[sum(coeff[j]*Q(comb(i,j),comb(degree,j)) for j in range(i+1))
+          for i in range(degree+1)]
+    lo=min(bern)-err
+    assert lo>Q(307,100)>3
+    out={'N':N,'R':R,'M_min':6,'parameter_interval':'0 <= a=1/(4 M^2) <= 1/144',
+         'C_uniform_lower_bound':'307/100',
+         'polynomial_degree':degree,'min_bernstein_index':bern.index(min(bern)),
+         'series_uniform_tail_bound':str(eps),'integral_error_bound':str(err),
+         'bernstein_coefficients':[str(v) for v in bern],
+         'strict_margin_verified':True,'arithmetic':'exact flint rational polynomials and fractions.Fraction'}
+    Path(__file__).with_name('tail_certificate.json').write_text(json.dumps(out,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in out.items() if k not in ('bernstein_coefficients','series_uniform_tail_bound','integral_error_bound')},indent=2))
+if __name__=='__main__':main()
+```
+
+#### `improved_certificate.py`
+
+```python
+"""Exact uniform k=2 positivity certificate. Run with python3.12 -B.
+Uses only rational arithmetic; see proof.tex for all analytical bounds.
+"""
+from fractions import Fraction as Q
+from functools import cache
+from math import isqrt
+from pathlib import Path
+import json
+import sys
+
+M0 = int(sys.argv[1]) if len(sys.argv)>1 else 256
+R = Q(25)
+MARGIN = Q(1,1000)
+DYADIC = 2**100
+
+def down(q): return Q(q.numerator*DYADIC//q.denominator,DYADIC)
+def up(q): return -down(-q)
+def sqrt_upper(q):
+    # Rational square-root upper bound to 2^-40, verified by squaring.
+    scale=2**40
+    n=isqrt(q.numerator*scale*scale//q.denominator)
+    ans=Q(n+1,scale)
+    assert ans*ans>=q
+    return ans
+
+@cache
+def bessel_series(y,alpha):
+    assert y>=0 and alpha in (0,1)
+    term=Q(1);total=term;n=0
+    while True:
+        nxt=-term*y/((n+1)*(n+1+alpha))
+        if y<=(n+1)*(n+1+alpha) and abs(nxt)<Q(1,10**35):
+            return down(min(total,total+nxt)),up(max(total,total+nxt))
+        total+=nxt;term=nxt;n+=1
+        assert n<400
+
+def square(a):
+    lo,hi=a
+    return (Q(0) if lo<=0<=hi else min(lo*lo,hi*hi),max(lo*lo,hi*hi))
+def mul(a,b):
+    v=[x*y for x in a for y in b]
+    return min(v),max(v)
+def c_limit(y):
+    j=bessel_series(y,0);p=bessel_series(y,1)
+    j2=square(j);p2=square(p);jp=mul(j,p)
+    return down(2*y*j2[0]+2*y*y*p2[0]-y*jp[1]),up(2*y*j2[1]+2*y*y*p2[1]-y*jp[0])
+def cerr(y): return y**3/(18*M0*M0)+y**5/(720*M0**4)
+def beta_lower(lo,hi):
+    if lo<=Q(3,2)<=hi:return Q(-9,8)
+    return min(lo*(lo-3)/2,hi*(hi-3)/2)
+
+def main():
+    tail_lo,tail_hi=c_limit(R)
+    tail_lo-=cerr(R);tail_hi+=cerr(R)
+    assert tail_lo>3
+    tail_margin=tail_lo*(tail_lo-3)/2
+    assert tail_margin>MARGIN
+    stack=[(Q(0),R,0)];leaves=[]
+    while stack:
+        left,right,depth=stack.pop();center=(left+right)/2;radius=(right-left)/2
+        cl,cu=c_limit(center)
+        # C_infinity'=J0^2+J1^2 belongs to [0,1].
+        cl=max(Q(0),cl-radius-cerr(right));cu=cu+radius+cerr(right)
+        if cl>=3 and cl*(cl-3)/2>=MARGIN:
+            leaves.append((str(left),str(right),'variance'));continue
+        plo,phi=bessel_series(center,1);qlo,qhi=bessel_series(4*center,1)
+        lip1=min(Q(1,2),1/left) if left else Q(1,2)
+        lip4=min(Q(2),1/left) if left else Q(2)
+        plo-=lip1*radius;phi+=lip1*radius
+        qlo-=lip4*radius;qhi+=lip4*radius
+        delta1=right*sqrt_upper(right)/(6*M0*M0);delta4=8*delta1
+        pabs=Q(0) if plo<=0<=phi else min(abs(plo),abs(phi))
+        A=max(Q(0),pabs-delta1)
+        w=M0*M0*A*A
+        b0=M0*(qlo-delta4)
+        B=max(abs(qlo),abs(qhi))+delta4
+        if (w>=4*(M0*B+cu+1) and w>=4
+                and 9*w*w/64-w-cu>=MARGIN):
+            # r+b+D >= 3r/4. The quadratic lower bound is
+            # increasing for r>=4 and is checked at r=w.
+            leaves.append((str(left),str(right),'large_mean'));continue
+        alpha=min(Q(0),(cl-3)/3)
+        beta=beta_lower(cl,cu)
+        h=w+b0-cu
+        # Gives monotonicity in r, b and lambda=M/M0 >=1.
+        h_required=-2*alpha if b0>=0 else -4*alpha
+        lower=h*h/4+alpha*w+beta
+        if h>=h_required and lower>=MARGIN:
+            leaves.append((str(left),str(right),'combined_mean_variance'));continue
+        if depth>=23:
+            raise AssertionError(('failed',M0,str(left),str(right),
+                                  'w,b0,cl,cu,h,lower',*[float(z) for z in (w,b0,cl,cu,h,lower)]))
+        mid=(left+right)/2
+        stack.append((mid,right,depth+1));stack.append((left,mid,depth+1))
+    leaves.sort(key=lambda v:Q(v[0]));assert Q(leaves[0][0])==0 and Q(leaves[-1][1])==R
+    for a,b in zip(leaves,leaves[1:]):assert Q(a[1])==Q(b[0])
+    out={'M0':M0,'R':str(R),'raw_lower_bound':str(MARGIN),
+         'C_at_R_lower':str(down(tail_lo)),'C_at_R_upper':str(up(tail_hi)),
+         'tail_raw_lower_bound':str(down(tail_margin)),
+         'arithmetic':'fractions.Fraction; rational alternating-series and Lipschitz bounds',
+         'interval_count':len(leaves),
+         'counts':{t:sum(v[2]==t for v in leaves) for t in sorted(set(v[2] for v in leaves))},
+         'intervals':leaves}
+    target=Path(__file__).with_name(f'improved_certificate_{M0}.json')
+    target.write_text(json.dumps(out,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in out.items() if k!='intervals'},indent=2),flush=True)
+if __name__=='__main__':main()
+```
+
+#### `finite_certificate.py`
+
+```python
+"""Exact rational finite-dimension compact k=2 certificate.
+Requires python-flint. Uses the Hermite off-diagonal block and unitary error bounds.
+All scalar enclosures, matrix products and acceptance tests use exact rationals.
+"""
+from flint import fmpq as F, fmpq_poly, fmpq_mat
+from functools import cache
+from math import factorial,isqrt
+from pathlib import Path
+import json,sys,time
+
+D=2**100
+BAND=16
+MARGIN=F(1,100000)
+ROOT=Path(__file__).parent
+
+def down(v):
+    return F(int(v.numerator)*D//int(v.denominator),D)
+def up(v):return -down(-v)
+def sqrt_up(v):
+    assert v>=0
+    n=isqrt(int(v.numerator)*D*D//int(v.denominator))
+    return F(n+1,D)
+def sqrt_lo(v):
+    assert v>=0
+    n=isqrt(int(v.numerator)*D*D//int(v.denominator))
+    return F(n,D)
+def sq_interval(lo,hi):
+    return (F(0) if lo<=0<=hi else min(lo*lo,hi*hi),max(lo*lo,hi*hi))
+def abs_interval(lo,hi):
+    return (F(0) if lo<=0<=hi else min(abs(lo),abs(hi)),max(abs(lo),abs(hi)))
+def exp_neg(z):
+    assert z>=0
+    term=F(1);s=term
+    for j in range(1,121):
+        term*=z/j;s+=term
+    rem=term*z/121/(1-z/122)
+    assert z<122
+    return down(1/(s+rem)),up(1/s)
+
+def p_mean(M,y):
+    term=F(1);s=term
+    for r in range(min(M-1,96)):
+        term*=-y*(1-F(r+1,M))/((r+1)*(r+2));s+=term
+    n=min(M-1,96)
+    if n==M-1:err=F(0)
+    else:
+        nxt=term*(-y)*(1-F(n+1,M))/((n+1)*(n+2))
+        ratio=y/((n+2)*(n+3));assert ratio<1
+        err=abs(nxt)/(1-ratio)
+    el,eu=exp_neg(y/(2*M))
+    vals=[v*e for v in (s-err,s+err) for e in (el,eu)]
+    return down(M*min(vals)),up(M*max(vals))
+
+# Uniform Taylor error for C at M>=6 and 0<=y<=25.
+_tail=json.loads((ROOT/'tail_certificate.json').read_text())
+CERR=F(_tail['integral_error_bound'])
+@cache
+def c_poly(M):
+    a=F(1,4*M*M);p=[F(1),F(-1,2)]
+    for n in range(2,65):p.append((-p[-1]+a*p[-2])/(n*(n+1)))
+    pp=fmpq_poly(p);qq=pp*pp
+    return fmpq_poly([F(0),F(1)]+[-qq[n]/((n+1)*(n+2)) for n in range(len(qq))])
+def c_point(M,y):
+    v=c_poly(M)(y)
+    return max(F(0),down(v-CERR)),up(v+CERR)
+
+@cache
+def base_data(M,t):
+    y=t*t
+    al,au=p_mean(M,y);bl,bu=p_mean(M,4*y);cl,cu=c_point(M,y)
+    return al,au,bl,bu,cl,cu
+
+def entry(M,n,d,t,el,eu):
+    """Hermite displacement amplitude, with the phase i^d omitted."""
+    y=t*t;term=F(1,factorial(d));s=term
+    upto=min(n,48)
+    for r in range(upto):
+        term*=-(n-r)*y/(M*(r+1)*(r+d+1));s+=term
+    if upto==n:err=F(0)
+    else:
+        nxt=term*(-(n-upto)*y)/(M*(upto+1)*(upto+d+1))
+        ratio=y/((upto+2)*(upto+d+2));assert ratio<1
+        err=abs(nxt)/(1-ratio)
+    prod=F(1)
+    for j in range(1,d+1):prod*=F(n+j,M)
+    sl,su=sqrt_lo(prod),sqrt_up(prod)
+    factor=t**d
+    vals=[factor*s0*s1*e for s0 in (s-err,s+err) for s1 in (sl,su) for e in (el,eu)]
+    lo,hi=down(min(vals)),up(max(vals))
+    v=down((lo+hi)/2);error=max(v-lo,hi-v)
+    return v,error,lo,hi
+
+def mats(real,imag):return fmpq_mat(real),fmpq_mat(imag)
+def norm2(A,B):return sum((v*v for v in A.entries()),F(0))+sum((v*v for v in B.entries()),F(0))
+def complex_product(A,B,C,E):return A*C-B*E,A*E+B*C
+
+@cache
+def point_invariants(M,t):
+    bi=min(BAND,M);bo=BAND;y=t*t
+    el,eu=exp_neg(y/(2*M))
+    lr=[[F(0) for j in range(bi)] for k in range(bo)]
+    li=[[F(0) for j in range(bi)] for k in range(bo)]
+    er=F(0);masslo=F(0)
+    for k in range(bo):
+        for j in range(bi):
+            d=k+j+1;n=M-1-j
+            v,e,lo,hi=entry(M,n,d,t,el,eu)
+            er=max(er,e);masslo+=sq_interval(lo,hi)[0]
+            target=lr if d%2==0 else li
+            target[k][j]=v*((-1)**(d//2))
+    Lr,Li=mats(lr,li)
+    ar=[[F(0) for j in range(bi)] for i in range(bi)]
+    ai=[[F(0) for j in range(bi)] for i in range(bi)]
+    ea=F(0)
+    for i in range(bi):
+        for j in range(i,bi):
+            d=j-i;n=M-1-j
+            v,e,_,_=entry(M,n,d,t,el,eu)
+            ea=max(ea,e)
+            target=ar if d%2==0 else ai
+            target[i][j]=target[j][i]=v*((-1)**(d//2))
+    Ar,Ai=mats(ar,ai)
+    Rr,Ri=complex_product(Lr.transpose(),Li.transpose(),Lr,Li)
+    Wr,Wi=complex_product(Lr.transpose(),-Li.transpose(),Lr,Li)
+    rr=norm2(Rr,Ri);tt=norm2(Wr,Wi)
+    gg=sum((Ar[i,j]*Rr[i,j]+Ai[i,j]*Ri[i,j] for i in range(bi) for j in range(bi)),F(0))
+    dd=sum((Rr[i,i] for i in range(bi)),F(0))
+    _,_,_,_,cl,cu=base_data(M,t)
+    excess=max(F(0),cu-masslo)
+    delta=bi*er # sqrt(bi*bo)<=BAND, but bi may be smaller than bo.
+    delta=BAND*er
+    deltaA=bi*ea
+    dL=sqrt_up(excess)+delta
+    eR=(2+delta)*dL
+    sm=sqrt_up(F(M))
+    rrup=(sqrt_up(rr)+eR)**2
+    ttup=(sqrt_up(tt)+eR)**2
+    gerr=sm*eR+deltaA*sqrt_up(rr)
+    derr=sm*eR
+    return dict(r=up(rrup),t=up(ttup),g=up(abs(gg)+gerr),
+                dlo=down(dd-derr),dhi=up(dd+derr),
+                block_tail=up(excess))
+
+def generic(M,l,r):
+    c=(l+r)/2;h=(r-l)/2
+    al,au,bl,bu,cl,cu=base_data(M,c)
+    # ||(d/dt) U P||_HS=sqrt(M); normalized mean spectral second moment=1.
+    al-=M*h;au+=M*h;bl-=2*M*h;bu+=2*M*h
+    # C_M(t^2/M)' <= 2t, by d_M'=-p_M^2 and d_M(0)=1.
+    cl=max(F(0),cl-2*r*h);cu+=2*r*h
+    amin,amax=abs_interval(al,au);w=amin*amin
+    if cl>=3 and cl*(cl-3)/2>=MARGIN:return 'variance'
+    B=max(abs(bl),abs(bu))
+    if w>=4*(B+cu+1) and w>=4 and 9*w*w/64-w-cu>=MARGIN:return 'large_mean'
+    alpha=min(F(0),(cl-3)/3)
+    beta=F(-9,8) if cl<=F(3,2)<=cu else min(cl*(cl-3)/2,cu*(cu-3)/2)
+    hh=w+bl-cu
+    if hh>=-2*alpha and hh*hh/4+alpha*w+beta>=MARGIN:return 'combined_mean_variance'
+    return None
+
+def exact_local(M,l,r):
+    c=(l+r)/2;h=(r-l)/2
+    z=point_invariants(M,c)
+    al,au,bl,bu,cl,cu=base_data(M,c)
+    al-=M*h;au+=M*h;bl-=2*M*h;bu+=2*M*h
+    cl=max(F(0),cl-2*r*h);cu+=2*r*h
+    amin,amax=abs_interval(al,au);rlo,rhi=amin*amin,amax*amax
+    sm=sqrt_up(F(M))
+    # R and W each vary in HS norm by <=2 sqrt(M) h.
+    rup=(sqrt_up(z['r'])+2*sm*h)**2
+    tup=(sqrt_up(z['t'])+2*sm*h)**2
+    gup=z['g']+(sqrt_up(M*cu)+2*M)*h
+    dlo=z['dlo']-2*M*h;dhi=z['dhi']+2*M*h
+    meanlo,meanhi=rlo+bl+dlo,rhi+bu+dhi
+    mean2=sq_interval(meanlo,meanhi)[0]/4
+    ca=(cl-1)*(rlo if cl>=1 else rhi)
+    lower=mean2+ca-2*amax*gup+cl*cl/2-rup-tup/2
+    return lower,z['block_tail']
+
+def prove(M):
+    leaves=[];stack=[(F(0),F(5),0)];nexact=0;mintail=F(0)
+    while stack:
+        l,r,depth=stack.pop()
+        kind=generic(M,l,r)
+        if kind:
+            leaves.append((str(l),str(r),kind));continue
+        # First narrow intervals to keep the point/matrix work small.
+        if r-l<=F(1,32):
+            lower,tail=exact_local(M,l,r);nexact+=1;mintail=max(mintail,tail)
+            if lower>=MARGIN:
+                leaves.append((str(l),str(r),'hermite_block'));continue
+        assert depth<23,(M,l,r,depth)
+        mid=(l+r)/2
+        stack.append((mid,r,depth+1));stack.append((l,mid,depth+1))
+    leaves.sort(key=lambda z:F(z[0]))
+    assert F(leaves[0][0])==0 and F(leaves[-1][1])==5
+    for a,b in zip(leaves,leaves[1:]):assert F(a[1])==F(b[0])
+    out={'M':M,'t_interval':['0','5'],'raw_lower_bound':str(MARGIN),
+         'band':BAND,'interval_count':len(leaves),'matrix_evaluations':nexact,
+         'counts':{k:sum(v[2]==k for v in leaves) for k in sorted(set(v[2] for v in leaves))},
+         'intervals':leaves}
+    (ROOT/f'finite_certificate_{M}.json').write_text(json.dumps(out,indent=2)+'\n')
+    print(json.dumps({k:v for k,v in out.items() if k!='intervals'}),flush=True)
+    # No accumulating large point caches across dimensions.
+    base_data.cache_clear();point_invariants.cache_clear();c_poly.cache_clear()
+    return out
+
+if __name__=='__main__':
+    lo=int(sys.argv[1]) if len(sys.argv)>1 else 6
+    hi=int(sys.argv[2]) if len(sys.argv)>2 else lo
+    for M in range(lo,hi+1):prove(M)
+```
 
 ## Reproducing the rational checks
 
