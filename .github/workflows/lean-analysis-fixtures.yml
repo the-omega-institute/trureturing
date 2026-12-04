@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - retired-selected-scribe-emit
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'retired-selected-scribe-emit' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,112 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  retired-selected-scribe-emit:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'retired-selected-scribe-emit' &&
+      github.ref == 'refs/heads/integration-ci-retired-selected-scribe-emit-70d84fe7a5-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        runner: [macos-15, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    env:
+      LEAN_NUM_THREADS: '1'
+      EMIT_CASES: '[["exact-retired", "IyBTb3VyY2UgNmFmYmNhY2JhYmJmNDY4ZGYzMDY3NmQwZDVlMmY2NjE3NGJmZDU5NgpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctc2NyaWJlIl0KdmVyc2lvbiA9ICJzb3VyY2UtNmFmYmNhY2JhYmJmIgp1cmwgPSAiaHR0cHM6Ly9jb2RlbG9hZC5naXRodWIuY29tL3RoZS1vbWVnYS1pbnN0aXR1dGUvdHJ1cmV0dXJpbmctaGFybmVzcy1zY3JpYmUvdGFyLmd6LzZhZmJjYWNiYWJiZjQ2OGRmMzA2NzZkMGQ1ZTJmNjYxNzRiZmQ1OTYiCmNoZWNrc3VtID0gInNoYTI1NjphZTI2NDQxMzdmNDNkNmViMjg5NmVkMjk2NGE3OTBiOWJlZDk2OWM4YjMyM2EwOTNhYTQ4NTg4ZTE4YmFlMjk0Igpmb3JtYXQgPSAidGFyLmd6IgpzdHJpcF9jb21wb25lbnRzID0gMQpiaW5fcGF0aCA9ICJiaW4iCg=="], ["previous-emitter-only", "IyBTY3JpYmUgc291cmNlIDM3ODAxMmMyOGMyZGY0ZTFlM2I5N2M4OGMzYTc0OGM3NTY5ZGFhMTYKW3Rvb2xzLiJodHRwOnRydXJldHVyaW5nLXNjcmliZSJdCnZlcnNpb24gPSAiMC4xLjAtYWxwaGEuMyIKdXJsID0gImh0dHBzOi8vZ2l0aHViLmNvbS90aGUtb21lZ2EtaW5zdGl0dXRlL3RydXJldHVyaW5nLWhhcm5lc3Mtc2NyaWJlL3JlbGVhc2VzL2Rvd25sb2FkL3YwLjEuMC1hbHBoYS4zL3RydXJldHVyaW5nLXNjcmliZS50YXIuZ3oiCmNoZWNrc3VtID0gInNoYTI1Njo2NGY2OWRjOGM4NTBlZDJiNGUwNTdjNTJmZGIwMGM3YjU5NDMxZDMwNDQ4NGE5NGYxYmM1YjA5OWM2YTc1OGZmIgpzdHJpcF9jb21wb25lbnRzID0gMQpiaW5fcGF0aCA9ICJiaW4iCg=="], ["formula-release", "IyBTb3VyY2UgZGYxNGFmNDBlNjdkZmFmODgwNWE1YTU3MTVmYTA5OTBmNjU2NDNiMQpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctc2NyaWJlIl0KdmVyc2lvbiA9ICJmb3JtdWxhLXRlc3RzLWRmMTRhZjQwZTY3ZCIKdXJsID0gImh0dHBzOi8vZ2l0aHViLmNvbS90aGUtb21lZ2EtaW5zdGl0dXRlL3RydXJldHVyaW5nLWhhcm5lc3Mtc2NyaWJlL3JlbGVhc2VzL2Rvd25sb2FkL3NjcmliZS1mb3JtdWxhLXRlc3RzLXYwLjEuMC1hbHBoYS4xLnByLjg0L3RydXJldHVyaW5nLXNjcmliZS50YXIuZ3oiCmNoZWNrc3VtID0gInNoYTI1Njo2MjE3ZGI0NjUyMDY3YWJlNjIxNzliYjgwMGY5N2I2M2E1YmEyY2UxZGMyNjZhNmY1MjNiZDA5Zjk4MGM4NDA2Igpmb3JtYXQgPSAidGFyLmd6IgpzdHJpcF9jb21wb25lbnRzID0gMQpiaW5fcGF0aCA9ICJiaW4iCg=="], ["rollback-formula-pin", "IyBTb3VyY2UgNmFmYmNhY2JhYmJmNDY4ZGYzMDY3NmQwZDVlMmY2NjE3NGJmZDU5NgpbdG9vbHMuImh0dHA6dHJ1cmV0dXJpbmctc2NyaWJlIl0KdmVyc2lvbiA9ICJzb3VyY2UtNmFmYmNhY2JhYmJmIgp1cmwgPSAiaHR0cHM6Ly9jb2RlbG9hZC5naXRodWIuY29tL3RoZS1vbWVnYS1pbnN0aXR1dGUvdHJ1cmV0dXJpbmctaGFybmVzcy1zY3JpYmUvdGFyLmd6LzZhZmJjYWNiYWJiZjQ2OGRmMzA2NzZkMGQ1ZTJmNjYxNzRiZmQ1OTYiCmNoZWNrc3VtID0gInNoYTI1NjphZTI2NDQxMzdmNDNkNmViMjg5NmVkMjk2NGE3OTBiOWJlZDk2OWM4YjMyM2EwOTNhYTQ4NTg4ZTE4YmFlMjk0Igpmb3JtYXQgPSAidGFyLmd6IgpzdHJpcF9jb21wb25lbnRzID0gMQpiaW5fcGF0aCA9ICJiaW4iCg=="]]'
+      TEST_HOST_CANDIDATE: '70d84fe7a5208d69c420b19342e015a786537e42'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/retired-selected-scribe-emit
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/retired-selected-scribe-emit/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '70d84fe7a5208d69c420b19342e015a786537e42'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          case "$(uname -sm)" in 'Linux aarch64'|'Darwin arm64') ;; *) exit 1 ;; esac
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Reg interface
+        run: lake -d Reg env true
+      - name: Regenerate the selected Blueprint through public Make from the retired checkout
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: retired-selected-scribe-emit-${{ matrix.runner }}
+          path: ${{ runner.temp }}/retired-emit-results/
+          if-no-files-found: error
+          retention-days: 7
