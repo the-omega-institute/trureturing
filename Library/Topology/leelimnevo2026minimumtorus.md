@@ -1070,3 +1070,26 @@ and ten-torus finite checks. Higher kernel dimensions and the
 incidence-three branch remain open.
 
 [Proofs and independent replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7415424944)
+
+
+## Exclusion of eleven- and twelve-dimensional incidence-two attachment defects
+
+A globally support-minimal fourteen-label signed detecting support
+with triangle incidence two has rational second-homology attachment
+kernel of dimension at least thirteen. Projected-link rank and finite
+overlap checks rule out split vertex fibers at both dimensions. A
+closed surface face count excludes the remaining split sphere at
+dimension twelve.
+
+At eleven torus links, nested triangle-boundary rank bounds on five
+and six labels contradict the required traces of the ordinary links.
+At twelve torus links, the two icosahedral traces constrain the
+five-label Betti numbers jointly. In the adjacent case their shared
+pentagon permits an exact comparison. The nested rank cap is 9841
+against 9996 required at the complete singular graph. Every missing
+edge strengthens the gap. The nonadjacent case follows from the
+five-label bounds alone. Independent replays verify both exclusions.
+Higher kernel dimensions and the incidence-three branch remain open.
+
+[Dimension-eleven proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7415725058)
+[Dimension-twelve proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416009211)
