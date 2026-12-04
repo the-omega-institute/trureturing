@@ -1,0 +1,54 @@
+# Exact copy counts for three disjoint two-element chains
+
+## Abstract
+
+Exact copy counts for three disjoint two-element chains.
+
+**Theorem 1.1 (Extreme points of the real order polytope).**
+
+Lean statement: `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/ExactInterval.orderPolytope_extremePoints`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/ExactInterval.orderPolytope_extremePoints` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Site Mou (2026). *Homothetic Copies of Polytopes and Binomial Barcodes*. DOI: [10.48550/arXiv.2611.32429](https://doi.org/10.48550/arXiv.2611.32429). URL: <https://arxiv.org/abs/2611.32429v3>.
+
+*Commentary.*
+
+The chain pair coordinates are (0, 3), (1, 4) and (2, 5). Each component has real coordinates satisfying zero at most the lower coordinate, which is at most the upper coordinate, which is at most one. The three binary vertices are extreme. Every point of the triangle is their convex combination with weights one minus the upper coordinate, the upper minus the lower coordinate, and the lower coordinate. Taking products yields the 27 extreme points of the order polytope.
+
+**Theorem 1.2 (Which copies are counted).**
+
+Lean statement: `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/ExactInterval.mem_fittingCopies_iff_extremePoints_image`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/ExactInterval.mem_fittingCopies_iff_extremePoints_image` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Site Mou (2026). *Homothetic Copies of Polytopes and Binomial Barcodes*. DOI: [10.48550/arXiv.2611.32429](https://doi.org/10.48550/arXiv.2611.32429). URL: <https://arxiv.org/abs/2611.32429v3>.
+
+*Commentary.*
+
+A positive scale and a real translation fit exactly when the image of the order polytope's extreme-point set lies in the host. Distinct parameter pairs give distinct geometric vertex sets.
+
+**Theorem 1.3 (Exact maxima for host sizes 27 through 90).**
+
+$$\forall N \in \mathbb{N}, 27 \le N \le 90 \Rightarrow \operatorname{IsExtremal}\left(N, \operatorname{intervalCount}\left(N\right)\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/ExactInterval.exact_registered_interval` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Site Mou (2026). *Homothetic Copies of Polytopes and Binomial Barcodes*. DOI: [10.48550/arXiv.2611.32429](https://doi.org/10.48550/arXiv.2611.32429). URL: <https://arxiv.org/abs/2611.32429v3>.
+
+*Commentary.*
+
+For every integer N from 27 through 90, every N-point subset of real six-space contains at most the indicated number of positive scaled translates of the extreme-point set. A host of size N attains the bound. The counts are one for 27–44, two for 45–53, three for 54–71, four for 72–80, five for 81–89, and six at 90. The witnesses start with the explicit unit-scale hosts and are extended to size N. The next threshold excludes an additional copy, with seven copies requiring at least 99 points. Mou's effectiveness question for this poset at unrestricted sizes remains open.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/ExactInterval.exact_registered_interval`
+- Truth anchor: `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/ExactInterval.mem_fittingCopies_iff_extremePoints_image`
+- Truth anchor: `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/ExactInterval.orderPolytope_extremePoints`
+- Dependency: [D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/RealCopyBounds](RealCopyBounds.md)
