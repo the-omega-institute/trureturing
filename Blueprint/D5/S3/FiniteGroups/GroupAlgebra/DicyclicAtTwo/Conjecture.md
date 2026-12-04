@@ -240,6 +240,10 @@ $$\neg (\forall (G: Type) [Group G] [Finite G] (p: \mathbb{N}) [Fact \operatorna
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/GroupAlgebra/DicyclicAtTwo/Conjecture.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/johnston-rumynin-2026-semiperfect-group-algebras` (refuted) by `D5/S3/FiniteGroups/GroupAlgebra/DicyclicAtTwo/Conjecture.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"johnston-rumynin-2026-semiperfect-group-algebras","declaration_gid":"D5/S3/FiniteGroups/GroupAlgebra/DicyclicAtTwo/Conjecture.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Dylan Johnston and Dmitriy Rumynin (2026). *On a question by Roggenkamp about group algebras*. DOI: [10.1016/j.jalgebra.2025.09.014](https://doi.org/10.1016/j.jalgebra.2025.09.014). URL: <https://arxiv.org/abs/2507.21316v2>.

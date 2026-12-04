@@ -211,5 +211,8 @@ internal sealed class ConjectureDocument : IScribeDocumentDefinition
                     + "A direct sum of the corresponding lattices realizes each such class. In particular "
                     + "this realizes the Cartan image of every finitely generated projective. "
                     + "The residue idempotent obstruction gives failure of semiperfectness for the same group and prime."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("johnston-rumynin-2026-semiperfect-group-algebras"),
+                    ResolutionKind.Refuted)))));
 }
