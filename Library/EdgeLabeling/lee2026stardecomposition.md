@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/GraphInvariants/lee2026stardecomposition -->
+<!-- GID: D5/L/EdgeLabeling/lee2026stardecomposition -->
 
 # Star decomposition of complete multipartite graphs
 

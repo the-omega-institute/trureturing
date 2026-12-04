@@ -4,7 +4,7 @@ internal sealed class OrientationsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/StarDecompositions/Orientations.";
     private static readonly LibraryNoteRef Lee =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/lee2026stardecomposition");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/lee2026stardecomposition");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Tail assignments and star partitions.", H("Tail assignments and star partitions"), Blocks(

@@ -4,7 +4,7 @@ internal sealed class LeeThresholdDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/StarDecompositions/LeeThreshold.";
     private static readonly LibraryNoteRef Lee =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/lee2026stardecomposition");
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/lee2026stardecomposition");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The sharp threshold in Lee’s Question 6(i).", H("The sharp threshold in Lee’s Question 6(i)"), Blocks(
