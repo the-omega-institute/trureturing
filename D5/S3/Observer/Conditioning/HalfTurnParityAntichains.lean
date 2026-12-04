@@ -20,7 +20,8 @@ open QuarterTurnParityNoise (role trial)
 /-- A third of the target contrast as step permits a simultaneous fit of three weight layers. -/
 def thirdFit (d r : ℝ) : Preparation := ⟨d,r,((-d : ℝ) : Phase),fun _ => ((d/3 : ℝ) : Phase)⟩
 
-private theorem sign_steps (p : Preparation) (many : Fintype.card (Word 6) < 2 * observed p) :
+/-- A majority of retained words forces each increment within twice the radius of a signed contrast. -/
+theorem sign_steps (p : Preparation) (many : Fintype.card (Word 6) < 2 * observed p) :
     ∀ i, ∃ s : ℤ, (s=1 ∨ s= -1) ∧ ‖p.increments i - s • (p.x : Phase)‖ ≤ 2*p.radius := by
   intro i
   obtain ⟨x,hin,hx,hy⟩ := edge (trial p) p.radius i many
@@ -43,7 +44,9 @@ private theorem orient_twice (s x : Word 6) : oriented s (oriented s x) = x := b
   simp only [oriented,Finset.mem_symmDiff]
   tauto
 
-private theorem orient_parity : ∀ s x : Word 6, (oriented s x).card % 2 = (s.card+x.card)%2 := by
+/-- Flipping the coordinates of a mask adds its parity to the original word parity. -/
+theorem orient_parity (s x : Word 6) : (x ∆ s).card % 2 = (s.card+x.card)%2 := by
+  revert s x
   decide +kernel
 
 private theorem orientation_sum (e : Fin 6 → ℤ) (sign : ∀ i, e i=1 ∨ e i= -1) (x : Word 6) :
@@ -68,7 +71,9 @@ private theorem even_antichain_size (f : Finset (Word 6))
   simp at le
   exact_mod_cast (show (f.card:ℚ) ≤ 15 by linarith)
 
-private theorem split_size (f : Finset (Word 6))
+/-- A six-bit family with no proper same-parity inclusion at distance two or four
+has at most thirty-five members. The two middle ranks of sizes fifteen and twenty attain the bound. -/
+theorem split_size (f : Finset (Word 6))
     (anti : ∀ x ∈ f, ∀ y ∈ f, x ⊆ y → x.card%2=y.card%2 → y.card-x.card < 6 → x=y) : f.card ≤ 35 := by
   classical
   let even := f.filter fun x => x.card%2=0
@@ -183,7 +188,7 @@ private theorem antichain_bound (p : Preparation)
       dsimp [n]
       omega
     have roleEq : role a=role b := by
-      rw [orient_parity,orient_parity] at parity
+      simp only [oriented,orient_parity] at parity
       have eq : a.card%2=b.card%2 := by omega
       simp only [role,eq]
     have ident : (n:ℤ) • (p.x:Phase) =
@@ -215,14 +220,11 @@ private theorem digits (x : Word 6) : (if role x then (1:ℤ) else 0) = (x.card%
   · have hz : x.card%2=0 := by omega
     simp [role,hz]
 
-private theorem reaches (d r : ℝ) (lo : 0≤d) (hi : d≤3/22) (enough : d/3≤r) :
+/-- The third-step fit retains the 36 words of weights two, four, and five
+whenever the circle norm of its increment lies inside the closed window. -/
+theorem reaches (d r : ℝ) (enough : ‖((d/3 : ℝ) : Phase)‖≤r) :
     36 ≤ observed (thirdFit d r) := by
   classical
-  have bound : |d/3| ≤ (1:ℝ)/2 := by rw [abs_of_nonneg (by linarith)]; linarith
-  have circle : ‖((d/3 : ℝ) : Phase)‖ = d/3 := by
-    rw [(AddCircle.norm_coe_eq_abs_iff (p:=(1:ℝ)) (by norm_num)).2 (by simpa using bound),
-      abs_of_nonneg (by linarith)]
-  have negCircle : ‖((-(d/3) : ℝ) : Phase)‖ = d/3 := by rw [AddCircle.coe_neg,norm_neg,circle]
   rw [←layer_size]
   change layers.card ≤ (Finset.univ.filter fun a : Word 6 =>
     ‖((-d : ℝ) : Phase) + (∑ _i∈a, ((d/3 : ℝ) : Phase)) -
@@ -238,13 +240,13 @@ private theorem reaches (d r : ℝ) (lo : 0≤d) (hi : d≤3/22) (enough : d/3�
   change ‖(residue:Phase)‖≤r
   rcases which with h|h|h
   · have eq : residue = -(d/3) := by dsimp [residue]; rw [h]; norm_num; ring
-    rw [eq,negCircle]
+    rw [eq,AddCircle.coe_neg,norm_neg]
     exact enough
   · have eq : residue = d/3 := by dsimp [residue]; rw [h]; norm_num; ring
-    rw [eq,circle]
+    rw [eq]
     exact enough
   · have eq : residue = -(d/3) := by dsimp [residue]; rw [h]; norm_num; ring
-    rw [eq,negCircle]
+    rw [eq,AddCircle.coe_neg,norm_neg]
     exact enough
 
 /-- The common-step fit hits every address of weight two or three at zero residual. -/
@@ -422,7 +424,13 @@ On the entire middle interval [3/22,1/5], 1/40 is the sharp uniform radius. -/
 theorem half_turn_noise_threshold (p : Preparation) : thresholdLaw observed p := by
   refine ⟨?_, ?_, ?_, even_integer_bound p, ?_, quarter_onset p, sharp_uniform_witness, middleFit_lower p.x p.radius⟩
   · intro lo short
-    refine ⟨?_, reaches p.x p.radius lo short⟩
+    have attain (h : p.x/3≤p.radius) : 36≤observed (thirdFit p.x p.radius) := by
+      apply reaches
+      have lift : ‖((p.x/3 : ℝ):Phase)‖ ≤ |p.x/3| := by
+        simpa only [Real.norm_eq_abs] using (QuotientAddGroup.norm_mk_le_norm
+          (m:=p.x/3) (S:=AddSubgroup.zmultiples (1:ℝ)))
+      exact lift.trans (by rw [abs_of_nonneg (by linarith)]; exact h)
+    refine ⟨?_,attain⟩
     intro yes
     by_contra! below
     have cap := antichain_bound p (no_even_chord p.x p.radius lo short below)
