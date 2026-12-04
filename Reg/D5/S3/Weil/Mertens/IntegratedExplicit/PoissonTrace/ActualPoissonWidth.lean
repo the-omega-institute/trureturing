@@ -78,7 +78,7 @@ private theorem trace_changes : actualTrace 2 0 < actualTrace 1 0 := by
   let γ : ℕ → ℝ := fun i => (actualZero i).im
   have hBase : Summable (fun i => 1 / (1/4 + γ i ^ 2)) := by
     have hh := (Complex.hasSum_ofReal.mp
-      (actual_cosine_hasSum _root_.D5.S3.Zeros.GRH.riemannHypothesis 0)).summable
+      (actual_cosine_hasSum _root_.riemannHypothesis 0)).summable
     simpa only [γ, mul_zero, cos_zero, mul_one] using hh
   have hsm : Summable (fun i => 1 / (1 + γ i ^ 2)) := by
     apply hBase.of_nonneg_of_le (fun i => by positivity)
@@ -111,7 +111,8 @@ def source : Registration arena (type_of% @exists_background) where
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@exists_background) (Realization signature) Unit Unit where
   unitName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonWidth.unit
-  realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonWidth.source
+  realizationName :=
+    `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonWidth.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩

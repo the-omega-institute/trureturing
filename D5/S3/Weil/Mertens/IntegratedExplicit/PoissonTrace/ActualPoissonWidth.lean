@@ -6,7 +6,6 @@
    utility: none
    digest: The actual Poisson trace has the first two prime responses at every positive width. -/
 
-
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import D5.S3.Weil.Mertens.IntegratedExplicit.ActualKernelGlobalStrictPositivity
@@ -14,6 +13,9 @@ import D5.S3.Zeros.GRH
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Tactic
+
+/-! The full Poisson cosine trace at positive width has two prime ramps below `log 4`.
+The comparison with width `1 / 2` gives a differential equation for the smooth background. -/
 
 set_option autoImplicit false
 
@@ -488,9 +490,11 @@ private theorem actualTrace_background_of_base
   have hDiffB : ∀ u ∈ Ioo 0 (log 4), HasDerivAt B (deriv (arithmeticBackground) u +
       deriv (correction actualFrequency (η^2)) u -
       primeWeight 2 * deriv (fun v => clippedRamp η (log 2) v - clippedRamp (1/2) (log 2) v) u -
-      primeWeight 3 * deriv (fun v => clippedRamp η (log 3) v - clippedRamp (1/2) (log 3) v) u) u := by
+      primeWeight 3 * deriv (fun v => clippedRamp η (log 3) v - clippedRamp (1/2) (log 3) v) u)
+      u := by
     intro u hu
-    have hbg := ((arithmeticBackground_smooth.differentiableOn (by simp) u hu.1).differentiableAt (Ioi_mem_nhds hu.1)).hasDerivAt
+    have hbg := ((arithmeticBackground_smooth.differentiableOn (by simp) u hu.1).differentiableAt
+      (Ioi_mem_nhds hu.1)).hasDerivAt
     have hcor := ((correction_contDiff_two actualFrequency hr hW).differentiable
       (by norm_num) u).hasDerivAt
     have hRamp (v : ℝ) := ((rampCorrection_contDiff_two hη v).differentiable
@@ -515,7 +519,8 @@ private theorem actualTrace_background_of_base
       (deriv (deriv arithmeticBackground) u - arithmeticBackground u / 4))
       (Ioo 0 (log 4)) := by
     intro t ht
-    have hbg := ((hBgFirst.differentiableOn (by simp) t ht.1).differentiableAt (Ioi_mem_nhds ht.1)).hasDerivAt
+    have hbg := ((hBgFirst.differentiableOn (by simp) t ht.1).differentiableAt
+      (Ioi_mem_nhds ht.1)).hasDerivAt
     have hcor := actualCorrection_resolvent hBase hr t
     have hRamp₂ := rampCorrection_resolvent hη (log 2) t
     have hRamp₃ := rampCorrection_resolvent hη (log 3) t
@@ -524,7 +529,8 @@ private theorem actualTrace_background_of_base
     have hevent : deriv B =ᶠ[𝓝 t] (fun u => deriv arithmeticBackground u +
         deriv (correction actualFrequency (η^2)) u -
         primeWeight 2 * deriv (fun v => clippedRamp η (log 2) v - clippedRamp (1/2) (log 2) v) u -
-        primeWeight 3 * deriv (fun v => clippedRamp η (log 3) v - clippedRamp (1/2) (log 3) v) u) := by
+        primeWeight 3 * deriv (fun v => clippedRamp η (log 3) v - clippedRamp (1/2) (log 3) v) u) :=
+        by
       filter_upwards [isOpen_Ioo.mem_nhds ht] with u hu
       exact (hDiffB u hu).deriv
     rw [(hd.congr_of_eventuallyEq hevent).deriv, arithmetic_repr ht.1 ht.2]
@@ -550,7 +556,7 @@ theorem exists_background {η : ℝ} (hη : 0 < η) :
   have hBase (t : ℝ) :
       HasSum (fun i : ℕ => baseWeight actualFrequency i * cos (actualFrequency i*t)) (K t) :=
     Complex.hasSum_ofReal.mp
-      (ActualKernelGlobalStrictPositivity.actual_cosine_hasSum D5.S3.Zeros.GRH.riemannHypothesis t)
+      (ActualKernelGlobalStrictPositivity.actual_cosine_hasSum _root_.riemannHypothesis t)
   obtain ⟨B, hB, hEq⟩ := actualTrace_background_of_base hBase hη
   refine ⟨B, hB, fun t ht => ?_⟩
   have h2 : primeWeight 2 = log 2 / sqrt 2 := by
