@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - producer-ci-entry-files-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'producer-ci-entry-files-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,85 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  producer-ci-entry-files-fixed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'producer-ci-entry-files-fixed' &&
+      github.ref == 'refs/heads/integration-ci-producer-ci-entry-files-fixed-6b77581014-paired-diagnostics-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      FILEMAP_REPLAY: '{"base": "1d583a13302db06992b606a931e4d10e90f09057", "head": "6b7758101464100edd08791dd2b9269381d53b2f", "rollback": "e9def0650d72817f3b5424480a72f2f7b072a31f", "anchor": "fcf976676211b65506457ab5c68eef0dce9659c2", "states": {"original": "1d583a13302db06992b606a931e4d10e90f09057", "candidate": "6b7758101464100edd08791dd2b9269381d53b2f", "rollback": "e9def0650d72817f3b5424480a72f2f7b072a31f", "archive_only": "97044bc1ec3b8e54ccd9dd37fc3eec2e93e9a297", "cold_original": "744668868472c873092442ae659299815133ff44", "cold_candidate": "2c8ef3e39fef89f0ffbdc23f199485d669c7a646"}, "files": ["CLAUDE.md", "Meta/FILEMAP.toml", "Meta/tools-release.json", "docs/develop/spec/golden-ledger-repo-spec.md"], "names": ["tools/scripts/workflow/ci-entry.sh"], "new_pin": {"version": "v0.1.1-pr.194.323.g11a2968879d5", "sha256": "a1cc779578658eac010a68577f6e34e0a0a2cc89f03fbbbde783e935313b83ac", "source_sha": "11a2968879d53fabdf68709a0359e3b25e2382f0", "previous_pin": "5c347bd1ad8d19f2312cd7e3a5890d45c34ed901"}, "old_pin": {"version": "v0.1.1-pr.193.322.gbfffda8d87b5", "sha256": "92b74b0cf384b02911350bd71f6ac5f584f477cce978974ed921c136b0a378e7", "source_sha": "bfffda8d87b5b51388be953f0ce4c5edf0963be5", "previous_pin": "1d9582edfaa59a36b4fd3dcf32c186433e18b723"}}'
+      FILEMAP_STATES: '{"original": "1d583a13302db06992b606a931e4d10e90f09057", "candidate": "6b7758101464100edd08791dd2b9269381d53b2f", "rollback": "e9def0650d72817f3b5424480a72f2f7b072a31f", "archive_only": "97044bc1ec3b8e54ccd9dd37fc3eec2e93e9a297", "cold_original": "744668868472c873092442ae659299815133ff44", "cold_candidate": "2c8ef3e39fef89f0ffbdc23f199485d669c7a646"}'
+      TEST_HOST_BASE: '1d583a13302db06992b606a931e4d10e90f09057'
+      TEST_HOST_CANDIDATE: '6b7758101464100edd08791dd2b9269381d53b2f'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/producer-ci-entry-files-fixed
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: |
+          cp controller/.github/fixtures/producer-ci-entry-files-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+          cp controller/.github/fixtures/producer-ci-entry-files-fixed/checkout.py "$RUNNER_TEMP/checkouts.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '6b7758101464100edd08791dd2b9269381d53b2f'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Fetch the complete and aggregate-free host and rollback snapshots
+        run: |
+          for rev in $(jq -r '.[]' <<< "$FILEMAP_STATES"); do
+            git fetch --no-tags --no-write-fetch-head origin "$rev"
+          done
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Compare the four independent Linux checkout commands with the pinned historical script
+        env:
+          CHECKOUT_COMPARISON_HOSTED: '1'
+        run: python3 -I -B "$RUNNER_TEMP/checkouts.py"
+      - name: Run the public FILEMAP Make and registered CI unit on the paired archives
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: producer-ci-entry-files-fixed
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
