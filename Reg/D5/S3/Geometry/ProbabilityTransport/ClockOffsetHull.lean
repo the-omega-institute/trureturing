@@ -32,10 +32,11 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ (J : ℝ) {d : ℝ}, 0 < d →
-    convexHull ℝ (attainable J d) = R.readout () d J ∧
+    let K := R.readout () d J
+    convexHull ℝ (attainable J d) = K ∧
     ∀ l u : Fin 2 → ℝ,
       (∃ w : Fin 2 → ℝ, ∀ a ∈ attainable J d, ∀ r ∈ Icc l u,
-        pairing w a < pairing w r) ↔ Disjoint (Icc l u) (R.readout () d J)
+        pairing w a < pairing w r) ↔ Disjoint (Icc l u) K
 
 private theorem zero_response_mem (J : ℝ) : (0 : Fin 2 → ℝ) ∈ attainable J 1 := by
   exact ⟨1, by norm_num, 0, by norm_num, by simp⟩
@@ -102,15 +103,10 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     definition := none
     coordinates := #[1]
     readouts := #[{
-      path := #["body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "value"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }, {
-      path := #["body", "body", "body", "arg", "body", "body", "arg", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
+      stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

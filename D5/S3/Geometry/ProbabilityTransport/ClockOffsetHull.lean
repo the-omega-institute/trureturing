@@ -11,7 +11,6 @@ module
 public import D5.S3.Geometry.ProbabilityTransport.ClockOffsetSeparation
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.LocallyConvex.Separation
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -127,10 +126,11 @@ private theorem dot_representation (f : StrongDual ℝ (Fin 2 → ℝ)) :
 /-- A single signed weight separates all attainable means from a readout box exactly when the
 box misses the endpoint triangle. The same triangle is the convex hull of the attainable means. -/
 theorem attainable_hull_and_uniform_separation (J : ℝ) {d : ℝ} (hd : 0 < d) :
-    convexHull ℝ (attainable J d) = endpointHull J d ∧
+    let K := endpointHull J d
+    convexHull ℝ (attainable J d) = K ∧
     ∀ l u : Fin 2 → ℝ,
       (∃ w : Fin 2 → ℝ, ∀ a ∈ attainable J d, ∀ r ∈ Icc l u,
-        pairing w a < pairing w r) ↔ Disjoint (Icc l u) (endpointHull J d) := by
+        pairing w a < pairing w r) ↔ Disjoint (Icc l u) K := by
   refine ⟨attainable_hull J hd, fun l u => ?_⟩
   constructor
   · rintro ⟨w, hw⟩
