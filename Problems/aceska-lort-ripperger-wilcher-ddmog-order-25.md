@@ -27,7 +27,7 @@ Theorem 1.14 and Table 2.
 | --- | --- |
 | Oriented simple graph of order 25 | `D : Digraph (Fin 25)` and `Std.Asymm D.Adj` specify the vertex count and exclude loops and opposite arcs. A bijection with `Fin 25` relabels any 25-element vertex set. |
 | Connected | `D.toSimpleGraphInclusive.Connected` requires connectivity after forgetting the directions. |
-| Difference distance magic labeling | `f : Fin 25 → ℤ` and `IsDDMLabeling D f` specify a bijection onto the integer labels $1$ through $25$ and a common incoming-minus-outgoing weight. Weighted cancellation forces any integer common weight to be zero, which is represented by the reused predicate. |
+| Difference distance magic labeling | `f : Fin 25 → ℤ` and `IsDDMLabeling D f` specify a bijection onto the integer labels $1$ through $25$ and a common natural-valued incoming-minus-outgoing weight. Weighted cancellation with positive labels forces every common integer weight to be zero, so the predicate also covers an integer common weight at order 25. |
 | Connected minimum | `IsLeast` asserts that 38 is feasible and that every feasible `edgeCount D` is at least 38. |
 | Comparison with $MS(25)$ | The Lean endpoint gives 38. Combining it with the paper's $MS(25)$ gives equality at order 25. |
 
