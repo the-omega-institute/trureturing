@@ -17,6 +17,7 @@ internal sealed class LowerBoundSixDocument : IScribeDocumentDefinition
             Node("multiset_f6_ge_64", "Multiset exact double covers",
                 "For every finite multiset of proper boxes in the ternary six-cube, if each point belongs to exactly two occurrences, the multiset cardinality is at least 64.", DescribeRole.Theorem)),
         [DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/TernaryDoubleCover/BoxModel")),
+         DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity")),
          DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/TernaryDoubleCover/WhiteInequality")),
          DocumentEdge.Dependency.Create(GidRef.Create("D5/S3/Combinatorics/TernaryDoubleCover/SignedIncidence"))]));
 

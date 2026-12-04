@@ -182,7 +182,7 @@ Lean statement: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.plug`
 
 *Commentary.*
 
-Change a baseline six-dimensional point at coordinate i to x, then at coordinate j to y.
+Set coordinate i to x and coordinate j to y when j differs from i. Outside both axes the point agrees with the baseline.
 
 **Theorem 1.16 (First varying coordinate).**
 
@@ -194,7 +194,7 @@ Lean statement: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.plug_apply
 
 *Commentary.*
 
-When the varying coordinates differ, the point has first varying color x.
+The point has color x at its first varying coordinate, including when both axes coincide.
 
 **Theorem 1.17 (Second varying coordinate).**
 
@@ -268,19 +268,7 @@ Lean statement: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.planeSecti
 
 Choose exactly the baselines that are zero at the two varying axes.
 
-**Theorem 1.23 (Ordered representatives of axis pairs).**
-
-Lean statement: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.card_lt_pairs`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.card_lt_pairs` (`✓ std3`). ∎
-
-*Citation.* Patrick White (2026). *New bounds for double covers of the discrete box {0,1,2}^d*. DOI: [10.48550/arXiv.2607.09014](https://doi.org/10.48550/arXiv.2607.09014). URL: <https://arxiv.org/abs/2607.09014v1>.
-
-*Commentary.*
-
-The number of pairs of elements of a finite set of axes with first axis less than second is its cardinality choose two.
-
-**Theorem 1.24 (Total planar singleton traces).**
+**Theorem 1.23 (Total planar singleton traces).**
 
 Lean statement: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.plane_count`
 
@@ -300,7 +288,6 @@ For every indexed box family, the sum of the singleton-trace counts over all coo
 - Truth anchor: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.Scount`
 - Truth anchor: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.Side`
 - Truth anchor: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.axisPairs`
-- Truth anchor: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.card_lt_pairs`
 - Truth anchor: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.colPairOnly`
 - Truth anchor: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.lemmaC`
 - Truth anchor: `D5/S3/Combinatorics/TernaryDoubleCover/PlaneRigidity.memb`

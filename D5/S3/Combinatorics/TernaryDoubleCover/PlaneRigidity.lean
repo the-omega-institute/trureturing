@@ -445,13 +445,6 @@ private lemma Acount_traceM {ι : Type*} [Fintype ι] (B : ι → Box 6) (i j : 
     _ = (univ.filter (fun t => ((B t).side i).card = 1 ∧ ((B t).side j).card = 1 ∧
           ∀ c, c ≠ i → c ≠ j → z c ∈ (B t).side c)).card := hfiber.symm
 
-/-- Among the ordered pairs `i < j` of `Fin 6`, the number with both coordinates in `S`
-is `C(|S|, 2)`. Concrete instance over `Fin 6` (64 subsets × 36 pairs), by `decide`. -/
-lemma card_lt_pairs (S : Finset (Fin 6)) :
-    ((univ : Finset (Fin 6 × Fin 6)).filter
-        (fun p => p.1 < p.2 ∧ p.1 ∈ S ∧ p.2 ∈ S)).card = S.card.choose 2 := by
-  revert S; decide
-
 /-- A box has exactly `C(6 − k, 2)` axis pairs `i < j` with both sides singleton:
 the singleton coordinates number `6 − k`. -/
 private lemma card_singleton_pairs (b : Box 6) :
@@ -476,7 +469,14 @@ private lemma card_singleton_pairs (b : Box 6) :
     unfold axisPairs
     rw [Finset.filter_filter]
     exact Finset.filter_congr (fun p _ => by simp)
-  rw [hfe, card_lt_pairs (univ.filter (fun i : Fin 6 => (b.side i).card = 1)), hS]
+  rw [hfe]
+  let S := univ.filter (fun i : Fin 6 => (b.side i).card = 1)
+  have hpair : ((univ : Finset (Fin 6 × Fin 6)).filter
+      (fun p => p.1 < p.2 ∧ p.1 ∈ S ∧ p.2 ∈ S)) =
+      (S ×ˢ S).filter (fun p => p.1 < p.2) := by
+    ext p
+    simp [Finset.mem_product, and_comm]
+  rw [hpair, Finset.card_product_filter_lt, hS]
 
 /-- **The transverse count.** If a box has singleton sides at both `i` and `j` (`i ≠ j`),
 the points of the canonical section it contains off `{i, j}` form a `piFinset` of size

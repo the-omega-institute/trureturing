@@ -783,18 +783,24 @@ private lemma plane_pair_reindex {ι : Type*} [Fintype ι] (B : ι → Box 6) {i
 /-! ## Pairs of marked directions: `∑_{i<j} [P i]·[P j] = C(#P, 2)` -/
 
 /-- Summing the indicator product over the 15 axis pairs counts the unordered pairs inside
-the marked subset — `C(∑ᵢ [P i], 2)` by `card_lt_pairs`. -/
+the marked subset — `C(∑ᵢ [P i], 2)` by the ordered-pair cardinality formula. -/
 private lemma sum_axisPairs_indicator (P : Fin 6 → Prop) [DecidablePred P] :
     (∑ p ∈ axisPairs, ((if P p.1 then 1 else 0) * (if P p.2 then 1 else 0) : ℕ))
       = (∑ i : Fin 6, (if P i then 1 else 0)).choose 2 := by
   have hq : (∑ i : Fin 6, (if P i then 1 else 0)) = (univ.filter P).card :=
     (Finset.card_filter P univ).symm
-  rw [hq, ← card_lt_pairs (univ.filter P), Finset.card_filter]
+  let S := univ.filter P
+  have hpair : ((univ : Finset (Fin 6 × Fin 6)).filter
+      (fun p => p.1 < p.2 ∧ p.1 ∈ S ∧ p.2 ∈ S)) =
+      (S ×ˢ S).filter (fun p => p.1 < p.2) := by
+    ext p
+    simp [Finset.mem_product, and_comm]
+  rw [hq, ← Finset.card_product_filter_lt, ← hpair, Finset.card_filter]
   unfold axisPairs
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl fun p _ => ?_
   by_cases h1 : P p.1 <;> by_cases h2 : P p.2 <;> by_cases h3 : p.1 < p.2 <;>
-    simp [h1, h2, h3]
+    simp [S, h1, h2, h3]
 
 /-- **Reorganization (slice 4b).** The crossing product `R·S`, summed over all coordinate
 2-planes, counts — per point of `[3]⁶` — the unordered pairs of pair-only lines through it:

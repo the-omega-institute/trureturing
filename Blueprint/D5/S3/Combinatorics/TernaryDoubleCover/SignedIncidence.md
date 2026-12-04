@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Combinatorics/TernaryDoubleCover/SignedIncidence.singleto
 
 *Commentary.*
 
-If the box sides are exactly the singletons specified by a point, its singleton-side sign equals that point's sign.
+For every box and test point, the product of the side signs over the singleton coordinates is either plus one or minus one.
 
 **Theorem 1.7 (Box sign by activity).**
 
@@ -170,7 +170,7 @@ Lean statement: `D5/S3/Combinatorics/TernaryDoubleCover/SignedIncidence.avoidanc
 
 *Commentary.*
 
-Fix an axis j with a nonempty allowed color set and at least s allowed colors at each other axis. If every allowed test point admits a change along j with distinct small-box signed residues modulo eight, at least s two-test boxes are incident to j.
+For an exact double cover, fix an axis j with a nonempty allowed color set and at least s allowed colors at each other axis. If every allowed test point admits a change along j with distinct small-box signed residues modulo eight, at least s two-test boxes are incident to j.
 
 **Definition 1.13 (Size classes).**
 
@@ -254,7 +254,7 @@ Lean statement: `D5/S3/Combinatorics/TernaryDoubleCover/SignedIncidence.local_pa
 
 *Commentary.*
 
-At a fixed coordinate, the parity of the combined point-box and one-test color counts is independent of the chosen color.
+For an exact double cover, at a fixed coordinate the parity of the combined point-box and one-test color counts is independent of the chosen color.
 
 **Theorem 1.19 (Singleton point-box side).**
 
