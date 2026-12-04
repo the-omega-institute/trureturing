@@ -12,7 +12,8 @@ internal sealed class TripleNonvanishingDocument : IScribeDocumentDefinition
         "Direct triple return amplitudes are nonzero when every order exceeds two.",
         H("Direct triple nonvanishing at all real times"),
         Blocks(
-            Paragraph(Text("The pair floor is 1/59 for every vertex and real time when both orders are at least three. "
+            Paragraph(Text("When both orders are at least three, the pair return modulus has a uniform lower bound "
+                + "of 1/59 over all vertices and real times. "
                 + "If the third shifted order c is at least 60, the triple recurrence is the weighted sum of "
                 + "the pair amplitude at ct and c times the pair amplitude at −t, divided by c + 1. The pair "
                 + "modulus is at most one, so the second summand strictly dominates the first.")),

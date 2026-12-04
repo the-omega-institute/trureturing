@@ -6,7 +6,7 @@ A common prime in the shifted orders excludes unit circle roots for sorted tripl
 
 A unit-circle root of a monic integral polynomial also vanishes on its reciprocal by complex conjugation. The root's monic integral minimal polynomial divides both and preserves positive degree after reduction. Coprimality after reduction rules out that root.
 
-If a prime divides the three shifted orders, the integral numerator reduces to a monomial and the reciprocal reduces to one. This is the triple range of the sufficient common-gcd family already given in Corollary 5.13 of Meagher, Monterde and Nguyen.
+If a prime divides the three shifted orders, the integral numerator reduces to a monomial and the reciprocal reduces to one. This unit-circle exclusion is the three-factor specialization of Lemma 5.11 of Meagher, Monterde and Nguyen. Their Theorem 5.12 applies the lemma to connected, integral, walk-regular graphs whose non-valency eigenvalue multiplicities share a divisor greater than one. Corollary 5.13 gives the common-gcd family of direct products of complete graphs.
 
 In the formulas, K gives a complete graph of the indicated order, Direct and Box give graph products, A gives a diagonal adjacency return amplitude, and S gives vertex sedentariness. E(t,x) is exp(itx). P and L denote the shifted polynomial and unshifted Laurent numerator. Eval is polynomial evaluation, Rev is reversal, Red is reduction modulo 65537, and Exceptional is the specified residual domain.
 
@@ -16,9 +16,7 @@ $$\forall a, b, c\in \mathbb{N}, ((2 \le a) \land (a \le b) \land (b \le c)) \Ri
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CompleteGraphProducts/CommonDivisor.triple_laurent_nonzero_of_common_gcd` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Karen Meagher, Hermie Monterde, Tung T. Nguyen (2026). *Sedentariness in Cayley graphs*. DOI: [10.48550/arXiv.2611.00567](https://doi.org/10.48550/arXiv.2611.00567). URL: <https://arxiv.org/abs/2611.00567v1>.
+*Citation.* Karen Meagher, Hermie Monterde, Tung T. Nguyen (2026). *Sedentariness in Cayley graphs*. DOI: [10.48550/arXiv.2611.00567](https://doi.org/10.48550/arXiv.2611.00567). URL: <https://arxiv.org/abs/2611.00567v1>.
 
 *Commentary.*
 

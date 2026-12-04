@@ -8,7 +8,7 @@ Meagher, Monterde and Nguyen ask in §9, p. 27, “Is it the case that the Carte
 
 The theorem covers every ordered family of zero, one, two or three complete graphs, with orders at least two and with repetitions allowed. The empty product is the singleton edgeless graph with return amplitude one. Each graph is called sedentary if at each vertex there is a positive real lower bound on the modulus of the diagonal of exp(itA) for every positive real time. This uses the adjacency matrix A and the amplitude modulus.
 
-The Cartesian walk factors into the individual complete graph walks. The direct triple proof uses the exact pair floor, the strict signed dominance and common divisor tests, and the checked reciprocal polynomial certificates. A factor of order two produces a positive-time zero in both products.
+The Cartesian walk factors into the individual complete graph walks. The direct triple proof uses a uniform lower bound of 1/59 for the pair return modulus when both orders are at least three, the strict signed dominance and common divisor tests, and the checked reciprocal polynomial certificates. A factor of order two produces a positive-time zero in both products.
 
 The source asks about arbitrary finite families. The direct product with four or more factors of orders at least three and no common divisor of the shifted orders is outside this theorem.
 

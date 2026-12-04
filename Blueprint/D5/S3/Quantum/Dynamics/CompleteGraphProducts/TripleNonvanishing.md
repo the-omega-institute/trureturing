@@ -4,7 +4,7 @@
 
 Direct triple return amplitudes are nonzero when every order exceeds two.
 
-The pair floor is 1/59 for every vertex and real time when both orders are at least three. If the third shifted order c is at least 60, the triple recurrence is the weighted sum of the pair amplitude at ct and c times the pair amplitude at −t, divided by c + 1. The pair modulus is at most one, so the second summand strictly dominates the first.
+When both orders are at least three, the pair return modulus has a uniform lower bound of 1/59 over all vertices and real times. If the third shifted order c is at least 60, the triple recurrence is the weighted sum of the pair amplitude at ct and c times the pair amplitude at −t, divided by c + 1. The pair modulus is at most one, so the second summand strictly dominates the first.
 
 For smaller shifted orders, sort the parameters. Use signed dominance when the final spectral weight is greater than the sum of the others. A common prime divisor gives the published sufficient case. The remaining sorted triples use the finite reciprocal certificates. The spectrum formula transfers nonvanishing to the exact return amplitude.
 
