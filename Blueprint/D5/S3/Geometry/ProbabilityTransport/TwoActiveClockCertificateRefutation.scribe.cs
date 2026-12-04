@@ -55,14 +55,16 @@ internal sealed class TwoActiveClockCertificateRefutationDocument : IScribeDocum
                             + "coefficients are nonnegative. This excludes the point from "
                             + "the fixed-offset triangle throughout the closed window.")),
                     Paragraph(Text(
-                        "At U = 83/40, the point is in both mixed-offset triangles. "
+                        "Let U = 83/40 be the witness in the z-coordinate and "
+                            + "uStar = log U - T its offset in [-b,b]. The point is in "
+                            + "both mixed-offset triangles. "
                             + "The earlier triangle uses zero, the slow response at L, "
                             + "and the fast response at U. The later triangle uses zero, "
                             + "the slow response at U, and the fast response at R. At the "
                             + "same horizontal coordinate the point lies between the fast "
                             + "ray and the corresponding chord in each triangle. A split at "
-                            + "or after U leaves the earlier triangle's vertices together. "
-                            + "A split before U leaves the later triangle's vertices together. "
+                            + "or after uStar leaves the earlier triangle's vertices together. "
+                            + "A split before uStar leaves the later triangle's vertices together. "
                             + "Linearity then rules out strict separation on the affected side.")),
                     Paragraph(Text(
                         "The counterexample uses independently prescribed active rates and "
