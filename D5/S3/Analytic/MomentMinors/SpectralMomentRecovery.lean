@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Analytic/MomentMinors/SpectralMomentRecovery
    mirror-E: none(waiver:determinantal-spectral-moment-recovery)
    anchors: []
-   utility: kind=none
+   utility: none
    digest: Local power and coalescence curvature recover moments up to one reflection. -/
 module
 
@@ -411,7 +411,5 @@ theorem moments_and_law_eq_or_reflected (μ ν : Measure ℝ)
       have hmap := congrArg (Measure.map (fun x : ℝ => -x)) hlaw
       rw [reflect_involution] at hmap
       exact hmap.symm
-
-#print axioms moments_and_law_eq_or_reflected
 
 end D5.S3.Analytic.MomentMinors.SpectralMomentRecovery
