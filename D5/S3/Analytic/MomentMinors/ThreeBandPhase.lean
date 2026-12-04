@@ -524,7 +524,7 @@ theorem circularGap_sum {N : ℕ} (L : ℝ) (u : Fin (N + 1) → ℝ) :
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Equiv.sum_comp]
   simp
 
-theorem negative_residuals {N : ℕ} {L w : ℝ}
+private theorem negative_residuals {N : ℕ} {L w : ℝ}
     (hN : 0 < N) (hwidth : (N : ℝ) * w ≤ L)
     (e : Fin (N + 1) → ℝ) (he : ∀ i, |e i| < w) (hs : ∑ i, e i = -L) :
     ∀ i, e i < 0 := by
