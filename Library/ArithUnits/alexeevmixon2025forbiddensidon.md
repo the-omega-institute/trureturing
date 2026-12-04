@@ -5,11 +5,12 @@ year: 2025
 title: "Forbidden Sidon subsets of perfect difference sets, featuring a human-assisted proof"
 doi: 10.48550/arXiv.2510.19804
 url: https://arxiv.org/abs/2510.19804v2
-claim: "Theorem 8 excludes the marks 1, 2, 4, 8 at prime orders. Section 3 gives an order-eight example. Section 8 asks for the smallest size of a forbidden Sidon set."
+claim: "Theorem 8 excludes the marks 1, 2, 4, 8 at prime orders. Section 3 gives an order-eight example. Section 8 asks for the smallest size of a forbidden Sidon set. Construction 15 gives a cubic recurrence for perfect difference sets."
 strata_touched:
   - D5/S3/Combinatorics/CyclicDifferenceSets/DoublingChain
   - D5/S3/Combinatorics/CyclicDifferenceSets/OrderCriterion
   - D5/S3/Combinatorics/CyclicDifferenceSets/UnitExistence
+  - D5/S3/Geometry/FiniteGeometry/AlexeevMixonConstruction15
 license: citation-only
 triage: anchor
 ---
@@ -30,6 +31,14 @@ The order-eight example is the cyclic perfect difference set
 five-point forbidden Sidon set and asks for the minimum size. Sawin
 shows that every three-point integer Sidon set extends, giving the
 lower bound four. [Triple extension](https://mathoverflow.net/a/501999)
+
+In §4, Construction 15 (p. 7) starts the recurrence at 0, 0, 1 over
+GF(q), with coefficients a₁, a₂, a₃ on the three preceding terms in
+order of decreasing index. For some triples the zero indices are periodic
+modulo q² + q + 1 and give a perfect difference set. The paragraph after
+Construction 15 says that the successful triples can be classified.
+Alexeev and Mixon credit Hall's 1938 paper through his 1947 paper.
+[Construction 15, p. 7](https://arxiv.org/pdf/2510.19804v2#page=7)
 
 ## Related results
 
