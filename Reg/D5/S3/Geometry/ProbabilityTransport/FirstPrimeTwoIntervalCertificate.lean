@@ -53,7 +53,7 @@ abbrev arena : Arena where
   Law R := ∀ {rates : Set ℝ} {a b d t₀ t₁ : ℝ},
     0 < d → 0 < t₀ → t₀ ≤ t₁ → log 2 < a*t₀ → b*(t₁+d) < log 3 →
     a ∈ rates → b ∈ rates → rates ⊆ Icc a b →
-    convexHull ℝ (sweptVertices rates d t₀ t₁) \ commonOffsetSet rates d t₀ t₁ ⊆
+    convexHull ℝ (sweptVertices rates d t₀ t₁) \ commonOffsetSet rates d t₀ t₁ =
       R.readout () ⟨rates,b,d,t₀⟩ t₁
 
 private theorem bridge : (type_of% @exactly_two) ↔ arena.Law actual := Iff.rfl
@@ -160,10 +160,11 @@ private theorem reading_unattainable : reading ∉ commonOffsetSet rates δ τ�
     exact reading_not_segment _ ht
 
 private theorem sample_law (R : Realization signature) (h : arena.Law R) :
-    reading ∈ R.readout () parameters τ₁ :=
-  h (rates := rates) (a := 1) (b := 1) (d := δ) (t₀ := τ₀) (t₁ := τ₁)
-    δ_pos τ₀_pos τ_order window_lo window_hi rates_in rates_in rates_sub
-    ⟨reading_sweep, reading_unattainable⟩
+    reading ∈ R.readout () parameters τ₁ := by
+  unfold parameters
+  rw [← h (rates := rates) (a := 1) (b := 1) (d := δ) (t₀ := τ₀) (t₁ := τ₁)
+    δ_pos τ₀_pos τ_order window_lo window_hi rates_in rates_in rates_sub]
+  exact ⟨reading_sweep, reading_unattainable⟩
 
 private theorem rejected_law : ¬ arena.Law rejected := fun h => sample_law rejected h
 
@@ -176,9 +177,8 @@ private theorem dependence : ObservationalDependence signature actual := by
   have hm := sample_law actual (bridge.mp (@exactly_two))
   rw [← eq] at hm
   change reading ∈ certificateRegion rates 1 δ τ₀ τ₀ at hm
-  obtain ⟨⟨t,ht,_,hleft,_⟩,hn⟩ := hm
-  obtain rfl : t = τ₀ := le_antisymm ht.2 ht.1
-  exact hn hleft
+  obtain ⟨⟨_,ht,_,_,_⟩,_⟩ := hm
+  exact (lt_irrefl τ₀) (ht.1.trans ht.2)
 
 def source : Registration arena (type_of% @exactly_two) where
   actual := actual
