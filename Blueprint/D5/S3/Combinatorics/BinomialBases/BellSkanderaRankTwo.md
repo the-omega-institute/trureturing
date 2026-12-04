@@ -31,3 +31,4 @@ The first c₂ colex edges are a clique on a vertices and b edges incident to th
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/BinomialBases/BellSkanderaRankTwo.coeff_three_le_rankTwo`
+- Dependency: [D5/S3/Analytic/RealRootedCoefficientNewton](../../Analytic/RealRootedCoefficientNewton.md)
