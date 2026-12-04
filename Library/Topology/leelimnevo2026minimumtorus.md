@@ -1343,3 +1343,27 @@ The proof of the lower bound uses the previously replayed finite
 certificates. Lean formalization is recorded in the request.
 
 [Proof and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420827734)
+
+## Eight-label restrictions at fifteen vertices
+
+If a four-dimensional rational degree-one subspace on fifteen
+vertices carries two independent triple products, every eight-label
+restriction has rank at least three. If it carries at least three
+independent triple products, every seven- and eight-label restriction
+is injective.
+
+A rank-two eight-label cut forces its complement to be the
+seven-vertex torus. Both sides would have the same two-dimensional
+restriction kernel. The Mayer–Vietoris connecting map would then
+give at least three middle-section components on which the same
+double product survives. Each must project onto all fourteen
+triangles of the seven-vertex torus, and use at least seven labels
+on the other side. Counting neighbors of each of the eight labels
+across these components excludes the required triangle coverage.
+At triple-product rank at least three, each nonzero degree-one
+class gives at least two independent triple products by
+multiplication. A complementary cut on at most eight labels can
+detect at most one degree-two product, so a degree-one class
+cannot vanish on either side.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421112746)
