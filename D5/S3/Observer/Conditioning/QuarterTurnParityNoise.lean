@@ -19,8 +19,10 @@ structure Preparation where
   origin : Phase
   increments : Fin 6 → Phase
 
-private def role (x : Word 6) : Bool := decide (x.card % 2 = 1)
-private def trial (p : Preparation) : Trial 6 := ⟨role, p.x, p.origin, p.increments⟩
+/-- Boolean target on the six-bit parity table. -/
+def role (x : Word 6) : Bool := decide (x.card % 2 = 1)
+/-- The affine circle trial evaluated by the six-bit readout. -/
+def trial (p : Preparation) : Trial 6 := ⟨role, p.x, p.origin, p.increments⟩
 
 /-- Number of six-bit parity residuals within the given closed circle window. -/
 def observed (p : Preparation) := noisyScore (trial p) p.radius
