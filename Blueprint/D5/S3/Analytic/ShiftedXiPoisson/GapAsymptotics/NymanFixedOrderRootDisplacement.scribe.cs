@@ -38,7 +38,7 @@ internal sealed class NymanFixedOrderRootDisplacementDocument : IScribeDocumentD
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "Fix a positive depth a, a natural depth exponent m, and r ≥ 1. The normalized remainder satisfies "
+                    "For a positive depth a, a natural depth exponent m, r ≥ 1, and 0 ≤ p < q, the normalized remainder satisfies "
                     + "0 ≤ Jᵣ₊₂(a) − Aᵣ/hᵣ ≤ Cᵣ₊₂(a) · (2r+3)q/(r+1), where Cⱼ(a) is the corresponding depth remainder at zero "
                     + "and Jⱼ(a) is its integral mass. Cauchy's mean value theorem bounds the moment ratio Kᵣ/hᵣ before the nodes coalesce."))),
                 DescribeRole.Theorem),
@@ -51,7 +51,8 @@ internal sealed class NymanFixedOrderRootDisplacementDocument : IScribeDocumentD
                 Blocks(Paragraph(Text(
                     "Fix natural numbers k and r, put m = k+1 and d = k+2, and let t tend to zero from the right. "
                     + "Suppose q tends to zero and eventually 0 < p < q. Write N = pq(p+q), λ = N^(1/d) and c = (2m)^(1/d). "
-                    + "Take the two-term integral approximation B₀ and add N times the sum of hⱼJⱼ₊₂ − Cⱼ₊₂Kⱼ over j < r at a = 1−x. "
+                    + "At a = 1−x, start with B₀ = 2a^(−m) − 2pq[2a^(−m) + ma^(−m−1)] and add "
+                    + "N times the sum of hⱼJⱼ₊₂ − Cⱼ₊₂Kⱼ over j < r. "
                     + "For r = 0 the sum is empty. With B the resulting integral approximation and P̃ the exact pole numerator, "
                     + "the balance y^d B(λy) − P̃(λy) eventually has an interior root in (c/2,3c/2), unique throughout [c/2,3c/2]."))),
                 DescribeRole.Theorem),
