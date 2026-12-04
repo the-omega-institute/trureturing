@@ -1204,3 +1204,28 @@ the two external completions required per outer face. This holds at
 every chamber magnitude and branching rank.
 
 [Branching bound and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418377577) · [Fan exclusion and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418530211)
+
+## Size and spherical boundary of a maximal-coefficient chamber
+
+At any branching rank, a chamber of maximal coefficient magnitude
+contains at least nine tetrahedra. Two cofaces with that magnitude
+at a branching triangle would force a zero third coefficient or
+one of twice the magnitude. Thus each boundary triangle of the
+chamber needs two exterior cofaces. The seven-label face bound
+gives the necessary label counts for small dual graphs. The earlier
+coface capacity checks then apply using the exclusion of actual
+edge-link triangles and squares. The independent review replayed
+the graph classification and finite capacity bounds.
+
+The boundary of such a chamber cannot be a stacked sphere or an
+octahedron. An admissible ball filling gives two closed comparison
+cycles after splitting the detecting cycle along the chamber.
+Both have smaller support when the ball uses fewer tetrahedra
+than the chamber and its complement. The bound of two branching
+faces per tetrahedron supplies the requisite complement size.
+In the octahedral case with no admissible diagonal filling, the
+outside traces give the contradiction. Any spherical boundary
+therefore has at least seven labels. The incidence-three branch
+remains open.
+
+[Chamber size proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418743243) · [Spherical boundary proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418934413)
