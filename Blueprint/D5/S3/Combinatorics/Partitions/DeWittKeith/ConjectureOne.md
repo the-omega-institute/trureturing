@@ -22,6 +22,10 @@ Lean statement: `D5/S3/Combinatorics/Partitions/DeWittKeith/ConjectureOne.conjec
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/DeWittKeith/ConjectureOne.conjectureOne` (`✓ std3`). ∎
 
+*Resolves.* `Problems/dewitt-keith-rank-parity-conjecture-one` (proved) by `D5/S3/Combinatorics/Partitions/DeWittKeith/ConjectureOne.conjectureOne`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"dewitt-keith-rank-parity-conjecture-one","declaration_gid":"D5/S3/Combinatorics/Partitions/DeWittKeith/ConjectureOne.conjectureOne","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Eli R. DeWitt, William J. Keith (2025). *Combinatorial proof of a congruence for partitions into two sizes of part*. DOI: [10.48550/arXiv.2507.13566](https://doi.org/10.48550/arXiv.2507.13566). URL: <https://arxiv.org/abs/2507.13566v1>.
