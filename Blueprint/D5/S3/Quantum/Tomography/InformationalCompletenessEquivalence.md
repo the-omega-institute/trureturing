@@ -24,6 +24,8 @@ In multiphoton shadow tomography the ideal frame eigenvalue on each adjoint-towe
 
 A Laguerre comparison gives the adjoint multiplier the lower bound 1/(20(M²−1)). For three modes every sector has a strictly positive multiplier at every real noise strength. An exact finite check through rank 25 meets uniform analytic bounds for all larger ranks. The Library proof gives the rational certificates and the bounds in the three noise regimes.
 
+The rank-two sector has a strictly positive multiplier for every mode count and every real noise strength. With M≥6 the multiplier is at least 1/[25000 M²(M−1)(M+3)]. A projection determinantal identity gives positivity when the trace variance exceeds three. Exact rational Hermite and Bessel estimates cover the remaining strengths. An ideally visible rank-two sector therefore remains identifiable throughout this model.
+
 At fixed nonzero noise, the high-rank multiplier decays as a positive constant times rank to the power 1−M. The constant is proportional to the periodized GUE eigenvalue-difference density at zero. For each mode count, sufficiently high ranks are positive uniformly over noise strengths bounded away from zero.
 
 In three modes, when the squared noise strength is c/(k+1) with c positive, the multiplier decays exponentially as the rank k increases. The logarithmic growth rate of the inverse amplification per rank is the smaller of c and π²/c. The Library proof gives the two leading contributions across this transition.
