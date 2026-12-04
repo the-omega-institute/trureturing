@@ -426,17 +426,6 @@ private theorem two_block_independent {n : ℕ} (u v : Fin n → Weights n)
   | inl j => exact hu _ hp j
   | inr j => exact hv _ hq j
 
-/-- Every specified seed and three-marker tuple has a genuine no-return
-third-latched starting history in active p. -/
-theorem third_latched_p_cut (rho b1 b2 b3 : Letter) :
-    ∃ (h : List Operation) (S : ℕ) (C : Counts),
-      run h = some (atPhase 3 (markerRegisters rho [b1,b2,b3]) S C .p) := by
-  let nf : PrefixForm := ⟨[], .acquired rho
-    (.segment 0 b1 (.segment 0 b2 (.segment 0 b3 (.active 0 .p))))⟩
-  refine ⟨render nf, (reconstruct nf).source.payloadReturns, (reconstruct nf).counts, ?_⟩
-  rw [run_render]
-  rfl
-
 def survivalHistory (h : List Operation) (j : ℕ) (s : ActivePhase) : List Operation :=
   h ++ reads (loopWord j ++ phaseWord s)
 
@@ -623,7 +612,6 @@ theorem actual_native_linear_decoder_lower_bound {n k : ℕ}
   have hc := hind.fintype_card_le_finrank
   simpa [Module.finrank_pi, Fintype.card_sum, two_mul] using hc
 
-#print axioms third_latched_p_cut
 #print axioms survival_history_legal
 #print axioms actual_survival_family_independent
 #print axioms actual_native_linear_decoder_lower_bound

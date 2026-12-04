@@ -90,19 +90,9 @@ Lean statement: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/
 
 Under the same legal native history, phase and finite prior support hypotheses, equality of these 2*n conditional length probabilities is equivalent to equality of the original residual transcript laws. The reverse direction uses the existing complete original recovery equivalence. This is a statement about distributions, not an extra probability query port or a claim of identifying the actually sampled hidden depth.
 
-**Theorem 1.8 (Reachable third-latched initial history).**
+For every specified seed rho and first three markers b1,b2,b3, use the native no-return PrefixForm with acquired rho and three successive segment 0 b1, segment 0 b2, segment 0 b3, then active 0 p. The existing frozen NativeAcquiredPrefixState.run_render establishes that its rendered history reaches the reconstructed third-latched p state with exactly those marker registers; this direct application requires no duplicate theorem.
 
-Lean statement: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/TwoPhaseLengthWindow.third_latched_p_cut`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/TwoPhaseLengthWindow.third_latched_p_cut` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For every choice of seed and first three marker letters there exists a legal finite history in active fourth-segment p with those marker registers. The native grammar gives a no-return form and its existing run-render theorem witnesses legality.
-
-**Theorem 1.9 (Every prescribed p or beta survival cut is legal).**
+**Theorem 1.8 (Every prescribed p or beta survival cut is legal).**
 
 Lean statement: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/TwoPhaseLengthWindow.survival_history_legal`
 
@@ -114,7 +104,7 @@ Lean statement: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/
 
 From any such actual p cut, append j native beta-alpha return pairs and, for beta only, one final beta. The resulting initialized run has the exact preserved marker registers, increased return bank and counters, and specified phase. No reset or fresh depth is introduced.
 
-**Theorem 1.10 (Actual histories span both activity blocks).**
+**Theorem 1.9 (Actual histories span both activity blocks).**
 
 Lean statement: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/TwoPhaseLengthWindow.actual_survival_family_independent`
 
@@ -126,7 +116,7 @@ Lean statement: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/
 
 Let a single installed prior have nonzero probability at every indexed depth, with distinct positive Fibonacci ratios. From one reachable active p cut take the n p and n beta histories described above, for j from zero to n-1. Their actual posterior signed-carrier vectors are linearly independent. Each row is the positive initial history mass multiplied by xi_i^j and divided by its positive native normalizer, with the extra beta factor u_i in the beta block. Vandermonde invertibility and the nonzero row and column scalings show each block is independent. Both actual phase blocks are disjoint.
 
-**Theorem 1.11 (Sharp fixed linear decoder dimension on actual histories).**
+**Theorem 1.10 (Sharp fixed linear decoder dimension on actual histories).**
 
 Lean statement: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/TwoPhaseLengthWindow.actual_native_linear_decoder_lower_bound`
 
@@ -149,7 +139,6 @@ If the same installed prior vanishes outside the n indexed depths and is positiv
 - Truth anchor: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/TwoPhaseLengthWindow.native_finite_window_recovers`
 - Truth anchor: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/TwoPhaseLengthWindow.native_length_window_iff_residual`
 - Truth anchor: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/TwoPhaseLengthWindow.survival_history_legal`
-- Truth anchor: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/TwoPhaseLengthWindow.third_latched_p_cut`
 - Truth anchor: `D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FinitePhase/TwoPhaseLengthWindow.window_injective`
 - Dependency: [D5/S3/Analytic/GoldenTomography/FiniteVandermondeTomography](../../../../Analytic/GoldenTomography/FiniteVandermondeTomography.md)
 - Dependency: [D5/S3/Observer/ProbabilisticClosure/TrajectoryLaws/FourthSegmentLawRecovery](../FourthSegmentLawRecovery.md)
