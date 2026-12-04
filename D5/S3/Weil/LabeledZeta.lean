@@ -7,6 +7,11 @@
 
 import D5.S3.Weil.Convention
 
+/-! # Nonvanishing of the labeled zeta vector
+
+For an additive real length, the coordinate at zero equals one for every complex parameter.
+-/
+
 namespace D5.S3.Weil.LabeledZeta
 
 /-- An additive real length on a ledger monoid. -/

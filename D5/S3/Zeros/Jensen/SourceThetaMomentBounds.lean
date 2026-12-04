@@ -12,6 +12,12 @@ import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic
 
+/-! # Bounds on the even moments of the theta kernel
+
+A Gaussian majorant gives integrability of all raw even moments of the fixed theta kernel.
+The kernel is continuous and strictly positive, so each of these moment integrals is positive.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 

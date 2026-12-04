@@ -11,6 +11,13 @@ import D5.S3.Zeros.Symmetry.ZetaConjugationCovariance
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Eval.Degree
 
+/-! # Degree lowering for normalized Jensen polynomials
+
+For each index `d ≥ 2`, a derivative identity relates the normalized Jensen polynomials at
+indices `d` and `d - 1` for any real coefficient sequence. It specializes to the even moments of
+the theta density divided by the corresponding factorials.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
