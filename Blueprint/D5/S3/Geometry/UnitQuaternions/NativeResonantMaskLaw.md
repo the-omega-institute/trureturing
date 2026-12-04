@@ -4,7 +4,7 @@
 
 When do the four native readings agree, and what information do the eight masks retain?
 
-Compare the two specified wrong i and j half-turns in the global bit frame of the four-event calibration. Each chart may fit its own duration measure. The readings are the three one-bit marginals and the probability that the first two reported bits differ. The rates a,b,c are positive, both measures have integrable first and second powers, and the first measure has nonzero mean.
+Compare the two specified wrong i and j half-turns in the global bit frame of the four-event calibration. Each chart may fit its own duration measure. The four readings are the integrated weights of the three one-bit events and the integrated XOR event weight for the first two reported bits. The rates a,b,c are positive, both measures have integrable first and second powers, and the first measure has nonzero mean.
 
 **Theorem 1.1 (A coincidence leaves exactly a third-moment difference in the full native masks).**
 

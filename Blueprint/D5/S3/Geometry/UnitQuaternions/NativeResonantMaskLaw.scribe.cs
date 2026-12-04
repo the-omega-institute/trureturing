@@ -10,7 +10,7 @@ internal sealed class NativeResonantMaskLawDocument : IScribeDocumentDefinition
         "When do the four native readings agree, and what information do the eight masks retain?",
         H("Two rate resonances control collisions of the four readings"),
         Blocks(
-            Paragraph(Text("Compare the two specified wrong i and j half-turns in the global bit frame of the four-event calibration. Each chart may fit its own duration measure. The readings are the three one-bit marginals and the probability that the first two reported bits differ. The rates a,b,c are positive, both measures have integrable first and second powers, and the first measure has nonzero mean.")),
+            Paragraph(Text("Compare the two specified wrong i and j half-turns in the global bit frame of the four-event calibration. Each chart may fit its own duration measure. The four readings are the integrated weights of the three one-bit events and the integrated XOR event weight for the first two reported bits. The rates a,b,c are positive, both measures have integrable first and second powers, and the first measure has nonzero mean.")),
             Describe.Lean(DescribeId.Create("native-resonant-mask-law"),
                 DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/NativeResonantMaskLaw.native_resonant_mask_law"),
                 H("A coincidence leaves exactly a third-moment difference in the full native masks"),

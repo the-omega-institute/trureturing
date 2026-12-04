@@ -215,8 +215,8 @@ def resonantLaw (e : Comparison) (read : Bool → Reading) : Prop :=
         4*e.rates.fixed*e.rates.first*e.rates.second*
           |(∫ x : ℝ,x^3 ∂e.firstLaw) - (∫ x : ℝ,x^3 ∂e.secondLaw)|)
 
-/-- On the complete four-readout coincidence locus the total variation of the eight native
-mask masses follows by summing the eight signed gaps. It equals four times the rate product times the absolute third-moment gap. -/
+/-- On the four-readout collision locus the signed i-minus-j mask gaps alternate with parity.
+Half the sum of their absolute values is four times the rate product times the absolute cubic gap. -/
 theorem native_resonant_mask_law (e : Comparison) : resonantLaw e (observation e) := by
   intro hi hj ha hb hc hm
   have collision := four_readings_equal_iff e hi hj ha hb hc hm
