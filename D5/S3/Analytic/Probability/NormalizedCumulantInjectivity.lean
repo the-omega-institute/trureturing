@@ -5,14 +5,19 @@
    anchors: []
    utility: none
    digest: Global real injectivity classification of four normalized cumulant polynomials. -/
-import Mathlib.Algebra.QuadraticDiscriminant
-import Mathlib.Algebra.Order.Ring.Basic
-import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.QuadraticDiscriminant
+public import Mathlib.Algebra.Order.Ring.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Order.IntermediateValue
 
 /-! # Four normalized cumulant polynomials
 
@@ -25,7 +30,7 @@ from the polynomial identification statement here.
 
 set_option autoImplicit false
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
 
@@ -281,6 +286,132 @@ theorem phi_injective_iff (a : ℝ) : Function.Injective (Phi a) ↔ a ≠ 0 := 
     have hvariance := congrArg Prod.snd hpair
     norm_num at hvariance
   · exact injective_of_ne_zero a
+
+/-- Weighted homogeneity of the order-3 observation. -/
+lemma c3_scale (a d delta s : ℝ) :
+    C3 a (s * d) (s ^ 2 * delta) = s ^ 3 * C3 a d delta :=
+  scale_c3 a d delta s
+
+/-- Weighted homogeneity of the order-4 observation. -/
+lemma c4_scale (a d delta s : ℝ) :
+    C4 a (s * d) (s ^ 2 * delta) = s ^ 4 * C4 a d delta :=
+  scale_c4 a d delta s
+
+/-- Weighted homogeneity of the order-5 observation. -/
+lemma c5_scale (a d delta s : ℝ) :
+    C5 a (s * d) (s ^ 2 * delta) = s ^ 5 * C5 a d delta :=
+  scale_c5 a d delta s
+
+/-- Weighted homogeneity of the order-6 observation. -/
+lemma c6_scale (a d delta s : ℝ) :
+    C6 a (s * d) (s ^ 2 * delta) = s ^ 6 * C6 a d delta :=
+  scale_c6 a d delta s
+
+/-- For every nonzero real parameter, the first three observations coincide at
+two real pairs whose separation difference is exactly two. -/
+theorem prefix_collision (a : ℝ) (ha : a ≠ 0) :
+    ∃ d e delta gamma : ℝ, d - e = 2 ∧
+      C3 a d delta = C3 a e gamma ∧
+      C4 a d delta = C4 a e gamma ∧
+      C5 a d delta = C5 a e gamma := by
+  have hA : 0 < a ^ 2 := sq_pos_of_ne_zero ha
+  let H : ℝ → ℝ := fun u => a ^ 2 - 3 * (1 + a ^ 2) * u - 3 * u ^ 2
+  have hHcont : Continuous H := by dsimp [H]; fun_prop
+  have hH0 : 0 < H 0 := by simpa [H] using hA
+  have hHthird : H (1 / 3) < 0 := by dsimp [H]; nlinarith only []
+  obtain ⟨r, hr, hHr⟩ := intermediate_value_Icc'
+    (show (0 : ℝ) ≤ 1 / 3 by norm_num) hHcont.continuousOn
+    (show (0 : ℝ) ∈ Set.Icc (H (1 / 3)) (H 0) from ⟨hHthird.le, hH0.le⟩)
+  have hr0 : 0 < r := by
+    by_contra hn
+    have heq : r = 0 := le_antisymm (le_of_not_gt hn) hr.1
+    rw [heq] at hHr
+    exact (ne_of_gt hH0) hHr
+  have hrThird : r < (1 / 3 : ℝ) := by
+    by_contra hn
+    have heq : r = 1 / 3 := le_antisymm hr.2 (le_of_not_gt hn)
+    rw [heq] at hHr
+    exact (ne_of_lt hHthird) hHr
+  have hroot : a ^ 2 - 3 * (1 + a ^ 2) * r - 3 * r ^ 2 = 0 := hHr
+  have hrA : r < a ^ 2 := by
+    nlinarith only [hroot, hr0, sq_nonneg r, mul_pos hA hr0]
+  have hDpos (u : ℝ) (hu : u ∈ Set.Icc 0 r) : 0 < D (a ^ 2) u := by
+    dsimp [D]
+    exact mul_pos (by linarith only [hu.2, hrThird]) (by linarith only [hu.2, hrA])
+  have hSE (u z : ℝ) (hF : 15 * D (a ^ 2) u * z = a * T (a ^ 2) u) :
+      S (a ^ 2) u = 75 * D (a ^ 2) u ^ 2 * E a u z := by
+    calc
+      S (a ^ 2) u = 75 * D (a ^ 2) u ^ 2 * E a u z
+          - (u * (15 * D (a ^ 2) u * z + a * T (a ^ 2) u)
+              + 10 * a * (3 * u - 1) * D (a ^ 2) u)
+            * (15 * D (a ^ 2) u * z - a * T (a ^ 2) u) := by
+        dsimp [S, E]
+        ring
+      _ = _ := by rw [hF]; ring
+  have hS0 : S (a ^ 2) 0 < 0 := by
+    have hid : S (a ^ 2) 0 = -5 * (a ^ 2) ^ 2 * (1 + a ^ 2) := by
+      dsimp [S, T, D, R]
+      ring
+    rw [hid]
+    exact mul_neg_of_neg_of_pos
+      (mul_neg_of_neg_of_pos (by norm_num) (sq_pos_of_pos hA)) (by positivity)
+  have hSr : 0 ≤ S (a ^ 2) r := by
+    let z := a * T (a ^ 2) r / (15 * D (a ^ 2) r)
+    have hDr := hDpos r ⟨hr0.le, le_rfl⟩
+    have hF : 15 * D (a ^ 2) r * z = a * T (a ^ 2) r := by
+      dsimp [z]
+      field_simp [ne_of_gt hDr] <;> ring
+    have hcomplete : 3 * r * E a r z =
+        (3 * r * z + a * (3 * r - 1)) ^ 2 - H r := by
+      dsimp [E, R, H]
+      ring
+    have hEr : 0 ≤ E a r z := by
+      rw [hHr, sub_zero] at hcomplete
+      exact nonneg_of_mul_nonneg_right
+        (hcomplete.symm ▸ sq_nonneg (3 * r * z + a * (3 * r - 1)))
+        (by positivity : 0 < 3 * r)
+    rw [hSE r z hF]
+    exact mul_nonneg (by positivity) hEr
+  have hScont : Continuous (S (a ^ 2)) := by
+    change Continuous (fun u : ℝ => S (a ^ 2) u)
+    dsimp [S, T, D, R]
+    fun_prop
+  obtain ⟨u, hu, hSu⟩ := intermediate_value_Icc hr0.le hScont.continuousOn
+    (show (0 : ℝ) ∈ Set.Icc (S (a ^ 2) 0) (S (a ^ 2) r) from ⟨hS0.le, hSr⟩)
+  have hu0 : 0 < u := by
+    by_contra hn
+    have heq : u = 0 := le_antisymm (le_of_not_gt hn) hu.1
+    rw [heq] at hSu
+    exact (ne_of_lt hS0) hSu
+  have hDu := hDpos u hu
+  let z := a * T (a ^ 2) u / (15 * D (a ^ 2) u)
+  have hF : 15 * D (a ^ 2) u * z = a * T (a ^ 2) u := by
+    dsimp [z]
+    field_simp [ne_of_gt hDu] <;> ring
+  have hE : E a u z = 0 := by
+    have hid := hSE u z hF
+    rw [hSu] at hid
+    exact (mul_eq_zero.mp hid.symm).resolve_left (by positivity)
+  let h := Real.sqrt u
+  have hh : h ^ 2 = u := Real.sq_sqrt hu0.le
+  let v := -a * (h ^ 2 + 1 / 3) - h * (h * z)
+  refine ⟨h + 1, h - 1, v + h * z, v - h * z, by ring, ?_, ?_, ?_⟩
+  · dsimp [v, C3]
+    ring
+  · apply sub_eq_zero.mp
+    calc
+      C4 a (h + 1) (v + h * z) - C4 a (h - 1) (v - h * z) =
+          -4 * h * E a (h ^ 2) z := by dsimp [v, C4, E, R]; ring
+      _ = 0 := by rw [hh, hE]; ring
+  · apply sub_eq_zero.mp
+    calc
+      C5 a (h + 1) (v + h * z) - C5 a (h - 1) (v - h * z) =
+          (4 / 3 : ℝ) * (15 * D (a ^ 2) (h ^ 2) * z - a * T (a ^ 2) (h ^ 2))
+            + 10 * a * (1 - h ^ 2) * E a (h ^ 2) z := by
+        dsimp [v, C5, D, T, E, R]
+        ring
+      _ = 0 := by rw [hh, hF, hE]; ring
+
 
 end D5.S3.Analytic.Probability.NormalizedCumulantInjectivity
 
