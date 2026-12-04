@@ -35,7 +35,7 @@ def fiberSpinor (q : Fin 4 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
 
 private theorem swapped_spinor_norm (p : Fin 4 → ℝ) (hp : ∑ i, p i ^ 2 = 1) :
     ∑ i : Fin 4, (![p 0, p 3, p 2, p 1] i) ^ 2 = 1 := by
-  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero] at hp ⊢
+  simp [Fin.sum_univ_succ] at hp ⊢
   linarith
 
 private theorem swapped_spinor_matrix (p : Fin 4 → ℝ) :
@@ -101,7 +101,8 @@ private theorem unitary_phase_spinor (U : Matrix.unitaryGroup (Fin 2) ℂ) :
   have hp : QMat p = S := by
     have he : QMat e = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
       ext i j
-      fin_cases i <;> fin_cases j <;> rfl
+      fin_cases i <;> fin_cases j <;>
+        simp [e, OmegaMath.SU2xSU2SO4Cover.quaternionMatrix]
     have heq := OmegaMath.SU2xSU2SO4Cover.so4OfSU2xSU2_action S' 1 e
     change QMat p = S * QMat e * (1 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ at heq
     simpa only [he, Matrix.conjTranspose_one, Matrix.mul_one] using heq
@@ -135,9 +136,13 @@ private theorem right_unitary_factor (W F : Matrix ι (Fin 2) ℂ)
 private theorem blockCancellation_smul (h : Fin 2 → ℝ)
     (B : Fin 2 → Matrix ι ι ℂ) (W : Matrix ι (Fin 2) ℂ) (z : ℂ) :
     blockCancellation h B (z • W) = z • blockCancellation h B W := by
-  ext i
-  simp [blockCancellation, Matrix.mulVec, dotProduct, Finset.mul_sum,
-    Finset.sum_add_distrib, Fin.sum_univ_two, mul_comm, mul_left_comm, mul_assoc] <;> ring
+  unfold blockCancellation
+  rw [Finset.smul_sum]
+  apply Finset.sum_congr rfl
+  intro a _
+  change (B a) *ᵥ (z • fun i => W i a) + (h a : ℂ) • (z • fun i => W i a) =
+    z • ((B a) *ᵥ (fun i => W i a) + (h a : ℂ) • (fun i => W i a))
+  rw [Matrix.mulVec_smul, smul_add, smul_comm (h a : ℂ) z]
 
 private theorem covariance_phase_unitary (F : Matrix ι (Fin 2) ℂ)
     {U : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ)

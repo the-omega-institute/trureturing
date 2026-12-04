@@ -19,7 +19,7 @@ is used in the canonical source identities.
 noncomputable section
 
 open Matrix
-open scoped ComplexConjugate Matrix.Norms.L2Operator MatrixOrder
+open scoped ComplexConjugate ComplexOrder Matrix.Norms.L2Operator MatrixOrder
 
 namespace D5.S3.Quantum.Matrix.QuadraticModulus
 
@@ -49,6 +49,7 @@ private theorem inverse_mul_source {P : Matrix n n ℂ} (hP : P.IsHermitian) :
   unfold supportedInverse supportProjection Matrix.IsHermitian.cfc
   rw [← map_mul, Matrix.diagonal_mul_diagonal]
   congr 1
+  apply congrArg Matrix.diagonal
   funext i
   by_cases hi : hP.eigenvalues i = 0 <;> simp [Function.comp_def, hi]
 
@@ -66,6 +67,7 @@ private theorem source_mul_support {P : Matrix n n ℂ} (hP : P.IsHermitian) :
   unfold supportProjection Matrix.IsHermitian.cfc
   rw [← map_mul, Matrix.diagonal_mul_diagonal]
   congr 1
+  apply congrArg Matrix.diagonal
   funext i
   by_cases hi : hP.eigenvalues i = 0 <;> simp [Function.comp_def, hi]
 
@@ -80,6 +82,7 @@ private theorem inverse_mul_support {P : Matrix n n ℂ} (hP : P.IsHermitian) :
   unfold supportedInverse supportProjection Matrix.IsHermitian.cfc
   rw [← map_mul, Matrix.diagonal_mul_diagonal]
   congr 1
+  apply congrArg Matrix.diagonal
   funext i
   by_cases hi : hP.eigenvalues i = 0 <;> simp [Function.comp_def, hi]
 

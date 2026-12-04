@@ -29,7 +29,7 @@ No rank or invertibility hypothesis is imposed on the ambient modulus.
 noncomputable section
 
 open Matrix
-open scoped ComplexConjugate Matrix.Norms.L2Operator MatrixOrder
+open scoped ComplexConjugate ComplexOrder Matrix.Norms.L2Operator MatrixOrder
 
 namespace D5.S3.Quantum.Matrix.QuadraticModulus
 
@@ -84,7 +84,10 @@ theorem compatibleFiber_zero (h : Fin 2 → ℝ) (B : Fin 2 → Matrix ι ι ℂ
   · intro hW
     have h : W = 0 := hW
     subst W
-    simp [compatibleFiber, columnCovariance, blockCancellation]
+    constructor
+    · simp [columnCovariance]
+    · ext i
+      simp [blockCancellation, Matrix.mulVec, dotProduct]
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem hermitianBlock_isHermitian (h : ℝ) {B : Matrix ι ι ℂ}
