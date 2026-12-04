@@ -34,20 +34,18 @@ A degree $n$ with a different rational coefficient would disprove the formula. A
 
 ## Evidence
 
-For $c_n$ the number of avoidance words of length $n$, the declaration `Song1122.avoidanceEGF_eq_paperEGF` proves in $mathbb Q[[x]]$
+For $c_n$ the number of avoidance words of length $n$, the declaration `Song1122.avoidanceEGF_eq_paperEGF` proves in $\mathbb{Q}[[x]]$
 $$
-sum_{nge0} c_nrac{x^n}{n!}
-=rac12left(1+rac{1}{1-x}expleft[
- (1-x/2)int_0^1rac{x,du}{1-x-x^2u(1-u)}
-
-ight]
-ight).
+\sum_{n\ge0} c_n\frac{x^n}{n!}
+=\frac12\left(1+\frac{1}{1-x}\exp\left[
+(1-x/2)\int_0^1\frac{x\,du}{1-x-x^2u(1-u)}
+\right]\right).
 $$
 Here the inverse has constant coefficient one and integration is on each polynomial coefficient in $u$. The argument to the formal exponential has constant coefficient zero. The count on the left uses the original Cayley-word and occurrence definitions. [Lean source](../D5/S3/Combinatorics/Permutation/Cayley/Song1122Solution.lean)
 
 ## Triage
 
-The coefficient identity gives the 1122 component up to species isomorphism by Song's Lemma 2.5. The paper derivation evaluates the integral by completing the square, giving an arctangent, and determines the analytic radius $2(sqrt2-1)$. Those analytic consequences and the 1221 and 1212 components lie outside this formal result.
+The coefficient identity gives the 1122 component up to species isomorphism by Song's Lemma 2.5. The paper derivation evaluates the integral by completing the square, giving an arctangent, and determines the analytic radius $2(\sqrt{2}-1)$. Those analytic consequences and the 1221 and 1212 components lie outside this formal result.
 
 ## ASSUMED-UNVERIFIED
 
