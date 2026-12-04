@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicGapDefect.cubic_quart
 
 *Commentary.*
 
-Use the mixed-rate kernel at a > 0 with natural exponent m and L = n+1 real gaps. Let Cⱼ be the jth signed remainder at zero spectral argument and Jⱼ its half-line mass with prefactor 4/π. With the quadratic defect F, set G = Jᴸ⁺¹ S − F. Then 0 ≤ Cᴸ⁺¹K(p) − G ≤ Jᴸ⁺² S². The remainder recurrence expresses this difference as the integral of H(u) u² times the next remainder, with prefactor 4/π. The pointwise inequality H(u) u² ≤ S² gives the bound.
+Use the mixed-rate kernel at a > 0 with natural exponent m and L = n+1 real gaps. Let Cⱼ be the jth signed remainder at zero spectral argument and Jⱼ its half-line mass with prefactor 4/π. With the quadratic defect F, set G = J_(L+1)(a) S − F. Then 0 ≤ C_(L+1)(a) K(p) − G ≤ J_(L+2)(a) S². The remainder recurrence expresses this difference as the integral of H(u) u² times the next remainder, with prefactor 4/π. The pointwise inequality H(u) u² ≤ S² gives the bound.
 
 ## References
 
@@ -58,5 +58,6 @@ Use the mixed-rate kernel at a > 0 with natural exponent m and L = n+1 real gaps
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicGapDefect.cubicGapMass_eq_fractional_moment`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicGapDefect.cubicGapMass_eq_simplex_integral`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicGapDefect.cubic_quartic_bound`
+- Dependency: [D5/S3/Analytic/HypergeometricShiftTuran/Defs](../HypergeometricShiftTuran/Defs.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanFiniteGapMovingDepth](NymanFiniteGapMovingDepth.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanSimplexGapMass](NymanSimplexGapMass.md)

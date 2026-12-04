@@ -66,7 +66,7 @@ internal sealed class NymanCubicGapDefectDocument : IScribeDocumentDefinition
                         "Use the mixed-rate kernel at a > 0 with natural exponent m and L = n+1 real gaps. "
                         + "Let Cⱼ be the jth signed remainder at zero spectral argument and Jⱼ its "
                         + "half-line mass with prefactor 4/π. With the quadratic defect F, set "
-                        + "G = Jᴸ⁺¹ S − F. Then 0 ≤ Cᴸ⁺¹K(p) − G ≤ Jᴸ⁺² S². The remainder "
+                        + "G = J_(L+1)(a) S − F. Then 0 ≤ C_(L+1)(a) K(p) − G ≤ J_(L+2)(a) S². The remainder "
                         + "recurrence expresses this difference as the integral of H(u) u² "
                         + "times the next remainder, with prefactor 4/π. The pointwise inequality "
                         + "H(u) u² ≤ S² gives the bound."))),
@@ -75,6 +75,8 @@ internal sealed class NymanCubicGapDefectDocument : IScribeDocumentDefinition
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanFiniteGapMovingDepth")),
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanSimplexGapMass"))
+                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanSimplexGapMass")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Analytic/HypergeometricShiftTuran/Defs"))
         ]));
 }

@@ -6,6 +6,7 @@
    utility: none
    digest: The integrated residual after subtraction of the first exponential term. -/
 
+import D5.S3.Analytic.HypergeometricShiftTuran.Defs
 import D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
 import D5.S3.Analytic.ShiftedXiPoisson.NymanSimplexGapMass
 
@@ -17,6 +18,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanCubicGapDefect
 
 open MeasureTheory ProbabilityTheory Set
 open scoped BigOperators
+open D5.S3.Analytic.HypergeometricShiftTuran.Defs (gamma_five_halves)
 open D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
   (gapDefect_ge_normalized_mass depthRemainder depthRemainderMass depthQuadraticDefect
     depthRemainder_difference depthRemainder_bound integrable_depthRemainder
@@ -28,7 +30,8 @@ open D5.S3.Analytic.ShiftedXiPoisson.NymanSimplexGapMass
   (integral_deficit weighted_exp_ae_pos weighted_exp_deficit
     weighted_exponential_integral_factorization iteratedDeriv_clamped_rpow_add)
 open D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound
-  (expMeasure_one_density normalizedGamma_integral simplexCoords simplexCoords_eq_Ak simplexMeasure)
+  (normalizedGamma_integral positiveExponential_first_moment positiveExponential_integrable_id
+    simplexCoords simplexCoords_eq_Ak simplexMeasure)
 open D5.S3.Geometry.AlphaGeometry.PositiveSimplexGeometryAndMixing (chart)
 
 private noncomputable def deficit (t u : ℝ) : ℝ :=
@@ -212,24 +215,6 @@ noncomputable def cubicGapMass {L : ℕ} (p : Fin L → ℝ) : ℝ :=
 private instance : IsProbabilityMeasure (expMeasure 1) :=
   isProbabilityMeasure_expMeasure zero_lt_one
 
-private theorem exp_unit_mean :
-    Integrable (fun t : ℝ => t) (expMeasure 1) ∧ (∫ t, t ∂expMeasure 1) = 1 := by
-  rw [expMeasure_one_density]
-  have hpoint (t : ℝ) : (Real.exp (-t) : ℝ) * t = Real.exp (-t) * t ^ ((2 : ℝ) - 1) := by
-    norm_num
-  constructor
-  · refine (integrable_withDensity_iff_integrable_smul₀' (by fun_prop)
-      (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)).2 ?_
-    simp only [ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul]
-    change IntegrableOn (fun t : ℝ => Real.exp (-t) * t) (Ioi 0)
-    simp_rw [hpoint]
-    exact Real.GammaIntegral_convergent (by norm_num : (0 : ℝ) < 2)
-  · rw [integral_withDensity_eq_integral_toReal_smul (by fun_prop)]
-    · simp only [ENNReal.toReal_ofReal (Real.exp_pos _).le, smul_eq_mul, hpoint,
-        ← Real.Gamma_eq_integral (by norm_num : (0 : ℝ) < 2)]
-      simp
-    · exact ae_of_all _ (fun _ => ENNReal.ofReal_lt_top)
-
 /-- The cubic gap mass is the three-halves moment of a weighted sum of exponentials. -/
 theorem cubicGapMass_eq_fractional_moment (n : ℕ) :
     let M := cubicGapMass (L := n + 1)
@@ -249,7 +234,7 @@ theorem cubicGapMass_eq_fractional_moment (n : ℕ) :
   have hcoord_preserving (i : Fin (n + 1)) : MeasurePreserving (fun x => x i) μ (expMeasure 1) :=
     measurePreserving_eval (μ := fun _ : Fin (n + 1) => expMeasure 1) i
   have hcoord (i : Fin (n + 1)) : Integrable (fun x : Fin (n + 1) → ℝ => x i) μ :=
-    (hcoord_preserving i).integrable_comp_of_integrable exp_unit_mean.1
+    (hcoord_preserving i).integrable_comp_of_integrable positiveExponential_integrable_id
   have hYint : Integrable Y μ :=
     integrable_finsetSum _ (fun i _ => (hcoord i).const_mul ((p i) ^ 2))
   have hYmean : (∫ x, Y x ∂μ) = squaredGapSum p := by
@@ -262,7 +247,7 @@ theorem cubicGapMass_eq_fractional_moment (n : ℕ) :
       have hi_map := integral_map (μ := μ) (hcoord_preserving i).measurable.aemeasurable
         (f := fun t : ℝ => t) aestronglyMeasurable_id
       rw [(hcoord_preserving i).map_eq] at hi_map
-      exact hi_map.symm.trans exp_unit_mean.2
+      exact hi_map.symm.trans positiveExponential_first_moment
     rw [hi, mul_one]
   have hident (u : ℝ) (hu : 0 < u) :
       (∫ x, (Y x - u ^ 2 * deficit (Y x) u) ∂μ) = residual p u := by
@@ -306,13 +291,6 @@ private theorem gamma_three_halves (n : ℕ) :
   rw [← Real.rpow_natCast]
   rw [show (n : ℝ) + 5 / 2 - 1 = n + 3 / 2 by ring, Real.rpow_add ht']
   ring
-
-private theorem gamma_five_halves : Real.Gamma (5 / 2) = 3 * √Real.pi / 4 := by
-  have h₁ := Real.Gamma_add_one (s := (1 / 2 : ℝ)) (by norm_num)
-  have h₂ := Real.Gamma_add_one (s := (3 / 2 : ℝ)) (by norm_num)
-  rw [show (1 / 2 : ℝ) + 1 = 3 / 2 by norm_num, Real.Gamma_one_half_eq] at h₁
-  rw [show (3 / 2 : ℝ) + 1 = 5 / 2 by norm_num, h₁] at h₂
-  linarith
 
 /-- The cubic mass is the same simplex integral for coincident, zero, and separated knots. -/
 theorem cubicGapMass_eq_simplex_integral (n : ℕ) :
