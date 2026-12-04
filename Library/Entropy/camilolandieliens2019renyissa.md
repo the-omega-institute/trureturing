@@ -143,3 +143,17 @@ equals (rank(I+iΓ_I)−n_I)log 2, so Ingleton holds by representable subspace
 rank inequalities, whereas some classical Gaussian covariances violate it.
 
 [Proof, full-text literature comparison and independent audit](https://github.com/the-omega-institute/trureturing-requests/issues/1410#issuecomment-7400878572)
+
+## Sharp normalized Ingleton violation at each positive order
+
+For all fixed 0<α≤1 the same four-mode faithful gauge-invariant CAR
+Gaussian family gives the normalized Ingleton difference Jα/Iα(A:B)
+tending to −1. Use the classical covariance K with unit diagonal,
+K_AB=1/4, K_AC=K_AD=K_BC=K_BD=1/2, and K_CD=0. The one-particle
+symbol is Dε K Dε with Dε=diag(√ε,√ε,1/2,1/2).
+The mutual information Iα(A:B) has strictly positive leading order
+ε^α for α<1 and ε for α=1, while both conditioned mutual
+informations are of strictly smaller order. Iα(C:D) vanishes
+identically. This rules out every strictly positive uniform
+Ingleton-relaxation coefficient at any fixed positive order.
+[Exact proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1410#issuecomment-7402116449)

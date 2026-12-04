@@ -100,7 +100,7 @@ private theorem weighted_defect_bound {L N : ℕ} (p : Fin L → ℝ) (c : Fin N
       exact mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_left (gapDefect_mul_sq_le p hu) hc₁) hv0
 
-private def cauchyTail (a u : ℝ) : ℝ := a^2 / (u^2 + a^2)
+def cauchyTail (a u : ℝ) : ℝ := a^2 / (u^2 + a^2)
 
 private theorem cauchyTail_eq_scale {a : ℝ} (ha : a ≠ 0) (u : ℝ) :
     cauchyTail a u = (1 + (|a|⁻¹ * u)^2)⁻¹ := by
@@ -112,7 +112,7 @@ private theorem cauchyTail_eq_scale {a : ℝ} (ha : a ≠ 0) (u : ℝ) :
   rw [sq_abs]
   ring
 
-private theorem cauchyTail_integrable (a : ℝ) : Integrable (cauchyTail a) := by
+theorem cauchyTail_integrable (a : ℝ) : Integrable (cauchyTail a) := by
   by_cases ha : a = 0
   · subst a
     rw [show cauchyTail 0 = fun _ => 0 from funext (fun u => by simp [cauchyTail])]
@@ -120,7 +120,7 @@ private theorem cauchyTail_integrable (a : ℝ) : Integrable (cauchyTail a) := b
   · rw [funext (cauchyTail_eq_scale ha)]
     exact integrable_inv_one_add_sq.comp_mul_left' (inv_ne_zero (abs_ne_zero.mpr ha))
 
-private theorem cauchyTail_mass (a : ℝ) :
+theorem cauchyTail_mass (a : ℝ) :
     (∫ u : ℝ in Ioi 0, cauchyTail a u) = (Real.pi / 2) * |a| := by
   by_cases ha : a = 0
   · simp [cauchyTail, ha]

@@ -41,3 +41,62 @@ A nontrivial determinant-one almost-alternating knot has integral Khovanov order
 Any surviving determinant-one counterexample, after possible mirroring, is genuinely almost positive, inadequate, definite, and has positive Seifert genus divisible by four, with rational Bar-Natan knights all of length two. The independent review further excludes a type-II chosen almost-positive diagram and braid index at most three. The definite remaining class is open. Historical priority of the new subclass deduction has not been established.
 
 [Complete proof and independent source and mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7399379001)
+
+## Special cyclic bundles and the remaining almost-positive geometry
+
+A genuinely almost-positive residual with a chosen type-I almost-alternating one-negative diagram has its dealternator at its unique negative crossing. For the standard special cyclic twist-bundle family, every nontrivial determinant-one knot has integral order-two Khovanov torsion, for all odd bundle counts and lengths. The no-length-two case uses the B-almost-alternating extremal row, and a length-two bundle admits a positive diagram. More generally an actual degree-two common neighbor of the negative-edge endpoints in the special non-Seifert checkerboard graph gives an oriented flype and positive replacement, even with arbitrary remaining networks in the diagram.
+
+The residual higher-valence common-neighbor, noncyclic special-diagram case remains open, including general genus four. The exact rank-eight lattice example confirms that the earlier definiteness and determinant constraints alone do not exclude this case. Historical priority of the new deduction remains unverified.
+
+[Full proofs and independent primary-source review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7400280808)
+
+## Complete doubled-triangle residual subclass
+
+In a loopless special type-I one-negative residual whose signed reduced
+Laplacian is positive definite and unimodular, exactly three degree-four
+vertices with all other vertices degree two force a subdivided doubled
+triangle. With the negative edge and the alternative path of length
+a≥3, and the two direct side edges with alternative path lengths c,e,
+the determinant equals a+c+e−(a−2)ce. Determinant one forces, up to
+exchanging c and e, precisely (a,c,e)=(3,2,4),(4,1,4),(6,1,2).
+All three yield genus four and Jones polynomial t⁴+t⁶−t¹⁰.
+The extremal Khovanov support and the universal coefficient identity
+then contradict the torsion-free profile, proving an actual element
+of order two. In particular the earlier E8 graph witness belongs to
+the excluded class. The other genus-four cases and the general
+higher-branching residual remain open.
+[Complete proof and independent written audit](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7401662676)
+
+## Genus-four residual with at most four branching vertices
+
+In the loopless rank-eight special type-I one-negative residual, the
+full graph class with at most three branching vertices of arbitrary
+valence and the class with exactly four branching vertices all of
+degree four or six have order-two integral Khovanov torsion.
+Exact finite network classification and independent verification cover
+15 initial signed types and 33 additional higher-valence types,
+with the Jones and extremal argument valid for every permitted spherical
+diagram embedding. The four-branch arbitrary-valence class also has
+an explicit finite bound on direct edge multiplicities via electrical
+unit-edge minimality, though the bound is too large for naive exhaustion.
+A surviving loopless genus-four residual must have either four
+branching vertices including one of degree at least eight, or five or
+more branching vertices.
+[Complete proofs and independently verified extension](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7402520566)
+
+## Complete arbitrary-valence four-branch genus-four exclusion
+
+Every loopless genus-four residual with exactly four branching vertices,
+of arbitrary even valences, has integral Khovanov order-two torsion.
+The proof exhausts the unbounded integer direct-multiplicity orthant
+using positive definiteness of the signed Laplacian, exact contraction
+limits, finite conductance witnesses and a strictly terminating box
+decomposition. Independent exact coverage verifies 174 fixed path-pattern
+symmetry classes and 9179 minimal positive-definite vectors. There are
+56 determinant-one signed path networks, including 14 beyond the
+previous degree-four/six classification. In each, the coefficient of
+t⁶ in (V_K(t)−t⁴)/(1−t²) is positive, contradicting the required
+torsion-free Khovanov profile. The proof applies to every permitted
+spherical embedding. Thus any surviving loopless genus-four residual
+must have at least five branching vertices.
+[Complete proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7403087282)
