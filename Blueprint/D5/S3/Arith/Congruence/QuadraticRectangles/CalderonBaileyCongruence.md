@@ -22,8 +22,6 @@ The two strip evaluations are Calderon's equations (6.4) and (6.5). The residue 
 
 The proof extracts the simultaneous coordinate multiples of p and cancels the coarse denominator factors and powers of p in the integral order before reduction. This leaves the whole coarse ratio as a factor, including when its residue is zero. The proof allows equal endpoints in either coordinate and both digits. A strip or corner of zero width has product one.
 
-Issue #37209 records the prior full settlement. This formalization independently verifies that settlement using the same coordinate order, field embedding and rectangle integrality as the adjacent-scale congruence.
-
 ## References
 
 - Truth anchor: `D5/S3/Arith/Congruence/QuadraticRectangles/CalderonBaileyCongruence.conjecture65`
