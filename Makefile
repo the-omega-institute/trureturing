@@ -15,6 +15,20 @@ export DOTNET_EnableDiagnostics ?= 0
 # All tool-backed targets share one verified installation per make invocation.
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
+# The scoped runtime prepares the four judge targets for its nested Lean build.
+ifeq ($(wildcard Meta/tools-release.json),)
+ifneq ($(and $(wildcard .config/mise/conf.d/compiled-judge.toml),$(wildcard .config/mise/conf.d/compiled-judge-runtime.toml)),)
+compiled_judge_without_installer := compiled-judge-test
+ifeq ($(value TRURETURING_COMPILED_JUDGE_RUNTIME),1)
+ifneq ($(filter-out 0,$(MAKELEVEL)),)
+ifeq ($(MAKECMDGOALS),lean)
+compiled_judge_without_installer += lean
+endif
+endif
+endif
+endif
+endif
+TOOLS_TARGETS := $(filter-out $(compiled_judge_without_installer),$(TOOLS_TARGETS))
 WORKTREE_PROTOCOL_TARGETS := worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale
 # A default public production request can finish in the standalone preflight.
 # Other repository spellings and option-like arguments retain the general CLI.
@@ -47,20 +61,22 @@ endif
 endif
 endif
 
-# The scoped runtime prepares the four judge targets for its nested Lean build.
-ifeq ($(wildcard Meta/tools-release.json),)
-ifneq ($(and $(wildcard .config/mise/conf.d/compiled-judge.toml),$(wildcard .config/mise/conf.d/compiled-judge-runtime.toml)),)
-compiled_judge_without_installer := compiled-judge-test
-ifeq ($(value TRURETURING_COMPILED_JUDGE_RUNTIME),1)
-ifneq ($(filter-out 0,$(MAKELEVEL)),)
-ifeq ($(MAKECMDGOALS),lean)
-compiled_judge_without_installer += lean
+ifeq ($(LEAN_CACHE_MODE):$(LEAN_CACHE_PUBLISH_ONLY),candidate:1)
+ifeq ($(filter 1,$(LEAN_CACHE_INDEXED)),)
+ifneq ($(LEAN_CACHE_PUBLISHER),bundle)
+ifeq ($(filter -%,$(LEAN_CACHE_REPOSITORY) $(LEAN_CACHE_SOURCE_REF) $(LEAN_CACHE_SOURCE_COMMIT)),)
+ifneq ($(findstring /,$(STRATALINT_CACHE_REPO)),)
+ifneq ($(strip $(LEAN_CACHE_REPOSITORY)),)
+lean_candidate_v4 := 1
+lean_publish_with_tools :=
 endif
 endif
 endif
 endif
 endif
-$(filter-out $(compiled_judge_without_installer) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+endif
+
+$(filter-out $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -155,12 +171,13 @@ lean-cache-from-github-without-mathlib: export LEAN_CACHE_TARGETS ?=
 lean-cache-from-github-without-mathlib: export LEAN_CACHE_LOCAL_ASSETS ?=
 
 lean-cache-to-github-without-mathlib: $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),,require-full-build)
-ifeq ($(lean_custom_v4),1)
+ifneq ($(filter 1,$(lean_custom_v4) $(lean_candidate_v4)),)
 	@shopt -s nocasematch; \
 	if [[ "$$LEAN_CACHE_REPOSITORY" -ef . || "$$STRATALINT_CACHE_REPO" == the-omega-institute/trureturing || -n "$$LEAN_CACHE_SPARSE_PLAN" || -e "$$LEAN_CACHE_REPOSITORY/.lake/lean-release-sparse-plan.json" || -L "$$LEAN_CACHE_REPOSITORY/.lake/lean-release-sparse-plan.json" ]]; then \
 	  exec $(MAKE) --no-print-directory lean-cache-to-github-without-mathlib LEAN_CACHE_PUBLISHER=bundle; \
 	fi; \
 	if [[ -f "$$LEAN_CACHE_REPOSITORY/.config/mise/conf.d/reg-interface.toml" ]]; then $(MAKE) --no-print-directory install-reg-interface || exit $$?; fi; \
+	if [[ "$$LEAN_CACHE_MODE" == candidate ]]; then MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/candidate-v4-publisher exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" trureturing-compiler-publication publish-candidate-v4 "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"; fi; \
 	MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/custom-v4-publisher exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" trureturing-compiler-publication publish-custom-v4 "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
 else ifeq ($(lean_publish_with_tools),)
 	@MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/public-cache-preflight exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" trureturing-compiler-publication public-production-preflight "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
