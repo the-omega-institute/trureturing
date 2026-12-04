@@ -7,6 +7,7 @@
    digest: The quadratic gap-defect coefficient for the resolvent at moving depth. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError
+import D5.S3.Analytic.ShiftedXiPoisson.NymanMovingDepthResolventCorrection
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! A positive expansion of the mixed-rate resolvent gives a common bound for
@@ -20,7 +21,8 @@ open Filter MeasureTheory Set
 open scoped BigOperators Topology
 
 open D5.S3.Analytic.ShiftedXiPoisson.NymanMultipleGapCompensation (nodeFactor nodeFactor_mem)
-open D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError (gapDefect gapDefectMass)
+open D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError
+  (gapDefect gapDefectMass gapDefect_mul_sq_le gap_defect_mass_properties)
 
 private noncomputable def reciprocalProduct (rates : List ℝ) (s : ℝ) : ℝ :=
   (rates.map fun rate => (1 + s * rate)⁻¹).prod
@@ -367,5 +369,199 @@ private theorem depthRemainder_bound (m order : ℕ) {a : ℝ} (ha : 0 < a)
   have hsecond := mul_le_mul_of_nonneg_left ((le_div_iff₀ hs).1 ((le_min_iff.mp hmin).2)) hpow
   unfold depthRemainder
   nlinarith only [hfirst, hsecond]
+
+private theorem depthMajorant_integrable (c : ℝ) :
+    IntegrableOn (fun u : ℝ => c / (1 + u ^ 2)) (Ioi 0) := by
+  simp_rw [div_eq_mul_inv]
+  exact (integrable_inv_one_add_sq.const_mul _).integrableOn
+
+private theorem integrable_depthRemainder (m order : ℕ) {a : ℝ} (ha : 0 < a) :
+    IntegrableOn (fun u : ℝ => depthRemainder m (order + 1) a (u ^ 2)) (Ioi 0) := by
+  refine (depthMajorant_integrable
+    (depthRemainder m (order + 1) a 0 + depthRemainder m order a 0)).mono'
+    ((depthRemainder_measurable m (order + 1) a).comp (measurable_id.pow_const 2)
+      |>.aestronglyMeasurable) ?_
+  filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
+  have hu0 : 0 < u := hu
+  have h := depthRemainder_bound m order ha (by positivity : 0 < u ^ 2)
+  rw [Real.norm_eq_abs, abs_of_nonneg h.1]
+  exact h.2
+
+private theorem weightedDepthRemainder_tendsto {α : Type*} {l : Filter α}
+    [l.IsCountablyGenerated] {L : ℕ} (m order : ℕ) (p : α → Fin L → ℝ)
+    (hp : ∀ i, Tendsto (fun e => p e i) l (𝓝 0))
+    (hS : ∀ᶠ e in l, 0 < ∑ i, (p e i) ^ 2)
+    (hupper : ∀ (q : Fin L → ℝ) {u : ℝ}, 0 < u → gapDefect q u * u ^ 2 ≤ ∑ i, (q i) ^ 2)
+    (a : α → ℝ) {a₀ : ℝ} (ha : Tendsto a l (𝓝 a₀)) (ha₀ : 0 < a₀) :
+    Tendsto (fun e => ∫ u in Ioi (0 : ℝ),
+      (gapDefect (p e) u * u ^ 2 / (∑ i, (p e i) ^ 2)) *
+        depthRemainder m (order + 1) (a e) (u ^ 2))
+      l (𝓝 (∫ u in Ioi (0 : ℝ), depthRemainder m (order + 1) a₀ (u ^ 2))) := by
+  let c := depthRemainder m (order + 1) a₀ 0 + depthRemainder m order a₀ 0
+  have hc : Tendsto (fun e => depthRemainder m (order + 1) (a e) 0 +
+      depthRemainder m order (a e) 0) l (𝓝 c) :=
+    (depthRemainder_tendsto m (order + 1) a ha ha₀ le_rfl).add
+      (depthRemainder_tendsto m order a ha ha₀ le_rfl)
+  let bound (u : ℝ) := (c + 1) / (1 + u ^ 2)
+  refine normalizedDefect_integral_tendsto p hp hS hupper
+    (fun e u => depthRemainder m (order + 1) (a e) (u ^ 2))
+    (fun u => depthRemainder m (order + 1) a₀ (u ^ 2)) bound ?_ ?_
+    (depthMajorant_integrable _) ?_
+  · intro e
+    exact (depthRemainder_measurable m (order + 1) (a e)).comp (measurable_id.pow_const 2)
+  · filter_upwards [ha.eventually (Ioi_mem_nhds ha₀),
+      hc.eventually (Iio_mem_nhds (lt_add_one c))] with e he hce u hu
+    have hu0 : 0 < u := hu
+    obtain ⟨h0, h1⟩ := depthRemainder_bound m order he (by positivity : 0 < u ^ 2)
+    exact ⟨h0, h1.trans (div_le_div_of_nonneg_right hce.le (by positivity))⟩
+  · intro u _
+    exact depthRemainder_tendsto m (order + 1) a ha ha₀ (sq_nonneg u)
+
+/-- The integral of the signed remainder with no gaps present. -/
+noncomputable def depthRemainderMass (m order : ℕ) (a : ℝ) : ℝ :=
+  (4 / Real.pi) * ∫ u in Ioi (0 : ℝ), depthRemainder m order a (u ^ 2)
+
+/-- The same remainder weighted by the finite-gap rational product. -/
+noncomputable def depthWeightedMass {L : ℕ} (m order : ℕ) (a : ℝ) (p : Fin L → ℝ) : ℝ :=
+  (4 / Real.pi) * ∫ u in Ioi (0 : ℝ), nodeFactor p u * depthRemainder m order a (u ^ 2)
+
+/-- The difference between the linear gap-mass term and the compensated loss. -/
+noncomputable def depthQuadraticDefect {L : ℕ} (m : ℕ) (a : ℝ) (p : Fin L → ℝ) : ℝ :=
+  2 * depthRemainder m L a 0 * gapDefectMass p -
+    (depthRemainderMass m L a - depthWeightedMass m L a p)
+
+private theorem depthQuadraticDefect_eq_integral (m n : ℕ) {a : ℝ} (ha : 0 < a)
+    (p : Fin (n + 1) → ℝ) :
+    depthQuadraticDefect m a p = (4 / Real.pi) * ∫ u in Ioi (0 : ℝ),
+      gapDefect p u * u ^ 2 * depthRemainder m (n + 2) a (u ^ 2) := by
+  let R (u : ℝ) := depthRemainder m (n + 1) a (u ^ 2)
+  let C := depthRemainder m (n + 1) a 0
+  have hD : IntegrableOn (gapDefect p) (Ioi 0) := (gap_defect_mass_properties n p).1
+  have hR : IntegrableOn R (Ioi 0) := integrable_depthRemainder m n ha
+  have hQ : IntegrableOn (fun u => nodeFactor p u * R u) (Ioi 0) := by
+    refine hR.mono' ?_ ?_
+    · have hm : Measurable (nodeFactor p) := by unfold nodeFactor; fun_prop
+      exact (hm.mul ((depthRemainder_measurable m (n + 1) a).comp
+        (measurable_id.pow_const 2))).aestronglyMeasurable
+    · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
+      have hu0 : 0 < u := hu
+      have h0 : 0 ≤ R u := (depthRemainder_bound m n ha (by positivity : 0 < u ^ 2)).1
+      have hQ := nodeFactor_mem p u
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hQ.1 h0)]
+      exact mul_le_of_le_one_left h0 hQ.2
+  unfold depthQuadraticDefect depthRemainderMass depthWeightedMass gapDefectMass
+  change 2 * C * ((2 / Real.pi) * ∫ u in Ioi (0 : ℝ), gapDefect p u) -
+    ((4 / Real.pi) * (∫ u in Ioi (0 : ℝ), R u) -
+      (4 / Real.pi) * ∫ u in Ioi (0 : ℝ), nodeFactor p u * R u) = _
+  calc
+    _ = (4 / Real.pi) * ((∫ u in Ioi (0 : ℝ), C * gapDefect p u) -
+          ((∫ u in Ioi (0 : ℝ), R u) - ∫ u in Ioi (0 : ℝ), nodeFactor p u * R u)) := by
+      rw [integral_const_mul]
+      ring
+    _ = _ := by
+      have hdiff : IntegrableOn (fun u => R u - nodeFactor p u * R u) (Ioi 0) :=
+        hR.sub hQ
+      rw [← integral_sub hR hQ, ← integral_sub (hD.const_mul C) hdiff]
+      congr 1
+      refine setIntegral_congr_fun measurableSet_Ioi ?_
+      intro u hu
+      have hu0 : 0 ≤ u ^ 2 := sq_nonneg u
+      have h := depthRemainder_difference m (n + 1) ha hu0
+      change C - R u = u ^ 2 * depthRemainder m (n + 2) a (u ^ 2) at h
+      change C * gapDefect p u - (R u - nodeFactor p u * R u) =
+        gapDefect p u * (u ^ 2) * depthRemainder m (n + 2) a (u ^ 2)
+      unfold gapDefect
+      linear_combination (1 - nodeFactor p u) * h
+
+/-- The quadratic coefficient is the integral of the next positive remainder. -/
+theorem finite_gap_quadratic_limit {α : Type*} {l : Filter α}
+    [l.IsCountablyGenerated] (m n : ℕ) (p : α → Fin (n + 1) → ℝ)
+    (hp : ∀ i, Tendsto (fun e => p e i) l (𝓝 0))
+    (hS : ∀ᶠ e in l, 0 < ∑ i, (p e i) ^ 2)
+    (a : α → ℝ) {a₀ : ℝ} (ha : Tendsto a l (𝓝 a₀)) (ha₀ : 0 < a₀) :
+    Tendsto (fun e => depthQuadraticDefect m (a e) (p e) / (∑ i, (p e i) ^ 2))
+      l (𝓝 (depthRemainderMass m (n + 2) a₀)) := by
+  have h := weightedDepthRemainder_tendsto m (n + 1) p hp hS
+    (fun q _ hu => gapDefect_mul_sq_le q hu) a ha ha₀
+  apply (h.const_mul (4 / Real.pi)).congr'
+  filter_upwards [ha.eventually (Ioi_mem_nhds ha₀)] with e he
+  rw [depthQuadraticDefect_eq_integral m n he]
+  simp only [div_eq_mul_inv, mul_assoc]
+  rw [← integral_mul_const]
+  congr 2
+  apply setIntegral_congr_fun measurableSet_Ioi
+  intro u _
+  ring
+
+/-- The next remainder mass bounds the quadratic error at every fixed depth. -/
+theorem finite_gap_quadratic_bound (m n : ℕ) {a : ℝ} (ha : 0 < a)
+    (p : Fin (n + 1) → ℝ) :
+    0 ≤ depthQuadraticDefect m a p ∧
+      depthQuadraticDefect m a p ≤ depthRemainderMass m (n + 2) a * (∑ i, (p i) ^ 2) := by
+  let S : ℝ := ∑ i, (p i) ^ 2
+  let R (u : ℝ) := depthRemainder m (n + 2) a (u ^ 2)
+  let F (u : ℝ) := gapDefect p u * u ^ 2 * R u
+  have hR : IntegrableOn R (Ioi 0) := integrable_depthRemainder m (n + 1) ha
+  have hB : IntegrableOn (fun u => S * R u) (Ioi 0) := hR.const_mul S
+  have hpoint (u : ℝ) (hu : u ∈ Ioi (0 : ℝ)) : F u ∈ Icc 0 (S * R u) := by
+    have hu0 : 0 < u := hu
+    have hR0 : 0 ≤ R u := (depthRemainder_bound m (n + 1) ha (by positivity : 0 < u ^ 2)).1
+    have hD0 : 0 ≤ gapDefect p u := sub_nonneg.mpr (nodeFactor_mem p u).2
+    exact ⟨mul_nonneg (mul_nonneg hD0 (sq_nonneg u)) hR0,
+      mul_le_mul_of_nonneg_right (gapDefect_mul_sq_le p hu0) hR0⟩
+  have hF : IntegrableOn F (Ioi 0) := by
+    refine hB.mono' ?_ ?_
+    · have hm : Measurable (gapDefect p) := by unfold gapDefect nodeFactor; fun_prop
+      exact ((hm.mul (measurable_id.pow_const 2)).mul
+        ((depthRemainder_measurable m (n + 2) a).comp
+          (measurable_id.pow_const 2))).aestronglyMeasurable
+    · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
+      rw [Real.norm_eq_abs, abs_of_nonneg (hpoint u hu).1]
+      exact (hpoint u hu).2
+  have hpos : 0 ≤ (4 / Real.pi) := by positivity
+  rw [depthQuadraticDefect_eq_integral m n ha, depthRemainderMass]
+  change 0 ≤ (4 / Real.pi) * (∫ u in Ioi (0 : ℝ), F u) ∧
+    (4 / Real.pi) * (∫ u in Ioi (0 : ℝ), F u) ≤
+      (4 / Real.pi) * (∫ u in Ioi (0 : ℝ), R u) * S
+  constructor
+  · exact mul_nonneg hpos (setIntegral_nonneg measurableSet_Ioi (fun u hu => (hpoint u hu).1))
+  · have h := setIntegral_mono_on hF hB measurableSet_Ioi (fun u hu => (hpoint u hu).2)
+    rw [integral_const_mul] at h
+    calc
+      _ ≤ (4 / Real.pi) * (S * ∫ u in Ioi (0 : ℝ), R u) := mul_le_mul_of_nonneg_left h hpos
+      _ = _ := by ring
+
+open D5.S3.Analytic.ShiftedXiPoisson.NymanMovingDepthResolventCorrection (smoothFactor)
+
+private theorem depthRemainder_zero_order (m : ℕ) {a : ℝ} (ha : 0 < a)
+    {s : ℝ} (hs : 0 ≤ s) : depthRemainder m 0 a s = smoothFactor m a s := by
+  have hsum : 0 < a + s := add_pos_of_pos_of_nonneg ha hs
+  have hinv : (1 + s * a⁻¹)⁻¹ = a * (a + s)⁻¹ := by
+    have hden : 0 < 1 + s * a⁻¹ := by positivity
+    field_simp [ha.ne', hsum.ne', hden.ne']
+  have hcancel : (a ^ m)⁻¹ * a ^ m = 1 := inv_mul_cancel₀ (pow_ne_zero _ ha.ne')
+  simp only [depthRemainder, positiveRemainder, reciprocalProduct, depthRates,
+    List.map_cons, List.prod_cons, List.map_replicate, List.prod_replicate, mul_one, hinv,
+    mul_pow]
+  change _ = ((1 + s)⁻¹) ^ 2 * ((a + s)⁻¹) ^ m
+  calc
+    _ = ((a ^ m)⁻¹ * a ^ m) * (((1 + s)⁻¹) ^ 2 * ((a + s)⁻¹) ^ m) := by ring
+    _ = _ := by simp [hcancel]
+
+/-- The remainder is the tail of the Taylor expansion of the two-rate resolvent. -/
+theorem depth_remainder_expansion (m order : ℕ) {a : ℝ} (ha : 0 < a) {s : ℝ} (hs : 0 ≤ s) :
+    smoothFactor m a s =
+      (∑ j ∈ Finset.range order, (-s) ^ j * depthRemainder m j a 0) +
+        (-s) ^ order * depthRemainder m order a s := by
+  rw [← depthRemainder_zero_order m ha hs]
+  unfold depthRemainder
+  rw [positiveRemainder]
+  rw [reciprocalProduct_expand (depthRates m a) (depthRates_nonneg m ha) s hs order,
+    mul_add, Finset.mul_sum]
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro j _
+    ring
+  · ring
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
