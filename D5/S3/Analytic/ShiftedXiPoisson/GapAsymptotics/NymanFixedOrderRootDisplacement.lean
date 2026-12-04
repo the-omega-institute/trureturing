@@ -21,7 +21,6 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.GapAsymptotics.NymanFixedOrderRootDisp
 
 open Filter Set MeasureTheory
 open scoped Topology
-open D5.S3.Analytic.ShiftedXiPoisson
 open NymanHigherGapCorrections NymanQuantitativeGapError
 open NymanMultipleGapCompensation (nodeFactor)
 
