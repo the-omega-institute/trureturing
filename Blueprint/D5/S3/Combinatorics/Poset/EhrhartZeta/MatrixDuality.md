@@ -10,6 +10,10 @@ $$\forall E \in \operatorname{FiniteType},\; \forall tau \in \operatorname{Preor
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Poset/EhrhartZeta/MatrixDuality.matrix_duality` (`✓ std3`). ∎
 
+*Resolves.* `Problems/athanasiadis-chapoton-2026-conjecture-42` (proved) by `D5/S3/Combinatorics/Poset/EhrhartZeta/MatrixDuality.matrix_duality`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"athanasiadis-chapoton-2026-conjecture-42","declaration_gid":"D5/S3/Combinatorics/Poset/EhrhartZeta/MatrixDuality.matrix_duality","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Christos A. Athanasiadis and Frédéric Chapoton (2026). *Polytopes and posets associated to preorders*. DOI: [10.48550/arXiv.2605.26916](https://doi.org/10.48550/arXiv.2605.26916). URL: <https://arxiv.org/abs/2605.26916v1>.

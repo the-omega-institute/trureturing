@@ -68,7 +68,10 @@ internal sealed class MatrixDualityDocument : IScribeDocumentDefinition
                     "and the order of edges. The tree cut identities recover the degree-minus-one " +
                     "vector from the margins. The same cycle condition after transposition pairs the " +
                     "two degree vectors of each selected tree."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("athanasiadis-chapoton-2026-conjecture-42"),
+                ResolutionKind.Proved)))));
 
     private static Formula Statement()
     {
