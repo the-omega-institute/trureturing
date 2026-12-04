@@ -172,13 +172,21 @@ private theorem native_resonance_tv (μ ν : Measure ℝ) [IsProbabilityMeasure 
     (gμ : Integrable (fun x : ℝ => x^3) μ) (gν : Integrable (fun x : ℝ => x^3) ν)
     (hm : M1 μ id = M1 ν id) (hs : M2 μ id = M2 ν id)
     (scale : (a+b)*M2 μ id = M1 μ id) (hr : a=b ∨ c=a+b) :
+    (∀ z : Bits, nativeLaw .i μ a b c z - nativeLaw .j ν a b c z =
+      if z.1 ^^ z.2.1 ^^ z.2.2 then a*b*c*((∫ x : ℝ,x^3 ∂μ) - (∫ x : ℝ,x^3 ∂ν))
+      else -(a*b*c*((∫ x : ℝ,x^3 ∂μ) - (∫ x : ℝ,x^3 ∂ν)))) ∧
     totalVariation (nativeLaw .i μ a b c) (nativeLaw .j ν a b c) =
       4*a*b*c*|(∫ x : ℝ,x^3 ∂μ) - (∫ x : ℝ,x^3 ∂ν)| := by
   let δ := (∫ x : ℝ,x^3 ∂μ) - (∫ x : ℝ,x^3 ∂ν)
-  have each (z : Bits) : |nativeLaw .i μ a b c z - nativeLaw .j ν a b c z| = a*b*c*|δ| := by
+  have signed (z : Bits) : nativeLaw .i μ a b c z - nativeLaw .j ν a b c z =
+      if z.1 ^^ z.2.1 ^^ z.2.2 then a*b*c*δ else -(a*b*c*δ) := by
     unfold nativeLaw
-    rw [as_integral μ a b c hμ sμ gμ,as_integral ν a b c hν sν gν,←hm,←hs,residual _ _ _ _ _ _ _ scale hr]
-    split <;> simp only [abs_neg,abs_mul,abs_of_nonneg ha,abs_of_nonneg hb,abs_of_nonneg hc,δ]
+    rw [as_integral μ a b c hμ sμ gμ, as_integral ν a b c hν sν gν, ←hm, ←hs]
+    exact residual _ _ _ _ _ _ _ scale hr z
+  refine ⟨signed, ?_⟩
+  have each (z : Bits) : |nativeLaw .i μ a b c z - nativeLaw .j ν a b c z| = a*b*c*|δ| := by
+    rw [signed]
+    split <;> simp only [abs_neg,abs_mul,abs_of_nonneg ha,abs_of_nonneg hb,abs_of_nonneg hc]
   unfold totalVariation
   simp_rw [each]
   simp [δ]
@@ -196,13 +204,19 @@ def resonantLaw (e : Comparison) (read : Bool → Reading) : Prop :=
       (e.rates.fixed=e.rates.first ∨ e.rates.second=e.rates.fixed+e.rates.first)) ∧
     (read true = read false → IsProbabilityMeasure e.firstLaw → IsProbabilityMeasure e.secondLaw →
       Integrable (fun x : ℝ => x^3) e.firstLaw → Integrable (fun x : ℝ => x^3) e.secondLaw →
+      (∀ z : Bits,
+        nativeLaw .i e.firstLaw e.rates.fixed e.rates.first e.rates.second z -
+        nativeLaw .j e.secondLaw e.rates.fixed e.rates.first e.rates.second z =
+          let gap := e.rates.fixed*e.rates.first*e.rates.second*
+            ((∫ x : ℝ,x^3 ∂e.firstLaw) - (∫ x : ℝ,x^3 ∂e.secondLaw))
+          if z.1 ^^ z.2.1 ^^ z.2.2 then gap else -gap) ∧
       totalVariation (nativeLaw .i e.firstLaw e.rates.fixed e.rates.first e.rates.second)
         (nativeLaw .j e.secondLaw e.rates.fixed e.rates.first e.rates.second) =
         4*e.rates.fixed*e.rates.first*e.rates.second*
           |(∫ x : ℝ,x^3 ∂e.firstLaw) - (∫ x : ℝ,x^3 ∂e.secondLaw)|)
 
 /-- On the complete four-readout coincidence locus the total variation of the eight native
-mask masses equals four times the rate product times the absolute third-moment gap. -/
+mask masses follows by summing the eight signed gaps. It equals four times the rate product times the absolute third-moment gap. -/
 theorem native_resonant_mask_law (e : Comparison) : resonantLaw e (observation e) := by
   intro hi hj ha hb hc hm
   have collision := four_readings_equal_iff e hi hj ha hb hc hm
