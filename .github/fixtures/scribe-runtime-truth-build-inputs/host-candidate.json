@@ -1,0 +1,15 @@
+{
+  "head": "c6216884cf25181010ddc6a8e8bbc687d47b0b4e",
+  "base": "61a60e9dee2103eeb71f3912d79024fb08a1580d",
+  "files": [
+    "Meta/ReportProducers/truth-build-inputs.json",
+    "Meta/ReportProducers/scribe-published-inputs.json",
+    "Meta/FILEMAP.toml",
+    "lean-report-inputs.json",
+    ".config/mise/conf.d/compiled-judge-runtime.toml",
+    "Meta/local-gate/mise.toml",
+    "Meta/ci-unit-definition/mise.toml"
+  ],
+  "phase": "rehearsal",
+  "release": "scribe-lean-inputs-v0.1.0-alpha.12.pr.61"
+}
