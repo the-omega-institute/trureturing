@@ -21,7 +21,7 @@ structure Trial (n : ℕ) where
   origin : Phase
   increments : Fin n → Phase
 
-private def value (b : Bool) : ℤ := if b then 1 else 0
+def value (b : Bool) : ℤ := if b then 1 else 0
 
 private def hits {n} (t : Trial n) : Finset (Word n) := by
   classical
@@ -79,7 +79,7 @@ private theorem span_bound {n} (e : Fin n → ℤ) (small : ∀ i, |e i|≤1) (x
       by_cases hx : i∈x <;> by_cases hy : i∈y <;> simp [term,hx,hy,small]
     _ = _ := by simp
 
-private theorem value_span (b c : Bool) : |value b-value c|≤1 := by
+theorem value_span (b c : Bool) : |value b-value c|≤1 := by
   cases b <;> cases c <;> norm_num [value]
 
 private theorem sum_phase {n} (t : Trial n) (e : Fin n→ℤ)
@@ -125,7 +125,7 @@ private theorem lifted {n} (t : Trial n) (faith : nonwrapping n t.contrast)
   dsimp [c]
   omega
 
-private theorem baseline {n} (t : Trial n) :
+theorem baseline {n} (t : Trial n) :
     integerScore t 0 (fun _=>0)+integerScore t 1 (fun _=>0)=Fintype.card (Word n) := by
   classical
   unfold integerScore
