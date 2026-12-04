@@ -24,6 +24,8 @@ On the plane for i<j, let a and b be the corresponding diagonal entries of A and
 
 These identities recover the half-fidelity equation at every slope on each coordinate plane. In particular they supply the slope readings 1, −1 and 2 required by the existing finite characterization. Its readout formula gives the all-input equation.
 
+A zero slope repeats an axis. In the rational plane this leaves at most three distinct projective directions, and the planar lower bound supplies an invertible counterexample for every such family. If the squared-norm product is allowed to be a square, the slopes 1 and −1 can fail: the matrix with rows (1,1) and (1,−1) has zero polynomial defect at both axes, (1,1) and (1,−1). At (1,2) its defect is −48. The nonsquare criterion is sufficient for the general test.
+
 The nonsquare argument assumes exact rational readings. For slopes 1 and 2, the discriminant equation reduces to (a−b−6s)²=40s². Over the reals that equation allows s≠0. With a measurement tolerance, the rational points x/y generated from (19,3) by (x,y)↦(19x+120y,3x+19y) have (x/y)²−40=1/y² tending to zero. A numerical matrix error bound requires separate estimates for the chosen readings.
 
 The matrix-gate question originates in the book research. The independent variable-slope derivation and its runnable Lean proofs supply the two-slope result here. The native three-slope result supplies the all-input readout formula. https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7407542713 https://github.com/the-omega-institute/trureturing-requests/issues/1432#issuecomment-7409880594 https://github.com/the-omega-institute/trureturing/pull/39725

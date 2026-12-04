@@ -42,6 +42,12 @@ internal sealed class RationalHalfFidelityProbeSlopesDocument : IScribeDocumentD
                     + "coordinate plane. In particular they supply the slope readings 1, −1 and 2 "
                     + "required by the existing finite characterization. Its readout formula gives "
                     + "the all-input equation.")),
+                Paragraph(Text("A zero slope repeats an axis. In the rational plane this leaves at most "
+                    + "three distinct projective directions, and the planar lower bound supplies an invertible "
+                    + "counterexample for every such family. If the squared-norm product is allowed to be "
+                    + "a square, the slopes 1 and −1 can fail: the matrix with rows (1,1) and (1,−1) "
+                    + "has zero polynomial defect at both axes, (1,1) and (1,−1). At (1,2) its "
+                    + "defect is −48. The nonsquare criterion is sufficient for the general test.")),
                 Paragraph(Text("The nonsquare argument assumes exact rational readings. For slopes 1 and 2, "
                     + "the discriminant equation reduces to (a−b−6s)²=40s². Over the reals that equation "
                     + "allows s≠0. With a measurement tolerance, the rational points x/y generated from "
