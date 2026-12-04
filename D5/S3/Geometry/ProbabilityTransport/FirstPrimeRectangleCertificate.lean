@@ -9,11 +9,10 @@
 module
 
 public import D5.S3.Geometry.ProbabilityTransport.FirstPrimeTwoIntervalCertificate
-import all D5.S3.Geometry.ProbabilityTransport.FirstPrimeTwoIntervalCertificate
-import all D5.S3.Geometry.ProbabilityTransport.FirstPrimeCommonOffset
-import all D5.S3.Geometry.ProbabilityTransport.FirstPrimeSweptHull
-import all D5.S3.Geometry.ProbabilityTransport.FirstPrimeSweptLowerBoundary
-import all D5.S3.Geometry.ProbabilityTransport.FirstPrimeChordMonotonicity
+import D5.S3.Geometry.ProbabilityTransport.FirstPrimeCommonOffset
+import D5.S3.Geometry.ProbabilityTransport.FirstPrimeSweptHull
+import D5.S3.Geometry.ProbabilityTransport.FirstPrimeSweptLowerBoundary
+import D5.S3.Geometry.ProbabilityTransport.FirstPrimeChordMonotonicity
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.SpecialFunctions.Arsinh

@@ -2,7 +2,6 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 import Reg.D5.S3.Geometry.ProbabilityTransport.FirstPrimeTwoIntervalCertificate
 import D5.S3.Geometry.ProbabilityTransport.FirstPrimeRectangleCertificate
-import Batteries.Tactic.OpenPrivate
 
 /-! The uniform certificate classification as a readout of the final time. -/
 
@@ -17,9 +16,9 @@ open _root_.D5.S3.Geometry.ProbabilityTransport.FirstPrimeRectangleCertificate
 
 namespace Reg.D5.S3.Geometry.ProbabilityTransport.FirstPrimeRectangleCertificate
 
-open private δ τ₀ τ₁ rates reading δ_pos τ₀_pos τ_order window_lo window_hi rates_in rates_sub
-  reading_sweep reading_unattainable from
-  Reg.D5.S3.Geometry.ProbabilityTransport.FirstPrimeTwoIntervalCertificate
+open _root_.Reg.D5.S3.Geometry.ProbabilityTransport.FirstPrimeTwoIntervalCertificate
+  (δ τ₀ τ₁ rates reading δ_pos τ₀_pos τ_order window_lo window_hi rates_in rates_sub
+    reading_sweep reading_unattainable)
 
 abbrev signature : Signature where
   Params := Σ _ : Set ℝ, Σ _ : ℝ, Σ _ : ℝ, ℝ
