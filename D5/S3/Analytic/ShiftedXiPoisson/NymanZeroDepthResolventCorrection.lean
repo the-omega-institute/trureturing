@@ -23,7 +23,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanZeroDepthResolventCorrection
 
 open NymanThreeEndpointThresholdScale (scaledIntegral scaledKernel shape_integral)
 
-private def profile (u : ℝ) : ℝ := (1 + u ^ 2)⁻¹
+def profile (u : ℝ) : ℝ := (1 + u ^ 2)⁻¹
 
 private def remainder : ℕ → ℝ → ℝ
   | 0, _ => 0
@@ -236,7 +236,7 @@ private theorem profile_pow_le (n : ℕ) (u : ℝ) :
   exact mul_le_of_le_one_left (profile_pos u).le
     (pow_le_one₀ (profile_pos u).le (profile_le_one u))
 
-private theorem profile_pow_integrable (n : ℕ) :
+theorem profile_pow_integrable (n : ℕ) :
     Integrable (fun u : ℝ => profile u ^ (n+1)) := by
   refine integrable_inv_one_add_sq.mono' (by unfold profile; fun_prop) ?_
   exact Eventually.of_forall fun u => by
@@ -284,7 +284,7 @@ private theorem profile_moment_recurrence (n : ℕ) :
     integral_const_mul, integral_const_mul] at h
   exact sub_eq_zero.mp h
 
-private theorem profile_moment (n : ℕ) :
+theorem profile_moment (n : ℕ) :
     (∫ u : ℝ in Ioi 0, profile u ^ (n+1)) =
     (Real.pi / 2) * ((Nat.centralBinom n : ℝ) / 4^n) := by
   induction n with
