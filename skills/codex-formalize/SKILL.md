@@ -48,10 +48,10 @@ Observation-only requests, including source/atom inspection and issue work, foll
 
 For formalization and digestion writes, first reuse a suitable linked worktree; create one only when isolation is needed. Check Git registration, repository identity, branch/commit and pin compatibility, and existing material. A dispatcher-assigned lane can satisfy this check; reuse is not limited to dispatcher assignments or the current session.
 
-Prepare PATH for the mutation commands:
+Keep the selected tools first on PATH and append the standard system directories. On macOS the report supervisor needs `lsof` from those directories.
 
 ```sh
-eval "$(sed -n '/^export PATH=/p' tools/scripts/local-harness-gate.sh)"
+system_path=$(/usr/bin/getconf PATH) && export PATH="${PATH:+$PATH:}$system_path"
 ```
 
 Only when isolation requires creating a tree, run:
@@ -67,7 +67,7 @@ In the reused or created tree, run:
 pwd -P && git rev-parse --show-toplevel && make -C tools dotnet
 ```
 
-Re-read the current `export PATH` from `tools/scripts/local-harness-gate.sh` for every mutation task rather than trusting a list quoted elsewhere; its `/usr/sbin` entry must survive because the report supervisor requires `lsof`, which lives there. Confirm the reused tree with the same `pwd -P` / `git rev-parse --show-toplevel` check. When creating, the `make worktree` output is JSON whose `path` field names the created path; substitute that value for `<created-path-from-output>` and work only there.
+Confirm the reused tree with the same `pwd -P` / `git rev-parse --show-toplevel` check. When creating, the `make worktree` output is JSON whose `path` field names the created path; substitute that value for `<created-path-from-output>` and work only there.
 
 Build the harness with `make -C tools dotnet`.
 
@@ -170,15 +170,23 @@ everything above; a green check here is not evidence that the prose is clean.
 A new theorem must go in a new Lean module. Before writing into an existing module, check whether it is a frozen state member:
 
 ```sh
-dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- ledger-frozen --target D5/path/Module.lean
+(
+  mise -q -C Meta/frozen-membership install http:trureturing-frozen-refresh || exit 2
+  reader=$(mise -C Meta/frozen-membership which --tool http:trureturing-frozen-refresh trureturing-frozen-refresh) || exit 2
+  "$reader" membership D5/path/Module.lean
+)
 ```
 
 Exit 0 means frozen; exit 1 means not frozen; any other result is a failed check. State membership is explicit: `Golden/Frozen/state/<module>.lean.json` exists exactly for registered modules. Each state record pins the module statement and all included declaration names and kinds. Registration or repinning uses the module scope report and writes only that module record, skipping identical bytes. If the atom genuinely belongs inside an existing frozen module, do not edit it: end `open`, naming that module and the frozen-ledger constraint.
 
-Before creating the new module, set `lean_dir` to its target directory and `blueprint_dir` to the corresponding `Blueprint/` mirror directory, then read the live limit from its owner (`DirectoryFileLimit` in `tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs`; never a number remembered from this file), measure both, and confirm that adding one counted file to each stays within that limit:
+Before creating a module, set `lean_dir` to its repository-relative D5 directory. From the repository root, check that this directory and its Blueprint mirror each have room for one new file. The command prints the admission limit from the packaged enforcement rules and both direct file counts.
 
 ```sh
-limit=$(sed -nE 's/.*DirectoryFileLimit = ([0-9]+);.*/\1/p' tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs); test -n "$limit"; lean_count=$(git ls-files "$lean_dir" | awk 'END { print NR+0 }'); blueprint_count=$(git ls-files "$blueprint_dir" | awk '!/\.md$/ { n++ } END { print n+0 }'); printf 'limit %s\n%s %s\n%s %s\n' "$limit" "$lean_dir" "$lean_count" "$blueprint_dir" "$blueprint_count"; test $((lean_count + 1)) -le "$limit" && test $((blueprint_count + 1)) -le "$limit"
+(
+  mise -q -C Meta/formalization-capacity install http:trureturing-admission || exit 2
+  admission=$(mise -C Meta/formalization-capacity which --tool http:trureturing-admission trureturing-admission) || exit 2
+  "$admission" formalization-capacity "$lean_dir"
+)
 ```
 
 Committed Blueprint `.md` renderer oracles are excluded from capacity, but `.scribe.cs` sources count. If the natural target directory is full, do not place the module in a semantically wrong directory to evade the limit. Split the bucket instead: create a topical sub-bucket under the same parent directory, with its mirrored `Blueprint/` directory and, for the registration source, its mirrored `Reg/D5/` directory, place the module there, and move nothing (see "Artifact shape"). A split is ordinary work, not a stopping condition. Reserve `open` for what is genuinely unresolvable, such as an ambiguity that cannot be settled without weakening the claim or a proof that will not close, never for work that merely costs more.
@@ -277,25 +285,24 @@ final checkpoint containing the complete unit). Local WIP checkpoints may span s
 the cumulative diff from that base to that tip is the one identifiable unit for review. Complete
 pending report production and `make emit` as in Step 5; rerun the affected producers if their inputs
 changed. Inspect the cumulative diff and all remaining changes, including new untracked paths, then
-stage the remaining sources and generated files. Run the existing inventory check with a build of
-the current inputs:
+stage the remaining sources and generated files. Check their inventory from the repository root:
 
 ```sh
 git status --short
 git diff
 git diff --check
 git add -- <all-intended-source-and-generated-paths>
-dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- filemap-conform
+make filemap-conform
 git diff --cached --name-status
 git diff --cached
 git diff --cached --check
 git status --short
 ```
 
-Run these commands separately and honor each raw exit. Do not use `--no-build` or an old CLI/Scribe
-binary: generated inventory is derived from compiled document definitions, so an exit 0 from a
-binary lacking the new document does not assess the current sources. A failed build or inventory
-check leaves the unit unpublished; fix the cause and rerun, or hand off the actual failure. A generated
+Run each command separately and check its exit status. The FILEMAP target uses the repository's
+pinned checker and Scribe inventory. It checks generated paths against the staged sources and
+projections. A failed build or inventory check leaves the unit unpublished. Fix the cause and rerun,
+or hand off the actual failure. A generated
 file merely present on disk is not enough: inspect the earlier checkpoints and the index to confirm
 every intended source and committed projection belongs to the unit, with no intended changes left
 unstaged or untracked. Checkpoint any remaining delta through the builder's ordinary entrance:
@@ -383,7 +390,15 @@ Before Step 7, the producing seat must answer every item with concrete evidence.
 
 - Rendered-statement fidelity: read the emitted Blueprint `.md` for this document and compare its displayed statement against the Lean declaration symbol by symbol; use a neighbouring landed mirror as a shape check.
   The formula DSL and writer own tokens that can be valid LaTeX and structurally accepted yet mean something different from the theorem, so `emit` exiting 0 is not evidence that the rendering is faithful.
-  A mismatch blocks deposit; resolve it against `tools/StrataLint.Scribe/Ast/FormulaDsl.cs` and `tools/StrataLint.Scribe/Writers/LatexWriter.cs`, or end the task `open`.
+  A mismatch blocks deposit. Inspect `Ast/FormulaDsl.cs` and `Writers/LatexWriter.cs` in the Scribe source used by this checkout's `make emit`. To locate that source from the repository root, run
+
+  ```sh
+  mise -C Meta/scribe-emit install http:trureturing-scribe &&
+    scribe_package=$(mise -C Meta/scribe-emit where http:trureturing-scribe) &&
+    printf '%s\n' "$scribe_package/tools/StrataLint.Scribe"
+  ```
+
+  Resolve the mismatch against those sources, or end the task `open`.
 
 Finally, run the grader-trap checklist against your own work before sign-off — witness-vs-universal, instance-vs-general, conditional-vs-unconditional, pointwise-vs-operator, proof-internal-vs-addressable-statement, multi-clause residue names, mechanism-vs-outcome — and record for each either "not applicable" or how your statement clears it. Reviewers will run exactly this list; a mismatch you find yourself is a free fix, one they find is a blocked lane.
 
@@ -409,7 +424,7 @@ Every entry below names a failure class that actually occurred in landed rounds 
 - **FromLean is only legal for projector-registered shapes (five-statement landed rejection).** A lane once used `StatementSource.FromLean()` for all five of its Describes; the kernel projector returned Unprojectable for every one (`Finset`, a repo predicate, `LT.lt`, `DirichletCharacter`, `Nat.Prime` are all outside the registered shapes), the emitter exited 1, and no Blueprint mirror existed for the fidelity gate. `FromAuthor` with a typed Disp formula is the DEFAULT; before even considering FromLean, verify the statement's every constituent is projector-registered — when in doubt, FromAuthor. Then run the emit and READ the produced `.md`: a missing mirror blocks deposit by itself.
 
 - **Header law (three landed violations; corrected 2026-09-06 for the `utility:` line).** The header sits at byte zero and `digest:` is a SINGLE line ending ` -/` — it is the LAST header line, not necessarily line 6. The owner is `RepositoryRules.HeaderPattern`, whose exact shape is `GID` / `generality: [GIE]` / `mirror-B` / `mirror-E` / `anchors: [...]` / **optional `utility:`** / `digest: … -/`. So the header is SIX lines without `utility:` and SEVEN with it, and `utility:` sits between `anchors:` and `digest:` — that position is fixed by the pattern, not a convention. A wrapped digest is a violation; ` -/` alone on its own line is the same violation. Copy the shape from a CURRENT tracked neighbour (an older neighbour may predate `utility:`), then verify your file's last header line ends with ` -/`.
-- **A `FromLiterature` Describe drags in a Library note, and that note has a machine-checked shape (`incomplete-library-locator`, RED; landed 2026-09-06).** Whenever a Describe carries `AssessedProvenance.FromLiterature(<bibkey>)` (or an acknowledgement reference), the note at `Library/<Area>/<bibkey>.md` is pulled into the check. Owner: `DescribeContentGovernance.ValidateReferencedNoteLocators` in `tools/StrataLint.Scribe/Verification/DescribeContentGovernance.cs`. It is a **RED inside `DESCRIBE_STATUS`**, so it fails the `Canonical Lean report production` required check — **not** the engineering one, which is where you would look first if you only read the check name.
+- **A `FromLiterature` Describe drags in a Library note, and that note has a machine-checked shape (`incomplete-library-locator`, RED; landed 2026-09-06).** Whenever a Describe carries `AssessedProvenance.FromLiterature(<bibkey>)` (or an acknowledgement reference), the note at `Library/<Area>/<bibkey>.md` is pulled into the check. Owner: `DescribeContentGovernance.ValidateReferencedNoteLocators` in `Verification/DescribeContentGovernance.cs` under the Scribe source directory from the rendered-statement fidelity check. It is a **RED inside `DESCRIBE_STATUS`**, so it fails the `Canonical Lean report production` required check — **not** the engineering one, which is where you would look first if you only read the check name.
   **The three conditions, verbatim from the source:** the note text must contain `\n## Verified locator\n` (or `\n## Locator\n`); the section body, taken up to the next `\n## `, must be **non-blank**; and that body must contain every declared locator: the frontmatter `doi:` value (case-insensitive) when it is not `null`, and the `url:` value (byte-exact) when present. Putting a locator only in the frontmatter **is not enough** — the frontmatter is what the checker compares *against*, not what satisfies it.
   **Frontmatter is a closed alphabet** (`LibraryNoteCatalog.RequiredKeys`): exactly `bibkey`, `authors`, `year`, `title`, `doi`, `claim`, `strata_touched`, `license`, `triage`, plus the optional `url`. Write `doi: null` when the source has no DOI; give a DOI, a stable HTTPS `url`, or both. Required lines: `bibkey`, `title`, `authors`, `claim`, `license`, `triage`, and `year` as an integer in 1000–9999. Copy a current tracked neighbour in the same `Library/<Area>/` and change the values.
   Minimal passing tail (this exact shape landed):
@@ -585,7 +600,7 @@ local proof supplies the cited conclusion, name that declaration and its premise
 - Never hand-edit the frozen ledger; the deposit door owns it.
 - Never add a declaration to a frozen state member; this is a formalization discipline. State records contain all included module declarations; SL-008 checks the pin and declaration list against the current report and reports pin changes as Observe, with no cross-tree declaration-set monotonicity or invariance gate.
 - Never modify the judge during formalization (CLAUDE.md §1.2 「形式化不改判官」): a formalization lane changes only content surfaces (D5, Blueprint, Reg declaration sources and content templates, digestion ledger, theory volumes); `tools/**` (StrataLint, lean-inspector, report producers and schedulers, scripts), the judge Interface/Impl packages, `.github/**` and other admission surfaces are out of scope. If the judge is wrong or blocks you, open or reuse an issue with the verdict and readings, report the blocker, and continue other mathematical work; do not carry a judge fix in the delivery.
-- Never exceed directory capacity; `tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs` owns this rule.
+- Check directory capacity with the admission command pinned in `Meta/formalization-capacity/mise.toml`.
 - Never weaken the echoed statement to make a proof close; the statement echo and this fidelity gate own that obligation.
 - Identify the applicable first-freeze admission basis in `CLAUDE.md` §3.2. For a book citation of an existing OmegaMath theorem, apply the publication rule in §3.2 and record the actual book location, the missing D5 GID and the original proof. Otherwise a wholly bind-only module has no admission basis, even with an atom requirement or promised downstream consumer.
 - Never invent a "needs human review" outcome; `CLAUDE.md` 22 forbids human-review gates outright.
@@ -593,7 +608,7 @@ local proof supplies the cited conclusion, name that declaration and its premise
 ## What this skill does not own
 
 - Path policy is owned by `tools/StrataLint.Engine/Coordinates/RepositoryPathPolicy.cs` and its registered policy data.
-- Capacity limits are owned by `tools/StrataLint.Engine/Rules/RepositoryRules.Structure.cs`.
+- The admission archive derives its directory limit from `RepositoryRules.Structure.cs` at its pinned rules revision.
 - Lean header shape is owned by the live harness and demonstrated by current tracked neighbours.
 - Import direction is owned by the repository specification and its StrataLint rules.
 - Main owns admission and freezing. The source theories repository owns atom coverage and digestion status.

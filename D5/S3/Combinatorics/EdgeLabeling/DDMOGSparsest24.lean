@@ -55,7 +55,7 @@ private theorem weighted_balance (D : Digraph V) (f : V → ℤ) :
   split <;> simp [mul_comm]
 
 /-- Positive labels on a nonempty digraph force a common DDM weight to vanish. -/
-private theorem weight_eq_zero {D : Digraph V} {f : V → ℤ}
+theorem weight_eq_zero {D : Digraph V} {f : V → ℤ}
     (hlabel : IsDDMLabeling D f) (v : V) : weight D f v = 0 := by
   let : Nonempty V := ⟨v⟩
   obtain ⟨hf, k, hk⟩ := hlabel
@@ -70,7 +70,7 @@ private theorem weight_eq_zero {D : Digraph V} {f : V → ℤ}
   · exact (hk v).trans h
 
 omit [Fintype V] in
-private theorem underlying_adj_iff {D : Digraph V} (hasymm : Std.Asymm D.Adj) (u v : V) :
+theorem underlying_adj_iff {D : Digraph V} (hasymm : Std.Asymm D.Adj) (u v : V) :
     D.toSimpleGraphInclusive.Adj u v ↔ D.Adj u v ∨ D.Adj v u := by
   rw [Digraph.toSimpleGraphInclusive, SimpleGraph.fromRel_adj]
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩

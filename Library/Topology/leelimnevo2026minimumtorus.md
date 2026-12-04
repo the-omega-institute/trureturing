@@ -1149,3 +1149,103 @@ vertices without a split spoke. The independent reviews reproduced the
 histogram bounds and checked the fourteen-vertex census receipts and filter.
 
 [Proofs and independent audits](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7417513689)
+
+## Complete exclusion of supported triangle incidence two
+
+Two independently replayed exact arguments exclude incidence two in
+the globally support-minimal fourteen-label rational torus-ring
+setting. The earlier lower bound is $L=s+G-14\ge14$, where $s$ counts
+the extra normalized edges and $G$ sums the orientable link genera.
+
+A seven-vertex complex with rational first Betti number at least three
+and first Betti number at least two after each vertex deletion
+satisfies $f_2\le f_1-1$. This sharp inequality uses a finite enumeration
+of triangle boundary ranks. An independent replay reproduced the 381
+terminal graph and triangle pairs and verified the same bound without
+the maximal-six-set pruning. Applying it to the detecting support and
+summing over seven-sets gives $5L\le E-26$, with $E$ the number of
+supported edges. Equality at $L=13$ would force exactly twenty triangles
+on every seven-set, which is impossible by counting inside ten labels.
+Thus $L\le12$.
+
+The second argument bounds six-label triangle traces and uses the
+independent-set bound in 2-regular edge links. It gives
+$20L\le E+182\le273$ and hence $L\le13$. Both upper bounds contradict
+$L\ge14$. The Lean formalization of the seven-label inequality is
+registered in the request. The fourteen-label incidence-three branch
+of Conjecture 4.1 remains open.
+
+[Proofs, reproducible computations, and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418187129)
+
+## Chamber constraints at arbitrary branching rank
+
+In the fourteen-label support-minimal setting with maximum supported
+triangle incidence three, every supported tetrahedron has at most two
+branching faces. In the supported link of one of its edges, a branching
+face gives a degree-three vertex. The radius-two counts in the link
+give lower bounds on the number of outside triangle labels. The
+six-label restriction rank allows at most one connected outside trace
+on the four tetrahedron labels. With three branching faces, the trace
+budget would be tight and forces odd degree at their common vertex,
+contradicting the even degree sum of eighteen from the link counts.
+
+Every chamber dual graph therefore has minimum degree two. If $b$
+counts branching triangles and $t$ counts supported tetrahedra, then
+$3b\le2t$ and $f_2\ge5t/3$. Equality holds exactly when all the chamber
+duals are cycles.
+
+No chamber can be a whole common-edge fan. Its internal face adjacency
+is a cycle, so the incidence-two adjacencies must retain at least a
+spanning path. The signed coefficients then cancel across all its
+shared triangles, forcing all of its outer faces to branch. For each
+outside apex the completed rim edges form a matching. The cyclic
+distance restriction on rim apices reduces the total capacity below
+the two external completions required per outer face. This holds at
+every chamber magnitude and branching rank.
+
+[Branching bound and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418377577) · [Fan exclusion and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418530211)
+
+## Size and spherical boundary of a maximal-coefficient chamber
+
+At any branching rank, a chamber of maximal coefficient magnitude
+contains at least nine tetrahedra. Two cofaces with that magnitude
+at a branching triangle would force a zero third coefficient or
+one of twice the magnitude. Thus each boundary triangle of the
+chamber needs two exterior cofaces. The seven-label face bound
+gives the necessary label counts for small dual graphs. The earlier
+coface capacity checks then apply using the exclusion of actual
+edge-link triangles and squares. The independent review replayed
+the graph classification and finite capacity bounds.
+
+The boundary of such a chamber cannot be a stacked sphere or an
+octahedron. An admissible ball filling gives two closed comparison
+cycles after splitting the detecting cycle along the chamber.
+Both have smaller support when the ball uses fewer tetrahedra
+than the chamber and its complement. The bound of two branching
+faces per tetrahedron supplies the requisite complement size.
+In the octahedral case with no admissible diagonal filling, the
+outside traces give the contradiction. Any spherical boundary
+therefore has at least seven labels. The incidence-three branch
+remains open.
+
+[Chamber size proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418743243) · [Spherical boundary proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418934413)
+
+## Supported vertex links are connected across triangles
+
+At support incidence three, the triangles of each original vertex
+link form one component under adjacency across all shared edges.
+Each such component uses at least nine labels. At nine labels
+it is a torus with graph $K_{3,3,3}$, and the five-label trace cap
+prevents any second component from overlapping it.
+
+Two larger components would share at least seven labels. Each
+shared label has at least ten distinct neighbors in their union,
+since the two component edge sets are disjoint. The missing
+graph on the shared labels has maximum degree two. Its
+independent sets and odd cycles give a four-label set with at
+most one missing edge and an exclusive label adjacent to all
+four. Their five-set then has at least nine link edges, violating
+the rank cap. The independent review checked the overlap
+argument without using computational exhaustion.
+
+[Combinatorial proof and scope of the rank inputs](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419232737)
