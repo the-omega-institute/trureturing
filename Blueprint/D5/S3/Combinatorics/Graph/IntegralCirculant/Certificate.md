@@ -1,0 +1,24 @@
+# Soundness of packed moment certificates
+
+## Abstract
+
+A verified strict ordering of moment vectors makes the ordinary multiset injective on the mask domain.
+
+**Theorem 1.1 (From checked blocks to mask injectivity).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/IntegralCirculant/Certificate.spectrum_injective_of_blocks`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/IntegralCirculant/Certificate.spectrum_injective_of_blocks` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Wasin So (2006). *Integral circulant graphs*. DOI: [10.1016/j.disc.2005.11.006](https://doi.org/10.1016/j.disc.2005.11.006). URL: <https://doi.org/10.1016/j.disc.2005.11.006>.
+
+*Commentary.*
+
+For arbitrary natural p, q, r and packed ordering, let data be a list of triples of natural numbers. Assume data equals the packed rows of rowData(p,q,r), all row partials fit, and each block k from 0 through 15 passes checkFastBlock at offset 128k with length 128 for k below 15 and 127 for k equal to 15. Then any two masks a,b below 2048 with equal expanded integer spectrum multisets are equal. Strict adjacent comparison of the four moment keys gives 2048 distinct keys and distinct mask indices, hence the packed permutation covers the mask domain.
+
+## References
+
+- Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/Certificate.spectrum_injective_of_blocks`
+- Dependency: [D5/S3/Combinatorics/Graph/IntegralCirculant/MaskModel](MaskModel.md)
