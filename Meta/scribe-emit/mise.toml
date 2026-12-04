@@ -1,8 +1,8 @@
-# Source df14af40e67dfaf8805a5a5715fa0990f65643b1
+# Source 6afbcacbabbf468df30676d0d5e2f66174bfd596
 [tools."http:trureturing-scribe"]
-version = "formula-tests-df14af40e67d"
-url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-formula-tests-v0.1.0-alpha.1.pr.84/trureturing-scribe.tar.gz"
-checksum = "sha256:6217db4652067abe62179bb800f97b63a5ba2ce1dc266a6f523bd09f980c8406"
+version = "source-6afbcacbabbf"
+url = "https://codeload.github.com/the-omega-institute/trureturing-harness-scribe/tar.gz/6afbcacbabbf468df30676d0d5e2f66174bfd596"
+checksum = "sha256:ae2644137f43d6eb2896ed2964a790b9bed969c8b323a093aa48588e18bae294"
 format = "tar.gz"
 strip_components = 1
 bin_path = "bin"
