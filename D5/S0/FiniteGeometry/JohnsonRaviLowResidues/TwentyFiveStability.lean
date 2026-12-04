@@ -106,7 +106,7 @@ private noncomputable def orbitProduct (B : Finset (Ambient n)) (hf : LinearInde
     (ha : a ∉ H4) (x : Ambient n) : Finset (Ambient 4 × F) :=
   productFiber (orbitCoordinates hf ha).toAddEquiv B (orbitCoordinates hf ha x).2
 
-private theorem orbitProduct_losses (B : Finset (Ambient n)) (hf : LinearIndependent F f)
+theorem orbitProduct_losses (B : Finset (Ambient n)) (hf : LinearIndependent F f)
     (ha : a ∉ H4) (x : Ambient n) :
     let T := orbitProduct B hf ha x
     (∀ i : Fin 4, T.card - shiftCount T (coordinateAxis i, 0) ≤
@@ -279,7 +279,7 @@ private theorem orient_mixed (B : Finset (Ambient 4 × F))
       rcases hq with rfl | rfl <;> omega
 
 /-- Complement and relabel an aligned mixed orbit, retaining each of its five losses. -/
-private theorem normalize_mixed_product (B : Finset (Ambient 4 × F))
+theorem normalize_mixed_product (B : Finset (Ambient 4 × F))
     (hmixed : ∃ s t, 40 < (productSections B s).card ∧ (productSections B t).card ≤ 40) :
     ∃ (C : Finset (Ambient 4 × F)) (e : Equiv.Perm (Fin 3)) (m u v : ℕ),
       (productSections C = productSections B ∘ e ∨
@@ -369,7 +369,7 @@ local notation "H" => Submodule.span F (Set.range f)
 
 /-- A discrepancy of majority rounding across the transverse shift makes its
 actual rank-five orbit mixed. -/
-private theorem orbitProduct_mixed_of_majority_change (B : Finset (Ambient n))
+theorem orbitProduct_mixed_of_majority_change (B : Finset (Ambient n))
     (hf : LinearIndependent F f) (ha : a ∉ H) (x : Ambient n)
     (hmixed : ¬ (a + x ∈ majorityRound H B ↔ x ∈ majorityRound H B)) :
     ∃ s t, 40 < (productSections (orbitProduct B hf ha x) s).card ∧
