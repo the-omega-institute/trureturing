@@ -8,9 +8,9 @@ In Hong, Wu and Xia's nine-cube problem, mask row 2370 has three four-coordinate
 
 **Theorem 1.1 (Neither normalized placement has a cubic shore).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9ThreePairedStars.no_three_paired_stars`
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9ThreePairedStars.no_three_paired_stars`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9ThreePairedStars.no_three_paired_stars` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9ThreePairedStars.no_three_paired_stars` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -22,6 +22,6 @@ Each clause follows from the normalized cube hypotheses. The two LRAT derivation
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9ThreePairedStars.no_three_paired_stars`
-- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9SharedContactGeometryReplay](Q9SharedContactGeometryReplay.md)
-- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9TightDistanceTwoCNF](Q9TightDistanceTwoCNF.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9ThreePairedStars.no_three_paired_stars`
+- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9SharedContactGeometryReplay](../Q9SharedContactGeometryReplay.md)
+- Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9TightDistanceTwoCNF](../Q9TightDistanceTwoCNF.md)

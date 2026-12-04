@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9ThreePairedStars
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9ThreePairedStars
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9ThreePairedStars
+   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9ThreePairedStars
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Archive.Sensitivity]
    utility: none
@@ -17,7 +17,7 @@ set_option maxRecDepth 40000
 set_option linter.style.longLine false
 set_option Elab.async false
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ThreePairedStars
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.OpposingStars.Q9ThreePairedStars
 
 open Lean Meta Elab Term
 open BalancedCriticalSpectrum (Q)
@@ -160,11 +160,11 @@ elab "replay_three_paired_stars " name:ident index:num fingerprint:num certifica
 
 set_option maxHeartbeats 0 in
 replay_three_paired_stars firstPlacement 0 10957014677974823764
-  (include_str "../../../../../../../Evidence/D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9ThreePairedStars0.result.json")
+  (include_str "../../../../../../../../Evidence/D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9ThreePairedStars0.result.json")
 
 set_option maxHeartbeats 0 in
 replay_three_paired_stars secondPlacement 1 4332099530027988726
-  (include_str "../../../../../../../Evidence/D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9ThreePairedStars1.result.json")
+  (include_str "../../../../../../../../Evidence/D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9ThreePairedStars1.result.json")
 
 /-- Neither normalized three-pair star placement has a cubic shore with exterior
 evenness. The contradiction uses the opposite shore only through its core leaves. -/
@@ -175,4 +175,4 @@ theorem no_three_paired_stars {C D : Finset (Q 9)} (k : Fin 2) (h : Geometry C D
 
 #print axioms no_three_paired_stars
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9ThreePairedStars
+end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.OpposingStars.Q9ThreePairedStars

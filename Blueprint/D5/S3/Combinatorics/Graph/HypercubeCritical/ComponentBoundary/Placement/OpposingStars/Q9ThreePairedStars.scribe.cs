@@ -1,12 +1,12 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.OpposingStars;
 
 internal sealed class Q9ThreePairedStarsDocument : IScribeDocumentDefinition
 {
     private const string Placement =
         "D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/";
-    private const string Owner = Placement + "Q9ThreePairedStars.";
+    private const string Owner = Placement + "OpposingStars/Q9ThreePairedStars.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The two normalized placements of three opposing Huang stars have no cubic completion.",
