@@ -301,7 +301,9 @@ jobs:
             root = Path(temporary)
             changed, scope, targets, output = (root / name for name in ("changed", "scope", "targets", "output"))
             changed.write_bytes(b"Reg/Observation.lean\0")
-            with patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed), "GITHUB_OUTPUT": str(output)}, clear=True):
+            with patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed), "GITHUB_OUTPUT": str(output)}):
+                os.environ.pop("OMEGA_SCOPE_FILE", None)
+                os.environ.pop("CI_EXPECTED_BASE", None)
                 with patch.object(sys, "argv", ["omega-consumer.py", "--write-scope", str(scope), "--cache-targets", str(targets)]):
                     consumer.main()
                 self.assertEqual(json.loads(scope.read_text()), {"consumers": ["Reg.Observation"], "verify_release": False})
@@ -386,7 +388,8 @@ jobs:
             root = Path(temporary)
             changed, scope, targets, plan = (root / name for name in ("changed", "scope", "targets", "plan"))
             for path in ("Meta/omegamath-release.json", ".github/scripts/verify-omegamath-release.py"):
-                with self.subTest(path=path), patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed)}, clear=True):
+                with self.subTest(path=path), patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed)}, clear=True), \
+                     patch.object(consumer, "read_changed", return_value=[path]):
                     changed.write_bytes(path.encode() + b"\0")
                     run.reset_mock()
                     with patch.object(sys, "argv", ["omega-consumer.py", "--write-scope", str(scope),
