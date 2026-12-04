@@ -7,6 +7,7 @@ doi: 10.37236/14513
 url: https://arxiv.org/abs/2303.07956v2
 claim: "Question 9 asks how many subsets of the powers of two up to 2ⁿ tile the integers by translation, and whether every such tile has size one or two."
 strata_touched:
+  - D5/S3/Combinatorics/IntegerTilings/ExactCutoffCount
   - D5/S3/Combinatorics/IntegerTilings/PowerOfTwoTile
 license: citation-only (journal article CC BY-ND 4.0)
 triage: anchor

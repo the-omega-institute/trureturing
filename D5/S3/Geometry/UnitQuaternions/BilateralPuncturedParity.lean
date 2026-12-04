@@ -109,9 +109,9 @@ def projectionMass {m : ℕ} (mask pattern : Route m) (obs : Route m → ℝ) : 
   classical
   exact ∑ s : Route m, if s∩mask=pattern then obs s else 0
 
-private def toggle {m : ℕ} (i : Fin m) (s : Route m) := if i∈s then s.erase i else insert i s
+def toggle {m : ℕ} (i : Fin m) (s : Route m) := if i∈s then s.erase i else insert i s
 
-private theorem toggleInv {m : ℕ} (i : Fin m) : Function.Involutive (toggle i) := by
+theorem toggleInv {m : ℕ} (i : Fin m) : Function.Involutive (toggle i) := by
   intro s
   by_cases h : i∈s <;> simp [toggle,h]
 
@@ -232,23 +232,15 @@ private theorem weight_disjoint {m : ℕ} (hm : Odd m) (s : Route m) :
 private theorem card_even_words {m : ℕ} (pos : 0 < m) :
     (Finset.univ.filter (fun s : Route m => Even s.card)).card = 2 ^ (m - 1) := by
   let i : Fin m := ⟨0, pos⟩
-  let toggle (s : Route m) : Route m := if i ∈ s then s.erase i else insert i s
-  have toggle_involutive : Function.Involutive toggle := by
-    intro s
+  have even_toggle (s : Route m) : Even (toggle i s).card ↔ ¬ Even s.card := by
     by_cases hs : i ∈ s
-    · rw [show toggle s = s.erase i by simp [toggle, hs]]
-      simp only [toggle, Finset.notMem_erase, ite_false, Finset.insert_erase hs]
-    · rw [show toggle s = insert i s by simp [toggle, hs]]
-      simp only [toggle, Finset.mem_insert_self, ite_true, Finset.erase_insert hs]
-  have even_toggle (s : Route m) : Even (toggle s).card ↔ ¬ Even s.card := by
-    by_cases hs : i ∈ s
-    · rw [show toggle s = s.erase i by simp [toggle, hs]]
+    · rw [show toggle i s = s.erase i by simp [toggle, hs]]
       rw [← Finset.card_erase_add_one hs, Nat.even_add_one, not_not]
     · simpa [toggle, hs] using even_card_insert hs
   have card_eq :
       (Finset.univ.filter (fun s : Route m => Even s.card)).card =
         (Finset.univ.filter (fun s : Route m => ¬ Even s.card)).card := by
-    apply Finset.card_bijective toggle toggle_involutive.bijective
+    apply Finset.card_bijective (toggle i) (toggleInv i).bijective
     intro s
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, even_toggle, not_not]
   have card_total := Finset.card_filter_add_card_filter_not
