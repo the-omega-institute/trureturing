@@ -7,7 +7,7 @@
    digest: Sharp positive Cayley error sensitivity on the boundary of the anchored moment domain. -/
 
 import D5.S3.Weil.CayleyLaguerre.CayleyThirdHarmonicSeparator
-import D5.S3.Weil.ZetaBridge.AlternatingZetaContinuation
+import D5.S3.Weil.Mertens.Cryptids.VonMangoldtCount.Foundation
 
 noncomputable section
 namespace D5.S3.Weil.CayleyLaguerre.CayleyPositiveMomentBoundary
@@ -237,61 +237,104 @@ private theorem coalesced_equality {n : ℕ} (p : Fin n → ℝ) (z : Fin n → 
     simp [Complex.norm_real,abs_of_nonneg hx]
     exact (abs_of_nonneg (show 0≤x from hx)).symm
 
-/-- For normalized nonnegative weights on a packet of nontrivial zeros, RH gives
-a strict projected bound for the total residual and for each individual atom. -/
+/-- The real displacement of a Cayley phase on the critical line in terms of zero height. -/
+private theorem packet_coordinate {s : ℂ} (line : s.re = 1/2) (root : riemannZeta s = 0) :
+    let t := 1-(cayleyCoefficient s).re
+    t=(1/2)/(1/4+s.im^2) ∧ 0<t ∧ t<2/149 := by
+  intro t
+  have height := thirty_seven_lt_im_sq_of_riemannZeta_eq_zero_of_re_eq_half line root
+  have nz : s ≠ 0 := by intro h; rw [h] at line; norm_num at line
+  have affine : cayleyCoefficient s = 1-s⁻¹ := by
+    change (s-1)/s=1-s⁻¹
+    rw [sub_div,div_self nz,one_div]
+  have coord : t=(1/2)/(1/4+s.im^2) := by
+    simp [t,affine,Complex.inv_re,Complex.normSq_apply,line,pow_two]
+    ring
+  refine ⟨coord, ?_, ?_⟩
+  · rw [coord]
+    exact div_pos (by norm_num) (by linarith only [height])
+  · rw [coord]
+    apply (div_lt_iff₀ (by linarith only [height] : 0 < 1/4+s.im^2)).2
+    linarith only [height]
+
+/-- The measured gap of a normalized packet of nontrivial zeros exceeds its total
+energy. Its excess is determined by the first two moments of the real displacements. -/
 def coalescedMargin (q : Fin 3 → ℝ) (read : Observation → ℂ) : Prop :=
   ∀ (_ : RiemannHypothesis) {n : ℕ} (packet : ZeroPacket n) (p : Fin n → ℝ),
     (∀ i, 0 ≤ p i) → (∑ i, p i) = 1 →
     let z := fun k => cayleyCoefficient (packet k).val
-    let budget := 30 * (-(discrepancy p z q 1 1 1).re)
+    let x := fun k => 1-(z k).re
+    let X := -(discrepancy p z q 1 1 1).re
     let energy := fun k => p k * normSq (vanish 1 1 (z k))
+    let total := ∑ i, energy i
     let observed := measuredGap p z q 1 1 read
-    |(∑ k, energy k) - observed| < budget ∧
-      ∀ i, (0 < energy i ↔ 0 < p i) ∧ energy i - budget < observed
+    observed-total = 18*X-24*(∑ i, p i*x i^2) ∧
+      ((18-48/149)*X < observed-total ∧ observed-total < 18*X) ∧
+      total < observed ∧ X = (∑ i, p i*x i) ∧
+      ∀ i, (0 < energy i ↔ 0 < p i) ∧ energy i ≤ total ∧
+        x i=(1/2)/(1/4+(packet i).val.im^2) ∧ 0<x i ∧ x i<2/149
 
 private theorem strict_coalesced_margin (q : Fin 3 → ℝ) (model : ∑ i,q i=1) :
     coalescedMargin q reading := by
-  intro rh n packet p nonneg mass z budget energy observed
-  have unit (k : Fin n) : z k * conj (z k) = 1 := by
-    have line := rh _ (packet k).property.1 (packet k).property.2.1 (packet k).property.2.2
+  intro rh n packet p nonneg mass z x X energy total observed
+  have line (i : Fin n) := rh _ (packet i).property.1 (packet i).property.2.1 (packet i).property.2.2
+  have coord (i : Fin n) := packet_coordinate (line i) (packet i).property.1
+  have lo (i : Fin n) : 0 < x i := (coord i).2.1
+  have hi (i : Fin n) : x i < 2/149 := (coord i).2.2
+  have unit (k : Fin n) : z k*conj (z k)=1 := by
     have u :=
-      (D5.S3.Midline.Cayley.CayleyCriticalLineZetaCriterion.cayley_critical_line_zeta_criterion.1 _).2 line
+      (D5.S3.Midline.Cayley.CayleyCriticalLineZetaCriterion.cayley_critical_line_zeta_criterion.1 _).2 (line k)
     change cayleyCoefficient (packet k).val * conj (cayleyCoefficient (packet k).val) = 1
-    simp [Complex.mul_conj, Complex.normSq_eq_norm_sq, u]
-  have east (i : Fin n) : z i ≠ 1 := by
-    intro eq
-    change ((packet i).val - 1) / (packet i).val = 1 at eq
-    have h := (div_eq_iff (isNontrivialZetaZero_ne_zero (packet i).property)).mp eq
-    have impossible : (0 : ℂ) = 1 := by linear_combination h
-    exact zero_ne_one impossible
-  have west (i : Fin n) : z i ≠ -1 := by
-    intro eq
-    change ((packet i).val - 1) / (packet i).val = -1 at eq
-    have h := (div_eq_iff (isNontrivialZetaZero_ne_zero (packet i).property)).mp eq
-    have mid : (packet i).val = (1 / 2 : ℂ) := by linear_combination h / 2
-    apply D5.S3.Weil.ZetaBridge.AlternatingZetaContinuation.riemannZeta_ne_zero_of_real_mem_Ioo
-      (1 / 2) (by norm_num) (by norm_num)
-    convert (packet i).property.1 using 1
-    rw [mid]
-    norm_num
+    simp [Complex.mul_conj, Complex.normSq_eq_norm_sq,u]
+  obtain ⟨_,_,_,err,_,dy,dx⟩ := coalesced_data p z q unit nonneg mass model
+  have first : X = ∑ i, p i*x i := by
+    change -(discrepancy p z q 1 1 1).re = _
+    rw [←dx]
+    simpa only [pow_one] using deficit p z 1 mass
+  have second (i : Fin n) : 1-(z i^2).re = 4*x i-2*x i^2 := by
+    have circle := congrArg Complex.re (unit i)
+    simp [Complex.mul_re] at circle
+    dsimp only [x]
+    simp only [pow_two,Complex.mul_re]
+    nlinarith only [circle]
+  have sumY : (∑ i, p i*(1-(z i^2).re)) = 4*X-2*(∑ i, p i*x i^2) := by
+    rw [first,Finset.mul_sum,Finset.mul_sum,←Finset.sum_sub_distrib]
+    exact sum_congr rfl (fun i _ => by rw [second]; ring)
+  rw [dy,sumY,dx] at err
+  have identity : observed-total = 18*X-24*(∑ i, p i*x i^2) := by
+    change gap p z q 1 1-(∑ i, p i*normSq (vanish 1 1 (z i))) = _
+    linarith only [err]
   have pos : ∃ i, 0 < p i := by
     by_contra! none
     have all (i : Fin n) : p i = 0 := le_antisymm (none i) (nonneg i)
     simp [all] at mass
-  obtain ⟨j, hj⟩ := pos
-  have strict : |(∑ k, energy k) - observed| < budget :=
-    lt_of_le_of_ne (coalesced_projected p z q unit nonneg mass model)
-      (fun eq => (projected_equality_support p z q unit nonneg mass model eq j hj).elim (east j) (west j))
-  refine ⟨strict, ?_⟩
+  obtain ⟨j,hj⟩ := pos
+  have positive : 0 < ∑ i, p i*x i^2 :=
+    sum_pos' (fun i _ => mul_nonneg (nonneg i) (sq_nonneg _))
+      ⟨j,mem_univ j,mul_pos hj (sq_pos_of_pos (lo j))⟩
+  have individual (i : Fin n) : x i^2 < (2/149)*x i := by
+    rw [pow_two]
+    exact mul_lt_mul_of_pos_right (hi i) (lo i)
+  have less : (∑ i, p i*x i^2) < (2/149)*X := by
+    rw [first,Finset.mul_sum]
+    have h (i : Fin n) : (2/149)*(p i*x i)=p i*((2/149)*x i) := by ring
+    simp only [h]
+    exact sum_lt_sum (fun i _ => mul_le_mul_of_nonneg_left (individual i).le (nonneg i))
+      ⟨j,mem_univ j,mul_lt_mul_of_pos_left (individual j) hj⟩
+  refine ⟨identity,⟨by linarith only [identity,less],by linarith only [identity,positive]⟩,
+    by linarith only [identity,less,positive],first,?_⟩
   intro i
-  have diff := sub_ne_zero.mpr (east i)
+  have away : z i ≠ 1 := by
+    intro h
+    have positive := lo i
+    simp [x,h] at positive
+  have diff := sub_ne_zero.mpr away
   have factor : 0 < normSq (vanish 1 1 (z i)) :=
     normSq_pos.mpr (mul_ne_zero (mul_ne_zero diff diff) diff)
-  have single : energy i ≤ ∑ k, energy k :=
-    Finset.single_le_sum (s := univ) (f := energy)
+  have single : energy i ≤ total :=
+    Finset.single_le_sum (s:=univ) (f:=energy)
       (fun k _ => mul_nonneg (nonneg k) (normSq_nonneg _)) (mem_univ i)
-  have upper := (abs_lt.mp strict).2
-  exact ⟨mul_pos_iff_of_pos_right factor, by linarith only [single, upper]⟩
+  exact ⟨mul_pos_iff_of_pos_right factor,single,coord i⟩
 
 /-- At a collapsed model positivity allows a budget involving only the first moment.
 The sharp coefficient is already forced by distinct, positive, east-anchored triples. -/

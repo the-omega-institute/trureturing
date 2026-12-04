@@ -20,10 +20,12 @@ Collapse the three model anchors at 1 and let their three real weights sum to on
 
 Write X=1−Re m₁ and Y=1−Re m₂. Each unit point satisfies 0≤1−Re z²≤4(1−Re z). Averaging gives 0≤Y≤4X. The residual is 30X−12Y, whose absolute value is at most 30X. Equality requires Y=0. The distinct anchors 1,−1,i with weights t,1−2t,t have residual tending to 60 while the first error tends to −2 and the second tends to zero.
 
-For a finite packet of nontrivial zeta zeros with nonnegative source weights summing to one, apply RH to place their Cayley phases on the unit circle. A phase cannot be 1 because its zero is nonzero. A phase of −1 would require a zero at 1/2, where the frozen real-interval nonvanishing theorem gives ζ(1/2)≠0. Total mass one supplies a positive-weight atom, so the absolute total residual is strictly below the projected budget 30X. For every atom, its energy less 30X lies strictly below the measured gap. Its energy is positive exactly when its weight is positive. The packet may include repeated zeros and zero weights.
+For a finite packet of nontrivial zeta zeros with nonnegative source weights summing to one, the frozen theorem riemannHypothesis in D5.S3.Zeros.GRH supplies the RiemannHypothesis argument. For ρᵢ=1/2+iγᵢ, the Cayley critical-line criterion gives a unit phase zᵢ. The frozen theorem thirty_seven_lt_im_sq_of_riemannZeta_eq_zero_of_re_eq_half in D5.S3.Weil.Mertens.Cryptids.VonMangoldtCount.Foundation gives γᵢ²>37. Hence xᵢ=1−Re zᵢ=(1/2)/(1/4+γᵢ²) lies strictly between zero and 2/149. The packet may include repeated zeros and zero weights.
+
+Writing E for total cubic energy and G for the measured gap, the exact excess is G−E=18X−24Σᵢpᵢxᵢ², where X=Σᵢpᵢxᵢ=−Re Δm₁. The identity follows by averaging 1−Re zᵢ²=4xᵢ−2xᵢ². Because some normalized source weight is positive, the weighted second moment is strictly between zero and (2/149)X. Thus (18−48/149)X<G−E<18X. Each atom contributes at most E, which lies strictly below G. An atom contributes positive energy exactly when its weight is positive.
 
 ## References
 
 - Truth anchor: `D5/S3/Weil/CayleyLaguerre/CayleyPositiveMomentBoundary.coalesced_positive_budget`
 - Dependency: [D5/S3/Weil/CayleyLaguerre/CayleyThirdHarmonicSeparator](CayleyThirdHarmonicSeparator.md)
-- Dependency: [D5/S3/Weil/ZetaBridge/AlternatingZetaContinuation](../ZetaBridge/AlternatingZetaContinuation.md)
+- Dependency: [D5/S3/Weil/Mertens/Cryptids/VonMangoldtCount/Foundation](../Mertens/Cryptids/VonMangoldtCount/Foundation.md)
