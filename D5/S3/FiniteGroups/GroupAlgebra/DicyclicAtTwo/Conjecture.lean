@@ -45,14 +45,14 @@ private theorem groupMatrix_mul (g h : Dic12) :
 
 /-- The integral representation whose rotation is multiplication by ζ₃ and
 whose reflection is conjugation, in the basis `(1, ζ₃)`. -/
-def eisensteinMatrices : Dic12 →* Matrix (Fin 2) (Fin 2) ℤ where
+private def eisensteinMatrices : Dic12 →* Matrix (Fin 2) (Fin 2) ℤ where
   toFun := groupMatrix
   map_one' := rfl
   map_mul' := groupMatrix_mul
 
 /-- The same representation over every coefficient ring, including the
 localization at two, the rationals, and the residue field. -/
-noncomputable def eisensteinRepresentation (R : Type*) [CommRing R] :
+private noncomputable def eisensteinRepresentation (R : Type*) [CommRing R] :
     Representation R Dic12 (Fin 2 → R) :=
   (((LinearMap.toMatrixAlgEquiv' :
     Module.End R (Fin 2 → R) ≃ₐ[R] Matrix (Fin 2) (Fin 2) R).symm.toMonoidHom).comp
@@ -349,13 +349,13 @@ private theorem cl_prod (X Y : FGModule R) :
 
 end FGModule
 
-noncomputable abbrev trivialSimple : FGModule ResidueGroupRing := by
+private noncomputable abbrev trivialSimple : FGModule ResidueGroupRing := by
   let σ := Representation.trivial Residue Dic12 Residue
   letI : Module.Finite ResidueGroupRing σ.asModule :=
     Module.Finite.of_restrictScalars_finite Residue ResidueGroupRing σ.asModule
   exact FGModule.of _ σ.asModule
 
-noncomputable abbrev eisensteinSimple : FGModule ResidueGroupRing := by
+private noncomputable abbrev eisensteinSimple : FGModule ResidueGroupRing := by
   let σ := eisensteinRepresentation Residue
   letI : Module.Finite ResidueGroupRing σ.asModule :=
     Module.Finite.of_restrictScalars_finite Residue ResidueGroupRing σ.asModule
@@ -466,13 +466,13 @@ noncomputable abbrev extendedModule (L : BasedLattice O G) (f : O →+* S) :
     Module.Finite.of_restrictScalars_finite S (MonoidAlgebra S G) σ.asModule
   exact FGModule.of _ σ.asModule
 
-abbrev trivial (O G ι : Type) [CommRing O] [Group G] [Fintype ι] [DecidableEq ι] :
+private abbrev trivial (O G ι : Type) [CommRing O] [Group G] [Fintype ι] [DecidableEq ι] :
     BasedLattice O G := ⟨ι, 1⟩
 
-noncomputable abbrev eisenstein : BasedLattice LocalTwo Dic12 :=
+private noncomputable abbrev eisenstein : BasedLattice LocalTwo Dic12 :=
   ⟨Fin 2, (Int.castRingHom LocalTwo).mapMatrix.toMonoidHom.comp eisensteinMatrices⟩
 
-noncomputable abbrev sum (L M : BasedLattice O G) : BasedLattice O G where
+private noncomputable abbrev sum (L M : BasedLattice O G) : BasedLattice O G where
   ι := L.ι ⊕ M.ι
   action :=
     { toFun := fun g => Matrix.fromBlocks (L.action g) 0 0 (M.action g)

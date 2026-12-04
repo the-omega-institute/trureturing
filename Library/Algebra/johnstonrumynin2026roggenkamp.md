@@ -23,6 +23,11 @@ and numbered 6 in [arXiv v1](https://arxiv.org/pdf/2507.21316v1).
 
 Proposition 5 gives the Jacobson quotient formulation of semiperfectness.
 The decomposition and Cartan maps are defined before Conjecture 9.
+
+> **Conjecture 9.** The ring $\mathbb{Z}_{(p)}G$ is semiperfect if and only if $\alpha(G^{+}(\mathbb{Q}G)) \supseteq \beta(K^{+}(\mathbb{F}_{p}G))$.
+
+[Conjecture 9, arXiv v2, printed p. 3](https://arxiv.org/pdf/2507.21316v2#page=3)
+
 Proposition 1.4 relates semiperfectness to liftability of residue idempotents.
 [arXiv v2, pp. 2–4](https://arxiv.org/pdf/2507.21316v2#page=2)
 
