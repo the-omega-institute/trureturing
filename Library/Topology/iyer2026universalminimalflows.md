@@ -21,7 +21,7 @@ In the unpointed finite reflexive path category with Iyer's closed radius-one ne
 \[
 \operatorname{Ardeg}(P_n)\ge 2^{\lfloor(n-1)/3\rfloor}.
 \]
-In particular \(P_7\) has degree at least four. Partition the path into consecutive bands with centers spaced by three. Color epimorphisms by the first-discovery order of the bands, an interval-prefix permutation. There are exactly \(2^{\lfloor(n-1)/3\rfloor}\) such orders. For every arbitrary common factor, radial walks about its initial image force every order throughout a whole radius-one ball by visiting the robust centers. This gives distinct singleton palettes and proves the unrestricted lower bound. Independent review checked the exact quantifiers and finite-state certificates. Finiteness beyond the seven-vertex case remains open.
+In particular \(P_7\) has degree at least four. Partition the path into consecutive bands with centers spaced by three. Color epimorphisms by the first-discovery order of the bands, an interval-prefix permutation. There are exactly \(2^{\lfloor(n-1)/3\rfloor}\) such orders. For every arbitrary common factor, radial walks about its initial image force every order throughout a whole radius-one ball by visiting the robust centers. This gives distinct singleton palettes and proves the unrestricted lower bound. Independent review checked the exact quantifiers and finite-state certificates. Finiteness beyond the eight-vertex case remains open.
 [Full proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1293#issuecomment-7397151803)
 
 ## Infinite exact projective Ramsey degrees
@@ -75,3 +75,24 @@ epimorphisms. Finiteness for every path, as required by Iyer's
 metrizability criterion, remains open.
 
 [Proof and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1293#issuecomment-7411385429)
+
+## Approximate Ramsey degree four for the eight-vertex path
+
+The eight-vertex reflexive path also has approximate Ramsey degree
+four in Iyer's closed radius-one category. A radius-one witness can
+use spine states three and four between the left and right cluster
+excursions. Refining every edge of the common factor supplies
+additional inactive clusters, so each run has the same number of
+excursions. A flexible position in every intervening gap lets its
+spine word reach the prescribed switch count with the correct
+parity.
+
+Selecting both endpoint clusters when the underlying endpoint is
+near one side, and placing the two surjectivity spikes in runs two
+and three, leaves four canonical witness modes. Weighted interval
+tours, finite van der Waerden, and common timing give four colors
+for every finite coloring of epimorphisms. The four first-discovery
+orders give the matching lower bound. Finiteness for every larger
+path remains open.
+
+[Proof and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1293#issuecomment-7412022081)
