@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - scribe-engineering-project-inventory
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'scribe-engineering-project-inventory' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -236,4 +237,126 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+  scribe-engineering-project-inventory:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'scribe-engineering-project-inventory' && github.ref == 'refs/heads/integration-ci-scribe-engineering-project-inventory-7cb900d8-dependency-cache-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/scribe-engineering-project-inventory
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '57e0c108310a6e523d8a357e2537e76af1977a80'
+          path: host
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: host/global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: host/Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+          cache: false
+          env: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C host/Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /bin/sh -c 'cd "$GITHUB_WORKSPACE/host" && exec trureturing-dependency-cache keys --repository "$PWD"'
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Restore the pinned Darwin toolchain from its official release asset
+        if: runner.os == 'macOS'
+        run: |
+          cd "$GITHUB_WORKSPACE/host"
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0'
+          toolchain="${ELAN_HOME:-$HOME/.elan}/toolchains/leanprover--lean4---v4.35.0"
+          if test ! -x "$toolchain/bin/lean"; then
+            file="$RUNNER_TEMP/lean-4.35.0-darwin_aarch64.tar.zst"
+            gh release download v4.35.0 -R leanprover/lean4 -p "${file##*/}" --output "$file"
+            printf '%s  %s\n' 'c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2' "$file" | shasum -a 256 -c -
+            mkdir -p "$toolchain"
+            tar -xf "$file" -C "$toolchain" --strip-components 1
+            rm "$file"
+          fi
+          "$toolchain/bin/lean" --version
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C host/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /bin/sh -c 'cd "$GITHUB_WORKSPACE/host" && exec trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"'
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Place the restored dependency paths in the candidate checkout
+        run: |
+          if test -d .lake; then
+            test ! -e host/.lake
+            mv .lake host/.lake
+          fi
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C host/Meta/elan-cache-key exec http:trureturing-dependency-cache -- /bin/sh -c 'cd "$GITHUB_WORKSPACE/host" && exec trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"'
+      - name: Record restored dependency coverage
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          dep = Path("host/.lake/packages/mathlib")
+          project = Path("host/.lake/build")
+          counts = {"mathlib_oleans": len(list(dep.rglob("*.olean"))), "project_oleans": len(list(project.rglob("*.olean")))}
+          print(json.dumps(counts))
+          assert counts["project_oleans"] == 0
+          PY
+      - name: Replay the selected gate stage without an aggregate installer
+        run: |
+          git -C host config user.name release-replay
+          git -C host config user.email release-replay@users.noreply.github.com
+          fixture=controller/.github/fixtures/scribe-engineering-project-inventory
+          python3 -u "$fixture/gate.py" "$fixture" host gate
+      - name: Remove all 54 original engineering projects from the historical inventory
+        run: |
+          fixture=controller/.github/fixtures/scribe-engineering-project-inventory
+          version=$(jq -r .version host/Meta/tools-release.json)
+          digest=$(jq -r .sha256 host/Meta/tools-release.json)
+          gh release download "$version" -R the-omega-institute/trureturing-tools -p trureturing-tools.tar.gz -D "$RUNNER_TEMP"
+          echo "$digest  $RUNNER_TEMP/trureturing-tools.tar.gz" | sha256sum --check
+          python3 -u "$fixture/physical.py" "$fixture" host inventory "$RUNNER_TEMP/trureturing-tools.tar.gz"
+          (cd host && python3 .github/scripts/install-tools.py --archive "$RUNNER_TEMP/trureturing-tools.tar.gz")
+          jq '{paths:(.files|sort),actors:false}' "$fixture/host-candidate.json" > "$RUNNER_TEMP/scope.json"
+          (cd host && make filemap-conform FILEMAP_SCOPE="$RUNNER_TEMP/scope.json")
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: scribe-engineering-project-inventory
+          path: |
+            gate/*.stdout
+            gate/*.stderr
+            gate/results.json
+            inventory/*.stdout
+            inventory/*.stderr
+            inventory/results.json
+            inventory/members
           if-no-files-found: error
