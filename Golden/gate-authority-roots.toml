@@ -26,5 +26,5 @@ entrypoint = ".github/workflows/ci-current.yml"
 
 
 [[roots]]
-root_id = "local-gate/trureturing-ci-check"
-entrypoint = "Meta/local-gate/mise.toml"
+root_id = "local-harness-gate.sh/gate"
+entrypoint = "tools/scripts/local-harness-gate.sh"
