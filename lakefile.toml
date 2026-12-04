@@ -27,7 +27,7 @@ rev = "c64650600c048fead65474535c97ea3586d63c28"
 [[lean_lib]]
 name = "Trureturing"
 roots = ["Trureturing", "D5"]
-globs = ["Trureturing", "D5.+"]
+globs = ["D5.S0.Carrier.Ring"]
 
 [[lean_lib]]
 name = "D5Checks"
