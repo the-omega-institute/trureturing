@@ -32,8 +32,11 @@ REPORT = ".lake/build/omega-checks/selected-official-axioms.json"
 
 
 def read_changed(path):
-    from ci_detect import read_changed as read_manifest
-    return read_manifest(path)
+    return json.loads(subprocess.check_output(
+        ["mise", "-C", str(ROOT / "Meta/omega-changed-paths"), "exec", "http:chrono-ci", "--",
+         "chrono-ci", "read-changed-paths", path.absolute()],
+        env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+    ))
 
 
 def namespace(name):
