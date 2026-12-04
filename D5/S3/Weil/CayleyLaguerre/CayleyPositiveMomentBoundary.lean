@@ -6,6 +6,7 @@
    utility: none
    digest: Sharp positive Cayley error sensitivity on the boundary of the anchored moment domain. -/
 
+import D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold
 import D5.S3.Weil.CayleyLaguerre.CayleyFixedAnchorWeights
 import D5.S3.Weil.Mertens.Cryptids.VonMangoldtCount.Foundation
 
@@ -480,34 +481,15 @@ theorem coalesced_positive_budget : coalescedLaw reading := by
 
 open D5.S3.Weil.CayleyLaguerre.CayleyFixedAnchorWeights
 
+open D5.S3.Geometry.UnitQuaternions.OptimalTwoPhaseGain (Node) in
+open D5.S3.Geometry.UnitQuaternions.ScalarLatitudeThreshold (east stereo_of_ne_east) in
 private theorem stereo_covers (z : ℂ) (unit : z*conj z=1) (hne : z≠1) :
     ∃ x : ℝ, stereoComplex x=z := by
-  have hcircle : z.re^2+z.im^2=1 := by
-    have h := congrArg Complex.re unit
-    simpa [Complex.mul_re,pow_two] using h
-  have den : 1-z.re≠0 := by
-    intro h
-    have re : z.re=1 := by linarith
-    have im : z.im=0 := by rw [re] at hcircle; nlinarith
-    exact hne (Complex.ext re im)
-  let x := z.im/(1-z.re)
-  have all : (1+x^2)*(1-z.re)^2=2*(1-z.re) := by
-    dsimp [x]
-    field_simp [den]
-    linarith only [hcircle]
-  have nonzero : 1+x^2≠0 := by positivity
-  refine ⟨x,Complex.ext ?_ ?_⟩
-  · change (x^2-1)/(1+x^2)=z.re
-    apply (div_eq_iff nonzero).mpr
-    dsimp [x]
-    field_simp [den]
-    linear_combination (1-z.re)*hcircle
-  · change 2*x/(1+x^2)=z.im
-    apply (div_eq_iff nonzero).mpr
-    apply mul_right_cancel₀ (pow_ne_zero 2 den)
-    rw [mul_assoc z.im,all]
-    dsimp [x]
-    field_simp [den]
+  let n : Node := ⟨z.re,z.im,by
+    simpa [Complex.mul_re,pow_two] using congrArg Complex.re unit⟩
+  have off : n ≠ east := fun h => hne (congrArg circleComplex h)
+  obtain ⟨t,ht⟩ := stereo_of_ne_east n off
+  exact ⟨t,congrArg circleComplex ht.symm⟩
 
 open Complex Filter
 open scoped Topology
