@@ -3,7 +3,7 @@
    mirror-B: none(waiver:explained-by-rozman-self-reverse-blueprint)
    mirror-E: none(waiver:unbounded-constructive-proof)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RozmanPacketCounts.no_normalized_packet_reversal; instance=D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RozmanMod32.no_permissible_packets
    digest: Modulo 32 residue constraints exclude the packet profiles used by the normalized reversal maps. -/
 
 import Mathlib.Algebra.BigOperators.Fin

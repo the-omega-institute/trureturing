@@ -38,12 +38,10 @@ def rotation {n : ℕ} {a s : ZMod n} (k : ZMod n) : Aut (rose a s) :=
     cases b <;> fin_cases i <;> simp [turn, port] <;> ring
   ⟨e, portAction e (fun x i => ⟨i, turnPort k x i⟩) (fun x i => ⟨i, turnPort (-k) x i⟩)⟩
 
-@[simp] theorem rotation_apply {n : ℕ} {a s : ZMod n} (k : ZMod n) (x : Vertex n) :
-    (rotation (a := a) (s := s) k).val x = (x.1, x.2 + k) := rfl
-
 def fibreRotation {t : ℕ} {a s : ZMod (N t)} (k : ZMod (N t)) :
     FibreAut (rose a s) (project (t := t)) := ⟨rotation k, by
   rintro ⟨b, x⟩ ⟨c, y⟩
+  change project (b, x + k) = project (c, y + k) ↔ project (b, x) = project (c, y)
   simp [project]⟩
 
 theorem fibreRotation_pow {t : ℕ} {a s : ZMod (N t)} (k : ZMod (N t)) (j : ℕ) :

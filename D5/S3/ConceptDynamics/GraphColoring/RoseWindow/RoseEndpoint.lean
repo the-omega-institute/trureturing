@@ -38,10 +38,16 @@ theorem normalizedRepresentative_apply (x : Vertex (N t)) :
            (!x.1, -s t ε * x.2),
            (!x.1, if x.1 then b t + s t ε * x.2 else b t - a t ε + s t ε * x.2) ] :
         Fin 4 → Vertex (N t)) j) := by
+  have reflect (v : Vertex (N t)) :
+      (reflection (a t ε) (s t ε)).val v = reflectionMap (a t ε) v := rfl
+  have swap (v : Vertex (N t)) :
+      (exchange (a t ε) (s t ε) (s_square hc) (s_mul_a hc)).val v =
+        exchangeMap (s t ε) v := rfl
   rcases x with ⟨d, i⟩
   intro j
-  cases d <;> fin_cases j <;> simp [normalizedRepresentative, representative, reflectionMap, exchangeMap, Subgroup.coe_mul,
-      Equiv.Perm.mul_apply]
+  cases d <;> fin_cases j <;>
+    simp [normalizedRepresentative, representative, rotation, reflect, swap,
+      reflectionMap, exchangeMap, Subgroup.coe_mul, Equiv.Perm.mul_apply]
   all_goals
     first | (ring; done) | linear_combination s_mul_a hc
 

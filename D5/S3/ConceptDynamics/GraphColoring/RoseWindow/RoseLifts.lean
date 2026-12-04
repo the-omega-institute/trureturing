@@ -33,18 +33,21 @@ theorem liftToFibre_descends [NeZero t] {a s : ZMod (N t)}
 private theorem project_rotation (r : ZMod (N t)) (x : Vertex (N t)) :
     project ((rotation (a := a t ε) (s := s t ε) r).val x) =
       (rotation (a := (16 : ZMod 24)) (s := 19) (index24 t r)).val (project x) := by
-  simp only [rotation_apply, project, map_add]
+  change (x.1, index24 t (x.2 + r)) = (x.1, index24 t x.2 + index24 t r)
+  rw [map_add]
 
 include hc in
 private theorem project_reflection (x : Vertex (N t)) :
     project ((reflection (a t ε) (s t ε)).val x) = (reflection 16 19).val (project x) := by
   rcases x with ⟨d, i⟩
+  change project (reflectionMap (a t ε) (d, i)) = reflectionMap 16 (project (d, i))
   cases d <;> simp [project, reflectionMap, a_mod24 hc]
 
 private theorem project_exchange (x : Vertex (N t)) :
     project ((exchange (a t ε) (s t ε) (s_square hc) (s_mul_a hc)).val x) =
       qExchange.val (project x) := by
-  simp [project, exchangeMap, qExchange, s_mod24 hc]
+  change project (exchangeMap (s t ε) x) = exchangeMap 19 (project x)
+  simp [project, exchangeMap, s_mod24 hc]
 
 private theorem dvd_N_three (t : ℕ) : 3 ∣ N t :=
   dvd_trans (by decide : 3 ∣ 24) (dvd_mul_right 24 t)
@@ -65,7 +68,9 @@ private theorem project_sigma (x : Vertex (N t)) :
       qSigma.val (project x) := by
   rcases x with ⟨d, i⟩
   have h := project_index3 i
-  cases d <;> simp only [qSigma, sigma_apply, sigmaMap, project, h,
+  change project (sigmaMap (dvd_N_three t) (q t ε) (d, i)) =
+    sigmaMap (by decide : 3 ∣ 24) 6 (project (d, i))
+  cases d <;> simp only [sigmaMap, project, h,
     Bool.false_eq_true, ite_false, ite_true]
   all_goals
     split

@@ -3,7 +3,7 @@
    mirror-B: none(waiver:explained-by-rozman-self-reverse-blueprint)
    mirror-E: none(waiver:unbounded-constructive-proof)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RoseInvolutions.quotient_involution_exhaustion; instance=D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RoseQuotient.stabilizerEntry
    digest: Supporting results for the self-reverse distance magic obstruction for Rose window graphs. -/
 
 import D5.S3.ConceptDynamics.GraphColoring.RoseWindow.RoseGenerators
@@ -46,7 +46,11 @@ def qMove (v : QV) : Aut Q :=
 
 theorem qMove_root (v : QV) : (qMove v).val qRoot = v := by
   rcases v with ⟨d, i⟩
-  cases d <;> simp [qMove, qRoot, qExchange, exchangeMap]
+  cases d
+  · change (false, 0 + i) = (false, i)
+    rw [zero_add]
+  · change (true, -(19 : ZMod 24) * 0 + i) = (true, i)
+    rw [mul_zero, zero_add]
 
 private def common (x y : QV) : ℕ :=
   (Finset.univ.filter fun i : Fin 4 => Q.Adj (port 16 19 x i) y).card
@@ -175,16 +179,21 @@ private def followsPorts (g : Aut Q) (f : Fin 4 → Fin 4) : Prop :=
 private instance (g : Aut Q) (f : Fin 4 → Fin 4) : Decidable (followsPorts g f) :=
   inferInstanceAs (Decidable (∀ i : Fin 4, g.val (rootPort i) = rootPort (f i)))
 
+/-- An input table covers the possible root-port actions allowed by the pair invariant. -/
+private def CoversRootActions {n : ℕ} (entries : Fin n → Aut Q) : Prop :=
+  ∀ (i j k l : Fin 4), Function.Injective (![i, j, k, l] : Fin 4 → Fin 4) →
+    pairCount firstAnchors (rootPort i) (rootPort l) = 2 →
+    ∃ e : Fin n, (entries e).val qRoot = qRoot ∧ followsPorts (entries e) ![i, j, k, l]
+
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
-private theorem root_action_certificate :
-    ∀ (i j k l : Fin 4), Function.Injective (![i, j, k, l] : Fin 4 → Fin 4) →
-      pairCount firstAnchors (rootPort i) (rootPort l) = 2 →
-      ∃ e : Fin 8, (stabilizerEntry e).val qRoot = qRoot ∧
-        followsPorts (stabilizerEntry e) ![i, j, k, l] := by decide +kernel
+private theorem root_action_certificate : CoversRootActions stabilizerEntry := by
+  unfold CoversRootActions
+  decide +kernel
 
-theorem quotient_stabilizer_exhaustion (g : Aut Q) (hg : g.val qRoot = qRoot) :
-    ∃ j, g = stabilizerEntry j := by
+private theorem root_action_sound {n : ℕ} {entries : Fin n → Aut Q}
+    (checked : CoversRootActions entries) (g : Aut Q) (hg : g.val qRoot = qRoot) :
+    ∃ j, g = entries j := by
   have getPort (i : Fin 4) : ∃ j, g.val (rootPort i) = rootPort j := by
     have ha : Q.Adj qRoot (rootPort i) := ⟨qPortsLoopless _ _, i, rfl⟩
     have hm := (aut_adj g _ _).mpr ha
@@ -218,20 +227,24 @@ theorem quotient_stabilizer_exhaustion (g : Aut Q) (hg : g.val qRoot = qRoot) :
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, List.all_eq_true]
     exact ⟨fun h x hx => h x ((ht x).mp hx), fun h x hx => h x ((ht x).mpr hx)⟩
   have ef : ![f 0, f 1, f 2, f 3] = f := by funext i; fin_cases i <;> rfl
-  obtain ⟨j, hj, hp⟩ := root_action_certificate (f 0) (f 1) (f 2) (f 3) (ef.symm ▸ hi) hc
+  obtain ⟨j, hj, hp⟩ := checked (f 0) (f 1) (f 2) (f 3) (ef.symm ▸ hi) hc
   rw [ef] at hp
-  have hh : (stabilizerEntry j)⁻¹ * g = 1 := by
+  have hh : (entries j)⁻¹ * g = 1 := by
     apply stabilizer_rigid
     rw [firstAnchors_eq]
     intro x hx
-    change (stabilizerEntry j).val.symm (g.val x) = x
+    change (entries j).val.symm (g.val x) = x
     simp only [List.mem_cons, List.mem_map, List.mem_finRange, true_and] at hx
     rcases hx with rfl | ⟨i, rfl⟩
-    · exact (congrArg (stabilizerEntry j).val.symm (hg.trans hj.symm)).trans (Equiv.symm_apply_apply _ _)
+    · exact (congrArg (entries j).val.symm (hg.trans hj.symm)).trans (Equiv.symm_apply_apply _ _)
     · rw [hf i, ← hp i, Equiv.symm_apply_apply]
   exact ⟨j, by calc
-    g = stabilizerEntry j * ((stabilizerEntry j)⁻¹ * g) := by group
+    g = entries j * ((entries j)⁻¹ * g) := by group
     _ = _ := by rw [hh, mul_one]⟩
+
+theorem quotient_stabilizer_exhaustion (g : Aut Q) (hg : g.val qRoot = qRoot) :
+    ∃ j, g = stabilizerEntry j :=
+  root_action_sound root_action_certificate g hg
 
 def quotientEntry (v : QV) (j : Fin 8) : Aut Q := qMove v * stabilizerEntry j
 

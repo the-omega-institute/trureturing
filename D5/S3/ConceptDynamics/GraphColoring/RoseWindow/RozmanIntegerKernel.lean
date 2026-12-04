@@ -374,4 +374,67 @@ theorem cyclic_no_halfTurn_reversal {t : ℕ} {q : ℤ} {x y : ZMod (24 * t) →
   intro i
   simpa only [Int.cast_add, Int.cast_mul, Int.cast_natCast, Int.cast_ofNat] using h (i : ZMod (24 * t))
 
+/-- Distinct antipodal rim labels force the kernel parameter to be six modulo twenty-four. -/
+theorem kernel_necessary_congruence {m q : ℤ} {x y : ℤ → ℤ}
+    (hq : q = 3 * m ∨ q = -(3 * m))
+    (xp : Function.Periodic x (12 * m)) (yp : Function.Periodic y (12 * m))
+    (hx : ∀ i, Odd (x i)) (hy : ∀ i, Odd (y i))
+    (he : KernelEquations q x y) (hne : ∃ i, x i ≠ x (i + 6 * m)) :
+    q % 24 = 6 := by
+  let p := 6 * m
+  let f := halfDiff p x
+  let g := halfDiff p y
+  have xpp : Function.Periodic x (2 * p) := by convert xp using 1 <;> dsimp [p] <;> ring
+  have ypp : Function.Periodic y (2 * p) := by convert yp using 1 <;> dsimp [p] <;> ring
+  have anti {z : ℤ → ℤ} (hz : Function.Antiperiodic z p) :
+      Function.Antiperiodic z (2 * q) := by
+    rcases hq with h | h
+    · convert hz using 1 <;> dsimp [p] <;> rw [h] <;> ring
+    · convert hz.neg using 1 <;> dsimp [p] <;> rw [h] <;> ring
+  have hfq : Function.Antiperiodic f (2 * q) := anti (half_turn xpp hx).2
+  have ef : KernelEquations q f g := (split_equations he hx hy (p := p)).2
+  have shift := minus_shift hfq ef.eliminate.1
+  have hrec := minus_recurrence hfq shift
+  have ha := antiperiod_of_recurrence hrec
+  have hp24 : Function.Periodic f 24 := ha.periodic_two_mul
+  have hpq : Function.Periodic f (q - 6) := by
+    intro i
+    have h1 := shift (i - 6)
+    have h2 := hrec (i - 8)
+    ring_nf at h1 h2 ⊢
+    omega
+  by_contra hwrong
+  have hdiv : q % 3 = 0 := by rcases hq with h | h <;> omega
+  obtain ⟨k, hk⟩ : ∃ k : ℤ, (q - 6) * 4 = 24*k + 12 ∨
+      (q - 6) * 2 = 24*k + 12 ∨ q - 6 = 24*k + 12 := by
+    have hcases : q % 24 = 0 ∨ q % 24 = 3 ∨ q % 24 = 9 ∨ q % 24 = 12 ∨
+        q % 24 = 15 ∨ q % 24 = 18 ∨ q % 24 = 21 := by omega
+    rcases hcases with h | h | h | h | h | h | h
+    · exact ⟨2 * (q / 24) - 1, Or.inr (Or.inl (by omega))⟩
+    · exact ⟨4 * (q / 24) - 1, Or.inl (by omega)⟩
+    · exact ⟨4 * (q / 24), Or.inl (by omega)⟩
+    · exact ⟨2 * (q / 24), Or.inr (Or.inl (by omega))⟩
+    · exact ⟨4 * (q / 24) + 1, Or.inl (by omega)⟩
+    · exact ⟨q / 24, Or.inr (Or.inr (by omega))⟩
+    · exact ⟨4 * (q / 24) + 2, Or.inl (by omega)⟩
+  obtain ⟨i, hi⟩ := hne
+  have hper : f (i + (24*k + 12)) = f i := by
+    rcases hk with h | h | h
+    · rw [← h, mul_comm]
+      exact hpq.int_mul 4 i
+    · rw [← h, mul_comm]
+      exact hpq.int_mul 2 i
+    · rw [← h]
+      exact hpq i
+  have hfa := ha i
+  have hfp := hp24.int_mul k (i + 12)
+  simp only [Int.cast_id] at hfp
+  rw [show i + (24*k + 12) = (i + 12) + k*24 by ring] at hper
+  rw [hfp, hfa] at hper
+  have hzero : f i = 0 := by omega
+  have hd := (twice_halves (p := p) hx i).2
+  change 2 * f i = x i - x (i + p) at hd
+  rw [hzero] at hd
+  exact hi (by dsimp [p] at hd; omega)
+
 end Rozman

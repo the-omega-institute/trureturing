@@ -3,7 +3,7 @@
    mirror-B: none(waiver:explained-by-rozman-self-reverse-blueprint)
    mirror-E: none(waiver:unbounded-constructive-proof)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RoseEndpoint.normalized_fibre_involutions; instance=D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RoseInvolutions.witnessData
    digest: Supporting results for the self-reverse distance magic obstruction for Rose window graphs. -/
 
 import D5.S3.ConceptDynamics.GraphColoring.RoseWindow.RoseLifts
@@ -42,7 +42,8 @@ private theorem entry_surjective : Function.Surjective entry := by
     omega
   simp only [entry, hk, hj]
 
-private def witnessData : List (Fin 384 × Fin 384 × Fin 4) :=
+/-- The checked table of conjugating entries and their representative indices. -/
+def witnessData : List (Fin 384 × Fin 384 × Fin 4) :=
   [(9, 0, 1), (12, 3, 2), (25, 17, 1), (27, 44, 1), (41, 25, 1),
    (57, 29, 1), (73, 41, 1), (75, 20, 1), (89, 49, 1), (95, 26, 2),
    (96, 0, 0), (105, 48, 1), (108, 27, 2), (121, 40, 1), (123, 21, 1),
@@ -58,35 +59,46 @@ private def squareFree (g : Aut Q) : Prop := ∀ v, g.val (g.val v) = v ∧ g.va
 private instance (g : Aut Q) : Decidable (squareFree g) :=
   inferInstanceAs (Decidable (∀ v : QV, g.val (g.val v) = v ∧ g.val v ≠ v))
 
-private def verifiedWitness (i : Fin 384) (w : Fin 384 × Fin 384 × Fin 4) : Prop :=
-  w.1 = i ∧ ∀ v, (entry w.2.1).val ((entry i).val v) =
-    (qRepresentative w.2.2).val ((entry w.2.1).val v)
+private def verifiedWitness {n k : ℕ} (entries : Fin n → Aut Q) (reps : Fin k → Aut Q)
+    (i : Fin n) (w : Fin n × Fin n × Fin k) : Prop :=
+  w.1 = i ∧ ∀ v, (entries w.2.1).val ((entries i).val v) =
+    (reps w.2.2).val ((entries w.2.1).val v)
 
-private instance (i : Fin 384) (w : Fin 384 × Fin 384 × Fin 4) :
-    Decidable (verifiedWitness i w) :=
-  inferInstanceAs (Decidable (w.1 = i ∧ ∀ v : QV, (entry w.2.1).val ((entry i).val v) =
-    (qRepresentative w.2.2).val ((entry w.2.1).val v)))
+private instance {n k : ℕ} (entries : Fin n → Aut Q) (reps : Fin k → Aut Q)
+    (i : Fin n) (w : Fin n × Fin n × Fin k) : Decidable (verifiedWitness entries reps i w) :=
+  inferInstanceAs (Decidable (w.1 = i ∧ ∀ v : QV, (entries w.2.1).val ((entries i).val v) =
+    (reps w.2.2).val ((entries w.2.1).val v)))
 
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 8192 in
 private theorem involutionCertificate :
-    ∀ i, squareFree (entry i) → (witnessData.any fun w => decide (verifiedWitness i w)) = true := by
+    ∀ i, squareFree (entry i) →
+      (witnessData.any fun w => decide (verifiedWitness entry qRepresentative i w)) = true := by
   decide +kernel
 
-theorem quotient_involution_exhaustion (g : Aut Q) (hs : g ^ 2 = 1)
-    (hf : ∀ v, g.val v ≠ v) :
-    ∃ (c : Fin 4) (k : Aut Q), k * g * k⁻¹ = qRepresentative c := by
-  obtain ⟨i, rfl⟩ := entry_surjective g
-  have hg : squareFree (entry i) := fun v =>
+private theorem involution_checker_sound {n k : ℕ} {entries : Fin n → Aut Q}
+    {reps : Fin k → Aut Q} {witnesses : List (Fin n × Fin n × Fin k)}
+    (covers : Function.Surjective entries)
+    (checked : ∀ i, squareFree (entries i) →
+      (witnesses.any fun w => decide (verifiedWitness entries reps i w)) = true)
+    (g : Aut Q) (hs : g ^ 2 = 1) (hf : ∀ v, g.val v ≠ v) :
+    ∃ (c : Fin k) (k : Aut Q), k * g * k⁻¹ = reps c := by
+  obtain ⟨i, rfl⟩ := covers g
+  have hg : squareFree (entries i) := fun v =>
     ⟨congrArg (fun h : Aut Q => h.val v) (by simpa only [pow_two] using hs), hf v⟩
-  obtain ⟨w, -, hw⟩ := List.any_eq_true.mp (involutionCertificate i hg)
-  have h : verifiedWitness i w := of_decide_eq_true hw
-  have he : entry w.2.1 * entry i = qRepresentative w.2.2 * entry w.2.1 := by
+  obtain ⟨w, -, hw⟩ := List.any_eq_true.mp (checked i hg)
+  have h : verifiedWitness entries reps i w := of_decide_eq_true hw
+  have he : entries w.2.1 * entries i = reps w.2.2 * entries w.2.1 := by
     apply Subtype.ext
     apply Equiv.ext
     exact h.2
-  refine ⟨w.2.2, entry w.2.1, ?_⟩
+  refine ⟨w.2.2, entries w.2.1, ?_⟩
   rw [he, mul_assoc, mul_inv_cancel, mul_one]
+
+theorem quotient_involution_exhaustion (g : Aut Q) (hs : g ^ 2 = 1)
+    (hf : ∀ v, g.val v ≠ v) :
+    ∃ (c : Fin 4) (k : Aut Q), k * g * k⁻¹ = qRepresentative c :=
+  involution_checker_sound entry_surjective involutionCertificate g hs hf
 
 theorem quotient_aut_card : Nat.card (Aut Q) = 384 := by
   have hi : Function.Injective entry := by

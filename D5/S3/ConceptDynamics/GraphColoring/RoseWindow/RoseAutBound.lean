@@ -185,7 +185,11 @@ private def moveTo {t : ℕ} {ε : ℤ} (hc : ε * (t : ℤ) ≡ 1 [ZMOD 4])
 private theorem moveTo_root {t : ℕ} {ε : ℤ} (hc : ε * (t : ℤ) ≡ 1 [ZMOD 4])
     (x : Vertex (N t)) : (moveTo hc x).val (root t) = x := by
   rcases x with ⟨d, i⟩
-  cases d <;> simp [moveTo, exchangeMap]
+  cases d
+  · change (false, 0 + i) = (false, i)
+    rw [zero_add]
+  · change (true, -s t ε * 0 + i) = (true, i)
+    rw [mul_zero, zero_add]
 
 private theorem star_extends {t : ℕ} {ε : ℤ} (ht : 3 ≤ t) (he : ε = 1 ∨ ε = -1)
     (hc : ε * (t : ℤ) ≡ 1 [ZMOD 4]) (g : NormalizedAut t ε)

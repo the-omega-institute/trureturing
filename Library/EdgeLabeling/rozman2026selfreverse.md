@@ -19,9 +19,10 @@ Proposition 5.6 gives the necessary condition \(\gcd(12m,3m+2\varepsilon)=8\) fo
 Section 5.3 derives the equivalent congruence \(m\equiv2\varepsilon\pmod 8\).
 It reports that \(R_{24}(8,5)\) admits no distance magic labeling and asks
 which of the other graphs satisfying the condition admit a distance magic or
-self-reverse distance magic labeling. The repo proof rules out self-reverse
-labelings throughout the congruence family, including \(R_{24}(8,5)\).
-Ordinary existence for the other graphs remains open here. Problem 5.14
+self-reverse distance magic labeling. The Lean proof derives the necessary
+congruence from an ordinary labeling and rules out self-reverse labelings
+throughout family (iii). Ordinary existence for the other graphs in the
+surviving congruence remains open here. Problem 5.14
 asks about the broader class of vertex-transitive Rose window graphs.
 
 Section 5 defines the rim, hub, and the two sets of spokes. Section 2 gives the

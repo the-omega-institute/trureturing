@@ -11,13 +11,13 @@ internal sealed class RozmanSelfReverseDocument : IScribeDocumentDefinition
         LibraryNoteRef.Create("D5/L/EdgeLabeling/rozman2026selfreverse");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "No Rose window graph satisfying the congruence in Rozman's Section 5.3 admits a self-reverse distance magic labeling.",
+        "No Rose window graph in Rozman's family (iii) admits a self-reverse distance magic labeling.",
         H("Self-reverse distance magic labelings in Rose window family (iii)"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("no-paper-self-reverse-labeling"),
                 DeclarationHandle.Create(Prefix + "no_paper_self_reverse_labeling"),
-                H("Nonexistence in both progressions"),
+                H("Nonexistence throughout family (iii)"),
                 StatementSource.FromAuthor(Statement()),
                 AssessedProvenance.FromRepo(Paper),
                 Blocks(
@@ -26,16 +26,18 @@ internal sealed class RozmanSelfReverseDocument : IScribeDocumentDefinition
                         + "where a = 3m + 2ε and r = 3m − ε. L is the set of all odd integers "
                         + "from 1 − 2n through 2n − 1. N is the open neighborhood and A is adjacency in G. "
                         + "For a bijection l from V to L the permutation T sends x to the vertex with label −l(x).")),
-                    Paragraph(Text("The sign chooses one of the two progressions from §5.3, "
-                        + "m = 8k + 2 for ε = 1 and m = 8k + 6 for ε = −1, with k ≥ 0 in both cases. "
-                        + "The congruence forces m > 0 and gives the odd cover used in the proof. "
-                        + "This includes R₂₄(8, 5), for which Rozman reports ordinary nonexistence. "
-                        + "Ordinary distance magic existence for the other graphs remains open here, "
+                    Paragraph(Text("The proof of the necessary congruence applies to every ordinary labeling. "
+                        + "Its rim and hub sequences are odd and periodic, and injectivity makes antipodal rim labels distinct. "
+                        + "Eliminating one layer gives an antiperiodic recurrence for the antipodal half-difference. "
+                        + "A nonzero half-difference requires q ≡ 6 modulo 24 for q = 3εm, equivalently m ≡ 2ε modulo 8.")),
+                    Paragraph(Text("The surviving progressions are m = 8k + 2 for ε = 1 and m = 8k + 6 for ε = −1, "
+                        + "with k ≥ 0. Rozman reports ordinary nonexistence for R₂₄(8, 5). "
+                        + "Ordinary distance magic existence for the other surviving graphs remains open here, "
                         + "as does the broader classification in Problem 5.14.")),
-                    Paragraph(Text("The graph isomorphism reduces each case to an odd cover of the graph "
-                        + "with 24 cyclic indices. Walk invariants bound the full automorphism group, and "
-                        + "the action on the cover yields four conjugacy representatives for its fixed-point-free "
-                        + "involutions. The half-turn contradicts the integer neighborhood equations. "
+                    Paragraph(Text("The congruence gives an odd cover of the graph with 24 cyclic indices. "
+                        + "Walk invariants bound the full automorphism group, and the cover action yields four "
+                        + "conjugacy representatives for fixed-point-free involutions. "
+                        + "Half-turn sign reversal would force three odd rim labels to sum to zero. "
                         + "The other three representatives force packets whose signed residue counts at "
                         + "moduli 8, 16 and 32 are incompatible with a bijection onto L."))),
                 DescribeRole.Theorem))));
@@ -51,8 +53,8 @@ internal sealed class RozmanSelfReverseDocument : IScribeDocumentDefinition
         return Disp(Seq(Begin, Grp(F.Id("gathered")),
             Forall, Sp, Typed(m, Seq(Mathbb, Grp(F.Id("N")))), Comma, Sp,
             Typed(e, Seq(Mathbb, Grp(F.Id("Z")))), Comma, Sp,
+            D(0), Sp, Lt, Sp, m, Sp, Rightarrow, RowBreak,
             Open, e, Eq, D(1), Sp, Lor, Sp, e, Eq, Minus, D(1), Close, Sp, Rightarrow, RowBreak,
-            m, Sp, Equiv, Sp, D(2), e, Sp, Pmod, Grp(D(8)), Sp, Rightarrow, RowBreak,
             Neg, Sp, Exists, Sp, Typed(l, Seq(vert, Sp, Equiv, Sp, labels)), Comma, Sp,
             Open, Forall, Sp, Typed(x, vert), Comma, Sp, zeroSum, Close, Sp, Land, RowBreak,
             Open, Forall, Sp, Typed(Seq(x, Comma, y), vert), Comma, Sp, adjT, Sp,

@@ -34,9 +34,6 @@ def reflection {n : ℕ} (a s : ZMod n) : Aut (rose a s) :=
       · exact ⟨3, by simp [reflectionMap, port]; ring⟩
       · exact ⟨2, by simp [reflectionMap, port]; ring⟩)
 
-@[simp] theorem reflection_apply {n : ℕ} (a s : ZMod n) (x : Vertex n) :
-    (reflection a s).val x = reflectionMap a x := rfl
-
 def exchangeMap {n : ℕ} (s : ZMod n) (x : Vertex n) : Vertex n := (!x.1, -s * x.2)
 
 def exchange {n : ℕ} (a s : ZMod n) (hs : s * s = 1) (ha : s * a = a) : Aut (rose a s) :=
@@ -56,9 +53,6 @@ def exchange {n : ℕ} (a s : ZMod n) (hs : s * s = 1) (ha : s * a = a) : Aut (r
       · exact ⟨0, by simp [exchangeMap, port]; linear_combination hs⟩
       · exact ⟨2, by simp [exchangeMap, port]⟩
       · exact ⟨3, by simp [exchangeMap, port]; linear_combination -ha⟩)
-
-@[simp] theorem exchange_apply {n : ℕ} (a s : ZMod n) (hs : s * s = 1) (ha : s * a = a)
-    (x : Vertex n) : (exchange a s hs ha).val x = exchangeMap s x := rfl
 
 def index3 {n : ℕ} (h : 3 ∣ n) : ZMod n →+* ZMod 3 :=
   ZMod.castHom h _
@@ -116,8 +110,5 @@ def sigma {n : ℕ} (h : 3 ∣ n) (q : ZMod n) (hq : index3 h q = 0) (h4 : 4*q =
         simp [port, sigmaMap, sigmaPortIndex, map_add, map_sub, map_neg, map_ofNat,
           hq, hr, h1,h2,h3,h4',h5,h6,h7,h8,h9,h10,h11,h12] <;>
         first | (ring; done) | linear_combination h4 | linear_combination -h4)
-
-@[simp] theorem sigma_apply {n : ℕ} (h : 3 ∣ n) (q : ZMod n) (hq : index3 h q = 0)
-    (h4 : 4*q = 0) (x : Vertex n) : (sigma h q hq h4).val x = sigmaMap h q x := rfl
 
 end Rozman
