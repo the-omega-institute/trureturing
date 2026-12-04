@@ -121,7 +121,7 @@ private theorem blockSquareSum_top (h : Fin 2 → ℝ)
   intro a _
   exact mul_comm _ _
 
-private theorem blockSquareSum_lower (h : Fin 2 → ℝ)
+theorem blockSquareSum_lower (h : Fin 2 → ℝ)
     (B : Fin 2 → Matrix ι ι ℂ) (W : Matrix ι (Fin 2) ℂ) (i : ι) :
     blockSquareSum h B W (Sum.inr i) (Sum.inl ()) = blockCancellation h B W i := by
   simp only [blockSquareSum, Matrix.sum_apply, pow_two, Matrix.mul_apply,
@@ -231,7 +231,7 @@ theorem blockOriginal_trace_eq (h : Fin 2 → ℝ)
     (blockOriginal h B W).trace = (blockOriginal h B W₀).trace := by
   simp [blockOriginal, Matrix.trace_add, Matrix.trace_smul, trace_hermitianBlock]
 
-private theorem cartesian_square {κ : Type*} [Fintype κ] [DecidableEq κ]
+theorem cartesian_square {κ : Type*} [Fintype κ] [DecidableEq κ]
     {H₁ H₂ : Matrix κ κ ℂ} (h₁ : H₁.IsHermitian) (h₂ : H₂.IsHermitian) :
     (1 / 2 : ℂ) • ((H₁ + Complex.I • H₂)ᴴ * (H₁ + Complex.I • H₂) +
       (H₁ + Complex.I • H₂) * (H₁ + Complex.I • H₂)ᴴ) = H₁ ^ 2 + H₂ ^ 2 := by

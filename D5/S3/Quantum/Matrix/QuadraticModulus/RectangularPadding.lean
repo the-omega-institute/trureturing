@@ -76,6 +76,7 @@ theorem hermitianStack_gram (H : Fin 2 → Matrix n n ℂ) :
 
 /-- Actual Hermitian components identify the stack Gram with their
 original square equation, without equating rank(A) and rank(Q(A)). -/
+variable [DecidableEq n] in
 theorem hermitianStack_gram_of_isHermitian (H : Fin 2 → Matrix n n ℂ)
     (hH : ∀ a, (H a).IsHermitian) :
     (hermitianStack H)ᴴ * hermitianStack H = ∑ a : Fin 2, H a ^ 2 := by

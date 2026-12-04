@@ -101,8 +101,8 @@ private theorem unitary_phase_spinor (U : Matrix.unitaryGroup (Fin 2) ℂ) :
   have hp : QMat p = S := by
     have he : QMat e = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
       ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [e, OmegaMath.SU2xSU2SO4Cover.quaternionMatrix]
+      fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+        norm_num [e, OmegaMath.SU2xSU2SO4Cover.quaternionMatrix, Matrix.one_apply]
     have heq := OmegaMath.SU2xSU2SO4Cover.so4OfSU2xSU2_action S' 1 e
     change QMat p = S * QMat e * (1 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ at heq
     simpa only [he, Matrix.conjTranspose_one, Matrix.mul_one] using heq

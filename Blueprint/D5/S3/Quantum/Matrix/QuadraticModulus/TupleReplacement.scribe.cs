@@ -27,11 +27,8 @@ internal sealed class TupleReplacementDocument : IScribeDocumentDefinition
                 + "nonnegative. At the SAME fixed full tests, the new total "
                 + "pairing minus the old total pairing equals EXACTLY the "
                 + "sum of these deltas. The totals themselves MAY differ. "
-                + "This statement uses common displayed block coordinates; "
-                + "individual unitary coordinate transport and an actual "
-                + "same-p Schatten normer/duality bridge are further "
-                + "obligations for the complete all-original norm consumer. "
-                + "Neither an unconditional all-p norm improvement nor "
-                + "original sharpness is claimed by this algebraic statement."))),
+                + "All matrices use the displayed Unit+I coordinates. "
+                + "The linear-test gain is exact. A norm estimate additionally "
+                + "requires a dual-norm bound for the same full test."))),
             DescribeRole.Theorem))));
 }

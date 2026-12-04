@@ -22,9 +22,8 @@ internal sealed class RectangularPaddingDocument : IScribeDocumentDefinition
                 + "Tr(Y* Z). Padding is injective and preserves zero. "
                 + "The full Cartesian stack retains both components "
                 + "and has Gram sum_a H_a* H_a, equal to sum_a H_a "
-                + "squared for actual Hermitian components. These are "
-                + "generic consumed carrier adapters. They are not a "
-                + "standalone content witness, a duality theorem or "
-                + "an implementation of the unchanged complete host."))),
+                + "squared for actual Hermitian components. The "
+                + "full cross-Gram identity identifies the square product "
+                + "whose trace is the original rectangular pairing."))),
             DescribeRole.Theorem))));
 }
