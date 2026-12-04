@@ -176,4 +176,77 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end Edge
 
+namespace Offset
+
+abbrev arena : Arena where
+  signature := Edge.signature
+  Law observer := ∀ {n : ℕ} (t : Trial n) (ε : ℝ) (e : Fin n → ℤ) (allowed : ℤ → Prop),
+    (∀ i, |e i| ≤ 1) →
+    (∀ i, ‖t.increments i-e i • t.contrast‖ ≤ 2*ε) →
+    (∀ x y : Word n, allowed (((∑ i∈x,e i)-(∑ i∈y,e i))-(value (t.role x)-value (t.role y)))) →
+    (∀ k : ℤ, k ≠ 0 → |k| ≤ (((n+1)/2 : ℕ) : ℤ) + 1 → allowed k →
+      2*((((n+1)/2 : ℕ) : ℝ)+1)*ε < ‖k • t.contrast‖) →
+    0 ≤ ε → Fintype.card (Word n) < 2*(retained t ε).card →
+    ∃ c : ℤ, observer.readout () n t ε ≤ integerScore t c e
+
+private theorem erased_fails : ¬arena.Law Edge.erased := by
+  intro law
+  let t := (point 0 0).trial
+  let e : Fin 0 → ℤ := Fin.elim0
+  have admitted (x y : Word 0) :
+      ((∑ i∈x,e i)-(∑ i∈y,e i))-(value (t.role x)-value (t.role y))=0 := by
+    rw [Subsingleton.elim x y]
+    simp
+  have many : Fintype.card (Word 0) < 2*(retained t 0).card := by
+    change Fintype.card (Word 0) < 2*observed (point 0 0)
+    simp [Word,point_score]
+  obtain ⟨c,tooMany⟩ := law t 0 e (fun k => k=0)
+    (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) admitted
+    (fun _ nz _ zero => (nz zero).elim) le_rfl many
+  have upper : integerScore t c e ≤ Fintype.card (Word 0) := Finset.card_le_univ _
+  change 2 ≤ integerScore t c e at tooMany
+  simp [Word] at upper
+  omega
+
+def registrationEvidence : Registration arena (type_of% (@majority_integer_offset)) where
+  actual := Edge.measured
+  bridge := Iff.rfl
+  variation := ⟨@majority_integer_offset, Edge.erased, erased_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law Edge.measured Edge.erased erased_fails
+  dependence := Edge.depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@majority_integer_offset) (Realization Edge.signature) Unit Unit where
+  unitName := `D5.S3.Observer.Conditioning.NoisyCubeIntegerAgreement.majority_integer_offset.audit
+  realizationName := `Reg.D5.S3.Observer.Conditioning.NoisyCubeIntegerAgreement.Offset.registrationEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨registrationEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize Edge.signature (fun _ _ t => noisyScore t) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Conditioning.NoisyCubeIntegerAgreement
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body","body","body","body","body","body","body","body","body","body","body","arg","body","fn","arg","fn"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Offset
+
 end Reg.D5.S3.Observer.Conditioning.NoisyCubeIntegerAgreement

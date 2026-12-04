@@ -275,79 +275,152 @@ private theorem middleFit_lower (x r : ℝ) (hr : 0 ≤ r) : 35 ≤ observed (mi
     all_goals ring
   simpa only [zero, AddCircle.coe_zero, norm_zero] using hr
 
-private theorem short_integer_clearance (p : Preparation) (lo : 0 ≤ p.x) (hi : p.x ≤ 1/5)
-    (small : p.radius < p.x/8) : separated 6 (trial p).contrast p.radius := by
-  have pos (k : ℤ) (hk : 1 ≤ k) (hcap : k ≤ 4) :
+private theorem even_integer_bound (p : Preparation)
+    (two : 8*p.radius < ‖(2:ℤ) • (p.x : Phase)‖)
+    (four : 8*p.radius < ‖(4:ℤ) • (p.x : Phase)‖) : observed p ≤ 35 := by
+  classical
+  by_contra! large
+  have many : Fintype.card (Word 6) < 2*observed p := by simp [Word]; omega
+  obtain ⟨a,ha⟩ := Finset.card_pos.mp (show 0 < (retained (trial p) p.radius).card by
+    change 0 < observed p
+    omega)
+  have nonneg : 0 ≤ p.radius := (norm_nonneg _).trans (Finset.mem_filter.mp ha).2
+  choose e sign close using sign_steps p many
+  have ternary (i) : |e i| ≤ 1 := by rcases sign i with h | h <;> simp [h]
+  have sumParity (s : Word 6) : (∑ i∈s,e i) % 2 = (s.card : ℤ) % 2 := by
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert i s hi ih =>
+      rw [Finset.sum_insert hi, Finset.card_insert_of_notMem hi, Nat.cast_add_one]
+      rcases sign i with h | h <;> omega
+  have admitted (a b : Word 6) :
+      (((∑ i∈a,e i)-(∑ i∈b,e i))-(value ((trial p).role a)-value ((trial p).role b))) % 2 = 0 := by
+    have da : value ((trial p).role a) = (a.card%2 : ℕ) := digits a
+    have db : value ((trial p).role b) = (b.card%2 : ℕ) := digits b
+    have sa := sumParity a
+    have sb := sumParity b
+    omega
+  have reserve (k : ℤ) (nz : k ≠ 0) (cap : |k| ≤ 4) (even : k%2=0) :
       8*p.radius < ‖k • (p.x : Phase)‖ := by
-    rw [← AddCircle.coe_zsmul, zsmul_eq_mul, UnitAddCircle.norm_eq]
-    let j := round ((k : ℝ)*p.x)
-    change 8*p.radius < |(k : ℝ)*p.x - (j : ℝ)|
-    by_cases hj : j ≤ 0
-    · have hreal : (j : ℝ) ≤ 0 := by exact_mod_cast hj
-      have lower := le_abs_self ((k : ℝ)*p.x - (j : ℝ))
-      interval_cases k <;> norm_num at lower ⊢ <;> linarith
-    · have hreal : 1 ≤ (j : ℝ) := by exact_mod_cast (show 1 ≤ j by omega)
-      have lower := neg_le_abs ((k : ℝ)*p.x - (j : ℝ))
-      interval_cases k <;> norm_num at lower ⊢ <;> linarith
-  intro _ k nonzero cap
-  norm_num at cap ⊢
-  obtain ⟨low, high⟩ := abs_le.mp cap
-  by_cases hk : 0 < k
-  · exact pos k hk high
-  · simpa [trial] using pos (-k) (by omega) (by omega)
-
-private theorem short_integer_bound (p : Preparation) (lo : 0 ≤ p.x) (hi : p.x ≤ 1/5)
-    (nonneg : 0 ≤ p.radius) (small : p.radius < p.x/8) : observed p ≤ 35 := by
-  obtain ⟨c, e, _, dominates⟩ :=
-    (stable_agreement_comparison (⟨trial p, p.radius⟩ : Window 6) nonneg
-      (short_integer_clearance p lo hi small)).1
+    obtain ⟨low, high⟩ := abs_le.mp cap
+    have choices : k=2 ∨ k= -2 ∨ k=4 ∨ k= -4 := by omega
+    rcases choices with rfl | rfl | rfl | rfl
+    · exact two
+    · simpa using two
+    · exact four
+    · simpa using four
+  obtain ⟨c, dominates⟩ := majority_integer_offset (trial p) p.radius e
+    (fun k => k%2=0) ternary close admitted
+    (by intro k nz cap even; norm_num at cap ⊢; exact reserve k nz cap even) nonneg many
   let z : Phase := ((1/5 : ℝ) : Phase)
   let t : Trial 6 := {trial p with contrast := z}
   let reference : QuarterTurnParityNoise.Preparation := ⟨1/5, 0, c • z, fun i => e i • z⟩
   have installed := install_le_noisy t (le_refl (0 : ℝ)) c e
   change integerScore (trial p) c e ≤ QuarterTurnParityNoise.observed reference at installed
   change observed p ≤ integerScore (trial p) c e at dominates
-  by_contra! many
   have hits : 36 ≤ QuarterTurnParityNoise.observed reference := by omega
   have threshold := (QuarterTurnParityNoise.parity_noise_threshold reference
     (by norm_num [reference]) (by norm_num [reference]) (by norm_num [reference])).1 hits
   norm_num [reference] at threshold
 
+private theorem middle_even_bound (p : Preparation) (lo : 3/22 ≤ p.x) (hi : p.x ≤ 1/5)
+    (small : p.radius < min (2*p.x) (1-4*p.x)/8) : observed p ≤ 35 := by
+  have low : p.radius < 2*p.x/8 := small.trans_le (by gcongr; exact min_le_left _ _)
+  have high : p.radius < (1-4*p.x)/8 := small.trans_le (by gcongr; exact min_le_right _ _)
+  apply even_integer_bound
+  all_goals rw [← AddCircle.coe_zsmul, zsmul_eq_mul, UnitAddCircle.norm_eq]
+  · norm_num
+    let j := round (2*p.x)
+    change 8*p.radius < |2*p.x-(j:ℝ)|
+    by_cases hj : j ≤ 0
+    · have hreal : (j:ℝ) ≤ 0 := by exact_mod_cast hj
+      linarith only [low,hreal,le_abs_self (2*p.x-(j:ℝ))]
+    · have hreal : 1 ≤ (j:ℝ) := by exact_mod_cast (show 1≤j by omega)
+      linarith only [low,hi,hreal,neg_le_abs (2*p.x-(j:ℝ))]
+  · norm_num
+    let j := round (4*p.x)
+    change 8*p.radius < |4*p.x-(j:ℝ)|
+    by_cases hj : j ≤ 0
+    · have hreal : (j:ℝ) ≤ 0 := by exact_mod_cast hj
+      linarith only [low,lo,hreal,le_abs_self (4*p.x-(j:ℝ))]
+    · have hreal : 1 ≤ (j:ℝ) := by exact_mod_cast (show 1≤j by omega)
+      linarith only [high,hreal,neg_le_abs (4*p.x-(j:ℝ))]
+
 private theorem middle_pointwise_bound (p : Preparation) (lo : 3/22 ≤ p.x) (hi : p.x ≤ 1/5)
-    (small : p.radius < max ((1-4*p.x)/10) (p.x/8)) : observed p ≤ 35 := by
-  rcases lt_max_iff.mp small with chord | integer
+    (small : p.radius < max ((1-4*p.x)/10) (min (2*p.x) (1-4*p.x)/8)) : observed p ≤ 35 := by
+  rcases lt_max_iff.mp small with chord | even
   · exact antichain_bound p (middle_gap p.x p.radius lo chord)
-  · by_cases nonneg : 0 ≤ p.radius
-    · exact short_integer_bound p (by linarith) hi nonneg integer
-    · exact antichain_bound p (middle_gap p.x p.radius lo (by linarith))
+  · exact middle_even_bound p lo hi even
 
 private theorem middle_uniform_bound (p : Preparation) (lo : 3/22 ≤ p.x) (hi : p.x ≤ 1/5)
-    (small : p.radius < 1/42) : observed p ≤ 35 := by
-  apply middle_pointwise_bound p lo hi
-  by_cases left : p.x ≤ 4/21
-  · exact lt_max_of_lt_left (by linarith)
-  · exact lt_max_of_lt_right (by linarith)
+    (small : p.radius < 1/40) : observed p ≤ 35 := by
+  apply middle_even_bound p lo hi
+  by_cases h : 2*p.x ≤ 1-4*p.x
+  · rw [min_eq_left h]
+    linarith only [lo,small]
+  · rw [min_eq_right (le_of_not_ge h)]
+    linarith only [hi,small]
 
+private theorem quarter_onset (p : Preparation) (lo : 1/6 ≤ p.x) (hi : p.x ≤ 1/5) :
+    (36 ≤ observed p → (1-4*p.x)/8 ≤ p.radius) ∧
+    ((1-4*p.x)/8 ≤ p.radius → 36 ≤ observed (QuarterTurnParityNoise.quarterFit p.x p.radius)) := by
+  constructor
+  · intro hits
+    by_contra! below
+    have cap := middle_even_bound p (by linarith) hi
+      (by rw [min_eq_right (by linarith : 1-4*p.x ≤ 2*p.x)]; exact below)
+    omega
+  · intro enough
+    have radius : QuarterTurnParityNoise.layerRadius p.x=(1-4*p.x)/8 := by
+      unfold QuarterTurnParityNoise.layerRadius
+      rw [(AddCircle.norm_coe_eq_abs_iff (p:=(1:ℝ)) (by norm_num)).2 (by
+        rw [abs_le]
+        constructor <;> linarith), abs_of_nonpos (by linarith)]
+      ring
+    have law := QuarterTurnParityNoise.quarter_fit_response p
+    unfold QuarterTurnParityNoise.quarterResponseLaw at law
+    rw [radius,ite_eq_left enough] at law
+    omega
 
-/-- On the first arc the third-step fit reaches the necessary radius. At any phase,
-strict separation of the two even chords excludes a thirty-sixth hit. -/
+private theorem sharp_uniform_witness :
+    observed (QuarterTurnParityNoise.quarterFit (1/5) (1/40))=36 := by
+  let p := QuarterTurnParityNoise.quarterFit (1/5) (1/40)
+  have law := QuarterTurnParityNoise.quarter_fit_response p
+  change observed (QuarterTurnParityNoise.quarterFit (1/5) (1/40)) =
+    (if QuarterTurnParityNoise.layerRadius (1/5) ≤ 1/40 then 36 else 0) +
+    (if QuarterTurnParityNoise.remainingRadius (1/5) ≤ 1/40 then 28 else 0) at law
+  have first : QuarterTurnParityNoise.layerRadius (1/5)=1/40 := by
+    unfold QuarterTurnParityNoise.layerRadius
+    rw [(AddCircle.norm_coe_eq_abs_iff (p:=(1:ℝ)) (by norm_num)).2 (by norm_num)]
+    norm_num
+  have second : QuarterTurnParityNoise.remainingRadius (1/5)=19/40 := by
+    unfold QuarterTurnParityNoise.remainingRadius
+    rw [(AddCircle.norm_coe_eq_abs_iff (p:=(1:ℝ)) (by norm_num)).2 (by norm_num)]
+    norm_num
+  norm_num [first,second] at law
+  exact law
+
+/-- Phase-dependent exclusions and attaining preparations for 36 successful addresses. -/
 def thresholdLaw (read : Preparation → ℕ) (p : Preparation) : Prop :=
   (0 ≤ p.x → p.x ≤ 3/22 → (36 ≤ read p → p.x/3 ≤ p.radius) ∧
     (p.x/3 ≤ p.radius → 36 ≤ read (thirdFit p.x p.radius))) ∧
   (3/22 ≤ p.x → p.radius < (1-4*p.x)/10 → read p ≤ 35) ∧
   (6*p.radius < ‖(2 : ℤ) • (p.x : Phase)‖ →
     10*p.radius < ‖(4 : ℤ) • (p.x : Phase)‖ → read p ≤ 35) ∧
+  (8*p.radius < ‖(2 : ℤ) • (p.x : Phase)‖ →
+    8*p.radius < ‖(4 : ℤ) • (p.x : Phase)‖ → read p ≤ 35) ∧
   (3/22 ≤ p.x → p.x ≤ 1/5 →
-    (p.radius < max ((1-4*p.x)/10) (p.x/8) → read p ≤ 35) ∧
-    (p.radius < 1/42 → read p ≤ 35)) ∧
+    (p.radius < max ((1-4*p.x)/10) (min (2*p.x) (1-4*p.x)/8) → read p ≤ 35) ∧
+    (p.radius < 1/40 → read p ≤ 35)) ∧
+  (1/6 ≤ p.x → p.x ≤ 1/5 → (36 ≤ read p → (1-4*p.x)/8 ≤ p.radius) ∧
+    ((1-4*p.x)/8 ≤ p.radius → 36 ≤ read (QuarterTurnParityNoise.quarterFit p.x p.radius))) ∧
+  read (QuarterTurnParityNoise.quarterFit (1/5) (1/40))=36 ∧
   (0 ≤ p.radius → 35 ≤ read (middleFit p.x p.radius))
 
-/-- Through 3/22 the least admissible radius is x/3. Beyond 3/22 the upper bound
-of 35 holds below (1−4x)/10, and the two circle-chord inequalities apply at any phase.
-On [3/22,1/5] the integer comparison gives the second bound x/8 and a uniform radius
-of 1/42. The common-step fit realizes at least 35 hits at every nonnegative radius. -/
+/-- The least radius is x/3 on [0,3/22] and (1−4x)/8 on [1/6,1/5].
+On the entire middle interval [3/22,1/5], 1/40 is the sharp uniform radius. -/
 theorem half_turn_noise_threshold (p : Preparation) : thresholdLaw observed p := by
-  refine ⟨?_, ?_, ?_, ?_, middleFit_lower p.x p.radius⟩
+  refine ⟨?_, ?_, ?_, even_integer_bound p, ?_, quarter_onset p, sharp_uniform_witness, middleFit_lower p.x p.radius⟩
   · intro lo short
     refine ⟨?_, reaches p.x p.radius lo short⟩
     intro yes
@@ -365,6 +438,6 @@ theorem half_turn_noise_threshold (p : Preparation) : thresholdLaw observed p :=
     · norm_num at four ⊢
       exact four
   · intro lo hi
-    exact ⟨middle_pointwise_bound p lo hi, middle_uniform_bound p lo hi⟩
+    exact ⟨middle_pointwise_bound p lo hi,middle_uniform_bound p lo hi⟩
 
 end D5.S3.Observer.Conditioning.HalfTurnParityAntichains
