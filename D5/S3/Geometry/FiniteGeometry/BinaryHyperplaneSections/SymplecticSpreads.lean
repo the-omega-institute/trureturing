@@ -70,9 +70,9 @@ private theorem exists_symplectic_coordinates_four {W : Type u} [AddCommGroup W]
     exact ⟨α, β, γ, δ, congrArg (fun t : S => α • x + β • y + (t : W)) he.symm⟩
   have hxP : x ∈ P := subset_span (by simp)
   have hyP : y ∈ P := subset_span (by simp)
-  have hXY := (bin_zero_or_one _).resolve_left hxy
+  have hXY := (binary_cases _).resolve_left hxy
   have hYX := (alt_flip_eq b ha y x).trans hXY
-  have hUV : b u v = 1 := (bin_zero_or_one _).resolve_left huv
+  have hUV : b u v = 1 := (binary_cases _).resolve_left huv
   have hVU : b v u = 1 := (alt_flip_eq b ha v u).trans hUV
   have hXU : b x u = 0 := u.property x hxP
   have hYU : b y u = 0 := u.property y hyP
@@ -160,11 +160,11 @@ private theorem axis_pair_zero {a b : Axis} (ha : a ≠ 0) (hb : b ≠ 0)
     (h : axisPair a b = 0) : a = b := by
   rcases a with ⟨a, c⟩
   rcases b with ⟨b, d⟩
-  rcases bin_zero_or_one a with rfl | rfl <;>
-  rcases bin_zero_or_one b with rfl | rfl <;>
+  rcases binary_cases a with rfl | rfl <;>
+  rcases binary_cases b with rfl | rfl <;>
   simp only [axisPair, zero_mul, mul_zero, one_mul, mul_one, zero_add, add_zero] at h
-  · have hc := (bin_zero_or_one c).resolve_left (fun hc => ha (by simp [hc]))
-    have hd := (bin_zero_or_one d).resolve_left (fun hd => hb (by simp [hd]))
+  · have hc := (binary_cases c).resolve_left (fun hc => ha (by simp [hc]))
+    have hd := (binary_cases d).resolve_left (fun hd => hb (by simp [hd]))
     rw [hc, hd]
   · exact (ha (by simp [h])).elim
   · exact (hb (by simp [h])).elim
@@ -558,7 +558,7 @@ theorem symplectic_spread_parity [Module Binary W] [FiniteDimensional Binary W]
         subst y
         exact hxy (ha x)
       rw [ite_eq_left h, (hS.1 l hl).sum_refinement hpolar hx hy hne]
-      exact (bin_zero_or_one _).resolve_left hxy
+      exact (binary_cases _).resolve_left hxy
     · have hi : IsotropicLine (fun x y => b x y) l := by
         by_contra hh
         exact h ((hsel l).mpr ⟨hl, hh⟩)

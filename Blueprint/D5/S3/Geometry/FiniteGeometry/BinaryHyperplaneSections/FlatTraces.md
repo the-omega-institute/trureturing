@@ -18,21 +18,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 The span of one binary vector consists of zero and that vector.
 
-**Theorem 1.2 (Finrank ker binary functional).**
-
-Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.finrank_ker_binary_functional`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.finrank_ker_binary_functional` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Sascha Kurz (2026). *Alpha-points of a putative binary q-analog of the Fano plane*. DOI: [10.48550/arXiv.2611.30333](https://doi.org/10.48550/arXiv.2611.30333). URL: <https://arxiv.org/html/2611.30333v1>.
-
-*Commentary.*
-
-The kernel of a nonzero binary functional has codimension one.
-
-**Theorem 1.3 (Inner erase pairwise).**
+**Theorem 1.2 (Inner erase pairwise).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.inner_erase_pairwise`
 
@@ -46,7 +32,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 The inner blocks with the focal point erased have disjoint point sets.
 
-**Theorem 1.4 (Inner exists mem).**
+**Theorem 1.3 (Inner exists mem).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.inner_exists_mem`
 
@@ -60,7 +46,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 A point of a beta-flat other than its focus lies in an inner block.
 
-**Theorem 1.5 (Inner eq of mem).**
+**Theorem 1.4 (Inner eq of mem).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.inner_eq_of_mem`
 
@@ -72,9 +58,9 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 *Commentary.*
 
-Two inner blocks sharing a nonfocal point distinct from the focus coincide.
+Two inner blocks of a beta-flat coincide if they share a nonzero point distinct from the flat's focus.
 
-**Theorem 1.6 (Inner has perpendicular block).**
+**Theorem 1.5 (Inner has perpendicular block).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.inner_has_perpendicular_block`
 
@@ -88,7 +74,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 A four-dimensional subspace containing the focus contains an inner block of the beta-flat.
 
-**Theorem 1.7 (Inner isotropic of focus).**
+**Theorem 1.6 (Inner isotropic of focus).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.inner_isotropic_of_focus`
 
@@ -102,7 +88,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 An inner block containing a second focal point is totally isotropic for the form with the given focal orthogonality relation.
 
-**Theorem 1.8 (Perp point dim four).**
+**Theorem 1.7 (Perp point dim four).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.perp_point_dim_four`
 
@@ -116,7 +102,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 The perpendicular inside the flat of a point outside its radical has dimension four.
 
-**Theorem 1.9 (Inner self orthogonal).**
+**Theorem 1.8 (Inner self orthogonal).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.inner_self_orthogonal`
 
@@ -130,7 +116,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 A totally isotropic inner block is its own orthogonal inside a beta-flat with one-dimensional radical.
 
-**Definition 1.10 (Isotropic eligible).**
+**Definition 1.9 (Isotropic eligible).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.isotropicEligible`
 
@@ -144,7 +130,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 The isotropic eligible family filters the geometrically eligible traces by total isotropy.
 
-**Theorem 1.11 (Eligible isotropic degree).**
+**Theorem 1.10 (Eligible isotropic degree).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.eligible_isotropic_degree`
 
@@ -158,7 +144,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 Every point of the flat other than its focus lies on exactly four eligible isotropic lines when the inner blocks are totally isotropic.
 
-**Theorem 1.12 (Exists rigid trace polarity).**
+**Theorem 1.11 (Exists rigid trace polarity).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.exists_rigid_trace_polarity`
 
@@ -172,7 +158,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 At equality inside a beta-flat there is an alternating form with the focal orthogonality relation, isotropic inner blocks and equality of the actual and eligible isotropic traces.
 
-**Theorem 1.13 (Outer direction dim).**
+**Theorem 1.12 (Outer direction dim).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.outer_direction_dim`
 
@@ -186,7 +172,7 @@ Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTrac
 
 The span of an actual trace and the radical point has dimension three.
 
-**Theorem 1.14 (Neighborhood inter of rigid traces).**
+**Theorem 1.13 (Neighborhood inter of rigid traces).**
 
 Lean statement: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.neighborhood_inter_of_rigid_traces`
 
@@ -204,7 +190,6 @@ With rigid traces, a radical pair has at most eight common exterior neighbours b
 
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.eligible_isotropic_degree`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.exists_rigid_trace_polarity`
-- Truth anchor: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.finrank_ker_binary_functional`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.inner_eq_of_mem`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.inner_erase_pairwise`
 - Truth anchor: `D5/S3/Geometry/FiniteGeometry/BinaryHyperplaneSections/FlatTraces.inner_exists_mem`

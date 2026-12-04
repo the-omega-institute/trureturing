@@ -285,7 +285,7 @@ private theorem even_nonIsotropicThrough {b : BilinForm Binary V} (ha : b.IsAlt)
   obtain ⟨t, ht⟩ : ∃ t, b r t ≠ 0 := by
     by_contra! h
     exact hr.2.1 (hnd.1 r h)
-  have htr : b t r = 1 := (alt_flip_eq b ha t r).trans ((bin_zero_or_one _).resolve_left ht)
+  have htr : b t r = 1 := (alt_flip_eq b ha t r).trans ((binary_cases _).resolve_left ht)
   let P := Submodule.span Binary ({r, t} : Set V)
   let S := b.orthogonal P
   obtain ⟨hd, hP⟩ := two_plane_of_pairing ha ht

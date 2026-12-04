@@ -38,12 +38,6 @@ internal sealed class BinarySectionFocalFormsDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("A codimension-one subspace is the kernel of a linear functional over the binary field."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("focalforms-flat-focus-unique"), DeclarationHandle.Create(Prefix + "flat_focus_unique"),
-                H("Flat focus unique"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Two focal points of the same beta-flat coincide."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("focalforms-foci-span-eq-flat"), DeclarationHandle.Create(Prefix + "foci_span_eq_flat"),
                 H("Foci span eq flat"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
@@ -83,7 +77,7 @@ internal sealed class BinarySectionFocalFormsDocument : IScribeDocumentDefinitio
                 DescribeId.Create("focalforms-block-inf-in-hyperplane"), DeclarationHandle.Create(Prefix + "block_inf_in_hyperplane"),
                 H("Block inf in hyperplane"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The common subspace of two blocks lies in a given hyperplane if one block lies in that hyperplane."))),
+                Blocks(Paragraph(Text("Two distinct inner blocks of the same five-dimensional subspace intersect in dimension one."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("focalforms-eq-of-two-points-of-inf-dim-le-one"), DeclarationHandle.Create(Prefix + "eq_of_two_points_of_inf_dim_le_one"),
@@ -95,7 +89,7 @@ internal sealed class BinarySectionFocalFormsDocument : IScribeDocumentDefinitio
                 DescribeId.Create("focalforms-focus-point-unique"), DeclarationHandle.Create(Prefix + "focus_point_unique"),
                 H("Focus point unique"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Distinct beta-flats have distinct focal points."))),
+                Blocks(Paragraph(Text("Two foci of the same beta-flat coincide."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("focalforms-mem-focus-iff-common-block"), DeclarationHandle.Create(Prefix + "mem_focus_iff_common_block"),
@@ -120,12 +114,6 @@ internal sealed class BinarySectionFocalFormsDocument : IScribeDocumentDefinitio
                 H("Exists unique inner block of focus other"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("A point in a beta-flat other than its focus belongs to exactly one inner block."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("focalforms-bin-zero-or-one"), DeclarationHandle.Create(Prefix + "bin_zero_or_one"),
-                H("Bin zero or one"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("A scalar of the binary field is zero or one."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("focalforms-alt-flip-eq"), DeclarationHandle.Create(Prefix + "alt_flip_eq"),

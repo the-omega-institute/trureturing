@@ -8,6 +8,7 @@
 
 import D5.S3.Geometry.FiniteGeometry.BinaryHyperplaneSections.FocalForms
 import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # At 41 nonfocal points the beta-flat traces are the eligible isotropic lines
@@ -63,7 +64,7 @@ private theorem focal_form_rank_ge_four (hV : Module.finrank Binary V = 6)
       · rw [Submodule.span_union, Submodule.span_eq, hspan]
         trivial
     have heq : G x = G y := by rw [← hker, ← hker, hagree]
-    exact Subtype.ext (K.flat_focus_unique hV (hG x) (heq.symm ▸ hG y))
+    exact Subtype.ext (K.focus_point_unique hV (hG x) (heq.symm ▸ hG y))
   have hcard := Fintype.card_le_of_injective label hinj
   rw [Fintype.card_coe, Fintype.card_prod,
     Module.card_eq_pow_finrank (K := Binary), ZMod.card] at hcard
@@ -154,21 +155,6 @@ theorem mem_binary_span_singleton {r x : V} :
   · rintro (rfl | rfl)
     · exact ⟨0, zero_smul _ _⟩
     · exact ⟨1, one_smul _ _⟩
-
-theorem finrank_ker_binary_functional (f : V →ₗ[Binary] Binary) (hf : f ≠ 0) :
-    Module.finrank Binary (LinearMap.ker f) + 1 = Module.finrank Binary V := by
-  let : Module.Finite Binary V := Module.Finite.of_finite
-  obtain ⟨v, hv⟩ := DFunLike.ne_iff.mp hf
-  have hfv := (binary_cases (f v)).resolve_left hv
-  have hrange : LinearMap.range f = ⊤ := by
-    apply LinearMap.range_eq_top.mpr
-    intro a
-    rcases binary_cases a with rfl | rfl
-    · exact ⟨0, map_zero _⟩
-    · exact ⟨v, hfv⟩
-  have h := f.finrank_range_add_finrank_ker
-  rw [hrange, finrank_top, Module.finrank_self] at h
-  omega
 
 namespace Section
 
@@ -322,7 +308,8 @@ theorem perp_point_dim_four {F : Submodule Binary V} {r x : V}
     rw [hker, mem_binary_span_singleton] at hm
     exact hm.elim (fun he => hx0 (congrArg Subtype.val he)) (fun he => hxr (congrArg Subtype.val he))
   have hk : LinearMap.ker f = (LinearMap.ker (b x)).comap F.subtype := rfl
-  have hd := finrank_ker_binary_functional f hf
+  let : Module.Finite Binary F := Module.Finite.of_finite
+  have hd := Module.Dual.finrank_ker_add_one_of_ne_zero hf
   change Module.finrank Binary (LinearMap.ker f) + 1 = dim F at hd
   rw [hk, ← Submodule.finrank_map_subtype_eq F, Submodule.map_comap_subtype, hF] at hd
   change dim (F ⊓ LinearMap.ker (b x)) + 1 = 5 at hd

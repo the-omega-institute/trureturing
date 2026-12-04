@@ -134,16 +134,6 @@ private theorem focus_flat_unique (hV : Module.finrank Binary V = 6)
   · simp [hy]
   · rw [K.focus_mem_iff_common_block hV hx hy, K.focus_mem_iff_common_block hV hx' hy]
 
-theorem flat_focus_unique (hV : Module.finrank Binary V = 6)
-    {F : Submodule Binary V} {x y : V} (hx : K.Focus F x) (hy : K.Focus F y) : x = y := by
-  have hcard := (K.card_inner_outer hV hx.1).1
-  obtain ⟨B, C, hB, hC, hBC⟩ := Finset.one_lt_card_iff.mp
-    (show 1 < (K.inner F).card by rw [hcard]; decide)
-  have hle := K.card_point_block_inf B C (K.mem_inner.mp hB).1 (K.mem_inner.mp hC).1 hBC
-  exact Finset.card_le_one.mp hle x
-    (mem_points.mpr ⟨hx.2.1, hx.2.2.2 B hB, hx.2.2.2 C hC⟩) y
-    (mem_points.mpr ⟨hy.2.1, hy.2.2.2 B hB, hy.2.2.2 C hC⟩)
-
 /-- At equality the foci span every hyperplane containing them. -/
 theorem foci_span_eq_flat (hV : Module.finrank Binary V = 6) (h41 : K.nonfocal.card = 41)
     {F : Submodule Binary V} (hF : dim F = 5) (hcontained : K.foci ⊆ points F) :
@@ -540,11 +530,6 @@ open scoped Classical
 
 namespace Kurz42
 
-theorem bin_zero_or_one (x : Binary) : x = 0 ∨ x = 1 := by
-  fin_cases x
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
 section Algebra
 
 variable {W : Type*} [AddCommGroup W] [Module Binary W]
@@ -558,7 +543,7 @@ theorem two_plane_of_pairing {b : BilinForm Binary W} (ha : b.IsAlt)
     dim P = 2 ∧ (b.restrict P).Nondegenerate := by
   dsimp only
   let P := span Binary ({x, y} : Set W)
-  have hbx : b x y = 1 := (bin_zero_or_one _).resolve_left hxy
+  have hbx : b x y = 1 := (binary_cases _).resolve_left hxy
   have hby : b y x = 1 := (alt_flip_eq b ha y x).trans hbx
   have hz {a c : Binary} : a • x + c • y = 0 → a = 0 ∧ c = 0 := by
     intro h

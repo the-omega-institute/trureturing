@@ -20,12 +20,6 @@ internal sealed class BinarySectionFlatTracesDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text("The span of one binary vector consists of zero and that vector."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("flattraces-finrank-ker-binary-functional"), DeclarationHandle.Create(Prefix + "finrank_ker_binary_functional"),
-                H("Finrank ker binary functional"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The kernel of a nonzero binary functional has codimension one."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("flattraces-inner-erase-pairwise"), DeclarationHandle.Create(Prefix + "inner_erase_pairwise"),
                 H("Inner erase pairwise"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
@@ -41,7 +35,7 @@ internal sealed class BinarySectionFlatTracesDocument : IScribeDocumentDefinitio
                 DescribeId.Create("flattraces-inner-eq-of-mem"), DeclarationHandle.Create(Prefix + "inner_eq_of_mem"),
                 H("Inner eq of mem"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Two inner blocks sharing a nonfocal point distinct from the focus coincide."))),
+                Blocks(Paragraph(Text("Two inner blocks of a beta-flat coincide if they share a nonzero point distinct from the flat's focus."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("flattraces-inner-has-perpendicular-block"), DeclarationHandle.Create(Prefix + "inner_has_perpendicular_block"),

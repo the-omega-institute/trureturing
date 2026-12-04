@@ -8,6 +8,7 @@
 
 import D5.S3.Geometry.FiniteGeometry.BinaryHyperplaneSections.FlatTraces
 import D5.S3.Geometry.FiniteGeometry.BinaryHyperplaneSections.SymplecticSpreads
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Projected outer traces force two missed pairs per exterior point
@@ -103,7 +104,8 @@ private theorem card_other_perpendicular (hW : Module.finrank Binary W = 4)
     intro h
     have hm : z ∈ LinearMap.ker c := h
     exact hz ((Submodule.mem_bot Binary).mp (hker ▸ hm))
-  have hd := finrank_ker_binary_functional (c z) hn
+  let : Module.Finite Binary W := Module.Finite.of_finite
+  have hd := Module.Dual.finrank_ker_add_one_of_ne_zero hn
   rw [hW] at hd
   have hd' : dim (LinearMap.ker (c z)) = 3 := by
     unfold dim
