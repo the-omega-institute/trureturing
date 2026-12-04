@@ -664,3 +664,203 @@ potential and mixed-coface tests, and the signed sphere cancellation.
 The remaining general six/seven-serving non-octahedral configurations
 and lower branching incidence remain open.
 [Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7404639868)
+
+## Complete cap-free proper six-serving exclusion
+
+Under the actual fourteen-label degree-four proper (2,2,2) normal form,
+every supported opposite-edge count from three through six forces an
+actual six-label cap star. The independently checked finite certificates
+combine the exhaustive link classification, shared actual spare-spoke
+cocycle equations, reciprocal tetrahedron support flags, and the R6 rank
+restriction. The signed cycle coefficients may be arbitrary nonzero
+rationals. The earlier exclusion of at most two supported opposite edges
+completes the cap-free branch. The cap transfer gives the complementary
+eight-label double-cup detecting chain and both signed diagonal fillings.
+The cap-bearing and seven-serving branches remain open.
+
+[Complete proof and independent certificate replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7406203957)
+
+## Complete triangle carrier in an actual cap complement
+
+The complement of any actual six-label cap has all 28 edges, and every
+edge belongs to a complementary triangle. The dense carrier theorem
+first forces triangle-boundary rank at least 17. A complement with a
+missing or bare edge must then contain an eight-vertex torus and exactly
+two extra triangles on a path of three added edges. The exact period
+profiles force both exceptional cap diagonals into the original signed
+link of a terminal path edge. The link cycles through those diagonals
+give paths between the two remaining cap vertices, forcing a nonzero
+degree-one class to restrict to a coboundary on seven labels. This
+contradicts R7 and excludes both the missing-edge and bare-edge cases.
+
+[Proof, exact arithmetic and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407438909)
+
+## Exclusion of rank-seventeen cap complements
+
+The complete eight-label complement of an actual cap must have
+triangle-boundary rank 18. For rank 17, exact enumeration reduces the
+four-active-edge case to three possible maximal triangle carriers.
+The detecting three-space is a hyperplane in the four-dimensional
+first cohomology. For each possible annihilator line, cycles in one
+original signed link have compatible vertex potentials. After dividing
+their corrected areas by their periods along that line, compatible
+cycles have equal vectors in every remaining case. The signed filling
+forces the total period to vanish, contradicting the independent cap
+pairings. The same argument allows any actual subset of the maximal
+triangle carrier with the given boundary span.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407550703)
+
+## Exclusion of all actual caps and the proper six-serving branch
+
+Every possible rank-18 triangle carrier also contradicts the original
+signed detecting cycle. A minimum product-detecting cycle with eighteen
+faces either admits a single exceptional triangle argument or normalizes
+to a torus with one split vertex. In the latter case replacing the
+degree-three fan preserves the triangle boundary span. Exact enumeration
+of the torus carriers and a signed terminal-edge argument exclude the
+remaining cases. Together with rank 17 this excludes every actual
+six-label cap. The earlier cap-forcing theorem therefore rules out the
+entire proper six-serving degree-four branch. The cap-free seven-serving
+branch and lower supported incidence remain to be excluded.
+
+[Proof and independent mathematical and exact arithmetic review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407689118)
+
+## Complete exclusion of maximum supported triangle incidence four
+
+In the proper seven-serving (3,2,2) case, all seven opposite edges have
+supported links. A Boolean model retains the actual shared tetrahedra,
+the rational cocycle face constraints, and the minimum degrees of the
+signed link cycles. Independent replay verifies that the absence of a
+four-cycle makes this necessary model unsatisfiable. A supported
+four-cycle gives an actual square cap by R6, so the cap exclusion rules
+out the seven-serving case. Combined with the lower serving counts,
+this excludes maximum supported triangle incidence four in the
+support-minimal fourteen-label normal form. The remaining branch has
+supported triangle incidence at most three.
+
+[Complete proof, exact certificate replay and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407956697)
+
+## Incidence-two normalization with ambient attachments
+
+In the incidence-two case, let the detecting support be the pure
+subcomplex on the supported tetrahedra. If its inclusion into the
+ambient complex is injective on rational second homology, normalization
+gives a manifold with the rational torus ring. The normalization can
+still leave extra first homology in the support. Accounting for that
+defect in the Euler sum makes the seven-label cut inequalities exclude
+the fourteen-label case. This allows unused ambient edges and triangles
+and rules out every incidence-two candidate without unused tetrahedra.
+When exactly one second-homology direction is killed, the normalization
+has three possible profiles. A single actual tetrahedral attachment can
+have an incoherent lifted boundary in one of them.
+
+[Proof, first attachment defect and independent verification](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7408235135)
+
+## The minimum even-dual degree and small rank-one seams
+
+In the two-odd/one-even chamber form, no even tetrahedron has three or
+four branching faces. Its signed edge links force at least 33 incidences
+of outside labels across its six edges. The six-label rank bound allows
+at most 33, and equality gives a parity contradiction at the vertex
+opposite the sole internal face. Every stacked spherical seam is
+excluded by comparing the original even chamber to its stacked ball.
+
+An octahedral seam is excluded even when its antipodal edges are all
+present with no incident triangles on the seam labels. In this case the
+eight outside labels must each complete three branching faces. Their
+three-edge paths in the signed links require another supported edge,
+which conflicts with the rank bounds or with the isolated seam label of
+the second outside vertex. Thus a spherical seam has at least seven
+labels in this rank-one case.
+
+[Proofs and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7408610211)
+
+## Exclusion through five even tetrahedra
+
+In the rank-one incidence-three chamber form, the only possible chamber
+of five even tetrahedra is the fan around the pole edge of a pentagonal
+bipyramid. Every odd coface of its ten branching triangles would use an
+outside label. The four-edge cap obstruction restricts the completed rim
+edges in each pole color to a matching. The seven-label rank bound then
+limits the total number of odd cofaces to sixteen, below the required
+twenty. The even chamber therefore has at least six tetrahedra.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7408944341)
+
+## Six even tetrahedra and dual girth
+
+The even tetrahedron dual has girth at least five. A dual triangle
+admits a signed three-to-two support reduction. A chordless square
+gives an actual four-edge cap. With six tetrahedra the dual is a
+six-cycle, and the chamber is either a hexagonal fan or a cone over
+an octahedral annulus. Both require more odd seam cofaces than the
+outside labels can supply. The even chamber has at least seven
+tetrahedra in the rank-one incidence-three form.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409125812)
+
+## Exclusion of a one-dimensional incidence-two attachment defect
+
+In the incidence-two form, the original edge links have no three- or
+four-cycle components. If the kernel of the support-to-ambient second
+homology map has dimension one, the resulting minimum-degree-five
+normalization has no split vertices and at most one split edge.
+The small sphere-link classification reduces the spherical-link case
+to a locally spherical three-manifold or a split edge whose components
+together use all twelve other labels. The first implies finite
+fundamental group. In the second, identifying the edge endpoints
+preserves the detecting cup product on thirteen labels. If there is
+one torus vertex link, its degree sum contradicts the spherical links
+at all its neighbors. Thus the killed second-homology subspace must
+have dimension at least two, independently of the attachment chains.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409249616)
+
+## Exclusion of a two-dimensional incidence-two attachment defect
+
+A two-dimensional kernel of the support-to-ambient second homology
+map is also impossible. The link degree budget again excludes split
+vertices, and the rank conditions exclude positive genus. The
+remaining two split edges force duplicates in capped hexagonal
+antiprism links. A pole and a ring vertex cannot be duplicate copies
+of one label, since that would duplicate a triangle in the original
+support. This eliminates both the intersecting and disjoint
+arrangements. The support must lose at least three independent
+second-homology directions.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409318359)
+
+## Exclusion of a three-dimensional incidence-two attachment defect
+
+A three-dimensional kernel is impossible for the same incidence-two
+normal form. The remaining spherical case has three disjoint split
+edges and a six-cycle of degree-six edges. Capped antiprism links
+force shared triangles at the two remaining labels. The icosahedral
+link at one of those labels supplies a second common neighbor,
+forcing both outstanding period equalities. Identifying a split
+pair then preserves the detecting triple on thirteen labels.
+The support-to-ambient second homology kernel must have dimension
+at least four, for any arrangement of the unused tetrahedra.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409437830)
+
+## Seven even tetrahedra and all common-edge fans
+
+A seven-tetrahedron even chamber is impossible. Its dual theta graph
+would contain two pentagonal fans about the same edge. A cyclic dual
+on nine labels would be a heptagonal fan. On eight labels it gives a
+cone over a triangulated annulus with boundary lengths three and four.
+The rank bound leaves two annulus types, whose odd coface capacities
+are twenty and nineteen against twenty-eight required. The even chamber
+therefore has at least eight tetrahedra.
+
+The excluded fan family includes every rim length. At each completing
+label the two pole colors together give one matching on the rim.
+Internal rim labels can complete only edges whose two endpoints are at
+cyclic distance at least three from the label. This gives a uniform
+coface deficit. In particular a genuine spherical seam cannot have a
+unicyclic even dual.
+
+[Seven-tetrahedron proof, exact replay and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409784729)
+[Uniform fan proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409802861)

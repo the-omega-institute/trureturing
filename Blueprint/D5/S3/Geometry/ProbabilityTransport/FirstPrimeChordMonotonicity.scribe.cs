@@ -7,8 +7,8 @@ internal sealed class FirstPrimeChordMonotonicityDocument : IScribeDocumentDefin
     private const string Prefix = "D5/S3/Geometry/ProbabilityTransport/FirstPrimeChordMonotonicity.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A chord through two active first-prime responses has negative offset derivative at a bracketed abscissa.",
-        H("Monotonic chord height in the active first-prime window"),
+        "The active first-prime chord descends with offset. The initial extreme-rate triangle also gives the upper boundary of the swept convex hull on the initial bracket.",
+        H("Chord height and upper support in the active first-prime window"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("derivative-neg"),
@@ -44,5 +44,43 @@ internal sealed class FirstPrimeChordMonotonicityDocument : IScribeDocumentDefin
                         + "The conclusion concerns the chord joining these two active vertices. "
                         + "Activation crossings, other hull faces and additional prime terms require "
                         + "separate analysis."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("swept-upper-boundary"),
+                DeclarationHandle.Create(Prefix + "upper_boundary"),
+                H("The initial triangle attains the swept upper boundary"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Take extreme rates a<b contained in a set of rates all between a and b. "
+                        + "The command spacing d is positive. Let the closed interval run from t₀ to t₁, "
+                        + "with 0<t₀≤t₁, log(2)<a*t₀, and b*(t₁+d)<log(3). The lower time bound forces a>0. "
+                        + "Let A and B be the responses at rates a and b at t₀, and include the dormant zero "
+                        + "in the convex hull K of all paired responses swept over the interval.")),
+                    Paragraph(Text(
+                        "Let c be the slope of the chord from A to B and r the slope of the ray from zero to B. "
+                        + "The affine line of slope min(c,r) through B lies above zero and every point of K. "
+                        + "On the closed bracket from the first coordinate of A to that of B, its ordinate "
+                        + "is the maximum of the chord ordinate and the ray ordinate. A point on the appropriate "
+                        + "segment of the initial triangle attains the bound at each abscissa.")),
+                    Paragraph(Text(
+                        "At t₀ the ratio of the two rate derivatives increases with rate. "
+                        + "The hyperbolic addition formula writes its variable factor as cosh(s*d) "
+                        + "plus sinh(s*d) times sinh(s*t₀-log(2))/cosh(s*t₀-log(2)). "
+                        + "Cauchy's mean-value theorem applies to the adjacent rate intervals, so every rate "
+                        + "between a and b lies below the extreme chord at the initial time.")),
+                    Paragraph(Text(
+                        "Both initial slopes are at least (t₀+d)/t₀. For the ray, start the rate secant "
+                        + "at the first-coordinate activation where that coordinate is zero "
+                        + "and the second coordinate is nonnegative. Throughout the offset interval "
+                        + "each time tangent has slope strictly below (t+d)/t, which decreases with t. "
+                        + "The signed height "
+                        + "above the fixed support therefore decreases along every rate curve, "
+                        + "and the resulting half-plane contains its entire swept convex hull.")),
+                    Paragraph(Text(
+                        "The upper boundary result uses the two effective-time inequalities throughout "
+                        + "the window and the dormant zero. Lower separation and abscissas outside the "
+                        + "initial bracket have their own geometric conditions."))),
                 DescribeRole.Theorem))));
 }
