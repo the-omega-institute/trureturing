@@ -465,3 +465,15 @@ If both mandatory triples at an inactive pair have a bad cross pair, the spare s
 
 In the normalized proper (2,2,1) case with minimum serving count five, all five opposite-base edges belong to the detecting support at both the original and the common-label pivot bases. The four base/pivot labels are universal in the support graph. Exact signed detour links and seven-label restrictions give further incidence conditions with two arbitrary unused exterior labels.
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398518068)
+
+## Cone transfer in the two noncyclic three-serving configurations
+
+At a degree-four base with exactly three common serving labels and all three opposite edges supported, the no-arrow and outward-star common coface patterns are impossible. The signed links at two sinks yield a common four-cycle on the four unused labels. The residual one-apex boundaries are scalar multiples of this cycle and their coefficients sum to zero. A single auxiliary vertex closes the multi-apex chain on at most nine labels, with zero alternating-cup contribution from each added tetrahedron. The outward-star proof also uses the actual boundary at the source's common face and independence of the two unused diagonals to exclude supported source tetrahedra using those diagonals. The auxiliary cycle retains the original nonzero triple cup evaluation, contradicting the general fourteen-vertex bound. The directed-cycle configuration remains to be excluded.
+
+[Complete proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398743652)
+
+## All-supported proper six-serving link restrictions
+
+At a proper (2,2,2) degree-four base with all six opposite edges in the detecting support, the two reviewed conditional exclusions give at least two spare incidences, at least seven directed ordinary coface incidences in total, and at most five of the twelve cross-column pairs without a directed supported coface. The general six-serving distribution remains open.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398744116)
