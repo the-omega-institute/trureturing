@@ -92,4 +92,60 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+abbrev transferArena : Arena where
+  signature := comparisonSignature
+  Law observer := transferLaw (observer.readout () ())
+
+private theorem erased_transfer_fails : ¬transferArena.Law erased := by
+  intro h
+  let p : Fin 1 → ℝ := fun _ => 1
+  let z : Fin 1 → ℂ := fun _ => -1
+  let q : Fin 3 → ℝ := ![1,0,0]
+  have bad := h.1 p z q 1 1 (by simp [z]) (by simp) (by simp)
+  change (∑ i,p i*normSq (vanish 1 1 (z i)))-(-2*(conj (1*1:ℂ)*(0-0)).re) = _ at bad
+  norm_num [lowerOne,lowerTwo,discrepancy,moment,vanish,p,z,q,anchor,Fin.sum_univ_three,
+    Complex.normSq_apply,Complex.mul_re,Complex.mul_im] at bad
+
+
+def transferEvidence : Registration transferArena (type_of% (@cayley_moment_error_transfer)) where
+  actual := measured
+  bridge := Iff.rfl
+  variation := ⟨@cayley_moment_error_transfer, erased, erased_transfer_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity transferArena.Law measured erased erased_transfer_fails
+  dependence := depends
+
+def transferAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@cayley_moment_error_transfer) (Realization comparisonSignature) Unit Unit where
+  unitName := `D5.S3.Weil.CayleyLaguerre.CayleyThirdHarmonicSeparator.cayley_moment_error_transfer.audit
+  realizationName := `Reg.D5.S3.Weil.CayleyLaguerre.CayleyThirdHarmonicSeparator.transferEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨transferArena⟩
+  objectArena := .source ⟨transferArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source transferArena ⟨transferEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize comparisonSignature (fun _ _ p => reading p) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  -- The source-bound producer derives escape_from from the source selection for the third complex Fourier moment of a weighted phase observation.
+  -- CompiledSourceContract.validate requires an empty fromObject and an open continuation.
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Weil.CayleyLaguerre.CayleyThirdHarmonicSeparator
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Weil.CayleyLaguerre.CayleyThirdHarmonicSeparator
