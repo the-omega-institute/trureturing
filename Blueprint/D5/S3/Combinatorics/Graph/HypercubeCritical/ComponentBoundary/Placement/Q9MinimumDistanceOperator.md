@@ -52,21 +52,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/P
 
 Two endpoints agree at every coordinate except the other active extensions of the ridge.
 
-**Theorem 1.5 (Contact cancellation for independent weights).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimum_distance_contact_cell_cancels_of_weights`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimum_distance_contact_cell_cancels_of_weights` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The two weight assignments agree on the other active extensions of the ridge. They have different squared weights on the chosen axis. Weights on inactive axes are arbitrary.
-
-Compare the two exterior equations on one coordinate cell and on its image under the chosen flip. Applying the flip twice multiplies the same cell sum by each of the two squared weights. Their difference forces the signed contact sum to vanish.
-
-**Theorem 1.6 (Signed cancellation inside each cell).**
+**Theorem 1.5 (Signed cancellation inside each cell).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimum_distance_contact_cell_cancels`
 
@@ -80,7 +66,7 @@ The two vectors are supported exactly on the selected endpoint parities. The uni
 
 A signed word shorter than the separation distance has zero pairing across the supports. A repeated axis disappears by the square identity, and each new axis passes the ridge word with the same anticommutation sign. Project onto a coordinate cell and compare the two weightings. The sum in one cell is twice the sum in the cell obtained by flipping the doubled axis. The coordinate involution forces both to vanish.
 
-**Theorem 1.7 (A companion with the same displacement).**
+**Theorem 1.6 (A companion with the same displacement).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimum_distance_contact_has_companion`
 
@@ -92,7 +78,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/P
 
 One contact would produce a nonzero signed sum. Thus each contact has a distinct companion with the same displacement in the same cell.
 
-**Definition 1.8 (The family of realized displacements).**
+**Definition 1.7 (The family of realized displacements).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimumDisplacements`
 
@@ -104,7 +90,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/P
 
 Record the differing axes of each pair at the specified distance whose first endpoint has the given parity.
 
-**Theorem 1.9 (The number and equality case of minimum displacements).**
+**Theorem 1.8 (The number and equality case of minimum displacements).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimum_displacements_card_and_equality`
 
@@ -126,7 +112,6 @@ If equality holds, the displacements are precisely the d-subsets of one set of d
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimumDisplacements`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimum_displacements_card_and_equality`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimum_distance_contact_cell_cancels`
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimum_distance_contact_cell_cancels_of_weights`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.minimum_distance_contact_has_companion`
 - Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9MinimumDistanceOperator.wordParity`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/MinimumContactDisplacementCount](MinimumContactDisplacementCount.md)

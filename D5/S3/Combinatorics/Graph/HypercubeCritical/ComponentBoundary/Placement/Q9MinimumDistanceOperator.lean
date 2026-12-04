@@ -35,14 +35,6 @@ private theorem wordGamma_sum {n : ℕ} {ι : Type*} [Fintype ι]
       change gamma a (wordGamma word (∑ j, v j)) = ∑ j, gamma a (wordGamma word (v j))
       rw [ih, map_sum]
 
-private theorem wordGamma_smul {n : ℕ} (word : List (Fin n)) (c : ℝ) (v : Q n → ℝ) :
-    wordGamma word (c • v) = c • wordGamma word v := by
-  induction word with
-  | nil => rfl
-  | cons a word ih =>
-      change gamma a (wordGamma word (c • v)) = c • gamma a (wordGamma word v)
-      rw [ih, map_smul]
-
 private theorem gamma_wordGamma_of_not_mem {n : ℕ} (k : Fin n) (word : List (Fin n))
     (hk : k ∉ word) (u : Q n → ℝ) :
     gamma k (wordGamma word u) =
@@ -188,22 +180,20 @@ private theorem contact_product_ne_zero {C D : Finset (Q 9)} {b : Bool}
 
 open Classical in
 /-- The signed contact contributions for an arbitrary ridge cancel on each contact cell. -/
-theorem minimum_distance_contact_cell_cancels_of_weights
+theorem minimum_distance_contact_cell_cancels
     {C D : Finset (Q 9)} {b : Bool} {ridge : List (Fin 9)} {i : Fin 9}
-    (w w' : Fin 9 → ℝ)
-    (hagrees : ∀ k ≠ i, RidgeActiveAxis C D b ridge k → w k = w' k)
-    (hdistinct : w i ^ 2 ≠ w' i ^ 2)
     (hnd : ridge.Nodup)
     (hsep : ∀ u ∈ C, ∀ v ∈ D, ridge.length + 1 ≤ hammingDist u v)
     (f g : Q 9 → ℝ)
     (hf : ∀ z, f z ≠ 0 ↔ z ∈ C ∧ parity z = b)
     (hg : ∀ z, g z ≠ 0 ↔ z ∈ D ∧ parity z = !(wordParity ridge b))
-    (hAf : ∀ z ∉ C, weightedLinear w f z = 0)
-    (hAg : ∀ z ∉ D, weightedLinear w' g z = 0)
+    (hAf : ∀ z ∉ C, weightedLinear (fun k => if k = i then 2 else 1) f z = 0)
+    (hAg : ∀ z ∉ D, weightedLinear (fun _ => 1) g z = 0)
     (p : Q 9) :
     (∑ z, if SameContactCell C D b ridge i p z then
       f z * wordGamma ridge (gamma i g) z else 0) = 0 := by
   classical
+  let w : Fin 9 → ℝ := fun k => if k = i then 2 else 1
   let Frozen (k : Fin 9) : Prop := ¬ (RidgeActiveAxis C D b ridge k ∧ k ≠ i)
   let Matches (p z : Q 9) : Prop := SameContactCell C D b ridge i p z
   let proj (p : Q 9) (u : Q 9 → ℝ) : Q 9 → ℝ :=
@@ -285,10 +275,9 @@ theorem minimum_distance_contact_cell_cancels_of_weights
         by_contra hn
         exact hk ⟨z, (contact_product_ne_zero f g hf hg hkr z).mp hn⟩
       simp only [hz, ite_self]
-  have right_sum (p : Q 9) : (∑ k, w' k * B p k) = 0 := by
+  have unit_sum (p : Q 9) : (∑ k, B p k) = 0 := by
     have h := wordGamma_pairing_eq_zero ridge (proj_support p f f_support) hAg ridge_short
-    simpa only [weighted_sum, wordGamma_sum, wordGamma_smul, dotProduct_sum,
-      dotProduct_smul, smul_eq_mul, B] using h
+    simpa only [weighted_sum, one_smul, wordGamma_sum, dotProduct_sum, B] using h
   have move_flip (p : Q 9) (k : Fin 9) :
       f ⬝ᵥ gamma k (proj p (wordGamma ridge g)) =
         (-1 : ℝ) ^ ridge.length * B (flip p k) k := by
@@ -311,56 +300,28 @@ theorem minimum_distance_contact_cell_cancels_of_weights
       ring
     rw [hfactor] at h
     exact (mul_eq_zero.mp h).resolve_left (pow_ne_zero _ (by norm_num))
-  have relation (p : Q 9) : w' i * B p i = w i * B (flip p i) i := by
-    have h₁ := right_sum p
+  have relation (p : Q 9) : B p i = 2 * B (flip p i) i := by
+    have h₁ := unit_sum p
     have h₂ := weighted_sum_zero p
     rw [← Finset.sum_erase_add _ _ (Finset.mem_univ i)] at h₁ h₂
     have hrest : (∑ k ∈ Finset.univ.erase i, w k * B (flip p k) k) =
-        ∑ k ∈ Finset.univ.erase i, w' k * B p k := by
+        ∑ k ∈ Finset.univ.erase i, B p k := by
       apply Finset.sum_congr rfl
       intro k hk
       have hki := Finset.ne_of_mem_erase hk
-      by_cases ha : RidgeActiveAxis C D b ridge k
-      · have heq : B (flip p k) k = B p k := by
-          simp only [B, same_proj p ⟨ha, hki⟩]
-        rw [heq, hagrees k hki ha]
-      · rw [inactive (flip p k) k ha, inactive p k ha, mul_zero, mul_zero]
-    rw [hrest] at h₂
+      have heq : B (flip p k) k = B p k := by
+        by_cases ha : RidgeActiveAxis C D b ridge k
+        · simp only [B, same_proj p ⟨ha, hki⟩]
+        · rw [inactive (flip p k) k ha, inactive p k ha]
+      simp [w, hki, heq]
+    rw [hrest, show w i = 2 by simp [w]] at h₂
     exact add_left_cancel (h₁.trans h₂.symm)
   have hB : B p i = 0 := by
     have h₁ := relation p
     have h₂ := relation (flip p i)
     rw [BalancedCriticalSpectrum.flip_flip] at h₂
-    have hsq : w' i ^ 2 * B p i = w i ^ 2 * B p i := calc
-      _ = w' i * (w' i * B p i) := by ring
-      _ = w' i * (w i * B (flip p i) i) := by rw [h₁]
-      _ = w i * (w' i * B (flip p i) i) := by ring
-      _ = w i * (w i * B p i) := by rw [h₂]
-      _ = _ := by ring
-    have hzero : (w i ^ 2 - w' i ^ 2) * B p i = 0 := by
-      rw [sub_mul, hsq, sub_self]
-    exact (mul_eq_zero.mp hzero).resolve_left (sub_ne_zero.mpr hdistinct)
+    linarith only [h₁, h₂]
   exact (contact_sum p i).symm.trans hB
-
-open Classical in
-/-- Cancellation at the original weight pair used by the companion theorem. -/
-theorem minimum_distance_contact_cell_cancels
-    {C D : Finset (Q 9)} {b : Bool} {ridge : List (Fin 9)} {i : Fin 9}
-    (hnd : ridge.Nodup)
-    (hsep : ∀ u ∈ C, ∀ v ∈ D, ridge.length + 1 ≤ hammingDist u v)
-    (f g : Q 9 → ℝ)
-    (hf : ∀ z, f z ≠ 0 ↔ z ∈ C ∧ parity z = b)
-    (hg : ∀ z, g z ≠ 0 ↔ z ∈ D ∧ parity z = !(wordParity ridge b))
-    (hAf : ∀ z ∉ C, weightedLinear (fun k => if k = i then 2 else 1) f z = 0)
-    (hAg : ∀ z ∉ D, weightedLinear (fun _ => 1) g z = 0)
-    (p : Q 9) :
-    (∑ z, if SameContactCell C D b ridge i p z then
-      f z * wordGamma ridge (gamma i g) z else 0) = 0 := by
-  refine minimum_distance_contact_cell_cancels_of_weights
-    (fun k => if k = i then 2 else 1) (fun _ => 1) ?_ ?_ hnd hsep f g hf hg hAf hAg p
-  · intro k hk _
-    simp [hk]
-  · norm_num
 
 /-- Each minimum-distance contact has a distinct companion agreeing at every
 coordinate except possibly the other active extension axes. -/

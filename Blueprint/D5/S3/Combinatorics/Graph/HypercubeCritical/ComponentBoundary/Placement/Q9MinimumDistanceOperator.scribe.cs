@@ -45,21 +45,6 @@ internal sealed class Q9MinimumDistanceOperatorDocument : IScribeDocumentDefinit
                     + "other active extensions of the ridge."))),
                 DescribeRole.Definition),
             Describe.Lean(
-                DescribeId.Create("q9-minimum-ridge-cell-cancellation-independent-weights"),
-                DeclarationHandle.Create(Owner + "minimum_distance_contact_cell_cancels_of_weights"),
-                H("Contact cancellation for independent weights"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text("The two weight assignments agree on the other active "
-                        + "extensions of the ridge. They have different squared weights "
-                        + "on the chosen axis. Weights on inactive axes are arbitrary.")),
-                    Paragraph(Text("Compare the two exterior equations on one coordinate "
-                        + "cell and on its image under the chosen flip. Applying the flip "
-                        + "twice multiplies the same cell sum by each of the two squared "
-                        + "weights. Their difference forces the signed contact sum to "
-                        + "vanish."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("q9-minimum-ridge-cell-cancellation"),
                 DeclarationHandle.Create(Owner + "minimum_distance_contact_cell_cancels"),
                 H("Signed cancellation inside each cell"),
