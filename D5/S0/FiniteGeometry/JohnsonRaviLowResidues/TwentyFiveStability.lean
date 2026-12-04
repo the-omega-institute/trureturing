@@ -420,6 +420,8 @@ private theorem ambient_mixed_orbit_only_pattern (B : Finset (Ambient n))
   rw [hcard 0, hcard 1, hcard 2, h0, h1, h2]
   exact hsizes
 
+set_option maxHeartbeats 1500000 in
+-- The four placements of the zero-loss axis each require a finite case split.
 /-- Rank-four majority rounding is stable along every ambient shift of loss at
 most 24 when each of the four rounding directions has loss at most 24. -/
 theorem majority_stable_of_cap24 {n : ℕ} {f : Fin 4 → Ambient n} {a : Ambient n}
@@ -437,6 +439,8 @@ theorem majority_stable_of_cap24 {n : ℕ} {f : Fin 4 → Ambient n} {a : Ambien
     obtain ⟨C, _, steps, _, _, _, hdown, _, hsizes, _, hpattern⟩ :=
       ambient_mixed_orbit_only_pattern B hf ha x hcap htrans hmixed
     let U := steps.foldl compressSections (productSections C)
+    change MixedMass.isExceptional
+      (lossVector U 0, lossVector U 1, lossVector U 2, lossVector U 3) = true at hpattern
     have hmass : (U 1).card = 18 := congrArg (fun sizes : MixedMass.Triple => sizes.2.1) hsizes
     obtain ⟨i, hzero, hother⟩ : ∃ i : Fin 4, axisLoss (U 1) i = 0 ∧
         ∀ j : Fin 4, j ≠ i → axisLoss (U 1) j = 9 := by
