@@ -8,7 +8,7 @@ internal sealed class HickersonKleberShiftZeroDocument : IScribeDocumentDefiniti
 {
     private const string Module = "D5/S3/Combinatorics/PolynomialTrees/HickersonKleberShiftZero";
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create(
-        "D5/L/Combinatorics/hickersonkleber1999subtractingsquares");
+        "D5/L/Rewriting/hickersonkleber1999subtractingsquares");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A single bounded-height test and a finite integer-divisor recurrence characterize universal zero reductions.",
