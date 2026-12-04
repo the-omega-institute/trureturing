@@ -109,8 +109,11 @@ $(REG_TARGETS): | install-reg-interface
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_INTERFACE_INVENTORY ?= $(shell $(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory 2>/dev/null)
 $(REG_TARGETS) lean-cache-ensure: export TRURETURING_REG_MANIFEST ?= $(shell $(REG_INTERFACE_MISE) which trureturing-reg-manifest --tool http:trureturing-interface-inventory 2>/dev/null)
 # An unconfirmed full-cache request must fail before the release installer can run.
+ifeq ($(wildcard Meta/tools-release.json),)
+lean_cache_ensure_workspace := $(wildcard Meta/lean-cache-ensure/mise.toml)
+endif
 ifeq ($(origin FULL_BUILD):$(FULL_BUILD),command line:1)
-$(filter lean-cache-ensure,$(TOOLS_TARGETS)): | install-tools install-reg-interface
+$(filter lean-cache-ensure,$(TOOLS_TARGETS)): | $(if $(lean_cache_ensure_workspace),,install-tools) install-reg-interface
 endif
 
 .PHONY: research-readouts
@@ -165,7 +168,11 @@ test:
 test: export CHECK_BASE := $(value BASE)
 
 lean-cache-ensure: require-full-build
+ifneq ($(lean_cache_ensure_workspace),)
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" ensure-cache
+else
 	@/bin/bash tools/scripts/worktree/lean-cache-ensure.sh
+endif
 ifneq ($(origin FULL_BUILD),command line)
 lean-cache-ensure: override FULL_BUILD := 0
 endif
