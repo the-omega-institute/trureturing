@@ -81,8 +81,8 @@ theorem low_loss26 {n : ℕ} (L B : Finset (Ambient n))
   have horizontal (T : Finset (Ambient n)) (hmass : 55 ≤ T.card ∧ T.card ≤ 77)
       (hcap : ∀ w, (productFiber e T w).card ≤ 40) (hhor : ∀ a ∈ L, a ∈ H) :
       26 * (L.card - 26) ≤ ∑ a ∈ L, (T.card - shiftCount T a) := by
-    exact (Nat.le_add_right _ _).trans
-      (wrapped26_horizontal_loss L T hH hhor hL hmass.1 hmass.2 hcap)
+    have h := wrapped26_horizontal_loss L T hH hhor hL hmass.1 (by omega) hcap
+    omega
   change 26 * (L.card - 26) ≤ ∑ u ∈ L, loss u
   rw [hsum]
   rcases le_total Y.card X.card with hYX | hXY

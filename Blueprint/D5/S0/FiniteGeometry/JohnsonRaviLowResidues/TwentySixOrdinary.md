@@ -30,7 +30,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixOrdinary.w
 
 *Commentary.*
 
-For at least 28 shifts in an 81-point subspace, the larger edit alone contributes at least 26(|L| − 26) + 12 if its size lies between 55 and 77 and each subspace fiber has at most 40 points. Each fiber of size z contributes min(z, 27) to the clipped mass. The inequality 27z ≤ 40 min(z, 27) bounds the total clipped mass below by the ceiling of 27 times the edit size divided by 40.
+For at least 28 shifts in an 81-point subspace, the larger edit alone contributes at least 68 + 42(|L| − 28) if its size lies between 55 and 80 and each subspace fiber has at most 40 points. Let m be the sum of min(z, 27) over fiber sizes z and let k count the fibers of size greater than 27. The cap gives |X| ≤ m + 13k and 27k ≤ m, which force m ≥ 42 when |X| ≥ 55. The deficit at every size from 55 through 80 is at least 26, so the horizontal deficit estimate gives 26 + 42(|L| − 27) = 68 + 42(|L| − 28). In particular this implies the required loss 26(|L| − 26) on the wrapped branch.
 
 ## References
 

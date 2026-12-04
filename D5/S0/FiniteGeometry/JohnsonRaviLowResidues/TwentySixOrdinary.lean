@@ -88,31 +88,46 @@ private theorem ordinary_numeric {y l : ℕ} (he : 26 + 2 * y ≤ 100)
 theorem wrapped26_horizontal_loss {n : ℕ} {H : Submodule F (Ambient n)}
     (L X : Finset (Ambient n)) (hH : Nat.card H = 81)
     (hL : ∀ a ∈ L, a ∈ H) (hlarge : 28 ≤ L.card)
-    (hxlo : 55 ≤ X.card) (hxhi : X.card ≤ 77)
+    (hxlo : 55 ≤ X.card) (hxhi : X.card ≤ 80)
     (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40) :
-    26 * (L.card - 26) + 12 ≤ ∑ a ∈ L, (X.card - shiftCount X a) := by
+    68 + 42 * (L.card - 28) ≤ ∑ a ∈ L, (X.card - shiftCount X a) := by
   let e := (coordinates H).toAddEquiv
   let z := fun w => (productFiber e X w).card
   let m := ∑ w, min (z w) 27
   let d := TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27)
   have h := horizontal_deficit_le L X hH hL hlarge hcap
   change d + (L.card - 27) * m ≤ _ at h
-  have habsorb : 27 * X.card ≤ 40 * m := by
-    dsimp only [m]
-    rw [card_eq_sum_productFibers e X, mul_sum, mul_sum]
-    exact sum_le_sum fun w _ => by
-      have hw : z w ≤ 40 := hcap w
-      change 27 * z w ≤ 40 * min (z w) 27
-      omega
-  have hc : ∀ j : Fin 23,
-      64 ≤ TwentyFourToTwentySeven.deficit 27 ((55 + j.val : ℕ) : ZMod 27) +
-        (27 * (55 + j.val) + 39) / 40 := by decide +kernel
-  have hbase := hc ⟨X.card - 55, by omega⟩
-  dsimp only at hbase
-  rw [show 55 + (X.card - 55) = X.card by omega] at hbase
-  change 64 ≤ d + (27 * X.card + 39) / 40 at hbase
-  have hscale := Nat.mul_le_mul_left (L.card - 28) (show 26 ≤ m by omega)
-  rw [show L.card - 26 = 2 + (L.card - 28) by omega, Nat.mul_add, Nat.mul_comm 26 (L.card - 28)]
+  classical
+  let heavy := univ.filter fun w => 27 < z w
+  have hsplit : X.card ≤ m + 13 * heavy.card := by
+    calc
+      X.card = ∑ w, z w := card_eq_sum_productFibers e X
+      _ ≤ ∑ w, (min (z w) 27 + if 27 < z w then 13 else 0) := by
+        apply sum_le_sum
+        intro w _
+        have hw : z w ≤ 40 := hcap w
+        split <;> omega
+      _ = m + 13 * heavy.card := by
+        rw [sum_add_distrib, ← sum_filter]
+        simp [m, heavy, Nat.mul_comm]
+  have hheavy : 27 * heavy.card ≤ m := by
+    calc
+      _ = ∑ _ ∈ heavy, (27 : ℕ) := by simp [Nat.mul_comm]
+      _ = ∑ w ∈ heavy, min (z w) 27 := by
+        apply sum_congr rfl
+        intro w hw
+        have hz : 27 < z w := (mem_filter.mp hw).2
+        rw [min_eq_right hz.le]
+      _ ≤ m := sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => Nat.zero_le _)
+  have hm : 42 ≤ m := by omega
+  have hc : ∀ j : Fin 26,
+      26 ≤ TwentyFourToTwentySeven.deficit 27 ((55 + j.val : ℕ) : ZMod 27) := by decide +kernel
+  have hd := hc ⟨X.card - 55, by omega⟩
+  change 26 ≤ TwentyFourToTwentySeven.deficit 27 ((55 + (X.card - 55) : ℕ) : ZMod 27) at hd
+  rw [show 55 + (X.card - 55) = X.card by omega] at hd
+  change 26 ≤ d at hd
+  have hscale := Nat.mul_le_mul_left (L.card - 28) hm
+  rw [Nat.mul_comm 42 (L.card - 28)]
   rw [show L.card - 27 = 1 + (L.card - 28) by omega, Nat.add_mul, one_mul] at h
   omega
 

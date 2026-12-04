@@ -160,9 +160,9 @@ def arena : Arena where
   Law R := ∀ {n : ℕ} {H : Submodule F (Ambient n)}
       (L X : Finset (Ambient n)) (_hH : Nat.card H = 81)
       (_hL : ∀ a ∈ L, a ∈ H) (_hlarge : 28 ≤ L.card)
-      (_hxlo : 55 ≤ X.card) (_hxhi : X.card ≤ 77)
+      (_hxlo : 55 ≤ X.card) (_hxhi : X.card ≤ 80)
       (_hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40),
-    26 * (L.card - 26) + 12 ≤ R.readout () ⟨n, L⟩ (fun a => X.card - shiftCount X a)
+    68 + 42 * (L.card - 28) ≤ R.readout () ⟨n, L⟩ (fun a => X.card - shiftCount X a)
 
 private def last : Ambient 5 →ₗ[F] F :=
   { toFun := fun x => x 4
@@ -241,7 +241,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
       · rw [hB]; decide
       · simp
   have bad := @h 5 horizontal L X horizontal_size hL (by omega) (by omega) (by omega) hcap
-  change 26 * (L.card - 26) + 12 ≤ 0 at bad
+  change 68 + 42 * (L.card - 28) ≤ 0 at bad
   omega
 
 private theorem dependence : ObservationalDependence signature actual := by
