@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - four-registered-checkout-commands
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'four-registered-checkout-commands' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -236,4 +237,41 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  four-registered-checkout-commands:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'four-registered-checkout-commands' &&
+      github.ref == 'refs/heads/integration-ci-checkout-commands-5b715c0d09-tests'
+    permissions: { contents: read, actions: read }
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CHECKOUT_COMPARISON_HOSTED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/four-registered-checkout-commands
+          persist-credentials: false
+      - name: Retain the fixed comparison driver
+        run: cp controller/.github/fixtures/four-registered-checkout-commands/checkout.py "$RUNNER_TEMP/checkout-comparison.py"
+      - uses: actions/checkout@v5
+        with:
+          ref: '5b715c0d09a69df0fa6ea537214c1de9a08a7a5f'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Run the four installed checkout programs on the ordinary host inputs
+        run: |
+          test "$(uname -sm)" = "Linux aarch64"
+          test "$(git rev-parse HEAD)" = "5b715c0d09a69df0fa6ea537214c1de9a08a7a5f"
+          python3 -I -B "$RUNNER_TEMP/checkout-comparison.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checkout-command-observations
+          path: ${{ runner.temp }}/test-scope-replay/checkout-observations.json
           if-no-files-found: error
