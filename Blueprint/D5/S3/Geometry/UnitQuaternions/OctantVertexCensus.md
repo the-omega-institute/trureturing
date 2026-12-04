@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The octant edge-sum subdivision has a closed vertex count and rigid positive-ray representatives.
+The octant edge-sum subdivision has a closed vertex count, primitive coordinates and rigid positive-ray representatives.
 
 The initial ordered triangle is the coordinate octant with vertices (1,0,0), (0,1,0) and (0,0,1). The subdivision retains the integer triples at each stage. The depth-three mesh underlies the coefficient-field calculation for Appendix G.8 of Omega Unification. https://github.com/the-omega-institute/trureturing-requests/issues/1385#issuecomment-7395777036
 
@@ -70,7 +70,25 @@ Each edge has two to the power n plus one vertices, and the three edges meet at 
 
 At depth three, deduplicating the vertex list of the production frame gives the same set V(3). The two factors in the numerator are then 9 and 10, yielding the 45 integer triples in the book's frame.
 
-**Theorem 1.6 (Unique ray representatives across depths).**
+**Theorem 1.6 (Primitive vertices at every depth).**
+
+$$\forall n \in \mathbb{N}, v: Vertex, v \in \operatorname{V}\left(n\right) \Rightarrow \forall d \in \mathbb{N}, d \mid \operatorname{x}\left(v\right) \Rightarrow d \mid \operatorname{y}\left(v\right) \Rightarrow d \mid \operatorname{z}\left(v\right) \Rightarrow d = 1$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/OctantVertexCensus.verticesAtDepth_primitive` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a vertex v, write x(v), y(v) and z(v) for its three coordinates. The coordinate unit vectors have no common prime divisor and contain both an even coordinate and an odd coordinate. The proof preserves both properties through the four child maps. Any natural divisor other than one has a prime divisor, which would then divide all three coordinates.
+
+The three corner maps are unimodular. Each adds the other two coordinates to one coordinate and leaves those two unchanged. Subtraction recovers the original triple, so a prime dividing the three output coordinates would also divide all three input coordinates. If the unchanged pair has equal parity, its sum is even and the changed coordinate keeps its parity. If the pair has different parities, the output already contains both.
+
+The central map sends (x,y,z) to (x+z,x+y,y+z). Adding two output coordinates and subtracting the third recovers twice one input coordinate. An odd common prime divisor would therefore divide each input coordinate. Mixed input parity gives an even pair sum from the matching parities and odd pair sums from the differing parities. This preserves mixed parity and rules out two as a common divisor. https://github.com/the-omega-institute/trureturing/issues/39344#issuecomment-7400859755
+
+In the Section 30.11 subdivision lab of Omega Unification, the raw vertex count uses the distinct integer triples, and the primitive count applies a coordinate-gcd-equals-one filter to that list. The three-coordinate gcd divides all three coordinates, and every common divisor divides that gcd. Thus the displayed common-divisor condition is equivalent to the gcd being one. At every depth the filtered set equals V(n), so the raw and primitive counts agree, with (2^n+1)(2^n+2)/2 distinct triples at depth n and 45 at depth three. https://github.com/the-omega-institute/trureturing-books/blob/6b00bf5edbd2b203630f1a3a782369e8b0c23cac/books/quantum-geometry/viz/octant-lmax-three-prime-gap-throat-sandbox/main.js#L241-L259
+
+**Theorem 1.7 (Unique ray representatives across depths).**
 
 $$\forall m, n \in \mathbb{N}, u, v: Vertex, u \in \operatorname{V}\left(m\right) \Rightarrow v \in \operatorname{V}\left(n\right) \Rightarrow \operatorname{R}\left(u, v\right) \Rightarrow u = v$$
 
@@ -92,4 +110,5 @@ Every vertex remains in later subdivisions because some corner child retains it.
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/OctantVertexCensus.positive_ray_representative_unique`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/OctantVertexCensus.verticesAtDepth`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/OctantVertexCensus.verticesAtDepth_card`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/OctantVertexCensus.verticesAtDepth_primitive`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/OctantEdgeSumFrame](OctantEdgeSumFrame.md)

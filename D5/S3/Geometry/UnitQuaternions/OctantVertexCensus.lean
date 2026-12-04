@@ -8,6 +8,7 @@
 
 import D5.S3.Geometry.UnitQuaternions.OctantEdgeSumFrame
 import Mathlib.Data.Finset.Card
+import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.Ring
 
 set_option autoImplicit false
@@ -120,8 +121,6 @@ private def ab : Vertex := ea.add eb
 private def bc : Vertex := eb.add ec
 private def ca : Vertex := ec.add ea
 
-@[simp] private theorem split_root : split root =
-    [⟨ea, ab, ca⟩, ⟨ab, eb, bc⟩, ⟨ca, bc, ec⟩, ⟨ab, bc, ca⟩] := rfl
 
 @[simp] private theorem pa (v : Vertex) : point ⟨ea, ab, ca⟩ v = cornerA v := by
   apply vertex_eq <;> simp [point, ea, eb, ec, root, ab, ca, Vertex.add, cornerA]
@@ -138,13 +137,12 @@ private def ca : Vertex := ec.add ea
 /-- The finset of actual integer vertices of the depth-`n` octant faces. -/
 def verticesAtDepth (n : ℕ) : Finset Vertex := points n root
 
-private theorem mesh_zero : verticesAtDepth 0 = {ea, eb, ec} := rfl
 
 private theorem mesh_succ (n : ℕ) :
     verticesAtDepth (n + 1) = (((verticesAtDepth n).image cornerA ∪ (verticesAtDepth n).image cornerB) ∪
       (verticesAtDepth n).image cornerC) ∪ (verticesAtDepth n).image center := by
   ext v
-  simp only [verticesAtDepth, points, faces_succ_first, split_root, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+  simp only [verticesAtDepth, points, faces_succ_first, (show split root = [⟨ea, ab, ca⟩, ⟨ab, eb, bc⟩, ⟨ca, bc, ec⟩, ⟨ab, bc, ca⟩] from rfl), List.flatMap_cons, List.flatMap_nil, List.append_nil,
     List.flatMap_append, List.toFinset_append, Finset.mem_union]
   change (v ∈ points n ⟨ea, ab, ca⟩ ∨ v ∈ points n ⟨ab, eb, bc⟩ ∨
       v ∈ points n ⟨ca, bc, ec⟩ ∨ v ∈ points n ⟨ab, bc, ca⟩) ↔ _
@@ -229,7 +227,7 @@ private theorem center_add (v w : Vertex) :
 
 private theorem mesh_ends (n : ℕ) : ea ∈ verticesAtDepth n ∧ eb ∈ verticesAtDepth n ∧ ec ∈ verticesAtDepth n := by
   induction n with
-  | zero => simp [mesh_zero]
+  | zero => simp [(show verticesAtDepth 0 = {ea, eb, ec} from rfl)]
   | succ n ih =>
     rcases ih with ⟨ha, hb, hc⟩
     simp only [mesh_succ, Finset.mem_union]
@@ -241,7 +239,7 @@ private theorem mesh_nonzero (n : ℕ) (v : Vertex) (hv : v ∈ verticesAtDepth 
     0 < v.x + v.y + v.z := by
   induction n generalizing v with
   | zero =>
-    simp only [mesh_zero, Finset.mem_insert, Finset.mem_singleton] at hv
+    simp only [(show verticesAtDepth 0 = {ea, eb, ec} from rfl), Finset.mem_insert, Finset.mem_singleton] at hv
     rcases hv with rfl | rfl | rfl <;> decide
   | succ n ih =>
     simp only [mesh_succ, Finset.mem_union, Finset.mem_image] at hv
@@ -255,7 +253,7 @@ private theorem mesh_axes (n : ℕ) (v : Vertex) (hv : v ∈ verticesAtDepth n) 
     (v.x = 0 → v.y = 0 → v = ec) := by
   induction n generalizing v with
   | zero =>
-    simp only [mesh_zero, Finset.mem_insert, Finset.mem_singleton] at hv
+    simp only [(show verticesAtDepth 0 = {ea, eb, ec} from rfl), Finset.mem_insert, Finset.mem_singleton] at hv
     rcases hv with rfl | rfl | rfl <;> decide
   | succ n ih =>
     simp only [mesh_succ, Finset.mem_union, Finset.mem_image] at hv
@@ -822,7 +820,7 @@ private theorem mesh_ray_unique (n : ℕ) (u v : Vertex) (hu : u ∈ verticesAtD
     (h : SamePositiveRay u v) : u = v := by
   induction n generalizing u v with
   | zero =>
-    simp only [mesh_zero, Finset.mem_insert, Finset.mem_singleton] at hu hv
+    simp only [(show verticesAtDepth 0 = {ea, eb, ec} from rfl), Finset.mem_insert, Finset.mem_singleton] at hu hv
     rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl
     all_goals first | rfl | (
       obtain ⟨k, l, hk, hl, he⟩ := h
@@ -873,5 +871,70 @@ theorem positive_ray_representative_unique {m n : ℕ} {u v : Vertex}
     (hu : u ∈ verticesAtDepth m) (hv : v ∈ verticesAtDepth n) (h : SamePositiveRay u v) : u = v :=
   mesh_ray_unique (max m n) u v
     (mesh_mono (Nat.le_max_left ..) hu) (mesh_mono (Nat.le_max_right ..) hv) h
+
+-- At least one coordinate is even and at least one is odd.
+private theorem mesh_mixed_parity (n : ℕ) (v : Vertex) (hv : v ∈ verticesAtDepth n) :
+    ¬ (v.x % 2 = v.y % 2 ∧ v.y % 2 = v.z % 2) := by
+  induction n generalizing v with
+  | zero =>
+    simp only [(show verticesAtDepth 0 = {ea, eb, ec} from rfl), Finset.mem_insert, Finset.mem_singleton] at hv
+    rcases hv with rfl | rfl | rfl <;> decide
+  | succ n ih =>
+    simp only [mesh_succ, Finset.mem_union, Finset.mem_image] at hv
+    rcases hv with (((⟨w, hw, rfl⟩ | ⟨w, hw, rfl⟩) | ⟨w, hw, rfl⟩) | ⟨w, hw, rfl⟩)
+    all_goals
+      have h := ih w hw
+      simp only [cornerA, cornerB, cornerC, center]
+      omega
+
+-- Adding two central coordinates and subtracting the third recovers twice an input.
+private theorem dvd_of_center_sums {p a b c : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (hab : p ∣ a + b) (hac : p ∣ a + c) (hbc : p ∣ b + c) : p ∣ a := by
+  have h : p ∣ 2 * a := by
+    rw [show 2 * a = (a + b) + (a + c) - (b + c) by omega]
+    exact Nat.dvd_sub (Nat.dvd_add hab hac) hbc
+  exact (hp.dvd_mul.mp h).resolve_left fun h₂ =>
+    hp2 ((Nat.dvd_prime_two_le Nat.prime_two hp.two_le).mp h₂)
+
+private theorem mesh_no_common_prime (p : ℕ) (hp : p.Prime) (n : ℕ)
+    (v : Vertex) (hv : v ∈ verticesAtDepth n) :
+    p ∣ v.x → p ∣ v.y → p ∣ v.z → False := by
+  induction n generalizing v with
+  | zero =>
+    simp only [(show verticesAtDepth 0 = {ea, eb, ec} from rfl), Finset.mem_insert, Finset.mem_singleton] at hv
+    rcases hv with rfl | rfl | rfl
+    · intro hx _ _
+      exact hp.ne_one (Nat.dvd_one.mp hx)
+    · intro _ hy _
+      exact hp.ne_one (Nat.dvd_one.mp hy)
+    · intro _ _ hz
+      exact hp.ne_one (Nat.dvd_one.mp hz)
+  | succ n ih =>
+    simp only [mesh_succ, Finset.mem_union, Finset.mem_image] at hv
+    rcases hv with (((⟨w, hw, rfl⟩ | ⟨w, hw, rfl⟩) | ⟨w, hw, rfl⟩) | ⟨w, hw, rfl⟩)
+    all_goals simp only [cornerA, cornerB, cornerC, center]
+    · intro hx hy hz
+      exact ih w hw ((Nat.dvd_add_iff_left hy).mpr ((Nat.dvd_add_iff_left hz).mpr hx)) hy hz
+    · intro hx hy hz
+      exact ih w hw hx ((Nat.dvd_add_iff_right hx).mpr ((Nat.dvd_add_iff_left hz).mpr hy)) hz
+    · intro hx hy hz
+      exact ih w hw hx hy ((Nat.dvd_add_iff_right (Nat.dvd_add hx hy)).mpr hz)
+    · intro hx hy hz
+      have hp2 : p ≠ 2 := by
+        rintro rfl
+        have hparity := mesh_mixed_parity n w hw
+        simp only [Nat.dvd_iff_mod_eq_zero] at hx hy hz
+        omega
+      refine ih w hw (dvd_of_center_sums hp hp2 hy hx hz) ?_ ?_
+      · exact dvd_of_center_sums hp hp2 (by simpa [Nat.add_comm] using hy) hz hx
+      · exact dvd_of_center_sums hp hp2 (by simpa [Nat.add_comm] using hx)
+          (by simpa [Nat.add_comm] using hz) hy
+
+/-- Every natural number dividing all three coordinates of a generated vertex is one. -/
+theorem verticesAtDepth_primitive (n : ℕ) (v : Vertex) (hv : v ∈ verticesAtDepth n)
+    (d : ℕ) (hx : d ∣ v.x) (hy : d ∣ v.y) (hz : d ∣ v.z) : d = 1 := by
+  by_contra hd
+  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hd
+  exact mesh_no_common_prime p hp n v hv (hpd.trans hx) (hpd.trans hy) (hpd.trans hz)
 
 end D5.S3.Geometry.UnitQuaternions.OctantVertexCensus

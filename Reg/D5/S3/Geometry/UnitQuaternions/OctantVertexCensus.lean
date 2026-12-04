@@ -2,7 +2,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 import D5.S3.Geometry.UnitQuaternions.OctantVertexCensus
 
-/-! Source-bound audits for the ordered faces, vertex count and ray rigidity. -/
+/-! Source-bound audits for the ordered faces, vertex count, primitivity and ray rigidity. -/
 
 namespace Reg.D5.S3.Geometry.UnitQuaternions.OctantVertexCensus
 
@@ -251,6 +251,78 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end Rigidity
+
+namespace Primitive
+
+abbrev signature := SingleDependentReadout.signature Unit (fun _ => ℕ)
+  (fun _ => Finset Vertex)
+
+def actual : Realization signature :=
+  realize signature (fun _ _ n => verticesAtDepth n) (fun e => nomatch e)
+
+private def twiceRoot : Vertex := root.a.add root.a
+
+private def nonprimitiveVertices : Realization signature :=
+  realize signature (fun _ _ _ => {twiceRoot}) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law r := ∀ (n : ℕ) (v : Vertex), v ∈ r.readout () () n →
+    ∀ d : ℕ, d ∣ v.x → d ∣ v.y → d ∣ v.z → d = 1
+
+private theorem nonprimitive_vertices_fail : ¬ arena.Law nonprimitiveVertices := by
+  intro law
+  have hmem : twiceRoot ∈ nonprimitiveVertices.readout () () 0 := by
+    change twiceRoot ∈ ({twiceRoot} : Finset Vertex)
+    exact Finset.mem_singleton_self _
+  have hx : 2 ∣ twiceRoot.x := ⟨1, rfl⟩
+  have hy : 2 ∣ twiceRoot.y := ⟨0, rfl⟩
+  have hz : 2 ∣ twiceRoot.z := ⟨0, rfl⟩
+  exact (by decide : (2 : ℕ) ≠ 1) (law 0 twiceRoot hmem 2 hx hy hz)
+
+def evidence : Registration arena (type_of% (@verticesAtDepth_primitive)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨verticesAtDepth_primitive, nonprimitiveVertices, nonprimitive_vertices_fail⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual
+    nonprimitiveVertices nonprimitive_vertices_fail
+  dependence := by
+    intro _
+    exact ⟨(), 0, 1, vertices_change⟩
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@verticesAtDepth_primitive) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.OctantVertexCensus.verticesAtDepth_primitive.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.OctantVertexCensus.Primitive.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨evidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ n => verticesAtDepth n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.OctantVertexCensus
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "domain", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Primitive
 
 end
 end Reg.D5.S3.Geometry.UnitQuaternions.OctantVertexCensus
