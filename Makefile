@@ -85,7 +85,8 @@ endif
 endif
 endif
 
-$(filter-out $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(wildcard Meta/frozen-workspace/mise.toml))
+$(filter-out $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(frozen_workspace),frozen-refresh) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -301,7 +302,13 @@ deposit deposit-uncovered:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
 
 frozen-refresh:
+ifneq ($(frozen_workspace),)
+	@set -e; inventory="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-ledger-interface exec http:trureturing-interface-inventory -- /usr/bin/which trureturing-interface-inventory)"; \
+	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$inventory"; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$(CURDIR)" trureturing-compiled-judge-runtime --host-root "$(CURDIR)" frozen-refresh
+else
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-refresh exec http:trureturing-frozen-refresh -- /usr/bin/env -C "$(CURDIR)" trureturing-frozen-refresh
+endif
 
 ifneq ($(WORKTREE_ALLOCATOR),legacy)
 worktree: export ALLOCATE_KIND := $(value KIND)
