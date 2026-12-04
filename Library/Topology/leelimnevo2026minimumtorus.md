@@ -775,3 +775,17 @@ at all its neighbors. Thus the killed second-homology subspace must
 have dimension at least two, independently of the attachment chains.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409249616)
+
+## Exclusion of a two-dimensional incidence-two attachment defect
+
+A two-dimensional kernel of the support-to-ambient second homology
+map is also impossible. The link degree budget again excludes split
+vertices, and the rank conditions exclude positive genus. The
+remaining two split edges force duplicates in capped hexagonal
+antiprism links. A pole and a ring vertex cannot be duplicate copies
+of one label, since that would duplicate a triangle in the original
+support. This eliminates both the intersecting and disjoint
+arrangements. The support must lose at least three independent
+second-homology directions.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409318359)
