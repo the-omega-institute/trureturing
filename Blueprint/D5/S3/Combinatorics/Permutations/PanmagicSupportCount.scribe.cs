@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Permutations;
 internal sealed class PanmagicSupportCountDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/koshkinlee2025panmagic");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/koshkinlee2025panmagic");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Count the frequency pairs produced by affine panmagic slopes in residue rings.",

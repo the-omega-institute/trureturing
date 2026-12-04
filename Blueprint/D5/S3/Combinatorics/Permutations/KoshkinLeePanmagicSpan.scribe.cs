@@ -8,7 +8,7 @@ internal sealed class KoshkinLeePanmagicSpanDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Permutations/KoshkinLeePanmagicSpan.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/koshkinlee2025panmagic");
+        LibraryNoteRef.Create("D5/L/LinearAlgebra/koshkinlee2025panmagic");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The affine panmagic span fills the real panmagic space exactly at prime Pólya orders.",
