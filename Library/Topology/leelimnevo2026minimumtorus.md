@@ -623,3 +623,44 @@ link detects its nonzero complementary cup pairing. Its proof uses
 the free quotient of the seven-label fundamental group and the actual
 endpoint spoke equations. The complete octahedral exclusion remains open.
 [Proof and independent extensions](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7403404385)
+
+## Complete one-missing-edge exclusion and rigid seven-label carrier
+
+The simultaneous signed cap pairings strengthen the connected diagonal
+link bound to n_i >= 6+q, eliminating q=1 and forcing the seven-label
+complement to have a complete graph. Every actual endpoint cap has
+triangle-boundary rank at least seventeen. A six-label link saturates
+this rank and its cup-detecting support contains a sixteen-triangle
+eight-vertex torus with endpoint degree six. The complement has exactly
+the ten triangles of the punctured torus plus two triangles along its
+three new edges, which form a path. Exact enumeration yields two
+equivalent labeled carriers. Its six-label links are three possible
+Hamiltonian cycles, all omitting the same label, with uniform signed
+coefficients up to orientation. A seven-label link extends one of these
+cycles by a triangular ear, and its corrected area lies on that same
+basic direction. The three independent cap pairings force the three
+different basic types. These results narrow the remaining complete
+complement case to its coupled original signed boundary equations.
+[Proof and independent audit](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7404380870)
+
+## Complete actual octahedral overlap exclusion
+
+In the support-minimal fourteen-label detector with ambient first Betti
+number three, the two remaining complete-complement patterns are
+impossible. The three basic corrected cap areas annihilate the other
+matching periods. Projecting differences of the common-label endpoint
+potentials onto these area directions gives six distinct triples, so at
+most one common label can complete an outer face. This excludes the
+(7,6,6) pattern by completion capacity. In the (6,6,6) pattern the
+exceptional label must complete precisely seven faces and a common label
+the eighth. The three actual signed equations at the missing-face edges
+force the three mixed tetrahedra through that same common label. The
+resulting supported tetrahedra form the stellar subdivision of one
+tetrahedron in a suspended octahedral three-sphere. Subtracting its
+fundamental cycle cancels an original supported tetrahedron while
+preserving triple-cup detection, contradicting support minimality.
+Independent review reproduced the exact eight-vertex enumeration, all
+potential and mixed-coface tests, and the signed sphere cancellation.
+The remaining general six/seven-serving non-octahedral configurations
+and lower branching incidence remain open.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7404639868)
