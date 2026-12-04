@@ -319,7 +319,7 @@ private lemma simplex_radial_lintegral (n : ℕ) (F : ℝ × (Fin n → ℝ) →
         simp [ht, hemp]
 private noncomputable def orthantTailMeasure (n : ℕ) : Measure ((Fin n → ℝ) × ℝ) :=
   (volume.restrict {u : Fin n → ℝ | ∀ i, 0 ≤ u i}).prod (volume.restrict (Ioi 0))
-private noncomputable def radialCoordinateMap (n : ℕ) (p : (Fin n → ℝ) × ℝ) : ℝ × (Fin n → ℝ) :=
+noncomputable def radialCoordinateMap (n : ℕ) (p : (Fin n → ℝ) × ℝ) : ℝ × (Fin n → ℝ) :=
   (p.2 + ∑ i, p.1 i, (p.2 + ∑ i, p.1 i)⁻¹ • p.1)
 private lemma radialCoordinateMap_measurable (n : ℕ) : Measurable (radialCoordinateMap n) := by
   unfold radialCoordinateMap
@@ -333,11 +333,11 @@ private lemma simplex_radial_weighted_lintegral (n : ℕ) (w : ℝ → ℝ≥0�
   simpa only [mul_assoc] using congrArg (ENNReal.ofReal (t ^ n) * ·) hh
 private noncomputable def orthantExponentialMeasure (n : ℕ) : Measure (Fin n → ℝ) :=
   (volume.restrict {u : Fin n → ℝ | ∀ i, 0 ≤ u i}).withDensity (fun u => ENNReal.ofReal (Real.exp (-(∑ i, u i))))
-private noncomputable def exponentialTailMeasure (n : ℕ) : Measure ((Fin n → ℝ) × ℝ) :=
+noncomputable def exponentialTailMeasure (n : ℕ) : Measure ((Fin n → ℝ) × ℝ) :=
   (orthantTailMeasure n).withDensity (fun p => ENNReal.ofReal (Real.exp (-(p.2 + ∑ i, p.1 i))))
-private noncomputable def unnormalizedGammaMeasure (n : ℕ) : Measure ℝ :=
+noncomputable def unnormalizedGammaMeasure (n : ℕ) : Measure ℝ :=
   (volume.restrict (Ioi 0)).withDensity (fun t => ENNReal.ofReal (t ^ n) * ENNReal.ofReal (Real.exp (-t)))
-private lemma gamma_nat_density (n : ℕ) : gammaMeasure (n + 1) 1 = (n.factorial : ℝ≥0∞)⁻¹ • unnormalizedGammaMeasure n :=
+lemma gamma_nat_density (n : ℕ) : gammaMeasure (n + 1) 1 = (n.factorial : ℝ≥0∞)⁻¹ • unnormalizedGammaMeasure n :=
   by
   unfold unnormalizedGammaMeasure; rw [gammaMeasure, ← withDensity_smul _ (by fun_prop), ← withDensity_indicator measurableSet_Ioi]; apply withDensity_congr_ae; filter_upwards [(volume : Measure ℝ).ae_ne (0 : ℝ)] with t ht
   by_cases h : 0 < t
@@ -345,7 +345,7 @@ private lemma gamma_nat_density (n : ℕ) : gammaMeasure (n + 1) 1 = (n.factoria
     rw [Set.indicator_of_mem (show t ∈ Ioi (0 : ℝ) from h)]; simp only [Pi.smul_apply, smul_eq_mul]; rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (by exact Nat.one_div_cast_nonneg n.factorial)]; simp [ENNReal.ofReal_inv_of_pos (by positivity : (0 : ℝ) < n.factorial), mul_assoc]
   · have hn : t < 0 := lt_of_le_of_ne (le_of_not_gt h) ht
     rw [gammaPDF_of_neg hn, Set.indicator_of_notMem (show t ∉ Ioi (0 : ℝ) from h)]
-private lemma expMeasure_one_density : expMeasure 1 = (volume.restrict (Ioi 0)).withDensity (fun t : ℝ => ENNReal.ofReal (Real.exp (-t))) := by simpa [expMeasure, Nat.factorial_zero, unnormalizedGammaMeasure] using gamma_nat_density 0
+lemma expMeasure_one_density : expMeasure 1 = (volume.restrict (Ioi 0)).withDensity (fun t : ℝ => ENNReal.ofReal (Real.exp (-t))) := by simpa [expMeasure, Nat.factorial_zero, unnormalizedGammaMeasure] using gamma_nat_density 0
 private lemma exponentialTailMeasure_eq_prod (n : ℕ) : exponentialTailMeasure n = (orthantExponentialMeasure n).prod (ProbabilityTheory.expMeasure 1) :=
   by
   unfold exponentialTailMeasure orthantExponentialMeasure orthantTailMeasure; rw [expMeasure_one_density]; rw [prod_withDensity (by fun_prop) (by fun_prop)]; congr 1; funext p; rw [← ENNReal.ofReal_mul (Real.exp_nonneg _), ← Real.exp_add]; congr 2; ring
@@ -425,9 +425,9 @@ lemma simplex_volume (n : ℕ) : volume (simplexCoords (n + 1)) = (n.factorial :
   have hn0 : (n.factorial : ℝ≥0∞) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
   have hh := congrArg ((n.factorial : ℝ≥0∞)⁻¹ * ·) hm
   simpa only [← mul_assoc, ENNReal.inv_mul_cancel hn0 (ENNReal.natCast_ne_top n.factorial), one_mul, mul_one, Measure.restrict_apply_univ] using hh
-private lemma simplexCoords_eq_Ak (n : ℕ) : simplexCoords n =
+lemma simplexCoords_eq_Ak (n : ℕ) : simplexCoords n =
     D5.S3.StatisticalMechanics.RandomWalks.RenewalMinorantMaximalityRefutation.Ak n := rfl
-private noncomputable def simplexMeasure (n : ℕ) : Measure (Fin (n - 1) → ℝ) :=
+noncomputable def simplexMeasure (n : ℕ) : Measure (Fin (n - 1) → ℝ) :=
   ((n - 1).factorial : ℝ≥0∞) • volume.restrict (D5.S3.StatisticalMechanics.RandomWalks.RenewalMinorantMaximalityRefutation.Ak n)
 private lemma subentropySpectrum_as_simplex_phi (n : ℕ) (lam : Fin n → ℝ) : subentropySpectrum n lam = -(n : ℝ) * (∫ y, (fun a : ℝ => a * Real.log a) (∑ i, lam i * (chart (n := n)) y i) ∂simplexMeasure n) - C n :=
   by
@@ -440,14 +440,14 @@ private lemma subentropySpectrum_as_simplex_phi (n : ℕ) (lam : Fin n → ℝ) 
   simp only [simplexMeasure, integral_smul_measure, ENNReal.toReal_natCast, smul_eq_mul, heta, Pi.neg_apply, integral_neg, integral_neg']; ring
 private lemma harmonic_eq_one_add_C (n : ℕ) (hn : 0 < n) : (harmonic n : ℝ) = 1 + C n := by
   rw [harmonic_eq_sum_Icc]; simp only [Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]; rw [← Finset.insert_Icc_succ_left_eq_Icc (Nat.succ_le_of_lt hn)]; simp [C, one_div]
-private lemma normalizedGammaMeasure_probability (n : ℕ) : IsProbabilityMeasure (ProbabilityTheory.gammaMeasure (n + 1) 1) :=
+lemma normalizedGammaMeasure_probability (n : ℕ) : IsProbabilityMeasure (ProbabilityTheory.gammaMeasure (n + 1) 1) :=
   ProbabilityTheory.isProbabilityMeasure_gammaMeasure (by positivity) zero_lt_one
-private lemma simplexMeasure_probability (n : ℕ) : IsProbabilityMeasure (simplexMeasure (n + 1)) := by
+lemma simplexMeasure_probability (n : ℕ) : IsProbabilityMeasure (simplexMeasure (n + 1)) := by
   constructor; simp only [simplexMeasure, ← simplexCoords_eq_Ak, Nat.add_sub_cancel, Measure.smul_apply, smul_eq_mul, Measure.restrict_apply_univ, simplex_volume]; exact ENNReal.mul_inv_cancel (by exact_mod_cast n.factorial_ne_zero) (by exact ENNReal.natCast_ne_top n.factorial)
 private lemma exponential_normalized_radial_map (n : ℕ) : Measure.map (radialCoordinateMap n) (exponentialTailMeasure n) = ((ProbabilityTheory.gammaMeasure (n + 1) 1)).prod (simplexMeasure (n + 1)) :=
   by
   rw [simplex_exponential_radial_map]; unfold simplexMeasure; rw [gamma_nat_density]; simp only [Nat.add_sub_cancel, ← simplexCoords_eq_Ak]; rw [Measure.prod_smul_left, Measure.prod_smul_right, smul_smul]; rw [ENNReal.inv_mul_cancel (by exact_mod_cast n.factorial_ne_zero) (by exact ENNReal.natCast_ne_top n.factorial), one_smul]
-private lemma exponential_radial_integral (n : ℕ) (F : ℝ × (Fin n → ℝ) → ℝ) (hF : Measurable F) :
+lemma exponential_radial_integral (n : ℕ) (F : ℝ × (Fin n → ℝ) → ℝ) (hF : Measurable F) :
     (∫ p, F (radialCoordinateMap n p) ∂exponentialTailMeasure n) = ∫ p, F p ∂((ProbabilityTheory.gammaMeasure (n + 1) 1)).prod (simplexMeasure (n + 1)) :=
   by
   rw [← exponential_normalized_radial_map]; exact (integral_map (radialCoordinateMap_measurable n).aemeasurable hF.aestronglyMeasurable).symm
@@ -455,7 +455,7 @@ private lemma gamma_log_moment (n : ℕ) : (∫ t : ℝ in Ioi 0, t ^ n * (Real.
   by
   have h := (Real.hasDerivAt_Gamma_of_pos (show (0 : ℝ) < n + 1 by positivity)).unique (Real.hasDerivAt_Gamma_nat n)
   simpa only [add_sub_cancel_right, Real.rpow_natCast] using h
-private lemma normalizedGamma_integral (n : ℕ) (f : ℝ → ℝ) : (∫ t, f t ∂(ProbabilityTheory.gammaMeasure (n + 1) 1)) = ((n.factorial : ℝ)⁻¹) * ∫ t : ℝ in Ioi 0, (t ^ n * Real.exp (-t)) * f t :=
+lemma normalizedGamma_integral (n : ℕ) (f : ℝ → ℝ) : (∫ t, f t ∂(ProbabilityTheory.gammaMeasure (n + 1) 1)) = ((n.factorial : ℝ)⁻¹) * ∫ t : ℝ in Ioi 0, (t ^ n * Real.exp (-t)) * f t :=
   by
   rw [gamma_nat_density]; unfold unnormalizedGammaMeasure; rw [integral_smul_measure]; simp only [ENNReal.toReal_inv, ENNReal.toReal_natCast, smul_eq_mul]; congr 1
   rw [integral_withDensity_eq_integral_toReal_smul (by fun_prop) (Filter.Eventually.of_forall fun t => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)]
@@ -528,7 +528,7 @@ private lemma orthantExponential_coordinate_integrable (n : ℕ) (k : Fin n) : I
   by
   apply integrable_of_integral_eq_one; exact orthantExponential_coordinate_moment n k
 private lemma simplex_coord_le_one (n : ℕ) {y : Fin (n - 1) → ℝ} (hy : y ∈ simplexCoords n) (i : Fin (n - 1)) : y i ≤ 1 := by exact (Finset.single_le_sum (fun j _ => hy.1 j) (Finset.mem_univ i)).trans hy.2
-private lemma simplexCoords_isClosed (n : ℕ) : IsClosed (simplexCoords n) :=
+lemma simplexCoords_isClosed (n : ℕ) : IsClosed (simplexCoords n) :=
   by
   have hpos : IsClosed {y : Fin (n - 1) → ℝ | ∀ i, 0 ≤ y i} := by simpa only [Set.setOf_forall] using isClosed_iInter (fun i : Fin (n - 1) => isClosed_le continuous_const (continuous_apply i))
   have hsum : IsClosed {y : Fin (n - 1) → ℝ | ∑ i, y i ≤ 1} := isClosed_le (continuous_finsetSum _ (fun i _ => continuous_apply i)) continuous_const
@@ -536,7 +536,7 @@ private lemma simplexCoords_isClosed (n : ℕ) : IsClosed (simplexCoords n) :=
 private lemma simplexCoords_isCompact (n : ℕ) : IsCompact (simplexCoords n) := by
   apply isCompact_Icc.of_isClosed_subset (simplexCoords_isClosed n); intro y hy
   exact ⟨hy.1, fun i => simplex_coord_le_one n hy i⟩
-private lemma simplexPoint_continuous (n : ℕ) (i : Fin n) : Continuous (fun y : Fin (n - 1) → ℝ => (chart (n := n)) y i) :=
+lemma simplexPoint_continuous (n : ℕ) (i : Fin n) : Continuous (fun y : Fin (n - 1) → ℝ => (chart (n := n)) y i) :=
   by
   unfold chart
   split_ifs <;> fun_prop
@@ -563,13 +563,13 @@ private lemma exponentialTail_linear_moment (n : ℕ) (lam : Fin (n + 1) → ℝ
   simp only [measureReal_def, measure_univ, ENNReal.toReal_one, one_smul]
   rw [integral_finsetSum Finset.univ (fun i _ => (orthantExponential_coordinate_integrable n i).const_mul (lam i.castSucc))]
   simp_rw [integral_const_mul, orthantExponential_coordinate_moment, mul_one]; rw [integral_const_mul, positiveExponential_first_moment, mul_one, Fin.sum_univ_castSucc]
-private lemma simplexLinear_radial_identity (n : ℕ) (lam : Fin (n + 1) → ℝ) (u : Fin n → ℝ) (v : ℝ) (ht : v + ∑ i, u i ≠ 0) :
+lemma simplexLinear_radial_identity (n : ℕ) (lam : Fin (n + 1) → ℝ) (u : Fin n → ℝ) (v : ℝ) (ht : v + ∑ i, u i ≠ 0) :
     (v + ∑ i, u i) * (∑ i, lam i * (chart (n := n + 1)) ((v + ∑ i, u i)⁻¹ • u) i) = (∑ i : Fin n, lam i.castSucc * u i) + lam (Fin.last n) * v :=
   by
   rw [simplexPoint_succ_snoc, Fin.sum_univ_castSucc]; simp only [Fin.snoc_castSucc, Fin.snoc_last, Pi.smul_apply, smul_eq_mul]; rw [mul_add, Finset.mul_sum]
   have hi (i : Fin n) : (v + ∑ i, u i) * (lam i.castSucc * ((v + ∑ i, u i)⁻¹ * u i)) = lam i.castSucc * u i := by field_simp [ht]
   simp_rw [hi]; congr 1; rw [← Finset.mul_sum]; field_simp [ht] <;> ring
-private lemma exponentialTail_ae_domain (n : ℕ) : ∀ᵐ p ∂exponentialTailMeasure n, (∀ i, 0 ≤ p.1 i) ∧ 0 < p.2 :=
+lemma exponentialTail_ae_domain (n : ℕ) : ∀ᵐ p ∂exponentialTailMeasure n, (∀ i, 0 ≤ p.1 i) ∧ 0 < p.2 :=
   by
   unfold exponentialTailMeasure orthantTailMeasure; apply (withDensity_absolutelyContinuous _ _).ae_le
   have hP : MeasurableSet {u : Fin n → ℝ | ∀ i, 0 ≤ u i} := by simpa only [Set.ofPred_forall] using (isClosed_iInter (fun i : Fin n => isClosed_le continuous_const (continuous_apply i))).measurableSet
@@ -645,7 +645,7 @@ private lemma orthantExponential_eq_pi (n : ℕ) : orthantExponentialMeasure n =
     simp_rw [restrict_Ioi_eq_restrict_Ici]; rw [← Measure.restrict_pi_pi, ← volume_pi]; congr 1; ext u; simp [Pi.le_def]
   rw [hbase]; unfold orthantExponentialMeasure; congr 1; funext u
   rw [← Finset.sum_neg_distrib, Real.exp_sum, ENNReal.ofReal_prod_of_nonneg (fun i _ => Real.exp_nonneg _)]
-private lemma exponential_snoc_split_map (n : ℕ) : Measure.map (fun z : Fin (n + 1) → ℝ => (fun i : Fin n => z i.castSucc, z (Fin.last n))) (Measure.pi (fun _ : Fin (n + 1) => (ProbabilityTheory.expMeasure 1))) = exponentialTailMeasure n :=
+lemma exponential_snoc_split_map (n : ℕ) : Measure.map (fun z : Fin (n + 1) → ℝ => (fun i : Fin n => z i.castSucc, z (Fin.last n))) (Measure.pi (fun _ : Fin (n + 1) => (ProbabilityTheory.expMeasure 1))) = exponentialTailMeasure n :=
   by
   letI := positiveExponentialMeasure_probability
   rw [exponentialTailMeasure_eq_prod, orthantExponential_eq_pi]
