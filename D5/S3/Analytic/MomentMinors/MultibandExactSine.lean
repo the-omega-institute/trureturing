@@ -147,7 +147,7 @@ private theorem sine_mass (n : ℕ) (hn : 0 < n) :
     div_self hs] at hp hLag
   linarith only [hp, hLag]
 
-/-- The normalized finite sine vector paired with its zero-extended lag. -/
+/-- For `j < n`, the normalized finite sine vector paired with its zero-extended lag. -/
 def sineLagWeight (n j : ℕ) : ℝ :=
   let θ := Real.pi / ((n : ℝ) + 1)
   (((n - j : ℕ) : ℝ) * Real.cos ((j : ℝ) * θ) +
