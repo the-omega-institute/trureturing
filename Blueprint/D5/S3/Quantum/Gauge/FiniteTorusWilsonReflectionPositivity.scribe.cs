@@ -178,7 +178,9 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
                 + "sign representation adds N − 1 to each plaquette trace. The common multiplier "
                 + "of all weights cancels in the normalized pairing, giving the same obstruction "
                 + "in every positive dimension. This Wilson example uses direct counting. "
-                + "The Lean coupling biconditional above concerns the abstract finite feature kernels.")))));
+                + "The Lean coupling biconditional above concerns the abstract finite feature kernels.")),
+            new DocumentBlock.Section(H("Winding information in thermal gauge records"), Blocks(
+                Paragraph(Text("In the abelian thermal model of Cao, Zhang and Watanabe, the full edge records of disjoint tubes have the same mutual information as their cycle sums. The uniform flat holonomy contributes a common translation to the two winding sums. An entropy identity expresses the extra correlation using the relative winding shift and zero-winding flux readouts. For four-outcome readers the remaining upper bound reduces to event covariance of those two flux records. The cyclic middle-temperature profile remains open.")))))));
 
     private static DocumentBlock Node(string id, string name, string title, string prose,
         params LibraryNoteRef[] sources) =>
