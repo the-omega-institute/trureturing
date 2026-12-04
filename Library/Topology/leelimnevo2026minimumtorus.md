@@ -1523,3 +1523,30 @@ The complementary cut and the zero radical of the two-triple
 map force the contradictory restriction ranks.
 
 [Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7423815854)
+
+## Exterior restrictions of the pentagon-square link
+
+In the twenty-two-label case with supported link $C_5*C_4$,
+the two opposite square-edge links have at least three common
+exterior vertices. A vertex serving any shell facet occurs in
+at most one of the two links, and one serving several facets
+occurs in neither. Covering the twenty shell facets requires
+at least three labels serving several facets. Each edge link
+needs at least six labels, which forces the stated overlap.
+
+The induced closed neighborhood at the center has zero
+cohomology above degree one. Relative to the contractible cone
+on the link, its extra triangles are supported on the pentagon.
+Their boundary columns are a subset of the columns of the
+invertible unsigned incidence matrix of an odd cycle. Hence
+the twelve exterior labels carry all six independent double
+products by complementary pairing. Restriction has rank at
+least three on exterior seven-sets and rank four on exterior
+eight-sets.
+
+An exact partial configuration realizes two octahedral edge
+links sharing a triangle and satisfies the local rank tests.
+Completing the signed boundary while retaining all six exterior
+double products remains open.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7424195649)
