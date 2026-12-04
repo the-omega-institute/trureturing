@@ -292,4 +292,252 @@ theorem cayley_third_harmonic_separator : separatorLaw reading := by
   · intro rh n packet p q u v nonneg common U V three inj positive z one two
     exact (rh_third_harmonic rh packet p q u v nonneg common U V three inj positive one two).2
 
+def discrepancy {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ)
+    (u v : ℂ) (k : ℕ) := moment p z k-moment q (anchor u v) k
+
+def lowerOne (u v : ℂ) := -2*conj (1+u+v) - conj (u*v)*(1+u+v)^2
+def lowerTwo (u v : ℂ) := 2*conj (u*v)*(1+u+v)
+
+private theorem coefficients (u v : ℂ) (hu : u*conj u=1) (hv : v*conj v=1) :
+    let a := -(1+u+v)
+    let b := u+v+u*v
+    let c := -(u*v)
+    b*conj c + a*conj b + conj a = lowerOne u v ∧
+    a*conj c + conj b = lowerTwo u v := by
+  dsimp [lowerOne,lowerTwo]
+  have lift : u+v+u*v=u*v*conj (1+u+v) := by
+    simp only [map_add,map_one]
+    linear_combination -v*hu - u*hv
+  rw [lift]
+  simp only [map_neg,map_mul,Complex.conj_conj]
+  constructor
+  · linear_combination -(conj (1+u+v))*(v*conj v)*hu - (conj (1+u+v))*hv
+  · ring
+
+private theorem full_correction {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ)
+    (u v : ℂ) (unit : ∀ i,z i*conj (z i)=1) (hu : u*conj u=1) (hv : v*conj v=1)
+    :
+    (∑ i,p i*normSq (vanish u v (z i)))-gap p z q u v =
+      ((∑ i,p i)-(∑ i,q i))*constant (-(1+u+v)) (u+v+u*v) (-(u*v)) +
+      2*(lowerOne u v*discrepancy p z q u v 1+lowerTwo u v*discrepancy p z q u v 2).re := by
+  let a := -(1+u+v)
+  let b := u+v+u*v
+  let c := -(u*v)
+  let C := 1+normSq a+normSq b+normSq c
+  obtain ⟨h1,h2⟩ := coefficients u v hu hv
+  have e1 := weighted_energy p z unit u v
+  change _ = (∑ i,p i)*C+2*((b*conj c+a*conj b+conj a)*_).re
+    +2*((a*conj c+conj b)*_).re-2*(conj (u*v)*_).re at e1
+  have target (j : Fin 3) : anchor u v j*conj (anchor u v j)=1 := by
+    fin_cases j <;> simp [anchor,hu,hv]
+  have roots (i : Fin 3) : vanish u v (anchor u v i)=0 := by fin_cases i <;> simp [vanish,anchor]
+  have e2 := weighted_energy q (anchor u v) target u v
+  simp only [roots,map_zero,mul_zero,sum_const_zero] at e2
+  change _ = (∑ i,q i)*C+2*((b*conj c+a*conj b+conj a)*_).re
+    +2*((a*conj c+conj b)*_).re-2*(conj (u*v)*_).re at e2
+  change b*conj c+a*conj b+conj a=lowerOne u v at h1
+  change a*conj c+conj b=lowerTwo u v at h2
+  rw [h1,h2] at e1 e2
+  simp only [discrepancy,gap,mul_sub,Complex.sub_re,Complex.add_re]
+  change _ = ((∑ i,p i)-(∑ i,q i))*C + _
+  rw [sub_mul]
+  linarith only [e1,e2]
+
+private theorem correction {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ)
+    (u v : ℂ) (unit : ∀ i,z i*conj (z i)=1) (hu : u*conj u=1) (hv : v*conj v=1)
+    (mass : ∑ i,p i=1) (model : ∑ i,q i=1) :
+    (∑ i,p i*normSq (vanish u v (z i)))-gap p z q u v =
+      2*(lowerOne u v*discrepancy p z q u v 1+lowerTwo u v*discrepancy p z q u v 2).re := by
+  simpa only [mass,model,sub_self,zero_mul,zero_add] using full_correction p z q u v unit hu hv
+
+private theorem modulus_one (u : ℂ) (hu : u*conj u=1) : ‖u‖=1 := by
+  have h := congrArg (fun w : ℂ => ‖w‖) hu
+  simp only [norm_mul,Complex.norm_conj,norm_one] at h
+  nlinarith only [h,norm_nonneg u]
+
+private theorem gain_constants (u v : ℂ) (hu : u*conj u=1) (hv : v*conj v=1) :
+    ‖lowerOne u v‖ ≤ 15 ∧ ‖lowerTwo u v‖ ≤ 6 := by
+  have U := modulus_one _ hu
+  have V := modulus_one _ hv
+  have hs : ‖1+u+v‖ ≤ 3 := calc
+    ‖1+u+v‖ ≤ ‖1+u‖+‖v‖ := norm_add_le _ _
+    _ ≤ (‖(1:ℂ)‖+‖u‖)+‖v‖ := by gcongr; exact norm_add_le _ _
+    _ = 3 := by rw [norm_one,U,V]; norm_num
+  have hsq := mul_self_le_mul_self (norm_nonneg (1+u+v)) hs
+  constructor
+  · unfold lowerOne
+    refine (norm_sub_le _ _).trans ?_
+    simp only [norm_mul,norm_neg,Complex.norm_two,Complex.norm_conj,norm_pow,U,V,one_mul,mul_one]
+    nlinarith only [hs,hsq]
+  · unfold lowerTwo
+    simp only [norm_mul,Complex.norm_two,Complex.norm_conj,U,V,mul_one]
+    linarith only [hs]
+
+private theorem noisy_defect_bound {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ)
+    (u v : ℂ) (unit : ∀ i,z i*conj (z i)=1) (hu : u*conj u=1) (hv : v*conj v=1)
+    (common : (∑ i,p i) = ∑ i,q i) :
+    |(∑ i,p i*normSq (vanish u v (z i)))-gap p z q u v| ≤
+    30*‖discrepancy p z q u v 1‖+12*‖discrepancy p z q u v 2‖ := by
+  obtain ⟨a,b⟩ := gain_constants u v hu hv
+  rw [full_correction p z q u v unit hu hv, common, sub_self, zero_mul, zero_add, abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)]
+  let x := discrepancy p z q u v 1
+  let y := discrepancy p z q u v 2
+  have hr := Complex.abs_re_le_norm (lowerOne u v*x+lowerTwo u v*y)
+  have ht := norm_add_le (lowerOne u v*x) (lowerTwo u v*y)
+  simp only [norm_mul] at ht
+  have ax := mul_le_mul_of_nonneg_right a (norm_nonneg x)
+  have by' := mul_le_mul_of_nonneg_right b (norm_nonneg y)
+  change 2*|(lowerOne u v*x+lowerTwo u v*y).re|≤30*‖x‖+12*‖y‖
+  linarith only [hr,ht,ax,by']
+
+def errorLaw (read : Observation → ℂ) (A B : ℝ) : Prop :=
+  ∀ {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ) (u v : ℂ),
+  (∀ i,z i*conj (z i)=1) → u*conj u=1 → v*conj v=1 →
+  (∑ i,p i)=(∑ i,q i) →
+  |(∑ i,p i*normSq (vanish u v (z i)))-measuredGap p z q u v read| ≤
+    A*‖discrepancy p z q u v 1‖+B*‖discrepancy p z q u v 2‖
+
+def positiveErrorLaw (read : Observation → ℂ) (A B : ℝ) : Prop :=
+  ∀ {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ) (u v : ℂ),
+  (∀ i,0<p i) → (∀ i,0<q i) →
+  (∀ i,z i*conj (z i)=1) → u*conj u=1 → v*conj v=1 →
+  (∑ i,p i)=(∑ i,q i) →
+  |(∑ i,p i*normSq (vanish u v (z i)))-measuredGap p z q u v read| ≤
+    A*‖discrepancy p z q u v 1‖+B*‖discrepancy p z q u v 2‖
+
+private def equal : Fin 3 → ℝ := fun _ => 1/3
+private def tilt (c : ℝ) : Fin 2 → ℝ := ![(2+c)/3,(1-c)/3]
+private def poles : Fin 2 → ℂ := ![1,-1]
+private def upper (c : ℝ) : ℂ := ⟨c,√(1-c^2)⟩
+
+private theorem near_threshold (A B c : ℝ) (hc : 0<c) (h1 : c<1)
+    (law : positiveErrorLaw reading A B) : 4*(1+2*c) ≤ B := by
+  let u := upper c
+  let v := conj u
+  have sq : (√(1-c^2))^2 = 1-c^2 :=
+    Real.sq_sqrt (by nlinarith only [mul_nonneg (le_of_lt hc) (le_of_lt (sub_pos.mpr h1)),h1])
+  have U : u*conj u=1 := by
+    apply Complex.ext <;> simp [u,upper,Complex.mul_re,Complex.mul_im] <;> nlinarith only [sq]
+  have V : v*conj v=1 := by simpa [v,mul_comm] using U
+  have P (i : Fin 2) : 0 < tilt c i := by fin_cases i <;> simp [tilt] <;> linarith
+  have Qp (i : Fin 3) : 0 < equal i := by norm_num [equal]
+  have Z (i : Fin 2) : poles i*conj (poles i)=1 := by fin_cases i <;> simp [poles]
+  have mass : ∑ i,tilt c i=1 := by simp [tilt,Fin.sum_univ_two]; ring
+  have model : ∑ i,equal i=1 := by norm_num [equal,Fin.sum_univ_three]
+  have e1 : discrepancy (tilt c) poles equal u v 1=0 := by
+    apply Complex.ext <;>
+      simp [discrepancy,moment,anchor,tilt,poles,equal,u,v,upper,Fin.sum_univ_two,
+        Fin.sum_univ_three,Complex.mul_re,Complex.mul_im] ; ring
+  let d := 4*(1-c^2)/3
+  have sqmul : √(1-c*c)*√(1-c*c)=1-c*c := by simpa only [pow_two] using sq
+  have e2 : discrepancy (tilt c) poles equal u v 2=(d:ℂ) := by
+    apply Complex.ext <;>
+      simp [discrepancy,moment,anchor,tilt,poles,equal,u,v,upper,Fin.sum_univ_two,
+        Fin.sum_univ_three,Complex.mul_re,Complex.mul_im,pow_two,d] <;> nlinarith only [sqmul]
+  have coeff : lowerTwo u v = ((2*(1+2*c):ℝ):ℂ) := by
+    simp only [lowerTwo,show u*v=1 from U,map_one,mul_one]
+    apply Complex.ext <;> simp [u,v,upper,Complex.mul_re,Complex.mul_im] ; ring
+  have pos : 0 < d := by
+    dsimp [d]
+    nlinarith only [mul_pos (sub_pos.mpr h1) (show 0<1+c by linarith)]
+  have measured := law (tilt c) poles equal u v P Qp Z U V (mass.trans model.symm)
+  change |(∑ i,tilt c i*normSq (vanish u v (poles i)))-gap (tilt c) poles equal u v| ≤ _ at measured
+  rw [correction (tilt c) poles equal u v Z U V mass model,e1,e2,coeff] at measured
+  simp only [mul_zero,zero_add,← Complex.ofReal_mul,Complex.ofReal_re,
+    Complex.norm_real,Real.norm_eq_abs,abs_of_pos pos,norm_zero] at measured
+  rw [abs_of_pos (by positivity)] at measured
+  exact (mul_le_mul_iff_left₀ pos).mp (by linarith only [measured] : 4*(1+2*c)*d≤B*d)
+
+private theorem positive_first {A B : ℝ} (h : positiveErrorLaw reading A B) : 30≤A := by
+  let p : Fin 1 → ℝ := fun _ => 1
+  let z : Fin 1 → ℂ := fun _ => -1
+  have model : ∑ j,equal j=1 := by norm_num [equal,Fin.sum_univ_three]
+  have bound := h p z equal 1 1 (by simp [p]) (by intro i; norm_num [equal]) (by simp [z])
+    (by simp) (by simp) (by rw [model]; simp [p])
+  have δ1 : discrepancy p z equal 1 1 1 = -2 := by
+    norm_num [discrepancy,moment,p,z,equal,anchor,Fin.sum_univ_three]
+  have δ2 : discrepancy p z equal 1 1 2 = 0 := by
+    norm_num [discrepancy,moment,p,z,equal,anchor,Fin.sum_univ_three]
+  change |(∑ i,p i*normSq (vanish 1 1 (z i)))-gap p z equal 1 1|≤_ at bound
+  rw [δ1,δ2,norm_zero,norm_neg,Complex.norm_two] at bound
+  norm_num [p,z,equal,anchor,gap,moment,vanish,Fin.sum_univ_three,
+    Complex.normSq_apply,Complex.mul_re,Complex.mul_im] at bound
+  linarith only [bound]
+
+private theorem sharp_positive_constants (A B : ℝ) : positiveErrorLaw reading A B ↔ 30≤A ∧ 12≤B := by
+  constructor
+  · intro h
+    refine ⟨positive_first h,?_⟩
+    by_contra! b
+    let c := (max 0 ((B-4)/8)+1)/2
+    have m : max 0 ((B-4)/8)<1 := max_lt (by norm_num) (by linarith)
+    have hz : 0 ≤ max 0 ((B-4)/8) := le_max_left _ _
+    have lo : (B-4)/8 ≤ max 0 ((B-4)/8) := le_max_right _ _
+    have nb := near_threshold A B c (by dsimp [c]; linarith) (by dsimp [c]; linarith) h
+    dsimp [c] at nb
+    linarith
+  · intro ab n p z q u v _ _ unit hu hv common
+    exact (noisy_defect_bound p z q u v unit hu hv common).trans (add_le_add
+      (mul_le_mul_of_nonneg_right ab.1 (norm_nonneg _))
+      (mul_le_mul_of_nonneg_right ab.2 (norm_nonneg _)))
+
+private theorem signed_constants (A B : ℝ) : errorLaw reading A B ↔ 30≤A ∧ 12≤B := by
+  constructor
+  · intro law
+    apply (sharp_positive_constants A B).mp
+    intro n p z q u v _ _
+    exact law p z q u v
+  · rintro ⟨a,b⟩ n p z q u v unit hu hv common
+    exact (noisy_defect_bound p z q u v unit hu hv common).trans (add_le_add
+      (mul_le_mul_of_nonneg_right a (norm_nonneg _)) (mul_le_mul_of_nonneg_right b (norm_nonneg _)))
+
+/-- An atom which contributes more energy than the lower-moment error budget still gives
+strictly positive separation in the observed third moment. -/
+def marginLaw (read : Observation → ℂ) :=
+  ∀ (_ : RiemannHypothesis) {n : ℕ} (packet : ZeroPacket n) (p : Fin n → ℝ)
+    (q : Fin 3 → ℝ) (u v : ℂ), (∀ i,0<p i) → (∑ i,p i)=1 → (∑ i,q i)=1 →
+    u*conj u=1 → v*conj v=1 → ∀ three : Fin 3 → Fin n,
+    Function.Injective (fun i => (packet (three i)).val) →
+    let z := fun i => cayleyCoefficient (packet i).val
+    let budget := 30*‖discrepancy p z q u v 1‖+12*‖discrepancy p z q u v 2‖
+    ∃ i, 0<p i*normSq (vanish u v (z i)) ∧
+      p i*normSq (vanish u v (z i))-budget ≤ measuredGap p z q u v read
+
+private theorem noisy_margin : marginLaw reading := by
+  intro rh n packet p q u v pos mass model U V three inj z budget
+  have geo (i : Fin n) := phase_geometry (packet i).val
+    (rh _ (packet i).property.1 (packet i).property.2.1 (packet i).property.2.2)
+  have distinct : Function.Injective (fun i => z (three i)) :=
+    fun i j h => inj (inject_phase (isNontrivialZetaZero_ne_zero (packet _).property)
+      (isNontrivialZetaZero_ne_zero (packet _).property) h)
+  obtain ⟨i,hu,hv⟩ := exists_uncovered z u v three distinct
+  let j := three i
+  have hit : vanish u v (z j) ≠ 0 := by
+    exact mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr (geo j).2) (sub_ne_zero.mpr hu))
+      (sub_ne_zero.mpr hv)
+  have single := Finset.single_le_sum (s := Finset.univ)
+    (f := fun i => p i*normSq (vanish u v (z i)))
+    (fun k _ => mul_nonneg (pos k).le (Complex.normSq_nonneg _)) (Finset.mem_univ j)
+  have b := (abs_le.mp (noisy_defect_bound p z q u v (fun i => (geo i).1) U V (mass.trans model.symm))).2
+  refine ⟨j,mul_pos (pos j) (Complex.normSq_pos.mpr hit),?_⟩
+  change p j*normSq (vanish u v (z j))-budget ≤ gap p z q u v
+  change (∑ i,p i*normSq (vanish u v (z i)))-gap p z q u v≤budget at b
+  linarith only [single,b]
+
+/-- Exact first- and second-moment error transfer to the observed third harmonic. -/
+def transferLaw (read : Observation → ℂ) :=
+  (∀ {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ) (u v : ℂ),
+    (∀ i,z i*conj (z i)=1) → u*conj u=1 → v*conj v=1 →
+    (∑ i,p i*normSq (vanish u v (z i)))-measuredGap p z q u v read =
+      ((∑ i,p i)-(∑ i,q i))*constant (-(1+u+v)) (u+v+u*v) (-(u*v)) +
+      2*(lowerOne u v*discrepancy p z q u v 1+lowerTwo u v*discrepancy p z q u v 2).re) ∧
+  (∀ A B : ℝ, (errorLaw read A B ↔ 30≤A ∧ 12≤B) ∧ (positiveErrorLaw read A B ↔ 30≤A ∧ 12≤B)) ∧
+  marginLaw read
+
+/-- The cubic energy residual has sharp uniform coefficients thirty and twelve even with
+strictly positive weights. Subtracting the resulting budget retains a one-atom lower bound. -/
+theorem cayley_moment_error_transfer : transferLaw reading :=
+  ⟨fun p z q u v unit hu hv => full_correction p z q u v unit hu hv,
+    fun A B => ⟨signed_constants A B,sharp_positive_constants A B⟩,noisy_margin⟩
+
 end D5.S3.Weil.CayleyLaguerre.CayleyThirdHarmonicSeparator
