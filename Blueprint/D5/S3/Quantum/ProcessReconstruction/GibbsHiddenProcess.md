@@ -42,6 +42,12 @@ The unhalved global diamond distance is exp(−γt)(1 − exp(−2t)), by the ex
 
 Walck and Lyons, arXiv:0707.4428v2, p. 2, Main Result and the first direction of its proof, exhibit the same coherence loss for states. Haapasalo, Heinosaari and Pellonpää, arXiv:1209.5933v1, p. 8, Section 4, Definition 3 and Eqs. (12)–(13), formulate channel marginals directly. The equality and diamond formula above are for the two constructed semigroups.
 
+## Finite-time caloric bounds and reset records
+
+Cruz, arXiv:2612.03866v1, Section V, asks how equilibrium caloric bounds extend to finite-time driving with system–environment interactions. Consider a driven qubit initially at Gibbs equilibrium, with prescribed gap, Poisson reset rate and angular speed cap. The coherent interaction picture preserves the speed of the Hamiltonian axis. Up to an integrated speed cap of π, a great circle using the full cap minimizes every pairwise axis dot product.
+
+The same drive maximizes entropy, terminal energy, bath heat and input work at every prefix. The conditional system state given the last reset time is the corresponding coherently propagated Gibbs state. For each fixed coarsening of the timestamp, the same drive maximizes the conditional information in the full timestamp. The Library proof gives the maxima as integrals against the last reset time law.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/ProcessReconstruction/GibbsHiddenProcess.gibbs_hidden_process`
