@@ -307,6 +307,233 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
 #print axioms WrappedPartitionImplication.registration
 
 end WrappedPartitionImplication
+namespace PartitionReadout
+
+abbrev Params := Σ _cost : (ℕ → ℕ), Σ _fuel : ℕ, Σ _budget : ℕ, ℕ
+
+abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Params (fun _ => ℕ) (fun _ => List (List ℕ))
+
+def actual : Realization signature :=
+  realize signature (fun _ p mass => WrappedPartitions.partitions p.1 p.2.1 mass p.2.2.1 p.2.2.2)
+    (fun e => nomatch e)
+
+theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨⟨id, 1, 1, 1⟩, 0, 1, ?_⟩
+  change WrappedPartitions.partitions id 1 0 1 1 ≠ WrappedPartitions.partitions id 1 1 1 1
+  decide +kernel
+
+end PartitionReadout
+
+namespace PartitionsComplete
+
+open PartitionReadout
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => []) (fun e => nomatch e)
+
+def arena : Arena where
+  signature := signature
+  Law R := ∀ {cost : ℕ → ℕ} {fuel budget top : ℕ}
+      (xs : List ℕ) (_hcost_le : ∀ z ∈ xs, z ≤ cost z)
+      (_hx : ∀ z ∈ xs, 0 < z ∧ z ≤ top)
+      (_hs : xs.Pairwise (fun a b => b ≤ a))
+      (_hf : xs.sum ≤ fuel) (_hb : (xs.map cost).sum ≤ budget),
+    xs ∈ R.readout () ⟨cost, fuel, budget, top⟩ xs.sum
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have bad := @h id 0 0 0 [] (by simp) (by simp) (by simp) (by simp) (by simp)
+  change ([] : List ℕ) ∈ ([] : List (List ℕ)) at bad
+  exact List.not_mem_nil bad
+
+def family : Registration arena (type_of% (@WrappedPartitions.partitions_complete)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@WrappedPartitions.partitions_complete, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@WrappedPartitions.partitions_complete) (Realization signature) Unit Unit where
+  unitName := `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.WrappedPartitions.partitions_complete.__information_unit
+  realizationName := `Reg.D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFourPartition.PartitionsComplete.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p mass => WrappedPartitions.partitions p.1 p.2.1 mass p.2.2.1 p.2.2.2)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFourPartition
+    definition := none
+    coordinates := #[0, 1, 2, 3]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms family
+#print axioms registration
+
+end PartitionsComplete
+
+namespace PartitionsSound
+
+open PartitionReadout
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => [[]]) (fun e => nomatch e)
+
+def arena : Arena where
+  signature := signature
+  Law R := ∀ {cost : ℕ → ℕ} {fuel mass budget top : ℕ} {xs : List ℕ}
+      (_h : xs ∈ R.readout () ⟨cost, fuel, budget, top⟩ mass),
+    (∀ z ∈ xs, 0 < z ∧ z ≤ top) ∧ xs.Pairwise (fun a b => b ≤ a) ∧
+      xs.sum = mass ∧ (xs.map cost).sum ≤ budget
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have bad := @h id 1 1 1 1 [] (by change ([] : List ℕ) ∈ [[]]; simp)
+  exact Nat.zero_ne_one bad.2.2.1
+
+def family : Registration arena (type_of% (@WrappedPartitions.partitions_sound)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@WrappedPartitions.partitions_sound, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@WrappedPartitions.partitions_sound) (Realization signature) Unit Unit where
+  unitName := `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.WrappedPartitions.partitions_sound.__information_unit
+  realizationName := `Reg.D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFourPartition.PartitionsSound.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p mass => WrappedPartitions.partitions p.1 p.2.1 mass p.2.2.1 p.2.2.2)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFourPartition
+    definition := none
+    coordinates := #[0, 1, 3, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "domain", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms family
+#print axioms registration
+
+end PartitionsSound
+
+namespace LeOfBreakpoints
+
+abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature (Σ _u : ℕ, ℕ) (fun _ => ℕ) (fun _ => ℕ)
+
+def actual : Realization signature :=
+  realize signature (fun _ p k => min (k * p.1) p.2) (fun e => nomatch e)
+
+private def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 2) (fun e => nomatch e)
+
+def arena : Arena where
+  signature := signature
+  Law R := ∀ {base d h u q low k offset : ℕ}
+      (_hu : 0 < u) (_hdu : d ≤ u) (_hk : low ≤ k)
+      (_left : base + min (max low (q / u) * u) q ≤ d * (h + max low (q / u)) + offset)
+      (_right : base + min (max low (q / u + 1) * u) q ≤
+        d * (h + max low (q / u + 1)) + offset),
+    base + R.readout () ⟨u, q⟩ k ≤ d * (h + k) + offset
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have bad := @h 0 0 0 1 1 0 0 1 (by decide) (by decide) (by decide)
+    (by decide) (by decide)
+  change 2 ≤ 1 at bad
+  omega
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨⟨1, 1⟩, 0, 1, ?_⟩
+  change min ((0 : ℕ) * 1) 1 ≠ min ((1 : ℕ) * 1) 1
+  decide +kernel
+
+def family : Registration arena (type_of% (@WrappedPartitions.le_of_breakpoints)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@WrappedPartitions.le_of_breakpoints, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
+  dependence := dependence
+
+def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@WrappedPartitions.le_of_breakpoints) (Realization signature) Unit Unit where
+  unitName := `D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues.WrappedPartitions.le_of_breakpoints.__information_unit
+  realizationName := `Reg.D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFourPartition.LeOfBreakpoints.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨family⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p k => min (k * p.1) p.2)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFourPartition
+    definition := none
+    coordinates := #[3, 4]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      stateBinder := 6
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+#print axioms family
+#print axioms registration
+
+end LeOfBreakpoints
 
 end
 
