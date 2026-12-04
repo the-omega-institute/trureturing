@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.cubi
 
 *Commentary.*
 
-Along ordered gap paths with q tending to zero, an actual zero at odd order converts the full integral to the exact pole. Dividing the resulting imbalance by N K leaves the third remainder at unit depth. The quartic error divided by K is bounded by a constant times q, using K ≥ 2q³.
+Along ordered gap paths with q tending to zero, an actual zero at odd order converts the full integral to the exact pole. Dividing the resulting imbalance by N K leaves the third remainder at unit depth. Partial fractions give K = 2(q⁵−p⁵)/(q²−p²) ≥ 2q³. The quartic error divided by K is bounded by a constant times q.
 
 **Theorem 1.3 (Existence and uniqueness for the quadratic truncation).**
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.even
 
 *Commentary.*
 
-On the rescaled interval [c/2, 3c/2], the two-term balance has a uniform positive secant lower bound. The correction at the moving depth is uniformly Lipschitz and is multiplied by N tending to zero. The corrected balance is eventually continuous and strictly increasing, and its limiting values at the two ends have opposite signs.
+On the rescaled interval [c/2, 3c/2], the two-term balance has a uniform positive secant lower bound. The correction at the moving depth is uniformly Lipschitz and is multiplied by N tending to zero. The corrected balance is eventually continuous and strictly increasing, and its limiting values at the two ends have opposite signs. The root lies in the open interval and is unique on the closed interval.
 
 **Theorem 1.4 (The signed displacement at the cubic gap scale).**
 
@@ -58,7 +58,7 @@ The actual and truncated roots both tend to c in rescaled coordinates. The secan
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.cubic_gap_root_displacement`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.eventually_unique_quadratic_gap_root`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.quadratic_gap_integral_error`
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanCubicGapDefect](NymanCubicGapDefect.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison](NymanDepthRemainderComparison.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanTruncatedBalanceDisplacement](NymanTruncatedBalanceDisplacement.md)
-- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanTwoGapCubicMass](NymanTwoGapCubicMass.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanVaryingEndpointThresholdCorrection](NymanVaryingEndpointThresholdCorrection.md)

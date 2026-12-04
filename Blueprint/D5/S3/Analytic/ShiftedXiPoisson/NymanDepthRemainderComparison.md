@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison.d
 
 The half-line mass of the (j+1)st remainder satisfies the same relative bound with exponent m+j+1. Both positive-depth kernels are integrable on u > 0 and the common factor 4/π preserves the inequalities.
 
-**Theorem 1.3 (A uniform modulus on a positive depth interval).**
+**Theorem 1.3 (A uniform modulus on a ray bounded away from zero).**
 
 Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison.depthRemainder_depth_lipschitz`
 
@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison.d
 
 *Commentary.*
 
-For fixed spectral input s ≥ 0 and depths in [lo, hi] with lo > 0, the relative estimate bounds the difference by a constant times the depth difference. Factoring the difference of powers gives the explicit constant in terms of the lower endpoint remainder.
+For fixed spectral input s ≥ 0 and depths at least lo > 0, the relative estimate bounds the difference by a constant times the depth difference. Factoring the difference of powers gives the explicit constant in terms of the lower endpoint remainder.
 
 **Theorem 1.4 (A uniform modulus for the integrated mass).**
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison.d
 
 *Commentary.*
 
-The same difference-of-powers argument applies to the integrated remainder. This modulus controls the change in the retained integral terms when the root comparison changes the depth. The bound is local to an interval with a positive lower endpoint.
+The same difference-of-powers argument applies to the integrated remainder. This modulus controls the change in the retained integral terms when the root comparison changes the depth. The constant applies to the entire ray above the positive lower endpoint.
 
 ## References
 

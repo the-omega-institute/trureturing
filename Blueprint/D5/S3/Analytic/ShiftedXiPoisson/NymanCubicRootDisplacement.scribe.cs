@@ -30,7 +30,7 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                 Blocks(Paragraph(Text(
                     "Along ordered gap paths with q tending to zero, an actual zero at odd order converts the full integral to the exact pole."
                     + " " + "Dividing the resulting imbalance by N K leaves the third remainder at unit depth."
-                    + " " + "The quartic error divided by K is bounded by a constant times q, using K ≥ 2q³."))),
+                    + " " + "Partial fractions give K = 2(q⁵−p⁵)/(q²−p²) ≥ 2q³. The quartic error divided by K is bounded by a constant times q."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("unique-quadratic-root"),
@@ -42,7 +42,7 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
                 Blocks(Paragraph(Text(
                     "On the rescaled interval [c/2, 3c/2], the two-term balance has a uniform positive secant lower bound."
                     + " " + "The correction at the moving depth is uniformly Lipschitz and is multiplied by N tending to zero."
-                    + " " + "The corrected balance is eventually continuous and strictly increasing, and its limiting values at the two ends have opposite signs."))),
+                    + " " + "The corrected balance is eventually continuous and strictly increasing, and its limiting values at the two ends have opposite signs. The root lies in the open interval and is unique on the closed interval."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cubic-root-displacement"),
@@ -61,7 +61,7 @@ internal sealed class NymanCubicRootDisplacementDocument : IScribeDocumentDefini
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison")),
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanTwoGapCubicMass")),
+                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanCubicGapDefect")),
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanTruncatedBalanceDisplacement")),
             DocumentEdge.Dependency.Create(

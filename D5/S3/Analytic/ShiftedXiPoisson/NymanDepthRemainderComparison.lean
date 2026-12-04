@@ -9,6 +9,8 @@
 import D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
 import Mathlib.Algebra.Ring.GeomSum
 
+/-! Relative bounds and uniform Lipschitz estimates for the mixed-rate remainders. -/
+
 set_option autoImplicit false
 
 open MeasureTheory Set
@@ -165,63 +167,71 @@ theorem depthRemainderMass_compare {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (m j
 
 
 private theorem relative_bound_to_lipschitz (f : ℝ → ℝ) (n : ℕ)
-    {lo hi : ℝ} (hlo : 0 < lo)
+    {lo : ℝ} (hlo : 0 < lo)
     (hf : ∀ {x y : ℝ}, 0 < x → x ≤ y → 0 ≤ f y ∧ f y ≤ f x ∧
       f x ≤ (y / x) ^ n * f y) :
-    ∀ {a b : ℝ}, a ∈ Icc lo hi → b ∈ Icc lo hi →
-      |f a - f b| ≤ ((n : ℝ) * (hi / lo) ^ n * f lo / lo) * |a - b| := by
-  have hordered {a b : ℝ} (ha : a ∈ Icc lo hi) (hb : b ∈ Icc lo hi) (hab : a ≤ b) :
-      f a - f b ≤ ((n : ℝ) * (hi / lo) ^ n * f lo / lo) * (b - a) := by
-    have ha0 : 0 < a := hlo.trans_le ha.1
-    obtain ⟨hB, _, hU⟩ := hf ha0 hab
-    have hbase : f b ≤ f lo := (hf hlo hb.1).2.1
-    have hr : 1 ≤ b / a := (one_le_div ha0).mpr hab
-    have hR : 1 ≤ hi / lo := (one_le_div hlo).mpr (ha.1.trans ha.2)
-    have hrR : b / a ≤ hi / lo := calc
-      b / a ≤ hi / a := div_le_div_of_nonneg_right hb.2 ha0.le
-      _ ≤ hi / lo := div_le_div_of_nonneg_left
-        (hlo.le.trans (ha.1.trans ha.2)) hlo ha.1
-    have hsum : (∑ i ∈ Finset.range n, (b / a) ^ i) ≤ (n : ℝ) * (hi / lo) ^ n := by
+    ∀ {a b : ℝ}, lo ≤ a → lo ≤ b →
+      |f a - f b| ≤ ((n : ℝ) * f lo / lo) * |a - b| := by
+  have hordered {a b : ℝ} (ha : lo ≤ a) (hab : a ≤ b) :
+      f a - f b ≤ ((n : ℝ) * f lo / lo) * (b - a) := by
+    have ha0 : 0 < a := hlo.trans_le ha
+    have hb0 : 0 < b := ha0.trans_le hab
+    obtain ⟨_, _, hbound⟩ := hf ha0 hab
+    have hA : 0 ≤ f a := (hf ha0 le_rfl).1
+    let r := a / b
+    have hr0 : 0 ≤ r := div_nonneg ha0.le hb0.le
+    have hr1 : r ≤ 1 := (div_le_one hb0).mpr hab
+    have hscale : r ^ n * f a ≤ f b := calc
+      _ ≤ r ^ n * ((b / a) ^ n * f b) :=
+        mul_le_mul_of_nonneg_left hbound (pow_nonneg hr0 _)
+      _ = f b := by
+        rw [← mul_assoc, ← mul_pow]
+        have hcancel : r * (b / a) = 1 := by
+          dsimp only [r]
+          field_simp
+        simp [hcancel]
+    have hsum : (∑ i ∈ Finset.range n, r ^ i) ≤ (n : ℝ) := by
       calc
-        _ ≤ ∑ _i ∈ Finset.range n, (hi / lo) ^ n :=
-          Finset.sum_le_sum fun i hi' =>
-            (pow_le_pow_left₀ (zero_le_one.trans hr) hrR i).trans
-              (pow_le_pow_right₀ hR (Finset.mem_range.mp hi').le)
+        _ ≤ ∑ _i ∈ Finset.range n, (1 : ℝ) :=
+          Finset.sum_le_sum fun i _ => pow_le_one₀ hr0 hr1
         _ = _ := by simp
-    have hdiff : b / a - 1 ≤ (b - a) / lo := by
-      rw [div_sub_one ha0.ne']
-      exact div_le_div_of_nonneg_left (sub_nonneg.mpr hab) hlo ha.1
-    have hfactor : (b / a) ^ n - 1 ≤ ((n : ℝ) * (hi / lo) ^ n) * ((b - a) / lo) := by
-      rw [← geom_sum_mul]
-      exact mul_le_mul hsum hdiff (sub_nonneg.mpr hr) (by positivity)
+    have hdiff : 1 - r ≤ (b - a) / lo := by
+      dsimp only [r]
+      rw [show 1 - a / b = (b - a) / b by field_simp]
+      exact div_le_div_of_nonneg_left (sub_nonneg.mpr hab) hlo (ha.trans hab)
+    have hfactor : 1 - r ^ n ≤ (n : ℝ) * ((b - a) / lo) := by
+      have heq : 1 - r ^ n = (∑ i ∈ Finset.range n, r ^ i) * (1 - r) := by
+        linear_combination geom_sum_mul r n
+      rw [heq]
+      exact mul_le_mul hsum hdiff (sub_nonneg.mpr hr1) (Nat.cast_nonneg _)
     calc
-      _ ≤ ((b / a) ^ n - 1) * f b := by linarith only [hU]
-      _ ≤ ((n : ℝ) * (hi / lo) ^ n * ((b - a) / lo)) * f lo :=
-        mul_le_mul hfactor hbase hB (by positivity)
+      _ ≤ (1 - r ^ n) * f a := by linarith only [hscale]
+      _ ≤ ((n : ℝ) * ((b - a) / lo)) * f lo :=
+        mul_le_mul hfactor (hf hlo ha).2.1 hA (by positivity)
       _ = _ := by ring
   intro a b ha hb
   rcases le_total a b with hab | hba
-  · rw [abs_of_nonneg (sub_nonneg.mpr (hf (hlo.trans_le ha.1) hab).2.1),
+  · rw [abs_of_nonneg (sub_nonneg.mpr (hf (hlo.trans_le ha) hab).2.1),
       abs_of_nonpos (sub_nonpos.mpr hab), neg_sub]
-    exact hordered ha hb hab
+    exact hordered ha hab
   · rw [abs_sub_comm (f a) (f b), abs_sub_comm a b,
-      abs_of_nonneg (sub_nonneg.mpr (hf (hlo.trans_le hb.1) hba).2.1),
+      abs_of_nonneg (sub_nonneg.mpr (hf (hlo.trans_le hb) hba).2.1),
       abs_of_nonpos (sub_nonpos.mpr hba), neg_sub]
-    exact hordered hb ha hba
+    exact hordered hb hba
 
-/-- The remainder has a uniform depth modulus on each closed positive interval. -/
-theorem depthRemainder_depth_lipschitz (m j : ℕ) {lo hi s : ℝ}
-    (hlo : 0 < lo) (hs : 0 ≤ s) {a b : ℝ} (ha : a ∈ Icc lo hi) (hb : b ∈ Icc lo hi) :
+/-- The remainder has a uniform depth modulus on every ray bounded away from zero. -/
+theorem depthRemainder_depth_lipschitz (m j : ℕ) {lo s : ℝ}
+    (hlo : 0 < lo) (hs : 0 ≤ s) {a b : ℝ} (ha : lo ≤ a) (hb : lo ≤ b) :
     let R (x : ℝ) := depthRemainder m j x s
-    |R a - R b| ≤ (((m + j : ℕ) : ℝ) * (hi / lo) ^ (m + j) * R lo / lo) * |a - b| := by
+    |R a - R b| ≤ (((m + j : ℕ) : ℝ) * R lo / lo) * |a - b| := by
   exact relative_bound_to_lipschitz (fun x => depthRemainder m j x s) (m + j) hlo
     (fun h₁ h₂ => depthRemainder_compare h₁ h₂ hs m j) ha hb
 
-/-- The half-line remainder mass has a uniform depth modulus on each closed positive interval. -/
-theorem depthRemainderMass_depth_lipschitz (m j : ℕ) {lo hi : ℝ}
-    (hlo : 0 < lo) {a b : ℝ} (ha : a ∈ Icc lo hi) (hb : b ∈ Icc lo hi) :
+/-- The half-line remainder mass has a uniform depth modulus on every ray bounded away from zero. -/
+theorem depthRemainderMass_depth_lipschitz (m j : ℕ) {lo : ℝ}
+    (hlo : 0 < lo) {a b : ℝ} (ha : lo ≤ a) (hb : lo ≤ b) :
     let J := depthRemainderMass m (j + 1)
-    |J a - J b| ≤ (((m + j + 1 : ℕ) : ℝ) * (hi / lo) ^ (m + j + 1) * J lo / lo) * |a - b| := by
+    |J a - J b| ≤ (((m + j + 1 : ℕ) : ℝ) * J lo / lo) * |a - b| := by
   exact relative_bound_to_lipschitz (depthRemainderMass m (j + 1)) (m + j + 1) hlo
     (fun h₁ h₂ => depthRemainderMass_compare h₁ h₂ m j) ha hb
 

@@ -7,7 +7,7 @@
    digest: Compare the actual two-gap balance with its moving-depth quadratic truncation. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanDepthRemainderComparison
-import D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapCubicMass
+import D5.S3.Analytic.ShiftedXiPoisson.NymanCubicGapDefect
 import D5.S3.Analytic.ShiftedXiPoisson.NymanTruncatedBalanceDisplacement
 import D5.S3.Analytic.ShiftedXiPoisson.NymanVaryingEndpointThresholdCorrection
 
@@ -28,7 +28,8 @@ open NymanMovingDepthResolventCorrection
 open NymanTruncatedBalanceDisplacement (gapNormalizer truncatedIntegral truncatedIntegral_eq)
 open NymanThreeEndpointThresholdScale (scaledIntegral)
 open NymanMultipleGapCompensation (nodeFactor)
-open NymanQuantitativeGapError (gapDefectMass)
+open NymanQuantitativeGapError
+  (gapDefectMass gapDefect cauchyTail cauchyTail_integrable cauchyTail_mass)
 open NymanCubicGapDefect (cubicGapMass cubic_quartic_bound)
 
 private theorem first_remainder_at_zero (m : ℕ) (a : ℝ) :
@@ -134,7 +135,50 @@ open NymanThreeEndpointThresholdScale (clusterDepth derivative scaledPole scaled
 open NymanVaryingEndpointThresholdCorrection (root_tendsto_zero)
 open NymanDepthRemainderComparison
   (depthRemainder_depth_lipschitz depthRemainderMass_compare)
-open NymanTwoGapCubicMass (two_le_cubicGapMass_pair)
+private theorem two_gap_residual_eq {p q u : ℝ} (hp : 0 ≤ p) (hpq : p < q)
+    (hu : 0 < u) :
+    (∑ i : Fin 2, ((![p, q] : Fin 2 → ℝ) i) ^ 2) -
+      gapDefect (![p, q] : Fin 2 → ℝ) u * u ^ 2 =
+      (q ^ 4 * cauchyTail q u - p ^ 4 * cauchyTail p u) / (q ^ 2 - p ^ 2) := by
+  have hq : 0 < q := hp.trans_lt hpq
+  have hpden : 0 < u ^ 2 + p ^ 2 := by positivity
+  have hqden : 0 < u ^ 2 + q ^ 2 := by positivity
+  have hden : 0 < q ^ 2 - p ^ 2 := by
+    rw [show q ^ 2 - p ^ 2 = (q - p) * (q + p) by ring]
+    exact mul_pos (sub_pos.mpr hpq) (add_pos_of_pos_of_nonneg hq hp)
+  simp only [Fin.sum_univ_two, Fin.prod_univ_two, gapDefect, nodeFactor, cauchyTail,
+    Matrix.cons_val_zero, Matrix.cons_val_one]
+  field_simp [hpden.ne', hqden.ne', hden.ne']
+  <;> ring
+
+/-- For distinct ordered nonnegative gaps, the cubic mass is a divided difference. -/
+private theorem cubicGapMass_pair {p q : ℝ} (hp : 0 ≤ p) (hpq : p < q) :
+    cubicGapMass (![p, q] : Fin 2 → ℝ) = 2 * (q ^ 5 - p ^ 5) / (q ^ 2 - p ^ 2) := by
+  unfold cubicGapMass
+  change (4 / Real.pi) * (∫ u in Ioi (0 : ℝ),
+      (∑ i : Fin 2, ((![p, q] : Fin 2 → ℝ) i) ^ 2) -
+        gapDefect (![p, q] : Fin 2 → ℝ) u * u ^ 2) = _
+  have hpint : IntegrableOn (fun u => p ^ 4 * cauchyTail p u) (Ioi 0) :=
+    ((cauchyTail_integrable p).const_mul (p ^ 4)).integrableOn
+  have hqint : IntegrableOn (fun u => q ^ 4 * cauchyTail q u) (Ioi 0) :=
+    ((cauchyTail_integrable q).const_mul (q ^ 4)).integrableOn
+  rw [setIntegral_congr_fun measurableSet_Ioi (fun u hu => two_gap_residual_eq hp hpq hu),
+    integral_div, integral_sub hqint hpint, integral_const_mul, integral_const_mul,
+    cauchyTail_mass, cauchyTail_mass, abs_of_nonneg hp, abs_of_nonneg (hp.trans hpq.le)]
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  field_simp [hpi]
+  <;> ring
+
+/-- The two-gap cubic term dominates twice the cube of the larger gap. -/
+private theorem two_le_cubicGapMass_pair {p q : ℝ} (hp : 0 ≤ p) (hpq : p < q) :
+    2 * q ^ 3 ≤ cubicGapMass (![p, q] : Fin 2 → ℝ) := by
+  rw [cubicGapMass_pair hp hpq]
+  have hq : 0 < q := hp.trans_lt hpq
+  have hden : 0 < q ^ 2 - p ^ 2 := sub_pos.mpr (pow_lt_pow_left₀ hpq hp (by decide))
+  apply (le_div_iff₀ hden).mpr
+  have h : 0 ≤ (q ^ 3 - p ^ 3) * p ^ 2 :=
+    mul_nonneg (sub_nonneg.mpr (pow_le_pow_left₀ hp hpq.le 3)) (sq_nonneg p)
+  nlinarith only [h]
 
 private theorem cubically_normalized_quartic {p q : ℝ} (hp : 0 ≤ p) (hpq : p < q) :
     (p ^ 2 + q ^ 2) ^ 2 / cubicGapMass (![p, q] : Fin 2 → ℝ) ≤ 2 * q := by
@@ -179,7 +223,7 @@ theorem cubic_gap_balance_limit (k : ℕ) (hk : Odd k) (p q z : ℝ → ℝ)
       (fun _ ht => Ioo_subset_Icc_self ht)
   have hC : Tendsto (fun t => C (a t)) (𝓝[>] 0) (𝓝 (C 1)) := by
     apply tendsto_iff_dist_tendsto_zero.mpr
-    let L := (((k + 1 + 3 : ℕ) : ℝ) * ((3 / 2 : ℝ) / (1 / 2)) ^ (k + 1 + 3) *
+    let L := (((k + 1 + 3 : ℕ) : ℝ) *
       C (1 / 2) / (1 / 2))
     have ht := (tendsto_iff_dist_tendsto_zero.mp ha).const_mul L
     rw [mul_zero] at ht
@@ -187,7 +231,7 @@ theorem cubic_gap_balance_limit (k : ℕ) (hk : Odd k) (p q z : ℝ → ℝ)
     filter_upwards [hband] with t ht'
     simpa only [Real.dist_eq, C, L] using
       (depthRemainder_depth_lipschitz (k + 1) 3 (by norm_num : (0 : ℝ) < 1 / 2)
-        (le_rfl : (0 : ℝ) ≤ 0) ht' (show (1 : ℝ) ∈ Icc (1 / 2) (3 / 2) by norm_num))
+        (le_rfl : (0 : ℝ) ≤ 0) ht'.1 (by norm_num : (1 / 2 : ℝ) ≤ 1))
   have hE : Tendsto (fun t => E t / K t) (𝓝[>] 0) (𝓝 0) := by
     have ht := hq.const_mul (bound * 2)
     rw [mul_zero] at ht
@@ -259,20 +303,19 @@ private theorem uniform_gap_correction (m : ℕ) :
         |gapCorrection m p q a| ≤ A ∧
         |gapCorrection m p q a - gapCorrection m p q b| ≤ B * |a - b| := by
   let lo : ℝ := 1 / 2
-  let hi : ℝ := 3 / 2
   let J₂ := depthRemainderMass m 2
   let J₃ := depthRemainderMass m 3
   let C₂ (a : ℝ) := depthRemainder m 2 a 0
-  let w₂ := ((m + 2 : ℕ) : ℝ) * (hi / lo) ^ (m + 2) / lo
-  let w₃ := ((m + 3 : ℕ) : ℝ) * (hi / lo) ^ (m + 3) / lo
+  let w₂ := ((m + 2 : ℕ) : ℝ) / lo
+  let w₃ := ((m + 3 : ℕ) : ℝ) / lo
   let A := J₂ lo + 4 * C₂ lo + 2 * J₃ lo
   let B := w₂ * J₂ lo + 4 * (w₂ * C₂ lo) + 2 * (w₃ * J₃ lo)
   have hlo : 0 < lo := by norm_num [lo]
   have hJ₂₀ : 0 ≤ J₂ lo := (depthRemainderMass_compare hlo le_rfl m 1).1
   have hJ₃₀ : 0 ≤ J₃ lo := (depthRemainderMass_compare hlo le_rfl m 2).1
   have hC₂₀ : 0 ≤ C₂ lo := (depthRemainder_compare hlo le_rfl le_rfl m 2).1
-  have hw₂ : 0 ≤ w₂ := by dsimp [w₂, hi, lo]; positivity
-  have hw₃ : 0 ≤ w₃ := by dsimp [w₃, hi, lo]; positivity
+  have hw₂ : 0 ≤ w₂ := by dsimp [w₂, lo]; positivity
+  have hw₃ : 0 ≤ w₃ := by dsimp [w₃, lo]; positivity
   refine ⟨A, B, by dsimp [A]; positivity, by dsimp [B]; positivity, ?_⟩
   intro p q hp hq a b ha hb
   let M := gapDefectMass (![p, q] : Fin 2 → ℝ)
@@ -308,19 +351,19 @@ private theorem uniform_gap_correction (m : ℕ) :
     exact add_le_add (add_le_add hJ₂.2 (mul_le_mul (by linarith : 2 * M ≤ 4)
       hC₂.2 hC₂.1 (by norm_num))) (mul_le_mul hS hJ₃.2 hJ₃.1 (by norm_num))
   · have hJ₂lip : |J₂ a - J₂ b| ≤ (w₂ * J₂ lo) * |a - b| := by
-      have h := depthRemainderMass_depth_lipschitz m 1 hlo ha hb
+      have h := depthRemainderMass_depth_lipschitz m 1 hlo ha.1 hb.1
       dsimp only at h
       convert h using 1
       dsimp [w₂, J₂]
       ring
     have hJ₃lip : |J₃ a - J₃ b| ≤ (w₃ * J₃ lo) * |a - b| := by
-      have h := depthRemainderMass_depth_lipschitz m 2 hlo ha hb
+      have h := depthRemainderMass_depth_lipschitz m 2 hlo ha.1 hb.1
       dsimp only at h
       convert h using 1
       dsimp [w₃, J₃]
       ring
     have hC₂lip : |C₂ a - C₂ b| ≤ (w₂ * C₂ lo) * |a - b| := by
-      have h := depthRemainder_depth_lipschitz m 2 hlo (le_rfl : (0 : ℝ) ≤ 0) ha hb
+      have h := depthRemainder_depth_lipschitz m 2 hlo (le_rfl : (0 : ℝ) ≤ 0) ha.1 hb.1
       dsimp only at h
       convert h using 1
       dsimp [w₂, C₂]
@@ -519,8 +562,9 @@ theorem eventually_unique_quadratic_gap_root (k : ℕ) (p q : ℝ → ℝ)
     (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
     (hpq : ∀ᶠ t in 𝓝[>] (0 : ℝ), 0 < p t ∧ p t < q t) :
     let c := limitScale k
-    ∀ᶠ t in 𝓝[>] (0 : ℝ), ∃! y, y ∈ Icc (c / 2) (3 * c / 2) ∧
-      quadraticGapBalance k (p t) (q t) (gapScale k (p t) (q t)) y = 0 := by
+    let f t := quadraticGapBalance k (p t) (q t) (gapScale k (p t) (q t))
+    ∀ᶠ t in 𝓝[>] (0 : ℝ), ∃ y ∈ Ioo (c / 2) (3 * c / 2), f t y = 0 ∧
+      ∀ z ∈ Icc (c / 2) (3 * c / 2), f t z = 0 → z = y := by
   let c := limitScale k
   let lo := c / 2
   let hi := 3 * c / 2
@@ -541,7 +585,17 @@ theorem eventually_unique_quadratic_gap_root (k : ℕ) (p q : ℝ → ℝ)
     (hlim hi ⟨hband, le_rfl⟩).eventually (Ioi_mem_nhds hright)] with t ht hl hr
   obtain ⟨y, hy, hy0⟩ := intermediate_value_Icc hband ht.1
     (show (0 : ℝ) ∈ Icc (f t lo) (f t hi) from ⟨hl.le, hr.le⟩)
-  exact ⟨y, ⟨hy, hy0⟩, fun z hz => ht.2.injOn hz.1 hy (hz.2.trans hy0.symm)⟩
+  have hylo : lo < y := by
+    refine lt_of_le_of_ne hy.1 ?_
+    intro he
+    have : f t lo = 0 := he ▸ hy0
+    exact hl.ne this
+  have hyhi : y < hi := by
+    refine lt_of_le_of_ne hy.2 ?_
+    intro he
+    have : f t hi = 0 := he ▸ hy0
+    exact hr.ne' this
+  exact ⟨y, ⟨hylo, hyhi⟩, hy0, fun z hz hz0 => ht.2.injOn hz hy (hz0.trans hy0.symm)⟩
 
 open NymanTruncatedBalanceDisplacement
   (gapScale_pow balanceSlope slope_continuousAt slope_at_origin tendsto_of_nonneg_power)

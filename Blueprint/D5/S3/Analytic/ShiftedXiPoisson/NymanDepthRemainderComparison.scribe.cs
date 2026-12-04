@@ -36,11 +36,11 @@ internal sealed class NymanDepthRemainderComparisonDocument : IScribeDocumentDef
                 DescribeId.Create("remainder-depth-modulus"),
                 DeclarationHandle.Create(
                     "D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison.depthRemainder_depth_lipschitz"),
-                H("A uniform modulus on a positive depth interval"),
+                H("A uniform modulus on a ray bounded away from zero"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For fixed spectral input s ≥ 0 and depths in [lo, hi] with lo > 0, the relative estimate bounds the difference by a constant times the depth difference."
+                    "For fixed spectral input s ≥ 0 and depths at least lo > 0, the relative estimate bounds the difference by a constant times the depth difference."
                     + " " + "Factoring the difference of powers gives the explicit constant in terms of the lower endpoint remainder."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -53,7 +53,7 @@ internal sealed class NymanDepthRemainderComparisonDocument : IScribeDocumentDef
                 Blocks(Paragraph(Text(
                     "The same difference-of-powers argument applies to the integrated remainder."
                     + " " + "This modulus controls the change in the retained integral terms when the root comparison changes the depth."
-                    + " " + "The bound is local to an interval with a positive lower endpoint."))),
+                    + " " + "The constant applies to the entire ray above the positive lower endpoint."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(

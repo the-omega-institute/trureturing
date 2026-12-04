@@ -130,7 +130,7 @@ private theorem mass_at_zero_order (m : ℕ) :
   change (1 + u ^ 2)⁻¹ ^ 2 * (1 + u ^ 2)⁻¹ ^ m = (1 + u ^ 2)⁻¹ ^ (m + 1 + 1)
   rw [← pow_add, Nat.add_comm 2 m]
 
-theorem mass_dependence : ObservationalDependence massSignature mass := by
+private theorem mass_dependence : ObservationalDependence massSignature mass := by
   intro r
   cases r
   refine ⟨(), 0, 1, fun h => ?_⟩
