@@ -5,7 +5,7 @@
    anchors: []
    utility: none
    digest: For nonnegative samples with three distinct positively weighted nontrivial zeta zeros, every anchored model of equal mass and equal first two Cayley phase moments has a positive projected third-moment gap. -/
-import D5.S3.Midline.Cayley.CayleyUnitarityDefect
+import D5.S3.Midline.Cayley.CayleyCriticalLineZetaCriterion
 import D5.S3.Weil.Mertens.Cryptids.VonMangoldtCount.Foundation
 import Mathlib.Tactic
 
@@ -196,13 +196,9 @@ private theorem phase_geometry (ρ : ℂ) (critical : ρ.re=1/2) :
     cayleyCoefficient ρ*conj (cayleyCoefficient ρ)=1 ∧ cayleyCoefficient ρ≠1 := by
   have nz : ρ≠0 := by intro h;rw [h] at critical;norm_num at critical
   constructor
-  · rw [Complex.mul_conj,cayleyCoefficient,Complex.normSq_div]
-    have norm : normSq (ρ-1)=normSq ρ := by
-      simp only [Complex.normSq_apply,Complex.sub_re,Complex.one_re,Complex.sub_im,
-        Complex.one_im,sub_zero,critical]
-      ring
-    rw [norm,div_self (ne_of_gt (Complex.normSq_pos.mpr nz))]
-    simp
+  · have unit := (D5.S3.Midline.Cayley.CayleyCriticalLineZetaCriterion.cayley_critical_line_zeta_criterion.1 ρ).2 critical
+    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, unit]
+    norm_num
   · intro h
     apply_fun (fun a => a*ρ) at h
     simp [cayleyCoefficient,nz] at h
