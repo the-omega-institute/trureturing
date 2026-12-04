@@ -140,7 +140,7 @@ private theorem no_even_chord (d r : ℝ) (dlo : 0 ≤ d) (dhi : d ≤ 3/22) (sm
   · have hj' : 1 ≤ (j:ℝ) := by exact_mod_cast (show 1 ≤ j by omega)
     rcases choices with h|h <;> subst_vars <;> norm_num at a b ⊢ <;> linarith
 
-private theorem middle_gap (d r : ℝ) (lo : 3/22 ≤ d) (hi : d ≤ 1/5) (small : r ≤ 1/56)
+private theorem middle_gap (d r : ℝ) (lo : 3/22 ≤ d) (small : r < (1-4*d)/10)
     (h : ℕ) (choices : h=2 ∨ h=4) : 2*(h+1:ℝ)*r < ‖(h:ℤ) • (d : Phase)‖ := by
   rw [← AddCircle.coe_zsmul,zsmul_eq_mul,UnitAddCircle.norm_eq]
   let j := round (((h:ℤ):ℝ)*d)
@@ -257,25 +257,34 @@ private theorem reaches (d r : ℝ) (lo : 0≤d) (hi : d≤3/22) (enough : d/3�
     rw [eq,negCircle]
     exact enough
 
-/-- The resonance threshold and the exclusion of a thirty-sixth hit on the adjacent folded arc. -/
+/-- On the first arc the third-step fit reaches the necessary radius. At any phase,
+strict separation of the two even chords excludes a thirty-sixth hit. -/
 def thresholdLaw (read : Preparation → ℕ) (p : Preparation) : Prop :=
-  (p.x≤3/22 → (36≤read p → p.x/3≤p.radius) ∧
-    (p.x/3≤p.radius → 36≤read (thirdFit p.x p.radius))) ∧
-    (3/22≤p.x → p.radius≤1/56 → read p≤35)
+  (0 ≤ p.x → p.x ≤ 3/22 → (36 ≤ read p → p.x/3 ≤ p.radius) ∧
+    (p.x/3 ≤ p.radius → 36 ≤ read (thirdFit p.x p.radius))) ∧
+  (3/22 ≤ p.x → p.radius < (1-4*p.x)/10 → read p ≤ 35) ∧
+  (6*p.radius < ‖(2 : ℤ) • (p.x : Phase)‖ →
+    10*p.radius < ‖(4 : ℤ) • (p.x : Phase)‖ → read p ≤ 35)
 
-/-- Up to 3/22 of a turn the fixed third-step fit attains the necessary radius x/3.
-On the following folded arc through one fifth no fit scores 36 when the radius is at most 1/56. -/
-theorem half_turn_noise_threshold (p : Preparation) (lo : 0≤p.x) (hi : p.x≤1/5)
-    (nonneg : 0≤p.radius) : thresholdLaw observed p := by
-  constructor
-  · intro short
-    constructor
-    · intro yes
-      by_contra! below
-      have cap := antichain_bound p (no_even_chord p.x p.radius (by linarith only [nonneg,below]) short below)
-      omega
-    · exact reaches p.x p.radius lo short
+/-- Through 3/22 the least admissible radius is x/3. Beyond 3/22 the upper bound
+of 35 holds below (1−4x)/10, and the two circle-chord inequalities apply at any phase. -/
+theorem half_turn_noise_threshold (p : Preparation) : thresholdLaw observed p := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro lo short
+    refine ⟨?_, reaches p.x p.radius lo short⟩
+    intro yes
+    by_contra! below
+    have cap := antichain_bound p (no_even_chord p.x p.radius lo short below)
+    omega
   · intro start narrow
-    exact antichain_bound p (middle_gap p.x p.radius start hi narrow)
+    exact antichain_bound p (middle_gap p.x p.radius start narrow)
+  · intro two four
+    apply antichain_bound
+    intro h choices
+    rcases choices with rfl | rfl
+    · norm_num at two ⊢
+      exact two
+    · norm_num at four ⊢
+      exact four
 
 end D5.S3.Observer.Conditioning.HalfTurnParityAntichains

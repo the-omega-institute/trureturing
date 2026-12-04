@@ -21,9 +21,10 @@ private theorem depends : ObservationalDependence cubeSignature measured := by
   intro _
   let a := thirdFit 0 0
   let b := thirdFit (1/16) 0
-  have aEnough := (half_turn_noise_threshold a (by norm_num [a,thirdFit])
-    (by norm_num [a,thirdFit]) (by exact le_rfl)).1 (by norm_num [a,thirdFit]) |>.2 (by norm_num [a,thirdFit])
-  have bNeeds := (half_turn_noise_threshold b (by norm_num [b,thirdFit]) (by norm_num [b,thirdFit]) (by exact le_rfl)).1 (by norm_num [b,thirdFit]) |>.1
+  have aEnough := ((half_turn_noise_threshold a).1 (by norm_num [a,thirdFit])
+    (by norm_num [a,thirdFit])).2 (by norm_num [a,thirdFit])
+  have bNeeds := ((half_turn_noise_threshold b).1 (by norm_num [b,thirdFit])
+    (by norm_num [b,thirdFit])).1
   refine ⟨(), a, b, ?_⟩
   change observed a ≠ observed b
   intro eq
@@ -33,13 +34,12 @@ private theorem depends : ObservationalDependence cubeSignature measured := by
 
 abbrev cubeArena : Arena where
   signature := cubeSignature
-  Law observer := ∀ (p : Preparation), 0 ≤ p.x → p.x ≤ 1/5 → 0 ≤ p.radius →
-    thresholdLaw (observer.readout () ()) p
+  Law observer := ∀ p, thresholdLaw (observer.readout () ()) p
 
 private theorem erased_fails : ¬cubeArena.Law erased := by
   intro law
   let b := thirdFit (1/16) 0
-  have wrong := (law b (by norm_num [b,thirdFit]) (by norm_num [b,thirdFit]) (by exact le_rfl)).1 (by norm_num [b,thirdFit]) |>.1 (by decide)
+  have wrong := ((law b).1 (by norm_num [b,thirdFit]) (by norm_num [b,thirdFit])).1 (by decide)
   norm_num [b,thirdFit] at wrong
 
 def registrationEvidence : Registration cubeArena (type_of% (@half_turn_noise_threshold)) where
@@ -74,7 +74,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body","body","body","body","fn","arg"]
+      path := #["body","fn","arg"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
