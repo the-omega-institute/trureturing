@@ -34,7 +34,7 @@ function requirePublisher(env) {
 
 const requests = {githubApi: 0, cacheRpc: 0, blobDownload: 0, blobUpload: 0};
 
-async function checkedFetch(url, options) {
+async function checkedFetch(url, options, onHttpError) {
   const host = new URL(url);
   if (host.hostname === 'api.github.com') requests.githubApi++;
   else if (host.pathname.startsWith('/twirp/')) requests.cacheRpc++;
@@ -42,6 +42,7 @@ async function checkedFetch(url, options) {
   else requests.blobDownload++;
   const response = await fetch(url, {...options, signal: AbortSignal.timeout(45000)});
   if (response.ok) return response;
+  onHttpError?.(response);
   const error = Error('cache request returned HTTP ' + response.status);
   error.status = response.status;
   error.retryAfter = response.headers.get('retry-after');
@@ -109,16 +110,20 @@ async function mapEntries(items, fn, concurrency = 4) {
   }));
 }
 
-async function inventoryPage(requestPrefix, page) {
-  const url = new URL('https://api.github.com/repos/' + repo + '/actions/caches');
-  url.search = new URLSearchParams({ref: 'refs/heads/dev', key: requestPrefix, per_page: '100',
-    sort: 'created_at', direction: 'desc', page: String(page)});
-  const response = await checkedFetch(url, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
-    Accept: 'application/vnd.github+json'}});
-  return response.json();
+function logInventoryFailure({status, headers}) {
+  const evidence = {};
+  for (const name of ['retry-after', 'x-ratelimit-remaining', 'x-ratelimit-reset', 'x-ratelimit-limit', 'x-ratelimit-used']) {
+    const value = headers.get(name);
+    if (/^\d{1,12}$/.test(value)) evidence[name] = Number(value);
+  }
+  const requestId = headers.get('x-github-request-id');
+  if (/^[0-9a-f:]{1,80}$/i.test(requestId)) evidence['x-github-request-id'] = requestId;
+  const rateLimited = status === 429 || evidence['x-ratelimit-remaining'] === 0 || evidence['retry-after'] !== undefined;
+  const classification = rateLimited ? 'rate-limit' : 'unclassified';
+  console.log('Protected report cache inventory response ' + JSON.stringify({status, classification, ...evidence}));
 }
 
-async function inventory(requestPrefix, {prefix, version}, visit, firstPage) {
+async function inventory(readPage, requestPrefix, {prefix, version}, visit, firstPage) {
   // The service's total only bounds prefetch. A short page ends the traversal.
   // Keep per-key searches serial because inputs are already queried concurrently.
   const width = requestPrefix === prefix ? 4 : 1;
@@ -126,7 +131,7 @@ async function inventory(requestPrefix, {prefix, version}, visit, firstPage) {
   for (;;) {
     const count = Math.max(1, Math.min(width, last - next + 1));
     const pages = await Promise.allSettled(Array.from({length: count}, (_, i) =>
-      next + i === 1 && firstPage ? firstPage : inventoryPage(requestPrefix, next + i)));
+      next + i === 1 && firstPage ? firstPage : readPage(requestPrefix, next + i)));
     // Descending creation order decides which protected key wins per input.
     for (const page of pages) {
       if (page.status === 'rejected') throw page.reason;
@@ -202,6 +207,20 @@ export async function get(request, directory, operation = 'get', family = facetC
   };
   let unavailable = 0, downloaded = 0;
   const progress = publisherCacheProgress('download', () => ({requested: wanted.size, downloaded, unavailable}));
+  let loggedInventoryFailure = false;
+  function observeInventoryError(response) {
+    if (loggedInventoryFailure || (response.status !== 403 && response.status !== 429)) return;
+    loggedInventoryFailure = true;
+    logInventoryFailure(response);
+  }
+  async function inventoryPage(requestPrefix, page) {
+    const url = new URL('https://api.github.com/repos/' + repo + '/actions/caches');
+    url.search = new URLSearchParams({ref: 'refs/heads/dev', key: requestPrefix, per_page: '100',
+      sort: 'created_at', direction: 'desc', page: String(page)});
+    const response = await checkedFetch(url, {headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN,
+      Accept: 'application/vnd.github+json'}}, observeInventoryError);
+    return response.json();
+  }
   function inventoryUnavailable(error) {
     if (unavailable++ === 0) {
       const reason = error.status ? 'HTTP ' + error.status : error.name;
@@ -212,7 +231,7 @@ export async function get(request, directory, operation = 'get', family = facetC
     if (family === catalogCache) {
       if (ids.length !== 1 || (catalogSource && !/^[0-9a-f]{40}$/.test(catalogSource))) throw Error('Invalid Report catalog lookup');
       const found = [];
-      await inventory(prefix + ids[0] + '-', family, row => {
+      await inventory(inventoryPage, prefix + ids[0] + '-', family, row => {
         if (reportInputId(row, address) !== ids[0] || (catalogSource && !row.key.endsWith('-' + catalogSource))) return false;
         found.push([ids[0], row.key]);
         return true;
@@ -233,7 +252,7 @@ export async function get(request, directory, operation = 'get', family = facetC
     const searches = batchedInventory ? [prefix] : [...candidates.keys()].map(id => prefix + id + '-');
     await mapEntries(searches, async query => {
       try {
-        await inventory(query, family, row => {
+        await inventory(inventoryPage, query, family, row => {
           const id = reportInputId(row, address);
           if (!wanted.has(id)) return;
           if (!trusted.has(id) || candidates.get(id)?.key === row.key) trusted.set(id, row.key);
@@ -270,7 +289,7 @@ export async function get(request, directory, operation = 'get', family = facetC
     if (quotaExhausted) return;
     let key;
     try {
-      await inventory(prefix + id + '-', family, row => {
+      await inventory(inventoryPage, prefix + id + '-', family, row => {
         if (reportInputId(row, address) !== id) return false;
         key = row.key;
         return true;
