@@ -441,3 +441,27 @@ Every degree-four base in the support-minimal normal form has single-column exte
 
 Among the degree-four bases choose one with the fewest serving labels. It has at most five serving labels, or it has six or seven with distributions (2,2,2) or (3,2,2) and only nonempty proper service sets. A common-label pivot restricts supported opposite-edge cofaces through the six-label rank inequality. For an unsupported common opposite edge, deletion and the seven-label rank inequality prohibit any cross label serving two original apices from serving at the pivot. The resulting count proves the stated reduction even with inactive apex pairs. The remaining distributions and lower supported incidence are open.
 [Proof of the unconditional extension and common-pivot reduction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7397127036)
+
+## A nonzero mandatory cross edge at every inactive degree-four pair
+
+For a degree-four inactive apex pair, select the two compulsory exterior triples and the eleven-label induced core they form with the base and the two apices. If every existing within-triple edge has zero period, alternating cup cochains are supported only on opposite-column triangles. Global single-column coverage and the final ambient-simplex minimization force all but at most one such triangle to be ambient-maximal, using unused free-face collapses. Their indicators are exact by the torus-ring pairing. Degree-two restriction to the core then has rank at most one, contradicting the complementary three-label rank inequality. Thus at least one actual nonzero within-triple edge is necessary, with the forced spare detour. At most one missing or nonzero pair occurs within either selected triple.
+[Complete proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7397740979)
+
+## Supported opposite-edge counts in the remaining degree-four distributions
+
+Four- or five-serving bases have a complete nonzero apex graph, since an inactive apex pair would require six distinct serving labels. At minimum serving count five, the bad-opposite-edge branch is impossible, and the distribution must be (2,2,1) with four proper paired service sets and actual nonzero opposite edges. The four-serving bad-edge branch forces at least two specified detour tetrahedra into support.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7397956897)
+
+At a proper six-serving (2,2,2) base with one unrestricted unused exterior label, at least three opposite-base edges belong to the detecting support. Weighted seven-label rank tests exclude zero or one. Exact directed-incidence enumerations and the actual spare-spoke coupling exclude both two-edge distributions. At a proper seven-serving (3,2,2) base, all seven opposite-base edges are supported. The corrected size-three-column link estimates and reciprocal counts prove this by the weighted rank test and signed boundary equations. Inactive apex pairs are allowed in both statements.
+[Six-serving proof and exact certificate](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7397957025) · [Seven-serving proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398057864)
+
+With exactly three singleton serving labels, all three opposite-base edges are supported. Signed exterior-link constraints exclude the one-unsupported case, completing the earlier two-unsupported rank obstruction. The all-supported coface patterns remain open.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398164752)
+
+## Additional degree-four restrictions on the spare and the proper five-serving case
+
+If both mandatory triples at an inactive pair have a bad cross pair, the spare serves no column. The signed four-facet surgery also excludes supported spare service at either matched apex in the remaining configurations. In particular the seven-serving inactive-pair case cannot have bad pairs in both triples. The complementary core may still contain nonzero cup-support triangles involving the bad edge and the opposite matched apex or the other mandatory triple.
+[Proof and corrected independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398518114)
+
+In the normalized proper (2,2,1) case with minimum serving count five, all five opposite-base edges belong to the detecting support at both the original and the common-label pivot bases. The four base/pivot labels are universal in the support graph. Exact signed detour links and seven-label restrictions give further incidence conditions with two arbitrary unused exterior labels.
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398518068)
