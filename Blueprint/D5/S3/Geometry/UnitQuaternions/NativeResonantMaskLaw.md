@@ -6,7 +6,7 @@ When do the four native readings agree, and what information do the eight masks 
 
 Compare the two specified wrong i and j half-turns in the global bit frame of the four-event calibration. Each chart may fit its own duration measure. The four readings are the integrated weights of the three one-bit events and the integrated XOR event weight for the first two reported bits. The rates a,b,c are positive and the first chart has nonzero Bochner mean. At a collision the parity coordinate yields equal nonzero means and therefore integrability of both first powers. Each fixed single has a nonzero value and equals the competing quadratic single. Subtracting that integrable quadratic reading from its linear part yields an integrable square in the competing chart. Conversely, the moment equations and the nonzero mean force both second moments to be nonzero, hence both squares to be integrable.
 
-**Theorem 1.1 (A coincidence leaves exactly a third-moment difference in the full native masks).**
+**Theorem 1.1 (The full native masks retain the mass offset and the signed cubic gap).**
 
 $$resonantLaw(e, observation(e))$$
 

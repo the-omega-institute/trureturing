@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Four native projections identify both rate resonances, where full-mask variation measures exactly the third-moment difference. -/
+   digest: Four native readings identify the two rate resonances. At a collision, the eight mask gaps retain the total-mass difference and the signed cubic-moment difference. -/
 import D5.S3.Geometry.UnitQuaternions.WrongTurnParitySeparation
 import Mathlib.Tactic
 
