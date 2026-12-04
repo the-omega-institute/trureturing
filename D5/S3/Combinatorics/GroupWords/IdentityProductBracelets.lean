@@ -4,8 +4,9 @@
    mirror-E: none(waiver:audit-open-39511)
    anchors: []
    utility: none
-   digest: The number of dihedral orbits of identity-product words is the sum of the rotation and reflection fixed-point counts divided by the dihedral group order. -/
+   digest: The dihedral group order times the identity-product orbit count equals a totient divisor sum plus the reflection contribution. -/
 
+import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.GroupTheory.GroupAction.FixedPoints
 import Mathlib.Algebra.BigOperators.Group.List.Basic
@@ -641,11 +642,59 @@ private theorem card_orbits_mul {n : ℕ} [NeZero n] [Finite G] :
   simp only [zmodIndices, Equiv.coe_fn_mk, card_rotation,
     ZMod.val_natCast_of_lt (Fin.isLt _), rotationContribution]
 
-/-- The identity-product bracelet count for every positive length. -/
-theorem card_orbits {n : ℕ} [NeZero n] [Finite G] :
-    Nat.card (Quotient (MulAction.orbitRel (DihedralGroup n) (Word G n))) =
-      (rotationContribution G n + reflectionContribution G n) / (2 * n) := by
-  rw [← card_orbits_mul, Nat.mul_div_cancel _
-    (Nat.mul_pos (by decide) (Nat.pos_of_ne_zero (NeZero.ne n)))]
+section DivisorNumerator
+
+variable {n : ℕ} [NeZero n]
+
+private theorem rotationRegroup (f : ℕ → ℕ) :
+    (∑ t : ZMod n, f (addOrderOf t)) = ∑ d ∈ n.divisors, d.totient * f d := by
+  classical
+  have hm : ∀ x ∈ (Finset.univ : Finset (ZMod n)), addOrderOf x ∈ n.divisors := by
+    intro x _
+    exact Nat.mem_divisors.mpr
+      ⟨by simpa only [ZMod.card] using (addOrderOf_dvd_card (x := x)), NeZero.ne n⟩
+  refine (Finset.sum_fiberwise_of_maps_to hm (fun t => f (addOrderOf t))).symm.trans ?_
+  apply Finset.sum_congr rfl
+  intro d hd
+  have hd' : d ∣ Fintype.card (ZMod n) := by
+    rw [ZMod.card]
+    exact (Nat.mem_divisors.mp hd).1
+  calc
+    _ = ∑ _t ∈ ({t : ZMod n | addOrderOf t = d} : Finset (ZMod n)), f d := by
+      apply Finset.sum_congr rfl
+      intro t ht
+      rw [(Finset.mem_filter.mp ht).2]
+    _ = _ := by simp [IsAddCyclic.card_addOrderOf_eq_totient hd']
+
+private theorem rotationDivisors :
+    rotationContribution G n =
+      ∑ d ∈ n.divisors, d.totient *
+        (Nat.card (Torsion G d) * Nat.card G ^ (n / d - 1)) := by
+  classical
+  let f (d : ℕ) := Nat.card (Torsion G d) * Nat.card G ^ (n / d - 1)
+  rw [← rotationRegroup (n := n) f, ← (ZMod.finEquiv n).toEquiv.sum_comp]
+  unfold rotationContribution
+  apply Finset.sum_congr rfl
+  intro k _
+  have hcast : ZMod.finEquiv n k = (k.val : ZMod n) := by
+    cases n with
+    | zero => exact (NeZero.ne 0 rfl).elim
+    | succ m =>
+      rw [← ZMod.natCast_zmod_val (ZMod.finEquiv (m + 1) k)]
+      rfl
+  change _ = f (addOrderOf (ZMod.finEquiv n k))
+  rw [hcast, ZMod.addOrderOf_coe _ (NeZero.ne n)]
+  unfold f
+  rw [Nat.div_div_self (Nat.gcd_dvd_left n k.val) (NeZero.ne n)]
+
+/-- The exact totient-divisor numerator for the identity-product bracelet count. -/
+theorem card_orbits [Finite G] :
+    (2 * n) * Nat.card (Quotient (MulAction.orbitRel (DihedralGroup n) (Word G n))) =
+      (∑ d ∈ n.divisors, d.totient *
+        (Nat.card (Torsion G d) * Nat.card G ^ (n / d - 1))) +
+        reflectionContribution G n := by
+  rw [Nat.mul_comm (2 * n), card_orbits_mul, rotationDivisors]
+
+end DivisorNumerator
 
 end D5.S3.Combinatorics.GroupWords.IdentityProductBracelets
