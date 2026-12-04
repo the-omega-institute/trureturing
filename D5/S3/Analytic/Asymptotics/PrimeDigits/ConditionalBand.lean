@@ -149,11 +149,11 @@ private theorem division_bound {W X Y p q : ℝ} (hW : 38 ≤ W) (hp : p ∈ Icc
     abs_div, abs_of_pos hyp]
   exact (div_le_self (abs_nonneg _) hy₁).trans_lt hc
 
-/-- The exact strict band of Hyman's Open Problem 1 from the explicit Schoenfeld inequality. -/
+/-- The strict logarithmic-scale band from the explicit Schoenfeld inequality. -/
 theorem strict_band_of_psiEstimate (psiBound : PsiEstimate)
     {N : ℝ} (hN : (10 : ℝ)^19 ≤ N) {d : ℕ} (hd : 1 ≤ d) (hd' : d ≤ 9) :
     |primeLeading d N / (Nat.primeCounting ⌊N⌋₊ : ℝ) -
-      P d (η N) - Φ d (η N) / (K N : ℝ)| < 4 / (K N : ℝ)^2 := by
+      P d (η N) - Φ d (η N) / (K N : ℝ)| < 15 / ((K N : ℝ) * log 10)^2 := by
   let W := log N
   let L := (K N : ℝ) * log 10
   let X := W / N * primeLeading d N
@@ -237,11 +237,5 @@ theorem strict_band_of_psiEstimate (psiBound : PsiEstimate)
       calc
         _ ≤ 12 / L^2 + 3 / L^2 := add_le_add_left hle _
         _ = _ := by rw [← add_div]; norm_num
-    _ < _ := by
-      have hh : 15 < 4 * (log 10)^2 := by
-        nlinarith [log_ten_bounds.1, sq_nonneg (log 10 - 2)]
-      rw [show L ^ 2 = (K N : ℝ)^2 * (log 10)^2 by dsimp [L]; ring]
-      rw [div_lt_div_iff₀ (by positivity) (sq_pos_of_pos hK)]
-      nlinarith only [mul_lt_mul_of_pos_right hh (sq_pos_of_pos hK)]
 
 end Hyman
