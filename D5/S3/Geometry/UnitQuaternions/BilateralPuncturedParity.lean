@@ -11,44 +11,11 @@ import Mathlib.Tactic
 noncomputable section
 open scoped Quaternion
 namespace D5.S3.Geometry.UnitQuaternions.BilateralPuncturedParity
-open D5.S3.Geometry.UnitQuaternions.BilateralThreeShutterParity (standard signedStandard relative gate gate2 gate49 rightAct rightInv)
-open D5.S3.Geometry.UnitQuaternions.HurwitzEndpointMoment
+open D5.S3.Geometry.UnitQuaternions.BilateralThreeShutterParity (signedStandard relative std_neg std_inj rel_flip)
 
 abbrev Route (m : ℕ) := Finset (Fin m)
 def bit {m : ℕ} (s : Route m) (i : Fin m) : Bool := decide (i∈s)
 
-private theorem opposite_std (a : Bool) : standard (!a) = -standard a := by
-  have h := (D5.S3.Geometry.UnitQuaternions.BilateralThreeShutterParity.bilateral_three_shutter_parity
-    (fun _ => 0)).1.1
-  cases a <;> simp [standard,gate,h]
-
-private theorem inject_std : Function.Injective standard := by
-  intro a b eq
-  cases a <;> cases b <;> try rfl
-  all_goals
-    have re := congrArg (fun q : ℍ[ℝ] => q.re) eq
-    norm_num [standard,gate,gate2,gate49,run,unit,sign,Quaternion.re_mul,
-      Quaternion.re_star,Quaternion.imI_star,Quaternion.imJ_star,Quaternion.imK_star] at re
-
-private theorem rightAct_rightInv_eq_conj (g h : Gate) (v : ℍ[ℝ]) :
-    rightAct h (rightInv g v) =
-      (unit h.2 * star (unit g.2)) * v * star (unit h.2 * star (unit g.2)) := by
-  simp only [rightAct, rightInv, star_mul, star_star, mul_assoc]
-
-private theorem rightAct_rightInv_flip (a b : Bool) (v : ℍ[ℝ]) :
-    rightAct (gate !b) (rightInv (gate !a) v) = rightAct (gate b) (rightInv (gate a) v) := by
-  have relative_product (a b : Bool) :
-      unit (gate !b).2 * star (unit (gate !a).2) =
-        (if a = b then (1 : ℝ) else -1) • (unit (gate b).2 * star (unit (gate a).2)) := by
-    cases a <;> cases b <;> ext <;>
-      norm_num [gate, gate49, gate2, unit, sign, Quaternion.re_mul, Quaternion.imI_mul,
-        Quaternion.imJ_mul, Quaternion.imK_mul, Quaternion.re_star, Quaternion.imI_star,
-        Quaternion.imJ_star, Quaternion.imK_star]
-  simp only [rightAct_rightInv_eq_conj, relative_product]
-  split <;> simp
-
-private theorem opposite_rel (a b : Bool) : relative (!a) (!b)=relative a b :=
-  funext (rightAct_rightInv_flip a b)
 /-- The instrument keeps all selected signed standards and all relative right frame maps. -/
 def physical {m : ℕ} (mask : Route m) (page : Bool) (s : Route m) :
     ((i : ↥mask) → ℍ[ℝ]) × ((i j : ↥mask) → ℍ[ℝ] → ℍ[ℝ]) :=
@@ -58,8 +25,8 @@ private theorem flip_physical {m : ℕ} (mask s : Route m) :
     physical mask true s=physical mask false sᶜ := by
   have b (i : Fin m) : bit sᶜ i= !(bit s i) := by simp [bit]
   apply Prod.ext
-  · funext i; simp [physical,signedStandard,b,opposite_std]
-  · funext i j; simp [physical,b,opposite_rel]
+  · funext i; simp [physical,signedStandard,b,std_neg]
+  · funext i j; simp [physical,b,rel_flip]
 
 private theorem physical_identifies {m : ℕ} (mask s t : Route m) :
     physical mask false s=physical mask false t ↔ s∩mask=t∩mask := by
@@ -68,7 +35,7 @@ private theorem physical_identifies {m : ℕ} (mask s t : Route m) :
     ext i
     by_cases mem : i∈mask
     · have h := congrFun (congrArg Prod.fst eq) ⟨i,mem⟩
-      have b := inject_std h
+      have b := std_inj h
       simpa [bit,mem] using b
     · simp [mem]
   · intro eq
