@@ -63,3 +63,4 @@ internal sealed class PositiveDefiniteImaginaryAxisDocument : IScribeDocumentDef
                     Paragraph(Text("Binomial vectors test positive semidefiniteness at arbitrarily small real step sizes. The exact quadratic moments cancel every Taylor term below degree 2k. An analytic Taylor remainder and continuity give nonnegativity of (-1)^k times the even Taylor coefficient. Restriction of the power series to the real line shows that all coefficients are real. Odd powers therefore have zero real part on the imaginary radius, and summation of the nonnegative even terms gives the bound. The real-valued hypothesis is essential to this argument; no boundary regularity is assumed."))),
                 DescribeRole.Theorem))));
 }
+
