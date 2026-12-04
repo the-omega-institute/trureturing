@@ -5,7 +5,6 @@
    anchors: []
    utility: kind=certified-instance; basis=refutes=gid:D5/S1/Words/KimberlingA289004Refutation.claim; result=D5/S1/Words/KimberlingA289004Refutation.result; claim=D5/S1/Words/KimberlingA289004Refutation.claim
    digest: Refute the conjectured lengths of the finite Pell word rewrite iterates. -/
-import Lean
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
