@@ -15,24 +15,24 @@ checksum = "sha256:257269b7754124a504353430c4cf98f5386973618c9f78bababc18f10f355
 url = "https://github.com/chrono-harness/chrono-harness-ci/releases/download/v0.1.13-alpha.3/chrono-ci-macos-aarch64"
 checksum = "sha256:fc4da282009006effce973410618980c057c68bc8b929273b7b4a4a306549c54"
 
-# Source 41e16e9b023f18c8af9da37f912075effd3256c2
+# Source 558062b7ffb582e3bbd899b0d197a4eb92a32eda
 [tools."http:trureturing-ci-check"]
-version = "0.1.0-alpha.32.pr.78"
+version = "0.1.0-alpha.34.pr.90"
 bin = "trureturing-ci-check"
 
 [tools."http:trureturing-ci-check".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.32.pr.78/trureturing-ci-check-macos-aarch64.tar.gz"
-checksum = "sha256:62af294bb694f108495791ff8fbf3788ed98f6ea26a7184a6fda05569721085d"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.34.pr.90/trureturing-ci-check-macos-aarch64.tar.gz"
+checksum = "sha256:869f478b2a433b5a2ba227d4888778866d07adeff5296d53bbe440699a4dccb8"
 
 [tools."http:trureturing-ci-check".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.32.pr.78/trureturing-ci-check-linux-aarch64.tar.gz"
-checksum = "sha256:8a7d6065d38a97f325a2f1e70ca9ae950da8bf80cff98b5fffc0d99f6e3bc046"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.34.pr.90/trureturing-ci-check-linux-aarch64.tar.gz"
+checksum = "sha256:0043ddf167097e834daabc3e3358efb138a8faa975a657100c141f5ee1eb5a24"
 
 [tools."http:trureturing-ci-check".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.32.pr.78/trureturing-ci-check-linux-x86_64.tar.gz"
-checksum = "sha256:589032495b66a36f3f013c7df3a4fb1568dedb6e98c8c759af77c9edc8d2f16f"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.34.pr.90/trureturing-ci-check-linux-x86_64.tar.gz"
+checksum = "sha256:1d8f32b96bd6ea85c292f3f496ac478c9a03c0aff1eb4de133491cddfbbdf5de"
 
-# Source bd83390c600b2a81a1e8f52f9e3e0dc5a5bc4976
+# Source 8a03905ed1247a45d7ced14a10e60c40ca91c890
 [tools."http:trureturing-scribe-lean-inputs"]
 version = "0.1.0-alpha.22.pr.89"
 url = "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/download/scribe-lean-inputs-v0.1.0-alpha.22.pr.89/trureturing-scribe.tar.gz"
