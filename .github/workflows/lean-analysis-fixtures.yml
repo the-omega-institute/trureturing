@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - protected-engineering-topology-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'protected-engineering-topology-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -231,3 +232,73 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  protected-engineering-topology-fixed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'protected-engineering-topology-fixed' &&
+      github.ref == 'refs/heads/integration-ci-protected-engineering-topology-fixed-a4644afe19-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      TOPOLOGY_REFS: '{"original":{"base":"00bb3fbd859b4aa30cf0e5313bae558e1bfa836f","head":"411651f9a1fd268315cd4bcbf0ddf6b9485230c4"},"candidate":{"base":"c9a4252c1ea56bb85031f01b1c0c7364c1be91d8","head":"a4644afe195bbe07ec163c944079086c537134ed"},"previous-runtime":{"base":"fe581f1d0be3d6cb570343982e3ec5c9c5c15ba1","head":"e7d59af349ffb09c5f1a94104129ddaa037d327c"},"previous-caller":{"base":"6e9870b0bd8cfffe341d9ea47a2d83868421afe9","head":"650d89a3d9901f08db326fda419af56258a09291"}}'
+      TEST_HOST_CANDIDATE: a4644afe195bbe07ec163c944079086c537134ed
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/protected-engineering-topology-fixed
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/protected-engineering-topology-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 'a4644afe195bbe07ec163c944079086c537134ed'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the selected hosts and protected bases
+        run: git fetch --no-tags --no-write-fetch-head origin 00bb3fbd859b4aa30cf0e5313bae558e1bfa836f 411651f9a1fd268315cd4bcbf0ddf6b9485230c4 c9a4252c1ea56bb85031f01b1c0c7364c1be91d8 a4644afe195bbe07ec163c944079086c537134ed fe581f1d0be3d6cb570343982e3ec5c9c5c15ba1 e7d59af349ffb09c5f1a94104129ddaa037d327c 6e9870b0bd8cfffe341d9ea47a2d83868421afe9 650d89a3d9901f08db326fda419af56258a09291
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          working_directory: Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+      - name: Compare the released report commands and each single binding rollback
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: protected-engineering-topology-fixed
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
