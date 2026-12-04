@@ -1367,3 +1367,28 @@ detect at most one degree-two product, so a degree-one class
 cannot vanish on either side.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421112746)
+
+## A seven-label low-rank cut through twenty-five vertices
+
+A complex on at most twenty-five vertices with a nonzero rational
+fourfold product has a seven-label induced subcomplex containing a
+supported four-simplex and having restriction rank at most two.
+The exterior-apex pivot extends to five surplus labels. If an
+index belongs to at most one duplicated ridge, at least one new
+ridge still gives the contradictory period calculation. The
+remaining duplicated ridges form a pentagon. Changing the base
+simplex at both ends of one pentagon edge forces four crossing
+periods to vanish on a seven-set that has rank at least three
+under the high-rank assumption.
+
+The seven-label subcomplex has zero double products because the
+seven-vertex torus is the only complex of that size with a
+nonzero double product. The complementary exterior pairings
+therefore retain all six double products, as well as at least
+two triple products. At twenty-two vertices the complement has
+fifteen labels. Its six double products force injectivity on
+every eight-label restriction, since any lost degree-one class
+would force a seven-vertex torus on the other side and then
+force a nonzero double product to vanish by relative cup.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421221993)
