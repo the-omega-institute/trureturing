@@ -957,3 +957,17 @@ The independent audit replayed the finite integer table with zero
 survivors. The unsplit vertex profiles at both dimensions remain open.
 
 [Proofs and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412082183)
+
+## Exclusion of one or two torus links at dimension six
+
+With kernel dimension six, the same incidence-two normalization
+cannot have exactly one or exactly two torus vertex links. The
+one-torus proof uses the missing graph in its order-nine link and
+the interaction between the degree-six matching and the split
+matching in its order-ten link. At two tori, every spherical link
+with both tori as high unsplit neighbors forbids their common
+triangle. Comparing each torus's excess to the number of split
+endpoints gives a contradiction. Other link profiles at dimension
+six remain open.
+
+[Proof, small sphere data, and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412579424)
