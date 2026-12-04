@@ -91,6 +91,8 @@ internal sealed class EnvironmentRecordsDocument : IScribeDocumentDefinition
                 + "accessible outcomes, independent resampling adds n−1 copies of "
                 + "that label entropy relative to a persistent choice. Request #1174 "
                 + "gives the finite-horizon Choi spectrum and the erasure assumptions.")),
+            Paragraph(Text(
+                "For the chiral Dirac vacuum and a positive integer charge q primary on a half-circle, the relative entropy from the vacuum to a mixture of primary weight t is of order t² times the logarithm of 1/t to the power 2q²−1. A finite projective measurement reads many coherent modular-energy shells simultaneously. A quadratic relative-entropy estimate in the vacuum occupation basis controls the off-diagonal terms by decay in modular-energy differences. The cutoff-uniform proof and the choice of observable algebra are given in the Lashkari et al. Library entry. A uniform two-sided sum also describes the crossover when the interval fraction and primary weight vary together.")),
             Describe.Lean(
                 DescribeId.Create("controlled-record-trace-is-phase-damping"),
                 DeclarationHandle.Create(
