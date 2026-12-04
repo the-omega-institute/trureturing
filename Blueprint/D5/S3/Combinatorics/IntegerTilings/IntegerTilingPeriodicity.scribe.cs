@@ -21,7 +21,7 @@ internal sealed class IntegerTilingPeriodicityDocument : IScribeDocumentDefiniti
             Describe.Lean(DescribeId.Create("tiles-of-cyclic-factorization"), DeclarationHandle.Create(Module + ".tiles_of_cyclic_factorization"),
                 H("Tiles of cyclic factorization"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Convexity/covenmeyerowitz1999tilings")),
-                Blocks(Paragraph(Text("A bijective cyclic addition map at a positive period gives an integer tiling by pulling its complement back to the integers."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("A bijective addition map into ZMod N gives an integer tiling by pulling its complement back to the integers. The implication also covers N = 0, where ZMod 0 is the integers."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("tiles-iff-cyclic-factorization"), DeclarationHandle.Create(Module + ".tiles_iff_cyclic_factorization"),
                 H("Tiles iff cyclic factorization"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Convexity/covenmeyerowitz1999tilings")),

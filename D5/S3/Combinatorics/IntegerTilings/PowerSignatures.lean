@@ -8,7 +8,6 @@
 import D5.S3.Combinatorics.IntegerTilings.IntegerSignature
 import D5.S3.Combinatorics.IntegerTilings.ExactSignatureCount
 import Mathlib.Data.Nat.Dist
-import Mathlib.NumberTheory.Multiplicity
 
 namespace BKT
 
@@ -144,47 +143,5 @@ theorem tiles_pair (a b : ℤ) : Tiles ({a, b} : Finset ℤ) := by
     rcases mem_insert.mp hu with rfl | hu
     · exact (h ht).elim
     · exact mem_singleton.mp hu
-
-/-- The valuation label in order-and-lifting form. -/
-theorem factorization_two_pow_sub_one (p : ℕ) (hp : p.Prime) (ho : Odd p)
-    (t : ℕ) (ht : 0 < t) :
-    let d := orderOf (2 : ZMod p)
-    ((2 : ℕ) ^ t - 1).factorization p =
-      if d ∣ t then ((2 : ℕ) ^ d - 1).factorization p + (t / d).factorization p else 0 := by
-  dsimp only
-  let d := orderOf (2 : ZMod p)
-  change _ = if d ∣ t then _ else _
-  have hn2 : ¬p ∣ 2 := by
-    intro hd
-    rcases Nat.dvd_prime Nat.prime_two |>.mp hd with hh | hh
-    · exact hp.ne_one hh
-    · obtain ⟨r, hr⟩ := ho
-      omega
-  have hpow (s : ℕ) : 1 ≤ (2 : ℕ) ^ s := Nat.one_le_pow _ _ (by decide)
-  have test (s : ℕ) : d ∣ s ↔ p ∣ (2 : ℕ) ^ s - 1 := by
-    rw [show d = orderOf (2 : ZMod p) from rfl, orderOf_dvd_iff_pow_eq_one,
-      ← sub_eq_zero, ← Nat.cast_two, ← Nat.cast_pow, ← Nat.cast_one, ← Nat.cast_sub (hpow s),
-      ZMod.natCast_eq_zero_iff]
-  by_cases h : d ∣ t
-  · rw [ite_eq_left h]
-    have hm : d * (t / d) = t := Nat.mul_div_cancel' h
-    have hd : 0 < d := by by_contra! hzero; simp [Nat.eq_zero_of_le_zero hzero, ht.ne'] at h
-    have hq : 0 < t / d := by
-      by_contra! hzero
-      simp [Nat.eq_zero_of_le_zero hzero] at hm
-      omega
-    have nz (s : ℕ) (hs : 0 < s) : (2 : ℕ) ^ s - 1 ≠ 0 := by
-      have ht' := Nat.pow_lt_pow_right (show 1 < 2 by decide) hs
-      simp only [pow_zero] at ht'
-      omega
-    have hl := Nat.emultiplicity_pow_sub_pow hp ho ((test d).mp dvd_rfl)
-      (fun h => hn2 (hp.dvd_of_dvd_pow h)) (t / d)
-    rw [one_pow, ← pow_mul, hm] at hl
-    rw [← padicValNat_eq_emultiplicity_of_ne_one hp.ne_one (nz t ht),
-      ← padicValNat_eq_emultiplicity_of_ne_one hp.ne_one (nz d hd),
-      ← padicValNat_eq_emultiplicity_of_ne_one hp.ne_one hq.ne', ← Nat.cast_add] at hl
-    simp only [Nat.factorization_def _ hp]
-    exact_mod_cast hl
-  · rw [ite_eq_right h, Nat.factorization_eq_zero_of_not_dvd (fun hd => h ((test t).mpr hd))]
 
 end BKT

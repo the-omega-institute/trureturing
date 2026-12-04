@@ -16,7 +16,7 @@ $$\forall (n:\mathbb{N}), \operatorname{countNonemptyTilingSubsets}\left(\operat
 
 *Commentary.*
 
-The left side counts all nonempty subsets of the integer set of powers from 2⁰ through 2ⁿ that tile the integers by unique translation. This is the counting clause of Benjamini, Kozma and Tzalik's Question 9. The odd sizes run from 3 through n + 1. Every singleton and pair tiles, and all larger even sizes are excluded.
+The left side counts all nonempty subsets of the integer set of powers from 2⁰ through 2ⁿ that tile the integers by disjoint translates from some translation set. This is the counting clause of Benjamini, Kozma and Tzalik's Question 9. The odd sizes run from 3 through n + 1. Every singleton and pair tiles, and all larger even sizes are excluded.
 
 For a size k and a positive exponent gap t, powerDepth gives the vector of exponents of the primes dividing k in 2ᵗ − 1. The candidate signatures are the nonempty subsets of the set of such vectors from gaps 1 through n. The accepted signatures are exactly those for which k times the independence number of the compressed prefix graph equals its order. Its vertices are products of words over the prime alphabets. Edges join distinct words whose common-prefix lengths form an allowed difference signature after ranking the occurring depths.
 

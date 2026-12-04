@@ -88,21 +88,8 @@ Lean statement: `D5/S3/Combinatorics/IntegerTilings/PowerSignatures.tiles_pair`
 
 Every integer pair tiles. When the points are distinct, take alternating blocks of length equal to their difference after shifting the smaller point to zero.
 
-**Theorem 1.8 (Factorization two pow sub one).**
-
-Lean statement: `D5/S3/Combinatorics/IntegerTilings/PowerSignatures.factorization_two_pow_sub_one`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/IntegerTilings/PowerSignatures.factorization_two_pow_sub_one` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For an odd prime p and positive gap t, write d for the order of 2 modulo p. The exponent of p in 2ᵗ − 1 vanishes unless d divides t. If d divides t, it equals the exponent in 2ᵈ − 1 plus the exponent in t divided by d.
-
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/IntegerTilings/PowerSignatures.factorization_two_pow_sub_one`
 - Truth anchor: `D5/S3/Combinatorics/IntegerTilings/PowerSignatures.power_diff_label`
 - Truth anchor: `D5/S3/Combinatorics/IntegerTilings/PowerSignatures.power_signature`
 - Truth anchor: `D5/S3/Combinatorics/IntegerTilings/PowerSignatures.power_strictMono`

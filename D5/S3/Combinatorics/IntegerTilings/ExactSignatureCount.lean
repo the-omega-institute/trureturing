@@ -28,16 +28,6 @@ variable {α σ : Type*} [DecidableEq α] [DecidableEq σ]
 def cliqueCount (G : SimpleGraph α) [DecidableRel G.Adj] (V : Finset α) (k : ℕ) : ℕ :=
   ((V.powersetCard k).filter (fun E : Finset α ↦ G.IsClique E)).card
 
-@[simp] theorem cliqueCount_zero (G : SimpleGraph α) [DecidableRel G.Adj] (V : Finset α) :
-    cliqueCount G V 0 = 1 := by
-  simp [cliqueCount, filter_singleton]
-
-@[simp] theorem cliqueCount_empty (G : SimpleGraph α) [DecidableRel G.Adj] (k : ℕ) :
-    cliqueCount G ∅ k = if k = 0 then 1 else 0 := by
-  cases k with
-  | zero => simp
-  | succ k => simp [cliqueCount]
-
 /-- A positive-size clique either avoids v or extends a clique in its open neighborhood. -/
 theorem cliqueCount_succ (G : SimpleGraph α) [DecidableRel G.Adj]
     {V : Finset α} {v : α} (hv : v ∈ V) (k : ℕ) :

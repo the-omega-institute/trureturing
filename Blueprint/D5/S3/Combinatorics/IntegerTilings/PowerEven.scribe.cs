@@ -13,5 +13,5 @@ internal sealed class PowerEvenDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("power-tiles-not-even"), DeclarationHandle.Create(Module + ".power_tiles_not_even"),
                 H("Power tiles not even"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("An exponent set of even size at least four yields no tile. In a least cyclic period, dilation isolates the smallest exponent and bounds the 2-primary height. Projecting the complement to the resulting parity quotient forces a tile of even size to have two points."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("An exponent set of even size at least four yields no tile. In a least cyclic period, dilation isolates the smallest exponent and bounds the 2-primary height. Projecting the complement to the weighted coordinate modulo 2^h at that height forces a tile of even size to have two points."))), DescribeRole.Theorem))));
 }

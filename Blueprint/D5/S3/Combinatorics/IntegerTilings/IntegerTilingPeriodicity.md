@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/IntegerTilings/IntegerTilingPeriodicity.til
 
 *Commentary.*
 
-A bijective cyclic addition map at a positive period gives an integer tiling by pulling its complement back to the integers.
+A bijective addition map into ZMod N gives an integer tiling by pulling its complement back to the integers. The implication also covers N = 0, where ZMod 0 is the integers.
 
 **Theorem 1.4 (Tiles iff cyclic factorization).**
 
@@ -71,4 +71,5 @@ A finite integer tile has injective reduction at a positive cyclic factorization
 - Truth anchor: `D5/S3/Combinatorics/IntegerTilings/IntegerTilingPeriodicity.periodic_complement`
 - Truth anchor: `D5/S3/Combinatorics/IntegerTilings/IntegerTilingPeriodicity.tiles_iff_cyclic_factorization`
 - Truth anchor: `D5/S3/Combinatorics/IntegerTilings/IntegerTilingPeriodicity.tiles_of_cyclic_factorization`
+- Dependency: [D5/S3/Combinatorics/IntegerTilings/PowerOfTwoTile](PowerOfTwoTile.md)
 - Dependency: [D5/S3/Combinatorics/IntegerTilings/PrimeSupportPeriodReduction](PrimeSupportPeriodReduction.md)

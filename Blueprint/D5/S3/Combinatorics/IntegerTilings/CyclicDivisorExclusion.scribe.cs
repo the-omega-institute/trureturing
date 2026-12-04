@@ -25,7 +25,7 @@ internal sealed class CyclicDivisorExclusionDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("unit-dilate"), DeclarationHandle.Create(Module + ".unit_dilate"),
                 H("Unit dilate"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Multiplication of the first factor by any unit preserves a cyclic factorization. Prime dilation is iterated on a positive representative coprime to the modulus."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Multiplication of the first factor by any unit preserves a cyclic factorization. Prime dilation is iterated on the canonical representative, which is coprime to the modulus. At modulus 1 this representative is zero and multiplication fixes the only residue."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("factors-iff-card-and-excludes"), DeclarationHandle.Create(Module + ".factors_iff_card_and_excludes"),
                 H("Factors iff card and excludes"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Convexity/sands1979keller")),

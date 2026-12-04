@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Combinatorics/IntegerTilings/CyclicDivisorExclusion.unit_
 
 *Commentary.*
 
-Multiplication of the first factor by any unit preserves a cyclic factorization. Prime dilation is iterated on a positive representative coprime to the modulus.
+Multiplication of the first factor by any unit preserves a cyclic factorization. Prime dilation is iterated on the canonical representative, which is coprime to the modulus. At modulus 1 this representative is zero and multiplication fixes the only residue.
 
 **Theorem 1.5 (Factors iff card and excludes).**
 

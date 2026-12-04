@@ -37,9 +37,5 @@ internal sealed class PowerSignaturesDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("tiles-pair"), DeclarationHandle.Create(Module + ".tiles_pair"),
                 H("Tiles pair"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Every integer pair tiles. When the points are distinct, take alternating blocks of length equal to their difference after shifting the smaller point to zero."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("factorization-two-pow-sub-one"), DeclarationHandle.Create(Module + ".factorization_two_pow_sub_one"),
-                H("Factorization two pow sub one"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For an odd prime p and positive gap t, write d for the order of 2 modulo p. The exponent of p in 2ᵗ − 1 vanishes unless d divides t. If d divides t, it equals the exponent in 2ᵈ − 1 plus the exponent in t divided by d."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("Every integer pair tiles. When the points are distinct, take alternating blocks of length equal to their difference after shifting the smaller point to zero."))), DescribeRole.Theorem))));
 }
