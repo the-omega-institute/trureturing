@@ -944,3 +944,16 @@ and other support-incidence cases remain open.
 
 [Dimension-five exclusion and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411804316)
 [Dimension-six vertex rigidity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411804929)
+
+## Link genus at dimension six and vertex rigidity at dimension seven
+
+At attachment-kernel dimension six, every positive-genus vertex
+link is a torus. The degree excess and the six-label restriction
+rank rule out higher genus. At dimension seven the normalization
+again has no split vertices. A double fiber would have link orders
+nine and nine or nine and ten. The edge counts and the support
+restriction ranks on their projected union exclude both orders.
+The independent audit replayed the finite integer table with zero
+survivors. The unsplit vertex profiles at both dimensions remain open.
+
+[Proofs and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412082183)
