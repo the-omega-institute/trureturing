@@ -1093,3 +1093,28 @@ Higher kernel dimensions and the incidence-three branch remain open.
 
 [Dimension-eleven proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7415725058)
 [Dimension-twelve proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416009211)
+
+
+## All fourteen incidence-two links have positive genus
+
+In a globally support-minimal fourteen-label signed detecting support
+with triangle incidence two, every original vertex has one normalized
+lift and every normalized link has positive genus. Thus the rational
+second-homology attachment kernel has dimension at least fourteen.
+
+The five-neighbor rank bound and closed-surface face incidence allow
+at most three repeated labels within any normalized link, and the
+overlap edge counts exclude multiple lifts of a vertex at any kernel
+dimension. A spherical link would be the supported icosahedral link
+of its original vertex. Its twenty faces must each have an exterior
+tetrahedral completion. Short edge-link components and six- and
+seven-label boundary rank forbid all simultaneous completions. The
+independent replay checked all 500 forbidden combinations. The argument
+allows split edges outside the ordinary link.
+
+The all-positive-genus incidence-two case and the incidence-three
+case of Conjecture 4.1 remain open.
+
+[Global vertex rigidity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416352611)
+[Icosahedral obstruction and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416462953)
+[Independent connectivity argument for one spherical link](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416369761)
