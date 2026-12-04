@@ -99,12 +99,12 @@ def character {m : ℕ} (A x : Route m) : ℝ :=
 private theorem character_comm {m : ℕ} (A x : Route m) : character A x = character x A := by
   simp [character, Finset.inter_comm]
 
-private theorem character_sq {m : ℕ} (A x : Route m) : character A x ^ 2 = 1 := by
+theorem character_sq {m : ℕ} (A x : Route m) : character A x ^ 2 = 1 := by
   unfold character
   rw [← pow_mul, Nat.mul_comm, pow_mul]
   norm_num
 
-private theorem character_tau {m : ℕ} (A x : Route m) (i : Fin m) :
+theorem character_tau {m : ℕ} (A x : Route m) (i : Fin m) :
     character A (toggle i x) = if i ∈ A then -character A x else character A x := by
   by_cases hA : i ∈ A
   · have eq : A ∩ toggle i x = toggle i (A ∩ x) := by
@@ -198,7 +198,7 @@ private theorem parseval {m : ℕ} (f : Route m → ℝ) :
           intro x _
           ring
 
-private theorem character_compl {m : ℕ} (A x : Route m) :
+theorem character_compl {m : ℕ} (A x : Route m) :
     character A xᶜ = (-1 : ℝ) ^ A.card * character A x := by
   have eq : A ∩ xᶜ = A \ x := (Finset.sdiff_eq_inter_compl A x).symm
   have product : character A xᶜ * character A x = (-1 : ℝ) ^ A.card := by
@@ -683,7 +683,7 @@ private theorem even_bound {m : ℕ} (w : Route m→ℝ) (hm : Even m)
   linarith
 
 
-private def indicator {m : ℕ} (A : Finset (Route m)) (s : Route m) : ℝ := if s∈A then 1 else 0
+def indicator {m : ℕ} (A : Finset (Route m)) (s : Route m) : ℝ := if s∈A then 1 else 0
 
 private theorem indicator_sum {m : ℕ} (A : Finset (Route m)) :
     (∑ s, indicator A s) = A.card := by
@@ -691,20 +691,18 @@ private theorem indicator_sum {m : ℕ} (A : Finset (Route m)) :
   simp [indicator]
 
 /-- The directed gradient counts each crossing edge in both directions. -/
-private def cut {m : ℕ} (A : Finset (Route m)) : ℝ :=
+def cut {m : ℕ} (A : Finset (Route m)) : ℝ :=
   ∑ i : Fin m, ∑ s, (indicator A s-indicator A (toggle i s))^2
 
-private theorem antipodal_cut {m : ℕ}
+private theorem antipodal_cut_density {m : ℕ}
     (gap : ∀ f : Route m→ℝ, (∀ s, f sᶜ=f s) → (∑ s, f s)=0 →
       8*(∑ s, (f s)^2) ≤ ∑ i : Fin m, ∑ s, (f s-f (toggle i s))^2)
     (A : Finset (Route m)) (sym : ∀ s, s∈A ↔ sᶜ∈A)
-    (small : 2*A.card ≤ Fintype.card (Route m)) : 4*(A.card:ℝ) ≤ cut A := by
+    : 8*((A.card:ℝ)-(A.card:ℝ)*(A.card/(Fintype.card (Route m):ℝ))) ≤ cut A := by
   classical
   let N : ℝ := Fintype.card (Route m)
   let a : ℝ := A.card
   have Npos : 0<N := by dsimp [N];exact_mod_cast (Fintype.card_pos : 0<Fintype.card (Route m))
-  have ac : 0≤a := by positivity
-  have le : 2*a ≤ N := by dsimp [a,N]; exact_mod_cast small
   let b : ℝ := a/N
   have prod : N*b=a := by unfold b;field_simp
   let f (s : Route m) := indicator A s-b
@@ -727,10 +725,88 @@ private theorem antipodal_cut {m : ℕ}
   have energy : (∑ i : Fin m,∑ s, (f s-f (toggle i s))^2)=cut A := by simp [f,cut]
   have g := gap f fsym mean
   rw [variance,energy] at g
-  have half : b≤1/2 := by unfold b;apply (div_le_iff₀ Npos).2;linarith
-  have low := mul_nonneg (show 0≤1/2-b by linarith) ac
+  change 8*(a-a*b) ≤ cut A
+  linarith only [g]
+
+private theorem antipodal_cut {m : ℕ}
+    (gap : ∀ f : Route m→ℝ, (∀ s, f sᶜ=f s) → (∑ s, f s)=0 →
+      8*(∑ s, (f s)^2) ≤ ∑ i : Fin m, ∑ s, (f s-f (toggle i s))^2)
+    (A : Finset (Route m)) (sym : ∀ s, s∈A ↔ sᶜ∈A)
+    (small : 2*A.card ≤ Fintype.card (Route m)) : 4*(A.card:ℝ) ≤ cut A := by
+  let N : ℝ := Fintype.card (Route m)
+  let a : ℝ := A.card
+  have Npos : 0<N := by dsimp [N]; exact_mod_cast (Fintype.card_pos : 0<Fintype.card (Route m))
+  have le : 2*a ≤ N := by dsimp [a,N]; exact_mod_cast small
+  have half : a/N ≤ 1/2 := (div_le_iff₀ Npos).2 (by linarith)
+  have lower := mul_nonneg (show 0≤1/2-a/N by linarith) (show 0≤a by positivity)
+  have density : 8*(a-a*(a/N)) ≤ cut A := antipodal_cut_density gap A sym
   change 4*a ≤ cut A
-  nlinarith
+  nlinarith only [lower,density]
+
+/-- The signed indicator records on which side of the cut a vertex lies. -/
+def cutSign {m : ℕ} (A : Finset (Route m)) (x : Route m) : ℝ := 2*indicator A x-1
+
+/-- The Walsh coefficients of the signed cut, in counting measure. -/
+def cutCoefficient {m : ℕ} (A : Finset (Route m)) := Walsh.fourier (cutSign A)
+
+/-- Reconstruction, total energy, constant mode, edge energy and reflection symmetry
+of the same measured cut. The density bound applies to a complement-invariant cut. -/
+def cutSpectrumLaw {m : ℕ} (A : Finset (Route m)) (read : Route m → ℝ) : Prop :=
+  let N := (2:ℝ)^m
+  (∀ x, (∑ B, (read B/N)*Walsh.character B x) = cutSign A x) ∧
+  (∑ B, (read B/N)^2) = 1 ∧
+  read ∅ = 2*(A.card:ℝ) - N ∧
+  N*(4*cut A-8*N) = ∑ B, (4*(B.card:ℝ)-8)*(read B)^2 ∧
+  ((∀ x : Route m, x∈A ↔ xᶜ∈A) ↔ ∀ B, Odd B.card → read B=0) ∧
+  ((∀ x : Route m, x∈A ↔ xᶜ∈A) → 8*((A.card:ℝ)-(A.card:ℝ)*(A.card/N)) ≤ cut A)
+
+/-- A signed cut's Walsh spectrum reconstructs membership, measures its edge
+energy and detects antipodal symmetry exactly by vanishing of the odd modes. -/
+theorem cut_walsh_spectrum {m : ℕ} (A : Finset (Route m)) :
+    cutSpectrumLaw A (cutCoefficient A) := by
+  classical
+  let f := cutSign A
+  have count : (Fintype.card (Route m) : ℝ) = (2:ℝ)^m := by
+    simp [BilateralPuncturedParity.Route]
+  have unit (x : Route m) : f x ^ 2 = 1 := by
+    by_cases hx : x∈A <;> norm_num [f,cutSign,indicator,hx]
+  have norm : (∑ x, f x^2) = (2:ℝ)^m := by simp [unit]
+  have energy : (∑ i : Fin m, ∑ x : Route m, (f x - f (toggle i x)) ^ 2) = 4*cut A := by
+    unfold cut
+    simp_rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => ?_
+    unfold f cutSign
+    ring
+  change cutSpectrumLaw A (Walsh.fourier f)
+  refine ⟨?_, ?_, ?_, ?_, ⟨?_, ?_⟩, ?_⟩
+  · intro x
+    simp_rw [div_mul_eq_mul_div]
+    rw [← Finset.sum_div, Walsh.fourier_inversion]
+    field_simp; rfl
+  · change (∑ B, (Walsh.fourier f B/(2:ℝ)^m)^2) = 1
+    simp_rw [div_pow]
+    rw [← Finset.sum_div, Walsh.parseval, norm]
+    field_simp
+  · rw [Walsh.fourier_empty]
+    simp only [f, cutSign, Finset.sum_sub_distrib, ← Finset.mul_sum, indicator_sum,
+      Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, count]
+  · rw [← energy, mul_sub, Walsh.edge_energy]
+    simp_rw [sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, Walsh.parseval, norm]
+    ring
+  · intro sym B odd
+    exact Walsh.fourier_odd_eq_zero f (fun x => by simp only [f,cutSign,indicator,←sym x]) B odd
+  · intro odd x
+    have eq : f xᶜ=f x := by
+      apply mul_left_cancel₀ (show (2:ℝ)^m ≠ 0 by positivity)
+      rw [← Walsh.fourier_inversion f xᶜ, ← Walsh.fourier_inversion f x]
+      refine Finset.sum_congr rfl fun B _ => ?_
+      rcases Nat.even_or_odd B.card with he | ho
+      · simp [Walsh.character_compl, he.neg_one_pow]
+      · simp [odd B ho]
+    by_cases h : x∈A <;> by_cases hc : xᶜ∈A <;> simp [h,hc] <;>
+      norm_num [f,cutSign,indicator,h,hc] at eq
+  · intro sym
+    simpa only [count] using antipodal_cut_density Walsh.antipodal_spectral_gap A sym
 
 
 private def edges (m : ℕ) : Multiset (Route m×Route m) :=
