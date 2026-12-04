@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {chmod, mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {chmod, copyFile, mkdtemp, readFile, readdir, realpath, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {test} from 'node:test';
@@ -572,5 +572,69 @@ test('report action rechecks the owner of bounded work and keeps the historical 
     await writeFile(calls, '');
     execFileSync(process.execPath, [script], {env: {...env, INPUT_OPERATION: op, OWNER_RUN: owner}});
     assert.equal((await readFile(calls, 'utf8')).trim(), expected);
+  }
+});
+
+test('report restore streams complete worker output through a backpressured runner pipe', async t => {
+  const root = await realpath(await directory(t));
+  const actionDir = join(root, '.github/actions/lean-report-cache');
+  const scripts = join(root, '.github/scripts');
+  await mkdir(actionDir, {recursive: true});
+  await mkdir(scripts, {recursive: true});
+  const action = join(actionDir, 'run.mjs');
+  await copyFile(new URL('./run.mjs', import.meta.url), action);
+  await writeFile(join(scripts, 'restore_report_progress.py'), `
+import json
+import os
+import sys
+
+assert sys.argv[1:] == ["--report-selection", "fixture", "--actions-only"]
+result = {"restored_module_names": [f"D5.Module{i:05d}" for i in range(65_536)]}
+print("worker started", flush=True)
+print("worker writing", file=sys.stderr, flush=True)
+sys.stdin.buffer.read(1)
+print(json.dumps(result, separators=(",", ":")), flush=True)
+print("worker finished", flush=True)
+sys.exit(int(os.environ["FIXTURE_WORKER_EXIT"]))
+`);
+  const runner = `
+import os
+import shutil
+import subprocess
+import sys
+
+read_fd, write_fd = os.pipe()
+action = subprocess.Popen(sys.argv[1:], stdin=subprocess.PIPE, stdout=write_fd, stderr=subprocess.PIPE)
+sys.stderr.buffer.write(action.stderr.readline())
+# Set the runner descriptor after the worker has inherited its stdio.
+os.set_blocking(write_fd, False)
+os.close(write_fd)
+action.stdin.write(b"1")
+action.stdin.close()
+# Begin reading only after the worker has tried to write its large result.
+try:
+    action.wait(timeout=0.5)
+except subprocess.TimeoutExpired:
+    pass
+with os.fdopen(read_fd, "rb") as reader:
+    shutil.copyfileobj(reader, sys.stdout.buffer)
+sys.stderr.buffer.write(action.stderr.read())
+sys.exit(action.wait())
+`;
+  const names = Array.from({length: 65_536}, (_, i) => 'D5.Module' + String(i).padStart(5, '0'));
+  const expected = Buffer.from('worker started\n' + JSON.stringify({restored_module_names: names}) + '\nworker finished\n');
+  for (const [workerExit, actionExit] of [[0, 0], [7, 1]]) {
+    const restore = spawnSync('python3', ['-c', runner, process.execPath, action], {
+      env: {...process.env, INPUT_OPERATION: 'restore', GITHUB_EVENT_NAME: 'pull_request',
+        'INPUT_REPORT-SELECTION': 'fixture', FIXTURE_WORKER_EXIT: String(workerExit)},
+      timeout: 10_000,
+      maxBuffer: 2 * 1024 * 1024,
+    });
+    assert.ifError(restore.error);
+    assert.equal(restore.status, actionExit, `${restore.stdout.length} stdout bytes\n${restore.stderr}`);
+    assert.equal(restore.stderr.toString(), 'worker writing\n' +
+      (workerExit ? `Report cache operation failed: Report worker exited with ${workerExit}\n` : ''));
+    assert.equal(restore.stdout.length, expected.length);
+    assert.ok(restore.stdout.equals(expected), 'worker stdout bytes differ');
   }
 });

@@ -68,6 +68,29 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
         At(Seq(Operatorname, Grp(F.Id("Injective"))), At(Phi, A)),
         Sp, Iff, Sp, A, Sp, Neq, Sp, D(0)));
 
+    private static Formula CollisionStatement()
+    {
+        var e = F.Id("e");
+        var gamma = F.Id("gamma");
+        Formula Equal(Formula x, Formula y) => Seq(x, Sp, Eq, Sp, y);
+        Formula All(Formula x, Formula body) => Seq(Forall, Sp, Bound(x, Real), Comma, Sp, body);
+        Formula Some(Formula x, Formula body) => Seq(Exists, Sp, Bound(x, Real), Comma, Sp, body);
+        var body = Equal(Seq(Separation, Sp, Minus, Sp, e), D(2));
+        for (byte j = 3; j <= 5; ++j)
+            body = Seq(Par(body), Sp, Land, Sp, Par(Equal(C(j, Separation, DeltaLower), C(j, e, gamma))));
+        return Disp(All(A, Seq(Par(Seq(A, Sp, Neq, Sp, D(0))), Sp, To, Sp,
+            Some(Separation, Some(e, Some(DeltaLower, Some(gamma, body)))))));
+    }
+
+    private static Formula ScalingStatement(byte order)
+    {
+        var scale = F.Id("s");
+        return Disp(Seq(Forall, Sp, Bound(A, Real), Sp, Bound(Separation, Real), Sp,
+            Bound(DeltaLower, Real), Sp, Bound(scale, Real), Comma, Sp,
+            C(order, Seq(scale, Sp, Cdot, Sp, Separation), Seq(Pow(scale, 2), Sp, Cdot, Sp, DeltaLower)),
+            Sp, Eq, Sp, Pow(scale, order), Sp, Cdot, Sp, C(order, Separation, DeltaLower)));
+    }
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Four normalized cumulants identify a real separation and variance difference exactly when the asymmetry parameter is nonzero.",
         H("Normalized cumulant injectivity"),
@@ -149,5 +172,63 @@ internal sealed class NormalizedCumulantInjectivityDocument : IScribeDocumentDef
                 + "delta=y1−y2−y3, and gamma=−y3. The companion ManoleHoFiniteSum theorem proves the coefficient correspondence from its six finite-sum equations "
                 + "to equality of all four observations and supplies the order-five witness. These are separate from this polynomial theorem. "
                 + "At a=±1 these formulas still define a polynomial map, although division of mixture cumulants by b would no longer define them. "
-                + "No probability domain beyond 0<p<1/2, statistical inverse rate, estimator rate, or uniform endpoint constant is asserted.")))));
+                + "No probability domain beyond 0<p<1/2, statistical inverse rate, estimator rate, or uniform endpoint constant is asserted.")),
+            Describe.Lean(
+                DescribeId.Create("normalized-cumulant-prefix-collision"),
+                DeclarationHandle.Create(Module + ".prefix_collision"),
+                H("Collision of the first three observations"),
+                StatementSource.FromAuthor(CollisionStatement()),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For every nonzero real a there are two real pairs with separation difference exactly two and equal third, fourth and fifth observations. "
+                    + "Two applications of the intermediate value theorem construct the collision; no variance positivity is imposed."))),
+                DescribeRole.Theorem),
+            Paragraph(Text(
+                "Write A=a²>0 and H(u)=A−3(1+A)u−3u². Since H(0)>0 and H(1/3)<0, continuity gives a root r with 0<r<1/3. "
+                + "The equation H(r)=0 also gives r<A. Thus B(u)=(1−u)(A−u), the auxiliary polynomial previously denoted D, is positive on [0,r]. "
+                + "For z=aT/(15B), the identity S=75B²E follows by polynomial expansion. Also S(0)=−5A²(1+A)<0. "
+                + "At r, the completed-square identity 3rE=(3rz+a(3r−1))²−H(r) gives E≥0, hence S(r)≥0. "
+                + "A second application of the intermediate value theorem gives a root u in (0,r], including the endpoint when S(r)=0.")),
+            Paragraph(Text(
+                "Set h=sqrt(u), z=aT/(15B), v=−a(u+1/3)−uz, and form d0=h+1, e0=h−1, delta0=v+hz, gamma0=v−hz. "
+                + "The separation difference is two. The third discrepancy vanishes identically; the fourth is −4hE; "
+                + "the fifth is (4/3)(15Bz−aT)+10a(1−u)E. Both E and 15Bz−aT vanish, so all three prefix observations coincide."
+                )),
+            Describe.Lean(
+                DescribeId.Create("normalized-cumulant-scale-c3"),
+                DeclarationHandle.Create(Module + ".c3_scale"),
+                H("Weighted homogeneity of C3"),
+                StatementSource.FromAuthor(ScalingStatement(3)),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For all real a,d,delta,s, scaling d by s and delta by s² scales C3 by s^3. "
+                    + "This public alias of the private scaling supplier is consumed by the analytic obstruction."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("normalized-cumulant-scale-c4"),
+                DeclarationHandle.Create(Module + ".c4_scale"),
+                H("Weighted homogeneity of C4"),
+                StatementSource.FromAuthor(ScalingStatement(4)),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For all real a,d,delta,s, scaling d by s and delta by s² scales C4 by s^4. "
+                    + "This public alias of the private scaling supplier is consumed by the analytic obstruction."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("normalized-cumulant-scale-c5"),
+                DeclarationHandle.Create(Module + ".c5_scale"),
+                H("Weighted homogeneity of C5"),
+                StatementSource.FromAuthor(ScalingStatement(5)),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For all real a,d,delta,s, scaling d by s and delta by s² scales C5 by s^5. "
+                    + "This public alias of the private scaling supplier is consumed by the analytic obstruction."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("normalized-cumulant-scale-c6"),
+                DeclarationHandle.Create(Module + ".c6_scale"),
+                H("Weighted homogeneity of C6"),
+                StatementSource.FromAuthor(ScalingStatement(6)),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("For all real a,d,delta,s, scaling d by s and delta by s² scales C6 by s^6. "
+                    + "This public alias of the private scaling supplier is consumed by the analytic obstruction."))),
+                DescribeRole.Theorem))));
 }
+

@@ -24,11 +24,15 @@ In multiphoton shadow tomography the ideal frame eigenvalue on each adjoint-towe
 
 A Laguerre comparison gives the adjoint multiplier the lower bound 1/(20(M²−1)). For three modes every sector has a strictly positive multiplier at every real noise strength. An exact finite check through rank 25 meets uniform analytic bounds for all larger ranks. The Library proof gives the rational certificates and the bounds in the three noise regimes.
 
+The rank-two sector has a strictly positive multiplier for every mode count and every real noise strength. With M≥6 the multiplier is at least 1/[25000 M²(M−1)(M+3)]. A projection determinantal identity gives positivity when the trace variance exceeds three. Exact rational Hermite and Bessel estimates cover the remaining strengths. An ideally visible rank-two sector therefore remains identifiable throughout this model.
+
 At fixed nonzero noise, the high-rank multiplier decays as a positive constant times rank to the power 1−M. The constant is proportional to the periodized GUE eigenvalue-difference density at zero. For each mode count, sufficiently high ranks are positive uniformly over noise strengths bounded away from zero.
 
 In three modes, when the squared noise strength is c/(k+1) with c positive, the multiplier decays exponentially as the rank k increases. The logarithmic growth rate of the inverse amplification per rank is the smaller of c and π²/c. The Library proof gives the two leading contributions across this transition.
 
 For every fixed mode count M of at least three, the multiplier is positive at all real noise strengths once the rank is sufficiently large. With squared noise c/(k+(M−1)/2), the inverse amplification has logarithmic rate min(c,π²/c) per rank, including at c=π. The Library proof gives both exact prefactors for every fixed M.
+
+At fixed M and large rank, put K=k+(M−1)/2. The minimum multiplier over all strengths is asymptotic to 2√(AB) K^(1/4) exp(−πK), with A and B the two prefactors at c=π. The unique minimizing absolute strength satisfies Kσ²=π−log(K)/(4K)+log(A/B)/(2K)+o(1/K). Near the minimum the normalized multiplier has a hyperbolic cosine profile on strength intervals of width K^(−3/2). The reciprocal gives the worst inverse amplification on an ideally visible sector.
 
 ## References
 
