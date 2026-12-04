@@ -116,7 +116,7 @@ private theorem balanced_shiftedAppend {n p q L : ℕ} {a : Fin p × Fin L ≃ F
   rw [weightSum_shiftedAppend, weightSum_shiftedAppend, ha k, hb k]
 
 /-- Equal sign counts and equal sums of one-based offsets imply balance at every base order. -/
-private theorem balanced_of_sign_counts {α : Type*} [Fintype α] {m : ℕ}
+theorem balanced_of_sign_counts {α : Type*} [Fintype α] {m : ℕ}
     {e : α ≃ Fin m} {w : α → ℤ}
     (counts : ∀ k ∈ magnitudes w, (positive w k).card = (negative w k).card)
     (offsets : Balanced 0 e w) (n : ℕ) : Balanced n e w := by
@@ -128,7 +128,7 @@ private theorem balanced_of_sign_counts {α : Type*} [Fintype α] {m : ℕ}
   rw [hoff]
 
 /-- Read a permutation of the zero-based offsets in row order. -/
-private noncomputable def table {p L : ℕ} (data : Vector (Fin (p * L)) (p * L))
+noncomputable def table {p L : ℕ} (data : Vector (Fin (p * L)) (p * L))
     (inj : Function.Injective data.get) : Fin p × Fin L ≃ Fin (p * L) :=
   finProdFinEquiv.trans (Equiv.ofBijective data.get
     ((Fintype.bijective_iff_injective_and_card _).mpr ⟨inj, rfl⟩))
@@ -147,7 +147,7 @@ private noncomputable def triangleNine : Fin 9 × Fin 3 ≃ Fin (9 * 3) :=
 private noncomputable def quadrilateralTwo : Fin 2 × Fin 4 ≃ Fin (2 * 4) :=
   table #v[0, 1, 2, 3,  4, 6, 5, 7] (by decide)
 
-private def HasMagnitudes (n p L : ℕ) (s : Finset ℕ) : Prop :=
+def HasMagnitudes (n p L : ℕ) (s : Finset ℕ) : Prop :=
   ∃ e : Fin p × Fin L ≃ Fin (p * L), Balanced n e (rowWeight e) ∧ magnitudes (rowWeight e) = s
 
 private theorem HasMagnitudes.append {n p q L : ℕ} {s t : Finset ℕ}
@@ -158,7 +158,7 @@ private theorem HasMagnitudes.append {n p q L : ℕ} {s t : Finset ℕ}
   exact ⟨shiftedAppend a b, balanced_shiftedAppend hba hbb,
     by rw [magnitudes_shiftedAppend, hsa, hsb]⟩
 
-private theorem HasMagnitudes.append_repeat {n p q L : ℕ} {s t : Finset ℕ}
+theorem HasMagnitudes.append_repeat {n p q L : ℕ} {s t : Finset ℕ}
     (seed : HasMagnitudes n p L s) (block : ∀ m, HasMagnitudes m q L t) (ht : t ⊆ s)
     (k : ℕ) : HasMagnitudes n (p + q * k) L s := by
   induction k with
@@ -198,7 +198,7 @@ private theorem triangleNine_valid : HasMagnitudes 10 9 3 {1, 2, 3} := by
   unfold Balanced
   decide
 
-private theorem quadrilateralTwo_valid (n : ℕ) : HasMagnitudes n 2 4 {1, 2} := by
+theorem quadrilateralTwo_valid (n : ℕ) : HasMagnitudes n 2 4 {1, 2} := by
   refine ⟨quadrilateralTwo, balanced_of_sign_counts ?_ ?_ n, by decide⟩
   · decide
   · unfold Balanced
