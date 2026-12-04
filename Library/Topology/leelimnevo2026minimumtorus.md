@@ -669,3 +669,18 @@ pairings. The same argument allows any actual subset of the maximal
 triangle carrier with the given boundary span.
 
 [Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407550703)
+
+## Exclusion of all actual caps and the proper six-serving branch
+
+Every possible rank-18 triangle carrier also contradicts the original
+signed detecting cycle. A minimum product-detecting cycle with eighteen
+faces either admits a single exceptional triangle argument or normalizes
+to a torus with one split vertex. In the latter case replacing the
+degree-three fan preserves the triangle boundary span. Exact enumeration
+of the torus carriers and a signed terminal-edge argument exclude the
+remaining cases. Together with rank 17 this excludes every actual
+six-label cap. The earlier cap-forcing theorem therefore rules out the
+entire proper six-serving degree-four branch. The cap-free seven-serving
+branch and lower supported incidence remain to be excluded.
+
+[Proof and independent mathematical and exact arithmetic review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407689118)
