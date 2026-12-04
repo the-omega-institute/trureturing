@@ -883,3 +883,21 @@ one of its edge links. The ring occurrence calculation distinguishes
 the two possible lifted edges before using a unique lifted neighbor.
 
 [Corrected proof, exact table and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7410339417)
+
+## Exclusion of eight even tetrahedra in rank one
+
+Under the same fourteen-label rank-one incidence-three hypotheses,
+the even chamber contains at least nine tetrahedra. At eight
+tetrahedra, the connected even dual is a cycle or one of three
+theta types. The girth and rank bounds give twenty cyclic profiles
+up to relabeling. Seven fail orientation, and the remaining
+thirteen have odd coface capacity at most twenty-eight against
+thirty-two required. The theta reductions either give a rank
+contradiction or bound the capacity by twenty-four against
+twenty-eight required.
+
+The independent replay checked the dual shapes, orientation, and
+all capacity calculations using actual supported caps and the
+complete-graph restriction-rank bounds.
+
+[Proof, exact scripts, and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7410607944)
