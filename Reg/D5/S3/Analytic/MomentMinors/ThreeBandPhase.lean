@@ -336,6 +336,98 @@ def optimumRegistration :
   familyRecord := none
   options := #[]
 
+private abbrev rotationSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, ℝ)
+    (fun p => Fin (p.1 + 1) → ℝ) (fun p => Fin (p.1 + 1) → ℝ)
+
+private def rotationActual : Realization rotationSignature :=
+  realize rotationSignature (fun _ p u => circularGap p.2 u) (fun e => nomatch e)
+
+private def rotationRejected : Realization rotationSignature :=
+  realize rotationSignature (fun _ _ _ _ => 3) (fun e => nomatch e)
+
+private abbrev rotationArena : Arena where
+  signature := rotationSignature
+  Law R := ∀ {N : ℕ} {L w : ℝ}, 0 < N → (N : ℝ) * w ≤ L →
+    ∀ {u : Fin (N + 1) → ℝ}, Monotone u → u (Fin.last N) - u 0 < L →
+    ∀ (σ : Equiv.Perm (Fin (N + 1))) (B : Fin (N + 1) → ℤ),
+    (∑ i, B i) = 1 → (∀ i, |u i - u (σ i) - L * (B i : ℝ)| < w) →
+    σ = finRotate (N + 1) ∧ ∀ i, R.readout () ⟨N, L⟩ u i ∈ Set.Ioo 0 w ∧
+      B i = if i = Fin.last N then 1 else 0
+
+private def twoProbes (i : Fin 2) : ℝ := i.val
+
+private theorem rotationRejected_law : ¬ rotationArena.Law rotationRejected := by
+  let B : Fin 2 → ℤ := fun i => i.val
+  have hmono : Monotone twoProbes := by
+    intro i j h
+    change (i.val : ℝ) ≤ (j.val : ℝ)
+    exact_mod_cast h
+  have hspan : twoProbes (Fin.last 1) - twoProbes 0 < (2 : ℝ) := by norm_num [twoProbes]
+  have hsum : ∑ i, B i = 1 := by norm_num [Fin.sum_univ_two, B]
+  have hr : ∀ i : Fin 2, |twoProbes i - twoProbes (finRotate 2 i) - 2 * (B i : ℝ)| < 3 / 2 := by
+    intro i
+    have h₀ : (finRotate 2) 0 = 1 := by decide
+    have h₁ : (finRotate 2) 1 = 0 := by decide
+    fin_cases i <;> norm_num [twoProbes, B, h₀, h₁]
+  intro h
+  have hf := (@h 1 2 (3 / 2) (by decide) (by norm_num) twoProbes hmono hspan
+    (finRotate 2) B hsum hr).2 0 |>.1 |>.2
+  change (3 : ℝ) < 3 / 2 at hf
+  norm_num at hf
+
+private theorem rotationDependence : ObservationalDependence rotationSignature rotationActual := by
+  intro _
+  refine ⟨⟨1, 2⟩, fun _ => 0, twoProbes, ?_⟩
+  intro h
+  have hc := congrFun h 0
+  change circularGap 2 (fun _ : Fin 2 => 0) 0 = circularGap 2 twoProbes 0 at hc
+  have h₀ : (finRotate 2) 0 = 1 := by decide
+  have hlast : (0 : Fin 2) ≠ Fin.last 1 := by decide
+  norm_num [circularGap, twoProbes, h₀, hlast] at hc
+
+def rotationSource : Registration rotationArena (type_of% @positive_winding_forces_rotation) where
+  actual := rotationActual
+  bridge := Iff.rfl
+  variation := ⟨@positive_winding_forces_rotation, rotationRejected, rotationRejected_law⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity rotationArena.Law
+    rotationActual rotationRejected rotationRejected_law
+  dependence := rotationDependence
+
+def rotationRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@positive_winding_forces_rotation) (Realization rotationSignature) Unit Unit where
+  unitName := `ThreeBandPhase.rotation.audit
+  realizationName := `Reg.D5.S3.Analytic.MomentMinors.ThreeBandPhase.rotationSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨rotationArena⟩
+  objectArena := .source ⟨rotationArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source rotationArena ⟨rotationSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize rotationSignature (fun _ p u => circularGap p.2 u) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.MomentMinors.ThreeBandPhase
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "arg", "body", "fn", "arg", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end
 
 end Reg.D5.S3.Analytic.MomentMinors.ThreeBandPhase
