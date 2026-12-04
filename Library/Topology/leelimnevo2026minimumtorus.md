@@ -1462,3 +1462,22 @@ The graph enumeration and the relabeling test were reproduced
 by independent implementations.
 
 [Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7422361207)
+
+## Minimum degree at the twenty-two-vertex fourfold endpoint
+
+Every pure support of a rational fourfold detecting cycle on twenty-two
+vertices has minimum degree at least nine. A degree-eight vertex would
+have the boundary of a four-dimensional cross-polytope as its link.
+Its sixteen tetrahedral facets need second supported cofaces with
+apices among thirteen exterior labels.
+
+The eight-label restriction rank allows each exterior label to serve
+at most two facets. A label serving one facet can lie in at most one
+link of an opposite rim edge. A label serving two facets can lie in
+none of the four links. These constraints allow at most twenty
+exterior incidences with the four edge links. A signed filling of a
+link on at most five labels reduces the detecting support while
+preserving the marked vertex star. Each edge link therefore requires
+at least six labels, giving at least twenty-four incidences.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7423425641)
