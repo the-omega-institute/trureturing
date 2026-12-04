@@ -21,7 +21,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι]
 /-- The variable two-slope test and its unconditional specialization at slopes 1 and 2. -/
 def ProbeSlopeLaw (read : Matrix ι ι ℚ → (ι → ℚ) → ℚ × ℚ) : Prop :=
   (∀ (A : Matrix ι ι ℚ) (_origin : ι) (p q : ℚ),
-    p ≠ 0 → q ≠ 0 → p ≠ q → p * q ≠ 1 → ¬ IsSquare ((1 + p ^ 2) * (1 + q ^ 2)) →
+    p ≠ 0 → q ≠ 0 → ¬ IsSquare ((1 + p ^ 2) * (1 + q ^ 2)) →
     ∀ (order : ι ≃ Fin (Fintype.card ι)),
     ((∀ i : ι, HalfAt (read A) (Pi.single i 1)) ∧
       (∀ i j : ι, order i < order j → ∀ t : ℚ, t = p ∨ t = q →
@@ -174,9 +174,19 @@ private theorem finite_test_of_slopes (A : Matrix ι ι ℚ) (origin : ι) (p q 
 /-- The axes and two admissible slopes per coordinate plane determine half fidelity
 on every input of any rational matrix. Slopes 1 and 2 are admissible. -/
 theorem finite_test : ProbeSlopeLaw (quadraticProbe (ι := ι)) := by
-  refine ⟨finite_test_of_slopes, ?_⟩
-  intro A origin order
-  exact finite_test_of_slopes A origin 1 2 (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) order
+  constructor
+  · intro A origin p q hp hq hnorm order
+    have hpq : p ≠ q := by
+      rintro rfl
+      exact hnorm ⟨1 + p ^ 2, rfl⟩
+    have hprod : p * q ≠ 1 := by
+      intro h
+      apply hnorm
+      refine ⟨p + q, ?_⟩
+      linear_combination (p * q - 1) * h
+    exact finite_test_of_slopes A origin p q hp hq hpq hprod hnorm order
+  · intro A origin order
+    exact finite_test_of_slopes A origin 1 2 (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) order
 
 end D5.S3.Geometry.Orthogonality.RationalHalfFidelityProbeSlopes

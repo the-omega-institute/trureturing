@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Geometry/Orthogonality/RationalHalfFidelityProbeSlopes.fi
 
 Let A be any matrix on a positive-dimensional finite rational coordinate space with the ordinary dot product. Its readout at x is (x·Ax, Ax·Ax). The half-fidelity test is the polynomial equation 2(x·Ax)²=(x·x)(Ax·Ax). It is defined at every rational input, including zero, and applies to singular matrices.
 
-Fix a numbering of the coordinates and take nonzero rational slopes p and q with p≠q, pq≠1, and (1+p²)(1+q²) a nonsquare in ℚ. The equation holds at every input if and only if it holds on the axes eᵢ and on eᵢ+p eⱼ and eᵢ+q eⱼ once per pair i<j. The choice p=1 and q=2 also gives an unconditional finite test, since the norm product is the rational nonsquare 10.
+Fix a numbering of the coordinates and take nonzero rational slopes p and q with (1+p²)(1+q²) a nonsquare in ℚ. Equal slopes would give the square (1+p²)². The identity (1+p²)(1+q²)=(p+q)²+(pq−1)² also excludes pq=1. The equation holds at every input if and only if it holds on the axes eᵢ and on eᵢ+p eⱼ and eᵢ+q eⱼ once per pair i<j. The choice p=1 and q=2 also gives an unconditional finite test, since the norm product is the rational nonsquare 10.
 
 The scheme gives n² distinct projective directions in dimension n. Label the axis eᵢ by (i,i) and the two probes on i<j by (i,j) and (j,i). The nonzero coordinate positions distinguish the axes and the coordinate pairs. Within each pair the coefficient of eᵢ is 1, so the two different slopes give different directions. This supplies a sufficient count in general dimension.
 

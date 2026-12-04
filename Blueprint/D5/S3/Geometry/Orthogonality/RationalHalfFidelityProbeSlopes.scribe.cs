@@ -21,7 +21,8 @@ internal sealed class RationalHalfFidelityProbeSlopesDocument : IScribeDocumentD
                     + "test is the polynomial equation 2(x·Ax)²=(x·x)(Ax·Ax). It is defined at every "
                     + "rational input, including zero, and applies to singular matrices.")),
                 Paragraph(Text("Fix a numbering of the coordinates and take nonzero rational slopes p and q "
-                    + "with p≠q, pq≠1, and (1+p²)(1+q²) a nonsquare in ℚ. The equation holds at every "
+                    + "with (1+p²)(1+q²) a nonsquare in ℚ. Equal slopes would give the square (1+p²)². "
+                    + "The identity (1+p²)(1+q²)=(p+q)²+(pq−1)² also excludes pq=1. The equation holds at every "
                     + "input if and only if it holds on the axes eᵢ and on eᵢ+p eⱼ and eᵢ+q eⱼ once "
                     + "per pair i<j. The choice p=1 and q=2 also gives an unconditional finite test, "
                     + "since the norm product is the rational nonsquare 10.")),
