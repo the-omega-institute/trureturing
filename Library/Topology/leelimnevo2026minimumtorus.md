@@ -1392,3 +1392,21 @@ would force a seven-vertex torus on the other side and then
 force a nonzero double product to vanish by relative cup.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421221993)
+
+## The low-rank cut through twenty-six vertices
+
+The preceding low-rank cut theorem extends to twenty-six vertices.
+The pivot gives a necessary matching condition for the six surplus
+labels. Of the 54,264 allocations, 48 satisfy this condition,
+grouped into four isomorphism classes. An extra label can serve
+a new ridge only when it has equal periods to its two old
+vertices. The corresponding exact-cover calculation excludes
+all four classes. An independent implementation reproduced both
+stages of the calculation.
+
+The resulting seven-label cut contains a supported four-simplex
+and has restriction rank at most two. Its complement retains six
+independent double products and at least two independent triple
+products.
+
+[Proof, exact code, and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421594865)
