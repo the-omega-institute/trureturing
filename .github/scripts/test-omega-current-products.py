@@ -1,148 +1,202 @@
-import importlib
+"""Exercise the same-run Lake compiler products through the worker's released commands."""
+import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 
-products = importlib.import_module("omega-current-products")
-from lean_artifact_inventory import compiler_path
-import lean_module_cache as published
-import lean_module_shards as shards
+ROOT = Path(__file__).resolve().parents[2]
+PREFIX = "current-omega-product-"
+BATCH = "0-1"
 
 
-def compiler_outputs(root, name, module, contents):
-    build = root / products.PROJECT_BUILD
-    digest = "0123456789abcdef"
-    outputs = {"o": [digest + ".olean"], "i": digest + ".ilean", "c": digest + ".c"}
-    for location, suffix in (("lib/lean", "olean"), ("lib/lean", "ilean"), ("ir", "c")):
-        path = build / compiler_path(name, module, location, suffix)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(contents)
-        path.with_name(path.name + ".hash").write_text(digest)
-    trace = build / compiler_path(name, module, "lib/lean", "trace")
-    trace.write_text(json.dumps({"outputs": outputs}))
+def dump(path, value):
+    path.write_text(json.dumps(value, sort_keys=True) + "\n")
+
+
+def run_profile(profile, cwd, env, *args):
+    return subprocess.run(
+        ["mise", "-C", str(ROOT / "Meta" / profile), "exec", "http:trureturing-omega-audit-profile",
+         "http:chrono-cache", "--", "/usr/bin/env", "-C", str(cwd), "trureturing-omega-audit-profile", *args],
+        cwd=cwd, env=env, capture_output=True, text=True,
+    )
 
 
 class CurrentProductsTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.tmp.cleanup)
+        cls.fixture = Path(cls.tmp.name)
+        cls.env = os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1", "GITHUB_REPOSITORY": "example/repo",
+                                "GITHUB_RUN_ID": "123", "GITHUB_RUN_ATTEMPT": "2",
+                                "OMEGA_PLAN_ARTIFACT": "omega-consumer-plan-2"}
+        cls.source = cls.fixture / "producer"
+        cls.source.mkdir()
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=cls.source, text=True).strip()
+        git("init", "--quiet")
+        git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
+            "commit", "--quiet", "--allow-empty", "-m", "Omega compiler fixture")
+        cls.env["GITHUB_SHA"] = git("rev-parse", "HEAD")
+        shutil.copyfile(ROOT / "lean-toolchain", cls.source / "lean-toolchain")
+        cls.plan = cls.source / "plan.json"
+        units = {}
+        for key, module, backend in [("a", "D5.A", "product"), ("b", "Reg.B", "product"),
+                                     ("strict", "D5.Other", "strict"), ("upstream", "OmegaMath.A", "product")]:
+            units[key] = {"kind": "compile", "backend": backend, "module": module,
+                          "source": module.replace(".", "/") + ".lean", "facet": "olean"}
+        dump(cls.plan, {"compiler_dag": {"units": units}})
+        dump(cls.source / "workers.json", {BATCH: {"keys": list(units)}})
+        dump(cls.source / "origin.json", {"repository": cls.env["GITHUB_REPOSITORY"], "sha": cls.env["GITHUB_SHA"],
+                                           "run": 123, "attempt": 2, "plan": hashlib.sha256(cls.plan.read_bytes()).hexdigest()})
+        cls.product = cls.fixture / "products"
+        cls.product.mkdir()
+        for namespace, leaf, code in [("D5", "A", 7), ("Reg", "B", 9)]:
+            checkout = cls.fixture / namespace
+            checkout.mkdir()
+            shutil.copyfile(ROOT / "lean-toolchain", checkout / "lean-toolchain")
+            (checkout / "lakefile.toml").write_text(f'name = "fixture"\n[[lean_lib]]\nname = "{namespace}"\n')
+            (checkout / namespace).mkdir()
+            (checkout / namespace / (leaf + ".lean")).write_text(f"def fixtureValue : Nat := {code}\n")
+            subprocess.run(["lake", "build", namespace + "." + leaf], cwd=checkout, env=cls.env,
+                           check=True, capture_output=True)
+            destination = cls.source / ".lake/build"
+            if namespace == "Reg":
+                destination /= "reg"
+            shutil.copytree(checkout / ".lake/build", destination, dirs_exist_ok=True)
+        packed = run_profile("omega-product-pack", cls.source, cls.env, "pack-current-products",
+                             cls.plan, cls.product)
+        if packed.returncode:
+            raise RuntimeError(packed.stderr)
+        cls.archive = cls.product / (PREFIX + "2-" + BATCH)
+
     def setUp(self):
-        self.units = {
-            "a": {"kind": "compile", "backend": "product", "module": "D5.A",
-                  "source": "D5/A.lean", "facet": "olean"},
-            "b": {"kind": "compile", "backend": "product", "module": "Reg.B",
-                  "source": "Reg/B.lean"},
-            "strict": {"kind": "compile", "backend": "strict", "module": "D5.A",
-                       "source": "D5/A.lean"},
-            "upstream": {"kind": "compile", "backend": "product", "module": "OmegaMath.A",
-                         "source": ".lake/packages/omegamath/src/OmegaMath/A.lean"},
-        }
+        self.temp = tempfile.TemporaryDirectory(dir=self.fixture)
+        self.addCleanup(self.temp.cleanup)
+        self.worker = Path(self.temp.name) / "worker"
+        subprocess.run(["git", "clone", "-q", "--local", str(self.source), str(self.worker)], check=True)
+        shutil.copyfile(ROOT / "lean-toolchain", self.worker / "lean-toolchain")
+        self.archive_copy = Path(self.temp.name) / "archive"
+        shutil.copytree(self.archive, self.archive_copy)
+
+    def restore(self, attempt=2, directory=None):
+        return run_profile("omega-product-restore", self.worker, self.env | {"GITHUB_RUN_ATTEMPT": "3"},
+                           "restore-current-products", self.plan, directory or self.archive_copy, BATCH,
+                           PREFIX + str(attempt))
 
     def test_eligible_build_paths(self):
-        self.assertEqual(
-            [(name, str(module.build)) for name, module in
-             products.modules(self.units, list(self.units)).items()],
-            [("D5.A", "."), ("Reg.B", "reg")],
-        )
+        self.assertEqual(json.loads((self.archive / "manifest.json").read_bytes())["shard"]["members"], ["D5.A", "Reg.B"])
+        result = self.restore()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for relative in ("lib/lean/D5/A.olean", "reg/lib/lean/Reg/B.olean"):
+            self.assertEqual((self.worker / ".lake/build" / relative).read_bytes(),
+                             (self.source / ".lake/build" / relative).read_bytes())
 
     def test_reject_wrong_identity_or_other_assignment_before_install(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory)
-            descriptor = {"members": ["D5.A"], "sha256": "0" * 64, "bytes": 5,
-                          "artifact_kind": "compiler"}
-            expected = {"sha": "a" * 40, "batch": "0-1"}
-            manifest = path / "manifest.json"
-            assigned = products.modules(self.units, ["a"])
-            with patch.object(products, "restore_shard") as restore:
-                for identity, members in ((dict(expected, sha="b" * 40), ["D5.A"]),
-                                          (expected, ["Reg.B"])):
-                    manifest.write_text(json.dumps({
-                        "identity": identity, "shard": dict(descriptor, members=members),
-                    }))
-                    with self.assertRaises(ValueError):
-                        products.restore(path, assigned, expected)
-                restore.assert_not_called()
-                manifest.write_text(json.dumps({"identity": expected, "shard": descriptor}))
-                products.restore(path, assigned, expected)
-                self.assertEqual(restore.call_args.kwargs["lake_seeds"], ["D5.A"])
+        manifest = self.archive_copy / "manifest.json"
+        original = manifest.read_text()
+        for field in ("candidate", "assignment"):
+            record = json.loads(original)
+            if field == "candidate":
+                record["identity"]["sha"] = "b" * 40
+            else:
+                record["shard"]["members"] = ["Reg.Other"]
+            dump(manifest, record)
+            with self.subTest(field=field):
+                result = self.restore()
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("differs from the candidate or Omega assignment", result.stderr)
+                self.assertFalse((self.worker / ".lake/build").exists())
+        manifest.write_text(original)
+        result = self.restore()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("restored=2 selected=2", result.stdout)
 
     def test_missing_artifact_falls_back_without_touching_build(self):
-        with tempfile.TemporaryDirectory() as directory, patch.object(products, "restore_shard") as restore:
-            products.restore(Path(directory), {}, {})
-            restore.assert_not_called()
+        result = self.restore(directory=self.worker / "missing")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.worker / ".lake/build").exists())
 
     def test_same_run_seed_survives_a_conflicting_published_shard(self):
-        assigned = products.modules(self.units, ["a", "b"])
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            producer = root / "current"
-            release = root / "published"
-            compiler_outputs(producer, "D5.A", assigned["D5.A"], b"current result")
-            compiler_outputs(release, "D5.A", assigned["D5.A"], b"published result")
-            compiler_outputs(release, "Reg.B", assigned["Reg.B"], b"published fallback")
-            seed = root / "seed"
-            current = shards.pack_shard(producer, assigned, ["D5.A"], seed / products.ARCHIVE,
-                                        "b" * 64, kind="compiler")
-            (seed / "manifest.json").write_text(json.dumps({"identity": {}, "shard": current}))
-            artifact = root / "published.tar.gz"
-            descriptor = shards.pack_shard(release, assigned, assigned, artifact,
-                                           "a" * 64, kind="compiler")
-            index = {"schema": published.SCHEMA, "kind": "compiler",
-                     "targets": {name: {"key": "old", "shard": "published"} for name in assigned},
-                     "shards": {"published": descriptor}}
+        reader = subprocess.check_output(
+            ["mise", "-C", str(ROOT / "Meta/lean-cache-ensure"), "exec", "http:trureturing-compiled-judge-runtime",
+             "--", "/usr/bin/which", "trureturing-compiled-judge-runtime"], env=self.env, text=True,
+        ).strip()
+        packaged = Path(reader).resolve().parent / "tools/scripts/worktree"
+        sys.path.insert(0, str(packaged))
+        self.addCleanup(sys.path.remove, str(packaged))
+        import lean_artifact_inventory as inventory
+        import lean_module_cache as published
+        import lean_module_shards as shards
+        self.assertEqual(Path(published.__file__).resolve().parent, packaged)
+        locations = {"D5.A": Path("."), "Reg.B": Path("reg")}
+        modules = {name: inventory.Module("trureturing" if name == "D5.A" else "reg",
+                                           Path(*name.split(".")).with_suffix(".lean"), build)
+                   for name, build in locations.items()}
+        scratch = Path(self.temp.name)
+        publisher = scratch / "published"
+        shutil.copytree(self.fixture / "D5", publisher)
+        (publisher / "D5/A.lean").write_text("def fixtureValue : Nat := 23\n")
+        subprocess.run(["lake", "build", "D5.A"], cwd=publisher, env=self.env, check=True, capture_output=True)
+        shutil.copytree(self.source / ".lake/build/reg", publisher / ".lake/build/reg")
+        artifact = scratch / "published.tar.gz"
+        descriptor = shards.pack_shard(publisher, modules, modules, artifact, "a" * 64, kind="compiler")
+        index = {"schema": published.SCHEMA, "kind": "compiler",
+                 "targets": {name: {"key": "old", "shard": "published"} for name in modules},
+                 "shards": {"published": descriptor}}
 
-            class PublishedArtifact:
-                def download(self, row, path):
-                    shutil.copyfile(artifact, path)
+        class PublishedArtifact:
+            def download(self, row, filename):
+                shutil.copyfile(artifact, filename)
 
-            def artifact_hashes(command, *, input, **options):
-                files = json.loads(input)["files"]
-                return shards.subprocess.CompletedProcess(command, 0, "0123456789abcdef\n" * len(files))
-
-            for key in ("old", "new"):
-                worker = root / key
-                destination = worker / products.PROJECT_BUILD
-                targets = {name: {"key": key} for name in assigned}
-                with self.subTest(key=key), patch.object(products, "ROOT", worker), patch.object(
-                    shards.subprocess, "run", artifact_hashes
-                ):
-                    products.restore(seed, assigned, {})
-                    seeded = set()
-                    exact = published.restore_artifacts(worker, assigned, targets, index, assigned.keys(),
-                                                        PublishedArtifact(), destination, "compiler", seeded=seeded)
-                    self.assertEqual(seeded | exact, {"Reg.B"})
-                    for name, expected in (("D5.A", b"current result"), ("Reg.B", b"published fallback")):
-                        result = destination / compiler_path(name, assigned[name], "lib/lean", "olean")
-                        self.assertEqual(result.read_bytes(), expected)
+        # Bind the current job to D5.A only. The published reader must supply Reg.B.
+        current_plan = scratch / "plan.json"
+        shutil.copyfile(self.plan, current_plan)
+        shutil.copyfile(self.plan.parent / "origin.json", current_plan.parent / "origin.json")
+        dump(scratch / "workers.json", {BATCH: {"keys": ["a"]}})
+        current = scratch / "current"
+        result = run_profile("omega-product-pack", self.source, self.env, "pack-current-products", current_plan, current)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        seed = current / (PREFIX + "2-" + BATCH)
+        self.assertEqual(json.loads((seed / "manifest.json").read_bytes())["shard"]["members"], ["D5.A"])
+        relative = Path("lib/lean/D5/A.olean")
+        current_bytes = (self.source / ".lake/build" / relative).read_bytes()
+        self.assertNotEqual(current_bytes, (publisher / ".lake/build" / relative).read_bytes())
+        for key in ("old", "new"):
+            with self.subTest(key=key):
+                worker = scratch / key
+                subprocess.run(["git", "clone", "-q", "--local", str(self.source), str(worker)], check=True)
+                shutil.copyfile(ROOT / "lean-toolchain", worker / "lean-toolchain")
+                first = run_profile("omega-product-restore", worker, self.env, "restore-current-products",
+                                    current_plan, seed, BATCH, PREFIX + "2")
+                self.assertEqual(first.returncode, 0, first.stderr)
+                destination = worker / ".lake/build"
+                targets = {name: {"key": key} for name in modules}
+                seeded = set()
+                exact = published.restore_artifacts(worker, modules, targets, index, modules.keys(),
+                                                    PublishedArtifact(), destination, "compiler", seeded=seeded)
+                self.assertEqual(exact, {"Reg.B"} if key == "old" else set())
+                self.assertEqual(seeded, {"Reg.B"} if key == "new" else set())
+                self.assertEqual((destination / relative).read_bytes(), current_bytes)
+                reg = Path("reg/lib/lean/Reg/B.olean")
+                self.assertEqual((destination / reg).read_bytes(), (publisher / ".lake/build" / reg).read_bytes())
 
     def test_only_matching_producer_attempts_can_seed_a_rerun(self):
-        commit = "a" * 40
-        env = {"GITHUB_REPOSITORY": "example/repo", "GITHUB_SHA": commit, "GITHUB_RUN_ID": "123",
-               "GITHUB_RUN_ATTEMPT": "2", "OMEGA_PLAN_ARTIFACT": "omega-consumer-plan-2"}
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, env):
-            root = Path(directory)
-            plan = root / "plan.json"
-            products.workers.dump(plan, {"compiler_dag": {"units": self.units}})
-            products.workers.dump(root / "workers.json", {"0-1": {"keys": ["a"]}})
-            origin = products.workers.current_identity(plan)
-            products.workers.dump(root / "origin.json", origin)
-            command = ["omega-current-products.py", "restore", str(plan), str(root), "--batch", "0-1", "--prefix"]
-            with patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "3"}), patch.object(
-                products.subprocess, "check_output", return_value=commit + "\n"
-            ), patch.object(products, "restore") as restore:
-                for attempt in (1, 4):
-                    with patch.object(sys, "argv", [*command, products.PREFIX + str(attempt)]):
-                        with self.assertRaisesRegex(ValueError, "artifact attempt"):
-                            products.main()
-                restore.assert_not_called()
-                with patch.object(sys, "argv", [*command, products.PREFIX + "2"]):
-                    products.main()
-                self.assertEqual(restore.call_args.args[2],
-                                 dict(origin, plan_attempt=2, producer_attempt=2,
-                                      platform=list(products.binary_platform()), batch="0-1"))
+        for attempt in (1, 4):
+            with self.subTest(attempt=attempt):
+                result = self.restore(attempt)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("invalid current compiler artifact attempt", result.stderr)
+                self.assertFalse((self.worker / ".lake/build").exists())
+        result = self.restore(2)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("restored=2", result.stdout)
 
 
 if __name__ == "__main__":
