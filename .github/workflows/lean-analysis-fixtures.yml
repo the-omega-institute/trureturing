@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - report-declaration-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'report-declaration-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -231,3 +232,73 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  report-declaration-fixed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'report-declaration-fixed' &&
+      github.ref == 'refs/heads/integration-ci-report-declaration-fixed-dd5a421c72-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      AUTHORITY_REFS: '{"original":{"base":"2de20b3c747c32cef74b677022b5d9646547010e","head":"c093156751d9c1474751cf2f9bc573c4d82f45e9"},"candidate":{"base":"1b45826241f46c9d7cef5427c95c14aa11c873b5","head":"dd5a421c72edd1bc15ade344c729d800f06065b0"},"previous-runtime":{"base":"d6278761027e1c1eb0706149664af4a8c477b052","head":"44787fdcdc7ad0cf7b84e9eb3faea570aaa1cd75"},"previous-checker":{"base":"7970d5ec8812bd11319cab9e426379c29751c8d1","head":"ce2a869394021c1296616b9f072ac541a0006be7"},"missing-host":{"base":"23b6d031bf3162fca3c1a07bb9cbedfacefe3b31","head":"8113c30ea2cecfaf5d6d61c05b08683ca84eced5"}}'
+      TEST_HOST_CANDIDATE: dd5a421c72edd1bc15ade344c729d800f06065b0
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/report-declaration-fixed
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/report-declaration-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 'dd5a421c72edd1bc15ade344c729d800f06065b0'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the selected hosts and protected bases
+        run: git fetch --no-tags --no-write-fetch-head origin 2de20b3c747c32cef74b677022b5d9646547010e c093156751d9c1474751cf2f9bc573c4d82f45e9 1b45826241f46c9d7cef5427c95c14aa11c873b5 dd5a421c72edd1bc15ade344c729d800f06065b0 d6278761027e1c1eb0706149664af4a8c477b052 44787fdcdc7ad0cf7b84e9eb3faea570aaa1cd75 7970d5ec8812bd11319cab9e426379c29751c8d1 ce2a869394021c1296616b9f072ac541a0006be7 23b6d031bf3162fca3c1a07bb9cbedfacefe3b31 8113c30ea2cecfaf5d6d61c05b08683ca84eced5
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          working_directory: Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+      - name: Compare the released report commands and each single binding rollback
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: report-declaration-fixed
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
