@@ -1,0 +1,16 @@
+{
+  "files": [
+    "Meta/ReportProducers/inspector-planning-sources.json",
+    "Meta/ReportProducers/scribe-published-inputs.json",
+    "Meta/FILEMAP.toml",
+    "lean-report-inputs.json",
+    ".config/mise/conf.d/compiled-judge-runtime.toml",
+    "Meta/local-gate/mise.toml",
+    "Meta/ci-unit-definition/mise.toml"
+  ],
+  "phase": "staged-install",
+  "release": "scribe-lean-inputs-v0.1.0-alpha.18.pr.75",
+  "base": "1e9f4d6d9c0c3b5c1ec3d0683d44c2ec9045848b",
+  "predecessor": "c529e81453d353ae848e5b4cd89f5885b2ba59ae",
+  "head": "4ade55e2e8019ebf0567cc7c69dff37efbee6615"
+}
