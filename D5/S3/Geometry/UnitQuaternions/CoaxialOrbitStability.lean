@@ -34,10 +34,17 @@ private lemma abs_three_products {a b c x y z A B D C : ℝ}
         (mul_le_mul hc hz (abs_nonneg _) ((abs_nonneg _).trans hc))
     _ = _ := by ring
 
+-- The off-diagonal entries occur twice in the squared Frobenius norm.
+private def coefficientWeight : Fin 6 → ℝ := ![43, 49, 49, 58, 58, 12]
+
+private def controlled (h : Coeff) (δ : ℝ) : Prop :=
+  (∀ i, |h i| ≤ coefficientWeight i * (δ / 6)) ∧
+    |h 0 + h 1 + h 2| ≤ 55 * (δ / 6)
+
 private theorem bound_coefficients (h : Coeff) (δ : ℝ) (hz : 0 ≤ δ)
     (singular : (formMatrix h).det = 0)
     (limits : ∀ i, |defect h (five i)| ≤ δ * squared (five i)) :
-    ∀ j, |h j| ≤ (29 / 3) * δ := by
+    controlled h δ := by
   let a := h 0
   let b := h 1 + a
   let c := h 2 + a
@@ -142,18 +149,25 @@ private theorem bound_coefficients (h : Coeff) (δ : ℝ) (hz : 0 ≤ δ)
     change |a| * max |x| (max |y| |z|) ≤ (43 / 6) * δ * C
     rw [mul_max_of_nonneg _ _ (abs_nonneg a), mul_max_of_nonneg _ _ (abs_nonneg a)]
     exact max_le bound_x (max_le bound_y bound_z)
-  have bound_sub {r : ℝ} (hr : |r| ≤ 5 * δ / 2) : |r - a| ≤ (29 / 3) * δ :=
-    (abs_sub _ _).trans (by linarith only [hr, ha, hz])
-  intro j
-  fin_cases j
-  · change |a| ≤ (29 / 3) * δ
-    linarith only [ha, hz]
-  · simpa [b] using bound_sub (r := b) (by linarith only [hb, hz])
-  · simpa [c] using bound_sub (r := c) (by linarith only [hc, hz])
-  · simpa [d] using bound_sub hd
-  · simpa [e] using bound_sub he
-  · change |f| ≤ (29 / 3) * δ
-    linarith only [hf, hz]
+  have residual (r : ℝ) : |r - a| ≤ |r| + |a| := abs_sub r a
+  have entry₁ : |h 1| ≤ |b| + |a| := by simpa [b] using residual b
+  have entry₂ : |h 2| ≤ |c| + |a| := by simpa [c] using residual c
+  have entry₃ : |h 3| ≤ |d| + |a| := by simpa [d] using residual d
+  have entry₄ : |h 4| ≤ |e| + |a| := by simpa [e] using residual e
+  constructor
+  · intro i
+    fin_cases i <;> norm_num [coefficientWeight]
+    · change |a| ≤ _
+      linarith only [ha]
+    · linarith only [entry₁, hb, ha]
+    · linarith only [entry₂, hc, ha]
+    · linarith only [entry₃, hd, ha]
+    · linarith only [entry₄, he, ha]
+    · change |f| ≤ _
+      linarith only [hf]
+  · have tr : h 0 + h 1 + h 2 = b + c - a := by dsimp [a,b,c]; ring
+    rw [tr]
+    linarith only [residual (b+c), abs_add_le b c, hb, hc, ha]
 
 private def imagEnergy (p : ℍ[ℝ]) : ℝ :=
   p.imI^2 + p.imJ^2 + p.imK^2
@@ -234,40 +248,45 @@ private theorem frobenius_identity (p q : ℍ[ℝ]) :
   simp [imagEnergy, imagDot, difference]
   ring
 
-private theorem imag_cost_of_frobenius (A B c δ : ℝ) (hz : 0 ≤ δ)
-    (hcost : 0 ≤ A+B-2*|c|) (hfrob : A^2+B^2-2*c^2 ≤ 9*δ^2) :
-    A+B-2*|c| ≤ Real.sqrt 18*δ := by
-  -- The difference of the two sides is (A-B)^2 + 4*|c|*(A+B-2*|c|).
-  have hsq : (A+B-2*|c|)^2 ≤ 2*(A^2+B^2-2*c^2) := by
-    nlinarith only [sq_nonneg (A-B), mul_nonneg (abs_nonneg c) hcost, sq_abs c]
-  apply le_of_sq_le_sq _ (by positivity)
-  rw [mul_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 18)]
-  linarith only [hsq, hfrob]
-
-private theorem orbit_bound (p q : ℍ[ℝ]) (norm : Quaternion.normSq p=Quaternion.normSq q)
-    (δ : ℝ) (hz : 0≤δ) (bound : ∀ i, |difference p q i|≤δ) :
-    orbitSq p q ≤ (3 + Real.sqrt 18)*δ := by
-  have htrace : p.re^2-q.re^2 =
+private theorem orbit_bound (p q : ℍ[ℝ]) (norm : Quaternion.normSq p = Quaternion.normSq q)
+    (δ : ℝ) (hz : 0 ≤ δ) (bound : controlled (difference p q) δ) :
+    orbitSq p q ≤ (55 + Real.sqrt 40790) * (δ / 6) := by
+  obtain ⟨entries, trace⟩ := bound
+  have htrace : p.re^2 - q.re^2 =
       -(difference p q 0 + difference p q 1 + difference p q 2) := by
     simp only [Quaternion.normSq_def'] at norm
     simp [difference]
     linarith only [norm]
-  have hscalar : |p.re^2-q.re^2| ≤ 3*δ := by
-    rw [htrace, abs_neg, abs_le]
-    have h₀ := abs_le.mp (bound 0)
-    have h₁ := abs_le.mp (bound 1)
-    have h₂ := abs_le.mp (bound 2)
-    constructor <;> linarith only [h₀.1, h₀.2, h₁.1, h₁.2, h₂.1, h₂.2]
-  have hsquare (i : Fin 6) : (difference p q i)^2 ≤ δ^2 :=
-    sq_le_sq.mpr (by simpa only [abs_of_nonneg hz] using bound i)
-  have hfrob : imagEnergy p ^ 2 + imagEnergy q ^ 2 - 2 * imagDot p q ^ 2 ≤ 9*δ^2 := by
+  have hscalar : |p.re^2 - q.re^2| ≤ 55 * (δ / 6) := by rwa [htrace, abs_neg]
+  have hsquare (i : Fin 6) : (difference p q i)^2 ≤ (coefficientWeight i * (δ / 6))^2 := by
+    have h := entries i
+    exact sq_le_sq.mpr (by rwa [abs_of_nonneg ((abs_nonneg _).trans h)])
+  have hfrob : imagEnergy p ^ 2 + imagEnergy q ^ 2 - 2 * imagDot p q ^ 2 ≤
+      20395 * (δ / 6)^2 := by
     rw [frobenius_identity]
-    linarith only [hsquare 0, hsquare 1, hsquare 2, hsquare 3, hsquare 4, hsquare 5]
-  have himag :=
-    imag_cost_of_frobenius (imagEnergy p) (imagEnergy q) (imagDot p q) δ hz
-      (imag_cost_nonneg p q) hfrob
+    have h₀ := hsquare 0
+    have h₁ := hsquare 1
+    have h₂ := hsquare 2
+    have h₃ := hsquare 3
+    have h₄ := hsquare 4
+    have h₅ := hsquare 5
+    norm_num [coefficientWeight, mul_pow] at h₀ h₁ h₂ h₃ h₄ h₅
+    linarith only [h₀, h₁, h₂, h₃, h₄, h₅]
+  have hcost := imag_cost_nonneg p q
+  have himag : imagEnergy p + imagEnergy q - 2 * |imagDot p q| ≤
+      Real.sqrt 40790 * (δ / 6) := by
+    apply le_of_sq_le_sq _ (by positivity)
+    rw [mul_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 40790)]
+    nlinarith only [sq_nonneg (imagEnergy p - imagEnergy q),
+      mul_nonneg (abs_nonneg (imagDot p q)) hcost, sq_abs (imagDot p q), hfrob]
   rw [orbit_cost, add_mul]
-  linarith only [scalar_cost_le p.re q.re, hscalar, himag, hz]
+  linarith only [scalar_cost_le p.re q.re, hscalar, himag]
+
+private theorem orbit_cap (p q : ℍ[ℝ]) (equal : Quaternion.normSq p = Quaternion.normSq q) :
+    orbitSq p q ≤ 2 * Quaternion.normSq p := by
+  rw [orbit_cost]
+  simp only [Quaternion.normSq_def', imagEnergy] at equal ⊢
+  linarith only [equal, abs_nonneg (p.re * q.re), abs_nonneg (imagDot p q)]
 
 private theorem weighted_read_difference (p q : ℍ[ℝ]) (n : Vect)
     (norm : Quaternion.normSq p=Quaternion.normSq q) (nz : Quaternion.normSq p≠0)
@@ -286,13 +305,11 @@ private theorem determinant_zero (p q : ℍ[ℝ]) : (formMatrix (difference p q)
   ring
 
 private theorem observed_stability
-    (coefficients : ∀ (h : Coeff) (δ : ℝ), 0≤δ → (formMatrix h).det=0 →
-      (∀ i, |defect h (five i)|≤δ*squared (five i)) → ∀ j, |h j|≤(29/3)*δ)
-    (orbit : ∀ (p q : ℍ[ℝ]), Quaternion.normSq p=Quaternion.normSq q →
-      ∀ δ : ℝ, 0≤δ → (∀ i, |difference p q i|≤δ) → orbitSq p q≤(3 + Real.sqrt 18)*δ)
-    (p q : ℍ[ℝ]) (equal : Quaternion.normSq p=Quaternion.normSq q)
-    (ε : ℝ) (pos : 0≤ε) (obs : ∀ i, |reading (p,five i)-reading (q,five i)|≤ε) :
-    orbitSq p q≤((3 + Real.sqrt 18) * (29/6)) * Quaternion.normSq p * ε := by
+    (p q : ℍ[ℝ]) (equal : Quaternion.normSq p = Quaternion.normSq q)
+    (ε : ℝ) (pos : 0 ≤ ε) (obs : ∀ i, |reading (p,five i) - reading (q,five i)| ≤ ε) :
+    orbitSq p q ≤ min (2 * Quaternion.normSq p)
+      (((55 + Real.sqrt 40790) / 12) * Quaternion.normSq p * ε) := by
+  refine le_min (orbit_cap p q equal) ?_
   by_cases nz : Quaternion.normSq p = 0
   · have hp := Quaternion.normSq_eq_zero.mp nz
     have hq := Quaternion.normSq_eq_zero.mp (equal.symm.trans nz)
@@ -310,8 +327,8 @@ private theorem observed_stability
     change N*squared (five i)*|reading (p,five i)-reading (q,five i)| =
       2*|defect (difference p q) (five i)| at e
     linarith
-  have c := coefficients _ _ hd (determinant_zero p q) bounds
-  have oh := orbit p q equal _ (mul_nonneg (by norm_num) hd) c
+  have c := bound_coefficients _ _ hd (determinant_zero p q) bounds
+  have oh := orbit_bound p q equal _ hd c
   dsimp [N] at oh
   convert oh using 1
   ring
@@ -320,13 +337,15 @@ private def signal (t : ℝ) : ℍ[ℝ] := ⟨Real.sqrt (1-t^2),t,0,0⟩
 
 private theorem sharp_family (ε : ℝ) (he : 0≤ε) (lim : ε≤2) :
     ∃ q : ℍ[ℝ], Quaternion.normSq q=1 ∧
-      (∀ i, |reading (1,five i)-reading (q,five i)|≤ε) ∧ ε/2≤orbitSq 1 q := by
+      (∀ i, |reading (1,five i)-reading (q,five i)|≤ε) ∧
+      |reading (1,five 0) - reading (q,five 0)| = ε ∧
+      orbitSq 1 q = 2 * (1 - Real.sqrt (1 - ε / 2)) ∧ ε / 2 ≤ orbitSq 1 q := by
   let t := Real.sqrt (ε/2)
   have ht : t^2=ε/2 := Real.sq_sqrt (by linarith)
   have inside : 0≤1-t^2 := by linarith
   have sr : (Real.sqrt (1-t^2))^2=1-t^2 := Real.sq_sqrt inside
   have N : Quaternion.normSq (signal t)=1 := by simp [signal,Quaternion.normSq_def',sr]
-  refine ⟨signal t,N,?_,?_⟩
+  refine ⟨signal t,N,?_,?_,?_,?_⟩
   · intro i
     have nn : 0<squared (five i) := by fin_cases i <;> norm_num [five,squared]
     have h := weighted_read_difference 1 (signal t) (five i) (by simpa using N.symm)
@@ -336,6 +355,15 @@ private theorem sharp_family (ε : ℝ) (he : 0≤ε) (lim : ε≤2) :
     rw [E] at h
     apply abs_le.mpr
     fin_cases i <;> norm_num [five,defect,squared,ht] at h ⊢ <;> constructor <;> linarith
+  · have h := weighted_read_difference 1 (signal t) (five 0) (by simpa using N.symm)
+      (by norm_num) (by norm_num [five, squared])
+    norm_num [difference, signal, five, defect, squared, ht] at h
+    norm_num [five, signal, ht]
+    rw [h, show 2 * (ε / 2) = ε by ring, abs_of_nonneg he]
+  · rw [orbit_cost]
+    simp [signal, imagEnergy, imagDot, abs_of_nonneg (Real.sqrt_nonneg _), sr]
+    rw [← ht]
+    ring
   · unfold orbitSq
     rw [le_min_iff,le_min_iff,le_min_iff]
     repeat' apply And.intro
@@ -347,14 +375,18 @@ private theorem sharp_family (ε : ℝ) (he : 0≤ε) (lim : ε≤2) :
 error. On the unit sphere the lower-bound family realizes a proportional squared distance. -/
 def stabilityLaw (ε : ℝ) (read : ℍ[ℝ] × Vect → ℝ) : Prop :=
   (∀ p q : ℍ[ℝ], Quaternion.normSq p=Quaternion.normSq q →
-    (∀ i, |read (p,five i)-read (q,five i)|≤ε) → orbitSq p q≤((3 + Real.sqrt 18) * (29/6)) * Quaternion.normSq p * ε) ∧
+    (∀ i, |read (p,five i)-read (q,five i)|≤ε) →
+      orbitSq p q ≤ min (2 * Quaternion.normSq p)
+        (((55 + Real.sqrt 40790) / 12) * Quaternion.normSq p * ε)) ∧
   (ε≤2 → ∃ q : ℍ[ℝ], Quaternion.normSq q=1 ∧
-    (∀ i, |read (1,five i)-read (q,five i)|≤ε) ∧ ε/2≤orbitSq 1 q)
+    (∀ i, |read (1,five i)-read (q,five i)|≤ε) ∧
+      |read (1,five 0) - read (q,five 0)| = ε ∧
+      orbitSq 1 q = 2 * (1 - Real.sqrt (1 - ε / 2)) ∧ ε / 2 ≤ orbitSq 1 q)
 
 /-- Five fixed coaxial readings give a globally sharp square-root exponent for recovery up to
 sign and conjugation. The numerical coefficient in the upper bound is explicit. -/
 theorem coaxial_orbit_stability (ε : ℝ) (he : 0≤ε) : stabilityLaw ε reading :=
-  ⟨fun p q eq obs => observed_stability bound_coefficients orbit_bound p q eq ε he obs,
+  ⟨fun p q eq obs => observed_stability p q eq ε he obs,
     sharp_family ε he⟩
 
 end D5.S3.Geometry.UnitQuaternions.CoaxialOrbitStability
