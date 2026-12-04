@@ -34,6 +34,10 @@ private def point (i : Fin n) (a : Base i) (t : F) : Ambient n :=
 @[simp] private theorem point_other (i : Fin n) (a : Base i) (t : F) (j : Fin n)
     (h : j ≠ i) : point i a t j = a ⟨j, h⟩ := by simp [point, Equiv.funSplitAt, h]
 
+@[simp] private theorem point_split (i : Fin n) (x : Ambient n) :
+    point i (fun j => x j) (x i) = x :=
+  (Equiv.funSplitAt i F).symm_apply_apply x
+
 private theorem axis_point_same (i : Fin n) (a : Base i) (t : F) :
     coordinateAxis i + point i a t = point i a (1 + t) := by
   funext j
