@@ -750,4 +750,11 @@ theorem problem_7_1_twenty_three {n s t : ℕ}
   · rintro k ⟨A, B, hA, hB, rfl⟩
     exact_mod_cast hmax.2 ⟨A, B, hA, hB, rfl⟩
 
+namespace WeightedBasis
+
+export LowResidues
+  (linearIndependent_update_of_notMem_span exists_min_weight_independent_with_max)
+
+end WeightedBasis
+
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues
