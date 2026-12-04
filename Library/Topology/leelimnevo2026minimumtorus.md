@@ -921,3 +921,26 @@ to be checked.
 
 [Spherical reduction and replay data](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411187842)
 [Five-disjoint-edge proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411188553)
+
+## Exclusion of a five-dimensional incidence-two attachment defect
+
+The rational second-homology kernel must have dimension at least
+six for a globally minimum fourteen-label signed detecting support
+with triangle incidence two. At dimension five the normalization
+would have spherical links and exactly five split edges. The
+nonmatching split graphs of maximum degree two give sixty
+high-graph orbits and no compatible local link profiles. At a
+single degree-three hub all eight remaining profile tables fail.
+Higher split degrees and two degree-three hubs are excluded by
+degree excess, including when the hubs have common neighbors.
+Together with the disjoint split-pair case, this exhausts five edges.
+
+At dimension six the normalization still has no split vertices.
+The five-neighbor restriction-rank test excludes order-eight
+positive-genus links. For a candidate double fiber with two
+order-nine torus links, the degree sums and the same test on both
+projected stars rule out compatibility. Larger attachment kernels
+and other support-incidence cases remain open.
+
+[Dimension-five exclusion and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411804316)
+[Dimension-six vertex rigidity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411804929)
