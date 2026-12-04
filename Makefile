@@ -50,6 +50,15 @@ verify-omegamath-release:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/omegamath-verifier exec http:trureturing-omega-release http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" trureturing-omega-release
 .PHONY: verify-omegamath-release
 
+ifneq ($(wildcard Meta/inspector-manifests/mise.toml),)
+ifeq ($(wildcard Meta/tools-release.json),)
+test gate: | install-inspector-manifests
+.PHONY: install-inspector-manifests
+install-inspector-manifests:
+	@MISE_CEILING_PATHS="$(CURDIR)/Meta" mise -C Meta/inspector-manifests install http:trureturing-compiled-judge-runtime
+endif
+endif
+
 .PHONY: install-reg-interface
 install-reg-interface:
 	@$(REG_INTERFACE_MISE) install http:trureturing-interface-inventory
