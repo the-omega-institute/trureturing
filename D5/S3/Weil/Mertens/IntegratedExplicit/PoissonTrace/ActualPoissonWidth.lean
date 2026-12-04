@@ -557,6 +557,6 @@ theorem exists_background {η : ℝ} (hη : 0 < η) :
     simp [primeWeight, ArithmeticFunction.vonMangoldt_apply_prime (by decide : Nat.Prime 2)]
   have h3 : primeWeight 3 = log 3 / sqrt 3 := by
     simp [primeWeight, ArithmeticFunction.vonMangoldt_apply_prime (by decide : Nat.Prime 3)]
-  simpa only [h2, h3] using hEq t ht
+  simpa only [actualTrace, actualTraceSquare, actualFrequency, h2, h3] using hEq t ht
 
 end D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonWidth

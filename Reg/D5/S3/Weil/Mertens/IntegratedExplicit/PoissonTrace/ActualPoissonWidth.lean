@@ -66,9 +66,9 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     nhdsWithin_le_nhds (isOpen_Ioo.mem_nhds ⟨hql, hqu⟩)
   have hright : Tendsto B (𝓝[>] cut) (𝓝 1) := by
     apply tendsto_const_nhds.congr'
-    filter_upwards [hnear, self_mem_nhdsWithin measurableSet_Ioi] with t ht hd
+    filter_upwards [hnear, self_mem_nhdsWithin (s := Ioi cut)] with t ht hd
     have hnc : ¬ t ≤ cut := not_le.mpr hd
-    simpa only [if_neg hnc] using hvalue t ht
+    simpa only [ite_eq_right hnc] using hvalue t ht
   have hc := (hB.continuousOn cut hcut).continuousAt (isOpen_Ioo.mem_nhds hcut)
   have hh := tendsto_nhds_unique (hc.tendsto.mono_left nhdsWithin_le_nhds) hright
   rw [hb₀] at hh
