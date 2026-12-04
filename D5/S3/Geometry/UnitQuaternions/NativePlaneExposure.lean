@@ -7,6 +7,8 @@
    digest: For each native coordinate-plane catalogue a seven-slot exposure realizes its exact worst-direction intensity gain. -/
 import D5.S3.Geometry.UnitQuaternions.DirectionalIntensityFrame
 import Mathlib.Tactic
+import D5.S3.Geometry.UnitQuaternions.HurwitzComountedClick
+import D5.S3.Geometry.UnitQuaternions.PairedHopfSupport
 
 noncomputable section
 namespace D5.S3.Geometry.UnitQuaternions.NativePlaneExposure
@@ -197,5 +199,321 @@ def nativePlaneLaw (read : Observation → ℝ) : Prop :=
 one half through one equals the lesser of 2h(1−h)/3 and h/(5h+1). -/
 theorem sharp_native_plane_exposure : nativePlaneLaw reading :=
   fun _ hh => ⟨fun w r hw hm hr _ hg => catalogue_upper w r hw hm hh hr hg,seven_optimal hh⟩
+
+open D5.S3.Geometry.UnitQuaternions
+open HurwitzComountedClick HurwitzEndpointMoment HurwitzAxisCovariance
+open DirectionalIntensityFrame
+
+def coords (r : Ray) : Axis := ![r.a,r.b,r.c]
+def pole : Axis := ![1,0,0]
+def axialMount (a b : ℝ) (v : Axis) : Axis := ![v 0,b*v 1-a*v 2,a*v 1+b*v 2]
+
+private def outerFrame : Fin 7 → Frame :=
+  ![(1,false,true),(1,false,false),(2,false,false),(2,false,true),
+    (0,false,false),(0,true,false),(2,false,false)]
+private def innerFrame : Fin 7 → Frame :=
+  ![(1,false,true),(1,false,true),(2,false,false),(2,false,false),
+    (2,false,false),(2,false,false),(0,false,false)]
+
+private theorem frame_table (a b : ℝ) (hab : a^2+b^2=1) (i : Fin 7) :
+    act (outerFrame i) (axialMount a b (act (innerFrame i) pole)) = coords (seven a b hab i) := by
+  funext j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [act,negative,scalar,outerFrame,innerFrame,axialMount,pole,coords,seven,Fin.reduceAdd]
+
+/-- Every setting in the attaining menu is reached by two actual address conjugations
+on each side of the same axial mount. -/
+private theorem reachable_seven (a b : ℝ) (hab : a^2+b^2=1) (i : Fin 7) :
+    ∃ l₁ l₂ r₁ r₂ : Address,
+      word [l₁,l₂] (axialMount a b (word [r₁,r₂] pole)) = coords (seven a b hab i) := by
+  let l := realizingPair (outerFrame i)
+  let r := realizingPair (innerFrame i)
+  exact ⟨l.val.1,l.val.2,r.val.1,r.val.2,by
+    rw [l.property,r.property]
+    exact frame_table a b hab i⟩
+
+open D5.S3.Geometry.UnitQuaternions
+open HurwitzComountedClick HurwitzEndpointMoment HurwitzAxisCovariance
+open scoped Quaternion
+
+def imaginary (v : Axis) : ℍ[ℝ] := ⟨0,v 0,v 1,v 2⟩
+def inverseAddress (a : Address) : Address := (!a.1,!a.2.1,!a.2.2)
+
+private theorem inv_unit (a : Address) : unit (inverseAddress a)=star (unit a) := by
+  obtain ⟨x,y,z⟩ := a
+  cases x <;> cases y <;> cases z <;> ext <;> norm_num [inverseAddress,unit,sign]
+
+private theorem rotate_quaternion (a : Address) (v : Axis) :
+    imaginary (rotate a v)=unit a*imaginary v*star (unit a) := by
+  apply Quaternion.ext
+  · simp [imaginary]
+    ring
+  · rfl
+  · rfl
+  · rfl
+
+def axialSpin (c t : ℝ) : ℍ[ℝ] := ⟨c,t,0,0⟩
+
+private theorem axial_quaternion (c t : ℝ) (hct : c^2+t^2=1) (v : Axis) :
+    imaginary (axialMount (2*c*t) (c^2-t^2) v)=axialSpin c t*imaginary v*star (axialSpin c t) := by
+  have e := congrArg (fun x : ℝ => x*v 0) hct
+  apply Quaternion.ext <;> simp [imaginary,axialSpin,axialMount] <;> nlinarith only [e]
+
+/-- Bilateral chronological gate word followed by the Hopf readout at the i pole. -/
+def observe (w : List Gate) (q : ℍ[ℝ]) : ℍ[ℝ] :=
+  let e := run w q
+  e*imaginary pole*star e
+
+private theorem intertwines (l₁ l₂ r₁ r₂ : Address) (c t : ℝ) (hct : c^2+t^2=1) :
+    observe [(l₁,inverseAddress r₂),(l₂,inverseAddress r₁)] (axialSpin c t) =
+    imaginary (word [l₁,l₂] (axialMount (2*c*t) (c^2-t^2) (word [r₁,r₂] pole))) := by
+  simp only [observe,run,List.foldl_cons,List.foldl_nil,inv_unit,star_star,star_mul,
+    word,rotate_quaternion,axial_quaternion c t hct]
+  simp only [mul_assoc]
+
+private theorem spin_square (c t : ℝ) (hct : c^2+t^2=1) : (2*c*t)^2+(c^2-t^2)^2=1 := by
+  linear_combination (c^2+t^2+1)*hct
+
+private theorem native_seven (c t : ℝ) (hct : c^2+t^2=1) (i : Fin 7) :
+    ∃ g₁ g₂ : Gate, observe [g₁,g₂] (axialSpin c t) =
+      imaginary (coords (seven (2*c*t) (c^2-t^2) (spin_square c t hct) i)) := by
+  obtain ⟨l₁,l₂,r₁,r₂,e⟩ := reachable_seven _ _ (spin_square c t hct) i
+  exact ⟨_,_,(intertwines l₁ l₂ r₁ r₂ c t hct).trans (congrArg imaginary e)⟩
+
+open Finset
+open D5.S3.Geometry.UnitQuaternions
+open HurwitzComountedClick HurwitzEndpointMoment HurwitzAxisCovariance
+
+def vectorCatalogue (h : ℝ) (v : Axis) : Prop :=
+  (∑ i, (v i)^2)=1 ∧ (∃ i,v i=0) ∧ ∀ i, squareLevel h ((v i)^2)
+
+private def shift (a : Address) : Fin 3 :=
+  if xor a.1 (xor a.2.1 a.2.2) then 2 else 1
+
+private theorem cycle_squares (a : Address) (v : Axis) (i : Fin 3) :
+    (rotate a v i)^2 = (v (i+shift a))^2 := by
+  obtain ⟨p,q,r⟩ := a
+  cases p <;> cases q <;> cases r <;> fin_cases i <;>
+    norm_num [rotate,unit,sign,shift,Fin.reduceAdd] <;> ring
+
+private theorem stable_rotate {h : ℝ} {v : Axis} (hv : vectorCatalogue h v) (a : Address) :
+    vectorCatalogue h (rotate a v) := by
+  refine ⟨?_,?_,fun i => by rw [cycle_squares]; exact hv.2.2 _⟩
+  · simp_rw [cycle_squares]
+    have unit := hv.1
+    rw [Fin.sum_univ_three] at unit ⊢
+    generalize shift a = k
+    fin_cases k <;> simp [Fin.reduceAdd] <;> linarith only [unit]
+  · obtain ⟨i,hi⟩ := hv.2.1
+    refine ⟨i-shift a,?_⟩
+    have e := cycle_squares a v (i-shift a)
+    rw [sub_add_cancel,hi] at e
+    nlinarith only [e]
+
+private theorem stable_word {h : ℝ} (w : List Address) {v : Axis} (hv : vectorCatalogue h v) :
+    vectorCatalogue h (word w v) := by
+  induction w generalizing v with
+  | nil => exact hv
+  | cons a w ih => exact ih (stable_rotate hv a)
+
+private theorem signed_pole {v : Axis} (hv : vectorCatalogue 1 v) :
+    ∃ e : ℝ, e^2=1 ∧ (v=![e,0,0] ∨ v=![0,e,0] ∨ v=![0,0,e]) := by
+  have unit := hv.1
+  rw [Fin.sum_univ_three] at unit
+  have one (i : Fin 3) (hn : v i ≠ 0) : (v i)^2=1 := by
+    rcases hv.2.2 i with l|l|l|l
+    · exact (hn (sq_eq_zero_iff.mp l)).elim
+    · exact l
+    · exact l
+    · have gone : (v i)^2=0 := by simpa using l
+      exact (hn (sq_eq_zero_iff.mp gone)).elim
+  by_cases x : v 0=0
+  · by_cases y : v 1=0
+    · refine ⟨v 2,by nlinarith only [unit,x,y],Or.inr (Or.inr ?_)⟩
+      funext i; fin_cases i <;> simp [x,y]
+    · have hy := one 1 y
+      have z : v 2=0 := by nlinarith only [hy,unit,sq_nonneg (v 0)]
+      refine ⟨v 1,hy,Or.inr (Or.inl ?_)⟩
+      funext i; fin_cases i <;> simp [x,z]
+  · have hx := one 0 x
+    have y : v 1=0 := by nlinarith only [hx,unit,sq_nonneg (v 2)]
+    have z : v 2=0 := by nlinarith only [hx,unit,sq_nonneg (v 1)]
+    refine ⟨v 0,hx,Or.inl ?_⟩
+    funext i; fin_cases i <;> simp [y,z]
+
+private theorem mounted_catalogue (a b : ℝ) (hu : a^2+b^2=1) {v : Axis}
+    (hv : vectorCatalogue 1 v) : vectorCatalogue (b^2) (axialMount a b v) := by
+  obtain ⟨e,he,H⟩ := signed_pole hv
+  have ha : a^2=1-b^2 := by linarith only [hu]
+  rcases H with rfl|rfl|rfl
+  · refine ⟨?_,⟨1,?_⟩,?_⟩
+    · simp [Fin.sum_univ_three,axialMount,he]
+    · simp [axialMount]
+    · intro i; fin_cases i <;> simp [axialMount,squareLevel,he]
+  · refine ⟨?_,⟨0,?_⟩,?_⟩
+    · simpa [Fin.sum_univ_three,axialMount,mul_pow,he,add_comm] using hu
+    · rfl
+    · intro i; fin_cases i <;> simp [axialMount,squareLevel,mul_pow,ha,he]
+  · refine ⟨?_,⟨0,?_⟩,?_⟩
+    · simpa [Fin.sum_univ_three,axialMount,mul_pow,he,add_comm] using hu
+    · rfl
+    · intro i; fin_cases i <;> simp [axialMount,squareLevel,mul_pow,ha,he]
+
+private theorem closure (left right : List Address) (a b : ℝ) (hu : a^2+b^2=1) :
+    vectorCatalogue (b^2) (word left (axialMount a b (word right pole))) := by
+  apply stable_word
+  apply mounted_catalogue a b hu
+  apply stable_word
+  refine ⟨by norm_num [pole,Fin.sum_univ_three],⟨1,rfl⟩,?_⟩
+  intro i
+  fin_cases i <;> norm_num [pole,squareLevel]
+
+open Finset
+open D5.S3.Geometry.UnitQuaternions
+open HurwitzComountedClick HurwitzEndpointMoment HurwitzAxisCovariance
+open scoped Quaternion
+
+private def rotor : List Address → ℍ[ℝ]
+  | [] => 1
+  | a::w => rotor w*unit a
+
+private theorem compose_rotor (u v : List Address) : rotor (u++v)=rotor v*rotor u := by
+  induction u with
+  | nil => simp [rotor]
+  | cons a w ih => simp [rotor,ih,mul_assoc]
+
+private theorem reverse_rotor (w : List Address) :
+    rotor (w.reverse.map inverseAddress)=star (rotor w) := by
+  induction w with
+  | nil => simp [rotor]
+  | cons a w ih =>
+    simp only [List.reverse_cons,List.map_append,List.map_cons,List.map_nil,compose_rotor,
+      rotor,one_mul,ih,inv_unit,star_mul]
+
+private theorem word_rotor (w : List Address) (v : Axis) :
+    imaginary (word w v)=rotor w*imaginary v*star (rotor w) := by
+  induction w generalizing v with
+  | nil => simp [word,rotor]
+  | cons a w ih => simp [word,ih,rotate_quaternion,rotor,star_mul,mul_assoc]
+
+private theorem gate_rotor (w : List Gate) (q : ℍ[ℝ]) :
+    run w q = rotor (w.map Prod.fst)*q*star (rotor (w.map Prod.snd)) := by
+  induction w generalizing q with
+  | nil => simp [run,rotor]
+  | cons g w ih =>
+    change run w (unit g.1*q*star (unit g.2))=_
+    rw [ih]
+    simp [rotor,star_mul,mul_assoc]
+
+/-- The reversal in the right-hand address word follows from the Hopf conjugation. -/
+private theorem native_closure (w : List Gate) (c t : ℝ) (hct : c^2+t^2=1) :
+    ∃ v : Axis, vectorCatalogue ((c^2-t^2)^2) v ∧
+      observe w (axialSpin c t)=imaginary v := by
+  let l := w.map Prod.fst
+  let r := (w.map Prod.snd).reverse.map inverseAddress
+  refine ⟨word l (axialMount (2*c*t) (c^2-t^2) (word r pole)),
+    closure l r _ _ (spin_square c t hct),?_⟩
+  simp only [observe, gate_rotor, word_rotor, axial_quaternion c t hct,
+    l, r, reverse_rotor, star_mul, star_star]
+  simp only [mul_assoc]
+
+open Finset
+open D5.S3.Geometry.UnitQuaternions
+open HurwitzEndpointMoment DirectionalIntensityFrame
+open scoped Quaternion
+
+private theorem ray_catalogue {v : HurwitzAxisCovariance.Axis} {r : Ray} {h : ℝ}
+    (hv : vectorCatalogue h v) (e : imaginary v=imaginary (coords r)) : catalogue h r := by
+  have ve : v=coords r := by
+    funext j
+    fin_cases j
+    · exact congrArg QuaternionAlgebra.imI e
+    · exact congrArg QuaternionAlgebra.imJ e
+    · exact congrArg QuaternionAlgebra.imK e
+  rw [ve] at hv
+  refine ⟨?_,hv.2.2 0,hv.2.2 1,hv.2.2 2⟩
+  obtain ⟨j,hj⟩ := hv.2.1
+  fin_cases j <;> simp [coords] at hj <;> tauto
+
+def wordGain (q : ℍ[ℝ]) (g : ℝ) : Prop :=
+  ∃ (n : ℕ) (w : Fin n → ℝ) (ray : Fin n → Ray) (words : Fin n → List Gate),
+    (∀ i,0 ≤ w i) ∧ (∑ i,w i)=1 ∧
+    (∀ i, observe (words i) q=imaginary (coords (ray i))) ∧ guarantee w ray g
+
+private theorem word_bound (c t : ℝ) (hu : c^2+t^2=1) (hh : (c^2-t^2)^2 ∈ Set.Icc (1/2) 1)
+    {g : ℝ} (bd : wordGain (axialSpin c t) g) : g ≤ sharp ((c^2-t^2)^2) := by
+  obtain ⟨n,w,r,ws,hw,mass,hread,hg⟩ := bd
+  apply catalogue_upper w r hw mass hh _ hg
+  intro i
+  obtain ⟨v,hv,eq⟩ := native_closure (ws i) c t hu
+  exact ray_catalogue hv (eq.symm.trans (hread i))
+/-- The gain available from normalized menus of native words, with the actual
+directional observation selected as an argument. -/
+def measuredWordGain (q : ℍ[ℝ]) (g : ℝ) (read : Observation → ℝ) : Prop :=
+  ∃ (n : ℕ) (w : Fin n → ℝ) (r : Fin n → Ray) (words : Fin n → List Gate),
+    (∀ i,0≤w i) ∧ (∑ i,w i)=1 ∧
+    (∀ i,observe (words i) q=imaginary (coords (r i))) ∧ measuredGain w r g read
+
+def registeredGain : ℝ := 32016868278998400/1151936657823500641
+
+/-- Arbitrary-length words cannot exceed the calibrated gain. Two native gates
+per setting suffice, and the seventh exposure has zero mass. -/
+private def sevenWordLaw (read : Observation → ℝ) : Prop :=
+  IsGreatest {g : ℝ | measuredWordGain (PairedHopfSupport.spin : ℍ[ℝ]) g read} registeredGain ∧
+  ∃ (r : Fin 7 → Ray) (g₁ g₂ : Fin 7 → Gate),
+    (∀ i,observe [g₁ i,g₂ i] (PairedHopfSupport.spin : ℍ[ℝ])=imaginary (coords (r i))) ∧
+    measuredGain (exposure (2/3) (1/3)) r registeredGain read ∧
+    (∀ i : Fin 7, i≠6 → exposure (2/3) (1/3) i=1/6) ∧ exposure (2/3) (1/3) 6=0
+
+/-- The registered Hopf spin has exact all-word Frobenius gain
+32016868278998400/1151936657823500641. Six equally weighted physical settings attain it. -/
+private theorem registered_seven_exposure : sevenWordLaw reading := by
+  let c : ℝ := 180/181
+  let t : ℝ := -19/181
+  let a := 2*c*t
+  let b := c^2-t^2
+  have init : (PairedHopfSupport.spin : ℍ[ℝ]) = axialSpin c t := rfl
+  have hct : c^2+t^2=1 := by norm_num [c,t]
+  have hab : a^2+b^2=1 := spin_square c t hct
+  choose g₁ g₂ ht using native_seven c t hct
+  let r := seven a b hab
+  have obs (i : Fin 7) : observe [g₁ i,g₂ i] (PairedHopfSupport.spin : ℍ[ℝ])=
+      imaginary (coords (r i)) := by rw [init]; exact ht i
+  have gain : measuredGain (exposure (2/3) (1/3)) r registeredGain reading := by
+    apply seven_guarantee <;> norm_num [a,b,c,t,registeredGain]
+  refine ⟨⟨⟨7,_,r,fun i => [g₁ i,g₂ i],exposure_positive (by norm_num) (by norm_num)
+    (by norm_num),exposure_unit _ _,obs,gain⟩,?_⟩,r,g₁,g₂,obs,gain,?_,?_⟩
+  · intro k hk
+    rw [init] at hk
+    have hh : b^2 ∈ Set.Icc (1/2) 1 := by norm_num [Set.mem_Icc,b,c,t]
+    have bound := word_bound c t hct hh hk
+    have val : sharp (b^2)=registeredGain := by norm_num [sharp,b,c,t,registeredGain]
+    exact bound.trans val.le
+  · intro i ne
+    fin_cases i <;> norm_num [exposure] at *
+  · norm_num [exposure]
+
+/-- Every word menu uses the physical endpoint of its finite gate sequence. At the
+registered spin six two-gate settings of equal positive exposure attain the all-word optimum. -/
+def nativeWordLaw (read : Observation → ℝ) : Prop :=
+  IsGreatest {g : ℝ | measuredWordGain (PairedHopfSupport.spin : ℍ[ℝ]) g read} registeredGain ∧
+  ∃ (r : Fin 6 → Ray) (a b : Fin 6 → Gate),
+      (∀ i, observe [a i,b i] (PairedHopfSupport.spin : ℍ[ℝ])=imaginary (coords (r i))) ∧
+      measuredGain (fun _ => 1/6) r registeredGain read
+
+/-- The best arbitrary-length gate-word menu is attained by six equally weighted two-gate
+settings. Its squared Frobenius gain is 32016868278998400/1151936657823500641. -/
+theorem registered_word_exposure : nativeWordLaw reading := by
+  have law := registered_seven_exposure
+  refine ⟨law.1,?_⟩
+  obtain ⟨r,a,b,obs,gain,first,last⟩ := law.2
+  refine ⟨fun i => r i.castSucc,fun i => a i.castSucc,fun i => b i.castSucc,
+    fun i => obs i.castSucc,?_⟩
+  intro H
+  have h := gain H
+  rw [Fin.sum_univ_castSucc] at h
+  have endWeight : exposure (2/3) (1/3) (Fin.last 6)=0 := last
+  rw [endWeight,zero_mul,add_zero] at h
+  simpa only [fun i : Fin 6 => first i.castSucc (Fin.castSucc_ne_last i)] using h
 
 end D5.S3.Geometry.UnitQuaternions.NativePlaneExposure
