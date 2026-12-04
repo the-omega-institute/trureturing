@@ -170,7 +170,11 @@ everything above; a green check here is not evidence that the prose is clean.
 A new theorem must go in a new Lean module. Before writing into an existing module, check whether it is a frozen state member:
 
 ```sh
-dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- ledger-frozen --target D5/path/Module.lean
+(
+  mise -q -C Meta/frozen-membership install http:trureturing-frozen-refresh || exit 2
+  reader=$(mise -C Meta/frozen-membership which --tool http:trureturing-frozen-refresh trureturing-frozen-refresh) || exit 2
+  "$reader" membership D5/path/Module.lean
+)
 ```
 
 Exit 0 means frozen; exit 1 means not frozen; any other result is a failed check. State membership is explicit: `Golden/Frozen/state/<module>.lean.json` exists exactly for registered modules. Each state record pins the module statement and all included declaration names and kinds. Registration or repinning uses the module scope report and writes only that module record, skipping identical bytes. If the atom genuinely belongs inside an existing frozen module, do not edit it: end `open`, naming that module and the frozen-ledger constraint.
