@@ -8,6 +8,7 @@
 
 import D5.S3.Analytic.GoldenTomography.FiniteVandermondeTomography
 import D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FourthSegmentLawRecovery
+import D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl
 import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -323,7 +324,7 @@ private theorem posterior_supported {n : ℕ} (e : Fin n ↪ Depth)
     (hc : run h = some c) (hμ : Supported e μ) :
     Supported e (posterior μ h c hc) := by
   intro k hk
-  simp [posterior, PMF.normalize_apply, hμ k hk]
+  simp [posterior_apply, hμ k hk]
 
 open FourthSegmentLawRecovery in
 theorem native_finite_window_recovers {n : ℕ} (e : Fin n ↪ Depth)
@@ -483,7 +484,7 @@ private theorem survival_posterior_formula (μ : PMF Depth) (h : List Operation)
       (μ k).toReal * (likelihood h k).toReal * xi k^j *
         (match s with | .p => 1 | .beta => 1-(rate k : ℝ)) /
         (normalizer μ (survivalHistory h j s)).toReal := by
-  rw [posterior, PMF.normalize_apply, continuation_likelihood]
+  rw [posterior_apply, continuation_likelihood]
   cases s <;> simp only [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_inv,
     ENNReal.toReal_one, alpha_real,beta_real,xi,normalizer,div_eq_mul_inv] <;> ring
 
