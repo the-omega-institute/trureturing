@@ -1134,3 +1134,18 @@ dimension twenty. Independent replay regenerated the retained
 triangulations and verified the counts.
 
 [Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7417375898)
+
+## Exclusion of attachment-kernel dimensions twenty-one through twenty-seven
+
+A globally support-minimal fourteen-label signed detecting support with
+triangle incidence two has rational second-homology attachment kernel of
+dimension at least twenty-eight. The fourteen-vertex torus census and the
+projected rank condition leave two projections with one repeated neighbor.
+Their rooted component histograms exclude a pair of genus-one vertices
+with exactly one split spoke. Counting split incidences leaves a final
+budget, which is ruled out by averaging the Euler contributions and
+applying the single-trace bound. The result also excludes genus-one
+vertices without a split spoke. The independent reviews reproduced the
+histogram bounds and checked the fourteen-vertex census receipts and filter.
+
+[Proofs and independent audits](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7417513689)

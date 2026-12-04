@@ -112,12 +112,12 @@ class ConsumerTests(unittest.TestCase):
         tests = [".github/scripts/test-omega-ci-workers.py", "src/D5Checks/test_pure_mathlib.py"]
         for purpose in ("pull-request", "push"):
             self.assertFalse(selection(contract, tests, purpose)["hits"]["omega-consumer"])
-        self.assertEqual(consumer.activation(contract, tests), "skip")
+        self.assertEqual(consumer.activation(tests), "skip")
         source = ["Reg/Example.lean", "Blueprint/Example.md", *tests]
-        self.assertEqual(consumer.activation(contract, source), "headers")
+        self.assertEqual(consumer.activation(source), "headers")
         for shared in consumer.RELEASE_INPUTS | consumer.SHARED:
             with self.subTest(shared=shared):
-                self.assertEqual(consumer.activation(contract, source + [shared]), "run")
+                self.assertEqual(consumer.activation(source + [shared]), "run")
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_workflow_changes_only_trigger_omega_when_its_inputs_change(self):
@@ -140,12 +140,11 @@ jobs:
             (base, base.replace(b"omega-consumer:", b"omega-report:"), "run"),
             (base, base + b"  filemap: [\n", "run"),
         )
-        contract, _ = load(consumer.ROOT)
         paths = [consumer.CURRENT_WORKFLOW, "Meta/FILEMAP.toml"]
         for before, after, expected in variants:
             for old, new in ((before, after), (after, before)):
                 with self.subTest(new=new), patch.object(consumer.subprocess, "check_output", side_effect=[old, new]):
-                    self.assertEqual(consumer.activation(contract, consumer.effective_paths(paths, "a" * 40)),
+                    self.assertEqual(consumer.activation(consumer.effective_paths(paths, "a" * 40)),
                                      expected)
 
     def test_workflow_refinement_falls_back_when_inputs_are_unavailable(self):
@@ -164,7 +163,6 @@ jobs:
         adapter = Mock()
         adapter.import_graph.return_value = ({}, self.graph)
         adapter.consumers.return_value = self.eligible
-        contract, _ = load(consumer.ROOT)
         all_consumers = sorted(name for name in self.eligible if consumer.namespace(name) in consumer.CONSUMER_ROOTS)
         for extra, route, selected, verify in (
             ([], "skip", [], False),
@@ -177,7 +175,7 @@ jobs:
             with self.subTest(extra=extra), patch.object(consumer, "read_changed", return_value=paths), \
                  patch.object(consumer.subprocess, "check_output", side_effect=[before, after] * 2), \
                  patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
-                self.assertEqual(consumer.activation(contract, consumer.effective_paths(paths, "a" * 40)), route)
+                self.assertEqual(consumer.activation(consumer.effective_paths(paths, "a" * 40)), route)
                 scope, _, _ = consumer.discover(manifest, "a" * 40)
                 self.assertEqual(scope, {"consumers": selected, "verify_release": verify})
 
@@ -194,18 +192,18 @@ jobs:
 
     def test_scribe_makefile_changes_skip_omega(self):
         contract, _ = load(consumer.ROOT)
-        with patch.object(consumer, "portable_adapter") as adapter, \
-             patch.object(consumer.subprocess, "run") as run:
+        with patch.object(consumer, "portable_adapter") as adapter:
             for paths in (["Makefile"], ["Makefile", ".config/mise/conf.d/scribe.toml", "Meta/FILEMAP.toml"]):
                 with self.subTest(paths=paths), patch.object(consumer, "read_changed", return_value=paths), \
                      patch.object(sys, "argv", ["omega-consumer.py", "--changed", "changed"]):
                     for purpose in ("pull-request", "push"):
                         self.assertEqual(selection(contract, paths, purpose)["hits"],
                                          {"current": True, "filemap": True, "omega-consumer": False})
-                    self.assertEqual(consumer.activation(contract, paths), "skip")
-                    consumer.main()
+                    self.assertEqual(consumer.activation(paths), "skip")
+                    with patch.object(consumer.subprocess, "run") as run:
+                        consumer.main()
+                        run.assert_not_called()
                     adapter.assert_not_called()
-                    run.assert_not_called()
 
     def test_only_affected_reg_modules_on_reg_pin_change(self):
         self.assertEqual(consumer.select(self.graph, self.eligible, ["Reg/lake-manifest.json"]),
@@ -346,7 +344,7 @@ jobs:
         for changed in cases:
             for purpose in ("pull-request", "push"):
                 with self.subTest(paths=changed, purpose=purpose):
-                    self.assertEqual(consumer.activation(contract, changed), "run")
+                    self.assertEqual(consumer.activation(changed), "run")
                     hits = selection(contract, changed, purpose)["hits"]
                     self.assertTrue(hits["omega-consumer"])
                     self.assertNotIn("omega", hits)
@@ -365,7 +363,7 @@ jobs:
             with self.subTest(purpose=purpose):
                 hits = selection(contract, paths, purpose)["hits"]
                 self.assertTrue(hits["omega-consumer"])
-                self.assertEqual(consumer.activation(contract, paths), "headers")
+                self.assertEqual(consumer.activation(paths), "headers")
                 hits["omega-consumer"] = False
                 needs = {"detect": {"result": "success"}, "omega-consumer": {"result": "skipped"},
                          "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}},
