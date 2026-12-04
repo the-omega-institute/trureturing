@@ -8,7 +8,6 @@
 
 module
 
-public import D5.S3.Quantum.Algebra.GramUnitaryExtension
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import Mathlib.Data.Matrix.Block
@@ -63,6 +62,7 @@ def compatibleFiber (h : Fin 2 → ℝ) (B : Fin 2 → Matrix ι ι ℂ)
     (C : Matrix ι ι ℂ) : Set (Matrix ι (Fin 2) ℂ) :=
   {W | columnCovariance W = C ∧ blockCancellation h B W = 0}
 
+omit [Fintype ι] [DecidableEq ι] in
 theorem hermitianBlock_isHermitian (h : ℝ) {B : Matrix ι ι ℂ}
     (hB : B.IsHermitian) (w : ι → ℂ) : (hermitianBlock h B w).IsHermitian := by
   apply Matrix.IsHermitian.ext
@@ -83,7 +83,7 @@ private theorem blockSquareSum_top (h : Fin 2 → ℝ)
     blockSquareSum h B W (Sum.inl ()) (Sum.inl ()) =
       (∑ a : Fin 2, (h a : ℂ) ^ 2) + (columnCovariance W).trace := by
   simp only [blockSquareSum, Matrix.sum_apply, pow_two, Matrix.mul_apply,
-    Fintype.sum_sum_type, hermitianBlock, Matrix.fromBlocks, Matrix.of_apply,
+    Fintype.sum_sum_type, hermitianBlock,
     Fintype.sum_unique, columnCovariance, Matrix.trace, Matrix.diag_apply,
     Matrix.conjTranspose_apply]
   rw [Finset.sum_add_distrib, Finset.sum_comm]
@@ -98,7 +98,7 @@ private theorem blockSquareSum_lower (h : Fin 2 → ℝ)
     (B : Fin 2 → Matrix ι ι ℂ) (W : Matrix ι (Fin 2) ℂ) (i : ι) :
     blockSquareSum h B W (Sum.inr i) (Sum.inl ()) = blockCancellation h B W i := by
   simp only [blockSquareSum, Matrix.sum_apply, pow_two, Matrix.mul_apply,
-    Fintype.sum_sum_type, hermitianBlock, Matrix.fromBlocks, Matrix.of_apply,
+    Fintype.sum_sum_type, hermitianBlock,
     Fintype.sum_unique, blockCancellation, Finset.sum_apply, Pi.add_apply,
     Pi.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct]
   apply Finset.sum_congr rfl
@@ -110,7 +110,7 @@ private theorem blockSquareSum_plane (h : Fin 2 → ℝ)
     blockSquareSum h B W (Sum.inr i) (Sum.inr j) =
       ((∑ a : Fin 2, (B a) ^ 2) + columnCovariance W) i j := by
   simp only [blockSquareSum, Matrix.sum_apply, pow_two, Matrix.mul_apply,
-    Fintype.sum_sum_type, hermitianBlock, Matrix.fromBlocks, Matrix.of_apply,
+    Fintype.sum_sum_type, hermitianBlock,
     Fintype.sum_unique, columnCovariance, Matrix.conjTranspose_apply,
     Matrix.add_apply, Finset.sum_add_distrib]
   ring
@@ -180,6 +180,7 @@ theorem compatibleFiber_iff_square (h : Fin 2 → ℝ)
     obtain ⟨hC, hL⟩ := (blockSquareSum_eq_iff_covariance_cancellation h hB W W₀).mp hs
     exact ⟨hC, hL.trans h₀⟩
 
+omit [DecidableEq ι] in
 theorem trace_hermitianBlock (h : ℝ) (B : Matrix ι ι ℂ) (w : ι → ℂ) :
     (hermitianBlock h B w).trace = (h : ℂ) + B.trace := by
   simp [Matrix.trace, Matrix.diag_apply, Fintype.sum_sum_type, hermitianBlock]
@@ -195,6 +196,7 @@ def blockOriginal (h : Fin 2 → ℝ) (B : Fin 2 → Matrix ι ι ℂ)
   hermitianBlock (h 0) (B 0) (fun i => W i 0) +
     Complex.I • hermitianBlock (h 1) (B 1) (fun i => W i 1)
 
+omit [DecidableEq ι] in
 /-- Changing the actual coupling preserves both component traces and hence
 the complex original trace. -/
 theorem blockOriginal_trace_eq (h : Fin 2 → ℝ)
@@ -210,7 +212,7 @@ private theorem cartesian_square {κ : Type*} [Fintype κ] [DecidableEq κ]
   have hI : star Complex.I = -Complex.I := Complex.conj_I
   simp only [hI, add_mul, mul_add, smul_mul_assoc, mul_smul_comm, smul_smul,
     smul_add, neg_mul, Complex.I_mul_I, pow_two]
-  module
+  match_scalars <;> norm_num [Complex.I_sq]
 
 theorem quadraticModulus_blockOriginal (h : Fin 2 → ℝ)
     {B : Fin 2 → Matrix ι ι ℂ} (hB : ∀ a, (B a).IsHermitian)

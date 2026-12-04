@@ -22,7 +22,9 @@ internal sealed class CompatibleFiberDocument : IScribeDocumentDefinition
             Entry("hermitianBlock_isHermitian", "Actual Hermitian components",
                 "For every real h, Hermitian B and arbitrary complex w, "
                 + "the full block H(h,B,w) is Hermitian. Both opposite cross blocks "
-                + "are retained as adjoints of the same complex column."),
+                + "are retained as adjoints of the same complex column. This "
+                + "assertion also holds for arbitrary index types without finiteness "
+                + "or decidable equality."),
             Entry("blockSquareSum_eq_of_covariance_cancellation", "The same full square",
                 "For any two real scalars h, two Hermitian matrices B on I, "
                 + "and arbitrary complex I-by-two arrays W and W0, suppose "

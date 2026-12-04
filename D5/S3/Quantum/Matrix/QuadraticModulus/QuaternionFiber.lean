@@ -6,12 +6,11 @@
    utility: none
    digest: Complex covariance fibers retain their phase and quaternion cancellation. -/
 
-module
-
-public import D5.S3.Quantum.Matrix.QuadraticModulus.CompatibleFiber
-public import D5.S3.Geometry.Orthogonality.SpinCovers.SU2xSU2SO4Cover
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Tactic.FieldSimp
+import D5.S3.Quantum.Matrix.QuadraticModulus.CompatibleFiber
+import D5.S3.Quantum.Algebra.GramUnitaryExtension
+import D5.S3.Geometry.Orthogonality.SpinCovers.SU2xSU2SO4Cover
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # Complex phase and quaternion coordinates of the compatible fiber
@@ -20,8 +19,6 @@ Equal covariance uses the equal-Gram unitary extension on adjoints. The
 public spin-cover action supplies quaternion coordinates for the resulting
 determinant-one unitary. The global complex phase is retained separately.
 -/
-
-@[expose] public section
 
 noncomputable section
 
@@ -35,6 +32,18 @@ local notation "QMat" => OmegaMath.SU2xSU2SO4Cover.quaternionMatrix
 /-- Quaternion coordinates in the order used by the two-column fiber. -/
 def fiberSpinor (q : Fin 4 → ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   QMat ![q 0, q 3, q 2, q 1]
+
+private theorem swapped_spinor_norm (p : Fin 4 → ℝ) (hp : ∑ i, p i ^ 2 = 1) :
+    ∑ i : Fin 4, (![p 0, p 3, p 2, p 1] i) ^ 2 = 1 := by
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero] at hp ⊢
+  linarith
+
+private theorem swapped_spinor_matrix (p : Fin 4 → ℝ) :
+    fiberSpinor ![p 0, p 3, p 2, p 1] = QMat p := by
+  unfold fiberSpinor
+  congr 1
+  funext i
+  fin_cases i <;> rfl
 
 private theorem fiberSpinor_unitary (q : Fin 4 → ℝ) (hq : ∑ i, q i ^ 2 = 1) :
     fiberSpinor q ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
@@ -71,9 +80,11 @@ private theorem unitary_phase_spinor (U : Matrix.unitaryGroup (Fin 2) ℂ) :
   let S : Matrix (Fin 2) (Fin 2) ℂ := z⁻¹ • (U : Matrix (Fin 2) (Fin 2) ℂ)
   have hSn : S ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
     apply Matrix.mem_unitaryGroup_iff'.2
+    simp only [Matrix.star_eq_conjTranspose]
     dsimp [S]
-    rw [Matrix.conjTranspose_smul, smul_mul_assoc, mul_smul_comm, smul_smul,
-      Matrix.mem_unitaryGroup_iff'.mp U.property]
+    have hUU : (U : Matrix (Fin 2) (Fin 2) ℂ)ᴴ * U = 1 := by
+      simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff'.mp U.property
+    rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hUU]
     have hzi : ‖z⁻¹‖ = 1 := by simp [hzn]
     rw [phase_star_mul hzi, one_smul]
   have hSd : S.det = 1 := by
@@ -88,17 +99,21 @@ private theorem unitary_phase_spinor (U : Matrix.unitaryGroup (Fin 2) ℂ) :
   let e : Fin 4 → ℝ := ![1, 0, 0, 0]
   let p := OmegaMath.SU2xSU2SO4Cover.so4OfSU2xSU2 S' 1 *ᵥ e
   have hp : QMat p = S := by
-    simpa [p, e, OmegaMath.SU2xSU2SO4Cover.quaternionMatrix] using
-      OmegaMath.SU2xSU2SO4Cover.so4OfSU2xSU2_action S' 1 e
+    have he : QMat e = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+      ext i j
+      fin_cases i <;> fin_cases j <;> rfl
+    have heq := OmegaMath.SU2xSU2SO4Cover.so4OfSU2xSU2_action S' 1 e
+    change QMat p = S * QMat e * (1 : Matrix (Fin 2) (Fin 2) ℂ)ᴴ at heq
+    simpa only [he, Matrix.conjTranspose_one, Matrix.mul_one] using heq
   have hpn : ∑ i : Fin 4, p i ^ 2 = 1 := by
     have hdet := OmegaMath.SU2xSU2SO4Cover.quaternionMatrix_det p
     rw [hp, hSd] at hdet
     exact_mod_cast hdet.symm
   let q : Fin 4 → ℝ := ![p 0, p 3, p 2, p 1]
   have hq : ∑ i : Fin 4, q i ^ 2 = 1 := by
-    simpa [q, Fin.sum_univ_succ, add_comm, add_left_comm, add_assoc] using hpn
+    exact swapped_spinor_norm p hpn
   have hqmat : fiberSpinor q = S := by
-    simpa [fiberSpinor, q] using hp
+    exact (swapped_spinor_matrix p).trans hp
   refine ⟨z, q, hzn, hq, ?_⟩
   rw [hqmat]
   dsimp [S]
@@ -112,17 +127,17 @@ private theorem right_unitary_factor (W F : Matrix ι (Fin 2) ℂ)
   obtain ⟨U, hU⟩ :=
     D5.S3.Quantum.Algebra.GramUnitaryExtension.exists_unitary_mul_eq_of_conjTranspose_mul_eq
       Wᴴ Fᴴ (by simpa [columnCovariance] using h)
-  refine ⟨star U, ?_⟩
+  refine ⟨U⁻¹, ?_⟩
   have hadj := congrArg Matrix.conjTranspose hU
-  simpa only [Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_mul] using hadj
+  simpa only [Matrix.conjTranspose_conjTranspose, Matrix.conjTranspose_mul,
+    Matrix.UnitaryGroup.inv_val, Matrix.star_eq_conjTranspose] using hadj
 
 private theorem blockCancellation_smul (h : Fin 2 → ℝ)
     (B : Fin 2 → Matrix ι ι ℂ) (W : Matrix ι (Fin 2) ℂ) (z : ℂ) :
     blockCancellation h B (z • W) = z • blockCancellation h B W := by
   ext i
   simp [blockCancellation, Matrix.mulVec, dotProduct, Finset.mul_sum,
-    Finset.sum_add_distrib, Fin.sum_univ_two]
-  ring
+    Finset.sum_add_distrib, Fin.sum_univ_two, mul_comm, mul_left_comm, mul_assoc] <;> ring
 
 private theorem covariance_phase_unitary (F : Matrix ι (Fin 2) ℂ)
     {U : Matrix (Fin 2) (Fin 2) ℂ} (hU : U ∈ Matrix.unitaryGroup (Fin 2) ℂ)
@@ -130,9 +145,11 @@ private theorem covariance_phase_unitary (F : Matrix ι (Fin 2) ℂ)
     columnCovariance (z • (F * U)) = columnCovariance F := by
   unfold columnCovariance
   rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_mul,
-    smul_mul_assoc, mul_smul_comm, smul_smul, phase_mul_star hz, one_smul]
-  simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc U, Matrix.mem_unitaryGroup_iff.mp hU, one_mul]
+    Matrix.smul_mul, Matrix.mul_smul, smul_smul, phase_mul_star hz, one_smul]
+  have hUU : U * Uᴴ = 1 := by
+    simpa only [Matrix.star_eq_conjTranspose] using Matrix.mem_unitaryGroup_iff.mp hU
+  rw [Matrix.mul_assoc F U (Uᴴ * Fᴴ), ← Matrix.mul_assoc U Uᴴ Fᴴ, hUU,
+    Matrix.one_mul]
 
 /-- Full covariance and full complex cancellation are equivalent to the
 phase-quaternion kernel parametrization, at every covariance rank. -/
@@ -147,7 +164,7 @@ theorem compatibleFiber_iff_phase_quaternion (h : Fin 2 → ℝ)
     obtain ⟨U, hU⟩ := right_unitary_factor W F hW.1
     obtain ⟨z, q, hz, hq, hUq⟩ := unitary_phase_spinor U
     have hWq : W = z • (F * fiberSpinor q) := by
-      rw [hU, hUq, mul_smul_comm]
+      rw [hU, hUq, Matrix.mul_smul]
     have hz0 : z ≠ 0 := by intro h; simpa [h] using hz
     have hc := hW.2
     rw [hWq, blockCancellation_smul] at hc
