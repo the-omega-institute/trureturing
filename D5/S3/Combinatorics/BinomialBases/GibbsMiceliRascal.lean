@@ -4,7 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Gibbs and Miceli's generalized Rascal recurrence has an explicit positive interior correction and a zero correction on the two edges. -/
+   digest: Gibbs and Miceli's generalized Rascal recurrence has an explicit interior correction, positive for j ≥ 1 and zero at j = 0 and on both edges. -/
 
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Algebra.Field.Rat
@@ -219,7 +219,7 @@ private theorem boundary (n j : ℤ) (hn : 2 ≤ n) (hj : 0 ≤ j) :
   have hright : ¬ n - 1 ≤ n - 2 := by omega
   simp [rascal, correction, hj, hn0, hright, rascalSum_left_edge, rascalSum_right_edge]
 
-/-- The cross-multiplied recurrence on the entire printed triangle. -/
+/-- The cross-multiplied recurrence on the entire triangle for nonnegative cutoffs. -/
 private theorem cross_multiplied (n k j : ℤ) (hn : 2 ≤ n) (hk : 0 ≤ k) (hkn : k ≤ n)
     (hj : 0 ≤ j) :
     rascal n k j * rascal (n - 2) (k - 1) j =
@@ -260,40 +260,44 @@ private theorem interior_quotient (n k j : ℤ) (hk : 0 < k) (hkn : k < n) (hj :
   apply (eq_div_iff hd).2
   exact_mod_cast interior_cross n k j hk hkn hj
 
-/-- Conjecture 25 as a product identity on the printed domain and a quotient in the
-interior. The correction is strictly positive in the interior and has an explicit
-weighted binomial sum with the factor k(n-k) cleared. -/
+/-- The amended Rascal recurrence for nonnegative cutoffs, in product form on the
+triangle and quotient form in the interior. The correction has an explicit weighted
+binomial sum in the interior. It is positive there for j ≥ 1 and vanishes at j = 0. -/
 theorem result :
-    (∀ n k j : ℤ, 2 ≤ n → 0 ≤ k → k ≤ n → 1 ≤ j →
+    (∀ n k j : ℤ, 2 ≤ n → 0 ≤ k → k ≤ n → 0 ≤ j →
       rascal n k j * rascal (n - 2) (k - 1) j =
         rascal (n - 1) k j * rascal (n - 1) (k - 1) j + correction n k j) ∧
-    (∀ n j : ℤ, 2 ≤ n → 1 ≤ j →
+    (∀ n j : ℤ, 2 ≤ n → 0 ≤ j →
       rascal (n - 2) (-1) j = 0 ∧ rascal (n - 2) (n - 1) j = 0 ∧
       correction n 0 j = 0 ∧ correction n n j = 0) ∧
-    (∀ n k j : ℤ, 2 ≤ n → 1 ≤ k → k < n → 1 ≤ j →
-      0 < rascal (n - 2) (k - 1) j ∧ 0 < correction n k j ∧
+    (∀ n k j : ℤ, 1 ≤ k → k < n → 0 ≤ j →
+      0 < rascal (n - 2) (k - 1) j ∧
       (rascal n k j : ℚ) =
         ((rascal (n - 1) k j : ℚ) * (rascal (n - 1) (k - 1) j : ℚ) +
           (correction n k j : ℚ)) / (rascal (n - 2) (k - 1) j : ℚ) ∧
       k * (n - k) * (correction n k j : ℤ) =
         ∑ s ∈ Finset.range (j.toNat + 1), ∑ r ∈ Finset.range s,
           ((s : ℤ) - r) ^ 2 * (k.toNat.choose r : ℤ) * (k.toNat.choose s : ℤ) *
-            ((n - k).toNat.choose r : ℤ) * ((n - k).toNat.choose s : ℤ)) := by
-  refine ⟨?_, ?_, ?_⟩
+            ((n - k).toNat.choose r : ℤ) * ((n - k).toNat.choose s : ℤ)) ∧
+    (∀ n k j : ℤ, 1 ≤ k → k < n → 1 ≤ j → 0 < correction n k j) ∧
+    (∀ n k : ℤ, correction n k 0 = 0) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro n k j hn hk hkn hj
-    exact cross_multiplied n k j hn hk hkn (by omega)
+    exact cross_multiplied n k j hn hk hkn hj
   · intro n j hn hj
-    simpa only [zero_sub] using (boundary n j hn (by omega)).2.2
-  · intro n k j _ hk hkn hj
+    simpa only [zero_sub] using (boundary n j hn hj).2.2
+  · intro n k j hk hkn hj
     have hk' : 0 < k := by omega
-    have hj' : 0 < j := by omega
-    refine ⟨denominator_pos n k j hk' hkn hj'.le, correction_pos n k j hk' hkn hj',
-      interior_quotient n k j hk' hkn hj'.le, ?_⟩
-    rw [correction_eq_sum n k j hk' hkn hj'.le]
+    refine ⟨denominator_pos n k j hk' hkn hj, interior_quotient n k j hk' hkn hj, ?_⟩
+    rw [correction_eq_sum n k j hk' hkn hj]
     have weighted := correctionSum_scaled j.toNat (show 0 < k.toNat by omega)
       (show 0 < (n - k).toNat by omega)
     unfold binom at weighted
     rw [Int.toNat_of_nonneg hk'.le, Int.toNat_of_nonneg (by omega : 0 ≤ n - k)] at weighted
     exact weighted
+  · intro n k j hk hkn hj
+    exact correction_pos n k j (by omega) hkn (by omega)
+  · intro n k
+    simp [correction, correctionSum, pairs]
 
 end D5.S3.Combinatorics.BinomialBases.GibbsMiceliRascal

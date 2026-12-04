@@ -17,7 +17,7 @@ internal sealed class GibbsMiceliRascalDocument : IScribeDocumentDefinition
     private static readonly Formula Zero = D(0), One = D(1), Two = D(2);
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A sum of products of adjacent binomial minors gives a strictly positive correction to the generalized Rascal recurrence at each interior entry and a zero correction at the edges.",
+        "A sum of products of adjacent binomial minors gives the correction to the generalized Rascal recurrence. It is positive at interior entries for cutoffs j at least one, and zero at cutoff zero and at the edges.",
         H("Gibbs and Miceli's generalized Rascal recurrence"),
         Blocks(
             Describe.Lean(DescribeId.Create("gibbs-miceli-rascal-number"), DeclarationHandle.Create(Prefix + "rascal"),
@@ -34,8 +34,8 @@ internal sealed class GibbsMiceliRascalDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("gibbs-miceli-rascal-result"), DeclarationHandle.Create(Prefix + "result"),
                 H("Product identity, interior quotient and weighted correction"), StatementSource.FromAuthor(ResultFormula()),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Apply the order-two Cauchy–Binet identity to adjacent binomial rows of sizes k−1, k and n−k−1, n−k, truncated at j. The paired determinant expansion gives the correction. The pair (0,1) contributes one for every j at least one. The zero-index term of the denominator's binomial sum gives a lower bound of one. Multiplying each minor by its positive row size gives the weighted binomial formula.")),
-                    Paragraph(Text("At k=0 the denominator uses column −1, and at k=n it uses column n−1 in row n−2. Both denominators are zero under the zero extension, so the printed quotient is undefined at the two endpoints. At each endpoint one factor of the parent product is also zero and the correction is zero. The product identity holds throughout the stated triangle. The quotient is interpreted in the rationals on the interior.")),
+                Blocks(Paragraph(Text("Apply the order-two Cauchy–Binet identity to adjacent binomial rows of sizes k−1, k and n−k−1, n−k, truncated at j. The paired determinant expansion gives the correction. At cutoff zero the sum over pairs is empty, so the correction vanishes. The pair (0,1) contributes one for every j at least one. The zero-index term of the denominator's binomial sum gives a lower bound of one. Multiplying each minor by its positive row size gives the weighted binomial formula.")),
+                    Paragraph(Text("At k=0 the denominator uses column −1, and at k=n it uses column n−1 in row n−2. Both denominators are zero under the zero extension, so the printed quotient is undefined at the two endpoints. At each endpoint one factor of the parent product is also zero and the correction is zero. The amended product identity holds throughout the stated triangle for every nonnegative cutoff. For the same cutoffs the quotient is defined over the rationals on the interior.")),
                     Paragraph(Text("This is an identity between adjacent entries at a fixed cutoff. The generalized row-sum conjecture of Gregory, Kronholm and White is the separate result proved in Gibbs and Miceli's Corollary 21."))),
                 DescribeRole.Theorem)), []));
 
@@ -67,9 +67,9 @@ internal sealed class GibbsMiceliRascalDocument : IScribeDocumentDefinition
         Formula denominator = R(Sub(n, Two), Sub(k, One));
         Formula parentA = R(Sub(n, One), k);
         Formula parentB = R(Sub(n, One), Sub(k, One));
-        Formula cross = Parameters(Implies(And(Le(Two, n), Le(Zero, k), Le(k, n), Le(One, j)),
+        Formula cross = Parameters(Implies(And(Le(Two, n), Le(Zero, k), Le(k, n), Le(Zero, j)),
             Eq(Mul(R(n, k), denominator), Add(Mul(parentA, parentB), Cast(E(n, k), Z)))));
-        Formula edge = All("n", Z, All("j", Z, Implies(And(Le(Two, n), Le(One, j)), And(
+        Formula edge = All("n", Z, All("j", Z, Implies(And(Le(Two, n), Le(Zero, j)), And(
             Eq(R(Sub(n, Two), new Formula.Negate(One)), Zero),
             Eq(R(Sub(n, Two), Sub(n, One)), Zero), Eq(E(n, Zero), Zero), Eq(E(n, n), Zero)))));
         Formula quotient = Eq(Cast(R(n, k), Q), new Formula.Fraction(
@@ -78,10 +78,12 @@ internal sealed class GibbsMiceliRascalDocument : IScribeDocumentDefinition
         Formula weighted = Sum(s, Add(ToNat(j), One), Sum(r, s,
             Mul(Mul(Mul(Mul(weight, Choose(ToNat(k), r)), Choose(ToNat(k), s)), Choose(ToNat(Sub(n, k)), r)),
                 Choose(ToNat(Sub(n, k)), s))));
-        Formula interior = Parameters(Implies(And(Le(Two, n), Le(One, k), Lt(k, n), Le(One, j)),
-            And(Lt(Zero, denominator), Lt(Zero, E(n, k)), quotient,
+        Formula interior = Parameters(Implies(And(Le(One, k), Lt(k, n), Le(Zero, j)),
+            And(Lt(Zero, denominator), quotient,
                 Eq(Mul(Mul(k, Par(Sub(n, k))), Cast(E(n, k), Z)), weighted))));
-        return Disp(And(cross, edge, interior));
+        Formula positive = Parameters(Implies(And(Le(One, k), Lt(k, n), Le(One, j)), Lt(Zero, E(n, k))));
+        Formula zeroCutoff = All("n", Z, All("k", Z, Eq(Call("E", n, k, Zero), Zero)));
+        return Disp(And(cross, edge, interior, positive, zeroCutoff));
     }
 
     private static Formula R(Formula row, Formula col) => Call("R", row, col, j);
