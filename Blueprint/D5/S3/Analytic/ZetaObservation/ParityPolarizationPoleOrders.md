@@ -14,7 +14,7 @@ $$\begin{aligned}\operatorname{let} observationHalfPlane: \operatorname{Set}\lef
 
 *Commentary.*
 
-The normalized parity polarization is holomorphic throughout the open observation half-plane exactly when the Riemann hypothesis holds.
+Apply the forward implication to the frozen theorem riemannHypothesis. The normalized parity polarization is therefore holomorphic throughout the open observation half-plane.
 
 At a zeta zero in that half-plane, doubling moves the numerator into the zero-free half-plane. Meromorphic-order subtraction then gives the multiplicity orders for the reciprocal and Liouville observers and twice that order for the normalized polarization.
 
