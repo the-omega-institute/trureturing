@@ -26,5 +26,12 @@ internal sealed class NoisyPuncturedParityDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(), Blocks(
                     Paragraph(Text("Give the selected routes sign +1 and every unselected route sign −1. With N equal to the number of routes, divide the counting-measure Walsh coefficients by N to reconstruct these signs. The squares of the normalized coefficients sum to one, while the unnormalized constant coefficient is twice the number of selected routes minus N.")),
                     Paragraph(Text("The weighted sum of squared coefficients measures the directed boundary. Complementing all coordinates preserves membership exactly when every odd-degree coefficient vanishes. In that case the boundary is at least eight times the number selected times the unselected fraction. The coordinate-flip and complement identities for Walsh characters reveal which coefficients contribute."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("twist-translation-readout"),
+                DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/NoisyPuncturedParity.twist_translation_readout"),
+                H("Changes under a translation of the parity-twisted page difference"),
+                StatementSource.FromAuthor(Disp(Seq(F.Id("translationLaw"), Open, F.Id("e"), Comma, Sp, F.Id("measured"), Open, F.Id("e"), Close, Close))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("The distance of the twisted reading from a center gives twice the parity error. Its antipodal value changes by the sign determined by the length. Flipping one coordinate contributes exactly four times its measured deletion variation when all vertices are summed. A path flipping a mask of coordinates adds at most the corresponding edge totals. This last comparison allows odd-length analyses to select paths avoiding a missing channel."))),
                 DescribeRole.Theorem))));
 }

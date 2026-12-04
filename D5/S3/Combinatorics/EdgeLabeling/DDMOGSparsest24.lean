@@ -80,7 +80,7 @@ theorem underlying_adj_iff {D : Digraph V} (hasymm : Std.Asymm D.Adj) (u v : V) 
 open Classical in
 /-- At a vertex of positive degree, balance and positive injective labels require
 at least three distinct neighbors. -/
-private theorem three_le_degree {D : Digraph V} {f : V → ℤ}
+theorem three_le_degree {D : Digraph V} {f : V → ℤ}
     (hasymm : Std.Asymm D.Adj) (hpos : ∀ v, 0 < f v) (hinj : Function.Injective f)
     (v : V) (hdegree : 0 < D.toSimpleGraphInclusive.degree v)
     (hzero : weight D f v = 0) :
@@ -126,7 +126,7 @@ private theorem three_le_degree {D : Digraph V} {f : V → ℤ}
 
 open Classical in
 /-- Forgetting the orientation sends each arc bijectively to an underlying edge. -/
-private theorem edgeCount_eq_card_edgeFinset (D : Digraph V) (hasymm : Std.Asymm D.Adj) :
+theorem edgeCount_eq_card_edgeFinset (D : Digraph V) (hasymm : Std.Asymm D.Adj) :
     edgeCount D = D.toSimpleGraphInclusive.edgeFinset.card := by
   rw [SimpleGraph.edgeFinset_card, edgeCount]
   let forget : {e : V × V // D.Adj e.1 e.2} → D.toSimpleGraphInclusive.edgeSet :=
