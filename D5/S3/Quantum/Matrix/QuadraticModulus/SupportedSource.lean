@@ -23,27 +23,27 @@ open scoped ComplexConjugate ComplexOrder Matrix.Norms.L2Operator MatrixOrder
 
 namespace D5.S3.Quantum.Matrix.QuadraticModulus
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+variable {𝕜 : Type*} [RCLike 𝕜] {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The genuine spectral supported inverse, with inverse zero on zero. -/
-def supportedInverse {P : Matrix n n ℂ} (hP : P.IsHermitian) : Matrix n n ℂ :=
+def supportedInverse {P : Matrix n n 𝕜} (hP : P.IsHermitian) : Matrix n n 𝕜 :=
   hP.cfc (fun t => t⁻¹)
 
 /-- The spectral range projection, including a possibly nontrivial kernel. -/
-def supportProjection {P : Matrix n n ℂ} (hP : P.IsHermitian) : Matrix n n ℂ :=
+def supportProjection {P : Matrix n n 𝕜} (hP : P.IsHermitian) : Matrix n n 𝕜 :=
   hP.cfc (fun t => if t = 0 then 0 else 1)
 
-private theorem supportedInverse_isHermitian {P : Matrix n n ℂ}
+theorem supportedInverse_isHermitian {P : Matrix n n 𝕜}
     (hP : P.IsHermitian) : (supportedInverse hP).IsHermitian := by
   rw [supportedInverse, ← hP.cfc_eq]
   exact cfc_predicate _ _
 
-private theorem supportProjection_isHermitian {P : Matrix n n ℂ}
+theorem supportProjection_isHermitian {P : Matrix n n 𝕜}
     (hP : P.IsHermitian) : (supportProjection hP).IsHermitian := by
   rw [supportProjection, ← hP.cfc_eq]
   exact cfc_predicate _ _
 
-private theorem inverse_mul_source {P : Matrix n n ℂ} (hP : P.IsHermitian) :
+theorem inverse_mul_source {P : Matrix n n 𝕜} (hP : P.IsHermitian) :
     supportedInverse hP * P = supportProjection hP := by
   conv_lhs => rhs; rw [hP.spectral_theorem]
   unfold supportedInverse supportProjection Matrix.IsHermitian.cfc
@@ -53,14 +53,14 @@ private theorem inverse_mul_source {P : Matrix n n ℂ} (hP : P.IsHermitian) :
   funext i
   by_cases hi : hP.eigenvalues i = 0 <;> simp [Function.comp_def, hi]
 
-private theorem source_mul_inverse {P : Matrix n n ℂ} (hP : P.IsHermitian) :
+theorem source_mul_inverse {P : Matrix n n 𝕜} (hP : P.IsHermitian) :
     P * supportedInverse hP = supportProjection hP := by
   have he := congrArg Matrix.conjTranspose (inverse_mul_source hP)
   simpa only [Matrix.conjTranspose_mul, hP.eq,
     (supportedInverse_isHermitian hP).eq,
     (supportProjection_isHermitian hP).eq] using he
 
-private theorem source_mul_support {P : Matrix n n ℂ} (hP : P.IsHermitian) :
+theorem source_mul_support {P : Matrix n n 𝕜} (hP : P.IsHermitian) :
     P * supportProjection hP = P := by
   conv_lhs => lhs; rw [hP.spectral_theorem]
   conv_rhs => rw [hP.spectral_theorem]
@@ -71,13 +71,13 @@ private theorem source_mul_support {P : Matrix n n ℂ} (hP : P.IsHermitian) :
   funext i
   by_cases hi : hP.eigenvalues i = 0 <;> simp [Function.comp_def, hi]
 
-private theorem support_mul_source {P : Matrix n n ℂ} (hP : P.IsHermitian) :
+theorem support_mul_source {P : Matrix n n 𝕜} (hP : P.IsHermitian) :
     supportProjection hP * P = P := by
   have he := congrArg Matrix.conjTranspose (source_mul_support hP)
   simpa only [Matrix.conjTranspose_mul, hP.eq,
     (supportProjection_isHermitian hP).eq] using he
 
-private theorem inverse_mul_support {P : Matrix n n ℂ} (hP : P.IsHermitian) :
+theorem inverse_mul_support {P : Matrix n n 𝕜} (hP : P.IsHermitian) :
     supportedInverse hP * supportProjection hP = supportedInverse hP := by
   unfold supportedInverse supportProjection Matrix.IsHermitian.cfc
   rw [← map_mul, Matrix.diagonal_mul_diagonal]
@@ -86,14 +86,14 @@ private theorem inverse_mul_support {P : Matrix n n ℂ} (hP : P.IsHermitian) :
   funext i
   by_cases hi : hP.eigenvalues i = 0 <;> simp [Function.comp_def, hi]
 
-private theorem support_mul_inverse {P : Matrix n n ℂ} (hP : P.IsHermitian) :
+theorem support_mul_inverse {P : Matrix n n 𝕜} (hP : P.IsHermitian) :
     supportProjection hP * supportedInverse hP = supportedInverse hP := by
   have he := congrArg Matrix.conjTranspose (inverse_mul_support hP)
   simpa only [Matrix.conjTranspose_mul,
     (supportedInverse_isHermitian hP).eq,
     (supportProjection_isHermitian hP).eq] using he
 
-private theorem supportProjection_idempotent {P : Matrix n n ℂ}
+theorem supportProjection_idempotent {P : Matrix n n 𝕜}
     (hP : P.IsHermitian) : supportProjection hP * supportProjection hP =
       supportProjection hP := by
   calc
@@ -105,8 +105,8 @@ private theorem supportProjection_idempotent {P : Matrix n n ℂ}
 /-- Both actual kernel crosses vanish before taking any supported inverse.
 The Hermitian square sum supplies the positive joint Gram identity. -/
 theorem actual_source_support_crosses
-    {P : Matrix n n ℂ} (hP : P.IsHermitian)
-    (H : Fin 2 → Matrix n n ℂ) (hH : ∀ a, (H a).IsHermitian)
+    {P : Matrix n n 𝕜} (hP : P.IsHermitian)
+    (H : Fin 2 → Matrix n n 𝕜) (hH : ∀ a, (H a).IsHermitian)
     (hsq : (∑ a : Fin 2, H a ^ 2) = P ^ 2) :
     ∀ a, H a * supportProjection hP = H a ∧
       supportProjection hP * H a = H a := by
@@ -145,8 +145,8 @@ theorem actual_source_support_crosses
 supported inverse. Both Hermiticity product constraints and stacked Gram
 normalization hold, including singular and zero P. -/
 theorem actual_canonical_source_identities
-    {P : Matrix n n ℂ} (hP : P.IsHermitian)
-    (H : Fin 2 → Matrix n n ℂ) (hH : ∀ a, (H a).IsHermitian)
+    {P : Matrix n n 𝕜} (hP : P.IsHermitian)
+    (H : Fin 2 → Matrix n n 𝕜) (hH : ∀ a, (H a).IsHermitian)
     (hsq : (∑ a : Fin 2, H a ^ 2) = P ^ 2) :
     let V := fun a => H a * supportedInverse hP
     (∀ a, supportProjection hP * V a = V a ∧

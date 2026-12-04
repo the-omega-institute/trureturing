@@ -12,8 +12,8 @@ internal sealed class SupportedSourceDocument : IScribeDocumentDefinition
             DeclarationHandle.Create("D5/S3/Quantum/Matrix/QuadraticModulus/SupportedSource.actual_canonical_source_identities"),
             H("Both Hermiticity products and the stacked Gram"),
             StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-            Blocks(Paragraph(Text("Let n be any finite index type, P a Hermitian "
-                + "complex n-by-n matrix, and H0,H1 Hermitian complex matrices "
+            Blocks(Paragraph(Text("Let K be any RCLike scalar field (including R and C), n any finite index type, P a Hermitian "
+                + "K-valued n-by-n matrix, and H0,H1 Hermitian K-valued matrices "
                 + "with H0 squared plus H1 squared equal to P squared. Define "
                 + "Pdagger by the spectral function t maps to inverse t, with "
                 + "inverse zero equal to zero. Define s by the spectral "
