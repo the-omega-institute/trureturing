@@ -1,16 +1,16 @@
-# Source ea61985e06e0a4392ecf31d15105b7daa9d083b9
+# Source a3266d4f6b88bd32ee269ddc6e80a19cb74b9caf
 [tools."http:trureturing-omega-audit-profile"]
-version = "0.1.0-alpha.27.pr.175"
+version = "0.1.0-alpha.26.pr.98"
 bin = "trureturing-omega-audit-profile"
 
 [tools."http:trureturing-omega-audit-profile".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.27.pr.175/trureturing-omega-audit-profile-linux-aarch64"
-checksum = "sha256:d9badf1ac2f0dfd32316af916d9efe654f3e4458f12ee93d7ec5f8876b813031"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.26.pr.98/trureturing-omega-audit-profile-linux-aarch64"
+checksum = "sha256:e58606a0443cd149d9a3730c3d30e09a73e3a8f407eb4a41d5cddff58c9a5a8e"
 
 [tools."http:trureturing-omega-audit-profile".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.27.pr.175/trureturing-omega-audit-profile-linux-x86_64"
-checksum = "sha256:45d43294bb068378a1a9c5cd4e07bc5c28a6672a85ac983fccab18a41d4fd6f9"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.26.pr.98/trureturing-omega-audit-profile-linux-x86_64"
+checksum = "sha256:e7c2fdd42f6e51716e89c24dbb37dfb81e1380246ce6dde44a4d3915d469a5ca"
 
 [tools."http:trureturing-omega-audit-profile".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.27.pr.175/trureturing-omega-audit-profile-macos-aarch64"
-checksum = "sha256:b84bd52452a9f3ce8eb600d61e831dc020532622c158a79a2a8562803b3cba9c"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/omega-audit-profile-v0.1.0-alpha.26.pr.98/trureturing-omega-audit-profile-macos-aarch64"
+checksum = "sha256:902f45be0231927be71406039811b13ac6290ff3d0878060649dae10703878bf"
