@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Combinatorics/Partitions/DeWittKeith/PartitionPairing.eve
 
 *Commentary.*
 
-For weights N congruent to 2 modulo 4 the proposed-even types are EOEE, OEOE, OEEO and the Dyson-even types are EEOE, EOEO, OEEO. The letters are ordered a,m,b,k. This is the rank classification in Table 1.
+For weights N congruent to 2 modulo 4 the proposed-even types are EOEE, OEOE, OEEO and the Dyson-even types are EEOE, EOEO, OEEO. The letters are ordered a,m,b,k. Table 1 lists the nonempty parity classes and their conjugation partners. Applying the rank formulas in Section 5 to those classes gives this classification.
 
 **Theorem 1.6 (Factor pairs).**
 

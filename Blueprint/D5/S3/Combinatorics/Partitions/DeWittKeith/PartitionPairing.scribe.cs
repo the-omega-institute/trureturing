@@ -30,7 +30,7 @@ internal sealed class PartitionPairingDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("even-classes"), DeclarationHandle.Create(Prefix + "even_rank_classes"),
                 H("Even classes"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(DeWittKeith),
-                Blocks(Paragraph(Text("For weights N congruent to 2 modulo 4 the proposed-even types are EOEE, OEOE, OEEO and the Dyson-even types are EEOE, EOEO, OEEO. The letters are ordered a,m,b,k. This is the rank classification in Table 1."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For weights N congruent to 2 modulo 4 the proposed-even types are EOEE, OEOE, OEEO and the Dyson-even types are EEOE, EOEO, OEEO. The letters are ordered a,m,b,k. Table 1 lists the nonempty parity classes and their conjugation partners. Applying the rank formulas in Section 5 to those classes gives this classification."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("factor-pairs"), DeclarationHandle.Create(Prefix + "twice_card_mod_four"),
                 H("Factor pairs"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(DeWittKeith),
