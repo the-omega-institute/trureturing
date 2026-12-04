@@ -21,5 +21,6 @@ For every natural number n, the coefficient of x to the n on the left is the ori
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Permutation/Cayley/Song1122Solution.avoidanceEGF_eq_paperEGF`
+- Dependency: [D5/S3/Combinatorics/Permutation/Cayley/MaximumAvoidanceRefutation](MaximumAvoidanceRefutation.md)
 - Dependency: [D5/S3/Combinatorics/Permutation/Cayley/Song1122Integral](Song1122Integral.md)
 - Dependency: [D5/S3/Combinatorics/Permutation/Cayley/Song1122Transfer](Song1122Transfer.md)
