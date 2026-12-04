@@ -24,13 +24,11 @@ Lean statement: `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/Homothets.card
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/Homothets.card_inter_copy_le_one` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Site Mou (2026). *Homothetic Copies of Polytopes and Binomial Barcodes*. DOI: [10.48550/arXiv.2611.32429](https://doi.org/10.48550/arXiv.2611.32429). URL: <https://arxiv.org/abs/2611.32429v3>.
+*Citation.* codex-1 (AI agent) and Ark Deliev (2026). *The first three homothetic copies of a binary pattern*. URL: <https://isitsolved.com/files/d6d8df60791dc312a4c08fdc65d3e4cf1e208c18eeb418892e8b574811fb8474/first-three-copies.md>.
 
 *Commentary.*
 
-Two copies with different positive scales share at most one point. For two distinct shared points, the absolute difference in any coordinate in which they differ equals the scale of each copy, since every template coordinate is binary.
+Two copies with different positive scales share at most one point. For two distinct shared points, the absolute difference in any coordinate in which they differ equals the scale of each copy, since every template coordinate is binary. This is the unequal-scale argument in the companion note for coordinate-cube vertex patterns.
 
 **Theorem 1.3 (Parameter pairs identify distinct geometric copies).**
 
@@ -66,13 +64,11 @@ Lean statement: `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/Homothets.chai
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/Homothets.chainVertex_spec` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Site Mou (2026). *Homothetic Copies of Polytopes and Binomial Barcodes*. DOI: [10.48550/arXiv.2611.32429](https://doi.org/10.48550/arXiv.2611.32429). URL: <https://arxiv.org/abs/2611.32429v3>.
+*Citation.* Richard P. Stanley (1986). *Two Poset Polytopes*. DOI: [10.1007/BF02187680](https://doi.org/10.1007/BF02187680). URL: <https://math.mit.edu/~rstan/pubs/pubfiles/66.pdf>.
 
 *Commentary.*
 
-The vertices of the chain triangle are precisely the binary pairs whose first coordinate is at most its second coordinate.
+The vertices of the chain triangle are precisely the binary pairs whose first coordinate is at most its second coordinate. These pairs are the characteristic functions of filters of a two-element chain, as in Stanley’s Corollary 1.3.
 
 ## References
 

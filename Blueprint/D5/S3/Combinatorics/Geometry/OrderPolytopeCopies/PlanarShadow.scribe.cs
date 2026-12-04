@@ -7,6 +7,8 @@ internal sealed class PlanarShadowDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/PlanarShadow";
     private static readonly LibraryNoteRef Source =
         LibraryNoteRef.Create("D5/L/Descent/mou2026homotheticbarcodes");
+    private static readonly LibraryNoteRef Translates =
+        LibraryNoteRef.Create("D5/L/Combinatorics/abrego2010maximum");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Planar triangle shadows over the reals.",
@@ -51,14 +53,14 @@ internal sealed class PlanarShadowDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Module + ".plane_shadow_surplus"),
                 H("A triangular bound on the surplus"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For any finite real planar point set A, let s be the gain in size after adding the three-point unit coordinate triangle. The size of A is at most the binomial coefficient choosing two from s. In a nonempty row the unit shift contributes one new point beyond its previous size. The resulting layer inequalities bound the size of layer i by the nonnegative part of s minus the quantity i plus one. Summing gives the triangular bound."))),
+                AssessedProvenance.FromLiterature(Translates),
+                Blocks(Paragraph(Text("For any finite real planar point set A, let s be the gain in size after adding the three-point unit coordinate triangle. The size of A is at most the binomial coefficient choosing two from s. The bound is the inverse form of Theorem 1 for rational dimension two. Each point of A gives a distinct translate of the unit triangle inside the sumset. Conversely, a host containing a given number of translates contains the sumset of their shifts with the triangle. The Lean proof works directly with finite real fibers. In a nonempty row the unit shift contributes one new point beyond its previous size. The resulting layer inequalities bound the size of layer i by the nonnegative part of s minus the quantity i plus one. Summing gives the triangular bound."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("planarcount-le-plane-shadow"),
                 DeclarationHandle.Create(Module + ".planarCount_le_plane_shadow"),
                 H("Small planar shadows"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For up to seven points the triangular surplus gives the lower bounds 0, 3, 5, 6, 8, 9, 10 and 12 for the size of the shadow, including the empty case."))),
+                AssessedProvenance.FromLiterature(Translates),
+                Blocks(Paragraph(Text("Inverting the fixed-translate formula of Theorem 1 for rational dimension two gives, for up to seven points, the lower bounds 0, 3, 5, 6, 8, 9, 10 and 12 for the size of the shadow, including the empty case."))),
                 DescribeRole.Theorem))));
 }

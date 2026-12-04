@@ -80,13 +80,11 @@ Lean statement: `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/PlanarShadow.p
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/PlanarShadow.plane_shadow_surplus` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Site Mou (2026). *Homothetic Copies of Polytopes and Binomial Barcodes*. DOI: [10.48550/arXiv.2611.32429](https://doi.org/10.48550/arXiv.2611.32429). URL: <https://arxiv.org/abs/2611.32429v3>.
+*Citation.* Bernardo M. Ábrego, Silvia Fernández-Merchant, and Bernardo Llano (2010). *On the Maximum Number of Translates in a Point Set*. DOI: [10.1007/s00454-008-9111-9](https://doi.org/10.1007/s00454-008-9111-9).
 
 *Commentary.*
 
-For any finite real planar point set A, let s be the gain in size after adding the three-point unit coordinate triangle. The size of A is at most the binomial coefficient choosing two from s. In a nonempty row the unit shift contributes one new point beyond its previous size. The resulting layer inequalities bound the size of layer i by the nonnegative part of s minus the quantity i plus one. Summing gives the triangular bound.
+For any finite real planar point set A, let s be the gain in size after adding the three-point unit coordinate triangle. The size of A is at most the binomial coefficient choosing two from s. The bound is the inverse form of Theorem 1 for rational dimension two. Each point of A gives a distinct translate of the unit triangle inside the sumset. Conversely, a host containing a given number of translates contains the sumset of their shifts with the triangle. The Lean proof works directly with finite real fibers. In a nonempty row the unit shift contributes one new point beyond its previous size. The resulting layer inequalities bound the size of layer i by the nonnegative part of s minus the quantity i plus one. Summing gives the triangular bound.
 
 **Theorem 1.7 (Small planar shadows).**
 
@@ -94,13 +92,11 @@ Lean statement: `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/PlanarShadow.p
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/OrderPolytopeCopies/PlanarShadow.planarCount_le_plane_shadow` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Site Mou (2026). *Homothetic Copies of Polytopes and Binomial Barcodes*. DOI: [10.48550/arXiv.2611.32429](https://doi.org/10.48550/arXiv.2611.32429). URL: <https://arxiv.org/abs/2611.32429v3>.
+*Citation.* Bernardo M. Ábrego, Silvia Fernández-Merchant, and Bernardo Llano (2010). *On the Maximum Number of Translates in a Point Set*. DOI: [10.1007/s00454-008-9111-9](https://doi.org/10.1007/s00454-008-9111-9).
 
 *Commentary.*
 
-For up to seven points the triangular surplus gives the lower bounds 0, 3, 5, 6, 8, 9, 10 and 12 for the size of the shadow, including the empty case.
+Inverting the fixed-translate formula of Theorem 1 for rational dimension two gives, for up to seven points, the lower bounds 0, 3, 5, 6, 8, 9, 10 and 12 for the size of the shadow, including the empty case.
 
 ## References
 
