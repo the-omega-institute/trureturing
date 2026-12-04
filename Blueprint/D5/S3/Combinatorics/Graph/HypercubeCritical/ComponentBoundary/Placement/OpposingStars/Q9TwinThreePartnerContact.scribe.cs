@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.OpposingStars;
 
 internal sealed class Q9TwinThreePartnerContactDocument : IScribeDocumentDefinition
 {
@@ -14,7 +14,7 @@ internal sealed class Q9TwinThreePartnerContactDocument : IScribeDocumentDefinit
             Describe.Lean(
                 DescribeId.Create("q9-twin-contact-common-direction"),
                 DeclarationHandle.Create(Placement +
-                    "Q9TwinThreePartnerContact.exterior_midpoints_choose_same_high_axis"),
+                    "OpposingStars/Q9TwinThreePartnerContact.exterior_midpoints_choose_same_high_axis"),
                 H("Both midpoints choose the same high axis"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(

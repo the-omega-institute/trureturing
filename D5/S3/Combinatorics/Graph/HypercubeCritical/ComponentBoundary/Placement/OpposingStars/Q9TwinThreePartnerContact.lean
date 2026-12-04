@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9TwinThreePartnerContact
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9TwinThreePartnerContact
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/Q9TwinThreePartnerContact
+   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9TwinThreePartnerContact
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Archive.Sensitivity]
    utility: none
@@ -14,7 +14,7 @@ axis by the negative Huang square. -/
 
 set_option autoImplicit false
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9TwinThreePartnerContact
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.OpposingStars.Q9TwinThreePartnerContact
 
 open Finset
 open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
@@ -146,4 +146,4 @@ theorem exterior_midpoints_choose_same_high_axis
   · exact pair_eq (Ne.symm hsa) hBc
       ((mem_directions D _ a).mpr (flip_comm x a b ▸ hy)) hs
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9TwinThreePartnerContact
+end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.OpposingStars.Q9TwinThreePartnerContact
