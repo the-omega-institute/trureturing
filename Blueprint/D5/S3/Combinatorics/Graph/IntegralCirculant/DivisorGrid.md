@@ -96,4 +96,5 @@ For pairwise distinct natural primes p,q,r, assume the expanded integer spectrum
 - Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/DivisorGrid.ordinarySpectrum_eq_intSpectrum`
 - Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/DivisorGrid.spectrumInjective`
 - Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/DivisorGrid.spectrum_injective_of_mask_injective`
+- Dependency: [D5/S3/Arith/RoldanCirculantEnergyP2Q3](../../../Arith/RoldanCirculantEnergyP2Q3.md)
 - Dependency: [D5/S3/Combinatorics/Graph/IntegralCirculant/Certificate](Certificate.md)
