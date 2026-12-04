@@ -1623,3 +1623,36 @@ cofaces and allow at most three triangles to be served by each of
 four exterior labels.
 
 [Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425232821)
+
+## Three possible allowed links at degree ten
+
+At a degree-ten vertex of a twenty-two-label fourfold detector, the
+complement of the allowed clique link has one of three graph6 codes
+``I?ABA_gE_``, ``I?`@C`WF?``, ``I?`D@POD?``. All three refer to the gauge with flat center spokes. The
+third allowed link is the join of two pentagons.
+
+Exact rational boundary matrices give thirteen initial link candidates
+after deletion of rank-one classes representable on fewer labels.
+Signed support and exterior coface counts reject eight. In the
+hexagon-square equality case the two opposite-edge links coincide,
+which contradicts injectivity on a seven-label subset of a complementary
+three-triple detector. One further candidate permits a contiguous
+vertex deletion. An independent implementation verified these checks.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425726771)
+
+## Minimum degree eleven in fourteen-label triple supports
+
+The graph-preserving girth reduction excludes ten-neighbor links as
+well. The ten-neighbor census leaves nineteen rational trace systems,
+each with twenty active triangle coefficients. At least sixteen
+require exterior cofaces. The three exterior vertices can supply
+at most nine. Independent exact replay verified the trace systems,
+their signed supports, and their coface bounds.
+
+Consequently every eight-label cut avoiding a degree-ten vertex
+in a twenty-two-label fourfold detector restricts the four detecting
+classes injectively. Otherwise its fourteen-label complement would
+carry a triple detector with a vertex of degree at most ten.
+
+[Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425690353)
