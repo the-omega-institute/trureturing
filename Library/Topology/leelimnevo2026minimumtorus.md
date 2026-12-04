@@ -901,3 +901,109 @@ all capacity calculations using actual supported caps and the
 complete-graph restriction-rank bounds.
 
 [Proof, exact scripts, and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7410607944)
+
+## Spherical links and the five-disjoint-edge exclusion at dimension five
+
+If the rational second-homology kernel has dimension five in the
+same incidence-two normal form, the normalization has no split
+vertices and every link is a sphere. The positive-genus exclusions
+use degree excess, incidence of the small spherical links, and the
+six-label restriction-rank bound on the support. The earlier
+spherical cases leave exactly five split edges.
+
+Those five split edges cannot be disjoint. Their ten endpoints
+would have capped hexagonal antiprism links, with a ten-cycle on
+the degree-six edges. The split pairs have odd cyclic distance at
+least three. In all four matching orbits, independent exact
+comparisons of projected triangles and tetrahedra leave no
+compatible profile. Split graphs with intersecting edges remain
+to be checked.
+
+[Spherical reduction and replay data](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411187842)
+[Five-disjoint-edge proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411188553)
+
+## Exclusion of a five-dimensional incidence-two attachment defect
+
+The rational second-homology kernel must have dimension at least
+six for a globally minimum fourteen-label signed detecting support
+with triangle incidence two. At dimension five the normalization
+would have spherical links and exactly five split edges. The
+nonmatching split graphs of maximum degree two give sixty
+high-graph orbits and no compatible local link profiles. At a
+single degree-three hub all eight remaining profile tables fail.
+Higher split degrees and two degree-three hubs are excluded by
+degree excess, including when the hubs have common neighbors.
+Together with the disjoint split-pair case, this exhausts five edges.
+
+At dimension six the normalization still has no split vertices.
+The five-neighbor restriction-rank test excludes order-eight
+positive-genus links. For a candidate double fiber with two
+order-nine torus links, the degree sums and the same test on both
+projected stars rule out compatibility. Larger attachment kernels
+and other support-incidence cases remain open.
+
+[Dimension-five exclusion and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411804316)
+[Dimension-six vertex rigidity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411804929)
+
+## Link genus at dimension six and vertex rigidity at dimension seven
+
+At attachment-kernel dimension six, every positive-genus vertex
+link is a torus. The degree excess and the six-label restriction
+rank rule out higher genus. At dimension seven the normalization
+again has no split vertices. A double fiber would have link orders
+nine and nine or nine and ten. The edge counts and the support
+restriction ranks on their projected union exclude both orders.
+The independent audit replayed the finite integer table with zero
+survivors. The unsplit vertex profiles at both dimensions remain open.
+
+[Proofs and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412082183)
+
+## Exclusion of one or two torus links at dimension six
+
+With kernel dimension six, the same incidence-two normalization
+cannot have exactly one or exactly two torus vertex links. The
+one-torus proof uses the missing graph in its order-nine link and
+the interaction between the degree-six matching and the split
+matching in its order-ten link. At two tori, every spherical link
+with both tori as high unsplit neighbors forbids their common
+triangle. Comparing each torus's excess to the number of split
+endpoints gives a contradiction. Other link profiles at dimension
+six remain open.
+
+[Proof, small sphere data, and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412579424)
+
+## Six-torus exclusion and the three-torus spherical split matching
+
+At kernel dimension six, six torus links exhaust the genus budget
+and leave all edges unsplit. Summing the torus degree excesses
+forces too many triangles through two singular labels and an
+ordinary label. Exact trace bounds for the ordinary icosahedral
+links exclude all 2,595 necessary singular profiles. The independent
+replay obtained contradiction margins at least ten and six in the
+two groups.
+
+With three torus links, the three split edges cannot be a matching
+on spherical labels. The spherical links with two torus poles
+restrict the available common neighbors in each torus link. The
+remaining degree counts force a third torus to be a common
+neighbor of the two poles in the normalized antiprism link.
+
+[Six-torus proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412805410)
+[Three-torus matching exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412724095)
+
+## Exclusion of a six-dimensional incidence-two attachment defect
+
+A globally minimum fourteen-label signed detecting support with triangle
+incidence two has rational second-homology attachment kernel of
+dimension at least seven. At dimension six, the six-label restriction
+rank forbids nine projected link edges on five distinct neighbor labels.
+The small sphere catalogue then forces a spherical split endpoint to
+have at least three split edges. This excludes the all-spherical profile
+and, with torus degree excess, the three- and four-torus profiles. A
+trace count over the ordinary icosahedral links excludes the five-torus
+profile, including both occurrences of its sole split edge. Together
+with the one-, two-, and six-torus exclusions this exhausts dimension
+six. Higher attachment dimensions and the incidence-three branch of
+Conjecture 4.1 remain open.
+
+[Proofs and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7413678566)
