@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - installed-retired-scribe-planner
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'installed-retired-scribe-planner' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,75 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  installed-retired-scribe-planner:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'installed-retired-scribe-planner' &&
+      github.ref == 'refs/heads/integration-ci-installed-retired-scribe-planner-4c53ab75d2-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      HOST_BASE: '9660b7326ca36f25238137b8648942e8d5552d42'
+      HOST_RETIRED: '4c53ab75d261d2ebbd17307a757725a6bcccf8cb'
+      HOST_ROLLBACK: 'eda46483e4c6c760bb1abef19a714f1f7dc061f5'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/installed-retired-scribe-planner
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/installed-retired-scribe-planner/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '4c53ab75d261d2ebbd17307a757725a6bcccf8cb'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the exact host and single-component rollback
+        run: git fetch --depth=2 --no-tags origin "$HOST_BASE" "$HOST_RETIRED" "$HOST_ROLLBACK"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Supply the GNU timer used by the published CI budget on macOS
+        if: runner.os == 'macOS'
+        run: command -v gtimeout >/dev/null || brew install coreutils
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Compare public Scribe planning on the archive and the complete retired path inventory
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: installed-retired-scribe-planner-${{ matrix.runner }}
+          path: ${{ runner.temp }}/managed-build-results/
+          if-no-files-found: error
+          retention-days: 7
