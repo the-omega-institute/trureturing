@@ -26,7 +26,7 @@ open scoped ContDiff
 namespace D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonWidth
 variable {ι : Type*} (frequency : ι → ℝ)
 
-private def baseWeight (i : ι) : ℝ := 1 / (1/4 + frequency i ^ 2)
+def baseWeight (i : ι) : ℝ := 1 / (1/4 + frequency i ^ 2)
 private def correctionWeight (r : ℝ) (i : ι) : ℝ :=
   (1/4-r) / ((r + frequency i ^ 2) * (1/4 + frequency i ^ 2))
 
@@ -79,7 +79,7 @@ private theorem linear_bound {r : ℝ} (hr : 0 < r) (i : ι) :
       rw [add_mul]
       exact add_le_add (zero_bound frequency hr i) (sq_bound frequency hr i)
 
-private def correction (r t : ℝ) : ℝ :=
+def correction (r t : ℝ) : ℝ :=
   ∑' i, correctionWeight frequency r i * cos (frequency i * t)
 private def first (r t : ℝ) : ℝ :=
   ∑' i, -(correctionWeight frequency r i * frequency i) * sin (frequency i * t)
@@ -156,7 +156,7 @@ private theorem correction_eq_ode {r : ℝ} (hr : 0 < r)
   ring
 
 
-private theorem correction_contDiff_two {r : ℝ} (hr : 0 < r)
+theorem correction_contDiff_two {r : ℝ} (hr : 0 < r)
     (hW : Summable (baseWeight frequency)) :
     ContDiff ℝ 2 (correction frequency r) := by
   have hderiv : deriv (correction frequency r) = first frequency r := by
@@ -182,21 +182,21 @@ private theorem correction_contDiff_two {r : ℝ} (hr : 0 < r)
 open D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds (actualZero)
 open D5.S3.Weil.Mertens.IntegratedExplicit.ActualKernelLocalPositivity (K)
 
-private def actualFrequency (i : ℕ) : ℝ := (actualZero i).im
+def actualFrequency (i : ℕ) : ℝ := (actualZero i).im
 
 variable (hBase : ∀ t : ℝ,
   HasSum (fun i : ℕ => baseWeight actualFrequency i * cos (actualFrequency i * t)) (K t))
 
 include hBase
 
-private theorem actualBase_summable : Summable (baseWeight actualFrequency) := by
+theorem actualBase_summable : Summable (baseWeight actualFrequency) := by
   simpa only [mul_zero, cos_zero, mul_one] using (hBase 0).summable
 
 omit hBase in
-private def actualTraceSquare (r t : ℝ) : ℝ :=
+def actualTraceSquare (r t : ℝ) : ℝ :=
   ∑' i : ℕ, (1/(r+actualFrequency i ^ 2)) * cos (actualFrequency i * t)
 
-private theorem actualTrace_eq {r : ℝ} (hr : 0 < r) (t : ℝ) :
+theorem actualTrace_eq {r : ℝ} (hr : 0 < r) (t : ℝ) :
     actualTraceSquare r t = K t + correction actualFrequency r t := by
   have hs₀ : Summable fun i => correctionWeight actualFrequency r i *
       cos (actualFrequency i * t) := by
@@ -214,7 +214,7 @@ private theorem actualTrace_eq {r : ℝ} (hr : 0 < r) (t : ℝ) :
   field_simp [hrs.ne', hbase.ne']
   ring
 
-private theorem actualCorrection_resolvent {r : ℝ} (hr : 0 < r) (t : ℝ) :
+theorem actualCorrection_resolvent {r : ℝ} (hr : 0 < r) (t : ℝ) :
     HasDerivAt (deriv (correction actualFrequency r))
       (r * correction actualFrequency r t + (r-1/4) * K t) t := by
   have hderiv : deriv (correction actualFrequency r) = first actualFrequency r := by
@@ -278,7 +278,7 @@ private theorem contDiff_two_comp_clamp {f f₁ f₂ : ℝ → ℝ}
 /-- The causal hyperbolic response with unit derivative jump at its activation lag. -/
 def clippedRamp (η ℓ t : ℝ) : ℝ := sinh (η * max 0 (t - ℓ)) / η
 
-private theorem rampCorrection_contDiff_two {η : ℝ} (hη : 0 < η) (ℓ : ℝ) :
+theorem rampCorrection_contDiff_two {η : ℝ} (hη : 0 < η) (ℓ : ℝ) :
     ContDiff ℝ 2 (fun t => clippedRamp η ℓ t - clippedRamp (1/2) ℓ t) := by
   let f (u : ℝ) := sinh (η*u)/η - sinh (u/2)/(1/2)
   let f₁ (u : ℝ) := cosh (η*u) - cosh (u/2)
@@ -306,7 +306,7 @@ private theorem rampCorrection_contDiff_two {η : ℝ} (hη : 0 < η) (ℓ : ℝ
 
 
 
-private theorem baselineRamp_formula {p : ℝ} (hp : 0 < p) (t : ℝ) :
+theorem baselineRamp_formula {p : ℝ} (hp : 0 < p) (t : ℝ) :
     exp (-t/2) * max 0 (exp t / p - 1) =
       (1 / sqrt p) * clippedRamp (1/2) (log p) t := by
   by_cases ht : t ≤ log p
@@ -340,13 +340,13 @@ private theorem baselineRamp_formula {p : ℝ} (hp : 0 < p) (t : ℝ) :
 open D5.S3.Weil.Mertens.IntegratedExplicit
 open D5.S3.Weil.Mertens.IntegratedExplicit.ActualKernelLocalPositivity (K trivialT_derivative)
 
-private def primeWeight (p : ℕ) := ArithmeticFunction.vonMangoldt p / sqrt p
+def primeWeight (p : ℕ) := ArithmeticFunction.vonMangoldt p / sqrt p
 
-private def arithmeticBackground (t : ℝ) : ℝ :=
+def arithmeticBackground (t : ℝ) : ℝ :=
   exp (-t/2) * (-(exp t * t) +
     (1 + eulerMascheroniConstant) * exp t - log (2 * π) + trivialT t)
 
-private theorem arithmeticBackground_smooth :
+theorem arithmeticBackground_smooth :
     ContDiffOn ℝ ∞ arithmeticBackground (Ioi 0) := by
   have hlog : ContDiffOn ℝ ∞ (fun t => log (1 - exp (-(2*t))) / 2) (Ioi 0) := by
     have h₀ : ContDiff ℝ ∞ (fun t : ℝ => 1 - exp (-(2*t))) := by fun_prop
@@ -399,7 +399,7 @@ private theorem arithmetic_repr {t : ℝ} (ht : 0 < t) (h4 : t < log 4) :
   ring
 
 
-private theorem rampCorrection_resolvent {η : ℝ} (hη : 0 < η) (ℓ t : ℝ) :
+theorem rampCorrection_resolvent {η : ℝ} (hη : 0 < η) (ℓ t : ℝ) :
     HasDerivAt (deriv (fun u => clippedRamp η ℓ u - clippedRamp (1/2) ℓ u))
       (η^2 * (clippedRamp η ℓ t - clippedRamp (1/2) ℓ t) +
         (η^2-1/4) * clippedRamp (1/2) ℓ t) t := by
@@ -445,7 +445,7 @@ private theorem rampCorrection_resolvent {η : ℝ} (hη : 0 < η) (ℓ t : ℝ)
   field_simp [hη.ne']
   ring
 
-private theorem smooth_of_resolvent {u F : ℝ → ℝ} {s : Set ℝ} (hs : IsOpen s)
+theorem smooth_of_resolvent {u F : ℝ → ℝ} {s : Set ℝ} (hs : IsOpen s)
     {r : ℝ} (h : ContDiffOn ℝ 2 u s) (hF : ContDiffOn ℝ ∞ F s)
     (heq : EqOn (deriv (deriv u)) (fun t => r*u t+F t) s) :
     ContDiffOn ℝ ∞ u s := by
