@@ -35,7 +35,7 @@ endif
 endif
 
 ifeq ($(lean_public_production):$(LEAN_CACHE_PUBLISH_ONLY),1:1)
-ifneq ($(LEAN_CACHE_INDEXED),1)
+ifeq ($(filter 1,$(LEAN_CACHE_INDEXED)),)
 ifneq ($(lean_publish_with_tools),)
 ifneq ($(findstring /,$(STRATALINT_CACHE_REPO)),)
 ifneq ($(strip $(LEAN_CACHE_REPOSITORY)),)
