@@ -208,22 +208,13 @@ private theorem rational_iff (r : Ray) (lat : r.a^2=1/5) :
     rw [scaled,scaled]
     linear_combination -(v i:ℝ)*(v j:ℝ)*lat
 
-private theorem unit_angle (r : Ray) (lat : r.a^2=1/5) :
-    angular r*conj (angular r)=1 := by
-  have nz : r.a≠0 := by intro h;rw [h] at lat;norm_num at lat
-  apply Complex.ext
-  · simp only [angular,Complex.mul_re,Complex.conj_re,Complex.conj_im,Complex.one_re]
-    field_simp
-    nlinarith only [r.unit,lat]
-  · simp [angular,Complex.mul_im];ring
-
 private theorem seven_impossible {n : ℕ} (p : Fin n → ℝ) (r : Fin n → Ray)
     (pos : ∀ i,0<p i) (mass : ∑ i,p i=1) (rat : ∀ i,rationalProjector (r i))
     (gain : measuredGain p r (4/25) reading) : 8≤n := by
   obtain ⟨lat,mom⟩ := (directional_intensity_frame.2.1 p r pos mass).mp gain
   have five := signed_threshold_count.1 p r mass gain
   let z := fun i => angular (r i)
-  have hz (i : Fin n) := unit_angle (r i) (lat i)
+  have hz (i : Fin n) := angle_unit (r i) (lat i)
   have lifts (i : Fin n) : Nonempty (Lift (z i)) := by
     obtain ⟨⟨x,hx⟩,⟨y,hy⟩⟩ := (rational_iff (r i) (lat i)).mp (rat i)
     apply lift_of_rational (z i) _ x y hx hy
@@ -251,9 +242,6 @@ private theorem exact8 : modes weight8 az8 := by
   interval_cases k <;> apply Complex.ext <;>
     norm_num [weight8,az8,x8,y8,pow_succ,Fin.sum_univ_succ,Complex.mul_re,Complex.mul_im]
 
-private theorem coneAz (i : Fin 8) : angular (onCone (az8 i) (unit8 i))=az8 i := by
-  apply Complex.ext <;> simp [angular,onCone]
-
 private theorem eight_attain : ∃ (p : Fin 8 → ℝ) (r : Fin 8 → Ray),
     (∀ i,0<p i) ∧ (∑ i,p i)=1 ∧ (∀ i,rationalProjector (r i)) ∧
     Function.Injective (fun i => angular (r i)) ∧ measuredGain p r (4/25) reading := by
@@ -263,11 +251,11 @@ private theorem eight_attain : ∃ (p : Fin 8 → ℝ) (r : Fin 8 → Ray),
   have mass : ∑ i,weight8 i=1 := by norm_num [weight8,Fin.sum_univ_succ]
   refine ⟨weight8,r,pos,mass,?_,?_,?_⟩
   · intro i
-    rw [rational_iff _ (lat i),show angular (r i)=az8 i from coneAz i]
+    rw [rational_iff _ (lat i),show angular (r i)=az8 i from angle_onCone _ _]
     exact ⟨⟨x8 i,rfl⟩,⟨y8 i,rfl⟩⟩
   · intro i j eq
     change angular (onCone (az8 i) _)=angular (onCone (az8 j) _) at eq
-    simp only [coneAz] at eq
+    simp only [angle_onCone] at eq
     have ex := congrArg Complex.re eq
     have ey := congrArg Complex.im eq
     let code : Fin 8 → ℤ := ![5,-5,50,-50,43,-37,37,-43]
@@ -278,7 +266,7 @@ private theorem eight_attain : ∃ (p : Fin 8 → ℝ) (r : Fin 8 → Ray),
     exact_mod_cast (show (code i:ℝ)=(code j:ℝ) by rw [value,value,ex,ey])
   · apply (directional_intensity_frame.2.1 weight8 r pos mass).mpr
     refine ⟨lat,?_⟩
-    simpa only [r,coneAz] using exact8
+    simpa only [r,angle_onCone] using exact8
 
 /-- The least number of channels with rational projectors and the optimal worst-direction gain. -/
 def rationalMenuLaw (read : Observation → ℝ) :=
