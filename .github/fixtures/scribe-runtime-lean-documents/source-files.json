@@ -1,0 +1,23 @@
+{
+  "tools/StrataLint.Lean/CommandResult.cs": "fe14dde9887d15c81222cac4c9b073d2736939d62562cee9af3b872ce9aa76e6",
+  "tools/StrataLint.Lean/Lean/CloneReceiptExit.cs": "6e4a40c8e585032e0926b72fa4ec99604b71343539a97a48c07dded2405efa83",
+  "tools/StrataLint.Lean/Lean/DirectoryCloner.cs": "0d1a5ed752df19bf41e1557ff8fb8668bfa55f5c8f8cbffcbfeaf8c1e3f370d5",
+  "tools/StrataLint.Lean/Lean/LeanArchiveFetch.cs": "6ff45e57d111792d8e577eaae165493cbc88d94cfe94f079791a97772ec655dd",
+  "tools/StrataLint.Lean/Lean/LeanCacheBudgetPolicy.cs": "dec9309e3d0d0c1b235c33a0afa1678a5fbe767fcc63ba81dbe5b100deac1129",
+  "tools/StrataLint.Lean/Lean/LeanCacheCommandObservation.cs": "524bd13ec35da29cad565030c11fe13ab6107a6bf069146a2b11ca6d676157bd",
+  "tools/StrataLint.Lean/Lean/LeanCacheEnsureCommand.Dependencies.cs": "1c4156e9308bf72c229bed9444a6e938f93c14c9cd2a9092212888b0de9d4941",
+  "tools/StrataLint.Lean/Lean/LeanCacheEnsureCommand.Ownership.cs": "f7471aa37d57863dd52369f04c8c4d4152905203eba34ef16a8f6af2a9b9c7bb",
+  "tools/StrataLint.Lean/Lean/LeanCacheEnsureCommand.cs": "6a6ababd1e33cbdcdc3a0da6e4f6406f24ec4f9175033f1834800688152c0235",
+  "tools/StrataLint.Lean/Lean/LeanCacheEnsureReceipts.cs": "64b6f7ce29c6b79c5c0c41b0c8355599371eb4a5bd47d6272ca84cbf67c2434c",
+  "tools/StrataLint.Lean/Lean/LeanCacheProvisioner.cs": "00af00b2a5c5540ff10d3289a6d3f10ee4757f3218c442aaa8e510f9b224e7f1",
+  "tools/StrataLint.Lean/Lean/LeanCacheStateProbe.cs": "613b8daf2e9810e3d17e6dabebfdaf8bfe37f4d2008899492ebe20c5c8f85482",
+  "tools/StrataLint.Lean/Lean/LeanDependencyLayerRestorer.cs": "e770bfa7c8dbf5b915cb8c253ec8bd40ace977c8ee4596a759ed78c336599a86",
+  "tools/StrataLint.Lean/Lean/LeanLakeExecutable.cs": "d2ae407b2b2d040b393b7dbc314a33750b5c1d811dee79d46269d699bd97e4bd",
+  "tools/StrataLint.Lean/Lean/LeanMissingBuildProvisioner.cs": "ba185e485295331e6d6201412f80860cf9488100ab44d5c353aee0594ba051f3",
+  "tools/StrataLint.Lean/Lean/LeanUtilityInputCommand.cs": "a5f833c179c654a3de9a9dcfc2c6afabdb9c40177047d21653c9edc569355789",
+  "tools/StrataLint.Lean/Lean/LeanWorktreePins.cs": "e1918fd07993db8638bd45d6f060462a5f91e6437963f7872f7d58dc69156a31",
+  "tools/StrataLint.Lean/Lean/RegWorkspaceCommand.cs": "1dade258c4ab61c4242fe6deb4393636c87edf22c1eb361ead8fe376ef6fa6ba",
+  "tools/StrataLint.Lean/Lean/WorktreeProcessRunner.cs": "1f0b2d5e755346a5cfb6bf6e9f949f7412511f39a75d7d978911720048393c19",
+  "tools/StrataLint.Lean/LeanProgram.cs": "0371e793c46acf72a307b705a4032c3022344f3a6858b78b9a712bf5487d1e19",
+  "tools/StrataLint.Lean/Properties/AssemblyInfo.cs": "5fdcf3c5b041dd2b75dfd15e6916d752dc9638de0cdb98542bf6ba1654bacf4c"
+}
