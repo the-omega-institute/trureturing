@@ -78,3 +78,29 @@ Their sum is $2(d-2)$.
 
 [Independently reviewed proofs](https://github.com/the-omega-institute/trureturing-requests/issues/1507#issuecomment-7426942836)
 
+### Singular and repeated determinant components
+
+For a reduced determinant on a smooth complete-intersection
+surface, branch Milnor numbers and the absolute local
+intersection pairings recover the arithmetic genus of the
+determinant. It replaces genus in the adjunction calculation.
+
+At a generic component of determinant multiplicity $k$, a
+nonzero cubic in the null normal direction gives the local
+equation $U^2+v^2(v+s^k)$ after splitting. Its Milnor fibre has
+Euler characteristic $3k-1$, which recovers $k$. The simple
+determinant model gives the same value at $k=1$. The local
+model and its Lê numbers are in Kerner and Némethi.
+[Examples 1.2 and 5.9](https://arxiv.org/html/1705.11013v1)
+
+For $D=\sum_i k_i C_i$ on a smooth complete intersection,
+recover the degree $m_i$ and arithmetic genus $g_i$ of each
+reduced component and each pairwise intersection $I_{ij}$.
+Writing $M=\sum_i k_i m_i$, $B=\sum_i k_i^2m_i$ and
+$A=\sum_i k_i^2(2g_i-2)+2\sum_{i<j} k_i k_j I_{ij}$, adjunction
+gives $tM=A-(s-5)B$. The degree is again determined by
+$m=tp$ with $m=M$ and the Euler characteristic of the
+singular surface. This covers weighted determinants when the
+stated generic cubic condition holds on each repeated component.
+
+[Branchwise proof](https://github.com/the-omega-institute/trureturing-requests/issues/1507#issuecomment-7427172270) · [Weighted complete-intersection calculation](https://github.com/the-omega-institute/trureturing-requests/issues/1507#issuecomment-7427397654)
