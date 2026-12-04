@@ -465,11 +465,7 @@ gate-plan:
 gate-plan: export GATE_BASE := $(value BASE)
 gate-plan: export GATE_PURPOSE := $(if $(PURPOSE),$(value PURPOSE),pull-request)
 
-ifeq ($(value UNIT),filemap)
 ci-unit: | $(if $(wildcard Meta/tools-release.json),install-tools)
-else
-ci-unit: | install-tools
-endif
 ci-unit:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-unit exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check local-unit "$$CI_UNIT"
 ci-unit: export CI_UNIT := $(value UNIT)
