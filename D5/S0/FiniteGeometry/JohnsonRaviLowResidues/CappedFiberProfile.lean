@@ -6,7 +6,7 @@
    utility: none
    digest: A per-axis loss cap strengthens the rank-four minority occupancy profile. -/
 
-import D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy
+import D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.OddUpperBounds
 
 /-! A rank-four occupancy bound from slices perpendicular to a largest-loss axis. -/
 
@@ -84,7 +84,8 @@ private theorem slice_certificate {a b c : ℕ} (ha : a ≤ 27) (hb : b ≤ 27) 
     all_goals (try unfold spread); ac_rfl
 
 private theorem cappedProfile_le_of_last_largest (B : Finset (Ambient 4)) (hsize : B.card ≤ 40)
-    (hcap : B.card - shiftCount B (coordinateAxis (Fin.last 3)) ≤ 21)
+    (hcap : spread (coordinateSlice B 0).card (coordinateSlice B 1).card
+      (coordinateSlice B 2).card ≤ 21)
     (hmax : ∀ i : Fin 4, B.card - shiftCount B (coordinateAxis i) ≤
       B.card - shiftCount B (coordinateAxis (Fin.last 3))) :
     cappedProfile B.card ≤ basisLoss B coordinateAxis := by
@@ -120,129 +121,168 @@ private theorem cappedProfile_le_of_last_largest (B : Finset (Ambient 4)) (hsize
   have hp := coordinateBasisLoss_four B
   rw [hcard] at hp ⊢
   have hcert := slice_certificate (slice_card_bound B 0) (slice_card_bound B 1)
-    (slice_card_bound B 2) (hcard ▸ hsize) (hspread.trans hcap)
+    (slice_card_bound B 2) (hcard ▸ hsize) hcap
   apply hcert.trans
   change max _ (max (Q + spread') ((4 * Q + 2) / 3)) ≤ D
   exact max_le hp (max_le (by omega) (by omega))
 
-private theorem cappedProfile_le (B : Finset (Ambient 4)) (hsize : B.card ≤ 40)
-    (hcap : ∀ i : Fin 4, B.card - shiftCount B (coordinateAxis i) ≤ 21) :
-    cappedProfile B.card ≤ basisLoss B coordinateAxis := by
-  let loss := fun i : Fin 4 => B.card - shiftCount B (coordinateAxis i)
-  obtain ⟨i, _, hi⟩ := exists_mem_eq_sup univ
-    (univ_nonempty : (univ : Finset (Fin 4)).Nonempty) loss
-  have hmax (j : Fin 4) : loss j ≤ loss i := hi ▸ le_sup (f := loss) (mem_univ j)
+private def axisToLast (i : Fin 4) : Ambient 4 ≃+ Ambient 4 :=
   let p := Equiv.swap (Fin.last 3) i
-  let e : Ambient 4 ≃+ Ambient 4 :=
-    { toFun := fun x j => x (p j)
-      invFun := fun x j => x (p.symm j)
-      left_inv := fun x => funext fun j => by simp
-      right_inv := fun x => funext fun j => by simp
-      map_add' := fun _ _ => rfl }
+  { toFun := fun x j => x (p j)
+    invFun := fun x j => x (p.symm j)
+    left_inv := fun x => funext fun j => by simp
+    right_inv := fun x => funext fun j => by simp
+    map_add' := fun _ _ => rfl }
+
+private def axisLoss (B : Finset (Ambient 4)) (i : Fin 4) : ℕ :=
+  B.card - shiftCount B (coordinateAxis i)
+
+private noncomputable def lastSpread (B : Finset (Ambient 4)) : ℕ :=
+  spread (coordinateSlice B 0).card (coordinateSlice B 1).card (coordinateSlice B 2).card
+
+/-- The fixed profile needs a spread bound along one largest-loss axis
+only at occupancies where it improves the rank-four profile. -/
+def cappedSliceCondition (B : Finset (Ambient 4)) : Prop :=
+  profileFour B.card = cappedProfile B.card ∨
+    ∃ i : Fin 4, (∀ j, axisLoss B j ≤ axisLoss B i) ∧
+      lastSpread (B.map (axisToLast i).toEquiv.toEmbedding) ≤ 21
+
+private theorem axisLoss_move (B : Finset (Ambient 4)) (i j : Fin 4) :
+    axisLoss (B.map (axisToLast i).toEquiv.toEmbedding) j =
+      axisLoss B (Equiv.swap (Fin.last 3) i j) := by
+  let p := Equiv.swap (Fin.last 3) i
+  let e := axisToLast i
   have haxis (j : Fin 4) : e (coordinateAxis (p j)) = coordinateAxis j := by
     funext k
+    change coordinateAxis (p j) (p k) = coordinateAxis j k
     by_cases h : k = j
     · subst k
-      simp [e, coordinateAxis]
-    · simp [e, coordinateAxis, h]
-  let T := B.map e.toEquiv.toEmbedding
+      simp [coordinateAxis]
+    · simp [coordinateAxis, h]
+  unfold axisLoss
+  change _ = B.card - shiftCount B (coordinateAxis (p j))
+  rw [card_map, ← haxis, shiftCount_map]
+
+private theorem cappedSliceCondition_of_axisLoss (B : Finset (Ambient 4))
+    (hcap : ∀ i, axisLoss B i ≤ 21) : cappedSliceCondition B := by
+  obtain ⟨i, _, hi⟩ := exists_mem_eq_sup univ
+    (univ_nonempty : (univ : Finset (Fin 4)).Nonempty) (axisLoss B)
+  refine Or.inr ⟨i, fun j => hi ▸ le_sup (f := axisLoss B) (mem_univ j), ?_⟩
+  exact (lastAxis_loss_ge_spread _).trans (by rw [← axisLoss, axisLoss_move]; exact hcap _)
+
+private theorem cappedProfile_le (B : Finset (Ambient 4)) (hsize : B.card ≤ 40)
+    (hcap : cappedSliceCondition B) : cappedProfile B.card ≤ basisLoss B coordinateAxis := by
+  rcases hcap with h | ⟨i, hmax, hspread⟩
+  · rw [← h]
+    exact coordinateBasisLoss_four B
+  let T := B.map (axisToLast i).toEquiv.toEmbedding
   have hcard : T.card = B.card := card_map _
-  have hT (j : Fin 4) : T.card - shiftCount T (coordinateAxis j) = loss (p j) := by
-    rw [hcard, ← haxis, shiftCount_map]
-  have hlast : p (Fin.last 3) = i := Equiv.swap_apply_left _ _
-  have h := cappedProfile_le_of_last_largest T (hcard ▸ hsize)
-    (by rw [hT, hlast]; exact hcap i)
-    (fun j => by rw [hT, hT, hlast]; exact hmax (p j))
+  have h := cappedProfile_le_of_last_largest T (hcard ▸ hsize) hspread
+    (fun j => by
+      change axisLoss T j ≤ axisLoss T (Fin.last 3)
+      rw [axisLoss_move, axisLoss_move, Equiv.swap_apply_left]
+      exact hmax _)
   rw [hcard] at h
   refine h.trans_eq ?_
-  simp only [basisLoss, hT]
-  exact Equiv.sum_comp p loss
+  change (∑ j, axisLoss T j) = ∑ j, axisLoss B j
+  simp only [T, axisLoss_move]
+  exact Equiv.sum_comp (Equiv.swap (Fin.last 3) i) (axisLoss B)
 
 private noncomputable local instance submoduleFintype {n : ℕ}
     (H : Submodule F (Ambient n)) : Fintype H := Fintype.ofFinite H
 
-private theorem spanFiber_transport_axis {n d : ℕ} (B : Finset (Ambient n))
-    (f : Fin d → Ambient n) (hf : LinearIndependent F f)
-    (w : (Submodule.exists_isCompl (Submodule.span F (Set.range f))).choose) :
+/-- The directional decomposition and profile charges for a proposed rounding. -/
+def CappedEditFiberLaw {n : ℕ} (B : Finset (Ambient n)) (f : Fin 4 → Ambient n)
+    (hf : LinearIndependent F f) (C : Finset (Ambient n)) : Prop :=
     let H := Submodule.span F (Set.range f)
-    let C := productFiber (coordinates H).toAddEquiv B w
-    ∃ D : Finset (Ambient d),
-      D.card = C.card ∧ Dᶜ.card = Cᶜ.card ∧
-        ∀ i, D.card - shiftCount D (coordinateAxis i) =
-          C.card - shiftCount C (basisDirection f i) := by
-  let H := Submodule.span F (Set.range f)
-  let C := productFiber (coordinates H).toAddEquiv B w
-  let b : Module.Basis (Fin d) F H := Module.Basis.span hf
-  let e : H ≃+ Ambient d := b.equivFun.toAddEquiv
-  let D := C.map e.toEquiv.toEmbedding
-  refine ⟨D, card_map _, ?_, ?_⟩
-  · simp only [card_compl, D, card_map]
-    rw [Fintype.card_congr e.toEquiv]
-  · have haxis (i : Fin d) : e (basisDirection f i) = coordinateAxis i := by
-      have hb : b i = basisDirection f i :=
-        Subtype.ext (Module.Basis.coe_span_apply hf i)
-      rw [← hb]
-      change b.equivFun (b i) = Pi.single i 1
-      rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.single_eq_pi_single]
-    intro i
-    rw [card_map, ← haxis i, shiftCount_map]
+    let e := (coordinates H).toAddEquiv
+    let X := fun w => productFiber e (B \ C) w
+    let Y := fun w => productFiber e (C \ B) w
+    let loss := fun (D : Finset H) i => D.card - shiftCount D (basisDirection f i)
+    let localCap := fun (D : Finset H) =>
+      cappedSliceCondition (D.map (Module.Basis.span hf).equivFun.toEquiv.toEmbedding)
+    (∀ i, B.card - shiftCount B (f i) = ∑ w, (loss (X w) i + loss (Y w) i)) ∧
+    (∀ w,
+      let D := productFiber e B w
+      let m := min D.card Dᶜ.card
+      ((X w).card = m ∧ (Y w).card = 0 ∨ (X w).card = 0 ∧ (Y w).card = m) ∧
+      (X w).card + (Y w).card ≤ 40 ∧
+      (∀ i, loss D i = loss (X w) i + loss (Y w) i) ∧
+      (localCap (X w) → localCap (Y w) →
+        cappedProfile (X w).card + cappedProfile (Y w).card ≤ ∑ i, loss D i)) ∧
+    ((∀ i, B.card - shiftCount B (f i) ≤ 21) →
+      (∑ w, cappedProfile (X w).card) + (∑ w, cappedProfile (Y w).card) ≤
+        ∑ i, (B.card - shiftCount B (f i)))
 
-/-- Each basis shift fixes the rounded set. Its ambient loss caps the same
-direction's loss on every edit fiber, and all fiber charges fit the basis budget. -/
+/-- Majority edits preserve each directional loss over the two signs and the fibers.
+Each fiber pays its own charge when its occupied edit slices satisfy the local spread
+condition. An ambient cap of 21 on each direction suffices for the total charge. -/
 theorem capped_edit_fiber_profile {n : ℕ} (B : Finset (Ambient n))
-    (f : Fin 4 → Ambient n) (hf : LinearIndependent F f)
-    (hbasis : ∀ i, B.card - shiftCount B (f i) ≤ 21) :
+    (f : Fin 4 → Ambient n) (hf : LinearIndependent F f) :
     let H := Submodule.span F (Set.range f)
     let C := majorityRound H B
-    let e := (coordinates H).toAddEquiv
-    let x := fun w => (productFiber e (B \ C) w).card
-    let y := fun w => (productFiber e (C \ B) w).card
-    (∀ w, x w + y w ≤ 40) ∧
-    (∑ w, cappedProfile (x w)) + (∑ w, cappedProfile (y w)) ≤
-      ∑ i, (B.card - shiftCount B (f i)) := by
-  intro H C e x y
-  let X := B \ C
-  let Y := C \ B
+    CappedEditFiberLaw B f hf C := by
+  intro H C
+  unfold CappedEditFiberLaw
+  intro H' e X Y loss localCap
+  have hfiber (E : Finset (Ambient n)) (i : Fin 4) :
+      (∑ w, loss (productFiber e E w) i) = E.card - shiftCount E (f i) := by
+    change (∑ w, ((productFiber e E w).card -
+      shiftCount (productFiber e E w) (basisDirection f i))) = _
+    conv_rhs =>
+      rw [card_eq_sum_productFibers e E,
+        shiftCount_eq_sum_productFibers e E (f i) (basisDirection f i)
+          (horizontal_of_mem H _ (basisDirection f i).property)]
+    exact sum_tsub_distrib _ (fun w _ => shiftCount_le_card (productFiber e E w) _)
   have hsplit (i : Fin 4) :
-      B.card - shiftCount B (f i) =
-        (X.card - shiftCount X (f i)) + (Y.card - shiftCount Y (f i)) := by
-    apply Rounding.loss_eq_loss_sdiff_add_loss_sdiff
-    intro z
-    have hz := congrArg Prod.snd (horizontal_of_mem H (f i) (basisDirection f i).property)
-    change (e (f i)).2 = 0 at hz
-    change f i + z ∈ majorityRound H B ↔ z ∈ majorityRound H B
-    rw [mem_majorityRound_iff_fiber B f, mem_majorityRound_iff_fiber B f]
-    change _ < 2 * (productFiber e B (e (f i + z)).2).card ↔
-      _ < 2 * (productFiber e B (e z).2).card
-    rw [map_add, Prod.snd_add, hz, zero_add]
-  have hcap (w) : x w + y w ≤ 40 := (rankFour_edit_fiber_profile B f hf).1 w |>.2.1
-  have hcharge (E : Finset (Ambient n)) (hE : ∀ i, E.card - shiftCount E (f i) ≤ 21)
-      (hsize : ∀ w, (productFiber e E w).card ≤ 40) :
-      (∑ w, cappedProfile (productFiber e E w).card) ≤ ∑ i, (E.card - shiftCount E (f i)) := by
-    rw [← sum_fiberBasisLoss E f]
-    refine sum_le_sum fun w _ => ?_
-    let U := productFiber e E w
-    obtain ⟨T, hcard, _, haxis⟩ := spanFiber_transport_axis E f hf w
-    have haxisCap (i : Fin 4) : U.card - shiftCount U (basisDirection f i) ≤ 21 := by
-      have hsum :
-          (∑ v, ((productFiber e E v).card -
-            shiftCount (productFiber e E v) (basisDirection f i))) =
-              E.card - shiftCount E (f i) := by
-        conv_rhs =>
-          rw [card_eq_sum_productFibers e E,
-            shiftCount_eq_sum_productFibers e E (f i) (basisDirection f i)
-              (horizontal_of_mem H _ (basisDirection f i).property)]
-        exact sum_tsub_distrib _ (fun v _ => shiftCount_le_card (productFiber e E v) _)
-      exact (single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ w)).trans (hsum ▸ hE i)
-    have h := cappedProfile_le T (hcard ▸ hsize w) (fun i => (haxis i).symm ▸ haxisCap i)
+      B.card - shiftCount B (f i) = ∑ w, (loss (X w) i + loss (Y w) i) := by
+    rw [sum_add_distrib, hfiber, hfiber]
+    exact Rounding.loss_eq_loss_sdiff_add_loss_sdiff B C (f i)
+      (majority_stable H B _ (basisDirection f i).property)
+  have hlocal (w) (i : Fin 4) :
+      loss (productFiber e B w) i = loss (X w) i + loss (Y w) i := by
+    rcases majority_sdiff_fiber_sets B f w with ⟨hX, hY, _⟩ | ⟨hX, hY, _⟩
+    · change X w = _ at hX
+      change Y w = ∅ at hY
+      rw [hX, hY]
+      rfl
+    · change X w = ∅ at hX
+      change Y w = _ at hY
+      rw [hX, hY]
+      change _ = 0 + ((productFiber e B w)ᶜ.card - shiftCount (productFiber e B w)ᶜ _)
+      rw [zero_add, Twenty.loss_compl_general]
+  have hprev (w) := (rankFour_edit_fiber_profile B f hf).1 w
+  have hcharge (E : Finset (Ambient n)) (w)
+      (hsize : (productFiber e E w).card ≤ 40) (hcap : localCap (productFiber e E w)) :
+      cappedProfile (productFiber e E w).card ≤ ∑ i, loss (productFiber e E w) i := by
+    let T := (productFiber e E w).map (Module.Basis.span hf).equivFun.toEquiv.toEmbedding
+    obtain ⟨hcard, _, haxis⟩ := spanFiber_transport_axis E f hf w
+    change T.card = _ at hcard
+    have h := cappedProfile_le T (hcard ▸ hsize) hcap
     rw [hcard] at h
     exact h.trans_eq (sum_congr rfl fun i _ => haxis i)
-  have hX := hcharge X (fun i => by have := hsplit i; have := hbasis i; omega)
-    (fun w => le_trans (Nat.le_add_right _ _) (hcap w))
-  have hY := hcharge Y (fun i => by have := hsplit i; have := hbasis i; omega)
-    (fun w => le_trans (Nat.le_add_left _ _) (hcap w))
-  refine ⟨hcap, (Nat.add_le_add hX hY).trans_eq ?_⟩
-  rw [← sum_add_distrib]
-  exact sum_congr rfl fun i _ => (hsplit i).symm
+  have hprofile (w) (hx : localCap (X w)) (hy : localCap (Y w)) :
+      cappedProfile (X w).card + cappedProfile (Y w).card ≤ ∑ i, loss (productFiber e B w) i := by
+    have hm : (X w).card + (Y w).card ≤ 40 := (hprev w).2.1
+    have hX := hcharge (B \ C) w (by change (X w).card ≤ 40; omega) hx
+    have hY := hcharge (C \ B) w (by change (Y w).card ≤ 40; omega) hy
+    rw [show (∑ i, loss (productFiber e B w) i) =
+      (∑ i, loss (X w) i) + ∑ i, loss (Y w) i by simp only [hlocal, sum_add_distrib]]
+    exact Nat.add_le_add hX hY
+  refine ⟨hsplit, fun w => ⟨(hprev w).1, (hprev w).2.1, hlocal w, hprofile w⟩, ?_⟩
+  · intro hbasis
+    have hcap (E : Finset (Ambient n)) (w)
+        (hE : ∀ i, loss (productFiber e E w) i ≤ B.card - shiftCount B (f i)) :
+        localCap (productFiber e E w) := by
+      apply cappedSliceCondition_of_axisLoss
+      intro i
+      exact ((spanFiber_transport_axis E f hf w).2.2 i).trans_le ((hE i).trans (hbasis i))
+    have hpart (w) (i : Fin 4) : loss (X w) i + loss (Y w) i ≤ B.card - shiftCount B (f i) :=
+      (single_le_sum (fun _ _ => Nat.zero_le _) (mem_univ w)).trans_eq (hsplit i).symm
+    rw [← sum_add_distrib, ← sum_fiberBasisLoss B f]
+    exact sum_le_sum fun w _ =>
+      hprofile w
+        (hcap (B \ C) w (fun i => (Nat.le_add_right _ _).trans (hpart w i)))
+        (hcap (C \ B) w (fun i => (Nat.le_add_left _ _).trans (hpart w i)))
 
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues

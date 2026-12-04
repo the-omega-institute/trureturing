@@ -18,7 +18,7 @@ open _root_.Reg.D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOcc
   (signature actual)
 open _root_.Reg.D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.FiberOccupancy.Readout
   (dependence)
-open scoped BigOperators
+open scoped BigOperators Classical
 
 private noncomputable local instance submoduleFintype {n : ℕ}
     (H : Submodule F (Ambient n)) : Fintype H := Fintype.ofFinite H
@@ -29,16 +29,10 @@ private def universal : Realization signature :=
 def arenaEditFiberProfile : Arena where
   signature := signature
   Law R := ∀ {n : ℕ} (B : Finset (Ambient n)) (f : Fin 4 → Ambient n)
-      (_hf : LinearIndependent F f),
-    (∀ i, B.card - shiftCount B (f i) ≤ 21) →
+      (hf : LinearIndependent F f),
     let H := Submodule.span F (Set.range f)
     let C := R.readout () ⟨n, f⟩ B
-    let e := (coordinates H).toAddEquiv
-    let x := fun w => (productFiber e (B \ C) w).card
-    let y := fun w => (productFiber e (C \ B) w).card
-    (∀ w, x w + y w ≤ 40) ∧
-    (∑ w, cappedProfile (x w)) + (∑ w, cappedProfile (y w)) ≤
-      ∑ i, (B.card - shiftCount B (f i))
+    CappedEditFiberLaw B f hf C
 
 private theorem universal_fails_editFiberProfile : ¬ arenaEditFiberProfile.Law universal := by
   intro h
@@ -49,9 +43,10 @@ private theorem universal_fails_editFiberProfile : ¬ arenaEditFiberProfile.Law 
   have hcard : Fintype.card H = 81 := by
     rw [Fintype.card_congr (Module.Basis.span hf).equivFun.toEquiv]
     simp
-  have hb (i : Fin 4) : (∅ : Finset (Ambient 4)).card -
-      shiftCount ∅ (f i) ≤ 21 := by simp
-  have hc := (h ∅ f hf hb).1 0
+  have h' := h ∅ f hf
+  change CappedEditFiberLaw ∅ f hf Finset.univ at h'
+  unfold CappedEditFiberLaw at h'
+  have hc := (h'.2.1 0).2.1
   change (productFiber e (∅ \ Finset.univ) 0).card +
     (productFiber e (Finset.univ \ ∅) 0).card ≤ 40 at hc
   have hfull : productFiber e (Finset.univ \ ∅) 0 = Finset.univ := by
@@ -95,7 +90,7 @@ def auditEditFiberProfile : LeanInformationAudit.Contract.Registration.{_,_,_,0,
     definition := none
     coordinates := #[0, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "value"]
+      path := #["body", "body", "body", "body", "body", "value"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]

@@ -337,15 +337,13 @@ private theorem fiber_deficit_identity (l : Fin 54) (z : Fin 41) :
   revert l z
   decide +kernel
 
-private theorem horizontal_loss {n : ℕ} {H : Submodule F (Ambient n)}
+private theorem horizontal_deficit_le {n : ℕ} {H : Submodule F (Ambient n)}
     (L X : Finset (Ambient n)) (hH : Nat.card H = 81)
     (hL : ∀ a ∈ L, a ∈ H) (hlarge : 28 ≤ L.card)
-    (hxlo : 62 ≤ X.card) (hxhi : X.card ≤ 67)
     (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40) :
     TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27) +
           (L.card - 27) * (∑ w, min (productFiber (coordinates H).toAddEquiv X w).card 27) ≤
-        ∑ a ∈ L, (X.card - shiftCount X a) ∧
-      183 + 31 * (L.card - 28) ≤ ∑ a ∈ L, (X.card - shiftCount X a) := by
+        ∑ a ∈ L, (X.card - shiftCount X a) := by
   let e := (coordinates H).toAddEquiv
   let j : L ↪ H :=
     ⟨fun a => ⟨a.val, hL _ a.property⟩,
@@ -366,21 +364,14 @@ private theorem horizontal_loss {n : ℕ} {H : Submodule F (Ambient n)}
   let z := fun w => (productFiber e X w).card
   let m := fun w => min (z w) 27
   have hz : ∑ w, z w = X.card := (card_eq_sum_productFibers e X).symm
-  have habsorb : X.card ≤ 2 * ∑ w, m w := by
-    rw [← hz, mul_sum]
-    exact sum_le_sum fun w _ => by have hh := hcap w; change z w ≤ 40 at hh; dsimp [m]; omega
-  have h31 : 31 ≤ ∑ w, m w := by omega
-  have hdefsum : TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27) ≤ ∑ w, TwentyFourToTwentySeven.deficit 27 (z w : ZMod 27) := by
+  have hdefsum : TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27) ≤
+      ∑ w, TwentyFourToTwentySeven.deficit 27 (z w : ZMod 27) := by
     rw [← hz, Nat.cast_sum]
     exact Finset.le_sum_of_subadditive _ (by decide)
       (TwentyFourToTwentySeven.OddUpperBounds.deficit_subadditive 27 (Or.inr rfl)) univ _
-  have h152 : 152 ≤ TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27) := by
-    have h : ∀ t : Fin 6, 152 ≤ TwentyFourToTwentySeven.deficit 27 ((62 + t.val : ℕ) : ZMod 27) := by decide +kernel
-    have h' := h ⟨X.card - 62, by omega⟩
-    change 152 ≤ TwentyFourToTwentySeven.deficit 27 ((62 + (X.card - 62) : ℕ) : ZMod 27) at h'
-    rwa [show 62 + (X.card - 62) = X.card by omega] at h'
   have hlocal (w) : shiftTripleCount D (productFiber e X w) +
-      (TwentyFourToTwentySeven.deficit 27 (z w : ZMod 27) + (D.card - 27) * m w) ≤ D.card * z w := by
+      (TwentyFourToTwentySeven.deficit 27 (z w : ZMod 27) + (D.card - 27) * m w) ≤
+        D.card * z w := by
     have h := shiftTripleCount_add_omittedOverlapMin_le D (productFiber e X w)
     rw [h81] at h
     change _ + (81 - D.card) * omittedOverlapMin 81 (z w) ≤ (z w) ^ 2 at h
@@ -394,13 +385,39 @@ private theorem horizontal_loss {n : ℕ} {H : Submodule F (Ambient n)}
   have hsum := sum_le_sum (s := univ) fun w _ => hlocal w
   rw [sum_add_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, hz,
     ← shiftTripleCount_liftProductShift e D X, hmap, hD] at hsum
-  have hweighted := Nat.mul_le_mul_left (L.card - 27) h31
   have htotal := Twenty.sum_losses_eq L X
-  refine ⟨?_, ?_⟩
-  · change _ + (L.card - 27) * (∑ w, m w) ≤ _
-    omega
-  · rw [show 183 + 31 * (L.card - 28) = 152 + (L.card - 27) * 31 by omega]
-    omega
+  change _ + (L.card - 27) * (∑ w, m w) ≤ _
+  omega
+
+private theorem horizontal_loss {n : ℕ} {H : Submodule F (Ambient n)}
+    (L X : Finset (Ambient n)) (hH : Nat.card H = 81)
+    (hL : ∀ a ∈ L, a ∈ H) (hlarge : 28 ≤ L.card)
+    (hxlo : 62 ≤ X.card) (hxhi : X.card ≤ 67)
+    (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40) :
+    TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27) +
+          (L.card - 27) * (∑ w, min (productFiber (coordinates H).toAddEquiv X w).card 27) ≤
+        ∑ a ∈ L, (X.card - shiftCount X a) ∧
+      183 + 31 * (L.card - 28) ≤ ∑ a ∈ L, (X.card - shiftCount X a) := by
+  let e := (coordinates H).toAddEquiv
+  let m := ∑ w, min (productFiber e X w).card 27
+  have h := horizontal_deficit_le L X hH hL hlarge hcap
+  have habsorb : X.card ≤ 2 * m := by
+    dsimp only [m]
+    rw [card_eq_sum_productFibers e X, mul_sum]
+    exact sum_le_sum fun w _ => by
+      have hh := hcap w
+      change (productFiber e X w).card ≤ 40 at hh
+      omega
+  have h152 : 152 ≤ TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27) := by
+    have h : ∀ t : Fin 6, 152 ≤ TwentyFourToTwentySeven.deficit 27 ((62 + t.val : ℕ) : ZMod 27) := by decide +kernel
+    have h' := h ⟨X.card - 62, by omega⟩
+    change 152 ≤ TwentyFourToTwentySeven.deficit 27 ((62 + (X.card - 62) : ℕ) : ZMod 27) at h'
+    rwa [show 62 + (X.card - 62) = X.card by omega] at h'
+  have hweighted := Nat.mul_le_mul_left (L.card - 27) (show 31 ≤ m by omega)
+  refine ⟨h, ?_⟩
+  change _ + (L.card - 27) * m ≤ _ at h
+  rw [show 183 + 31 * (L.card - 28) = 152 + (L.card - 27) * 31 by omega]
+  omega
 
 /-- At residue distances eighteen and nineteen, each low-loss shift stabilizes
 the rank-four majority rounding and its loss splits over the two edit signs.
@@ -523,7 +540,7 @@ namespace QuotientLoss
 
 export LowResidues
   (card_fiber_drop card_fiber_drop_neg add_eq_neg orbit_distinct sum_three_le
-   sum_erase_three fiber_deficit_identity)
+   sum_erase_three fiber_deficit_identity horizontal_deficit_le)
 
 end QuotientLoss
 

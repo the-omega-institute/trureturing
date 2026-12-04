@@ -8,8 +8,9 @@
 
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.CappedFiberProfile
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.Maximum
+import D5.S0.FiniteGeometry.JohnsonRaviTwentyFourToTwentySeven.Maximum
 
-/-! Johnson–Ravi Problem 7.1 for 28 through 81 shifts and residue distances 20 through 22. -/
+/-! Johnson–Ravi Problem 7.1 for 27 through 81 shifts and residue distances 20 through 22. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -293,65 +294,13 @@ private theorem capped_wrapped_no_transverse {n q : ℕ} {H : Submodule F (Ambie
     cappedPartitionCost cap (X.card - (M + u + v)) + cappedPartitionCost 40 Y.card at hcert
   omega
 
-private theorem horizontal_deficit_le {n : ℕ} {H : Submodule F (Ambient n)}
-    (L X : Finset (Ambient n)) (hH : Nat.card H = 81)
-    (hL : ∀ a ∈ L, a ∈ H) (hlarge : 28 ≤ L.card)
-    (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40) :
-    TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27) +
-          (L.card - 27) * (∑ w, min (productFiber (coordinates H).toAddEquiv X w).card 27) ≤
-        ∑ a ∈ L, (X.card - shiftCount X a) := by
-  let e := (coordinates H).toAddEquiv
-  let j : L ↪ H :=
-    ⟨fun a => ⟨a.val, hL _ a.property⟩,
-      fun _ _ h => Subtype.ext (congrArg (fun x : H => (x : Ambient n)) h)⟩
-  let D := L.attach.map j
-  have hD : D.card = L.card := by simp [D]
-  have h81 : Fintype.card H = 81 := by rw [← Nat.card_eq_fintype_card]; exact hH
-  have hDhi : D.card ≤ 81 := D.card_le_univ.trans_eq h81
-  have hDlo : 28 ≤ D.card := by rwa [hD]
-  have hmap : D.map (liftProductShift e) = L := by
-    have hj : j.trans (liftProductShift e) = Function.Embedding.subtype (· ∈ L) := by
-      apply Function.Embedding.ext
-      intro a
-      change e.symm ((⟨a.val, hL _ a.property⟩ : H), 0) = a.val
-      rw [← horizontal_of_mem H a.val (hL _ a.property)]
-      exact e.symm_apply_apply a.val
-    simp only [D, map_map, hj, attach_map_val]
-  let z := fun w => (productFiber e X w).card
-  let m := fun w => min (z w) 27
-  have hz : ∑ w, z w = X.card := (card_eq_sum_productFibers e X).symm
-  have hdefsum : TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27) ≤
-      ∑ w, TwentyFourToTwentySeven.deficit 27 (z w : ZMod 27) := by
-    rw [← hz, Nat.cast_sum]
-    exact Finset.le_sum_of_subadditive _ (by decide)
-      (TwentyFourToTwentySeven.OddUpperBounds.deficit_subadditive 27 (Or.inr rfl)) univ _
-  have hlocal (w) : shiftTripleCount D (productFiber e X w) +
-      (TwentyFourToTwentySeven.deficit 27 (z w : ZMod 27) + (D.card - 27) * m w) ≤
-        D.card * z w := by
-    have h := shiftTripleCount_add_omittedOverlapMin_le D (productFiber e X w)
-    rw [h81] at h
-    change _ + (81 - D.card) * omittedOverlapMin 81 (z w) ≤ (z w) ^ 2 at h
-    have hcap' : z w ≤ 40 := hcap w
-    have h' := fiber_deficit_identity ⟨D.card - 28, by omega⟩ ⟨z w, by omega⟩
-    dsimp only at h'
-    rw [show D.card - 28 + 28 = D.card by omega,
-      show D.card - 28 + 1 = D.card - 27 by omega] at h'
-    change _ + (TwentyFourToTwentySeven.deficit 27 (z w : ZMod 27) + (D.card - 27) * min (z w) 27) ≤ _
-    omega
-  have hsum := sum_le_sum (s := univ) fun w _ => hlocal w
-  rw [sum_add_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, hz,
-    ← shiftTripleCount_liftProductShift e D X, hmap, hD] at hsum
-  have htotal := Twenty.sum_losses_eq L X
-  change _ + (L.card - 27) * (∑ w, m w) ≤ _
-  omega
-
 private theorem capped_horizontal_loss {n q : ℕ} {H : Submodule F (Ambient n)}
     (L X : Finset (Ambient n)) (hH : Nat.card H = 81)
     (hL : ∀ a ∈ L, a ∈ H) (hlarge : 28 ≤ L.card)
     (hqlo : 20 ≤ q) (hqhi : q ≤ 22)
     (hxlo : 81 - q ≤ X.card) (hxhi : X.card ≤ 71)
     (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40) :
-    q * (L.card - q) ≤ ∑ a ∈ L, (X.card - shiftCount X a) := by
+    q * (L.card - q) < ∑ a ∈ L, (X.card - shiftCount X a) := by
   let e := (coordinates H).toAddEquiv
   let z := fun w => (productFiber e X w).card
   let m := ∑ w, min (z w) 27
@@ -364,16 +313,20 @@ private theorem capped_horizontal_loss {n q : ℕ} {H : Submodule F (Ambient n)}
     exact sum_le_sum fun w _ => by have hh : z w ≤ 40 := hcap w; change z w ≤ _; omega
   have hceil : (X.card + 1) / 2 ≤ m := by omega
   have hmq : q ≤ m := by omega
-  have hbase : q * (28 - q) ≤ d + (X.card + 1) / 2 := by
+  let margin := if q = 20 then 11 else if q = 21 then 9 else 8
+  have hbase : q * (28 - q) + margin ≤ d + (X.card + 1) / 2 := by
     have hc : ∀ (i : Fin 3) (j : Fin 13),
         let q := 20 + i.val
         let x := 59 + j.val
-        81 - q ≤ x → q * (28 - q) ≤
+        81 - q ≤ x → q * (28 - q) + (if q = 20 then 11 else if q = 21 then 9 else 8) ≤
           TwentyFourToTwentySeven.deficit 27 (x : ZMod 27) + (x + 1) / 2 := by decide +kernel
     have hc' := hc ⟨q - 20, by omega⟩ ⟨X.card - 59, by omega⟩
     dsimp only at hc'
     rw [show 20 + (q - 20) = q by omega, show 59 + (X.card - 59) = X.card by omega] at hc'
     exact hc' hxlo
+  have hmargin : 0 < margin := by
+    dsimp [margin]
+    split <;> (first | decide | split <;> decide)
   have hscale := Nat.mul_le_mul_left (L.card - 28) hmq
   rw [show L.card - q = (28 - q) + (L.card - 28) by omega, Nat.mul_add]
   rw [show L.card - 27 = 1 + (L.card - 28) by omega, Nat.add_mul, one_mul] at h
@@ -384,7 +337,8 @@ private theorem capped_ordinary_overlap {q y l : ℕ} (hqlo : 20 ≤ q) (hqhi : 
     (he : y + q + y ≤ 4 * (q - 1))
     (hcost : cappedPartitionCost 40 (y + q) + cappedPartitionCost 40 y ≤ 4 * (q - 1))
     (hl : 28 ≤ l) :
-    editOverlapCap l (y + q) + editOverlapCap l y ≤ q ^ 2 + l * (2 * y) := by
+    editOverlapCap l (y + q) + editOverlapCap l y ≤ q ^ 2 + l * (2 * y) ∧
+      (0 < y → editOverlapCap l (y + q) + editOverlapCap l y < q ^ 2 + l * (2 * y)) := by
   have hy : y ≤ 21 := by
     have hc : ∀ (i : Fin 3) (j : Fin 32),
         let q := 20 + i.val
@@ -395,20 +349,24 @@ private theorem capped_ordinary_overlap {q y l : ℕ} (hqlo : 20 ≤ q) (hqhi : 
     dsimp only at hc'
     rw [show 20 + (q - 20) = q by omega] at hc'
     exact hc' he hcost
-  by_cases hx : y + q ≤ l
-  · calc
-      _ ≤ (y + q) ^ 2 + y ^ 2 := Nat.add_le_add (min_le_left _ _) (min_le_left _ _)
-      _ = q ^ 2 + (y + q) * (2 * y) := by ring
-      _ ≤ _ := Nat.add_le_add_left (Nat.mul_le_mul_right _ hx) _
-  · have hc : ∀ (i : Fin 3) (j : Fin 22) (k : Fin 15),
+  by_cases hx : y + q < l
+  · have hpair :
+        editOverlapCap l (y + q) + editOverlapCap l y ≤ q ^ 2 + (y + q) * (2 * y) := by
+      calc
+        _ ≤ (y + q) ^ 2 + y ^ 2 := Nat.add_le_add (min_le_left _ _) (min_le_left _ _)
+        _ = q ^ 2 + (y + q) * (2 * y) := by ring
+    refine ⟨hpair.trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ hx.le) _), fun hy0 => ?_⟩
+    exact hpair.trans_lt (Nat.add_lt_add_left (Nat.mul_lt_mul_of_pos_right hx (by omega)) _)
+  · have hc : ∀ (i : Fin 3) (j : Fin 22) (k : Fin 16),
         let q := 20 + i.val
         let l := 28 + k.val
-        editOverlapCap l (j.val + q) + editOverlapCap l j.val ≤
+        l ≤ j.val + q →
+        editOverlapCap l (j.val + q) + editOverlapCap l j.val <
           q ^ 2 + l * (2 * j.val) := by decide +kernel
     have hc' := hc ⟨q - 20, by omega⟩ ⟨y, by omega⟩ ⟨l - 28, by omega⟩
     dsimp only at hc'
     rw [show 20 + (q - 20) = q by omega, show 28 + (l - 28) = l by omega] at hc'
-    exact hc'
+    exact ⟨(hc' (by omega)).le, fun _ => hc' (by omega)⟩
 
 private theorem capped_ordinary_loss {n q : ℕ} {H : Submodule F (Ambient n)}
     (L X Y : Finset (Ambient n)) (hn : 4 ≤ n) (hlarge : 28 ≤ L.card)
@@ -419,8 +377,8 @@ private theorem capped_ordinary_loss {n q : ℕ} {H : Submodule F (Ambient n)}
       (productFiber (coordinates H).toAddEquiv Y w).card ≤ 40)
     (hcost : (∑ w, cappedProfile (productFiber (coordinates H).toAddEquiv X w).card) +
       (∑ w, cappedProfile (productFiber (coordinates H).toAddEquiv Y w).card) ≤ 4 * (q - 1)) :
-    q * (L.card - q) ≤
-      (∑ a ∈ L, (X.card - shiftCount X a)) + (∑ a ∈ L, (Y.card - shiftCount Y a)) := by
+    let loss := (∑ a ∈ L, (X.card - shiftCount X a)) + (∑ a ∈ L, (Y.card - shiftCount Y a))
+    q * (L.card - q) ≤ loss ∧ (0 < Y.card → q * (L.card - q) < loss) := by
   have hpow : 81 ≤ 3 ^ n := Nat.pow_le_pow_right (by decide : 0 < 3) hn
   have hX := edit_overlap_le L X hn (by omega) (by omega)
   have hY := edit_overlap_le L Y hn (by omega) (by omega)
@@ -436,14 +394,24 @@ private theorem capped_ordinary_loss {n q : ℕ} {H : Submodule F (Ambient n)}
     rw [← Nat.mul_add, show X.card + Y.card = q + 2 * Y.card by omega, Nat.mul_add]
   have hqsum : q * (L.card - q) + q ^ 2 = L.card * q := by
     rw [pow_two, ← Nat.mul_add, Nat.sub_add_cancel (show q ≤ L.card by omega), Nat.mul_comm]
+  refine ⟨by have := hc.1; omega, fun hy0 => ?_⟩
+  have := hc.2 hy0
   omega
 
 private theorem loss_of_many_low_twenty_to_twenty_two {n q : ℕ} (A B : Finset (Ambient n))
     (hn : 4 ≤ n) (hqlo : 20 ≤ q) (hqhi : q ≤ 22)
     (hq : q = min (B.card % 81) (81 - B.card % 81))
     (hlarge : 27 < (A.filter fun a => B.card - shiftCount B a < q).card) :
-    q * (A.card - q) ≤ ∑ a ∈ A, (B.card - shiftCount B a) := by
-  let L := A.filter fun a => B.card - shiftCount B a < q
+    let loss := fun a => B.card - shiftCount B a
+    let L := A.filter fun a => loss a < q
+    (q * (A.card - q) ≤ ∑ a ∈ A, loss a) ∧
+    ((∑ a ∈ A, loss a) = q * (A.card - q) →
+      ∃ f : Fin 4 → Ambient n, (∀ i, f i ∈ L) ∧ LinearIndependent F f ∧
+        let C := majorityRound (Submodule.span F (Set.range f)) B
+        let E := if B.card % 81 = q then B \ C else C \ B
+        E.card = q ∧ (if B.card % 81 = q then C \ B else B \ C) = ∅ ∧
+        (∀ x ∈ E, ∀ y ∈ E, y - x ∈ L) ∧ (∀ a ∈ A \ L, loss a = q)) := by
+  intro loss L
   change 27 < L.card at hlarge
   obtain ⟨f, hfL, hf⟩ := exists_four_linearlyIndependent_of_card_gt_27 L hlarge
   have hL (a : Ambient n) (ha : a ∈ L) : B.card - shiftCount B a < q :=
@@ -468,7 +436,9 @@ private theorem loss_of_many_low_twenty_to_twenty_two {n q : ℕ} (A B : Finset 
   have herr := herror.trans hbudget
   have hedit : X.card + Y.card ≤ 4 * (q - 1) := by
     rwa [Finset.symmDiff_def, card_union_of_disjoint disjoint_sdiff_sdiff] at herr
-  obtain ⟨hcap, hsum⟩ := capped_edit_fiber_profile B f hf (fun i => (hbasis i).trans (by omega))
+  have hprofile := capped_edit_fiber_profile B f hf
+  have hcap (w) := (hprofile.2.1 w).2.1
+  have hsum := hprofile.2.2 (fun i => (hbasis i).trans (by omega))
   change (∀ w, x w + y w ≤ 40) at hcap
   have hcaps (w) : x w ≤ 40 ∧ y w ≤ 40 := by
     have := hcap w
@@ -484,7 +454,7 @@ private theorem loss_of_many_low_twenty_to_twenty_two {n q : ℕ} (A B : Finset 
       apply sum_congr rfl
       intro w _
       have hz : cappedProfile 0 = 0 := by decide
-      have h := majority_sdiff_fibers B f w
+      have h := (hprofile.2.1 w).1
       change (x w = _ ∧ y w = 0) ∨ (x w = 0 ∧ y w = _) at h
       rw [card_compl, hcard] at h
       rcases h with ⟨hx, hy⟩ | ⟨hx, hy⟩
@@ -519,41 +489,160 @@ private theorem loss_of_many_low_twenty_to_twenty_two {n q : ℕ} (A B : Finset 
       (hc : (∑ w, cappedProfile (productFiber e U w).card) +
         (∑ w, cappedProfile (productFiber e V w).card) ≤ 4 * (q - 1))
       (hlow : ∀ a ∈ L, U.card - shiftCount U a < q) :
-      q * (L.card - q) ≤
-        (∑ a ∈ L, (U.card - shiftCount U a)) + (∑ a ∈ L, (V.card - shiftCount V a)) := by
+      let total := (∑ a ∈ L, (U.card - shiftCount U a)) + (∑ a ∈ L, (V.card - shiftCount V a))
+      q * (L.card - q) ≤ total ∧
+        (total = q * (L.card - q) → U.card = q ∧ V = ∅) := by
+    intro total
     rcases hbranch with ho | hw
-    · exact capped_ordinary_loss L U V hn hlarge hqlo hqhi ho he hcap hc
+    · obtain ⟨hle, hstrict⟩ := capped_ordinary_loss L U V hn hlarge hqlo hqhi ho he hcap hc
+      refine ⟨hle, fun heq => ?_⟩
+      have hv : V.card = 0 := by
+        by_contra! h
+        have : q * (L.card - q) < total := hstrict (Nat.pos_of_ne_zero h)
+        omega
+      exact ⟨by omega, card_eq_zero.mp hv⟩
     · have hh (a : Ambient n) (ha : a ∈ L) : a ∈ H :=
         capped_wrapped_no_transverse U V a hqlo hqhi hw he hcap hc (hlow a ha)
-      exact (capped_horizontal_loss L U hH hh hlarge hqlo hqhi (by omega) (by omega)
-        (fun w => (hcap w).1)).trans (Nat.le_add_right _ _)
-  have hlow : q * (L.card - q) ≤ ∑ a ∈ L, (B.card - shiftCount B a) := by
+      have hstrict : q * (L.card - q) < total :=
+        (capped_horizontal_loss L U hH hh hlarge hqlo hqhi (by omega) (by omega)
+          (fun w => (hcap w).1)).trans_le (Nat.le_add_right _ _)
+      exact ⟨hstrict.le, fun heq => (hstrict.ne heq.symm).elim⟩
+  have hlow :
+      (q * (L.card - q) ≤ ∑ a ∈ L, loss a) ∧
+      ((∑ a ∈ L, loss a) = q * (L.card - q) →
+        X.card = q ∧ Y = ∅ ∨ Y.card = q ∧ X = ∅) := by
+    change _ ∧ ((∑ a ∈ L, (B.card - shiftCount B a)) = _ → _)
     rw [hsumL]
     rcases le_total Y.card X.card with hXY | hYX
     · rw [max_eq_left hXY, min_eq_right hXY] at hbranch
-      exact hdom X Y hbranch hedit hcaps
+      have h := hdom X Y hbranch hedit hcaps
         hcost (fun a ha => by have := hL a ha; have := hsplit a ha; omega)
+      exact ⟨h.1, fun heq => Or.inl (h.2 heq)⟩
     · rw [max_eq_right hYX, min_eq_left hYX] at hbranch
       rw [add_comm]
-      exact hdom Y X hbranch (by omega)
+      have h := hdom Y X hbranch (by omega)
         (fun w => (hcaps w).symm)
         (by rw [add_comm]; exact hcost)
         (fun a ha => by have := hL a ha; have := hsplit a ha; omega)
+      exact ⟨h.1, fun heq => Or.inr (h.2 heq)⟩
   have hLA : L ⊆ A := filter_subset _ _
-  have hrest : (A.card - L.card) * q ≤ ∑ a ∈ A \ L, (B.card - shiftCount B a) := by
-    calc
-      _ = ∑ _ ∈ A \ L, q := by simp [card_sdiff_of_subset hLA]
-      _ ≤ _ := sum_le_sum fun a ha => by
-        by_contra! h
-        exact (mem_sdiff.mp ha).2 (mem_filter.mpr ⟨(mem_sdiff.mp ha).1, h⟩)
+  have hge (a) (ha : a ∈ A \ L) : q ≤ loss a := by
+    by_contra! h
+    exact (mem_sdiff.mp ha).2 (mem_filter.mpr ⟨(mem_sdiff.mp ha).1, h⟩)
+  have hconst : (∑ _ ∈ A \ L, q) = (A.card - L.card) * q := by
+    simp [card_sdiff_of_subset hLA]
+  have hrest : (A.card - L.card) * q ≤ ∑ a ∈ A \ L, loss a :=
+    hconst ▸ sum_le_sum hge
   have hcards := card_le_card hLA
   have hadd : A.card - q = (A.card - L.card) + (L.card - q) := by omega
-  rw [hadd, Nat.mul_add, Nat.mul_comm q (A.card - L.card), ← sum_sdiff hLA]
-  exact Nat.add_le_add hrest hlow
+  have htotal : (∑ a ∈ A \ L, loss a) + (∑ a ∈ L, loss a) = ∑ a ∈ A, loss a :=
+    sum_sdiff hLA
+  have hbound := congrArg (q * ·) hadd
+  rw [Nat.mul_add, Nat.mul_comm q (A.card - L.card)] at hbound
+  refine ⟨by have := hlow.1; omega, fun heq => ?_⟩
+  have hEqL : (∑ a ∈ L, loss a) = q * (L.card - q) := by have := hlow.1; omega
+  have hEqOutside : (∑ a ∈ A \ L, loss a) = ∑ _ ∈ A \ L, q := by
+    omega
+  have houtside (a) (ha : a ∈ A \ L) : loss a = q := by
+    have hz : (∑ a ∈ A \ L, (loss a - q)) = 0 := by
+      rw [sum_tsub_distrib _ (fun a ha => hge a ha), hEqOutside, Nat.sub_self]
+    have hle := single_le_sum (f := fun a => loss a - q) (fun _ _ => Nat.zero_le _) ha
+    rw [hz] at hle
+    have := hge a ha
+    omega
+  have hdiff (E V : Finset (Ambient n)) (he : E.card = q) (hv : V = ∅)
+      (h : (∑ a ∈ L, loss a) =
+        (∑ a ∈ L, (E.card - shiftCount E a)) + (∑ a ∈ L, (V.card - shiftCount V a))) :
+      ∀ x ∈ E, ∀ y ∈ E, y - x ∈ L := by
+    have hcount := Twenty.sum_losses_eq L E
+    rw [hEqL, hv] at h
+    simp only [card_empty, Nat.zero_sub, sum_const_zero, add_zero, he] at h
+    have hprod : q * (L.card - q) + q ^ 2 = L.card * q := by
+      rw [pow_two, ← Nat.mul_add, Nat.sub_add_cancel (show q ≤ L.card by omega), Nat.mul_comm]
+    rw [he] at hcount
+    have hle := score_le_mul_card L E
+    rw [he] at hle
+    have hscore : shiftTripleCount L E = E.card ^ 2 := by rw [he]; omega
+    have hzero : (∑ a ∈ univ \ L, shiftCount E a) = 0 := by
+      have hall := sum_sdiff (f := shiftCount E) (subset_univ L)
+      have hu := shiftTripleCount_univ E
+      rw [shiftTripleCount_eq_sum_shiftCount] at hu hscore
+      omega
+    intro x hx y hy
+    by_contra hmiss
+    have ha : y - x ∈ (univ : Finset (Ambient n)) \ L := mem_sdiff.mpr ⟨mem_univ _, hmiss⟩
+    have hle := single_le_sum (f := shiftCount E) (fun _ _ => Nat.zero_le _) ha
+    rw [hzero] at hle
+    have hmem : x ∈ E.filter (fun z => y - x + z ∈ E) :=
+      mem_filter.mpr ⟨hx, by simpa only [sub_add_cancel] using hy⟩
+    have hpos : 0 < shiftCount E (y - x) := card_pos.mpr ⟨x, hmem⟩
+    omega
+  refine ⟨f, hfL, hf, ?_⟩
+  rcases hlow.2 hEqL with ⟨he, hv⟩ | ⟨he, hv⟩
+  · have hc : B.card % 81 = q := by
+      have hv' : Y.card = 0 := by simp [hv]
+      omega
+    simp only [ite_eq_left hc]
+    exact ⟨he, hv, hdiff X Y he hv hsumL, houtside⟩
+  · have hc : B.card % 81 ≠ q := by
+      have hv' : X.card = 0 := by simp [hv]
+      omega
+    simp only [ite_eq_right hc]
+    exact ⟨he, hv, hdiff Y X he hv (hsumL.trans (add_comm _ _)), houtside⟩
+
+private theorem card_le_ambient {n : ℕ} (B : Finset (Ambient n)) : B.card ≤ 3 ^ n :=
+  B.card_le_univ.trans_eq (by simp [ZMod.card])
+
+private theorem lt_ambient_of_residue {n t : ℕ} (hn : 4 ≤ n) (ht : t ≤ 3 ^ n)
+    (hlo : 20 ≤ min (t % 81) (81 - t % 81)) : t < 3 ^ n := by
+  have hgrid : 81 ∣ 3 ^ n := ⟨3 ^ (n - 4), by
+    change 3 ^ n = 3 ^ 4 * 3 ^ (n - 4)
+    rw [← pow_add, show 4 + (n - 4) = n by omega]⟩
+  exact lt_of_le_of_ne ht (fun h => by
+    have hzero : t % 81 = 0 := Nat.mod_eq_zero_of_dvd (h.symm ▸ hgrid)
+    omega)
+
+private theorem ambient_rank {n s : ℕ} (hs : 27 ≤ s) (hfeas : s ≤ 3 ^ n) :
+    4 ≤ n ∨ (n = 3 ∧ s = 27) := by
+  by_cases hn : 4 ≤ n
+  · exact Or.inl hn
+  have hn' : 3 ≤ n := by
+    by_contra! h
+    have := Nat.pow_le_pow_right (by decide : 0 < 3) (show n ≤ 2 by omega)
+    omega
+  have h : n = 3 := by omega
+  subst n
+  exact Or.inr ⟨rfl, by omega⟩
+
+private theorem rankThree_count {t : ℕ} (ht : t ≤ 3 ^ 3)
+    (A B : Finset (Ambient 3)) (hA : A.card = 27) (hB : B.card = t) :
+    shiftTripleCount A B = 27 * t - min (t % 81) (81 - t % 81) *
+      (27 - min (t % 81) (81 - t % 81)) := by
+  have hfull : A = univ := eq_of_subset_of_card_le (subset_univ _) (by simp [ZMod.card, hA])
+  have hq : min (t % 81) (81 - t % 81) = t := by
+    rw [Nat.mod_eq_of_lt (show t < 81 by omega), min_eq_left (by omega)]
+  rw [hfull, shiftTripleCount_univ, hB, hq, Nat.mul_sub, Nat.mul_comm t 27]
+  have hle := Nat.mul_le_mul_left t (show t ≤ 27 by omega)
+  rw [Nat.mul_comm t 27] at hle
+  rw [pow_two]
+  omega
+
+private theorem upper_twenty_to_twenty_two {n : ℕ} (A B : Finset (Ambient n)) (hA : 27 ≤ A.card)
+    (hlo : 20 ≤ min (B.card % 81) (81 - B.card % 81))
+    (hhi : min (B.card % 81) (81 - B.card % 81) ≤ 22) :
+    shiftTripleCount A B ≤ A.card * B.card -
+      min (B.card % 81) (81 - B.card % 81) * (A.card - min (B.card % 81) (81 - B.card % 81)) := by
+  rcases ambient_rank hA (card_le_ambient A) with hn | ⟨rfl, hs⟩
+  · have ht := lt_ambient_of_residue hn (card_le_ambient B) hlo
+    have he := endpoint27_add_loss_of_le_twentyseven (t := B.card) (by omega) rfl
+    exact upper_of_many_low_of_card A B hA (by omega)
+      (fun S hS => loss_at_least_on_27_of_endpoint B S hn ht hS he)
+      (fun h => (loss_of_many_low_twenty_to_twenty_two A B hn hlo hhi rfl h).1)
+  · rw [rankThree_count (card_le_ambient B) A B hs rfl, hs]
 
 /-- The attained natural maximum at residue distances twenty through twenty-two. -/
 theorem greatest_ordered_triple_count_twenty_to_twenty_two {n s t : ℕ}
-    (hs : 28 ≤ s) (hs' : s ≤ 81) (hn : 4 ≤ n)
+    (hs : 27 ≤ s) (hs' : s ≤ 81) (hfeas : s ≤ 3 ^ n)
     (ht : t ≤ 3 ^ n)
     (hlo : 20 ≤ min (t % 81) (81 - t % 81))
     (hhi : min (t % 81) (81 - t % 81) ≤ 22) :
@@ -561,27 +650,29 @@ theorem greatest_ordered_triple_count_twenty_to_twenty_two {n s t : ℕ}
       {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
         ((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card = k}
       (s * t - min (t % 81) (81 - t % 81) * (s - min (t % 81) (81 - t % 81))) := by
-  have hgrid : 81 ∣ 3 ^ n := ⟨3 ^ (n - 4), by
-    change 3 ^ n = 3 ^ 4 * 3 ^ (n - 4)
-    rw [← pow_add, show 4 + (n - 4) = n by omega]⟩
-  have ht' : t < 3 ^ n := lt_of_le_of_ne ht (fun h => by
-    have hzero : t % 81 = 0 := Nat.mod_eq_zero_of_dvd (h.symm ▸ hgrid)
-    omega)
   constructor
-  · exact attainment hn hs hs' ht' (by omega) rfl
-  · rintro k ⟨A, B, hA, hB, rfl⟩
-    change shiftTripleCount A B ≤ _
-    subst s
-    subst t
-    have he := endpoint27_add_loss_of_le_twentyseven (t := B.card) (by omega) rfl
-    exact upper_of_many_low A B hs (by omega)
-      (fun S hS => loss_at_least_on_27_of_endpoint B S hn ht' hS he)
-      (loss_of_many_low_twenty_to_twenty_two A B hn hlo hhi rfl)
+  · rcases ambient_rank hs hfeas with hn | ⟨rfl, rfl⟩
+    · have ht' := lt_ambient_of_residue hn ht hlo
+      by_cases h : s = 27
+      · subst s
+        have he := endpoint27_add_loss_of_le_twentyseven (t := t) (by omega) rfl
+        have hmax := result_24_to_27_all_residues hn (s := 27) (by decide) le_rfl ht'
+        rw [← endpoint_eq_published _ _ (by decide)] at hmax
+        have hf : TwentyFourToTwentySeven.endpoint 27 t =
+            27 * t - min (t % 81) (81 - t % 81) * (27 - min (t % 81) (81 - t % 81)) := by
+          omega
+        exact hf ▸ hmax.1
+      · exact attainment hn (by omega) hs' ht' (by omega) rfl
+    · obtain ⟨B, _, hB⟩ := exists_subset_card_eq (s := (univ : Finset (Ambient 3))) (by
+        simpa [ZMod.card] using ht)
+      exact ⟨univ, B, by simp [ZMod.card], hB, rankThree_count ht univ B (by simp [ZMod.card]) hB⟩
+  · rintro k ⟨A, B, rfl, rfl, rfl⟩
+    exact upper_twenty_to_twenty_two A B hs hlo hhi
 
 /-- The signed expression in Problem 7.1 on the 81-point slice
 at residue distances twenty through twenty-two. -/
 theorem problem_7_1_twenty_to_twenty_two {n s t : ℕ}
-    (hs : 28 ≤ s) (hs' : s ≤ 81) (hn : 4 ≤ n) (ht : t ≤ 3 ^ n)
+    (hs : 27 ≤ s) (hs' : s ≤ 81) (hfeas : s ≤ 3 ^ n) (ht : t ≤ 3 ^ n)
     (hlo : 20 ≤ min (t % 81) (81 - t % 81))
     (hhi : min (t % 81) (81 - t % 81) ≤ 22) :
     let r := t % 81
@@ -591,8 +682,8 @@ theorem problem_7_1_twenty_to_twenty_two {n s t : ℕ}
       ((s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
         (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81))) := by
   intro r
-  have hmax := greatest_ordered_triple_count_twenty_to_twenty_two hs hs' hn ht hlo hhi
-  rw [publishedInteger_eq_cast_of_le_twentyseven hs (rfl : t % 81 = r) rfl (by omega)]
+  have hmax := greatest_ordered_triple_count_twenty_to_twenty_two hs hs' hfeas ht hlo hhi
+  rw [publishedInteger_eq_cast_of_le_twentyseven_of_le (by omega) (rfl : t % 81 = r) rfl (by omega)]
   constructor
   · obtain ⟨A, B, hA, hB, hcount⟩ := hmax.1
     exact ⟨A, B, hA, hB, congrArg (fun k : ℕ => (k : ℤ)) hcount⟩

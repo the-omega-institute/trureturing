@@ -404,20 +404,17 @@ private theorem majority_error_eq_sum_minority :
     rw [he, min_eq_left hm]
 
 
-/-- In each fiber, only one of the two edit sets can be nonempty. -/
-private theorem majority_sdiff_fibers (w : ↥W) :
+private theorem majority_sdiff_fiber_sets (w : ↥W) :
     let C := majorityRound H B
     let D := productFiber e B w
     let X := productFiber e (B \ C) w
     let Y := productFiber e (C \ B) w
-    (X.card = min D.card Dᶜ.card ∧ Y.card = 0) ∨
-      (X.card = 0 ∧ Y.card = min D.card Dᶜ.card) := by
+    (X = D ∧ Y = ∅ ∧ D.card ≤ Dᶜ.card) ∨ (X = ∅ ∧ Y = Dᶜ ∧ Dᶜ.card ≤ D.card) := by
   intro C D X Y
   have hround (p : H) : (e).symm (p, w) ∈ C ↔ Fintype.card H < 2 * D.card := by
     simpa only [AddEquiv.apply_symm_apply, C, D] using
       mem_majorityRound_iff_fiber B f ((e).symm (p, w))
-  have hcap := D.card_le_univ
-  have hcompl := card_compl D
+  have hcard := card_compl D
   by_cases h : Fintype.card H < 2 * D.card
   · have hX : X = ∅ := by
       ext p
@@ -427,7 +424,7 @@ private theorem majority_sdiff_fibers (w : ↥W) :
       ext p
       simp only [Y, D, mem_productFiber, mem_sdiff, hround p, h]
       simp
-    exact Or.inr ⟨by simp [hX], by rw [hY, min_eq_right (by omega)]⟩
+    exact Or.inr ⟨hX, hY, by omega⟩
   · have hX : X = D := by
       ext p
       simp only [X, D, mem_productFiber, mem_sdiff, hround p, h]
@@ -436,9 +433,49 @@ private theorem majority_sdiff_fibers (w : ↥W) :
       ext p
       simp only [Y, mem_productFiber, mem_sdiff, hround p, h]
       simp
-    exact Or.inl ⟨by rw [hX, min_eq_left (by omega)], by simp [hY]⟩
+    exact Or.inl ⟨hX, hY, by omega⟩
+
+/-- In each fiber, only one of the two edit sets can be nonempty. -/
+private theorem majority_sdiff_fibers (w : ↥W) :
+    let C := majorityRound H B
+    let D := productFiber e B w
+    let X := productFiber e (B \ C) w
+    let Y := productFiber e (C \ B) w
+    (X.card = min D.card Dᶜ.card ∧ Y.card = 0) ∨
+      (X.card = 0 ∧ Y.card = min D.card Dᶜ.card) := by
+  dsimp only
+  rcases majority_sdiff_fiber_sets B f w with ⟨hX, hY, hmin⟩ | ⟨hX, hY, hmin⟩
+  · exact Or.inl ⟨by rw [hX, min_eq_left hmin], by simp [hY]⟩
+  · exact Or.inr ⟨by simp [hX], by rw [hY, min_eq_right hmin]⟩
 
 end OccupancyBridge
+
+private theorem spanFiber_transport_axis {n d : ℕ} (B : Finset (Ambient n))
+    (f : Fin d → Ambient n) (hf : LinearIndependent F f)
+    (w : (Submodule.exists_isCompl (Submodule.span F (Set.range f))).choose) :
+    let H := Submodule.span F (Set.range f)
+    let C := productFiber (coordinates H).toAddEquiv B w
+    let D := C.map (Module.Basis.span hf).equivFun.toEquiv.toEmbedding
+    D.card = C.card ∧ Dᶜ.card = Cᶜ.card ∧
+      ∀ i, D.card - shiftCount D (coordinateAxis i) =
+        C.card - shiftCount C (basisDirection f i) := by
+  let H := Submodule.span F (Set.range f)
+  let C := productFiber (coordinates H).toAddEquiv B w
+  let b : Module.Basis (Fin d) F H := Module.Basis.span hf
+  let e : H ≃+ Ambient d := b.equivFun.toAddEquiv
+  let D := C.map e.toEquiv.toEmbedding
+  refine ⟨card_map _, ?_, ?_⟩
+  · simp only [card_compl, D, card_map]
+    rw [Fintype.card_congr e.toEquiv]
+  · have haxis (i : Fin d) : e (basisDirection f i) = coordinateAxis i := by
+      have hb : b i = basisDirection f i :=
+        Subtype.ext (Module.Basis.coe_span_apply hf i)
+      rw [← hb]
+      change b.equivFun (b i) = Pi.single i 1
+      rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.single_eq_pi_single]
+    intro i
+    change D.card - shiftCount D (coordinateAxis i) = _
+    rw [card_map, ← haxis i, shiftCount_map]
 
 private theorem spanFiber_transport {n d : ℕ} (B : Finset (Ambient n))
     (f : Fin d → Ambient n) (hf : LinearIndependent F f)
@@ -448,24 +485,10 @@ private theorem spanFiber_transport {n d : ℕ} (B : Finset (Ambient n))
     ∃ D : Finset (Ambient d),
       D.card = C.card ∧ Dᶜ.card = Cᶜ.card ∧
         basisLoss D coordinateAxis = fiberBasisLoss B f w := by
-  let H := Submodule.span F (Set.range f)
-  let C := productFiber (coordinates H).toAddEquiv B w
-  let b : Module.Basis (Fin d) F H := Module.Basis.span hf
-  let e : H ≃+ Ambient d := b.equivFun.toAddEquiv
-  let D := C.map e.toEquiv.toEmbedding
-  refine ⟨D, card_map _, ?_, ?_⟩
-  · simp only [card_compl, D, card_map]
-    rw [Fintype.card_congr e.toEquiv]
-  · have haxis (i : Fin d) : e (basisDirection f i) = coordinateAxis i := by
-      have hb : b i = basisDirection f i :=
-        Subtype.ext (Module.Basis.coe_span_apply hf i)
-      rw [← hb]
-      change b.equivFun (b i) = Pi.single i 1
-      rw [Module.Basis.equivFun_apply, Module.Basis.repr_self, Finsupp.single_eq_pi_single]
-    have h := basisLoss_map e C (basisDirection f)
-    have hfun : (fun i => e (basisDirection f i)) = coordinateAxis := funext haxis
-    rw [hfun] at h
-    exact h
+  intro H C
+  let D := C.map (Module.Basis.span hf).equivFun.toEquiv.toEmbedding
+  obtain ⟨hcard, hcompl, haxis⟩ := spanFiber_transport_axis B f hf w
+  exact ⟨D, hcard, hcompl, sum_congr rfl fun i _ => haxis i⟩
 
 private theorem fiberBasisLoss_le {n d : ℕ} (B : Finset (Ambient n))
     (f : Fin d → Ambient n) (w : (Submodule.exists_isCompl (Submodule.span F (Set.range f))).choose) :
@@ -892,7 +915,8 @@ export TwentyFourToTwentySeven
   (basisLoss coordinateAxis coordinateSlice splitLast splitLast_castSucc
    basisLoss_eq_sum_fibers lastAxis_loss_ge_spread slice_card_bound profileThree profileFour
    coordinateBasisLoss_three coordinateBasisLoss_four basisDirection sum_fiberBasisLoss
-   majority_sdiff_fibers mem_majorityRound_iff_fiber majority_error_eq_sum_minority)
+   majority_sdiff_fibers majority_sdiff_fiber_sets spanFiber_transport_axis
+   mem_majorityRound_iff_fiber majority_error_eq_sum_minority)
 
 end FiberOccupancy
 

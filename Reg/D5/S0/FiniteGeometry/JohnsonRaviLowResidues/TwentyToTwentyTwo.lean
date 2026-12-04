@@ -16,7 +16,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 def arenaNaturalTwentyToTwentyTwo : Arena where
   signature := signature
-  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → 4 ≤ n → t ≤ 3 ^ n →
+  Law R := ∀ {n s t : ℕ}, 27 ≤ s → s ≤ 81 → s ≤ 3 ^ n → t ≤ 3 ^ n →
       20 ≤ min (t % 81) (81 - t % 81) → min (t % 81) (81 - t % 81) ≤ 22 →
     IsGreatest
       {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
@@ -74,7 +74,7 @@ def auditNaturalTwentyToTwentyTwo : LeanInformationAudit.Contract.Registration.{
 
 def arenaPublishedTwentyToTwentyTwo : Arena where
   signature := signature
-  Law R := ∀ {n s t : ℕ}, 28 ≤ s → s ≤ 81 → 4 ≤ n → t ≤ 3 ^ n →
+  Law R := ∀ {n s t : ℕ}, 27 ≤ s → s ≤ 81 → s ≤ 3 ^ n → t ≤ 3 ^ n →
       20 ≤ min (t % 81) (81 - t % 81) → min (t % 81) (81 - t % 81) ≤ 22 →
     let r := t % 81
     IsGreatest
