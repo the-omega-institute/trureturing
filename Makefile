@@ -16,7 +16,20 @@ export DOTNET_EnableDiagnostics ?= 0
 TOOLS_TARGETS := test lean-cache-ensure lean-cache-to-github-without-mathlib lean-cache-from-github-without-mathlib warm-donor lean lean-report-scoped lean-report-prepare lean-cache-prepare build emit filemap-conform scribe-release scribe-release-publish scribe-release-fetch deposit deposit-uncovered frozen-refresh worktree worktree-clean worktree-remove worktree-pending worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale pr-watch gate gate-plan ci-unit compiled-judge-test
 .PHONY: scribe-release-verify-publish filemap help install-tools require-full-build pr pr-open $(TOOLS_TARGETS)
 WORKTREE_PROTOCOL_TARGETS := worktree-checkpoint worktree-publish worktree-finalize worktree-return worktree-stale
-$(filter-out emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+# The scoped runtime prepares the four judge targets for its nested Lean build.
+ifeq ($(wildcard Meta/tools-release.json),)
+ifneq ($(and $(wildcard .config/mise/conf.d/compiled-judge.toml),$(wildcard .config/mise/conf.d/compiled-judge-runtime.toml)),)
+compiled_judge_without_installer := compiled-judge-test
+ifeq ($(value TRURETURING_COMPILED_JUDGE_RUNTIME),1)
+ifneq ($(filter-out 0,$(MAKELEVEL)),)
+ifeq ($(MAKECMDGOALS),lean)
+compiled_judge_without_installer += lean
+endif
+endif
+endif
+endif
+endif
+$(filter-out $(compiled_judge_without_installer) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -339,7 +352,9 @@ ci-unit:
 ci-unit: export CI_UNIT := $(value UNIT)
 
 compiled-judge-test:
-ifneq ($(wildcard .config/mise/conf.d/compiled-judge.toml),)
+ifneq ($(filter compiled-judge-test,$(compiled_judge_without_installer)),)
+	@mise exec http:trureturing-compiled-judge http:trureturing-compiled-judge-runtime -- trureturing-compiled-judge-runtime --host-root "$(CURDIR)"
+else ifneq ($(wildcard .config/mise/conf.d/compiled-judge.toml),)
 	@mise exec http:trureturing-compiled-judge -- trureturing-compiled-judge --host-root "$(CURDIR)"
 else
 	@$(show_tool_make) $(MAKE) -C tools compiled-judge-test
