@@ -85,7 +85,7 @@ open NymanZeroDepthResolventCorrection (profile profile_pow_integrable profile_m
 def nodeFactor {L : ℕ} (p : Fin L → ℝ) (u : ℝ) : ℝ :=
   ∏ i, u^2 / (u^2 + (p i)^2)
 
-private theorem nodeFactor_mem {L : ℕ} (p : Fin L → ℝ) (u : ℝ) :
+theorem nodeFactor_mem {L : ℕ} (p : Fin L → ℝ) (u : ℝ) :
     nodeFactor p u ∈ Icc 0 1 := by
   have h0 (i : Fin L) : 0 ≤ u^2 / (u^2 + (p i)^2) := by positivity
   refine ⟨Finset.prod_nonneg (fun i _ => h0 i), Finset.prod_le_one₀ (fun i _ => h0 i) ?_⟩

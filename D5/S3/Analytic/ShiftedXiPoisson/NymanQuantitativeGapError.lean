@@ -18,7 +18,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError
 
 open scoped BigOperators
 
-open NymanMultipleGapCompensation (nodeFactor positiveTail compensatedIntegrand
+open NymanMultipleGapCompensation (nodeFactor nodeFactor_mem positiveTail compensatedIntegrand
   compensated_integrand)
 
 private theorem prod_defect_le {ι : Type*} (s : Finset ι) (q : ι → ℝ)
@@ -40,16 +40,10 @@ private theorem prod_defect_le {ι : Type*} (s : Finset ι) (q : ι → ℝ)
         add_le_add le_rfl (mul_le_of_le_one_left (sub_nonneg.mpr hs1) hqi)
       _ ≤ _ := add_le_add le_rfl hi'
 
-private theorem power_defect_le (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (j : ℕ) :
+private theorem power_defect_le (x : ℝ) (hx0 : 0 ≤ x) (j : ℕ) :
     1 - x^j ≤ (j : ℝ) * (1 - x) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    have h : x * (1 - x^j) ≤ 1 - x^j :=
-      mul_le_of_le_one_left (sub_nonneg.mpr (pow_le_one₀ hx0 hx1)) hx1
-    rw [pow_succ', Nat.cast_succ]
-    linarith
-
+  have h : -1 ≤ x := by linarith
+  linarith [one_add_mul_sub_le_pow h j]
 
 open MeasureTheory Set
 
@@ -57,13 +51,8 @@ def gapDefect {L : ℕ} (p : Fin L → ℝ) (u : ℝ) : ℝ :=
   1 - nodeFactor p u
 
 private theorem gapDefect_nonneg {L : ℕ} (p : Fin L → ℝ) (u : ℝ) :
-    0 ≤ gapDefect p u := by
-  apply sub_nonneg.mpr
-  apply Finset.prod_le_one₀
-  · intro i _
-    positivity
-  · intro i _
-    exact div_le_one_of_le₀ (by nlinarith [sq_nonneg (p i)]) (by positivity)
+    0 ≤ gapDefect p u :=
+  sub_nonneg.mpr (nodeFactor_mem p u).2
 
 private theorem gapDefect_le {L : ℕ} (p : Fin L → ℝ) {u : ℝ} (hu : 0 < u) :
     gapDefect p u ≤ ∑ i, (p i)^2 / (u^2 + (p i)^2) := by
@@ -101,7 +90,6 @@ private theorem weighted_defect_bound {L N : ℕ} (p : Fin L → ℝ) (c : Fin N
       ((∑ j, c j * (j.val + 1 : ℕ)) * ∑ i, (p i)^2) * (1 + u^2)⁻¹ := by
   let v : ℝ := (1 + u^2)⁻¹
   have hv0 : 0 ≤ v := by dsimp [v]; positivity
-  have hv1 : v ≤ 1 := inv_le_one_of_one_le₀ (by nlinarith [sq_nonneg u])
   have hv : 1 - v = u^2 * v := by
     dsimp [v]
     field_simp
@@ -112,7 +100,7 @@ private theorem weighted_defect_bound {L N : ℕ} (p : Fin L → ℝ) (c : Fin N
       apply Finset.sum_le_sum
       intro j _
       rw [mul_assoc]
-      exact mul_le_mul_of_nonneg_left (power_defect_le v hv0 hv1 (j.val + 1)) (hc j)
+      exact mul_le_mul_of_nonneg_left (power_defect_le v hv0 (j.val + 1)) (hc j)
     _ = (∑ j, c j * (j.val + 1 : ℕ)) * (gapDefect p u * u^2) * v := by
       rw [← Finset.sum_mul, hv]
       ring
@@ -264,10 +252,9 @@ private theorem momentProfile_defect {N : ℕ} (c : Fin N → ℝ)
   intro j _
   exact mul_le_of_le_one_right (hc j) (pow_le_one₀ (profile_bounds u).1 (profile_bounds u).2)
 
-private theorem gapDefect_le_one {L : ℕ} (p : Fin L → ℝ) (u : ℝ) : gapDefect p u ≤ 1 := by
-  unfold gapDefect nodeFactor
-  apply sub_le_self
-  exact Finset.prod_nonneg fun i _ => by positivity
+private theorem gapDefect_le_one {L : ℕ} (p : Fin L → ℝ) (u : ℝ) :
+    gapDefect p u ≤ 1 :=
+  sub_le_self _ (nodeFactor_mem p u).1
 
 private theorem weightedMoment_integrableOn {L N : ℕ} (p : Fin L → ℝ) (c : Fin N → ℝ)
     (hc : ∀ j, 0 ≤ c j) :
@@ -418,14 +405,20 @@ private theorem binomialWeight_zero (n r : ℕ) :
 
 private theorem sum_binomialWeight (n r : ℕ) :
     (∑ j ∈ Finset.range n, binomialWeight n r j) = (n + r).choose (r + 1) := by
-  induction n with
+  cases n with
   | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ']
-    simp_rw [binomialWeight_succ]
-    rw [ih, binomialWeight_zero, show n + 1 + r = (n + r) + 1 by omega,
-      Nat.choose_succ_succ']
-    omega
+  | succ n =>
+    calc
+      _ = ∑ j ∈ Finset.range (n + 1), ((n + 1 - 1 - j) + r).choose r := by
+        apply Finset.sum_congr rfl
+        intro j hj
+        unfold binomialWeight
+        congr 1
+        have hj' := Finset.mem_range.mp hj
+        omega
+      _ = ∑ j ∈ Finset.range (n + 1), (j + r).choose r :=
+        Finset.sum_range_reflect (fun j => (j + r).choose r) (n + 1)
+      _ = _ := by simpa only [Nat.add_right_comm n 1 r] using Nat.sum_range_add_choose n r
 
 private theorem sum_weighted_binomialWeight (n r : ℕ) :
     (∑ j ∈ Finset.range n, (j + 1) * binomialWeight n r j) =
@@ -526,4 +519,3 @@ theorem gap_defect_mass_properties (r : ℕ) :
     (gapDefectMass_bounds p 0).2, gapDefectMass_scale p⟩
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError
-
