@@ -3,7 +3,7 @@
    mirror-B: D5/B/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFive
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFive.problem_7_1_twenty_five_unconditional; instance=D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFive.sliceRow
    digest: Attained Johnson–Ravi Problem 7.1 maxima at residue distance twenty-five. -/
 
 import D5.S0.FiniteGeometry.JohnsonRaviLowResidues.TwentyFiveStability
