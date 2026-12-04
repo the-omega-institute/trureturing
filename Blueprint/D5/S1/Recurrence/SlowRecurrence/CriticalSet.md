@@ -174,6 +174,10 @@ $$\forall m \in \mathbb{N},\; 3 \leq m \longrightarrow (\exists C \in \mathbb{R}
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/SlowRecurrence/CriticalSet.criticalSet_counts` (`✓ std3`). ∎
 
+*Resolves.* `Problems/aliabadi-2026-slow-recurrence-question-6-2` (proved) by `D5/S1/Recurrence/SlowRecurrence/CriticalSet.criticalSet_counts`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"aliabadi-2026-slow-recurrence-question-6-2","declaration_gid":"D5/S1/Recurrence/SlowRecurrence/CriticalSet.criticalSet_counts","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Mohsen Aliabadi (2026). *Boundary phenomena for slow recurrences: finite and infinite critical sets*. DOI: [10.48550/arXiv.2611.05424](https://doi.org/10.48550/arXiv.2611.05424). URL: <https://arxiv.org/pdf/2611.05424v1>.

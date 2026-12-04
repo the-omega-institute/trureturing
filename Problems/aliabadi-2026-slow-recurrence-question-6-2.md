@@ -58,8 +58,10 @@ indices.
 Above the product of the two positive consecutive $Q_m$ coefficients
 at index 9, a positive representation exists at that index. Thus
 only finitely many critical values precede the stable enumeration.
-For a fixed winning residue $r$ and sum $c$, the $c-1$ ordered positive
-pairs each grow by the geometric factor $m^8$ per four-index block.
+For a fixed winning residue $r$ and sum $c$, each of the $c-1$ ordered
+positive pairs gives values $N_t=A m^{2t}+\delta$ at indices $t+1$ with
+$t\equiv r\pmod 4$, where $A>0$ and $\delta$ is constant on this class.
+Thus $N_{t+4}-\delta=m^8(N_t-\delta)$.
 Each contributes $\log x/(8\log m)+O_m(1)$ distinct values to the count.
 
 ## Falsifier

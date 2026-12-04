@@ -119,7 +119,10 @@ internal sealed class CriticalSetDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(AuthorStatement()),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("For fixed m ≥ 3, does there exist a constant Cₘ > 0 such that |I_{Tₘ}(Qₘ) ∩ [1,x]| = Cₘ log x + o(log x)? If so, determine Cₘ and describe the contribution from non-distinguished initial pairs. This is Question 6.2 on printed page 12. The coefficient is determined explicitly. For each fixed m, the full, distinguished and complementary counts all have bounded error as the real cutoff goes to positive infinity. The natural-number window counts distinct values and the critical set includes ties. The distinguished contribution is measured by intersecting the critical set with the (1,1) sequence."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("aliabadi-2026-slow-recurrence-question-6-2"),
+                    ResolutionKind.Proved)))));
 
     private static Formula AuthorStatement()
     {
