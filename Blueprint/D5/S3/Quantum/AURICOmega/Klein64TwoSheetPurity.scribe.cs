@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega;
 
@@ -64,7 +66,7 @@ internal sealed class Klein64TwoSheetPurityDocument : IScribeDocumentDefinition
                 DescribeId.Create("two-sheet-reachability"),
                 DeclarationHandle.Create(Module + "two_sheet_reachability"),
                 H("Exact reachable states after any positive number of steps"),
-                StatementSource.WithoutFormula(),
+                StatementSource.FromAuthor(ReachabilityFormula()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
@@ -78,9 +80,43 @@ internal sealed class Klein64TwoSheetPurityDocument : IScribeDocumentDefinition
                         + "S(rⁿ x,(−1)ⁿ z) ⊗ I₄/4. Each step attenuates x by r and reverses z.")),
                     Paragraph(Text(
                         "An arbitrary rational eight-by-eight target is reachable exactly when "
-                        + "it has the form S(X,Z) ⊗ I₄/4 and its coordinates satisfy the range "
+                        + "it has the form output(X,Z) = S(X,Z) ⊗ I₄/4 and its coordinates satisfy the range "
                         + "condition. For nonzero rational r this is (X/rⁿ)² + Z² ≤ 1. "
                         + "For r = 0 it is X = 0 and Z² ≤ 1. Both cases include their boundaries. "
                         + "See formalization request " + ReachabilityRequest + "."))),
                 DescribeRole.Theorem))));
+
+    private static Formula ReachabilityFormula()
+    {
+        var r = F.Id("r");
+        var k = F.Id("k");
+        var m = F.Id("M");
+        var n = F.Id("N");
+        var x = F.Id("X");
+        var z = F.Id("Z");
+        var rationals = Seq(Mathbb, Grp(F.Id("Q")));
+        var naturals = Seq(Mathbb, Grp(F.Id("N")));
+        var state = Seq(Operatorname, Grp(F.Id("Mat")), Underscore, Grp(D(8)),
+            Open, rationals, Close);
+        var depth = Seq(k, Sp, Plus, Sp, D(1));
+        var iterate = Seq(Open, Operatorname, Grp(F.Id("step")), Underscore, Grp(r), Close,
+            Caret, Grp(Circ, Open, depth, Close), Open, m, Close);
+        var zSquared = Seq(z, Caret, Grp(D(2)));
+        var scaledX = Seq(Open, Frac, Grp(x), Grp(r, Caret, Grp(depth)), Close, Caret, Grp(D(2)));
+
+        return Disp(Seq(Begin, Grp(F.Id("aligned")),
+            Amp, Forall, Sp, r, Sp, InMacro, Sp, rationals, Comma, Sp, k, Sp, InMacro, Sp, naturals,
+            Comma, Sp, n, Sp, InMacro, Sp, state, Comma, RowBreak,
+            Amp, Open, Exists, Sp, m, Sp, InMacro, Sp, state, Comma, Sp,
+            Operatorname, Grp(F.Id("PSD")), Open, m, Close, Sp, Land, Sp,
+            Operatorname, Grp(F.Id("tr")), Open, m, Close, Sp, Eq, Sp, D(1), Sp, Land, Sp,
+            iterate, Sp, Eq, Sp, n, Close, RowBreak,
+            Amp, Leftrightarrow, Sp, Open, Exists, Sp, x, Comma, Sp, z, Sp, InMacro, Sp, rationals,
+            Comma, Sp, n, Sp, Eq, Sp, Operatorname, Grp(F.Id("output")), Open, x, Comma, Sp, z,
+            Close, Sp, Land, RowBreak,
+            Amp, Quad, Open, Open, r, Sp, Eq, Sp, D(0), Sp, Land, Sp, x, Sp, Eq, Sp, D(0),
+            Sp, Land, Sp, zSquared, Sp, Le, Sp, D(1), Close, Sp, Lor, RowBreak,
+            Amp, Quad, Open, r, Sp, Neq, Sp, D(0), Sp, Land, Sp, scaledX, Sp, Plus, Sp, zSquared,
+            Sp, Le, Sp, D(1), Close, Close, Close, End, Grp(F.Id("aligned"))));
+    }
 }
