@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: The small joint-error inverse constant on finite shared-wiring designs is exactly one, with four-label realizers of every error through one quarter. -/
+   digest: The small joint-error inverse constant on finite shared-wiring designs is exactly one, with four-label realizers of every joint total variation in the unit interval. -/
 import D5.S3.Observer.Conditioning.SharedWiringStability
 import Mathlib.Tactic
 
@@ -28,37 +28,51 @@ def orbitError (W : Design) (μ ν : State W) : ℝ :=
 def pairError (W : Design) (μ ν : State W) : ℝ :=
   jointFull (fun i j => read W μ i j - read W ν i j) / 2
 
-private theorem probabilities (t : ℝ) (lo : 0 ≤ t) (hi : t ≤ 1/4) :
-    IsProbabilityVector (first t) ∧ IsProbabilityVector (second t) := by
+private def leftLaw (a b c : ℝ) : Fin 4 → ℝ := ![a,b,c,c]
+private def rightLaw (a b c : ℝ) : Fin 4 → ℝ := ![c,c,a,b]
+
+private theorem laws (a b c : ℝ) (hb : 0 ≤ b) (hbc : b ≤ c) (hca : c ≤ a)
+    (mass : a+b+2*c = 1) :
+    IsProbabilityVector (leftLaw a b c) ∧ IsProbabilityVector (rightLaw a b c) := by
   constructor <;> constructor
   · intro i
-    fin_cases i <;> simp [first] <;> linarith
-  · simp [first,Fin.sum_univ_four]
-    ring
+    fin_cases i <;> simp [leftLaw] <;> linarith
+  · simp [leftLaw,Fin.sum_univ_four]
+    linarith
   · intro i
-    fin_cases i <;> simp [second] <;> linarith
-  · simp [second,Fin.sum_univ_four]
-    ring
+    fin_cases i <;> simp [rightLaw] <;> linarith
+  · simp [rightLaw,Fin.sum_univ_four]
+    linarith
 
-private def coeff (i j : Fin 4) : ℝ :=
-  ![![1,-1,0,0],![-1,1,0,0],![0,0,-1,1],![0,0,1,-1]] i j
+private theorem orbitDistance (a b c : ℝ) (hbc : b ≤ c) (hca : c ≤ a) :
+    orbitError four (leftLaw a b c) (rightLaw a b c) = a-b := by
+  change min (dTV (leftLaw a b c) (rightLaw a b c))
+    (dTV (leftLaw a b c) (rightLaw a b c ∘ swapPair)) = _
+  simp [dTV, fullVariation, Fin.sum_univ_four, leftLaw, rightLaw, swapPair,
+    abs_of_nonneg (sub_nonneg.mpr hca), abs_of_nonneg (sub_nonneg.mpr hbc),
+    abs_of_nonpos (sub_nonpos.mpr hca), abs_of_nonpos (sub_nonpos.mpr hbc),
+    add_comm, add_left_comm, add_assoc]
 
-private theorem diff (t : ℝ) (i j : Fin 4) :
-    read four (first t) i j - read four (second t) i j = coeff i j * t^2 := by
-  change (first t i * first t j + first t (swapPair i) * first t (swapPair j))/2 -
-    (second t i * second t j + second t (swapPair i) * second t (swapPair j))/2 = _
-  fin_cases i <;> fin_cases j <;> norm_num [swapPair,first,second,coeff] <;> ring
+private def diagonalSign (i j : Fin 4) : ℝ :=
+  ![![1,0,0,0],![0,1,0,0],![0,0,-1,0],![0,0,0,-1]] i j
 
-private theorem errors (t : ℝ) (lo : 0 ≤ t) :
-    orbitError four (first t) (second t) = 2*t ∧ pairError four (first t) (second t) = 4*t^2 := by
-  constructor
-  · change min (dTV (first t) (second t)) (dTV (first t) (second t ∘ swapPair)) = _
-    simp [dTV,fullVariation,Fin.sum_univ_four,first,second,swapPair,abs_of_nonneg lo]
-    ring
-  · change (∑ i : Fin 4, ∑ j : Fin 4, |read four (first t) i j - read four (second t) i j|)/2 = _
-    simp_rw [diff,abs_mul,abs_of_nonneg (sq_nonneg t)]
-    norm_num [coeff,Fin.sum_univ_four]
-    ring
+private theorem jointDifference (a b c : ℝ) (hab : a*b = c^2) (i j : Fin 4) :
+    read four (leftLaw a b c) i j - read four (rightLaw a b c) i j =
+      diagonalSign i j * ((a-b)^2/2) := by
+  change (leftLaw a b c i * leftLaw a b c j +
+    leftLaw a b c (swapPair i) * leftLaw a b c (swapPair j))/2 -
+    (rightLaw a b c i * rightLaw a b c j +
+    rightLaw a b c (swapPair i) * rightLaw a b c (swapPair j))/2 = _
+  fin_cases i <;> fin_cases j <;> norm_num [swapPair, leftLaw, rightLaw, diagonalSign] <;> nlinarith
+
+private theorem jointDistance (a b c : ℝ) (hab : a*b = c^2) :
+    pairError four (leftLaw a b c) (rightLaw a b c) = (a-b)^2 := by
+  change (∑ i : Fin 4, ∑ j : Fin 4,
+    |read four (leftLaw a b c) i j - read four (rightLaw a b c) i j|)/2 = _
+  simp_rw [jointDifference a b c hab, abs_mul,
+    abs_of_nonneg (show 0 ≤ (a-b)^2/2 by positivity)]
+  norm_num [diagonalSign,Fin.sum_univ_four]
+  ring
 
 /-- Two candidate input laws compared on a common calibrated design. -/
 abbrev Inputs (W : Design) := State W × State W
@@ -67,12 +81,12 @@ abbrev Inputs (W : Design) := State W × State W
 def observed (W : Design) (p : Inputs W) := pairError W p.1 p.2
 
 /-- A uniform small-noise bound on this design, and an exact realizer on four
-labels for every joint total variation between zero and one quarter. -/
+labels for every joint total variation in the unit interval. -/
 def sharpLaw (W : Design) (measure : Inputs W → ℝ) : Prop :=
   (∀ (p : Inputs W), IsProbabilityVector p.1 → IsProbabilityVector p.2 →
     ∀ ε : ℝ, 0 < ε → 0 ≤ measure p → measure p ≤ ε^2 →
       orbitError W p.1 p.2 ≤ (1+ε)*Real.sqrt (measure p)) ∧
-  ∀ η : ℝ, 0 ≤ η → η ≤ 1/4 →
+  ∀ η : ℝ, 0 ≤ η → η ≤ 1 →
     ∃ μ ν : State four, IsProbabilityVector μ ∧ IsProbabilityVector ν ∧
       pairError four μ ν = η ∧ orbitError four μ ν = Real.sqrt η
 
@@ -89,21 +103,27 @@ theorem shared_wiring_leading_constant (W : Design) : sharpLaw W (observed W) :=
     change _ ≤ (1+ε)*Real.sqrt δ
     nlinarith
   · intro η low high
-    let t := Real.sqrt η / 2
-    have hs := Real.sq_sqrt low
-    have non : 0 ≤ t := by dsimp [t]; positivity
-    have cap : t ≤ 1/4 := by
-      dsimp [t]
-      have s : Real.sqrt η ≤ 1/2 := (Real.sqrt_le_iff).2 ⟨by norm_num,by nlinarith⟩
-      linarith
-    obtain ⟨P,Q⟩ := probabilities t non cap
-    obtain ⟨d,j⟩ := errors t non
-    refine ⟨first t,second t,P,Q,?_,?_⟩
-    · rw [j]
-      dsimp [t]
-      nlinarith
-    · rw [d]
-      dsimp [t]
-      ring
+    let s := Real.sqrt η
+    let a := (1+s)^2/4
+    let b := (1-s)^2/4
+    let c := (1-s^2)/4
+    have hs : 0 ≤ s := Real.sqrt_nonneg η
+    have hs1 : s ≤ 1 := (Real.sqrt_le_iff).2 ⟨by norm_num, by simpa using high⟩
+    have hsquare : s^2 = η := Real.sq_sqrt low
+    have hb : 0 ≤ b := by dsimp [b]; positivity
+    have hbc : b ≤ c := by
+      dsimp [b,c]
+      nlinarith [mul_nonneg hs (sub_nonneg.mpr hs1)]
+    have hca : c ≤ a := by
+      dsimp [c,a]
+      nlinarith [sq_nonneg s]
+    have product : a*b = c^2 := by dsimp [a,b,c]; ring
+    have mass : a+b+2*c = 1 := by dsimp [a,b,c]; ring
+    have span : a-b = s := by dsimp [a,b]; ring
+    obtain ⟨P,Q⟩ := laws a b c hb hbc hca mass
+    refine ⟨leftLaw a b c,rightLaw a b c,P,Q,?_,?_⟩
+    · rw [jointDistance a b c product, span, hsquare]
+    · rw [orbitDistance a b c hbc hca, span]
+
 
 end D5.S3.Observer.Conditioning.SharedWiringLeadingConstant
