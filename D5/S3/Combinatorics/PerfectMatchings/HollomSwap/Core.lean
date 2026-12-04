@@ -447,17 +447,6 @@ private theorem score_zero_at_most_two_colors {M : Finset (Sym2 V)} {c : Sym2 V 
       exact (not_lt_of_ge (h2 ▸ H')) (hstrict a b x y he hf hne)
 
 
-private theorem card_swap {M : Finset (Sym2 V)} (hM : Perfect M) {a b x y : V}
-    (he : s(a,b) ∈ M) (hf : s(x,y) ∈ M) (hne : s(a,b) ≠ s(x,y)) :
-    (swap M a b x y).card = M.card := by
-  obtain ⟨hax, hby, hnew⟩ := new_edges hM he hf hne
-  have hy : s(b,y) ∉ (M.erase s(a,b)).erase s(x,y) :=
-    fun h => hby (mem_of_mem_erase (mem_of_mem_erase h))
-  have hx : s(a,x) ∉ insert s(b,y) ((M.erase s(a,b)).erase s(x,y)) :=
-    fun h => (mem_insert.mp h).elim hnew fun h => hax (mem_of_mem_erase (mem_of_mem_erase h))
-  rw [swap, card_insert_of_notMem hx, card_insert_of_notMem hy, Nat.add_assoc,
-    card_erase_two he hf hne]
-
 private theorem score_le_two_of_single_upper {M : Finset (Sym2 V)} {c : Sym2 V → C}
     {n : ℕ} (hcard : M.card = Fintype.card C * n) (t : C)
     (ht : ∀ i, dev n M c i ≤ if i = t then 1 else 0) :
@@ -471,28 +460,34 @@ private theorem score_le_two_of_single_upper {M : Finset (Sym2 V)} {c : Sym2 V �
   simp at H
   omega
 
-theorem cross_no_deficit_of_surplus {M : Finset (Sym2 V)} {c : Sym2 V → C}
+theorem cross_no_deficit_of_surplus [Fintype V] {M : Finset (Sym2 V)} {c : Sym2 V → C}
     {n : ℕ} {s d : C} {a b x y : V} (hM : Perfect M)
     (hcard : M.card = Fintype.card C * n) (hstrict : Strict n M c) (h2 : score n M c = 2)
     (hprof : ∀ i, dev n M c i = (if i = s then 1 else 0) - (if i = d then 1 else 0))
     (he : s(a,b) ∈ M) (hf : s(x,y) ∈ M) (hne : s(a,b) ≠ s(x,y)) (hcs : c s(a,b) = s) :
     c s(a,x) ≠ d := by
   intro hd
-  have hcard' : (swap M a b x y).card = Fintype.card C * n := (card_swap hM he hf hne).trans hcard
+  have hcard' : (swap M a b x y).card = Fintype.card C * n := by
+    have before := perfect_card hM
+    have after := perfect_card (swap_perfect hM he hf hne)
+    omega
   have H := score_le_two_of_single_upper hcard' (c s(b,y)) (fun i => by
     rw [dev_swap hM he hf hne, hprof, hcs, hd]
     split_ifs <;> omega)
   have S := hstrict a b x y he hf hne
   omega
 
-theorem cross_not_both_deficit_of_deficit {M : Finset (Sym2 V)} {c : Sym2 V → C}
+theorem cross_not_both_deficit_of_deficit [Fintype V] {M : Finset (Sym2 V)} {c : Sym2 V → C}
     {n : ℕ} {s d : C} {a b x y : V} (hM : Perfect M)
     (hcard : M.card = Fintype.card C * n) (hstrict : Strict n M c) (h2 : score n M c = 2)
     (hprof : ∀ i, dev n M c i = (if i = s then 1 else 0) - (if i = d then 1 else 0))
     (he : s(a,b) ∈ M) (hf : s(x,y) ∈ M) (hne : s(a,b) ≠ s(x,y)) (hcd : c s(a,b) = d) :
     ¬(c s(a,x) = d ∧ c s(b,y) = d) := by
   rintro ⟨h₁, h₂⟩
-  have hcard' : (swap M a b x y).card = Fintype.card C * n := (card_swap hM he hf hne).trans hcard
+  have hcard' : (swap M a b x y).card = Fintype.card C * n := by
+    have before := perfect_card hM
+    have after := perfect_card (swap_perfect hM he hf hne)
+    omega
   have H := score_le_two_of_single_upper hcard' s (fun i => by
     rw [dev_swap hM he hf hne, hprof, hcd, h₁, h₂]
     split_ifs <;> omega)

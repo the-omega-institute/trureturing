@@ -29,6 +29,12 @@ variable {V C : Type*} [DecidableEq V] [Fintype C] [DecidableEq C]
 private def rainbowCross {k : ℕ} (i : Fin k) (a : Bool) (j : Fin k) (b : Bool) : Fin k :=
   if a = b then i else j
 
+private def labelThree (i : Fin 6) : Fin 3 :=
+  if i.val < 3 then 0 else if i.val = 3 then 1 else 2
+
+private def crossThree (i : Fin 6) (_ : Bool) (j : Fin 6) (_ : Bool) : Fin 3 :=
+  if i.val < 3 ∧ j.val < 4 then 2 else 0
+
 private def labelFour (i : Fin 8) : Fin 4 :=
   if i.val < 3 then 0 else if i.val = 3 then 1 else if i.val < 6 then 2 else 3
 
@@ -663,8 +669,10 @@ private theorem balanced_positive_witness (k : ℕ) (hk : 5 ≤ k) :
     exact ⟨hb',hs',hN.1,hN.2⟩
 
 
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 3000000 in
 /-- The attainable maximum over positive target sizes, and the gap to an actual minimizer. -/
-theorem arbitraryHost (k : ℕ) (_hk : 0 < k) :
+private theorem arbitraryHost (k : ℕ) (_hk : 0 < k) :
     (∀ (V : Type*) [DecidableEq V] [Fintype V] (n : ℕ), 0 < n →
       Fintype.card V = 2 * (k * n) →
       ∀ (c : Sym2 V → Fin k) (M : Finset (Sym2 V)), Perfect M → Strict n M c →
@@ -690,12 +698,35 @@ theorem arbitraryHost (k : ℕ) (_hk : 0 < k) :
       have hnP := score_nonneg n P c
       omega
     exact ⟨N, hN, hmin, sub_nonneg.mpr (hmin M hM), gap_upper n hn hcard M N c hM hs⟩
-  · exact ⟨1, k, Nat.one_pos, (Nat.mul_one k).symm, unrestricted_attained k⟩
+  · by_cases h3 : k = 3
+    · subst k
+      refine ⟨2, 6, by decide, rfl, colorByBlocks labelThree crossThree,
+        blocks 6, perfect_blocks 6, ?_, ?_⟩
+      · apply strict_blocks labelThree crossThree 2
+        decide
+      · decide
+    · exact ⟨1, k, Nat.one_pos, (Nat.mul_one k).symm, unrestricted_attained k⟩
+
+/-- A balanced host attains the strict local-to-global gap of two for every palette of size at
+least five. The comparison matching is globally optimal because its score is zero. -/
+private theorem sharpBalancedGap (k : ℕ) (hk : 5 ≤ k) :
+    ∃ (c : Sym2 (Fin k × Bool) → Fin k) (M N : Finset (Sym2 (Fin k × Bool))),
+      Balanced 1 c ∧ Perfect M ∧ Strict 1 M c ∧ score 1 M c = 2 ∧
+        Perfect N ∧ score 1 N c = 0 := by
+  obtain ⟨g, N, hb, hs, hN, hzero⟩ := balanced_positive_witness k hk
+  let s : Fin k := ⟨0, by omega⟩
+  let d : Fin k := ⟨1, by omega⟩
+  let c := colorByBlocks (plainLabel s d) g
+  have hsd : s ≠ d := fun h => Nat.zero_ne_one (congrArg Fin.val h)
+  have hz (q : Fin k) : dev 1 (blocks k) c q = profile s d q := by
+    rw [dev_blocks]
+    exact dev_plainLabel hsd q
+  exact ⟨c, blocks k, N, hb, perfect_blocks k, hs, score_profile c 1 hsd hz, hN, hzero⟩
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 3000000 in
 /-- The exact maximum with the source paper's equal host colour counts. -/
-theorem balancedHost (k : ℕ) (hk : 0 < k) :
+private theorem balancedHost (k : ℕ) (hk : 0 < k) :
     (∀ (V : Type*) [DecidableEq V] [Fintype V] [Fintype (Sym2 V)] (n : ℕ), 0 < n →
       Fintype.card V = 2 * (k * n) →
       ∀ (c : Sym2 V → Fin k) (M : Finset (Sym2 V)), Perfect M → Strict n M c → Balanced n c →
@@ -726,31 +757,34 @@ theorem balancedHost (k : ℕ) (hk : 0 < k) :
           decide
         · decide
       · have h5 : 5 ≤ k := by omega
-        obtain ⟨g, N, hb, hs, hN, hzero⟩ := balanced_positive_witness k h5
-        let s : Fin k := ⟨0, by omega⟩
-        let d : Fin k := ⟨1, by omega⟩
-        let c := colorByBlocks (plainLabel s d) g
-        have hsd : s ≠ d := fun h => Nat.zero_ne_one (congrArg Fin.val h)
-        have hz (q : Fin k) : dev 1 (blocks k) c q = profile s d q := by
-          rw [dev_blocks]
-          exact dev_plainLabel hsd q
-        exact ⟨1, k, Nat.one_pos, (Nat.mul_one k).symm, c, blocks k, hb, perfect_blocks k, hs,
-          by simpa only [h3, ite_false] using score_profile c 1 hsd hz⟩
+        obtain ⟨c, M, _, hb, hM, hs, hscore, _, _⟩ := sharpBalancedGap k h5
+        exact ⟨1, k, Nat.one_pos, (Nat.mul_one k).symm, c, M, hb, hM, hs,
+          by simpa only [h3, ite_false] using hscore⟩
 
-/-- A balanced host attains the strict local-to-global gap of two for every palette of size at
-least five. The comparison matching is globally optimal because its score is zero. -/
-theorem sharpBalancedGap (k : ℕ) (hk : 5 ≤ k) :
-    ∃ (c : Sym2 (Fin k × Bool) → Fin k) (M N : Finset (Sym2 (Fin k × Bool))),
-      Balanced 1 c ∧ Perfect M ∧ Strict 1 M c ∧ score 1 M c = 2 ∧
-        Perfect N ∧ score 1 N c = 0 := by
-  obtain ⟨g, N, hb, hs, hN, hzero⟩ := balanced_positive_witness k hk
-  let s : Fin k := ⟨0, by omega⟩
-  let d : Fin k := ⟨1, by omega⟩
-  let c := colorByBlocks (plainLabel s d) g
-  have hsd : s ≠ d := fun h => Nat.zero_ne_one (congrArg Fin.val h)
-  have hz (q : Fin k) : dev 1 (blocks k) c q = profile s d q := by
-    rw [dev_blocks]
-    exact dev_plainLabel hsd q
-  exact ⟨c, blocks k, N, hb, perfect_blocks k, hs, score_profile c 1 hsd hz, hN, hzero⟩
+/-- The maximum strict one-swap score for both host readings of Hollom's question,
+with attainment and the sharp gap from the optimum in the same colouring. -/
+theorem result (k : ℕ) (hk : 0 < k) :
+    ((∀ (V : Type*) [DecidableEq V] [Fintype V] (n : ℕ), 0 < n →
+        Fintype.card V = 2 * (k * n) →
+        ∀ (c : Sym2 V → Fin k) (M : Finset (Sym2 V)), Perfect M → Strict n M c →
+          score n M c ≤ (if k ≤ 2 then 0 else 2) ∧
+            ∃ N : Finset (Sym2 V), Perfect N ∧
+              (∀ P : Finset (Sym2 V), Perfect P → score n N c ≤ score n P c) ∧
+              0 ≤ score n M c - score n N c ∧ score n M c - score n N c ≤ 2) ∧
+      ∃ (n m : ℕ), 0 < n ∧ m = k * n ∧
+        ∃ (c : Sym2 (Fin m × Bool) → Fin k) (M : Finset (Sym2 (Fin m × Bool))),
+          Perfect M ∧ Strict n M c ∧ score n M c = if k ≤ 2 then 0 else 2) ∧
+    ((∀ (V : Type*) [DecidableEq V] [Fintype V] [Fintype (Sym2 V)] (n : ℕ), 0 < n →
+        Fintype.card V = 2 * (k * n) →
+        ∀ (c : Sym2 V → Fin k) (M : Finset (Sym2 V)), Perfect M → Strict n M c → Balanced n c →
+          score n M c ≤ (if k ≤ 3 then 0 else 2)) ∧
+      ∃ (n m : ℕ), 0 < n ∧ m = k * n ∧
+        ∃ (c : Sym2 (Fin m × Bool) → Fin k) (M : Finset (Sym2 (Fin m × Bool))),
+          Balanced n c ∧ Perfect M ∧ Strict n M c ∧ score n M c = if k ≤ 3 then 0 else 2) ∧
+    (5 ≤ k →
+      ∃ (c : Sym2 (Fin k × Bool) → Fin k) (M N : Finset (Sym2 (Fin k × Bool))),
+        Balanced 1 c ∧ Perfect M ∧ Strict 1 M c ∧ score 1 M c = 2 ∧
+          Perfect N ∧ score 1 N c = 0) :=
+  ⟨arbitraryHost k hk, balancedHost k hk, sharpBalancedGap k⟩
 
 end D5.S3.Combinatorics.PerfectMatchings.HollomSwap

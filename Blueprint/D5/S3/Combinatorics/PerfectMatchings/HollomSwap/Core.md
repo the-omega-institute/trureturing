@@ -172,7 +172,7 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/HollomSwap/Core.cross_no_d
 
 *Commentary.*
 
-In a strict perfect matching with score two, the matching-size equality and the displayed surplus and deficit profile, take distinct matched edges ab and xy with ab of surplus colour. The colour of ax differs from the deficit colour.
+In a finite host with a strict perfect matching of score two, the matching-size equality and the displayed surplus and deficit profile, take distinct matched edges ab and xy with ab of surplus colour. The colour of ax differs from the deficit colour.
 
 **Theorem 1.15 (Cross not both deficit of deficit).**
 
@@ -184,7 +184,7 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/HollomSwap/Core.cross_not_
 
 *Commentary.*
 
-In a strict perfect matching with score two, the matching-size equality and the displayed surplus and deficit profile, take distinct matched edges ab and xy with ab of deficit colour. At least one of ax and by has colour different from the deficit colour.
+In a finite host with a strict perfect matching of score two, the matching-size equality and the displayed surplus and deficit profile, take distinct matched edges ab and xy with ab of deficit colour. At least one of ax and by has colour different from the deficit colour.
 
 **Definition 1.16 (Host).**
 

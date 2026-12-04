@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/PerfectMatchings/HollomSwap/DeficitCounting
 
 *Commentary.*
 
-For positive n and a finite host with twice n times the palette size many vertices, if each colour has n times the number of vertices minus one host edges, every strict perfect matching has score at most zero for palettes of size at most three and at most two otherwise.
+For positive n and a vertex set V of size twice n times the palette size, if each colour occurs on $n(\lvert V\rvert-1)$ host edges, every strict perfect matching has score at most zero for palettes of size at most three and at most two otherwise.
 
 ## References
 
