@@ -22,8 +22,21 @@ Every exact integer match remains exact when the affine coefficients are install
 
 For the quarter-step fit put u=(x−1/4)/2. The signed residuals at weights two, three and six have representatives u, −u and u+1 respectively. Each has circle norm |u|=T(x). The three layers contain 15, 20 and 1 addresses, giving 36 hits even at equality. At x=1/4 the radius is zero. At the two endpoints the fourth distance ties another distance, and the closed noise window still admits the same 36-word construction.
 
+**Theorem 1.2 (Two residual distances for a quarter-step preparation).**
+
+$$\forall p, quarterResponseLaw(A,p)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/QuarterTurnParityNoise.quarter_fit_response` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any real contrast and radius put u=(x−1/4)/2 and let ‖·‖ denote distance to the nearest integer. The 36 addresses of weights two, three and six have residual norm ‖u‖. The remaining 28 have residual norm ‖u+1/2‖. The score adds 36 when the first distance is at most r and 28 when the second is at most r. If the two distances coincide the closed window collects both groups at once. Applying this count on the quarter-turn arc recovers the attaining trial in the preceding theorem.
+
 ## References
 
 - Truth anchor: `D5/S3/Observer/Conditioning/QuarterTurnParityNoise.parity_noise_threshold`
+- Truth anchor: `D5/S3/Observer/Conditioning/QuarterTurnParityNoise.quarter_fit_response`
 - Dependency: [D5/S3/Observer/Conditioning/NoisyCubeIntegerAgreement](NoisyCubeIntegerAgreement.md)
 - Dependency: [D5/S3/Observer/Conditioning/SixBitParityPhaseSpectrum](SixBitParityPhaseSpectrum.md)
