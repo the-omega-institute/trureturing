@@ -147,12 +147,12 @@ private def sectionAt (i : Fin 3) (X : Finset Grid) (a : Base i) : Finset F :=
 @[simp] private theorem mem_sectionAt (i : Fin 3) (X : Finset Grid) (a : Base i) (t : F) :
     t ∈ sectionAt i X a ↔ point i a t ∈ X := by simp [sectionAt]
 
-private def interval (n : ℕ) : Finset F := univ.filter fun t => t.val < n
+protected def interval (n : ℕ) : Finset F := univ.filter fun t => t.val < n
 
-@[simp] private theorem mem_interval (n : ℕ) (t : F) :
+@[local simp] protected theorem mem_interval (n : ℕ) (t : F) :
     t ∈ interval n ↔ t.val < n := by simp [interval]
 
-private theorem line_facts (L : Finset F) :
+protected theorem line_facts (L : Finset F) :
     (interval L.card).card = L.card ∧
     shiftCount L 1 = L.card.choose 2 ∧
     (∑ t ∈ interval L.card, t.val) ≤ ∑ t ∈ L, t.val ∧
@@ -218,7 +218,7 @@ private theorem shiftCount_compressCoordinate_same (i : Fin 3) (X : Finset Grid)
   rw [(line_facts (interval (sectionAt i X a).card)).2.1, (line_facts (sectionAt i X a)).1,
     (line_facts (sectionAt i X a)).2.1]
 
-private theorem card_inter_le_interval (L M : Finset F) :
+protected theorem card_inter_le_interval (L M : Finset F) :
     (L ∩ M).card ≤ (interval L.card ∩ interval M.card).card := by
   rcases le_total L.card M.card with h | h
   · have hsub : interval L.card ⊆ interval M.card := by

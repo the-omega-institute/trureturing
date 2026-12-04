@@ -64,7 +64,7 @@ private theorem splitLast_castSucc {k : ℕ} (i : Fin k) :
   · change coordinateAxis i.castSucc (Fin.last k) = 0
     simp [coordinateAxis, Ne.symm (Fin.castSucc_ne_last i)]
 
-private theorem splitLast_last (k : ℕ) :
+protected theorem splitLast_last (k : ℕ) :
     splitLast k (coordinateAxis (Fin.last k)) = (0, 1) := by
   apply Prod.ext
   · funext j
@@ -347,7 +347,7 @@ private theorem sum_fiberBasisLoss :
   (basisLoss_eq_sum_fibers e B f (basisDirection f)
     (fun i => horizontal_of_mem H _ (basisDirection f i).property)).symm
 
-private theorem card_filter_coset (x : Ambient n) :
+protected theorem card_filter_coset (x : Ambient n) :
     (B.filter fun y => y - x ∈ H).card = (productFiber e B (e x).2).card := by
   classical
   let j : H ↪ Ambient n :=
