@@ -216,6 +216,50 @@ theorem exists_unit_pair_attainer (r t x₀ : E) (hx₀ : ‖x₀‖ = 1) :
     rw [mul_pow, mul_pow, ← mul_add, hsv, mul_one, Real.sqrt_sq_eq_abs,
       abs_of_pos hz]
 
+/-- Equality in the evaluated bound is exactly the top-eigenspace
+condition for the actual two-row operator. This includes a zero or
+repeated top root and does not choose a particular eigenvector. -/
+theorem unit_pair_eq_supportRadius_iff (r t x : E) (hx : ‖x‖ = 1) :
+    Real.sqrt (⟪r,x⟫ ^ 2 + ⟪t,x⟫ ^ 2) = supportRadius r t ↔
+      ⟪r,x⟫ • r + ⟪t,x⟫ • t =
+        largerRoot (‖r‖ ^ 2) ⟪r,t⟫ (‖t‖ ^ 2) • x := by
+  let a := ⟪r,x⟫
+  let b := ⟪t,x⟫
+  let l := largerRoot (‖r‖ ^ 2) ⟪r,t⟫ (‖t‖ ^ 2)
+  let u := a • r + b • t
+  have hl : 0 ≤ l := le_trans (sq_nonneg _) (largerRoot_properties _ _ _).1
+  have hv : 0 ≤ a ^ 2 + b ^ 2 := by positivity
+  have hux : ⟪u,x⟫ = a ^ 2 + b ^ 2 := by
+    dsimp [u, a, b]
+    simp only [inner_add_left, real_inner_smul_left]
+    ring
+  have hnorm : ‖u‖ ^ 2 ≤ l * (a ^ 2 + b ^ 2) := by
+    dsimp [u]
+    rw [norm_combination_sq]
+    exact quadratic_le_largerRoot _ _ _ _ _
+  constructor
+  · intro he
+    have hvl : a ^ 2 + b ^ 2 = l := by
+      have hs := congrArg (fun z : ℝ => z ^ 2) he
+      change (Real.sqrt (a ^ 2 + b ^ 2)) ^ 2 = (Real.sqrt l) ^ 2 at hs
+      simpa only [Real.sq_sqrt hv, Real.sq_sqrt hl] using hs
+    have hnonpos : ‖u - l • x‖ ^ 2 ≤ 0 := by
+      rw [norm_sub_sq_real, norm_smul, Real.norm_eq_abs, mul_pow,
+        sq_abs, hx, one_pow, mul_one, real_inner_smul_right, hux, hvl]
+      rw [hvl] at hnorm
+      linarith
+    have hz : ‖u - l • x‖ ^ 2 = 0 := le_antisymm hnonpos (sq_nonneg _)
+    have heq : u = l • x := sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hz))
+    exact heq
+  · intro he
+    have hvl : a ^ 2 + b ^ 2 = l := by
+      change u = l • x at he
+      have hi := congrArg (fun y => ⟪y,x⟫) he
+      rw [hux, real_inner_smul_left, real_inner_self_eq_norm_sq, hx] at hi
+      simpa using hi
+    change Real.sqrt (a ^ 2 + b ^ 2) = Real.sqrt l
+    rw [hvl]
+
 end RealHilbert
 
 end D5.S3.Quantum.Matrix.QuadraticModulus.TwoRow

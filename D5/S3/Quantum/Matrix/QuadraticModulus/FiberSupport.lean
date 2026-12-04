@@ -120,6 +120,24 @@ def fiberSupportValue (h : Fin 2 → ℝ) (B : Fin 2 → Matrix ι ι ℂ)
     (F K : Matrix ι (Fin 2) ℂ) : ℝ :=
   TwoRow.supportRadius (projectedRealRow h B F K) (projectedImagRow h B F K)
 
+/-- The actual two-row Gram operator acts on the full cancellation kernel. -/
+def sourceRowGram (h : Fin 2 → ℝ) (B : Fin 2 → Matrix ι ι ℂ)
+    (F K : Matrix ι (Fin 2) ℂ) :
+    sourceCancellationKernel h B F →ₗ[ℝ] sourceCancellationKernel h B F where
+  toFun q := inner ℝ (projectedRealRow h B F K) q • projectedRealRow h B F K +
+    inner ℝ (projectedImagRow h B F K) q • projectedImagRow h B F K
+  map_add' q q' := by
+    simp only [inner_add_right, add_smul]
+    abel
+  map_smul' c q := by
+    simp only [real_inner_smul_right, mul_smul, smul_add, RingHom.id_apply]
+
+def sourceTopRoot (h : Fin 2 → ℝ) (B : Fin 2 → Matrix ι ι ℂ)
+    (F K : Matrix ι (Fin 2) ℂ) : ℝ :=
+  TwoRow.largerRoot (‖projectedRealRow h B F K‖ ^ 2)
+    (inner ℝ (projectedRealRow h B F K) (projectedImagRow h B F K))
+    (‖projectedImagRow h B F K‖ ^ 2)
+
 private theorem projected_rows_apply (h : Fin 2 → ℝ)
     (B : Fin 2 → Matrix ι ι ℂ) (F K : Matrix ι (Fin 2) ℂ)
     (q : sourceCancellationKernel h B F) :
@@ -162,6 +180,78 @@ theorem exists_source_kernel_attainer (h : Fin 2 → ℝ)
   obtain ⟨hr, hi⟩ := projected_rows_apply h B F K q
   rw [hr, hi] at he
   simpa only [Complex.norm_def, Complex.normSq_apply, fiberSupportValue] using he
+
+/-- Every maximizing unit kernel point, including repeated and zero roots,
+is characterized by the top-eigenspace equation of the SAME projected
+rows. This is an equality criterion, not an assumed optimizer. -/
+theorem source_kernel_pairing_eq_iff (h : Fin 2 → ℝ)
+    (B : Fin 2 → Matrix ι ι ℂ) (F K : Matrix ι (Fin 2) ℂ)
+    (q : sourceCancellationKernel h B F) (hq : ‖q‖ = 1) :
+    ‖(Kᴴ * (F * fiberSpinor (fun i => q.val i))).trace‖ =
+        fiberSupportValue h B F K ↔
+      sourceRowGram h B F K q = sourceTopRoot h B F K • q := by
+  change _ ↔ inner ℝ (projectedRealRow h B F K) q • projectedRealRow h B F K +
+    inner ℝ (projectedImagRow h B F K) q • projectedImagRow h B F K = _
+  have he := TwoRow.unit_pair_eq_supportRadius_iff
+    (projectedRealRow h B F K) (projectedImagRow h B F K) q hq
+  obtain ⟨hr, hi⟩ := projected_rows_apply h B F K q
+  rw [hr, hi] at he
+  rw [hr, hi]
+  simpa only [Complex.norm_def, Complex.normSq_apply, fiberSupportValue,
+    sourceTopRoot] using he
+
+/-- At positive support, ALL maximizing representations are exactly the
+unit top-eigenspace points and their unique aligning phases. No simple
+eigenvalue, full covariance rank or nonzero off-diagonal Gram entry is
+assumed. The separate zero-support theorem uses no quotient. -/
+theorem source_phase_maximizer_iff (h : Fin 2 → ℝ)
+    (B : Fin 2 → Matrix ι ι ℂ) (F K : Matrix ι (Fin 2) ℂ)
+    (q : sourceCancellationKernel h B F) (hq : ‖q‖ = 1)
+    (u : ℂ) (hu : ‖u‖ = 1) (hpos : 0 < fiberSupportValue h B F K) :
+    (Kᴴ * (u • (F * fiberSpinor (fun i => q.val i)))).trace.re =
+        fiberSupportValue h B F K ↔
+      sourceRowGram h B F K q = sourceTopRoot h B F K • q ∧
+      u = star ((Kᴴ * (F * fiberSpinor (fun i => q.val i))).trace) /
+        (fiberSupportValue h B F K : ℂ) := by
+  let z := (Kᴴ * (F * fiberSpinor (fun i => q.val i))).trace
+  let M := fiberSupportValue h B F K
+  have hMc : (M : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hpos
+  have hb : ‖z‖ ≤ M := source_kernel_pairing_bound h B F K q hq
+  rw [Matrix.mul_smul, Matrix.trace_smul]
+  change (u * z).re = M ↔ _ ∧ u = star z / (M : ℂ)
+  constructor
+  · intro hp
+    have hn : ‖z‖ = M := le_antisymm hb (calc
+      M = (u * z).re := hp.symm
+      _ ≤ ‖u * z‖ := Complex.re_le_norm _
+      _ = ‖z‖ := by rw [norm_mul, hu, one_mul])
+    refine ⟨(source_kernel_pairing_eq_iff h B F K q hq).mp hn, ?_⟩
+    have hi : (u * z).im = 0 := by
+      have hs := Complex.sq_norm_sub_sq_re (u * z)
+      rw [norm_mul, hu, one_mul, hn, hp] at hs
+      nlinarith [sq_nonneg (u * z).im]
+    have heq : u * z = (M : ℂ) := by
+      apply Complex.ext
+      · simpa only [Complex.ofReal_re] using hp
+      · simpa only [Complex.ofReal_im] using hi
+    have hstar : star u * star z = (M : ℂ) := by
+      simpa only [star_mul, mul_comm, Complex.star_def, Complex.conj_ofReal]
+        using congrArg star heq
+    have hunit : u * star u = 1 := by
+      rw [mul_comm]
+      simpa [hu] using RCLike.conj_mul u
+    apply (eq_div_iff hMc).mpr
+    calc
+      u * (M : ℂ) = u * (star u * star z) := by rw [hstar]
+      _ = star z := by rw [← mul_assoc, hunit, one_mul]
+  · rintro ⟨he, rfl⟩
+    have hn : ‖z‖ = M := (source_kernel_pairing_eq_iff h B F K q hq).mpr he
+    have hzprod : star z * z = (M : ℂ) ^ 2 := by
+      simpa only [hn] using RCLike.conj_mul z
+    have heq : (star z / (M : ℂ)) * z = (M : ℂ) := by
+      rw [div_mul_eq_mul_div, hzprod]
+      field_simp
+    rw [heq, Complex.ofReal_re]
 
 private theorem quaternion_kernel_point (h : Fin 2 → ℝ)
     (B : Fin 2 → Matrix ι ι ℂ) (F : Matrix ι (Fin 2) ℂ)
@@ -266,5 +356,43 @@ theorem exists_same_modulus_attainer (h : Fin 2 → ℝ)
   obtain ⟨W, hW, he⟩ := exists_compatible_pairing_attainer h B F K W₀ hC h₀
   refine ⟨W, hW, compatibleFiber_modulus h hB h₀ ?_, he⟩
   simpa only [hC] using hW
+
+/-- Different two-column factors of the SAME actual matrix covariance
+evaluate the SAME support radical. The equality follows from physical
+attainment and the full-fiber bounds in both directions, not from an
+independently selected coordinate optimum. -/
+theorem fiberSupportValue_factor_independent (h : Fin 2 → ℝ)
+    (B : Fin 2 → Matrix ι ι ℂ) (F F' K W₀ : Matrix ι (Fin 2) ℂ)
+    (hC : columnCovariance W₀ = columnCovariance F)
+    (hC' : columnCovariance W₀ = columnCovariance F')
+    (h₀ : blockCancellation h B W₀ = 0) :
+    fiberSupportValue h B F K = fiberSupportValue h B F' K := by
+  obtain ⟨W, hW, he⟩ := exists_compatible_pairing_attainer h B F K W₀ hC h₀
+  obtain ⟨W', hW', he'⟩ := exists_compatible_pairing_attainer h B F' K W₀ hC' h₀
+  apply le_antisymm
+  · rw [← he]
+    exact compatible_pairing_le_support h B F' K W
+      ⟨hW.1.trans (hC.symm.trans hC'), hW.2⟩
+  · rw [← he']
+    exact compatible_pairing_le_support h B F K W'
+      ⟨hW'.1.trans (hC'.symm.trans hC), hW'.2⟩
+
+/-- A zero support value makes the actual complex coupling vanish for
+every compatible factor. Thus every feasible phase and factor maximizes,
+without division by the support or a selected phase. -/
+theorem compatible_pairing_zero_of_support_zero (h : Fin 2 → ℝ)
+    (B : Fin 2 → Matrix ι ι ℂ) (F K W : Matrix ι (Fin 2) ℂ)
+    (hW : W ∈ compatibleFiber h B (columnCovariance F))
+    (hzero : fiberSupportValue h B F K = 0) : (Kᴴ * W).trace = 0 := by
+  obtain ⟨u, q, hu, hq, hc, rfl⟩ :=
+    (compatibleFiber_iff_phase_quaternion h B F W).mp hW
+  obtain ⟨x, hx, hxn⟩ := quaternion_kernel_point h B F q hq hc
+  have hb := source_kernel_pairing_bound h B F K x hxn
+  have hxq : (fun i => x.val i) = q := funext hx
+  rw [hxq, hzero] at hb
+  have hz : (Kᴴ * (F * fiberSpinor q)).trace = 0 :=
+    norm_eq_zero.mp (le_antisymm hb (norm_nonneg _))
+  rw [Matrix.mul_smul, Matrix.trace_smul]
+  simpa only [smul_eq_mul, hz, mul_zero]
 
 end D5.S3.Quantum.Matrix.QuadraticModulus

@@ -62,6 +62,30 @@ def compatibleFiber (h : Fin 2 → ℝ) (B : Fin 2 → Matrix ι ι ℂ)
     (C : Matrix ι ι ℂ) : Set (Matrix ι (Fin 2) ℂ) :=
   {W | columnCovariance W = C ∧ blockCancellation h B W = 0}
 
+/-- Zero matrix covariance forces BOTH actual complex columns to vanish. -/
+theorem columnCovariance_eq_zero_iff (W : Matrix ι (Fin 2) ℂ) :
+    columnCovariance W = 0 ↔ W = 0 := by
+  constructor
+  · intro h
+    apply Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp
+    simpa only [columnCovariance, Matrix.trace_zero] using
+      congrArg Matrix.trace h
+  · rintro rfl
+    simp [columnCovariance]
+
+/-- The zero-covariance fiber is a singleton, independently of whether
+the complementary blocks or the original modulus are faithful. -/
+theorem compatibleFiber_zero (h : Fin 2 → ℝ) (B : Fin 2 → Matrix ι ι ℂ) :
+    compatibleFiber h B 0 = {0} := by
+  ext W
+  constructor
+  · intro hW
+    exact (columnCovariance_eq_zero_iff W).mp hW.1
+  · intro hW
+    have h : W = 0 := hW
+    subst W
+    simp [compatibleFiber, columnCovariance, blockCancellation]
+
 omit [Fintype ι] [DecidableEq ι] in
 theorem hermitianBlock_isHermitian (h : ℝ) {B : Matrix ι ι ℂ}
     (hB : B.IsHermitian) (w : ι → ℂ) : (hermitianBlock h B w).IsHermitian := by

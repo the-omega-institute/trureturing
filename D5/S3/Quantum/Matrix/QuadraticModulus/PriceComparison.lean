@@ -52,7 +52,7 @@ private theorem trace_test_block (h : ℝ) (B : Matrix ι ι ℂ)
     hermitianBlock, Matrix.toBlocks₂₂, Matrix.of_apply, Finset.sum_add_distrib]
   ring
 
-private theorem test_pairing_decomposition (h : Fin 2 → ℝ)
+theorem test_pairing_decomposition (h : Fin 2 → ℝ)
     (B : Fin 2 → Matrix ι ι ℂ)
     (E : Fin 2 → Matrix (Unit ⊕ ι) (Unit ⊕ ι) ℂ)
     (hE : ∀ a, (E a).IsHermitian) (W : Matrix ι (Fin 2) ℂ) :
