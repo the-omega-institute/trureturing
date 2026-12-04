@@ -1,0 +1,9 @@
+{
+  "schema": "lean-managed-project-v1",
+  "provenance_sha256": "00e52cd888f2844ac5219e6141f4ab08e4c420f5b061a3b0671483183abaa795",
+  "assembly_sha256": {
+    "linux-arm64": "ecfd0f93803ce2736aa1ddad67721115e27f05e187a2ffaa0330734f33d640e9",
+    "linux-x64": "4234ea432819ff23f24b2efe3da60180a4b3efb1dc041a0c22b2a1a0036233fc",
+    "macos-arm64": "d5f876b9b5452dd9a6256e6c2a9ee633e964cff3238996f600321d1beaf22346"
+  }
+}

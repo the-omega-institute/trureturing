@@ -13,6 +13,8 @@
   "producer_scopes": {
     "lean-report": {
       "include": [
+        {"pattern": ".config/mise/conf.d/compiled-judge-runtime.toml", "optional": false},
+        {"pattern": "Meta/ReportProducers/lean-managed-project.json", "optional": false},
         {"pattern": ".config/mise/conf.d/lean-inspector.toml", "optional": false},
         {"pattern": ".config/mise/conf.d/lean-scoped-targets.toml", "optional": false},
         {"pattern": "lean-report-inputs.json", "optional": false},
