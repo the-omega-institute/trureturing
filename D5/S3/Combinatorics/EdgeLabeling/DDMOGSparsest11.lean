@@ -692,14 +692,6 @@ private theorem seventeen_arcs_yields_signed_rows {D : Digraph V} {f : V → ℤ
   intro u
   simpa [a] using signed_ne_zero_iff hasymm v u
 
-omit [Fintype V] in
-private theorem walk_stays_in {G : SimpleGraph V} {S : Set V}
-    (hclosed : ∀ u v, G.Adj u v → u ∈ S → v ∈ S) {u v : V}
-    (p : G.Walk u v) (hu : u ∈ S) : v ∈ S := by
-  induction p with
-  | nil => exact hu
-  | cons hadj _ ih => exact ih (hclosed _ _ hadj hu)
-
 open Classical in
 /-- A certificate excluding connected signed assignments excludes every 17-arc graph. -/
 private theorem eighteen_le_edgeCount_of_certificate
@@ -720,9 +712,12 @@ private theorem eighteen_le_edgeCount_of_certificate
   have hstep (u v : V) (huv : D.toSimpleGraphInclusive.Adj u v) (hu : u ∈ S) : v ∈ S := by
     obtain ⟨r, hr, hadj⟩ := hrows u
     exact hclosed (e u) r hr hu (e v) ((hadj v).mpr huv)
-  obtain ⟨p⟩ := hconn (e.symm 0) (e.symm z)
+  let H := (⊤ : D.toSimpleGraphInclusive.Subgraph).induce S
+  have hclosedAdj (u : V) (hu : u ∈ H.verts) (v : V)
+      (huv : D.toSimpleGraphInclusive.Adj u v) : H.Adj u v :=
+    ⟨hu, hstep u v huv hu, SimpleGraph.Subgraph.top_adj.mpr huv⟩
   have hstart : e.symm 0 ∈ S := by simpa [S] using hzero
-  have hend := walk_stays_in hstep p hstart
+  have hend : e.symm z ∈ S := (hconn (e.symm 0) (e.symm z)).mem_subgraphVerts hclosedAdj hstart
   exact hz (by simpa [S] using hend)
 
 end
