@@ -9,7 +9,6 @@
 /- Four-slot audit disposition: https://github.com/the-omega-institute/trureturing/issues/39907. -/
 
 import D5.S3.Combinatorics.MeshPattern.GaoDistributions
-import Mathlib.RingTheory.PowerSeries.Schroder
 
 namespace GaoConcreteMarkingStates
 
@@ -47,23 +46,5 @@ theorem unweighted_coefficient (R : Finset (ℕ × ℕ)) (n : ℕ) :
   intro k _
   rw [gaoCoefficient_eq_card R (Nat.pos_of_ne_zero zero), Nat.card_eq_fintype_card]
   exact Fintype.card_subtype _
-
-/-- The unweighted positive-size series has zero constant term. -/
-def unweightedSeries (R : Finset (ℕ × ℕ)) : PowerSeries ℤ :=
-  PowerSeries.mk fun n => (∑ k ∈ Finset.range (n * n + 1), gaoCoefficient R n k : ℕ)
-
-theorem unweighted_quadratic (R : Finset (ℕ × ℕ)) :
-    unweightedSeries R ^ 2 + (PowerSeries.X - 1) * unweightedSeries R + PowerSeries.X = 0 := by
-  have identity : unweightedSeries R =
-      PowerSeries.X * PowerSeries.largeSchroderSeries.map (Nat.castRingHom ℤ) := by
-    ext n
-    rcases n with _ | n
-    · simp [unweightedSeries, PowerSeries.coeff_zero_eq_constantCoeff]
-    · simp [unweightedSeries, PowerSeries.coeff_succ_X_mul, unweighted_coefficient]
-  have equation := congrArg (PowerSeries.map (Nat.castRingHom ℤ))
-    PowerSeries.largeSchroderSeries_eq_one_add_X_mul_largeSchroderSeries_add_X_mul_largeSchroderSeries_sq
-  simp only [map_add, map_one, map_mul, PowerSeries.map_X, map_pow] at equation
-  rw [identity]
-  linear_combination -(PowerSeries.X : PowerSeries ℤ) * equation
 
 end GaoConcreteMarkingStates

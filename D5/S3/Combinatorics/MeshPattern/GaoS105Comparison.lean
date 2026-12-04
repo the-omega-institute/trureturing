@@ -12,8 +12,6 @@ import D5.S3.Combinatorics.MeshPattern.GaoDistributions
 
 namespace GaoConcreteMarkingStates
 
-open D5.S1.Words.Patterns.Separable.CutFactorization (Avoider)
-open D5.S3.Combinatorics.MeshPattern.SeparableHistogram (literalCoefficient)
 open D5.S3.Combinatorics.MeshPattern.Class69InvolutionRefutation (box IsOccurrence occ)
 
 set_option autoImplicit false
@@ -84,12 +82,5 @@ theorem occ_s105 {n : ℕ} (π : Equiv.Perm (Fin n)) :
       simp only [Finset.card_univ, Fintype.card_fin] at total
       unfold leftToRightMinima
       omega
-
-/-- The recurrence recovers the S105 left-to-right-minimum distribution. -/
-theorem gaoCoefficient_s105 (n k : ℕ) :
-    gaoCoefficient s105 n k =
-      if n = 0 then 0 else Nat.card {π : Avoider n // n - leftToRightMinima π.val = k} := by
-  rw [gaoCoefficient_eq_literal, literalCoefficient]
-  simp only [occ_s105]
 
 end GaoConcreteMarkingStates

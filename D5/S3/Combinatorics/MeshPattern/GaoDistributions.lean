@@ -77,39 +77,6 @@ def system : VectorSystem Vector :=
 def readout (R : Finset (ℕ × ℕ)) : Vector → ℕ :=
   maskReadout (meshAccept increasingPair occupied R)
 
-/-- The generic recurrence calls the vector domain only at positive child sizes. -/
-theorem signedHistogram_registered (n : ℕ) (sign : Bool) (z : Vector) :
-    signedHistogram system n sign z =
-      ∑ cut : ↥(Finset.Ioo 0 n), ∑ u ∈ registeredDomain cut.val,
-        ∑ v ∈ registeredDomain (n - cut.val),
-          if vectorConvolution (transition sign) u v = z then
-            (singletonHistogram system cut.val u + signedHistogram system cut.val (!sign) u) *
-              histogram system (n - cut.val) v
-          else 0 := by
-  rw [signedHistogram.eq_def]
-  apply Finset.sum_congr rfl
-  intro cut _
-  have bounds := Finset.mem_Ioo.mp cut.property
-  have left : cut.val ≠ 0 := by omega
-  have right : n - cut.val ≠ 0 := by omega
-  simp only [registeredDomain, left, right, ite_false, histogram]
-  rfl
-
-theorem convolution_mem_registeredDomain (sign : Bool) {i j : ℕ} {u v : Vector}
-    (hu : u ∈ registeredDomain i) (hv : v ∈ registeredDomain j) :
-    vectorConvolution (transition sign) u v ∈ registeredDomain (i + j) := by
-  have hi : i ≠ 0 := by
-    intro eq
-    simp [registeredDomain, eq] at hu
-  have hj : j ≠ 0 := by
-    intro eq
-    simp [registeredDomain, eq] at hv
-  have hij : i + j ≠ 0 := by omega
-  simpa only [registeredDomain, hij, ite_false] using
-    vectorConvolution_mem_vectorDomain degree degree_le (transition sign) (transition_degree sign)
-      (by simpa only [registeredDomain, hi, ite_false] using hu)
-      (by simpa only [registeredDomain, hj, ite_false] using hv)
-
 /-- The registered size and occurrence coefficient, including the empty size convention. -/
 def gaoCoefficient (R : Finset (ℕ × ℕ)) (n k : ℕ) : ℕ :=
   ∑ z ∈ registeredDomain n, if readout R z = k then histogram system n z else 0

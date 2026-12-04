@@ -147,11 +147,6 @@ theorem transition_defined (sign : Bool) (a b : Q) :
     (transition sign a b).isSome ↔ degree a + degree b ≤ 2 := by
   by_cases h : degree a + degree b ≤ 2 <;> simp [transition, h]
 
-theorem transition_degree (sign : Bool) (a b : Q) :
-    (transition sign a b).map degree =
-      if degree a + degree b ≤ 2 then some (degree a + degree b) else none := by
-  by_cases h : degree a + degree b ≤ 2 <;> simp [transition, h, degree_pack]
-
 private theorem map_grid_bounded {d : ℕ} (E : Finset (Grid d)) {c : ℕ × ℕ}
     (hc : c ∈ E.map (gridEmbedding d)) : c.1 ≤ d ∧ c.2 ≤ d := by
   obtain ⟨p, _, rfl⟩ := Finset.mem_map.mp hc

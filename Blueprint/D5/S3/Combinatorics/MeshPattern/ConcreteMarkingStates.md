@@ -20,6 +20,8 @@ Lean statement: `D5/S3/Combinatorics/MeshPattern/ConcreteMarkingStates.transitio
 
 When two states carry a total of at most two marks, their transition yields a state with the summed degree, the joined order and the translated union of occupied cells for the chosen sign.
 
+For either sign and any two states, mapping degree over the optional transition returns their total degree when it is at most two. A larger total gives no transition. This follows from the degree of the state in the exact transition and the degree guard in the transition definition.
+
 **Theorem 1.2 (Transition realizes joined markings).**
 
 Lean statement: `D5/S3/Combinatorics/MeshPattern/ConcreteMarkingStates.transition_join`

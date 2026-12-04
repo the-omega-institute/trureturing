@@ -18,21 +18,11 @@ Lean statement: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.registeredDoma
 
 For every positive size n, membership in the finite domain is equivalent to coefficient one at the unmarked state and total degree-one and degree-two masses n and n choose two.
 
-**Theorem 1.2 (Coefficient recurrence on finite domains).**
+For every size n, sign and target vector, the signed histogram sums over cuts i with 0 < i < n and vector pairs from the registered domains of sizes i and n − i. Each pair whose transition convolution equals the target contributes the sum of its left singleton and opposite-sign counts, multiplied by its unrestricted right count. Other pairs contribute zero. Both children have positive size, so the registered domains agree with the vector domains in the defining recurrence.
 
-Lean statement: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.signedHistogram_registered`
+For either sign, the transition convolution of vectors in the registered domains of sizes i and j belongs to the registered domain of size i + j. Membership forces both sizes to be positive. The general convolution closure applies because the transition adds degrees at total degree at most two and is absent above two.
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MeshPattern/GaoDistributions.signedHistogram_registered` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* A. L. L. Gao, S. Kitaev, Y.-X. Li, Y. Li (2026). *Distributions of mesh patterns of short lengths on separable permutations*. DOI: [10.48550/arXiv.2610.08865](https://doi.org/10.48550/arXiv.2610.08865). URL: <https://arxiv.org/abs/2610.08865v1>.
-
-*Commentary.*
-
-For each size n, sign and target vector, sum over every cut strictly between zero and n and the two finite vector domains. When the transition convolution produces the target vector, multiply the singleton or opposite-sign left histogram by the unrestricted right histogram.
-
-**Theorem 1.3 (Exact bivariate coefficient).**
+**Theorem 1.2 (Exact bivariate coefficient).**
 
 Lean statement: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.gaoCoefficient_eq_literal`
 
@@ -52,5 +42,4 @@ Apply the coefficient identity to each mask in the representative table to obtai
 
 - Truth anchor: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.gaoCoefficient_eq_literal`
 - Truth anchor: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.registeredDomain_spec`
-- Truth anchor: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.signedHistogram_registered`
 - Dependency: [D5/S3/Combinatorics/MeshPattern/ConcreteMarkingStates](ConcreteMarkingStates.md)
