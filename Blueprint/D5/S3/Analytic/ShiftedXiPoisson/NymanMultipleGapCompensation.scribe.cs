@@ -6,6 +6,7 @@ internal sealed class NymanMultipleGapCompensationDocument : IScribeDocumentDefi
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Zero-depth compensation for a finite family of gaps",
+        H("The finite gap product"),
         Blocks(Describe.Lean(
             DescribeId.Create("zero-depth-multiple-gap-compensation"),
             DeclarationHandle.Create(
