@@ -1591,3 +1591,35 @@ If the cut misses all its neighbors, adjoining the isolated
 marked vertex gives the same rank as the nine-label restriction.
 
 [Proof, exact replay, and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7424902385)
+
+## Degree nine is impossible at the twenty-two-label fourfold endpoint
+
+Every pure support of a rational fourfold detecting cycle on
+twenty-two vertices has minimum degree at least ten. A degree-nine
+vertex would have supported link $C_5*C_4$. Filling either square
+opposite-edge link with flat simplices would allow the marked vertex
+to be removed after replacing the opposite-edge cone. Exact rational
+homology and restriction ranks reduce the two links to pentagonal
+bipyramids with a common equator and one common pole.
+
+The twenty tetrahedra consisting of a common-cone triangle and a
+square vertex each require a further supported four-simplex. Only
+four exterior labels can supply these cofaces. An exterior label
+serving at least four shell facets gives a rank-one seven-label cut
+whose complementary fifteen labels carry three independent triple
+products. Injectivity on the seven-label subsets of that complement
+restricts the total completion capacity to at most nineteen.
+
+[Proof, exact replay, and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425287698)
+
+## Minimum degree ten in fourteen-label triple supports
+
+The preceding fourteen-label degree bound improves to ten. The
+nine-neighbor case has thirteen compatible triangle trace systems
+with nonzero rational two-cycle space on the chosen graph
+representatives. In each system, all eighteen triangles occur
+in every nonzero localized cycle. The restriction ranks exclude rim
+cofaces and allow at most three triangles to be served by each of
+four exterior labels.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425232821)
