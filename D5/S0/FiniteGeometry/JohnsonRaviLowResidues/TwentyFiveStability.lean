@@ -429,7 +429,6 @@ theorem majority_stable_of_cap24 {n : ℕ} {f : Fin 4 → Ambient n} {a : Ambien
     ∀ x, a + x ∈ majorityRound (Submodule.span F (Set.range f)) B ↔
       x ∈ majorityRound (Submodule.span F (Set.range f)) B := by
   classical
-  let H := Submodule.span F (Set.range f)
   by_cases ha : a ∈ H
   · exact majority_stable H B a ha
   · intro x
