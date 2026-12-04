@@ -4,6 +4,7 @@
   "additional_scripts": [
     "tools/scripts/lean-report-pair.sh",
     "tools/scripts/lib/resource-observation-lib.sh",
+    "tools/scripts/workflow/install-lean-toolchain.sh",
     "tools/scripts/worktree/cache_material.py",
     "tools/scripts/worktree/lean-cache-ensure.sh",
     "tools/scripts/worktree/lean-cache-input.sh",
@@ -12,5 +13,5 @@
     "tools/scripts/worktree/lean-git/git",
     "tools/scripts/worktree/lean_cache.py"
   ],
-  "files_sha256": "88a5b3fdfb4bc7dd546e6811a08a8a8bec131279c8f2c65bc00f280d6d29459d"
+  "files_sha256": "b5ce452625b38f8c5e2e97dfc97e9844fcee698072628f64ca2337a1da551c5b"
 }
