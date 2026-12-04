@@ -629,7 +629,7 @@ private theorem positive_winding_forces_rotation {N : ℕ} {L w : ℝ}
   exact (le_abs_self _).trans_lt hgap'
 
 private theorem windings_for_nonzero_product {N : ℕ} {H : ℝ → ℝ} {w L r : ℝ}
-    (hw : 0 < w) (hL : 2 * w < L) (hwidth : (N : ℝ) * w ≤ L)
+    (hw : 0 < w) (hL : 2 * w ≤ L) (hwidth : (N : ℝ) * w ≤ L)
     (hz : ∀ s, w ≤ |s| → H s = 0) (u : Fin (N + 1) → ℝ)
     (σ : Equiv.Perm (Fin (N + 1))) (hk : ∀ i, kernel H L r 0 (u i - u (σ i)) ≠ 0) :
     |∑ i, index w L (u i - u (σ i))| < 2 := by
@@ -691,7 +691,7 @@ private theorem inverse_orientation {H : ℝ → ℝ} (heven : Function.Even H) 
   ring
 
 private theorem product_with_positive_winding {N : ℕ} {H : ℝ → ℝ} {w L r : ℝ}
-    (hL : 2 * w < L) (hz : ∀ s, w ≤ |s| → H s = 0)
+    (hL : 2 * w ≤ L) (hz : ∀ s, w ≤ |s| → H s = 0)
     (heven : Function.Even H) {u : Fin (N + 1) → ℝ}
     (hu : StrictMono u) (hspan : u (Fin.last N) - u 0 < L)
     (hg : ∀ i, circularGap L u i < w) (θ : ℝ) :
@@ -730,7 +730,7 @@ private theorem product_with_positive_winding {N : ℕ} {H : ℝ → ℝ} {w L r
   simp [a]
 
 private theorem product_with_negative_winding {N : ℕ} {H : ℝ → ℝ} {w L r : ℝ}
-    (hL : 2 * w < L) (hz : ∀ s, w ≤ |s| → H s = 0)
+    (hL : 2 * w ≤ L) (hz : ∀ s, w ≤ |s| → H s = 0)
     (heven : Function.Even H) {u : Fin (N + 1) → ℝ}
     (hu : StrictMono u) (hspan : u (Fin.last N) - u 0 < L)
     (hg : ∀ i, circularGap L u i < w) (θ : ℝ) :
@@ -748,7 +748,7 @@ private theorem product_with_negative_winding {N : ℕ} {H : ℝ → ℝ} {w L r
     product_with_positive_winding hL hz heven hu hspan hg (-θ)
 
 private theorem support_of_product_contrast {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ}
-    (hN : 0 < N) (hw : 0 < w) (hL : 2 * w < L) (hwidth : (N : ℝ) * w ≤ L)
+    (hN : 0 < N) (hw : 0 < w) (hL : 2 * w ≤ L) (hwidth : (N : ℝ) * w ≤ L)
     (hz : ∀ s, w ≤ |s| → H s = 0) {u : Fin (N + 1) → ℝ}
     (hu : StrictMono u) (hspan : u (Fin.last N) - u 0 < L)
     (σ : Equiv.Perm (Fin (N + 1)))
@@ -764,13 +764,13 @@ private theorem support_of_product_contrast {N : ℕ} {H : ℝ → ℝ} {w L r �
     change (∏ j, kernel H L r φ (s j)) = ∏ j, kernel H L r ψ (s j)
     have hzprod : (∏ j, kernel H L r 0 (s j)) = 0 :=
       Finset.prod_eq_zero (Finset.mem_univ i) hi
-    rw [prod_phase_factor hL.le hz φ s, prod_phase_factor hL.le hz ψ s, hzprod]
+    rw [prod_phase_factor hL hz φ s, prod_phase_factor hL hz ψ s, hzprod]
     simp
   have hBne : (∑ i, B i) ≠ 0 := by
     intro hi
     apply hne
     change (∏ j, kernel H L r φ (s j)) = ∏ j, kernel H L r ψ (s j)
-    rw [prod_phase_factor hL.le hz φ s, prod_phase_factor hL.le hz ψ s]
+    rw [prod_phase_factor hL hz φ s, prod_phase_factor hL hz ψ s]
     change (∏ j, kernel H L r 0 (s j)) * _ = (∏ j, kernel H L r 0 (s j)) * _
     simp [← show B = fun i => index w L (s i) from rfl, hi]
   have hB (i) : -1 ≤ B i ∧ B i ≤ 1 := by
@@ -798,13 +798,19 @@ private theorem exp_phase_add (θ : ℝ) :
 
 /-- The first possible phase contrast at ordered probes is the product of the circular gap weights. -/
 theorem det_sub_ordered {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ}
-    (hN : 2 ≤ N) (hw : 0 < w) (hL : 2 * w < L) (hwidth : (N : ℝ) * w ≤ L)
+    (hN : 2 ≤ N) (hwidth : (N : ℝ) * w ≤ L)
     (hz : ∀ s, w ≤ |s| → H s = 0) (heven : Function.Even H)
     (u : Fin (N + 1) → ℝ) (hu : StrictMono u) (hspan : u (Fin.last N) - u 0 < L) :
     (Matrix.of fun i j => kernel H L r φ (u j - u i)).det -
       (Matrix.of fun i j => kernel H L r ψ (u j - u i)).det =
       2 * (-1 : ℂ)^N * (r : ℂ) * ((Real.cos φ : ℂ) - (Real.cos ψ : ℂ)) *
         ∏ i, (H (circularGap L u i) : ℂ) := by
+  by_cases hw : 0 < w
+  swap
+  · have hzero : ∀ x, H x = 0 := fun x => hz x ((le_of_not_gt hw).trans (abs_nonneg x))
+    simp [kernel, hzero]
+  have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hL : 2 * w ≤ L := by nlinarith
   classical
   let σ := finRotate (N + 1)
   let term := fun (θ : ℝ) (p : Equiv.Perm (Fin (N + 1))) =>
@@ -940,7 +946,7 @@ private theorem gap_product_comparison {N : ℕ} {H : ℝ → ℝ} {w L : ℝ}
 
 /-- The log-concave lag profile gives maximal phase contrast at equal circular gaps. -/
 theorem det_sub_ordered_norm_le {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ}
-    (hN : 2 ≤ N) (hw : 0 < w) (hL : 2 * w < L)
+    (hN : 2 ≤ N)
     (hlower : (N : ℝ) * w ≤ L) (hupper : L < (N + 1 : ℝ) * w) (hr : 0 < r)
     (hz : ∀ s, w ≤ |s| → H s = 0) (heven : Function.Even H)
     (hp : ∀ s ∈ Set.Ioo 0 w, 0 < H s)
@@ -965,19 +971,16 @@ theorem det_sub_ordered_norm_le {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ}
     · exact (hp _ ⟨hgpos i, hi⟩).le
     · rw [hz _ ((le_of_not_gt hi).trans (le_abs_self _))]
   have hpnonneg : 0 ≤ ∏ i, H (g i) := Finset.prod_nonneg fun i _ => hHnonneg i
-  have hI := det_sub_ordered (r := r) (φ := φ) (ψ := ψ) hN hw hL hlower hz heven u hu hspan
+  have hw : 0 < w := by linarith
+  have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hI := det_sub_ordered (r := r) (φ := φ) (ψ := ψ) hN hlower hz heven u hu hspan
   rw [hI]
   have hcast : ((∏ i, H (g i) : ℝ) : ℂ) = ∏ i, (H (g i) : ℂ) :=
     Complex.ofReal_prod Finset.univ (fun i => H (g i))
-  change ‖2 * (-1 : ℂ)^N * (r : ℂ) * ((Real.cos φ : ℂ) - (Real.cos ψ : ℂ)) *
-    ∏ i, (H (g i) : ℂ)‖ ≤ _ ∧
-    (StrictConcaveOn ℝ (Set.Ioo 0 w) (Real.log ∘ H) → Real.cos φ ≠ Real.cos ψ →
-      (‖2 * (-1 : ℂ)^N * (r : ℂ) * ((Real.cos φ : ℂ) - (Real.cos ψ : ℂ)) *
-        ∏ i, (H (g i) : ℂ)‖ = _ ↔ _))
   rw [← hcast, ← Complex.ofReal_sub]
   simp only [norm_mul, norm_pow, norm_neg, norm_one, one_pow, mul_one, Complex.norm_two,
     Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr, abs_of_nonneg hpnonneg]
-  have hLpos : 0 < L := by linarith
+  have hLpos : 0 < L := by nlinarith
   have hcmp := gap_product_comparison hLpos hupper hz hp hc g hgpos (circularGap_sum L u)
   refine ⟨mul_le_mul_of_nonneg_left hcmp.1 ha, fun hstrict hcos => ?_⟩
   have hapos : 0 < a :=

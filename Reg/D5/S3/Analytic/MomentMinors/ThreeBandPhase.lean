@@ -183,7 +183,7 @@ private theorem pointProfile_even : Function.Even pointProfile := by
 private abbrev orderedArena : Arena where
   signature := signature
   Law r := ∀ {N : ℕ} {H : ℝ → ℝ} {w L amp φ ψ : ℝ},
-    2 ≤ N → 0 < w → 2 * w < L → (N : ℝ) * w ≤ L →
+    2 ≤ N → (N : ℝ) * w ≤ L →
     (∀ s, w ≤ |s| → H s = 0) → Function.Even H →
     ∀ (u : Fin (N + 1) → ℝ), StrictMono u → u (Fin.last N) - u 0 < L →
     (Matrix.of fun i j => r.readout () () H L amp φ (u j - u i)).det -
@@ -194,7 +194,7 @@ private abbrev orderedArena : Arena where
 private theorem orderedRejected : ¬ orderedArena.Law rejected := by
   intro h
   have h' := @h 2 pointProfile 1 (5 / 2) 0 0 0 (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) pointProfile_zero pointProfile_even
+    pointProfile_zero pointProfile_even
     threeProbes threeProbes_ordered threeProbes_span
   simp only [rejected, realize] at h'
   change (Matrix.of fun _ _ : Fin 3 => (0 : ℂ)).det -
@@ -236,8 +236,8 @@ def orderedRegistration :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg",
-        "arg", "arg", "body", "body", "fn", "fn", "fn", "fn", "fn"]
+        "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "arg",
+        "body", "body", "fn", "fn", "fn", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -266,7 +266,7 @@ private theorem boxProfile_log_concave : ConcaveOn ℝ (Set.Ioo 0 1) (Real.log �
 private abbrev optimumArena : Arena where
   signature := signature
   Law readout := ∀ {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ},
-    2 ≤ N → 0 < w → 2 * w < L → (N : ℝ) * w ≤ L → L < (N + 1 : ℝ) * w → 0 < r →
+    2 ≤ N → (N : ℝ) * w ≤ L → L < (N + 1 : ℝ) * w → 0 < r →
     (∀ s, w ≤ |s| → H s = 0) → Function.Even H →
     (∀ s ∈ Set.Ioo 0 w, 0 < H s) → ConcaveOn ℝ (Set.Ioo 0 w) (Real.log ∘ H) →
     ∀ (u : Fin (N + 1) → ℝ), StrictMono u → u (Fin.last N) - u 0 < L →
@@ -281,7 +281,7 @@ private abbrev optimumArena : Arena where
 private theorem optimumRejected : ¬ optimumArena.Law rejected := by
   intro h
   have h' := @h 2 boxProfile 1 (5 / 2) (1 / 2) 0 0 (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
     boxProfile_zero boxProfile_even boxProfile_pos boxProfile_log_concave
     threeProbes threeProbes_ordered threeProbes_span
   have hb := h'.1
@@ -325,9 +325,9 @@ def optimumRegistration :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "value", "arg", "fn", "arg", "arg", "arg", "body", "body", "fn",
-        "fn", "fn", "fn", "fn"]
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "value",
+        "arg", "fn", "arg", "arg", "arg", "body", "body", "fn", "fn", "fn",
+        "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
