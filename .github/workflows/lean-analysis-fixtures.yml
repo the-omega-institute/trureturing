@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - producer-workflow-python-files-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'producer-workflow-python-files-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,79 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  producer-workflow-python-files-fixed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'producer-workflow-python-files-fixed' &&
+      github.ref == 'refs/heads/integration-ci-producer-workflow-python-files-fixed-8c34d3673f-paired-diagnostics-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      FILEMAP_REPLAY: '{"base": "8d961204548bfdeeef00fe432e889244dac29ae7", "head": "8c34d3673fa294df19c8ce5f7cf52003348d6ff3", "rollback": "8829cc7071f0b5d3e373cd1c6c876d5b48aa8749", "anchor": "f7edb4fe938ec065b8714c5d14f6506c80f9a6b1", "states": {"original": "8d961204548bfdeeef00fe432e889244dac29ae7", "candidate": "8c34d3673fa294df19c8ce5f7cf52003348d6ff3", "rollback": "8829cc7071f0b5d3e373cd1c6c876d5b48aa8749", "archive_only": "4776d6aaf9803a1ce906bf371f35dc65eadf0dbc", "cold_original": "6ff6a4da9f3ca9505fa5f6473482afd3ed6dd9bf", "cold_candidate": "5ed9d16887610536f6cb6c6528091208c52af34c"}, "files": ["Meta/FILEMAP.toml", "Meta/tools-release.json"], "names": ["tools/scripts/workflow/test_ci_checks.py", "tools/scripts/workflow/test_ci_compute.py", "tools/scripts/workflow/test_ci_contract.py", "tools/scripts/workflow/test_ci_detect.py"], "new_pin": {"version": "v0.1.1-pr.190.319.g768e0e0336ed", "sha256": "b4701897edf78fc1c1e3f5f810306505039d97730782c2fedad65c5aa491d8cc", "source_sha": "768e0e0336ed176f6da82e046610ff07e4f45819", "previous_pin": "f3ea6eedb3f72436239b5f2a38f5827a7b2a8f69"}, "old_pin": {"version": "v0.1.1-pr.189.318.g863f29a4ec14", "sha256": "9dbca25433de575534785e08248202bc5a4cfc7156d73999ab01dc393b26ba96", "source_sha": "863f29a4ec14d837ceb721fdf7470062485dc874", "previous_pin": "2b7e45ffd6e5c81209731fe7691a297b0f9c0ec5"}}'
+      FILEMAP_STATES: '{"original": "8d961204548bfdeeef00fe432e889244dac29ae7", "candidate": "8c34d3673fa294df19c8ce5f7cf52003348d6ff3", "rollback": "8829cc7071f0b5d3e373cd1c6c876d5b48aa8749", "archive_only": "4776d6aaf9803a1ce906bf371f35dc65eadf0dbc", "cold_original": "6ff6a4da9f3ca9505fa5f6473482afd3ed6dd9bf", "cold_candidate": "5ed9d16887610536f6cb6c6528091208c52af34c"}'
+      TEST_HOST_BASE: '8d961204548bfdeeef00fe432e889244dac29ae7'
+      TEST_HOST_CANDIDATE: '8c34d3673fa294df19c8ce5f7cf52003348d6ff3'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/producer-workflow-python-files-fixed
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/producer-workflow-python-files-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '8c34d3673fa294df19c8ce5f7cf52003348d6ff3'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Fetch the complete and aggregate-free host and rollback snapshots
+        run: |
+          for rev in $(jq -r '.[]' <<< "$FILEMAP_STATES"); do
+            git fetch --no-tags --no-write-fetch-head origin "$rev"
+          done
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the public FILEMAP Make and registered CI unit on the paired archives
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: producer-workflow-python-files-fixed
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
