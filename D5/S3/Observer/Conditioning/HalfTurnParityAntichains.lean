@@ -30,49 +30,14 @@ def observed (p : Preparation) := noisyScore (trial p) p.radius
 /-- A third of the target contrast as step permits a simultaneous fit of three weight layers. -/
 def thirdFit (d r : ℝ) : Preparation := ⟨d,r,((-d : ℝ) : Phase),fun _ => ((d/3 : ℝ) : Phase)⟩
 
-private def digit (b : Bool) : ℤ := if b then 1 else 0
-private def offsetError {n} (t : Trial n) (x : Word n) : Phase :=
-  t.origin+(∑ i∈x,t.increments i) - digit (t.role x) • t.contrast
-
-private def retained {n} (t : Trial n) (ε : ℝ) : Finset (Word n) := by
-  classical
-  exact Finset.univ.filter fun x => ‖offsetError t x‖≤ε
-
-private def flip {n} (i : Fin n) (x : Word n) : Word n := if i∈x then x.erase i else insert i x
-
-private theorem twice {n} (i : Fin n) : Function.Involutive (flip i) := by
-  intro x
-  by_cases h : i∈x
-  · simp [flip,h,Finset.insert_erase h]
-  · simp [flip,h]
-
-private theorem edge {n} (t : Trial n) (ε : ℝ) (i : Fin n)
-    (many : Fintype.card (Word n)<2*noisyScore t ε) :
-    ∃ x, i∉x ∧ x∈retained t ε ∧ insert i x∈retained t ε := by
-  classical
-  by_contra! none
-  have dis : Disjoint (retained t ε) ((retained t ε).image (flip i)) := by
-    apply Finset.disjoint_left.mpr
-    intro y hy him
-    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp him
-    by_cases h : i∈x
-    · exact none _ (Finset.notMem_erase i x) (by simpa [flip,h] using hy)
-        (by simpa [Finset.insert_erase h] using hx)
-    · exact none _ h hx (by simpa [flip,h] using hy)
-  have bound := Finset.card_le_univ ((retained t ε)∪(retained t ε).image (flip i))
-  rw [Finset.card_union_of_disjoint dis,Finset.card_image_of_injective _ (twice i).injective] at bound
-  change Fintype.card (Word n)<2*(retained t ε).card at many
-  omega
-
-
 private theorem sign_steps (p : Preparation) (many : Fintype.card (Word 6) < 2 * observed p) :
     ∀ i, ∃ s : ℤ, (s=1 ∨ s= -1) ∧ ‖p.increments i - s • (p.x : Phase)‖ ≤ 2*p.radius := by
   intro i
   obtain ⟨x,hin,hx,hy⟩ := edge (trial p) p.radius i many
-  let s := digit (role (insert i x)) - digit (role x)
+  let s := value (role (insert i x)) - value (role x)
   have hs : s=1 ∨ s= -1 := by
     have h : x.card % 2 = 0 ∨ x.card % 2 = 1 := by omega
-    rcases h with h|h <;> simp [s,digit,role,Finset.card_insert_of_notMem hin,Nat.add_mod,h]
+    rcases h with h|h <;> simp [s,value,role,Finset.card_insert_of_notMem hin,Nat.add_mod,h]
   refine ⟨s,hs,?_⟩
   have eq : p.increments i - s • (p.x : Phase) =
       offsetError (trial p) (insert i x) - offsetError (trial p) x := by
@@ -150,23 +115,6 @@ private theorem split_size (f : Finset (Word 6))
   have right : odd.card ≤ 20 := by simpa [Nat.choose] using od.sperner
   have counts : even.card + odd.card = f.card := Finset.card_filter_add_card_filter_not _
   omega
-
-private def different (x y : Word 6) : Finset (Fin 6) :=
-  Finset.univ.filter fun i => decide (i ∈ x) ≠ decide (i ∈ y)
-
-private theorem error_span (err : Fin 6 → Phase) (ε : ℝ)
-    (bound : ∀ i, ‖err i‖ ≤ 2*ε) (x y : Word 6) :
-    ‖(∑ i ∈ x, err i) - (∑ i ∈ y, err i)‖ ≤ ((different x y).card : ℝ) * (2*ε) := by
-  let term := fun (A : Word 6) (i : Fin 6) => if i ∈ A then err i else 0
-  have expand (A : Word 6) : (∑ i, term A i) = ∑ i ∈ A, err i := by simp [term]
-  rw [← expand x, ← expand y, ← Finset.sum_sub_distrib]
-  calc
-    _ ≤ ∑ i, ‖term x i - term y i‖ := norm_sum_le _ _
-    _ ≤ ∑ i, (if i ∈ different x y then 2*ε else 0) := Finset.sum_le_sum fun i _ => by
-      by_cases hx : i ∈ x <;> by_cases hy : i ∈ y <;> simp [term, different, hx, hy, bound]
-    _ = _ := by simp
-
-
 
 private theorem change_count : ∀ s x y : Word 6, oriented s x ⊆ oriented s y →
     (different x y).card = (oriented s y).card - (oriented s x).card := by
@@ -255,7 +203,7 @@ private theorem antichain_bound (p : Preparation)
       abel
     have endNorm := (norm_sub_le (offsetError (trial p) b) (offsetError (trial p) a)).trans
       (add_le_add (Finset.mem_filter.mp hb).2 (Finset.mem_filter.mp ha).2)
-    have bitNorm := error_span err p.radius close b a
+    have bitNorm := sum_difference_bound err close b a
     rw [hc] at bitNorm
     have entire := (norm_sub_le _ _).trans (add_le_add endNorm bitNorm)
     rw [← ident] at entire

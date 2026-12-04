@@ -102,4 +102,78 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+
+namespace Edge
+
+abbrev signature := SingleDependentReadout.signature ℕ Trial (fun _ => ℝ → ℕ)
+def measured : Realization signature :=
+  realize signature (fun _ _ t => noisyScore t) (fun e => nomatch e)
+def erased : Realization signature :=
+  realize signature (fun _ _ _ _ => 2) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law observer := ∀ {n : ℕ} (t : Trial n) (ε : ℝ) (i : Fin n),
+    Fintype.card (Word n) < 2 * observer.readout () n t ε →
+      ∃ x, i ∉ x ∧ x ∈ retained t ε ∧ insert i x ∈ retained t ε
+
+private theorem depends : ObservationalDependence signature measured := by
+  intro _
+  obtain ⟨z,hz⟩ := phase_point
+  refine ⟨0,(point z 0).trial,(point z z).trial,?_⟩
+  intro eq
+  have value := congrFun eq 0
+  change observed (point z 0) = observed (point z z) at value
+  simp [point_score,hz] at value
+
+private theorem erased_fails : ¬arena.Law erased := by
+  intro law
+  let t : Trial 1 := ⟨fun _ => false, 0, 0, fun _ => 0⟩
+  have enough : Fintype.card (Word 1) < 2 * 2 := by simp [Word]
+  obtain ⟨x, _, hx, _⟩ := law t (-1) 0 enough
+  have bound := (Finset.mem_filter.mp hx).2
+  have pos := norm_nonneg (offsetError t x)
+  linarith
+
+def registrationEvidence : Registration arena (type_of% (@edge)) where
+  actual := measured
+  bridge := Iff.rfl
+  variation := ⟨@edge, erased, erased_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law measured erased erased_fails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@edge) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Observer.Conditioning.NoisyCubeIntegerAgreement.edge.audit
+  realizationName := `Reg.D5.S3.Observer.Conditioning.NoisyCubeIntegerAgreement.Edge.registrationEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨registrationEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ t => noisyScore t) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Conditioning.NoisyCubeIntegerAgreement
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body","body","body","body","domain","arg","arg","fn"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Edge
+
 end Reg.D5.S3.Observer.Conditioning.NoisyCubeIntegerAgreement

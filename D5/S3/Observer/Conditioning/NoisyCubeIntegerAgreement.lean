@@ -29,7 +29,7 @@ def separated (n : ℕ) (z : Phase) (ε : ℝ) : Prop :=
     2 * ((((n+1)/2 : ℕ) : ℝ) + 1) * ε < ‖k • z‖
 
 open scoped symmDiff in
-private theorem edge {n} (t : Trial n) (ε : ℝ) (i : Fin n)
+theorem edge {n} (t : Trial n) (ε : ℝ) (i : Fin n)
     (many : Fintype.card (Word n) < 2 * noisyScore t ε) :
     ∃ x, i ∉ x ∧ x ∈ retained t ε ∧ insert i x ∈ retained t ε := by
   classical
