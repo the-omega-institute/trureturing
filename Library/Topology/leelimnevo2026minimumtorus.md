@@ -830,3 +830,94 @@ arrangements. The support must lose at least three independent
 second-homology directions.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409318359)
+
+## Exclusion of a three-dimensional incidence-two attachment defect
+
+A three-dimensional kernel is impossible for the same incidence-two
+normal form. The remaining spherical case has three disjoint split
+edges and a six-cycle of degree-six edges. Capped antiprism links
+force shared triangles at the two remaining labels. The icosahedral
+link at one of those labels supplies a second common neighbor,
+forcing both outstanding period equalities. Identifying a split
+pair then preserves the detecting triple on thirteen labels.
+The support-to-ambient second homology kernel must have dimension
+at least four, for any arrangement of the unused tetrahedra.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409437830)
+
+## Seven even tetrahedra and all common-edge fans
+
+A seven-tetrahedron even chamber is impossible. Its dual theta graph
+would contain two pentagonal fans about the same edge. A cyclic dual
+on nine labels would be a heptagonal fan. On eight labels it gives a
+cone over a triangulated annulus with boundary lengths three and four.
+The rank bound leaves two annulus types, whose odd coface capacities
+are twenty and nineteen against twenty-eight required. The even chamber
+therefore has at least eight tetrahedra.
+
+The excluded fan family includes every rim length. At each completing
+label the two pole colors together give one matching on the rim.
+Internal rim labels can complete only edges whose two endpoints are at
+cyclic distance at least three from the label. This gives a uniform
+coface deficit. In particular a genuine spherical seam cannot have a
+unicyclic even dual.
+
+[Seven-tetrahedron proof, exact replay and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409784729)
+[Uniform fan proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409802861)
+
+## Exclusion of a four-dimensional incidence-two attachment defect
+
+For the same globally minimum fourteen-label detecting support with
+supported triangle incidence two, the kernel of the rational
+second-homology map from support to ambient has dimension at least
+five. The proof excludes dimension four for any arrangement of the
+unused ambient tetrahedra.
+
+At dimension four the normalization has spherical vertex links and
+no split vertices. The path-and-pair split pattern fails an exact
+local compatibility table on labeled sphere links. In the disjoint
+case, ring occurrence counts on the degree-six eight-cycle force
+each split pair to have cyclic distance three. The antiprism ring
+projections then force a tetrahedron whose vertices are absent from
+one of its edge links. The ring occurrence calculation distinguishes
+the two possible lifted edges before using a unique lifted neighbor.
+
+[Corrected proof, exact table and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7410339417)
+
+## Exclusion of eight even tetrahedra in rank one
+
+Under the same fourteen-label rank-one incidence-three hypotheses,
+the even chamber contains at least nine tetrahedra. At eight
+tetrahedra, the connected even dual is a cycle or one of three
+theta types. The girth and rank bounds give twenty cyclic profiles
+up to relabeling. Seven fail orientation, and the remaining
+thirteen have odd coface capacity at most twenty-eight against
+thirty-two required. The theta reductions either give a rank
+contradiction or bound the capacity by twenty-four against
+twenty-eight required.
+
+The independent replay checked the dual shapes, orientation, and
+all capacity calculations using actual supported caps and the
+complete-graph restriction-rank bounds.
+
+[Proof, exact scripts, and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7410607944)
+
+## Spherical links and the five-disjoint-edge exclusion at dimension five
+
+If the rational second-homology kernel has dimension five in the
+same incidence-two normal form, the normalization has no split
+vertices and every link is a sphere. The positive-genus exclusions
+use degree excess, incidence of the small spherical links, and the
+six-label restriction-rank bound on the support. The earlier
+spherical cases leave exactly five split edges.
+
+Those five split edges cannot be disjoint. Their ten endpoints
+would have capped hexagonal antiprism links, with a ten-cycle on
+the degree-six edges. The split pairs have odd cyclic distance at
+least three. In all four matching orbits, independent exact
+comparisons of projected triangles and tetrahedra leave no
+compatible profile. Split graphs with intersecting edges remain
+to be checked.
+
+[Spherical reduction and replay data](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411187842)
+[Five-disjoint-edge proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411188553)

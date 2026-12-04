@@ -15,7 +15,7 @@ namespace D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeAcquiredPrefi
 
 open FourthSegmentStoppedLaw (Letter ActivePhase FourthControl loopWord pWord)
 
-private theorem execute_append (c : AcquiredNativeState) (u v : List Operation) :
+theorem execute_append (c : AcquiredNativeState) (u v : List Operation) :
     execute c (u ++ v) = (execute c u).bind (fun d => execute d v) := by
   induction u generalizing c with
   | nil => rfl
