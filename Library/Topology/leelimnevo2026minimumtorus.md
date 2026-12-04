@@ -1681,3 +1681,27 @@ twenty-two-vertex existence question remains open. The request contains
 the signed-chain proof, replay code, and formalization target.
 
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7426229775)
+
+## Allowed links at degree eleven
+
+At a degree-eleven vertex of a twenty-two-label fourfold detector,
+the allowed clique link has nonzero rational third homology. Its
+detecting class cannot come from a vertex deletion, which would
+permit a flat replacement of the star on at most ten neighbors.
+The deletion sequence forces nonzero second homology in each
+vertex link of the allowed graph. Hence the complement graph
+has maximum degree four.
+
+Cut ranks and a mod-two homology screen reduce the 868,311
+complement graphs to 96. Exact rational calculations confirm
+the third homology and compute the deletion maps. Five graphs
+are excluded by direct signed support and coface bounds. For
+36 more graphs, the exact support enumeration forces more
+exterior cofaces than ten exterior labels can supply while
+also belonging to the required opposite-edge links. Independent
+implementations reproduce the census and the exclusions.
+
+At most 55 allowed links remain at degree eleven. The
+twenty-two-vertex existence question remains open.
+
+[Proof and portable exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7426666539)
