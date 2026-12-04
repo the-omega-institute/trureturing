@@ -1271,3 +1271,28 @@ This is a computer-assisted proof. The replay source and Lean
 formalization targets are recorded in the request.
 
 [Full proof, exact replay and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419516504)
+
+## A vertex bound for three independent triple products
+
+If the triple cup products of a four-dimensional subspace of
+rational first cohomology span at least three dimensions, then
+the simplicial complex has at least fifteen vertices.
+
+At fourteen labels, the detecting triples through a common line
+give restriction rank at least three on six labels and injectivity
+on seven labels. The signed support reduction preserves a
+nonsingular matrix of three cycle evaluations. The stronger
+six-label rank excludes a square or a triangle with a tail in
+an edge link. The trace bound excludes incidence four and above.
+The incidence-three certificate then applies. At incidence two,
+vertex-link connectivity forces the detecting support to have
+a one-dimensional top cycle space, contradicting the three
+independent evaluations.
+
+For a fourfold cup product on twenty-one labels, the relative
+cup pairing and this bound force rank at least two on every
+seven-label restriction of the four detecting classes. In
+particular one can collapse any five-simplices along free
+four-faces to obtain a four-dimensional model.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420148011)
