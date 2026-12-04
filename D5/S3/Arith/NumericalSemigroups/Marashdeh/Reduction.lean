@@ -343,7 +343,11 @@ def Conjecture49 : Prop := P.type ≤ P.edim - 1 + P.sigma
 theorem conjecture49_iff_runLength :
     P.Conjecture49 ↔ P.runLength ≤ P.edim - 1 + P.dPrime.card := by
   have ht := P.pf_partition
-  have hs := P.sigma_partition
+  have hs : P.sigma = P.dPrime.card + P.pfBeforeLast.card := by
+    have h := P.sigma_eq
+    change P.sigma = P.pf.card - P.runLength + P.dPrime.card at h
+    rw [ht, Nat.add_sub_cancel] at h
+    exact h.trans (Nat.add_comm _ _)
   unfold Conjecture49 type
   omega
 

@@ -307,3 +307,5 @@ Throughout, P contains the multiplicity and Frobenius data of S. Embedding carri
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/Marashdeh/Reduction.mem_primitives`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/Marashdeh/Reduction.mem_terminalLifts`
 - Truth anchor: `D5/S3/Arith/NumericalSemigroups/Marashdeh/Reduction.terminalLift_isAperyMax`
+- Dependency: [D5/S3/Arith/NumericalSemigroups/ArslanInceNiceGluing](../ArslanInceNiceGluing.md)
+- Dependency: [D5/S3/Arith/NumericalSemigroups/GarciaSanchezONeillEvenMultiplicityDescent](../GarciaSanchezONeillEvenMultiplicityDescent.md)

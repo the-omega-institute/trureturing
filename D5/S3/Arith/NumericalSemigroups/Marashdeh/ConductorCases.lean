@@ -145,9 +145,7 @@ theorem conjecture49_of_conductor_le_two_mul (hc : P.conductor ≤ 2 * P.m) :
   exact P.conjecture49_of_decomposableCharge charge
 
 private theorem mul_m_mem (k : ℕ) : P.m * k ∈ S := by
-  induction k with
-  | zero => simpa only [Nat.mul_zero] using S.zero_mem
-  | succ k hk => simpa only [Nat.mul_succ] using S.add_mem hk P.m_mem
+  simpa [nsmul_eq_mul, Nat.mul_comm] using S.nsmul_mem P.m_mem k
 
 private theorem exists_apery_mod {r : ℕ} (hr : r < P.m) :
     ∃ n ∈ apery S P.m, n % P.m = r := by
