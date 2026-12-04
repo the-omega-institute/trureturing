@@ -22,7 +22,7 @@ private theorem depends : ObservationalDependence phaseSignature measured := by
   refine ⟨(),(0:ℝ),(1/56:ℝ),?_⟩
   change region 0 ≠ region (1/56)
   intro eq
-  have hits := ((parity_phase_diagram (1/56) (by norm_num) le_rfl).1 (1/32)).mpr
+  have hits := ((parity_phase_diagram (1/56) (by norm_num) (by norm_num)).1 (1/32)).mpr
     (by norm_num [Set.mem_Icc,bands])
   rw [← eq] at hits
   have absent := ((parity_phase_diagram 0 le_rfl (by norm_num)).1 (1/32)).mp hits
@@ -30,7 +30,7 @@ private theorem depends : ObservationalDependence phaseSignature measured := by
 
 abbrev phaseArena : Arena where
   signature := phaseSignature
-  Law observer := ∀ r : ℝ, 0≤r → r≤1/56 → diagramLaw (observer.readout () () r) r
+  Law observer := ∀ r : ℝ, 0≤r → r<1/26 → diagramLaw (observer.readout () () r) r
 
 private theorem erased_fails : ¬phaseArena.Law erased := by
   intro h

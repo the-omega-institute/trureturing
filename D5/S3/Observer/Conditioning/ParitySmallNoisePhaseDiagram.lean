@@ -92,7 +92,7 @@ private theorem reflected (x r : ℝ) : succeeds (-x) r ↔ succeeds x r := by
   · rintro ⟨a,e,hit⟩
     exact ⟨-a,fun i => -e i,(reflected_score x r a e).symm ▸ hit⟩
 
-private theorem folded (x r : ℝ) (lo : 0≤x) (hi : x≤1/4) (rr : 0≤r) (small : r≤1/56) :
+private theorem folded (x r : ℝ) (lo : 0≤x) (hi : x≤1/4) (rr : 0≤r) (small : r<1/26) :
     succeeds x r ↔ x≤3*r ∨ 1/4-x≤2*r := by
   constructor
   · rintro ⟨a,e,hit⟩
@@ -100,26 +100,43 @@ private theorem folded (x r : ℝ) (lo : 0≤x) (hi : x≤1/4) (rr : 0≤r) (sma
     · have law := (HalfTurnParityAntichains.half_turn_noise_threshold ⟨x,r,a,e⟩).1 lo short
       have low : x/3≤r := law.1 hit
       exact Or.inl (by linarith)
-    · by_cases middle : x≤1/5
-      · have cap := (HalfTurnParityAntichains.half_turn_noise_threshold ⟨x,r,a,e⟩).2.1
-          (le_of_not_ge short) (by change r < (1-4*x)/10; linarith)
+    · by_cases early : x≤1/6
+      · have below : r < max ((1-4*x)/10) (min (2*x) (1-4*x)/8) := by
+          rw [min_eq_left (by linarith)]
+          by_cases left : x≤2/13
+          · exact lt_max_of_lt_left (by linarith)
+          · exact lt_max_of_lt_right (by linarith)
+        have cap := ((HalfTurnParityAntichains.half_turn_noise_threshold ⟨x,r,a,e⟩).2.2.2.2.1
+          (le_of_not_ge short) (by change x≤1/5; linarith)).1 below
         change score x r a e ≤ 35 at cap
         omega
-      · have law := (QuarterTurnParityNoise.parity_noise_threshold ⟨x,r,a,e⟩ (le_of_not_ge middle)
-          (by change x≤2/7; linarith) rr).1 hit
-        change |4*x-1|/8≤r at law
-        rw [abs_of_nonpos (by linarith)] at law
-        exact Or.inr (by linarith)
+      · by_cases middle : x≤1/5
+        · have lower := ((HalfTurnParityAntichains.half_turn_noise_threshold ⟨x,r,a,e⟩).2.2.2.2.2.1
+            (le_of_not_ge early) middle).1 hit
+          change (1-4*x)/8≤r at lower
+          exact Or.inr (by linarith)
+        · have lower := (QuarterTurnParityNoise.parity_noise_threshold ⟨x,r,a,e⟩
+            (le_of_not_ge middle) (by change x≤2/7; linarith) rr).1 hit
+          change |4*x-1|/8≤r at lower
+          rw [abs_of_nonpos (by linarith)] at lower
+          exact Or.inr (by linarith)
   · rintro (near|near)
     · have short : x≤3/22 := by linarith
       let p := HalfTurnParityAntichains.thirdFit x r
       have law := (HalfTurnParityAntichains.half_turn_noise_threshold p).1 lo short
       exact ⟨p.origin,p.increments,law.2 (by change x/3≤r; linarith)⟩
     · let p := QuarterTurnParityNoise.quarterFit x r
-      have law := (QuarterTurnParityNoise.parity_noise_threshold p
-        (by change 1/5≤x; linarith) (by change x≤2/7; linarith) rr).2
-      have enough : |4*x-1|/8≤r := by rw [abs_of_nonpos (by linarith)]; linarith
-      exact ⟨p.origin,p.increments,law enough⟩
+      refine ⟨p.origin,p.increments,?_⟩
+      by_cases middle : x≤1/5
+      · have law := ((HalfTurnParityAntichains.half_turn_noise_threshold p).2.2.2.2.2.1
+          (by change 1/6≤x; linarith) middle).2
+        exact law (by change (1-4*x)/8≤r; linarith)
+      · have law := (QuarterTurnParityNoise.parity_noise_threshold p (le_of_not_ge middle)
+          (by change x≤2/7; linarith) rr).2
+        apply law
+        change |4*x-1|/8≤r
+        rw [abs_of_nonpos (by linarith)]
+        linarith
 
 
 /-- The two half-turn and two odd-quarter neighbourhoods in the unit interval. -/
@@ -127,7 +144,7 @@ def bands (r x : ℝ) : Prop :=
   x≤3*r ∨ 1/4-2*r≤x ∧ x≤1/4+2*r ∨ 1/2-3*r≤x ∧ x≤1/2+3*r ∨
     3/4-2*r≤x ∧ x≤3/4+2*r ∨ 1-3*r≤x
 
-private theorem classification (x r : ℝ) (xlo : 0≤x) (xhi : x≤1) (rr : 0≤r) (small : r≤1/56) :
+private theorem classification (x r : ℝ) (xlo : 0≤x) (xhi : x≤1) (rr : 0≤r) (small : r<1/26) :
     succeeds x r ↔ bands r x := by
   unfold bands
   by_cases first : x≤1/4
@@ -163,7 +180,7 @@ private def cell (r : ℝ) (i : Fin 5) := Icc (left r i) (right r i)
 /-- Successful contrasts with their canonical representatives in one full turn. -/
 def region (r : ℝ) := {x : ℝ | x∈Icc 0 1 ∧ succeeds x r}
 
-private theorem cells (r : ℝ) (rr : 0≤r) (small : r≤1/56) : region r = ⋃ i : Fin 5, cell r i := by
+private theorem cells (r : ℝ) (rr : 0≤r) (small : r<1/26) : region r = ⋃ i : Fin 5, cell r i := by
   ext x
   change (x∈Icc 0 1 ∧ succeeds x r) ↔ _
   simp only [mem_iUnion]
@@ -188,7 +205,7 @@ private theorem cells (r : ℝ) (rr : 0≤r) (small : r≤1/56) : region r = ⋃
     · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨a,b⟩)))
     · exact Or.inr (Or.inr (Or.inr (Or.inr a)))
 
-private theorem length (r : ℝ) (rr : 0≤r) (small : r≤1/56) :
+private theorem length (r : ℝ) (rr : 0≤r) (small : r<1/26) :
     volume (region r) = ENNReal.ofReal (20*r) := by
   rw [cells r rr small]
   have dis : Pairwise (Disjoint on cell r) := by
@@ -213,7 +230,7 @@ def diagramLaw (s : Set ℝ) (r : ℝ) : Prop :=
 
 /-- In one turn the small-noise event is exactly the four closed neighbourhoods, of total
 Lebesgue length 20r, including the zero-noise endpoint. -/
-theorem parity_phase_diagram (r : ℝ) (rr : 0≤r) (small : r≤1/56) : diagramLaw (region r) r := by
+theorem parity_phase_diagram (r : ℝ) (rr : 0≤r) (small : r<1/26) : diagramLaw (region r) r := by
   refine ⟨fun x => ?_,length r rr small⟩
   change (x∈Icc (0:ℝ) 1 ∧ succeeds x r) ↔ _
   constructor <;> rintro ⟨hx,yes⟩

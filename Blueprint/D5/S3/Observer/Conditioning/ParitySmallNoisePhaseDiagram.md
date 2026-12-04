@@ -16,9 +16,9 @@ $$\forall r, H(r) \implies (S(r) = B(r)) \land L(S(r)) = 20r$$
 
 *Commentary.*
 
-H(r) means 0≤r≤1/56 and L denotes Lebesgue length in one turn. Negating every phase negates each residual, preserving its norm. Add one half to every increment and to the target contrast. A word of weight w changes its residual by half of w minus its parity digit. That difference is an even integer, so the circle residual is unchanged. The inverse shift and reflection preserve the existence of an attaining trial. These symmetries fold the full circle into [0,1/4].
+H(r) means 0≤r<1/26 and L denotes Lebesgue length in one turn. Negating every phase negates each residual, preserving its norm. Add one half to every increment and to the target contrast. A word of weight w changes its lifted residual by (w − (w mod 2))/2 turns. This is an integer, and at w=2 it equals one full turn. The residual on the circle is unchanged. The inverse shift and reflection preserve the existence of an attaining trial. These symmetries fold the full circle into [0,1/4].
 
-On the folded arc up to 3/22 the third-step law says that a 36-word fit is possible exactly when x≤3r. In the next arc through one fifth the oriented parity bound excludes 36 at these radii. From one fifth to one quarter the quarter-step law gives the exact condition 1/4−x≤2r. Conversely each of these neighbourhoods lies in the appropriate range of the corresponding attaining construction.
+On the folded arc up to 3/22 the third-step law says that a 36-word fit is possible exactly when x≤3r. On [3/22,1/6] a 36-word fit requires r≥max((1−4x)/10,x/4). The two terms cross at x=2/13, where their maximum reaches its minimum of 1/26. On [1/6,1/5] and [1/5,1/4], the quarter-step bounds and witnesses give the same closed condition 1/4−x≤2r. Conversely each of these neighbourhoods lies in the appropriate range of the corresponding attaining construction.
 
 Unfolding gives five closed intervals in [0,1], with the wrapping interval at zero split into two pieces. Their respective lengths are 3r, 4r, 6r, 4r and 3r. The pieces are pairwise disjoint for every allowed radius, and at radius zero they are five points representing four circular phases. Lebesgue additivity gives 20r.
 
