@@ -4,7 +4,7 @@
 
 How many fixed scalar quadratic contrasts can detect an imperfect three-point design?
 
-Three distinct unknown points on the circle have positive weights of total mass one. Each point determines the spatial unit direction (k,Re z,Im z)/√(1+k²). A scalar channel measures the mean value of one real symmetric quadratic on these directions at two common phases and subtracts the first reading from the second. Let g be their relative unit phase. A regular design has three equal weights and all three pairwise dot products −1/2.
+Three distinct unknown points on the circle have positive weights of total mass one. Each point determines the spatial unit direction (k,Re z,Im z)/√(1+k²). A scalar channel measures the mean value of one real symmetric quadratic on these directions at two common phases and subtracts the first reading from the second. Let g be their relative unit phase. A regular design has three equal weights and all three pairwise dot products of the planar unit-circle nodes equal to −1/2.
 
 **Theorem 1.1 (The exact channel count for detecting the regular design).**
 

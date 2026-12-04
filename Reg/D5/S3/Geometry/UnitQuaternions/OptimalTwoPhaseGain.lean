@@ -89,6 +89,70 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+abbrev signedArena : Arena where
+  signature := comparisonSignature
+  Law observer := ∀ (k : ℝ) (g : Node), signedGainLaw k g (observer.readout () ())
+
+private noncomputable def clipped : Realization comparisonSignature := by
+  classical
+  exact realize comparisonSignature (fun _ _ p => if ∀ i,0≤p.weights i then reading p else 0)
+    (fun e => nomatch e)
+
+private theorem clipped_fails : ¬signedArena.Law clipped := by
+  classical
+  intro law
+  let w : Fin 3 → ℝ := ![-2,0,3]
+  let z : Fin 3 → Node := fun _ => east
+  have lower := ((law 1 north).1 (1/4)).mpr (by norm_num [gain,north])
+  have obs := lower w z (by norm_num [w,Fin.sum_univ_three])
+  have bad : ¬∀ i,0≤w i := fun h => by
+    have h0 := h 0
+    norm_num [w] at h0
+  change (1/4)*defect w z ≤ (if ∀ i,0≤w i then reading ⟨w,z,1,north⟩ else 0) at obs
+  simp [bad] at obs
+  norm_num [defect,moment,Fin.sum_univ_three,hx,hy,w,z,east] at obs
+
+def signedEvidence : Registration signedArena (type_of% (@signed_optimal_two_phase_gain)) where
+  actual := measured
+  bridge := Iff.rfl
+  variation := ⟨@signed_optimal_two_phase_gain, clipped, clipped_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity signedArena.Law measured clipped clipped_fails
+  dependence := depends
+
+def signedAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@signed_optimal_two_phase_gain) (Realization comparisonSignature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.OptimalTwoPhaseGain.signed_optimal_two_phase_gain.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.OptimalTwoPhaseGain.signedEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨signedArena⟩
+  objectArena := .source ⟨signedArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source signedArena ⟨signedEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize comparisonSignature (fun _ _ p => reading p) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  -- The source-bound producer derives escape_from from the source selection for the squared Frobenius distance between the two observed mean projectors.
+  -- CompiledSourceContract.validate requires an empty fromObject and an open continuation.
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.OptimalTwoPhaseGain
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body","body","arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 namespace Coordinates
 abbrev Parameter := Σ _ : (Fin 3 → ℝ), Σ _ : (Fin 3 → Node), ℝ
 abbrev signature := SingleDependentReadout.signature Parameter (fun _ => Node)

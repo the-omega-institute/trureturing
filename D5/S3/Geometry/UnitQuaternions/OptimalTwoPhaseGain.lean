@@ -364,17 +364,13 @@ def reading (o : Observation) :=
   distanceSq (matrixAt o.weights o.nodes o.curvature o.phase)
     (matrixAt o.weights o.nodes o.curvature refPhase)
 
-/-- The same sharp bound applies to signed mass-one triples and distinct positive designs.
-At the maximizing settings the readout is exact for signed mass-one triples. -/
+/-- The sharp bound quantifies over distinct positive designs. The exact optimal
+readout also applies to nonnegative weights and to repeated nodes. -/
 def optimalLaw (k : ℝ) (g : Node) (read : Observation → ℝ) : Prop :=
   (∀ b : ℝ, (∀ (w : Fin 3 → ℝ) (z : Fin 3 → Node), (∀ i,0<w i) →
       (∑ i,w i)=1 → Function.Injective z → b*defect w z ≤ read ⟨w,z,k,g⟩) ↔
     b≤gain (k^2) g.x) ∧
-  ((gain (k^2) g.x ≤ 1/3 ∧ (gain (k^2) g.x=1/3 ↔ k^2=1/2 ∧ g.x= -1/2)) ∧
-    (∀ b : ℝ, (∀ (w : Fin 3 → ℝ) (z : Fin 3 → Node), (∑ i,w i)=1 →
-      b*defect w z≤read ⟨w,z,k,g⟩) ↔ b≤gain (k^2) g.x) ∧
-    (k^2=1/2 → g.x= -1/2 → ∀ (w : Fin 3 → ℝ) (z : Fin 3 → Node),
-      (∑ i,w i)=1 → 3*read ⟨w,z,k,g⟩=defect w z)) ∧
+  (gain (k^2) g.x ≤ 1/3 ∧ (gain (k^2) g.x=1/3 ↔ k^2=1/2 ∧ g.x= -1/2)) ∧
   (k^2=1/2 → g.x= -1/2 → ∀ (w : Fin 3 → ℝ) (z : Fin 3 → Node), (∀ i,0≤w i) →
     (∑ i,w i)=1 → 3*read ⟨w,z,k,g⟩=defect w z ∧
       (read ⟨w,z,k,g⟩=0 ↔ (∀ i,w i=1/3) ∧ (∀ i j,i≠j → similarity (z i) (z j)= -1/2)))
@@ -384,20 +380,26 @@ defect. Positive three-node designs attain both competing mode bounds. -/
 theorem optimal_two_phase_gain (k : ℝ) (g : Node) : optimalLaw k g reading := by
   have gc : -1 ≤ g.x := by
     nlinarith only [g.unit,sq_nonneg g.y,sq_nonneg (g.x+1)]
-  have arbitrary (b : ℝ) :
-      (∀ (w : Fin 3 → ℝ) (z : Fin 3 → Node), (∑ i,w i)=1 →
-        b*defect w z≤reading ⟨w,z,k,g⟩) ↔ b≤gain (k^2) g.x := by
-    constructor
-    · intro h
-      exact (uniform_gain k g b).mp (fun w z _ hm _ => h w z hm)
-    · intro hb w z hm
-      exact signed_bound k g b hb w z hm
-  refine ⟨uniform_gain k g,⟨gain_bounds _ _ (sq_nonneg k) gc,arbitrary,
-    fun hk hc w z hm => optimal_readout w z hm k g hk hc⟩,?_⟩
+  refine ⟨uniform_gain k g,gain_bounds _ _ (sq_nonneg k) gc,?_⟩
   intro hk hc w z hw hm
   have h : 3*reading ⟨w,z,k,g⟩=defect w z := optimal_readout w z hm k g hk hc
   refine ⟨h,?_⟩
   rw [←zero_defect_iff w z hw hm]
   constructor <;> intro t <;> linarith only [h,t]
+
+/-- The uniform gain and the optimal isometry quantified over all real mass-one triples. -/
+def signedGainLaw (k : ℝ) (g : Node) (read : Observation → ℝ) : Prop :=
+  (∀ b : ℝ, (∀ (w : Fin 3 → ℝ) (z : Fin 3 → Node), (∑ i,w i)=1 →
+    b*defect w z≤read ⟨w,z,k,g⟩) ↔ b≤gain (k^2) g.x) ∧
+  (k^2=1/2 → g.x= -1/2 → ∀ (w : Fin 3 → ℝ) (z : Fin 3 → Node),
+    (∑ i,w i)=1 → 3*read ⟨w,z,k,g⟩=defect w z)
+
+/-- The squared matrix distance has the sharp gain and optimal isometry on signed triples. -/
+theorem signed_optimal_two_phase_gain (k : ℝ) (g : Node) : signedGainLaw k g reading := by
+  refine ⟨fun b => ⟨?_,?_⟩,fun hk hc w z hm => optimal_readout w z hm k g hk hc⟩
+  · intro h
+    exact ((optimal_two_phase_gain k g).1 b).mp (fun w z _ hm _ => h w z hm)
+  · intro hb w z hm
+    exact signed_bound k g b hb w z hm
 
 end D5.S3.Geometry.UnitQuaternions.OptimalTwoPhaseGain
