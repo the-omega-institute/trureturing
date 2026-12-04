@@ -1656,3 +1656,28 @@ classes injectively. Otherwise its fourteen-label complement would
 carry a triple detector with a vertex of degree at most ten.
 
 [Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425690353)
+
+## Minimum degree eleven at the twenty-two-vertex fourfold endpoint
+
+Every pure support of a rational fourfold detecting cycle on twenty-two
+vertices has minimum degree at least eleven. The degree-ten classification
+leaves a join of two pentagons and two suspensions. In a witness minimizing
+the number of supported four-simplices, each nonflat rim edge has at least
+seven link vertices. A smaller link can be filled in a flat gauge. Signed
+edge-join replacement then strictly reduces the support and preserves
+the marked vertex's star.
+
+The pentagon join needs twenty-five exterior cofaces. In the two tight
+incidence cases, five exterior vertices must cover complete parallel rows
+or columns of pentagon-edge pairs. One diagonal then has at most six link
+vertices. In the suspension with twenty-four exposed tetrahedra, seven
+marked edge links require forty-nine incidences and can receive at most
+forty-eight. The last suspension has fifty-six admissible signed rim
+patterns. Each has a nonnegative integer weighting for which total demand
+strictly exceeds the capacity of eleven exterior vertices.
+
+Independent exact replays verified the finite calculations. The
+twenty-two-vertex existence question remains open. The request contains
+the signed-chain proof, replay code, and formalization target.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7426229775)
