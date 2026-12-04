@@ -715,3 +715,22 @@ has three possible profiles. A single actual tetrahedral attachment can
 have an incoherent lifted boundary in one of them.
 
 [Proof, first attachment defect and independent verification](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7408235135)
+
+## The minimum even-dual degree and small rank-one seams
+
+In the two-odd/one-even chamber form, no even tetrahedron has three or
+four branching faces. Its signed edge links force at least 33 incidences
+of outside labels across its six edges. The six-label rank bound allows
+at most 33, and equality gives a parity contradiction at the vertex
+opposite the sole internal face. Every stacked spherical seam is
+excluded by comparing the original even chamber to its stacked ball.
+
+An octahedral seam is excluded even when its antipodal edges are all
+present with no incident triangles on the seam labels. In this case the
+eight outside labels must each complete three branching faces. Their
+three-edge paths in the signed links require another supported edge,
+which conflicts with the rank bounds or with the isolated seam label of
+the second outside vertex. Thus a spherical seam has at least seven
+labels in this rank-one case.
+
+[Proofs and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7408610211)
