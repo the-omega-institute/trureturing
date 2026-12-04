@@ -19,6 +19,7 @@
         {"pattern": "Meta/ReportProducers/lean-compiled-sources.json", "optional": false},
         {"pattern": "Meta/ReportProducers/engine-compiled-sources.json", "optional": false},
         {"pattern": "Meta/ReportProducers/truth-compiled-sources.json", "optional": false},
+        {"pattern": "Meta/ReportProducers/engine-build-inputs.json", "optional": false},
         {"pattern": ".config/mise/conf.d/lean-inspector.toml", "optional": false},
         {"pattern": ".config/mise/conf.d/lean-scoped-targets.toml", "optional": false},
         {"pattern": "lean-report-inputs.json", "optional": false},
