@@ -364,9 +364,6 @@ theorem lobachevsky_periodic_two_pi : Function.Periodic lobachevsky (2*π) := by
 private noncomputable def angleLobachevsky : Real.Angle → ℝ :=
   lobachevsky_periodic_two_pi.lift
 
-@[simp] private theorem angleLobachevsky_coe (a : ℝ) :
-    angleLobachevsky (a : Real.Angle) = lobachevsky a := rfl
-
 private theorem continuous_angleLobachevsky : Continuous angleLobachevsky :=
   continuous_coinduced_dom.mpr continuous_lobachevsky
 
@@ -416,7 +413,8 @@ private theorem continuousAt_blochWigner_nonzero_one {z : ℂ} (hz : z ≠ 0) (h
       (continuous_angleLobachevsky.continuousAt.comp (hq.sub hp))).sub
       (continuous_angleLobachevsky.continuousAt.comp hq)
   unfold blochWigner
-  simpa only [← Real.Angle.coe_sub, angleLobachevsky_coe] using h
+  simp only [← Real.Angle.coe_sub] at h
+  exact h
 
 private theorem continuousAt_blochWigner_zero : ContinuousAt blochWigner 0 := by
   apply Metric.continuousAt_iff.mpr
