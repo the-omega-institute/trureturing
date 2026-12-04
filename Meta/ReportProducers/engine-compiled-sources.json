@@ -1,0 +1,14 @@
+{
+  "schema": "engine-compiled-sources-v1",
+  "sources_sha256": "a868615d5abe1c2fe4d97dfd3fee98823b3fc387388bd17e2eee830d92e2b689",
+  "symbols_sha256": {
+    "linux-arm64": "01164567b9bb56bd61e88d467a10df8ab30ca987783295f15f0d63a5862ee2d7",
+    "linux-x64": "e67ed86fec9d969c691e263ff56bfd18d415556c9a484b38e27b5e94fc510626",
+    "macos-arm64": "58b7cbc4494eadda172bcc20d7b94640434537d9aecafa29f6c384d1c2e76f23"
+  },
+  "assembly_sha256": {
+    "linux-arm64": "706ca035a28c74625cae27f7e218bc057165e80db1dc333f0d3a3ab13e0aa461",
+    "linux-x64": "f75fec4add7259667ac882c561228275157c494187b1af644f233ac3414fee16",
+    "macos-arm64": "45628b555031ada00db0b39d7ac71255dc1b3e92b1bcc1837b2658114bde43ee"
+  }
+}
