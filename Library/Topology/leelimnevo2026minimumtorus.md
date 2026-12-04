@@ -1023,3 +1023,19 @@ rank bounds allow. Independent checks cover every profile. Higher
 attachment dimensions and the incidence-three branch remain open.
 
 [Proofs and independent replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7413993565)
+
+## Exclusion of an eight-dimensional incidence-two attachment defect
+
+A globally minimum fourteen-label signed detecting support with triangle
+incidence two has rational second-homology attachment kernel of
+dimension at least nine. At dimension eight the projected rank
+condition excludes split normalized vertices and forces at least four
+split edges at a spherical split endpoint. These restrictions, torus
+degree excess, and ordinary-link traces exclude all profiles through
+seven singular labels. At eight tori the six-label boundary-rank
+bounds leave eight singular graph types. The ordinary icosahedral
+links exclude them, using the supported ordinary graph when the trace
+cap is saturated. Independent replays cover the finite calculations.
+Higher kernel dimensions and the incidence-three branch remain open.
+
+[Proofs and independent replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7414394132)
