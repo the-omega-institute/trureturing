@@ -208,8 +208,6 @@ Attempt the escape audit for each new public D5 theorem/lemma as described above
 
 ```sh
 make lean LEAN_TARGETS="D5.<dotted.module> Reg.D5.<mirrored.dotted.module>"
-# equivalent cache wrapper:
-/bin/bash tools/scripts/worktree/lean-cache-run.sh --build D5.<dotted.module> Reg.D5.<mirrored.dotted.module>
 ```
 
 When no valid Reg source can be delivered, omit that Reg target and use the linked-issue exception; do not invent a mirror or placeholder target. Retain successful audit sources, compiled proofs and current binding evidence. Remove this attempt's failed audit source additions and imports if they would break the normal build; do not remove pre-existing or successful sources to hide failures. Compile every retained Reg source, including support/enrollment sources, with its existing kernel, `sorry` and axiom checks. A successful D5 build establishes no registration completion.
@@ -390,7 +388,15 @@ Before Step 7, the producing seat must answer every item with concrete evidence.
 
 - Rendered-statement fidelity: read the emitted Blueprint `.md` for this document and compare its displayed statement against the Lean declaration symbol by symbol; use a neighbouring landed mirror as a shape check.
   The formula DSL and writer own tokens that can be valid LaTeX and structurally accepted yet mean something different from the theorem, so `emit` exiting 0 is not evidence that the rendering is faithful.
-  A mismatch blocks deposit; resolve it against `tools/StrataLint.Scribe/Ast/FormulaDsl.cs` and `tools/StrataLint.Scribe/Writers/LatexWriter.cs`, or end the task `open`.
+  A mismatch blocks deposit. Inspect `Ast/FormulaDsl.cs` and `Writers/LatexWriter.cs` in the Scribe source used by this checkout's `make emit`. To locate that source from the repository root, run
+
+  ```sh
+  mise -C Meta/scribe-emit install http:trureturing-scribe &&
+    scribe_package=$(mise -C Meta/scribe-emit where http:trureturing-scribe) &&
+    printf '%s\n' "$scribe_package/tools/StrataLint.Scribe"
+  ```
+
+  Resolve the mismatch against those sources, or end the task `open`.
 
 Finally, run the grader-trap checklist against your own work before sign-off — witness-vs-universal, instance-vs-general, conditional-vs-unconditional, pointwise-vs-operator, proof-internal-vs-addressable-statement, multi-clause residue names, mechanism-vs-outcome — and record for each either "not applicable" or how your statement clears it. Reviewers will run exactly this list; a mismatch you find yourself is a free fix, one they find is a blocked lane.
 
@@ -416,7 +422,7 @@ Every entry below names a failure class that actually occurred in landed rounds 
 - **FromLean is only legal for projector-registered shapes (five-statement landed rejection).** A lane once used `StatementSource.FromLean()` for all five of its Describes; the kernel projector returned Unprojectable for every one (`Finset`, a repo predicate, `LT.lt`, `DirichletCharacter`, `Nat.Prime` are all outside the registered shapes), the emitter exited 1, and no Blueprint mirror existed for the fidelity gate. `FromAuthor` with a typed Disp formula is the DEFAULT; before even considering FromLean, verify the statement's every constituent is projector-registered — when in doubt, FromAuthor. Then run the emit and READ the produced `.md`: a missing mirror blocks deposit by itself.
 
 - **Header law (three landed violations; corrected 2026-09-06 for the `utility:` line).** The header sits at byte zero and `digest:` is a SINGLE line ending ` -/` — it is the LAST header line, not necessarily line 6. The owner is `RepositoryRules.HeaderPattern`, whose exact shape is `GID` / `generality: [GIE]` / `mirror-B` / `mirror-E` / `anchors: [...]` / **optional `utility:`** / `digest: … -/`. So the header is SIX lines without `utility:` and SEVEN with it, and `utility:` sits between `anchors:` and `digest:` — that position is fixed by the pattern, not a convention. A wrapped digest is a violation; ` -/` alone on its own line is the same violation. Copy the shape from a CURRENT tracked neighbour (an older neighbour may predate `utility:`), then verify your file's last header line ends with ` -/`.
-- **A `FromLiterature` Describe drags in a Library note, and that note has a machine-checked shape (`incomplete-library-locator`, RED; landed 2026-09-06).** Whenever a Describe carries `AssessedProvenance.FromLiterature(<bibkey>)` (or an acknowledgement reference), the note at `Library/<Area>/<bibkey>.md` is pulled into the check. Owner: `DescribeContentGovernance.ValidateReferencedNoteLocators` in `tools/StrataLint.Scribe/Verification/DescribeContentGovernance.cs`. It is a **RED inside `DESCRIBE_STATUS`**, so it fails the `Canonical Lean report production` required check — **not** the engineering one, which is where you would look first if you only read the check name.
+- **A `FromLiterature` Describe drags in a Library note, and that note has a machine-checked shape (`incomplete-library-locator`, RED; landed 2026-09-06).** Whenever a Describe carries `AssessedProvenance.FromLiterature(<bibkey>)` (or an acknowledgement reference), the note at `Library/<Area>/<bibkey>.md` is pulled into the check. Owner: `DescribeContentGovernance.ValidateReferencedNoteLocators` in `Verification/DescribeContentGovernance.cs` under the Scribe source directory from the rendered-statement fidelity check. It is a **RED inside `DESCRIBE_STATUS`**, so it fails the `Canonical Lean report production` required check — **not** the engineering one, which is where you would look first if you only read the check name.
   **The three conditions, verbatim from the source:** the note text must contain `\n## Verified locator\n` (or `\n## Locator\n`); the section body, taken up to the next `\n## `, must be **non-blank**; and that body must contain every declared locator: the frontmatter `doi:` value (case-insensitive) when it is not `null`, and the `url:` value (byte-exact) when present. Putting a locator only in the frontmatter **is not enough** — the frontmatter is what the checker compares *against*, not what satisfies it.
   **Frontmatter is a closed alphabet** (`LibraryNoteCatalog.RequiredKeys`): exactly `bibkey`, `authors`, `year`, `title`, `doi`, `claim`, `strata_touched`, `license`, `triage`, plus the optional `url`. Write `doi: null` when the source has no DOI; give a DOI, a stable HTTPS `url`, or both. Required lines: `bibkey`, `title`, `authors`, `claim`, `license`, `triage`, and `year` as an integer in 1000–9999. Copy a current tracked neighbour in the same `Library/<Area>/` and change the values.
   Minimal passing tail (this exact shape landed):
@@ -599,7 +605,13 @@ local proof supplies the cited conclusion, name that declaration and its premise
 
 ## What this skill does not own
 
-- Path policy is owned by `tools/StrataLint.Engine/Coordinates/RepositoryPathPolicy.cs` and its registered policy data.
+- Path registrations live in `Meta/FILEMAP.toml` and domain registrations in `Meta/domains.yaml`. To read the Engine code that interprets them, locate the source package pinned for Scribe and open `Coordinates/RepositoryPathPolicy.cs` and its partial class files.
+
+  ```sh
+  mise -C Meta/scribe-emit install http:trureturing-scribe &&
+    engine_package=$(mise -C Meta/scribe-emit where http:trureturing-scribe) &&
+    ls "$engine_package"/tools/StrataLint.Engine/Coordinates/RepositoryPathPolicy*.cs
+  ```
 - The admission archive derives its directory limit from `RepositoryRules.Structure.cs` at its pinned rules revision.
 - Lean header shape is owned by the live harness and demonstrated by current tracked neighbours.
 - Import direction is owned by the repository specification and its StrataLint rules.

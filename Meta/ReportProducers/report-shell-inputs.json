@@ -1,5 +1,17 @@
 {
-  "schema": "report-shell-inputs-v1",
+  "schema": "report-shell-inputs-v2",
   "provenance_sha256": "00e52cd888f2844ac5219e6141f4ab08e4c420f5b061a3b0671483183abaa795",
-  "files_sha256": "3ec2c9190cce70458d0807e27a90c7a436f5487d2f2b70cf34c0a407c205645e"
+  "additional_scripts": [
+    "tools/scripts/lean-report-pair.sh",
+    "tools/scripts/lib/resource-observation-lib.sh",
+    "tools/scripts/workflow/install-lean-toolchain.sh",
+    "tools/scripts/worktree/cache_material.py",
+    "tools/scripts/worktree/lean-cache-ensure.sh",
+    "tools/scripts/worktree/lean-cache-input.sh",
+    "tools/scripts/worktree/lean-cache-publish.sh",
+    "tools/scripts/worktree/lean-cache-run.sh",
+    "tools/scripts/worktree/lean-git/git",
+    "tools/scripts/worktree/lean_cache.py"
+  ],
+  "files_sha256": "b5ce452625b38f8c5e2e97dfc97e9844fcee698072628f64ca2337a1da551c5b"
 }

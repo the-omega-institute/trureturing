@@ -544,7 +544,7 @@ noncomputable def higherRemainderMass (m k n : ℕ) (a : ℝ)
   (4 / Real.pi) *
     ∫ u in Ioi (0 : ℝ), gapRemainder k n p u * depthRemainder m (n + k + 1) a (u ^ 2)
 
-private theorem higherRemainder_integrable (m k n : ℕ) {a : ℝ} (ha : 0 < a)
+theorem higherRemainder_integrable (m k n : ℕ) {a : ℝ} (ha : 0 < a)
     (p : Fin (n + 1) → ℝ) :
     IntegrableOn (fun u => gapRemainder k n p u * depthRemainder m (n + k + 1) a (u ^ 2))
       (Ioi 0) := by
@@ -580,7 +580,7 @@ private theorem higherRemainderMass_bounds (m k n : ℕ) {a : ℝ} (ha : 0 < a)
     simpa only [mul_left_comm (4 / Real.pi)] using
       mul_le_mul_of_nonneg_left hi (by positivity : 0 ≤ 4 / Real.pi)
 
-private theorem higherRemainderMass_recurrence (m k n : ℕ) {a : ℝ} (ha : 0 < a)
+theorem higherRemainderMass_recurrence (m k n : ℕ) {a : ℝ} (ha : 0 < a)
     (p : Fin (n + 1) → ℝ) :
     higherRemainderMass m k n a p =
       gapMoment k n p * depthRemainderMass m (n + k + 1) a -
@@ -617,11 +617,11 @@ private theorem higherRemainderMass_recurrence (m k n : ℕ) {a : ℝ} (ha : 0 <
   linear_combination (4 / Real.pi) * hi
 
 
-private theorem gapMoment_zero (n : ℕ) (p : Fin (n + 1) → ℝ) :
+theorem gapMoment_zero (n : ℕ) (p : Fin (n + 1) → ℝ) :
     gapMoment 0 n p = 1 := by
   simp [gapMoment, scalarMoment_zero]
 
-private theorem gapRemainder_zero (n : ℕ) (p : Fin (n + 1) → ℝ)
+theorem gapRemainder_zero (n : ℕ) (p : Fin (n + 1) → ℝ)
     {u : ℝ} (hu : 0 < u) :
     gapRemainder 0 n p u = nodeFactor p u := by
   have h := weighted_exp_deficit n p hu
@@ -635,7 +635,7 @@ private theorem gapRemainder_zero (n : ℕ) (p : Fin (n + 1) → ℝ)
   simp_rw [scalarRemainder_zero]
   linarith only [h]
 
-private theorem gapMoment_one (n : ℕ) (p : Fin (n + 1) → ℝ) :
+theorem gapMoment_one (n : ℕ) (p : Fin (n + 1) → ℝ) :
     gapMoment 1 n p = ∑ i, (p i) ^ 2 := by
   unfold gapMoment scalarMoment gapVariable
   simp only [pow_one, Nat.factorial_one, Nat.cast_one, div_one]
@@ -685,7 +685,7 @@ private theorem higherRemainderMass_one (m n : ℕ) {a : ℝ} (ha : 0 < a)
   rw [← h, gapDefect]
   ring
 
-private theorem higherRemainderMass_two (m n : ℕ) {a : ℝ} (ha : 0 < a)
+theorem higherRemainderMass_two (m n : ℕ) {a : ℝ} (ha : 0 < a)
     (p : Fin (n + 1) → ℝ) :
     higherRemainderMass m 2 n a p =
       depthRemainder m (n + 2) a 0 * cubicGapMass p -
@@ -745,7 +745,7 @@ private theorem gap_coordinate_mixed_integrable (n : ℕ) (i j : Fin (n + 1)) :
     change x i * x j ≤ (x i ^ 2 + x j ^ 2) / 2
     nlinarith [sq_nonneg (x i - x j)]
 
-private theorem gapMoment_two (n : ℕ) (p : Fin (n + 1) → ℝ) :
+theorem gapMoment_two (n : ℕ) (p : Fin (n + 1) → ℝ) :
     gapMoment 2 n p = ((∑ i, (p i) ^ 2) ^ 2 + ∑ i, (p i) ^ 4) / 2 := by
   classical
   let a := fun i => (p i) ^ 2

@@ -180,7 +180,8 @@ private theorem anchored_realization (a b c d : ℝ) (ha : 0<a) (hD : 0<a*c-b^2)
 
 
 
-private theorem stereo_of_ne_east (z : Node) (off : z ≠ east) : ∃ t : ℝ, z = stereo t := by
+/-- Every unit-circle node away from the east point has a real stereographic coordinate. -/
+theorem stereo_of_ne_east (z : Node) (off : z ≠ east) : ∃ t : ℝ, z = stereo t := by
   obtain ⟨a,b,unit⟩ := z
   have den : 1-a ≠ 0 := by
     intro zero

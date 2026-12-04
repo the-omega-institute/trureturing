@@ -24,5 +24,38 @@ internal sealed class HalfTurnParityAntichainsDocument : IScribeDocumentDefiniti
                     Paragraph(Text("On [3/22,1/5], combine this exclusion with the antichain bound. The resulting cap of 35 holds below max((1−4x)/10, min(2x,1−4x)/8). Across the entire interval, 2x and 1−4x are each at least one fifth, giving the uniform cap r < 1/40. At x=1/5 the quarter-step fit hits exactly 36 at r=1/40, so no larger uniform radius works. On [1/6,1/5] the smaller chord is 1−4x. The quarter-step fit attains (1−4x)/8 there on weights two, three and six, giving the exact onset at every phase of that subarc.")),
                     Paragraph(Text("For any x and nonnegative r, take origin −2x and all six increments equal to x. Every word of weight two or three then has zero residual, giving at least 15+20=35 hits. This fit attains a score of exactly 35 wherever one of the upper bounds applies to those parameters.")),
                     Paragraph(Text("Comparable odd ranks differ by at most four, so the retained odd sets form an antichain. For the even sets the only additional possible inclusion runs from the empty word to the full word. If the empty word is retained, no intermediate even rank can be retained and the even count is at most two. Otherwise the even sets also form an antichain. In the permutation-chain bound each retained word of weight j contributes 1/binomial(6,j). The largest even coefficient is 15 and the largest odd coefficient is 20, so at most 35 words remain. At the threshold, words of weights 2, 4 and 5 have residuals −x/3, x/3 and −x/3 for Q(x,r). Their counts 15, 15 and 6 attain the required 36. Translating each increment and the target by one half preserves every address residual because its weight minus its parity is even. Negating all phases also preserves its norm. These symmetries give the interpretation of the folded arc around zero and one half."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("sign-steps"),
+                DeclarationHandle.Create("D5/S3/Observer/Conditioning/HalfTurnParityAntichains.sign_steps"),
+                H("Signed increments from retained edges"),
+                StatementSource.FromAuthor(Disp(Seq(Num(32), Sp, Lt, Sp, F.Id("A"), Open, F.Id("p"), Close,
+                    Sp, Implies, Sp, F.Id("signedSteps"), Open, F.Id("p"), Close))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("When more than 32 words are retained, each coordinate has an edge with both endpoints retained. Its two parity targets differ by x or −x. Subtracting the endpoint residuals places that coordinate increment within circle distance 2r of one of these signed contrasts."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("orient-parity"),
+                DeclarationHandle.Create("D5/S3/Observer/Conditioning/HalfTurnParityAntichains.orient_parity"),
+                H("Parity under coordinate reversal"),
+                StatementSource.FromAuthor(Disp(Seq(F.Id("parity"), Open, F.Id("flip"), Open, F.Id("s"), Comma,
+                    F.Id("w"), Close, Close, Sp, Eq, Sp, F.Id("parity"), Open, F.Id("sumOfWeights"), Close))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("Flip the coordinates of w in a mask s by forming the symmetric difference. Its cardinality differs from the sum of the two cardinalities by twice their overlap, giving the same parity."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("reaches"),
+                DeclarationHandle.Create("D5/S3/Observer/Conditioning/HalfTurnParityAntichains.reaches"),
+                H("The third-step witness on the circle"),
+                StatementSource.FromAuthor(Disp(Seq(F.Id("stepNorm"), Open, F.Id("d"), Close, Sp, Le,
+                    Sp, F.Id("r"), Sp, Implies, Sp, Num(36), Sp, Le, Sp, F.Id("A"), Open,
+                    F.Id("Q"), Open, F.Id("d"), Comma, F.Id("r"), Close, Close))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("For any real contrast d, choose the common increment d/3 and origin −d. All words of weights two, four and five have residual d/3 or −d/3. Their shared circle norm is the step norm. When this norm is at most r, these three layers contribute 15+15+6=36 matches."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("split-size"),
+                DeclarationHandle.Create("D5/S3/Observer/Conditioning/HalfTurnParityAntichains.split_size"),
+                H("A sharp bound for two parity classes"),
+                StatementSource.FromAuthor(Disp(Seq(F.Id("H"), Open, F.Id("F"), Close,
+                    Sp, Implies, Sp, F.Id("card"), Open, F.Id("F"), Close, Sp, Le, Sp, Num(35)))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("Here F is a family of subsets of six coordinates. H(F) excludes a proper inclusion of equal parity with rank difference less than six. The odd members form an antichain of size at most twenty. The even members contribute at most fifteen by the permutation-chain bound. If they include the empty set, only the full set can accompany it. The union of ranks two and three attains thirty-five."))),
                 DescribeRole.Theorem))));
 }

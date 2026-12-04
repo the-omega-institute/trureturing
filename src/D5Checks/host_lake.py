@@ -22,6 +22,7 @@ OMEGA_ROOTS = {"OmegaInit", "OmegaMathlib", "OmegaMath", "OmegaChecks", "OmegaBu
 
 @cache
 def interface_layout():
+    subprocess.run(["lake", "-d", "Reg", "env", "true"], cwd=ROOT, check=True)
     return json.loads(subprocess.check_output(
         [os.environ.get("TRURETURING_INTERFACE_INVENTORY") or "trureturing-interface-inventory",
          "--omega-layout", str(ROOT)], cwd=ROOT))

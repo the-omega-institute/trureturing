@@ -1,0 +1,449 @@
+/- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/WeightedSum
+   generality: I
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:helper-for-open-problem-resolution)
+   anchors: []
+   utility: none
+   digest: The unshifted weighted sum and its cycle-label correspondence. -/
+
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
+
+/-! Upper bounds and the unshifted weighted-sum correspondence for arXiv:2611.10196v1,
+Definitions 1.4–1.5 and Question 1.10 with three attachment nodes. -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.WeightedSum
+
+open Finset
+open D5.S3.Combinatorics.EdgeLabeling
+open AceskaLortRippergerSparsest14
+
+abbrev Positions (p L : ℕ) := Fin p × Fin L
+
+section Cycles
+variable {p L : ℕ} [NeZero L]
+
+def next (x : Positions p L) : Positions p L := (x.1, x.2 + 1)
+
+def prev (x : Positions p L) : Positions p L := (x.1, x.2 - 1)
+
+@[simp] private theorem next_prev (x : Positions p L) : next (prev x) = x := by
+  ext <;> simp [next, prev]
+
+@[simp] private theorem prev_next (x : Positions p L) : prev (next x) = x := by
+  ext <;> simp [next, prev]
+
+/-- The order of the arc is the cyclic order within its own copy. -/
+def cycles (p L : ℕ) [NeZero L] : Digraph (Positions p L) :=
+  ⟨fun x y => y = next x⟩
+
+private theorem cycles_asymm (hL : 3 ≤ L) : Std.Asymm (cycles p L).Adj := by
+  apply asymm_def.mpr
+  intro x y hxy hyx
+  change y = next x at hxy
+  change x = next y at hyx
+  subst y
+  have h := congrArg Prod.snd hyx
+  change x.2 = (x.2 + 1) + 1 at h
+  have hone : (1 : Fin L) + 1 = Fin.ofNat L 2 := by
+    change Fin.ofNat L 1 + (1 : Fin L) = Fin.ofNat L 2
+    have hval : (1 : Fin L).val = 1 := by
+      change 1 % L = 1
+      exact Nat.mod_eq_of_lt (by omega)
+    rw [Fin.ofNat_add, hval]
+  rw [add_assoc, hone] at h
+  have hz : Fin.ofNat L 2 = 0 := by
+    exact add_left_cancel (a := x.2) (h.symm.trans (add_zero _).symm)
+  have hzval := congrArg Fin.val hz
+  simp [Nat.mod_eq_of_lt (show 2 < L by omega)] at hzval
+
+def shiftedLabels (n : ℕ) (o : Positions p L → ℤ) (x : Positions p L) : ℤ :=
+  (n : ℤ) + o x
+
+def cycleWeight (o : Positions p L → ℤ) (x : Positions p L) : ℤ :=
+  o (prev x) - o (next x)
+
+def magnitudes (o : Positions p L → ℤ) : Finset ℤ :=
+  (univ.image fun x => |cycleWeight o x|).erase 0
+
+theorem mem_magnitudes {o : Positions p L → ℤ} {a : ℤ} :
+    a ∈ magnitudes o ↔ a ≠ 0 ∧ ∃ x, |cycleWeight o x| = a := by
+  simp [magnitudes]
+
+private theorem magnitude_pos {o : Positions p L → ℤ} {a : ℤ} (ha : a ∈ magnitudes o) : 0 < a := by
+  obtain ⟨hne, x, hx⟩ := mem_magnitudes.mp ha
+  exact lt_of_le_of_ne (hx ▸ abs_nonneg _) (Ne.symm hne)
+
+def signedOffsets (o : Positions p L → ℤ) (a : ℤ) : Finset (Positions p L) :=
+  univ.filter fun x => cycleWeight o x = a
+
+def sideSum (n : ℕ) (o : Positions p L → ℤ) (a : ℤ) : ℤ :=
+  ∑ x ∈ signedOffsets o a, shiftedLabels n o x
+
+/-- Use every offset from 1 to pL once. Each active magnitude is a base label,
+and its positive and negative signed classes have equal sums of shifted labels. -/
+def CycleLabel (n : ℕ) (o : Positions p L → ℤ) : Prop :=
+  IsConsecutiveLabeling o ∧ (magnitudes o).card = 3 ∧
+    ∀ a ∈ magnitudes o, a ≤ (n : ℤ) ∧ sideSum n o a = sideSum n o (-a)
+
+private theorem cycleWeight_eq_weight (n : ℕ) (o : Positions p L → ℤ) (x : Positions p L) :
+    weight (cycles p L) (shiftedLabels n o) x = cycleWeight o x := by
+  classical
+  rw [weight]
+  simp only [Set.mem_ofPred_eq, cycles]
+  have incoming (y : Positions p L) : x = next y ↔ prev x = y := by
+    constructor
+    · intro h
+      simp [h]
+    · intro h
+      rw [← h, next_prev]
+  have outgoing (y : Positions p L) : y = next x ↔ next x = y := eq_comm
+  simp only [incoming, outgoing, sum_ite_eq, mem_univ, ite_true, shiftedLabels, cycleWeight]
+  omega
+
+end Cycles
+
+/-- Use the same decision procedure on both sides of a weight calculation. -/
+private theorem ite_classical {P : Prop} (d : Decidable P) (a b : ℤ) :
+    @ite ℤ P d a b = @ite ℤ P (Classical.propDecidable P) a b := by
+  rw [Subsingleton.elim d (Classical.propDecidable P)]
+
+section Join
+
+variable {V W : Type} [Fintype V] [Fintype W]
+
+/-- Definition 1.4 at shift zero. A base label a receives arcs from the weight-a
+class and sends arcs to the weight-(-a) class. -/
+noncomputable def weightedJoin (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h : W → ℤ) :
+    Digraph (V ⊕ W) where
+  Adj
+    | .inl v, .inl u => G.Adj v u
+    | .inr x, .inr y => H.Adj x y
+    | .inl v, .inr x => weight H h x = -g v
+    | .inr x, .inl v => weight H h x = g v
+
+private def joinLabels (g : V → ℤ) (h : W → ℤ) : V ⊕ W → ℤ := Sum.elim g h
+
+open Classical in
+/-- The base vertices incident to at least one cross arc of the weighted sum. -/
+private noncomputable def attachmentNodes (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h : W → ℤ) :
+    Finset V :=
+  univ.filter fun v => ∃ x,
+    (weightedJoin G g H h).Adj (.inl v) (.inr x) ∨
+    (weightedJoin G g H h).Adj (.inr x) (.inl v)
+
+/-- Definition 1.4's domain condition on the unshifted internal weights. -/
+private def AdmissibleWeights (g : V → ℤ) (H : Digraph W) (h : W → ℤ) : Prop :=
+  ∀ x, weight H h x = 0 ∨ ∃ v, |weight H h x| = g v
+
+/-- Definition 1.5 for a given base DDM labeling and a given ornament labeling.
+This includes Definition 1.4's domain condition on the weighted sum. -/
+def UnshiftedAttachment (s : ℕ) (G : Digraph V) (g : V → ℤ) (H : Digraph W)
+    (h : W → ℤ) : Prop :=
+  Set.BijOn h Set.univ
+    (Set.Icc ((Fintype.card V : ℤ) + 1) ((Fintype.card V : ℤ) + Fintype.card W)) ∧
+  AdmissibleWeights g H h ∧
+  Std.Asymm (weightedJoin G g H h).Adj ∧
+  IsDDMLabeling (weightedJoin G g H h) (joinLabels g h) ∧
+  (attachmentNodes G g H h).card = s
+
+private theorem label_mem {g : V → ℤ} (hg : IsConsecutiveLabeling g) (v : V) :
+    1 ≤ g v ∧ g v ≤ (Fintype.card V : ℤ) :=
+  hg.mapsTo (Set.mem_univ v)
+
+private theorem label_injective {g : V → ℤ} (hg : IsConsecutiveLabeling g) :
+    Function.Injective g :=
+  fun _ _ e => hg.injOn (Set.mem_univ _) (Set.mem_univ _) e
+
+private theorem weightedJoin_asymm {G : Digraph V} {g : V → ℤ} {H : Digraph W} {h : W → ℤ}
+    (hG : Std.Asymm G.Adj) (hH : Std.Asymm H.Adj) (hg : IsConsecutiveLabeling g) :
+    Std.Asymm (weightedJoin G g H h).Adj := by
+  apply asymm_def.mpr
+  intro v x huv hvu
+  cases v with
+  | inl v =>
+    cases x with
+    | inl x => exact asymm_def.mp hG huv hvu
+    | inr x =>
+      change weight H h x = -g v at huv
+      change weight H h x = g v at hvu
+      have := (label_mem hg v).1
+      omega
+  | inr v =>
+    cases x with
+    | inl x =>
+      change weight H h v = g x at huv
+      change weight H h v = -g x at hvu
+      have := (label_mem hg x).1
+      omega
+    | inr x => exact asymm_def.mp hH huv hvu
+
+private theorem joined_consecutive {g : V → ℤ} {h : W → ℤ}
+    (hg : IsConsecutiveLabeling g)
+    (hh : Set.BijOn h Set.univ
+      (Set.Icc ((Fintype.card V : ℤ) + 1) ((Fintype.card V : ℤ) + Fintype.card W))) :
+    IsConsecutiveLabeling (joinLabels g h) := by
+  have hm (x : W) : (Fintype.card V : ℤ) + 1 ≤ h x ∧
+      h x ≤ (Fintype.card V : ℤ) + Fintype.card W := hh.mapsTo (Set.mem_univ x)
+  refine ⟨?_, ?_, ?_⟩
+  · intro x _
+    simp only [Set.mem_Icc, Fintype.card_sum, Nat.cast_add]
+    cases x with
+    | inl v =>
+      change 1 ≤ g v ∧ g v ≤ _
+      have := label_mem hg v
+      omega
+    | inr x =>
+      change 1 ≤ h x ∧ h x ≤ _
+      have := hm x
+      omega
+  · intro x _ y _ e
+    cases x with
+    | inl v =>
+      cases y with
+      | inl u => exact congrArg Sum.inl (label_injective hg e)
+      | inr x =>
+        change g v = h x at e
+        have := label_mem hg v
+        have := hm x
+        omega
+    | inr x =>
+      cases y with
+      | inl v =>
+        change h x = g v at e
+        have := hm x
+        have := label_mem hg v
+        omega
+      | inr y => exact congrArg Sum.inr (hh.injOn (Set.mem_univ x) (Set.mem_univ y) e)
+  · intro z hz
+    simp only [Set.mem_Icc, Fintype.card_sum, Nat.cast_add] at hz
+    by_cases hsmall : z ≤ (Fintype.card V : ℤ)
+    · obtain ⟨v, _, e⟩ := hg.surjOn (show z ∈ Set.Icc _ _ from ⟨hz.1, hsmall⟩)
+      exact ⟨.inl v, Set.mem_univ _, e⟩
+    · obtain ⟨x, _, e⟩ := hh.surjOn
+        (show z ∈ Set.Icc _ _ from ⟨by omega, hz.2⟩)
+      exact ⟨.inr x, Set.mem_univ _, e⟩
+
+open Classical in
+private noncomputable def labelSum (g : V → ℤ) (a : ℤ) : ℤ :=
+  ∑ v, if a = g v then g v else 0
+
+private theorem labelSum_eq {g : V → ℤ} (hg : IsConsecutiveLabeling g) (v : V) :
+    labelSum g (g v) = g v := by
+  classical
+  have he (u : V) : g v = g u ↔ v = u := (label_injective hg).eq_iff
+  simp [labelSum, he, sum_ite_eq]
+
+private theorem labelSum_eq_zero {g : V → ℤ} (hg : IsConsecutiveLabeling g)
+    {a : ℤ} (ha : a ≤ 0) : labelSum g a = 0 := by
+  classical
+  have he (v : V) : a ≠ g v := by
+    have := (label_mem hg v).1
+    omega
+  simp [labelSum, he]
+
+private theorem ornament_weight_zero {G : Digraph V} {g : V → ℤ} {H : Digraph W}
+    {h : W → ℤ} (hg : IsConsecutiveLabeling g) (hadm : AdmissibleWeights g H h) (x : W) :
+    weight (weightedJoin G g H h) (joinLabels g h) (.inr x) = 0 := by
+  classical
+  have hcalc : weight (weightedJoin G g H h) (joinLabels g h) (.inr x) =
+      weight H h x + labelSum g (-weight H h x) - labelSum g (weight H h x) := by
+    let incoming : ℤ := ∑ y : W, if y ∈ {y | H.Adj y x} then h y else 0
+    let outgoing : ℤ := ∑ y : W, if y ∈ {y | H.Adj x y} then h y else 0
+    have hweight : weight H h x = incoming - outgoing := rfl
+    calc
+      _ = (labelSum g (-weight H h x) + incoming) -
+          (labelSum g (weight H h x) + outgoing) := by
+        rw [weight.eq_def (weightedJoin G g H h)]
+        simp only [Fintype.sum_sum_type, Set.mem_ofPred_eq, weightedJoin, joinLabels,
+          Sum.elim_inl, Sum.elim_inr, labelSum, incoming, outgoing]
+        congr 2 <;> apply sum_congr rfl <;> intro y _
+        · exact ite_cond_congr (propext (by omega))
+        · exact ite_cond_congr rfl
+      _ = _ := by
+        generalize weight H h x = w at hweight ⊢
+        omega
+  rw [hcalc]
+  rcases hadm x with hzero | ⟨v, hv⟩
+  · simp [hzero, labelSum_eq_zero hg (le_refl 0)]
+  have hvpos := (label_mem hg v).1
+  rcases (abs_eq (show 0 ≤ g v by omega)).mp hv with hpos | hneg
+  · rw [hpos, labelSum_eq hg, labelSum_eq_zero hg (by omega)]
+    omega
+  · rw [hneg, neg_neg, labelSum_eq hg, labelSum_eq_zero hg (by omega)]
+    omega
+
+end Join
+
+section Correspondence
+
+variable {V : Type} [Fintype V]
+variable {p L : ℕ} [NeZero L]
+
+omit [NeZero L] in
+private theorem shifted_bijOn_iff (n : ℕ) (o : Positions p L → ℤ) :
+    Set.BijOn (shiftedLabels n o) Set.univ
+      (Set.Icc ((n : ℤ) + 1) ((n : ℤ) + Fintype.card (Positions p L))) ↔
+    IsConsecutiveLabeling o := by
+  have hshift : Set.BijOn (fun z : ℤ => (n : ℤ) + z)
+      (Set.Icc 1 (Fintype.card (Positions p L) : ℤ))
+      (Set.Icc ((n : ℤ) + 1) ((n : ℤ) + Fintype.card (Positions p L))) := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro z hz
+      simp only [Set.mem_Icc] at hz ⊢
+      omega
+    · intro x _ y _ h
+      change (n : ℤ) + x = (n : ℤ) + y at h
+      omega
+    · intro z hz
+      simp only [Set.mem_Icc] at hz
+      refine ⟨z - n, ⟨by omega, by omega⟩, ?_⟩
+      change (n : ℤ) + (z - n) = z
+      omega
+  constructor
+  · intro h
+    refine ⟨?_, ?_, ?_⟩
+    · intro x hx
+      have hm := h.mapsTo hx
+      simp only [Set.mem_Icc, shiftedLabels] at hm ⊢
+      omega
+    · intro x hx y hy e
+      exact h.injOn hx hy (by simp [shiftedLabels, e])
+    · intro z hz
+      obtain ⟨x, hx, e⟩ := h.surjOn (hshift.mapsTo hz)
+      exact ⟨x, hx, by simpa [shiftedLabels] using e⟩
+  · intro h
+    exact hshift.comp h
+
+private theorem admissible_iff {g : V → ℤ} (hg : IsConsecutiveLabeling g)
+    (o : Positions p L → ℤ) :
+    AdmissibleWeights g (cycles p L) (shiftedLabels (Fintype.card V) o) ↔
+      ∀ a ∈ magnitudes o, a ≤ (Fintype.card V : ℤ) := by
+  constructor
+  · intro h a ha
+    obtain ⟨hne, x, hx⟩ := mem_magnitudes.mp ha
+    rcases h x with hw | ⟨v, hv⟩
+    · rw [cycleWeight_eq_weight, ← abs_eq_zero] at hw
+      exact (hne (hx.symm.trans hw)).elim
+    · rw [cycleWeight_eq_weight, hx] at hv
+      rw [hv]
+      exact (label_mem hg v).2
+  · intro h x
+    rw [cycleWeight_eq_weight]
+    by_cases hw : cycleWeight o x = 0
+    · exact Or.inl hw
+    · have ha := mem_magnitudes.mpr ⟨abs_ne_zero.mpr hw, x, rfl⟩
+      obtain ⟨v, _, hv⟩ := hg.surjOn (show |cycleWeight o x| ∈ Set.Icc _ _ from
+        ⟨by have := abs_pos.mpr hw; omega, h _ ha⟩)
+      exact Or.inr ⟨v, hv.symm⟩
+
+private theorem mem_attachmentNodes_iff {G : Digraph V} {g : V → ℤ}
+    (hg : IsConsecutiveLabeling g) (o : Positions p L → ℤ) (v : V) :
+    v ∈ attachmentNodes G g (cycles p L) (shiftedLabels (Fintype.card V) o) ↔
+      g v ∈ magnitudes o := by
+  classical
+  have hv := (label_mem hg v).1
+  have hne : g v ≠ 0 := by omega
+  simp only [attachmentNodes, mem_filter, mem_univ, true_and, weightedJoin,
+    cycleWeight_eq_weight, mem_magnitudes,
+    abs_eq (show 0 ≤ g v by omega), or_comm]
+  exact (and_iff_right hne).symm
+
+private theorem card_attachmentNodes {G : Digraph V} {g : V → ℤ}
+    (hg : IsConsecutiveLabeling g) (o : Positions p L → ℤ)
+    (hadm : AdmissibleWeights g (cycles p L) (shiftedLabels (Fintype.card V) o)) :
+    (attachmentNodes G g (cycles p L) (shiftedLabels (Fintype.card V) o)).card =
+      (magnitudes o).card := by
+  have himage :
+      (attachmentNodes G g (cycles p L) (shiftedLabels (Fintype.card V) o)).image g =
+        magnitudes o := by
+    ext a
+    rw [mem_image]
+    constructor
+    · rintro ⟨v, hv, rfl⟩
+      exact (mem_attachmentNodes_iff hg o v).mp hv
+    · intro ha
+      have hpos := magnitude_pos ha
+      have hle := (admissible_iff hg o).mp hadm a ha
+      obtain ⟨v, _, rfl⟩ := hg.surjOn (show a ∈ Set.Icc _ _ from ⟨by omega, hle⟩)
+      exact ⟨v, (mem_attachmentNodes_iff hg o v).mpr ha, rfl⟩
+  rw [← himage, card_image_of_injective _ (label_injective hg)]
+
+private theorem joined_base_weight (G : Digraph V) (g : V → ℤ)
+    (o : Positions p L → ℤ) (v : V) :
+    weight (weightedJoin G g (cycles p L) (shiftedLabels (Fintype.card V) o))
+        (joinLabels g (shiftedLabels (Fintype.card V) o)) (.inl v) =
+      weight G g v + (sideSum (Fintype.card V) o (g v) - sideSum (Fintype.card V) o (-g v)) := by
+  classical
+  rw [weight.eq_def (weightedJoin G g _ _)]
+  simp only [Fintype.sum_sum_type, Set.mem_ofPred_eq, weightedJoin,
+    joinLabels, Sum.elim_inl, Sum.elim_inr, cycleWeight_eq_weight,
+    sideSum, signedOffsets, sum_filter, weight.eq_def G g v]
+  simp only [ite_classical]
+  omega
+
+/-- At shift zero, the ordered-offset predicate is equivalent to the
+three-node graph condition on every base DDM labeling. -/
+private theorem cycleLabel_iff_attachment {G : Digraph V} {g : V → ℤ}
+    (hL : 3 ≤ L) (hG : Std.Asymm G.Adj)
+    (hg : IsDDMLabeling G g) (o : Positions p L → ℤ) :
+    CycleLabel (Fintype.card V) o ↔
+      UnshiftedAttachment 3 G g (cycles p L) (shiftedLabels (Fintype.card V) o) := by
+  constructor
+  · rintro ⟨ho, hcard, hbalance⟩
+    have hh := (shifted_bijOn_iff (Fintype.card V) o).mpr ho
+    have hadm := (admissible_iff hg.1 o).mpr fun a ha => (hbalance a ha).1
+    refine ⟨hh, hadm, weightedJoin_asymm hG (cycles_asymm hL) hg.1,
+      ⟨joined_consecutive hg.1 hh, 0, ?_⟩, ?_⟩
+    · intro x
+      cases x with
+      | inr x => exact ornament_weight_zero hg.1 hadm x
+      | inl v =>
+        rw [joined_base_weight, DDMOGSparsest24.weight_eq_zero hg v]
+        by_cases ha : g v ∈ magnitudes o
+        · simp [(hbalance _ ha).2]
+        · have hne := (label_mem hg.1 v).1
+          have hpos (x : Positions p L) : cycleWeight o x ≠ g v := by
+            intro e
+            apply ha
+            exact mem_magnitudes.mpr
+              ⟨by omega, x, by simp [e, abs_of_nonneg (show 0 ≤ g v by omega)]⟩
+          have hneg (x : Positions p L) : cycleWeight o x ≠ -g v := by
+            intro e
+            apply ha
+            exact mem_magnitudes.mpr
+              ⟨by omega, x, by simp [e, abs_of_nonneg (show 0 ≤ g v by omega)]⟩
+          simp [sideSum, signedOffsets, hpos, hneg]
+    · rwa [card_attachmentNodes hg.1 o hadm]
+  · rintro ⟨hh, hadm, _, hddm, hcard⟩
+    refine ⟨(shifted_bijOn_iff _ _).mp hh, ?_, ?_⟩
+    · rwa [← card_attachmentNodes hg.1 o hadm]
+    · intro a ha
+      have hle := (admissible_iff hg.1 o).mp hadm a ha
+      have hpos := magnitude_pos ha
+      obtain ⟨v, _, rfl⟩ := hg.1.surjOn (show a ∈ Set.Icc _ _ from ⟨by omega, hle⟩)
+      have hzero := DDMOGSparsest24.weight_eq_zero hddm (.inl v)
+      rw [joined_base_weight, DDMOGSparsest24.weight_eq_zero hg v] at hzero
+      exact ⟨hle, by omega⟩
+
+/-- Existential form with the graph's ornament label function as the witness. -/
+theorem exists_cycleLabel_iff_attachment {G : Digraph V} {g : V → ℤ}
+    (hL : 3 ≤ L) (hG : Std.Asymm G.Adj) (hg : IsDDMLabeling G g) :
+    (∃ o : Positions p L → ℤ, CycleLabel (Fintype.card V) o) ↔
+      ∃ h : Positions p L → ℤ, UnshiftedAttachment 3 G g (cycles p L) h := by
+  constructor
+  · rintro ⟨o, ho⟩
+    exact ⟨_, (cycleLabel_iff_attachment hL hG hg o).mp ho⟩
+  · rintro ⟨h, hh⟩
+    let o : Positions p L → ℤ := fun x => h x - Fintype.card V
+    have he : shiftedLabels (Fintype.card V) o = h := by
+      funext x
+      simp only [shiftedLabels, o]
+      omega
+    exact ⟨o, (cycleLabel_iff_attachment hL hG hg o).mpr (he ▸ hh)⟩
+
+end Correspondence
+
+end D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.WeightedSum

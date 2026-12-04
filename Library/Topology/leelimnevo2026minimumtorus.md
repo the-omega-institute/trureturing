@@ -1229,3 +1229,495 @@ therefore has at least seven labels. The incidence-three branch
 remains open.
 
 [Chamber size proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418743243) · [Spherical boundary proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418934413)
+
+## Supported vertex links are connected across triangles
+
+At support incidence three, the triangles of each original vertex
+link form one component under adjacency across all shared edges.
+Each such component uses at least nine labels. At nine labels
+it is a torus with graph $K_{3,3,3}$, and the five-label trace cap
+prevents any second component from overlapping it.
+
+Two larger components would share at least seven labels. Each
+shared label has at least ten distinct neighbors in their union,
+since the two component edge sets are disjoint. The missing
+graph on the shared labels has maximum degree two. Its
+independent sets and odd cycles give a four-label set with at
+most one missing edge and an exclusive label adjacent to all
+four. Their five-set then has at least nine link edges, violating
+the rank cap. The independent review checked the overlap
+argument without using computational exhaustion.
+
+[Combinatorial proof and scope of the rank inputs](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419232737)
+
+## The dimension-three case of Conjecture 4.1
+
+A simplicial complex with the rational cohomology ring of $T^3$
+has at least fifteen vertices. The fifteen-vertex triangulation in
+the source attains the bound.
+
+The remaining fourteen-label case had maximum supported triangle
+incidence three. At a branching vertex the girth and five-label
+trace bounds force at least ten supported neighbors. The local
+link conditions exclude ten and eleven. For twelve and thirteen,
+every triangle of the supported vertex link must be completed by
+an exterior tetrahedron. The short-cycle exclusions and exact
+six- and seven-label boundary ranks rule out all simultaneous
+completions. The four finite exclusions have checked
+unsatisfiability proofs. The earlier support-minimal reductions
+and the incidence-two exclusion cover the other cases.
+
+This is a computer-assisted proof. The replay source and Lean
+formalization targets are recorded in the request.
+
+[Full proof, exact replay and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419516504)
+
+## A vertex bound for three independent triple products
+
+If the triple cup products of a four-dimensional subspace of
+rational first cohomology span at least three dimensions, then
+the simplicial complex has at least fifteen vertices.
+
+At fourteen labels, the detecting triples through a common line
+give restriction rank at least three on six labels and injectivity
+on seven labels. The signed support reduction preserves a
+nonsingular matrix of three cycle evaluations. The stronger
+six-label rank excludes a square or a triangle with a tail in
+an edge link. The trace bound excludes incidence four and above.
+The incidence-three certificate then applies. At incidence two,
+vertex-link connectivity forces the detecting support to have
+a one-dimensional top cycle space, contradicting the three
+independent evaluations.
+
+For a fourfold cup product on twenty-one labels, the relative
+cup pairing and this bound force rank at least two on every
+seven-label restriction of the four detecting classes. In
+particular one can collapse any five-simplices along free
+four-faces to obtain a four-dimensional model.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420148011)
+
+## The twenty-one-vertex fourfold case requires a rank-two cut
+
+Suppose a simplicial complex on twenty-one vertices has a nonzero
+rational fourfold cup product. Some seven-label induced subcomplex
+has restriction rank exactly two on the four detecting classes.
+The complementary fourteen-label subcomplex retains all four
+degree-one directions and has exactly two independent triple
+products from those directions.
+
+If all seven-label cuts had rank at least three, a supported
+four-simplex would require five or six exterior facet apices and
+ten distinct exterior ridge apices. Changing the base four-simplex
+across a facet then forces the same period between two ridge apices
+to vanish by a supported triangle and to be nonzero by seven-label
+restriction rank. The preceding three-triple theorem gives the
+lower bound of two for all seven-label cuts. The complementary
+relative cup pairing gives the exact triple-product rank.
+
+[Proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420615531)
+
+## A nonzero rational fourfold cup product needs at least twenty-two vertices
+
+Two independent triple products from a four-dimensional rational
+degree-one subspace require at least fifteen vertices. At fourteen
+vertices, all six-label restrictions of rank two have the same
+two-dimensional kernel. Two such cuts cannot share a connected
+five-label set. This excludes triangles in supported edge links.
+A square would require eight distinct exterior apices for its eight
+boundary triangles. The resulting cube of assignments forces the two
+rim-diagonal links to have disjoint vertex sets, each corresponding
+to a coordinate face of the cube. Such faces intersect. Thus the
+supported edge links have girth at least five.
+
+The resulting trace bound puts branching triangle incidence under
+the hypotheses of the verified incidence-three certificates. At
+incidence two, vertex-link connectivity forces a one-dimensional
+top cycle space. This is incompatible with two independent triple
+products. The preceding twenty-one-vertex reduction would force
+exactly this rank-two configuration on a fourteen-label complement.
+
+Consequently $m(4)\geq22$. The original 31-vertex construction
+gives the upper bound for the rational torus ring in dimension four.
+The proof of the lower bound uses the previously replayed finite
+certificates. Lean formalization is recorded in the request.
+
+[Proof and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420827734)
+
+## Eight-label restrictions at fifteen vertices
+
+If a four-dimensional rational degree-one subspace on fifteen
+vertices carries two independent triple products, every eight-label
+restriction has rank at least three. If it carries at least three
+independent triple products, every seven- and eight-label restriction
+is injective.
+
+A rank-two eight-label cut forces its complement to be the
+seven-vertex torus. Both sides would have the same two-dimensional
+restriction kernel. The Mayer–Vietoris connecting map would then
+give at least three middle-section components on which the same
+double product survives. Each must project onto all fourteen
+triangles of the seven-vertex torus, and use at least seven labels
+on the other side. Counting neighbors of each of the eight labels
+across these components excludes the required triangle coverage.
+At triple-product rank at least three, each nonzero degree-one
+class gives at least two independent triple products by
+multiplication. A complementary cut on at most eight labels can
+detect at most one degree-two product, so a degree-one class
+cannot vanish on either side.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421112746)
+
+## A seven-label low-rank cut through twenty-five vertices
+
+A complex on at most twenty-five vertices with a nonzero rational
+fourfold product has a seven-label induced subcomplex containing a
+supported four-simplex and having restriction rank at most two.
+The exterior-apex pivot extends to five surplus labels. If an
+index belongs to at most one duplicated ridge, at least one new
+ridge still gives the contradictory period calculation. The
+remaining duplicated ridges form a pentagon. Changing the base
+simplex at both ends of one pentagon edge forces four crossing
+periods to vanish on a seven-set that has rank at least three
+under the high-rank assumption.
+
+The seven-label subcomplex has zero double products because the
+seven-vertex torus is the only complex of that size with a
+nonzero double product. The complementary exterior pairings
+therefore retain all six double products, as well as at least
+two triple products. At twenty-two vertices the complement has
+fifteen labels. Its six double products force injectivity on
+every eight-label restriction, since any lost degree-one class
+would force a seven-vertex torus on the other side and then
+force a nonzero double product to vanish by relative cup.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421221993)
+
+## The low-rank cut through twenty-six vertices
+
+The preceding low-rank cut theorem extends to twenty-six vertices.
+The pivot gives a necessary matching condition for the six surplus
+labels. Of the 54,264 allocations, 48 satisfy this condition,
+grouped into four isomorphism classes. An extra label can serve
+a new ridge only when it has equal periods to its two old
+vertices. The corresponding exact-cover calculation excludes
+all four classes. An independent implementation reproduced both
+stages of the calculation.
+
+The resulting seven-label cut contains a supported four-simplex
+and has restriction rank at most two. Its complement retains six
+independent double products and at least two independent triple
+products.
+
+[Proof, exact code, and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421594865)
+
+## Complementary restriction ideals and mapping-torus fibers
+
+Suppose the whole rational cohomology algebra is exterior on a
+four-dimensional space. If the degree-one restrictions to both
+sides of a complementary induced cut have a kernel, the two
+kernels are the same line. The relative cup pairing forces the
+two full graded ideals to be generated by that line. Both
+restriction images are exterior algebras on three generators.
+A detecting support on fourteen or fewer labels then has a
+nonzero first- or second-homology kernel in the ambient complex,
+by the fifteen-vertex theorem for the whole three-torus ring.
+
+For a mapping torus with the four-torus ring, the Wang sequence
+identifies the invariant fiber algebra with the exterior algebra
+on three generators. Cup multiplication by the base class
+identifies the invariant and coinvariant subspaces in every
+degree, so monodromy is semisimple at eigenvalue one. Unipotence
+on the entire rational cohomology therefore gives the entire
+three-torus ring on the fiber.
+
+For two disjoint fiber copies with embedded cell-respecting
+prism triangulations between them and all-degree unipotent
+monodromy, a thirty-vertex triangulation requires a
+fifteen-vertex fiber with at most ninety-six edges. An odd-order
+endpoint permutation requires at most ninety edges. These
+edge bounds follow from disjoint crossing diagonals and the
+structure of the graph of missing fiber edges.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7422214013)
+
+## Independence number of a minimal fifteen-label two-triple support
+
+A jointly tetrahedron-minimal pure support on fifteen labels with
+two independent rational triple products from four degree-one
+classes has independence number at most four. The top cycle space
+has dimension two, and the vertices that some nonzero top cycle
+can omit form an independent set. Consequently at least eleven
+vertices occur in every nonzero top cycle.
+
+An independent five-set would leave a ten-label complement with
+injective six-label restrictions and five-label kernels contained
+in one plane. Filling the localized cycles in the clique complex
+of a vertex link would remove its apex while preserving both
+evaluations. The flag homology and restriction ranks therefore
+force each link of an independent apex to be one of two graphs
+on the ten complementary labels. The simultaneous period-rank
+test leaves at most one labeled partner for any fixed link.
+The graph enumeration and the relabeling test were reproduced
+by independent implementations.
+
+[Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7422361207)
+
+## Minimum degree at the twenty-two-vertex fourfold endpoint
+
+Every pure support of a rational fourfold detecting cycle on twenty-two
+vertices has minimum degree at least nine. A degree-eight vertex would
+have the boundary of a four-dimensional cross-polytope as its link.
+Its sixteen tetrahedral facets need second supported cofaces with
+apices among thirteen exterior labels.
+
+The eight-label restriction rank allows each exterior label to serve
+at most two facets. A label serving one facet can lie in at most one
+link of an opposite rim edge. A label serving two facets can lie in
+none of the four links. These constraints allow at most twenty
+exterior incidences with the four edge links. A signed filling of a
+link on at most five labels reduces the detecting support while
+preserving the marked vertex star. Each edge link therefore requires
+at least six labels, giving at least twenty-four incidences.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7423425641)
+
+## Links of degree-nine vertices at the fourfold endpoint
+
+A degree-nine vertex in a twenty-two-label pure fourfold detector
+has supported link the join of a pentagon and a square. The allowed
+clique complex must survive flat vertex removal. Its homology is
+classified by the independence complexes of the path and cycle
+components of the complementary graph, including the possibility of
+two octahedral generators. Apart from the pentagon-square join and
+stars reducible to degree eight, the only candidate is a join of
+three zero-spheres with three isolated vertices.
+
+In the latter case, all twenty-four link facets are required.
+A single exterior label can serve at most three facets. Single
+servers can occur in at most one of the three binary opposite-edge
+links, and multiple servers in none. The links together require at
+least eighteen incidences, while the twelve exterior labels allow
+at most twelve. The pentagon-square case remains open.
+
+[Proof and independent exact review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7423815138)
+
+## Forbidden octahedral subgraphs at independent vertices
+
+For a jointly minimal fifteen-label two-triple support with an
+independent four-set, the link of each of those four vertices has
+at most eleven edges on every six-label subset. In particular it
+cannot contain an octahedral graph. Each independent vertex has
+at least seven neighbors, and equality forces a pentagonal
+bipyramid as its actual supported link.
+
+The underlying eight-label lemma states that a complex on at
+most eight vertices with three independent vertices and nonzero
+rational double cup has first Betti number at most three. The
+independent exact replay enumerates the cycle spans of the
+five-label core graph, checks the presentation cup ranks and
+verifies the qualifying states directly by simplicial cup
+evaluation. A seven-label cone on six neighbors with twelve
+link edges has free fundamental group of rank at most three.
+The complementary cut and the zero radical of the two-triple
+map force the contradictory restriction ranks.
+
+[Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7423815854)
+
+## Exterior restrictions of the pentagon-square link
+
+In the twenty-two-label case with supported link $C_5*C_4$,
+the two opposite square-edge links have at least three common
+exterior vertices. A vertex serving any shell facet occurs in
+at most one of the two links, and one serving several facets
+occurs in neither. Covering the twenty shell facets requires
+at least three labels serving several facets. Each edge link
+needs at least six labels, which forces the stated overlap.
+
+The induced closed neighborhood at the center has zero
+cohomology above degree one. Relative to the contractible cone
+on the link, its extra triangles are supported on the pentagon.
+Their boundary columns are a subset of the columns of the
+invertible unsigned incidence matrix of an odd cycle. Hence
+the twelve exterior labels carry all six independent double
+products by complementary pairing. Restriction has rank at
+least three on exterior seven-sets and rank four on exterior
+eight-sets.
+
+An exact partial configuration realizes two octahedral edge
+links sharing a triangle and satisfies the local rank tests.
+Completing the signed boundary while retaining all six exterior
+double products remains open.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7424195649)
+
+## Minimum degree for three triple products on fifteen labels
+
+Every joint pure support of three independent rational triple
+evaluations from one four-dimensional degree-one subspace has
+minimum degree at least eleven on fifteen labels. The localized
+two-cycles in the allowed clique link must span at least two
+homology classes. Two cycles in the localization kernel could
+be filled and transferred away from the vertex while preserving
+both independent evaluations, which is impossible on fourteen
+labels.
+
+Seven-label injectivity permits at most eleven allowed edges
+on any six rim labels. The exact classification through ten
+neighbors uses that bound and rational boundary matrices. For
+each link candidate, the coordinate functionals on its second
+homology bound the number of triangles that require an exterior
+coface. The rank constraints make the available exterior apices
+insufficient. Independent replays verified each exclusion.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7424572733)
+
+## Minimum degree in fourteen-label triple supports
+
+A pure rational triple-detecting support on fourteen labels has
+minimum vertex degree at least nine. A graph-preserving signed move
+and the six-label cap exclusion reduce to edge links of girth at
+least five. At a degree-eight vertex the link must support a
+nonzero two-cycle on eight labels. Its six-label edge bounds and
+the girth constraints leave one triangle carrier, whose oriented
+triangle boundary map is injective over the rationals.
+
+If a twenty-two-label fourfold detector has a degree-nine vertex,
+every eight-label restriction avoiding that vertex is injective.
+A lost direction would give a fourteen-label triple detector in
+the complement. Its detecting support would include the marked
+vertex with degree at most eight if the cut meets its neighbors.
+If the cut misses all its neighbors, adjoining the isolated
+marked vertex gives the same rank as the nine-label restriction.
+
+[Proof, exact replay, and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7424902385)
+
+## Degree nine is impossible at the twenty-two-label fourfold endpoint
+
+Every pure support of a rational fourfold detecting cycle on
+twenty-two vertices has minimum degree at least ten. A degree-nine
+vertex would have supported link $C_5*C_4$. Filling either square
+opposite-edge link with flat simplices would allow the marked vertex
+to be removed after replacing the opposite-edge cone. Exact rational
+homology and restriction ranks reduce the two links to pentagonal
+bipyramids with a common equator and one common pole.
+
+The twenty tetrahedra consisting of a common-cone triangle and a
+square vertex each require a further supported four-simplex. Only
+four exterior labels can supply these cofaces. An exterior label
+serving at least four shell facets gives a rank-one seven-label cut
+whose complementary fifteen labels carry three independent triple
+products. Injectivity on the seven-label subsets of that complement
+restricts the total completion capacity to at most nineteen.
+
+[Proof, exact replay, and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425287698)
+
+## Minimum degree ten in fourteen-label triple supports
+
+The preceding fourteen-label degree bound improves to ten. The
+nine-neighbor case has thirteen compatible triangle trace systems
+with nonzero rational two-cycle space on the chosen graph
+representatives. In each system, all eighteen triangles occur
+in every nonzero localized cycle. The restriction ranks exclude rim
+cofaces and allow at most three triangles to be served by each of
+four exterior labels.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425232821)
+
+## Three possible allowed links at degree ten
+
+At a degree-ten vertex of a twenty-two-label fourfold detector, the
+complement of the allowed clique link has one of three graph6 codes
+``I?ABA_gE_``, ``I?`@C`WF?``, ``I?`D@POD?``. All three refer to the gauge with flat center spokes. The
+third allowed link is the join of two pentagons.
+
+Exact rational boundary matrices give thirteen initial link candidates
+after deletion of rank-one classes representable on fewer labels.
+Signed support and exterior coface counts reject eight. In the
+hexagon-square equality case the two opposite-edge links coincide,
+which contradicts injectivity on a seven-label subset of a complementary
+three-triple detector. One further candidate permits a contiguous
+vertex deletion. An independent implementation verified these checks.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425726771)
+
+## Minimum degree eleven in fourteen-label triple supports
+
+The graph-preserving girth reduction excludes ten-neighbor links as
+well. The ten-neighbor census leaves nineteen rational trace systems,
+each with twenty active triangle coefficients. At least sixteen
+require exterior cofaces. The three exterior vertices can supply
+at most nine. Independent exact replay verified the trace systems,
+their signed supports, and their coface bounds.
+
+Consequently every eight-label cut avoiding a degree-ten vertex
+in a twenty-two-label fourfold detector restricts the four detecting
+classes injectively. Otherwise its fourteen-label complement would
+carry a triple detector with a vertex of degree at most ten.
+
+[Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7425690353)
+
+## Minimum degree eleven at the twenty-two-vertex fourfold endpoint
+
+Every pure support of a rational fourfold detecting cycle on twenty-two
+vertices has minimum degree at least eleven. The degree-ten classification
+leaves a join of two pentagons and two suspensions. In a witness minimizing
+the number of supported four-simplices, each nonflat rim edge has at least
+seven link vertices. A smaller link can be filled in a flat gauge. Signed
+edge-join replacement then strictly reduces the support and preserves
+the marked vertex's star.
+
+The pentagon join needs twenty-five exterior cofaces. In the two tight
+incidence cases, five exterior vertices must cover complete parallel rows
+or columns of pentagon-edge pairs. One diagonal then has at most six link
+vertices. In the suspension with twenty-four exposed tetrahedra, seven
+marked edge links require forty-nine incidences and can receive at most
+forty-eight. The last suspension has fifty-six admissible signed rim
+patterns. Each has a nonnegative integer weighting for which total demand
+strictly exceeds the capacity of eleven exterior vertices.
+
+Independent exact replays verified the finite calculations. The
+twenty-two-vertex existence question remains open. The request contains
+the signed-chain proof, replay code, and formalization target.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7426229775)
+
+## Allowed links at degree eleven
+
+At a degree-eleven vertex of a twenty-two-label fourfold detector,
+the allowed clique link has nonzero rational third homology. Its
+detecting class cannot come from a vertex deletion, which would
+permit a flat replacement of the star on at most ten neighbors.
+The deletion sequence forces nonzero second homology in each
+vertex link of the allowed graph. Hence the complement graph
+has maximum degree four.
+
+Cut ranks and a mod-two homology screen reduce the 868,311
+complement graphs to 96. Exact rational calculations confirm
+the third homology and compute the deletion maps. Five graphs
+are excluded by direct signed support and coface bounds. For
+36 more graphs, the exact support enumeration forces more
+exterior cofaces than ten exterior labels can supply while
+also belonging to the required opposite-edge links. Independent
+implementations reproduce the census and the exclusions.
+
+At most 55 allowed links remain at degree eleven. The
+twenty-two-vertex existence question remains open.
+
+[Proof and portable exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7426666539)
+
+### Facet-specific weighted coface bounds
+
+For four additional rank-one links and eleven higher-rank
+links, exact integer weights exclude the demanded exterior
+coface profiles. In the higher-rank cases, rational cycle
+coordinates give all possible vanishing patterns on exposed
+tetrahedra. Keeping the inclusion-minimal demands suffices.
+Each demand has a nonnegative weighting whose value exceeds
+ten times the maximum weighted contribution of one exterior
+vertex, even allowing all facets within a single spoke block.
+
+Independent exact replay leaves at most 40 allowed links at
+degree eleven.
+
+[Proof and portable certificate verifier](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7426863673)
