@@ -529,8 +529,8 @@ private theorem actualTrace_background_of_base
     have hevent : deriv B =ᶠ[𝓝 t] (fun u => deriv arithmeticBackground u +
         deriv (correction actualFrequency (η^2)) u -
         primeWeight 2 * deriv (fun v => clippedRamp η (log 2) v - clippedRamp (1/2) (log 2) v) u -
-        primeWeight 3 * deriv (fun v => clippedRamp η (log 3) v - clippedRamp (1/2) (log 3) v) u) :=
-        by
+        primeWeight 3 * deriv
+          (fun v => clippedRamp η (log 3) v - clippedRamp (1/2) (log 3) v) u) := by
       filter_upwards [isOpen_Ioo.mem_nhds ht] with u hu
       exact (hDiffB u hu).deriv
     rw [(hd.congr_of_eventuallyEq hevent).deriv, arithmetic_repr ht.1 ht.2]
