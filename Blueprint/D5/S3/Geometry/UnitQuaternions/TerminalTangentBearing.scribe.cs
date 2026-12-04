@@ -29,6 +29,9 @@ internal sealed class TerminalTangentBearingDocument : IScribeDocumentDefinition
                     + "The first branch gives A=1 and the second gives A=−1. With nonzero Gram determinant "
                     + "and |p|,|q|≤1/2, alignment of the terminal lines occurs exactly at p=q=−1/2. "
                     + "The lower bounds on the two leg dots force this equality when their sum is −1.")),
+                Paragraph(Text("For a rational radius 0≤e<1 with |p|,|q|≤e, the numerator DA=p+q+pq+p²+q² "
+                    + "has absolute value at most 2e+3e² while D≥(1−e)². Hence |A|≤(2e+3e²)/(1−e)². "
+                    + "At e=1/16 the signed magnitude is at most 7/45 and the squared overlap is at most 49/2025.")),
                 Paragraph(Text("The rays represented by x+m and m+y pass through the midpoints of the two "
                     + "specified short arcs. Their squared norms are 2(1+p) and 2(1+q), and their inner product "
                     + "is 1+p+q. Writing κ for their squared normalized overlap, the identity for D(1+A) "
