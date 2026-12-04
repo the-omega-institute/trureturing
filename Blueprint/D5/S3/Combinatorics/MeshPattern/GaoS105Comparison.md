@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Combinatorics/MeshPattern/GaoS105Comparison.occ_s105`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MeshPattern/GaoS105Comparison.occ_s105` (`✓ std3`). ∎
 
-*Citation.* A. Galehenbek, A. L. L. Gao, S. Kitaev, Y.-X. Li, Y. Li, A. Zhanseitov (2026). *Distributions of mesh patterns of short lengths on 132-avoiding permutations*. DOI: [10.48550/arXiv.2612.02532](https://doi.org/10.48550/arXiv.2612.02532). URL: <https://arxiv.org/abs/2612.02532v2>.
+*Citation.* Akyedeli Galehenbek, Alice L. L. Gao, Sergey Kitaev, Ya-Xing Li, Yun Li, Amirzhan Zhanseitov (2026). *Distributions of mesh patterns of short lengths on 132-avoiding permutations*. DOI: [10.48550/arXiv.2612.02532](https://doi.org/10.48550/arXiv.2612.02532). URL: <https://arxiv.org/abs/2612.02532v2>.
 
 *Commentary.*
 

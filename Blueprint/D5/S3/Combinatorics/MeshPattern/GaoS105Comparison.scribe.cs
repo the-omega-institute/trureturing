@@ -6,7 +6,7 @@ internal sealed class GaoS105ComparisonDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/MeshPattern/GaoS105Comparison.";
     private static readonly LibraryNoteRef IdentitySource =
-        LibraryNoteRef.Create("D5/L/PermutationPatterns/galehenbekgaokitaevlilizhanseitov2026mesh");
+        LibraryNoteRef.Create("D5/L/PermutationPatterns/galehenbekgaokitaevlilizhanseitov2026mesh132");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The S105 record comparison.",
