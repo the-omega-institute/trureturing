@@ -20,13 +20,13 @@ noncomputable section
 
 private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℝ → ℂ)
-    (fun _ => ℝ → (ℤ → ℂ) → (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℂ)
+    (fun _ => ℝ → ℕ → (ℤ → ℂ) → (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℂ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ u L a t => gram u L 2 a t) (fun e => nomatch e)
+  realize signature (fun _ _ u => @gram 3 u) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ _ _ _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ _ _ _ _ => 0) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
@@ -35,7 +35,7 @@ private abbrev arena : Arena where
     (_hsupp : ∀ᵐ x : ℝ, x ∉ Set.Icc b (b + w) → u x = 0)
     (a : ℤ → ℂ) (_h0 : a 0 = 1) (_ha : ∀ j, 2 < |j| → a j = 0)
     (_hconj : ∀ j, a (-j) = conj (a j)),
-    (∀ t : Fin 3 → ℝ, (reading.readout () () u L a t).PosSemidef) ↔
+    (∀ t : Fin 3 → ℝ, (reading.readout () () u L 2 a t).PosSemidef) ↔
       ‖a 2 - (a 1) ^ 2‖ ≤ 1 - ‖a 1‖ ^ 2 ∧
       2 * ‖a 2‖ ^ 2 ≤ 1 ∧ ‖a 1‖ ^ 2 + ‖a 2‖ ^ 2 ≤ 1
 
@@ -53,7 +53,7 @@ private theorem badCoefficients_symmetry (j : ℤ) :
   by_cases h : j = 0 ∨ |j| = 2 <;> simp [badCoefficients, h]
 
 private theorem no_positive_triple (reading : Realization signature) (h : arena.Law reading) :
-    ¬ ∀ t : Fin 3 → ℝ, (reading.readout () () box 2 badCoefficients t).PosSemidef := by
+    ¬ ∀ t : Fin 3 → ℝ, (reading.readout () () box 2 2 badCoefficients t).PosSemidef := by
   intro hall
   have hbox : 0 < normalization box := by rw [box_normalization]; norm_num
   have hbad := ((@h box box_memLp hbox 2 1 0 (by norm_num) (by norm_num) box_support
@@ -71,7 +71,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro h
   apply no_positive_triple actual @three_probes_posSemidef_iff
   intro t
-  have he := congrFun (congrFun (congrFun h 2) badCoefficients) t
+  have he := congrFun (congrFun (congrFun (congrFun h 2) 2) badCoefficients) t
   change gram (fun _ => 0) 2 2 badCoefficients t = gram box 2 2 badCoefficients t at he
   change (gram box 2 2 badCoefficients t).PosSemidef
   rw [← he]
@@ -103,7 +103,7 @@ def registration :
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some actual
+  readout := some (realize signature (fun _ _ u => @gram 3 u) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -111,7 +111,7 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.Analytic.MomentMinors.FiveBandTriplePositivity
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "fn", "arg", "body",
