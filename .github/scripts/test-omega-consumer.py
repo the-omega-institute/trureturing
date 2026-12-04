@@ -64,14 +64,14 @@ class ConsumerTests(unittest.TestCase):
         graph.update({"D5.Consumer": {"D5.Prerequisite"}, "Reg.Inherited": {"D5.Consumer"},
                       "Reg.Pure": {"D5.Pure"}, "D5.Unrelated": {"D5.Pure"}})
 
-        def headers(root, sources, *, external):
-            self.assertEqual(set(sources), set(modules))
-            external.update({"D5.Consumer": {"OmegaMath.Base"}, "D5.Pure": {"Mathlib"},
-                             "D5.CommandOnly": {"OmegaBuild.Commands"}})
-            return {name: deps.copy() for name, deps in graph.items()}
+        def headers():
+            result = {name: deps.copy() for name, deps in graph.items()}
+            result["D5.Consumer"].add("OmegaMath.Base")
+            result["D5.Pure"].add("Mathlib")
+            result["D5.CommandOnly"].add("OmegaBuild.Commands")
+            return result
 
-        with patch("lean_artifact_inventory.workspace_modules", return_value=modules), \
-             patch("lean_artifact_inventory.project_imports", side_effect=headers), \
+        with patch.object(consumer, "host_header_graph", side_effect=headers), \
              patch.object(consumer, "portable_adapter") as load_adapter:
             for path, hit in (("D5/Pure.lean", False), ("Reg/Pure.lean", False),
                               ("D5/Removed.lean", False), ("D5/Consumer.lean", True),
@@ -96,12 +96,7 @@ class ConsumerTests(unittest.TestCase):
         adapter.upstream_portable.return_value.import_graph.return_value = ({}, upstream)
         adapter.consumers.return_value = ["Reg.Plan"]
 
-        def headers(root, sources, *, external):
-            external.update({name: deps - sources.keys() for name, deps in host.items()})
-            return {name: deps & sources.keys() for name, deps in host.items()}
-
-        with patch("lean_artifact_inventory.workspace_modules", return_value=host), \
-             patch("lean_artifact_inventory.project_imports", side_effect=headers), \
+        with patch.object(consumer, "host_header_graph", side_effect=lambda: {name: deps.copy() for name, deps in host.items()}), \
              patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
             for path, expected in (("D5/Markers.lean", False), ("Reg/Plan.lean", True), ("D5/Shared.lean", True)):
                 with self.subTest(path=path):
