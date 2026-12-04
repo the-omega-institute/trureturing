@@ -4,7 +4,7 @@
    mirror-E: none(waiver:five-band-sharp-symbol)
    anchors: []
    utility: none
-   digest: Three-probe positivity gives an attained sharp floor for the normalized five-band symbol. -/
+   digest: An attained sharp five-band symbol floor from three-probe positivity. -/
 import D5.S3.Analytic.MomentMinors.FiveBandTriplePositivity
 
 /-! # The sharp five-band symbol floor at three probes -/
@@ -12,7 +12,7 @@ import D5.S3.Analytic.MomentMinors.FiveBandTriplePositivity
 namespace D5.S3.Analytic.MomentMinors.FiveBandSharpSymbol
 
 open MeasureTheory
-open scoped ComplexConjugate
+open scoped ComplexConjugate ComplexOrder
 open MultibandProbePositivity FiveBandTriplePositivity
 open ThreeBandProbePositivity (normalization)
 
@@ -54,10 +54,13 @@ theorem sharp_symbol_floor {u : ℝ → ℂ} (hu : MemLp u 2 volume)
     (hsupp : ∀ᵐ x : ℝ, x ∉ Set.Icc b (b + w) → u x = 0) :
     let r := Real.sqrt (1 / 2)
     let s := Real.sqrt ((1 - r) / 2)
-    IsLeast {v : ℝ | ∃ (a : ℤ → ℂ) (z : ℂ),
+    let admissible (a : ℤ → ℂ) :=
       a 0 = 1 ∧ (∀ j, 2 < |j| → a j = 0) ∧ (∀ j, a (-j) = conj (a j)) ∧
-      (∀ t : Fin 3 → ℝ, (gram u L 2 a t).PosSemidef) ∧ ‖z‖ = 1 ∧
-      v = 1 + 2 * (a 1 * z + a 2 * z ^ 2).re} (1 - 2 * (r + s)) := by
+      (∀ t : Fin 3 → ℝ, (gram u L 2 a t).PosSemidef)
+    (∃ a, admissible a ∧ a 1 = ((-s : ℝ) : ℂ) ∧ a 2 = ((-r : ℝ) : ℂ) ∧
+      1 + 2 * (a 1 + a 2).re = 1 - 2 * (r + s)) ∧
+    (∀ a z, admissible a → ‖z‖ = 1 →
+      1 - 2 * (r + s) ≤ 1 + 2 * (a 1 * z + a 2 * z ^ 2).re) := by
   dsimp only
   let r := Real.sqrt (1 / 2)
   let s := Real.sqrt ((1 - r) / 2)
@@ -81,23 +84,24 @@ theorem sharp_symbol_floor {u : ℝ → ℂ} (hu : MemLp u 2 volume)
       simp [a, attainingCoefficients, hzero, hone, htwo]
     have hc : ∀ j, a (-j) = conj (a j) := by
       intro j
-      simp [a, attainingCoefficients, apply_ite]
-    refine ⟨a, 1, h0, hb, hc, ?_, norm_one, ?_⟩
+      simp only [a, attainingCoefficients, abs_neg, neg_eq_zero]
+      split_ifs <;> simp
+    refine ⟨a, ⟨h0, hb, hc, ?_⟩, h1, h2, ?_⟩
     · apply (three_probes_posSemidef_iff hu hU hL hw hsupp a h0 hb hc).2
       rw [h1, h2, ← Complex.ofReal_pow, ← Complex.ofReal_sub]
       simp only [Complex.norm_real, Real.norm_eq_abs, abs_neg, abs_of_nonneg hr,
         abs_of_nonneg hs, sq_abs]
       rw [abs_of_nonpos (by nlinarith [sq_nonneg (-s)] : -r - (-s) ^ 2 ≤ 0)]
       exact ⟨by nlinarith, by nlinarith, by nlinarith⟩
-    · simp only [h1, h2, one_pow, mul_one, Complex.add_re, Complex.ofReal_re]
+    · simp only [h1, h2, Complex.add_re, Complex.ofReal_re]
       ring
-  · rintro v ⟨a, z, h0, hb, hc, hPSD, hz, rfl⟩
+  · rintro a z ⟨h0, hb, hc, hPSD⟩ hz
     obtain ⟨hconsecutive, hdoubled, _⟩ :=
       (three_probes_posSemidef_iff hu hU hL hw hsupp a h0 hb hc).1 hPSD
     let x := a 1 * z
     let y := a 2 * z ^ 2
-    have hx : ‖x‖ = ‖a 1‖ := by simp [x, norm_mul, hz]
-    have hy : ‖y‖ = ‖a 2‖ := by simp [y, norm_mul, norm_pow, hz]
+    have hx : ‖x‖ = ‖a 1‖ := by simp [x, hz]
+    have hy : ‖y‖ = ‖a 2‖ := by simp [y, norm_pow, hz]
     have hphase : y - x ^ 2 = (a 2 - (a 1) ^ 2) * z ^ 2 := by
       dsimp [x, y]
       ring
