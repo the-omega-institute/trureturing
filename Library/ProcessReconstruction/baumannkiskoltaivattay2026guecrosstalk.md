@@ -802,6 +802,457 @@ assert exp_lower(Q(4)) > 54
 print("Exact rational bounds passed for the weak-noise expansion, theta variance, torus slice, and strong-noise shell tail.")
 ```
 
+## Joint weak-noise and high-rank limits in any fixed number of modes
+
+Fix M=n>=3, put
+d=n-2, L=n(n-1)/2, K=k+(n-1)/2, x=sigma², c=Kx, and
+gamma=n/(2 floor(n²/4)). All Gaussian covariances are variance one in
+the real Hilbert-Schmidt coordinates as in the source.
+
+For every fixed mode count n and all sufficiently large ranks, the
+multiplier is strictly positive simultaneously over all real noise
+strengths. More precisely, for x=c/K and c in any compact subset of
+(0,∞), the two contributions have uniform equivalents.
+
+```text
+ε_k(n,√(c/K)) = A_n(c) exp(−cK) (1+o(1))
+             + B_n(c) √K exp(−π²K/c) (1+o(1)),
+A_n(c) = (c/sinh c) [c/(2 sinh(c/2))]^(2n−4),
+B_n(c) = 2^(5−2n) π^(4n−11/2) c^(−(2n−5/2)).
+```
+
+Each error is relative to its own term. The inverse amplification has
+logarithmic rate min(c,π²/c) per rank if the ideal sector is visible.
+At c=π the two exponentials agree and the winding contribution
+dominates by its factor √K. The contour estimate for the first
+term is uniform on 0≤c≤b<π, with A_n(0)=1.
+
+### The bounded Gaussian contour shift
+
+Let rho_i=(n+1-2i)/2 and D=diag(1,0,...,0,-1). Write Lambda=k D+rho
+as a traceless diagonal matrix. The representation in Proposition 6
+has highest weight (k,0,...,0,-k). Weyl's character formula and the
+Harish-Chandra–Itzykson–Zuber integral give the exact identity
+
+```text
+chi_k(exp(i sigma G))/dim(V_k)
+ = I_sigma(G,Lambda)/J(sigma G),
+I_sigma(G,Lambda)= integral_U exp(i sigma Tr(G U Lambda U*)) dU,
+J(B)=prod_(i<j) sinc((lambda_i(B)-lambda_j(B))/2).
+```
+
+Use the traceless part G of H, because the central coordinate cancels.
+Its n²-1 real coordinates in any orthonormal Hermitian basis are
+independent standard normals. We may assume sigma>0 by symmetry.
+Choose R with sqrt(2)b<R<sqrt(2)pi. Truncate to the ball ||G||<=R/sigma.
+The character bound |chi_k|<=dim(V_k) bounds the omitted integral
+by a polynomial in 1/sigma times exp(-R²/(2x)), using the Gaussian
+radial tail. On the ball J has no zeros. Conjugation invariance of
+the Gaussian, domain, and J permits replacing the orbital integral
+by exp(i sigma Tr(G Lambda)) on this truncated domain.
+
+Put E=Lambda/||Lambda|| and a=sigma||Lambda||. Decompose G=V+zE
+orthogonally, so z is a real standard normal independent of V.
+At fixed ||V||<=R/sigma the z interval is [-l,l],
+l=sqrt(R²/x-||V||²). Shift this interval to [-l+ia,l+ia] by a
+rectangular contour. On the contour the Hermitian part of
+sigma(V+zE) has Frobenius norm <=R. The real part of each
+eigenvalue lies between the smallest and largest eigenvalues
+of the Hermitian part. Their difference is <=sqrt(2)R.
+Thus each half-difference w has |Re w|<=R/sqrt(2)<pi.
+On this strip, |sin w|²=sin²(Re w)+sinh²(Im w) implies
+|sin w/w|>= sin(R/sqrt(2))/(R/sqrt(2))>0. Hence 1/J is
+uniformly bounded there. It is holomorphic in z on the strip
+containing the rectangle, using locally analytic eigenvalues
+away from collisions and removable singularities at collisions.
+The distinct eigenvalues of E give a nonzero leading coefficient
+for the discriminant in z.
+Symmetry makes the product single-valued across branch choices.
+
+On a vertical edge z=±l+i eta, 0<=eta<=a, the Gaussian and
+character exponential have modulus
+
+```text
+exp(-l²/2) exp(eta²/2-a eta) <= exp(-l²/2).
+```
+Multiplying by the transverse Gaussian gives exp(-R²/(2x)).
+The transverse domain has polynomial volume in 1/sigma and the
+vertical edge length a is O(1/sigma) for bounded c. Consequently
+
+```text
+epsilon_k = exp(-a²/2) E[1_(||G||<=R/sigma) / J(sigma G+i x Lambda)]
+                + O(x^(-N) exp(-R²/(2x)))
+```
+
+for some fixed N, uniformly for 0<c<=b at sufficiently high k.
+Here the shifted Gaussian identity in z is exact and the expectation
+may be complex before taking its real part. Since
+
+```text
+||Lambda||²/2 = K²+||rho||²/2-(n-1)²/4,
+```
+the exponential error is o(exp(-cK)) uniformly as K→infinity:
+R²/2-b²>0 and K sigma²<=b. Also a²/2=cK+O(x).
+Uniformly for c in [0,b], sigma G tends to zero in probability,
+x Lambda-cD tends to zero, and the truncation tends to the whole
+space. The bounded reciprocal on the strip and continuity on a
+neighborhood of the compact set {icD:0<=c<=b} give the uniform
+limit of the expectation, J(icD)^(-1)=A_n(c). At c=0 use the
+exact identity epsilon_k(n,0)=1. This proves the inner regime.
+
+### Signed moments of the Fourier coefficients
+
+Let m=(m_i) be a sum-zero integer weight, s(m)=sum |m_i|/2, and
+Phi_x(m)=E exp(i sqrt(x) m.lambda). The normalized eigenspace
+dimension is (H_k-H_(k-1))(H_k+H_(k-1)), H_k=binom(k+n-1,n-1).
+The unnormalized numerator is
+
+```text
+sum_m 1_(s<=k) W_k(s) Phi_x(m),
+W_k(s)=prod_(i=1)^d (k+i-s)/d!.
+```
+Use W_k without the support restriction to define a completed sum.
+
+For the periodized density g_x, use coordinates sqrt(x)(lambda_i-lambda_n),
+i<n, modulo 2pi and probability Haar measure. Its Fourier
+coefficients are Phi_x(m) with m_n=-sum_(i<n)m_i. The unperiodized
+density relative to Lebesgue measure is
+
+```text
+p_x(y)=x^(-(n²-1)/2) Delta(y,0)^2 exp[-Q(y)/x]
+        / [sqrt(n) (2pi)^((n-1)/2) Z_n],
+Q(y)=(sum y_i²-(sum y_i)^2/n)/2,  Z_n=prod_(j=1)^n j!.
+```
+
+This follows by integrating the common eigenvalue coordinate in
+the variance-one GUE density. Haar periodization multiplies the
+lattice sum by (2pi)^(n-1).
+
+For each j=0,...,d, the signed Fourier moment
+
+```text
+M_j(x)=(-1)^j sum_m s(m)^j Phi_x(m)
+```
+is strictly positive for all sufficiently small x>0. For j=0 this
+is simply the positive wrapped density at zero. To prove the other
+claims, expand s^j=2^(-j)(sum_i |m_i|)^j. For a monomial supported on
+a set J of r distinct indices, put p=n-r>=2 and choose n outside
+J as reference by permutation symmetry. A factor |m_i| gives
+the Fourier multiplier |D_i|. Evaluated at zero in coordinate i
+its integral is the probability-Haar integral of the second
+difference f(0)-(f(theta)+f(-theta))/2 divided by 1-cos theta.
+A higher power |m_i|^l gives (-partial_i²)^floor(l/2) and an
+additional |D_i| if l is odd. This integral and its products are
+bounded on finitely many sup norms of derivatives of the slice,
+by Taylor's theorem.
+
+In the slice with unmarked coordinates set to zero, each lift
+has pinned phase differences z_i=2pi l_i, including z_n=0.
+Lift contributions where any two pinned coordinates coincide
+vanish identically on the slice, and every derivative in marked
+coordinates retains that vanishing. For distinct pinned integers
+let mu be their phase mean. Write u_i=y_i-mu for the r free phases.
+Completing the square gives exactly
+
+```text
+Q(y) = (sum_pinned (z_i-mu)^2)/2
+     + (sum_marked u_i²-(sum_marked u_i)^2/n)/2.
+```
+The minimum pinned cost is
+
+```text
+E_p=pi² p(p²-1)/6,
+```
+attained exactly by consecutive pinned integer lifts. This follows
+by writing the centered square norm as p^(-1) times the sum of all
+squared pairwise differences. Sorting the p integers gives each
+pairwise difference at least its index difference. The next cost
+is separated by a positive gap since the costs belong to the
+discrete lattice (2pi²/p) Z.
+
+For each of the finitely many minimizing pinned tuples, multiply
+the marked lift summand by a product of smooth cutoffs supported
+on |u_i|<delta and equal to one on |u_i|<=delta/2, for any fixed
+0<delta<pi/4. Periodize these localized summands in the marked
+coordinates. At most one marked lift per coordinate contributes
+in this support. The remainder, including the nonminimal pinned
+tuples, and any fixed number of its derivatives in the marked
+coordinates are O(x^(-N) exp[-(E_p+eta)/x]) for some eta>0.
+Indeed the free quadratic form has smallest eigenvalue p/n
+and hence a positive gap whenever a cutoff removes mass.
+The pinned coordinates have the stated discrete gap. Factoring
+out a strictly smaller gap leaves a summable fixed Gaussian
+times a polynomial in the lift indices for x<=1. The underlying
+difference-coordinate quadratic is coercive since the reference
+coordinate is always zero. This also justifies all termwise
+Fourier and derivative operations.
+
+For a leading monomial with r=j distinct indices, each power is
+one. Every localized summand vanishes as soon as a marked angle
+is set to zero. When p is even, its phase mean is pi modulo 2pi
+and the support misses zero. When p is odd, its phase mean is
+zero modulo 2pi, and setting a marked angle to zero inside the
+support forces its lift to be the middle pinned lift, killing
+the Vandermonde. Consequently the product of the second-difference
+operators on that local contribution has sign (-1)^j: all terms
+with any marked angle set to zero vanish and, after integrating
+the symmetrization over the symmetric torus, the remaining
+term is exactly (-1)^j times
+
+```text
+int local density * prod_(i in J) (1-cos theta_i)^(-1) dHaar.
+```
+This integral is finite, since in the odd case each singular
+factor has a canceled quadratic Vandermonde zero, and is strictly
+positive. It is bounded from below by a fixed power of x times
+a positive constant times exp(-E_p/x): restrict each u_i/sqrt(x)
+to disjoint fixed positive intervals and use the explicit
+Vandermonde and Gaussian formulas. Every other factor is bounded
+there by constants or powers of x. Hence the exponentially
+gapped remainder cannot change the sign.
+
+For a monomial with r<j distinct indices the minimum pinned cost
+is strictly larger because E_(n-r)>E_(n-j). The derivative
+norm bound above shows these terms are exponentially smaller than
+the leading distinct-index monomials. Their x-dependent factors
+are at most polynomial. All distinct-index monomials have the
+same sign (-1)^j by symmetry. Hence M_j(x)>0 for every
+j=0,...,d at sufficiently small x.
+
+### Leading coefficient from the two pinned modes
+
+At the top degree j=d, p=2, the two minimizing pinned lifts have
+difference z=±2pi and mean pi modulo 2pi. The product of the slice
+denominators tends to 2^(-d). Integration of g_x on the d marked
+coordinates gives the periodized density of the pinned difference
+at zero, relative to probability Haar measure on one circle. Write
+
+```text
+W(x)=2pi sum_(l in Z) int_R^d p_x(y_1,...,y_d,2pi l) dy_1...dy_d.
+```
+
+Only the pinned lifts ±1 contribute at leading order. At fixed
+z=±2pi, set y_i=z/2+sqrt(x) v_i. The Vandermonde product is
+
+```text
+z² prod_i (x v_i²-z²/4)^2 x^(d(d-1)/2) Delta(v)^2,
+```
+and the Jacobian gives x^(d/2). The resulting Gaussian integral is
+
+```text
+int Delta(v)^2 exp[-(sum v_i²-(sum v_i)^2/n)/2] dv
+   = sqrt(n/2) (2pi)^(d/2) Z_d.
+```
+Only the common scalar direction changes variance, by n/2.
+Dominated convergence after this substitution gives
+
+```text
+W(x) ~ 8 pi^(4d+5/2) / [(n-1)! n!] *
+          x^(-(2n-5/2)) exp(-pi²/x).
+```
+The other lift terms and slice remainder have a strictly larger
+exponential cost. Applying the same dominated convergence to
+the product of the slice denominators gives the additional
+factor 2^(-d) for each leading product of |D_i|. There are
+binom(n,2) choices of the pinned pair and the expansion of s^d
+gives d!/2^d for each distinct-index term. The leading coefficient
+(-1)^d/d! of W_k(s) therefore makes the contribution of degree d
+equivalent to
+
+```text
+binom(n,2) 4^(-d) W(x).
+```
+
+### Inclusion-exclusion at the finite cutoff
+
+Write the cutoff correction as
+
+```text
+T_k(x) = sum_(s>k) W_k(s) sum_(m:s(m)=s) Phi_x(m).
+```
+The true character numerator is the completed polynomial sum minus
+T_k(x), with the polynomial and restricted weights defined above. For fixed s>k, first assign the
+strictly positive coordinates to a set P and the nonpositive coordinates
+to its complement N. The group sums are then s and -s. For every
+nonempty P and N, expand the sign restriction by multiplying
+the factors 1 minus the indicator of the wrong sign in each coordinate.
+A term of this expansion fixes a subset U of wrong-sign coordinates with
+factor (-1)^|U|. The fixed entries u have u_i<=0 for i in P and u_i>0 for
+i in N. The remaining entries in each group are unrestricted integers
+whose sums are s-sum_(P intersect U) u_i and -s-sum_(N intersect U) u_i.
+They have respective absolute sizes at least s. In each nonempty
+term at least one free index is required in each group.
+
+Write p,q for the free counts in P,N. The free-lattice sum has a coset
+of the orthogonal direct sum of root lattices A_(p-1), A_(q-1) with
+linear space V inside the real sum-zero space. Its perpendicular
+component m0 consists of the fixed u and the group means on the
+free coordinates. Thus
+
+```text
+||m0||²/2 >= ||u||²/2 + (1/p+1/q)s²/2,
+||m0|| <= C_n(s+||u||).
+```
+This separates the Gaussian penalty of the wrong coordinates,
+the group means, and the free lattice directions.
+
+### Gaussian cancellation within a free group
+
+Use Fourier transform convention exp(-2pi i <eta,v>) in V.
+Poisson summation on the free lattice coset expresses its sum via
+a Fourier sum over the dual root lattices, with bounded unit phases
+from the coset and a fixed covolume factor. We need both a Gaussian
+bound and an exact zero condition for this partial transform.
+
+The full transform Phi_x on the Euclidean sum-zero space is
+the characteristic function of the scaled, centered GUE eigenvalues,
+whose density is proportional to Delta(y)^2 exp(-||y||²/(2x)).
+The overall normalization is immaterial to the zero condition.
+For fixed m0 in V-perp, partial Fourier inversion shows that the
+transform in v of Phi_x(m0+v) vanishes whenever two coordinates
+of 2pi eta within a free group coincide. Indeed it integrates
+the squared Vandermonde Gaussian over y with V-projection 2pi eta
+while adding only a plane-wave factor in V-perp.
+In that affine plane every y has the same differences as 2pi eta
+within each free group. A repeated coordinate in such a group
+annihilates the squared Vandermonde identically. All inversions are
+on Schwartz functions and the restriction formula follows by
+Fourier inversion on V with the perpendicular coordinates integrated.
+
+In the dual lattice, coordinates in a free group have integral
+differences and zero sum. The nonzero contributions must therefore
+use distinct integer-spaced coordinates in each free group of
+size at least two. This costs ||2pi eta||²/2 >= pi² if either
+group has size at least two. To see the inequality choose two
+distinct coordinates from such a group, with absolute difference
+at least 2pi, and use a²+b² >= (a-b)²/2.
+
+The explicit polynomial Gaussian form of Phi_x gives the other
+bound by Fourier transformation in V. Rescale the V-coordinate
+by 1/sqrt(x). The resulting transform is a fixed polynomial in
+sqrt(x) m0 and 2pi eta/sqrt(x) times the scalar
+
+```text
+x^(-dim(V)/2) exp(-x||m0||²/2 - ||2pi eta||²/(2x)).
+```
+The Gaussian-polynomial Fourier identity proves this expression,
+including coefficients independent of x. Thus after summing over
+the allowed dual lattice points and the wrong entries, the contribution
+at shell s from terms with p+q>=3 is bounded in absolute value
+by
+
+```text
+C_n x^(-N) (1+s)^N exp(-pi²/x - gamma x s²),  0<x<=1,
+```
+for some fixed N. For the dual-point sum keep the factor exp(-pi²/x)
+and bound the leftover by a summable fixed Gaussian times a polynomial
+in ||eta||. For the wrong-entry sum use the remaining
+exp(-x||u||²/2) with polynomial moments, at a polynomial cost in 1/x.
+There are only finitely many choices for the index sets.
+
+At x=c/K, uniformly in compact positive c intervals, the weighted
+sum over s>k of these terms is o(x^(-(2n-5/2)) exp(-pi²/x)),
+the leading completed sum. Indeed
+x s²>=x k²+2xk(s-k). The second term gives a uniform summable
+geometric tail with its polynomial factors, and the first term
+is of order K. Likewise, uniformly for x small and kx>=b'>0,
+the bound is O(x^(-N') exp[-(pi²+gamma b'^2)/x]), because (1+k)^N exp(-gamma x k²) decreases in k on
+k>=b'/x once x is small.
+
+### The contribution from two large coordinates
+
+Here exactly d entries are assigned wrong signs. Choose the two
+free positions in n(n-1) ordered ways. For each u in Z^d, the
+remaining sign assignment is unique: a wrong entry with u_i<=0
+belongs to P, and a wrong entry with u_i>0 belongs to N.
+Let u_plus and u_minus denote the respective sums of its positive
+entries and magnitudes of its negative entries. The full vector is
+
+```text
+m(s,u)=(s+u_minus, -s-u_plus, u)
+```
+up to an index permutation. There is no free-lattice sum and the
+inclusion-exclusion coefficient is (-1)^d. The part of T_k from
+these terms is therefore exactly
+
+```text
+n(n-1) sum_(h>=1) binom(h-1,d) sum_(u in Z^d) Phi_x(m(k+h,u)).
+```
+Here the polynomial W_k(k+h)=(-1)^d binom(h-1,d) cancels the sign.
+The first d summands vanish as dictated by the polynomial.
+
+Put a=(n-1)/2. For fixed h and u and x=c/K,
+
+```text
+x||m(k+h,u)||²/2 = cK+c(2h-2a+||u||_1)+O(K^-1).
+```
+In the shifted squared Vandermonde polynomial, exactly 2n−3 edges
+touch one of the two free positions. After scaling their squared
+factors by K^(-1), they contribute (−c)^(2n−3) times 4 in total.
+The extreme-to-extreme gap has ratio 2 in m/K, and the other
+2n−4 edges have absolute ratio 1. The remaining edges connect
+entries of u, whose shifts vanish. The Gaussian expectation of
+their squared Vandermonde is Z_d. Since 2n−3 is odd, the precise limit is
+
+```text
+K^(−(2n−3)) exp(cK) Phi_(c/K)(m(k+h,u))
+  -> -4 c^(2n−3) (Z_d/Z_n) exp[-c(2h-2a+||u||_1)].
+```
+
+This limit and the formula for the exponential are uniform on
+compact positive c intervals for each fixed h,u. To sum the limits,
+each of the 2n−3 large squared factors divided by K is bounded by
+a fixed polynomial in 1+h+||u|| and the Gaussian coordinates.
+The small-pair factors have the same kind of bound with no K
+division. After integration, the polynomial majorant is multiplied
+by exp[-a0(h+||u||_1)] for some a0>0 independent of K,c on a
+given compact interval. In fact ||m||²/2>=s²+s||u||_1 and s/K
+is eventually bounded below by 1/2. This justifies uniform
+dominated convergence, including the polynomial binomial weight.
+
+Since dim(V_k)~2 K^(2n−3)/[(n-1)!(n-2)!], the negative of this part of
+T_k divided by dim(V_k) has equivalent
+
+```text
+2 c^(2n−3) exp((n-1)c) exp(-cK)
+   * sum_(h>=1) binom(h-1,d) exp(-2ch)
+   * sum_(u in Z^d) exp(-c||u||_1).
+```
+Set z=exp(-c). The first sum equals z^(2d+2)/(1-z²)^(d+1), and
+the second equals [(1+z)/(1-z)]^d. The coefficient simplifies
+to A_n(c). This term is positive at leading order.
+
+For the uniform positivity at all x small with Kx>=b>pi, we also
+need a direct bound when c is unbounded. In this part use only
+||m||²/2>=s²+||u||²/2 from the two free groups. The original
+Gaussian polynomial bound and wrong-entry sum give at most
+C x^(-N)(1+s)^N exp(-x s²). Summing s>k then gives
+O(x^(-N') exp[-b'^2/x]) for any pi<b'<b and all sufficiently
+small x, by the previous monotonicity estimate with kx>=b'.
+Both the one-coordinate-per-group part and the remaining parts
+are therefore negligible relative to the positive completed
+sum, uniformly in this region.
+
+### Positivity at all noise strengths for sufficiently high rank
+
+For x=c/K on compact positive c intervals, the completed sum has the
+positive leading winding term derived above,
+and the parts of the cutoff with a free group of size at least two
+are negligible relative to that term. The remaining cutoff part
+has the opposite sign and the exact strictly positive equivalent
+A_n(c) exp(-cK) after subtraction. This proves the two-term formula,
+including c=pi. It proves positivity at sufficiently large k on
+any compact positive c interval since A_n and B_n are uniformly
+strictly positive there.
+
+For inner c in [0,b0], b0<pi, reuse the uniform contour argument
+above. For c>=b1>pi with x sufficiently
+small, the uniform tail bounds above apply. On x bounded
+away from zero, reuse the uniform eventual high-rank theorem
+from the pinned Library note. Select one compact interval to
+bridge b0 to b1. This covers every real sigma for all sufficiently
+large ranks at each fixed n.
+
 ## Reproducing the rational checks
 
 Save the three Python blocks under their indicated filenames in one
