@@ -183,11 +183,11 @@ test gate: resolve_report_workspace = report_workspace=$$(MISE_ACTIVATE_AGGRESSI
 test gate: bind_report_workspace = TRURETURING_ADMISSION_REPORT_WORKSPACE="$$report_workspace"
 endif
 ifneq ($(wildcard Meta/scribe-content/mise.toml),)
-test gate: resolve_scribe_content = scribe_content=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe);
-test gate: bind_scribe_content = TRURETURING_SCRIBE_CONTENT="$$scribe_content"
+gate: resolve_scribe_content = scribe_content=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/scribe-content exec http:trureturing-scribe-content -- /usr/bin/which trureturing-scribe);
+gate: bind_scribe_content = TRURETURING_SCRIBE_CONTENT="$$scribe_content"
 endif
-test: resolve_delta_projects = $(resolve_report_workspace) $(resolve_scribe_content)
-test: source_admission = $(bind_report_workspace) $(bind_scribe_content)
+test: resolve_delta_projects = $(resolve_report_workspace)
+test: source_admission = $(bind_report_workspace)
 gate: resolve_delta_projects = runtime=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C "$(CURDIR)" exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime); $(resolve_report_workspace) $(resolve_scribe_content)
 gate: source_admission = TRURETURING_SOURCE_ADMISSION="$$admission" TRURETURING_DELTA_ADMISSION="$$admission" TRURETURING_DELTA_SCRIBE_PROJECTION="$$scribe" TRURETURING_ENGINEERING_PROJECT_FILES="$${runtime%/*}/engineering-project-files.txt" $(bind_report_workspace) $(bind_scribe_content)
 endif
