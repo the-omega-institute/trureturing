@@ -6,7 +6,19 @@ How does the native bilateral gate average a displacement between two routes?
 
 A native address denotes a quaternion with real part one half and independent signs on the three imaginary halves. Select a left and a right address uniformly. Each acts on the same four-coordinate displacement, by left multiplication and conjugated right multiplication respectively.
 
-**Theorem 1.1 (The uncentered second moment is isotropic at every right address).**
+**Theorem 1.1 (Every native address gives a quaternion of squared norm one).**
+
+$$\operatorname{normSq}\left(\operatorname{unit}\left(r\right)\right) = 1$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/BilateralRouteMoments.unit_normSq` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Each of the four coordinates contributes one quarter to the squared norm. Flipping an address sign changes the corresponding imaginary coordinate. Replacing the quaternion by zero makes its squared norm zero.
+
+**Theorem 1.2 (The uncentered second moment is isotropic at every right address).**
 
 $$momentLaw(e, momentRead(e))$$
 
@@ -23,5 +35,6 @@ An independent fair choice of displacement sign makes the mean zero and keeps th
 ## References
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/BilateralRouteMoments.bilateral_route_moments`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/BilateralRouteMoments.unit_normSq`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/HurwitzAxisCovariance](HurwitzAxisCovariance.md)
 - Dependency: [D5/S3/Geometry/UnitQuaternions/QuaternionQuarticFrame](QuaternionQuarticFrame.md)
