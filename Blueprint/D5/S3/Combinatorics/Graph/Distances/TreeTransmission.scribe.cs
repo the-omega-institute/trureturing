@@ -52,6 +52,7 @@ internal sealed class TreeTransmissionDocument : IScribeDocumentDefinition
                 H("Moving toward a vertex across the cut"),
                 StatementSource.FromAuthor(Disp(Seq(
                     Forall, Sp, Open, Sp, F.Id("V"), Sp, Colon, Sp, Named("Type"), Sp, Close, Sp, Comma, Sp,
+                    OpenBracket, Sp, Named("DecidableEq"), Sp, Open, Sp, F.Id("V"), Sp, Close, Sp, CloseBracket, Sp,
                     Forall, Sp, Open, Sp, F.Id("G"), Sp, Colon, Sp, Named("SimpleGraph"), Sp, Open, Sp, F.Id("V"), Sp,
                     Close, Sp, Close, Sp, Comma, Sp, Forall, Sp, Open, Sp, F.Id("h"), Sp, Colon, Sp,
                     Named("IsTree"), Sp, Open, Sp, F.Id("G"), Sp, Close, Sp, Close, Sp, Comma, Sp, Forall, Sp,
@@ -126,6 +127,7 @@ internal sealed class TreeTransmissionDocument : IScribeDocumentDefinition
                 H("Transmission difference across an edge"),
                 StatementSource.FromAuthor(Disp(Seq(
                     Forall, Sp, Open, Sp, F.Id("V"), Sp, Colon, Sp, Named("Type"), Sp, Close, Sp, Comma, Sp,
+                    OpenBracket, Sp, Named("DecidableEq"), Sp, Open, Sp, F.Id("V"), Sp, Close, Sp, CloseBracket, Sp,
                     OpenBracket, Sp, Named("Fintype"), Sp, Open, Sp, F.Id("V"), Sp, Close, Sp, CloseBracket, Sp,
                     Forall, Sp, Open, Sp, F.Id("G"), Sp, Colon, Sp, Named("SimpleGraph"), Sp, Open, Sp, F.Id("V"), Sp,
                     Close, Sp, Close, Sp, Comma, Sp, Forall, Sp, Open, Sp, F.Id("h"), Sp, Colon, Sp,

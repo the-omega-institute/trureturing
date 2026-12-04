@@ -34,17 +34,13 @@ $$\forall (V: \operatorname{Type}), [\operatorname{Fintype}\left(V\right)] \fora
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/PathTransmission.tamura_path_maximum` (`✓ std3`). ∎
 
-*Resolves.* `Problems/tamura-palacios-petojevic-conjecture-7-2` (proved) by `D5/S3/Combinatorics/Graph/Distances/PathTransmission.tamura_path_maximum`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"tamura-palacios-petojevic-conjecture-7-2","declaration_gid":"D5/S3/Combinatorics/Graph/Distances/PathTransmission.tamura_path_maximum","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Shunya Tamura; José Luis Palacios; Aleksandar Petojević (2026). *The Hitting Time Asymmetry Index of Graphs*. DOI: [10.48550/arXiv.2612.03860](https://doi.org/10.48550/arXiv.2612.03860). URL: <https://arxiv.org/abs/2612.03860v1>.
 
 *Commentary.*
 
-For every finite simple tree T of order n and each natural index from one through floor(n/2), the gap between its k largest and k smallest transmissions is bounded by the same gap on the path of order n. The centroid charge bounds the tree gap and cancels exactly on the path, where the two thresholds are attained.
+For every finite simple tree T of order n and each natural index from one through floor(n/2), the gap between its k largest and k smallest transmissions is bounded by the same gap on the path of order n. The centroid charge bounds the tree gap and cancels exactly on the path, whose tail selections give equality in the bound at the two thresholds.
 
 ## References
 

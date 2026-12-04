@@ -30,7 +30,7 @@ The chosen walk satisfies the path predicate from the unique path property.
 
 **Theorem 1.3 (Moving toward a vertex across the cut).**
 
-$$\forall ( V : \operatorname{Type} ) , \forall ( G : \operatorname{SimpleGraph} ( V ) ) , \forall ( h : \operatorname{IsTree} ( G ) ) , \forall ( u v x : V ) , \operatorname{Adj} ( G , u , v ) \land v \in \operatorname{support} ( \operatorname{treePath} ( h , u , x ) ) \implies \operatorname{dist} ( G , u , x ) = \operatorname{dist} ( G , v , x ) + 1$$
+$$\forall ( V : \operatorname{Type} ) , [ \operatorname{DecidableEq} ( V ) ] \forall ( G : \operatorname{SimpleGraph} ( V ) ) , \forall ( h : \operatorname{IsTree} ( G ) ) , \forall ( u v x : V ) , \operatorname{Adj} ( G , u , v ) \land v \in \operatorname{support} ( \operatorname{treePath} ( h , u , x ) ) \implies \operatorname{dist} ( G , u , x ) = \operatorname{dist} ( G , v , x ) + 1$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/TreeTransmission.edge_distance_of_mem` (`✓ std3`). ∎
 
@@ -78,7 +78,7 @@ This finite set contains the destinations whose path from the first endpoint inc
 
 **Theorem 1.7 (Transmission difference across an edge).**
 
-$$\forall ( V : \operatorname{Type} ) , [ \operatorname{Fintype} ( V ) ] \forall ( G : \operatorname{SimpleGraph} ( V ) ) , \forall ( h : \operatorname{IsTree} ( G ) ) , \forall ( u v : V ) , \operatorname{Adj} ( G , u , v ) \implies \operatorname{transmission} ( G , v ) - \operatorname{transmission} ( G , u ) = \operatorname{card} ( V ) - 2 \cdot \operatorname{card} ( \operatorname{childSide} ( h , u , v ) )$$
+$$\forall ( V : \operatorname{Type} ) , [ \operatorname{DecidableEq} ( V ) ] [ \operatorname{Fintype} ( V ) ] \forall ( G : \operatorname{SimpleGraph} ( V ) ) , \forall ( h : \operatorname{IsTree} ( G ) ) , \forall ( u v : V ) , \operatorname{Adj} ( G , u , v ) \implies \operatorname{transmission} ( G , v ) - \operatorname{transmission} ( G , u ) = \operatorname{card} ( V ) - 2 \cdot \operatorname{card} ( \operatorname{childSide} ( h , u , v ) )$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/TreeTransmission.transmission_edge` (`✓ std3`). ∎
 

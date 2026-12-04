@@ -45,11 +45,9 @@ internal sealed class PathTransmissionDocument : IScribeDocumentDefinition
                         "For every finite simple tree T of order n and each natural index from one through "
                         + "floor(n/2), the gap between its k largest and k smallest transmissions is bounded by "
                         + "the same gap on the path of order n. The centroid charge bounds the tree gap and "
-                        + "cancels exactly on the path, where the two thresholds are attained."))),
-                DescribeRole.Theorem,
-                new OpenProblemResolutionClaim(
-                    ProblemSlugRef.Create("tamura-palacios-petojevic-conjecture-7-2"),
-                    ResolutionKind.Proved)))));
+                        + "cancels exactly on the path, whose tail selections give equality in the bound at "
+                        + "the two thresholds."))),
+                DescribeRole.Theorem))));
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula Call(string name, params Formula[] arguments) =>
