@@ -28,7 +28,10 @@ internal sealed class AiresKahnVarianceDocument : IScribeDocumentDefinition
                     Paragraph(Text("Equation (66) holds for this law. The slice covariance bound controls variance by the "
                         + "second moment of the insertion window. The deletion-window survival comparison bounds that "
                         + "second moment, and the length-biased deletion identities transfer it to the original measure."))),
-            DescribeRole.Theorem),
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("aires-kahn-2025-order-polytope-variance"),
+                ResolutionKind.Proved)),
             Describe.Lean(
                 DescribeId.Create("aires-kahn-variance-equality"),
                 DeclarationHandle.Create(Module + ".airesKahn_conjecture_12_8_variance_eq_iff_noMarkCross"),
@@ -39,12 +42,18 @@ internal sealed class AiresKahnVarianceDocument : IScribeDocumentDefinition
                     Paragraph(Text("Equality in (66) holds exactly when no element incomparable with x is comparable "
                         + "to any element comparable with x. Equivalently, no strict predecessor of x lies below "
                         + "an incomparable element and no strict successor lies above one.")),
-                    Paragraph(Text("A cross-comparison gives a positive-volume box that enters the deletion region as "
-                        + "the threshold increases. The resulting strict window moment bound gives strict variance "
-                        + "inequality under the original uniform measure.")),
-                    Paragraph(Text("Without cross-comparisons, the three coordinate blocks factor on each interior "
-                        + "slice. Affine scaling makes the normalized gaps constant, and the deletion moment "
-                        + "comparison is an equality. Both arguments allow empty blocks."))),
+                    Paragraph(Text("The original events R − Q ≥ 1 − exp(−s) shrink as s increases. The logarithmic "
+                        + "change of coordinates gives growing transformed domains. A cross-comparison puts a box "
+                        + "of positive volume in the transformed domain at log 32 outside the domain at log 2. "
+                        + "The box has positive weighted mass, so the deletion mass divided by the "
+                        + "threshold-dependent exponential Jacobian factor strictly increases between those "
+                        + "thresholds. This yields strict window moment and variance bounds under the original "
+                        + "uniform law.")),
+                    Paragraph(Text("Without cross-comparisons, the three coordinate blocks factor on each slice "
+                        + "with F(x) = t and 0 < t < 1. Affine scaling makes the conditional mean predecessor "
+                        + "gap divided by t and the conditional mean successor gap divided by 1 − t constant "
+                        + "in t. The slice covariance and deletion-window moment bounds both attain equality. "
+                        + "The argument allows empty blocks."))),
                 DescribeRole.Theorem))));
 
     private static Formula Equation()
