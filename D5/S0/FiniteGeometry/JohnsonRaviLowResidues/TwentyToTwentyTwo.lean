@@ -690,4 +690,10 @@ theorem problem_7_1_twenty_to_twenty_two {n s t : ℕ}
   · rintro k ⟨A, B, hA, hB, rfl⟩
     exact_mod_cast hmax.2 ⟨A, B, hA, hB, rfl⟩
 
+namespace Endpoint
+
+export LowResidues (card_le_ambient lt_ambient_of_residue ambient_rank rankThree_count)
+
+end Endpoint
+
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues

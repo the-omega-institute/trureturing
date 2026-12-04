@@ -465,3 +465,45 @@ If both mandatory triples at an inactive pair have a bad cross pair, the spare s
 
 In the normalized proper (2,2,1) case with minimum serving count five, all five opposite-base edges belong to the detecting support at both the original and the common-label pivot bases. The four base/pivot labels are universal in the support graph. Exact signed detour links and seven-label restrictions give further incidence conditions with two arbitrary unused exterior labels.
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398518068)
+
+## Cone transfer in the two noncyclic three-serving configurations
+
+At a degree-four base with exactly three common serving labels and all three opposite edges supported, the no-arrow and outward-star common coface patterns are impossible. The signed links at two sinks yield a common four-cycle on the four unused labels. The residual one-apex boundaries are scalar multiples of this cycle and their coefficients sum to zero. A single auxiliary vertex closes the multi-apex chain on at most nine labels, with zero alternating-cup contribution from each added tetrahedron. The outward-star proof also uses the actual boundary at the source's common face and independence of the two unused diagonals to exclude supported source tetrahedra using those diagonals. The auxiliary cycle retains the original nonzero triple cup evaluation, contradicting the general fourteen-vertex bound. The directed-cycle configuration is excluded by the next result.
+
+[Complete proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398743652)
+
+## All-supported proper six-serving link restrictions
+
+At a proper (2,2,2) degree-four base with all six opposite edges in the detecting support, the two reviewed conditional exclusions give at least two spare incidences, at least seven directed ordinary coface incidences in total, and at most five of the twelve cross-column pairs without a directed supported coface. The general six-serving distribution remains open.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7398744116)
+
+## Complete exclusion of three-serving degree-four bases
+
+In the last common-coface pattern, a directed three-cycle, the six mandatory corner faces at each apex force actual equalities among unused-label periods. Exact six- and seven-label rank tests on the simultaneous equality classes show that at least three of the four unused labels have identical actual spoke periods across all four apices. An independent analytic route rules out two source links omitting the same label and proves the same rigidity by the fifteen corner-pair tests.
+
+Every multi-apex tetrahedron then lies on the four apices and at most one unused label. The actual signed boundary equations separate this chain from the four one-apex cones, and every apex link in those cones is a closed two-cycle. The multi-apex cycle has zero triple-cup evaluation by the fourteen-vertex lower bound. Among the four closed links, two can be made compatible on the remaining unused label: when all use it, its nonzero signed link cycle in each two-chain requires at least three neighbors among the nine vertices with fixed apex periods. There are at most three distinct compatible periods, by disjointness of the corresponding neighbor sets. An explicit double-cone extension then transfers one apex link to another, preserving the nonzero triple-cup evaluation while removing an apex. This contradicts the fourteen-vertex lower bound.
+
+Together with the earlier no-arrow and outward-star exclusions, this proves that the support-minimal fourteen-label rational torus-ring normal form has no degree-four base with exactly three serving vertices. The minimum remaining degree-four service count is four. The four-, five-, six-, seven-serving cases and lower supported incidence remain open.
+
+[Complete proofs, exact certificate, and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399031027)
+
+## Complete exclusion of four-serving bad opposite edges
+
+In the degree-four normal form with minimum serving count four, every serving label now has an actual nonzero opposite-base edge. The flat five-label bad-edge table forces both common singleton opposite edges into the detecting support. At the two common-label pivots, actual coface exclusions yield an original unused label that is an opposite-edge coface and serves both pivots. When the common-cross period lies in the span of the two opposite periods, the seven-label restriction contradicts the required rank. Otherwise the actual coface equations rule out enough triangular cofaces of the common-cross edge to delete it from the detecting support and obtain the same rank contradiction. The argument covers all signed detour counts and both possibilities for the fourth serving label. Only the all-good four-serving distribution survives.
+
+[Complete proofs and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399348949)
+
+## Common singleton support and coface restrictions at four serving labels
+
+For a minimum-four-serving degree-four base with all serving opposite edges actual and nonzero, both singleton opposite edges are supported. Their periods are independent, and the cross edge between the singleton labels is actual, with zero period or the period forced by exactly one actual directed coface. The two simultaneous coface-and-pivot service sets among the three unused labels are nonempty and disjoint. Hence the actual coface counts of the two singleton opposite edges are ((4,4),(4,5),(5,4)). The proof uses support-preserving edge deletion, explicit pivot service rank constraints, and signed corner forcing of incompatible independent diagonals in three square links. The zero-cross and single-direction configurations remain open.
+
+[Complete proofs and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399585351)
+
+## Integral branching surfaces and chambers at support incidence three
+
+When the primitive integral top cycle has maximum supported triangle incidence three and nonempty branching locus, the branching triangles support a nonzero integral two-cycle with unit signed coefficients. Decompose the tetrahedra into chambers across incidence-two triangles. The chamber boundary map gives an exact sequence from the integral top-cycle lattice through the free chamber lattice to the second homology of the branching locus. Thus its second Betti number is at least the chamber count minus one. If that Betti number is one, the primitive chamber weights are (1,2), with the odd chamber nonorientable and the even chamber orientable with boundary.
+
+A cocycle-compatible cone substitution with connected attachment trace and prescribed homology hypotheses strictly decreases support when the block has more tetrahedra than the boundary has triangles. It excludes the eight-vertex projective-plane suspension block with the specified orientation seam in a globally support-minimal fourteen-label rational torus-ring realization, with arbitrary ambient attachments. The support bound counts the entire substituted cone, including possible old tetrahedra. An exact twenty-vertex rational torus-ring example has primitive integral triple evaluation two, showing why the parity argument alone cannot guarantee mod-two detection. The general incidence-three configuration remains open.
+
+[Proof, examples, and independent review with corrected support count](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7399831282)
