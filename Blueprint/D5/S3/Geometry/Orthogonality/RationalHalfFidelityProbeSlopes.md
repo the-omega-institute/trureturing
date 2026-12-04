@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Two rational slopes per coordinate plane determine the all-input half-fidelity equation.
+The two rational slopes 1 and 2 per coordinate plane, together with the axes, determine the all-input half-fidelity equation.
 
 **Theorem 1.1 (The finite two-slope criterion).**
 

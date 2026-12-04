@@ -7,7 +7,7 @@ internal sealed class RationalHalfFidelityProbeSlopesDocument : IScribeDocumentD
     private const string Module = "D5/S3/Geometry/Orthogonality/RationalHalfFidelityProbeSlopes";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Two rational slopes per coordinate plane determine the all-input half-fidelity equation.",
+        "The two rational slopes 1 and 2 per coordinate plane, together with the axes, determine the all-input half-fidelity equation.",
         H("Two-slope tests for rational half fidelity"),
         Blocks(Describe.Lean(
             DescribeId.Create("rational-half-fidelity-probe-slopes"),
