@@ -1,0 +1,218 @@
+{
+  "tools/StrataLint.Cli/StrataLint.Cli.csproj": {
+    "mode": "100644",
+    "sha256": "768000cc1e4aff7bcc4f1b23e09443fe44b2d138feb6d643d1d17c05c7f8af59"
+  },
+  "tools/StrataLint.Configuration/StrataLint.Configuration.csproj": {
+    "mode": "100644",
+    "sha256": "76a387f8055833a91e13d6e8f15952c6d21c13d7314dbca492b81af80abf2025"
+  },
+  "tools/StrataLint.Engine/StrataLint.Engine.csproj": {
+    "mode": "100644",
+    "sha256": "3b89a15fc506b72cb2d9b5d76ac2a52c0342d1c0817d84b1f7b606f871baf791"
+  },
+  "tools/StrataLint.Engineering/StrataLint.Engineering.csproj": {
+    "mode": "100644",
+    "sha256": "57583b5eab3e1db05a550009c0f324981ec734d87cf74b51122ec6ea303078be"
+  },
+  "tools/StrataLint.FileMap/StrataLint.FileMap.csproj": {
+    "mode": "100644",
+    "sha256": "5fe6f86884f9f39fc35d9ef10c07119d27ea11ef7ea3043c39d8e02ac1286ef0"
+  },
+  "tools/StrataLint.Lean/StrataLint.Lean.csproj": {
+    "mode": "100644",
+    "sha256": "d577fb98d1e719eb1afc0c3a9da8036253fa22e9edac9a2e9567efb8a5f36876"
+  },
+  "tools/StrataLint.Runtime/StrataLint.Runtime.csproj": {
+    "mode": "100644",
+    "sha256": "cfcf80f3f6cecdf5cda15a8afd8371a642c7fc3325d48aea01f6624f99f026ff"
+  },
+  "tools/StrataLint.Scribe/StrataLint.Scribe.csproj": {
+    "mode": "100644",
+    "sha256": "bbea680815ceaa9d9fe12d88569813768943fb50d4b4e1a44dbca3e42a97244a"
+  },
+  "tools/StrataLint.TestEvidence/StrataLint.TestEvidence.csproj": {
+    "mode": "100644",
+    "sha256": "45ed20d55ae81b90e35a13a0cb81371f86962d4b11e64c076f3747cd05c90df2"
+  },
+  "tools/TestSupport/StrataLint.AdmissionTestSupport/StrataLint.AdmissionTestSupport.csproj": {
+    "mode": "100644",
+    "sha256": "a148dd666d62692edcb91bbcad9ac3631a3745b60ed8c417cd39181ebda23195"
+  },
+  "tools/TestSupport/StrataLint.CliTestSupport/StrataLint.CliTestSupport.csproj": {
+    "mode": "100644",
+    "sha256": "ee5a09f712154ed01e6300b7fbcce689a2cacbde543cf2c18a0e04659788e9d5"
+  },
+  "tools/TestSupport/StrataLint.ConfigurationTestSupport/StrataLint.ConfigurationTestSupport.csproj": {
+    "mode": "100644",
+    "sha256": "6db27ad597e00dd449a3e7d469bb378a5de4144770c039d46e3325e5c5d946ac"
+  },
+  "tools/TestSupport/StrataLint.DeclaredTemplateTestSupport/StrataLint.DeclaredTemplateTestSupport.csproj": {
+    "mode": "100644",
+    "sha256": "bb369e466abc7c92b567c4dc742a4dd7deb33349f91dfa14bdfbbfa4034baad0"
+  },
+  "tools/TestSupport/StrataLint.LeanTestSupport/StrataLint.LeanTestSupport.csproj": {
+    "mode": "100644",
+    "sha256": "4956af723888f27f5e7d9a308b71989479c3142785c88c53dc396ef3e520450e"
+  },
+  "tools/TestSupport/StrataLint.ProcessTestSupport/StrataLint.ProcessTestSupport.csproj": {
+    "mode": "100644",
+    "sha256": "4a467dd8ad7582ed21a448515c4f491f4b13b2dce5e95c61ea3111ccf2a69855"
+  },
+  "tools/TestSupport/StrataLint.RegistrationTestSupport/StrataLint.RegistrationTestSupport.csproj": {
+    "mode": "100644",
+    "sha256": "3f5eccef7883e93386f77e31b7203e280ee28c80b79b6dcee01f8c5ecacd60df"
+  },
+  "tools/TestSupport/StrataLint.RuleTestSupport/StrataLint.RuleTestSupport.csproj": {
+    "mode": "100644",
+    "sha256": "36583e996c81d6b28295be574d5f03ae62ade5157ef132b9112bd7ab131834c1"
+  },
+  "tools/TestSupport/StrataLint.ScriptProcessTestSupport/StrataLint.ScriptProcessTestSupport.csproj": {
+    "mode": "100644",
+    "sha256": "e4d7dfe2d091ae0ab6ae504c988edbd40b5fe54aff7f024636fae5f38d93ca17"
+  },
+  "tools/TestSupport/StrataLint.TestSupport/StrataLint.TestSupport.csproj": {
+    "mode": "100644",
+    "sha256": "a449462aff307034ad16e3519d2929aff96bbe181f8af83df33b76170befd161"
+  },
+  "tools/Trureturing.Truth/Trureturing.Truth.csproj": {
+    "mode": "100644",
+    "sha256": "3e7527aac2e6de8d1e6e3af4c4a433dcb6c729b892b8ec865d93dcfc0c24bbad"
+  },
+  "tools/tests/BannedApiCompileFailProof/BannedApiCompileFailProof.csproj": {
+    "mode": "100644",
+    "sha256": "ee8303a8cf05a6ec2d00deeb3310f1de239c81efe661ca1de3f4836bf52e9bc9"
+  },
+  "tools/tests/CompileFailProof/CompileFailProof.csproj": {
+    "mode": "100644",
+    "sha256": "3f8c8f47f033d321dfd3617fa9dd996954d4b9c854debc6602c73a36871f121b"
+  },
+  "tools/tests/StrataLint.ArchitectureTests/StrataLint.ArchitectureTests.csproj": {
+    "mode": "100644",
+    "sha256": "57b43c03bd0502f298da640fd20bc8120fe25b50657e3413415dde967538ac8b"
+  },
+  "tools/tests/StrataLint.Cache.Native.Tests/StrataLint.Cache.Native.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "4eff6ddca13299fa1ea23a4f893e75b03619ba224a21bf67da9b07ab92291bcd"
+  },
+  "tools/tests/StrataLint.Cache.Release.Tests/StrataLint.Cache.Release.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "83baf2c3062b71f2fa7be6dd7bd9cdbfac25cea1fc91db3fb50ec332918d6f8b"
+  },
+  "tools/tests/StrataLint.Cache.Tests/StrataLint.Cache.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "c8136e523a61f439eae3d6210016e2ff249d611a364e23084a1dd4ebf0bec562"
+  },
+  "tools/tests/StrataLint.CliIntegration.Tests/StrataLint.CliIntegration.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "007b38a630a77e939cd1f172ac905ddb8f94eb44581afae8ef80089ad0948966"
+  },
+  "tools/tests/StrataLint.Configuration.Tests/StrataLint.Configuration.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "d33fa3bcfbd6cfe3360edc93a2146210bd3c797f692f05b8b9dbbc4c8c0481b4"
+  },
+  "tools/tests/StrataLint.DeclaredTemplate.Tests/StrataLint.DeclaredTemplate.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "7223aad77d6be0aa6e29bf4fa8c90baa8d75693f7952f11a80204cc5032dce79"
+  },
+  "tools/tests/StrataLint.Engine.Tests/StrataLint.Engine.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "5319d092bedf9d63f48c4c985b56074a0a280da729d4322c83ffb7659f4c1ef6"
+  },
+  "tools/tests/StrataLint.Engineering.Tests/StrataLint.Engineering.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "69cc3c189b591f5377ba0cf7b888780148ce6013e9d803b53ac1d2c24aa7e836"
+  },
+  "tools/tests/StrataLint.FileMap.Tests/StrataLint.FileMap.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "29ef01374b36d9efa79d978649b61e09fe320b85334eb35f4406bcc5e810b176"
+  },
+  "tools/tests/StrataLint.HeaderScript.Tests/StrataLint.HeaderScript.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "c0694ae851131f1e1040d4c0aef5317fb9e0fa403fe3cae5eaa7ea70653ef29d"
+  },
+  "tools/tests/StrataLint.InstructionContract.Tests/StrataLint.InstructionContract.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "9a137df2dd4ff55e7687871db15048e64c6ccb207327eab1d07161900251cdfe"
+  },
+  "tools/tests/StrataLint.Lean.Tests/StrataLint.Lean.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "31f79f06cf8c6ea952f69fde0958e89b5fec6cb82cdda0fa5f7dece383ddba97"
+  },
+  "tools/tests/StrataLint.LeanCacheScript.Tests/StrataLint.LeanCacheScript.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "3e6baaf2adeba22d1639bda143001ffc540c3011e2c8d855f8a5aeda3f2920c5"
+  },
+  "tools/tests/StrataLint.LeanReportScript.Tests/StrataLint.LeanReportScript.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "8605c528904bddaa8d39a45c2381d0562e4479bc18074c39fec3b3f6f7a5e7f1"
+  },
+  "tools/tests/StrataLint.PlaybookScript.Tests/StrataLint.PlaybookScript.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "c582ca4939cbb2390b94e829c2e83c331cd2cdcf61988acc1b970903ae2c2956"
+  },
+  "tools/tests/StrataLint.PrScript.Tests/StrataLint.PrScript.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "e493ef15df31c96051eb2e0f615d8a5f29f40977859240eb23de20ffff3ef5dc"
+  },
+  "tools/tests/StrataLint.ReportSupervisor.Tests/StrataLint.ReportSupervisor.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "6bfc63b0c5e772a0566415e243127d3cc92b67b33add6df0a38c3312ba6c5f19"
+  },
+  "tools/tests/StrataLint.RepositoryConfiguration.Tests/StrataLint.RepositoryConfiguration.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "f996c5c3bf6036efb17a4e9db87b5d071afecae500536a174d70d7807ca021c4"
+  },
+  "tools/tests/StrataLint.RepositoryContract.Tests/StrataLint.RepositoryContract.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "00458e21540e55d76095dc8830953270ad22644913a7c7a06110abe6cfc89b1d"
+  },
+  "tools/tests/StrataLint.RepositoryFileMap.Tests/StrataLint.RepositoryFileMap.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "476ff2cb375709bbf8b5fb8168c49ffb6fe14de9684fe78fd4994419b8019600"
+  },
+  "tools/tests/StrataLint.RepositoryTopology.Tests/StrataLint.RepositoryTopology.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "6ba0a1f2e33f1da35d0576036e8f17f204361ea390df277a520a60660692b0ad"
+  },
+  "tools/tests/StrataLint.ResourceObservation.Tests/StrataLint.ResourceObservation.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "b77270e3d0ecfcc0de145c8d930c5073ff2590e4475e0741b08b1f091ecea90d"
+  },
+  "tools/tests/StrataLint.Rules.Tests/StrataLint.Rules.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "537fdedbf19498448a4c7992d332ec39fbdfa0bdf70f636c01cda62c568018c0"
+  },
+  "tools/tests/StrataLint.Runtime.Tests/StrataLint.Runtime.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "f4e83727352c6ee091a293d74605c3e431fddf61f737aa7fcbd62643ac426f1a"
+  },
+  "tools/tests/StrataLint.Scribe.Tests/StrataLint.Scribe.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "36ca8b56ee761ac015a7e552ff4ab5b3ca896175b1c6c7a4d5d6bfa88a24869c"
+  },
+  "tools/tests/StrataLint.ScriptTests/StrataLint.ScriptTests.csproj": {
+    "mode": "100644",
+    "sha256": "c340febb10b98161cd432de790ca96edac64402532e57cb515092f7496e030b7"
+  },
+  "tools/tests/StrataLint.TestEvidence.Tests/StrataLint.TestEvidence.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "2d6d67285478ea30f992bbc088c48a8459177a6d9e2a4a46b8e7a9d4ebb72dbb"
+  },
+  "tools/tests/StrataLint.Tests/StrataLint.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "76652d10f51d2dbaec5027a7b5ff8495a1d8a0b1cf4ce1a35cbd423920cfd84a"
+  },
+  "tools/tests/StrataLint.WorkflowScript.Tests/StrataLint.WorkflowScript.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "4bfe84547807837681c6d0a5923c125c561462215d17d3a7349abc1192891ced"
+  },
+  "tools/tests/StrataLint.WorktreeContract.Tests/StrataLint.WorktreeContract.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "765e0bb5abaed9c5952208a59d14c6f0fab2a248576ab0d922516a0a3a10fda1"
+  },
+  "tools/tests/Trureturing.Truth.Tests/Trureturing.Truth.Tests.csproj": {
+    "mode": "100644",
+    "sha256": "828ab5b4e72da6f801606d3854f5cc388049d31ef73761f138756cae27327c72"
+  }
+}
