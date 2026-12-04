@@ -14,8 +14,10 @@ internal sealed class GraphSpectraDocument : IScribeDocumentDefinition
         Blocks(
             Paragraph(Text("The direct product uses conjunction of adjacency in the two coordinates and yields a "
                 + "Kronecker product. The Cartesian product changes one coordinate along an edge and keeps the "
-                + "other fixed, yielding a Kronecker sum. The complete graph of order a + 1 has eigenvalues a "
-                + "and −1 with diagonal projector weights 1/(a + 1) and a/(a + 1). Tensoring these projections "
+                + "other fixed, yielding a Kronecker sum. For the complete graph of order a + 1 with a ≥ 1, "
+                + "the eigenvalues are a and −1, with diagonal projector weights 1/(a + 1) and a/(a + 1). "
+                + "For a = 0, K₁ has only the eigenvalue 0, and the projector for −1 is zero. Its weight "
+                + "a/(a + 1) vanishes, so the same amplitude formula applies. Tensoring the projections "
                 + "gives the eight direct terms. The Cartesian walk multiplies the individual return "
                 + "amplitudes at the same time.")),
             Paragraph(Text("In the formulas, K gives a complete graph of the indicated order, Direct and Box give graph "

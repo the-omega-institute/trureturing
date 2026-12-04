@@ -876,8 +876,6 @@ private theorem covered_3_5 : rowCovered 3 5 row_3_5 = true :=
 private theorem covered_3_6 : rowCovered 3 6 row_3_6 = true :=
   by decide +kernel
 
-private theorem certificate_count : [row_2_2.length, row_2_3.length, row_2_4.length, row_2_5.length, row_2_6.length, row_3_3.length, row_3_4.length, row_3_5.length, row_3_6.length].sum = 104 := by decide +kernel
-
 set_option maxHeartbeats 1000000 in
 private theorem certificate_of_exceptional {a b c : ℕ} (h : IsExceptionalTriple a b c) :
     TripleCertificate a b c := by

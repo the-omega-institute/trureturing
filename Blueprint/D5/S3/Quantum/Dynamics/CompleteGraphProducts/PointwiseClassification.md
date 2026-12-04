@@ -44,13 +44,11 @@ $$\forall a, b, c\in \mathbb{N}, ((1 \le a) \land (1 \le b) \land (1 \le c)) \Ri
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/Dynamics/CompleteGraphProducts/PointwiseClassification.box_triple_sedentary_iff` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Hermie Monterde (2023). *Sedentariness in quantum walks*. DOI: [10.1007/s11128-023-04011-3](https://doi.org/10.1007/s11128-023-04011-3). URL: <https://arxiv.org/abs/2303.06297v3>.
+*Citation.* Hermie Monterde (2023). *Sedentariness in quantum walks*. DOI: [10.1007/s11128-023-04011-3](https://doi.org/10.1007/s11128-023-04011-3). URL: <https://arxiv.org/abs/2303.06297v3>.
 
 *Commentary.*
 
-The statement uses the graph and parameter conventions above.
+This is the three-factor case of Monterde’s Theorem 6, with factor orders a + 1, b + 1, and c + 1.
 
 ## References
 

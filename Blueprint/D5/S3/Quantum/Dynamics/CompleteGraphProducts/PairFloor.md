@@ -27,3 +27,5 @@ The statement uses the graph and parameter conventions above.
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Dynamics/CompleteGraphProducts/PairFloor.direct_product_sedentariness`
+- Dependency: [D5/S3/Quantum/Dynamics/EnergyEigenstateStationarity](../EnergyEigenstateStationarity.md)
+- Dependency: [D5/S3/Quantum/Dynamics/ProjectionProbabilityFlow](../ProjectionProbabilityFlow.md)
