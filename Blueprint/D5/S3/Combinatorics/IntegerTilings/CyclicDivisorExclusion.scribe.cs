@@ -12,7 +12,7 @@ internal sealed class CyclicDivisorExclusionDocument : IScribeDocumentDefinition
         Blocks(
             Describe.Lean(DescribeId.Create("bijective-prime-nsmul-add"), DeclarationHandle.Create(Module + ".bijective_prime_nsmul_add"),
                 H("Bijective prime nsmul add"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/covenmeyerowitz1999tilings")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Convexity/covenmeyerowitz1999tilings")),
                 Blocks(Paragraph(Text("If addition bijects two finite index sets with a finite abelian group, multiplying the first family's values by a prime coprime to its size preserves bijectivity. Frobenius and the all-elements sum in the group algebra prove the finite form of the dilation lemma."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("difference-gcd-eq-iff-add-order-of-eq"), DeclarationHandle.Create(Module + ".differenceGcd_eq_iff_addOrderOf_eq"),
                 H("Differencegcd eq iff addorderof eq"), StatementSource.WithoutFormula(),
@@ -28,6 +28,6 @@ internal sealed class CyclicDivisorExclusionDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Multiplication of the first factor by any unit preserves a cyclic factorization. Prime dilation is iterated on a positive representative coprime to the modulus."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("factors-iff-card-and-excludes"), DeclarationHandle.Create(Module + ".factors_iff_card_and_excludes"),
                 H("Factors iff card and excludes"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/sands1979keller")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Convexity/sands1979keller")),
                 Blocks(Paragraph(Text("Two sets factor the cyclic group precisely when their cardinalities multiply to the modulus and their distinct-pair difference gcd sets are disjoint. A collision yields a shared gcd. Conversely a shared gcd gives a collision after unit dilation."))), DescribeRole.Theorem))));
 }

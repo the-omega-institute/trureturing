@@ -20,7 +20,7 @@ internal sealed class PrimeSupportPeriodReductionDocument : IScribeDocumentDefin
                 Blocks(Paragraph(Text("For nonzero p, multiplication by p injects residues modulo d into residues modulo p times d."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("remove-prime-indexed"), DeclarationHandle.Create(Module + ".remove_prime_indexed"),
                 H("Remove prime indexed"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/covenmeyerowitz1999tilings")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Convexity/covenmeyerowitz1999tilings")),
                 Blocks(Paragraph(Text("A prime dividing the period but coprime to the first index-set size can be removed from the period by dilating and restricting the complement to the zero class modulo that prime."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("injective-left-of-bijective-add"), DeclarationHandle.Create(Module + ".injective_left_of_bijective_add"),
                 H("Injective left of bijective add"), StatementSource.WithoutFormula(),
@@ -32,6 +32,6 @@ internal sealed class PrimeSupportPeriodReductionDocument : IScribeDocumentDefin
                 Blocks(Paragraph(Text("Bijective indexed addition is equivalent to injective reduction of the first set and a factorization of the reduced set with the other factor."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("exists-prime-support-period"), DeclarationHandle.Create(Module + ".exists_prime_support_period"),
                 H("Exists prime support period"), StatementSource.WithoutFormula(),
-                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Combinatorics/covenmeyerowitz1999tilings")),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Convexity/covenmeyerowitz1999tilings")),
                 Blocks(Paragraph(Text("Iterating prime removal produces a positive divisor of the original period with exactly the prime divisors of the first index-set size."))), DescribeRole.Theorem))));
 }
