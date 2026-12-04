@@ -531,4 +531,62 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end CutSpectrum
 
+
+namespace TranslationReadout
+
+abbrev translationArena : Arena where
+  signature := noiseSignature
+  Law observer := ∀ e, translationLaw e (observer.readout () e)
+
+private theorem erased_fails : ¬translationArena.Law erased := by
+  intro H
+  have realEdge := (twist_translation_readout input).2.2.1 (1 : Fin 2)
+  have zeroEdge := (H input).2.2.1 (1 : Fin 2)
+  change _ = 4 * (0 : ℝ) at zeroEdge
+  have impossible := realEdge.symm.trans zeroEdge
+  rw [weights] at impossible
+  norm_num at impossible
+
+def registrationEvidence : Registration translationArena (type_of% (@twist_translation_readout)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@twist_translation_readout, erased, erased_fails⟩
+  sensitivity := SingleDependentReadout.sensitivity translationArena.Law actual erased erased_fails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@twist_translation_readout) (Realization noiseSignature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.twist_translation_readout.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.TranslationReadout.registrationEvidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨translationArena⟩
+  objectArena := .source ⟨translationArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source translationArena ⟨registrationEvidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize noiseSignature (fun _ e i => measured e i) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  -- The state selects which exposure is omitted in the observed deletion law.
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body","arg"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end TranslationReadout
+
 end Reg.D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity

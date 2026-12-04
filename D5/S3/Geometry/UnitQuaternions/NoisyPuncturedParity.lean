@@ -912,6 +912,27 @@ private theorem centered_error {m : ℕ} (w : Route m→ℝ) (c : ℝ) :
 abbrev Experiment := D5.S3.Geometry.UnitQuaternions.BilateralPuncturedParity.Experiment
 def measured (e : Experiment) (i : Fin e.length) : ℝ := deletionTV e.masses i
 
+open scoped symmDiff in
+/-- The centered discrepancy and its variation along a coordinate mask are measured
+in the same units as the deletion channels. Singleton masks have exact variation. -/
+def translationLaw (e : Experiment) (v : Fin e.length → ℝ) : Prop :=
+  (∀ c, parityError e.masses c = (∑ x, |twist e.masses x - c|)/2) ∧
+  (∀ x, twist e.masses xᶜ = -((-1:ℝ)^e.length)*twist e.masses x) ∧
+  (∀ i, (∑ x, |twist e.masses x - twist e.masses (toggle i x)|) = 4*v i) ∧
+  ∀ u : Route e.length, (∑ x, |twist e.masses x - twist e.masses (x ∆ u)|) ≤ ∑ i∈u,4*v i
+
+open scoped symmDiff in
+/-- Translation by a mask costs at most the sum of its measured coordinate variations. -/
+theorem twist_translation_readout (e : Experiment) : translationLaw e (measured e) := by
+  refine ⟨centered_error e.masses,antipodal e.masses,edge_total e.masses,?_⟩
+  intro u
+  have endpoint (x : Route e.length) : CubePath.follow u.toList x = x ∆ u := by
+    ext j
+    rw [CubePath.mem_follow _ u.nodup_toList, Finset.mem_toList, Finset.mem_symmDiff]
+    tauto
+  have bound := CubePath.path_inequality (twist e.masses) u.toList u.nodup_toList
+  simpa only [endpoint, Finset.toList_toFinset, edge_total, measured] using bound
+
 def noiseLaw (e : Experiment) (obs : Fin e.length→ℝ) : Prop :=
   (∀ i, obs i=deletionTV e.masses i) ∧
   (Even e.length → fullTV e.masses ≤ ∑ i, obs i) ∧

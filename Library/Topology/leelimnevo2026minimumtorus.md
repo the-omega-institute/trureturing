@@ -1343,3 +1343,70 @@ The proof of the lower bound uses the previously replayed finite
 certificates. Lean formalization is recorded in the request.
 
 [Proof and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7420827734)
+
+## Eight-label restrictions at fifteen vertices
+
+If a four-dimensional rational degree-one subspace on fifteen
+vertices carries two independent triple products, every eight-label
+restriction has rank at least three. If it carries at least three
+independent triple products, every seven- and eight-label restriction
+is injective.
+
+A rank-two eight-label cut forces its complement to be the
+seven-vertex torus. Both sides would have the same two-dimensional
+restriction kernel. The Mayer–Vietoris connecting map would then
+give at least three middle-section components on which the same
+double product survives. Each must project onto all fourteen
+triangles of the seven-vertex torus, and use at least seven labels
+on the other side. Counting neighbors of each of the eight labels
+across these components excludes the required triangle coverage.
+At triple-product rank at least three, each nonzero degree-one
+class gives at least two independent triple products by
+multiplication. A complementary cut on at most eight labels can
+detect at most one degree-two product, so a degree-one class
+cannot vanish on either side.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421112746)
+
+## A seven-label low-rank cut through twenty-five vertices
+
+A complex on at most twenty-five vertices with a nonzero rational
+fourfold product has a seven-label induced subcomplex containing a
+supported four-simplex and having restriction rank at most two.
+The exterior-apex pivot extends to five surplus labels. If an
+index belongs to at most one duplicated ridge, at least one new
+ridge still gives the contradictory period calculation. The
+remaining duplicated ridges form a pentagon. Changing the base
+simplex at both ends of one pentagon edge forces four crossing
+periods to vanish on a seven-set that has rank at least three
+under the high-rank assumption.
+
+The seven-label subcomplex has zero double products because the
+seven-vertex torus is the only complex of that size with a
+nonzero double product. The complementary exterior pairings
+therefore retain all six double products, as well as at least
+two triple products. At twenty-two vertices the complement has
+fifteen labels. Its six double products force injectivity on
+every eight-label restriction, since any lost degree-one class
+would force a seven-vertex torus on the other side and then
+force a nonzero double product to vanish by relative cup.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421221993)
+
+## The low-rank cut through twenty-six vertices
+
+The preceding low-rank cut theorem extends to twenty-six vertices.
+The pivot gives a necessary matching condition for the six surplus
+labels. Of the 54,264 allocations, 48 satisfy this condition,
+grouped into four isomorphism classes. An extra label can serve
+a new ridge only when it has equal periods to its two old
+vertices. The corresponding exact-cover calculation excludes
+all four classes. An independent implementation reproduced both
+stages of the calculation.
+
+The resulting seven-label cut contains a supported four-simplex
+and has restriction rank at most two. Its complement retains six
+independent double products and at least two independent triple
+products.
+
+[Proof, exact code, and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7421594865)
