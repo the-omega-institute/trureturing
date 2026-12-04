@@ -623,3 +623,18 @@ link detects its nonzero complementary cup pairing. Its proof uses
 the free quotient of the seven-label fundamental group and the actual
 endpoint spoke equations. The complete octahedral exclusion remains open.
 [Proof and independent extensions](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7403404385)
+
+## Complete cap-free proper six-serving exclusion
+
+Under the actual fourteen-label degree-four proper (2,2,2) normal form,
+every supported opposite-edge count from three through six forces an
+actual six-label cap star. The independently checked finite certificates
+combine the exhaustive link classification, shared actual spare-spoke
+cocycle equations, reciprocal tetrahedron support flags, and the R6 rank
+restriction. The signed cycle coefficients may be arbitrary nonzero
+rationals. The earlier exclusion of at most two supported opposite edges
+completes the cap-free branch. The cap transfer gives the complementary
+eight-label double-cup detecting chain and both signed diagonal fillings.
+The cap-bearing and seven-serving branches remain open.
+
+[Complete proof and independent certificate replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7406203957)

@@ -100,3 +100,37 @@ torsion-free Khovanov profile. The proof applies to every permitted
 spherical embedding. Thus any surviving loopless genus-four residual
 must have at least five branching vertices.
 [Complete proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7403087282)
+
+## Order-two Khovanov torsion for every nontrivial almost-alternating knot
+
+Every nontrivial almost-alternating knot in the three-sphere has a
+nonzero element of order exactly two in ordinary even, unreduced,
+integral Khovanov homology. The independently reviewed mathematical
+proof combines the earlier signed-Jones bound for determinant greater
+than one with a complete analytic exclusion of the determinant-one
+residual in arbitrary genus.
+
+The latter uses the actual special type-I one-negative A-almost-alternating
+diagram supplied by the extremal Khovanov and Seifert-form reductions.
+Complementary signed spanning trees give determinant minus one for the
+dual Laplacian, hence strict subunit terminal conductance. The first
+Jones coefficient sign forces the entire reduced dual to be the union
+of length-three terminal paths, with an inner bipartite forest.
+Three vertex-disjoint inner edges would give conductance at least one,
+so the matching number is at most two. A vertex cover of size two
+leaves four elementary star configurations, whose exact conductance
+inequalities imply a strictly positive second relative Jones
+coefficient, contradicting the required torsion-free profile.
+Positive primal loops are removed algebraically by contracting their
+dual bridges in the signed bracket sum.
+
+This proves the almost-alternating subclass of Shumakovitch's conjecture
+with no genus, crossing-number, valence, or multiplicity bound. A
+bounded primary literature search found no prior proof of the full
+class. The complete mathematical proof and independent source review
+are recorded below. Formalization and external academic acceptance
+remain pending.
+[Complete all-genus proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7405349699)
+[Earlier finite genus-four proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7404980029)
+
+[Independent GPT Pro review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7405498175)
