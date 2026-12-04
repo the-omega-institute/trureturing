@@ -864,3 +864,96 @@ unicyclic even dual.
 
 [Seven-tetrahedron proof, exact replay and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409784729)
 [Uniform fan proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409802861)
+
+## Exclusion of a four-dimensional incidence-two attachment defect
+
+For the same globally minimum fourteen-label detecting support with
+supported triangle incidence two, the kernel of the rational
+second-homology map from support to ambient has dimension at least
+five. The proof excludes dimension four for any arrangement of the
+unused ambient tetrahedra.
+
+At dimension four the normalization has spherical vertex links and
+no split vertices. The path-and-pair split pattern fails an exact
+local compatibility table on labeled sphere links. In the disjoint
+case, ring occurrence counts on the degree-six eight-cycle force
+each split pair to have cyclic distance three. The antiprism ring
+projections then force a tetrahedron whose vertices are absent from
+one of its edge links. The ring occurrence calculation distinguishes
+the two possible lifted edges before using a unique lifted neighbor.
+
+[Corrected proof, exact table and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7410339417)
+
+## Exclusion of eight even tetrahedra in rank one
+
+Under the same fourteen-label rank-one incidence-three hypotheses,
+the even chamber contains at least nine tetrahedra. At eight
+tetrahedra, the connected even dual is a cycle or one of three
+theta types. The girth and rank bounds give twenty cyclic profiles
+up to relabeling. Seven fail orientation, and the remaining
+thirteen have odd coface capacity at most twenty-eight against
+thirty-two required. The theta reductions either give a rank
+contradiction or bound the capacity by twenty-four against
+twenty-eight required.
+
+The independent replay checked the dual shapes, orientation, and
+all capacity calculations using actual supported caps and the
+complete-graph restriction-rank bounds.
+
+[Proof, exact scripts, and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7410607944)
+
+## Spherical links and the five-disjoint-edge exclusion at dimension five
+
+If the rational second-homology kernel has dimension five in the
+same incidence-two normal form, the normalization has no split
+vertices and every link is a sphere. The positive-genus exclusions
+use degree excess, incidence of the small spherical links, and the
+six-label restriction-rank bound on the support. The earlier
+spherical cases leave exactly five split edges.
+
+Those five split edges cannot be disjoint. Their ten endpoints
+would have capped hexagonal antiprism links, with a ten-cycle on
+the degree-six edges. The split pairs have odd cyclic distance at
+least three. In all four matching orbits, independent exact
+comparisons of projected triangles and tetrahedra leave no
+compatible profile. Split graphs with intersecting edges remain
+to be checked.
+
+[Spherical reduction and replay data](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411187842)
+[Five-disjoint-edge proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411188553)
+
+## Exclusion of a five-dimensional incidence-two attachment defect
+
+The rational second-homology kernel must have dimension at least
+six for a globally minimum fourteen-label signed detecting support
+with triangle incidence two. At dimension five the normalization
+would have spherical links and exactly five split edges. The
+nonmatching split graphs of maximum degree two give sixty
+high-graph orbits and no compatible local link profiles. At a
+single degree-three hub all eight remaining profile tables fail.
+Higher split degrees and two degree-three hubs are excluded by
+degree excess, including when the hubs have common neighbors.
+Together with the disjoint split-pair case, this exhausts five edges.
+
+At dimension six the normalization still has no split vertices.
+The five-neighbor restriction-rank test excludes order-eight
+positive-genus links. For a candidate double fiber with two
+order-nine torus links, the degree sums and the same test on both
+projected stars rule out compatibility. Larger attachment kernels
+and other support-incidence cases remain open.
+
+[Dimension-five exclusion and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411804316)
+[Dimension-six vertex rigidity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411804929)
+
+## Link genus at dimension six and vertex rigidity at dimension seven
+
+At attachment-kernel dimension six, every positive-genus vertex
+link is a torus. The degree excess and the six-label restriction
+rank rule out higher genus. At dimension seven the normalization
+again has no split vertices. A double fiber would have link orders
+nine and nine or nine and ten. The edge counts and the support
+restriction ranks on their projected union exclude both orders.
+The independent audit replayed the finite integer table with zero
+survivors. The unsplit vertex profiles at both dimensions remain open.
+
+[Proofs and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412082183)
