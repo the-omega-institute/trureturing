@@ -3,7 +3,14 @@
   "provenance_sha256": "00e52cd888f2844ac5219e6141f4ab08e4c420f5b061a3b0671483183abaa795",
   "additional_scripts": [
     "tools/scripts/lean-report-pair.sh",
-    "tools/scripts/lib/resource-observation-lib.sh"
+    "tools/scripts/lib/resource-observation-lib.sh",
+    "tools/scripts/worktree/cache_material.py",
+    "tools/scripts/worktree/lean-cache-ensure.sh",
+    "tools/scripts/worktree/lean-cache-input.sh",
+    "tools/scripts/worktree/lean-cache-publish.sh",
+    "tools/scripts/worktree/lean-cache-run.sh",
+    "tools/scripts/worktree/lean-git/git",
+    "tools/scripts/worktree/lean_cache.py"
   ],
-  "files_sha256": "231e775f243722d3ff92fcb4fbdebbc32bd10b65b09f3e196fb21613bf280704"
+  "files_sha256": "88a5b3fdfb4bc7dd546e6811a08a8a8bec131279c8f2c65bc00f280d6d29459d"
 }
