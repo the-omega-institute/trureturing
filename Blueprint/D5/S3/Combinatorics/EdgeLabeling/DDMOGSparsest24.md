@@ -4,7 +4,35 @@
 
 The minimum arc count of a connected DDMOG on twenty-four vertices is 36.
 
-**Theorem 1.1 (The degree-sum bound and its cubic equality case).**
+**Theorem 1.1 (A DDM labeling has weight zero at every vertex).**
+
+$$\forall V \in Type,\; [\operatorname{Fintype}\left(V\right)] \forall D \in \operatorname{Digraph}\left(V\right),\; \forall f \in V \to Int,\; \operatorname{IsDDMLabeling}\left(D, f\right) \Rightarrow \left(\forall v \in V,\; \operatorname{weight}\left(D, f, v\right) = 0\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24.weight_eq_zero` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Roza Aceska; McKailyn Lort; Allison Ripperger; Zach Wilcher (2026). *Questions of minimality for DDMOGs and cycle ornaments*. DOI: [10.48550/arXiv.2611.10196](https://doi.org/10.48550/arXiv.2611.10196). URL: <https://arxiv.org/abs/2611.10196v1>.
+
+*Commentary.*
+
+Let D be a digraph on a finite vertex type V and let f be a DDM labeling by the integers 1 through the cardinality of V. For a vertex v, weight(D,f,v) is the incoming label sum minus the outgoing label sum. The choice of v supplies a vertex of V. Each arc contributes its endpoint label product with opposite signs to the sum of labeled weights. That sum is zero. Since the label sum is positive and the weight is common to all vertices, the weight at v is zero.
+
+**Theorem 1.2 (Underlying adjacency comes from an arc in either direction).**
+
+$$\forall V \in Type,\; \forall D \in \operatorname{Digraph}\left(V\right),\; \operatorname{Asymm}\left(\operatorname{Adj}\left(D\right)\right) \Rightarrow \left(\forall u \in V,\; \forall v \in V,\; (\operatorname{Adj}\left(\operatorname{U}\left(D\right), u, v\right) \Leftrightarrow \left(\operatorname{Adj}\left(D, u, v\right) \lor \operatorname{Adj}\left(D, v, u\right)\right))\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24.underlying_adj_iff` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Roza Aceska; McKailyn Lort; Allison Ripperger; Zach Wilcher (2026). *Questions of minimality for DDMOGs and cycle ornaments*. DOI: [10.48550/arXiv.2611.10196](https://doi.org/10.48550/arXiv.2611.10196). URL: <https://arxiv.org/abs/2611.10196v1>.
+
+*Commentary.*
+
+Let D be a digraph on a vertex type V and assume its arc relation is asymmetric. The simple graph U(D) is Digraph.toSimpleGraphInclusive. For any vertices u and v, an arc in either direction implies that the vertices are distinct by asymmetry. This supplies the distinctness condition for adjacency in U(D).
+
+**Theorem 1.3 (The degree-sum bound and its cubic equality case).**
 
 $$\forall V \in Type,\; [\operatorname{Fintype}\left(V\right)] \forall D \in \operatorname{Digraph}\left(V\right),\; \forall f \in V \to Int,\; \operatorname{Asymm}\left(\operatorname{Adj}\left(D\right)\right) \Rightarrow \left(\operatorname{IsDDMLabeling}\left(D, f\right) \Rightarrow \left((\forall x \in V,\; 0 < \operatorname{degree}\left(\operatorname{U}\left(D\right), x\right)) \Rightarrow \left(3 \times \operatorname{card}\left(V\right) \le 2 \times \operatorname{edgeCount}\left(D\right) \land (3 \times \operatorname{card}\left(V\right) = 2 \times \operatorname{edgeCount}\left(D\right) \Leftrightarrow \operatorname{IsRegularOfDegree}\left(\operatorname{U}\left(D\right), 3\right))\right)\right)\right)$$
 
@@ -28,7 +56,7 @@ Without the DDM-labeling hypothesis, take the single arc from the vertex labeled
 
 Without Asymm, put both opposite arcs between the vertices labeled 1 and 2. Both underlying degrees are 1. Each vertex has the same in-neighbor and out-neighbor, so both weights are 0 and the labels give a DDM labeling. The two arcs give n = 2 and m = 2, hence 6 > 4.
 
-**Theorem 1.2 (The connected minimum at order 24 is 36).**
+**Theorem 1.4 (The connected minimum at order 24 is 36).**
 
 $$\operatorname{IsLeast}\left(\{m : Nat | \exists D \in \operatorname{Digraph}\left(\operatorname{Fin}\left(24\right)\right),\; \exists f \in \operatorname{Fin}\left(24\right) \to Int,\; \operatorname{Asymm}\left(\operatorname{Adj}\left(D\right)\right) \land \left(\operatorname{Connected}\left(\operatorname{U}\left(D\right)\right) \land \left(\operatorname{IsDDMLabeling}\left(D, f\right) \land \operatorname{edgeCount}\left(D\right) = m\right)\right)\}, 36\right)$$
 
@@ -58,4 +86,6 @@ The oriented pairs are distinct and have no loops or opposites. The incoming and
 
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24.connectedArcCounts24_isLeast`
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24.three_mul_card_le_two_mul_edgeCount`
+- Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24.underlying_adj_iff`
+- Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24.weight_eq_zero`
 - Dependency: [D5/S3/Combinatorics/EdgeLabeling/AceskaLortRippergerSparsest14](AceskaLortRippergerSparsest14.md)
