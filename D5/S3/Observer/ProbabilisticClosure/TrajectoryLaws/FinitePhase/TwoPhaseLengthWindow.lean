@@ -16,6 +16,8 @@ import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Tactic.Ring
+import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -370,3 +372,258 @@ end D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FinitePhase.TwoPhaseLengt
 #print axioms D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FinitePhase.TwoPhaseLengthWindow.finite_mixture_window_recovers
 #print axioms D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FinitePhase.TwoPhaseLengthWindow.native_finite_window_recovers
 #print axioms D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FinitePhase.TwoPhaseLengthWindow.native_length_window_iff_residual
+
+namespace D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FinitePhase.TwoPhaseLengthWindow
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal BigOperators
+open D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws
+open FourthSegmentStoppedLaw NativeAcquiredPrefixState NativeAcquiredPrefixCylinder
+open NativeConditionalControl.DepthLaw NativeConditionalControl.Prefix
+open FourthSegmentLawRecovery.Rates FourthSegmentLawRecovery.Length FourthSegmentLawRecovery.RealAtoms
+open FourthSegmentLawRecovery.Infinite FourthSegmentLawRecovery.Residual
+open D5.S3.Analytic.GoldenTomography.FiniteVandermondeTomography
+
+private theorem weighted_rows_independent {n : ℕ} (r a z : Weights n)
+    (hr : Function.Injective r) (ha : ∀ k, a k ≠ 0) (hz : ∀ j, z j ≠ 0) :
+    LinearIndependent ℝ (fun j : Fin n => fun k : Fin n => a k * r k^(j:ℕ) / z j) := by
+  rw [Fintype.linearIndependent_iff]
+  intro g hg
+  let v : Weights n := fun j => g j / z j
+  have hzero : (Matrix.vandermonde r).mulVec v = 0 := by
+    funext k
+    have hh := congrFun hg k
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hh
+    have hfact : a k * (∑ j : Fin n, r k^(j:ℕ) * v j) = 0 := by
+      rw [Finset.mul_sum]
+      calc
+        _ = ∑ j : Fin n, g j * (a k * r k^(j:ℕ) / z j) := by
+          apply Finset.sum_congr rfl
+          intro j _
+          simp only [v, div_eq_mul_inv]
+          ring
+        _ = 0 := hh
+    exact (mul_eq_zero.mp hfact).resolve_left (ha k)
+  have hv := Matrix.eq_zero_of_mulVec_eq_zero (vandermonde_det_ne_zero_of_injective hr) hzero
+  intro j
+  exact (div_eq_zero_iff.mp (congrFun hv j)).resolve_right (hz j)
+
+private theorem two_block_independent {n : ℕ} (u v : Fin n → Weights n)
+    (hu : LinearIndependent ℝ u) (hv : LinearIndependent ℝ v) :
+    LinearIndependent ℝ (Sum.elim (fun j => ((u j, 0) : Weights n × Weights n))
+      (fun j => (0, v j))) := by
+  rw [Fintype.linearIndependent_iff] at hu hv ⊢
+  intro g hg
+  rw [Fintype.sum_sum_type] at hg
+  have hleft := congrArg Prod.fst hg
+  have hright := congrArg Prod.snd hg
+  have hp : (∑ j : Fin n, g (.inl j) • u j) = 0 := by
+    simpa [Prod.fst_sum] using hleft
+  have hq : (∑ j : Fin n, g (.inr j) • v j) = 0 := by
+    simpa [Prod.snd_sum] using hright
+  intro i
+  cases i with
+  | inl j => exact hu _ hp j
+  | inr j => exact hv _ hq j
+
+/-- Every specified seed and three-marker tuple has a genuine no-return
+third-latched starting history in active p. -/
+theorem third_latched_p_cut (rho b1 b2 b3 : Letter) :
+    ∃ (h : List Operation) (S : ℕ) (C : Counts),
+      run h = some (atPhase 3 (markerRegisters rho [b1,b2,b3]) S C .p) := by
+  let nf : PrefixForm := ⟨[], .acquired rho
+    (.segment 0 b1 (.segment 0 b2 (.segment 0 b3 (.active 0 .p))))⟩
+  refine ⟨render nf, (reconstruct nf).source.payloadReturns, (reconstruct nf).counts, ?_⟩
+  rw [run_render]
+  rfl
+
+def survivalHistory (h : List Operation) (j : ℕ) (s : ActivePhase) : List Operation :=
+  h ++ reads (loopWord j ++ phaseWord s)
+
+def survivalState (r : Registers) (S : ℕ) (C : Counts) (j : ℕ) (s : ActivePhase) :
+    AcquiredNativeState :=
+  atPhase 3 r (S+j) ⟨C.alpha+j,C.beta+j+(match s with | .p => 0 | .beta => 1)⟩ s
+
+theorem survival_history_legal (h : List Operation) (r : Registers) (S : ℕ) (C : Counts)
+    (h0 : run h = some (atPhase 3 r S C .p)) (j : ℕ) (s : ActivePhase) :
+    run (survivalHistory h j s) = some (survivalState r S C j s) := by
+  unfold survivalHistory run
+  rw [execute_append]
+  change execute initial h = some (atPhase 3 r S C .p) at h0
+  rw [h0]
+  exact active_cut_execute r S C j s
+
+private theorem continuation_likelihood (h : List Operation) (k : Depth) (j : ℕ) (s : ActivePhase) :
+    likelihood (survivalHistory h j s) k =
+      likelihood h k * (alphaMass (rate k) * betaMass (rate k))^j *
+        (match s with | .p => 1 | .beta => betaMass (rate k)) := by
+  have he : readLetters (survivalHistory h j s) = readLetters h ++ (loopWord j ++ phaseWord s) := by
+    have hs : readLetters (reads (loopWord j ++ phaseWord s)) = loopWord j ++ phaseWord s := by
+      simpa only [List.append_nil, readLetters] using erase_reads (loopWord j ++ phaseWord s) []
+    unfold survivalHistory
+    rw [erasure_eq,List.filterMap_append,← erasure_eq,← erasure_eq,hs]
+  unfold likelihood
+  rw [he, word_mass_append, word_mass_append, loop_mass]
+  cases s <;> simp [phaseWord, wordMass, betaMass, mul_assoc]
+
+private theorem likelihood_finite (h : List Operation) (k : Depth) : likelihood h k ≠ ∞ := by
+  rw [likelihood, word_counts]
+  simp [alphaMass,betaMass,ENNReal.mul_ne_top]
+
+private theorem positive_base (μ : PMF Depth) (h : List Operation) (k : Depth)
+    (hk : μ k ≠ 0) : 0 < (μ k).toReal * (likelihood h k).toReal := by
+  apply mul_pos
+  · exact ENNReal.toReal_pos hk (μ.apply_ne_top k)
+  · exact ENNReal.toReal_pos (ne_of_gt (likelihood_pos h k)) (likelihood_finite h k)
+
+private theorem survival_posterior_formula (μ : PMF Depth) (h : List Operation)
+    (r : Registers) (S : ℕ) (C : Counts)
+    (h0 : run h = some (atPhase 3 r S C .p)) (j : ℕ) (s : ActivePhase) (k : Depth) :
+    (posterior μ (survivalHistory h j s) (survivalState r S C j s)
+          (survival_history_legal h r S C h0 j s) k).toReal =
+      (μ k).toReal * (likelihood h k).toReal * xi k^j *
+        (match s with | .p => 1 | .beta => 1-(rate k : ℝ)) /
+        (normalizer μ (survivalHistory h j s)).toReal := by
+  rw [posterior, PMF.normalize_apply, continuation_likelihood]
+  cases s <;> simp only [ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_inv,
+    ENNReal.toReal_one, alpha_real,beta_real,xi,normalizer,div_eq_mul_inv] <;> ring
+
+/-- The actual survival-family mass vectors of one installed positive finite
+prior are linearly independent. They are genuine histories from a fixed
+reachable active p cut, not freely preparable signed mixtures. -/
+theorem actual_survival_family_independent {n : ℕ}
+    (e : Fin n ↪ Depth) (μ : PMF Depth) (h : List Operation)
+    (r : Registers) (S : ℕ) (C : Counts)
+    (h0 : run h = some (atPhase 3 r S C .p))
+    (hpos : ∀ i, μ (e i) ≠ 0) :
+    LinearIndependent ℝ
+      (Sum.elim
+        (fun j : Fin n => indexedMass e
+          (posterior μ (survivalHistory h j .p) (survivalState r S C j .p)
+            (survival_history_legal h r S C h0 j .p)) .p)
+        (fun j : Fin n => indexedMass e
+          (posterior μ (survivalHistory h j .beta) (survivalState r S C j .beta)
+            (survival_history_legal h r S C h0 j .beta)) .beta)) := by
+  let a : Weights n := fun i => (μ (e i)).toReal * (likelihood h (e i)).toReal
+  let x : Weights n := fun i => xi (e i)
+  let b : Weights n := fun i => a i * (1-(rate (e i):ℝ))
+  let z (s : ActivePhase) : Weights n := fun j => (normalizer μ (survivalHistory h j s)).toReal
+  have hx : Function.Injective x := by
+    exact xi_injective.comp e.injective
+  have ha : ∀ i, a i ≠ 0 := fun i => ne_of_gt (positive_base μ h (e i) (hpos i))
+  have hb : ∀ i, b i ≠ 0 := by
+    intro i
+    exact mul_ne_zero (ha i) (ne_of_gt (sub_pos.mpr (ratio_interior (e i)).2))
+  have hz (s : ActivePhase) : ∀ j, z s j ≠ 0 := by
+    intro j
+    have H := normalizer_bounds μ (survivalHistory h j s) (survivalState r S C j s)
+      (survival_history_legal h r S C h0 j s)
+    exact ne_of_gt (ENNReal.toReal_pos (ne_of_gt H.1) (ne_top_of_le_ne_top ENNReal.one_ne_top H.2))
+  let u : Fin n → Weights n := fun j i => a i * x i^(j:ℕ) / z .p j
+  let v : Fin n → Weights n := fun j i => b i * x i^(j:ℕ) / z .beta j
+  have hu : ∀ j : Fin n, indexedMass e
+      (posterior μ (survivalHistory h j .p) (survivalState r S C j .p)
+        (survival_history_legal h r S C h0 j .p)) .p = (u j,0) := by
+    intro j
+    apply Prod.ext
+    · funext i
+      change (posterior μ _ _ _ (e i)).toReal = _
+      simpa [u,a,x,z] using survival_posterior_formula μ h r S C h0 j .p (e i)
+    · rfl
+  have hv : ∀ j : Fin n, indexedMass e
+      (posterior μ (survivalHistory h j .beta) (survivalState r S C j .beta)
+        (survival_history_legal h r S C h0 j .beta)) .beta = (0,v j) := by
+    intro j
+    apply Prod.ext
+    · rfl
+    · funext i
+      change (posterior μ _ _ _ (e i)).toReal = _
+      rw [survival_posterior_formula μ h r S C h0 j .beta (e i)]
+      simp only [v,b,a,x,z,div_eq_mul_inv]
+      ring
+  have heq : (Sum.elim
+        (fun j : Fin n => indexedMass e (posterior μ (survivalHistory h j .p)
+          (survivalState r S C j .p) (survival_history_legal h r S C h0 j .p)) .p)
+        (fun j : Fin n => indexedMass e (posterior μ (survivalHistory h j .beta)
+          (survivalState r S C j .beta) (survival_history_legal h r S C h0 j .beta)) .beta)) =
+      Sum.elim (fun j => (u j,0)) (fun j => (0,v j)) := by
+    funext i
+    cases i with
+    | inl j => exact hu j
+    | inr j => exact hv j
+  rw [heq]
+  exact two_block_independent u v (weighted_rows_independent x a (z .p) hx ha (hz .p))
+    (weighted_rows_independent x b (z .beta) hx hb (hz .beta))
+
+/-- Actual conditional length-probability vector of a history, not a
+consumer-selected oracle. -/
+def nativePairedReadout {n : ℕ} (μ : PMF Depth) (h : List Operation)
+    (c : AcquiredNativeState) (s : ActivePhase) : Weights n × Weights n :=
+  (fun j => (lengthLaw μ h c s {some (2*(j:ℕ)+1)}).toReal,
+   fun j => (lengthLaw μ h c s {some (2*(j:ℕ)+2)}).toReal)
+
+/-- The real coordinate lower bound holds on actual histories of a single
+fixed prior. The features themselves need not be linear in the history:
+only a single fixed linear decoder must recover all of the stated
+conditional length probabilities. -/
+theorem actual_native_linear_decoder_lower_bound {n k : ℕ}
+    (e : Fin n ↪ Depth) (μ : PMF Depth) (h : List Operation)
+    (r : Registers) (S : ℕ) (C : Counts)
+    (h0 : run h = some (atPhase 3 r S C .p))
+    (hpos : ∀ i, μ (e i) ≠ 0) (hμ : Supported e μ)
+    (features : Sum (Fin n) (Fin n) → Fin k → ℝ)
+    (decode : (Fin k → ℝ) →ₗ[ℝ] (Weights n × Weights n))
+    (hp : ∀ j : Fin n, decode (features (.inl j)) =
+      nativePairedReadout μ (survivalHistory h j .p) (survivalState r S C j .p) .p)
+    (hb : ∀ j : Fin n, decode (features (.inr j)) =
+      nativePairedReadout μ (survivalHistory h j .beta) (survivalState r S C j .beta) .beta) :
+    2*n ≤ k := by
+  let v : Sum (Fin n) (Fin n) → Weights n × Weights n :=
+    Sum.elim
+      (fun j : Fin n => indexedMass e
+        (posterior μ (survivalHistory h (j:ℕ) .p) (survivalState r S C (j:ℕ) .p)
+          (survival_history_legal h r S C h0 (j:ℕ) .p)) .p)
+      (fun j : Fin n => indexedMass e
+        (posterior μ (survivalHistory h (j:ℕ) .beta) (survivalState r S C (j:ℕ) .beta)
+          (survival_history_legal h r S C h0 (j:ℕ) .beta)) .beta)
+  have hi : LinearIndependent ℝ v := actual_survival_family_independent e μ h r S C h0 hpos
+  have hread (j : Fin n) (s : ActivePhase) :
+      nativePairedReadout (n := n) μ (survivalHistory h (j:ℕ) s)
+        (survivalState r S C (j:ℕ) s) s =
+      window (indexedRates e) (indexedMass e
+        (posterior μ (survivalHistory h (j:ℕ) s) (survivalState r S C (j:ℕ) s)
+          (survival_history_legal h r S C h0 (j:ℕ) s)) s) := by
+    let ν := posterior μ (survivalHistory h (j:ℕ) s) (survivalState r S C (j:ℕ) s)
+      (survival_history_legal h r S C h0 (j:ℕ) s)
+    have hν : Supported e ν := posterior_supported e μ _ _ _ hμ
+    apply Prod.ext
+    · funext a
+      change (lengthLaw μ _ _ s {some (2*(a:ℕ)+1)}).toReal = _
+      rw [posterior_length_law μ _ _ (survival_history_legal h r S C h0 (j:ℕ) s)]
+      exact (actual_mixture_window e ν hν s a).1
+    · funext a
+      change (lengthLaw μ _ _ s {some (2*(a:ℕ)+2)}).toReal = _
+      rw [posterior_length_law μ _ _ (survival_history_legal h r S C h0 (j:ℕ) s)]
+      exact (actual_mixture_window e ν hν s a).2
+  let E := windowLinearEquiv (indexedRates e) (rate_injective.comp e.injective)
+      (fun i => (rate_bounds (e i)).1) (fun i => (rate_bounds (e i)).2)
+  let L := E.symm.toLinearMap.comp decode
+  have hL : L ∘ features = v := by
+    funext i
+    cases i with
+    | inl j =>
+      change E.symm (decode (features (.inl j))) = _
+      rw [hp j, hread j .p]
+      exact E.symm_apply_apply (v (.inl j))
+    | inr j =>
+      change E.symm (decode (features (.inr j))) = _
+      rw [hb j, hread j .beta]
+      exact E.symm_apply_apply (v (.inr j))
+  have hind : LinearIndependent ℝ features := LinearIndependent.of_comp L (by rw [hL]; exact hi)
+  have hc := hind.fintype_card_le_finrank
+  simpa [Module.finrank_pi, Fintype.card_sum, two_mul] using hc
+
+#print axioms third_latched_p_cut
+#print axioms survival_history_legal
+#print axioms actual_survival_family_independent
+#print axioms actual_native_linear_decoder_lower_bound
+end D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FinitePhase.TwoPhaseLengthWindow
