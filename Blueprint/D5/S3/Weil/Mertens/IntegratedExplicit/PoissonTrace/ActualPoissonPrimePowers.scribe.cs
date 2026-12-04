@@ -27,7 +27,7 @@ internal sealed class ActualPoissonPrimePowersDocument : IScribeDocumentDefiniti
                 DeclarationHandle.Create(Module + ".classify"),
                 H("Exact differentiability and jump sizes"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Analytic/polak2026finiterobinca")),
                 Blocks(
                     Paragraph(Text(
                         "For every positive width, subtracting the full causal response leaves a smooth "
@@ -47,6 +47,10 @@ internal sealed class ActualPoissonPrimePowersDocument : IScribeDocumentDefiniti
                         + "equations leaves a smooth forcing term on each neighborhood, so the background "
                         + "is smooth on the full positive half-line. The two-prime formula on (0,log 4) "
                         + "uses the same width comparison. "), Ref(WidthModule)),
+                    Paragraph(Text(
+                        "Polak's half-width buffer in equations (8.4) and (8.12) gives the same positive "
+                        + "jump for the width-one-half trace. His centered deficit reverses its sign in "
+                        + "equation (8.27). The resolvent comparison above gives the jump for every positive width.")),
                     Paragraph(Text(
                         "At any positive lag, at most one index with nonzero Mangoldt weight can activate. "
                         + "Its causal factor has left derivative zero and right derivative one. Every other "
