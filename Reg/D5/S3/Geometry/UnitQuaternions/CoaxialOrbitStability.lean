@@ -36,7 +36,7 @@ abbrev coaxialArena : Arena where
 private theorem erased_fails : ¬coaxialArena.Law erased := by
   intro law
   have bad := (law 0 (by norm_num)).1 1 jRotor (by norm_num [jRotor,Quaternion.normSq_def'])
-    (by norm_num) (fun _ => by change |(0:ℝ)-0|≤0; norm_num)
+    (fun _ => by change |(0:ℝ)-0|≤0; norm_num)
   norm_num [orbitSq,jRotor,Quaternion.normSq_def'] at bad
 
 def registrationEvidence : Registration coaxialArena (type_of% (@coaxial_orbit_stability)) where
