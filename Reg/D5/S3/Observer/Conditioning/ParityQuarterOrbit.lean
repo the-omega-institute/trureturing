@@ -41,7 +41,7 @@ abbrev orbitArena : Arena where
 
 private theorem erased_fails : ¬orbitArena.Law erased := by
   intro law
-  have bad := (law axis le_rfl (by norm_num [axis])).2.2
+  have bad := (law axis le_rfl (by norm_num [axis])).2.2.1
   change Real.arcsin 1 / (4*Real.pi) = min (0:ℝ) (1/4-0) at bad
   rw [Real.arcsin_one] at bad
   norm_num at bad
