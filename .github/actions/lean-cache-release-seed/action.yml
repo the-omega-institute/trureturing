@@ -42,7 +42,9 @@ runs:
       env:
         DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
         DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-      run: python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      run: |
+        MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
     - name: Resolve the Reg interface before reading project seeds
       if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
       shell: bash
