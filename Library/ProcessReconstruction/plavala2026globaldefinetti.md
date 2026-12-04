@@ -92,3 +92,33 @@ The quantitative result uses the exact conditional global
 inequalities. Finite de Finetti estimates for local affine
 constraints and the quantum bilocal polarization theorem provide
 related results. [Zeiss et al.](https://arxiv.org/abs/2601.15184) · [Ligthart and Gross](https://arxiv.org/abs/2212.11299) · [Full proof and formalization request](https://github.com/the-omega-institute/trureturing-requests/issues/1421)
+
+## Contact order and finite refutation for binary polynomials
+
+Fix an interior coin bias $a$, an even integer $m\ge2$, and a
+polynomial $g$ that is strictly positive on $[0,1]$. For the single
+constraint $-(x-a)^m g(x)-\epsilon\ge0$, the largest admissible
+$\epsilon$ at level $n$ is $\Theta(n^{-m})$. The retained degree
+is fixed and at least $m+\deg g$. The exact product infeasibility
+gap is $\epsilon$, so the first infeasible level is of order
+$\epsilon^{-1/m}$ as $\epsilon\downarrow0$.
+
+Write $w_j$ for the probability per word with $j$ ones. Testing each
+unused word gives a binomial convolution in these weights. With
+$\rho=a/(1-a)$, substituting $w_j=\rho^j v_j$ converts the factor
+$(x-a)^m$ to the finite difference $\Delta^m v$. The positive
+sequence $v_j=1-(j/n)^m/2$ has constant negative $m$-th difference.
+This gives the lower bound at the original retained degree, even
+when the remaining polynomial factor has signed Bernstein
+coefficients.
+
+For the upper bound, adding unit effects and symmetrizing raises
+the retained degree so that the remaining factor has positive
+Bernstein coefficients. Multiply the resulting count inequalities
+by samples of $x^m(1-x)^m$ supported on the unit interval and
+sum by parts. The $m$-th derivative is nonnegative near both
+endpoints. On the interior the test function is bounded below and
+the $m$-th difference is of order $n^{-m}$. The same bound applies
+to the original hierarchy by positivity of the unit-effect tests.
+This determines the rate throughout the stated single-constraint
+family. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1421#issuecomment-7404671086)
