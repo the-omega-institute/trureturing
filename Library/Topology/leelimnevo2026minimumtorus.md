@@ -990,3 +990,20 @@ neighbor of the two poles in the normalized antiprism link.
 
 [Six-torus proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412805410)
 [Three-torus matching exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7412724095)
+
+## Exclusion of a six-dimensional incidence-two attachment defect
+
+A globally minimum fourteen-label signed detecting support with triangle
+incidence two has rational second-homology attachment kernel of
+dimension at least seven. At dimension six, the six-label restriction
+rank forbids nine projected link edges on five distinct neighbor labels.
+The small sphere catalogue then forces a spherical split endpoint to
+have at least three split edges. This excludes the all-spherical profile
+and, with torus degree excess, the three- and four-torus profiles. A
+trace count over the ordinary icosahedral links excludes the five-torus
+profile, including both occurrences of its sole split edge. Together
+with the one-, two-, and six-torus exclusions this exhausts dimension
+six. Higher attachment dimensions and the incidence-three branch of
+Conjecture 4.1 remain open.
+
+[Proofs and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7413678566)
