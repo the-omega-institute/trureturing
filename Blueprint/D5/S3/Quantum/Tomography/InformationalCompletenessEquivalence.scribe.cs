@@ -31,6 +31,8 @@ internal sealed class InformationalCompletenessEquivalenceDocument : IScribeDocu
                             + "injectivity with full centered span; finite-dimensional orthogonal "
                             + "decomposition identifies zero residual with full visibility."))),
                 DescribeRole.Theorem),
+            new DocumentBlock.Section(H("Finite records for global de Finetti constraints"), Blocks(
+                Paragraph(Text("For separately symmetric extensions of two state spaces, informationally complete prefix measurements extract a common physical product pair for finitely many global polynomial inequalities. The finite error at fixed retained degrees is of order 1/n_A+1/n_B, where n_A and n_B are the extension sizes. The conditional tensor expansion cancels its linear term, and hypergeometric variance controls the remainder. This gives completeness for the bilateral hierarchy posed by Plávala. The Library proof also gives a one-sided finite rate and an exact binary finite-level gap.")))),
             new DocumentBlock.Section(H("Gaussian crosstalk and shadow visibility"), Blocks(
                 Paragraph(Text(
                     "In multiphoton shadow tomography the ideal frame eigenvalue on each "
