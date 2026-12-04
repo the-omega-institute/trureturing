@@ -901,3 +901,23 @@ all capacity calculations using actual supported caps and the
 complete-graph restriction-rank bounds.
 
 [Proof, exact scripts, and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7410607944)
+
+## Spherical links and the five-disjoint-edge exclusion at dimension five
+
+If the rational second-homology kernel has dimension five in the
+same incidence-two normal form, the normalization has no split
+vertices and every link is a sphere. The positive-genus exclusions
+use degree excess, incidence of the small spherical links, and the
+six-label restriction-rank bound on the support. The earlier
+spherical cases leave exactly five split edges.
+
+Those five split edges cannot be disjoint. Their ten endpoints
+would have capped hexagonal antiprism links, with a ten-cycle on
+the degree-six edges. The split pairs have odd cyclic distance at
+least three. In all four matching orbits, independent exact
+comparisons of projected triangles and tetrahedra leave no
+compatible profile. Split graphs with intersecting edges remain
+to be checked.
+
+[Spherical reduction and replay data](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411187842)
+[Five-disjoint-edge proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7411188553)
