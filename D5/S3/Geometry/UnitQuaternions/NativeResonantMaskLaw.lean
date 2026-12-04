@@ -196,7 +196,7 @@ private theorem native_resonance_tv (μ ν : Measure ℝ) [IsProbabilityMeasure 
 /-- The comparison uses the four parent readings in global coordinate order. A collision
 forces an exact constraint on the two moment pairs and one of two rate resonances. -/
 def resonantLaw (e : Comparison) (read : Bool → Reading) : Prop :=
-  admissible e.firstLaw → admissible e.secondLaw →
+  Integrable (fun x : ℝ => x ^ 2) e.firstLaw → admissible e.secondLaw →
   0 < e.rates.fixed → 0 < e.rates.first → 0 < e.rates.second → M1 e.firstLaw id ≠ 0 →
     ((read true = read false) ↔
       M1 e.firstLaw id = M1 e.secondLaw id ∧ M2 e.firstLaw id = M2 e.secondLaw id ∧
@@ -218,7 +218,12 @@ def resonantLaw (e : Comparison) (read : Bool → Reading) : Prop :=
 /-- On the four-readout collision locus the signed i-minus-j mask gaps alternate with parity.
 Half the sum of their absolute values is four times the rate product times the absolute cubic gap. -/
 theorem native_resonant_mask_law (e : Comparison) : resonantLaw e (observation e) := by
-  intro hi hj ha hb hc hm
+  intro hs hj ha hb hc hm
+  have hi : admissible e.firstLaw := by
+    refine ⟨?_, hs⟩
+    by_contra h
+    apply hm
+    exact integral_undef h
   have collision := four_readings_equal_iff e hi hj ha hb hc hm
   refine ⟨collision,?_⟩
   intro he p q gi gj

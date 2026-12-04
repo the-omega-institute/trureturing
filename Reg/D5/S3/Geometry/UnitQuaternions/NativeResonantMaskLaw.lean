@@ -25,7 +25,7 @@ abbrev resonanceArena : Arena where
 
 private theorem erased_fails : ¬resonanceArena.Law erased := by
   intro law
-  have h := law twoLaws (point_admissible 1) (point_admissible 0)
+  have h := law twoLaws (point_admissible 1).2 (point_admissible 0)
     (by norm_num [twoLaws]) (by norm_num [twoLaws]) (by norm_num [twoLaws]) (by norm_num [twoLaws,M1])
   have wrong := (h.1.mp rfl).1
   norm_num [twoLaws,M1] at wrong
