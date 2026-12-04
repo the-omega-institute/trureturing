@@ -1,7 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 import D5.S3.Geometry.ProbabilityTransport.FirstPrimeChordMonotonicity
-import D5.S3.Geometry.ProbabilityTransport.WindowAdaptiveStability
 
 /-! A source-bound height readout for the two active first-prime responses. -/
 
