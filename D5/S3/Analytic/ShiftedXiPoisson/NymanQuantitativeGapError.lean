@@ -387,12 +387,6 @@ private theorem binomialWeight_succ (n r j : ℕ) :
   congr 1
   omega
 
-private theorem binomialWeight_zero (n r : ℕ) :
-    binomialWeight (n + 1) r 0 = (n + r).choose r := by
-  unfold binomialWeight
-  congr 1
-  omega
-
 private theorem sum_binomialWeight (n r : ℕ) :
     (∑ j ∈ Finset.range n, binomialWeight n r j) = (n + r).choose (r + 1) := by
   cases n with
