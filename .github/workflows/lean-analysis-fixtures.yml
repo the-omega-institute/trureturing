@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - publication-project-handoff
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'publication-project-handoff' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -231,3 +232,73 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  project-handoff:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'publication-project-handoff' && github.ref == 'refs/heads/integration-ci-project-handoff-replay-2d1b15e0-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: probe
+          fetch-depth: 3
+          persist-credentials: false
+          sparse-checkout: |
+            .github/fixtures/publication-project-handoff
+            .github/scripts
+            .github/actions/lean-cache-release-seed
+            .config/mise/conf.d
+            Meta
+            Reg
+      - name: Preserve the original Make entry
+        working-directory: probe
+        run: |
+          git show 58ac8f0bab16fba42fc77d96a335a44155c67714:.github/actions/lean-cache-release-seed/action.yml > "$RUNNER_TEMP/original.yml"
+          echo "HANDOFF_ORIGINAL_ACTION=$RUNNER_TEMP/original.yml" >> "$GITHUB_ENV"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/probe/Meta
+        with:
+          version: 2026.11.12
+          working_directory: probe/Meta/publication-project-handoff
+          install_args: http:trureturing-dependency-cache
+          cache: false
+          env: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Install the Lean toolchain for real project builds
+        env:
+          ELAN_VERSION: v4.5.0
+        run: |
+          curl -fsSL --retry 3 "https://github.com/leanprover/elan/releases/download/$ELAN_VERSION/elan-aarch64-unknown-linux-gnu.tar.gz" -o "$RUNNER_TEMP/elan.tar.gz"
+          echo "bcbd317af7c5b6a14c55cbaa601045f4bd2513ec36ae38cc0764bd894e270695  $RUNNER_TEMP/elan.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/elan.tar.gz" -C "$RUNNER_TEMP" elan-init
+          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat probe/lean-toolchain)"
+      - name: Restore the project after the protected dependency step and compare rollback
+        run: |
+          cd "$GITHUB_WORKSPACE/probe"
+          out="$RUNNER_TEMP/selection"
+          clean="$RUNNER_TEMP/clean-writer"
+          mkdir -p "$clean"
+          export MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/probe"
+          make install-tools
+          MISE_CEILING_PATHS="$PWD/Meta" mise -C Meta/publication-dependency-cache install http:trureturing-dependency-cache
+          python3 -B .github/fixtures/publication-project-handoff/qualify.py . "$clean" "$HANDOFF_ORIGINAL_ACTION" "$out"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: publication-project-handoff
+          path: ${{ runner.temp }}/selection
+          if-no-files-found: error
+          retention-days: 4
