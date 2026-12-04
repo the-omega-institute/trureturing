@@ -34,7 +34,7 @@ def kernel (H : ℝ → ℝ) (L r φ s : ℝ) : ℂ :=
   (H s : ℂ) + (r : ℂ) * Complex.exp ((φ : ℂ) * Complex.I) * (H (s - L) : ℂ) +
     (r : ℂ) * Complex.exp (-(φ : ℂ) * Complex.I) * (H (s + L) : ℂ)
 
-private def index (w L s : ℝ) : ℤ :=
+def index (w L s : ℝ) : ℤ :=
   if |s| < w then 0 else if |s - L| < w then 1 else -1
 
 private theorem phase_factor {H : ℝ → ℝ} {w L r : ℝ}
@@ -54,7 +54,7 @@ private theorem phase_factor {H : ℝ → ℝ} {w L r : ℝ}
     · simp [kernel, index, h₀, h₁, hz _ (le_of_not_gt h₀), hz _ (le_of_not_gt h₁)]
       ring
 
-private theorem gap_bound {H : ℝ → ℝ} {w L r s : ℝ}
+theorem gap_bound {H : ℝ → ℝ} {w L r s : ℝ}
     (hz : ∀ x, w ≤ |x| → H x = 0) (hk : kernel H L r 0 s ≠ 0) :
     |s - L * (index w L s : ℝ)| < w := by
   by_cases h₀ : |s| < w
@@ -91,7 +91,7 @@ private theorem sum_index_zero {n : ℕ} {w L : ℝ} (hw : 0 < w) (hL : 2 * w �
   · rw [Finset.not_nonempty_iff_eq_empty.mp he]
     exact Finset.sum_empty
 
-private theorem prod_phase_factor {H : ℝ → ℝ} {w L r : ℝ} {n : ℕ}
+theorem prod_phase_factor {H : ℝ → ℝ} {w L r : ℝ} {n : ℕ}
     (hL : 2 * w ≤ L) (hz : ∀ x, w ≤ |x| → H x = 0) (θ : ℝ) (s : Fin n → ℝ) :
     (∏ i, kernel H L r θ (s i)) =
       (∏ i, kernel H L r 0 (s i)) *
@@ -432,7 +432,7 @@ private theorem rotation_products {H : ℝ → ℝ} {w r d : ℝ} {N : ℕ}
     rw [← Equiv.prod_comp σ f]
     exact hprod negativeCycle _ _ hm
 
-private theorem rotation_ne_inverse {N : ℕ} (hN : 2 ≤ N) :
+theorem rotation_ne_inverse {N : ℕ} (hN : 2 ≤ N) :
     finRotate (N + 1) ≠ (finRotate (N + 1)).symm := by
   intro he
   have hn : (0 : Fin (N + 1)) ≠ Fin.last N := by
@@ -518,13 +518,13 @@ private theorem circularGap_pos {N : ℕ} {L : ℝ} {u : Fin (N + 1) → ℝ}
     simp only [circularGap, hi, ite_false, add_zero]
     exact sub_pos.mpr (hu hnext)
 
-private theorem circularGap_sum {N : ℕ} (L : ℝ) (u : Fin (N + 1) → ℝ) :
+theorem circularGap_sum {N : ℕ} (L : ℝ) (u : Fin (N + 1) → ℝ) :
     ∑ i, circularGap L u i = L := by
   unfold circularGap
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Equiv.sum_comp]
   simp
 
-private theorem negative_residuals {N : ℕ} {L w : ℝ}
+theorem negative_residuals {N : ℕ} {L w : ℝ}
     (hN : 0 < N) (hwidth : (N : ℝ) * w ≤ L)
     (e : Fin (N + 1) → ℝ) (he : ∀ i, |e i| < w) (hs : ∑ i, e i = -L) :
     ∀ i, e i < 0 := by
@@ -567,9 +567,9 @@ private theorem rotation_of_unique_positive_band {N : ℕ} (σ : Equiv.Perm (Fin
   have := hpoint j (by simp [rest, hj'])
   omega
 
-private theorem positive_winding_forces_rotation {N : ℕ} {L w : ℝ}
+theorem positive_winding_forces_rotation {N : ℕ} {L w : ℝ}
     (hN : 0 < N) (hwidth : (N : ℝ) * w ≤ L) {u : Fin (N + 1) → ℝ}
-    (hu : StrictMono u) (hspan : u (Fin.last N) - u 0 < L)
+    (hu : Monotone u) (hspan : u (Fin.last N) - u 0 < L)
     (σ : Equiv.Perm (Fin (N + 1))) (B : Fin (N + 1) → ℤ)
     (hB : ∀ i, -1 ≤ B i ∧ B i ≤ 1) (htotal : ∑ i, B i = 1)
     (hres : ∀ i, |u i - u (σ i) - L * (B i : ℝ)| < w) :
@@ -584,8 +584,8 @@ private theorem positive_winding_forces_rotation {N : ℕ} {L w : ℝ}
   have hBnonneg (i) : 0 ≤ B i := by
     by_contra! hn
     have hBi : B i = -1 := by have := (hB i).1; omega
-    have hlo := hu.monotone (Fin.zero_le i)
-    have hhi := hu.monotone (Fin.le_last (σ i))
+    have hlo := hu (Fin.zero_le i)
+    have hhi := hu (Fin.le_last (σ i))
     have hc := hneg i
     simp [e, hBi] at hc
     linarith
@@ -610,7 +610,9 @@ private theorem positive_winding_forces_rotation {N : ℕ} {L w : ℝ}
       have neg := hneg j
       simp [e, hother j hj] at neg
       linarith
-    have hval : j.val < (σ j).val := hu.lt_iff_lt.mp hlt
+    have hval : j.val < (σ j).val := by
+      by_contra! hle
+      exact (not_le_of_gt hlt) (hu hle)
     unfold displacement
     omega
   obtain ⟨hilast, hrot⟩ := rotation_of_unique_positive_band σ i hstep
@@ -628,7 +630,7 @@ private theorem positive_winding_forces_rotation {N : ℕ} {L w : ℝ}
     exact hres j
   exact (le_abs_self _).trans_lt hgap'
 
-private theorem windings_for_nonzero_product {N : ℕ} {H : ℝ → ℝ} {w L r : ℝ}
+theorem windings_for_nonzero_product {N : ℕ} {H : ℝ → ℝ} {w L r : ℝ}
     (hw : 0 < w) (hL : 2 * w ≤ L) (hwidth : (N : ℝ) * w ≤ L)
     (hz : ∀ s, w ≤ |s| → H s = 0) (u : Fin (N + 1) → ℝ)
     (σ : Equiv.Perm (Fin (N + 1))) (hk : ∀ i, kernel H L r 0 (u i - u (σ i)) ≠ 0) :
@@ -678,10 +680,10 @@ private theorem mirrored_positive_winding {N : ℕ} {w L : ℝ}
       ring
     rw [heq, abs_neg]
     exact h
-  obtain ⟨hrot, hg⟩ := positive_winding_forces_rotation hN hwidth hu hspan σ.symm B' hB' htotal' hres'
+  obtain ⟨hrot, hg⟩ := positive_winding_forces_rotation hN hwidth hu.monotone hspan σ.symm B' hB' htotal' hres'
   exact ⟨by simpa using congrArg Equiv.symm hrot, hg⟩
 
-private theorem inverse_orientation {H : ℝ → ℝ} (heven : Function.Even H) (L r θ s : ℝ) :
+theorem inverse_orientation {H : ℝ → ℝ} (heven : Function.Even H) (L r θ s : ℝ) :
     kernel H L r θ (-s) = kernel H L r (-θ) s := by
   have h₁ : H (-s - L) = H (s + L) := by
     rw [show -s - L = -(s + L) by ring, heven]
@@ -784,12 +786,12 @@ private theorem support_of_product_contrast {N : ℕ} {H : ℝ → ℝ} {w L r �
   change -2 < (∑ i, B i) ∧ (∑ i, B i) < 2 at hbound
   have hcases : (∑ i, B i) = 1 ∨ (∑ i, B i) = -1 := by omega
   rcases hcases with hp | hm
-  · obtain ⟨hrot, hg⟩ := positive_winding_forces_rotation hN hwidth hu hspan σ B hB hp hres
+  · obtain ⟨hrot, hg⟩ := positive_winding_forces_rotation hN hwidth hu.monotone hspan σ B hB hp hres
     exact ⟨Or.inl hrot, hg⟩
   · obtain ⟨hrot, hg⟩ := mirrored_positive_winding hN hwidth hu hspan σ B hB hm hres
     exact ⟨Or.inr hrot, hg⟩
 
-private theorem exp_phase_add (θ : ℝ) :
+theorem exp_phase_add (θ : ℝ) :
     Complex.exp ((θ : ℂ) * Complex.I) + Complex.exp (-(θ : ℂ) * Complex.I) =
       2 * (Real.cos θ : ℂ) := by
   rw [Complex.exp_mul_I, Complex.exp_mul_I, Complex.cos_neg, Complex.sin_neg,
@@ -866,7 +868,7 @@ theorem det_sub_ordered {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ}
       exact (not_lt_of_ge hi) ((support p hne).2 i)
 
 
-private theorem gap_product_comparison {N : ℕ} {H : ℝ → ℝ} {w L : ℝ}
+theorem gap_product_comparison {N : ℕ} {H : ℝ → ℝ} {w L : ℝ}
     (hL : 0 < L) (hsmall : L < (N + 1 : ℝ) * w)
     (hz : ∀ s, w ≤ |s| → H s = 0)
     (hp : ∀ s ∈ Set.Ioo 0 w, 0 < H s)
