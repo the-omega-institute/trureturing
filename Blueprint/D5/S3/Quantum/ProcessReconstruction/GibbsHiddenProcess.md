@@ -48,6 +48,12 @@ Cruz, arXiv:2612.03866v1, Section V, asks how equilibrium caloric bounds extend 
 
 The same drive maximizes entropy, terminal energy, bath heat and input work at every prefix. The conditional system state given the last reset time is the corresponding coherently propagated Gibbs state. For each fixed coarsening of the timestamp, the same drive maximizes the conditional information in the full timestamp. The Library proof gives the maxima as integrals against the last reset time law.
 
+## Energy population reconstruction under a fixed drive
+
+For a Gibbs-initialized Davies-form qubit with a known rotating Hamiltonian and longitudinal relaxation rate, an initial interval of exact energy populations identifies the state and the time-dependent dephasing rate almost everywhere. The derivative of the population gives one transverse coordinate. The ratio of the transverse coordinates eliminates the unknown rate, and the singular initial value is unique by an integrating factor.
+
+The analytic bounds in the Library give sharp terminal entropy error of order the square root of uniform population error or the spacing of equally spaced exact samples. Over longer times, a quadratic zero of the first transverse coordinate allows two smooth dephasing rates to produce identical population, mean heat and mean work for all times, with different system entropies and integrated entropy production. The energy observation uses repeated independent preparations and the dynamics fix a physical clock.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/ProcessReconstruction/GibbsHiddenProcess.gibbs_hidden_process`
