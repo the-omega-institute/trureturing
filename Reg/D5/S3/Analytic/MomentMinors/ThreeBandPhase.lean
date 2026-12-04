@@ -2,7 +2,7 @@ import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Analytic.MomentMinors.ThreeBandPhase
 import Reg.Support.SingleDependentReadout
 
-/-! Source-bound audit of the two spectral determinant readouts. -/
+/-! Source-bound audit of the spectral determinant readouts. -/
 
 namespace Reg.D5.S3.Analytic.MomentMinors.ThreeBandPhase
 
@@ -158,6 +158,176 @@ def upperRegistration :
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "arg",
         "body", "body", "fn", "fn", "fn", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def threeProbes (i : Fin 3) : ℝ := i.val
+
+private theorem threeProbes_ordered : StrictMono threeProbes := by
+  intro i j h
+  change (i.val : ℝ) < (j.val : ℝ)
+  exact_mod_cast h
+
+private theorem threeProbes_span : threeProbes (Fin.last 2) - threeProbes 0 < (5 / 2 : ℝ) := by
+  norm_num [threeProbes]
+
+private theorem pointProfile_even : Function.Even pointProfile := by
+  intro x
+  simp [pointProfile]
+
+private abbrev orderedArena : Arena where
+  signature := signature
+  Law r := ∀ {N : ℕ} {H : ℝ → ℝ} {w L amp φ ψ : ℝ},
+    2 ≤ N → (N : ℝ) * w ≤ L →
+    (∀ s, w ≤ |s| → H s = 0) → Function.Even H →
+    ∀ (u : Fin (N + 1) → ℝ), StrictMono u → u (Fin.last N) - u 0 < L →
+    (Matrix.of fun i j => r.readout () () H L amp φ (u j - u i)).det -
+      (Matrix.of fun i j => kernel H L amp ψ (u j - u i)).det =
+      2 * (-1 : ℂ)^N * (amp : ℂ) * ((Real.cos φ : ℂ) - (Real.cos ψ : ℂ)) *
+        ∏ i, (H (circularGap L u i) : ℂ)
+
+private theorem orderedRejected : ¬ orderedArena.Law rejected := by
+  intro h
+  have h' := @h 2 pointProfile 1 (5 / 2) 0 0 0 (by norm_num) (by norm_num)
+    pointProfile_zero pointProfile_even
+    threeProbes threeProbes_ordered threeProbes_span
+  simp only [rejected, realize] at h'
+  change (Matrix.of fun _ _ : Fin 3 => (0 : ℂ)).det -
+      (Matrix.of fun i j : Fin 3 =>
+        kernel pointProfile (5 / 2) 0 0 (threeProbes j - threeProbes i)).det = _ at h'
+  rw [Matrix.det_fin_three, Matrix.det_fin_three] at h'
+  norm_num [Matrix.of_apply, threeProbes, kernel, pointProfile] at h'
+
+def orderedSource : Registration orderedArena (type_of% @det_sub_ordered) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@det_sub_ordered, rejected, orderedRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    orderedArena.Law actual rejected orderedRejected
+  dependence := dependence
+
+def orderedRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@det_sub_ordered) (Realization signature) Unit Unit where
+  unitName := `ThreeBandPhase.ordered.audit
+  realizationName := `Reg.D5.S3.Analytic.MomentMinors.ThreeBandPhase.orderedSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨orderedArena⟩
+  objectArena := .source ⟨orderedArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source orderedArena ⟨orderedSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ H => kernel H) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.MomentMinors.ThreeBandPhase
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "arg",
+        "body", "body", "fn", "fn", "fn", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private def boxProfile (x : ℝ) : ℝ := if |x| < 1 then 1 else 0
+
+private theorem boxProfile_zero (x : ℝ) (hx : 1 ≤ |x|) : boxProfile x = 0 := by
+  simp [boxProfile, not_lt_of_ge hx]
+
+private theorem boxProfile_even : Function.Even boxProfile := by
+  intro x
+  simp [boxProfile]
+
+private theorem boxProfile_pos (x : ℝ) (hx : x ∈ Set.Ioo 0 1) : 0 < boxProfile x := by
+  simp [boxProfile, abs_of_pos hx.1, hx.2]
+
+private theorem boxProfile_log_concave : ConcaveOn ℝ (Set.Ioo 0 1) (Real.log ∘ boxProfile) := by
+  apply (concaveOn_const (0 : ℝ) (convex_Ioo (0 : ℝ) 1)).congr
+  intro x hx
+  simp [boxProfile, abs_of_pos hx.1, hx.2]
+
+private abbrev optimumArena : Arena where
+  signature := signature
+  Law readout := ∀ {N : ℕ} {H : ℝ → ℝ} {w L r φ ψ : ℝ},
+    2 ≤ N → (N : ℝ) * w ≤ L → L < (N + 1 : ℝ) * w → 0 < r →
+    (∀ s, w ≤ |s| → H s = 0) → Function.Even H →
+    (∀ s ∈ Set.Ioo 0 w, 0 < H s) → ConcaveOn ℝ (Set.Ioo 0 w) (Real.log ∘ H) →
+    ∀ (u : Fin (N + 1) → ℝ), StrictMono u → u (Fin.last N) - u 0 < L →
+    let d := L / (N + 1 : ℝ)
+    let contrast := ‖(Matrix.of fun i j => readout.readout () () H L r φ (u j - u i)).det -
+      (Matrix.of fun i j => kernel H L r ψ (u j - u i)).det‖
+    let bound := (2 * r * |Real.cos φ - Real.cos ψ|) * H d ^ (N + 1)
+    contrast ≤ bound ∧
+      (StrictConcaveOn ℝ (Set.Ioo 0 w) (Real.log ∘ H) → Real.cos φ ≠ Real.cos ψ →
+        (contrast = bound ↔ ∀ i, circularGap L u i = d))
+
+private theorem optimumRejected : ¬ optimumArena.Law rejected := by
+  intro h
+  have h' := @h 2 boxProfile 1 (5 / 2) (1 / 2) 0 0 (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+    boxProfile_zero boxProfile_even boxProfile_pos boxProfile_log_concave
+    threeProbes threeProbes_ordered threeProbes_span
+  have hb := h'.1
+  simp only [rejected, realize] at hb
+  change ‖(Matrix.of fun _ _ : Fin 3 => (0 : ℂ)).det -
+      (Matrix.of fun i j : Fin 3 =>
+        kernel boxProfile (5 / 2) (1 / 2) 0 (threeProbes j - threeProbes i)).det‖ ≤ _ at hb
+  rw [Matrix.det_fin_three, Matrix.det_fin_three] at hb
+  norm_num [Matrix.of_apply, threeProbes, kernel, boxProfile] at hb
+
+def optimumSource : Registration optimumArena (type_of% @det_sub_ordered_norm_le) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@det_sub_ordered_norm_le, rejected, optimumRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
+    optimumArena.Law actual rejected optimumRejected
+  dependence := dependence
+
+def optimumRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@det_sub_ordered_norm_le) (Realization signature) Unit Unit where
+  unitName := `ThreeBandPhase.optimum.audit
+  realizationName := `Reg.D5.S3.Analytic.MomentMinors.ThreeBandPhase.optimumSource
+  realizationSource := none
+  generated := false
+  arena := .source ⟨optimumArena⟩
+  objectArena := .source ⟨optimumArena⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source optimumArena ⟨optimumSource⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ H => kernel H) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.MomentMinors.ThreeBandPhase
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "value",
+        "arg", "fn", "arg", "arg", "arg", "body", "body", "fn", "fn", "fn",
+        "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

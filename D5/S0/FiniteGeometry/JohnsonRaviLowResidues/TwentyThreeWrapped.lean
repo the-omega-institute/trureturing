@@ -752,4 +752,13 @@ theorem cap21_wrapped_no_transverse {n : ℕ} {H : Submodule F (Ambient n)}
   have hsplit := split (fun w => cappedProfile (x w))
   omega
 
+namespace WrappedFibers
+
+export LowResidues
+  (modThreeDefect baselineBound all_pair_overlap nonzero_fiber_loss sum_losses_add_overlap
+   family_baseline horizontalShifts horizontalShifts_map four_le_card_horizontalShifts
+   horizontal_score_eq_sum horizontal_shift_loss_eq_sum)
+
+end WrappedFibers
+
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues

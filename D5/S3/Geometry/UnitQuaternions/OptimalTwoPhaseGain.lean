@@ -182,7 +182,8 @@ def distanceSq (a b : Fin 6 → ℝ) :=
   (a 0-b 0)^2 + 2*(a 1-b 1)^2 + 2*(a 2-b 2)^2 +
   (a 3-b 3)^2 + 2*(a 4-b 4)^2 + (a 5-b 5)^2
 
-private theorem coords (w : Fin 3 → ℝ) (z : Fin 3 → Node) (hm : ∑ i,w i=1)
+/-- The six entries of an actual rotated mean projector in terms of its circular moments. -/
+theorem coords (w : Fin 3 → ℝ) (z : Fin 3 → Node) (hm : ∑ i,w i=1)
     (k : ℝ) (g : Node) :
     matrixAt w z k g = ![k^2/(1+k^2),
       k*(g.x*moment w z Node.x-g.y*moment w z Node.y)/(1+k^2),
@@ -286,6 +287,24 @@ private theorem threeDistinct (x : ℝ) (h : x^2+(4/5)^2=1) :
   have y := congrArg Node.y eq
   fin_cases i <;> fin_cases j <;> first | rfl | norm_num [threeNodes,refPhase] at y
 
+/-- Normalization alone gives the lower estimate for a signed design. -/
+private theorem signed_bound (k : ℝ) (g : Node) (b : ℝ) (bound : b≤gain (k^2) g.x)
+    (w : Fin 3 → ℝ) (z : Fin 3 → Node) (hm : ∑ i,w i=1) :
+    b*defect w z≤distanceSq (matrixAt w z k g) (matrixAt w z k refPhase) := by
+  have den : 0 < (1+k^2)^2 := by positivity
+  have gc : 0 ≤ 1-g.x := by
+    nlinarith only [g.unit,sq_nonneg g.y,sq_nonneg (g.x-1)]
+  have d (w : Fin 3 → ℝ) (z : Fin 3 → Node) :
+      defect w z=4*firstPower w z+2*secondPower w z := rfl
+  unfold gain at bound
+  rw [le_div_iff₀ den] at bound
+  rw [d,two_phase_distance w z hm,le_div_iff₀ den]
+  have a : 0≤firstPower w z := add_nonneg (sq_nonneg _) (sq_nonneg _)
+  have e : 0≤secondPower w z := add_nonneg (sq_nonneg _) (sq_nonneg _)
+  have h₁ := bound.trans (mul_le_mul_of_nonneg_left (min_le_left _ _) gc)
+  have h₂ := bound.trans (mul_le_mul_of_nonneg_left (min_le_right _ _) gc)
+  nlinarith only [mul_le_mul_of_nonneg_right h₁ a,mul_le_mul_of_nonneg_right h₂ e]
+
 /-- Every design realizes at least this gain. Pure first- and second-harmonic positive
 three-node designs realize the two competing bounds individually. -/
 private theorem uniform_gain (k : ℝ) (g : Node) (b : ℝ) :
@@ -319,12 +338,9 @@ private theorem uniform_gain (k : ℝ) (g : Node) (b : ℝ) :
     · rw [min_eq_right high]
       linarith only [c]
   · intro bound w z _ hm _
-    rw [d,two_phase_distance w z hm,le_div_iff₀ den]
-    have a : 0≤firstPower w z := add_nonneg (sq_nonneg _) (sq_nonneg _)
-    have e : 0≤secondPower w z := add_nonneg (sq_nonneg _) (sq_nonneg _)
-    have h₁ := bound.trans (mul_le_mul_of_nonneg_left (min_le_left _ _) gc)
-    have h₂ := bound.trans (mul_le_mul_of_nonneg_left (min_le_right _ _) gc)
-    nlinarith only [mul_le_mul_of_nonneg_right h₁ a,mul_le_mul_of_nonneg_right h₂ e]
+    apply signed_bound k g b _ w z hm
+    unfold gain
+    exact (le_div_iff₀ den).mpr bound
 
 /-- At the maximizing curvature and relative angle the measurement is an exact
 isometry up to its common factor, for every choice of weights of mass one. -/
@@ -370,5 +386,20 @@ theorem optimal_two_phase_gain (k : ℝ) (g : Node) : optimalLaw k g reading := 
   refine ⟨h,?_⟩
   rw [←zero_defect_iff w z hw hm]
   constructor <;> intro t <;> linarith only [h,t]
+
+/-- The uniform gain and the optimal isometry quantified over all real mass-one triples. -/
+def signedGainLaw (k : ℝ) (g : Node) (read : Observation → ℝ) : Prop :=
+  (∀ b : ℝ, (∀ (w : Fin 3 → ℝ) (z : Fin 3 → Node), (∑ i,w i)=1 →
+    b*defect w z≤read ⟨w,z,k,g⟩) ↔ b≤gain (k^2) g.x) ∧
+  (k^2=1/2 → g.x= -1/2 → ∀ (w : Fin 3 → ℝ) (z : Fin 3 → Node),
+    (∑ i,w i)=1 → 3*read ⟨w,z,k,g⟩=defect w z)
+
+/-- The squared matrix distance has the sharp gain and optimal isometry on signed triples. -/
+theorem signed_optimal_two_phase_gain (k : ℝ) (g : Node) : signedGainLaw k g reading := by
+  refine ⟨fun b => ⟨?_,?_⟩,fun hk hc w z hm => optimal_readout w z hm k g hk hc⟩
+  · intro h
+    exact ((optimal_two_phase_gain k g).1 b).mp (fun w z _ hm _ => h w z hm)
+  · intro hb w z hm
+    exact signed_bound k g b hb w z hm
 
 end D5.S3.Geometry.UnitQuaternions.OptimalTwoPhaseGain
