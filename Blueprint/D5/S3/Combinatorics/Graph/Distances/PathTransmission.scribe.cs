@@ -47,7 +47,11 @@ internal sealed class PathTransmissionDocument : IScribeDocumentDefinition
                         + "the same gap on the path of order n. The centroid charge bounds the tree gap and "
                         + "cancels exactly on the path, whose tail selections give equality in the bound at "
                         + "the two thresholds."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("tamura-palacios-petojevic-conjecture-7-2"),
+                    ResolutionKind.Proved,
+                    [DeclarationHandle.Create(Module + ".transmissionSpread_eq_sortedTails")])))));
 
     private static Formula Named(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula Call(string name, params Formula[] arguments) =>

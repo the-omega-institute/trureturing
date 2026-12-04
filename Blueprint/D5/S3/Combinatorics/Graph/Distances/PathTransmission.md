@@ -34,6 +34,12 @@ $$\forall (V: \operatorname{Type}), [\operatorname{Fintype}\left(V\right)] \fora
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Distances/PathTransmission.tamura_path_maximum` (`✓ std3`). ∎
 
+*Resolves.* `Problems/tamura-palacios-petojevic-conjecture-7-2` (proved) by `D5/S3/Combinatorics/Graph/Distances/PathTransmission.tamura_path_maximum` and `D5/S3/Combinatorics/Graph/Distances/PathTransmission.transmissionSpread_eq_sortedTails`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"tamura-palacios-petojevic-conjecture-7-2","declaration_gid":"D5/S3/Combinatorics/Graph/Distances/PathTransmission.tamura_path_maximum","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"tamura-palacios-petojevic-conjecture-7-2","declaration_gid":"D5/S3/Combinatorics/Graph/Distances/PathTransmission.transmissionSpread_eq_sortedTails","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Shunya Tamura; José Luis Palacios; Aleksandar Petojević (2026). *The Hitting Time Asymmetry Index of Graphs*. DOI: [10.48550/arXiv.2612.03860](https://doi.org/10.48550/arXiv.2612.03860). URL: <https://arxiv.org/abs/2612.03860v1>.

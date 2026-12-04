@@ -21,7 +21,7 @@ For a finite simple undirected tree, write $t_1\le\cdots\le t_n$ for the list of
 
 Theorem 6.2 recovers the total asymmetry index from a positive combination of the $D_k$. The complete family of comparisons therefore supplies an extremal result for the asymmetry index and restricts its equality cases.
 
-The frozen `steinerDist_cut` theorem counts the edges that separate a nonempty terminal set in a tree. It motivates expressing each distance contribution through the cuts it crosses. The frozen `weighted_leaf_distance` theorem evaluates a dyadically weighted sum of distances to the leaves of a complete binary tree by splitting the leaf set into branches. The transmission problem asks for a sharp bound on an unweighted distance statistic across all tree shapes.
+The frozen `steinerDist_cut` theorem counts the edges that separate a nonempty terminal set in a tree. It motivates expressing each distance contribution through the cuts it crosses. The frozen `weighted_leaf_distance` theorem evaluates the sum of $2^{-d(x,y)}$ over the leaves $y$ of a complete binary tree for each starting vertex $x$ by splitting the leaf set into branches. The transmission problem asks for a sharp bound on an unweighted distance statistic across all tree shapes.
 
 ## Gap
 
@@ -37,15 +37,15 @@ A certificate consists of a labeled tree on `0, ..., n−1` and an integer `k` w
 
 ## Evidence
 
-The compiled, unfrozen Stage A comparison uses all Mathlib finite simple trees and every $1\le k\le\lfloor n/2\rfloor$. The sorted-tail theorem takes an antitone permutation of the entire vertex set. It proves that the two sorted sums agree with the maximum of the sum difference over two $k$-vertex selections, including tied transmissions. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/39939)
+The settling declaration is `D5/S3/Combinatorics/Graph/Distances/PathTransmission.tamura_path_maximum`, with the interpretation `D5/S3/Combinatorics/Graph/Distances/PathTransmission.transmissionSpread_eq_sortedTails`. The frozen comparison uses all Mathlib finite simple trees and every $1\le k\le\lfloor n/2\rfloor$. The sorted-tail theorem takes an antitone permutation of the entire vertex set. It proves that the two sorted sums agree with the maximum of the sum difference over two $k$-vertex selections, including tied transmissions. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/39939)
 
-The audits for all 24 public theorems are unfinished under §3.9. [Registration obligations](https://github.com/the-omega-institute/trureturing/issues/39975)
+The §3.9 audits for all 25 authored public theorems remain unfinished. The 24 theorems listed in #39975 and `RootedTransmission.mem_childSide` make up this inventory. `mem_childSide` still needs a source-bound readout for the equivalence between child-side membership and membership in the chosen path's support, with variation, sensitivity, and observational dependence. [Registration obligations](https://github.com/the-omega-institute/trureturing/issues/39975)
 
 ## Triage
 
 ### What the settlement shows
 
-The compiled comparison is awaiting freeze. The threshold and charge argument covers every order and admissible index. The path attains the bound. Nonnegative charge at a centroid follows from the two arm inequalities and the exact edge increment.
+Conjecture 7.2 is proved by the comparison and its sorted-tail interpretation. The threshold and charge argument covers every order and admissible index. The path attains the bound. Nonnegative charge at a centroid follows from the two arm inequalities and the exact edge increment.
 
 By Theorem 6.2 and Lemma 7.1 of the paper, the comparison implies Conjecture 7.1, including path uniqueness for the full asymmetry index. Proposition 7.1 then gives path uniqueness for the hitting-time index. The corresponding Lean corollaries remain open.
 
