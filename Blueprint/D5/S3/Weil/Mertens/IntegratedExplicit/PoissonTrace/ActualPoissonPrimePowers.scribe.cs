@@ -6,6 +6,9 @@ internal sealed class ActualPoissonPrimePowersDocument : IScribeDocumentDefiniti
 {
     private const string Module = "D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonPrimePowers";
 
+    private const string WidthModule = "D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonWidth";
+    private const string CosineModule = "D5/S3/Weil/Mertens/IntegratedExplicit/ActualKernelGlobalStrictPositivity";
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "At every positive Poisson width the actual zero trace has exact derivative jumps at the logarithms of prime powers.",
         H("Prime-power activations of the complete Poisson trace"),
@@ -32,12 +35,18 @@ internal sealed class ActualPoissonPrimePowersDocument : IScribeDocumentDefiniti
                         + "logarithms of prime powers. At log(p^k), both one-sided derivatives exist "
                         + "and the right derivative exceeds the left by log(p)/sqrt(p^k).")),
                     Paragraph(Text(
-                        "The frozen riemannHypothesis theorem in D5.S3.Zeros.GRH places each actual zero "
-                        + "occurrence on the critical line and supplies the arithmetic width-one-half "
-                        + "cosine identity. A fixed finite Mangoldt prefix is valid locally. The spectral "
-                        + "correction and the difference of causal responses at the two widths each have "
-                        + "two continuous derivatives. Subtracting their resolvent equations leaves a "
-                        + "smooth forcing term, so the background is smooth on the full positive half-line.")),
+                        "The complete trace weights each nontrivial zero occurrence of ordinate gamma by "
+                        + "1/(eta^2+gamma^2), retaining both signs and analytic multiplicities. The frozen "
+                        + "riemannHypothesis theorem in D5.S3.Zeros.GRH places each occurrence on the critical "
+                        + "line, which is the premise used by actual_cosine_hasSum for the arithmetic "
+                        + "width-one-half cosine identity. "), Ref(CosineModule)),
+                    Paragraph(Text(
+                        "A fixed finite Mangoldt prefix is valid locally. The spectral correction and the "
+                        + "difference of causal responses at the two widths each have two continuous "
+                        + "derivatives by the estimates in ActualPoissonWidth. Subtracting their resolvent "
+                        + "equations leaves a smooth forcing term on each neighborhood, so the background "
+                        + "is smooth on the full positive half-line. The two-prime formula on (0,log 4) "
+                        + "uses the same width comparison. "), Ref(WidthModule)),
                     Paragraph(Text(
                         "At any positive lag, at most one index with nonzero Mangoldt weight can activate. "
                         + "Its causal factor has left derivative zero and right derivative one. Every other "
