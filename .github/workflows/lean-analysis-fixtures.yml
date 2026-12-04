@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - filemap-frozen-sources-combined
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-frozen-sources-combined' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,87 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  filemap-frozen-sources-combined:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'filemap-frozen-sources-combined' &&
+      github.ref == 'refs/heads/integration-ci-filemap-frozen-sources-combined-b1cf61b7c2-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      LEDGER_REFS: '{"base":"1777182f7a5216d90241b8a4d73b2814f1704f32","head":"b1cf61b7c266afdbbc655a0996fed1a11bad3a41","full":{"original":"1777182f7a5216d90241b8a4d73b2814f1704f32","candidate":"b1cf61b7c266afdbbc655a0996fed1a11bad3a41","previous-checker":"27f3c93a7f79ae43a3adbeccb88d00bbd49e1671","previous-binding":"176a43d5cf91d45fef98d6f0164016f5187209c9","wrong-digest":"a120c786c76cb51663e81e050e5d7f71a1a186d2"},"cold":{"original":"09c62833f8d761a5f44bf740fe471f9f33185678","candidate":"fd0468ba31db80f780607e0291851f812fd37b1a","previous-checker":"8a5ffebd50c9ec268aad59888b92f1c7c4dca967","previous-binding":"248e630bcdef1231b01c63ae8f69c1283e82f16d","wrong-digest":"b3a71bd73b26fbefd8c71770e427bdc79c580869"},"files":["Meta/filemap-producer/mise.toml"],"digest":"4db69ba3486a96e81e3df6bb4f4ddb5dfc6ec1fafa3ec05f3a2d57a661f38fe3","source":"tools/StrataLint.Engine/FrozenState/FrozenStateRecord.cs"}'
+      TEST_HOST_CANDIDATE: fd0468ba31db80f780607e0291851f812fd37b1a
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/filemap-frozen-sources-combined
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/filemap-frozen-sources-combined/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 'fd0468ba31db80f780607e0291851f812fd37b1a'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch each full and aggregate-free host
+        run: git fetch --no-tags --depth=2 origin 09c62833f8d761a5f44bf740fe471f9f33185678 fd0468ba31db80f780607e0291851f812fd37b1a 8a5ffebd50c9ec268aad59888b92f1c7c4dca967 248e630bcdef1231b01c63ae8f69c1283e82f16d b3a71bd73b26fbefd8c71770e427bdc79c580869
+      - name: Check the runner and fixed host revision
+        run: |
+          case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Install the timer used by Chrono CI
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          working_directory: Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Compare the issued frozen ledger source files and each rollback
+        run: |
+          mkdir -p "$RUNNER_TEMP/test-scope-replay"
+          uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filemap-frozen-sources-combined-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
