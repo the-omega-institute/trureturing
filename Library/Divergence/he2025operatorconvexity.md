@@ -327,3 +327,18 @@ qubit Cayley–Hamilton identity is g=T³−3DT with
 T=Tr((X+tH)(Y+tK)^(−2/3)) and
 D=det(X+tH)/det(Y+tK)^(2/3). General qubit directions remain open.
 [Exact proofs and independent mathematical audit](https://github.com/the-omega-institute/trureturing-requests/issues/1201#issuecomment-7403182375)
+
+## Sharp alpha=3 bound for commuting qubit centers and arbitrary numerator phase
+
+For all positive definite commuting Hermitian two-by-two centers X,Y, a
+Hermitian K with zero diagonal in a common eigenbasis, and any Hermitian
+H satisfying the four original positive-semidefinite endpoint constraints,
+the sharp derivative bound is |g'''(0)| <= 5 g''(0). Singular endpoints and
+zero curvature are included. A sixteen-block rational Gram identity in
+the original numerator endpoint matrices establishes both signed gaps,
+with 88 strictly positive exact LDL pivots and an elementary extension to
+the remaining complex phase coordinate. The independent review recomputed
+the actual ordered matrix jets and verified the full rational identity.
+Unequal denominator diagonal slopes, noncommuting centers and general
+dimensions remain open.
+[Proof, rational certificate and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1201#issuecomment-7404593536)
