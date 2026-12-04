@@ -7,6 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.ContinuedFractions.PrimeDigitP
 internal sealed class PrimeDigitProblemOneDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/Refutation";
+    private const string Problem = "gonzalez-robert-hussain-ward-white-2025-problem-1";
     private static LibraryNoteRef Source =>
         LibraryNoteRef.Create("D5/L/Analysis/gonzalezroberthussainwardwhite2025primecf");
 
@@ -52,5 +53,7 @@ internal sealed class PrimeDigitProblemOneDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text("Use the reference scale A(n) = n(log log n)² for n at least three. The fixed upper tail at 400 A(n) has Lebesgue measure at most one quarter eventually. A positive limit d in measure then forces the proposed scale to be at most 800 A(n)/d eventually.")),
                     Paragraph(Text("Two-digit cylinder lower bounds and prime reciprocal estimates give a divergent event-mass series at every positive integer multiple of the reference scale. Uniform inverse-branch distortion gives infinitely many such adjacent-product excursions almost surely. A positive adjacent product increases the single-digit-trimmed sum by at least half that product. An almost-sure positive finite limit would instead bound these jumps at the reference scale."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create(Problem), ResolutionKind.Refuted)))));
 }

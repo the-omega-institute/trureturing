@@ -24,6 +24,10 @@ $$\neg (\exists \sigma: \mathbb{N}\to \mathbb{R}_{>0}, \exists d> 0, \operatorna
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/gonzalez-robert-hussain-ward-white-2025-problem-1` (refuted) by `D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gonzalez-robert-hussain-ward-white-2025-problem-1","declaration_gid":"D5/S3/Arith/ContinuedFractions/PrimeDigitProducts/Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Gerardo González Robert, Mumtaz Hussain, Benjamin Ward, and Lauren White (2025). *Continued fractions with large prime partial quotients*. DOI: [10.1016/j.jmaa.2026.130827](https://doi.org/10.1016/j.jmaa.2026.130827). URL: <https://arxiv.org/abs/2507.17167v1>.
