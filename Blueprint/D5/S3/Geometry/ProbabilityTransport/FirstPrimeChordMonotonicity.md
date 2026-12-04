@@ -1,8 +1,8 @@
-# Monotonic chord height in the active first-prime window
+# Chord height and upper support in the active first-prime window
 
 ## Abstract
 
-A chord through two active first-prime responses has negative offset derivative at a bracketed abscissa.
+The active first-prime chord descends with offset. The initial extreme-rate triangle also gives the upper boundary of the swept convex hull on the initial bracket.
 
 **Theorem 1.1 (The chord descends as the common offset increases).**
 
@@ -22,6 +22,27 @@ Along a single rate curve the offset tangent has slope equal to the second hyper
 
 Differentiation of the interpolation expresses the chord-height derivative as the positive barycentric average of the two vertical velocities after subtracting the chord slope times each horizontal velocity. Both adjusted velocities are negative. Thus the chord has no stationary height while the two effective-time constraints and the abscissa bracket hold. The conclusion concerns the chord joining these two active vertices. Activation crossings, other hull faces and additional prime terms require separate analysis.
 
+**Theorem 1.2 (The initial triangle attains the swept upper boundary).**
+
+Lean statement: `D5/S3/Geometry/ProbabilityTransport/FirstPrimeChordMonotonicity.upper_boundary`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/ProbabilityTransport/FirstPrimeChordMonotonicity.upper_boundary` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Take positive extreme rates a<b contained in a set of rates all between a and b. The command spacing d is positive. Let the closed interval run from t₀ to t₁, with 0<t₀≤t₁, log(2)<a*t₀, and b*(t₁+d)<log(3). Let A and B be the responses at rates a and b at t₀, and include the dormant zero in the convex hull K of all paired responses swept over the interval.
+
+Let c be the slope of the chord from A to B and r the slope of the ray from zero to B. The affine line of slope min(c,r) through B lies above zero and every point of K. On the closed bracket from the first coordinate of A to that of B, its ordinate is the maximum of the chord ordinate and the ray ordinate. A point on the appropriate segment of the initial triangle attains the bound at each abscissa.
+
+At t₀ the ratio of the two rate derivatives increases with rate. The hyperbolic addition formula writes its variable factor as cosh(s*d) plus sinh(s*d) times sinh(s*t₀-log(2))/cosh(s*t₀-log(2)). Cauchy's mean-value theorem applies to the adjacent rate intervals, so every rate between a and b lies below the extreme chord at the initial time.
+
+Both initial slopes are at least (t₀+d)/t₀. For the ray, start the rate secant at the first-coordinate activation where that coordinate is zero and the second coordinate is nonnegative. Throughout the offset interval each time tangent has slope strictly below (t+d)/t, which decreases with t. The signed height above the fixed support therefore decreases along every rate curve, and the resulting half-plane contains its entire swept convex hull.
+
+The upper boundary result uses the two effective-time inequalities throughout the window and the dormant zero. Lower separation and abscissas outside the initial bracket have their own geometric conditions.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/ProbabilityTransport/FirstPrimeChordMonotonicity.derivative_neg`
+- Truth anchor: `D5/S3/Geometry/ProbabilityTransport/FirstPrimeChordMonotonicity.upper_boundary`

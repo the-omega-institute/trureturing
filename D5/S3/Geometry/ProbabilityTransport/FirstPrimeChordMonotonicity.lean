@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.Convex.Hull
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -168,6 +169,295 @@ public theorem derivative_neg {a b d t x : ℝ} (ha : 0 < a) (hab : a < b)
       linarith only [hxa])
   exact add_neg (mul_neg_of_pos_of_neg hal (hsl a ha hab.le))
     (mul_neg_of_pos_of_neg har (hsl b (ha.trans hab) le_rfl))
+
+private theorem sinh_div_cosh_mono {u v : ℝ} (huv : u ≤ v) :
+    sinh u / cosh u ≤ sinh v / cosh v := by
+  apply (div_le_div_iff₀ (cosh_pos u) (cosh_pos v)).2
+  have h := sinh_nonneg_iff.mpr (sub_nonneg.mpr huv)
+  rw [sinh_sub] at h
+  linarith only [h]
+
+private theorem positive_cosh_ratio_mono {u v a b : ℝ} (hu : 0 ≤ u) (huv : u ≤ v)
+    (ha : 0 ≤ a) (hab : a ≤ b) :
+    cosh (u+a)/cosh u ≤ cosh (v+b)/cosh v := by
+  have formula (x y : ℝ) : cosh (x+y)/cosh x = cosh y + sinh x/cosh x*sinh y := by
+    rw [cosh_add]
+    field_simp [(cosh_pos x).ne']
+  rw [formula, formula]
+  have hc := cosh_le_cosh.mpr
+    (show |a| ≤ |b| by simpa [abs_of_nonneg ha, abs_of_nonneg (ha.trans hab)] using hab)
+  exact add_le_add hc (mul_le_mul (sinh_div_cosh_mono huv) (sinh_strictMono.monotone hab)
+    (sinh_nonneg_iff.mpr ha) (div_nonneg (sinh_nonneg_iff.mpr (hu.trans huv)) (cosh_pos v).le))
+
+private theorem rate_tangent_mono {t d r s : ℝ} (ht : 0 < t) (hd : 0 < d)
+    (hr : 0 ≤ r) (hlo : log 2 ≤ r*t) (hrs : r ≤ s) :
+    ((t+d)*cosh (r*(t+d)-log 2))/(t*cosh (r*t-log 2)) ≤
+      ((t+d)*cosh (s*(t+d)-log 2))/(t*cosh (s*t-log 2)) := by
+  have hr' : r*(t+d)-log 2 = (r*t-log 2)+r*d := by ring
+  have hs' : s*(t+d)-log 2 = (s*t-log 2)+s*d := by ring
+  have h := positive_cosh_ratio_mono (sub_nonneg.mpr hlo : 0 ≤ r*t-log 2)
+    (sub_le_sub_right (mul_le_mul_of_nonneg_right hrs ht.le) _)
+    (mul_nonneg hr hd.le) (mul_le_mul_of_nonneg_right hrs hd.le)
+  rw [hr', hs']
+  simpa only [mul_div_mul_comm] using
+    mul_le_mul_of_nonneg_left h (div_nonneg (add_nonneg ht.le hd.le) ht.le)
+
+private theorem rate_secant_ratio {r s d t : ℝ} (hrs : r < s) (ht : 0 < t) :
+    ∃ m ∈ Ioo r s,
+    (Y s d t-Y r d t)/(X s t-X r t) =
+      ((t+d)*cosh (m*(t+d)-log 2))/(t*cosh (m*t-log 2)) := by
+  have hx (v : ℝ) : HasDerivAt (fun z => X z t) (t*cosh (v*t-log 2)) v := by
+    simpa [X, mul_comm, Function.comp_def] using
+      (Real.hasDerivAt_sinh (v*t-log 2)).comp v
+        (((hasDerivAt_id v).mul_const t).sub_const (log 2))
+  have hy (v : ℝ) : HasDerivAt (fun z => Y z d t)
+      ((t+d)*cosh (v*(t+d)-log 2)) v := by
+    simpa [Y, mul_comm, Function.comp_def] using
+      (Real.hasDerivAt_sinh (v*(t+d)-log 2)).comp v
+        (((hasDerivAt_id v).mul_const (t+d)).sub_const (log 2))
+  obtain ⟨m, hm, he⟩ := exists_ratio_hasDerivAt_eq_ratio_slope (fun z => X z t)
+    (fun v => t*cosh (v*t-log 2)) hrs (fun z _ => (hx z).continuousAt.continuousWithinAt)
+    (fun z _ => hx z) (fun z => Y z d t) (fun v => (t+d)*cosh (v*(t+d)-log 2))
+    (fun z _ => (hy z).continuousAt.continuousWithinAt) (fun z _ => hy z)
+  exact ⟨m, hm, (div_eq_div_iff (show X s t-X r t ≠ 0 from (gap_pos hrs ht).ne')
+    (mul_pos ht (cosh_pos _)).ne').2 (by simpa only [mul_comm] using he)⟩
+
+private theorem rate_below_chord {a b s d t : ℝ} (hab : a < b) (ha : 0 < a)
+    (ht : 0 < t) (hd : 0 < d) (hlo : log 2 < a*t) (hs : s ∈ Icc a b) :
+    Y s d t ≤ Y b d t+((Y b d t-Y a d t)/(X b t-X a t))*(X s t-X b t) := by
+  obtain rfl | has := hs.1.eq_or_lt
+  · have hg : X b t-X a t ≠ 0 := (gap_pos hab ht).ne'
+    have he : (X a t-X b t)/(X b t-X a t) = -1 := by
+      rw [show X a t-X b t = -(X b t-X a t) by ring, neg_div, div_self hg]
+    rw [div_mul_eq_mul_div, mul_div_assoc, he]
+    linarith only []
+  obtain rfl | hsb := hs.2.eq_or_lt
+  · simp
+  obtain ⟨r, hr, hsr⟩ := rate_secant_ratio (d := d) has ht
+  obtain ⟨q, hq, hsq⟩ := rate_secant_ratio (d := d) hsb ht
+  have hmono := rate_tangent_mono ht hd (ha.trans hr.1).le
+    (hlo.trans (mul_lt_mul_of_pos_right hr.1 ht)).le (hr.2.trans hq.1).le
+  rw [← hsr, ← hsq] at hmono
+  have hg : 0 < X b t-X a t := gap_pos hab ht
+  have hs₁ : 0 < X s t-X a t := gap_pos has ht
+  have hs₂ : 0 < X b t-X s t := gap_pos hsb ht
+  have hcross := (div_le_div_iff₀ hs₁ hs₂).1 hmono
+  have hline : (Y s d t-Y b d t)*(X b t-X a t) ≤
+      (Y b d t-Y a d t)*(X s t-X b t) := by linarith only [hcross]
+  have hq := (le_div_iff₀ hg).2 hline
+  rw [div_mul_eq_mul_div]
+  linarith only [hq]
+
+
+private theorem rate_scale_le {r s d t : ℝ} (hrs : r < s)
+    (ht : 0 < t) (hd : 0 < d) (hr : 0 < r) (hlo : log 2 ≤ r*t) :
+    (t+d)/t ≤ (Y s d t-Y r d t)/(X s t-X r t) := by
+  obtain ⟨m, hm, he⟩ := rate_secant_ratio (d := d) hrs ht
+  rw [he]
+  have h₀ : 0 ≤ m*t-log 2 := sub_nonneg.mpr (hlo.trans (mul_le_mul_of_nonneg_right hm.1.le ht.le))
+  have h₁ : m*t-log 2 ≤ m*(t+d)-log 2 := by
+    nlinarith only [mul_pos (hr.trans hm.1) hd]
+  have hc : cosh (m*t-log 2) ≤ cosh (m*(t+d)-log 2) := cosh_le_cosh.mpr
+    (by simpa [abs_of_nonneg h₀, abs_of_nonneg (h₀.trans h₁)] using h₁)
+  apply (div_le_div_iff₀ ht (mul_pos ht (cosh_pos _))).2
+  calc
+    (t+d)*(t*cosh (m*t-log 2)) = ((t+d)*t)*cosh (m*t-log 2) := by ring
+    _ ≤ ((t+d)*t)*cosh (m*(t+d)-log 2) := mul_le_mul_of_nonneg_left hc
+      (mul_nonneg (add_nonneg ht.le hd.le) ht.le)
+    _ = (t+d)*cosh (m*(t+d)-log 2)*t := by ring
+
+private theorem ray_scale_le {b d t : ℝ} (ht : 0 < t) (hd : 0 < d)
+    (hlo : log 2 < b*t) :
+    (t+d)/t ≤ Y b d t/X b t := by
+  let r := log 2/t
+  have hr : 0 < r := div_pos (log_pos (by norm_num)) ht
+  have hrb : r < b := (div_lt_iff₀ ht).2 hlo
+  have hre : r*t = log 2 := div_mul_cancel₀ _ ht.ne'
+  have hXr : X r t = 0 := by simp [X, hre]
+  have hYr : 0 ≤ Y r d t := by
+    unfold Y
+    exact sinh_nonneg_iff.mpr (by nlinarith only [hre, mul_pos hr hd])
+  have h := rate_scale_le hrb ht hd hr hre.ge
+  rw [hXr, sub_zero] at h
+  have hbX : 0 < X b t := by
+    unfold X
+    exact sinh_pos_iff.mpr (sub_pos.mpr hlo)
+  exact h.trans ((div_le_div_iff_of_pos_right hbX).2 (sub_le_self _ hYr))
+
+private theorem time_below_left {s d t₀ t₁ m : ℝ} (hs : 0 < s) (hd : 0 < d)
+    (ht₀ : 0 < t₀) (h01 : t₀ ≤ t₁) (hhi : s*(t₁+d)<log 3)
+    (hm : (t₀+d)/t₀ ≤ m) :
+    ∀ t ∈ Icc t₀ t₁, Y s d t-m*X s t ≤ Y s d t₀-m*X s t₀ := by
+  have hderiv (v : ℝ) : HasDerivAt (fun u => Y s d u-m*X s u)
+      (ydot s d v-m*xdot s v) v :=
+    (y_deriv s d v).sub ((x_deriv s v).const_mul m)
+  have anti : AntitoneOn (fun u => Y s d u-m*X s u) (Icc t₀ t₁) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc t₀ t₁)
+      (fun v _ => (hderiv v).continuousAt.continuousWithinAt)
+      (fun v _ => (hderiv v).differentiableAt.differentiableWithinAt)
+    intro v hv
+    have hv' := interior_subset hv
+    have hvpos : 0 < v := ht₀.trans_le hv'.1
+    have hvhi : s*(v+d) < log 3 := (mul_le_mul_of_nonneg_left
+      (add_le_add_left hv'.2 d) hs.le).trans_lt hhi
+    have hvquot : (v+d)/v ≤ (t₀+d)/t₀ := by
+      apply (div_le_div_iff₀ hvpos ht₀).2
+      nlinarith only [mul_le_mul_of_nonneg_left hv'.1 hd.le]
+    have htan := tangent_lt_secant_scale hs hd hvpos hvhi
+    have h := htan.trans_le (mul_le_mul_of_nonneg_right (hvquot.trans hm) (cosh_pos _).le)
+    rw [(hderiv v).deriv]
+    unfold ydot xdot
+    have hmul := mul_lt_mul_of_pos_left h hs
+    nlinarith only [hmul]
+  intro t ht
+  exact anti ⟨le_rfl,h01⟩ ht ht.1
+
+
+/-- The two normalized readouts at rate s and common clock time t. -/
+public def response (s d t : ℝ) : ℝ × ℝ := (X s t, Y s d t)
+
+/-- All paired responses over the closed window, including the dormant vertex. -/
+public def sweptVertices (rates : Set ℝ) (d t₀ t₁ : ℝ) : Set (ℝ × ℝ) :=
+  insert 0 { p | ∃ s ∈ rates, ∃ t ∈ Icc t₀ t₁, p = response s d t }
+
+/-- The dormant and extreme-rate vertices at the left endpoint. -/
+public def startVertices (a b d t₀ : ℝ) : Set (ℝ × ℝ) :=
+  {0, response a d t₀, response b d t₀}
+
+/-- The upper support line through the fast vertex at the left endpoint. -/
+@[expose] public def upperSupport (a b d t₀ x : ℝ) : ℝ :=
+  let A := response a d t₀
+  let B := response b d t₀
+  B.2 + min ((B.2-A.2)/(B.1-A.1)) (B.2/B.1)*(x-B.1)
+
+/-- The starting vertices attain the upper boundary of the swept convex hull
+on the closed initial bracket, with one affine support on the whole sweep. -/
+public theorem upper_boundary {rates : Set ℝ} {a b d t₀ t₁ : ℝ}
+    (ha : 0 < a) (hab : a < b) (hd : 0 < d) (ht₀ : 0 < t₀) (h01 : t₀ ≤ t₁)
+    (hlo : log 2 < a*t₀) (hhi : b*(t₁+d)<log 3)
+    (haS : a ∈ rates) (hbS : b ∈ rates) (hS : rates ⊆ Icc a b) :
+    let A := response a d t₀
+    let B := response b d t₀
+    let C := fun x : ℝ => B.2 + (B.2-A.2)/(B.1-A.1)*(x-B.1)
+    let R := fun x : ℝ => B.2/B.1*x
+    let L := upperSupport a b d t₀
+    let K := convexHull ℝ (sweptVertices rates d t₀ t₁)
+    let T := convexHull ℝ (startVertices a b d t₀)
+    T ⊆ K ∧ 0 ≤ L 0 ∧ (∀ p ∈ K, p.2 ≤ L p.1) ∧
+      ∀ x ∈ Icc A.1 B.1, L x = max (C x) (R x) ∧ (x,L x) ∈ T := by
+  let A := response a d t₀
+  let B := response b d t₀
+  let c := (B.2-A.2)/(B.1-A.1)
+  let r := B.2/B.1
+  let m := min c r
+  let L := fun x : ℝ => B.2 + m*(x-B.1)
+  let K := convexHull ℝ (sweptVertices rates d t₀ t₁)
+  let T := convexHull ℝ (startVertices a b d t₀)
+  have hAB : 0 < B.1-A.1 := gap_pos hab ht₀
+  have hXpos : 0 < A.1 := sinh_pos_iff.mpr (sub_pos.mpr hlo)
+  have hXb : 0 < B.1 := by linarith only [hAB,hXpos]
+  have hbwin : log 2 < b*t₀ := hlo.trans (mul_lt_mul_of_pos_right hab ht₀)
+  have hrB : r*B.1 = B.2 := div_mul_cancel₀ _ hXb.ne'
+  have hm : (t₀+d)/t₀ ≤ m :=
+    le_min (rate_scale_le hab ht₀ hd ha hlo.le) (ray_scale_le ht₀ hd hbwin)
+  have hzero : 0 ≤ L 0 := by
+    have h := mul_le_mul_of_nonneg_right (min_le_right c r) hXb.le
+    dsimp [L,m]
+    change min c r * B.1 ≤ r * B.1 at h
+    linarith only [h,hrB]
+  have hstarts : T ⊆ K := by
+    apply convexHull_mono
+    intro p hp
+    simp only [startVertices, mem_insert_iff, mem_singleton_iff] at hp
+    rcases hp with rfl | rfl | rfl
+    · exact mem_insert 0 _
+    · exact mem_insert_of_mem _ ⟨a, haS, t₀, ⟨le_rfl,h01⟩, rfl⟩
+    · exact mem_insert_of_mem _ ⟨b, hbS, t₀, ⟨le_rfl,h01⟩, rfl⟩
+  have hvertices : ∀ p ∈ sweptVertices rates d t₀ t₁, p.2 ≤ L p.1 := by
+    intro p hp
+    rcases hp with rfl | ⟨s, hs, t, ht, rfl⟩
+    · exact hzero
+    have hs' := hS hs
+    have hspos : 0 < s := ha.trans_le hs'.1
+    have hswin : s*(t₁+d) < log 3 :=
+      (mul_le_mul_of_nonneg_right hs'.2 (add_nonneg (ht₀.le.trans h01) hd.le)).trans_lt hhi
+    have hleft : X s t₀ ≤ B.1 := sinh_strictMono.monotone
+      (sub_le_sub_right (mul_le_mul_of_nonneg_right hs'.2 ht₀.le) _)
+    have hchord := rate_below_chord hab ha ht₀ hd hlo hs'
+    have hcmp : c*(X s t₀-B.1) ≤ m*(X s t₀-B.1) :=
+      mul_le_mul_of_nonpos_right (min_le_left c r) (sub_nonpos.mpr hleft)
+    have hend := time_below_left hspos hd ht₀ h01 hswin hm t ht
+    change Y s d t ≤ B.2+m*(X s t-B.1)
+    change Y s d t₀ ≤ B.2+c*(X s t₀-B.1) at hchord
+    linarith only [hchord,hcmp,hend]
+  have hhalf : Convex ℝ {p : ℝ×ℝ | p.2 ≤ L p.1} := by
+    have linear : IsLinearMap ℝ (fun p : ℝ×ℝ => p.2 - m*p.1) := by
+      constructor
+      · intro p q
+        simp only [Prod.fst_add, Prod.snd_add]
+        ring
+      · intro u p
+        change u*p.2-m*(u*p.1) = u*(p.2-m*p.1)
+        ring
+    convert convex_halfSpace_le linear (B.2-m*B.1) using 1
+    ext p
+    simp only [mem_ofPred_eq,L]
+    constructor <;> intro h <;> linarith only [h]
+  have hupper : ∀ p ∈ K, p.2 ≤ L p.1 :=
+    fun p hp => convexHull_min hvertices hhalf hp
+  refine ⟨hstarts, hzero, hupper, ?_⟩
+  intro x hx
+  change L x = max (B.2+c*(x-B.1)) (r*x) ∧ (x,L x) ∈ T
+  have hABr : B.2+r*(x-B.1) = r*x := by linarith only [hrB]
+  have haT : A ∈ startVertices a b d t₀ := by simp [startVertices,A]
+  have hbT : B ∈ startVertices a b d t₀ := by simp [startVertices,B]
+  by_cases hcr : c ≤ r
+  · have hm' : m = c := min_eq_left hcr
+    have heq : L x = B.2+c*(x-B.1) := by simp only [L,hm']
+    have hcmp := mul_le_mul_of_nonpos_right hcr (sub_nonpos.mpr hx.2)
+    have hmax : r*x ≤ B.2+c*(x-B.1) := by linarith only [hcmp,hABr]
+    refine ⟨heq.trans (max_eq_left hmax).symm, ?_⟩
+    let θ := (x-A.1)/(B.1-A.1)
+    have hθ : θ ∈ Icc 0 1 := ⟨div_nonneg (sub_nonneg.mpr hx.1) hAB.le,
+      (div_le_iff₀ hAB).2 (by linarith only [hx.2])⟩
+    have hseg := segment_subset_convexHull (𝕜 := ℝ) haT hbT (lineMap_mem_segment ℝ A B hθ)
+    have hxθ : θ*(B.1-A.1) = x-A.1 := div_mul_cancel₀ _ hAB.ne'
+    have hyθ : c*(B.1-A.1) = B.2-A.2 := div_mul_cancel₀ _ hAB.ne'
+    have hw : AffineMap.lineMap A B θ = (x,L x) := by
+      rw [AffineMap.lineMap_apply_module]
+      apply Prod.ext
+      · change (1-θ)*A.1+θ*B.1 = x
+        linarith only [hxθ]
+      · change (1-θ)*A.2+θ*B.2 = L x
+        rw [heq]
+        have he : B.2 + c*(x-B.1) = (1-θ)*A.2+θ*B.2 := by
+          rw [show x-B.1 = (θ-1)*(B.1-A.1) by linarith only [hxθ]]
+          rw [show c*((θ-1)*(B.1-A.1)) = (θ-1)*(c*(B.1-A.1)) by ring, hyθ]
+          ring
+        linarith only [he]
+    exact hw ▸ hseg
+  · have hrc : r ≤ c := le_of_not_ge hcr
+    have heq : L x = r*x := by simpa only [L, show m = r from min_eq_right hrc] using hABr
+    have hcmp := mul_le_mul_of_nonpos_right hrc (sub_nonpos.mpr hx.2)
+    have hmax : B.2+c*(x-B.1) ≤ r*x := by linarith only [hcmp,hABr]
+    refine ⟨heq.trans (max_eq_right hmax).symm, ?_⟩
+    let θ := x/B.1
+    have hθ : θ ∈ Icc 0 1 := ⟨div_nonneg (hXpos.le.trans hx.1) hXb.le,
+      (div_le_iff₀ hXb).2 (by simpa using hx.2)⟩
+    have h0T : (0 : ℝ×ℝ) ∈ startVertices a b d t₀ := mem_insert 0 _
+    have hseg := segment_subset_convexHull (𝕜 := ℝ) h0T hbT
+      (lineMap_mem_segment ℝ (0 : ℝ×ℝ) B hθ)
+    have hxθ : θ*B.1 = x := div_mul_cancel₀ _ hXb.ne'
+    have hw : AffineMap.lineMap (0 : ℝ×ℝ) B θ = (x,L x) := by
+      rw [AffineMap.lineMap_apply_module]
+      apply Prod.ext
+      · change (1-θ)*0+θ*B.1 = x
+        linarith only [hxθ]
+      · change (1-θ)*0+θ*B.2 = L x
+        rw [heq]
+        dsimp [θ,r]
+        ring
+    exact hw ▸ hseg
 
 end
 
