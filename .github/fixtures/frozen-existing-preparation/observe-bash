@@ -1,0 +1,14 @@
+#!/usr/bin/python3
+import json, os, shutil, subprocess, sys
+from pathlib import Path
+args=sys.argv[1:]
+real=['/bin/bash',*args]
+if args[:2] != ['tools/scripts/worktree/lean-cache-run.sh','--prebuilt'] or 'leanInspector/frozenDependencies' not in args:
+    os.execv(real[0],real)
+out=Path(os.environ['FROZEN_REPORT_CAPTURE'])
+shutil.copyfile(args[-2],out/'request.json')
+parent=Path(f'/proc/{os.getppid()}/cmdline').read_bytes().split(b'\0')
+(out/'measurement-caller.json').write_text(json.dumps([os.fsdecode(x) for x in parent if x])+'\n')
+status=subprocess.run(real).returncode
+if status==0:shutil.copyfile(args[-1],out/'raw-response.json')
+raise SystemExit(status)
