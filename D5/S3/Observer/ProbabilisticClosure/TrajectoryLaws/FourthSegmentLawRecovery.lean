@@ -121,7 +121,7 @@ private theorem infinite_p_prefix (j : ℕ) (s : ActivePhase) :
     rw [← loop_as_prefix]
     simp [infiniteTail]
 
-private theorem active_cut_execute (r : Registers) (S : ℕ) (C : Counts) (j : ℕ) (s : ActivePhase) :
+theorem active_cut_execute (r : Registers) (S : ℕ) (C : Counts) (j : ℕ) (s : ActivePhase) :
     execute (atPhase 3 r S C .p) (reads (loopWord j ++ phaseWord s)) =
       some (atPhase 3 r (S+j)
         ⟨C.alpha+j,C.beta+j+(match s with | .p => 0 | .beta => 1)⟩ s) := by
@@ -331,7 +331,7 @@ theorem xi_bounds (k : Depth) : (2/9:ℝ) ≤ xi k ∧ xi k ≤ 6/25 := by
   unfold xi
   constructor <;> nlinarith
 
-private theorem xi_injective : Function.Injective xi := by
+theorem xi_injective : Function.Injective xi := by
   intro k l he
   obtain ⟨_,hk⟩ := rate_bounds k
   obtain ⟨_,hl⟩ := rate_bounds l
@@ -442,9 +442,9 @@ open D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws
 open FourthSegmentStoppedLaw
 open D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl.DepthLaw D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FourthSegmentLawRecovery.Rates D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.FourthSegmentLawRecovery.Length
 
-private theorem alpha_real (k : Depth) : (alphaMass (rate k)).toReal = (rate k:ℝ) := by
+theorem alpha_real (k : Depth) : (alphaMass (rate k)).toReal = (rate k:ℝ) := by
   simp [alphaMass]
-private theorem beta_real (k : Depth) : (betaMass (rate k)).toReal = 1-(rate k:ℝ) := by
+theorem beta_real (k : Depth) : (betaMass (rate k)).toReal = 1-(rate k:ℝ) := by
   simp [betaMass]
 private theorem mass_finite (k : Depth) : alphaMass (rate k) ≠ ∞ ∧ betaMass (rate k) ≠ ∞ := by
   simp [alphaMass,betaMass]
