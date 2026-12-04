@@ -200,19 +200,33 @@ def activation(contract, paths):
     return "headers" if matches(units, paths)["omega-consumer"] else "skip"
 
 
-def host_source_impact(paths):
-    """Resolve package headers only when host headers leave consumer eligibility undecided."""
-    from lean_artifact_inventory import project_imports, workspace_modules
-    sys.path.insert(0, str(ROOT / "src/D5Checks"))
-    from host_lake import OMEGA_ROOTS
-    from pure_mathlib import LIBRARIES
+def host_header_graph():
+    profile = ROOT / "Meta/omega-host-headers"
+    if (profile / "mise.toml").is_file():
+        output = subprocess.check_output(
+            ["mise", "-C", str(profile), "exec", "http:trureturing-interface-inventory", "--",
+             "trureturing-interface-inventory", "--omega-host-headers", str(ROOT)],
+            cwd=ROOT, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        return {name: set(imports) for name, imports in json.loads(output).items()}
 
+    from lean_artifact_inventory import project_imports, workspace_modules
     modules = {name: module for name, module in workspace_modules(ROOT).items()
                if namespace(name) in CONSUMER_ROOTS | {"LeanInformationAuditInterface"}}
     external = {}
     graph = project_imports(ROOT, modules, external=external)
     for name, imports in external.items():
         graph[name].update(imports)
+    return graph
+
+
+def host_source_impact(paths):
+    """Resolve package headers only when host headers leave consumer eligibility undecided."""
+    sys.path.insert(0, str(ROOT / "src/D5Checks"))
+    from host_lake import OMEGA_ROOTS
+    from pure_mathlib import LIBRARIES
+
+    graph = host_header_graph()
     # A changed prerequisite may itself be pure Mathlib. Inspect the prerequisites
     # of its reverse importers as well, including the pinned Reg interface.
     affected = select(graph, graph, paths)
