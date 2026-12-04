@@ -8,6 +8,7 @@
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanQuantitativeGapError
 import D5.S3.Analytic.ShiftedXiPoisson.NymanMovingDepthResolventCorrection
+import D5.S3.Quantum.Subentropy.KernelBounds
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! A positive expansion of the mixed-rate resolvent gives a common bound for
@@ -156,20 +157,6 @@ private theorem positiveRemainder_tendsto {α : Type*} {l : Filter α}
         (fun r hmem => hpos r (.tail _ hmem)) (n + 1)
       simpa only [List.map_cons, positiveRemainder] using htail.add (h.mul ih)
 
-private theorem one_add_sum_le_product {ι : Type*} (t : Finset ι)
-    (f : ι → ℝ) (hf : ∀ i, 0 ≤ f i) :
-    1 + ∑ i ∈ t, f i ≤ ∏ i ∈ t, (1 + f i) := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simp
-  | insert i t hi ih =>
-    rw [Finset.sum_insert hi, Finset.prod_insert hi]
-    have ht : 0 ≤ ∑ j ∈ t, f j := Finset.sum_nonneg (fun j _ => hf j)
-    have hcross := mul_nonneg (hf i) ht
-    calc
-      _ ≤ (1 + f i) * (1 + ∑ j ∈ t, f j) := by nlinarith only [hcross]
-      _ ≤ _ := mul_le_mul_of_nonneg_left ih (add_nonneg zero_le_one (hf i))
-
 private theorem gapDefect_ge_normalized_mass {L : ℕ} (p : Fin L → ℝ)
     {u : ℝ} (hu : 0 < u) :
     let h := ∑ i, (p i) ^ 2 / u ^ 2
@@ -178,7 +165,8 @@ private theorem gapDefect_ge_normalized_mass {L : ℕ} (p : Fin L → ℝ)
   have hf (i : Fin L) : 0 ≤ f i := by dsimp [f]; positivity
   let h := ∑ i, f i
   change h / (1 + h) ≤ gapDefect p u
-  have hp : 1 + h ≤ ∏ i, (1 + f i) := one_add_sum_le_product Finset.univ f hf
+  have hp : 1 + h ≤ ∏ i, (1 + f i) :=
+    D5.S3.Quantum.Subentropy.KernelBounds.one_add_sum_le_product Finset.univ f (fun i _ => hf i)
   have hh : 0 < 1 + h := by
     exact add_pos_of_pos_of_nonneg zero_lt_one (Finset.sum_nonneg (fun i _ => hf i))
   have hq : nodeFactor p u = (∏ i, (1 + f i))⁻¹ := by
@@ -474,13 +462,17 @@ private theorem depthQuadraticDefect_eq_integral (m n : ℕ) {a : ℝ} (ha : 0 <
       linear_combination (1 - nodeFactor p u) * h
 
 /-- The quadratic coefficient is the integral of the next positive remainder. -/
-theorem finite_gap_quadratic_limit {α : Type*} {l : Filter α}
-    [l.IsCountablyGenerated] (m n : ℕ) (p : α → Fin (n + 1) → ℝ)
-    (hp : ∀ i, Tendsto (fun e => p e i) l (𝓝 0))
-    (hS : ∀ᶠ e in l, 0 < ∑ i, (p e i) ^ 2)
-    (a : α → ℝ) {a₀ : ℝ} (ha : Tendsto a l (𝓝 a₀)) (ha₀ : 0 < a₀) :
-    Tendsto (fun e => depthQuadraticDefect m (a e) (p e) / (∑ i, (p e i) ^ 2))
-      l (𝓝 (depthRemainderMass m (n + 2) a₀)) := by
+theorem finite_gap_quadratic_limit (m : ℕ) :
+    let J := depthRemainderMass m
+    ∀ {α : Type*} {l : Filter α} [l.IsCountablyGenerated]
+      (n : ℕ) (p : α → Fin (n + 1) → ℝ),
+      (∀ i, Tendsto (fun e => p e i) l (𝓝 0)) →
+      (∀ᶠ e in l, 0 < ∑ i, (p e i) ^ 2) →
+      ∀ (a : α → ℝ) {a₀ : ℝ}, Tendsto a l (𝓝 a₀) → 0 < a₀ →
+      Tendsto (fun e => depthQuadraticDefect m (a e) (p e) / (∑ i, (p e i) ^ 2))
+        l (𝓝 (J (n + 2) a₀)) := by
+  dsimp only
+  intro α l _ n p hp hS a a₀ ha ha₀
   have h := weightedDepthRemainder_tendsto m (n + 1) p hp hS
     (fun q _ hu => gapDefect_mul_sq_le q hu) a ha ha₀
   apply (h.const_mul (4 / Real.pi)).congr'
@@ -494,10 +486,13 @@ theorem finite_gap_quadratic_limit {α : Type*} {l : Filter α}
   ring
 
 /-- The next remainder mass bounds the quadratic error at every fixed depth. -/
-theorem finite_gap_quadratic_bound (m n : ℕ) {a : ℝ} (ha : 0 < a)
-    (p : Fin (n + 1) → ℝ) :
+theorem finite_gap_quadratic_bound (m : ℕ) :
+    let J := depthRemainderMass m
+    ∀ (n : ℕ) {a : ℝ}, 0 < a → ∀ (p : Fin (n + 1) → ℝ),
     0 ≤ depthQuadraticDefect m a p ∧
-      depthQuadraticDefect m a p ≤ depthRemainderMass m (n + 2) a * (∑ i, (p i) ^ 2) := by
+      depthQuadraticDefect m a p ≤ J (n + 2) a * (∑ i, (p i) ^ 2) := by
+  dsimp only
+  intro n a ha p
   let S : ℝ := ∑ i, (p i) ^ 2
   let R (u : ℝ) := depthRemainder m (n + 2) a (u ^ 2)
   let F (u : ℝ) := gapDefect p u * u ^ 2 * R u
@@ -549,10 +544,14 @@ private theorem depthRemainder_zero_order (m : ℕ) {a : ℝ} (ha : 0 < a)
     _ = _ := by simp [hcancel]
 
 /-- The remainder is the tail of the Taylor expansion of the two-rate resolvent. -/
-theorem depth_remainder_expansion (m order : ℕ) {a : ℝ} (ha : 0 < a) {s : ℝ} (hs : 0 ≤ s) :
+theorem depth_remainder_expansion (m : ℕ) :
+    let R := depthRemainder m
+    ∀ (order : ℕ) {a : ℝ}, 0 < a → ∀ {s : ℝ}, 0 ≤ s →
     smoothFactor m a s =
-      (∑ j ∈ Finset.range order, (-s) ^ j * depthRemainder m j a 0) +
-        (-s) ^ order * depthRemainder m order a s := by
+      (∑ j ∈ Finset.range order, (-s) ^ j * R j a 0) +
+        (-s) ^ order * R order a s := by
+  dsimp only
+  intro order a ha s hs
   rw [← depthRemainder_zero_order m ha hs]
   unfold depthRemainder
   rw [positiveRemainder]
