@@ -499,7 +499,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             options=(--report-selection "$RUNNER_TEMP/lean-report-selection.json")
           fi
-          python3 tools/scripts/workflow/ci_pr_lean.py "$RUNNER_TEMP/changed-paths" --cache-targets --read-plan "$RUNNER_TEMP/current-lean-plan.json" "${options[@]}" > "$targets"
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/hosted-lean-cache-scope exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiled-judge-runtime cache-scope "$GITHUB_WORKSPACE" "$RUNNER_TEMP/current-lean-plan.json" "${options[@]}" > "$targets"
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && jq -e '.roots | length > 0' "$RUNNER_TEMP/lean-report-selection.json" > /dev/null; then
             echo "report-selection=$RUNNER_TEMP/lean-report-selection.json" >> "$GITHUB_OUTPUT"
           fi
