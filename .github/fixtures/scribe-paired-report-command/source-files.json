@@ -1,0 +1,6 @@
+{
+  "tools/scripts/lean-report-pair.sh": {
+    "sha256": "30bf551c0a39bd9c1982911264af330902635ae29ead38c890353da4d14af75e",
+    "mode": "100755"
+  }
+}
