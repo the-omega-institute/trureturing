@@ -1,0 +1,15 @@
+{
+  "head": "3675fe20d2b0b8c7cdcb588935dbcf753af0b401",
+  "base": "c6216884cf25181010ddc6a8e8bbc687d47b0b4e",
+  "files": [
+    "Meta/ReportProducers/lean-build-lock.json",
+    "Meta/ReportProducers/scribe-published-inputs.json",
+    "Meta/FILEMAP.toml",
+    "lean-report-inputs.json",
+    ".config/mise/conf.d/compiled-judge-runtime.toml",
+    "Meta/local-gate/mise.toml",
+    "Meta/ci-unit-definition/mise.toml"
+  ],
+  "phase": "rehearsal",
+  "release": "scribe-lean-inputs-v0.1.0-alpha.13.pr.63"
+}
