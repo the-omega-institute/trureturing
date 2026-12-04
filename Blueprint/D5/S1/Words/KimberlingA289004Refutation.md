@@ -58,6 +58,10 @@ $$\neg (\forall n \in \mathbb{N},\; (\Vert\operatorname{word}\left(n\right)\Vert
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/KimberlingA289004Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/oeis-a289004-pell-greedy-rewrite-length-refutation` (refuted) by `D5/S1/Words/KimberlingA289004Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"oeis-a289004-pell-greedy-rewrite-length-refutation","declaration_gid":"D5/S1/Words/KimberlingA289004Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Clark Kimberling (2017). *OEIS A289004: conjectured lengths of finite Pell word rewrite iterates*. URL: <https://oeis.org/A289004>.

@@ -47,13 +47,17 @@ internal sealed class KimberlingA289004RefutationDocument : IScribeDocumentDefin
                 + "consecutive indices, division of its polynomial by Q and a Bézout identity bound the length "
                 + "at the first index by 7095. Agreement throughout 24 through 35 would give both vanishings "
                 + "at 24 and 25, while the growth inequality gives L(24) > 10001.",
-                AssessedProvenance.FromRepo(Source), DescribeRole.Theorem))));
+                AssessedProvenance.FromRepo(Source), DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("oeis-a289004-pell-greedy-rewrite-length-refutation"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
-        AssessedProvenance provenance, DescribeRole role = DescribeRole.Definition) => Describe.Lean(
+        AssessedProvenance provenance, DescribeRole role = DescribeRole.Definition,
+        OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
         DescribeId.Create("kimberling289004-" + name), DeclarationHandle.Create(Prefix + name),
         H(title), StatementSource.FromAuthor(Disp(formula)), provenance,
-        Blocks(Paragraph(Text(prose))), role);
+        Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula Parenthesized(Formula body) => Seq(Open, body, Close);
     private static Formula Naturals => Seq(Mathbb, Grp(F.Id("N")));
