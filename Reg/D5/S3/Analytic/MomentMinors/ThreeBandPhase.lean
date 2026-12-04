@@ -31,10 +31,6 @@ private theorem dependence : ObservationalDependence signature actual := by
 
 private def pointProfile (x : ℝ) : ℝ := if x = 0 then 1 else 0
 
-private theorem pointProfile_even : Function.Even pointProfile := by
-  intro x
-  simp [pointProfile]
-
 private theorem pointProfile_zero (x : ℝ) (h : 1 ≤ |x|) : pointProfile x = 0 := by
   have hx : x ≠ 0 := by
     intro h'
@@ -44,13 +40,13 @@ private theorem pointProfile_zero (x : ℝ) (h : 1 ≤ |x|) : pointProfile x = 0
 private abbrev lowerArena : Arena where
   signature := signature
   Law r := ∀ {H : ℝ → ℝ} {w L amp φ ψ : ℝ} {n : ℕ},
-    0 < w → (n : ℝ) * w ≤ L → (∀ x, w ≤ |x| → H x = 0) → ∀ u : Fin n → ℝ,
+    (n : ℝ) * w ≤ L → (∀ x, w ≤ |x| → H x = 0) → ∀ u : Fin n → ℝ,
     (Matrix.of fun i j => r.readout () () H L amp φ (u j - u i)).det =
       (Matrix.of fun i j => kernel H L amp ψ (u j - u i)).det
 
 private theorem lowerRejected : ¬ lowerArena.Law rejected := by
   intro h
-  have h' := @h pointProfile 1 2 0 0 0 1 (by norm_num) (by norm_num)
+  have h' := @h pointProfile 1 2 0 0 0 1 (by norm_num)
     pointProfile_zero (fun _ => 0)
   simp [rejected, realize, Matrix.det_unique, kernel, pointProfile] at h'
 
@@ -87,8 +83,8 @@ def lowerRegistration :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "fn", "arg", "arg", "arg", "body", "body", "fn",
-        "fn", "fn", "fn", "fn"]
+        "body", "fn", "arg", "arg", "arg", "body", "body", "fn", "fn",
+        "fn", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
@@ -99,27 +95,28 @@ def lowerRegistration :
 
 private abbrev upperArena : Arena where
   signature := signature
-  Law r := ∀ {H : ℝ → ℝ} {w L amp φ ψ : ℝ} {N : ℕ},
-    Function.Even H → 0 < w → 2 * w ≤ L → (N + 1 : ℝ) * w ≤ 2 * L → L < (N + 1 : ℝ) * w →
-      (∀ x, w ≤ |x| → H x = 0) →
-    let d := L / (N + 1 : ℝ)
+  Law r := ∀ {H : ℝ → ℝ} {w amp d φ ψ : ℝ} {N : ℕ},
+    2 ≤ N → 0 < d → w ≤ 2 * d → (∀ x, w ≤ |x| → H x = 0) →
+    let L := (N + 1 : ℝ) * d
     (Matrix.of fun i j : Fin (N + 1) =>
       r.readout () () H L amp φ (((j.val : ℝ) - i.val) * d)).det -
       (Matrix.of fun i j : Fin (N + 1) =>
         kernel H L amp ψ (((j.val : ℝ) - i.val) * d)).det =
-      2 * (-1 : ℂ)^N * (amp : ℂ) * (H d : ℂ)^(N + 1) * ((Real.cos φ : ℂ) - (Real.cos ψ : ℂ))
+      (-1 : ℂ)^N * (amp : ℂ) *
+        ((H (-d) : ℂ)^(N + 1) *
+          (Complex.exp ((φ : ℂ) * Complex.I) - Complex.exp ((ψ : ℂ) * Complex.I)) +
+        (H d : ℂ)^(N + 1) *
+          (Complex.exp (-(φ : ℂ) * Complex.I) - Complex.exp (-(ψ : ℂ) * Complex.I)))
 
 private theorem upperRejected : ¬ upperArena.Law rejected := by
   intro h
-  have h' := @h pointProfile 1 (7/2) 0 0 0 3 pointProfile_even (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) pointProfile_zero
+  have h' := @h pointProfile 1 0 1 0 0 3 (by norm_num) (by norm_num)
+    (by norm_num) pointProfile_zero
   simp only [rejected, realize] at h'
-  let d : ℝ := (7 / 2) / (((3 : ℕ) : ℝ) + 1)
   have hmatrix : (Matrix.of fun i j : Fin 4 =>
-      kernel pointProfile (7 / 2) 0 0 (((j.val : ℝ) - i.val) * d)) = 1 := by
+      kernel pointProfile ((((3 : ℕ) : ℝ) + 1) * 1) 0 0 (((j.val : ℝ) - i.val) * 1)) = 1 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [d, Matrix.one_apply, Matrix.of_apply, kernel, pointProfile]
-  rw [show (7 / 2 : ℝ) / (((3 : ℕ) : ℝ) + 1) = d by rfl] at h'
+    fin_cases i <;> fin_cases j <;> norm_num [Matrix.one_apply, Matrix.of_apply, kernel, pointProfile]
   have hzero : (Matrix.of fun _ _ : Fin 4 => (0 : ℂ)) = 0 := by
     ext i j
     rfl
@@ -159,8 +156,8 @@ def upperRegistration :
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg",
-        "arg", "arg", "body", "body", "fn", "fn", "fn", "fn", "fn"]
+        "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "arg",
+        "body", "body", "fn", "fn", "fn", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none

@@ -25,7 +25,7 @@ internal sealed class ThreeBandPhaseDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Suppose H vanishes at and beyond a positive half-width w. When the number n of probes times w is at most L, all phases give the same determinant for every real probe list of length n.")),
+                    Paragraph(Text("Suppose H vanishes at all lags with absolute value at least w. When the number n of probes times w is at most L, all phases give the same determinant for every real probe list of length n. If w is nonpositive, the profile vanishes identically.")),
                     Paragraph(Text("For two or more probes the three open bands are disjoint. A nonzero determinant term assigns each of its lags to an integer band center and a residual of absolute value less than w. The lags sum to zero because the columns are permuted. Therefore the residual sum has absolute value less than L and cannot cancel a nonzero integer multiple of L. The total band index is zero, so the phase factors multiply to one."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -35,8 +35,8 @@ internal sealed class ThreeBandPhaseDocument : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("Use an even profile, disjoint open bands, and equally spaced probes at spacing d equal to L divided by the number of probes. When d is at least w/2 and below w, the two phases give a determinant difference equal to twice r, times the sign of the full cycle, times H(d) to the number of probes, times the difference of the phase cosines.")),
-                    Paragraph(Text("The allowed nonzero off-diagonal entries are nearest-neighbor edges and the two corner edges. A term using one corner but not the opposite corner must move by a unit displacement with the opposite sign at every other vertex. This determines one of the two full cycles. All other terms are phase independent.")),
-                    Paragraph(Text("For L greater than 2w the first eligible number is the integer part of L/w plus one. If H is positive strictly inside the band, r is positive, and the phase cosines differ, the determinant difference is nonzero at that order. Endpoint vanishing matters when L/w is an integer. The result concerns the kernel determinants. The point-process interpretation uses a scalar occupation model with the appropriate positive contraction."))),
+                    Paragraph(Text("Use at least three equally spaced probes with positive spacing d and L equal to d times the number of probes. Suppose w is at most 2d and H vanishes at every lag of absolute value at least w. The determinant for phase phi minus the determinant for phase psi comes from the two oriented cycle terms. Their coefficients contain the sign of the cycle, r, and the corresponding powers of H at minus d and d.")),
+                    Paragraph(Text("The allowed nonzero off-diagonal entries are nearest-neighbor edges and the two corner edges. A nonzero determinant term that uses exactly one corner must move by a unit displacement with the opposite sign at every other vertex. This determines one of the two full cycles. All other terms are phase independent.")),
+                    Paragraph(Text("At and beyond d equal to w the contrast vanishes. For positive w and L greater than 2w the first eligible number is the integer part of L/w plus one. For even H the oriented weights agree and the phase dependence reduces to twice the difference of the cosines. If H is positive strictly inside the band, r is positive, and the cosines differ, the contrast is nonzero at that order, including when L/w is an integer. The result concerns the kernel determinants. The point-process interpretation uses a scalar occupation model with the appropriate positive contraction."))),
                 DescribeRole.Theorem))));
 }
