@@ -296,16 +296,6 @@ private theorem projective_coefficients_smul (F : IntermediateField ℚ ℝ)
   · rintro ⟨l, hl, hcoords⟩
     exact ⟨l / k, div_ne_zero hl hk, by rwa [smul_smul, div_mul_cancel₀ _ hk]⟩
 
-/-- Positive normalization preserves projective representability over every
-real intermediate field, even when the normalization factors leave that field. -/
-theorem boundary_coefficients_iff_shortestBoundary (F : IntermediateField ℚ ℝ)
-    {a b c : Fin 3 → ℝ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
-    (hab : 0 ≤ a ⬝ᵥ b) (hbc : 0 ≤ b ⬝ᵥ c) (hca : 0 ≤ c ⬝ᵥ a) :
-    HasProjectiveCoefficients F (boundary a b c) ↔
-      HasProjectiveCoefficients F (shortestBoundary a b c) := by
-  obtain ⟨k, hk, h⟩ := boundary_eq_pos_smul_shortestBoundary ha hb hc hab hbc hca
-  rw [h, projective_coefficients_smul F _ hk.ne']
-
 open OctantEdgeSumFrame OctantFrameProjectiveFields
 
 /-- The real ray coordinates of an octant frame vertex. -/

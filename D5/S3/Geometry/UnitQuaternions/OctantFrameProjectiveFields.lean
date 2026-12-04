@@ -328,9 +328,6 @@ private theorem mem_frameNorms_iff {n : Nat} : n ∈ frameNorms ↔ n ∈ normVa
   · rintro ⟨v, ⟨t, ht, hv⟩, rfl⟩
     rcases hv with rfl | rfl | rfl <;> exact ⟨t, ht, by simp⟩
 
-private theorem normValues_pos {n : Nat} (hn : n ∈ normValues) : 0 < n :=
-  Nat.pos_of_ne_zero fun h => (by decide : 0 ∉ normValues) (h ▸ hn)
-
 private theorem frameNormPair_endpoints {a b : Nat} (h : (a, b) ∈ frameNormPairs) :
     a ∈ normValues ∧ b ∈ normValues := by
   obtain ⟨t, ht, hp⟩ := List.mem_flatMap.mp h
@@ -411,15 +408,6 @@ private theorem reachable_of_mem_extendReached {seen : List Nat} {edges : List (
     next =>
       exact ih hseen hn
 
-private theorem norm_reachable {n : Nat} (hn : n ∈ normValues) :
-    Relation.ReflTransGen (fun a b => normEdge a b = true) 1 n := by
-  have hcover : normValues.all reachedNorms.contains = true := by decide +kernel
-  have hmem := List.contains_iff_mem.mp (List.all_eq_true.mp hcover n hn)
-  refine reachable_of_mem_extendReached (fun m hm => ?_) hmem
-  have h : m = 1 := List.mem_singleton.mp hm
-  subst m
-  exact .refl
-
 private theorem sqrtNat_ne_zero {a : Nat} (ha : 0 < a) : sqrtNat a ≠ 0 :=
   Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr ha)
 
@@ -446,14 +434,21 @@ private def primeRadicalField : IntermediateField ℚ ℝ :=
 
 private theorem sqrt_mem_frameEdgeField {n : Nat} (hn : n ∈ normValues) :
     sqrtNat n ∈ frameEdgeField := by
+  have hcover : normValues.all reachedNorms.contains = true := by decide +kernel
+  have hmem := List.contains_iff_mem.mp (List.all_eq_true.mp hcover n hn)
+  have hroot : ∀ m ∈ [1], Relation.ReflTransGen (fun a b => normEdge a b = true) 1 m := by
+    intro m hm
+    obtain rfl : m = 1 := List.mem_singleton.mp hm
+    exact .refl
   refine radical_mem_of_reachable frameEdgeField (fun a b => normEdge a b = true)
-    sqrtNat (by simp [sqrtNat]) ?_ ?_ (norm_reachable hn)
+    sqrtNat (by simp [sqrtNat]) ?_ ?_ (reachable_of_mem_extendReached hroot hmem)
   · intro a b hab
     apply sqrtNat_ne_zero
-    apply normValues_pos
-    rcases normEdge_iff.mp hab with hab | hba
-    · exact (frameNormPair_endpoints hab).1
-    · exact (frameNormPair_endpoints hba).2
+    have ha : a ∈ normValues := by
+      rcases normEdge_iff.mp hab with hab | hba
+      · exact (frameNormPair_endpoints hab).1
+      · exact (frameNormPair_endpoints hba).2
+    exact Nat.pos_of_ne_zero fun h => (by decide : 0 ∉ normValues) (h ▸ ha)
   · intro a b hab
     rw [← sqrtNat_mul]
     apply sqrt_mem_sqrtField

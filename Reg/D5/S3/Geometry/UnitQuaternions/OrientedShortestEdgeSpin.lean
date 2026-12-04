@@ -227,27 +227,6 @@ def boundaryScaleEvidence :
   sensitivity := sensitivity boundaryScaleArena.Law boundaryActual boundaryBad boundaryScaleBad_fails
   dependence := fun _ => ⟨(), 0, first, boundaryChanges⟩
 
-private abbrev boundaryFieldArena : Arena where
-  signature := boundarySignature
-  Law R := ∀ (F : IntermediateField ℚ ℝ) {a b c : Triple}, a ≠ 0 → b ≠ 0 → c ≠ 0 →
-    0 ≤ a ⬝ᵥ b → 0 ≤ b ⬝ᵥ c → 0 ≤ c ⬝ᵥ a →
-    (HasProjectiveCoefficients F (R.readout () () a b c) ↔
-      HasProjectiveCoefficients F (shortestBoundary a b c))
-
-private theorem boundaryFieldBad_fails : ¬ boundaryFieldArena.Law boundaryBad := by
-  intro law
-  have h := law ⊤ first_ne_zero first_ne_zero first_ne_zero
-    first_dot_nonneg first_dot_nonneg first_dot_nonneg
-  exact (h.mpr (projectiveTop shortestFirstBoundary_ne_zero)).1 rfl
-
-def boundaryFieldEvidence :
-    Registration boundaryFieldArena (type_of% @boundary_coefficients_iff_shortestBoundary) where
-  actual := boundaryActual
-  bridge := Iff.rfl
-  variation := ⟨@boundary_coefficients_iff_shortestBoundary, boundaryBad, boundaryFieldBad_fails⟩
-  sensitivity := sensitivity boundaryFieldArena.Law boundaryActual boundaryBad boundaryFieldBad_fails
-  dependence := fun _ => ⟨(), 0, first, boundaryChanges⟩
-
 open _root_.D5.S3.Geometry.UnitQuaternions.OctantEdgeSumFrame (Vertex Triangle frame)
 open _root_.D5.S3.Geometry.UnitQuaternions.OctantFrameProjectiveFields
   (hamiltonBoundary faceField sixPrimeField)
@@ -565,39 +544,6 @@ def boundaryScaleAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _,
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "arg",
         "body", "arg", "fn", "arg", "fn", "fn", "fn"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-def boundaryFieldAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@boundary_coefficients_iff_shortestBoundary) (Realization boundarySignature) Unit Unit where
-  unitName := `D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin.boundary_coefficients_iff_shortestBoundary.audit
-  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin.boundaryFieldEvidence
-  realizationSource := none
-  generated := false
-  arena := .source ⟨boundaryFieldArena⟩
-  objectArena := .source ⟨boundaryFieldArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source boundaryFieldArena ⟨boundaryFieldEvidence⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize boundarySignature (fun _ _ a b c => boundary a b c) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "fn", "arg", "arg", "fn", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
       stateOperand := none
