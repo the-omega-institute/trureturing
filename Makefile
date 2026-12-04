@@ -367,4 +367,8 @@ ci-unit:
 ci-unit: export CI_UNIT := $(value UNIT)
 
 compiled-judge-test:
+ifneq ($(wildcard .config/mise/conf.d/compiled-judge.toml),)
+	@mise exec http:trureturing-compiled-judge -- trureturing-compiled-judge --host-root "$(CURDIR)"
+else
 	@$(show_tool_make) $(MAKE) -C tools compiled-judge-test
+endif
