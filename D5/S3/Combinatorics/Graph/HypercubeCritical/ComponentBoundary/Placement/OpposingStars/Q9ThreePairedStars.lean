@@ -159,11 +159,11 @@ elab "replay_three_paired_stars " name:ident index:num fingerprint:num certifica
       addDecl <| .thmDecl {name := name.getId, levelParams := [], type, value}
 
 set_option maxHeartbeats 0 in
-replay_three_paired_stars firstPlacement 0 10957014677974823764
+replay_three_paired_stars firstPlacement 0 7892908889848783832
   (include_str "../../../../../../../../Evidence/D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9ThreePairedStars0.result.json")
 
 set_option maxHeartbeats 0 in
-replay_three_paired_stars secondPlacement 1 4332099530027988726
+replay_three_paired_stars secondPlacement 1 4493398373827912866
   (include_str "../../../../../../../../Evidence/D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Placement/OpposingStars/Q9ThreePairedStars1.result.json")
 
 /-- Neither normalized three-pair star placement has a cubic shore with exterior
