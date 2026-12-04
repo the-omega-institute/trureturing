@@ -35,5 +35,8 @@ internal sealed class BaumelerTselentisWolfCorrelationLiftDocument : IScribeDocu
                 StatementSource.FromAuthor(Disp(Seq(Neg, Sp, Open, ClaimBody(), Close))),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text("For each arc, the origin and the unit vectors on the other arcs span the zero-coordinate hyperplane and lie in the tight face of its lower bound. In the two-party witness, party zero is first and the probability of output zero on its outgoing arc is one at input zero and zero at input one. All other probabilities of output zero vanish. A negative sign on the selected arc lifts the lower bound to the impossible inequality 1 ≤ 0."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("baumeler-tselentis-wolf-2025-correlation-lift"),
+                    ResolutionKind.Refuted)))));
 }
