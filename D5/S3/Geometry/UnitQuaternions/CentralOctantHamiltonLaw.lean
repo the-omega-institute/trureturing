@@ -1,11 +1,13 @@
 /- GID: D5/S3/Geometry/UnitQuaternions/CentralOctantHamiltonLaw
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/CentralOctantHamiltonLaw
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [gid:D5/S3/Geometry/UnitQuaternions/OctantEdgeSumFrame, gid:D5/S3/Geometry/UnitQuaternions/PositiveTriangleSpinField]
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.Matrix.Determinant.Basic, mathlib/module/Mathlib.Algebra.Quaternion]
    utility: none
    digest: Proves the Gram, determinant, integral Hamilton product and projective phase laws at every depth of the central octant recursion. -/
 
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Algebra.Quaternion
 import D5.S3.Geometry.UnitQuaternions.OctantEdgeSumFrame
 import D5.S3.Geometry.UnitQuaternions.PositiveTriangleSpinField
 

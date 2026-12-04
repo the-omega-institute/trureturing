@@ -32,7 +32,7 @@ $$\forall S: \operatorname{Finset}(\mathbb{N}), S \neq \varnothing \land (\foral
 
 *Commentary.*
 
-Take any nonempty finite set of natural numbers, each of which is prime. Distinct members are coprime, so their natural-number product is squarefree. A rational square that is a natural number is already a natural-number square. Squarefreeness would then force the product to be one, which is impossible because any chosen member divides it.
+Take any nonempty finite set of natural numbers, each of which is prime. Choose a member p and erase it from the set. The frozen prime-product obstruction applies to p times the product over the remaining primes. Multiplying p back gives the product over the original set.
 
 For the common field in the octant construction, take the six primes 2, 3, 5, 7, 11 and 13 and their nonnegative real square roots. Each nonempty subset satisfies the square-class condition, so adjoining those roots to the rationals gives degree 64. The identification of this field with the common field of the projective boundary rotations uses the face and mesh results.
 
@@ -42,3 +42,4 @@ For a nondegenerate face with positive pairwise dot products, let A, B and C be 
 
 - Truth anchor: `D5/S3/Factorization/Galois/IndependentSquareClassTower.finrank_adjoin_roots`
 - Truth anchor: `D5/S3/Factorization/Galois/IndependentSquareClassTower.prime_product_not_square`
+- Dependency: [D5/S3/Factorization/Galois/QuadraticPrimeRadicalKernel](QuadraticPrimeRadicalKernel.md)

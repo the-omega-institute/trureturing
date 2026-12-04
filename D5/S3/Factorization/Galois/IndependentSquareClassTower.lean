@@ -6,10 +6,9 @@
    utility: none
    digest: Independent square classes force degree two at each adjunction and control which base scalars become squares. -/
 
+import D5.S3.Factorization.Galois.QuadraticPrimeRadicalKernel
 import Mathlib.Algebra.CharP.IntermediateField
 import Mathlib.Algebra.QuadraticAlgebra.Basic
-import Mathlib.Data.Nat.Squarefree
-import Mathlib.Data.Rat.Lemmas
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 import Mathlib.Tactic.Ring
 
@@ -42,20 +41,11 @@ namespace D5.S3.Factorization.Galois.IndependentSquareClassTower
 /-- A nonempty product of distinct primes represents a nontrivial rational square class. -/
 theorem prime_product_not_square (s : Finset ℕ) (hne : s.Nonempty)
     (hp : ∀ p ∈ s, p.Prime) : ¬ IsSquare (∏ p ∈ s, (p : ℚ)) := by
-  intro hs
-  have hsf : Squarefree (∏ p ∈ s, p) :=
-    Finset.squarefree_prod_of_pairwise_isCoprime
-      (fun p hps q hqs hpq =>
-        Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (hp p hps) (hp q hqs)).mpr hpq))
-      (fun p hps => (hp p hps).squarefree)
-  rw [← Nat.cast_prod, Rat.isSquare_natCast_iff] at hs
-  obtain ⟨r, hr⟩ := hs
-  have hu : IsUnit r := hsf r (hr ▸ dvd_refl (r * r))
-  have hr1 : r = 1 := Nat.isUnit_iff.mp hu
   obtain ⟨p, hps⟩ := hne
-  have hd : p ∣ ∏ q ∈ s, q := Finset.dvd_prod_of_mem (fun q => q) hps
-  rw [hr, hr1, mul_one] at hd
-  exact (hp p hps).not_dvd_one hd
+  have h := QuadraticCompositeRank.prime_mul_subset_not_square (s.erase p)
+    (fun q hq => hp q (Finset.mem_of_mem_erase hq)) p (hp p hps)
+    (Finset.notMem_erase p s) (s.erase p) (fun _ hq => hq)
+  simpa only [Finset.mul_prod_erase s (fun q => (q : ℚ)) hps] using h
 
 -- The coefficient of the quadratic generator is twice the product of the coordinates.
 private theorem square_in_quadratic {F : Type*} [Field F] [CharZero F]

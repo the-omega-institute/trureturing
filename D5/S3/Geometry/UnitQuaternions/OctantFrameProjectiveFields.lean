@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Geometry/UnitQuaternions/OctantFrameProjectiveFields
    mirror-E: none(waiver:kernel-checked-refutation)
-   anchors: [gid:D5/S3/Geometry/UnitQuaternions/OctantEdgeSumFrame, gid:D5/S3/Geometry/UnitQuaternions/PositiveTriangleSpinField, gid:D5/S3/Factorization/Galois/IndependentSquareClassTower, mathlib/module/Mathlib.NumberTheory.Real.Irrational]
+   anchors: [mathlib/module/Mathlib.NumberTheory.Real.Irrational]
    utility: kind=bounded-enumeration; basis=refutes=gid:D5/S3/Geometry/UnitQuaternions/OctantFrameProjectiveFields.claim; result=D5/S3/Geometry/UnitQuaternions/OctantFrameProjectiveFields.result; claim=D5/S3/Geometry/UnitQuaternions/OctantFrameProjectiveFields.claim
    digest: Determines the projective boundary coefficient fields of the depth-three octant, their degree histogram, and their degree-64 common field. -/
 
@@ -303,20 +303,30 @@ private def frameNormPairs : List (Nat × Nat) := frame.flatMap normPairs
 
 private def normValues : List Nat := norms
 
-private theorem normValues_eq : normValues = [1, 2, 5, 6, 10, 13, 14, 18, 21, 22] := by
-  decide +kernel
-
-private theorem frameNorms_cover :
-    frameNorms.all normValues.contains = true ∧
-      normValues.all frameNorms.contains = true := by
-  decide +kernel
-
 private theorem mem_frameNorms_iff {n : Nat} : n ∈ frameNorms ↔ n ∈ normValues := by
+  let : LawfulBEq Vertex := {
+    eq_of_beq := by
+      rintro ⟨x, y, z⟩ ⟨a, b, c⟩ h
+      change (x == a && (y == b && z == c)) = true at h
+      simp only [Bool.and_eq_true, beq_iff_eq] at h
+      obtain ⟨rfl, rfl, rfl⟩ := h
+      rfl
+    rfl := by
+      rintro ⟨x, y, z⟩
+      change (x == x && (y == y && z == z)) = true
+      simp
+  }
+  unfold frameNorms normValues norms vertices
+  rw [List.mem_insertionSort, List.mem_eraseDups, List.mem_map]
+  simp only [List.mem_flatMap, List.mem_eraseDups, faceNorms, List.mem_cons,
+    List.not_mem_nil, or_false]
   constructor
-  · intro hn
-    exact List.contains_iff_mem.mp (List.all_eq_true.mp frameNorms_cover.1 n hn)
-  · intro hn
-    exact List.contains_iff_mem.mp (List.all_eq_true.mp frameNorms_cover.2 n hn)
+  · rintro ⟨t, ht, ha | hb | hc⟩
+    · exact ⟨t.a, ⟨t, ht, Or.inl rfl⟩, ha.symm⟩
+    · exact ⟨t.b, ⟨t, ht, Or.inr (Or.inl rfl)⟩, hb.symm⟩
+    · exact ⟨t.c, ⟨t, ht, Or.inr (Or.inr rfl)⟩, hc.symm⟩
+  · rintro ⟨v, ⟨t, ht, hv⟩, rfl⟩
+    rcases hv with rfl | rfl | rfl <;> exact ⟨t, ht, by simp⟩
 
 private theorem normValues_pos {n : Nat} (hn : n ∈ normValues) : 0 < n :=
   Nat.pos_of_ne_zero fun h => (by decide : 0 ∉ normValues) (h ▸ hn)
@@ -362,12 +372,6 @@ private def extendReached (seen : List Nat) : List (Nat × Nat) → List Nat
 
 private def reachedNorms : List Nat := extendReached [1] spanningNormEdges
 
-private theorem reachedNorms_cover : normValues.all reachedNorms.contains = true := by
-  decide +kernel
-
-private theorem mem_reachedNorms {n : Nat} (hn : n ∈ normValues) : n ∈ reachedNorms :=
-  List.contains_iff_mem.mp (List.all_eq_true.mp reachedNorms_cover n hn)
-
 private theorem mem_of_mul_mem_of_ne_zero
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     {F : IntermediateField K L} {x y : L}
@@ -409,7 +413,9 @@ private theorem reachable_of_mem_extendReached {seen : List Nat} {edges : List (
 
 private theorem norm_reachable {n : Nat} (hn : n ∈ normValues) :
     Relation.ReflTransGen (fun a b => normEdge a b = true) 1 n := by
-  refine reachable_of_mem_extendReached (fun m hm => ?_) (mem_reachedNorms hn)
+  have hcover : normValues.all reachedNorms.contains = true := by decide +kernel
+  have hmem := List.contains_iff_mem.mp (List.all_eq_true.mp hcover n hn)
+  refine reachable_of_mem_extendReached (fun m hm => ?_) hmem
   have h : m = 1 := List.mem_singleton.mp hm
   subst m
   exact .refl
@@ -487,7 +493,8 @@ private theorem frameVertexField_eq_primeRadicalField : frameVertexField = prime
       rw [show (9 : Nat) = 3 * 3 by rfl, sqrtNat, Nat.cast_mul,
         Real.sqrt_mul_self (Nat.cast_nonneg 3), Nat.cast_ofNat]
     have hn' := mem_frameNorms_iff.mp hn
-    simp only [normValues_eq, List.mem_cons, List.not_mem_nil, or_false] at hn'
+    have hvalues : normValues = [1, 2, 5, 6, 10, 13, 14, 18, 21, 22] := by decide +kernel
+    simp only [hvalues, List.mem_cons, List.not_mem_nil, or_false] at hn'
     rcases hn' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · simp [sqrtNat]
     · exact hs2
