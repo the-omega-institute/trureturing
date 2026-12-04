@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - filemap-job-declared-tools-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-job-declared-tools-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,91 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  filemap-job-declared-tools-fixed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'filemap-job-declared-tools-fixed' &&
+      github.ref == 'refs/heads/integration-ci-filemap-job-declared-tools-fixed-e6f10c5fc4-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      BUILD_REVISIONS: '{"base": "c6fff61c9cb7d57752fece5042817ac033a13f2f", "head": "e6f10c5fc4242d25fad8ca6f0d7566896fc4ea63", "rollback": "ed2ed7eabfee0d4dc248b4e4410362094b597ec8", "retired_original": "080b3683e46df3795cbd24612c76ad67919ebf3e", "bad_original": "3c5e6e0073a27b59a5ed098fd8f5e73eb24404a7", "retired_candidate": "87393bd65fa33c76baa22be9df0646fadaa7eae4", "bad_candidate": "b30de73d484782be5a736bc1a83c7d68b8c99ee7", "retired_rollback": "35ee3057a415ede489a70a8b2997be90c2d8dba5", "bad_rollback": "316c5af9a5ce378d94f86b8f597f9ff87baa1054", "unregistered": "faec8a438e8140fc099ab60587038d158ba22ebf"}'
+      TEST_HOST_BASE: 'c6fff61c9cb7d57752fece5042817ac033a13f2f'
+      TEST_HOST_CANDIDATE: 'e6f10c5fc4242d25fad8ca6f0d7566896fc4ea63'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/filemap-job-declared-tools-fixed
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/filemap-job-declared-tools-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 'e6f10c5fc4242d25fad8ca6f0d7566896fc4ea63'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Make every replay revision available before isolating the checkout
+        run: git fetch --depth=2 --no-tags origin 080b3683e46df3795cbd24612c76ad67919ebf3e 316c5af9a5ce378d94f86b8f597f9ff87baa1054 35ee3057a415ede489a70a8b2997be90c2d8dba5 3c5e6e0073a27b59a5ed098fd8f5e73eb24404a7 87393bd65fa33c76baa22be9df0646fadaa7eae4 b30de73d484782be5a736bc1a83c7d68b8c99ee7 c6fff61c9cb7d57752fece5042817ac033a13f2f e6f10c5fc4242d25fad8ca6f0d7566896fc4ea63 ed2ed7eabfee0d4dc248b4e4410362094b597ec8 faec8a438e8140fc099ab60587038d158ba22ebf
+      - name: Check the runner and pinned candidate
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          working_directory: Meta/selected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
+      - id: declared
+        if: hashFiles('Meta/tools-release.json') != ''
+        run: test -f Meta/tools-release.json
+      - name: Check out the retired candidate
+        run: git switch --quiet --detach 87393bd65fa33c76baa22be9df0646fadaa7eae4
+      - id: retired
+        if: hashFiles('Meta/tools-release.json') != ''
+        run: exit 1
+      - name: Check out the malformed declaration
+        run: git switch --quiet --detach b30de73d484782be5a736bc1a83c7d68b8c99ee7
+      - id: malformed
+        if: hashFiles('Meta/tools-release.json') != ''
+        run: test -f Meta/tools-release.json
+      - name: Verify native Actions conditions and restore the tested source
+        env:
+          DECLARED: ${{ steps.declared.outcome }}
+          RETIRED: ${{ steps.retired.outcome }}
+          MALFORMED: ${{ steps.malformed.outcome }}
+        run: |
+          test "$DECLARED,$RETIRED,$MALFORMED" = success,skipped,success
+          git switch --quiet --detach "$TEST_HOST_CANDIDATE"
+      - name: Replay FILEMAP workflow commands on current and retired checkouts
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload FILEMAP command logs and qualification
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filemap-job-declared-tools-fixed
+          path: ${{ runner.temp }}/test-scope-replay/
+          if-no-files-found: error
+          retention-days: 7
