@@ -58,7 +58,7 @@ def family : Registration arena.{u} (type_of% (@evenEncoder_natural)) where
   variation := ⟨evenEncoder_natural, rejected, rejected_law⟩
   sensitivity := SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
   dependence := by
-    intro _
+    rintro ⟨⟩
     refine ⟨(), 1, Equiv.swap (1 : Fin 3) 2, ?_⟩
     decide +kernel
 
@@ -83,7 +83,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.UnitQuaternions.OctantSlotSymmetry
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "arg", "fn", "arg"]
       stateBinder := 1
@@ -115,7 +115,7 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.{u,v}.Law rejected := by
   intro h
   have impossible := h PUnit (ULift Bool) (fun x => x) onePosition (fun _ => rfl)
-  simpa using impossible
+  exact (by decide : ¬ (2 ≡ 1 [MOD 3])) (by simpa using impossible)
 
 def family : Registration arena.{u,v} (type_of% (@card_objects_mod_three)) where
   actual := actual
@@ -123,7 +123,7 @@ def family : Registration arena.{u,v} (type_of% (@card_objects_mod_three)) where
   variation := ⟨card_objects_mod_three, rejected, rejected_law⟩
   sensitivity := SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
   dependence := by
-    intro _
+    rintro ⟨⟩
     refine ⟨(), none, some 0, ?_⟩
     decide +kernel
 
@@ -148,12 +148,12 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.UnitQuaternions.OctantSlotSymmetry
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "type", "body", "fn", "arg", "arg", "body"]
+      path := #["body", "body", "body", "body", "body", "domain", "body", "fn", "arg", "arg", "body"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
@@ -191,7 +191,7 @@ def family : Registration arena.{u,v} (type_of% (@literal_transpose_obstruction)
   variation := ⟨literal_transpose_obstruction, rejected, rejected_law⟩
   sensitivity := SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
   dependence := by
-    intro _
+    rintro ⟨⟩
     refine ⟨(), none, some 0, ?_⟩
     decide +kernel
 
@@ -216,12 +216,13 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.UnitQuaternions.OctantSlotSymmetry
     definition := none
-    coordinates := #[0]
+    coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "body", "fn", "arg", "arg", "body"]
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "arg", "body", "fn", "arg", "arg", "body"]
       stateBinder := 0
       functionOperand := false
-      stateOperand := none
+      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
