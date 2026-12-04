@@ -30,7 +30,7 @@ open D5.S3.Geometry.ProbabilityTransport.FirstPrimeSweptHull (vertical_mem time_
 
 noncomputable section
 
-private theorem singleton_subset {rates : Set ℝ} {d t t₀ t₁ : ℝ}
+public theorem singleton_subset {rates : Set ℝ} {d t t₀ t₁ : ℝ}
     (ht : t ∈ Icc t₀ t₁) : sweptVertices rates d t t ⊆ sweptVertices rates d t₀ t₁ := by
   intro p hp
   rcases hp with rfl | ⟨s, hs, u, hu, rfl⟩
@@ -52,7 +52,7 @@ private theorem on_ray {v : ℝ × ℝ} (hv : 0 < v.1) {x : ℝ} (hx : x ∈ Icc
       ring
   exact hmap ▸ lineMap_mem_segment ℝ 0 v hq
 
-private theorem slow_ray_upper {rates : Set ℝ} {a b d t₀ t₁ : ℝ}
+public theorem slow_ray_upper {rates : Set ℝ} {a b d t₀ t₁ : ℝ}
     (hd : 0 < d) (ht₀ : 0 < t₀) (h01 : t₀ ≤ t₁)
     (hlo : log 2 < a * t₀) (hhi : b * (t₁+d) ≤ log 3)
     (hbS : b ∈ rates) (hS : rates ⊆ Icc a b) :

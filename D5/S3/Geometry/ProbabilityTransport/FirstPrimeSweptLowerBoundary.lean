@@ -33,7 +33,7 @@ private theorem cosh_band : cosh (log 3 - log 2) = 13 / 12 := by
     Real.cosh_log (by norm_num : 0 < (3 : ℝ) / 2)]
   norm_num
 
-private theorem x_pos {s t : ℝ} (h : log 2 < s * t) : 0 < X s t :=
+public theorem x_pos {s t : ℝ} (h : log 2 < s * t) : 0 < X s t :=
   sinh_pos_iff.mpr (sub_pos.mpr h)
 
 private theorem rate_ray_antitone {a b d t : ℝ} (ht : 0 < t) (hd : 0 < d)
