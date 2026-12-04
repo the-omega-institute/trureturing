@@ -18,6 +18,7 @@ CONSUMER_ROOTS = {"D5", "Reg", "Trureturing"}
 CURRENT_WORKFLOW = ".github/workflows/ci-current.yml"
 SHARED = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", ".github/scripts/omega_consumer_dag.py",
           "Meta/ci-units.json", "Meta/tools-release.json", CURRENT_WORKFLOW,
+          "Meta/omega-compiler-context/mise.toml",
           "Meta/analysis-toolchain/mise.toml", ".github/workflows/ci-omega-batch.yml",
           ".github/workflows/ci-omega-worker.yml", ".github/scripts/omega-ci-workers.py",
           ".github/scripts/compiler-release-coordinator.py",

@@ -229,8 +229,6 @@ def discover_plan(scope, adapter, discovered, lean, *, root=ROOT):
 
 
 def compiler_context(root, package, sources, graph):
-    from lean_generation_plan import digest
-
     # The checkout and release verifier pin the Omega revision. A unit checkpoint
     # depends on the selected sources, compiler options and prerequisite outputs.
     def files(paths):
@@ -244,19 +242,38 @@ def compiler_context(root, package, sources, graph):
     product = tomllib.loads((package / "lakefile.toml").read_text())
     for metadata in ("version", "preferReleaseBuild", "releaseRepo"):
         product.pop(metadata, None)
-    shared = digest([host, product, files(root / p for p in (
-        "Reg/lakefile.toml", "Meta/tools-release.json", "src/D5Checks/host_lake.py",
-        "src/D5Checks/unit_worker.py"))])
     checks = package / "src/OmegaChecks"
-    overlays = digest([shared, files([package / "checks/mathlib/lakefile.toml",
-                                      package / "checks/mathlib/lake-manifest.json",
-                                      checks / "strict_lake.py", checks / "portable.py",
-                                      root / "src/D5Checks/portable.py"]),
-                       implementation(["OmegaBuild.Plan"])])
-    strict = digest([overlays, files(checks / "InitPort" / name for name in
-                                    ("byte_seed.c", "strict_byte_array.h", "strict_nat.h"))])
-    hosted = digest([strict, files([checks / "hosted.py"]), implementation(["OmegaChecks.InitPort.Hosted"])])
-    audit = digest([overlays, implementation(["OmegaChecks.Audit"])])
+    inputs = {
+        "host": host,
+        "product": product,
+        "shared_files": files(root / p for p in (
+            "Reg/lakefile.toml", "src/D5Checks/host_lake.py", "src/D5Checks/unit_worker.py")),
+        "overlay_files": files([package / "checks/mathlib/lakefile.toml",
+                                package / "checks/mathlib/lake-manifest.json",
+                                checks / "strict_lake.py", checks / "portable.py",
+                                root / "src/D5Checks/portable.py"]),
+        "plan_sources": implementation(["OmegaBuild.Plan"]),
+        "strict_files": files(checks / "InitPort" / name for name in
+                              ("byte_seed.c", "strict_byte_array.h", "strict_nat.h")),
+        "hosted_files": files([checks / "hosted.py"]),
+        "hosted_sources": implementation(["OmegaChecks.InitPort.Hosted"]),
+        "audit_sources": implementation(["OmegaChecks.Audit"]),
+    }
+    profile = root / "Meta/omega-compiler-context"
+    if (profile / "mise.toml").is_file():
+        result = subprocess.check_output(
+            ["mise", "-C", str(profile), "exec", "http:trureturing-omega-audit-profile", "--",
+             "trureturing-omega-audit-profile", "compiler-context", str(root)],
+            cwd=root, input=json.dumps(inputs).encode(), env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        return json.loads(result)
+
+    from lean_generation_plan import digest
+    shared = digest([host, product, inputs["shared_files"] | files([root / "Meta/tools-release.json"])])
+    overlays = digest([shared, inputs["overlay_files"], inputs["plan_sources"]])
+    strict = digest([overlays, inputs["strict_files"]])
+    hosted = digest([strict, inputs["hosted_files"], inputs["hosted_sources"]])
+    audit = digest([overlays, inputs["audit_sources"]])
     return {"product": shared, "strict": strict, "reference": overlays, "hosted": hosted, "both": audit}
 
 
