@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - current-admission-paired-build-inputs
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'current-admission-paired-build-inputs' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,56 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  current-admission-paired-build-inputs:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'current-admission-paired-build-inputs' &&
+      github.ref == 'refs/heads/integration-ci-current-admission-paired-build-inputs-13e2a9070a-768e0e0336ed-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      MANAGED_SHA: '72f0b579ffd5c7bcedc034362be6267777b064eb'
+      SOURCE_INPUTS: '{"parent": "82a08a4902c138dc655c0108cff3f356009c8b39", "overlay": ["tools/StrataLint.Cli/Admission/InstalledScribeProjection.cs", "tools/StrataLint.Cli/Admission/ProductionCliEnvironment.Checks.cs", "tools/StrataLint.Cli/Runtime/ScribeEmissionVerifier.cs", "tools/StrataLint.Engine/RepositoryIo/ReportProducerScope.cs", "tools/StrataLint.Scribe/Emission/PullRequestLeanChecks.cs", "tools/tests/StrataLint.CliIntegration.Tests/InstalledScribeProjectionTests.cs"], "revisions": {"adopted": "768e0e0336ed176f6da82e046610ff07e4f45819"}}'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/current-admission-paired-build-inputs
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/current-admission-paired-build-inputs/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: '72f0b579ffd5c7bcedc034362be6267777b064eb'
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build and compare the registered CLI and its managed dependencies
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: current-admission-paired-build-inputs-${{ matrix.runner }}
+          path: ${{ runner.temp }}/admission-source-results/
+          if-no-files-found: error
+          retention-days: 7
