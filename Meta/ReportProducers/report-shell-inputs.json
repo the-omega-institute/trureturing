@@ -2,7 +2,8 @@
   "schema": "report-shell-inputs-v2",
   "provenance_sha256": "00e52cd888f2844ac5219e6141f4ab08e4c420f5b061a3b0671483183abaa795",
   "additional_scripts": [
-    "tools/scripts/lean-report-pair.sh"
+    "tools/scripts/lean-report-pair.sh",
+    "tools/scripts/lib/resource-observation-lib.sh"
   ],
-  "files_sha256": "cb1c59d1b097758b999668e825204debe06ffd7cab0d25b7eee30f2c19463e27"
+  "files_sha256": "231e775f243722d3ff92fcb4fbdebbc32bd10b65b09f3e196fb21613bf280704"
 }
