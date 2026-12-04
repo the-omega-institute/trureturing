@@ -7,7 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.GroupWords;
 internal sealed class IdentityProductBraceletsDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/FiniteGroups/grinbergmao2024identityproduct");
+        LibraryNoteRef.Create("D5/L/Algebra/grinbergmao2024identityproduct");
     private static readonly Formula N = F.Id("n");
     private static readonly Formula X = new Formula.Subscript(F.Id("X"), N);
     private static readonly Formula Dn = new Formula.Subscript(F.Id("D"), N);
