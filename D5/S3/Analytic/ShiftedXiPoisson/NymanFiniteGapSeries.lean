@@ -1,3 +1,11 @@
+/- GID: D5/S3/Analytic/ShiftedXiPoisson/NymanFiniteGapSeries
+   generality: G
+   mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/NymanFiniteGapSeries
+   mirror-E: none(waiver:noncomputational-analytic-estimate)
+   anchors: [mathlib/module/Mathlib.Probability.Moments.Basic, mathlib/module/Mathlib.Analysis.SpecificLimits.Normed]
+   utility: none
+   digest: Determine exactly when the degree-ordered finite-gap series represents the integral. -/
+
 /-
 Copyright 2026 The Omega Institute
 
@@ -83,7 +91,7 @@ noncomputable def inversePoleScale (m : ℕ) (a : ℝ) : ℝ :=
 private theorem inversePoleScale_pos (m : ℕ) (a : ℝ) : 0 < inversePoleScale m a := by
   by_cases hm : m = 0
   · simp [inversePoleScale, hm]
-  · exact zero_lt_one.trans_le (by simpa [inversePoleScale, hm] using le_max_left (1 : ℝ) a⁻¹)
+  · exact zero_lt_one.trans_le (by simp [inversePoleScale, hm])
 
 private theorem inversePoleScale_mem (m : ℕ) (a : ℝ) : inversePoleScale m a ∈ depthRates m a := by
   cases m with
@@ -96,12 +104,14 @@ private theorem inversePoleScale_mem (m : ℕ) (a : ℝ) : inversePoleScale m a 
 private theorem rate_le_inversePoleScale (m : ℕ) (a : ℝ) {r : ℝ}
     (hr : r ∈ depthRates m a) : r ≤ inversePoleScale m a := by
   cases m with
-  | zero => simpa [inversePoleScale, depthRates, show r = 1 by simpa [depthRates] using hr]
+  | zero =>
+    have h : r = 1 := by simpa [depthRates] using hr
+    simp [h, inversePoleScale]
   | succ m =>
     have h : r = 1 ∨ r = a⁻¹ := by simpa [depthRates] using hr
     rcases h with h | h
-    · simpa [h, inversePoleScale] using le_max_left (1 : ℝ) a⁻¹
-    · simpa [h, inversePoleScale] using le_max_right (1 : ℝ) a⁻¹
+    · simp [h, inversePoleScale]
+    · simp [h, inversePoleScale]
 
 private theorem depth_coeff_ge (m : ℕ) {a : ℝ} (ha : 0 < a) (j : ℕ) :
     (a ^ m)⁻¹ * inversePoleScale m a ^ j ≤ depthRemainder m j a 0 :=
@@ -162,7 +172,7 @@ private theorem expMeasure_tilt_integrable {t : ℝ} (ht : t < 1) :
 private theorem gap_exp_integrable (n : ℕ) (p : Fin (n + 1) → ℝ) {t : ℝ}
     (ht : ∀ i, t * (p i) ^ 2 < 1) :
     Integrable (fun x => Real.exp (t * gapVariable p x)) (gapLaw n) := by
-  letI : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure zero_lt_one
+  let _ : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure zero_lt_one
   let X (i : Fin (n + 1)) (r : ℝ) := (p i) ^ 2 * r
   let μ : Fin (n + 1) → Measure ℝ := fun _ => expMeasure 1
   have hm (i : Fin (n + 1)) : Measurable (X i) := measurable_const.mul measurable_id
@@ -172,7 +182,7 @@ private theorem gap_exp_integrable (n : ℕ) (p : Fin (n + 1) → ℝ) {t : ℝ}
       Real.exp (t * X i (x i))) (Measure.pi μ) := by
     have h := (measurePreserving_eval μ i).integrable_comp_of_integrable
       (expMeasure_tilt_integrable (ht i))
-    simpa only [Function.comp_apply, X, ← mul_assoc] using h
+    simpa only [Function.comp_def, Function.eval, X, ← mul_assoc] using h
   simpa only [gapVariable, gapLaw, μ, X, Finset.sum_apply] using
     hi.integrable_exp_mul_sum (t := t) (fun i => (hm i).comp (measurable_pi_apply i))
       (s := Finset.univ) (fun i _ => htilt i)
@@ -193,7 +203,7 @@ private theorem gap_moment_geometric (n : ℕ) (p : Fin (n + 1) → ℝ) {t : �
     filter_upwards [hY] with x hx
     refine ⟨by dsimp [moment]; positivity, ?_⟩
     have htPow : 0 < t ^ k := pow_pos ht _
-    have hpow := Real.pow_div_factorial_le_exp (mul_nonneg ht.le hx) k
+    have hpow := Real.pow_div_factorial_le_exp (t * gapVariable p x) (mul_nonneg ht.le hx) k
     rw [mul_pow] at hpow
     dsimp [moment, f]
     rw [inv_pow, ← div_eq_mul_inv, le_div_iff₀ htPow]
@@ -241,14 +251,15 @@ private theorem half_mass_single_lower (k n : ℕ) (p : Fin (n + 1) → ℝ) (i 
   have hr : 0 ≤ r := by dsimp [r]; positivity
   have hp : MeasurePreserving (fun x : Fin (n + 1) → ℝ => x i) (gapLaw n) (expMeasure 1) :=
     measurePreserving_eval (μ := fun _ : Fin (n + 1) => expMeasure 1) i
-  have hcoord := hp.integrable_comp_of_integrable (unit_exponential_rpow_integrable hr)
+  have hcoord : Integrable (fun x => (x i) ^ r) (gapLaw n) :=
+    hp.integrable_comp_of_integrable (unit_exponential_rpow_integrable hr)
   have hmajor : Integrable (fun x => gapVariable p x ^ r) (gapLaw n) :=
     weighted_exponential_rpow_integrable n (fun j => (p j) ^ 2) (fun _ => sq_nonneg _) hr
   have hpos : ∀ᵐ x ∂gapLaw n, ∀ j, 0 < x j := NymanSimplexGapMass.weighted_exp_ae_pos n
   have hpoint : ∀ᵐ x ∂gapLaw n, ((p i) ^ 2) ^ r * (x i) ^ r ≤ gapVariable p x ^ r := by
     filter_upwards [hpos] with x hx
     rw [← Real.mul_rpow (sq_nonneg (p i)) (hx i).le]
-    exact Real.rpow_le_rpow (by positivity)
+    exact Real.rpow_le_rpow (mul_nonneg (sq_nonneg _) (hx i).le)
       (Finset.single_le_sum (fun j _ => mul_nonneg (sq_nonneg _) (hx j).le) (Finset.mem_univ i)) hr
   have hMono := integral_mono_ae (hcoord.const_mul (((p i) ^ 2) ^ r)) hmajor hpoint
   rw [integral_const_mul] at hMono
@@ -287,12 +298,12 @@ private theorem gap_square_le_largest {n : ℕ} (p : Fin (n + 1) → ℝ) (i : F
 private theorem largestGapSquare_nonneg {n : ℕ} (p : Fin (n + 1) → ℝ) :
     0 ≤ largestGapSquare p := (sq_nonneg (p 0)).trans (gap_square_le_largest p 0)
 
-private theorem exists_slack_scales {b v : ℝ} (hb : 0 < b) (hv : 0 ≤ v)
+private theorem exists_slack_scales {b v : ℝ} (hv : 0 ≤ v)
     (h : b * v < 1) : ∃ d t : ℝ, b < d ∧ d < t ∧ t * v < 1 := by
   by_cases hzero : v = 0
   · exact ⟨b + 1, b + 2, by linarith, by linarith, by simp [hzero]⟩
   have hv0 := lt_of_le_of_ne hv (Ne.symm hzero)
-  have hlt : b < v⁻¹ := (lt_div_iff₀ hv0).mpr h
+  have hlt : b < 1 / v := (lt_div_iff₀ hv0).mpr h
   obtain ⟨t, hbt, ht⟩ := exists_between hlt
   obtain ⟨d, hbd, hdt⟩ := exists_between hbt
   exact ⟨d, t, hbd, hdt, (lt_div_iff₀ hv0).mp ht⟩
@@ -310,8 +321,7 @@ private theorem coefficients_geometric (m n : ℕ) {a : ℝ} (ha : 0 < a) (p : F
     ∃ c ρ : ℝ, 0 ≤ c ∧ 0 ≤ ρ ∧ ρ < 1 ∧ ∀ k : ℕ,
       0 ≤ evenCoefficient m n a p k ∧ evenCoefficient m n a p k ≤ c * ρ ^ k ∧
       0 ≤ oddMagnitude m n a p k ∧ oddMagnitude m n a p k ≤ c * ρ ^ k := by
-  obtain ⟨d, t, hd, hdt, ht⟩ := exists_slack_scales (inversePoleScale_pos m a)
-    (largestGapSquare_nonneg p) h
+  obtain ⟨d, t, hd, hdt, ht⟩ := exists_slack_scales (largestGapSquare_nonneg p) h
   have hd0 : 0 < d := (inversePoleScale_pos m a).trans hd
   have ht0 : 0 < t := hd0.trans hdt
   have hti : 0 ≤ t⁻¹ := inv_nonneg.mpr ht0.le
@@ -479,7 +489,9 @@ theorem finite_gap_series_convergence (m n : ℕ) {a : ℝ} (ha : 0 < a) (p : Fi
   by_contra! h
   obtain ⟨c, hc, hb⟩ := odd_magnitudes_bounded_away m n ha p h
   have hseq : Tendsto (fun k : ℕ => 2 * k + 1) atTop atTop :=
-    tendsto_atTop_mono (fun k => by omega) tendsto_id
+    tendsto_atTop_mono (fun k => by
+      change k ≤ 2 * k + 1
+      omega) tendsto_id
   have hlim := hT.tendsto_atTop_zero.comp hseq
   have hle : ∀ k, finiteGapSeriesTerm m n a p (2 * k + 1) ≤ -c := by
     intro k

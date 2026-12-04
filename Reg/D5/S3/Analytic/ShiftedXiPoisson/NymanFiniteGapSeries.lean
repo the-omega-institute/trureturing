@@ -1,6 +1,5 @@
 import D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapSeries
 import LeanInformationAuditInterface.Contract.Registration
-import Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections
 import Reg.Support.SingleDependentReadout
 
 /-! Dependent readout of the degree-ordered finite-gap coefficients. -/
@@ -18,14 +17,13 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapSeries
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections (higherRemainderMass)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth (depthWeightedMass)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections (recurrenceFamily)
 
 private abbrev seriesSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (ℕ × ℕ)
     (fun mn => ℝ × (Fin (mn.2 + 1) → ℝ)) (fun _ => ℕ → ℝ)
 
 private def coefficientReadout : Realization seriesSignature :=
-  realize seriesSignature (fun mn _ input => finiteGapSeriesTerm mn.1 mn.2 input.1 input.2)
+  realize seriesSignature (fun _ mn input => finiteGapSeriesTerm mn.1 mn.2 input.1 input.2)
     (fun e => nomatch e)
 
 private def constantCoefficientReadout : Realization seriesSignature :=
@@ -36,7 +34,7 @@ private def seriesArena : Arena where
   Law R := ∀ (m n : ℕ) {a : ℝ}, 0 < a → ∀ (p : Fin (n + 1) → ℝ),
     let b := inversePoleScale m a
     let v := largestGapSquare p
-    let T := R.readout (m, n) () (a, p)
+    let T := R.readout () (m, n) (a, p)
     (Summable T ↔ b * v < 1) ∧
       (b * v < 1 → HasSum T (depthWeightedMass m (n + 1) a p) ∧
         ∃ c ρ : ℝ, 0 ≤ c ∧ 0 ≤ ρ ∧ ρ < 1 ∧ ∀ k : ℕ,
@@ -62,7 +60,21 @@ def seriesFamily : Registration seriesArena (type_of% @finite_gap_series_converg
   variation := ⟨@finite_gap_series_convergence, constantCoefficientReadout, constantCoefficientsRejected⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity seriesArena.Law
     coefficientReadout constantCoefficientReadout constantCoefficientsRejected
-  dependence := recurrenceFamily.dependence
+  dependence := by
+    intro _
+    refine ⟨(0, 0), (1, fun _ => 0), (1, fun _ => 1), fun h => ?_⟩
+    let zeroGap : Fin 1 → ℝ := fun _ => 0
+    let unitGap : Fin 1 → ℝ := fun _ => 1
+    change finiteGapSeriesTerm 0 0 1 zeroGap = finiteGapSeriesTerm 0 0 1 unitGap at h
+    have hZero : inversePoleScale 0 1 * largestGapSquare zeroGap < 1 := by
+      norm_num [inversePoleScale, largestGapSquare, zeroGap]
+    have hUnit : ¬ inversePoleScale 0 1 * largestGapSquare unitGap < 1 := by
+      norm_num [inversePoleScale, largestGapSquare, unitGap]
+    have ⟨hZeroIff, _⟩ := finite_gap_series_convergence 0 0 (a := 1) (by norm_num) zeroGap
+    have ⟨hUnitIff, _⟩ := finite_gap_series_convergence 0 0 (a := 1) (by norm_num) unitGap
+    have hsum := hZeroIff.mpr hZero
+    rw [h] at hsum
+    exact hUnit (hUnitIff.mp hsum)
 
 def seriesAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@finite_gap_series_convergence) (Realization seriesSignature) Unit Unit where
