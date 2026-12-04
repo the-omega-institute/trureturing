@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Matching two Cayley phase moments forces a measurable third-harmonic discrepancy for three distinct nontrivial zeta zeros. -/
+   digest: For nonnegative samples with three distinct positively weighted nontrivial zeta zeros, every anchored model of equal mass and equal first two Cayley phase moments has a positive projected third-moment gap. -/
 import D5.S3.Midline.Cayley.CayleyUnitarityDefect
 import D5.S3.Weil.Mertens.Cryptids.VonMangoldtCount.Foundation
 import Mathlib.Tactic
@@ -212,7 +212,7 @@ private theorem inject_phase {x y : ℂ} (hx : x≠0) (hy : y≠0) (eq : cayleyC
   linear_combination h
 
 /-- A finite packet of genuine nontrivial zeta zeros under RH, compared with an anchored
-model matching its first two complex moments. -/
+model of the same total mass and the same first two complex moments. -/
 private theorem rh_third_harmonic (hRH : RiemannHypothesis) {n : ℕ} (s : ZeroPacket n)
     (p : Fin n → ℝ) (q : Fin 3 → ℝ) (u v : ℂ)
     (nonneg : ∀ i,0≤p i) (common : (∑ i,p i) = ∑ i,q i)
