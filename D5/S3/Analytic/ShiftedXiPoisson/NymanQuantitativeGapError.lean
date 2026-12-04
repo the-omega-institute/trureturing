@@ -53,7 +53,7 @@ private theorem power_defect_le (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (j : �
 
 open MeasureTheory Set
 
-private def gapDefect {L : ℕ} (p : Fin L → ℝ) (u : ℝ) : ℝ :=
+def gapDefect {L : ℕ} (p : Fin L → ℝ) (u : ℝ) : ℝ :=
   1 - nodeFactor p u
 
 private theorem gapDefect_nonneg {L : ℕ} (p : Fin L → ℝ) (u : ℝ) :
@@ -372,9 +372,12 @@ private theorem cauchyTail_pair_mass {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   · simpa only [mul_comm, add_comm] using cauchyTail_pair_mass_lt hb hab
 
 /-- The mass for two nonnegative gaps, including a repeated or zero gap. -/
-theorem gapDefectMass_two (p : Fin 2 → ℝ) (ha : 0 ≤ p 0) (hb : 0 ≤ p 1)
-    (hsum : 0 < p 0 + p 1) :
-    gapDefectMass p = ((p 0)^2 + p 0*p 1 + (p 1)^2) / (p 0 + p 1) := by
+theorem gap_defect_mass_two :
+    let M := gapDefectMass (L := 2)
+    ∀ (p : Fin 2 → ℝ), 0 ≤ p 0 → 0 ≤ p 1 → 0 < p 0 + p 1 →
+      M p = ((p 0)^2 + p 0*p 1 + (p 1)^2) / (p 0 + p 1) := by
+  dsimp only
+  intro p ha hb hsum
   have heq (u : ℝ) (hu : u ∈ Ioi 0) :
       gapDefect p u =
         cauchyTail (p 0) u + cauchyTail (p 1) u - cauchyTail (p 0) u*cauchyTail (p 1) u := by
@@ -486,9 +489,13 @@ private theorem finiteGapError_eq (k r : ℕ) (p : Fin (r + 1) → ℝ) :
   ring
 
 /-- The leading homogeneous term has an error bounded uniformly by the sum of squared gaps. -/
-theorem finiteGapError_quadratic_bound (k r : ℕ) (p : Fin (r + 1) → ℝ) :
-    2 * ((k + 3 + r).choose (r + 1) : ℝ) * gapDefectMass p - finiteGapError k r p ∈
-      Icc 0 (2 * ((k + 3 + r + 1).choose (r + 2) : ℝ) * ∑ i, (p i)^2) := by
+theorem finite_gap_error_quadratic_bound (r : ℕ) :
+    let M := gapDefectMass (L := r + 1)
+    ∀ (k : ℕ) (p : Fin (r + 1) → ℝ),
+      2 * ((k + 3 + r).choose (r + 1) : ℝ) * M p - finiteGapError k r p ∈
+        Icc 0 (2 * ((k + 3 + r + 1).choose (r + 2) : ℝ) * ∑ i, (p i)^2) := by
+  dsimp only
+  intro k p
   have h := weightedMomentError_bounds p (natWeights k r) (natWeights_nonneg k r)
   have hs : (∑ j, natWeights k r j) = ((k + 3 + r).choose (r + 1) : ℝ) := by
     unfold natWeights
@@ -506,11 +513,15 @@ theorem finiteGapError_quadratic_bound (k r : ℕ) (p : Fin (r + 1) → ℝ) :
 
 
 /-- The gap mass is integrable, homogeneous, and lies between each absolute gap and their sum. -/
-theorem gapDefectMass_properties (r : ℕ) (p : Fin (r + 1) → ℝ) :
-    IntegrableOn (gapDefect p) (Ioi 0) ∧
-      (∀ i, |p i| ≤ gapDefectMass p) ∧
-      gapDefectMass p ≤ ∑ i, |p i| ∧
-      ∀ t : ℝ, gapDefectMass (fun i => t * p i) = |t| * gapDefectMass p := by
+theorem gap_defect_mass_properties (r : ℕ) :
+    let M := gapDefectMass (L := r + 1)
+    ∀ p : Fin (r + 1) → ℝ,
+      IntegrableOn (gapDefect p) (Ioi 0) ∧
+      (∀ i, |p i| ≤ M p) ∧
+      M p ≤ ∑ i, |p i| ∧
+      ∀ t : ℝ, M (fun i => t * p i) = |t| * M p := by
+  dsimp only
+  intro p
   exact ⟨gapDefect_integrableOn p, fun i => (gapDefectMass_bounds p i).1,
     (gapDefectMass_bounds p 0).2, gapDefectMass_scale p⟩
 

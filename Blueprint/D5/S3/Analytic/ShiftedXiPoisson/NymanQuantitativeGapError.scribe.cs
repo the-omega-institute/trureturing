@@ -11,7 +11,7 @@ internal sealed class NymanQuantitativeGapErrorDocument : IScribeDocumentDefinit
             Describe.Lean(
                 DescribeId.Create("finite-gap-error-quadratic-bound"),
                 DeclarationHandle.Create(
-                    "D5/S3/Analytic/ShiftedXiPoisson/NymanQuantitativeGapError.finiteGapError_quadratic_bound"),
+                    "D5/S3/Analytic/ShiftedXiPoisson/NymanQuantitativeGapError.finite_gap_error_quadratic_bound"),
                 H("A quadratic remainder uniform in the gap ratios"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(
@@ -37,7 +37,7 @@ internal sealed class NymanQuantitativeGapErrorDocument : IScribeDocumentDefinit
             Describe.Lean(
                 DescribeId.Create("gap-defect-mass-properties"),
                 DeclarationHandle.Create(
-                    "D5/S3/Analytic/ShiftedXiPoisson/NymanQuantitativeGapError.gapDefectMass_properties"),
+                    "D5/S3/Analytic/ShiftedXiPoisson/NymanQuantitativeGapError.gap_defect_mass_properties"),
                 H("Absolute convergence and scaling of the gap mass"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(
@@ -52,7 +52,7 @@ internal sealed class NymanQuantitativeGapErrorDocument : IScribeDocumentDefinit
             Describe.Lean(
                 DescribeId.Create("gap-defect-mass-two"),
                 DeclarationHandle.Create(
-                    "D5/S3/Analytic/ShiftedXiPoisson/NymanQuantitativeGapError.gapDefectMass_two"),
+                    "D5/S3/Analytic/ShiftedXiPoisson/NymanQuantitativeGapError.gap_defect_mass_two"),
                 H("Two gaps with an explicit shape dependence"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(
