@@ -699,3 +699,19 @@ support-minimal fourteen-label normal form. The remaining branch has
 supported triangle incidence at most three.
 
 [Complete proof, exact certificate replay and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7407956697)
+
+## Incidence-two normalization with ambient attachments
+
+In the incidence-two case, let the detecting support be the pure
+subcomplex on the supported tetrahedra. If its inclusion into the
+ambient complex is injective on rational second homology, normalization
+gives a manifold with the rational torus ring. The normalization can
+still leave extra first homology in the support. Accounting for that
+defect in the Euler sum makes the seven-label cut inequalities exclude
+the fourteen-label case. This allows unused ambient edges and triangles
+and rules out every incidence-two candidate without unused tetrahedra.
+When exactly one second-homology direction is killed, the normalization
+has three possible profiles. A single actual tetrahedral attachment can
+have an incoherent lifted boundary in one of them.
+
+[Proof, first attachment defect and independent verification](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7408235135)
