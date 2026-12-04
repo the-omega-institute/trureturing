@@ -17,8 +17,7 @@ internal sealed class GaoDistributionsDocument : IScribeDocumentDefinition
                 "For each size n, sign and target vector, sum over every cut strictly between zero and n and the two finite vector domains. When the transition convolution produces the target vector, multiply the singleton or opposite-sign left histogram by the unrestricted right histogram."),
             Node("gao-3-gaodistributions", "Exact bivariate coefficient", "gaoCoefficient_eq_literal",
                 "For every finite mask R and all natural numbers n and k, the recurrence coefficient equals zero at n equal to zero and otherwise equals the number of length-n permutations avoiding 2413 and 3142 with exactly k literal occurrences of the increasing mesh pattern with mask R."),
-            Node("gao-4-gaodistributions", "Thirteen source representatives", "registered_coefficients",
-                "For every index of the thirteen-mask table and every natural size n and occurrence count k, the recurrence is exactly the literal coefficient at the mask in that entry.")),
+            Paragraph(Text("Apply the coefficient identity to each mask in the representative table to obtain its full bivariate distribution. The thirteen increasing representatives are S3, S4, S6, S7, S8, S15, S81, S85, S89, S93, S97, S101 and S109."))),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration, string prose) =>

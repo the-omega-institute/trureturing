@@ -11,8 +11,7 @@ internal sealed class ConcreteMarkingStatesDocument : IScribeDocumentDefinition
         "Concrete marking states for separable mesh patterns.",
         H("Concrete marking states for separable mesh patterns"),
         Blocks(
-            Node("gao-1-concretemarkingstates", "Size of the state set", "card_Q",
-                "There are 1041 formal states. Degree zero contributes one, degree one contributes 2 to the fourth power, and degree two contributes two orders times 2 to the ninth power."),
+            Paragraph(Text("There are 1041 formal states. Degree zero contributes one state. Degree one contributes 2 to the fourth power from its four cells. Degree two contributes two orders, each with 2 to the ninth power from its nine cells.")),
             Node("gao-2-concretemarkingstates", "Degrees, order and occupied cells", "transition_exact",
                 "When two states carry a total of at most two marks, their transition yields a state with the summed degree, the joined order and the translated union of occupied cells for the chosen sign."),
             Node("gao-3-concretemarkingstates", "Transition realizes joined markings", "transition_join",

@@ -46,24 +46,11 @@ Lean statement: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.gaoCoefficient
 
 For every finite mask R and all natural numbers n and k, the recurrence coefficient equals zero at n equal to zero and otherwise equals the number of length-n permutations avoiding 2413 and 3142 with exactly k literal occurrences of the increasing mesh pattern with mask R.
 
-**Theorem 1.4 (Thirteen source representatives).**
-
-Lean statement: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.registered_coefficients`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MeshPattern/GaoDistributions.registered_coefficients` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* A. L. L. Gao, S. Kitaev, Y.-X. Li, Y. Li (2026). *Distributions of mesh patterns of short lengths on separable permutations*. DOI: [10.48550/arXiv.2610.08865](https://doi.org/10.48550/arXiv.2610.08865). URL: <https://arxiv.org/abs/2610.08865v1>.
-
-*Commentary.*
-
-For every index of the thirteen-mask table and every natural size n and occurrence count k, the recurrence is exactly the literal coefficient at the mask in that entry.
+Apply the coefficient identity to each mask in the representative table to obtain its full bivariate distribution. The thirteen increasing representatives are S3, S4, S6, S7, S8, S15, S81, S85, S89, S93, S97, S101 and S109.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.gaoCoefficient_eq_literal`
 - Truth anchor: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.registeredDomain_spec`
-- Truth anchor: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.registered_coefficients`
 - Truth anchor: `D5/S3/Combinatorics/MeshPattern/GaoDistributions.signedHistogram_registered`
 - Dependency: [D5/S3/Combinatorics/MeshPattern/ConcreteMarkingStates](ConcreteMarkingStates.md)

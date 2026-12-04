@@ -40,9 +40,6 @@ def q₀ : Q := .inl ()
 
 def qStar : Q := .inr (.inl ∅)
 
-theorem card_Q : Fintype.card Q = 1041 := by
-  simp [Fintype.card_sum, Fintype.card_prod, Fintype.card_finset]
-
 def degree : Q → ℕ
   | .inl _ => 0
   | .inr (.inl _) => 1

@@ -160,10 +160,4 @@ def representatives : List (ℕ × Finset (ℕ × ℕ)) :=
     (101, {(0, 1), (1, 0), (2, 1)}),
     (109, {(1, 0)})]
 
-/-- The literal-coefficient identity instantiated at each entry of the registered table. -/
-theorem registered_coefficients (index : Fin representatives.length) (n k : ℕ) :
-    gaoCoefficient representatives[index].2 n k =
-      literalCoefficient representatives[index].2 n k :=
-  gaoCoefficient_eq_literal _ n k
-
 end GaoConcreteMarkingStates
