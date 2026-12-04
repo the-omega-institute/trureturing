@@ -62,6 +62,15 @@ endif
 endif
 endif
 
+ifeq ($(LEAN_CACHE_MODE):$(LEAN_CACHE_PUBLISH_ONLY):$(LEAN_CACHE_INDEXED),verification:1:1)
+ifneq ($(LEAN_CACHE_PUBLISHER),bundle)
+ifneq ($(strip $(LEAN_CACHE_REPOSITORY) $(filter 1,$(LEAN_CACHE_SOURCE_PREPARED))),)
+lean_indexed_writer := 1
+lean_publish_with_tools :=
+endif
+endif
+endif
+
 $(filter-out $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
@@ -157,7 +166,11 @@ lean-cache-from-github-without-mathlib: export LEAN_CACHE_TARGETS ?=
 lean-cache-from-github-without-mathlib: export LEAN_CACHE_LOCAL_ASSETS ?=
 
 lean-cache-to-github-without-mathlib: $(if $(filter 1,$(LEAN_CACHE_PUBLISH_ONLY)),,require-full-build)
-ifneq ($(filter 1,$(lean_custom_v4) $(lean_candidate_v4)),)
+ifeq ($(lean_indexed_writer),1)
+	@if [[ "$$LEAN_CACHE_REPOSITORY" -ef . && "$$LEAN_CACHE_SOURCE_PREPARED" != 1 ]]; then $(MAKE) --no-print-directory install-tools || exit $$?; \
+	elif [[ -f "$$LEAN_CACHE_REPOSITORY/.config/mise/conf.d/reg-interface.toml" ]]; then $(MAKE) --no-print-directory install-reg-interface || exit $$?; fi; \
+	MISE_CEILING_PATHS="$(CURDIR)/Meta" MISE_ACTIVATE_AGGRESSIVE=1 exec mise -C Meta/verification-indexed-runtime exec http:trureturing-compiler-cache -- /usr/bin/env -C "$(CURDIR)" trureturing-compiler-publication publish-verified-indexed "$$LEAN_CACHE_REPOSITORY" "$$LEAN_CACHE_SOURCE_REF" "$$LEAN_CACHE_SOURCE_COMMIT"
+else ifneq ($(filter 1,$(lean_custom_v4) $(lean_candidate_v4)),)
 	@shopt -s nocasematch; \
 	if [[ "$$LEAN_CACHE_REPOSITORY" -ef . || "$$STRATALINT_CACHE_REPO" == the-omega-institute/trureturing || -n "$$LEAN_CACHE_SPARSE_PLAN" || -e "$$LEAN_CACHE_REPOSITORY/.lake/lean-release-sparse-plan.json" || -L "$$LEAN_CACHE_REPOSITORY/.lake/lean-release-sparse-plan.json" ]]; then \
 	  exec $(MAKE) --no-print-directory lean-cache-to-github-without-mathlib LEAN_CACHE_PUBLISHER=bundle; \
