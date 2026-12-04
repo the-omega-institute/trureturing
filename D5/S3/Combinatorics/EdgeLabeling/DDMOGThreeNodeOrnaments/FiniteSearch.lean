@@ -1,6 +1,6 @@
 /- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/FiniteSearch
    generality: I
-   mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/FiniteSearch
+   mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments.threeNode_minimum_lengths; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/FiniteSearch.exists_nonzero_signedSum
