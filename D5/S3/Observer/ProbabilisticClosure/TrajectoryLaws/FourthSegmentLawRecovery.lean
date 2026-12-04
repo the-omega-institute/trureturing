@@ -28,7 +28,7 @@ open FourthSegmentStoppedLaw NativeAcquiredPrefixState NativeAcquiredPrefixCylin
 open D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl.Prefix D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl.DepthLaw D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl.Tail
 open D5.S3.Observer.ProbabilisticClosure.TrajectoryLaws.NativeConditionalControl.Stopping
 
-private theorem pending_permissions (c : AcquiredNativeState) (b : Letter)
+theorem pending_permissions (c : AcquiredNativeState) (b : Letter)
     (hc : c.source.finiteFields.control = .fourth (.pending b)) (ω : Stream) :
     nativeDrive c ω 0 = some ([],c,0) ∧
     nativeDrive c ω 1 = some ([.stop b],delivered c,0) ∧
@@ -726,7 +726,7 @@ theorem residual_renderer_all_paths (c : AcquiredNativeState) (s : ActivePhase)
     exact drive_control c (canonical s) (infiniteTail s) n hs
   | some w => exact stopped_transcript c s hs ω w hw
 
-private theorem transcript_measurable (c : AcquiredNativeState) : Measurable (transcript c) := by
+theorem transcript_measurable (c : AcquiredNativeState) : Measurable (transcript c) := by
   apply measurable_pi_lambda
   intro n
   exact (measurable_of_countable visible).comp (drive_measurable c n)
@@ -755,7 +755,7 @@ def transcriptCount (t : Transcript) : Option ℕ := by
 private theorem delivered_at_measurable (n : ℕ) : MeasurableSet {t : Transcript | deliveredAt t n} :=
   (show MeasurableSet {v : Visible | ∃ ops : List Operation,v = some (ops,.fourth .delivered)} from trivial).preimage (measurable_pi_apply n)
 
-private theorem transcript_count_measurable : Measurable transcriptCount := by
+theorem transcript_count_measurable : Measurable transcriptCount := by
   classical
   let H : Set Transcript := {t | complete t}
   have hH : MeasurableSet H := by
@@ -833,7 +833,7 @@ private theorem native_transcript_projection_all_paths (c : AcquiredNativeState)
       simpa [hω] using hd
     simp [lengthProjection,hw,transcriptCount,hc]
 
-private theorem transcript_read_projection (μ : PMF Depth) (h : List Operation)
+theorem transcript_read_projection (μ : PMF Depth) (h : List Operation)
     (c : AcquiredNativeState) (hc : run h = some c) (s : ActivePhase)
     (hs : c.source.finiteFields.control = .fourth (.active s)) :
     (transcriptLaw μ h c).map transcriptCount = lengthLaw μ h c s := by
