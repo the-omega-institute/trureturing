@@ -10,6 +10,10 @@ Lean statement: `D5/S3/Combinatorics/Permutation/Cayley/Song1122Solution.avoidan
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/Cayley/Song1122Solution.avoidanceEGF_eq_paperEGF` (`✓ std3`). ∎
 
+*Resolves.* `Problems/song-2026-cayley-1122` (proved) by `D5/S3/Combinatorics/Permutation/Cayley/Song1122Solution.avoidanceEGF_eq_paperEGF`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"song-2026-cayley-1122","declaration_gid":"D5/S3/Combinatorics/Permutation/Cayley/Song1122Solution.avoidanceEGF_eq_paperEGF","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Sebastian Song (2026). *Length-four pattern avoidance in Cayley permutations via combinatorial species*. DOI: [10.48550/arXiv.2612.04388](https://doi.org/10.48550/arXiv.2612.04388). URL: <https://arxiv.org/abs/2612.04388v1>.
