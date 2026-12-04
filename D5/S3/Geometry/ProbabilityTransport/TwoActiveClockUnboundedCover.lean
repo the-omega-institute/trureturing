@@ -55,10 +55,6 @@ private def fastDerivative (s f : ℝ) : ℝ := (1 - shift s f) * (dyf f - slope
 private def slowDerivative (s f : ℝ) : ℝ := shift s f * (dys s - slopeAt s f * dxs s)
 private def diagonalDerivative (z : ℝ) : ℝ := fastDerivative z z + slowDerivative z z
 
-private theorem endpoint_derivatives : 0 < diagonalDerivative L ∧ diagonalDerivative R < 0 := by
-  constructor <;> norm_num [diagonalDerivative, fastDerivative, slowDerivative, slopeAt, shift,
-    xf, xs, yf, ys, dxf, dxs, dyf, dys, L, R, A, B, C, M, scale]
-
 private theorem endpoint_coordinates :
     0 < xs L ∧ xs R < 1 ∧ 16 < xf L ∧ yf L < 1/10 ∧ 1/10 < ys R := by
   norm_num [xs, xf, ys, yf, L, R, A, B, C, M, scale]
@@ -136,7 +132,6 @@ private theorem coords_on_window {z : ℝ} (hz : z ∈ Icc L R) :
   obtain ⟨hxsL,hxsR,hxfL,hyfL,hysR⟩ := endpoint_coordinates
   have hLp : 0 < L := by linarith only [hL]
   have hzp : 0 < z := hLp.trans_le hz.1
-  have hRp : 0 < R := hzp.trans_le hz.2
   have hzL : 1/z ≤ 1/L := one_div_le_one_div_of_le hLp hz.1
   have hzR : 1/R ≤ 1/z := one_div_le_one_div_of_le hzp hz.2
   have hz6 : L^6 ≤ z^6 := pow_le_pow_left₀ hLp.le hz.1 6
@@ -177,7 +172,6 @@ private theorem slow_derivative_neg {z : ℝ} (hz : z ∈ Icc L R) :
   have hsl : -1 < slopeAt z z := by
     unfold slopeAt
     exact (lt_div_iff₀ hg).mpr (by linarith only [hxf,hxs,hyf,hys])
-  have hsq : 1 < z^2 := by nlinarith only [hz1, sq_nonneg (z-1)]
   have hxlo : 0 < dxs z := by unfold dxs; positivity
   have hxhi : dxs z < 1 := by
     have hzL := (div_lt_iff₀ (by positivity : 0 < z^2)).mpr
@@ -353,16 +347,16 @@ private def triangle (z : ℝ) : Set (Fin 2 → ℝ) :=
 private def Separates (hull : ℝ → Set (Fin 2 → ℝ)) (y : ℝ) (U : Set ℝ) : Prop :=
   ∃ w : Fin 2 → ℝ, ∀ z ∈ U, ∀ x ∈ hull z, pairing w x < pairing w (point y)
 
-private theorem shift_in_unit {a b : ℝ} (ha : a ∈ Icc L R) (hb : b ∈ Icc L R) :
-    0 < shift a b ∧ shift a b < 1 := by
+private theorem shift_pos {a b : ℝ} (ha : a ∈ Icc L R) (hb : b ∈ Icc L R) :
+    0 < shift a b := by
   have hs := (coords_on_window ha).2.1
   have hf := (coords_on_window hb).2.2.1
   have hd : 0 < xf b - xs a := by linarith
-  exact ⟨div_pos (sub_pos.mpr hf) hd, (div_lt_one hd).mpr (by linarith)⟩
+  exact div_pos (sub_pos.mpr hf) hd
 
 private theorem chord_gt_ray {z : ℝ} (hz : z ∈ Icc L R) : yf z < chord z z := by
   obtain ⟨_,_,_,_,hyF,hyS,_⟩ := coords_on_window hz
-  have hp := (shift_in_unit hz hz).1
+  have hp := shift_pos hz hz
   unfold chord
   nlinarith only [mul_pos hp (hyF.trans hyS |> sub_pos.mpr)]
 
