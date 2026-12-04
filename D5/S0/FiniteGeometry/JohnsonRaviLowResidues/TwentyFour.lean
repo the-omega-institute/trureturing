@@ -245,7 +245,7 @@ local notation "W" => Exists.choose (Submodule.exists_isCompl H)
 local notation "e" => LinearEquiv.toAddEquiv (coordinates H)
 
 /-- The three largest occupancies bound the loss of every transverse shift. -/
-protected theorem exists_wrapped_top_three (X : Finset (Ambient n)) (a : Ambient n)
+theorem exists_wrapped_top_three (X : Finset (Ambient n)) (a : Ambient n)
     (ha : a ∉ H)
     (hcap : ∀ w : ↥W, (productFiber e X w).card ≤ 40) :
     let z := fun w => (productFiber e X w).card
@@ -323,7 +323,7 @@ protected theorem exists_wrapped_top_three (X : Finset (Ambient n)) (a : Ambient
       omega
 
 /-- Outside shifts use only ordered pairs in different horizontal fibers. -/
-protected theorem transverse_all_pair_overlap (L E : Finset (Ambient n)) :
+theorem transverse_all_pair_overlap (L E : Finset (Ambient n)) :
     (by classical exact shiftTripleCount (L.filter fun a => a ∉ H) E) ≤
       E.card ^ 2 - ∑ w : ↥W, (productFiber e E w).card ^ 2 := by
   classical
@@ -568,7 +568,7 @@ private theorem problem_7_1_twenty_four_of_transverse {n s t : ℕ}
     exact_mod_cast hmax.2 ⟨A, B, hA, hB, rfl⟩
 
 /-- The positive sorted occupancy list retains the ordering of its original indices. -/
-protected theorem exists_sorted_fiber_indices {W : Type*} [Fintype W] [DecidableEq W]
+theorem exists_sorted_fiber_indices {W : Type*} [Fintype W] [DecidableEq W]
     (z : W → ℕ) (i j k : W) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
     (hkj : z k ≤ z j) (hji : z j ≤ z i)
     (htail : ∀ w, w ∉ ({i, j, k} : Finset W) → z w ≤ z k) :
@@ -620,7 +620,7 @@ protected theorem exists_sorted_fiber_indices {W : Type*} [Fintype W] [Decidable
       · by_cases hi : 0 < z i <;>
           simp [hj, hi, hnil, hk0, topSpread]; omega
 
-protected theorem sum_fiber_indices {W : Type*} [Fintype W] [DecidableEq W]
+theorem sum_fiber_indices {W : Type*} [Fintype W] [DecidableEq W]
     (z : W → ℕ) (indices : List W) (hnd : indices.Nodup)
     (hsupport : indices.toFinset = univ.filter (fun w => 0 < z w))
     (g : ℕ → ℕ) (hg : g 0 = 0) :
@@ -644,12 +644,12 @@ private theorem sum_inl_inr {W : Type*} [DecidableEq W]
   rfl
 
 /-- The prefixes select actual disjoint sign-indexed fibers. -/
-protected noncomputable def prefixFibers {W : Type*} [DecidableEq W]
+noncomputable def prefixFibers {W : Type*} [DecidableEq W]
     (xs ys : List W) (i j : ℕ) : Finset (Sum W W) :=
   ((xs.take i).toFinset.map (Function.Embedding.inl (β := W))) ∪
     ((ys.take j).toFinset.map (Function.Embedding.inr (α := W)))
 
-protected theorem sum_prefix_fibers {W : Type*} [DecidableEq W]
+theorem sum_prefix_fibers {W : Type*} [DecidableEq W]
     (x y : W → ℕ) (xs ys : List W) (hx : xs.Nodup) (hy : ys.Nodup) (i j : ℕ)
     (g : ℕ → ℕ) :
     (∑ w ∈ prefixFibers xs ys i j, g (Sum.elim x y w)) =
@@ -659,7 +659,7 @@ protected theorem sum_prefix_fibers {W : Type*} [DecidableEq W]
     List.sum_toFinset _ (hy.sublist (List.take_sublist j ys))]
   simp [List.map_take, List.map_map, Function.comp_def]
 
-protected theorem sum_complement_fibers {W : Type*} [Fintype W] [DecidableEq W]
+theorem sum_complement_fibers {W : Type*} [Fintype W] [DecidableEq W]
     (x y : W → ℕ) (xs ys : List W) (hx : xs.Nodup) (hy : ys.Nodup)
     (hsx : xs.toFinset = univ.filter (fun w => 0 < x w))
     (hsy : ys.toFinset = univ.filter (fun w => 0 < y w)) (i j : ℕ)
@@ -679,7 +679,7 @@ protected theorem sum_complement_fibers {W : Type*} [Fintype W] [DecidableEq W]
   have hysum := split (ys.map y) j
   omega
 
-protected theorem sum_modThreeDefect (l : List ℕ) :
+theorem sum_modThreeDefect (l : List ℕ) :
     (l.map modThreeDefect).sum =
       l.countP (fun z => decide (z % 3 ≠ 0)) := by
   induction l with
@@ -705,10 +705,10 @@ private theorem le_wrappedPartitionHorizontalCap (c h : ℕ) (a b : List ℕ) (s
   obtain ⟨i, hi, j, hj, rfl⟩ := hv
   exact hrank i (by omega) j (by omega)
 
-protected theorem capCost_zero {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 23) : capCost c 0 = 0 := by
+theorem capCost_zero {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 23) : capCost c 0 = 0 := by
   interval_cases c <;> decide
 
-protected theorem positive_occupancies {W : Type*} [Fintype W] [DecidableEq W]
+theorem positive_occupancies {W : Type*} [Fintype W] [DecidableEq W]
     (z : W → ℕ) (xs : List W)
     (hx : xs.toFinset = univ.filter (fun w => 0 < z w)) (hz : ∀ w, z w ≤ 40) :
     ∀ t ∈ xs.map z, 0 < t ∧ t ≤ 40 := by
@@ -718,7 +718,7 @@ protected theorem positive_occupancies {W : Type*} [Fintype W] [DecidableEq W]
   rw [hx] at hm
   exact ⟨(mem_filter.mp hm).2, hz w⟩
 
-protected theorem square_fiber_sum_le {n : ℕ} (H : Submodule F (Ambient n))
+theorem square_fiber_sum_le {n : ℕ} (H : Submodule F (Ambient n))
     (E : Finset (Ambient n)) :
     let e := (coordinates H).toAddEquiv
     (∑ w, (productFiber e E w).card ^ 2) ≤ E.card ^ 2 := by

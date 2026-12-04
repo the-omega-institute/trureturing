@@ -101,7 +101,7 @@ private theorem mem_horizontal_iff (hf : LinearIndependent F f) (ha : a ∉ H4) 
       exact Prod.ext (Prod.ext rfl hy₁.symm) hy₂.symm
     exact e.injective h ▸ p.property
 
-/-- The complement coordinate indexes precisely the cosets of the five shifts. -/
+/-- Transport the points in a rank-five orbit to the aligned product. -/
 private noncomputable def orbitProduct (B : Finset (Ambient n)) (hf : LinearIndependent F f)
     (ha : a ∉ H4) (x : Ambient n) : Finset (Ambient 4 × F) :=
   productFiber (orbitCoordinates hf ha).toAddEquiv B (orbitCoordinates hf ha x).2

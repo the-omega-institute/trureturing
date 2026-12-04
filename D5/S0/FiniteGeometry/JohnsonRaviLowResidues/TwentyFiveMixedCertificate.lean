@@ -23,13 +23,13 @@ def p4 (n : Nat) : Nat :=
 
 def add (x y : Triple) : Triple := (x.1+y.1,x.2.1+y.2.1,x.2.2+y.2.2)
 private def sub (x y : Triple) : Triple := (x.1-y.1,x.2.1-y.2.1,x.2.2-y.2.2)
-private def le (x y : Triple) : Bool := x.1 ≤ y.1 && x.2.1 ≤ y.2.1 && x.2.2 ≤ y.2.2
-private def sum (x : Triple) : Nat := x.1+x.2.1+x.2.2
+def le (x y : Triple) : Bool := x.1 ≤ y.1 && x.2.1 ≤ y.2.1 && x.2.2 ≤ y.2.2
+def sum (x : Triple) : Nat := x.1+x.2.1+x.2.2
 def spread (x : Triple) : Nat := max x.1 (max x.2.1 x.2.2) - min x.1 (min x.2.1 x.2.2)
-private def vertical (a b c : Triple) : Nat :=
+def vertical (a b c : Triple) : Nat :=
   spread (a.1,b.1,c.1) + spread (a.2.1,b.2.1,c.2.1) + spread (a.2.2,b.2.2,c.2.2)
 
-private def sections (n total : Nat) : List (Triple × Nat) :=
+def sections (n total : Nat) : List (Triple × Nat) :=
   (List.range (n / 3 + 1)).flatMap fun a =>
     let lo := max a (n-a-27)
     let hi := (n-a)/2
@@ -64,9 +64,9 @@ def occupancies (m : Nat) : List Triple :=
       let v := u+j
       if p4 a+p4 u+p4 v ≤ 96 then some (a,u,v) else none
 
-private def lower (x : Triple) : Triple := (p4 x.1,p4 x.2.1,p4 x.2.2)
+def lower (x : Triple) : Triple := (p4 x.1,p4 x.2.1,p4 x.2.2)
 
-private def sectionsCost (s : Triple) (d : Nat) : Nat := d + p3 s.1 + p3 s.2.1 + p3 s.2.2
+def sectionsCost (s : Triple) (d : Nat) : Nat := d + p3 s.1 + p3 s.2.1 + p3 s.2.2
 
 private def coarseDirections (sizes : Triple) : List Triple :=
   let l := lower sizes
@@ -174,7 +174,7 @@ end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.Residue25.MixedMass
 
 namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.Residue25.MixedMass
 
-private theorem sections_complete {a b c T : Nat}
+theorem sections_complete {a b c T : Nat}
     (hab : a ≤ b) (hbc : b ≤ c) (hc : c ≤ 27)
     (hd : c-a ≤ 24) (hP : sectionsCost (a,b,c) (c-a) ≤ T) :
     ((a,b,c),c-a) ∈ sections (a+b+c) T := by
