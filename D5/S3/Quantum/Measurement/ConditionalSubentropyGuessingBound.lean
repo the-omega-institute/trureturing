@@ -214,7 +214,7 @@ private lemma pi_withDensity_fin {n : ℕ} {E : Fin n → Type*} {mE : ∀ i, Me
   apply Finset.prod_congr rfl; intro i _
   exact (withDensity_apply (μ := μ i) (f i) (hs i)).symm
 open Matrix MeasureTheory Set
-lemma simplexPoint_succ_snoc (n : ℕ) (y : Fin n → ℝ) : (chart (n := n + 1)) y = Fin.snoc y (1 - ∑ j, y j) :=
+private lemma simplexPoint_succ_snoc (n : ℕ) (y : Fin n → ℝ) : (chart (n := n + 1)) y = Fin.snoc y (1 - ∑ j, y j) :=
   by exact List.ofFn_inj.mp rfl
 private lemma phi_mul_nonneg {s t : ℝ}  : s * t * Real.log (s * t) = s * (t * Real.log t) + t * (s * Real.log s) :=
   by

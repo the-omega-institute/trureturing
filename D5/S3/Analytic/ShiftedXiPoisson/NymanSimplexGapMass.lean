@@ -34,7 +34,7 @@ open D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound
     exponential_snoc_split_map simplexPoint_continuous normalizedGamma_integral
     gamma_nat_density unnormalizedGammaMeasure simplexCoords_eq_Ak
     normalizedGammaMeasure_probability simplexMeasure_probability
-    expMeasure_one_density simplexPoint_succ_snoc)
+    expMeasure_one_density)
 
 private noncomputable def kernel (t u : ℝ) : ℝ := (u ^ 2)⁻¹ * Real.exp (-t / u ^ 2)
 
@@ -246,7 +246,7 @@ private theorem mass_fractional_moment (r : ℕ) (p : Fin (r + 1) → ℝ) :
   field_simp
   rw [hs']
 
-open D5.S3.Geometry.AlphaGeometry.PositiveSimplexGeometryAndMixing (chart)
+open D5.S3.Geometry.AlphaGeometry.PositiveSimplexGeometryAndMixing (chart chart_last chart_castSucc)
 
 private lemma gamma_sqrt (n : ℕ) :
     (∫ t : ℝ, √t ∂gammaMeasure (n + 1) 1) =
@@ -389,13 +389,12 @@ theorem mass_eq_simplex_integral (n : ℕ) :
   intro w hw
   change Fin n → ℝ at w
   have hp : ∀ i, 0 ≤ (chart (n := n + 1)) w i := by
-    rw [simplexPoint_succ_snoc]
     intro i
-    induction i using Fin.lastCases
-    · rw [show Fin.snoc w (1 - ∑ j, w j) (Fin.last n) = 1 - ∑ j, w j from Fin.snoc_last _ _]
+    refine Fin.lastCases ?_ (fun j => ?_) i
+    · rw [chart_last]
       exact sub_nonneg.mpr hw.2
-    · rename_i j
-      simpa only [Fin.snoc_castSucc] using hw.1 j
+    · rw [chart_castSucc]
+      exact hw.1 j
   have hs : 0 ≤ ∑ i, (p i)^2 * (chart (n := n + 1)) w i :=
     Finset.sum_nonneg fun i _ => mul_nonneg (sq_nonneg _) (hp i)
   simp only [max_eq_left hs]
