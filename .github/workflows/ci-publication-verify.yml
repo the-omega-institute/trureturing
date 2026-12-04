@@ -154,6 +154,7 @@ jobs:
             .github/workflows/cache-release-publish.yml
             .github/actions/lean-cache-produce/action.yml
             Meta/publication-dependency-cache/mise.toml
+            Meta/publication-project-handoff/mise.toml
             .github/actions/lean-cache-release-seed/*
             .github/actions/lean-compile-layer/*
             .github/actions/lean-compile-checkpoint/*
@@ -161,6 +162,7 @@ jobs:
             .github/actions/lean-recover-layer/*
             Meta/verification-previous-base/mise.toml
             Meta/verification-selected-base/mise.toml
+            Meta/verification-indexed-runtime/mise.toml
             Meta/verification-indexed-writer/mise.toml
             Meta/verification-sparse-base/mise.toml
             .github/actions/lean-release-base/*
@@ -281,6 +283,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           LEAN_CACHE_VOLUME_RETIRE_TAG: ${{ inputs.retire_volume_tag }}
           LEAN_CACHE_PUBLISH_ONLY: '1'
+          LEAN_CACHE_SOURCE_PREPARED: '1'
         run: |
           set -o pipefail
           receipt="$RUNNER_TEMP/indexed-cache-publish.log"

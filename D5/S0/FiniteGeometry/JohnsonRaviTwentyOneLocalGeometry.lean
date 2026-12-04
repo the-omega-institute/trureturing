@@ -723,4 +723,11 @@ theorem close_remaining_twelve (A S C : Finset (Cube × F)) (s m q f low : ℕ)
 
 
 end TwentyOne
+
+namespace TranslationPeriod
+
+export TwentyOne (three_dvd_card_of_period)
+
+end TranslationPeriod
+
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum

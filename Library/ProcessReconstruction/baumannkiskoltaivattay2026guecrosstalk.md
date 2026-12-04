@@ -31,6 +31,8 @@ outside these certificates are confined to a finite range of ranks. The adjoint 
 finite-dimensional GUE spectral form factor.
 [Okuyama, Eqs. (9), (20)](https://arxiv.org/abs/1811.09988)
 
+For four modes, all ranks are positive when $0≤σ²≤1/512$ or $σ²≥3$. The companion proof includes explicit bounds and exact rational certificates. [Four-mode strength intervals](trureturing2026guefourmodes.md)
+
 ## Strict positivity in the adjoint sector for every number of modes
 
 Let H have the variance-one GUE eigenvalue density proportional to exp(−Σ λ_i²/2) Δ(λ)². Set x=σ². For k=1, the trace on the adjoint summand of the conjugation representation is |Tr exp(iσH)|²−1. Hence, writing K_M(x)=E|Tr exp(i√x H)|²,

@@ -285,4 +285,10 @@ theorem capped_edit_fiber_profile {n : ℕ} (B : Finset (Ambient n))
         (hcap (B \ C) w (fun i => (Nat.le_add_right _ _).trans (hpart w i)))
         (hcap (C \ B) w (fun i => (Nat.le_add_left _ _).trans (hpart w i)))
 
+namespace CappedAxes
+
+export LowResidues (axisToLast axisLoss axisLoss_move submoduleFintype)
+
+end CappedAxes
+
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues
