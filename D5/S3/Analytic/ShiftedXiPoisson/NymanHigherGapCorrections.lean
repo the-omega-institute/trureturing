@@ -580,7 +580,7 @@ private theorem higherRemainderMass_bounds (m k n : ℕ) {a : ℝ} (ha : 0 < a)
     simpa only [mul_left_comm (4 / Real.pi)] using
       mul_le_mul_of_nonneg_left hi (by positivity : 0 ≤ 4 / Real.pi)
 
-private theorem higherRemainderMass_recurrence (m k n : ℕ) {a : ℝ} (ha : 0 < a)
+theorem higherRemainderMass_recurrence (m k n : ℕ) {a : ℝ} (ha : 0 < a)
     (p : Fin (n + 1) → ℝ) :
     higherRemainderMass m k n a p =
       gapMoment k n p * depthRemainderMass m (n + k + 1) a -
