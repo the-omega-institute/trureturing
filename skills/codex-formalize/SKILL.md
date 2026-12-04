@@ -607,7 +607,13 @@ local proof supplies the cited conclusion, name that declaration and its premise
 
 ## What this skill does not own
 
-- Path policy is owned by `tools/StrataLint.Engine/Coordinates/RepositoryPathPolicy.cs` and its registered policy data.
+- Path registrations live in `Meta/FILEMAP.toml` and domain registrations in `Meta/domains.yaml`. To read the Engine code that interprets them, locate the source package pinned for Scribe and open `Coordinates/RepositoryPathPolicy.cs` and its partial class files.
+
+  ```sh
+  mise -C Meta/scribe-emit install http:trureturing-scribe &&
+    engine_package=$(mise -C Meta/scribe-emit where http:trureturing-scribe) &&
+    ls "$engine_package"/tools/StrataLint.Engine/Coordinates/RepositoryPathPolicy*.cs
+  ```
 - The admission archive derives its directory limit from `RepositoryRules.Structure.cs` at its pinned rules revision.
 - Lean header shape is owned by the live harness and demonstrated by current tracked neighbours.
 - Import direction is owned by the repository specification and its StrataLint rules.
