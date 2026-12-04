@@ -12,19 +12,12 @@ noncomputable section
 namespace D5.S3.Observer.Conditioning.PrimeTripleHarmonicIdentification
 open D5.S3.Observer.Conditioning.FoldedPrimeHarmonicInverse
 
-
-open D5.S3.Observer.Conditioning.FoldedPrimeHarmonicInverse
-
-private theorem second_readout (B x R : ℝ) : m B x R 2 = B * (2 * x ^ 2 - R) := by
-  change B * (2 * x * x - R * 1) = _
-  ring
-
 private theorem reciprocal_readout {B x R : ℝ} (h : Admissible B x R) :
     m B x R 3 = -2 * m B x R 1 ^ 3 * (B⁻¹) ^ 2 + 3 * m B x R 1 * m B x R 2 * B⁻¹ ∧
     m B x R 2 ≤ m B x R 1 ^ 2 * B⁻¹ := by
   have hB : B ≠ 0 := ne_of_gt h.1
   have hm1 : m B x R 1 = B * x := rfl
-  rw [hm1, second_readout]
+  rw [hm1, m_two]
   constructor
   · change B * (2 * x * (2 * x * x - R * 1) - R * x) = _
     field_simp [hB]
@@ -72,7 +65,7 @@ private theorem triple_nonzero {B x R C y S : ℝ} (h : Admissible B x R) (k : A
   change B * x = B * y at h1
   have hxy : x = y := mul_left_cancel₀ (ne_of_gt h.1) h1
   refine ⟨hxy, ?_⟩
-  simp only [second_readout, hxy] at h2
+  simp only [m_two, hxy] at h2
   have hrad := mul_left_cancel₀ (ne_of_gt h.1) h2
   linarith only [hrad]
 
@@ -150,8 +143,8 @@ private theorem two_prime_collision : ∃ θ φ : ℝ, ∀ n : ℕ, 1≤n → n�
   have dd := Real.cos_arccos (by linarith : -1 ≤ d) dh
   interval_cases n <;> norm_num [Real.cos_two_mul,cc,dd,bt] <;> change b*_ * _ = _ <;> nlinarith
 
-/-- A prime resonance with its positive integer numerator exponent and installation angle.
-The common harmonic spacing is known and suppressed. -/
+/-- A prime resonance with its positive integer exponent and source phase in radians.
+A shared sampling stride is absorbed into the phase and the instrument offset. -/
 structure Resonance where
   prime : ℕ
   isPrime : prime.Prime
@@ -187,11 +180,10 @@ private theorem feasible (a : ℝ) (s : Resonance) : Admissible (gain s) (projec
     _ ≤ radiusSq s*1 := mul_le_mul_of_nonneg_left hcos (radiusSq_pos s).le
     _ = _ := mul_one _
 
-private theorem first_three (a : ℝ) (s : Resonance) :
-    ∀ n : ℕ, 1 ≤ n → n ≤ 3 →
-      primeRead a s n = m (gain s) (projection a s) (radiusSq s) n := by
-  intro n low hi
-  interval_cases n <;> simp [primeRead,projection,m,u,Real.cos_two_mul,Real.cos_three_mul,← radius_square] <;> ring
+private theorem primeRead_eq_m (a : ℝ) (s : Resonance) (n : ℕ) :
+    primeRead a s n = m (gain s) (projection a s) (radiusSq s) n := by
+  simpa only [primeRead, projection, radius_square] using
+    (m_eq_harmonic (gain s) (radius s) (s.phase - a) n).symm
 
 /-- The integer prime and exponent and the observed cosine of the relative phase. -/
 def identified (offset : ℝ) (s : Resonance) : ℕ × ℕ × ℝ :=
@@ -209,7 +201,7 @@ private theorem identifying
   · intro obs
     have alg (n : ℕ) (lo : 1 ≤ n) (hi : n ≤ 3) :
         m (gain s) (projection a s) (radiusSq s) n = m (gain t) (projection a t) (radiusSq t) n :=
-      (first_three a s n lo hi).symm.trans ((obs n lo hi).trans (first_three a t n lo hi))
+      (primeRead_eq_m a s n).symm.trans ((obs n lo hi).trans (primeRead_eq_m a t n))
     have first := alg 1 (by norm_num) (by norm_num)
     have second := alg 2 (by norm_num) (by norm_num)
     have third := alg 3 (by norm_num) (by norm_num)
@@ -234,10 +226,10 @@ private theorem identifying
     change gain s * (radius s * Real.cos (s.phase-a)) = gain t * (radius t * Real.cos (t.phase-a)) at first
     rw [gg,rr] at first
     exact Prod.ext hp (Prod.ext hA (mul_left_cancel₀ rp (mul_left_cancel₀ gp first)))
-  · intro names n lo hi
+  · intro names n _ _
     obtain ⟨hp,hA,hc⟩ : s.prime = t.prime ∧ s.exponent = t.exponent ∧
       Real.cos (s.phase-a) = Real.cos (t.phase-a) := by simpa [identified] using names
-    rw [first_three a s n lo hi,first_three a t n lo hi]
+    rw [primeRead_eq_m a s n,primeRead_eq_m a t n]
     simp [gain,projection,radius,radiusSq,hp,hA,hc]
 
 private def atTwo (a : ℝ) : Resonance := ⟨2,by decide,2,by decide,a⟩

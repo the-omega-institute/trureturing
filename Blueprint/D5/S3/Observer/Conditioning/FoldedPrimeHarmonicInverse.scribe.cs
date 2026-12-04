@@ -11,6 +11,20 @@ internal sealed class FoldedPrimeHarmonicInverseDocument : IScribeDocumentDefini
         H("Recovering a damped harmonic signal from a triangular shutter"),
         Blocks(
             Paragraph(Text("A triangular shutter reports twice the circle distance to a chosen origin. A cosine probe of integral order n applied to this report gives exactly the ordinary order-n circle cosine relative to that origin. The fold preserves an even angular reading at every installation angle. The origin on the unit circle is measured in turns, and the angular offset in the harmonic signal is measured in radians.")),
+            Describe.Lean(DescribeId.Create("folded-second-readout"),
+                DeclarationHandle.Create("D5/S3/Observer/Conditioning/FoldedPrimeHarmonicInverse.m_two"),
+                H("The second recurrence reading"),
+                StatementSource.FromAuthor(Disp(Seq(F.Id("m"), Open, F.Id("B"), Comma, F.Id("x"), Comma, F.Id("R"), Comma, D(2), Close, Sp, Eq, Sp, F.Id("B"), Open, D(2), F.Id("x"), Caret, Grp(D(2)), Minus, F.Id("R"), Close))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("Starting the recurrence with 1 and x gives second coefficient 2x²−R. Multiplication by the same gain B gives the signed second-order observation."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("folded-all-order-harmonic"),
+                DeclarationHandle.Create("D5/S3/Observer/Conditioning/FoldedPrimeHarmonicInverse.m_eq_harmonic"),
+                H("The recurrence at all harmonic orders"),
+                StatementSource.FromAuthor(Disp(Seq(F.Id("m"), Open, F.Id("B"), Comma, F.Id("r"), Thin, Operatorname, Grp(F.Id("cos")), Theta, Comma, F.Id("r"), Caret, Grp(D(2)), Comma, F.Id("n"), Close, Sp, Eq, Sp, F.Id("B"), F.Id("r"), Caret, Grp(F.Id("n")), Thin, Operatorname, Grp(F.Id("cos")), Open, F.Id("n"), Theta, Close))),
+                AssessedProvenance.FromRepo(), Blocks(
+                    Paragraph(Text("With signed projection x = r cos θ and squared radius R = r², the cosine addition formula identifies the recurrence at every natural order n. Substituting the source phase relative to the instrument offset supplies the recurrence used by the prime-resonance inverse."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("folded-prime-harmonic-inverse"),
                 DeclarationHandle.Create("D5/S3/Observer/Conditioning/FoldedPrimeHarmonicInverse.folded_prime_harmonic_inverse"),
                 H("Four harmonic orders determine the effective coordinates"),
