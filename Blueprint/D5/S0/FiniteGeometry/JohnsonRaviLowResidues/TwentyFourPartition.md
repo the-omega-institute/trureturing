@@ -32,7 +32,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFourPartition
 
 For caps from 14 through 23, a pair is in the finite list of wrapped cases exactly when both lists are nonincreasing with entries from 1 through 40, the first mass is 57 plus the second, the joint charge is at most four times the cap, and the two largest-minus-third-largest spreads sum to at most 23. For each spread, a missing first or third occupancy is read as zero.
 
-Each generator step chooses a positive head within the occupancy cap, uses it as the cap for the tail, and deducts its mass and charge. The outer enumeration sets the two masses and the joint charge budget and filters by the spread bound.
+The bounded partition generator takes the part cost as a parameter. Each step chooses a positive head within the occupancy cap, uses it as the cap for the tail, and deducts its mass and charge. The outer enumeration sets the two masses and the joint charge budget and filters by the spread bound.
 
 **Theorem 1.3 (The wrapped partition inequality).**
 
@@ -46,7 +46,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFourPartition
 
 *Commentary.*
 
-For a wrapped pair of lists and admissible numbers of horizontal and transverse shifts, take the horizontal cap plus the smaller of k times the transverse per-shift cap and the cross-fiber pair cap. Also cap the sum by the total number of pairs. The result is at most (M−24)(h+k)+576, where M is the combined occupancy and h and k are the shift counts. The finite check uses the breakpoints of the transverse bound.
+For a wrapped pair of lists and admissible numbers of horizontal and transverse shifts, take the horizontal cap plus the smaller of k times the transverse per-shift cap and the cross-fiber pair cap. Also cap the sum by the total number of pairs. The result is at most (M−24)(h+k)+576, where M is the combined occupancy and h and k are the shift counts. The finite check uses the shared affine breakpoint bound with offset 576.
 
 ## References
 

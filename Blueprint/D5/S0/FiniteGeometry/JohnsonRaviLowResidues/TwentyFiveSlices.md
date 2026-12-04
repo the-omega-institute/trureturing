@@ -58,7 +58,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFiveSlices.ex
 
 *Commentary.*
 
-The specified directional pattern cannot occur for three coordinate downsets of sizes (42, 18, 18) and total horizontal losses (39, 27, 27). In an eighteen-point section the zero-loss axis has three identical six-point slices. A slice would have loss three in all three remaining directions. Its ordered sizes along one axis must be (0, 3, 3) or (1, 1, 4). In the first case the other losses are even. In the second the two other losses have sum at least eight.
+An eighteen-point coordinate downset cannot have losses zero, nine, nine and nine along its four axes. The zero-loss axis has three identical six-point slices. A slice would have loss three in all three remaining directions. Its ordered sizes along one axis must be (0, 3, 3) or (1, 1, 4). In the first case the other losses are even. In the second the slices of sizes one, one and four contribute exactly two, two and four to the remaining loss, which would have to be six.
 
 ## References
 

@@ -16,7 +16,7 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFiveWrappedCe
 
 *Commentary.*
 
-Given four independent shifts of loss at most c, the sum of the cap-dependent fiber charges for both differences between B and its majority rounding is at most the total of the four losses. At c = 24 the charge comes from sorted rank-three occupancies and their spread. At other caps the charge is the earlier cap-dependent profile.
+Given four independent shifts of loss at most c, the sum of the cap-dependent fiber charges for both differences between B and its majority rounding is at most the total of the four losses. At c = 24, both sign fibers have at most 40 points and the wrapped charge agrees pointwise with the earlier rank-four profile on those occupancies. At other caps the charge is the earlier cap-dependent profile.
 
 **Theorem 1.2 (The partition overlap inequality).**
 
@@ -30,9 +30,9 @@ Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFiveWrappedCe
 
 *Commentary.*
 
-Let a and b be descending lists of positive occupancies at most 40. Let c lie between 14 and 24. Assume the mass of a exceeds that of b by 56, their joint partition charge is at most 4c, and the sum of their top-three spreads is at most 24. If h ≥ 4, k ≥ 1 and h + k ≥ 27, take the sum of the horizontal cap and the smaller of the k-shift transverse bound and the cross-fiber ordered-pair count. Its minimum with the total ordered-pair count is at most (sum(a) + sum(b) − 25)(h + k) + 625.
+Let a and b be descending lists of positive occupancies at most 40. Let c lie between 14 and 24. Assume the mass of a exceeds that of b by 56, their joint partition charge is at most 4c, and the sum of their top-three spreads is at most 24. If h ≥ 4, k ≥ 1 and h + k ≥ 27, the horizontal cap plus the smaller of the k-shift transverse bound and the cross-fiber ordered-pair count is at most (sum(a) + sum(b) − 25)(h + k) + 625.
 
-The horizontal cap is the minimum of the per-fiber baseline and the rank bounds over all pairs of list prefixes. The transverse cap per shift subtracts the larger of c and the joint top-three spread from the total mass. The finite check enumerates the allowed partition pairs and verifies the piecewise affine inequalities in the shift counts.
+The horizontal cap is the minimum of the per-fiber baseline and the rank bounds over all pairs of list prefixes. The transverse cap per shift subtracts the larger of c and the joint top-three spread from the total mass. The finite check uses the bounded partition generator with the wrapped charge and the shared affine breakpoint lemma with offset 625. When h + k is at least 81, the total ordered-pair bound supplies the estimate.
 
 ## References
 
