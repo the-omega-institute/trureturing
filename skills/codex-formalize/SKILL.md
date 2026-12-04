@@ -48,10 +48,10 @@ Observation-only requests, including source/atom inspection and issue work, foll
 
 For formalization and digestion writes, first reuse a suitable linked worktree; create one only when isolation is needed. Check Git registration, repository identity, branch/commit and pin compatibility, and existing material. A dispatcher-assigned lane can satisfy this check; reuse is not limited to dispatcher assignments or the current session.
 
-Prepare PATH for the mutation commands:
+Keep the selected tools first on PATH and append the standard system directories. On macOS the report supervisor needs `lsof` from those directories.
 
 ```sh
-eval "$(sed -n '/^export PATH=/p' tools/scripts/local-harness-gate.sh)"
+system_path=$(/usr/bin/getconf PATH) && export PATH="${PATH:+$PATH:}$system_path"
 ```
 
 Only when isolation requires creating a tree, run:
@@ -67,7 +67,7 @@ In the reused or created tree, run:
 pwd -P && git rev-parse --show-toplevel && make -C tools dotnet
 ```
 
-Re-read the current `export PATH` from `tools/scripts/local-harness-gate.sh` for every mutation task rather than trusting a list quoted elsewhere; its `/usr/sbin` entry must survive because the report supervisor requires `lsof`, which lives there. Confirm the reused tree with the same `pwd -P` / `git rev-parse --show-toplevel` check. When creating, the `make worktree` output is JSON whose `path` field names the created path; substitute that value for `<created-path-from-output>` and work only there.
+Confirm the reused tree with the same `pwd -P` / `git rev-parse --show-toplevel` check. When creating, the `make worktree` output is JSON whose `path` field names the created path; substitute that value for `<created-path-from-output>` and work only there.
 
 Build the harness with `make -C tools dotnet`.
 
