@@ -1,5 +1,5 @@
 /- GID: D5/S3/Analytic/MomentMinors/ThreeBandProbePositivity
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Analytic/MomentMinors/ThreeBandProbePositivity
    mirror-E: none(waiver:three-band-probe-positivity)
    anchors: []
