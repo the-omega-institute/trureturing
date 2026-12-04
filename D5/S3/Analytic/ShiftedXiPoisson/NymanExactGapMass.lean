@@ -135,10 +135,12 @@ private theorem singleton_cauchy_moment (a : ℝ) :
   field_simp [Real.pi_ne_zero]
 
 /-- For distinct squared gaps, the half-line mass is a barycentric sum. -/
-theorem mass_eq_barycentric_sum (r : ℕ) (p : Fin (r + 1) → ℝ)
-    (hi : Function.Injective (fun i => (p i) ^ 2)) :
-    gapDefectMass p =
-      ∑ i, Lagrange.nodalWeight univ (fun j => (p j) ^ 2) i * ((p i) ^ 2) ^ r * |p i| := by
+theorem mass_eq_barycentric_sum (r : ℕ) :
+    let M := gapDefectMass (L := r + 1)
+    ∀ (p : Fin (r + 1) → ℝ), Function.Injective (fun i => (p i) ^ 2) →
+      M p = ∑ i, Lagrange.nodalWeight univ (fun j => (p j) ^ 2) i * ((p i) ^ 2) ^ r * |p i| := by
+  dsimp only
+  intro p hi
   have h := mass_integral_formula (Nat.zero_lt_succ r) p hi
     (fun a => (singleton_cauchy_moment a).1) (fun a => (singleton_cauchy_moment a).2)
   simpa [gapDefectMass, gapDefect, nodeFactor] using h
@@ -208,9 +210,12 @@ private theorem unitEqualMoment (L : ℕ) :
 
 
 /-- At equal gaps, reciprocal substitution reduces the mass to ordinary moments. -/
-theorem mass_eq_equal_gap_sum (r : ℕ) (a : ℝ) :
-    gapDefectMass (fun _ : Fin (r + 1) => a) =
+theorem mass_eq_equal_gap_sum (r : ℕ) :
+    let M := gapDefectMass (L := r + 1)
+    ∀ a : ℝ, M (fun _ : Fin (r + 1) => a) =
       |a| * ∑ i ∈ Finset.range (r + 1), (Nat.centralBinom i : ℝ) / 4 ^ i := by
+  dsimp only
+  intro a
   have hs := (gap_defect_mass_properties r (fun _ => (1 : ℝ))).2.2.2 a
   simp only [mul_one] at hs
   rw [hs]
@@ -220,10 +225,14 @@ theorem mass_eq_equal_gap_sum (r : ℕ) (a : ℝ) :
     using unitEqualMoment (r + 1)
 
 /-- An unequal pair can be reduced while allowing every other gap to repeat. -/
-theorem mass_eq_reduce_pair {r : ℕ} (p : Fin r → ℝ) {a b : ℝ} (h : a ^ 2 ≠ b ^ 2) :
-    gapDefectMass (Fin.cons a (Fin.cons b p)) =
-      (a ^ 2 * gapDefectMass (Fin.cons a p) - b ^ 2 * gapDefectMass (Fin.cons b p)) /
-        (a ^ 2 - b ^ 2) := by
+theorem mass_eq_reduce_pair (r : ℕ) :
+    let M := gapDefectMass (L := r + 2)
+    ∀ (p : Fin r → ℝ) (a b : ℝ), a ^ 2 ≠ b ^ 2 →
+      M (Fin.cons a (Fin.cons b p)) =
+        (a ^ 2 * gapDefectMass (Fin.cons a p) - b ^ 2 * gapDefectMass (Fin.cons b p)) /
+          (a ^ 2 - b ^ 2) := by
+  dsimp only
+  intro p a b h
   let pA : Fin (r + 1) → ℝ := Fin.cons a p
   let pB : Fin (r + 1) → ℝ := Fin.cons b p
   let pAB : Fin (r + 2) → ℝ := Fin.cons a pB
