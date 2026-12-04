@@ -1,0 +1,22 @@
+{
+  "files": [
+    "Meta/ReportProducers/report-shell-inputs.json"
+  ],
+  "first": "tools/scripts/worktree/lean-cache-input.sh",
+  "after": "tools/scripts/workflow/install-lean-toolchain.sh",
+  "paths": [
+    "tools/scripts/worktree/lean-cache-input.sh",
+    "tools/scripts/worktree/lean_cache.py",
+    "tools/scripts/worktree/cache_material.py",
+    "tools/scripts/worktree/lean-cache-ensure.sh",
+    "tools/scripts/worktree/lean-cache-run.sh",
+    "tools/scripts/worktree/lean-git/git",
+    "tools/scripts/worktree/lean-cache-publish.sh"
+  ],
+  "label": "Lean cache scripts",
+  "phase": "staged-install",
+  "archive": "9dbca25433de575534785e08248202bc5a4cfc7156d73999ab01dc393b26ba96",
+  "base": "2840d73ac70a0207dd6eb948be661dae93cc01cf",
+  "predecessor": "436648bd5ae81127e7512cf8aa71908cfd023d07",
+  "head": "c8e054ae57ebb38dc3c115b0fcb30fa305e257b7"
+}
