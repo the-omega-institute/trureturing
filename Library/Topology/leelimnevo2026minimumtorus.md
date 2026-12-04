@@ -1118,3 +1118,89 @@ case of Conjecture 4.1 remain open.
 [Global vertex rigidity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416352611)
 [Icosahedral obstruction and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416462953)
 [Independent connectivity argument for one spherical link](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7416369761)
+
+## Exclusion of attachment-kernel dimensions fourteen through twenty
+
+A globally support-minimal fourteen-label signed detecting support with
+triangle incidence two has rational second-homology attachment kernel of
+dimension at least twenty-one. Any two genus-one vertices with no split
+incident edge must be adjacent. For adjacent such vertices, the joint
+five-label Betti bound depends on the component counts of two rooted
+torus traces. Sorting their component counts gives an upper bound valid
+for every relative labeling. Sulanke's triangulation census through
+thirteen vertices supplies the exact marginals. The resulting length
+bounds and the link degree sum exclude all remaining budgets through
+dimension twenty. Independent replay regenerated the retained
+triangulations and verified the counts.
+
+[Proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7417375898)
+
+## Exclusion of attachment-kernel dimensions twenty-one through twenty-seven
+
+A globally support-minimal fourteen-label signed detecting support with
+triangle incidence two has rational second-homology attachment kernel of
+dimension at least twenty-eight. The fourteen-vertex torus census and the
+projected rank condition leave two projections with one repeated neighbor.
+Their rooted component histograms exclude a pair of genus-one vertices
+with exactly one split spoke. Counting split incidences leaves a final
+budget, which is ruled out by averaging the Euler contributions and
+applying the single-trace bound. The result also excludes genus-one
+vertices without a split spoke. The independent reviews reproduced the
+histogram bounds and checked the fourteen-vertex census receipts and filter.
+
+[Proofs and independent audits](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7417513689)
+
+## Complete exclusion of supported triangle incidence two
+
+Two independently replayed exact arguments exclude incidence two in
+the globally support-minimal fourteen-label rational torus-ring
+setting. The earlier lower bound is $L=s+G-14\ge14$, where $s$ counts
+the extra normalized edges and $G$ sums the orientable link genera.
+
+A seven-vertex complex with rational first Betti number at least three
+and first Betti number at least two after each vertex deletion
+satisfies $f_2\le f_1-1$. This sharp inequality uses a finite enumeration
+of triangle boundary ranks. An independent replay reproduced the 381
+terminal graph and triangle pairs and verified the same bound without
+the maximal-six-set pruning. Applying it to the detecting support and
+summing over seven-sets gives $5L\le E-26$, with $E$ the number of
+supported edges. Equality at $L=13$ would force exactly twenty triangles
+on every seven-set, which is impossible by counting inside ten labels.
+Thus $L\le12$.
+
+The second argument bounds six-label triangle traces and uses the
+independent-set bound in 2-regular edge links. It gives
+$20L\le E+182\le273$ and hence $L\le13$. Both upper bounds contradict
+$L\ge14$. The Lean formalization of the seven-label inequality is
+registered in the request. The fourteen-label incidence-three branch
+of Conjecture 4.1 remains open.
+
+[Proofs, reproducible computations, and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418187129)
+
+## Chamber constraints at arbitrary branching rank
+
+In the fourteen-label support-minimal setting with maximum supported
+triangle incidence three, every supported tetrahedron has at most two
+branching faces. In the supported link of one of its edges, a branching
+face gives a degree-three vertex. The radius-two counts in the link
+give lower bounds on the number of outside triangle labels. The
+six-label restriction rank allows at most one connected outside trace
+on the four tetrahedron labels. With three branching faces, the trace
+budget would be tight and forces odd degree at their common vertex,
+contradicting the even degree sum of eighteen from the link counts.
+
+Every chamber dual graph therefore has minimum degree two. If $b$
+counts branching triangles and $t$ counts supported tetrahedra, then
+$3b\le2t$ and $f_2\ge5t/3$. Equality holds exactly when all the chamber
+duals are cycles.
+
+No chamber can be a whole common-edge fan. Its internal face adjacency
+is a cycle, so the incidence-two adjacencies must retain at least a
+spanning path. The signed coefficients then cancel across all its
+shared triangles, forcing all of its outer faces to branch. For each
+outside apex the completed rim edges form a matching. The cyclic
+distance restriction on rim apices reduces the total capacity below
+the two external completions required per outer face. This holds at
+every chamber magnitude and branching rank.
+
+[Branching bound and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418377577) · [Fan exclusion and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418530211)

@@ -58,24 +58,24 @@ abbrev arena : Arena where
 
 private theorem bridge : (type_of% @exactly_two) ↔ arena.Law actual := Iff.rfl
 
-private def δ : ℝ := 1/20
-private def τ₀ : ℝ := log 2 + δ
-private def τ₁ : ℝ := log 2 + 3*δ
-private def rates : Set ℝ := {1}
+def δ : ℝ := 1/20
+def τ₀ : ℝ := log 2 + δ
+def τ₁ : ℝ := log 2 + 3*δ
+def rates : Set ℝ := {1}
 private def parameters : signature.Params := ⟨rates,1,δ,τ₀⟩
-private def reading : ℝ × ℝ := (cosh δ * sinh (2*δ), cosh δ * sinh (3*δ))
+def reading : ℝ × ℝ := (cosh δ * sinh (2*δ), cosh δ * sinh (3*δ))
 
-private theorem δ_pos : 0 < δ := by norm_num [δ]
-private theorem τ₀_pos : 0 < τ₀ := add_pos (log_pos (by norm_num)) δ_pos
-private theorem τ_order : τ₀ ≤ τ₁ := by unfold τ₀ τ₁; linarith [δ_pos]
-private theorem window_lo : log 2 < (1 : ℝ)*τ₀ := by unfold τ₀; linarith [δ_pos]
-private theorem window_hi : (1 : ℝ)*(τ₁+δ) < log 3 := by
+theorem δ_pos : 0 < δ := by norm_num [δ]
+theorem τ₀_pos : 0 < τ₀ := add_pos (log_pos (by norm_num)) δ_pos
+theorem τ_order : τ₀ ≤ τ₁ := by unfold τ₀ τ₁; linarith [δ_pos]
+theorem window_lo : log 2 < (1 : ℝ)*τ₀ := by unfold τ₀; linarith [δ_pos]
+theorem window_hi : (1 : ℝ)*(τ₁+δ) < log 3 := by
   unfold τ₁ δ
   linarith only [Real.log_two_lt_d9,Real.log_three_gt_d9]
-private theorem rates_in : (1 : ℝ) ∈ rates := rfl
-private theorem rates_sub : rates ⊆ Icc (1 : ℝ) 1 := by simp [rates]
+theorem rates_in : (1 : ℝ) ∈ rates := rfl
+theorem rates_sub : rates ⊆ Icc (1 : ℝ) 1 := by simp [rates]
 
-private theorem reading_sweep : reading ∈ convexHull ℝ (sweptVertices rates δ τ₀ τ₁) := by
+theorem reading_sweep : reading ∈ convexHull ℝ (sweptVertices rates δ τ₀ τ₁) := by
   have h0 : response 1 δ τ₀ ∈ sweptVertices rates δ τ₀ τ₁ :=
     mem_insert_of_mem _ ⟨1,rates_in,τ₀,⟨le_rfl,τ_order⟩,rfl⟩
   have h1 : response 1 δ τ₁ ∈ sweptVertices rates δ τ₀ τ₁ :=
@@ -146,7 +146,7 @@ private theorem reading_not_segment (t : ℝ) : reading ∉ segment ℝ 0 (respo
   have hcosh : 1 < cosh δ := one_lt_cosh.mpr δ_pos.ne'
   nlinarith only [heq,hc_sq,hcosh,sq_nonneg (cosh δ - 1)]
 
-private theorem reading_unattainable : reading ∉ commonOffsetSet rates δ τ₀ τ₁ := by
+theorem reading_unattainable : reading ∉ commonOffsetSet rates δ τ₀ τ₁ := by
   rw [common_offset_eq δ_pos τ₀_pos τ_order window_lo window_hi rates_in rates_in rates_sub]
   intro h
   rcases h with ht | hu

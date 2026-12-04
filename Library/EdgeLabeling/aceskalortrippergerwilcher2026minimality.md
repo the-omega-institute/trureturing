@@ -7,6 +7,7 @@ doi: 10.48550/arXiv.2611.10196
 url: https://arxiv.org/abs/2611.10196v1
 claim: "Question 1.15 asks for the connected minimum arc count by order and when that minimum differs from MS(n). Theorem 1.14 and Table 2 give MS(24) = 36 for the class with no isolated vertices."
 strata_touched:
+  - D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest12
   - D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24
 license: citation-only
 triage: anchor
@@ -49,3 +50,15 @@ equality by degree three everywhere. At order 24, the certificate uses labels
 $i+1$ for indices $0\le i<24$ and a spanning tree of the underlying graph.
 Thus the connected minimum agrees with the published $MS(24)$. The discussion
 of other orders remains the scope of the original question. [Preregistration #39745](https://github.com/the-omega-institute/trureturing/issues/39745)
+
+The order-12 settlement reuses zero weight, the underlying adjacency
+characterization, and the degree-sum inequality with its cubic equality
+criterion from the order-24 development. The criterion reduces the exclusion
+of smaller connected examples to the cubic case at 18 arcs. A complete finite
+search gives 24 symmetric assignments of additive triples, each with a proper
+adjacency-closed set containing label 1. A connected 19-arc certificate
+attains the minimum. Theorem 1.14 and Table 2 give $MS(12)=18$ for DDMOGs
+with no isolated vertices, so the gap is one. If connectedness is dropped
+and isolated vertices are allowed, the edgeless digraph with labels $1$
+through $12$ has weight zero at every vertex and attains the minimum of zero
+arcs. [Preregistration #39805](https://github.com/the-omega-institute/trureturing/issues/39805)

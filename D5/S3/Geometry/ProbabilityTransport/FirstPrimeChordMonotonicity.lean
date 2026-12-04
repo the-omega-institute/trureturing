@@ -27,9 +27,9 @@ open Real Set
 
 noncomputable section
 
-private def X (s t : ℝ) : ℝ := sinh (s*t-log 2)
+@[expose] public def X (s t : ℝ) : ℝ := sinh (s*t-log 2)
 
-private def Y (s d t : ℝ) : ℝ := sinh (s*(t+d)-log 2)
+@[expose] public def Y (s d t : ℝ) : ℝ := sinh (s*(t+d)-log 2)
 
 private def xdot (s t : ℝ) : ℝ := s*cosh (s*t-log 2)
 
@@ -314,10 +314,10 @@ private theorem time_below_left {s d t₀ t₁ m : ℝ} (hs : 0 < s) (hd : 0 < d
 
 
 /-- The two normalized readouts at rate s and common clock time t. -/
-public def response (s d t : ℝ) : ℝ × ℝ := (X s t, Y s d t)
+@[expose] public def response (s d t : ℝ) : ℝ × ℝ := (X s t, Y s d t)
 
 /-- All paired responses over the closed window, including the dormant vertex. -/
-public def sweptVertices (rates : Set ℝ) (d t₀ t₁ : ℝ) : Set (ℝ × ℝ) :=
+@[expose] public def sweptVertices (rates : Set ℝ) (d t₀ t₁ : ℝ) : Set (ℝ × ℝ) :=
   insert 0 { p | ∃ s ∈ rates, ∃ t ∈ Icc t₀ t₁, p = response s d t }
 
 /-- The dormant and extreme-rate vertices at the left endpoint. -/

@@ -33,7 +33,7 @@ open D5.S3.Geometry.ProbabilityTransport.FirstPrimeSweptLowerBoundary
 
 noncomputable section
 
-private theorem vertical_mem {P : Set (ℝ × ℝ)} (hP : Convex ℝ P)
+public theorem vertical_mem {P : Set (ℝ × ℝ)} (hP : Convex ℝ P)
     {x low high y : ℝ} (hl : (x, low) ∈ P) (hu : (x, high) ∈ P)
     (hly : low ≤ y) (hyu : y ≤ high) : (x, y) ∈ P := by
   obtain rfl | hgap := (hly.trans hyu).eq_or_lt

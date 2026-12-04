@@ -15,6 +15,34 @@ internal sealed class DDMOGSparsest24Document : IScribeDocumentDefinition
         H("Minimum arc count of a connected DDMOG at order 24"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("ddmog-vertex-weight-zero"),
+                DeclarationHandle.Create(Prefix + "weight_eq_zero"),
+                H("A DDM labeling has weight zero at every vertex"),
+                StatementSource.FromAuthor(Disp(WeightZero())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("Let D be a digraph on a finite vertex type V and let f be a DDM labeling "
+                        + "by the integers 1 through the cardinality of V. For a vertex v, weight(D,f,v) "
+                        + "is the incoming label sum minus the outgoing label sum. The choice of v "
+                        + "supplies a vertex of V. Each arc contributes its endpoint label product "
+                        + "with opposite signs to the sum of labeled weights. That sum is zero. "
+                        + "Since the label sum is positive and the weight is common to all vertices, "
+                        + "the weight at v is zero."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("ddmog-underlying-adjacency"),
+                DeclarationHandle.Create(Prefix + "underlying_adj_iff"),
+                H("Underlying adjacency comes from an arc in either direction"),
+                StatementSource.FromAuthor(Disp(UnderlyingAdjacency())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("Let D be a digraph on a vertex type V and assume its arc relation "
+                        + "is asymmetric. The simple graph U(D) is Digraph.toSimpleGraphInclusive. "
+                        + "For any vertices u and v, an arc in either direction implies that "
+                        + "the vertices are distinct by asymmetry. This supplies the distinctness "
+                        + "condition for adjacency in U(D)."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("ddmog-arc-bound-and-cubic-equality"),
                 DeclarationHandle.Create(Prefix + "three_mul_card_le_two_mul_edgeCount"),
                 H("The degree-sum bound and its cubic equality case"),
@@ -90,6 +118,34 @@ internal sealed class DDMOGSparsest24Document : IScribeDocumentDefinition
                 openProblemResolutionClaim: new OpenProblemResolutionClaim(
                     ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-ddmog-order-24"),
                     ResolutionKind.Proved)))));
+
+    private static Formula WeightZero()
+    {
+        var v = F.Id("V");
+        var graph = F.Id("D");
+        var labeling = F.Id("f");
+        var conclusion = All("v", v, Equal(Call("weight", graph, labeling, F.Id("v")), D(0)));
+        var hypotheses = Implies(Call("IsDDMLabeling", graph, labeling), conclusion);
+        return All("V", F.Id("Type"),
+            Seq(OpenBracket, Call("Fintype", v), CloseBracket, Sp,
+                All("D", Call("Digraph", v),
+                    All("f", new Formula.TypeArrow(v, F.Id("Int")), hypotheses))));
+    }
+
+    private static Formula UnderlyingAdjacency()
+    {
+        var v = F.Id("V");
+        var graph = F.Id("D");
+        var left = F.Id("u");
+        var right = F.Id("v");
+        var arc = Call("Adj", graph, left, right);
+        var reverseArc = Call("Adj", graph, right, left);
+        var eitherArc = new Formula.Logic(arc, FormulaLogicOperator.Or, reverseArc);
+        var adjacency = Call("Adj", Call("U", graph), left, right);
+        return All("V", F.Id("Type"), All("D", Call("Digraph", v),
+            Implies(Call("Asymm", Call("Adj", graph)),
+                All("u", v, All("v", v, Equivalent(adjacency, eitherArc))))));
+    }
 
     private static Formula Bound()
     {
