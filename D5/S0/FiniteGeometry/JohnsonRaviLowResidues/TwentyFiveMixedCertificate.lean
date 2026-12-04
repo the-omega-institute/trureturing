@@ -376,7 +376,7 @@ private theorem low_occupancies : ((List.range 10).flatMap fun i => occupancies 
 def AdmitsDirection (sizes totals d : Triple) : Prop :=
   ∃ a b c : Triple, ValidRow sizes totals a b c d.1 d.2.1 d.2.2
 
-private theorem mem_sections_mass {t : Triple} {d n T : ℕ}
+private theorem mem_sections_mass {t : Triple} {d n T : Nat}
     (h : (t,d) ∈ sections n T) : sum t = n := by
   simp only [sections, List.mem_flatMap, List.mem_filterMap] at h
   obtain ⟨a, ha, i, hi, h⟩ := h
@@ -473,7 +473,7 @@ def p2row (a b c : Nat) : Nat :=
   (c-a) + (if a = 1 ∨ a = 2 then 1 else 0) +
     (if b = 1 ∨ b = 2 then 1 else 0) + (if c = 1 ∨ c = 2 then 1 else 0)
 
-theorem rank_two_small {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
+theorem rank_two_small {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) :
     (a+b+c = 1 → p2row a b c = 2) ∧
     (a+b+c = 4 → p2row a b c = 4) := by
   have h : ∀ x y z : Fin 5, x.val ≤ y.val → y.val ≤ z.val →

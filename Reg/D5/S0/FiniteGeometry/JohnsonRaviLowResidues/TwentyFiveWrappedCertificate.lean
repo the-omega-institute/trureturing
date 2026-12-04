@@ -138,8 +138,7 @@ def arena : Arena where
     (_hm : a.sum = 56 + b.sum) (_hp : Distance25.Wrapped.partitionCost c a + Distance25.Wrapped.partitionCost c b ≤ 4*c)
     (_hspread : topSpread a + topSpread b ≤ 24)
     (_hh : 4 ≤ h) (_hk : 1 ≤ k) (_hhk : 27 ≤ h + k),
-    min (R.readout () ⟨c,a,b⟩ h + min (k * outsidePerShift c a b) (crossPairs a b))
-      (totalPairs a b) ≤ (a.sum + b.sum - 25) * (h + k) + 625
+    R.readout () ⟨c,a,b⟩ h + min (k * outsidePerShift c a b) (crossPairs a b) ≤ (a.sum + b.sum - 25) * (h + k) + 625
 
 private theorem sample_positive : ∀ z ∈ ([20,18,18] : List ℕ), 0 < z ∧ z ≤ 40 := by
   simp
@@ -155,8 +154,8 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have bad := @h 24 4 23 [20,18,18] [] (by decide) (by decide)
     sample_positive (by simp) sample_sorted (by simp) (by decide) sample_budget
     (by decide +kernel) (by decide) (by decide) (by decide)
-  change min (3136 + min (23 * outsidePerShift 24 [20,18,18] [])
-    (crossPairs [20,18,18] [])) (totalPairs [20,18,18] []) ≤
+  change 3136 + min (23 * outsidePerShift 24 [20,18,18] [])
+    (crossPairs [20,18,18] []) ≤
     (([20,18,18] : List ℕ).sum + ([] : List ℕ).sum - 25) * (4 + 23) + 625 at bad
   exact (by decide +kernel : ¬ _) bad
 
@@ -197,7 +196,7 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
     coordinates := #[0, 3, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "fn", "arg"]
+        "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "fn", "fn", "arg"]

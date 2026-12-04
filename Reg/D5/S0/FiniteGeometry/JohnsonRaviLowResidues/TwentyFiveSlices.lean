@@ -296,70 +296,41 @@ private theorem box_down (bounds : Fin 4 → ℕ) : CoordinateDownset (box bound
   intro x y hx hle
   exact mem_filter.mpr ⟨mem_univ _, fun i => (hle i).trans ((mem_filter.mp hx).2 i)⟩
 
-private theorem union_down {X Y : Finset (Ambient 4)}
-    (hX : CoordinateDownset X) (hY : CoordinateDownset Y) : CoordinateDownset (X ∪ Y) := by
-  intro x y hx hle
-  rcases mem_union.mp hx with hx | hy
-  · exact mem_union_left _ (hX hx hle)
-  · exact mem_union_right _ (hY hy hle)
-
--- These sections realize the required masses and totals before the pattern test.
-private def large : Finset (Ambient 4) :=
-  box ![0, 2, 1, 2] ∪ box ![0, 2, 2, 1] ∪ box ![2, 2, 0, 2]
-
-private def small : Finset (Ambient 4) := box ![2, 2, 1, 0]
-
-private def sampleSections : Sections 4 := fun s => if s = 0 then large else small
-
-private theorem sample_down (s : Fin 3) : CoordinateDownset (sampleSections s) := by
-  by_cases hs : s = 0
-  · simpa only [sampleSections, ite_eq_left hs, large] using
-      (union_down (union_down (box_down ![0, 2, 1, 2]) (box_down ![0, 2, 2, 1]))
-        (box_down ![2, 2, 0, 2]))
-  · simpa only [sampleSections, ite_eq_right hs, small] using (box_down ![2, 2, 1, 0])
+private def sample : Finset (Ambient 4) := box ![2, 2, 1, 0]
 
 set_option maxRecDepth 8192 in
-set_option maxHeartbeats 5000000 in
-private theorem sample_sizes :
-    ((sampleSections 0).card, (sampleSections 1).card, (sampleSections 2).card) = (42, 18, 18) := by
-  decide +kernel
+private theorem sample_size : sample.card = 18 := by decide +kernel
 
 set_option maxRecDepth 8192 in
-set_option maxHeartbeats 5000000 in
-private theorem sample_totals : lossTotals sampleSections = (39, 27, 27) := by
-  decide +kernel
+private theorem sample_zero : axisLoss sample (0 : Fin 4) = 0 := by decide +kernel
 
 abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature Unit
-    (fun _ => MixedMass.Triple × MixedMass.Triple × MixedMass.Triple × MixedMass.Triple)
-    (fun _ => Bool)
+    (fun _ => Finset (Ambient 4)) (fun _ => Fin 4 → ℕ)
 
 def actual : Realization signature :=
-  realize signature (fun _ _ p => MixedMass.isExceptional p) (fun e => nomatch e)
+  realize signature (fun _ _ X => axisLoss X) (fun e => nomatch e)
 
 private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => true) (fun e => nomatch e)
+  realize signature (fun _ _ _ _ => 9) (fun e => nomatch e)
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ (U : Sections 4)
-      (_hdown : ∀ s, CoordinateDownset (U s))
-      (_hsizes : ((U 0).card, (U 1).card, (U 2).card) = (42, 18, 18))
-      (_htotals : lossTotals U = (39, 27, 27))
-      (_hpattern : R.readout () () (lossVector U 0, lossVector U 1, lossVector U 2,
-        lossVector U 3) = true), False
+  Law R := ∀ (X : Finset (Ambient 4)) (i : Fin 4)
+      (_hdown : CoordinateDownset X) (_hmass : X.card = 18) (_hzero : axisLoss X i = 0)
+      (_hother : ∀ j : Fin 4, j ≠ i → R.readout () () X j = 9), False
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  exact h sampleSections sample_down sample_sizes sample_totals rfl
+  exact h sample 0 (box_down ![2, 2, 1, 0]) sample_size sample_zero (fun _ _ => rfl)
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨(), ((21, 0, 0), (6, 9, 9), (6, 9, 9), (6, 9, 9)),
-    ((0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0)), ?_⟩
-  change MixedMass.isExceptional ((21, 0, 0), (6, 9, 9), (6, 9, 9), (6, 9, 9)) ≠
-    MixedMass.isExceptional ((0, 0, 0), (0, 0, 0), (0, 0, 0), (0, 0, 0))
-  decide +kernel
+  refine ⟨(), ∅, {0}, ?_⟩
+  intro h
+  have hx := congrFun h (0 : Fin 4)
+  change axisLoss (∅ : Finset (Ambient 4)) 0 = axisLoss ({0} : Finset (Ambient 4)) 0 at hx
+  exact (by decide +kernel : ¬ _) hx
 
 def family : Registration arena (type_of% @exceptional_downsets_impossible) where
   actual := actual
@@ -381,7 +352,7 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
   realization := .source arena ⟨family⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ p => MixedMass.isExceptional p) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ X => axisLoss X) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -391,9 +362,9 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
     definition := none
     coordinates := #[]
     readouts := #[
-      { path := #["body", "body", "body", "body", "domain", "fn", "arg", "fn"]
+      { path := #["body", "body", "body", "body", "body", "domain", "body", "body", "fn", "arg", "fn"]
         stateBinder := 0
-        functionOperand := true
+        functionOperand := false
         stateOperand := none
         booleanPredicate := false }] }
   continuation := .unknown

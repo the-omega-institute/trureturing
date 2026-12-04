@@ -123,6 +123,8 @@ private theorem wrappedCases_complete {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 24
       obtain ⟨has, hspread⟩ := List.mem_filter.mp has
       obtain ⟨ha, hsa, hma, hca⟩ := WrappedPartitions.partitions_sound has
       obtain ⟨hb, hsb, hmb, hcb⟩ := WrappedPartitions.partitions_sound hbs
+      change partitionCost c as ≤ _ at hca
+      change partitionCost c bs ≤ _ at hcb
       refine ⟨ha, hb, hsa, hsb, hmb ▸ hma, ?_, of_decide_eq_true hspread⟩
       omega
     next => simp at h
@@ -134,13 +136,13 @@ private theorem wrappedCases_complete {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 24
     unfold wrappedCasesAtMass
     apply List.mem_flatMap.mpr
     refine ⟨b, WrappedPartitions.partitions_complete b
-      (fun z hz => occupancy_le_cost hlo hhi (hb z hz).2) hb hsb (by omega) (by omega), ?_⟩
+      (fun z hz => occupancy_le_cost hlo hhi (hb z hz).2) hb hsb (by omega) (by change partitionCost c b ≤ _; omega), ?_⟩
     rw [ite_eq_left (by omega)]
     apply List.mem_map.mpr
     refine ⟨a, List.mem_filter.mpr ⟨?_, by simpa only [decide_eq_true_eq] using hspread⟩, rfl⟩
     rw [← hm]
     exact WrappedPartitions.partitions_complete a
-      (fun z hz => occupancy_le_cost hlo hhi (ha z hz).2) ha hsa (by omega) (by omega)
+      (fun z hz => occupancy_le_cost hlo hhi (ha z hz).2) ha hsa (by omega) (by change partitionCost c a ≤ _; omega)
 
 private def occupancySquares (xs : List ℕ) : ℕ :=
   (xs.map (fun z => z ^ 2)).sum

@@ -313,25 +313,25 @@ theorem partitions_sound {cost : ℕ → ℕ} {fuel mass budget top : ℕ} {xs :
   induction fuel generalizing mass budget top xs with
   | zero =>
     by_cases hm : mass = 0
-    · simp only [partitions, if_pos hm, List.mem_singleton] at h
+    · simp only [partitions, ite_eq_left hm, List.mem_singleton] at h
       subst xs
       simp [hm]
     · simp [partitions, hm] at h
   | succ fuel ih =>
     by_cases hm : mass = 0
-    · simp only [partitions, if_pos hm, List.mem_singleton] at h
+    · simp only [partitions, ite_eq_left hm, List.mem_singleton] at h
       subst xs
       simp [hm]
     by_cases hb : mass > budget
     · simp [partitions, hm, hb] at h
-    simp only [partitions, if_neg hm, if_neg hb, List.mem_flatMap] at h
+    simp only [partitions, ite_eq_right hm, ite_eq_right hb, List.mem_flatMap] at h
     obtain ⟨k, hk, h⟩ := h
     have hk' := List.mem_range.mp hk
     let z := k + 1
     change xs ∈ (if cost z + (mass - z) ≤ budget then
       (partitions cost fuel (mass - z) (budget - cost z) z).map (z :: ·) else []) at h
     by_cases hcost : cost z + (mass - z) ≤ budget
-    · rw [if_pos hcost] at h
+    · rw [ite_eq_left hcost] at h
       obtain ⟨zs, hzs, rfl⟩ := List.mem_map.mp h
       obtain ⟨hpos, hsorted, hmass, hbudget⟩ := ih hzs
       have htop : z ≤ top := by dsimp [z]; omega
@@ -405,6 +405,8 @@ theorem wrappedCases_complete {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 23) (a b :
       obtain ⟨has, hspread⟩ := List.mem_filter.mp has
       obtain ⟨ha, hsa, hma, hca⟩ := WrappedPartitions.partitions_sound has
       obtain ⟨hb, hsb, hmb, hcb⟩ := WrappedPartitions.partitions_sound hbs
+      change partitionCost c as ≤ _ at hca
+      change partitionCost c bs ≤ _ at hcb
       refine ⟨ha, hb, hsa, hsb, hmb ▸ hma, ?_, of_decide_eq_true hspread⟩
       omega
     next => simp at h
@@ -415,13 +417,13 @@ theorem wrappedCases_complete {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 23) (a b :
     refine ⟨b.sum, List.mem_range.mpr (by omega), ?_⟩
     apply List.mem_flatMap.mpr
     refine ⟨b, WrappedPartitions.partitions_complete b
-      (fun z hz => occupancy_le_cost hlo hhi (hb z hz).2) hb hsb (by omega) (by omega), ?_⟩
+      (fun z hz => occupancy_le_cost hlo hhi (hb z hz).2) hb hsb (by omega) (by change partitionCost c b ≤ _; omega), ?_⟩
     rw [ite_eq_left (by omega)]
     apply List.mem_map.mpr
     refine ⟨a, List.mem_filter.mpr ⟨?_, by simpa only [decide_eq_true_eq] using hspread⟩, rfl⟩
     rw [← hm]
     exact WrappedPartitions.partitions_complete a
-      (fun z hz => occupancy_le_cost hlo hhi (ha z hz).2) ha hsa (by omega) (by omega)
+      (fun z hz => occupancy_le_cost hlo hhi (ha z hz).2) ha hsa (by omega) (by change partitionCost c a ≤ _; omega)
 
 private def occupancySquares (xs : List ℕ) : ℕ :=
   (xs.map (fun z => z ^ 2)).sum

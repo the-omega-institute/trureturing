@@ -102,9 +102,8 @@ private def rejected : Realization signature :=
 def arena : Arena where
   signature := signature
   Law R := ∀ {m u v : ℕ} {a b c d : Triple}
-      (_hm : m ≤ 40) (_huv : u ≤ v) (_hv : v ≤ 40) (_hspread : 81-m-u ≤ 24)
+      (_hm : m ≤ 40) (_huv : u ≤ v) (_hv : v ≤ 40)
       (_hlo : le (lower (81-m,u,v)) (FourSum a b c d) = true)
-      (_hbudget : sum (FourSum a b c d) ≤ 96)
       (_ha : AdmitsDirection (81-m,u,v) (FourSum a b c d) a)
       (_hb : AdmitsDirection (81-m,u,v) (FourSum a b c d) b)
       (_hc : AdmitsDirection (81-m,u,v) (FourSum a b c d) c)
@@ -125,7 +124,7 @@ private theorem admits_lo : AdmitsDirection (42,18,18) (39,27,27) (6,9,9) := by
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have bad := @h 39 18 18 (21,0,0) (6,9,9) (6,9,9) (6,9,9)
-    (by decide) (by decide) (by decide) (by decide) (by decide +kernel) (by decide +kernel)
+    (by decide) (by decide) (by decide) (by decide +kernel)
     admits_hi admits_lo admits_lo admits_lo
   exact Bool.noConfusion bad.2.2
 
@@ -166,8 +165,8 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "arg", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
@@ -194,14 +193,14 @@ private def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ {a b c : ℕ} (_hab : a ≤ b) (_hbc : b ≤ c) (_hc : c ≤ 3),
-      (a+b+c = 1 → 2 ≤ R.readout () ⟨a,b⟩ c) ∧
-      (a+b+c = 4 → 4 ≤ p2row a b c)
+  Law R := ∀ {a b c : ℕ} (_hab : a ≤ b) (_hbc : b ≤ c),
+      (a+b+c = 1 → R.readout () ⟨a,b⟩ c = 2) ∧
+      (a+b+c = 4 → p2row a b c = 4)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have bad := (@h 0 0 1 (by decide) (by decide) (by decide)).1 (by decide)
-  exact (by decide : ¬ 2 ≤ 0) bad
+  have bad := (@h 0 0 1 (by decide) (by decide)).1 (by decide)
+  exact (by decide : ¬ (0 : ℕ) = 2) bad
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
@@ -239,7 +238,7 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "fn", "arg", "body", "fn", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
@@ -266,14 +265,13 @@ private def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ {a b c : ℕ}
-      (_hab : a ≤ b) (_hbc : b ≤ c) (_hsum : a+b+c = 6)
-      (_hloss : R.readout () a c = 3),
-      (a,b,c) = (0,3,3) ∨ (a,b,c) = (1,1,4)
+  Law R := ∀ {a b c : ℕ},
+      (a ≤ b ∧ b ≤ c ∧ a+b+c = 6 ∧ R.readout () a c = 3) ↔
+        (a,b,c) = (0,3,3) ∨ (a,b,c) = (1,1,4)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have bad := @h 2 2 2 (by decide) (by decide) (by decide) rfl
+  have bad := (@h 2 2 2).mp ⟨by decide, by decide, by decide, rfl⟩
   exact (by decide : ¬ (((2,2,2) : Triple) = (0,3,3) ∨ ((2,2,2) : Triple) = (1,1,4))) bad
 
 private theorem dependence : ObservationalDependence signature actual := by
@@ -312,7 +310,7 @@ def registration : LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0,
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "domain", "fn", "arg"]
+      path := #["body", "body", "body", "fn", "arg", "arg", "arg", "arg", "fn", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
