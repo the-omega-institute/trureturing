@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - omega-selection-test-files-dev
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'omega-selection-test-files-dev' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,81 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  omega-selection-test-files-dev:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'omega-selection-test-files-dev' &&
+      github.ref == 'refs/heads/integration-ci-omega-selection-test-files-dev-a186b5c179-paired-diagnostics-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      OMEGA_TEST_REPLAY: '{"base": "a93abae0fcbe93c6c79ec55e50807fcb731f8c23", "head": "a186b5c179bb3b3aa3ad99e7c3b7b381e3295754", "anchor": "6967b4471bfc016c491ef9699fa952c0bfe7ceaf", "states": {"original": "a93abae0fcbe93c6c79ec55e50807fcb731f8c23", "candidate": "a186b5c179bb3b3aa3ad99e7c3b7b381e3295754", "original_cold": "9138501d249f3d58414f8b055b57c1c87d1f19a6", "candidate_cold": "9e5d65cd658562fdd95980752da927b5909e3f80", "rollback": "f2a657390145573f56655e6e006d7c7c0e5a0524"}, "files": [".github/scripts/omega-consumer.py", ".github/scripts/omega_test_selection.py", ".github/scripts/test-omega-ci-workers.py", ".github/scripts/test-omega-consumer.py", ".github/workflows/ci-current.yml", "Meta/FILEMAP.toml"], "profile": "Meta/omega-plan-units/mise.toml"}'
+      OMEGA_TEST_STATES: '{"original": "a93abae0fcbe93c6c79ec55e50807fcb731f8c23", "candidate": "a186b5c179bb3b3aa3ad99e7c3b7b381e3295754", "original_cold": "9138501d249f3d58414f8b055b57c1c87d1f19a6", "candidate_cold": "9e5d65cd658562fdd95980752da927b5909e3f80", "rollback": "f2a657390145573f56655e6e006d7c7c0e5a0524"}'
+      TEST_HOST_BASE: 'a93abae0fcbe93c6c79ec55e50807fcb731f8c23'
+      TEST_HOST_CANDIDATE: 'a186b5c179bb3b3aa3ad99e7c3b7b381e3295754'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/omega-selection-test-files-dev
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/omega-selection-test-files-dev/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 'a186b5c179bb3b3aa3ad99e7c3b7b381e3295754'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Fetch the complete and aggregate-free host and rollback snapshots
+        run: |
+          for rev in $(jq -r '.[]' <<< "$OMEGA_TEST_STATES"); do
+            git fetch --no-tags --no-write-fetch-head origin "$rev"
+          done
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Exercise both ordinary Omega source-job tests on installed, cold and rollback states
+        run: |
+          /usr/bin/python3 -c "import yaml"
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: omega-selection-test-files-dev
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
