@@ -21,12 +21,11 @@ internal sealed class KimberlingMosesConjectures14To16Document : IScribeDocument
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(
-                    Paragraph(Text("Let S be the type of functions from the natural numbers to the natural numbers. "
+                    Paragraph(Text("For a natural number c and functions a and b from the natural numbers to the natural numbers, "
                         + "Solution(c, a, b) requires a and b to increase strictly, take only positive values, "
                         + "have disjoint ranges, and together cover every positive integer. "
-                        + "It imposes b(0) = 1 and the equation below for every natural index, including zero. "
-                        + "The offsets in the two equations of each conjecture are fixed.")),
-                    new DocumentBlock.DisplayFormula(Disp(Recurrence()))),
+                        + "It also requires b(0) = 1 and a(n) = b(2n) + b(4n) + c for every natural index n, including zero. "
+                        + "The offsets in the two equations of each conjecture are fixed."))),
                 DescribeRole.Definition),
             Paragraph(Text("In each block from 7q + 1 through 7q + 7, the first sequence takes position d(q), "
                 + "while its complement lists the other six entries in order. The unshifted pair uses d(q) = 2 "
@@ -59,7 +58,7 @@ internal sealed class KimberlingMosesConjectures14To16Document : IScribeDocument
     private static Formula Difference(byte offset, byte divisible, byte otherwise)
     {
         Formula n = F.Id("n"), a = F.Id("a"), b = F.Id("b"), ah = F.Id("ahat"), bh = F.Id("bhat");
-        Formula s = F.Id("S");
+        var sequenceType = Par(new Formula.TypeArrow(Naturals(), Naturals()));
         var baseSolution = Call("Solution", D(0), a, b);
         var shiftedSolution = Call("Solution", D(offset), ah, bh);
         var delta = Seq(Cast(Apply(ah, n)), Sp, Minus, Sp, Cast(Apply(a, n)));
@@ -67,17 +66,10 @@ internal sealed class KimberlingMosesConjectures14To16Document : IScribeDocument
         var values = Seq(Named("if"), Sp, Par(condition), Sp, Named("then"), Sp, D(divisible),
             Sp, Named("else"), Sp, D(otherwise));
         return new Formula.BindMany(FormulaQuantifier.ForAll,
-            [Bound("a", s), Bound("b", s), Bound("ahat", s), Bound("bhat", s), Bound("n", Naturals())],
+            [Bound("a", sequenceType), Bound("b", sequenceType), Bound("ahat", sequenceType),
+                Bound("bhat", sequenceType), Bound("n", Naturals())],
             new Formula.Logic(Par(new Formula.Logic(baseSolution, FormulaLogicOperator.And, shiftedSolution)),
                 FormulaLogicOperator.Implies, Equal(delta, values)));
-    }
-
-    private static Formula Recurrence()
-    {
-        var n = F.Id("n");
-        return new Formula.BindMany(FormulaQuantifier.ForAll, [Bound("n", Naturals())],
-            Equal(Call("a", n), Seq(Call("b", Seq(D(2), n)), Sp, Plus, Sp,
-                Call("b", Seq(D(4), n)), Sp, Plus, Sp, F.Id("c"))));
     }
 
     private static Formula Call(string name, params Formula[] args) =>

@@ -7,7 +7,6 @@
    digest: Seven-entry complementary blocks prove the three fixed-offset difference conjectures. -/
 
 import Mathlib.Order.Monotone.Basic
-import Lean.Elab.Tactic.Omega
 
 /-! Kimberling–Moses, JIS 24 (2021), Article 21.3.3, §4, Conjectures 14–16. -/
 

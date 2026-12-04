@@ -14,11 +14,7 @@ Lean statement: `D5/S1/Recurrence/KimberlingMosesConjectures14To16.Solution`
 
 *Commentary.*
 
-Let S be the type of functions from the natural numbers to the natural numbers. Solution(c, a, b) requires a and b to increase strictly, take only positive values, have disjoint ranges, and together cover every positive integer. It imposes b(0) = 1 and the equation below for every natural index, including zero. The offsets in the two equations of each conjecture are fixed.
-
-$$
-\forall n \in \mathbb{N},\; \operatorname{a}\left(n\right) = \operatorname{b}\left(2n\right) + \operatorname{b}\left(4n\right) + c
-$$
+For a natural number c and functions a and b from the natural numbers to the natural numbers, Solution(c, a, b) requires a and b to increase strictly, take only positive values, have disjoint ranges, and together cover every positive integer. It also requires b(0) = 1 and a(n) = b(2n) + b(4n) + c for every natural index n, including zero. The offsets in the two equations of each conjecture are fixed.
 
 In each block from 7q + 1 through 7q + 7, the first sequence takes position d(q), while its complement lists the other six entries in order. The unshifted pair uses d(q) = 2 when 3 divides q and d(q) = 3 otherwise, recovering Theorem 3. The positive offsets 2, 3 and 5 use positions 4, 5, and either 7 or 6, respectively. The last position is 7 exactly when 3 divides q.
 
@@ -26,7 +22,7 @@ Dividing 2n and 4n by six gives remainder pair (0, 0), (2, 4), or (4, 2). For (0
 
 **Theorem 1.2 (Conjecture 14).**
 
-$$\forall a \in S, b \in S, ahat \in S, bhat \in S, n \in \mathbb{N},\; (\operatorname{Solution}\left(0, a, b\right) \land \operatorname{Solution}\left(2, ahat, bhat\right)) \Rightarrow (ahat\left(n\right): \mathbb{Z}) - (a\left(n\right): \mathbb{Z}) = \operatorname{if} (\operatorname{mod}\left(n, 3\right) = 0) \operatorname{then} 2 \operatorname{else} 1$$
+$$\forall a \in (\mathbb{N} \to \mathbb{N}), b \in (\mathbb{N} \to \mathbb{N}), ahat \in (\mathbb{N} \to \mathbb{N}), bhat \in (\mathbb{N} \to \mathbb{N}), n \in \mathbb{N},\; (\operatorname{Solution}\left(0, a, b\right) \land \operatorname{Solution}\left(2, ahat, bhat\right)) \Rightarrow (ahat\left(n\right): \mathbb{Z}) - (a\left(n\right): \mathbb{Z}) = \operatorname{if} (\operatorname{mod}\left(n, 3\right) = 0) \operatorname{then} 2 \operatorname{else} 1$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture14` (`✓ std3`). ∎
 
@@ -40,7 +36,7 @@ For comparison offset 2, the signed difference is 2 at multiples of three and 1 
 
 **Theorem 1.3 (Conjecture 15).**
 
-$$\forall a \in S, b \in S, ahat \in S, bhat \in S, n \in \mathbb{N},\; (\operatorname{Solution}\left(0, a, b\right) \land \operatorname{Solution}\left(3, ahat, bhat\right)) \Rightarrow (ahat\left(n\right): \mathbb{Z}) - (a\left(n\right): \mathbb{Z}) = \operatorname{if} (\operatorname{mod}\left(n, 3\right) = 0) \operatorname{then} 3 \operatorname{else} 2$$
+$$\forall a \in (\mathbb{N} \to \mathbb{N}), b \in (\mathbb{N} \to \mathbb{N}), ahat \in (\mathbb{N} \to \mathbb{N}), bhat \in (\mathbb{N} \to \mathbb{N}), n \in \mathbb{N},\; (\operatorname{Solution}\left(0, a, b\right) \land \operatorname{Solution}\left(3, ahat, bhat\right)) \Rightarrow (ahat\left(n\right): \mathbb{Z}) - (a\left(n\right): \mathbb{Z}) = \operatorname{if} (\operatorname{mod}\left(n, 3\right) = 0) \operatorname{then} 3 \operatorname{else} 2$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture15` (`✓ std3`). ∎
 
@@ -54,7 +50,7 @@ For comparison offset 3, the signed difference is 3 at multiples of three and 2 
 
 **Theorem 1.4 (Conjecture 16).**
 
-$$\forall a \in S, b \in S, ahat \in S, bhat \in S, n \in \mathbb{N},\; (\operatorname{Solution}\left(0, a, b\right) \land \operatorname{Solution}\left(5, ahat, bhat\right)) \Rightarrow (ahat\left(n\right): \mathbb{Z}) - (a\left(n\right): \mathbb{Z}) = \operatorname{if} (\operatorname{mod}\left(n, 3\right) = 0) \operatorname{then} 5 \operatorname{else} 3$$
+$$\forall a \in (\mathbb{N} \to \mathbb{N}), b \in (\mathbb{N} \to \mathbb{N}), ahat \in (\mathbb{N} \to \mathbb{N}), bhat \in (\mathbb{N} \to \mathbb{N}), n \in \mathbb{N},\; (\operatorname{Solution}\left(0, a, b\right) \land \operatorname{Solution}\left(5, ahat, bhat\right)) \Rightarrow (ahat\left(n\right): \mathbb{Z}) - (a\left(n\right): \mathbb{Z}) = \operatorname{if} (\operatorname{mod}\left(n, 3\right) = 0) \operatorname{then} 5 \operatorname{else} 3$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture16` (`✓ std3`). ∎
 
