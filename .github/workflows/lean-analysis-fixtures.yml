@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - scribe-manual-four
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'scribe-manual-four' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -230,4 +231,67 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+  scribe-manual-four:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'scribe-manual-four' && github.ref == 'refs/heads/integration-ci-scribe-four-arguments-3a0acb3e-tests'
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      MSBUILDDISABLENODEREUSE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/scribe-manual-four
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '1ca922e41cd867d3a103146ff6b8d2be334e3c09'
+          path: host
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: host/global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: host/Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+          cache: false
+          env: false
+      - name: Install the historical reference and build the separately published Scribe DLL
+        working-directory: host
+        run: |
+          git config user.name 'release-replay'
+          git config user.email 'release-replay@users.noreply.github.com'
+          version=$(jq -r .version Meta/tools-release.json)
+          digest=$(jq -r .sha256 Meta/tools-release.json)
+          gh release download "$version" -R the-omega-institute/trureturing-tools -p trureturing-tools.tar.gz -D "$RUNNER_TEMP"
+          echo "$digest  $RUNNER_TEMP/trureturing-tools.tar.gz" | sha256sum --check
+          python3 .github/scripts/install-tools.py --archive "$RUNNER_TEMP/trureturing-tools.tar.gz"
+          source_package=$(mise -q -C Meta/local-gate where http:trureturing-scribe-lean-inputs)
+          project="$source_package/tools/StrataLint.Scribe/StrataLint.Scribe.csproj"
+          dotnet restore "$project" --locked-mode
+          dotnet build --no-restore -c Release "$project"
+          echo "SCRIBE_TEST_DLL=$source_package/tools/StrataLint.Scribe/bin/Release/net10.0/StrataLint.Scribe.dll" >> "$GITHUB_ENV"
+      - name: Compare the documented command with the historical entry and component rollback
+        run: |
+          fixture=controller/.github/fixtures/scribe-manual-four
+          python3 -u "$fixture/verify.py" "$fixture" host results "$SCRIBE_TEST_DLL"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: scribe-manual-four
+          path: |
+            results/*.stdout
+            results/*.stderr
+            results/verified.json
+            results/filemap-scope.json
           if-no-files-found: error

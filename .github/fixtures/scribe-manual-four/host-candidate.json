@@ -1,0 +1,13 @@
+{
+  "base": "3a0acb3e36e8df90a3622a0d2e0cb34f304bfdb2",
+  "head": "1ca922e41cd867d3a103146ff6b8d2be334e3c09",
+  "files": [
+    ".github/scripts/scribe-content-checks.sh",
+    "Meta/scribe-content-checks/mise.toml",
+    "Meta/FILEMAP.toml",
+    "lean-report-inputs.json",
+    "docs/develop/spec/golden-ledger-repo-spec.md"
+  ],
+  "stage": "formal",
+  "release": "scribe-content-checks-v0.1.0-alpha.1.pr.47"
+}
