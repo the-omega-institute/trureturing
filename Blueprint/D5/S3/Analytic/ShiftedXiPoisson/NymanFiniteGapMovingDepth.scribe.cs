@@ -17,10 +17,12 @@ internal sealed class NymanFiniteGapMovingDepthDocument : IScribeDocumentDefinit
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Let a > 0 and s ≥ 0. The kernel Gₐ(s) is the product of (1+s)⁻² and "
-                        + "(a+s)⁻ᵐ. The finite expansion through order L−1 uses coefficients Cⱼ "
-                        + "and remainder (−s)ᴸRᴸ(a,s), where Cⱼ = Rʲ(a,0). The remainder recurrence "
-                        + "adds one inverse linear factor at a time. It yields Cᴸ−Rᴸ(a,s) = sRᴸ⁺¹(a,s)."))),
+                        "For a > 0, s ≥ 0, and a natural number m, the kernel Gₐ(s) is the product "
+                        + "of (1+s)⁻² and (a+s)⁻ᵐ. For each natural order L, "
+                        + "Gₐ(s) equals the sum of (−s)ʲ Cⱼ(a) over 0 ≤ j < L plus "
+                        + "(−s)ᴸ Rᴸ(a,s), where Cⱼ(a) = Rʲ(a,0). "
+                        + "The remainder recurrence adds one inverse linear factor at a time. "
+                        + "It yields Cᴸ(a) − Rᴸ(a,s) = s Rᴸ⁺¹(a,s)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("finite-gap-quadratic-bound"),
@@ -31,9 +33,11 @@ internal sealed class NymanFiniteGapMovingDepthDocument : IScribeDocumentDefinit
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For L = n+1 real gaps, write Jᴸ(a) for 4/π times the integral of Rᴸ(a,u²), "
-                        + "and Iᴸ(a,p) for the same integral weighted by the rational product Qₚ. "
-                        + "The difference 2CᴸM(p) − [Jᴸ(a) − Iᴸ(a,p)] lies between zero and "
+                        "For L = n+1 real gaps and u > 0, set Qₚ(u) = ∏ᵢ u²/(u²+pᵢ²). "
+                        + "The gap mass M(p) is 2/π times the integral of 1−Qₚ(u) over (0, ∞). "
+                        + "Write Jᴸ(a) for 4/π times the integral of Rᴸ(a,u²) over (0, ∞), "
+                        + "and Iᴸ(a,p) for the same integral weighted by Qₚ(u). For every a > 0, "
+                        + "the difference 2Cᴸ(a)M(p) − [Jᴸ(a) − Iᴸ(a,p)] lies between zero and "
                         + "Jᴸ⁺¹(a) times the sum of squared gaps. The identity for Cᴸ−Rᴸ and the "
                         + "pointwise bound u²(1−Qₚ) ≤ Σᵢpᵢ² give the estimate."))),
                 DescribeRole.Theorem),
