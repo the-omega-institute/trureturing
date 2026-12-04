@@ -23,7 +23,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanMultipleGapCompensation
 private def polynomial (n order : ℕ) (s : ℝ) : ℝ :=
   ∑ j ∈ Finset.range order, (-1 : ℝ)^j * ((n + j - 1).choose j : ℝ) * s^j
 
-private def positiveTail (n r : ℕ) (v : ℝ) : ℝ :=
+def positiveTail (n r : ℕ) (v : ℝ) : ℝ :=
   ∑ j ∈ Finset.range n, ((n + r - 1 - j).choose r : ℝ) * v^(j + 1)
 
 private theorem tail_recursion (n r : ℕ) {s v : ℝ} (hsv : s * v = 1 - v) :
@@ -82,7 +82,7 @@ private theorem signed_tail_identity (n r : ℕ) {s v : ℝ} (hsv : s * v = 1 - 
 
 open NymanZeroDepthResolventCorrection (profile profile_pow_integrable profile_moment)
 
-private def nodeFactor {L : ℕ} (p : Fin L → ℝ) (u : ℝ) : ℝ :=
+def nodeFactor {L : ℕ} (p : Fin L → ℝ) (u : ℝ) : ℝ :=
   ∏ i, u^2 / (u^2 + (p i)^2)
 
 private theorem nodeFactor_mem {L : ℕ} (p : Fin L → ℝ) (u : ℝ) :
@@ -148,7 +148,7 @@ def compensatedIntegrand (k r : ℕ) (p : Fin (r + 1) → ℝ) (u : ℝ) : ℝ :
   (∏ i, (u^2 + (p i)^2)⁻¹) *
     ((-1 : ℝ)^(r + 1) * (profile u ^ (k + 3) - polynomial (k + 3) (r + 1) (u^2)))
 
-private theorem compensated_integrand (k r : ℕ) (p : Fin (r + 1) → ℝ) (u : ℝ) :
+theorem compensated_integrand (k r : ℕ) (p : Fin (r + 1) → ℝ) (u : ℝ) :
     compensatedIntegrand k r p u = nodeFactor p u * positiveTail (k + 3) r (profile u) := by
   have hden : 1 + u^2 ≠ 0 := (show 0 < 1 + u^2 by positivity).ne'
   have hsv : u^2 * profile u = 1 - profile u := by
