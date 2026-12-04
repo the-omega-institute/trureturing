@@ -12,6 +12,10 @@ license: citation-only
 triage: anchor
 ---
 
+## Verified locator
+
+DOI 10.48550/arXiv.1201.0622 and [arXiv:1201.0622v2](https://arxiv.org/abs/1201.0622v2). Conjecture 15 appears on page 17.
+
 ## The aggregate conjecture
 
 Let $A_{k,S}(x)$ count descents of Jacobi–Stirling permutations after
