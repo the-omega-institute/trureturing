@@ -491,12 +491,6 @@ def Semiperfect (R : Type) [Ring R] : Prop :=
     ∀ e : R ⧸ Ring.jacobson R, IsIdempotentElem e →
       ∃ x : R, IsIdempotentElem x ∧ (Ideal.Quotient.mk (Ring.jacobson R)) x = e
 
-private theorem localTwoResidue_surjective : Function.Surjective localTwoResidue := by
-  intro x
-  fin_cases x
-  · exact ⟨0, map_zero _⟩
-  · exact ⟨1, map_one _⟩
-
 private theorem groupRing_isLocalHom {R S G : Type} [CommRing R] [CommRing S] [Group G]
     [Fintype G] [DecidableEq G] (f : R →+* S) [IsLocalHom f] :
     IsLocalHom (MonoidAlgebra.mapRingHom G f) := by
@@ -635,11 +629,12 @@ def nonsemiperfectClaim : Prop := Semiperfect (MonoidAlgebra LocalTwo Dic12)
 theorem dic12_not_semiperfect : ¬ nonsemiperfectClaim := by
   classical
   intro h
-  have : IsLocalHom localTwoResidue := IsLocalHom.of_surjective _ localTwoResidue_surjective
+  have hSurj : Function.Surjective localTwoResidue := ZMod.ringHom_surjective localTwoResidue
+  have : IsLocalHom localTwoResidue := IsLocalHom.of_surjective _ hSurj
   let φ := MonoidAlgebra.mapRingHom Dic12 localTwoResidue
   have : IsLocalHom φ := groupRing_isLocalHom localTwoResidue
   exact no_idempotent_lift_at_two (lift_idempotent_of_semiperfect φ
-    (MonoidAlgebra.map_surjective localTwoResidue.toAddMonoidHom localTwoResidue_surjective) h
+    (MonoidAlgebra.map_surjective localTwoResidue.toAddMonoidHom hSurj) h
     modularIdempotent modularIdempotent_idempotent)
 
 end D5.S3.FiniteGroups.GroupAlgebra.DicyclicAtTwo
