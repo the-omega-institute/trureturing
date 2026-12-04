@@ -22,20 +22,20 @@ open private δ τ₀ τ₁ rates reading δ_pos τ₀_pos τ_order window_lo wi
   Reg.D5.S3.Geometry.ProbabilityTransport.FirstPrimeTwoIntervalCertificate
 
 abbrev signature : Signature where
-  Params := (Set ℝ) × ℝ × ℝ × ℝ × (ℝ × ℝ) × (ℝ × ℝ)
+  Params := (Set ℝ) × ℝ × ℝ × ℝ
   State _ := ℝ
   Role := Unit
   finiteRole := inferInstance
   nonemptyRole := inferInstance
-  Output _ _ := Prop
+  Output _ _ := (ℝ × ℝ) → (ℝ × ℝ) → Prop
   Anchor := Empty
   finiteAnchor := inferInstance
 
 def actual : Realization signature :=
-  realize signature (fun _ ⟨rates,b,d,t₀,l,r⟩ t₁ => TwoUniformCertificates rates b d t₀ t₁ l r)
+  realize signature (fun _ ⟨rates,b,d,t₀⟩ t₁ => TwoUniformCertificates rates b d t₀ t₁)
     Empty.elim
 
-def rejected : Realization signature := realize signature (fun _ _ _ => False) Empty.elim
+def rejected : Realization signature := realize signature (fun _ _ _ _ _ => False) Empty.elim
 
 abbrev arena : Arena where
   signature := signature
@@ -44,12 +44,12 @@ abbrev arena : Arena where
     a ∈ rates → b ∈ rates → rates ⊆ Icc a b → ∀ l r : ℝ × ℝ,
     (Disjoint (Icc l r) (commonOffsetSet rates d t₀ t₁) ∧
       ¬ Disjoint (Icc l r) (convexHull ℝ (sweptVertices rates d t₀ t₁))) ↔
-    R.readout () ⟨rates,b,d,t₀,l,r⟩ t₁
+    R.readout () ⟨rates,b,d,t₀⟩ t₁ l r
 
 private theorem bridge : (type_of% @exactly_two_uniform) ↔ arena.Law actual := Iff.rfl
 
 private theorem sample (R : Realization signature) (h : arena.Law R) :
-    R.readout () ⟨rates,1,δ,τ₀,reading,reading⟩ τ₁ := by
+    R.readout () ⟨rates,1,δ,τ₀⟩ τ₁ reading reading := by
   apply (h δ_pos τ₀_pos τ_order window_lo window_hi rates_in rates_in rates_sub reading reading).mp
   simp only [Icc_self, disjoint_singleton_left, not_not]
   exact ⟨reading_unattainable, reading_sweep⟩
@@ -60,7 +60,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro i
   have hi : i = () := Subsingleton.elim _ _
   subst i
-  refine ⟨⟨rates,1,δ,τ₀,reading,reading⟩,τ₀,τ₁,?_⟩
+  refine ⟨⟨rates,1,δ,τ₀⟩,τ₀,τ₁,?_⟩
   intro h
   have hh := sample actual (bridge.mp (@exactly_two_uniform))
   rw [← h] at hh
@@ -100,11 +100,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Geometry.ProbabilityTransport.FirstPrimeRectangleCertificate
     definition := none
-    coordinates := #[0, 2, 3, 4, 14, 15]
+    coordinates := #[0, 2, 3, 4]
     readouts := #[{
       path := #[
         "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+        "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "fn"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none
