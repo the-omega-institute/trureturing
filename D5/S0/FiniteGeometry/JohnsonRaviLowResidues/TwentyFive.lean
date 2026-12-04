@@ -402,68 +402,14 @@ namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues
 
 open Finset Module TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupancy
 open Endpoint QuotientLoss WeightedBasis WrappedFibers
-open Distance25.Ordinary (cap24Cost cap24_edit_budget majority25_ordinary_or_wrapped_horizontal)
+open Distance25.Ordinary (majority25_ordinary_or_wrapped_horizontal)
 open scoped BigOperators symmDiff Classical
 
 attribute [local instance] CappedAxes.submoduleFintype
 
-/-- A low shift preserves the majority rounding along four independent low shifts. -/
-private def AmbientLowShiftMajorityStability25 : Prop :=
-  ∀ {n : ℕ} (B : Finset (Ambient n)) (f : Fin 4 → Ambient n) (a : Ambient n),
-    LinearIndependent F f →
-    (∀ i, B.card - shiftCount B (f i) ≤ 24) →
-    B.card - shiftCount B a < 25 →
-    ∀ b, a + b ∈ majorityRound (Submodule.span F (Set.range f)) B ↔
-      b ∈ majorityRound (Submodule.span F (Set.range f)) B
-
-/-- The cap-dependent edit charge uses the distance-25 certificate at cap 24. -/
-private def capCost25 (c z : ℕ) : ℕ :=
-  if c = 24 then cap24Cost z else capCost c z
-
-/-- The wrapped transverse inequality on live majority edits in decreasing size order. -/
-private def WrappedTransverse25 : Prop :=
-  ∀ {n : ℕ} (L B X Y : Finset (Ambient n)) (f : Fin 4 → Ambient n) (iMax : Fin 4),
-    let loss := fun a => B.card - shiftCount B a
-    let c := loss (f iMax)
-    let H := Submodule.span F (Set.range f)
-    let C := majorityRound H B
-    let e := (coordinates H).toAddEquiv
-    (∀ i, f i ∈ L) →
-    LinearIndependent F f →
-    (∀ g : Fin 4 → Ambient n, (∀ i, g i ∈ L) → LinearIndependent F g →
-      (∑ i, loss (f i)) ≤ ∑ i, loss (g i)) →
-    (∀ i, loss (f i) ≤ c) →
-    (∀ a ∈ L, loss a ≤ 24) →
-    (∀ a ∈ L, ∀ b, a + b ∈ C ↔ b ∈ C) →
-    ((X = B \ C ∧ Y = C \ B) ∨ (X = C \ B ∧ Y = B \ C)) →
-    28 ≤ L.card →
-    (∃ a ∈ L, a ∉ H) →
-    X.card = 56 + Y.card →
-    X.card + Y.card ≤ 4 * c →
-    (∀ w, (productFiber e X w).card ≤ 40 ∧ (productFiber e Y w).card ≤ 40) →
-    ((∑ w, capCost25 c (productFiber e X w).card) +
-      (∑ w, capCost25 c (productFiber e Y w).card) ≤ ∑ i, loss (f i)) →
-    25 * (L.card - 25) ≤
-      (∑ a ∈ L, (X.card - shiftCount X a)) + (∑ a ∈ L, (Y.card - shiftCount Y a))
-
-/-- Both cap regimes charge the majority edits within the original basis loss. -/
-private theorem cap_edit_budget25 {n : ℕ} (B : Finset (Ambient n)) (f : Fin 4 → Ambient n)
-    (hf : LinearIndependent F f) (c : ℕ) (hbasis : ∀ i, B.card - shiftCount B (f i) ≤ c) :
-    let H := Submodule.span F (Set.range f)
-    let C := majorityRound H B
-    let e := (coordinates H).toAddEquiv
-    (∑ w, capCost25 c (productFiber e (B \ C) w).card) +
-      (∑ w, capCost25 c (productFiber e (C \ B) w).card) ≤
-      ∑ i, (B.card - shiftCount B (f i)) := by
-  by_cases hc : c = 24
-  · subst c
-    simpa only [capCost25, ite_true] using cap24_edit_budget B f hf hbasis
-  · simpa only [capCost25, ite_eq_right hc] using cap_edit_budget B f hf c hbasis
-
 set_option maxHeartbeats 2000000 in
 /-- Route the low shifts to the ordinary, wrapped horizontal, or wrapped transverse bound. -/
 private theorem loss_of_many_low_twenty_five {n : ℕ} (A B : Finset (Ambient n))
-    (hstable : AmbientLowShiftMajorityStability25) (htrans : WrappedTransverse25)
     (hn : 4 ≤ n) (hq : min (B.card % 81) (81 - B.card % 81) = 25)
     (hlarge : 27 < (A.filter fun a => B.card - shiftCount B a < 25).card) :
     25 * (A.card - 25) ≤ ∑ a ∈ A, (B.card - shiftCount B a) := by
@@ -484,7 +430,6 @@ private theorem loss_of_many_low_twenty_five {n : ℕ} (A B : Finset (Ambient n)
       _ = _ := by simp
   let H := Submodule.span F (Set.range f)
   let C := majorityRound H B
-  let e := (coordinates H).toAddEquiv
   let X := B \ C
   let Y := C \ B
   obtain ⟨_, hC, herror⟩ := rankFour_majority_rounding_le_basis_loss B f hf
@@ -494,7 +439,7 @@ private theorem loss_of_many_low_twenty_five {n : ℕ} (A B : Finset (Ambient n)
   have hedit : X.card + Y.card ≤ 4 * c := by
     rwa [Finset.symmDiff_def, card_union_of_disjoint disjoint_sdiff_sdiff] at herror'
   have hround (a : Ambient n) (ha : a ∈ L) : ∀ b, a + b ∈ C ↔ b ∈ C :=
-    hstable B f a hf hbasis (mem_filter.mp ha).2
+    Residue25.majority_stable_of_cap24 B hf hbasis (hlow a ha)
   have hbalance : B.card + Y.card = C.card + X.card := by
     have hX := card_sdiff_add_card_inter B C
     have hY := card_sdiff_add_card_inter C B
@@ -514,14 +459,6 @@ private theorem loss_of_many_low_twenty_five {n : ℕ} (A B : Finset (Ambient n)
     · exact majority25_ordinary_or_wrapped_horizontal L B f hf hn (by omega) hbasis hround
         (Or.inl hord)
     push Not at hHorz
-    have hprofile := capped_edit_fiber_profile B f hf
-    have hcaps (w) : (productFiber e X w).card ≤ 40 ∧ (productFiber e Y w).card ≤ 40 := by
-      have h := (hprofile.2.1 w).2.1
-      change (productFiber e X w).card + (productFiber e Y w).card ≤ 40 at h
-      omega
-    have hcost := cap_edit_budget25 B f hf c hmax
-    change (∑ w, capCost25 c (productFiber e X w).card) +
-      (∑ w, capCost25 c (productFiber e Y w).card) ≤ ∑ i, loss (f i) at hcost
     let totalLoss (U : Finset (Ambient n)) := ∑ a ∈ L, (U.card - shiftCount U a)
     have hsplit : (∑ a ∈ L, loss a) = totalLoss X + totalLoss Y := by
       dsimp only [totalLoss]
@@ -531,16 +468,12 @@ private theorem loss_of_many_low_twenty_five {n : ℕ} (A B : Finset (Ambient n)
     rw [hsplit]
     rcases le_total Y.card X.card with hYX | hXY
     · rw [max_eq_left hYX, min_eq_right hYX, add_comm _ 56] at hwrap
-      exact htrans L B X Y f iMax hfL hf hmin hmax hlow hround (Or.inl ⟨rfl, rfl⟩)
-        (by omega) hHorz hwrap hedit hcaps hcost
+      exact wrapped_transverse25 L B X Y f iMax hfL hf hmin hmax hlow hround (Or.inl ⟨rfl, rfl⟩)
+        (by omega) hHorz hwrap
     · rw [max_eq_right hXY, min_eq_left hXY, add_comm _ 56] at hwrap
-      have hedit' : Y.card + X.card ≤ 4 * c := (Nat.add_comm _ _).le.trans hedit
-      have hcost' : (∑ w, capCost25 c (productFiber e Y w).card) +
-          (∑ w, capCost25 c (productFiber e X w).card) ≤ ∑ i, loss (f i) :=
-        (Nat.add_comm _ _).le.trans hcost
       rw [Nat.add_comm (totalLoss X) (totalLoss Y)]
-      exact htrans L B Y X f iMax hfL hf hmin hmax hlow hround (Or.inr ⟨rfl, rfl⟩)
-        (by omega) hHorz hwrap hedit' (fun w => (hcaps w).symm) hcost'
+      exact wrapped_transverse25 L B Y X f iMax hfL hf hmin hmax hlow hround (Or.inr ⟨rfl, rfl⟩)
+        (by omega) hHorz hwrap
   have hLA : L ⊆ A := filter_subset _ _
   have hrest : (∑ _ ∈ A \ L, (25 : ℕ)) ≤ ∑ a ∈ A \ L, loss a := by
     refine sum_le_sum fun a ha => Nat.le_of_not_gt fun h => ?_
@@ -551,7 +484,6 @@ private theorem loss_of_many_low_twenty_five {n : ℕ} (A B : Finset (Ambient n)
   omega
 
 private theorem upper_twenty_five {n : ℕ} (A B : Finset (Ambient n))
-    (hstable : AmbientLowShiftMajorityStability25) (htrans : WrappedTransverse25)
     (hA : 27 ≤ A.card) (hq : min (B.card % 81) (81 - B.card % 81) = 25) :
     shiftTripleCount A B ≤ A.card * B.card - 25 * (A.card - 25) := by
   rcases ambient_rank hA (card_le_ambient A) with hn | ⟨rfl, hs⟩
@@ -559,7 +491,7 @@ private theorem upper_twenty_five {n : ℕ} (A B : Finset (Ambient n))
     have he := endpoint27_add_loss_of_le_twentyseven (t := B.card) (q := 25) (by decide) hq.symm
     exact upper_of_many_low_of_card A B hA (by decide)
       (fun S hS => loss_at_least_on_27_of_endpoint B S hn ht hS he)
-      (loss_of_many_low_twenty_five A B hstable htrans hn hq)
+      (loss_of_many_low_twenty_five A B hn hq)
   · rw [rankThree_count (card_le_ambient B) A B hs rfl, hs, hq]
 
 private theorem distance25_of_residue {t : ℕ} (hr : t % 81 = 25 ∨ t % 81 = 56) :
@@ -589,9 +521,8 @@ private theorem attainment_twenty_five {n s t : ℕ}
     exact ⟨univ, B, by simp [ZMod.card], hB,
       hq ▸ rankThree_count ht univ B (by simp [ZMod.card]) hB⟩
 
-/-- The natural maximum conditional on majority stability and the wrapped transverse bound. -/
-private theorem greatest_ordered_triple_count_twenty_five {n s t : ℕ}
-    (hstable : AmbientLowShiftMajorityStability25) (htrans : WrappedTransverse25)
+/-- The maximum ordered triple count at residue distance 25 modulo 81. -/
+theorem greatest_ordered_triple_count_twenty_five_unconditional {n s t : ℕ}
     (hs : 27 ≤ s) (hs' : s ≤ 81) (hfeas : s ≤ 3 ^ n) (ht : t ≤ 3 ^ n)
     (hr : t % 81 = 25 ∨ t % 81 = 56) :
     IsGreatest
@@ -600,11 +531,10 @@ private theorem greatest_ordered_triple_count_twenty_five {n s t : ℕ}
       (s * t - 25 * (s - 25)) := by
   refine ⟨attainment_twenty_five hs hs' hfeas ht hr, ?_⟩
   rintro k ⟨A, B, rfl, rfl, rfl⟩
-  exact upper_twenty_five A B hstable htrans hs (distance25_of_residue hr)
+  exact upper_twenty_five A B hs (distance25_of_residue hr)
 
-/-- The published signed endpoint under the same two hypotheses. -/
-private theorem problem_7_1_twenty_five {n s t : ℕ}
-    (hstable : AmbientLowShiftMajorityStability25) (htrans : WrappedTransverse25)
+/-- The same maximum in the published integer form of Problem 7.1. -/
+theorem problem_7_1_twenty_five_unconditional {n s t : ℕ}
     (hs : 27 ≤ s) (hs' : s ≤ 81) (hfeas : s ≤ 3 ^ n) (ht : t ≤ 3 ^ n)
     (hr : t % 81 = 25 ∨ t % 81 = 56) :
     let r := t % 81
@@ -616,60 +546,12 @@ private theorem problem_7_1_twenty_five {n s t : ℕ}
   intro r
   rw [publishedInteger_eq_cast_of_le_twentyseven_of_le (q := 25)
     (by omega) (rfl : t % 81 = r) (distance25_of_residue hr).symm (by decide)]
-  have hmax := greatest_ordered_triple_count_twenty_five hstable htrans hs hs' hfeas ht hr
+  have hmax := greatest_ordered_triple_count_twenty_five_unconditional hs hs' hfeas ht hr
   constructor
   · obtain ⟨A, B, hA, hB, hcount⟩ := hmax.1
     exact ⟨A, B, hA, hB, congrArg (fun k : ℕ => (k : ℤ)) hcount⟩
   · rintro k ⟨A, B, hA, hB, rfl⟩
     exact_mod_cast hmax.2 ⟨A, B, hA, hB, rfl⟩
-
-end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues
-
-end
-
-section
-
-set_option autoImplicit false
-set_option relaxedAutoImplicit false
-
-namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues
-
-open Finset
-open scoped Classical
-
-private theorem ambientLowShiftMajorityStability25 : AmbientLowShiftMajorityStability25 := by
-  intro n B f a hf hcap ha
-  exact Residue25.majority_stable_of_cap24 B hf hcap (Nat.le_of_lt_succ ha)
-
-private theorem wrappedTransverse25 : WrappedTransverse25 := by
-  intro n L B X Y f iMax loss c H C e hfL hf hmin hmax hL hround hedits hcard
-    houtside hmass _hmassCap _hfiber _hcharge
-  exact LowResidues.wrapped_transverse25 L B X Y f iMax hfL hf hmin hmax hL hround hedits
-    (Nat.le_trans (by decide : 27 ≤ 28) hcard) houtside hmass
-
-/-- The maximum ordered triple count at residue distance 25 modulo 81. -/
-theorem greatest_ordered_triple_count_twenty_five_unconditional {n s t : ℕ}
-    (hs : 27 ≤ s) (hs' : s ≤ 81) (hfeas : s ≤ 3 ^ n) (ht : t ≤ 3 ^ n)
-    (hr : t % 81 = 25 ∨ t % 81 = 56) :
-    IsGreatest
-      {k : ℕ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
-        ((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card = k}
-      (s * t - 25 * (s - 25)) :=
-  greatest_ordered_triple_count_twenty_five ambientLowShiftMajorityStability25
-    wrappedTransverse25 hs hs' hfeas ht hr
-
-/-- The same maximum in the published integer form of Problem 7.1. -/
-theorem problem_7_1_twenty_five_unconditional {n s t : ℕ}
-    (hs : 27 ≤ s) (hs' : s ≤ 81) (hfeas : s ≤ 3 ^ n) (ht : t ≤ 3 ^ n)
-    (hr : t % 81 = 25 ∨ t % 81 = 56) :
-    let r := t % 81
-    IsGreatest
-      {k : ℤ | ∃ A B : Finset (Fin n → ZMod 3), A.card = s ∧ B.card = t ∧
-        (((A ×ˢ B ×ˢ B).filter fun p => p.1 + p.2.1 = p.2.2).card : ℤ) = k}
-      ((s : ℤ) * ((t : ℤ) - r) + (r : ℤ) ^ 2 -
-        (81 - (s : ℤ)) * max 0 (max ((r : ℤ) - 27) (2 * (r : ℤ) - 81))) :=
-  problem_7_1_twenty_five ambientLowShiftMajorityStability25 wrappedTransverse25
-    hs hs' hfeas ht hr
 
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.LowResidues
 

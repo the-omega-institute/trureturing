@@ -245,7 +245,7 @@ set_option maxHeartbeats 1500000 in
     simp only [productOfSections, mem_filter, mem_univ, true_and]
   exact (h x (s.val : F)).trans (by rw [hs])
 
-@[simp] theorem productSections_compl (B : Finset (Ambient n × F)) (s : Fin 3) :
+@[simp] private theorem productSections_compl (B : Finset (Ambient n × F)) (s : Fin 3) :
     productSections Bᶜ s = (productSections B s)ᶜ := by
   ext x
   simp [productSections]
@@ -420,41 +420,6 @@ private theorem ambient_mixed_orbit_only_pattern (B : Finset (Ambient n))
   rw [hcard 0, hcard 1, hcard 2, h0, h1, h2]
   exact hsizes
 
-/-- The exact remaining aligned obstruction suffices for ambient majority
-stability for every shift of loss at most 24. -/
-private theorem majority_stable_of_no_exceptional_downsets (B : Finset (Ambient n))
-    (hf : LinearIndependent F f)
-    (hcap : ∀ i, B.card - shiftCount B (f i) ≤ 24)
-    (htrans : B.card - shiftCount B a ≤ 24)
-    (hno : ∀ U : Sections 4, (∀ s, CoordinateDownset (U s)) →
-      ((U 0).card, (U 1).card, (U 2).card) = (42, 18, 18) →
-      lossTotals U = (39, 27, 27) →
-      MixedMass.isExceptional (lossVector U 0, lossVector U 1, lossVector U 2, lossVector U 3) =
-        true → False) :
-    ∀ x, a + x ∈ majorityRound H B ↔ x ∈ majorityRound H B := by
-  classical
-  by_cases ha : a ∈ H
-  · exact majority_stable H B a ha
-  · intro x
-    by_contra hmixed
-    obtain ⟨C, _, steps, _, _, _, hdown, _, hsizes, htotals, hexceptional⟩ :=
-      ambient_mixed_orbit_only_pattern B hf ha x hcap htrans hmixed
-    exact hno (steps.foldl compressSections (productSections C)) hdown hsizes htotals hexceptional
-
-end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.Residue25
-
-end
-
-section
-
-open Finset
-
-set_option autoImplicit false
-
-namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.Residue25
-
-open TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupancy
-
 /-- Rank-four majority rounding is stable along every ambient shift of loss at
 most 24 when each of the four rounding directions has loss at most 24. -/
 theorem majority_stable_of_cap24 {n : ℕ} {f : Fin 4 → Ambient n} {a : Ambient n}
@@ -462,8 +427,32 @@ theorem majority_stable_of_cap24 {n : ℕ} {f : Fin 4 → Ambient n} {a : Ambien
     (hcap : ∀ i, B.card - shiftCount B (f i) ≤ 24)
     (htrans : B.card - shiftCount B a ≤ 24) :
     ∀ x, a + x ∈ majorityRound (Submodule.span F (Set.range f)) B ↔
-      x ∈ majorityRound (Submodule.span F (Set.range f)) B :=
-  majority_stable_of_no_exceptional_downsets B hf hcap htrans exceptional_downsets_impossible
+      x ∈ majorityRound (Submodule.span F (Set.range f)) B := by
+  classical
+  let H := Submodule.span F (Set.range f)
+  by_cases ha : a ∈ H
+  · exact majority_stable H B a ha
+  · intro x
+    by_contra hmixed
+    obtain ⟨C, _, steps, _, _, _, hdown, _, hsizes, _, hpattern⟩ :=
+      ambient_mixed_orbit_only_pattern B hf ha x hcap htrans hmixed
+    let U := steps.foldl compressSections (productSections C)
+    have hmass : (U 1).card = 18 := congrArg (fun sizes : MixedMass.Triple => sizes.2.1) hsizes
+    obtain ⟨i, hzero, hother⟩ : ∃ i : Fin 4, axisLoss (U 1) i = 0 ∧
+        ∀ j : Fin 4, j ≠ i → axisLoss (U 1) j = 9 := by
+      simp only [MixedMass.isExceptional, Bool.or_eq_true, beq_iff_eq] at hpattern
+      rcases hpattern with ((h | h) | h) | h
+      case' inl.inl.inl => refine ⟨0, ?_, ?_⟩
+      case' inl.inl.inr => refine ⟨1, ?_, ?_⟩
+      case' inl.inr => refine ⟨2, ?_, ?_⟩
+      case' inr => refine ⟨3, ?_, ?_⟩
+      all_goals
+        simp only [lossVector, Prod.mk.injEq] at h
+        first
+        | tauto
+        | intro j hj
+          fin_cases j <;> first | exact (hj rfl).elim | tauto
+    exact exceptional_downsets_impossible (U 1) i (hdown 1) hmass hzero hother
 
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.Residue25
 

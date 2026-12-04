@@ -376,16 +376,46 @@ private theorem low_occupancies : ((List.range 10).flatMap fun i => occupancies 
 def AdmitsDirection (sizes totals d : Triple) : Prop :=
   ∃ a b c : Triple, ValidRow sizes totals a b c d.1 d.2.1 d.2.2
 
+private theorem mem_sections_mass {t : Triple} {d n T : ℕ}
+    (h : (t,d) ∈ sections n T) : sum t = n := by
+  simp only [sections, List.mem_flatMap, List.mem_filterMap] at h
+  obtain ⟨a, ha, i, hi, h⟩ := h
+  simp only [List.mem_range] at ha hi
+  split at h
+  · simp only [Option.some.injEq] at h
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj h
+    simp only [sum]
+    omega
+  · contradiction
+
 theorem only_pattern {m u v : Nat} {a b c d : Triple}
-    (hm : m ≤ 40) (huv : u ≤ v) (hv : v ≤ 40) (hspread : 81-m-u ≤ 24)
+    (hm : m ≤ 40) (huv : u ≤ v) (hv : v ≤ 40)
     (hlo : le (lower (81-m,u,v)) (FourSum a b c d) = true)
-    (hbudget : sum (FourSum a b c d) ≤ 96)
     (ha : AdmitsDirection (81-m,u,v) (FourSum a b c d) a)
     (hb : AdmitsDirection (81-m,u,v) (FourSum a b c d) b)
     (hc : AdmitsDirection (81-m,u,v) (FourSum a b c d) c)
     (hd : AdmitsDirection (81-m,u,v) (FourSum a b c d) d) :
     (81-m,u,v) = (42,18,18) ∧ FourSum a b c d = (39,27,27) ∧
       isExceptional (a,b,c,d) = true := by
+  have hspread : 81 - m - u ≤ 24 := by
+    obtain ⟨p, q, r, h⟩ := ha
+    have hp := mem_sections_mass h.1
+    have hq := mem_sections_mass h.2.1
+    have hvertical := h.2.2.2.2
+    simp only [sum] at hp hq
+    simp only [vertical, spread] at hvertical
+    omega
+  have hbudget : sum (FourSum a b c d) ≤ 96 := by
+    obtain ⟨_, _, _, ha⟩ := ha
+    obtain ⟨_, _, _, hb⟩ := hb
+    obtain ⟨_, _, _, hc⟩ := hc
+    obtain ⟨_, _, _, hd⟩ := hd
+    have qa := ha.2.2.2.1
+    have qb := hb.2.2.2.1
+    have qc := hc.2.2.2.1
+    have qd := hd.2.2.2.1
+    simp only [sum, FourSum, add]
+    omega
   let sz : Triple := (81-m,u,v)
   let T := FourSum a b c d
   change le (lower sz) T = true at hlo
@@ -443,26 +473,22 @@ def p2row (a b c : Nat) : Nat :=
   (c-a) + (if a = 1 ∨ a = 2 then 1 else 0) +
     (if b = 1 ∨ b = 2 then 1 else 0) + (if c = 1 ∨ c = 2 then 1 else 0)
 
-theorem rank_two_small {a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) (hc : c ≤ 3) :
-    (a+b+c = 1 → 2 ≤ p2row a b c) ∧
-    (a+b+c = 4 → 4 ≤ p2row a b c) := by
-  have h : ∀ x y z : Fin 4, x.val ≤ y.val → y.val ≤ z.val →
-      (x.val+y.val+z.val = 1 → 2 ≤ p2row x.val y.val z.val) ∧
-      (x.val+y.val+z.val = 4 → 4 ≤ p2row x.val y.val z.val) := by decide +kernel
-  exact h ⟨a, by omega⟩ ⟨b, by omega⟩ ⟨c, by omega⟩ hab hbc
+theorem rank_two_small {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
+    (a+b+c = 1 → p2row a b c = 2) ∧
+    (a+b+c = 4 → p2row a b c = 4) := by
+  have h : ∀ x y z : Fin 5, x.val ≤ y.val → y.val ≤ z.val →
+      (x.val+y.val+z.val = 1 → p2row x.val y.val z.val = 2) ∧
+      (x.val+y.val+z.val = 4 → p2row x.val y.val z.val = 4) := by decide +kernel
+  constructor
+  · intro hs
+    exact (h ⟨a, by omega⟩ ⟨b, by omega⟩ ⟨c, by omega⟩ hab hbc).1 hs
+  · intro hs
+    exact (h ⟨a, by omega⟩ ⟨b, by omega⟩ ⟨c, by omega⟩ hab hbc).2 hs
 
-theorem six_point_slice {a b c : Nat}
-    (hab : a ≤ b) (hbc : b ≤ c) (hsum : a+b+c = 6) (hloss : c-a = 3) :
-    (a,b,c) = (0,3,3) ∨ (a,b,c) = (1,1,4) := by
-  have ha : a = 0 ∨ a = 1 := by omega
-  rcases ha with h | h <;> subst a
-  · left
-    have hc : c = 3 := by omega
-    have hb : b = 3 := by omega
-    simp [hb,hc]
-  · right
-    have hc : c = 4 := by omega
-    have hb : b = 1 := by omega
-    simp [hb,hc]
+theorem six_point_slice {a b c : Nat} :
+    (a ≤ b ∧ b ≤ c ∧ a+b+c = 6 ∧ c-a = 3) ↔
+      (a,b,c) = (0,3,3) ∨ (a,b,c) = (1,1,4) := by
+  simp only [Prod.mk.injEq]
+  omega
 
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.Residue25.MixedMass

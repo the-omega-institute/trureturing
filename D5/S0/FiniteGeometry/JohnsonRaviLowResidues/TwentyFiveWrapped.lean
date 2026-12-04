@@ -179,7 +179,6 @@ theorem wrapped_transverse25 {n : ℕ}
       obtain ⟨i, _, j, _, rfl⟩ := hv
       exact hrank i j
   let M := a.sum + b.sum
-  let totalPairs := Distance25.Wrapped.totalPairs a b
   let crossPairs := Distance25.Wrapped.crossPairs a b
   let outsidePerShift := Distance25.Wrapped.outsidePerShift c a b
   have hOutsideShift (u : Ambient n) (hu : u ∈ Lo) :
@@ -229,17 +228,12 @@ theorem wrapped_transverse25 {n : ℕ}
     have hxScore := hscore X
     have hyScore := hscore Y
     omega
-  have htotalPairs : inside + outside ≤ totalPairs := by
-    rw [htotal]
-    rw [show totalPairs = X.card ^ 2 + Y.card ^ 2 by simp only [totalPairs, Distance25.Wrapped.totalPairs, haSum, hbSum]]
-    exact Nat.add_le_add (all_pair_overlap X L) (all_pair_overlap Y L)
   have hn := Distance25.Wrapped.wrapped_transverse_numeric25 hcLo hcHi
     (positive_occupancies x xs hsx hxcap) (positive_occupancies y ys hsy hycap)
     hsortA hsortB haMass (hp.trans hbasis) hspread hh hk (hparts ▸ hcard)
-  change min (Distance25.Wrapped.horizontalCap h c a b + min (k * outsidePerShift) crossPairs)
-    totalPairs ≤ (M - 25) * (h + k) + 625 at hn
-  have hbound := (le_min (Nat.add_le_add hHorizontal
-    (le_min hOutsidePerShift hOutsidePairs)) htotalPairs).trans hn
+  change Distance25.Wrapped.horizontalCap h c a b + min (k * outsidePerShift) crossPairs ≤
+    (M - 25) * (h + k) + 625 at hn
+  have hbound := (Nat.add_le_add hHorizontal (le_min hOutsidePerShift hOutsidePairs)).trans hn
   rw [htotal, hparts, show M = X.card + Y.card by simp only [M, haSum, hbSum]] at hbound
   have hLX := Twenty.sum_losses_eq L X
   have hLY := Twenty.sum_losses_eq L Y

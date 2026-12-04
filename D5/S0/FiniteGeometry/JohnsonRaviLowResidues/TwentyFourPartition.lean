@@ -254,34 +254,43 @@ private theorem partition_mass_le_cost {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 2
     exact Nat.add_le_add (occupancy_le_cost hlo hhi (hx z (by simp)))
       (ih fun w hw => hx w (by simp [hw]))
 
+namespace WrappedPartitions
+
 /-- Enumerate sorted positive partitions by a decreasing occupancy cap.
 The mass cost test prunes every branch that exceeds the remaining budget. -/
-private def partitions (c : ℕ) : ℕ → ℕ → ℕ → ℕ → List (List ℕ)
+def partitions (cost : ℕ → ℕ) : ℕ → ℕ → ℕ → ℕ → List (List ℕ)
   | 0, mass, _, _ => if mass = 0 then [[]] else []
   | fuel + 1, mass, budget, top =>
     if mass = 0 then [[]]
     else if mass > budget then []
     else (List.range (min top mass)).flatMap fun k =>
       let z := k + 1
-      if capCost c z + (mass - z) ≤ budget then
-        (partitions c fuel (mass - z) (budget - capCost c z) z).map (z :: ·)
+      if cost z + (mass - z) ≤ budget then
+        (partitions cost fuel (mass - z) (budget - cost z) z).map (z :: ·)
       else []
 
-private theorem partitions_complete {c fuel budget top : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 23)
-    (xs : List ℕ) (ht : top ≤ 40)
+/-- Every bounded descending positive partition under a cost dominating mass is generated. -/
+theorem partitions_complete {cost : ℕ → ℕ} {fuel budget top : ℕ}
+    (xs : List ℕ) (hcost_le : ∀ z ∈ xs, z ≤ cost z)
     (hx : ∀ z ∈ xs, 0 < z ∧ z ≤ top)
     (hs : xs.Pairwise (fun a b => b ≤ a))
-    (hf : xs.sum ≤ fuel) (hb : partitionCost c xs ≤ budget) :
-    xs ∈ partitions c fuel xs.sum budget top := by
+    (hf : xs.sum ≤ fuel) (hb : (xs.map cost).sum ≤ budget) :
+    xs ∈ partitions cost fuel xs.sum budget top := by
+  have sum_le_cost (ys : List ℕ) (hy : ∀ z ∈ ys, z ≤ cost z) : ys.sum ≤ (ys.map cost).sum := by
+    induction ys with
+    | nil => simp
+    | cons z zs ih =>
+      exact Nat.add_le_add (hy z (by simp)) (ih fun w hw => hy w (by simp [hw]))
   induction xs generalizing fuel budget top with
   | nil =>
     cases fuel <;> simp [partitions]
   | cons z zs ih =>
     have hz := hx z (by simp)
-    have hmass := partition_mass_le_cost hlo hhi (z :: zs) (fun w hw => (hx w hw).2.trans ht)
-    have htail := partition_mass_le_cost hlo hhi zs (fun w hw => (hx w (by simp [hw])).2.trans ht)
+    have hmass := sum_le_cost (z :: zs) hcost_le
+    have hcost_tail (w) (hw : w ∈ zs) := hcost_le w (List.mem_cons_of_mem z hw)
+    have htail := sum_le_cost zs hcost_tail
     have hsum : (z :: zs).sum = z + zs.sum := by simp
-    have hcost : partitionCost c (z :: zs) = capCost c z + partitionCost c zs := by rfl
+    have hcost : ((z :: zs).map cost).sum = cost z + (zs.map cost).sum := by rfl
     cases fuel with
     | zero => omega
     | succ fuel =>
@@ -292,35 +301,36 @@ private theorem partitions_complete {c fuel budget top : ℕ} (hlo : 14 ≤ c) (
       rw [show z - 1 + 1 = z by omega, show (z :: zs).sum - z = zs.sum by omega]
       rw [ite_eq_left (by omega)]
       apply List.mem_map.mpr
-      exact ⟨zs, ih (hz.2.trans ht)
+      exact ⟨zs, ih hcost_tail
         (fun w hw => ⟨(hx w (by simp [hw])).1, (List.pairwise_cons.mp hs).1 w hw⟩)
         (List.pairwise_cons.mp hs).2 (by omega) (by omega), rfl⟩
 
-private theorem partitions_sound {c fuel mass budget top : ℕ} {xs : List ℕ}
-    (h : xs ∈ partitions c fuel mass budget top) :
+/-- Generated partitions satisfy the part bound, ordering, mass and budget. -/
+theorem partitions_sound {cost : ℕ → ℕ} {fuel mass budget top : ℕ} {xs : List ℕ}
+    (h : xs ∈ partitions cost fuel mass budget top) :
     (∀ z ∈ xs, 0 < z ∧ z ≤ top) ∧ xs.Pairwise (fun a b => b ≤ a) ∧
-      xs.sum = mass ∧ partitionCost c xs ≤ budget := by
+      xs.sum = mass ∧ (xs.map cost).sum ≤ budget := by
   induction fuel generalizing mass budget top xs with
   | zero =>
     by_cases hm : mass = 0
     · simp only [partitions, if_pos hm, List.mem_singleton] at h
       subst xs
-      simp [hm, partitionCost]
+      simp [hm]
     · simp [partitions, hm] at h
   | succ fuel ih =>
     by_cases hm : mass = 0
     · simp only [partitions, if_pos hm, List.mem_singleton] at h
       subst xs
-      simp [hm, partitionCost]
+      simp [hm]
     by_cases hb : mass > budget
     · simp [partitions, hm, hb] at h
     simp only [partitions, if_neg hm, if_neg hb, List.mem_flatMap] at h
     obtain ⟨k, hk, h⟩ := h
     have hk' := List.mem_range.mp hk
     let z := k + 1
-    change xs ∈ (if capCost c z + (mass - z) ≤ budget then
-      (partitions c fuel (mass - z) (budget - capCost c z) z).map (z :: ·) else []) at h
-    by_cases hcost : capCost c z + (mass - z) ≤ budget
+    change xs ∈ (if cost z + (mass - z) ≤ budget then
+      (partitions cost fuel (mass - z) (budget - cost z) z).map (z :: ·) else []) at h
+    by_cases hcost : cost z + (mass - z) ≤ budget
     · rw [if_pos hcost] at h
       obtain ⟨zs, hzs, rfl⟩ := List.mem_map.mp h
       obtain ⟨hpos, hsorted, hmass, hbudget⟩ := ih hzs
@@ -333,17 +343,47 @@ private theorem partitions_sound {c fuel mass budget top : ℕ} {xs : List ℕ}
       · rw [List.sum_cons, hmass]
         dsimp [z]
         omega
-      · change capCost c z + partitionCost c zs ≤ budget
+      · change cost z + (zs.map cost).sum ≤ budget
         omega
     · simp [hcost] at h
+
+/-- Below saturation the excess over the right side increases with k, and
+above saturation it decreases. Clip both adjacent integers to the domain. -/
+theorem le_of_breakpoints {base d h u q low k offset : ℕ}
+    (hu : 0 < u) (hdu : d ≤ u) (hk : low ≤ k)
+    (left : base + min (max low (q / u) * u) q ≤ d * (h + max low (q / u)) + offset)
+    (right : base + min (max low (q / u + 1) * u) q ≤
+      d * (h + max low (q / u + 1)) + offset) :
+    base + min (k * u) q ≤ d * (h + k) + offset := by
+  by_cases hq : k ≤ q / u
+  · have hlow : low ≤ q / u := hk.trans hq
+    rw [max_eq_right hlow, min_eq_left ((Nat.le_div_iff_mul_le hu).mp le_rfl)] at left
+    rw [min_eq_left ((Nat.le_div_iff_mul_le hu).mp hq)]
+    obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le hq
+    simp only [ht, Nat.add_mul, Nat.mul_add] at left ⊢
+    have hmul : d * t ≤ t * u := by
+      rw [Nat.mul_comm d t]
+      exact Nat.mul_le_mul_left t hdu
+    omega
+  · let r := max low (q / u + 1)
+    have hr : r ≤ k := max_le hk (by omega)
+    have hsat : q ≤ r * u :=
+      ((Nat.div_lt_iff_lt_mul hu).mp (lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_right _ _))).le
+    have hmono := Nat.mul_le_mul_left d (Nat.add_le_add_left hr h)
+    change base + min (r * u) q ≤ d * (h + r) + offset at right
+    rw [min_eq_right hsat] at right
+    exact (Nat.add_le_add_left (min_le_right (k * u) q) base).trans
+      (right.trans (Nat.add_le_add_right hmono _))
+
+end WrappedPartitions
 
 /-- Candidate pairs at a fixed cap. The outside shift forces the sum of the
 two largest-minus-third-largest spreads to be at most 23. -/
 private def wrappedCases (c : ℕ) : List (List ℕ × List ℕ) :=
   (List.range ((4*c - 57)/2 + 1)).flatMap fun y =>
-    (partitions c y y (4*c-57-y) 40).flatMap fun b =>
+    (WrappedPartitions.partitions (capCost c) y y (4*c-57-y) 40).flatMap fun b =>
       if topSpread b ≤ 23 then
-        ((partitions c (57+y) (57+y) (4*c-partitionCost c b) 40).filter
+        ((WrappedPartitions.partitions (capCost c) (57+y) (57+y) (4*c-partitionCost c b) 40).filter
           (fun a => decide (topSpread a + topSpread b ≤ 23))).map (fun a => (a,b))
       else []
 
@@ -363,8 +403,8 @@ theorem wrappedCases_complete {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 23) (a b :
       obtain ⟨as, has, heq⟩ := List.mem_map.mp h
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq
       obtain ⟨has, hspread⟩ := List.mem_filter.mp has
-      obtain ⟨ha, hsa, hma, hca⟩ := partitions_sound has
-      obtain ⟨hb, hsb, hmb, hcb⟩ := partitions_sound hbs
+      obtain ⟨ha, hsa, hma, hca⟩ := WrappedPartitions.partitions_sound has
+      obtain ⟨hb, hsb, hmb, hcb⟩ := WrappedPartitions.partitions_sound hbs
       refine ⟨ha, hb, hsa, hsb, hmb ▸ hma, ?_, of_decide_eq_true hspread⟩
       omega
     next => simp at h
@@ -374,12 +414,14 @@ theorem wrappedCases_complete {c : ℕ} (hlo : 14 ≤ c) (hhi : c ≤ 23) (a b :
     apply List.mem_flatMap.mpr
     refine ⟨b.sum, List.mem_range.mpr (by omega), ?_⟩
     apply List.mem_flatMap.mpr
-    refine ⟨b, partitions_complete hlo hhi b (by decide) hb hsb (by omega) (by omega), ?_⟩
+    refine ⟨b, WrappedPartitions.partitions_complete b
+      (fun z hz => occupancy_le_cost hlo hhi (hb z hz).2) hb hsb (by omega) (by omega), ?_⟩
     rw [ite_eq_left (by omega)]
     apply List.mem_map.mpr
     refine ⟨a, List.mem_filter.mpr ⟨?_, by simpa only [decide_eq_true_eq] using hspread⟩, rfl⟩
     rw [← hm]
-    exact partitions_complete hlo hhi a (by decide) ha hsa (by omega) (by omega)
+    exact WrappedPartitions.partitions_complete a
+      (fun z hz => occupancy_le_cost hlo hhi (ha z hz).2) ha hsa (by omega) (by omega)
 
 private def occupancySquares (xs : List ℕ) : ℕ :=
   (xs.map (fun z => z ^ 2)).sum
@@ -447,34 +489,6 @@ private theorem horizontalCap_add_crossPairs_le_totalPairs (h c : ℕ) (a b : Li
 private def scoreTarget (a b : List ℕ) (h k : ℕ) : ℕ :=
   (a.sum + b.sum - 24) * (h + k) + 576
 
-/-- Below saturation the excess over the right side increases with k, and
-above saturation it decreases. Clip both adjacent integers to the domain. -/
-private theorem le_of_breakpoints {base d h u q low k : ℕ}
-    (hu : 0 < u) (hdu : d ≤ u) (hk : low ≤ k)
-    (left : base + min (max low (q / u) * u) q ≤ d * (h + max low (q / u)) + 576)
-    (right : base + min (max low (q / u + 1) * u) q ≤
-      d * (h + max low (q / u + 1)) + 576) :
-    base + min (k * u) q ≤ d * (h + k) + 576 := by
-  by_cases hq : k ≤ q / u
-  · have hlow : low ≤ q / u := hk.trans hq
-    rw [max_eq_right hlow, min_eq_left ((Nat.le_div_iff_mul_le hu).mp le_rfl)] at left
-    rw [min_eq_left ((Nat.le_div_iff_mul_le hu).mp hq)]
-    obtain ⟨t, ht⟩ := Nat.exists_eq_add_of_le hq
-    simp only [ht, Nat.add_mul, Nat.mul_add] at left ⊢
-    have hmul : d * t ≤ t * u := by
-      rw [Nat.mul_comm d t]
-      exact Nat.mul_le_mul_left t hdu
-    omega
-  · let r := max low (q / u + 1)
-    have hr : r ≤ k := max_le hk (by omega)
-    have hsat : q ≤ r * u :=
-      ((Nat.div_lt_iff_lt_mul hu).mp (lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_right _ _))).le
-    have hmono := Nat.mul_le_mul_left d (Nat.add_le_add_left hr h)
-    change base + min (r * u) q ≤ d * (h + r) + 576 at right
-    rw [min_eq_right hsat] at right
-    exact (Nat.add_le_add_left (min_le_right (k * u) q) base).trans
-      (right.trans (Nat.add_le_add_right hmono _))
-
 private def breakpointCheck (c : ℕ) (a b : List ℕ) (h k : ℕ) : Bool :=
   let target := scoreTarget a b h k
   let outside := min (k * outsidePerShift c a b) (crossPairs a b)
@@ -531,7 +545,7 @@ private theorem wrapped_numeric_bound {c h k : ℕ} {a b : List ℕ}
     have hx := List.all_eq_true.mp hchecks h hhmem
     rw [Bool.and_eq_true] at hx
     have hlow : max 1 (28 - h) ≤ k := max_le hk (by omega)
-    exact le_of_breakpoints hu hdu hlow (breakpointCheck_sound hx.1) (breakpointCheck_sound hx.2)
+    exact WrappedPartitions.le_of_breakpoints hu hdu hlow (breakpointCheck_sound hx.1) (breakpointCheck_sound hx.2)
 
 def wrappedPartitionSquares (xs : List ℕ) : ℕ := (xs.map (fun z => z ^ 2)).sum
 

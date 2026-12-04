@@ -239,32 +239,18 @@ private theorem only_pattern_of_downsets (T : Sections 4) {m u v : ℕ}
     (81 - m, u, v) = (42, 18, 18) ∧ lossTotals T = (39, 27, 27) ∧
       MixedMass.isExceptional (lossVector T 0, lossVector T 1, lossVector T 2,
         lossVector T 3) = true := by
-  have hspread : 81 - m - u ≤ 24 := by
-    have h := (sectionRange_le_transverseLoss T).trans htrans
-    rw [h0, h1, h2] at h
-    dsimp [MixedMass.spread] at h
-    omega
   have hlo' (s : Fin 3) : MixedMass.p4 (T s).card ≤ basisLoss (T s) coordinateAxis := by
     rw [p4_eq_profileFour _ (by simpa using (T s).card_le_univ)]
     exact coordinateBasisLoss_four (T s)
   have hlo : MixedMass.le (MixedMass.lower (81 - m, u, v)) (lossTotals T) = true := by
     rw [← h0, ← h1, ← h2]
     simp [lossTotals, MixedMass.lower, MixedMass.le, hlo']
-  have hbudget : MixedMass.sum (lossTotals T) ≤ 96 := by
-    have h (i : Fin 4) := hcap i
-    simp only [Fin.sum_univ_three] at h
-    have hh0 := h 0
-    have hh1 := h 1
-    have hh2 := h 2
-    have hh3 := h 3
-    simp only [lossTotals, MixedMass.sum, basisLoss_eq_sum_axes, Fin.sum_univ_four]
-    omega
   have hdir (i : Fin 4) : MixedMass.AdmitsDirection (81 - m, u, v)
       (lossTotals T) (lossVector T i) := by
     rw [← h0, ← h1, ← h2]
     exact admitsDirection T i hdown (hcap i) htrans
-  rw [lossTotals_eq_fourSum T] at hlo hbudget hdir ⊢
-  exact MixedMass.only_pattern hm huv hv hspread hlo hbudget (hdir 0) (hdir 1) (hdir 2) (hdir 3)
+  rw [lossTotals_eq_fourSum T] at hlo hdir ⊢
+  exact MixedMass.only_pattern hm huv hv hlo (hdir 0) (hdir 1) (hdir 2) (hdir 3)
 
 /-- With the majority section first and minority sections ordered by mass, the
 geometric caps force the certified exceptional pattern on the compressed grid. -/
@@ -374,16 +360,15 @@ private theorem rankOne_axisLoss {X : Finset (Ambient 1)} (hX : CoordinateDownse
   rw [axisLoss_eq_slice_spread (0 : Fin 1) hX, card_eq_sum_slices (0 : Fin 1), ternary_sum]
   split <;> omega
 
-private theorem rankTwo_small_lower {X : Finset (Ambient 2)} (hX : CoordinateDownset X) :
-    (X.card = 1 → 2 ≤ basisLoss X coordinateAxis) ∧
-      (X.card = 4 → 4 ≤ basisLoss X coordinateAxis) := by
+private theorem rankTwo_small_loss {X : Finset (Ambient 2)} (hX : CoordinateDownset X) :
+    (X.card = 1 → basisLoss X coordinateAxis = 2) ∧
+      (X.card = 4 → basisLoss X coordinateAxis = 4) := by
   let i : Fin 2 := 0
   let a := (slice i X 2).card
   let b := (slice i X 1).card
   let c := (slice i X 0).card
   have hab : a ≤ b := card_le_card (slice_antitone i hX (by decide))
   have hbc : b ≤ c := card_le_card (slice_antitone i hX (by decide))
-  have hc : c ≤ 3 := slice_card_le i X 0
   have hmass : X.card = a + b + c := by
     rw [card_eq_sum_slices i, ternary_sum]
     dsimp only [a, b, c]
@@ -396,7 +381,7 @@ private theorem rankTwo_small_lower {X : Finset (Ambient 2)} (hX : CoordinateDow
     simp only [hl, MixedMass.p2row, a, b, c]
     ac_rfl
   rw [hmass, hcost]
-  exact MixedMass.rank_two_small hab hbc hc
+  exact MixedMass.rank_two_small hab hbc
 
 /-- The two possible rows force either even remaining losses or a combined
 remaining loss of at least eight. -/
@@ -415,7 +400,7 @@ private theorem six_point_downset_impossible {X : Finset (Ambient 3)}
     dsimp only [a, b, c]
     omega
   have hspread : c - a = 3 := (axisLoss_eq_slice_spread i hX).symm.trans (hloss i)
-  rcases MixedMass.six_point_slice hab hbc hsum hspread with hrow | hrow
+  rcases MixedMass.six_point_slice.mp ⟨hab, hbc, hsum, hspread⟩ with hrow | hrow
   · simp only [Prod.mk.injEq] at hrow
     have hempty : slice i X 2 = ∅ := card_eq_zero.mp hrow.1
     have heq : slice i X 1 = slice i X 0 :=
@@ -426,9 +411,9 @@ private theorem six_point_downset_impossible {X : Finset (Ambient 3)}
     have hj := (heven 0).symm.trans (hloss (i.succAbove 0))
     omega
   · simp only [Prod.mk.injEq] at hrow
-    have hlo0 := (rankTwo_small_lower (coordinateDownset_slice i hX 0)).2 hrow.2.2
-    have hlo1 := (rankTwo_small_lower (coordinateDownset_slice i hX 1)).1 hrow.2.1
-    have hlo2 := (rankTwo_small_lower (coordinateDownset_slice i hX 2)).1 hrow.1
+    have hlo0 := (rankTwo_small_loss (coordinateDownset_slice i hX 0)).2 hrow.2.2
+    have hlo1 := (rankTwo_small_loss (coordinateDownset_slice i hX 1)).1 hrow.2.1
+    have hlo2 := (rankTwo_small_loss (coordinateDownset_slice i hX 2)).1 hrow.1
     have htotal := basisLoss_eq_axis_add_slice_losses i X
     simp only [basisLoss_eq_sum_axes X, Fin.sum_univ_three, hloss, ternary_sum] at htotal
     omega
@@ -447,31 +432,12 @@ namespace D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.Residue25
 
 open TwentyFourToTwentySeven TwentyFourToTwentySeven.FiberOccupancy
 
-/-- An exceptional downset family would have an eighteen-point section whose
-zero-loss axis yields a six-point downset with loss three along every axis. -/
-theorem exceptional_downsets_impossible (U : Sections 4)
-    (hdown : ∀ s, CoordinateDownset (U s))
-    (hsizes : ((U 0).card, (U 1).card, (U 2).card) = (42, 18, 18))
-    (_htotals : lossTotals U = (39, 27, 27))
-    (hpattern : MixedMass.isExceptional
-      (lossVector U 0, lossVector U 1, lossVector U 2, lossVector U 3) = true) : False := by
-  have hmass : (U 1).card = 18 := congrArg (fun sizes : MixedMass.Triple => sizes.2.1) hsizes
-  obtain ⟨i, hzero, hother⟩ : ∃ i : Fin 4, axisLoss (U 1) i = 0 ∧
-      ∀ j : Fin 4, j ≠ i → axisLoss (U 1) j = 9 := by
-    simp only [MixedMass.isExceptional, Bool.or_eq_true, beq_iff_eq] at hpattern
-    rcases hpattern with ((h | h) | h) | h
-    case' inl.inl.inl => refine ⟨0, ?_, ?_⟩
-    case' inl.inl.inr => refine ⟨1, ?_, ?_⟩
-    case' inl.inr => refine ⟨2, ?_, ?_⟩
-    case' inr => refine ⟨3, ?_, ?_⟩
-    all_goals
-      simp only [lossVector, Prod.mk.injEq] at h
-      first
-      | tauto
-      | intro j hj
-        fin_cases j <;> first | exact (hj rfl).elim | tauto
-  obtain ⟨Y, hY, hYmass, hYloss⟩ :=
-    six_point_downset_of_eighteen i (hdown 1) hmass hzero hother
+/-- An eighteen-point downset with losses zero, nine, nine and nine would
+factor through a six-point downset with loss three along every axis. -/
+theorem exceptional_downsets_impossible (X : Finset (Ambient 4)) (i : Fin 4)
+    (hdown : CoordinateDownset X) (hmass : X.card = 18) (hzero : axisLoss X i = 0)
+    (hother : ∀ j : Fin 4, j ≠ i → axisLoss X j = 9) : False := by
+  obtain ⟨Y, hY, hYmass, hYloss⟩ := six_point_downset_of_eighteen i hdown hmass hzero hother
   exact six_point_downset_impossible hY hYmass hYloss
 
 end D5.S0.FiniteGeometry.JohnsonRaviSmallShiftMaximum.Residue25
