@@ -901,19 +901,40 @@ private theorem order_eq_of_eval_root [Fact (Irreducible P)] {x : L} (hx : aeval
   rfl
 
 /-- The coefficient criterion inside any specified cubic extension of the base field. -/
-theorem success_iff_every_root_generates [Finite L] (hL : Module.finrank K L = 3) :
+theorem success_iff_every_root_generates (hL : Module.finrank K L = 3) :
     (ZeroPeriod a₁ a₂ a₃ (projectiveLength K) ∧
       PerfectDifferences a₁ a₂ a₃ (projectiveLength K)) ↔
-    (Irreducible P ∧ ∀ x : L, aeval x P = 0 →
+    (∀ x : L, aeval x P = 0 →
       ∃ u : Lˣ, (u : L) = x ∧ Subgroup.zpowers (unitClass K L u) = ⊤) := by
+  let : Module.Finite K L := Module.finite_of_finrank_eq_succ hL
+  let : Finite L := Module.finite_of_finite K
   simp only [← Subgroup.card_eq_iff_eq_top, Nat.card_zpowers]
   rw [projective_quotient_card K L hL, success_iff_irreducible_and_projective_order]
   constructor
-  · rintro ⟨hi, ho⟩
+  · rintro ⟨hi, ho⟩ x hx
     let := Fact.mk hi
-    refine ⟨hi, fun x hx => ⟨Units.mk0 x (eval_root_ne_zero K L a₁ a₂ a₃ hx), rfl, ?_⟩⟩
+    refine ⟨Units.mk0 x (eval_root_ne_zero K L a₁ a₂ a₃ hx), rfl, ?_⟩
     rwa [order_eq_of_eval_root K L a₁ a₂ a₃ hx]
-  · rintro ⟨hi, hroots⟩
+  · intro hroots
+    have hi : Irreducible P := by
+      apply irreducible_of_degree_le_three_of_not_isRoot
+      · simp [characteristic_natDegree]
+      intro y hy
+      have hyL : aeval (algebraMap K L y) P = 0 := by
+        rw [aeval_algebraMap_apply_eq_algebraMap_eval, show Polynomial.eval y P = 0 from hy, map_zero]
+      obtain ⟨u, hu, ho⟩ := hroots _ hyL
+      have hy0 : y ≠ 0 := by
+        intro h
+        rw [h, map_zero] at hu
+        exact u.ne_zero hu
+      have hclass : unitClass K L u = 1 := by
+        unfold unitClass
+        rw [QuotientGroup.eq_one_iff]
+        exact ⟨Units.mk0 y hy0, Units.ext hu.symm⟩
+      rw [hclass, orderOf_one] at ho
+      have hq : 1 < Fintype.card K := Fintype.one_lt_card
+      unfold projectiveLength at ho
+      omega
     let := Fact.mk hi
     let e := eqvToCubicExtension K L a₁ a₂ a₃ hL
     let x := e (AdjoinRoot.root P)

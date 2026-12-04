@@ -25,7 +25,7 @@ internal sealed class AlexeevMixonConstruction15Document : IScribeDocumentDefini
         H("Cubic recurrence coefficients for Singer difference sets"), Blocks(
             Paragraph(Text("Let K be a finite field of size q. The recurrence for a coefficient triple a starts at x(0) = x(1) = 0 and x(2) = 1, with x(n+3) = a₁ x(n+2) + a₂ x(n+1) + a₃ x(n). The polynomial characteristic(a) is X³ − a₁ X² − a₂ X − a₃. For v = q² + q + 1 the ordered pair of residues represented by ((b+r) mod v, b) has difference r. Its two entries belong to the zero set exactly when both displayed sequence values vanish.")),
             Node("criterion", "Classification by root classes", "success_iff_every_root_generates", Criterion(),
-                "The coefficient triple succeeds if its zero indicator has period v and each nonzero residue has exactly one ordered difference representation by zeros. In each finite cubic extension L of K, this is equivalent to irreducibility and to every root being the value of a unit whose class generates the quotient of L units by the image of K units. Irreducibility ensures a root exists in the given cubic extension."),
+                "The coefficient triple succeeds if its zero indicator has period v and each nonzero residue has exactly one ordered difference representation by zeros. In each degree-three extension L of K, this is equivalent to every root being the value of a unit whose class generates the quotient of L units by the image of K units. The degree condition makes L finite. A base-field root either has no unit representative or gives the identity class in a quotient of order v > 1. Thus the root condition implies irreducibility, and the irreducible cubic has a root in L. Projective order is a further constraint on irreducible cubics. Over the field of four elements, X³ + X + 1 is irreducible and its roots have projective order 7, while v = 21."),
             Node("count", "Number of successful coefficient triples", "card_successful", Count(),
                 "Successful(K) is the set of all triples in K cubed satisfying the same zero-period and ordered-difference conditions. The cyclic quotient contributes Euler's totient of its order as the number of generators. Every generator has q − 1 lifts, and each successful cubic has exactly three roots in the cubic extension. The displayed division is natural-number division and is exact."),
             Paragraph(Text("A zero period forces the companion operator to return as a scalar. Uniqueness of differences makes v the first positive return. A base-field root would place the normalized orbit in an affine plane with only q² points. In the irreducible case a full projective orbit gives one point in the intersection of two distinct zero planes, as in the Singer construction. Hall's reduced-cycle calculation gives the prime-field predecessor of the zero-pair count. The classification concerns triples of this recurrence. Classifying arbitrary cyclic perfect difference sets is a separate question."))), []));
@@ -46,9 +46,9 @@ internal sealed class AlexeevMixonConstruction15Document : IScribeDocumentDefini
         Formula root = All(x, L, Imp(Eq(Call("aeval", x, P), Zero),
             Bind(Exists, u, Units(L), And(Eq(Call("val", u), x),
                 Eq(Call("zpowers", classOf), Named("top"))))));
-        Formula iff = IffOf(And(periodic, differences), And(Call("Irreducible", P), root));
+        Formula iff = IffOf(And(periodic, differences), root);
         return Base(All(L, Named("Type"), Seq(Instance("Field", L), Instance("Algebra", K, L),
-            Instance("Finite", L), All(A, Seq(K, Sp, Times, Sp, K, Sp, Times, Sp, K),
+            All(A, Seq(K, Sp, Times, Sp, K, Sp, Times, Sp, K),
                 Imp(Eq(Call("finrank", K, L), Three), iff)))));
     }
 
