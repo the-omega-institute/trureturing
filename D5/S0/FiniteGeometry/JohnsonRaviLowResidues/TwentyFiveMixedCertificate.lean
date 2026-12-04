@@ -206,7 +206,7 @@ private theorem occupancy_complete {m u v : Nat}
   refine ⟨u-(a-24), List.mem_range.mpr (by omega), ?_⟩
   have hu' : a-24+(u-(a-24)) = u := by omega
   change _ ∈ (List.range (41-(a-24+(u-(a-24))))).filterMap _
-  simp only [hu'] 
+  simp only [hu']
   apply List.mem_filterMap.mpr
   refine ⟨v-u, List.mem_range.mpr (by omega), ?_⟩
   have hv' : u+(v-u) = v := by omega
