@@ -5,22 +5,21 @@
    anchors: []
    utility: none
    digest: The common-gate correction has four quaternion targets with sharp one-to-four-menu thresholds. -/
-import D5.S3.Geometry.UnitQuaternions.BilateralRouteMoments
+import D5.S3.Geometry.UnitQuaternions.PairedFrameFixedMounts
+import D5.S3.Geometry.UnitQuaternions.BilateralTiltGram
 import Mathlib.Tactic
 
 set_option autoImplicit false
 noncomputable section
 namespace D5.S3.Geometry.UnitQuaternions.PairedFrameCorrectionMenu
 open HurwitzEndpointMoment (Address Gate unit sign)
-open BilateralRouteMoments (endpoint)
+open BilateralRouteMoments (endpoint unit_normSq)
+open BilateralTiltGram (dot)
 open scoped Quaternion
 
-def frame (b : Bool) (g : Gate) : ℍ[ℝ] := unit g.1 * endpoint b * star (unit g.2)
+/-- The native paired frame at a joint address. -/
+abbrev frame (b : Bool) (g : Gate) : ℍ[ℝ] := PairedFrameFixedMounts.frame b g.1 g.2
 def corrector (g : Gate) : ℍ[ℝ] := frame true g * star (frame false g)
-
-private theorem unit_energy (a : Address) : Quaternion.normSq (unit a) = 1 := by
-  obtain ⟨a,b,c⟩ := a
-  cases a <;> cases b <;> cases c <;> norm_num [unit,sign,Quaternion.normSq_def']
 
 private theorem centre_product :
     endpoint true * star (endpoint false) = (⟨180/181,19/181,0,0⟩ : ℍ[ℝ]) := by
@@ -33,9 +32,9 @@ private theorem corrector_eq (g : Gate) :
     corrector g = ⟨180/181,0,
       19/181*((sign g.1.1*sign g.1.2.1+sign g.1.2.2)/2),
       19/181*((sign g.1.1*sign g.1.2.2-sign g.1.2.1)/2)⟩ := by
-  have r : star (unit g.2)*unit g.2 = 1 := by rw [Quaternion.star_mul_self,unit_energy];rfl
+  have r : star (unit g.2)*unit g.2 = 1 := by rw [Quaternion.star_mul_self,unit_normSq];rfl
   have cancel : corrector g = unit g.1 * (endpoint true * star (endpoint false)) * star (unit g.1) := by
-    simp only [corrector,frame,star_mul,star_star]
+    simp only [corrector,frame,PairedFrameFixedMounts.frame,star_mul,star_star]
     calc
       _ = unit g.1 * endpoint true * (star (unit g.2) * unit g.2) *
           star (endpoint false) * star (unit g.1) := by noncomm_ring
@@ -47,15 +46,11 @@ private theorem corrector_eq (g : Gate) :
 abbrev Q := ℍ[ℝ]
 abbrev UnitCorrection := {q : Q // Quaternion.normSq q = 1}
 
-/-- The real Euclidean dot product of quaternion coordinates. -/
-def dot (q v : Q) : ℝ :=
-  q.re * v.re + q.imI * v.imI + q.imJ * v.imJ + q.imK * v.imK
-
 /-- On unit lifts this is the squared absolute projective overlap. -/
 def squaredOverlap (q v : Q) : ℝ := (dot q v) ^ 2
 
-private theorem dot_eq_re_mul_star (q v : Q) : dot q v = (q * star v).re := by
-  simp only [dot, Quaternion.re_mul, Quaternion.re_star, Quaternion.imI_star,
+private theorem coordinate_dot_eq_spin_dot (q v : Q) : dot q v = PairedHopfSupport.dot q v := by
+  simp only [dot, PairedHopfSupport.dot, Quaternion.re_mul, Quaternion.re_star, Quaternion.imI_star,
     Quaternion.imJ_star, Quaternion.imK_star] ; ring
 
 private theorem dot_add_right (q u v : Q) : dot q (u + v) = dot q u + dot q v := by
@@ -75,7 +70,7 @@ private theorem dot_sq_le_normSq (q v : Q) :
     dot q v ^ 2 ≤ Quaternion.normSq q * Quaternion.normSq v := by
   have h : Quaternion.normSq (q * star v) = Quaternion.normSq q * Quaternion.normSq v := by
     rw [map_mul, Quaternion.normSq_star]
-  rw [dot_eq_re_mul_star, ← h]
+  rw [coordinate_dot_eq_spin_dot, PairedHopfSupport.dot, ← h]
   simp only [Quaternion.normSq_def']
   nlinarith only [sq_nonneg (q * star v).imI, sq_nonneg (q * star v).imJ,
     sq_nonneg (q * star v).imK]
@@ -335,7 +330,8 @@ def frameScore (q : Q) (g : Gate) : ℝ := squaredOverlap (frame true g) (q * fr
 private theorem score_eq (q : Q) (g : Gate) : frameScore q g = squaredOverlap q (corrector g) := by
   have symm : dot q (corrector g) = dot (corrector g) q := by simp [dot,mul_comm]
   unfold frameScore squaredOverlap
-  rw [symm,dot_eq_re_mul_star,dot_eq_re_mul_star]
+  rw [symm, coordinate_dot_eq_spin_dot, coordinate_dot_eq_spin_dot]
+  unfold PairedHopfSupport.dot
   simp only [corrector,star_mul,mul_assoc]
 
 /-- The four sharp worst-address thresholds for a menu shared across all 64 gates. -/
