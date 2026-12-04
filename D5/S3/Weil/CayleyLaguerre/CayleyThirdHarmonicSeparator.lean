@@ -549,6 +549,57 @@ private theorem strict_noisy_defect_bound {n : ℕ} (p : Fin n → ℝ) (z : Fin
     have bound := mul_le_mul_of_nonneg_right b.le (norm_nonneg y)
     linarith only [hr,ht,strict,bound]
 
+private theorem coincident_real_error_negative {n : ℕ} (p : Fin n → ℝ)
+    (z : Fin n → ℂ) (q : Fin 3 → ℝ) (k : ℕ) (unit : ∀ i, ‖z i‖ = 1)
+    (nonneg : ∀ i, 0 ≤ p i) (common : (∑ i,p i) = ∑ i,q i)
+    (j : Fin n) (pos : 0 < p j) (apart : z j ^ k ≠ 1) :
+    (discrepancy p z q 1 1 k).re < 0 := by
+  have radius (i : Fin n) : ‖z i ^ k‖ = 1 := by simp [norm_pow, unit]
+  have upper (i : Fin n) : (z i ^ k).re ≤ 1 := (Complex.re_le_norm _).trans_eq (radius i)
+  have strict : (z j ^ k).re < 1 := by
+    refine lt_of_le_of_ne (upper j) ?_
+    intro boundary
+    have square := Complex.sq_norm_sub_sq_re (z j ^ k)
+    rw [radius, boundary] at square
+    apply apart
+    exact Complex.ext boundary (by change (z j ^ k).im = 0; nlinarith only [square])
+  have total : (∑ i, p i * (z i ^ k).re) < ∑ i,p i := by
+    apply Finset.sum_lt_sum
+    · intro i _
+      simpa only [mul_one] using mul_le_mul_of_nonneg_left (upper i) (nonneg i)
+    · exact ⟨j, Finset.mem_univ _, by simpa only [mul_one] using mul_lt_mul_of_pos_left strict pos⟩
+  have anchors (i : Fin 3) : anchor 1 1 i = 1 := by fin_cases i <;> rfl
+  simpa [discrepancy, moment, Complex.re_sum, Complex.mul_re, anchors, ←common] using
+    (sub_neg.mpr total)
+
+private theorem strict_coincident_defect {n : ℕ} (p : Fin n → ℝ)
+    (z : Fin n → ℂ) (q : Fin 3 → ℝ) (unit : ∀ i,z i * conj (z i) = 1)
+    (nonneg : ∀ i, 0 ≤ p i) (common : (∑ i,p i) = ∑ i,q i)
+    (j : Fin n) (pos : 0 < p j) (plus : z j ≠ 1) (minus : z j ≠ -1) :
+    |(∑ i,p i*normSq (vanish 1 1 (z i))) - gap p z q 1 1| <
+      30*‖discrepancy p z q 1 1 1‖ + 12*‖discrepancy p z q 1 1 2‖ := by
+  let x := discrepancy p z q 1 1 1
+  let y := discrepancy p z q 1 1 2
+  have lengths (i : Fin n) := modulus_one _ (unit i)
+  have hx : x.re < 0 := coincident_real_error_negative p z q 1 lengths nonneg common j pos (by simpa using plus)
+  have hy : y.re < 0 := coincident_real_error_negative p z q 2 lengths nonneg common j pos
+    (fun eq => (sq_eq_one_iff.mp eq).elim plus minus)
+  have coeff₁ : lowerOne 1 1 = (-15 : ℂ) := by
+    simp only [lowerOne, map_add, map_mul, map_one]
+    norm_num
+  have coeff₂ : lowerTwo 1 1 = (6 : ℂ) := by norm_num [lowerTwo]
+  have exact_error := full_correction p z q 1 1 unit (by simp) (by simp)
+  rw [common, sub_self, zero_mul, zero_add, coeff₁, coeff₂] at exact_error
+  change _ = 2*((-15 : ℂ)*x+6*y).re at exact_error
+  norm_num [Complex.add_re,Complex.mul_re] at exact_error
+  have xbound := Complex.abs_re_le_norm x
+  have ybound := Complex.abs_re_le_norm y
+  rw [abs_of_neg hx] at xbound
+  rw [abs_of_neg hy] at ybound
+  change |_ - _| < 30*‖x‖+12*‖y‖
+  exact abs_lt.mpr ⟨by linarith only [exact_error,hx,ybound,norm_nonneg x],
+    by linarith only [exact_error,hy,xbound,norm_nonneg y]⟩
+
 /-- At a three-zero packet, total energy controls the measured gap and each
 positive atom is strictly below that gap plus its lower-moment error budget. -/
 def marginLaw (read : Observation → ℂ) :=
@@ -560,7 +611,8 @@ def marginLaw (read : Observation → ℂ) :=
     let energy := fun i => p i * normSq (vanish u v (z i))
     let budget := 30*‖discrepancy p z q u v 1‖ + 12*‖discrepancy p z q u v 2‖
     (∃ i, 0 < energy i) ∧
-      (∑ i,energy i) - budget ≤ measuredGap p z q u v read ∧
+      (budget = 0 → (∑ i,energy i) = measuredGap p z q u v read) ∧
+      (0 < budget → |(∑ i,energy i) - measuredGap p z q u v read| < budget) ∧
       ∀ i, 0 < energy i → energy i - budget < measuredGap p z q u v read
 
 private theorem noisy_margin : marginLaw reading := by
@@ -578,9 +630,21 @@ private theorem noisy_margin : marginLaw reading := by
   have error := noisy_defect_bound p z q u v unit U V common
   change |(∑ i, energy i) - gap p z q u v| ≤ budget at error
   have total := (abs_le.mp error).2
-  refine ⟨⟨three t, mul_pos (pos t) (Complex.normSq_pos.mpr hit)⟩, ?_, ?_⟩
-  · change (∑ i, energy i) - budget ≤ gap p z q u v
-    linarith only [total]
+  have strict (bpos : 0 < budget) : |(∑ i,energy i) - gap p z q u v| < budget := by
+    by_cases off : ‖1 + u + v‖ < 3
+    · exact strict_noisy_defect_bound p z q u v unit U V common off bpos
+    have upper : ‖1 + u + v‖ ≤ 3 := calc
+      ‖1 + u + v‖ ≤ ‖1 + u‖ + ‖v‖ := norm_add_le _ _
+      _ ≤ (‖(1 : ℂ)‖ + ‖u‖) + ‖v‖ := by gcongr; exact norm_add_le _ _
+      _ = 3 := by rw [norm_one, modulus_one _ U, modulus_one _ V]; norm_num
+    obtain ⟨u1,v1⟩ := anchors_of_max_norm u v U V (le_antisymm upper (le_of_not_gt off))
+    obtain ⟨j,plus,minus⟩ := exists_uncovered z 1 (-1) three distinct
+    dsimp [energy,budget]
+    rw [u1,v1]
+    exact strict_coincident_defect p z q unit nonneg common (three j) (pos j) plus minus
+  refine ⟨⟨three t, mul_pos (pos t) (Complex.normSq_pos.mpr hit)⟩, ?_, strict, ?_⟩
+  · intro zero
+    exact sub_eq_zero.mp (abs_nonpos_iff.mp (zero ▸ error))
   intro i positive
   change energy i - budget < gap p z q u v
   have henergy (k : Fin n) : 0 ≤ energy k := mul_nonneg (nonneg k) (Complex.normSq_nonneg _)
@@ -598,33 +662,7 @@ private theorem noisy_margin : marginLaw reading := by
     change energy i < ∑ k,energy k at early
     linarith only [zero,early,total]
   have bpos : 0 < budget := lt_of_le_of_ne (by dsimp [budget]; positivity) (Ne.symm zero)
-  by_cases off : ‖1 + u + v‖ < 3
-  · have sharp := strict_noisy_defect_bound p z q u v unit U V common off bpos
-    change |(∑ k, energy k) - gap p z q u v| < budget at sharp
-    linarith only [(abs_lt.mp sharp).2,single]
-  · have upper : ‖1 + u + v‖ ≤ 3 := calc
-      ‖1 + u + v‖ ≤ ‖1 + u‖ + ‖v‖ := norm_add_le _ _
-      _ ≤ (‖(1 : ℂ)‖ + ‖u‖) + ‖v‖ := by gcongr; exact norm_add_le _ _
-      _ = 3 := by rw [norm_one, modulus_one _ U, modulus_one _ V]; norm_num
-    obtain ⟨u1,v1⟩ := anchors_of_max_norm u v U V (le_antisymm upper (le_of_not_gt off))
-    have separate : three 0 ≠ three 1 := by
-      intro same
-      have bad : (0 : Fin 3) = 1 := distinct (congrArg z same)
-      exact (by decide : (0 : Fin 3) ≠ 1) bad
-    have other : ∃ j : Fin 3, three j ≠ i := by
-      by_cases eq : three 0 = i
-      · exact ⟨1,fun same => separate (eq.trans same.symm)⟩
-      · exact ⟨0,eq⟩
-    obtain ⟨j, apart⟩ := other
-    have ne1 : z (three j) ≠ 1 := (geo _).2
-    have support : vanish u v (z (three j)) ≠ 0 := by
-      rw [u1,v1]
-      exact mul_ne_zero (mul_ne_zero (sub_ne_zero.mpr ne1) (sub_ne_zero.mpr ne1)) (sub_ne_zero.mpr ne1)
-    have active : 0 < energy (three j) := mul_pos (pos j) (Complex.normSq_pos.mpr support)
-    have pair := Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ ({i,three j} : Finset (Fin n)))
-      (f := energy) (fun k _ _ => henergy k)
-    have joined : energy i + energy (three j) ≤ ∑ k, energy k := by simpa [apart.symm] using pair
-    linarith only [active,joined,total]
+  linarith only [(abs_lt.mp (strict bpos)).2, single]
 
 /-- Exact first- and second-moment error transfer to the observed third harmonic. -/
 def transferLaw (read : Observation → ℂ) :=
