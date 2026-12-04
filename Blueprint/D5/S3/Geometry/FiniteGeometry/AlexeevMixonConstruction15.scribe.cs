@@ -8,7 +8,7 @@ internal sealed class AlexeevMixonConstruction15Document : IScribeDocumentDefini
 {
     private const string Prefix = "D5/S3/Geometry/FiniteGeometry/AlexeevMixonConstruction15.";
     private static readonly LibraryNoteRef Construction =
-        LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/alexeevmixon2025forbidden");
+        LibraryNoteRef.Create("D5/L/ArithUnits/alexeevmixon2025forbiddensidon");
     private static readonly LibraryNoteRef Hall =
         LibraryNoteRef.Create("D5/L/RecurrenceAlgebraic/hall1938recurring");
     private static readonly LibraryNoteRef Singer =

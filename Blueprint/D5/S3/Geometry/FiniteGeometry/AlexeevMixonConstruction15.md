@@ -14,7 +14,7 @@ $$\forall K : \operatorname{Type}, [\operatorname{Field}\left(K\right)], [\opera
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Boris Alexeev and Dustin G. Mixon (2025). *Forbidden Sidon subsets of perfect difference sets, featuring a human-assisted proof*. DOI: [10.48550/arXiv.2510.19804](https://doi.org/10.48550/arXiv.2510.19804). URL: <https://arxiv.org/pdf/2510.19804v2#page=7>.
+*Acknowledgement.* Boris Alexeev; Dustin G. Mixon (2025). *Forbidden Sidon subsets of perfect difference sets, featuring a human-assisted proof*. DOI: [10.48550/arXiv.2510.19804](https://doi.org/10.48550/arXiv.2510.19804). URL: <https://arxiv.org/abs/2510.19804v2>.
 
 *Acknowledgement.* Marshall Hall (1938). *An isomorphism between linear recurring sequences and algebraic rings*. DOI: [10.1090/S0002-9947-1938-1501967-8](https://doi.org/10.1090/S0002-9947-1938-1501967-8). URL: <https://archive.org/details/sim_american-mathematical-society-transactions_july-december-1938_44/page/214/mode/2up>.
 
@@ -32,7 +32,7 @@ $$\forall K : \operatorname{Type}, [\operatorname{Field}\left(K\right)], [\opera
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Boris Alexeev and Dustin G. Mixon (2025). *Forbidden Sidon subsets of perfect difference sets, featuring a human-assisted proof*. DOI: [10.48550/arXiv.2510.19804](https://doi.org/10.48550/arXiv.2510.19804). URL: <https://arxiv.org/pdf/2510.19804v2#page=7>.
+*Acknowledgement.* Boris Alexeev; Dustin G. Mixon (2025). *Forbidden Sidon subsets of perfect difference sets, featuring a human-assisted proof*. DOI: [10.48550/arXiv.2510.19804](https://doi.org/10.48550/arXiv.2510.19804). URL: <https://arxiv.org/abs/2510.19804v2>.
 
 *Acknowledgement.* Marshall Hall (1938). *An isomorphism between linear recurring sequences and algebraic rings*. DOI: [10.1090/S0002-9947-1938-1501967-8](https://doi.org/10.1090/S0002-9947-1938-1501967-8). URL: <https://archive.org/details/sim_american-mathematical-society-transactions_july-december-1938_44/page/214/mode/2up>.
 
