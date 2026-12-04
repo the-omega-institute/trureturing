@@ -257,8 +257,13 @@ ifneq ($(value FILEMAP_PRODUCER),)
 filemap-conform:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check filemap-conform $(if $(value FILEMAP_SCOPE),--scope "$$QUERY_SCOPE") --producer-write-set "$$QUERY_PRODUCER"
 else
+ifeq ($(wildcard Meta/tools-release.json),)
+ifneq ($(and $(wildcard .config/mise/conf.d/compiled-judge.toml),$(wildcard .config/mise/conf.d/compiled-judge-runtime.toml)),)
+filemap_lean_runtime = mise install http:trureturing-compiled-judge-runtime && filemap_runtime="$$(mise which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)" && TRURETURING_FILEMAP_COMPILED_JUDGE_RUNTIME="$$filemap_runtime"
+endif
+endif
 filemap-conform: | $(if $(wildcard Meta/tools-release.json),install-tools)
-	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check http:chrono-ci http:trureturing-scribe-filemap -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check filemap-conform $(if $(value FILEMAP_SCOPE),--scope "$$QUERY_SCOPE")
+	@$(filemap_lean_runtime) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/filemap-producer exec http:trureturing-ci-check http:chrono-ci http:trureturing-scribe-filemap -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check filemap-conform $(if $(value FILEMAP_SCOPE),--scope "$$QUERY_SCOPE")
 endif
 
 scribe-release:
