@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Analysis;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Analysis.FermionicRenyiStieltjes;
 
 internal sealed class FermionicRenyiStieltjesDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/Analysis/FermionicRenyiStieltjes";
+    private const string Module = "D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel";
     private static LibraryNoteRef Source => LibraryNoteRef.Create("D5/L/Entropy/camilolandieliens2019renyissa");
 
     private static Formula X(string name) => name switch

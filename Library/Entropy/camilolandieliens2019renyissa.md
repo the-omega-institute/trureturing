@@ -9,7 +9,7 @@ claim: "The paper expresses the Rényi entropies of bosonic and fermionic Gaussi
 strata_touched:
   - D5/S3/Quantum/Thermal/GaussianRenyiStrongSubadditivity
   - D5/S3/Quantum/Analysis/BosonicRenyiStieltjes
-  - D5/S3/Quantum/Analysis/FermionicRenyiStieltjes
+  - D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel
   - D5/S3/Quantum/Analysis/BosonicRenyiStieltjes/PoissonWeight
 license: citation-only
 triage: anchor
@@ -93,7 +93,7 @@ violation here as well.
 
 For 0<α<1 and |λ|≤1, the single-mode entropy is
 hα(λ)=log(((1+λ)/2)^α+((1−λ)/2)^α)/(1−α). The module
-`D5/S3/Quantum/Analysis/FermionicRenyiStieltjes` gives the explicit density
+`D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel` gives the explicit density
 
 wα(x)=2α sin(πα)(1−x²)^(α−1) /
 [π(1−α)((1+x)^(2α)+(1−x)^(2α)+2(1−x²)^α cos(πα))]

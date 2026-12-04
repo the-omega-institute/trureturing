@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Analysis/FermionicRenyiStieltjes
+/- GID: D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel
    generality: G
-   mirror-B: D5/B/S3/Quantum/Analysis/FermionicRenyiStieltjes
+   mirror-B: D5/B/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
@@ -13,7 +13,7 @@ Stieltjes formula into a positive fermionic formula. Multiplying the bosonic
 formula by its order minus one includes order one as the zero identity, so the
 argument also covers `α = 1 / 2`. The bosonic endpoint supplies pure modes. -/
 
-namespace D5.S3.Quantum.Analysis.FermionicRenyiStieltjes
+namespace D5.S3.Quantum.Analysis.FermionicRenyiStieltjes.PositiveKernel
 
 open Real Set MeasureTheory
 
@@ -291,4 +291,4 @@ theorem stieltjes_representation {α l : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
 
 end
 
-end D5.S3.Quantum.Analysis.FermionicRenyiStieltjes
+end D5.S3.Quantum.Analysis.FermionicRenyiStieltjes.PositiveKernel

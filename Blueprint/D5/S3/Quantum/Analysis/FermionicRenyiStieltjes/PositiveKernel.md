@@ -10,7 +10,7 @@ This scalar theorem supplies the kernel needed by the fermionic Gaussian conject
 
 $$\forall (\alpha: \mathbb{R}), (\forall (\lambda: \mathbb{R}), ((\operatorname{renyiFunction}\left(\alpha, \lambda\right): \mathbb{R}) = \frac{\operatorname{Real.log}\left(((\frac{(1) + (\lambda)}{2})^{\alpha}) + ((\frac{(1) - (\lambda)}{2})^{\alpha})\right)}{(1) - (\alpha)}))$$
 
-*Formalization.* `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.renyiFunction` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.renyiFunction` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -24,7 +24,7 @@ The physical covariance eigenvalue lies between minus one and one. The two occup
 
 $$\forall (\alpha: \mathbb{R}), (\forall (x: \mathbb{R}), ((\operatorname{renyiWeight}\left(\alpha, x\right): \mathbb{R}) = \frac{(((2) \cdot (\alpha)) \cdot (\operatorname{Real.sin}\left((\operatorname{Real.pi}) \cdot (\alpha)\right))) \cdot (((1) - ((x)^{2}))^{(\alpha) - (1)})}{((\operatorname{Real.pi}) \cdot ((1) - (\alpha))) \cdot (((((1) + (x))^{(2) \cdot (\alpha)}) + (((1) - (x))^{(2) \cdot (\alpha)})) + (((2) \cdot (((1) - ((x)^{2}))^{\alpha})) \cdot (\operatorname{Real.cos}\left((\operatorname{Real.pi}) \cdot (\alpha)\right))))}))$$
 
-*Formalization.* `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.renyiWeight` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.renyiWeight` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -38,7 +38,7 @@ The plus sign before the cosine term distinguishes this density from the bosonic
 
 $$\forall (\alpha: \mathbb{R}), (\forall (x: \mathbb{R}), ((0 < \alpha) \Rightarrow ((\alpha < 1) \Rightarrow ((0 \le x) \Rightarrow ((x < 1) \Rightarrow (0 < \operatorname{renyiWeight}\left(\alpha, x\right)))))))$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.weight_pos` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.weight_pos` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -52,7 +52,7 @@ Put a=(1+x)^α and b=(1−x)^α. The final denominator factor is (a+b cos(πα))
 
 $$\forall (\alpha: \mathbb{R}), ((0 < \alpha) \Rightarrow ((\alpha < 1) \Rightarrow (\operatorname{MeasureTheory.IntegrableOn}\left(\operatorname{renyiWeight}\left(\alpha\right), \operatorname{Set.Ioo}\left((0: \mathbb{R}), 1\right), \operatorname{MeasureTheory.volume}\right))))$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.weight_integrable` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.weight_integrable` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -66,7 +66,7 @@ Multiply the bosonic density of order β by β−1. At β=1 this scaled density 
 
 $$\forall (\alpha: \mathbb{R}), ((0 < \alpha) \Rightarrow ((\alpha < 1) \Rightarrow (\int_{(x: \mathbb{R}) \in \operatorname{Set.Ioo}\left((0: \mathbb{R}), 1\right)} (\operatorname{renyiWeight}\left(\alpha, x\right))\,dx = \frac{\alpha}{(2) \cdot ((1) - (\alpha))})))$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.weight_mass` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.weight_mass` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -80,7 +80,7 @@ The scaled bosonic mass is (β−1)/2, including its zero value at β=1. Subtrac
 
 $$\forall (\alpha: \mathbb{R}), (\forall (\lambda: \mathbb{R}), ((0 < \alpha) \Rightarrow ((\alpha < 1) \Rightarrow ((\operatorname{abs}\left(\lambda\right) \le 1) \Rightarrow ((\operatorname{MeasureTheory.IntegrableOn}\left(\lambda (x: \mathbb{R}) \mapsto ((\operatorname{renyiWeight}\left(\alpha, x\right)) \cdot (\operatorname{Real.log}\left((1) - (((\lambda)^{2}) \cdot ((x)^{2}))\right))), \operatorname{Set.Ioo}\left((0: \mathbb{R}), 1\right), \operatorname{MeasureTheory.volume}\right)) \land (\operatorname{renyiFunction}\left(\alpha, \lambda\right) = (\operatorname{Real.log}\left(2\right)) + (\int_{(x: \mathbb{R}) \in \operatorname{Set.Ioo}\left((0: \mathbb{R}), 1\right)} ((\operatorname{renyiWeight}\left(\alpha, x\right)) \cdot (\operatorname{Real.log}\left((1) - (((\lambda)^{2}) \cdot ((x)^{2}))\right)))\,dx)))))))$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.stieltjes_representation` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.stieltjes_representation` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -92,10 +92,10 @@ For 0<λ≤1 set ν=1/λ, A=(ν+1)/2 and B=(ν−1)/2. The identity A^(2α)−B^
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.renyiFunction`
-- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.renyiWeight`
-- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.stieltjes_representation`
-- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.weight_integrable`
-- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.weight_mass`
-- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes.weight_pos`
-- Dependency: [D5/S3/Quantum/Analysis/BosonicRenyiStieltjes](BosonicRenyiStieltjes.md)
+- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.renyiFunction`
+- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.renyiWeight`
+- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.stieltjes_representation`
+- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.weight_integrable`
+- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.weight_mass`
+- Truth anchor: `D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel.weight_pos`
+- Dependency: [D5/S3/Quantum/Analysis/BosonicRenyiStieltjes](../BosonicRenyiStieltjes.md)
