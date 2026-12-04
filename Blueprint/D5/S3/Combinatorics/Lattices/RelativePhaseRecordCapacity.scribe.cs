@@ -7,17 +7,23 @@ internal sealed class RelativePhaseRecordCapacityDocument : IScribeDocumentDefin
     private const string Prefix = "D5/S3/Combinatorics/Lattices/RelativePhaseRecordCapacity.";
 
     private static readonly LibraryNoteRef ZonotopeSource =
-        LibraryNoteRef.Create("D5/L/Combinatorics/ardilabeckmcwhirter2020coxeter");
+        LibraryNoteRef.Create("D5/L/Convexity/ardilabeckmcwhirter2020coxeter");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Relative phase record capacity",
         H("Counting records in three lattice directions"),
         Blocks(
-            Paragraph(Text("The definition and the first five theorems are ported from "
-                + "https://github.com/the-omega-institute/trureturing-requests/issues/1391. "
-                + "The observation protocol is described in "
+            Paragraph(Text("The repeated-loop internal reference is described in "
                 + "https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7394540935. "
-                + "The final theorem assembles the three explicit attainments for every total.")),
+                + "The arbitrary-word mask model, the finite-image definition, and the first five "
+                + "theorems are supplied in https://github.com/the-omega-institute/trureturing-requests/issues/1391. "
+                + "For interior arc parameters, a common phase across factors, and a phase difference "
+                + "whose ratio to a full turn is irrational, that protocol identifies two words' "
+                + "rotation-invariant final density operators exactly when their two relative integer "
+                + "counts agree. A zero column contributes no active slot. Replacing a nonzero column "
+                + "by its negative translates the attainable record set and preserves its cardinality. "
+                + "The theorems below give the arithmetic of the normalized unsigned record set. "
+                + "The final theorem assembles the three explicit attainments for every active total.")),
             Entry("records", "The relative integer records", "records", DescribeRole.Definition,
                 "For natural multiplicities a, b, c, take all triples of integers with "
                 + "0 ≤ i ≤ a, 0 ≤ j ≤ b, and 0 ≤ k ≤ c. The record of a triple is (i+k, j+k). "
