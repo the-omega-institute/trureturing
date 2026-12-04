@@ -76,5 +76,20 @@ internal sealed class GibbsHiddenProcessDocument : IScribeDocumentDefinition
                         + "Section 4, Definition 3 and Eqs. (12)–(13), formulate channel "
                         + "marginals directly. The equality and diamond formula above are for "
                         + "the two constructed semigroups."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem),
+            new DocumentBlock.Section(H("Finite-time caloric bounds and reset records"), Blocks(
+                Paragraph(Text(
+                    "Cruz, arXiv:2612.03866v1, Section V, asks how equilibrium caloric bounds "
+                    + "extend to finite-time driving with system–environment interactions. "
+                    + "Consider a driven qubit initially at Gibbs equilibrium, with prescribed gap, "
+                    + "Poisson reset rate and angular speed cap. The coherent interaction picture "
+                    + "preserves the speed of the Hamiltonian axis. Up to an integrated speed cap "
+                    + "of π, a great circle using the full cap minimizes every pairwise axis dot product.")),
+                Paragraph(Text(
+                    "The same drive maximizes entropy, terminal energy, bath heat and input work "
+                    + "at every prefix. The conditional system state given the last reset time is "
+                    + "the corresponding coherently propagated Gibbs state. For each fixed "
+                    + "coarsening of the timestamp, the same drive maximizes the conditional "
+                    + "information in the full timestamp. The Library proof gives the maxima as "
+                    + "integrals against the last reset time law.")))))));
 }
