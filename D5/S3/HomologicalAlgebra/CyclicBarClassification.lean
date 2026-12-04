@@ -201,7 +201,7 @@ private theorem primitive_step_wrap (C : CyclicCoordinates G n)
   · have hi : C.index (b * C.generator) = C.index b + 1 := by
       rw [← hp, C.index_pow _ hlt]
     have hne : C.index b + 1 ≠ n := ne_of_lt hlt
-    simp only [if_neg hne, sub_zero, primitive, hi, prefix_succ, C.pow_index]
+    simp only [ite_eq_right hne, sub_zero, primitive, hi, prefix_succ, C.pow_index]
   · have hb := C.index_lt b
     have hwrap : C.index b + 1 = n := by omega
     have hbg : b * C.generator = 1 := by rw [← hp, hwrap, C.period]
@@ -213,7 +213,7 @@ private theorem primitive_step_wrap (C : CyclicCoordinates G n)
         _ = row C f a := by
           change «prefix» C f a (C.index b + 1) = «prefix» C f a n
           rw [hwrap]
-    rw [hbg, primitive_one, if_pos hwrap, hs, sub_self]
+    rw [hbg, primitive_one, ite_eq_left hwrap, hs, sub_self]
 
 /-- Zero rows remove the wrap defect. No cocycle or normalization
 hypothesis is needed for this recurrence. -/
@@ -316,7 +316,7 @@ private theorem normalize_normalized (f : G → G → G → M) (hc : IsThreeCocy
   have h1 := hc 1 1 a b
   have h2 := hc a 1 1 b
   have h3 := hc a b 1 1
-  simp only [one_mul, mul_one, h0] at h1 h2 h3
+  simp only [one_mul, mul_one] at h1 h2 h3
   dsimp only [normalize, normalizationCorrection, coboundary]
   simp only [one_mul, mul_one, h0]
   constructor
@@ -346,6 +346,7 @@ private theorem normalize_evaluation (C : CyclicCoordinates G n) (f : G → G �
   change cyclicEvaluation f C.generator n -
     cyclicEvaluation (coboundary (normalizationCorrection f)) C.generator n = _
   rw [evaluation_coboundary C, sub_zero]
+  rfl
 
 /-- A concrete primitive for an arbitrary, possibly unnormalized, cocycle. -/
 private def totalPrimitive (C : CyclicCoordinates G n) (f : G → G → G → M) (a b : G) : M :=
