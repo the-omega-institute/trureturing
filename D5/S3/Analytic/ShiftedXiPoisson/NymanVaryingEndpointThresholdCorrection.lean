@@ -238,7 +238,7 @@ private theorem weighted_correction_limit (k : ℕ) {a₀ : ℝ} (ha₀ : 1/2 < 
 open D5.S3.Analytic.ShiftedXiPoisson.NymanThreeEndpointThresholdScale
 open D5.S3.Analytic.ShiftedXiPoisson.NymanVaryingEndpointThresholdScale
 
-private theorem root_tendsto_zero (k : ℕ) (hk : Odd k)
+theorem root_tendsto_zero (k : ℕ) (hk : Odd k)
     (p q z : ℝ → ℝ) (hq : Tendsto q (𝓝[>] 0) (𝓝 0))
     (hpq : ∀ᶠ e in 𝓝[>] (0 : ℝ), 0 < p e ∧ p e < q e)
     (hz : ∀ᶠ e in 𝓝[>] (0 : ℝ), z e ∈ Ioo 0 (clusterDepth (q e) 1) ∧
@@ -373,7 +373,7 @@ theorem scaled_integral_first_correction (k : ℕ) :
   filter_upwards [hpq,hx.eventually (Iio_mem_nhds hx₀)] with e he hxe
   exact (scaledIntegral_correction_identity k he.1 he.2 (show x e < 1/2 from hxe).le).symm
 
-private theorem odd_of_eligible_root {p q z : ℝ} (hp : 0 < p) (hpq : p < q)
+theorem odd_of_eligible_root {p q z : ℝ} (hp : 0 < p) (hpq : p < q)
     (k : ℕ) (hz : z ∈ Ioo 0 (clusterDepth q 1))
     (hzero : derivative p q k 1 z = 0) : Odd k := by
   let B := cluster p q 1
