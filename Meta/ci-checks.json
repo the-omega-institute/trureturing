@@ -5,8 +5,7 @@
     "tools/StrataLint.Engine/packages.lock.json": "b9c6e675f950dfd0dd77c8565230944d3b5cc86be0e462deabd793217360a43b",
     "tools/StrataLint.Lean/packages.lock.json": "b4a851c0b2fe852856388ead447e16a9b8ba13f25389c89b261f1a1c4fd1ec01",
     "tools/StrataLint.Scribe/packages.lock.json": "64a670f3a9fdcf1387a668a168bea56fe18b9812cb68319dc077fd8c8bf0d2c0",
-    "tools/Trureturing.Truth/packages.lock.json": "88a924ca40b4b0444dc1da500f960c91733807b1f6111067c21db5944cf83170",
-    "tools/TOWER.yaml": "f57ac9f9a12cea2bc273c6c32e1ea2938bb80c45173bd6972d155128bd42cf1d"
+    "tools/Trureturing.Truth/packages.lock.json": "88a924ca40b4b0444dc1da500f960c91733807b1f6111067c21db5944cf83170"
   },
   "checks": [
     {
