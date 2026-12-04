@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - formalization-formula-tests-dev
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'formalization-formula-tests-dev' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,65 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  formalization-formula-tests-dev:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'formalization-formula-tests-dev' &&
+      github.ref == 'refs/heads/integration-ci-formalization-formula-tests-dev-3d8d2e9b5c-measured-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    env:
+      FORMULA_REFS: '{"base": "6da25b70437338fbbf588b11db9f36f6e9eb662c", "head": "3d8d2e9b5cac041ca50e9975f2d24a61d3bd59db", "rollback": "2a34cb6013e3a0edaddfc50a83c15549e29062f8", "retired": {"original": "f1611d04a766b0e4f4a8dab56b6031a76b976958", "candidate": "2806857681299246de625733385c6f44a2d0a6cb", "rollback": "7868264825e5c4c3ad11fdcd126961647329807e"}, "release": "scribe-formula-tests-v0.1.0-alpha.1.pr.84", "profile": "Meta/scribe-emit/mise.toml"}'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/formalization-formula-tests-dev
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/formalization-formula-tests-dev/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '6da25b70437338fbbf588b11db9f36f6e9eb662c'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the exact host and single-component rollback
+        run: git fetch --depth=2 --no-tags origin 3d8d2e9b5cac041ca50e9975f2d24a61d3bd59db 2a34cb6013e3a0edaddfc50a83c15549e29062f8 f1611d04a766b0e4f4a8dab56b6031a76b976958 2806857681299246de625733385c6f44a2d0a6cb 7868264825e5c4c3ad11fdcd126961647329807e
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Install the Rust compiler used by the packaged resource verifier
+        run: rustup toolchain install 1.95.0 --profile minimal
+      - name: Verify the published Scribe source, formula verdicts and the public Make emitter
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: formalization-formula-tests-dev-${{ matrix.runner }}
+          path: ${{ runner.temp }}/managed-build-results/
+          if-no-files-found: error
+          retention-days: 7
