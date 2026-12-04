@@ -127,43 +127,36 @@ private def adjacency (x r : ℝ) (p : Fin 5 → ℤ) : Matrix (Fin 5) (Fin 5) �
   Matrix.of fun i j =>
     if |p j - p i| = 1 then x else if |p j - p i| = 2 then r else 0
 
-private def integerAdjacency (p : Fin 5 → ℤ) (i j : Fin 5) : ℕ :=
-  if |p j - p i| = 1 then 2 else if |p j - p i| = 2 then 7 else 0
+-- Replacing an adjacent edge by one of length two raises its weight when x ≤ r.
+-- An edge crossing two gaps is preserved precisely when both gaps stay unit.
+private theorem adjacency_le_template (g h : Fin 4 → Fin 3) {x r : ℝ}
+    (hx : 0 ≤ x) (hr : 0 ≤ r) (hxr : x ≤ r)
+    (hsize : ∀ i, (h i).val ≤ 1)
+    (hunit : ∀ i, (h i).val = 0 → (g i).val = 0)
+    (hpair : ∀ i : Fin 3, (g i.castSucc).val = 0 → (g i.succ).val = 0 →
+      (h i.castSucc).val = 0 ∧ (h i.succ).val = 0) :
+    ∀ i j, adjacency x r (gapPoints g) i j ≤ adjacency x r (gapPoints h) i j := by
+  have hs0 := hsize 0
+  have hs1 := hsize 1
+  have hs2 := hsize 2
+  have hs3 := hsize 3
+  have hu0 := hunit 0
+  have hu1 := hunit 1
+  have hu2 := hunit 2
+  have hu3 := hunit 3
+  have hp0 : (g 0).val = 0 → (g 1).val = 0 → (h 0).val = 0 ∧ (h 1).val = 0 := hpair 0
+  have hp1 : (g 1).val = 0 → (g 2).val = 0 → (h 1).val = 0 ∧ (h 2).val = 0 := hpair 1
+  have hp2 : (g 2).val = 0 → (g 3).val = 0 → (h 2).val = 0 ∧ (h 3).val = 0 := hpair 2
+  intro i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [adjacency, gapPoints, Matrix.of_apply] <;>
+    simp (disch := omega) only [abs_of_nonneg, abs_of_nonpos] <;>
+    split_ifs <;> first | assumption | rfl | omega
 
-/-- Integer weights for the mixed patterns requiring a nonconstant row certificate. -/
-private def mixedWeight (g : Fin 4 → Fin 3) : Fin 5 → ℕ :=
-  match (g 0).val, (g 1).val, (g 2).val, (g 3).val with
-  | 0, 0, 0, 1 => ![5, 7, 6, 8, 5]
-  | 0, 0, 1, 0 | 0, 0, 1, 2 => ![2, 1, 3, 2, 1]
-  | 0, 0, 1, 1 => ![7, 3, 11, 10, 6]
-  | 0, 1, 0, 0 => ![1, 2, 3, 1, 2]
-  | 0, 1, 1, 0 | 0, 1, 1, 2 | 2, 1, 1, 0 | 2, 1, 1, 2 => ![1, 2, 3, 2, 1]
-  | 0, 1, 1, 1 => ![1, 2, 3, 3, 2]
-  | 0, 2, 1, 1 | 1, 0, 1, 1 | 1, 2, 1, 1
-  | 2, 0, 1, 1 | 2, 2, 1, 1 => ![1, 1, 2, 3, 2]
-  | 1, 0, 0, 0 => ![5, 8, 6, 7, 5]
-  | 1, 0, 0, 1 => ![3, 5, 2, 5, 3]
-  | 1, 0, 0, 2 => ![2, 3, 1, 2, 1]
-  | 1, 1, 0, 0 => ![6, 10, 11, 3, 7]
-  | 1, 1, 0, 1 | 1, 1, 0, 2 | 1, 1, 2, 0
-  | 1, 1, 2, 1 | 1, 1, 2, 2 => ![2, 3, 2, 1, 1]
-  | 1, 1, 1, 0 | 1, 1, 1, 2 => ![2, 3, 3, 2, 1]
-  | 2, 0, 0, 1 => ![1, 2, 1, 3, 2]
-  | 2, 1, 0, 0 => ![1, 2, 3, 1, 2]
-  | 2, 1, 1, 1 => ![1, 2, 3, 3, 2]
-  | _, _, _, _ => fun _ => 1
-
-private theorem mixedWeight_pos : ∀ (g : Fin 4 → Fin 3) (i : Fin 5), 0 < mixedWeight g i := by
-  decide
-
-private theorem mixedWeight_rows :
-    ∀ g : Fin 4 → Fin 3, g ≠ (fun _ => 0) → g ≠ (fun _ => 1) →
-    ∀ i, ∑ j, integerAdjacency (gapPoints g) i j * mixedWeight g j ≤ 12 * mixedWeight g i := by
-  decide
-
+set_option maxHeartbeats 400000 in
 private theorem optimizer_pattern (g : Fin 4 → Fin 3) {x r p q : ℝ}
     (hx : 0 ≤ x) (hxmax : x ≤ 1 / 6) (hr : 0 < r) (hrmax : r ≤ 7 / 12)
-    (hp_pos : 0 < p) (hq_pos : 0 < q) (hr_sq : r ^ 2 = 1 / 3)
+    (hxr : x ≤ r) (hp_pos : 0 < p) (hq_pos : 0 < q) (hr_sq : r ^ 2 = 1 / 3)
     (hp : p = x * q + r) (hq : q = x * (p + 1) + r * q)
     (ht : 1 = 2 * (x * q) + 2 * (r * p)) :
     (1 - (adjacency x r (gapPoints g)).map Complex.ofReal).PosSemidef := by
@@ -175,46 +168,50 @@ private theorem optimizer_pattern (g : Fin 4 → Fin 3) {x r p q : ℝ}
     intro i j
     simp only [A, adjacency, Matrix.of_apply]
     split_ifs <;> positivity
-  suffices h : ∃ w : Fin 5 → ℝ, (∀ i, 0 < w i) ∧ (∀ i, ∑ j, A i j * w j ≤ w i) by
-    obtain ⟨w, hw, hrow⟩ := h
-    exact weighted_rows_posSemidef A hsym hA w hw hrow
-  by_cases consecutive : g = (fun _ => 0)
-  · let w : Fin 5 → ℝ := ![p, q, 1, q, p]
-    refine ⟨w, ?_, ?_⟩
-    · intro i
-      fin_cases i <;> norm_num [w] <;> positivity
-    · intro i
-      fin_cases i <;> norm_num [A, adjacency, gapPoints, consecutive, w, Fin.sum_univ_five] <;>
-        nlinarith
-  by_cases doubled : g = (fun _ => 1)
-  · let w : Fin 5 → ℝ := ![r, 1, 2 * r, 1, r]
-    refine ⟨w, ?_, ?_⟩
-    · intro i
-      fin_cases i <;> norm_num [w] <;> positivity
-    · intro i
-      fin_cases i <;> norm_num [A, adjacency, gapPoints, doubled, w, Fin.sum_univ_five] <;>
-        nlinarith
-  · refine ⟨fun i => (mixedWeight g i : ℝ), ?_, ?_⟩
-    · intro i
-      change 0 < (mixedWeight g i : ℝ)
-      exact_mod_cast mixedWeight_pos g i
-    · intro i
-      have hupper (j : Fin 5) :
-          A i j ≤ (integerAdjacency (gapPoints g) i j : ℝ) / 12 := by
-        simp only [A, adjacency, Matrix.of_apply, integerAdjacency]
-        split_ifs <;> norm_num <;> assumption
-      calc
-        _ ≤ ∑ j, ((integerAdjacency (gapPoints g) i j : ℝ) / 12) * mixedWeight g j := by
-          exact sum_le_sum fun j _ => mul_le_mul_of_nonneg_right (hupper j) (by positivity)
-        _ = (∑ j, (integerAdjacency (gapPoints g) i j : ℝ) * mixedWeight g j) / 12 := by
-          rw [sum_div]
-          apply sum_congr rfl
-          intro j _
-          ring
-        _ ≤ (mixedWeight g i : ℝ) := by
-          apply (div_le_iff₀ (by norm_num : (0 : ℝ) < 12)).2
-          rw [mul_comm]
-          exact_mod_cast mixedWeight_rows g consecutive doubled i
+  let u0 : Prop := (g 0).val = 0
+  let u1 : Prop := (g 1).val = 0
+  let u2 : Prop := (g 2).val = 0
+  let u3 : Prop := (g 3).val = 0
+  change (1 - A.map Complex.ofReal).PosSemidef
+  have compare (h : Fin 4 → Fin 3) (w : Fin 5 → ℝ)
+      (hs : ∀ i, (h i).val ≤ 1)
+      (hu : ∀ i, (h i).val = 0 → (g i).val = 0)
+      (hpairs : ∀ i : Fin 3, (g i.castSucc).val = 0 → (g i.succ).val = 0 →
+        (h i.castSucc).val = 0 ∧ (h i.succ).val = 0)
+      (hw : ∀ i, 0 < w i)
+      (hrow : ∀ i, ∑ j, adjacency x r (gapPoints h) i j * w j ≤ w i) :
+      (1 - A.map Complex.ofReal).PosSemidef := by
+    apply weighted_rows_posSemidef A hsym hA w hw
+    intro i
+    refine le_trans (sum_le_sum fun j _ => ?_) (hrow i)
+    exact mul_le_mul_of_nonneg_right
+      (adjacency_le_template g h hx hr.le hxr hs hu hpairs i j) (hw j).le
+  classical
+  let chosen : (Fin 4 → Fin 3) × (Fin 5 → ℝ) :=
+    if u0 ∧ u1 then
+      if u2 then
+        if u3 then (![0, 0, 0, 0], ![p, q, 1, q, p])
+        else (![0, 0, 0, 1], ![5, 7, 6, 8, 5])
+      else (![0, 0, 1, 1], ![7, 3, 11, 10, 6])
+    else if u1 ∧ u2 then
+      if u3 then (![1, 0, 0, 0], ![5, 8, 6, 7, 5])
+      else (![1, 0, 0, 1], ![3, 5, 2, 5, 3])
+    else if u2 ∧ u3 then (![1, 1, 0, 0], ![6, 10, 11, 3, 7])
+    else (![1, 1, 1, 1], ![r, 1, 2 * r, 1, r])
+  refine compare chosen.1 chosen.2 ?_ ?_ ?_ ?_ ?_
+  all_goals
+    dsimp only [chosen]
+    split_ifs
+    all_goals
+      dsimp only [u0, u1, u2, u3] at *
+      intro i
+      fin_cases i <;> norm_num [adjacency, gapPoints, Fin.sum_univ_five,
+        Fin.castSucc, Fin.succ]
+      all_goals first
+        | tauto
+        | positivity
+        | omega
+        | nlinarith only [hxmax, hrmax, hp, hq, ht, hr_sq]
 
 private theorem attainingSection (x r : ℝ) (p : Fin 5 → ℤ) (hp : Function.Injective p) :
     sectionMatrix (attainingCoefficients x r) p = 1 - (adjacency x r p).map Complex.ofReal := by
@@ -314,7 +311,8 @@ theorem sharp_five_probe_symbol_floor {u : ℝ → ℂ} (hu : MemLp u 2 volume)
       rw [show sectionMatrix a (gapPoints g) =
         1 - (adjacency x r (gapPoints g)).map Complex.ofReal from
         attainingSection x r (gapPoints g) hmono.injective]
-      exact optimizer_pattern g hx hx_max hr hr_max hp_pos hq_pos hr_sq hp_row hq_row ht_row
+      exact optimizer_pattern g hx hx_max hr hr_max (by linarith)
+        hp_pos hq_pos hr_sq hp_row hq_row ht_row
     · simp only [ha₁, ha₂, Complex.add_re, Complex.ofReal_re]
       ring
   · rintro a z ⟨h0, ha, hc, hPSD⟩ hz

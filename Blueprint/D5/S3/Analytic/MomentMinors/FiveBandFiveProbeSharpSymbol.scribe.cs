@@ -40,12 +40,15 @@ internal sealed class FiveBandFiveProbeSharpSymbolDocument : IScribeDocumentDefi
                         + "therefore gives the uniform symbol bound.")),
                     Paragraph(Text(
                         "At the proposed real coefficients, the same two positive vectors "
-                        + "saturate the corresponding weighted row inequalities. The bounded "
-                        + "lattice reduction also leaves 79 other gap patterns. In each, "
-                        + "integer weights give the row inequalities even with the two "
-                        + "off-diagonal magnitudes increased to 1/6 and 7/12. The positive "
-                        + "row-weight criterion proves that all 81 sections are positive "
-                        + "semidefinite for the same coefficients.")),
+                        + "saturate the corresponding weighted row inequalities. In a bounded "
+                        + "lattice pattern, retain each pair of consecutive unit gaps and set "
+                        + "the other gaps to two. Since x ≤ r, the resulting nonnegative "
+                        + "matrix subtracted from the identity dominates the original entry "
+                        + "by entry. Up to reversing the sites, the three mixed comparison "
+                        + "patterns are (1,1,1,2), (1,1,2,2), and (2,1,1,2). Positive "
+                        + "integer row weights certify these patterns using x ≤ 1/6 and "
+                        + "r ≤ 7/12. The same row inequalities then prove positivity "
+                        + "for all 81 gap patterns at the attaining coefficients.")),
                     Paragraph(Text(
                         "The hypotheses concern order-five positivity. A stationary determinantal "
                         + "point process also requires the full spectral occupation to lie in "
