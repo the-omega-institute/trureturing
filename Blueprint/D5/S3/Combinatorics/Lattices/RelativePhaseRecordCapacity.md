@@ -4,6 +4,8 @@
 
 Relative phase record capacity
 
+The definition and the first five theorems are ported from https://github.com/the-omega-institute/trureturing-requests/issues/1391. The observation protocol is described in https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7394540935. The final theorem assembles the three explicit attainments for every total.
+
 **Definition 1.1 (The relative integer records).**
 
 Lean statement: `D5/S3/Combinatorics/Lattices/RelativePhaseRecordCapacity.records`
@@ -22,11 +24,11 @@ Lean statement: `D5/S3/Combinatorics/Lattices/RelativePhaseRecordCapacity.record
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Lattices/RelativePhaseRecordCapacity.record_count` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Federico Ardila, Matthias Beck, Jodi McWhirter (2020). *The Arithmetic of Coxeter Permutahedra*. DOI: [10.48550/arXiv.2004.02952](https://doi.org/10.48550/arXiv.2004.02952). URL: <https://arxiv.org/abs/2004.02952>.
 
 *Commentary.*
 
-The number of records is 1+a+b+c+ab+ac+bc. A pair (x,y) is a record exactly when x≤a+c, y≤b+c, x≤a+y, and y≤b+x. To recover a triple from a pair satisfying these inequalities, take k as the minimum of c, x, and y, then set i=x−k and j=y−k. The records split into three disjoint sets. The least coordinate is at least c in a rectangle of size (a+1)(b+1). If x<c and x≤y, the difference y−x has b+1 possible values. If y<c and y<x, the positive difference x−y has a possible values. The three sizes add to the stated count.
+The number of records is 1+a+b+c+ab+ac+bc. A pair of natural numbers (x,y) is a record exactly when x≤a+c, y≤b+c, x≤a+y, and y≤b+x. To recover a triple from a pair satisfying these inequalities, take k as the minimum of c, x, and y, then set i=x−k and j=y−k. The records split into three disjoint sets. The least coordinate is at least c in a rectangle of size (a+1)(b+1). If x<c and x≤y, the difference y−x has b+1 possible values. If y<c and y<x, the positive difference x−y has a possible values. The three sizes are (a+1)(b+1), c(b+1), and ca. The same reconstruction identifies the finite image with all integer points of the real zonotope. Its cardinality is also the three-direction specialization of Stanley's formula in Ardila, Beck and McWhirter, Proposition 2.1.
 
 **Theorem 1.3 (Capacity at fixed total multiplicity).**
 

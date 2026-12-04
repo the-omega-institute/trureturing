@@ -6,23 +6,35 @@ internal sealed class RelativePhaseRecordCapacityDocument : IScribeDocumentDefin
 {
     private const string Prefix = "D5/S3/Combinatorics/Lattices/RelativePhaseRecordCapacity.";
 
+    private static readonly LibraryNoteRef ZonotopeSource =
+        LibraryNoteRef.Create("D5/L/Combinatorics/ardilabeckmcwhirter2020coxeter");
+
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Relative phase record capacity",
         H("Counting records in three lattice directions"),
         Blocks(
+            Paragraph(Text("The definition and the first five theorems are ported from "
+                + "https://github.com/the-omega-institute/trureturing-requests/issues/1391. "
+                + "The observation protocol is described in "
+                + "https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7394540935. "
+                + "The final theorem assembles the three explicit attainments for every total.")),
             Entry("records", "The relative integer records", "records", DescribeRole.Definition,
                 "For natural multiplicities a, b, c, take all triples of integers with "
                 + "0 ≤ i ≤ a, 0 ≤ j ≤ b, and 0 ≤ k ≤ c. The record of a triple is (i+k, j+k). "
                 + "The finite set contains each record once, even if several triples give it."),
             Entry("record-count", "Exact cardinality", "record_count", DescribeRole.Theorem,
-                "The number of records is 1+a+b+c+ab+ac+bc. A pair (x,y) is a record "
+                "The number of records is 1+a+b+c+ab+ac+bc. A pair of natural numbers (x,y) is a record "
                 + "exactly when x≤a+c, y≤b+c, x≤a+y, and y≤b+x. To recover a triple "
                 + "from a pair satisfying these inequalities, take k as the minimum "
                 + "of c, x, and y, then set i=x−k and j=y−k. The records split into "
                 + "three disjoint sets. The least coordinate is at least c in a rectangle "
                 + "of size (a+1)(b+1). If x<c and x≤y, the difference y−x has b+1 "
                 + "possible values. If y<c and y<x, the positive difference x−y has "
-                + "a possible values. The three sizes add to the stated count."),
+                + "a possible values. The three sizes are (a+1)(b+1), c(b+1), and ca. "
+                + "The same reconstruction identifies the finite image with all integer points "
+                + "of the real zonotope. Its cardinality is also the three-direction specialization "
+                + "of Stanley's formula in Ardila, Beck and McWhirter, Proposition 2.1.",
+                AssessedProvenance.FromLiterature(ZonotopeSource)),
             Entry("balanced-bound", "Capacity at fixed total multiplicity", "balanced_bound",
                 DescribeRole.Theorem,
                 "Put m=a+b+c. The count is at most 1+m+⌊m²/3⌋. The difference between "
@@ -48,8 +60,8 @@ internal sealed class RelativePhaseRecordCapacityDocument : IScribeDocumentDefin
                 + "The construction includes m=0, where the only record is (0,0)."))));
 
     private static DocumentBlock Entry(string id, string title, string name, DescribeRole role,
-        string prose) =>
+        string prose, AssessedProvenance? provenance = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name),
-            H(title), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            H(title), StatementSource.WithoutFormula(), provenance ?? AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(prose))), role);
 }
