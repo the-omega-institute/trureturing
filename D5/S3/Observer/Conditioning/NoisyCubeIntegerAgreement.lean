@@ -25,7 +25,8 @@ def noisyScore {n} (t : Trial n) (ε : ℝ) : ℕ := (retained t ε).card
 
 /-- Every nonzero relevant multiple is farther from zero than the accumulated two-sided error. -/
 def separated (n : ℕ) (z : Phase) (ε : ℝ) : Prop :=
-  2 ≤ n → ∀ k : ℤ, k ≠ 0 → |k| ≤ (n : ℤ) → 2 * (n : ℝ) * ε < ‖k • z‖
+  2 ≤ n → ∀ k : ℤ, k ≠ 0 → |k| ≤ (((n+1)/2 : ℕ) : ℤ) + 1 →
+    2 * ((((n+1)/2 : ℕ) : ℝ) + 1) * ε < ‖k • z‖
 
 open scoped symmDiff in
 private theorem edge {n} (t : Trial n) (ε : ℝ) (i : Fin n)
@@ -99,46 +100,70 @@ theorem install_le_noisy {n} (t : Trial n) {ε : ℝ} (nonneg : 0 ≤ ε)
     value (t.role x) • t.contrast‖ ≤ ε
   simpa only [← Finset.sum_smul, ← add_smul, eq, sub_self, norm_zero] using nonneg
 
-private theorem short_of_ne_compl {n} {x y : Word n} (hne : x ≠ yᶜ) :
-    (different x y).card < n := by
-  have proper : different x y ≠ Finset.univ := by
-    intro full
-    apply hne
-    ext i
-    have hi : i ∈ different x y := by rw [full]; exact Finset.mem_univ i
-    have opposite : ¬(i ∈ x ↔ i ∈ y) := by simpa [different] using hi
-    simp only [Finset.mem_compl]
-    tauto
-  simpa using Finset.card_lt_card (Finset.ssubset_univ_iff.mpr proper)
+private theorem different_compl_right {n} (x y : Word n) :
+    different x yᶜ = (different x y)ᶜ := by
+  classical
+  ext i
+  by_cases hx : i ∈ x <;> by_cases hy : i ∈ y <;> simp [different, hx, hy]
 
-private theorem constant_on_majority {n} (hn : 2 ≤ n) (S : Finset (Word n))
+private theorem different_compl_left {n} (x y : Word n) :
+    different xᶜ y = (different x y)ᶜ := by
+  classical
+  ext i
+  by_cases hx : i ∈ x <;> by_cases hy : i ∈ y <;> simp [different, hx, hy]
+
+open scoped symmDiff in
+private theorem constant_on_majority {n} (S : Finset (Word n))
     (many : Fintype.card (Word n) < 2 * S.card) (label : Word n → ℤ)
-    (local_eq : ∀ x ∈ S, ∀ y ∈ S, (different x y).card < n → label x = label y) :
+    (local_eq : ∀ x ∈ S, ∀ y ∈ S, (different x y).card ≤ (n+1)/2 → label x = label y) :
     ∀ x ∈ S, ∀ y ∈ S, label x = label y := by
   classical
-  intro x hx y hy
-  by_cases near : x = yᶜ
-  · have four : 4 ≤ Fintype.card (Word n) := by
-      simpa [Word] using (show 2 ^ 2 ≤ 2 ^ n from Nat.pow_le_pow_right (by decide) hn)
-    have third : ∃ z ∈ S, z ≠ x ∧ z ≠ y := by
-      by_contra! no
-      have sub : S ⊆ {x, y} := by
-        intro z hz
-        by_cases h : z = x
-        · simp [h]
-        · simp [no z hz h]
-      have card := Finset.card_le_card sub
-      have pair := Finset.card_insert_le x ({y} : Finset (Word n))
-      simp only [Finset.card_singleton] at pair
+  obtain ⟨A, _, sizeA⟩ := Finset.exists_subset_card_eq
+    (s := (Finset.univ : Word n)) (n := n/2) (by simp; omega)
+  let V := S.image (fun x : Word n => xᶜ)
+  have inV (x : Word n) : x ∈ V ↔ xᶜ ∈ S := by
+    constructor
+    · rintro hx
+      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
+      simpa using ha
+    · intro hx
+      exact Finset.mem_image.mpr ⟨_, hx, compl_compl _⟩
+  let flip := fun x : Word n => x ∆ A
+  have flipDistance (x : Word n) : different x (flip x) = A := by
+    ext i
+    by_cases hx : i ∈ x <;> by_cases hi : i ∈ A <;> simp [different, flip, Finset.mem_symmDiff, hx, hi]
+  -- The complete antipodal pairs outnumber the empty ones. Translating the complete
+  -- pairs by A must therefore meet an occupied pair.
+  have large : ((S ∪ V)ᶜ : Finset (Word n)).card < ((S ∩ V).image flip).card := by
+    rw [Finset.card_compl, Finset.card_image_of_injective _ (symmDiff_left_injective _)]
+    have count := Finset.card_inter_add_card_union S V
+    have same : V.card = S.card := Finset.card_image_of_injective _ compl_injective
+    have limit := Finset.card_le_univ (S ∪ V)
+    omega
+  obtain ⟨b, hb, outside⟩ := Finset.not_subset.mp (fun h => (not_le_of_gt large) (Finset.card_le_card h))
+  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hb
+  obtain ⟨ha, hac⟩ := Finset.mem_inter.mp ha
+  have ca := (inV a).mp hac
+  have corners : flip a ∈ S ∨ (flip a)ᶜ ∈ S := by
+    simpa only [Finset.mem_compl, not_not, Finset.mem_union, inV] using outside
+  have da : (different a (flip a)).card = n/2 := by rw [flipDistance, sizeA]
+  have db : (different aᶜ (flip a)).card = n-n/2 := by simp [different_compl_left, Finset.card_compl, da]
+  have joined : label a = label aᶜ := by
+    rcases corners with h | h
+    · exact (local_eq a ha _ h (by omega)).trans (local_eq _ ca _ h (by omega)).symm
+    · have da' : (different a (flip a)ᶜ).card = n-n/2 := by simp [different_compl_right, Finset.card_compl, da]
+      have db' : (different aᶜ (flip a)ᶜ).card = n/2 := by
+        simp [different_compl_right, different_compl_left, da]
+      exact (local_eq a ha _ h (by omega)).trans (local_eq _ ca _ h (by omega)).symm
+  have toPair (x) (hx : x ∈ S) : label x = label a := by
+    by_cases short : (different x a).card ≤ (n+1)/2
+    · exact local_eq x hx _ ha short
+    · apply Eq.trans _ joined.symm
+      apply local_eq x hx _ ca
+      simp only [different_compl_right, Finset.card_compl, Fintype.card_fin]
       omega
-    obtain ⟨z,hz,zx,zy⟩ := third
-    have xz : x ≠ zᶜ := by
-      rw [near]
-      exact fun h => zy (compl_injective h).symm
-    have yz : z ≠ yᶜ := by rwa [← near]
-    exact (local_eq x hx z hz (short_of_ne_compl xz)).trans
-      (local_eq z hz y hy (short_of_ne_compl yz))
-  · exact local_eq x hx y hy (short_of_ne_compl near)
+  intro x hx y hy
+  exact (toPair x hx).trans (toPair y hy).symm
 
 private theorem small_cube {n} (hn : n ≤ 1) (t : Trial n) (ε : ℝ) :
     ∃ (c : ℤ) (e : Fin n → ℤ), (∀ i, |e i| ≤ 1) ∧ noisyScore t ε ≤ integerScore t c e := by
@@ -174,7 +199,7 @@ private theorem lift_majority {n} (hn : 2 ≤ n) (t : Trial n) (ε : ℝ) (nonne
   obtain ⟨y,hy⟩ := someHit
   let label := fun x : Word n => value (t.role x) - ∑ i ∈ x, e i
   have local_eq (x : Word n) (hx : x ∈ retained t ε) (y : Word n) (hy : y ∈ retained t ε)
-      (short : (different x y).card < n) : label x = label y := by
+      (short : (different x y).card ≤ (n+1)/2) : label x = label y := by
     let k := ((∑ i∈x,e i)-(∑ i∈y,e i))-(value (t.role x)-value (t.role y))
     have span : |(∑ i ∈ x, e i) - (∑ i ∈ y, e i)| ≤ ((different x y).card : ℤ) := by
       have bounded (i : Fin n) : ‖e i‖ ≤ (1 : ℝ) := by
@@ -183,7 +208,7 @@ private theorem lift_majority {n} (hn : 2 ≤ n) (t : Trial n) (ε : ℝ) (nonne
       have h := sum_difference_bound e bounded x y
       rw [Int.norm_eq_abs, ← Int.cast_abs, mul_one] at h
       exact_mod_cast h
-    have size : |k| ≤ (n : ℤ) := by
+    have size : |k| ≤ (((n+1)/2 : ℕ) : ℤ) + 1 := by
       have h := (abs_sub _ _).trans (add_le_add span (value_span (t.role x) (t.role y)))
       change |k| ≤ ((different x y).card : ℤ) + 1 at h
       omega
@@ -193,12 +218,12 @@ private theorem lift_majority {n} (hn : 2 ≤ n) (t : Trial n) (ε : ℝ) (nonne
       rw [expand x,expand y]
       simp only [k,sub_smul]
       abel
-    have norm : ‖k • t.contrast‖ ≤ 2 * (n : ℝ) * ε := by
+    have norm : ‖k • t.contrast‖ ≤ 2 * ((((n+1)/2 : ℕ) : ℝ) + 1) * ε := by
       rw [identity]
       have hxy := (norm_sub_le (offsetError t x) (offsetError t y)).trans
         (add_le_add (Finset.mem_filter.mp hx).2 (Finset.mem_filter.mp hy).2)
       have errBound := sum_difference_bound err close x y
-      have count : ((different x y).card : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast short
+      have count : ((different x y).card : ℝ) + 1 ≤ (((n+1)/2 : ℕ) : ℝ) + 1 := by exact_mod_cast Nat.add_le_add_right short 1
       have scale := mul_le_mul_of_nonneg_right count nonneg
       exact (norm_sub_le _ _).trans (by linarith)
     have zero : k=0 := by
@@ -207,7 +232,7 @@ private theorem lift_majority {n} (hn : 2 ≤ n) (t : Trial n) (ε : ℝ) (nonne
     dsimp [label]
     dsimp [k] at zero
     omega
-  have all_eq := constant_on_majority hn (retained t ε) bound label local_eq
+  have all_eq := constant_on_majority (retained t ε) bound label local_eq
   refine ⟨label y, e, small, Finset.card_le_card ?_⟩
   intro x hx
   apply Finset.mem_filter.mpr
