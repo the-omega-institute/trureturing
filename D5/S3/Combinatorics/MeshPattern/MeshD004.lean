@@ -553,10 +553,6 @@ private theorem HasRanks.length {offset n : Nat} {word : List Nat}
     omega
   simpa using hp.length_eq
 
-private theorem encode_ranks (t : Tree) (offset : Nat) :
-    HasRanks offset (size t) (encode t offset) :=
-  ⟨encode_nodup t offset, encode_mem_iff t offset⟩
-
 private theorem ranks_split {offset n : Nat} {left right : List Nat}
     (h : HasRanks offset (n + 1) (left ++ (offset + (n + 1)) :: right))
     (habove : Above left right) :
