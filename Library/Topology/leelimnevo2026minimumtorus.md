@@ -789,3 +789,17 @@ arrangements. The support must lose at least three independent
 second-homology directions.
 
 [Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409318359)
+
+## Exclusion of a three-dimensional incidence-two attachment defect
+
+A three-dimensional kernel is impossible for the same incidence-two
+normal form. The remaining spherical case has three disjoint split
+edges and a six-cycle of degree-six edges. Capped antiprism links
+force shared triangles at the two remaining labels. The icosahedral
+link at one of those labels supplies a second common neighbor,
+forcing both outstanding period equalities. Identifying a split
+pair then preserves the detecting triple on thirteen labels.
+The support-to-ambient second homology kernel must have dimension
+at least four, for any arrangement of the unused tetrahedra.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7409437830)
