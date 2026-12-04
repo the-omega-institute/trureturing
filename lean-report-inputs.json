@@ -79,7 +79,8 @@
         {"pattern": "Meta/ReportProducers/scribe-published-inputs.json", "optional": false},
         {"pattern": "Meta/local-gate/mise.toml", "optional": false},
         {"pattern": "Meta/ci-unit-definition/mise.toml", "optional": false},
-        {"pattern": "tools/scripts/workflow/scribe-content-checks.sh", "optional": false},
+        {"pattern": ".github/scripts/scribe-content-checks.sh", "optional": false},
+        {"pattern": "Meta/scribe-content-checks/mise.toml", "optional": false},
         {"pattern": "Blueprint/**/*.scribe.cs", "optional": true}
       ],
       "exclude": ["**/bin/**", "**/obj/**"]
