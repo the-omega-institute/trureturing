@@ -6,10 +6,11 @@ internal sealed class Klein64TwoSheetPurityDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Quantum/AURICOmega/Klein64TwoSheetPurity.";
     private const string Request = "https://github.com/the-omega-institute/trureturing-requests/issues/1452";
+    private const string ReachabilityRequest = "https://github.com/the-omega-institute/trureturing-requests/issues/1485";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Averaging the 64 native quaternion gates retains the trace of each block. "
-        + "The four block traces determine the trace of the squared output at every positive step.",
+        + "The block traces determine purity and give the exact reachable set at every positive depth.",
         H("Purity of the two-sheet quaternion channel"),
         Blocks(
             Paragraph(Text(
@@ -58,5 +59,28 @@ internal sealed class Klein64TwoSheetPurityDocument : IScribeDocumentDefinition
                         + "squares show that finite-step purity equals 1/8 exactly when a = 1/2 "
                         + "and either c = 0 or η = 1. If a = 1/2, c is nonzero and 0 < η < 1, "
                         + "the purity approaches 1/8 while staying above it at every finite step."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("two-sheet-reachability"),
+                DeclarationHandle.Create(Module + "two_sheet_reachability"),
+                H("Exact reachable states after any positive number of steps"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(
+                    Paragraph(Text(
+                        "Let S(x,z) be the symmetric two-by-two matrix with diagonal entries "
+                        + "(1 + z)/2 and (1 − z)/2 and off-diagonal entries x/2. "
+                        + "The partial trace over the payload of a rational positive semidefinite "
+                        + "trace-one input is S(x,z) with x² + z² ≤ 1. Conversely every rational "
+                        + "point of that disk has the input S(x,z) ⊗ I₄/4.")),
+                    Paragraph(Text(
+                        "At positive depth n = k + 1, a disk point (x,z) gives the output "
+                        + "S(rⁿ x,(−1)ⁿ z) ⊗ I₄/4. Each step attenuates x by r and reverses z.")),
+                    Paragraph(Text(
+                        "An arbitrary rational eight-by-eight target is reachable exactly when "
+                        + "it has the form S(X,Z) ⊗ I₄/4 and its coordinates satisfy the range "
+                        + "condition. For nonzero rational r this is (X/rⁿ)² + Z² ≤ 1. "
+                        + "For r = 0 it is X = 0 and Z² ≤ 1. Both cases include their boundaries. "
+                        + "See formalization request " + ReachabilityRequest + "."))),
                 DescribeRole.Theorem))));
 }

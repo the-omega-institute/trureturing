@@ -161,4 +161,61 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end Orbit
 
+namespace Reachability
+
+private abbrev arena : Arena where
+  signature := Orbit.signature
+  Law R := ∀ (r : ℚ) (k : ℕ) (N : State),
+    (∃ M : State, M.PosSemidef ∧ M.trace = 1 ∧ R.readout () ⟨r,k⟩ M = N) ↔
+      ∃ X Z : ℚ, N = output X Z ∧
+        (if r = 0 then X = 0 ∧ Z^2 ≤ 1 else (X / r^(k+1))^2 + Z^2 ≤ 1)
+
+private theorem erased_fails : ¬ arena.Law Orbit.erased := by
+  intro h
+  obtain ⟨_, _, _, he⟩ := (h 0 0 (output 0 0)).mpr ⟨0, 0, rfl, by norm_num⟩
+  change (0 : State) = output 0 0 at he
+  have entry := congrArg (fun M : State => M (false, 0) (false, 0)) he
+  exact (by decide +kernel : (0 : State) (false, 0) (false, 0) ≠
+    output 0 0 (false, 0) (false, 0)) entry
+
+def source : Registration arena (type_of% @two_sheet_reachability) where
+  actual := Orbit.actual
+  bridge := Iff.rfl
+  variation := ⟨two_sheet_reachability, Orbit.erased, erased_fails⟩
+  sensitivity :=
+    Reg.Support.SingleDependentReadout.sensitivity arena.Law Orbit.actual Orbit.erased erased_fails
+  dependence := Orbit.dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@two_sheet_reachability) (Realization Orbit.signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.two_sheet_reachability.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.Reachability.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize Orbit.signature (fun _ p M => (step p.1)^[p.2+1] M)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "arg", "body", "arg", "arg", "fn", "arg"],
+      stateBinder := 3, functionOperand := false, stateOperand := none, booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Reachability
+
 end Reg.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
