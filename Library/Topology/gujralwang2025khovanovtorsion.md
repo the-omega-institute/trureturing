@@ -83,3 +83,20 @@ A surviving loopless genus-four residual must have either four
 branching vertices including one of degree at least eight, or five or
 more branching vertices.
 [Complete proofs and independently verified extension](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7402520566)
+
+## Complete arbitrary-valence four-branch genus-four exclusion
+
+Every loopless genus-four residual with exactly four branching vertices,
+of arbitrary even valences, has integral Khovanov order-two torsion.
+The proof exhausts the unbounded integer direct-multiplicity orthant
+using positive definiteness of the signed Laplacian, exact contraction
+limits, finite conductance witnesses and a strictly terminating box
+decomposition. Independent exact coverage verifies 174 fixed path-pattern
+symmetry classes and 9179 minimal positive-definite vectors. There are
+56 determinant-one signed path networks, including 14 beyond the
+previous degree-four/six classification. In each, the coefficient of
+t⁶ in (V_K(t)−t⁴)/(1−t²) is positive, contradicting the required
+torsion-free Khovanov profile. The proof applies to every permitted
+spherical embedding. Thus any surviving loopless genus-four residual
+must have at least five branching vertices.
+[Complete proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7403087282)
