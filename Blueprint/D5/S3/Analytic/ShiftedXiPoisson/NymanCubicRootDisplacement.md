@@ -52,13 +52,40 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.cubi
 
 Under the actual-zero hypotheses above, take any w that eventually satisfies F₂(w) = 0 and w in [c/2, 3c/2]. Then (z − λ w)/(λ N K) tends to c C₃(1)/(2(k+2)). The actual and truncated roots both tend to c in rescaled coordinates. The secant of the two-term balance tends to 2(k+2)c^(k+1), and the secant contribution of the quadratic correction tends to zero. At the rescaled actual zero, multiplying the pole imbalance by (z/λ)^(k+2) gives the limit c^(k+2) C₃(1) after division by N K. Dividing by the positive limiting slope gives the stated displacement.
 
+**Theorem 1.5 (Existence and uniqueness for the cubic truncation).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.eventually_unique_cubic_gap_root`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.eventually_unique_cubic_gap_root` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fix k and let t tend to zero from the right, with q(t) tending to zero and eventually 0 < p(t) < q(t). Define B₃(x) = B₂(x) − N C₃(1−x) K and F₃(y) = y^(k+2) B₃(λ y) − P̃(λ y). The additional term retains a uniform Lipschitz bound before multiplying by N. The same positive secant estimate and the endpoint signs give an eventual root in (c/2, 3c/2) that is unique in [c/2, 3c/2].
+
+**Theorem 1.6 (The signed displacement at the fourth-order gap scale).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.quartic_gap_root_displacement`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.quartic_gap_root_displacement` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Under the actual-zero hypotheses above, take a family w that eventually solves F₃(w) = 0 in [c/2, 3c/2]. Put h₂ = p⁴+p²q²+q⁴. Then (z − λ w)/(λ N h₂) tends to −c J₄(1)/(2(k+2)). At the actual zero B₃(z) − N P̃(z)/z^(k+2) = −N A₂, where A₂ is the fourth-order integral residual at depth 1−z. The normalized numerator in rescaled coordinates tends to −c^(k+2) J₄(1). Both rescaled roots tend to c. The secant tends to 2(k+2)c^(k+1), with a vanishing contribution from the correction. The limit applies even when the gap ratio has no limit.
+
 ## References
 
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.cubic_gap_balance_limit`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.cubic_gap_root_displacement`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.eventually_unique_cubic_gap_root`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.eventually_unique_quadratic_gap_root`
 - Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.quadratic_gap_integral_error`
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanCubicRootDisplacement.quartic_gap_root_displacement`
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanCubicGapDefect](NymanCubicGapDefect.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanDepthRemainderComparison](NymanDepthRemainderComparison.md)
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanHigherGapCorrections](NymanHigherGapCorrections.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanTruncatedBalanceDisplacement](NymanTruncatedBalanceDisplacement.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanVaryingEndpointThresholdCorrection](NymanVaryingEndpointThresholdCorrection.md)
