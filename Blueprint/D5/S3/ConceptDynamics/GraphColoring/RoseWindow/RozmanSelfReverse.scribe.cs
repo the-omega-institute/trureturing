@@ -35,12 +35,18 @@ internal sealed class RozmanSelfReverseDocument : IScribeDocumentDefinition
                         + "Ordinary distance magic existence for the other surviving graphs remains open here, "
                         + "as does the broader classification in Problem 5.14.")),
                     Paragraph(Text("The congruence gives an odd cover of the graph with 24 cyclic indices. "
+                        + "The covering projection uses the local neighbor bijections and uniform fibres of IsCover. "
                         + "Walk invariants bound the full automorphism group, and the cover action yields four "
                         + "conjugacy representatives for fixed-point-free involutions. "
                         + "Half-turn sign reversal would force three odd rim labels to sum to zero. "
                         + "The other three representatives force packets whose signed residue counts at "
                         + "moduli 8, 16 and 32 are incompatible with a bijection onto L."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("rozman-2026-rose-window-self-reverse"),
+                    ResolutionKind.Proved))),
+        [DocumentEdge.Dependency.Create(
+            GidRef.Create("D5/S3/ConceptDynamics/GraphColoring/GraphCoverDomination"))]));
 
     private static Formula Statement()
     {

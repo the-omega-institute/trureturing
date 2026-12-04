@@ -10,6 +10,10 @@ $$\begin{gathered}\forall m: \mathbb{N}, \varepsilon: \mathbb{Z}, 0 < m \Rightar
 
 *Proof.* Machine-checked in Lean as `D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RozmanSelfReverse.no_paper_self_reverse_labeling` (`✓ std3`). ∎
 
+*Resolves.* `Problems/rozman-2026-rose-window-self-reverse` (proved) by `D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RozmanSelfReverse.no_paper_self_reverse_labeling`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"rozman-2026-rose-window-self-reverse","declaration_gid":"D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RozmanSelfReverse.no_paper_self_reverse_labeling","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Ksenija Rozman (2026). *Self-reverse distance magic labelings of tetravalent graphs*. URL: <https://arxiv.org/html/2612.00348v1#S5.SS3>.
@@ -22,8 +26,9 @@ The proof of the necessary congruence applies to every ordinary labeling. Its ri
 
 The surviving progressions are m = 8k + 2 for ε = 1 and m = 8k + 6 for ε = −1, with k ≥ 0. Rozman reports ordinary nonexistence for R₂₄(8, 5). Ordinary distance magic existence for the other surviving graphs remains open here, as does the broader classification in Problem 5.14.
 
-The congruence gives an odd cover of the graph with 24 cyclic indices. Walk invariants bound the full automorphism group, and the cover action yields four conjugacy representatives for fixed-point-free involutions. Half-turn sign reversal would force three odd rim labels to sum to zero. The other three representatives force packets whose signed residue counts at moduli 8, 16 and 32 are incompatible with a bijection onto L.
+The congruence gives an odd cover of the graph with 24 cyclic indices. The covering projection uses the local neighbor bijections and uniform fibres of IsCover. Walk invariants bound the full automorphism group, and the cover action yields four conjugacy representatives for fixed-point-free involutions. Half-turn sign reversal would force three odd rim labels to sum to zero. The other three representatives force packets whose signed residue counts at moduli 8, 16 and 32 are incompatible with a bijection onto L.
 
 ## References
 
 - Truth anchor: `D5/S3/ConceptDynamics/GraphColoring/RoseWindow/RozmanSelfReverse.no_paper_self_reverse_labeling`
+- Dependency: [D5/S3/ConceptDynamics/GraphColoring/GraphCoverDomination](../GraphCoverDomination.md)
