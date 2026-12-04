@@ -95,7 +95,7 @@ private theorem phase_floor (a : ℤ → ℂ) (h0 : a 0 = 1)
   rw [Complex.add_re]
   linarith [show p = -((a 1 * z).re + (a 2 * z ^ 2).re) from rfl]
 
-private theorem weighted_rows_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem weighted_rows_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι ι ℝ) (hsym : ∀ i j, A i j = A j i) (hA : ∀ i j, 0 ≤ A i j)
     (w : ι → ℝ) (hw : ∀ i, 0 < w i) (hrow : ∀ i, ∑ j, A i j * w j ≤ w i) :
     (1 - A.map Complex.ofReal).PosSemidef := by
@@ -264,7 +264,7 @@ private theorem optimizer_pattern (g : Fin 3 → Fin 3) {x r m : ℝ}
           rw [mul_comm]
           exact_mod_cast mixedWeight_rows g consecutive doubled i
 
-private def attainingCoefficients (x r : ℝ) (j : ℤ) : ℂ :=
+def attainingCoefficients (x r : ℝ) (j : ℤ) : ℂ :=
   if j = 0 then 1 else if |j| = 1 then (-x : ℝ) else if |j| = 2 then (-r : ℝ) else 0
 
 private theorem attainingSection (x r : ℝ) (p : Fin 4 → ℤ) (hp : Function.Injective p) :
