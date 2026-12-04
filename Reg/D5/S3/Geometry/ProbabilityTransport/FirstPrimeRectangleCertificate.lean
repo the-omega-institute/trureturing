@@ -22,7 +22,7 @@ open private δ τ₀ τ₁ rates reading δ_pos τ₀_pos τ_order window_lo wi
   Reg.D5.S3.Geometry.ProbabilityTransport.FirstPrimeTwoIntervalCertificate
 
 abbrev signature : Signature where
-  Params := (Set ℝ) × ℝ × ℝ × ℝ
+  Params := Σ _ : Set ℝ, Σ _ : ℝ, Σ _ : ℝ, ℝ
   State _ := ℝ
   Role := Unit
   finiteRole := inferInstance
