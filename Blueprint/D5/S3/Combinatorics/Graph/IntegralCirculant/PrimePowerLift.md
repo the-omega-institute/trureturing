@@ -37,4 +37,3 @@ Let ls be a list without duplicates whose elements are exactly the positive divi
 - Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/PrimePowerLift.base_of_key`
 - Truth anchor: `D5/S3/Combinatorics/Graph/IntegralCirculant/PrimePowerLift.spectrumInjective_large_prime`
 - Dependency: [D5/S3/Combinatorics/Graph/IntegralCirculant/DivisorGrid](DivisorGrid.md)
-- Dependency: [D5/S3/Combinatorics/Graph/IntegralCirculant/Spectrum](Spectrum.md)

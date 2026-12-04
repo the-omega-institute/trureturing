@@ -6,7 +6,6 @@
    utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/Graph/IntegralCirculant/SoFortyFive.spectrumInjective_45_mul_prime; premises=D5/S3/Combinatorics/Graph/IntegralCirculant/SoFortyFive.spectrumInjective_45_mul_prime,D5/S3/Combinatorics/Graph/IntegralCirculant/SoSeventyFive.spectrumInjective_75_mul_prime,D5/S3/Combinatorics/Graph/IntegralCirculant/SoFifteenSquare.spectrumInjective_15_mul_prime_sq
    digest: The large-prime layer and signed digit intervals recover the spectrum of every base slice. -/
 
-import D5.S3.Combinatorics.Graph.IntegralCirculant.Spectrum
 import D5.S3.Combinatorics.Graph.IntegralCirculant.DivisorGrid
 import Mathlib.Data.Multiset.Count
 import Mathlib.Algebra.Order.Group.Multiset
