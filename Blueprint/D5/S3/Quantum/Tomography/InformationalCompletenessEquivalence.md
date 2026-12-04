@@ -35,3 +35,5 @@ For every fixed mode count M of at least three, the multiplier is positive at al
 - Truth anchor: `D5/S3/Quantum/Tomography/InformationalCompletenessEquivalence.informational_completeness_four_way`
 - Dependency: [D5/S3/Quantum/Divergence/QuantumRelativeEntropyDefectComposition](../Divergence/QuantumRelativeEntropyDefectComposition.md)
 - Dependency: [D5/S3/Quantum/Entanglement/BipartiteSectorDecomposition](../Entanglement/BipartiteSectorDecomposition.md)
+
+At fixed M and large rank, put K=k+(M−1)/2. The minimum multiplier over all strengths is asymptotic to 2√(AB) K^(1/4) exp(−πK), with A and B the two prefactors at c=π. The unique minimizing absolute strength satisfies Kσ²=π−log(K)/(4K)+log(A/B)/(2K)+o(1/K). Near the minimum the normalized multiplier has a hyperbolic cosine profile on strength intervals of width K^(−3/2). The reciprocal gives the worst inverse amplification on an ideally visible sector.

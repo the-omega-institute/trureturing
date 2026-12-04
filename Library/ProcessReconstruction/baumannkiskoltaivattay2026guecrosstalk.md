@@ -25,8 +25,8 @@ The adjoint sector k=1 satisfies ε₁(M,σ)>1/[20(M²−1)] for every M ≥ 2
 and every real σ.
 Every sector in three modes has a strictly positive multiplier at every real
 noise strength. For M=4, exact certificates cover ranks through 10, and
-for M=5 they cover ranks through 5. All-strength positivity in the remaining
-higher sectors for M≥4 remains open. The adjoint bound uses Okuyama's
+for M=5 they cover ranks through 5. At each fixed M≥4, possible failures
+outside these certificates are confined to a finite range of ranks. The adjoint bound uses Okuyama's
 finite-dimensional GUE spectral form factor.
 [Okuyama, Eqs. (9), (20)](https://arxiv.org/abs/1811.09988)
 
@@ -1252,6 +1252,52 @@ away from zero, reuse the uniform eventual high-rank theorem
 from the pinned Library note. Select one compact interval to
 bridge b0 to b1. This covers every real sigma for all sufficiently
 large ranks at each fixed n.
+
+## Worst-strength reconstruction cost at high rank
+
+Fix $n\ge3$, set $K=k+(n-1)/2$, and write $E_k(c)=\varepsilon_k(n,\sqrt{c/K})$ for $c\ge0$. Put $A=A_n(\pi)$ and $B=B_n(\pi)$, with the prefactors from the two-term asymptotic above. For all sufficiently large `k`, there is a unique minimizing `c_k`. The two signed strengths $\pm\sqrt{c_k/K}$ attain the smallest multiplier, and
+```text
+c_k = π − (log K)/(4K) + log(A/B)/(2K) + o(1/K),
+E_k(c_k) ~ 2 √(AB) K^(1/4) exp(−πK),
+E_k(c_k+v/K)/E_k(c_k) → cosh(v).
+```
+The last convergence is locally uniform with derivatives of every fixed order in `v`. In particular $E_k''(c_k)\sim K^2 E_k(c_k)$. For bounded real `w`, changing to strength $\sigma=\sqrt{c_k/K}+w/K^{3/2}$ gives the local ratio $\cosh(2\sqrt\pi\,w)$. The reciprocal of the displayed minimum is the maximum inverse amplification of an ideally visible sector over all strengths.
+
+### Localization of every global minimizer
+
+At $c=\pi$, the two-term equivalent gives an exponentially small trial value. As $c\to\infty$ with `k` fixed the multiplier tends to $1/(H_k+H_{k-1})$, since every nonzero weight has a Fourier coefficient tending to zero and the zero-weight multiplicity is $H_k-H_{k-1}$. The limit has order $k^{1-n}$, exceeding the trial value for sufficiently large `k`. Continuity then gives attainment.
+
+Write $u=K(c-\pi)+(\log K)/4$ and $D_K=K^{1/4}\exp(-\pi K)$. On bounded real `u`-intervals, expansion of $\pi^2/c$ gives
+```text
+E_k(c)/D_K → A exp(−u)+B exp(u)
+```
+uniformly. The trial point $u_*=\tfrac12\log(A/B)$ gives an upper bound $(2\sqrt{AB}+o(1))D_K$.
+
+For any fixed $0<b<\pi<b_1$, the inner estimate on $c\le b$ gives $E_k(c)\ge C\exp(-bK)$. For $c\ge b_1$ and $x=c/K$ sufficiently small, the uniform outer estimate makes the total cutoff error at most half of the completed sum. The latter has the leading two-pinned-mode equivalent proved above. Dividing by the dimension gives
+```text
+E_k(c) ≥ C K^(−(2n−3)) x^(−(2n−5/2)) exp(−π²/x)
+       ≥ C' K^(−(2n−3)) exp(−π²K/b_1).
+```
+For `x` bounded away from zero the uniform positive-noise lower bound is polynomial in $k^{-1}$. All three bounds exceed the trial value for large `k`, so every minimizer lies in $[b,b_1]$. As the endpoints can be arbitrarily close to $\pi$, every minimizer tends to $\pi$.
+
+At any minimizer put $\delta=c-\pi$. Each positive term in the real two-term equivalent is at most a fixed multiple of `D_K`, since its own relative error tends uniformly to zero. Comparing the two terms separately gives
+```text
+Kδ ≥ −(log K)/4 − O(1),
+K(π−π²/c) ≤ −(log K)/4 + O(1).
+```
+The second inequality gives $\delta<0$ for large `k`, so the first gives $K|\delta|=O(\log K)$. Therefore $K(\pi-\pi^2/c)=K\delta+o(1)$ and `u` is bounded. Uniform convergence on bounded intervals and strict minimization of $A e^{-u}+B e^u$ at `u_*` force every minimizing `u` to converge to `u_*`. This proves the location and value equivalents.
+
+### Derivatives and uniqueness
+
+The finite weight sum extends `E_k` to an entire function of `c`, since each coefficient is a polynomial in $x=c/K$ times `exp(−x||m||²/2)`. On a fixed complex disc in `u`, $c=\pi+[u-(\log K)/4]/K$ gives $\operatorname{Re}x\sim\pi/K$ and $x/\operatorname{Re}x\to1$ uniformly. The same two-term expansion holds there by the following estimates.
+
+- The periodized density formula uses the principal power of `x` on the right half-plane. On compact subsets of that half-plane its lifts and their phase derivatives are normally convergent by `Re(1/x)>0`. Each Fourier coefficient agrees with its polynomial-Gaussian formula by holomorphic continuation from $x>0$. The localized slice formulas thus apply with the same cutoffs in the real phase variables. After factoring `exp(−E_p/x)`, each gapped remainder is bounded using `exp(−η Re(1/x))` and a fixed inverse power of `|x|`. For the leading pair substitute $y_i=z/2+\sqrt{\operatorname{Re}x}\,v_i$, with $z=\pm2\pi$. The free Gaussian has exponent `−(Re x/x) Q_free(v)`, where $Q_{\rm free}$ is the same positive quadratic form as in the real calculation. Its modulus is uniformly dominated by a fixed integrable Gaussian times the scaled Vandermonde polynomial bound. The marked angle denominators tend to 2 with a uniform bound on their reciprocals over the support. Dominated convergence gives the same coefficient after factoring `exp(−π²/x)` and the algebraic power of `x`, since the ratio $x/\operatorname{Re}x$ tends to one.
+- The partial Poisson formulas and the exact coincidence zeros extend by holomorphic continuation. The absolute bound on each remaining Fourier term uses `exp(−Re(x)||m0||²/2 − Re(1/x)||2πη||²/2)` with the same polynomial bounds in `|x|`, `|x|^(-1)`, and the vector norms. The dual winding cost is at least $\pi^2$. The additional group-mean cost with $s>k$ gives exponential decay in `K` after the common winding term has been factored out. The geometric shell tail remains uniform because $k\operatorname{Re}x\to\pi$.
+- For the two free coordinates the exact shifted Vandermonde formula is polynomial in `x` after Gaussian integration. Its large factors can also be estimated using the principal $\sqrt x$ in the shifted integral. After factoring `exp(−cK)`, the bound `||m(k+h,u_wrong)||²/2 ≥ (k+h)²+(k+h)||u_wrong||₁` gives the same polynomial times geometric majorant using $\operatorname{Re}c$ in a compact positive interval. Each summand converges uniformly to its limit at $c=\pi$. The absolute majorant permits summation and yields the prefactor `A`.
+
+After division by `D_K`, the Gaussian exponents tend to $e^{-u}$ and $e^u$ with their stated prefactors, uniformly on every fixed complex `u`-disc. By Cauchy's integral formula all derivatives converge locally uniformly. The limiting second derivative $A e^{-u}+B e^u$ is positive on every bounded real interval. Choose one such interval containing `u_*` in its interior. Every global minimizer is in the interval for large `k`, and strict convexity there proves uniqueness. Evaluation at the minimizing `u` gives the curvature and translation by that `u` gives the normalized profile $\cosh(v)$. At the positive signed minimizer, changing strength by $w/K^{3/2}$ changes `c` by $(2\sqrt{c_k}\,w+O(K^{-1}))/K$, yielding the stated strength profile.
+
+For three modes, consider the inverse amplification over strengths and ideally visible ranks $0\le k\le N$. If rank `N` is visible, it eventually attains the overall maximum. Indeed the successive minimum multipliers have ratio tending to $e^{-\pi}<1$, and the finitely many lower-rank minima are strictly positive by the three-mode theorem and their positive limits at large strength. For other fixed mode counts the same conclusion applies among ranks above the all-strength positivity cutoff.
 
 ## Reproducing the rational checks
 
