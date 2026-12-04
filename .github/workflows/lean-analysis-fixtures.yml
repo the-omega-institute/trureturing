@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - filemap-job-declared-tools-dev
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-job-declared-tools-dev' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,91 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  filemap-job-declared-tools-dev:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'filemap-job-declared-tools-dev' &&
+      github.ref == 'refs/heads/integration-ci-filemap-job-declared-tools-dev-ebfac5ecab-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      BUILD_REVISIONS: '{"base": "af2aa79418827543ecf6018f3e1fc300abb7974e", "head": "ebfac5ecaba815cc60aca4951fafc942837a4dc7", "rollback": "4df6c2559d8a8606db194800529d3ce3027045d8", "retired_original": "2b05b23c2b26758be5652048ae61bd7637149e0c", "bad_original": "dec041ff4b3012150490138a2f19e4bff7b8275e", "retired_candidate": "057b57051603d3eb2ad7be9e6058bc4c8b1876f3", "bad_candidate": "fea1f0a71e24473a3509c4c48868a49dc0732c9f", "retired_rollback": "471a970039a0829a27376ed939fd1d529ad40f8c", "bad_rollback": "e6db398d32b0dc2093c3e2220da7b43ab36b6950", "unregistered": "e5861ee89fbdbcf37a219662056e7e01f9bb0e02"}'
+      TEST_HOST_BASE: 'af2aa79418827543ecf6018f3e1fc300abb7974e'
+      TEST_HOST_CANDIDATE: 'ebfac5ecaba815cc60aca4951fafc942837a4dc7'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/filemap-job-declared-tools-dev
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/filemap-job-declared-tools-dev/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 'ebfac5ecaba815cc60aca4951fafc942837a4dc7'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Make every replay revision available before isolating the checkout
+        run: git fetch --depth=2 --no-tags origin 057b57051603d3eb2ad7be9e6058bc4c8b1876f3 2b05b23c2b26758be5652048ae61bd7637149e0c 471a970039a0829a27376ed939fd1d529ad40f8c 4df6c2559d8a8606db194800529d3ce3027045d8 af2aa79418827543ecf6018f3e1fc300abb7974e dec041ff4b3012150490138a2f19e4bff7b8275e e5861ee89fbdbcf37a219662056e7e01f9bb0e02 e6db398d32b0dc2093c3e2220da7b43ab36b6950 ebfac5ecaba815cc60aca4951fafc942837a4dc7 fea1f0a71e24473a3509c4c48868a49dc0732c9f
+      - name: Check the runner and pinned candidate
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          working_directory: Meta/selected-job-checkout
+          install_args: http:chrono-ci
+          cache: false
+          env: false
+      - id: declared
+        if: hashFiles('Meta/tools-release.json') != ''
+        run: test -f Meta/tools-release.json
+      - name: Check out the retired candidate
+        run: git switch --quiet --detach 057b57051603d3eb2ad7be9e6058bc4c8b1876f3
+      - id: retired
+        if: hashFiles('Meta/tools-release.json') != ''
+        run: exit 1
+      - name: Check out the malformed declaration
+        run: git switch --quiet --detach fea1f0a71e24473a3509c4c48868a49dc0732c9f
+      - id: malformed
+        if: hashFiles('Meta/tools-release.json') != ''
+        run: test -f Meta/tools-release.json
+      - name: Verify native Actions conditions and restore the tested source
+        env:
+          DECLARED: ${{ steps.declared.outcome }}
+          RETIRED: ${{ steps.retired.outcome }}
+          MALFORMED: ${{ steps.malformed.outcome }}
+        run: |
+          test "$DECLARED,$RETIRED,$MALFORMED" = success,skipped,success
+          git switch --quiet --detach "$TEST_HOST_CANDIDATE"
+      - name: Replay FILEMAP workflow commands on current and retired checkouts
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload FILEMAP command logs and qualification
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filemap-job-declared-tools-dev
+          path: ${{ runner.temp }}/test-scope-replay/
+          if-no-files-found: error
+          retention-days: 7
