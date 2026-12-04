@@ -43,8 +43,7 @@ positive underlying degree at each vertex.
 
 The preregistration records its exact-title, related-paper and repository
 search. The sources checked there supplied the unrestricted value at order 24
-and no connected 36-arc certificate at that order. Literature completeness
-beyond that screen is `ASSUMED-UNVERIFIED`. [Preregistration #39745](https://github.com/the-omega-institute/trureturing/issues/39745)
+and no connected 36-arc certificate at that order. [Preregistration #39745](https://github.com/the-omega-institute/trureturing/issues/39745)
 
 ## Route
 
@@ -96,3 +95,8 @@ consequences follow from the general bound and the attainment certificate.
 
 The general classification of connected minima and the orders at which they
 differ from $MS(n)$ remain outside this dossier's settlement.
+
+## ASSUMED-UNVERIFIED
+
+Literature completeness
+beyond that screen is `ASSUMED-UNVERIFIED`.
