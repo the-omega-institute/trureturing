@@ -4,7 +4,7 @@
 
 Actual xi integer Hankel criterion
 
-**Theorem 1.1 (Every failure of RH has a finite integer negative direction).**
+**Theorem 1.1 (A nonreal folded node yields a finite integer negative direction).**
 
 Lean statement: `D5/S3/Zeros/Resolvent/ActualXiIntegerCriterion.actual_xi_integer_negative_of_not_rh`
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Zeros/Resolvent/ActualXiIntegerCriterion.rh_iff_actual_xi
 
 *Commentary.*
 
-Mathlib RiemannHypothesis holds if and only if, for every natural N and every integer vector u on Fin(N+1), the real quadratic form with entries xiCoefficient(a+b) is nonnegative. RH implies this sign by the existing explicit-RH real-vector positivity theorem at m=0; failure of RH gives the finite integer negative direction above.
+Apply the forward implication to the frozen theorem riemannHypothesis. For every natural N and every integer vector u on Fin(N+1), the real quadratic form with entries xiCoefficient(a+b) is nonnegative. For the reverse implication, a zero off the critical line gives the finite integer negative direction above.
 
 This equivalence proves neither RH nor the universal nonnegativity assertion. Checking finitely many degrees is insufficient. The construction makes no Robin n greater than 5040 claim, no modulus-square replacement, no truncated-spectrum claim, no optimizer subsequence, and no literature novelty claim.
 

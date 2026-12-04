@@ -40,7 +40,7 @@ $$\begin{aligned}\forall a, \gamma: \mathbb{N} \to \mathbb{R}, RH: \operatorname
 
 The exponential-series coefficients satisfy gamma(m)=m!a(m). The two supplied Jensen-Polya bridges say that RH makes every shifted Jensen polynomial hyperbolic, while nonnegative coefficients and a fully hyperbolic tower imply RH.
 
-If RH fails and no coefficient is negative, every coefficient is nonnegative. If no finite nonhyperbolic witness existed either, the reverse bridge would imply RH, a contradiction.
+If every coefficient is nonnegative and every finite Jensen polynomial in the criterion is hyperbolic, the reverse bridge gives critical-line localization. This proves the displayed implication by contraposition.
 
 The polynomial and hyperbolicity predicate are concrete Lean definitions. The deep Laguerre-Polya implications remain explicit hypotheses because neither this repository nor pinned Mathlib contains that analytic classification theorem.
 
