@@ -1705,3 +1705,35 @@ At most 55 allowed links remain at degree eleven. The
 twenty-two-vertex existence question remains open.
 
 [Proof and portable exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7426666539)
+
+### Facet-specific weighted coface bounds
+
+For four additional rank-one links and eleven higher-rank
+links, exact integer weights exclude the demanded exterior
+coface profiles. In the higher-rank cases, rational cycle
+coordinates give all possible vanishing patterns on exposed
+tetrahedra. Keeping the inclusion-minimal demands suffices.
+Each demand has a nonnegative weighting whose value exceeds
+ten times the maximum weighted contribution of one exterior
+vertex, even allowing all facets within a single spoke block.
+
+Independent exact replay leaves at most 40 allowed links at
+degree eleven.
+
+[Proof and portable certificate verifier](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7426863673)
+
+### Simultaneous nonflat edge-link demands
+
+A nonflat rim edge needs at least seven supported link vertices.
+A rim vertex in that link must be incident with another nonflat
+edge of the rim triangle. Counting those possible rim vertices
+gives an exterior demand for every nonflat edge. Each membership
+eliminates its own period variable in a rank test that contains
+both endpoints, so these demands can be imposed simultaneously.
+
+Exact integer weightings exclude four further rank-one cases
+and ten higher-rank cases. Independent enumeration reproduced
+the 25 signed support certificates, leaving at most 26 allowed
+links at degree eleven.
+
+[Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7427367915)
