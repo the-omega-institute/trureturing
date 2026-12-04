@@ -276,4 +276,259 @@ def NonnegAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
 
 end CoareaReadout
 
+
+namespace WalshReadout
+open _root_.D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.Walsh (character character_sq character_tau character_compl)
+open _root_.D5.S3.Geometry.UnitQuaternions.BilateralPuncturedParity (toggle)
+
+abbrev signature := SingleDependentReadout.signature ℕ (fun m => Route m) (fun m => Route m → ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ _ A => character A) (fun e => nomatch e)
+
+def erased : Realization signature :=
+  realize signature (fun _ _ _ _ => 0) (fun e => nomatch e)
+
+private theorem depends : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨1, ∅, {0}, ?_⟩
+  intro eq
+  have distinct := congrFun eq ({0} : Route 1)
+  change character (∅ : Route 1) {0} = character ({0} : Route 1) {0} at distinct
+  norm_num [character] at distinct
+
+namespace Square
+
+abbrev arena : Arena where
+  signature := signature
+  Law q := ∀ {m : ℕ} (A x : Route m), q.readout () m A x ^ 2 = 1
+
+private theorem erasedFails : ¬arena.Law erased := by
+  intro law
+  have eq := law (∅ : Route 0) ∅
+  change (0 : ℝ)^2=1 at eq
+  norm_num at eq
+
+def evidence : Registration arena (type_of% (@character_sq)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@character_sq, erased, erasedFails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual erased erasedFails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@character_sq) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.Walsh.character_sq.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.WalshReadout.Square.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨evidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ A => character A) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body","body","body","fn","arg","fn","arg","fn"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Square
+
+namespace Flip
+
+abbrev arena : Arena where
+  signature := signature
+  Law q := ∀ {m : ℕ} (A x : Route m) (i : Fin m),
+    q.readout () m A (toggle i x) = if i ∈ A then -character A x else character A x
+
+private theorem erasedFails : ¬arena.Law erased := by
+  intro law
+  have eq := law (∅ : Route 1) ∅ (0 : Fin 1)
+  change (0 : ℝ) = if (0 : Fin 1) ∈ (∅ : Route 1) then -character (∅ : Route 1) ∅ else character (∅ : Route 1) ∅ at eq
+  norm_num [character] at eq
+
+def evidence : Registration arena (type_of% (@character_tau)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@character_tau, erased, erasedFails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual erased erasedFails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@character_tau) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.Walsh.character_tau.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.WalshReadout.Flip.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨evidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ A => character A) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body","body","body","body","fn","arg","fn"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Flip
+
+namespace Complement
+
+abbrev arena : Arena where
+  signature := signature
+  Law q := ∀ {m : ℕ} (A x : Route m), q.readout () m A xᶜ = (-1 : ℝ)^A.card * character A x
+
+private theorem erasedFails : ¬arena.Law erased := by
+  intro law
+  have eq := law (∅ : Route 0) ∅
+  change (0 : ℝ) = (-1 : ℝ)^(∅ : Route 0).card * character (∅ : Route 0) ∅ at eq
+  norm_num [character] at eq
+
+
+def evidence : Registration arena (type_of% (@character_compl)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@character_compl, erased, erasedFails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual erased erasedFails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@character_compl) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.Walsh.character_compl.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.WalshReadout.Complement.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨evidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ A => character A) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body","body","body","fn","arg","fn"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Complement
+
+end WalshReadout
+
+namespace CutSpectrum
+
+abbrev signature := SingleDependentReadout.signature ℕ (fun m => Finset (Route m)) (fun m => Route m → ℝ)
+
+def actual : Realization signature :=
+  realize signature (fun _ _ A => cutCoefficient A) (fun e => nomatch e)
+
+def erased : Realization signature :=
+  realize signature (fun _ _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law q := ∀ {m : ℕ} (A : Finset (Route m)), cutSpectrumLaw A (q.readout () m A)
+
+private theorem depends : ObservationalDependence signature actual := by
+  intro _
+  refine ⟨0, (∅ : Finset (Route 0)), ({∅} : Finset (Route 0)), ?_⟩
+  intro eq
+  have values := congrFun eq (∅ : Route 0)
+  change cutCoefficient (∅ : Finset (Route 0)) ∅ = cutCoefficient ({∅} : Finset (Route 0)) ∅ at values
+  rw [(cut_walsh_spectrum (∅ : Finset (Route 0))).2.2.1,
+    (cut_walsh_spectrum ({∅} : Finset (Route 0))).2.2.1] at values
+  norm_num at values
+
+private theorem erasedFails : ¬arena.Law erased := by
+  intro law
+  have constantMode := (law (∅ : Finset (Route 0))).2.2.1
+  change (0:ℝ) = 2*((∅ : Finset (Route 0)).card:ℝ)-(2:ℝ)^0 at constantMode
+  norm_num at constantMode
+
+def evidence : Registration arena (type_of% (@cut_walsh_spectrum)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@cut_walsh_spectrum, erased, erasedFails⟩
+  sensitivity := SingleDependentReadout.sensitivity arena.Law actual erased erasedFails
+  dependence := depends
+
+def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@cut_walsh_spectrum) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.cut_walsh_spectrum.audit
+  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity.CutSpectrum.evidence
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨evidence⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ A => cutCoefficient A) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body","body","arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end CutSpectrum
+
 end Reg.D5.S3.Geometry.UnitQuaternions.NoisyPuncturedParity

@@ -20,7 +20,22 @@ At even length, the complete signed total variation is at most the sum of the me
 
 Multiplying D by the parity character turns the deletion measurements into edge gradients. At even length the transformed discrepancy is opposite at antipodal vertices, and an opposite-corner path gives the bound. At odd length it is antipodally invariant. The nonconstant even Walsh modes have cube Laplacian eigenvalue at least four. Applying the spectral bound to characteristic functions and integrating the boundaries of the level sets around a median yields the L1 inequality. Each strict side of any median contains at most half the routes, including when the middle two values differ and the median ranges over an interval.
 
+**Theorem 1.2 (The signed cut on the exposure cube).**
+
+$$cutSpectrumLaw(A, cutCoefficient(A))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/NoisyPuncturedParity.cut_walsh_spectrum` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Give the selected routes sign +1 and every unselected route sign −1. With N equal to the number of routes, divide the counting-measure Walsh coefficients by N to reconstruct these signs. The squares of the normalized coefficients sum to one, while the unnormalized constant coefficient is twice the number of selected routes minus N.
+
+The weighted sum of squared coefficients measures the directed boundary. Complementing all coordinates preserves membership exactly when every odd-degree coefficient vanishes. In that case the boundary is at least eight times the number selected times the unselected fraction. The coordinate-flip and complement identities for Walsh characters reveal which coefficients contribute.
+
 ## References
 
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/NoisyPuncturedParity.cut_walsh_spectrum`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/NoisyPuncturedParity.noisy_punctured_parity`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/BilateralPuncturedParity](BilateralPuncturedParity.md)
