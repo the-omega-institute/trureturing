@@ -1,0 +1,129 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.EdgeLabeling;
+
+internal sealed class DDMOGSparsest24Document : IScribeDocumentDefinition
+{
+    private const string Prefix = "D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24.";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/FiniteGeometry/aceskalortrippergerwilcher2026minimality");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "The minimum arc count of a connected DDMOG on twenty-four vertices is 36.",
+        H("Minimum arc count of a connected DDMOG at order 24"),
+        Blocks(
+            Describe.Lean(
+                DescribeId.Create("ddmog-arc-bound-and-cubic-equality"),
+                DeclarationHandle.Create(Prefix + "three_mul_card_le_two_mul_edgeCount"),
+                H("The degree-sum bound and its cubic equality case"),
+                StatementSource.FromAuthor(Disp(Bound())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("Let U(D) be Digraph.toSimpleGraphInclusive. The vertex type V has "
+                        + "a Fintype instance. The predicate Asymm applies to the arc relation Adj(D), "
+                        + "so it excludes loops and opposite arcs. Each arc then corresponds to one "
+                        + "undirected edge of U(D). The labels are integers. IsDDMLabeling requires "
+                        + "a bijection onto the integers from 1 through the cardinality of V, and a "
+                        + "common vertex weight, computed as incoming minus outgoing label sum. "
+                        + "Positive degree is the paper's no-isolated-vertices assumption.")),
+                    Paragraph(Text("Multiplying each vertex weight by its label and summing gives zero "
+                        + "because each arc contributes its endpoint product once with each sign. "
+                        + "At each vertex, the carrier is nonempty and the sum of labels is positive, "
+                        + "so the common weight is zero. A positive-degree vertex must have both an "
+                        + "in-neighbor and an out-neighbor. If it has degree two, balance gives equal "
+                        + "labels to these distinct vertices, contrary to injectivity. "
+                        + "Handshaking now gives the inequality. Equality holds precisely when every "
+                        + "degree is three, because all degrees are at least three. Summing the degrees "
+                        + "of a cubic underlying graph also gives the converse.")),
+                    Paragraph(Text("The argument formalizes the degree-sum part of Lemma 3.1, using "
+                        + "Definitions 1.1–1.2 and the degree restriction in Lemma 1.3. The equality "
+                        + "criterion records the exact equality condition for that part of the bound."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("ddmog-connected-minimum-order-24"),
+                DeclarationHandle.Create(Prefix + "connectedArcCounts24_isLeast"),
+                H("The connected minimum at order 24 is 36"),
+                StatementSource.FromAuthor(Disp(Minimum())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("Question 1.15 asks how many arcs a connected minimal sparsity "
+                        + "DDMOG has at a given order and at which orders this count differs from MS(n). "
+                        + "Definition 1.13 defines MS(n) as the minimum among DDMOGs with no isolated "
+                        + "vertices. Theorem 1.14 and Table 2 give MS(24) = 36. The statement here "
+                        + "resolves both clauses at order 24. Fin(24) indexes all 24 vertices up to "
+                        + "relabeling. Connected means that the undirected graph U(D) is connected.")),
+                    Paragraph(Text("Every connected underlying graph on these 24 vertices has "
+                        + "positive degree at every vertex. The general degree-sum bound gives "
+                        + "72 at most twice the arc count. To attain 36, label the vertex indexed "
+                        + "by i with i + 1 for i from 0 through 23. Use these arcs in index coordinates.")),
+                    Paragraph(Text("(0,9), (7,0), (7,5), (5,19), (6,7), (6,14), "
+                        + "(11,5), (11,14), (14,18), (18,23), (8,2), (8,18), "
+                        + "(20,4), (20,11), (4,2), (4,17), (2,13), (16,1), "
+                        + "(16,20), (1,0), (1,15), (17,15), (15,19), (19,21), "
+                        + "(13,12), (9,13), (10,3), (10,17), (3,23), (12,3), "
+                        + "(12,9), (21,8), (21,10), (22,6), (22,16), (23,22).")),
+                    Paragraph(Text("The oriented pairs are distinct and have no loops or opposites. "
+                        + "The incoming and outgoing label sums agree vertex by vertex. Their common "
+                        + "values in index order are 10, 17, 14, 24, 21, 20, 23, 7, 22, 14, 22, 21, "
+                        + "14, 13, 19, 20, 23, 16, 24, 22, 17, 20, 24, 23. "
+                        + "For connectivity, take root 0. The following underlying edges each join "
+                        + "an already reached vertex to a new vertex.")),
+                    Paragraph(Text("(0,9), (0,7), (0,1), (9,13), (9,12), (7,5), (7,6), (1,16), "
+                        + "(1,15), (13,2), (12,3), (5,19), (5,11), (6,14), (6,22), (16,20), "
+                        + "(15,17), (2,8), (2,4), (3,10), (3,23), (19,21), (14,18). "
+                        + "These 23 edges reach every vertex. The certificate proves membership "
+                        + "of 36 in the set of feasible counts. The lower bound proves leastness."))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-ddmog-order-24"),
+                    ResolutionKind.Proved)))));
+
+    private static Formula Bound()
+    {
+        var v = F.Id("V");
+        var graph = F.Id("D");
+        var n = Product(D(3), Call("card", v));
+        var twiceCount = Product(D(2), Call("edgeCount", graph));
+        var noIsolates = All("x", v, Less(D(0), Call("degree", Call("U", graph), F.Id("x"))));
+        var conclusion = And(Le(n, twiceCount),
+            Equivalent(Equal(n, twiceCount), Call("IsRegularOfDegree", Call("U", graph), D(3))));
+        var hypotheses = Implies(Call("Asymm", Call("Adj", graph)),
+            Implies(Call("IsDDMLabeling", graph, F.Id("f")), Implies(Paren(noIsolates), conclusion)));
+        var forLabelings = All("f", new Formula.TypeArrow(v, F.Id("Int")), hypotheses);
+        return All("V", F.Id("Type"),
+            Seq(OpenBracket, Call("Fintype", v), CloseBracket, Sp,
+                All("D", Call("Digraph", v), forLabelings)));
+    }
+
+    private static Formula Minimum()
+    {
+        var v = Call("Fin", D(2, 4));
+        var graph = F.Id("D");
+        var count = F.Id("m");
+        var condition = Some("D", Call("Digraph", v),
+            Some("f", new Formula.TypeArrow(v, F.Id("Int")),
+                And(Call("Asymm", Call("Adj", graph)),
+                    And(Call("Connected", Call("U", graph)),
+                        And(Call("IsDDMLabeling", graph, F.Id("f")),
+                            Equal(Call("edgeCount", graph), count))))));
+        var counts = Seq(OpenBrace, count, Sp, Colon, Sp, F.Id("Nat"), Sp, Bar, Sp, condition, CloseBrace);
+        return Call("IsLeast", counts, D(3, 6));
+    }
+
+    private static Formula Call(string name, params Formula[] args) =>
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
+    private static Formula Some(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create(name), type, body);
+    private static Formula Paren(Formula value) => Seq(Open, value, Close);
+    private static Formula Product(Formula a, Formula b) => Seq(a, Sp, Times, Sp, b);
+    private static Formula Less(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.LessThan, b);
+    private static Formula Le(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.LessThanOrEqual, b);
+    private static Formula Equal(Formula a, Formula b) => new Formula.Relation(a, FormulaRelationOperator.Equal, b);
+    private static Formula And(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.And, b);
+    private static Formula Implies(Formula a, Formula b) => new Formula.Logic(a, FormulaLogicOperator.Implies, b);
+    private static Formula Equivalent(Formula a, Formula b) => Paren(new Formula.Logic(a, FormulaLogicOperator.Iff, b));
+}
