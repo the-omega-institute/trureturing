@@ -51,7 +51,10 @@ internal sealed class AnholcerC5RefutationDocument : IScribeDocumentDefinition
                     + "three late picks totaling at most 12 under a ranking that gives a retained good of a neighboring agent "
                     + "score 13. This violates EFX. The published five-rotation menu allows a choice of word after the profile "
                     + "and supplies the upper bound of five on menu size."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("anholcer-2026-problem-7-4-c5-universality"),
+                    ResolutionKind.Proved)))));
 
     private static Formula PositiveClaim()
     {
