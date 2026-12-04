@@ -1,0 +1,15 @@
+{
+  "head": "b1ff1c20bca187cb7ba37afd62dfacd796f8336b",
+  "base": "cdeb67a8b20cde719cc987219de0f99873a0bc42",
+  "files": [
+    "Meta/ReportProducers/report-shell-inputs.json"
+  ],
+  "phase": "formal",
+  "first": "tools/scripts/lib/resource-observation-lib.sh",
+  "after": "tools/scripts/worktree/lean-cache-input.sh",
+  "paths": [
+    "tools/scripts/lib/resource-observation-lib.sh"
+  ],
+  "label": "resource observation library",
+  "archive": "9dbca25433de575534785e08248202bc5a4cfc7156d73999ab01dc393b26ba96"
+}
