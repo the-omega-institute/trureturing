@@ -8,6 +8,13 @@
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Set.Basic
 
+/-!
+# An integer tile among the powers of two
+
+The tile {1, 4, 16} and the translations congruent to 0, 1, or 2 modulo 9
+refute the size restriction in Benjamini, Kozma and Tzalik's Question 9.
+-/
+
 namespace D5.S3.Combinatorics.IntegerTilings.PowerOfTwoTile
 
 /-- Every integer has a unique representation as an element of the tile plus a
