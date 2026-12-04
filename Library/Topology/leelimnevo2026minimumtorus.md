@@ -1007,3 +1007,19 @@ six. Higher attachment dimensions and the incidence-three branch of
 Conjecture 4.1 remain open.
 
 [Proofs and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7413678566)
+
+## Exclusion of a seven-dimensional incidence-two attachment defect
+
+A globally minimum fourteen-label signed detecting support with triangle
+incidence two has rational second-homology attachment kernel of
+dimension at least eight. At dimension seven the normalized vertices
+are unsplit. The spherical split constraint and torus degree excess
+exclude up to four positive-genus links. A five-label triangle-boundary
+rank formula provides the trace contradiction for five such links. At
+six links the Euler face count excludes genus two, and a trace replay
+excludes the sole split pair among six tori. At seven links the
+icosahedral trace forces more singular triangles than the six-label
+rank bounds allow. Independent checks cover every profile. Higher
+attachment dimensions and the incidence-three branch remain open.
+
+[Proofs and independent replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7413993565)
