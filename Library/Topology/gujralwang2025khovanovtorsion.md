@@ -147,3 +147,25 @@ knots. Together with adequacy of alternating knots this covers every
 nontrivial knot of Turaev genus at most one. Lean formalization is pending.
 
 [Proof and source references](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7407060436)
+
+## Proper rational replacements and crossing neighbors of (T(3,4))
+
+Every nontrivial knot of Turaev genus at most three related to
+(T(3,4)) or its mirror by one proper rational tangle replacement has
+an element of order exactly two in ordinary even unreduced integral
+Khovanov homology. The same conclusion holds throughout the
+crossing-change neighborhood, with no genus restriction. The two
+arguments use different gradings on the replacement maps.
+
+The graded capacity estimate applies to a general replacement neighbor
+(J) of unreduced rational diagonal span at most four. The number of
+cyclic (2)-primary factors for (K) is at least
+[
+\max\{0,(\det K-1-\dim_{\mathbb Q}Kh_{\mathrm{red}}(J;\mathbb Q)+\det J)/2\}.
+]
+For (T(3,4)), twelve graded profiles reduce to one formal candidate.
+Its Rasmussen invariant and signature force Turaev genus at least
+four. Its replacement maps cannot both have nonpositive quantum
+degree, which excludes it for crossing changes.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7408805111)

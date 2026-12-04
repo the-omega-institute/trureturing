@@ -734,3 +734,15 @@ the second outside vertex. Thus a spherical seam has at least seven
 labels in this rank-one case.
 
 [Proofs and independent reviews](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7408610211)
+
+## Exclusion through five even tetrahedra
+
+In the rank-one incidence-three chamber form, the only possible chamber
+of five even tetrahedra is the fan around the pole edge of a pentagonal
+bipyramid. Every odd coface of its ten branching triangles would use an
+outside label. The four-edge cap obstruction restricts the completed rim
+edges in each pole color to a matching. The seven-label rank bound then
+limits the total number of odd cofaces to sixteen, below the required
+twenty. The even chamber therefore has at least six tetrahedra.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7408944341)
