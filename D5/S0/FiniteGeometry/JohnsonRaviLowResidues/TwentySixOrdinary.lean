@@ -90,24 +90,27 @@ theorem wrapped26_horizontal_loss {n : ℕ} {H : Submodule F (Ambient n)}
     (hL : ∀ a ∈ L, a ∈ H) (hlarge : 28 ≤ L.card)
     (hxlo : 55 ≤ X.card) (hxhi : X.card ≤ 77)
     (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40) :
-    26 * (L.card - 26) + 2 ≤ ∑ a ∈ L, (X.card - shiftCount X a) := by
+    26 * (L.card - 26) + 12 ≤ ∑ a ∈ L, (X.card - shiftCount X a) := by
   let e := (coordinates H).toAddEquiv
   let z := fun w => (productFiber e X w).card
   let m := ∑ w, min (z w) 27
   let d := TwentyFourToTwentySeven.deficit 27 (X.card : ZMod 27)
   have h := horizontal_deficit_le L X hH hL hlarge hcap
   change d + (L.card - 27) * m ≤ _ at h
-  have habsorb : X.card ≤ 2 * m := by
+  have habsorb : 27 * X.card ≤ 40 * m := by
     dsimp only [m]
-    rw [card_eq_sum_productFibers e X, mul_sum]
-    exact sum_le_sum fun w _ => by have hh : z w ≤ 40 := hcap w; change z w ≤ _; omega
+    rw [card_eq_sum_productFibers e X, mul_sum, mul_sum]
+    exact sum_le_sum fun w _ => by
+      have hw : z w ≤ 40 := hcap w
+      change 27 * z w ≤ 40 * min (z w) 27
+      omega
   have hc : ∀ j : Fin 23,
-      54 ≤ TwentyFourToTwentySeven.deficit 27 ((55 + j.val : ℕ) : ZMod 27) +
-        (55 + j.val + 1) / 2 := by decide +kernel
+      64 ≤ TwentyFourToTwentySeven.deficit 27 ((55 + j.val : ℕ) : ZMod 27) +
+        (27 * (55 + j.val) + 39) / 40 := by decide +kernel
   have hbase := hc ⟨X.card - 55, by omega⟩
   dsimp only at hbase
   rw [show 55 + (X.card - 55) = X.card by omega] at hbase
-  change 54 ≤ d + (X.card + 1) / 2 at hbase
+  change 64 ≤ d + (27 * X.card + 39) / 40 at hbase
   have hscale := Nat.mul_le_mul_left (L.card - 28) (show 26 ≤ m by omega)
   rw [show L.card - 26 = 2 + (L.card - 28) by omega, Nat.mul_add, Nat.mul_comm 26 (L.card - 28)]
   rw [show L.card - 27 = 1 + (L.card - 28) by omega, Nat.add_mul, one_mul] at h
@@ -229,8 +232,7 @@ private theorem ordinary_exception_forces_horizontal {n : ℕ} {H : Submodule F 
 theorem ordinary26_loss {n : ℕ} {H : Submodule F (Ambient n)}
     (L X Y : Finset (Ambient n)) (hH : Nat.card H = 81)
     (hlarge : 28 ≤ L.card) (hord : X.card = Y.card + 26) (hedit : X.card + Y.card ≤ 100)
-    (hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40 ∧
-      (productFiber (coordinates H).toAddEquiv Y w).card ≤ 40)
+    (hxcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40)
     (hcost : (∑ w, cap25Cost (productFiber (coordinates H).toAddEquiv X w).card) +
       (∑ w, cap25Cost (productFiber (coordinates H).toAddEquiv Y w).card) ≤ 100)
     (hloss : ∀ a ∈ L, Y.card - shiftCount Y a ≤ 25) :
@@ -245,8 +247,12 @@ theorem ordinary26_loss {n : ℕ} {H : Submodule F (Ambient n)}
     by_contra! h
     have hp := Nat.pow_le_pow_right (by decide : 0 < 3) (show n ≤ 3 by omega)
     omega
-  have hxcap w := (hcap w).1
-  have hycap w := (hcap w).2
+  have hycap w : (productFiber (coordinates H).toAddEquiv Y w).card ≤ 40 := by
+    have hle : (productFiber (coordinates H).toAddEquiv Y w).card ≤ Y.card := by
+      rw [card_eq_sum_productFibers (coordinates H).toAddEquiv Y]
+      exact Finset.single_le_sum (f := fun u => (productFiber (coordinates H).toAddEquiv Y u).card)
+        (fun _ _ => Nat.zero_le _) (mem_univ w)
+    omega
   have hX := edit_overlap_le L X hn (by omega) (by omega)
   have hY := edit_overlap_le L Y hn (by omega) (by omega)
   have hx := ordinary_partition_edits (H := H) X (by omega) hxcap

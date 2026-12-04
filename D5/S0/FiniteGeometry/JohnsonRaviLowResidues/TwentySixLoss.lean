@@ -81,14 +81,14 @@ theorem low_loss26 {n : ℕ} (L B : Finset (Ambient n))
   have horizontal (T : Finset (Ambient n)) (hmass : 55 ≤ T.card ∧ T.card ≤ 77)
       (hcap : ∀ w, (productFiber e T w).card ≤ 40) (hhor : ∀ a ∈ L, a ∈ H) :
       26 * (L.card - 26) ≤ ∑ a ∈ L, (T.card - shiftCount T a) := by
-    have h := wrapped26_horizontal_loss L T hH hhor hL hmass.1 hmass.2 hcap
-    omega
+    exact (Nat.le_add_right _ _).trans
+      (wrapped26_horizontal_loss L T hH hhor hL hmass.1 hmass.2 hcap)
   change 26 * (L.card - 26) ≤ ∑ u ∈ L, loss u
   rw [hsum]
   rcases le_total Y.card X.card with hYX | hXY
   · rw [max_eq_left hYX, min_eq_right hYX] at hbranch
     rcases hbranch with hOrd | hWrap
-    · exact ordinary26_loss L X Y hH hL hOrd hedit hfiber hcost
+    · exact ordinary26_loss L X Y hH hL hOrd hedit (fun w => (hfiber w).1) hcost
         (fun u hu => by
           have hs := hsplit u hu
           have hb : loss u ≤ 25 := hlow u hu
@@ -104,7 +104,7 @@ theorem low_loss26 {n : ℕ} (L B : Finset (Ambient n))
     rcases hbranch with hOrd | hWrap
     · rw [add_comm] at hedit hcost
       exact ordinary26_loss L Y X hH hL hOrd hedit
-        (fun w => ⟨(hfiber w).2, (hfiber w).1⟩) hcost
+        (fun w => (hfiber w).2) hcost
         (fun u hu => by
           have hs := hsplit u hu
           have hb : loss u ≤ 25 := hlow u hu

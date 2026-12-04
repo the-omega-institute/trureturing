@@ -37,8 +37,7 @@ def arena : Arena where
   Law R := ∀ {n : ℕ} {H : Submodule F (Ambient n)}
       (L X Y : Finset (Ambient n)) (_hH : Nat.card H = 81)
       (_hlarge : 28 ≤ L.card) (_hord : X.card = Y.card + 26) (_hedit : X.card + Y.card ≤ 100)
-      (_hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40 ∧
-        (productFiber (coordinates H).toAddEquiv Y w).card ≤ 40)
+      (_hxcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40)
       (_hcost : (∑ w, cap25Cost (productFiber (coordinates H).toAddEquiv X w).card) +
         (∑ w, cap25Cost (productFiber (coordinates H).toAddEquiv Y w).card) ≤ 100)
       (_hloss : ∀ a ∈ L, Y.card - shiftCount Y a ≤ 25),
@@ -77,10 +76,9 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     (fun hmem => (hmem (mem_univ _)).elim)] at htotal
   have hfiber (w : W) : (productFiber e X w).card = 26 := by
     rw [hW w, ← htotal, hX]
-  have hcap : ∀ w : W, (productFiber e X w).card ≤ 40 ∧
-      (productFiber e ∅ w).card ≤ 40 := by
+  have hcap : ∀ w : W, (productFiber e X w).card ≤ 40 := by
     intro w
-    rw [hfiber, productFiber_empty H]
+    rw [hfiber]
     decide
   have hcost : (∑ w : W, cap25Cost (productFiber e X w).card) +
       (∑ w : W, cap25Cost (productFiber e ∅ w).card) ≤ 100 := by
@@ -164,7 +162,7 @@ def arena : Arena where
       (_hL : ∀ a ∈ L, a ∈ H) (_hlarge : 28 ≤ L.card)
       (_hxlo : 55 ≤ X.card) (_hxhi : X.card ≤ 77)
       (_hcap : ∀ w, (productFiber (coordinates H).toAddEquiv X w).card ≤ 40),
-    26 * (L.card - 26) + 2 ≤ R.readout () ⟨n, L⟩ (fun a => X.card - shiftCount X a)
+    26 * (L.card - 26) + 12 ≤ R.readout () ⟨n, L⟩ (fun a => X.card - shiftCount X a)
 
 private def last : Ambient 5 →ₗ[F] F :=
   { toFun := fun x => x 4
@@ -243,7 +241,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
       · rw [hB]; decide
       · simp
   have bad := @h 5 horizontal L X horizontal_size hL (by omega) (by omega) (by omega) hcap
-  change 26 * (L.card - 26) + 2 ≤ 0 at bad
+  change 26 * (L.card - 26) + 12 ≤ 0 at bad
   omega
 
 private theorem dependence : ObservationalDependence signature actual := by
