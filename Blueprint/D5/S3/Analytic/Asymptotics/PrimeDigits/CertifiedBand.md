@@ -6,9 +6,13 @@ The cutoff N is real and both prime counts include a prime at N. The decade is K
 
 **Theorem 1.1 (Hyman's explicit two-scale band).**
 
-$$\forall N \in \mathbb{R}, \forall d \in \mathbb{N}, 10^{19} \leq N \land 1 \leq d \leq 9 \longrightarrow \left|\frac{\left(\pi_{d}\right)\left(N\right)}{\pi\left(N\right)} - \left(P_{d}\right)\left(eta\left(N\right)\right) - \frac{\left(\phi_{d}\right)\left(eta\left(N\right)\right)}{K\left(N\right)}\right| < \frac{15}{(K\left(N\right) \operatorname{log}\left(10\right))^{2}} \land \left|\frac{\left(\pi_{d}\right)\left(N\right)}{\pi\left(N\right)} - \left(P_{d}\right)\left(eta\left(N\right)\right) - \frac{\left(\phi_{d}\right)\left(eta\left(N\right)\right)}{K\left(N\right)}\right| < \frac{3}{K\left(N\right)^{2}}$$
+$$\forall N \in \mathbb{R}, \forall d \in \mathbb{N}, 10^{19} \leq N \land 1 \leq d \land d \leq 9 \longrightarrow (\left|\frac{\operatorname{primeLeading}\left(d, N\right)}{\operatorname{Nat.cast}\left(\operatorname{Nat.primeCounting}\left(\lfloor N\rfloor_{\mathbb{N}}\right)\right)} - P\left(d, \operatorname{eta}\left(N\right)\right) - \frac{\phi\left(d, \operatorname{eta}\left(N\right)\right)}{K\left(N\right)}\right| < \frac{15}{(K\left(N\right) \cdot \log\left(10\right))^{2}}) \land (\left|\frac{\operatorname{primeLeading}\left(d, N\right)}{\operatorname{Nat.cast}\left(\operatorname{Nat.primeCounting}\left(\lfloor N\rfloor_{\mathbb{N}}\right)\right)} - P\left(d, \operatorname{eta}\left(N\right)\right) - \frac{\phi\left(d, \operatorname{eta}\left(N\right)\right)}{K\left(N\right)}\right| < \frac{3}{K\left(N\right)^{2}})$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/PrimeDigits/CertifiedBand.strict_band` (`✓ std3`). ∎
+
+*Resolves.* `Problems/hyman-2026-explicit-two-scale-band` (proved) by `D5/S3/Analytic/Asymptotics/PrimeDigits/CertifiedBand.strict_band`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hyman-2026-explicit-two-scale-band","declaration_gid":"D5/S3/Analytic/Asymptotics/PrimeDigits/CertifiedBand.strict_band","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

@@ -6,7 +6,7 @@ The weight is the indicator of digit d. Scaling by the decade leaves the digit c
 
 **Theorem 1.1 (Leading-digit moment identities).**
 
-$$\forall N \in \mathbb{R}, \forall d \in \mathbb{N}, 1 \leq N \land 1 \leq d \leq 9 \longrightarrow \begin{aligned}\int_{0}^{1} \left(w_{d}\right)\left(N \cdot u\right) du = \left(P_{d}\right)\left(eta\left(N\right)\right)\\\land \int_{0}^{1} \left(w_{d}\right)\left(N \cdot u\right) \cdot (-\log(u)) du - \left(P_{d}\right)\left(eta\left(N\right)\right) = \left(\phi_{d}\right)\left(eta\left(N\right)\right) \cdot \log(10)\end{aligned}$$
+$$\forall N \in \mathbb{R}, \forall d \in \mathbb{N}, 1 \leq N \land 1 \leq d \land d \leq 9 \longrightarrow (\int_{0}^{1} \operatorname{weight}\left(d, N \cdot u\right) du = P\left(d, \operatorname{eta}\left(N\right)\right)) \land (\int_{0}^{1} \operatorname{weight}\left(d, N \cdot u\right) \cdot (-\log\left(u\right)) du - P\left(d, \operatorname{eta}\left(N\right)\right) = \phi\left(d, \operatorname{eta}\left(N\right)\right) \cdot \log\left(10\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/PrimeDigits/DigitMoments.scaled_moments` (`✓ std3`). ∎
 

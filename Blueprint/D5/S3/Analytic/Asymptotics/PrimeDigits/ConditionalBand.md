@@ -6,7 +6,7 @@ PsiEstimate is the bound |psi(x) - x| <= (7/8) sqrt(x) (log x)^2 for every real 
 
 **Theorem 1.1 (The band from the explicit Chebyshev estimate).**
 
-$$\operatorname{PsiEstimate} \longrightarrow \forall N \in \mathbb{R}, \forall d \in \mathbb{N}, 10^{19} \leq N \land 1 \leq d \leq 9 \longrightarrow \left|\frac{\left(\pi_{d}\right)\left(N\right)}{\pi\left(N\right)} - \left(P_{d}\right)\left(eta\left(N\right)\right) - \frac{\left(\phi_{d}\right)\left(eta\left(N\right)\right)}{K\left(N\right)}\right| < \frac{15}{(K\left(N\right) \operatorname{log}\left(10\right))^{2}}$$
+$$\operatorname{PsiEstimate} \longrightarrow \forall N \in \mathbb{R}, \forall d \in \mathbb{N}, 10^{19} \leq N \land 1 \leq d \land d \leq 9 \longrightarrow \left|\frac{\operatorname{primeLeading}\left(d, N\right)}{\operatorname{Nat.cast}\left(\operatorname{Nat.primeCounting}\left(\lfloor N\rfloor_{\mathbb{N}}\right)\right)} - P\left(d, \operatorname{eta}\left(N\right)\right) - \frac{\phi\left(d, \operatorname{eta}\left(N\right)\right)}{K\left(N\right)}\right| < \frac{15}{(K\left(N\right) \cdot \log\left(10\right))^{2}}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/PrimeDigits/ConditionalBand.strict_band_of_psiEstimate` (`✓ std3`). ∎
 
