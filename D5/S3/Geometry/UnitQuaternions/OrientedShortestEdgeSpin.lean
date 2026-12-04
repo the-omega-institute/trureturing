@@ -263,31 +263,10 @@ theorem shortestSpin_spec {p q : Fin 3 → ℝ} (hp : p ≠ 0) (hq : q ≠ 0)
     rw [abs_of_pos hrpos]
     exact mul_le_mul_of_nonneg_left (Real.arccos_le_arccos habs) two_pos.le
 
-/-- Crossing the oriented axis vector with the starting direction gives a
-positive multiple of the projection of the destination onto the starting
-tangent plane. This identifies the forward short-arc tangent direction. -/
-theorem shortestSpin_axis_tangent {p q : Fin 3 → ℝ} (hp : p ≠ 0) (hq : q ≠ 0)
-    (hpq : 0 ≤ p ⬝ᵥ q) :
-    let u := direction p
-    let v := direction q
-    ∃ k : ℝ, 0 < k ∧ imaginary (shortestSpin p q) ⨯₃ u =
-      k • (v - (u ⬝ᵥ v) • u) := by
-  dsimp only
-  obtain ⟨k, hk, haxis⟩ := (shortestSpin_spec hp hq hpq).2.2.2.1
-  refine ⟨k, hk, ?_⟩
-  rw [haxis, map_smul, LinearMap.smul_apply, cross_cross_eq_smul_sub_smul, direction_unit hp,
-    one_smul, dotProduct_comm (direction q) (direction p)]
-
 /-- The ordered product of the three positive-real unit edge lifts.
 The edge from `a` to `b` acts first, so its factor is rightmost. -/
 def shortestBoundary (a b c : Fin 3 → ℝ) : ℍ[ℝ] :=
   shortestSpin c a * (shortestSpin b c * shortestSpin a b)
-
-theorem shortestBoundary_normSq {a b c : Fin 3 → ℝ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
-    (hab : 0 ≤ a ⬝ᵥ b) (hbc : 0 ≤ b ⬝ᵥ c) (hca : 0 ≤ c ⬝ᵥ a) :
-    Quaternion.normSq (shortestBoundary a b c) = 1 := by
-  simp only [shortestBoundary, map_mul, (shortestSpin_spec ha hb hab).1,
-    (shortestSpin_spec hb hc hbc).1, (shortestSpin_spec hc ha hca).1, mul_one]
 
 /-- The upstream boundary and the ordered unit product lie on the same
 positive ray in the Hamilton quaternion algebra. -/

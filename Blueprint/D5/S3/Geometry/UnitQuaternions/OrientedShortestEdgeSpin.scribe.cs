@@ -69,30 +69,16 @@ internal sealed class OrientedShortestEdgeSpinDocument : IScribeDocumentDefiniti
                     + "squared norm 2(1 + u·v). If a unit s conjugates u to v, the real part of "
                     + "s times the conjugate of m equals 2 Re(s). Its absolute value is bounded "
                     + "by the norm of m, so |Re(s)| is at most Re(r). The arccosine is decreasing. "
-                    + "For coincident directions the angle and the imaginary vector vanish."),
-            Entry("forward-axis-tangent", "shortestSpin_axis_tangent", "The forward tangent direction",
-                Disp(new Formula.Aligned([
-                    Seq(Bind("p", "q", RealTriple), ImpliesFrom(EdgeConditions)),
-                    Seq(Let, F.Id("u"), Eq, Call("direction", F.Id("p")), Comma, Sp,
-                        F.Id("v"), Eq, Call("direction", F.Id("q")), LetIn),
-                    Seq(ExistsPositiveScale, Equal(Cross(Call("Im", EdgeSpin), F.Id("u")),
-                        Multiply(F.Id("k"), Paren(Seq(F.Id("v"), Sp, Minus, Sp,
-                            Multiply(Paren(Dot(F.Id("u"), F.Id("v"))), F.Id("u")))))))
-                ])),
-                "Cross the imaginary vector with the start direction. The result is a positive "
-                    + "multiple of the projection of the destination onto the tangent plane at the start."),
-            Entry("shortest-boundary-unit", "shortestBoundary_normSq",
-                "The ordered boundary is a unit quaternion",
-                Disp(Seq(Bind("a", "b", "c", RealTriple), ImpliesFrom(TriangleConditions),
-                    Equal(Call("normSq", BoundarySpin), Num(1)))),
-                "The boundary spin is the c-to-a factor times the product of the b-to-c and a-to-b factors."),
+                    + "For coincident directions the angle and the imaginary vector vanish. In general, "
+                    + "crossing the imaginary vector with u gives a positive multiple of v − (u·v)u by the "
+                    + "vector triple product. This is the forward great-circle tangent at u."),
             Entry("shortest-boundary-scale", "boundary_eq_pos_smul_shortestBoundary",
                 "Positive scaling of the boundary",
                 Disp(Seq(Bind("a", "b", "c", RealTriple), ImpliesFrom(TriangleConditions),
                     Exists, Sp, F.Id("k"), Colon, Sp, Real, Comma, Sp, Positive(F.Id("k")), Sp, Land, Sp,
                     Equal(Call("boundary", F.Id("a"), F.Id("b"), F.Id("c")),
                         Multiply(F.Id("k"), BoundarySpin)))),
-                "The positive edge scales multiply because real scalars commute with Hamilton multiplication."),
+                "Multiplicativity of the quaternion squared norm gives a unit boundary product. The positive edge scales multiply because real scalars commute with Hamilton multiplication."),
             Entry("shortest-boundary-projective-coefficients", "boundary_coefficients_iff_shortestBoundary",
                 "Projective coefficients under unit edge normalization",
                 Disp(new Formula.Aligned([

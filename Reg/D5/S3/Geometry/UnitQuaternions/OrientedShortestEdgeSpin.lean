@@ -105,16 +105,6 @@ def edgeEvidence : Registration edgeArena (type_of% @edge_eq_pos_smul_shortestSp
   sensitivity := sensitivity edgeArena.Law edgeActual edgeBad edgeBad_fails
   dependence := fun _ => ⟨(), 0, first, edgeChanges⟩
 
-private abbrev normSignature := signature Unit (fun _ => ℍ[ℝ]) (fun _ => ℝ)
-
-private def normActual : Realization normSignature :=
-  realize normSignature (fun _ _ r => Quaternion.normSq r) (fun e => nomatch e)
-
-private def normBad : Realization normSignature :=
-  realize normSignature (fun _ _ _ => 0) (fun e => nomatch e)
-
-private theorem normChanges : Quaternion.normSq (0 : ℍ[ℝ]) ≠ Quaternion.normSq 1 := by simp
-
 private def shortestAngleBad : Realization angleSignature :=
   realize angleSignature (fun _ _ _ => Real.pi + 1) (fun e => nomatch e)
 
@@ -145,45 +135,6 @@ def shortestEvidence : Registration shortestArena (type_of% @shortestSpin_spec) 
   variation := ⟨@shortestSpin_spec, shortestAngleBad, shortestBad_fails⟩
   sensitivity := sensitivity shortestArena.Law angleActual shortestAngleBad shortestBad_fails
   dependence := fun _ => ⟨(), 1, pure first, angleChanges⟩
-
-private abbrev tangentSignature := signature Unit (fun _ => ℍ[ℝ]) (fun _ => Triple)
-
-private def tangentActual : Realization tangentSignature :=
-  realize tangentSignature (fun _ _ r => imaginary r) (fun e => nomatch e)
-
-private def tangentBad : Realization tangentSignature :=
-  realize tangentSignature (fun _ _ _ => 0) (fun e => nomatch e)
-
-private abbrev tangentArena : Arena where
-  signature := tangentSignature
-  Law R := ∀ {p q : Triple}, p ≠ 0 → q ≠ 0 → 0 ≤ p ⬝ᵥ q →
-    let u := direction p
-    let v := direction q
-    ∃ k : ℝ, 0 < k ∧ R.readout () () (shortestSpin p q) ⨯₃ u =
-      k • (v - (u ⬝ᵥ v) • u)
-
-private theorem tangentBad_fails : ¬ tangentArena.Law tangentBad := by
-  intro law
-  obtain ⟨k, hk, h⟩ :=
-    law first_ne_zero second_ne_zero (by rw [first_dot_second])
-  change (0 : Triple) ⨯₃ direction first =
-    k • (direction second - (direction first ⬝ᵥ direction second) • direction first) at h
-  rw [direction_first, direction_second, first_dot_second, zero_smul, sub_zero] at h
-  have value := congrFun h 1
-  simp [second] at value
-  exact hk.ne' value.symm
-
-private theorem tangentChanges : imaginary 0 ≠ imaginary (pure first) := by
-  intro h
-  have value := congrFun h 0
-  norm_num [imaginary, _root_.D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin.pure, first] at value
-
-def tangentEvidence : Registration tangentArena (type_of% @shortestSpin_axis_tangent) where
-  actual := tangentActual
-  bridge := Iff.rfl
-  variation := ⟨@shortestSpin_axis_tangent, tangentBad, tangentBad_fails⟩
-  sensitivity := sensitivity tangentArena.Law tangentActual tangentBad tangentBad_fails
-  dependence := fun _ => ⟨(), 0, pure first, tangentChanges⟩
 
 private abbrev directionSignature := signature Unit (fun _ => Triple) (fun _ => Triple)
 
@@ -218,28 +169,15 @@ def directionEvidence : Registration directionArena (type_of% @direction_unit) w
 
 private theorem first_dot_nonneg : 0 ≤ first ⬝ᵥ first := first_dot_first.symm ▸ zero_le_one
 
-private abbrev boundaryUnitArena : Arena where
-  signature := normSignature
-  Law R := ∀ {a b c : Triple}, a ≠ 0 → b ≠ 0 → c ≠ 0 →
-    0 ≤ a ⬝ᵥ b → 0 ≤ b ⬝ᵥ c → 0 ≤ c ⬝ᵥ a →
-    R.readout () () (shortestBoundary a b c) = 1
-
-private theorem boundaryUnitBad_fails : ¬ boundaryUnitArena.Law normBad := by
-  intro law
-  exact (zero_ne_one : (0 : ℝ) ≠ 1)
-    (law first_ne_zero first_ne_zero first_ne_zero
-      first_dot_nonneg first_dot_nonneg first_dot_nonneg)
-
-def boundaryUnitEvidence : Registration boundaryUnitArena (type_of% @shortestBoundary_normSq) where
-  actual := normActual
-  bridge := Iff.rfl
-  variation := ⟨@shortestBoundary_normSq, normBad, boundaryUnitBad_fails⟩
-  sensitivity := sensitivity boundaryUnitArena.Law normActual normBad boundaryUnitBad_fails
-  dependence := fun _ => ⟨(), 0, 1, normChanges⟩
+private theorem boundaryUnitFromEdges {a b c : Fin 3 → ℝ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
+    (hab : 0 ≤ a ⬝ᵥ b) (hbc : 0 ≤ b ⬝ᵥ c) (hca : 0 ≤ c ⬝ᵥ a) :
+    Quaternion.normSq (shortestBoundary a b c) = 1 := by
+  simp only [shortestBoundary, map_mul, (shortestSpin_spec ha hb hab).1,
+    (shortestSpin_spec hb hc hbc).1, (shortestSpin_spec hc ha hca).1, mul_one]
 
 private theorem shortestFirstBoundary_ne_zero : shortestBoundary first first first ≠ 0 := by
   intro h
-  have hn := shortestBoundary_normSq first_ne_zero first_ne_zero first_ne_zero
+  have hn := boundaryUnitFromEdges first_ne_zero first_ne_zero first_ne_zero
     first_dot_nonneg first_dot_nonneg first_dot_nonneg
   simp [h] at hn
 
@@ -359,7 +297,7 @@ private theorem frameVertex_ne_zero {p q : Triple} (h : 0 < p ⬝ᵥ q) : p ≠ 
 private theorem frameShortestUnit {t : Triangle} (ht : t ∈ frame) :
     Quaternion.normSq (frameShortestBoundary t) = 1 := by
   obtain ⟨hab, hbc, hca⟩ := frame_edge_dots_pos ht
-  exact shortestBoundary_normSq (frameVertex_ne_zero hab) (frameVertex_ne_zero hbc)
+  exact boundaryUnitFromEdges (frameVertex_ne_zero hab) (frameVertex_ne_zero hbc)
     (frameVertex_ne_zero hca) hab.le hbc.le hca.le
 
 private theorem frameShortestNonzero {t : Triangle} (ht : t ∈ frame) :
@@ -570,39 +508,6 @@ def shortestAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-def tangentAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@shortestSpin_axis_tangent) (Realization tangentSignature) Unit Unit where
-  unitName := `D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin.shortestSpin_axis_tangent.audit
-  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin.tangentEvidence
-  realizationSource := none
-  generated := false
-  arena := .source ⟨tangentArena⟩
-  objectArena := .source ⟨tangentArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source tangentArena ⟨tangentEvidence⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize tangentSignature (fun _ _ r => imaginary r) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg",
-        "fn", "arg", "fn", "arg", "arg", "fn"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
 def directionAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@direction_unit) (Realization directionSignature) Unit Unit where
   unitName := `D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin.direction_unit.audit
@@ -630,39 +535,6 @@ def directionAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       stateBinder := 0
       functionOperand := true
       stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-def boundaryUnitAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@shortestBoundary_normSq) (Realization normSignature) Unit Unit where
-  unitName := `D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin.shortestBoundary_normSq.audit
-  realizationName := `Reg.D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin.boundaryUnitEvidence
-  realizationSource := none
-  generated := false
-  arena := .source ⟨boundaryUnitArena⟩
-  objectArena := .source ⟨boundaryUnitArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source boundaryUnitArena ⟨boundaryUnitEvidence⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize normSignature (fun _ _ r => Quaternion.normSq r) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Geometry.UnitQuaternions.OrientedShortestEdgeSpin
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "fn",
-        "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
