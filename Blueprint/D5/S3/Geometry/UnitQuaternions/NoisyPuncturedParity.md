@@ -34,8 +34,21 @@ Give the selected routes sign +1 and every unselected route sign −1. With N eq
 
 The weighted sum of squared coefficients measures the directed boundary. Complementing all coordinates preserves membership exactly when every odd-degree coefficient vanishes. In that case the boundary is at least eight times the number selected times the unselected fraction. The coordinate-flip and complement identities for Walsh characters reveal which coefficients contribute.
 
+**Theorem 1.3 (Changes under a translation of the parity-twisted page difference).**
+
+$$translationLaw(e, measured(e))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/UnitQuaternions/NoisyPuncturedParity.twist_translation_readout` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The distance of the twisted reading from a center gives twice the parity error. Its antipodal value changes by the sign determined by the length. Flipping one coordinate contributes exactly four times its measured deletion variation when all vertices are summed. A path flipping a mask of coordinates adds at most the corresponding edge totals. This last comparison allows odd-length analyses to select paths avoiding a missing channel.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/NoisyPuncturedParity.cut_walsh_spectrum`
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/NoisyPuncturedParity.noisy_punctured_parity`
+- Truth anchor: `D5/S3/Geometry/UnitQuaternions/NoisyPuncturedParity.twist_translation_readout`
 - Dependency: [D5/S3/Geometry/UnitQuaternions/BilateralPuncturedParity](BilateralPuncturedParity.md)

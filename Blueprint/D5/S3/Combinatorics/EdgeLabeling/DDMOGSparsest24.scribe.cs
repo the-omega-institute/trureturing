@@ -43,6 +43,33 @@ internal sealed class DDMOGSparsest24Document : IScribeDocumentDefinition
                         + "condition for adjacency in U(D)."))),
                 DescribeRole.Theorem),
             Describe.Lean(
+                DescribeId.Create("ddmog-positive-degree-at-least-three"),
+                DeclarationHandle.Create(Prefix + "three_le_degree"),
+                H("A balanced vertex of positive degree has at least three neighbors"),
+                StatementSource.FromAuthor(Disp(ThreeNeighbors())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("Let D be an asymmetric digraph on a finite vertex type V with "
+                        + "positive injective integer labels f. At a vertex v of positive underlying "
+                        + "degree and weight zero, the incoming and outgoing label sums agree. "
+                        + "Both neighbor sets are nonempty and they are disjoint by asymmetry. "
+                        + "With one neighbor in each set, equality of sums would give equal labels "
+                        + "to distinct vertices. This is the pointwise degree bound used at order 11."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("ddmog-arc-count-equals-underlying-edge-count"),
+                DeclarationHandle.Create(Prefix + "edgeCount_eq_card_edgeFinset"),
+                H("An asymmetric digraph has one arc per underlying edge"),
+                StatementSource.FromAuthor(Disp(ArcAndEdgeCounts())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(
+                    Paragraph(Text("For an asymmetric digraph D on a finite vertex type V, send the "
+                        + "arc (u,v) to the unordered edge with endpoints u and v in U(D). "
+                        + "Asymmetry excludes opposite arcs, giving injectivity. Each underlying "
+                        + "edge comes from an arc in one direction, giving surjectivity. "
+                        + "Order 11 uses this count equality in the handshaking identity."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("ddmog-arc-bound-and-cubic-equality"),
                 DeclarationHandle.Create(Prefix + "three_mul_card_le_two_mul_edgeCount"),
                 H("The degree-sum bound and its cubic equality case"),
@@ -145,6 +172,35 @@ internal sealed class DDMOGSparsest24Document : IScribeDocumentDefinition
         return All("V", F.Id("Type"), All("D", Call("Digraph", v),
             Implies(Call("Asymm", Call("Adj", graph)),
                 All("u", v, All("v", v, Equivalent(adjacency, eitherArc))))));
+    }
+
+    private static Formula ThreeNeighbors()
+    {
+        var carrier = F.Id("V");
+        var graph = F.Id("D");
+        var labeling = F.Id("f");
+        var vertex = F.Id("v");
+        var degree = Call("degree", Call("U", graph), vertex);
+        var result = All("v", carrier, Implies(Less(D(0), degree),
+            Implies(Equal(Call("weight", graph, labeling, vertex), D(0)), Le(D(3), degree))));
+        var positive = All("u", carrier, Less(D(0), new Formula.Apply(labeling, [F.Id("u")])));
+        var hypotheses = Implies(Call("Asymm", Call("Adj", graph)),
+            Implies(Paren(positive), Implies(Call("Injective", labeling), result)));
+        return All("V", F.Id("Type"),
+            Seq(OpenBracket, Call("Fintype", carrier), CloseBracket, Sp,
+                All("D", Call("Digraph", carrier),
+                    All("f", new Formula.TypeArrow(carrier, F.Id("Int")), hypotheses))));
+    }
+
+    private static Formula ArcAndEdgeCounts()
+    {
+        var carrier = F.Id("V");
+        var graph = F.Id("D");
+        var equality = Equal(Call("edgeCount", graph), Call("card", Call("edgeFinset", Call("U", graph))));
+        var statement = Implies(Call("Asymm", Call("Adj", graph)), equality);
+        return All("V", F.Id("Type"),
+            Seq(OpenBracket, Call("Fintype", carrier), CloseBracket, Sp,
+                All("D", Call("Digraph", carrier), statement)));
     }
 
     private static Formula Bound()
