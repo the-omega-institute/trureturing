@@ -53,10 +53,8 @@ private theorem erased_fails : ¬cubeArena.Law erased := by
   intro law
   obtain ⟨z,hz⟩ := phase_point
   have faith : separated 0 (point z 0).trial.contrast (point z 0).radius := by
-    intro k nz hk
-    have bound : -1 ≤ k ∧ k ≤ 1 := by simpa using abs_le.mp hk
-    change 2*((0:ℕ)+1:ℝ)*0 < ‖k • z‖
-    rcases (show k= -1 ∨ k=1 by omega) with rfl|rfl <;> simp [hz]
+    intro impossible
+    omega
   obtain ⟨c,e,_,bad⟩ := (law (point z 0) (by exact le_rfl) faith).1
   have high : 2 ≤ integerScore (point z 0).trial c e := bad
   have upper : integerScore (point z 0).trial c e ≤ Fintype.card (Word 0) := Finset.card_le_univ _
