@@ -25,6 +25,7 @@
         {"pattern": "Meta/ReportProducers/managed-analyzer-inputs.json", "optional": false},
         {"pattern": "Meta/ReportProducers/inspector-report-inputs.json", "optional": false},
         {"pattern": "Meta/ReportProducers/inspector-planning-sources.json", "optional": false},
+        {"pattern": "Meta/ReportProducers/engineering-project-inventory.json", "optional": false},
         {"pattern": "Meta/ReportProducers/report-shell-inputs.json", "optional": false},
         {"pattern": "Meta/frozen-workspace/mise.toml", "optional": false},
         {"pattern": ".config/mise/conf.d/lean-inspector.toml", "optional": false},
