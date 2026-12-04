@@ -281,25 +281,24 @@ final checkpoint containing the complete unit). Local WIP checkpoints may span s
 the cumulative diff from that base to that tip is the one identifiable unit for review. Complete
 pending report production and `make emit` as in Step 5; rerun the affected producers if their inputs
 changed. Inspect the cumulative diff and all remaining changes, including new untracked paths, then
-stage the remaining sources and generated files. Run the existing inventory check with a build of
-the current inputs:
+stage the remaining sources and generated files. Check their inventory from the repository root:
 
 ```sh
 git status --short
 git diff
 git diff --check
 git add -- <all-intended-source-and-generated-paths>
-dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- filemap-conform
+make filemap-conform
 git diff --cached --name-status
 git diff --cached
 git diff --cached --check
 git status --short
 ```
 
-Run these commands separately and honor each raw exit. Do not use `--no-build` or an old CLI/Scribe
-binary: generated inventory is derived from compiled document definitions, so an exit 0 from a
-binary lacking the new document does not assess the current sources. A failed build or inventory
-check leaves the unit unpublished; fix the cause and rerun, or hand off the actual failure. A generated
+Run each command separately and check its exit status. The FILEMAP target uses the repository's
+pinned checker and Scribe inventory. It checks generated paths against the staged sources and
+projections. A failed build or inventory check leaves the unit unpublished. Fix the cause and rerun,
+or hand off the actual failure. A generated
 file merely present on disk is not enough: inspect the earlier checkpoints and the index to confirm
 every intended source and committed projection belongs to the unit, with no intended changes left
 unstaged or untracked. Checkpoint any remaining delta through the builder's ordinary entrance:
