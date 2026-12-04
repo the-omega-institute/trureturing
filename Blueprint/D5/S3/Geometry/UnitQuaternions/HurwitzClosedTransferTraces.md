@@ -34,6 +34,12 @@ Over the reals the two scaled symmetric matrices have orthonormal diagonalizatio
 
 In that eigenvalue order the endpoint counts are nine, two, and one. The tangent counts are eighteen, twelve, and six. The associated unscaled eigenvalues are zero, one quarter, and one for P, and zero, one eighth, and one half for K.
 
+The six infinitesimal rotation fields give concrete equality cases. For each axis a in {i,j,k}, take the left field a y and the right field y a at the canonical lift y. Their coordinates in direction b are the ordinary quaternionic dot products of y b with a y and with y a, respectively. Form a matrix F whose six columns contain these field values at the twelve rays in their three right-frame directions.
+
+In the native integral certificate, multiplying the 36 by 36 table for 32 K by F gives 16 F. Taking pairwise dot products of the columns in all 36 coordinates gives the Gram matrix 12 I. Thus each field is an eigenvector of K at one half, and the six columns are linearly independent. Since K is real symmetric and its multiplicity at one half is six, these fields span the entire eigenspace.
+
+The companion Lean application verifies the finite products in rotationField_eigen and rotationField_gram. It derives the span in slow_space_eq_rotation_span. In the unweighted Euclidean section norm, diagonalization gives the sharp bound ||K v|| ≤ ||v||/2, with equality on each rotation field. Every sampled leg transports tangent vectors isometrically. Averaging these transported vectors produces the contraction. The same application computes the characteristic polynomials, the real eigenspace dimensions, and the length-zero traces 12 and 36.
+
 ## References
 
 - Truth anchor: `D5/S3/Geometry/UnitQuaternions/HurwitzClosedTransferTraces.closed_transfer_traces`
