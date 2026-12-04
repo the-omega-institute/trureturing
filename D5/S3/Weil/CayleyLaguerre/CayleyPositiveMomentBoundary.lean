@@ -47,7 +47,8 @@ private theorem coalesced_data {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ)
     let y := 1-(moment p z 2).re
     0≤x ∧ 0≤y ∧ y≤4*x ∧
       (∑ i,p i*normSq (vanish 1 1 (z i)))-gap p z q 1 1=30*x-12*y ∧
-      x≤‖discrepancy p z q 1 1 1‖ ∧ y=∑ i,p i*(1-(z i^2).re) := by
+      x≤‖discrepancy p z q 1 1 1‖ ∧ y=∑ i,p i*(1-(z i^2).re) ∧
+      x= -(discrepancy p z q 1 1 1).re := by
   let x := 1-(moment p z 1).re
   let y := 1-(moment p z 2).re
   have dx : x=∑ i,p i*(1-(z i).re) := by simpa only [pow_one] using deficit p z 1 mass
@@ -77,19 +78,25 @@ private theorem coalesced_data {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ)
     ring
   have normBound := Complex.abs_re_le_norm (discrepancy p z q 1 1 1)
   rw [first,abs_neg,abs_of_nonneg hx] at normBound
-  exact ⟨hx,hy,bound,err,normBound,dy⟩
+  exact ⟨hx,hy,bound,err,normBound,dy,by linarith only [first]⟩
+
+private theorem coalesced_projected {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ)
+    (unit : ∀ i,z i*conj (z i)=1) (positive : ∀ i,0≤p i)
+    (mass : ∑ i,p i=1) (model : ∑ i,q i=1) :
+    |(∑ i,p i*normSq (vanish 1 1 (z i)))-gap p z q 1 1|≤30*(-(discrepancy p z q 1 1 1).re) := by
+  obtain ⟨hx,hy,bound,err,_,_,first⟩ := coalesced_data p z q unit positive mass model
+  rw [err,←first]
+  exact abs_le.mpr ⟨by linarith only [bound,hx],by linarith only [hy]⟩
+
+private theorem projection_le_norm (a : ℂ) : -a.re ≤ ‖a‖ :=
+  (neg_le_abs a.re).trans (Complex.abs_re_le_norm a)
 
 private theorem coalesced_budget {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ)
     (unit : ∀ i,z i*conj (z i)=1) (positive : ∀ i,0≤p i)
     (mass : ∑ i,p i=1) (model : ∑ i,q i=1) :
-    |(∑ i,p i*normSq (vanish 1 1 (z i)))-gap p z q 1 1|≤30*‖discrepancy p z q 1 1 1‖ := by
-  let x := 1-(moment p z 1).re
-  let y := 1-(moment p z 2).re
-  obtain ⟨hx,hy,bound,err,normBound,_⟩ := coalesced_data p z q unit positive mass model
-  rw [err]
-  apply (abs_le.mpr ⟨by linarith only [bound,hx],by linarith only [hy]⟩ :
-    |30*x-12*y|≤30*x).trans
-  linarith only [normBound]
+    |(∑ i,p i*normSq (vanish 1 1 (z i)))-gap p z q 1 1|≤30*‖discrepancy p z q 1 1 1‖ :=
+  (coalesced_projected p z q unit positive mass model).trans
+    (mul_le_mul_of_nonneg_left (projection_le_norm _) (by norm_num))
 
 open Filter
 open scoped Topology
@@ -169,6 +176,27 @@ private theorem harmonic_zero (z : ℂ) (unit : z*conj z=1) :
     · exact Or.inr (Complex.ext (by simpa using eq_neg_of_add_eq_zero_left h) (by simpa using hi))
   · rintro (rfl|rfl) <;> norm_num
 
+private theorem projected_equality_support {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ)
+    (unit : ∀ i,z i*conj (z i)=1) (positive : ∀ i,0≤p i)
+    (mass : ∑ i,p i=1) (model : ∑ i,q i=1) :
+    (|(∑ i,p i*normSq (vanish 1 1 (z i)))-gap p z q 1 1|=30*(-(discrepancy p z q 1 1 1).re)) → ∀ i,0<p i → z i=1 ∨ z i= -1 := by
+  let x := 1-(moment p z 1).re
+  let y := 1-(moment p z 2).re
+  obtain ⟨hx,hy,bound,err,_,dy,first⟩ := coalesced_data p z q unit positive mass model
+  have loss (i : Fin n) := harmonic_zero (z i) (unit i)
+  intro equality i hi
+  rw [err,←first] at equality
+  have yz : y=0 := by
+    rcases abs_cases (30*x-12*y) with h|h
+    · rw [h.1] at equality
+      linarith only [equality,hy]
+    · rw [h.1] at equality
+      linarith only [equality,bound,hy]
+  have single := single_le_sum (s:=Finset.univ) (f:=fun i => p i*(1-(z i^2).re))
+    (fun j _ => mul_nonneg (positive j) (loss j).1) (mem_univ i)
+  have point : p i*(1-(z i^2).re)=0 := by linarith only [single,dy,yz,mul_nonneg hi.le (loss i).1]
+  exact (loss i).2.mp ((mul_eq_zero.mp point).resolve_left hi.ne')
+
 private theorem coalesced_equality {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ) (q : Fin 3 → ℝ)
     (unit : ∀ i,z i*conj (z i)=1) (positive : ∀ i,0≤p i)
     (mass : ∑ i,p i=1) (model : ∑ i,q i=1) :
@@ -176,21 +204,14 @@ private theorem coalesced_equality {n : ℕ} (p : Fin n → ℝ) (z : Fin n → 
       ↔ ∀ i,0<p i → z i=1 ∨ z i= -1 := by
   let x := 1-(moment p z 1).re
   let y := 1-(moment p z 2).re
-  obtain ⟨hx,hy,bound,err,normBound,dy⟩ := coalesced_data p z q unit positive mass model
+  obtain ⟨hx,hy,bound,err,_,dy,_⟩ := coalesced_data p z q unit positive mass model
   have loss (i : Fin n) := harmonic_zero (z i) (unit i)
   constructor
-  · intro equality i hi
-    rw [err] at equality
-    have yz : y=0 := by
-      rcases abs_cases (30*x-12*y) with h|h
-      · rw [h.1] at equality
-        linarith only [equality,hy,normBound]
-      · rw [h.1] at equality
-        linarith only [equality,bound,hy,normBound]
-    have single := single_le_sum (s:=Finset.univ) (f:=fun i => p i*(1-(z i^2).re))
-      (fun j _ => mul_nonneg (positive j) (loss j).1) (mem_univ i)
-    have point : p i*(1-(z i^2).re)=0 := by linarith only [single,dy,yz,mul_nonneg hi.le (loss i).1]
-    exact (loss i).2.mp ((mul_eq_zero.mp point).resolve_left hi.ne')
+  · intro equality
+    apply projected_equality_support p z q unit positive mass model
+    apply le_antisymm (coalesced_projected p z q unit positive mass model)
+    rw [equality]
+    exact mul_le_mul_of_nonneg_left (projection_le_norm _) (by norm_num)
   · intro support
     have term (i : Fin n) : p i*(1-(z i^2).re)=0 := by
       rcases eq_or_lt_of_le (positive i) with e|h
@@ -271,15 +292,28 @@ def coalescedLaw (read : Observation → ℂ) : Prop :=
       let residual := |(∑ i,p i*normSq (vanish 1 1 (z i)))-measuredGap p z q 1 1 read|
       residual≤30*‖discrepancy p z q 1 1 1‖ ∧
         (residual=30*‖discrepancy p z q 1 1 1‖ ↔ ∀ i,0<p i → z i=1 ∨ z i= -1)) ∧
-    (∀ A B : ℝ, 0≤B → (anchoredCoalescedLaw read q A B ↔ 30≤A)) ∧ coalescedMargin q read
+    (∀ A B : ℝ, 0≤B → (anchoredCoalescedLaw read q A B ↔ 30≤A)) ∧ coalescedMargin q read ∧
+    ∀ {n : ℕ} (p : Fin n → ℝ) (z : Fin n → ℂ), (∀ i,z i*conj (z i)=1) →
+      (∀ i,0≤p i) → (∑ i,p i)=1 →
+      let residual := |(∑ i,p i*normSq (vanish 1 1 (z i)))-measuredGap p z q 1 1 read|
+      let X := -(discrepancy p z q 1 1 1).re
+      residual≤30*X ∧ (residual=30*X ↔ ∀ i,0<p i → z i=1 ∨ z i= -1)
 
 /-- The positive coalesced-anchor residual is at most thirty times the first-moment
 error. Equality holds exactly for positive-mass support contained in the two antipodes.
 Every nonnegative second budget needs the same first coefficient on positive anchored triples. -/
 theorem coalesced_positive_budget : coalescedLaw reading := by
   intro q model
-  refine ⟨?_,(fun A B hb => anchored_coalesced_iff q A B model hb),strict_coalesced_margin q model⟩
-  intro n p z unit pos mass
-  exact ⟨coalesced_budget p z q unit pos mass model,coalesced_equality p z q unit pos mass model⟩
+  refine ⟨?_,(fun A B hb => anchored_coalesced_iff q A B model hb),strict_coalesced_margin q model,?_⟩
+  · intro n p z unit pos mass
+    exact ⟨coalesced_budget p z q unit pos mass model,coalesced_equality p z q unit pos mass model⟩
+  · intro n p z unit pos mass
+    have cap := coalesced_projected p z q unit pos mass model
+    refine ⟨cap,projected_equality_support p z q unit pos mass model,?_⟩
+    intro support
+    apply le_antisymm cap
+    change 30*(-(discrepancy p z q 1 1 1).re) ≤ |(∑ i,p i*normSq (vanish 1 1 (z i)))-gap p z q 1 1|
+    rw [(coalesced_equality p z q unit pos mass model).mpr support]
+    exact mul_le_mul_of_nonneg_left (projection_le_norm _) (by norm_num)
 
 end D5.S3.Weil.CayleyLaguerre.CayleyPositiveMomentBoundary
