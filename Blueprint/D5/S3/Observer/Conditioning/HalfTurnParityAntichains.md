@@ -28,7 +28,43 @@ For any x and nonnegative r, take origin −2x and all six increments equal to x
 
 Comparable odd ranks differ by at most four, so the retained odd sets form an antichain. For the even sets the only additional possible inclusion runs from the empty word to the full word. If the empty word is retained, no intermediate even rank can be retained and the even count is at most two. Otherwise the even sets also form an antichain. In the permutation-chain bound each retained word of weight j contributes 1/binomial(6,j). The largest even coefficient is 15 and the largest odd coefficient is 20, so at most 35 words remain. At the threshold, words of weights 2, 4 and 5 have residuals −x/3, x/3 and −x/3 for Q(x,r). Their counts 15, 15 and 6 attain the required 36. Translating each increment and the target by one half preserves every address residual because its weight minus its parity is even. Negating all phases also preserves its norm. These symmetries give the interpretation of the folded arc around zero and one half.
 
-**Theorem 1.2 (A sharp bound for two parity classes).**
+**Theorem 1.2 (Signed increments from retained edges).**
+
+$$32 < A(p) \implies signedSteps(p)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.sign_steps` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+When more than 32 words are retained, each coordinate has an edge with both endpoints retained. Its two parity targets differ by x or −x. Subtracting the endpoint residuals places that coordinate increment within circle distance 2r of one of these signed contrasts.
+
+**Theorem 1.3 (Parity under coordinate reversal).**
+
+$$parity(flip(s,w)) = parity(sumOfWeights)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.orient_parity` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Flip the coordinates of w in a mask s by forming the symmetric difference. Its cardinality differs from the sum of the two cardinalities by twice their overlap, giving the same parity.
+
+**Theorem 1.4 (The third-step witness on the circle).**
+
+$$stepNorm(d) \le r \implies 36 \le A(Q(d,r))$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.reaches` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For any real contrast d, choose the common increment d/3 and origin −d. All words of weights two, four and five have residual d/3 or −d/3. Their shared circle norm is the step norm. When this norm is at most r, these three layers contribute 15+15+6=36 matches.
+
+**Theorem 1.5 (A sharp bound for two parity classes).**
 
 $$H(F) \implies card(F) \le 35$$
 
@@ -43,5 +79,8 @@ Here F is a family of subsets of six coordinates. H(F) excludes a proper inclusi
 ## References
 
 - Truth anchor: `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.half_turn_noise_threshold`
+- Truth anchor: `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.orient_parity`
+- Truth anchor: `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.reaches`
+- Truth anchor: `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.sign_steps`
 - Truth anchor: `D5/S3/Observer/Conditioning/HalfTurnParityAntichains.split_size`
 - Dependency: [D5/S3/Observer/Conditioning/QuarterTurnParityNoise](QuarterTurnParityNoise.md)

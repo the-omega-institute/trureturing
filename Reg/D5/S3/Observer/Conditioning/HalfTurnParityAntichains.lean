@@ -135,7 +135,7 @@ def splitAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  -- The source-bound producer derives escape_from from the source selection for the number of measured circle residuals in the supplied closed angular window.
+  -- The selected readout counts the members of the six-bit family.
   -- CompiledSourceContract.validate requires an empty fromObject and an open continuation.
   escapeFrom := none
   sourceSelection := some {
@@ -146,6 +146,178 @@ def splitAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       path := #["body","body","fn","arg"]
       stateBinder := 0
       functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+open _root_.D5.S3.Observer.Conditioning.NonwrappingCubePhaseFits (Phase)
+open scoped symmDiff
+
+abbrev signedStepArena : Arena where
+  signature := cubeSignature
+  Law observer := ∀ p : Preparation, Fintype.card (Word 6) < 2 * observer.readout () () p →
+    ∀ i, ∃ s : ℤ, (s=1 ∨ s= -1) ∧ ‖p.increments i - s • (p.x : Phase)‖ ≤ 2*p.radius
+
+private theorem signedStepErasedFails : ¬signedStepArena.Law erased := by
+  intro h
+  let p : Preparation := ⟨0,0,0,fun _ => ((1/2:ℝ):Phase)⟩
+  have many : Fintype.card (Word 6) < 2 * erased.readout () () p := by
+    change Fintype.card (Word 6) < 2 * 36
+    decide
+  obtain ⟨s,_,bound⟩ := h p many 0
+  have dist : ‖((1/2:ℝ):Phase)‖=1/2 := by
+    rw [(AddCircle.norm_coe_eq_abs_iff (p:=(1:ℝ)) (by norm_num)).2 (by norm_num)]
+    norm_num
+  change ‖((1/2:ℝ):Phase) - s • ((0:ℝ):Phase)‖ ≤ 2*(0:ℝ) at bound
+  simp only [AddCircle.coe_zero,zsmul_zero,sub_zero,dist,mul_zero] at bound
+  norm_num at bound
+
+abbrev weightSignature :=
+  SingleDependentReadout.signature Unit (fun _ => Word 6) (fun _ => ℕ)
+private def weightRead : Realization weightSignature :=
+  realize weightSignature (fun _ _ w => w.card) (fun e => nomatch e)
+private def zeroWeight : Realization weightSignature :=
+  realize weightSignature (fun _ _ _ => 0) (fun e => nomatch e)
+abbrev parityArena : Arena where
+  signature := weightSignature
+  Law observer := ∀ s x : Word 6, (x ∆ s).card % 2 = (s.card + observer.readout () () x) % 2
+private theorem parityErasedFails : ¬parityArena.Law zeroWeight := by
+  intro law
+  have bad := law ∅ ({0} : Word 6)
+  change (({0} : Word 6) ∆ ∅).card % 2 = ((∅ : Word 6).card+0)%2 at bad
+  exact (by decide : ¬ (({0} : Word 6) ∆ ∅).card % 2 = ((∅ : Word 6).card + 0) % 2) bad
+private theorem weightDepends : ObservationalDependence weightSignature weightRead := by
+  intro _
+  refine ⟨(),∅,{0},?_⟩
+  change (∅ : Word 6).card ≠ ({0} : Word 6).card
+  simp
+
+private def zeroHits : Realization cubeSignature :=
+  realize cubeSignature (fun _ _ _ => 0) (fun e => nomatch e)
+abbrev thirdArena : Arena where
+  signature := cubeSignature
+  Law observer := ∀ d r : ℝ, ‖((d/3:ℝ):Phase)‖≤r → 36≤observer.readout () () (thirdFit d r)
+private theorem thirdErasedFails : ¬thirdArena.Law zeroHits := by
+  intro law
+  have n := law 0 0 (by simp)
+  exact (by decide : ¬36 ≤ 0) n
+
+
+def signedStepRegistration : Registration signedStepArena (type_of% (@sign_steps)) where
+  actual := measured
+  bridge := Iff.rfl
+  variation := ⟨@sign_steps,erased,signedStepErasedFails⟩
+  sensitivity := SingleDependentReadout.sensitivity signedStepArena.Law measured erased signedStepErasedFails
+  dependence := depends
+
+def signedStepAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@sign_steps) (Realization cubeSignature) Unit Unit where
+  unitName := `D5.S3.Observer.Conditioning.HalfTurnParityAntichains.sign_steps.audit
+  realizationName := `Reg.D5.S3.Observer.Conditioning.HalfTurnParityAntichains.signedStepRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨signedStepArena⟩
+  objectArena := .source ⟨signedStepArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source signedStepArena ⟨signedStepRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize cubeSignature (fun _ _ p => observed p) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Conditioning.HalfTurnParityAntichains
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body","domain","arg","arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+def weightParityRegistration : Registration parityArena (type_of% (@orient_parity)) where
+  actual := weightRead
+  bridge := Iff.rfl
+  variation := ⟨@orient_parity,zeroWeight,parityErasedFails⟩
+  sensitivity := SingleDependentReadout.sensitivity parityArena.Law weightRead zeroWeight parityErasedFails
+  dependence := weightDepends
+
+def weightParityAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@orient_parity) (Realization weightSignature) Unit Unit where
+  unitName := `D5.S3.Observer.Conditioning.HalfTurnParityAntichains.orient_parity.audit
+  realizationName := `Reg.D5.S3.Observer.Conditioning.HalfTurnParityAntichains.weightParityRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨parityArena⟩
+  objectArena := .source ⟨parityArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source parityArena ⟨weightParityRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize weightSignature (fun _ _ w => w.card) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Conditioning.HalfTurnParityAntichains
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body","body","arg","fn","arg","arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+def thirdStepRegistration : Registration thirdArena (type_of% (@reaches)) where
+  actual := measured
+  bridge := Iff.rfl
+  variation := ⟨@reaches,zeroHits,thirdErasedFails⟩
+  sensitivity := SingleDependentReadout.sensitivity thirdArena.Law measured zeroHits thirdErasedFails
+  dependence := depends
+
+def thirdStepAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@reaches) (Realization cubeSignature) Unit Unit where
+  unitName := `D5.S3.Observer.Conditioning.HalfTurnParityAntichains.reaches.audit
+  realizationName := `Reg.D5.S3.Observer.Conditioning.HalfTurnParityAntichains.thirdStepRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨thirdArena⟩
+  objectArena := .source ⟨thirdArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source thirdArena ⟨thirdStepRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize cubeSignature (fun _ _ p => observed p) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Observer.Conditioning.HalfTurnParityAntichains
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body","body","body","arg","fn"]
+      stateBinder := 0
+      functionOperand := true
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown

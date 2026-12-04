@@ -97,9 +97,6 @@ open NoisyCubeIntegerAgreement
 
 private def amount (w : Word 6) (v : Fin 6 → ℝ) := ∑ i ∈ w, v i
 
-private theorem flip_parity : ∀ a b : Word 6, (a ∆ b).card % 2 = (a.card+b.card)%2 := by
-  decide +kernel
-
 private theorem circle_interior {t h : ℝ} (lo : h < t) (hi : t < 1-h) :
     h < ‖(t : Phase)‖ := by
   rw [UnitAddCircle.norm_eq]
@@ -132,17 +129,8 @@ private theorem oriented_lift (x r : ℝ) (a : Phase) (e : Fin 6 → Phase) (hit
     simp [Word]; omega
   have steps (i : Fin 6) : ∃ b : Bool, ∃ v : ℝ,
       (if b then -(v:Phase) else (v:Phase))=e i ∧ x-2*r≤v ∧ v≤x+2*r := by
-    obtain ⟨w,hi,h0,h1⟩ := edge t r i many
-    let n := value (insert i w)-value w
-    have signs : n=1 ∨ n= -1 := by
-      dsimp [n,value]; rw [Finset.card_insert_of_notMem hi]; omega
-    have close : ‖e i - n • (x:Phase)‖ ≤ 2*r := by
-      have eq : e i - n • (x:Phase) = offsetError t (insert i w)-offsetError t w := by
-        simp only [offsetError,t,p,QuarterTurnParityNoise.trial,Finset.sum_insert hi,
-          NonwrappingCubePhaseFits.value,QuarterTurnParityNoise.role,digit_eq,n,sub_smul]
-        abel
-      rw [eq]
-      exact (norm_sub_le _ _).trans (by linarith [(Finset.mem_filter.mp h0).2,(Finset.mem_filter.mp h1).2])
+    obtain ⟨n,signs,close⟩ := HalfTurnParityAntichains.sign_steps p many i
+    change ‖e i - n • (x:Phase)‖ ≤ 2*r at close
     rcases signs with hp|hn
     · rw [hp,one_zsmul] at close
       obtain ⟨v,hv,hlo,hhi⟩ := lift_close _ _ _ close
@@ -235,7 +223,7 @@ private theorem four_rank_gaps (x r : ℝ) (rr : 0≤r) (left : 3*r<x) (right : 
       have a := Finset.card_inter_add_card_sdiff u f
       have b := Finset.card_inter_add_card_sdiff w f
       rw [outside] at a
-      simp only [value,flip_parity]; omega
+      simp only [value,HalfTurnParityAntichains.orient_parity]; omega
     rw [parity,sub_self,Int.cast_zero,zero_mul,sub_zero] at close
     rw [rc,add_mul] at hW
     have low : 2*r < amount W v-amount U v := by dsimp [m] at *; linarith only [hW.2,hU.1,dlt,left,rr]
@@ -365,7 +353,7 @@ private theorem outside_cap (x r : ℝ) (rr : 0 ≤ r) (left : 3*r<x) (right : x
     have size : f.card=w.card-u.card := Finset.card_sdiff_of_subset inc
     have choices : f.card=2 ∨ f.card=4 := by omega
     have parity_eq : value (w ∆ neg)=value (u ∆ neg) := by
-      simp only [value,flip_parity]; omega
+      simp only [value,HalfTurnParityAntichains.orient_parity]; omega
     have close := near u hu w hw
     have change_sum : amount w v-amount u v=amount f v := by
       have sum : amount f v+amount u v=amount w v := Finset.sum_sdiff inc
@@ -389,28 +377,6 @@ private theorem outside_cap (x r : ℝ) (rr : 0 ≤ r) (left : 3*r<x) (right : x
       omega
   omega
 
-private theorem third_suffices (x r : ℝ) (lo : 0≤x) (enough : x≤3*r) :
-    succeeds x r := by
-  classical
-  let a : Phase := ((-x : ℝ):Phase)
-  let e : Fin 6 → Phase := fun _ => ((x/3:ℝ):Phase)
-  let layers := Finset.univ.filter (fun w : Word 6 => w.card=2 ∨ w.card=4 ∨ w.card=5)
-  have size : layers.card=36 := by decide +kernel
-  refine ⟨a,e,?_⟩
-  rw [count,←size]
-  apply Finset.card_le_card
-  intro w hw
-  have layer := (Finset.mem_filter.mp hw).2
-  apply Finset.mem_filter.mpr
-  refine ⟨Finset.mem_univ _,?_⟩
-  change ‖((-x:ℝ):Phase)+(∑ _i∈w,((x/3:ℝ):Phase))-value w • (x:Phase)‖≤r
-  rw [Finset.sum_const,←AddCircle.coe_nsmul,←AddCircle.coe_add,←AddCircle.coe_zsmul,
-    ←AddCircle.coe_sub,nsmul_eq_mul,zsmul_eq_mul]
-  have norm (t : ℝ) : ‖(t:Phase)‖ ≤ |t| := by
-    simpa [Real.norm_eq_abs] using (QuotientAddGroup.norm_mk_le_norm (m:=t) (S:=AddSubgroup.zmultiples (1:ℝ)))
-  apply le_trans (norm _) (abs_le.mpr ?_)
-  rcases layer with h|h|h <;> simp [value,h] <;> constructor <;> linarith
-
 private theorem folded (x r : ℝ) (lo : 0≤x) (hi : x≤1/4) (rr : 0≤r) :
     succeeds x r ↔ x≤3*r ∨ 1/4-x≤2*r := by
   constructor
@@ -419,7 +385,12 @@ private theorem folded (x r : ℝ) (lo : 0≤x) (hi : x≤1/4) (rr : 0≤r) :
     have cap := outside_cap x r rr miss.1 (by linarith [miss.2]) a e
     omega
   · rintro (near|near)
-    · exact third_suffices x r lo near
+    · let p := HalfTurnParityAntichains.thirdFit x r
+      refine ⟨p.origin,p.increments,HalfTurnParityAntichains.reaches x r ?_⟩
+      have lift : ‖((x/3 : ℝ):Phase)‖ ≤ |x/3| := by
+        simpa only [Real.norm_eq_abs] using (QuotientAddGroup.norm_mk_le_norm
+          (m:=x/3) (S:=AddSubgroup.zmultiples (1:ℝ)))
+      exact lift.trans (by rw [abs_of_nonneg (by linarith)]; linarith)
     · let p := QuarterTurnParityNoise.quarterFit x r
       have law := QuarterTurnParityNoise.quarter_fit_response p
       change score x r p.origin p.increments =
@@ -472,7 +443,7 @@ private def left (r : ℝ) : Fin 5 → ℝ := ![0,1/4-2*r,1/2-3*r,3/4-2*r,1-3*r]
 private def right (r : ℝ) : Fin 5 → ℝ := ![3*r,1/4+2*r,1/2+3*r,3/4+2*r,1]
 private def cell (r : ℝ) (i : Fin 5) := Icc (left r i) (right r i)
 
-/-- Successful contrasts with their canonical representatives in one full turn. -/
+/-- Successful contrasts in the closed unit interval. Both endpoints represent the zero phase. -/
 def region (r : ℝ) := {x : ℝ | x∈Icc 0 1 ∧ succeeds x r}
 
 private theorem cells (r : ℝ) (rr : 0≤r) (small : r<1/20) : region r = ⋃ i : Fin 5, cell r i := by
