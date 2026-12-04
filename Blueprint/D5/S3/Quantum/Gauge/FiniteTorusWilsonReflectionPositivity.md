@@ -150,6 +150,10 @@ For uniform sharpness in positive dimension, take T = L = 1 and G = {−1, 1} in
 
 Let F read the sign of one positive-half loop. This observable is gauge-invariant, since the gauge acts by conjugation on the loop. With reflection exchanging the halves and complex conjugation fixing the signs, its diagonal inserts xⱼyⱼ into the corresponding directional sum, giving 2(exp β − exp(−β)). Normalization cancels the other factors and gives tanh β. The unit diagonal equals one and the mixed pairing vanishes by simultaneously reversing the two selected signs. For β < 0, the sign diagonal is negative and the pair F, 1 also violates the Cauchy–Schwarz inequality. For any N ≥ 1, adding N − 1 trivial summands to the sign representation adds N − 1 to each plaquette trace. The common multiplier of all weights cancels in the normalized pairing, giving the same obstruction in every positive dimension. This Wilson example uses direct counting. The Lean coupling biconditional above concerns the abstract finite feature kernels.
 
+## Winding information in thermal gauge records
+
+In the abelian thermal model of Cao, Zhang and Watanabe, the full edge records of disjoint tubes have the same mutual information as their cycle sums. The uniform flat holonomy contributes a common translation to the two winding sums. An entropy identity expresses the extra correlation using the relative winding shift and zero-winding flux readouts. For four-outcome readers the remaining upper bound reduces to event covariance of those two flux records. The cyclic middle-temperature profile remains open.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Gauge/FiniteTorusWilsonReflectionPositivity.exponential_boltzmann_reflection_positivity`
