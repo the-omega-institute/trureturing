@@ -80,8 +80,8 @@ private theorem lyapunov_solution_nonneg
       (λ : ℂ) * (star v ⬝ᵥ (T *ᵥ v)) := by
     have hs := hN.star_dotProduct_mulVec_comm (T *ᵥ v) v
     rw [hev] at hs
-    simpa only [dotProduct_smul, star_smul, star_star, Complex.star_def,
-      Complex.conj_ofReal, smul_eq_mul] using congrArg star hs
+    simpa only [dotProduct_smul, star_smul, star_trivial,
+      ← Matrix.star_dotProduct v (T *ᵥ v), Complex.real_smul] using hs.symm
   have hquad : (star v ⬝ᵥ (D *ᵥ v)).re =
       2 * λ * (star v ⬝ᵥ (T *ᵥ v)).re := by
     rw [← he, Matrix.add_mulVec, dotProduct_add, ← Matrix.mulVec_mulVec,

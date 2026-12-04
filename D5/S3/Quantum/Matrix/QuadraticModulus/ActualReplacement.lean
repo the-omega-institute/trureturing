@@ -41,7 +41,7 @@ theorem cartesianParts_reconstruct (H : Fin 2 → Matrix n n ℂ)
     cartesianParts (H 0 + Complex.I • H 1) a = H a := by
   fin_cases a
   · simp only [cartesianParts, Matrix.cons_val_zero, map_add, realPart_I_smul,
-      (hH 0).coe_realPart, (hH 1).imaginaryPart, zero_neg, add_zero]
+      (hH 0).coe_realPart, (hH 1).imaginaryPart, neg_zero, add_zero]
   · simp only [cartesianParts, Matrix.cons_val_one, Matrix.cons_val_zero,
       map_add, imaginaryPart_I_smul, (hH 0).imaginaryPart,
       (hH 1).coe_realPart, zero_add]
@@ -206,6 +206,12 @@ The number of slots is unchanged and the denominator sum Q is exact. -/
 theorem exists_finite_actual_tuple_replacements (A : κ → Matrix n n ℂ)
     {p : ℝ} (hp : 1 ≤ p) :
     ∃ (Y : Matrix (Fin 2 × n) n ℂ) (A' : κ → Matrix n n ℂ),
+      (if p = 1 then ‖Y‖ else
+        schattenNorm (CFC.sqrt (Yᴴ * Y)) (p / (p - 1))) ≤ 1 ∧
+      (∀ X : Matrix (Fin 2 × n) n ℂ, (Yᴴ * X).trace.re ≤
+        schattenNorm (CFC.sqrt (Xᴴ * X)) p) ∧
+      ((∑ i, A i) ≠ 0 → (if p = 1 then ‖Y‖ else
+        schattenNorm (CFC.sqrt (Yᴴ * Y)) (p / (p - 1))) = 1) ∧
       (∀ i, quadraticModulus (A' i) = quadraticModulus (A i)) ∧
       (∀ i, A i = 0 → A' i = 0) ∧
       (∀ i a, (cartesianParts (A' i) a).trace = (cartesianParts (A i) a).trace) ∧
@@ -222,6 +228,15 @@ theorem exists_finite_actual_tuple_replacements (A : κ → Matrix n n ℂ)
   obtain ⟨Y, hY, hbound, hnorm, hunit⟩ := RectangularSchatten.exists_finite_normer
     (RectangularSchatten.stackMap (∑ i, A i)) hp
   rw [RectangularSchatten.stackMap_modulus] at hnorm
+  have hunit' (hA : (∑ i, A i) ≠ 0) :
+      (if p = 1 then ‖Y‖ else
+        schattenNorm (CFC.sqrt (Yᴴ * Y)) (p / (p - 1))) = 1 := by
+    apply hunit
+    intro hz
+    apply hA
+    apply (quadraticModulus_eq_zero_iff _).mp
+    rw [← RectangularSchatten.stackMap_modulus, hz]
+    simp
   have hE a : (stackTests Y a).IsHermitian := (realPart _).property
   choose A' hQ htr hδ hgain using fun i => exists_actual_test_replacement (A i) (stackTests Y) hE
   have hsum (X : κ → Matrix n n ℂ) :
@@ -238,7 +253,8 @@ theorem exists_finite_actual_tuple_replacements (A : κ → Matrix n n ℂ)
     apply (quadraticModulus_eq_zero_iff _).mp
     rw [hQ i, hi]
     exact (quadraticModulus_eq_zero_iff _).mpr rfl
-  refine ⟨Y, A', hQ, hzero, htr, Finset.sum_congr rfl (fun i _ => hQ i), hδ, hnorm, hg, ?_⟩
+  refine ⟨Y, A', hY, hbound, hunit', hQ, hzero, htr,
+    Finset.sum_congr rfl (fun i _ => hQ i), hδ, hnorm, hg, ?_⟩
   have hb := hbound (RectangularSchatten.stackMap (∑ i, A' i))
   rw [RectangularSchatten.stackMap_modulus] at hb
   linarith
@@ -247,6 +263,9 @@ theorem exists_finite_actual_tuple_replacements (A : κ → Matrix n n ℂ)
 dual, with the SAME complete per-slot reconstruction and literal costs. -/
 theorem exists_operator_actual_tuple_replacements (A : κ → Matrix n n ℂ) :
     ∃ (Y : Matrix (Fin 2 × n) n ℂ) (A' : κ → Matrix n n ℂ),
+      schattenNorm (CFC.sqrt (Yᴴ * Y)) 1 ≤ 1 ∧
+      (∀ X : Matrix (Fin 2 × n) n ℂ, (Yᴴ * X).trace.re ≤ ‖X‖) ∧
+      ((∑ i, A i) ≠ 0 → schattenNorm (CFC.sqrt (Yᴴ * Y)) 1 = 1) ∧
       (∀ i, quadraticModulus (A' i) = quadraticModulus (A i)) ∧
       (∀ i, A i = 0 → A' i = 0) ∧
       (∀ i a, (cartesianParts (A' i) a).trace = (cartesianParts (A i) a).trace) ∧
@@ -263,6 +282,13 @@ theorem exists_operator_actual_tuple_replacements (A : κ → Matrix n n ℂ) :
   obtain ⟨Y, hY, hbound, hnorm, hunit⟩ := RectangularSchatten.exists_operator_normer
     (RectangularSchatten.stackMap (∑ i, A i))
   rw [RectangularSchatten.operator_stack_norm] at hnorm
+  have hunit' (hA : (∑ i, A i) ≠ 0) : schattenNorm (CFC.sqrt (Yᴴ * Y)) 1 = 1 := by
+    apply hunit
+    intro hz
+    apply hA
+    apply (quadraticModulus_eq_zero_iff _).mp
+    rw [← RectangularSchatten.stackMap_modulus, hz]
+    simp
   have hE a : (stackTests Y a).IsHermitian := (realPart _).property
   choose A' hQ htr hδ hgain using fun i => exists_actual_test_replacement (A i) (stackTests Y) hE
   have hsum (X : κ → Matrix n n ℂ) :
@@ -279,7 +305,8 @@ theorem exists_operator_actual_tuple_replacements (A : κ → Matrix n n ℂ) :
     apply (quadraticModulus_eq_zero_iff _).mp
     rw [hQ i, hi]
     exact (quadraticModulus_eq_zero_iff _).mpr rfl
-  refine ⟨Y, A', hQ, hzero, htr, Finset.sum_congr rfl (fun i _ => hQ i), hδ, hnorm, hg, ?_⟩
+  refine ⟨Y, A', hY, hbound, hunit', hQ, hzero, htr,
+    Finset.sum_congr rfl (fun i _ => hQ i), hδ, hnorm, hg, ?_⟩
   have hb := hbound (RectangularSchatten.stackMap (∑ i, A' i))
   rw [RectangularSchatten.operator_stack_norm] at hb
   linarith
