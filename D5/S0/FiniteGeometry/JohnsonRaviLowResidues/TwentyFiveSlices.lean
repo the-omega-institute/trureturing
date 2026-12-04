@@ -43,18 +43,18 @@ private theorem splitAxis_other (i : Fin (n + 1)) (j : Fin n) :
   · change coordinateAxis (i.succAbove j) i = 0
     simp [coordinateAxis, Ne.symm (Fin.succAbove_ne i j)]
 
-private noncomputable abbrev slice (i : Fin (n + 1)) (X : Finset (Ambient (n + 1))) (t : F) :=
+noncomputable abbrev slice (i : Fin (n + 1)) (X : Finset (Ambient (n + 1))) (t : F) :=
   productFiber (splitAxis i) X t
 
-private theorem card_eq_sum_slices (i : Fin (n + 1)) (X : Finset (Ambient (n + 1))) :
+theorem card_eq_sum_slices (i : Fin (n + 1)) (X : Finset (Ambient (n + 1))) :
     X.card = ∑ t : F, (slice i X t).card :=
   card_eq_sum_productFibers (splitAxis i) X
 
-private theorem slice_card_le (i : Fin (n + 1)) (X : Finset (Ambient (n + 1))) (t : F) :
+theorem slice_card_le (i : Fin (n + 1)) (X : Finset (Ambient (n + 1))) (t : F) :
     (slice i X t).card ≤ 3 ^ n := by
   simpa using (slice i X t).card_le_univ
 
-private theorem slice_antitone (i : Fin (n + 1)) {X : Finset (Ambient (n + 1))}
+theorem slice_antitone (i : Fin (n + 1)) {X : Finset (Ambient (n + 1))}
     (hX : CoordinateDownset X) {t u : F} (h : t.val ≤ u.val) :
     slice i X u ⊆ slice i X t := by
   intro x
@@ -89,7 +89,7 @@ private theorem shiftCount_eq_sum_slice_inter (i : Fin (n + 1))
   rw [card_eq_sum_slices i]
   simp_rw [hf]
 
-private theorem axisLoss_eq_slice_spread (i : Fin (n + 1)) {X : Finset (Ambient (n + 1))}
+theorem axisLoss_eq_slice_spread (i : Fin (n + 1)) {X : Finset (Ambient (n + 1))}
     (hX : CoordinateDownset X) :
     axisLoss X i = (slice i X 0).card - (slice i X 2).card := by
   have h10 : slice i X 1 ⊆ slice i X 0 := slice_antitone i hX (by decide)
@@ -101,7 +101,7 @@ private theorem axisLoss_eq_slice_spread (i : Fin (n + 1)) {X : Finset (Ambient 
     inter_eq_left.mpr (h21.trans h10)]
   omega
 
-private theorem basisLoss_eq_axis_add_slice_losses (i : Fin (n + 1))
+theorem basisLoss_eq_axis_add_slice_losses (i : Fin (n + 1))
     (X : Finset (Ambient (n + 1))) :
     basisLoss X coordinateAxis =
       axisLoss X i + ∑ t : F, basisLoss (slice i X t) coordinateAxis := by
@@ -211,7 +211,7 @@ def lossTotals (T : Sections 4) : MixedMass.Triple :=
   (basisLoss (T 0) coordinateAxis, basisLoss (T 1) coordinateAxis,
     basisLoss (T 2) coordinateAxis)
 
-private theorem lossTotals_eq_fourSum (T : Sections 4) :
+theorem lossTotals_eq_fourSum (T : Sections 4) :
     lossTotals T =
       MixedMass.FourSum (lossVector T 0) (lossVector T 1) (lossVector T 2) (lossVector T 3) := by
   simp only [lossTotals, lossVector, basisLoss_eq_sum_axes, Fin.sum_univ_four, MixedMass.FourSum,
@@ -306,7 +306,7 @@ open TwentyFourToTwentySeven.FiberOccupancy
 
 variable {n : ℕ}
 
-private theorem coordinateDownset_slice (i : Fin (n + 1)) {X : Finset (Ambient (n + 1))}
+theorem coordinateDownset_slice (i : Fin (n + 1)) {X : Finset (Ambient (n + 1))}
     (hX : CoordinateDownset X) (t : F) : CoordinateDownset (slice i X t) := by
   intro x y hx hxy
   simp only [slice, mem_productFiber] at hx ⊢
@@ -321,7 +321,7 @@ private theorem coordinateDownset_slice (i : Fin (n + 1)) {X : Finset (Ambient (
       (@Fin.insertNth n (fun _ => F) i t x (i.succAbove j)).val
     simpa only [Fin.insertNth_apply_succAbove] using hxy j
 
-private theorem axisLoss_eq_sum_slice_axisLoss (i : Fin (n + 1))
+theorem axisLoss_eq_sum_slice_axisLoss (i : Fin (n + 1))
     (X : Finset (Ambient (n + 1))) (j : Fin n) :
     axisLoss X (i.succAbove j) = ∑ t : F, axisLoss (slice i X t) j := by
   unfold axisLoss
@@ -352,7 +352,7 @@ private theorem six_point_downset_of_eighteen {X : Finset (Ambient 4)} (i : Fin 
   rw [axisLoss_eq_sum_slice_axisLoss i X j, ternary_sum, heq10, heq20] at hj
   omega
 
-private theorem rankOne_axisLoss {X : Finset (Ambient 1)} (hX : CoordinateDownset X) :
+theorem rankOne_axisLoss {X : Finset (Ambient 1)} (hX : CoordinateDownset X) :
     axisLoss X 0 = if X.card = 1 ∨ X.card = 2 then 1 else 0 := by
   have h10 := card_le_card (slice_antitone (0 : Fin 1) hX (t := 0) (u := 1) (by decide))
   have h21 := card_le_card (slice_antitone (0 : Fin 1) hX (t := 1) (u := 2) (by decide))

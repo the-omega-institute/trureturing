@@ -8,7 +8,7 @@ motivation_gids:
   - D5/S3/Arith/Additive/RepresentationFunction.repCount_total_mass
 ---
 
-# Johnson–Ravi Problem 7.1 for four through twenty-seven shifts and forty-eight residues modulo 81
+# Johnson–Ravi Problem 7.1 for four through twenty-seven shifts and fifty residues modulo 81
 
 ## Problem
 
@@ -100,7 +100,7 @@ $$s(t-r)+r^2-(27-s)\max\{0,r-9,2r-27\}.$$
 
 The published restriction uses $s<3^{n-1}$, positive $t$ and nonzero $r$. At $s=27$ the strict shift inequality requires $n\ge5$. The formula also holds at residue zero, including $t=0$.
 
-For $28\le s\le81$, $s<3^{n-1}$ and $0<t<3^n$, write $r=t\bmod81$ and $q=\min\{r,81-r\}$. For $2\le q\le25$, the greatest ordered triple count is $st-q(s-q)$, and it is attained. The forty-eight residues are $2$ through $25$ and $56$ through $79$.
+For $28\le s\le81$, $s<3^{n-1}$ and $0<t<3^n$, write $r=t\bmod81$ and $q=\min\{r,81-r\}$. For $2\le q\le26$, the greatest ordered triple count is $st-q(s-q)$, and it is attained. The fifty residues are $2$ through $26$ and $55$ through $79$.
 
 Here $81$ is the least power of three at least $s$. With $t=81m+r$ and $0<r<81$, the published expression, evaluated over the integers, is
 
@@ -268,7 +268,7 @@ For nineteen shifts, select zero and nine greedy opposite pairs. The nineteen-sh
 
 For twenty-three shifts, choose zero and eleven greedy opposite pairs. A strict violation has an even deficit gap, and deleting an opposite pair applies the twenty-one-shift bound to cap the loss of each chosen direction. Shifts in rank three are handled by the four omitted cube shifts and the modular deficit bound. At the first step into rank four, certified horizontal and transverse inequalities localize the slice occupancies. At cyclic distance at most nine, first pass to the complement when the original residue is at least fourteen. Then discard the union of the full 81-point fibers, which is invariant under every capped shift, and use the square of the normalized residue. At larger distances, use the unique partial fiber, the nested-slice bounds, and the joint axial overlap bounds from coordinate compression. For twenty-two shifts, the largest sum at twenty-two shifts is the mean of the largest sums at twenty-one and twenty-three shifts for each fixed $B$. The proposed values obey the same midpoint relation. [Lean proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyTwoThree/Maximum.lean) · [Issue #38860](https://github.com/the-omega-institute/trureturing/issues/38860)
 
-For the forty-eight residues modulo $81$, fix $A,B$ and let $\ell(a)=t-|B\cap(B-a)|$. The total loss from $st$ is $\sum_{a\in A}\ell(a)$. Since $27$ divides $81$ and $2\le q\le25$, the residue of $t$ modulo $27$ is $q$ or $27-q$, and the sharp 27-shift theorem requires at least $q(27-q)$ total loss on any 27 selected shifts. If at most 27 members of $A$ have $\ell(a)<q$, extend them to a 27-element subset of $A$. Each remaining shift loses at least $q$, giving total loss at least $q(27-q)+(s-27)q=q(s-q)$. For $2\le q\le5$, even 27 shifts with loss below $q$ would have total loss at most $27(q-1)<q(27-q)$. [27-shift bound](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.lean) · [Issue #39024](https://github.com/the-omega-institute/trureturing/issues/39024)
+For the fifty residues modulo $81$, fix $A,B$ and let $\ell(a)=t-|B\cap(B-a)|$. The total loss from $st$ is $\sum_{a\in A}\ell(a)$. Since $27$ divides $81$ and $2\le q\le26$, the residue of $t$ modulo $27$ is $q$ or $27-q$, and the sharp 27-shift theorem requires at least $q(27-q)$ total loss on any 27 selected shifts. If at most 27 members of $A$ have $\ell(a)<q$, extend them to a 27-element subset of $A$. Each remaining shift loses at least $q$, giving total loss at least $q(27-q)+(s-27)q=q(s-q)$. For $2\le q\le5$, even 27 shifts with loss below $q$ would have total loss at most $27(q-1)<q(27-q)$. [27-shift bound](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Maximum.lean) · [Issue #39024](https://github.com/the-omega-institute/trureturing/issues/39024)
 
 At $q=6$, more than 27 shifts with loss below six contain four independent shifts, because a subspace of rank at most three has at most 27 points. Their basis losses total at most $4\cdot5=20$. In their rank-four span, the occupancy profile bounds the basis loss on each 81-point coset. The profile is checked by splitting into three coordinate slices, adding the lower-dimensional losses and charging at least the spread of the three slice sizes in the transverse direction. Summing the profile bounds shows that majority rounding changes at most ten points. The rounded set $C$ is a union of full cosets, so $81$ divides $|C|$. The residue of $t$ forces the two edit counts to differ by six, and the profile applied separately to the two edit counts rules out totals of eight and ten under the budget of 20. Thus rounding deletes six points at residue six or inserts six at residue 75. [Occupancy proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.lean) · [Issue #39059](https://github.com/the-omega-institute/trureturing/issues/39059)
 
@@ -304,6 +304,8 @@ For $q=23$, choose a minimum-total-loss independent family of four low shifts. R
 For $q=24$, the minimum-weight basis also controls the number of shifts at each loss threshold. If the largest basis loss is $c$ and the basis cost is at least $P$, the shifts of loss below $v\le c$ lie in a subspace of rank at most $\min(3,\lfloor(4c-P)/(c-v+1)\rfloor)$. Summing the loss forced by these counts on selected edit fibers, and counting all pairs on the complement, bounds horizontal overlap. The transverse overlap has both a per-shift cap and a cross-fiber pair cap. An exact check of the 457 admissible wrapped occupancy pairs indexed by the loss cap closes the joint bound. [Rank and overlap](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFourRank.lean) · [Occupancy calculation](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFourPartition.lean)
 
 At distance $q=25$, simultaneous coordinate compression bounds the four horizontal losses and the transverse loss of an aligned rank-five orbit while preserving section sizes. The coupled slice certificate leaves one loss pattern for a mixed-majority orbit. An eighteen-point minority section would factor as a full ternary line times a six-point downset with loss three in every coordinate, which the two possible slice profiles exclude. For wrapped edits the loss-sensitive horizontal cap combines with the per-shift and total cross-fiber bounds. [Section compression](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFiveCompression.lean) · [Majority stability](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFiveStability.lean) · [Wrapped bound](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFiveWrapped.lean)
+
+At distance $q=26$, the coupled slice constraints and the realized downset profiles exclude mixed-majority orbits at loss cap 25. In the ordinary edit case, the only exceptional masses are 54 and 28. The smaller edit set occupies one horizontal fiber, so every selected low shift is horizontal. The wrapped transverse proof uses the rank threshold and cross-fiber overlap bound with the cap-25 partition counts. [Majority stability](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixStability.lean) · [Loss bound](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySixLoss.lean)
 
 ## Falsifier
 
@@ -410,11 +412,15 @@ For $27\le s\le81$, $s,t\le3^n$ and $t\bmod81\in\{24,57\}$, the attained natural
 
 For $27\le s\le81$, $s,t\le3^n$ and $t\bmod81\in\{25,56\}$, the attained natural maximum is $st-25(s-25)$. The signed theorem gives the published expression under the same hypotheses. Proposition 5.1 supplies attainment on the published slice. [Endpoint](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFive.lean) · [Endpoint registrations](../Reg/D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentyFive.lean) · [Issue #39544](https://github.com/the-omega-institute/trureturing/issues/39544) · [Proposition 5.1](https://arxiv.org/html/2611.37848v1#S5.Thmtheorem1)
 
+For $28\le s\le81$, $s\le3^n$, $t<3^n$, and $t\bmod81\in\{26,55\}$, the attained natural maximum is $st-26(s-26)$. The exact signed theorem gives the expression from Problem 7.1. [Endpoint](../D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySix.lean) · [Endpoint registrations](../Reg/D5/S0/FiniteGeometry/JohnsonRaviLowResidues/TwentySix.lean) · [Issue #39574](https://github.com/the-omega-institute/trureturing/issues/39574)
+
+The auxiliary distance-26 registrations that still need a faithful source observation and compiled binding are tracked in the linked audit. [Auxiliary audit](https://github.com/the-omega-institute/trureturing/issues/39688)
+
 Three auxiliary audits still need source-bound four-slot registrations, with compiled proofs and validated bindings for their original statements. These cover the ten-edit bound in `rankFour_rounding_error`, the residue-dependent six one-sided edits in `rankFour_majority_rounding`, and subgroup-order divisibility in `card_dvd_of_stabilized`. [Occupancy proofs](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/FiberOccupancy.lean) · [Divisibility proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/Rounding.lean) · [Three-item audit comment on #39059](https://github.com/the-omega-institute/trureturing/issues/39059#issuecomment-7384037384)
 
 **Audit inventory for the visibility repair.** The newly public `majority_stable` needs a source-bound four-slot registration with a compiled proof and validated binding for its full shift-invariance statement. [Original proof](../D5/S0/FiniteGeometry/JohnsonRaviTwentyFourToTwentySeven/OddUpperBounds.lean)
 
-Beyond the source's exact cases, the remaining open instances here have $28\le s\le81$ with residue distance outside $2\le q\le25$, or $81<s<3^{n-1}$, within the published hypotheses. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
+Beyond the source's exact cases, the remaining open instances here have $28\le s\le81$ with residue distance outside $2\le q\le26$, or $81<s<3^{n-1}$, within the published hypotheses. The values between the two endpoints remain a separate question. [Problem 7.1](https://arxiv.org/html/2611.37848v1#S7.Thmtheorem1.2) · [Section 7.2](https://arxiv.org/html/2611.37848v1#S7.SS2)
 
 ## ASSUMED-UNVERIFIED
 
