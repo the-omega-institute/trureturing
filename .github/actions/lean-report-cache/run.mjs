@@ -3,7 +3,7 @@ import {createReadStream, createWriteStream} from 'node:fs';
 import {mkdir, mkdtemp, readFile, rename, rm, stat, writeFile} from 'node:fs/promises';
 import {dirname, join, resolve} from 'node:path';
 import {spawn} from 'node:child_process';
-import {Transform} from 'node:stream';
+import {Transform, Writable} from 'node:stream';
 import {createZstdDecompress} from 'node:zlib';
 import {pipeline} from 'node:stream/promises';
 import {fileURLToPath} from 'node:url';
@@ -441,8 +441,26 @@ export async function compilerUnit(id, sha256, size, destination) {
 }
 
 async function python(file, args, env) {
-  const child = spawn('python3', ['-B', file, ...args], {env, stdio: 'inherit'});
-  const code = await new Promise((ok, fail) => { child.once('error', fail); child.once('exit', ok); });
+  // Give Python a blocking stdout and let Node handle the runner's backpressure.
+  const child = spawn('python3', ['-B', file, ...args], {env, stdio: ['inherit', 'pipe', 'inherit']});
+  const exited = new Promise((ok, fail) => { child.once('error', fail); child.once('close', ok); });
+  const stdout = process.stdout;
+  const relay = new Writable({
+    write(chunk, encoding, callback) { stdout.write(chunk, encoding, callback); },
+  });
+  const stdoutError = error => relay.destroy(error);
+  stdout.on('error', stdoutError);
+  const work = [exited, pipeline(child.stdout, relay)];
+  let code;
+  try {
+    [code] = await Promise.all(work);
+  } catch (error) {
+    child.kill();
+    await Promise.allSettled(work);
+    throw error;
+  } finally {
+    stdout.off('error', stdoutError);
+  }
   if (code !== 0) throw Error('Report worker exited with ' + code);
 }
 
