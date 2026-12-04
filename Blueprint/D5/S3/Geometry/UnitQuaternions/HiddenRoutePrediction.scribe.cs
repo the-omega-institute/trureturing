@@ -10,7 +10,7 @@ internal sealed class HiddenRoutePredictionDocument : IScribeDocumentDefinition
         "How much error remains when the readout reveals the two addresses and conceals both route signs?",
         H("Optimal prediction from the visible bilateral addresses"),
         Blocks(
-            Paragraph(Text("Let the two possible quaternion endpoints have midpoint m and half-difference d. Each preparation takes a uniform bilateral gate and an independent fair route sign. Observe the two gates and a prescribed visible contribution to the comparison. The hidden part adds one half of the endpoint weight times the dot product of the transported endpoints.")),
+            Paragraph(Text("Let the two possible quaternion endpoints have midpoint m and half-difference d. Draw the two bilateral gates independently and uniformly. Conditional on both gate labels, draw the two route signs independently, with each sign equally likely to be positive or negative. Observe the two gates and a prescribed visible contribution to the comparison. The hidden part adds one half of the endpoint weight times the dot product of the transported endpoints.")),
             Describe.Lean(DescribeId.Create("hidden-route-prediction"),
                 DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/HiddenRoutePrediction.hidden_route_prediction"),
                 H("The minimum squared error and its unique minimizing predictor"),

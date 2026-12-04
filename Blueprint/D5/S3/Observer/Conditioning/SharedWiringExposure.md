@@ -4,7 +4,7 @@
 
 Can two independent exposures recover a distribution when the same fair, unread wiring bit acts on both?
 
-Let a probe report in a measurable space with a calibrated measurable involution R. Draw two independent inputs with the same probability law μ. One fair, unread bit chooses whether to reflect both reports. The observed pair has probability law J equal to the half-sum of μ ⊗ μ and Rμ ⊗ Rμ, where Rμ is the pushforward of μ by R. Mixed discrete and continuous inputs fit the same protocol.
+Let a probe report in a measurable space with a calibrated measurable involution R. Draw two independent inputs with the same probability law μ. A fair wiring bit is drawn independently of both inputs. Its value chooses whether to reflect both reports. The observed pair has probability law J equal to the half-sum of μ ⊗ μ and Rμ ⊗ Rμ, where Rμ is the pushforward of μ by R. Mixed discrete and continuous inputs fit the same protocol.
 
 **Theorem 1.1 (Equality of joint laws leaves precisely a single global reversal).**
 
