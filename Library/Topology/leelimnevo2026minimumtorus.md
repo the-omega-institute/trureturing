@@ -1229,3 +1229,23 @@ therefore has at least seven labels. The incidence-three branch
 remains open.
 
 [Chamber size proof and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418743243) · [Spherical boundary proof and review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7418934413)
+
+## Supported vertex links are connected across triangles
+
+At support incidence three, the triangles of each original vertex
+link form one component under adjacency across all shared edges.
+Each such component uses at least nine labels. At nine labels
+it is a torus with graph $K_{3,3,3}$, and the five-label trace cap
+prevents any second component from overlapping it.
+
+Two larger components would share at least seven labels. Each
+shared label has at least ten distinct neighbors in their union,
+since the two component edge sets are disjoint. The missing
+graph on the shared labels has maximum degree two. Its
+independent sets and odd cycles give a four-label set with at
+most one missing edge and an exclusive label adjacent to all
+four. Their five-set then has at least nine link edges, violating
+the rank cap. The independent review checked the overlap
+argument without using computational exhaustion.
+
+[Combinatorial proof and scope of the rank inputs](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7419232737)
