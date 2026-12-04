@@ -1,0 +1,22 @@
+{
+  "tools/Trureturing.Truth/Release/TruthReleaseBundleWriter.cs": "0848b92629de7771bb26a3894c16f1246eb96e7669c068f6c644ef981e08a32d",
+  "tools/Trureturing.Truth/Release/TruthReleaseCompositionValidator.cs": "02f6b7e3aaaa1b506f5d63f4cad877e8291ef7804a4033b981f391cdc07e932b",
+  "tools/Trureturing.Truth/Release/TruthReleaseManifest.cs": "2a0ef648b373a8fa1359026c069fb0e605e2dd8a98bb0d95ba672368a43a91bc",
+  "tools/Trureturing.Truth/Release/TruthReleaseManifestJsonWriter.cs": "8cf90089739b22d011c1656ead69675af26ad8d1f724769e667d0f0d8ab9b816",
+  "tools/Trureturing.Truth/Release/TruthReleasePublication.cs": "b48a4e4794edb46f4e31ca904020fb4c0548a85c684b7c31c67131346c5a2a35",
+  "tools/Trureturing.Truth/Release/TruthReleasePublicationVerification.cs": "e61b7f65b145d168e753ef77a02b9cbd1f2a42d274c429b907eaff46b44333ce",
+  "tools/Trureturing.Truth/Release/TruthReleaseRawLeanReportValidator.cs": "5192468ff1881f79541c5fd7c0a09bbb6c035dacd496004eb79281d7bac6cb68",
+  "tools/Trureturing.Truth/Release/TruthReleaseVerification.cs": "611c98a3c528e5499fe1076b4c21915ab2b34c42760c637ca0fc50276a1d08c8",
+  "tools/Trureturing.Truth/Release/VerifiedTruthRelease.cs": "9d68eba8a8d101493237c1045579d48616d592dbbc8d616b49b9ef202c1c4fa5",
+  "tools/Trureturing.Truth/Sha256Sums.cs": "dab5ca2d49796c5136ff5231b6c6764f72fe5dcb728340508743c8ae699ab36f",
+  "tools/Trureturing.Truth/StrictOmegaMeasurement.cs": "288cdec9e584af6daa175be2dac6640917362cbec3de33291a2ecb643b9d042f",
+  "tools/Trureturing.Truth/StructuredCanonicalWriter.cs": "8ef1b305be76326e5cd2e1e929c4487e01bdd32cd9f6ef4d61d00ba7ff0a023a",
+  "tools/Trureturing.Truth/TruthExport/TruthExportJson.cs": "ee169570c95a3e9af282970b5981383641fbbba0392748bf7e3a1055cc302162",
+  "tools/Trureturing.Truth/TruthExport/TruthExportSchema.cs": "2829cff5737420932130778e5cf72340b7485ef53496e6c20dc86c4274936876",
+  "tools/Trureturing.Truth/TruthExport/TruthExportValidation.cs": "90934f01e0dce0af5fd682fd11ea0f33350523fb8a069f3c8f54ef1b3c3ad1ae",
+  "tools/Trureturing.Truth/TruthGraph/SourceSnapshot.cs": "641612f5f19569eaa9c072fb9f239e4ea5cf52b65c330472b3f70984ae7c0beb",
+  "tools/Trureturing.Truth/TruthGraph/TruthGraphJson.cs": "2cf4bdf115ec1d559ca996ba7244ae230d4f08e211f3f4fceb9906db8ba309e2",
+  "tools/Trureturing.Truth/TruthGraph/TruthGraphSchema.cs": "ae1c8f40f42d55ddaed134d9038fb09f81ce7ed98e739fb4bc604c43b75a68a2",
+  "tools/Trureturing.Truth/TruthGraph/TruthGraphSnapshotIdentity.cs": "3e4c87b591947f4fec72735e4fb2a79fb7824518c1c1f8336c340ee0dcc755f6",
+  "tools/Trureturing.Truth/YamlSubsetParser.cs": "cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"
+}
