@@ -1,0 +1,8 @@
+{
+  "head": "1a8d332e5bba65148ffb732cefd0dacb082a080f",
+  "base": "692ace31646628966d683a12dbd5375124c9f8ff",
+  "files": [
+    "lean-report-inputs.json"
+  ],
+  "phase": "formal"
+}
