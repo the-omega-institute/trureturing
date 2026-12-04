@@ -60,5 +60,8 @@ internal sealed class IdentityProductBraceletsDocument : IScribeDocumentDefiniti
                         + "rotation parameter, up to sign. This gives one reflection class for odd length "
                         + "and two for even length. Burnside's lemma gives the displayed equality, "
                         + "so dividing the numerator by 2n gives the orbit count exactly, including at lengths one and two."))),
-                DescribeRole.Theorem)), []));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("grinberg-mao-2024-identity-product-bracelets"),
+                    ResolutionKind.Proved))), []));
 }

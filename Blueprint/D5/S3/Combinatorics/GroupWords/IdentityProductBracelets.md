@@ -10,6 +10,10 @@ $$2n |(X_{n} / D_{n})| = \sum_{d \mid n} \varphi(d) t_{d} q^{n/d-1} + R_{n}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/GroupWords/IdentityProductBracelets.card_orbits` (`✓ std3`). ∎
 
+*Resolves.* `Problems/grinberg-mao-2024-identity-product-bracelets` (proved) by `D5/S3/Combinatorics/GroupWords/IdentityProductBracelets.card_orbits`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"grinberg-mao-2024-identity-product-bracelets","declaration_gid":"D5/S3/Combinatorics/GroupWords/IdentityProductBracelets.card_orbits","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Darij Grinberg and Peter Mao (2024). *Necklaces over a group with identity product*. DOI: [10.48550/arXiv.2405.08937](https://doi.org/10.48550/arXiv.2405.08937). URL: <https://arxiv.org/abs/2405.08937>.
