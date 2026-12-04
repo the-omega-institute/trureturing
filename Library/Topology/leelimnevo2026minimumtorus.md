@@ -1039,3 +1039,19 @@ cap is saturated. Independent replays cover the finite calculations.
 Higher kernel dimensions and the incidence-three branch remain open.
 
 [Proofs and independent replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7414394132)
+
+## Exclusion of a nine-dimensional incidence-two attachment defect
+
+A globally minimum fourteen-label signed detecting support with triangle
+incidence two has rational second-homology attachment kernel of
+dimension at least ten. At dimension nine the projected link rank
+excludes split normalized vertices, including a possible higher-genus
+pair. The spherical four-pair projection check and torus degree
+constraints reduce the lower-genus profiles to ordinary-link traces.
+At nine tori the six-label rank bounds leave nine singular graphs.
+Trace counts and parity reduce these to three. Their missing supported
+edges lower the five-label triangle caps below the required trace
+counts. All finite checks were independently replayed. Higher kernel
+dimensions and the incidence-three branch remain open.
+
+[Proofs and independent replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7415006966)
