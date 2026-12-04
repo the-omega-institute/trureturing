@@ -26,6 +26,10 @@ $$\forall a \in (\mathbb{N} \to \mathbb{N}), b \in (\mathbb{N} \to \mathbb{N}), 
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture14` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kimberling-moses-conjecture-14` (proved) by `D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture14`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kimberling-moses-conjecture-14","declaration_gid":"D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture14","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Clark Kimberling and Peter J. C. Moses (2021). *Complementary Equations with Advanced Subscripts*. URL: <https://cs.uwaterloo.ca/journals/JIS/VOL24/Kimberling/kimb23.pdf#page=12>.
@@ -40,6 +44,10 @@ $$\forall a \in (\mathbb{N} \to \mathbb{N}), b \in (\mathbb{N} \to \mathbb{N}), 
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture15` (`✓ std3`). ∎
 
+*Resolves.* `Problems/kimberling-moses-conjecture-15` (proved) by `D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture15`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kimberling-moses-conjecture-15","declaration_gid":"D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture15","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Clark Kimberling and Peter J. C. Moses (2021). *Complementary Equations with Advanced Subscripts*. URL: <https://cs.uwaterloo.ca/journals/JIS/VOL24/Kimberling/kimb23.pdf#page=12>.
@@ -53,6 +61,10 @@ For comparison offset 3, the signed difference is 3 at multiples of three and 2 
 $$\forall a \in (\mathbb{N} \to \mathbb{N}), b \in (\mathbb{N} \to \mathbb{N}), ahat \in (\mathbb{N} \to \mathbb{N}), bhat \in (\mathbb{N} \to \mathbb{N}), n \in \mathbb{N},\; (\operatorname{Solution}\left(0, a, b\right) \land \operatorname{Solution}\left(5, ahat, bhat\right)) \Rightarrow (ahat\left(n\right): \mathbb{Z}) - (a\left(n\right): \mathbb{Z}) = \operatorname{if} (\operatorname{mod}\left(n, 3\right) = 0) \operatorname{then} 5 \operatorname{else} 3$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture16` (`✓ std3`). ∎
+
+*Resolves.* `Problems/kimberling-moses-conjecture-16` (proved) by `D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture16`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"kimberling-moses-conjecture-16","declaration_gid":"D5/S1/Recurrence/KimberlingMosesConjectures14To16.conjecture16","resolution_kind":"proved"} -->
 
 *Source.* Repository-derived.
 

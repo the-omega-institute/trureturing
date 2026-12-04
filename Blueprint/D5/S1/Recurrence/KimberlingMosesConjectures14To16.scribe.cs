@@ -53,7 +53,10 @@ internal sealed class KimberlingMosesConjectures14To16Document : IScribeDocument
             Blocks(Paragraph(Text(
                 $"For comparison offset {offset}, the signed difference is {divisible} at multiples of three "
                 + $"and {otherwise} on both other residue classes. Both sequence values are cast to integers before subtraction."))),
-            DescribeRole.Theorem);
+            DescribeRole.Theorem,
+            new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create($"kimberling-moses-conjecture-{number}"),
+                ResolutionKind.Proved));
 
     private static Formula Difference(byte offset, byte divisible, byte otherwise)
     {

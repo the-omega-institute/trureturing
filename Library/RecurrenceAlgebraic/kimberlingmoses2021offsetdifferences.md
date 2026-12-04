@@ -32,11 +32,13 @@ equations already fix the offsets.
 
 The paper's Theorem 3, equation (5), gives the unshifted solution, also
 listed in OEIS A304809 and A304810. Its variable $m=n\bmod18$ has the
-same residue as $n$ modulo three. The paper credits Bogdanov for the
-unshifted formula and cites his bounds for offset 1. OEIS A017029 and
+same residue as $n$ modulo three. Bogdanov's MathOverflow answer gives the
+unshifted formula, and the paper cites that answer in its proof of the
+offset-1 bounds. OEIS A017029 and
 A017041 list the arithmetic progressions that occur in the first
 sequences for offsets 2 and 3.
 [Theorem 3](https://cs.uwaterloo.ca/journals/JIS/VOL24/Kimberling/kimb23.pdf#page=5) ·
 [Bogdanov](https://mathoverflow.net/a/342901) ·
+[Offset-1 proof](https://cs.uwaterloo.ca/journals/JIS/VOL24/Kimberling/kimb23.pdf#page=9) ·
 [A304809](https://oeis.org/A304809) · [A304810](https://oeis.org/A304810) ·
 [A017029](https://oeis.org/A017029) · [A017041](https://oeis.org/A017041)
