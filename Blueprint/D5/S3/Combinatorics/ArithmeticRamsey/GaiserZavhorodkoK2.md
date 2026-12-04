@@ -10,10 +10,6 @@ Lean statement: `D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoK2.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoK2.result` (`✓ std3`). ∎
 
-*Resolves.* `Problems/gaiser-zavhorodko-2026-problem-5-1-k2` (proved) by `D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoK2.result`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"gaiser-zavhorodko-2026-problem-5-1-k2","declaration_gid":"D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoK2.result","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Collier Gaiser and Mykyta Zavhorodko (2026). *Off-diagonal Rado numbers for equations with unit fractions*. DOI: [10.48550/arXiv.2612.02949](https://doi.org/10.48550/arXiv.2612.02949). URL: <https://arxiv.org/abs/2612.02949v1>.

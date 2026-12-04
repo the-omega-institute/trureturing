@@ -12,9 +12,13 @@ license: CC-BY-4.0
 triage: anchor
 ---
 
-<!-- GID: D5/L/Combinatorics/gaiserzavhorodko2026unitfractions -->
+<!-- GID: D5/L/ArithUnits/gaiserzavhorodko2026unitfractions -->
 
 # Off-diagonal Rado numbers for equations with unit fractions
+
+## Verified locator
+
+[DOI 10.48550/arXiv.2612.02949](https://doi.org/10.48550/arXiv.2612.02949) · [Version 1](https://arxiv.org/abs/2612.02949v1)
 
 The [introduction](https://arxiv.org/html/2612.02949v1#S1) defines the linear equation with k inputs and the unit-fraction equation with l inputs. Variables may repeat. The off-diagonal threshold is the least positive endpoint at which every red and blue colouring has a red linear solution or a blue unit-fraction solution. All entries, including the output, lie in the interval and share the solution's colour. [Theorem 2.6](https://arxiv.org/html/2612.02949v1#S2.Thmtheorem6) gives existence for k,l at least 2.
 

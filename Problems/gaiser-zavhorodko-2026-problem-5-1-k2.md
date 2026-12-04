@@ -44,6 +44,10 @@ An avoiding colouring of $[1,3\ell]$ at an integer $\ell\ge98$ would falsify the
 
 The Lean declaration `D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoK2.result` represents the blue inputs as a list of length $\ell$ and checks their sum in $\mathbb Q$. Its Boolean colouring function is used only on the stated interval. Since $3\ell$ has the forcing property, the least forcing endpoint is at most $3\ell$.
 
+## ASSUMED-UNVERIFIED
+
+The $k=2$ proof uses no unverified mathematical premise. The least sufficient cutoff and the eventual bound for $k\ge3$ are outside its scope.
+
 ## Triage
 
 - Proved in Lean: the uniform $3\ell$ bound for the $k=2$ branch at every $\ell\ge98$.
