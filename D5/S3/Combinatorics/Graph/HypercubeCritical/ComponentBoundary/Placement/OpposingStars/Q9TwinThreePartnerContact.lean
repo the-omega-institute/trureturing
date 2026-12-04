@@ -14,11 +14,12 @@ axis by the negative Huang square. -/
 
 set_option autoImplicit false
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.OpposingStars.Q9TwinThreePartnerContact
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement
+namespace OpposingStars.Q9TwinThreePartnerContact
 
 open Finset
 open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
-open BalancedCriticalSpectrum (Q IsBalanced flip flip_flip flip_adj)
+open BalancedCriticalSpectrum (Q IsBalanced flip flip_adj)
 open BalancedCubeComponentBoundary (directions mem_directions)
 open BalancedCubeGirth (flip_comm)
 open Q9IsotropicHuang (parity)
@@ -30,6 +31,8 @@ open private parity_flip from
 open private minimumDisplacements_swap_two from
   D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.Q9TightDistanceTwoCenter
 
+open Classical in
+set_option maxHeartbeats 800000 in
 /-- The two midpoint rows of a realized contact select the same remaining
 partner. Only the two local partner bounds are needed; the whole mask family
 need not be the two-subsets of one four-set. -/
@@ -65,7 +68,7 @@ theorem exterior_midpoints_choose_same_high_axis
         k ∈ ({b, r, s} : Finset (Fin 9)))
       (har : flip (flip x a) r ∈ D) (hbs : flip (flip x b) s ∈ D) : False := by
     have hba : flip (flip x b) a ∈ D := flip_comm x a b ▸ hy
-    obtain ⟨hsub, hc⟩ := exterior_midpoint_directions card_le_three hpart
+    obtain ⟨hsub, hc⟩ := exterior_midpoint_directions (A := {b, r, s}) card_le_three hpart
       hsep hrC hbC hxpar hx hba
     have hsnot : s ∉ directions C (flip x b) := by
       intro hs
@@ -82,24 +85,25 @@ theorem exterior_midpoints_choose_same_high_axis
     have hbrC : flip (flip x b) r ∈ C :=
       (mem_directions C _ r).mp (by rw [hB]; simp)
     have hra : flip (flip x r) a ∈ D := flip_comm x a r ▸ har
-    have hrc := (exterior_midpoint_directions card_le_three hpart
+    have hrc := (exterior_midpoint_directions (A := {b, r, s}) card_le_three hpart
       hsep hrC hbC hxpar hx hra).2
     have hR : directions C (flip x r) = {b, r} := pair_eq hbr hrc
       ((mem_directions C _ b).mpr (flip_comm x b r ▸ hbrC))
-      ((mem_directions C _ r).mpr (by simpa only [flip_flip] using hx))
+      ((mem_directions C _ r).mpr (by simpa only [BalancedCriticalSpectrum.flip_flip] using hx))
     have hbad := no_two_neighbor_pair_at_both_corners (h := flip x b)
       hrC hbC hbr (outside hba) hB
-      (by simpa only [flip_flip] using outside hra)
-    exact hbad (by simpa only [flip_flip] using hR)
+      (by simpa only [BalancedCriticalSpectrum.flip_flip] using outside hra)
+    exact hbad (by simpa only [BalancedCriticalSpectrum.flip_flip] using hR)
   let y := flip (flip x a) b
   have hyp : parity y = β := by
     simp only [y, parity_flip, Bool.not_not, hxpar]
   have hyD : y ∈ D := hy
   have hback : flip (flip y b) a ∈ C := by
-    simpa only [y, flip_flip] using hx
+    simpa only [y, BalancedCriticalSpectrum.flip_flip] using hx
+  have hback' : flip (flip y a) b ∈ C := flip_comm y b a ▸ hback
   have hya : flip y a = flip x b := by
     dsimp only [y]
-    rw [flip_comm (flip x a) b a, flip_flip]
+    rw [flip_comm (flip x a) b a, BalancedCriticalSpectrum.flip_flip]
   have hsep' : ∀ u ∈ D, ∀ v ∈ C, 2 ≤ hammingDist u v := by
     intro u hu v hv
     rw [hammingDist_comm]
@@ -116,14 +120,16 @@ theorem exterior_midpoints_choose_same_high_axis
     exact hbPart k hk
   obtain ⟨hA, hAc⟩ : directions D (flip x a) ⊆ ({b, p, q} : Finset (Fin 9)) ∧
       (directions D (flip x a)).card = 2 := by
-    simpa only [y, flip_flip] using exterior_midpoint_directions card_le_three haPart'
+    have hmid := exterior_midpoint_directions (A := {b, p, q}) card_le_three haPart'
       hsep' hrD hbD hyp hyD hback
+    simpa only [y, BalancedCriticalSpectrum.flip_flip] using hmid
   obtain ⟨hB, hBc⟩ : directions D (flip x b) ⊆ ({a, p, q} : Finset (Fin 9)) ∧
       (directions D (flip x b)).card = 2 := by
-    simpa only [hya] using exterior_midpoint_directions card_le_three hbPart'
-      hsep' hrD hbD hyp hyD (flip_comm y b a ▸ hback)
-  obtain ⟨r, hr, hrb⟩ := exists_mem_ne (by rw [hAc]; decide) b
-  obtain ⟨s, hs, hsa⟩ := exists_mem_ne (by rw [hBc]; decide) a
+    have hmid := exterior_midpoint_directions (A := {a, p, q}) card_le_three hbPart'
+      hsep' hrD hbD hyp hyD hback'
+    simpa only [hya] using hmid
+  obtain ⟨r, hr, hrb⟩ := exists_mem_ne (s := directions D (flip x a)) (by rw [hAc]; decide) b
+  obtain ⟨s, hs, hsa⟩ := exists_mem_ne (s := directions D (flip x b)) (by rw [hBc]; decide) a
   have hrhigh : r = p ∨ r = q := by
     simpa only [mem_insert, mem_singleton, hrb, false_or] using hA hr
   have hshigh : s = p ∨ s = q := by
@@ -146,4 +152,5 @@ theorem exterior_midpoints_choose_same_high_axis
   · exact pair_eq (Ne.symm hsa) hBc
       ((mem_directions D _ a).mpr (flip_comm x a b ▸ hy)) hs
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement.OpposingStars.Q9TwinThreePartnerContact
+end OpposingStars.Q9TwinThreePartnerContact
+end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Placement
