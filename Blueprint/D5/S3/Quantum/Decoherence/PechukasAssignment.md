@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A finite-dimensional assignment that preserves every system density matrix appends a fixed environment state whenever all assigned matrices are positive.
+For a finite-dimensional system of positive dimension, a complex-linear assignment that sends every density matrix to a positive joint matrix with the same system marginal appends a fixed environment state.
 
 **Theorem 1.1 (Classification of positive consistent assignments).**
 

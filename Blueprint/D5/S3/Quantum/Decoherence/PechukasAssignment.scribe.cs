@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Decoherence;
 internal sealed class PechukasAssignmentDocument : IScribeDocumentDefinition
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A finite-dimensional assignment that preserves every system density matrix appends a fixed environment state whenever all assigned matrices are positive.",
+        "For a finite-dimensional system of positive dimension, a complex-linear assignment that sends every density matrix to a positive joint matrix with the same system marginal appends a fixed environment state.",
         H("Positive assignments on the full system state space"),
         Blocks(
             Describe.Lean(
