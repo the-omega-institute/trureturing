@@ -84,8 +84,7 @@ test:
 		base="$$(git rev-parse --verify --end-of-options "$$CHECK_BASE^{commit}")"; \
 		python3 .github/scripts/install-tools.py --cache-revision "$$base"; \
 		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-paths exec http:chrono-ci -- /usr/bin/env -C "$(CURDIR)" chrono-ci worktree-paths "$$base" "$$paths"; \
-		selector="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/registered-check-materials exec http:trureturing-ci-check -- /usr/bin/which trureturing-ci-check)"; \
-		TRURETURING_CHECK_MATERIALS="$$selector" python3 tools/scripts/workflow/ci_pr_lean.py "$$paths" --base "$$base"
+		python3 tools/scripts/workflow/ci_pr_lean.py "$$paths" --base "$$base"
 
 test: export CHECK_BASE := $(value BASE)
 
