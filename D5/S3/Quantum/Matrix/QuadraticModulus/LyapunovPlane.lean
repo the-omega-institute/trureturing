@@ -84,8 +84,8 @@ private theorem lyapunov_solution_nonneg
       Complex.conj_ofReal, smul_eq_mul] using congrArg star hs
   have hquad : (star v ⬝ᵥ (D *ᵥ v)).re =
       2 * λ * (star v ⬝ᵥ (T *ᵥ v)).re := by
-    rw [← he, Matrix.add_mulVec, dotProduct_add, Matrix.mulVec_mulVec,
-      Matrix.mulVec_mulVec, hev, Matrix.mulVec_smul, dotProduct_smul, hcomm]
+    rw [← he, Matrix.add_mulVec, dotProduct_add, ← Matrix.mulVec_mulVec,
+      ← Matrix.mulVec_mulVec, hev, Matrix.mulVec_smul, dotProduct_smul, hcomm]
     simp only [map_add, RCLike.real_smul_eq_coe_smul, smul_eq_mul,
       Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
     ring
@@ -114,7 +114,9 @@ theorem lyapunov_square_trace (T U N D : Matrix ι ι ℂ)
     noncomm_ring
   rw [← hN, Matrix.add_mul, Matrix.trace_add, hC]
   simp only [mul_sub, mul_add, Matrix.trace_sub, Matrix.trace_add]
-  rw [Matrix.trace_mul_cycle T N (T - U), Matrix.mul_assoc]
+  rw [Matrix.mul_assoc T N (T - U),
+    Matrix.trace_mul_comm T (N * (T - U)), Matrix.mul_assoc N (T - U) T,
+    Matrix.mul_assoc N T (T - U)]
   abel
 
 /-- The actual complementary square C fixes the full quadratic trace

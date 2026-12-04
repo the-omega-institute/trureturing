@@ -46,6 +46,33 @@ theorem cartesianParts_reconstruct (H : Fin 2 → Matrix n n ℂ)
       map_add, imaginaryPart_I_smul, (hH 0).imaginaryPart,
       (hH 1).coe_realPart, zero_add]
 
+theorem cartesianParts_zero : cartesianParts (0 : Matrix n n ℂ) = 0 := by
+  funext a
+  fin_cases a <;> simp [cartesianParts]
+
+/-- Zero quadratic modulus forces the actual original to be zero; the
+rank of the original is never identified with the rank of its modulus. -/
+theorem quadraticModulus_eq_zero_iff (A : Matrix n n ℂ) :
+    quadraticModulus A = 0 ↔ A = 0 := by
+  constructor
+  · intro hA
+    let G := (1 / 2 : ℂ) • (Aᴴ * A + A * Aᴴ)
+    have hp : 0 ≤ Aᴴ * A := (Matrix.posSemidef_conjTranspose_mul_self A).nonneg
+    have hq : 0 ≤ A * Aᴴ := (Matrix.posSemidef_self_mul_conjTranspose A).nonneg
+    have hG : 0 ≤ G := smul_nonneg (by norm_num : (0 : ℂ) ≤ 1 / 2) (add_nonneg hp hq)
+    have he := CFC.sqrt_mul_sqrt_self G hG
+    change quadraticModulus A * quadraticModulus A = G at he
+    rw [hA, zero_mul] at he
+    have hsum : Aᴴ * A + A * Aᴴ = 0 := by
+      have hz : (1 / 2 : ℂ) • (Aᴴ * A + A * Aᴴ) = 0 := he.symm
+      exact (smul_eq_zero.mp hz).resolve_left (by norm_num)
+    have hle : Aᴴ * A ≤ 0 := by
+      simpa only [hsum] using (le_add_of_nonneg_right hq : Aᴴ * A ≤ Aᴴ * A + A * Aᴴ)
+    have hz : Aᴴ * A = 0 := le_antisymm hle hp
+    exact Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp (by rw [hz, Matrix.trace_zero])
+  · rintro rfl
+    simp [quadraticModulus]
+
 variable [Nonempty n]
 
 def minimumMode (A : Matrix n n ℂ) : n :=
@@ -68,6 +95,18 @@ def actualReplacementGain (A : Matrix n n ℂ) (E : Fin 2 → Matrix n n ℂ) : 
   let W := blockColumns H
   let K := testCoupling (fun a => φ (E a))
   2 * (fiberSupportValue h B W K - (Kᴴ * W).trace.re)
+
+/-- A zero original has zero evaluated gain for EVERY fixed full test,
+including tests with nonzero coupling. No zero normer is assumed. -/
+theorem actualReplacementGain_zero (E : Fin 2 → Matrix n n ℂ) :
+    actualReplacementGain (0 : Matrix n n ℂ) E = 0 := by
+  unfold actualReplacementGain
+  dsimp only
+  rw [map_zero, cartesianParts_zero]
+  change 2 * (fiberSupportValue _ _ (0 : Matrix
+    {i : n // i ≠ minimumMode (0 : Matrix n n ℂ)} (Fin 2) ℂ) _ - _) = 0
+  simp only [fiberSupportValue_zero_factor, Matrix.mul_zero, Matrix.trace_zero,
+    Complex.zero_re, sub_self, mul_zero]
 
 /-- For every original and one fixed pair of full Hermitian tests, the
 evaluated covariance support is physically attained in an actual SAME-Q
@@ -112,6 +151,7 @@ theorem exists_actual_test_replacement (A : Matrix n n ℂ)
   · intro a
     rw [cartesianParts_map, ht', hnew, trace_hermitianBlock,
       ← trace_hermitianBlock (h a) (B a) (fun i => W₀ i a), ← hold]
+    rw [cartesianParts_map]
     exact ht _
   · have hb := compatible_pairing_le_support h B W₀ (testCoupling E') W₀ ⟨rfl, hc⟩
     change 0 ≤ 2 * (fiberSupportValue h B W₀ (testCoupling E') - _)
@@ -167,6 +207,7 @@ theorem exists_finite_actual_tuple_replacements (A : κ → Matrix n n ℂ)
     {p : ℝ} (hp : 1 ≤ p) :
     ∃ (Y : Matrix (Fin 2 × n) n ℂ) (A' : κ → Matrix n n ℂ),
       (∀ i, quadraticModulus (A' i) = quadraticModulus (A i)) ∧
+      (∀ i, A i = 0 → A' i = 0) ∧
       (∀ i a, (cartesianParts (A' i) a).trace = (cartesianParts (A i) a).trace) ∧
       (∑ i, quadraticModulus (A' i)) = ∑ i, quadraticModulus (A i) ∧
       (∀ i, 0 ≤ actualReplacementGain (A i) (stackTests Y)) ∧
@@ -193,7 +234,11 @@ theorem exists_finite_actual_tuple_replacements (A : κ → Matrix n n ℂ)
         ∑ i, actualReplacementGain (A i) (stackTests Y) := by
     rw [hsum, hsum, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl (fun i _ => hgain i)
-  refine ⟨Y, A', hQ, htr, Finset.sum_congr rfl (fun i _ => hQ i), hδ, hnorm, hg, ?_⟩
+  have hzero i (hi : A i = 0) : A' i = 0 := by
+    apply (quadraticModulus_eq_zero_iff _).mp
+    rw [hQ i, hi]
+    exact (quadraticModulus_eq_zero_iff _).mpr rfl
+  refine ⟨Y, A', hQ, hzero, htr, Finset.sum_congr rfl (fun i _ => hQ i), hδ, hnorm, hg, ?_⟩
   have hb := hbound (RectangularSchatten.stackMap (∑ i, A' i))
   rw [RectangularSchatten.stackMap_modulus] at hb
   linarith
@@ -203,6 +248,7 @@ dual, with the SAME complete per-slot reconstruction and literal costs. -/
 theorem exists_operator_actual_tuple_replacements (A : κ → Matrix n n ℂ) :
     ∃ (Y : Matrix (Fin 2 × n) n ℂ) (A' : κ → Matrix n n ℂ),
       (∀ i, quadraticModulus (A' i) = quadraticModulus (A i)) ∧
+      (∀ i, A i = 0 → A' i = 0) ∧
       (∀ i a, (cartesianParts (A' i) a).trace = (cartesianParts (A i) a).trace) ∧
       (∑ i, quadraticModulus (A' i)) = ∑ i, quadraticModulus (A i) ∧
       (∀ i, 0 ≤ actualReplacementGain (A i) (stackTests Y)) ∧
@@ -229,7 +275,11 @@ theorem exists_operator_actual_tuple_replacements (A : κ → Matrix n n ℂ) :
         ∑ i, actualReplacementGain (A i) (stackTests Y) := by
     rw [hsum, hsum, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl (fun i _ => hgain i)
-  refine ⟨Y, A', hQ, htr, Finset.sum_congr rfl (fun i _ => hQ i), hδ, hnorm, hg, ?_⟩
+  have hzero i (hi : A i = 0) : A' i = 0 := by
+    apply (quadraticModulus_eq_zero_iff _).mp
+    rw [hQ i, hi]
+    exact (quadraticModulus_eq_zero_iff _).mpr rfl
+  refine ⟨Y, A', hQ, hzero, htr, Finset.sum_congr rfl (fun i _ => hQ i), hδ, hnorm, hg, ?_⟩
   have hb := hbound (RectangularSchatten.stackMap (∑ i, A' i))
   rw [RectangularSchatten.operator_stack_norm] at hb
   linarith

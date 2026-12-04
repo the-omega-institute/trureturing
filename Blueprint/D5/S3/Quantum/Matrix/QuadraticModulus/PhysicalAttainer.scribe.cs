@@ -27,5 +27,23 @@ internal sealed class PhysicalAttainerDocument : IScribeDocumentDefinition
                 + "input modulus. No actual modulus, canonical factor, "
                 + "maximizer, normer, full-rank condition or nonzero "
                 + "eigenvalue is supplied as an extra assumption."))),
+            DescribeRole.Theorem),
+        Describe.Lean(
+            DescribeId.Create("quadratic-prescribed-actual-block-modulus"),
+            DeclarationHandle.Create("D5/S3/Quantum/Matrix/QuadraticModulus/PhysicalAttainer.actual_block_modulus_iff"),
+            H("All three actual block equations in both directions"),
+            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text("Let h be two real scalars, B two Hermitian "
+                + "matrices on any finite complex complementary carrier, "
+                + "W any complex two-column coupling, mu a nonnegative real "
+                + "number and T any positive semidefinite complementary "
+                + "matrix. The actual quadratic modulus of the reconstructed "
+                + "original is diag(mu,T) IF AND ONLY IF the scalar equation "
+                + "sum h_a squared plus Re Tr(W W*) equals mu squared, "
+                + "the FULL complex cancellation sum (B_a+h_a I)w_a "
+                + "equals zero, and sum B_a squared plus W W* equals "
+                + "T squared. This covers zero scalar modes, every "
+                + "covariance rank and singular T. The trace mass alone "
+                + "does not replace the matrix equation."))),
             DescribeRole.Theorem))));
 }

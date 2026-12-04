@@ -253,6 +253,36 @@ theorem source_phase_maximizer_iff (h : Fin 2 → ℝ)
       field_simp
     rw [heq, Complex.ofReal_re]
 
+/-- The equivalent real two-by-two description covers ALL positive-support
+maximizers, with the exact projected rows and the unique complex phase.
+The covariance or the ambient output need not have rank two. -/
+theorem source_phase_maximizer_coefficients_iff (h : Fin 2 → ℝ)
+    (B : Fin 2 → Matrix ι ι ℂ) (F K : Matrix ι (Fin 2) ℂ)
+    (q : sourceCancellationKernel h B F) (hq : ‖q‖ = 1)
+    (z : ℂ) (hz : ‖z‖ = 1) (hpos : 0 < fiberSupportValue h B F K) :
+    (Kᴴ * (z • (F * fiberSpinor (fun i => q.val i)))).trace.re =
+        fiberSupportValue h B F K ↔
+      ∃ s u : ℝ, s ^ 2 + u ^ 2 = 1 ∧
+        ‖projectedRealRow h B F K‖ ^ 2 * s +
+            inner ℝ (projectedRealRow h B F K) (projectedImagRow h B F K) * u =
+          sourceTopRoot h B F K * s ∧
+        inner ℝ (projectedRealRow h B F K) (projectedImagRow h B F K) * s +
+            ‖projectedImagRow h B F K‖ ^ 2 * u = sourceTopRoot h B F K * u ∧
+        q = (fiberSupportValue h B F K)⁻¹ •
+          (s • projectedRealRow h B F K + u • projectedImagRow h B F K) ∧
+        z = star ((Kᴴ * (F * fiberSpinor (fun i => q.val i))).trace) /
+          (fiberSupportValue h B F K : ℂ) := by
+  rw [source_phase_maximizer_iff h B F K q hq z hz hpos]
+  have he := TwoRow.unit_pair_eq_iff_top_coefficients
+    (projectedRealRow h B F K) (projectedImagRow h B F K) q hq hpos
+  rw [TwoRow.unit_pair_eq_supportRadius_iff _ _ q hq] at he
+  constructor
+  · rintro ⟨htop, hphase⟩
+    obtain ⟨s, u, hunit, hs, hu, hrepr⟩ := he.mp htop
+    exact ⟨s, u, hunit, hs, hu, hrepr, hphase⟩
+  · rintro ⟨s, u, hunit, hs, hu, hrepr, hphase⟩
+    exact ⟨he.mpr ⟨s, u, hunit, hs, hu, hrepr⟩, hphase⟩
+
 private theorem quaternion_kernel_point (h : Fin 2 → ℝ)
     (B : Fin 2 → Matrix ι ι ℂ) (F : Matrix ι (Fin 2) ℂ)
     (q : Fin 4 → ℝ) (hq : ∑ i, q i ^ 2 = 1)
@@ -356,6 +386,19 @@ theorem exists_same_modulus_attainer (h : Fin 2 → ℝ)
   obtain ⟨W, hW, he⟩ := exists_compatible_pairing_attainer h B F K W₀ hC h₀
   refine ⟨W, hW, compatibleFiber_modulus h hB h₀ ?_, he⟩
   simpa only [hC] using hW
+
+/-- Zero covariance has the evaluated zero support for every full complex
+test. The actual attaining factor is zero; no phase or inverse is chosen. -/
+theorem fiberSupportValue_zero_factor (h : Fin 2 → ℝ)
+    (B : Fin 2 → Matrix ι ι ℂ) (K : Matrix ι (Fin 2) ℂ) :
+    fiberSupportValue h B 0 K = 0 := by
+  have hc : blockCancellation h B (0 : Matrix ι (Fin 2) ℂ) = 0 := by
+    ext i
+    simp [blockCancellation, Matrix.mulVec, dotProduct]
+  obtain ⟨W, hW, he⟩ := exists_compatible_pairing_attainer h B 0 K 0 rfl hc
+  have hz : W = 0 := (columnCovariance_eq_zero_iff W).mp (by
+    simpa only [columnCovariance, Matrix.zero_mul] using hW.1)
+  simpa only [hz, Matrix.mul_zero, Matrix.trace_zero, Complex.zero_re] using he.symm
 
 /-- Different two-column factors of the SAME actual matrix covariance
 evaluate the SAME support radical. The equality follows from physical

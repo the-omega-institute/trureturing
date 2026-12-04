@@ -148,4 +148,36 @@ theorem fixed_block_price_ge_same_data_mass (h : Fin 2 → ℝ)
   unfold fixedBlockPriceValue
   linarith
 
+/-- At zero actual matrix covariance, the mass sphere and compatible
+fiber are both singletons. Their energy contributions are EXACTLY zero,
+even for a nonzero forcing test. This is a primal statement and claims no
+zero-mass dual attainment or inverse on a kernel. -/
+theorem zero_covariance_mass_and_price (h : Fin 2 → ℝ)
+    (B : Fin 2 → Matrix ι ι ℂ)
+    (D : Matrix (Unit ⊕ ι) (Unit ⊕ ι) ℂ)
+    (E : Fin 2 → Matrix (Unit ⊕ ι) (Unit ⊕ ι) ℂ)
+    (N : Matrix ι ι ℂ) :
+    cancellationMassSphere h B (0 : Matrix ι (Fin 2) ℂ) = {0} ∧
+      sInf (massEnergy N (testCoupling E) ''
+        cancellationMassSphere h B (0 : Matrix ι (Fin 2) ℂ)) = 0 ∧
+      fixedBlockPriceValue h B D E 0 0 =
+        (D * quadraticModulus (blockOriginal h B 0)).trace.re - diagonalTestPairing h B E := by
+  have hs : cancellationMassSphere h B (0 : Matrix ι (Fin 2) ℂ) = {0} := by
+    ext x
+    constructor
+    · intro hx
+      have hn := hx.1
+      simp only [Metric.mem_sphere, dist_zero_right, columnVector,
+        Matrix.zero_apply, PiLp.toLp_zero, norm_zero] at hn
+      exact norm_eq_zero.mp hn
+    · rintro rfl
+      constructor
+      · simp [columnVector]
+      · ext i
+        simp [columnArray, blockCancellation, Matrix.mulVec, dotProduct]
+  refine ⟨hs, ?_, ?_⟩
+  · rw [hs]
+    simp [massEnergy, columnArray, columnCovariance]
+  · simp only [fixedBlockPriceValue, fiberSupportValue_zero_factor, mul_zero, sub_zero]
+
 end D5.S3.Quantum.Matrix.QuadraticModulus

@@ -96,7 +96,7 @@ theorem hermitianBlock_isHermitian (h : ℝ) {B : Matrix ι ι ℂ}
   intro i j
   cases i <;> cases j <;> simp [hermitianBlock, hB.apply]
 
-private theorem blockSquareSum_isHermitian (h : Fin 2 → ℝ)
+theorem blockSquareSum_isHermitian (h : Fin 2 → ℝ)
     {B : Fin 2 → Matrix ι ι ℂ} (hB : ∀ a, (B a).IsHermitian)
     (W : Matrix ι (Fin 2) ℂ) : (blockSquareSum h B W).IsHermitian := by
   change (blockSquareSum h B W)ᴴ = blockSquareSum h B W
@@ -105,7 +105,7 @@ private theorem blockSquareSum_isHermitian (h : Fin 2 → ℝ)
   funext a
   rw [(hermitianBlock_isHermitian (h a) (hB a) _).eq]
 
-private theorem blockSquareSum_top (h : Fin 2 → ℝ)
+theorem blockSquareSum_top (h : Fin 2 → ℝ)
     (B : Fin 2 → Matrix ι ι ℂ) (W : Matrix ι (Fin 2) ℂ) :
     blockSquareSum h B W (Sum.inl ()) (Sum.inl ()) =
       (∑ a : Fin 2, (h a : ℂ) ^ 2) + (columnCovariance W).trace := by
@@ -132,7 +132,7 @@ theorem blockSquareSum_lower (h : Fin 2 → ℝ)
   intro a _
   ring
 
-private theorem blockSquareSum_plane (h : Fin 2 → ℝ)
+theorem blockSquareSum_plane (h : Fin 2 → ℝ)
     (B : Fin 2 → Matrix ι ι ℂ) (W : Matrix ι (Fin 2) ℂ) (i j : ι) :
     blockSquareSum h B W (Sum.inr i) (Sum.inr j) =
       ((∑ a : Fin 2, (B a) ^ 2) + columnCovariance W) i j := by

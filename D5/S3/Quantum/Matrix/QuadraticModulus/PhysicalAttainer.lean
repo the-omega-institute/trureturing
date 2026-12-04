@@ -41,12 +41,97 @@ theorem quadraticModulus_isHermitian {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℂ) : (quadraticModulus A).IsHermitian :=
   (CFC.sqrt_nonneg _).posSemidef.isHermitian
 
-private theorem blockOriginal_modulus_sq (h : Fin 2 → ℝ)
+theorem blockOriginal_modulus_sq (h : Fin 2 → ℝ)
     {B : Fin 2 → Matrix ι ι ℂ} (hB : ∀ a, (B a).IsHermitian)
     (W : Matrix ι (Fin 2) ℂ) :
     quadraticModulus (blockOriginal h B W) ^ 2 = blockSquareSum h B W := by
   rw [quadraticModulus_blockOriginal h hB,
     CFC.sq_sqrt _ (blockSquareSum_nonneg h hB W)]
+
+private theorem positive_diagonal_block (μ : ℝ) (hμ : 0 ≤ μ)
+    {T : Matrix ι ι ℂ} (hT : 0 ≤ T) :
+    0 ≤ Matrix.fromBlocks (fun _ _ : Unit => (μ : ℂ)) 0 0 T := by
+  let R := Matrix.fromBlocks (fun _ _ : Unit => (Real.sqrt μ : ℂ)) 0 0 (CFC.sqrt T)
+  have he : Rᴴ * R = Matrix.fromBlocks (fun _ _ : Unit => (μ : ℂ)) 0 0 T := by
+    simp only [R, Matrix.fromBlocks_conjTranspose,
+      Matrix.conjTranspose_zero, (CFC.sqrt_nonneg T).posSemidef.isHermitian.eq,
+      Matrix.fromBlocks_multiply, Matrix.zero_mul, Matrix.mul_zero,
+      zero_add, add_zero, CFC.sqrt_mul_sqrt_self T hT]
+    congr 1
+    ext i j
+    simp [Matrix.mul_apply, Matrix.conjTranspose_apply, ← Complex.ofReal_mul,
+      Real.mul_self_sqrt hμ]
+  rw [← he]
+  exact (Matrix.posSemidef_conjTranspose_mul_self R).nonneg
+
+/-- The three literal block equations characterize the actual prescribed
+modulus in BOTH directions. All covariance ranks, both kernel crosses,
+zero scalar modes and singular complementary matrices are allowed. -/
+theorem actual_block_modulus_iff (h : Fin 2 → ℝ)
+    {B : Fin 2 → Matrix ι ι ℂ} (hB : ∀ a, (B a).IsHermitian)
+    (W : Matrix ι (Fin 2) ℂ) (μ : ℝ) (hμ : 0 ≤ μ)
+    (T : Matrix ι ι ℂ) (hT : 0 ≤ T) :
+    quadraticModulus (blockOriginal h B W) =
+        Matrix.fromBlocks (fun _ _ : Unit => (μ : ℂ)) 0 0 T ↔
+      (∑ a : Fin 2, h a ^ 2) + (columnCovariance W).trace.re = μ ^ 2 ∧
+      blockCancellation h B W = 0 ∧
+      (∑ a : Fin 2, B a ^ 2) + columnCovariance W = T ^ 2 := by
+  let P := Matrix.fromBlocks (fun _ _ : Unit => (μ : ℂ)) 0 0 T
+  have hs : P ^ 2 = Matrix.fromBlocks (fun _ _ : Unit => ((μ ^ 2 : ℝ) : ℂ)) 0 0 (T ^ 2) := by
+    simp only [P, pow_two, Matrix.fromBlocks_multiply, Matrix.zero_mul,
+      Matrix.mul_zero, zero_add, add_zero]
+    congr 1
+    ext i j
+    simp [Matrix.mul_apply, pow_two]
+  have hiff : quadraticModulus (blockOriginal h B W) = P ↔
+      blockSquareSum h B W = P ^ 2 := by
+    constructor
+    · intro he
+      rw [← blockOriginal_modulus_sq h hB, he]
+    · intro he
+      rw [quadraticModulus_blockOriginal h hB, he, pow_two]
+      exact CFC.sqrt_mul_self P (positive_diagonal_block μ hμ hT)
+  rw [hiff, hs]
+  constructor
+  · intro he
+    refine ⟨?_, ?_, ?_⟩
+    · have ht := congrArg (fun S => (S (Sum.inl ()) (Sum.inl ())).re) he
+      simpa only [blockSquareSum_top, Complex.add_re, map_sum, ← Complex.ofReal_pow,
+        Matrix.fromBlocks_apply₁₁, Complex.ofReal_re] using ht
+    · ext i
+      have hi := congrArg (fun S => S (Sum.inr i) (Sum.inl ())) he
+      simpa only [blockSquareSum_lower, Matrix.fromBlocks_apply₂₁, Matrix.zero_apply,
+        Pi.zero_apply] using hi
+    · ext i j
+      have hij := congrArg (fun S => S (Sum.inr i) (Sum.inr j)) he
+      simpa only [blockSquareSum_plane, Matrix.fromBlocks_apply₂₂] using hij
+  · rintro ⟨hm, hc, hplane⟩
+    have htr : (((columnCovariance W).trace.re : ℝ) : ℂ) = (columnCovariance W).trace := by
+      have hh := congrArg Matrix.trace (Matrix.isHermitian_mul_conjTranspose_self W).eq
+      rw [Matrix.trace_conjTranspose] at hh
+      apply Complex.ext
+      · rfl
+      · have hi := congrArg Complex.im hh
+        simp only [Complex.star_def, Complex.conj_im] at hi
+        change (0 : ℝ) = _
+        linarith
+    have hm' : (∑ a : Fin 2, (h a : ℂ) ^ 2) + (columnCovariance W).trace = (μ : ℂ) ^ 2 := by
+      rw [← htr]
+      exact_mod_cast hm
+    ext i j
+    cases i with
+    | inl u =>
+      cases u
+      cases j with
+      | inl u => cases u; simpa only [blockSquareSum_top, Matrix.fromBlocks_apply₁₁] using hm'
+      | inr j =>
+        rw [← (blockSquareSum_isHermitian h hB W).apply (Sum.inl ()) (Sum.inr j),
+          blockSquareSum_lower, hc]
+        simp [Matrix.fromBlocks]
+    | inr i =>
+      cases j with
+      | inl u => cases u; simp [blockSquareSum_lower, hc, Matrix.fromBlocks]
+      | inr j => simpa only [blockSquareSum_plane, Matrix.fromBlocks_apply₂₂] using congrFun (congrFun hplane i) j
 
 /-- The full same-source canonical conditions hold for the actual
 radical-attaining reconstruction, in every covariance rank and every

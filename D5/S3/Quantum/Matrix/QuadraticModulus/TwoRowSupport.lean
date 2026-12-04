@@ -260,6 +260,60 @@ theorem unit_pair_eq_supportRadius_iff (r t x : E) (hx : ‖x‖ = 1) :
     change Real.sqrt (a ^ 2 + b ^ 2) = Real.sqrt l
     rw [hvl]
 
+/-- At positive support, the ENTIRE maximizing unit sphere is the image
+of the unit top eigenspace of the real two-by-two Gram. Repeated top roots
+are included; the zero support case is handled without this quotient. -/
+theorem unit_pair_eq_iff_top_coefficients (r t x : E) (hx : ‖x‖ = 1)
+    (hz : 0 < supportRadius r t) :
+    Real.sqrt (⟪r,x⟫ ^ 2 + ⟪t,x⟫ ^ 2) = supportRadius r t ↔
+      ∃ s u : ℝ, s ^ 2 + u ^ 2 = 1 ∧
+        ‖r‖ ^ 2 * s + ⟪r,t⟫ * u =
+          largerRoot (‖r‖ ^ 2) ⟪r,t⟫ (‖t‖ ^ 2) * s ∧
+        ⟪r,t⟫ * s + ‖t‖ ^ 2 * u =
+          largerRoot (‖r‖ ^ 2) ⟪r,t⟫ (‖t‖ ^ 2) * u ∧
+        x = (supportRadius r t)⁻¹ • (s • r + u • t) := by
+  let z := supportRadius r t
+  let l := largerRoot (‖r‖ ^ 2) ⟪r,t⟫ (‖t‖ ^ 2)
+  have hz0 : z ≠ 0 := ne_of_gt hz
+  have hz2 : z ^ 2 = l := Real.sq_sqrt
+    (le_trans (sq_nonneg ‖r‖) (largerRoot_properties _ _ _).1)
+  constructor
+  · intro he
+    have htop := (unit_pair_eq_supportRadius_iff r t x hx).mp he
+    have hv : ⟪r,x⟫ ^ 2 + ⟪t,x⟫ ^ 2 = z ^ 2 := by
+      rw [← he, Real.sq_sqrt (by positivity)]
+    refine ⟨⟪r,x⟫ / z, ⟪t,x⟫ / z, ?_, ?_, ?_, ?_⟩
+    · rw [div_pow, div_pow, ← add_div, hv, div_self (pow_ne_zero _ hz0)]
+    · have hr := congrArg (fun v => ⟪r,v⟫) htop
+      simp only [inner_add_right, real_inner_smul_right,
+        real_inner_self_eq_norm_sq] at hr
+      dsimp only [l] at hz2
+      change _ = l * _
+      field_simp
+      nlinarith [hr]
+    · have ht := congrArg (fun v => ⟪t,v⟫) htop
+      simp only [inner_add_right, real_inner_smul_right,
+        real_inner_self_eq_norm_sq, real_inner_comm t r] at ht
+      change _ = l * _
+      field_simp
+      nlinarith [ht]
+    · have hcombo : (⟪r,x⟫ / z) • r + (⟪t,x⟫ / z) • t =
+          z⁻¹ • (⟪r,x⟫ • r + ⟪t,x⟫ • t) := by
+        simp only [smul_add, smul_smul, div_eq_mul_inv, mul_comm]
+      rw [hcombo, htop]
+      simp only [smul_smul]
+      have hn : z⁻¹ * (z⁻¹ * z ^ 2) = 1 := by field_simp
+      rw [← hz2, hn, one_smul]
+  · rintro ⟨s, u, hunit, hr, ht, he⟩
+    apply (unit_pair_eq_supportRadius_iff r t x hx).mpr
+    rw [he]
+    simp only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
+      real_inner_comm t r]
+    have hr' : s * ‖r‖ ^ 2 + u * ⟪r,t⟫ = l * s := by nlinarith [hr]
+    have ht' : s * ⟪r,t⟫ + u * ‖t‖ ^ 2 = l * u := by nlinarith [ht]
+    rw [hr', ht']
+    module
+
 end RealHilbert
 
 end D5.S3.Quantum.Matrix.QuadraticModulus.TwoRow
