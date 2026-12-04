@@ -59,6 +59,11 @@ internal sealed class AffineScaledArndtDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(Coefficient()),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
+                    Paragraph(Text("This uniform enumeration answers the question in Section 3, page 4, "
+                        + "of Scaled Arndt Compositions. It includes every coprime pair of positive scales "
+                        + "from that question and extends to all positive scales. The strict comparison is "
+                        + "applied to complete pairs from the left, with any positive last singleton. "
+                        + "Weight zero counts the empty list once.")),
                     Paragraph(Text("The formula holds for positive s and t, every signed integer k, "
                         + "and every natural n. Here L = s + t and B = max(0, floor((s − k − 1)/t)). "
                         + "For 1 ≤ r ≤ s, put b = B + r and d(r) = b + floor((tb + k)/s) + 1. "
@@ -78,7 +83,9 @@ internal sealed class AffineScaledArndtDocument : IScribeDocumentDefinition
                         + "bijection. Hopkins and Tangboonduangjit treat signed shifts at s = t = 1. "
                         + "The clipped initial interval and the shifted progression starts give a "
                         + "single formula with arbitrary positive scales and signed shift."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("hopkins-munagi-2025-affine-scaled-arndt-compositions"), ResolutionKind.Proved)))));
 
     private static Formula Recurrence() => Disp(Seq(
         Apply(A, N), Eq, D(1), Plus, SumFrom(W, D(2), N),

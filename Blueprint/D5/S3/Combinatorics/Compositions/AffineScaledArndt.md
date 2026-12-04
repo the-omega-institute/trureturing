@@ -52,11 +52,17 @@ $$A\left(n\right)=[x^{n}]\,\frac{1-x^{L}}{(1-x^{L})(1-\sum_{j=1}^{B+1} x^{j})-\s
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Compositions/AffineScaledArndt.count_eq_coefficient` (`✓ std3`). ∎
 
+*Resolves.* `Problems/hopkins-munagi-2025-affine-scaled-arndt-compositions` (proved) by `D5/S3/Combinatorics/Compositions/AffineScaledArndt.count_eq_coefficient`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"hopkins-munagi-2025-affine-scaled-arndt-compositions","declaration_gid":"D5/S3/Combinatorics/Compositions/AffineScaledArndt.count_eq_coefficient","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Brian Hopkins and Augustine Munagi (2025). *Scaled Arndt Compositions*. DOI: [10.48550/arXiv.2509.20521](https://doi.org/10.48550/arXiv.2509.20521). URL: <https://arxiv.org/pdf/2509.20521v1#page=4>.
 
 *Commentary.*
+
+This uniform enumeration answers the question in Section 3, page 4, of Scaled Arndt Compositions. It includes every coprime pair of positive scales from that question and extends to all positive scales. The strict comparison is applied to complete pairs from the left, with any positive last singleton. Weight zero counts the empty list once.
 
 The formula holds for positive s and t, every signed integer k, and every natural n. Here L = s + t and B = max(0, floor((s − k − 1)/t)). For 1 ≤ r ≤ s, put b = B + r and d(r) = b + floor((tb + k)/s) + 1. The denominator has constant coefficient 1, so the quotient is defined in the formal power series ring over the integers.
 

@@ -29,9 +29,9 @@ compositions,” p. 4, sole paragraph. The authors write:
 
 Section 3 uses the strict comparison. The introduction on p. 1 prints a weak
 comparison. Section 2 on p. 1 defines the final pair condition as vacuous for
-an odd number of parts. The exact enumeration extends the positive-weight
-convention by counting the empty composition at zero and allows any positive
-scales, so it contains the coprime case in §3.
+an odd number of parts. Section 2 also counts one empty composition at zero
+(pp. 3–4). The exact enumeration follows that convention and allows any
+positive scales, including the coprime case in §3.
 [Pinned PDF](https://arxiv.org/pdf/2509.20521v1#page=4) · [arXiv DOI](https://doi.org/10.48550/arXiv.2509.20521) · [Version history](https://arxiv.org/abs/2509.20521)
 
 ## Related results
