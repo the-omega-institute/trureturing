@@ -4,6 +4,7 @@ import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.Shards
 checking its possible signs and the remaining three groups. -/
 
 set_option autoImplicit false
+open scoped List
 
 namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
 
@@ -150,6 +151,24 @@ private theorem cover15_mono {n : ℕ} {fuel : ℕ} {unused : List ℕ} {p q : L
         obtain ⟨v, hv, htest⟩ := List.any_eq_true.mp hp
         exact List.any_eq_true.mpr ⟨v, hv, ih (fun ts => hpq (v :: ts)) htest⟩
 
+private theorem filter_eq_of_sublist {xs ys : List ℕ} {p : ℕ → Bool}
+    (hn : ys.Nodup) (hs : xs <+ ys) (hm : ∀ x ∈ ys, p x = true ↔ x ∈ xs) :
+    ys.filter p = xs := by
+  induction hs with
+  | slnil => rfl
+  | @cons a xs ys hs ih =>
+    obtain ⟨ha, hn⟩ := List.nodup_cons.mp hn
+    have hpa : p a = false := Bool.eq_false_iff.mpr
+      (fun h => ha (hs.subset ((hm a (by simp)).mp h)))
+    simpa [hpa] using ih hn (fun x hx => hm x (by simp [hx]))
+  | @cons_cons a xs ys hs ih =>
+    obtain ⟨ha, hn⟩ := List.nodup_cons.mp hn
+    have hpa : p a = true := (hm a (by simp)).mpr (by simp)
+    simp only [List.filter_cons, hpa, ↓reduceIte, List.cons.injEq, true_and]
+    apply ih hn
+    intro x hx
+    simpa [show x ≠ a from fun e => ha (e ▸ hx)] using hm x (by simp [hx])
+
 -- The two sign lists exhaust the offsets with multiplicity.
 private theorem split_data {n a : ℕ} {rest : List ℕ} {s : Split}
     (hn : rest.Nodup) (hs : s ∈ splitsOfRest n a rest) :
@@ -162,22 +181,29 @@ private theorem split_data {n a : ℕ} {rest : List ℕ} {s : Split}
     cases eq
     have hsub := List.mem_sublists.mp hp
     have hp' : rest.filter p.contains = p :=
-      (hsub.filter_eq (fun x => p.contains x)
-        (fun x => List.contains_iff_mem) hn).symm
+      filter_eq_of_sublist hn hsub (fun _ _ => List.contains_iff_mem)
     refine ⟨?_, beq_iff_eq.mp h⟩
     change (a :: (p ++ rest.filter (fun x => !p.contains x))).Perm (a :: rest)
-    rw [← hp']
+    conv_lhs => arg 2; arg 1; rw [← hp']
     exact (List.filter_append_perm p.contains rest).cons a
   · contradiction
+
+private inductive CoverPath (n : ℕ) : ℕ → List ℕ → List Split → Prop
+  | done : CoverPath n 0 [] []
+  | last {a later s} : s ∈ splitsOfRest n a later → CoverPath n 1 (a :: later) [s]
+  | step {fuel a later s ss} : s ∈ splits n 6 a later →
+      CoverPath n (fuel + 1) (later.filter fun x => !s.points.contains x) ss →
+      CoverPath n (fuel + 2) (a :: later) (s :: ss)
 
 private theorem cover15_data {n fuel : ℕ} {unused : List ℕ} (hn : unused.Nodup)
     {test : List Split → Bool} (hit : cover15 n fuel unused test = true) :
     ∃ ss, (ss.flatMap Split.points).Perm unused ∧
-      (∀ s ∈ ss, shiftedSum n s.plus = shiftedSum n s.minus) ∧ test ss = true := by
+      (∀ s ∈ ss, shiftedSum n s.plus = shiftedSum n s.minus) ∧
+      CoverPath n fuel unused ss ∧ test ss = true := by
   induction fuel generalizing unused test with
   | zero =>
-    exact ⟨[], by simpa using (List.isEmpty_iff.mp (Bool.and_eq_true_iff.mp hit).1).symm,
-      by simp, (Bool.and_eq_true_iff.mp hit).2⟩
+    rw [List.isEmpty_iff.mp (Bool.and_eq_true_iff.mp hit).1] at *
+    exact ⟨[], .rfl, by simp, .done, (Bool.and_eq_true_iff.mp hit).2⟩
   | succ fuel ih =>
     cases unused with
     | nil => simp [cover15] at hit
@@ -187,21 +213,20 @@ private theorem cover15_data {n fuel : ℕ} {unused : List ℕ} (hn : unused.Nod
       | zero =>
         obtain ⟨s, hs, ht⟩ := List.any_eq_true.mp hit
         obtain ⟨hp, hb⟩ := split_data hnl hs
-        exact ⟨[s], by simpa using hp, by simpa using hb, ht⟩
+        exact ⟨[s], by simpa using hp, by simpa using hb, .last hs, ht⟩
       | succ fuel =>
-        obtain ⟨s, hs, ht⟩ := List.any_eq_true.mp hit
-        obtain ⟨_, _, hs⟩ := List.mem_flatMap.mp hs
+        obtain ⟨s, hsplit, ht⟩ := List.any_eq_true.mp hit
+        obtain ⟨_, _, hs⟩ := List.mem_flatMap.mp hsplit
         obtain ⟨rest, hr, hs⟩ := List.mem_flatMap.mp hs
         have sub := (List.mem_sublistsLen.mp hr).1
         obtain ⟨hp, hb⟩ := split_data (hnl.sublist sub) hs
-        obtain ⟨ss, hperm, hbal, htest⟩ := ih (hnl.filter _) ht
-        refine ⟨s :: ss, ?_, ?_, htest⟩
+        obtain ⟨ss, hperm, hbal, hpath, htest⟩ := ih (hnl.filter _) ht
+        refine ⟨s :: ss, ?_, ?_, .step hsplit hpath, htest⟩
         · have hf : (later.filter s.points.contains) = rest := by
-            apply sub.filter_eq
+            apply filter_eq_of_sublist hnl sub
             · intro x hx
               have hm : x ∈ s.points ↔ x ∈ a :: rest := hp.mem_iff
               simpa [List.contains_iff_mem, hm, show x ≠ a from fun e => hna (e ▸ hx)]
-            · exact hnl
           rw [List.flatMap_cons]
           apply (hp.append hperm).trans
           rw [← hf]
@@ -248,7 +273,8 @@ private theorem selected_data (n : ℕ) (ss : List Split)
       by_cases h : s.plus.length ≤ s.minus.length <;> simp [smaller, larger, h, hs]
     · simp only [List.flatMap_cons, List.length_append, List.map_cons, List.sum_cons]
       by_cases h : s.plus.length ≤ s.minus.length <;>
-        simp only [smaller, larger, h, if_true, if_false, Split.imbalance] <;> omega
+        simp only [smaller, larger, h, ite_true, ite_false] <;>
+        simp only [Split.imbalance] at hl ⊢ <;> omega
 
 private theorem sum_le_ten_add_excess (xs : List ℕ) :
     xs.sum ≤ 10 * xs.length + (xs.map fun x => x - 10).sum := by
@@ -294,6 +320,7 @@ private theorem budget_three {n : ℕ} (hn : 4 ≤ n) {ss : List Split}
   rcases imbalance_budget hn perm balance with h | h
   · exfalso
     apply count
+    clear perm balance count
     induction ss with
     | nil => simp at h
     | cons s ss ih =>
@@ -310,6 +337,198 @@ private theorem budget_three {n : ℕ} (hn : 4 ≤ n) {ss : List Split}
           simp [Int.natAbs_eq_zero.mp (ht t.imbalance.natAbs t hm rfl)]
         simp [hz, hc]
   · exact h
+
+private def absSum (ss : List Split) : ℕ :=
+  (ss.map fun s => s.imbalance.natAbs).sum
+
+private theorem max_side_identity (s : Split) :
+    s.points.length + s.imbalance.natAbs = 2 * max s.plus.length s.minus.length := by
+  simp only [Split.points, Split.imbalance, List.length_append]
+  rw [max_def]
+  split <;> omega
+
+private theorem max_side_ge_two {n : ℕ} (hn : 4 ≤ n) (s : Split)
+    (hs : s.points.Nodup) (ne : s.points ≠ [])
+    (bal : shiftedSum n s.plus = shiftedSum n s.minus) :
+    2 ≤ max s.plus.length s.minus.length := by
+  by_contra! small
+  have hp : s.plus.length < 2 := lt_of_le_of_lt (le_max_left ..) small
+  have hq : s.minus.length < 2 := lt_of_le_of_lt (le_max_right ..) small
+  rcases s with ⟨p, q⟩
+  rcases p with _ | ⟨a, _ | ⟨b, p⟩⟩ <;>
+    rcases q with _ | ⟨c, _ | ⟨d, q⟩⟩ <;>
+    simp [Split.points, shiftedSum] at hp hq hs ne bal <;> omega
+
+private theorem units_of_max {n : ℕ} (hn : 6 ≤ n) (s : Split)
+    (hmax : max s.plus.length s.minus.length ≤ 3)
+    (hs : s.points.Nodup) (ne : s.points ≠ [])
+    (bounds : ∀ x ∈ s.points, 1 ≤ x ∧ x ≤ 15)
+    (bal : shiftedSum n s.plus = shiftedSum n s.minus) :
+    s.imbalance.natAbs ≤ 1 := by
+  have hp := (le_max_left s.plus.length s.minus.length).trans hmax
+  have hq := (le_max_right s.plus.length s.minus.length).trans hmax
+  rcases s with ⟨p, q⟩
+  rcases p with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, p⟩⟩⟩⟩ <;>
+    rcases q with _ | ⟨e, _ | ⟨f, _ | ⟨g, _ | ⟨h, q⟩⟩⟩⟩ <;>
+    simp [Split.points, shiftedSum, Split.imbalance, Nat.mul_succ] at * <;>
+    omega
+
+private theorem CoverPath.length_eq {n fuel : ℕ} {unused : List ℕ} {ss : List Split}
+    (path : CoverPath n fuel unused ss) : ss.length = fuel := by
+  induction path with
+  | done => rfl
+  | last => rfl
+  | step _ _ ih => simp [ih]
+
+private theorem CoverPath.nonempty_points {n fuel : ℕ} {unused : List ℕ} {ss : List Split}
+    (path : CoverPath n fuel unused ss) : ∀ s ∈ ss, s.points ≠ [] := by
+  have own {a : ℕ} {later : List ℕ} {s : Split} (h : s ∈ splitsOfRest n a later) :
+      s.points ≠ [] := by
+    unfold splitsOfRest at h
+    obtain ⟨p, _, he⟩ := List.mem_filterMap.mp h
+    simp only [Bool.cond_eq_ite] at he
+    split at he <;> cases he
+    simp [Split.points]
+  induction path with
+  | done => simp
+  | last hs => simpa using own hs
+  | step hs _ ih =>
+    obtain ⟨_, _, hs⟩ := List.mem_flatMap.mp hs
+    obtain ⟨_, _, hs⟩ := List.mem_flatMap.mp hs
+    intro s hm
+    rcases List.mem_cons.mp hm with rfl | hm
+    · exact own hs
+    · exact ih s hm
+
+private theorem CoverPath.offset_count {n fuel : ℕ} {unused : List ℕ} {ss : List Split}
+    (path : CoverPath n fuel unused ss) (hn : unused.Nodup) :
+    (ss.flatMap Split.points).length = unused.length := by
+  -- At each step the selected offsets are removed exactly once.
+  induction path with
+  | done => rfl
+  | last hs =>
+    simpa using (split_data (List.nodup_cons.mp hn).2 hs).1.length_eq
+  | @step fuel a later s ss hs path ih =>
+    obtain ⟨_, _, hs⟩ := List.mem_flatMap.mp hs
+    obtain ⟨rest, hr, hs⟩ := List.mem_flatMap.mp hs
+    have sub := (List.mem_sublistsLen.mp hr).1
+    obtain ⟨ha, hl⟩ := List.nodup_cons.mp hn
+    have hp := (split_data (hl.sublist sub) hs).1
+    have hf : later.filter s.points.contains = rest := by
+      apply filter_eq_of_sublist hl sub
+      intro x hx
+      simpa [List.contains_iff_mem, hp.mem_iff, show x ≠ a from fun e => ha (e ▸ hx)]
+    have hc := (List.filter_append_perm s.points.contains later).length_eq
+    simp only [List.length_append, hf] at hc
+    have ls := hp.length_eq
+    simp only [List.flatMap_cons, List.length_append, ih (hl.filter _), List.length_cons] at ls ⊢
+    omega
+
+private theorem max_sum (ss : List Split) :
+    (ss.flatMap Split.points).length + absSum ss =
+      2 * (ss.map fun s => max s.plus.length s.minus.length).sum := by
+  induction ss with
+  | nil => rfl
+  | cons s ss ih =>
+    have h := max_side_identity s
+    simp only [absSum, List.flatMap_cons, List.length_append, List.map_cons, List.sum_cons] at ih ⊢
+    omega
+
+private theorem largest_sides {ss : List Split} (hsize : ss.length = 4)
+    (hlen : (ss.flatMap Split.points).length = 15) (habs : absSum ss = 3)
+    (hmin : ∀ s ∈ ss, 2 ≤ max s.plus.length s.minus.length) :
+    ∀ s ∈ ss, max s.plus.length s.minus.length ≤ 3 := by
+  intro s hs
+  have sum := max_sum ss
+  rw [hlen, habs] at sum
+  have others : ∀ (ts : List Split), (∀ t ∈ ts, 2 ≤ max t.plus.length t.minus.length) →
+      2 * ts.length ≤ (ts.map fun t => max t.plus.length t.minus.length).sum := by
+    intro ts h
+    induction ts with
+    | nil => simp
+    | cons t ts ih =>
+      have ht := h t (by simp)
+      have hr := ih (fun v hv => h v (by simp [hv]))
+      simp only [List.length_cons, List.map_cons, List.sum_cons]
+      omega
+  obtain ⟨pre, post, rfl⟩ := List.append_of_mem hs
+  have hp := others pre (fun t ht => hmin t (by simp [ht]))
+  have hq := others post (fun t ht => hmin t (by simp [ht]))
+  simp only [List.length_append, List.length_cons, List.map_append, List.sum_append,
+    List.map_cons, List.sum_cons] at hsize sum
+  omega
+
+private def possible (fuel unused budget : ℕ) : Bool :=
+  decide (budget ≤ fuel ∧ 4 * fuel ≤ unused + budget)
+
+-- For unit imbalances, a class spends one exactly when its size is odd.
+private def coverUnits (n : ℕ) : ℕ → List ℕ → ℕ → (List Split → Bool) → Bool
+  | 0, unused, budget, test => (budget == 0) && unused.isEmpty && test []
+  | _ + 1, [], _, _ => false
+  | 1, a :: later, budget, test =>
+    (splitsOfRest n a later).any fun s => (s.imbalance.natAbs == budget) && test [s]
+  | fuel + 2, a :: later, budget, test =>
+    (List.range' 2 4).any fun tailSize =>
+      let cost := (tailSize + 1) % 2
+      decide (cost ≤ budget) && possible (fuel + 1) (later.length - tailSize) (budget - cost) &&
+        (later.sublistsLen tailSize).any fun rest =>
+          (splitsOfRest n a rest).any fun s =>
+            (s.imbalance.natAbs == cost) &&
+              coverUnits n (fuel + 1) (later.filter fun x => !s.points.contains x)
+                (budget - cost) (test ∘ (s :: ·))
+
+private theorem unit_limits (ss : List Split)
+    (lo : ∀ s ∈ ss, 2 ≤ max s.plus.length s.minus.length)
+    (unit : ∀ s ∈ ss, s.imbalance.natAbs ≤ 1) :
+    absSum ss ≤ ss.length ∧ 4 * ss.length ≤ (ss.flatMap Split.points).length + absSum ss := by
+  induction ss with
+  | nil => exact ⟨le_refl _, le_refl _⟩
+  | cons s ss ih =>
+    obtain ⟨h₁, h₂⟩ := ih (fun s hs => lo s (by simp [hs])) (fun s hs => unit s (by simp [hs]))
+    have n₁ := lo s (by simp)
+    have n₂ := unit s (by simp)
+    have id := max_side_identity s
+    simp only [absSum, List.map_cons, List.sum_cons, List.flatMap_cons, List.length_append,
+      List.length_cons] at *
+    omega
+
+private theorem coverUnits_of_path {n fuel : ℕ} {unused : List ℕ} {ss : List Split}
+    (path : CoverPath n fuel unused ss) (hn : unused.Nodup)
+    (lo : ∀ s ∈ ss, 2 ≤ max s.plus.length s.minus.length)
+    (unit : ∀ s ∈ ss, s.imbalance.natAbs ≤ 1)
+    (test : List Split → Bool) (ht : test ss = true) :
+    coverUnits n fuel unused (absSum ss) test = true := by
+  induction path generalizing test with
+  | done => exact ht
+  | last hs =>
+    exact List.any_eq_true.mpr ⟨_, hs, Bool.and_eq_true_iff.mpr ⟨by simp [absSum], ht⟩⟩
+  | @step fuel a later s ss hs path ih =>
+    obtain ⟨k, hk, hs⟩ := List.mem_flatMap.mp hs
+    obtain ⟨rest, hr, hs⟩ := List.mem_flatMap.mp hs
+    obtain ⟨sub, len⟩ := List.mem_sublistsLen.mp hr
+    have hl := (List.nodup_cons.mp hn).2
+    have hp := (split_data (hl.sublist sub) hs).1.length_eq
+    have cost : (k + 1) % 2 = s.imbalance.natAbs := by
+      have h := max_side_identity s
+      have hu := unit s (by simp)
+      simp only [List.length_cons, len] at hp
+      omega
+    have lo' (t) (hm : t ∈ ss) := lo t (by simp [hm])
+    have unit' (t) (hm : t ∈ ss) := unit t (by simp [hm])
+    have ⟨b₁, b₂⟩ := unit_limits ss lo' unit'
+    have size := path.length_eq
+    have rem := path.offset_count (hl.filter _)
+    have all := (CoverPath.step (List.mem_flatMap.mpr ⟨k, hk, List.mem_flatMap.mpr
+      ⟨rest, hr, hs⟩⟩) path).offset_count hn
+    simp only [List.flatMap_cons, List.length_append, hp, List.length_cons, len, rem] at all
+    have count : later.length - k = (ss.flatMap Split.points).length := by omega
+    have spend : absSum (s :: ss) = s.imbalance.natAbs + absSum ss := rfl
+    rw [coverUnits, List.any_eq_true]
+    refine ⟨k, hk, ?_⟩
+    simp only [cost, spend, Nat.add_sub_cancel_left, count, possible, decide_eq_true_eq,
+      beq_self_eq_true, Bool.true_and, Bool.and_eq_true]
+    exact ⟨⟨by omega, by omega, by omega⟩, List.any_eq_true.mpr
+      ⟨rest, hr, List.any_eq_true.mpr ⟨s, hs, by simpa using ih (hl.filter _) lo' unit' _ ht⟩⟩⟩
 
 private def test (n : ℕ) (ss : List Split) : Bool :=
   (ss.countP (fun t => t.imbalance != 0) != 1) && assign15 ss (offsets n) [] 0
