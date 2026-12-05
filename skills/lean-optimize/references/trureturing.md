@@ -30,13 +30,13 @@ make lean-report-scoped LEAN_TARGETS="D5.Subject.Module"
 冷构建缺少 Mathlib 产物时，沿显式目标的传递导入链确定依赖缓存范围。若闭包含 `import Mathlib`，在 linked worktree 使用仓库的缓存入口。
 
 ```sh
-bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get Mathlib
+MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$PWD" trureturing-compiled-judge-runtime --host-root "$PWD" fetch-mathlib-roots Mathlib
 ```
 
 导入闭包只包含分立的 `Mathlib.*` 根时，把沿项目模块传递导入得到的 Mathlib 根交给同一个缓存入口。例如，目标依赖 `Mathlib.Tactic` 和 `Mathlib.Analysis.Fourier.Inversion` 时可运行下面命令。所选根包含各自的上游依赖。
 
 ```sh
-bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get \
+MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$PWD" trureturing-compiled-judge-runtime --host-root "$PWD" fetch-mathlib-roots \
   Mathlib.Tactic Mathlib.Analysis.Fourier.Inversion
 ```
 
