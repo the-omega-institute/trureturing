@@ -1804,12 +1804,13 @@ Existence at twenty-two vertices remains open in the dense case.
 
 ### Polygon joins at degree twelve
 
-The allowed clique link of a degree-twelve vertex cannot be
-one of the three polygon joins $C_4*C_8$, $C_5*C_7$, and $C_6*C_6$.
+Choose a marked degree-twelve detector minimizing the number of
+supported four-simplices among all detectors of that marked degree.
+Its allowed clique link cannot be one of the three polygon joins $C_4*C_8$, $C_5*C_7$, and $C_6*C_6$.
 In the square case, the diagonal membership and facet demands
 force four exterior vertices serving complete rows. A matched-end
 tetrahedron then has no second supported coface. The proof also
-excludes $C_4*C_m$ for every $m\geq8$.
+excludes, in the same marked minimality setting, $C_4*C_m$ for every $m\geq8$.
 
 In the pentagon case the rank-three span of the five pentagon
 periods limits the compatible rim triangles. At least 31
@@ -1819,9 +1820,25 @@ the proper circulation spaces are ruled out by the individual
 edge and aggregate demands. The full circulation case uses the
 two-spanning-forest complementary double-cup obstruction.
 
-For rank-one third homology with disconnected nonflat complement,
+In this minimal setting, for rank-one third homology with
+disconnected nonflat complement,
 the join Künneth formula and the obstruction to vertex deletion
 leave a suspension of a ten-vertex flag complex with rank-one
 second homology. The remaining twenty-two-vertex problem is open.
 
 [Proofs, replays, and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429072913)
+
+### Suspended flag spheres at degree twelve
+
+The suspension of a flag triangulated two-sphere on ten labels
+cannot be the allowed clique link of a degree-twelve vertex.
+The two sphere graph censuses agree on ten types. Each shell
+requires 32 exterior cofaces and the nonflat pole edge requires
+at least seven exterior link labels. Eight types violate the
+binary-edge coface capacity alone. In the other two, including
+one further nonflat rim edge gives strict integer margins five
+and one. Short-link surgery on either additional edge admits a
+flat disk replacement that reduces the marked degree below twelve. The general suspension of a ten-label flag complex with
+essential rational second homology remains open.
+
+[Proof and exact certificate replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429242890)
