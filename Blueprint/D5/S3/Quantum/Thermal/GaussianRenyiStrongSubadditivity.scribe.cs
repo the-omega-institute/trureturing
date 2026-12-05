@@ -111,6 +111,25 @@ internal sealed class GaussianRenyiStrongSubadditivityDocument : IScribeDocument
             Equal(Typed(Local("gaussianRenyiEntropy", Alpha, X("V"), Omega), Reals), conditional)))));
     }
     private static Formula Union(Formula left, Formula right) => Seq(Parenthesized(left), Sp, Cup, Sp, Parenthesized(right));
+    private static Formula LogPrincipal(Formula indices)
+    {
+        Formula subtype = At(Qualified("Subtype"), LambdaOf("i", Iota, Member(X("i"), indices)));
+        Formula inclusion = Typed(Qualified("Subtype", "val"), Seq(Parenthesized(subtype), Sp, Rightarrow, Sp, Iota));
+        return At(Qualified("Real", "log"), At(Qualified("Complex", "re"),
+            At(Qualified("Matrix", "det"), Submatrix(X("H"), inclusion, inclusion))));
+    }
+    private static Formula LogKoteljanskiiFormula()
+    {
+        Formula A = X("A"), B = X("B"), C = X("C");
+        Formula sets = At(Qualified("Finset"), Iota);
+        Formula inequality = LE(Add(LogPrincipal(Union(Union(A, B), C)), LogPrincipal(B)),
+            Add(LogPrincipal(Union(A, B)), LogPrincipal(Union(B, C))));
+        return All("ι", Qualified("Type"), Instance(At(Qualified("DecidableEq"), Iota),
+            All("H", MatrixOf(Iota, Complexes), Imp(At(Qualified("Matrix", "PosDef"), X("H")),
+                All("A", sets, All("B", sets, All("C", sets,
+                    Imp(At(Qualified("Disjoint"), A, B), Imp(At(Qualified("Disjoint"), A, C),
+                        Imp(At(Qualified("Disjoint"), B, C), inequality))))))))));
+    }
     private static Formula EntropyOn(Formula modes) => Local("gaussianRenyiEntropy", Alpha,
         Local("reducedCovariance", X("V"), modes), Local("reducedCovariance", Local("symplecticForm", X("n")), modes));
     private static Formula ClaimFormula()
@@ -162,6 +181,13 @@ internal sealed class GaussianRenyiStrongSubadditivityDocument : IScribeDocument
                 H("Entropy from the symplectic eigenvalues"), StatementSource.FromAuthor(Disp(EntropyDefinition())),
                 AssessedProvenance.FromLiterature(Source),
                 Blocks(Paragraph(Text("When the symplectic operator is Hermitian, sum renyiFunction over the absolute values of all its eigenvalues and divide by two, accounting for the two signs of each symplectic eigenvalue. This gives Eq. renyi_bosonic_1 (RenyiGaussian_v2.tex, lines 216–220). The definition assigns zero in the non-Hermitian case. Empty mode sets also give zero."))), DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("log-koteljanskii"), DeclarationHandle.Create(Module + ".log_koteljanskii"),
+                H("The logarithmic principal-block inequality"),
+                StatementSource.FromAuthor(Disp(LogKoteljanskiiFormula())),
+                AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For a complex positive definite matrix and pairwise disjoint finite index sets, the ABC and B principal log determinants are bounded above by those of AB and BC. The ambient index type need not be finite. Every principal determinant is positive; the empty determinant is one. This common principal-block inequality applies to both bosonic and fermionic determinant pencils."))),
+                DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("claim"), DeclarationHandle.Create(Module + ".claim"),
                 H("Strong subadditivity for the stated orders"),
