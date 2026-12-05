@@ -227,7 +227,7 @@ theorem ForGeneral.and {e : CotangentSpace R ≃ₗ[ResidueField R] (Fin 2 → R
   rw [map_mul] at hx
   exact ⟨hP x (left_ne_zero_of_mul hx), hQ x (right_ne_zero_of_mul hx)⟩
 
-private theorem ForGeneral.exists_member [Infinite (ResidueField R)]
+theorem ForGeneral.exists_member [Infinite (ResidueField R)]
     {e : CotangentSpace R ≃ₗ[ResidueField R] (Fin 2 → ResidueField R)}
     {P : R → Prop} (h : ForGeneral e P) : ∃ x ∈ maximalIdeal R, P x := by
   obtain ⟨p, hp, h⟩ := h
