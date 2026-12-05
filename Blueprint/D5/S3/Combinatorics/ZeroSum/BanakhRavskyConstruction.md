@@ -76,7 +76,7 @@ Take the image of the integer construction under the integer inclusion.
 
 **Theorem 1.6 (Exact minimum for the power-of-two family).**
 
-$$\forall (k:\mathbb{N}), 1\leq k\implies (\operatorname{Decomposable}\left(\operatorname{A}\left(k\right)\right)\land \left\lVert \operatorname{A}\left(k\right) \right\rVert=k+7\land \operatorname{z}\left(\operatorname{A}\left(k\right)\right)=k+3)\land (\operatorname{Decomposable}\left(\operatorname{AReal}\left(k\right)\right)\land \left\lVert \operatorname{AReal}\left(k\right) \right\rVert=k+7\land \operatorname{z}\left(\operatorname{AReal}\left(k\right)\right)=k+3)$$
+$$\forall (k:\mathbb{N}), (\operatorname{Decomposable}\left(\operatorname{A}\left(k\right)\right)\land \left\lVert \operatorname{A}\left(k\right) \right\rVert=k+7\land \operatorname{z}\left(\operatorname{A}\left(k\right)\right)=k+3)\land (\operatorname{Decomposable}\left(\operatorname{AReal}\left(k\right)\right)\land \left\lVert \operatorname{AReal}\left(k\right) \right\rVert=k+7\land \operatorname{z}\left(\operatorname{AReal}\left(k\right)\right)=k+3)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/ZeroSum/BanakhRavskyConstruction.construction` (`✓ std3`). ∎
 
@@ -86,7 +86,7 @@ $$\forall (k:\mathbb{N}), 1\leq k\implies (\operatorname{Decomposable}\left(\ope
 
 *Commentary.*
 
-For k at least one, the decomposition identities stay inside the set. The powers of two below h sum to h − 1. Every nonempty zero-sum subset must use exactly one of the three largest positives. Its offset one forces the sum of the selected lower powers to be h − 1 modulo h, so all k lower powers occur. The largest positive chosen requires at least two negatives. Taking 4h + 1 with −3h, −2h and the lower powers attains the bound. Integer casting preserves decomposition, cardinality and zero-sum subsets.
+For every natural k, the decomposition identities stay inside the set. At k = 0, the exceptional power 1 decomposes as 5 + (−4). The powers of two below h sum to h − 1. Every nonempty zero-sum subset must use exactly one of the three largest positives. Its offset one forces the sum of the selected lower powers to be h − 1 modulo h, so all k lower powers occur. The largest positive chosen requires at least two negatives. Taking 4h + 1 with −3h, −2h and the lower powers attains the bound. Integer casting preserves decomposition, cardinality and zero-sum subsets.
 
 ## References
 

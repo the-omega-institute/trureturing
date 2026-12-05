@@ -49,14 +49,13 @@ internal sealed class BanakhRavskyConstructionDocument : IScribeDocumentDefiniti
                 H("Exact minimum for the power-of-two family"),
                 StatementSource.FromAuthor(Disp(Construction())), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
-                    "For k at least one, the decomposition identities stay inside the set. The powers of two below h sum to h − 1. Every nonempty zero-sum subset must use exactly one of the three largest positives. Its offset one forces the sum of the selected lower powers to be h − 1 modulo h, so all k lower powers occur. The largest positive chosen requires at least two negatives. Taking 4h + 1 with −3h, −2h and the lower powers attains the bound. Integer casting preserves decomposition, cardinality and zero-sum subsets."))),
+                    "For every natural k, the decomposition identities stay inside the set. At k = 0, the exceptional power 1 decomposes as 5 + (−4). The powers of two below h sum to h − 1. Every nonempty zero-sum subset must use exactly one of the three largest positives. Its offset one forces the sum of the selected lower powers to be h − 1 modulo h, so all k lower powers occur. The largest positive chosen requires at least two negatives. Taking 4h + 1 with −3h, −2h and the lower powers attains the bound. Integer casting preserves decomposition, cardinality and zero-sum subsets."))),
                 DescribeRole.Theorem))));
 
     private static Formula Construction()
     {
         var k = F.Id("k");
         return Seq(Forall, Sp, Open, k, Colon, Mathbb, Grp(F.Id("N")), Close, Comma, Sp,
-            D(1), Leq, Sp, k, Implies, Sp,
             Facts(Call("A", k), k), Land, Sp, Facts(Call("AReal", k), k));
     }
 

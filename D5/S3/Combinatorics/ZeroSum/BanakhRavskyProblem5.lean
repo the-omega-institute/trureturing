@@ -20,7 +20,7 @@ def claim : Prop :=
 
 theorem result : ¬ claim := by
   intro h
-  obtain ⟨hDec, hCard, hMin⟩ := (construction (k := 3) (by decide)).2
+  obtain ⟨hDec, hCard, hMin⟩ := (construction (k := 3)).2
   have bound := h (AReal 3) hDec
   norm_num [hMin, hCard] at bound
 

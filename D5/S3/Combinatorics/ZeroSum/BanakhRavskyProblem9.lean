@@ -81,7 +81,7 @@ private theorem no_dilation (r : ℝ) : AReal 1 ≠ dilate (paperSet 4) r := by
 
 theorem result : ¬ claim := by
   intro h
-  obtain ⟨hDec, hCard, hMin⟩ := (construction (k := 1) (by decide)).2
+  obtain ⟨hDec, hCard, hMin⟩ := (construction (k := 1)).2
   obtain ⟨r, hr⟩ := h (AReal 1) 4 hDec (by decide) hMin (by norm_num [hCard])
   exact no_dilation r hr
 

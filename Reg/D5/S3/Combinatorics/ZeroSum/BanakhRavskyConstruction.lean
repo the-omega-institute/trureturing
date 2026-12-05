@@ -25,7 +25,7 @@ def actual : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {k : ℕ}, 1 ≤ k →
+  Law R := ∀ {k : ℕ},
     (Decomposable (R.readout () () k) ∧ (A k).card = k + 7 ∧ z (A k) = k + 3) ∧
     (Decomposable (AReal k) ∧ (AReal k).card = k + 7 ∧ z (AReal k) = k + 3)
 
@@ -34,7 +34,7 @@ private def empty : Realization signature :=
 
 private theorem empty_rejected : ¬ arena.Law empty := by
   intro h
-  have hd := (h (k := 1) (by decide)).1.1
+  have hd := (h (k := 0)).1.1
   simpa [empty, realize] using hd.1
 
 private theorem role_dependence : ObservationalDependence signature actual := by
@@ -42,8 +42,8 @@ private theorem role_dependence : ObservationalDependence signature actual := by
   refine ⟨(), 1, 2, ?_⟩
   change A 1 ≠ A 2
   intro eq
-  have h1 := (construction (k := 1) (by decide)).1.2.1
-  have h2 := (construction (k := 2) (by decide)).1.2.1
+  have h1 := (construction (k := 1)).1.2.1
+  have h2 := (construction (k := 2)).1.2.1
   rw [eq, h2] at h1
   omega
 
@@ -84,7 +84,7 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
     definition := none
     coordinates := #[]
     readouts := #[
-      { path := #["body", "body", "fn", "arg", "fn", "arg", "arg"], stateBinder := 0,
+      { path := #["body", "fn", "arg", "fn", "arg", "arg"], stateBinder := 0,
         functionOperand := false, stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

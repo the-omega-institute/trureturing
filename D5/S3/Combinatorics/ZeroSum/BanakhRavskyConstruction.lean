@@ -139,7 +139,7 @@ private theorem mem_A_power {k j : ℕ} (hj : j ≤ k) : (2 : ℤ) ^ j ∈ A k :
   · exact Finset.mem_union_left _ (mem_low.mpr ⟨j, hj, rfl⟩)
   · simpa [value, offset] using (mem_A_value (k := j) (a := 1) (by decide))
 
-private theorem decomposable_A {k : ℕ} (hk : 1 ≤ k) : Decomposable (A k) := by
+private theorem decomposable_A {k : ℕ} : Decomposable (A k) := by
   have h₁ := mem_A_power (show 0 ≤ k from Nat.zero_le k)
   have hn₄ := mem_A_value (k := k) (a := -4) (by decide)
   have hn₃ := mem_A_value (k := k) (a := -3) (by decide)
@@ -165,8 +165,11 @@ private theorem decomposable_A {k : ℕ} (hk : 1 ≤ k) : Decomposable (A k) := 
     · exact ⟨_, hn₂, _, hn₂, by norm_num [value, offset]; ring⟩
     · exact ⟨_, hn₄, _, hh, by norm_num [value, offset]; ring⟩
     · exact ⟨_, hn₃, _, hh, by norm_num [value, offset]; ring⟩
-    · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-      simpa [value, offset] using powerStep j (show j + 1 ≤ j + 1 from le_rfl)
+    · by_cases hk : k = 0
+      · subst k
+        exact ⟨_, hp₄, _, hn₄, by norm_num [value, offset]⟩
+      · obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk
+        simpa [value, offset] using powerStep j (show j + 1 ≤ j + 1 from le_rfl)
     · exact ⟨_, hp₆, _, hn₂, by norm_num [value, offset]; ring⟩
     · exact ⟨_, hp₄, _, hh, by norm_num [value, offset]; ring⟩
     · exact ⟨_, hp₅, _, hh, by norm_num [value, offset]; ring⟩
@@ -301,7 +304,7 @@ private theorem zeroWitness_spec (k : ℕ) :
     simp [low]
 
 /-- The integer construction and its real image have the same exact minimum. -/
-theorem construction {k : ℕ} (hk : 1 ≤ k) :
+theorem construction {k : ℕ} :
     (Decomposable (A k) ∧ (A k).card = k + 7 ∧ z (A k) = k + 3) ∧
     (Decomposable (AReal k) ∧ (AReal k).card = k + 7 ∧ z (AReal k) = k + 3) := by
   obtain ⟨hT, hne, hsum, hcard⟩ := zeroWitness_spec k
@@ -309,7 +312,7 @@ theorem construction {k : ℕ} (hk : 1 ≤ k) :
     rw [← hcard]
     exact z_eq_of_bounds hT hne hsum (fun S hS hneS hsumS =>
       hcard ▸ lower_bound hS hneS hsumS)
-  have hDec := decomposable_A hk
+  have hDec := decomposable_A (k := k)
   refine ⟨⟨hDec, card_A k, hmin⟩, ⟨decomposable_intToReal hDec, ?_, ?_⟩⟩
   · rw [AReal, Finset.card_map, card_A]
   · have hCardMap : ((zeroWitness k).map intToReal).card = k + 3 := by
