@@ -6,7 +6,7 @@ The one-based Pfaffian convention.
 
 **Theorem 1.1 (The one-based Pfaffian convention).**
 
-$$Pf\left(Shift\left(w\right)\right) = PfOnInterval\left(k, w\right)$$
+$$Pf\left(Shift\left(w\right)\right) = PfOnInterval\left(2 \cdot k, w\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PerfectMatchings/PfaffianAuthorMatching.pfaffian_oneBased` (`✓ std3`). ∎
 

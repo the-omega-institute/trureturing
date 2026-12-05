@@ -21,7 +21,8 @@ internal sealed class PfaffianAuthorMatchingDocument : IScribeDocumentDefinition
     {
         var k = F.Id("k");
         var w = F.Id("w");
-        return F.Disp(Eq(Call("Pf", Call("Shift", w)), Call("PfOnInterval", k, w)));
+        var boardSize = new Formula.Binary(F.D(2), FormulaBinaryOperator.Multiply, k);
+        return F.Disp(Eq(Call("Pf", Call("Shift", w)), Call("PfOnInterval", boardSize, w)));
     }
 
     private static Formula Call(string name, params Formula[] args) => new Formula.Apply(F.Id(name), [.. args]);

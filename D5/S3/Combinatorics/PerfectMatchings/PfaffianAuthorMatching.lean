@@ -11,7 +11,9 @@ import D5.S3.Combinatorics.PerfectMatchings.AlternatingCyclePfaffian
 import D5.S3.Combinatorics.PerfectMatchings.IntervalPfaffianPolynomial
 
 /-! The oriented edge-set specification in Johnson's §3 on the one-based board
-`Icc 1 (2*k)`, with no coefficient-polynomial dependencies. -/
+`Icc 1 (2*k)` using the signed sum definitions from
+`IntervalPfaffianPolynomial`. The comparison is independent of the
+coefficient-positivity theorem. -/
 
 open scoped BigOperators
 
