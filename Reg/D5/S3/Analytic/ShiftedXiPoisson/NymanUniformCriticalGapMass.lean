@@ -115,9 +115,8 @@ private theorem mass_at_zero_gaps (k : ℕ) (hk : 0 < k) :
       _ = ∫ _u in Set.Ioi (0 : ℝ), (0 : ℝ) := by
         apply setIntegral_congr_fun measurableSet_Ioi
         intro u hu
-        rw [hzero u hu, zero_mul]
+        simp only [hzero u hu, zero_mul]
       _ = 0 := by simp
-
   rw [hh, mul_zero]
 
 private theorem actual_mass_dependence : ObservationalDependence massSignature actualMass := by
