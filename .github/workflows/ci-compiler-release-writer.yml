@@ -106,6 +106,7 @@ jobs:
             /.github/actions/lean-cache-shards/
             /Meta/staged-compiler-check/mise.toml
             /.github/actions/lean-publication-plan/
+            /Meta/compiler-release-catalog/mise.toml
             /Meta/source-tool-route/mise.toml
             /Meta/analysis-toolchain/mise.toml
             /.config/mise/conf.d/reg-interface.toml
