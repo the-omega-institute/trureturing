@@ -45,8 +45,8 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
                 + "m=q; for b=1 every remainder equals p, every digit is 0, and the order of 1 is 1. "
                 + "The hypothesis b>0 is necessary: in base 0 every digit is 0, so b=0, p=1, q=2 has "
                 + "digit period 1, while 0 has order 0 in ZMod 2. The hypothesis p<q is necessary "
-                + "as well: for b=10, p=8, q=7 the digits d(0)=11 and d(6)=1 differ, so 6 is not a "
-                + "digit period, although 10 has order 6 modulo 7.",
+                + "as well: for b=10, p=8, q=7, by direct computation the digits d(0)=11 and d(6)=1 "
+                + "differ, so 6 is not a digit period, although 10 has order 6 modulo 7.",
                 AssessedProvenance.FromLiterature(Source)),
             Entry("digit-window-order", "digit_window_iff", "A finite digit window detects the periods",
                 WindowFormula(),
@@ -65,8 +65,8 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
                 + "dropped: for b=10, p=3, q=17 and m=1, where 17/gcd(3,17)=17>10, the expansion "
                 + "3/17=0.1764705882352941... has d(15)=d(0)=1, although 10 has order 16 modulo 17. "
                 + "The hypothesis p<q cannot be dropped either: for b=10, p=8, q=7 and m=1 the bound "
-                + "7/gcd(8,7)=7<=10 holds and 6 divides the order 6 of 10 modulo 7, but d(6)=1 "
-                + "differs from d(0)=11.",
+                + "7/gcd(8,7)=7<=10 holds and the order 6 of 10 modulo 7 divides 6, but by direct "
+                + "computation d(6)=1 differs from d(0)=11.",
                 AssessedProvenance.FromRepo(Source)),
             Paragraph(Text("In base 10 with p=1 and q=7, the remainders 1,3,2,6,4,5 and the digits "
                 + "1,4,2,8,5,7 both have least period 6, the order of 10 modulo 7. Since 10>=7, the "
