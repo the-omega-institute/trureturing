@@ -112,7 +112,7 @@ private theorem attachment_of_magnitudes {p L : ℕ} [NeZero L]
 private theorem triangles_unavailable {p : ℕ} (hmod : p % 4 = 2) :
     3 ∉ fiveNodeLengths p := by
   rintro ⟨hL, V, _, G, g, h, hG, hg, hh⟩
-  haveI : NeZero 3 := ⟨by decide⟩
+  have : NeZero 3 := ⟨by decide⟩
   obtain ⟨o, ho⟩ := (WeightedSum.exists_cycleLabelAt_iff_attachment hL hG hg).mpr ⟨h, hh⟩
   obtain ⟨offset, rfl⟩ := exists_oneBased ho.1
   obtain ⟨fits, bal, _⟩ := (cycleLabelAt_iff hL _ offset).mp ho
