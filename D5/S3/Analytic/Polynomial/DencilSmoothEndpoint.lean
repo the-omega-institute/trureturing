@@ -11,6 +11,7 @@ module
 public import D5.S3.Analytic.Polynomial.DencilSmoothCorrelation
 import all D5.S3.Analytic.Polynomial.DencilSmoothCorrelation
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
