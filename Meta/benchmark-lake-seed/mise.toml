@@ -1,17 +1,17 @@
-# Source 5adbb76e5dcbbd171cf461299796715f7aef68db
+# Source b1a753d5633f0bf6ee5f68905bfa26e1f49a35b9
 [tools."http:trureturing-compiler-publication"]
-version = "0.1.0-alpha.24.pr.231"
+version = "0.1.0-alpha.34.pr.231"
 strip_components = 1
 bin_path = "bin"
 
 [tools."http:trureturing-compiler-publication".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.24.pr.231/trureturing-compiler-cache-linux-aarch64.tar.gz"
-checksum = "sha256:044ac4cd8bafccc16d2783010a5fa2cc56888a4154883e4691b37c0a685e06cf"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.34.pr.231/trureturing-compiler-cache-linux-aarch64.tar.gz"
+checksum = "sha256:fc2387c25abde5391a9b81dda451aab67e0841b365d724096c57f7c9207e3acb"
 
 [tools."http:trureturing-compiler-publication".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.24.pr.231/trureturing-compiler-cache-linux-x86_64.tar.gz"
-checksum = "sha256:1f9c35892eb6434d31fbfb5d5e78da2e6a715967c85935ab7e6f60e4e6fb2c2e"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.34.pr.231/trureturing-compiler-cache-linux-x86_64.tar.gz"
+checksum = "sha256:12f0ae57846ea0ae902e214fb7402ac231bfae971fcb996299531f8d40fbe52f"
 
 [tools."http:trureturing-compiler-publication".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.24.pr.231/trureturing-compiler-cache-macos-aarch64.tar.gz"
-checksum = "sha256:c7eeb7f01e41071cbe16dd606be96d51596e768755c20b697872394fb86db693"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.34.pr.231/trureturing-compiler-cache-macos-aarch64.tar.gz"
+checksum = "sha256:9f18d8636022bd31609372d389fffdf9ba7e0efd887464d8e9b09fe0f5032155"
