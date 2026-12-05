@@ -42,7 +42,9 @@ internal sealed class BanakhRavskyProblem9Document : IScribeDocumentDefinition
                     + " zero-sum size four. Its five positive and three negative elements rule out"
                     + " every nonzero scale of the comparison set, which has four elements of each sign."
                     + " The scale zero gives the singleton containing zero."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("banakh-ravsky-2019-problem-9"), ResolutionKind.Refuted)))));
 
     private static Formula Claim()
     {

@@ -28,7 +28,9 @@ internal sealed class BanakhRavskyProblem5Document : IScribeDocumentDefinition
                     "Take the real image of the integer construction at k = 3. Its ten distinct elements"
                     + " form a decomposable set. The least size of a nonempty zero-sum subset is six,"
                     + " which exceeds half the cardinality of the set."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("banakh-ravsky-2019-problem-5"), ResolutionKind.Refuted)))));
 
     private static Formula Claim()
     {

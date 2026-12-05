@@ -48,6 +48,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/ZeroSum/BanakhRavskyProblem9.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/banakh-ravsky-2019-problem-9` (refuted) by `D5/S3/Combinatorics/ZeroSum/BanakhRavskyProblem9.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"banakh-ravsky-2019-problem-9","declaration_gid":"D5/S3/Combinatorics/ZeroSum/BanakhRavskyProblem9.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Taras Banakh and Alex Ravsky (2019). *Zero-sum subsets of decomposable sets in Abelian groups*. DOI: [10.48550/arXiv.1903.03577](https://doi.org/10.48550/arXiv.1903.03577). URL: <https://arxiv.org/abs/1903.03577v3>.

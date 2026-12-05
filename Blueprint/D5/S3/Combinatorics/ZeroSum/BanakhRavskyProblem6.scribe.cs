@@ -27,7 +27,9 @@ internal sealed class BanakhRavskyProblem6Document : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "Take the integer construction at k = 8. All fifteen elements decompose inside the set."
                     + " The smallest nonempty zero-sum subset has eleven elements."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("banakh-ravsky-2019-problem-6"), ResolutionKind.Refuted)))));
 
     private static Formula Claim()
     {
