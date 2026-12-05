@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Every squaring-closed family cut out by relations in the three vertex frames is a nonzero symmetric dephasing-stable space for every retention, and for a retention other than one every such space is the family of unique equivalence relations. -/
+   digest: Every family cut out by relations in the three vertex frames is a nonzero symmetric space stable under dephasing in each frame for every retention, and a nonzero symmetric squaring-closed space stable under dephasing in two distinct frames with retentions other than one is the family of unique equivalence relations. -/
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
@@ -19,10 +19,11 @@ import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Ring
 
 /-! A linear family of single-sheet matrices is described by the values of the diagonal in
-each of the three vertex frames. Stability under the three frame dephasings with one
-retention `c ≠ 1` splits the family along the frames, and closure under squaring makes the
-diagonal part in each frame a unital algebra of functions on four points, which is the
-algebra of functions constant on the blocks of a partition. -/
+each of the three vertex frames. Stability under dephasing with a retention `c ≠ 1` in one frame
+keeps the projection onto that frame; projections onto two distinct frames bring in the
+identity, and with it the projection onto the third frame. Closure under squaring makes the
+diagonal part in each frame a unital algebra of functions on four points, which is the algebra
+of functions constant on the blocks of a partition. -/
 
 namespace D5.S3.Quantum.AURICOmega.SheetBeat.Klein64ClosedFamilies
 
@@ -171,21 +172,6 @@ private theorem frameDiagonal_frameProj_ne (a b : Fin 3) (h : b ≠ a) (Y : Mat)
   rw [frameProj, frameDiagonal_add, frameDiagonal_smul, frameDiagonal_one, Pi.add_apply, hs]
   simp
 
-/-- Dephasing in frame `a` with retention `0` is the diagonal part in frame `a`. -/
-private theorem frameDiagonal_frameProj_self (a : Fin 3) (Y : Mat) :
-    frameDiagonal a (frameProj a Y) = frameDiagonal a Y := by
-  have h0 := frameDephase_eq 0 a Y
-  simp only [zero_smul, zero_add, sub_zero, one_smul] at h0
-  rw [← h0]
-  funext t
-  simp only [frameDiagonal, frameDephase]
-  have hF := frame_orthogonal a
-  calc ((frame a)ᵀ * (frame a * dephase 0 ((frame a)ᵀ * Y * frame a) * (frame a)ᵀ) * frame a) t t
-      = (((frame a)ᵀ * frame a) * dephase 0 ((frame a)ᵀ * Y * frame a) *
-          ((frame a)ᵀ * frame a)) t t := by simp only [Matrix.mul_assoc]
-    _ = dephase 0 ((frame a)ᵀ * Y * frame a) t t := by rw [hF.2, Matrix.one_mul, Matrix.mul_one]
-    _ = ((frame a)ᵀ * Y * frame a) t t := by simp [dephase]
-
 private theorem frameProj_transpose (a : Fin 3) (Y : Mat) : (frameProj a Y)ᵀ = frameProj a Y := by
   simp [frameProj, Matrix.transpose_sum, Matrix.transpose_smul, square_transpose]
 
@@ -235,6 +221,24 @@ private theorem proj_lift (a : Fin 3) (Y : Mat) : frameProj a Y = lift a (frameD
   · subst h; simp [dephase, Matrix.diagonal_apply]; rfl
   · simp [dephase, Matrix.diagonal_apply, h]
 
+/-- The diagonal in frame `a` of the projection onto row `a` is the diagonal of the matrix in
+frame `a`. -/
+private theorem frameDiagonal_frameProj_self (a : Fin 3) (Y : Mat) :
+    frameDiagonal a (frameProj a Y) = frameDiagonal a Y := by
+  rw [proj_lift, frameDiagonal_lift]
+
+/-- A constant diagonal lifts to a multiple of the identity in every frame. -/
+private theorem lift_const (a : Fin 3) (s : ℚ) : lift a (fun _ => s) = s • (1 : Mat) := by
+  have hd : Matrix.diagonal (fun _ : Axis => s) = s • (1 : Mat) := by
+    ext i j; by_cases h : i = j <;> simp [Matrix.diagonal_apply, h, Matrix.one_apply]
+  simp only [lift]
+  rw [hd, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, (frame_orthogonal a).1]
+
+/-- Projecting onto row `a` and then onto another row `b` leaves the trace part. -/
+private theorem frameProj_frameProj_ne (a b : Fin 3) (h : b ≠ a) (Y : Mat) :
+    frameProj b (frameProj a Y) = (Y.trace / 4) • (1 : Mat) := by
+  rw [proj_lift b, frameDiagonal_frameProj_ne a b h, lift_const]
+
 /-- A family of equivalence relations is recovered from its family: two vectors of frame `a`
 are related exactly when every matrix of the family has equal frame diagonal on them. -/
 private theorem rel_iff (r : Fin 3 → Axis → Axis → Prop) (hr : ∀ a, Equivalence (r a))
@@ -261,13 +265,12 @@ private theorem rel_iff (r : Fin 3 → Axis → Axis → Prop) (hr : ∀ a, Equi
   simp only [f, ite_eq_left ((hr a).refl t), ite_eq_right hn] at e
   exact one_ne_zero e
 
-/-- Every squaring-closed family is a nonzero space of symmetric matrices that is stable under
-dephasing in each vertex frame, for every retention. -/
-private theorem family_closed (r : Fin 3 → Axis → Axis → Prop) (c : ℚ)
-    (hsq : ∀ Y ∈ family r, Y * Y ∈ family r) :
-    (∀ Y ∈ family r, Yᵀ = Y) ∧ family r ≠ ⊥ ∧ (∀ Y ∈ family r, Y * Y ∈ family r) ∧
+/-- Every family, for arbitrary relations, is a nonzero space of symmetric matrices that is
+stable under dephasing in each vertex frame, for every retention. -/
+private theorem family_stable (r : Fin 3 → Axis → Axis → Prop) (c : ℚ) :
+    (∀ Y ∈ family r, Yᵀ = Y) ∧ family r ≠ ⊥ ∧
       ∀ a, ∀ Y ∈ family r, frameDephase c a Y ∈ family r := by
-  refine ⟨fun Y hY => ((mem_family r Y).mp hY).1, ?_, hsq, ?_⟩
+  refine ⟨fun Y hY => ((mem_family r Y).mp hY).1, ?_, ?_⟩
   · intro hbot
     have h1 : (1 : Mat) ∈ family r :=
       (mem_family r 1).mpr ⟨Matrix.transpose_one, fun a t t' _ => by rw [frameDiagonal_one]⟩
@@ -283,61 +286,59 @@ private theorem family_closed (r : Fin 3 → Axis → Axis → Prop) (c : ℚ)
       exact ((mem_family r Y).mp hY).2 b t t' h
     · rw [frameDiagonal_frameProj_ne a b hb]
 
+/-- The value at the third of three distinct indices. -/
+private theorem third_frame (f : Fin 3 → Mat) (a b d : Fin 3) (hab : a ≠ b) (hda : ¬d = a)
+    (hdb : ¬d = b) : f d = f 0 + f 1 + f 2 - f a - f b := by
+  have h3 : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
+  rcases h3 a with rfl | rfl | rfl <;> rcases h3 b with rfl | rfl | rfl <;>
+    rcases h3 d with rfl | rfl | rfl <;>
+    first
+    | exact absurd rfl hab
+    | exact absurd rfl hda
+    | exact absurd rfl hdb
+    | abel1
+
+/-- Stability under dephasing in frame `a` with a retention `c ≠ 1` keeps the projection onto
+row `a`. -/
+private theorem frameProj_mem (U : Submodule ℚ Mat) (a : Fin 3) (c : ℚ) (hc : c ≠ 1)
+    (h : ∀ Y ∈ U, frameDephase c a Y ∈ U) : ∀ Y ∈ U, frameProj a Y ∈ U := by
+  intro Y hY
+  have hc' : (1 - c) ≠ 0 := sub_ne_zero.mpr (Ne.symm hc)
+  have hE := h Y hY
+  rw [frameDephase_eq] at hE
+  have : frameProj a Y = (1 - c)⁻¹ • ((c • Y + (1 - c) • frameProj a Y) - c • Y) := by
+    rw [add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hc', one_smul]
+  rw [this]
+  exact U.smul_mem _ (U.sub_mem hE (U.smul_mem _ hY))
+
 /-! ### The classification -/
 
-/-- Closed linear families. For every rational retention `c`, a squaring-closed family of
-relations on the vertex frames is a nonzero space of symmetric matrices that is closed under
-squaring and stable under the dephasing in each vertex frame. Conversely, for `c ≠ 1`, every
-such space is the family of equivalence relations on the vertex frames, and these relations
-are unique. -/
-theorem closed_family_iff (U : Submodule ℚ Mat) (c : ℚ) :
-    ((∃ r : Fin 3 → Axis → Axis → Prop, U = family r ∧ ∀ Y ∈ family r, Y * Y ∈ family r) →
-      (∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, Y * Y ∈ U) ∧
-        ∀ a, ∀ Y ∈ U, frameDephase c a Y ∈ U) ∧
-    (c ≠ 1 →
+/-- Closed linear families. Every family, for arbitrary relations on the vertex frames and every
+rational retention, is a nonzero space of symmetric matrices that is stable under the dephasing
+in each vertex frame. Conversely, a space of rational matrices that consists of symmetric
+matrices, is nonzero, is closed under squaring and is stable under dephasing in two distinct
+vertex frames `a` and `b`, with retentions `ca ≠ 1` and `cb ≠ 1`, is a squaring-closed family of
+equivalence relations on the vertex frames, and these relations are unique. -/
+theorem closed_family_iff :
+    (∀ (r : Fin 3 → Axis → Axis → Prop) (c : ℚ),
+      (∀ Y ∈ family r, Yᵀ = Y) ∧ family r ≠ ⊥ ∧
+        ∀ a, ∀ Y ∈ family r, frameDephase c a Y ∈ family r) ∧
+    ∀ (U : Submodule ℚ Mat) (a b : Fin 3) (ca cb : ℚ), a ≠ b → ca ≠ 1 → cb ≠ 1 →
       (((∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, Y * Y ∈ U) ∧
-          ∀ a, ∀ Y ∈ U, frameDephase c a Y ∈ U) ↔
+          (∀ Y ∈ U, frameDephase ca a Y ∈ U) ∧ ∀ Y ∈ U, frameDephase cb b Y ∈ U) ↔
         ∃! r : Fin 3 → Axis → Axis → Prop, (∀ a, Equivalence (r a)) ∧ U = family r ∧
-          ∀ Y ∈ family r, Y * Y ∈ family r)) := by
-  have back : (∃ r : Fin 3 → Axis → Axis → Prop, U = family r ∧
-      ∀ Y ∈ family r, Y * Y ∈ family r) →
-      (∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, Y * Y ∈ U) ∧
-        ∀ a, ∀ Y ∈ U, frameDephase c a Y ∈ U := by
-    rintro ⟨r, rfl, hsq⟩
-    exact family_closed r c hsq
-  refine ⟨back, fun hc => ⟨?_, fun ⟨r, ⟨_, hU, hsq⟩, _⟩ => back ⟨r, hU, hsq⟩⟩⟩
-  have hc' : (1 - c) ≠ 0 := sub_ne_zero.mpr (Ne.symm hc)
-  rintro ⟨hsym, hne, hsq, hdeph⟩
-  -- the frame projections stay in `U`
-  have hproj : ∀ a, ∀ Y ∈ U, frameProj a Y ∈ U := by
-    intro a Y hY
-    have hE := hdeph a Y hY
-    rw [frameDephase_eq] at hE
-    have : frameProj a Y = (1 - c)⁻¹ • ((c • Y + (1 - c) • frameProj a Y) - c • Y) := by
-      rw [add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hc', one_smul]
-    rw [this]
-    exact U.smul_mem _ (U.sub_mem hE (U.smul_mem _ hY))
-  -- the trace part stays in `U`
-  have htr : ∀ Y ∈ U, (Y.trace / 4) • (1 : Mat) ∈ U := by
-    intro Y hY
-    have h := sum_frameProj Y (hsym Y hY)
-    have hsum : frameProj 0 Y + frameProj 1 Y + frameProj 2 Y - Y ∈ U :=
-      U.sub_mem (U.add_mem (U.add_mem (hproj 0 Y hY) (hproj 1 Y hY)) (hproj 2 Y hY)) hY
-    have h2 : frameProj 0 Y + frameProj 1 Y + frameProj 2 Y - Y =
-        (2 * (Y.trace / 4)) • (1 : Mat) := by
-      conv_lhs => arg 2; rw [h]
-      rw [sub_sub_cancel]
-    have : (Y.trace / 4) • (1 : Mat) =
-        (1/2 : ℚ) • (frameProj 0 Y + frameProj 1 Y + frameProj 2 Y - Y) := by
-      rw [h2, smul_smul]
-      congr 1
-      ring
-    rw [this]
-    exact U.smul_mem _ hsum
+          ∀ Y ∈ family r, Y * Y ∈ family r) := by
+  refine ⟨family_stable, fun U a b ca cb hab hca hcb => ⟨?_, ?_⟩⟩
+  swap
+  · rintro ⟨r, ⟨_, rfl, hsq⟩, _⟩
+    obtain ⟨hsym, hne, ha⟩ := family_stable r ca
+    exact ⟨hsym, hne, hsq, ha a, (family_stable r cb).2.2 b⟩
+  rintro ⟨hsym, hne, hsq, hda, hdb⟩
+  have pa := frameProj_mem U a ca hca hda
+  have pb := frameProj_mem U b cb hcb hdb
   -- the identity lies in `U`
   have hone : (1 : Mat) ∈ U := by
     obtain ⟨Y, hY, hY0⟩ := (Submodule.ne_bot_iff U).mp hne
-    have hYY := htr (Y * Y) (hsq Y hY)
     have hs := hsym Y hY
     have hpos : (Y * Y).trace ≠ 0 := by
       have e : (Y * Y).trace = ∑ i, ∑ j, Y i j ^ 2 := by
@@ -354,10 +355,24 @@ theorem closed_family_iff (U : Submodule ℚ Mat) (c : ℚ) :
       have hij := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg (Y i j))).mp hi j
         (Finset.mem_univ j)
       simpa using hij
+    have hW := pb _ (pa _ (hsq Y hY))
+    rw [frameProj_frameProj_ne a b (Ne.symm hab)] at hW
     have : (1 : Mat) = ((Y * Y).trace / 4)⁻¹ • (((Y * Y).trace / 4) • (1 : Mat)) := by
       rw [smul_smul, inv_mul_cancel₀ (div_ne_zero hpos (by norm_num)), one_smul]
     rw [this]
-    exact U.smul_mem _ hYY
+    exact U.smul_mem _ hW
+  -- the projections onto all three rows stay in `U`
+  have hproj : ∀ d, ∀ Y ∈ U, frameProj d Y ∈ U := by
+    intro d Y hY
+    by_cases hda : d = a
+    · rw [hda]; exact pa Y hY
+    by_cases hdb : d = b
+    · rw [hdb]; exact pb Y hY
+    have hsum : frameProj 0 Y + frameProj 1 Y + frameProj 2 Y =
+        Y + (2 * (Y.trace / 4)) • (1 : Mat) :=
+      sub_eq_iff_eq_add.mp (sum_frameProj Y (hsym Y hY)).symm
+    rw [third_frame (fun x => frameProj x Y) a b d hab hda hdb, hsum]
+    exact U.sub_mem (U.sub_mem (U.add_mem hY (U.smul_mem _ hone)) (pa Y hY)) (pb Y hY)
   -- the diagonal part in each frame is a unital subalgebra of functions
   let A : Fin 3 → Subalgebra ℚ (Axis → ℚ) := fun a =>
     { carrier := {f | lift a f ∈ U}
@@ -384,14 +399,9 @@ theorem closed_family_iff (U : Submodule ℚ Mat) (c : ℚ) :
         rw [this]; exact U.add_mem hf hg
       algebraMap_mem' := by
         intro s
-        change lift a (algebraMap ℚ (Axis → ℚ) s) ∈ U
-        have : lift a (algebraMap ℚ (Axis → ℚ) s) = s • (1 : Mat) := by
-          have hF := frame_orthogonal a
-          simp only [lift]
-          rw [show Matrix.diagonal (algebraMap ℚ (Axis → ℚ) s) = s • (1 : Mat) by
-            ext i j; by_cases h : i = j <;> simp [Matrix.diagonal_apply, h, Matrix.one_apply]]
-          rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hF.1]
-        rw [this]; exact U.smul_mem _ hone }
+        change lift a (fun _ => s) ∈ U
+        rw [lift_const]
+        exact U.smul_mem _ hone }
   choose r hr hrA using fun a => subalgebra_eq_blocks (A a)
   have memU : ∀ Y, Y ∈ U ↔ Yᵀ = Y ∧ ∀ a, frameDiagonal a Y ∈ A a := by
     intro Y

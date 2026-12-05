@@ -9,7 +9,8 @@ internal sealed class Klein64NineMatrixSquareDocument : IScribeDocumentDefinitio
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Nine explicit rational matrices on the quaternion payload form a three-by-three square. "
         + "The expansion of any rational matrix in the identity and the square is its symmetric part, "
-        + "and dephasing in the three vertex frames follows every gate sequence to a unique frame.",
+        + "and dephasing in the three vertex frames follows every gate sequence to one frame, the "
+        + "only one for each retention other than 1.",
         H("The nine-matrix square of the two-sheet payload"),
         Blocks(
             Paragraph(Text(
@@ -54,11 +55,14 @@ internal sealed class Klein64NineMatrixSquareDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text(
                     "Each native gate is a bilateral Hurwitz multiplication followed by q ↦ conj(q) i. "
                     + "For every finite gate sequence with product G and every vertex frame a there is "
-                    + "exactly one vertex frame a′ such that conjugating dephasing in frame a back "
-                    + "through G is dephasing in frame a′, with the same frame for every rational "
-                    + "retention and every rational matrix. Existence follows because each gate maps "
-                    + "the three frames to the three frames up to order and signs, by induction on the "
-                    + "sequence. Uniqueness follows at retention 0: dephasing in frame a′ keeps "
-                    + "P_{a′0}, while dephasing in any other frame sends it to 0."))),
+                    + "a vertex frame a′ such that conjugating dephasing in frame a back through G is "
+                    + "dephasing in frame a′, for every rational retention and every rational matrix. "
+                    + "For each single rational retention c ≠ 1, every vertex frame with this property "
+                    + "for c and every rational matrix is a′; at c = 1 dephasing is the identity and "
+                    + "every frame has it. Existence follows because each gate maps the three frames to "
+                    + "the three frames up to order and signs, by induction on the sequence. For "
+                    + "uniqueness, the expansion of the dephasing with c ≠ 1 gives equal projections of "
+                    + "P_{a′0} onto the two frames, hence equal dephasing at retention 0; dephasing in "
+                    + "frame a′ keeps P_{a′0}, while dephasing in any other frame sends it to 0."))),
                 DescribeRole.Theorem))));
 }

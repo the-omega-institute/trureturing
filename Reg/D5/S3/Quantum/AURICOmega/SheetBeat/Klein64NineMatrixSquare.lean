@@ -165,9 +165,12 @@ private def erased : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (gs : List (Fin 64)) (a : Fin 3),
-    ∃! a' : Fin 3, ∀ (c : ℚ) (Y : Mat),
+    ∃ a' : Fin 3, (∀ (c : ℚ) (Y : Mat),
       (gateProduct gs)ᵀ * frameDephase c a (gateProduct gs * Y * (gateProduct gs)ᵀ) *
-        R.readout () a gs = frameDephase c a' Y
+        R.readout () a gs = frameDephase c a' Y) ∧
+      ∀ c : ℚ, c ≠ 1 → ∀ a'' : Fin 3, (∀ Y : Mat,
+        (gateProduct gs)ᵀ * frameDephase c a (gateProduct gs * Y * (gateProduct gs)ᵀ) *
+          gateProduct gs = frameDephase c a'' Y) → a'' = a'
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
@@ -215,7 +218,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[1]
     readouts := #[{
-      path := #["body", "body", "arg", "body", "body", "body", "fn", "arg", "arg"],
+      path := #["body", "body", "arg", "body", "fn", "arg", "body", "body", "fn", "arg", "arg"],
       stateBinder := 0, functionOperand := false, stateOperand := some #["arg"],
       booleanPredicate := false }] }
   continuation := .unknown

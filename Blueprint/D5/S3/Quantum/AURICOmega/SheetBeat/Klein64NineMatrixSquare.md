@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Nine explicit rational matrices on the quaternion payload form a three-by-three square. The expansion of any rational matrix in the identity and the square is its symmetric part, and dephasing in the three vertex frames follows every gate sequence to a unique frame.
+Nine explicit rational matrices on the quaternion payload form a three-by-three square. The expansion of any rational matrix in the identity and the square is its symmetric part, and dephasing in the three vertex frames follows every gate sequence to one frame, the only one for each retention other than 1.
 
 The payload coordinates are ordered 1, i, j, k, and Z = diag(1, −1), X is the swap and W = XZ. The rows of the square are I⊗Z, Z⊗I, Z⊗Z; X⊗I, I⊗X, X⊗X; X⊗Z, Z⊗X, −W⊗W. The rows correspond to the axis frame and the two half-integer frames of the 24-cell. The nine matrices are symmetric involutions with trace zero, and each row is diagonal in its own frame; these properties of the explicit matrices are not stated as theorems here. All matrices, coefficients and retentions are rational. The setting is Quantum Geometry, Appendix J.5.
 
@@ -40,7 +40,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.gate
 
 *Commentary.*
 
-Each native gate is a bilateral Hurwitz multiplication followed by q ↦ conj(q) i. For every finite gate sequence with product G and every vertex frame a there is exactly one vertex frame a′ such that conjugating dephasing in frame a back through G is dephasing in frame a′, with the same frame for every rational retention and every rational matrix. Existence follows because each gate maps the three frames to the three frames up to order and signs, by induction on the sequence. Uniqueness follows at retention 0: dephasing in frame a′ keeps P_{a′0}, while dephasing in any other frame sends it to 0.
+Each native gate is a bilateral Hurwitz multiplication followed by q ↦ conj(q) i. For every finite gate sequence with product G and every vertex frame a there is a vertex frame a′ such that conjugating dephasing in frame a back through G is dephasing in frame a′, for every rational retention and every rational matrix. For each single rational retention c ≠ 1, every vertex frame with this property for c and every rational matrix is a′; at c = 1 dephasing is the identity and every frame has it. Existence follows because each gate maps the three frames to the three frames up to order and signs, by induction on the sequence. For uniqueness, the expansion of the dephasing with c ≠ 1 gives equal projections of P_{a′0} onto the two frames, hence equal dephasing at retention 0; dephasing in frame a′ keeps P_{a′0}, while dephasing in any other frame sends it to 0.
 
 ## References
 

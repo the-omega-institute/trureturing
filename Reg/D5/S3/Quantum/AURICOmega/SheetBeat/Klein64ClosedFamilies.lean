@@ -27,15 +27,15 @@ private def erased : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (U : Submodule ℚ Mat) (c : ℚ),
-    ((∃ r : Fin 3 → Axis → Axis → Prop, U = family r ∧ ∀ Y ∈ family r, Y * Y ∈ family r) →
-      (∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, Y * Y ∈ U) ∧
-        ∀ a, ∀ Y ∈ U, frameDephase c a Y ∈ U) ∧
-    (c ≠ 1 →
+  Law R :=
+    (∀ (r : Fin 3 → Axis → Axis → Prop) (c : ℚ),
+      (∀ Y ∈ family r, Yᵀ = Y) ∧ family r ≠ ⊥ ∧
+        ∀ a, ∀ Y ∈ family r, frameDephase c a Y ∈ family r) ∧
+    ∀ (U : Submodule ℚ Mat) (a b : Fin 3) (ca cb : ℚ), a ≠ b → ca ≠ 1 → cb ≠ 1 →
       (((∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, R.readout () () Y ∈ U) ∧
-          ∀ a, ∀ Y ∈ U, frameDephase c a Y ∈ U) ↔
+          (∀ Y ∈ U, frameDephase ca a Y ∈ U) ∧ ∀ Y ∈ U, frameDephase cb b Y ∈ U) ↔
         ∃! r : Fin 3 → Axis → Axis → Prop, (∀ a, Equivalence (r a)) ∧ U = family r ∧
-          ∀ Y ∈ family r, Y * Y ∈ family r))
+          ∀ Y ∈ family r, Y * Y ∈ family r)
 
 /-- The rational multiples of the identity. -/
 private abbrev scalars : Submodule ℚ Mat := ℚ ∙ (1 : Mat)
@@ -85,8 +85,10 @@ private theorem square_not_scalar : square 0 0 ∉ scalars := by
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have hr := ((closed_family_iff scalars 0).2 (by norm_num)).mp (scalars_closed 0)
-  have hl := (((h scalars 0).2 (by norm_num)).mpr hr).2.2.1
+  obtain ⟨hsym, hne, hsq, hst⟩ := scalars_closed 0
+  have hr := (closed_family_iff.2 scalars 0 1 0 0 (by decide) (by norm_num) (by norm_num)).mp
+    ⟨hsym, hne, hsq, hst 0, hst 1⟩
+  have hl := ((h.2 scalars 0 1 0 0 (by decide) (by norm_num) (by norm_num)).mpr hr).2.2.1
   exact square_not_scalar (hl 1 (Submodule.mem_span_singleton_self _))
 
 private theorem dependence : ObservationalDependence signature actual := by
@@ -126,8 +128,8 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "arg", "body", "fn", "arg", "arg", "arg", "fn", "arg", "body",
-        "body", "arg"], stateBinder := 3,
+      path := #["arg", "body", "body", "body", "body", "body", "body", "body", "body", "fn",
+        "arg", "arg", "arg", "fn", "arg", "body", "body", "arg"], stateBinder := 8,
       functionOperand := false, stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

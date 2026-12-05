@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Nine explicit rational matrices on the quaternion payload whose expansion of every matrix is its symmetric part, and dephasing in the three vertex frames carried along every gate sequence to one unique vertex frame. -/
+   digest: Nine explicit rational matrices on the quaternion payload whose expansion of every matrix is its symmetric part, and dephasing in the three vertex frames carried along every gate sequence to one vertex frame, the only one for each retention other than one. -/
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
@@ -343,20 +343,30 @@ private theorem frameDephase_zero_square : ∀ a b : Fin 3,
 private theorem square_ne_zero : ∀ b : Fin 3, square b 0 ≠ 0 := by
   decide +kernel
 
-/-- Comoving coordinates for every gate sequence: conjugating dephasing in any vertex frame
-back through the accumulated gates is dephasing in exactly one vertex frame, the same for every
-rational retention and every rational matrix. With frame `0`, dephasing after the gates is
-dephasing in the frame that the inverse product assigns to the coordinate frame. -/
+/-- Comoving coordinates for every gate sequence: there is a vertex frame `a'` such that
+conjugating dephasing in frame `a` back through the accumulated gates is dephasing in `a'`, for
+every rational retention and every rational matrix. For each single retention `c ≠ 1`, every
+vertex frame with this property for `c` and every rational matrix is `a'`. -/
 theorem gateProduct_conj_frameDephase (gs : List (Fin 64)) (a : Fin 3) :
-    ∃! a' : Fin 3, ∀ (c : ℚ) (Y : Mat),
+    ∃ a' : Fin 3, (∀ (c : ℚ) (Y : Mat),
       (gateProduct gs)ᵀ * frameDephase c a (gateProduct gs * Y * (gateProduct gs)ᵀ) *
-        gateProduct gs = frameDephase c a' Y := by
+        gateProduct gs = frameDephase c a' Y) ∧
+      ∀ c : ℚ, c ≠ 1 → ∀ a'' : Fin 3, (∀ Y : Mat,
+        (gateProduct gs)ᵀ * frameDephase c a (gateProduct gs * Y * (gateProduct gs)ᵀ) *
+          gateProduct gs = frameDephase c a'' Y) → a'' = a' := by
   obtain ⟨a', h⟩ := gateProduct_conj_exists gs a
-  refine ⟨a', h, fun a'' h'' => ?_⟩
+  refine ⟨a', h, fun c hc a'' h'' => ?_⟩
   by_contra hne
-  have e := (h 0 (square a' 0)).symm.trans (h'' 0 (square a' 0))
+  have hc' : (1 - c) ≠ 0 := sub_ne_zero.mpr (Ne.symm hc)
+  have hP : frameProj a' (square a' 0) = frameProj a'' (square a' 0) := by
+    have e := (h c (square a' 0)).symm.trans (h'' (square a' 0))
+    rw [frameDephase_eq, frameDephase_eq] at e
+    have e' := congrArg (fun M => (1 - c)⁻¹ • (M - c • square a' 0)) e
+    simpa only [add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hc', one_smul] using e'
+  have e0 : frameDephase 0 a' (square a' 0) = frameDephase 0 a'' (square a' 0) := by
+    rw [frameDephase_eq, frameDephase_eq, hP]
   rw [frameDephase_zero_square, frameDephase_zero_square, ite_eq_left rfl,
-    ite_eq_right hne] at e
-  exact square_ne_zero a' e
+    ite_eq_right hne] at e0
+  exact square_ne_zero a' e0
 
 end D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
