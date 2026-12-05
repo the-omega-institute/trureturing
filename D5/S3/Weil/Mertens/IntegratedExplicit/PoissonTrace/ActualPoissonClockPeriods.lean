@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonClockPeriods
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none -/
+   utility: none
+   digest: The full positive-width Poisson trace has only the zero period and strict visibility at nonzero lag. -/
 
 import D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonPrimePowers
 import Mathlib.Data.Nat.Factorization.PrimePow
