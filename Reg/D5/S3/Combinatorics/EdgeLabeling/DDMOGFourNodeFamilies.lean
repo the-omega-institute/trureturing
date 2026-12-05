@@ -37,12 +37,10 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨(), 5, 7, ?_⟩
   change fourNodeLengths 5 ≠ fourNodeLengths 7
   intro heq
-  have h5 : IsLeast (fourNodeLengths 5) 4 := by
-    simpa only [ite_eq_left (show (5 : ℕ) = 5 ∨ 5 % 4 = 2 by decide)] using
-      fourNode_minimum_lengths_ge_five (p := 5) (by decide)
-  have h7 : IsLeast (fourNodeLengths 7) 3 := by
-    simpa only [ite_eq_right (show ¬ ((7 : ℕ) = 5 ∨ 7 % 4 = 2) by decide)] using
-      fourNode_minimum_lengths_ge_five (p := 7) (by decide)
+  have h5 : IsLeast (fourNodeLengths 5) 4 :=
+    fourNode_minimum_lengths_ge_five (p := 5) (by decide)
+  have h7 : IsLeast (fourNodeLengths 7) 3 :=
+    fourNode_minimum_lengths_ge_five (p := 7) (by decide)
   have h3 : 3 ∈ fourNodeLengths 5 := heq.symm ▸ h7.1
   have := h5.2 h3
   omega
@@ -51,7 +49,8 @@ def family : Registration arena (type_of% @fourNode_minimum_lengths_ge_five) whe
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@fourNode_minimum_lengths_ge_five, empty, empty_fails⟩
-  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual empty empty_fails
+  sensitivity :=
+    _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual empty empty_fails
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}

@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeFamilies
    generality: I
    mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeFamilies
-   mirror-E: Reg/D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeFamilies
+   mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
    digest: Minimum common cycle lengths for at least five cycles attached at four base vertices. -/
