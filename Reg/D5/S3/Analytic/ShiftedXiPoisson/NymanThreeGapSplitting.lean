@@ -59,18 +59,20 @@ private theorem unitSimplexIntegral : (∫ x in triangle, simplexExp 0 0 0 x) = 
   open _root_.D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound in
   have htriangle : triangle = simplexCoords (2 + 1) := by
     ext x
-    simp only [triangle, simplexCoords, Set.mem_setOf_eq, Fin.forall_fin_two, Fin.sum_univ_two]
+    change (0 ≤ x 0 ∧ 0 ≤ x 1 ∧ x 0 + x 1 ≤ 1) ↔
+      (∀ i : Fin 2, 0 ≤ x i) ∧ ∑ i : Fin 2, x i ≤ 1
+    simp [Fin.forall_fin_two, Fin.sum_univ_two, and_assoc]
   have hvol : volume triangle = ((2 : ℝ≥0∞)⁻¹) := by
     rw [htriangle]
     simpa [Nat.factorial_succ] using simplex_volume 2
-  simp [simplexExp, setIntegral_const, measureReal_def, hvol, div_eq_inv_mul]
+  simp [simplexExp, measureReal_def, hvol, div_eq_inv_mul]
 
 private theorem zeroLimitRejected : ¬ limitArena.Law zeroReadout := by
   intro h
   have hlim := h 0 0 (a := 1) (b := 1) (v := 1) one_pos (by norm_num)
     1 unitDepthRates (by simp) 0 0 0 (fun _ => 0) (by simp)
   have hlim' : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 (1 / 2)) := by
-    simpa [zeroReadout, realize, reciprocalProduct, unitSimplexIntegral] using hlim
+    simp [zeroReadout, realize, reciprocalProduct, unitSimplexIntegral] at hlim
   have hz := tendsto_nhds_unique hlim' (tendsto_const_nhds (x := (0 : ℝ)))
   norm_num at hz
 
@@ -80,7 +82,18 @@ private theorem exists_nonzero_unit_mass :
     one_pos (by norm_num) 1 unitDepthRates (by simp) 0 0 0 (fun _ => 0) (by simp)
   have heq (k : ℕ) : splitTripleGapVector 1 0 0 0 (fun _ : Fin 0 => 0) k = (fun _ => 1) := by
     funext i
-    fin_cases i <;> simp [splitTripleGapVector, Fin.cons]
+    have hz : splitTripleGapVector 1 0 0 0 (fun _ : Fin 0 => 0) k 0 = 1 := by
+      simp [splitTripleGapVector]
+    have ho : splitTripleGapVector 1 0 0 0 (fun _ : Fin 0 => 0) k (Fin.succ 0) = 1 := by
+      simp only [splitTripleGapVector, zero_div, Real.exp_zero, mul_one, Real.sqrt_one,
+        Fin.cons_succ, Fin.cons_zero]
+    have ht : splitTripleGapVector 1 0 0 0 (fun _ : Fin 0 => 0) k (Fin.succ (Fin.succ 0)) = 1 := by
+      simp only [splitTripleGapVector, zero_div, Real.exp_zero, mul_one, Real.sqrt_one,
+        Fin.cons_succ, Fin.cons_zero]
+    fin_cases i
+    · exact hz
+    · exact ho
+    · exact ht
   have hlim' : Tendsto (fun k : ℕ => higherRemainderMass 0 k 2 1 (fun _ => 1) / (k : ℝ) ^ 3)
       atTop (𝓝 (1 / 2)) := by
     simpa [heq, reciprocalProduct, unitSimplexIntegral] using hlim
@@ -100,7 +113,7 @@ private theorem zero_gap_mass (k : ℕ) (hk : 0 < k) :
   apply setIntegral_congr_fun measurableSet_Ioi
   intro u hu
   dsimp only
-  rw [gapRemainder_eq_positiveRemainder (j + 1) 1 _ _ (mem_Ioi.mp hu)]
+  rw [gapRemainder_eq_positiveRemainder (j + 1) 2 _ _ (mem_Ioi.mp hu)]
   simp [List.ofFn_succ, positiveRemainder.eq_3, positiveRemainder.eq_2]
 
 def limitFamily :
