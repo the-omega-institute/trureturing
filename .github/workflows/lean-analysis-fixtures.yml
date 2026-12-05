@@ -274,6 +274,7 @@ jobs:
           sparse-checkout: |
             /Meta/benchmark-lake-seed/mise.toml
             /.github/fixtures/benchmark-lake-seed/historical.sh
+            /Meta/benchmark-producer-inputs/mise.toml
             /.github/fixtures/benchmark-lake-seed/replay.py
           persist-credentials: false
       - uses: actions/checkout@v5
@@ -353,6 +354,10 @@ jobs:
           sh "$download" -y --default-toolchain none --no-modify-path
           export PATH="$HOME/.elan/bin:$PATH"
           elan toolchain install "$(cat historical/lean-toolchain)"
+          selector_dir=Meta/benchmark-producer-inputs
+          mise -C "$selector_dir" install http:trureturing-benchmark-producer-inputs
+          BENCHMARK_PROJECTOR="$(mise -C "$selector_dir" which trureturing-benchmark-producer-inputs --tool http:trureturing-benchmark-producer-inputs)"
+          export BENCHMARK_PROJECTOR
           binary=$(mise -C Meta/benchmark-lake-seed which trureturing-compiler-publication)
           python3 -B .github/fixtures/benchmark-lake-seed/replay.py "$binary" reader-inputs-0 2357651bf339ec2e691a62f4a8dc8445a09276d4 historical
           python3 -B .github/fixtures/benchmark-lake-seed/replay.py "$binary" reader-inputs-1 3965a19507e1736dfd1a6239cd9b0d0b4c12df32 ordinary
