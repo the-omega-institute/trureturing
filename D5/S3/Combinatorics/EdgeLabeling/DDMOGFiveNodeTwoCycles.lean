@@ -427,7 +427,8 @@ private theorem ordered_quad {U V : Finset ℤ} (hu : U.card = 2) (hv : V.card =
     simpa [sum_insert, hpq.ne, hrs.ne] using sums
   have ordered (a b c d : ℤ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
       [a, b, c, d].Pairwise (· < ·) := by
-    simp [List.pairwise_cons, hab, hbc, hcd, hab.trans hbc, hbc.trans hcd, hab.trans (hbc.trans hcd)]
+    simp [List.pairwise_cons, hab, hbc, hcd,
+      hab.trans hbc, hbc.trans hcd, hab.trans (hbc.trans hcd)]
   rcases lt_or_gt_of_ne hne with h | h
   · exact ⟨p, r, s, q, ordered p r s q h hrs (by omega), hsum, Or.inl ⟨rfl, rfl⟩⟩
   · exact ⟨r, p, q, s, ordered r p q s h hpq (by omega), hsum.symm, Or.inr ⟨rfl, rfl⟩⟩
@@ -518,7 +519,14 @@ private theorem balanced_side_partition {α : Type*} [Fintype α] (e : α ≃ Fi
   obtain ⟨a, b, c, d, quad_order, quad_sum, quad_signs⟩ := ordered_quad
     (by simpa [U] using hpos) (by simpa [V] using hneg) uv (mapped_sum_eq _ _ (bal q hq))
   have quad_union : U ∪ V = {a, b, c, d} := by
-    rcases quad_signs with ⟨hu, hv⟩ | ⟨hv, hu⟩ <;> rw [hu, hv] <;> ext x <;> simp <;> tauto
+    rcases quad_signs with ⟨hu, hv⟩ | ⟨hv, hu⟩
+    · rw [hu, hv]
+      ext x
+      simp
+      tauto
+    · rw [hu, hv]
+      ext x
+      simp
   have quad_map : (group w q).map L = ({a, b, c, d} : Finset ℤ) := by
     rw [← sign_union w q, map_union]
     exact quad_union
@@ -640,5 +648,140 @@ private theorem balanced_side_partition {α : Type*} [Fintype α] (e : α ≃ Fi
     rcases quad_signs with ⟨hu, hv⟩ | ⟨hv, hu⟩
     · exact Or.inl ⟨by simpa using hu.symm, by simpa using hv.symm⟩
     · exact Or.inr ⟨by simpa using hv.symm, by simpa using hu.symm⟩
+
+private def partitionWeight : SidePartition → List ℤ → ℤ → ℤ
+  | (left, right) :: rest, k :: ks, x =>
+    if left.contains x then k else if right.contains x then -k else partitionWeight rest ks x
+  | _, _, _ => 0
+
+private def partitionLabels (p : SidePartition) : List ℤ :=
+  p.flatMap fun (left, right) => left ++ right
+
+private def sideSizes (p : SidePartition) : List (ℕ × ℕ) :=
+  p.map fun (left, right) => (left.length, right.length)
+
+private theorem partition_shapes :
+    ∀ p ∈ sidePartitions.toFinset,
+      (partitionLabels p).Perm octagonLabels ∧
+        sideSizes p = [(1, 2), (1, 2), (1, 2), (1, 2), (2, 2)] := by decide +kernel
+
+private def SignedSides (f : ℤ → ℤ) (side : List ℤ × List ℤ) (k : ℤ) : Prop :=
+  (∀ x ∈ side.1, f x = k) ∧ (∀ x ∈ side.2, f x = -k)
+
+private theorem choose_signedSides {f : ℤ → ℤ} {p : SidePartition}
+    (h : ∀ side ∈ p, ∃ k, SignedSides f side k) :
+    ∃ ks, List.Forall₂ (SignedSides f) p ks := by
+  induction p with
+  | nil => exact ⟨[], .nil⟩
+  | cons side rest ih =>
+    obtain ⟨k, hk⟩ := h side (by simp)
+    obtain ⟨ks, hks⟩ := ih (fun t ht => h t (List.mem_cons_of_mem side ht))
+    exact ⟨k :: ks, .cons hk hks⟩
+
+private theorem partitionWeight_eq {f : ℤ → ℤ} {p : SidePartition} {ks : List ℤ}
+    (h : List.Forall₂ (SignedSides f) p ks) {x : ℤ} (hx : x ∈ partitionLabels p) :
+    partitionWeight p ks x = f x ∧ (f x).natAbs ∈ ks.map Int.natAbs := by
+  induction h with
+  | nil => simp [partitionLabels] at hx
+  | @cons side k rest ks h _ ih =>
+    obtain ⟨left, right⟩ := side
+    by_cases hl : x ∈ left
+    · simp [partitionWeight, hl, h.1 x hl]
+    by_cases hr : x ∈ right
+    · simp [partitionWeight, hl, hr, h.2 x hr]
+    have ht : x ∈ partitionLabels rest := by simpa [partitionLabels, hl, hr] using hx
+    obtain ⟨heq, hm⟩ := ih ht
+    simp [partitionWeight, hl, hr, heq, hm]
+
+private theorem sum_partitionLabels {f : ℤ → ℤ} {p : SidePartition} {ks : List ℤ}
+    (h : List.Forall₂ (SignedSides f) p ks) :
+    ((partitionLabels p).map f).sum =
+      (List.zipWith (fun (sizes : ℕ × ℕ) k => ((sizes.1 : ℤ) - sizes.2) * k)
+        (sideSizes p) ks).sum := by
+  have sum_const (l : List ℤ) (k : ℤ) (h : ∀ x ∈ l, f x = k) :
+      (l.map f).sum = (l.length : ℤ) * k := by
+    rw [List.map_congr_left h]
+    change (l.map (Function.const ℤ k)).sum = _
+    rw [List.map_const, List.sum_replicate, nsmul_eq_mul]
+  induction h with
+  | nil => rfl
+  | @cons side k rest ks h _ ih =>
+    obtain ⟨left, right⟩ := side
+    simp only [partitionLabels, List.flatMap_cons, List.map_append, List.sum_append]
+    change (left.map f).sum + (right.map f).sum + ((partitionLabels rest).map f).sum = _
+    rw [sum_const left k h.1, sum_const right (-k) h.2, ih]
+    simp [sideSizes, mul_neg, sub_eq_add_neg, add_mul]
+
+private theorem partitionWeight_of_row (e : Fin 2 × Fin 8 ≃ Fin 16)
+    (bal : Balanced 5 e (rowWeight e)) (five : (magnitudes (rowWeight e)).card = 5)
+    (fits : ∀ v, 0 < (rowWeight e v).natAbs ∧ (rowWeight e v).natAbs ≤ 5) :
+    ∃ p ∈ sidePartitions, ∃ ks : List ℤ,
+      (ks.map Int.natAbs).Perm [1, 2, 3, 4, 5] ∧ (ks.take 4).sum = 0 ∧
+        ∀ v, partitionWeight p ks (octagonLabel e v) = rowWeight e v := by
+  classical
+  let L := octagonLabel e
+  let f (x : ℤ) := rowWeight e (Function.invFun L x)
+  have f_label (v : Fin 2 × Fin 8) : f (L v) = rowWeight e v := by
+    simp only [f, Function.leftInverse_invFun L.injective v]
+  obtain ⟨p, hp, sides⟩ := balanced_side_partition e (rowWeight e) bal five fits
+  have matching (s : List ℤ) (z : ℤ)
+      (hs : s.toFinset = (univ.filter fun v => rowWeight e v = z).map L) :
+      ∀ x ∈ s, f x = z := by
+    intro x hx
+    have hm := List.mem_toFinset.mpr hx
+    rw [hs] at hm
+    obtain ⟨v, hv, rfl⟩ := mem_map.mp hm
+    exact (f_label v).trans (mem_filter.mp hv).2
+  obtain ⟨ks, rel⟩ := choose_signedSides (f := f) (p := p) (by
+    intro side hside
+    obtain ⟨k, _, h⟩ := sides side hside
+    rcases h with ⟨hl, hr⟩ | ⟨hl, hr⟩
+    · exact ⟨k, matching _ _ hl, matching _ _ hr⟩
+    · exact ⟨-(k : ℤ), matching _ _ hl, by simpa using matching _ _ hr⟩)
+  obtain ⟨support, sizes⟩ := partition_shapes p (List.mem_toFinset.mpr hp)
+  have ks_len : ks.length = 5 := by
+    have hs := congrArg List.length sizes
+    simpa [sideSizes, ← rel.length_eq] using hs
+  have label_mem (v : Fin 2 × Fin 8) : L v ∈ partitionLabels p := support.mem_iff.mpr (by
+    apply List.mem_toFinset.mp
+    rw [← all_octagonLabels e]
+    exact mem_map.mpr ⟨v, mem_univ _, rfl⟩)
+  have abs_subset : magnitudes (rowWeight e) ⊆ (ks.map Int.natAbs).toFinset := by
+    intro k hk
+    obtain ⟨v, _, rfl⟩ := mem_image.mp hk
+    exact List.mem_toFinset.mpr (f_label v ▸ (partitionWeight_eq rel (label_mem v)).2)
+  have abs_set : magnitudes (rowWeight e) = (ks.map Int.natAbs).toFinset := by
+    apply eq_of_subset_of_card_le abs_subset
+    simpa [ks_len, five] using List.toFinset_card_le (l := ks.map Int.natAbs)
+  have mag_eq : magnitudes (rowWeight e) = ([1, 2, 3, 4, 5] : List ℕ).toFinset := by
+    apply eq_of_subset_of_card_le
+    · intro k hk
+      obtain ⟨v, _, rfl⟩ := mem_image.mp hk
+      have := fits v
+      simp
+      omega
+    · rw [five]
+      decide
+  have abs_nodup : (ks.map Int.natAbs).Nodup := by
+    change (↑(ks.map Int.natAbs) : Multiset ℕ).Nodup
+    apply Multiset.toFinset_card_eq_card_iff_nodup.mp
+    simpa [← abs_set, ks_len] using five
+  have sum_eq : ((partitionLabels p).map f).sum = 0 := by
+    rw [(support.map f).sum_eq]
+    have sum_list : (octagonLabels.map f).sum = ∑ x ∈ octagonLabels.toFinset, f x := by
+      rw [← List.toFinset_eq octagonLabels_ordered.nodup, sum_eq_multiset_sum]
+      change (octagonLabels.map f).sum = ((↑octagonLabels : Multiset ℤ).map f).sum
+      rw [Multiset.map_coe, Multiset.sum_coe]
+    rw [sum_list, ← all_octagonLabels e, sum_map]
+    simp only [f_label, L]
+    exact rowWeight_sum e
+  refine ⟨p, hp, ks, List.perm_of_nodup_nodup_toFinset_eq abs_nodup (by decide)
+    (abs_set.symm.trans mag_eq), ?_, fun v => (partitionWeight_eq rel (label_mem v)).1.trans
+      (f_label v)⟩
+  rw [sum_partitionLabels rel, sizes] at sum_eq
+  simp only [List.length_eq_succ_iff, List.length_eq_zero_iff] at ks_len
+  obtain ⟨a, _, rfl, b, _, rfl, c, _, rfl, d, _, rfl, k, _, rfl, rfl⟩ := ks_len
+  simp at sum_eq ⊢
+  omega
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeTwoCycles
