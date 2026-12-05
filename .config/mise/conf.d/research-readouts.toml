@@ -1,16 +1,16 @@
-# Source 45059341efaa0707d49124ce6c075cb1529557bc
+# Source f2dc143704a5bdfd03c7e4156f94a6050261873b
 [tools."http:trureturing-research-readouts"]
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2.pr.5"
 bin = "trureturing-research-readouts"
 
 [tools."http:trureturing-research-readouts".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.1/trureturing-research-readouts-linux-aarch64.tar.gz"
-checksum = "sha256:41e0b9581d59fd7b22b32db2102d24c264b5b83ddd1262e59e1dc1590570bca6"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.2.pr.5/trureturing-research-readouts-linux-aarch64.tar.gz"
+checksum = "sha256:84063d2fbeb38b020a1760a629d4f5cc4d4d6a3586440d45a8049adc110234c1"
 
 [tools."http:trureturing-research-readouts".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.1/trureturing-research-readouts-linux-x86_64.tar.gz"
-checksum = "sha256:049d8d2bbc9b6d4ec41123bda1be762f729fe1279e20df0ebdb1ea1002000623"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.2.pr.5/trureturing-research-readouts-linux-x86_64.tar.gz"
+checksum = "sha256:54ffd749b4bb9edd0ef8e32c004d15ae71251de555be4dafc210ddead4772011"
 
 [tools."http:trureturing-research-readouts".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.1/trureturing-research-readouts-macos-aarch64.tar.gz"
-checksum = "sha256:9da20495179f128b4c95dab32ee0391620f9efefb3aa407a5d14e0cddc87a829"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/research-readouts-v0.1.0-alpha.2.pr.5/trureturing-research-readouts-macos-aarch64.tar.gz"
+checksum = "sha256:ac30bbfdeefcadc8d529315a9fc60c5e0a265d3829fc2beaae6bdfd71e9b3bc6"
