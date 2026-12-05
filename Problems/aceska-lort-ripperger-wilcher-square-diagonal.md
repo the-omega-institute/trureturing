@@ -84,3 +84,8 @@ and every joined vertex has weight zero.
 
 For each $s\ge1$, the minimum cycle count at length four is $s$.
 For $p=s$, the minimum common length is four.
+
+## ASSUMED-UNVERIFIED
+
+Priority beyond the sources and search scope cited in issue #40418 is
+unverified.
