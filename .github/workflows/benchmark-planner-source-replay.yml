@@ -1,0 +1,66 @@
+name: Benchmark planner source replay
+on:
+  push:
+    branches: [integration-ci-benchmark-planner-aggregate-free-tests]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {scope: 218, historical: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a}
+          - {scope: 219, historical: 9ecf1146bd2c24d35006b7901810539f5bb0e84e}
+          - {scope: 373, historical: 10e12f3e6aaba35d74ffe07bdd32586b50397dd2}
+    env:
+      CASE: ${{ matrix.scope }}
+      HISTORY: ${{ matrix.historical }}
+      ISSUER: ea8a57e3efa3676321da8fb87493c3ce7c51356e
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          sparse-checkout: .github/fixtures/benchmark-plan
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          path: candidate
+          ref: ea8a57e3efa3676321da8fb87493c3ce7c51356e
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/local-ci-paths/mise.toml
+            /Meta/benchmark-producer-inputs/mise.toml
+            /Meta/tools-release.json
+            /Meta/FILEMAP.toml
+            /lean-report-inputs.json
+            /.config/mise/conf.d/compiled-judge-runtime.toml
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.historical }}
+          path: previous
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: candidate/Meta/benchmark-producer-inputs
+          install_args: http:trureturing-benchmark-producer-inputs
+          cache: false
+          env: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: previous/global.json
+      - name: Compare the historical archive planner and the aggregate-free planner
+        run: python3 -B controller/.github/fixtures/benchmark-plan/replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: plan-${{ matrix.scope }}
+          path: results.json
+          if-no-files-found: error
