@@ -1,12 +1,12 @@
-name: Scoped native benchmark qualification
+name: Real current admission SDK inputs for the pinned comparison
 on:
   push:
-    branches: [feature/qualify-scoped-native-pinned-requests-paired-lock-9e5f91bc]
+    branches: [integration-ci-sdk-qualified-pinned-released-144-config-140-tests]
 permissions:
   contents: read
   actions: read
 jobs:
-  requests:
+  sdk:
     uses: ./.github/workflows/ci-scoped-report-benchmark.yml
     with:
       smoke: true
