@@ -1,69 +1,78 @@
-"""Compare the source job's public prerequisite and its emitted continuation."""
+"""Execute the real source step from each checkout and retain its GitHub outputs."""
 import hashlib
 import json
 import os
 from pathlib import Path
 import subprocess
 
-out=Path(os.environ["RUNNER_TEMP"])/"test-scope-replay"
+cfg = json.loads(os.environ["SOURCE_REVISIONS"])
+out = Path(os.environ["RUNNER_TEMP"]) / "test-scope-replay"
 out.mkdir(exist_ok=True)
-refs=json.loads(os.environ["RETIREMENT_REFS"])
-host=Path.cwd()
+env = os.environ | {"MISE_ACTIVATE_AGGRESSIVE":"1"}
 def git(*args):
     return subprocess.check_output(["git",*args])
-def switch(label):
-    subprocess.run(["git","switch","--quiet","--detach",refs[label]],check=True)
-    assert git("rev-parse","HEAD").decode().strip()==refs[label]
-def command(profile):
-    return ["mise","-C",profile,"exec","http:chrono-ci","http:trureturing-ci-check","--","/usr/bin/env","-C",host,"trureturing-ci-check","current","prerequisite"]
-def exe():
-    v=subprocess.check_output(["mise","-q","-C","Meta/current-admission","exec","http:trureturing-admission","--","sh","-ec","command -v trureturing-admission"],text=True).strip()
-    assert Path(v).is_file()
-    return v
-e=os.environ|{"MISE_ACTIVATE_AGGRESSIVE":"1","CI_BASE":refs["original"]}
-rows={}
-def measure(label,profile,changes,*,installed=True,warm=False,base=None):
-    paths=out/(label+".paths");paths.write_bytes(changes)
-    results=out/(label+".github-output")
-    env=e|{"GITHUB_OUTPUT":str(results),"CI_CHANGED_PATHS_FILE":str(paths),"CI_BASE":base or refs["original"],"JUDGE_HIT":"true" if warm else "false"}
-    if installed:env["TRURETURING_SOURCE_ADMISSION"]=exe()
-    else:env.pop("TRURETURING_SOURCE_ADMISSION",None)
-    allowance=out/(label+".allowance")
-    subprocess.run(["mise","-C","Meta/ci-unit-definition","exec","http:chrono-ci","--","chrono-ci","budget-seconds","restore",allowance,"7200","7200.0"],check=True,env=env)
-    env["STRATALINT_CI_COMPUTE_BUDGET"]=str(allowance)
-    argv=command(profile)
-    p=subprocess.run(argv,capture_output=True,env=env)
-    (out/(label+".out")).write_bytes(p.stdout)
-    (out/(label+".err")).write_bytes(p.stderr)
-    summary=results.read_text() if results.exists() else ""
-    checks=[json.loads(line[9:]) for line in p.stdout.splitlines() if line.startswith(b"CI_CHECK ")]
-    reports=[json.loads(line) for line in p.stdout.splitlines() if line.startswith(b'{"executed":')]
-    rows[label]=dict(exit=p.returncode,outputs=summary,checks=checks,commands=[line.decode() for line in p.stdout.splitlines() if line.startswith(b"CI_COMMAND ")],
-        head=git("rev-parse","HEAD").decode().strip(),base=env["CI_BASE"],paths=changes.decode().split("\0")[:-1],
-        diagnostic_counts=[len(r.get("diagnostics",[])) for r in reports],argv=list(map(str,argv)),profile=profile)
+def switch(sha):
+    git("switch","--quiet","--detach",sha)
+def command():
+    code = 'require "yaml"; w=YAML.load_file(ARGV[0]); print w.fetch("jobs").fetch("source").fetch("steps").find { |s| s["id"] == "prefix" }.fetch("run")'
+    return subprocess.check_output(["ruby","-e",code,".github/workflows/ci-current.yml"])
+def run(label, base, changed=None, warm=False):
+    body = command()
+    this = out/label
+    this.mkdir()
+    pathfile = this/"paths.nul"
+    pathfile.write_bytes(git("diff","--name-only","-z",base,"HEAD") if changed is None else changed)
+    budget = this/"allowance"
+    subprocess.run(["mise","-C","Meta/ci-unit-definition","exec","http:chrono-ci","--","chrono-ci","budget-seconds","restore",budget,"7200","7200.0"],check=True,env=env,capture_output=True)
+    output = this/"github-output"
+    ctx = env | {"CI_CHANGED_PATHS_FILE":str(pathfile),"CI_BASE":base,"JUDGE_HIT":"true" if warm else "false",
+                 "STRATALINT_CI_COMPUTE_BUDGET":str(budget),"GITHUB_OUTPUT":str(output)}
+    p = subprocess.run(["bash","-e","-o","pipefail","-c",body],env=ctx,capture_output=True)
+    (this/"stdout").write_bytes(p.stdout)
+    (this/"stderr").write_bytes(p.stderr)
+    (this/"command.sh").write_bytes(body)
+    reports = [json.loads(x) for x in p.stdout.splitlines() if x.startswith(b'{"executed":')]
+    rows[label] = {"exit":p.returncode,"outputs":dict(x.split("=",1) for x in output.read_text().splitlines()),
+        "sha":git("rev-parse","HEAD").decode().strip(), "base":base,"paths":pathfile.read_bytes().decode().split("\0")[:-1],
+        "report_sha256":[hashlib.sha256(json.dumps(item,sort_keys=True,separators=(",",":")).encode()).hexdigest() for item in reports],
+        "executed":[i["executed"] for i in reports],"counts":[len(i["diagnostics"]) for i in reports]}
+    print(label, rows[label],flush=True)
     (out/"results.json").write_text(json.dumps(rows,indent=2)+"\n")
-switch("lock-only")
-paths=git("diff","--name-only","-z",refs["original"],"HEAD")
-assert paths==b"Meta/tools-release.json\0"
-old="Meta/ci-unit-definition"
-candidate="Meta/local-gate"
+def edit(rev, count):
+    switch(rev)
+    with open(".editorconfig","ab") as f:
+        f.write(b"\n" + b"# protected source comparison\n"*count)
+    git("add",".editorconfig")
+    git("-c","user.name=CI fixture","-c","user.email=fixture@localhost","commit","--quiet","-m","Exercise a selected registered source material")
+rows = {}
+for name in ("original","retired"):
+    switch(cfg[name])
+    run(name+"-pin-removal",cfg["base" if name=="original" else "head"])
 assert not Path("tools").exists() and not list(Path("build/tools-releases").glob("*.tar.gz"))
-measure("released-job",old,paths,installed=False)
-measure("independent",candidate,paths)
-measure("checker-rollback",old,paths)
-measure("unbound-driver",candidate,paths,installed=False)
-measure("independent-with-warm-hint",candidate,paths,warm=True)
-measure("not-selected",candidate,b"")
-measure("unreadable-base",candidate,paths,base="e"*40)
-switch("both")
-measure("paired-retirement",candidate,git("diff","--name-only","-z",refs["original"],"HEAD"))
-assert not Path("tools/.release-sha256").exists() and not list(Path("build/tools-releases").glob("*.tar.gz"))
-switch("original")
-subprocess.run(["python3",".github/scripts/install-tools.py"],check=True)
-pin=json.loads(Path("Meta/tools-release.json").read_bytes())
-assert Path("tools/.release-sha256").read_text().strip()==pin["sha256"]
-with (Path("build/tools-releases")/(pin["sha256"]+".tar.gz")).open("rb") as f:
-    assert hashlib.file_digest(f,"sha256").hexdigest()==pin["sha256"]
-measure("original-historical",old,paths,installed=False)
-measure("independent-historical",candidate,paths)
-(out/"receipt.json").write_text(json.dumps(dict(refs=refs,pin=pin,rows=rows),indent=2)+"\n")
+switch(cfg["retired"])
+run("warm",cfg["head"],warm=True)
+run("unselected",cfg["head"],b"")
+run("unreadable","e"*40,b"Meta/tools-release.json\0")
+edit(cfg["retired"],1002)
+run("retired-limit",cfg["retired"])
+assert not list(Path("build/tools-releases").glob("*.tar.gz"))
+for key in ("base","head"):
+    switch(cfg[key])
+    subprocess.run(["python3",".github/scripts/install-tools.py"],check=True)
+    digest=json.loads(Path("Meta/tools-release.json").read_bytes())["sha256"]
+    assert Path("tools/.release-sha256").read_text().strip()==digest
+    with (Path("build/tools-releases")/(digest+".tar.gz")).open("rb") as f:
+        assert hashlib.file_digest(f,"sha256").hexdigest()==digest
+    for case,count in (("accepted",1),("limit",1002)):
+        edit(cfg[key],count)
+        run(key+"-"+case,cfg[key])
+expected={"original-pin-removal":(1,"judge-failed","true"),"retired-pin-removal":(0,"accepted","true"),
+          "warm":(0,"accepted","true"),"unselected":(0,"not-applicable","true"),"unreadable":(2,"infrastructure","true"),
+          "retired-limit":(1,"rejected","false"),"base-accepted":(0,"accepted","true"),"head-accepted":(0,"accepted","true"),
+          "base-limit":(1,"rejected","false"),"head-limit":(1,"rejected","false")}
+assert set(rows)==set(expected)
+for name,(code,status,continuation) in expected.items():
+    row=rows[name]
+    assert row["exit"]==code and row["outputs"]=={"source_status":status,"continuation":continuation},(name,row)
+for first,second in [("base-accepted","head-accepted"),("base-limit","head-limit"),("retired-pin-removal","warm")]:
+    assert rows[first]["report_sha256"] and rows[first]["report_sha256"]==rows[second]["report_sha256"]
