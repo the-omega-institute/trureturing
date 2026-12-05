@@ -36,13 +36,16 @@ internal sealed class BakerQuarticThresholdDocument : IScribeDocumentDefinition
                 + "eigenvalue with a nonzero eigenvector on (1, 12]. The positive half follows from the quartic factorization, "
                 + "Schur products and a reproducing kernel Hilbert space realization. Above one a two-point imaginary "
                 + "obstruction transfers via Cauchy's formula to a strict real Gram witness. Interval indicators give a "
-                + "negative quadratic form and compact self-adjoint spectral theory gives the eigenvalue."))));
+                + "negative quadratic form and compact self-adjoint spectral theory gives the eigenvalue.",
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("baker-2014-quartic-operator-threshold"), ResolutionKind.Proved)))));
 
     private static DocumentBlock.Describe D(string declaration, string title, Formula formula,
-        AssessedProvenance provenance, DescribeRole role, string prose) =>
+        AssessedProvenance provenance, DescribeRole role, string prose,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("baker-quartic-threshold-" + declaration.Replace('_', '-').ToLowerInvariant()),
             DeclarationHandle.Create(Owner + "." + declaration), H(title),
-            StatementSource.FromAuthor(Disp(formula)), provenance, Blocks(Paragraph(Text(prose))), role);
+            StatementSource.FromAuthor(Disp(formula)), provenance, Blocks(Paragraph(Text(prose))), role, openProblemResolutionClaim: resolution);
 
     private static Formula V(string name) => F.Id(name);
     private static Formula Num(byte value) => F.D(value);

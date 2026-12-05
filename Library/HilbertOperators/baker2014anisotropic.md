@@ -29,5 +29,5 @@ Proposition 2 supplies the earlier bound \(a>12\).
 [arXiv v2 record](https://arxiv.org/abs/1311.7094v2) ·
 [Exact author version](https://arxiv.org/pdf/1311.7094v2)
 
-The arXiv record lists the related journal article in *Positivity* 20 (2016), 81–98.
+Springer’s metadata lists the related article in *Positivity* 20 (2016), 81–98.
 [Publisher](https://doi.org/10.1007/s11117-015-0342-8)

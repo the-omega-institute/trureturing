@@ -48,6 +48,10 @@ $$claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/HilbertOperators/BakerQuarticThreshold.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/baker-2014-quartic-operator-threshold` (proved) by `D5/S3/HilbertOperators/BakerQuarticThreshold.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"baker-2014-quartic-operator-threshold","declaration_gid":"D5/S3/HilbertOperators/BakerQuarticThreshold.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Charles E. Baker (2014). *On the Positive-Definiteness of an Anisotropic Operator*. DOI: [10.1007/s11117-015-0342-8](https://doi.org/10.1007/s11117-015-0342-8). URL: <https://arxiv.org/abs/1311.7094v2>.
