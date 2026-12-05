@@ -488,11 +488,31 @@ jobs:
         run: /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" start
       - name: Measure requests and run the scoped consumers
         env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
           SMOKE: ${{ inputs.smoke }}
           BENCH_REMOTE_ID: ${{ steps.full.outputs.artifact-id }}
           BENCH_PARTIAL_ID: ${{ steps.partial.outputs.artifact-id }}
         run: |
+          if [[ -z "$REQUESTED_SHA" && -f Meta/tools-release.json ]]; then
+            prepared="$RUNNER_TEMP/bench/prepared-lake-config"
+            test -d "$prepared" && test ! -L "$prepared"
+            workspace_cache=tools/lean-inspector-reg/.lake
+            mkdir -p "$workspace_cache"
+            saved=$(mktemp -d "$workspace_cache/benchmark-round.XXXXXX")
+            if [[ -e "$workspace_cache/config" || -L "$workspace_cache/config" ]]; then
+              mv -- "$workspace_cache/config" "$saved/config"
+            fi
+            restore_round_config() {
+              rm -rf -- "$workspace_cache/config"
+              if [[ -e "$saved/config" || -L "$saved/config" ]]; then
+                mv -- "$saved/config" "$workspace_cache/config"
+              fi
+              rmdir -- "$saved"
+            }
+            trap restore_round_config EXIT
+            cp -R -p "$prepared" "$workspace_cache/config"
+          fi
           args=(round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
           if [[ "$REQUEST_CGROUP" == true ]]; then
             /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure tools/benchmarks/scoped_report.py "${args[@]}"
