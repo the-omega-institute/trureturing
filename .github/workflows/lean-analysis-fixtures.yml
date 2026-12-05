@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - truth-protected-report-comparison
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'truth-protected-report-comparison' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -236,4 +237,323 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  truth-protected-report-comparison-ordinary:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'truth-protected-report-comparison' && github.ref == 'refs/heads/integration-ci-truth-protected-report-comparison-afde625e12-tests'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      attestations: read
+    env:
+      TRUTH_REPLAY_PAIR: '{"source":{"tagName":"truth-release-d77d0f4988edfd5b9d40887ceae356817d5530c25299d94b666204e5d448e0b6","tagCommit":{"oid":"e015441d7304fe591360813953ce241eccc0a1c5"},"publishedAt":"2026-12-05T08:30:41Z","isPrerelease":false,"isDraft":false},"previous":{"tagName":"truth-release-bb9c882ad7a2e4a5130d4852a80d8e80fe36e85ddd1f59b436f963a545815397","tagCommit":{"oid":"526db1ef8ef8ab72147eec90312825e0690ab9c2"},"publishedAt":"2026-12-05T05:56:12Z","isPrerelease":false,"isDraft":false},"assets":{"DAG.md":{"bytes":6492725,"digest":"sha256:345f74b7a88ebad98d8222b01feb9a5f656fa012478ea327a981f5658df9c480"},"truth-release-d77d0f4988edfd5b9d40887ceae356817d5530c25299d94b666204e5d448e0b6.tar.gz":{"bytes":217567719,"digest":"sha256:5920030e8cc8e1f8fe0f9f08b54ca64e3c2b30311fb9f8a9578000b0d84934b6"},"truth-release-publication.v1.json":{"bytes":408,"digest":"sha256:188e50fbd4ef162c7ea5c3260dccc6fc4a128ab5205ba0a21121fed7b631574b"}}}'
+      TRUTH_REPLAY_ROLE: ordinary
+      TRUTH_REPLAY_CHECKOUT: e015441d7304fe591360813953ce241eccc0a1c5
+      TRUTH_TOOLS_COMMIT: 47696044f2cbd2e6623f7b1414190b1d9e06ae85
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: e015441d7304fe591360813953ce241eccc0a1c5
+          persist-credentials: false
+      - name: Check out the workflow's report reader
+        uses: actions/checkout@v5
+        with:
+          ref: aef70aee3cae61b5be270f07b5c4fcf7405f671e
+          path: truth-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/scripts/read-module-reports.py
+          persist-credentials: false
+      - name: Load the frozen preceding release for historical reconstruction
+        id: reports
+        run: |
+          python3 -c 'import json,os,pathlib; pathlib.Path(os.environ["RUNNER_TEMP"],"truth-selection.json").write_text(json.dumps(json.loads(os.environ["TRUTH_REPLAY_PAIR"])["previous"]))'
+      - name: Check out the pinned Truth publisher
+        if: steps.reports.outputs.existing == ''
+        uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: ${{ env.TRUTH_TOOLS_COMMIT }}
+          path: truth-tools
+          persist-credentials: false
+      - name: Set up mise for the source workspace pins
+        if: steps.reports.outputs.existing == '' && (hashFiles('.config/mise/conf.d/reg-workspace.toml') != '' || hashFiles('.config/mise/conf.d/scribe.toml') != '')
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Install the tools pinned by the source
+        if: steps.reports.outputs.existing == ''
+        run: make install-tools
+      - name: Build the Scribe Truth exporter
+        id: exporter
+        if: steps.reports.outputs.existing == ''
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@80dd933242788a0f5019bf84abba4aae0462648b
+      - name: Read compatible predecessor rows and current module ZIPs
+        if: steps.reports.outputs.existing == ''
+        env:
+          REPORT_RELEASE: lean-modules-e015441d7304fe591360813953ce241eccc0a1c5-report
+        run: |
+          python3 -B truth-workflow/.github/scripts/read-module-reports.py \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download" "$REPORT_RELEASE" \
+            "$GITHUB_WORKSPACE/.lake/build/lean-inspector/modules" --previous-bundle "$RUNNER_TEMP/truth-base" \
+            --selection "$RUNNER_TEMP/truth-selection.json"
+          if [[ -f "$RUNNER_TEMP/truth-base/reuse.json" ]]; then
+            base=$(jq -er '.source_commit | select(test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/truth-base/truth-release-publication.v1.json")
+            if ! git cat-file -e "$base^{tree}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 --filter=blob:none origin "$base"
+            fi
+          fi
+      - if: steps.reports.outputs.existing == ''
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Restore Scribe resource inputs
+        if: steps.reports.outputs.existing == ''
+        id: scribe-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/truth-scribe
+          key: truth-scribe-v1-e015441d7304fe591360813953ce241eccc0a1c5
+          restore-keys: truth-scribe-v1-
+      - name: Generate and package the DAG and truth release
+        id: generate
+        if: steps.reports.outputs.existing == ''
+        env:
+          TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
+          TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
+          TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
+        run: bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
+      - name: Verify the assembled Truth archive before upload
+        id: verify
+        if: steps.reports.outputs.existing == ''
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        with:
+          assets: ${{ runner.temp }}/truth-assets
+      - uses: actions/checkout@v5
+        with:
+          path: truth-replay-proof
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/fixtures/truth-protected-report-comparison/compare.py
+            /.github/scripts/truth-mirror.py
+            /.github/scripts/install-tools.py
+          persist-credentials: false
+      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6
+        with:
+          version: 1.3.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Read the signed original publication and verify its DAG
+        id: signed-reference
+        env:
+          MIRROR_TAG: ${{ fromJSON(env.TRUTH_REPLAY_PAIR).source.tagName }}
+          PINNED_SOURCE: ${{ fromJSON(env.TRUTH_REPLAY_PAIR).source.tagCommit.oid }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I truth-replay-proof/.github/scripts/truth-mirror.py verify
+      - name: Verify the original public archive and external record
+        id: signed-archive
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        with:
+          assets: ${{ runner.temp }}/truth-public-mirror
+          digest: ${{ steps.signed-reference.outputs.digest }}
+      - name: Record the protected admission decision for the fixture branch
+        id: preview-admission
+        continue-on-error: true
+        uses: the-omega-institute/trureturing-harness-scribe/actions/admit-truth-publication@0c150ba4c80d5575359ca0b10296114912941e6b
+        with:
+          assets: ${{ runner.temp }}/truth-public-mirror
+          source: ${{ steps.signed-reference.outputs.source }}
+          producer: ${{ steps.signed-reference.outputs.producer }}
+          record-sha256: ${{ steps.signed-archive.outputs.record-sha256 }}
+      - name: Compare the validated output to the original public release
+        env:
+          PREVIEW_ADMISSION: ${{ steps.preview-admission.outcome }}
+          TRUTH_VERIFIED_RECORD: ${{ steps.verify.outputs.record-sha256 }}
+          SIGNED_RECORD: ${{ steps.signed-archive.outputs.record-sha256 }}
+          SIGNED_REFERENCE: ${{ steps.signed-reference.outputs.reference }}
+          SIGNED_PRODUCER: ${{ steps.signed-reference.outputs.producer }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B truth-replay-proof/.github/fixtures/truth-protected-report-comparison/compare.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: truth-protected-report-comparison-ordinary
+          path: ${{ runner.temp }}/replay-proof/result.json
+          if-no-files-found: error
+
+  truth-protected-report-comparison-standalone:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'truth-protected-report-comparison' && github.ref == 'refs/heads/integration-ci-truth-protected-report-comparison-afde625e12-tests'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    permissions:
+      actions: read
+      contents: read
+      packages: read
+      attestations: read
+    env:
+      TRUTH_REPLAY_PAIR: '{"source":{"tagName":"truth-release-d77d0f4988edfd5b9d40887ceae356817d5530c25299d94b666204e5d448e0b6","tagCommit":{"oid":"e015441d7304fe591360813953ce241eccc0a1c5"},"publishedAt":"2026-12-05T08:30:41Z","isPrerelease":false,"isDraft":false},"previous":{"tagName":"truth-release-bb9c882ad7a2e4a5130d4852a80d8e80fe36e85ddd1f59b436f963a545815397","tagCommit":{"oid":"526db1ef8ef8ab72147eec90312825e0690ab9c2"},"publishedAt":"2026-12-05T05:56:12Z","isPrerelease":false,"isDraft":false},"assets":{"DAG.md":{"bytes":6492725,"digest":"sha256:345f74b7a88ebad98d8222b01feb9a5f656fa012478ea327a981f5658df9c480"},"truth-release-d77d0f4988edfd5b9d40887ceae356817d5530c25299d94b666204e5d448e0b6.tar.gz":{"bytes":217567719,"digest":"sha256:5920030e8cc8e1f8fe0f9f08b54ca64e3c2b30311fb9f8a9578000b0d84934b6"},"truth-release-publication.v1.json":{"bytes":408,"digest":"sha256:188e50fbd4ef162c7ea5c3260dccc6fc4a128ab5205ba0a21121fed7b631574b"}}}'
+      TRUTH_REPLAY_ROLE: standalone
+      TRUTH_REPLAY_CHECKOUT: d323e72f71b8864dc1e93be68fa85f286d052919
+      TRUTH_TOOLS_COMMIT: 360f402e8489e27810ef0f47f22886cbc93d0b0b
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: d323e72f71b8864dc1e93be68fa85f286d052919
+          persist-credentials: false
+      - name: Check out the workflow's report reader
+        uses: actions/checkout@v5
+        with:
+          ref: afde625e1280f2c6001ab7b8e92e99a9c65090ce
+          path: truth-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/read-module-reports.py
+            /Meta/scoped-report-workspace/mise.toml
+          persist-credentials: false
+      - name: Load the frozen preceding release for historical reconstruction
+        id: reports
+        run: |
+          python3 -c 'import json,os,pathlib; pathlib.Path(os.environ["RUNNER_TEMP"],"truth-selection.json").write_text(json.dumps(json.loads(os.environ["TRUTH_REPLAY_PAIR"])["previous"]))'
+      - name: Check out the pinned Truth publisher
+        if: steps.reports.outputs.existing == ''
+        uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: ${{ env.TRUTH_TOOLS_COMMIT }}
+          path: truth-tools
+          persist-credentials: false
+      - name: Set up mise for the source workspace pins
+        if: steps.reports.outputs.existing == '' && (hashFiles('Meta/tools-release.json') == '' || hashFiles('.config/mise/conf.d/reg-workspace.toml') != '' || hashFiles('.config/mise/conf.d/scribe.toml') != '')
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          cache: false
+      - name: Install the tools pinned by the source
+        if: steps.reports.outputs.existing == '' && hashFiles('Meta/tools-release.json') != ''
+        run: make install-tools
+      - name: Prepare the source-selected report inventory and codec
+        if: steps.reports.outputs.existing == '' && hashFiles('Meta/tools-release.json') == ''
+        run: |
+          set -euo pipefail
+          runtime_pin="$GITHUB_WORKSPACE/truth-workflow/Meta/scoped-report-workspace"
+          inspector_pin="$GITHUB_WORKSPACE/.config/mise/conf.d"
+          runtime_mise=(env MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$(dirname "$runtime_pin")" mise -C "$runtime_pin")
+          inspector_mise=(env MISE_OVERRIDE_CONFIG_FILENAMES=lean-inspector.toml MISE_CEILING_PATHS="$(dirname "$inspector_pin")" mise -C "$inspector_pin")
+          "${runtime_mise[@]}" install http:trureturing-compiled-judge-runtime
+          "${inspector_mise[@]}" install http:trureturing-lean-report
+          runtime=$("${runtime_mise[@]}" which trureturing-compiled-judge-runtime --tool http:trureturing-compiled-judge-runtime)
+          inspector=$("${inspector_mise[@]}" which trureturing-lean-report --tool http:trureturing-lean-report)
+          inventory=$(mktemp "$RUNNER_TEMP/truth-report-modules.XXXXXXXX")
+          trap 'rm -f "$inventory"' EXIT
+          "$runtime" --host-root "$GITHUB_WORKSPACE" validate-inputs --modules-json > "$inventory"
+          printf 'TRUTH_RELEASE_INSPECTOR=%s\nTRUTH_RELEASE_REPORT_MODULES=%s\n' "$(dirname "$inspector")" "$inventory" >> "$GITHUB_ENV"
+          trap - EXIT
+      - name: Build the Scribe Truth exporter
+        id: exporter
+        if: steps.reports.outputs.existing == ''
+        uses: the-omega-institute/trureturing-harness-scribe/actions/setup-truth-export@80dd933242788a0f5019bf84abba4aae0462648b
+      - name: Read compatible predecessor rows and current module ZIPs
+        if: steps.reports.outputs.existing == ''
+        env:
+          REPORT_RELEASE: lean-modules-e015441d7304fe591360813953ce241eccc0a1c5-report
+        run: |
+          python3 -B truth-workflow/.github/scripts/read-module-reports.py \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download" "$REPORT_RELEASE" \
+            "$GITHUB_WORKSPACE/.lake/build/lean-inspector/modules" --previous-bundle "$RUNNER_TEMP/truth-base" \
+            --selection "$RUNNER_TEMP/truth-selection.json"
+          if [[ -f "$RUNNER_TEMP/truth-base/reuse.json" ]]; then
+            base=$(jq -er '.source_commit | select(test("^[0-9a-f]{40}$"))' "$RUNNER_TEMP/truth-base/truth-release-publication.v1.json")
+            if ! git cat-file -e "$base^{tree}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 --filter=blob:none origin "$base"
+            fi
+          fi
+      - if: steps.reports.outputs.existing == ''
+        uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Restore Scribe resource inputs
+        if: steps.reports.outputs.existing == ''
+        id: scribe-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ runner.temp }}/truth-scribe
+          key: truth-scribe-v1-e015441d7304fe591360813953ce241eccc0a1c5
+          restore-keys: truth-scribe-v1-
+      - name: Generate and package the DAG and truth release
+        id: generate
+        if: steps.reports.outputs.existing == ''
+        env:
+          TRUTH_RELEASE_BASE: ${{ runner.temp }}/truth-base
+          TRUTH_RELEASE_SCRIBE_CACHE: ${{ runner.temp }}/truth-scribe
+          TRUTH_RELEASE_NATIVE_EXPORTER: ${{ steps.exporter.outputs.executable }}
+        run: bash "$GITHUB_WORKSPACE/truth-tools/.github/scripts/truth_release/build.sh" "$RUNNER_TEMP/truth-assets"
+      - name: Verify the assembled Truth archive before upload
+        id: verify
+        if: steps.reports.outputs.existing == ''
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        with:
+          assets: ${{ runner.temp }}/truth-assets
+      - uses: actions/checkout@v5
+        with:
+          path: truth-replay-proof
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/fixtures/truth-protected-report-comparison/compare.py
+            /.github/scripts/truth-mirror.py
+            /.github/scripts/install-tools.py
+          persist-credentials: false
+      - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6
+        with:
+          version: 1.3.0
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Read the signed original publication and verify its DAG
+        id: signed-reference
+        env:
+          MIRROR_TAG: ${{ fromJSON(env.TRUTH_REPLAY_PAIR).source.tagName }}
+          PINNED_SOURCE: ${{ fromJSON(env.TRUTH_REPLAY_PAIR).source.tagCommit.oid }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I truth-replay-proof/.github/scripts/truth-mirror.py verify
+      - name: Verify the original public archive and external record
+        id: signed-archive
+        uses: the-omega-institute/trureturing-harness-scribe/actions/verify-truth@0c150ba4c80d5575359ca0b10296114912941e6b
+        with:
+          assets: ${{ runner.temp }}/truth-public-mirror
+          digest: ${{ steps.signed-reference.outputs.digest }}
+      - name: Record the protected admission decision for the fixture branch
+        id: preview-admission
+        continue-on-error: true
+        uses: the-omega-institute/trureturing-harness-scribe/actions/admit-truth-publication@0c150ba4c80d5575359ca0b10296114912941e6b
+        with:
+          assets: ${{ runner.temp }}/truth-public-mirror
+          source: ${{ steps.signed-reference.outputs.source }}
+          producer: ${{ steps.signed-reference.outputs.producer }}
+          record-sha256: ${{ steps.signed-archive.outputs.record-sha256 }}
+      - name: Compare the validated output to the original public release
+        env:
+          PREVIEW_ADMISSION: ${{ steps.preview-admission.outcome }}
+          TRUTH_VERIFIED_RECORD: ${{ steps.verify.outputs.record-sha256 }}
+          SIGNED_RECORD: ${{ steps.signed-archive.outputs.record-sha256 }}
+          SIGNED_REFERENCE: ${{ steps.signed-reference.outputs.reference }}
+          SIGNED_PRODUCER: ${{ steps.signed-reference.outputs.producer }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B truth-replay-proof/.github/fixtures/truth-protected-report-comparison/compare.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: truth-protected-report-comparison-standalone
+          path: ${{ runner.temp }}/replay-proof/result.json
           if-no-files-found: error
