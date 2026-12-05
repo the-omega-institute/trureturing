@@ -1,0 +1,11 @@
+{
+  "base": "9421942dbd5dc6c552c260985ac3447ff267ed5b",
+  "feature": "feature/publication-verification-cache-keys-fixed-95e9e8bc26",
+  "head": "95e9e8bc266118bf7153e7e3617f9fa07b7f1114",
+  "historical": "5ca58ad50c2c8d2c7dcc1b961358c5a3df940067",
+  "lane": "fixed",
+  "profile_sha256": "0ce70e28f3c2569954216913762621d81ce49dd02674914d585bbf69633d62ba",
+  "rollback": "ca6b7139ec82857a4f2c2a07f473c83695345b8a",
+  "target": "integration-publication-verification-keys-9421942dbd",
+  "verify": "feature/fixture-publication-verification-cache-keys-fixed-95e9e8bc26"
+}

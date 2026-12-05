@@ -1,239 +1,277 @@
-# Opt-in analysis consumer (#5986). Shared dependency caches and release build
-# layers are read-only; outputs belong only to this workflow run's artifacts.
-# Dispatch is available because this job cannot publish a shared build layer.
-# This separate file gives opt-in analysis its own budget outside the required
-# lean-report job.
 name: Lean analysis fixtures
-
-on:
-  schedule:
-    - cron: '17 4 * * 1'
+'on':
   workflow_dispatch:
     inputs:
       suite:
-        description: 选择要运行的验证
         type: choice
         options:
-          - fixtures
-          - scoped-report
-          - scoped-report-cgroup-smoke
-          - scoped-report-cgroup
-          - report-resource-probe
-          - delegated-resource-probe
-        default: fixtures
-      candidate_sha:
-        description: 受审的报告基准候选提交，留空使用本分支的工具 pin
+        - publication-verification-cache-keys
+        required: true
+        default: publication-verification-cache-keys
+      checkpoint_run:
         type: string
-        required: false
-
+        default: ''
 permissions:
   contents: read
-
+  actions: read
 jobs:
-  report-resource-probe:
-    if: >-
-      github.event_name == 'workflow_dispatch' && (inputs.suite == 'report-resource-probe' || inputs.suite == 'delegated-resource-probe') &&
-      startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
+  parallel-compile:
+    if: ${{ false }}
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 2
-    permissions:
-      contents: read
+    outputs:
+      base: ''
     steps:
-      - uses: actions/checkout@v5
-        with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: .github/scripts/report-resource-service.py
-          persist-credentials: false
-      - name: Check cgroup delegation and swap accounting
-        env:
-          PROBE_SUITE: ${{ inputs.suite }}
-        run: /usr/bin/python3 -I -B .github/scripts/report-resource-service.py
-      - name: Verify attaching separate ordinary runner processes to one service
-        if: inputs.suite == 'delegated-resource-probe'
-        env:
-          SCOPE: '218'
-          REPEAT: '0'
-        run: |
-          helper=.github/scripts/report-resource-service.py
-          trap '/usr/bin/python3 -I -B "$helper" stop' EXIT
-          /usr/bin/python3 -I -B "$helper" start
-          /usr/bin/python3 -I -B "$helper" test-attachment
-          /usr/bin/python3 -I -B "$helper" test-attachment
-
-  scoped-report-benchmark:
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      (inputs.suite == 'scoped-report' || inputs.suite == 'scoped-report-cgroup' || inputs.suite == 'scoped-report-cgroup-smoke') &&
-      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    permissions:
-      contents: read
-      actions: read
-    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
-    with:
-      candidate_sha: ${{ inputs.candidate_sha }}
-      request_cgroup: ${{ startsWith(inputs.suite, 'scoped-report-cgroup') }}
-      smoke: ${{ inputs.suite == 'scoped-report-cgroup-smoke' }}
-
-  analysis-fixtures:
-    name: Build and export Lean analysis fixtures
-    if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
-      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
+    - run: exit 1
+  native-cache:
+    if: ${{ !cancelled() && inputs.suite == 'publication-verification-cache-keys' && github.ref == 'refs/heads/feature/fixture-publication-verification-cache-keys-fixed-95e9e8bc26' }}
     runs-on: ubuntu-24.04-arm
-    # Budget: measured, not a policy override any more (#5986).
-    # First real run 34144393161 (workflow_dispatch on dev, 2026-09-07): job
-    # startedAt 16:41:10Z -> completedAt 17:22:00Z = 2450 s excluding queue delay;
-    # the build-and-hash step took 2299 s (Built 6 / Replayed 44 after a
-    # `mode=seed` release fetch). Per-module durations from Lake's Built lines,
-    # which overlap because the modules build concurrently: BoundedClosure 574 s,
-    # FrozenRootAnalysis 850 s, CausalProjection 2294 s (ubuntu-24.04-arm).
-    # Replacement rule recorded at merge of #6209: ceil(2450 * 1.5 / 60) = 62.
-    # One seeded run gives no runtime distribution and no cold-seed bound: if a
-    # later run approaches this budget (colder or incomplete seed, dependency
-    # rebuilds, more modules, runner-class change), re-measure that run and
-    # re-derive with the same rule; do not pad the number.
-    timeout-minutes: 62
+    timeout-minutes: 25
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      PYTHONDONTWRITEBYTECODE: '1'
+      CASE: ${{ matrix.case }}
+      SHARD_HANDOFF: legacy
+      CHECKPOINT_SECONDS: '0'
     steps:
-      - name: Check out the analysis commit
-        id: checkout-publish
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 1
-          persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
-        env:
-          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
-        with:
-          version: 2026.11.12
-          working_directory: .config/mise/conf.d
-          cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
+    - uses: actions/checkout@v5
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: '/.github/workflows/ci-publication-verify.yml
 
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: steps.checkout-publish.outcome == 'success'
-        with:
-          version: 2026.11.12
-          working_directory: Meta/selected-job-checkout
-          install_args: http:chrono-ci
-          cache: false
-          env: false
-      - name: Validate candidate and strip checkout remote
-        if: steps.checkout-publish.outcome == 'success'
-        shell: bash
-        run: |
-          mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
-            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" '' >> "$GITHUB_OUTPUT"
+          /.github/fixtures/publication-verification-cache-keys/
 
-      - name: Read the pinned .NET SDK version
-        id: dotnet-sdk
-        run: |
-          version="$(jq -er '.sdk.version' global.json)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Set up the pinned .NET SDK
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
+          /.github/actions/lean-cache-release-seed/
 
-      - name: Build the candidate cache owner with locked dependencies
-        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          /Meta/analysis-cache-keys/mise.toml
 
-      - name: Resolve optional cache partitions
-        id: keys
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          if [[ -f Meta/analysis-cache-keys/mise.toml ]]; then
-            exec mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
-          fi
-          exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+          /Meta/publication-dependency-cache/mise.toml
 
-      - name: Restore the pinned Lean toolchain
-        if: steps.keys.outputs.elan_key != ''
-        continue-on-error: true
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
+          /Meta/publication-project-handoff/mise.toml
 
-      - name: Install the pinned Lean toolchain
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+          /.github/scripts/install-tools.py
 
-      - name: Restore the Lean dependency layer
-        id: dependency
-        if: steps.keys.outputs.dependency_key != ''
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+          /Meta/tools-release.json
 
-      - name: Restore the Lean project layer
-        id: project
-        if: steps.keys.outputs.project_key != ''
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.project_archive_path }}
-          key: ${{ steps.keys.outputs.project_key }}
-          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
+          /Meta/FILEMAP.toml
 
-      - name: Restore optional validated seeds
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
-          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-          PROJECT_OUTCOME: ${{ steps.project.outcome }}
-        run: mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
+          /Meta/ci-cache-paths.json
 
-      - name: Install the artifact hashing tool
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v shasum >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install --yes libdigest-sha-perl
-          fi
+          /lean-toolchain
 
-      - name: Build the Lean analysis modules
-        id: fixtures
-        shell: bash
-        env:
-          OUTPUT_ROOT: ${{ runner.temp }}/lean-analysis-fixtures
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p "${OUTPUT_ROOT}"
-          make lean LEAN_TARGETS="regInspector/LeanInformationAuditRegAnalysis" 2>&1 | tee "${OUTPUT_ROOT}/run.log"
+          /lake-manifest.json'
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        install: false
+        env: false
+        cache: false
+    - name: Install YAML parser
+      run: python3 -m pip install PyYAML==6.0.3
+    - name: Prepare isolated native-cache fixtures
+      run: python3 -B .github/fixtures/publication-verification-cache-keys/native-fixture.py prepare
+    - id: entry
+      run: echo "hit=${{ matrix.case != 'guard' }}" >> "$GITHUB_OUTPUT"
+    - if: steps.entry.outputs.hit == 'true'
+      id: keys
+      env:
+        MISE_ACTIVATE_AGGRESSIVE: '1'
+      run: "test -f Meta/analysis-cache-keys/mise.toml\nmise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \\\n  /usr/bin/env -C \"$GITHUB_WORKSPACE\" trureturing-dependency-cache keys --repository \"$GITHUB_WORKSPACE\" --with-project\n"
+    - name: Compare seven live consumed values with the old reader
+      if: steps.keys.outcome == 'success'
+      env:
+        ACTUAL_KEYS: ${{ toJSON(steps.keys.outputs) }}
+      run: python3 -B .github/fixtures/publication-verification-cache-keys/native-fixture.py compare
+    - name: Save small elan cache fixture
+      if: contains(fromJSON('["exact","prefix","reject"]'), matrix.case)
+      uses: actions/cache/save@v5
+      with:
+        path: ~/.elan
+        key: ${{ steps.keys.outputs.elan_key }}
+    - name: Save small dependency cache fixture
+      if: contains(fromJSON('["exact","prefix","reject"]'), matrix.case)
+      uses: actions/cache/save@v5
+      with:
+        path: ${{ steps.keys.outputs.dependency_archive_path }}
+        key: ${{ matrix.case == 'prefix' && format('{0}{1}-777', steps.keys.outputs.dependency_restore_prefix, github.run_id) || steps.keys.outputs.dependency_key }}
+    - name: Save small project cache fixture
+      if: contains(fromJSON('["exact","prefix","reject"]'), matrix.case)
+      uses: actions/cache/save@v5
+      with:
+        path: ${{ steps.keys.outputs.project_archive_path }}
+        key: ${{ matrix.case == 'prefix' && format('{0}{1}-777', steps.keys.outputs.project_restore_prefix, github.run_id) || steps.keys.outputs.project_key }}
+    - name: Clear local seed files before cache restore
+      run: python3 -B .github/fixtures/publication-verification-cache-keys/native-fixture.py clear
+    - id: elan
+      if: steps.entry.outputs.hit == 'true' && steps.keys.outputs.elan_key != ''
+      continue-on-error: true
+      uses: actions/cache/restore@v5
+      with:
+        path: ~/.elan
+        key: ${{ steps.keys.outputs.elan_key }}
+    - id: release_seed
+      name: Restore the selected Release build seeds
+      if: steps.entry.outputs.hit == 'true'
+      uses: ./.github/actions/lean-cache-release-seed
+      env:
+        GH_TOKEN: ${{ github.token }}
+      with:
+        mode: ${{ env.SHARD_HANDOFF }}
+        previous-base: ${{ needs.parallel-compile.outputs.base }}
+        publication-mode: verification
+        cache-keys: ${{ toJSON(steps.keys.outputs) }}
+        verification-history-anchor: ${{ contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR || '' }}
+        checkpoint-run: ${{ inputs.checkpoint_run || '' }}
+        checkpoint-seconds: ${{ contains(fromJSON('["none","partial"]'), env.SHARD_HANDOFF) && vars.LEAN_CACHE_SHARDS_HISTORY_ANCHOR != '' && env.CHECKPOINT_SECONDS || '0' }}
+    - name: Check native and validator outcomes
+      run: python3 -B .github/fixtures/publication-verification-cache-keys/native-fixture.py conclude
+      env:
+        KEYS_OUTCOME: ${{ steps.keys.outcome }}
+        ELAN_OUTCOME: ${{ steps.elan.outcome }}
+        ELAN_HIT: ${{ steps.elan.outputs.cache-hit }}
+        ELAN_MATCH: ${{ steps.elan.outputs.cache-matched-key }}
+        SEED_OUTCOME: ${{ steps.release_seed.outcome }}
+    - name: Upload verification evidence
+      uses: actions/upload-artifact@v6
+      with:
+        name: native-${{ matrix.case }}
+        path: ${{ runner.temp }}/publication-cache-native/
+        if-no-files-found: error
+    needs: parallel-compile
+    strategy:
+      fail-fast: false
+      matrix:
+        case:
+        - exact
+        - prefix
+        - miss
+        - reject
+        - guard
+  reader-replay:
+    if: ${{ inputs.suite == 'publication-verification-cache-keys' && github.ref == 'refs/heads/feature/fixture-publication-verification-cache-keys-fixed-95e9e8bc26' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: '/.github/workflows/ci-publication-verify.yml
 
-      - name: Install the pinned scoped Lean target selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: '2026.11.12'
-          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-scoped-report'
-          cache: false
-      - name: Verify downstream backend selection and frozen measurements
-        run: |
-          python3 -B src/D5Checks/test_backend_plan.py
-          python3 -B src/D5Checks/test_pure_mathlib.py
-          python3 -B src/D5Checks/test_backend_scheduling.py
-          make lean-report-prepare LEAN_TARGETS=D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
-          python3 -B src/D5Checks/test_frozen_measurement.py
+          /.github/fixtures/publication-verification-cache-keys/
 
-      - name: Upload the analysis build log
-        if: always() && steps.fixtures.outcome != 'skipped'
-        uses: actions/upload-artifact@v6
-        with:
-          name: lean-analysis-fixtures
-          path: ${{ runner.temp }}/lean-analysis-fixtures/
-          if-no-files-found: error
+          /.github/actions/lean-cache-release-seed/
+
+          /Meta/analysis-cache-keys/mise.toml
+
+          /Meta/publication-dependency-cache/mise.toml
+
+          /Meta/publication-project-handoff/mise.toml
+
+          /.github/scripts/install-tools.py
+
+          /Meta/tools-release.json
+
+          /Meta/FILEMAP.toml
+
+          /Meta/ci-cache-paths.json
+
+          /lean-toolchain
+
+          /lake-manifest.json'
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        install: false
+        env: false
+        cache: false
+    - name: Install YAML parser
+      run: python3 -m pip install PyYAML==6.0.3
+    - name: Fetch pinned comparison objects
+      run: git fetch --no-tags --depth=1 --filter=blob:none origin 9421942dbd5dc6c552c260985ac3447ff267ed5b 95e9e8bc266118bf7153e7e3617f9fa07b7f1114 ca6b7139ec82857a4f2c2a07f473c83695345b8a 5ca58ad50c2c8d2c7dcc1b961358c5a3df940067
+    - name: Replay the checkout-bound reader and rollback
+      env:
+        PYTHONPATH: .github/fixtures/publication-verification-cache-keys/
+      run: python3 -B .github/fixtures/publication-verification-cache-keys/publication-replay.py .github/fixtures/publication-verification-cache-keys/candidate.json "$RUNNER_TEMP/publication-cache-replay" --repository . --assets "$RUNNER_TEMP/cache-key-assets"
+    - name: Upload verification evidence
+      uses: actions/upload-artifact@v6
+      with:
+        name: reader-${{ matrix.runner }}
+        path: ${{ runner.temp }}/publication-cache-replay/
+        if-no-files-found: error
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+        - ubuntu-24.04-arm
+        - macos-26
+  aggregate-prerequisites:
+    if: ${{ inputs.suite == 'publication-verification-cache-keys' && github.ref == 'refs/heads/feature/fixture-publication-verification-cache-keys-fixed-95e9e8bc26' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+    - uses: actions/checkout@v5
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+    - uses: actions/setup-python@v6
+      with:
+        python-version: '3.12'
+    - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      with:
+        version: 2026.11.12
+        install: false
+        env: false
+        cache: false
+    - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+      env:
+        MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+        MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+      with:
+        version: 2026.11.12
+        working_directory: .config/mise/conf.d
+        cache: false
+    - name: Install the pinned tools release
+      run: python3 .github/scripts/install-tools.py
+    - id: entry
+      run: echo "hit=true" >> "$GITHUB_OUTPUT"
+    - name: Read the pinned .NET SDK version
+      id: dotnet-sdk
+      if: steps.entry.outputs.hit == 'true'
+      run: 'version="$(jq -er ''.sdk.version'' global.json)"
+
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
+        '
+    - if: steps.entry.outputs.hit == 'true'
+      uses: actions/setup-dotnet@v5
+      with:
+        dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
+        cache: false
+    - if: steps.entry.outputs.hit == 'true'
+      run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+    - name: Record completed aggregate prerequisites
+      run: 'test -f tools/.release-sha256
+
+        printf ''%s %s\n'' "$GITHUB_SHA" "$(cat tools/.release-sha256)" > "$RUNNER_TEMP/aggregate.txt"'
+    - name: Upload verification evidence
+      uses: actions/upload-artifact@v6
+      with:
+        name: aggregate
+        path: ${{ runner.temp }}/aggregate.txt
+        if-no-files-found: error
