@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGFiveNodeTwoCycles
    generality: I
-   mirror-B: none(waiver:internal-proof-component)
-   mirror-E: none(waiver:helper-for-open-problem-resolution)
+   mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/DDMOGFiveNodeTwoCycles
+   mirror-E: none(waiver:kernel-replayed-certificate)
    anchors: []
    utility: none
    digest: The minimum common length of two directed cycles with five attachments. -/
@@ -40,7 +40,6 @@ private theorem disjoint_groups {α : Type*} [Fintype α] (w : α → ℤ)
   apply Finset.disjoint_left.mpr
   intro v hvi hvj
   exact hne ((mem_filter.mp (hf i hi hvi)).2.symm.trans (mem_filter.mp (hf j hj hvj)).2)
-
 private theorem sum_labels_on {α : Type*} (e : α ≃ Fin 16) (n : ℕ) (s : Finset α) :
     ∑ v ∈ s, label n e v = s.card * n + ∑ i ∈ s.map e.toEmbedding, (i.val + 1) := by
   rw [sum_map]
@@ -56,7 +55,6 @@ private theorem offset_sum_lower (s : Finset (Fin 16)) (hs : s.card = 8) :
   rw [sum_add_distrib] at h
   simp [hs] at h
   omega
-
 private theorem offset_sum_upper (s : Finset (Fin 16)) (k : ℕ) (hs : s.card = k) :
     (∑ i ∈ s, (i.val + 1)) ≤ k * (17 - k) + ∑ i : Fin 16, (i.val + 1 - (17 - k)) := by
   calc
@@ -109,7 +107,7 @@ private theorem triple_sides {α : Type*} [Fintype α] {n : ℕ}
 
 /-- Sixteen consecutive labels balancing five nonzero magnitudes force base order
 five, four classes split one against two, and one class split two against two. -/
-theorem eight_order_eq_five {α : Type*} [Fintype α] {n : ℕ}
+private theorem eight_order_eq_five {α : Type*} [Fintype α] {n : ℕ}
     (e : α ≃ Fin 16) (w : α → ℤ) (bal : Balanced n e w)
     (five : (magnitudes w).card = 5) (fits : ∀ v, 0 < (w v).natAbs ∧ (w v).natAbs ≤ n) :
     n = 5 ∧ ∃ q ∈ magnitudes w, (positive w q).card = 2 ∧ (negative w q).card = 2 ∧
@@ -239,7 +237,7 @@ private theorem length_mem_iff {L : ℕ} :
 /-- Ten is attained. Among shorter common lengths, only eight can support
 five attachments, and every length-eight realization has a row representation
 on the sixteen labels above a base of order five. -/
-theorem twoCycles_fiveNode_bounds :
+private theorem twoCycles_fiveNode_bounds :
     10 ∈ DDMOGFiveNodeFamilies.fiveNodeLengths 2 ∧
     ∀ L ∈ DDMOGFiveNodeFamilies.fiveNodeLengths 2, L < 10 →
       L = 8 ∧ ∃ e : Fin 2 × Fin 8 ≃ Fin 16,
@@ -270,9 +268,7 @@ theorem twoCycles_fiveNode_bounds :
     exact ⟨rfl, e, fits, bal, five⟩
 
 private abbrev SidePartition := List (List ℤ × List ℤ)
-
 private def octagonLabels : List ℤ := (List.range' 6 16).map Int.ofNat
-
 private def withoutLabels (remaining : List ℤ) (used : Finset ℤ) : List ℤ :=
   remaining.filter fun x => x ∉ used
 
@@ -285,10 +281,8 @@ private def enumerateSides : List ℤ → List ℤ → List SidePartition
         if a < b ∧ a + b = x then
           (enumerateSides xs (withoutLabels remaining {a, b})).map (([x], [a, b]) :: ·)
         else []
-
 private def singletonChoices : List (List ℤ) :=
   (octagonLabels.sublistsLen 4).filter fun xs => 76 ≤ xs.sum
-
 private def enumeratePartitions : List SidePartition :=
   singletonChoices.flatMap fun xs => enumerateSides xs (withoutLabels octagonLabels xs.toFinset)
 
@@ -653,10 +647,8 @@ private def partitionWeight : SidePartition → List ℤ → ℤ → ℤ
   | (left, right) :: rest, k :: ks, x =>
     if left.contains x then k else if right.contains x then -k else partitionWeight rest ks x
   | _, _, _ => 0
-
 private def partitionLabels (p : SidePartition) : List ℤ :=
   p.flatMap fun (left, right) => left ++ right
-
 private def sideSizes (p : SidePartition) : List (ℕ × ℕ) :=
   p.map fun (left, right) => (left.length, right.length)
 
@@ -783,7 +775,6 @@ private theorem partitionWeight_of_row (e : Fin 2 × Fin 8 ≃ Fin 16)
   obtain ⟨a, _, rfl, b, _, rfl, c, _, rfl, d, _, rfl, k, _, rfl, rfl⟩ := ks_len
   simp at sum_eq ⊢
   omega
-
 private def baseMagnitudes : List ℕ := [1, 2, 3, 4, 5]
 
 private def signedChoices : ℕ → List ℕ → List (List ℤ)
@@ -792,7 +783,6 @@ private def signedChoices : ℕ → List ℕ → List (List ℤ)
     remaining.flatMap fun (k : ℕ) =>
       [(k : ℤ), -(k : ℤ)].flatMap fun z =>
         (signedChoices fuel (remaining.erase k)).map (z :: ·)
-
 private def legalSignatures : List (List ℤ) :=
   (signedChoices 5 baseMagnitudes).filter fun ks => (ks.take 4).sum = 0
 
@@ -846,12 +836,10 @@ private def octagonRows (w : ℤ → ℤ) (allowed : List ℤ) (first : ℤ) : L
   (allowed.erase first).filterMap fun second =>
     (followRow w 6 first second).filter fun row =>
       closesRow w row && row.all allowed.contains && decide row.Nodup
-
 private def secondOctagon (w : ℤ → ℤ) (remaining : List ℤ) : Bool :=
   match remaining with
   | [] => false
   | first :: _ => !(octagonRows w remaining first).isEmpty
-
 private def twoRows (w : ℤ → ℤ) : Bool :=
   (octagonRows w octagonLabels 6).any fun row =>
     secondOctagon w (withoutLabels octagonLabels row.toFinset)
@@ -981,7 +969,6 @@ private theorem octagon_witness_in_search (e : Fin 2 × Fin 8 ≃ Fin 16)
   obtain ⟨p, hp, ks, hk, agrees⟩ := listed_weight_of_row e bal five fits
   exact ⟨p, hp, ks, hk, twoRows_complete _ e agrees⟩
 
-
 private def hasOctagons (p : SidePartition) : Bool :=
   legalSignatures.any fun ks => twoRows (partitionWeight p ks)
 
@@ -1002,7 +989,7 @@ private theorem eight_not_mem : 8 ∉ DDMOGFiveNodeFamilies.fiveNodeLengths 2 :=
 
 /-- Ten is the least common length of two directed cycles that can support five
 attachments in the five-node doubly degree-magic ornament problem. -/
-private theorem twoCycles_fiveNode_minimum :
+theorem twoCycles_fiveNode_minimum :
     IsLeast (DDMOGFiveNodeFamilies.fiveNodeLengths 2) 10 := by
   refine ⟨twoCycles_fiveNode_bounds.1, ?_⟩
   intro L hL
