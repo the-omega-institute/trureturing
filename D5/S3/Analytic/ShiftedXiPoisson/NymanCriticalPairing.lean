@@ -24,6 +24,9 @@ import Mathlib.Data.Nat.Choose.Sum
 namespace D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
 
 open NymanFiniteGapMovingDepth
+open NymanHigherGapCorrections (gapMoment gapRemainder gapRemainder_adjacent gapRemainder_bounds
+  gapRemainder_zero)
+open NymanMultipleGapCompensation (nodeFactor)
 
 private theorem reciprocalProduct_scale (rates : List ℝ) (c s : ℝ) :
     reciprocalProduct (rates.map (c * ·)) s = reciprocalProduct rates (c * s) := by
@@ -392,5 +395,65 @@ private theorem positiveRemainder_replicate_one_le (rates : List ℝ) (s : ℝ)
           binomialWeight degree j * (reciprocalProduct rates (-1) / (1 + s)) :=
         Finset.sum_le_sum fun j _ => ih j
       _ = _ := by rw [← Finset.sum_mul, sum_binomialWeight]
+
+private theorem gapRemainder_tendsto_gapMoment (order n : ℕ) (p : Fin (n + 1) → ℝ) :
+    Tendsto (gapRemainder order n p) atTop (𝓝 (gapMoment order n p)) := by
+  have hdecay : Tendsto (fun u : ℝ => (u ^ 2)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp (tendsto_pow_atTop (by decide : 2 ≠ 0))
+  have hupper : Tendsto (fun u : ℝ => (u ^ 2)⁻¹ * gapMoment (order + 1) n p)
+      atTop (𝓝 0) := by
+    simpa only [zero_mul] using hdecay.mul_const (gapMoment (order + 1) n p)
+  have hdiff : Tendsto (fun u => gapMoment order n p - gapRemainder order n p u)
+      atTop (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper ?_ ?_
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with u hu
+      exact sub_nonneg.mpr (gapRemainder_bounds order n p hu).2
+    · filter_upwards [eventually_gt_atTop (0 : ℝ)] with u hu
+      rw [← div_eq_inv_mul, le_div_iff₀ (sq_pos_of_pos hu), mul_comm,
+        gapRemainder_adjacent order n p hu]
+      exact (gapRemainder_bounds (order + 1) n p hu).2
+  simpa only [sub_zero, sub_sub_cancel] using
+    (tendsto_const_nhds (x := gapMoment order n p)).sub hdiff
+
+private theorem gapRemainder_eq_positiveRemainder (order n : ℕ) (p : Fin (n + 1) → ℝ) :
+    ∀ u : ℝ, 0 < u →
+      gapRemainder order n p u =
+        positiveRemainder (List.ofFn (fun i => (p i) ^ 2)) order (u ^ 2)⁻¹ := by
+  let rates := List.ofFn (fun i => (p i) ^ 2)
+  have hrates : ∀ r ∈ rates, 0 ≤ r := by
+    intro r hm
+    obtain ⟨i, hi⟩ := (List.mem_ofFn' (fun i => (p i) ^ 2) r).mp hm
+    rw [← hi]
+    positivity
+  change ∀ u : ℝ, 0 < u → gapRemainder order n p u = positiveRemainder rates order (u ^ 2)⁻¹
+  induction order with
+  | zero =>
+    intro u hu
+    rw [gapRemainder_zero n p hu, positiveRemainder, nodeFactor, reciprocalProduct]
+    simp only [rates, List.map_ofFn, List.prod_ofFn, Function.comp_apply]
+    refine Finset.prod_congr rfl fun i _ => ?_
+    have hu2 : u ^ 2 ≠ 0 := pow_ne_zero 2 hu.ne'
+    have hden : u ^ 2 + (p i) ^ 2 ≠ 0 := (by positivity : 0 < u ^ 2 + (p i) ^ 2).ne'
+    field_simp [hu2, hden]
+  | succ order ih =>
+    have hdecay : Tendsto (fun u : ℝ => (u ^ 2)⁻¹) atTop (𝓝 0) :=
+      tendsto_inv_atTop_zero.comp (tendsto_pow_atTop (by decide : 2 ≠ 0))
+    have hp : Tendsto (fun u : ℝ => positiveRemainder rates order (u ^ 2)⁻¹)
+        atTop (𝓝 (positiveRemainder rates order 0)) := by
+      have h := positiveRemainder_tendsto (rates.map (Function.const ℝ))
+        (fun f => f 0) (fun f hf => ?_) (fun f hf => ?_) _ 0 hdecay le_rfl order
+      · simpa [List.map_map, Function.comp_def, Function.const_def] using h
+      · obtain ⟨r, _, rfl⟩ := List.mem_map.mp hf
+        exact tendsto_const_nhds
+      · obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hf
+        exact hrates r hr
+    have hm : gapMoment order n p = positiveRemainder rates order 0 :=
+      tendsto_nhds_unique (gapRemainder_tendsto_gapMoment order n p)
+        (hp.congr' ((eventually_gt_atTop (0 : ℝ)).mono fun u hu => (ih u hu).symm))
+    intro u hu
+    have hd := positiveRemainder_difference rates hrates (u ^ 2)⁻¹ (by positivity) order
+    rw [← hm, ← ih u hu] at hd
+    rw [← gapRemainder_adjacent order n p hu, hd]
+    field_simp [hu.ne']
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
