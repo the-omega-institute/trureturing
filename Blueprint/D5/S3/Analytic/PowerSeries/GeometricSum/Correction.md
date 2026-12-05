@@ -100,7 +100,7 @@ Lean statement: `D5/S3/Analytic/PowerSeries/GeometricSum/Correction.leading_limi
 
 *Commentary.*
 
-Fix c >= 2 and 0 < w < 1. Along any filter of continuation vectors eventually inside the open interval, with arithmetic mean w and S_2 > 0, convergence of the maximum absolute deviation to zero implies that the ordinary distance divided by S_2 tends to the displayed leading coefficient.
+Fix c >= 2 and w < 1. Along any filter of continuation vectors eventually inside the open interval, with arithmetic mean w and S_2 > 0, convergence of the maximum absolute deviation to zero implies that the ordinary distance divided by S_2 tends to the displayed leading coefficient. The eventual positive coordinates and fixed mean supply pointwise mean positivity.
 
 **Definition 1.8 (Exact registered pointwise claim).**
 

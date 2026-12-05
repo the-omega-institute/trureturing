@@ -271,7 +271,7 @@ open Filter
 open scoped Topology
 
 theorem leading_limit {ι : Type*} (l : Filter ι) {c : ℕ} (hc : 2 ≤ c)
-    {w : ℝ} (hw : 0 < w) (hw' : w < 1) (y : ι → Fin c → ℝ)
+    {w : ℝ} (hw' : w < 1) (y : ι → Fin c → ℝ)
     (hvalid : ∀ᶠ i in l, mean (y i) = w ∧ (∀ j, 0 < y i j ∧ y i j < 1) ∧ 0 < spread (y i) 2)
     (hh : Tendsto (fun i => maxDeviation (by omega : 0 < c) (y i)) l (𝓝 0)) :
     Tendsto (fun i => tv (countLaw (y i)) (nb c w) / spread (y i) 2) l

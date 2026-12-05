@@ -25,7 +25,7 @@ internal sealed class GeometricSumCorrectionDocument : IScribeDocumentDefinition
             Row("maxDeviation", "Maximum absolute deviation",
                 "For a nonempty parameter family, take the maximum of abs(y_j-w) over Fin c.", DescribeRole.Definition),
             Row("leading_limit", "Leading coefficient along fixed-mean families",
-                "Fix c >= 2 and 0 < w < 1. Along any filter of continuation vectors eventually inside the open interval, with arithmetic mean w and S_2 > 0, convergence of the maximum absolute deviation to zero implies that the ordinary distance divided by S_2 tends to the displayed leading coefficient.", DescribeRole.Theorem),
+                "Fix c >= 2 and w < 1. Along any filter of continuation vectors eventually inside the open interval, with arithmetic mean w and S_2 > 0, convergence of the maximum absolute deviation to zero implies that the ordinary distance divided by S_2 tends to the displayed leading coefficient. The eventual positive coordinates and fixed mean supply pointwise mean positivity.", DescribeRole.Theorem),
             Row("claim", "Exact registered pointwise claim",
                 "For c >= 1 and every continuation vector in the open unit interval, the arithmetic mean is below one, the signed distance satisfies both bounds, and the positive leading coefficient gives the stated ordinary-distance error.", DescribeRole.Definition, BoundStatement()),
             Row("result", "Signed correction for DeSalvo’s Open Problem 2",
