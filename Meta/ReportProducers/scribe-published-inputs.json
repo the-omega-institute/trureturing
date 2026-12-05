@@ -7,12 +7,12 @@
     },
     {
       "path": "tools/StrataLint.Scribe/StrataLint.Scribe.csproj",
-      "sha256": "ca995c38c0d1b1733d297ab9d44c6d56f8867058fd525cf02b13acc7d0d74177"
+      "sha256": "aca159741d312312bd0d7ec58308b8e0a010666769c9091861bf645d79ef9600"
     },
     {
       "path": "tools/StrataLint.Scribe/packages.lock.json",
       "sha256": "64a670f3a9fdcf1387a668a168bea56fe18b9812cb68319dc077fd8c8bf0d2c0"
     }
   ],
-  "compiled_project_sources_sha256": "818d41b4f5c352016a991bb236cad522256f67056403faf2f48fd83665274993"
+  "compiled_project_sources_sha256": "b31252059b6b014e961068f4f8c4aeade5f30b7421be9db27de396622d62187b"
 }

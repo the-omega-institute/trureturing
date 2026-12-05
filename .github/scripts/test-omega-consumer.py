@@ -16,7 +16,7 @@ spec.loader.exec_module(consumer)
 
 sys.path.insert(0, str(consumer.ROOT / "src/D5Checks"))
 
-from ci_contract import load, selection
+from omega_test_selection import selected_hits
 
 
 def release_verifier():
@@ -64,14 +64,14 @@ class ConsumerTests(unittest.TestCase):
         graph.update({"D5.Consumer": {"D5.Prerequisite"}, "Reg.Inherited": {"D5.Consumer"},
                       "Reg.Pure": {"D5.Pure"}, "D5.Unrelated": {"D5.Pure"}})
 
-        def headers(root, sources, *, external):
-            self.assertEqual(set(sources), set(modules))
-            external.update({"D5.Consumer": {"OmegaMath.Base"}, "D5.Pure": {"Mathlib"},
-                             "D5.CommandOnly": {"OmegaBuild.Commands"}})
-            return {name: deps.copy() for name, deps in graph.items()}
+        def headers():
+            result = {name: deps.copy() for name, deps in graph.items()}
+            result["D5.Consumer"].add("OmegaMath.Base")
+            result["D5.Pure"].add("Mathlib")
+            result["D5.CommandOnly"].add("OmegaBuild.Commands")
+            return result
 
-        with patch("lean_artifact_inventory.workspace_modules", return_value=modules), \
-             patch("lean_artifact_inventory.project_imports", side_effect=headers), \
+        with patch.object(consumer, "host_header_graph", side_effect=headers), \
              patch.object(consumer, "portable_adapter") as load_adapter:
             for path, hit in (("D5/Pure.lean", False), ("Reg/Pure.lean", False),
                               ("D5/Removed.lean", False), ("D5/Consumer.lean", True),
@@ -96,12 +96,7 @@ class ConsumerTests(unittest.TestCase):
         adapter.upstream_portable.return_value.import_graph.return_value = ({}, upstream)
         adapter.consumers.return_value = ["Reg.Plan"]
 
-        def headers(root, sources, *, external):
-            external.update({name: deps - sources.keys() for name, deps in host.items()})
-            return {name: deps & sources.keys() for name, deps in host.items()}
-
-        with patch("lean_artifact_inventory.workspace_modules", return_value=host), \
-             patch("lean_artifact_inventory.project_imports", side_effect=headers), \
+        with patch.object(consumer, "host_header_graph", side_effect=lambda: {name: deps.copy() for name, deps in host.items()}), \
              patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
             for path, expected in (("D5/Markers.lean", False), ("Reg/Plan.lean", True), ("D5/Shared.lean", True)):
                 with self.subTest(path=path):
@@ -113,16 +108,15 @@ class ConsumerTests(unittest.TestCase):
                 consumer.host_source_impact(["D5/Markers.lean"])
 
     def test_only_source_hits_need_headers_and_test_changes_skip_consumers(self):
-        contract, _ = load(consumer.ROOT)
         tests = [".github/scripts/test-omega-ci-workers.py", "src/D5Checks/test_pure_mathlib.py"]
         for purpose in ("pull-request", "push"):
-            self.assertFalse(selection(contract, tests, purpose)["hits"]["omega-consumer"])
-        self.assertEqual(consumer.activation(contract, tests), "skip")
+            self.assertFalse(selected_hits(consumer.ROOT, tests, purpose)["omega-consumer"])
+        self.assertEqual(consumer.activation(tests), "skip")
         source = ["Reg/Example.lean", "Blueprint/Example.md", *tests]
-        self.assertEqual(consumer.activation(contract, source), "headers")
+        self.assertEqual(consumer.activation(source), "headers")
         for shared in consumer.RELEASE_INPUTS | consumer.SHARED:
             with self.subTest(shared=shared):
-                self.assertEqual(consumer.activation(contract, source + [shared]), "run")
+                self.assertEqual(consumer.activation(source + [shared]), "run")
 
     @unittest.skipUnless(importlib.util.find_spec("yaml"), "PyYAML is unavailable")
     def test_workflow_changes_only_trigger_omega_when_its_inputs_change(self):
@@ -145,12 +139,11 @@ jobs:
             (base, base.replace(b"omega-consumer:", b"omega-report:"), "run"),
             (base, base + b"  filemap: [\n", "run"),
         )
-        contract, _ = load(consumer.ROOT)
         paths = [consumer.CURRENT_WORKFLOW, "Meta/FILEMAP.toml"]
         for before, after, expected in variants:
             for old, new in ((before, after), (after, before)):
                 with self.subTest(new=new), patch.object(consumer.subprocess, "check_output", side_effect=[old, new]):
-                    self.assertEqual(consumer.activation(contract, consumer.effective_paths(paths, "a" * 40)),
+                    self.assertEqual(consumer.activation(consumer.effective_paths(paths, "a" * 40)),
                                      expected)
 
     def test_workflow_refinement_falls_back_when_inputs_are_unavailable(self):
@@ -169,7 +162,6 @@ jobs:
         adapter = Mock()
         adapter.import_graph.return_value = ({}, self.graph)
         adapter.consumers.return_value = self.eligible
-        contract, _ = load(consumer.ROOT)
         all_consumers = sorted(name for name in self.eligible if consumer.namespace(name) in consumer.CONSUMER_ROOTS)
         for extra, route, selected, verify in (
             ([], "skip", [], False),
@@ -182,7 +174,7 @@ jobs:
             with self.subTest(extra=extra), patch.object(consumer, "read_changed", return_value=paths), \
                  patch.object(consumer.subprocess, "check_output", side_effect=[before, after] * 2), \
                  patch.object(consumer, "portable_adapter", return_value=(adapter, "lean")):
-                self.assertEqual(consumer.activation(contract, consumer.effective_paths(paths, "a" * 40)), route)
+                self.assertEqual(consumer.activation(consumer.effective_paths(paths, "a" * 40)), route)
                 scope, _, _ = consumer.discover(manifest, "a" * 40)
                 self.assertEqual(scope, {"consumers": selected, "verify_release": verify})
 
@@ -198,19 +190,18 @@ jobs:
                 adapter.assert_not_called()
 
     def test_scribe_makefile_changes_skip_omega(self):
-        contract, _ = load(consumer.ROOT)
-        with patch.object(consumer, "portable_adapter") as adapter, \
-             patch.object(consumer.subprocess, "run") as run:
+        with patch.object(consumer, "portable_adapter") as adapter:
             for paths in (["Makefile"], ["Makefile", ".config/mise/conf.d/scribe.toml", "Meta/FILEMAP.toml"]):
                 with self.subTest(paths=paths), patch.object(consumer, "read_changed", return_value=paths), \
                      patch.object(sys, "argv", ["omega-consumer.py", "--changed", "changed"]):
                     for purpose in ("pull-request", "push"):
-                        self.assertEqual(selection(contract, paths, purpose)["hits"],
+                        self.assertEqual(selected_hits(consumer.ROOT, paths, purpose),
                                          {"current": True, "filemap": True, "omega-consumer": False})
-                    self.assertEqual(consumer.activation(contract, paths), "skip")
-                    consumer.main()
+                    self.assertEqual(consumer.activation(paths), "skip")
+                    with patch.object(consumer.subprocess, "run") as run:
+                        consumer.main()
+                        run.assert_not_called()
                     adapter.assert_not_called()
-                    run.assert_not_called()
 
     def test_only_affected_reg_modules_on_reg_pin_change(self):
         self.assertEqual(consumer.select(self.graph, self.eligible, ["Reg/lake-manifest.json"]),
@@ -301,7 +292,9 @@ jobs:
             root = Path(temporary)
             changed, scope, targets, output = (root / name for name in ("changed", "scope", "targets", "output"))
             changed.write_bytes(b"Reg/Observation.lean\0")
-            with patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed), "GITHUB_OUTPUT": str(output)}, clear=True):
+            with patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed), "GITHUB_OUTPUT": str(output)}):
+                os.environ.pop("OMEGA_SCOPE_FILE", None)
+                os.environ.pop("CI_EXPECTED_BASE", None)
                 with patch.object(sys, "argv", ["omega-consumer.py", "--write-scope", str(scope), "--cache-targets", str(targets)]):
                     consumer.main()
                 self.assertEqual(json.loads(scope.read_text()), {"consumers": ["Reg.Observation"], "verify_release": False})
@@ -342,15 +335,14 @@ jobs:
         self.assertEqual(result.returncode, expected, result.stdout)
 
     def test_required_unit_accounts_for_release_and_dag_on_both_events(self):
-        contract, _ = load(consumer.ROOT)
         cases = [(path,) for path in sorted(consumer.RELEASE_INPUTS | consumer.SHARED)]
         cases.extend([("D5/Pure.lean", "Meta/omegamath-release.json"),
                       ("D5/Pure.lean", ".github/workflows/ci-omega-batch.yml")])
         for changed in cases:
             for purpose in ("pull-request", "push"):
                 with self.subTest(paths=changed, purpose=purpose):
-                    self.assertEqual(consumer.activation(contract, changed), "run")
-                    hits = selection(contract, changed, purpose)["hits"]
+                    self.assertEqual(consumer.activation(changed), "run")
+                    hits = selected_hits(consumer.ROOT, changed, purpose)
                     self.assertTrue(hits["omega-consumer"])
                     self.assertNotIn("omega", hits)
                     needs = {"detect": {"result": "success"},
@@ -362,13 +354,12 @@ jobs:
                     self.assert_required(needs, hits, 1)
 
     def test_required_rejects_failed_source_after_host_only_hit_is_refined_away(self):
-        contract, _ = load(consumer.ROOT)
         paths = ["D5/Pure.lean"]
         for purpose in ("pull-request", "push"):
             with self.subTest(purpose=purpose):
-                hits = selection(contract, paths, purpose)["hits"]
+                hits = selected_hits(consumer.ROOT, paths, purpose)
                 self.assertTrue(hits["omega-consumer"])
-                self.assertEqual(consumer.activation(contract, paths), "headers")
+                self.assertEqual(consumer.activation(paths), "headers")
                 hits["omega-consumer"] = False
                 needs = {"detect": {"result": "success"}, "omega-consumer": {"result": "skipped"},
                          "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}},
@@ -386,7 +377,8 @@ jobs:
             root = Path(temporary)
             changed, scope, targets, plan = (root / name for name in ("changed", "scope", "targets", "plan"))
             for path in ("Meta/omegamath-release.json", ".github/scripts/verify-omegamath-release.py"):
-                with self.subTest(path=path), patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed)}, clear=True):
+                with self.subTest(path=path), patch.dict(os.environ, {"CI_CHANGED_PATHS_FILE": str(changed)}, clear=True), \
+                     patch.object(consumer, "read_changed", return_value=[path]):
                     changed.write_bytes(path.encode() + b"\0")
                     run.reset_mock()
                     with patch.object(sys, "argv", ["omega-consumer.py", "--write-scope", str(scope),
@@ -446,10 +438,31 @@ jobs:
 
 
 class DagTests(unittest.TestCase):
+    def audit_unit(self, name):
+        import omega_consumer_dag as dag
+        source = name.replace(".", "/") + ".lean"
+        row, = dag.unit_rows(consumer.ROOT, "lean", [(source, "a" * 64, ["audit", "both", name, None, {}])])
+        return row["fingerprint"], {**row, "kind": "audit", "module": name}
+
+    def collect(self, plan, parts, output, *, error=None):
+        result = subprocess.run(
+            ["mise", "-C", str(consumer.ROOT / "Meta/omega-official-report"), "exec",
+             "http:trureturing-omega-audit-profile", "--", "trureturing-omega-audit-profile",
+             "collect-reports", str(plan), str(parts), str(output)],
+            capture_output=True, text=True, env=os.environ | {"MISE_ACTIVATE_AGGRESSIVE": "1"},
+        )
+        if error is None:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        else:
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertRegex(result.stderr, error)
+
     def test_one_module_per_unit_and_actual_backend_dependencies(self):
         import omega_consumer_dag as dag
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
+            (root / "Meta").mkdir()
+            (root / "Meta/omega-plan-units").symlink_to(consumer.ROOT / "Meta/omega-plan-units", target_is_directory=True)
             graph = {"OmegaInit.A": set(), "D5.A": {"OmegaInit.A"}, "Reg.B": {"D5.A", "D5.Parent"},
                      "D5.Leaf": {"Mathlib.Fake"}, "D5.Parent": {"D5.Leaf"},
                      "OmegaChecks.InitPort.Hosted": set(), "OmegaChecks.Certificate": set(),
@@ -506,7 +519,6 @@ class DagTests(unittest.TestCase):
 
     def test_collect_keeps_equation_names_emitted_by_different_modules(self):
         import hashlib
-        import omega_consumer_dag as dag
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
             names = ["D5.A", "D5.B"]
@@ -515,8 +527,7 @@ class DagTests(unittest.TestCase):
             (part / "audits").mkdir(parents=True)
             expected = []
             for name in names:
-                key = hashlib.sha256(name.encode()).hexdigest()
-                unit = {**dag.unit_row(key, [name]), "kind": "audit", "module": name}
+                key, unit = self.audit_unit(name)
                 units[key] = unit
                 row = {"module": name, "name": "Shared.f.eq_1", "axioms": ["propext"]}
                 expected.append(row)
@@ -531,23 +542,20 @@ class DagTests(unittest.TestCase):
                                         "compiler_dag": {"units": units}}))
             (part / "result.json").write_text(json.dumps(receipts))
             out = root / "out.json"
-            dag.collect_reports(plan, root / "parts", out)
+            self.collect(plan, root / "parts", out)
             self.assertEqual(json.loads(out.read_bytes())["declarations"], expected)
             report["declarations"].append({**row, "axioms": []})
             data = json.dumps(report).encode()
             (part / "audits" / (key + ".json")).write_bytes(data)
             receipts[key].update(bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
             (part / "result.json").write_text(json.dumps(receipts))
-            with self.assertRaisesRegex(ValueError, "inconsistent official axiom measurement"):
-                dag.collect_reports(plan, root / "parts", out)
+            self.collect(plan, root / "parts", out, error="inconsistent official axiom measurement")
 
     def test_collect_only_verified_complete_unit_reports(self):
         import hashlib
-        import omega_consumer_dag as dag
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
-            key = "a" * 64
-            unit = {**dag.unit_row(key, ["D5.A"]), "kind": "audit", "module": "D5.A"}
+            key, unit = self.audit_unit("D5.A")
             plan = {"selected": ["D5.A"], "report_modules": ["D5.A"],
                     "compiler_dag": {"units": {key: unit}}}
             (root / "plan.json").write_text(json.dumps(plan))
@@ -561,14 +569,12 @@ class DagTests(unittest.TestCase):
             receipt = {**unit, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
                        "cache_id": key, "outcome": "audit"}
             (part / "result.json").write_text(json.dumps({key: receipt}))
-            dag.collect_reports(root / "plan.json", root / "parts", output)
+            self.collect(root / "plan.json", root / "parts", output)
             self.assertEqual(json.loads(output.read_bytes()), report)
             (part / "audits" / (key + ".json")).write_bytes(data + b" ")
-            with self.assertRaisesRegex(ValueError, "digest"):
-                dag.collect_reports(root / "plan.json", root / "parts", output)
+            self.collect(root / "plan.json", root / "parts", output, error="digest")
             (part / "result.json").write_text("{}")
-            with self.assertRaisesRegex(ValueError, "missing"):
-                dag.collect_reports(root / "plan.json", root / "parts", output)
+            self.collect(root / "plan.json", root / "parts", output, error="missing")
 
 
 if __name__ == "__main__":

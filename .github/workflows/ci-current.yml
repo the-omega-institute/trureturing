@@ -159,12 +159,11 @@ jobs:
       - name: Verify the changed generation transport
         shell: bash
         run: |
-          if grep -zEq '^(Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(check-staged-compiler|read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/staged-compiler-check/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             node --test .github/actions/lean-report-cache/test.mjs
             python3 -B .github/scripts/test-read-module-reports.py
             python3 -B .github/scripts/test-compiler-release-coordinator.py
-            python3 -B .github/scripts/test-check-staged-compiler.py
             python3 -B .github/scripts/test-report-backlog.py
             python3 -B .github/scripts/test-report-cache-backfill.py
             python3 -B .github/scripts/test-report-deployment.py
@@ -174,16 +173,18 @@ jobs:
             python3 -B .github/scripts/test-restore-report-progress.py
             python3 -B .github/scripts/test-seed-final-reports.py
           fi
-          if grep -zEq '^(Meta/omega-worker-environment/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(Meta/(omega-product-(pack|restore)|lean-cache-ensure|analysis-toolchain)/mise\.toml|lean-toolchain|Meta/(ci-unit-definition|omega-plan-units|omega-worker-environment)/mise\.toml|Meta/omega-result-collection/mise\.toml|Meta/omega-official-report/mise\.toml|Meta/omega-worker-charge/mise\.toml|Meta/omega-prepare-allowance/mise\.toml|Meta/omega-worker-seal/mise\.toml|Meta/(tools-release|ci-units)\.json|\.github/(actions/lean-compile-checkpoint/[^/]+|scripts/((test-)?omega-(audit-results|consumer|ci-workers|current-products)|omega_consumer_dag|omega_test_selection)\.py|workflows/ci-(current|omega-worker|omega-batch)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B .github/scripts/test-omega-audit-results.py
             /usr/bin/python3 -B .github/scripts/test-omega-consumer.py
             python3 -B .github/scripts/test-omega-ci-workers.py
-            python3 -B .github/scripts/test-omega-current-products.py
+            mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$RUNNER_TEMP/omega-product-toolchain-path"
+            PATH="$(tail -n 1 "$RUNNER_TEMP/omega-product-toolchain-path"):$PATH" python3 -B .github/scripts/test-omega-current-products.py
           fi
-          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake)\.py|Meta/tools-release\.json|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_unit_worker.py
           fi
-          if grep -zEq '^(src/D5Checks/(portable|overlay_cache|test_overlay_cache)\.py|Meta/tools-release\.json|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(src/D5Checks/(host_lake|portable|overlay_cache|test_overlay_cache)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
       - name: Cache the tools used by the protected base snapshot
@@ -499,7 +500,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             options=(--report-selection "$RUNNER_TEMP/lean-report-selection.json")
           fi
-          python3 tools/scripts/workflow/ci_pr_lean.py "$RUNNER_TEMP/changed-paths" --cache-targets --read-plan "$RUNNER_TEMP/current-lean-plan.json" "${options[@]}" > "$targets"
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/hosted-lean-cache-scope exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiled-judge-runtime cache-scope "$GITHUB_WORKSPACE" "$RUNNER_TEMP/current-lean-plan.json" "${options[@]}" > "$targets"
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && jq -e '.roots | length > 0' "$RUNNER_TEMP/lean-report-selection.json" > /dev/null; then
             echo "report-selection=$RUNNER_TEMP/lean-report-selection.json" >> "$GITHUB_OUTPUT"
           fi
@@ -516,6 +517,7 @@ jobs:
           STRATALINT_REPORT_FACT_SELECTION: ${{ runner.temp }}/protected-report-facts.json
         with:
           operation: restore
+          report-runtime-profile: Meta/pr-report-restore
           report-selection: ${{ steps.cache_scope.outputs.report-selection }}
           targets-file: ${{ steps.cache_scope.outputs.targets-file }}
       - name: Restore published compiler shards and eligible Lake seeds
@@ -650,6 +652,7 @@ jobs:
           cache: false
           env: false
       - name: Install the pinned tools release
+        if: hashFiles('Meta/tools-release.json') != ''
         run: python3 .github/scripts/install-tools.py
       - name: Verify the candidate
         env:
@@ -849,10 +852,11 @@ jobs:
         if: steps.toolchain.outcome == 'success'
         name: Install the restored Lean dependencies
         env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
-          python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           lake -d Reg env true
       - name: Install mise for the release check selected by the plan
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -1010,7 +1014,8 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
-      - name: Install the pinned tools release
+      - name: Install tools for the historical Omega report collector
+        if: hashFiles('Meta/omega-official-report/mise.toml') == ''
         run: python3 .github/scripts/install-tools.py
       - uses: actions/download-artifact@v8
         with:

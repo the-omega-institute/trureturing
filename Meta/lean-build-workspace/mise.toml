@@ -1,0 +1,34 @@
+# Source c98aa202460eedfa4d39fd63a606da21c83ea869
+[tools."http:trureturing-compiled-judge-runtime"]
+version = "0.1.0-alpha.10.pr.196"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.10.pr.196/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+checksum = "sha256:0ee2ff4d840f2b32e30fcc9606fd021b905b62fd820077dc9b021a005fa8c02d"
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.10.pr.196/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+checksum = "sha256:b64fd313b3de519dcf14ed271e2630a6b1ac2161b3c62f1c6c25e34a8b00cc7e"
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-alpha.10.pr.196/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+checksum = "sha256:1d31d8b63bf17809219aa4adac0c78170f59120d277e826214590386f2e9421c"
+
+# Source c03e2f63e8bafd2ca886a37946da85648ed5960a
+[tools."http:trureturing-lake-build-plan"]
+version = "0.1.0-alpha.1.pr.114"
+bin = "trureturing-lake-build-plan"
+
+[tools."http:trureturing-lake-build-plan".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-plan-v0.1.0-alpha.1.pr.114/trureturing-lake-build-plan-linux-aarch64"
+checksum = "sha256:5c87afd0e7fddbd398b6fb51f1a1d0e425a8c258608c9deebc1dff95f0ec4e9e"
+
+[tools."http:trureturing-lake-build-plan".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-plan-v0.1.0-alpha.1.pr.114/trureturing-lake-build-plan-linux-x86_64"
+checksum = "sha256:af60bb0e45ddb53849ab8bd2e9ae38137aecfdbcb3d48a7924177340835d10b3"
+
+[tools."http:trureturing-lake-build-plan".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/lake-build-plan-v0.1.0-alpha.1.pr.114/trureturing-lake-build-plan-macos-aarch64"
+checksum = "sha256:82bd4ba4b8fc698f951c81e8b920f05387eb42ff3e02d48e4fb905b5b48e30c7"

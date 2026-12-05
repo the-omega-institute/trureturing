@@ -18,6 +18,10 @@ Each E_i is a real traceless Hermitian effect direction. Its span is the centere
 
 The observer signature records the real trace expectation of every centered effect on each positive trace-one density state. Explicit perturbations about the maximally mixed state identify its injectivity with full centered span; finite-dimensional orthogonal decomposition identifies zero residual with full visibility.
 
+## Finite records for global de Finetti constraints
+
+For separately symmetric extensions of two state spaces, informationally complete prefix measurements extract a common physical product pair for finitely many global polynomial inequalities. The finite error at fixed retained degrees is of order 1/n_A+1/n_B, where n_A and n_B are the extension sizes. The conditional tensor expansion cancels its linear term, and hypergeometric variance controls the remainder. This gives completeness for the bilateral hierarchy posed by Plávala. The Library proof also gives a one-sided finite rate and an exact binary finite-level gap. For a single binary polynomial with maximum zero attained only at an interior bias and with even contact order m there, the largest positive shift that leaves level n feasible is of order n to the power minus m.
+
 ## Gaussian crosstalk and shadow visibility
 
 In multiphoton shadow tomography the ideal frame eigenvalue on each adjoint-tower sector is multiplied by the expected normalized character of a Gaussian unitary crosstalk kick. The first nontrivial sector has a strictly positive multiplier for two or more modes at every real noise strength. Thus a visible adjoint sector remains identifiable, with the inverse on that sector amplified by the reciprocal of its multiplier.

@@ -103,6 +103,7 @@ jobs:
             Meta/analysis-toolchain/mise.toml
             .github/actions/lean-cache-shards/*
             .github/actions/lean-publication-plan/*
+            Meta/compiler-release-catalog/mise.toml
             .github/workflows/ci-compiler-release-writer.yml
             .github/workflows/cache-release-publish.yml
             .github/workflows/report-release-publish.yml

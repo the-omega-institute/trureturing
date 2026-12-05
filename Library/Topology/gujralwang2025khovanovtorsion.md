@@ -101,6 +101,25 @@ spherical embedding. Thus any surviving loopless genus-four residual
 must have at least five branching vertices.
 [Complete proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7403087282)
 
+## Complete five-branch loopless genus-four exclusion
+
+The rank-eight, positive definite, even unimodular signed-Laplacian residual
+with exactly five branching vertices is excluded for arbitrary positive
+edge multiplicities. Every proper positive-edge subnetwork has terminal
+conductance strictly less than one, by the even dual lattice norm of any
+deleted unit-edge incidence. This forces a unique common neighbor of the
+negative-edge endpoints and a singleton terminal leg. An exact exhaustive
+orthant cover of all 136 canonical subdivision patterns gives 364 planar
+marked signed types without a guessed multiplicity bound. Construction of
+actual spherical one-component diagrams and independent Jones calculations
+give 39 Jones polynomials, each with a positive sixth-degree coefficient in
+the necessary no-order-two-torsion quotient. The independent review
+replayed the complete infinite coverage and verified the exact obstruction
+for every actual embedding. The global strict deletion and potential
+constraints extend to the higher-branch residual. The looped and
+six-through-nine-branch cases remain open.
+[Complete proof and independent audit](https://github.com/the-omega-institute/trureturing-requests/issues/1402#issuecomment-7404149911)
+
 ## Order-two Khovanov torsion for every nontrivial almost-alternating knot
 
 Every nontrivial almost-alternating knot in the three-sphere has a

@@ -16,6 +16,16 @@ internal sealed class Question23Document : IScribeDocumentDefinition
         H("Subadditivity of Dao numbers"),
         Blocks(
             Describe.Lean(
+                DescribeId.Create("radical-mul-pow"),
+                DeclarationHandle.Create("D5/S3/Factorization/DaoSubadditivity/Question23.radical_mul_pow"),
+                H("Radical of a shifted ideal"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Let R be a commutative ring, let m be a prime ideal, and let I have radical m. " +
+                    "For every natural number n, the radical of I times m to the power n equals m."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("dao-number"),
                 DeclarationHandle.Create("D5/S3/Factorization/DaoSubadditivity/Question23.daoNumber"),
                 H("Dao number"),

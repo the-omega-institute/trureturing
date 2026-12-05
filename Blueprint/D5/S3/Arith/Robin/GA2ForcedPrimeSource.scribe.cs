@@ -84,7 +84,7 @@ internal sealed class GA2ForcedPrimeSourceDocument : IScribeDocumentDefinition
                         + "All maximizing ties are allowed. The fixed-price maximum in "
                         + "GoldenFutureExtensionMaximum concerns a different objective.")),
                     Paragraph(Text("This proves actual attainment without assuming an "
-                        + "unbounded GA2 supplier, RH failure, or an analytic prime estimate. "
+                        + "unbounded GA2 supplier or an analytic prime estimate. "
                         + "The subsequent own-price insertion and permitted deletion "
                         + "thresholds, lcm inventory characterization, forced 5040p "
                         + "singleton accounting and uniform activation-loss estimate "

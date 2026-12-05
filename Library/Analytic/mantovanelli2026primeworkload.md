@@ -85,7 +85,7 @@ reused without reconstructing its neutral-layer proof.
 
 Lemma `lem:external-extremal-input` and Theorem
 `thm:persistent-obstruction`, §11, select the least global maximizer
-of $G(n)$ on $n>5040$ under RH failure and place this single proper
+of $G(n)$ on $n>5040$ under the right-half-strip zero condition and place this single proper
 GA1–GA2 source at a regular return. They state no unbounded regular
 family with a fixed power-sized excess. The
 [same-source quantified selection](../Arith/caveney2012sacaga.md#the-same-power-excess-family-also-supplies-proper-ga1-sources)

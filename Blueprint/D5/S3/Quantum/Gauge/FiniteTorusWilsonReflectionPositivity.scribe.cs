@@ -178,7 +178,20 @@ internal sealed class FiniteTorusWilsonReflectionPositivityDocument : IScribeDoc
                 + "sign representation adds N − 1 to each plaquette trace. The common multiplier "
                 + "of all weights cancels in the normalized pairing, giving the same obstruction "
                 + "in every positive dimension. This Wilson example uses direct counting. "
-                + "The Lean coupling biconditional above concerns the abstract finite feature kernels.")))));
+                + "The Lean coupling biconditional above concerns the abstract finite feature kernels.")),
+            new DocumentBlock.Section(H("Winding information in thermal gauge records"), Blocks(
+                Paragraph(Text(
+                    "In the abelian thermal model of Cao, Zhang and Watanabe, the full edge records of "
+                    + "disjoint tubes have the same mutual information as their cycle sums. The uniform flat "
+                    + "holonomy contributes a common translation to the two winding sums. An entropy identity "
+                    + "expresses the extra correlation using the relative winding shift and zero-winding flux "
+                    + "readouts. For four-outcome readers the remaining upper bound reduces to event "
+                    + "covariance of those two flux records. At K = 2J, parity-corrected core readings have "
+                    + "mutual information one bit for once winding and zero for twice winding. The optimum "
+                    + "over all four-outcome readers has those values exactly when event covariance of the "
+                    + "zero-winding observations vanishes in the spatial limits. This mixing estimate remains "
+                    + "open in the coupled model. At strongly separated couplings a dilute polymer "
+                    + "construction gives an explicit domain of local equivalence to a flat binary field.")))))));
 
     private static DocumentBlock Node(string id, string name, string title, string prose,
         params LibraryNoteRef[] sources) =>
