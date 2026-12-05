@@ -365,7 +365,7 @@ $\sqrt A\log A\,I_\psi(A)<-\mathcal E(\log A)$. Its bound is on the
 whole actual core in the displayed identity, not on $D^*(A)$.
 
 The [published conditional GA2 family](../Arith/caveney2012sacaga.md#the-published-unbounded-ga2-supplier-under-rh-failure)
-has $N_i\to\infty$ under RH failure. Therefore an eventual lower bound
+has $N_i\to\infty$ under the right-half-strip zero condition. Therefore an eventual lower bound
 $\sqrt A\log A\,I_\psi(A)\ge-\mathcal E(\log A)$ valid at every
 sufficiently large GA2 clock would contradict that existing family.
 This route would need no effective starting point for the eventual
@@ -985,8 +985,7 @@ $$
 
 Such a source would satisfy strict Robin and could not be the selected
 counterexample-level global maximizer. Conditional on the cited source
-reduction, analytic bounds and finite-verification inputs, a failure of RH
-must therefore have its selected least global maximizer at
+reduction, analytic bounds and finite-verification inputs, the existence of a right-half-strip zero would place the selected least global maximizer at
 
 $$
 \boxed{\log N>21\cdot10^{22}.}
@@ -1145,8 +1144,7 @@ $$
 
 The lower clock interval $K/2<A\le e^{50}$ was already paid in (F5)
 and is reused. Thus, conditional on the same cited source reduction,
-core, zero-free region and finite-verification inputs, a failure of RH
-must have its selected least global maximizer at
+core, zero-free region and finite-verification inputs, the existence of a right-half-strip zero would place the selected least global maximizer at
 
 $$
 \boxed{\log N>3\cdot10^{23}.}
@@ -1332,8 +1330,7 @@ $$
 
 Together with the already paid lower range (Z8), this implies,
 conditional on the cited source reduction, core, density and
-finite-verification inputs, that a failure of RH must have its selected
-least global Robin maximizer at
+finite-verification inputs, that a right-half-strip zero would place the selected least global Robin maximizer at
 
 $$
 \boxed{\log N>10^{24}.}
@@ -1522,7 +1519,7 @@ $$
 
 Together with the already paid lower clocks (D7), this implies,
 conditional on the cited source reduction, core, density and
-finite-verification inputs, that RH failure must place the same least
+finite-verification inputs, that the existence of a right-half-strip zero would place the same least
 integer attaining the global Robin-ratio maximum over $n>5040$ at
 
 $$
@@ -1749,7 +1746,7 @@ $$
 
 Together with the previously paid lower clocks (E7), and conditional
 on the same cited source reduction, core, density and finite-verification
-inputs, RH failure must place the selected least global Robin maximizer at
+inputs, the existence of a right-half-strip zero would place the selected least global Robin maximizer at
 
 $$
 \boxed{\log N>10^{34}.}
@@ -1855,7 +1852,7 @@ actual response. The complete unbounded same-source Robin condition remains unpr
 
 ### A further finite restriction of the same selected Robin source
 
-Assume RH fails and the same cited source-reduction, strict-core,
+Assume a nontrivial zeta zero lies in the right half-strip and the same cited source-reduction, strict-core,
 density and finite-verification inputs hold. Let $N>5040$ be the
 least integer attaining the global Robin-ratio maximum. Consider
 

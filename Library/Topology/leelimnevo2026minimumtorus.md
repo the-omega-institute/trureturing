@@ -1737,3 +1737,44 @@ the 25 signed support certificates, leaving at most 26 allowed
 links at degree eleven.
 
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7427367915)
+
+### Signed rim triangles and exterior demands
+
+The cocycle equations of triangles through a fixed nonflat
+rim edge are linearly independent. Each uses a nonflat edge
+to its own third vertex. On a cut, projecting the equation
+space to the omitted coordinates gives an upper bound on
+the period rank. The restriction rank bounds therefore
+limit the triangles through each rim edge. Subtracting these
+limits from seven gives simultaneous exterior membership
+demands.
+
+Integer coface weightings with these stronger demands exclude
+21 additional degree-eleven links. An independent exact replay
+computed the rim bounds on 291 edges and checked all the
+certificates. At most five allowed links remain at degree eleven.
+
+[Proof, five graph codes, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7427938360)
+
+### A single allowed link at degree eleven
+
+Four of the five links can be excluded. The graph of matched
+period differences on contracted spoke blocks bounds the rank
+of cuts involving only rim labels and the center. This gives
+a stronger exterior capacity. The relevant signed star class
+must also avoid the image of every vertex deletion.
+
+For the complement that consists of a pentagon and a
+six-cycle, the nondeletable link cycle requires all fifteen
+exposed tetrahedra. Three full rows of cofaces force a common
+seven-vertex diagonal link, which contradicts complementary
+seven-vertex injectivity. The alternative partial rows leave
+a diagonal with too few link vertices. For the connected
+triangle-free complement, 56,560 admissible signed partitions
+give 617 minimal demands, each excluded by an exact weighting.
+
+The only possible degree-eleven allowed graph is the join
+of a pentagon and a hexagon. The twenty-two-vertex existence
+question remains open.
+
+[Four proofs and independently replayed certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7428243905)

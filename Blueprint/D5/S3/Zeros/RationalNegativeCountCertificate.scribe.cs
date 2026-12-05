@@ -25,7 +25,7 @@ internal sealed class RationalNegativeCountCertificateDocument
                     "Let Q(q,r) be a real two-parameter counting profile. Define the "
                         + "negative-count region by r > 0, Q(q,r) > 0, and a negative "
                         + "scale-weighted radial derivative r times d/dr log Q(q,r). "
-                        + "If this region is open and failure of RH makes it nonempty, then "
+                        + "If this region is open and the negated input proposition makes it nonempty, then "
                         + "it contains a point with both q and r rational.")),
                 Paragraph(Text(
                     "The proof applies the dense rational embedding in each real coordinate, "
@@ -35,7 +35,7 @@ internal sealed class RationalNegativeCountCertificateDocument
                 Paragraph(Text(
                     "The source invokes a negative open set but does not state the analytic "
                         + "hypotheses that establish openness or produce a real witness from "
-                        + "failure of RH. The formal theorem exposes those two bridge facts as "
+                        + "the negated input proposition. The formal theorem exposes those two bridge facts as "
                         + "premises. Positivity of Q at the witness makes the real logarithm "
                         + "semantically nondegenerate, and strict negativity excludes the "
                         + "zero value returned by Lean's total derivative at a "

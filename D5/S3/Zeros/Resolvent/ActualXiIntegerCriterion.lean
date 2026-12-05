@@ -4,7 +4,7 @@
    mirror-E: none(waiver:actual-analytic-zero-source)
    anchors: []
    utility: none
-   digest: RH failure produces a finite integer negative actual xi Hankel direction. -/
+   digest: An off-line zero entails a finite integer negative actual xi Hankel direction. -/
 
 import D5.S3.Zeros.Resolvent.ActualXiDictionary
 import D5.S3.Zeros.ActualZeroGeometry
