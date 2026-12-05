@@ -116,9 +116,9 @@ jobs:
           cp "${overlay[@]}" "$RUNNER_TEMP/bench/"
           # The historical tools predate the benchmark. Keep their original measurement driver.
           protocol=a7985b1df1fda32edec2877343d7bd0494961163
-          lock_entry=$(git ls-tree "$CANDIDATE_SHA" -- Meta/tools-release.json)
+          lock_entry=$(git ls-tree HEAD -- Meta/tools-release.json)
           if [[ -n "$lock_entry" ]]; then
-            protocol=$(git show "$CANDIDATE_SHA:Meta/tools-release.json" | jq -er '.source_sha')
+            protocol=$(git show HEAD:Meta/tools-release.json | jq -er '.source_sha')
           fi
           [[ "$protocol" =~ ^[a-f0-9]{40}$ ]]
           echo "historical_protocol=$protocol" >> "$GITHUB_OUTPUT"
