@@ -46,7 +46,8 @@ private theorem weighted_tetrahedronAverage_bound (a b c : ℝ) :
         have hcast : (n : ℝ) ≤ k := Nat.cast_le.mpr hn
         have hsum : (n : ℝ) + 1 ≤ 2 * (k : ℝ) := by linarith
         have hsquare := pow_le_pow_left₀ (by positivity : 0 ≤ (n : ℝ) + 1) hsum 2
-        exact mul_le_mul_of_nonneg_right (by simpa only [mul_pow, show (2 : ℝ)^2 = 4 by norm_num] using hsquare) hE
+        exact mul_le_mul_of_nonneg_right
+          (by simpa only [mul_pow, show (2 : ℝ) ^ 2 = 4 by norm_num] using hsquare) hE
       _ = _ := by ring
   have hwR : w * (positiveRemainder B k 0 / (k : ℝ) ^ 3) ≤ 12 * E := by
     rw [← mul_div_assoc]
@@ -209,7 +210,16 @@ theorem critical_mass_uniform_bound (m N : ℕ) {a b v : ℝ}
     (htail : ∀ t ∈ D, t < b)
     (α β γ : ℝ) (q : Fin N → ℝ) (hq : ∀ j, (q j)^2 < v) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ), 0 < k → 0 ≤ r → r ≤ 1 →
-      have hb1 : 1 ≤ b := by
+      let n := N + 3
+      let lam := (k : ℝ) * (1 - r)
+      let p := approachingTripleGapVector v α β γ (fun _ => r) q k
+      let HD := reciprocalProduct (D.map (· / b)) (-1)
+      let HG := reciprocalProduct (List.ofFn fun j => (q j)^2 / v) (-1)
+      (1 + lam) * |higherRemainderMass m k n a p /
+          (binomialWeight d (n + k + 1) * (k : ℝ)^3) -
+        (a^m)⁻¹ * b^(n + 1) * HD * HG / (6 * Real.sqrt b) *
+          tetrahedronAverage α β γ (-lam)| ≤ C / k := by
+  have hb1 : 1 ≤ b := by
     have hmem : (1 : ℝ) ∈ depthRates m a := by simp [depthRates]
     rcases List.mem_append.mp (hdepth.mem_iff.mp hmem) with hmax | htailmem
     · exact (List.eq_of_mem_replicate hmax).le
@@ -221,15 +231,6 @@ theorem critical_mass_uniform_bound (m N : ℕ) {a b v : ℝ}
     linarith
   have hD (t : ℝ) (ht : t ∈ D) : 0 ≤ t ∧ t < b :=
     ⟨depthRates_nonneg m ha t (hdepth.mem_iff.mpr (List.mem_append_right _ ht)), htail t ht⟩
-  let n := N + 3
-      let lam := (k : ℝ) * (1 - r)
-      let p := approachingTripleGapVector v α β γ (fun _ => r) q k
-      let HD := reciprocalProduct (D.map (· / b)) (-1)
-      let HG := reciprocalProduct (List.ofFn fun j => (q j)^2 / v) (-1)
-      (1 + lam) * |higherRemainderMass m k n a p /
-          (binomialWeight d (n + k + 1) * (k : ℝ)^3) -
-        (a^m)⁻¹ * b^(n + 1) * HD * HG / (6 * Real.sqrt b) *
-          tetrahedronAverage α β γ (-lam)| ≤ C / k := by
   let n := N + 3
   let U := List.ofFn fun j => (q j)^2 / v
   let HD := reciprocalProduct (D.map (· / b)) (-1)
