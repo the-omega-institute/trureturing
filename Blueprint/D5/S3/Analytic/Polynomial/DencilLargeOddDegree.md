@@ -23,4 +23,3 @@ On −3/4 ≤ x ≤ −1/2, the limiting secant is at least (218144693/340200000
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilLargeOddDegree.endpoint_minimum_of_large_odd_degree`
-- Dependency: [D5/S3/Analytic/Polynomial/DencilSmoothCorrelation](DencilSmoothCorrelation.md)
