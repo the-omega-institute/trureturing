@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Rank-one rational preparations have a three-square reachability criterion. Rank two attains the full rational density-input image.
+Rank-one rational preparations have a three-square reachability criterion. Preparations of rank at most two attain the full rational density-input image.
 
 Write S(x,z) for the two-by-two sheet matrix with diagonal entries (1+z)/2 and (1−z)/2 and off-diagonal entries x/2. The full output output(x,z) is S(x,z) tensored with I₄/4. Each step scales x by r and reverses z. The input M and target N are rational eight-by-eight matrices, and the depth is n = k + 1 for a natural number k. The formulas use the algebraic map step for rational r. The source's physical channel application uses 0 ≤ r ≤ 1.
 
