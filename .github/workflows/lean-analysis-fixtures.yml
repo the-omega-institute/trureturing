@@ -243,11 +243,11 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'gate-authority-installation-dev' &&
-      github.ref == 'refs/heads/integration-ci-gate-authority-installation-dev-5845faceb4-tests'
+      github.ref == 'refs/heads/integration-ci-gate-authority-installation-dev-5845faceb4-tests-macos'
     permissions:
       contents: read
       actions: read
-    runs-on: ubuntu-24.04-arm
+    runs-on: macos-15
     timeout-minutes: 180
     env:
       AUTHORITY_REFS: '{"original":{"base":"1cda96d577d372553a68072fd7f521e7e03aa475","head":"18dc6d71463597271d6e1d4d618d94790d6c7142"},"candidate":{"base":"83af61ab70f408b8a268e6ef7e10aec9ca05414a","head":"5845faceb4404fefeefa449216c2febb2f1ed60e"},"previous-checker":{"base":"6440b4dc83cf329dae57ceb8b204ea3340a9f66a","head":"ba3f204ea291337cbe05587c8f50857ef2f5cf9a"},"previous-runtime":{"base":"2accf7e1e03fe3967c21bae0d48829f6547e5bc1","head":"e3b1ee10b8df7c5a9663afbc7b15f3a9d2b27bb5"},"previous-catalog":{"base":"953115edf8c3da6221201932fcfbd484efceb9ef","head":"8c69a3de5af3967317cb8095da5112f3d68db37e"}}'
@@ -285,7 +285,7 @@ jobs:
         run: git fetch --no-tags --no-write-fetch-head origin 1cda96d577d372553a68072fd7f521e7e03aa475 18dc6d71463597271d6e1d4d618d94790d6c7142 83af61ab70f408b8a268e6ef7e10aec9ca05414a 5845faceb4404fefeefa449216c2febb2f1ed60e 6440b4dc83cf329dae57ceb8b204ea3340a9f66a ba3f204ea291337cbe05587c8f50857ef2f5cf9a 2accf7e1e03fe3967c21bae0d48829f6547e5bc1 e3b1ee10b8df7c5a9663afbc7b15f3a9d2b27bb5 953115edf8c3da6221201932fcfbd484efceb9ef 8c69a3de5af3967317cb8095da5112f3d68db37e
       - name: Check the runner and fixed host revision
         run: |
-          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(uname -sm)" = 'Darwin arm64'
           test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
         with:
