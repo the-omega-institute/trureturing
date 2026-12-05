@@ -53,3 +53,4 @@ For every one-sided word over a finite alphabet with both asymptotic invariants 
 - Truth anchor: `D5/S1/Words/ReturnWords/CassaigneReturnGapBound.four_le_source_product`
 - Truth anchor: `D5/S1/Words/ReturnWords/CassaigneReturnGapBound.recurrenceFunction_eq`
 - Truth anchor: `D5/S1/Words/ReturnWords/CassaigneReturnGapBound.unbounded_four_mul_minGap_le_maxGap`
+- Dependency: [D5/S1/Words/Complexity/MorseHedlund](../Complexity/MorseHedlund.md)
