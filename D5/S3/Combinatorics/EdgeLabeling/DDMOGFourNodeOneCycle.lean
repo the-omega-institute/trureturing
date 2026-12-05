@@ -32,8 +32,10 @@ private theorem thirteen_base_bound {α : Type*} [Fintype α] {n : ℕ}
   -- Each three-element group contributes two distinct offsets in 1 through 5.
   let small (v : α) : ℕ := if (e v).val < 5 then 1 else 0
   have total : ∑ v, small v = 5 := by
-    rw [← e.sum_comp (fun i : Fin 13 => if i.val < 5 then 1 else 0)]
-    decide
+    calc
+      _ = ∑ i : Fin 13, (if i.val < 5 then 1 else 0 : ℕ) :=
+        e.sum_comp (fun i : Fin 13 => if i.val < 5 then 1 else 0)
+      _ = 5 := by decide
   have perGroup (k : ℕ) (hk : k ∈ magnitudes w) :
       8 ≤ 2 * (group w k).card + ∑ v ∈ group w k, small v := by
     have lower := sizes k hk
@@ -41,8 +43,8 @@ private theorem thirteen_base_bound {α : Type*} [Fintype α] {n : ℕ}
     · obtain ⟨a, ha, b, hb, hab, hpair⟩ := triple_offsets e w bal hk (pos k hk) h3
       have hsub : {a, b} ⊆ group w k := by simp [insert_subset, ha, hb]
       have hsum := sum_le_sum_of_subset (f := small) hsub
-      have hsa : small a = 1 := if_pos (by omega)
-      have hsb : small b = 1 := if_pos (by omega)
+      have hsa : small a = 1 := ite_eq_left (by omega)
+      have hsb : small b = 1 := ite_eq_left (by omega)
       simp only [sum_insert (show a ∉ ({b} : Finset α) by simpa using hab),
         sum_singleton, hsa, hsb] at hsum
       omega
