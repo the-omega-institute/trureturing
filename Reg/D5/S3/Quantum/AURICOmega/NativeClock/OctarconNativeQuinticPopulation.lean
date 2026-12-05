@@ -1,12 +1,12 @@
-import D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation
+import D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
 noncomputable section
-namespace Reg.D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation
+namespace Reg.D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation
 open LeanInformationAudit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation
+open _root_.D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation
 
 open _root_.D5.S3.Quantum.AURICOmega.OctarconNativeClockPopulation
 
@@ -42,8 +42,8 @@ def source : Registration arena (type_of% (@native_quintic_population_iff)) wher
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@native_quintic_population_iff) (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation.native_quintic_population_iff.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation.source
+    `D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation.native_quintic_population_iff.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -59,7 +59,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation
+    owner := `D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -112,8 +112,8 @@ def source : Registration arena (type_of% (@native_quintic_count)) where
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@native_quintic_count) (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation.native_quintic_count.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation.Count.source
+    `D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation.native_quintic_count.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation.Count.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -129,7 +129,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation
+    owner := `D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -143,4 +143,4 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   options := #[]
 end Count
 
-end Reg.D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation
+end Reg.D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation

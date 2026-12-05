@@ -1,14 +1,14 @@
-/- GID: D5/S3/Quantum/AURICOmega/OctarconNativeQuinticPopulation
+/- GID: D5/S3/Quantum/AURICOmega/NativeClock/OctarconNativeQuinticPopulation
    generality: I
-   mirror-B: D5/B/S3/Quantum/AURICOmega/OctarconNativeQuinticPopulation
+   mirror-B: D5/B/S3/Quantum/AURICOmega/NativeClock/OctarconNativeQuinticPopulation
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Quantum/AURICOmega/OctarconNativeQuinticPopulation.native_quintic_population_iff; instance=D5/S3/Quantum/AURICOmega/OctarconNativeQuinticPopulation.QuinticPopulation; result=D5/S3/Quantum/AURICOmega/OctarconNativeQuinticPopulation.native_quintic_population_iff
+   utility: kind=checker; basis=terminal=gid:D5/S3/Quantum/AURICOmega/NativeClock/OctarconNativeQuinticPopulation.native_quintic_population_iff; instance=D5/S3/Quantum/AURICOmega/NativeClock/OctarconNativeQuinticPopulation.QuinticPopulation; result=D5/S3/Quantum/AURICOmega/NativeClock/OctarconNativeQuinticPopulation.native_quintic_population_iff
    digest: Supported native rational clock populations match five retention power sums at exactly the multiples of 49545216. -/
 
 import D5.S3.Quantum.AURICOmega.OctarconNativeQuarticPopulation
 
-namespace D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation
+namespace D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation
 
 open OctarconNativeClockPopulation
 open OctarconNativeCubicPopulation
@@ -201,4 +201,4 @@ theorem native_quintic_population_iff (N : ℕ) : QuinticPopulation N ↔ 495452
     | succ k ih => simpa only [Nat.mul_succ] using quintic_add ih quintic_frame49545216
 
 
-end D5.S3.Quantum.AURICOmega.OctarconNativeQuinticPopulation
+end D5.S3.Quantum.AURICOmega.NativeClock.OctarconNativeQuinticPopulation

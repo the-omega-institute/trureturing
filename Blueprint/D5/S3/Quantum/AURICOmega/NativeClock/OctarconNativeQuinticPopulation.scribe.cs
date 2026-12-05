@@ -2,11 +2,11 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.NativeClock;
 
 internal sealed class OctarconNativeQuinticPopulationDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/AURICOmega/OctarconNativeQuinticPopulation";
+    private const string Module = "D5/S3/Quantum/AURICOmega/NativeClock/OctarconNativeQuinticPopulation";
 
     private static Formula Call(string name, params Formula[] arguments) =>
         new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
