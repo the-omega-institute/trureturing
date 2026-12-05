@@ -22,7 +22,9 @@ open DDMOGThreeNodeOrnaments
 open DDMOGThreeNodeOrnaments.OrnamentBlocks
 open AceskaLortRippergerSparsest14
 
-private theorem twelve_impossible {α : Type*} [Fintype α] {n : ℕ}
+/-- Twelve consecutive ornament labels above a base of order at least four
+cannot form four balanced positive magnitude groups of size at least three. -/
+theorem twelve_impossible {α : Type*} [Fintype α] {n : ℕ}
     (e : α ≃ Fin 12) (w : α → ℤ) (hn : 4 ≤ n) (bal : Balanced n e w)
     (four : (magnitudes w).card = 4)
     (pos : ∀ k ∈ magnitudes w, 0 < k)
