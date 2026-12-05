@@ -37,8 +37,9 @@ internal sealed class MinimumDocument : IScribeDocumentDefinition
                     + "base order five. At length fifteen, balance and the zero sum of internal cycle weights "
                     + "leave only base orders four, six and eight. "
                     + "The finite checker enumerates balanced covers and assignments of distinct signed magnitudes. "
-                    + "Its trace follows the predecessor-minus-successor constraints by traversing every second "
-                    + "vertex of the odd cycle and checking an open path of distinct offsets. "
+                    + "The trace starts at offset one and tries each possible successor. At each step it "
+                    + "subtracts the current vertex's weight from the predecessor offset to obtain the next "
+                    + "offset, which must be unused. The check follows consecutive vertices along an open path. "
                     + "The completeness theorem shows that every feasible cyclic labeling passes this necessary "
                     + "check. The length-thirteen and length-fifteen certificates reject "
                     + "all the indicated orders.")),

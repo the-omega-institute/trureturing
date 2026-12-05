@@ -17,7 +17,7 @@ open scoped List
 
 namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
 
-open private CoverPath CoverPath.length_eq absSum assign15 assign15_complete
+open private CoverPath CoverPath.length_eq CoverPath.nonempty_points absSum assign15 assign15_complete
   budget_three choices cover15_complete cover15_data
   filter_eq_of_sublist largest_sides max_side_ge_two max_side_identity split_data
   test units_of_max from D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.FineShards
@@ -144,11 +144,11 @@ private theorem orderEight_shape {s : Split} {ss : List Split}
     obtain ⟨_, sub, perm, _⟩ := hpath.groups List.nodup_range' t ht
     exact perm.symm.nodup ((show (offsets 15).Nodup from List.nodup_range').sublist sub)
   have lo (t) (ht : t ∈ s :: ss) :=
-    max_side_ge_two (by decide) t (hnd t ht) (hpath.nonempty_points t ht) (hbal t ht)
+    max_side_ge_two (by decide) t (hnd t ht) (CoverPath.nonempty_points hpath t ht) (hbal t ht)
   have budget : absSum (s :: ss) = 3 := budget_three (by decide) hp hbal hcount
   have high := largest_sides size hp.length_eq budget lo
   have unit (t) (ht : t ∈ s :: ss) := units_of_max (by decide) t (high t ht) (hnd t ht)
-    (hpath.nonempty_points t ht) (fun x hx => by
+    (CoverPath.nonempty_points hpath t ht) (fun x hx => by
       obtain ⟨_, sub, perm, _⟩ := hpath.groups List.nodup_range' t ht
       have hr := List.mem_range'_1.mp (sub.subset (perm.mem_iff.mp hx))
       omega) (hbal t ht)

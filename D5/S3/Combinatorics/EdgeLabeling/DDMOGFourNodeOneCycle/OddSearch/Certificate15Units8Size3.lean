@@ -18,12 +18,6 @@ namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
 
 namespace OrderEight
 
-private def rows2 : List (List (List ℕ × List ℕ)) := [
-  [([1, 2], [11]), ([3, 4], [15]), ([5, 6, 8], [13, 14]), ([7, 12], [9, 10])]]
-
-private theorem rows2_exact : (rows 2).Perm rows2 := by
-  decide +kernel
-
 def rows3 : List (List (List ℕ × List ℕ)) := [
   [([1, 3], [12]), ([2, 4], [14]), ([5, 6, 9], [13, 15]), ([7, 11], [8, 10])],
   [([1, 3], [12]), ([2, 5], [15]), ([4, 6, 9], [13, 14]), ([7, 11], [8, 10])]]
@@ -60,17 +54,6 @@ def rows6 : List (List (List ℕ × List ℕ)) := [
 
 theorem rows6_exact : (rows 6).Perm rows6 := by
   decide +kernel
-
--- The five nonempty shards exhaust the 18 distinct signed covers.
-private theorem rows_total :
-    ((List.range' 2 5).flatMap rows).length = 18 ∧
-    ((List.range' 2 5).flatMap rows).Nodup := by
-  change (rows 2 ++ (rows 3 ++ (rows 4 ++ (rows 5 ++ rows 6)))).length = 18 ∧
-    (rows 2 ++ (rows 3 ++ (rows 4 ++ (rows 5 ++ rows 6)))).Nodup
-  have all := (rows2_exact.append (rows3_exact.append (rows4_exact.append
-    (rows5_exact.append rows6_exact))))
-  have unique : (rows2 ++ (rows3 ++ (rows4 ++ (rows5 ++ rows6)))).Nodup := by decide
-  exact ⟨all.length_eq.trans (by decide), all.symm.nodup unique⟩
 
 end OrderEight
 
