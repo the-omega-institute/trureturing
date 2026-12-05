@@ -32,11 +32,18 @@ internal sealed class DDMOGFiveNodeFamiliesDocument : IScribeDocumentDefinition
                     + "in the two sign classes must have equal sums. Hence the total of all cycle labels "
                     + "is even. For triangles with p congruent to two modulo four there are 3p labels, "
                     + "whose total is odd at every base order.")),
-                Paragraph(Text("The five-square seed and the eight-triangle seed each use magnitudes "
-                    + "1 through 5 and have equal counts and equal offset sums in the two sign classes "
+                Paragraph(Text("The five-square seed uses cyclic offset rows (1,2,5,4), (3,8,7,6), "
+                    + "(9,10,14,13), (11,15,16,12) and (17,19,18,20). The eight-triangle seed uses "
+                    + "(1,2,4), (3,6,5), (7,10,8), (9,11,12), (13,14,18), (15,20,16), "
+                    + "(17,22,21) and (19,23,24). Each uses magnitudes "
+                    + "1 through 5, with equal counts and equal offset sums in the two sign classes "
                     + "at each magnitude. A uniform label shift preserves these equalities, so both seeds "
-                    + "balance at every base order at least five. The seven- and nine-triangle seeds "
-                    + "use the same five magnitudes and balance at orders seven and six, respectively.")),
+                    + "balance at every base order at least five.")),
+                Paragraph(Text("At base order seven the seven-triangle rows are (1,2,3), (4,5,8), "
+                    + "(6,10,11), (7,12,9), (13,17,14), (15,20,19) and (16,18,21). At base order six "
+                    + "the nine-triangle rows are (1,2,4), (3,6,8), (5,10,7), (9,13,14), (11,16,12), "
+                    + "(15,19,18), (17,20,21), (22,25,26) and (23,27,24). To obtain the cycle labels, "
+                    + "add the base order to each offset. Both labelings balance on magnitudes 1 through 5.")),
                 Paragraph(Text("Append consecutive translated copies of a balanced single square using "
                     + "magnitude 1 to reach every square count of at least five. For triangles, append a "
                     + "balanced block of four triangles using magnitudes 1, 2 and 3. Both appended blocks "
@@ -61,10 +68,10 @@ internal sealed class DDMOGFiveNodeFamiliesDocument : IScribeDocumentDefinition
         var labeling = F.Id("g");
         var order = Apply(Qualified("Fintype", "card"), vertices);
         var residue = Call("mod", p, D(4));
-        var twice = Eq(residue, D(2));
-        var length = Call("ite", twice, D(4), D(3));
+        var residueTwo = Eq(residue, D(2));
+        var length = Call("ite", residueTwo, D(4), D(3));
         var least = Call("IsLeast", Call("FiveNodeLengths", p), length);
-        var evenResidue = new Formula.Logic(Eq(residue, D(0)), FormulaLogicOperator.Or, twice);
+        var evenResidue = new Formula.Logic(Eq(residue, D(0)), FormulaLogicOperator.Or, residueTwo);
         var allowedOrder = Call("ite", evenResidue, Le(D(5), order),
             Eq(order, Call("ite", Eq(residue, D(3)), D(7), D(6))));
         var oriented = Apply(Qualified("Std", "Asymm"), Apply(Qualified("Digraph", "Adj"), graph));

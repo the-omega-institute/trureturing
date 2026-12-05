@@ -12,6 +12,7 @@ namespace Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFamilies
 open LeanInformationAudit
 open _root_.D5.S3.Combinatorics.EdgeLabeling.AceskaLortRippergerSparsest14
 open _root_.D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFamilies
+open _root_.D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 private abbrev signature : Signature :=
