@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Quantum/PureState/CubeAntipodeInstruments
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Data.Matrix.Mul]
+   anchors: [mathlib/module/Mathlib.Analysis.CStarAlgebra.CStarMatrix]
    utility: none
    digest: Four copies admit a heralded orthogonal-state preparation on the cube rays and five copies admit a deterministic channel. -/
 
