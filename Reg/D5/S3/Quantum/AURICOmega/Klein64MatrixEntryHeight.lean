@@ -20,13 +20,13 @@ private def erased : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (D : ℕ), 0 < D → ∀ (a b : ℤ), (a.gcd b).gcd D = 1 →
+  Law R := ∀ (D : ℕ), 0 < D → ∀ (a b : ℤ), (∃ u v w : ℤ, a*u + b*v + (D:ℤ)*w = 1) →
     IsLeast {H : ℕ | 0 < H ∧ clears H (output ((a : ℚ) / D) ((b : ℚ) / D))}
       (R.readout () ⟨D, a⟩ b)
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have impossible := (h 1 (by decide) 1 0 (by decide)).1.1
+  have impossible := (h 1 (by decide) 1 0 ⟨0,0,1,by norm_num⟩).1.1
   exact (Nat.lt_irrefl 0) impossible
 
 def source : Registration arena (type_of% @exact_height) where

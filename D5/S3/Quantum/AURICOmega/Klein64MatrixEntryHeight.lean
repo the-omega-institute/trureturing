@@ -140,12 +140,27 @@ private theorem clears_iff (H D : ℕ) (hd : 0<D) (a b : ℤ) (prim : (a.gcd b).
       rw [hl,show 8*(D:ℤ)*l=4*D*(2*l) by ring]
       exact (at_four D hd a b (2*l) prim).2 (Or.inl ⟨l,rfl⟩)
 
-/-- The least positive common denominator of the actual eight-by-eight rational output. -/
-theorem exact_height (D : ℕ) (hd : 0<D) (a b : ℤ) (prim : (a.gcd b).gcd D=1) :
+private theorem exact_height_of_gcd (D : ℕ) (hd : 0<D) (a b : ℤ) (prim : (a.gcd b).gcd D=1) :
     IsLeast {H : ℕ | 0<H ∧ clears H (output ((a:ℚ)/D) ((b:ℚ)/D))} (height D a b) := by
   constructor
   · exact ⟨by unfold height; split <;> positivity, (clears_iff _ D hd a b prim).2 (dvd_refl _)⟩
   · intro n hn
     exact Nat.le_of_dvd hn.1 ((clears_iff _ D hd a b prim).1 hn.2)
+
+/-- The least positive common denominator of the actual eight-by-eight rational output.
+The integer Bézout certificate expresses primitivity of the coordinate triple. -/
+theorem exact_height (D : ℕ) (hd : 0 < D) (a b : ℤ)
+    (prim : ∃ u v w : ℤ, a*u + b*v + (D:ℤ)*w = 1) :
+    IsLeast {H : ℕ | 0 < H ∧ clears H (output ((a:ℚ)/D) ((b:ℚ)/D))} (height D a b) := by
+  apply exact_height_of_gcd D hd a b
+  obtain ⟨u,v,w,c⟩ := prim
+  let g := (a.gcd b).gcd D
+  have gab : (g:ℤ) ∣ (a.gcd b : ℤ) := by exact_mod_cast Nat.gcd_dvd_left (a.gcd b) D
+  have gd : (g:ℤ) ∣ (D:ℤ) := by exact_mod_cast Nat.gcd_dvd_right (a.gcd b) D
+  have ga := gab.trans (Int.gcd_dvd_left a b)
+  have gb := gab.trans (Int.gcd_dvd_right a b)
+  have h := dvd_add (dvd_add (dvd_mul_of_dvd_left ga u) (dvd_mul_of_dvd_left gb v)) (dvd_mul_of_dvd_left gd w)
+  rw [c] at h
+  exact Nat.dvd_one.mp (show g ∣ 1 by exact_mod_cast h)
 
 end D5.S3.Quantum.AURICOmega.Klein64MatrixEntryHeight
