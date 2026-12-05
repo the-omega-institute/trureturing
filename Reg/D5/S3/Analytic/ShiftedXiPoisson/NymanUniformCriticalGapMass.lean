@@ -28,7 +28,7 @@ open _root_.D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound (simple
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open MeasureTheory
 
-private abbrev Parameters := ℕ × ℕ × ℝ × ℕ
+private abbrev Parameters := Σ _ : ℕ, Σ _ : ℕ, Σ _ : ℝ, ℕ
 
 private abbrev massSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Parameters
