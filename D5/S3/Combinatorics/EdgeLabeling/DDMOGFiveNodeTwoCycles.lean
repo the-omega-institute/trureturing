@@ -266,4 +266,113 @@ theorem twoCycles_fiveNode_bounds :
     subst n
     exact ⟨rfl, e, fits, bal, five⟩
 
+private abbrev SidePartition := List (List ℤ × List ℤ)
+
+private def octagonLabels : List ℤ := (List.range' 6 16).map Int.ofNat
+
+private def withoutLabels (remaining : List ℤ) (used : Finset ℤ) : List ℤ :=
+  remaining.filter fun x => x ∉ used
+
+private def enumerateSides : List ℤ → List ℤ → List SidePartition
+  | [], [a, b, c, d] => if a + d = b + c then [[([a, d], [b, c])]] else []
+  | [], _ => []
+  | x :: xs, remaining =>
+    remaining.flatMap fun a =>
+      remaining.flatMap fun b =>
+        if a < b ∧ a + b = x then
+          (enumerateSides xs (withoutLabels remaining {a, b})).map (([x], [a, b]) :: ·)
+        else []
+
+private def singletonChoices : List (List ℤ) :=
+  (octagonLabels.sublistsLen 4).filter fun xs => 76 ≤ xs.sum
+
+private def enumeratePartitions : List SidePartition :=
+  singletonChoices.flatMap fun xs => enumerateSides xs (withoutLabels octagonLabels xs.toFinset)
+
+private def sidePartitions : List SidePartition :=
+  [[([16],[6,10]),([19],[7,12]),([20],[9,11]),([21],[8,13]),([14,18],[15,17])],
+   [([16],[6,10]),([19],[8,11]),([20],[7,13]),([21],[9,12]),([14,18],[15,17])],
+   [([16],[7,9]),([19],[6,13]),([20],[8,12]),([21],[10,11]),([14,18],[15,17])],
+   [([17],[6,11]),([19],[9,10]),([20],[8,12]),([21],[7,14]),([13,18],[15,16])],
+   [([17],[7,10]),([19],[8,11]),([20],[6,14]),([21],[9,12]),([13,18],[15,16])],
+   [([17],[8,9]),([19],[7,12]),([20],[6,14]),([21],[10,11]),([13,18],[15,16])],
+   [([18],[7,11]),([19],[9,10]),([20],[8,12]),([21],[6,15]),([13,17],[14,16])],
+   [([18],[8,10]),([19],[7,12]),([20],[9,11]),([21],[6,15]),([13,17],[14,16])]]
+
+private theorem withoutLabels_toFinset (xs : List ℤ) (s : Finset ℤ) :
+    (withoutLabels xs s).toFinset = xs.toFinset \ s := by
+  ext x
+  simp [withoutLabels]
+
+private theorem enumerateSides_complete (partners : ℤ → ℤ × ℤ)
+    {xs remaining : List ℤ} {a b c d : ℤ} (distinct : xs.Nodup)
+    (ordered : remaining.Pairwise (· < ·))
+    (quad_order : [a, b, c, d].Pairwise (· < ·)) (quad_sum : a + d = b + c)
+    (pairs : ∀ x ∈ xs, (partners x).1 < (partners x).2 ∧ (partners x).1 + (partners x).2 = x)
+    (disjoint_pairs : (xs.toFinset : Set ℤ).PairwiseDisjoint
+      (fun x => ({(partners x).1, (partners x).2} : Finset ℤ)))
+    (disjoint_quad : ∀ x ∈ xs, Disjoint ({(partners x).1, (partners x).2} : Finset ℤ) {a, b, c, d})
+    (cover : remaining.toFinset =
+      (xs.toFinset.biUnion fun x => {(partners x).1, (partners x).2}) ∪ {a, b, c, d}) :
+    (xs.map (fun x => ([x], [(partners x).1, (partners x).2])) ++ [([a, d], [b, c])]) ∈
+      enumerateSides xs remaining := by
+  induction xs generalizing remaining with
+  | nil =>
+    have heq : remaining = [a, b, c, d] := ordered.eq_of_mem_iff quad_order fun x => by
+      simpa using congrArg (fun s : Finset ℤ => x ∈ s) cover
+    subst remaining
+    simp [enumerateSides, quad_sum]
+  | cons x xs ih =>
+    let P (z : ℤ) : Finset ℤ := {(partners z).1, (partners z).2}
+    have hd := List.nodup_cons.mp distinct
+    have hp : ∀ z ∈ xs, z ∈ x :: xs := fun z hz => List.mem_cons_of_mem x hz
+    have heq : remaining.toFinset = P x ∪ (xs.toFinset.biUnion P ∪ {a, b, c, d}) := by
+      simpa only [P, List.toFinset_cons, biUnion_insert, union_assoc] using cover
+    have hdisj : Disjoint (P x) (xs.toFinset.biUnion P ∪ {a, b, c, d}) := by
+      refine disjoint_union_right.mpr ⟨(disjoint_biUnion_right _ _ _).mpr ?_, disjoint_quad x (by simp)⟩
+      intro y hy
+      exact disjoint_pairs (by simp) (by simpa using hp y (List.mem_toFinset.mp hy))
+        (fun h => hd.1 (h ▸ List.mem_toFinset.mp hy))
+    have hleft : (partners x).1 ∈ remaining := List.mem_toFinset.mp (by rw [heq]; simp [P])
+    have hright : (partners x).2 ∈ remaining := List.mem_toFinset.mp (by rw [heq]; simp [P])
+    have hfiltered : (withoutLabels remaining (P x)).toFinset =
+        xs.toFinset.biUnion P ∪ {a, b, c, d} := by
+      rw [withoutLabels_toFinset, heq, union_sdiff_cancel_left hdisj]
+    rw [enumerateSides, List.mem_flatMap]
+    refine ⟨_, hleft, List.mem_flatMap.mpr ⟨_, hright, ?_⟩⟩
+    rw [ite_eq_left (pairs x (by simp))]
+    exact List.mem_map.mpr ⟨_, ih hd.2 (ordered.sublist List.filter_sublist)
+      (fun y hy => pairs y (hp y hy))
+      (fun y hy z hz hne => disjoint_pairs
+        (by simpa using hp y (List.mem_toFinset.mp hy))
+        (by simpa using hp z (List.mem_toFinset.mp hz)) hne)
+      (fun y hy => disjoint_quad y (hp y hy)) hfiltered, rfl⟩
+
+private theorem octagonLabels_ordered : octagonLabels.Pairwise (· < ·) := by decide
+
+private theorem enumeratePartitions_complete (partners : ℤ → ℤ × ℤ)
+    {singles : List ℤ} {a b c d : ℤ}
+    (ordered : singles.Pairwise (· < ·)) (labels : singles ⊆ octagonLabels)
+    (four : singles.length = 4) (threshold : 76 ≤ singles.sum)
+    (quad_order : [a, b, c, d].Pairwise (· < ·)) (quad_sum : a + d = b + c)
+    (pairs : ∀ x ∈ singles, (partners x).1 < (partners x).2 ∧ (partners x).1 + (partners x).2 = x)
+    (disjoint_pairs : (singles.toFinset : Set ℤ).PairwiseDisjoint
+      (fun x => ({(partners x).1, (partners x).2} : Finset ℤ)))
+    (disjoint_quad : ∀ x ∈ singles, Disjoint ({(partners x).1, (partners x).2} : Finset ℤ) {a, b, c, d})
+    (cover : octagonLabels.toFinset \ singles.toFinset =
+      (singles.toFinset.biUnion fun x => {(partners x).1, (partners x).2}) ∪ {a, b, c, d}) :
+    (singles.map (fun x => ([x], [(partners x).1, (partners x).2])) ++ [([a, d], [b, c])]) ∈
+      enumeratePartitions := by
+  have sub := List.sublist_of_subperm_of_pairwise
+    (List.subperm_of_subset ordered.nodup labels) ordered octagonLabels_ordered
+  refine List.mem_flatMap.mpr ⟨singles, ?_, ?_⟩
+  · exact List.mem_filter.mpr ⟨List.mem_sublistsLen.mpr ⟨sub, four⟩, decide_eq_true threshold⟩
+  · exact enumerateSides_complete partners ordered.nodup
+      (octagonLabels_ordered.sublist List.filter_sublist) quad_order quad_sum
+      pairs disjoint_pairs disjoint_quad (by rwa [withoutLabels_toFinset])
+
+private theorem enumeratePartitions_eq :
+    enumeratePartitions.toFinset = sidePartitions.toFinset := by
+  decide +kernel
+
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeTwoCycles
