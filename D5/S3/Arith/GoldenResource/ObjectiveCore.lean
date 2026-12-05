@@ -11,6 +11,16 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Data.Nat.Cast.Field
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 
+/-!
+# Divisor sums and the resource objective
+
+For a positive integer, the sum of the reciprocals of its divisors is the sum
+of its divisors divided by the integer. The resource objective takes the
+logarithm of this ratio and subtracts the price times the logarithm of the
+integer. A prime-local objective uses the finite geometric sum of reciprocal
+powers of the prime.
+-/
+
 open Finset
 
 namespace D5.S3.Arith.GoldenResourceOptimalInteger
