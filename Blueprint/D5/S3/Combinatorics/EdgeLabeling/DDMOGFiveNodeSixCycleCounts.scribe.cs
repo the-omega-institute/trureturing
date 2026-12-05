@@ -30,8 +30,10 @@ internal sealed class DDMOGFiveNodeSixCycleCountsDocument : IScribeDocumentDefin
                 Paragraph(Text("The five attachment vertices correspond to five positive magnitudes of "
                     + "the internal weights. The sums of the ornament labels with opposite signs agree "
                     + "within each magnitude class. Since the labels are positive and distinct, each class "
-                    + "needs at least three labels, giving 6p at least 15. For p = 3 the total label sum is "
-                    + "18n+171, which is odd, while balance forces the sum to be even.")),
+                    + "needs at least three labels. DDMOGFiveNodeCycleCounts.labelCount_ge then gives "
+                    + "6p at least 15, so p is at least three. Feasibility with p = 3 would make six a "
+                    + "feasible common length for three cycles, but "
+                    + "DDMOGFiveNodeThreeCycles.threeCycles_fiveNode_minimum bounds that length below by seven.")),
                 Paragraph(Text("On the edgeless base labeled 1 through 5, the cycles have cyclic label rows "
                     + "(6,8,11,9,7,13), (24,28,27,29,25,26), (10,12,14,17,15,16), and (18,20,19,23,21,22). "
                     + "The internal weight is the predecessor label minus the successor label. Each "

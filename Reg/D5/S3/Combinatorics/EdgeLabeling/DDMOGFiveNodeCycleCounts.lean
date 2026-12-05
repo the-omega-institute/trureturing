@@ -11,6 +11,7 @@ namespace Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeCycleCounts
 
 open LeanInformationAudit
 open _root_.D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeCycleCounts
+open _root_.D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
 private abbrev signature : Signature :=
@@ -85,5 +86,86 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   continuation := .unknown
   familyRecord := none
   options := #[]
+
+namespace LabelCount
+
+universe u
+
+private abbrev Params := Σ α : Type u, Σ _ : Fintype α, α → ℤ
+
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature Params.{u} (fun _ => ℕ) (fun _ => ℕ)
+
+private def actual : Realization signature.{u} :=
+  realize signature (fun _ p k => (@group p.1 p.2.1 p.2.2 k).card) (fun e => nomatch e)
+
+private def inflated : Realization signature.{u} :=
+  realize signature (fun _ _ _ => 5) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature.{u}
+  Law R := ∀ {α : Type u} [inst : Fintype α] {m a : ℕ}
+    (_ : α ≃ Fin m) (w : α → ℤ), (magnitudes w).card = 5 →
+      (∀ k ∈ magnitudes w, a ≤ R.readout () ⟨α, inst, w⟩ k) → 5 * a ≤ m
+
+private abbrev weights (i : ULift.{u} (Fin 5)) : ℤ := i.down.val
+
+private theorem inflated_fails : ¬ arena.{u}.Law inflated := by
+  intro h
+  have bad := h (a := 5) (Equiv.ulift : ULift.{u} (Fin 5) ≃ Fin 5) weights
+    (by decide) (fun _ _ => Nat.le_refl 5)
+  exact (by decide : ¬ 5 * 5 ≤ 5) bad
+
+private theorem dependence : ObservationalDependence signature.{u} actual := by
+  intro role
+  cases role
+  exact ⟨⟨ULift.{u} (Fin 5), inferInstance, weights⟩, 0, 5, by decide⟩
+
+def family : Registration arena.{u} (type_of% @labelCount_ge.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@labelCount_ge.{u}, inflated, inflated_fails⟩
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    arena.Law actual inflated inflated_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@labelCount_ge.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := .str
+    `D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeCycleCounts.labelCount_ge
+    "__information_unit"
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeCycleCounts.LabelCount.family
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := .anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨family.{u}⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ p k => (@group p.1 p.2.1 p.2.2 k).card)
+    (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeCycleCounts
+    definition := none
+    coordinates := #[0, 5]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body",
+        "domain", "body", "body", "arg"]
+      stateBinder := 7
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end LabelCount
 
 end Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeCycleCounts
