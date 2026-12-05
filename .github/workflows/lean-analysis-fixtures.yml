@@ -243,7 +243,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'protected-source-transport' &&
-      github.ref == 'refs/heads/integration-ci-pr-report-restore-prepared-c268e3ce90'
+      github.ref == 'refs/heads/integration-ci-pr-report-restore-fixed-5f7dd527ce'
     permissions:
       contents: read
       actions: read
@@ -254,8 +254,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
-      LEGACY_SEED_REFS: '{"lane":"fixed","base":"e015441d7304fe591360813953ce241eccc0a1c5","head":"91a688cde7de6c384ed25d1b45f9962ce8cabe17","refs":{"original":"e015441d7304fe591360813953ce241eccc0a1c5","candidate":"91a688cde7de6c384ed25d1b45f9962ce8cabe17","rollback":"43640b08763e12716478c79368c975f9d4071b74"},"cold":{"original":"bd517af33fb27b729b0db77612b0fc7e3e3ed584","candidate":"c268e3ce90d7f1badf0d54dab43dfeaaf5e54170","rollback":"8fe6e7a7e4cb336d9841961cb3287b04b1f8f9fc"},"action":".github/actions/lean-cache-shards/legacy-seed.mjs","profile":"Meta/legacy-seed-index/mise.toml","release":"https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.12.pr.198","prior":"0.1.0-alpha.11.pr.129"}'
-      RETIRED_HOST: c268e3ce90d7f1badf0d54dab43dfeaaf5e54170
+      REPORT_RESTORE_REFS: '{"lane":"fixed","base":"55c474c6e4df3107f96923cb53e6811c45a07aaa","head":"5f7dd527ce4f1085b036046beef115a0efa2f5d2","refs":{"historical":"55c474c6e4df3107f96923cb53e6811c45a07aaa","candidate":"5f7dd527ce4f1085b036046beef115a0efa2f5d2","rollback":"2382d4d11c0348513a79368e67ea243522593302"},"cold":{"historical":"eab2902270ad6ec4a53c5d07a105e977e516f9a7","candidate":"2a91288049b81461bc4dc72407eea80f32379240","rollback":"1daaba7577250cb496e4d9bb033829e18d80d38e"},"profile":"Meta/pr-report-restore/mise.toml","files":[".github/actions/lean-report-cache/action.yml",".github/actions/lean-report-cache/run.mjs",".github/workflows/ci-current.yml","Meta/FILEMAP.toml","Meta/pr-report-restore/mise.toml"],"release":"https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiled-judge-runtime-v0.1.0-alpha.19.pr.200","source":"dc543c1d20d13726ab07f5f4c4962022f32725c5","tag":"compiled-judge-runtime-v0.1.0-alpha.19.pr.200","prior":"544709d4b6a925d37fe13c194c3aa262812b5f29"}'
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -282,11 +281,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: 'c268e3ce90d7f1badf0d54dab43dfeaaf5e54170'
+          ref: 'eab2902270ad6ec4a53c5d07a105e977e516f9a7'
           fetch-depth: 2
           persist-credentials: false
       - name: Fetch the two immutable comparison trees
-        run: git fetch --no-tags --depth=2 origin bd517af33fb27b729b0db77612b0fc7e3e3ed584 c268e3ce90d7f1badf0d54dab43dfeaaf5e54170 8fe6e7a7e4cb336d9841961cb3287b04b1f8f9fc
+        run: git fetch --no-tags --depth=2 origin 55c474c6e4df3107f96923cb53e6811c45a07aaa 5f7dd527ce4f1085b036046beef115a0efa2f5d2 2382d4d11c0348513a79368e67ea243522593302 eab2902270ad6ec4a53c5d07a105e977e516f9a7 2a91288049b81461bc4dc72407eea80f32379240 1daaba7577250cb496e4d9bb033829e18d80d38e
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
