@@ -1,0 +1,61 @@
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderFour.FastTrace
+
+/-! The length-fifteen certificate for size 4 and second offset 4 at order four. -/
+
+set_option autoImplicit false
+set_option maxRecDepth 4096
+set_option maxHeartbeats 20000000
+set_option Elab.async false
+
+namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
+open OrderFour
+
+private def groups : List Split := firstGroups 4 4
+private def check : Split → Bool := checkGroupBits
+
+private theorem slice1 : checkSlice groups check 1 0 = false := by
+  decide +kernel
+
+private theorem slice2 : checkSlice groups check 1 1 = false := by
+  decide +kernel
+
+private theorem slice3 : checkSlice groups check 1 2 = false := by
+  decide +kernel
+
+private theorem slice4 : checkSlice groups check 1 3 = false := by
+  decide +kernel
+
+private theorem slice5 : checkSlice groups check 1 4 = false := by
+  decide +kernel
+
+private theorem slice6 : checkSlice groups check 1 5 = false := by
+  decide +kernel
+
+private theorem slice7 : checkSlice groups check 1 6 = false := by
+  decide +kernel
+
+private theorem slice8 : checkSlice groups check 1 7 = false := by
+  decide +kernel
+
+private theorem allGroups : groups.any check = false := by
+  apply reject_slices groups check (width := 1) (count := 8) (by decide) (by decide +kernel)
+  intro i
+  fin_cases i
+  · exact slice1
+  · exact slice2
+  · exact slice3
+  · exact slice4
+  · exact slice5
+  · exact slice6
+  · exact slice7
+  · exact slice8
+
+/-- Reject length fifteen with this size and second offset of the first group. -/
+theorem check15_4_size4_second4 : hasWitness15InFirstGroup 4 4 4 = false := by
+  have eq : groups.any checkGroupBits = groups.any checkGroup :=
+    List.any_congr rfl checkGroupBits_eq
+  exact reject (by decide) (eq.symm.trans allGroups)
+
+#print axioms check15_4_size4_second4
+
+end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch

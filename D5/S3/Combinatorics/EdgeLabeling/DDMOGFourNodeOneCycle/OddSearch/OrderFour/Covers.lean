@@ -60,8 +60,8 @@ private theorem candidates_complete {a k : ℕ} {later rest : List ℕ} {s : Spl
       simp [sub.subset (by simp : c ∈ [b, c])]⟩
   · exact List.mem_flatMap.mpr ⟨rest, hr, hs⟩
 
--- Every remaining group has a side of size two, with one further label to place
--- on a larger side when extra is one.
+-- Each remaining group has a larger side of size at least two. The extra
+-- budget counts labels on those sides beyond two per group.
 private def cover (fuel : ℕ) (unused : List ℕ) (extra : ℕ)
     (test : List Split → Bool) : Bool :=
   match fuel, unused with
