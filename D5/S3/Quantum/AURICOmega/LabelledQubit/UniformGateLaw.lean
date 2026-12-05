@@ -6,7 +6,7 @@
    utility: none
    digest: The uniform native address stream induces the co-moving row law and its critical Bloch limits. -/
 
-import D5.S3.Quantum.AURICOmega.LabelledQubit.NativeFrameLaw
+import D5.S3.Quantum.AURICOmega.LabelledQubit.NativeWordCount
 import D5.S3.Quantum.AURICOmega.LabelledQubit.CriticalRadius
 
 /-! # Uniform native gate law
@@ -88,11 +88,15 @@ private theorem coMovingRows_shift (prior : Equiv.Perm Row) (gates : GateStream)
   rfl
 
 private theorem measurable_coMovingRows (prior : Equiv.Perm Row) :
-    Measurable (coMovingRows prior) :=
-  Measurable.of_eval fun n =>
-    (Measurable.of_discrete (f := fun p : Fin (n + 1) → Fin 64 =>
-      prior ((productPerm (List.ofFn p)).symm 0))).comp
-        (Measurable.of_eval fun (k : Fin (n + 1)) => measurable_pi_apply (k : ℕ))
+    Measurable (coMovingRows prior) := by
+  apply Measurable.of_eval
+  intro n
+  have observed := (Measurable.of_discrete (f := fun p : Fin (n + 1) → Fin 64 =>
+      wordRow prior p (Fin.last n))).comp
+    (Measurable.of_eval fun (k : Fin (n + 1)) => measurable_pi_apply (X := fun _ : ℕ => Fin 64) (k : ℕ))
+  convert observed using 1
+  funext gates
+  exact (wordRow_restrict prior gates (Fin.last n)).symm
 
 private def rowCylinder (word : ℕ → Row) (n : ℕ) : Set (ℕ → Row) :=
   {rows | ∀ k : Fin n, rows k = word k}

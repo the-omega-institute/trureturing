@@ -46,4 +46,4 @@ For each nonzero signed vector in the Bloch ball and any prior permutation, almo
 - Truth anchor: `D5/S3/Quantum/AURICOmega/LabelledQubit/UniformGateLaw.critical_bloch_radius_and_purity_ae`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/LabelledQubit/UniformGateLaw.gateLaw_prefix`
 - Dependency: [D5/S3/Quantum/AURICOmega/LabelledQubit/CriticalRadius](CriticalRadius.md)
-- Dependency: [D5/S3/Quantum/AURICOmega/LabelledQubit/NativeFrameLaw](NativeFrameLaw.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/LabelledQubit/NativeWordCount](NativeWordCount.md)
