@@ -7,7 +7,7 @@
    digest: Dencil's endpoint minimum on the full interval at large odd degree. -/
 
 import D5.S3.Analytic.Polynomial.DencilRightCertificate
-import D5.S3.Analytic.Polynomial.DencilSmoothCorrelation
+import D5.S3.Analytic.Polynomial.DencilLeftMiddleBound
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 

@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import D5.S3.Analytic.Polynomial.DencilLargeOddDegree
-import D5.S3.Analytic.Polynomial.DencilSmoothCorrelation
+import D5.S3.Analytic.Polynomial.DencilLeftMiddleBound
 import Reg.Support.SingleDependentReadout
 
 namespace Reg.D5.S3.Analytic.Polynomial.DencilLargeOddDegree
