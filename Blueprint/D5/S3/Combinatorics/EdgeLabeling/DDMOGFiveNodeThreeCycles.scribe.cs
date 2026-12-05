@@ -18,17 +18,18 @@ internal sealed class DDMOGFiveNodeThreeCyclesDocument : IScribeDocumentDefiniti
                 LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality")),
             Blocks(
                 Paragraph(Text("This is the p = 3, s = 5 case of Question 1.10 in arXiv:2611.10196v1. "
-                    + "Take any finite oriented DDM base of order n with its specified consecutive DDM labeling. "
-                    + "Three vertex-disjoint directed cycles of common length L at least three are labeled "
-                    + "bijectively by n+1 through n+3L. The unshifted weighted sum retains the internal arcs "
-                    + "and both labelings, is oriented, and has a combined DDM labeling with exactly five "
-                    + "distinct base vertices incident to cross arcs. "
+                    + "A common length L at least three is feasible exactly when there exist a finite oriented "
+                    + "DDM base of order n with its specified consecutive DDM labeling and a bijective labeling "
+                    + "of three vertex-disjoint directed cycles of length L by n+1 through n+3L such that "
+                    + "the unshifted weighted sum is defined, retains the internal arcs and both labelings, "
+                    + "is oriented, and has a combined DDM labeling with exactly five distinct base vertices "
+                    + "incident to cross arcs. "
                     + "<https://arxiv.org/html/2611.10196v1#S1.Thmtheorem4> "
                     + "<https://arxiv.org/html/2611.10196v1#S1.Thmtheorem5> "
                     + "<https://arxiv.org/html/2611.10196v1#S1.Thmtheorem10>")),
-                Paragraph(Text("The graph correspondence gives five distinct positive internal-weight magnitudes "
-                    + "in 1 through n, so n is at least five. At each magnitude the positive and negative "
-                    + "label sums agree. Each class contains at least three vertices because its labels "
+                Paragraph(Text("For any feasible witness, the graph correspondence gives five distinct positive "
+                    + "internal-weight magnitudes in 1 through n, so n is at least five. At each magnitude "
+                    + "the positive and negative label sums agree. Each class contains at least three vertices because its labels "
                     + "are positive and distinct. Thus 3L is at least 15. The fifteen-label obstruction "
                     + "excludes L = 5 for every n at least five. Balance also requires the total ornament "
                     + "label sum to be even. At L = 6 this sum is 18n+171, which is odd.")),
