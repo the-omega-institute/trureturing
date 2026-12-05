@@ -52,32 +52,10 @@ private theorem choose_int (n : ℕ) : 2 * (n.choose 2 : ℤ) = n * ((n : ℤ) -
     push_cast at h
     simpa using h
 
-private theorem choose_mono (a b : ℕ) (h : a ≤ b) : a.choose 2 ≤ b.choose 2 :=
-  Nat.choose_le_choose 2 h
-
-private theorem two_piece_lower {δ p w : ℕ} (hδ : 5 ≤ δ) (h : δ ≤ p + w) :
-    δ - 1 ≤ p.choose 2 + w.choose 2 := by
-  have hp := choose_int p
-  have hw := choose_int w
-  have hsum : (δ : ℤ) ≤ (p : ℤ) + w := by exact_mod_cast h
-  have hlarge : (5 : ℤ) ≤ (p : ℤ) + w := by omega
-  by_cases h6 : (6 : ℤ) ≤ (p : ℤ) + w
-  · have hprod := mul_nonneg (show 0 ≤ (p : ℤ) + w by positivity)
-      (show 0 ≤ (p : ℤ) + w - 6 by omega)
-    have hd : (δ : ℤ) - 1 ≤ (p.choose 2 : ℤ) + w.choose 2 := by
-      nlinarith [sq_nonneg ((p : ℤ) - w)]
-    omega
-  · have h5 : p + w = 5 := by omega
-    have hp5 : p ≤ 5 := by omega
-    have hw5 : w ≤ 5 := by omega
-    interval_cases p <;> interval_cases w <;> norm_num [Nat.choose_succ_succ] <;> omega
-
 private theorem gap_deficit_lt (k r s δ : ℕ) (gaps : List ℕ)
-    (hr : 0 < r) (hs : 0 < s) (hrδ : r ≤ δ)
     (hk : k = r + s + gaps.sum)
-    (hother : (∃ j, 0 < j ∧ gaps = [j]) ∨
-      (∃ j ∈ gaps, δ ≤ j) ∨
-      (∃ p w, gaps = [p, w] ∧ δ ≤ p + w)) :
+    (hother : (∃ j, gaps = [j]) ∨
+      (r ≤ δ ∧ ∃ j ∈ gaps, δ ≤ j)) :
     k * (2 * (r * s)) < (k + 1) *
       (1 + (r + s).choose 2 + (gaps.map (fun j => j.choose 2)).sum) := by
   let U : ℤ := ((gaps.map (fun j => j.choose 2)).sum : ℕ)
@@ -94,11 +72,11 @@ private theorem gap_deficit_lt (k r s δ : ℕ) (gaps : List ℕ)
     rcases le_or_gt ((s : ℤ) - r) 0 with h | h
     · exact mul_nonneg_of_nonpos_of_nonpos h (by omega)
     · exact mul_nonneg (by omega) (by omega)
-  have hregular (hU : (δ : ℤ) - 1 ≤ U) : (k : ℤ) * D < T := by
+  have hregular (hrδ : r ≤ δ) (hU : (δ : ℤ) - 1 ≤ U) : (k : ℤ) * D < T := by
     have hnonpos : D ≤ 0 := by omega
     exact lt_of_le_of_lt (mul_nonpos_of_nonneg_of_nonpos (by positivity) hnonpos) hT
   have hstrict : (k : ℤ) * D < T := by
-    rcases hother with ⟨j, hj, rfl⟩ | ⟨j, hj, hδj⟩ | ⟨p, w, rfl, hδpw⟩
+    rcases hother with ⟨j, rfl⟩ | ⟨hrδ, j, hj, hδj⟩
     · have hU : U = (j.choose 2 : ℤ) := by simp [U]
       have hk' : (k : ℤ) = r + (s : ℤ) + j := by simp at hk; omega
       have hbound : 2 * D ≤ (r : ℤ) + s - 2 - 2 * U := by
@@ -118,7 +96,7 @@ private theorem gap_deficit_lt (k r s δ : ℕ) (gaps : List ℕ)
         rw [hU]
         positivity
       linarith
-    · apply hregular
+    · apply hregular hrδ
       have hle : j.choose 2 ≤ (gaps.map (fun j => j.choose 2)).sum :=
         List.single_le_sum (fun _ _ => Nat.zero_le _) _ (List.mem_map_of_mem hj)
       have hj' := choose_int j
@@ -129,45 +107,6 @@ private theorem gap_deficit_lt (k r s δ : ℕ) (gaps : List ℕ)
             (show 0 ≤ (j : ℤ) - 2 by omega)]
       dsimp [U]
       omega
-    · have hU : U = (p.choose 2 : ℤ) + w.choose 2 := by simp [U]
-      by_cases hlarge : 5 ≤ δ
-      · apply hregular
-        have := two_piece_lower hlarge hδpw
-        omega
-      by_cases hbelow : (δ : ℤ) - 1 ≤ U
-      · exact hregular hbelow
-      have hsmall : δ = 2 ∨ δ = 3 ∨ δ = 4 := by
-        omega
-      have hshort : p + w = δ ∧ U = (δ : ℤ) - 2 := by
-        have hp5 : p < 5 := by
-          by_contra! hh
-          have hh' := choose_mono 5 p hh
-          norm_num [Nat.choose_succ_succ] at hh'
-          omega
-        have hw5 : w < 5 := by
-          by_contra! hh
-          have hh' := choose_mono 5 w hh
-          norm_num [Nat.choose_succ_succ] at hh'
-          omega
-        interval_cases p <;> interval_cases w <;> norm_num [Nat.choose_succ_succ] at hU <;> omega
-      have hDle : D ≤ 1 := by omega
-      by_cases hnone : D ≤ 0
-      · exact lt_of_le_of_lt (mul_nonpos_of_nonneg_of_nonpos (by positivity) hnone) hT
-      have hDone : D = 1 := by omega
-      have hreq : r = δ := by omega
-      have hδs : δ ≤ s := by
-        by_contra! h
-        have hneg : (s : ℤ) - r ≤ -1 := by omega
-        have hprod : 0 ≤ ((r : ℤ) - s - 1) * ((r : ℤ) - s) :=
-          mul_nonneg (by omega) (by omega)
-        nlinarith
-      have hk' : (k : ℤ) = r + (s : ℤ) + δ := by simp at hk; omega
-      have hprod := mul_nonneg (show 0 ≤ (r : ℤ) - 2 by omega)
-        (show 0 ≤ (s : ℤ) - 1 by omega)
-      have htarget : (k : ℤ) < T := by
-        dsimp [D] at hDone
-        nlinarith
-      simpa [hDone] using htarget
   have hint : (k : ℤ) * (2 * ((r : ℤ) * s)) < ((k : ℤ) + 1) * T := by
     dsimp [D] at hstrict
     linarith only [hstrict, show (k : ℤ) * (2 * (r : ℤ) * s - T) =
@@ -199,33 +138,16 @@ private theorem ratio_bound (k : ℕ) (hk : 0 < k) :
   have hr : k * (4 * (k^2 / 4) + 1) = 2 * (2 * k * (k^2 / 4)) + k := by ring
   omega
 
-private theorem cycle_length_ge_three (k r s δ : ℕ) (gaps : List ℕ)
-    (hr : 0 < r) (hs : 0 < s) (hrδ : r ≤ δ)
-    (hk : k = r + s + gaps.sum)
-    (hother : (∃ j, 0 < j ∧ gaps = [j]) ∨
-      (∃ j ∈ gaps, δ ≤ j) ∨
-      (∃ p w, gaps = [p, w] ∧ δ ≤ p + w)) : 3 ≤ k := by
-  rcases hother with ⟨j, hj, h⟩ | ⟨j, hj, h⟩ | ⟨p, w, h, hpw⟩
-  · simp [h] at hk; omega
-  · have hjle : j ≤ gaps.sum := List.single_le_sum (fun _ _ => Nat.zero_le _) _ hj
-    omega
-  · simp [h] at hk; omega
-
-/-- The strict gap estimate for the possible complementary arcs of a closest child pair. -/
-theorem strict_cycle_gap (k r s δ : ℕ) (gaps : List ℕ)
-    (hr : 0 < r) (hs : 0 < s) (hrδ : r ≤ δ)
-    (hk : k = r + s + gaps.sum)
-    (hother : (∃ j, 0 < j ∧ gaps = [j]) ∨
-      (∃ j ∈ gaps, δ ≤ j) ∨
-      (∃ p w, gaps = [p, w] ∧ δ ≤ p + w)) :
+private theorem gap_single_or_long (k r s δ : ℕ) (gaps : List ℕ)
+    (hk2 : 2 ≤ k) (hk : k = r + s + gaps.sum)
+    (hother : (∃ j, gaps = [j]) ∨ (r ≤ δ ∧ ∃ j ∈ gaps, δ ≤ j)) :
     k.choose 2 * (r * s) <
       (k^2 / 4) * (1 + (r + s).choose 2 + (gaps.map (fun j => j.choose 2)).sum) := by
   let T := 1 + (r + s).choose 2 + (gaps.map (fun j => j.choose 2)).sum
   have hkpos : 0 < k := by omega
-  have hk3 := cycle_length_ge_three k r s δ gaps hr hs hrδ hk hother
   have hqpos : 0 < k.choose 2 := Nat.choose_pos (by omega)
   have hD : k * (2 * (r * s)) < (k + 1) * T :=
-    gap_deficit_lt k r s δ gaps hr hs hrδ hk hother
+    gap_deficit_lt k r s δ gaps hk hother
   have hstrict := Nat.mul_lt_mul_of_pos_left hD hqpos
   have hratio := Nat.mul_le_mul_right T (ratio_bound k hkpos)
   have hleft : k.choose 2 * (k * (2 * (r * s))) = (2*k) * (k.choose 2 * (r*s)) := by ring
@@ -235,6 +157,136 @@ theorem strict_cycle_gap (k r s δ : ℕ) (gaps : List ℕ)
   rw [hright] at hratio
   exact lt_of_not_ge fun h => (not_lt_of_ge (Nat.mul_le_mul_left (2*k) h)) (hstrict.trans_le hratio)
 
+
+private theorem quarter_parity (n : ℕ) : n^2 = 4 * (n^2 / 4) + n % 2 := by
+  obtain ⟨a, ha | ha⟩ : ∃ a, n = 2 * a ∨ n = 2 * a + 1 := ⟨n/2, by omega⟩
+  · have hx : n^2 = 4 * (a*a) := by rw [ha]; ring
+    omega
+  · have hx : n^2 = 4 * (a*a+a) + 1 := by rw [ha]; ring
+    omega
+
+private theorem gap_two_pieces (k r s p w : ℕ) (hk2 : 2 ≤ k)
+    (hk : k = r + s + p + w) :
+    k.choose 2 * (r*s) <
+      (k^2/4) * (1 + (r+s).choose 2 + ([p,w].map (fun j => j.choose 2)).sum) := by
+  let L : ℤ := (r : ℤ) + s
+  let J : ℤ := (p : ℤ) + w
+  let T : ℤ := 1 + ((r+s).choose 2 : ℤ) + (p.choose 2 : ℤ) + (w.choose 2 : ℤ)
+  let C : ℤ := 2*T
+  let U : ℤ := (p.choose 2 : ℤ) + (w.choose 2 : ℤ)
+  have hK : (k : ℤ) = L + J := by dsimp [L,J]; exact_mod_cast hk.trans (by ring)
+  have hL : 0 ≤ L := by dsimp [L]; positivity
+  have hJ : 0 ≤ J := by dsimp [J]; positivity
+  have hU : 0 ≤ U := by dsimp [U]; positivity
+  have hC : C = L^2-L+2+2*U := by
+    have hh := choose_int (r+s)
+    push_cast at hh
+    dsimp [C,T,L,U]
+    linarith only [hh, show ((r : ℤ)+s)^2 = ((r : ℤ)+s)*((r : ℤ)+s) by ring]
+  have hp : (p : ℤ) ≤ 2*(p.choose 2 : ℤ)+1 := by
+    have hh := choose_int p
+    nlinarith [sq_nonneg ((p : ℤ)-1)]
+  have hw : (w : ℤ) ≤ 2*(w.choose 2 : ℤ)+1 := by
+    have hh := choose_int w
+    nlinarith [sq_nonneg ((w : ℤ)-1)]
+  have hJU : J ≤ 2*U+2 := by dsimp [J,U]; linarith
+  have hsq : 4*((r : ℤ)*s) ≤ L^2 := by
+    dsimp [L]
+    nlinarith [sq_nonneg ((r : ℤ)-s)]
+  have hq := choose_int k
+  have ht : (k : ℤ)^2 = 4 * (↑(k^2/4 : ℕ) : ℤ) + (↑(k%2) : ℤ) := by
+    exact_mod_cast quarter_parity k
+  have h2 : (2 : ℤ) ≤ k := by exact_mod_cast hk2
+  have hgoal : (k.choose 2 : ℤ)*((r : ℤ)*s) < (↑(k^2/4 : ℕ) : ℤ)*T := by
+    by_cases heven : k%2 = 0
+    · have hm : (k : ℤ)*C - ((k : ℤ)-1)*L^2 > 0 := by
+        have hidentity : (k : ℤ)*C - ((k : ℤ)-1)*L^2 =
+            J^2 + (k : ℤ)*(2+2*U-J) := by rw [hC,hK]; ring
+        rw [hidentity]
+        by_cases hz : J = 0
+        · rw [hz]
+          exact add_pos_of_nonneg_of_pos (by norm_num) (mul_pos (by omega) (by omega))
+        · have hpos : 0 < J^2 := by nlinarith [mul_pos (show 0 < J by omega) (show 0 < J by omega)]
+          have hnon := mul_nonneg (show (0 : ℤ) ≤ k by omega)
+            (show 0 ≤ 2+2*U-J by omega)
+          linarith
+      have hb := mul_le_mul_of_nonneg_left hsq (show 0 ≤ (k : ℤ)-1 by omega)
+      have hmargin : ((k : ℤ)-1)*(4*((r : ℤ)*s)) < (k : ℤ)*C := by linarith
+      have hmul := mul_lt_mul_of_pos_left hmargin (show (0 : ℤ) < k by omega)
+      rw [heven] at ht
+      norm_num at ht
+      have hleft := congrArg (fun a : ℤ => a * (4*((r : ℤ)*s))) hq
+      have hright := congrArg (fun a : ℤ => a*C) ht
+      dsimp [C] at *
+      nlinarith only [hmul,hleft,hright]
+    · have hodd : k%2 = 1 := by omega
+      rw [hodd] at ht
+      norm_num at ht
+      have hm : (k : ℤ)* (4*((r : ℤ)*s)) < ((k : ℤ)+1)*C := by
+        by_cases hLodd : (r+s)%2 = 1
+        · have hne : r ≠ s := by omega
+          have hsharp : 4*((r : ℤ)*s) ≤ L^2-1 := by
+            have hdelta : (r : ℤ)-s ≥ 1 ∨ (r : ℤ)-s ≤ -1 := by omega
+            have hdeltaSq : 1 ≤ ((r : ℤ)-s)^2 := by
+              rcases hdelta with hd | hd
+              · nlinarith [mul_nonneg (show 0 ≤ (r : ℤ)-s-1 by omega)
+                  (show 0 ≤ (r : ℤ)-s+1 by omega)]
+              · nlinarith [mul_nonneg (show 0 ≤ (s : ℤ)-r-1 by omega)
+                  (show 0 ≤ (s : ℤ)-r+1 by omega)]
+            dsimp [L]
+            nlinarith
+          have hb := mul_le_mul_of_nonneg_left hsharp (show (0 : ℤ) ≤ k by omega)
+          have hid : ((k : ℤ)+1)*C-(k : ℤ)*(L^2-1) =
+              J^2+2*J+((k : ℤ)+1)*(2+2*U-J) := by rw [hC,hK]; ring
+          have hpos : 0 < ((k : ℤ)+1)*C-(k : ℤ)*(L^2-1) := by
+            rw [hid]
+            by_cases hz : J = 0
+            · rw [hz]
+              have hn := mul_pos (show 0 < (k : ℤ)+1 by omega) (show 0 < 2+2*U-0 by omega)
+              linarith
+            · have hn := mul_nonneg (show 0 ≤ (k : ℤ)+1 by omega)
+                (show 0 ≤ 2+2*U-J by omega)
+              nlinarith
+          linarith
+        · have hJodd : (p+w)%2 = 1 := by omega
+          have hstrong : J+1 ≤ 2+2*U := by dsimp [J] at *; omega
+          have hid : ((k : ℤ)+1)*C-(k : ℤ)*L^2 =
+              (J+1)^2+((k : ℤ)+1)*(2+2*U-J-1) := by rw [hC,hK]; ring
+          have hpos : 0 < ((k : ℤ)+1)*C-(k : ℤ)*L^2 := by
+            rw [hid]
+            have hn := mul_nonneg (show 0 ≤ (k : ℤ)+1 by omega)
+              (show 0 ≤ 2+2*U-J-1 by omega)
+            nlinarith [sq_nonneg J]
+          have hb := mul_le_mul_of_nonneg_left hsq (show (0 : ℤ) ≤ k by omega)
+          linarith
+      have hmul := mul_lt_mul_of_pos_left hm (show 0 < (k : ℤ)-1 by omega)
+      have hleft := congrArg (fun a : ℤ => a * (4*((r : ℤ)*s))) hq
+      have hright := congrArg (fun a : ℤ => a*C) ht
+      dsimp [C] at *
+      nlinarith only [hmul,hleft,hright]
+  dsimp [T] at hgoal
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
+  have hn : k.choose 2 * (r*s) < (k^2/4) * (1 + (r+s).choose 2 + p.choose 2 + w.choose 2) := by
+    exact_mod_cast hgoal
+  simpa only [Nat.add_assoc] using hn
+
+ /-- The strict gap estimate for complementary arcs, including degenerate arithmetic inputs. -/
+theorem strict_cycle_gap (k r s δ : ℕ) (gaps : List ℕ)
+    (hk2 : 2 ≤ k) (hk : k = r + s + gaps.sum)
+    (hother : (∃ j, gaps = [j]) ∨
+      (min r s ≤ δ ∧ ∃ j ∈ gaps, δ ≤ j) ∨
+      (∃ p w, gaps = [p, w])) :
+    k.choose 2 * (r*s) <
+      (k^2/4) * (1 + (r+s).choose 2 + (gaps.map (fun j => j.choose 2)).sum) := by
+  rcases hother with h | ⟨hd,h⟩ | ⟨p,w,rfl⟩
+  · exact gap_single_or_long k r s δ gaps hk2 hk (Or.inl h)
+  · by_cases horder : r ≤ s
+    · exact gap_single_or_long k r s δ gaps hk2 hk (Or.inr ⟨by simpa [min_eq_left horder] using hd,h⟩)
+    · have hle : s ≤ r := by omega
+      simpa only [Nat.mul_comm s r, Nat.add_comm s r] using
+        gap_single_or_long k s r δ gaps hk2 (by omega)
+          (Or.inr ⟨by simpa [min_eq_right hle] using hd,h⟩)
+  · exact gap_two_pieces k r s p w hk2 (by simp at hk; omega)
 
 /-- Rooted excess of a two-terminal chain word. A cycle is `true` and a bridge is `false`.
 Here `q` is the one-terminal cycle excess and `c + 1` is the two-terminal cycle count. -/
@@ -330,20 +382,33 @@ private theorem graft_count_lt {q c v x y z : ℕ} (A : List Bool)
       _ = _ := by ring
   exact lt_of_not_ge fun h => (not_lt_of_ge (Nat.mul_le_mul_left q h)) htotal
 
-/-- In the marked-cycle expansion, applying the strict gap at every nonempty mark
-gives a strict decrease for grafting through the far end of the smaller chain.
-The weights are the products of the other branches' rooted excesses. -/
-theorem strict_graft_of_marked_gaps {ι : Type*} (marks : Finset ι) (weight : ι → ℕ)
+private theorem gap_remaining_positive (r s : ℕ) (gaps : List ℕ) :
+    0 < 1 + (r+s).choose 2 + (gaps.map (fun j => j.choose 2)).sum - r*s := by
+  have h := choose_int (r+s)
+  have hr := choose_int r
+  have hs := choose_int s
+  push_cast at h
+  have he : ((r+s).choose 2 : ℤ) = (r.choose 2 : ℤ) + s.choose 2 + (r : ℤ)*s := by
+    nlinarith only [h, hr, hs]
+  have hen : (r+s).choose 2 = r.choose 2 + s.choose 2 + r*s := by exact_mod_cast he
+  omega
+
+private theorem chain_zero (q : ℕ) (A : List Bool) :
+    chainExcess q 0 A = q * A.count true + A.count false := by
+  induction A with
+  | nil => simp [chainExcess]
+  | cons b A ih =>
+    cases b <;> simp [chainExcess, ih, Nat.mul_add] <;> omega
+
+private theorem graft_on_marks {ι : Type*} (marks : Finset ι) (weight : ι → ℕ)
     (k δ : ℕ) (r s : ι → ℕ) (gaps : ι → List ℕ)
     (A : List Bool) (v y : ℕ)
     (hweight : ∃ i ∈ marks, 0 < weight i)
-    (hr : ∀ i ∈ marks, 0 < r i) (hs : ∀ i ∈ marks, 0 < s i)
-    (hrδ : ∀ i ∈ marks, r i ≤ δ)
     (hk : ∀ i ∈ marks, k = r i + s i + (gaps i).sum)
     (hother : ∀ i ∈ marks,
-      (∃ j, 0 < j ∧ gaps i = [j]) ∨
-      (∃ j ∈ gaps i, δ ≤ j) ∨
-      (∃ p w, gaps i = [p, w] ∧ δ ≤ p + w))
+      (∃ j, gaps i = [j]) ∨
+      (min (r i) (s i) ≤ δ ∧ ∃ j ∈ gaps i, δ ≤ j) ∨
+      (∃ p w, gaps i = [p, w]))
     (hu : 0 < chainExcess (k.choose 2) (k.choose 2 - k^2/4) A)
     (huv : chainExcess (k.choose 2) (k.choose 2 - k^2/4) A ≤ v) :
     let q := k.choose 2
@@ -360,8 +425,33 @@ theorem strict_graft_of_marked_gaps {ι : Type*} (marks : Finset ι) (weight : �
   let c := q - t
   let T i := 1 + (r i + s i).choose 2 + ((gaps i).map (fun j => j.choose 2)).sum
   obtain ⟨i, hi, hpos⟩ := hweight
-  have hk3 := cycle_length_ge_three k (r i) (s i) δ (gaps i) (hr i hi) (hs i hi)
-    (hrδ i hi) (hk i hi) (hother i hi)
+  by_cases hk3 : 3 ≤ k
+  swap
+  · have hsmall : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+    have hc : c = 0 := by
+      rcases hsmall with h | h | h <;> rw [show c = k.choose 2 - k^2/4 from rfl, h] <;> decide
+    have hrev : chainExcess q c A.reverse = chainExcess q c A := by
+      rw [hc, chain_zero, chain_zero]
+      simp
+    let x := q + ∑ i ∈ marks, weight i * T i
+    let z := q - δ * (k - δ) + ∑ i ∈ marks, weight i * (T i - r i * s i)
+    let u := chainExcess q c A
+    have hz : 0 < z := by
+      have hterm : 0 < weight i * (T i - r i * s i) :=
+        Nat.mul_pos hpos (gap_remaining_positive (r i) (s i) (gaps i))
+      have hle : weight i * (T i - r i * s i) ≤
+          ∑ j ∈ marks, weight j * (T j - r j * s j) :=
+        Finset.single_le_sum (f := fun j => weight j * (T j - r j * s j))
+          (fun _ _ => Nat.zero_le _) hi
+      dsimp [z]
+      omega
+    change (chainExcess q c A.reverse + (c+1)^A.count true * v) * min x y <
+      u*x + v*y + u*v*z
+    rw [hrev, show (c+1)^A.count true = 1 by simp [hc], Nat.one_mul, Nat.add_mul]
+    apply Nat.lt_of_le_of_lt
+      (Nat.add_le_add (Nat.mul_le_mul_left u (min_le_left x y))
+        (Nat.mul_le_mul_left v (min_le_right x y)))
+    exact Nat.lt_add_of_pos_right (Nat.mul_pos (Nat.mul_pos hu (lt_of_lt_of_le hu huv)) hz)
   have hqt : t < q := by
     have hq2 := two_mul_choose k
     have hk' : k * (k - 1) = k^2 - k := by
@@ -384,8 +474,7 @@ theorem strict_graft_of_marked_gaps {ι : Type*} (marks : Finset ι) (weight : �
     exact Nat.sub_le_sub_left this q
   have hgap i (hi : i ∈ marks) : c * T i < q * (T i - r i * s i) := by
     have hstrict : q * (r i * s i) < t * T i :=
-      strict_cycle_gap k (r i) (s i) δ (gaps i) (hr i hi) (hs i hi)
-        (hrδ i hi) (hk i hi) (hother i hi)
+      strict_cycle_gap k (r i) (s i) δ (gaps i) (by omega) (hk i hi) (hother i hi)
     have heq : q * T i = c * T i + t * T i := by
       rw [← Nat.add_mul, Nat.sub_add_cancel hqt.le]
     rw [Nat.mul_sub]
@@ -406,6 +495,44 @@ theorem strict_graft_of_marked_gaps {ι : Type*} (marks : Finset ι) (weight : �
     simpa only [Nat.mul_add, Finset.mul_sum] using Nat.add_lt_add_of_le_of_lt hbase hsum
   exact graft_count_lt A (Nat.sub_pos_of_lt hqt) hu huv hcore
 
+/-- Positive-weight marks supply strict slack for the smaller-chain graft. -/
+theorem strict_graft_of_marked_gaps {ι : Type*} (marks : Finset ι) (weight : ι → ℕ)
+    (k δ : ℕ) (r s : ι → ℕ) (gaps : ι → List ℕ)
+    (A : List Bool) (v y : ℕ)
+    (hweight : ∃ i ∈ marks, 0 < weight i)
+    (hk : ∀ i ∈ marks, 0 < weight i → k = r i + s i + (gaps i).sum)
+    (hother : ∀ i ∈ marks, 0 < weight i →
+      (∃ j, gaps i = [j]) ∨
+      (min (r i) (s i) ≤ δ ∧ ∃ j ∈ gaps i, δ ≤ j) ∨
+      (∃ p w, gaps i = [p, w]))
+    (hu : 0 < chainExcess (k.choose 2) (k.choose 2 - k^2/4) A)
+    (huv : chainExcess (k.choose 2) (k.choose 2 - k^2/4) A ≤ v) :
+    let q := k.choose 2
+    let c := q - k^2/4
+    let T i := 1 + (r i + s i).choose 2 + ((gaps i).map (fun j => j.choose 2)).sum
+    let x := q + ∑ i ∈ marks, weight i * T i
+    let z := q - δ * (k - δ) + ∑ i ∈ marks, weight i * (T i - r i * s i)
+    let u := chainExcess q c A
+    (chainExcess q c A.reverse + (c + 1) ^ A.count true * v) * min x y <
+      u * x + v * y + u * v * z := by
+  classical
+  let support := marks.filter (fun i => 0 < weight i)
+  have hw : ∃ i ∈ support, 0 < weight i := by
+    obtain ⟨i, hi, hp⟩ := hweight
+    exact ⟨i, Finset.mem_filter.mpr ⟨hi,hp⟩, hp⟩
+  have he (f : ι → ℕ) :
+      (∑ i ∈ support, weight i * f i) = ∑ i ∈ marks, weight i * f i := by
+    apply Finset.sum_subset (Finset.filter_subset _ _)
+    intro i hi hn
+    rw [show weight i = 0 by
+      by_contra! hp
+      exact hn (Finset.mem_filter.mpr ⟨hi,Nat.pos_of_ne_zero hp⟩), Nat.zero_mul]
+  have hh := graft_on_marks support weight k δ r s gaps A v y hw
+    (fun _ hi => hk _ (Finset.mem_filter.mp hi).1 (Finset.mem_filter.mp hi).2)
+    (fun _ hi => hother _ (Finset.mem_filter.mp hi).1 (Finset.mem_filter.mp hi).2) hu huv
+  dsimp only at hh ⊢
+  rw [he, he] at hh
+  exact hh
 
 /-- Connected vertex sets containing `a` and lying in `U`. -/
 abbrev RootedSets {V : Type*} (G : SimpleGraph V) (a : V) (U : Set V) :=

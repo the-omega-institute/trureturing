@@ -37,17 +37,17 @@ private def gapZero : Realization gapSignature :=
 
 private abbrev gapArena : Arena where
   signature := gapSignature
-  Law S := ∀ (k r s δ : ℕ) (gaps : List ℕ), 0 < r → 0 < s → r ≤ δ →
+  Law S := ∀ (k r s δ : ℕ) (gaps : List ℕ), 2 ≤ k →
     k = r + s + gaps.sum →
-    ((∃ j, 0 < j ∧ gaps = [j]) ∨
-     (∃ j ∈ gaps, δ ≤ j) ∨
-     (∃ p w, gaps = [p, w] ∧ δ ≤ p + w)) →
+    ((∃ j, gaps = [j]) ∨
+     (min r s ≤ δ ∧ ∃ j ∈ gaps, δ ≤ j) ∨
+     (∃ p w, gaps = [p, w])) →
     k.choose 2 * (r * s) < S.readout () ⟨k, r, s⟩ gaps
 
 private theorem gapZeroFails : ¬ gapArena.Law gapZero := by
   intro h
-  have hbad := h 3 1 1 1 [1] (by decide) (by decide) (by decide) rfl
-    (Or.inl ⟨1, by decide, rfl⟩)
+  have hbad := h 3 1 1 1 [1] (by decide) rfl
+    (Or.inl ⟨1, rfl⟩)
   change 3 < 0 at hbad
   omega
 
@@ -90,7 +90,7 @@ def gapRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg"]
       stateBinder := 4
       functionOperand := false
       stateOperand := none
@@ -123,13 +123,11 @@ private abbrev graftArena : Arena where
     (k δ : ℕ) (r s : ι → ℕ) (gaps : ι → List ℕ)
     (A : List Bool) (v y : ℕ)
     (_hweight : ∃ i ∈ marks, 0 < weight i)
-    (_hr : ∀ i ∈ marks, 0 < r i) (_hs : ∀ i ∈ marks, 0 < s i)
-    (_hrδ : ∀ i ∈ marks, r i ≤ δ)
-    (_hk : ∀ i ∈ marks, k = r i + s i + (gaps i).sum)
-    (_hother : ∀ i ∈ marks,
-      (∃ j, 0 < j ∧ gaps i = [j]) ∨
-      (∃ j ∈ gaps i, δ ≤ j) ∨
-      (∃ p w, gaps i = [p, w] ∧ δ ≤ p + w))
+    (_hk : ∀ i ∈ marks, 0 < weight i → k = r i + s i + (gaps i).sum)
+    (_hother : ∀ i ∈ marks, 0 < weight i →
+      (∃ j, gaps i = [j]) ∨
+      (min (r i) (s i) ≤ δ ∧ ∃ j ∈ gaps i, δ ≤ j) ∨
+      (∃ p w, gaps i = [p, w]))
     (_hu : 0 < chainExcess (k.choose 2) (k.choose 2 - k^2/4) A)
     (_huv : chainExcess (k.choose 2) (k.choose 2 - k^2/4) A ≤ v),
     let q := k.choose 2
@@ -145,9 +143,8 @@ private theorem graftZeroFails : ¬ graftArena.{u}.Law graftZero := by
   intro h
   have hbad := h ({⟨()⟩} : Finset (ULift.{u} Unit)) (fun _ => 1) 3 1
     (fun _ => 1) (fun _ => 1) (fun _ => [1]) [false] 1 10
-    ⟨⟨()⟩, by simp, by decide⟩ (fun _ _ => by decide) (fun _ _ => by decide)
-    (fun _ _ => by decide) (fun _ _ => rfl)
-    (fun _ _ => Or.inl ⟨1, by decide, rfl⟩) (by decide) (by decide)
+    ⟨⟨()⟩, by simp, by decide⟩ (fun _ _ _ => rfl)
+    (fun _ _ _ => Or.inl ⟨1, rfl⟩) (by decide) (by decide)
   norm_num [graftZero, realize, chainExcess, Nat.choose_succ_succ] at hbad
 
 def graftFamily : Registration graftArena.{u} (type_of% @strict_graft_of_marked_gaps.{u}) where
@@ -318,7 +315,7 @@ def graftRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[9]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "arg"]
       stateBinder := 10
       functionOperand := false
       stateOperand := none
