@@ -73,6 +73,7 @@ jobs:
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
             /Meta/analysis-toolchain/mise.toml
+            /Meta/analysis-cache-keys/mise.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('build/reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'build/reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
@@ -157,7 +158,12 @@ jobs:
           echo "depth=$depth" >> "$GITHUB_OUTPUT"
       - id: keys
         if: steps.support.outputs.supported == 'true' && steps.sparse.outputs.found != 'true' && inputs.strategy == 'auto'
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+          MISE_CEILING_PATHS: ${{ github.workspace }}/build/reg-interface-workflow
+        run: |
+          mise -C build/reg-interface-workflow/Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
       - id: indexed
         if: inputs.indexed && steps.keys.outputs.project_key != ''
         uses: ./.github/actions/lean-cache-shards
