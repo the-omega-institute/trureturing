@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - truth-publisher-scribe-pack
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'truth-publisher-scribe-pack' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,50 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  truth-publisher-scribe-pack:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'truth-publisher-scribe-pack' && github.ref == 'refs/heads/integration-ci-truth-publisher-scribe-pack-09c539f614-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 350
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+        role: [historical, released]
+    env:
+      TRUTH_PACK_REFS: '{"historical":"ab1259cb2539c9c72e2e27f329d1f421acc4a682","released":"09c539f6144da8c5850053dfca4725f84f81d3ae"}'
+      TRUTH_PACK_ROLE: ${{ matrix.role }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: driver
+          sparse-checkout: .github/fixtures/truth-publisher-scribe-pack
+          persist-credentials: false
+      - run: cp driver/.github/fixtures/truth-publisher-scribe-pack/pack.py "$RUNNER_TEMP/pack.py"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.TRUTH_PACK_REFS)[matrix.role] }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          install: false
+          cache: false
+      - name: Exercise the cold and warm Scribe pack consumed by Truth
+        run: python3 -I -B "$RUNNER_TEMP/pack.py"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: truth-publisher-scribe-pack-${{ matrix.runner }}-${{ matrix.role }}
+          path: |
+            ${{ runner.temp }}/truth-pack-observed/*.json
+            ${{ runner.temp }}/truth-pack-observed/*.log
+          retention-days: 14
