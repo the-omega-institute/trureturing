@@ -18,116 +18,47 @@ motivation_gids:
 
 ## Problem
 
-Let `s_Z(n)` be the sum of the digits in the Zeckendorf representation, and set
-`S_Z = (s_Z(n) mod 2)` for `n >= 0` and `S_{Z,P} = (s_Z(P(n)) mod 2)` for
-`n >= 0`. For a binary sequence `S`, `M(S,N)` is the least feedback-register
-length needed to generate its first `N` values, as defined in the paper.
+Let \(s_Z(n)\) count the occupied Fibonacci indices in the canonical Zeckendorf expansion, where indices start at two. Write \(S_{Z,P}(n)=s_Z(P(n))\bmod 2\).
 
-Conjecture 3, quoted from arXiv:2106.09959v1:
+> The sequence \(\mathcal S_Z\) along polynomial subsequences, denoted by \(\mathcal S_{Z,P}\) for a polynomial \(P\) of degree \(d\geq2\), verifies \(M(\mathcal S_{Z,P},N)\asymp N^{1/(2d)}\), i.e. there are \(c,C>0\) such as for all \(N\) large enough we have \(cN^{1/(2d)}\leq M(\mathcal S_{Z,P},N)\leq CN^{1/(2d)}\).
 
-> “The sequence \(\mathcal S_Z\) along polynomial subsequences, denoted by
-> \(\mathcal S_{Z,P}\) for a polynomial \(P\) of degree \(d\geq2\),
-> verifies \(M(\mathcal S_{Z,P},N)\asymp N^{1/(2d)}\), i.e. there are
-> \(c,C>0\) such as for all \(N\) large enough we have
-> \(cN^{1/(2d)}\leq M(\mathcal S_{Z,P},N)\leq CN^{1/(2d)}\).”
+This is Conjecture 3 on p. 18 of arXiv v1 and Conjecture 3.3 in the journal version. For \(N\geq2\), Definition 1 takes the least positive \(m\) for which one polynomial over \(\mathbb F_2\) recovers the successor for every contiguous history starting at \(i\) with \(i+m<N\). If the first \(N-1\) bits are constant, the value is \(0\) when the last bit agrees and \(N-1\) when it differs. [arXiv v1](https://arxiv.org/pdf/2106.09959v1#page=18) · [Journal article](https://doi.org/10.1007/s12095-021-00507-w)
 
-The paper has already proved the matching lower bound for monic `P` in `Z[X]` of
-degree `d >= 2` with `P(N_0)` contained in `N_0`; the new mathematical content is
-the upper bound. A safe first formal target is the concrete case `P(X) = X^2`:
-
-```text
-∃ C > 0, ∃ N0, ∀ N ≥ N0,
-  maximumOrderComplexity (fun n => zeckendorfDigitSum (n^2) % 2) N ≤ C * N^(1/4)
-```
-
-The real-valued bound must be encoded with explicit ceilings and floors.
-
-The paper states the difficulty:
-
-> “The maximum order complexity of \(\mathcal S_\varphi\) is algorithmically
-> more difficult to handle.”
-
-> “With our program and our machine, it is not possible to compute the maximum
-> order complexity of a sequence any further than \(10^9\) terms.”
-
-The authors say the square plot supports the conjecture but the cube plot does
-not clarify it; proving the conjecture would show their lower bound is sharp.
+The Lean claim quantifies over every \(P\in\mathbb Z[X]\) of degree \(d\geq2\) satisfying \(P(\mathbb N_0)\subseteq\mathbb N_0\). For each such \(P\) it asserts the existence of positive real \(c,C\) and a natural threshold \(N_0\) such that both inequalities hold for every natural \(N\geq N_0\). The monic polynomial \(X^2\) also meets the narrower polynomial hypotheses of the paper's lower-bound theorem.
 
 ## Motivation
 
-- `WDigits` already gives the exact canonical digit set, so `s_Z` is a finite
-  cardinality/sum on a frozen object rather than a new numeral system.
-- `Carry` and `Normalize` give a local, terminating way to study how polynomial
-  increments change digits; any upper bound must control how far those carries
-  propagate.
-- The frozen word-complexity layer supplies definitions and techniques for
-  repeated factors, but maximum order complexity is a different invariant. The
-  needed bridge is the collision criterion: every repeated length-`M` block in
-  the first `N` positions must have the same successor bit.
-- The exponent `1/(2d)` suggests a two-sided noninterference window for
-  polynomial values; this matches the paper's explanation that Lucas expansions
-  around a center affect both sides.
+Theorem 2 of the preprint (Theorem 1.2 in the journal) gives a lower bound at exponent \(1/(2d)\) for monic integer polynomials preserving the naturals. The conjecture would make that exponent sharp. The square subsequence already tests the proposed upper bound at \(d=2\). [Jamet–Popoli–Stoll](https://doi.org/10.1007/s12095-021-00507-w)
 
 ## Gap
 
-- No `zeckendorfDigitSum mod 2` sequence is declared.
-- No maximum-order-complexity, feedback-register, or DAWG API exists.
-- Frozen factor complexity does not imply the required successor determinism.
-- There is no quantitative carry-propagation theorem for `P(n+h) - P(n)` at
-  polynomial scale.
+Theorem 2 leaves the upper estimate open. For squares the refutation uses an agreement interval long enough to exceed every constant multiple of \(N^{1/4}\).
 
 ## Route
 
-1. Define `s_Z` directly from `wdigits`; prove compatibility with the raw-digit
-   normalizer.
-2. Replace the existential feedback-polynomial definition by the equivalent
-   repeated-block criterion used by maximum order complexity: two equal
-   length-`M` blocks before `N` must have equal next bit.
-3. For `P = X^2`, decompose `(n+h)^2 - n^2 = 2nh + h^2` into separated
-   Fibonacci/Lucas blocks. Use normalization to isolate a bounded carry zone
-   around each block.
-4. Show that an `M`-bit history with `M = O(N^(1/4))` determines the relevant
-   boundary state of the carry automaton, hence determines the next parity bit.
-5. Generalize the separation lemma to degree `d`; the already-proved paper lower
-   bound can remain an external target until formalized.
+For every even \(a\geq8\), compare the words beginning at \(L_{3a+2}\) and \(L_{3a+6}\). The low, middle and high parts of each square occupy separated Fibonacci indices at every offset below \(F_a\). The canonical middle pattern translates with its Lucas center. At offset \(L_a\) a carry gives canonical supports of sizes nine and ten. The first different successor therefore follows two equal histories of length at least \(F_a\). Their suffixes obstruct all shorter feedback lengths as well. Choosing an even \(a\) with \(L_{3a+6}+L_a+1\leq N<L_{3a+12}+L_{a+2}+1\) gives the cube-root bound for each prefix in range. [Stoll, Proposition 2.5](https://hal.science/hal-01278548/document)
 
 ## Falsifier
 
-The asymptotic claim has no single finite falsifier because `c`, `C`, and `N0`
-are existential. A proposed effective upper bound `M <= C ceil(N^(1/(2d)))` is
-falsified by an exact `N` above its stated threshold where the inequality fails.
-
-The key successor-determinism lemma is sharply falsifiable: find `i < j` with
-identical length-`M` blocks of `S_{Z,P}` but different following bits. Every
-computational certificate should emit this pair, not only a complexity value.
+Write \(K=5^{-1/3}\varphi^{-6}\) for \(\varphi=(1+\sqrt5)/2\). For every proposed \(C>0\) and threshold \(N_0\), take an integer \(N\geq\max\{N_0,L_{30}+L_8+1\}\) with \(N>(C/K)^{12}\). The square-word lower bound gives \(M(S_{Z,X^2},N)>K N^{1/3}>C N^{1/4}\).
 
 ## Evidence
 
-Build two independent exact implementations of `M(S,N)`: naive repeated-block
-checking for small `N`, and a suffix-array or DAWG method for larger `N`. For
-`P = X^2` and `P = X^3`:
-
-1. compute `s_Z(P(n)) mod 2` from exact greedy WDigits;
-2. cross-check the two complexity implementations through at least `N = 10^6`;
-3. sample at Fibonacci-scale `N` and record `M/N^(1/(2d))`, local log-log
-   slopes, and witness pairs causing every step increase;
-4. separately measure the maximum changed digit index under
-   `P(n) -> P(n+1)` to test the proposed carry-window lemma.
-
-The result must not be reported as proof of an asymptotic exponent.
+- The lower bound is kernel-checked in D5/S1/Digit/QuadraticZeckendorfComplexityRefutation.square_complexity_lower.
+- The closed negation of the two-sided assertion is kernel-checked in D5/S1/Digit/QuadraticZeckendorfComplexityRefutation.result.
+- The published Lucas-center construction and downstream literature are discussed in the bibliography entry. [Literature note](../Library/Words/jametpopolistoll2021maximum.md) · [Issue #40245](https://github.com/the-omega-institute/trureturing/issues/40245)
 
 ## Triage
 
-`window`. The lower bound and numerical shape are known, and the repository can
-formalize exact finite complexity and carry behavior; the uniform upper bound
-needs a new quantitative noninterference theorem.
+Tier 1. The paper states the conjecture in 2021, and the literature examined includes the journal article, Shallit's analysis of the unthinned word, Popoli's thesis and bounded citation and title searches.
+
+### What the settlement shows
+
+- **Proved in Lean.** For every \(N\geq L_{30}+L_8+1=1{,}860{,}546\), the two equal histories with different successors force \(M(S_{Z,X^2},N)>5^{-1/3}\varphi^{-6}N^{1/3}\). The kernel-checked bound is D5/S1/Digit/QuadraticZeckendorfComplexityRefutation.square_complexity_lower.
+- **Proved in Lean.** The cube-root growth violates every proposed eventual fourth-root upper bound. D5/S1/Digit/QuadraticZeckendorfComplexityRefutation.result gives the negation of Conjecture 3.
+- **Proved in the source.** The lower bound at exponent \(1/(2d)\) for the paper's monic polynomial class still holds by Theorem 2. The general lower-bound theorem also holds for squares, where the stronger cube-root estimate rules out sharpness at \(1/4\). [Jamet–Popoli–Stoll](https://doi.org/10.1007/s12095-021-00507-w)
+- **Open here.** The argument leaves the matching upper bound at exponent \(1/3\) for squares, the sharp exponent for cubes and higher degrees, and the other conjectures in the paper outside its settlement.
 
 ## ASSUMED-UNVERIFIED
 
-- Conjecture 3 inherits the earlier monic/integer/nonnegative scope for `P`; the
-  quoted conjecture itself abbreviates that context.
-- The repeated-block characterization will be the most useful formal definition
-  for the chosen edge cases of `M(S,N)`.
-- Carry propagation admits a uniform state bound of the conjectured scale.
-- Whether the conjecture was resolved after arXiv v1 is unverified; novelty of
-  any proposed carry lemma is unassessed.
+Priority beyond the examined literature is unverified. The printed conjecture abbreviates the coefficient domain. The square witness is inside both the natural-preserving integer domain and the monic domain of Theorem 2.
