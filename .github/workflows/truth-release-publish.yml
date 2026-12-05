@@ -11,6 +11,9 @@ on:
 
 permissions: {}
 
+env:
+  TRUTH_TOOLS_COMMIT: cb8eea76a0b8df1d1b8ab99f31ed1920b83c8787
+
 concurrency:
   group: >-
     ${{ github.repository == 'the-omega-institute/trureturing' && github.ref == 'refs/heads/dev' && github.ref_protected &&
@@ -38,7 +41,6 @@ jobs:
       contents: read
     outputs:
       source: ${{ steps.pin.outputs.source }}
-      producer: ${{ steps.producer.outputs.commit }}
       superseded: ${{ steps.pin.outputs.superseded }}
     steps:
       - uses: actions/checkout@v5
@@ -48,22 +50,12 @@ jobs:
           sparse-checkout: |
             /.github/actions/lean-cache-shards/pin-source.py
             /.github/scripts/release-deployment.cjs
-            /.github/scripts/install-tools.py
-            /Meta/tools-release.json
           persist-credentials: false
       - name: Pin the published report source
         id: pin
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 .github/actions/lean-cache-shards/pin-source.py --published report
-      - name: Resolve the publisher from the workflow's tools pin
-        id: producer
-        if: steps.pin.outputs.source != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          commit=$(python3 -I .github/scripts/install-tools.py --print-source)
-          echo "commit=$commit" >> "$GITHUB_OUTPUT"
       - if: steps.pin.outputs.upload == 'true'
         uses: actions/upload-artifact@v6
         with:
@@ -115,7 +107,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing-tools
-          ref: ${{ needs.pin.outputs.producer }}
+          ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
           persist-credentials: false
       - name: Set up mise for the source workspace pins
@@ -228,7 +220,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing-tools
-          ref: ${{ needs.pin.outputs.producer }}
+          ref: ${{ env.TRUTH_TOOLS_COMMIT }}
           path: truth-tools
           persist-credentials: false
       - if: needs.build.outputs.existing == '' && steps.recheck.outputs.existing == ''
@@ -243,7 +235,7 @@ jobs:
         with:
           assets: ${{ runner.temp }}/truth-assets
           source: ${{ needs.pin.outputs.source }}
-          producer: ${{ needs.pin.outputs.producer }}
+          producer: ${{ env.TRUTH_TOOLS_COMMIT }}
           record-sha256: ${{ needs.build.outputs.record_sha256 }}
       - uses: oras-project/setup-oras@22ce207df3b08e061f537244349aac6ae1d214f6
         with:
