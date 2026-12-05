@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - filemap-reg-inspector-fixed-verified-sources
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-reg-inspector-fixed-verified-sources' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,87 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  filemap-reg-inspector-fixed-verified-sources:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'filemap-reg-inspector-fixed-verified-sources' &&
+      github.ref == 'refs/heads/integration-ci-filemap-reg-inspector-fixed-verified-sources-b8bb2d70c5-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      REG_INSPECTOR_REFS: '{"lane":"fixed","base":"861b5bddec23ac8c5f969c0337d9b0faf70528c1","head":"b8bb2d70c5854536943f4aa0fdb36d5c30e0f9d3","full":{"original":"861b5bddec23ac8c5f969c0337d9b0faf70528c1","candidate":"b8bb2d70c5854536943f4aa0fdb36d5c30e0f9d3","previous-checker":"a003ad8fc8ae4baafd01ffad195d9e63dedbb7e8","previous-workspace":"ef8cd138612195c0e30b206ebf29398296b2be45","without-inspector":"9bcca52b6bda8941e17c6f4a84f18d9f4d516389","previous-workspace-prior-checker":"115234f1cc42182b3d4a931c74b201cf89865feb"},"cold":{"original":"67a1b79f261180157159028862d51a451745728b","candidate":"0002932b49c58acf2aec47c422ad85e6ae731bdf","previous-checker":"98167748be1968d0b899d50168638926aca05a23","previous-workspace":"de8cfdc4ebe67237123810e0574edafa3a45acf0","without-inspector":"127a407b00e73b4faa6b018856adbccd9199589e","previous-workspace-prior-checker":"ab76b9fbe22d7ef75f53f31df027e99be4ec29bf"},"files":["Meta/filemap-producer/mise.toml"],"workspace":"Meta/scoped-report-workspace/mise.toml","inspector":".config/mise/conf.d/lean-inspector.toml"}'
+      TEST_HOST_CANDIDATE: 0002932b49c58acf2aec47c422ad85e6ae731bdf
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/filemap-reg-inspector-fixed-verified-sources
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/filemap-reg-inspector-fixed-verified-sources/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '0002932b49c58acf2aec47c422ad85e6ae731bdf'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch each full and aggregate-free host
+        run: git fetch --no-tags --depth=2 origin 67a1b79f261180157159028862d51a451745728b 0002932b49c58acf2aec47c422ad85e6ae731bdf 98167748be1968d0b899d50168638926aca05a23 de8cfdc4ebe67237123810e0574edafa3a45acf0 127a407b00e73b4faa6b018856adbccd9199589e ab76b9fbe22d7ef75f53f31df027e99be4ec29bf
+      - name: Check the runner and fixed host revision
+        run: |
+          case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Install the timer used by Chrono CI
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          working_directory: Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Compare the real FILEMAP Inspector roles and each rollback
+        run: |
+          mkdir -p "$RUNNER_TEMP/test-scope-replay"
+          uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filemap-reg-inspector-fixed-verified-sources-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
