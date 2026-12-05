@@ -18,11 +18,18 @@ internal sealed class NymanTwoGapFixedTailDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Let b be the maximal depth rate with multiplicity d+1, and let bv=1. "
-                        + "At cutoff k the first two squared gap rates are v exp(α/k) and v exp(β/k). "
-                        + "The remaining finitely many squared gap rates are fixed and strictly below v. "
-                        + "After division by k^(d+1), the mass tends to the fixed-tie constant for the "
-                        + "same tail times the integral from zero to one of exp(xα+(1−x)β).")),
+                        "Fix a positive depth parameter a and nonnegative integers m and N. The depth "
+                        + "rate list is two copies of 1 followed by m copies of 1/a. Let b be its maximum "
+                        + "with multiplicity d+1, and put v=1/b. At positive cutoff k the first two "
+                        + "squared gap rates are v exp(α/k) and v exp(β/k) for fixed real α and β. "
+                        + "The N remaining squared gap rates are fixed squares qᵢ² strictly below v. "
+                        + "The mass at index n=N+1 divided by k^(d+1) tends to the fixed-tie constant "
+                        + "times the integral from zero to one of exp(xα+(1−x)β).")),
+                    Paragraph(Text(
+                        "The fixed-tie constant is a^(−m) b^(N+2)/(sqrt(b) d!) times the product "
+                        + "of 1/(1−r/b) over the depth rates r strictly below b, and times the product "
+                        + "of 1/(1−qᵢ²/v) over all N fixed gap rates. Both products count multiplicity, "
+                        + "and an empty product is one.")),
                     Paragraph(Text(
                         "For each fixed shift of the cutoff order, the normalized two-gap remainder "
                         + "has the same limit. Its terms admit a common bound for all orders at most k. "
