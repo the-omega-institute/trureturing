@@ -192,7 +192,69 @@ def periodRegistration : LeanInformationAudit.Contract.Registration.{_, _, _, 0,
   familyRecord := none
   options := #[] }
 
+def remainderActual : Realization signature :=
+  realize signature (fun _ p n => remainder p.1 p.2.1 p.2.2 n) (fun e => nomatch e)
+
+abbrev remainderBoundArena : Arena where
+  signature := signature
+  Law R := ∀ {b p q : ℕ}, p < q → ∀ n : ℕ, R.readout () ⟨b,p,q⟩ n < q
+
+private theorem remainder_bound_rejected_law : ¬ remainderBoundArena.Law rejected := by
+  intro h
+  have hi := h (b := 2) (p := 0) (q := 1) (by decide) 0
+  norm_num [rejected, realize] at hi
+
+private theorem remainder_dependence : ObservationalDependence signature remainderActual := by
+  intro i
+  refine ⟨⟨2,1,3⟩, 0, 1, ?_⟩
+  change remainder 2 1 3 0 ≠ remainder 2 1 3 1
+  decide
+
+def remainderBoundFamily : Registration remainderBoundArena (type_of% (@remainder_lt)) where
+  actual := remainderActual
+  bridge := Iff.rfl
+  variation := ⟨@remainder_lt, rejected, remainder_bound_rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity
+    remainderBoundArena.Law remainderActual rejected remainder_bound_rejected_law
+  dependence := remainder_dependence
+
+def remainderBoundRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@remainder_lt) (Realization signature) Unit Unit := {
+  unitName :=
+    `D5.S3.Arith.RepeatingDecimal.RepeatingDecimalQuotient.remainder_lt.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Arith.RepeatingDecimal.RepeatingDecimalQuotient.remainderBoundFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨remainderBoundArena⟩
+  objectArena := .source ⟨remainderBoundArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source remainderBoundArena ⟨remainderBoundFamily⟩
+  correspondence := {stage := .evidence, objectStage := .evidence}
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ p n => remainder p.1 p.2.1 p.2.2 n) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Arith.RepeatingDecimal.RepeatingDecimalQuotient
+    definition := none
+    coordinates := #[0, 1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "fn", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false}]}
+  continuation := .unknown
+  familyRecord := none
+  options := #[] }
 
 #print axioms valueFamily
 #print axioms periodFamily
+#print axioms remainderBoundFamily
 end Reg.D5.S3.Arith.RepeatingDecimal.RepeatingDecimalQuotient
