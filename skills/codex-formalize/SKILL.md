@@ -54,22 +54,28 @@ Keep the selected tools first on PATH and append the standard system directories
 system_path=$(/usr/bin/getconf PATH) && export PATH="${PATH:+$PATH:}$system_path"
 ```
 
-Only when isolation requires creating a tree, run:
+To reuse a compatible linked worktree, enter its root and continue with the setup below. Use `git worktree list` from the main checkout to check the selected path and branch. Confirm the task's base, pins and existing changes before editing.
+
+When isolation requires a new worktree, run the following from the main checkout. The defaults match the allocator's `origin/dev` base. Set `upstream_remote` and `upstream_branch` to select a different configured remote or branch, including a fork. Substitute your lane name and an unused destination.
 
 ```sh
-make worktree KIND=math NAME=<lane> DEST=<main-checkout-parent>/trureturing-<session-id>
-cd <created-path-from-output>
+git fetch "${upstream_remote:-origin}" "refs/heads/${upstream_branch:-dev}" &&
+  base=$(git rev-parse --verify 'FETCH_HEAD^{commit}') &&
+  make worktree KIND=math NAME=YOUR-LANE BASE="$base" DEST=../trureturing-YOUR-LANE
 ```
 
-In the reused or created tree, run:
+Enter the worktree named by the `path` field in the allocator's JSON output. Keep the resolved commit with the task for reproduction. On a host without a published allocator binary, use a compatible registered linked worktree.
+
+From the selected linked worktree root, verify the checkout and install the Lean build runtime and Reg interface inventory pinned there. See the [toolchain prerequisites](../../docs/CONTRIBUTING.md#prerequisites).
 
 ```sh
-pwd -P && git rev-parse --show-toplevel && make -C tools dotnet
+test "$(pwd -P)" = "$(git rev-parse --show-toplevel)" &&
+  test "$(git rev-parse --path-format=absolute --git-dir)" != "$(git rev-parse --path-format=absolute --git-common-dir)" &&
+  git rev-parse HEAD &&
+  make formalization-setup
 ```
 
-Confirm the reused tree with the same `pwd -P` / `git rev-parse --show-toplevel` check. When creating, the `make worktree` output is JSON whose `path` field names the created path; substitute that value for `<created-path-from-output>` and work only there.
-
-Build the harness with `make -C tools dotnet`.
+Continue with the membership and capacity checks and the scoped build below. Run the scoped `make emit PATHS=…` command in step 5 for Scribe. For development of the managed tools solution, use its [source checkout and full build](../../docs/CONTRIBUTING.md#build-the-managed-tools-solution).
 
 Before any deposit, require `git status --short` to print nothing except the intended formalization changes. Prefer a fully clean tree before beginning the task. Deposit updates the working tree; inspect their resulting delta and commit it through the normal repository workflow.
 
@@ -168,6 +174,8 @@ SL-032 rejects a fixed governance word list and CJK characters in Scribe sources
 everything above; a green check here is not evidence that the prose is clean.
 
 A new theorem must go in a new Lean module. Before writing into an existing module, check whether it is a frozen state member:
+
+If the frozen reader reports a missing archive under `build/tools-releases` in a checkout with `Meta/tools-release.json`, cache the pinned archive with `python3 -I -B .github/scripts/install-tools.py --cache-revision "$(git rev-parse HEAD)"` and repeat the query.
 
 ```sh
 (
