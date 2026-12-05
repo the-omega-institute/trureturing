@@ -401,9 +401,9 @@ exactly when minus one has the indicated square root. The same physical
 condition holds exactly when the full nonsplit prime powers divide its magnitude. -/
 theorem coherence_numerator_iff (r : ℚ) (n p q : ℕ) (hp : 0 < p) (hq : 0 < q)
     (cop : p.Coprime q) (effective : r^(n+1) = (p:ℚ)/q) (strict : Bool) (B : ℕ) (a : ℤ) :
-    let occurs := Occurs r n strict B a
-    (occurs ↔ ∃ z : ℤ, z^2 ≡ -1 [ZMOD ((p / p.gcd a.natAbs : ℕ) : ℤ)^2]) ∧
-    (occurs ↔ FullObstructingPowersDivide p a.natAbs) := by
+    let k := a.natAbs
+    (Occurs r n strict B a ↔ ∃ z : ℤ, z^2 ≡ -1 [ZMOD ((p / p.gcd k : ℕ) : ℤ)^2]) ∧
+    (Occurs r n strict B a ↔ FullObstructingPowersDivide p k) := by
   dsimp only
   have congruence : Occurs r n strict B a ↔ ∃ z : ℤ,
       z^2 ≡ -1 [ZMOD ((p / p.gcd a.natAbs : ℕ) : ℤ)^2] :=
