@@ -739,14 +739,16 @@ structure PhysicalLift (a p P : ℝ) (γ : ℝ → Phase) (b : ℝ) (S : ℝ →
     originalHamiltonian c (η t) = E ∧ F c (η t).1.1 (η t).1.2 (η t).2.1 (η t).2.2 = J
   wall_limit : Tendsto (fun t =>
     (((Φ ∘ γ ∘ S) t).1, ((Φ ∘ γ ∘ S) t).2.1)) (𝓝[≠] (0 : ℝ)) (𝓝 ((-a,0),-p))
+  scaled_momentum : Tendsto (fun t => (γ (S t)).1.2 * ((Φ ∘ γ ∘ S) t).2.2)
+    (𝓝[≠] (0 : ℝ)) (𝓝 (-P/(2*a)))
 
 private theorem physicalLift_exists {a p P : ℝ}
     (ha : 0 < a) (hc : 0 < c.eval 0) (hP : P^2 = 8*c.eval 0)
     (hp : separatedEnergy c a p = a*E-J) :
     ∃ γ b S, PhysicalLift c E J a p P γ b S := by
-  obtain ⟨γ,hγ,hn,ht,b,hb,S,_,hl,hr,hm,hγd,hS0,hSc,hSm,hTS,hST,hphys,hlim,_⟩ :=
+  obtain ⟨γ,hγ,hn,ht,b,hb,S,_,hl,hr,hm,hγd,hS0,hSc,hSm,hTS,hST,hphys,hlim,hmom⟩ :=
     exists_original_physical_branches c E J ha hc p P hP hp
-  exact ⟨γ,b,S,hγ,hn,ht,hb,hl,hr,hm,hγd,hS0,hSc,hSm,hTS,hST,hphys,hlim⟩
+  exact ⟨γ,b,S,hγ,hn,ht,hb,hl,hr,hm,hγd,hS0,hSc,hSm,hTS,hST,hphys,hlim,hmom⟩
 
 private theorem PhysicalLift.eventually_offWall {a p P : ℝ} {γ : ℝ → Phase} {b : ℝ} {S : ℝ → ℝ}
     (h : PhysicalLift c E J a p P γ b S) :

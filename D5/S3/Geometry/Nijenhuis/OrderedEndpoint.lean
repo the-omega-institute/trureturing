@@ -8,6 +8,7 @@
 
 import D5.S3.Geometry.Nijenhuis.ReverseAttachment
 import Mathlib.Analysis.Polynomial.Basic
+import Mathlib.Analysis.Matrix.Normed
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -383,52 +384,41 @@ private theorem separatedEndpoint (c : ℝ[X]) (E J : ℝ) (hc : 0 < c.eval 0)
   linarith only [hp₀]
 
 
-private theorem originalDiff (c : ℝ[X]) (s : Phase) (hs : s.1.2 ≠ 0) :
-    DifferentiableAt ℝ (originalHamiltonian c) s := by
-  let M : Phase → Matrix (Fin 2) (Fin 2) ℝ := fun z => companion z.1.1 z.1.2
-  have hM : ∀ i j, DifferentiableAt ℝ (fun z => M z i j) s := by
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [M, companion]
-  have hmul {U V : Phase → Matrix (Fin 2) (Fin 2) ℝ}
-      (hU : ∀ i j, DifferentiableAt ℝ (fun z => U z i j) s)
-      (hV : ∀ i j, DifferentiableAt ℝ (fun z => V z i j) s) (i j : Fin 2) :
-      DifferentiableAt ℝ (fun z => (U z * V z) i j) s := by
-    simp only [Matrix.mul_apply, Fin.sum_univ_two]
-    exact ((hU i 0).mul (hV 0 j)).add ((hU i 1).mul (hV 1 j))
-  have hpow (n : ℕ) : ∀ i j, DifferentiableAt ℝ (fun z => (M z ^ n) i j) s := by
-    induction n with
-    | zero => simpa only [pow_zero] using fun (i j : Fin 2) =>
-        differentiableAt_const (c := (1 : Matrix (Fin 2) (Fin 2) ℝ) i j)
-    | succ n ih =>
-        simpa only [pow_succ] using hmul ih hM
-  have hval : ∀ i j, DifferentiableAt ℝ (fun z => aeval (M z) c i j) s := by
-    induction c using Polynomial.induction_on' with
-    | add p q hp hq =>
-        intro i j
-        simp only [map_add, Matrix.add_apply]
-        exact (hp i j).add (hq i j)
-    | monomial n a =>
-        intro i j
-        simp only [aeval_monomial, Algebra.algebraMap_eq_smul_one, Matrix.smul_mul,
-          one_mul, Matrix.smul_apply, smul_eq_mul]
-        exact (hpow n i j).const_mul a
-  have hinv (i j : Fin 2) : DifferentiableAt ℝ (fun z => (M z)⁻¹ i j) s := by
-    have heq (z : Phase) : (M z)⁻¹ =
-        z.1.2⁻¹ • !![0, -(1 : ℝ); z.1.2, -z.1.1] := by
-      rw [Matrix.inv_def, Ring.inverse_eq_inv, Matrix.adjugate_fin_two]
-      simp [M, companion, Matrix.det_fin_two]
-    simp only [heq, Matrix.smul_apply, smul_eq_mul]
-    fin_cases i <;> fin_cases j <;> simp <;> fun_prop (disch := exact hs)
-  have hpot := hmul hval hinv 0 1
-  have hkin : DifferentiableAt ℝ (fun z : Phase =>
-      z.2.1*z.2.2 + z.1.1*z.2.2^2/2) s := by fun_prop
-  exact hkin.add hpot
-
+open scoped Matrix.Norms.Operator in
 /-- The projected velocity in the original companion Hamiltonian coordinates. -/
 theorem configurationField (c : ℝ[X]) (s : Phase) (hz : s.1.2 ≠ 0) :
     (hamiltonianField (originalHamiltonian c) s).1 =
       (s.2.2, s.2.1 + s.1.1*s.2.2) := by
-  have hG := (originalDiff c s hz).hasFDerivAt
+  let M : Phase → Matrix (Fin 2) (Fin 2) ℝ := fun z => companion z.1.1 z.1.2
+  have hM : AnalyticAt ℝ M s := by
+    have heq : M = fun z =>
+        (-z.1.1) • (!![1, 0; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) +
+        (-z.1.2) • (!![0, 0; 1, 0] : Matrix (Fin 2) (Fin 2) ℝ) + !![0, 1; 0, 0] := by
+      funext z
+      ext i j
+      fin_cases i <;> fin_cases j <;> simp [M, companion, Matrix.add_apply]
+    rw [heq]
+    have hw : AnalyticAt ℝ (fun z : Phase => z.1.1) s := analyticAt_fst.comp analyticAt_fst
+    have hz' : AnalyticAt ℝ (fun z : Phase => z.1.2) s := analyticAt_snd.comp analyticAt_fst
+    exact ((hw.neg.smul analyticAt_const).add (hz'.neg.smul analyticAt_const)).add analyticAt_const
+  have hUnit : IsUnit (M s) := by
+    rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+    simpa [M, companion, Matrix.det_fin_two] using hz
+  have hPot := (hM.aeval_polynomial c).differentiableAt.mul (hM.differentiableAt.inverse hUnit)
+  let entry : Matrix (Fin 2) (Fin 2) ℝ →ₗ[ℝ] ℝ :=
+    { toFun := fun A => A 0 1
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  have hEntry := entry.toContinuousLinearMap.differentiableAt.comp s hPot
+  have hKin : DifferentiableAt ℝ (fun z : Phase => z.2.1*z.2.2 + z.1.1*z.2.2^2/2) s := by
+    fun_prop
+  have hG : HasFDerivAt (originalHamiltonian c) (fderiv ℝ (originalHamiltonian c) s) s := by
+    apply DifferentiableAt.hasFDerivAt
+    convert hKin.add hEntry using 1
+    funext z
+    change z.2.1*z.2.2 + z.1.1*z.2.2^2/2 + (aeval (M z) c * (M z)⁻¹) 0 1 =
+      z.2.1*z.2.2 + z.1.1*z.2.2^2/2 + (aeval (M z) c * Ring.inverse (M z)) 0 1
+    rw [Matrix.nonsing_inv_eq_ringInverse]
   apply Prod.ext
   · let v : Phase := ((0,0),(1,0))
     have hl : HasDerivAt (fun t : ℝ => s + t • v) v 0 := by

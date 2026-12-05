@@ -43,61 +43,38 @@ structure WallProfile (c : ℝ[X]) (a σ : ℝ) (η : ℝ → Phase) : Prop wher
 
 variable {c : ℝ[X]} {E J a p P b : ℝ} {γ : ℝ → Phase} {S : ℝ → ℝ}
 
-private theorem liftedLimits (h : PhysicalLift c E J a p P γ b S) (ha : 0 < a) :
+private theorem liftedLimits (h : PhysicalLift c E J a p P γ b S) :
     let u := fun τ => (γ τ).1.2
     Tendsto (fun τ => u τ / τ) (𝓝[≠] (0 : ℝ)) (𝓝 (-P/(4*a))) ∧
-    Tendsto (fun τ => physicalClock u τ / τ^3) (𝓝[≠] (0 : ℝ)) (𝓝 ((-P/(4*a))^2/3)) ∧
-    Tendsto (fun τ => u τ * (Φ (γ τ)).2.2) (𝓝[≠] (0 : ℝ)) (𝓝 (-P/(2*a))) := by
+    Tendsto (fun τ => physicalClock u τ / τ^3) (𝓝[≠] (0 : ℝ)) (𝓝 ((-P/(4*a))^2/3)) := by
   dsimp only
   let u : ℝ → ℝ := fun τ => (γ τ).1.2
   let k := -P/(4*a)
   have hnear : ∀ᶠ τ in 𝓝 (0 : ℝ), τ ∈ Ioo (-b) b :=
     Ioo_mem_nhds (neg_lt_zero.mpr h.radius) h.radius
-  have hg := (h.lifted 0 ⟨neg_lt_zero.mpr h.radius, h.radius⟩).2.1.continuousAt.tendsto
-  rw [h.wall] at hg
   have hu0 : (γ 0).1.2 = 0 := congrArg (fun s : Phase => s.1.2) h.wall
   have hsl : Tendsto (fun τ => u τ / τ) (𝓝[≠] (0 : ℝ)) (𝓝 k) := by
     simpa only [u, k, hu0, sub_zero, zero_add, smul_eq_mul, div_eq_inv_mul]
       using h.normal.tendsto_slope_zero
-  refine ⟨hsl, ?_, ?_⟩
-  · apply HasDerivAt.lhopital_zero_nhdsNE
-      (f' := fun τ => u τ ^ 2) (g' := fun τ : ℝ => 3*τ^2)
-    · have hpunct : ∀ᶠ τ in 𝓝[≠] (0 : ℝ), τ ∈ Ioo (-b) b :=
-        mem_nhdsWithin_of_mem_nhds hnear
-      exact hpunct.mono fun τ ht => (h.lifted τ ht).1
-    · exact Eventually.of_forall fun τ => by simpa using hasDerivAt_pow 3 τ
-    · filter_upwards [self_mem_nhdsWithin (s := ({0} : Set ℝ)ᶜ)] with τ hτ
-      exact mul_ne_zero (by norm_num) (pow_ne_zero _ hτ)
-    · have ht := (h.lifted 0 ⟨neg_lt_zero.mpr h.radius,h.radius⟩).1.continuousAt.tendsto
-      have hzero : physicalClock u 0 = 0 := intervalIntegral.integral_same
-      rw [hzero] at ht
-      exact ht.mono_left nhdsWithin_le_nhds
-    · simpa using (tendsto_id.mono_left (nhdsWithin_le_nhds :
-        𝓝[≠] (0 : ℝ) ≤ 𝓝 (0 : ℝ))).pow 3
-    · apply ((hsl.pow 2).div_const 3).congr'
-      exact Eventually.of_forall fun τ => by
-        change (u τ / τ)^2 / 3 = u τ^2 / (3*τ^2)
-        rw [div_pow, div_div, mul_comm (τ^2)]
-  · have hΓ := hg.mono_left (nhdsWithin_le_nhds :
-      𝓝[≠] (0 : ℝ) ≤ 𝓝 (0 : ℝ))
-    have hx := hΓ.fst_nhds.fst_nhds
-    have hu := hΓ.fst_nhds.snd_nhds
-    have hp := hΓ.snd_nhds.fst_nhds
-    have hP := hΓ.snd_nhds.snd_nhds
-    have hform := ((hP.neg.div_const 2).sub (hu.mul hp)).div
-      (hx.add (hu.pow 2)) (by simpa using ha.ne')
-    simp only [zero_mul, sub_zero, zero_pow (by decide : 2 ≠ 0), add_zero] at hform
-    have hlim : -P / 2 / a = -P / (2*a) := by ring
-    rw [hlim] at hform
-    apply hform.congr'
-    filter_upwards [hsl.eventually (isOpen_ne.mem_nhds h.transverse),
-      mem_nhdsWithin_of_mem_nhds hnear] with τ hτ ht
-    have hun : u τ ≠ 0 := fun hz => hτ (by simp [hz])
-    have hxpos := (h.lifted τ ht).2.2.1
-    have hd : (γ τ).1.1 + u τ^2 ≠ 0 := (add_pos_of_pos_of_nonneg hxpos (sq_nonneg _)).ne'
-    dsimp [u] at hun hd ⊢
-    simp only [Φ, Function.comp_apply, foldPhase, companionPhase, sub_neg_eq_add]
-    field_simp
+  refine ⟨hsl, ?_⟩
+  apply HasDerivAt.lhopital_zero_nhdsNE
+    (f' := fun τ => u τ ^ 2) (g' := fun τ : ℝ => 3*τ^2)
+  · have hpunct : ∀ᶠ τ in 𝓝[≠] (0 : ℝ), τ ∈ Ioo (-b) b :=
+      mem_nhdsWithin_of_mem_nhds hnear
+    exact hpunct.mono fun τ ht => (h.lifted τ ht).1
+  · exact Eventually.of_forall fun τ => by simpa using hasDerivAt_pow 3 τ
+  · filter_upwards [self_mem_nhdsWithin (s := ({0} : Set ℝ)ᶜ)] with τ hτ
+    exact mul_ne_zero (by norm_num) (pow_ne_zero _ hτ)
+  · have ht := (h.lifted 0 ⟨neg_lt_zero.mpr h.radius,h.radius⟩).1.continuousAt.tendsto
+    have hzero : physicalClock u 0 = 0 := intervalIntegral.integral_same
+    rw [hzero] at ht
+    exact ht.mono_left nhdsWithin_le_nhds
+  · simpa using (tendsto_id.mono_left (nhdsWithin_le_nhds :
+      𝓝[≠] (0 : ℝ) ≤ 𝓝 (0 : ℝ))).pow 3
+  · apply ((hsl.pow 2).div_const 3).congr'
+    exact Eventually.of_forall fun τ => by
+      change (u τ / τ)^2 / 3 = u τ^2 / (3*τ^2)
+      rw [div_pow, div_div, mul_comm (τ^2)]
 
 private theorem profile (h : PhysicalLift c E J a p P γ b S) (ha : 0 < a)
     (hP : P^2 = 8*c.eval 0) {σ : ℝ} (hσ : σ = 1 ∨ σ = -1)
@@ -132,9 +109,9 @@ private theorem profile (h : PhysicalLift c E J a p P γ b S) (ha : 0 < a)
   have hτ : Tendsto τ (𝓝[>] (0 : ℝ)) (𝓝[≠] (0 : ℝ)) :=
     tendsto_nhdsWithin_iff.mpr ⟨hτ0, hpos.mono fun q hq hzero =>
       hq.ne' (by change τ q = 0 at hzero; simp [hzero])⟩
-  obtain ⟨hsl,hclock,hmom⟩ := liftedLimits h ha
+  obtain ⟨hsl,hclock⟩ := liftedLimits h
   have hz : Tendsto (fun q => τ q * (η q).2.2) (𝓝[>] (0 : ℝ)) (𝓝 2) := by
-    have hl := (hmom.comp hτ).div (hsl.comp hτ) hkn
+    have hl := (h.scaled_momentum.comp htime).div (hsl.comp hτ) hkn
     have hK : -P/(2*a) / k = 2 := by
       have hnP : P ≠ 0 := fun he => hkn (by simp [k, he])
       dsimp [k]
@@ -260,7 +237,7 @@ theorem simpleWallReflection (c : ℝ[X]) (E J : ℝ) {a p P : ℝ}
         (∀ ζ : ℝ → Phase, OriginalSide c E J a p σ ζ →
           ζ =ᶠ[𝓝[>] (0 : ℝ)] η ∧ WallProfile c a σ ζ) := by
   obtain ⟨γ,b,S,hLift,hnear,hSides⟩ := reverse_attachment c E J ha hc hP hp
-  have hclock := (liftedLimits hLift ha).2.1
+  have hclock := (liftedLimits hLift).2
   have he : (-P/(4*a))^2/3 = c.eval 0/(6*a^2) := by
     rw [div_pow, neg_sq, hP]
     field_simp
