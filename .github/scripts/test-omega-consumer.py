@@ -345,11 +345,12 @@ jobs:
                     hits = selected_hits(consumer.ROOT, changed, purpose)
                     self.assertTrue(hits["omega-consumer"])
                     self.assertNotIn("omega", hits)
-                    needs = {"detect": {"result": "success"},
+                    needs = {"detect": {"result": "success"}, "chrono-filemap": {"result": "success"},
                              "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}}}
                     needs.update({name: {"result": "success" if hit else "skipped", "outputs": {"unit": name} if hit else {}}
                                   for name, hit in hits.items()})
                     self.assert_required(needs, hits, 0)
+                    self.assert_required(needs | {"chrono-filemap": {"result": "skipped"}}, hits, 1)
                     needs["omega-consumer"]["result"] = "skipped"
                     self.assert_required(needs, hits, 1)
 
@@ -361,7 +362,7 @@ jobs:
                 self.assertTrue(hits["omega-consumer"])
                 self.assertEqual(consumer.activation(paths), "headers")
                 hits["omega-consumer"] = False
-                needs = {"detect": {"result": "success"}, "omega-consumer": {"result": "skipped"},
+                needs = {"detect": {"result": "success"}, "chrono-filemap": {"result": "success"}, "omega-consumer": {"result": "skipped"},
                          "source": {"result": "success", "outputs": {"source_status": "accepted", "continuation": "true"}},
                          "current": {"result": "success", "outputs": {"unit": "current"}},
                          "filemap": {"result": "success", "outputs": {"unit": "filemap"}}}
