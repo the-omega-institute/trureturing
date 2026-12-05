@@ -26,7 +26,7 @@ $$claim = \operatorname{D5}.\operatorname{S3}.\operatorname{Analytic}.\operatorn
 
 *Commentary.*
 
-Qi–Mortici §1.1, p. 2: “By the way, as a conjecture posed in [15, Remark 3.6], the complete monotonicity of the function Q(x) on (0, ∞) still keeps open.” The predicate requires smoothness and the inequality (−1)ᵏQ⁽ᵏ⁾(x) ≥ 0 for all positive real x and all natural k, including zero.
+Qi–Mortici §1.1, p. 2: “By the way, as a conjecture posed in [15, Remark 3.6], the complete monotonicity of the function Q(x) on (0, ∞) still keeps open.” For this analytic Q, ContDiffOn at rank ω in the reused predicate is equivalent to the published smoothness condition at rank ∞ with the same sign inequalities. The predicate requires the inequality (−1)ᵏQ⁽ᵏ⁾(x) ≥ 0 for all positive real x and all natural k, including zero.
 
 **Theorem 1.3 (A negative signed derivative at a positive point).**
 
@@ -40,7 +40,11 @@ $$\neg (\operatorname{D5}.\operatorname{S3}.\operatorname{Analytic}.\operatornam
 
 *Acknowledgement.* Feng Qi and Bai-Ni Guo (2009). *Sharp inequalities for the psi function and harmonic numbers*. DOI: [10.48550/arXiv.0902.2524](https://doi.org/10.48550/arXiv.0902.2524). URL: <https://arxiv.org/abs/0902.2524v1>.
 
+*Acknowledgement.* Google LLC (Google DeepMind) (2026). *Cryptids — formal RH Chebyshev psi estimate and analytic source closure*. URL: <https://github.com/google-deepmind/cryptids/blob/e5f59ed70d1549a61ef8873a6fbae9268fdbd557/Cryptids/Semantics/Riemann/Analytic.lean>.
+
 *Commentary.*
+
+The frozen DigammaBinet Foundation supplies differentiableOn_digamma_rightHalfPlane, digamma_ofReal_eq_deriv_log_Gamma and ofReal_ne_neg_natCast_of_pos. On the open right half-plane the first gives analyticity by Mathlib's analyticOnNhd. For positive real s the second, with Mathlib's real logarithmic derivative identity, identifies the real digamma, and the third excludes all poles in the recurrence. These inputs reuse the Cryptids proof by Google LLC (Apache-2.0).
 
 At any x > −1 and beyond any prescribed order there is a negative signed derivative. In particular the proof applies this fact at x = 1. For s = x + 1 > 0 the recurrence gives exp(ψ(s)) = exp(−1/s) exp(ψ(s + 1)). Its smooth extension through zero has all derivatives zero there and is positive for positive s. No derivative can be nonpositive throughout an interval (0, b), by repeated application of the mean value theorem from zero.
 
@@ -54,3 +58,4 @@ Qi–Guo Remark 5 asks for complete monotonicity on (−1, ∞): “It is conjec
 - Truth anchor: `D5/S3/Analytic/QiGuoExpDigamma/Refutation.claim`
 - Truth anchor: `D5/S3/Analytic/QiGuoExpDigamma/Refutation.result`
 - Dependency: [D5/S3/Analytic/ExpRatioCM/Defs](../ExpRatioCM/Defs.md)
+- Dependency: [D5/S3/Weil/Mertens/Cryptids/DigammaBinet/Foundation](../../Weil/Mertens/Cryptids/DigammaBinet/Foundation.md)

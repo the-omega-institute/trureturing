@@ -10,10 +10,16 @@ import Mathlib.Analysis.Complex.TaylorSeries
 import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 import D5.S3.Analytic.ExpRatioCM.Defs
+import D5.S3.Weil.Mertens.Cryptids.DigammaBinet.Foundation
+
+/-! The flat endpoint and Taylor expansion of the exponential digamma defect.
+The digamma analytic inputs are reused from the frozen Cryptids DigammaBinet source
+(Google LLC, Apache-2.0; see docs/reports/licenses/cryptids-LICENSE.txt). -/
 
 namespace D5.S3.Analytic.QiGuoExpDigamma.Refutation
 
 open Set Filter
+open ConjectureMachines.Semantics.Riemann.DigammaBinet
 open scoped Topology Nat ContDiff
 
 /-- The exponential digamma defect in Qi–Guo (6) and Qi–Mortici §1.1. -/
@@ -25,38 +31,20 @@ def claim : Prop := D5.S3.Analytic.ExpRatioCM.Defs.CompletelyMonotoneOn Q
 
 private def halfPlane : Set ℂ := {z | 0 < z.re}
 
-private lemma isOpen_halfPlane : IsOpen halfPlane :=
-  isOpen_lt continuous_const Complex.continuous_re
-
-private lemma digamma_analytic : AnalyticOnNhd ℂ Complex.digamma halfPlane := by
-  have hGamma : AnalyticOnNhd ℂ Complex.Gamma halfPlane := by
-    apply DifferentiableOn.analyticOnNhd _ isOpen_halfPlane
-    intro z hz
-    exact (Complex.hasDerivAt_Gamma_of_re_pos hz).differentiableAt.differentiableWithinAt
-  intro z hz
-  exact (hGamma.deriv z hz).div (hGamma z hz) (Complex.Gamma_ne_zero_of_re_pos hz)
-
-private lemma digamma_ofReal {s : ℝ} (hs : 0 < s) :
-    Complex.digamma (s : ℂ) = (logDeriv Real.Gamma s : ℝ) := by
-  have hc := (Complex.hasDerivAt_Gamma_of_re_pos (s := (s : ℂ)) (by simpa using hs)).differentiableAt.hasDerivAt
-  have hr := (Real.hasDerivAt_Gamma_of_pos hs).differentiableAt.hasDerivAt
-  have hco := hc.comp_ofReal
-  have heq : (fun y : ℝ => Complex.Gamma (y : ℂ)) = fun y : ℝ => (Real.Gamma y : ℂ) :=
-    funext Complex.Gamma_ofReal
-  rw [heq] at hco
-  simp only [Complex.digamma_def, logDeriv_apply, Complex.Gamma_ofReal, Complex.ofReal_div,
-    hco.unique hr.ofReal_comp]
-
 private noncomputable def complexExpDigamma (z : ℂ) : ℂ := Complex.exp (Complex.digamma z)
 
 private noncomputable def expDigamma (s : ℝ) : ℝ := (complexExpDigamma s).re
 
 private lemma complexExpDigamma_analytic : AnalyticOnNhd ℂ complexExpDigamma halfPlane :=
-  fun z hz => analyticAt_cexp.comp (digamma_analytic z hz)
+  fun z hz => analyticAt_cexp.comp
+    (differentiableOn_digamma_rightHalfPlane.analyticOnNhd
+      (isOpen_lt continuous_const Complex.continuous_re) z hz)
 
 private lemma expDigamma_eq {s : ℝ} (hs : 0 < s) :
     expDigamma s = Real.exp (logDeriv Real.Gamma s) := by
-  simp [expDigamma, complexExpDigamma, digamma_ofReal hs, ← Complex.ofReal_exp]
+  rw [expDigamma, complexExpDigamma, digamma_ofReal_eq_deriv_log_Gamma hs,
+    Real.deriv_log_comp_eq_logDeriv (Real.hasDerivAt_Gamma_of_pos hs).differentiableAt
+      (Real.Gamma_pos_of_pos hs).ne', ← Complex.ofReal_exp, Complex.ofReal_re]
 
 private lemma expDigamma_smooth {n : ℕ∞} {s : ℝ} (hs : 0 < s) :
     ContDiffAt ℝ n expDigamma s :=
@@ -73,14 +61,9 @@ private lemma extension_smooth {n : ℕ∞} {s : ℝ} (hs : -1 < s) :
 private lemma extension_eq : EqOn extension expDigamma (Ioi 0) := by
   intro s hs
   have hs' : 0 < s := hs
-  have hnot (m : ℕ) : (s : ℂ) ≠ -(m : ℂ) := by
-    intro he
-    have hre := congrArg Complex.re he
-    simp at hre
-    linarith [Nat.cast_nonneg (α := ℝ) m]
   have hψ : Complex.digamma (s : ℂ) =
       Complex.digamma ((s : ℂ) + 1) + -(s : ℂ)⁻¹ := by
-    rw [Complex.digamma_apply_add_one _ hnot]
+    rw [Complex.digamma_apply_add_one _ (ofReal_ne_neg_natCast_of_pos hs')]
     abel
   have hfactor : expDigamma s = Real.exp (-s⁻¹) * expDigamma (s + 1) := by
     unfold expDigamma complexExpDigamma
