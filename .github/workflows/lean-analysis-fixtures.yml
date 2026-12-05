@@ -243,7 +243,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'protected-source-transport' &&
-      github.ref == 'refs/heads/integration-ci-pr-report-restore-dev-be13bbc712'
+      github.ref == 'refs/heads/integration-ci-declared-pr-report-dev-7e2d8777aa'
     permissions:
       contents: read
       actions: read
@@ -254,7 +254,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
-      REPORT_RESTORE_REFS: '{"lane":"dev","base":"03c84f1ffc7b6f2b7290da2ed5b15678773ebf06","head":"be13bbc7129343a76de005f31b73d66158b47ca1","refs":{"historical":"03c84f1ffc7b6f2b7290da2ed5b15678773ebf06","candidate":"be13bbc7129343a76de005f31b73d66158b47ca1","rollback":"e10c25e5e30c8af6dc82b426cb9d8d5cb86e9167"},"cold":{"historical":"56ad982a7989f89a9e751555d7d4634ef5c6f479","candidate":"96f84a51654d2fb72caafaf2d3ee0ddcfd0729ab","rollback":"ce657798acd1ab805dc5f6cce80d21523abf6164"},"profile":"Meta/pr-report-restore/mise.toml","files":[".github/actions/lean-report-cache/action.yml",".github/actions/lean-report-cache/run.mjs",".github/workflows/ci-current.yml","Meta/FILEMAP.toml","Meta/pr-report-restore/mise.toml"],"release":"https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiled-judge-runtime-v0.1.0-alpha.20.pr.200","source":"afb5200dd7884a6c5403601fd9cc3a43682a04ba","tag":"compiled-judge-runtime-v0.1.0-alpha.20.pr.200","prior":"544709d4b6a925d37fe13c194c3aa262812b5f29"}'
+      REPORT_RESTORE_REFS: '{"key":"restore","lane":"dev","base":"41258a4eeedca2b6507da43721c88a83ce24de5e","head":"7e2d8777aa2726b4418519534ee2299218cf94b1","files":[".github/actions/lean-report-cache/action.yml",".github/actions/lean-report-cache/run.mjs",".github/actions/lean-report-cache/test.mjs",".github/workflows/ci-current.yml"],"target":"dev","title":"Declare the protected Report restore operation directly","refs":{"historical":"41258a4eeedca2b6507da43721c88a83ce24de5e","candidate":"7e2d8777aa2726b4418519534ee2299218cf94b1","rollback":"682e0a9bcc9352c5b1b7eafe79a6aab19ac94a0c"},"cold":{"historical":"28e28a41a97e72bb45d5450c147f00b3830dfe6b","candidate":"8da01c8b1274d4c84e3d4b00251c8ef0313642b6","rollback":"da861b06fc920e5a01c4a9582f5b673afee838c8"},"source":"afb5200dd7884a6c5403601fd9cc3a43682a04ba","profile":"Meta/pr-report-restore/mise.toml"}'
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -281,11 +281,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: '56ad982a7989f89a9e751555d7d4634ef5c6f479'
+          ref: '28e28a41a97e72bb45d5450c147f00b3830dfe6b'
           fetch-depth: 2
           persist-credentials: false
       - name: Fetch the two immutable comparison trees
-        run: git fetch --no-tags --depth=2 origin 03c84f1ffc7b6f2b7290da2ed5b15678773ebf06 be13bbc7129343a76de005f31b73d66158b47ca1 e10c25e5e30c8af6dc82b426cb9d8d5cb86e9167 56ad982a7989f89a9e751555d7d4634ef5c6f479 96f84a51654d2fb72caafaf2d3ee0ddcfd0729ab ce657798acd1ab805dc5f6cce80d21523abf6164
+        run: git fetch --no-tags --depth=2 origin 41258a4eeedca2b6507da43721c88a83ce24de5e 7e2d8777aa2726b4418519534ee2299218cf94b1 682e0a9bcc9352c5b1b7eafe79a6aab19ac94a0c 28e28a41a97e72bb45d5450c147f00b3830dfe6b 8da01c8b1274d4c84e3d4b00251c8ef0313642b6 da861b06fc920e5a01c4a9582f5b673afee838c8
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:

@@ -8,10 +8,15 @@ selected='D5.S0.Conventions.TotalCode';selection=out/'selection.json';bad=out/'i
 def switch(ref):
  subprocess.run(['git','switch','--quiet','--detach',ref],check=True);assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==ref
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-def observe(label,file=selection):
- cfg=(root/'.github/workflows/ci-current.yml').read_text().split('      - id: report_cache\n',1)[1].split('      - name: Restore published compiler',1)[0];assert '          operation: restore\n' in cfg
- facts=out/(label+'-facts.json');child=env|{'INPUT_REPORT-SELECTION':str(file),'STRATALINT_REPORT_FACT_SELECTION':str(facts)}
- if '          report-runtime-profile: Meta/pr-report-restore\n' in cfg:child['INPUT_REPORT-RUNTIME-PROFILE']='Meta/pr-report-restore'
+def observe(label,file=selection,alias=False,obsolete=""):
+ cfg=(root/'.github/workflows/ci-current.yml').read_text().split('      - id: report_cache\n',1)[1].split('      - name: Restore published compiler',1)[0]
+ scoped='restore-pr-reports' in cfg
+ assert ('operation: restore\n' in cfg) if not scoped else ("github.event_name == 'pull_request' && 'restore-pr-reports' || 'restore'" in cfg)
+ facts=out/(label+'-facts.json');child=env|{'INPUT_REPORT-SELECTION':str(file),'STRATALINT_REPORT_FACT_SELECTION':str(facts),'INPUT_OPERATION':'restore-pr-reports' if scoped and not alias else 'restore'}
+ if not scoped:
+    assert 'report-runtime-profile: Meta/pr-report-restore' in cfg
+    child['INPUT_REPORT-RUNTIME-PROFILE']='Meta/pr-report-restore'
+ elif obsolete:child['INPUT_REPORT-RUNTIME-PROFILE']=obsolete
  p=subprocess.run(['node','.github/actions/lean-report-cache/run.mjs'],env=child,capture_output=True,timeout=600);(out/(label+'.out')).write_bytes(p.stdout);(out/(label+'.err')).write_bytes(p.stderr);last=p.stdout.splitlines();stats=json.loads(last[-1]) if last and last[-1].startswith(b'{') else None
  row={'code':p.returncode,'stats':stats,'facts':sha(facts) if facts.exists() else None,'stdout':sha(out/(label+'.out')),'stderr':sha(out/(label+'.err'))};rows[label]=row;(out/'results.json').write_text(json.dumps({'platform':platform.system(),'refs':c,'rows':rows},indent=2)+'\n');return row,p.stderr
 seed = json.loads('''{
@@ -112,75 +117,28 @@ print(json.dumps(dict(rows=rows,scope=scope),sort_keys=True))
     assert v['rows'][key]['claimModule']==module and v['scope'][key]
     return hashlib.sha256(actual.stdout).hexdigest()
 
-def return_to_aggregate(label, *, retired, baseline=None, baseline_warm=None):
-    workflow = root / '.github/workflows/ci-current.yml'
-    before = workflow.read_bytes()
-    line = b'          report-runtime-profile: Meta/pr-report-restore\n'
-    assert before.count(line) == 1
-    previous = subprocess.check_output(['git', 'show', c['base'] + ':.github/workflows/ci-current.yml'])
-    rollback = before.replace(line, b'')
-    assert rollback == previous
-    pin = root / c['profile']
-    original_pin = sha(pin)
-    workflow.write_bytes(rollback)
-    try:
-        assert subprocess.check_output(['git', 'diff', '--numstat', '--', '.github/workflows/ci-current.yml'],
-                                      text=True).strip() == '0\t1\t.github/workflows/ci-current.yml'
-        outcome, error = observe(label)
-        if retired:
-            assert outcome['code'] == 1 and b'lean_artifact_inventory' in error
-        else:
-            healthy(outcome, error)
-            assert (outcome['stats'], outcome['facts']) == (baseline['stats'], baseline['facts'])
-            positive = warm(label + '-preloaded')
-            assert (positive['stats'], positive['facts']) == (baseline_warm['stats'], baseline_warm['facts'])
-            invalid, error = observe(label + '-invalid', bad)
-            assert invalid['code'] == 1 and b'invalid PR Report selection' in error
-        assert sha(pin) == original_pin
-        return dict(before=hashlib.sha256(before).hexdigest(), rollback=hashlib.sha256(rollback).hexdigest(),
-                    pin=original_pin, changed='.github/workflows/ci-current.yml', added=0, removed=1)
-    finally:
-        workflow.write_bytes(before)
-
-
 switch(c['cold']['historical']);assert not (root/'tools').exists()
 with (out/'dependencies.log').open('wb') as log:
- subprocess.run(['mise','-C','Meta/elan-cache-key','exec','http:trureturing-dependency-cache','--','/usr/bin/env','-C',root,'trureturing-dependency-cache','restore','--repository',root,'--dependency-key','','--dependency-outcome','skipped'],check=True,stdout=log,stderr=subprocess.STDOUT);subprocess.run(['lake','-d','Reg','env','true'],check=True,stdout=log,stderr=subprocess.STDOUT)
+ subprocess.run(['mise','-C','Meta/elan-cache-key','exec','http:trureturing-dependency-cache','--','/usr/bin/env','-C',root,'trureturing-dependency-cache','restore','--repository',root,'--dependency-key','','--dependency-outcome','skipped'],check=True,stdout=log,stderr=subprocess.STDOUT)
+ subprocess.run(['lake','-d','Reg','env','true'],check=True,stdout=log,stderr=subprocess.STDOUT)
+def compare(a,b):assert (a['stats'],a['facts'])==(b['stats'],b['facts'])
+def cold_read(label,**kwargs):
+ row,err=observe(label,**kwargs);healthy(row,err)
+ assert row['stats']['restored'] or row['stats']['fact_hits'] or b'"family":"legacy-facet"' in (out/(label+'.out')).read_bytes()
+ return row
+baseline=cold_read('legacy-scoped');warm_baseline=warm('legacy-warm')
 switch(c['cold']['candidate'])
-reverted = return_to_aggregate('cold-declaration-return', retired=True)
-if c.get('declaration_only'):
-    switch(c['refs']['historical'])
-    subprocess.run(['python3', '-I', '-B', '.github/scripts/install-tools.py'], check=True)
-    baseline, err = observe('historical')
-    healthy(baseline, err)
-    baseline_warm = warm('historical-preloaded')
-    switch(c['refs']['candidate'])
-    result = return_to_aggregate('declaration-return', retired=False, baseline=baseline, baseline_warm=baseline_warm)
-    assert reverted == result
-    (out/'proof.json').write_text(json.dumps(dict(source=c['source'], head=c['head'], platform=platform.system(),
-                                   declaration_return=result, rows=rows, warm_source=seed), indent=2) + '\n')
-    raise SystemExit
-switch(c['cold']['historical'])
-row,error=observe('cold-original');assert row['code']==1 and b'lean_artifact_inventory' in error
-switch(c['cold']['rollback']);row,error=observe('pin-rollback');assert row['code']==1 and b'Usage: trureturing-compiled-judge-runtime' in error
-switch(c['cold']['candidate']);row,error=observe('invalid-cold',bad);assert row['code']==1 and b'invalid PR Report selection' in error
-cold,err=observe('cold-candidate');healthy(cold,err)
-assert (cold['stats']['restored'] or cold['stats']['fact_hits'] or b'"family":"legacy-facet"' in (out/'cold-candidate.out').read_bytes())
-cold_utility=utility('cold',True)
-cold_warm=warm('cold-preloaded')
-assert not (root/'tools/.release-sha256').exists() and not list((root/'build/tools-releases').glob('*.tar.gz'))
-(root/'tools').rename(out.parent/'selected-report-pinned-workspace')
+updated=cold_read('corrected');compare(updated,baseline);compare(warm('corrected-warm'),warm_baseline)
+alias=cold_read('legacy-spelling',alias=True);compare(alias,updated)
+ignored=cold_read('obsolete-profile',obsolete='/does-not-exist');compare(ignored,updated)
+row,err=observe('invalid',bad);assert row['code']==1 and b'invalid PR Report selection' in err
+assert not (root/'tools/.release-sha256').exists()
+switch(c['cold']['rollback']);row,err=observe('withdrawal');assert row['code']==1 and b'Usage: trureturing-compiled-judge-runtime' in err
+switch(c['cold']['candidate']);compare(cold_read('restored-pin'),baseline)
+(root/'tools').rename(out.parent/'independently-provisioned-tools')
 switch(c['refs']['historical']);subprocess.run(['python3','-I','-B','.github/scripts/install-tools.py'],check=True)
-old,error=observe('historical');healthy(old,error)
-assert (old['stats'],old['facts'])==(cold['stats'],cold['facts'])
-assert (old['stats']['restored'] or old['stats']['fact_hits'] or b'"family":"legacy-facet"' in (out/'historical.out').read_bytes())
-assert utility('historical',False)==cold_utility
-historical_warm=warm('historical-preloaded')
-assert (historical_warm['stats'],historical_warm['facts'])==(cold_warm['stats'],cold_warm['facts'])
-row,error=observe('invalid-historical',bad);assert row['code']==1 and b'invalid PR Report selection' in error
-switch(c['refs']['candidate']);replayed,error=observe('historical-candidate');healthy(replayed,error)
-assert (replayed['stats'],replayed['facts'])==(old['stats'],old['facts'])
-result = return_to_aggregate('declaration-return', retired=False, baseline=old, baseline_warm=historical_warm)
-assert reverted == result
-(out/'proof.json').write_text(json.dumps({'source':c['source'],'head':c['head'],'platform':platform.system(),
-    'utility':cold_utility,'warm_source':seed,'declaration_return':result,'rows':rows},indent=2)+'\n')
+aggregate=cold_read('aggregate-previous');compare(aggregate,baseline)
+switch(c['refs']['candidate']);compare(cold_read('aggregate-current'),aggregate);compare(warm('aggregate-warm'),warm_baseline)
+public_contract=subprocess.run(['node','--test','--test-name-pattern=report restore|report action rechecks','.github/actions/lean-report-cache/test.mjs'],capture_output=True)
+(out/'routing-tests.log').write_bytes(public_contract.stdout+public_contract.stderr);public_contract.check_returncode()
+(out/'proof.json').write_text(json.dumps(dict(platform=platform.system(),head=c['head'],source=c['source'],warm_source=seed,rows=rows),indent=2)+'\n')
