@@ -1,0 +1,366 @@
+/- GID: D5/S3/Quantum/AURICOmega/Klein64ClosedFamilies
+   generality: I
+   mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64ClosedFamilies
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
+   anchors: []
+   utility: none
+   digest: A nonzero rational space of symmetric payload matrices is squaring-closed and stable under dephasing in the three vertex frames exactly when it is cut out by a squaring-closed choice of one partition in each vertex frame. -/
+
+import D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+import Mathlib.Algebra.Algebra.Subalgebra.Basic
+import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.LinearAlgebra.Matrix.Diagonal
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Module
+import Mathlib.Tactic.NoncommRing
+import Mathlib.Tactic.Ring
+
+/-! A linear family of single-sheet matrices is described by the values of the diagonal in
+each of the three vertex frames. Stability under the three frame dephasings with one
+retention `c ≠ 1` splits the family along the frames, and closure under squaring makes the
+diagonal part in each frame a unital algebra of functions on four points, which is the
+algebra of functions constant on the blocks of a partition. -/
+
+namespace D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies
+
+open Klein64TwoSheetPurity (Axis Mat)
+open Klein64NineMatrixSquare
+open scoped Matrix
+
+/-- The diagonal of `Y` in vertex frame `a`, as a function on the four frame vectors. -/
+def frameDiagonal (a : Fin 3) (Y : Mat) : Axis → ℚ := fun t => ((frame a)ᵀ * Y * frame a) t t
+
+/-- The family cut out by one relation on the vectors of each vertex frame: symmetric
+matrices whose diagonal in frame `a` agrees on related vectors. -/
+def family (r : Fin 3 → Axis → Axis → Prop) : Submodule ℚ Mat where
+  carrier := {Y | Yᵀ = Y ∧ ∀ a t t', r a t t' → frameDiagonal a Y t = frameDiagonal a Y t'}
+  add_mem' := by
+    rintro X Y ⟨hX, hX'⟩ ⟨hY, hY'⟩
+    refine ⟨by rw [Matrix.transpose_add, hX, hY], fun a t t' h => ?_⟩
+    have e1 := hX' a t t' h
+    have e2 := hY' a t t' h
+    simp only [frameDiagonal, Matrix.mul_add, Matrix.add_mul, Matrix.add_apply] at e1 e2 ⊢
+    rw [e1, e2]
+  zero_mem' := ⟨by simp, fun a t t' _ => by simp [frameDiagonal]⟩
+  smul_mem' := by
+    rintro s Y ⟨hY, hY'⟩
+    refine ⟨by rw [Matrix.transpose_smul, hY], fun a t t' h => ?_⟩
+    have e := hY' a t t' h
+    simp only [frameDiagonal, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_apply,
+      smul_eq_mul] at e ⊢
+    rw [e]
+
+private theorem mem_family (r : Fin 3 → Axis → Axis → Prop) (Y : Mat) :
+    Y ∈ family r ↔ Yᵀ = Y ∧ ∀ a t t', r a t t' → frameDiagonal a Y t = frameDiagonal a Y t' :=
+  Iff.rfl
+
+/-! ### Unital subalgebras of functions on four points -/
+
+/-- A unital subalgebra of the rational functions on the four frame vectors is the algebra of
+functions that agree on related points, for an equivalence relation. -/
+private theorem subalgebra_eq_blocks (A : Subalgebra ℚ (Axis → ℚ)) :
+    ∃ r : Axis → Axis → Prop, Equivalence r ∧ ∀ f : Axis → ℚ, f ∈ A ↔ ∀ t u, r t u → f t = f u := by
+  classical
+  let rel : Axis → Axis → Prop := fun t u => ∀ f ∈ A, f t = f u
+  have hrefl : ∀ t, rel t t := fun t f _ => rfl
+  have hsymm : ∀ {t u}, rel t u → rel u t := fun h f hf => (h f hf).symm
+  have htrans : ∀ {t u v}, rel t u → rel u v → rel t v := fun h h' f hf => (h f hf).trans (h' f hf)
+  have sep : ∀ t u, ¬ rel t u → ∃ e ∈ A, e t = 1 ∧ e u = 0 := by
+    intro t u h
+    simp only [rel, not_forall] at h
+    obtain ⟨f, hf, hne⟩ := h
+    have hd : f t - f u ≠ 0 := sub_ne_zero.mpr hne
+    refine ⟨(f t - f u)⁻¹ • (f - algebraMap ℚ (Axis → ℚ) (f u)), ?_, ?_, ?_⟩
+    · exact A.smul_mem (A.sub_mem hf (A.algebraMap_mem _)) _
+    · simp [hd]
+    · simp
+  let e : Axis → Axis → (Axis → ℚ) := fun t u =>
+    if h : rel t u then 1 else (sep t u h).choose
+  have e_mem : ∀ t u, e t u ∈ A := by
+    intro t u
+    by_cases h : rel t u
+    · simp only [e, dite_eq_left h]; exact A.one_mem
+    · simp only [e, dite_eq_right h]; exact (sep t u h).choose_spec.1
+  have e_self : ∀ t u, e t u t = 1 := by
+    intro t u
+    by_cases h : rel t u
+    · simp [e, dite_eq_left h]
+    · simp only [e, dite_eq_right h]; exact (sep t u h).choose_spec.2.1
+  have e_zero : ∀ t u, ¬ rel t u → e t u u = 0 := by
+    intro t u h
+    simp only [e, dite_eq_right h]; exact (sep t u h).choose_spec.2.2
+  let χ : Axis → (Axis → ℚ) := fun t => ∏ u, e t u
+  have χ_mem : ∀ t, χ t ∈ A := fun t => Subalgebra.prod_mem A fun u _ => e_mem t u
+  have χ_val : ∀ t v, χ t v = if rel t v then 1 else 0 := by
+    intro t v
+    simp only [χ, Finset.prod_apply]
+    by_cases h : rel t v
+    · rw [ite_eq_left h]
+      exact Finset.prod_eq_one fun u _ => by rw [← h (e t u) (e_mem t u), e_self]
+    · rw [ite_eq_right h]
+      exact Finset.prod_eq_zero (Finset.mem_univ v) (e_zero t v h)
+  refine ⟨rel, ⟨hrefl, hsymm, htrans⟩, fun f => ⟨fun hf t u h => h f hf, fun hf => ?_⟩⟩
+  let n : Axis → ℚ := fun t => ((Finset.univ.filter (rel t)).card : ℚ)
+  have hfilter : ∀ t u, rel t u → Finset.univ.filter (rel t) = Finset.univ.filter (rel u) := by
+    intro t u h
+    ext v
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨fun h' => htrans (hsymm h) h', fun h' => htrans h h'⟩
+  have hn : ∀ t, n t ≠ 0 := by
+    intro t
+    have : t ∈ Finset.univ.filter (rel t) := by simp [hrefl t]
+    exact Nat.cast_ne_zero.mpr (Finset.card_ne_zero_of_mem this)
+  have key : f = ∑ t, (f t / n t) • χ t := by
+    funext v
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, χ_val, mul_ite, mul_one, mul_zero]
+    rw [← Finset.sum_filter]
+    have hc : ∀ t ∈ Finset.univ.filter (fun t => rel t v), f t / n t = f v / n v := by
+      intro t ht
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht
+      simp only [n, hfilter t v ht, hf t v ht]
+    rw [Finset.sum_congr rfl hc, Finset.sum_const, nsmul_eq_mul]
+    have hcard : Finset.univ.filter (fun t => rel t v) = Finset.univ.filter (rel v) := by
+      ext t
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨hsymm, hsymm⟩
+    rw [hcard]
+    change f v = n v * (f v / n v)
+    field_simp [hn v]
+  rw [key]
+  exact Subalgebra.sum_mem A fun t _ => A.smul_mem (χ_mem t) _
+
+/-! ### Frame data of the nine-matrix square -/
+
+private theorem square_transpose' (b k : Fin 3) : (square b k)ᵀ = square b k := by
+  fin_cases b <;> fin_cases k <;> decide +kernel
+
+private theorem frame_orthogonal' (a : Fin 3) :
+    frame a * (frame a)ᵀ = 1 ∧ (frame a)ᵀ * frame a = 1 := by
+  fin_cases a <;> constructor <;> decide +kernel
+
+/-- Distinct vertex frames are unbiased: the matrices of row `a` have zero diagonal in every
+other vertex frame. -/
+private theorem frameDiagonal_square : ∀ (a b k : Fin 3) (t : Axis), b ≠ a →
+    frameDiagonal b (square a k) t = 0 := by
+  unfold frameDiagonal
+  decide +kernel
+
+private theorem frameDiagonal_add (a : Fin 3) (X Y : Mat) :
+    frameDiagonal a (X + Y) = frameDiagonal a X + frameDiagonal a Y := by
+  funext t
+  simp [frameDiagonal, Matrix.mul_add, Matrix.add_mul]
+
+private theorem frameDiagonal_smul (a : Fin 3) (s : ℚ) (X : Mat) :
+    frameDiagonal a (s • X) = s • frameDiagonal a X := by
+  funext t
+  simp [frameDiagonal]
+
+private theorem frameDiagonal_one (a : Fin 3) : frameDiagonal a 1 = fun _ => 1 := by
+  funext t
+  simp [frameDiagonal, (frame_orthogonal' a).2]
+
+/-- The projection onto the identity and row `a` of the square. -/
+private def frameProj (a : Fin 3) (Y : Mat) : Mat :=
+  (Y.trace / 4) • (1 : Mat) + ∑ k, ((Y * square a k).trace / 4) • square a k
+
+private theorem frameDephase_eq' (c : ℚ) (a : Fin 3) (Y : Mat) :
+    frameDephase c a Y = c • Y + (1 - c) • frameProj a Y :=
+  frameDephase_eq c a Y
+
+/-- In another frame the projection onto row `a` has the constant diagonal `tr Y / 4`. -/
+private theorem frameDiagonal_frameProj_ne (a b : Fin 3) (h : b ≠ a) (Y : Mat) :
+    frameDiagonal b (frameProj a Y) = fun _ => Y.trace / 4 := by
+  funext t
+  have hs : frameDiagonal b (∑ k, ((Y * square a k).trace / 4) • square a k) t = 0 := by
+    rw [Fin.sum_univ_three, frameDiagonal_add, frameDiagonal_add, frameDiagonal_smul,
+      frameDiagonal_smul, frameDiagonal_smul]
+    simp [frameDiagonal_square a b 0 t h, frameDiagonal_square a b 1 t h,
+      frameDiagonal_square a b 2 t h]
+  rw [frameProj, frameDiagonal_add, frameDiagonal_smul, frameDiagonal_one, Pi.add_apply, hs]
+  simp
+
+/-- Dephasing in frame `a` with retention `0` is the diagonal part in frame `a`. -/
+private theorem frameDiagonal_frameProj_self (a : Fin 3) (Y : Mat) :
+    frameDiagonal a (frameProj a Y) = frameDiagonal a Y := by
+  have h0 := frameDephase_eq' 0 a Y
+  simp only [zero_smul, zero_add, sub_zero, one_smul] at h0
+  rw [← h0]
+  funext t
+  simp only [frameDiagonal, frameDephase]
+  have hF := frame_orthogonal' a
+  calc ((frame a)ᵀ * (frame a * dephase 0 ((frame a)ᵀ * Y * frame a) * (frame a)ᵀ) * frame a) t t
+      = (((frame a)ᵀ * frame a) * dephase 0 ((frame a)ᵀ * Y * frame a) *
+          ((frame a)ᵀ * frame a)) t t := by simp only [Matrix.mul_assoc]
+    _ = dephase 0 ((frame a)ᵀ * Y * frame a) t t := by rw [hF.2, Matrix.one_mul, Matrix.mul_one]
+    _ = ((frame a)ᵀ * Y * frame a) t t := by simp [dephase]
+
+private theorem frameProj_transpose (a : Fin 3) (Y : Mat) : (frameProj a Y)ᵀ = frameProj a Y := by
+  simp [frameProj, Matrix.transpose_sum, Matrix.transpose_smul, square_transpose']
+
+/-- A symmetric matrix is the sum of its three frame projections minus twice its trace part. -/
+private theorem sum_frameProj (Y : Mat) (hY : Yᵀ = Y) :
+    Y = frameProj 0 Y + frameProj 1 Y + frameProj 2 Y - (2 * (Y.trace / 4)) • (1 : Mat) := by
+  have h := (transpose_eq_iff_eq_expansion Y).mp hY
+  conv_lhs => rw [h]
+  simp only [frameProj, comb, Fin.sum_univ_three]
+  module
+
+/-! ### The classification -/
+
+/-- Closed linear families: for a retention `c ≠ 1`, a rational space of four-by-four matrices
+is a nonzero space of symmetric matrices that is closed under squaring and stable under the
+dephasing in each vertex frame, exactly when it is the family of an equivalence relation on
+each vertex frame and that family is closed under squaring. -/
+theorem closed_family_iff (U : Submodule ℚ Mat) (c : ℚ) (hc : c ≠ 1) :
+    ((∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, Y * Y ∈ U) ∧
+        ∀ a, ∀ Y ∈ U, frameDephase c a Y ∈ U) ↔
+      ∃ r : Fin 3 → Axis → Axis → Prop, (∀ a, Equivalence (r a)) ∧ U = family r ∧
+        ∀ Y ∈ family r, Y * Y ∈ family r := by
+  have hc' : (1 - c) ≠ 0 := sub_ne_zero.mpr (Ne.symm hc)
+  constructor
+  · rintro ⟨hsym, hne, hsq, hdeph⟩
+    -- the frame projections stay in `U`
+    have hproj : ∀ a, ∀ Y ∈ U, frameProj a Y ∈ U := by
+      intro a Y hY
+      have hE := hdeph a Y hY
+      rw [frameDephase_eq'] at hE
+      have : frameProj a Y = (1 - c)⁻¹ • ((c • Y + (1 - c) • frameProj a Y) - c • Y) := by
+        rw [add_sub_cancel_left, smul_smul, inv_mul_cancel₀ hc', one_smul]
+      rw [this]
+      exact U.smul_mem _ (U.sub_mem hE (U.smul_mem _ hY))
+    -- the trace part stays in `U`
+    have htr : ∀ Y ∈ U, (Y.trace / 4) • (1 : Mat) ∈ U := by
+      intro Y hY
+      have h := sum_frameProj Y (hsym Y hY)
+      have hsum : frameProj 0 Y + frameProj 1 Y + frameProj 2 Y - Y ∈ U :=
+        U.sub_mem (U.add_mem (U.add_mem (hproj 0 Y hY) (hproj 1 Y hY)) (hproj 2 Y hY)) hY
+      have h2 : frameProj 0 Y + frameProj 1 Y + frameProj 2 Y - Y =
+          (2 * (Y.trace / 4)) • (1 : Mat) := by
+        conv_lhs => arg 2; rw [h]
+        rw [sub_sub_cancel]
+      have : (Y.trace / 4) • (1 : Mat) =
+          (1/2 : ℚ) • (frameProj 0 Y + frameProj 1 Y + frameProj 2 Y - Y) := by
+        rw [h2, smul_smul]
+        congr 1
+        ring
+      rw [this]
+      exact U.smul_mem _ hsum
+    -- the identity lies in `U`
+    have hone : (1 : Mat) ∈ U := by
+      obtain ⟨Y, hY, hY0⟩ := (Submodule.ne_bot_iff U).mp hne
+      have hYY := htr (Y * Y) (hsq Y hY)
+      have hs := hsym Y hY
+      have hpos : (Y * Y).trace ≠ 0 := by
+        have e : (Y * Y).trace = ∑ i, ∑ j, Y i j ^ 2 := by
+          simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply]
+          refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+          have : Y j i = Y i j := by simpa using congrFun (congrFun hs i) j
+          rw [this, sq]
+        rw [e]
+        intro h0
+        apply hY0
+        ext i j
+        have hi := (Finset.sum_eq_zero_iff_of_nonneg (fun i _ =>
+          Finset.sum_nonneg fun j _ => sq_nonneg (Y i j))).mp h0 i (Finset.mem_univ i)
+        have hij := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg (Y i j))).mp hi j
+          (Finset.mem_univ j)
+        simpa using hij
+      have : (1 : Mat) = ((Y * Y).trace / 4)⁻¹ • (((Y * Y).trace / 4) • (1 : Mat)) := by
+        rw [smul_smul, inv_mul_cancel₀ (div_ne_zero hpos (by norm_num)), one_smul]
+      rw [this]
+      exact U.smul_mem _ hYY
+    -- the diagonal part in each frame is a unital subalgebra of functions
+    let lift : Fin 3 → (Axis → ℚ) → Mat := fun a f => frame a * Matrix.diagonal f * (frame a)ᵀ
+    have lift_mul : ∀ a f g, lift a f * lift a g = lift a (f * g) := by
+      intro a f g
+      have hF := frame_orthogonal' a
+      calc frame a * Matrix.diagonal f * (frame a)ᵀ * (frame a * Matrix.diagonal g * (frame a)ᵀ)
+          = frame a * Matrix.diagonal f * ((frame a)ᵀ * frame a) * Matrix.diagonal g *
+              (frame a)ᵀ := by simp only [Matrix.mul_assoc]
+        _ = frame a * Matrix.diagonal (f * g) * (frame a)ᵀ := by
+            rw [hF.2, Matrix.mul_one, Matrix.mul_assoc (frame a), Matrix.diagonal_mul_diagonal']
+            rfl
+    let A : Fin 3 → Subalgebra ℚ (Axis → ℚ) := fun a =>
+      { carrier := {f | lift a f ∈ U}
+        mul_mem' := by
+          intro f g hf hg
+          change lift a (f * g) ∈ U
+          have h2 : lift a f * lift a g + lift a g * lift a f =
+              (lift a f + lift a g) * (lift a f + lift a g) - lift a f * lift a f -
+                lift a g * lift a g := by noncomm_ring
+          have hm : lift a f * lift a g + lift a g * lift a f ∈ U := by
+            rw [h2]
+            exact U.sub_mem (U.sub_mem (hsq _ (U.add_mem hf hg)) (hsq _ hf)) (hsq _ hg)
+          rw [lift_mul, lift_mul, mul_comm g f, ← two_smul ℚ] at hm
+          have := U.smul_mem (1/2 : ℚ) hm
+          rwa [smul_smul, show (1/2 : ℚ) * 2 = 1 by norm_num, one_smul] at this
+        add_mem' := by
+          intro f g hf hg
+          change lift a (f + g) ∈ U
+          have : lift a (f + g) = lift a f + lift a g := by
+            have hd : Matrix.diagonal (f + g) = Matrix.diagonal f + Matrix.diagonal g :=
+              (Matrix.diagonal_add f g).symm
+            simp only [lift]
+            rw [hd, Matrix.mul_add, Matrix.add_mul]
+          rw [this]; exact U.add_mem hf hg
+        algebraMap_mem' := by
+          intro s
+          change lift a (algebraMap ℚ (Axis → ℚ) s) ∈ U
+          have : lift a (algebraMap ℚ (Axis → ℚ) s) = s • (1 : Mat) := by
+            have hF := frame_orthogonal' a
+            simp only [lift]
+            rw [show Matrix.diagonal (algebraMap ℚ (Axis → ℚ) s) = s • (1 : Mat) by
+              ext i j; by_cases h : i = j <;> simp [Matrix.diagonal_apply, h, Matrix.one_apply]]
+            rw [Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hF.1]
+          rw [this]; exact U.smul_mem _ hone }
+    choose r hr hrA using fun a => subalgebra_eq_blocks (A a)
+    -- each frame projection is the lift of the frame diagonal
+    have proj_lift : ∀ a Y, frameProj a Y = lift a (frameDiagonal a Y) := by
+      intro a Y
+      have h0 := frameDephase_eq' 0 a Y
+      simp only [zero_smul, zero_add, sub_zero, one_smul] at h0
+      rw [← h0]
+      simp only [frameDephase, lift, frameDiagonal]
+      congr 2
+      ext i j
+      by_cases h : i = j
+      · subst h; simp [dephase, Matrix.diagonal_apply]; rfl
+      · simp [dephase, Matrix.diagonal_apply, h]
+    have memU : ∀ Y, Y ∈ U ↔ Yᵀ = Y ∧ ∀ a, frameDiagonal a Y ∈ A a := by
+      intro Y
+      constructor
+      · intro hY
+        refine ⟨hsym Y hY, fun a => ?_⟩
+        change lift a (frameDiagonal a Y) ∈ U
+        rw [← proj_lift]; exact hproj a Y hY
+      · rintro ⟨hY, hA⟩
+        have hp : ∀ a, frameProj a Y ∈ U := fun a => by rw [proj_lift]; exact hA a
+        rw [sum_frameProj Y hY]
+        exact U.sub_mem (U.add_mem (U.add_mem (hp 0) (hp 1)) (hp 2)) (U.smul_mem _ hone)
+    have hUfam : U = family r := by
+      ext Y
+      rw [memU, mem_family]
+      exact and_congr_right fun _ => forall_congr' fun a => (hrA a _)
+    refine ⟨r, hr, hUfam, ?_⟩
+    rw [← hUfam]
+    exact hsq
+  · rintro ⟨r, _, rfl, hsq⟩
+    refine ⟨fun Y hY => ((mem_family r Y).mp hY).1, ?_, hsq, ?_⟩
+    · intro hbot
+      have h1 : (1 : Mat) ∈ family r :=
+        (mem_family r 1).mpr ⟨Matrix.transpose_one, fun a t t' _ => by rw [frameDiagonal_one]⟩
+      rw [hbot, Submodule.mem_bot] at h1
+      exact one_ne_zero h1
+    · intro a Y hY
+      rw [frameDephase_eq']
+      refine (family r).add_mem ((family r).smul_mem _ hY) ((family r).smul_mem _ ?_)
+      refine (mem_family r _).mpr ⟨frameProj_transpose a Y, fun b t t' h => ?_⟩
+      by_cases hb : b = a
+      · subst hb
+        rw [frameDiagonal_frameProj_self]
+        exact ((mem_family r Y).mp hY).2 b t t' h
+      · rw [frameDiagonal_frameProj_ne a b hb]
+
+end D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies
