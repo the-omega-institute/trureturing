@@ -73,9 +73,9 @@ private theorem fiveNode_magnitudes {p n : ℕ} (hp : 6 ≤ p)
     HasMagnitudes n p (if p % 4 = 2 then 4 else 3) {1, 2, 3, 4, 5} := by
   by_cases htwo : p % 4 = 2
   · have count : p = 5 + 1 * (p - 5) := by omega
-    rw [if_pos htwo, count]
+    rw [ite_eq_left htwo, count]
     exact (squareSeed n).append_repeat quadrilateralOne_valid (by decide) _
-  rw [if_neg htwo]
+  rw [ite_eq_right htwo]
   by_cases hzero : p % 4 = 0
   · have count : p = 8 + 4 * ((p - 8) / 4) := by omega
     rw [count]
@@ -84,11 +84,11 @@ private theorem fiveNode_magnitudes {p n : ℕ} (hp : 6 ≤ p)
     simpa [hzero, htwo] using hn
   by_cases hthree : p % 4 = 3
   · have count : p = 7 + 4 * ((p - 7) / 4) := by omega
-    rw [if_pos hthree] at hn'
+    rw [ite_eq_left hthree] at hn'
     rw [hn', count]
     exact sevenTriangleSeed.append_repeat triangleFour_valid (by decide) _
   · have count : p = 9 + 4 * ((p - 9) / 4) := by omega
-    rw [if_neg hthree] at hn'
+    rw [ite_eq_right hthree] at hn'
     rw [hn', count]
     exact nineTriangleSeed.append_repeat triangleFour_valid (by decide) _
 
@@ -139,7 +139,10 @@ theorem fiveNode_minimum_lengths_ge_six {p : ℕ} (hp : 6 ≤ p) :
       let L := if p % 4 = 2 then 4 else 3
       letI : NeZero L := ⟨by omega⟩
       ∃ h, WeightedSum.UnshiftedAttachment 5 G g (WeightedSum.cycles p L) h := by
-    have baseSize : 5 ≤ Fintype.card V := by split at hn <;> omega
+    have baseSize : 5 ≤ Fintype.card V := by
+      split at hn
+      · exact hn
+      · split at hn <;> omega
     exact attachment_of_magnitudes hL hG hg baseSize (fiveNode_magnitudes hp hn)
   refine ⟨⟨?_, ?_⟩, fun {V} _ G g hG hg hn => attain V G g hG hg hn⟩
   · let n := if p % 4 = 0 ∨ p % 4 = 2 then 5 else if p % 4 = 3 then 7 else 6
