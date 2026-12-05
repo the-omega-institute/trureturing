@@ -544,6 +544,81 @@ theorem norm_normalizedBetaError_radial_deriv_le {t : ℝ} (ht : 0 < t) (ht₁ :
         exact add_le_add hC ((mul_le_of_le_one_left (norm_nonneg _) (by linarith)).trans hη)
       _ = _ := by ring
 
+/-- A lower bound on the radial denominator controls the smooth kernel on the slit plane. -/
+theorem norm_normalizedBetaG_le_of_denominator {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 0 < k) {r : ℂ} (hr : r ∈ slitPlane) {B : ℝ}
+    (hB : 0 < B) (hB₁ : B ≤ 1) (hden : B ≤ ‖1 + r‖) :
+    ‖normalizedBetaG t k r‖ ≤ 1 / B + (1 - t) / (k : ℝ) * (‖r‖ / B ^ 2) := by
+  let D := ‖1 + r‖
+  let M := leftMass t k
+  have hD : 0 < D := hB.trans_le hden
+  have hM : 0 < M := by
+    unfold M leftMass
+    rw [realBetaIntegral_eq_gamma (by positivity) (by linarith)]
+    exact div_pos (mul_pos (Real.Gamma_pos_of_pos (by positivity))
+      (Real.Gamma_pos_of_pos (by linarith))) (Real.Gamma_pos_of_pos (by positivity))
+  let W (y : ℝ) := y ^ ((k : ℝ) + t - 1) * (1 - y) ^ (1 - t)
+  have hWi : IntervalIntegrable W volume 0 1 := by
+    have hkR : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    exact ((Real.continuous_rpow_const (by linarith : 0 ≤ (k : ℝ) + t - 1)).mul
+      ((Real.continuous_rpow_const (by linarith : 0 ≤ 1 - t)).comp
+        (continuous_const.sub continuous_id))).intervalIntegrable 0 1
+  have hI : ‖∫ y : ℝ in 0..1, (leftWeight t k y : ℂ) * (1 + r / (y : ℂ)) ^ (t : ℂ)‖ ≤
+      D ^ t * M + (D ^ t * (‖r‖ / D)) * (M * ((1 - t) / ((k : ℝ) + t))) := by
+    rw [← shiftedMass_eq ht ht₁, ← show (∫ y : ℝ in 0..1, leftWeight t k y) = M from
+      leftWeight_mass t k, ← intervalIntegral.integral_const_mul,
+      ← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add
+      ((leftWeight_intervalIntegrable ht ht₁ k).const_mul _) (hWi.const_mul _)]
+    apply intervalIntegral.norm_integral_le_of_norm_le zero_le_one _
+      (((leftWeight_intervalIntegrable ht ht₁ k).const_mul _).add (hWi.const_mul _))
+    filter_upwards [Ioo_ae_eq_Ioc (a := (0 : ℝ)) (b := 1)] with y hy hy'
+    have hyI := hy.mpr hy'
+    let b := 1 / y - 1
+    have hb : 0 ≤ b := sub_nonneg.mpr ((le_div_iff₀ hyI.1).mpr (by simpa using hyI.2.le))
+    have hw₀ : 0 ≤ leftWeight t k y :=
+      mul_nonneg (Real.rpow_nonneg hyI.1.le _) (Real.rpow_nonneg (sub_nonneg.mpr hyI.2.le) _)
+    have hdif : ‖1 + r / (y : ℂ)‖ ≤ D * (1 + (‖r‖ / D) * b) := by
+      have heq : 1 + r / (y : ℂ) = (1 + r) + r * (b : ℂ) := by unfold b; push_cast; ring
+      rw [heq]
+      refine (norm_add_le _ _).trans_eq ?_
+      rw [norm_mul, norm_real, Real.norm_of_nonneg hb]
+      change D + ‖r‖ * b = _
+      field_simp
+    have hp : ‖1 + r / (y : ℂ)‖ ^ t ≤ D ^ t * (1 + (‖r‖ / D) * b) := by
+      refine (Real.rpow_le_rpow (norm_nonneg _) hdif ht.le).trans ?_
+      rw [Real.mul_rpow hD.le (by positivity)]
+      gcongr
+      simpa using Real.rpow_le_rpow_of_exponent_le
+        (le_add_of_nonneg_right (by positivity : 0 ≤ (‖r‖ / D) * b)) ht₁.le
+    rw [norm_mul, norm_real, Real.norm_of_nonneg hw₀, norm_cpow_real]
+    change _ ≤ D ^ t * leftWeight t k y + (D ^ t * (‖r‖ / D)) * W y
+    rw [show W y = leftWeight t k y * b from (weight_mul_multiplier_sub t k hyI).symm]
+    exact (mul_le_mul_of_nonneg_left hp hw₀).trans_eq (by ring)
+  rw [normalizedBetaG_eq_principal t k hr]
+  change ‖(betaD t k : ℂ) * (1 + r)⁻¹ *
+    ((∫ y : ℝ in 0..1, (leftWeight t k y : ℂ) * (1 + r / (y : ℂ)) ^ (t : ℂ)) / (M : ℂ))‖ ≤ _
+  have hd : 0 ≤ betaD t k := by unfold betaD; positivity
+  have hd₁ := (beta_normalizer_bounds t ht ht₁ k).2.1.le
+  rw [norm_mul, norm_mul, norm_inv, norm_div, norm_real, norm_real,
+    Real.norm_of_nonneg hd, Real.norm_of_nonneg hM.le]
+  have hDp : D ^ t / D ≤ 1 / B := by
+    rw [← Real.rpow_sub_one hD.ne']
+    calc
+      _ ≤ B ^ (t - 1) := Real.rpow_le_rpow_of_nonpos hB hden (by linarith)
+      _ ≤ B ^ (-1 : ℝ) := Real.rpow_le_rpow_of_exponent_ge hB hB₁ (by linarith)
+      _ = _ := by rw [Real.rpow_neg_one, one_div]
+  have hR : ‖r‖ / D ≤ ‖r‖ / B := div_le_div_of_nonneg_left (norm_nonneg _) hB hden
+  have hE : (1 - t) / ((k : ℝ) + t) ≤ (1 - t) / (k : ℝ) :=
+    div_le_div_of_nonneg_left (by linarith) (by exact_mod_cast hk) (by linarith)
+  calc
+    _ ≤ 1 * D⁻¹ * ((D ^ t * M + (D ^ t * (‖r‖ / D)) *
+        (M * ((1 - t) / ((k : ℝ) + t)))) / M) := by gcongr
+    _ = D ^ t / D + (D ^ t / D) * (‖r‖ / D) * ((1 - t) / ((k : ℝ) + t)) := by
+      field_simp
+    _ ≤ 1 / B + (1 / B) * (‖r‖ / B) * ((1 - t) / (k : ℝ)) := by gcongr
+    _ = _ := by ring
+
+
 end
 
 end D5.S3.Analytic.Polynomial.DencilEndpointMinimum
