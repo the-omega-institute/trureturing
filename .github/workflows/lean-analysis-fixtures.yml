@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - filemap-engineering-materials
+          - protected-source-transport
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-engineering-materials' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'protected-source-transport' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,22 +239,24 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  filemap-engineering-materials:
+  protected-source-transport:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'filemap-engineering-materials' &&
-      github.ref == 'refs/heads/integration-ci-filemap-engineering-materials-c6f7d08f14'
+      inputs.suite == 'protected-source-transport' &&
+      github.ref == 'refs/heads/integration-ci-protected-source-transport-894d1b42ba'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, ubuntu-24.04-arm]
-    runs-on: ${{ matrix.runner }}
+        checkout: [historical, retired]
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
     env:
-      TEST_HOST_CANDIDATE: c6f7d08f14c37e7357f6767e44f4083fa610ba29
+      PINNED_HOST: 894d1b42ba943d7d64762e2d3e9e57e71c6bd78a
+      RETIRED_HOST: 694298a2768e9aefabd3617d17095cc9fd4da388
+      CHECKOUT_KIND: ${{ matrix.checkout }}
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -274,37 +276,28 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/filemap-engineering-materials
+          sparse-checkout: .github/fixtures/protected-source-transport
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
-        run: cp controller/.github/fixtures/filemap-engineering-materials/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+        run: cp controller/.github/fixtures/protected-source-transport/replay.py "$RUNNER_TEMP/test-scope-replay.py"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: 'c6f7d08f14c37e7357f6767e44f4083fa610ba29'
+          ref: ${{ matrix.checkout == 'historical' && '894d1b42ba943d7d64762e2d3e9e57e71c6bd78a' || '694298a2768e9aefabd3617d17095cc9fd4da388' }}
           fetch-depth: 2
           persist-credentials: false
-      - name: Check the runner and fixed host revision
-        run: |
-          case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
-          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
-      - name: Install the timer used by Chrono CI
-        if: runner.os == 'macOS'
-        run: command -v gtimeout || brew install coreutils
-      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
-        with:
-          global-json-file: global.json
+      - name: Fetch the two immutable comparison trees
+        run: git fetch --no-tags --depth=2 origin 894d1b42ba943d7d64762e2d3e9e57e71c6bd78a 694298a2768e9aefabd3617d17095cc9fd4da388
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
         with:
-          version: '2026.11.12'
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
           cache: false
-          working_directory: Meta/local-gate
-          install_args: http:trureturing-scribe-lean-inputs
-      - uses: actions/setup-python@v6
-        if: runner.os == 'macOS'
-        with:
-          python-version: '3.13'
-      - name: Exercise the project schema, material selector and formula rule
+      - name: Replay the protected source job's four selected transport groups
         run: |
           mkdir -p "$RUNNER_TEMP/test-scope-replay"
           uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
@@ -313,7 +306,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: filemap-engineering-materials-${{ matrix.runner }}
+          name: protected-source-transport-${{ matrix.checkout }}
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/
