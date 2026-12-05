@@ -13,7 +13,3 @@ checksum = "sha256:ad6a614de1babc5deb0e6b64b6ae0c47d3d5e8b308ea19c405bac19a403c2
 [tools."http:trureturing-admission".platforms.macos-arm64]
 url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.22.pr.140/trureturing-admission-macos-aarch64.tar.gz"
 checksum = "sha256:232fad93ba5d153ec6ada40738b3677561186f2b78e1d18ff6e2a766dd17c016"
-
-[vars]
-filemap_yaml_subset_parser_sha256 = "cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"
-filemap_registered_check_materials_sha256 = "6e08ae68e37ebbadc518dc68f0f4b243e8b99094a2d5cfcd4e9dd741b93f8241"
