@@ -1,0 +1,18 @@
+{
+  "lane": "fixed",
+  "base": "e5d4f8b5867621c0f13f2a98f14db0c3d39a60ad",
+  "head": "203f7230b6648ab36b66ac992ebc7a22702420c3",
+  "rollback": "092531a1d5e99969974ec7a78f186986d6d3622e",
+  "source": "ddcebd49d549ca1d7069c7adcd13cf923ea6252f",
+  "previous": "cb8eea76a0b8df1d1b8ab99f31ed1920b83c8787",
+  "fixture": ".github/scripts/worktree-tests/lean_release_test_service.py",
+  "dest": "build/report-release-test-fixture",
+  "files": [
+    ".github/scripts/test-report-progress.py",
+    ".github/workflows/ci-current.yml"
+  ],
+  "target": "integration-report-release-service-e5d4f8b586",
+  "workflow": ".github/workflows/ci-current.yml",
+  "progress": ".github/scripts/test-report-progress.py",
+  "backfill": ".github/scripts/test-report-cache-backfill.py"
+}
