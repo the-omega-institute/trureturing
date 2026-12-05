@@ -47,11 +47,18 @@ internal sealed class DencilComplexBetaDocument : IScribeDocumentDefinition
                 + "integral and r^(N+t) times the second integral. The power of r is principal. "
                 + "The identity theorem on the star-convex slit plane transports the real split "
                 + "at positive radii, which accumulate at r = 1.", DescribeRole.Theorem),
+            Node("eval_radial_eq_complexBetaSplit", "Radial integrals for the derivative and polynomial",
+                "Write the complex split as P″(−z) = C K(z). For r in the slit plane, "
+                + "−P′(−r) = A + r C ∫₀¹ K(sr) ds and "
+                + "P(−r) = 1 + r A + r² C ∫₀¹ (1−s)K(sr) ds. "
+                + "The fundamental theorem of calculus along the segment restores P(0) = 1 "
+                + "and P′(0) = −A. The split is used for 0 < s < 1, where sr stays in the slit "
+                + "plane. The two endpoints do not affect the integrals.", DescribeRole.Theorem),
             Paragraph(Text(
-                "Dividing the first integral by B(N+t,1−t) and the second by B(N,1+t) gives "
-                + "the corresponding beta expectations. The mass ratio ρ and the parameter "
-                + "estimates, the endpoint limit at r = 0, and the subsequent large-degree "
-                + "comparison require further proofs.")))));
+                "Dividing the first beta integral by B(N+t,1−t) and the second by B(N,1+t) gives "
+                + "the corresponding beta expectations. Separating the radial integrals into the "
+                + "normalized kernels of Section 20.1 and relating their products to the finite "
+                + "correlations in equation (20.3) require further proofs.")))));
 
     private static DocumentBlock Node(string name, string title, string statement, DescribeRole role) =>
         Describe.Lean(DescribeId.Create("dencil-complex-beta-" + name.Replace('_', '-').ToLowerInvariant()),

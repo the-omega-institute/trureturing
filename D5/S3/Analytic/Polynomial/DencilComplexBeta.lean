@@ -13,14 +13,17 @@ public import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.Convex
+import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # The complex Euler beta split for Dencil's terminating polynomial
@@ -293,6 +296,106 @@ theorem eval_secondDerivative_neg_eq_complexBetaSplit
     rw [Real.norm_eq_abs, abs_of_nonpos (by dsimp [R]; linarith)]
     dsimp [R]
     linarith
+
+private theorem eval_neg_radial (P : ℂ[X]) (r : ℂ) :
+    -P.derivative.eval (-r) = -P.derivative.eval 0 +
+      r * (∫ s : ℝ in 0..1, P.derivative.derivative.eval (-(s : ℂ) * r)) ∧
+    P.eval (-r) = P.eval 0 - r * P.derivative.eval 0 +
+      r ^ 2 * (∫ s : ℝ in 0..1, (1 - (s : ℂ)) *
+        P.derivative.derivative.eval (-(s : ℂ) * r)) := by
+  have hEval (Q : ℂ[X]) (s : ℝ) :
+      HasDerivAt (fun x : ℝ => Q.eval (-(x : ℂ) * r))
+        (Q.derivative.eval (-(s : ℂ) * r) * -r) s := by
+    have h := (Q.hasDerivAt (-(s : ℂ) * r)).comp (s : ℂ)
+      ((hasDerivAt_id (s : ℂ)).neg.mul_const r)
+    simpa only [Function.comp_apply, Pi.neg_apply, id_eq, neg_mul, one_mul] using h.comp_ofReal
+  have hContinuous : Continuous
+      (fun s : ℝ => P.derivative.derivative.eval (-(s : ℂ) * r)) :=
+    P.derivative.derivative.continuous.comp (continuous_ofReal.neg.mul continuous_const)
+  constructor
+  · have hDeriv (s : ℝ) : HasDerivAt (fun x : ℝ => -P.derivative.eval (-(x : ℂ) * r))
+        (r * P.derivative.derivative.eval (-(s : ℂ) * r)) s :=
+      (hEval P.derivative s).neg.congr_deriv (by ring)
+    have h := integral_eq_sub_of_hasDerivAt (fun s _ => hDeriv s)
+      (continuous_const.mul hContinuous |>.intervalIntegrable 0 1)
+    simp only [intervalIntegral.integral_const_mul, ofReal_zero, neg_zero, zero_mul, ofReal_one,
+      neg_one_mul] at h
+    linear_combination -h
+  · have hWeight (s : ℝ) : HasDerivAt (fun x : ℝ => 1 - (x : ℂ)) (-1) s := by
+      simpa only [id_eq] using
+        ((hasDerivAt_id (s : ℂ)).const_sub (1 : ℂ)).comp_ofReal
+    have hDeriv (s : ℝ) : HasDerivAt
+        (fun x : ℝ => P.eval (-(x : ℂ) * r) -
+          (1 - (x : ℂ)) * r * P.derivative.eval (-(x : ℂ) * r))
+        (r ^ 2 * ((1 - (s : ℂ)) * P.derivative.derivative.eval (-(s : ℂ) * r))) s :=
+      ((hEval P s).sub ((hWeight s).mul_const r |>.mul (hEval P.derivative s))).congr_deriv
+        (by ring)
+    have h := integral_eq_sub_of_hasDerivAt (fun s _ => hDeriv s)
+      (continuous_const.mul ((continuous_const.sub continuous_ofReal).mul hContinuous)
+        |>.intervalIntegrable 0 1)
+    simp only [intervalIntegral.integral_const_mul, ofReal_zero, neg_zero, zero_mul, sub_zero,
+      one_mul, ofReal_one, sub_self, neg_one_mul] at h
+    linear_combination -h
+
+private theorem terminatingPolynomial_coeff_eq (α : ℝ) {n j : ℕ} (hj : j ≤ n) :
+    (terminatingPolynomial α n).coeff j = coeff α n j := by
+  classical
+  rw [terminatingPolynomial, finsetSum_coeff, Finset.sum_eq_single j]
+  · exact coeff_monomial_same _ _
+  · exact fun k _ hk => coeff_monomial_of_ne _ hk.symm
+  · exact fun h => (h (Finset.mem_range.mpr (Nat.lt_succ_of_le hj))).elim
+
+private theorem positive_mul_mem_slitPlane {r : ℂ} (hr : r ∈ slitPlane) {s : ℝ}
+    (hs : 0 < s) : (s : ℂ) * r ∈ slitPlane := by
+  rw [mem_slitPlane_iff] at hr ⊢
+  simp only [mul_re, mul_im, ofReal_re, ofReal_im, zero_mul, sub_zero, add_zero]
+  exact hr.imp (mul_pos hs) (mul_ne_zero hs.ne')
+
+/-- Radial integration of the complex beta split gives the first derivative and
+the polynomial with its constant and linear coefficients restored. -/
+theorem eval_radial_eq_complexBetaSplit
+    (t : ℝ) (ht : 0 < t) (ht₁ : t < 1) (m : ℕ) (hm : Odd m)
+    {r : ℂ} (hr : r ∈ slitPlane) :
+    let P := (terminatingPolynomial (1 + t) (m + 2)).map Complex.ofRealHom
+    let A : ℂ := (normalizer (1 + t) (m + 2) : ℝ)
+    let C : ℂ := (normalizer (1 + t) (m + 2) * t * ((m : ℝ) + 1) /
+      ((m : ℝ) + 1 + t) / realBetaIntegral (1 - t) ((m : ℝ) + 1 + t) : ℝ)
+    let K := fun z : ℂ => (1 + z)⁻¹ *
+      (complexBetaLeft t m z - z ^ (((m : ℝ) + 1 + t : ℝ) : ℂ) * complexBetaRight t m z)
+    (-P.derivative.eval (-r)) = A + r * C * (∫ s : ℝ in 0..1, K ((s : ℂ) * r)) ∧
+    P.eval (-r) = 1 + r * A + r ^ 2 * C *
+      (∫ s : ℝ in 0..1, (1 - (s : ℂ)) * K ((s : ℂ) * r)) := by
+  dsimp only
+  set P := (terminatingPolynomial (1 + t) (m + 2)).map Complex.ofRealHom
+  set A := Complex.ofReal (normalizer (1 + t) (m + 2))
+  set C := Complex.ofReal (normalizer (1 + t) (m + 2) * t * ((m : ℝ) + 1) /
+    ((m : ℝ) + 1 + t) / realBetaIntegral (1 - t) ((m : ℝ) + 1 + t))
+  set K := fun z : ℂ => (1 + z)⁻¹ *
+    (complexBetaLeft t m z - z ^ (((m : ℝ) + 1 + t : ℝ) : ℂ) * complexBetaRight t m z)
+  have hZero : P.eval 0 = 1 := by
+    simp [P, ← coeff_zero_eq_eval_zero, terminatingPolynomial_coeff_eq _ (Nat.zero_le _), coeff]
+  have hLinear : P.derivative.eval 0 = -A := by
+    simp [P, A, ← coeff_zero_eq_eval_zero, coeff_derivative,
+      terminatingPolynomial_coeff_eq _ (show 1 ≤ m + 2 by omega), coeff_one, normalizer, neg_div]
+  have hSplit (s : ℝ) (hs : 0 < s) :
+      P.derivative.derivative.eval (-(s : ℂ) * r) = C * K ((s : ℂ) * r) := by
+    have h := eval_secondDerivative_neg_eq_complexBetaSplit t ht ht₁ m hm
+      (positive_mul_mem_slitPlane hr hs)
+    simpa only [P, C, K, derivative_map, neg_mul, mul_assoc] using h
+  have hIntegral (w : ℝ → ℂ) :
+      (∫ s : ℝ in 0..1, w s * P.derivative.derivative.eval (-(s : ℂ) * r)) =
+        C * (∫ s : ℝ in 0..1, w s * K ((s : ℂ) * r)) := by
+    rw [← intervalIntegral.integral_const_mul]
+    apply integral_congr_Ioo_of_le zero_le_one
+    intro s hs
+    dsimp only
+    rw [hSplit s hs.1, mul_left_comm]
+  obtain ⟨hFirst, hSecond⟩ := eval_neg_radial P r
+  have hFirstIntegral := hIntegral (fun _ => 1)
+  simp only [one_mul] at hFirstIntegral
+  rw [hLinear, neg_neg, hFirstIntegral, ← mul_assoc] at hFirst
+  rw [hZero, hLinear, mul_neg, sub_neg_eq_add, hIntegral, ← mul_assoc] at hSecond
+  exact ⟨hFirst, hSecond⟩
 
 end
 
