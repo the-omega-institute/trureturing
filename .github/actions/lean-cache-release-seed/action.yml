@@ -45,6 +45,17 @@ runs:
       run: |
         MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- \
           /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+    - id: checkpoint_workspace
+      name: Register the Lean workspace before reading a Release checkpoint
+      if: hashFiles('Meta/tools-release.json') == '' && (inputs.checkpoint-run != '' || inputs.checkpoint-seconds != '0')
+      shell: bash
+      run: |
+        test -f "$GITHUB_WORKSPACE/Meta/checkpoint-workspace/mise.toml"
+        MISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+          MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/Meta/checkpoint-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d" \
+          mise -C "$GITHUB_WORKSPACE/Meta/checkpoint-workspace" exec http:trureturing-compiled-judge-runtime -- \
+          trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" register-workspace
     - name: Resolve the Reg interface before reading project seeds
       if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
       shell: bash
