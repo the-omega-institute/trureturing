@@ -1,0 +1,35 @@
+name: Exercise delegated native benchmark commands on the ARM runner
+on:
+  push:
+    branches: [integration-ci-benchmark-native-service-1900741e-tests]
+permissions:
+  contents: read
+jobs:
+  attachment:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    env:
+      SCOPE: '218'
+      REPEAT: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/scripts/report-resource-service.py
+            .github/fixtures/benchmark-native-observer.c
+          persist-credentials: false
+      - name: Run the original attachment and the full and smoke native commands
+        run: |
+          cc -std=c11 -O2 -Wall -Wextra -Werror -o "$RUNNER_TEMP/benchmark-observer" .github/fixtures/benchmark-native-observer.c
+          export SERVICE_FILE="$PWD/.github/scripts/report-resource-service.py"
+          service=(/usr/bin/python3 -I -B "$SERVICE_FILE")
+          trap '"${service[@]}" stop' EXIT
+          "${service[@]}" start
+          "${service[@]}" test-attachment
+          measure=(measure-native "$RUNNER_TEMP/benchmark-observer" round --area "$RUNNER_TEMP" --scope 218 --repeat 0 --evidence "$RUNNER_TEMP")
+          SMOKE=false "${service[@]}" "${measure[@]}"
+          SMOKE=true "${service[@]}" "${measure[@]}"
+          status=0
+          RETURN_23=1 SMOKE=true "${service[@]}" "${measure[@]}" || status=$?
+          test "$status" = 23
