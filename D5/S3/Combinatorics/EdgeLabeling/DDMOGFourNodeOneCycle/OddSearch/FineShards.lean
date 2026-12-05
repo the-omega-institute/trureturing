@@ -156,12 +156,12 @@ private theorem filter_eq_of_sublist {xs ys : List ℕ} {p : ℕ → Bool}
     ys.filter p = xs := by
   induction hs with
   | slnil => rfl
-  | @cons a xs ys hs ih =>
+  | @cons xs ys a hs ih =>
     obtain ⟨ha, hn⟩ := List.nodup_cons.mp hn
     have hpa : p a = false := Bool.eq_false_iff.mpr
       (fun h => ha (hs.subset ((hm a (by simp)).mp h)))
     simpa [hpa] using ih hn (fun x hx => hm x (by simp [hx]))
-  | @cons_cons a xs ys hs ih =>
+  | @cons_cons xs ys a hs ih =>
     obtain ⟨ha, hn⟩ := List.nodup_cons.mp hn
     have hpa : p a = true := (hm a (by simp)).mpr (by simp)
     simp only [List.filter_cons, hpa, ↓reduceIte, List.cons.injEq, true_and]
@@ -226,7 +226,7 @@ private theorem cover15_data {n fuel : ℕ} {unused : List ℕ} (hn : unused.Nod
             apply filter_eq_of_sublist hnl sub
             · intro x hx
               have hm : x ∈ s.points ↔ x ∈ a :: rest := hp.mem_iff
-              simpa [List.contains_iff_mem, hm, show x ≠ a from fun e => hna (e ▸ hx)]
+              simp [hm, show x ≠ a from fun e => hna (e ▸ hx)]
           rw [List.flatMap_cons]
           apply (hp.append hperm).trans
           rw [← hf]
@@ -417,7 +417,7 @@ private theorem CoverPath.offset_count {n fuel : ℕ} {unused : List ℕ} {ss : 
     have hf : later.filter s.points.contains = rest := by
       apply filter_eq_of_sublist hl sub
       intro x hx
-      simpa [List.contains_iff_mem, hp.mem_iff, show x ≠ a from fun e => ha (e ▸ hx)]
+      simp [hp.mem_iff, show x ≠ a from fun e => ha (e ▸ hx)]
     have hc := (List.filter_append_perm s.points.contains later).length_eq
     simp only [List.length_append, hf] at hc
     have ls := hp.length_eq
@@ -526,7 +526,7 @@ private theorem coverUnits_of_path {n fuel : ℕ} {unused : List ℕ} {ss : List
     rw [coverUnits, List.any_eq_true]
     refine ⟨k, hk, ?_⟩
     simp only [cost, spend, Nat.add_sub_cancel_left, count, possible, decide_eq_true_eq,
-      beq_self_eq_true, Bool.true_and, Bool.and_eq_true]
+      Bool.and_eq_true]
     exact ⟨⟨by omega, by omega, by omega⟩, List.any_eq_true.mpr
       ⟨rest, hr, List.any_eq_true.mpr ⟨s, hs, by simpa using ih (hl.filter _) lo' unit' _ ht⟩⟩⟩
 
@@ -576,5 +576,97 @@ theorem hasWitness15InFirstGroup_eq_false_of_pairResidues {n size b modulus : �
         ⟨beq_self_eq_true _, htrace⟩⟩
     rw [h r (Nat.mod_lt _ positive)] at yes
     exact Bool.noConfusion yes
+
+/-- Check a first-group shard using the unit-imbalance budget in each remaining prefix. -/
+def hasWitness15InUnitGroup (n size b : ℕ) : Bool :=
+  ((List.range' (b + 1) (15 - b)).sublistsLen (size - 2)).any fun tail =>
+    (splitsOfRest n 1 (b :: tail)).any fun s =>
+      let cost := s.imbalance.natAbs
+      let unused := (List.range' 2 14).filter (fun x => !s.points.contains x)
+      decide (cost ≤ 1) && possible 3 unused.length (3 - cost) &&
+        coverUnits n 3 unused (3 - cost) (fun ss => assign15 (s :: ss) (offsets n) [] 0)
+
+/-- The unit-imbalance checker retains every witness in the original coarse shard. -/
+theorem reject15_of_unitGroup {n size b : ℕ} (hn : 6 ≤ n) (hb : b ∈ List.range' 2 14)
+    (reject : hasWitness15InUnitGroup n size b = false) :
+    hasWitness15InFirstGroup n size b = false := by
+  apply List.any_eq_false.mpr
+  intro tail ht hit
+  obtain ⟨s, hs, ht'⟩ := List.any_eq_true.mp hit
+  let later := List.range' 2 14
+  let unused := later.filter (fun x => !s.points.contains x)
+  have hl : later.Nodup := List.nodup_range'
+  have hu : unused.Nodup := hl.filter _
+  obtain ⟨ss, hperm, hbal, hpath, htest⟩ :=
+    cover15_data hu (cover15_complete n 3 hu _ ht')
+  have part : b :: tail <+ later := by
+    have hbr := List.mem_range'_1.mp hb
+    have pre : later = List.range' 2 (b - 2) ++ b :: List.range' (b + 1) (15 - b) := by
+      change List.range' 2 14 = _
+      calc
+        List.range' 2 14 = List.range' 2 ((b - 2) + (15 - b + 1)) := by
+          rw [show (b - 2) + (15 - b + 1) = 14 by omega]
+        _ = _ := by rw [← List.range'_append_1, show 2 + (b - 2) = b by omega]; rfl
+    rw [pre]
+    exact ((List.mem_sublistsLen.mp ht).1.cons_cons b).trans (List.sublist_append_right ..)
+  obtain ⟨hp, hbalance⟩ := split_data (hl.sublist part) hs
+  have filterEq : later.filter s.points.contains = b :: tail := by
+    apply filter_eq_of_sublist hl part
+    intro x hx
+    have hx' : x ∈ List.range' 2 14 := hx
+    have xne : x ≠ 1 := by have := List.mem_range'_1.mp hx'; omega
+    simp [hp.mem_iff, xne]
+  have all : ((s :: ss).flatMap Split.points).Perm (offsets 15) := by
+    rw [List.flatMap_cons]
+    apply (hp.append hperm).trans
+    rw [← filterEq]
+    exact (List.filter_append_perm s.points.contains later).cons 1
+  have bal (t : Split) (hm : t ∈ s :: ss) :
+      shiftedSum n t.plus = shiftedSum n t.minus := by
+    rcases List.mem_cons.mp hm with rfl | hm
+    · exact hbalance
+    · exact hbal _ hm
+  have belongs (t : Split) (hm : t ∈ s :: ss) :
+      t.points <+ (s :: ss).flatMap Split.points := by
+    obtain ⟨pre, post, eq⟩ := List.append_of_mem hm
+    rw [eq, List.flatMap_append, List.flatMap_cons]
+    exact (List.sublist_append_left ..).trans (List.sublist_append_right ..)
+  have nd (t : Split) (hm : t ∈ s :: ss) : t.points.Nodup :=
+    (all.symm.nodup List.nodup_range').sublist (belongs t hm)
+  have ne (t : Split) (hm : t ∈ s :: ss) : t.points ≠ [] := by
+    rcases List.mem_cons.mp hm with rfl | hm
+    · intro eq
+      have h := hp.length_eq
+      simp [eq] at h
+    · exact hpath.nonempty_points _ hm
+  have lo (t : Split) (hm : t ∈ s :: ss) : 2 ≤ max t.plus.length t.minus.length :=
+    max_side_ge_two (by omega) t (nd t hm) (ne t hm) (bal t hm)
+  have good := Bool.and_eq_true_iff.mp htest
+  have budget : absSum (s :: ss) = 3 :=
+    budget_three (by omega) all bal (bne_iff_ne.mp good.1)
+  have high := largest_sides (ss := s :: ss) (by simp [hpath.length_eq]) all.length_eq budget lo
+  have unit (t : Split) (hm : t ∈ s :: ss) : t.imbalance.natAbs ≤ 1 := by
+    refine units_of_max hn t (high t hm) (nd t hm) (ne t hm) (fun x hx => ?_) (bal t hm)
+    have mem := all.mem_iff.mp ((belongs t hm).subset hx)
+    rw [offsets, List.mem_range'_1] at mem
+    omega
+  have lo' (t : Split) (hm : t ∈ ss) := lo t (List.mem_cons_of_mem s hm)
+  have unit' (t : Split) (hm : t ∈ ss) := unit t (List.mem_cons_of_mem s hm)
+  have limits := unit_limits ss lo' unit'
+  have can := coverUnits_of_path hpath hu lo' unit'
+    (fun ts => assign15 (s :: ts) (offsets n) [] 0)
+    (assign15_complete _ _ _ _ good.2)
+  change s.imbalance.natAbs + absSum ss = 3 at budget
+  have rem : 3 - s.imbalance.natAbs = absSum ss := by omega
+  have hp' : possible 3 unused.length (absSum ss) = true := by
+    simpa [possible, hpath.length_eq, hperm.length_eq] using limits
+  have yes : hasWitness15InUnitGroup n size b = true := List.any_eq_true.mpr
+    ⟨tail, ht, List.any_eq_true.mpr ⟨s, hs, by
+      change decide (s.imbalance.natAbs ≤ 1) && possible 3 unused.length (3 - s.imbalance.natAbs) &&
+        coverUnits n 3 unused (3 - s.imbalance.natAbs) _ = true
+      rw [rem, hp', can]
+      simp [unit s (List.mem_cons_self ..)]⟩⟩
+  rw [reject] at yes
+  contradiction
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
