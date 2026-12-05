@@ -17,6 +17,7 @@ You may obtain a copy of the License at
 -/
 import D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapSeries
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+import Mathlib.Analysis.SpecialFunctions.Choose
 import Mathlib.Data.Nat.Choose.Sum
 
 /-! # Remainders at the critical finite-gap radius -/
@@ -28,6 +29,7 @@ open NymanHigherGapCorrections (gapMoment gapRemainder gapRemainder_adjacent gap
   gapRemainder_zero higherRemainderMass higherRemainder_integrable)
 open NymanMultipleGapCompensation (nodeFactor)
 open NymanZeroDepthResolventCorrection (profile profile_moment profile_pow_integrable)
+open NymanFiniteGapSeries (finiteGapSeriesTerm recurrence_pair)
 open MeasureTheory Set
 
 private theorem reciprocalProduct_scale (rates : List ℝ) (c s : ℝ) :
@@ -49,25 +51,6 @@ private theorem positiveRemainder_scale (rates : List ℝ) (c s : ℝ) (order : 
     | succ order ih =>
       rw [List.map_cons, positiveRemainder, positiveRemainder, tail, ← List.map_cons, ih, pow_succ]
       ring
-
-private theorem positiveRemainder_unit (order : ℕ) (s : ℝ) :
-    positiveRemainder [1] order s = (1 + s)⁻¹ := by
-  induction order with
-  | zero => simp [positiveRemainder, reciprocalProduct]
-  | succ order ih => simp [positiveRemainder, ih]
-
-private theorem positiveRemainder_two_units (order : ℕ) (s : ℝ) :
-    positiveRemainder [1, 1] order s = (1 + s)⁻¹ ^ 2 + order * (1 + s)⁻¹ := by
-  induction order with
-  | zero => simp [positiveRemainder, reciprocalProduct, pow_two]
-  | succ order ih =>
-    simp only [positiveRemainder, positiveRemainder_unit, one_mul, ih, Nat.cast_succ]
-    ring
-
-private theorem positiveRemainder_double (order : ℕ) (r s : ℝ) :
-    positiveRemainder [r, r] order s =
-      r ^ order * ((1 + r * s)⁻¹ ^ 2 + order * (1 + r * s)⁻¹) := by
-  simpa [positiveRemainder_two_units] using positiveRemainder_scale [1, 1] r s order
 
 private theorem sum_positiveRemainder_succ_cons (rate : ℝ) (rates : List ℝ)
     (s : ℝ) (order : ℕ) :
@@ -669,5 +652,125 @@ private theorem higherRemainderMass_binomial_limit (m n : ℕ) {a : ℝ}
   have h := hDCT.const_mul (4 / Real.pi)
   rw [hvalue] at h
   exact h.congr hmass
+
+/-- The critical residual grows like a power whose degree is the total number of tied
+maximal rates beyond the first maximal rate on each side. The same degree classifies
+the adjacent-pair partial sums. -/
+theorem finite_gap_series_critical_pairing (m n : ℕ) {a : ℝ}
+    (ha : 0 < a) (p : Fin (n + 1) → ℝ) {b v : ℝ} (hb : 0 < b) (hcrit : b * v = 1)
+    (d g : ℕ) {depthTail gapTail : List ℝ}
+    (hdepth : (depthRates m a).Perm (List.replicate (d + 1) b ++ depthTail))
+    (hgap : (List.ofFn fun i => (p i) ^ 2).Perm (List.replicate (g + 1) v ++ gapTail))
+    (hdt : ∀ r ∈ depthTail, 0 ≤ r ∧ r < b) (hgt : ∀ r ∈ gapTail, 0 ≤ r ∧ r < v) :
+    let A := fun k => higherRemainderMass m k n a p
+    let T := finiteGapSeriesTerm m n a p
+    let S := fun N => ∑ k ∈ Finset.range N, (T (2 * k) + T (2 * k + 1))
+    let c := (a ^ m)⁻¹ * b ^ (n + 1) *
+      reciprocalProduct (depthTail.map (· / b)) (-1) *
+      reciprocalProduct (gapTail.map (· / v)) (-1) /
+      (Real.sqrt b * (d.factorial : ℝ) * (g.factorial : ℝ))
+    0 < c ∧
+      Tendsto (fun k : ℕ => A k / (k : ℝ) ^ (d + g)) atTop (𝓝 c) ∧
+      (d + g = 0 → Tendsto S atTop (𝓝 (A 0 - c))) ∧
+      (0 < d + g → Tendsto S atTop atBot) := by
+  dsimp only
+  let A := fun k => higherRemainderMass m k n a p
+  let T := finiteGapSeriesTerm m n a p
+  let S := fun N => ∑ k ∈ Finset.range N, (T (2 * k) + T (2 * k + 1))
+  let P := (a ^ m)⁻¹ * b ^ (n + 1) *
+    reciprocalProduct (depthTail.map (· / b)) (-1) *
+    reciprocalProduct (gapTail.map (· / v)) (-1)
+  let c := P / (Real.sqrt b * (d.factorial : ℝ) * (g.factorial : ℝ))
+  change 0 < c ∧ Tendsto (fun k : ℕ => A k / (k : ℝ) ^ (d + g)) atTop (𝓝 c) ∧
+    (d + g = 0 → Tendsto S atTop (𝓝 (A 0 - c))) ∧ (0 < d + g → Tendsto S atTop atBot)
+  have hv : 0 < v := by
+    rw [eq_inv_of_mul_eq_one_right hcrit]
+    positivity
+  have htail {rmax : ℝ} (hrmax : 0 < rmax) (tail : List ℝ)
+      (ht : ∀ r ∈ tail, 0 ≤ r ∧ r < rmax) :
+      0 < reciprocalProduct (tail.map (· / rmax)) (-1) := by
+    apply reciprocalProduct_subcritical_pos
+    intro r hr
+    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hr
+    exact (div_lt_one hrmax).mpr (ht w hw).2
+  have hc : 0 < c := by
+    have hd := htail hb depthTail hdt
+    have hg := htail hv gapTail hgt
+    dsimp only [c, P]
+    positivity
+  have hchoose (degree shift : ℕ) :
+      Tendsto (fun k : ℕ => binomialWeight degree (k + shift) / (k : ℝ) ^ degree)
+        atTop (𝓝 ((degree.factorial : ℝ)⁻¹)) := by
+    have h := ((isEquivalent_choose degree).comp_tendsto
+      (tendsto_add_atTop_nat (shift + degree))).div
+      (IsEquivalent.refl (u := fun k : ℕ => (k : ℝ) ^ degree))
+    have hr : Tendsto (fun k : ℕ => (↑(k + (shift + degree)) : ℝ) / (k : ℝ))
+        atTop (𝓝 1) := by
+      have ht := (tendsto_const_div_atTop_nhds_zero_nat ((shift + degree : ℕ) : ℝ)).const_add 1
+      rw [add_zero] at ht
+      refine ht.congr' ((eventually_gt_atTop (0 : ℕ)).mono fun k hk => ?_)
+      have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
+      push_cast
+      field_simp [hk0]
+    have hpow := ((hr.pow degree).mul_const ((degree.factorial : ℝ)⁻¹))
+    rw [one_pow, one_mul] at hpow
+    have htarget : Tendsto
+        (((fun j : ℕ => (j : ℝ) ^ degree / (degree.factorial : ℝ)) ∘
+          fun k => k + (shift + degree)) / fun k : ℕ => (k : ℝ) ^ degree)
+        atTop (𝓝 ((degree.factorial : ℝ)⁻¹)) := by
+      refine hpow.congr fun k => ?_
+      simp only [Pi.div_apply, Function.comp_apply, div_eq_mul_inv]
+      ring
+    refine (h.tendsto_nhds_iff.mpr htarget).congr fun k => ?_
+    simp only [binomialWeight, Function.comp_apply, Pi.div_apply, Nat.add_assoc]
+  have hd := hchoose d (n + 1)
+  have hg := hchoose g 0
+  have hB := higherRemainderMass_binomial_limit m n ha p hb hcrit d g hdepth hgap hdt hgt
+  have h := (hB.mul hd).mul hg
+  have hpow : Tendsto (fun k : ℕ => A k / (k : ℝ) ^ (d + g)) atTop (𝓝 c) := by
+    have hc' : P / Real.sqrt b * (d.factorial : ℝ)⁻¹ * (g.factorial : ℝ)⁻¹ = c := by
+      dsimp [c]
+      simp only [div_eq_mul_inv, mul_inv_rev]
+      ring
+    change Tendsto _ _ (𝓝 (P / Real.sqrt b * (d.factorial : ℝ)⁻¹ * (g.factorial : ℝ)⁻¹)) at h
+    rw [hc'] at h
+    refine h.congr' ((eventually_gt_atTop (0 : ℕ)).mono fun k hk => ?_)
+    have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
+    have hpos (degree order : ℕ) : binomialWeight degree order ≠ 0 :=
+      (zero_lt_one.trans_le (binomialWeight_one_le degree order)).ne'
+    dsimp only [A, Nat.add_zero]
+    rw [show k + (n + 1) = n + k + 1 by omega, pow_add]
+    field_simp [hk0, hpos]
+  have htel (N : ℕ) : S N = A 0 - A N := by
+    induction N with
+    | zero => simp [S]
+    | succ N ih =>
+      have hpair : A N = (T (2 * N) + T (2 * N + 1)) + A (N + 1) := by
+        have he : Equiv.natSumNatEquivNat (Sum.inl N) = 2 * N := by simp
+        have ho : Equiv.natSumNatEquivNat (Sum.inr N) = 2 * N + 1 := by simp
+        rw [← ho, ← he]
+        simpa only [T, finiteGapSeriesTerm, Function.comp_apply, Equiv.symm_apply_apply,
+          Sum.elim_inl, Sum.elim_inr, sub_eq_add_neg] using recurrence_pair m n ha p N
+      change (∑ k ∈ Finset.range (N + 1), (T (2 * k) + T (2 * k + 1))) =
+        A 0 - A (N + 1)
+      rw [Finset.sum_range_succ, show (∑ k ∈ Finset.range N, _) = S N from rfl, ih]
+      linarith only [hpair]
+  refine ⟨hc, hpow, ?_, ?_⟩
+  · intro hzero
+    have hA : Tendsto A atTop (𝓝 c) := by simpa [hzero] using hpow
+    exact (tendsto_const_nhds.sub hA).congr fun k => (htel k).symm
+  · intro hpos
+    have hnat : Tendsto (fun k : ℕ => (k : ℝ) ^ (d + g)) atTop atTop :=
+      (tendsto_pow_atTop hpos.ne').comp tendsto_natCast_atTop_atTop
+    have hA : Tendsto A atTop atTop := by
+      apply tendsto_atTop_mono' atTop ?_ (hnat.const_mul_atTop (show 0 < c / 2 by positivity))
+      filter_upwards [hpow.eventually_const_le (show c / 2 < c by linarith),
+        eventually_gt_atTop (0 : ℕ)] with k hk hkpos
+      have hk0 : 0 < (k : ℝ) ^ (d + g) := pow_pos (by exact_mod_cast hkpos) _
+      exact (le_div_iff₀ hk0).mp hk
+    refine tendsto_atBot.2 fun x => ?_
+    filter_upwards [hA.eventually_ge_atTop (A 0 - x)] with k hk
+    rw [htel]
+    linarith
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
