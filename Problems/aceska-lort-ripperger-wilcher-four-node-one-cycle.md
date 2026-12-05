@@ -56,10 +56,12 @@ parity force $n=5$. At length fifteen parity and the zero sum of internal
 cycle weights narrow the base orders to $4,6,8$.
 
 Every feasible labeling at one of these orders gives a balanced cover of
-the offsets and an assignment of distinct signed magnitudes. The
-predecessor-minus-successor equations trace an open path of distinct offsets
-in steps of two around the odd cycle. Lean proves that the search includes every feasible
-labeling and that no candidate succeeds at length thirteen or fifteen.
+the offsets and an assignment of distinct signed magnitudes. The trace
+starts at offset one, tries each possible successor, and follows consecutive
+vertices along an open path. The next offset equals the predecessor offset
+minus the current vertex's weight and must be unused. Lean proves that the
+search includes every feasible labeling and that no candidate succeeds at
+length thirteen or fifteen.
 
 ## Falsifier
 
