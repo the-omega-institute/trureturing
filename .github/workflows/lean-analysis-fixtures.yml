@@ -243,19 +243,19 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'protected-source-transport' &&
-      github.ref == 'refs/heads/integration-ci-legacy-seed-fixed-91a688cde7'
+      github.ref == 'refs/heads/integration-ci-omega-overlay-timer-fixed-511c2b3a32'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-26]
+        runner: [macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
-      LEGACY_SEED_REFS: '{"lane":"fixed","base":"e015441d7304fe591360813953ce241eccc0a1c5","head":"91a688cde7de6c384ed25d1b45f9962ce8cabe17","refs":{"original":"e015441d7304fe591360813953ce241eccc0a1c5","candidate":"91a688cde7de6c384ed25d1b45f9962ce8cabe17","rollback":"43640b08763e12716478c79368c975f9d4071b74"},"cold":{"original":"bd517af33fb27b729b0db77612b0fc7e3e3ed584","candidate":"c268e3ce90d7f1badf0d54dab43dfeaaf5e54170","rollback":"8fe6e7a7e4cb336d9841961cb3287b04b1f8f9fc"},"action":".github/actions/lean-cache-shards/legacy-seed.mjs","profile":"Meta/legacy-seed-index/mise.toml","release":"https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.12.pr.198","prior":"0.1.0-alpha.11.pr.129"}'
-      RETIRED_HOST: c268e3ce90d7f1badf0d54dab43dfeaaf5e54170
+      OMEGA_HOST_REFS: '{"lane":"fixed","base":"1edf95b82dbaea3b3362162b1a1d381eb3a6c378","head":"511c2b3a32025076b1f94a2ceda8612afda97a4b","refs":{"original":"1edf95b82dbaea3b3362162b1a1d381eb3a6c378","candidate":"511c2b3a32025076b1f94a2ceda8612afda97a4b","rollback":"06ec8ef57b999ce097efa852a38d1e246453a43d"},"cold":{"original":"8e53d048848aeee7e5d8cc65aed1f09ef2efdd0b","candidate":"2ed777f488e0fab7675fcf0616d491252e2e9647","rollback":"c802ea36cd000229ea7da91fe14fc03d6367dddd"},"profile":"Meta/lean-cache-ensure/mise.toml","paths":[".github/workflows/ci-current.yml","src/D5Checks/host_lake.py","src/D5Checks/overlay_cache.py","src/D5Checks/unit_worker.py"]}'
+      RETIRED_HOST: 2ed777f488e0fab7675fcf0616d491252e2e9647
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -282,11 +282,35 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: 'c268e3ce90d7f1badf0d54dab43dfeaaf5e54170'
+          ref: '2ed777f488e0fab7675fcf0616d491252e2e9647'
           fetch-depth: 2
           persist-credentials: false
+      - name: Read the OmegaMath helpers pinned by this host
+        uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/omegamath
+          ref: c64650600c048fead65474535c97ea3586d63c28
+          path: omega-materials
+          sparse-checkout: |
+            src/OmegaChecks/InitPort
+            src/OmegaChecks/Portable
+            checks/mathlib
+          persist-credentials: false
+      - run: mv omega-materials "$RUNNER_TEMP/omega-upstream"
+      - name: Install the macOS timer used by the pinned Chrono budget runner
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: |
+          if ! command -v gtimeout; then
+            brew install coreutils
+            echo "$(brew --prefix coreutils)/bin" >> "$GITHUB_PATH"
+            "$(brew --prefix coreutils)/bin/gtimeout" --version
+          fi
       - name: Fetch the two immutable comparison trees
-        run: git fetch --no-tags --depth=2 origin bd517af33fb27b729b0db77612b0fc7e3e3ed584 c268e3ce90d7f1badf0d54dab43dfeaaf5e54170 8fe6e7a7e4cb336d9841961cb3287b04b1f8f9fc
+        run: git fetch --no-tags --depth=2 origin 8e53d048848aeee7e5d8cc65aed1f09ef2efdd0b 2ed777f488e0fab7675fcf0616d491252e2e9647 c802ea36cd000229ea7da91fe14fc03d6367dddd
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
@@ -299,7 +323,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Compare the actual seed consumer and individual package rollback
+      - name: Verify the actual Omega worker, source tests, and one-component rollback
         run: |
           mkdir -p "$RUNNER_TEMP/test-scope-replay"
           uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
