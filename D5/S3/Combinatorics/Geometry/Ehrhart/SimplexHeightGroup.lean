@@ -43,8 +43,7 @@ theorem rep_unique {x : ℝ} (hx : x ∈ Set.Ico (0 : ℝ) 1) : rep (x : Circle)
   simpa only [AddCircle.coe_zero] using rep_unique (x := 0) (by simp)
 
 theorem rep_cast (x : ℝ) : rep (x : Circle) = Int.fract x := by
-  apply congrArg rep (AddCircle.coe_fract x).symm |>.trans
-  exact rep_unique ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩
+  simpa only [rep, div_one, mul_one] using AddCircle.coe_equivIco_mk_apply (1 : ℝ) x
 
 private theorem circle_eq_zero_iff {x : ℝ} : (x : Circle) = 0 ↔ ∃ n : ℤ, (n : ℝ) = x := by
   rw [AddCircle.coe_eq_zero_iff]
@@ -86,9 +85,8 @@ def realMatrix (A : Matrix ι ι ℤ) : Matrix ι ι ℝ := A.map (Int.castRingH
 
 omit [DecidableEq ι] in
 theorem realMatrix_mulVec_cast (A : Matrix ι ι ℤ) (z : ι → ℤ) :
-    (realMatrix A).mulVec (castVector z) = castVector (A.mulVec z) := by
-  ext i
-  simp [realMatrix, castVector, Matrix.mulVec, dotProduct, Int.cast_sum]
+    (realMatrix A).mulVec (castVector z) = castVector (A.mulVec z) :=
+  funext fun i => ((Int.castRingHom ℝ).map_mulVec A z i).symm
 
 omit [DecidableEq ι] in
 theorem torusMap_modOne (A : Matrix ι ι ℤ) (x : ι → ℝ) :

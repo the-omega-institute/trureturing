@@ -8,6 +8,7 @@
 
 import D5.S3.Combinatorics.Geometry.Ehrhart.LatticePolytopeEhrhart
 import Mathlib.Analysis.Convex.Combination
+import Mathlib.Analysis.Convex.StdSimplex
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 noncomputable section
@@ -39,23 +40,18 @@ private def barycentricWeights (d : ℕ) : Set (Vertices d → ℝ) :=
   {w | (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1}
 
 private theorem single_mem_barycentricWeights (j : Vertices d) :
-    Pi.single j 1 ∈ barycentricWeights d :=
-  ⟨le_update_iff.2 ⟨zero_le_one, fun _ _ => le_rfl⟩, by simp⟩
+    Pi.single j 1 ∈ barycentricWeights d := by
+  let w := Convexity.StdSimplex.single (R := ℝ) j
+  have hw : (w.weights : Vertices d → ℝ) ∈ barycentricWeights d :=
+    ⟨w.weights_nonneg, w.total_of_fintype⟩
+  simpa only [w, Convexity.StdSimplex.weights_single, Finsupp.single_eq_pi_single] using hw
 
+-- The pinned convex-hull identity has no replacement for the set of weight functions.
+set_option linter.deprecated false in
 private theorem convexHull_basis_eq_weights :
     convexHull ℝ (Set.range (fun j : Vertices d => Pi.single j (1 : ℝ))) =
-      barycentricWeights d := by
-  refine Set.Subset.antisymm (convexHull_min ?_ ?_) ?_
-  · rintro _ ⟨i, rfl⟩
-    exact single_mem_barycentricWeights i
-  · intro f hf g hg a b ha hb hab
-    refine ⟨fun i => add_nonneg (mul_nonneg ha (hf.1 i)) (mul_nonneg hb (hg.1 i)), ?_⟩
-    simp_rw [Pi.add_apply, Pi.smul_apply]
-    rwa [sum_add_distrib, ← smul_sum, ← smul_sum, hf.2, hg.2, smul_eq_mul,
-      smul_eq_mul, mul_one, mul_one]
-  · rintro w ⟨hw₀, hw₁⟩
-    exact mem_convexHull_of_exists_fintype w _ hw₀ hw₁ Set.mem_range_self
-      (pi_eq_sum_univ' w).symm
+      barycentricWeights d :=
+  convexHull_rangle_single_eq_stdSimplex ℝ (Vertices d)
 
 private theorem simplexHull_eq_image (v : Vertices d → ZPoint d) :
     simplexHull v = vertexCombination v '' barycentricWeights d := by

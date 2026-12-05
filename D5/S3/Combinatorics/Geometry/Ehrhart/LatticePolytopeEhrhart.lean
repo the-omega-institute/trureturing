@@ -35,7 +35,7 @@ def ehrhart (S : Set (RPoint d)) (m : ℕ) : ℕ :=
   Nat.card (DilatePoints S m)
 
 private theorem castVector_injective : Function.Injective (castVector (ι := Fin d)) :=
-  fun _ _ e => funext fun i => Int.cast_injective (α := ℝ) (congrFun e i)
+  Function.Injective.piMap fun _ => Int.cast_injective (α := ℝ)
 
 private theorem finite_dilatePoints (S : Set (RPoint d)) (hS : IsCompact S) (m : ℕ) :
     Finite (DilatePoints S m) := by
