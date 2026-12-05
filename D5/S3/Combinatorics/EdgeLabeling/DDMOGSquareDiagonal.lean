@@ -6,10 +6,12 @@
    utility: none
    digest: Square ornaments and minimum common length on the equal-count diagonal. -/
 
-import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFourCycles
+module
+
+public import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFourCycles
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.Group.Int.Sum
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 
 /-! The length-four slice of Question 1.9 and the equal-count diagonal of Question 1.10
 of arXiv:2611.10196v1. -/
@@ -41,9 +43,9 @@ private noncomputable def reflectedRows (s : ℕ) : Fin s × Fin 4 ≃ Fin (s * 
       rintro ⟨i, j⟩ ⟨i', j'⟩ h
       have hi := i.isLt
       have hi' := i'.isLt
-      have hv := congrArg Fin.val h
+      change (reflectedOffset (i, j)).val = (reflectedOffset (i', j')).val at h
       fin_cases j <;> fin_cases j' <;>
-        simp [reflectedOffset, Matrix.cons_val, Matrix.vecHead, Matrix.vecTail] at hv <;>
+        simp [reflectedOffset, Matrix.cons_val] at h <;>
         first | exact Prod.ext (Fin.ext (by omega)) rfl | omega,
       by simp⟩)
 
@@ -56,13 +58,15 @@ private theorem reflected_weight {s : ℕ} (i : Fin s) (j : Fin 4) :
         -(2 * s - 1 - 2 * i.val : ℤ), (2 * s - 1 - 2 * i.val : ℤ)] j := by
   have hi := i.isLt
   fin_cases j
-  · change ((4 * s - 1 - i.val : ℕ) : ℤ) - (↑(2 * s + i.val) : ℤ) = _
+  · change ((4 * s - 1 - i.val : ℕ) : ℤ) - (↑(2 * s + i.val) : ℤ) =
+      2 * s - 1 - 2 * i.val
     omega
-  · change (i.val : ℤ) - (↑(2 * s - 1 - i.val) : ℤ) = _
+  · change (i.val : ℤ) - (↑(2 * s - 1 - i.val) : ℤ) = -(2 * s - 1 - 2 * i.val)
     omega
-  · change (↑(2 * s + i.val) : ℤ) - (↑(4 * s - 1 - i.val) : ℤ) = _
+  · change (↑(2 * s + i.val) : ℤ) - (↑(4 * s - 1 - i.val) : ℤ) =
+      -(2 * s - 1 - 2 * i.val)
     omega
-  · change (↑(2 * s - 1 - i.val) : ℤ) - (i.val : ℤ) = _
+  · change (↑(2 * s - 1 - i.val) : ℤ) - (i.val : ℤ) = 2 * s - 1 - 2 * i.val
     omega
 
 private theorem reflected_magnitudes (s : ℕ) :
@@ -92,8 +96,9 @@ private theorem reflected_balanced (n s : ℕ) :
   have hi := i.isLt
   have offset (j : Fin 4) :
       label n (reflectedRows s) (i, j) = n + (reflectedOffset (i, j)).val + 1 := rfl
-  simp [Fin.sum_univ_four, offset, reflectedOffset, Matrix.cons_val, Matrix.vecHead, Matrix.vecTail]
-  split_ifs <;> omega
+  simp [Fin.sum_univ_four, offset, reflectedOffset, Matrix.cons_val]
+  by_cases h : (2 : ℤ) * s - 1 - 2 * i.val = k <;>
+    simp (disch := omega) <;> omega
 
 private theorem reflected_valid (n s : ℕ) : HasMagnitudes n s 4 (oddMagnitudes s) :=
   ⟨reflectedRows s, reflected_balanced n s, reflected_magnitudes s⟩
@@ -140,13 +145,11 @@ private theorem square_count {s p n : ℕ} {o : Fin p × Fin 4 → ℤ}
     _ = p * 4 := card_groups e w
   omega
 
-private theorem twice_sum_indices (m : ℕ) :
+private theorem twice_sum_indices {m : ℕ} (hm : 1 ≤ m) :
     2 * (∑ i ∈ range m, (i : ℤ)) = (m : ℤ) * ((m : ℤ) - 1) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [sum_range_succ, mul_add, ih, Nat.cast_succ]
-    ring
+  have h := congrArg (fun x : ℕ => (x : ℤ)) (sum_range_id_mul_two m)
+  push_cast [Nat.cast_sub hm] at h
+  simpa only [mul_comm] using h
 
 private theorem triangle_top_labels {s n : ℕ} (hs : 0 < s) (hn : s ≤ n)
     (selected : Finset (Fin (s * 3))) (hcard : selected.card = s)
@@ -172,9 +175,9 @@ private theorem triangle_top_labels {s n : ℕ} (hs : 0 < s) (hn : s ≤ n)
     exact_mod_cast total
   rw [Fin.sum_univ_eq_sum_range (fun i : ℕ => (i : ℤ) + 1), sum_add_distrib,
     sum_const, card_range, nsmul_eq_mul, mul_one, Nat.cast_mul, Nat.cast_ofNat] at totalInt
-  have allSum := twice_sum_indices (s * 3)
+  have allSum := twice_sum_indices (m := s * 3) (by omega)
   push_cast at allSum
-  have topSum := twice_sum_indices s
+  have topSum := twice_sum_indices (m := s) hs
   have hs' : 0 < (s : ℤ) := by exact_mod_cast hs
   have hn' : (s : ℤ) ≤ n := by exact_mod_cast hn
   have prod := mul_le_mul_of_nonneg_left hn' hs'.le
@@ -229,6 +232,8 @@ private theorem triangles_impossible {s n : ℕ} (hs : 0 < s)
       change (∑ i ∈ selected, (n + (i.val + 1))) = _ at mapped
       rw [← mul_sum, ← mapped, sum_add_distrib]
       simp [hcard]
+
+public section
 
 /-- For every positive attachment count, square ornaments exist exactly when there are at
 least as many cycles as attachment vertices. The reflected rows followed by consecutive
