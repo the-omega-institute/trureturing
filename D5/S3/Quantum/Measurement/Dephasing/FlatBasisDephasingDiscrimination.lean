@@ -1,12 +1,14 @@
-/- GID: D5/S3/Quantum/Measurement/FlatBasisDephasingDiscrimination
+/- GID: D5/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimination
    generality: G
-   mirror-B: D5/B/S3/Quantum/Measurement/FlatBasisDephasingDiscrimination
+   mirror-B: D5/B/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimination
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: One-copy discrimination of equally likely basis states mixed with uniform noise. -/
 
+import D5.S3.Quantum.PureState.JointRecordDecoding
 import Mathlib.Analysis.RCLike.Basic
+import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Stochastic
@@ -15,12 +17,14 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.SimpRw
 
+/-! Exact one-copy discrimination for flat orthonormal bases under partial pinching. -/
+
 open scoped BigOperators ComplexOrder Matrix
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+namespace D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
 
 noncomputable section
 
@@ -195,7 +199,8 @@ private theorem dephase_basisProjector (U : Matrix (Fin d) (Fin d) ℂ)
       U * Matrix.diagonal (fun j => (noisySpectrum η a j : ℂ)) * Uᴴ := by
   rw [dephase, pinch_basisProjector U hFlat, spectrum_split]
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
-    Matrix.mul_one, basisProjector, hU, smul_smul, div_eq_mul_inv, Complex.ofReal_mul, Complex.ofReal_inv]
+    Matrix.mul_one, basisProjector, hU, smul_smul, div_eq_mul_inv,
+    Complex.ofReal_mul, Complex.ofReal_inv]
 
 /-- One-copy Born-rule success after fixed computational-basis dephasing,
 with input projectors the columns of `U` and equal priors. -/
@@ -225,8 +230,8 @@ private theorem dephasedSuccess_eq_bornSuccess (U : Matrix (Fin d) (Fin d) ℂ)
 /-- For any flat unitary signal basis, computational-basis dephasing has
 one-copy minimum-error success `1 - η + η / d`. The signal basis measurement
 attains the bound among all POVMs. -/
-theorem optimal_dephasing_success (hd : 0 < d) (η : ℝ) (hη : η ∈ Set.Icc 0 1)
-    (U : Matrix (Fin d) (Fin d) ℂ) (hU : U * Uᴴ = 1) (hU' : Uᴴ * U = 1)
+theorem optimal_dephasing_success (hd : 0 < d) (η : ℝ) (hη : η ≤ 1)
+    (U : Matrix (Fin d) (Fin d) ℂ) (hU : U * Uᴴ = 1)
     (hFlat : ∀ i a, U i a * star (U i a) = ((d : ℝ)⁻¹ : ℂ)) :
     (∀ E : Fin d → Matrix (Fin d) (Fin d) ℂ,
       (∀ a, (E a).PosSemidef) → (∑ a, E a = 1) →
@@ -234,7 +239,8 @@ theorem optimal_dephasing_success (hd : 0 < d) (η : ℝ) (hη : η ∈ Set.Icc 
     (∀ a : Fin d, (basisProjector U a).PosSemidef) ∧
     (∑ a : Fin d, basisProjector U a) = 1 ∧
     dephasedSuccess U η (basisProjector U) = 1 - η + η / d := by
-  obtain ⟨hbound, hpos, hsum, heq⟩ := optimal_born_success hd η hη.2
+  have hU' : Uᴴ * U = 1 := mul_eq_one_comm.mp hU
+  obtain ⟨hbound, hpos, hsum, heq⟩ := optimal_born_success hd η hη
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro E hE hEid
     rw [dephasedSuccess_eq_bornSuccess U hU hFlat]
@@ -257,85 +263,79 @@ theorem optimal_dephasing_success (hd : 0 < d) (η : ℝ) (hη : η ∈ Set.Icc 
         _ = basisMeasurement a := by rw [hU', Matrix.one_mul, Matrix.mul_one]
     rw [hEffect, heq]
 
-/-- Binary Walsh character on the three-bit computational labels. -/
-def walshSign (x a : Fin 8) : ℤ :=
-  (-1) ^ ((x.val % 2) * (a.val % 2) +
-    (x.val / 2 % 2) * (a.val / 2 % 2) + (x.val / 4 % 2) * (a.val / 4 % 2))
+/-- Bit position zero is the least significant digit of the computational label. -/
+private def octantBits (x : Fin 8) : JointRecordDecoding.Word 3 :=
+  fun i => decide (x.val / 2 ^ i.val % 2 = 1)
 
-private theorem walshSign_comm (i j : Fin 8) : walshSign i j = walshSign j i := by
-  unfold walshSign
-  rw [Nat.mul_comm (i.val % 2), Nat.mul_comm (i.val / 2 % 2), Nat.mul_comm (i.val / 4 % 2)]
-
-private theorem walshSign_sq (i j : Fin 8) : walshSign i j * walshSign i j = 1 := by
-  revert i j
-  decide
-
-private theorem walshSign_gram (i j : Fin 8) :
-    (∑ k : Fin 8, walshSign i k * walshSign j k) = if i = j then 8 else 0 := by
-  revert i j
-  decide
+private def octantEquiv : Fin 8 ≃ JointRecordDecoding.Word 3 := by
+  apply Equiv.ofBijective octantBits
+  apply (Fintype.bijective_iff_injective_and_card octantBits).mpr
+  refine ⟨?_, ?_⟩
+  · intro x y
+    revert x y
+    decide
+  · norm_num [JointRecordDecoding.Word, Fintype.card_fun]
 
 private def walshScale : ℂ := (((Real.sqrt 8)⁻¹ : ℝ) : ℂ)
 
-private theorem walshScale_sq : walshScale ^ 2 = (8 : ℂ)⁻¹ := by
+private theorem walshScale_mul_star : walshScale * star walshScale = (8 : ℂ)⁻¹ := by
   have h : (Real.sqrt 8)⁻¹ ^ 2 = (8 : ℝ)⁻¹ := by
     rw [inv_pow, Real.sq_sqrt (by norm_num)]
-  rw [walshScale, ← Complex.ofReal_pow, h, Complex.ofReal_inv, Complex.ofReal_ofNat]
+  have hc : walshScale ^ 2 = (8 : ℂ)⁻¹ := by
+    rw [walshScale, ← Complex.ofReal_pow, h, Complex.ofReal_inv, Complex.ofReal_ofNat]
+  simpa [walshScale, pow_two] using hc
 
-/-- The normalized eight-point Walsh transform as a complex matrix. -/
+/-- The normalized eight-point Walsh transform with computational indices
+encoded as three binary digits. -/
 def walshBasis : Matrix (Fin 8) (Fin 8) ℂ :=
-  fun x a => walshScale * (walshSign x a : ℂ)
-
-private theorem walshBasis_self_adjoint : walshBasisᴴ = walshBasis := by
-  ext i j
-  simp [Matrix.conjTranspose_apply, walshBasis, walshScale, walshSign_comm]
+  fun x a => walshScale * JointRecordDecoding.walsh (octantEquiv a) (octantEquiv x)
 
 private theorem walshBasis_mul_adjoint : walshBasis * walshBasisᴴ = 1 := by
   ext i j
   rw [Matrix.mul_apply, Matrix.one_apply]
-  have hGram :
-      (∑ k : Fin 8, (walshSign i k : ℂ) * (walshSign j k : ℂ)) =
-        if i = j then 8 else 0 := by
-    have h := congrArg (fun z : ℤ => (z : ℂ)) (walshSign_gram i j)
-    by_cases hh : i = j <;> simpa [Int.cast_sum, Int.cast_mul, hh] using h
+  let w (x : Fin 8) (k : JointRecordDecoding.Word 3) :=
+    JointRecordDecoding.walsh k (octantEquiv x)
   calc
     (∑ k : Fin 8, walshBasis i k * walshBasisᴴ k j) =
-        walshScale ^ 2 * (∑ k : Fin 8, (walshSign i k : ℂ) * (walshSign j k : ℂ)) := by
+        (walshScale * star walshScale) *
+          ∑ k : Fin 8, w i (octantEquiv k) * star (w j (octantEquiv k)) := by
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro k _
-      simp [Matrix.conjTranspose_apply, walshBasis, walshScale]
+      simp only [Matrix.conjTranspose_apply, walshBasis, star_mul, w]
       ring
     _ = if i = j then 1 else 0 := by
-      rw [hGram, walshScale_sq]
-      split_ifs <;> norm_num
+      rw [Equiv.sum_comp octantEquiv (fun k => w i k * star (w j k))]
+      dsimp only [w]
+      rw [JointRecordDecoding.walsh_orthogonal, walshScale_mul_star]
+      by_cases h : i = j <;> simp [h, octantEquiv.apply_eq_iff_eq, JointRecordDecoding.Word]
 
 private theorem walshBasis_flat (i a : Fin 8) :
     walshBasis i a * star (walshBasis i a) = ((8 : ℝ)⁻¹ : ℂ) := by
-  have hSign : (walshSign i a : ℂ) * (walshSign i a : ℂ) = 1 := by
-    exact_mod_cast walshSign_sq i a
-  have hStar : star (walshBasis i a) = walshBasis i a := by
-    simp [walshBasis, walshScale]
-  rw [hStar, walshBasis]
+  let w := JointRecordDecoding.walsh (octantEquiv a) (octantEquiv i)
+  have hw : w * star w = 1 := by
+    have hNormSq : star w * w = (Complex.normSq w : ℂ) :=
+      Complex.normSq_eq_conj_mul_self.symm
+    rw [mul_comm, hNormSq, ← Complex.sq_norm]
+    norm_num [w, JointRecordDecoding.walsh_norm]
+  change (walshScale * w) * star (walshScale * w) = _
   calc
-    (walshScale * (walshSign i a : ℂ)) * (walshScale * (walshSign i a : ℂ)) =
-        walshScale ^ 2 * ((walshSign i a : ℂ) * (walshSign i a : ℂ)) := by ring
-    _ = ((8 : ℝ)⁻¹ : ℂ) := by simp [walshScale_sq, hSign]
+    _ = (walshScale * star walshScale) * (w * star w) := by rw [star_mul]; ring
+    _ = ((8 : ℝ)⁻¹ : ℂ) := by
+      rw [walshScale_mul_star, hw, mul_one]
+      norm_num
 
 /-- The eight equally likely Walsh sign inputs give optimal one-copy success
 `1 - 7 * η / 8`, attained by the Walsh measurement. -/
-theorem walsh_eight_optimal_success (η : ℝ) (hη : η ∈ Set.Icc 0 1) :
+theorem walsh_eight_optimal_success (η : ℝ) (hη : η ≤ 1) :
     (∀ E : Fin 8 → Matrix (Fin 8) (Fin 8) ℂ,
       (∀ a, (E a).PosSemidef) → (∑ a, E a = 1) →
         dephasedSuccess walshBasis η E ≤ 1 - 7 * η / 8) ∧
     (∀ a : Fin 8, (basisProjector walshBasis a).PosSemidef) ∧
     (∑ a : Fin 8, basisProjector walshBasis a) = 1 ∧
     dephasedSuccess walshBasis η (basisProjector walshBasis) = 1 - 7 * η / 8 := by
-  have hRev : walshBasisᴴ * walshBasis = 1 := by
-    rw [walshBasis_self_adjoint]
-    simpa only [walshBasis_self_adjoint] using walshBasis_mul_adjoint
   have h := optimal_dephasing_success (d := 8) (by decide) η hη walshBasis
-    walshBasis_mul_adjoint hRev (by simpa using walshBasis_flat)
+    walshBasis_mul_adjoint (by simpa using walshBasis_flat)
   have hValue : 1 - η + η / ((8 : ℕ) : ℝ) = 1 - 7 * η / 8 := by
     norm_num; ring
   simpa only [hValue] using h
@@ -352,4 +352,4 @@ theorem walsh_eight_dephased_state (η : ℝ) (a : Fin 8) :
 
 end
 
-end D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+end D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination

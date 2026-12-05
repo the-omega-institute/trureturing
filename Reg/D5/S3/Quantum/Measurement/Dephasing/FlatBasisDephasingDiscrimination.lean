@@ -1,15 +1,17 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+import D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
 import Reg.Support.SingleDependentReadout
 
-open _root_.D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+/-! Readout bindings for the dephasing score and the Walsh output identity. -/
+
+open _root_.D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 open scoped BigOperators ComplexOrder Matrix
 
 noncomputable section
 
-namespace Reg.D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+namespace Reg.D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
 
 namespace WalshOptimum
 
@@ -21,7 +23,7 @@ private abbrev signature : Signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (η : ℝ), η ∈ Set.Icc 0 1 →
+  Law R := ∀ (η : ℝ), η ≤ 1 →
     (∀ E : Measurement, (∀ a, (E a).PosSemidef) → (∑ a, E a = 1) →
       R.readout () η E ≤ 1 - 7 * η / 8) ∧
     (∀ a : Fin 8, (basisProjector walshBasis a).PosSemidef) ∧
@@ -36,7 +38,7 @@ private def rejected : Realization signature :=
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hη : (0 : ℝ) ∈ Set.Icc 0 1 := by norm_num
+  have hη : (0 : ℝ) ≤ 1 := by norm_num
   obtain ⟨_, hPos, hMass, _⟩ := walsh_eight_optimal_success 0 hη
   have hbound := (h 0 hη).1 (basisProjector walshBasis) hPos hMass
   norm_num [rejected, realize] at hbound
@@ -46,7 +48,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨0, basisProjector walshBasis, fun _ => 0, ?_⟩
   change dephasedSuccess walshBasis 0 (basisProjector walshBasis) ≠
     dephasedSuccess walshBasis 0 (fun _ => 0)
-  have hη : (0 : ℝ) ∈ Set.Icc 0 1 := by norm_num
+  have hη : (0 : ℝ) ≤ 1 := by norm_num
   rw [(walsh_eight_optimal_success 0 hη).2.2.2]
   norm_num [dephasedSuccess]
 
@@ -60,8 +62,8 @@ def family : Registration arena (type_of% @walsh_eight_optimal_success) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@walsh_eight_optimal_success) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination.walsh_eight_optimal_success.audit
-  realizationName := `Reg.D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination.WalshOptimum.family
+  unitName := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.walsh_eight_optimal_success.audit
+  realizationName := `Reg.D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.WalshOptimum.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -77,12 +79,15 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+    owner := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
     definition := none
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg", "body", "body", "body", "fn", "arg"]
-      stateBinder := 2 }] }
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -112,13 +117,13 @@ private def rejected : Realization signature :=
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hentry := congrArg (fun A : State => A 0 0) (h 1 0)
-  norm_num [rejected, realize, Matrix.smul_apply, smul_eq_mul] at hentry
+  norm_num [rejected, realize, Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply] at hentry
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
   refine ⟨0, 0, 1, ?_⟩
   change dephase 0 (0 : State) ≠ dephase 0 (1 : State)
-  simpa [dephase] using (zero_ne_one : (0 : State) ≠ 1)
+  simp [dephase]
 
 def family : Registration arena (type_of% @walsh_eight_dephased_state) where
   actual := actual
@@ -130,8 +135,8 @@ def family : Registration arena (type_of% @walsh_eight_dephased_state) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@walsh_eight_dephased_state) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination.walsh_eight_dephased_state.audit
-  realizationName := `Reg.D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination.WalshOutput.family
+  unitName := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.walsh_eight_dephased_state.audit
+  realizationName := `Reg.D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.WalshOutput.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -147,12 +152,15 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+    owner := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
     definition := none
     coordinates := #[0]
     readouts := #[{
       path := #["body", "body", "fn", "arg"]
-      stateOperand := some #["arg"] }] }
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -203,8 +211,8 @@ def family : Registration arena (type_of% @optimal_success) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@optimal_success) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination.optimal_success.audit
-  realizationName := `Reg.D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination.StochasticOptimum.family
+  unitName := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.optimal_success.audit
+  realizationName := `Reg.D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.StochasticOptimum.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -220,13 +228,16 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+    owner := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
     definition := none
     coordinates := #[0, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "fn", "arg", "body", "body", "fn",
         "arg"]
-      stateBinder := 4 }] }
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -281,8 +292,8 @@ def family : Registration arena (type_of% @optimal_born_success) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@optimal_born_success) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination.optimal_born_success.audit
-  realizationName := `Reg.D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination.BornOptimum.family
+  unitName := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.optimal_born_success.audit
+  realizationName := `Reg.D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.BornOptimum.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -298,13 +309,16 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+    owner := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
     definition := none
     coordinates := #[0, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "fn", "arg", "body", "body", "body",
         "fn", "arg"]
-      stateBinder := 4 }] }
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -322,8 +336,8 @@ private abbrev signature : Signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {d : ℕ}, 0 < d → ∀ (η : ℝ), η ∈ Set.Icc 0 1 →
-    ∀ (U : Effect d), U * Uᴴ = 1 → Uᴴ * U = 1 →
+  Law R := ∀ {d : ℕ}, 0 < d → ∀ (η : ℝ), η ≤ 1 →
+    ∀ (U : Effect d), U * Uᴴ = 1 →
       (∀ i a, U i a * star (U i a) = ((d : ℝ)⁻¹ : ℂ)) →
     (∀ E : Measurement d, (∀ a, (E a).PosSemidef) → (∑ a, E a = 1) →
       R.readout () ⟨d, η, U⟩ E ≤ 1 - η + η / d) ∧
@@ -345,10 +359,10 @@ private def rejected : Realization signature :=
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hη : (0 : ℝ) ∈ Set.Icc 0 1 := by norm_num
+  have hη : (0 : ℝ) ≤ 1 := by norm_num
   obtain ⟨_, hPos, hMass, _⟩ := optimal_dephasing_success (d := 1) (by decide) 0 hη
-    1 (by simp) (by simp) flat_one
-  have hbound := (h (d := 1) (by decide) 0 hη 1 (by simp) (by simp) flat_one).1
+    1 (by simp) flat_one
+  have hbound := (h (d := 1) (by decide) 0 hη 1 (by simp) flat_one).1
     (basisProjector 1) hPos hMass
   norm_num [rejected, realize] at hbound
 
@@ -357,9 +371,9 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨⟨1, 0, 1⟩, basisProjector 1, fun _ => 0, ?_⟩
   change dephasedSuccess (d := 1) 1 0 (basisProjector 1) ≠
     dephasedSuccess (d := 1) 1 0 (fun _ => 0)
-  have hη : (0 : ℝ) ∈ Set.Icc 0 1 := by norm_num
+  have hη : (0 : ℝ) ≤ 1 := by norm_num
   have heq := (optimal_dephasing_success (d := 1) (by decide) 0 hη
-    1 (by simp) (by simp) flat_one).2.2.2
+    1 (by simp) flat_one).2.2.2
   rw [heq]
   norm_num [dephasedSuccess]
 
@@ -373,8 +387,8 @@ def family : Registration arena (type_of% @optimal_dephasing_success) where
 
 def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@optimal_dephasing_success) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination.optimal_dephasing_success.audit
-  realizationName := `Reg.D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination.FlatOptimum.family
+  unitName := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.optimal_dephasing_success.audit
+  realizationName := `Reg.D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.FlatOptimum.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -390,17 +404,20 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+    owner := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
     definition := none
     coordinates := #[0, 2, 4]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn",
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn",
         "arg", "body", "body", "body", "fn", "arg"]
-      stateBinder := 8 }] }
+      stateBinder := 7
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
 
 end FlatOptimum
 
-end Reg.D5.S3.Quantum.Measurement.FlatBasisDephasingDiscrimination
+end Reg.D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
