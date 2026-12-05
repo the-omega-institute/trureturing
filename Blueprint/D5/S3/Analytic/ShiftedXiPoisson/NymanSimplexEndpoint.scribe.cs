@@ -29,15 +29,15 @@ internal sealed class NymanSimplexEndpointDocument : IScribeDocumentDefinition
                         "The coordinate identity gives (γ − δ) A(α, β, γ, δ)/3 = T(γ) − T(δ) "
                         + "for every real α, β, γ and δ, including γ = δ. At fixed x₁ and x₂ in "
                         + "the triangle, put R = 1 − x₁ − x₂ and integrate over 0 ≤ x₃ ≤ R "
-                        + "with x₄ = R − x₃. Multiplication by γ − δ makes the integrand a "
-                        + "derivative in x₃. Its value at the upper endpoint gives the exponent "
-                        + "γ on R and its value at the lower endpoint gives δ on R. The "
+                        + "with x₄ = R − x₃. The derivative of the exponential in x₃ is "
+                        + "γ − δ times that exponential. Evaluating the exponential at the "
+                        + "upper endpoint gives γ on R, and the lower endpoint gives δ on R. The "
                         + "coordinate split preserves Lebesgue volume, so the two slice "
                         + "endpoints integrate to the stated difference of face averages.")),
                     Paragraph(Text(
-                        "For δ = −λ the identity reduces the scaled average to "
-                        + "λ/(λ + γ) times T(γ) − T(−λ), with the ratio multiplying the whole "
-                        + "difference. The ratio tends to one. The term T(−λ) tends to zero "
+                        "For δ = −λ and λ + γ ≠ 0 the identity reduces the scaled average to "
+                        + "λ/(λ + γ) · (T(γ) − T(−λ)). The ratio tends to one. "
+                        + "The term T(−λ) tends to zero "
                         + "by dominated convergence because R is positive off a null edge "
                         + "and the integrand is bounded by exp(|α| + |β|) for λ ≥ 0.")),
                     Paragraph(Text(
