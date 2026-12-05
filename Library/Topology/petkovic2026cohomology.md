@@ -5,10 +5,11 @@ year: 2026
 title: Classification of some cohomologically C0-stable continuous group actions on metric spaces
 doi: null
 url: https://arxiv.org/abs/2607.11171v1
-claim: Theorem A proves the continuous finite-image criterion for finitely generated actions. Conjecture 7.5 and Section 8 ask about smooth circle actions and countable acting groups.
+claim: Theorem A proves the continuous finite-image criterion for finitely generated actions. Conjecture 7.5 and the concluding questions ask about smooth circle actions and countable acting groups.
 strata_touched:
   - D5/S1/Dynamics/OrbitClosure/BoundedRealCocycle
   - D5/S1/Dynamics/OrbitClosure/WordBallTent
+  - D5/S1/Dynamics/OrbitClosure/CountableCocycleRefutation
 license: citation-only
 triage: anchor
 ---
@@ -92,10 +93,33 @@ covers every orbit by acting on its initial point.
 The full group can have infinite image. On a convergent sequence
 of pairs, a simultaneous flip and the individual pair flips
 generate an infinite group, but the simultaneous flip alone
-gives every orbit. This answers Section 8(1) negatively in general.
+gives every orbit. This answers concluding question (1) negatively in general.
 For the additive group of rational numbers, the same criterion
 gives closedness exactly for the trivial action.
 [Countable-group classification and counterexample](https://github.com/the-omega-institute/trureturing-requests/issues/1092)
+
+The Introduction fixes a compact metric space and the uniform norm on its
+real continuous functions. Definition 2.1 uses the right-ordered equation
+`c(gh,x)=c(g,alpha(h)(x))+c(h,x)` and the actual coboundary operator
+`delta(u)(g,x)=u(alpha(g)(x))-u(x)`. Definition 2.3 defines cohomological
+C0 stability as closedness of the image B(alpha) in Z1(alpha).
+
+Section 7, final question (1), “Non-finitely generated groups,” asks whether
+stability is still equivalent to finite image for countable
+non-finitely-generated groups, with Q as an example of a group in scope.
+It explicitly gives Z1 the topology of uniform convergence separately at
+each group element. Thus the ambient topology is the product over g of
+the uniform-norm function spaces, with no common bound over all g. The
+source points to the word metric and finiteness of the set of subgroups
+of bounded index as its uses of finite generation.
+
+The repository's countable shear action and common-flip transfer are
+RepoDerived conclusions, not theorems attributed to this paper. They
+answer the universal question negatively using one countable
+non-finitely-generated group; they do not answer it specifically for Q.
+The [problem dossier](../../Problems/petkovic-2026-countable-non-finitely-generated-c0-stability.md)
+states the exact scope and bounded current-status readings. The source's
+finitely generated Theorem A has different hypotheses.
 
 ## Flows and the closure of continuous coboundaries
 
@@ -110,7 +134,7 @@ For flows this condition is a uniform upper bound on the least
 periods of nonstationary orbits. A variable-speed annulus flow has
 closed coboundaries and lacks equicontinuity. An irrational linear
 torus flow factors through a compact group and has nonclosed
-coboundaries. These examples answer both directions of Section 8(2).
+coboundaries. These examples answer both directions of concluding question (2).
 
 Question 5.2 has a negative answer for amenable groups.
 Moulin Ollagnier–Pinchon give the infinite-dihedral sign-cocycle
