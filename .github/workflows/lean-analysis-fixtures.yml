@@ -243,20 +243,19 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'protected-source-transport' &&
-      github.ref == 'refs/heads/integration-ci-protected-source-transport-894d1b42ba-source-job'
+      github.ref == 'refs/heads/integration-ci-omega-worker-materials-e8fbfdc1d9'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        checkout: [historical, retired]
-    runs-on: ubuntu-24.04-arm
+        runner: [ubuntu-24.04-arm, macos-26]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
-      PINNED_HOST: 894d1b42ba943d7d64762e2d3e9e57e71c6bd78a
-      RETIRED_HOST: 694298a2768e9aefabd3617d17095cc9fd4da388
-      CHECKOUT_KIND: ${{ matrix.checkout }}
+      PINNED_HOST: e8fbfdc1d9a7aa35b756048aa2442482740d80dd
+      RETIRED_HOST: 8bdb230cacddf53d720d7b24146fc89a8e53846b
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -283,11 +282,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: ${{ matrix.checkout == 'historical' && '894d1b42ba943d7d64762e2d3e9e57e71c6bd78a' || '694298a2768e9aefabd3617d17095cc9fd4da388' }}
+          ref: '8bdb230cacddf53d720d7b24146fc89a8e53846b'
           fetch-depth: 2
           persist-credentials: false
       - name: Fetch the two immutable comparison trees
-        run: git fetch --no-tags --depth=2 origin 894d1b42ba943d7d64762e2d3e9e57e71c6bd78a 694298a2768e9aefabd3617d17095cc9fd4da388
+        run: git fetch --no-tags --depth=2 origin e8fbfdc1d9a7aa35b756048aa2442482740d80dd 8bdb230cacddf53d720d7b24146fc89a8e53846b
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
@@ -297,6 +296,9 @@ jobs:
           version: 2026.11.12
           working_directory: .config/mise/conf.d
           cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
       - name: Replay the protected source job's four selected transport groups
         run: |
           mkdir -p "$RUNNER_TEMP/test-scope-replay"
@@ -306,7 +308,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: protected-source-transport-${{ matrix.checkout }}
+          name: protected-source-transport-${{ matrix.runner }}
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/
