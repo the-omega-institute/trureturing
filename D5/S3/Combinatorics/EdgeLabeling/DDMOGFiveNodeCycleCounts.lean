@@ -9,7 +9,6 @@
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFamilies
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFiveCycles
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFourCycles
-import Batteries.Tactic.OpenPrivate
 
 /-! The five-attachment case of Question 1.9 of arXiv:2611.10196v1 at lengths three through five. -/
 
@@ -23,11 +22,6 @@ namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeCycleCounts
 
 open DDMOGThreeNodeOrnaments DDMOGFiveNodeFamilies
 open DDMOGFiveNodeFiveCycles DDMOGFiveNodeFourCycles
-
-open private fifteen_impossible from
-  D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFiveCycles
-open private square_sign_cards from
-  D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFourCycles
 
 /-- Counts of common-length directed cycles that form an unshifted five-node ornament
 over some finite oriented DDM base with its specified consecutive DDM labeling. -/
