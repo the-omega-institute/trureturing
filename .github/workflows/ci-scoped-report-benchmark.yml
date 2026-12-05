@@ -590,145 +590,133 @@ jobs:
           mkdir Meta/lean-report-slot
           cp "$control/Meta/lean-report-slot/mise.toml" Meta/lean-report-slot/mise.toml
           args=(round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
-          if [[ "$REQUEST_CGROUP" == true ]]; then
-            /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure-native "$BENCH_ROUND" "${args[@]}"
-          else
-            "$BENCH_ROUND" "${args[@]}"
-          fi
-      - name: Fetch the selected measurement protocol for the historical tools
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: the-omega-institute/trureturing-tools
-          ref: ${{ steps.candidate_inputs.outputs.historical_protocol }}
-          path: benchmark-historical-protocol
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /tools/benchmarks/scoped_report.py
-            /tools/benchmarks/request_cgroup.py
-            /tools/benchmarks/cgroup_launch.c
-      - name: Install the original published tools on the same runner
-        env:
-          HISTORICAL_PROTOCOL: ${{ steps.candidate_inputs.outputs.historical_protocol }}
-        run: |
-          protocol="$RUNNER_TEMP/benchmark-historical-protocol"
-          mv benchmark-historical-protocol "$protocol"
-          test "$(git -C "$protocol" rev-parse HEAD)" = "$HISTORICAL_PROTOCOL"
-          cp "$protocol/tools/benchmarks/scoped_report.py" "$RUNNER_TEMP/scoped_report.py"
-          if [[ -f "$RUNNER_TEMP/report-resource-service.py" ]]; then
-            cp "$protocol"/tools/benchmarks/{request_cgroup.py,cgroup_launch.c} "$RUNNER_TEMP/"
-          fi
-          git restore --source=HEAD -- Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json
-          if [[ -s "$RUNNER_TEMP/bench/producer-paths" ]]; then
-            git --literal-pathspecs restore --source=HEAD --staged --worktree --pathspec-from-file="$RUNNER_TEMP/bench/producer-paths"
-          fi
-          python3 -c 'import json; assert json.load(open("Meta/tools-release.json"))["source_sha"] == "a2d75f29ea362eb61e56ac2d3fc2c39ba13e1953"'
-          make install-tools
-          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
-          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Scribe/StrataLint.Scribe.csproj
-          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-          export STRATALINT_LEAN_PRODUCER_DLL="$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll"
-          test -f "$STRATALINT_LEAN_PRODUCER_DLL"
-          echo "STRATALINT_LEAN_PRODUCER_DLL=$STRATALINT_LEAN_PRODUCER_DLL" >> "$GITHUB_ENV"
-          python3 "$RUNNER_TEMP/stop-build-servers.py" historical
-          mkdir "$RUNNER_TEMP/historical"
-          python3 -B "$RUNNER_TEMP/scoped_report.py" plan --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
-          for manifest in changed roots documents targets; do
-            cmp "$RUNNER_TEMP/bench/$manifest" "$RUNNER_TEMP/historical/$manifest"
-          done
-      - name: Prepare and authenticate original Lake report shards
-        run: |
-          python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-start"
-          make lean-report-prepare LEAN_TARGETS="$(cat "$RUNNER_TEMP/historical/targets")"
-          python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/historical/build-finish"
-          python3 -B "$RUNNER_TEMP/scoped_report.py" seed --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
-      - uses: actions/upload-artifact@v6
-        id: old-full
-        with:
-          path: ${{ runner.temp }}/historical/remote/
-          name: original-full-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
-      - uses: actions/upload-artifact@v6
-        id: old-partial
-        with:
-          path: ${{ runner.temp }}/historical/partial/
-          name: original-partial-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
-      - name: Measure original Lake requests and run their pinned consumers
-        env:
-          REQUEST_CGROUP: ${{ inputs.request_cgroup }}
-          SMOKE: ${{ inputs.smoke }}
-          BENCH_REMOTE_ID: ${{ steps.old-full.outputs.artifact-id }}
-          BENCH_PARTIAL_ID: ${{ steps.old-partial.outputs.artifact-id }}
-        run: |
-          args=(round --area "$RUNNER_TEMP/historical" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
-          if [[ "$REQUEST_CGROUP" == true ]]; then
-            /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
-          else
-            python3 -B "$RUNNER_TEMP/scoped_report.py" "${args[@]}"
-          fi
-      - name: Stop the dedicated benchmark service
-        if: always() && inputs.request_cgroup
-        run: |
-          if [[ -f "$RUNNER_TEMP/report-resource-service.py" ]]; then
-            /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" stop
-          fi
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          path: |
-            ${{ runner.temp }}/bench/comparison.json
-            ${{ runner.temp }}/bench/build-server-*.json
-          name: comparison-${{ matrix.scope }}-${{ matrix.repeat }}-${{ github.run_attempt }}
-          if-no-files-found: warn
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          path: ${{ runner.temp }}/results/
-          name: samples-${{ matrix.scope }}-${{ matrix.repeat }}
-          if-no-files-found: warn
-          overwrite: true
-
-  evaluate:
-    if: ${{ !inputs.smoke }}
-    name: Evaluate fixed-scope medians and equivalence
-    needs: measure
-    runs-on: ubuntu-24.04-arm
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          path: benchmark-summary-controller
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /Meta/scoped-benchmark-summary/mise.toml
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          working_directory: benchmark-summary-controller/Meta/scoped-benchmark-summary
-          install_args: http:trureturing-scoped-benchmark-summary
-          env: false
-          cache: false
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: samples-*
-          path: ${{ runner.temp }}/samples
-      - name: Evaluate complete request evidence
-        env:
-          REQUEST_CGROUP: ${{ inputs.request_cgroup }}
-        run: |
-          args=(summary --evidence "$RUNNER_TEMP/samples" --output "$RUNNER_TEMP/summary.json")
-          if [[ "$REQUEST_CGROUP" == true ]]; then args+=(--request-cgroup); fi
-          mise -C benchmark-summary-controller/Meta/scoped-benchmark-summary exec http:trureturing-scoped-benchmark-summary -- \
-            trureturing-scoped-benchmark-summary "${args[@]}"
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: scoped-report-summary
-          path: ${{ runner.temp }}/summary.json
-          if-no-files-found: error
-          overwrite: true
+          cat > "$RUNNER_TEMP/sdk-qualified" <<'PYTHON'
+          #!/usr/bin/env python3
+          """Invoke the published current-admission binary with the delivered round's real inputs."""
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+          
+          _, _, _, admission, _, report, _, _, changed, base, _ = sys.argv
+          area = Path(os.environ["RUNNER_TEMP"]) / "bench"
+          pair = json.loads((area / "comparison.json").read_bytes())
+          assert pair["paired_base"] == base
+          published = Path(admission).resolve().parent / "managed/Scripting"
+          source = Path.cwd()
+          digest = lambda value: hashlib.sha256(value).hexdigest()
+          def git(root, *args, data=None):
+              return subprocess.check_output(["git", "-C", root, *args], input=data)
+          def git_id(root, *args):
+              return git(root, *args).decode().strip()
+          def commit_tree(tree, parent):
+              return git_id(source, "-c", "user.name=SDK qualification", "-c", "user.email=sdk@invalid",
+                            "commit-tree", tree, "-p", parent, "-m", "Materialize the selected SDK policy")
+          def checked_tree(work, tree):
+              git(work, "read-tree", "--reset", "-u", tree)
+              assert git_id(work, "write-tree") == tree
+          def run(work, name, reports, inputs, rows, protected=False):
+              operation=["check-delta","--protected-base",base] if protected else ["check-current"]
+              p = subprocess.run([admission, *operation, "--changed-paths-from", changed,
+                                  "--scoped-reports-from", reports], cwd=work, capture_output=True,
+                                 env=os.environ | {"GITHUB_WORKSPACE":str(work)})
+              errors = p.stderr.decode(errors="replace").splitlines()
+              stages = [json.loads(line) for line in errors if line.startswith('{"event":"gate_stage_timing"')]
+              relevant = [line for line in errors if "INFRASTRUCTURE_FAILURE" in line or "ScribeSdkInfrastructure" in line]
+              try:
+                  value = json.loads(p.stdout)
+              except (ValueError,UnicodeError):
+                  value = {}
+              row = dict(name=name,code=p.returncode,verdict=sorted(value),stages=stages,errors=relevant,
+                         installed_sdk_files=inputs,report_sha256=digest(Path(report).read_bytes()))
+              print("SDK_CASE "+json.dumps(row,separators=(",",":")),flush=True)
+              print(p.stderr.decode(errors="replace")[-1750:],flush=True)
+              rows.append(row)
+              return row
+          with tempfile.TemporaryDirectory(dir=area) as temp:
+              temp=Path(temp)
+              wk=temp/"paired"
+              reports=temp/"reports"
+              reports.write_bytes(os.fsencode(report)+b"\0")
+              git(source,"worktree","add","--detach","--no-checkout",wk,pair["historical_head"])
+              try:
+                  checked_tree(wk,pair["paired_head_tree"])
+                  names_path="Meta/ReportProducers/managed-analyzer-inputs.json"
+                  declarations=json.loads(git(wk,"show",":"+names_path))
+                  assert declarations["schema"]=="managed-analyzer-inputs-v1"
+                  hashes=declarations["files"]
+                  assert len(hashes)==3
+                  inputs={logical:digest((published/Path(logical).name).read_bytes()) for logical in hashes}
+                  assert inputs==hashes
+                  pin="Meta/tools-release.json"
+                  locked=pair["candidate_lock"]=="pinned"
+                  assert bool(git(wk,"ls-files","--stage","--",pin))==locked
+                  assert all(not git(wk,"ls-files","--stage","--",path) for path in hashes)
+                  if os.environ.get("SDK_ADMISSION_RELEASED"):
+                      manifest=json.loads((wk/"lake-manifest.json").read_bytes())
+                      packages=wk/manifest["packagesDir"]
+                      donor=source/".lake"
+                      assert not (wk/".lake").exists() and donor.is_dir() and not donor.is_symlink()
+                      assert (donor/"build").is_dir() and not (donor/"packages").is_symlink()
+                      subprocess.run(["cp","-a","--reflink=auto",donor,wk/".lake"],check=True)
+                      for item in manifest["packages"]:
+                          if item["type"]=="git":
+                              assert git_id(packages/item["name"],"rev-parse","HEAD")==item["rev"],item
+                  rows=[]
+                  baseline=run(wk,"original-pair",reports,inputs,rows)
+                  if locked:
+                      expected_pin=json.loads(git(wk,"show",":"+pin))
+                      archive=wk/"build/tools-releases"/(expected_pin["sha256"]+".tar.gz")
+                      assert baseline["code"]==2 and any(archive.name in line for line in baseline["errors"])
+                      installer=["python3","-I","-B",".github/scripts/install-tools.py"]
+                      subprocess.run([*installer,"--cache-revision",base],cwd=wk,check=True)
+                      assert archive.is_file() and digest(archive.read_bytes())==expected_pin["sha256"]
+                      cached=run(wk,"authenticated-archive-without-installed-members",reports,inputs,rows)
+                      assert cached["code"]==2 and any("installed file differs from pinned tools release" in line for line in cached["errors"])
+                      subprocess.run([*installer,"--archive",archive],cwd=wk,check=True)
+                      assert all(digest((wk/path).read_bytes())==sha for path,sha in hashes.items())
+                      assert not git(wk,"ls-files","--stage","--","tools")
+                      subprocess.run(["make","-C","tools","dotnet","DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj"],cwd=wk,check=True)
+                      producer=wk/"tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll"
+                      assert producer.is_file()
+                      positive=run(wk,"original-locked-installation-with-built-producer",reports,inputs,rows)
+                  elif os.environ.get("SDK_ADMISSION_RELEASED"):
+                      assert not (wk/"tools").exists() and not (wk/"build/tools-releases").exists()
+                      positive=baseline
+                  else:
+                      assert baseline["code"]==2 and any("SDK admission configuration is missing: tools/Architecture/BannedSymbols" in line for line in baseline["errors"])
+                      def registered(tree):
+                          checked_tree(wk,tree)
+                          assert not git(wk,"ls-files","--stage","--",pin)
+                          for path in hashes:
+                              target=wk/path
+                              target.parent.mkdir(parents=True,exist_ok=True)
+                              target.write_bytes((published/target.name).read_bytes())
+                          git(wk,"add","-f","--",*hashes)
+                          return git_id(wk,"write-tree")
+                      head_tree=registered(pair["paired_head_tree"])
+                      base_tree=registered(git_id(wk,"rev-parse",base+"^{tree}"))
+                      args=("diff-tree","--no-commit-id","--no-renames","--no-abbrev","--raw","-r","-z")
+                      assert git(wk,*args,base_tree,head_tree)==git(wk,*args,base,pair["paired_head_tree"])
+                      base=commit_tree(base_tree,git_id(wk,"rev-parse",base+"^1"))
+                      checked_tree(wk,head_tree)
+                      positive=run(wk,"retired-registered-published-files-on-both-sides",reports,inputs,rows)
+                  delta=run(wk,"protected-delta-matching-current",reports,inputs,rows,protected=True)
+                  scribe=next((s for s in positive["stages"] if s.get("stage")=="scribe-verify"),{})
+                  receipt=dict(comparison=pair,release=Path(admission).resolve().as_posix(),rows=rows,
+                               sdk_passed=scribe.get("status")=="passed",code=positive["code"],delta=delta["code"])
+                  (area/"sdk-qualified.json").write_text(json.dumps(receipt))
+              finally:
+                  git(source,"worktree","remove","--force",wk)
+          print("SDK_QUALIFIED "+json.dumps(receipt,separators=(",",":")),flush=True)
+          sys.exit(76)
+          PYTHON
+          chmod +x "$RUNNER_TEMP/sdk-qualified"
+          export SDK_ADMISSION_RELEASED=1
+          export BENCH_ROUND_CONSUMERS="$RUNNER_TEMP/sdk-qualified"
+          if "$BENCH_ROUND" "${args[@]}"; then exit 1; fi
+          test -s "$area/sdk-qualified.json"
+          jq -e '.sdk_passed and (.code == 0 or .code == 1) and (.delta == 0 or .delta == 1)' "$area/sdk-qualified.json"
