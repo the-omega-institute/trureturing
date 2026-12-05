@@ -1,6 +1,6 @@
-/- GID: D5/S3/Arith/Congruence/RationalTangentFourMoments
+/- GID: D5/S3/Arith/Congruence/RationalTangentFourMoments/Attainment
    generality: G
-   mirror-B: D5/B/S3/Arith/Congruence/RationalTangentFourMoments
+   mirror-B: D5/B/S3/Arith/Congruence/RationalTangentFourMoments/Attainment
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -18,7 +18,7 @@ Integer coordinates on the radius-five circle represent rational unit phases. Th
 power coordinates below are their harmonic numerators before division by a power of five.
 -/
 
-namespace D5.S3.Arith.Congruence.RationalTangentFourMoments
+namespace D5.S3.Arith.Congruence.RationalTangentFourMoments.Attainment
 
 open scoped BigOperators
 
@@ -61,4 +61,4 @@ theorem four_harmonics_attained (m : ℕ) (hm : 0 < m) :
     simp only [Nat.cast_mul, mul_assoc, ← Finset.mul_sum, (moments k).1,
       (moments k).2, mul_zero, and_self]
 
-end D5.S3.Arith.Congruence.RationalTangentFourMoments
+end D5.S3.Arith.Congruence.RationalTangentFourMoments.Attainment

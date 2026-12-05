@@ -7,7 +7,7 @@ doi: null
 url: https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7435175145
 claim: An explicit conjugation-symmetric table on ten rational phases cancels the first four complex moments at every positive multiple of 2304 entries.
 strata_touched:
-  - D5/S3/Arith/Congruence/RationalTangentFourMoments
+  - D5/S3/Arith/Congruence/RationalTangentFourMoments/Attainment
 license: citation-only
 triage: anchor
 ---

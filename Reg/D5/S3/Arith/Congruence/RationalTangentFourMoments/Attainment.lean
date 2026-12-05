@@ -1,5 +1,5 @@
 import LeanInformationAuditInterface.Contract.Registration
-import D5.S3.Arith.Congruence.RationalTangentFourMoments
+import D5.S3.Arith.Congruence.RationalTangentFourMoments.Attainment
 import Reg.Support.SingleDependentReadout
 import Mathlib.Tactic.NormNum
 
@@ -7,9 +7,9 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace Reg.D5.S3.Arith.Congruence.RationalTangentFourMoments
+namespace Reg.D5.S3.Arith.Congruence.RationalTangentFourMoments.Attainment
 
-open _root_.D5.S3.Arith.Congruence.RationalTangentFourMoments
+open _root_.D5.S3.Arith.Congruence.RationalTangentFourMoments.Attainment
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 open _root_.Reg.Support
@@ -56,8 +56,8 @@ def evidence : Registration arena (type_of% @four_harmonics_attained) where
 
 def panelRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@four_harmonics_attained) (Realization sig) Unit Unit where
-  unitName := `D5.S3.Arith.Congruence.RationalTangentFourMoments.four_harmonics_attained.audit
-  realizationName := `Reg.D5.S3.Arith.Congruence.RationalTangentFourMoments.evidence
+  unitName := `D5.S3.Arith.Congruence.RationalTangentFourMoments.Attainment.four_harmonics_attained.audit
+  realizationName := `Reg.D5.S3.Arith.Congruence.RationalTangentFourMoments.Attainment.evidence
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -74,7 +74,7 @@ def panelRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Arith.Congruence.RationalTangentFourMoments
+    owner := `D5.S3.Arith.Congruence.RationalTangentFourMoments.Attainment
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -89,4 +89,4 @@ def panelRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 
 
 #print axioms panelRegistration
 
-end Reg.D5.S3.Arith.Congruence.RationalTangentFourMoments
+end Reg.D5.S3.Arith.Congruence.RationalTangentFourMoments.Attainment

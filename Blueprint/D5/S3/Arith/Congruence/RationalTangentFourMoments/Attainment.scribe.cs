@@ -11,14 +11,14 @@ internal sealed class RationalTangentFourMomentsDocument : IScribeDocumentDefini
         H("Four harmonics on a radius-five circle"),
         Blocks(Describe.Lean(
             DescribeId.Create("four-harmonics-attained"),
-            DeclarationHandle.Create("D5/S3/Arith/Congruence/RationalTangentFourMoments.four_harmonics_attained"),
+            DeclarationHandle.Create("D5/S3/Arith/Congruence/RationalTangentFourMoments/Attainment.four_harmonics_attained"),
             H("Simultaneous attainment by a conjugation-symmetric table"),
             StatementSource.FromAuthor(Disp(Seq(F.Id("N"), Eq, D(2, 3, 0, 4), F.Id("m"), Comma, Quad, Sp,
                 Sum, Underscore, Grp(F.Id("j")), F.Id("w"), Underscore, Grp(F.Id("j")),
                 F.Id("z"), Underscore, Grp(F.Id("j")), Caret, Grp(F.Id("k")), Eq, D(0),
                 Quad, Sp, D(1), Leq, Sp, F.Id("k"), Leq, D(4)))),
             AssessedProvenance.FromLiterature(
-                LibraryNoteRef.Create("D5/L/Arith/omegaunification2026uniformfourth")),
+                LibraryNoteRef.Create("D5/L/Fourier/omegaunification2026uniformfourth")),
             Blocks(
                 Paragraph(Text("For each positive integer m, take ten integer pairs on the positive radius-five circle. "
                     + "Dividing both coordinates by five gives rational unit phases. The multiplicities are all positive and sum to 2304m. "
