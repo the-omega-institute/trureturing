@@ -26,13 +26,13 @@ raw_old=git(historical,'show',past+':Meta/FILEMAP.toml')
 (historical/'Meta/FILEMAP.toml').write_bytes(raw)
 clean();call_native();result=frozen();assert result
 actual=(historical/'Meta/FILEMAP.toml').read_bytes()
-names={'.github/scripts/omega-current-products.py','.github/scripts/test-verify-omegamath-release.py'}
+retired_paths={'.github/scripts/omega-current-products.py','.github/scripts/test-verify-omegamath-release.py'}
 def rows(data):return {row['pattern']:row for row in tomllib.loads(data.decode())['files']}
 before,after,original=map(rows,[raw,actual,raw_old])
-assert set(after)==set(before)|names and names.isdisjoint(before)
-assert {p:after[p] for p in names}=={p:original[p] for p in names}
+assert set(after)==set(before)|retired_paths and retired_paths.isdisjoint(before)
+assert {p:after[p] for p in retired_paths}=={p:original[p] for p in retired_paths}
 assert {p:after[p] for p in before}==before
-assert b''.join(row for row in actual.splitlines(keepends=True) if not any(('"'+p+'"').encode() in row for p in names))==raw
+assert b''.join(row for row in actual.splitlines(keepends=True) if not any(('"'+p+'"').encode() in row for p in retired_paths))==raw
 pin_path=candidate/'Meta/benchmark-producer-inputs/mise.toml'
 release=pin_path.read_bytes()
 pin_path.write_bytes((controller/'.github/fixtures/benchmark-producer-inputs/previous.toml').read_bytes())
@@ -67,4 +67,4 @@ call_native();assert frozen()==result and git(historical,'write-tree').strip()==
 pin=git(candidate,'show',ref+':Meta/benchmark-producer-inputs/mise.toml')
 print(json.dumps(dict(platform=platform.system(),machine=platform.machine(),head=ref,historical=past,scope=len(expected))))
 (work/'receipt.json').write_text(json.dumps(dict(head=ref,historical=past,machine=platform.machine(),system=platform.system(),
- paths=result,original_scope=len(full),candidate_filemap_sha256=hashlib.sha256(raw).hexdigest(),effective_filemap_sha256=hashlib.sha256(actual).hexdigest(),retired=sorted(names),old_component_exit=old_run.returncode,release_pin_sha256=hashlib.sha256(pin).hexdigest(),rollback=True,restoration=True),indent=2)+'\n')
+ paths=result,original_scope=len(full),candidate_filemap_sha256=hashlib.sha256(raw).hexdigest(),effective_filemap_sha256=hashlib.sha256(actual).hexdigest(),retired=sorted(retired_paths),old_component_exit=old_run.returncode,release_pin_sha256=hashlib.sha256(pin).hexdigest(),rollback=True,restoration=True),indent=2)+'\n')
