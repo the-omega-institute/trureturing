@@ -164,7 +164,8 @@ abbrev infiniteArena : Arena where
       R.readout () X involution =
         if ∃ x, involution x = x then 0 else 2 ^ Cardinal.mk X
 
-/-- The Boolean swap on the first coordinate of `ℕ × Bool`, lifted to an arbitrary universe. -/
+/-- Flipping the Boolean (second) coordinate of `ℕ × Bool`, `(n, b) ↦ (n, !b)`, lifted to an
+arbitrary universe. -/
 private def liftedPairSwap : ULift.{u} (ℕ × Bool) → ULift.{u} (ℕ × Bool) :=
   fun p => ⟨(p.down.1, !p.down.2)⟩
 
