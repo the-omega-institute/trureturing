@@ -41,7 +41,9 @@ internal sealed class NymanFiniteScaleTailDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "For every nonnegative spectral argument s and each fixed order shift, "
                         + "the cubic-normalized remainder for the four normalized rates has the simplex integral divided by 1+s "
-                        + "as its limit. Restoring the original rates changes that factor to 1/(1+v*s). "
+                        + "as its limit. At order k, restoring the scale v of the squared rates "
+                        + "introduces a factor v^k in the remainder. After dividing out v^k as well as "
+                        + "the cubic factor, the spectral factor for the original rates is 1/(1+v*s). "
                         + "The three-rate remainder is bounded by a constant times (k+1)^2 "
                         + "on orders at most k, so its spectral and shift corrections vanish on the cubic scale. "
                         + "Each strictly subcritical fixed rate adds its summable geometric factor. "
