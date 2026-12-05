@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/MatchedInvolution/CensusCertificates
    mirror-E: none(waiver:deficit-six-mathematical-proof)
    anchors: [mathlib/module/Mathlib.Data.List.Enum]
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/CensusOrder04.order04; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/CensusCertificates.assemble
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/CensusOrder04.order04; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/CensusOrder04.k1Certified
    digest: Verified relabeling and terminal checks certify coverage of stable six-edge sets. -/
 
 import D5.S3.Combinatorics.Graph.MatchedInvolution.CensusOrbits

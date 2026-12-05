@@ -44,21 +44,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 At the same finite vertex order, two graphs are isomorphic exactly when their induced nonisolated supports are isomorphic.
 
-**Theorem 1.4 (Parity of component multiplicities).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.hasEdgeFree_iff_odd_component_types`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.hasEdgeFree_iff_odd_component_types` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Stephan Dominique Andres; Igor Režan (2026). *Counting graphs admitting a strictly matched involution*. DOI: [10.48550/arXiv.2611.06703](https://doi.org/10.48550/arXiv.2611.06703). URL: <https://arxiv.org/abs/2611.06703v1>.
-
-*Commentary.*
-
-Every component isomorphism type of odd multiplicity must admit an internal involution with two-element edge orbits. For the converse, use this involution on one copy and exchange pairs of all remaining isomorphic copies.
-
-**Definition 1.5 (The quotient equivalence at fixed deficit).**
+**Definition 1.4 (The quotient equivalence at fixed deficit).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.deficitClassEquiv`
 
@@ -70,9 +56,9 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 *Commentary.*
 
-Complementation and removal of isolates give an equivalence with supports having d edges and at most min(n, 2d) vertices. The degree sum bounds the support, and the involution extends by fixing the restored isolates.
+Assume d is at most choose(n, 2). The original carrier has n vertices, exactly choose(n, 2) minus d edges and a strictly matched involution. The support carrier has no isolated vertices, at most min(n, 2d) vertices, exactly d edges and an involution moving every unordered edge. Both carriers are quotiented by ordinary graph isomorphism. Complementation and removal of isolates give the forward map. Padding by isolates fixed by the involution and taking the complement gives the inverse.
 
-**Definition 1.6 (Edge free).**
+**Definition 1.5 (Edge free).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.EdgeFree`
 
@@ -86,7 +72,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 An involutive automorphism moves each unordered edge.
 
-**Definition 1.7 (Has edge free).**
+**Definition 1.6 (Has edge free).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.HasEdgeFree`
 
@@ -100,7 +86,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 The graph admits an involutive automorphism moving each unordered edge.
 
-**Theorem 1.8 (Edge free iff endpoints).**
+**Theorem 1.7 (Edge free iff endpoints).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.edgeFree_iff_endpoints`
 
@@ -114,7 +100,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 Given involutivity, an edge is fixed setwise precisely when its endpoints are both fixed or exchanged.
 
-**Definition 1.9 (Compl iso).**
+**Definition 1.8 (Compl iso).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.complIso`
 
@@ -128,7 +114,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 The same vertex bijection gives an isomorphism of complements.
 
-**Theorem 1.10 (Strictly matched iff edge free compl).**
+**Theorem 1.9 (Strictly matched iff edge free compl).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.strictlyMatched_iff_edgeFree_compl`
 
@@ -142,7 +128,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 An automorphism is strictly matched exactly when its complement automorphism is involutive and moves every edge.
 
-**Theorem 1.11 (Has edge free of iso).**
+**Theorem 1.10 (Has edge free of iso).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.hasEdgeFree_of_iso`
 
@@ -156,7 +142,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 Existence of the involution is invariant under graph isomorphism by conjugation.
 
-**Definition 1.12 (Support iso).**
+**Definition 1.11 (Support iso).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.supportIso`
 
@@ -170,7 +156,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 A graph isomorphism induces an isomorphism of nonisolated supports.
 
-**Definition 1.13 (Support sum iso).**
+**Definition 1.12 (Support sum iso).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.supportSumIso`
 
@@ -184,7 +170,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 A graph is isomorphic to the disjoint sum of its support and an edgeless graph on its isolated vertices.
 
-**Theorem 1.14 (Has edge free pad).**
+**Theorem 1.13 (Has edge free pad).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.hasEdgeFree_pad`
 
@@ -198,7 +184,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 The involution on an original support extends over any edgeless summand by fixing the added vertices.
 
-**Theorem 1.15 (Has edge free support iff).**
+**Theorem 1.14 (Has edge free support iff).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.hasEdgeFree_support_iff`
 
@@ -212,49 +198,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 Existence of an edge-moving involution is equivalent on the graph and its induced support.
 
-**Theorem 1.16 (Even card edge set of has edge free).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.even_card_edgeSet_of_hasEdgeFree`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.even_card_edgeSet_of_hasEdgeFree` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Stephan Dominique Andres; Igor Režan (2026). *Counting graphs admitting a strictly matched involution*. DOI: [10.48550/arXiv.2611.06703](https://doi.org/10.48550/arXiv.2611.06703). URL: <https://arxiv.org/abs/2611.06703v1>.
-
-*Commentary.*
-
-The edge cardinality of a finite graph admitting an edge-moving involution is even.
-
-**Definition 1.17 (Component multiplicity).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.componentMultiplicity`
-
-*Formalization.* `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.componentMultiplicity` (`✓ std3`).
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Stephan Dominique Andres; Igor Režan (2026). *Counting graphs admitting a strictly matched involution*. DOI: [10.48550/arXiv.2611.06703](https://doi.org/10.48550/arXiv.2611.06703). URL: <https://arxiv.org/abs/2611.06703v1>.
-
-*Commentary.*
-
-Count the components isomorphic to the component supplied as input.
-
-**Theorem 1.18 (Exists fixed component of odd).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.exists_fixed_component_of_odd`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.exists_fixed_component_of_odd` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Stephan Dominique Andres; Igor Režan (2026). *Counting graphs admitting a strictly matched involution*. DOI: [10.48550/arXiv.2611.06703](https://doi.org/10.48550/arXiv.2611.06703). URL: <https://arxiv.org/abs/2611.06703v1>.
-
-*Commentary.*
-
-An edge-moving involution fixes at least one copy within an isomorphism type of odd multiplicity.
-
-**Theorem 1.19 (Support induce support eq univ).**
+**Theorem 1.15 (Support induce support eq univ).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.support_induce_support_eq_univ`
 
@@ -268,7 +212,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 Every vertex of the induced support belongs to its support.
 
-**Theorem 1.20 (Card le twice edges of support eq univ).**
+**Theorem 1.16 (Card le twice edges of support eq univ).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.card_le_twice_edges_of_support_eq_univ`
 
@@ -282,7 +226,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 The degree sum bounds the order of a finite graph with full support by twice its edge cardinality.
 
-**Theorem 1.21 (Card edge set induce support).**
+**Theorem 1.17 (Card edge set induce support).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.card_edgeSet_induce_support`
 
@@ -296,7 +240,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 The induced support has the same edge cardinality as the original graph.
 
-**Theorem 1.22 (Card edge set add compl).**
+**Theorem 1.18 (Card edge set add compl).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.card_edgeSet_add_compl`
 
@@ -310,7 +254,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 The edge cardinalities of a graph and its complement sum to the number of unordered distinct vertex pairs.
 
-**Definition 1.23 (Original graphs).**
+**Definition 1.19 (Original graphs).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.OriginalGraphs`
 
@@ -324,7 +268,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 Labeled graphs on Fin n with exactly m edges admitting a strictly matched involution.
 
-**Definition 1.24 (Support graphs).**
+**Definition 1.20 (Support graphs).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.SupportGraphs`
 
@@ -338,7 +282,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 Labeled full-support graphs of order at most b with d edges admitting an edge-moving involution.
 
-**Definition 1.25 (Original iso setoid).**
+**Definition 1.21 (Original iso setoid).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.originalIsoSetoid`
 
@@ -352,7 +296,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 The relation compares the original graph via ordinary graph isomorphism.
 
-**Definition 1.26 (Support iso setoid).**
+**Definition 1.22 (Support iso setoid).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.supportIsoSetoid`
 
@@ -366,7 +310,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 The relation compares the support graph via ordinary graph isomorphism.
 
-**Definition 1.27 (Original classes).**
+**Definition 1.23 (Original classes).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.OriginalClasses`
 
@@ -380,7 +324,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 The quotient of the labeled original graphs by graph isomorphism.
 
-**Definition 1.28 (Support classes).**
+**Definition 1.24 (Support classes).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.SupportClasses`
 
@@ -394,7 +338,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 The quotient of the labeled supports by graph isomorphism.
 
-**Definition 1.29 (Original count).**
+**Definition 1.25 (Original count).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.originalCount`
 
@@ -421,12 +365,8 @@ The cardinality of the quotient of eligible original graphs.
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.card_edgeSet_induce_support`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.card_le_twice_edges_of_support_eq_univ`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.complIso`
-- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.componentMultiplicity`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.deficitClassEquiv`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.edgeFree_iff_endpoints`
-- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.even_card_edgeSet_of_hasEdgeFree`
-- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.exists_fixed_component_of_odd`
-- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.hasEdgeFree_iff_odd_component_types`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.hasEdgeFree_of_iso`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.hasEdgeFree_pad`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.hasEdgeFree_support_iff`

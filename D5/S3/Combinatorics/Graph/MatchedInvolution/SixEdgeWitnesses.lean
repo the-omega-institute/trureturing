@@ -99,20 +99,6 @@ def sixEdgeWitness (i : Fin 22) : SupportGraphs 12 6 := by
   · exact Nat.card_eq_fintype_card.trans h.2.1
   · exact Witness.hasEdgeFree h
 
-/-- The support consisting of six independent edges has order twelve. -/
-theorem sixEdgeWitness_top_order : (sixEdgeWitness (21 : Fin 22)).val.1.val = 12 :=
-  rfl
-
-/-- The plateau at order twelve is sharp throughout the admissible smaller orders. -/
-theorem originalCount_deficitSix_lt_plateau (n : ℕ) (hn : 4 ≤ n) (hn' : n < 12) :
-    originalCount n (n.choose 2 - 6) < originalCount 12 60 := by
-  rw [originalCount_deficitSix_eq_supportCount n hn, min_eq_left hn'.le]
-  change Nat.card (SupportClasses n 6) < originalCount 12 ((12 : ℕ).choose 2 - 6)
-  rw [originalCount_deficitSix_eq_supportCount 12 (by decide)]
-  exact card_supportClasses_lt_of_witness hn'.le (sixEdgeWitness 21)
-    (by simpa only [sixEdgeWitness_top_order] using hn')
-
-
 private theorem sum_iso {A B : Type*} [Fintype A] [Fintype B]
     (e : A ≃ B) {f : A → ℕ} {g : B → ℕ} (h : ∀ v, f v = g (e v)) :
     ∑ v, f v = ∑ u, g u := by
@@ -192,16 +178,6 @@ theorem sixEdgeWitness_nonisomorphic {i j : Fin 22}
   have he : candidateSignature i = candidateSignature j := graphSignature_iso e
   exact (List.nodup_ofFn.mp candidate_signatures_nodup) he
 
-/-- Each of the twenty-two witnesses contributes one class to the plateau. -/
-theorem originalCount_twelve_sixty_ge_22 : 22 ≤ originalCount 12 60 := by
-  rw [show originalCount 12 60 = Nat.card (SupportClasses 12 6) from
-    originalCount_deficitSix_eq_supportCount 12 (by decide)]
-  have h := Nat.card_le_card_of_injective
-    (fun i : Fin 22 ↦ (Quotient.mk _ (sixEdgeWitness i) : SupportClasses 12 6))
-    (fun _ _ he ↦ sixEdgeWitness_nonisomorphic (Quotient.exact he))
-  simpa using h
-
-
 /-- Exhaustiveness of the finite census, expressed on arbitrary labeled supports. -/
 def SixEdgeCensusComplete : Prop :=
   ∀ a : SupportGraphs 12 6, ∃ i : Fin 22,
@@ -242,19 +218,6 @@ private theorem boundedWitnessClass_surjective {b : ℕ} (hb : b ≤ 12)
 private theorem boundedWitness_card_compute :
     ∀ b : Fin 13, Fintype.card (BoundedWitnessIndex b.val) = sixCumulative b.val := by
   decide +kernel
-
-/-- The witnesses alone give the pointwise lower bound on the entire admissible domain. -/
-theorem sixCumulative_le_originalCount_deficitSix (n : ℕ) (hn : 4 ≤ n) :
-    sixCumulative n ≤ originalCount n (n.choose 2 - 6) := by
-  let b := min n 12
-  have hb : b ≤ 12 := min_le_right ..
-  have hncount := originalCount_deficitSix_eq_supportCount n hn
-  rw [hncount]
-  have hl := Nat.card_le_card_of_injective (boundedWitnessClass b)
-    (boundedWitnessClass_injective b)
-  rw [Nat.card_eq_fintype_card (α := BoundedWitnessIndex b),
-    boundedWitness_card_compute ⟨b, Nat.lt_succ_of_le hb⟩] at hl
-  simpa only [sixCumulative, min_eq_left hb, b] using hl
 
 /-- Exhaustiveness is the remaining finite premise for the entire deficit-six formula. -/
 theorem originalCount_deficitSix_of_complete_witnesses (hc : SixEdgeCensusComplete) :

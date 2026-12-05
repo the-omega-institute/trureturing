@@ -54,26 +54,6 @@ theorem originalCount_deficitSix_plateau {n : ℕ} (hn : 12 ≤ n) :
     originalCount n (n.choose 2 - 6) = 22 :=
   (originalCount_deficitSix_stabilizes n hn).trans originalCount_deficitSix.1
 
-theorem originalCount_deficitSix_lt_22 {n : ℕ} (hn : 4 ≤ n) (h12 : n < 12) :
-    originalCount n (n.choose 2 - 6) < 22 := by
-  rw [← originalCount_deficitSix.1]
-  exact originalCount_deficitSix_lt_plateau n hn h12
-
-theorem originalCount_deficitSix_small :
-    (List.range 8).map (fun i ↦ originalCount (i + 4) ((i + 4).choose 2 - 6)) =
-      [0, 2, 6, 11, 16, 19, 20, 21] := by
-  calc
-    _ = (List.range 8).map (fun i ↦ sixCumulative (i + 4)) :=
-      List.map_congr_left (fun i _ ↦ originalCount_deficitSix.2 (i + 4) (by omega))
-    _ = _ := by decide +kernel
-
-/-- The distribution by exact order of the exhaustive and pairwise distinct witnesses. -/
-theorem sixEdgeWitness_order_counts :
-    (List.range 9).map (fun j ↦
-      (List.ofFn fun i : Fin 22 ↦ (sixEdgeWitness i).val.1.val).count (j + 4)) =
-        [0, 2, 4, 5, 5, 3, 1, 1, 1] := by
-  decide +kernel
-
 /-- Problem 8.1 for every admissible pair at edge deficit six. -/
 theorem result (n m : ℕ) (h : m + 6 = n.choose 2) :
     4 ≤ n ∧ originalCount n m =

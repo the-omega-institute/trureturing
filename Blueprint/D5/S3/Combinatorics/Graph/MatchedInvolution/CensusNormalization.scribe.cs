@@ -18,7 +18,7 @@ internal sealed class CensusNormalizationDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("matched-involution-censusnormalization-act"),
                 DeclarationHandle.Create(Prefix + "act"),
                 H("Act"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Exchange adjacent pairs among the first twice k vertices and fix the rest."))), DescribeRole.Definition),
+                Blocks(Paragraph(Text("When twice k is at most n, the action exchanges adjacent pairs among the first twice k vertices and fixes the rest. The raw action returns the original vertex if its computed image is out of range."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("matched-involution-censusnormalization-act-involutive"),
                 DeclarationHandle.Create(Prefix + "act_involutive"),
                 H("Act involutive"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
@@ -26,10 +26,10 @@ internal sealed class CensusNormalizationDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("matched-involution-censusnormalization-normalperm"),
                 DeclarationHandle.Create(Prefix + "normalPerm"),
                 H("Normal perm"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The normal action defines a permutation because it is its own inverse."))), DescribeRole.Definition),
+                Blocks(Paragraph(Text("When twice k is at most n, exchanging adjacent pairs among the first twice k vertices and fixing the rest gives a permutation that is its own inverse."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("matched-involution-censusnormalization-act-ne-iff"),
                 DeclarationHandle.Create(Prefix + "act_ne_iff"),
                 H("Act ne iff"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The vertices moved by the normal action are precisely those below twice k."))), DescribeRole.Theorem)),
+                Blocks(Paragraph(Text("When twice k is at most n, the normal action moves precisely the vertices below twice k."))), DescribeRole.Theorem)),
         []));
 }

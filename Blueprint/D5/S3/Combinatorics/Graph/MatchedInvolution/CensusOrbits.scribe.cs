@@ -8,13 +8,13 @@ internal sealed class CensusOrbitsDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/andresrezan2026strictlymatched");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "An edge set of size twice m, stable under the normal involution with no fixed edge, is reached from the empty set in m extensions up to commuting relabeling.",
+        "Assume twice k is at most n, the empty list belongs to states 0, and StepCovers n k (states j) (states (j+1)) holds for every j below three. For m at most three, let s consist of exactly twice m unordered pairs of distinct vertices. If the action preserves s and moves every pair in it, Reaches (act n k) s (states m) gives a commuting relabeling to a representative at level m.",
         H("Exhaustive extension by edge orbits"),
         Blocks(
             Describe.Lean(DescribeId.Create("matched-involution-censusorbits-reaches-of-steps"),
                 DeclarationHandle.Create(Prefix + "reaches_of_steps"),
                 H("Exhaustive extension by edge orbits"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("An edge set of size twice m, stable under the normal involution with no fixed edge, is reached from the empty set in m extensions up to commuting relabeling."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Assume twice k is at most n, the empty list belongs to states 0, and StepCovers n k (states j) (states (j+1)) holds for every j below three. For m at most three, let s consist of exactly twice m unordered pairs of distinct vertices. If the action preserves s and moves every pair in it, Reaches (act n k) s (states m) gives a commuting relabeling to a representative at level m."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("matched-involution-censusorbits-labels"),
                 DeclarationHandle.Create(Prefix + "Labels"),
                 H("Labels"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
@@ -54,7 +54,7 @@ internal sealed class CensusOrbitsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("matched-involution-censusorbits-bank-covers"),
                 DeclarationHandle.Create(Prefix + "bank_covers"),
                 H("Bank covers"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Each moved nondiagonal unordered pair occurs in the orbit of an entry in the bank."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("When twice k is at most n, each moved unordered pair of distinct vertices has the same two-edge orbit as an entry in the bank."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("matched-involution-censusorbits-commutes"),
                 DeclarationHandle.Create(Prefix + "Commutes"),
                 H("Commutes"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
@@ -70,6 +70,6 @@ internal sealed class CensusOrbitsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("matched-involution-censusorbits-stepcovers"),
                 DeclarationHandle.Create(Prefix + "StepCovers"),
                 H("Step covers"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The next list covers every legal orbit extension of every representative in the previous list."))), DescribeRole.Definition)),
+                Blocks(Paragraph(Text("For each label list l in the previous level and each bank entry q whose unordered pair is absent from edgesOf l, the edge set of extend (act n k) l q reaches the next level. The induction uses this when the entire orbit is disjoint from the current action-closed edge set."))), DescribeRole.Definition)),
         []));
 }

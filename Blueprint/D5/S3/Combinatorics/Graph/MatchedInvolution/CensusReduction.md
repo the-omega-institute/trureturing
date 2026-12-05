@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Conjugacy carries the edges to the normal action. Full support excludes the isolated-vertex alternatives, leaving a graph isomorphism to a listed witness.
+For a support a of type SupportGraphs b 6 and vertex order n, assume Certified targets n k for each k with twice k at most n. Conjugacy carries the edge set to the normal action, and three orbit extensions give a terminal representative. Full support transfers to the representative, so TerminalCovers gives a target isomorphism. The Boolean terminal rows establish coverage by verifying a specified isolated vertex or a specified isomorphism.
 
 **Theorem 1.1 (Transport back to the support).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusReduction.sup
 
 *Commentary.*
 
-Conjugacy carries the edges to the normal action. Full support excludes the isolated-vertex alternatives, leaving a graph isomorphism to a listed witness.
+For a support a of type SupportGraphs b 6 and vertex order n, assume Certified targets n k for each k with twice k at most n. Conjugacy carries the edge set to the normal action, and three orbit extensions give a terminal representative. Full support transfers to the representative, so TerminalCovers gives a target isomorphism. The Boolean terminal rows establish coverage by verifying a specified isolated vertex or a specified isomorphism.
 
 ## References
 

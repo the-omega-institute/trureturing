@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusNormalization
 
 *Commentary.*
 
-Exchange adjacent pairs among the first twice k vertices and fix the rest.
+When twice k is at most n, the action exchanges adjacent pairs among the first twice k vertices and fixes the rest. The raw action returns the original vertex if its computed image is out of range.
 
 **Theorem 1.3 (Act involutive).**
 
@@ -58,7 +58,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusNormalization
 
 *Commentary.*
 
-The normal action defines a permutation because it is its own inverse.
+When twice k is at most n, exchanging adjacent pairs among the first twice k vertices and fixing the rest gives a permutation that is its own inverse.
 
 **Theorem 1.5 (Act ne iff).**
 
@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusNormalization
 
 *Commentary.*
 
-The vertices moved by the normal action are precisely those below twice k.
+When twice k is at most n, the normal action moves precisely the vertices below twice k.
 
 ## References
 
