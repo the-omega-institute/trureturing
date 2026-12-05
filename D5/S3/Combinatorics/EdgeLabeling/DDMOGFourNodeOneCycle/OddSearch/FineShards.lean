@@ -577,14 +577,19 @@ theorem hasWitness15InFirstGroup_eq_false_of_pairResidues {n size b modulus : �
     rw [h r (Nat.mod_lt _ positive)] at yes
     exact Bool.noConfusion yes
 
-/-- Check a first-group shard using the unit-imbalance budget in each remaining prefix. -/
-def hasWitness15InUnitGroup (n size b : ℕ) : Bool :=
-  ((List.range' (b + 1) (15 - b)).sublistsLen (size - 2)).any fun tail =>
+private def checkUnitTails (n b : ℕ) (tails : List (List ℕ))
+    (test : List Split → Bool) : Bool :=
+  tails.any fun tail =>
     (splitsOfRest n 1 (b :: tail)).any fun s =>
       let cost := s.imbalance.natAbs
       let unused := (List.range' 2 14).filter (fun x => !s.points.contains x)
       decide (cost ≤ 1) && possible 3 unused.length (3 - cost) &&
-        coverUnits n 3 unused (3 - cost) (fun ss => assign15 (s :: ss) (offsets n) [] 0)
+        coverUnits n 3 unused (3 - cost) (fun ss => test (s :: ss))
+
+/-- Check a first-group shard using the unit-imbalance budget in each remaining prefix. -/
+def hasWitness15InUnitGroup (n size b : ℕ) : Bool :=
+  checkUnitTails n b ((List.range' (b + 1) (15 - b)).sublistsLen (size - 2))
+    (fun ss => assign15 ss (offsets n) [] 0)
 
 /-- The unit-imbalance checker retains every witness in the original coarse shard. -/
 theorem reject15_of_unitGroup {n size b : ℕ} (hn : 6 ≤ n) (hb : b ∈ List.range' 2 14)
@@ -668,5 +673,115 @@ theorem reject15_of_unitGroup {n size b : ℕ} (hn : 6 ≤ n) (hb : b ∈ List.r
       simp [unit s (List.mem_cons_self ..)]⟩⟩
   rw [reject] at yes
   contradiction
+
+private theorem coverUnits_mono {n fuel budget : ℕ} {unused : List ℕ}
+    {p q : List Split → Bool} (h : ∀ ss, p ss = true → q ss = true) :
+    coverUnits n fuel unused budget p = true → coverUnits n fuel unused budget q = true := by
+  induction fuel generalizing unused budget p q with
+  | zero =>
+    simp only [coverUnits, Bool.and_eq_true]
+    exact fun ⟨base, hp⟩ => ⟨base, h [] hp⟩
+  | succ fuel ih =>
+    cases unused with
+    | nil => simp [coverUnits]
+    | cons a later =>
+      cases fuel with
+      | zero =>
+        simp only [coverUnits, List.any_eq_true, Bool.and_eq_true]
+        exact fun ⟨s, hs, cost, hp⟩ => ⟨s, hs, cost, h [s] hp⟩
+      | succ fuel =>
+        simp only [coverUnits, List.any_eq_true, Bool.and_eq_true]
+        rintro ⟨k, hk, ok, rest, hr, s, hs, cost, hit⟩
+        exact ⟨k, hk, ok, rest, hr, s, hs, cost, ih (fun ts => h (s :: ts)) hit⟩
+
+/-- Check a listed batch of first-group tails independently. -/
+def hasWitness15InUnitTails (n b : ℕ) (tails : List (List ℕ)) : Bool :=
+  checkUnitTails n b tails (fun ss => assign15 ss (offsets n) [] 0)
+
+/-- Negative checks on batches covering all first-group tails reject the coarse shard. -/
+theorem reject15_of_unitTailBatches {n size b : ℕ} (hn : 6 ≤ n)
+    (hb : b ∈ List.range' 2 14) (batches : List (List (List ℕ)))
+    (covers : batches.flatten = (List.range' (b + 1) (15 - b)).sublistsLen (size - 2))
+    (checks : ∀ tails ∈ batches, hasWitness15InUnitTails n b tails = false) :
+    hasWitness15InFirstGroup n size b = false := by
+  apply reject15_of_unitGroup hn hb
+  unfold hasWitness15InUnitGroup checkUnitTails
+  rw [← covers]
+  apply List.any_eq_false.mpr
+  intro tail ht
+  obtain ⟨tails, hbatch, ht⟩ := List.mem_flatten.mp ht
+  exact List.any_eq_false.mp (checks tails hbatch) tail ht
+
+private def listedCover (known : List (List (List ℕ × List ℕ))) (ss : List Split) : Bool :=
+  (known.contains (ss.map fun s => (s.plus, s.minus)))
+
+/-- Search for a unit cover outside the supplied list of signed groups. -/
+def hasUnlisted15UnitCover (n size b : ℕ) (known : List (List (List ℕ × List ℕ))) : Bool :=
+  checkUnitTails n b ((List.range' (b + 1) (15 - b)).sublistsLen (size - 2))
+    (fun ss => !listedCover known ss)
+
+/-- Try a selected list of first signed weights for one cover. -/
+def hasWitness15WithFirstWeights (n : ℕ) (gs : List (List ℕ × List ℕ))
+    (weights : List ℤ) : Bool :=
+  match gs.map (fun (p, q) => Split.mk p q) with
+  | [] => false
+  | s :: rest =>
+    weights.any fun w =>
+      assign15 rest ((offsets n).erase w.natAbs) [(s, w)] (s.imbalance * w)
+
+/-- Every checked cover fails when its possible first weights all fail. -/
+theorem reject15_of_unitCovers {n size b : ℕ} (hn : 6 ≤ n) (hb : b ∈ List.range' 2 14)
+    (known : List (List (List ℕ × List ℕ)))
+    (complete : hasUnlisted15UnitCover n size b known = false)
+    (reject : ∀ gs ∈ known, ∀ k ∈ offsets n,
+      hasWitness15WithFirstWeights n gs [(k : ℤ), -(k : ℤ)] = false) :
+    hasWitness15InFirstGroup n size b = false := by
+  apply reject15_of_unitGroup hn hb
+  apply Bool.eq_false_iff.mpr
+  intro hit
+  obtain ⟨tail, ht, yes⟩ := List.any_eq_true.mp hit
+  obtain ⟨s, hs, yes⟩ := List.any_eq_true.mp yes
+  have ok := (Bool.and_eq_true_iff.mp yes).1
+  have outside := List.any_eq_false.mp (Bool.eq_false_iff.mpr (List.any_eq_false.mp complete tail ht)) s hs
+  have covers := (Bool.and_eq_true_iff.mp yes).2
+  have outside' : coverUnits n 3 ((List.range' 2 14).filter fun x => !s.points.contains x)
+      (3 - s.imbalance.natAbs) (fun ss => !listedCover known (s :: ss)) = false := by
+    simpa only [ok, Bool.true_and] using Bool.eq_false_iff.mpr outside
+  have excluded (ss : List Split) (test : assign15 (s :: ss) (offsets n) [] 0 = true) :
+      (!listedCover known (s :: ss)) = true := by
+    by_cases mem : (s :: ss).map (fun t => (t.plus, t.minus)) ∈ known
+    · exfalso
+      rw [assign15, List.any_eq_true] at test
+      obtain ⟨w, hw, pass⟩ := test
+      have signed : ∃ k ∈ offsets n, w ∈ [(k : ℤ), -(k : ℤ)] := by
+        have notZero : 0 ∉ offsets n := by simp [offsets, List.mem_range'_1]
+        have zero : (if s.imbalance == 1 then -(0 : ℤ) else 0) = 0 := by
+          split <;> simp
+        unfold choices at hw
+        split at hw
+        · exact List.mem_flatMap.mp hw
+        · dsimp only at hw
+          rw [zero] at hw
+          simp [notZero] at hw
+          simpa using hw.2
+      obtain ⟨k, hk, hw⟩ := signed
+      have no := reject _ mem k hk
+      have roundTrip (ts : List Split) :
+          (ts.map fun t => (t.plus, t.minus)).map (fun (p, q) => Split.mk p q) = ts := by
+        induction ts with
+        | nil => rfl
+        | cons t ts ih =>
+          cases t
+          simp [ih]
+      simp only [hasWitness15WithFirstWeights, roundTrip] at no
+      have yes := (Bool.and_eq_true_iff.mp pass).2
+      simp only [zero_add] at yes
+      exact List.any_eq_false.mp no w hw yes
+    · have no : listedCover known (s :: ss) = false :=
+        Bool.eq_false_iff.mpr (fun h => mem (List.contains_iff_mem.mp h))
+      simp [no]
+  have bad := coverUnits_mono excluded covers
+  rw [outside'] at bad
+  exact Bool.noConfusion bad
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
