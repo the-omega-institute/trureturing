@@ -53,6 +53,7 @@ jobs:
             Meta/publication-dependency-cache/mise.toml
             Meta/analysis-toolchain/mise.toml
             Meta/benchmark-cache-keys/mise.toml
+            Meta/benchmark-producer-inputs/mise.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
@@ -112,11 +113,19 @@ jobs:
           fetch-depth: 2
           persist-credentials: false
       - name: Install the integration preview into the historical checkout
+        env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
+          HISTORICAL_HEAD: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
         run: |
           cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
           cp "$RUNNER_TEMP/bench/FILEMAP.toml" Meta/FILEMAP.toml
           cp "$RUNNER_TEMP/bench/lean-report-inputs.json" lean-report-inputs.json
           sha256sum --check "$RUNNER_TEMP/bench/overlay.sha256"
+          touch "$RUNNER_TEMP/bench/producer-paths"
+          if [[ -z "$REQUESTED_SHA" ]]; then
+            mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs \
+              "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" > "$RUNNER_TEMP/bench/producer-paths"
+          fi
           make install-tools
           python3 .github/scripts/install-tools.py --cache-revision HEAD^1
           python3 -c 'import sys; assert sys.version_info >= (3, 12)'
@@ -209,6 +218,7 @@ jobs:
           if head != os.environ["HISTORICAL_HEAD"] or base != plan["base"]:
               raise ValueError("scope was planned against a different historical comparison")
           overlay = ["Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json"]
+          overlay += (area / "producer-paths").read_text().splitlines()
           content_roots = (b"Blueprint/", b"D5/", b"Golden/Frozen/state/", b"Library/", b"Problems/", b"Reg/")
           paths = git("diff", "--name-only", "--no-renames", "-z", base, head).split(b"\0")
           if any(path and not path.startswith(content_roots) for path in paths):
@@ -234,7 +244,6 @@ jobs:
                           str(area / "paired-paths")], check=True)
           if (area / "paired-paths").read_bytes() != (area / "changed").read_bytes():
               raise ValueError("paired checkout differs from the original changed-path manifest")
-          overlay = ("Meta/tools-release.json", "Meta/FILEMAP.toml", "lean-report-inputs.json")
           hashes = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in overlay}
           identity = dict(comparison="historical-content-with-candidate-tools", integration=os.environ["GITHUB_SHA"],
                           controller_sha=os.environ["GITHUB_SHA"], candidate_sha=os.environ["CANDIDATE_SHA"],
@@ -317,6 +326,9 @@ jobs:
             cp tools/benchmarks/{request_cgroup.py,cgroup_launch.c} "$RUNNER_TEMP/"
           fi
           git restore --source=HEAD -- Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json
+          if [[ -s "$RUNNER_TEMP/bench/producer-paths" ]]; then
+            git --literal-pathspecs restore --source=HEAD --staged --worktree --pathspec-from-file="$RUNNER_TEMP/bench/producer-paths"
+          fi
           python3 -c 'import json; assert json.load(open("Meta/tools-release.json"))["source_sha"] == "a2d75f29ea362eb61e56ac2d3fc2c39ba13e1953"'
           make install-tools
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
