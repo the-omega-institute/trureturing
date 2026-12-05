@@ -201,3 +201,4 @@ Extending a non-marker interior lift trims one first-child image length from eac
 - Truth anchor: `D5/S1/Words/Episturmian/PalindromicOccurrenceLifts.markedStart`
 - Truth anchor: `D5/S1/Words/Episturmian/PalindromicOccurrenceLifts.palindrome_occurrence_descent`
 - Truth anchor: `D5/S1/Words/Episturmian/PalindromicOccurrenceLifts.tailWord`
+- Dependency: [D5/S1/Words/Episturmian/BoundedPowers](BoundedPowers.md)
