@@ -66,15 +66,23 @@ For a temporary `example` or a retained module whose dependencies are all native
 
 For this skill, a successful build of the Lean modules generated, modified, or reused for the answer and their import dependencies is sufficient; do not run a full-project build unless whole-repository verification is explicitly needed. Cover every new `G`, exact `S`, and required specialization or countermodel, including transient exact checks under the admission and retention rule. Let Lake reuse valid cached dependencies and rebuild missing or changed ones.
 
-Use the repository's cache-guarded build entry with explicit module targets. Populate `answer_modules` with the actual dotted module names obtained from the selected `.lean` paths (remove `.lean` and replace `/` with `.`). Populate `reg_modules` only from this delivery's actual retained Reg sources, including mirrors and support/enrollment sources. When no valid Reg source can be delivered, omit that target and use the linked-issue exception; do not invent a mirror or placeholder target. Helpers create no recursive audit target, and the plain root `lake build Reg...` form is wrong. Run:
+Use the repository's pinned Make build entry with explicit module targets. Populate `answer_modules` with the actual dotted module names obtained from the selected `.lean` paths (remove `.lean` and replace `/` with `.`). Populate `reg_modules` only from this delivery's actual retained Reg sources, including mirrors and support/enrollment sources. When no valid Reg source can be delivered, leave `reg_modules` empty and use the linked-issue exception; do not invent a mirror or placeholder target. Helpers create no recursive audit target, and the plain root `lake build Reg...` form is wrong. Leave `answer_modules` empty for a Reg-only build. Run the following in Bash.
 
 ```sh
-/bin/bash tools/scripts/worktree/lean-cache-run.sh --build "${answer_modules[@]}" "${reg_modules[@]}"
+(
+  IFS=' '
+  lean_targets=(${answer_modules[@]+"${answer_modules[@]}"} ${reg_modules[@]+"${reg_modules[@]}"})
+  if [[ -z ${lean_targets[*]-} ]]; then
+    printf '%s\n' 'Select at least one Lean module.' >&2
+    exit 2
+  fi
+  make lean LEAN_TARGETS="${lean_targets[*]}"
+)
 ```
 
-For a retained mirror, the equivalent canonical door is `make lean LEAN_TARGETS="D5.<dotted.module> Reg.D5.<mirrored.dotted.module>"`. When no Reg source is retained, use only the actual mathematical targets. Retain successful audit sources, compiled proofs and current binding evidence. Remove this attempt's failed audit source additions and imports if they would break the normal build; do not remove pre-existing or successful sources to hide failures. Every retained Reg source still requires compilation and its existing kernel, `sorry` and axiom checks.
+When no Reg source is retained, use only the actual mathematical targets. Retain successful audit sources, compiled proofs and current binding evidence. Remove this attempt's failed audit source additions and imports if they would break the normal build; do not remove pre-existing or successful sources to hide failures. Every retained Reg source still requires compilation and its existing kernel, `sorry` and axiom checks.
 
-The target list must be nonempty: bare `lake build` selects the full project. This is the same cache wrapper used by `make lean`; keep its pin, cache, and writer checks. Broaden the selected target set only as required by the affected consumers. Whole-project compilation requires an explicit whole-repository request or a concrete integration obligation that scoped checks cannot cover. State that need before invocation and explicitly pass `FULL_BUILD=1` in each full-build command: `make lean FULL_BUILD=1` or `make warm-donor FULL_BUILD=1`. Apply the same rule to indirect entries; inspect `make gate-plan` before a gate that could select a full build. Direct script calls must prefix that command with `FULL_BUILD=1`. Make full-build entries and their direct scripts reject calls without `FULL_BUILD=1`. Cache failure, retries and final verification do not by themselves justify a full build. Documentation and skill edits require no Lean build; required CI keeps its own scope without a duplicate local full build.
+The target list must be nonempty: bare `lake build` selects the full project. Broaden the selected target set only as required by the affected consumers. Whole-project compilation requires an explicit whole-repository request or a concrete integration obligation that scoped checks cannot cover. State that need before invocation and explicitly pass `FULL_BUILD=1` in each full-build command: `make lean FULL_BUILD=1` or `make warm-donor FULL_BUILD=1`. Apply the same rule to indirect entries; inspect `make gate-plan` before a gate that could select a full build. Direct script calls must prefix that command with `FULL_BUILD=1`. Make full-build entries and their direct scripts reject calls without `FULL_BUILD=1`. Cache failure, retries and final verification do not by themselves justify a full build. Documentation and skill edits require no Lean build; required CI keeps its own scope without a duplicate local full build.
 
 Follow CLAUDE.md §8.3 for cache preparation. Ordinary tasks require no download or prewarm of the full project cache. Use `make lean LEAN_TARGETS="<nonempty selected dotted modules>"` or `make lean-report-prepare` with explicit module targets. Preparation restores local artifacts and compiles misses in the selected closure. Required CI follows its own entrypoint policies.
 
