@@ -1,0 +1,5 @@
+name: Exercise compiler checkpoint upload and restore
+description: Run the source-pinned checkpoint bootstrap with the Actions artifact runtime.
+runs:
+  using: node24
+  main: action.cjs
