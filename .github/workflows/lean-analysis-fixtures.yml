@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - truth-runtime-filemap-aggregate-control
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'truth-runtime-filemap-aggregate-control' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,59 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  truth-runtime-filemap-aggregate-control:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'truth-runtime-filemap-aggregate-control' && github.ref == 'refs/heads/integration-ci-truth-runtime-filemap-aggregate-control-afde625e12-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [previous, candidate]
+        runner: [ubuntu-24.04-arm, macos-26]
+    env:
+      REPLAY_REFS: '{"previous":"aef70aee3cae61b5be270f07b5c4fcf7405f671e","candidate":"afde625e1280f2c6001ab7b8e92e99a9c65090ce"}'
+      REPLAY_ROLE: ${{ matrix.role }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.REPLAY_REFS)[matrix.role] }}
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          install: false
+          cache: false
+      - name: Run the registered FILEMAP unit with its shared workspace
+        run: |
+          set -euo pipefail
+          test -f Meta/tools-release.json
+          test ! -e tools
+          test "$(jq -r '.units.filemap.command' Meta/ci-units.json)" = 'make filemap-conform'
+          python3 - <<'PYTHON'
+          import hashlib,json,os,subprocess
+          from pathlib import Path
+          d=Path(os.environ['RUNNER_TEMP']);ref=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          assert ref==json.loads(os.environ['REPLAY_REFS'])[os.environ['REPLAY_ROLE']]
+          assert not subprocess.check_output(['git','status','--porcelain'])
+          lock=json.loads(Path('Meta/tools-release.json').read_bytes())
+          with (d/'filemap.log').open('wb') as output:
+              action=subprocess.run(['make','filemap-conform'],stdout=output,stderr=subprocess.STDOUT)
+          lines=(d/'filemap.log').read_text(errors='replace').splitlines()
+          findings=[s for s in lines if s.startswith(('FILEMAP-','INFRASTRUCTURE_FAILURE'))]
+          stamp=Path('tools/.release-sha256').read_text().strip()
+          assert stamp==lock['sha256'] and action.returncode in (0,2) and (action.returncode==0 or findings)
+          result={'head':ref,'role':os.environ['REPLAY_ROLE'],'command':'make filemap-conform','exit':action.returncode,'lock':lock,'stamp':stamp,'diagnostics':findings,'log_sha256':hashlib.sha256((d/'filemap.log').read_bytes()).hexdigest()}
+          (d/'verified.json').write_text(json.dumps(result)+'\n')
+          print('aggregate',action.returncode,len(findings),flush=True)
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: truth-runtime-filemap-aggregate-control-${{ matrix.role }}-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/verified.json
+            ${{ runner.temp }}/filemap.log
