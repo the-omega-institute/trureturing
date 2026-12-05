@@ -124,14 +124,14 @@ section Embeddings
 variable {r : ℕ} {V1 V2 : Type*} [DecidableEq V2]
 variable (A : Fin r ↪ V1) (B : Fin r ↪ V2)
 
-private theorem embedRight_clique (i : Fin r) : embedRight A B (B i) = Sum.inl (A i) := by
+theorem embedRight_clique (i : Fin r) : embedRight A B (B i) = Sum.inl (A i) := by
   simp [embedRight, Function.Embedding.right_inv_of_invOfMemRange]
 
 private theorem embedRight_outside (w : V2) (hw : w ∉ Set.range B) :
     embedRight A B w = Sum.inr ⟨w, hw⟩ := by
   simp [embedRight, hw]
 
-private theorem embedRight_eq_inl (w : V2) (a : V1) :
+theorem embedRight_eq_inl (w : V2) (a : V1) :
     embedRight A B w = Sum.inl a ↔ ∃ i, w = B i ∧ a = A i := by
   constructor
   · intro h
@@ -160,7 +160,7 @@ private theorem embedRight_injective : Function.Injective (embedRight A B) := by
     · rw [embedRight_outside A B z hz] at h
       exact congrArg Subtype.val (Sum.inr.inj h)
 
-private noncomputable def rightEmbedding : V2 ↪ (V1 ⊕ {w : V2 // w ∉ Set.range B}) :=
+noncomputable def rightEmbedding : V2 ↪ (V1 ⊕ {w : V2 // w ∉ Set.range B}) :=
   ⟨embedRight A B, embedRight_injective A B⟩
 
 private theorem glue_adj (G1 : SimpleGraph V1) (G2 : SimpleGraph V2)
