@@ -27,121 +27,161 @@ open DDMOGThreeNodeOrnaments.OrnamentBlocks
 open DDMOGFiveNodeFourCycles (square_sign_cards)
 open AceskaLortRippergerSparsest14
 
-/-- The zero-based offsets in the four columns run through disjoint intervals.
-The last two columns traverse their intervals in reverse order. -/
-private def reflectedOffset {s : ℕ} (v : Fin s × Fin 4) : Fin (s * 4) :=
-  ⟨![v.1.val, 2 * s + v.1.val, 2 * s - 1 - v.1.val, 4 * s - 1 - v.1.val] v.2,
-    by obtain ⟨i, j⟩ := v
-       have hi := i.isLt
-       fin_cases j <;> simp <;> omega⟩
+/-- The third block starts at `2 * s` and has even length. -/
+private def fourthStart (s : ℕ) : ℕ :=
+  2 * s + 2 * ((s + 1) / 2)
 
-private noncomputable def reflectedRows (s : ℕ) : Fin s × Fin 4 ≃ Fin (s * 4) :=
-  Equiv.ofBijective reflectedOffset
+/-- Even gaps come from the odd blocks and odd gaps from the even blocks.
+The second copy of the largest gap always joins the two odd-block midpoints. -/
+private def firstPairStart (s k : ℕ) : ℕ :=
+  if k % 2 = 0 then s / 2 - k / 2 else 2 * s + (s + 1) / 2 - 1 - k / 2
+
+private def secondPairStart (s k : ℕ) : ℕ :=
+  if k = s then s / 2
+  else if k % 2 = 0 then s + s / 2 - k / 2
+  else fourthStart s + s / 2 - 1 - k / 2
+
+private def squareRow (s k : ℕ) (j : Fin 4) : ℕ :=
+  let a := firstPairStart s k
+  let b := secondPairStart s k
+  ![a, b, a + k, b + k] j
+
+private theorem squareRow_lt {s k : ℕ} (hk : 0 < k) (hks : k ≤ s) (j : Fin 4) :
+    squareRow s k j < s * 4 := by
+  have hhalf : s / 2 + (s + 1) / 2 = s := by omega
+  fin_cases j <;> simp only [squareRow, Matrix.cons_val_zero', Matrix.cons_val_succ',
+    firstPairStart, secondPairStart, fourthStart] <;> split_ifs <;> omega
+
+/-- An endpoint recovers its gap by reflection in its block, with the two
+midpoints reserved for the gap `s`. -/
+private def gapAt (s x : ℕ) : ℕ :=
+  if x = s / 2 ∨ x = s + s / 2 then s
+  else
+    let reflectionSum :=
+      if x ≤ 2 * (s / 2) then 2 * (s / 2)
+      else if x < 2 * s then 2 * (s + s / 2)
+      else if x < fourthStart s then 2 * s + fourthStart s - 1
+      else fourthStart s + 4 * s - 1
+    (2 * x - reflectionSum) + (reflectionSum - 2 * x)
+
+private theorem gapAt_squareRow {s k : ℕ} (hk : 0 < k) (hks : k ≤ s) (j : Fin 4) :
+    gapAt s (squareRow s k j) = k := by
+  fin_cases j <;>
+    simp only [gapAt, squareRow, Matrix.cons_val_zero', Matrix.cons_val_succ',
+      firstPairStart, secondPairStart, fourthStart] <;>
+    split_ifs <;> omega
+
+private theorem squareRow_injective {s k : ℕ} (hk : 0 < k) (hks : k ≤ s) :
+    Function.Injective (squareRow s k) := by
+  let a := firstPairStart s k
+  let b := secondPairStart s k
+  have disjoint : a ≠ b ∧ a + k ≠ b ∧ a ≠ b + k := by
+    dsimp [a, b, firstPairStart, secondPairStart, fourthStart]
+    split_ifs <;> omega
+  intro j j' h
+  change ![a, b, a + k, b + k] j = ![a, b, a + k, b + k] j' at h
+  apply Fin.ext
+  fin_cases j <;> fin_cases j' <;>
+    simp only [Matrix.cons_val_zero', Matrix.cons_val_succ'] at h <;> omega
+
+private def squareOffset {s : ℕ} (v : Fin s × Fin 4) : Fin (s * 4) :=
+  ⟨squareRow s (v.1.val + 1) v.2, squareRow_lt (by omega) v.1.isLt v.2⟩
+
+private noncomputable def squareRows (s : ℕ) : Fin s × Fin 4 ≃ Fin (s * 4) :=
+  Equiv.ofBijective squareOffset
     ((Fintype.bijective_iff_injective_and_card _).mpr ⟨by
       rintro ⟨i, j⟩ ⟨i', j'⟩ h
-      have hi := i.isLt
-      have hi' := i'.isLt
-      have hv :
-          ![i.val, 2 * s + i.val, 2 * s - 1 - i.val, 4 * s - 1 - i.val] j =
-          ![i'.val, 2 * s + i'.val, 2 * s - 1 - i'.val, 4 * s - 1 - i'.val] j' :=
+      have hv : squareRow s (i.val + 1) j = squareRow s (i'.val + 1) j' :=
         congrArg Fin.val h
-      clear h
-      have hcol : j = j' := by
-        fin_cases j <;> fin_cases j' <;> simp [Matrix.cons_val] at hv <;>
-          (first | rfl | exfalso; omega)
-      subst j'
-      refine Prod.ext (Fin.ext ?_) rfl
-      change i.val = i'.val
-      fin_cases j <;> simp [Matrix.cons_val] at hv <;> omega,
+      have hk := congrArg (gapAt s) hv
+      rw [gapAt_squareRow (by omega) i.isLt, gapAt_squareRow (by omega) i'.isLt] at hk
+      have hi : i = i' := Fin.ext (by omega)
+      subst i'
+      exact Prod.ext rfl (squareRow_injective (by omega) i.isLt hv),
       by simp⟩)
 
-private def oddMagnitudes (s : ℕ) : Finset ℕ :=
-  (range s).image fun i => 2 * i + 1
-
-private theorem reflected_weight {s : ℕ} (i : Fin s) (j : Fin 4) :
-    rowWeight (reflectedRows s) (i, j) =
-      ![(2 * s - 1 - 2 * i.val : ℤ), -(2 * s - 1 - 2 * i.val : ℤ),
-        -(2 * s - 1 - 2 * i.val : ℤ), (2 * s - 1 - 2 * i.val : ℤ)] j := by
-  have hi := i.isLt
+private theorem square_weight {s : ℕ} (i : Fin s) (j : Fin 4) :
+    let k : ℤ := (i.val : ℤ) + 1
+    rowWeight (squareRows s) (i, j) = ![k, -k, -k, k] j := by
+  let a := firstPairStart s (i.val + 1)
+  let b := secondPairStart s (i.val + 1)
   fin_cases j
-  · change ((4 * s - 1 - i.val : ℕ) : ℤ) - (↑(2 * s + i.val) : ℤ) =
-      2 * s - 1 - 2 * i.val
+  · change ((b + (i.val + 1) : ℕ) : ℤ) - (b : ℤ) = (i.val : ℤ) + 1
     omega
-  · change (i.val : ℤ) - (↑(2 * s - 1 - i.val) : ℤ) = -(2 * s - 1 - 2 * i.val)
+  · change (a : ℤ) - ((a + (i.val + 1) : ℕ) : ℤ) = -((i.val : ℤ) + 1)
     omega
-  · change (↑(2 * s + i.val) : ℤ) - (↑(4 * s - 1 - i.val) : ℤ) =
-      -(2 * s - 1 - 2 * i.val)
+  · change (b : ℤ) - ((b + (i.val + 1) : ℕ) : ℤ) = -((i.val : ℤ) + 1)
     omega
-  · change (↑(2 * s - 1 - i.val) : ℤ) - (i.val : ℤ) = 2 * s - 1 - 2 * i.val
+  · change ((a + (i.val + 1) : ℕ) : ℤ) - (a : ℤ) = (i.val : ℤ) + 1
     omega
 
-private theorem reflected_magnitudes (s : ℕ) :
-    magnitudes (rowWeight (reflectedRows s)) = oddMagnitudes s := by
+private theorem square_magnitudes (s : ℕ) :
+    magnitudes (rowWeight (squareRows s)) = Icc 1 s := by
   have magnitude (i : Fin s) (j : Fin 4) :
-      (rowWeight (reflectedRows s) (i, j)).natAbs = 2 * (s - 1 - i.val) + 1 := by
-    have hi := i.isLt
-    rw [reflected_weight]
+      (rowWeight (squareRows s) (i, j)).natAbs = i.val + 1 := by
+    rw [square_weight]
     fin_cases j <;> simp <;> omega
   ext k
-  simp only [magnitudes, oddMagnitudes, mem_image, mem_range, mem_univ, true_and]
+  simp only [magnitudes, mem_image, mem_univ, true_and, mem_Icc]
   constructor
   · rintro ⟨⟨i, j⟩, rfl⟩
-    exact ⟨s - 1 - i.val, by have := i.isLt; omega, (magnitude i j).symm⟩
-  · rintro ⟨i, hi, rfl⟩
-    refine ⟨(⟨s - 1 - i, by omega⟩, 0), ?_⟩
+    rw [magnitude]
+    exact ⟨by omega, i.isLt⟩
+  · rintro ⟨hk, hks⟩
+    refine ⟨(⟨k - 1, by omega⟩, 0), ?_⟩
     rw [magnitude]
     dsimp
     omega
 
-private theorem reflected_balanced (n s : ℕ) :
-    Balanced n (reflectedRows s) (rowWeight (reflectedRows s)) := by
-  intro k _
-  simp only [positive, negative, sum_filter, Fintype.sum_prod_type, reflected_weight]
+private theorem square_balanced (n s : ℕ) :
+    Balanced n (squareRows s) (rowWeight (squareRows s)) := by
+  intro k hk
+  have hkpos : 0 < k := (mem_Icc.mp (square_magnitudes s ▸ hk)).1
+  simp only [positive, negative, sum_filter, Fintype.sum_prod_type, square_weight]
   apply sum_congr rfl
   intro i _
-  have hi := i.isLt
   have offset (j : Fin 4) :
-      label n (reflectedRows s) (i, j) = n + (reflectedOffset (i, j)).val + 1 := rfl
-  simp only [Fin.sum_univ_four, offset, reflectedOffset, Matrix.cons_val,
-    Nat.succ_eq_add_one, Nat.reduceAdd, neg_sub]
-  have hminus : (2 : ℤ) * i.val - (2 * s - 1) ≠ k := by omega
-  have hplus : (2 : ℤ) * s - 1 - 2 * i.val ≠ -(k : ℤ) := by omega
-  by_cases h : (2 : ℤ) * s - 1 - 2 * i.val = k
-  · have hm : (2 : ℤ) * i.val - (2 * s - 1) = -(k : ℤ) := by omega
-    have hk : (k : ℤ) ≠ -(k : ℤ) := by omega
-    have hk' : -(k : ℤ) ≠ (k : ℤ) := Ne.symm hk
-    simp [h, hm, hk, hk']
-    omega
-  · have hm : (2 : ℤ) * i.val - (2 * s - 1) ≠ -(k : ℤ) := by omega
-    simp [h, hm, hminus, hplus]
+      label n (squareRows s) (i, j) = n + squareRow s (i.val + 1) j + 1 := rfl
+  simp only [Fin.sum_univ_four, offset, squareRow, Matrix.cons_val]
+  have hneg : -((i.val : ℤ) + 1) ≠ (k : ℤ) := by omega
+  have hpos : (i.val : ℤ) + 1 ≠ -(k : ℤ) := by omega
+  have heq : -((i.val : ℤ) + 1) = -(k : ℤ) ↔ (i.val : ℤ) + 1 = k := by omega
+  have hkneg : (k : ℤ) ≠ -(k : ℤ) := by omega
+  have hkneg' := Ne.symm hkneg
+  by_cases h : (i.val : ℤ) + 1 = k <;>
+    simp only [h, heq, hneg, hpos, hkneg, hkneg', ite_false, ite_true] <;> omega
 
-private theorem reflected_valid (n s : ℕ) : HasMagnitudes n s 4 (oddMagnitudes s) :=
-  ⟨reflectedRows s, reflected_balanced n s, reflected_magnitudes s⟩
-
-private theorem square_labels {s p n : ℕ} (hs : 0 < s) (hp : s ≤ p)
-    (hn : 2 * s - 1 ≤ n) : ∃ o, WeightedSum.CycleLabelAt (p := p) (L := 4) s n o := by
-  have block (m : ℕ) : HasMagnitudes m 1 4 {1} := by
-    simpa [oddMagnitudes] using reflected_valid m 1
-  have subset : ({1} : Finset ℕ) ⊆ oddMagnitudes s := by
-    rw [singleton_subset_iff]
-    exact mem_image.mpr ⟨0, mem_range.mpr hs, rfl⟩
-  -- A shifted copy of the one-row seed uses the next four consecutive offsets.
-  have allRows := (reflected_valid n s).append_repeat block subset (p - s)
+private theorem square_labels {s p n : ℕ} (hs : 0 < s) (hp : s ≤ p) (hn : s ≤ n) :
+    ∃ o, WeightedSum.CycleLabelAt (p := p) (L := 4) s n o := by
+  have block (m : ℕ) : HasMagnitudes m 1 4 {1} :=
+    ⟨squareRows 1, square_balanced m 1, by rw [square_magnitudes]; decide⟩
+  have subset : ({1} : Finset ℕ) ⊆ Icc 1 s := by
+    rw [singleton_subset_iff, mem_Icc]
+    exact ⟨le_rfl, hs⟩
+  have seed : HasMagnitudes n s 4 (Icc 1 s) :=
+    ⟨squareRows s, square_balanced n s, square_magnitudes s⟩
+  have allRows := seed.append_repeat block subset (p - s)
   rw [Nat.one_mul, Nat.add_sub_of_le hp] at allRows
   obtain ⟨e, bal, support⟩ := allRows
   refine ⟨oneBased e, (cycleLabelAt_iff (by decide) n e).mpr ⟨?_, bal, ?_⟩⟩
   · intro v
-    have hv : (rowWeight e v).natAbs ∈ oddMagnitudes s := by
+    have hv : (rowWeight e v).natAbs ∈ Icc 1 s := by
       rw [← support]
       exact mem_image.mpr ⟨v, mem_univ _, rfl⟩
-    obtain ⟨i, hi, he⟩ := mem_image.mp hv
-    have := mem_range.mp hi
+    obtain ⟨hpos, hle⟩ := mem_Icc.mp hv
+    exact ⟨hpos, hle.trans hn⟩
+  · rw [support, Nat.card_Icc]
     omega
-  · have inj : Function.Injective (fun i : ℕ => 2 * i + 1) := by
-      intro i j h
-      change 2 * i + 1 = 2 * j + 1 at h
-      omega
-    rw [support, oddMagnitudes, card_image_of_injective _ inj, card_range]
+
+private theorem base_order {s p L n : ℕ} [NeZero L] (hL : 3 ≤ L)
+    {o : Fin p × Fin L → ℤ} (ho : WeightedSum.CycleLabelAt s n o) : s ≤ n := by
+  obtain ⟨e, rfl⟩ := exists_oneBased ho.1
+  obtain ⟨fits, _, count⟩ := (cycleLabelAt_iff hL n e).mp ho
+  have subset : magnitudes (rowWeight e) ⊆ Icc 1 n := by
+    intro k hk
+    obtain ⟨v, _, rfl⟩ := mem_image.mp hk
+    exact mem_Icc.mpr (fits v)
+  simpa [count] using card_le_card subset
 
 private theorem square_count {s p n : ℕ} {o : Fin p × Fin 4 → ℤ}
     (ho : WeightedSum.CycleLabelAt s n o) : s ≤ p := by
@@ -202,14 +242,13 @@ private theorem triangle_top_labels {s n : ℕ} (hs : 0 < s) (hn : s ≤ n)
 private theorem triangles_impossible {s n : ℕ} (hs : 0 < s)
     {o : Fin s × Fin 3 → ℤ} (ho : WeightedSum.CycleLabelAt s n o) : False := by
   classical
+  have hn := base_order (by decide) ho
   obtain ⟨e, rfl⟩ := exists_oneBased ho.1
   obtain ⟨fits, bal, count⟩ := (cycleLabelAt_iff (by decide) n e).mp ho
   let w := rowWeight e
   have bounds (k : ℕ) (hk : k ∈ magnitudes w) : 0 < k ∧ k ≤ n := by
     obtain ⟨v, _, rfl⟩ := mem_image.mp hk
     exact fits v
-  have subset : magnitudes w ⊆ Icc 1 n := fun k hk => mem_Icc.mpr (bounds k hk)
-  have hn : s ≤ n := by simpa [w, count] using card_le_card subset
   have sizes (k : ℕ) (hk : k ∈ magnitudes w) : 3 ≤ (group w k).card :=
     group_card_ge_three e w bal hk (bounds k hk).1
   have sumSizes : (∑ k ∈ magnitudes w, 3) = ∑ k ∈ magnitudes w, (group w k).card := by
@@ -249,10 +288,10 @@ private theorem triangles_impossible {s n : ℕ} (hs : 0 < s)
       rw [← mul_sum, ← mapped, sum_add_distrib]
       simp [hcard]
 
-/-- For every positive attachment count, square ornaments exist exactly when there are at
-least as many cycles as attachment vertices. The reflected rows followed by consecutive
-blocks work on every oriented DDM base of order at least `2 * s - 1`. For exactly `s`
-cycles the attained minimum common length is four. -/
+/-- For a positive attachment count `s`, square ornaments exist on a specified
+oriented DDM base exactly when both the number of squares and the base order
+are at least `s`. With exactly `s` cycles the least common length is four
+on every base of order at least `s`. -/
 theorem square_ornaments_and_diagonal :
     ∀ s : ℕ, 0 < s →
       (∀ p : ℕ,
@@ -261,33 +300,35 @@ theorem square_ornaments_and_diagonal :
             ∃ h, WeightedSum.UnshiftedAttachment s G g (WeightedSum.cycles p 4) h) ↔ s ≤ p) ∧
       (∀ {V : Type} [Fintype V] (G : Digraph V) (g : V → ℤ),
         Std.Asymm G.Adj → IsDDMLabeling G g →
-          (∀ p : ℕ, s ≤ p → 2 * s - 1 ≤ Fintype.card V →
-            ∃ h, WeightedSum.UnshiftedAttachment s G g (WeightedSum.cycles p 4) h) ∧
+          (∀ p : ℕ, (∃ h, WeightedSum.UnshiftedAttachment s G g (WeightedSum.cycles p 4) h) ↔
+            s ≤ p ∧ s ≤ Fintype.card V) ∧
           (∀ L : ℕ, (∃ hL : 3 ≤ L, letI : NeZero L := ⟨by omega⟩
             ∃ h, WeightedSum.UnshiftedAttachment s G g (WeightedSum.cycles s L) h) → 4 ≤ L)) := by
   intro s hs
-  have upper {V : Type} [Fintype V] (G : Digraph V) (g : V → ℤ)
-      (hG : Std.Asymm G.Adj) (hg : IsDDMLabeling G g) {p : ℕ}
-      (hp : s ≤ p) (hn : 2 * s - 1 ≤ Fintype.card V) :
-      ∃ h, WeightedSum.UnshiftedAttachment s G g (WeightedSum.cycles p 4) h :=
-    (WeightedSum.exists_cycleLabelAt_iff_attachment (by decide) hG hg).mp (square_labels hs hp hn)
+  have fixedBase {V : Type} [Fintype V] (G : Digraph V) (g : V → ℤ)
+      (hG : Std.Asymm G.Adj) (hg : IsDDMLabeling G g) (p : ℕ) :
+      (∃ h, WeightedSum.UnshiftedAttachment s G g (WeightedSum.cycles p 4) h) ↔
+        s ≤ p ∧ s ≤ Fintype.card V := by
+    rw [← WeightedSum.exists_cycleLabelAt_iff_attachment (by decide) hG hg]
+    constructor
+    · rintro ⟨o, ho⟩
+      exact ⟨square_count ho, base_order (by decide) ho⟩
+    · rintro ⟨hp, hn⟩
+      exact square_labels hs hp hn
   constructor
   · intro p
     constructor
     · rintro ⟨V, inst, G, g, hG, hg, h, hh⟩
       let _ := inst
-      obtain ⟨o, ho⟩ :=
-        (WeightedSum.exists_cycleLabelAt_iff_attachment (by decide) hG hg).mpr ⟨h, hh⟩
-      exact square_count ho
+      exact ((fixedBase G g hG hg p).mp ⟨h, hh⟩).1
     · intro hp
-      let n := 2 * s - 1
-      let G : Digraph (Fin n) := ⊥
-      let g (i : Fin n) : ℤ := i.val + 1
+      let G : Digraph (Fin s) := ⊥
+      let g (i : Fin s) : ℤ := i.val + 1
       have hG : Std.Asymm G.Adj := asymm_def.mpr (by simp [G])
-      have hg : IsDDMLabeling G g := edgeless_ddm n
-      exact ⟨Fin n, inferInstance, G, g, hG, hg, upper G g hG hg hp (by simp [n])⟩
+      have hg : IsDDMLabeling G g := edgeless_ddm s
+      exact ⟨Fin s, inferInstance, G, g, hG, hg, (fixedBase G g hG hg p).mpr ⟨hp, by simp⟩⟩
   · intro V _ G g hG hg
-    refine ⟨fun _ => upper G g hG hg, ?_⟩
+    refine ⟨fixedBase G g hG hg, ?_⟩
     rintro L ⟨hL, h, hh⟩
     by_contra! short
     have : L = 3 := by omega

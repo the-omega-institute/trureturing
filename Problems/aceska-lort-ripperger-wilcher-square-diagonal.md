@@ -48,14 +48,25 @@ At an active magnitude the two sign sides have equal label sums and equal
 counts. Positivity and distinctness of the labels imply that each active
 class uses at least four vertices. Thus $s$ such classes require $p\ge s$.
 
-For $1\le i\le s$, set $j=2s+1-i$ and use the cyclic row
-$(i,i+2s,j,j+2s)$. Its weights are $(a,-a,-a,a)$ for $a=j-i$.
-Each sign side sums to $4s+1$ in offsets. The four columns cover disjoint
-intervals in $1$ through $4s$, and the magnitudes are $1,3,\ldots,2s-1$.
-Append a row $(t+1,t+3,t+2,t+4)$ for each additional square, beginning at
-$t=4s$ and increasing $t$ by four. Each added row balances at magnitude
-one. Adding $n$ to the offsets preserves the balance and works on every
-base of order at least $2s-1$.
+On a fixed base the active magnitudes must be among the $n$ consecutive
+base labels, so $n\ge s$ is also necessary. Partition the first $4s$ offsets
+into four consecutive blocks. For $s=2m$ their lengths are
+$(2m+1,2m-1,2m,2m)$, and for $s=2m+1$ they are
+$(2m+1,2m+1,2m+2,2m)$. Within each block, pair the first and last
+offsets, then the second and penultimate offsets, and so on. This leaves
+the midpoints of the first two blocks, whose difference is $s$. Pair these
+as well. The odd blocks provide the even gaps and the even blocks
+provide the odd gaps. The midpoint pair supplies the second occurrence
+of the largest gap, so each gap from $1$ through $s$ occurs twice.
+
+For the two pairs $(a,a+k)$ and $(b,b+k)$ of gap $k$, use the cyclic
+row $(a,b,a+k,b+k)$. Its weights are $(k,-k,-k,k)$ and the
+positive and negative offset sums both equal $a+b+k$. For each
+additional square append $(t+3,t+1,t+4,t+2)$, starting at $t=4s$ and
+increasing $t$ by four. Each added row balances at magnitude one.
+Adding $n$ to the offsets preserves the balance. The active magnitudes
+are precisely $1$ through $s$, so the construction works on every
+eligible base of order at least $s$.
 
 With $s$ triangles, the $3s$ labels would have to split into $s$ balanced
 triples. In each triple the singleton sign side equals the sum of the
@@ -65,16 +76,17 @@ labels falls short by at least $s(s+1)/2$ since $n\ge s$.
 
 ## Falsifier
 
-A square ornament with $p<s$, a labeled oriented DDM base of order at
-least $2s-1$ on which the displayed rows fail, or an ornament of $s$
+A square ornament with $p<s$ or $n<s$, a fixed eligible base with
+$p,n\ge s$ on which the displayed rows fail, or an ornament of $s$
 triangles with $s$ attachment vertices contradicts the result.
 
 ## Evidence
 
 The Lean theorem is
 `D5.S3.Combinatorics.EdgeLabeling.DDMOGSquareDiagonal.square_ornaments_and_diagonal`.
-At $s=p=7$ on the edgeless base of order $13$, the construction has $28$
-internal and $28$ cross arcs. Its seven attachment labels are $1,3,5,7,9,11,13$,
+At $s=p=n=2$, the one-based rows $(5,7,6,8)$ and $(1,2,3,4)$ balance
+at magnitudes one and two, respectively. On the edgeless base with
+labels $1$ and $2$, they give eight internal arcs and eight cross arcs,
 and every joined vertex has weight zero.
 [Lean proof](../D5/S3/Combinatorics/EdgeLabeling/DDMOGSquareDiagonal.lean)
 
@@ -83,7 +95,10 @@ and every joined vertex has weight zero.
 ### What the settlement shows
 
 For each $s\ge1$, the minimum cycle count at length four is $s$.
-For $p=s$, the minimum common length is four.
+On every specified finite oriented DDM base of order $n$, an unshifted
+ornament of $p$ squares at $s$ distinct attachment vertices exists if and
+only if $p\ge s$ and $n\ge s$. For $p=s$, the minimum common length is
+four and is attained on every eligible base of order at least $s$.
 
 ## ASSUMED-UNVERIFIED
 

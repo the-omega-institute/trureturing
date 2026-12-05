@@ -2,7 +2,7 @@ import D5.S3.Combinatorics.EdgeLabeling.DDMOGSquareDiagonal
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 
-/-! Observe the supplied base labeling in the universal square attainment clause. -/
+/-! Observe the supplied base labeling in the fixed-base square classification. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -34,9 +34,8 @@ private abbrev arena : Arena where
             ∃ h, WeightedSum.UnshiftedAttachment s G g (WeightedSum.cycles p 4) h) ↔ s ≤ p) ∧
       (∀ {V : Type} [Fintype V] (G : Digraph V) (g : V → ℤ),
         Std.Asymm G.Adj → IsDDMLabeling G g →
-          (∀ p : ℕ, s ≤ p → 2 * s - 1 ≤ Fintype.card V →
-            ∃ h, WeightedSum.UnshiftedAttachment s G (R.readout () V g)
-              (WeightedSum.cycles p 4) h) ∧
+          (∀ p : ℕ, (∃ h, WeightedSum.UnshiftedAttachment s G (R.readout () V g)
+              (WeightedSum.cycles p 4) h) ↔ s ≤ p ∧ s ≤ Fintype.card V) ∧
           (∀ L : ℕ, (∃ hL : 3 ≤ L, letI : NeZero L := ⟨by omega⟩
             ∃ h, WeightedSum.UnshiftedAttachment s G g (WeightedSum.cycles s L) h) → 4 ≤ L))
 
@@ -45,7 +44,8 @@ private theorem zero_fails : ¬ arena.Law zero := by
   let G : Digraph (Fin 3) := ⊥
   let g (i : Fin 3) : ℤ := i.val + 1
   have hG : Std.Asymm G.Adj := asymm_def.mpr (by simp [G])
-  obtain ⟨_, hh⟩ := ((h 2 (by decide)).2 G g hG (edgeless_ddm 3)).1 2 (by decide) (by decide)
+  obtain ⟨_, hh⟩ :=
+    (((h 2 (by decide)).2 G g hG (edgeless_ddm 3)).1 2).mpr ⟨by decide, by decide⟩
   have inj := hh.2.2.2.1.1.injOn
   let a : Fin 3 ⊕ WeightedSum.Positions 2 4 := .inl 0
   let b : Fin 3 ⊕ WeightedSum.Positions 2 4 := .inl 1
@@ -94,7 +94,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[2]
     readouts := #[{
       path := #["body", "body", "arg", "body", "body", "body", "body", "body", "body",
-        "fn", "arg", "body", "body", "body", "arg", "body", "fn", "fn", "arg"]
+        "fn", "arg", "body", "fn", "arg", "arg", "body", "fn", "fn", "arg"]
       stateBinder := 5
       functionOperand := false
       stateOperand := none

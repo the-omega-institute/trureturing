@@ -32,15 +32,19 @@ internal sealed class DDMOGSquareDiagonalDocument : IScribeDocumentDefinition
                     + "The labels are positive and distinct, so every active class has at least three vertices. "
                     + "Opposite square positions reverse the weight and give equal sign counts. "
                     + "Each square class therefore needs at least four vertices, giving s at most p.")),
-                Paragraph(Text("For the first s rows use the cyclic offsets (i, i + 2s, j, j + 2s), "
-                    + "where i runs from 1 through s and j = 2s + 1 - i. The four columns cover "
-                    + "disjoint intervals, reversing the order in the last two columns. "
-                    + "Each row has signed weights (a, -a, -a, a) with a = j - i, and its two sign sums agree. "
-                    + "The active magnitudes are the odd numbers from 1 through 2s - 1. "
-                    + "Append consecutive four-offset blocks in cyclic order (t + 1, t + 3, t + 2, t + 4). "
-                    + "These blocks are balanced and contribute only magnitude one. Adding the base order "
-                    + "to all offsets preserves the row balances. Every base of order at least 2s - 1 "
-                    + "works, including the consecutively labeled edgeless base of that order.")),
+                Paragraph(Text("On the specified base, the active magnitudes must be distinct base labels, "
+                    + "so the base order n must also be at least s. To attain both bounds, partition "
+                    + "the first 4s offsets into consecutive blocks. For s = 2m their lengths are "
+                    + "(2m + 1, 2m - 1, 2m, 2m). For s = 2m + 1 their lengths are "
+                    + "(2m + 1, 2m + 1, 2m + 2, 2m). Pair reflected endpoints in each block "
+                    + "and pair the two odd-block midpoints, which differ by s. Every offset is used once "
+                    + "and each gap k from 1 through s occurs twice. "
+                    + "The pairs (a, a + k) and (b, b + k) give the row (a, b, a + k, b + k) "
+                    + "with weights (k, -k, -k, k) and equal label sums on the two sides.")),
+                Paragraph(Text("Append consecutive four-offset blocks in cyclic order (t + 3, t + 1, t + 4, t + 2). "
+                    + "Each added row balances at magnitude one. Adding the base order to all offsets "
+                    + "preserves the row balances. The construction works on every eligible base of "
+                    + "order at least s, including the consecutively labeled edgeless base of order s.")),
                 Paragraph(Text("With s triangles and s attachment vertices, the 3s labels must split "
                     + "into s balanced triples. In each triple the singleton sign side has the sum of the "
                     + "two labels on the other side. The sum of all labels therefore equals twice the sum "
@@ -71,11 +75,10 @@ internal sealed class DDMOGSquareDiagonalDocument : IScribeDocumentDefinition
         var classification = All("p", nat,
             new Formula.Logic(someBase, FormulaLogicOperator.Iff, Le(s, p)));
 
-        var bound = new Formula.Binary(new Formula.Binary(D(2), FormulaBinaryOperator.Multiply, s),
-            FormulaBinaryOperator.Subtract, D(1));
         var order = Apply(Qualified("Fintype", "card"), v);
         var attainment = All("p", nat,
-            Implies(Le(s, p), Implies(Le(bound, order), Attachment(s, p, D(4)))));
+            new Formula.Logic(Attachment(s, p, D(4)), FormulaLogicOperator.Iff,
+                And(Le(s, p), Le(s, order))));
         var feasible = And(Le(D(3), length), Attachment(s, s, length));
         var lower = All("L", nat, Implies(feasible, Le(D(4), length)));
         var allBases = All("V", F.Id("Type"), Seq(OpenBracket, finite, CloseBracket, Sp,
