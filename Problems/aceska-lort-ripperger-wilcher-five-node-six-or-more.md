@@ -43,7 +43,7 @@ with five attachments is covered by the separate five-cycle theorem.
 
 Balance at each attachment magnitude forces the sum of all cycle labels to be
 even. When $p\equiv2\pmod4$, the sum of $3p$ consecutive labels is odd at every
-base order. A five-square seed extends by one square at a time, and the seven-,
+base order. A six-square seed extends by one square at a time, and the seven-,
 eight-, and nine-triangle seeds extend by four triangles at a time. The appended
 blocks have equal counts and offset sums on the two sign sides at each magnitude.
 Translation therefore preserves balance, and the five seed magnitudes remain the

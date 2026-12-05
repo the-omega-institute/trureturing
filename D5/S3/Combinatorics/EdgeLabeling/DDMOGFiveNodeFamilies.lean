@@ -34,9 +34,10 @@ def fiveNodeLengths (p : ℕ) : Set ℕ :=
       Std.Asymm G.Adj ∧ IsDDMLabeling G g ∧
         WeightedSum.UnshiftedAttachment 5 G g (WeightedSum.cycles p L) h }
 
-private theorem squareSeed (n : ℕ) : HasMagnitudes n 5 4 {1, 2, 3, 4, 5} := by
-  let e := table (p := 5) (L := 4)
-    #v[0, 1, 4, 3,  2, 7, 6, 5,  8, 9, 13, 12,  10, 14, 15, 11,  16, 18, 17, 19]
+private theorem squareSeed (n : ℕ) : HasMagnitudes n 6 4 {1, 2, 3, 4, 5} := by
+  let e := table (p := 6) (L := 4)
+    #v[0, 1, 5, 6,  3, 8, 7, 12,  10, 14, 13, 17,  2, 9, 4, 11,  15, 18, 16, 19,
+      20, 22, 21, 23]
     (by decide)
   refine ⟨e, balanced_of_sign_counts ?_ ?_ n, by decide⟩
   · decide
@@ -72,7 +73,7 @@ private theorem fiveNode_magnitudes {p n : ℕ} (hp : 6 ≤ p)
     (hn : if p % 4 = 0 ∨ p % 4 = 2 then 5 ≤ n else n = (if p % 4 = 3 then 7 else 6)) :
     HasMagnitudes n p (if p % 4 = 2 then 4 else 3) {1, 2, 3, 4, 5} := by
   by_cases htwo : p % 4 = 2
-  · have count : p = 5 + 1 * (p - 5) := by omega
+  · have count : p = 6 + 1 * (p - 6) := by omega
     rw [ite_eq_left htwo, count]
     exact (squareSeed n).append_repeat quadrilateralOne_valid (by decide) _
   rw [ite_eq_right htwo]

@@ -32,8 +32,10 @@ internal sealed class DDMOGFiveNodeFamiliesDocument : IScribeDocumentDefinition
                     + "in the two sign classes must have equal sums. Hence the total of all cycle labels "
                     + "is even. For triangles with p congruent to two modulo four there are 3p labels, "
                     + "whose total is odd at every base order.")),
-                Paragraph(Text("The five-square seed uses cyclic offset rows (1,2,5,4), (3,8,7,6), "
-                    + "(9,10,14,13), (11,15,16,12) and (17,19,18,20). The eight-triangle seed uses "
+                Paragraph(Text("The six-square seed uses cyclic offset rows (1,2,6,7), (4,9,8,13), "
+                    + "(11,15,14,18), (3,10,5,12), (16,19,17,20) and (21,23,22,24). "
+                    + "The two opposite-vertex gaps in each square have the same magnitude. "
+                    + "The eight-triangle seed uses "
                     + "(1,2,4), (3,6,5), (7,10,8), (9,11,12), (13,14,18), (15,20,16), "
                     + "(17,22,21) and (19,23,24). Each uses magnitudes "
                     + "1 through 5, with equal counts and equal offset sums in the two sign classes "
@@ -45,7 +47,7 @@ internal sealed class DDMOGFiveNodeFamiliesDocument : IScribeDocumentDefinition
                     + "(15,19,18), (17,20,21), (22,25,26) and (23,27,24). To obtain the cycle labels, "
                     + "add the base order to each offset. Both labelings balance on magnitudes 1 through 5.")),
                 Paragraph(Text("Append consecutive translated copies of a balanced single square using "
-                    + "magnitude 1 to reach every square count of at least five. For triangles, append a "
+                    + "magnitude 1 to reach every square count of at least six. For triangles, append a "
                     + "balanced block of four triangles using magnitudes 1, 2 and 3. Both appended blocks "
                     + "have equal sign counts and offset sums at each of their magnitudes, so they balance "
                     + "at their translated positions. Their supports lie within the seed support. "
