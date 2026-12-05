@@ -1,0 +1,1 @@
+{"statement_id":"sha256:a84f1d8825a9ff5e40d2416794e0653810c733921d1a123279a4acc5d48cc5e6","declarations":[{"declaration_name_key":"ns(ns(ns(ns(ns(ns(n0,2:D5),2:S3),7:Quantum),10:AURICOmega),13:LabelledQubit),29:critical_mean_and_lower_limit)","kind":"theorem","libraries":["Aesop","Batteries","Init","Lean","Mathlib","Std"],"axioms":["Classical.choice","Quot.sound","propext"]}]}
