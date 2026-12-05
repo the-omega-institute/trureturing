@@ -140,31 +140,7 @@ Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_steps_a
 
 Both factorizations begin with the initial directive letter at zero and advance to one.
 
-**Theorem 1.12 (zivLempelFactor_unique).**
-
-Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.zivLempelFactor_unique`
-
-*Proof.* Machine-checked in Lean as `D5/S1/Words/Episturmian/GreedyPalindromicFactors.zivLempelFactor_unique` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Two shortest new palindrome choices at the same cut are equal as words.
-
-**Theorem 1.13 (crochemoreFactor_unique).**
-
-Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.crochemoreFactor_unique`
-
-*Proof.* Machine-checked in Lean as `D5/S1/Words/Episturmian/GreedyPalindromicFactors.crochemoreFactor_unique` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Two Crochemore choices at the same cut are equal, with the same uniqueness in the singleton fallback.
-
-**Definition 1.14 (factorCuts).**
+**Definition 1.12 (factorCuts).**
 
 Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.factorCuts`
 
@@ -176,7 +152,7 @@ Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.factorCuts`
 
 Begin at zero and iterate the second component of the cut step.
 
-**Definition 1.15 (PartitionsWord).**
+**Definition 1.13 (PartitionsWord).**
 
 Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.PartitionsWord`
 
@@ -188,7 +164,7 @@ Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.PartitionsWord
 
 Every chosen factor is positive, occurs at its cut and ends at the next cut. Each position belongs to exactly one factor interval. Every finite concatenation recovers the entire prefix through its endpoint.
 
-**Theorem 1.16 (greedy_factorizations_of_unbounded_weights).**
+**Theorem 1.14 (greedy_factorizations_of_unbounded_weights).**
 
 Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_unbounded_weights`
 
@@ -200,19 +176,7 @@ Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factori
 
 When every cut is exceeded by a directive weight, both local rules hold at every cut. Iterating each rule from zero partitions the whole closure word.
 
-**Theorem 1.17 (greedy_factorizations_of_directive_changes).**
-
-Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_directive_changes`
-
-*Proof.* Machine-checked in Lean as `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_directive_changes` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Arbitrarily late adjacent changes suffice for both greedy rules at every cut and both complete partitions of the closure word.
-
-**Theorem 1.18 (greedy_factorizations_of_aperiodic).**
+**Theorem 1.15 (greedy_factorizations_of_aperiodic).**
 
 Lean statement: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_aperiodic`
 
@@ -233,17 +197,14 @@ For every standard closure word over a finite alphabet with no positive eventual
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.OccursEarlier`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.PalindromicPrefix`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.PartitionsWord`
-- Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.crochemoreFactor_unique`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.crochemoreStep`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.crochemoreStep_spec`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.factorCuts`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.firstFailedSubtraction`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_aperiodic`
-- Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_directive_changes`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_factorizations_of_unbounded_weights`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.greedy_steps_at_zero`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.palindromic_prefix_iff_centralSlice`
-- Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.zivLempelFactor_unique`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.zivLempelStep`
 - Truth anchor: `D5/S1/Words/Episturmian/GreedyPalindromicFactors.zivLempelStep_spec`
 - Dependency: [D5/S1/Words/Episturmian/PalindromicCutAddresses](PalindromicCutAddresses.md)

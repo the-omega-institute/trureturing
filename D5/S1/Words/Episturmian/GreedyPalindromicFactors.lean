@@ -478,30 +478,6 @@ theorem greedy_steps_at_zero (Delta : Nat → Fin d) (hex : ∃ n, 0 < weight De
       palClosure_of_palindrome [Delta 0] (List.Palindrome.singleton (Delta 0))
   simp [zivLempelStep, crochemoreStep, hk, firstFailedSubtraction, centralSlice, hcentral]
 
-/-- Two candidate factors at the same cut and of the same length are equal. -/
-private theorem occurrence_eq_of_length {w : Nat → Fin d} {i : Nat} {p q : List (Fin d)}
-    (hp : Occurrence w p i) (hq : Occurrence w q i) (hlen : p.length = q.length) :
-    p = q := by
-  unfold Occurrence at hp hq
-  rw [hlen] at hp
-  exact hp.symm.trans hq
-
-theorem zivLempelFactor_unique {w : Nat → Fin d} {i : Nat} {p q : List (Fin d)}
-    (hp : IsZivLempelFactor w i p) (hq : IsZivLempelFactor w i q) : p = q := by
-  exact occurrence_eq_of_length hp.1.2.2 hq.1.2.2
-    (Nat.le_antisymm (hp.2.2 q hq.1 hq.2.1) (hq.2.2 p hp.1 hp.2.1))
-
-theorem crochemoreFactor_unique {w : Nat → Fin d} {i : Nat} {p q : List (Fin d)}
-    (hp : IsCrochemoreFactor w i p) (hq : IsCrochemoreFactor w i q) : p = q := by
-  rcases hp.2 with ⟨hep, hmaxp⟩ | ⟨hep, hnonep⟩
-  · rcases hq.2 with ⟨heq, hmaxq⟩ | ⟨_, hnoneq⟩
-    · exact occurrence_eq_of_length hp.1.2.2 hq.1.2.2
-        (Nat.le_antisymm (hmaxq p hp.1 hep) (hmaxp q hq.1 heq))
-    · exact (hnoneq p hp.1 hep).elim
-  · rcases hq.2 with ⟨heq, _⟩ | ⟨heq, _⟩
-    · exact (hnonep q hq.1 heq).elim
-    · exact hep.trans heq.symm
-
 /-- Iterate a factor rule by starting at cut zero and taking the next cut. -/
 def factorCuts {α : Type} (step : Nat → List α × Nat) : Nat → Nat
   | 0 => 0
@@ -576,18 +552,6 @@ theorem greedy_factorizations_of_unbounded_weights (Delta : Nat → Fin d)
     exact ⟨h.1, h.2.1⟩
   exact ⟨hz, hc, partitionsWord_of_steps _ z (fun i => ⟨(hz i).1.1, (hz i).2⟩),
     partitionsWord_of_steps _ c (fun i => ⟨(hc i).1.1, (hc i).2⟩)⟩
-
-/-- Infinitely many adjacent directive changes suffice for both greedy
-palindromic factorizations, including directives with unbounded runs. -/
-theorem greedy_factorizations_of_directive_changes (Delta : Nat → Fin d)
-    (hchanges : ∀ n, ∃ m ≥ n, Delta (m+1) ≠ Delta m) :
-    let hw := weight_unbounded_of_directive_changes Delta hchanges
-    let z := fun i => zivLempelStep Delta i (hw i)
-    let c := fun i => crochemoreStep Delta i (hw i)
-    (∀ i, IsZivLempelFactor (cDelta Delta) i (z i).1 ∧ (z i).2 = i + (z i).1.length) ∧
-    (∀ i, IsCrochemoreFactor (cDelta Delta) i (c i).1 ∧ (c i).2 = i + (c i).1.length) ∧
-    PartitionsWord (cDelta Delta) z ∧ PartitionsWord (cDelta Delta) c :=
-  greedy_factorizations_of_unbounded_weights Delta _
 
 /-- Jahannia et al., Problem 49, for aperiodic standard episturmian words
 on a finite alphabet. The standard word is built by iterated palindromic
