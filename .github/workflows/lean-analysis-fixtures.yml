@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - ordinary-retirement-evidence
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'ordinary-retirement-evidence' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -253,3 +254,75 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  ordinary-retirement-evidence:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'ordinary-retirement-evidence' && github.ref == 'refs/heads/integration-ci-ordinary-retirement-evidence-fe9fe55c613f-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+        case: [test, gate-pull-request, gate-push, historical, program, rollback, restored]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    env:
+      RETIREMENT_REFS: '{"base":"ed9b2f60c6b96047d7bfde85308c96b632544591","retired":"fe9fe55c613f8a74b7f73fcef160237e859de378","rollback":"2ec710d94a89b348ca655222c1f676a8e6591158","restored":"b219395b274c63c3ee15e383ad82f64a168769f5","historical":"5a3173588a86792ff9830f3e4399a5d852249a25","base_pin":{"version":"v0.1.1-pr.133.333.ga7985b1df1fd","sha256":"17d5c556b6ec4a855bf2fbe719dfafe044c1335a073d87f05dfb82f207640c83","source_sha":"a7985b1df1fda32edec2877343d7bd0494961163","previous_pin":"dfee2c096b631392fda94d44d849a6f7bc6b3cac"},"historical_pin":{"version":"v0.1.1-pr.121.190.g95fed2938c46","sha256":"a0918fc7667ada5fd56a6ff370b0fee6560065b999d7283d0f9e138ca20bdf08","source_sha":"95fed2938c463a4e2fceb9215cf940c1f0a25017","previous_pin":"06bdaf7fc3af5883d3d01d4af462909e5b8bcd3d"}}'
+      RETIREMENT_CASE: ${{ matrix.case }}
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/ordinary-retirement-evidence
+          persist-credentials: false
+      - name: Save the observer outside the host checkout
+        run: cp -R controller/.github/fixtures/ordinary-retirement-evidence "$RUNNER_TEMP/retirement-observer"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: ${{ fromJSON(env.RETIREMENT_REFS)[matrix.case] || fromJSON(env.RETIREMENT_REFS).retired }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Restore the recorded ordinary comparison ref
+        env:
+          ACCEPTED_BASE: ${{ fromJSON(env.RETIREMENT_REFS).base }}
+        run: |
+          git fetch --quiet --no-tags --depth=2 origin "$ACCEPTED_BASE"
+          git update-ref refs/remotes/origin/dev "$ACCEPTED_BASE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Supply the time command used by the published CI budget
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - name: Install the pinned current Lean toolchain
+        if: matrix.case != 'historical'
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Run the public host command
+        run: python3 -I -B "$RUNNER_TEMP/retirement-observer/replay.py"
+      - name: Preserve receipts and raw outputs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ordinary-retirement-evidence-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/retirement-results
+          if-no-files-found: error
+          retention-days: 14

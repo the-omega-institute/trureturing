@@ -1,0 +1,151 @@
+"""Measure real Make commands on one frozen retirement tree and its controls."""
+from pathlib import Path
+import hashlib
+import json
+import os
+import platform
+import re
+import runpy
+import signal
+import subprocess
+import tarfile
+import time
+
+origin = runpy.run_path(str(Path(__file__).with_name('provenance.py')))
+root = Path.cwd()
+out = Path(os.environ['RUNNER_TEMP'])/'retirement-results'
+out.mkdir(exist_ok=True)
+config = json.loads(os.environ['RETIREMENT_REFS'])
+case = os.environ['RETIREMENT_CASE']
+expected = config.get(case, config['retired'])
+product = Path('.lake/build/lib/lean/D5Checks/CompareLocalDecls.olean')
+input_file = Path('src/D5Checks/CompareLocalDecls.lean')
+lock = 'Meta/tools-release.json'
+cache = Path('build/tools-releases')
+env_keys = ('BASE','CHECK_BASE','PURPOSE','FULL_BUILD','STRATALINT_ACCEPT_COLD_BUILD','LAKE_CACHE_DIR','LAKE_RESTORE_ARTIFACTS','LEAN_NUM_THREADS')
+
+def git(*args):
+    return subprocess.check_output(['git',*args], text=True).strip()
+
+def save():
+    temp = out/'results.part'
+    temp.write_text(json.dumps(result,indent=2)+'\n')
+    temp.replace(out/'results.json')
+
+def digest(file):
+    with file.open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest()
+
+def hash_artifacts():
+    names = ['.lake/build/stratalint/scoped-lean-report.json','build/stratalint-ci/local-gate.json',str(product)]
+    found = {p:digest(Path(p)) for p in names if Path(p).is_file()}
+    for folder in (Path('.lake/build/lean-inspector'), Path('.lake/build/lib/lean/D5Checks')):
+        if folder.is_dir():
+            found.update({str(p):digest(p) for p in folder.rglob('*.olean') if p.is_file()})
+    return found
+
+def run(label, command):
+    row = {'argv':command,'exit':None,'timed_out':False,'markers':[]}
+    result['commands'][label] = row
+    save()
+    started=time.monotonic()
+    with (out/(label+'.log')).open('wb') as log:
+        proc=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
+        def expire(*_):
+            row['timed_out']=True
+            save()
+            os.killpg(proc.pid,signal.SIGTERM)
+            signal.signal(signal.SIGALRM,lambda *_: os.killpg(proc.pid,signal.SIGKILL))
+            signal.alarm(45)
+        signal.signal(signal.SIGALRM,expire)
+        signal.alarm(320*60 if label in ('test','gate','program','historical-test') else 15*60)
+        for data in proc.stdout:
+            log.write(data)
+            log.flush()
+            line=data.decode(errors='replace').rstrip()
+            if line.startswith(('CI_','LEAN_CACHE ','COLD_BUILD_REFUSED','INFRASTRUCTURE_FAILURE','make: ***','error:','Usage: trureturing-compiled-judge-runtime','Installed tools')):
+                row['markers'].append(line[:1600])
+                print(line[:600],flush=True)
+                save()
+        row['exit']=proc.wait()
+        signal.alarm(0)
+    row['seconds']=round(time.monotonic()-started,2)
+    row['log_sha256']=digest(out/(label+'.log'))
+    installer = re.compile(rb'(?:python[0-9.]*\s+(?:-[IB]\s+)*|/)[^\n ]*\.github/scripts/install-tools\.py[^\n]*')
+    with (out/(label+'.log')).open('rb') as lines:
+        indicators = {match.group()[:600].decode(errors='replace') for line in lines
+                      for pattern in (origin['AGGREGATE_LOG'], installer) for match in pattern.finditer(line)}
+    row['aggregate_indicators'] = sorted(indicators)
+    save()
+    return row
+
+revision=git('rev-parse','HEAD')
+assert revision==expected and git('status','--porcelain')==''
+assert not any(Path(name).exists() for name in ['tools','.lake',str(cache)])
+assert all(key not in os.environ for key in env_keys)
+assert git('rev-parse','origin/dev')==config['base']
+assert (case=='historical')==Path(lock).is_file()
+result={'case':case,'refs':config,'revision':revision,'tree':git('rev-parse','HEAD^{tree}'),
+        'platform':platform.system(),'arch':platform.machine(),'origin_dev':git('rev-parse','origin/dev'),
+        'initial_clean':True,'env':{key:os.environ.get(key) for key in env_keys},'commands':{}}
+save()
+event_file=out/'aggregate-events.jsonl'
+event_file.touch()
+watcher=subprocess.Popen(['node',Path(__file__).with_name('watch.cjs'),root,event_file],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+assert watcher.stdout.readline()==b'ready\n'
+source=None
+try:
+    if case=='historical':
+        pin=json.loads(Path(lock).read_bytes())
+        assert pin==config['historical_pin']
+        install=run('install',['make','install-tools'])
+        if install['exit']==0:
+            archive=cache/(pin['sha256']+'.tar.gz')
+            assert digest(archive)==pin['sha256']==Path('tools/.release-sha256').read_text().strip()
+            member='tools/lean-inspector/build_inputs.py'
+            with tarfile.open(archive) as tar:
+                raw=tar.extractfile(member).read()
+            assert raw==Path(member).read_bytes()
+            result['installed_member']={'path':member,'sha256':digest(Path(member))}
+            toolchain=run('historical-toolchain',['bash','tools/scripts/workflow/install-lean-toolchain.sh','lean-toolchain'])
+            if toolchain['exit']==0:
+                os.environ['PATH']=str(Path.home()/'.elan/bin')+os.pathsep+os.environ['PATH']
+                run('historical-test',['make','test','BASE=HEAD'])
+    elif case.startswith('gate-'):
+        purpose=case.removeprefix('gate-')
+        args=[] if purpose=='pull-request' else ['PURPOSE=push']
+        run('plan',['make','gate-plan',*args])
+        run('gate',['make','gate',*args])
+    elif case=='test':
+        run('test',['make','test'])
+    else:
+        assert case in ('program','rollback','restored') and not product.exists()
+        source=input_file.read_bytes()
+        input_file.write_bytes(source+b'\n-- Rebuild the actual host program.\n')
+        run('program',['make','test','BASE=HEAD'])
+finally:
+    if source is not None:
+        input_file.write_bytes(source)
+    watcher.stdin.close()
+    assert watcher.wait(timeout=10)==0
+    result['events']=[json.loads(line) for line in event_file.read_text().splitlines()]
+    result['final']={'tools':Path('tools').exists(),'stamp':Path('tools/.release-sha256').exists(),
+                     'lock':Path(lock).is_file(),'git_status':git('status','--porcelain'),
+                     'archives':{p.name:digest(p) for p in cache.glob('*.tar.gz')}}
+    save()
+    if case!='historical':
+        try:
+            archives=origin['archive_observations'](result['events'],result['final']['archives'])
+            result['provenance']=origin['attribution'](Path('tools'),archives)
+        except (ValueError,OSError,RuntimeError,subprocess.SubprocessError,tarfile.TarError) as error:
+            result['provenance']={'files':{},'links':{},'verified_files':{},'verified_links':{},
+                                  'component_archives':{},'unattributed_files':[],'unattributed_links':[],
+                                  'verification_errors':[{'message':str(error),'type':type(error).__name__}]}
+        save()
+    result['artifacts']=hash_artifacts()
+    if product.is_file():
+        (out/'CompareLocalDecls.olean').write_bytes(product.read_bytes())
+    log=out/'program.log'
+    result['rollback_diagnostic']=log.is_file() and b'Usage: trureturing-compiled-judge-runtime' in log.read_bytes()
+    assert not git('diff','HEAD','--name-only')
+    save()
