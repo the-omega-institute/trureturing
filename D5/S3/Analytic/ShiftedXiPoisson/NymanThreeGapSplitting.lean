@@ -136,7 +136,7 @@ private theorem triangle_bounded : Bornology.IsBounded triangle := by
 noncomputable def simplexExp (α β γ : ℝ) (x : Fin 2 → ℝ) : ℝ :=
   Real.exp (x 0 * α + x 1 * β + (1 - (x 0 + x 1)) * γ)
 
-private theorem simplexExp_continuous (α β γ : ℝ) : Continuous (simplexExp α β γ) := by
+theorem simplexExp_continuous (α β γ : ℝ) : Continuous (simplexExp α β γ) := by
   unfold simplexExp
   fun_prop
 
