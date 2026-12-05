@@ -116,7 +116,7 @@ internal sealed class ExternallySupportedIndependenceDocument : IScribeDocumentD
 
             Paragraph(Text("Rank compression gives two times the number of strictly smaller distinct endpoints plus two. The resulting natural endpoints are positive and at most four times the number of labels plus two.")),
             Theorem("compression-overlap", "compress_meets", "Rank compression preserves intersection",
-                OrdinaryEndpoints(OrderedEndpoints(All("u", V, All("v", V, IffOf(Call("meets", Call("compress", L, R), X, Y), Overlap()))))),
+                OrdinaryEndpoints(OrderedEndpoints(All("u", V, All("v", V, IffOf(Call("meets", Call("compress", L, R), X, Y), Overlap())))), needsEquality: false),
                 "The closed-interval comparisons preserve equality and order."),
             Theorem("compression-graph", "compress_graph", "Rank compression preserves the labelled graph",
                 OrdinaryEndpoints(OrderedEndpoints(Equal(Call("graph", Call("compress", L, R)), SourceGraph))),
@@ -194,9 +194,12 @@ internal sealed class ExternallySupportedIndependenceDocument : IScribeDocumentD
         FiniteScope(All("I", Labels, body), needsEquality);
     private static Formula Endpoints(Formula body) =>
         FiniteScope(All("A", EndpointType, Instance(Call("LinearOrder", A), OrderedEndpoints(body))));
-    private static Formula OrdinaryEndpoints(Formula body) =>
-        All("V", VertexType, All("A", EndpointType, Instance(Call("Fintype", V),
-            Instance(Call("DecidableEq", V), Instance(Call("LinearOrder", A), body)))));
+    private static Formula OrdinaryEndpoints(Formula body, bool needsEquality = true)
+    {
+        var ordered = Instance(Call("LinearOrder", A), body);
+        return All("V", VertexType, All("A", EndpointType, Instance(Call("Fintype", V),
+            needsEquality ? Instance(Call("DecidableEq", V), ordered) : ordered)));
+    }
     private static Formula OrderedEndpoints(Formula body) =>
         All("l", EndpointMap, All("r", EndpointMap, Then(Order, body)));
 

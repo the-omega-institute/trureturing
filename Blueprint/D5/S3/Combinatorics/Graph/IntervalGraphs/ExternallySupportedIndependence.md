@@ -204,7 +204,7 @@ Rank compression gives two times the number of strictly smaller distinct endpoin
 
 **Theorem 1.17 (Rank compression preserves intersection).**
 
-$$\forall V \in \mathrm{Type}\left(i\right),\; \forall A \in \mathrm{Type}\left(j\right),\; [\mathrm{Fintype}\left(V\right)] [\mathrm{DecidableEq}\left(V\right)] [\mathrm{LinearOrder}\left(A\right)] \forall l \in V \to A,\; \forall r \in V \to A,\; \left(\forall v \in V,\; l\left(v\right) \le r\left(v\right)\right) \Rightarrow \left(\forall u \in V,\; \forall v \in V,\; \mathrm{meets}\left(\mathrm{compress}\left(l, r\right), u, v\right) \Leftrightarrow \left(l\left(u\right) \le r\left(v\right) \land l\left(v\right) \le r\left(u\right)\right)\right)$$
+$$\forall V \in \mathrm{Type}\left(i\right),\; \forall A \in \mathrm{Type}\left(j\right),\; [\mathrm{Fintype}\left(V\right)] [\mathrm{LinearOrder}\left(A\right)] \forall l \in V \to A,\; \forall r \in V \to A,\; \left(\forall v \in V,\; l\left(v\right) \le r\left(v\right)\right) \Rightarrow \left(\forall u \in V,\; \forall v \in V,\; \mathrm{meets}\left(\mathrm{compress}\left(l, r\right), u, v\right) \Leftrightarrow \left(l\left(u\right) \le r\left(v\right) \land l\left(v\right) \le r\left(u\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/IntervalGraphs/ExternallySupportedIndependence.compress_meets` (`✓ std3`). ∎
 

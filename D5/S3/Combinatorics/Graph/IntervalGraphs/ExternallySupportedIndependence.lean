@@ -533,7 +533,7 @@ private theorem endpointRank_strict (l r : V → A) {a b : A}
 
 omit [DecidableEq V] in
 private theorem endpointRank_le_iff (l r : V → A) {a b : A}
-    (_ha : a ∈ endpoints l r) (hb : b ∈ endpoints l r) :
+    (hb : b ∈ endpoints l r) :
     endpointRank l r a ≤ endpointRank l r b ↔ a ≤ b := by
   constructor
   · intro h
@@ -562,14 +562,14 @@ def compress (l r : V → A) (h : ∀ v, l v ≤ r v) : Representation V where
   right v := endpointRank l r (r v)
   ordered v := endpointRank_mono l r (h v)
 
+omit [DecidableEq V] in
 /-- Ties and all interval intersections are preserved by rank compression. -/
 theorem compress_meets (l r : V → A) (h : ∀ v, l v ≤ r v) (u v : V) :
     (compress l r h).meets u v ↔ l u ≤ r v ∧ l v ≤ r u := by
-  have hl (u : V) : l u ∈ endpoints l r := by simp [endpoints]
   have hr (u : V) : r u ∈ endpoints l r := by simp [endpoints]
   change (endpointRank l r (l u) ≤ endpointRank l r (r v) ∧
     endpointRank l r (l v) ≤ endpointRank l r (r u)) ↔ _
-  rw [endpointRank_le_iff l r (hl u) (hr v), endpointRank_le_iff l r (hl v) (hr u)]
+  rw [endpointRank_le_iff l r (hr v), endpointRank_le_iff l r (hr u)]
 
 /-- The interval graph associated to the original ordered endpoints. -/
 def originalGraph (l r : V → A) : SimpleGraph V where
