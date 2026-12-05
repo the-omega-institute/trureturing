@@ -27,16 +27,21 @@ internal sealed class NymanFourthGapFixedTailDocument : IScribeDocumentDefinitio
                         + "has absolute value at most C(1 + i)/(k(1 + λ)).")),
                     Paragraph(Text(
                         "The cutoff k determines all four moving rates throughout the order shifts. "
-                        + "The consecutive-order recurrence removes one exponential rate. "
-                        + "The remaining three-rate term retains the geometric rate r, giving "
-                        + "an order increment of at most a constant times k²/((1 + λ)(1 + s)). "
-                        + "Summing i increments transfers the estimate at order k to order k − i.")),
+                        + "The consecutive-order increment is a three-rate remainder plus the "
+                        + "four-rate remainder multiplied by exp(a/k) − 1. Both terms retain r. "
+                        + "Multiplication by (1 + λ)(1 + s) bounds the three-rate remainder by "
+                        + "a constant times k² and the four-rate remainder by a constant times k³. "
+                        + "The displacement |exp(a/k) − 1| is at most a constant times 1/k. "
+                        + "Summing the resulting weighted increment bound i times transfers "
+                        + "the estimate at order k to order k − i.")),
                     Paragraph(Text(
                         "Prepending a fixed rate t gives a first-order recurrence with coefficient t. "
-                        + "Its stationary comparison value divides by 1 − t. The starting discrepancy "
-                        + "at order zero and the errors at earlier orders are bounded using the "
-                        + "geometric sum and its first moment. Induction over L introduces one factor "
-                        + "1/(1 − t) per rate and preserves both decays. The bound includes order zero "
+                        + "If the input has comparison value T, the output has comparison value "
+                        + "T/(1 − t). The reciprocal product bounds the order-zero remainder. "
+                        + "Starting with that bound, the recurrence preserves an error estimate "
+                        + "affine in the shift k − n at each order n ≤ k. Induction over L "
+                        + "introduces a factor 1/(1 − t) into the comparison value for each rate "
+                        + "and preserves both error weights. The bound includes order zero "
                         + "and allows empty tails and repeated rates."))),
                 DescribeRole.Theorem)),
         [
