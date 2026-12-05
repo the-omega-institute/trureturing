@@ -166,11 +166,13 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/Reattachment.rooted_mul`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/Reattachment.rooted_mul` (`✓ std3`). ∎
 
-*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
-Under OneCut G a L R, the rooted count at a on L ∪ R is the product of the rooted counts at a on L and R. Restriction to the two sides identifies the rooted sets with pairs of rooted sets in the pieces. This is the one-vertex core case of Lemma 6(b), recorded as (G1).
+Under OneCut G a L R, the rooted count at a on L ∪ R is the product of the rooted counts at a on L and R. Lean uses Nat.card for these families, with no finiteness hypothesis on the vertex type. For finite connected sides, Lemma 6(b) and (G1) in §2.3 give this formula with {a} as the connected singleton core and the two sides as connected rooted pieces in the sense of §2.1. The repository proof under OneCut alone restricts each rooted set to both sides and takes unions as the inverse, so disconnected sides are allowed.
 
 **Theorem 1.15 (Count through a trunk vertex).**
 
@@ -220,7 +222,7 @@ $$(\operatorname{total}\left(H\right) + v \cdot x = \operatorname{total}\left(G\
 
 *Commentary.*
 
-Let G have a finite vertex type and suppose OneCut G a L R, L ∪ R is the entire vertex type, and r belongs to L. Write H = move G a r L R, x = rooted G a L, y = rooted G r L, z = joint G a r L, and v = rooted G a R − 1. Under these same hypotheses the new total plus vx equals the old total plus vy, the new rooted count at r is (v+1)y, and the old rooted count at r is y+vz. The total-count comparison is the re-hanging identity of Lemma 32 written without subtracting natural counts.
+Let G have a finite vertex type and suppose OneCut G a L R, L ∪ R is the entire vertex type, and r belongs to L. Write H = move G a r L R, x = rooted G a L, y = rooted G r L, z = joint G a r L, and v = rooted G a R − 1. Under these same hypotheses the new total plus vx equals the old total plus vy, the new rooted count at r is (v+1)y, and the old rooted count at r is y+vz. Lemma 32 in §6.2 gives the total-count comparison for a connected trunk, a connected rooted branch, and distinct attachment vertices a and r. The repository derives the comparison by applying the total-count formula at both cuts and identifying the two trunk counts and the two branch counts.
 
 **Theorem 1.19 (Strict improvement at the destination).**
 

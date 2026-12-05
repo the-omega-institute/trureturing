@@ -6,7 +6,6 @@
    utility: none
    digest: Restriction and union give marked induced-set counts at a one-vertex cut. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.Cactus.CycleGraft
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
@@ -27,9 +26,6 @@ open SimpleGraph
 open D5.S3.Combinatorics.Graph.Cactus.CycleGraft
 
 namespace D5.S3.Combinatorics.Graph.Cactus.MarkedAttachments
-
-open private connected_inter_at_cut connected_union_at_root count_through_or_avoiding
-  from D5.S3.Combinatorics.Graph.Cactus.CycleGraft
 
 /-- Connected induced vertex sets inside U and containing M. -/
 abbrev MarkedSets {V : Type*} (G : SimpleGraph V) (U M : Set V) :=

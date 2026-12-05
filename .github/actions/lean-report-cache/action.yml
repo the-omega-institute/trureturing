@@ -10,6 +10,9 @@ inputs:
   report-selection:
     required: false
     description: PR Report roots and members selected by the Inspector
+  report-runtime-profile:
+    required: false
+    description: Pinned runtime for the protected PR Report selection
 outputs:
   facts-manifest:
     description: Local selection of restored protected Report facts

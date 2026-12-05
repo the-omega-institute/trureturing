@@ -156,10 +156,13 @@ jobs:
             .github/actions/lean-cache-produce/action.yml
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-project-handoff/mise.toml
+            Meta/release-checkpoint/mise.toml
+            Meta/checkpoint-workspace/mise.toml
             .github/actions/lean-cache-release-seed/*
             .github/actions/lean-compile-layer/*
             .github/actions/lean-compile-checkpoint/*
             .github/actions/lean-report-compile-checkpoint/progress.py
+            Meta/compile-progress/mise.toml
             .github/actions/lean-recover-layer/*
             Meta/verification-previous-base/mise.toml
             Meta/verification-selected-base/mise.toml
@@ -168,6 +171,7 @@ jobs:
             Meta/verification-sparse-base/mise.toml
             .github/actions/lean-release-base/*
             .github/workflows/ci-lean-release-compile.yml
+            Meta/cold-compiler-support/mise.toml
             .github/actions/lean-cache-shards/*
             .gitignore
             D5/*.lean

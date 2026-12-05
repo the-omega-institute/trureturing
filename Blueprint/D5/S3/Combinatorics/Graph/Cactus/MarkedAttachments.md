@@ -94,11 +94,13 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/MarkedAttachments.total_count`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/MarkedAttachments.total_count` (`✓ std3`). ∎
 
-*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
-Let G be a simple graph on a finite vertex type and suppose OneCut G a L R. The connected-set count on L ∪ R plus one equals the sum of the counts on L and R plus the product of their rooted excesses at a. Each excess is its rooted count minus one. The extra one corrects for the cut singleton counted on both sides. Lemma 6(a) gives the same count by gluing one side to the other.
+Let G be a simple graph on a finite vertex type and suppose OneCut G a L R. The connected-set count on L ∪ R plus one equals the sum of the counts on L and R plus the product of their rooted excesses at a. Each excess is its rooted count minus one. The extra one corrects for the cut singleton counted on both sides. Lemma 6(a) in §2.3 gives this identity when the induced graph on L is a connected core and the induced graph on R is a connected rooted piece as in §2.1. Under OneCut alone, restriction and union count sets through a by a product, and sets avoiding a lie on exactly one side. The latter count includes sets in components disjoint from a.
 
 **Theorem 1.9 (Connectivity of a one-cut union).**
 

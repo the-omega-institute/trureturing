@@ -52,7 +52,7 @@ private theorem triple_boundary (r t z s : ℝ) (n : ℕ) :
 
 open scoped BigOperators
 
-private theorem homogeneous_cons (r : ℝ) (rates : List ℝ) (n : ℕ) :
+theorem homogeneous_cons (r : ℝ) (rates : List ℝ) (n : ℕ) :
     positiveRemainder (r :: rates) n 0 =
       ∑ i ∈ Finset.range (n + 1), r ^ i * positiveRemainder rates (n - i) 0 := by
   rw [NymanTwoGapFixedTail.remainder_cons_sum, Finset.sum_range_succ]
@@ -253,13 +253,13 @@ private theorem homogeneous_limit (α β γ : ℝ) :
   have : NeZero k := ⟨hk.ne'⟩
   rw [tsum_simplexExp_eq]
 
-private noncomputable def rate (α : ℝ) (k : ℕ) : ℝ := Real.exp (α / k)
+noncomputable def rate (α : ℝ) (k : ℕ) : ℝ := Real.exp (α / k)
 
-private noncomputable def envelope (α β γ : ℝ) : ℝ := Real.exp (max |α| (max |β| |γ|))
+noncomputable def envelope (α β γ : ℝ) : ℝ := Real.exp (max |α| (max |β| |γ|))
 
 private theorem envelope_nonneg (α β γ : ℝ) : 0 ≤ envelope α β γ := Real.exp_nonneg _
 
-private theorem homogeneous_pair_le (α β γ : ℝ) {k n : ℕ} (hn : n ≤ k) :
+theorem homogeneous_pair_le (α β γ : ℝ) {k n : ℕ} (hn : n ≤ k) :
     positiveRemainder [rate α k, rate β k] n 0 ≤ ((n : ℝ) + 1) * envelope α β γ := by
   rw [homogeneous_pair]
   calc
@@ -272,7 +272,7 @@ private theorem homogeneous_pair_le (α β γ : ℝ) {k n : ℕ} (hn : n ≤ k) 
       simpa [rate, envelope] using power_product_le α β γ h
     _ = _ := by simp
 
-private theorem homogeneous_triple_le (α β γ : ℝ) {k n : ℕ} (hn : n ≤ k) :
+theorem homogeneous_triple_le (α β γ : ℝ) {k n : ℕ} (hn : n ≤ k) :
     positiveRemainder [rate α k, rate β k, rate γ k] n 0 ≤
       ((n : ℝ) + 1) ^ 2 * envelope α β γ := by
   rw [homogeneous_triple]
@@ -447,56 +447,14 @@ private theorem fixed_rate_limit {r s M C : ℝ}
     (i : ℕ) : Tendsto (fun k : ℕ =>
       positiveRemainder (r :: rates k) (k - i) s / ((k : ℝ) + 1) ^ 2)
         atTop (𝓝 (C / (1 - r))) := by
-  let W (k : ℕ) := ((k : ℝ) + 1) ^ 2
-  let f (k j : ℕ) := if j < k - i then r ^ j * (positiveRemainder (rates k) (k - i - j) s / W k)
-    else 0
-  have hsum : Summable (fun j : ℕ => r ^ j) := summable_geometric_of_lt_one hr hr'
-  have hpoint (j : ℕ) : Tendsto (f · j) atTop (𝓝 (r ^ j * C)) := by
-    refine ((hl (i + j)).const_mul (r ^ j)).congr' ?_
-    filter_upwards [eventually_gt_atTop (i + j)] with k hk
-    have hj : j < k - i := by omega
-    simp [f, W, hj, Nat.sub_sub]
-  have hdom : ∀ᶠ k : ℕ in atTop, ∀ j, ‖f k j‖ ≤ r ^ j * M := by
-    refine Eventually.of_forall fun k j => ?_
-    have hk : 0 < W k := by dsimp [W]; positivity
-    by_cases hj : j < k - i
-    · have hnonneg := positiveRemainder_nonneg (rates k) (hn k) s hs (k - i - j)
-      rw [show f k j = _ from ite_eq_left hj, Real.norm_of_nonneg (by positivity)]
-      exact mul_le_mul_of_nonneg_left ((div_le_iff₀ hk).mpr (hb k _ (by omega))) (pow_nonneg hr j)
-    · simp [f, hj, mul_nonneg (pow_nonneg hr j) hM]
-  have ht := tendsto_tsum_of_dominated_convergence (hsum.mul_right M) hpoint hdom
-  rw [tsum_mul_right, tsum_geometric_of_lt_one hr hr'] at ht
-  have ht' : Tendsto (fun k : ℕ =>
-      (∑ j ∈ Finset.range (k - i), r ^ j * positiveRemainder (rates k) (k - i - j) s) / W k)
-        atTop (𝓝 (C / (1 - r))) := by
-    rw [show (1 - r)⁻¹ * C = C / (1 - r) by ring] at ht
-    refine ht.congr fun k => ?_
-    rw [tsum_eq_sum (s := Finset.range (k - i)) (fun j hj => by
-      have hlt : ¬ j < k - i := by simpa only [Finset.mem_range] using hj
-      simp [f, hlt])]
-    rw [Finset.sum_div]
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hlt : j < k - i := Finset.mem_range.mp hj
-    simp [f, hlt, mul_div_assoc]
-  have hrate (k : ℕ) : ∀ x ∈ r :: rates k, 0 ≤ x := by simpa using And.intro hr (hn k)
-  let Z (k : ℕ) := r ^ (k - i) * positiveRemainder (r :: rates k) 0 s
-  have hz₀ (k : ℕ) : 0 ≤ Z k :=
-    mul_nonneg (pow_nonneg hr _) (positiveRemainder_nonneg _ (hrate k) s hs 0)
-  have hz₁ (k : ℕ) : Z k ≤ ((k : ℝ) + 1) * 1 := by
-    have hz : Z k ≤ 1 := by
-      simpa only [mul_one] using mul_le_mul (pow_le_one₀ hr hr'.le : r ^ (k - i) ≤ 1)
-        (remainder_zero_le_one _ _ (hrate k) hs) (positiveRemainder_nonneg _ (hrate k) s hs 0)
-        zero_le_one
-    rw [mul_one]
-    exact hz.trans (le_add_of_nonneg_left (Nat.cast_nonneg k))
-  have hZ := linear_over_quadratic_tendsto_zero Z 1 hz₀ hz₁
-  have h := ht'.add hZ
-  rw [add_zero] at h
-  refine h.congr fun k => ?_
-  rw [remainder_cons_sum, add_div]
+  have hInv : Tendsto (fun k : ℕ => ((k : ℝ) + 1)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+  exact NymanTwoGapFixedTail.remainder_cons_weighted_limit hr hr' hs rates hM
+    (fun k => ((k : ℝ) + 1) ^ 2) (fun _ => by positivity)
+    (by simpa only [inv_pow, zero_pow (by decide : (2 : ℕ) ≠ 0)] using hInv.pow 2)
+    hn hb hl i
 
-private theorem moving_tail_limit_bound (α β γ s : ℝ) (hs : 0 ≤ s) (tail : List ℝ)
+theorem moving_tail_limit_bound (α β γ s : ℝ) (hs : 0 ≤ s) (tail : List ℝ)
     (ht : ∀ x ∈ tail, 0 ≤ x ∧ x < 1) :
     let P := reciprocalProduct tail (-1)
     let rates (k : ℕ) := tail ++ [rate α k, rate β k, rate γ k]
@@ -569,7 +527,7 @@ noncomputable def splitTripleGapVector {N : ℕ} (v α β γ : ℝ) (q : Fin N �
   Fin.cons (Real.sqrt (v * Real.exp (α / k)))
     (Fin.cons (Real.sqrt (v * Real.exp (β / k))) (Fin.cons (Real.sqrt (v * Real.exp (γ / k))) q))
 
-private theorem splitTripleGapVector_rates {N : ℕ} {v : ℝ} (hv : 0 ≤ v)
+theorem splitTripleGapVector_rates {N : ℕ} {v : ℝ} (hv : 0 ≤ v)
     (α β γ : ℝ) (q : Fin N → ℝ) (k : ℕ) :
     (List.ofFn fun j => (splitTripleGapVector v α β γ q k j) ^ 2) =
       [v * rate α k, v * rate β k, v * rate γ k] ++
@@ -627,22 +585,20 @@ private theorem moving_tail_normalized_gap {N : ℕ} {v : ℝ} (hv : 0 < v) (α 
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
     rcases hx with rfl | rfl | rfl <;> simp [rate, Real.exp_nonneg]
 
-private theorem moving_tail_binomial_limit (m N : ℕ) {a b v : ℝ} (ha : 0 < a)
+theorem critical_mass_from_gap_asymptotic (m n : ℕ) {a b v : ℝ} (ha : 0 < a)
     (hb : 0 < b) (hcrit : b * v = 1) (d : ℕ) {depthTail : List ℝ}
     (hdepth : (depthRates m a).Perm (List.replicate (d + 1) b ++ depthTail))
     (hdt : ∀ r ∈ depthTail, 0 ≤ r ∧ r < b)
-    (α β γ : ℝ) (q : Fin N → ℝ) (hq : ∀ j, (q j) ^ 2 < v) :
+    (p : ℕ → Fin (n + 1) → ℝ) (weight : ℕ → ℝ) (G M : ℝ)
+    (hgap : ∀ s : ℝ, 0 ≤ s →
+      let f (k : ℕ) := weight k * positiveRemainder (List.ofFn fun j => (p k j) ^ 2) k s /
+        (v ^ k * ((k : ℝ) + 1) ^ 2)
+      Tendsto f atTop (𝓝 (G / (1 + v * s))) ∧ ∀ k, 0 ≤ f k ∧ f k ≤ M) :
     let pd := reciprocalProduct (depthTail.map (· / b)) (-1)
-    let pg := reciprocalProduct ((List.ofFn fun j => (q j) ^ 2).map (· / v)) (-1)
-    let C := (a ^ m)⁻¹ * b ^ (N + 3) * pd * pg / Real.sqrt b
-    Tendsto (fun k : ℕ => higherRemainderMass m k (N + 2) a (splitTripleGapVector v α β γ q k) /
-      (binomialWeight d (N + 2 + k + 1) * ((k : ℝ) + 1) ^ 2)) atTop
-      (𝓝 (C * ∫ x in triangle, simplexExp α β γ x)) := by
-  let n := N + 2
-  let p := splitTripleGapVector v α β γ q
-  let I := ∫ x in triangle, simplexExp α β γ x
+    Tendsto (fun k : ℕ => weight k * higherRemainderMass m k n a (p k) /
+      (binomialWeight d (n + k + 1) * ((k : ℝ) + 1) ^ 2)) atTop
+      (𝓝 ((a ^ m)⁻¹ * b ^ (n + 1) * pd * G / Real.sqrt b)) := by
   let pd := reciprocalProduct (depthTail.map (· / b)) (-1)
-  let pg := reciprocalProduct ((List.ofFn fun j => (q j) ^ 2).map (· / v)) (-1)
   let c := (a ^ m)⁻¹ * b ^ (n + 1)
   have hc : 0 ≤ c := by dsimp [c]; positivity
   have hv : 0 < v := pos_of_mul_pos_right (hcrit ▸ zero_lt_one) hb.le
@@ -659,12 +615,12 @@ private theorem moving_tail_binomial_limit (m N : ℕ) {a b v : ℝ} (ha : 0 < a
   let fd (u : ℝ) (j : ℕ) :=
     positiveRemainder (depthRates m a) j (u ^ 2) / (b ^ j * binomialWeight d j)
   let fg (u : ℝ) (k : ℕ) :=
-    positiveRemainder (List.ofFn fun j => (p k j) ^ 2) k (u ^ 2)⁻¹ /
+    weight k * positiveRemainder (List.ofFn fun j => (p k j) ^ 2) k (u ^ 2)⁻¹ /
       (v ^ k * ((k : ℝ) + 1) ^ 2)
   let f (k : ℕ) (u : ℝ) :=
-    gapRemainder k n (p k) u * depthRemainder m (n + k + 1) a (u ^ 2) / w k
+    weight k * (gapRemainder k n (p k) u * depthRemainder m (n + k + 1) a (u ^ 2)) / w k
   let K (u : ℝ) := (1 + b * u ^ 2)⁻¹ * (1 + v * (u ^ 2)⁻¹)⁻¹
-  let g (u : ℝ) := (c * pd * pg * I) * K u
+  let g (u : ℝ) := (c * pd * G) * K u
   have heq (k : ℕ) (u : ℝ) (hu : 0 < u) : f k u = c * (fd u (n + k + 1) * fg u k) := by
     have hrate : b ^ (n + k + 1) * v ^ k = b ^ (n + 1) := by
       rw [show n + k + 1 = (n + 1) + k by omega, pow_add, mul_assoc, ← mul_pow, hcrit,
@@ -678,23 +634,22 @@ private theorem moving_tail_binomial_limit (m N : ℕ) {a b v : ℝ} (ha : 0 < a
       ring
     rw [hden]
     field_simp [hb.ne', (zero_lt_one.trans_le (binomialWeight_one_le d (n + k + 1))).ne']
-    exact mul_comm _ _
   have hDCT : Tendsto (fun k : ℕ => ∫ u in Ioi (0 : ℝ), f k u) atTop
       (𝓝 (∫ u in Ioi (0 : ℝ), g u)) := by
     refine tendsto_integral_filter_of_dominated_convergence
-      (fun u : ℝ => c * pd * (envelope α β γ * pg) * (1 + u ^ 2)⁻¹) ?_ ?_
+      (fun u : ℝ => c * pd * M * (1 + u ^ 2)⁻¹) ?_ ?_
       ((integrable_inv_one_add_sq.const_mul _).integrableOn) ?_
     · exact Eventually.of_forall fun k =>
-        ((higherRemainder_integrable m k n ha (p k)).div_const _).aestronglyMeasurable
+        (((higherRemainder_integrable m k n ha (p k)).const_mul (weight k)).div_const _).aestronglyMeasurable
     · refine Eventually.of_forall fun k => ?_
       filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
       obtain ⟨hd0, hd1⟩ := (normalizedRemainder_limit_and_bound hb hdt d hdepth
         (u ^ 2) (sq_nonneg u)).2 (n + k + 1)
-      obtain ⟨hg0, hg1⟩ := (moving_tail_normalized_gap hv α β γ q hq (u ^ 2)⁻¹ (by positivity)).2 k
+      obtain ⟨hg0, hg1⟩ := (hgap (u ^ 2)⁻¹ (by positivity)).2 k
       change 0 ≤ fd u (n + k + 1) at hd0
       change fd u (n + k + 1) ≤ pd / (1 + b * u ^ 2) at hd1
       change 0 ≤ fg u k at hg0
-      change fg u k ≤ envelope α β γ * pg at hg1
+      change fg u k ≤ M at hg1
       have hd : fd u (n + k + 1) ≤ pd * (1 + u ^ 2)⁻¹ := by
         refine hd1.trans ?_
         rw [← div_eq_mul_inv]
@@ -703,35 +658,61 @@ private theorem moving_tail_binomial_limit (m N : ℕ) {a b v : ℝ} (ha : 0 < a
         exact le_mul_of_one_le_left (sq_nonneg u) hb1
       rw [heq k u (mem_Ioi.mp hu), Real.norm_of_nonneg (mul_nonneg hc (mul_nonneg hd0 hg0))]
       calc
-        _ ≤ c * ((pd * (1 + u ^ 2)⁻¹) * (envelope α β γ * pg)) :=
+        _ ≤ c * ((pd * (1 + u ^ 2)⁻¹) * M) :=
           mul_le_mul_of_nonneg_left (mul_le_mul hd hg1 hg0 (by positivity)) hc
         _ = _ := by ring
     · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
       have hd := (normalizedRemainder_limit_and_bound hb hdt d hdepth
         (u ^ 2) (sq_nonneg u)).1
-      have hg := (moving_tail_normalized_gap hv α β γ q hq (u ^ 2)⁻¹ (by positivity)).1
+      have hg := (hgap (u ^ 2)⁻¹ (by positivity)).1
       have hs : Tendsto (fun k : ℕ => n + k + 1) atTop atTop := by
         simpa only [add_assoc, add_comm n] using tendsto_add_atTop_nat (n + 1)
       have h := ((hd.comp hs).mul hg).const_mul c
       have ht := h.congr fun k => (heq k u (mem_Ioi.mp hu)).symm
       convert ht using 2
-      change c * pd * pg * I * ((1 + b * _)⁻¹ * (1 + v * _)⁻¹) =
-        c * (pd / (1 + b * _) * (I * pg / (1 + v * _)))
+      change c * pd * G * ((1 + b * _)⁻¹ * (1 + v * _)⁻¹) =
+        c * (pd / (1 + b * _) * (G / (1 + v * _)))
       ring
   have hmass (k : ℕ) : (4 / Real.pi) * (∫ u in Ioi (0 : ℝ), f k u) =
-      higherRemainderMass m k n a (p k) / w k := by
+      weight k * higherRemainderMass m k n a (p k) / w k := by
     rw [higherRemainderMass]
     dsimp only [f]
-    rw [integral_div]
+    rw [integral_div, integral_const_mul]
     ring
   have hvalue : (4 / Real.pi) * (∫ u in Ioi (0 : ℝ), g u) =
-      (c * pd * pg / Real.sqrt b) * I := by
+      c * pd * G / Real.sqrt b := by
     dsimp only [g, K]
     rw [integral_const_mul, mul_left_comm, criticalKernel_integral hb hcrit]
     ring
   have h := hDCT.const_mul (4 / Real.pi)
   rw [hvalue] at h
   exact h.congr hmass
+
+private theorem moving_tail_binomial_limit (m N : ℕ) {a b v : ℝ} (ha : 0 < a)
+    (hb : 0 < b) (hcrit : b * v = 1) (d : ℕ) {depthTail : List ℝ}
+    (hdepth : (depthRates m a).Perm (List.replicate (d + 1) b ++ depthTail))
+    (hdt : ∀ r ∈ depthTail, 0 ≤ r ∧ r < b)
+    (α β γ : ℝ) (q : Fin N → ℝ) (hq : ∀ j, (q j) ^ 2 < v) :
+    let pd := reciprocalProduct (depthTail.map (· / b)) (-1)
+    let pg := reciprocalProduct ((List.ofFn fun j => (q j) ^ 2).map (· / v)) (-1)
+    let C := (a ^ m)⁻¹ * b ^ (N + 3) * pd * pg / Real.sqrt b
+    Tendsto (fun k : ℕ => higherRemainderMass m k (N + 2) a (splitTripleGapVector v α β γ q k) /
+      (binomialWeight d (N + 2 + k + 1) * ((k : ℝ) + 1) ^ 2)) atTop
+      (𝓝 (C * ∫ x in triangle, simplexExp α β γ x)) := by
+  let pg := reciprocalProduct ((List.ofFn fun j => (q j) ^ 2).map (· / v)) (-1)
+  let I := ∫ x in triangle, simplexExp α β γ x
+  have hv : 0 < v := pos_of_mul_pos_right (hcrit ▸ zero_lt_one) hb.le
+  have h := critical_mass_from_gap_asymptotic m (N + 2) ha hb hcrit d hdepth hdt
+    (splitTripleGapVector v α β γ q) (fun _ => 1) (I * pg) (envelope α β γ * pg) (fun s hs => by
+      simpa only [one_mul, pg, I] using moving_tail_normalized_gap hv α β γ q hq s hs)
+  let pd := reciprocalProduct (depthTail.map (· / b)) (-1)
+  have hc : (a ^ m)⁻¹ * b ^ (N + 2 + 1) * pd * (I * pg) / Real.sqrt b =
+      ((a ^ m)⁻¹ * b ^ (N + 3) * pd * pg / Real.sqrt b) * I := by
+    change (a ^ m)⁻¹ * b ^ (N + 3) * pd * (I * pg) / Real.sqrt b = _
+    ring
+  dsimp only at h
+  rw [hc] at h
+  simpa only [one_mul, pd, pg, I] using h
 
 private theorem quadratic_binomial_ratio :
     Tendsto (fun k : ℕ => binomialWeight 2 k / ((k : ℝ) + 1) ^ 2) atTop (𝓝 (1 / 2)) := by

@@ -30,7 +30,8 @@ open DDMOGThreeNodeOrnaments
 open DDMOGThreeNodeOrnaments.OrnamentBlocks
 open AceskaLortRippergerSparsest14
 
-private theorem square_sign_cards {p : ℕ} (e : Fin p × Fin 4 ≃ Fin (p * 4)) (k : ℕ) :
+/-- In square rows, each weight `k` occurs as often as `-k`. -/
+theorem square_sign_cards {p : ℕ} (e : Fin p × Fin 4 ≃ Fin (p * 4)) (k : ℕ) :
     (positive (rowWeight e) k).card = (negative (rowWeight e) k).card := by
   let opposite (v : Fin p × Fin 4) : Fin p × Fin 4 := (v.1, v.2 + 2)
   have twice : ∀ j : Fin 4, j + 2 + 2 = j := by decide
