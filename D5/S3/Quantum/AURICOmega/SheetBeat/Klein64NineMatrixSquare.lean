@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare
+/- GID: D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare
    generality: I
-   mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64NineMatrixSquare
+   mirror-B: D5/B/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -18,7 +18,7 @@ vertex frames of the 24-cell (axis, even half-integer, odd half-integer); column
 three pairings of the four coordinates. A gate is a native bilateral Hurwitz multiplication
 followed by the throat `q ↦ conj(q) i`, exactly as in the two-sheet channel. -/
 
-namespace D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+namespace D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
 
 open Klein64TwoSheetPurity
 open scoped Matrix
@@ -484,4 +484,4 @@ theorem squareNormalize_frameDephase_state (c : ℚ) (a : Fin 3) (ζ : Fin 3 →
   rw [frameDephase_state, squareNormalize_state]
   rfl
 
-end D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+end D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare

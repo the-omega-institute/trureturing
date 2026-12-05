@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.SheetBeat;
 
 internal sealed class Klein64NineMatrixSquareDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.";
+    private const string Module = "D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Nine traceless rational involutions on the quaternion payload form a three-by-three square. "

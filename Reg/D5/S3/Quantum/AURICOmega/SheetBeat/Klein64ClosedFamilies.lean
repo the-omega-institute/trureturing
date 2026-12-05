@@ -1,13 +1,13 @@
-import D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies
+import D5.S3.Quantum.AURICOmega.SheetBeat.Klein64ClosedFamilies
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
 /-! Register the squaring readout of the closed-family classification. -/
-namespace Reg.D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies
+namespace Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64ClosedFamilies
 
 open _root_.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity (Axis Mat)
-open _root_.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
-open _root_.D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies
+open _root_.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
+open _root_.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64ClosedFamilies
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Module
 open scoped Matrix
@@ -101,8 +101,9 @@ def source : Registration arena (type_of% @closed_family_iff) where
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@closed_family_iff) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies.closed_family_iff.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies.Squaring.source
+  unitName :=
+    `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64ClosedFamilies.closed_family_iff.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64ClosedFamilies.Squaring.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -118,7 +119,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64ClosedFamilies
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -131,4 +132,4 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end Squaring
 
-end Reg.D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies
+end Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64ClosedFamilies

@@ -1,12 +1,12 @@
-import D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+import D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
 /-! Register the readouts of the nine-matrix square, the frame dephasing and the beat. -/
-namespace Reg.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+namespace Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
 
 open _root_.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity (Axis Mat)
-open _root_.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+open _root_.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit Module
 open scoped Matrix
@@ -62,8 +62,9 @@ def source : Registration arena (type_of% @trace_coefficients) where
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@trace_coefficients) (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.trace_coefficients.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.TraceCoefficients.source
+    `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.trace_coefficients.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.TraceCoefficients.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -79,7 +80,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
     definition := none
     coordinates := #[0]
     readouts := #[{
@@ -130,8 +131,9 @@ def source : Registration arena (type_of% @transpose_eq_iff_eq_expansion) where
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@transpose_eq_iff_eq_expansion) (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.transpose_eq_iff_eq_expansion.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.Expansion.source
+    `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.transpose_eq_iff_eq_expansion.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.Expansion.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -147,7 +149,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -203,8 +205,9 @@ def source : Registration arena (type_of% @comb_mul_self) where
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@comb_mul_self) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.comb_mul_self.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.Jordan.source
+  unitName :=
+    `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.comb_mul_self.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.Jordan.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -220,7 +223,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
     definition := none
     coordinates := #[]
     readouts := #[{
@@ -276,8 +279,9 @@ def source : Registration arena (type_of% @commute_square_iff) where
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@commute_square_iff) (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.commute_square_iff.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.Commutant.source
+    `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.commute_square_iff.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.Commutant.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -293,7 +297,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
     definition := none
     coordinates := #[0, 2, 3]
     readouts := #[{
@@ -345,8 +349,9 @@ def source : Registration arena (type_of% @frameDephase_eq) where
 
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@frameDephase_eq) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.frameDephase_eq.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.Dephase.source
+  unitName :=
+    `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.frameDephase_eq.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.Dephase.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -362,7 +367,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -417,8 +422,8 @@ def source : Registration arena (type_of% @gateProduct_conj_frameDephase) where
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@gateProduct_conj_frameDephase) (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.gateProduct_conj_frameDephase.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.Comoving.source
+    `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.gateProduct_conj_frameDephase.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.Comoving.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -434,7 +439,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
     definition := none
     coordinates := #[1]
     readouts := #[{
@@ -486,8 +491,9 @@ def source : Registration arena (type_of% @frameDephase_state) where
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@frameDephase_state) (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.frameDephase_state.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.StateDephase.source
+    `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.frameDephase_state.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.StateDephase.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -504,7 +510,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -558,8 +564,8 @@ def source : Registration arena (type_of% @squareNormalize_frameDephase_state) w
 def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@squareNormalize_frameDephase_state) (Realization signature) Unit Unit where
   unitName :=
-    `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.squareNormalize_frameDephase_state.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare.Beat.source
+    `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.squareNormalize_frameDephase_state.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare.Beat.source
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -577,7 +583,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+    owner := `D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -589,4 +595,4 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end Beat
 
-end Reg.D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+end Reg.D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare

@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.SheetBeat;
 
 internal sealed class Klein64ClosedFamiliesDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/AURICOmega/Klein64ClosedFamilies.";
+    private const string Module = "D5/S3/Quantum/AURICOmega/SheetBeat/Klein64ClosedFamilies.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A nonzero rational space of symmetric payload matrices is closed under squaring and "

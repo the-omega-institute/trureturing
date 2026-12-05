@@ -1,12 +1,12 @@
-/- GID: D5/S3/Quantum/AURICOmega/Klein64ClosedFamilies
+/- GID: D5/S3/Quantum/AURICOmega/SheetBeat/Klein64ClosedFamilies
    generality: I
-   mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64ClosedFamilies
+   mirror-B: D5/B/S3/Quantum/AURICOmega/SheetBeat/Klein64ClosedFamilies
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: A nonzero rational space of symmetric payload matrices is squaring-closed and stable under dephasing in the three vertex frames exactly when it is cut out by a squaring-closed choice of one partition in each vertex frame. -/
 
-import D5.S3.Quantum.AURICOmega.Klein64NineMatrixSquare
+import D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
 import Mathlib.Algebra.Algebra.Subalgebra.Basic
 import Mathlib.Algebra.BigOperators.Pi
 import Mathlib.LinearAlgebra.Matrix.Diagonal
@@ -23,7 +23,7 @@ retention `c ≠ 1` splits the family along the frames, and closure under squari
 diagonal part in each frame a unital algebra of functions on four points, which is the
 algebra of functions constant on the blocks of a partition. -/
 
-namespace D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies
+namespace D5.S3.Quantum.AURICOmega.SheetBeat.Klein64ClosedFamilies
 
 open Klein64TwoSheetPurity (Axis Mat)
 open Klein64NineMatrixSquare
@@ -363,4 +363,4 @@ theorem closed_family_iff (U : Submodule ℚ Mat) (c : ℚ) (hc : c ≠ 1) :
         exact ((mem_family r Y).mp hY).2 b t t' h
       · rw [frameDiagonal_frameProj_ne a b hb]
 
-end D5.S3.Quantum.AURICOmega.Klein64ClosedFamilies
+end D5.S3.Quantum.AURICOmega.SheetBeat.Klein64ClosedFamilies

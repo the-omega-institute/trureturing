@@ -8,9 +8,9 @@ The payload coordinates are ordered 1, i, j, k, and Z = diag(1, −1), X is the 
 
 **Theorem 1.1 (Trace pairing of the identity and the square).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.trace_coefficients`
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.trace_coefficients`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.trace_coefficients` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.trace_coefficients` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ For rational α and coefficients ζ, the matrix α I + Σ ζ_{bk} P_{bk} has tra
 
 **Theorem 1.2 (Symmetric matrices are the span of the identity and the square).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.transpose_eq_iff_eq_expansion`
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.transpose_eq_iff_eq_expansion`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.transpose_eq_iff_eq_expansion` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.transpose_eq_iff_eq_expansion` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,9 +32,9 @@ A rational four-by-four matrix X is symmetric exactly when it equals tr(X) I/4 p
 
 **Theorem 1.3 (Jordan law of the square).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.comb_mul_self`
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.comb_mul_self`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.comb_mul_self` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.comb_mul_self` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,9 +44,9 @@ Let C = Σ μ_{bk} P_{bk}. Then C² is |μ|² I plus twice the combination with 
 
 **Theorem 1.4 (Commutant of one matrix of the square).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.commute_square_iff`
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.commute_square_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.commute_square_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.commute_square_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -56,9 +56,9 @@ The matrix α I + Σ ζ P commutes with P_{bk} exactly when every coefficient ou
 
 **Theorem 1.5 (Dephasing in a vertex frame).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.frameDephase_eq`
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.frameDephase_eq`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.frameDephase_eq` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.frameDephase_eq` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -68,9 +68,9 @@ Dephasing with retention c in vertex frame a keeps the diagonal in that frame an
 
 **Theorem 1.6 (Comoving frames along a gate sequence).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.gateProduct_conj_frameDephase`
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.gateProduct_conj_frameDephase`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.gateProduct_conj_frameDephase` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.gateProduct_conj_frameDephase` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -80,9 +80,9 @@ Each native gate is a bilateral Hurwitz multiplication followed by q ↦ conj(q)
 
 **Theorem 1.7 (Dephasing in coefficients).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.frameDephase_state`
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.frameDephase_state`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.frameDephase_state` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.frameDephase_state` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -92,9 +92,9 @@ For the single-sheet matrix (I + Σ ζ P)/4, dephasing in frame a keeps the thre
 
 **Theorem 1.8 (One beat in coefficients).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.squareNormalize_frameDephase_state`
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.squareNormalize_frameDephase_state`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.squareNormalize_frameDephase_state` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.squareNormalize_frameDephase_state` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -104,12 +104,12 @@ Dephase in frame a, square and divide by the trace. With μ the dephased coeffic
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.comb_mul_self`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.commute_square_iff`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.frameDephase_eq`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.frameDephase_state`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.gateProduct_conj_frameDephase`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.squareNormalize_frameDephase_state`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.trace_coefficients`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare.transpose_eq_iff_eq_expansion`
-- Dependency: [D5/S3/Quantum/AURICOmega/Klein64TwoSheetPurity](Klein64TwoSheetPurity.md)
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.comb_mul_self`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.commute_square_iff`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.frameDephase_eq`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.frameDephase_state`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.gateProduct_conj_frameDephase`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.squareNormalize_frameDephase_state`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.trace_coefficients`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.transpose_eq_iff_eq_expansion`
+- Dependency: [D5/S3/Quantum/AURICOmega/Klein64TwoSheetPurity](../Klein64TwoSheetPurity.md)

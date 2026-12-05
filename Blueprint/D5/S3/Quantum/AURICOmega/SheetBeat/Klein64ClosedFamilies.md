@@ -8,9 +8,9 @@ The three vertex frames are the axis frame and the two half-integer frames of th
 
 **Theorem 1.1 (Classification of closed linear families).**
 
-Lean statement: `D5/S3/Quantum/AURICOmega/Klein64ClosedFamilies.closed_family_iff`
+Lean statement: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64ClosedFamilies.closed_family_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/Klein64ClosedFamilies.closed_family_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64ClosedFamilies.closed_family_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -24,5 +24,5 @@ The span of I and P + P′ for two matrices of the square in different rows and 
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64ClosedFamilies.closed_family_iff`
-- Dependency: [D5/S3/Quantum/AURICOmega/Klein64NineMatrixSquare](Klein64NineMatrixSquare.md)
+- Truth anchor: `D5/S3/Quantum/AURICOmega/SheetBeat/Klein64ClosedFamilies.closed_family_iff`
+- Dependency: [D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare](Klein64NineMatrixSquare.md)
