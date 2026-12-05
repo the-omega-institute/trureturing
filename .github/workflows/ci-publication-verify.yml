@@ -167,6 +167,7 @@ jobs:
             Meta/verification-sparse-base/mise.toml
             .github/actions/lean-release-base/*
             .github/workflows/ci-lean-release-compile.yml
+            Meta/cold-compiler-support/mise.toml
             .github/actions/lean-cache-shards/*
             .gitignore
             D5/*.lean
