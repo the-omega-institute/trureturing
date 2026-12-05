@@ -46,7 +46,10 @@ internal sealed class DDMOGFiveNodeFiveCyclesDocument : IScribeDocumentDefinitio
                     + "labeled oriented DDM base of order at least five.")),
                 Paragraph(Text("The edgeless digraph on Fin 5 is labeled by i.val + 1. "
                     + "The same rows with n = 5 give the attaining labeling for this base."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-five-node-five-cycles"),
+                ResolutionKind.Proved)))));
 
     private static Formula Statement()
     {

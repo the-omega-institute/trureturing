@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2611.10196
 url: https://arxiv.org/abs/2611.10196v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeThreeCycles.threeCycles_fourNode_minimum
+  - D5/S3/Combinatorics/EdgeLabeling/DDMOGFiveNodeFiveCycles.fiveCycles_fiveNode_minimum
 ---
 
 # Minimum length for five directed cycles with five attachment nodes
