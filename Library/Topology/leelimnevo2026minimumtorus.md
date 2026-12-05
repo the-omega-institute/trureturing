@@ -1737,3 +1737,21 @@ the 25 signed support certificates, leaving at most 26 allowed
 links at degree eleven.
 
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7427367915)
+
+### Signed rim triangles and exterior demands
+
+The cocycle equations of triangles through a fixed nonflat
+rim edge are linearly independent. Each uses a nonflat edge
+to its own third vertex. On a cut, projecting the equation
+space to the omitted coordinates gives an upper bound on
+the period rank. The restriction rank bounds therefore
+limit the triangles through each rim edge. Subtracting these
+limits from seven gives simultaneous exterior membership
+demands.
+
+Integer coface weightings with these stronger demands exclude
+21 additional degree-eleven links. An independent exact replay
+computed the rim bounds on 291 edges and checked all the
+certificates. At most five allowed links remain at degree eleven.
+
+[Proof, five graph codes, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7427938360)
