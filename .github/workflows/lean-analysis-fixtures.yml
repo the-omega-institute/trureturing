@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - omega-dependency-restore-live
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'omega-dependency-restore-live' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,120 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  omega-dependency-restore-live:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'omega-dependency-restore-live' &&
+      github.ref == 'refs/heads/feature/omega-dependency-restore-qualify-298c43f6f1-1'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            system: Linux
+            mise: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          - runner: macos-15
+            system: Darwin
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 110
+    permissions:
+      contents: read
+      actions: read
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      MISE_CEILING_PATHS: ${{ github.workspace }}/..
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/omega-dependency-restore-live
+          persist-credentials: false
+      - name: Save the replay driver and immutable inputs
+        run: |
+          cp controller/.github/fixtures/omega-dependency-restore-live/replay.py "$RUNNER_TEMP/omega-replay.py"
+          cp controller/.github/fixtures/omega-dependency-restore-live/input.json "$RUNNER_TEMP/omega-input.json"
+      - uses: actions/checkout@v5
+        with:
+          ref: '298c43f6f113e464d5ecce1ad7ddaf0d26ca88d1'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Bind the revisions and runner
+        shell: bash
+        run: |
+          test "$(uname -s)" = '${{ matrix.system }}'
+          case "$(uname -m)" in aarch64|arm64) ;; *) exit 1 ;; esac
+          test "$(git rev-parse HEAD)" = '298c43f6f113e464d5ecce1ad7ddaf0d26ca88d1'
+          git fetch --no-tags --no-write-fetch-head --depth=2 origin 'cf249631ae93c2c2d03b11296af2f702148d2a6e' '6a14536d24495fd78a80eb5dd4b1ebdf05306593'
+          test "$(git rev-parse 'cf249631ae93c2c2d03b11296af2f702148d2a6e^{tree}')" = "$(git rev-parse '55c474c6e4df3107f96923cb53e6811c45a07aaa^{tree}')"
+          test "$(git rev-parse '6a14536d24495fd78a80eb5dd4b1ebdf05306593^')" = '97fd3571d3ced21b63b95903702ae00734b85866'
+          test "$(git diff --name-only '298c43f6f113e464d5ecce1ad7ddaf0d26ca88d1' '97fd3571d3ced21b63b95903702ae00734b85866')" = 'Meta/tools-release.json'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: '2026.11.12'
+          sha256: ${{ matrix.mise }}
+          working_directory: .config/mise/conf.d
+          cache: false
+          env: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        continue-on-error: true
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore the pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Lake packages and Reg interface
+        run: lake -d Reg env true
+      - name: Install the live aggregate and replay the two workflow steps
+        run: |
+          python3 -c 'import sys; assert sys.version_info >= (3, 12), sys.version'
+          python3 -B .github/scripts/install-tools.py
+          python3 -I -B "$RUNNER_TEMP/omega-replay.py" "$RUNNER_TEMP/omega-input.json" live
+      - name: Replay the retired checkout and pinned prior reader
+        shell: bash
+        run: |
+          mv tools "$RUNNER_TEMP/omega-live-tools"
+          mv build/tools-releases "$RUNNER_TEMP/omega-live-releases"
+          git checkout --detach '97fd3571d3ced21b63b95903702ae00734b85866'
+          python3 -B .github/scripts/install-tools.py
+          python3 -I -B "$RUNNER_TEMP/omega-replay.py" "$RUNNER_TEMP/omega-input.json" retired
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: omega-restore-${{ matrix.runner }}
+          path: ${{ runner.temp }}/omega-restore-replay/
+          if-no-files-found: warn
+          retention-days: 7

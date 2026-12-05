@@ -1,0 +1,75 @@
+{
+  "base": "55c474c6e4df3107f96923cb53e6811c45a07aaa",
+  "head": "298c43f6f113e464d5ecce1ad7ddaf0d26ca88d1",
+  "rollback": "cf249631ae93c2c2d03b11296af2f702148d2a6e",
+  "retired": "97fd3571d3ced21b63b95903702ae00734b85866",
+  "package": "6a14536d24495fd78a80eb5dd4b1ebdf05306593",
+  "files": {
+    ".github/workflows/ci-current.yml": "omega-plan",
+    ".github/workflows/ci-omega-batch.yml": "omega-batch"
+  },
+  "pin": {
+    "version": "v0.1.1-pr.201.325.g942798795e9e",
+    "sha256": "6d4b57482790ef9ddc0e55358ebefc737c9a8f021dda6eb08e1325e174dfabff",
+    "source_sha": "942798795e9ea8f24cbeef6d08e037976981ce09",
+    "previous_pin": "7e3c82225d7c034085d105daaaa598264d3f7c55"
+  },
+  "comparison": {
+    "Meta/elan-cache-key/mise.toml": {
+      "original": "9ba7c9486c07263c41d0b647ea63b1b8f754b279",
+      "fixed": "9ba7c9486c07263c41d0b647ea63b1b8f754b279",
+      "live": "9ba7c9486c07263c41d0b647ea63b1b8f754b279"
+    },
+    "lean-toolchain": {
+      "original": "a6aff065db2882c535684f8c5bcd4f16e9a23915",
+      "fixed": "a6aff065db2882c535684f8c5bcd4f16e9a23915",
+      "live": "a6aff065db2882c535684f8c5bcd4f16e9a23915"
+    },
+    "lakefile.toml": {
+      "original": "bab5acc4083d29363b34abe4dbe1aa3482028d37",
+      "fixed": "bab5acc4083d29363b34abe4dbe1aa3482028d37",
+      "live": "bab5acc4083d29363b34abe4dbe1aa3482028d37"
+    },
+    "lake-manifest.json": {
+      "original": "2e13f1662714b755e7c627c83de3cd852d6d06a6",
+      "fixed": "2e13f1662714b755e7c627c83de3cd852d6d06a6",
+      "live": "2e13f1662714b755e7c627c83de3cd852d6d06a6"
+    },
+    "Reg/lakefile.toml": {
+      "original": "21a498efb61b1d6da04bb7a2b31d1723a88a296b",
+      "fixed": "21a498efb61b1d6da04bb7a2b31d1723a88a296b",
+      "live": "21a498efb61b1d6da04bb7a2b31d1723a88a296b"
+    },
+    "Reg/lake-manifest.json": {
+      "original": "56ec95a3f2191f9a6a4120373097509ae01cdbb3",
+      "fixed": "56ec95a3f2191f9a6a4120373097509ae01cdbb3",
+      "live": "56ec95a3f2191f9a6a4120373097509ae01cdbb3"
+    },
+    ".config/mise/conf.d/reg-interface.toml": {
+      "original": "2ee98ea7e62efd1f142afefcc6b124a3f78de9e5",
+      "fixed": "2ee98ea7e62efd1f142afefcc6b124a3f78de9e5",
+      "live": "eee8817441f53218219a5846994eb42a47cd9f3e"
+    },
+    ".config/mise/conf.d/reg-workspace.toml": {
+      "original": "7323c3feeb17f1ff0522c5d9515fa79d4f475340",
+      "fixed": "7323c3feeb17f1ff0522c5d9515fa79d4f475340",
+      "live": "7323c3feeb17f1ff0522c5d9515fa79d4f475340"
+    },
+    ".github/scripts/install-tools.py": {
+      "original": "1652095ca3d379250bfa5c152009a61ab8937fb8",
+      "fixed": "1652095ca3d379250bfa5c152009a61ab8937fb8",
+      "live": "1652095ca3d379250bfa5c152009a61ab8937fb8"
+    },
+    "Meta/analysis-toolchain/mise.toml": {
+      "original": "8a9e83d2ba1d740bf1887f581ed3d2e6e82eac67",
+      "fixed": "8a9e83d2ba1d740bf1887f581ed3d2e6e82eac67",
+      "live": "8a9e83d2ba1d740bf1887f581ed3d2e6e82eac67"
+    },
+    "Meta/tools-release.json": {
+      "original": "ab1c6fd55ab70140e8999307fcc972acf32933e3",
+      "fixed": "ab1c6fd55ab70140e8999307fcc972acf32933e3",
+      "live": "1cfad27e821269aa84c5d309557dca40895b3a61"
+    }
+  },
+  "python_sha256": "61ad99e77c4f135bb1235dc796e4649526ad39dbda88b88f9468f1ea6b58447a"
+}
