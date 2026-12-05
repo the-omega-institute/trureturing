@@ -15,8 +15,10 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanMovingRadius
 open NymanFiniteGapMovingDepth
 open NymanHigherGapCorrections (gapRemainder gapRemainder_bounds higherRemainder_integrable
   higherRemainderMass)
-open NymanCriticalPairing (gapRemainder_eq_positiveRemainder positiveRemainder_scale)
-open MeasureTheory Set
+open NymanCriticalPairing (finite_gap_series_critical_pairing gapRemainder_eq_positiveRemainder
+  positiveRemainder_scale)
+open Filter MeasureTheory Set
+open scoped Topology
 
 private theorem positiveRemainder_antitoneOn (rates : List ℝ)
     (hr : ∀ rate ∈ rates, 0 ≤ rate) (order : ℕ) :
@@ -161,5 +163,50 @@ theorem higherRemainderMass_dilate_bounds (m k n : ℕ) {a c : ℝ} (ha : 0 < a)
   constructor
   · convert hlow' using 1 <;> ring
   · convert hhigh' using 1 <;> ring
+
+/-- At a fixed critical gap shape, the same normalized limit holds along every sequence
+of positive dilations tending to one. -/
+theorem higherRemainderMass_moving_critical_limit (m n : ℕ) {a : ℝ}
+    (ha : 0 < a) (p : Fin (n + 1) → ℝ) {b v : ℝ} (hb : 0 < b) (hcrit : b * v = 1)
+    (d g : ℕ) {depthTail gapTail : List ℝ}
+    (hdepth : (depthRates m a).Perm (List.replicate (d + 1) b ++ depthTail))
+    (hgap : (List.ofFn fun i => (p i) ^ 2).Perm (List.replicate (g + 1) v ++ gapTail))
+    (hdt : ∀ r ∈ depthTail, 0 ≤ r ∧ r < b) (hgt : ∀ r ∈ gapTail, 0 ≤ r ∧ r < v)
+    (u : ℕ → ℝ) (hu : ∀ k, 0 < u k) (hlim : Tendsto u atTop (𝓝 1)) :
+    let C := (a ^ m)⁻¹ * b ^ (n + 1) *
+      reciprocalProduct (depthTail.map (· / b)) (-1) *
+      reciprocalProduct (gapTail.map (· / v)) (-1) /
+      (Real.sqrt b * (d.factorial : ℝ) * (g.factorial : ℝ))
+    Tendsto (fun k : ℕ => higherRemainderMass m k n a (fun i => u k * p i) /
+      (((u k) ^ 2) ^ k * (k : ℝ) ^ (d + g))) atTop (𝓝 C) := by
+  dsimp only
+  have hbase := (finite_gap_series_critical_pairing m n ha p hb hcrit d g
+    hdepth hgap hdt hgt).2.1
+  have hinv : Tendsto (fun k => (u k)⁻¹) atTop (𝓝 1) := by
+    simpa only [inv_one] using hlim.inv₀ one_ne_zero
+  have hmin : Tendsto (fun k => min (u k) (u k)⁻¹) atTop (𝓝 1) := by
+    simpa only [min_self] using hlim.min hinv
+  have hmax : Tendsto (fun k => max (u k) (u k)⁻¹) atTop (𝓝 1) := by
+    simpa only [max_self] using hlim.max hinv
+  have hlo := hmin.mul hbase
+  have hhi := hmax.mul hbase
+  simp only [one_mul] at hlo hhi
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlo hhi ?_ ?_
+  · filter_upwards [eventually_gt_atTop (0 : ℕ)] with k hk
+    have hbnd := (higherRemainderMass_dilate_bounds m k n ha (hu k) p).1
+    have hk0 : 0 < (k : ℝ) := by exact_mod_cast hk
+    have hden : 0 < ((u k) ^ 2) ^ k * (k : ℝ) ^ (d + g) :=
+      mul_pos (pow_pos (pow_pos (hu k) 2) k) (pow_pos hk0 _)
+    have h := div_le_div_of_nonneg_right hbnd hden.le
+    convert h using 1
+    · field_simp [(hu k).ne', hk0.ne']
+  · filter_upwards [eventually_gt_atTop (0 : ℕ)] with k hk
+    have hbnd := (higherRemainderMass_dilate_bounds m k n ha (hu k) p).2
+    have hk0 : 0 < (k : ℝ) := by exact_mod_cast hk
+    have hden : 0 < ((u k) ^ 2) ^ k * (k : ℝ) ^ (d + g) :=
+      mul_pos (pow_pos (pow_pos (hu k) 2) k) (pow_pos hk0 _)
+    have h := div_le_div_of_nonneg_right hbnd hden.le
+    convert h using 1
+    · field_simp [(hu k).ne', hk0.ne']
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanMovingRadius
