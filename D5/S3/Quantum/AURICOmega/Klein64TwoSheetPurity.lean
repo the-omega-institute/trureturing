@@ -200,6 +200,26 @@ private theorem partial_pos (M : State) (hp : M.PosSemidef) :
   rw [eqn]
   exact Matrix.posSemidef_sum _ fun i _ => hp.submatrix _
 
+/-- Lift a sheet matrix to the state space with all payload entries equal within each block. -/
+private def sheetLift (x z : ℚ) : State :=
+  (1/4 : ℚ) • (sheet x z).submatrix Prod.fst Prod.fst
+
+private theorem sheetLift_correct (x z : ℚ) (h : x^2 + z^2 ≤ 1) :
+    (sheetLift x z).PosSemidef ∧ (sheetLift x z).trace = 1 ∧
+      sheetTrace (sheetLift x z) = sheet x z := by
+  have tr (s t : Bool) : sheetTrace (sheetLift x z) s t = sheet x z s t := by
+    change (∑ i : Axis, sheetLift x z (s,i) (t,i)) = _
+    simp [sheetLift]
+  have hp : (sheetLift x z).PosSemidef := by
+    have lift := ((psd_iff_disk x z).mpr h).submatrix (Prod.fst : Index → Bool)
+    have scaled := lift.conjTranspose_mul_mul_same ((1/2 : ℚ) • (1 : State))
+    simpa [sheetLift, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.conjTranspose_smul,
+      show (2 : ℚ)⁻¹ * 2⁻¹ = 4⁻¹ by norm_num] using scaled
+  refine ⟨hp, ?_, funext fun s => funext (tr s)⟩
+  change (∑ p : Index, sheetLift x z p p) = 1
+  simp [Fintype.sum_prod_type, sheetLift, sheet, Fin.sum_univ_four]
+  ring
+
 /-- Every rational disk point, including its boundary, is the actual partial trace
 of a positive semidefinite trace-one state, and every such trace is a disk point. -/
 private theorem reachable_disk (x z : ℚ) :
@@ -209,19 +229,7 @@ private theorem reachable_disk (x z : ℚ) :
   · rintro ⟨M,hp,_,hs⟩
     exact (psd_iff_disk x z).mp (hs ▸ partial_pos M hp)
   · intro h
-    let M : State := (1/4 : ℚ) • (sheet x z).submatrix Prod.fst Prod.fst
-    have tr (s t : Bool) : sheetTrace M s t = sheet x z s t := by
-      change (∑ i : Axis, M (s,i) (t,i)) = _
-      simp [M]
-    have hp : M.PosSemidef := by
-      have lift := ((psd_iff_disk x z).mpr h).submatrix (Prod.fst : Index → Bool)
-      have scaled := lift.conjTranspose_mul_mul_same ((1/2 : ℚ) • (1 : State))
-      simpa [M, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.conjTranspose_smul,
-        show (2 : ℚ)⁻¹ * 2⁻¹ = 4⁻¹ by norm_num] using scaled
-    refine ⟨M, hp, ?_, funext fun s => funext (tr s)⟩
-    change (∑ p : Index, M p p) = 1
-    simp [Fintype.sum_prod_type, M, sheet, Fin.sum_univ_four]
-    ring
+    exact ⟨sheetLift x z, sheetLift_correct x z h⟩
 
 /-- A two-sheet state with a completely depolarized payload. -/
 def output (x z : ℚ) : State := fun i j =>

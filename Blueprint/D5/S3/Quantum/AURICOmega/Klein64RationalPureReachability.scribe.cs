@@ -10,7 +10,7 @@ internal sealed class Klein64RationalPureReachabilityDocument : IScribeDocumentD
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Rank-one rational preparations have a three-square reachability criterion. "
-        + "Rank two attains the full rational density-input image.",
+        + "Preparations of rank at most two attain the full rational density-input image.",
         H("Rational preparation ranks for the Klein64 channel"),
         Blocks(
             Paragraph(Text(

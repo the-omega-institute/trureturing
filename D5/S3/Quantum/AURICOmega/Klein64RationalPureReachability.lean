@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Rational rank-one inputs to the Klein64 channel have a ternary-square reachability criterion and rank two suffices for all reachable outputs. -/
+   digest: Rational rank-one inputs to the Klein64 channel have a three-square reachability criterion. Preparations of rank at most two attain the full rational density-input image. -/
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
@@ -23,7 +23,8 @@ open scoped Quaternion Matrix
 open Klein64TwoSheetPurity
 
 -- The channel's sheet formulas and the arithmetic obstruction already live in frozen modules.
-open private sheet psd_iff_disk coordinates positive_iterate image_disk inject_output sign_square
+open private sheet sheetLift sheetLift_correct coordinates positive_iterate image_disk inject_output
+  sign_square
   from D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
 open private seven_not_three_rational_squares
   from D5.S3.Quantum.AURICOmega.RationalGramCospectral
@@ -334,25 +335,12 @@ theorem zero_retention_segment (k : ℕ) (N : State) :
 
 private theorem rank_two_witness (x z : ℚ) (h : x^2 + z^2 ≤ 1) :
     ∃ M : State, M.PosSemidef ∧ M.trace = 1 ∧ M.rank ≤ 2 ∧ sheetTrace M = sheet x z := by
-    let M : State := (1/4 : ℚ) • (sheet x z).submatrix Prod.fst Prod.fst
-    have tr (s t : Bool) : sheetTrace M s t = sheet x z s t := by
-      change (∑ i : Axis, M (s,i) (t,i)) = _
-      simp [M]
-    have hp : M.PosSemidef := by
-      have lift := ((psd_iff_disk x z).mpr h).submatrix (Prod.fst : Index → Bool)
-      have scaled := lift.conjTranspose_mul_mul_same ((1/2 : ℚ) • (1 : State))
-      simpa [M, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.conjTranspose_smul,
-        show (2 : ℚ)⁻¹ * 2⁻¹ = 4⁻¹ by norm_num] using scaled
-    have hr : M.rank ≤ 2 := by
-      dsimp only [M]
-      rw [Matrix.rank_smul_of_mem_nonZeroDivisors _ (mem_nonZeroDivisors_of_ne_zero (by norm_num))]
-      exact ((sheet x z).rank_submatrix_le (Prod.fst : Index → Bool) Prod.fst).trans (by
-        simpa using (sheet x z).rank_le_card_width)
-    refine ⟨M, hp, ?_, hr, funext fun s => funext (tr s)⟩
-    change (∑ p : Index, M p p) = 1
-    simp [Fintype.sum_prod_type, M, sheet, Fin.sum_univ_four]
-    ring
-
+  obtain ⟨hp, ht, hs⟩ := sheetLift_correct x z h
+  refine ⟨sheetLift x z, hp, ht, ?_, hs⟩
+  unfold sheetLift
+  rw [Matrix.rank_smul_of_mem_nonZeroDivisors _ (mem_nonZeroDivisors_of_ne_zero (by norm_num))]
+  exact ((sheet x z).rank_submatrix_le (Prod.fst : Index → Bool) Prod.fst).trans (by
+    simpa using (sheet x z).rank_le_card_width)
 
 /-- Every reachable target has a rational preparation of rank at most two. -/
 theorem rank_at_most_two_suffices (r : ℚ) (k : ℕ) (N : State) :
