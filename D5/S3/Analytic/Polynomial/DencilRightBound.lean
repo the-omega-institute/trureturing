@@ -1,6 +1,6 @@
 /- GID: D5/S3/Analytic/Polynomial/DencilRightBound
    generality: P
-   mirror-B: none
+   mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -8,12 +8,14 @@
 
 module
 
+public import D5.S3.Analytic.Polynomial.DencilLagAbel
 public import D5.S3.Analytic.Polynomial.DencilRightSeries
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Tactic.FieldSimp
@@ -159,6 +161,159 @@ theorem chebyshevPartial_cos_ge_of_angle_le {i : ℕ} {θ : ℝ} (hi : 2 ≤ i)
     unfold sineLimit at hbound
     apply le_of_mul_le_mul_right _ hsin
     linarith [short_angle_log_loss hθ hupper, Real.sin_lt hθ]
+
+private def normalizedSineLimit (θ : ℝ) : ℝ :=
+  (Real.cos θ / Real.sin θ) * ((Real.pi - θ) / 2) + Real.log (2 * Real.sin (θ / 2))
+
+private theorem normalizedSineLimit_mul_sin (θ : ℝ) (hs : Real.sin θ ≠ 0) :
+    normalizedSineLimit θ * Real.sin θ = sineLimit θ := by
+  unfold normalizedSineLimit sineLimit
+  field_simp
+
+private theorem hasDerivAt_normalizedSineLimit {θ : ℝ} (hθ : 0 < θ) (hπ : θ < Real.pi) :
+    HasDerivAt normalizedSineLimit
+      ((Real.sin θ - (Real.pi - θ)) / (2 * Real.sin θ ^ 2)) θ := by
+  have hs := (Real.sin_pos_of_pos_of_lt_pi hθ hπ).ne'
+  have hsh := (Real.sin_pos_of_pos_of_lt_pi (x := θ / 2) (by linarith) (by linarith)).ne'
+  have hcot : HasDerivAt (fun x : ℝ => Real.cos x / Real.sin x)
+      (-1 / Real.sin θ ^ 2) θ := by
+    convert (Real.hasDerivAt_cos θ).div (Real.hasDerivAt_sin θ) hs using 1
+    congr 1
+    nlinarith [Real.sin_sq_add_cos_sq θ]
+  have hangle := ((hasDerivAt_const θ Real.pi).sub (hasDerivAt_id θ)).div_const (2 : ℝ)
+  have hhalf := (hasDerivAt_id θ).div_const (2 : ℝ)
+  have hr := ((Real.hasDerivAt_sin (θ / 2)).comp θ hhalf).const_mul (2 : ℝ)
+  have hlog := (Real.hasDerivAt_log (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hsh)).comp θ hr
+  have hdouble : Real.cos (θ / 2) * Real.sin θ =
+      Real.sin (θ / 2) * (Real.cos θ + 1) := by
+    have ht : 2 * (θ / 2) = θ := by ring
+    rw [show Real.sin θ = 2 * Real.sin (θ / 2) * Real.cos (θ / 2) by
+        simpa only [ht] using Real.sin_two_mul (θ / 2),
+      show Real.cos θ = 2 * Real.cos (θ / 2) ^ 2 - 1 by
+        simpa only [ht] using Real.cos_two_mul (θ / 2)]
+    ring
+  convert (hcot.mul hangle).add hlog using 1
+  · funext x
+    simp [normalizedSineLimit]
+  · simp only [Pi.sub_apply, id_eq, zero_sub]
+    field_simp [hs, hsh]
+    linear_combination -Real.sin θ * hdouble
+
+private theorem normalizedSineLimit_antitone : AntitoneOn normalizedSineLimit
+    (Set.Icc (3 / 8) (Real.pi / 4)) := by
+  have hd {θ : ℝ} (h : θ ∈ Set.Icc (3 / 8) (Real.pi / 4)) :=
+    hasDerivAt_normalizedSineLimit (θ := θ) (by linarith [h.1])
+      (by linarith [h.2, Real.pi_pos])
+  refine antitoneOn_of_deriv_nonpos (convex_Icc _ _)
+    (fun θ h => (hd h).continuousAt.continuousWithinAt)
+    (fun θ h => (hd (interior_subset h)).differentiableAt.differentiableWithinAt) ?_
+  intro θ h
+  have hθ : θ ∈ Set.Icc (3 / 8) (Real.pi / 4) := interior_subset h
+  rw [(hd hθ).deriv]
+  exact div_nonpos_of_nonpos_of_nonneg (by linarith [Real.sin_le_one θ, hθ.2, Real.pi_gt_three])
+    (by positivity)
+
+private theorem sqrt_two_lt : Real.sqrt 2 < 71 / 50 := by
+  have hs := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  by_contra! h
+  have hle := pow_le_pow_left₀ (show (0 : ℝ) ≤ 71 / 50 by norm_num) h 2
+  norm_num at hle
+
+private theorem normalizedSineLimit_pi_div_four : (89 : ℝ) / 100 <
+    normalizedSineLimit (Real.pi / 4) := by
+  have harg : 2 * (Real.pi / 4 / 2) = Real.pi / 4 := by ring
+  let r := 2 * Real.sin (Real.pi / 4 / 2)
+  have hrpos : 0 < r :=
+    mul_pos (by norm_num) (Real.sin_pos_of_pos_of_lt_pi (by positivity)
+      (by linarith [Real.pi_pos]))
+  have hrsq : r ^ 2 = 2 - Real.sqrt 2 := by
+    have hc := Real.cos_two_mul_eq_one_sub (Real.pi / 4 / 2)
+    rw [harg, Real.cos_pi_div_four] at hc
+    dsimp [r]
+    nlinarith
+  have hr : (76 : ℝ) / 100 < r := by
+    by_contra! hn
+    have h := pow_le_pow_left₀ hrpos.le hn 2
+    nlinarith [sqrt_two_lt]
+  have hexp : (1 : ℝ) / (76 / 100) < Real.exp (28 / 100) := by
+    have h := Real.quadratic_le_exp_of_nonneg (x := 28 / 100) (by norm_num)
+    linarith
+  have hlog : -(28 : ℝ) / 100 < Real.log r := by
+    rw [neg_div, Real.lt_log_iff_exp_lt hrpos, Real.exp_neg, ← one_div]
+    refine (div_lt_div_of_pos_left one_pos (by norm_num) hexp).trans_le ?_
+    linarith
+  have hcs : Real.cos (Real.pi / 4) / Real.sin (Real.pi / 4) = 1 := by
+    rw [Real.cos_pi_div_four, Real.sin_pi_div_four, div_self]
+    positivity
+  unfold normalizedSineLimit
+  rw [hcs, one_mul]
+  change (89 : ℝ) / 100 < (Real.pi - Real.pi / 4) / 2 + Real.log r
+  linarith [Real.pi_gt_d2]
+
+private theorem chebyshevPartial_cos_ge_of_large_index {i : ℕ} {θ : ℝ} (hi : 90 ≤ i)
+    (hθ : 3 / 8 ≤ θ) (hupper : θ ≤ Real.pi / 4) :
+    (71 : ℝ) / 100 ≤ chebyshevPartial i (Real.cos θ) := by
+  have hpos : 0 < θ := by linarith
+  have hπ : θ < Real.pi := by linarith [Real.pi_pos]
+  have hs := Real.sin_pos_of_pos_of_lt_pi hpos hπ
+  have hsl : (36 : ℝ) / 100 ≤ Real.sin θ := by
+    have hm := Real.sin_le_sin_of_le_of_le_pi_div_two (x := 3 / 8) (y := θ)
+      (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos]) hθ
+    linarith [Real.sin_gt_sub_cube (x := 3 / 8) (by norm_num)]
+  have hsh : (18 : ℝ) / 100 ≤ Real.sin (θ / 2) := by
+    have hm := Real.sin_le_sin_of_le_of_le_pi_div_two (x := 3 / 16) (y := θ / 2)
+      (by linarith [Real.pi_pos]) (by linarith [Real.pi_pos]) (by linarith)
+    linarith [Real.sin_gt_sub_cube (x := 3 / 16) (by norm_num)]
+  have hinf : (89 : ℝ) / 100 < normalizedSineLimit θ := by
+    refine normalizedSineLimit_pi_div_four.trans_le (normalizedSineLimit_antitone
+      ⟨hθ, hupper⟩ ⟨by linarith [Real.pi_gt_three], le_rfl⟩ hupper)
+  have hden : (18 / 100 : ℝ) * 92 * (36 / 100) ≤
+      Real.sin (θ / 2) * ((i : ℝ) + 2) * Real.sin θ := by
+    have hi' : (90 : ℝ) ≤ i := by exact_mod_cast hi
+    gcongr
+    linarith
+  have htail : 1 / (Real.sin (θ / 2) * ((i : ℝ) + 2)) ≤ (18 / 100 : ℝ) * Real.sin θ := by
+    rw [div_le_iff₀ (mul_pos (by linarith) (by positivity))]
+    nlinarith
+  have hbound := (sineLimit_sub_partial_le hpos hπ i).trans htail
+  rw [← normalizedSineLimit_mul_sin θ hs.ne'] at hbound
+  apply le_of_mul_le_mul_right _ hs
+  nlinarith
+
+/-- The large-index bound holds on the entire right interval, including `x = 1`. -/
+theorem chebyshevPartial_ge_right_of_large_index {i : ℕ} {x : ℝ} (hi : 90 ≤ i)
+    (hx : 3 / 4 ≤ x) (hx₁ : x ≤ 1) :
+    (71 : ℝ) / 100 ≤ chebyshevPartial i x := by
+  have hi₂ : 2 ≤ i := by omega
+  rcases hx₁.eq_or_lt with rfl | hx₁
+  · exact chebyshevPartial_one_ge hi₂
+  have hpos := Real.arccos_pos.mpr hx₁
+  have hupper : Real.arccos x ≤ Real.pi / 4 := by
+    apply Real.arccos_le_pi_div_four.mpr
+    linarith [sqrt_two_lt]
+  rw [← Real.cos_arccos (by linarith : -1 ≤ x) hx₁.le]
+  rcases le_total (Real.arccos x) (3 / 8) with h | h
+  · exact chebyshevPartial_cos_ge_of_angle_le hi₂ hpos h
+  · exact chebyshevPartial_cos_ge_of_large_index hi h hupper
+
+/-- For a fixed point of the right interval, only indices below 90 at angles
+above `3/8` need a separate finite bound. -/
+theorem chebyshevPartial_ge_right_of_cap {i : ℕ} {x : ℝ} (hi : 2 ≤ i)
+    (hx : 3 / 4 ≤ x) (hx₁ : x ≤ 1)
+    (hcap : i < 90 → x < Real.cos (3 / 8) → (71 : ℝ) / 100 ≤ chebyshevPartial i x) :
+    (71 : ℝ) / 100 ≤ chebyshevPartial i x := by
+  by_cases hi₉₀ : 90 ≤ i
+  · exact chebyshevPartial_ge_right_of_large_index hi₉₀ hx hx₁
+  by_cases hnear : Real.cos (3 / 8) ≤ x
+  · rcases hx₁.eq_or_lt with rfl | hx₁
+    · exact chebyshevPartial_one_ge hi
+    have hθ := Real.arccos_pos.mpr hx₁
+    have hle : Real.arccos x ≤ 3 / 8 := by
+      have h := Real.arccos_le_arccos hnear
+      rwa [Real.arccos_cos (by norm_num) (by linarith [Real.pi_gt_three])] at h
+    rw [← Real.cos_arccos (by linarith : -1 ≤ x) hx₁.le]
+    exact chebyshevPartial_cos_ge_of_angle_le hi hθ hle
+  · exact hcap (lt_of_not_ge hi₉₀) (lt_of_not_ge hnear)
 
 end
 end D5.S3.Analytic.Polynomial.DencilEndpointMinimum
