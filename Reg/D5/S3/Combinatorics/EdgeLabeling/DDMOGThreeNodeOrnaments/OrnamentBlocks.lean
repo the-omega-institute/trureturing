@@ -45,10 +45,11 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro role
   cases role
   refine ⟨0, 4, 0, ?_⟩
+  change HasMagnitudes 0 4 4 {1, 2, 3, 4} ≠ HasMagnitudes 0 0 4 {1, 2, 3, 4}
   intro eq
-  have witness : actual.readout () 0 4 :=
+  have witness : HasMagnitudes 0 4 4 {1, 2, 3, 4} :=
     fourNode_quadrilaterals (n := 0) (p := 4) (by decide)
-  exact zero_cycles_impossible 0 4 (eq ▸ witness)
+  exact zero_cycles_impossible 0 4 (Eq.mp eq witness)
 
 def family : Registration arena (type_of% @fourNode_quadrilaterals) where
   actual := actual
@@ -62,8 +63,9 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   unitName := .str
     `D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks.fourNode_quadrilaterals
     "__information_unit"
-  realizationName := .str
-    `Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks.fourNode_quadrilaterals
+  realizationName := .str (.str
+    `Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks
+    "fourNode_quadrilaterals")
     "family"
   realizationSource := none
   generated := false
@@ -120,10 +122,11 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro role
   cases role
   refine ⟨0, 8, 0, ?_⟩
+  change HasMagnitudes 0 8 3 {1, 2, 3, 4} ≠ HasMagnitudes 0 0 3 {1, 2, 3, 4}
   intro eq
-  have witness : actual.readout () 0 8 :=
+  have witness : HasMagnitudes 0 8 3 {1, 2, 3, 4} :=
     fourNode_triangles_multiple (n := 0) (p := 8) (by decide) (by decide)
-  exact zero_cycles_impossible 0 3 (eq ▸ witness)
+  exact zero_cycles_impossible 0 3 (Eq.mp eq witness)
 
 def family : Registration arena (type_of% @fourNode_triangles_multiple) where
   actual := actual
@@ -134,11 +137,13 @@ def family : Registration arena (type_of% @fourNode_triangles_multiple) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@fourNode_triangles_multiple) (Realization signature) Type Unit where
-  unitName := .str
-    `D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks.fourNode_triangles_multiple
+  unitName := .str (.str
+    `D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks
+    "fourNode_triangles_multiple")
     "__information_unit"
-  realizationName := .str
-    `Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks.fourNode_triangles_multiple
+  realizationName := .str (.str
+    `Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks
+    "fourNode_triangles_multiple")
     "family"
   realizationSource := none
   generated := false
@@ -195,10 +200,11 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro role
   cases role
   refine ⟨(), 7, 0, ?_⟩
+  change HasMagnitudes 7 7 3 {1, 2, 3, 4} ≠ HasMagnitudes 4 0 3 {1, 2, 3, 4}
   intro eq
-  have witness : actual.readout () () 7 :=
+  have witness : HasMagnitudes 7 7 3 {1, 2, 3, 4} :=
     fourNode_triangles_odd (p := 7) (by decide) (by decide)
-  exact zero_cycles_impossible 4 3 (eq ▸ witness)
+  exact zero_cycles_impossible 4 3 (Eq.mp eq witness)
 
 def family : Registration arena (type_of% @fourNode_triangles_odd) where
   actual := actual
@@ -212,8 +218,9 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   unitName := .str
     `D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks.fourNode_triangles_odd
     "__information_unit"
-  realizationName := .str
-    `Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks.fourNode_triangles_odd
+  realizationName := .str (.str
+    `Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks
+    "fourNode_triangles_odd")
     "family"
   realizationSource := none
   generated := false

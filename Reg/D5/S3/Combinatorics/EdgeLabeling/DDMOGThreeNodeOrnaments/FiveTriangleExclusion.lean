@@ -63,8 +63,9 @@ def family : Registration arena (type_of% @no_five_triangle_ornament_four) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@no_five_triangle_ornament_four) (Realization signature) Type Unit where
-  unitName := .str
-    `D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.FiveTriangles.no_five_triangle_ornament_four
+  unitName := .str (.str
+    `D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.FiveTriangles
+    "no_five_triangle_ornament_four")
     "__information_unit"
   realizationName :=
     `Reg.D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.FiveTriangleExclusion.family
