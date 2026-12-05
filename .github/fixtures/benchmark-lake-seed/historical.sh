@@ -17,13 +17,7 @@ test "$(git rev-parse HEAD^1)" = fdbb4264f5d082a0b88732b3a7044a40ec2a04d2
 for path in Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json; do
     git -C "$selected" show "HEAD:$path" > "$path"
 done
-for path in "$@"; do
-    if [[ -f "$selected/$path" ]]; then
-        mkdir -p "${path%/*}"
-        cp -p "$selected/$path" "$path"
-        git add -- "$path"
-    fi
-done
+"$BENCHMARK_PROJECTOR" "$selected" "$candidate" "$host" "$(git rev-parse HEAD)" > "$area/producer-paths"
 issuer=$(python3 -c 'import json; print(json.load(open("Meta/tools-release.json"))["source_sha"])')
 if [[ "$candidate" = fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d ]]; then
     test "$issuer" = 2357651bf339ec2e691a62f4a8dc8445a09276d4
