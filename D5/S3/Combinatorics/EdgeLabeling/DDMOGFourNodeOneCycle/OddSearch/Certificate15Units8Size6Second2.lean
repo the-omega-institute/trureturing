@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/Certificate15Units8Size6Second2
+   generality: I
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:helper-for-open-problem-resolution)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderEight/Certificate.check15_orderEight; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/Certificate15Units8Size6Second2.check15_8_size6_second2
+   digest: Length-fifteen checker rejection at order 8, first-group size 6 and second offset 2. -/
+
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.FineShards
 
 /-! Length-fifteen certificates split into batches of first-group tails. -/

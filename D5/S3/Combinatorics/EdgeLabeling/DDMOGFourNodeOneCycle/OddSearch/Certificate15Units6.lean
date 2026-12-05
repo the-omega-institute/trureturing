@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/Certificate15Units6
+   generality: I
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:helper-for-open-problem-resolution)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderSix/Certificate.check15_orderSix; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/Certificate15Units6.check15_6_size4_second4
+   digest: Length-fifteen checker rejections for the designated first-group shards. -/
+
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.FineShards
 
 /-! Length-fifteen certificates for order 6 using the unit-imbalance budget. -/

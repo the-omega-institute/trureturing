@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderSix/EmptySize5
+   generality: I
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:helper-for-open-problem-resolution)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderSix/Certificate.check15_orderSix; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderSix/EmptySize5.check15_6_size5_second2
+   digest: Length-fifteen checker rejection at order 6, first-group size 5 and second offset 2. -/
+
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.FineShards
 
 /-! Empty balanced-cover shards at order six and length fifteen. -/
