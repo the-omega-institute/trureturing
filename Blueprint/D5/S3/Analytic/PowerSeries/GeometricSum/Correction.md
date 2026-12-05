@@ -72,7 +72,7 @@ Lean statement: `D5/S3/Analytic/PowerSeries/GeometricSum/Correction.leading_erro
 
 *Commentary.*
 
-For c >= 1 and continuation probabilities strictly between zero and one, the leading coefficient is positive. The absolute error of the ordinary total variation after subtracting S_2 times the leading coefficient is at most the cubic and quartic remainder.
+For c >= 1 and continuation probabilities strictly between zero and one, their arithmetic mean is positive and the leading coefficient is positive. The absolute error of the ordinary total variation after subtracting S_2 times the leading coefficient is at most the cubic and quartic remainder.
 
 **Definition 1.6 (Maximum absolute deviation).**
 

@@ -197,10 +197,14 @@ def leadingCoefficient (c : ℕ) {w : ℝ} (hw' : w < 1) : ℝ :=
     (2*(1-w)^2)
 
 theorem leading_error {c : ℕ} (hc : 0 < c) {y : Fin c → ℝ}
-    (hy : ∀ j, 0 < y j) (hy' : ∀ j, y j < 1) (hw : 0 < mean y) (hw' : mean y < 1) :
+    (hy : ∀ j, 0 < y j) (hy' : ∀ j, y j < 1) (hw' : mean y < 1) :
     0 < leadingCoefficient c hw' ∧
     |tv (countLaw y) (nb c (mean y)) - spread y 2 * leadingCoefficient c hw'| ≤
       sharperBound hc y := by
+  have hw : 0 < mean y := by
+    unfold mean
+    refine div_pos (Finset.sum_pos (fun j _ => hy j) ?_) (Nat.cast_pos.mpr hc)
+    exact ⟨⟨0, hc⟩, Finset.mem_univ _⟩
   have h := crossing_tail c hc hw hw'
   unfold leadingCoefficient
   rw [← h.1]
@@ -285,12 +289,11 @@ theorem leading_limit {ι : Type*} (l : Filter ι) {c : ℕ} (hc : 2 ≤ c)
   apply squeeze_zero' (Eventually.of_forall fun i => dist_nonneg) _ hg
   filter_upwards [hvalid, hevent] with i hi hiδ
   rcases hi with ⟨hm, hy, hS⟩
-  have hw0 : 0 < mean (y i) := hm.symm ▸ hw
   have hw1 : mean (y i) < 1 := hm.symm ▸ hw'
   have hdev : maxDeviation (by omega : 0 < c) (y i) ≤ (1 - mean (y i))/2 := by
     rw [hm]
     exact hiδ
-  have hb := (leading_error (by omega : 0 < c) (fun j => (hy j).1) (fun j => (hy j).2) hw0 hw1).2
+  have hb := (leading_error (by omega : 0 < c) (fun j => (hy j).1) (fun j => (hy j).2) hw1).2
   have heq : leadingCoefficient c hw1 = leadingCoefficient c hw' := by
     cases hm
     rfl
@@ -322,13 +325,9 @@ def claim : Prop :=
 
 theorem result : claim := by
   intro c hc y hy hy'
-  have hw : 0 < mean y := by
-    unfold mean
-    refine div_pos (Finset.sum_pos (fun j _ => hy j) ?_) (Nat.cast_pos.mpr hc)
-    exact ⟨⟨0, hc⟩, Finset.mem_univ _⟩
   obtain ⟨j, hj⟩ := max_attained hc y
   have hw' := (mean_le hc (le_maximum hc y)).trans_lt (hj ▸ hy' j)
-  exact ⟨hw', corrected_bounds hc (fun j => (hy j).le) hy', leading_error hc hy hy' hw hw'⟩
+  exact ⟨hw', corrected_bounds hc (fun j => (hy j).le) hy', leading_error hc hy hy' hw'⟩
 
 end
 

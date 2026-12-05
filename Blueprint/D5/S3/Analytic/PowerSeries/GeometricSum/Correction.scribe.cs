@@ -21,7 +21,7 @@ internal sealed class GeometricSumCorrectionDocument : IScribeDocumentDefinition
             Row("leadingCoefficient", "Ordinary-distance coefficient",
                 "Subtract the tail mass of P from the tail mass of T at the first threshold and divide by 2(1-w)^2. The ratio T_n/P_n is n(n-1)(1-w)^2/(c(c+1)w^2) on the source parameter domain. A tie contributes zero to the signed difference.", DescribeRole.Definition),
             Row("leading_error", "Positive coefficient and quantitative ordinary-distance error",
-                "For c >= 1 and continuation probabilities strictly between zero and one, the leading coefficient is positive. The absolute error of the ordinary total variation after subtracting S_2 times the leading coefficient is at most the cubic and quartic remainder.", DescribeRole.Theorem),
+                "For c >= 1 and continuation probabilities strictly between zero and one, their arithmetic mean is positive and the leading coefficient is positive. The absolute error of the ordinary total variation after subtracting S_2 times the leading coefficient is at most the cubic and quartic remainder.", DescribeRole.Theorem),
             Row("maxDeviation", "Maximum absolute deviation",
                 "For a nonempty parameter family, take the maximum of abs(y_j-w) over Fin c.", DescribeRole.Definition),
             Row("leading_limit", "Leading coefficient along fixed-mean families",
