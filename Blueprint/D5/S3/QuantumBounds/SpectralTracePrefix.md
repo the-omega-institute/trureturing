@@ -4,7 +4,7 @@
 
 A sharp spectral trace inequality bounds the product along a finite feedback prefix.
 
-These two algebraic lemmas come from the Chapter 39 feedback calculation in trureturing-requests issue #1493. https://github.com/the-omega-institute/trureturing-requests/issues/1493
+For a normalized spectrum, a sum of squares bounds the ratio of the trace to the trace of the square. Along a finite sequence of matrices, this ratio controls each interior factor in the product of inverse losses.
 
 **Theorem 1.1 (The trace deficit is a sum of squares).**
 

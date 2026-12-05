@@ -13,9 +13,9 @@ internal sealed class SpectralTracePrefixDocument : IScribeDocumentDefinition
         H("Spectral Trace Deficit and Feedback Prefix"),
         Blocks(
             Paragraph(Text(
-                "These two algebraic lemmas come from the Chapter 39 feedback calculation in "
-                    + "trureturing-requests issue #1493. "
-                    + "https://github.com/the-omega-institute/trureturing-requests/issues/1493")),
+                "For a normalized spectrum, a sum of squares bounds the ratio of the trace "
+                    + "to the trace of the square. Along a finite sequence of matrices, this ratio "
+                    + "controls each interior factor in the product of inverse losses.")),
             Describe.Lean(
                 DescribeId.Create("matrix-deficit"),
                 DeclarationHandle.Create(Module + ".matrix_deficit"),
