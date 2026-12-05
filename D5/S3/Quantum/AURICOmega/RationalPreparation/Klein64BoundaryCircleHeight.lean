@@ -129,13 +129,13 @@ private theorem dyadic (q g Q : ℕ) (u U : ℤ) (qp : 0 < q)
     exact mul_dvd_mul (by exact_mod_cast dg) (Int.dvd_of_emod_eq_zero Ue)
 
 /-- The parity condition selecting the height `4D` in the entry-height formula. -/
-private theorem half_branch (p q c g Q : ℕ) (u v U : ℤ) (cp : c % 2 = 1)
+private theorem half_branch (q c g Q : ℕ) (p u v U : ℤ) (cp : c % 2 = 1)
     (par : u % 2 = 0 ∧ v % 2 = 1 ∨ u % 2 = 1 ∧ v % 2 = 0)
-    (cop : p.Coprime q) (qe : q = g * Q) (ue : u = (g : ℤ) * U) :
-    ((Q * c) % 2 = 1 ∧ ((Q : ℤ) * v) % 2 = 1 ∧ ((p : ℤ) * U) % 2 = 0) ↔
+    (cop : p.natAbs.Coprime q) (qe : q = g * Q) (ue : u = (g : ℤ) * U) :
+    ((Q * c) % 2 = 1 ∧ ((Q : ℤ) * v) % 2 = 1 ∧ (p * U) % 2 = 0) ↔
       Q % 2 = 1 ∧ U % 2 = 0 := by
   have qodd : (Q : ℤ) % 2 = (Q % 2 : ℕ) := by exact_mod_cast (rfl : Q % 2 = Q % 2)
-  rw [Nat.mul_mod, cp, mul_one, Nat.mod_mod, Int.mul_emod (Q : ℤ), Int.mul_emod (p : ℤ)]
+  rw [Nat.mul_mod, cp, mul_one, Nat.mod_mod, Int.mul_emod (Q : ℤ), Int.mul_emod p]
   constructor
   · rintro ⟨Qo, ve, a⟩
     have Q1 : (Q : ℤ) % 2 = 1 := by simp [qodd, Qo]
@@ -144,7 +144,7 @@ private theorem half_branch (p q c g Q : ℕ) (u v U : ℤ) (cp : c % 2 = 1)
     rcases Int.emod_two_eq_zero_or_one U with Uo | Uo
     · exact ⟨Qo, Uo⟩
     · rw [Uo, mul_one, Int.emod_emod] at a
-      have pe : 2 ∣ p := by exact_mod_cast (Int.dvd_of_emod_eq_zero a : (2 : ℤ) ∣ p)
+      have pe : 2 ∣ p.natAbs := Int.natCast_dvd.mp (Int.dvd_of_emod_eq_zero a)
       rw [ue, Int.mul_emod, Uo, mul_one, Int.emod_emod] at uv
       have ge : 2 ∣ g := by exact_mod_cast (Int.dvd_of_emod_eq_zero uv : (2 : ℤ) ∣ g)
       exact False.elim
@@ -154,13 +154,9 @@ private theorem half_branch (p q c g Q : ℕ) (u v U : ℤ) (cp : c % 2 = 1)
     have vo : v % 2 = 1 := by rcases par with h | h <;> omega
     simp [Qo, qodd, vo, Ue]
 
-/-- Exact coordinate and matrix-entry heights of the boundary output
-(p/q · u/c, v/c) from a primitive signed rational circle point (u/c, v/c).
-Each height is the least positive clearing multiplier, and a natural multiplier
-clears exactly when it is a multiple of that height. Neither leg is required to
-be nonzero; an integer Bézout certificate expresses primitivity of (u,v,c). -/
-theorem exact_heights (p q c : ℕ) (u v : ℤ) (cop : p.Coprime q) (qp : 0 < q)
-    (circle : u ^ 2 + v ^ 2 = (c : ℤ) ^ 2)
+/-- The heights for an integer numerator `p` and a positive denominator `q` coprime to it. -/
+private theorem integral_heights (p : ℤ) (q c : ℕ) (u v : ℤ) (cop : p.natAbs.Coprime q)
+    (qp : 0 < q) (circle : u ^ 2 + v ^ 2 = (c : ℤ) ^ 2)
     (prim : ∃ x y z : ℤ, u * x + v * y + (c : ℤ) * z = 1) :
     let D := q * c / (q.gcd u.natAbs)
     let M := if (2 : ℤ) ^ (q.factorization 2 + 1) ∣ u then 4 * D else 8 * D
@@ -170,19 +166,8 @@ theorem exact_heights (p q c : ℕ) (u v : ℤ) (cop : p.Coprime q) (qp : 0 < q)
         ∀ H : ℕ, coordinateClears H X Z ↔ D ∣ H) ∧
       (IsLeast {H : ℕ | 0 < H ∧ clears H (output X Z)} M ∧
         ∀ H : ℕ, clears H (output X Z) ↔ M ∣ H) := by
-  have primg := gcd_of_certificate prim
-  have cp : 0 < c := by
-    rcases Nat.eq_zero_or_pos c with h | h
-    · subst h
-      obtain ⟨x, y, z, hz⟩ := prim
-      push_cast at circle
-      have hu : u = 0 :=
-        (pow_eq_zero_iff two_ne_zero).mp (by nlinarith [sq_nonneg u, sq_nonneg v])
-      have hv : v = 0 :=
-        (pow_eq_zero_iff two_ne_zero).mp (by nlinarith [sq_nonneg u, sq_nonneg v])
-      subst hu; subst hv
-      simp at hz
-    · exact h
+  obtain ⟨_, vc, co, par⟩ := circle_coprime u v c circle (gcd_of_certificate prim)
+  have cp : 0 < c := by omega
   let g := q.gcd u.natAbs
   have gz : 0 < g := Nat.gcd_pos_of_pos_left _ qp
   obtain ⟨Q, qe⟩ := Nat.gcd_dvd_left q u.natAbs
@@ -190,27 +175,26 @@ theorem exact_heights (p q c : ℕ) (u v : ℤ) (cop : p.Coprime q) (qp : 0 < q)
   obtain ⟨U, ue⟩ := du
   change q = g * Q at qe
   have Qp : 0 < Q := Nat.pos_of_mul_pos_left (qe ▸ qp)
-  obtain ⟨_, vc, co, par⟩ := circle_coprime u v c circle primg
   have qu : Q.Coprime U.natAbs := by
     have id : q.gcd u.natAbs = g := rfl
     nth_rw 1 [qe] at id
     rw [ue, Int.natAbs_mul, Int.natAbs_natCast, Nat.gcd_mul_left] at id
     exact Nat.eq_of_mul_eq_mul_left gz (id.trans (Nat.mul_one g).symm)
-  have pQ : p.Coprime Q := cop.coprime_dvd_right ⟨g, by rw [qe, Nat.mul_comm]⟩
-  have red : (((p : ℤ) * U).gcd ((Q : ℤ) * v)).gcd (Q * c) = 1 := by
-    change (((p : ℤ) * U).natAbs.gcd ((Q : ℤ) * v).natAbs).gcd (Q * c) = 1
-    rw [Nat.gcd_assoc, Int.natAbs_mul, Int.natAbs_natCast, Int.natAbs_mul, Int.natAbs_natCast,
+  have pQ : p.natAbs.Coprime Q := cop.coprime_dvd_right ⟨g, by rw [qe, Nat.mul_comm]⟩
+  have red : ((p * U).gcd ((Q : ℤ) * v)).gcd (Q * c) = 1 := by
+    change ((p * U).natAbs.gcd ((Q : ℤ) * v).natAbs).gcd (Q * c) = 1
+    rw [Nat.gcd_assoc, Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_natCast,
       Nat.gcd_mul_left, vc.gcd_eq_one, mul_one]
     exact Nat.coprime_mul_iff_left.mpr ⟨pQ, qu.symm⟩
   have posD := Nat.mul_pos Qp cp
   have simpD : q * c / g = Q * c := by rw [qe, mul_assoc, Nat.mul_div_cancel_left _ gz]
-  have eqX : (p : ℚ) / q * (u : ℚ) / c = (((p : ℤ) * U : ℤ) : ℚ) / (Q * c : ℕ) := by
+  have eqX : (p : ℚ) / q * (u : ℚ) / c = ((p * U : ℤ) : ℚ) / (Q * c : ℕ) := by
     rw [qe, ue]; push_cast; field_simp
   have eqZ : (v : ℚ) / c = (((Q : ℤ) * v : ℤ) : ℚ) / (Q * c : ℕ) := by
     push_cast; field_simp
-  have hh : height (Q * c) ((p : ℤ) * U) ((Q : ℤ) * v) =
+  have hh : height (Q * c) (p * U) ((Q : ℤ) * v) =
       if (2 : ℤ) ^ (q.factorization 2 + 1) ∣ u then 4 * (Q * c) else 8 * (Q * c) := by
-    simp only [height, half_branch p q c g Q u v U co par cop qe ue,
+    simp only [height, half_branch q c g Q p u v U co par cop qe ue,
       ← dyadic q g Q u U qp rfl qe ue]
   dsimp only
   change (IsLeast _ (q * c / g) ∧ ∀ H : ℕ, _ ↔ q * c / g ∣ H) ∧
@@ -221,5 +205,25 @@ theorem exact_heights (p q c : ℕ) (u v : ℤ) (cop : p.Coprime q) (qp : 0 < q)
   rw [simpD, eqX, eqZ, ← hh]
   exact ⟨primitive_coordinates _ posD _ _ red,
     exact_height _ posD _ _ (bezout _ _ _ red)⟩
+
+/-- Exact coordinate and matrix-entry heights of the boundary output
+(m · u/c, v/c) at a rational retention m and a primitive signed rational circle point
+(u/c, v/c), with q the reduced denominator of m. Each height is the least positive
+clearing multiplier, and a natural multiplier clears exactly when it is a multiple of
+that height. The retention may be zero or negative and neither leg is required to be
+nonzero; an integer Bézout certificate expresses primitivity of (u,v,c). -/
+theorem exact_heights (m : ℚ) (c : ℕ) (u v : ℤ)
+    (circle : u ^ 2 + v ^ 2 = (c : ℤ) ^ 2)
+    (prim : ∃ x y z : ℤ, u * x + v * y + (c : ℤ) * z = 1) :
+    let D := m.den * c / (m.den.gcd u.natAbs)
+    let M := if (2 : ℤ) ^ (m.den.factorization 2 + 1) ∣ u then 4 * D else 8 * D
+    let X := m * (u : ℚ) / c
+    let Z := (v : ℚ) / c
+    (IsLeast {H : ℕ | 0 < H ∧ coordinateClears H X Z} D ∧
+        ∀ H : ℕ, coordinateClears H X Z ↔ D ∣ H) ∧
+      (IsLeast {H : ℕ | 0 < H ∧ clears H (output X Z)} M ∧
+        ∀ H : ℕ, clears H (output X Z) ↔ M ∣ H) := by
+  have h := integral_heights m.num m.den c u v m.reduced m.den_pos circle prim
+  rwa [Rat.num_div_den] at h
 
 end D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64BoundaryCircleHeight
