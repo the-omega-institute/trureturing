@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Algebra.BigOperators.Group.Finset.Basic]
    utility: none
-   digest: Finite abelian groups with two heights satisfying the opposite-height support identity have order at most fourteen times one plus the upper height count. -/
+   digest: Two heights and opposite support bound the finite abelian group order by 14(b+1). -/
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
