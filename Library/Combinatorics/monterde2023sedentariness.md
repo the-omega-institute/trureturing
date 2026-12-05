@@ -8,6 +8,8 @@ url: https://arxiv.org/abs/2401.00362v1
 claim: "We conjecture that u is sharply (1/n)-sedentary in P_n' for all odd n >= 5 (Example 18; P_n' is the path P_n with a vertex v = n + 1 added as a non-adjacent twin of the end vertex u = 1, and u is sharply C-sedentary when inf_{t>0} |U(t)_{u,u}| = C for U(t) = e^{itA})."
 strata_touched:
   - D5/S3/Quantum/Dynamics/PathTwinSharpSedentariness
+  - D5/S3/Quantum/Dynamics/CompleteGraphProducts/PairFloor
+  - D5/S3/Quantum/Dynamics/CompleteGraphProducts/TripleNonvanishing
 license: citation-only
 triage: anchor
 ---
@@ -37,3 +39,7 @@ states:
   journal text was not retrieved: ScienceDirect HTTP 403, Elsevier API 401).
 - URL: https://arxiv.org/abs/2401.00362v1 (source retrieved 2026-10-01):
   Definition 1 (l. 238–245), Lemma 9 (l. 316–322), Example 18 (l. 465–472).
+
+## Pairs of complete factors
+
+Corollary 35 gives the two-factor direct-product classification and the attained amplitude floor $1/9$ for two triangles. For a triangle and a four-clique, the paper reports a numerical minimum. The formal direct triple proof uses a symbolic lower bound of $1/59$ for that pair and its transpose.

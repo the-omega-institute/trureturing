@@ -31,5 +31,5 @@ For attainment take the first seventeen shifts in base-three cube order. Fill wh
 ## References
 
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviSeventeenShiftMaximum.result_seventeen`
-- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviSeventeenCertificate](JohnsonRaviSeventeenCertificate.md)
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviSixteenShiftMaximum](JohnsonRaviSixteenShiftMaximum.md)
+- Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTransverseCubeFibers](JohnsonRaviTransverseCubeFibers.md)

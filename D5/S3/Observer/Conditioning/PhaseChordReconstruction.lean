@@ -74,15 +74,16 @@ theorem chord_law_iff (x y c s : ℝ) (inside : x ^ 2 + y ^ 2 < 1)
 
 /-- In coordinates aligned with a directed chord, saturating its centered second harmonic
 forces every positive-mass phase onto the two endpoints and fixes the total endpoint masses. -/
-theorem boundary_support {ι : Type*} [Fintype ι] (w d n : ι → ℝ)
-    (x y a b p : ℝ) (inside : x ^ 2 + y ^ 2 < 1) (hw : ∀ i, 0 ≤ w i)
+theorem nontangent_boundary_support {ι : Type*} [Fintype ι] (w d n : ι → ℝ)
+    (x y a b p : ℝ) (nontangent : y ^ 2 < 1) (hw : ∀ i, 0 ≤ w i)
     (total : ∑ i, w i = 1) (longMean : ∑ i, w i * d i = 0)
     (transMean : ∑ i, w i * n i = 0)
     (unit : ∀ i, 0 < w i → (x + d i)^2 + (y + n i)^2 = 1)
     (params : prescribed x y 1 0 a b p) :
-    (∑ i, w i * ((d i)^2 - (n i)^2)) = 1 - (x^2 + y^2) ↔
+    (∑ i, w i * ((d i)^2 - (n i)^2)) ≤ 1 - (x^2 + y^2) ∧
+    ((∑ i, w i * ((d i)^2 - (n i)^2)) = 1 - (x^2 + y^2) ↔
       (∀ i, 0 < w i → n i = 0 ∧ (d i = a ∨ d i = b)) ∧
-      (∑ i, if d i = a then w i else 0) = p := by
+      (∑ i, if d i = a then w i else 0) = p) := by
   classical
   have energy : (∑ i, w i * ((d i)^2 + (n i)^2)) = 1 - (x^2+y^2) := by
     calc
@@ -94,13 +95,16 @@ theorem boundary_support {ι : Type*} [Fintype ι] (w d n : ι → ℝ)
         · simp [le_antisymm (le_of_not_gt pos) (hw i)]
       _ = _ := by simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, total, longMean,
                             transMean, mul_zero, sub_zero, mul_one]
+  have defect : (∑ i, w i*((d i)^2+(n i)^2)) - (∑ i, w i*((d i)^2-(n i)^2)) =
+      2 * ∑ i, w i*(n i)^2 := by
+    rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun i _ => by ring)
+  rw [energy] at defect
+  have nonnegative : 0 ≤ ∑ i, w i*(n i)^2 :=
+    Finset.sum_nonneg (fun i _ => mul_nonneg (hw i) (sq_nonneg (n i)))
+  refine ⟨by linarith, ?_⟩
   have criterion : (∑ i, w i*((d i)^2-(n i)^2)) = 1-(x^2+y^2) ↔
       ∀ i, 0<w i → n i=0 := by
-    have defect : (∑ i, w i*((d i)^2+(n i)^2)) - (∑ i, w i*((d i)^2-(n i)^2)) =
-        2 * ∑ i, w i*(n i)^2 := by
-      rw [← Finset.sum_sub_distrib, Finset.mul_sum]
-      exact Finset.sum_congr rfl (fun i _ => by ring)
-    rw [energy] at defect
     constructor
     · intro top i pos
       have sum0 : ∑ i, w i*(n i)^2=0 := by linarith
@@ -114,10 +118,30 @@ theorem boundary_support {ι : Type*} [Fintype ι] (w d n : ι → ℝ)
         · simp [le_antisymm (le_of_not_gt pos) (hw i)]
       simp only [zeros,Finset.sum_const_zero,mul_zero] at defect
       linarith
-  obtain ⟨ha,hb,_,_,left,right,balance⟩ :=
-    (chord_law_iff x y 1 0 inside (by norm_num) a b p).1.mpr params
+  have coordinate : halfSpan x y 1 0 = Real.sqrt (1-y^2) := by
+    unfold halfSpan
+    congr 1
+    ring
+  have hpos : 0 < Real.sqrt (1-y^2) := Real.sqrt_pos.2 (by linarith)
+  have hsquare := Real.sq_sqrt (by linarith : 0 ≤ 1-y^2)
+  have roots := params
+  rcases roots with ⟨offA,offB,weight⟩
+  simp only [coordinate, mul_one,mul_zero,add_zero] at offA offB
+  have order : a < b := by linarith
+  have distinct : b ≠ a := order.ne'
+  have balance : p*a+(1-p)*b=0 := by
+    have product := (eq_div_iff (sub_ne_zero.mpr distinct)).mp weight
+    linarith
+  have ends : onCircle x y 1 0 a ∧ onCircle x y 1 0 b := by
+    by_cases inside : x^2+y^2<1
+    · obtain ⟨_,_,_,_,left,right,_⟩ :=
+        (chord_law_iff x y 1 0 inside (by norm_num) a b p).1.mpr params
+      exact ⟨left,right⟩
+    · unfold onCircle
+      rw [offA,offB]
+      constructor <;> nlinarith only [hsquare]
+  obtain ⟨left,right⟩ := ends
   simp only [onCircle,mul_one,mul_zero,add_zero] at left right
-  have distinct : b ≠ a := by linarith
   have pair : (b-a)*(b+a+2*x)=0 := by linear_combination right-left
   have sumRoots := (mul_eq_zero.mp pair).resolve_left (sub_ne_zero.mpr distinct)
   constructor
@@ -146,5 +170,19 @@ theorem boundary_support {ι : Type*} [Fintype ι] (w d n : ι → ℝ)
     exact sub_eq_zero.mp ((mul_eq_zero.mp product).resolve_right (sub_ne_zero.mpr distinct))
   · rintro ⟨support,_⟩
     exact criterion.mpr (fun i pos => (support i pos).1)
+
+/-- In coordinates aligned with a directed chord, saturating its centered second harmonic
+forces every positive-mass phase onto the two endpoints and fixes the total endpoint masses. -/
+theorem boundary_support {ι : Type*} [Fintype ι] (w d n : ι → ℝ)
+    (x y a b p : ℝ) (inside : x ^ 2 + y ^ 2 < 1) (hw : ∀ i, 0 ≤ w i)
+    (total : ∑ i, w i = 1) (longMean : ∑ i, w i * d i = 0)
+    (transMean : ∑ i, w i * n i = 0)
+    (unit : ∀ i, 0 < w i → (x + d i)^2 + (y + n i)^2 = 1)
+    (params : prescribed x y 1 0 a b p) :
+    (∑ i, w i * ((d i)^2 - (n i)^2)) = 1 - (x^2 + y^2) ↔
+      (∀ i, 0 < w i → n i = 0 ∧ (d i = a ∨ d i = b)) ∧
+      (∑ i, if d i = a then w i else 0) = p := by
+  exact (nontangent_boundary_support w d n x y a b p (by nlinarith [sq_nonneg x])
+    hw total longMean transMean unit params).2
 
 end D5.S3.Observer.Conditioning.PhaseChordReconstruction

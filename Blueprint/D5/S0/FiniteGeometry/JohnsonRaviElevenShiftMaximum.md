@@ -28,7 +28,33 @@ When the first four directions are independent, the three independent directions
 
 For attainment, take all nine plane shifts and both opposite shifts in a transverse direction. Fill whole cube cosets and use an initial segment in one residual cube, filling its plane slices in order. The residual score attains the displayed formula for every residue.
 
+**Theorem 1.2 (The overlap lower bound for a finite ternary space).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.omittedOverlapMin_le_shiftCount`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.omittedOverlapMin_le_shiftCount` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+In a ternary space of size q, a set of size m meets each translate in at least max(m−q/3, 2m−q) sites. The union of two translates gives the second bound. The union of three translates with equal pairwise overlaps gives the first.
+
+**Theorem 1.3 (Subtracting the overlap contributed by omitted shifts).**
+
+Lean statement: `D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.shiftTripleCount_add_omittedOverlapMin_le`
+
+*Proof.* Machine-checked in Lean as `D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.shiftTripleCount_add_omittedOverlapMin_le` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The sum of all overlaps is m². Every omitted shift contributes at least the common overlap lower bound. In a cube, substitute q=27 to recover the bound used by the eleven-shift theorem.
+
 ## References
 
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.omittedOverlapMin_le_shiftCount`
 - Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.result_eleven`
+- Truth anchor: `D5/S0/FiniteGeometry/JohnsonRaviElevenShiftMaximum.shiftTripleCount_add_omittedOverlapMin_le`
 - Dependency: [D5/S0/FiniteGeometry/JohnsonRaviTenShiftMaximum](JohnsonRaviTenShiftMaximum.md)

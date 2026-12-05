@@ -165,7 +165,8 @@ private theorem power_square_address (p : ℕ) (hp : p.Prime) (n j : ℕ)
     subst j
     exact Or.inr ⟨rfl, hn⟩
 
-private theorem repair_samples (p : ℕ) (hp : p.Prime) (f : WeilTestFunction) (B : ℝ)
+/-- Complete square repair of one prime-square address. -/
+theorem repair_samples (p : ℕ) (hp : p.Prime) (f : WeilTestFunction) (B : ℝ)
     (hw : ∀ n : ℕ, 2 ≤ n → nativePrimeWeight f n = if n = p ^ 2 then B else 0)
     (n : ℕ) (hn : 2 ≤ n) :
     squareRepair f n = (if n = p ^ 2 then B else 0) + (if n = p then B else 0) := by

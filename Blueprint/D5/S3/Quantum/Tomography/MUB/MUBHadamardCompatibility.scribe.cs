@@ -949,5 +949,39 @@ internal sealed class MUBHadamardCompatibilityDocument : IScribeDocumentDefiniti
                     "When the second side has a number of rank-one effects indivisible by three, feasibility with"
                     + " five on the first side reduces to four distinct opposing rays. The exclusion here uses the"
                     + " specific multiplicities forced when c=14. General four-ray multiplicities and general interior"
-                    + " profiles remain open.")))))));
+                    + " profiles remain open.")))),
+            new DocumentBlock.Section(H("Nonuniform symmetric four-vector qutrit lower boundary"), Blocks(
+                Paragraph(Text(
+                    "The lower-boundary profile (35,7)/(28,6) is attainable with τ=1/490. "
+                    + "Its divided profile (5,1)/(14,3) has the same rank fractions and is excluded above. "
+                    + "Thus count replication has no general converse.")),
+                Paragraph(Text(
+                    "Fix t=1/6, ρ=sqrt(35/37), y=ρ(−1/6+i), and z=(35+12i)/37. "
+                    + "Use u=(i,0),(−i,0),(it,y),(it,−y) with multiplicities (7,10,9,9). "
+                    + "Use v=(1,±1)/sqrt(2),(−1,±z)/sqrt(2) with multiplicity seven each. "
+                    + "The weighted sums vanish and the frame operators are (35/2)I₂ and 14I₂. "
+                    + "All overlaps w=u*v satisfy |w|²+sqrt(2)Re w=1/2. "
+                    + "Lift to X=(sqrt(10/17)u,sqrt(7/17)), Y=(sqrt(7/12)v,sqrt(5/12)). "
+                    + "The positive third coordinate fixes the phase of each raw vector.")),
+                Paragraph(Text(
+                    "The rank-one effects are (17/245)XX* and (3/35)YY*. Their sums are "
+                    + "diag(5/7,5/7,1) and diag(7/10,7/10,1). For P=diag(1,1,0), seven copies of "
+                    + "(2/49)P and six copies of (1/20)P complete the respective POVMs. "
+                    + "Since |X*Y|²=35/102, the three scalar Gram blocks all equal 1/490. "
+                    + "The rank-two overlap block is I₂/sqrt(490).")),
+                Paragraph(Text(
+                    "For this anchored support with 0<t<1/2, use y=sqrt((1−t²)/(1+t²))(−t+i) "
+                    + "and z=(1+it)²/(1+t²). The only compatible unit vectors are the four displayed v. "
+                    + "Centering forces common multiplicity ℓ there. The first support requires "
+                    + "t=s/(2r) for coprime integers r>s>0 and multiplicities "
+                    + "N(2r²−s²−rs)/2, N(2r²−s²+rs)/2, Nr², Nr², with N>0 integral. "
+                    + "N must be even when r is even and s is odd and is unrestricted otherwise. "
+                    + "For a=N(4r²−s²), c=4ℓ, and b>0 with a>2b, the boundary requires the positive "
+                    + "integer d=2ℓ(a−2b)/(a+2b). The frame lift gives sufficiency on this support.")),
+                Paragraph(Text(
+                    "The full derivation is in Library/Divergence/shaarinasirmancini2026block.md. "
+                    + "Shaari, Nasir and Mancini give the block criterion in Definition 10 and Corollary 14 "
+                    + "of arXiv:2612.01263v1. Section V asks the rank-profile question. "
+                    + "General four-support multiplicities with five first-side rank-one labels and "
+                    + "the general strict-interior classification remain open.")))))));
 }

@@ -10,6 +10,16 @@ internal sealed class InertTriangleTailObstructionDocument : IScribeDocumentDefi
         "Positive triangular reconstruction has a native source obstruction after all square dilations.",
         H("A prime square and positive triangular reconstruction"),
         Blocks(Describe.Lean(
+            DescribeId.Create("repair-samples"),
+            DeclarationHandle.Create("D5/S3/Weil/Separator/InertTriangleTailObstruction.repair_samples"),
+            H("Complete repair of a single prime-square sample"),
+            StatementSource.FromAuthor(RepairStatement()),
+            AssessedProvenance.FromRepo(),
+            Blocks(Paragraph(Text("If the native samples vanish off p² for prime p, the complete square "
+                + "repair has the same weight exactly at p² and p, for integer addresses n≥2. "
+                + "The only solutions of n^(2^j)=p² in this range are (n,j)=(p²,0) and (p,1). "
+                + "This source-transport helper is used by the native majorant stability theorem."))),
+            DescribeRole.Theorem), Describe.Lean(
             DescribeId.Create("native-square-repair-triangle-tail-obstruction"),
             DeclarationHandle.Create("D5/S3/Weil/Separator/InertTriangleTailObstruction.native_square_repair_triangle_tail_obstruction"),
             H("A quantitative obstruction beyond a fixed head"),
@@ -52,6 +62,19 @@ internal sealed class InertTriangleTailObstructionDocument : IScribeDocumentDefi
                     + "reconstruction. The head correction may depend on f, while remaining "
                     + "supported on n≤N<q. Mixtures with signed coefficients or corrections "
                     + "whose support reaches q fall outside the theorem."))), DescribeRole.Theorem)), []));
+
+    private static Formula RepairStatement()
+    {
+        Formula p=F.Id("p"),f=F.Id("f"),B=F.Id("B"),n=F.Id("n");
+        Formula nat=Call("Nat"),real=Call("Real"),square=new Formula.Power(p,D(2));
+        Formula sample=ForAll([Bound("n",nat)],Implies(Le(D(2),n),
+            Eq(Call("nativePrimeWeight",f,n),Call("ite",Eq(n,square),B,D(0)))));
+        Formula result=ForAll([Bound("n",nat)],Implies(Le(D(2),n),
+            Eq(Call("squareRepair",f,n),Add(Call("ite",Eq(n,square),B,D(0)),
+                Call("ite",Eq(n,p),B,D(0))))));
+        return Disp(ForAll([Bound("p",nat),Bound("f",Call("WeilTestFunction")),Bound("B",real)],
+            Implies(Call("Prime",p),Implies(sample,result))));
+    }
 
     private static Formula Statement()
     {
