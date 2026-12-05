@@ -472,16 +472,20 @@ async function action() {
   const env = {...process.env, LEAN_REPORT_CACHE_BRIDGE: script};
   const op = env.INPUT_OPERATION;
   const helpers = resolve(dirname(script), '../../scripts');
+  const reportSelection = env['INPUT_REPORT-SELECTION'];
+  const isPr = env.GITHUB_EVENT_NAME === 'pull_request';
+  // Existing restore callers may explicitly supply a PR selection or a target list.
+  if (op === 'restore-pr-reports' || (op === 'restore' && isPr && reportSelection)) {
+    if (!isPr || !reportSelection) throw Error('restore-pr-reports requires a PR report-selection');
+    const root = resolve(helpers, '../..');
+    const runtime = 'trureturing-compiled-judge-runtime';
+    return runWorker('mise', ['-C', join(root, 'Meta/pr-report-restore'), 'exec', 'http:' + runtime,
+      '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', reportSelection],
+      {...env, MISE_ACTIVATE_AGGRESSIVE: '1', LEAN_MODULE_ACTIONS_CACHE: '0'});
+  }
   if (op === 'restore' || op === 'restore-compilers') {
-    const reportSelection = op === 'restore' && env.GITHUB_EVENT_NAME === 'pull_request' && env['INPUT_REPORT-SELECTION'];
-    if (reportSelection && env['INPUT_REPORT-RUNTIME-PROFILE']) {
-      const root = resolve(helpers, '../..');
-      const runtime = 'trureturing-compiled-judge-runtime';
-      return runWorker('mise', ['-C', resolve(root, env['INPUT_REPORT-RUNTIME-PROFILE']), 'exec', 'http:' + runtime,
-        '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', reportSelection],
-        {...env, MISE_ACTIVATE_AGGRESSIVE: '1', LEAN_MODULE_ACTIONS_CACHE: '0'});
-    }
-    const args = reportSelection ? ['--report-selection', reportSelection] : ['--targets-file', env['INPUT_TARGETS-FILE']];
+    if (op === 'restore' && !env['INPUT_TARGETS-FILE']) throw Error('restore requires targets-file');
+    const args = ['--targets-file', env['INPUT_TARGETS-FILE']];
     if (op === 'restore') args.push(env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published');
     else {
       args.push('--compilers-only');
