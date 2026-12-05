@@ -28,6 +28,9 @@ def measure(label,profile,changes,*,installed=True,warm=False,base=None):
     env=e|{"GITHUB_OUTPUT":str(results),"CI_CHANGED_PATHS_FILE":str(paths),"CI_BASE":base or refs["original"],"JUDGE_HIT":"true" if warm else "false"}
     if installed:env["TRURETURING_SOURCE_ADMISSION"]=exe()
     else:env.pop("TRURETURING_SOURCE_ADMISSION",None)
+    allowance=out/(label+".allowance")
+    subprocess.run(["mise","-C","Meta/ci-unit-definition","exec","http:chrono-ci","--","chrono-ci","budget-seconds","restore",allowance,"7200","7200.0"],check=True,env=env)
+    env["STRATALINT_CI_COMPUTE_BUDGET"]=str(allowance)
     argv=command(profile)
     p=subprocess.run(argv,capture_output=True,env=env)
     (out/(label+".out")).write_bytes(p.stdout)
