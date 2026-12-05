@@ -42,3 +42,4 @@ Theorem 4.1 of the paper colours the integers from k through kl − 1 blue and t
 
 - Truth anchor: `D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoFixedK.eventualFixedK`
 - Truth anchor: `D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoFixedK.fixedKThresholdLimit`
+- Dependency: [D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoThree](GaiserZavhorodkoThree.md)
