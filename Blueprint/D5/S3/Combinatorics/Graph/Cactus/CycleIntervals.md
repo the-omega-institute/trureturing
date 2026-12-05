@@ -154,11 +154,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.card_marked_cyc
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.card_marked_cycle` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
-Choose a mark as anchor. The count is one for the full cycle plus the sum of the binomial coefficients choose(r-l, 2) over consecutive boundary pairs (l,r).
+For the standard cycle of order k=m+3, let M be a finite mark set and a ∈ M. This is §2.4, Lemma 8: the count is one for the full cycle plus the sum of choose(r−l,2) over consecutive boundary pairs (l,r) of boundaries a M. The paper’s gap has g=r−l−1 unmarked vertices, with T(g)=choose(r−l,2). The repository proof uses its explicit complementation equivalence and finite interval count.
 
 **Theorem 1.14 (Connected cycle sets through one vertex).**
 
@@ -166,11 +166,11 @@ $$\operatorname{rooted}\left(\operatorname{cycleGraph}\left(m + 3\right), a\righ
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.card_cycle_singleton` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
-On a cycle of order k=m+3, there is one gap of length k and the rooted count is one plus choose(k,2).
+For any vertex a of the standard cycle of order k=m+3, the singleton mark gives one gap of k−1 unmarked vertices. Its count is one plus choose(k,2), the singleton case of §2.4, Lemma 8. The repository proof specializes the explicit marked-cycle count.
 
 ## References
 

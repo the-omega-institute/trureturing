@@ -134,11 +134,11 @@ $$\operatorname{total}\left(\operatorname{cycleGraph}\left(m + 3\right)\right) =
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.cycle_total` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
-In a cycle of order k at least three there are k choices of start for each proper positive arc length. The full cycle adds one, giving one plus twice choose(k,2).
+For the standard cycle of order k=m+3, §2.4, Lemma 8 gives k²−k+1 = 1+2·choose(k,2). The repository proof counts the proper positive arcs via its explicit equivalence: each length from 1 to k−1 has k starts, and the full cycle adds one.
 
 **Theorem 1.12 (The rooted count of a cycle).**
 
@@ -146,11 +146,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.cycle_rooted`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.cycle_rooted` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
-At each vertex of the standard cycle there are one plus choose(k,2) connected sets through that vertex.
+For any vertex r of the standard cycle of order k=m+3, §2.4, Lemma 8 gives 1+choose(k,2) connected sets through r. The repository proof identifies the rooted sets with the singleton-marked cycle sets and applies their count.
 
 **Theorem 1.13 (Connected sets of a complete graph).**
 

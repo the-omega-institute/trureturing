@@ -6,6 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Cactus;
 internal sealed class CycleIntervalsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.";
+    private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/alghafridossouolory2026connectedsets");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Orient the standard cycle on m+3 vertices. A proper connected vertex set is a cyclic interval and its complement is a cyclic interval. A required vertex provides a reference coordinate for the omitted intervals.",
@@ -61,11 +62,11 @@ internal sealed class CycleIntervalsDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("A gap is an increasing pair of boundary offsets with no boundary strictly between them."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("cactus-card-marked-cycle"),
                 DeclarationHandle.Create(Prefix + "card_marked_cycle"), H("Connected sets through any nonempty marks"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Choose a mark as anchor. The count is one for the full cycle plus the sum of the binomial coefficients choose(r-l, 2) over consecutive boundary pairs (l,r)."))), DescribeRole.Theorem),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Paper),
+                Blocks(Paragraph(Text("For the standard cycle of order k=m+3, let M be a finite mark set and a ∈ M. This is §2.4, Lemma 8: the count is one for the full cycle plus the sum of choose(r−l,2) over consecutive boundary pairs (l,r) of boundaries a M. The paper’s gap has g=r−l−1 unmarked vertices, with T(g)=choose(r−l,2). The repository proof uses its explicit complementation equivalence and finite interval count."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-card-cycle-singleton"),
                 DeclarationHandle.Create(Prefix + "card_cycle_singleton"), H("Connected cycle sets through one vertex"),
-                StatementSource.FromAuthor(Disp(Seq(new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("rooted"))), [new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("cycleGraph"))), [Seq(FormulaDsl.Id("m"), Sp, Plus, Sp, D(3))]), FormulaDsl.Id("a")]), Sp, Eq, Sp, Seq(D(1), Sp, Plus, Sp, new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("choose"))), [Seq(FormulaDsl.Id("m"), Sp, Plus, Sp, D(3)), D(2)]))))), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("On a cycle of order k=m+3, there is one gap of length k and the rooted count is one plus choose(k,2)."))), DescribeRole.Theorem)),
+                StatementSource.FromAuthor(Disp(Seq(new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("rooted"))), [new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("cycleGraph"))), [Seq(FormulaDsl.Id("m"), Sp, Plus, Sp, D(3))]), FormulaDsl.Id("a")]), Sp, Eq, Sp, Seq(D(1), Sp, Plus, Sp, new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("choose"))), [Seq(FormulaDsl.Id("m"), Sp, Plus, Sp, D(3)), D(2)]))))), AssessedProvenance.FromLiterature(Paper),
+                Blocks(Paragraph(Text("For any vertex a of the standard cycle of order k=m+3, the singleton mark gives one gap of k−1 unmarked vertices. Its count is one plus choose(k,2), the singleton case of §2.4, Lemma 8. The repository proof specializes the explicit marked-cycle count."))), DescribeRole.Theorem)),
         []));
 }
