@@ -7,6 +7,7 @@
    digest: Minimum common cycle lengths for at least six cycles attached at five base vertices. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.Classification
+import Batteries.Tactic.OpenPrivate
 
 /-! The five-attachment case of Question 1.10 of arXiv:2611.10196v1 for at least six cycles. -/
 
