@@ -59,17 +59,20 @@ private theorem slack_slice_le {R lam : ℝ} (hR : 0 ≤ R) (hR' : R ≤ 1) (hla
     apply (div_le_div_iff₀ hl (by positivity : 0 < 1 + lam)).2
     linarith
 
-private theorem triangle_weighted_bound (α β lam : ℝ) (hlam : 0 ≤ lam) :
-    (∫ u in triangle, simplexExp α β (-lam) u) ≤
-      Real.exp (|α| + |β|) * (2 / (1 + lam)) := by
+private theorem triangle_slicing (α β δ : ℝ) :
+    let slice := fun x : ℝ => ∫ y in Icc 0 (1 - x),
+      Real.exp (x * α + y * β + (1 - (x + y)) * δ)
+    IntegrableOn slice (Icc (0 : ℝ) 1) ∧
+      (∫ u in triangle, simplexExp α β δ u) = ∫ x in Icc (0 : ℝ) 1, slice x := by
+  dsimp only
   have hs : MeasurableSet triangle := triangle_isCompact.isClosed.measurableSet
   let e := MeasurableEquiv.piFinTwo (fun _ => ℝ)
   have he : MeasurePreserving e.symm (volume.prod volume) volume :=
     (volume_preserving_piFinTwo (fun _ => ℝ)).symm e
-  let f := simplexExp α β (-lam)
+  let f := simplexExp α β δ
   let g := triangle.indicator f
   let G : ℝ × ℝ → ℝ := g ∘ e.symm
-  have hf : Continuous f := simplexExp_continuous α β (-lam)
+  have hf : Continuous f := simplexExp_continuous α β δ
   have hg : Integrable g := (integrable_indicator_iff hs).2
     (hf.continuousOn.integrableOn_compact triangle_isCompact)
   have hG : Integrable G (volume.prod volume) := he.integrable_comp_of_integrable hg
@@ -92,29 +95,45 @@ private theorem triangle_weighted_bound (α β lam : ℝ) (hlam : 0 ≤ lam) :
         obtain ⟨hx0, hy0, hxy⟩ := (hmem x y).1 h
         exact hx ⟨hx0, by linarith⟩
       simp only [hz, integral_zero]
+  have hslice (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) :
+      F x = ∫ y in Icc 0 (1 - x), Real.exp (x * α + y * β + (1 - (x + y)) * δ) := by
+    have hmem' (y : ℝ) : e.symm (x,y) ∈ triangle ↔ y ∈ Icc 0 (1 - x) := by
+      rw [hmem]
+      simp only [hx.1, true_and, mem_Icc]
+      constructor <;> intro h <;> exact ⟨h.1, by linarith [h.2]⟩
+    have hG' (y : ℝ) : G (x,y) = (Icc 0 (1 - x)).indicator
+        (fun y => Real.exp (x * α + y * β + (1 - (x + y)) * δ)) y := by
+      simp only [G, g, f, Function.comp_apply, Set.indicator, hmem', simplexExp,
+        (hcoord _ _).1, (hcoord _ _).2]
+    dsimp only [F]
+    simp_rw [hG']
+    rw [integral_indicator measurableSet_Icc]
+  refine ⟨hF.integrableOn.congr_fun hslice measurableSet_Icc, ?_⟩
+  rw [← integral_indicator hs]
+  change (∫ u, g u) = _
+  rw [← he.integral_comp' g]
+  change (∫ z, G z ∂volume.prod volume) = _
+  rw [integral_prod _ hG]
+  change (∫ x, F x) = _
+  nth_rewrite 1 [← hsupport]
+  rw [integral_indicator measurableSet_Icc]
+  exact setIntegral_congr_fun measurableSet_Icc hslice
+
+private theorem triangle_weighted_bound (α β lam : ℝ) (hlam : 0 ≤ lam) :
+    (∫ u in triangle, simplexExp α β (-lam) u) ≤
+      Real.exp (|α| + |β|) * (2 / (1 + lam)) := by
+  obtain ⟨hF, hslice⟩ := triangle_slicing α β (-lam)
+  rw [hslice]
   let C := Real.exp (|α| + |β|)
   have hbound (x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) :
-      F x ≤ C * (2 / (1 + lam)) := by
+      (∫ y in Icc 0 (1 - x), Real.exp (x * α + y * β + (1 - (x + y)) * (-lam))) ≤
+        C * (2 / (1 + lam)) := by
     let R := 1 - x
     have hR : 0 ≤ R := sub_nonneg.mpr hx.2
     have hR' : R ≤ 1 := sub_le_self _ hx.1
-    have hslice (y : ℝ) : G (x,y) = (Icc 0 R).indicator (fun y => f (e.symm (x,y))) y := by
-      have hiff : e.symm (x,y) ∈ triangle ↔ y ∈ Icc 0 R := by
-        rw [hmem]
-        simp only [hx.1, true_and, mem_Icc, R]
-        constructor
-        · intro h
-          exact ⟨h.1, by linarith [h.2]⟩
-        · intro h
-          exact ⟨h.1, by linarith [h.2]⟩
-      simp only [G, g, Function.comp_apply, Set.indicator, hiff]
-    have hf_x : Continuous (fun y => f (e.symm (x,y))) := by
-      simp only [f, simplexExp, (hcoord _ _).1, (hcoord _ _).2]
+    have hf_x : Continuous (fun y => Real.exp (x * α + y * β + (1 - (x + y)) * (-lam))) := by
       fun_prop
     have hs_x : Continuous (fun y : ℝ => C * Real.exp ((y - R) * lam)) := by fun_prop
-    dsimp only [F]
-    simp_rw [hslice]
-    rw [integral_indicator measurableSet_Icc]
     calc
       _ ≤ ∫ y in Icc 0 R, C * Real.exp ((y - R) * lam) := by
         apply setIntegral_mono_on (hf_x.continuousOn.integrableOn_compact isCompact_Icc)
@@ -127,23 +146,15 @@ private theorem triangle_weighted_bound (α β lam : ℝ) (hlam : 0 ≤ lam) :
         have hb : y * β ≤ |β| :=
           (mul_le_mul_of_nonneg_left (le_abs_self β) hy.1).trans
             (by simpa using mul_le_mul_of_nonneg_right hy1 (abs_nonneg β))
-        dsimp only [f, simplexExp, C]
-        rw [(hcoord x y).1, (hcoord x y).2, ← Real.exp_add, Real.exp_le_exp]
+        dsimp only [C]
+        rw [← Real.exp_add, Real.exp_le_exp]
         dsimp [R]
         linarith [show (1 - (x+y)) * (-lam) = (y - (1 - x)) * lam by ring]
       _ = C * (∫ y in Icc 0 R, Real.exp ((y - R) * lam)) := by rw [integral_const_mul]
       _ ≤ _ := mul_le_mul_of_nonneg_left (slack_slice_le hR hR' hlam) (Real.exp_nonneg _)
-  rw [← integral_indicator hs]
-  change (∫ u, g u) ≤ _
-  rw [← he.integral_comp' g]
-  change (∫ z, G z ∂volume.prod volume) ≤ _
-  rw [integral_prod _ hG]
-  change (∫ x, F x) ≤ _
-  nth_rewrite 1 [← hsupport]
-  rw [integral_indicator measurableSet_Icc]
   calc
     _ ≤ ∫ _x in Icc (0 : ℝ) 1, C * (2 / (1 + lam)) := by
-      exact setIntegral_mono_on hF.integrableOn
+      exact setIntegral_mono_on hF
         (continuous_const.continuousOn.integrableOn_compact isCompact_Icc)
         measurableSet_Icc hbound
     _ = _ := by simp [C]
@@ -283,5 +294,149 @@ theorem tetrahedronAverage_endpoint_rate (α β γ : ℝ) :
         (mul_le_mul_of_nonneg_left (triangle_weighted_bound α β lam hlam) (by norm_num))
         (mul_le_mul_of_nonneg_left (tetrahedron_weighted_bound α β γ lam hlam) (abs_nonneg _))
     _ = _ := by ring
+
+
+private noncomputable def segmentAverage (α β : ℝ) : ℝ :=
+  ∫ t in Icc (0 : ℝ) 1, Real.exp (t * α + (1 - t) * β)
+
+private theorem triangle_slice_mul_sub (α β δ x : ℝ) (hx : x ∈ Icc (0 : ℝ) 1) :
+    (β - δ) * (∫ y in Icc 0 (1 - x), Real.exp (x * α + y * β + (1 - (x + y)) * δ)) =
+      Real.exp (x * α + (1 - x) * β) - Real.exp (x * α + (1 - x) * δ) := by
+  let R := 1 - x
+  let F (y : ℝ) := Real.exp (x * α + δ * R + (β - δ) * y)
+  have hR : 0 ≤ R := sub_nonneg.mpr hx.2
+  have hF (y : ℝ) : HasDerivAt F ((β - δ) * F y) y := by
+    have h := ((hasDerivAt_const y (x * α + δ * R)).add
+      ((hasDerivAt_id y).const_mul (β - δ))).exp
+    simpa [F, mul_comm] using h
+  have hcont : Continuous (fun y => (β - δ) * F y) := by
+    dsimp [F]
+    fun_prop
+  have hexp (y : ℝ) :
+      Real.exp (x * α + y * β + (1 - (x + y)) * δ) = F y := by
+    unfold F R
+    congr 1
+    ring
+  calc
+    _ = ∫ y in (0 : ℝ)..R, (β - δ) * F y := by
+      rw [intervalIntegral.integral_of_le hR, ← integral_Icc_eq_integral_Ioc, integral_const_mul]
+      simp only [hexp, R]
+    _ = F R - F 0 :=
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun y _ => hF y)
+        (hcont.intervalIntegrable 0 R)
+    _ = _ := by
+      congr 1 <;> unfold F R <;> congr 1 <;> ring
+
+private theorem triangleIntegral_mul_sub (α β δ : ℝ) :
+    (β - δ) * (∫ u in triangle, simplexExp α β δ u) =
+      segmentAverage α β - segmentAverage α δ := by
+  rw [(triangle_slicing α β δ).2, ← integral_const_mul]
+  have hc (η : ℝ) : Continuous (fun x : ℝ => Real.exp (x * α + (1 - x) * η)) := by
+    fun_prop
+  calc
+    _ = ∫ x in Icc (0 : ℝ) 1,
+      Real.exp (x * α + (1 - x) * β) - Real.exp (x * α + (1 - x) * δ) :=
+        setIntegral_congr_fun measurableSet_Icc (triangle_slice_mul_sub α β δ)
+    _ = _ := integral_sub ((hc β).continuousOn.integrableOn_compact isCompact_Icc)
+      ((hc δ).continuousOn.integrableOn_compact isCompact_Icc)
+
+private theorem segmentAverage_bound (α lam : ℝ) (hlam : 0 ≤ lam) :
+    segmentAverage α (-lam) ≤ Real.exp (|α|) * (2 / (1 + lam)) := by
+  unfold segmentAverage
+  have hF : Continuous (fun x : ℝ => Real.exp (x * α + (1 - x) * (-lam))) := by fun_prop
+  have hG : Continuous (fun x : ℝ => Real.exp (|α|) * Real.exp ((x - 1) * lam)) := by fun_prop
+  calc
+    _ ≤ ∫ x in Icc (0 : ℝ) 1, Real.exp (|α|) * Real.exp ((x - 1) * lam) := by
+      apply setIntegral_mono_on (hF.continuousOn.integrableOn_compact isCompact_Icc)
+        (hG.continuousOn.integrableOn_compact isCompact_Icc) measurableSet_Icc
+      intro x hx
+      rw [← Real.exp_add, Real.exp_le_exp]
+      have hx' : x * α ≤ |α| :=
+        (mul_le_mul_of_nonneg_left (le_abs_self α) hx.1).trans
+          (by simpa using mul_le_mul_of_nonneg_right hx.2 (abs_nonneg α))
+      linarith [show (1 - x) * (-lam) = (x - 1) * lam by ring]
+    _ = Real.exp (|α|) * (∫ x in Icc (0 : ℝ) 1, Real.exp ((x - 1) * lam)) :=
+      integral_const_mul _ _
+    _ ≤ _ := mul_le_mul_of_nonneg_left (slack_slice_le zero_le_one le_rfl hlam) (Real.exp_nonneg _)
+
+
+/-- The scaled tetrahedral endpoint error has the stated signed first correction,
+with a remainder of order at most the inverse square for all nonnegative parameters. -/
+theorem tetrahedronAverage_endpoint_second_order (α β γ : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ lam : ℝ, 0 ≤ lam →
+      |lam * tetrahedronAverage α β γ (-lam) / 3 -
+        2 * (∫ u in triangle, simplexExp α β γ u) +
+        (2 * (∫ t in Icc (0 : ℝ) 1, Real.exp (t * α + (1 - t) * β)) +
+          γ * (2 * (∫ u in triangle, simplexExp α β γ u))) /
+          (1 + lam)| ≤ C / (1 + lam)^2 := by
+  obtain ⟨Cₑ, hCₑ, hrate⟩ := tetrahedronAverage_endpoint_rate α β γ
+  let M := Real.exp (|α| + |β|)
+  let N := Real.exp (|α| + |β| + |γ|)
+  let P := Real.exp (|α|)
+  let C := 4 * |1 - β| * M + 4 * P + |γ| * (Cₑ + 2 * N)
+  refine ⟨C, by dsimp [C, M, N, P]; positivity, ?_⟩
+  intro lam hlam
+  let h := 1 + lam
+  have hh : 0 < h := by dsimp [h]; positivity
+  let I := ∫ u in triangle, simplexExp α β (-lam) u
+  let Q := tetrahedronAverage α β γ (-lam) / 3
+  let T := 2 * (∫ u in triangle, simplexExp α β γ u)
+  let J := segmentAverage α (-lam)
+  let L := segmentAverage α β
+  let E := lam * Q - T
+  have htri := triangleIntegral_mul_sub α β (-lam)
+  change (β - -lam) * I = L - J at htri
+  have htet := tetrahedronAverage_mul_sub α β γ (-lam)
+  change (γ - -lam) * tetrahedronAverage α β γ (-lam) / 3 = T - 2 * I at htet
+  have htet' : (γ - -lam) * Q = T - 2 * I := by
+    dsimp only [Q]
+    linear_combination htet
+  have hE : E = -(2 * I) - γ * Q := by dsimp only [E]; linear_combination htet'
+  have hI : h * I - L = (1 - β) * I - J := by dsimp only [h]; linear_combination htri
+  have hQ : h * Q - T = E + Q := by dsimp only [h, E]; ring
+  have heq : h * (E + (2 * L + γ * T) / h) =
+      -(2 * ((1 - β) * I - J)) - γ * (E + Q) := by
+    calc
+      h * (E + (2 * L + γ * T) / h) = h * E + (2 * L + γ * T) := by
+        field_simp
+      _ = -(2 * (h * I - L)) - γ * (h * Q - T) := by rw [hE]; ring
+      _ = _ := by rw [hI, hQ]
+  have hI₀ : 0 ≤ I := integral_nonneg fun _ => Real.exp_nonneg _
+  have hQ₀ : 0 ≤ Q := by
+    dsimp only [Q]
+    rw [tetrahedronAverage_eq]
+    exact div_nonneg (mul_nonneg (by norm_num) (integral_nonneg fun _ => Real.exp_nonneg _))
+      (by norm_num)
+  have hJ₀ : 0 ≤ J := integral_nonneg fun _ => Real.exp_nonneg _
+  have hI₁ : I ≤ M * (2 / h) := triangle_weighted_bound α β lam hlam
+  have hQ₁ : Q ≤ N * (2 / h) := tetrahedron_weighted_bound α β γ lam hlam
+  have hJ₁ : J ≤ P * (2 / h) := segmentAverage_bound α lam hlam
+  have hE₁ : |E| ≤ Cₑ / h := by simpa only [E, Q, T, h, mul_div_assoc] using hrate lam hlam
+  simp only [mul_div_assoc]
+  change |E + (2 * L + γ * T) / h| ≤ C / h^2
+  rw [pow_two, ← div_div]
+  apply (le_div_iff₀ hh).2
+  have hscale : h * |E + (2 * L + γ * T) / h| =
+      |h * (E + (2 * L + γ * T) / h)| := by rw [abs_mul, abs_of_pos hh]
+  rw [mul_comm _ h, hscale, heq]
+  calc
+    _ ≤ |2 * ((1 - β) * I - J)| + |γ * (E + Q)| := by
+      simpa only [sub_eq_add_neg, abs_neg] using
+        abs_add_le (-(2 * ((1 - β) * I - J))) (-(γ * (E + Q)))
+    _ ≤ 2 * (|1 - β| * I + J) + |γ| * (|E| + Q) := by
+      rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), abs_mul]
+      apply add_le_add
+      · apply mul_le_mul_of_nonneg_left _ (by norm_num)
+        simpa only [sub_eq_add_neg, abs_mul, abs_neg, abs_of_nonneg hI₀, abs_of_nonneg hJ₀] using
+          abs_add_le ((1 - β) * I) (-J)
+      · apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
+        exact (abs_add_le _ _).trans_eq (by rw [abs_of_nonneg hQ₀])
+    _ ≤ 2 * (|1 - β| * (M * (2 / h)) + P * (2 / h)) +
+        |γ| * (Cₑ / h + N * (2 / h)) := by
+      apply add_le_add
+      · exact mul_le_mul_of_nonneg_left
+          (add_le_add (mul_le_mul_of_nonneg_left hI₁ (abs_nonneg _)) hJ₁) (by norm_num)
+      · exact mul_le_mul_of_nonneg_left (add_le_add hE₁ hQ₁) (abs_nonneg _)
+    _ = _ := by dsimp only [C]; ring
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanSimplexEndpointRate
