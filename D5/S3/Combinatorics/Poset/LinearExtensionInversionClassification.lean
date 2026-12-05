@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Poset/LinearExtensionInversionClassification
    mirror-E: none(waiver:general-structural-theorem)
-   anchors: [D5/L/Hamming/andornolacina2026linearextensions]
+   anchors: []
    utility: kind=none
    digest: Classify weak-inversion orders by acyclic assignments on at most three incomparable pairs. -/
 
