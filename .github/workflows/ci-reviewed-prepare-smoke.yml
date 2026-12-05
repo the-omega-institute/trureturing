@@ -1,0 +1,14 @@
+name: Reviewed preparation in the scoped benchmark (ordinary)
+on:
+  push:
+    branches: [integration-ci-reviewed-prepare-ordinary-a7f42c5f3a3ed-tests]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ordinary-reviewed:
+    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
+    with:
+      candidate_sha: 4f11a022a4a644e7e7dc744709b1a22d97f6eb94
+      request_cgroup: false
+      smoke: true
