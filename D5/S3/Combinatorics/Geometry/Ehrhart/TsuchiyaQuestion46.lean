@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Geometry/Ehrhart/TsuchiyaQuestion46
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Geometry/Ehrhart/LatticeSimplexVolume]
+   anchors: []
    utility: none
    digest: A lattice polytope in Tsuchiya Question 4.6 has normalized volume at most fourteen times one plus the upper coefficient. -/
 

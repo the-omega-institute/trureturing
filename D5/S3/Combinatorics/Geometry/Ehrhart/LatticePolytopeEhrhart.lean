@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Geometry/Ehrhart/LatticePolytopeEhrhart
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Geometry/Ehrhart/SimplexEhrhartSeries]
+   anchors: []
    utility: none
    digest: The first Ehrhart numerator coefficient detects when a lattice polytope is an empty simplex. -/
 

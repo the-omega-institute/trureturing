@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Geometry/Ehrhart/LatticeSimplexVolume
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Geometry/Ehrhart/LatticeSimplexEhrhart]
+   anchors: []
    utility: none
    digest: The normalized volume of an integral simplex is the absolute determinant of its lifted vertices. -/
 
