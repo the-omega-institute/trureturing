@@ -1,15 +1,19 @@
-# Source e9cba9e13cfc3c719f79ffdd8360933bfb97e70a
+# Source e816bc007d8ab2c5e1c37b7d0a53661861e981f5
 [tools."http:trureturing-admission"]
-version = "0.1.0-alpha.11.pr.100"
+version = "0.1.0-alpha.22.pr.140"
 
 [tools."http:trureturing-admission".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.11.pr.100/trureturing-admission-linux-aarch64.tar.gz"
-checksum = "sha256:48a1a80ba706d95e9763fab1710339ccb002e2d4ab9e4eb4914142b6206d1daf"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.22.pr.140/trureturing-admission-linux-aarch64.tar.gz"
+checksum = "sha256:8bbebc7d1aa86beee148d237e618cb97d750d6e99478fe6addd3aa2386c9a717"
 
 [tools."http:trureturing-admission".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.11.pr.100/trureturing-admission-linux-x86_64.tar.gz"
-checksum = "sha256:a4449aa0cd93d8c50f1ad4f054449912a318b6a32addff798544199e51c7d7fe"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.22.pr.140/trureturing-admission-linux-x86_64.tar.gz"
+checksum = "sha256:ad6a614de1babc5deb0e6b64b6ae0c47d3d5e8b308ea19c405bac19a403c2911"
 
 [tools."http:trureturing-admission".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.11.pr.100/trureturing-admission-macos-aarch64.tar.gz"
-checksum = "sha256:0d3bda72d2e141dcafa6a9c6a40b5bbfbc6b9425a21936aad7b493b9ba01f789"
+url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/current-admission-v0.1.0-alpha.22.pr.140/trureturing-admission-macos-aarch64.tar.gz"
+checksum = "sha256:232fad93ba5d153ec6ada40738b3677561186f2b78e1d18ff6e2a766dd17c016"
+
+[vars]
+filemap_yaml_subset_parser_sha256 = "cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"
+filemap_registered_check_materials_sha256 = "6e08ae68e37ebbadc518dc68f0f4b243e8b99094a2d5cfcd4e9dd741b93f8241"
