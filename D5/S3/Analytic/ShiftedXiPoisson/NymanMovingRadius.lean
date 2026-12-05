@@ -167,11 +167,11 @@ theorem higherRemainderMass_dilate_bounds (m k n : ℕ) {a c : ℝ} (ha : 0 < a)
 /-- At a fixed critical gap shape, the same normalized limit holds along every sequence
 of positive dilations tending to one. -/
 theorem higherRemainderMass_moving_critical_limit (m n : ℕ) {a : ℝ}
-    (ha : 0 < a) (p : Fin (n + 1) → ℝ) {b v : ℝ} (hb : 0 < b) (hcrit : b * v = 1)
+    (ha : 0 < a) (p : Fin (n + 1) → ℝ) {b v : ℝ} (hcrit : b * v = 1)
     (d g : ℕ) {depthTail gapTail : List ℝ}
     (hdepth : (depthRates m a).Perm (List.replicate (d + 1) b ++ depthTail))
     (hgap : (List.ofFn fun i => (p i) ^ 2).Perm (List.replicate (g + 1) v ++ gapTail))
-    (hdt : ∀ r ∈ depthTail, 0 ≤ r ∧ r < b) (hgt : ∀ r ∈ gapTail, 0 ≤ r ∧ r < v)
+    (hdt : ∀ r ∈ depthTail, r < b) (hgt : ∀ r ∈ gapTail, r < v)
     (u : ℕ → ℝ) (hu : ∀ k, 0 < u k) (hlim : Tendsto u atTop (𝓝 1)) :
     let C := (a ^ m)⁻¹ * b ^ (n + 1) *
       reciprocalProduct (depthTail.map (· / b)) (-1) *
@@ -180,8 +180,22 @@ theorem higherRemainderMass_moving_critical_limit (m n : ℕ) {a : ℝ}
     Tendsto (fun k : ℕ => higherRemainderMass m k n a (fun i => u k * p i) /
       (((u k) ^ 2) ^ k * (k : ℝ) ^ (d + g))) atTop (𝓝 C) := by
   dsimp only
+  have hgap_nonneg : ∀ r ∈ List.ofFn (fun i => (p i) ^ 2), 0 ≤ r := by
+    intro r hr
+    obtain ⟨i, hi⟩ := (List.mem_ofFn' (fun i => (p i) ^ 2) r).mp hr
+    rw [← hi]
+    exact sq_nonneg (p i)
+  have hv : 0 ≤ v := hgap_nonneg v (hgap.mem_iff.mpr (by simp [List.replicate_succ]))
+  have hb : 0 < b := pos_of_mul_pos_left (hcrit ▸ zero_lt_one) hv
+  have hdepth_tail : ∀ r ∈ depthTail, 0 ≤ r ∧ r < b := by
+    intro r hr
+    exact ⟨depthRates_nonneg m ha r (hdepth.mem_iff.mpr (List.mem_append.mpr (Or.inr hr))),
+      hdt r hr⟩
+  have hgap_tail : ∀ r ∈ gapTail, 0 ≤ r ∧ r < v := by
+    intro r hr
+    exact ⟨hgap_nonneg r (hgap.mem_iff.mpr (List.mem_append.mpr (Or.inr hr))), hgt r hr⟩
   have hbase := (finite_gap_series_critical_pairing m n ha p hb hcrit d g
-    hdepth hgap hdt hgt).2.1
+    hdepth hgap hdepth_tail hgap_tail).2.1
   have hinv : Tendsto (fun k => (u k)⁻¹) atTop (𝓝 1) := by
     simpa only [inv_one] using hlim.inv₀ one_ne_zero
   have hmin : Tendsto (fun k => min (u k) (u k)⁻¹) atTop (𝓝 1) := by
