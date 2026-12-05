@@ -20,9 +20,9 @@ The vertices are the fixed labels Fin n. A graph belongs to the class if some as
 
 **Definition 1.2 (The two bad events).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/CopsAndRobbers/FourCliqueCounting.BadFour`
+Lean statement: `D5/S3/Combinatorics/Graph/CopsAndRobbers/FourCliqueCounting.FourCopException`
 
-*Formalization.* `D5/S3/Combinatorics/Graph/CopsAndRobbers/FourCliqueCounting.BadFour` (`✓ std3`).
+*Formalization.* `D5/S3/Combinatorics/Graph/CopsAndRobbers/FourCliqueCounting.FourCopException` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/CopsAndRobbers/FourCliqueCounting.Bad
 
 *Commentary.*
 
-The graph is disconnected, or some team of fewer cops than the graph's independence number can force capture in the finite-horizon game.
+The graph is disconnected, or a team of fewer than four cops can force capture in the finite-horizon game.
 
 **Theorem 1.3 (The exceptional fraction tends to zero).**
 
@@ -50,11 +50,11 @@ For a prescribed partition, cross edges are Boolean choices. A candidate robber 
 
 An anchor certificate requires every vertex outside the chosen anchors to have a nonneighbor among the twenty anchors in every other part. The certificate holds for a fraction at least (1023/1024) to the power n on each balanced assignment. A certified graph and its eighty ordered anchors recover the assignment, so there are at most n to the power eighty certificates per graph under the chosen anchor rule. This gives the distinct-graph denominator needed to retain exponential decay.
 
-Applying the limit to all graphs avoiding an induced nine-cycle additionally requires an estimate for the fraction outside the four-clique class.
+Each independent set has at most one vertex per part, so a graph in the class won by fewer cops than its independence number lies in the exceptional set. Applying the limit to all labeled graphs avoiding an induced nine-cycle additionally requires the Balogh–Butterfield estimate for the fraction outside the four-clique class.
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/CopsAndRobbers/FourCliqueCounting.BadFour`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CopsAndRobbers/FourCliqueCounting.FourClique`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CopsAndRobbers/FourCliqueCounting.FourCopException`
 - Truth anchor: `D5/S3/Combinatorics/Graph/CopsAndRobbers/FourCliqueCounting.typical_four`
 - Dependency: [D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension](CopExtension.md)

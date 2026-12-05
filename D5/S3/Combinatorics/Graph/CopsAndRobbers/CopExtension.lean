@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected, mathlib/module/Mathlib.Data.Fintype.Card]
    utility: none
-   digest: Clique-class escape gives connectivity and excludes smaller winning cop teams. -/
+   digest: Clique-class escape gives connectivity and the exact winning team sizes. -/
 
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Fintype.Card
@@ -61,48 +61,72 @@ private theorem cannotCaptureFromSafe
       obtain ⟨s, hrs, hs'⟩ := h next r hne
       exact ih next s hs' (after s hrs)
 
-/-- A clique partition with the robber's extension property gives connectivity and
-precludes capture by every team smaller than the number of parts. -/
-theorem connected_and_no_small_capture {k : ℕ} {part : V → Fin k}
-    (hk : 0 < k) (hpart : Function.Surjective part) (hclique : CliqueClasses G part)
+/-- A nonempty graph with a clique assignment and the robber extension property is
+connected, and a cop team can force capture exactly when it has at least one cop per part. -/
+theorem connected_and_capture_iff {k : ℕ} {part : V → Fin k}
+    (hne : Nonempty V) (hclique : CliqueClasses G part)
     (hext : EscapeInUnoccupiedClass G part) :
-    G.Connected ∧ ∀ m, m < k → ¬ CanForceCapture G m := by
+    G.Connected ∧ ∀ m, CanForceCapture G m ↔ k ≤ m := by
+  classical
+  obtain ⟨v⟩ := hne
+  have hk : 0 < k := (part v).isLt.pos
   have emptyMoves (r : V) (j : Fin k) : ∃ s, part s = j ∧ Step G r s := by
     obtain ⟨s, hpart', hmove, _⟩ :=
       hext 0 hk Fin.elim0 r j (fun i => i.elim0) (fun i => i.elim0)
     exact ⟨s, hpart', hmove⟩
+  have hpart : Function.Surjective part := fun j =>
+    let ⟨s, hs, _⟩ := emptyMoves v j
+    ⟨s, hs⟩
   have stepReachable {u v : V} (h : Step G u v) : G.Reachable u v := by
     rcases h with rfl | hadj
     · exact SimpleGraph.Reachable.rfl
     · exact hadj.reachable
   have connected : G.Connected := by
-    obtain ⟨v, _⟩ := hpart ⟨0, hk⟩
     let : Nonempty V := ⟨v⟩
     refine ⟨?_⟩
     intro u w
     obtain ⟨s, hs, hus⟩ := emptyMoves u (part w)
     exact (stepReachable hus).trans (stepReachable (hclique s w hs))
   refine ⟨connected, ?_⟩
-  intro m hm
-  have unoccupied (cops : Fin m → V) : ∃ j, ∀ i, part (cops i) ≠ j := by
-    have hnotsurj : ¬ Function.Surjective (part ∘ cops) := by
-      intro hsurj
-      have hcard := Fintype.card_le_of_surjective (part ∘ cops) hsurj
-      simp only [Fintype.card_fin] at hcard
-      exact (Nat.not_le_of_lt hm) hcard
-    obtain ⟨j, hj⟩ := not_forall.mp hnotsurj
-    exact ⟨j, fun i hi => hj ⟨i, hi⟩⟩
-  have escape (cops : Fin m → V) (r : V) (hne : ∀ i, cops i ≠ r) :
-      ∃ s, Step G r s ∧ Safe G cops s := by
+  intro m
+  constructor
+  · intro hw
+    by_contra! hm
+    have unoccupied (cops : Fin m → V) : ∃ j, ∀ i, part (cops i) ≠ j := by
+      have hnotsurj : ¬ Function.Surjective (part ∘ cops) := by
+        intro hsurj
+        have hcard := Fintype.card_le_of_surjective (part ∘ cops) hsurj
+        simp only [Fintype.card_fin] at hcard
+        exact (Nat.not_le_of_lt hm) hcard
+      obtain ⟨j, hj⟩ := not_forall.mp hnotsurj
+      exact ⟨j, fun i hi => hj ⟨i, hi⟩⟩
+    have escape (cops : Fin m → V) (r : V) (hne : ∀ i, cops i ≠ r) :
+        ∃ s, Step G r s ∧ Safe G cops s := by
+      obtain ⟨j, hj⟩ := unoccupied cops
+      obtain ⟨s, _, hstep, hsafe⟩ := hext m hm cops r j hj hne
+      exact ⟨s, hstep, hsafe⟩
+    obtain ⟨cops, hwins⟩ := hw
     obtain ⟨j, hj⟩ := unoccupied cops
-    obtain ⟨s, _, hstep, hsafe⟩ := hext m hm cops r j hj hne
-    exact ⟨s, hstep, hsafe⟩
-  rintro ⟨cops, hwins⟩
-  obtain ⟨j, hj⟩ := unoccupied cops
-  obtain ⟨r, hr⟩ := hpart j
-  have hne : ∀ i, cops i ≠ r := fun i hi => hj i (hi ▸ hr)
-  obtain ⟨s, _, hsafe⟩ := escape cops r hne
-  obtain ⟨rounds, hs⟩ := hwins s
-  exact cannotCaptureFromSafe G escape rounds cops s hsafe hs
+    obtain ⟨r, hr⟩ := hpart j
+    have hne : ∀ i, cops i ≠ r := fun i hi => hj i (hi ▸ hr)
+    obtain ⟨s, _, hsafe⟩ := escape cops r hne
+    obtain ⟨rounds, hs⟩ := hwins s
+    exact cannotCaptureFromSafe G escape rounds cops s hsafe hs
+  · intro hkm
+    choose representative hrep using hpart
+    let cops (i : Fin m) : V := if hi : i.val < k then representative ⟨i.val, hi⟩ else v
+    refine ⟨cops, fun r => ?_⟩
+    let j : Fin m := Fin.castLE hkm (part r)
+    have hj : j.val < k := (part r).isLt
+    have hsame : part (cops j) = part r := by
+      have hjpart : (⟨j.val, hj⟩ : Fin k) = part r := Fin.ext rfl
+      simpa only [cops, dite_eq_left hj, hjpart] using hrep (part r)
+    let next (i : Fin m) := if i = j then r else cops i
+    refine ⟨1, Or.inr ⟨next, ?_, Or.inl ⟨j, ite_eq_left rfl⟩⟩⟩
+    intro i
+    by_cases hi : i = j
+    · subst i
+      simpa only [next, ite_eq_left rfl] using hclique (cops j) r hsame
+    · exact Or.inl (ite_eq_right hi).symm
 
 end CopExtension

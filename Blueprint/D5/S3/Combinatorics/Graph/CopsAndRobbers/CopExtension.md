@@ -2,7 +2,7 @@
 
 ## Abstract
 
-A robber extension property gives connectivity and excludes winning placements with fewer cops than clique parts.
+A robber extension property gives connectivity and determines exactly which cop team sizes can win.
 
 **Definition 1.1 (Finite-horizon capture).**
 
@@ -18,11 +18,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension.CanForceC
 
 For a natural number of cops, there is one initial placement such that for every initial robber vertex some finite capture horizon succeeds. All cops move simultaneously before the robber. Each player may pass or follow an edge. Capture occurs when a cop occupies the robber's vertex.
 
-**Theorem 1.2 (Connectivity and escape from smaller teams).**
+**Theorem 1.2 (Connectivity and the winning team threshold).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension.connected_and_no_small_capture`
+Lean statement: `D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension.connected_and_capture_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension.connected_and_no_small_capture` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension.connected_and_capture_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -30,11 +30,13 @@ Lean statement: `D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension.connected
 
 *Commentary.*
 
-Let a simple graph have a surjective assignment to a positive number of clique parts. Suppose that for each smaller cop team, each placement, each robber vertex distinct from all cop positions, and each part unoccupied by the cops, the robber can reach a vertex of that part at which no cop can capture on its next move.
+Let a simple graph with at least one vertex have an assignment to clique parts. Suppose that for each smaller cop team, each placement, each robber vertex distinct from all cop positions, and each part unoccupied by the cops, the robber can reach a vertex of that part at which no cop can capture on its next move.
 
-The graph is connected, and no smaller cop team can force capture in the finite-horizon game. With no cops, the extension property lets a vertex reach any part in at most one move. Within a part every pair of distinct vertices is adjacent. For a smaller team some part is unoccupied, and induction on the capture horizon preserves the robber's ability to escape.
+The graph is connected. With no cops, the extension property lets a vertex reach every part in at most one move, so every part is occupied by a vertex. Each part is a clique.
+
+A team can force finite-horizon capture exactly when its size is at least the number of parts. A smaller team leaves a part unoccupied, and induction on the capture horizon preserves the robber's escape. A large enough team puts one cop in each part and places any extra cops at a fixed vertex. The cop in the robber's part can capture on the first move.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension.CanForceCapture`
-- Truth anchor: `D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension.connected_and_no_small_capture`
+- Truth anchor: `D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension.connected_and_capture_iff`

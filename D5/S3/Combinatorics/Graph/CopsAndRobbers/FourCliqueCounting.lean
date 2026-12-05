@@ -427,36 +427,20 @@ end Probes
 def FourClique {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
   ∃ part : Fin n → Fin 4, CopExtension.CliqueClasses G part
 
-def StrictlyFewerCops {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ m < G.indepNum, CopExtension.CanForceCapture G m
-
-/-- Either disconnection or a winning cop team smaller than the independence number. -/
-def BadFour {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ¬ G.Connected ∨ StrictlyFewerCops G
-
-private theorem indepNum_le_of_cliqueClasses {V : Type*} [Finite V] {G : SimpleGraph V}
-    {k : ℕ} {part : V → Fin k} (h : CopExtension.CliqueClasses G part) :
-    G.indepNum ≤ k := by
-  classical
-  obtain ⟨s, hs⟩ := G.exists_isNIndepSet_indepNum
-  have hinj : Function.Injective (fun v : (s : Set V) => part v.val) := by
-    intro a b heq
-    apply Subtype.ext
-    by_contra hne
-    exact hs.isIndepSet a.prop b.prop hne ((h _ _ heq).resolve_left hne)
-  have hcard := Nat.card_le_card_of_injective _ hinj
-  simpa [Nat.card_eq_fintype_card, hs.card_eq] using hcard
+/-- Either disconnection or a winning cop team of size less than four. -/
+def FourCopException {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
+  ¬ G.Connected ∨ ∃ m < 4, CopExtension.CanForceCapture G m
 
 private theorem badFour_of_escape_failure {n : ℕ} {part : Fin n → Fin 4}
-    (hpart : Function.Surjective part) (bits : EdgeChoice part) :
-    BadFour (graph part bits) →
+    (hne : Nonempty (Fin n)) (bits : EdgeChoice part) :
+    FourCopException (graph part bits) →
       ¬ CopExtension.EscapeInUnoccupiedClass (graph part bits) part := by
   intro hbad hext
-  obtain ⟨hconn, hnot⟩ :=
-    CopExtension.connected_and_no_small_capture _ (by decide : 0 < 4) hpart (cliques_graph part bits) hext
+  obtain ⟨hconn, hcapture⟩ :=
+    CopExtension.connected_and_capture_iff _ hne (cliques_graph part bits) hext
   rcases hbad with hbad | ⟨m, hm, hwin⟩
   · exact hbad hconn
-  · exact hnot m (hm.trans_le (indepNum_le_of_cliqueClasses (cliques_graph part bits))) hwin
+  · exact (Nat.not_le_of_lt hm) ((hcapture m).mp hwin)
 
 abbrev Assign (n : ℕ) := Fin n → Fin 4
 abbrev Balanced (part : Assign n) := ∀ j, n / 8 ≤ Nat.card (Part part j)
@@ -842,7 +826,7 @@ private noncomputable def robberError (n : ℕ) : ℝ :=
   16 * ((n : ℝ) + 1)^4 * (15 / 16 : ℝ) ^ (n / 8 - 1)
 
 private theorem bad_pairs_bound (n : ℕ) (hn : 1024 ≤ n) :
-    fraction (PartitionPairs n) (fun p => BadFour (pairGraph p).val) ≤
+    fraction (PartitionPairs n) (fun p => FourCopException (pairGraph p).val) ≤
       (1/4 : ℝ)^n + robberError n := by
   classical
   let P : Bool → PartitionPairs n → Prop := fun b p =>
@@ -871,25 +855,19 @@ private theorem bad_pairs_bound (n : ℕ) (hn : 1024 ≤ n) :
       apply fraction_mono
       intro p hb
       by_cases hp : Balanced p.1
-      · refine ⟨false, hp, badFour_of_escape_failure ?_ p.2 hb⟩
-        intro j
-        have hpos : 0 < Nat.card (Part p.1 j) :=
-          (show 0 < n / 8 by omega).trans_le (hp j)
-        have hne := Nat.card_pos_iff.mp hpos
-        obtain ⟨v⟩ := hne.1
-        exact ⟨v.val, v.prop⟩
+      · exact ⟨false, hp, badFour_of_escape_failure ⟨⟨0, by omega⟩⟩ p.2 hb⟩
       · exact ⟨true, by simpa only [P, ite_true, Balanced, not_forall,
           not_le] using hp⟩
     _ ≤ ∑ b, fraction (PartitionPairs n) (P b) := fraction_exists P
     _ ≤ _ := by simpa [add_comm] using add_le_add hsmall hext
 
 private theorem bad_graph_bound (n : ℕ) (hn : 1024 ≤ n) :
-    fraction {G : SimpleGraph (Fin n) // FourClique G} (fun G => BadFour G.val) ≤
+    fraction {G : SimpleGraph (Fin n) // FourClique G} (fun G => FourCopException G.val) ≤
       2 * (n : ℝ)^80 * (((1/4 : ℝ)^n + robberError n) / (1023/1024 : ℝ)^n) := by
   classical
   let Graphs := {G : SimpleGraph (Fin n) // FourClique G}
-  let B := {G : Graphs // BadFour G.val}
-  let A := {p : PartitionPairs n // BadFour (pairGraph p).val}
+  let B := {G : Graphs // FourCopException G.val}
+  let A := {p : PartitionPairs n // FourCopException (pairGraph p).val}
   let C := {p : BalancedPair n // Certified hn p}
   let q := (1023/1024 : ℝ)^n
   let err := (1/4 : ℝ)^n + robberError n
@@ -985,11 +963,11 @@ private theorem errors_tendsto :
           (2 * (1 + 16 / y)) * ((p * r) * (x / z)) := by ring
       exact algebra (((n : ℝ)+1)^80) (((n : ℝ)+1)^4) (b^n) (b^15) (q^n)
 
-/-- The exceptional fraction over distinct labeled graphs admitting a four-clique partition
-tends to zero. Empty parts are allowed. -/
+/-- Among distinct labeled graphs admitting a four-clique assignment, the fraction that are
+disconnected or admit a winning team of fewer than four cops tends to zero. Empty parts are allowed. -/
 theorem typical_four :
     Tendsto (fun n : ℕ => fraction {G : SimpleGraph (Fin n) // FourClique G}
-      (fun G => BadFour G.val)) atTop (𝓝 0) := by
+      (fun G => FourCopException G.val)) atTop (𝓝 0) := by
   apply squeeze_zero' (Eventually.of_forall fun _ => fraction_nonneg _ _) _ errors_tendsto
   filter_upwards [eventually_ge_atTop 1024] with n hn using bad_graph_bound n hn
 

@@ -25,7 +25,7 @@ abbrev signature : Signature where
 abbrev LabeledGraphs (n : ℕ) := {G : SimpleGraph (Fin n) // FourClique G}
 
 def actual : Realization signature :=
-  realize signature (fun _ _ n => fraction (LabeledGraphs n) (fun G => BadFour G.val))
+  realize signature (fun _ _ n => fraction (LabeledGraphs n) (fun G => FourCopException G.val))
     (fun a => nomatch a)
 
 def constantOne : Realization signature :=
@@ -41,17 +41,17 @@ private theorem rejects_constant_one : ¬ arena.Law constantOne := by
   exact one_ne_zero (tendsto_nhds_unique hOne h)
 
 private theorem readout_zero : actual.readout () () 0 = 1 := by
-  have bad (G : LabeledGraphs 0) : BadFour G.val := by
+  have bad (G : LabeledGraphs 0) : FourCopException G.val := by
     refine Or.inl (fun h => ?_)
     exact h.nonempty.elim Fin.elim0
-  let e : {G : LabeledGraphs 0 // BadFour G.val} ≃ LabeledGraphs 0 := {
+  let e : {G : LabeledGraphs 0 // FourCopException G.val} ≃ LabeledGraphs 0 := {
     toFun := Subtype.val
     invFun G := ⟨G, bad G⟩
     left_inv _ := rfl
     right_inv _ := rfl }
   have : Nonempty (LabeledGraphs 0) :=
     ⟨⟨⊤, Fin.elim0, fun u => u.elim0⟩⟩
-  change ((Nat.card {G : LabeledGraphs 0 // BadFour G.val} : ℕ) : ℝ) / _ = 1
+  change ((Nat.card {G : LabeledGraphs 0 // FourCopException G.val} : ℕ) : ℝ) / _ = 1
   rw [Nat.card_congr e, div_self]
   exact_mod_cast (Nat.card_pos (α := LabeledGraphs 0)).ne'
 
@@ -92,7 +92,7 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ _ n => fraction (LabeledGraphs n) (fun G => BadFour G.val)) (fun a => nomatch a))
+    (fun _ _ n => fraction (LabeledGraphs n) (fun G => FourCopException G.val)) (fun a => nomatch a))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

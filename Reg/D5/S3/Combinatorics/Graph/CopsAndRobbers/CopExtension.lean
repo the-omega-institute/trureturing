@@ -30,16 +30,14 @@ def disconnected : Realization signature.{u} :=
 abbrev arena : Arena where
   signature := signature.{u}
   Law R := ∀ {V : Type u} (G : SimpleGraph V) {k : ℕ} {part : V → Fin k},
-    0 < k → Function.Surjective part → CliqueClasses G part →
-    EscapeInUnoccupiedClass G part →
-    (R.readout () V G).Connected ∧ ∀ m, m < k → ¬ CanForceCapture G m
+    Nonempty V → CliqueClasses G part → EscapeInUnoccupiedClass G part →
+    (R.readout () V G).Connected ∧ ∀ m, CanForceCapture G m ↔ k ≤ m
 
 private theorem rejects_disconnected : ¬ arena.{u}.Law disconnected.{u} := by
   let V := ULift.{u} (Fin 2)
   let : Nontrivial V := ⟨⟨⟨0⟩, ⟨1⟩, fun h => (by decide : (0 : Fin 2) ≠ 1) (congrArg ULift.down h)⟩⟩
   let G : SimpleGraph V := ⊤
   let part : V → Fin 1 := fun _ => 0
-  have hpart : Function.Surjective part := fun i => ⟨⟨0⟩, Subsingleton.elim _ i⟩
   have hclique : CliqueClasses G part := by
     classical
     intro u v _
@@ -50,7 +48,7 @@ private theorem rejects_disconnected : ¬ arena.{u}.Law disconnected.{u} := by
     subst m
     exact ⟨r, Subsingleton.elim _ _, Or.inl rfl, fun i => i.elim0⟩
   intro h
-  exact not_connected_bot (h G (by decide : 0 < 1) hpart hclique hext).1
+  exact not_connected_bot (h G ⟨⟨0⟩⟩ hclique hext).1
 
 private theorem actual_depends : ObservationalDependence signature.{u} actual.{u} := by
   rintro ⟨⟩
@@ -64,10 +62,10 @@ private theorem actual_depends : ObservationalDependence signature.{u} actual.{u
   rw [← h]
   exact connected_top
 
-def source_registration : Registration arena.{u} (type_of% (@connected_and_no_small_capture.{u})) where
+def source_registration : Registration arena.{u} (type_of% (@connected_and_capture_iff.{u})) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@connected_and_no_small_capture.{u}, disconnected, rejects_disconnected⟩
+  variation := ⟨@connected_and_capture_iff.{u}, disconnected, rejects_disconnected⟩
   sensitivity := by
     refine ⟨fun i => ⟨disconnected, ?_, rfl, rejects_disconnected⟩, fun a => nomatch a⟩
     intro j h
@@ -76,8 +74,8 @@ def source_registration : Registration arena.{u} (type_of% (@connected_and_no_sm
 
 def registration :
     Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-      (@connected_and_no_small_capture.{u}) (Realization signature.{u}) Unit Unit where
-  unitName := Lean.Name.str ``connected_and_no_small_capture "__information_unit"
+      (@connected_and_capture_iff.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := Lean.Name.str ``connected_and_capture_iff "__information_unit"
   realizationName := ``source_registration
   realizationSource := none
   generated := false
@@ -98,7 +96,7 @@ def registration :
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
