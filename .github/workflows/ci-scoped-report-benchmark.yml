@@ -393,9 +393,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.candidate_sha || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
-      - run: make install-tools
+          path: benchmark-summary-controller
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/scoped-benchmark-summary/mise.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-summary-controller/Meta/scoped-benchmark-summary
+          install_args: http:trureturing-scoped-benchmark-summary
+          env: false
+          cache: false
       - uses: actions/download-artifact@v8
         with:
           pattern: samples-*
@@ -406,7 +415,8 @@ jobs:
         run: |
           args=(summary --evidence "$RUNNER_TEMP/samples" --output "$RUNNER_TEMP/summary.json")
           if [[ "$REQUEST_CGROUP" == true ]]; then args+=(--request-cgroup); fi
-          python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
+          mise -C benchmark-summary-controller/Meta/scoped-benchmark-summary exec http:trureturing-scoped-benchmark-summary -- \
+            trureturing-scoped-benchmark-summary "${args[@]}"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
