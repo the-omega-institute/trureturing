@@ -296,22 +296,6 @@ private theorem triangleEight_fourNode_valid (n : ℕ) : HasMagnitudes n 8 3 {1,
   have h := (triangleFour_valid n).append (triangleFour_even_valid (n + 4 * 3))
   rwa [show ({1, 2, 3} : Finset ℕ) ∪ {2, 4} = {1, 2, 3, 4} by decide] at h
 
-private theorem triangleSeven_fourNode_valid : HasMagnitudes 7 7 3 {1, 2, 3, 4} := by
-  let e := table (p := 7) (L := 3)
-    #v[0, 1, 2,  3, 4, 5,  6, 9, 10,  7, 11, 8,  12, 14, 13,  15, 19, 18,  16, 17, 20]
-    (by decide)
-  refine ⟨e, ?_, by decide⟩
-  unfold Balanced
-  decide
-
-private theorem triangleNine_fourNode_valid : HasMagnitudes 4 9 3 {1, 2, 3, 4} := by
-  let e := table (p := 9) (L := 3)
-    #v[0, 1, 2,  3, 4, 5,  6, 8, 7,  9, 10, 11,  12, 14, 13,
-      15, 16, 19,  17, 21, 18,  20, 24, 23,  22, 25, 26] (by decide)
-  refine ⟨e, ?_, by decide⟩
-  unfold Balanced
-  decide
-
 /-- A multiple of four at least eight uses two four-triangle blocks, then repeats
 the block of support `{1, 2, 3}`. -/
 theorem fourNode_triangles_multiple {n p : ℕ} (hp : 8 ≤ p) (hmod : p % 4 = 0) :
@@ -328,10 +312,24 @@ theorem fourNode_triangles_odd {p : ℕ} (hp : 7 ≤ p) (hodd : p % 2 = 1) :
   · have he : p = 7 + 4 * ((p - 7) / 4) := by omega
     simp only [ite_eq_left hmod]
     rw [he]
-    exact triangleSeven_fourNode_valid.append_repeat triangleFour_valid (by decide) _
+    let e := table (p := 7) (L := 3)
+      #v[0, 1, 2,  3, 4, 5,  6, 9, 10,  7, 11, 8,  12, 14, 13,  15, 19, 18,  16, 17, 20]
+      (by decide)
+    have seed : HasMagnitudes 7 7 3 {1, 2, 3, 4} := by
+      refine ⟨e, ?_, by decide⟩
+      unfold Balanced
+      decide
+    exact seed.append_repeat triangleFour_valid (by decide) _
   · have he : p = 9 + 4 * ((p - 9) / 4) := by omega
     simp only [ite_eq_right hmod]
     rw [he]
-    exact triangleNine_fourNode_valid.append_repeat triangleFour_valid (by decide) _
+    let e := table (p := 9) (L := 3)
+      #v[0, 1, 2,  3, 4, 5,  6, 8, 7,  9, 10, 11,  12, 14, 13,
+        15, 16, 19,  17, 21, 18,  20, 24, 23,  22, 25, 26] (by decide)
+    have seed : HasMagnitudes 4 9 3 {1, 2, 3, 4} := by
+      refine ⟨e, ?_, by decide⟩
+      unfold Balanced
+      decide
+    exact seed.append_repeat triangleFour_valid (by decide) _
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks
