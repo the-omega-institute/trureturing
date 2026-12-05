@@ -18,7 +18,7 @@ noncomputable section
 def centeredLogCoefficient (d : ℕ) : ℝ :=
   (((d : ℝ) + 1) * log ((d : ℝ) + 1) - (d : ℝ) * log d - (10 / 9) * log 10) / 9
 
-private theorem digit_in_decade {d : ℕ} (hd : 1 ≤ d) (hd' : d ≤ 9) (k : ℤ) :
+theorem digit_in_decade {d : ℕ} (hd : 1 ≤ d) (hd' : d ≤ 9) (k : ℤ) :
     digitSet d ∩ Ico ((10 : ℝ)^k) ((10 : ℝ)^(k + 1)) = cell d k := by
   apply Set.Subset.antisymm
   · rintro t ⟨ht, hk⟩
@@ -64,7 +64,7 @@ private theorem integral_weight_decade {d : ℕ} (hd : 1 ≤ d) (hd' : d ≤ 9) 
     integral_of_le hhi, integral_Ico_eq_integral_Ioc]
 
 /-- Integrating a digit weight over a complete prefix sums its integrals over the digit cells. -/
-private theorem integral_weight_complete_decades {d : ℕ} (hd : 1 ≤ d) (hd' : d ≤ 9)
+theorem integral_weight_complete_decades {d : ℕ} (hd : 1 ≤ d) (hd' : d ≤ 9)
     (k : ℕ) {f : ℝ → ℝ} (hf : IntervalIntegrable f volume 1 ((10 : ℝ)^k)) :
     (∫ t in (1 : ℝ)..(10 : ℝ)^k, weight d t * f t) =
       ∑ j ∈ Finset.range k, ∫ t in (d : ℝ) * 10^j..((d : ℝ) + 1) * 10^j, f t := by
