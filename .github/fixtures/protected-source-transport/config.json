@@ -1,0 +1,129 @@
+{
+  "aggregate": {
+    "previous_pin": "1cfad27e821269aa84c5d309557dca40895b3a61",
+    "sha256": "d06c5bc93238ee99bf476e017285fddd217eac0bf01c9650deb734664512023b",
+    "source_sha": "cb8eea76a0b8df1d1b8ab99f31ed1920b83c8787",
+    "version": "v0.1.1-pr.143.326.gcb8eea76a0b8"
+  },
+  "base": "0400a316c14cdef6b9efd756f2ddab9d91cbbd1e",
+  "hashes": {
+    "base": {
+      ".github/actions/lean-cache-shards/pin-source.py": "4569c9939970264fcaa37d71b189db95b802b828e558c8b032406fe5b4009465",
+      ".github/scripts/install-tools.py": "79ba3b481689a83b04efacef56907bf38b8fbeb8afa8dd6467316601faebb629",
+      ".github/scripts/report_backlog.py": "35344b98f0cd32fd606c59685a4ce3c6edaf39d1bb9f847aa81d18a8efc9754d",
+      ".github/scripts/report_cache_facts.py": "6a818ee8b49f7307051c44e317cd619900401e615427ec6cf2eece2ef5b5c28b",
+      ".github/scripts/report_compiler_units.py": "b7aaef291e0ca906595db2621ef6804621903860780e9e119b1deccc3e3f8498",
+      ".github/scripts/report_progress.py": "1129f16f0f6cb2c5a1227d4f8227005adae25e970349234bf9d51bc923a7db04",
+      ".github/scripts/report_progress_reuse.py": "1e5dea9a10d7e38496210e666e6f0b448139834c021b99a1c3e6006bcd4c9442",
+      ".github/scripts/report_progress_units.py": "607b5c12107df57ca9804d2afd9de0205fa0077a90e7cfedfaccbd1845f1d943",
+      ".github/scripts/restore_report_progress.py": "74a089192b3a4505e7ff1086a6af6fd54009bb9c1afe6dacef3d924ce5858384",
+      ".github/scripts/seed-final-reports.py": "64916036313ad55a71c00b9a3fcc75a34964f8f7a1f9d6485fcd31a38618e5b4",
+      ".github/scripts/test-report-backlog.py": "3aa2d0e1568bbb0e4e3a55b88b61ad474643bb013bfd9852e7508459500d5dda",
+      ".github/scripts/test-restore-report-progress.py": "9c7025d08cf6c957ea7f6986fcd632599979f0cafc535b59437ae3419229aa0b",
+      ".github/scripts/test-seed-final-reports.py": "8b9a5fd7e9cfe4a4981a1a948af851ba27fa3578c7f2cd0fb6a9b5508fb9f06f",
+      ".github/workflows/ci-current.yml": "46fbf37ef3666c4e92700ea3bdbd7072d500d4976e278489eadcca7b03f45add",
+      ".github/workflows/ci-lean-generation-compile.yml": "91764a1c421360c7715571cb1769b284d10a8560d4c320d1177e21f2a14b41aa",
+      "Makefile": "09c8ea4c8bb23039e076fd4c3ea3d0543099fde601e0d2f86a344f8596363aec",
+      "Meta/lean-cache-ensure/mise.toml": "bbfc497b2677c6d6d75746741bed088096a6a7d7e23d693201399694497c8ef6",
+      "Meta/tools-release.json": "227892a972efa31ec3868d68cc4a78a7cc253331d5445af264e43a2539c0383a",
+      "lake-manifest.json": "7195531ee8b74c6bc0de837e98b848be01b6de88b44901b1e0eadaa93737f21c",
+      "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+    },
+    "head": {
+      ".github/actions/lean-cache-shards/pin-source.py": "4569c9939970264fcaa37d71b189db95b802b828e558c8b032406fe5b4009465",
+      ".github/scripts/install-tools.py": "79ba3b481689a83b04efacef56907bf38b8fbeb8afa8dd6467316601faebb629",
+      ".github/scripts/report_backlog.py": "35344b98f0cd32fd606c59685a4ce3c6edaf39d1bb9f847aa81d18a8efc9754d",
+      ".github/scripts/report_cache_facts.py": "6a818ee8b49f7307051c44e317cd619900401e615427ec6cf2eece2ef5b5c28b",
+      ".github/scripts/report_compiler_units.py": "b7aaef291e0ca906595db2621ef6804621903860780e9e119b1deccc3e3f8498",
+      ".github/scripts/report_progress.py": "1129f16f0f6cb2c5a1227d4f8227005adae25e970349234bf9d51bc923a7db04",
+      ".github/scripts/report_progress_reuse.py": "1e5dea9a10d7e38496210e666e6f0b448139834c021b99a1c3e6006bcd4c9442",
+      ".github/scripts/report_progress_units.py": "607b5c12107df57ca9804d2afd9de0205fa0077a90e7cfedfaccbd1845f1d943",
+      ".github/scripts/restore_report_progress.py": "74a089192b3a4505e7ff1086a6af6fd54009bb9c1afe6dacef3d924ce5858384",
+      ".github/scripts/seed-final-reports.py": "64916036313ad55a71c00b9a3fcc75a34964f8f7a1f9d6485fcd31a38618e5b4",
+      ".github/scripts/test-final-report-seed-entry.py": "281a99b8811b3100d620578770ad4570174b3d21cd49bf9df02e24925b43f406",
+      ".github/scripts/test-report-backlog.py": "3aa2d0e1568bbb0e4e3a55b88b61ad474643bb013bfd9852e7508459500d5dda",
+      ".github/scripts/test-restore-report-progress.py": "9c7025d08cf6c957ea7f6986fcd632599979f0cafc535b59437ae3419229aa0b",
+      ".github/scripts/test-seed-final-reports.py": "8b9a5fd7e9cfe4a4981a1a948af851ba27fa3578c7f2cd0fb6a9b5508fb9f06f",
+      ".github/workflows/ci-current.yml": "46fbf37ef3666c4e92700ea3bdbd7072d500d4976e278489eadcca7b03f45add",
+      ".github/workflows/ci-final-report-seed.yml": "7dd536352afdc78fe8e5a470e6b3ba3ff394134983c4e153bf250ae9ce0fa07f",
+      ".github/workflows/ci-lean-generation-compile.yml": "27b18d2a2c5106419c704400d5094829e3985c386f8a2de1aa1ff3bd87bfd2e2",
+      "Makefile": "09c8ea4c8bb23039e076fd4c3ea3d0543099fde601e0d2f86a344f8596363aec",
+      "Meta/final-report-seed/mise.toml": "28620e1ba87449614d020092306d2557c79fffa39cb39f173d7af390aaa104f3",
+      "Meta/lean-cache-ensure/mise.toml": "bbfc497b2677c6d6d75746741bed088096a6a7d7e23d693201399694497c8ef6",
+      "Meta/tools-release.json": "227892a972efa31ec3868d68cc4a78a7cc253331d5445af264e43a2539c0383a",
+      "lake-manifest.json": "7195531ee8b74c6bc0de837e98b848be01b6de88b44901b1e0eadaa93737f21c",
+      "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+    },
+    "rollback": {
+      ".github/actions/lean-cache-shards/pin-source.py": "4569c9939970264fcaa37d71b189db95b802b828e558c8b032406fe5b4009465",
+      ".github/scripts/install-tools.py": "79ba3b481689a83b04efacef56907bf38b8fbeb8afa8dd6467316601faebb629",
+      ".github/scripts/report_backlog.py": "35344b98f0cd32fd606c59685a4ce3c6edaf39d1bb9f847aa81d18a8efc9754d",
+      ".github/scripts/report_cache_facts.py": "6a818ee8b49f7307051c44e317cd619900401e615427ec6cf2eece2ef5b5c28b",
+      ".github/scripts/report_compiler_units.py": "b7aaef291e0ca906595db2621ef6804621903860780e9e119b1deccc3e3f8498",
+      ".github/scripts/report_progress.py": "1129f16f0f6cb2c5a1227d4f8227005adae25e970349234bf9d51bc923a7db04",
+      ".github/scripts/report_progress_reuse.py": "1e5dea9a10d7e38496210e666e6f0b448139834c021b99a1c3e6006bcd4c9442",
+      ".github/scripts/report_progress_units.py": "607b5c12107df57ca9804d2afd9de0205fa0077a90e7cfedfaccbd1845f1d943",
+      ".github/scripts/restore_report_progress.py": "74a089192b3a4505e7ff1086a6af6fd54009bb9c1afe6dacef3d924ce5858384",
+      ".github/scripts/seed-final-reports.py": "64916036313ad55a71c00b9a3fcc75a34964f8f7a1f9d6485fcd31a38618e5b4",
+      ".github/scripts/test-final-report-seed-entry.py": "281a99b8811b3100d620578770ad4570174b3d21cd49bf9df02e24925b43f406",
+      ".github/scripts/test-report-backlog.py": "3aa2d0e1568bbb0e4e3a55b88b61ad474643bb013bfd9852e7508459500d5dda",
+      ".github/scripts/test-restore-report-progress.py": "9c7025d08cf6c957ea7f6986fcd632599979f0cafc535b59437ae3419229aa0b",
+      ".github/scripts/test-seed-final-reports.py": "8b9a5fd7e9cfe4a4981a1a948af851ba27fa3578c7f2cd0fb6a9b5508fb9f06f",
+      ".github/workflows/ci-current.yml": "46fbf37ef3666c4e92700ea3bdbd7072d500d4976e278489eadcca7b03f45add",
+      ".github/workflows/ci-final-report-seed.yml": "7dd536352afdc78fe8e5a470e6b3ba3ff394134983c4e153bf250ae9ce0fa07f",
+      ".github/workflows/ci-lean-generation-compile.yml": "27b18d2a2c5106419c704400d5094829e3985c386f8a2de1aa1ff3bd87bfd2e2",
+      "Makefile": "09c8ea4c8bb23039e076fd4c3ea3d0543099fde601e0d2f86a344f8596363aec",
+      "Meta/final-report-seed/mise.toml": "8158e4998f9ae5e0b7aeb5b67dbde96176e33d39a950d1af5e6e9ddfb03162a9",
+      "Meta/lean-cache-ensure/mise.toml": "bbfc497b2677c6d6d75746741bed088096a6a7d7e23d693201399694497c8ef6",
+      "Meta/tools-release.json": "227892a972efa31ec3868d68cc4a78a7cc253331d5445af264e43a2539c0383a",
+      "lake-manifest.json": "7195531ee8b74c6bc0de837e98b848be01b6de88b44901b1e0eadaa93737f21c",
+      "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+    }
+  },
+  "head": "6aa317f8cf706d75ac599d05edbb1635450ef641",
+  "lane": "dev",
+  "reader_sha256": "bbfc497b2677c6d6d75746741bed088096a6a7d7e23d693201399694497c8ef6",
+  "release": {
+    "files": {
+      "trureturing-final-report-seed-linux-aarch64.tar.gz": "a3b9b5bc66550d93c41d23697a4723f3887c36bd1a8e8440bc34a488b9b230c3",
+      "trureturing-final-report-seed-linux-x86_64.tar.gz": "7723fd7f45647a53874eb8c66c27913366f1df69fed2b1329756ec3a490f6a71",
+      "trureturing-final-report-seed-macos-aarch64.tar.gz": "e03312eb711f37ffc4559e5fe1cc8336c0e83aa05bf6742d5804f8b86547a233"
+    },
+    "jobs": {
+      "linux-aarch64": {
+        "proof": false,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47493633941/job/145591717741"
+      },
+      "linux-x86_64": {
+        "proof": true,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47493633941/job/145591717550"
+      },
+      "macos-aarch64": {
+        "proof": true,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47493633941/job/145591717697"
+      }
+    },
+    "run": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47493633941",
+    "source": "8cfa5722fc29d177998b5ce13e01b1aefcac9e4f",
+    "tag": "final-report-seed-v0.1.0-alpha.1.pr.204",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/final-report-seed-v0.1.0-alpha.1.pr.204"
+  },
+  "rollback": "09743091ccd3fa1b045de0ab5ae2f8fd6e52eada",
+  "tests": [
+    [
+      "python3",
+      "-B",
+      ".github/scripts/test-report-backlog.py"
+    ],
+    [
+      "python3",
+      "-B",
+      ".github/scripts/test-restore-report-progress.py"
+    ],
+    [
+      "python3",
+      "-B",
+      ".github/scripts/test-seed-final-reports.py"
+    ]
+  ]
+}
