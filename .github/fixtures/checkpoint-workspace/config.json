@@ -1,0 +1,40 @@
+{
+  "base": "f0e56b2f7347fcf91b8156618c48562db504d961",
+  "head": "37bf1833952230b759d4e9d12f802c723d29877a",
+  "rollback": "52c52f648ab4e1f4ebd7cb14adb77eb26c4f8a91",
+  "lane": "fixed",
+  "local": false,
+  "branch": "integration-ci-checkpoint-workspace-fixed-37bf18339522-tests",
+  "pin_sha256": "b27b934ebcebf26b44cea293828d2f44e1135963589712b29c325f7e82c693c8",
+  "checkpoint_sha256": "997e2bcf8d9abffaa787f94f86f0af69b649b0a2d7e6571d0ac197668ee0d170",
+  "rollback_sha256": "aac24963ebff7309e584b415c3e5a068c2cee6dbc36e32f6b7cdcf983e25187e",
+  "runtime_source": "090fd857a5889a9d5f2f9f32568b1893470bbbdc",
+  "host_paths": [
+    ".github/actions/lean-cache-release-seed/action.yml",
+    ".github/workflows/ci-publication-verify.yml",
+    "Meta/FILEMAP.toml",
+    "Meta/checkpoint-workspace/mise.toml"
+  ],
+  "input_hashes": {
+    ".config/mise/conf.d/reg-interface.toml": "dca06bf2f1221636358ba1dde46c7400bda609c25a4319abbe662918e58bc930",
+    ".config/mise/conf.d/reg-workspace.toml": "216381266f8e3d573765311df0611f88c737430d93e459468e9678a5753a4495",
+    ".github/actions/lean-cache-release-seed/action.yml": "b65f8ce07e08e3c55801d13587806dc1a4c07aaf7b442aef2b8f3748e2ea9c64",
+    ".github/scripts/install-tools.py": "79ba3b481689a83b04efacef56907bf38b8fbeb8afa8dd6467316601faebb629",
+    ".github/workflows/ci-publication-verify.yml": "bce2d2a2938c6617fbe953b5a26281c0e22110c13249fd14dec6394317955bf4",
+    ".gitignore": "786683e5a610582f3a93827359646d29f32a3427aed2b868313ae29831910b32",
+    "Makefile": "09c8ea4c8bb23039e076fd4c3ea3d0543099fde601e0d2f86a344f8596363aec",
+    "Meta/FILEMAP.toml": "115bacc204aa06acbe9afa5199db28aa7701d0ab21caa876217198eecadb6cec",
+    "Meta/checkpoint-workspace/mise.toml": null,
+    "Meta/ci-cache-paths.json": "d42bd541be9f0dd4873ce0767c9347cab4092aa540d055a259a25359f5f7c340",
+    "Meta/lean-build-workspace/mise.toml": "796286b37e0b993819f9c3817c32e7a7a693253ae0747889b97304d538da7f2a",
+    "Meta/release-checkpoint/mise.toml": "997e2bcf8d9abffaa787f94f86f0af69b649b0a2d7e6571d0ac197668ee0d170",
+    "Meta/tools-release.json": "227892a972efa31ec3868d68cc4a78a7cc253331d5445af264e43a2539c0383a",
+    "Reg/lake-manifest.json": "4ce88336927b16e8cfcc948c97e60180bf5d26694544d5674dab1211c5e5befb",
+    "Reg/lakefile.toml": "51525dbdff3a168f090bc1716af4b3b75e2138e389aa24d1e718577046b36630",
+    "global.json": "deac4d0f5e8f1dd066d7992c59194317ec7646374b6962cc51d8fbcca11ed3b9",
+    "lake-manifest.json": "7195531ee8b74c6bc0de837e98b848be01b6de88b44901b1e0eadaa93737f21c",
+    "lakefile.toml": "28e6ef47cdc70d711a65e6d90c376a5f0adf5451b4779df96260845835753f93",
+    "lean-report-inputs.json": "f085420a99e28aefd74527e7b5f94c31a7005ac86edf029c1b8fcd853c3acfb4",
+    "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+  }
+}
