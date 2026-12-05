@@ -47,7 +47,8 @@ private theorem integral_period_eq (L : ℝ) (hL : 0 < L) (g : ℝ → ℝ) (hg 
   symm
   apply integral_tsum
   · intro j
-    exact ((measurePreserving_add_right volume ((j : ℝ) * L)).integrable_comp_of_integrable hg).integrableOn.1
+    have hpres := measurePreserving_add_right volume ((j : ℝ) * L)
+    exact (hpres.integrable_comp_of_integrable hg).integrableOn.1
   · rw [← habs']
     exact hg.2.ne
 
@@ -271,8 +272,8 @@ private theorem localized_overlap {S : Set ℝ} (hS : NullMeasurableSet S volume
 private def signedIndicators (E : Set ℝ) (h : ℝ) (x : ℝ) : ℂ :=
   E.indicator (fun _ => 1) x - E.indicator (fun _ => 1) (x - h)
 
-private theorem signed_indicator_correlations {E : Set ℝ} (hE : MeasurableSet E) (hEfin : volume E ≠ ⊤)
-    {b h : ℝ} (hh : 0 < h) (hsub : E ⊆ Ioc b (b + h / 2)) :
+private theorem signed_indicator_correlations {E : Set ℝ} (hE : MeasurableSet E)
+    (hEfin : volume E ≠ ⊤) {b h : ℝ} (hh : 0 < h) (hsub : E ⊆ Ioc b (b + h / 2)) :
     correlation (signedIndicators E h) 0 = ((2 * (volume E).toReal : ℝ) : ℂ) ∧
       correlation (signedIndicators E h) h = -((volume E).toReal : ℂ) ∧
       correlation (signedIndicators E h) (h + h) = 0 := by
@@ -426,7 +427,8 @@ private theorem signed_indicator_obstruction {E : Set ℝ} (hE : MeasurableSet E
   have hGram : gram u L q (threeSeparatedBands q) ![0, h] =
       Matrix.of (fun i j : Fin 2 => if i = j then 0 else ((1 / 2 : ℝ) : ℂ)) := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [D5.S3.Analytic.MomentMinors.MultibandProbePositivity.gram, hz, hp, hm, Matrix.of_apply]
+    fin_cases i <;> fin_cases j <;>
+      norm_num [MultibandProbePositivity.gram, hz, hp, hm, Matrix.of_apply]
   rw [hGram] at hex
   let w : Fin 2 → ℂ := ![1, -1]
   have hw := (Complex.nonneg_iff.mp (hex.dotProduct_mulVec_nonneg w)).1
@@ -467,8 +469,9 @@ theorem uniform_bounded_patterns_iff_null_period_overlaps {L : ℝ} (hL : 0 < L)
         have hqk : (q : ℝ) = -(k : ℝ) := by exact_mod_cast hnat
         let R : Set ℝ := {x | x ∈ S ∧ x + (k : ℝ) * L ∈ S}
         have hpres := measurePreserving_add_right volume hstep
+        have hpres' := measurePreserving_add_right volume ((k : ℝ) * L)
         have hR : NullMeasurableSet R volume :=
-          hS.inter (hS.preimage (measurePreserving_add_right volume ((k : ℝ) * L)).quasiMeasurePreserving)
+          hS.inter (hS.preimage hpres'.quasiMeasurePreserving)
         have heq : (fun x : ℝ => x + hstep) ⁻¹' R = {x | x ∈ S ∧ x + hstep ∈ S} := by
           ext x
           change (x + hstep ∈ S ∧ x + hstep + (k : ℝ) * L ∈ S) ↔
@@ -522,4 +525,3 @@ theorem uniform_bounded_patterns_iff_null_period_overlaps {L : ℝ} (hL : 0 < L)
 end
 
 end D5.S3.Analytic.MomentMinors.MultibandMeasurableSupport
-

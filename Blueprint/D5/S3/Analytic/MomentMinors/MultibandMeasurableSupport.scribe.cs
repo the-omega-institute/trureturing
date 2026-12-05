@@ -33,7 +33,9 @@ internal sealed class MultibandMeasurableSupportDocument : IScribeDocumentDefini
                         "arbitrary real probes, almost every period orbit meets the support of " +
                         "each translated generator in at most one site. The weighted sum of n " +
                         "translated generators has at most n occupied sites on such an orbit. " +
-                        "Its quadratic form is controlled by the bounded integer sections. " +
+                        "The quadratic form on those sites uses the transpose of a coefficient " +
+                        "section. Transposition preserves positive semidefiniteness, and the " +
+                        "bounded-gap tests control every section with at most n sites. " +
                         "The product of each pair of translated L² functions is integrable, " +
                         "and the sum of the integrals of the absolute density over all period " +
                         "translates is finite. Integrating the finite-section forms over a " +
