@@ -84,15 +84,6 @@ private def S (c s : ℚ) : SheetMatrix := (1 + c) • 1 + s • J
 private def IsOrthogonalIntertwiner (Q : SheetMatrix) (z x u y : ℚ) : Prop :=
   Qᵀ * Q = 1 ∧ Q * sheetBlock z x = sheetBlock u y * Q
 
-private theorem isOrthogonalIntertwiner_iff_conjugates (Q : SheetMatrix) (z x u y : ℚ) :
-    IsOrthogonalIntertwiner Q z x u y ↔
-      Qᵀ * Q = 1 ∧ Q * sheetBlock z x * Qᵀ = sheetBlock u y := by
-  constructor
-  · rintro ⟨hQ, hcomm⟩
-    exact ⟨hQ, by rw [hcomm, mul_assoc, mul_eq_one_comm.mp hQ, mul_one]⟩
-  · rintro ⟨hQ, hconj⟩
-    exact ⟨hQ, by rw [← hconj, mul_assoc (Q * sheetBlock z x), hQ, mul_one]⟩
-
 /-- The centralizer of a nonzero block is spanned by the identity and the block. -/
 private theorem commutes_block_iff {z x : ℚ} (ht : 0 < z ^ 2 + x ^ 2) (C : SheetMatrix) :
     C * sheetBlock z x = sheetBlock z x * C ↔ ∃ a b : ℚ, C = a • 1 + b • sheetBlock z x := by
@@ -579,9 +570,10 @@ private theorem exists_singleSheet_of_copies {z x u y : ℚ}
   exact (exists_orthogonalIntertwiner_iff ht hR hu hy hc).mpr
     (square_or_square_div_of_quadratic_gram ht hd hodd hC)
 
-/-- A rational orthogonal matrix realizes the output-plane rotation `(c, s)` on all points
-exactly when the payload dimension is even or `2(1 + c)` is a rational square. -/
-private theorem liftsRotation_iff_card (c s : ℚ) (hR : c ^ 2 + s ^ 2 = 1) :
+/-- On the unit circle, a rational orthogonal matrix realizes the output-plane rotation
+`(c, s)` on all points exactly when the payload dimension is even or `2(1 + c)` is a rational
+square. -/
+private theorem liftsRotation_iff_of_circle (c s : ℚ) (hR : c ^ 2 + s ^ 2 = 1) :
     LiftsRotation ι c s ↔ Even (Fintype.card ι) ∨ IsSquare (2 * (1 + c)) := by
   constructor
   · rintro ⟨Q, hQ, h⟩
@@ -621,7 +613,7 @@ private theorem liftsRotation_iff_card (c s : ℚ) (hR : c ^ 2 + s ^ 2 = 1) :
 similar exactly when they have the same squared radius `t = z² + x²` and the payload
 dimension is even, or `d = 2(1 + (z u + x y)/t)` or `d / t` is a rational square.
 At odd multiplicity a single pair can be similar although its rotation does not lift. -/
-private theorem sheetOutput_similar_iff_card (hpos : 0 < Fintype.card ι) (z x u y : ℚ) :
+private theorem sheetOutput_similar_iff_of_pos (hpos : 0 < Fintype.card ι) (z x u y : ℚ) :
     (∃ Q : SheetState ι, Qᵀ * Q = 1 ∧ Q * sheetOutput z x * Qᵀ = sheetOutput u y) ↔
       u ^ 2 + y ^ 2 = z ^ 2 + x ^ 2 ∧
         (Even (Fintype.card ι) ∨ IsSquare (2 * (1 + (z * u + x * y) / (z ^ 2 + x ^ 2))) ∨
@@ -643,7 +635,7 @@ private theorem sheetOutput_similar_iff_card (hpos : 0 < Fintype.card ι) (z x u
     by_cases ht : 0 < z ^ 2 + x ^ 2
     · obtain ⟨hR, hu, hy⟩ := rotation_of_radius_eq ht hr
       rcases hcase with he | hsq
-      · obtain ⟨Q, hQ, hall⟩ := (liftsRotation_iff_card _ _ hR).mpr (Or.inl he)
+      · obtain ⟨Q, hQ, hall⟩ := (liftsRotation_iff_of_circle _ _ hR).mpr (Or.inl he)
         exact ⟨Q, hQ, by rw [hall z x, ← hu, ← hy]⟩
       · obtain ⟨P, hP, hcomm⟩ := (exists_orthogonalIntertwiner_iff_of_radius_eq ht hr).mpr hsq
         have hQ : (copies (ι := ι) P)ᵀ * copies P = 1 := by
@@ -662,22 +654,48 @@ private theorem sheetOutput_similar_iff_card (hpos : 0 < Fintype.card ι) (z x u
       subst hz hx hu hy
       exact ⟨1, by simp, by simp⟩
 
-/-- With `k` payload coordinates per sheet, the rotation of the output plane with first
-column `(c, s)` lifts to one rational orthogonal matrix exactly when `k` is even or `2(1 + c)`
-is a rational square. -/
-theorem liftsRotation_iff (k : ℕ) (c s : ℚ) (hR : c ^ 2 + s ^ 2 = 1) :
-    LiftsRotation (Fin k) c s ↔ Even k ∨ IsSquare (2 * (1 + c)) := by
-  simpa only [Fintype.card_fin] using liftsRotation_iff_card (ι := Fin k) c s hR
+omit [DecidableEq ι] in
+/-- Every matrix on two sheets with an empty payload is the empty matrix. -/
+private theorem sheetState_subsingleton (h : Fintype.card ι = 0) (M N : SheetState ι) :
+    M = N := by
+  have := Fintype.card_eq_zero_iff.mp h
+  ext ⟨_, i⟩
+  exact isEmptyElim i
 
-/-- With `k > 0` payload coordinates per sheet, the outputs at `(z, x)` and `(u, y)` are
-rationally orthogonally similar exactly when the squared radii agree and `k` is even or
+/-- The rotation of the output plane with first column `(c, s)` lifts to one rational
+orthogonal matrix exactly when the payload is empty, or `c² + s² = 1` and the payload
+dimension is even or `2(1 + c)` is a rational square. -/
+theorem liftsRotation_iff (c s : ℚ) :
+    LiftsRotation ι c s ↔
+      Fintype.card ι = 0 ∨
+        (c ^ 2 + s ^ 2 = 1 ∧ (Even (Fintype.card ι) ∨ IsSquare (2 * (1 + c)))) := by
+  rcases Nat.eq_zero_or_pos (Fintype.card ι) with h0 | hpos
+  · exact iff_of_true ⟨1, sheetState_subsingleton h0 _ _,
+      fun _ _ => sheetState_subsingleton h0 _ _⟩ (Or.inl h0)
+  · rw [or_iff_right hpos.ne']
+    constructor
+    · intro h
+      obtain ⟨Q, hQ, hall⟩ := h
+      have hR : c ^ 2 + s ^ 2 = 1 := by
+        have hr := radius_eq_of_intertwine hpos hQ (intertwine_of_conj hpos hQ (hall 1 0))
+        nlinarith only [hr]
+      exact ⟨hR, (liftsRotation_iff_of_circle c s hR).mp ⟨Q, hQ, hall⟩⟩
+    · rintro ⟨hR, h⟩
+      exact (liftsRotation_iff_of_circle c s hR).mpr h
+
+/-- The outputs at `(z, x)` and `(u, y)` are rationally orthogonally similar exactly when the
+payload is empty, or the squared radii agree and the payload dimension is even or
 `d = 2(1 + (z u + x y)/t)` or `d / t` is a rational square, where `t = z² + x²`. -/
-theorem sheetOutput_similar_iff (k : ℕ) (hk : 0 < k) (z x u y : ℚ) :
-    (∃ Q : SheetState (Fin k), Qᵀ * Q = 1 ∧ Q * sheetOutput z x * Qᵀ = sheetOutput u y) ↔
-      u ^ 2 + y ^ 2 = z ^ 2 + x ^ 2 ∧
-        (Even k ∨ IsSquare (2 * (1 + (z * u + x * y) / (z ^ 2 + x ^ 2))) ∨
-          IsSquare (2 * (1 + (z * u + x * y) / (z ^ 2 + x ^ 2)) / (z ^ 2 + x ^ 2))) := by
-  simpa only [Fintype.card_fin] using
-    sheetOutput_similar_iff_card (ι := Fin k) (by simpa using hk) z x u y
+theorem sheetOutput_similar_iff (z x u y : ℚ) :
+    (∃ Q : SheetState ι, Qᵀ * Q = 1 ∧ Q * sheetOutput z x * Qᵀ = sheetOutput u y) ↔
+      Fintype.card ι = 0 ∨
+        (u ^ 2 + y ^ 2 = z ^ 2 + x ^ 2 ∧
+          (Even (Fintype.card ι) ∨ IsSquare (2 * (1 + (z * u + x * y) / (z ^ 2 + x ^ 2))) ∨
+            IsSquare (2 * (1 + (z * u + x * y) / (z ^ 2 + x ^ 2)) / (z ^ 2 + x ^ 2)))) := by
+  rcases Nat.eq_zero_or_pos (Fintype.card ι) with h0 | hpos
+  · exact iff_of_true ⟨1, sheetState_subsingleton h0 _ _, sheetState_subsingleton h0 _ _⟩
+      (Or.inl h0)
+  · rw [or_iff_right hpos.ne']
+    exact sheetOutput_similar_iff_of_pos hpos z x u y
 
 end D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift

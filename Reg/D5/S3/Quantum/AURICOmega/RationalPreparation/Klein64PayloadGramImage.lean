@@ -13,10 +13,10 @@ set_option autoImplicit false
 namespace Classification
 
 private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℚ × ℚ) (fun _ => ℚ)
+  Reg.Support.SingleDependentReadout.signature ℚ (fun _ => ℚ) (fun _ => ℚ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ p => deficit p.1 p.2) (fun e => nomatch e)
+  realize signature (fun _ x z => deficit x z) (fun e => nomatch e)
 
 private def erased : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
@@ -24,22 +24,23 @@ private def erased : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law R :=
-    (∀ x z : ℚ, PurePreparable 1 x z ↔ R.readout () () (x, z) = 0) ∧
-    (∀ x z : ℚ, PurePreparable 2 x z ↔ ∃ r : ℚ, R.readout () () (x, z) = r ^ 2) ∧
+    (∀ x z : ℚ, ¬ PurePreparable 0 x z) ∧
+    (∀ x z : ℚ, PurePreparable 1 x z ↔ R.readout () x z = 0) ∧
+    (∀ x z : ℚ, PurePreparable 2 x z ↔ ∃ r : ℚ, deficit x z = r ^ 2) ∧
     (∀ k : ℕ, (k = 3 ∨ k = 4) → ∀ x z : ℚ,
-      PurePreparable k x z ↔ ∃ i j l : ℚ, R.readout () () (x, z) = i ^ 2 + j ^ 2 + l ^ 2) ∧
+      PurePreparable k x z ↔ ∃ i j l : ℚ, deficit x z = i ^ 2 + j ^ 2 + l ^ 2) ∧
     (∀ k : ℕ, 5 ≤ k → ∀ x z : ℚ, PurePreparable k x z ↔ x ^ 2 + z ^ 2 ≤ 1)
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have hP : PurePreparable 1 0 0 := (h.1 0 0).mpr rfl
-  have hd := (pure_image_classification.1 0 0).mp hP
+  have hP : PurePreparable 1 0 0 := (h.2.1 0 0).mpr rfl
+  have hd := (pure_image_classification.2.1 0 0).mp hP
   norm_num [deficit] at hd
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  refine ⟨(), (0, 0), (1, 0), ?_⟩
-  change deficit 0 0 ≠ deficit 1 0
+  refine ⟨0, 0, 1, ?_⟩
+  change deficit 0 0 ≠ deficit 0 1
   norm_num [deficit]
 
 def source : Registration arena (type_of% @pure_image_classification) where
@@ -62,12 +63,21 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ p => deficit p.1 p.2) (fun e => nomatch e))
+  readout := some (realize signature (fun _ x z => deficit x z) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64PayloadGramImage
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["arg", "fn", "arg", "body", "body", "arg", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -77,33 +87,31 @@ end Classification
 namespace SameImage
 
 private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ × ℚ × ℚ) (fun _ => Prop)
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => Prop)
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ p => PurePreparable p.1 p.2.1 p.2.2) (fun e => nomatch e)
+  realize signature (fun _ _ k => SamePureImage k) (fun e => nomatch e)
 
 private def erased : Realization signature :=
   realize signature (fun _ _ _ => True) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (k : ℕ) (_ : 0 < k),
-    (∀ x z : ℚ, R.readout () () (k, x, z) ↔ R.readout () () (4, x, z)) ↔ k = 3 ∨ k = 4
+  Law R := ∀ k : ℕ, R.readout () () k ↔ k = 3 ∨ k = 4
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have h₁ := (h 1 one_pos).mp (fun _ _ => Iff.rfl)
+  have h₁ := (h 0).mp trivial
   omega
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  refine ⟨(), (1, 1, 0), (1, 0, 0), ?_⟩
-  change PurePreparable 1 1 0 ≠ PurePreparable 1 0 0
+  refine ⟨(), 3, 0, ?_⟩
+  change SamePureImage 3 ≠ SamePureImage 0
   intro h
-  have hP : PurePreparable 1 1 0 := (pure_image_classification.1 1 0).mpr (by norm_num [deficit])
-  rw [h] at hP
-  have hd := (pure_image_classification.1 0 0).mp hP
-  norm_num [deficit] at hd
+  have h₃ : SamePureImage 3 := (samePureImage_iff 3).mpr (Or.inl rfl)
+  rw [h, samePureImage_iff] at h₃
+  omega
 
 def source : Registration arena (type_of% @samePureImage_iff) where
   actual := actual
@@ -125,12 +133,21 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ p => PurePreparable p.1 p.2.1 p.2.2) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ k => SamePureImage k) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64PayloadGramImage
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

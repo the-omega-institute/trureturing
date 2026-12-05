@@ -16,9 +16,10 @@ Lean statement: `D5/S3/Quantum/AURICOmega/OutputPlane/Klein64OutputPlaneNormaliz
 
 *Commentary.*
 
-The normalizer is the subgroup of rational orthogonal matrices whose conjugation maps the output plane onto itself. Each normalizer element acts on plane coordinates by a rational orthogonal two-by-two matrix, giving a homomorphism to the plane's orthogonal group. Its kernel is the image of the injective embedding of the rational orthogonal group on four payload coordinates as identity on the sheet tensored with the payload matrix, and an explicit section built from sheet rotations and reflections makes the sequence split.
+The normalizer is the subgroup of rational orthogonal matrices whose conjugation maps the output plane onto itself. Each normalizer element acts on plane coordinates by a rational orthogonal two-by-two matrix, giving a homomorphism to the plane's orthogonal group. Its kernel is the image of the injective embedding of the rational orthogonal group on four payload coordinates as identity on the sheet tensored with the payload matrix, and an explicit section built from sheet rotations and reflections makes the sequence split. The induced plane action is orthogonal because conjugation preserves the squared radius of the output; that step reuses the radius invariance of Klein64PayloadRotationLift through output(x,z) = sheetOutput(z,x) at four payload coordinates. The theorem has no hypothesis.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/OutputPlane/Klein64OutputPlaneNormalizer.output_plane_split`
-- Dependency: [D5/S3/Quantum/AURICOmega/OutputPlane/Klein64OutputPlaneSymmetry](Klein64OutputPlaneSymmetry.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/Klein64TwoSheetPurity](../Klein64TwoSheetPurity.md)
+- Dependency: [D5/S3/Quantum/AURICOmega/OutputPlane/Klein64PayloadRotationLift](Klein64PayloadRotationLift.md)

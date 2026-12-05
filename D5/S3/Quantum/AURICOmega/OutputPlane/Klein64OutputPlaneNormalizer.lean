@@ -7,8 +7,10 @@
    digest: The rational orthogonal normalizer of the Klein64 output plane is a split extension of O(2,Q) by O(4,Q). -/
 
 import Batteries.Tactic.OpenPrivate
-import D5.S3.Quantum.AURICOmega.OutputPlane.Klein64OutputPlaneSymmetry
+import D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
+import D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift
 import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.LinearAlgebra.Matrix.Reindex
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -18,23 +20,47 @@ import Mathlib.Tactic.Ring
 
 namespace D5.S3.Quantum.AURICOmega.OutputPlane.Klein64OutputPlaneNormalizer
 
-open Klein64TwoSheetPurity Klein64OutputPlaneSymmetry
-open private B output_eq quarterTurn quarterTurn_orthogonal payload purity_output
-  purity_eq_of_orthogonallySimilar from D5.S3.Quantum.AURICOmega.OutputPlane.Klein64OutputPlaneSymmetry
+open Klein64TwoSheetPurity Klein64PayloadRotationLift
+open private J J_orthogonal intertwine_of_conj radius_eq_of_intertwine
+  from D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift
 open scoped Kronecker Matrix
-/-! ### Coordinates of the output plane -/
+
+abbrev PlaneMatrix := Matrix Bool Bool ℚ
+abbrev PlaneOrthogonal := Matrix.orthogonalGroup Bool ℚ
+abbrev StateOrthogonal := Matrix.orthogonalGroup Index ℚ
+abbrev PayloadOrthogonal := Matrix.orthogonalGroup Axis ℚ
+
+/-! ### Coordinates of the output plane
+
+The sheet coordinates are ordered `false, true`. The registered output is the comparison
+family of `Klein64PayloadRotationLift` with four payload coordinates; its centered sheet block
+at the point `(x, z)` is `sheetBlock z x`. -/
+
+/-- The registered `output x z` is `sheetOutput z x` with four payload coordinates. -/
+private theorem output_eq_sheetOutput (x z : ℚ) : output x z = sheetOutput (ι := Axis) z x := by
+  ext ⟨s, i⟩ ⟨t, j⟩
+  by_cases hij : i = j <;> cases s <;> cases t <;>
+    simp [output, sheet, sheetOutput, sheetBlock, hij] <;> ring
+
+/-- The first Boolean selects the diagonal payload block and the second its coordinate. -/
+private def payloadIndex : Bool × Bool ≃ Axis :=
+  (Equiv.prodCongr finTwoEquiv.symm finTwoEquiv.symm).trans finProdFinEquiv
+
+/-- Two copies of a sheet matrix on the payload diagonal. -/
+private def payload (A : PlaneMatrix) : Mat :=
+  Matrix.reindexAlgEquiv ℚ ℚ payloadIndex ((1 : PlaneMatrix) ⊗ₖ A)
 
 /-- The coordinate column is `(z, x)`, with `z` at `false`. -/
-def planeCoordinates (z x : ℚ) : Bool → ℚ := fun s => if s then x else z
+private def planeCoordinates (z x : ℚ) : Bool → ℚ := fun s => if s then x else z
 
 /-- The registered `output` takes its arguments in the order `x, z`. -/
 def planeOutput (v : Bool → ℚ) : State := output (v true) (v false)
 
 /-- The rotation with first column `(c, s)`. -/
-def rotation (c s : ℚ) : PlaneMatrix := c • 1 + s • quarterTurn
+private def rotation (c s : ℚ) : PlaneMatrix := c • 1 + s • J
 
 /-- The coordinate reflection `(z, x) ↦ (z, -x)`. -/
-def reflection : PlaneMatrix := B 0 1
+private def reflection : PlaneMatrix := sheetBlock 1 0
 
 private theorem rotation_one : rotation 1 0 = 1 := by simp [rotation]
 
@@ -42,15 +68,15 @@ private theorem rotation_mul (c s d t : ℚ) :
     rotation c s * rotation d t = rotation (c*d - s*t) (s*d + c*t) := by
   ext i j
   cases i <;> cases j <;>
-    simp [rotation, quarterTurn, Matrix.mul_apply, Fintype.univ_bool] <;> ring
+    simp [rotation, J, Matrix.mul_apply, Fintype.univ_bool] <;> ring
 
 private theorem rotation_transpose (c s : ℚ) : (rotation c s)ᵀ = rotation c (-s) := by
   ext i j
-  cases i <;> cases j <;> simp [rotation, quarterTurn]
+  cases i <;> cases j <;> simp [rotation, J]
 
 private theorem reflection_sq : reflection * reflection = 1 := by
   ext i j
-  cases i <;> cases j <;> norm_num [reflection, B, Matrix.mul_apply, Fintype.univ_bool]
+  cases i <;> cases j <;> norm_num [reflection, sheetBlock, Matrix.mul_apply, Fintype.univ_bool]
 
 private theorem reflection_transpose : reflectionᵀ = reflection := by
   ext i j
@@ -60,23 +86,23 @@ private theorem reflection_rotation (c s : ℚ) :
     reflection * rotation c s = rotation c (-s) * reflection := by
   ext i j
   cases i <;> cases j <;>
-    simp [reflection, rotation, quarterTurn, B, Matrix.mul_apply, Fintype.univ_bool]
+    simp [reflection, rotation, J, sheetBlock, Matrix.mul_apply, Fintype.univ_bool]
 
-private theorem rotation_quarterTurn (c s : ℚ) :
-    rotation c s * quarterTurn = quarterTurn * rotation c s := by
+private theorem rotation_J (c s : ℚ) :
+    rotation c s * J = J * rotation c s := by
   simp [rotation, add_mul, mul_add]
 
-private theorem quarterTurn_transpose : quarterTurnᵀ = -quarterTurn := by
+private theorem J_transpose : Jᵀ = -J := by
   ext i j
-  cases i <;> cases j <;> norm_num [quarterTurn]
+  cases i <;> cases j <;> norm_num [J]
 
-private theorem quarterTurn_sq : quarterTurn * quarterTurn = -1 := by
-  have h := quarterTurn_orthogonal
-  rw [quarterTurn_transpose, neg_mul] at h
+private theorem J_sq : J * J = -1 := by
+  have h := J_orthogonal
+  rw [J_transpose, neg_mul] at h
   simpa using congrArg Neg.neg h
 
-private theorem reflection_quarterTurn :
-    reflection * quarterTurn = -quarterTurn * reflection := by
+private theorem reflection_J :
+    reflection * J = -J * reflection := by
   simpa [rotation] using reflection_rotation 0 1
 
 private theorem payload_mul (A C : PlaneMatrix) : payload (A * C) = payload A * payload C := by
@@ -121,15 +147,15 @@ private theorem blockLift_transpose (A : PlaneMatrix) : (blockLift A)ᵀ = block
 The symmetric involution `K = J ⊗ (J ⊕ J)` anticommutes with every centered output and
 commutes with every lifted rotation, so its two projectors split each rotation lift. -/
 
-private def involution : State := quarterTurn ⊗ₖ payload quarterTurn
+private def involution : State := J ⊗ₖ payload J
 
 private theorem involution_transpose : involutionᵀ = involution := by
   simp [involution, ← Matrix.kroneckerMap_transpose, payload_transpose,
-    quarterTurn_transpose, payload_neg, neg_kronecker, kronecker_neg]
+    J_transpose, payload_neg, neg_kronecker, kronecker_neg]
 
 private theorem involution_sq : involution * involution = 1 := by
   simp only [involution, ← Matrix.mul_kronecker_mul, ← payload_mul,
-    quarterTurn_sq, payload_neg, payload_one, neg_kronecker, kronecker_neg,
+    J_sq, payload_neg, payload_one, neg_kronecker, kronecker_neg,
     neg_neg, Matrix.one_kronecker_one]
 
 private def plusProjector : State := (1 / 2 : ℚ) • (1 + involution)
@@ -173,7 +199,7 @@ private theorem commute_projectors {Q : State} (h : Q * involution = involution 
 
 private theorem rotation_commutes (c s : ℚ) :
     blockLift (rotation c s) * involution = involution * blockLift (rotation c s) := by
-  simp [blockLift, involution, ← Matrix.mul_kronecker_mul, rotation_quarterTurn]
+  simp [blockLift, involution, ← Matrix.mul_kronecker_mul, rotation_J]
 
 /-- The rational lift `P₊ + (R ⊗ I₄) P₋` of a rotation. -/
 private def liftRotation (c s : ℚ) : State :=
@@ -219,7 +245,7 @@ private theorem liftReflection_sq : liftReflection * liftReflection = 1 := by
 private theorem liftReflection_commutes :
     liftReflection * involution = involution * liftReflection := by
   simp only [liftReflection, involution, ← Matrix.mul_kronecker_mul, ← payload_mul]
-  conv_lhs => rw [reflection_quarterTurn, neg_mul, payload_neg, neg_kronecker,
+  conv_lhs => rw [reflection_J, neg_mul, payload_neg, neg_kronecker,
     kronecker_neg, neg_neg]
 
 private theorem liftReflection_rotation (c s : ℚ) :
@@ -242,25 +268,28 @@ private theorem conjugate_one (M : State) : conjugate 1 M = M := by
   simp [conjugate]
 
 private theorem output_decompose (x z : ℚ) :
-    output x z = (1 / 8 : ℚ) • (1 + blockLift (B x z)) := by
-  rw [output_eq, Matrix.add_kronecker, Matrix.one_kronecker_one, blockLift]
+    output x z = (1 / 8 : ℚ) • (1 + blockLift (sheetBlock z x)) := by
+  rw [output_eq_sheetOutput, sheetOutput, Matrix.add_kronecker, Matrix.one_kronecker_one,
+    blockLift]
+  congr 1
+  norm_num
 
 private theorem output_intertwine {Q : State} {x z x' z' : ℚ}
-    (h : Q * blockLift (B x z) = blockLift (B x' z') * Q) :
+    (h : Q * blockLift (sheetBlock z x) = blockLift (sheetBlock z' x') * Q) :
     Q * output x z = output x' z' * Q := by
   simp [output_decompose, mul_add, add_mul, h]
 
 private theorem B_anticommutes (x z : ℚ) :
-    blockLift (B x z) * involution = -(involution * blockLift (B x z)) := by
-  have hj : B x z * quarterTurn = -(quarterTurn * B x z) := by
+    blockLift (sheetBlock z x) * involution = -(involution * blockLift (sheetBlock z x)) := by
+  have hj : sheetBlock z x * J = -(J * sheetBlock z x) := by
     ext i j
     cases i <;> cases j <;>
-      simp [B, quarterTurn, Matrix.mul_apply, Fintype.univ_bool]
+      simp [sheetBlock, J, Matrix.mul_apply, Fintype.univ_bool]
   simp [blockLift, involution, ← Matrix.mul_kronecker_mul, hj, neg_kronecker]
 
 private theorem B_swaps_projectors (x z : ℚ) :
-    plusProjector * blockLift (B x z) = blockLift (B x z) * minusProjector ∧
-    minusProjector * blockLift (B x z) = blockLift (B x z) * plusProjector := by
+    plusProjector * blockLift (sheetBlock z x) = blockLift (sheetBlock z x) * minusProjector ∧
+    minusProjector * blockLift (sheetBlock z x) = blockLift (sheetBlock z x) * plusProjector := by
   have h := B_anticommutes x z
   simp [plusProjector, minusProjector,
     add_mul, mul_add, h, sub_eq_add_neg]
@@ -268,17 +297,17 @@ private theorem B_swaps_projectors (x z : ℚ) :
 private theorem liftRotation_output (c s x z : ℚ) (h : c ^ 2 + s ^ 2 = 1) :
     liftRotation c s * output x z * (liftRotation c s)ᵀ =
       output (s*z + c*x) (c*z - s*x) := by
-  have hleft : rotation c s * B x z = B (s*z + c*x) (c*z - s*x) := by
+  have hleft : rotation c s * sheetBlock z x = sheetBlock (c*z - s*x) (s*z + c*x) := by
     ext i j
     cases i <;> cases j <;>
-      simp [rotation, B, quarterTurn, Matrix.mul_apply, Fintype.univ_bool] <;> ring
-  have hright : B (s*z + c*x) (c*z - s*x) * rotation c s = B x z := by
+      simp [rotation, sheetBlock, J, Matrix.mul_apply, Fintype.univ_bool] <;> ring
+  have hright : sheetBlock (c*z - s*x) (s*z + c*x) * rotation c s = sheetBlock z x := by
     ext i j
     cases i <;> cases j <;>
-      simp [rotation, B, quarterTurn, Matrix.mul_apply, Fintype.univ_bool] <;>
+      simp [rotation, sheetBlock, J, Matrix.mul_apply, Fintype.univ_bool] <;>
       first | linear_combination x * h | linear_combination -z * h | linear_combination z * h
-  have hi : liftRotation c s * blockLift (B x z) =
-      blockLift (B (s*z + c*x) (c*z - s*x)) * liftRotation c s := by
+  have hi : liftRotation c s * blockLift (sheetBlock z x) =
+      blockLift (sheetBlock (c*z - s*x) (s*z + c*x)) * liftRotation c s := by
     obtain ⟨hp, hm⟩ := B_swaps_projectors x z
     rw [liftRotation, add_mul, mul_add, hp, mul_assoc, hm,
       ← mul_assoc, blockLift_mul, hleft, ← mul_assoc, blockLift_mul, hright, add_comm]
@@ -287,11 +316,12 @@ private theorem liftRotation_output (c s x z : ℚ) (h : c ^ 2 + s ^ 2 = 1) :
 
 private theorem liftReflection_output (x z : ℚ) :
     liftReflection * output x z * liftReflectionᵀ = output (-x) z := by
-  have hF : reflection * B x z = B (-x) z * reflection := by
+  have hF : reflection * sheetBlock z x = sheetBlock z (-x) * reflection := by
     ext i j
     cases i <;> cases j <;>
-      simp [reflection, B, Matrix.mul_apply, Fintype.univ_bool]
-  have hi : liftReflection * blockLift (B x z) = blockLift (B (-x) z) * liftReflection := by
+      simp [reflection, sheetBlock, Matrix.mul_apply, Fintype.univ_bool]
+  have hi : liftReflection * blockLift (sheetBlock z x) =
+      blockLift (sheetBlock z (-x)) * liftReflection := by
     simp [liftReflection, blockLift, ← Matrix.mul_kronecker_mul, hF]
   rw [output_intertwine hi, mul_assoc, liftReflection_transpose, liftReflection_sq, mul_one]
 
@@ -339,12 +369,12 @@ private theorem plane_decomposition (A : PlaneMatrix) (hA : Aᵀ * A = 1) :
   · left
     rw [matrix_eq (-s) c (by simpa [hn] using hb) (by simpa [hn] using hd')]
     ext i j
-    cases i <;> cases j <;> simp [rotation, quarterTurn]
+    cases i <;> cases j <;> simp [rotation, J]
   · right
     rw [matrix_eq s (-c) (by simpa [hn] using hb) (by simpa [hn] using hd')]
     ext i j
     cases i <;> cases j <;>
-      simp [rotation, quarterTurn, reflection, B, Matrix.mul_apply, Fintype.univ_bool]
+      simp [rotation, J, reflection, sheetBlock, Matrix.mul_apply, Fintype.univ_bool]
 
 private def liftMatrix (A : PlaneMatrix) : State :=
   let c := A false false
@@ -353,22 +383,22 @@ private def liftMatrix (A : PlaneMatrix) : State :=
 
 private theorem liftMatrix_rotation (c s : ℚ) :
     liftMatrix (rotation c s) = liftRotation c s := by
-  have hc : rotation c s false false = c := by simp [rotation, quarterTurn]
-  have hs : rotation c s true false = s := by simp [rotation, quarterTurn]
+  have hc : rotation c s false false = c := by simp [rotation, J]
+  have hs : rotation c s true false = s := by simp [rotation, J]
   simp [liftMatrix, hc, hs]
 
 private theorem liftMatrix_reflected (c s : ℚ) (h : c ^ 2 + s ^ 2 = 1) :
     liftMatrix (rotation c s * reflection) = liftRotation c s * liftReflection := by
   have hc : (rotation c s * reflection) false false = c := by
-    simp [rotation, quarterTurn, reflection, B, Matrix.mul_apply, Fintype.univ_bool]
+    simp [rotation, J, reflection, sheetBlock, Matrix.mul_apply, Fintype.univ_bool]
   have hs : (rotation c s * reflection) true false = s := by
-    simp [rotation, quarterTurn, reflection, B, Matrix.mul_apply, Fintype.univ_bool]
+    simp [rotation, J, reflection, sheetBlock, Matrix.mul_apply, Fintype.univ_bool]
   have hne : rotation c s * reflection ≠ rotation c s := by
     intro he
     have hf := congrArg ((rotation c s)ᵀ * ·) he
     rw [← mul_assoc, rotation_orthogonal c s h, one_mul] at hf
     have hentry := congrArg (fun M : PlaneMatrix => M true true) hf
-    norm_num [reflection, B] at hentry
+    norm_num [reflection, sheetBlock] at hentry
   simp [liftMatrix, hc, hs, hne]
 
 private theorem circle_mul (c s d t : ℚ) (h : c ^ 2 + s ^ 2 = 1) (k : d ^ 2 + t ^ 2 = 1) :
@@ -404,7 +434,7 @@ private theorem liftMatrix_mul (A C : PlaneOrthogonal) :
       rotation_mul, liftMatrix_rotation, liftRotation_mul]
 
 /-- The rational group homomorphism lifting the full orthogonal coordinate group. -/
-def sectionLift : PlaneOrthogonal →* StateOrthogonal where
+private def sectionLift : PlaneOrthogonal →* StateOrthogonal where
   toFun A := ⟨liftMatrix A, (Matrix.mem_orthogonalGroup_iff' _ _).mpr (by
     obtain ⟨c, s, hc, hA | hA⟩ :=
       plane_decomposition A ((Matrix.mem_orthogonalGroup_iff' _ _).mp A.property)
@@ -421,14 +451,14 @@ private theorem rotation_mulVec (c s : ℚ) (v : Bool → ℚ) :
     rotation c s *ᵥ v = planeCoordinates (c*v false - s*v true) (s*v false + c*v true) := by
   funext i
   cases i <;>
-    simp [rotation, quarterTurn, planeCoordinates, Matrix.mulVec, dotProduct,
+    simp [rotation, J, planeCoordinates, Matrix.mulVec, dotProduct,
       Fintype.univ_bool] <;> ring
 
 private theorem reflection_mulVec (v : Bool → ℚ) :
     reflection *ᵥ v = planeCoordinates (v false) (-v true) := by
   funext i
   cases i <;>
-    simp [reflection, B, planeCoordinates, Matrix.mulVec, dotProduct, Fintype.univ_bool]
+    simp [reflection, sheetBlock, planeCoordinates, Matrix.mulVec, dotProduct, Fintype.univ_bool]
 
 /-- Conjugation by the section acts on every output by the given coordinate matrix. -/
 private theorem sectionLift_output (A : PlaneOrthogonal) (v : Bool → ℚ) :
@@ -450,7 +480,7 @@ private theorem sectionLift_output (A : PlaneOrthogonal) (v : Bool → ℚ) :
 
 /-! ### The induced coordinate action -/
 
-private def translation (v : Bool → ℚ) : State := blockLift (B (v true) (v false))
+private def translation (v : Bool → ℚ) : State := blockLift (sheetBlock (v false) (v true))
 
 private def basisVector (j : Bool) : Bool → ℚ := Pi.single j 1
 
@@ -459,13 +489,13 @@ private theorem translation_basis (v : Bool → ℚ) :
       v true • translation (basisVector true) := by
   ext ⟨i, k⟩ ⟨j, l⟩
   cases i <;> cases j <;>
-    simp [translation, basisVector, blockLift, B]
+    simp [translation, basisVector, blockLift, sheetBlock]
 
 private def readCoordinate (M : State) (i : Bool) : ℚ := M (false, 0) (i, 0)
 
 private theorem read_translation (v : Bool → ℚ) : readCoordinate (translation v) = v := by
   funext i
-  cases i <;> simp [readCoordinate, translation, blockLift, B]
+  cases i <;> simp [readCoordinate, translation, blockLift, sheetBlock]
 
 private theorem planeOutput_decompose (v : Bool → ℚ) :
     planeOutput v = (1 / 8 : ℚ) • (1 + translation v) :=
@@ -513,11 +543,14 @@ private theorem coordinateMatrix_orthogonal (Q : StateOrthogonal)
   let A := coordinateMatrix Q
   have norm_eq (v : Bool → ℚ) :
       (A *ᵥ v) false ^ 2 + (A *ᵥ v) true ^ 2 = v false ^ 2 + v true ^ 2 := by
-    have similar : OrthogonallySimilar (planeOutput v) (planeOutput (A *ᵥ v)) :=
-      ⟨Q, (Matrix.mem_orthogonalGroup_iff' _ _).mp Q.property, coordinateMatrix_action Q h v⟩
-    have hp := purity_eq_of_orthogonallySimilar similar
-    simp only [planeOutput, purity_output] at hp
-    linarith only [hp]
+    have hQ := (Matrix.mem_orthogonalGroup_iff' _ _).mp Q.property
+    have hconj : (Q : State) * sheetOutput (ι := Axis) (v false) (v true) * (Q : State)ᵀ =
+        sheetOutput (ι := Axis) ((A *ᵥ v) false) ((A *ᵥ v) true) := by
+      simpa only [conjugate, planeOutput, output_eq_sheetOutput] using
+        coordinateMatrix_action Q h v
+    have hpos : 0 < Fintype.card Axis := by decide
+    exact radius_eq_of_intertwine (ι := Axis) hpos hQ
+      (intertwine_of_conj (ι := Axis) hpos hQ hconj)
   have col₀ := norm_eq (planeCoordinates 1 0)
   have col₁ := norm_eq (planeCoordinates 0 1)
   have addCols := norm_eq (planeCoordinates 1 1)
@@ -636,15 +669,16 @@ private theorem equal_payload_of_fixes (Q : StateOrthogonal)
     ∃ V : Mat, (Q : State) = (1 : PlaneMatrix) ⊗ₖ V := by
   have hz := commute_translation_of_fixes Q (planeCoordinates 1 0) (h _)
   have hx := commute_translation_of_fixes Q (planeCoordinates 0 1) (h _)
-  change (Q : State) * blockLift (B 0 1) = blockLift (B 0 1) * Q at hz
-  change (Q : State) * blockLift (B 1 0) = blockLift (B 1 0) * Q at hx
+  change (Q : State) * blockLift (sheetBlock 1 0) = blockLift (sheetBlock 1 0) * Q at hz
+  change (Q : State) * blockLift (sheetBlock 0 1) = blockLift (sheetBlock 0 1) * Q at hx
   let V : Mat := fun k l => Q (false, k) (false, l)
   refine ⟨V, ?_⟩
   ext ⟨i, k⟩ ⟨j, l⟩
   have upper := congrArg (fun M : State => M (false, k) (true, l)) hz
   have lower := congrArg (fun M : State => M (true, k) (false, l)) hz
   have diagonal := congrArg (fun M : State => M (false, k) (true, l)) hx
-  simp [mul_blockLift_apply, blockLift_mul_apply, Fintype.univ_bool, B] at upper lower diagonal
+  simp [mul_blockLift_apply, blockLift_mul_apply, Fintype.univ_bool, sheetBlock]
+    at upper lower diagonal
   have upperZero : Q (false, k) (true, l) = 0 := by linarith only [upper]
   have lowerZero : Q (true, k) (false, l) = 0 := by linarith only [lower]
   change (Q : State) (i, k) (j, l) = (1 : PlaneMatrix) i j * V k l

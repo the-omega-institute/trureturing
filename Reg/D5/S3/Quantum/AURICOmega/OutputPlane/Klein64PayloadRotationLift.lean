@@ -11,69 +11,83 @@ open scoped Matrix
 
 set_option autoImplicit false
 
+universe w
+
 private theorem not_isSquare_two : ¬ IsSquare (2 : ℚ) := fun h =>
   Nat.prime_two.not_isSquare (Rat.isSquare_ofNat_iff.mp h)
 
 namespace Lift
 
-private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ × ℚ × ℚ) (fun _ => Prop)
+/-- The readout is the Gram scalar `2(1 + c)` of the half-angle matrix, as a function of `c`. -/
+abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℚ) (fun _ => ℚ)
 
-private def actual : Realization signature :=
-  realize signature (fun _ _ p => LiftsRotation (Fin p.1) p.2.1 p.2.2) (fun e => nomatch e)
+def actual : Realization signature :=
+  realize signature (fun _ _ c => 2 * (1 + c)) (fun e => nomatch e)
 
-private def erased : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
-private abbrev arena : Arena where
+abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (k : ℕ) (c s : ℚ) (_ : c ^ 2 + s ^ 2 = 1),
-    R.readout () () (k, c, s) ↔ Even k ∨ IsSquare (2 * (1 + c))
+  Law R := ∀ {ι : Type w} [Fintype ι] [DecidableEq ι] (c s : ℚ),
+    LiftsRotation ι c s ↔
+      Fintype.card ι = 0 ∨
+        (c ^ 2 + s ^ 2 = 1 ∧ (Even (Fintype.card ι) ∨ IsSquare (R.readout () () c)))
 
-private theorem erased_fails : ¬ arena.Law erased := by
+private theorem rejected_law : ¬ arena.{w}.Law rejected := by
   intro h
-  rcases (h 1 0 1 (by norm_num)).mp trivial with h₁ | h₁
-  · exact Nat.not_even_one h₁
+  have hl : LiftsRotation (ULift.{w} (Fin 1)) 0 1 :=
+    (h (ι := ULift.{w} (Fin 1)) 0 1).mpr
+      (Or.inr ⟨by norm_num, Or.inr ⟨0, by simp [rejected, realize]⟩⟩)
+  rw [liftsRotation_iff] at hl
+  rcases hl with h₁ | ⟨-, h₁ | h₁⟩
+  · norm_num at h₁
+  · norm_num at h₁
   · exact not_isSquare_two (by simpa using h₁)
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  refine ⟨(), (1, 1, 0), (1, 0, 1), ?_⟩
-  change LiftsRotation (Fin 1) 1 0 ≠ LiftsRotation (Fin 1) 0 1
-  intro h
-  have hl : LiftsRotation (Fin 1) 1 0 :=
-    (liftsRotation_iff 1 1 0 (by norm_num)).mpr (Or.inr ⟨2, by norm_num⟩)
-  rw [h] at hl
-  rcases (liftsRotation_iff 1 0 1 (by norm_num)).mp hl with h₁ | h₁
-  · exact Nat.not_even_one h₁
-  · exact not_isSquare_two (by simpa using h₁)
+  refine ⟨(), 0, 1, ?_⟩
+  change (2 * (1 + 0) : ℚ) ≠ 2 * (1 + 1)
+  norm_num
 
-def source : Registration arena (type_of% @liftsRotation_iff) where
+def source : Registration arena.{w} (type_of% @liftsRotation_iff.{w}) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨liftsRotation_iff, erased, erased_fails⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  variation := ⟨@liftsRotation_iff.{w}, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.{w}.Law actual rejected
+    rejected_law
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift.liftsRotation_iff) (Realization signature) Unit Unit where
+    (@liftsRotation_iff.{w}) (Realization signature) Unit Unit where
   unitName := `D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift.liftsRotation_iff.__information_unit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift.Lift.source
   realizationSource := none
   generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
+  arena := .source ⟨arena.{w}⟩
+  objectArena := .source ⟨arena.{w}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source arena ⟨source⟩
+  realization := .source arena.{w} ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ p => LiftsRotation (Fin p.1) p.2.1 p.2.2) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ c => 2 * (1 + c)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg", "arg", "arg", "arg", "arg"]
+      stateBinder := 3
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]
@@ -82,70 +96,83 @@ end Lift
 
 namespace Similar
 
-private abbrev Point := ℕ × ℚ × ℚ × ℚ × ℚ
+/-- The readout is `d = 2(1 + (z u + x y)/(z² + x²))` as a function of `y` at fixed
+`(z, x, u)`. -/
+abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature (Σ _ : ℚ, Σ _ : ℚ, ℚ) (fun _ => ℚ) (fun _ => ℚ)
 
-private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature Unit (fun _ => Point) (fun _ => Prop)
+def observe (p : Σ _ : ℚ, Σ _ : ℚ, ℚ) (y : ℚ) : ℚ :=
+  2 * (1 + (p.1 * p.2.2 + p.2.1 * y) / (p.1 ^ 2 + p.2.1 ^ 2))
 
-private def similar (p : Point) : Prop :=
-  ∃ Q : SheetState (Fin p.1), Qᵀ * Q = 1 ∧
-    Q * sheetOutput p.2.1 p.2.2.1 * Qᵀ = sheetOutput p.2.2.2.1 p.2.2.2.2
+def actual : Realization signature :=
+  realize signature (fun _ => observe) (fun e => nomatch e)
 
-private def actual : Realization signature :=
-  realize signature (fun _ _ p => similar p) (fun e => nomatch e)
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
-private def erased : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
-
-private abbrev arena : Arena where
+abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (k : ℕ) (_ : 0 < k) (z x u y : ℚ),
-    R.readout () () (k, z, x, u, y) ↔
-      u ^ 2 + y ^ 2 = z ^ 2 + x ^ 2 ∧
-        (Even k ∨ IsSquare (2 * (1 + (z * u + x * y) / (z ^ 2 + x ^ 2))) ∨
-          IsSquare (2 * (1 + (z * u + x * y) / (z ^ 2 + x ^ 2)) / (z ^ 2 + x ^ 2)))
+  Law R := ∀ {ι : Type w} [Fintype ι] [DecidableEq ι] (z x u y : ℚ),
+    (∃ Q : SheetState ι, Qᵀ * Q = 1 ∧ Q * sheetOutput z x * Qᵀ = sheetOutput u y) ↔
+      Fintype.card ι = 0 ∨
+        (u ^ 2 + y ^ 2 = z ^ 2 + x ^ 2 ∧
+          (Even (Fintype.card ι) ∨ IsSquare (R.readout () ⟨z, x, u⟩ y) ∨
+            IsSquare (2 * (1 + (z * u + x * y) / (z ^ 2 + x ^ 2)) / (z ^ 2 + x ^ 2))))
 
-private theorem erased_fails : ¬ arena.Law erased := by
+private theorem rejected_law : ¬ arena.{w}.Law rejected := by
   intro h
-  have h₁ := ((h 1 one_pos 1 0 0 0).mp trivial).1
-  norm_num at h₁
+  have hs := (h (ι := ULift.{w} (Fin 1)) 1 0 0 1).mpr
+    (Or.inr ⟨by norm_num, Or.inr (Or.inl ⟨0, by simp [rejected, realize]⟩)⟩)
+  rw [sheetOutput_similar_iff] at hs
+  rcases hs with h₁ | ⟨-, h₁ | h₁ | h₁⟩
+  · norm_num at h₁
+  · norm_num at h₁
+  · exact not_isSquare_two (by simpa using h₁)
+  · exact not_isSquare_two (by simpa using h₁)
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
-  refine ⟨(), (1, 1, 0, 1, 0), (1, 1, 0, 0, 0), ?_⟩
-  change similar (1, 1, 0, 1, 0) ≠ similar (1, 1, 0, 0, 0)
-  intro h
-  have hs : similar (1, 1, 0, 1, 0) := ⟨1, by simp, by simp⟩
-  rw [h] at hs
-  have h₁ := ((sheetOutput_similar_iff 1 one_pos 1 0 0 0).mp hs).1
-  norm_num at h₁
+  refine ⟨⟨1, 1, 1⟩, 0, 1, ?_⟩
+  change observe ⟨1, 1, 1⟩ 0 ≠ observe ⟨1, 1, 1⟩ 1
+  norm_num [observe]
 
-def source : Registration arena (type_of% @sheetOutput_similar_iff) where
+def source : Registration arena.{w} (type_of% @sheetOutput_similar_iff.{w}) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨sheetOutput_similar_iff, erased, erased_fails⟩
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  variation := ⟨@sheetOutput_similar_iff.{w}, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.{w}.Law actual rejected
+    rejected_law
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift.sheetOutput_similar_iff) (Realization signature) Unit Unit where
+    (@sheetOutput_similar_iff.{w}) (Realization signature) Unit Unit where
   unitName := `D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift.sheetOutput_similar_iff.__information_unit
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift.Similar.source
   realizationSource := none
   generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
+  arena := .source ⟨arena.{w}⟩
+  objectArena := .source ⟨arena.{w}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source arena ⟨source⟩
+  realization := .source arena.{w} ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ p => similar p) (fun e => nomatch e))
+  readout := some (realize signature (fun _ => observe) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
   escapeFrom := none
-  sourceSelection := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift
+    definition := none
+    coordinates := #[3, 4, 5]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "arg", "arg",
+        "arg", "fn", "arg", "arg"]
+      stateBinder := 6
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
   options := #[]

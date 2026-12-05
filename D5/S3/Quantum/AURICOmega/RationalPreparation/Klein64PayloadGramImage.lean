@@ -80,9 +80,6 @@ private theorem deficit_mul_trace_sq {k : ℕ} {u v : Payload k} {x z : ℚ}
       dsimp only [t]
       ring
 
-private theorem dot_self_nonneg {k : ℕ} (w : Payload k) : 0 ≤ w ⬝ᵥ w :=
-  Finset.sum_nonneg fun i _ => mul_self_nonneg (w i)
-
 /-- Every rational Gram preparation lies in the closed disk. -/
 private theorem purePreparable_le_disk {k : ℕ} {x z : ℚ} (h : PurePreparable k x z) :
     x ^ 2 + z ^ 2 ≤ 1 := by
@@ -121,7 +118,7 @@ private theorem purePreparable_of_tail {k : ℕ} {x z : ℚ} (w : Payload k)
   · subst z
     have hx : x = 0 := sq_eq_zero_iff.mp (by
       unfold deficit at hw
-      nlinarith only [hw, dot_self_nonneg w, sq_nonneg x])
+      nlinarith only [hw, (by simpa using dotProduct_star_self_nonneg w : 0 ≤ w ⬝ᵥ w), sq_nonneg x])
     exact (purePreparable_neg_one_iff (Nat.succ_pos k) x).mpr hx
   · let u := vecCons (1 + z) (0 : Payload k)
     let v := vecCons x w
@@ -130,7 +127,7 @@ private theorem purePreparable_of_tail {k : ℕ} {x z : ℚ} (w : Payload k)
       ring
     have ht : 0 < 2 * (1 + z) := by
       apply lt_of_le_of_ne
-      · nlinarith only [htrace, sq_nonneg (1 + z), sq_nonneg x, dot_self_nonneg w]
+      · nlinarith only [htrace, sq_nonneg (1 + z), sq_nonneg x, (by simpa using dotProduct_star_self_nonneg w : 0 ≤ w ⬝ᵥ w)]
       · intro heq
         exact hz (by linarith only [heq])
     refine ⟨u, v, (projects_iff u v x z).mpr ?_⟩
@@ -331,7 +328,9 @@ private theorem three_projects_iff (a b : Payload 3) (x z : ℚ) :
     Projects a b x z ↔ projects3 a b x z := by
   rw [projects_iff]
   change (0 < total3 a b ∧ _ ∧ _) ↔ total3 a b ≠ 0 ∧ _ ∧ _
-  have ht : 0 ≤ total3 a b := add_nonneg (dot_self_nonneg a) (dot_self_nonneg b)
+  have ht : 0 ≤ total3 a b :=
+    add_nonneg (by simpa using dotProduct_star_self_nonneg a : 0 ≤ a ⬝ᵥ a)
+      (by simpa using dotProduct_star_self_nonneg b : 0 ≤ b ⬝ᵥ b)
   constructor
   · rintro ⟨h, hx, hz⟩
     exact ⟨h.ne', (div_eq_iff h.ne').2 hx.symm, (div_eq_iff h.ne').2 hz.symm⟩
@@ -381,17 +380,24 @@ private theorem purePreparable_four_iff (x z : ℚ) :
   · intro h
     exact purePreparable_mono (by decide : 3 ≤ 4) ((purePreparable_three_iff x z).mpr h)
 
-/-- The rational rank-one Gram image at every positive payload multiplicity. One coordinate
-gives the rational unit circle, two give the points whose deficit is a rational square,
+/-- Without payload coordinates no point is preparable: the Gram trace vanishes. -/
+private theorem not_purePreparable_zero (x z : ℚ) : ¬ PurePreparable 0 x z := by
+  rintro ⟨u, v, h⟩
+  have h1 := h.1
+  simp [gram, Matrix.trace, dotProduct] at h1
+
+/-- The rational rank-one Gram image at every payload multiplicity. No coordinate gives the
+empty set, one coordinate gives the rational unit circle, two give the points whose deficit is a rational square,
 three and four give the points whose deficit is a sum of three rational squares, and five or
 more give the entire closed rational disk. -/
 theorem pure_image_classification :
+    (∀ x z : ℚ, ¬ PurePreparable 0 x z) ∧
     (∀ x z : ℚ, PurePreparable 1 x z ↔ deficit x z = 0) ∧
     (∀ x z : ℚ, PurePreparable 2 x z ↔ ∃ r : ℚ, deficit x z = r ^ 2) ∧
     (∀ k : ℕ, (k = 3 ∨ k = 4) → ∀ x z : ℚ,
       PurePreparable k x z ↔ ∃ i j l : ℚ, deficit x z = i ^ 2 + j ^ 2 + l ^ 2) ∧
     (∀ k : ℕ, 5 ≤ k → ∀ x z : ℚ, PurePreparable k x z ↔ x ^ 2 + z ^ 2 ≤ 1) := by
-  refine ⟨purePreparable_one_iff, purePreparable_two_iff, ?_,
+  refine ⟨not_purePreparable_zero, purePreparable_one_iff, purePreparable_two_iff, ?_,
     fun k hk => purePreparable_ge_five_iff hk⟩
   rintro k (rfl | rfl)
   · exact purePreparable_three_iff
@@ -423,15 +429,16 @@ private theorem not_four_zero_quarter : ¬ PurePreparable 4 0 (1/4) := by
   push_cast
   linear_combination -16 * h
 
-/-- Among positive payload multiplicities, exactly three and four coordinates give the
-rational rank-one Gram image of four coordinates. -/
-theorem samePureImage_iff (k : ℕ) (hk : 0 < k) :
+/-- Exactly three and four payload coordinates give the rational rank-one Gram image of four
+coordinates. -/
+theorem samePureImage_iff (k : ℕ) :
     SamePureImage k ↔ k = 3 ∨ k = 4 := by
   constructor
   · intro hImage
     by_contra hne
-    have hcases : k = 1 ∨ k = 2 ∨ 5 ≤ k := by omega
-    rcases hcases with rfl | rfl | hlarge
+    have hcases : k = 0 ∨ k = 1 ∨ k = 2 ∨ 5 ≤ k := by omega
+    rcases hcases with rfl | rfl | rfl | hlarge
+    · exact not_purePreparable_zero _ _ ((hImage _ _).mpr four_half_zero)
     · exact not_one_half_zero ((hImage _ _).mpr four_half_zero)
     · exact not_two_half_zero ((hImage _ _).mpr four_half_zero)
     · exact not_four_zero_quarter
