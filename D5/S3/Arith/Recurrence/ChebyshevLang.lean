@@ -4,8 +4,7 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Lang's fifth-power Chebyshev telescoping identity and normalized polynomial form.
--/
+   digest: Lang's fifth-power Chebyshev telescoping identity and normalized polynomial form. -/
 
 import Mathlib.RingTheory.Polynomial.Chebyshev
 import Mathlib.Algebra.Polynomial.RingDivision
