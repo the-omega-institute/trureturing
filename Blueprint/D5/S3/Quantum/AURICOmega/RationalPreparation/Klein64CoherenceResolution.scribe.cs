@@ -49,6 +49,7 @@ internal sealed class Klein64CoherenceResolutionDocument : IScribeDocumentDefini
                         "closed ellipse. Their primitive triples (1,0,q) and (−1,0,q) give the same least height 8q. " +
                         "Thus at H = 24 both outputs (±1/3,0) attain the threshold Hm = 8. " +
                         "At H = 0 rational division in Lean gives 8/0 = 0, and eight divides zero. The left side would require zero " +
-                        "to belong to the set of strictly positive clearers, which is impossible."))),
+                        "to belong to the set of strictly positive clearers, which is impossible. " +
+                        "The signed-tip hypothesis fixes X. At H = 16 the center X = 0 is reachable and clears first at 8."))),
                 DescribeRole.Theorem))));
 }
