@@ -440,9 +440,13 @@ export async function compilerUnit(id, sha256, size, destination) {
   });
 }
 
-async function python(file, args, env) {
-  // Give Python a blocking stdout and let Node handle the runner's backpressure.
-  const child = spawn('python3', ['-B', file, ...args], {env, stdio: ['inherit', 'pipe', 'inherit']});
+function python(file, args, env) {
+  return runWorker('python3', ['-B', file, ...args], env);
+}
+
+async function runWorker(command, args, env) {
+  // Give the worker a blocking stdout and let Node handle the runner's backpressure.
+  const child = spawn(command, args, {env, stdio: ['inherit', 'pipe', 'inherit']});
   const exited = new Promise((ok, fail) => { child.once('error', fail); child.once('close', ok); });
   const stdout = process.stdout;
   const relay = new Writable({
@@ -470,6 +474,13 @@ async function action() {
   const helpers = resolve(dirname(script), '../../scripts');
   if (op === 'restore' || op === 'restore-compilers') {
     const reportSelection = op === 'restore' && env.GITHUB_EVENT_NAME === 'pull_request' && env['INPUT_REPORT-SELECTION'];
+    if (reportSelection && env['INPUT_REPORT-RUNTIME-PROFILE']) {
+      const root = resolve(helpers, '../..');
+      const runtime = 'trureturing-compiled-judge-runtime';
+      return runWorker('mise', ['-C', resolve(root, env['INPUT_REPORT-RUNTIME-PROFILE']), 'exec', 'http:' + runtime,
+        '--', '/usr/bin/env', '-C', root, runtime, '--host-root', root, 'restore-pr-reports', reportSelection],
+        {...env, MISE_ACTIVATE_AGGRESSIVE: '1', LEAN_MODULE_ACTIONS_CACHE: '0'});
+    }
     const args = reportSelection ? ['--report-selection', reportSelection] : ['--targets-file', env['INPUT_TARGETS-FILE']];
     if (op === 'restore') args.push(env.GITHUB_EVENT_NAME === 'pull_request' ? '--actions-only' : '--with-published');
     else {
