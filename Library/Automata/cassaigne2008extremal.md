@@ -5,8 +5,9 @@ year: 2008
 title: On extremal properties of the Fibonacci word
 doi: 10.1051/ita:2008003
 url: https://www.numdam.org/item/10.1051/ita:2008003.pdf
-claim: "Open problem 2 asks whether equality of the asymptotic index and recurrence quotient characterizes Sturmian words."
+claim: "Open problem 1 asks for the infimum of the finite asymptotic index–recurrence product. Open problem 2 asks whether equality of the two invariants characterizes Sturmian words."
 strata_touched:
+  - D5/S1/Words/ReturnWords/CassaigneReturnGapBound
   - D5/S1/Words/Complexity/CassaigneSturmianCharacterization
 license: citation-only
 triage: anchor
@@ -22,6 +23,14 @@ RAIRO. Theoretical Informatics and Applications 42(4), 701–715.
 The page numbers below refer to the printed journal pagination.
 
 ## Source statements
+
+Printed p. 707, §3.1, Open problem 1:
+
+“What is the infimum of (ind*(u) − 1)(ρ*(u) − 1) over all words u for which both ind*(u) and ρ*(u) are finite?”
+
+Proposition 3.2 yields a lower bound of 1 for this product. Theorems 2.3 and
+3.1 give both invariants of the Fibonacci word as 2 + φ, where φ is the
+golden ratio. This gives the upper bound φ⁴ for the infimum.
 
 Printed p. 707, Open problem 2:
 
@@ -62,6 +71,11 @@ value. A finite word has a positive period at least its length; its least
 positive period is a natural number.
 
 ## Scope
+
+The return-gap formalization proves a lower bound of 4 for the product in
+Open problem 1, with both source invariants finite and the finite alphabet
+allowed to vary. The gap lemma and the recurrence window identity are
+separate results. The exact infimum and its attainment remain open.
 
 The negative answer concerns the converse implication for infinite binary
 words. Uniform replication of each letter of the golden word supplies the
