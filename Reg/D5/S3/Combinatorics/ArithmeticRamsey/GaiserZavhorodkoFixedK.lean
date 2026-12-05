@@ -31,15 +31,16 @@ def actual : DependentFamily.Realization signature :=
 
 abbrev arena : DependentFamily.Arena where
   signature := signature
-  Law R := ∀ (k q : ℕ) (_hk : 1 ≤ k) (_hq : k = 1 ∨ 1 ≤ q), ∃ L : ℕ, ∀ l ≥ L,
-    Forces k l (R.readout () ⟨k, q⟩ l)
+  Law R := ∀ k q : ℕ,
+    (∃ L : ℕ, ∀ l ≥ L, Forces k l (R.readout () ⟨k, q⟩ l)) ↔
+      1 ≤ k ∧ (k = 1 ∨ 1 ≤ q)
 
 def rejected : DependentFamily.Realization signature :=
   DependentFamily.realize signature (fun _ _ _ => 0) (fun e => nomatch e)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  obtain ⟨L, hL⟩ := h 2 1 (by decide) (Or.inr (by decide))
+  obtain ⟨L, hL⟩ := (h 2 1).2 ⟨by decide, Or.inr le_rfl⟩
   rcases hL L le_rfl (fun _ => true) with ⟨_, _, _, _, _, hv⟩ | ⟨_, _, _, _, _, hv⟩
   · exact (Nat.not_le_of_lt hv.1) hv.2.1
   · exact (Nat.not_le_of_lt hv.1) hv.2.1
@@ -95,8 +96,8 @@ def registration :
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "arg", "body", "body", "body", "arg"]
-      stateBinder := 5
+      path := #["body", "body", "fn", "arg", "arg", "body", "body", "body", "arg"]
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
@@ -111,7 +112,7 @@ namespace Threshold
 abbrev signature : DependentFamily.Signature where
   Params := ℕ
   State := fun _ => ℕ
-  Role := Fin 5
+  Role := Fin 6
   finiteRole := inferInstance
   nonemptyRole := inferInstance
   Output := fun _ _ => ℕ
@@ -127,35 +128,39 @@ abbrev arena : DependentFamily.Arena where
     (∀ l ≥ k, k * l + k - 1 ≤ R.readout ⟨0, by decide⟩ k l) ∧
     (∀ l ≥ 1, k * l ≤ R.readout ⟨1, by decide⟩ k l) ∧
     (k = 1 → ∀ l ≥ 1, R.readout ⟨2, by decide⟩ k l = l) ∧
-    (∀ l ≥ 1, IsLeast {n : ℕ | Forces k l n} (R.readout ⟨3, by decide⟩ k l)) ∧
-    Filter.Tendsto (fun l : ℕ => (R.readout ⟨4, by decide⟩ k l : ℝ) / l)
+    R.readout ⟨3, by decide⟩ k 1 = k ∧
+    (∀ l ≥ 1, IsLeast {n : ℕ | Forces k l n} (R.readout ⟨4, by decide⟩ k l)) ∧
+    Filter.Tendsto (fun l : ℕ => (R.readout ⟨5, by decide⟩ k l : ℝ) / l)
       Filter.atTop (nhds (k : ℝ))
 
-noncomputable def erased (i : Fin 5) : DependentFamily.Realization signature :=
+noncomputable def erased (i : Fin 6) : DependentFamily.Realization signature :=
   DependentFamily.realize signature
     (fun j k l => if j = i then 0 else offDiagonalRado k l) (fun e => nomatch e)
 
-private theorem erased_fails (i : Fin 5) : ¬ arena.Law (erased i) := by
+private theorem erased_fails (i : Fin 6) : ¬ arena.Law (erased i) := by
   intro h
   have h₂ := h 2 (by decide)
   fin_cases i
   · have hbad := h₂.1 2 le_rfl
-    change 2 * 2 + 2 - 1 ≤ (if (0 : Fin 5) = 0 then 0 else offDiagonalRado 2 2) at hbad
+    change 2 * 2 + 2 - 1 ≤ (if (0 : Fin 6) = 0 then 0 else offDiagonalRado 2 2) at hbad
     simp at hbad
   · have hbad := h₂.2.1 1 le_rfl
-    change 2 * 1 ≤ (if (1 : Fin 5) = 1 then 0 else offDiagonalRado 2 1) at hbad
+    change 2 * 1 ≤ (if (1 : Fin 6) = 1 then 0 else offDiagonalRado 2 1) at hbad
     simp at hbad
   · have hbad := (h 1 (by decide)).2.2.1 rfl 1 le_rfl
-    change (if (2 : Fin 5) = 2 then 0 else offDiagonalRado 1 1) = 1 at hbad
+    change (if (2 : Fin 6) = 2 then 0 else offDiagonalRado 1 1) = 1 at hbad
     simp at hbad
-  · have hbad := (h₂.2.2.2.1 1 le_rfl).1
+  · have hbad := h₂.2.2.2.1
+    change (if (3 : Fin 6) = 3 then 0 else offDiagonalRado 2 1) = 2 at hbad
+    simp at hbad
+  · have hbad := (h₂.2.2.2.2.1 1 le_rfl).1
     change Forces 2 1 0 at hbad
     rcases hbad (fun _ => true) with ⟨_, _, _, _, _, hv⟩ | ⟨_, _, _, _, _, hv⟩
     · exact (Nat.not_le_of_lt hv.1) hv.2.1
     · exact (Nat.not_le_of_lt hv.1) hv.2.1
-  · have hlim := h₂.2.2.2.2
+  · have hlim := h₂.2.2.2.2.2
     change Filter.Tendsto
-      (fun l : ℕ => (↑(if (4 : Fin 5) = 4 then 0 else offDiagonalRado 2 l) : ℝ) / l)
+      (fun l : ℕ => (↑(if (5 : Fin 6) = 5 then 0 else offDiagonalRado 2 l) : ℝ) / l)
       Filter.atTop (nhds (2 : ℝ)) at hlim
     have hlim' : Filter.Tendsto (fun _ : ℕ => (0 : ℝ)) Filter.atTop (nhds 2) := by
       simp at hlim
@@ -227,12 +232,17 @@ noncomputable def registration :
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }, {
-      path := #["body", "body", "arg", "arg", "arg", "fn", "arg", "body", "body", "arg"]
+      path := #["body", "body", "arg", "arg", "arg", "fn", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }, {
+      path := #["body", "body", "arg", "arg", "arg", "arg", "fn", "arg", "body", "body", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }, {
-      path := #["body", "body", "arg", "arg", "arg", "arg", "fn", "fn", "arg", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "arg", "arg", "arg", "arg", "arg", "fn", "fn", "arg", "body", "fn", "arg", "arg"]
       stateBinder := 2
       functionOperand := false
       stateOperand := none
