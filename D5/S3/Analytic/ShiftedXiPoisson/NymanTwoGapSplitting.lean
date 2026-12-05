@@ -23,7 +23,7 @@ open NymanMovingRadius (higherRemainderMass_moving_critical_limit)
 open Filter MeasureTheory Set
 open scoped Topology
 
-private theorem singleton (r s : ℝ) (k : ℕ) :
+theorem singleton (r s : ℝ) (k : ℕ) :
     positiveRemainder [r] k s = r ^ k * (1 + s * r)⁻¹ := by
   induction k with
   | zero => simp [positiveRemainder, reciprocalProduct]
@@ -31,7 +31,7 @@ private theorem singleton (r s : ℝ) (k : ℕ) :
     rw [positiveRemainder.eq_3, positiveRemainder.eq_2, ih, pow_succ]
     ring
 
-private theorem pair_sub_mul {r t s : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) (hs : 0 ≤ s) (k : ℕ) :
+theorem pair_sub_mul {r t s : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) (hs : 0 ≤ s) (k : ℕ) :
     (r - t) * positiveRemainder [r, t] k s =
       r ^ (k + 1) * (1 + s * r)⁻¹ - t ^ (k + 1) * (1 + s * t)⁻¹ := by
   induction k with
@@ -47,7 +47,7 @@ private theorem pair_sub_mul {r t s : ℝ} (hr : 0 ≤ r) (ht : 0 ≤ t) (hs : 0
     simp only [pow_succ]
     ring
 
-private theorem pair_equal (r s : ℝ) (k : ℕ) :
+theorem pair_equal (r s : ℝ) (k : ℕ) :
     positiveRemainder [r, r] k s =
       r ^ k * ((k : ℝ) * (1 + s * r)⁻¹ + ((1 + s * r)⁻¹) ^ 2) := by
   induction k with
@@ -70,7 +70,7 @@ private theorem exp_first_order (a : ℝ) :
   simpa [Function.comp_def, div_eq_mul_inv, smul_eq_mul] using
     hd.tendsto_slope_zero_right.comp inv_cast_pos_tendsto
 
-private theorem exp_rate_delta (v a b : ℝ) :
+theorem exp_rate_delta (v a b : ℝ) :
     Tendsto (fun k : ℕ => (k : ℝ) * (v * Real.exp (a / k) - v * Real.exp (b / k)))
       atTop (𝓝 (v * (a - b))) := by
   have h := (tendsto_const_nhds (x := v)).mul ((exp_first_order a).sub (exp_first_order b))
@@ -78,7 +78,7 @@ private theorem exp_rate_delta (v a b : ℝ) :
   ext k
   ring
 
-private theorem rate_tendsto (v a : ℝ) :
+theorem rate_tendsto (v a : ℝ) :
     Tendsto (fun k : ℕ => v * Real.exp (a / k)) atTop (𝓝 v) := by
   have hinv : Tendsto (fun k : ℕ => (k : ℝ)⁻¹) atTop (𝓝 0) :=
     inv_cast_pos_tendsto.mono_right nhdsWithin_le_nhds
@@ -274,7 +274,7 @@ private theorem mass_twoRate_compare (m : ℕ) {a v α β : ℝ} (ha : 0 < a)
     gapRemainder_eq_positiveRemainder k 1 _ _ hu, splitGaps_rates hv.le, fixedGaps_rates hv.le]
   exact hk (u ^ 2)⁻¹ (by positivity)
 
-private theorem exp_splitIntegral (α β : ℝ) :
+theorem exp_splitIntegral (α β : ℝ) :
     (∫ x in (0 : ℝ)..1, Real.exp (x * α + (1 - x) * β)) =
       if α = β then Real.exp α else (Real.exp α - Real.exp β) / (α - β) := by
   split_ifs with h
