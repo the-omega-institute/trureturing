@@ -48,7 +48,7 @@ private theorem multichoose_pos {a : ℝ} (ha : 0 < a) (j : ℕ) :
   rw [multichoose_eq_div]
   exact div_pos (ascPochhammer_pos _ _ ha) (by positivity)
 
-private theorem multichoose_succ (a : ℝ) (j : ℕ) :
+theorem multichoose_succ (a : ℝ) (j : ℕ) :
     multichoose a (j + 1) = multichoose a j * ((a + j) / (j + 1)) := by
   simp only [multichoose_eq_div, ascPochhammer_succ_eval, Nat.factorial_succ,
     Nat.cast_mul, Nat.cast_succ, div_mul_div_comm, mul_comm (j.factorial : ℝ)]

@@ -158,7 +158,7 @@ private theorem limitingBetaWeight_nonneg {t s : ℝ} (ht : 0 < t)
   exact mul_nonneg (mul_nonneg (Real.rpow_nonneg hs.1.le _) (Real.rpow_nonneg h₁s _))
     (div_nonneg (sub_nonneg.mpr hle) hs.1.le)
 
-private theorem limitingBetaWeight_intervalIntegrable {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) :
+theorem limitingBetaWeight_intervalIntegrable {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) :
     IntervalIntegrable (limitingBetaWeight t) volume 0 1 := by
   have hp : IntervalIntegrable (fun s : ℝ => (1 + t) * s ^ (-t)) volume 0 1 :=
     (intervalIntegral.intervalIntegrable_rpow' (by linarith : -1 < -t)).const_mul _

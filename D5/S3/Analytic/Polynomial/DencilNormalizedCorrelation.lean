@@ -38,7 +38,7 @@ def betaD (t : ℝ) (k : ℕ) : ℝ := ((k : ℝ) + 1) / ((k : ℝ) + 1 + t)
 def betaRho (t : ℝ) (k : ℕ) : ℝ :=
   realBetaIntegral ((k : ℝ) + 1) (1 + t) / realBetaIntegral ((k : ℝ) + 1 + t) (1 - t)
 
-private theorem realBetaIntegral_eq_gamma {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+theorem realBetaIntegral_eq_gamma {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     realBetaIntegral a b = Real.Gamma a * Real.Gamma b / Real.Gamma (a + b) := by
   have hCast : (realBetaIntegral a b : ℂ) = Complex.betaIntegral a b := by
     rw [realBetaIntegral, ← intervalIntegral.integral_ofReal, Complex.betaIntegral]
