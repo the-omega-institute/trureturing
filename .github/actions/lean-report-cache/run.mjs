@@ -516,7 +516,14 @@ async function action() {
   }
   const dir = join(env.RUNNER_TEMP, 'report-progress');
   if (op === 'reuse') return python(join(helpers, 'report_progress_reuse.py'), [], env);
-  return python(join(helpers, 'report_progress.py'), ['work', '--plan', join(dir, 'report-plan.json'),
+  const report = join(helpers, 'report_progress.py');
+  const runtime = env.TRURETURING_REPORT_WORKER_RUNTIME;
+  if (runtime) {
+    return runWorker(runtime, ['--host-root', env.GITHUB_WORKSPACE, 'report-worker', 'run', report, 'work',
+      '--plan', join(dir, 'report-plan.json'), '--compiler-plan', join(dir, 'module-plan.json'),
+      '--lane', env.LANE, ...args], env);
+  }
+  return python(report, ['work', '--plan', join(dir, 'report-plan.json'),
     '--compiler-plan', join(dir, 'module-plan.json'), '--lane', env.LANE, ...args], env);
 }
 
