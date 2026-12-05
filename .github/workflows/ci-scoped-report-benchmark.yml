@@ -286,8 +286,6 @@ jobs:
             printf 'export TRURETURING_REG_CONFIG_DIR=%q\n' "$control/.config/mise/conf.d"
           } > "$RUNNER_TEMP/benchmark-native-env"
       - name: Shut down candidate .NET build servers and record elapsed time
-        env:
-          CANDIDATE_AGGREGATE: ${{ steps.candidate_inputs.outputs.aggregate }}
         run: |
           cat > "$RUNNER_TEMP/stop-build-servers.py" <<'PYTHON'
           import json
@@ -331,9 +329,7 @@ jobs:
           if result.returncode or after:
               raise SystemExit(result.returncode or 1)
           PYTHON
-          if [[ "$CANDIDATE_AGGREGATE" == true ]]; then
-            python3 "$RUNNER_TEMP/stop-build-servers.py" candidate
-          fi
+          python3 "$RUNNER_TEMP/stop-build-servers.py" candidate
       - name: Reconstruct the reviewed candidate scope
         if: inputs.candidate_sha != ''
         run: python3 -B tools/benchmarks/scoped_report.py plan --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
