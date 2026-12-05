@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - research-compiled-dependencies-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'research-compiled-dependencies-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,114 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  research-compiled-dependencies-fixed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'research-compiled-dependencies-fixed' &&
+      github.ref == 'refs/heads/integration-ci-research-compiled-dependencies-fixed-44792a1da1-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      BUILD_REVISIONS: '{"base": "85f66f67a3915c222f00cb795642948092310d35", "head": "44792a1da188247b28bbd5a2128493fa1122c37f", "rollback": "0882f812d4dfedb230a7719f8654e10cff2d3fc9", "anchor": "26dcaf07c6be67595c9426632c89744901fa930f", "states": {"original": "85f66f67a3915c222f00cb795642948092310d35", "candidate": "44792a1da188247b28bbd5a2128493fa1122c37f", "rollback": "0882f812d4dfedb230a7719f8654e10cff2d3fc9", "rollback_reader": "362e4d5223677ec117285ddf584e417be986eabd", "rollback_runtime": "290544c80bf3e3072b9cc53a3c3efb3d403a63cd", "cold": "498168524ab8107527a89c820a9ef93cad48f4a1"}, "files": {"reader": ".config/mise/conf.d/compiled-dependencies.toml", "runtime": "Meta/lean-build-workspace/mise.toml"}, "sources": {"reader": "ef64ee4cba2f245fe1e0712365fa918600f8ad15", "runtime": "c98aa202460eedfa4d39fd63a606da21c83ea869"}, "executables": {"reader": {"linux-aarch64": "0b800ddece5a781955007fd1a9f90ff81a84cd0f78e093ef561bb913281c3b17", "linux-x86_64": "d2e81dacc225dc89be7591cc80fd5b478f8e66947e4460352c92999452063065", "macos-aarch64": "d24546c8e9ad095713af0cac3f1587b18af0d91a3d17688eb12e261b584a89a6"}, "runtime": {"linux-aarch64": "2192221a379403cd5a8c625c5ba5b1f33f52d07390c01ba3d99a820d28b4c297", "linux-x86_64": "a4b0ea3dac8b1fc3fadf3b0e5a4933b23cea43d342bc3360cdf290a77c900e78", "macos-aarch64": "6d72027b12d0dc728b516b0cebca77f77319a27b71ca5d79f6f64b38f1dd9fbc"}}}'
+      TEST_HOST_BASE: '85f66f67a3915c222f00cb795642948092310d35'
+      TEST_HOST_CANDIDATE: '44792a1da188247b28bbd5a2128493fa1122c37f'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/research-compiled-dependencies-fixed
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/research-compiled-dependencies-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '44792a1da188247b28bbd5a2128493fa1122c37f'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the tested pins and individual rollbacks
+        run: git fetch --no-tags --no-write-fetch-head origin 85f66f67a3915c222f00cb795642948092310d35 44792a1da188247b28bbd5a2128493fa1122c37f 0882f812d4dfedb230a7719f8654e10cff2d3fc9 362e4d5223677ec117285ddf584e417be986eabd 290544c80bf3e3072b9cc53a3c3efb3d403a63cd 498168524ab8107527a89c820a9ef93cad48f4a1
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          cache: false
+          env: false
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Reg interface
+        run: lake -d Reg env true
+      - name: Read two real Lean modules through the research skill and its two single-component rollback states
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: research-compiled-dependencies-fixed
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
