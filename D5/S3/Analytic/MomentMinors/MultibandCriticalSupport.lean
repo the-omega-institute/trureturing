@@ -1,5 +1,5 @@
 /- GID: D5/S3/Analytic/MomentMinors/MultibandCriticalSupport
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Analytic/MomentMinors/MultibandCriticalSupport
    mirror-E: none(waiver:multiband-critical-support)
    anchors: []
