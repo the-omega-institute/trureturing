@@ -1,0 +1,18 @@
+{
+  "lane": "ordinary",
+  "revisions": {
+    "base": "7ed0799988544290b613465b5eeddf6636e16221",
+    "candidate": "f9f0743241f018c728b3bd2a3bcdd806809d8351",
+    "retired_base": "0843d40f2aa2d7cd40e56a1af8eea11b95af3f9f",
+    "retired": "8bfaf23c927fe6a26da19db22f70a73007430f06",
+    "rollback": "80cc0df135c22a77ccd82d1d57cb160dcc22386c",
+    "restored": "8641153ec3b7f97ea7c7deb8fc3c0d99767298da"
+  },
+  "paths": [
+    "Makefile",
+    "skills/codex-formalize/SKILL.md",
+    "docs/CONTRIBUTING.md"
+  ],
+  "patch_sha256": "c36c3a782b38bda4c216855df7510e9ceeab095fd054881145c1a4c7d4cd9664",
+  "runtime_predecessor": "d6a14700fdb7444e8892e9b8cd5b3450ddc3f5bf"
+}
