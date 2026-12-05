@@ -214,7 +214,8 @@ theorem sum_multichoose_lag_tail (α : ℝ) {m : ℕ} (hm : 0 < m) :
   field_simp [hd] at hc ⊢
   linear_combination hc
 
-private def normalizer (α : ℝ) (n : ℕ) : ℝ := α * n / (α + n - 1)
+/-- The positive normalizer `A = -c₁` in the terminating range of Section 19. -/
+def normalizer (α : ℝ) (n : ℕ) : ℝ := α * n / (α + n - 1)
 
 private theorem one_lt_normalizer {α : ℝ} {n : ℕ} (hα : 1 < α) (hn : 2 ≤ n) :
     1 < normalizer α n := by
@@ -615,6 +616,69 @@ theorem Q_sub_eval_neg_one_ge_cent_of_partial {α x : ℝ} {n : ℕ}
   intro i hi hin
   have hlog := Real.log_two_lt_d9
   linarith [hpartial i hi hin, chebyshevPartial_neg_one_le_log_two i]
+
+private theorem lagWeight_two_ge_coeff_product {α : ℝ} {n : ℕ}
+    (hα : 1 < α) (hα₂ : α < 2) (hn : 3 ≤ n) :
+    normalizer α n * (α - 1) * (2 - α) *
+        ((((n : ℝ) - 1) / ((n : ℝ) - 1 + α - 1)) *
+         (((n : ℝ) - 2) / ((n : ℝ) - 2 + α - 1))) ≤ lagWeight α n 2 := by
+  have hc : 6 * coeff α n 3 =
+      normalizer α n * (α - 1) * (2 - α) *
+        ((((n : ℝ) - 1) / ((n : ℝ) - 1 + α - 1)) *
+         (((n : ℝ) - 2) / ((n : ℝ) - 2 + α - 1))) := by
+    have hone : coeff α n 1 = -normalizer α n := by rw [coeff_one, normalizer, neg_div]
+    rw [show (3 : ℕ) = 2 + 1 by rfl, coeff_succ_terminating hα (show 2 ≤ n by omega),
+      show (2 : ℕ) = 1 + 1 by rfl, coeff_succ_terminating hα (show 1 ≤ n by omega), hone]
+    norm_num
+    ring
+  rw [← hc]
+  have h := mul_le_mul_of_nonneg_left
+    (coeff_le_beta hα hα₂ (show 1 ≤ 2 by decide) (show 2 < n by omega))
+    (show (0 : ℝ) ≤ 6 by norm_num)
+  rw [show lagWeight α n 2 = 6 * beta α n 2 by norm_num [lagWeight]]
+  exact h
+
+/-- For degrees at least 163, the second lag meets the normalized lower bound
+used to convert the Abel estimate into a quantitative endpoint margin. -/
+theorem normalized_lagWeight_two_gt {α : ℝ} {n : ℕ}
+    (hα : 1 < α) (hα₂ : α < 2) (hn : 163 ≤ n) :
+    (49 / 100 : ℝ) * (2 - α) < lagWeight α n 2 / (normalizer α n ^ 2 * (α - 1)) := by
+  have hn' : (163 : ℝ) ≤ n := by exact_mod_cast hn
+  have hA₀ := (zero_lt_one' ℝ).trans (one_lt_normalizer hα (show 2 ≤ n by omega))
+  have hα₀ : 0 < α := by linarith
+  have hα₁ : 0 < α - 1 := by linarith
+  have hA₂ : normalizer α n < 2 := by
+    refine lt_trans ?_ hα₂
+    unfold normalizer
+    apply (div_lt_iff₀ (by linarith)).2
+    nlinarith [mul_pos hα₀ hα₁]
+  let d₁ : ℝ := ((n : ℝ) - 1) / ((n : ℝ) - 1 + α - 1)
+  let d₂ : ℝ := ((n : ℝ) - 2) / ((n : ℝ) - 2 + α - 1)
+  have hd₁ : ((n : ℝ) - 1) / n ≤ d₁ := by
+    apply div_le_div_of_nonneg_left (by linarith) (by linarith)
+    linarith
+  have hd₂ : ((n : ℝ) - 2) / ((n : ℝ) - 1) ≤ d₂ := by
+    apply div_le_div_of_nonneg_left (by linarith) (by linarith)
+    linarith
+  have hprod : ((n : ℝ) - 2) / n ≤ d₁ * d₂ := by
+    have h := mul_le_mul hd₁ hd₂ (div_nonneg (by linarith) (by linarith))
+      ((div_nonneg (by linarith) (by linarith)).trans hd₁)
+    have hn₀ : (n : ℝ) ≠ 0 := by linarith
+    have hn₁ : (n : ℝ) - 1 ≠ 0 := by linarith
+    rwa [show ((n : ℝ) - 1) / n * (((n : ℝ) - 2) / ((n : ℝ) - 1)) =
+      ((n : ℝ) - 2) / n by field_simp [hn₀, hn₁]] at h
+  have hlarge : (49 / 100 : ℝ) * 2 < ((n : ℝ) - 2) / n := by
+    apply (lt_div_iff₀ (by linarith)).2
+    linarith
+  have hsmall : (49 / 100 : ℝ) * normalizer α n < d₁ * d₂ :=
+    (mul_lt_mul_of_pos_left hA₂ (by norm_num)).trans (hlarge.trans_le hprod)
+  have hcompare := mul_lt_mul_of_pos_left hsmall
+    (mul_pos (mul_pos hA₀ hα₁) (show 0 < 2 - α by linarith))
+  have hbound : normalizer α n * (α - 1) * (2 - α) * (d₁ * d₂) ≤ lagWeight α n 2 :=
+    lagWeight_two_ge_coeff_product hα hα₂ (by omega)
+  apply (lt_div_iff₀ (mul_pos (sq_pos_of_pos hA₀) hα₁)).2
+  convert hcompare.trans_le hbound using 1
+  ring
 
 end
 
