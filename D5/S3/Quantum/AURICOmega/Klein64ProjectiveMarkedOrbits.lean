@@ -58,7 +58,7 @@ private def coordinates : Array Point := #[
 
 private def throat (p : Point) : Label := throats[p.val]!
 private def horiz (p : Point) : Label := horizontals[p.val]!
-private def coordinate (h u : Label) : Point := coordinates[12*h.val + u.val]!
+private def coordinate (h u : Label) : Point := coordinates[12 * h.val + u.val]!
 private def move (full flip : Bool) (a : Label) (p : Point) : Point :=
   coordinate (project (conjLabel a (positive (throat p)))) (project (conjLabel a
     (if full && flip then invLabel (positive (horiz p)) else positive (horiz p))))
@@ -82,8 +82,10 @@ private def framesEven : Array Label := #[
   2, 2, 3, 3, 3, 3, 3, 3
 ]
 private def flipsEven : Array Bool := #[
-  false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
-  false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false,
   false, false, false, false, false, false, false, false
 ]
 private def keysFull : Array Nat := #[
@@ -98,8 +100,10 @@ private def framesFull : Array Label := #[
   2, 2, 3, 3, 3, 3, 3, 3
 ]
 private def flipsFull : Array Bool := #[
-  false, false, false, false, false, true, true, false, true, false, false, true, false, false, false, false, false, false, false, false,
-  false, false, false, false, false, false, true, false, false, true, false, false, true, false, false, true, false, true, false, false,
+  false, false, false, false, false, true, true, false, true, false, false, true, false, false,
+  false, false, false, false, false, false,
+  false, false, false, false, false, false, true, false, false, true, false, false, true, false,
+  false, true, false, true, false, false,
   true, false, false, true, false, false, true, false
 ]
 
@@ -107,10 +111,12 @@ private def key (full : Bool) (p : Point) : Fin (classCount full) :=
   Fin.ofNat _ ((if full then keysFull else keysEven)[p.val]!)
 private def rep (full : Bool) (k : Fin (classCount full)) : Point :=
   (if full then repsFull else repsEven)[k.val]!
-private def frame (full : Bool) (p : Point) : Label := (if full then framesFull else framesEven)[p.val]!
+private def frame (full : Bool) (p : Point) : Label :=
+  (if full then framesFull else framesEven)[p.val]!
 private def flip (full : Bool) (p : Point) : Bool := (if full then flipsFull else flipsEven)[p.val]!
 
-private theorem key_rep : ∀ (full : Bool) (k : Fin (classCount full)), key full (rep full k) = k := by decide +kernel
+private theorem key_rep : ∀ (full : Bool) (k : Fin (classCount full)), key full (rep full k) = k :=
+  by decide +kernel
 private theorem to_rep : ∀ (full : Bool) (p : Point),
     move full (flip full p) (frame full p) p = rep full (key full p) := by decide +kernel
 
@@ -173,7 +179,7 @@ private theorem frame_iff (full : Bool) (p q : Point) :
   have hv : Klein64MarkedOrbits.SignedCertificate.signed (targetLabel full f p) =
       (if full && f then star (native (horiz p)) else native (horiz p)) := by
     unfold targetLabel
-    split <;> simp [SignedCertificate.invLabel_spec,SignedCertificate.positive_spec]
+    split <;> simp [SignedCertificate.invLabel_spec, SignedCertificate.positive_spec]
   have ht := SignedCertificate.positive_spec (throat p)
   unfold sameSign
   rw [← hv, ← ht, ← SignedCertificate.conjLabel_spec, ← SignedCertificate.conjLabel_spec,
@@ -181,13 +187,14 @@ private theorem frame_iff (full : Bool) (p q : Point) :
   have row := image_and_key full f a p
   rw [← row.1, ← row.2.1]
   constructor
-  · rintro ⟨h,v⟩
+  · rintro ⟨h, v⟩
     calc
-      move full f a p = coordinate (throat (move full f a p)) (horiz (move full f a p)) := (unique _).symm
-      _ = coordinate (throat q) (horiz q) := by rw [h,v]
+      move full f a p = coordinate (throat (move full f a p)) (horiz (move full f a p)) :=
+        (unique _).symm
+      _ = coordinate (throat q) (horiz q) := by rw [h, v]
       _ = q := unique _
   · rintro rfl
-    exact ⟨rfl,rfl⟩
+    exact ⟨rfl, rfl⟩
 
 private def act (full : Bool) (frame : Bool × Label) (p : Point) : Point :=
   move full frame.1 frame.2 p
@@ -215,7 +222,6 @@ open ProjectiveCertificate (Point throat horiz)
 
 namespace ProjectiveNormalForm
 open ProjectiveCertificate (Point throat horiz)
-open SignedNormalForm (IsNative)
 
 /-- Equality up to the overall sign of an operator is independent projective
 equality of its two quaternion factors. -/
@@ -223,13 +229,13 @@ private theorem sign_factors (a b c d : U) :
     (∃ s : Bool, (c = a ∧ liftSign s d = b) ∨ (c = -a ∧ liftSign s d = -b)) ↔
     SameClass c a ∧ SameClass d b := by
   constructor
-  · rintro ⟨s,⟨h,h'⟩|⟨h,h'⟩⟩ <;> cases s <;> simp_all [liftSign,SameClass]
+  · rintro ⟨s, ⟨h, h'⟩|⟨h, h'⟩⟩ <;> cases s <;> simp_all [liftSign, SameClass]
     exact Or.inr (by rw [← h',neg_neg])
-  · rintro ⟨h|h,h'|h'⟩
-    · exact ⟨false,Or.inl ⟨h,h'⟩⟩
-    · exact ⟨true,Or.inl ⟨h,by simp [liftSign,h']⟩⟩
-    · exact ⟨true,Or.inr ⟨h,by simp [liftSign,h']⟩⟩
-    · exact ⟨false,Or.inr ⟨h,h'⟩⟩
+  · rintro ⟨h|h, h'|h'⟩
+    · exact ⟨false, Or.inl ⟨h, h'⟩⟩
+    · exact ⟨true, Or.inl ⟨h, by simp [liftSign, h']⟩⟩
+    · exact ⟨true, Or.inr ⟨h, by simp [liftSign, h']⟩⟩
+    · exact ⟨false, Or.inr ⟨h, h'⟩⟩
 
 private lemma projA (a b c d : U) :
     (∃ s : Bool, A a b = A c (liftSign s d)) ↔ SameClass c a ∧ SameClass d b := by
@@ -247,10 +253,10 @@ private lemma neg_right (a b : U) : SameClass a (-b) ↔ SameClass a b := by
 private lemma inv_class (a b : U) : SameClass a⁻¹ b⁻¹ ↔ SameClass a b := by
   simp only [SameClass, ← inv_neg, inv_inj]
 
-private lemma one_class (a b : U) : SameClass 1 (a*b⁻¹) ↔ SameClass b a := by
+private lemma one_class (a b : U) : SameClass 1 (a * b⁻¹) ↔ SameClass b a := by
   have neg (x : U) : (1 : U) = -x ↔ x = -1 := by
     constructor <;> intro h
-    · exact neg_injective (by rw [← h,neg_neg])
+    · exact neg_injective (by rw [← h, neg_neg])
     · simp [h]
   simp only [SameClass, neg, eq_comm (a := (1 : U)), mul_inv_eq_iff_eq_mul, neg_one_mul, one_mul]
   constructor <;> rintro (h|h)
@@ -268,78 +274,78 @@ private def Changes (F G : U → U) (p q : Point) : Prop :=
       B (horizontal q) (liftSign s (horizontal q)⁻¹))
 
 private def Criterion (a h u h' u' : U) :=
-  SameClass h' (a*h*a⁻¹) ∧ SameClass u' (a*u*a⁻¹)
+  SameClass h' (a * h * a⁻¹) ∧ SameClass u' (a * u * a⁻¹)
 
 private theorem even (a b h u h' u' : U) :
     ((∃ s : Bool, B a b ∘ A 1 h ∘ Binv a b = A 1 (liftSign s h')) ∧
       (∃ s : Bool, B a b ∘ B u u⁻¹ ∘ Binv a b = B u' (liftSign s u'⁻¹))) ↔
       SameClass b a ∧ Criterion a h u h' u' := by
   rw [conjugate_A, conjugate_B, projA, projB, mul_one, one_class]
-  have rel : ∀ b, SameClass b a → (SameClass u'⁻¹ (b*u⁻¹*b⁻¹) ↔ SameClass u' (a*u*a⁻¹)) := by
+  have rel : ∀ b, SameClass b a → (SameClass u'⁻¹ (b * u⁻¹ * b⁻¹) ↔ SameClass u' (a * u * a⁻¹)) := by
     intro b hb
-    have e : b*u⁻¹*b⁻¹ = (a*u*a⁻¹)⁻¹ := by
+    have e : b * u⁻¹ * b⁻¹ = (a * u * a⁻¹)⁻¹ := by
       rcases hb with rfl|rfl <;> simp [mul_assoc]
     rw [e, inv_class]
   by_cases hb : SameClass b a
   · rw [rel b hb]
-    have th : SameClass h' (b*h*a⁻¹) ↔ SameClass h' (a*h*a⁻¹) := by
+    have th : SameClass h' (b * h * a⁻¹) ↔ SameClass h' (a * h * a⁻¹) := by
       rcases hb with rfl|rfl
       · rfl
-      · simp only [neg_mul,neg_right]
+      · simp only [neg_mul, neg_right]
     rw [th]
     unfold Criterion
     tauto
   · tauto
 
 private theorem conjugate_odd_A (a b h : U) :
-    A a b ∘ A 1 h ∘ Ainv a b = A (a*h*b⁻¹) (b*a⁻¹) := by
+    A a b ∘ A 1 h ∘ Ainv a b = A (a * h * b⁻¹) (b * a⁻¹) := by
   funext q
-  simp only [Function.comp_apply,A,Ainv]
+  simp only [Function.comp_apply, A, Ainv]
   group
 
 private theorem conjugate_odd_B (a b u : U) :
-    A a b ∘ B u u⁻¹ ∘ Ainv a b = B (a*u⁻¹*a⁻¹) (b*u*b⁻¹) := by
+    A a b ∘ B u u⁻¹ ∘ Ainv a b = B (a * u⁻¹ * a⁻¹) (b * u * b⁻¹) := by
   funext q
-  simp only [Function.comp_apply,A,Ainv,B]
+  simp only [Function.comp_apply, A, Ainv, B]
   group
 
 private theorem conj_class (a x y : U) (hc : SameClass x y) :
-    SameClass (a*x*a⁻¹) (a*y*a⁻¹) := by
+    SameClass (a * x * a⁻¹) (a * y * a⁻¹) := by
   rcases hc with rfl|rfl
   · exact Or.inl rfl
   · exact Or.inr (by simp)
 
-private theorem odd (a b h u h' u' : U) (hc : SameClass (h*u) (u*h)) :
+private theorem odd (a b h u h' u' : U) (hc : SameClass (h * u) (u * h)) :
     ((∃ s : Bool, A a b ∘ A 1 h ∘ Ainv a b = A 1 (liftSign s h')) ∧
       (∃ s : Bool, A a b ∘ B u u⁻¹ ∘ Ainv a b = B u' (liftSign s u'⁻¹))) ↔
-      SameClass b (a*h) ∧ Criterion a h u⁻¹ h' u' := by
-  rw [conjugate_odd_A,conjugate_odd_B,projA,projB,one_class]
+      SameClass b (a * h) ∧ Criterion a h u⁻¹ h' u' := by
+  rw [conjugate_odd_A, conjugate_odd_B, projA, projB, one_class]
   constructor
-  · rintro ⟨⟨hb,hh⟩,hu,_⟩
+  · rintro ⟨⟨hb, hh⟩,hu, _⟩
     refine ⟨hb, ?_, hu⟩
     rcases hb with rfl | rfl
     · exact hh
-    · simpa only [neg_mul,neg_right] using hh
-  · rintro ⟨hb,hh,hu⟩
-    have hu' : SameClass u'⁻¹ (a*u*a⁻¹) := by
+    · simpa only [neg_mul, neg_right] using hh
+  · rintro ⟨hb, hh, hu⟩
+    have hu' : SameClass u'⁻¹ (a * u * a⁻¹) := by
       have e := (inv_class _ _).mpr hu
-      simpa only [mul_inv_rev,inv_inv,mul_assoc] using e
-    have c : SameClass (h*u*h⁻¹) u := by
+      simpa only [mul_inv_rev, inv_inv, mul_assoc] using e
+    have c : SameClass (h * u * h⁻¹) u := by
       rcases hc with e|e
       · exact Or.inl (by rw [e]; group)
-      · exact Or.inr (by rw [e,neg_mul]; congr 1; group)
+      · exact Or.inr (by rw [e, neg_mul]; congr 1; group)
     have cb := class_symm (conj_class a _ _ c)
-    have eqn : (a*h)*u*(a*h)⁻¹ = a*(h*u*h⁻¹)*a⁻¹ := by group
-    have v : SameClass u'⁻¹ ((a*h)*u*(a*h)⁻¹) := by
+    have eqn : (a * h) * u * (a * h)⁻¹ = a * (h * u * h⁻¹) * a⁻¹ := by group
+    have v : SameClass u'⁻¹ ((a * h) * u * (a * h)⁻¹) := by
       rw [eqn]
       exact class_trans hu' cb
-    refine ⟨⟨hb,?_⟩,hu,?_⟩
+    refine ⟨⟨hb, ?_⟩,hu, ?_⟩
     · rcases hb with rfl | rfl
       · exact hh
-      · simpa only [neg_mul,neg_right] using hh
+      · simpa only [neg_mul, neg_right] using hh
     · rcases hb with rfl | rfl
       · exact v
-      · simpa only [inv_neg,neg_mul,mul_neg,neg_neg] using v
+      · simpa only [inv_neg, neg_mul, mul_neg, neg_neg] using v
 
 private lemma compatible (p : Point) :
     SameClass (vertical p * horizontal p) (horizontal p * vertical p) := by
@@ -357,7 +363,7 @@ private theorem projective_even (a b : U) (p q : Point) :
       Criterion a (vertical p) (horizontal p) (vertical q) (horizontal q) := even ..
 
 private theorem projective_odd (a b : U) (p q : Point) :
-    Changes (A a b) (Ainv a b) p q ↔ SameClass b (a*vertical p) ∧
+    Changes (A a b) (Ainv a b) p q ↔ SameClass b (a * vertical p) ∧
       Criterion a (vertical p) (horizontal p)⁻¹ (vertical q) (horizontal q) :=
   odd _ _ _ _ _ _ (compatible p)
 
@@ -370,33 +376,33 @@ private def OperatorFrame (full : Bool) (p q : Point) : Prop :=
 
 private theorem neg_criterion (a h u h' u' : U) :
     Criterion (-a) h u h' u' ↔ Criterion a h u h' u' := by
-  simp only [Criterion, inv_neg,neg_mul,mul_neg,neg_neg]
+  simp only [Criterion, inv_neg, neg_mul, mul_neg, neg_neg]
 
 private lemma rows (full : Bool) (p q : Point) : OperatorFrame full p q ↔
     ∃ (f : Bool) (k : Label), Criterion (unit k) (vertical p)
       (if full && f then (horizontal p)⁻¹ else horizontal p) (vertical q) (horizontal q) := by
   constructor
-  · rintro ⟨a,b,⟨k, hk⟩, _, h | ⟨rfl,h⟩⟩
-    · refine ⟨false,k,?_⟩
-      simp only [Bool.and_false,Bool.false_eq_true,↓reduceIte]
+  · rintro ⟨a, b, ⟨k, hk⟩, _, h | ⟨rfl, h⟩⟩
+    · refine ⟨false, k, ?_⟩
+      simp only [Bool.and_false, Bool.false_eq_true, ↓reduceIte]
       have c := ((projective_even a b p q).mp h).2
       rcases hk with rfl | rfl
       · exact c
       · exact (neg_criterion ..).mp c
-    · refine ⟨true,k,?_⟩
+    · refine ⟨true, k, ?_⟩
       have c := ((projective_odd a b p q).mp h).2
       rcases hk with rfl | rfl
       · exact c
       · exact (neg_criterion ..).mp c
-  · rintro ⟨f,k,c⟩
+  · rintro ⟨f, k, c⟩
     by_cases hf : (full && f) = true
     · have hfull := (Bool.and_eq_true_iff.mp hf).1
       rw [ite_eq_left hf] at c
-      exact ⟨unit k,unit k * vertical p, ⟨k,Or.inl rfl⟩,product_closed k (throat p),
-        Or.inr ⟨hfull,(projective_odd ..).mpr ⟨Or.inl rfl,c⟩⟩⟩
+      exact ⟨unit k, unit k * vertical p, ⟨k, Or.inl rfl⟩,product_closed k (throat p),
+        Or.inr ⟨hfull, (projective_odd ..).mpr ⟨Or.inl rfl, c⟩⟩⟩
     · rw [ite_eq_right hf] at c
-      exact ⟨unit k,unit k,⟨k,Or.inl rfl⟩,⟨k,Or.inl rfl⟩,
-        Or.inl ((projective_even ..).mpr ⟨Or.inl rfl,c⟩)⟩
+      exact ⟨unit k, unit k, ⟨k, Or.inl rfl⟩,⟨k, Or.inl rfl⟩,
+        Or.inl ((projective_even ..).mpr ⟨Or.inl rfl, c⟩)⟩
 
 /-- Pass from projectively equal native real operators to the exact rational
 Hamilton product criterion used by the finite quotient. -/
@@ -410,11 +416,11 @@ private theorem operatorFrame_iff (full : Bool) (p q : Point) :
   intro k
   unfold Criterion horizontal vertical SameClass sameSign
   cases full <;> cases f <;>
-    simp only [Bool.and_false,Bool.and_true,Bool.false_eq_true,↓reduceIte,
-      Subtype.ext_iff,Submonoid.coe_mul,SignedNormalForm.inverse_val,
+    simp only [Bool.and_false, Bool.and_true, Bool.false_eq_true, ↓reduceIte,
+      Subtype.ext_iff, Submonoid.coe_mul, SignedNormalForm.inverse_val,
       show ∀ l, (unit l).val = realify (native l) from fun _ => rfl,
       show ∀ x : U, (-x).val = -x.val from fun _ => rfl,
-      ← realify_mul, ← realify_neg,realify_injective.eq_iff]
+      ← realify_mul, ← realify_neg, realify_injective.eq_iff]
 
 end ProjectiveNormalForm
 
@@ -429,64 +435,64 @@ private def central : Equiv.Perm U where
 private theorem central_sq : central * central = 1 :=
   Equiv.ext fun _ => neg_neg _
 
-private def SameMap (x y : Equiv.Perm U) : Prop := x=y ∨ x=central*y
+private def SameMap (x y : Equiv.Perm U) : Prop := x = y ∨ x = central * y
 
 private theorem same_symm {x y : Equiv.Perm U} : SameMap x y → SameMap y x := by
   rintro (rfl|rfl)
   · exact Or.inl rfl
-  · exact Or.inr (by rw [← mul_assoc,central_sq,one_mul])
+  · exact Or.inr (by rw [← mul_assoc, central_sq, one_mul])
 
 private theorem same_trans {x y z : Equiv.Perm U} : SameMap x y → SameMap y z → SameMap x z := by
   rintro (rfl|rfl) (rfl|rfl)
   · exact Or.inl rfl
   · exact Or.inr rfl
   · exact Or.inr rfl
-  · exact Or.inl (by rw [← mul_assoc,central_sq,one_mul])
+  · exact Or.inl (by rw [← mul_assoc, central_sq, one_mul])
 
-private lemma commutes {f : Bool} {g : Equiv.Perm U} (hg : Allowed f g) : g*central=central*g := by
-  obtain ⟨a,b,_,_,rfl|⟨_,rfl⟩⟩ := hg
+private lemma commutes {f : Bool} {g : Equiv.Perm U} (hg : Allowed f g) : g * central = central * g := by
+  obtain ⟨a, b, _, _, rfl|⟨_, rfl⟩⟩ := hg
   · apply Equiv.ext; intro z
-    change a*(-z)*b⁻¹ = -(a*z*b⁻¹)
+    change a * (-z) * b⁻¹ = -(a * z * b⁻¹)
     simp
   · apply Equiv.ext; intro z
-    change a*(-z)⁻¹*b⁻¹ = -(a*z⁻¹*b⁻¹)
+    change a * (-z)⁻¹ * b⁻¹ = -(a * z⁻¹ * b⁻¹)
     simp
 
 private theorem same_conj {f : Bool} {g p q : Equiv.Perm U} (hg : Allowed f g) :
-    SameMap p q → SameMap (g*p*g⁻¹) (g*q*g⁻¹) := by
+    SameMap p q → SameMap (g * p * g⁻¹) (g * q * g⁻¹) := by
   rintro (rfl|rfl)
   · exact Or.inl rfl
-  · exact Or.inr (by rw [← mul_assoc g central,commutes hg]; group)
+  · exact Or.inr (by rw [← mul_assoc g central, commutes hg]; group)
 
 private def Related (f : Bool) (p q : Pair) := ∃ g : Equiv.Perm U, Allowed f g ∧
-  SameMap (g*p.1*g⁻¹) q.1 ∧ SameMap (g*p.2*g⁻¹) q.2
+  SameMap (g * p.1 * g⁻¹) q.1 ∧ SameMap (g * p.2 * g⁻¹) q.2
 
 private theorem symm {f : Bool} {p q : Pair} : Related f p q → Related f q p := by
-  rintro ⟨g,hg,h,k⟩
+  rintro ⟨g, hg, h, k⟩
   have i := NativeFrame.inverse hg
-  refine ⟨g⁻¹,i,?_,?_⟩
+  refine ⟨g⁻¹, i, ?_, ?_⟩
   · simpa [mul_assoc] using same_conj i (same_symm h)
   · simpa [mul_assoc] using same_conj i (same_symm k)
 
 private theorem trans {f : Bool} {p q v : Pair} : Related f p q → Related f q v → Related f p v := by
-  rintro ⟨g,hg,h,k⟩ ⟨t,ht,l,m⟩
-  refine ⟨t*g,NativeFrame.compose ht hg,?_,?_⟩
+  rintro ⟨g, hg, h, k⟩ ⟨t, ht, l, m⟩
+  refine ⟨t * g, NativeFrame.compose ht hg, ?_, ?_⟩
   · simpa [mul_assoc] using same_trans (same_conj ht h) l
   · simpa [mul_assoc] using same_trans (same_conj ht k) m
 
-private lemma neg_even (a b : U) : even a (-b) = central*even a b := by
-  apply Equiv.ext; intro q; change a*q*(-b)⁻¹= -(a*q*b⁻¹); simp
+private lemma neg_even (a b : U) : even a (-b) = central * even a b := by
+  apply Equiv.ext; intro q; change a * q * (-b)⁻¹= -(a * q * b⁻¹); simp
 
-private lemma neg_odd (a b : U) : odd a (-b) = central*odd a b := by
-  apply Equiv.ext; intro q; change a*q⁻¹*(-b)⁻¹= -(a*q⁻¹*b⁻¹); simp
+private lemma neg_odd (a b : U) : odd a (-b) = central * odd a b := by
+  apply Equiv.ext; intro q; change a * q⁻¹ * (-b)⁻¹= -(a * q⁻¹ * b⁻¹); simp
 
 private theorem even_iff (g : Equiv.Perm U) (a b : U) :
     SameMap g (even a b) ↔ ∃ e : Bool, (g : U → U) = B a (liftSign e b) := by
   constructor
   · rintro (rfl|h)
-    · exact ⟨false,rfl⟩
-    · exact ⟨true,congrArg DFunLike.coe (h.trans (neg_even a b).symm)⟩
-  · rintro ⟨e,h⟩
+    · exact ⟨false, rfl⟩
+    · exact ⟨true, congrArg DFunLike.coe (h.trans (neg_even a b).symm)⟩
+  · rintro ⟨e, h⟩
     cases e
     · exact Or.inl (Equiv.ext (congrFun h))
     · exact Or.inr ((Equiv.ext (f := g) (g := even a (-b)) (congrFun h)).trans (neg_even a b))
@@ -495,9 +501,9 @@ private theorem odd_iff (g : Equiv.Perm U) (a b : U) :
     SameMap g (odd a b) ↔ ∃ e : Bool, (g : U → U) = A a (liftSign e b) := by
   constructor
   · rintro (rfl|h)
-    · exact ⟨false,rfl⟩
-    · exact ⟨true,congrArg DFunLike.coe (h.trans (neg_odd a b).symm)⟩
-  · rintro ⟨e,h⟩
+    · exact ⟨false, rfl⟩
+    · exact ⟨true, congrArg DFunLike.coe (h.trans (neg_odd a b).symm)⟩
+  · rintro ⟨e, h⟩
     cases e
     · exact Or.inl (Equiv.ext (congrFun h))
     · exact Or.inr ((Equiv.ext (f := g) (g := odd a (-b)) (congrFun h)).trans (neg_odd a b))
@@ -509,74 +515,76 @@ namespace Projective
 /-- A projective marking may have either *global* central sign on its Klein word.
 Independent signs of the two generators are identified by the orbit relation. -/
 private def NativePair (p : Pair) := ∃ x y u v : U, IsNative x ∧ IsNative y ∧ IsNative u ∧
-  IsNative v ∧ p = (odd x y,even u v) ∧ ∃ s : Bool, ∀ t, loopWord x y u v t = liftSign s t
+  IsNative v ∧ p = (odd x y, even u v) ∧ ∃ s : Bool, ∀ t, loopWord x y u v t = liftSign s t
 /-- Projective native solutions represented by ordered pairs of real gates. -/
 private abbrev Solution := {p : Pair // NativePair p}
-private noncomputable def normal (m : Point) : Pair := (odd 1 (unit (throat m)),even (unit (horiz m)) (unit (horiz m))⁻¹)
+private noncomputable def normal (m : Point) : Pair :=
+  (odd 1 (unit (throat m)),even (unit (horiz m)) (unit (horiz m))⁻¹)
 
 private theorem normalized_relation (f : Bool) (m n : Point) :
     Related f (normal m) (normal n) ↔ ProjectiveNormalForm.OperatorFrame f m n := by
   constructor
-  · rintro ⟨g,⟨a,b,ha,hb,rfl|⟨hf,rfl⟩⟩,h,k⟩
-    · exact ⟨a,b,ha,hb,Or.inl ⟨(ProjectiveConjugacy.odd_iff ..).mp h,(ProjectiveConjugacy.even_iff ..).mp k⟩⟩
-    · exact ⟨a,b,ha,hb,Or.inr ⟨hf,(ProjectiveConjugacy.odd_iff ..).mp h,(ProjectiveConjugacy.even_iff ..).mp k⟩⟩
-  · rintro ⟨a,b,ha,hb,⟨h,k⟩|⟨hf,h,k⟩⟩
-    · exact ⟨even a b,⟨a,b,ha,hb,Or.inl rfl⟩,(ProjectiveConjugacy.odd_iff ..).mpr h,(ProjectiveConjugacy.even_iff ..).mpr k⟩
-    · exact ⟨odd a b,⟨a,b,ha,hb,Or.inr ⟨hf,rfl⟩⟩,(ProjectiveConjugacy.odd_iff ..).mpr h,(ProjectiveConjugacy.even_iff ..).mpr k⟩
+  · rintro ⟨g, ⟨a, b, ha, hb, rfl|⟨hf, rfl⟩⟩,h, k⟩
+    · exact ⟨a, b, ha, hb, Or.inl ⟨(ProjectiveConjugacy.odd_iff ..).mp h, (ProjectiveConjugacy.even_iff ..).mp k⟩⟩
+    · exact ⟨a, b, ha, hb, Or.inr ⟨hf, (ProjectiveConjugacy.odd_iff ..).mp h, (ProjectiveConjugacy.even_iff ..).mp k⟩⟩
+  · rintro ⟨a, b, ha, hb, ⟨h, k⟩|⟨hf, h, k⟩⟩
+    · exact ⟨even a b, ⟨a, b, ha, hb, Or.inl rfl⟩,(ProjectiveConjugacy.odd_iff ..).mpr h, (ProjectiveConjugacy.even_iff ..).mpr k⟩
+    · exact ⟨odd a b, ⟨a, b, ha, hb, Or.inr ⟨hf, rfl⟩⟩,(ProjectiveConjugacy.odd_iff ..).mpr h, (ProjectiveConjugacy.even_iff ..).mpr k⟩
 
-private lemma compat (h u : Label) : SameClass (unit h*unit u) (unit u*unit h) ↔
-    sameSign (native h*native u) (native u*native h) := by
-  simp only [SameClass,sameSign,Subtype.ext_iff,Submonoid.coe_mul,
+private lemma compat (h u : Label) : SameClass (unit h * unit u) (unit u * unit h) ↔
+    sameSign (native h * native u) (native u * native h) := by
+  simp only [SameClass, sameSign, Subtype.ext_iff, Submonoid.coe_mul,
     show ∀ l, (unit l).val = realify (native l) from fun _ => rfl,
     show ∀ x : U, (-x).val = -x.val from fun _ => rfl, ← realify_mul, ← realify_neg, realify_injective.eq_iff]
 
 private lemma commutator (h u : U) (e : Bool) :
-    h*u*h⁻¹*u⁻¹ = liftSign e 1 ↔ h*u = liftSign e (u*h) := by
-  rw [mul_inv_eq_iff_eq_mul,mul_inv_eq_iff_eq_mul]
+    h * u * h⁻¹ * u⁻¹ = liftSign e 1 ↔ h * u = liftSign e (u * h) := by
+  rw [mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul]
   cases e <;> simp [liftSign]
 
 private theorem normal_member (m : Point) : NativePair (normal m) := by
   let u := unit (horiz m)
-  have hu : IsNative u := ⟨_,Or.inl rfl⟩
-  refine ⟨1,unit (throat m),u,u⁻¹,NativeFrame.native_one,⟨_,Or.inl rfl⟩,hu,NativeFrame.native_inv hu,rfl,?_⟩
+  have hu : IsNative u := ⟨_, Or.inl rfl⟩
+  refine ⟨1, unit (throat m),u, u⁻¹, NativeFrame.native_one, ⟨_, Or.inl rfl⟩,hu, NativeFrame.native_inv hu, rfl, ?_⟩
   have hh := class_symm ((compat ..).mpr (ProjectiveCertificate.valid m))
-  obtain ⟨s,eqn⟩ : ∃ s : Bool, unit (throat m)*u = liftSign s (u*unit (throat m)) := by
+  obtain ⟨s, eqn⟩ : ∃ s : Bool, unit (throat m) * u = liftSign s (u * unit (throat m)) := by
     rcases hh with h|h
-    · exact ⟨false,h⟩
-    · exact ⟨true,h⟩
-  refine ⟨s,(loop_iff ..).mpr ?_⟩
-  simp only [one_mul,inv_one,mul_one]
-  exact ⟨Or.inl trivial,(commutator ..).mpr eqn⟩
+    · exact ⟨false, h⟩
+    · exact ⟨true, h⟩
+  refine ⟨s, (loop_iff ..).mpr ?_⟩
+  simp only [one_mul, inv_one, mul_one]
+  exact ⟨Or.inl trivial, (commutator ..).mpr eqn⟩
 
-private noncomputable def embed (m : Point) : Solution := ⟨normal m,normal_member m⟩
+private noncomputable def embed (m : Point) : Solution := ⟨normal m, normal_member m⟩
 
-private lemma same_mul {a b c d : U} (h : SameClass a b) (k : SameClass c d) : SameClass (a*c) (b*d) := by
+private lemma same_mul {a b c d : U} (h : SameClass a b) (k : SameClass c d) : SameClass (a * c) (b * d) := by
   rcases h with rfl|rfl <;> rcases k with rfl|rfl <;> simp [SameClass]
 private lemma same_inv {a b : U} (h : SameClass a b) : SameClass a⁻¹ b⁻¹ := by
   rcases h with rfl|rfl <;> simp [SameClass]
 
-private theorem encode (h u : U) (hn : IsNative h) (un : IsNative u) (hc : SameClass (h*u) (u*h)) :
+private theorem encode (h u : U) (hn : IsNative h) (un : IsNative u) (hc : SameClass (h * u) (u * h)) :
     ∃ p : Point, SameClass (unit (throat p)) h ∧ SameClass (unit (horiz p)) u := by
-  obtain ⟨i,hi⟩ := hn
-  obtain ⟨j,hj⟩ := un
+  obtain ⟨i, hi⟩ := hn
+  obtain ⟨j, hj⟩ := un
   have tab := (compat j i).mp (class_trans (class_symm (same_mul hj hi)) (class_trans (class_symm hc) (same_mul hi hj)))
-  obtain ⟨ht,hu⟩ := ProjectiveCertificate.complete i j tab
-  exact ⟨ProjectiveCertificate.coordinate i j,by rw [ht]; exact class_symm hi,by rw [hu]; exact class_symm hj⟩
+  obtain ⟨ht, hu⟩ := ProjectiveCertificate.complete i j tab
+  exact ⟨ProjectiveCertificate.coordinate i j, by rw [ht]; exact class_symm hi, by rw [hu]; exact class_symm hj⟩
 
 private theorem normalizes (f : Bool) (p : Solution) : ∃ m : Point, Related f p.val (normal m) := by
-  obtain ⟨p,hp⟩ := p
-  obtain ⟨x,y,u,v,hx,hy,hu,hv,rfl,s,word⟩ := hp
-  obtain ⟨hw,he⟩ := (loop_iff s x y u v).mp word
+  obtain ⟨p, hp⟩ := p
+  obtain ⟨x, y, u, v, hx, hy, hu, hv, rfl, s, word⟩ := hp
+  obtain ⟨hw, he⟩ := (loop_iff s x y u v).mp word
   have hcom := (commutator ..).mp he
-  obtain ⟨m,hm,um⟩ := encode (x*y) u (NativeFrame.native_mul hx hy) hu (by cases s <;> first | exact Or.inl hcom | exact Or.inr hcom)
-  refine ⟨m,even 1 x,⟨1,x,NativeFrame.native_one,hx,Or.inl rfl⟩,(ProjectiveConjugacy.odd_iff ..).mpr ?_,(ProjectiveConjugacy.even_iff ..).mpr ?_⟩
+  obtain ⟨m, hm, um⟩ :=
+    encode (x * y) u (NativeFrame.native_mul hx hy) hu (by cases s <;> first | exact Or.inl hcom | exact Or.inr hcom)
+  refine ⟨m, even 1 x, ⟨1, x, NativeFrame.native_one, hx, Or.inl rfl⟩,(ProjectiveConjugacy.odd_iff ..).mpr ?_, (ProjectiveConjugacy.even_iff ..).mpr ?_⟩
   · change ∃ t : Bool, B 1 x ∘ A x y ∘ Binv 1 x = A 1 (liftSign t (unit (throat m)))
-    rw [conjugate_A,ProjectiveNormalForm.projA]
-    simpa only [one_mul,inv_one,mul_one,mul_inv_cancel] using (And.intro (show SameClass (1:U) 1 from Or.inl rfl) hm)
+    rw [conjugate_A, ProjectiveNormalForm.projA]
+    simpa only [one_mul, inv_one, mul_one, mul_inv_cancel] using (And.intro (show SameClass (1:U) 1 from Or.inl rfl) hm)
   · change ∃ t : Bool, B 1 x ∘ B u v ∘ Binv 1 x = B (unit (horiz m)) (liftSign t (unit (horiz m))⁻¹)
-    rw [conjugate_B,ProjectiveNormalForm.projB]
-    simp only [one_mul,inv_one,mul_one]
-    exact ⟨um,class_trans (same_inv um) (class_symm hw)⟩
+    rw [conjugate_B, ProjectiveNormalForm.projB]
+    simp only [one_mul, inv_one, mul_one]
+    exact ⟨um, class_trans (same_inv um) (class_symm hw)⟩
 
 private def Rel (f : Bool) (p q : Solution) := Related f p.val q.val
 

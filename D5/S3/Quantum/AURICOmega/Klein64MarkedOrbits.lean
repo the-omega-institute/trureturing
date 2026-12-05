@@ -60,7 +60,8 @@ checked against the Hamilton products before passing to the quotient. -/
 namespace SignedCertificate
 set_option maxRecDepth 8192
 abbrev H := Fin 24
-def signed (h : H) : Quaternion ℚ := if h.val < 12 then native (Fin.ofNat 12 h.val) else -native (Fin.ofNat 12 h.val)
+def signed (h : H) : Quaternion ℚ :=
+  if h.val < 12 then native (Fin.ofNat 12 h.val) else -native (Fin.ofNat 12 h.val)
 private def table : Array (Array H) := #[
   #[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
   #[0, 1, 14, 15, 7, 6, 5, 4, 11, 10, 9, 8, 12, 13, 2, 3, 19, 18, 17, 16, 23, 22, 21, 20],
@@ -73,7 +74,7 @@ private def table : Array (Array H) := #[
   #[0, 15, 13, 2, 9, 11, 5, 7, 8, 10, 4, 6, 12, 3, 1, 14, 21, 23, 17, 19, 20, 22, 16, 18],
   #[0, 14, 15, 1, 7, 11, 6, 10, 5, 9, 4, 8, 12, 2, 3, 13, 19, 23, 18, 22, 17, 21, 16, 20],
   #[0, 2, 15, 13, 9, 5, 8, 4, 11, 7, 10, 6, 12, 14, 3, 1, 21, 17, 20, 16, 23, 19, 22, 18],
-  #[0, 3, 1, 2, 4, 6, 8, 10, 5, 7, 9, 11, 12, 15, 13, 14, 16, 18, 20, 22, 17, 19, 21, 23]]
+  #[0, 3, 1, 2, 4, 6, 8, 10, 5, 7, 9, 11, 12, 15, 13, 14, 16, 18, 20, 22, 17, 19, 21, 23]
 ]
 def conjLabel (a : Label) (h : H) : H := (table[a.val]!)[h.val]!
 def project (h : H) : Label := Fin.ofNat 12 h.val
@@ -135,7 +136,7 @@ private def coordinates : Array Point := #[
 
 private def throat (p : Point) : H := throats[p.val]!
 private def horiz (p : Point) : Label := horizontals[p.val]!
-private def coordinate (h : H) (u : Label) : Point := coordinates[12*h.val + u.val]!
+private def coordinate (h : H) (u : Label) : Point := coordinates[12 * h.val + u.val]!
 private def move (full flip : Bool) (a : Label) (p : Point) : Point :=
   coordinate (conjLabel a (throat p)) (project (conjLabel a
     (if full && flip then invLabel (positive (horiz p)) else positive (horiz p))))
@@ -147,7 +148,8 @@ private theorem point_complete : ∀ (h : H) (u : Label), native u * signed h = 
     throat (coordinate h u) = h ∧ horiz (coordinate h u) = u  := by
   intro h; fin_cases h <;> decide +kernel
 
-private theorem point_unique : ∀ p : Point, coordinate (throat p) (horiz p) = p  := by decide +kernel
+private theorem point_unique : ∀ p : Point, coordinate (throat p) (horiz p) = p  :=
+  by decide +kernel
 
 private def classCount (full : Bool) : ℕ := if full then 16 else 22
 private def keysEven : Array Nat := #[
@@ -169,10 +171,14 @@ private def framesEven : Array Label := #[
   3, 3, 3, 3
 ]
 private def flipsEven : Array Bool := #[
-  false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
-  false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
-  false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
-  false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false, false, false, false, false, false, false,
+  false, false, false, false, false, false, false,
   false, false, false, false
 ]
 private def keysFull : Array Nat := #[
@@ -182,7 +188,8 @@ private def keysFull : Array Nat := #[
   12, 13, 13, 14, 15, 15, 14, 15, 15, 12, 13, 13, 14, 15, 15, 12, 13, 13, 12, 13,
   13, 14, 15, 15
 ]
-private def representativesFull : Array Point := #[0, 1, 4, 12, 13, 18, 19, 21, 22, 42, 43, 46, 60, 61, 63, 64]
+private def representativesFull : Array Point :=
+  #[0, 1, 4, 12, 13, 18, 19, 21, 22, 42, 43, 46, 60, 61, 63, 64]
 private def framesFull : Array Label := #[
   0, 0, 5, 4, 0, 3, 2, 1, 1, 2, 3, 0, 0, 0, 5, 5, 4, 4, 0, 0,
   0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3,
@@ -191,10 +198,14 @@ private def framesFull : Array Label := #[
   3, 3, 3, 3
 ]
 private def flipsFull : Array Bool := #[
-  false, false, false, false, false, true, true, false, true, false, false, true, false, false, false, false, false, false, false, false,
-  true, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, false,
-  true, false, false, false, false, false, false, true, true, false, true, false, false, true, false, false, false, false, false, false,
-  false, false, true, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true,
+  false, false, false, false, false, true, true, false, true, false, false, true, false, false,
+  false, false, false, false, false, false,
+  true, false, false, true, false, false, true, false, false, true, false, true, false, false,
+  true, false, false, true, false, false,
+  true, false, false, false, false, false, false, true, true, false, true, false, false, true,
+  false, false, false, false, false, false,
+  false, false, true, false, false, true, false, false, true, false, false, true, false, true,
+  false, false, true, false, false, true,
   false, false, true, false
 ]
 
@@ -271,7 +282,7 @@ private def QuaternionMove (full : Bool) (p q : Point × Bool) : Prop :=
     let v := if full && flip then star (native (horiz p.1)) else native (horiz p.1)
     let w := native a * v * star (native a)
     signed (throat q.1) = native a * signed (throat p.1) * star (native a) ∧
-    (native (horiz q.1) = w ∨ native (horiz q.1) = -w) ∧ p.2=q.2
+    (native (horiz q.1) = w ∨ native (horiz q.1) = -w) ∧ p.2 = q.2
 
 private theorem move_iff_quaternion (full : Bool) (p q : Point × Bool) :
     NativeMove full p q ↔ QuaternionMove full p q := by
@@ -290,13 +301,14 @@ private theorem move_iff_quaternion (full : Bool) (p q : Point × Bool) :
       horiz (move full flip a p.1) = project (conjLabel a u) at row
   rw [←row.1, ←row.2, signed_injective.eq_iff]
   constructor
-  · rintro ⟨h,s⟩
-    exact ⟨congrArg throat h.symm,congrArg horiz h.symm,s⟩
-  · rintro ⟨h,v,s⟩
-    refine ⟨?_,s⟩
+  · rintro ⟨h, s⟩
+    exact ⟨congrArg throat h.symm, congrArg horiz h.symm, s⟩
+  · rintro ⟨h, v, s⟩
+    refine ⟨?_, s⟩
     calc
-      move full flip a p.1 = coordinate (throat (move full flip a p.1)) (horiz (move full flip a p.1)) := (point_unique _).symm
-      _ = coordinate (throat q.1) (horiz q.1) := by rw [h,v]
+      move full flip a p.1 = coordinate (throat (move full flip a p.1)) (horiz (move full flip a p.1)) :=
+        (point_unique _).symm
+      _ = coordinate (throat q.1) (horiz q.1) := by rw [h, v]
       _ = q.1 := point_unique _
 
 private def act (full : Bool) (frame : Bool × Label) (p : Point × Bool) : Point × Bool :=
@@ -354,14 +366,14 @@ private lemma inverse_val (a : Label) : (unit a)⁻¹.val = realify (star (nativ
 def IsNative (a : U) : Prop := ∃ l : Label, SameClass a (unit l)
 
 private lemma product_native (a : Label) (p : Point) : IsNative (unit a * throatUnit p) := by
-  obtain ⟨k,hk⟩ := product_closed a (SignedCertificate.project (throat p))
-  refine ⟨k,?_⟩
+  obtain ⟨k, hk⟩ := product_closed a (SignedCertificate.project (throat p))
+  refine ⟨k, ?_⟩
   unfold throatUnit
   split
   · exact hk
   · rcases hk with h|h
-    · exact Or.inr (by rw [mul_neg,h])
-    · exact Or.inl (by rw [mul_neg,h,neg_neg])
+    · exact Or.inr (by rw [mul_neg, h])
+    · exact Or.inl (by rw [mul_neg, h, neg_neg])
 
 private def Changes (F G : U → U) (p q : Marking) : Prop :=
   (F ∘ A 1 (throatUnit p.1) ∘ G = A 1 (throatUnit q.1)) ∧
@@ -380,7 +392,7 @@ private def coordinateCondition (flip : Bool) (a : U) (p q : Marking) : Prop :=
     (a * (if flip then (unit (horiz p.1))⁻¹ else unit (horiz p.1)) * a⁻¹) ∧ q.2 = p.2
 
 private lemma even_iff (a b : U) (p q : Marking) :
-    Changes (B a b) (Binv a b) p q ↔ (b=a ∨ b= -a) ∧ coordinateCondition false a p q :=
+    Changes (B a b) (Binv a b) p q ↔ (b = a ∨ b= -a) ∧ coordinateCondition false a p q :=
   normal_even_iff ..
 
 private lemma odd_iff (a b : U) (p q : Marking) :
@@ -391,33 +403,33 @@ private lemma odd_iff (a b : U) (p q : Marking) :
 
 private lemma neg_frame (flip : Bool) (a : U) (p q : Marking) :
     coordinateCondition flip (-a) p q ↔ coordinateCondition flip a p q := by
-  simp only [coordinateCondition,inv_neg,neg_mul,mul_neg,neg_neg]
+  simp only [coordinateCondition, inv_neg, neg_mul, mul_neg, neg_neg]
 
 private lemma native_iff (full : Bool) (p q : Marking) :
     OperatorFrame full p q ↔ ∃ (f : Bool) (a : Label), coordinateCondition (full && f) (unit a) p q := by
   constructor
-  · rintro ⟨a,b,⟨l, hl⟩,_, he|⟨rfl,ho⟩⟩
-    · refine ⟨false,l,?_⟩
+  · rintro ⟨a, b, ⟨l, hl⟩,_, he|⟨rfl, ho⟩⟩
+    · refine ⟨false, l, ?_⟩
       rw [Bool.and_false]
       have c := ((even_iff a b p q).mp he).2
       rcases hl with rfl|rfl
       · exact c
       · exact (neg_frame ..).mp c
-    · refine ⟨true,l,?_⟩
+    · refine ⟨true, l, ?_⟩
       have c := ((odd_iff a b p q).mp ho).2
       rcases hl with rfl|rfl
       · exact c
       · exact (neg_frame ..).mp c
-  · rintro ⟨f,l,c⟩
+  · rintro ⟨f, l, c⟩
     by_cases hf : (full && f) = true
     · have hfull : full = true := (Bool.and_eq_true_iff.mp hf).1
       rw [hf] at c
       refine ⟨unit l, unit l * throatUnit p.1, ⟨l, Or.inl rfl⟩,product_native l p.1,
-        Or.inr ⟨hfull,(odd_iff ..).mpr ⟨Or.inl ?_,c⟩⟩⟩
+        Or.inr ⟨hfull, (odd_iff ..).mpr ⟨Or.inl ?_, c⟩⟩⟩
       group
     · have hfalse : (full && f) = false := Bool.eq_false_iff.mpr hf
       rw [hfalse] at c
-      exact ⟨unit l,unit l,⟨l,Or.inl rfl⟩,⟨l,Or.inl rfl⟩,Or.inl ((even_iff ..).mpr ⟨Or.inl rfl,c⟩)⟩
+      exact ⟨unit l, unit l, ⟨l, Or.inl rfl⟩,⟨l, Or.inl rfl⟩,Or.inl ((even_iff ..).mpr ⟨Or.inl rfl, c⟩)⟩
 
 private lemma quaternion_iff (a : Label) (f : Bool) (p q : Marking) :
     coordinateCondition f (unit a) p q ↔
@@ -427,8 +439,8 @@ private lemma quaternion_iff (a : Label) (f : Bool) (p q : Marking) :
       p.2 = q.2) := by
   unfold coordinateCondition SameClass sameSign
   cases f <;>
-    simp only [Bool.false_eq_true,↓reduceIte,Subtype.ext_iff,Submonoid.coe_mul,throat_val,
-      inverse_val,show ∀ l, (unit l).val = realify (native l) from fun _ => rfl,
+    simp only [Bool.false_eq_true, ↓reduceIte, Subtype.ext_iff, Submonoid.coe_mul, throat_val,
+      inverse_val, show ∀ l, (unit l).val = realify (native l) from fun _ => rfl,
       show ∀ x : U, (-x).val = -x.val from fun _ => rfl, ← realify_mul, ← realify_neg, realify_injective.eq_iff]
   all_goals tauto
 
@@ -444,74 +456,86 @@ open SignedNormalForm (IsNative)
 
 namespace NativeFrame
 private lemma negative_native {x : U} (hx : IsNative x) : IsNative (-x) := by
-  obtain ⟨k,h|h⟩ := hx
-  · exact ⟨k,Or.inr (by rw [h])⟩
-  · exact ⟨k,Or.inl (by rw [h,neg_neg])⟩
+  obtain ⟨k, h|h⟩ := hx
+  · exact ⟨k, Or.inr (by rw [h])⟩
+  · exact ⟨k, Or.inl (by rw [h, neg_neg])⟩
 
 private theorem native_one : IsNative 1 := by
-  refine ⟨0,Or.inl ?_⟩
+  refine ⟨0, Or.inl ?_⟩
   apply Subtype.ext
   change 1 = realify (native 0)
   have h : native 0 = 1 := by decide +kernel
   rw [h]
   ext <;> simp [realify]
 
-private theorem native_mul {x y : U} (hx : IsNative x) (hy : IsNative y) : IsNative (x*y) := by
-  obtain ⟨i, rfl|rfl⟩ := hx <;> obtain ⟨j,rfl|rfl⟩ := hy
+private theorem native_mul {x y : U} (hx : IsNative x) (hy : IsNative y) : IsNative (x * y) := by
+  obtain ⟨i, rfl|rfl⟩ := hx <;> obtain ⟨j, rfl|rfl⟩ := hy
   · exact product_closed _ _
   · simpa only [mul_neg] using negative_native (product_closed i j)
   · simpa only [neg_mul] using negative_native (product_closed i j)
-  · simp only [neg_mul,mul_neg,neg_neg]; exact product_closed i j
+  · simp only [neg_mul, mul_neg, neg_neg]; exact product_closed i j
 
 private theorem native_inv {x : U} (hx : IsNative x) : IsNative x⁻¹ := by
   have base (l : Label) : IsNative (unit l)⁻¹ := by
     have tab : ∀ k : Label, ∃ j : Label, star (native k) = native j ∨ star (native k) = -native j := by decide +kernel
-    obtain ⟨j,h|h⟩ := tab l
-    · exact ⟨j,Or.inl (Subtype.ext (by rw [SignedNormalForm.inverse_val,h]; rfl))⟩
-    · exact ⟨j,Or.inr (Subtype.ext (by rw [SignedNormalForm.inverse_val,h,realify_neg]; rfl))⟩
-  obtain ⟨i,rfl|rfl⟩ := hx
+    obtain ⟨j, h|h⟩ := tab l
+    · exact ⟨j, Or.inl (Subtype.ext (by rw [SignedNormalForm.inverse_val, h]; rfl))⟩
+    · exact ⟨j, Or.inr (Subtype.ext (by rw [SignedNormalForm.inverse_val, h, realify_neg]; rfl))⟩
+  obtain ⟨i, rfl|rfl⟩ := hx
   · exact base _
   · simpa only [inv_neg] using negative_native (base i)
 
 def even (a b : U) : Equiv.Perm U where
   toFun := B a b
   invFun := Binv a b
-  left_inv x := by simp only [B,Binv]; group
-  right_inv x := by simp only [B,Binv]; group
+  left_inv x := by simp only [B, Binv]; group
+  right_inv x := by simp only [B, Binv]; group
 
 def odd (a b : U) : Equiv.Perm U where
   toFun := A a b
   invFun := Ainv a b
-  left_inv x := by simp only [A,Ainv]; group
-  right_inv x := by simp only [A,Ainv]; group
+  left_inv x := by simp only [A, Ainv]; group
+  right_inv x := by simp only [A, Ainv]; group
 
 def Allowed (full : Bool) (e : Equiv.Perm U) : Prop :=
   ∃ a b, IsNative a ∧ IsNative b ∧ (e = even a b ∨ full = true ∧ e = odd a b)
 
-private theorem compose {f : Bool} {g k : Equiv.Perm U} (hg : Allowed f g) (hk : Allowed f k) : Allowed f (g*k) := by
-  obtain ⟨a,b,ha,hb,rfl|⟨hf,rfl⟩⟩ := hg <;> obtain ⟨c,d,hc,hd,rfl|⟨hf',rfl⟩⟩ := hk
-  · exact ⟨a*c,b*d,native_mul ha hc,native_mul hb hd,Or.inl (by apply Equiv.ext; intro x; change a*(c*x*d⁻¹)*b⁻¹=(a*c)*x*(b*d)⁻¹; group)⟩
-  · exact ⟨a*c,b*d,native_mul ha hc,native_mul hb hd,Or.inr ⟨hf',by apply Equiv.ext; intro x; change a*(c*x⁻¹*d⁻¹)*b⁻¹=(a*c)*x⁻¹*(b*d)⁻¹; group⟩⟩
-  · exact ⟨a*d,b*c,native_mul ha hd,native_mul hb hc,Or.inr ⟨hf,by apply Equiv.ext; intro x; change a*(c*x*d⁻¹)⁻¹*b⁻¹=(a*d)*x⁻¹*(b*c)⁻¹; group⟩⟩
-  · exact ⟨a*d,b*c,native_mul ha hd,native_mul hb hc,Or.inl (by apply Equiv.ext; intro x; change a*(c*x⁻¹*d⁻¹)⁻¹*b⁻¹=(a*d)*x*(b*c)⁻¹; group)⟩
+private theorem compose {f : Bool} {g k : Equiv.Perm U} (hg : Allowed f g) (hk : Allowed f k) : Allowed f (g * k) := by
+  obtain ⟨a, b, ha, hb, rfl|⟨hf, rfl⟩⟩ := hg <;> obtain ⟨c, d, hc, hd, rfl|⟨hf',rfl⟩⟩ := hk
+  · exact ⟨a * c, b * d, native_mul ha hc, native_mul hb hd, Or.inl (by
+    apply Equiv.ext
+    intro x
+    change a * (c * x * d⁻¹) * b⁻¹ = (a * c) * x * (b * d)⁻¹
+    group)⟩
+  · exact ⟨a * c, b * d, native_mul ha hc, native_mul hb hd, Or.inr ⟨hf',by apply Equiv.ext; intro x; change a * (c * x⁻¹ * d⁻¹) * b⁻¹ = (a * c) * x⁻¹ * (b * d)⁻¹; group⟩⟩
+  · exact ⟨a * d, b * c, native_mul ha hd, native_mul hb hc, Or.inr ⟨hf, by apply Equiv.ext; intro x; change a * (c * x * d⁻¹)⁻¹ * b⁻¹ = (a * d) * x⁻¹ * (b * c)⁻¹; group⟩⟩
+  · exact ⟨a * d, b * c, native_mul ha hd, native_mul hb hc, Or.inl (by
+    apply Equiv.ext
+    intro x
+    change a * (c * x⁻¹ * d⁻¹)⁻¹ * b⁻¹ = (a * d) * x * (b * c)⁻¹
+    group)⟩
 
 private theorem inverse {f : Bool} {g : Equiv.Perm U} (hg : Allowed f g) : Allowed f g⁻¹ := by
-  obtain ⟨a,b,ha,hb,rfl|⟨hf,rfl⟩⟩ := hg
-  · exact ⟨a⁻¹,b⁻¹,native_inv ha,native_inv hb, Or.inl (by apply Equiv.ext; intro x; change a⁻¹*x*b=a⁻¹*x*(b⁻¹)⁻¹; group)⟩
-  · exact ⟨b⁻¹,a⁻¹,native_inv hb,native_inv ha, Or.inr ⟨hf,by apply Equiv.ext; intro x; change b⁻¹*x⁻¹*a=b⁻¹*x⁻¹*(a⁻¹)⁻¹; group⟩⟩
+  obtain ⟨a, b, ha, hb, rfl|⟨hf, rfl⟩⟩ := hg
+  · exact ⟨a⁻¹, b⁻¹, native_inv ha, native_inv hb, Or.inl (by
+    apply Equiv.ext
+    intro x
+    change a⁻¹ * x * b = a⁻¹ * x * (b⁻¹)⁻¹
+    group)⟩
+  · exact ⟨b⁻¹, a⁻¹, native_inv hb, native_inv ha, Or.inr ⟨hf, by apply Equiv.ext; intro x; change b⁻¹ * x⁻¹ * a = b⁻¹ * x⁻¹ * (a⁻¹)⁻¹; group⟩⟩
 
 abbrev Pair := Equiv.Perm U × Equiv.Perm U
 
 private def Conjugate (f : Bool) (p q : Pair) : Prop :=
-  ∃ g : Equiv.Perm U, Allowed f g ∧ g*p.1*g⁻¹=q.1 ∧ g*p.2*g⁻¹=q.2
+  ∃ g : Equiv.Perm U, Allowed f g ∧ g * p.1 * g⁻¹ = q.1 ∧ g * p.2 * g⁻¹ = q.2
 
 private theorem symm {f : Bool} {p q : Pair} : Conjugate f p q → Conjugate f q p := by
-  rintro ⟨g,hg,h,k⟩
-  exact ⟨g⁻¹,inverse hg, by rw [← h]; group, by rw [← k]; group⟩
+  rintro ⟨g, hg, h, k⟩
+  exact ⟨g⁻¹, inverse hg, by rw [← h]; group, by rw [← k]; group⟩
 
 private theorem trans {f : Bool} {p q v : Pair} : Conjugate f p q → Conjugate f q v → Conjugate f p v := by
-  rintro ⟨g,hg,h,k⟩ ⟨t,ht,l,m⟩
-  exact ⟨t*g,compose ht hg, by rw [← l,← h]; group, by rw [← m,← k]; group⟩
+  rintro ⟨g, hg, h, k⟩ ⟨t, ht, l, m⟩
+  exact ⟨t * g, compose ht hg, by rw [← l, ← h]; group, by rw [← m, ← k]; group⟩
 
 end NativeFrame
 
@@ -541,7 +565,7 @@ namespace Signed
 any frame has been chosen. The existential factors are independent of the
 identity of a marking, which is an ordered pair of actual permutations. -/
 private def NativePair (p : Pair) := ∃ x y u v : U, IsNative x ∧ IsNative y ∧
-  IsNative u ∧ IsNative v ∧ p = (odd x y,even u v) ∧ ∀ t, loopWord x y u v t = t
+  IsNative u ∧ IsNative v ∧ p = (odd x y, even u v) ∧ ∀ t, loopWord x y u v t = t
 
 /-- Signed native solutions as ordered pairs of real gate permutations. -/
 private abbrev Solution := {q : Pair // NativePair q}
@@ -549,25 +573,25 @@ private abbrev Solution := {q : Pair // NativePair q}
 private noncomputable def normal (m : Marking) : Pair :=
   (odd 1 (throatUnit m.1),even (unit (SignedCertificate.horiz m.1)) (liftSign m.2 (unit (SignedCertificate.horiz m.1))⁻¹))
 
-private theorem perm_eq {e f : Equiv.Perm U} : e=f ↔ (e : U → U) = (f : U → U) :=
+private theorem perm_eq {e f : Equiv.Perm U} : e = f ↔ (e : U → U) = (f : U → U) :=
   ⟨congrArg DFunLike.coe, fun h => Equiv.ext (congrFun h)⟩
 
 private theorem normalized_relation (f : Bool) (m n : Marking) :
     Conjugate f (normal m) (normal n) ↔ SignedNormalForm.OperatorFrame f m n := by
   constructor
-  · rintro ⟨g,⟨a,b,ha,hb,rfl|⟨hf,rfl⟩⟩,h,k⟩
-    · exact ⟨a,b,ha,hb,Or.inl ⟨perm_eq.mp h,perm_eq.mp k⟩⟩
-    · exact ⟨a,b,ha,hb,Or.inr ⟨hf,perm_eq.mp h,perm_eq.mp k⟩⟩
-  · rintro ⟨a,b,ha,hb,⟨h,k⟩|⟨hf,h,k⟩⟩
-    · exact ⟨even a b,⟨a,b,ha,hb,Or.inl rfl⟩,perm_eq.mpr h,perm_eq.mpr k⟩
-    · exact ⟨odd a b,⟨a,b,ha,hb,Or.inr ⟨hf,rfl⟩⟩,perm_eq.mpr h,perm_eq.mpr k⟩
+  · rintro ⟨g, ⟨a, b, ha, hb, rfl|⟨hf, rfl⟩⟩,h, k⟩
+    · exact ⟨a, b, ha, hb, Or.inl ⟨perm_eq.mp h, perm_eq.mp k⟩⟩
+    · exact ⟨a, b, ha, hb, Or.inr ⟨hf, perm_eq.mp h, perm_eq.mp k⟩⟩
+  · rintro ⟨a, b, ha, hb, ⟨h, k⟩|⟨hf, h, k⟩⟩
+    · exact ⟨even a b, ⟨a, b, ha, hb, Or.inl rfl⟩,perm_eq.mpr h, perm_eq.mpr k⟩
+    · exact ⟨odd a b, ⟨a, b, ha, hb, Or.inr ⟨hf, rfl⟩⟩,perm_eq.mpr h, perm_eq.mpr k⟩
 
 private theorem native_sign {q : U} (hq : IsNative q) (s : Bool) : IsNative (liftSign s q) := by
-  rcases hq with ⟨k,h|h⟩ <;> cases s
-  · exact ⟨k,Or.inl h⟩
-  · exact ⟨k,Or.inr (by simp [liftSign,h])⟩
-  · exact ⟨k,Or.inr h⟩
-  · exact ⟨k,Or.inl (by simp [liftSign,h])⟩
+  rcases hq with ⟨k, h|h⟩ <;> cases s
+  · exact ⟨k, Or.inl h⟩
+  · exact ⟨k, Or.inr (by simp [liftSign, h])⟩
+  · exact ⟨k, Or.inr h⟩
+  · exact ⟨k, Or.inl (by simp [liftSign, h])⟩
 
 private theorem normal_member (m : Marking) : NativePair (normal m) := by
   let h := throatUnit m.1
@@ -576,48 +600,49 @@ private theorem normal_member (m : Marking) : NativePair (normal m) := by
     refine ⟨SignedCertificate.project (SignedCertificate.throat m.1),?_⟩
     unfold h throatUnit
     split <;> first | exact Or.inl rfl | exact Or.inr rfl
-  have hu : IsNative u := ⟨_,Or.inl rfl⟩
-  refine ⟨1,h,u,liftSign m.2 u⁻¹,NativeFrame.native_one,hh,hu,
-    native_sign (NativeFrame.native_inv hu) _,rfl,?_⟩
+  have hu : IsNative u := ⟨_, Or.inl rfl⟩
+  refine ⟨1, h, u, liftSign m.2 u⁻¹, NativeFrame.native_one, hh, hu,
+    native_sign (NativeFrame.native_inv hu) _, rfl, ?_⟩
   have kl := loop_iff false 1 h u (liftSign m.2 u⁻¹)
-  simp only [one_mul,inv_one,mul_one] at kl
+  simp only [one_mul, inv_one, mul_one] at kl
   apply kl.mpr
-  refine ⟨?_,?_⟩
+  refine ⟨?_, ?_⟩
   · cases m.2 <;> first | exact Or.inl rfl | exact Or.inr rfl
-  · change h*u*h⁻¹*u⁻¹ = 1
-    have e : h*u=u*h := (SignedNormalForm.commutes m.1).eq
+  · change h * u * h⁻¹ * u⁻¹ = 1
+    have e : h * u = u * h := (SignedNormalForm.commutes m.1).eq
     rw [e]
     group
 
-private noncomputable def embed (m : Marking) : Solution := ⟨normal m,normal_member m⟩
+private noncomputable def embed (m : Marking) : Solution := ⟨normal m, normal_member m⟩
 
 private theorem encodeUnit (h : U) (hn : IsNative h) :
     ∃ i : SignedCertificate.H, h.val = realify (SignedCertificate.signed i) := by
-  obtain ⟨k,hk|hk⟩ := hn
-  · exact ⟨SignedCertificate.positive k,by rw [SignedCertificate.positive_spec,hk]; rfl⟩
-  · have tab : ∀ l : Label, ∃ i : SignedCertificate.H, SignedCertificate.signed i = -native l := by decide +kernel
-    obtain ⟨i,hi⟩ := tab k
-    exact ⟨i,by rw [hi,realify_neg,hk]; rfl⟩
+  obtain ⟨k, hk|hk⟩ := hn
+  · exact ⟨SignedCertificate.positive k, by rw [SignedCertificate.positive_spec, hk]; rfl⟩
+  · have tab : ∀ l : Label, ∃ i : SignedCertificate.H, SignedCertificate.signed i = -native l :=
+    by decide +kernel
+    obtain ⟨i, hi⟩ := tab k
+    exact ⟨i, by rw [hi, realify_neg, hk]; rfl⟩
 
 private theorem encode (h u : U) (hn : IsNative h) (un : IsNative u) (hc : Commute h u) :
     ∃ p : SignedCertificate.Point, throatUnit p = h ∧ SameClass u (unit (SignedCertificate.horiz p)) := by
-  obtain ⟨i,hi⟩ := encodeUnit h hn
-  obtain ⟨j,hj⟩ := un
+  obtain ⟨i, hi⟩ := encodeUnit h hn
+  obtain ⟨j, hj⟩ := un
   have hh : Commute h (unit j) := by
     rcases hj with rfl|rfl
     · exact hc
-    · simpa only [Commute,SemiconjBy,mul_neg,neg_mul,neg_inj] using hc
+    · simpa only [Commute, SemiconjBy, mul_neg, neg_mul, neg_inj] using hc
   have e := congrArg Subtype.val hh.eq.symm
-  change realify (native j)*h.val = h.val*realify (native j) at e
+  change realify (native j) * h.val = h.val * realify (native j) at e
   rw [hi, ← realify_mul, ← realify_mul, realify_injective.eq_iff] at e
-  obtain ⟨h1,h2⟩ := SignedCertificate.point_complete i j e
-  exact ⟨SignedCertificate.coordinate i j,Subtype.ext (by rw [SignedNormalForm.throat_val,h1,hi]),by rwa [h2]⟩
+  obtain ⟨h1, h2⟩ := SignedCertificate.point_complete i j e
+  exact ⟨SignedCertificate.coordinate i j, Subtype.ext (by rw [SignedNormalForm.throat_val, h1, hi]),by rwa [h2]⟩
 
 /-- An actual allowed frame takes every arbitrary marked solution to an
 enumerated commuting normal representative. -/
 private theorem normalizes (f : Bool) (p : Solution) : ∃ m : Marking, Conjugate f p.val (normal m) := by
-  obtain ⟨p,hp⟩ := p
-  obtain ⟨x,y,u,v,hx,hy,hu,hv,rfl,word⟩ := hp
+  obtain ⟨p, hp⟩ := p
+  obtain ⟨x, y, u, v, hx, hy, hu, hv, rfl, word⟩ := hp
   obtain ⟨horizontal, throat⟩ := (loop_iff false x y u v).mp word
   have comm : Commute (x * y) u := by
     change (x * y) * u = u * (x * y)
@@ -627,8 +652,8 @@ private theorem normalizes (f : Bool) (p : Solution) : ∃ m : Marking, Conjugat
     rcases horizontal with h | h
     · exact ⟨false, h⟩
     · exact ⟨true, h⟩
-  obtain ⟨t,ht,ut⟩ := encode (x*y) u (NativeFrame.native_mul hx hy) hu comm
-  refine ⟨(t,s),even 1 x,⟨1,x,NativeFrame.native_one,hx,Or.inl rfl⟩,perm_eq.mpr ?_,perm_eq.mpr ?_⟩
+  obtain ⟨t, ht, ut⟩ := encode (x * y) u (NativeFrame.native_mul hx hy) hu comm
+  refine ⟨(t, s),even 1 x, ⟨1, x, NativeFrame.native_one, hx, Or.inl rfl⟩,perm_eq.mpr ?_, perm_eq.mpr ?_⟩
   · change B 1 x ∘ A x y ∘ Binv 1 x = A 1 (throatUnit t)
     simp [conjugate_A, ht]
   · change B 1 x ∘ B u v ∘ Binv 1 x = B (unit (SignedCertificate.horiz t)) (liftSign s (unit (SignedCertificate.horiz t))⁻¹)
@@ -636,7 +661,7 @@ private theorem normalizes (f : Bool) (p : Solution) : ∃ m : Marking, Conjugat
     rcases ut with h | h
     · rw [h]
     · funext z
-      cases s <;> simp [h,B,liftSign]
+      cases s <;> simp [h, B, liftSign]
 
 private def Rel (f : Bool) (p q : Solution) := Conjugate f p.val q.val
 

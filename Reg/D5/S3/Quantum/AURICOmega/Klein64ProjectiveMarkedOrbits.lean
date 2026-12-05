@@ -55,7 +55,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source (arena 14 11) ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (observe projectiveOrbitCount)
+  readout := some (realize signature (fun _ _ full => projectiveOrbitCount full) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
