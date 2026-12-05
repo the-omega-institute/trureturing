@@ -29,5 +29,6 @@ Section 8, page 16, asks:
 ## Verified locator
 
 - DOI: https://doi.org/10.48550/arXiv.2612.05172
+- URL: https://arxiv.org/abs/2612.05172v1
 - Version: https://arxiv.org/pdf/2612.05172v1
 - Scope: Definition 3.1, Lemmas 3.2, 4.1 and 6.1, Corollary 6.3, and §8, p. 16.
