@@ -367,3 +367,5 @@ notices.
 Built on
 [Lean](https://lean-lang.org/) and [Mathlib](https://github.com/leanprover-community/mathlib4).
 Classical results and upstream proofs remain credited to their sources.
+
+Independent path comparison.
