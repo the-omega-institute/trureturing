@@ -6,29 +6,21 @@
    utility: none
    digest: Normalize the actual complete Chebyshev tail from absolute integrability. -/
 
-/-
-The actual complete Chebyshev tail identity assumes only absolute integrability
-of its error kernel and includes every real endpoint t >= 2.
-
-Reuse: Mathlib's SumCoeff owns the L-series/integral interchange; Dirichlet
-owns the actual Mangoldt logarithmic derivative; Harmonic.ZetaAsymp owns
-the Laurent constant, the entire normalized factor, and its derivative at 1.
-In particular this proof does not infer Euler normalization from residue 1.
-The finite endpoint calculation is a direct application of Mathlib's Abel
-summation theorem. The existing Mertens Gamma owner remains unchanged in
-the frozen downstream consumer; its Euler identification is not reproved.
-
-All private helpers are consumed by complete_chebyshev_tail_identity.
-The normalization step is normalized_error_integral, with its actual
-damped-kernel dominated-convergence proof.
--/
-
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.NumberTheory.LSeries.SumCoeff
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+
+/-!
+# The complete Chebyshev tail
+
+Absolute integrability of `(ψ(u) - u) / u²` over `(1, ∞)` yields the exact tail
+identity at every real `t ≥ 2`. The Mangoldt Mellin identity and dominated
+convergence give the normalization using the logarithmic derivative of the
+regular zeta factor at 1. Abel summation gives the finite endpoint terms.
+-/
 
 namespace D5.S3.Weil.Mertens.CompleteChebyshevTailIdentity
 
@@ -95,7 +87,7 @@ private lemma psi_mellin_point {s u : ℝ} (hu : 1 < u) :
   rw [hp, hq]
   dsimp [K]
   field_simp [hu0.ne']
-  <;> ring
+  ring
 
 /-- Actual Mangoldt Mellin identity, including the main-term contribution s/(s-1). -/
 private lemma mellin_identity (h : IntegrableOn K (Ioi 1))
@@ -146,7 +138,7 @@ private lemma mellin_identity (h : IntegrableOn K (Ioi 1))
     simp only [Real.one_rpow]
     field_simp [show -s + 1 ≠ 0 by linarith,
       show s - 1 ≠ 0 by linarith]
-    <;> ring
+    ring
   have hsplit : (∫ u in Ioi 1, Chebyshev.psi u * u ^ (-(s + 1))) =
       (∫ u in Ioi 1, K u * u ^ (1 - s)) + 1 / (s - 1) := by
     rw [setIntegral_congr_fun measurableSet_Ioi
@@ -166,7 +158,8 @@ private lemma regular_logderiv_tendsto :
       (𝓝 (1 : ℂ)) (𝓝 (Real.eulerMascheroniConstant : ℂ)) := by
     convert ((differentiable_riemannZeta₁.deriv.continuous.tendsto (1 : ℂ)).div
       (differentiable_riemannZeta₁.continuous.tendsto (1 : ℂ))
-      (by simp : riemannZeta₁ (1 : ℂ) ≠ 0)) using 1 <;> simp
+      (by simp : riemannZeta₁ (1 : ℂ) ≠ 0)) using 1
+    simp
   have heq :
       (fun z : ℂ => deriv riemannZeta z / riemannZeta z + (z - 1)⁻¹) =ᶠ[𝓝[≠] 1]
         (fun z : ℂ => deriv riemannZeta₁ z / riemannZeta₁ z) := by
@@ -199,7 +192,6 @@ lemma normalized_error_integral (h : IntegrableOn K (Ioi 1)) :
     have hs1 : 1 < s := hs
     have ha : s / (s - 1) - 1 / (s - 1) = 1 := by
       field_simp [show s - 1 ≠ 0 by linarith only [hs1]]
-      <;> ring
     linarith only [hm, ha]
   have hright : Tendsto
       (fun s : ℝ => 1 + s * ∫ u in Ioi 1, K u * u ^ (1 - s))
@@ -269,7 +261,7 @@ lemma finite_error_integral (h : IntegrableOn K (Ioi 1))
     have hu0 : u ≠ 0 := ne_of_gt (by linarith [hu.1])
     dsimp [K]
     field_simp [hu0]
-    <;> ring
+    ring
   have hk : (∫ u in Ioc (1 : ℝ) t, K u) =
       (∫ u in Ioc (1 : ℝ) t, Chebyshev.psi u / u ^ 2) - Real.log t := by
     calc
@@ -279,7 +271,6 @@ lemma finite_error_integral (h : IntegrableOn K (Ioi 1))
         have hu0 : u ≠ 0 := ne_of_gt (by linarith [hu.1])
         dsimp [K]
         field_simp [hu0]
-        <;> ring
       _ = _ := by rw [integral_sub hpi hlogi, hlogv]
   rw [intervalIntegral.integral_of_le ht, hk]
   simp only [div_eq_mul_inv] at hab ⊢

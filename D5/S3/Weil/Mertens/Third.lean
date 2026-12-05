@@ -12,10 +12,7 @@ Released under the Apache License, Version 2.0.
 NOTICE and the complete license: Library/notes/pntplus2026mertens.md.
 Source: kimihiro64/PrimeNumberTheoremAnd, commit
 6a380f0c4658c04a420a9eb00b1ed62a1e3fde01, IEANTN/Mertens.lean.
-Modified by trureturing on 2026-09-07: reuse the prior compatibility fixes;
-remove Architect metadata and declarations outside the three E3 endpoints'
-kernel dependency closure; split modules; expose five cross-module helpers;
-remove one redundant rfl and update one deprecated Set lemma name.
+Modified by trureturing.
 The arguments follow Leo Goldmakher, A quick proof of Mertens' theorem,
 https://web.williams.edu/Mathematics/lg5/mertens.pdf.
 Retirement: when this repository's pinned Mathlib provides equivalent
@@ -25,6 +22,15 @@ Consumer: the Mertens III product estimate required by the Gronwall upper envelo
 -/
 
 import D5.S3.Weil.Mertens.Gamma
+
+/-!
+# Mertens prime sums and product
+
+The estimate for `E₂p` gives a prime reciprocal sum with the constant `M`.
+The logarithmic product estimate `E₃` yields an asymptotic equivalent
+`exp (-eulerMascheroniConstant) / log x` for the product of `(1 - 1/p)`
+over primes up to `x`, with error `O(1 / (log x)²)`.
+-/
 
 namespace Mertens
 
@@ -38,19 +44,24 @@ noncomputable abbrev E₂p (x : ℝ) : ℝ := ∑ p ∈ Ioc 0 ⌊ x ⌋₊ with 
 theorem E₂p.eq {x : ℝ} (hx : 2 ≤ x) :
     E₂p x = E₁p x / log x - ∫ t in Set.Ioi x, E₁p t / (t * log t^2) := by
   unfold E₂p
-  rw [sum_filter, ← sum_Ioc_one_eq_sum_Ioc_zero (Nat.le_floor (by grind)) (by simp [Nat.not_prime_one])]
-  have (n : ℕ) : (if Nat.Prime n then (1 : ℝ) / n else 0) = (if Nat.Prime n then log n / n else 0) / log n := by
+  rw [sum_filter, ← sum_Ioc_one_eq_sum_Ioc_zero (Nat.le_floor (by grind))
+    (by simp [Nat.not_prime_one])]
+  have (n : ℕ) : (if Nat.Prime n then (1 : ℝ) / n else 0)
+      = (if Nat.Prime n then log n / n else 0) / log n := by
     split_ifs with h
     · have : log n ≠ 0 := by simp; grind [h.two_le]
       field
     · simp
   simp_rw [this]
-  rw [sum_div_log_eq hx, sum_Ioc_one_eq_sum_Ioc_zero (Nat.le_floor (by grind)) (by simp), ← sum_filter]
+  rw [sum_div_log_eq hx, sum_Ioc_one_eq_sum_Ioc_zero (Nat.le_floor (by grind)) (by simp),
+    ← sum_filter]
   rw [sum_log_prime_div_eq]
-  have : ∫ t in 2..x, (∑ n ∈ Ioc 1 ⌊t⌋₊, if Nat.Prime n then log ↑n / ↑n else 0) / (t * log t ^ 2) = ∫ t in 2..x, (1 / (t * log t) + E₁p t / (t * log t ^2)) := by
+  have : ∫ t in 2..x, (∑ n ∈ Ioc 1 ⌊t⌋₊, if Nat.Prime n then log ↑n / ↑n else 0) / (t * log t ^ 2)
+      = ∫ t in 2..x, (1 / (t * log t) + E₁p t / (t * log t ^2)) := by
     refine intervalIntegral.integral_congr fun t ht ↦ ?_
     rw [Set.uIcc_of_le hx, Set.mem_Icc] at ht
-    rw [sum_Ioc_one_eq_sum_Ioc_zero (Nat.le_floor (by grind)) (by simp), ← sum_filter, sum_log_prime_div_eq]
+    rw [sum_Ioc_one_eq_sum_Ioc_zero (Nat.le_floor (by grind)) (by simp),
+      ← sum_filter, sum_log_prime_div_eq]
     field
   rw [this, intervalIntegral.integral_add]
   · rw [integral_one_div_mul_log hx, add_div, div_self (by simp; grind)]
@@ -59,7 +70,8 @@ theorem E₂p.eq {x : ℝ} (hx : 2 ≤ x) :
     _ = E₁p x / log x + (∫ (x : ℝ) in 2..x, E₁p x / (x * log x ^ 2)) -
       ((∫ (t : ℝ) in Set.Ioi 2, E₁p t / (t * log t ^ 2))) := by ring
     _ = _ := by
-      rw [← intervalIntegral.integral_interval_add_Ioi (integrable_E₁p_div_mul_log_sq (by rfl)) (integrable_E₁p_div_mul_log_sq hx)]
+      rw [← intervalIntegral.integral_interval_add_Ioi
+        (integrable_E₁p_div_mul_log_sq (by rfl)) (integrable_E₁p_div_mul_log_sq hx)]
       ring
   · exact intervalIntegrable_one_div_mul_log hx
   · rw [intervalIntegrable_iff, Set.uIoc_of_le hx]
@@ -126,7 +138,8 @@ noncomputable abbrev M_eq_f (n : ℕ) :=
 lemma E₂Λ_sub_E₂p_eq (x : ℝ) :
     E₂Λ x - E₂p x = ∑ n ∈ Ioc 0 ⌊x⌋₊, M_eq_f n - (γ - M) := by
   calc
-  _ = ∑ n ∈ Ioc 0 ⌊x⌋₊, Λ n / (n * log n) - ∑ p ∈ Ioc 0 ⌊x⌋₊ with p.Prime, (1 : ℝ) / p - (γ - M) := by ring
+  _ = ∑ n ∈ Ioc 0 ⌊x⌋₊, Λ n / (n * log n)
+        - ∑ p ∈ Ioc 0 ⌊x⌋₊ with p.Prime, (1 : ℝ) / p - (γ - M) := by ring
   _ = _ := by
     rw [sum_filter, ← sum_sub_distrib]
     congr
@@ -147,7 +160,8 @@ lemma M_eq_f.sum_tendsto :
 
 lemma M_eq_f.sum_tendsto' :
     Tendsto (fun (N : ℕ) ↦ ∑ n ∈ range N, M_eq_f n) atTop (nhds (γ - M)) := by
-  have : Tendsto (fun (N : ℕ) ↦ (∑ n ∈ Ioc 0 ⌊(N : ℝ)⌋₊, M_eq_f n)) atTop (nhds (γ - M)) := M_eq_f.sum_tendsto.comp tendsto_natCast_atTop_atTop
+  have : Tendsto (fun (N : ℕ) ↦ (∑ n ∈ Ioc 0 ⌊(N : ℝ)⌋₊, M_eq_f n)) atTop (nhds (γ - M))
+    := M_eq_f.sum_tendsto.comp tendsto_natCast_atTop_atTop
   simp_rw [Nat.floor_natCast] at this
   apply (this.comp (tendsto_sub_atTop_nat 1)).congr'
   filter_upwards [eventually_ge_atTop 1] with N hn
@@ -180,7 +194,8 @@ lemma tsum_M_eq_f_eq_tsum :
     tsum_primes_eq_tsum_ite (fun p ↦ ∑' (k : ℕ), M_eq_f (p ^ (k + 2))), ← tsum_neg]
   refine tsum_congr fun n ↦ ?_
   split_ifs with hn
-  · rw [← HasSum_log_one_sub_one_div_prime hn|>.tsum_eq, HasSum_log_one_sub_one_div_prime hn|>.summable.tsum_eq_zero_add]
+  · have hsum := HasSum_log_one_sub_one_div_prime hn
+    rw [← hsum.tsum_eq, hsum.summable.tsum_eq_zero_add]
     simp only [ite_not, Nat.cast_pow, log_pow, Nat.cast_add, Nat.cast_ofNat, CharP.cast_eq_zero,
       zero_add, pow_one, one_mul, Nat.cast_one, one_div]
     trans -∑' (k : ℕ), (1 : ℝ) / ((k + 2) * n ^ (k + 2))
@@ -202,7 +217,8 @@ theorem M.eq : M = γ + ∑' p : ℕ, if p.Prime then log (1 - 1 / p) + 1 / p el
   rw [← tsum_M_eq_f_eq_tsum, M_eq_f.HasSum.tsum_eq]
   ring
 
-noncomputable def E₃ (x : ℝ) : ℝ := ∑ p ∈ Ioc 0 ⌊ x ⌋₊ with p.Prime, log (1 - (1:ℝ) / p) + log (log x) + eulerMascheroniConstant
+noncomputable def E₃ (x : ℝ) : ℝ
+  := ∑ p ∈ Ioc 0 ⌊ x ⌋₊ with p.Prime, log (1 - (1:ℝ) / p) + log (log x) + eulerMascheroniConstant
 
 theorem prod_one_minus_div_prime_eq {x : ℝ} (hx : 1 < x) :
     ∏ p ∈ Ioc 0 ⌊x⌋₊ with p.Prime, (1 - (1 : ℝ) / p) =
@@ -268,7 +284,8 @@ lemma sum_one_div_sq_le {N : ℝ} (hN : 1 ≤ N) :
     beta_reduce
     simp at ha hb
     gcongr
-  · convert! integrableOn_add_rpow_Ioi_of_lt (by norm_num : (-2 : ℝ) < -1) (by linarith : -N < 0) using 2
+  · convert! integrableOn_add_rpow_Ioi_of_lt (by norm_num : (-2 : ℝ) < -1)
+      (by linarith : -N < 0) using 2
     simp
   · exact fun _ _ ↦ (by positivity)
 
@@ -304,7 +321,8 @@ theorem E₃.abs_le : ∃ C, ∀ x, 2 ≤ x → |E₃ x| ≤ C / log x := by
   calc
   _ = |(∑ n ∈ Ioc 0 ⌊x⌋₊, M_eq_summand n - (M - γ)) - E₂p x| := by
     unfold E₂p
-    have (n : ℕ) : M_eq_summand n = (if n.Prime then log (1 - 1 / n) else 0) + (if n.Prime then (1 : ℝ) / n else 0) := by
+    have (n : ℕ) : M_eq_summand n
+        = (if n.Prime then log (1 - 1 / n) else 0) + (if n.Prime then (1 : ℝ) / n else 0) := by
       unfold M_eq_summand
       split_ifs
       · rfl
@@ -332,7 +350,8 @@ theorem E₃.bound : E₃ =O[atTop] (fun x ↦ 1 / log x) := by
 
 theorem E₃.bound' : E₃ =o[atTop] (fun _ ↦ (1:ℝ)) := E₃.bound.trans_isLittleO inv_log_eq_o_one
 
-theorem E₃.bound'' : (fun x ↦ ∏ p ∈ Ioc 0 ⌊ x ⌋₊ with p.Prime, (1 - (1:ℝ) / p)) ~[atTop] (fun x ↦ exp (-eulerMascheroniConstant) / log x) := by
+theorem E₃.bound'' : (fun x ↦ ∏ p ∈ Ioc 0 ⌊ x ⌋₊ with p.Prime, (1 - (1:ℝ) / p))
+    ~[atTop] (fun x ↦ exp (-eulerMascheroniConstant) / log x) := by
    rw [isEquivalent_iff_tendsto_one]
    · convert Tendsto.congr' ?_ (Tendsto.rexp ((isLittleO_one_iff ℝ).mp E₃.bound')) using 2 with x
      · simp
@@ -343,7 +362,8 @@ theorem E₃.bound'' : (fun x ↦ ∏ p ∈ Ioc 0 ⌊ x ⌋₊ with p.Prime, (1 
    simp only [ne_eq, div_eq_zero_iff, exp_ne_zero, log_eq_zero, eventually_atTop]; use 2
    grind
 
-theorem E₃.bound''' : (fun x ↦ ∏ p ∈ Ioc 0 ⌊ x ⌋₊ with p.Prime, (1 - (1:ℝ) / p) - exp (-eulerMascheroniConstant) / log x) =O[atTop] (fun x ↦ 1 / (log x)^2) := by
+theorem E₃.bound''' : (fun x ↦ ∏ p ∈ Ioc 0 ⌊ x ⌋₊ with p.Prime, (1 - (1:ℝ) / p)
+      - exp (-eulerMascheroniConstant) / log x) =O[atTop] (fun x ↦ 1 / (log x)^2) := by
   obtain ⟨c, hc⟩ := E₃.abs_le
   rw [isBigO_iff]
   refine ⟨exp (-eulerMascheroniConstant) * 2 * c, ?_⟩
@@ -362,7 +382,8 @@ theorem E₃.bound''' : (fun x ↦ ∏ p ∈ Ioc 0 ⌊ x ⌋₊ with p.Prime, (1
       apply div_le_one_iff.mpr <| Or.inl ⟨log_pos (by linarith), this⟩
     grw [abs_exp_sub_one_le this, hc]
     apply le_of_eq
-    rw [abs_div, abs_div, abs_one, abs_of_nonneg (exp_nonneg _), abs_of_nonneg (log_nonneg (by linarith)), abs_of_nonneg (sq_nonneg _)]
+    rw [abs_div, abs_div, abs_one, abs_of_nonneg (exp_nonneg _),
+        abs_of_nonneg (log_nonneg (by linarith)), abs_of_nonneg (sq_nonneg _)]
     ring
 
 end Mertens
