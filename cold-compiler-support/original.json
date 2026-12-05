@@ -1,0 +1,27 @@
+{
+  "revision": "30b52bd516e4e127034d54eb73f844d2f38be217",
+  "workflow": ".github/workflows/ci-lean-release-compile.yml",
+  "body_sha256": "a375c526c2a4f1db087f58d44e20df5e4e05863d06ec074188f243b97674f4dc",
+  "cases": {
+    "support-distinct-tools": {
+      "output": "existing=1\nsupported=true\n",
+      "error": "mise by @jdx \u2013 installing 1 tool\nmise \u2713 http:trureturing-reg-workspace@0.1.0-alpha.2.pr.81  504ms  trureturing-reg-workspace-macos-aarch64\nmise \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 1/1 \u00b7 installed 1 tool in 506ms\n",
+      "evidence": "cold-release-project-keys/flights/6b13c37f6262f3d680ae6992/attempt-1/local-revised/support-distinct-tools.sh"
+    },
+    "support-no-aggregate": {
+      "output": "existing=1\n",
+      "error": "tools release: [Errno 2] No such file or directory: '/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/cold-release-project-keys/flights/6b13c37f6262f3d680ae6992/attempt-1/local-revised/inputs-gkgvv7j_/selected source/Meta/tools-release",
+      "evidence": "cold-release-project-keys/flights/6b13c37f6262f3d680ae6992/attempt-1/local-revised/support-no-aggregate.sh"
+    },
+    "support-no-compile-layer": {
+      "output": "existing=1\n",
+      "error": "",
+      "evidence": "cold-release-project-keys/flights/6b13c37f6262f3d680ae6992/attempt-1/local-revised/support-no-compile-layer.sh"
+    },
+    "support-same-tools": {
+      "output": "existing=1\nsupported=true\nsparse=true\n",
+      "error": "mise by @jdx \u2013 installing 1 tool\nmise \u21e2 http:trureturing-reg-workspace@0.1.0-alpha.2.pr.81  8ms \u00b7 already installed\nmise \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 1/1 \u00b7 installed 0 tools \u00b7 1 already installed in 9ms\n",
+      "evidence": "cold-release-project-keys/flights/6b13c37f6262f3d680ae6992/attempt-1/local-revised/support-same-tools.sh"
+    }
+  }
+}
