@@ -173,6 +173,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /Meta/tools-release.json
+            /Meta/report-worker-managed-lean/mise.toml
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
             /.github/scripts/install-report-tools.sh
@@ -211,10 +212,60 @@ jobs:
             (.lanes[$lane] | (.modules | type == "array") and (.owners | type == "array") and
              ((.modules | length) + (.owners | length) > 0))
           ' "$directory/report-plan.json" >/dev/null
+      - name: Check out the protected source tool selector
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: report-route-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/source-tool-route/mise.toml
+          persist-credentials: false
+      - name: Install the protected source tool selector
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: report-route-workflow/Meta/source-tool-route
+          install_args: http:chrono-ci
+          cache: false
+          env: false
+      - name: Select the verified source's report worker route
+        id: report_source
+        shell: bash
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_CEILING_PATHS: ${{ github.workspace }}/report-route-workflow/Meta
+          OWNER_REPORT_PROFILE: ${{ hashFiles('report-workflow/Meta/report-worker-managed-lean/mise.toml') }}
+        run: |
+          set -euo pipefail
+          selector="$GITHUB_WORKSPACE/report-route-workflow/Meta/source-tool-route"
+          profile=Meta/report-worker-managed-lean/mise.toml
+          route=route=historical
+          if [[ -f "$profile" || ! -f Meta/tools-release.json ]]; then
+            route="$(mise -C "$selector" exec http:chrono-ci -- \
+              /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
+              "$profile" --controller "$WORKFLOW_SHA")"
+          fi
+          if [[ -f Meta/tools-release.json ]]; then
+            printf 'archive=true\n' >> "$GITHUB_OUTPUT"
+            if [[ "$route" == route=pinned && -n "$OWNER_REPORT_PROFILE" ]]; then
+              printf 'managed=true\n' >> "$GITHUB_OUTPUT"
+            fi
+          else
+            if [[ "$route" != route=pinned || -z "$OWNER_REPORT_PROFILE" ]]; then
+              echo 'The archive-free report source requires a pinned runtime and a report-aware owner.' >&2
+              exit 1
+            fi
+            printf 'managed=true\n' >> "$GITHUB_OUTPUT"
+          fi
       - name: Install the pinned report build tools
+        if: steps.report_source.outputs.archive == 'true'
         run: |
           if [[ -f report-workflow/.github/scripts/install-report-tools.sh ]]; then
-            bash report-workflow/.github/scripts/install-report-tools.sh
+            if [[ -f report-workflow/Meta/tools-release.json && -f report-workflow/.github/scripts/install-tools.py ]]; then
+              bash report-workflow/.github/scripts/install-report-tools.sh
+            else
+              bash report-workflow/.github/scripts/install-report-tools.sh --source-only
+            fi
           else
             python3 .github/scripts/install-tools.py
           fi
@@ -266,11 +317,31 @@ jobs:
           mise -C build/report-toolchain/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
       - name: Install the report owner's release transport
-        if: hashFiles('report-workflow/.github/scripts/install-release-tools.sh') != ''
+        if: steps.report_source.outputs.archive == 'true' && hashFiles('report-workflow/Meta/tools-release.json') != '' && hashFiles('report-workflow/.github/scripts/install-release-tools.sh') != ''
         run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Materialize the source-pinned Reg interface
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         run: lake -d Reg env true
+      - name: Install the report worker's managed runtime
+        id: report_runtime
+        if: steps.report_source.outputs.managed == 'true'
+        shell: bash
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-worker-managed-lean
+        run: |
+          set -euo pipefail
+          profile=Meta/report-worker-managed-lean
+          tool=http:trureturing-compiled-judge-runtime
+          mise -C "$profile" install "$tool"
+          runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
+          test -x "$runtime"
+          printf 'runtime=%s\n' "$runtime" >> "$GITHUB_OUTPUT"
+          if [[ ! -f Meta/tools-release.json ]]; then
+            readers="$("$runtime" --host-root "$GITHUB_WORKSPACE" report-worker prepare)"
+            printf 'readers=%s\n' "$readers" >> "$GITHUB_OUTPUT"
+          fi
       - name: Restore exact reports from Actions Cache and Releases
         id: reuse
         if: hashFiles('report-workflow/.github/scripts/report_progress_reuse.py') != ''
@@ -280,6 +351,7 @@ jobs:
           STRATALINT_CACHE_WRITES: 'true'
           PARENT_RUN: ${{ inputs.compiler_run }}
           PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
+          PYTHONPATH: ${{ steps.report_runtime.outputs.readers }}
         with:
           operation: reuse
       - uses: actions/setup-dotnet@v5
@@ -288,7 +360,7 @@ jobs:
           global-json-file: global.json
           cache: false
       - run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-        if: steps.reuse.outputs.complete != 'true'
+        if: steps.reuse.outputs.complete != 'true' && steps.report_source.outputs.managed != 'true'
       - id: dependency
         uses: actions/cache/restore@v5
         if: steps.reuse.outputs.complete != 'true' && steps.keys.outputs.dependency_key != ''
@@ -362,5 +434,6 @@ jobs:
           STRATALINT_CACHE_WRITES: 'true'
           PARENT_RUN: ${{ inputs.compiler_run }}
           PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
+          TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_runtime.outputs.runtime }}
         with:
           operation: publish
