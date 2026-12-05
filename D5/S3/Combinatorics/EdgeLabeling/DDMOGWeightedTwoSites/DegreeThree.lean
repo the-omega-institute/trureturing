@@ -203,13 +203,136 @@ private def checkRepresentative (arcs : Arcs) : Bool :=
     excludes (system arcs (listPlacement p) false) &&
     excludes (system arcs (listPlacement p) true)
 
+private theorem pivots_none (j : Fin 6) (js : List (Fin 6)) (rows : List Row)
+    (steps : List (Fin 6 × Row)) (h : rows.find? (fun u => u.coeff j != 0) = none)
+    (ht : pivots js rows = steps) : pivots (j :: js) rows = steps := by
+  simpa only [pivots, h] using ht
+
+private theorem pivots_some (j : Fin 6) (js : List (Fin 6)) (rows : List Row)
+    (pivot : Row) (next : List Row) (steps : List (Fin 6 × Row))
+    (h : rows.find? (fun u => u.coeff j != 0) = some pivot)
+    (hn : (rows.erase pivot).map (eliminate j pivot) = next)
+    (ht : pivots js next = steps) : pivots (j :: js) rows = (j, pivot) :: steps := by
+  simp only [pivots, h, hn, ht]
+
+private def checkSteps (steps : List (Fin 6 × Row)) : Bool :=
+  forbiddenForms.any fun u => decide (reduce steps u = Row.zero)
+
+private theorem excludes_of_evaluations (rows normalized : List Row) (steps : List (Fin 6 × Row))
+    (hr : rows = normalized) (hs : pivots (List.finRange 6) normalized = steps)
+    (hc : checkSteps steps = true) : excludes rows = true := by
+  simp only [excludes, hr, hs]
+  exact hc
+
+private def checkPlacement (arcs : Arcs) (p : List (Fin 6)) : Bool :=
+  excludes (system arcs (listPlacement p) false) &&
+  excludes (system arcs (listPlacement p) true)
+
+private theorem checked_cons (arcs : Arcs) (p : List (Fin 6)) (ps : List (List (Fin 6)))
+    (hf : excludes (system arcs (listPlacement p) false) = true)
+    (ht : excludes (system arcs (listPlacement p) true) = true)
+    (hps : ps.all (checkPlacement arcs) = true) : (p :: ps).all (checkPlacement arcs) = true := by
+  simp only [List.all_cons, checkPlacement, hf, ht, hps, Bool.and_self]
+
+open Lean in
+private def quoteRow (r : Row) : Expr :=
+  mkAppN (mkConst ``Row.mk) (#[r.p, r.q, r.r, r.t, r.a, r.b].map toExpr)
+
+open Lean in
+private instance : ToExpr Row := ⟨quoteRow, mkConst ``Row⟩
+
+open Lean in
+private def reflectedRefl {α : Type} [ToExpr α] (x : α) : Expr :=
+  mkApp2 (mkConst ``Eq.refl [1]) (toTypeExpr α) (toExpr x)
+
+-- The literal rows and pivots are computed during elaboration. Each equality
+-- is checked by kernel conversion on a single elimination step.
+open Lean in
+private def reflectPivots (columns : List (Fin 6)) (rows : List Row) :
+    List (Fin 6 × Row) × Expr :=
+  match columns with
+  | [] => ([], reflectedRefl ([] : List (Fin 6 × Row)))
+  | j :: js =>
+    match rows.find? (fun u => u.coeff j != 0) with
+    | none =>
+      let (steps, proof) := reflectPivots js rows
+      (steps, mkAppN (mkConst ``pivots_none)
+        #[toExpr j, toExpr js, toExpr rows, toExpr steps, reflectedRefl (none : Option Row), proof])
+    | some pivot =>
+      let next := (rows.erase pivot).map (eliminate j pivot)
+      let (steps, proof) := reflectPivots js next
+      ((j, pivot) :: steps, mkAppN (mkConst ``pivots_some)
+        #[toExpr j, toExpr js, toExpr rows, toExpr pivot, toExpr next, toExpr steps,
+          reflectedRefl (some pivot), reflectedRefl next, proof])
+
+open Lean in
+private def reflectSystem (i : Fin 8) (p : List (Fin 6)) (negative : Bool) : Expr :=
+  let rows := system (representative i) (listPlacement p) negative
+  let (steps, proof) := reflectPivots (List.finRange 6) rows
+  let arcs := mkApp (mkConst ``representative) (toExpr i)
+  let pos := mkApp (mkConst ``listPlacement) (toExpr p)
+  mkAppN (mkConst ``excludes_of_evaluations)
+    #[mkApp3 (mkConst ``system) arcs pos (toExpr negative), toExpr rows, toExpr steps,
+      reflectedRefl rows, proof, reflectedRefl true]
+
+open Lean in
+private def reflectPlacements (i : Fin 8) (ps : List (List (Fin 6))) : Expr :=
+  match ps with
+  | [] => reflectedRefl true
+  | p :: ps =>
+    mkAppN (mkConst ``checked_cons)
+      #[mkApp (mkConst ``representative) (toExpr i), toExpr p, toExpr ps,
+        reflectSystem i p false, reflectSystem i p true, reflectPlacements i ps]
+
+private def kernelPlacements : List (List (Fin 6)) :=
+  (List.finRange 6).permutations'.filter fun p =>
+    listPlacement p 0 < listPlacement p 1 && listPlacement p 3 < listPlacement p 4
+
+private theorem placements_perm : List.Perm placements kernelPlacements :=
+  (List.permutations_perm_permutations' _).filter _
+
+private theorem checked_append (arcs : Arcs) (ps qs : List (List (Fin 6)))
+    (hp : ps.all (checkPlacement arcs) = true) (hq : qs.all (checkPlacement arcs) = true) :
+    (ps ++ qs).all (checkPlacement arcs) = true := by
+  simp only [List.all_append, hp, hq, Bool.and_self]
+
+open Lean Meta in
+private def reflectPlacementShards (i : Fin 8) : ℕ → List (List (Fin 6)) → MetaM Expr
+  | _, [] => return reflectedRefl true
+  | 0, _ :: _ => throwError "insufficient placement shards"
+  | n + 1, ps@(_ :: _) => do
+    let (shard, rest) := ps.splitAt 15
+    let arcs := mkApp (mkConst ``representative) (toExpr i)
+    let check := mkApp (mkConst ``checkPlacement) arcs
+    let all := mkApp3 (mkConst ``List.all [0]) (toTypeExpr (List (Fin 6))) (toExpr shard) check
+    let name ← mkAuxLemma [] (← mkEq all (toExpr true)) (reflectPlacements i shard)
+    let tail ← reflectPlacementShards i n rest
+    return mkAppN (mkConst ``checked_append) #[arcs, toExpr shard, toExpr rest, mkConst name, tail]
+
+open Lean Elab Tactic Meta in
+elab "check_placements" i:num : tactic => do
+  let index : Fin 8 := Fin.ofNat 8 i.getNat
+  let goal ← getMainGoal
+  let ps := kernelPlacements
+  let proof ← withOptions (Elab.async.set · false) <|
+    reflectPlacementShards index ((ps.length + 14) / 15) ps
+  goal.assign (mkExpectedPropHint proof (← goal.getType))
+
 set_option maxHeartbeats 0 in
--- The closed proof evaluates both weight signs at every normalized placement.
 set_option maxRecDepth 8192 in
-set_option cbv.maxSteps 5000000 in
 private theorem checked_representative (i : Fin 8) :
     checkRepresentative (representative i) = true := by
-  fin_cases i <;> cbv
+  change placements.all (checkPlacement (representative i)) = true
+  rw [placements_perm.all_eq]
+  fin_cases i
+  · check_placements 0
+  · check_placements 1
+  · check_placements 2
+  · check_placements 3
+  · check_placements 4
+  · check_placements 5
+  · check_placements 6
+  · check_placements 7
 
 private theorem checked_system (i : Fin 8) (pos : Fin 6 ≃ Fin 6)
     (h01 : pos 0 < pos 1) (h34 : pos 3 < pos 4) (negative : Bool) :
