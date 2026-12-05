@@ -243,7 +243,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'protected-source-transport' &&
-      github.ref == 'refs/heads/integration-ci-protected-source-transport-894d1b42ba'
+      github.ref == 'refs/heads/integration-ci-protected-source-transport-894d1b42ba-source-job'
     permissions:
       contents: read
       actions: read
