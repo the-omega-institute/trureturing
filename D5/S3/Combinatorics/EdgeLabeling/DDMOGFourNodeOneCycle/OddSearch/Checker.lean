@@ -47,6 +47,16 @@ def covers (table : List (List Split)) : ℕ → List ℕ → List (List Split)
         (covers table fuel (later.filter fun x => !s.points.contains x)).map (s :: ·)
       else []
 
+-- Search the covers directly, avoiding an intermediate list of full covers.
+def coverAny (table : List (List Split)) :
+    ℕ → List ℕ → (List Split → Bool) → Bool
+  | 0, unused, test => unused.isEmpty && test []
+  | _ + 1, [], _ => false
+  | fuel + 1, a :: later, test =>
+    (table[a - 1]?.getD []).any fun s =>
+      s.points.all (a :: later).contains &&
+        coverAny table fuel (later.filter fun x => !s.points.contains x) (test ∘ (s :: ·))
+
 def weightAt (assigned : List (Split × ℤ)) (b : ℕ) : ℤ :=
   match assigned with
   | [] => 0
@@ -80,7 +90,7 @@ def assign (L : ℕ) :
           assign L rest (available.erase k) ((s, w) :: assigned) next
 
 def hasWitness (n L : ℕ) : Bool :=
-  (covers (splitTable n L) 4 (offsets L)).any fun ss =>
-    assign L ss (offsets n) [] 0
+  coverAny (splitTable n L) 4 (offsets L) fun ss =>
+    (ss.countP (fun s => s.imbalance != 0) != 1) && assign L ss (offsets n) [] 0
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch

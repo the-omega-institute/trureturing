@@ -1,5 +1,7 @@
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.Checker
 
+/-! Completeness of the balanced-partition search for cyclic labelings. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -94,7 +96,8 @@ private theorem shift_match {L n : ℕ} {w : ℕ → ℤ} {s : Split} {z : ℤ}
       (∑ x ∈ (offsetSet L).filter (fun x => w x = (k : ℤ)), (n + x)) =
         ∑ x ∈ (offsetSet L).filter (fun x => w x = -(k : ℤ)), (n + x)) :
     shiftedSum n s.plus = shiftedSum n s.minus := by
-  rw [shiftedSum_eq n ((List.nodup_range' (s := 1) (n := L)).sublist hp), shiftedSum_eq n ((List.nodup_range' (s := 1) (n := L)).sublist hq)]
+  have nodup : (offsets L).Nodup := List.nodup_range'
+  rw [shiftedSum_eq n (nodup.sublist hp), shiftedSum_eq n (nodup.sublist hq)]
   have h (xs : List ℕ) (hx : xs <+ offsets L) (q : ℤ)
       (hm : ∀ x ∈ offsets L, x ∈ xs ↔ w x = q) :
       xs.toFinset = (offsetSet L).filter (fun x => w x = q) := by
@@ -127,6 +130,7 @@ private theorem recover_split {n L a : ℕ} {w : ℕ → ℤ} {ks : Finset ℕ} 
   let p := rest.filter (fun x => w x == z)
   let q := rest.filter (fun x => !p.contains x)
   let s : Split := ⟨a :: p, q⟩
+  have hn : (offsets L).Nodup := List.nodup_range'
   have hsub : a :: later <+ offsets L := h ▸ List.filter_sublist
   have hl : later <+ offsets L := (List.sublist_cons_self _ _).trans hsub
   have hr : rest <+ later := List.filter_sublist
@@ -162,7 +166,7 @@ private theorem recover_split {n L a : ℕ} {w : ℕ → ℤ} {ks : Finset ℕ} 
       omega
     by_cases hxa : x = a
     · subst x
-      have han : a ∉ later := (List.nodup_cons.mp ((List.nodup_range' (s := 1) (n := L)).sublist hsub)).1
+      have han : a ∉ later := (List.nodup_cons.mp (hn.sublist hsub)).1
       change (a ∈ a :: p ↔ w a = z) ∧ (a ∈ q ↔ w a = -z)
       simpa [q, rest, han, show w a = z from rfl] using hne
     · have hrc := hrest x hx
@@ -202,7 +206,7 @@ private theorem recover_split {n L a : ℕ} {w : ℕ → ℤ} {ks : Finset ℕ} 
       exact ⟨fun hx => ⟨hsub.subset ((hr.cons_cons a).subset hx),
         (hrest x (hsub.subset ((hr.cons_cons a).subset hx))).mp hx⟩,
         fun hx => (hrest x hx.1).mpr hx.2⟩
-    rw [← he, List.toFinset_card_of_nodup ((List.nodup_range' (s := 1) (n := L)).sublist ((hr.cons_cons a).trans hsub))]
+    rw [← he, List.toFinset_card_of_nodup (hn.sublist ((hr.cons_cons a).trans hsub))]
     simp
   rw [hrCard] at size
   refine ⟨s, ?_, pointsSub, hmatch, ?_, ?_⟩
@@ -232,8 +236,9 @@ private theorem recover_split {n L a : ℕ} {w : ℕ → ℤ} {ks : Finset ℕ} 
       simp only [mem_union, List.mem_toFinset, offsetGroup, offsetSet, mem_filter]
       rw [← List.mem_append]
       change x ∈ s.points ↔ _
-      exact ⟨fun hx => ⟨hsub.subset (pointsSub hx), (pointsIff x (hsub.subset (pointsSub hx))).mp hx⟩,
-        fun hx => (pointsIff x hx.1).mpr hx.2⟩
+      refine ⟨fun hx => ?_, fun hx => (pointsIff x hx.1).mpr hx.2⟩
+      have hx' := hsub.subset (pointsSub hx)
+      exact ⟨hx', (pointsIff x hx').mp hx⟩
     have hd : Disjoint s.plus.toFinset s.minus.toFinset := by
       rw [disjoint_left]
       intro x hxp hxq
@@ -254,8 +259,8 @@ private theorem recover_split {n L a : ℕ} {w : ℕ → ℤ} {ks : Finset ℕ} 
       sum_congr rfl fun x hx =>
         (hmatch x (hq'.subset (List.mem_toFinset.mp hx))).2.mp (List.mem_toFinset.mp hx)
     rw [hpos, hneg, sum_const, sum_const,
-      List.toFinset_card_of_nodup ((List.nodup_range' (s := 1) (n := L)).sublist hp'),
-      List.toFinset_card_of_nodup ((List.nodup_range' (s := 1) (n := L)).sublist hq')]
+      List.toFinset_card_of_nodup (hn.sublist hp'),
+      List.toFinset_card_of_nodup (hn.sublist hq')]
     simp [Split.imbalance, sub_eq_add_neg, add_mul, z]
 
 private def magnitudeOf (t : Split × ℤ) : ℕ := t.2.natAbs
@@ -321,6 +326,54 @@ private theorem recover_cover (n L : ℕ) (w : ℕ → ℤ)
         · exact hm t ht
       · rw [sumImbalances, List.map_cons, List.sum_cons, hsum, ← sumImbalances, he,
           ← sum_erase_add _ _ hka, add_comm]
+
+private theorem coverAny_of_mem (table : List (List Split)) (fuel : ℕ) (unused : List ℕ)
+    (test : List Split → Bool) (ss : List Split)
+    (h : ss ∈ covers table fuel unused) (ht : test ss = true) :
+    coverAny table fuel unused test = true := by
+  induction fuel generalizing unused ss test with
+  | zero =>
+    cases unused with
+    | nil =>
+      simp only [covers, List.isEmpty_nil, ite_true, List.mem_singleton] at h
+      simpa [coverAny, h] using ht
+    | cons a unused => simp [covers] at h
+  | succ fuel ih =>
+    cases unused with
+    | nil => simp [covers] at h
+    | cons a later =>
+      obtain ⟨s, hs, hm⟩ := List.mem_flatMap.mp h
+      by_cases okay : s.points.all (a :: later).contains
+      · simp only [okay, ite_true, List.mem_map] at hm
+        obtain ⟨rest, hr, rfl⟩ := hm
+        exact List.any_eq_true.mpr ⟨s, hs, Bool.and_eq_true_iff.mpr
+          ⟨okay, ih _ _ _ hr ht⟩⟩
+      · simp [okay] at hm
+
+private theorem sumImbalances_ne_zero_of_one (ts : List (Split × ℤ))
+    (nz : ∀ t ∈ ts, t.2 ≠ 0)
+    (h : (ts.map Prod.fst).countP (fun s => s.imbalance != 0) = 1) :
+    sumImbalances ts ≠ 0 := by
+  induction ts with
+  | nil => simp at h
+  | cons t ts ih =>
+    have hn : ∀ t ∈ ts, t.2 ≠ 0 := fun t ht => nz t (List.mem_cons_of_mem _ ht)
+    rw [sumImbalances, List.map_cons, List.sum_cons, ← sumImbalances]
+    simp only [List.map_cons, List.countP_cons] at h
+    by_cases he : t.1.imbalance = 0
+    · simp [he] at h
+      simpa [he] using ih hn (by simpa using h)
+    · have hcount : (ts.map Prod.fst).countP (fun s => s.imbalance != 0) = 0 := by
+        simpa [he] using h
+      have hz : sumImbalances ts = 0 := by
+        unfold sumImbalances
+        apply List.sum_eq_zero
+        intro z hz
+        obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hz
+        have zero := List.countP_eq_zero.mp hcount x.1 (List.mem_map_of_mem hx)
+        have eq : x.1.imbalance = 0 := by simpa using zero
+        simp [eq]
+      simpa [hz] using mul_ne_zero he (nz t (by simp))
 
 private theorem weightAt_eq {L : ℕ} {w : ℕ → ℤ} {ts : List (Split × ℤ)} {x : ℕ}
     (hx : x ∈ offsets L) (hm : ∀ t ∈ ts, splitMatches L w t)
@@ -625,9 +678,15 @@ theorem hasWitness_of_cycle {L n : ℕ} (hL : 3 ≤ L) (e : Fin L ≃ Fin L)
     refine weightAt_eq hx (fun t ht => hmatch t (List.mem_reverse.mp ht)) ?_
     rw [List.map_reverse, List.mem_reverse, ← List.mem_toFinset, hmags]
     exact mem_image.mpr ⟨x, List.mem_toFinset.mpr hx, rfl⟩
-  apply List.any_eq_true.mpr
-  refine ⟨ts.map Prod.fst, hremaining ▸ hc, ?_⟩
-  exact assign_complete L ts _ [] 0 hnodup hfit (by simpa using hzero)
-    (by simpa using canTrace_of_equiv hL e w hw ts.reverse hw')
+  unfold hasWitness
+  apply coverAny_of_mem _ _ _ _ _ (hremaining ▸ hc)
+  apply Bool.and_eq_true_iff.mpr
+  refine ⟨?_, assign_complete L ts _ [] 0 hnodup hfit (by simpa using hzero)
+    (by simpa using canTrace_of_equiv hL e w hw ts.reverse hw')⟩
+  apply bne_iff_ne.mpr
+  intro one
+  apply sumImbalances_ne_zero_of_one ts (fun t ht ht₀ => ?_) one hzero
+  have hp := (mem_offsets.mp (hfit (List.mem_map_of_mem ht))).1
+  simp [magnitudeOf, ht₀] at hp
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
