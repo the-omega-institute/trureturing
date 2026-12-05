@@ -19,7 +19,10 @@ internal sealed class LeeThresholdDocument : IScribeDocumentDefinition
                 H("The threshold k squared suffices"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(Lee),
                 Blocks(Paragraph(Text("The proof uses strong induction on the order. The edgeless and bipartite cases have direct decompositions. For graphs with at least three parts, the large-part construction precedes the order bound at k equal to four. For k at least five, high minimum degree gives the rounding case. Low minimum degree then leaves either a checked bounded domain at k at most eight or the cyclic construction at k at least nine."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("lee-2026-multipartite-star-decomposition"),
+                    ResolutionKind.Proved)),
             Describe.Lean(DescribeId.Create("star-lee-threshold-3"),
                 DeclarationHandle.Create(Prefix + "sharpness_tripartite"),
                 H("Lee’s tripartite sharpness example"), StatementSource.WithoutFormula(),

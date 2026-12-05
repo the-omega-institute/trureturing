@@ -46,11 +46,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/StarDecompositions/Orientations.starD
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/StarDecompositions/Orientations.starDecomposition_iff_orientation` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Juho Lee (2026). *Star decomposition of complete multipartite graphs*. DOI: [10.48550/arXiv.2611.24973](https://doi.org/10.48550/arXiv.2611.24973). URL: <https://arxiv.org/abs/2611.24973v1>.
 
 *Commentary.*
 
-A star decomposition exists exactly when an orientation assigns each vertex an outdegree of the form a k + b (k+1) for nonnegative integers a and b. Stars orient their edges away from their centers. In the reverse direction, biject each tail fiber with the disjoint union of the star slots at that vertex.
+Lee’s Lemma 3.1 states that a star decomposition exists exactly when an orientation assigns each vertex an outdegree of the form a k + b (k+1) for nonnegative integers a and b. Stars orient their edges away from their centers. In the reverse direction, biject each tail fiber with the disjoint union of the star slots at that vertex.
 
 **Theorem 1.5 (Complete bipartite case).**
 

@@ -22,6 +22,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/StarDecompositions/LeeThreshold.leeQu
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/StarDecompositions/LeeThreshold.leeQuestion6i` (`✓ std3`). ∎
 
+*Resolves.* `Problems/lee-2026-multipartite-star-decomposition` (proved) by `D5/S3/Combinatorics/Graph/StarDecompositions/LeeThreshold.leeQuestion6i`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"lee-2026-multipartite-star-decomposition","declaration_gid":"D5/S3/Combinatorics/Graph/StarDecompositions/LeeThreshold.leeQuestion6i","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Juho Lee (2026). *Star decomposition of complete multipartite graphs*. DOI: [10.48550/arXiv.2611.24973](https://doi.org/10.48550/arXiv.2611.24973). URL: <https://arxiv.org/abs/2611.24973v1>.
