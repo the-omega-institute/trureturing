@@ -170,8 +170,10 @@ runs:
         STRATALINT_BUILD_TIMEOUT_SECONDS: ${{ inputs.checkpoint-seconds }}
       shell: bash
       run: |
+        mise -C Meta/compiler-supervisor install http:trureturing-report-supervisor
+        supervisor="$(mise -C Meta/compiler-supervisor which trureturing-report-supervisor --tool http:trureturing-report-supervisor)"
         result=0
-        bash tools/scripts/report/report-supervisor.sh --role lean-release-build -- \
+        "$supervisor" --host-root "$GITHUB_WORKSPACE" --role lean-release-build -- \
           bash .github/actions/lean-compile-layer/measure.sh --compile env FULL_BUILD=1 bash tools/scripts/worktree/lean-cache-run.sh --build-release || result=$?
         if [[ "$result" == 124 ]]; then
           echo 'checkpoint=true' >> "$GITHUB_OUTPUT"
