@@ -36,11 +36,6 @@ private theorem term_eq_chain (t : Term) (xs ys : List Rate) :
   simp only [JetBounds.affineChainTerm, List.map_append, List.prod_append,
     List.map_map, Function.comp_def, rateFactor, shifted_sub, mul_assoc]
 
-private theorem sum_get {T S : Type*} [AddCommMonoid S] (xs : List T) (f : T → S) :
-    (∑ i : Fin xs.length, f (xs.get i)) = (xs.map f).sum := by
-  rw [← List.sum_ofFn, ← List.ofFn_getElem (xs := xs)]
-  simp
-
 theorem jet_bounds (ts : List Term) (xs ys : List Rate)
     (hdegree : ∀ t ∈ ts, t.exponents.p ≤ 8)
     (hlength : xs.length + ys.length ≤ 128)

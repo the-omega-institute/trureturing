@@ -53,11 +53,6 @@ noncomputable def factor (a : Rate) (roots : List Rate) : ℤ[X] :=
 noncomputable def jet (gs : List Group) (roots : List Rate) : ℤ[X] :=
   (gs.map fun g => g.poly * factor g.rate roots).sum
 
-private theorem sum_get {T S : Type*} [AddCommMonoid S] (xs : List T) (f : T → S) :
-    (∑ i : Fin xs.length, f (xs.get i)) = (xs.map f).sum := by
-  rw [← List.sum_ofFn, ← List.ofFn_getElem (xs := xs)]
-  simp
-
 private theorem shifted_sub (r a : Rate) :
     Rate.shifted r - Rate.shifted a =
       C (difference r a).1 + C (difference r a).2 * X := by
