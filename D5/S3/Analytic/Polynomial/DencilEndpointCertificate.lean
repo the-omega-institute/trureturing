@@ -31,6 +31,38 @@ open D5.S3.Analytic.SeriesInequalities.LorentzLowDegreeCoefficientRemainder
 def endpointSecant (α : ℝ) (n : ℕ) : ℝ[X] :=
   C (1 / 2) * ((Q α n).comp (C 2 * X - 1)).divX
 
+/-- The shifted Chebyshev polynomial with its constant coefficient removed and
+its remaining coefficients shifted down by one power. -/
+def chebyshevSecantNumerator (k : ℕ) : ℤ[X] :=
+  ((Polynomial.Chebyshev.U ℤ (k : ℤ)).comp (C 2 * X - 1)).divX
+
+private theorem map_chebyshevSecantNumerator (k : ℕ) :
+    (chebyshevSecantNumerator k).map (Int.castRingHom ℝ) =
+      ((Polynomial.Chebyshev.U ℝ (k : ℤ)).comp (C 2 * X - 1)).divX := by
+  have hmap : ∀ p : ℤ[X], (p.divX).map (Int.castRingHom ℝ) =
+      (p.map (Int.castRingHom ℝ)).divX := by
+    intro p
+    ext i
+    simp
+  rw [chebyshevSecantNumerator, hmap, map_comp, Polynomial.Chebyshev.map_U]
+  have hshift : (C (2 : ℤ) * X - 1).map (Int.castRingHom ℝ) = C 2 * X - 1 := by
+    rw [Polynomial.map_sub, Polynomial.map_mul, map_C, map_X, Polynomial.map_one]
+    rfl
+  rw [hshift]
+
+/-- The secant is a sum of integer Chebyshev numerators weighted by the signed lags. -/
+theorem endpointSecant_eq_sum (α : ℝ) (n : ℕ) :
+    endpointSecant α n = ∑ k ∈ range (n - 1),
+      C ((((k : ℝ) + 1) * beta α n (k + 1)) / 2) *
+        (chebyshevSecantNumerator k).map (Int.castRingHom ℝ) := by
+  unfold endpointSecant Q
+  rw [Polynomial.sum_comp, ← divX_hom_toFun, map_sum, Finset.mul_sum]
+  apply sum_congr rfl
+  intro k _
+  rw [divX_hom_toFun, C_mul_comp, divX_C_mul, map_chebyshevSecantNumerator, ← mul_assoc, ← C_mul]
+  congr 2
+  ring
+
 /-- The endpoint difference factors through the secant, including at `y = 0`. -/
 theorem endpoint_difference_eq (α : ℝ) (n : ℕ) (y : ℝ) :
     (Q α n).eval (2 * y - 1) - (Q α n).eval (-1) =
