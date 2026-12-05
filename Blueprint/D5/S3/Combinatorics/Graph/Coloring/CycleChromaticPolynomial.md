@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/CycleChromaticPolynomial.edg
 
 *Commentary.*
 
-The clique number is two. The midpoint inequality at every real center at least the clique number holds exactly when the number of odd cycles is odd or all pieces are squares and there are at most two. The clique gluing identity yields the polynomial product by canceling the initial-edge factor at each step.
+The clique number is two. The midpoint inequality at every real center at least the clique number holds exactly when the number of odd-length attachment pieces is odd or all pieces are squares and there are at most two. The clique gluing identity yields the polynomial product by canceling the initial-edge factor at each step.
 
 **Theorem 1.4 (A uniform obstruction for long even cycles).**
 

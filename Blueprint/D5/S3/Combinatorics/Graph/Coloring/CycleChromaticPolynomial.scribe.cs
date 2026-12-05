@@ -32,7 +32,7 @@ internal sealed class CycleChromaticPolynomialDocument : IScribeDocumentDefiniti
                 H("Exact classification for the ordinary chromatic polynomial"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/zhangdong2026welsh")),
-                Blocks(Paragraph(Text("The clique number is two. The midpoint inequality at every real center at least the clique number holds exactly when the number of odd cycles is odd or all pieces are squares and there are at most two. The clique gluing identity yields the polynomial product by canceling the initial-edge factor at each step."))),
+                Blocks(Paragraph(Text("The clique number is two. The midpoint inequality at every real center at least the clique number holds exactly when the number of odd-length attachment pieces is odd or all pieces are squares and there are at most two. The clique gluing identity yields the polynomial product by canceling the initial-edge factor at each step."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("even-cycle-chromatic-obstruction"),

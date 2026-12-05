@@ -121,8 +121,8 @@ private def restrictRight (c : (glue G₁ G₂ A B).Coloring α) : G₂.Coloring
 
 private def cliqueColors {V : Type*} {G : SimpleGraph V}
     (E : Fin r ↪ V) (hE : G.IsClique (Set.range E)) (c : G.Coloring α) : Fin r ↪ α :=
-  ⟨fun i => c (E i), fun i j h =>
-    by_contra fun hne => c.valid (hE ⟨i, rfl⟩ ⟨j, rfl⟩ (E.injective.ne hne)) h⟩
+  ⟨c ∘ E, c.injective_comp_of_pairwise_adj E (fun i j hij =>
+    hE ⟨i, rfl⟩ ⟨j, rfl⟩ (E.injective.ne hij))⟩
 
 private def compatibleEquiv
     (hA : G₁.IsClique (Set.range A)) (hB : G₂.IsClique (Set.range B)) :

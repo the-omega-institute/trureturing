@@ -32,11 +32,6 @@ private def pathZero {α : Type*} (c : α) : Path α 0 c ≃ Unit where
     exact f.property.1.symm))
   right_inv _ := rfl
 
-private theorem subtype_heq {α : Type*} {p q : α → Prop}
-    (h : p = q) {a : Subtype p} {b : Subtype q} (he : a.val = b.val) : HEq a b := by
-  subst q
-  exact heq_of_eq (Subtype.ext he)
-
 private def pathStep {α : Type*} (n : ℕ) (c : α) :
     Path α (n + 1) c ≃ Σ p : Path α n c, { d : α // d ≠ lastColor p } where
   toFun f := ⟨⟨Fin.init f.val, by simpa [Fin.init] using f.property.1, fun i => by
@@ -55,11 +50,10 @@ private def pathStep {α : Type*} (n : ℕ) (c : α) :
     have h₁ : Fin.init snoc = p.val := Fin.init_snoc _ _
     have hp : (⟨Fin.init snoc, by rw [h₁]; exact p.property⟩ : Path α n c) = p :=
       Subtype.ext h₁
-    refine Sigma.ext hp (subtype_heq ?_ ?_)
-    · exact congrArg (fun p : Path α n c => fun x => x ≠ lastColor p) hp
+    refine Sigma.ext hp ((Subtype.heq_iff_coe_eq fun x => ?_).2 ?_)
+    · rw [congrArg lastColor hp]
     · change snoc (Fin.last (n + 1)) = d.val
       exact Fin.snoc_last _ _
-
 
 private def stepFixed {α : Type*} (n : ℕ) (c d : α) :
     {f : Path α (n + 1) c // lastColor f = d} ≃ {p : Path α n c // lastColor p ≠ d} := by
