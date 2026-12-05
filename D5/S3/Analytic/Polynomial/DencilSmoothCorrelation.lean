@@ -3054,6 +3054,83 @@ theorem normalizedBetaOscillatoryAtZero_lt_of_middle_arc {t u : ℝ} (ht : 0 < t
   rw [neg_div] at hP
   linarith only [hMain, hP, hB, hQuadBound, hNum, hScale]
 
+private theorem sin_ge_ten_elevenths_mul {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 73 / 100) :
+    (10 / 11) * u ≤ Real.sin u := by
+  have hsq : u ^ 2 ≤ (73 / 100 : ℝ) ^ 2 := by gcongr
+  have h := mul_le_mul_of_nonneg_right hsq hu
+  linarith [Real.sin_ge_sub_cube hu]
+
+/-- The reviewed gain on the second short arc in the normalization by `A^2 t ρ`. -/
+theorem normalizedBetaOscillatory_sub_endpoint_ge_of_second_short_arc {t u : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 161 ≤ k)
+    (hu : 2 / ((k : ℝ) + 2 + t) ≤ u) (hu' : u ≤ 73 / 100) :
+    let n : ℝ := (k : ℝ) + 2
+    9 / 100 - 12 / n - (5 / 2) / n ^ 3 ≤
+      normalizedBetaOscillatory t k u - normalizedBetaOscillatoryAtZero t k := by
+  let n : ℝ := (k : ℝ) + 2
+  let m := n + t
+  let A := (complexBetaOscillatoryK t k 0).re
+  let a := t * betaRho t k
+  have hn : 0 < n := by dsimp [n]; positivity
+  have hm : 0 < m := by dsimp [m]; positivity
+  have hu₀ : 0 < u := (div_pos (by norm_num) hm).trans_le hu
+  have hs := Real.sin_pos_of_pos_of_lt_pi hu₀ (by linarith [Real.pi_gt_three])
+  have hA : 1 / 5 < A := (complexBetaOscillatoryK_zero ht ht₁ hk).2
+  have hρ := (beta_normalizer_bounds t ht ht₁ k).2.2
+  have ha : 0 ≤ a := mul_nonneg ht.le hρ.1.le
+  have ha₁ : a ≤ 1 := (mul_le_of_le_one_right ht.le hρ.2.le).trans ht₁.le
+  have hmain : (9 / 100 : ℝ) ≤ A * ((m - Real.sin (m * u) / Real.sin u) / n) := by
+    have hmu : 2 ≤ m * u := by rw [mul_comm]; exact (div_le_iff₀ hm).mp hu
+    have hh := mul_le_mul_of_nonneg_left (sin_ge_ten_elevenths_mul hu₀.le hu') hm.le
+    have hratio : Real.sin (m * u) / Real.sin u ≤ (11 / 20) * m := by
+      apply (div_le_iff₀ hs).mpr
+      exact (Real.sin_le_one _).trans (by linarith only [hh, hmu])
+    have hgain : (9 / 20 : ℝ) ≤ (m - Real.sin (m * u) / Real.sin u) / n := by
+      apply (le_div_iff₀ hn).mpr
+      dsimp [m] at hratio ⊢
+      linarith
+    calc
+      _ = (1 / 5 : ℝ) * (9 / 20) := by norm_num
+      _ ≤ _ := mul_le_mul hA.le hgain (by norm_num) (by linarith)
+  have hU : ‖(u : ℂ)‖ ≤ 1 := by rw [norm_real, Real.norm_of_nonneg hu₀.le]; linarith
+  obtain ⟨hL, hJ⟩ := norm_complexBetaOscillatoryQuotients_disk ht ht₁ hk hU
+  obtain ⟨hL₀, hJ₀⟩ := norm_complexBetaOscillatoryQuotients_disk ht ht₁ hk (z := 0) (by simp)
+  let P := complexBetaAngle ((m * u : ℝ) : ℂ) * complexBetaOscillatoryL t k (u : ℂ)
+  have hP : ‖P‖ ≤ 6 := by
+    dsimp only [P]
+    rw [norm_mul, norm_complexBetaAngle_real, one_mul]
+    exact hL.le
+  have hcross : -(12 / n) ≤ (P.im - (complexBetaOscillatoryL t k 0).im) / n := by
+    rw [← neg_div]
+    apply div_le_div_of_nonneg_right _ hn.le
+    linarith only [(abs_le.mp ((abs_im_le_norm P).trans hP)).1,
+      (im_le_norm _).trans hL₀.le]
+  have hj : (complexBetaOscillatoryJ t k (u : ℂ)).re -
+      (complexBetaOscillatoryJ t k 0).re ≤ (5 / 2) / n := by
+    have hb := (abs_le.mp ((abs_re_le_norm _).trans hJ)).2
+    have hb₀ := (abs_le.mp ((abs_re_le_norm _).trans hJ₀)).1
+    have he : (5 / 2 : ℝ) / n = (5 / 4) / n + (5 / 4) / n := by
+      rw [← add_div]
+      norm_num
+    rw [he]
+    linarith only [hb, hb₀]
+  have hquad : (a / n ^ 2) * ((complexBetaOscillatoryJ t k (u : ℂ)).re -
+      (complexBetaOscillatoryJ t k 0).re) ≤ (5 / 2) / n ^ 3 := by
+    refine (mul_le_mul_of_nonneg_left hj (by positivity)).trans ?_
+    calc
+      _ ≤ (1 / n ^ 2) * ((5 / 2) / n) := by gcongr
+      _ = _ := by rw [div_mul_div_comm, one_mul, ← pow_succ]
+  rw [normalizedBetaOscillatory_eq_centered (complexBetaOscillatoryK_zero ht ht₁ hk).1
+    hu₀.ne' hs.ne']
+  change _ ≤ -A * ((Real.sin (m * u) / Real.sin u) / n) + P.im / n -
+      (a / n ^ 2) * (complexBetaOscillatoryJ t k (u : ℂ)).re -
+    (-A * (m / n) + (complexBetaOscillatoryL t k 0).im / n -
+      (a / n ^ 2) * (complexBetaOscillatoryJ t k 0).re)
+  rw [sub_div, mul_sub] at hmain
+  rw [sub_div] at hcross
+  rw [mul_sub] at hquad
+  linarith only [hmain, hcross, hquad]
+
 
 end
 
