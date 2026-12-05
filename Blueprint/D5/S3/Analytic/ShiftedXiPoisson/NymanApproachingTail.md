@@ -18,7 +18,7 @@ Fix a positive depth parameter a. Let b be the largest depth rate, with multipli
 
 The mass at gap index N+3 multiplied by 1−r_k and divided by k^(d+2) tends to b times the fixed triple-tie constant for the original N+3 gaps, times the average of exp(xα+yβ+(1−x−y)γ) on the coordinate triangle. This average uses twice Lebesgue measure on the triangle.
 
-For the three splitting rates and fixed tail, each remainder order increment is bounded uniformly by a constant times k+1. After division by (k+1)^2, a shift by j thus changes the normalized value by at most a constant times j/(k+1). The first moment of the geometric weights controls the sum of these errors. The terminal mass is at most 1/[k(1−r_k)] for positive k. The same depth kernel supplies an integrable bound and the additional gap contributes a factor b.
+For the three splitting rates and fixed tail, at every nonnegative spectral argument and order i<k, the remainder increment from i to i+1 is at most a constant times k+1 in absolute value. After division by (k+1)^2, shifting from k to k−j for 0≤j≤k has an error at most a constant times j/(k+1). The geometric first moment controls these errors. The terminal mass is at most 1/[k(1−r_k)] for positive k. The same depth kernel supplies an integrable bound and the additional gap contributes a factor b.
 
 The result allows repeated or zero fixed rates and coincident exponents. It applies to a nonconvergent sequence of tail rates when the stated divergence still holds. Bounded k(1−r_k) is a separate scaling regime.
 

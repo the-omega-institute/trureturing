@@ -28,9 +28,10 @@ internal sealed class NymanApproachingTailDocument : IScribeDocumentDefinition
                         + "of exp(xα+yβ+(1−x−y)γ) on the coordinate triangle. "
                         + "This average uses twice Lebesgue measure on the triangle.")),
                     Paragraph(Text(
-                        "For the three splitting rates and fixed tail, each remainder order increment is bounded "
-                        + "uniformly by a constant times k+1. After division by (k+1)^2, a shift by j thus changes the normalized value by at most "
-                        + "a constant times j/(k+1). The first moment of the geometric weights controls the sum of these "
+                        "For the three splitting rates and fixed tail, at every nonnegative spectral argument "
+                        + "and order i<k, the remainder increment from i to i+1 is at most a constant times k+1 "
+                        + "in absolute value. After division by (k+1)^2, shifting from k to k−j for 0≤j≤k has "
+                        + "an error at most a constant times j/(k+1). The geometric first moment controls these "
                         + "errors. The terminal mass is at most 1/[k(1−r_k)] for positive k. "
                         + "The same depth kernel supplies an integrable bound and the additional gap contributes a factor b.")),
                     Paragraph(Text(
