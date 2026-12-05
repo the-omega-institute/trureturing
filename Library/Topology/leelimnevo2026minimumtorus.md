@@ -1801,3 +1801,27 @@ The certificate replay uses integer and rational arithmetic.
 Existence at twenty-two vertices remains open in the dense case.
 
 [Proof, exact replay, and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7428692064)
+
+### Polygon joins at degree twelve
+
+The allowed clique link of a degree-twelve vertex cannot be
+one of the three polygon joins $C_4*C_8$, $C_5*C_7$, and $C_6*C_6$.
+In the square case, the diagonal membership and facet demands
+force four exterior vertices serving complete rows. A matched-end
+tetrahedron then has no second supported coface. The proof also
+excludes $C_4*C_m$ for every $m\geq8$.
+
+In the pentagon case the rank-three span of the five pentagon
+periods limits the compatible rim triangles. At least 31
+pentagon memberships and 35 served tetrahedra are required,
+contradicting an exact weighted profile bound. For two hexagons,
+the proper circulation spaces are ruled out by the individual
+edge and aggregate demands. The full circulation case uses the
+two-spanning-forest complementary double-cup obstruction.
+
+For rank-one third homology with disconnected nonflat complement,
+the join Künneth formula and the obstruction to vertex deletion
+leave a suspension of a ten-vertex flag complex with rank-one
+second homology. The remaining twenty-two-vertex problem is open.
+
+[Proofs, replays, and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429072913)
