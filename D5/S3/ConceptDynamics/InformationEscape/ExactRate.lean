@@ -9,18 +9,12 @@ import D5.S3.ConceptDynamics.InformationEscape.EscapePairs
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Rat.Cast.Order
 
-/- Library-search audit trail (2026-09-04):
-   * Repository searches for `escapeDenominator`, `escapeRate`,
-     `uniqueCaptureCount`, and leave-one-out rate laws found no existing
-     declarations under `D5`.
-   * Exact current-tree hits `Catalog.escapePairs_without_eq_union` and
-     `escapePairs_full_disjoint_uniqueCapturePairs` supply the additive
-     leave-one-out count without reconstructing its finite-set proof.
-   * Pinned Mathlib exact hits `Finset.card_eq_sum_card_fiberwise`,
-     `Finset.card_bij`, `Finset.card_erase_of_mem`,
-     `Finset.card_union_of_disjoint`, `Finset.card_pos`,
-     `div_lt_div_iff_of_pos_right`, and `Nat.cast_pos` supply all counting
-     and rational-order steps. -/
+/-! # Exact escape rates
+
+The escape rate divides the number of ordered distinct states that the selection
+leaves indistinguishable by the number of all ordered distinct state pairs.
+Removing one theorem increases the numerator by its unique capture count.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

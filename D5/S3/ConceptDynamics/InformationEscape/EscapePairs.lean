@@ -9,16 +9,12 @@ import D5.S3.ConceptDynamics.CIRPT.RoleSignature
 import D5.S3.ConceptDynamics.InformationEscape.CatalogKernel
 import Mathlib.Data.Finset.SDiff
 
-/- Library-search audit trail (2026-09-04):
-   * Repository searches for `escapePairs`, `uniqueCapturePairs`, and their
-     insertion and difference laws found no existing declarations under `D5`.
-   * Exact current-tree hit `CIRPT.offDiagonalPairs` is reused on
-     `arena.State`; no arena-specific copy is introduced. Exact hits
-     `Catalog.indistinguishable_mono` and `indistinguishable_insert_iff`
-     supply the selected-catalog order and insertion steps.
-   * Pinned Mathlib exact hits `Finset.union_sdiff_of_subset`,
-     `Finset.disjoint_sdiff`, and finite-filter membership supply the
-     decomposition. No duplicate finite-set difference law is proved. -/
+/-! # Escape pairs and unique capture
+
+The escape set of a selected catalog consists of ordered distinct states that
+every selected theorem leaves indistinguishable. A theorem uniquely captures
+the pairs in its leave-one-out escape set that the full catalog separates.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -54,8 +50,8 @@ private theorem insert_without_eq_full
     (index : catalog.Index) :
     let _ := catalog.indexDecidableEq
     insert index (catalog.without index) = catalog.fullIndexSet := by
-  letI := catalog.indexFintype
-  letI := catalog.indexDecidableEq
+  let := catalog.indexFintype
+  let := catalog.indexDecidableEq
   ext candidate
   by_cases same : candidate = index <;>
     simp [Catalog.mem_without_iff, fullIndexSet, same]
@@ -67,10 +63,10 @@ theorem uniqueCapturePairs_eq_sdiff
     catalog.uniqueCapturePairs index =
       catalog.escapePairs (catalog.without index) \
         catalog.escapePairs catalog.fullIndexSet := by
-  letI := arena.stateFintype
-  letI := arena.stateDecidableEq
-  letI := catalog.indexFintype
-  letI := catalog.indexDecidableEq
+  let := arena.stateFintype
+  let := arena.stateDecidableEq
+  let := catalog.indexFintype
+  let := catalog.indexDecidableEq
   have inserted := insert_without_eq_full catalog index
   ext pair
   simp only [uniqueCapturePairs, Finset.mem_filter, Finset.mem_sdiff]
@@ -100,8 +96,8 @@ theorem escapePairs_anti
     {arena : Arena.{u}} (catalog : Catalog.{u, v, w} arena)
     {smaller larger : Finset catalog.Index} (subset : smaller ⊆ larger) :
     catalog.escapePairs larger ⊆ catalog.escapePairs smaller := by
-  letI := arena.stateFintype
-  letI := arena.stateDecidableEq
+  let := arena.stateFintype
+  let := arena.stateDecidableEq
   intro pair pairInLarger
   have parts := Finset.mem_filter.mp pairInLarger
   apply Finset.mem_filter.mpr
@@ -114,9 +110,9 @@ theorem escapePairs_insert
     catalog.escapePairs (let _ := catalog.indexDecidableEq; insert index selected) =
       (catalog.escapePairs selected).filter fun pair =>
         (catalog.theoremAt index).primitives.agrees pair.1 pair.2 := by
-  letI := arena.stateFintype
-  letI := arena.stateDecidableEq
-  letI := catalog.indexDecidableEq
+  let := arena.stateFintype
+  let := arena.stateDecidableEq
+  let := catalog.indexDecidableEq
   ext pair
   simp only [escapePairs, Finset.mem_filter]
   rw [catalog.indistinguishable_insert_iff selected index pair.1 pair.2]
@@ -128,8 +124,8 @@ theorem escapePairs_full_subset_without
     (index : catalog.Index) :
     catalog.escapePairs catalog.fullIndexSet ⊆
       catalog.escapePairs (catalog.without index) := by
-  letI := catalog.indexFintype
-  letI := catalog.indexDecidableEq
+  let := catalog.indexFintype
+  let := catalog.indexDecidableEq
   apply catalog.escapePairs_anti
   intro candidate _
   exact Finset.mem_univ candidate
