@@ -10,6 +10,10 @@ $$\forall d \in \mathbb{N},\; \forall P \in \operatorname{LatticePolytope}\left(
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/Ehrhart/TsuchiyaQuestion46.tsuchiya_question_4_6` (`✓ std3`). ∎
 
+*Resolves.* `Problems/tsuchiya-2026-question-4-6` (proved) by `D5/S3/Combinatorics/Geometry/Ehrhart/TsuchiyaQuestion46.tsuchiya_question_4_6`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"tsuchiya-2026-question-4-6","declaration_gid":"D5/S3/Combinatorics/Geometry/Ehrhart/TsuchiyaQuestion46.tsuchiya_question_4_6","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Akiyoshi Tsuchiya (2026). *Scott-type inequalities for trinomial h*-polynomials*. URL: <https://arxiv.org/abs/2610.35287v1>.
@@ -20,7 +24,7 @@ Let P be a lattice polytope in affine-lattice coordinates. For natural a, b and 
 
 The exponent condition makes the linear coefficient vanish, so P is a simplex whose lattice points are its vertices. Its height-zero fiber is the identity. For k equal to zero the constant coefficient forces a and b to vanish, and every element has height zero. For positive k the disjoint fibers at zero, k and 2k have sizes one, a and b. The lattice index and simplex volume formulas identify their total with normalized volume. Opposite heights count the nonzero coordinates. The finite-group order estimate then applies when b is at least two.
 
-The exponent condition is needed for this simplex proof. The rectangle with sides two and three has k equal to one, a equal to nine and b equal to two. Its Ehrhart polynomial is (2j+1)(3j+1) and its normalized volume is twelve. Equality for arbitrary polytopes in the positive linear coefficient case needs a general volume argument. Tsuchiya's Theorem 1.2 gives the quadratic bound at k equal to one and b at least two.
+The exponent condition is needed for this simplex proof. The rectangle with sides two and three has k equal to one, a equal to nine and b equal to two. Its Ehrhart polynomial is (2j+1)(3j+1) and its normalized volume is twelve. Equality for arbitrary polytopes in the positive linear coefficient case needs a general volume argument. Tsuchiya's Theorem 1.2 gives an estimate linear in b for a quadratic numerator when k equals one and b is at least two.
 
 At b equal to one and positive a, Proposition 1.3 and Remark 1.4 give examples of volume 9k for powers of three. At k equal to nine the volume is eighty-one with a equal to seventy-nine, exceeding twenty-eight. The same family gives unbounded volume along nonsquarefree exponents. At b equal to zero, take the Reeve tetrahedron with fourth vertex (1,1,m) and the other vertices zero and the first two unit vectors. Its nonidentity representatives all have height two, so k is two, a is m minus one and its volume is m. Thus there is no bound depending only on b across all the inputs to the volume equality. Example 4.5 gives volume four times the quantity b plus one in the question's range.
 
