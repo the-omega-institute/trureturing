@@ -1,0 +1,78 @@
+{
+  "aggregate": {
+    "previous_pin": "fb134239d957da4ee0244ea7c00411ecd453c99f",
+    "sha256": "2bdab9f67084435ec5451db6a84017f77258c4e1cf636e18e95ed0d9c915b11a",
+    "source_sha": "3965a19507e1736dfd1a6239cd9b0d0b4c12df32",
+    "version": "v0.1.1-pr.205.327.g3965a19507e1"
+  },
+  "base": "debc326c242aa62bae897406b32d3ab8226d84a0",
+  "cold": {
+    "candidate": "998f869a4e663324ad32ca70d04c77d112fe8b5f",
+    "original": "d0641c80d63833ce06bc3be8384a4d900004fdc4",
+    "rollback": "bbe25ff8b6bb4729353680810a3848ee8c05cb42"
+  },
+  "commits": [
+    "0a23f3428c7f601179cdd0d9f9b2b7b43d2c3db4",
+    "31200d41d60d49bf4cc2b7f2bfe696a0abfbeab7"
+  ],
+  "head": "31200d41d60d49bf4cc2b7f2bfe696a0abfbeab7",
+  "lane": "dev",
+  "preview": false,
+  "prior": {
+    "files": {
+      "trureturing-compiler-cache-linux-aarch64.tar.gz": "d40f65b0b7d94f79cf2d7fd31710efb1043ab998d8264847dbfc30fc8d3e7920",
+      "trureturing-compiler-cache-linux-x86_64.tar.gz": "81b907220caca6307020de92dc281195a593d1dd956b1123a106a1b14182304f",
+      "trureturing-compiler-cache-macos-aarch64.tar.gz": "bae991d0d20a9bba66c3934b788797ce7d0da65acc20d22fb318b62fcc84070a"
+    },
+    "jobs": {
+      "linux-aarch64": {
+        "proof": false,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47484469092/job/145562788803"
+      },
+      "linux-x86_64": {
+        "proof": true,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47484469092/job/145562788555"
+      },
+      "macos-aarch64": {
+        "proof": true,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47484469092/job/145562788934"
+      }
+    },
+    "run": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47484469092",
+    "source": "8cbc1948b2f5190f436b3d27c767b0770c04cd4f",
+    "tag": "compiler-cache-v0.1.0-alpha.12.pr.198",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.12.pr.198"
+  },
+  "profile_sha256": "9c264f0f07e4fbe75a905ca569c12a481df5f354654b7f26538e686df126163c",
+  "refs": {
+    "candidate": "31200d41d60d49bf4cc2b7f2bfe696a0abfbeab7",
+    "original": "debc326c242aa62bae897406b32d3ab8226d84a0",
+    "rollback": "bc4a32e7c99dce78642010d6f77e139d3622c0a8"
+  },
+  "release": {
+    "files": {
+      "trureturing-compiler-cache-linux-aarch64.tar.gz": "df48274785176f8c5f91f790acc2dd6866095c63f1c11605b62b735123733034",
+      "trureturing-compiler-cache-linux-x86_64.tar.gz": "3d96c4f677dc467578f2bb2795ef51338310f2972a93a08d2c107b850dff4222",
+      "trureturing-compiler-cache-macos-aarch64.tar.gz": "39c9bd7009f9fa2bda677f50dc78e14d45cee9258c250dddc9c5acbebeeabc2b"
+    },
+    "jobs": {
+      "linux-aarch64": {
+        "proof": false,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47490306083/job/145581274577"
+      },
+      "linux-x86_64": {
+        "proof": true,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47490306083/job/145581274380"
+      },
+      "macos-aarch64": {
+        "proof": true,
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47490306083/job/145581274529"
+      }
+    },
+    "run": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47490306083",
+    "source": "1095c540ff943edd914213d9b88f2dbe55492a14",
+    "tag": "compiler-cache-v0.1.0-alpha.14.pr.201",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.14.pr.201"
+  },
+  "rollback_profile_sha256": "19d5ad29cfe167fca2c9a95d51d3fa367ce5fceddbb0d71baa99eb5411ef37d4"
+}
