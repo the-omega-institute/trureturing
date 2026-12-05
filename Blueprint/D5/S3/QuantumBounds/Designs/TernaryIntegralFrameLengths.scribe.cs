@@ -56,7 +56,7 @@ internal sealed class TernaryIntegralFrameLengthsDocument : IScribeDocumentDefin
         Formula pos = new Formula.Relation(D(0), FormulaRelationOperator.LessThan, n);
         Formula exists = Exists("n", N, Exists("U", Call("Matrix", finThree, finM, Z), new Formula.Logic(pos, FormulaLogicOperator.And, system)));
         Formula lengths = new Formula.Not(Seq(m, Sp, InMacro, Sp, OpenBrace, D(5), Comma, D(7), Comma,
-            D(10), Comma, D(13), CloseBrace));
+            D(1, 0), Comma, D(1, 3), CloseBrace));
         Formula condition = new Formula.Relation(three, FormulaRelationOperator.LessThanOrEqual, m);
         return Disp(All("m", N, new Formula.Logic(condition,
             FormulaLogicOperator.Implies, new Formula.Logic(exists, FormulaLogicOperator.Iff, lengths))));
