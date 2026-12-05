@@ -689,6 +689,17 @@ jobs:
                       prepare_inspector_config()
                   rows=[]
                   baseline=run(wk,"original-pair",reports,inputs,rows)
+                  assert not locked
+                  selected_admission=admission
+                  admission=os.environ["SDK_ROLLBACK_ADMISSION"]
+                  prior_files=Path(admission).resolve().parent/"managed/Scripting"
+                  assert {logical:digest((prior_files/Path(logical).name).read_bytes()) for logical in hashes}==hashes
+                  rollback=run(wk,"previous-admission-receiver",reports,inputs,rows)
+                  assert rollback["code"]==2 and rollback["errors"]==["INFRASTRUCTURE_FAILURE ScribeSdkInfrastructure: SDK admission configuration is missing: tools/Architecture/BannedSymbols.txt"]
+                  admission=selected_admission
+                  repaired=run(wk,"restored-admission-receiver",reports,inputs,rows)
+                  assert repaired["code"]==baseline["code"] and repaired["diagnostics"]==baseline["diagnostics"]
+                  assert all(r["report_sha256"]==baseline["report_sha256"] and r["before"]["index"]==baseline["before"]["index"] for r in rows)
                   if locked:
                       expected_pin=json.loads(git(wk,"show",":"+pin))
                       archive=wk/"build/tools-releases"/(expected_pin["sha256"]+".tar.gz")
@@ -740,11 +751,16 @@ jobs:
           sys.exit(76)
           PYTHON
           chmod +x "$RUNNER_TEMP/sdk-qualified"
+          prior="$RUNNER_TEMP/previous-sdk-profile"
+          mkdir "$prior"
+          git -C "$RUNNER_TEMP/benchmark-controller" show HEAD:.github/fixtures/rollback-scoped-sdk/mise.toml > "$prior/mise.toml"
+          SDK_ROLLBACK_ADMISSION=$(MISE_TRUSTED_CONFIG_PATHS="$RUNNER_TEMP" mise -C "$prior" exec http:trureturing-admission -- which trureturing-admission)
+          export SDK_ROLLBACK_ADMISSION
           export SDK_ADMISSION_RELEASED=1
           export BENCH_ROUND_CONSUMERS="$RUNNER_TEMP/sdk-qualified"
           if "$BENCH_ROUND" "${args[@]}"; then exit 1; fi
           test -s "$area/sdk-qualified.json"
-          jq -e '.clean and .sdk_passed and (.code == 0 or .code == 1) and (.delta == 0 or .delta == 1)' "$area/sdk-qualified.json"
+          jq -e '.clean and .sdk_passed and (.rows | map(.name) | index("restored-admission-receiver") != null)' "$area/sdk-qualified.json"
       - name: Retain the original admission verdicts and physical inventory
         if: always()
         uses: actions/upload-artifact@v6
