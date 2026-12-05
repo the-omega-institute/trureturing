@@ -8,7 +8,7 @@ internal sealed class ActualPoissonClockPeriodsDocument : IScribeDocumentDefinit
     private const string Classification = "D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonPrimePowers.classify";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The actual Poisson trace has only the zero period and its normalized visibility lies strictly between minus one and one at every nonzero lag.",
+        "At every positive width, the frozen classical Riemann hypothesis supplies the critical-line input for the actual Poisson trace. Its only period is zero and its normalized visibility lies strictly between minus one and one at every nonzero lag.",
         H("Periods and visibility of the actual Poisson trace"),
         Blocks(
             Theorem("common-prime-power-scale", "two_three_scale", "Scaling two and three",
@@ -40,7 +40,7 @@ internal sealed class ActualPoissonClockPeriodsDocument : IScribeDocumentDefinit
                 Blocks(Paragraph(Text(
                     "For positive width eta and real T, T is a period of the full actual trace "
                     + "if and only if T is zero. The positive-time differentiability classification "
-                    + "provides the abstract period obstruction. A negative period would give a positive one. "),
+                    + "in ActualPoissonPrimePowers.classify uses the frozen critical-line theorem. It supplies the prime-power corners for the abstract period obstruction. A negative period would give a positive one. "),
                     Ref(Classification))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("actual-poisson-weight"),
@@ -57,7 +57,7 @@ internal sealed class ActualPoissonClockPeriodsDocument : IScribeDocumentDefinit
                 "For all real widths eta and lags s, the trace at s divided by the trace at zero "
                 + "equals the cosine sum with each weight divided by the total spectral weight. "
                 + "This is an identity of Lean real expressions, with division defined at zero. "
-                + "At positive width the normalizing mass is strictly positive and finite."),
+                + "At positive width the normalizing mass is strictly positive and finite. The identification of the arithmetic kernel K with the cosine sum over imaginary parts uses the frozen critical-line theorem: every actual zero has real part one half. Once this identification is available, distributing the common normalization over the summable weights is algebraic."),
             Theorem("strict-actual-visibility", "actualTrace_strict_visibility",
                 "Strict visibility for the positive-width actual trace",
                 "At positive width and any nonzero real lag, the absolute value of the normalized "

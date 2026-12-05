@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The actual Poisson trace has only the zero period and its normalized visibility lies strictly between minus one and one at every nonzero lag.
+At every positive width, the frozen classical Riemann hypothesis supplies the critical-line input for the actual Poisson trace. Its only period is zero and its normalized visibility lies strictly between minus one and one at every nonzero lag.
 
 **Theorem 1.1 (Scaling two and three).**
 
@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoisso
 
 *Commentary.*
 
-For positive width eta and real T, T is a period of the full actual trace if and only if T is zero. The positive-time differentiability classification provides the abstract period obstruction. A negative period would give a positive one. `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonPrimePowers.classify`
+For positive width eta and real T, T is a period of the full actual trace if and only if T is zero. The positive-time differentiability classification in ActualPoissonPrimePowers.classify uses the frozen critical-line theorem. It supplies the prime-power corners for the abstract period obstruction. A negative period would give a positive one. `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonPrimePowers.classify`
 
 **Definition 1.6 (Weights on the actual zero enumeration).**
 
@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoisso
 
 *Commentary.*
 
-For all real widths eta and lags s, the trace at s divided by the trace at zero equals the cosine sum with each weight divided by the total spectral weight. This is an identity of Lean real expressions, with division defined at zero. At positive width the normalizing mass is strictly positive and finite.
+For all real widths eta and lags s, the trace at s divided by the trace at zero equals the cosine sum with each weight divided by the total spectral weight. This is an identity of Lean real expressions, with division defined at zero. At positive width the normalizing mass is strictly positive and finite. The identification of the arithmetic kernel K with the cosine sum over imaginary parts uses the frozen critical-line theorem: every actual zero has real part one half. Once this identification is available, distributing the common normalization over the summable weights is algebraic.
 
 **Theorem 1.8 (Strict visibility for the positive-width actual trace).**
 
