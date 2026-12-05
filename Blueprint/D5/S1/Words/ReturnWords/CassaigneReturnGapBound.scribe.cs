@@ -40,9 +40,10 @@ internal sealed class CassaigneReturnGapBoundDocument : IScribeDocumentDefinitio
                         Call("R", Q("n")), Sp, Eq, Sp,
                         Call("ENat", Seq(Q("n"), Sp, Plus, Sp, Call("M", Q("n")), Sp,
                             Minus, Sp, D(1))))))))),
-                AssessedProvenance.FromRepo(Source),
+                AssessedProvenance.FromLiterature(
+                    LibraryNoteRef.Create("D5/L/Words/dvorakova2020complementary")),
                 Blocks(Paragraph(Text(
-                    "For every uniformly recurrent word and every factor length, including zero, the least covering window length equals the factor length plus the maximum consecutive return gap minus one. A longest gap obstructs shorter covering windows. A missed factor in any proposed window would also be missed in a sufficiently late copy of that window. Consecutive occurrences bracketing the copy would exceed the largest gap."))),
+                    "Observation 40 expresses the least covering window length as the factor length plus the longest return word length minus one. Each return word length is the distance between consecutive occurrences. Uniform recurrence at length one places every occurring letter in a fixed finite prefix, so the published finite-alphabet identity applies on the letters used by the word. With the empty factor at every start, the maximum return gap is one and the least covering window length is zero. The Lean proof gives the identity in ENat and handles the initial boundary of the one-sided word by repeating any deficient window later, where consecutive occurrences of the missed factor would force a gap larger than the maximum."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("cassaigne-four-source-product"),

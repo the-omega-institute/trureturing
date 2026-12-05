@@ -26,13 +26,11 @@ $$\forall \operatorname{A}: \operatorname{Type}, \forall \operatorname{u}: \oper
 
 *Proof.* Machine-checked in Lean as `D5/S1/Words/ReturnWords/CassaigneReturnGapBound.recurrenceFunction_eq` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Julien Cassaigne (2008). *On extremal properties of the Fibonacci word*. DOI: [10.1051/ita:2008003](https://doi.org/10.1051/ita:2008003). URL: <https://www.numdam.org/item/10.1051/ita:2008003.pdf>.
+*Citation.* Lubomíra Dvořáková, Kateřina Medková, and Edita Pelantová (2020). *Complementary symmetric Rote sequences: the critical exponent and the recurrence function*. DOI: [10.23638/DMTCS-22-1-20](https://doi.org/10.23638/DMTCS-22-1-20). URL: <https://arxiv.org/abs/2003.06916v3>.
 
 *Commentary.*
 
-For every uniformly recurrent word and every factor length, including zero, the least covering window length equals the factor length plus the maximum consecutive return gap minus one. A longest gap obstructs shorter covering windows. A missed factor in any proposed window would also be missed in a sufficiently late copy of that window. Consecutive occurrences bracketing the copy would exceed the largest gap.
+Observation 40 expresses the least covering window length as the factor length plus the longest return word length minus one. Each return word length is the distance between consecutive occurrences. Uniform recurrence at length one places every occurring letter in a fixed finite prefix, so the published finite-alphabet identity applies on the letters used by the word. With the empty factor at every start, the maximum return gap is one and the least covering window length is zero. The Lean proof gives the identity in ENat and handles the initial boundary of the one-sided word by repeating any deficient window later, where consecutive occurrences of the missed factor would force a gap larger than the maximum.
 
 **Theorem 1.3 (The finite-invariant product is at least four).**
 
