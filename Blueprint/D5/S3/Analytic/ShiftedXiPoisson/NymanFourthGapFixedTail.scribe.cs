@@ -54,8 +54,6 @@ internal sealed class NymanFourthGapFixedTailDocument : IScribeDocumentDefinitio
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanCriticalPairing")),
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanTwoGapFixedTail")),
-            DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanFiniteScaleTail"))
         ]));
 }

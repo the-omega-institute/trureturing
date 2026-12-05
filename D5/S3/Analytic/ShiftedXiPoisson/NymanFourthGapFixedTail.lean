@@ -18,7 +18,6 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanFourthGapFixedTail
 open NymanFiniteGapMovingDepth
 open NymanCriticalPairing (positiveRemainder_perm)
 open NymanThreeGapSplitting (homogeneous_cons homogeneous_pair_le homogeneous_triple_le envelope rate)
-open NymanTwoGapFixedTail (remainder_cons_sum)
 open NymanFiniteScaleTail (tetrahedronAverage)
 open NymanFourthGapSpectralTransfer (fourthGap_uniform_spectral_error)
 open scoped BigOperators

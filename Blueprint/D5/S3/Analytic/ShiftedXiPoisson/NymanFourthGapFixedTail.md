@@ -28,4 +28,3 @@ Prepending a fixed rate t gives a first-order recurrence with coefficient t. If 
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanFiniteScaleTail](NymanFiniteScaleTail.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanFourthGapSpectralTransfer](NymanFourthGapSpectralTransfer.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanThreeGapSplitting](NymanThreeGapSplitting.md)
-- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanTwoGapFixedTail](NymanTwoGapFixedTail.md)
