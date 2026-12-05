@@ -1,0 +1,53 @@
+name: Qualify ordinary scoped reference shards
+on:
+  push:
+    branches: [integration-ci-benchmark-reference-fixed-9bc491b2a2-tests]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prepare:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04-arm, scope: 218, historical: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a}
+          - {runner: macos-15, scope: 218, historical: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a}
+          - {runner: ubuntu-24.04-arm, scope: 219, historical: 9ecf1146bd2c24d35006b7901810539f5bb0e84e}
+          - {runner: ubuntu-24.04-arm, scope: 373, historical: 10e12f3e6aaba35d74ffe07bdd32586b50397dd2}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SCOPE: ${{ matrix.scope }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          path: controller
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.historical }}
+          fetch-depth: 2
+          persist-credentials: false
+          path: historical
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: historical/global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          env: false
+          cache: false
+      - name: Run the published plan, prepare and reference steps with both aggregate locks absent
+        run: python3 -I -B controller/.github/fixtures/benchmark-reference/physical.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: reference-${{ matrix.scope }}-${{ matrix.runner }}
+          path: reference-evidence
+          if-no-files-found: error

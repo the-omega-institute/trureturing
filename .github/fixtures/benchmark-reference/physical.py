@@ -1,0 +1,81 @@
+"""Run the real host steps on the three recorded historical checkouts."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import textwrap
+
+root=Path(os.environ['GITHUB_WORKSPACE'])
+temp=Path(os.environ['RUNNER_TEMP'])
+controller=root/'controller'
+host=root/'historical'
+out=root/'reference-evidence'
+out.mkdir()
+area=temp/'bench'
+fixture=Path(__file__).resolve().parent
+expected,=[row for row in json.loads((fixture/'accepted.json').read_bytes())['rows'] if row['scope']==int(os.environ['SCOPE'])]
+workflow=(controller/'.github/workflows/ci-scoped-report-benchmark.yml').read_text()
+env=os.environ | dict(GITHUB_WORKSPACE=str(host),CANDIDATE_SHA=os.environ['GITHUB_SHA'],REQUESTED_SHA='',HISTORICAL_HEAD=expected['head'],
+    MISE_CEILING_PATHS=str(temp),MISE_ACTIVATE_AGGRESSIVE='1',MISE_TRUSTED_CONFIG_PATHS=f'{temp}:{root}',
+    LEAN_NUM_THREADS='1',FULL_BUILD='0',STRATALINT_ACCEPT_COLD_BUILD='1',LAKE_ARTIFACT_CACHE='false',
+    MSBUILDDISABLENODEREUSE='1',DOTNET_CLI_USE_MSBUILD_SERVER='0',UseSharedCompilation='false',GITHUB_ENV=str(temp/'seed-env'))
+def call(*args,cwd=host):
+    return subprocess.check_output([str(x) for x in args],cwd=cwd,env=env,text=True).strip()
+def step(name,cwd=host,expected_failure=None):
+    segment=workflow.split('      - name: '+name+'\n',1)[1].split('\n      - ',1)[0].split('        run: ',1)[1]
+    script=textwrap.dedent(segment[2:]) if segment.startswith('|\n') else segment.strip().strip("'")
+    log=out/(('withdrawn-' if expected_failure else '')+name.replace(' ','-')+'.log')
+    with log.open('wb') as stream:
+        r=subprocess.run(['bash','-e','-o','pipefail','-c',script],cwd=cwd,env=env,stdout=stream,stderr=subprocess.STDOUT)
+    if expected_failure:
+        assert r.returncode and expected_failure in log.read_text(),log
+    else:r.check_returncode()
+def no_aggregate():
+    assert not (host/'tools').exists() and not (host/'Meta/tools-release.json').exists()
+assert call('git','rev-parse','HEAD',cwd=controller)==env['CANDIDATE_SHA']
+assert not call('git','ls-tree','HEAD','Meta/tools-release.json',cwd=controller)
+assert call('git','rev-parse','HEAD')==expected['head']
+assert call('git','rev-parse','HEAD^1')==expected['base']
+(root/'benchmark-candidate').symlink_to(controller)
+(temp/'benchmark-controller').symlink_to(controller)
+env['BENCHMARK_CHRONO_CI']=call('mise','-C',controller/'Meta/local-ci-paths','exec','http:chrono-ci','--','which','chrono-ci')
+step('Retain the candidate tools pin and input manifests',root)
+step('Capture the historical content changes for the ordinary plan')
+step('Apply the selected benchmark inputs')
+step('Plan the ordinary comparison with the published Scribe')
+# Bind the actual projected files with the independently released comparison producer.
+comparison=controller/'Meta/benchmark-reference-comparison'
+call('mise','-C',comparison,'exec','http:trureturing-benchmark-producer-inputs','--','trureturing-benchmark-producer-inputs','bind-comparison',temp/'benchmark-candidate',env['CANDIDATE_SHA'],host,expected['head'],area,env['BENCHMARK_CHRONO_CI'],env['CANDIDATE_SHA'],'ordinary')
+assert json.loads((area/'comparison.json').read_text())['candidate_lock']=='retired'
+no_aggregate()
+step('Install the independently released preparation workspace and driver')
+for line in Path(env['GITHUB_ENV']).read_text().splitlines():
+    key,val=line.split('=',1);env[key]=val
+step('Install the pinned Lean toolchain')
+env['PATH']=os.pathsep.join(Path(env['GITHUB_PATH']).read_text().splitlines()+[env['PATH']])
+dependency=controller/'Meta/publication-dependency-cache'
+call('mise','-C',dependency,'exec','http:trureturing-dependency-cache','--','/usr/bin/env','-C',host,'trureturing-dependency-cache','restore','--repository',host,'--dependency-key','','--dependency-outcome','')
+step('Prepare shared compiler inputs and time the candidate report additions')
+no_aggregate()
+assert (area/'report-prepare.json').is_file()
+profile=controller/'Meta/benchmark-reference-seed/mise.toml'
+installed=profile.read_bytes()
+try:
+    profile.write_bytes((fixture/'previous.toml').read_bytes())
+    step('Produce and validate immutable reference shards',expected_failure='trureturing-reference-seed')
+finally:profile.write_bytes(installed)
+assert not (area/'reference.json').exists()
+step('Produce and validate immutable reference shards')
+no_aggregate()
+seed=call('mise','-C',profile.parent,'which','trureturing-reference-seed','--tool','http:trureturing-compiler-cache')
+evidence=json.loads(call(sys.executable,'-IB',fixture/'verify-hosted.py',area,host,fixture/'accepted.json',seed,expected['scope']))
+for scenario in ('remote','partial'):
+    shutil.copytree(area/scenario,out/scenario)
+    shutil.copyfile(area/(scenario+'.sha256'),out/(scenario+'.sha256'))
+shutil.copyfile(area/'report-prepare.json',out/'report-prepare.json')
+evidence.update(system=platform.system(),machine=platform.machine(),head=env['CANDIDATE_SHA'],previous_rejected=True,restored=True)
+(out/'summary.json').write_text(json.dumps(evidence,indent=2)+'\n')
