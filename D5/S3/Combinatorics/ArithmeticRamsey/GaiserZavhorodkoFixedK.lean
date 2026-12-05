@@ -332,9 +332,25 @@ private theorem blockFraction {d p t : ℕ} (ht : 0 < t) (hp : 0 < p) :
   push_cast
   field_simp
 
+private theorem unaryForces {l n : ℕ} (hl : 0 < l) (hln : l ≤ n) :
+    Forces 1 l n := by
+  intro colour
+  by_cases hred : ∃ x, InColour n colour true x
+  · obtain ⟨x, hx⟩ := hred
+    exact Or.inl ⟨[x], x, rfl, by simp, by simpa using hx, hx⟩
+  · have blue {x : ℕ} (hx : 0 < x) (hxn : x ≤ n) : InColour n colour false x := by
+      exact ⟨hx, hxn, Bool.eq_false_iff.mpr (fun h => hred ⟨x, hx, hxn, h⟩)⟩
+    refine Or.inr ⟨List.replicate l l, 1, by simp, ?_, ?_, blue (by decide) (by omega)⟩
+    · simp [List.map_replicate, nsmul_eq_mul]
+      have hlq : (l : ℚ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hl)
+      field_simp
+    · intro x hx
+      obtain rfl := List.eq_of_mem_replicate hx
+      exact blue hl hln
+
 /-- For fixed `k ≥ 2` and every positive `q`, the endpoint with slope `k + 1/q`
 forces a solution for every sufficiently large reciprocal arity. -/
-public theorem eventualFixedK (k q : ℕ) (hk : 2 ≤ k) (hq : 1 ≤ q) :
+private theorem eventualFixedKNonunary (k q : ℕ) (hk : 2 ≤ k) (hq : 1 ≤ q) :
     ∃ L : ℕ, ∀ l ≥ L, Forces k l (fixedKEndpoint k q l) := by
   let d := 3 * q
   let p₁ := d * k + 1
@@ -521,6 +537,20 @@ public theorem eventualFixedK (k q : ℕ) (hk : 2 ≤ k) (hq : 1 ≤ q) :
         p₁ * t + (k - 1) * (p₁ * t) = (k - 1 + 1) * (p₁ * t) := by ring
         _ = p₁ * (k * t) := by rw [show k - 1 + 1 = k by omega]; ring)
 
+/-- The eventual upper bound at every positive additive arity, including arity one. -/
+public theorem eventualFixedK (k q : ℕ) (hk : 1 ≤ k) (hq : k = 1 ∨ 1 ≤ q) :
+    ∃ L : ℕ, ∀ l ≥ L, Forces k l (fixedKEndpoint k q l) := by
+  by_cases h : 2 ≤ k
+  · exact eventualFixedKNonunary k q h (hq.resolve_left (by omega))
+  have : k = 1 := by omega
+  subst k
+  refine ⟨1, fun l hl => unaryForces hl ?_⟩
+  apply Nat.le_floor
+  have hnon : (0 : ℚ) ≤ (1 : ℚ) / q := by positivity
+  have hbase : (1 : ℚ) ≤ 1 + 1 / q := le_add_of_nonneg_right hnon
+  have hm := mul_le_mul_of_nonneg_right hbase (show (0 : ℚ) ≤ l by positivity)
+  simpa using hm
+
 private theorem lowerForcing {k l n : ℕ} (hk : 2 ≤ k) (hkl : k ≤ l)
     (hf : Forces k l n) : k * l + k - 1 ≤ n := by
   by_contra hsmall
@@ -593,27 +623,95 @@ private theorem forcesExist {k l : ℕ} (hk : 0 < k) (hl : 0 < l) :
       field_simp
     exact Or.inr ⟨u, a, hlen, hsum.trans hmass, hu, haBlue⟩
 
-/-- The eventual slopes and the lower bound of Theorem 4.1 give the fixed-arity limit. -/
-public theorem fixedKThresholdLimit (k : ℕ) (hk : 2 ≤ k) :
+private theorem lowerForcingProduct {k l n : ℕ} (hk : 2 ≤ k) (hl : 1 ≤ l)
+    (hf : Forces k l n) : k * l ≤ n := by
+  by_contra hn
+  let colour (x : ℕ) : Bool := decide (x < k)
+  rcases hf colour with ⟨u, v, hlen, hsum, hu, hv⟩ | ⟨u, v, hlen, hsum, hu, hv⟩
+  · have hshort : v < k := of_decide_eq_true hv.2.2
+    have hsumMin := List.sum_le_sum (l := u) (f := fun _ => 1) (g := id)
+      (fun x hx => (hu x hx).1)
+    have hlong : k ≤ v := by simpa [List.map_const', hlen, hsum] using hsumMin
+    omega
+  · have hprod : k ≤ k * l := by simpa using Nat.mul_le_mul_left k hl
+    have hkl : 0 < k * l - 1 := by omega
+    have hklq : (0 : ℚ) < ((k * l - 1 : ℕ) : ℚ) := by exact_mod_cast hkl
+    have hkq : (0 : ℚ) < k := by exact_mod_cast (show 0 < k by omega)
+    have hkv : (k : ℚ) ≤ v := by
+      exact_mod_cast (Nat.le_of_not_gt (of_decide_eq_false hv.2.2))
+    have hsumMin := List.sum_le_sum (l := u)
+      (f := fun _ => (1 : ℚ) / (k * l - 1 : ℕ))
+      (g := fun x : ℕ => (1 : ℚ) / x) (fun x hx =>
+        one_div_le_one_div_of_le (by exact_mod_cast (hu x hx).1)
+          (by
+            have hxn := (hu x hx).2.1
+            exact_mod_cast (show x ≤ k * l - 1 by omega)))
+    rw [List.map_const', List.sum_replicate, hlen, nsmul_eq_mul, mul_one_div, hsum]
+      at hsumMin
+    have hgap : (1 : ℚ) / k < (l : ℚ) / (k * l - 1 : ℕ) := by
+      apply (div_lt_div_iff₀ hkq hklq).2
+      rw [one_mul]
+      exact_mod_cast (show k * l - 1 < l * k by rw [Nat.mul_comm l k]; omega)
+    exact hgap.not_ge (hsumMin.trans (one_div_le_one_div_of_le hkq hkv))
+
+private theorem unaryExact (l : ℕ) (hl : 0 < l) : offDiagonalRado 1 l = l := by
+  have forcing := unaryForces hl (le_refl l)
+  apply le_antisymm (Nat.sInf_le forcing)
+  have h := Nat.sInf_mem (show {n : ℕ | Forces 1 l n}.Nonempty from ⟨l, forcing⟩)
+  let n := offDiagonalRado 1 l
+  change Forces 1 l n at h
+  rcases h (fun _ => false) with ⟨u, v, _, _, _, hv⟩ | ⟨u, v, hlen, hsum, hu, hv⟩
+  · simp [InColour] at hv
+  have hn : 0 < n := by have := hv.1; have := hv.2.1; omega
+  have hnq : (0 : ℚ) < n := by exact_mod_cast hn
+  have hs := List.sum_le_sum (l := u) (f := fun _ => (1 : ℚ) / n)
+    (g := fun x : ℕ => (1 : ℚ) / x) (fun x hx =>
+      one_div_le_one_div_of_le (by exact_mod_cast (hu x hx).1)
+        (by exact_mod_cast (hu x hx).2.1))
+  rw [List.map_const', List.sum_replicate, hlen, nsmul_eq_mul, mul_one_div, hsum] at hs
+  have hvq : (1 : ℚ) ≤ v := by exact_mod_cast (show 1 ≤ v from hv.1)
+  have htop : (1 : ℚ) / v ≤ 1 / 1 := one_div_le_one_div_of_le (by decide) hvq
+  have hle : (l : ℚ) ≤ (n : ℚ) := by
+    have := (div_le_iff₀ hnq).1 (show (l : ℚ) / n ≤ 1 by simpa using hs.trans htop)
+    simpa using this
+  exact_mod_cast hle
+
+/-- Positive arities have a least forcing endpoint, with lower bounds and limiting slope. -/
+public theorem fixedKThresholdLimit (k : ℕ) (hk : 1 ≤ k) :
     (∀ l ≥ k, k * l + k - 1 ≤ offDiagonalRado k l) ∧
+    (∀ l ≥ 1, k * l ≤ offDiagonalRado k l) ∧
+    (k = 1 → ∀ l ≥ 1, offDiagonalRado k l = l) ∧
+    (∀ l ≥ 1, IsLeast {n : ℕ | Forces k l n} (offDiagonalRado k l)) ∧
     Filter.Tendsto (fun l : ℕ => (offDiagonalRado k l : ℝ) / l)
       Filter.atTop (nhds (k : ℝ)) := by
-  have lower : ∀ l ≥ k, k * l + k - 1 ≤ offDiagonalRado k l := by
-    intro l hl
-    exact lowerForcing hk hl
-      (Nat.sInf_mem (forcesExist (by omega) (by omega) : {n : ℕ | Forces k l n}.Nonempty))
-  refine ⟨lower, Metric.tendsto_atTop.mpr ?_⟩
+  have least (l : ℕ) (hl : 1 ≤ l) : IsLeast {n : ℕ | Forces k l n} (offDiagonalRado k l) :=
+    ⟨Nat.sInf_mem (forcesExist hk hl : {n : ℕ | Forces k l n}.Nonempty),
+      fun _ hn => Nat.sInf_le hn⟩
+  have unary : k = 1 → ∀ l ≥ 1, offDiagonalRado k l = l := by
+    rintro rfl l hl
+    exact unaryExact l hl
+  have lower (l : ℕ) (hl : k ≤ l) : k * l + k - 1 ≤ offDiagonalRado k l := by
+    by_cases h : 2 ≤ k
+    · exact lowerForcing h hl (least l (hk.trans hl)).1
+    · have he : k = 1 := by omega
+      rw [unary he l (hk.trans hl), he]
+      simp
+  have productBound (l : ℕ) (hl : 1 ≤ l) : k * l ≤ offDiagonalRado k l := by
+    by_cases h : k ≤ l
+    · have := lower l h
+      omega
+    · exact lowerForcingProduct (by omega) hl (least l hl).1
+  refine ⟨lower, productBound, unary, least, Metric.tendsto_atTop.mpr ?_⟩
   intro ε hε
   obtain ⟨q, hq⟩ := exists_nat_one_div_lt hε
-  obtain ⟨L, hL⟩ := eventualFixedK k (q + 1) hk (by omega)
-  refine ⟨max k L, fun l hl => ?_⟩
-  have hkl := (le_max_left k L).trans hl
-  have hLl := (le_max_right k L).trans hl
+  obtain ⟨L, hL⟩ := eventualFixedK k (q + 1) hk (Or.inr (by omega))
+  refine ⟨max 1 L, fun l hl => ?_⟩
+  have hl₁ := (le_max_left 1 L).trans hl
+  have hLl := (le_max_right 1 L).trans hl
   have hpos : (0 : ℝ) < l := by exact_mod_cast (show 0 < l by omega)
-  have hlo : (k : ℝ) * l ≤ offDiagonalRado k l := by
-    have h := lower l hkl
-    exact_mod_cast (show k * l ≤ offDiagonalRado k l by omega)
-  have hf : offDiagonalRado k l ≤ fixedKEndpoint k (q + 1) l := Nat.sInf_le (hL l hLl)
+  have hlo : (k : ℝ) * l ≤ offDiagonalRado k l := by exact_mod_cast productBound l hl₁
+  have hf : offDiagonalRado k l ≤ fixedKEndpoint k (q + 1) l :=
+    (least l hl₁).2 (hL l hLl)
   have hfloor : (fixedKEndpoint k (q + 1) l : ℚ) ≤ ((k : ℚ) + 1 / (↑(q + 1) : ℚ)) * l :=
     Nat.floor_le (by positivity)
   have hhi : (offDiagonalRado k l : ℝ) ≤ ((k : ℝ) + 1 / (q + 1 : ℝ)) * l := by
