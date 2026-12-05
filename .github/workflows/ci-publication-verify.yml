@@ -142,7 +142,6 @@ jobs:
           CI_HIT_PATHS: |
             Meta/publication-job-checkout/mise.toml
             Meta/analysis-toolchain/mise.toml
-            Meta/analysis-cache-keys/mise.toml
             .config/mise/conf.d/chrono-cache.toml
             .config/mise/conf.d/trureturing-compiler-cache.toml
             .editorconfig
@@ -239,12 +238,7 @@ jobs:
         run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
       - if: steps.entry.outputs.hit == 'true'
         id: keys
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          test -f Meta/analysis-cache-keys/mise.toml
-          mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
       - id: elan
         if: steps.entry.outputs.hit == 'true' && steps.keys.outputs.elan_key != ''
         continue-on-error: true
