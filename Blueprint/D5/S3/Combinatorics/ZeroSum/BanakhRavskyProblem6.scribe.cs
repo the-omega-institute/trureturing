@@ -8,7 +8,7 @@ internal sealed class BanakhRavskyProblem6Document : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/ZeroSum/BanakhRavskyProblem6";
     private static LibraryNoteRef Source =>
-        LibraryNoteRef.Create("D5/L/Combinatorics/banakhravsky2019zerosum");
+        LibraryNoteRef.Create("D5/L/Algebra/banakhravsky2019zerosum");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A fifteen-element counterexample to Aryabhata's bound.",

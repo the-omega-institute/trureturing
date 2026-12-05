@@ -8,7 +8,7 @@ internal sealed class BanakhRavskyConstructionDocument : IScribeDocumentDefiniti
 {
     private const string Module = "D5/S3/Combinatorics/ZeroSum/BanakhRavskyConstruction";
     private static LibraryNoteRef Source =>
-        LibraryNoteRef.Create("D5/L/Combinatorics/banakhravsky2019zerosum");
+        LibraryNoteRef.Create("D5/L/Algebra/banakhravsky2019zerosum");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact minimum zero-sum size in the power-of-two counterexample family.",
