@@ -123,4 +123,39 @@ def massFamily : Registration massArena (type_of% @critical_mass_uniform_bound) 
     actualMass zeroMass zero_mass_rejected
   dependence := actual_mass_dependence
 
+def massAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@critical_mass_uniform_bound) (Realization massSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass.massAudit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass.massFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨massArena⟩
+  objectArena := .source ⟨massArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source massArena ⟨massFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize massSignature actualMass.readout actualMass.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass
+    definition := none
+    coordinates := #[0, 1, 2, 4, 13, 14, 15, 16, 20]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body",
+        "arg", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "fn", "arg", "arg", "arg", "fn", "arg", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "fn", "fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass
