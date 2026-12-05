@@ -62,20 +62,7 @@ private theorem slack_slice_le {R lam : ℝ} (hR : 0 ≤ R) (hR' : R ≤ 1) (hla
 private theorem triangle_weighted_bound (α β lam : ℝ) (hlam : 0 ≤ lam) :
     (∫ u in triangle, simplexExp α β (-lam) u) ≤
       Real.exp (|α| + |β|) * (2 / (1 + lam)) := by
-  have htriangle : triangle = {u : Fin 2 → ℝ | 0 ≤ u 0 ∧ 0 ≤ u 1 ∧ u 0 + u 1 ≤ 1} := rfl
-  have hs : MeasurableSet triangle := by
-    rw [htriangle]
-    exact ((isClosed_le continuous_const (continuous_apply 0)).inter
-        ((isClosed_le continuous_const (continuous_apply 1)).inter
-          (isClosed_le ((continuous_apply 0).add (continuous_apply 1)) continuous_const))).measurableSet
-  have hcompact : IsCompact triangle := by
-    have heq : triangle = D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound.simplexCoords 3 := by
-      ext u
-      change (0 ≤ u 0 ∧ 0 ≤ u 1 ∧ u 0 + u 1 ≤ 1) ↔
-        (∀ i : Fin 2, 0 ≤ u i) ∧ ∑ i : Fin 2, u i ≤ 1
-      rw [Fin.forall_fin_two, Fin.sum_univ_two, and_assoc]
-    rw [heq]
-    exact D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound.simplexCoords_isCompact 3
+  have hs : MeasurableSet triangle := triangle_isCompact.isClosed.measurableSet
   let e := MeasurableEquiv.piFinTwo (fun _ => ℝ)
   have he : MeasurePreserving e.symm (volume.prod volume) volume :=
     (volume_preserving_piFinTwo (fun _ => ℝ)).symm e
@@ -84,7 +71,7 @@ private theorem triangle_weighted_bound (α β lam : ℝ) (hlam : 0 ≤ lam) :
   let G : ℝ × ℝ → ℝ := g ∘ e.symm
   have hf : Continuous f := simplexExp_continuous α β (-lam)
   have hg : Integrable g := (integrable_indicator_iff hs).2
-    (hf.continuousOn.integrableOn_compact hcompact)
+    (hf.continuousOn.integrableOn_compact triangle_isCompact)
   have hG : Integrable G (volume.prod volume) := he.integrable_comp_of_integrable hg
   let F : ℝ → ℝ := fun x => ∫ y, G (x,y)
   have hF : Integrable F := hG.integral_prod_left
