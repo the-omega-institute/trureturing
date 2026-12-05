@@ -1,0 +1,18 @@
+# Source a133dfacab6af0f32dfb9eda7bbf9a42cbdeb39b
+# Workflow 7ab2b9f1e07066cd2f47024873df78b0524c1c77
+[tools."http:trureturing-compiled-judge-runtime"]
+version = "0.1.0-beta.5.pr.216"
+strip_components = 0
+bin_path = "."
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.5.pr.216/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+checksum = "sha256:38070547cacf2d5b4a49746c675e4bdfc4ebfb7f88675dc7f03019eeb573ecec"
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.5.pr.216/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+checksum = "sha256:7b4e966be3263691f2432122da5b02fb1bd59d1a96e646bde274d9e5c792722e"
+
+[tools."http:trureturing-compiled-judge-runtime".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.5.pr.216/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+checksum = "sha256:e8f1d4b4b4b3b0bf671495ffa62b58703f8139f3930131881bd8bef7e0b05ea3"
