@@ -26,7 +26,7 @@ internal sealed class Klein64PayloadRotationLiftDocument : IScribeDocumentDefini
                     "At even k a rational payload matrix with Gram matrix the inverse scalar exists blockwise, and S tensor it is orthogonal; a square scalar gives the same directly, and the half turn is J tensor I. " +
                     "At odd k the blocks of an intertwiner commute with B and form a matrix over the quadratic algebra Q[X]/(X^2 - t); its determinant squares to an odd power of the Gram scalar, which leaves a rational square. " +
                     "Neither extra clause can be dropped. Without the conjunct c^2+s^2 = 1 the criterion is false: at k = 2 and (c,s) = (2,0) the dimension is even but no lift exists (checked in Lean against this statement). " +
-                    "Without the disjunct k = 0 it is false as well: with an empty payload every matrix is the empty matrix, so (c,s) = (2,0) lifts (checked in Lean against the definition). " +
+                    "Without the disjunct k = 0 it is false as well: with an empty payload every matrix is the empty matrix, so (c,s) = (2,0) lifts (checked in Lean against this statement). " +
                     "Hand corollary, not a separate declaration: at (c,s) = (0,1) the scalar 2 is not a rational square, so the quarter turn lifts exactly at even k; together with samePureImage_iff in Klein64PayloadGramImage, k = 4 is the only payload dimension whose rank-one image is the four-coordinate image and whose quarter turn lifts."))),
                 DescribeRole.Theorem),
             Describe.Lean(
