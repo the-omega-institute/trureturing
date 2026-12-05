@@ -24,4 +24,15 @@ theorem check15_8_largeSecond : ∀ size : Fin 4, ∀ second : Fin 7,
     hasWitness15InFirstGroup 8 (size.val + 3) (second.val + 9) = false := by
   decide +kernel
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 3000000 in
+theorem check15_4_size5_second11 : hasWitness15InFirstGroup 4 5 11 = false := by
+  decide +kernel
+
+theorem check15_8_size3_second7 : hasWitness15InFirstGroup 8 3 7 = false := by
+  decide +kernel
+
+theorem check15_8_size3_second8 : hasWitness15InFirstGroup 8 3 8 = false := by
+  decide +kernel
+
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
