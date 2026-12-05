@@ -33,7 +33,7 @@ python3 -B tools/benchmarks/scoped_report.py plan --area "$area" --scope 218
 release=lean-modules-421806efbc64ae57be75f35f051c07e8327d8b36
 restore_candidate() {
     "$binary" restore-lake-seed --repository "$PWD" --targets-file "$area/targets" \
-        --issuer "$issuer" --utility-reader "$reader" --version "$release"
+        --utility-reader "$reader" --version "$release"
 }
 restore_candidate > "$area/adopted.json"
 mv .lake/build "$area/adopted-products"
