@@ -23,7 +23,7 @@ internal sealed class Klein64ExactPurityRankDocument : IScribeDocumentDefinition
                         + "rank exactly when r is 0, 1 or −1. The answer does not depend on the depth.")),
                     Paragraph(Text(
                         "A reachable output with sheet coordinates (X,Z) has purity (1+X²+Z²)/8. A trace-one input is "
-                        + "nonzero, so its rank is at least one, and a rank-two input reaches every reachable target. For "
+                        + "nonzero, so its rank is at least one, and every reachable target has a preparation of rank at most two. For "
                         + "nonzero r write m = r^(k+1). The proof shows that the least rank is one when 1 − (X/m)² − Z² is "
                         + "a sum of three rational squares, and two otherwise. When m² = 1 this deficit equals "
                         + "1 − X² − Z², a function of the purity. At r = 0 every reachable output lies on the segment "
@@ -32,10 +32,12 @@ internal sealed class Klein64ExactPurityRankDocument : IScribeDocumentDefinition
                         "For every other nonzero r the companion theorem below supplies two reachable outputs of equal purity "
                         + "with least ranks one and two. The physical channel uses 0 ≤ r ≤ 1, where the condition reads r = 0 or r = 1.")),
                     Paragraph(Text(
-                        "Both reachability hypotheses are needed. At r = 1 the output with coordinates (0,0) is I/8; it is "
+                        "Each reachability hypothesis is needed. At r = 1 the output with coordinates (0,0) is I/8; it is "
                         + "reachable, has purity 1/8 and least rank one. The diagonal matrix with entries 1/4, 1/4 and six "
                         + "zeros also has purity 1/8, but it is not an output, so it is unreachable and its least rank is 0. "
-                        + "Without the two hypotheses the left side would therefore fail at r = 1, while the right side holds.")),
+                        + "Taking these as the first and second target, the first is reachable, so dropping only the hypothesis "
+                        + "on the second target already makes the left side fail at r = 1, while the right side holds; "
+                        + "by symmetry the same holds for the first.")),
                     Paragraph(Text(
                         "At r = 1 or r = −1 the rule is explicit. Since 1 − X² − Z² = 2 − 8 tr(N²), a reachable target N "
                         + "has least rank one exactly when 2 − 8 tr(N²) is a sum of three rational squares, and least rank "
