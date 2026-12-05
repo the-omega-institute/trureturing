@@ -24,6 +24,11 @@ internal sealed class Klein64MatrixEntryHeightDocument : IScribeDocumentDefiniti
                     + "A common clearing multiplier must be divisible by 4D, by a Bézout identity "
                     + "for the primitive triple. Testing multiples of 4D leaves precisely the stated "
                     + "parity condition. For (a,b,D) = (0,1,1) the least multiplier is 4, while "
-                    + "for (1,0,1) it is 8."))),
+                    + "for (1,0,1) it is 8.")),
+                Paragraph(Text(
+                    "Positivity of D excludes the zero candidate, which cannot be a positive clearing multiplier. "
+                    + "Primitivity is necessary because (a,b,D) = (0,0,2) represents the same rational "
+                    + "coordinates as (0,0,1). Its matrix has least denominator 8, while applying the parity "
+                    + "formula to the unreduced triple would give 16."))),
             DescribeRole.Theorem))));
 }

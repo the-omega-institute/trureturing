@@ -18,6 +18,8 @@ Write the output coordinates as (a/D, b/D), with a and b integers, D positive, a
 
 The potentially nonzero entries have numerators D+b, D−b and a over 8D. A common clearing multiplier must be divisible by 4D, by a Bézout identity for the primitive triple. Testing multiples of 4D leaves precisely the stated parity condition. For (a,b,D) = (0,1,1) the least multiplier is 4, while for (1,0,1) it is 8.
 
+Positivity of D excludes the zero candidate, which cannot be a positive clearing multiplier. Primitivity is necessary because (a,b,D) = (0,0,2) represents the same rational coordinates as (0,0,1). Its matrix has least denominator 8, while applying the parity formula to the unreduced triple would give 16.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/Klein64MatrixEntryHeight.exact_height`
