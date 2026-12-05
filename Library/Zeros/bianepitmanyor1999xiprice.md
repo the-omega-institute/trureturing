@@ -846,39 +846,18 @@ $$
 This is a paper-level application at the specified observed first layer.
 The critical-line step in IPX36 supplies the cosine series used to obtain this sharp value.
 
-## Actual negative first-layer responses persist without an RH premise
+<a id="actual-negative-first-layer-responses-persist-without-an-rh-premise"></a>
 
-For the complementary case reuse
-[the existing actual regular-source family S5](../Arith/caveney2012sacaga.md#retain-the-original-oscillation-exponent-on-the-regular-ga1-source).
-If RH fails, it supplies an unbounded family of actual event-free
-own-price integers $N$, $A=\log N$, with
-$G(N)>e^\gamma(1+c_\eta A^{-\eta})$ for fixed
-$c_\eta>0$ and $0<\eta<1/2$. The source's already retained
-prime-local bridge gives the strict identity $N=N_A$; there is no
-new replacement of tied endpoints or separately chosen integer.
-On this same family,
+## Actual negative first-layer responses
+
+Apply the frozen theorem [riemannHypothesis](../../D5/S3/Zeros/GRH.lean) to
+IPX37. It gives the following value for the actual zeta function.
 
 $$
-T_A\Delta(N)
-\le-\frac{c_\eta}{2}A^{1/2-\eta}L\longrightarrow-\infty.
-$$
-
-IPX11 and $G_{2,A}(N)\ge0$ then give
-$T_AD_{1,A}(N)\le T_A\Delta(N)-c_++O(L^{-1})\to-\infty$.
-Together with IPX37 this establishes the paper-level dichotomy
-
-$$
-\liminf_{x\to\infty}T_{A_x}D_{1,A_x}(N_x)=
-\begin{cases}
--\kappa_\xi,&\text{if RH holds},\\
--\infty,&\text{if RH fails}.
-\end{cases}
+\liminf_{x\to\infty}T_{A_x}D_{1,A_x}(N_x)=-\kappa_\xi<0.
 \tag{IPX38}
 $$
 
-The frozen theorem [`riemannHypothesis`](../../D5/S3/Zeros/GRH.lean) selects the first branch for the actual
-zeta function, giving
-$\liminf_{x\to\infty}T_{A_x}D_{1,A_x}(N_x)=-\kappa_\xi<0$.
 Thus on an unbounded family of these actual strict CA integers,
 
 $$
