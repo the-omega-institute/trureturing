@@ -20,20 +20,20 @@ private abbrev signature : Signature :=
 private def observe (count : Bool → ℕ) : Realization signature :=
   realize signature (fun _ _ full => count full) (fun e => nomatch e)
 
-private abbrev arena (evenCount fullCount : ℕ) : Arena where
+private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ full : Bool, R.readout () () full = if full then fullCount else evenCount
+  Law R := ∀ full : Bool, R.readout () () full = if full then 32 else 44
 
-private theorem erased_fails : ¬ (arena 44 32).Law (observe (fun _ => 44)) := by
+private theorem erased_fails : ¬ arena.Law (observe (fun _ => 44)) := by
   intro law
   exact (by decide : (44 : ℕ) ≠ 32) (law true)
 
-def source : Registration (arena 44 32) (type_of% @signed_marked_orbit_count) where
-  actual := observe signedOrbitCount
+def source : Registration arena (type_of% @signed_marked_orbit_count) where
+  actual := realize signature (fun _ _ full => signedOrbitCount full) (fun e => nomatch e)
   bridge := Iff.rfl
   variation := ⟨signed_marked_orbit_count, observe (fun _ => 44), erased_fails⟩
   sensitivity :=
-    Reg.Support.SingleDependentReadout.sensitivity (arena 44 32).Law (observe signedOrbitCount)
+    Reg.Support.SingleDependentReadout.sensitivity arena.Law (observe signedOrbitCount)
       (observe (fun _ => 44)) erased_fails
   dependence := by
     intro _
@@ -48,11 +48,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64MarkedOrbits.source
   realizationSource := none
   generated := false
-  arena := .source ⟨arena 44 32⟩
-  objectArena := .source ⟨arena 44 32⟩
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source (arena 44 32) ⟨source⟩
+  realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature (fun _ _ full => signedOrbitCount full) (fun e => nomatch e))

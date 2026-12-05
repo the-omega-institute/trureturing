@@ -20,20 +20,20 @@ private abbrev signature : Signature :=
 private def observe (count : Bool → ℕ) : Realization signature :=
   realize signature (fun _ _ full => count full) (fun e => nomatch e)
 
-private abbrev arena (evenCount fullCount : ℕ) : Arena where
+private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ full : Bool, R.readout () () full = if full then fullCount else evenCount
+  Law R := ∀ full : Bool, R.readout () () full = if full then 11 else 14
 
-private theorem erased_fails : ¬ (arena 14 11).Law (observe (fun _ => 14)) := by
+private theorem erased_fails : ¬ arena.Law (observe (fun _ => 14)) := by
   intro law
   exact (by decide : (14 : ℕ) ≠ 11) (law true)
 
-def source : Registration (arena 14 11) (type_of% @projective_marked_orbit_count) where
-  actual := observe projectiveOrbitCount
+def source : Registration arena (type_of% @projective_marked_orbit_count) where
+  actual := realize signature (fun _ _ full => projectiveOrbitCount full) (fun e => nomatch e)
   bridge := Iff.rfl
   variation := ⟨projective_marked_orbit_count, observe (fun _ => 14), erased_fails⟩
   sensitivity :=
-    Reg.Support.SingleDependentReadout.sensitivity (arena 14 11).Law (observe projectiveOrbitCount)
+    Reg.Support.SingleDependentReadout.sensitivity arena.Law (observe projectiveOrbitCount)
       (observe (fun _ => 14)) erased_fails
   dependence := by
     intro _
@@ -48,11 +48,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64ProjectiveMarkedOrbits.source
   realizationSource := none
   generated := false
-  arena := .source ⟨arena 14 11⟩
-  objectArena := .source ⟨arena 14 11⟩
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source (arena 14 11) ⟨source⟩
+  realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature (fun _ _ full => projectiveOrbitCount full) (fun e => nomatch e))
