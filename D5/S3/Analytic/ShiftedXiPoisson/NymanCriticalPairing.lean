@@ -16,6 +16,8 @@ You may obtain a copy of the License at
     https://www.apache.org/licenses/LICENSE-2.0
 -/
 import D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapSeries
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+import Mathlib.Data.Nat.Choose.Sum
 
 /-! # Remainders at the critical finite-gap radius -/
 
@@ -207,5 +209,112 @@ private theorem positiveRemainder_one_cons_limit (rates : List ℝ) (s : ℝ)
   rw [← htarget]
   exact ((hshift.sub tendsto_const_nhds).add tendsto_const_nhds).congr
     (fun order => (hpartial order).symm)
+
+private theorem reciprocalProduct_perm {left right : List ℝ} (h : left.Perm right) (s : ℝ) :
+    reciprocalProduct left s = reciprocalProduct right s :=
+  (h.map fun rate => (1 + s * rate)⁻¹).prod_eq
+
+private theorem positiveRemainder_swap (a b : ℝ) (rates : List ℝ) (s : ℝ)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hs : 0 ≤ s) (order : ℕ) :
+    positiveRemainder (a :: b :: rates) order s =
+      positiveRemainder (b :: a :: rates) order s := by
+  let X := fun j => positiveRemainder (a :: rates) j s
+  let Y := fun j => positiveRemainder (b :: rates) j s
+  let A := fun j => positiveRemainder (a :: b :: rates) j s
+  let B := fun j => positiveRemainder (b :: a :: rates) j s
+  have h : ∀ j : ℕ, A j = B j ∧ a * (A j - X j) = b * (A j - Y j) := by
+    intro j
+    induction j with
+    | zero =>
+      have hab : A 0 = B 0 := by
+        simp only [A, B, positiveRemainder.eq_1]
+        exact reciprocalProduct_perm (List.Perm.swap _ _ _) s
+      refine ⟨hab, ?_⟩
+      have h₁ : 1 + s * a ≠ 0 := by positivity
+      have h₂ : 1 + s * b ≠ 0 := by positivity
+      simp only [A, X, Y, positiveRemainder.eq_1, reciprocalProduct, List.map_cons, List.prod_cons]
+      field_simp [h₁, h₂] <;> ring
+    | succ j ih =>
+      have hA : A (j + 1) = Y (j + 1) + a * A j := by
+        simp only [A, Y, positiveRemainder.eq_3]
+      have hB : B (j + 1) = X (j + 1) + b * B j := by
+        simp only [B, X, positiveRemainder.eq_3]
+      have hX : X (j + 1) = positiveRemainder rates (j + 1) s + a * X j := by
+        simp only [X, positiveRemainder.eq_3]
+      have hY : Y (j + 1) = positiveRemainder rates (j + 1) s + b * Y j := by
+        simp only [Y, positiveRemainder.eq_3]
+      refine ⟨?_, ?_⟩
+      · rw [hA, hB, hX, hY, ← ih.1]
+        linear_combination ih.2
+      · rw [hA, hX, hY]
+        linear_combination a * ih.2
+  exact (h order).1
+
+private theorem positiveRemainder_perm {left right : List ℝ} (h : left.Perm right)
+    (hr : ∀ rate ∈ left, 0 ≤ rate) (s : ℝ) (hs : 0 ≤ s) (order : ℕ) :
+    positiveRemainder left order s = positiveRemainder right order s := by
+  induction h generalizing order with
+  | nil => rfl
+  | cons rate h ih =>
+    induction order with
+    | zero =>
+      simp only [positiveRemainder.eq_1]
+      exact reciprocalProduct_perm (h.cons rate) s
+    | succ order ihOrder =>
+      simp only [positiveRemainder.eq_3, ihOrder]
+      rw [ih (fun r hmem => hr r (List.mem_cons_of_mem _ hmem))]
+  | swap a b l =>
+    apply positiveRemainder_swap _ _ _ _ _ _ hs
+    · exact hr _ (by simp)
+    · exact hr _ (by simp)
+  | trans h₁ h₂ ih₁ ih₂ =>
+    exact (ih₁ hr order).trans (ih₂ (fun rate hm => hr rate (h₁.mem_iff.mpr hm)) order)
+
+open Asymptotics
+
+private def binomialWeight (degree order : ℕ) : ℝ :=
+  ((order + degree).choose degree : ℝ)
+
+private theorem binomialWeight_one_le (degree order : ℕ) :
+    1 ≤ binomialWeight degree order := by
+  unfold binomialWeight
+  exact_mod_cast Nat.choose_pos (Nat.le_add_left degree order)
+
+private theorem sum_binomialWeight (degree order : ℕ) :
+    ∑ j ∈ Finset.range (order + 1), binomialWeight degree j =
+      binomialWeight (degree + 1) order := by
+  unfold binomialWeight
+  exact_mod_cast Nat.sum_range_add_choose order degree
+
+private theorem tendsto_sum_div_binomialWeight {f : ℕ → ℝ} {c : ℝ} (degree : ℕ)
+    (hf : Tendsto (fun n => f n / binomialWeight degree n) atTop (𝓝 c)) :
+    Tendsto (fun n => (∑ j ∈ Finset.range (n + 1), f j) / binomialWeight (degree + 1) n)
+      atTop (𝓝 c) := by
+  let g := binomialWeight degree
+  have gpos (n : ℕ) : 0 < g n := zero_lt_one.trans_le (binomialWeight_one_le degree n)
+  have hdiv : Tendsto (fun n => (f n - c * g n) / g n) atTop (𝓝 0) := by
+    have hsub : Tendsto (fun n => f n / g n - c) atTop (𝓝 0) := by
+      simpa only [sub_self] using hf.sub (tendsto_const_nhds (x := c))
+    refine hsub.congr fun n => ?_
+    rw [sub_div, mul_div_cancel_right₀ _ (gpos n).ne']
+  have ho : (fun n => f n - c * g n) =o[atTop] g :=
+    (isLittleO_iff_tendsto (fun n hz => ((gpos n).ne' hz).elim)).mpr hdiv
+  have hsum : Tendsto (fun n => ∑ j ∈ Finset.range n, g j) atTop atTop := by
+    refine tendsto_atTop_mono (fun n => ?_) tendsto_natCast_atTop_atTop
+    calc
+      (n : ℝ) = ∑ _ ∈ Finset.range n, (1 : ℝ) := by simp
+      _ ≤ _ := Finset.sum_le_sum fun j _ => binomialWeight_one_le degree j
+  have hsmall := (ho.sum_range (fun n => (gpos n).le) hsum).tendsto_div_nhds_zero
+  have hshift := (tendsto_add_atTop_iff_nat 1).mpr hsmall
+  have hnorm (n : ℕ) :
+      (∑ j ∈ Finset.range (n + 1), (f j - c * g j)) /
+        (∑ j ∈ Finset.range (n + 1), g j) =
+      (∑ j ∈ Finset.range (n + 1), f j) / binomialWeight (degree + 1) n - c := by
+    change _ / (∑ j ∈ Finset.range (n + 1), binomialWeight degree j) = _
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
+    simp only [g, sum_binomialWeight, sub_div]
+    rw [mul_div_cancel_right₀ _ (zero_lt_one.trans_le (binomialWeight_one_le _ _)).ne']
+  have hzero := hshift.congr hnorm
+  simpa only [zero_add, sub_add_cancel] using hzero.add (tendsto_const_nhds (x := c))
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
