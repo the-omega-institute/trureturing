@@ -110,6 +110,90 @@ theorem fourGroup_length_cases {α : Type*} [Fintype α] {m n : ℕ}
     obtain ⟨t, ht⟩ := parity
     exact ⟨n / 2, by omega⟩
 
+private theorem fifteen_base_bound_of_weight_sum {α : Type*} [Fintype α] {n : ℕ}
+    (e : α ≃ Fin 15) (w : α → ℤ) (bal : Balanced n e w)
+    (four : (magnitudes w).card = 4) (pos : ∀ k ∈ magnitudes w, 0 < k)
+    (sizes : ∀ k ∈ magnitudes w, 3 ≤ (group w k).card) (zero : ∑ v, w v = 0) :
+    n ≤ 9 := by
+  classical
+  by_contra! hn
+  have existsTriple : ∃ k ∈ magnitudes w, (group w k).card = 3 := by
+    by_contra! h
+    have hsum := sum_le_sum (s := magnitudes w)
+      (g := fun k => (group w k).card) (f := fun _ => 4)
+      (fun k hk => show 4 ≤ (group w k).card by have := sizes k hk; have := h k hk; omega)
+    rw [card_groups e w] at hsum
+    simp [four] at hsum
+  obtain ⟨k, hk, h3⟩ := existsTriple
+  have unique (j : ℕ) (hj : j ∈ magnitudes w) (hj3 : (group w j).card = 3) : j = k := by
+    by_contra hne
+    obtain ⟨a, b, c, ha, hb, hc, hab, habc, _⟩ := triple e w bal hk (pos k hk) h3
+    obtain ⟨d, f, g, hd, hf, hg, hdf, hdfg, _⟩ := triple e w bal hj (pos j hj) hj3
+    have cross {x y : α} (hx : x ∈ group w k) (hy : y ∈ group w j) :
+        (e x).val ≠ (e y).val := by
+      intro he
+      have hxy := e.injective (Fin.ext he)
+      exact hne ((mem_filter.mp hy).2.symm.trans (hxy ▸ (mem_filter.mp hx).2))
+    have dab : (e a).val ≠ (e b).val := fun h => hab (e.injective (Fin.ext h))
+    have ddf : (e d).val ≠ (e f).val := fun h => hdf (e.injective (Fin.ext h))
+    have hlow : 6 ≤ (e a).val + (e b).val + (e d).val + (e f).val := by
+      have := cross ha hd
+      have := cross ha hf
+      have := cross hb hd
+      have := cross hb hf
+      omega
+    have hhigh : (e c).val + (e g).val ≤ 27 := by
+      have := (e c).isLt
+      have := (e g).isLt
+      have := cross hc hg
+      omega
+    simp only [label] at habc hdfg
+    omega
+  have sumOthers : (∑ j ∈ (magnitudes w).erase k, (group w j).card) = 12 := by
+    have hs := card_groups e w
+    rw [← sum_erase_add _ _ hk, h3] at hs
+    omega
+  have otherFour (j : ℕ) (hj : j ∈ (magnitudes w).erase k) : (group w j).card = 4 := by
+    have larger (i : ℕ) (hi : i ∈ (magnitudes w).erase k) : 4 ≤ (group w i).card := by
+      have h := sizes i (mem_of_mem_erase hi)
+      have hne := (mem_erase.mp hi).1
+      by_contra! less
+      exact hne (unique i (mem_of_mem_erase hi) (by omega))
+    have hl := sum_le_sum (s := ((magnitudes w).erase k).erase j)
+      (f := fun _ => 4) fun i hi => larger i (mem_of_mem_erase hi)
+    rw [← sum_erase_add _ _ hj] at sumOthers
+    simp [card_erase_of_mem hj, card_erase_of_mem hk, four] at hl
+    have := larger j hj
+    omega
+  have otherZero (j : ℕ) (hj : j ∈ (magnitudes w).erase k) :
+      (∑ v ∈ group w j, w v) = 0 := by
+    have hj' := mem_of_mem_erase hj
+    have hpos := pos j hj'
+    have ⟨hp, hq⟩ := sign_cards_pos e w bal hj'
+    have split := card_group w hpos
+    rw [otherFour j hj] at split
+    have hp' : (positive w j).card ≠ 1 := by
+      intro one
+      have := one_side_lt_three_of_bound e (by omega) one (bal j hj')
+      omega
+    have hq' : (negative w j).card ≠ 1 := by
+      intro one
+      have := one_side_lt_three_of_bound e (by omega) one (bal j hj').symm
+      omega
+    have eq : (positive w j).card = (negative w j).card := by omega
+    rw [sum_weight_group w hpos, eq, sub_self, zero_mul]
+  have hkzero : (∑ v ∈ group w k, w v) = 0 := by
+    rw [← sum_groups w w, ← sum_erase_add _ _ hk, sum_eq_zero otherZero, zero_add] at zero
+    exact zero
+  have ⟨hp, hq⟩ := sign_cards_pos e w bal hk
+  have split := card_group w (pos k hk)
+  rw [h3] at split
+  rw [sum_weight_group w (pos k hk), mul_eq_zero] at hkzero
+  rcases hkzero with hz | hz
+  · omega
+  · have := pos k hk
+    omega
+
 /-- The length and base-order restrictions for an unshifted attachment of a single
 directed cycle at exactly four vertices of a finite labeled oriented DDM base. -/
 theorem oneCycle_fourNode_length_cases {V : Type} [Fintype V]
@@ -142,7 +226,8 @@ private theorem cycle_checker {L n : ℕ} (hL : 3 ≤ L)
     simp only [magnitudes, mem_image, mem_univ, true_and, hw]
     exact ⟨fun ⟨i, hi⟩ => ⟨t i, hi⟩,
       fun ⟨v, hv⟩ => ⟨t.symm v, by simpa only [Equiv.apply_symm_apply] using hv⟩⟩
-  apply OddSearch.hasWitness_of_cycle hL e (fun i => by simpa only [hw i] using fits (t i)) ?_ (hm.symm ▸ four)
+  apply OddSearch.hasWitness_of_cycle hL e
+    (fun i => by simpa only [hw i] using fits (t i)) ?_ (hm.symm ▸ four)
   intro k hk
   have transfer (z : ℤ) :
       (∑ i : Fin L, if cycleWeight e i = z then label n e i else 0) =
@@ -152,13 +237,13 @@ private theorem cycle_checker {L n : ℕ} (hL : 3 ≤ L)
 
 /-- A single directed cycle attaching at four distinct vertices of a finite
 labeled oriented DDM base has length at least fifteen. At length fifteen the
-base order is even and lies between four and twelve. -/
+base order is one of four, six and eight. -/
 theorem oneCycle_fourNode_length_ge_fifteen {V : Type} [Fintype V]
     {G : Digraph V} {g : V → ℤ} (hG : Std.Asymm G.Adj) (hg : IsDDMLabeling G g)
     {L : ℕ} (hL : 3 ≤ L) [NeZero L]
     (h : ∃ h, WeightedSum.UnshiftedAttachment 4 G g (WeightedSum.cycles 1 L) h) :
     4 ≤ Fintype.card V ∧
-      (16 ≤ L ∨ (L = 15 ∧ Fintype.card V ≤ 12 ∧ Even (Fintype.card V))) := by
+      (16 ≤ L ∨ (L = 15 ∧ Fintype.card V ≤ 8 ∧ Even (Fintype.card V))) := by
   obtain ⟨hn, large | ⟨rfl, hn₅⟩ | fifteen⟩ :=
     oneCycle_fourNode_length_cases hG hg hL h
   · exact ⟨hn, Or.inl large⟩
@@ -167,9 +252,21 @@ theorem oneCycle_fourNode_length_ge_fifteen {V : Type} [Fintype V]
     obtain ⟨fits, bal, four⟩ := (cycleLabelAt_iff hL _ e).mp ho
     have found := cycle_checker hL e fits bal four
     rw [hn₅, OddSearch.check13_5] at found
-    contradiction
-  · exact ⟨hn, Or.inr fifteen⟩
+    exact Bool.noConfusion found
+  · obtain ⟨rfl, _, even⟩ := fifteen
+    obtain ⟨o, ho⟩ := (WeightedSum.exists_cycleLabelAt_iff_attachment hL hG hg).mpr h
+    obtain ⟨e, rfl⟩ := exists_oneBased ho.1
+    obtain ⟨fits, bal, four⟩ := (cycleLabelAt_iff hL _ e).mp ho
+    let w := rowWeight e
+    have pos : ∀ k ∈ magnitudes w, 0 < k := by
+      intro k hk
+      obtain ⟨v, _, rfl⟩ := mem_image.mp hk
+      exact (fits v).1
+    have upper := fifteen_base_bound_of_weight_sum e w bal four pos
+      (fun k hk => group_card_ge_three e w bal hk (pos k hk)) (rowWeight_sum e)
+    have ⟨t, ht⟩ := even
+    exact ⟨hn, Or.inr ⟨rfl, by omega, even⟩⟩
+
+#print axioms oneCycle_fourNode_length_ge_fifteen
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle
-
-#print axioms D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.oneCycle_fourNode_length_ge_fifteen
