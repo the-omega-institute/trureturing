@@ -353,4 +353,44 @@ private theorem positiveRemainder_replicate_one_limit (rates : List ℝ) (s : �
     rw [positiveRemainder_one_cons tail s order]
     ring
 
+private theorem positiveRemainder_replicate_one_le (rates : List ℝ) (s : ℝ)
+    (hs : 0 ≤ s) (hr : ∀ rate ∈ rates, 0 ≤ rate ∧ rate < 1) (degree order : ℕ) :
+    positiveRemainder (List.replicate (degree + 1) 1 ++ rates) order s ≤
+      binomialWeight degree order * (reciprocalProduct rates (-1) / (1 + s)) := by
+  induction degree generalizing order with
+  | zero =>
+    have hmono : Monotone (fun j : ℕ => positiveRemainder (1 :: rates) j s) := by
+      apply monotone_nat_of_le_succ
+      intro j
+      simp only [positiveRemainder.eq_3, one_mul]
+      exact le_add_of_nonneg_left
+        (positiveRemainder_nonneg rates (fun r hm => (hr r hm).1) s hs (j + 1))
+    have hle : positiveRemainder (1 :: rates) order s ≤
+        reciprocalProduct rates (-1) / (1 + s) :=
+      ge_of_tendsto (positiveRemainder_one_cons_limit rates s hs hr)
+        ((eventually_ge_atTop order).mono fun j hj => hmono hj)
+    simpa [binomialWeight] using hle
+  | succ degree ih =>
+    let tail := List.replicate (degree + 1) (1 : ℝ) ++ rates
+    have htail : ∀ r ∈ tail, 0 ≤ r := by
+      intro r hm
+      rcases List.mem_append.mp hm with hunit | hrest
+      · simp [List.eq_of_mem_replicate hunit]
+      · exact (hr r hrest).1
+    have hzero : positiveRemainder (1 :: tail) 0 s ≤ positiveRemainder tail 0 s := by
+      have hinv : (1 + s)⁻¹ ≤ 1 :=
+        (inv_le_one₀ (by positivity)).2 (le_add_of_nonneg_right hs)
+      rw [show positiveRemainder (1 :: tail) 0 s =
+        (1 + s)⁻¹ * positiveRemainder tail 0 s by
+          simp [positiveRemainder, reciprocalProduct]]
+      exact mul_le_of_le_one_left (positiveRemainder_nonneg tail htail s hs 0) hinv
+    change positiveRemainder (1 :: tail) order s ≤ _
+    rw [positiveRemainder_one_cons tail s order]
+    calc
+      _ ≤ ∑ j ∈ Finset.range (order + 1), positiveRemainder tail j s := by linarith
+      _ ≤ ∑ j ∈ Finset.range (order + 1),
+          binomialWeight degree j * (reciprocalProduct rates (-1) / (1 + s)) :=
+        Finset.sum_le_sum fun j _ => ih j
+      _ = _ := by rw [← Finset.sum_mul, sum_binomialWeight]
+
 end D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
