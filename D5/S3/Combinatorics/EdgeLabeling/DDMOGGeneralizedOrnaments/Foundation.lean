@@ -1,0 +1,244 @@
+/- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments/Foundation
+   generality: I
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:helper-for-open-problem-resolution)
+   anchors: []
+   utility: none
+   digest: Foundational graph, balance and consecutive-label infrastructure for generalized DDMOG ornaments. -/
+
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
+
+/-! Foundational definitions and balance lemmas for generalized DDMOG ornaments. -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGGeneralizedOrnaments
+
+open AceskaLortRippergerSparsest14 DDMOGSparsest24 Finset
+
+variable {V W : Type} [Fintype V] [Fintype W]
+
+/-- Keep both internal relations and prescribe the two directions of cross arcs. -/
+def join (G : Digraph V) (H : Digraph W) (toHigh : V → W → Prop)
+    (toBase : W → V → Prop) : Digraph (V ⊕ W) where
+  Adj
+    | .inl v, .inl u => G.Adj v u
+    | .inr x, .inr y => H.Adj x y
+    | .inl v, .inr x => toHigh v x
+    | .inr x, .inl v => toBase x v
+
+open Classical in
+/-- Base vertices incident to at least one cross arc, counted once each. -/
+noncomputable def sites (toHigh : V → W → Prop) (toBase : W → V → Prop) : Finset V :=
+  univ.filter fun v => ∃ x, toHigh v x ∨ toBase x v
+
+/-- An oriented join with a given DDM base labeling and exactly `s` attachment sites.
+The joined consecutive labeling forces the ornament labels to be the upper block. -/
+structure Attachment (s : ℕ) (G : Digraph V) (g : V → ℤ) (H : Digraph W)
+    (h : W → ℤ) (toHigh : V → W → Prop) (toBase : W → V → Prop) : Prop where
+  baseDDM : IsDDMLabeling G g
+  oriented : Std.Asymm (join G H toHigh toBase).Adj
+  jointDDM : IsDDMLabeling (join G H toHigh toBase) (Sum.elim g h)
+  card_sites : (sites toHigh toBase).card = s
+
+open Classical in
+private noncomputable def contribution {A : Type} [Fintype A]
+    (f : A → ℤ) (incoming outgoing : A → Prop) : ℤ :=
+  (∑ x, if incoming x then f x else 0) - (∑ x, if outgoing x then f x else 0)
+
+private theorem join_weight_base (G : Digraph V) (g : V → ℤ) (H : Digraph W)
+    (h : W → ℤ) (toHigh : V → W → Prop) (toBase : W → V → Prop) (v : V) :
+    weight (join G H toHigh toBase) (Sum.elim g h) (.inl v) =
+      weight G g v + contribution h (fun x => toBase x v) (toHigh v) := by
+  classical
+  simp only [weight, contribution, Set.mem_ofPred_eq, Fintype.sum_sum_type, join,
+    Sum.elim_inl, Sum.elim_inr]
+  exact add_sub_add_comm ..
+
+private theorem join_weight_high (G : Digraph V) (g : V → ℤ) (H : Digraph W)
+    (h : W → ℤ) (toHigh : V → W → Prop) (toBase : W → V → Prop) (x : W) :
+    weight (join G H toHigh toBase) (Sum.elim g h) (.inr x) =
+      weight H h x + contribution g (fun v => toHigh v x) (toBase x) := by
+  classical
+  simp only [weight, contribution, Set.mem_ofPred_eq, Fintype.sum_sum_type, join,
+    Sum.elim_inl, Sum.elim_inr]
+  rw [add_sub_add_comm, add_comm]
+  rfl
+
+private def label {n : ℕ} (i : Fin n) : ℤ := (i.val : ℤ) + 1
+
+private theorem shifted_label_bijOn (n k : ℕ) :
+    Set.BijOn (fun i : Fin k => (n : ℤ) + label i) Set.univ
+      (Set.Icc ((n : ℤ) + 1) ((n : ℤ) + k)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro i _
+    have hi := i.isLt
+    change (n : ℤ) + 1 ≤ (n : ℤ) + ((i.val : ℤ) + 1) ∧
+      (n : ℤ) + ((i.val : ℤ) + 1) ≤ (n : ℤ) + k
+    omega
+  · intro i _ j _ he
+    apply Fin.ext
+    dsimp [label] at he
+    omega
+  · intro a ha
+    change (n : ℤ) + 1 ≤ a ∧ a ≤ (n : ℤ) + k at ha
+    refine ⟨⟨(a - n - 1).toNat, by omega⟩, Set.mem_univ _, ?_⟩
+    dsimp [label]
+    omega
+
+private theorem label_consecutive (n : ℕ) : IsConsecutiveLabeling (@label n) := by
+  simpa [IsConsecutiveLabeling] using shifted_label_bijOn 0 n
+
+private theorem consecutive_pos_and_injective {A : Type} [Fintype A] {f : A → ℤ}
+    (hf : IsConsecutiveLabeling f) : (∀ v, 0 < f v) ∧ Function.Injective f := by
+  refine ⟨fun v => ?_, fun v u he => hf.injOn (Set.mem_univ v) (Set.mem_univ u) he⟩
+  have hv := (hf.mapsTo (Set.mem_univ v)).1
+  omega
+
+private theorem consecutive_join {g : V → ℤ} {h : W → ℤ}
+    (hg : IsConsecutiveLabeling g)
+    (hh : Set.BijOn h Set.univ
+      (Set.Icc ((Fintype.card V : ℤ) + 1) ((Fintype.card V : ℤ) + Fintype.card W))) :
+    IsConsecutiveLabeling (Sum.elim g h) := by
+  rw [IsConsecutiveLabeling, Fintype.card_sum, Nat.cast_add]
+  refine ⟨?_, ?_, ?_⟩
+  · rintro (v | x) _
+    · obtain ⟨hl, hu⟩ := hg.mapsTo (Set.mem_univ v)
+      change 1 ≤ g v ∧ g v ≤ (Fintype.card V : ℤ) + Fintype.card W
+      omega
+    · obtain ⟨hl, hu⟩ := hh.mapsTo (Set.mem_univ x)
+      change 1 ≤ h x ∧ h x ≤ (Fintype.card V : ℤ) + Fintype.card W
+      omega
+  · rintro (v | x) _ (u | y) _ he
+    · exact congrArg Sum.inl (hg.injOn (Set.mem_univ _) (Set.mem_univ _) he)
+    · have hv := (hg.mapsTo (Set.mem_univ v)).2
+      have hy := (hh.mapsTo (Set.mem_univ y)).1
+      change g v = h y at he
+      omega
+    · have hx := (hh.mapsTo (Set.mem_univ x)).1
+      have hu := (hg.mapsTo (Set.mem_univ u)).2
+      change h x = g u at he
+      omega
+    · exact congrArg Sum.inr (hh.injOn (Set.mem_univ _) (Set.mem_univ _) he)
+  · intro a ha
+    change 1 ≤ a ∧ a ≤ (Fintype.card V : ℤ) + Fintype.card W at ha
+    by_cases hle : a ≤ (Fintype.card V : ℤ)
+    · obtain ⟨v, -, hv⟩ := hg.surjOn (show a ∈ Set.Icc 1 _ from ⟨ha.1, hle⟩)
+      exact ⟨.inl v, Set.mem_univ _, hv⟩
+    · obtain ⟨x, -, hx⟩ := hh.surjOn (show a ∈ Set.Icc _ _ from ⟨by omega, ha.2⟩)
+      exact ⟨.inr x, Set.mem_univ _, hx⟩
+
+private theorem empty_weight {A : Type} [Fintype A] (f : A → ℤ) (v : A) :
+    weight (⊥ : Digraph A) f v = 0 := by
+  classical
+  simp [weight]
+
+private theorem empty_edgeCount {A : Type} [Fintype A] : edgeCount (⊥ : Digraph A) = 0 := by
+  classical
+  rw [edgeCount, Fintype.card_subtype]
+  simp
+
+private theorem high_labels {s : ℕ} {G : Digraph V} {g : V → ℤ} {H : Digraph W}
+    {h : W → ℤ} {P : V → W → Prop} {Q : W → V → Prop}
+    (A : Attachment s G g H h P Q) :
+    Set.BijOn h Set.univ
+      (Set.Icc ((Fintype.card V : ℤ) + 1) ((Fintype.card V : ℤ) + Fintype.card W)) := by
+  have hg := A.baseDDM.1
+  have hj := A.jointDDM.1
+  rw [IsConsecutiveLabeling, Fintype.card_sum, Nat.cast_add] at hj
+  refine ⟨?_, ?_, ?_⟩
+  · intro x _
+    obtain ⟨hl, hu⟩ := hj.mapsTo (Set.mem_univ (Sum.inr x))
+    change 1 ≤ h x at hl
+    change h x ≤ (Fintype.card V : ℤ) + Fintype.card W at hu
+    refine ⟨?_, hu⟩
+    by_contra! hc
+    obtain ⟨v, -, hv⟩ := hg.surjOn (show h x ∈ Set.Icc 1 _ from ⟨hl, by omega⟩)
+    have he : Sum.inl v = Sum.inr x := hj.injOn (Set.mem_univ _) (Set.mem_univ _) hv
+    cases he
+  · intro x _ y _ he
+    exact Sum.inr.inj (hj.injOn (Set.mem_univ (Sum.inr x)) (Set.mem_univ (Sum.inr y)) he)
+  · intro a ha
+    change (Fintype.card V : ℤ) + 1 ≤ a ∧
+      a ≤ (Fintype.card V : ℤ) + Fintype.card W at ha
+    obtain ⟨v | x, -, he⟩ := hj.surjOn (show a ∈ Set.Icc 1 _ from ⟨by omega, ha.2⟩)
+    · have hv := (hg.mapsTo (Set.mem_univ v)).2
+      change g v = a at he
+      omega
+    · exact ⟨x, Set.mem_univ _, he⟩
+
+omit [Fintype W] in
+private theorem exists_high_indices {h : W → ℤ} (n k : ℕ)
+    (hh : Set.BijOn h Set.univ (Set.Icc ((n : ℤ) + 1) ((n : ℤ) + k))) :
+    ∃ e : Fin k ≃ W, ∀ i, h (e i) = (n : ℤ) + label i := by
+  classical
+  have witness (i : Fin k) : ∃ x, h x = (n : ℤ) + label i := by
+    obtain ⟨x, -, hx⟩ := hh.surjOn ((shifted_label_bijOn n k).mapsTo (Set.mem_univ i))
+    exact ⟨x, hx⟩
+  choose f hf using witness
+  have hinj : Function.Injective f := by
+    intro i j he
+    apply (shifted_label_bijOn n k).injOn (Set.mem_univ i) (Set.mem_univ j)
+    change (n : ℤ) + label i = (n : ℤ) + label j
+    rw [← hf i, ← hf j, he]
+  have hsur : Function.Surjective f := by
+    intro x
+    obtain ⟨i, -, hi⟩ := (shifted_label_bijOn n k).surjOn (hh.mapsTo (Set.mem_univ x))
+    exact ⟨i, hh.injOn (Set.mem_univ _) (Set.mem_univ _) ((hf i).trans hi)⟩
+  exact ⟨Equiv.ofBijective f ⟨hinj, hsur⟩, hf⟩
+
+open Classical in
+private noncomputable def sign (incoming outgoing : Prop) : ℤ :=
+  (if incoming then 1 else 0) - (if outgoing then 1 else 0)
+
+private theorem sign_bounds (a b : Prop) : -1 ≤ sign a b ∧ sign a b ≤ 1 := by
+  classical
+  by_cases ha : a <;> by_cases hb : b <;> simp [sign, ha, hb]
+
+private theorem sign_ne_zero {a b : Prop} (hab : ¬ (a ∧ b)) :
+    sign a b ≠ 0 ↔ a ∨ b := by
+  classical
+  by_cases ha : a <;> by_cases hb : b <;> simp_all [sign]
+
+private theorem contribution_eq_sum {T : Type} [Fintype T] (f : T → ℤ)
+    (p q : T → Prop) :
+    contribution f p q = ∑ i, sign (p i) (q i) * f i := by
+  classical
+  rw [contribution, ← sum_sub_distrib]
+  apply sum_congr rfl
+  intro i _
+  by_cases hp : p i <;> by_cases hq : q i <;> simp [sign, hp, hq]
+
+private theorem balanced_base_row {s : ℕ} {G : Digraph V} {g : V → ℤ} {H : Digraph W}
+    {h : W → ℤ} {P : V → W → Prop} {Q : W → V → Prop}
+    (A : Attachment s G g H h P Q) (v : V) :
+    (∑ x, sign (Q x v) (P v x) * h x) = 0 := by
+  have he := join_weight_base G g H h P Q v
+  rw [weight_eq_zero A.jointDDM, weight_eq_zero A.baseDDM, zero_add, contribution_eq_sum] at he
+  exact he.symm
+
+private theorem reverse_sign (a b : Prop) : sign a b = -sign b a := by
+  classical
+  unfold sign
+  omega
+
+open Classical in
+private theorem weight_high_eq_cross {s : ℕ} {G : Digraph V} {g : V → ℤ} {H : Digraph W}
+    {h : W → ℤ} {P : V → W → Prop} {Q : W → V → Prop}
+    (A : Attachment s G g H h P Q) (x : W) :
+    weight H h x = ∑ v ∈ sites P Q, sign (Q x v) (P v x) * g v := by
+  have he := join_weight_high G g H h P Q x
+  rw [weight_eq_zero A.jointDDM, contribution_eq_sum] at he
+  simp_rw [reverse_sign (P _ x), neg_mul, sum_neg_distrib] at he
+  have hs : (∑ v ∈ sites P Q, sign (Q x v) (P v x) * g v) =
+      ∑ v, sign (Q x v) (P v x) * g v := by
+    apply sum_subset (subset_univ _)
+    intro v _ hv
+    have hn : ¬(P v x ∨ Q x v) := fun hx =>
+      hv (mem_filter.mpr ⟨mem_univ _, x, hx⟩)
+    simp [sign, not_or.mp hn]
+  rw [hs]
+  omega
+
+end D5.S3.Combinatorics.EdgeLabeling.DDMOGGeneralizedOrnaments
