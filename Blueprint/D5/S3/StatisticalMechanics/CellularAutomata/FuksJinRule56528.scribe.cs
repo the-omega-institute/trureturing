@@ -8,7 +8,7 @@ internal sealed class FuksJinRule56528Document : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/StatisticalMechanics/CellularAutomata/FuksJinRule56528";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/CellularAutomata/fuksjin2020numberconserving");
+        LibraryNoteRef.Create("D5/L/Recurrence/fuksjin2020numberconserving");
     private static readonly Formula P = F.Id("p"), B = F.Id("b"), N = F.Id("n");
     private static readonly Formula Q = Subtract(D(1), P);
     private static readonly Formula R = Power(Parenthesized(Q), D(2));
