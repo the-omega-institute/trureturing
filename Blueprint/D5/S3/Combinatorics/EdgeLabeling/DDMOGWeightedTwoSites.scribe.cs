@@ -17,13 +17,13 @@ internal sealed class DDMOGWeightedTwoSitesDocument : IScribeDocumentDefinition
             AssessedProvenance.FromRepo(
                 LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality")),
             Blocks(
-                Paragraph(Text("This is the two-site case through order seven of the sparsest ornament question. "
+                Paragraph(Text("This is the two-site case through order seven of the sparsest ornament question in §4. "
                     + "The base is finite and oriented with a specified consecutive DDM labeling. The ornament uses "
                     + "each label from n + 1 through n + k once, where n is the base order and k the ornament order. "
                     + "Its internal weight is the incoming neighbor label sum minus the outgoing neighbor label sum. "
                     + "A positive weight sends one arc to its base label, a negative weight receives one arc from "
                     + "its magnitude, and zero gives no cross arc. Exactly two distinct base labels meet a cross arc. "
-                    + "Isolated ornament vertices are allowed. <https://arxiv.org/html/2606.16001v3#S5> "
+                    + "Isolated ornament vertices are allowed. <https://arxiv.org/html/2606.16001v3#S4> "
                     + "<https://arxiv.org/html/2611.10196v1#S1.Thmtheorem4>")),
                 Paragraph(Text("At either active site the positive and negative classes have equal label sums. "
                     + "The labels are distinct and positive, so each site uses at least three labels. The "

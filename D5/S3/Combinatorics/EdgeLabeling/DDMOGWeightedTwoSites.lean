@@ -9,7 +9,7 @@
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 
 /-! The two-site case through order seven of the sparsest ornament question
-in arXiv:2606.16001v3, Section 5. -/
+in arXiv:2606.16001v3, §4. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -85,26 +85,7 @@ private def excludesEight (n a b : ℕ) : Bool :=
 
 open DDMOGThreeNodeOrnaments.WeightedSum
   (AdmissibleWeights attachmentNodes joinLabels joined_consecutive
-    ornament_weight_zero weightedJoin_asymm ite_classical)
-
-private theorem baseWeight {V W : Type} [Fintype V] [Fintype W]
-    (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h : W → ℤ) (v : V) :
-    weight (weightedJoin G g H h) (joinLabels g h) (.inl v) =
-      weight G g v + ((∑ x, if weight H h x = g v then h x else 0) -
-        ∑ x, if weight H h x = -g v then h x else 0) := by
-  classical
-  rw [weight.eq_def (weightedJoin G g H h)]
-  simp only [Fintype.sum_sum_type, Set.mem_ofPred_eq, weightedJoin, joinLabels,
-    Sum.elim_inl, Sum.elim_inr, weight.eq_def G g v]
-  calc
-    _ = ((∑ x : V, if G.Adj x v then g x else 0) +
-          (∑ x : W, if weight H h x = g v then h x else 0)) -
-        ((∑ x : V, if G.Adj v x then g x else 0) +
-          (∑ x : W, if weight H h x = -g v then h x else 0)) := by
-      congr 2 <;> apply sum_congr rfl <;> intro x _ <;> exact ite_cond_congr rfl
-    _ = _ := by
-      simp only [ite_classical]
-      omega
+    ornament_weight_zero weightedJoin_asymm base_weight)
 
 private theorem offsets {W : Type} [Fintype W] {n k : ℕ} {h : W → ℤ}
     (hcard : Fintype.card W = k)
@@ -190,7 +171,7 @@ private theorem balances {V W : Type} [Fintype V] [Fintype W] {k : ℕ}
   have ah : a ≤ Fintype.card V := hxa ▸ fit x
   obtain ⟨v, _, hv⟩ := hg.1.surjOn
     (show (a : ℤ) ∈ Set.Icc 1 (Fintype.card V : ℤ) from ⟨by omega, by exact_mod_cast ah⟩)
-  have hw := baseWeight G g H h v
+  have hw := base_weight G g H h v
   rw [DDMOGSparsest24.weight_eq_zero hg v, DDMOGSparsest24.weight_eq_zero hj (.inl v), hv] at hw
   have heq : (∑ x, if weight H h x = (a : ℤ) then h x else 0) =
       ∑ x, if weight H h x = -(a : ℤ) then h x else 0 := by omega
@@ -499,7 +480,7 @@ private theorem witness_attaches :
     cases v with
     | inr v => exact ornament_weight_zero hg.1 hadm v
     | inl v =>
-      rw [baseWeight, DDMOGSparsest24.weight_eq_zero hg v]
+      rw [base_weight, DDMOGSparsest24.weight_eq_zero hg v]
       simp only [witness_weight, zero_add, Nat.cast_zero]
       have check : ∀ v : Fin 2,
           (∑ x, if witnessWeights x = g v then witnessLabel x else 0) -

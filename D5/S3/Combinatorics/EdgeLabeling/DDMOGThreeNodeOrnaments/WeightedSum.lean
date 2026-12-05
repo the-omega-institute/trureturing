@@ -3,7 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedTwoSites.twoSites_minimum; premises=D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/WeightedSum.base_weight,D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/WeightedSum.weightedJoin_asymm,D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/WeightedSum.joined_consecutive,D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/WeightedSum.ornament_weight_zero
    digest: The unshifted weighted sum and its cycle-label correspondence. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
@@ -108,7 +108,7 @@ private theorem cycleWeight_eq_weight (n : ℕ) (o : Positions p L → ℤ) (x :
 end Cycles
 
 /-- Use the same decision procedure on both sides of a weight calculation. -/
-theorem ite_classical {P : Prop} (d : Decidable P) (a b : ℤ) :
+private theorem ite_classical {P : Prop} (d : Decidable P) (a b : ℤ) :
     @ite ℤ P d a b = @ite ℤ P (Classical.propDecidable P) a b := by
   rw [Subsingleton.elim d (Classical.propDecidable P)]
 
@@ -277,6 +277,25 @@ theorem ornament_weight_zero {G : Digraph V} {g : V → ℤ} {H : Digraph W}
   · rw [hneg, neg_neg, labelSum_eq hg, labelSum_eq_zero hg (by omega)]
     omega
 
+/-- A base vertex gains the incoming ornament label sum and loses the outgoing one. -/
+theorem base_weight (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h : W → ℤ) (v : V) :
+    weight (weightedJoin G g H h) (joinLabels g h) (.inl v) =
+      weight G g v + ((∑ x, if weight H h x = g v then h x else 0) -
+        ∑ x, if weight H h x = -g v then h x else 0) := by
+  classical
+  rw [weight.eq_def (weightedJoin G g H h)]
+  simp only [Fintype.sum_sum_type, Set.mem_ofPred_eq, weightedJoin, joinLabels,
+    Sum.elim_inl, Sum.elim_inr, weight.eq_def G g v]
+  calc
+    _ = ((∑ x : V, if G.Adj x v then g x else 0) +
+          (∑ x : W, if weight H h x = g v then h x else 0)) -
+        ((∑ x : V, if G.Adj v x then g x else 0) +
+          (∑ x : W, if weight H h x = -g v then h x else 0)) := by
+      congr 2 <;> apply sum_congr rfl <;> intro x _ <;> exact ite_cond_congr rfl
+    _ = _ := by
+      simp only [ite_classical]
+      omega
+
 end Join
 
 section Correspondence
@@ -379,12 +398,8 @@ private theorem joined_base_weight (G : Digraph V) (g : V → ℤ)
         (joinLabels g (shiftedLabels (Fintype.card V) o)) (.inl v) =
       weight G g v + (sideSum (Fintype.card V) o (g v) - sideSum (Fintype.card V) o (-g v)) := by
   classical
-  rw [weight.eq_def (weightedJoin G g _ _)]
-  simp only [Fintype.sum_sum_type, Set.mem_ofPred_eq, weightedJoin,
-    joinLabels, Sum.elim_inl, Sum.elim_inr, cycleWeight_eq_weight,
-    sideSum, signedOffsets, sum_filter, weight.eq_def G g v]
-  simp only [ite_classical]
-  omega
+  simpa only [sideSum, signedOffsets, sum_filter, cycleWeight_eq_weight] using
+    base_weight G g (cycles p L) (shiftedLabels (Fintype.card V) o) v
 
 /-- At shift zero, the ordered-offset predicate is equivalent to the
 graph condition on every base DDM labeling. -/
