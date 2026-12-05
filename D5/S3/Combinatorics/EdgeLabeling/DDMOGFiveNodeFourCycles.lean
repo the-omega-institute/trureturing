@@ -9,7 +9,7 @@
 /-
 fourCycles_fiveNode_minimum
   proof_shape: content
-  escape_witness: square_sign_cards pairs opposite square positions to rule out balanced classes of size three.
+  escape_witness: square_sign_cards rules out balanced triples by pairing opposite positions.
   admission_basis: open-problem-resolution
   Direct frozen dependencies: D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments.
 -/
