@@ -1,11 +1,11 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.TernaryKernel;
 
 internal sealed class TernaryKernelFibersDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Combinatorics/Graph/TernaryKernelFibers.";
+    private const string Prefix = "D5/S3/Combinatorics/Graph/TernaryKernel/Fibers.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Differences of subset indicators in a common matrix-image fiber characterize ternary kernel bases.",
@@ -14,7 +14,7 @@ internal sealed class TernaryKernelFibersDocument : IScribeDocumentDefinition
             Paragraph(Text(
                 "Kranthi Priya and Sivakumar ask in arXiv:2611.08244v1, Problem 1.1, which "
                 + "finite simple graphs have a basis of the real adjacency null space with entries "
-                + "in the alphabet {−1, 0, 1}. The empty kernel admits the empty basis.")),
+                + "in the alphabet {−1, 0, 1}. The zero kernel admits the empty basis.")),
             Describe.Lean(DescribeId.Create("ternary-span-basis"),
                 DeclarationHandle.Create(Prefix + "hasTernaryBasis_iff_span_eq_top"),
                 H("The span of all ternary kernel vectors"),
@@ -28,21 +28,20 @@ internal sealed class TernaryKernelFibersDocument : IScribeDocumentDefinition
                 H("The rectangular fiber criterion"),
                 StatementSource.FromAuthor(F.Disp(F.Seq(F.Id("TernaryBasis"), F.Open, F.Id("A"), F.Close, F.Sp, F.Iff, F.Sp, F.Id("FiberSpan"), F.Open, F.Id("A"), F.Close, F.Sp, F.Eq, F.Sp, F.Ker, F.Sp, F.Id("A")))), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For a real matrix on finite row and column types, send each column subset "
+                    "For a real matrix with arbitrary rows and finitely many columns, send each column subset "
                     + "to the image of its real indicator. The difference of two indicators in "
                     + "one fiber is ternary and belongs to the kernel. In the other direction, "
                     + "the positive and negative supports of a ternary kernel vector give a "
                     + "pair with equal images, and the difference of their indicators recovers "
                     + "the vector. The kernel has a ternary basis exactly when these differences "
                     + "span it."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("graph-neighborhood-count-criterion"),
-                DeclarationHandle.Create(Prefix + "hasTernaryBasis_iff_neighborCounts"),
-                H("The neighborhood-count criterion"),
-                StatementSource.FromAuthor(F.Disp(F.Seq(F.Id("TernaryBasis"), F.Open, F.Id("A"), F.Close, F.Sp, F.Iff, F.Sp, F.Id("EqualCountSpan"), F.Open, F.Id("G"), F.Close, F.Sp, F.Eq, F.Sp, F.Ker, F.Sp, F.Id("A")))), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "At each vertex, multiplication of the adjacency matrix by a subset indicator "
-                    + "counts its neighbors in the subset. The basis property is therefore equivalent "
-                    + "to the equal-count differences spanning the real adjacency kernel. This is an "
-                    + "exact decision characterization for every finite simple graph. A descriptive "
-                    + "structural classification remains open."))), DescribeRole.Theorem))));
+            new DocumentBlock.Section(H("The neighborhood-count criterion"), Blocks(
+                Paragraph(Text(
+                    "For a finite simple graph G, let A be its real adjacency matrix. The v-coordinate "
+                    + "of A applied to a vertex subset indicator is the number of neighbors of v in that "
+                    + "subset. Applying the rectangular fiber criterion to A gives a ternary basis for "
+                    + "the real adjacency kernel exactly when the differences of indicators of vertex "
+                    + "subsets with equal neighborhood counts at every vertex span that kernel. This "
+                    + "gives a finite decision criterion for Problem 1.1. A descriptive structural "
+                    + "classification remains open.")))))));
 }

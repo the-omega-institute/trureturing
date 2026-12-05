@@ -1,12 +1,13 @@
-/- GID: D5/S3/Combinatorics/Graph/TernaryKernelExactCover
+/- GID: D5/S3/Combinatorics/Graph/TernaryKernel/ExactCover
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/TernaryKernelExactCover
+   mirror-B: D5/B/S3/Combinatorics/Graph/TernaryKernel/ExactCover
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/TernaryKernelFibers, mathlib/module/Mathlib.Data.Matrix.Block]
+   anchors: [D5/S3/Combinatorics/Graph/TernaryKernel/Fibers, mathlib/module/Mathlib.Data.Matrix.Block]
    utility: none
    digest: A bipartite incidence graph has ternary kernel defect zero or one according to Exact Cover. -/
 
-import D5.S3.Combinatorics.Graph.TernaryKernelFibers
+import D5.S3.Combinatorics.Graph.TernaryKernel.Fibers
+import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Matrix.Block
@@ -20,9 +21,9 @@ set_option autoImplicit false
 
 open scoped BigOperators Matrix
 
-namespace D5.S3.Combinatorics.Graph.TernaryKernelExactCover
+namespace D5.S3.Combinatorics.Graph.TernaryKernel.ExactCover
 
-open TernaryKernelFibers
+open Fibers
 
 /-- The five families of equations in the incidence block. -/
 inductive Equation (R C : Type*)
@@ -460,4 +461,4 @@ theorem defect_eq (M : R → C → Bool) :
     change Module.finrank ℝ (Kernel M) - Module.finrank ℝ (LinearMap.ker (time M)) = 1
     omega
 
-end D5.S3.Combinatorics.Graph.TernaryKernelExactCover
+end D5.S3.Combinatorics.Graph.TernaryKernel.ExactCover

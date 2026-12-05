@@ -1,24 +1,23 @@
-/- GID: D5/S3/Combinatorics/Graph/TernaryKernelFibers
+/- GID: D5/S3/Combinatorics/Graph/TernaryKernel/Fibers
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/TernaryKernelFibers
+   mirror-B: D5/B/S3/Combinatorics/Graph/TernaryKernel/Fibers
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.AdjMatrix]
+   anchors: [mathlib/module/Mathlib.LinearAlgebra.Matrix.ToLin]
    utility: none
-   digest: Equal neighborhood counts characterize ternary bases of real adjacency kernels. -/
+   digest: Equal-image subset exchanges characterize ternary bases of real matrix kernels. -/
 
 import Mathlib.Basic.Real.Basic
-import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic.NormNum
 
-/-! Equal-image subset exchanges for rectangular real matrices and finite simple graphs. -/
+/-! Equal-image subset exchanges for rectangular real matrices. -/
 
 set_option autoImplicit false
 
 open scoped BigOperators
 
-namespace D5.S3.Combinatorics.Graph.TernaryKernelFibers
+namespace D5.S3.Combinatorics.Graph.TernaryKernel.Fibers
 
 variable {R C : Type*} [Fintype C]
 
@@ -94,35 +93,12 @@ private theorem fiberDirections_eq (L : (C → ℝ) →ₗ[ℝ] (R → ℝ)) :
     have hk := LinearMap.mem_ker.mp z.2
     rwa [hd, map_sub, sub_eq_zero] at hk
 
-/-- The rectangular criterion holds for every real matrix with finite row and column types. -/
-theorem hasTernaryBasis_iff_fiberDirections {R : Type*} [Fintype R] (A : Matrix R C ℝ) :
+/-- The rectangular criterion holds for every real matrix with a finite column type. -/
+theorem hasTernaryBasis_iff_fiberDirections (A : Matrix R C ℝ) :
     HasTernaryBasis A.mulVecLin ↔
       Submodule.span ℝ (fiberDirections A.mulVecLin) = ⊤ := by
   rw [hasTernaryBasis_iff_span_eq_top, fiberDirections_eq, ternarySpan]
 
-variable (G : SimpleGraph C) [DecidableRel G.Adj]
-
-/-- The indicator image is the vector of neighborhood counts. -/
-private theorem adjMatrix_indicator (S : Finset C) (v : C) :
-    (G.adjMatrix ℝ).mulVecLin (indicator S) v = ((G.neighborFinset v ∩ S).card : ℝ) := by
-  rw [Matrix.mulVecLin_apply, SimpleGraph.adjMatrix_mulVec_apply]
-  simp [indicator]
-
-/-- The adjacency kernel has a ternary basis exactly when the differences of subsets
-with identical neighborhood counts at every vertex span the kernel. -/
-theorem hasTernaryBasis_iff_neighborCounts :
-    HasTernaryBasis (G.adjMatrix ℝ).mulVecLin ↔
-      Submodule.span ℝ {z : LinearMap.ker (G.adjMatrix ℝ).mulVecLin |
-        ∃ S T : Finset C,
-          (∀ v, (G.neighborFinset v ∩ S).card = (G.neighborFinset v ∩ T).card) ∧
-          z.1 = indicator S - indicator T} = ⊤ := by
-  rw [hasTernaryBasis_iff_fiberDirections]
-  have h (S T : Finset C) :
-      (G.adjMatrix ℝ).mulVecLin (indicator S) = (G.adjMatrix ℝ).mulVecLin (indicator T) ↔
-        ∀ v, (G.neighborFinset v ∩ S).card = (G.neighborFinset v ∩ T).card := by
-    simp only [funext_iff, adjMatrix_indicator, Nat.cast_inj]
-  simp only [fiberDirections, h]
-
 end
 
-end D5.S3.Combinatorics.Graph.TernaryKernelFibers
+end D5.S3.Combinatorics.Graph.TernaryKernel.Fibers

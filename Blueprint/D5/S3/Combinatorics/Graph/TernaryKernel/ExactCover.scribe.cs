@@ -1,11 +1,11 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.TernaryKernel;
 
 internal sealed class TernaryKernelExactCoverDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Combinatorics/Graph/TernaryKernelExactCover.";
+    private const string Prefix = "D5/S3/Combinatorics/Graph/TernaryKernel/ExactCover.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Exact Cover determines whether the incidence graph has ternary kernel defect zero or one.",
@@ -16,7 +16,9 @@ internal sealed class TernaryKernelExactCoverDocument : IScribeDocumentDefinitio
                 + "with Mx equal to the all-ones vector. The reduction uses equations t+s=0, "
                 + "x_i+y_i+s=0, (Mx)_j+u_j+s=0, u_j+v_j+s=0 and u_j+w_j+t=0. "
                 + "Let B be their zero-one coefficient matrix. The graph has one vertex for each "
-                + "equation and variable, and an edge for each coefficient one.")),
+                + "equation and variable, and an edge for each coefficient one. Write G for this graph, "
+                + "A for its real adjacency matrix, E for the equation vertices, and V for the "
+                + "variable vertices.")),
             Describe.Lean(DescribeId.Create("reduction-graph-connected-bipartite"),
                 DeclarationHandle.Create(Prefix + "graph_connected_bipartite"),
                 H("The incidence graph is connected and bipartite"),

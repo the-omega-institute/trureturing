@@ -4,13 +4,13 @@
 
 Exact Cover determines whether the incidence graph has ternary kernel defect zero or one.
 
-For a finite Boolean incidence matrix M, Exact Cover asks for a zero-one vector x with Mx equal to the all-ones vector. The reduction uses equations t+s=0, x_i+y_i+s=0, (Mx)_j+u_j+s=0, u_j+v_j+s=0 and u_j+w_j+t=0. Let B be their zero-one coefficient matrix. The graph has one vertex for each equation and variable, and an edge for each coefficient one.
+For a finite Boolean incidence matrix M, Exact Cover asks for a zero-one vector x with Mx equal to the all-ones vector. The reduction uses equations t+s=0, x_i+y_i+s=0, (Mx)_j+u_j+s=0, u_j+v_j+s=0 and u_j+w_j+t=0. Let B be their zero-one coefficient matrix. The graph has one vertex for each equation and variable, and an edge for each coefficient one. Write G for this graph, A for its real adjacency matrix, E for the equation vertices, and V for the variable vertices.
 
 **Theorem 1.1 (The incidence graph is connected and bipartite).**
 
 $$Connected(G) \land BipartiteWith(G,E,V)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/TernaryKernelExactCover.graph_connected_bipartite` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/TernaryKernel/ExactCover.graph_connected_bipartite` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -22,7 +22,7 @@ The two vertex types form the bipartition. Each row meets s or t, which are join
 
 $$TernaryBasis(A) \iff ExactCover(M)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/TernaryKernelExactCover.hasTernaryBasis_iff_exactCover` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/TernaryKernel/ExactCover.hasTernaryBasis_iff_exactCover` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -34,7 +34,7 @@ The pivot equations make B surjective. The transpose thus has zero kernel, so th
 
 $$(ExactCover(M) \implies \Delta(A)=0) \land (\neg ExactCover(M) \implies \Delta(A)=1)$$
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/TernaryKernelExactCover.defect_eq` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/TernaryKernel/ExactCover.defect_eq` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,7 +44,7 @@ The defect subtracts the dimension of the ternary span from the kernel dimension
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/TernaryKernelExactCover.defect_eq`
-- Truth anchor: `D5/S3/Combinatorics/Graph/TernaryKernelExactCover.graph_connected_bipartite`
-- Truth anchor: `D5/S3/Combinatorics/Graph/TernaryKernelExactCover.hasTernaryBasis_iff_exactCover`
-- Dependency: [D5/S3/Combinatorics/Graph/TernaryKernelFibers](TernaryKernelFibers.md)
+- Truth anchor: `D5/S3/Combinatorics/Graph/TernaryKernel/ExactCover.defect_eq`
+- Truth anchor: `D5/S3/Combinatorics/Graph/TernaryKernel/ExactCover.graph_connected_bipartite`
+- Truth anchor: `D5/S3/Combinatorics/Graph/TernaryKernel/ExactCover.hasTernaryBasis_iff_exactCover`
+- Dependency: [D5/S3/Combinatorics/Graph/TernaryKernel/Fibers](Fibers.md)
