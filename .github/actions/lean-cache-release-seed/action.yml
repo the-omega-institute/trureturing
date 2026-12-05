@@ -76,7 +76,12 @@ runs:
         PREVIOUS_ATTEMPT: ${{ steps.previous_checkpoint.outputs.attempt }}
         PREVIOUS_RUN: ${{ steps.previous_checkpoint.outputs.run }}
       run: |
-        python3 tools/scripts/worktree/lean_actions_shards.py checkpoint-restore --state resume \
+        test -f "$GITHUB_WORKSPACE/Meta/release-checkpoint/mise.toml"
+        MISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+          MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/Meta/release-checkpoint:$GITHUB_WORKSPACE/Meta/lean-build-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d" \
+          mise -C "$GITHUB_WORKSPACE/Meta/release-checkpoint" exec http:trureturing-compiler-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication checkpoint-restore --state resume \
           --artifact-directory "$RUNNER_TEMP/lean-release-checkpoint-in" \
           --previous-run "$PREVIOUS_RUN" --previous-attempt "$PREVIOUS_ATTEMPT"
         rm -rf -- "$RUNNER_TEMP/lean-release-checkpoint-in/payload"
@@ -195,7 +200,12 @@ runs:
           args+=(--index "$RUNNER_TEMP/lean-release-checkpoint-in/index.json"
                  --previous-run "$PREVIOUS_RUN" --previous-attempt "$PREVIOUS_ATTEMPT")
         fi
-        python3 tools/scripts/worktree/lean_actions_shards.py checkpoint-pack --state resume \
+        test -f "$GITHUB_WORKSPACE/Meta/release-checkpoint/mise.toml"
+        MISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+          MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/Meta/release-checkpoint:$GITHUB_WORKSPACE/Meta/lean-build-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d" \
+          mise -C "$GITHUB_WORKSPACE/Meta/release-checkpoint" exec http:trureturing-compiler-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication checkpoint-pack --state resume \
           --artifact-directory "$RUNNER_TEMP/lean-release-checkpoint-out" --anchor "$ANCHOR" "${args[@]}"
     - name: Publish the checkpoint artifact for the next attempt
       if: steps.cold_build.outputs.checkpoint == 'true'
