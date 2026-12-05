@@ -35,4 +35,3 @@ For s at least three, give positive signs to base labels 1 through s - 1 and a n
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments.counts_classification`
-- Dependency: [D5/S3/Combinatorics/EdgeLabeling/DDMOGSparsest24](DDMOGSparsest24.md)
