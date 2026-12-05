@@ -157,7 +157,14 @@ jobs:
           echo "depth=$depth" >> "$GITHUB_OUTPUT"
       - id: keys
         if: steps.support.outputs.supported == 'true' && steps.sparse.outputs.found != 'true' && inputs.strategy == 'auto'
-        run: python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          if [[ -f "$GITHUB_WORKSPACE/Meta/analysis-cache-keys/mise.toml" ]]; then
+            exec mise -C "$GITHUB_WORKSPACE/Meta/analysis-cache-keys" exec http:chrono-cache http:trureturing-dependency-cache -- \
+              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+          fi
+          exec python3 "$GITHUB_WORKSPACE/tools/scripts/worktree/lean_actions.py" keys --repository "$GITHUB_WORKSPACE"
       - id: indexed
         if: inputs.indexed && steps.keys.outputs.project_key != ''
         uses: ./.github/actions/lean-cache-shards
