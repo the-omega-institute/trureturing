@@ -58,6 +58,7 @@ jobs:
             Meta/benchmark-consumers/mise.toml
             Meta/benchmark-report-restore/mise.toml
             Meta/current-admission/mise.toml
+            Meta/inspector-manifests/mise.toml
             Meta/ci-unit-definition/mise.toml
             Meta/scribe-content/mise.toml
             .config/mise/conf.d/compiled-judge-runtime.toml
@@ -240,6 +241,7 @@ jobs:
         if: inputs.candidate_sha == ''
         env:
           MISE_ACTIVATE_AGGRESSIVE: '1'
+          CANDIDATE_AGGREGATE: ${{ steps.candidate_inputs.outputs.aggregate }}
           MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
         run: |
           control="$RUNNER_TEMP/benchmark-controller"
@@ -252,6 +254,9 @@ jobs:
           consumers=$(resolve benchmark-consumers http:trureturing-benchmark-consumers trureturing-benchmark-consumers)
           restore=$(resolve benchmark-report-restore http:trureturing-compiler-cache trureturing-reference-seed)
           workspace=$(resolve scoped-report-workspace http:trureturing-compiled-judge-runtime trureturing-compiled-judge-runtime)
+          if [[ "$CANDIDATE_AGGREGATE" != true ]]; then
+            MISE_CEILING_PATHS="$control/Meta" mise -q -C "$control/Meta/inspector-manifests" install http:trureturing-compiled-judge-runtime
+          fi
           admission=$(resolve current-admission http:trureturing-admission trureturing-admission)
           projection=$(resolve ci-unit-definition http:trureturing-scribe-lean-inputs trureturing-scribe)
           content=$(resolve scribe-content http:trureturing-scribe-content trureturing-scribe)
