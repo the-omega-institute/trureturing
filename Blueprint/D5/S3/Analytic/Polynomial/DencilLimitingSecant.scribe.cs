@@ -19,6 +19,15 @@ internal sealed class DencilLimitingSecantDocument : IScribeDocumentDefinition
                     + "(C∞(t,x) − C∞(t,−1))/(x+1) is at least (7/120)(1−t). "
                     + "If x+1 ≥ 1/4, the lower bound is (8/125)(1−t). "
                     + "In the source angle u, x = −cos u and x+1 = 1−cos u."))), DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("dencil-limiting-correlation-integral-secant-moments"),
+                DeclarationHandle.Create(
+                    "D5/S3/Analytic/Polynomial/DencilLimitingSecant.limitingCorrelationIntegral_secant_moments"),
+                H("Secant bound from the density moments"), StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
+                    "For 0 < t < 1 and −1 < x < 1 the secant is at least "
+                    + "(1−t)[M₀+(3(x+1)/4)(M₀−M₂)], where M₀ = 118129/2025000 "
+                    + "and M₂ = 8761331/318937500."))), DescribeRole.Theorem),
             Paragraph(Text(
                 "Write ξ = x+1, v = (1−s)/(1+s), q = 2v/(1−v), and "
                 + "W = [1−(1−s)^(1+t)]/s. The positive Jacobian is 2/(1+s)². "

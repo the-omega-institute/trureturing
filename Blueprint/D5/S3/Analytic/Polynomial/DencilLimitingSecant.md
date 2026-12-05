@@ -16,6 +16,18 @@ Lean statement: `D5/S3/Analytic/Polynomial/DencilLimitingSecant.limitingCorrelat
 
 Let C∞(t,x) denote the limiting correlation in equation (20.4) of arXiv:2612.04540v1. For 0 < t < 1 and −1 < x < 1, the secant (C∞(t,x) − C∞(t,−1))/(x+1) is at least (7/120)(1−t). If x+1 ≥ 1/4, the lower bound is (8/125)(1−t). In the source angle u, x = −cos u and x+1 = 1−cos u.
 
+**Theorem 1.2 (Secant bound from the density moments).**
+
+Lean statement: `D5/S3/Analytic/Polynomial/DencilLimitingSecant.limitingCorrelationIntegral_secant_moments`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Polynomial/DencilLimitingSecant.limitingCorrelationIntegral_secant_moments` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For 0 < t < 1 and −1 < x < 1 the secant is at least (1−t)[M₀+(3(x+1)/4)(M₀−M₂)], where M₀ = 118129/2025000 and M₂ = 8761331/318937500.
+
 Write ξ = x+1, v = (1−s)/(1+s), q = 2v/(1−v), and W = [1−(1−s)^(1+t)]/s. The positive Jacobian is 2/(1+s)². The left-end kernel derivative times (1−s) transforms to v²(1−v) with the interval reversed, and the second kernel factor becomes 1+(3ξ/4)(1−v²). The sine factor sin(πt)/(πt) is at least 1−t.
 
 Convexity of the exponential gives W ≥ 1+t(1−s) and therefore W/(1+t) ≥ (1+v)/2. For v ≤ 1/3, the ratio q^t/(1+t) is at least q/2. For v ≥ 1/3, the inequalities log q ≥ 2(q−1)/(q+1) and q^t ≥ 1+t log q give the lower bound min(1, (7v−1)/(2(1+v))).
@@ -25,4 +37,5 @@ Before the second kernel factor, the resulting lower density p(v) has pieces (v�
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilLimitingSecant.limitingCorrelationIntegral_secant_explicit`
+- Truth anchor: `D5/S3/Analytic/Polynomial/DencilLimitingSecant.limitingCorrelationIntegral_secant_moments`
 - Dependency: [D5/S3/Analytic/Polynomial/DencilLimitingCorrelation](DencilLimitingCorrelation.md)

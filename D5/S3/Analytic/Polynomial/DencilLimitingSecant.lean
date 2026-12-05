@@ -347,7 +347,9 @@ private theorem integral_secantDensity_corrected (ξ : ℝ) :
     intervalIntegral.integral_const_mul, intervalIntegral.integral_sub hp hqI,
     integral_secantDensity, integral_sq_mul_secantDensity]
 
-private theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
+/-- Integrate the piecewise polynomial lower density with its linear correction
+in the distance `x + 1` from the left endpoint. -/
+public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
     (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) :
     (1 - t) * (118129 / 2025000 + (3 * (x + 1) / 4) *
       (118129 / 2025000 - 8761331 / 318937500)) ≤
