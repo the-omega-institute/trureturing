@@ -34,6 +34,10 @@ $$\neg (\operatorname{D5}.\operatorname{S3}.\operatorname{Analytic}.\operatornam
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/QiGuoExpDigamma/Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/qi-mortici-exp-digamma` (refuted) by `D5/S3/Analytic/QiGuoExpDigamma/Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"qi-mortici-exp-digamma","declaration_gid":"D5/S3/Analytic/QiGuoExpDigamma/Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Feng Qi and Cristinel Mortici (2015). *Some inequalities for the trigamma function in terms of the digamma function*. DOI: [10.48550/arXiv.1503.03020](https://doi.org/10.48550/arXiv.1503.03020). URL: <https://arxiv.org/abs/1503.03020v1>.
@@ -46,9 +50,9 @@ $$\neg (\operatorname{D5}.\operatorname{S3}.\operatorname{Analytic}.\operatornam
 
 The frozen DigammaBinet Foundation supplies differentiableOn_digamma_rightHalfPlane, digamma_ofReal_eq_deriv_log_Gamma and ofReal_ne_neg_natCast_of_pos. On the open right half-plane the first gives analyticity by Mathlib's analyticOnNhd. For positive real s the second, with Mathlib's real logarithmic derivative identity, identifies the real digamma, and the third excludes all poles in the recurrence. These inputs reuse the Cryptids proof by Google LLC (Apache-2.0).
 
-At any x > −1 and beyond any prescribed order there is a negative signed derivative. In particular the proof applies this fact at x = 1. For s = x + 1 > 0 the recurrence gives exp(ψ(s)) = exp(−1/s) exp(ψ(s + 1)). Its smooth extension through zero has all derivatives zero there and is positive for positive s. No derivative can be nonpositive throughout an interval (0, b), by repeated application of the mean value theorem from zero.
+For every x > −1 and every natural N, some natural k ≥ N has (−1)ᵏQ⁽ᵏ⁾(x) < 0. This order may depend on x and N. In particular the proof applies this fact at x = 1. For s = x + 1 > 0 the recurrence gives exp(ψ(s)) = exp(−1/s) exp(ψ(s + 1)). Its smooth extension through zero has all derivatives zero there and is positive for positive s. No derivative can be nonpositive throughout an interval (0, b), by repeated application of the mean value theorem from zero.
 
-For k ≥ 2 the affine correction has zero kth derivative. If all signed derivatives from a given order onward had nonnegative signs at x, Taylor expansion of a sufficiently high odd derivative on the complex disk centered at s = x + 1 of radius s would propagate those signs left to 0 < s′ < s. The odd derivative would then be nonpositive throughout that interval, contradicting the endpoint argument.
+For k ≥ 2 the affine correction has zero kth derivative. If all signed derivatives from a given order onward had nonnegative signs at x, Taylor expansion of a sufficiently high odd derivative on the complex disk centered at s = x + 1 of radius s would propagate those signs left to 0 < s′ < s. The odd derivative would then be nonpositive throughout that interval, contradicting the endpoint argument. The endpoint argument at order three also gives Q'''(x) > 0 at some point in every interval (−1, −1 + ε) with ε > 0.
 
 Qi–Guo Remark 5 asks for complete monotonicity on (−1, ∞): “It is conjectured that the function Q(x) defined in (6) is completely monotonic on (−1, ∞), that is, (−1)ᵏ[Q(x)]⁽ᵏ⁾ ≥ 0 on (−1, ∞) for k ≥ 0.” Restricting its sign inequalities to x > 0 includes the witness at x = 1.
 
