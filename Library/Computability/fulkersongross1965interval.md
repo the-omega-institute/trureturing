@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/GraphInvariants/fulkersongross1965interval -->
+<!-- GID: D5/L/Computability/fulkersongross1965interval -->
 
 # Incidence matrices and interval graphs
 

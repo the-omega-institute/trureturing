@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/GraphInvariants/boothlueker1976pqtrees -->
+<!-- GID: D5/L/Computability/boothlueker1976pqtrees -->
 
 # Testing for the consecutive ones property, interval graphs, and graph planarity using PQ-tree algorithms
 

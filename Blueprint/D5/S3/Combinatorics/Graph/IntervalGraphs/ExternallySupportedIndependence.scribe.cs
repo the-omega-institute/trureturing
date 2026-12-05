@@ -7,9 +7,9 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.IntervalGraphs;
 internal sealed class ExternallySupportedIndependenceDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Combinatorics/Graph/IntervalGraphs/ExternallySupportedIndependence.";
-    private static readonly LibraryNoteRef Question = LibraryNoteRef.Create("D5/L/GraphInvariants/bozovicdraveckelenc2026externally");
-    private static readonly LibraryNoteRef Recognition = LibraryNoteRef.Create("D5/L/GraphInvariants/boothlueker1976pqtrees");
-    private static readonly LibraryNoteRef CliqueOrder = LibraryNoteRef.Create("D5/L/GraphInvariants/fulkersongross1965interval");
+    private static readonly LibraryNoteRef Question = LibraryNoteRef.Create("D5/L/Computability/bozovicdraveckelenc2026externally");
+    private static readonly LibraryNoteRef Recognition = LibraryNoteRef.Create("D5/L/Computability/boothlueker1976pqtrees");
+    private static readonly LibraryNoteRef CliqueOrder = LibraryNoteRef.Create("D5/L/Computability/fulkersongross1965interval");
     private static readonly Formula V = F.Id("V"), A = F.Id("A"), G = F.Id("G"), I = F.Id("I");
     private static readonly Formula B = F.Id("B"), S = F.Id("D"), T = F.Id("T");
     private static readonly Formula L = F.Id("l"), R = F.Id("r");

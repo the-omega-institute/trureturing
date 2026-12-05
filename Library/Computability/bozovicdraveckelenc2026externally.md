@@ -12,7 +12,7 @@ license: citation-only
 triage: anchor
 ---
 
-<!-- GID: D5/L/GraphInvariants/bozovicdraveckelenc2026externally -->
+<!-- GID: D5/L/Computability/bozovicdraveckelenc2026externally -->
 
 # Externally supported independence in split and proper interval graphs
 
