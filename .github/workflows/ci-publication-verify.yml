@@ -155,6 +155,7 @@ jobs:
             .github/actions/lean-cache-produce/action.yml
             Meta/publication-dependency-cache/mise.toml
             Meta/publication-project-handoff/mise.toml
+            Meta/release-checkpoint/mise.toml
             .github/actions/lean-cache-release-seed/*
             .github/actions/lean-compile-layer/*
             .github/actions/lean-compile-checkpoint/*
