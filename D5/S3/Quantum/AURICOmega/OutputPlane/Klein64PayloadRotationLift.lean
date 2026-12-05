@@ -663,8 +663,9 @@ private theorem sheetState_subsingleton (h : Fintype.card ι = 0) (M N : SheetSt
   exact isEmptyElim i
 
 /-- The rotation of the output plane with first column `(c, s)` lifts to one rational
-orthogonal matrix exactly when the payload is empty, or `c² + s² = 1` and the payload
-dimension is even or `2(1 + c)` is a rational square. -/
+orthogonal matrix exactly when the payload is empty, or `c² + s² = 1` and in addition at
+least one of the following holds: the payload dimension is even; `2(1 + c)` is a rational
+square. -/
 theorem liftsRotation_iff (c s : ℚ) :
     LiftsRotation ι c s ↔
       Fintype.card ι = 0 ∨
@@ -684,9 +685,10 @@ theorem liftsRotation_iff (c s : ℚ) :
       exact (liftsRotation_iff_of_circle c s hR).mpr h
 
 /-- The outputs at `(z, x)` and `(u, y)` are rationally orthogonally similar exactly when the
-payload is empty, or the squared radii agree, `u² + y² = z² + x² = t`, and in addition the
-payload dimension is even, or `d = 2(1 + (z u + x y)/t)` is a rational square, or `d / t` is a
-rational square. At `t = 0` the last alternative holds because `d / 0 = 0`. -/
+payload is empty, or the squared radii agree, `u² + y² = z² + x² = t`, and in addition at
+least one of the following holds: the payload dimension is even; `d = 2(1 + (z u + x y)/t)` is
+a rational square; `d / t` is a rational square. At `t = 0` the last alternative holds because
+`d / 0 = 0`. -/
 theorem sheetOutput_similar_iff (z x u y : ℚ) :
     (∃ Q : SheetState ι, Qᵀ * Q = 1 ∧ Q * sheetOutput z x * Qᵀ = sheetOutput u y) ↔
       Fintype.card ι = 0 ∨

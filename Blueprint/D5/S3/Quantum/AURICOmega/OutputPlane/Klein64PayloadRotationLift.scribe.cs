@@ -7,7 +7,7 @@ internal sealed class Klein64PayloadRotationLiftDocument : IScribeDocumentDefini
     private const string Module = "D5/S3/Quantum/AURICOmega/OutputPlane/Klein64PayloadRotationLift.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A rational rotation of the two-sheet output plane lifts to one rational orthogonal matrix exactly when the payload is empty, or the rotation is on the unit circle and the payload dimension is even or 2(1+c) is a rational square.",
+        "A rational rotation of the two-sheet output plane lifts to one rational orthogonal matrix exactly when the payload is empty, or the rotation is on the unit circle and in addition at least one of the following holds: the payload dimension is even; 2(1+c) is a rational square.",
         H("Rotation lifts and payload parity"),
         Blocks(
             Paragraph(Text(
@@ -20,7 +20,7 @@ internal sealed class Klein64PayloadRotationLiftDocument : IScribeDocumentDefini
                 H("Which rotations lift"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The statement has no hypothesis: the map lifts exactly when k = 0, or c^2+s^2 = 1 and k is even or 2(1+c) is a rational square. " +
+                    "The statement has no hypothesis: the map lifts exactly when k = 0, or c^2+s^2 = 1 and in addition at least one of the following holds: k is even; 2(1+c) is a rational square. " +
                     "For k > 0 a lift conjugates the output at (1,0) to the output at (c,s), and conjugation preserves the squared radius, so c^2+s^2 = 1 is forced. " +
                     "The half-angle matrix S = (1+c)I + sJ, with J the sheet quarter turn, intertwines B with its rotation and has Gram matrix 2(1+c)I. " +
                     "At even k a rational payload matrix with Gram matrix the inverse scalar exists blockwise, and S tensor it is orthogonal; a square scalar gives the same directly, and the half turn is J tensor I. " +
@@ -35,7 +35,7 @@ internal sealed class Klein64PayloadRotationLiftDocument : IScribeDocumentDefini
                 H("Similarity of a single pair of outputs"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The outputs at (z,x) and (u,y) are rationally orthogonally similar exactly when k = 0, or the squared radii agree, u^2+y^2 = z^2+x^2 = t, and in addition k is even, or d = 2(1+(zu+xy)/t) is a rational square, or d/t is a rational square. " +
+                    "The outputs at (z,x) and (u,y) are rationally orthogonally similar exactly when k = 0, or the squared radii agree, u^2+y^2 = z^2+x^2 = t, and in addition at least one of the following holds: k is even; d = 2(1+(zu+xy)/t) is a rational square; d/t is a rational square. " +
                     "At t = 0 the third alternative holds by the Lean convention d/0 = 0, so for k > 0 the statement says exactly u = y = 0 (checked in Lean against this statement). " +
                     "The statement has no hypothesis. The disjunct k = 0 cannot be dropped: with an empty payload the outputs at (1,0) and (0,0) are both the empty matrix, hence similar, although their squared radii differ (checked in Lean against this statement). " +
                     "The second family uses S times B, so at odd k a single pair can be similar although the rotation carrying it does not lift: (1,1) and (-1,1) have d = 2 and d/t = 1. " +
