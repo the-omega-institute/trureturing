@@ -19,7 +19,9 @@ internal sealed class DominatorCutCriterionDocument : IScribeDocumentDefinition
                 + "root to v contains u. Deleting u retains exactly the edges whose two endpoints "
                 + "are both different from u. A dominator distinct from its target cuts every "
                 + "rooted path to that target. This document proves the converse and the resulting "
-                + "exact criterion.")),
+                + "exact criterion. Dominators are a classical notion in the analysis of flow graphs; "
+                + "their characterization by single-vertex deletion is folklore, and no numbered "
+                + "statement of it with a page reference is known to us.")),
             Describe.Lean(
                 DescribeId.Create("avoiding-path-lifts-to-deleted-relation"),
                 DeclarationHandle.Create(Prefix + "toDeleteVertex"),
@@ -28,10 +30,10 @@ internal sealed class DominatorCutCriterionDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "The construction recurses on the path. The empty path at an endpoint is "
-                    + "kept. At a step from a to s, the vertex a differs from w because the path "
-                    + "avoids its own start, and s differs from w because the remaining path starts "
-                    + "at s and avoids w. Hence the step is an edge of the deleted relation, and the "
-                    + "recursion lifts the remaining path."))),
+                    + "kept. At a step from first to second, the vertex first differs from deleted "
+                    + "because the path avoids its own start, and second differs from deleted because "
+                    + "the remaining path starts at second and avoids deleted. Hence the step is an "
+                    + "edge of the deleted relation, and the recursion lifts the remaining path."))),
                 DescribeRole.Definition),
             Describe.Lean(
                 DescribeId.Create("deletion-disconnection-forces-dominance"),
@@ -53,7 +55,7 @@ internal sealed class DominatorCutCriterionDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("dominance-iff-deletion-disconnection"),
                 DeclarationHandle.Create(Prefix + "dominates_iff_unreachable_after_delete"),
-                H("Dominance is exactly single-vertex deletion disconnection"),
+                H("Dominance is single-vertex deletion disconnection unless u, the root and v coincide"),
                 StatementSource.FromAuthor(CriterionFormula()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
@@ -88,11 +90,11 @@ internal sealed class DominatorCutCriterionDocument : IScribeDocumentDefinition
         Formula vertex = F.Id("V");
         return Seq(
             Forall, Sp, vertex, Colon, Sp, Operatorname, Grp(F.Id("Type")), Comma, RowBreak, Grp(),
+            F.Id("root"), Comma, Sp, F.Id("u"), Comma, Sp, F.Id("v"),
+            Colon, Sp, vertex, Comma, RowBreak, Grp(),
             F.Id("edge"), Colon, Sp,
             Arrow(vertex, Arrow(vertex, Seq(Operatorname, Grp(F.Id("Prop"))))),
-            Comma, RowBreak, Grp(),
-            F.Id("root"), Comma, Sp, F.Id("u"), Comma, Sp, F.Id("v"),
-            Colon, Sp, vertex, Comma, RowBreak, Grp());
+            Comma, RowBreak, Grp());
     }
 
     private static Formula DeletedPaths() => Call(
@@ -106,7 +108,9 @@ internal sealed class DominatorCutCriterionDocument : IScribeDocumentDefinition
     {
         Formula vertex = F.Id("V");
         Formula path = F.Id("path");
-        Formula deleted = F.Id("w");
+        Formula deleted = F.Id("deleted");
+        Formula first = F.Id("first");
+        Formula last = F.Id("last");
         Formula avoids = Seq(Neg, Sp, Call("Contains", path, deleted));
 
         return Disp(Seq(
@@ -115,11 +119,12 @@ internal sealed class DominatorCutCriterionDocument : IScribeDocumentDefinition
             F.Id("edge"), Colon, Sp,
             Arrow(vertex, Arrow(vertex, Seq(Operatorname, Grp(F.Id("Prop"))))),
             Comma, RowBreak, Grp(),
-            F.Id("a"), Comma, Sp, F.Id("b"), Comma, Sp, deleted, Colon, Sp, vertex, Comma, RowBreak, Grp(),
-            path, Colon, Sp, Call("DirectedPath", F.Id("edge"), F.Id("a"), F.Id("b")), Comma, RowBreak, Grp(),
+            deleted, Colon, Sp, vertex, Comma, RowBreak, Grp(),
+            first, Comma, Sp, last, Colon, Sp, vertex, Comma, RowBreak, Grp(),
+            path, Colon, Sp, Call("DirectedPath", F.Id("edge"), first, last), Comma, RowBreak, Grp(),
             Call("toDeleteVertex", path), Colon, Sp,
             Open, avoids, Close, Sp, To, Sp,
-            Call("DirectedPath", Call("deleteVertex", F.Id("edge"), deleted), F.Id("a"), F.Id("b")),
+            Call("DirectedPath", Call("deleteVertex", F.Id("edge"), deleted), first, last),
             Dot,
             End, Grp(F.Id("gathered"))));
     }
