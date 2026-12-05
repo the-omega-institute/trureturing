@@ -21,6 +21,21 @@ OMEGA_ROOTS = {"OmegaInit", "OmegaMathlib", "OmegaMath", "OmegaChecks", "OmegaBu
 
 
 @cache
+def bind_compiler_cache():
+    """Import the compiler cache support from the registered Lean runtime."""
+    profile = ROOT / "Meta/lean-cache-ensure/mise.toml"
+    binary = "trureturing-compiled-judge-runtime"
+    tool = f"http:{binary}"
+    executable = subprocess.check_output(
+        ["mise", "-q", "-C", profile.parent, "exec", tool, "--",
+         "mise", "which", binary, "--tool", tool],
+        env={**os.environ, "MISE_CONFIG_FILE": str(profile)}, text=True,
+    ).strip()
+    support = Path(executable).resolve(strict=True).parent
+    sys.path.insert(0, str(support / "tools/scripts/worktree"))
+
+
+@cache
 def interface_layout():
     subprocess.run(["lake", "-d", "Reg", "env", "true"], cwd=ROOT, check=True)
     return json.loads(subprocess.check_output(
