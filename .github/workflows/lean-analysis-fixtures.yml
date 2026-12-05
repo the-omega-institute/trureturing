@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - report-worker-dependency-c5ebc84cfd
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'report-worker-dependency-c5ebc84cfd' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -230,4 +231,88 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  report-worker-dependency-c5ebc84cfd:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'report-worker-dependency-c5ebc84cfd' && inputs.candidate_sha == 'c5ebc84cfd204b2c2990d4432deb008efcf57e80' && github.ref == 'refs/heads/integration-ci-report-worker-dependency-c5ebc84cfd-tests'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    env:
+      REPLAY_BASE: '6de8ccae3ee09d18ce3e786ece8af2979c0fdd02'
+      REPLAY_HEAD: 'c5ebc84cfd204b2c2990d4432deb008efcf57e80'
+      REPLAY_ROLLBACK: 'b408fcb74bd0fa0377818350ad61bcb8d71dc466'
+      REPLAY_RESTORED: '40b4ae268c360070a3e5d0056294b7954855d9ef'
+      REPLAY_HISTORICAL: '5ca58ad50c2c8d2c7dcc1b961358c5a3df940067'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/fixtures/report-worker-dependency-c5ebc84cfd/replay.py
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '40b4ae268c360070a3e5d0056294b7954855d9ef'
+          path: host
+          fetch-depth: 4
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/publication-dependency-cache/mise.toml
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '5ca58ad50c2c8d2c7dcc1b961358c5a3df940067'
+          path: historical
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/
+            /.config/mise/conf.d/reg-interface.toml
+            /.github/scripts/install-tools.py
+            /.github/actions/lean-compile-layer/prepare-dependencies.sh
+            /lean-toolchain
+            /lake-manifest.json
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: host/Meta/publication-dependency-cache
+          install_args: http:chrono-cache http:trureturing-dependency-cache
+          cache: false
+          env: false
+      - id: cache_keys
+        name: Resolve the submitted source dependency cache inputs
+        working-directory: host
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          git restore --source "$REPLAY_HEAD" --ignore-skip-worktree-bits --worktree -- \
+            lean-toolchain lake-manifest.json Meta/FILEMAP.toml Meta/ci-cache-paths.json
+          mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE/host" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE/host"
+      - id: actual_cache
+        uses: actions/cache/restore@v5
+        with:
+          path: host/${{ steps.cache_keys.outputs.dependency_archive_path }}
+          key: ${{ steps.cache_keys.outputs.dependency_key }}-report-worker-insulated-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Compare dependency cache restore on the original and staged revisions
+        working-directory: host
+        env:
+          REPLAY_CACHE_KEY: ${{ steps.cache_keys.outputs.dependency_key }}
+          REPLAY_CACHE_VERSION: ${{ steps.cache_keys.outputs.dependency_restore_prefix }}
+          REPLAY_CACHE_ARCHIVE_PATH: ${{ steps.cache_keys.outputs.dependency_archive_path }}
+          REPLAY_CACHE_MATCH: ${{ steps.actual_cache.outputs.cache-matched-key }}
+          REPLAY_CACHE_OUTCOME: ${{ steps.actual_cache.outcome }}
+        run: |
+          test "$(uname -m)" = aarch64
+          /usr/bin/python3 -I -B "../controller/.github/fixtures/report-worker-dependency-c5ebc84cfd/replay.py" \
+            --repository "$PWD" --historical-tree "$GITHUB_WORKSPACE/historical" \
+            --output "$RUNNER_TEMP/report-worker-dependency-results"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: 'report-worker-dependency-c5ebc84cfd'
+          path: ${{ runner.temp }}/report-worker-dependency-results/
           if-no-files-found: error
