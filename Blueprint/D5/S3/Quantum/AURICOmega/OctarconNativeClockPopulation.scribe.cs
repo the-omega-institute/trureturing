@@ -13,7 +13,7 @@ internal sealed class OctarconNativeClockPopulationDocument : IScribeDocumentDef
         Formula n = F.Id("N");
         Formula naturals = Seq(Mathbb, Grp(F.Id("N")));
         Formula population = new Formula.FunctionCall(FormulaIdentifier.Create("Population"), [n]);
-        Formula divides = new Formula.Relation(D(384), FormulaRelationOperator.Divides, n);
+        Formula divides = new Formula.Relation(Seq(D(3), D(8), D(4)), FormulaRelationOperator.Divides, n);
         Formula classification = new Formula.Logic(population, FormulaLogicOperator.Iff, divides);
         return DocumentDefinition.Create(ScribeNode.Create(
             "Determine the native rational clock populations that match the first two retention power sums.",
@@ -22,7 +22,7 @@ internal sealed class OctarconNativeClockPopulationDocument : IScribeDocumentDef
                 DescribeId.Create("octarcon-native-clock-population"),
                 DeclarationHandle.Create(Module + ".native_clock_population_iff"),
                 H("The admissible population sizes"),
-                StatementSource.FromAuthor(Disp(ForAll("N", naturals, classification))),
+                StatementSource.FromAuthor(Disp(new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("N"), naturals, classification))),
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Population(N) means there is a list of N rational speeds x. Every entry comes from a reduced aperture p/q with integers 0 ≤ p ≤ q, q > 0, and gcd(p,q) = 1, via x = (q² − p²)/(q² + p²). Each entry satisfies (8x − 4)² ≤ 7. The sums of the speeds and their squares are N/2 and 55N/192, respectively. For positive N these correspond to equal-weight averages of 1/2 and 55/192. At N = 0 the empty list realizes both raw sums.")),
