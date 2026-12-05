@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - planned-inspector-programs-dev
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'planned-inspector-programs-dev' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,129 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  planned-inspector-programs-dev:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'planned-inspector-programs-dev' &&
+      github.ref == 'refs/heads/integration-ci-planned-inspector-programs-dev-36a58c3630-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      HOST_BASE: '291f047aa1376eaed4ad64812073730f3262f294'
+      HOST_HEAD: '36a58c3630102c80ab3acbc703c77c02c19aa986'
+      HOST_RETIRED: '7ea530355fb7a7707e1b436d991fbfeb68d828b8'
+      HOST_ROLLBACK_LEAN: '5e728ba55bbce6188b3439b7d713f98f8430f932'
+      HOST_ROLLBACK_CI: '5c4f8d2d545e1e553f1a606a1b91dbb18d628b0f'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/planned-inspector-programs-dev
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/planned-inspector-programs-dev/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '7ea530355fb7a7707e1b436d991fbfeb68d828b8'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the exact checkout and compiler rollback
+        run: git fetch --no-tags --depth=2 origin "$HOST_BASE" "$HOST_HEAD" "$HOST_RETIRED" "$HOST_ROLLBACK_LEAN" "$HOST_ROLLBACK_CI"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Restore the pinned Darwin toolchain from its official release asset
+        if: runner.os == 'macOS'
+        run: |
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0'
+          toolchain="${ELAN_HOME:-$HOME/.elan}/toolchains/leanprover--lean4---v4.35.0"
+          if test ! -x "$toolchain/bin/lean"; then
+            file="$RUNNER_TEMP/lean-4.35.0-darwin_aarch64.tar.zst"
+            gh release download v4.35.0 -R leanprover/lean4 -p "${file##*/}" --output "$file"
+            printf '%s  %s\n' 'c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2' "$file" | shasum -a 256 -c -
+            mkdir -p "$toolchain"
+            tar -xf "$file" -C "$toolchain" --strip-components 1
+            rm "$file"
+          fi
+          "$toolchain/bin/lean" --version
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Reg interface
+        run: lake -d Reg env true
+      - name: Compile the scoped Lean target through the public build entries
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: planned-inspector-programs-dev-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
