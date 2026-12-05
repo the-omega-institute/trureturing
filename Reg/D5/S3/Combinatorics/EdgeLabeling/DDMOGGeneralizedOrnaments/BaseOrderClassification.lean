@@ -32,7 +32,7 @@ private abbrev arena : Arena where
   Law R :=
     let orders := R.readout () ()
     ∀ s k : ℕ, 3 ≤ s → 4 ≤ k →
-      let least := if k ≤ 5 ∧ (s % 4 = 1 ∨ s % 4 = 2) then s + 1 else s
+      let least := zeroBaseOrderEndpoint s k
       (orders (s, k)) false = Set.Ici least ∧ (orders (s, k)) true = Set.Ici least
 
 private theorem full_attachment_rejected : ¬ arena.Law admits_full_attachment := by
@@ -55,7 +55,9 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
   intro he
   have he' := congrFun he true
   rw [h5, h6] at he'
-  exact (by decide : ¬ 6 ≤ 5) (he'.symm ▸ (show 5 ∈ Set.Ici (5 : ℕ) from le_rfl))
+  have hm : 5 ∈ Set.Ici (5 : ℕ) := by decide
+  rw [← he'] at hm
+  exact (by decide : ¬ 6 ≤ 5) hm
 
 def family : Registration arena (type_of% @zero_base_orders_classification) where
   actual := actual

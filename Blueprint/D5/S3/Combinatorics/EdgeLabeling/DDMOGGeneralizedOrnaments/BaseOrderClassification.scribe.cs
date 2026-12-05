@@ -46,7 +46,7 @@ internal sealed class DDMOGBaseOrderClassificationDocument : IScribeDocumentDefi
                     + "offset sum. Appending isolated base vertices leaves the column sums "
                     + "unchanged and shifts all high labels by a common amount, preserving "
                     + "every row balance. Additional high vertices can be isolated too."))),
-            DescribeRole.Theorem)));
+            DescribeRole.Theorem))));
 
     private static Formula Statement()
     {

@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments/BaseOrderClassification
    mirror-E: none(waiver:unbounded-symbolic-proof)
-   anchors: ["D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments.counts_classification"]
+   anchors: [lake/module/D5.S3.Combinatorics.EdgeLabeling.DDMOGGeneralizedOrnaments]
    utility: none
    digest: Exact base orders for generalized zero-internal-arc ornaments. -/
 
@@ -248,7 +248,8 @@ private def appendRows {n k s t a : ℕ} (R : BalancedRows n k s) (tail : Fin t 
     (-1 : ℤ) ≤ Fin.addCases R.entry tail v j ∧ Fin.addCases R.entry tail v j ≤ (1 : ℤ))
     (fun v => by simpa using R.entries v) (fun v => by simpa using hentry v) i
   active := by rw [Fin.sum_univ_add]; simp [R.active, hactive]
-  row_count := Fin.addCases (motive := fun v => (∑ j : Fin k, Fin.addCases R.entry tail v j) = (0 : ℤ))
+  row_count := Fin.addCases (motive := fun v =>
+    (∑ j : Fin k, Fin.addCases R.entry tail v j) = (0 : ℤ))
     (fun v => by simpa using R.row_count v) (fun v => by simpa using hcount v)
   row_moment := Fin.addCases (motive := fun v => rowMoment 0 (Fin.addCases R.entry tail v) = 0)
     (fun v => by simpa using R.row_moment v) (fun v => by simpa using hmoment v)
@@ -358,7 +359,8 @@ private theorem BalancedRows.to_edgeless {n k s : ℕ} (R : BalancedRows n k s) 
       simp only [fun j => (hsign v j).1]
       exact (rowMoment_shift n 0 (R.entry v)).trans (by simp [R.row_count, R.row_moment])
     · rw [join_weight_high, empty_weight, zero_add, contribution_eq_sum]
-      simp only [fun v => (hsign v j).2, g, neg_mul, sum_neg_distrib, R.column_moment, neg_zero, Nat.cast_zero]
+      simp only [fun v => (hsign v j).2, g, neg_mul, sum_neg_distrib, R.column_moment,
+        neg_zero, Nat.cast_zero]
 
 private theorem attain_from_rows {n k s n' k' : ℕ}
     (rows : Nonempty (BalancedRows n k s)) (hn : n ≤ n') (hk : k ≤ k') :
@@ -371,16 +373,20 @@ private theorem edgeless_subset (s k : ℕ) : ZeroBaseOrders s k true ⊆ ZeroBa
   rintro n ⟨V, W, _, _, G, g, H, h, P, Q, hn, _, hk, A, hz⟩
   exact ⟨V, W, _, _, G, g, H, h, P, Q, hn, by simp, hk, A, hz⟩
 
+/-- The least base order with zero internal ornament arcs for `s ≥ 3` and `k ≥ 4`. -/
+def zeroBaseOrderEndpoint (s k : ℕ) : ℕ :=
+  if k ≤ 5 ∧ (s % 4 = 1 ∨ s % 4 = 2) then s + 1 else s
+
 /-- For at least three sites and at least four high vertices, the unrestricted and
 edgeless base-order sets have the same sharp lower endpoint. -/
 theorem zero_base_orders_classification :
     let orders := fun p : ℕ × ℕ => ZeroBaseOrders p.1 p.2
     ∀ s k : ℕ, 3 ≤ s → 4 ≤ k →
-      let least := if k ≤ 5 ∧ (s % 4 = 1 ∨ s % 4 = 2) then s + 1 else s
+      let least := zeroBaseOrderEndpoint s k
       (orders (s, k)) false = Set.Ici least ∧ (orders (s, k)) true = Set.Ici least := by
   dsimp only
   intro s k hs hk
-  let least := if k ≤ 5 ∧ (s % 4 = 1 ∨ s % 4 = 2) then s + 1 else s
+  let least := zeroBaseOrderEndpoint s k
   change ZeroBaseOrders s k false = Set.Ici least ∧ ZeroBaseOrders s k true = Set.Ici least
   have lower : ZeroBaseOrders s k false ⊆ Set.Ici least := by
     intro n hn
@@ -388,13 +394,13 @@ theorem zero_base_orders_classification :
     · subst k
       have hfour := ((counts_classification s 4 (by omega)).2.2.2.2.2 hs rfl).1
       have he : least = fourHighBaseOrder s := by
-        dsimp [least, fourHighBaseOrder]
+        dsimp [least, zeroBaseOrderEndpoint, fourHighBaseOrder]
         split <;> split <;> omega
       exact he ▸ hfour.2 hn
     · obtain ⟨V, W, _, _, G, g, H, h, P, Q, hn, _, hkw, A, hz⟩ := hn
       change least ≤ n
       have hle : s ≤ Fintype.card V := A.card_sites ▸ card_le_univ (sites P Q)
-      dsimp [least]
+      unfold least zeroBaseOrderEndpoint
       split
       · rename_i hr
         exact hn ▸ five_high_lower A hs (by omega) hz hr.2
@@ -405,11 +411,12 @@ theorem zero_base_orders_classification :
     by_cases hr : s % 4 = 1 ∨ s % 4 = 2
     · by_cases hsmall : k ≤ 5
       · have hbase : fourHighBaseOrder s = least := by
-          simp [least, hsmall, hr, fourHighBaseOrder, show ¬ (s % 4 = 0 ∨ s % 4 = 3) by omega]
+          simp [least, zeroBaseOrderEndpoint, hsmall, hr, fourHighBaseOrder, show ¬ (s % 4 = 0 ∨ s % 4 = 3) by omega]
         exact attain_from_rows (four_high_rows hs) (hbase ▸ hn) hk
-      · exact attain_from_rows (six_high_rows s hs hr) (by simpa [least, hsmall] using hn) (by omega)
+      · exact attain_from_rows (six_high_rows s hs hr)
+          (by simpa [least, zeroBaseOrderEndpoint, hsmall] using hn) (by omega)
     · have hbase : fourHighBaseOrder s = least := by
-        simp [least, hr, fourHighBaseOrder, show s % 4 = 0 ∨ s % 4 = 3 by omega]
+        simp [least, zeroBaseOrderEndpoint, hr, fourHighBaseOrder, show s % 4 = 0 ∨ s % 4 = 3 by omega]
       exact attain_from_rows (four_high_rows hs) (hbase ▸ hn) hk
   exact ⟨Set.Subset.antisymm lower (upper.trans (edgeless_subset s k)),
     Set.Subset.antisymm ((edgeless_subset s k).trans lower) upper⟩
