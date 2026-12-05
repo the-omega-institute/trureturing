@@ -12,6 +12,10 @@ license: citation-only
 triage: anchor
 ---
 
+## Verified locator
+
+The [Attainment section of the original Omega Unification proof](https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7435175145) contains the six orbit rows and the repetition argument.
+
 The attainment construction assigns integer multiplicities to ten points, with
 equal multiplicities on conjugate pairs. Repeating the table preserves
 cancellation of the four complex moments. The Lean statement represents the

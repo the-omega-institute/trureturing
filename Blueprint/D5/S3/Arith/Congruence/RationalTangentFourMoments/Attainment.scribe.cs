@@ -2,7 +2,7 @@ using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
 using F = StrataLint.Scribe.FormulaDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Congruence;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Arith.Congruence.RationalTangentFourMoments;
 
 internal sealed class RationalTangentFourMomentsDocument : IScribeDocumentDefinition
 {
