@@ -247,7 +247,7 @@ private theorem mass_compare_of_gap_compare (m k n : ℕ) {a c ε : ℝ} (ha : 0
   simpa only [higherRemainderMass, μ, G, D, mul_left_comm ε] using
     mul_le_mul_of_nonneg_left (hIabs.trans hMono) hC
 
-/-- Positive gaps whose squared rates approach a common value on the cutoff scale. -/
+/-- Square roots of two rates on exponential cutoff trajectories. -/
 noncomputable def splitGapVector (v α β : ℝ) (k : ℕ) : Fin 2 → ℝ :=
   ![Real.sqrt (v * Real.exp (α / k)), Real.sqrt (v * Real.exp (β / k))]
 

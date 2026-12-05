@@ -18,7 +18,7 @@ internal sealed class NymanTwoGapSplittingDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Fix the positive depth a and the integer m. Let b be the maximal depth "
+                        "Fix the positive depth a and the nonnegative integer m. Let b be the maximal depth "
                         + "rate with multiplicity d+1 and let v satisfy bv=1. At each positive "
                         + "cutoff k the two squared gaps are v exp(α/k) and v exp(β/k), with "
                         + "α and β arbitrary real numbers. The mass divided by k^(d+1) tends to "

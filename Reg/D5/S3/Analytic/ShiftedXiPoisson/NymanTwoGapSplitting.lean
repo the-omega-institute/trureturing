@@ -22,7 +22,7 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
   (gapRemainder_eq_positiveRemainder)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
-private abbrev Parameters := ℕ × ℝ × ℕ
+private abbrev Parameters := Σ _ : ℕ, Σ _ : ℝ, ℕ
 
 private abbrev splitSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Parameters
