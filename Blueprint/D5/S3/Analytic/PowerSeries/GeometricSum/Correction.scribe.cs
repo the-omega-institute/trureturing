@@ -29,14 +29,17 @@ internal sealed class GeometricSumCorrectionDocument : IScribeDocumentDefinition
             Row("claim", "Exact registered pointwise claim",
                 "For c >= 1 and every continuation vector in the open unit interval, the arithmetic mean is below one, the signed distance satisfies both bounds, and the positive leading coefficient gives the stated ordinary-distance error.", DescribeRole.Definition, BoundStatement()),
             Row("result", "Signed correction for DeSalvo’s Open Problem 2",
-                "The arithmetic continuation probability is the parameter in the published question. The registered signed correction and both bounds apply also to homogeneous vectors and shape one. The leading statement includes the quantitative ordinary-distance error and coefficient positivity. The source notes identify the ordinary bound of Vellaisamy–Upadhye and its exact parameter correspondence.", DescribeRole.Theorem, BoundStatement()))));
+                "The arithmetic continuation probability is the parameter in the published question. The registered signed correction and both bounds apply also to homogeneous vectors and shape one. The leading statement includes the quantitative ordinary-distance error and coefficient positivity. The source notes identify the ordinary bound of Vellaisamy–Upadhye and its exact parameter correspondence.", DescribeRole.Theorem, BoundStatement(),
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create("desalvo-2026-geometric-sum-open-problem-2"),
+                    ResolutionKind.Proved)))));
 
     private static DocumentBlock Row(string name, string title, string prose, DescribeRole role,
-        Formula? formula = null) =>
+        Formula? formula = null, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("geometric-correction-" + name.Replace("_", "-").ToLowerInvariant()),
             DeclarationHandle.Create(Module + "." + name), H(title),
             formula is null ? StatementSource.WithoutFormula() : StatementSource.FromAuthor(Disp(formula)),
-            AssessedProvenance.FromRepo(Question), Blocks(Paragraph(Text(prose))), role);
+            AssessedProvenance.FromRepo(Question), Blocks(Paragraph(Text(prose))), role,
+            openProblemResolutionClaim: resolution);
 
     private static Formula All(string name, Formula type, Formula body) =>
         new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);

@@ -122,6 +122,10 @@ $$\forall c \in \operatorname{PositiveNat}\left(1\right),\; \forall y \in \opera
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/PowerSeries/GeometricSum/Correction.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/desalvo-2026-geometric-sum-open-problem-2` (proved) by `D5/S3/Analytic/PowerSeries/GeometricSum/Correction.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"desalvo-2026-geometric-sum-open-problem-2","declaration_gid":"D5/S3/Analytic/PowerSeries/GeometricSum/Correction.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Stephen DeSalvo (2026). *Stein's method for negative binomial and hyper-negative-binomial laws, with applications*. DOI: [10.48550/arXiv.2611.00275](https://doi.org/10.48550/arXiv.2611.00275). URL: <https://arxiv.org/abs/2611.00275v1>.
