@@ -11,13 +11,13 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
         LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The exact minimum internal arc count for generalized DDMOG ornaments.",
+        "Exact internal arc minima and the sharp base order for four high vertices.",
         H("Generalized DDMOG ornaments"),
         Blocks(
             Describe.Lean(
                 DescribeId.Create("ddmog-generalized-internal-arc-classification"),
                 DeclarationHandle.Create(Prefix + "counts_classification"),
-                H("Exact internal arc counts"),
+                H("Exact internal arc counts and four-high base order"),
                 StatementSource.FromAuthor(Disp(Classification())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
@@ -36,6 +36,12 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
                         + "BoundedCounts(s,k) restricts the base to be edgeless and to have order "
                         + "at most s + 1, with order at most s for s congruent to 0 or 3 modulo 4. "
                         + "Each unrestricted minimum belongs to BoundedCounts(s,k).")),
+                    Paragraph(Text("Let ZeroBaseOrders(s,k) be the set of base orders that admit "
+                        + "zero internal ornament arcs, and EdgelessZeroBaseOrders(s,k) its "
+                        + "counterpart restricted to edgeless bases. For at least three sites and "
+                        + "four high vertices, the least unrestricted base order R(s) is s in "
+                        + "residues 0 and 3 modulo 4 and s + 1 in residues 1 and 2. "
+                        + "An edgeless base attains it.")),
                     Paragraph(Text("Both the base and joined weights are zero, so the two sums "
                         + "of high labels at each attachment site agree. An active row has at "
                         + "least three neighbors. At base order n greater than zero, the first "
@@ -55,6 +61,13 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
                         + "the same absolute cross contribution. Two internal arcs would form a "
                         + "matching on four vertices, where the absolute internal weight at each "
                         + "endpoint is its partner's distinct label. Hence three arcs are required.")),
+                    Paragraph(Text("Every base has at least as many vertices as there are sites. "
+                        + "With equality, every row is active, so the first high column has a "
+                        + "sign of plus or minus one at each base vertex. Zero internal arcs "
+                        + "force its signed sum of base labels to vanish. Modulo two, either sign "
+                        + "contributes the base label itself, so the total s(s + 1)/2 must be even. "
+                        + "That total is odd for residues 1 and 2 modulo 4, which excludes "
+                        + "base order s in those residues.")),
                     Paragraph(Text("For one site take the directed cycle 3 to 4 to 5 to 6 to 3. "
                         + "Base label 2 receives from 3 and 6 and sends to 4 and 5. For two sites "
                         + "and four highs use arcs 4 to 3, 5 to 3, and 3 to 6. Base labels 1 "
@@ -84,8 +97,14 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
             Open, Call("IsLeast", counts, Call("M", s, k)), Sp, Land, Sp,
             new Formula.Relation(Call("M", s, k), FormulaRelationOperator.MemberOf,
                 Call("BoundedCounts", s, k)), Close);
+        var order = Call("R", s);
+        var sharp = Seq(Open, D(3), Sp, Le, Sp, s, Sp, Land, Sp, k, Sp, Eq, Sp, D(4), Close,
+            Sp, To, Sp, Open, Call("IsLeast", Call("ZeroBaseOrders", s, k), order), Sp, Land, Sp,
+            new Formula.Relation(order, FormulaRelationOperator.MemberOf,
+                Call("EdgelessZeroBaseOrders", s, k)), Close);
         return Seq(Forall, Sp, s, Comma, k, Colon, Sp, F.Id("Nat"), Comma, Sp, D(0), Sp, Lt, Sp,
-            s, Sp, To, Sp, Open, Open, empty, Close, Sp, Land, Sp, Open, least, Close, Close);
+            s, Sp, To, Sp, Open, Open, empty, Close, Sp, Land, Sp, Open, least, Close,
+            Sp, Land, Sp, Open, sharp, Close, Close);
     }
 
     private static Formula Call(string name, params Formula[] args) =>

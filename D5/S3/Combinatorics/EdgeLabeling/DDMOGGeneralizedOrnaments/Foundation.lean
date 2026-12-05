@@ -4,9 +4,11 @@
    mirror-E: none(waiver:internal-proof-component)
    anchors: []
    utility: none
-   digest: Foundational graph, balance and consecutive-label infrastructure for generalized DDMOG ornaments. -/
+   digest: Graph, balance and consecutive-label lemmas for generalized DDMOG ornaments. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Tactic.IntervalCases
 
 /-! Foundational definitions and balance lemmas for generalized DDMOG ornaments.
 
@@ -14,8 +16,8 @@ admission_basis: escape-witness
 escape_witness: balanced_base_row cancels the original base weight to obtain
 the signed high-label balance at each site. weight_high_eq_cross restricts
 the cross contribution to the active sites, giving the internal weight used
-in the matching obstruction. The join-weight decompositions and consecutive
-label-block lemmas are consumed by the attainment and lower-bound proofs.
+in the matching obstruction. At full attachment, the four-column row pattern
+and an edgeless ornament force an even total of the consecutive base labels.
 -/
 
 set_option autoImplicit false
@@ -247,6 +249,165 @@ private theorem weight_high_eq_cross {s : ℕ} {G : Digraph V} {g : V → ℤ} {
       hv (mem_filter.mpr ⟨mem_univ _, x, hx⟩)
     simp [sign, not_or.mp hn]
   rw [hs]
+  omega
+
+private theorem small_rows (n k : ℕ) (hn : 0 < n) (hk : k ≤ 3)
+    (c : Fin k → ℤ) (hc : ∀ i, -1 ≤ c i ∧ c i ≤ 1)
+    (hz : (∑ i, c i * ((n : ℤ) + label i)) = 0) :
+    ∀ i, c i = 0 := by
+  interval_cases k
+  · intro i
+    exact i.elim0
+  · have h0 := hc 0
+    simp only [Fin.sum_univ_succ, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hz
+    norm_num [label] at hz
+    have e0 : c 0 = 0 := by rcases hz with h | h <;> omega
+    intro i
+    fin_cases i
+    exact e0
+  · have h0 := hc 0
+    obtain ⟨hl1, hu1⟩ := hc 1
+    have he : c 0 * ((n : ℤ) + 1) + c 1 * ((n : ℤ) + 2) = 0 := by
+      simpa [Fin.sum_univ_succ, label] using hz
+    have h : c 0 = 0 ∧ c 1 = 0 := by
+      have h0 : c 0 = -1 ∨ c 0 = 0 ∨ c 0 = 1 := by omega
+      have h1 : c 1 = -1 ∨ c 1 = 0 ∨ c 1 = 1 := by omega
+      rcases h0 with h0 | h0 | h0 <;> rcases h1 with h1 | h1 | h1 <;>
+        rw [h0, h1] at he ⊢ <;> omega
+    intro i
+    fin_cases i
+    · exact h.1
+    · exact h.2
+  · have h0 := hc 0
+    obtain ⟨hl1, hu1⟩ := hc 1
+    obtain ⟨hl2, hu2⟩ := hc 2
+    have he : c 0 * ((n : ℤ) + 1) + c 1 * ((n : ℤ) + 2) +
+        c 2 * ((n : ℤ) + 3) = 0 := by
+      simpa [Fin.sum_univ_succ, label, add_assoc] using hz
+    have h : c 0 = 0 ∧ c 1 = 0 ∧ c 2 = 0 := by
+      have h0 : c 0 = -1 ∨ c 0 = 0 ∨ c 0 = 1 := by omega
+      have h1 : c 1 = -1 ∨ c 1 = 0 ∨ c 1 = 1 := by omega
+      have h2 : c 2 = -1 ∨ c 2 = 0 ∨ c 2 = 1 := by omega
+      rcases h0 with h0 | h0 | h0 <;> rcases h1 with h1 | h1 | h1 <;>
+        rcases h2 with h2 | h2 | h2 <;> rw [h0, h1, h2] at he ⊢ <;> omega
+    intro i
+    fin_cases i
+    · exact h.1
+    · exact h.2.1
+    · exact h.2.2
+
+private def pairIn (x : Fin 4) : Prop := x = 0 ∨ x = 3
+private def pairOut (x : Fin 4) : Prop := x = 1 ∨ x = 2
+
+open Classical in
+private noncomputable def pattern (i : Fin 4) : ℤ := if pairIn i then 1 else -1
+
+private theorem four_row (n : ℕ) (hn : 2 ≤ n)
+    (c : Fin 4 → ℤ) (hc : ∀ i, -1 ≤ c i ∧ c i ≤ 1)
+    (hz : (∑ i, c i * ((n : ℤ) + label i)) = 0) (hne : ∃ i, c i ≠ 0) :
+    ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ ∀ i, c i = ε * pattern i := by
+  have he : c 0 * ((n : ℤ) + 1) + c 1 * ((n : ℤ) + 2) + c 2 * ((n : ℤ) + 3) +
+      c 3 * ((n : ℤ) + 4) = 0 := by
+    simpa [Fin.sum_univ_succ, label, add_assoc] using hz
+  obtain ⟨i, hi⟩ := hne
+  have any_ne : c 0 ≠ 0 ∨ c 1 ≠ 0 ∨ c 2 ≠ 0 ∨ c 3 ≠ 0 := by
+    fin_cases i
+    · exact Or.inl hi
+    · exact Or.inr (Or.inl hi)
+    · exact Or.inr (Or.inr (Or.inl hi))
+    · exact Or.inr (Or.inr (Or.inr hi))
+  have three (j : Fin 4) : c j = -1 ∨ c j = 0 ∨ c j = 1 := by
+    obtain ⟨hl, hu⟩ := hc j
+    omega
+  have h : (c 0 = 1 ∧ c 1 = -1 ∧ c 2 = -1 ∧ c 3 = 1) ∨
+      (c 0 = -1 ∧ c 1 = 1 ∧ c 2 = 1 ∧ c 3 = -1) := by
+    rcases three 0 with h0 | h0 | h0 <;> rcases three 1 with h1 | h1 | h1 <;>
+      rcases three 2 with h2 | h2 | h2 <;> rcases three 3 with h3 | h3 | h3 <;>
+      rw [h0, h1, h2, h3] at he any_ne ⊢ <;> omega
+  rcases h with ⟨h0, h1, h2, h3⟩ | ⟨h0, h1, h2, h3⟩
+  · refine ⟨1, Or.inl rfl, fun i => ?_⟩
+    fin_cases i <;> simp [pattern, pairIn, h0, h1, h2, h3]
+  · refine ⟨-1, Or.inr rfl, fun i => ?_⟩
+    fin_cases i <;> simp [pattern, pairIn, h0, h1, h2, h3]
+
+open Classical in
+private theorem active_four_row {s : ℕ} {G : Digraph V} {g : V → ℤ} {H : Digraph W}
+    {h : W → ℤ} {P : V → W → Prop} {Q : W → V → Prop}
+    (A : Attachment s G g H h P Q) (hn : 2 ≤ Fintype.card V)
+    (e : Fin 4 ≃ W) (he : ∀ i, h (e i) = (Fintype.card V : ℤ) + label i)
+    (v : V) (hv : v ∈ sites P Q) :
+    ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧
+      ∀ i, sign (Q (e i) v) (P v (e i)) = ε * pattern i := by
+  obtain ⟨x, hx⟩ : ∃ x, P v x ∨ Q x v := (mem_filter.mp hv).2
+  have hz : (∑ i, sign (Q (e i) v) (P v (e i)) * ((Fintype.card V : ℤ) + label i)) = 0 := by
+    simp only [← he]
+    exact (e.sum_comp (fun x => sign (Q x v) (P v x) * h x)).trans (balanced_base_row A v)
+  refine four_row _ hn _ (fun _ => sign_bounds _ _) hz ⟨e.symm x, ?_⟩
+  simp only [Equiv.apply_symm_apply]
+  apply (sign_ne_zero ?_).mpr hx.symm
+  rintro ⟨hq, hp⟩
+  exact (asymm_def.mp A.oriented
+    (show (join G H P Q).Adj (.inr x) (.inl v) from hq)) hp
+
+private theorem triangular_odd {n : ℕ} (hn : n % 4 = 1 ∨ n % 4 = 2) :
+    n * (n + 1) / 2 % 2 = 1 := by
+  have hmod : n * (n + 1) % 4 = 2 := by
+    rw [Nat.mul_mod, Nat.add_mod n 1 4]
+    rcases hn with hn | hn <;> norm_num [hn]
+  omega
+
+private theorem sum_consecutive_labels {g : V → ℤ} (hg : IsConsecutiveLabeling g) :
+    (∑ v, g v) = (Fintype.card V * (Fintype.card V + 1) / 2 : ℕ) := by
+  let n := Fintype.card V
+  obtain ⟨e, he⟩ := exists_high_indices 0 n (by simpa [IsConsecutiveLabeling, n] using hg)
+  have hsum : (∑ i : Fin n, (i.val + 1)) = n * (n + 1) / 2 := by
+    rw [Fin.sum_univ_eq_sum_range (fun i : ℕ => i + 1)]
+    simpa [sum_range_succ', Nat.mul_comm] using (sum_range_id (n + 1))
+  calc
+    (∑ v, g v) = ∑ i : Fin n, label i := by
+      simpa only [he, Nat.cast_zero, zero_add] using (e.sum_comp g).symm
+    _ = (n * (n + 1) / 2 : ℕ) := by
+      simpa [label] using congrArg (fun a : ℕ => (a : ℤ)) hsum
+
+private theorem four_zero_base_order_lower {s : ℕ} {G : Digraph V} {g : V → ℤ}
+    {H : Digraph W} {h : W → ℤ} {P : V → W → Prop} {Q : W → V → Prop}
+    (A : Attachment s G g H h P Q) (hs : 3 ≤ s) (hk : Fintype.card W = 4)
+    (hz : edgeCount H = 0) :
+    s ≤ Fintype.card V ∧ (s % 4 = 1 ∨ s % 4 = 2 → s + 1 ≤ Fintype.card V) := by
+  classical
+  have hle : s ≤ Fintype.card V := A.card_sites ▸ card_le_univ (sites P Q)
+  refine ⟨hle, fun hres => ?_⟩
+  by_contra! hlt
+  have hn : Fintype.card V = s := by omega
+  have hall : sites P Q = univ := by
+    apply eq_of_subset_of_card_le (subset_univ _)
+    rw [card_univ, A.card_sites, hn]
+  obtain ⟨e, he⟩ := exists_high_indices (Fintype.card V) 4 (hk ▸ high_labels A)
+  let b (v : V) : ℤ := sign (Q (e 0) v) (P v (e 0))
+  have hb (v : V) : b v = 1 ∨ b v = -1 := by
+    obtain ⟨ε, hε, hrow⟩ := active_four_row A (by omega) e he v (hall ▸ mem_univ v)
+    have hfirst : b v = ε := by simpa [b, pattern, pairIn] using hrow 0
+    rwa [hfirst]
+  have hH : H = ⊥ := by
+    ext x y
+    refine ⟨fun hxy => ?_, False.elim⟩
+    have hpos : 0 < edgeCount H := Fintype.card_pos_iff.mpr ⟨⟨(x, y), hxy⟩⟩
+    omega
+  have hbal : (∑ v, b v * g v) = 0 := by
+    simpa [hall, b, hH, empty_weight] using (weight_high_eq_cross A (e 0)).symm
+  -- Every column sign is congruent to one modulo two.
+  have hparity (v : V) : g v = b v * g v + 2 * (if b v = -1 then g v else 0) := by
+    rcases hb v with hv | hv
+    · simp [hv]
+    · simp [hv]
+      omega
+  have heven : (∑ v, g v) = 2 * ∑ v, if b v = -1 then g v else 0 := by
+    calc
+      (∑ v, g v) = ∑ v, (b v * g v + 2 * (if b v = -1 then g v else 0)) :=
+        sum_congr rfl (fun v _ => hparity v)
+      _ = _ := by rw [sum_add_distrib, hbal, zero_add, mul_sum]
+  rw [sum_consecutive_labels A.baseDDM.1, hn] at heven
+  have hodd := triangular_odd hres
   omega
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGGeneralizedOrnaments

@@ -48,10 +48,17 @@ four high labels, each nonzero balanced row has signs $(+,-,-,+)$ up to overall
 sign. A two-arc matching would then assign equal absolute weights to endpoints
 whose distinct partner labels force different absolute weights.
 
+For four high vertices, base order $n$ is at least $s$. At $n=s$ every row is
+active. If there are zero internal ornament arcs, the first high column
+balances all labels $1,\ldots,s$ with signs $\pm1$. Modulo two this implies
+that $s(s+1)/2$ is even, which excludes $n=s$ for residues 1 and 2 modulo 4.
+
 ## Falsifier
 
 A feasible join with fewer than four high vertices, a feasible join below a
 claimed minimum, or a failure of attainment contradicts the classification.
+For $s\ge3$ and $k=4$, a zero-internal-arc join of smaller base order would
+contradict the sharp order clause.
 
 ## Evidence
 
@@ -73,6 +80,9 @@ For $s>0$, the feasible counts are empty for $k<4$. Otherwise the least count is
 for $s=1$, three for $s=2$ and $k=4$, two for $s=2$ and $k\ge5$, and zero
 for $s\ge3$. Every feasible minimum is attained on an edgeless base of order
 at most $s+1$, and at most $s$ when $s\equiv0,3\pmod4$. This scope uses the generalized attachment of Definition 4.1.
+For $s\ge3$ and $k=4$, the least base order among all permitted bases giving
+zero internal arcs is $s$ for residues 0 and 3 modulo 4 and $s+1$ for residues
+1 and 2. An edgeless base attains each sharp bound. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/40454#issuecomment-7444116048)
 
 ## ASSUMED-UNVERIFIED
 

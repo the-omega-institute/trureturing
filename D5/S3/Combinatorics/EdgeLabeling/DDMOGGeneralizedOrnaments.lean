@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
-   digest: Internal arc bounds for generalized DDMOG ornaments. -/
+   digest: Exact internal arc minima and sharp four-high base order. -/
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGGeneralizedOrnaments.Foundation
@@ -23,8 +23,9 @@ proof_shape: content — counts_classification.
 escape_witness: product_witness constructs zero internal arcs through two balanced
 signed label sums for every s ≥ 3, with the base order controlled by
 balanced_base_signs. two_four_lower excludes a two-arc matching by comparing
-the common absolute cross weight with distinct partner labels. Both witnesses
-are used in the classification's attainment and lower-bound clauses.
+the common absolute cross weight with distinct partner labels. At four high
+vertices, four_zero_base_order_lower excludes full attachment of an edgeless
+ornament when the triangular sum of the base labels is odd.
 -/
 
 set_option autoImplicit false
@@ -39,7 +40,8 @@ variable {V W : Type} [Fintype V] [Fintype W]
 open private contribution join_weight_base join_weight_high label shifted_label_bijOn
   label_consecutive consecutive_join empty_weight empty_edgeCount high_labels
   exists_high_indices sign sign_bounds sign_ne_zero contribution_eq_sum balanced_base_row
-  consecutive_pos_and_injective weight_high_eq_cross
+  consecutive_pos_and_injective weight_high_eq_cross small_rows pairIn pairOut pattern
+  active_four_row four_zero_base_order_lower
   from D5.S3.Combinatorics.EdgeLabeling.DDMOGGeneralizedOrnaments.Foundation
 
 /-- Feasible internal arc counts, over finite DDM bases of unrestricted order. -/
@@ -59,54 +61,22 @@ def BoundedCounts (s k : ℕ) : Set ℕ :=
       (s % 4 = 0 ∨ s % 4 = 3 → Fintype.card V ≤ s) ∧
       Fintype.card W = k ∧ Attachment s ⊥ g H h toHigh toBase ∧ edgeCount H = m}
 
+/-- Base orders for zero internal ornament arcs. The edgeless flag requires the
+base to have no arcs when it is true. -/
+def ZeroBaseOrders (s k : ℕ) (edgeless : Bool) : Set ℕ :=
+  {n | ∃ (V W : Type) (_ : Fintype V) (_ : Fintype W)
+      (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h : W → ℤ)
+      (toHigh : V → W → Prop) (toBase : W → V → Prop),
+      Fintype.card V = n ∧ (edgeless = true → G = ⊥) ∧ Fintype.card W = k ∧
+        Attachment s G g H h toHigh toBase ∧ edgeCount H = 0}
+
+/-- The sharp base order for four high vertices and at least three sites. -/
+def fourHighBaseOrder (s : ℕ) : ℕ :=
+  if s % 4 = 0 ∨ s % 4 = 3 then s else s + 1
+
 private theorem bounded_subset (s k : ℕ) : BoundedCounts s k ⊆ Counts s k := by
   rintro m ⟨V, W, _, _, g, H, h, P, Q, _, _, hk, A, hm⟩
   exact ⟨V, W, _, _, ⊥, g, H, h, P, Q, hk, A, hm⟩
-
-private theorem small_rows (n k : ℕ) (hn : 0 < n) (hk : k ≤ 3)
-    (c : Fin k → ℤ) (hc : ∀ i, -1 ≤ c i ∧ c i ≤ 1)
-    (hz : (∑ i, c i * ((n : ℤ) + label i)) = 0) :
-    ∀ i, c i = 0 := by
-  interval_cases k
-  · intro i
-    exact i.elim0
-  · have h0 := hc 0
-    simp only [Fin.sum_univ_succ, Finset.univ_eq_empty, Finset.sum_empty, add_zero] at hz
-    norm_num [label] at hz
-    have e0 : c 0 = 0 := by rcases hz with h | h <;> omega
-    intro i
-    fin_cases i
-    exact e0
-  · have h0 := hc 0
-    obtain ⟨hl1, hu1⟩ := hc 1
-    have he : c 0 * ((n : ℤ) + 1) + c 1 * ((n : ℤ) + 2) = 0 := by
-      simpa [Fin.sum_univ_succ, label] using hz
-    have h : c 0 = 0 ∧ c 1 = 0 := by
-      have h0 : c 0 = -1 ∨ c 0 = 0 ∨ c 0 = 1 := by omega
-      have h1 : c 1 = -1 ∨ c 1 = 0 ∨ c 1 = 1 := by omega
-      rcases h0 with h0 | h0 | h0 <;> rcases h1 with h1 | h1 | h1 <;>
-        rw [h0, h1] at he ⊢ <;> omega
-    intro i
-    fin_cases i
-    · exact h.1
-    · exact h.2
-  · have h0 := hc 0
-    obtain ⟨hl1, hu1⟩ := hc 1
-    obtain ⟨hl2, hu2⟩ := hc 2
-    have he : c 0 * ((n : ℤ) + 1) + c 1 * ((n : ℤ) + 2) +
-        c 2 * ((n : ℤ) + 3) = 0 := by
-      simpa [Fin.sum_univ_succ, label, add_assoc] using hz
-    have h : c 0 = 0 ∧ c 1 = 0 ∧ c 2 = 0 := by
-      have h0 : c 0 = -1 ∨ c 0 = 0 ∨ c 0 = 1 := by omega
-      have h1 : c 1 = -1 ∨ c 1 = 0 ∨ c 1 = 1 := by omega
-      have h2 : c 2 = -1 ∨ c 2 = 0 ∨ c 2 = 1 := by omega
-      rcases h0 with h0 | h0 | h0 <;> rcases h1 with h1 | h1 | h1 <;>
-        rcases h2 with h2 | h2 | h2 <;> rw [h0, h1, h2] at he ⊢ <;> omega
-    intro i
-    fin_cases i
-    · exact h.1
-    · exact h.2.1
-    · exact h.2.2
 
 /-- With a positive attachment count, at least four consecutive high labels are required. -/
 private theorem counts_eq_empty_of_le_three {s k : ℕ} (hs : 0 < s) (hk : k ≤ 3) :
@@ -228,12 +198,6 @@ private def singleArcs : Finset (Fin 4 × Fin 4) := {(0, 1), (1, 2), (2, 3), (3,
 private def fourArcs : Finset (Fin 4 × Fin 4) := {(1, 0), (2, 0), (0, 3)}
 
 private def fiveArcs : Finset (Fin 5 × Fin 5) := {(1, 0), (0, 4)}
-
-private def pairIn (x : Fin 4) : Prop := x = 0 ∨ x = 3
-private def pairOut (x : Fin 4) : Prop := x = 1 ∨ x = 2
-
-open Classical in
-private noncomputable def pattern (i : Fin 4) : ℤ := if pairIn i then 1 else -1
 
 private theorem one_witness (t : ℕ) : 4 ∈ BoundedCounts 1 (4 + t) := by
   have hcard : edgeCount (digraphOfArcs singleArcs) = 4 := by
@@ -574,34 +538,6 @@ private theorem sign_value_of_adj {H : Digraph W} (ho : Std.Asymm H.Adj) {x y : 
   · exact Or.inl (by classical simp [sign, he, asymm_def.mp ho he])
 
 set_option maxHeartbeats 1200000 in
-private theorem four_row (n : ℕ) (hn : 2 ≤ n)
-    (c : Fin 4 → ℤ) (hc : ∀ i, -1 ≤ c i ∧ c i ≤ 1)
-    (hz : (∑ i, c i * ((n : ℤ) + label i)) = 0) (hne : ∃ i, c i ≠ 0) :
-    ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧ ∀ i, c i = ε * pattern i := by
-  have he : c 0 * ((n : ℤ) + 1) + c 1 * ((n : ℤ) + 2) + c 2 * ((n : ℤ) + 3) +
-      c 3 * ((n : ℤ) + 4) = 0 := by
-    simpa [Fin.sum_univ_succ, label, add_assoc] using hz
-  obtain ⟨i, hi⟩ := hne
-  have any_ne : c 0 ≠ 0 ∨ c 1 ≠ 0 ∨ c 2 ≠ 0 ∨ c 3 ≠ 0 := by
-    fin_cases i
-    · exact Or.inl hi
-    · exact Or.inr (Or.inl hi)
-    · exact Or.inr (Or.inr (Or.inl hi))
-    · exact Or.inr (Or.inr (Or.inr hi))
-  have three (j : Fin 4) : c j = -1 ∨ c j = 0 ∨ c j = 1 := by
-    obtain ⟨hl, hu⟩ := hc j
-    omega
-  have h : (c 0 = 1 ∧ c 1 = -1 ∧ c 2 = -1 ∧ c 3 = 1) ∨
-      (c 0 = -1 ∧ c 1 = 1 ∧ c 2 = 1 ∧ c 3 = -1) := by
-    rcases three 0 with h0 | h0 | h0 <;> rcases three 1 with h1 | h1 | h1 <;>
-      rcases three 2 with h2 | h2 | h2 <;> rcases three 3 with h3 | h3 | h3 <;>
-      rw [h0, h1, h2, h3] at he any_ne ⊢ <;> omega
-  rcases h with ⟨h0, h1, h2, h3⟩ | ⟨h0, h1, h2, h3⟩
-  · refine ⟨1, Or.inl rfl, fun i => ?_⟩
-    fin_cases i <;> simp [pattern, pairIn, h0, h1, h2, h3]
-  · refine ⟨-1, Or.inr rfl, fun i => ?_⟩
-    fin_cases i <;> simp [pattern, pairIn, h0, h1, h2, h3]
-
 open Classical in
 private theorem two_four_lower {G : Digraph V} {g : V → ℤ} {H : Digraph W}
     {h : W → ℤ} {P : V → W → Prop} {Q : W → V → Prop}
@@ -610,20 +546,7 @@ private theorem two_four_lower {G : Digraph V} {g : V → ℤ} {H : Digraph W}
   let n := Fintype.card V
   have hn : 2 ≤ n := A.card_sites ▸ (card_le_univ (sites P Q))
   obtain ⟨e, he⟩ := exists_high_indices n 4 (hcard ▸ high_labels A)
-  have row (v : V) (hv : v ∈ sites P Q) :
-      ∃ ε : ℤ, (ε = 1 ∨ ε = -1) ∧
-        ∀ i, sign (Q (e i) v) (P v (e i)) = ε * pattern i := by
-    obtain ⟨x, hx⟩ : ∃ x, P v x ∨ Q x v := (mem_filter.mp hv).2
-    have hz : (∑ i, sign (Q (e i) v) (P v (e i)) * ((n : ℤ) + label i)) = 0 := by
-      simp only [← he]
-      exact (e.sum_comp (fun x => sign (Q x v) (P v x) * h x)).trans (balanced_base_row A v)
-    refine four_row n hn _ (fun _ => sign_bounds _ _) hz ⟨e.symm x, ?_⟩
-    simp only [Equiv.apply_symm_apply]
-    apply (sign_ne_zero ?_).mpr hx.symm
-    rintro ⟨hq, hp⟩
-    exact (asymm_def.mp A.oriented
-      (show (join G H P Q).Adj (.inr x) (.inl v) from hq)) hp
-  choose ε hε hεrow using row
+  choose ε hε hεrow using active_four_row A hn e he
   obtain ⟨v, hv⟩ := card_pos.mp (A.card_sites.symm ▸ (by decide : 0 < 2))
   have hdeg (x : W) : 0 < H.toSimpleGraphInclusive.degree x := by
     obtain ⟨i, rfl⟩ := e.surjective x
@@ -799,25 +722,56 @@ private theorem counts_two_isLeast {k : ℕ} (hk : 5 ≤ k) :
   rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, _, A, rfl⟩
   exact two_lower A
 
+private theorem four_zero_base_order_isLeast {s : ℕ} (hs : 3 ≤ s) :
+    IsLeast (ZeroBaseOrders s 4 false) (fourHighBaseOrder s) ∧
+      fourHighBaseOrder s ∈ ZeroBaseOrders s 4 true := by
+  have lower {V W : Type} [Fintype V] [Fintype W] {G : Digraph V} {g : V → ℤ}
+      {H : Digraph W} {h : W → ℤ} {P : V → W → Prop} {Q : W → V → Prop}
+      (A : Attachment s G g H h P Q) (hk : Fintype.card W = 4) (hz : edgeCount H = 0) :
+      fourHighBaseOrder s ≤ Fintype.card V := by
+    obtain ⟨hle, hres⟩ := four_zero_base_order_lower A hs hk hz
+    unfold fourHighBaseOrder
+    split
+    · exact hle
+    · exact hres (by omega)
+  obtain ⟨V, W, _, _, g, H, h, P, Q, hle, hres, hk, A, hz⟩ := product_witness s 0 hs
+  have horder : Fintype.card V = fourHighBaseOrder s := by
+    apply le_antisymm _ (lower A hk hz)
+    unfold fourHighBaseOrder
+    split
+    · rename_i hr
+      exact hres hr
+    · exact hle
+  refine ⟨⟨⟨V, W, _, _, ⊥, g, H, h, P, Q, horder, fun _ => rfl, hk, A, hz⟩, ?_⟩,
+    ⟨V, W, _, _, ⊥, g, H, h, P, Q, horder, fun _ => rfl, hk, A, hz⟩⟩
+  rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, rfl, _, hk, A, hz⟩
+  exact lower A hk hz
+
 /-- Exact unrestricted minima for positive attachment counts, attained by edgeless
-bases of order at most s+1 (at most s for residues zero and three modulo four). -/
+bases of order at most s+1 (at most s for residues zero and three modulo four).
+For four high vertices and at least three sites these base orders are optimal
+among all permitted bases with zero internal ornament arcs. -/
 theorem counts_classification :
-    let counts := fun p : ℕ × ℕ => (Counts p.1 p.2, BoundedCounts p.1 p.2)
+    let counts := fun p : ℕ × ℕ => (Counts p.1 p.2, BoundedCounts p.1 p.2, ZeroBaseOrders p.1 p.2)
     ∀ s k : ℕ, 0 < s →
       (k < 4 → (counts (s, k)).1 = ∅) ∧
-      (s = 1 → 4 ≤ k → IsLeast (counts (s, k)).1 4 ∧ 4 ∈ (counts (s, k)).2) ∧
-      (s = 2 → k = 4 → IsLeast (counts (s, k)).1 3 ∧ 3 ∈ (counts (s, k)).2) ∧
-      (s = 2 → 5 ≤ k → IsLeast (counts (s, k)).1 2 ∧ 2 ∈ (counts (s, k)).2) ∧
-      (3 ≤ s → 4 ≤ k → IsLeast (counts (s, k)).1 0 ∧ 0 ∈ (counts (s, k)).2) := by
+      (s = 1 → 4 ≤ k → IsLeast (counts (s, k)).1 4 ∧ 4 ∈ (counts (s, k)).2.1) ∧
+      (s = 2 → k = 4 → IsLeast (counts (s, k)).1 3 ∧ 3 ∈ (counts (s, k)).2.1) ∧
+      (s = 2 → 5 ≤ k → IsLeast (counts (s, k)).1 2 ∧ 2 ∈ (counts (s, k)).2.1) ∧
+      (3 ≤ s → 4 ≤ k → IsLeast (counts (s, k)).1 0 ∧ 0 ∈ (counts (s, k)).2.1) ∧
+      (3 ≤ s → k = 4 → IsLeast ((counts (s, k)).2.2 false) (fourHighBaseOrder s) ∧
+        fourHighBaseOrder s ∈ (counts (s, k)).2.2 true) := by
   dsimp only
   intro s k hs
   refine ⟨fun hk => counts_eq_empty_of_le_three hs (by omega), ?_, ?_, ?_,
-    counts_isLeast_zero⟩
+    counts_isLeast_zero, ?_⟩
   · rintro rfl hk
     exact counts_one_isLeast hk
   · rintro rfl rfl
     exact counts_two_four_isLeast
   · rintro rfl hk
     exact counts_two_isLeast hk
+  · rintro hs rfl
+    exact four_zero_base_order_isLeast hs
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGGeneralizedOrnaments

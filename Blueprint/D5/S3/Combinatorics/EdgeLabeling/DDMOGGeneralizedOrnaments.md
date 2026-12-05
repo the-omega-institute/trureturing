@@ -2,11 +2,11 @@
 
 ## Abstract
 
-The exact minimum internal arc count for generalized DDMOG ornaments.
+Exact internal arc minima and the sharp base order for four high vertices.
 
-**Theorem 1.1 (Exact internal arc counts).**
+**Theorem 1.1 (Exact internal arc counts and four-high base order).**
 
-$$\forall s,k: Nat, 0 < s \to (((k < 4) \to \operatorname{Counts}\left(s, k\right) = \emptyset) \land ((4 \le k) \to (\operatorname{IsLeast}\left(\operatorname{Counts}\left(s, k\right), \operatorname{M}\left(s, k\right)\right) \land \operatorname{M}\left(s, k\right) \in \operatorname{BoundedCounts}\left(s, k\right))))$$
+$$\forall s,k: Nat, 0 < s \to (((k < 4) \to \operatorname{Counts}\left(s, k\right) = \emptyset) \land ((4 \le k) \to (\operatorname{IsLeast}\left(\operatorname{Counts}\left(s, k\right), \operatorname{M}\left(s, k\right)\right) \land \operatorname{M}\left(s, k\right) \in \operatorname{BoundedCounts}\left(s, k\right))) \land ((3 \le s \land k = 4) \to (\operatorname{IsLeast}\left(\operatorname{ZeroBaseOrders}\left(s, k\right), \operatorname{R}\left(s\right)\right) \land \operatorname{R}\left(s\right) \in \operatorname{EdgelessZeroBaseOrders}\left(s, k\right))))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments.counts_classification` (`✓ std3`). ∎
 
@@ -22,11 +22,15 @@ The base has a specified consecutive DDM labeling. The oriented join retains bot
 
 For positive s and k below four, Counts(s,k) is empty. For k at least four, the minimum M(s,k) is 4 for s = 1, 3 for s = 2 and k = 4, 2 for s = 2 and k at least five, and 0 for s at least three. BoundedCounts(s,k) restricts the base to be edgeless and to have order at most s + 1, with order at most s for s congruent to 0 or 3 modulo 4. Each unrestricted minimum belongs to BoundedCounts(s,k).
 
+Let ZeroBaseOrders(s,k) be the set of base orders that admit zero internal ornament arcs, and EdgelessZeroBaseOrders(s,k) its counterpart restricted to edgeless bases. For at least three sites and four high vertices, the least unrestricted base order R(s) is s in residues 0 and 3 modulo 4 and s + 1 in residues 1 and 2. An edgeless base attains it.
+
 Both the base and joined weights are zero, so the two sums of high labels at each attachment site agree. An active row has at least three neighbors. At base order n greater than zero, the first two high labels sum to 2n + 3, strictly larger than the third label n + 3. Orders below four are therefore infeasible.
 
 With one site, each nonisolated internal vertex has at least two internal neighbors, since every nonisolated joined vertex has at least three neighbors. At most three internal arcs would force a triangle on the three high vertices incident to the site. At each vertex the difference between the other two high labels would have magnitude equal to the site label. Three distinct real numbers cannot have all pairwise differences of equal magnitude.
 
 With two sites, each high vertex adjacent to a site has positive internal degree. At least three such vertices force two internal arcs. For four high labels, each nonzero balanced cross row has signs (+,-,-,+) or their negatives. Thus all four vertices have the same absolute cross contribution. Two internal arcs would form a matching on four vertices, where the absolute internal weight at each endpoint is its partner's distinct label. Hence three arcs are required.
+
+Every base has at least as many vertices as there are sites. With equality, every row is active, so the first high column has a sign of plus or minus one at each base vertex. Zero internal arcs force its signed sum of base labels to vanish. Modulo two, either sign contributes the base label itself, so the total s(s + 1)/2 must be even. That total is odd for residues 1 and 2 modulo 4, which excludes base order s in those residues.
 
 For one site take the directed cycle 3 to 4 to 5 to 6 to 3. Base label 2 receives from 3 and 6 and sends to 4 and 5. For two sites and four highs use arcs 4 to 3, 5 to 3, and 3 to 6. Base labels 1 and 2 each receive from 3 and 6 and send to 4 and 5. For two sites and at least five highs use arcs 4 to 3 and 3 to 7. Each site receives from 7 and sends to 3 and 4. All base graphs in these witnesses are edgeless. Additional high labels are isolated.
 
