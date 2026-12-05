@@ -12,23 +12,6 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/ZetaReflect.lean — the two reflection seam obligations of ZetaSeam.
-
-Paper [subsec:weil], verbatim: "The multiset {(γ_ρ, m_ρ)} is invariant under
-γ ↦ γ̄ (i.e. ρ ↦ 1 − ρ̄; multiplicities agree because conj ξ(conj s) = ξ(s) =
-ξ(1−s))".  These are CLASSICAL facts about ζ, not paper inputs.
-
-Contents:
-  • riemannZeta_conj : ζ(s̄) = ζ(s)̄ for s ≠ 1 (Schwarz reflection: Dirichlet
-    series on Re s > 1 + the identity theorem on ℂ∖{1});
-  • analyticOrderAt_conj_conj : vanishing order is invariant under z ↦ z̄
-    conjugation of a function (general lemma);
-  • analyticOrderAt_zeta_one_sub : order transport through the functional
-    equation ζ(1−s) = 2(2π)^{−s}Γ(s)cos(πs/2)·ζ(s) (prefactor nonvanishing in
-    the strip);
-  • zeta_reflect_zero, zeta_mult_reflect : the ZetaSeam field shapes.
--/
 import D5.S3.Weil.ZetaCore.Statement
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.Analytic.Uniqueness
@@ -38,6 +21,19 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+
+/-! # Reflection of zeta zeros and multiplicities
+
+Away from `1`, zeta commutes with complex conjugation. In the open critical
+strip, the functional equation preserves analytic order under `ρ ↦ 1 - ρ`.
+The declarations `zeta_reflect_zero` and `zeta_mult_reflect` establish that
+`ρ ↦ 1 - conj ρ` preserves nontrivial zeros and their multiplicities. This
+is the conjugation symmetry of `γ_ρ = (ρ - 1 / 2) / I` used below (2.2) in
+Claude (Anthropic, 2026-08-10).
+
+This module comes from `Zeta23/ZetaReflect.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 open Complex
 open scoped ComplexConjugate
@@ -63,7 +59,7 @@ private lemma zeta_conj_of_one_lt_re {s : ℂ} (hs : 1 < s.re) :
         have hpow : (n : ℂ) ^ (conj s) = conj ((n : ℂ) ^ s) := by
           have h := Complex.cpow_conj (n : ℂ) s harg
           rwa [Complex.conj_natCast] at h
-        show star ((1 : ℂ) / (n : ℂ) ^ (conj s)) = 1 / (n : ℂ) ^ s
+        change star ((1 : ℂ) / (n : ℂ) ^ (conj s)) = 1 / (n : ℂ) ^ s
         rw [star_div₀, star_one, hpow]
         simp
 
@@ -97,7 +93,7 @@ theorem riemannZeta_conj {s : ℂ} (hs : s ≠ 1) :
   have hagree : (fun z => conj (riemannZeta (conj z))) =ᶠ[nhds (2 : ℂ)] riemannZeta := by
     have hopen : IsOpen {z : ℂ | 1 < z.re} := isOpen_lt continuous_const Complex.continuous_re
     have h2 : (2 : ℂ) ∈ {z : ℂ | 1 < z.re} := by
-      simp only [Set.mem_setOf_eq]
+      simp only [Set.mem_ofPred_eq]
       norm_num
     filter_upwards [hopen.mem_nhds h2] with z hz
     exact zeta_conj_of_one_lt_re hz
@@ -248,7 +244,7 @@ theorem analyticOrderAt_zeta_one_sub {w : ℂ} (h0 : 0 < w.re) (h1 : w.re < 1) :
       rw [h] at hz
       simp only [Complex.one_re] at hz
       exact lt_irrefl 1 hz.2
-    show riemannZeta (1 - z) = Efac z * riemannZeta z
+    change riemannZeta (1 - z) = Efac z * riemannZeta z
     rw [riemannZeta_one_sub hzne hzne1]
     unfold Efac
     ring
