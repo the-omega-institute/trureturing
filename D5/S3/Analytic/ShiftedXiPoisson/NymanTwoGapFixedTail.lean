@@ -27,7 +27,7 @@ open NymanCriticalPairing
    positiveRemainder_perm binomialWeight binomialWeight_one_le reciprocalProduct_subcritical_pos
    normalizedRemainder_limit_and_bound criticalKernel_integral higherRemainderMass_binomial_limit)
 
-private theorem remainder_cons_sum (r s : ℝ) (rates : List ℝ) (k : ℕ) :
+theorem remainder_cons_sum (r s : ℝ) (rates : List ℝ) (k : ℕ) :
     positiveRemainder (r :: rates) k s =
       (∑ j ∈ Finset.range k, r ^ j * positiveRemainder rates (k - j) s) +
       r ^ k * positiveRemainder (r :: rates) 0 s := by
@@ -39,7 +39,7 @@ private theorem remainder_cons_sum (r s : ℝ) (rates : List ℝ) (k : ℕ) :
       pow_succ', mul_assoc, ← Finset.mul_sum]
     ring
 
-private theorem remainder_zero_le_one (rates : List ℝ) (s : ℝ)
+theorem remainder_zero_le_one (rates : List ℝ) (s : ℝ)
     (hrates : ∀ r ∈ rates, 0 ≤ r) (hs : 0 ≤ s) :
     positiveRemainder rates 0 s ≤ 1 := by
   have h := positiveRemainder_difference rates hrates s hs 0
@@ -238,7 +238,7 @@ private theorem moving_pair_bound (α β s : ℝ) (hs : 0 ≤ s) (k j : ℕ) (hj
   exact (hpair j).trans (mul_le_mul hp (by exact_mod_cast Nat.succ_le_succ hj)
     (by positivity) (Real.exp_pos _).le)
 
-private theorem remainder_cons_bound {r M s : ℝ} (hr : 0 ≤ r) (hr' : r < 1) (hs : 0 ≤ s)
+theorem remainder_cons_bound {r M s : ℝ} (hr : 0 ≤ r) (hr' : r < 1) (hs : 0 ≤ s)
     (rates : List ℝ) (hn : ∀ x ∈ rates, 0 ≤ x) (hM : 1 ≤ M) (k : ℕ)
     (hbound : ∀ j ≤ k, positiveRemainder rates j s ≤ M) :
     ∀ j ≤ k, positiveRemainder (r :: rates) j s ≤ M / (1 - r) := by
