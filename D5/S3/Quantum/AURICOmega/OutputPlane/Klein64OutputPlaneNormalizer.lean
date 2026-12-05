@@ -21,7 +21,8 @@ import Mathlib.Tactic.Ring
 namespace D5.S3.Quantum.AURICOmega.OutputPlane.Klein64OutputPlaneNormalizer
 
 open Klein64TwoSheetPurity Klein64PayloadRotationLift
-open private J J_orthogonal intertwine_of_conj radius_eq_of_intertwine
+open private J J_orthogonal intertwine_of_conj radius_eq_of_intertwine copies copies_one copies_mul
+  copies_transpose sheetOutput_expand
   from D5.S3.Quantum.AURICOmega.OutputPlane.Klein64PayloadRotationLift
 open scoped Kronecker Matrix
 
@@ -130,18 +131,6 @@ private theorem payload_transpose (A : PlaneMatrix) : (payload A)ᵀ = payload A
   simp only [payload, Matrix.coe_reindexAlgEquiv, Matrix.transpose_reindex,
     ← Matrix.kroneckerMap_transpose, Matrix.transpose_one]
 
-/-- A sheet matrix acting identically on every payload coordinate. -/
-private def blockLift (A : PlaneMatrix) : State := A ⊗ₖ (1 : Mat)
-
-private theorem blockLift_one : blockLift 1 = 1 := Matrix.one_kronecker_one
-
-private theorem blockLift_mul (A C : PlaneMatrix) :
-    blockLift A * blockLift C = blockLift (A * C) := by
-  simp only [blockLift, ← Matrix.mul_kronecker_mul, mul_one]
-
-private theorem blockLift_transpose (A : PlaneMatrix) : (blockLift A)ᵀ = blockLift Aᵀ := by
-  simp only [blockLift, ← Matrix.kroneckerMap_transpose, Matrix.transpose_one]
-
 /-! ### The rational section
 
 The symmetric involution `K = J ⊗ (J ⊕ J)` anticommutes with every centered output and
@@ -198,18 +187,19 @@ private theorem commute_projectors {Q : State} (h : Q * involution = involution 
     mul_add, add_mul, mul_sub, sub_mul, h]
 
 private theorem rotation_commutes (c s : ℚ) :
-    blockLift (rotation c s) * involution = involution * blockLift (rotation c s) := by
-  simp [blockLift, involution, ← Matrix.mul_kronecker_mul, rotation_J]
+    copies (ι := Axis) (rotation c s) * involution =
+      involution * copies (ι := Axis) (rotation c s) := by
+  simp [copies, involution, ← Matrix.mul_kronecker_mul, rotation_J]
 
 /-- The rational lift `P₊ + (R ⊗ I₄) P₋` of a rotation. -/
 private def liftRotation (c s : ℚ) : State :=
-  plusProjector + blockLift (rotation c s) * minusProjector
+  plusProjector + copies (ι := Axis) (rotation c s) * minusProjector
 
 /-- The rational lift `F ⊗ (F ⊕ F)` of the coordinate reflection. -/
 private def liftReflection : State := reflection ⊗ₖ payload reflection
 
 private theorem liftRotation_one : liftRotation 1 0 = 1 := by
-  rw [liftRotation, rotation_one, blockLift_one, one_mul, projector_sum]
+  rw [liftRotation, rotation_one, copies_one, one_mul, projector_sum]
 
 private theorem liftRotation_mul (c s d t : ℚ) :
     liftRotation c s * liftRotation d t = liftRotation (c*d - s*t) (s*d + c*t) := by
@@ -218,15 +208,15 @@ private theorem liftRotation_mul (c s d t : ℚ) :
   unfold liftRotation
   rw [add_mul, mul_add, mul_add]
   simp only [← mul_assoc]
-  rw [hpp, ← hp, mul_assoc (blockLift (rotation c s)) minusProjector
-    (blockLift (rotation d t)), ← hm]
+  rw [hpp, ← hp, mul_assoc (copies (ι := Axis) (rotation c s)) minusProjector
+    (copies (ι := Axis) (rotation d t)), ← hm]
   simp only [mul_assoc, hpm, hmp, hmm, mul_zero, add_zero, zero_add]
-  rw [← mul_assoc, blockLift_mul, rotation_mul]
+  rw [← mul_assoc, copies_mul, rotation_mul]
 
 private theorem liftRotation_transpose (c s : ℚ) :
     (liftRotation c s)ᵀ = liftRotation c (-s) := by
   simp only [liftRotation, Matrix.transpose_add, Matrix.transpose_mul, projector_transposes.1,
-    projector_transposes.2, blockLift_transpose, rotation_transpose]
+    projector_transposes.2, copies_transpose, rotation_transpose]
   rw [(commute_projectors (rotation_commutes c (-s))).2]
 
 private theorem liftRotation_orthogonal (c s : ℚ) (h : c ^ 2 + s ^ 2 = 1) :
@@ -251,9 +241,9 @@ private theorem liftReflection_commutes :
 private theorem liftReflection_rotation (c s : ℚ) :
     liftReflection * liftRotation c s = liftRotation c (-s) * liftReflection := by
   obtain ⟨hp, hm⟩ := commute_projectors liftReflection_commutes
-  have hr : liftReflection * blockLift (rotation c s) =
-      blockLift (rotation c (-s)) * liftReflection := by
-    simp [liftReflection, blockLift, ← Matrix.mul_kronecker_mul, reflection_rotation]
+  have hr : liftReflection * copies (ι := Axis) (rotation c s) =
+      copies (ι := Axis) (rotation c (-s)) * liftReflection := by
+    simp [liftReflection, copies, ← Matrix.mul_kronecker_mul, reflection_rotation]
   simp only [liftRotation, mul_add, add_mul, hp, ← mul_assoc]
   rw [hr, mul_assoc _ liftReflection, hm, mul_assoc]
 
@@ -267,29 +257,25 @@ private theorem conjugate_mul (Q T : StateOrthogonal) (M : State) :
 private theorem conjugate_one (M : State) : conjugate 1 M = M := by
   simp [conjugate]
 
-private theorem output_decompose (x z : ℚ) :
-    output x z = (1 / 8 : ℚ) • (1 + blockLift (sheetBlock z x)) := by
-  rw [output_eq_sheetOutput, sheetOutput, Matrix.add_kronecker, Matrix.one_kronecker_one,
-    blockLift]
-  congr 1
-  norm_num
-
 private theorem output_intertwine {Q : State} {x z x' z' : ℚ}
-    (h : Q * blockLift (sheetBlock z x) = blockLift (sheetBlock z' x') * Q) :
+    (h : Q * copies (ι := Axis) (sheetBlock z x) = copies (ι := Axis) (sheetBlock z' x') * Q) :
     Q * output x z = output x' z' * Q := by
-  simp [output_decompose, mul_add, add_mul, h]
+  simp [output_eq_sheetOutput, sheetOutput_expand, mul_add, add_mul, h]
 
 private theorem B_anticommutes (x z : ℚ) :
-    blockLift (sheetBlock z x) * involution = -(involution * blockLift (sheetBlock z x)) := by
+    copies (ι := Axis) (sheetBlock z x) * involution =
+      -(involution * copies (ι := Axis) (sheetBlock z x)) := by
   have hj : sheetBlock z x * J = -(J * sheetBlock z x) := by
     ext i j
     cases i <;> cases j <;>
       simp [sheetBlock, J, Matrix.mul_apply, Fintype.univ_bool]
-  simp [blockLift, involution, ← Matrix.mul_kronecker_mul, hj, neg_kronecker]
+  simp [copies, involution, ← Matrix.mul_kronecker_mul, hj, neg_kronecker]
 
 private theorem B_swaps_projectors (x z : ℚ) :
-    plusProjector * blockLift (sheetBlock z x) = blockLift (sheetBlock z x) * minusProjector ∧
-    minusProjector * blockLift (sheetBlock z x) = blockLift (sheetBlock z x) * plusProjector := by
+    plusProjector * copies (ι := Axis) (sheetBlock z x) =
+        copies (ι := Axis) (sheetBlock z x) * minusProjector ∧
+      minusProjector * copies (ι := Axis) (sheetBlock z x) =
+        copies (ι := Axis) (sheetBlock z x) * plusProjector := by
   have h := B_anticommutes x z
   simp [plusProjector, minusProjector,
     add_mul, mul_add, h, sub_eq_add_neg]
@@ -306,11 +292,11 @@ private theorem liftRotation_output (c s x z : ℚ) (h : c ^ 2 + s ^ 2 = 1) :
     cases i <;> cases j <;>
       simp [rotation, sheetBlock, J, Matrix.mul_apply, Fintype.univ_bool] <;>
       first | linear_combination x * h | linear_combination -z * h | linear_combination z * h
-  have hi : liftRotation c s * blockLift (sheetBlock z x) =
-      blockLift (sheetBlock (c*z - s*x) (s*z + c*x)) * liftRotation c s := by
+  have hi : liftRotation c s * copies (ι := Axis) (sheetBlock z x) =
+      copies (ι := Axis) (sheetBlock (c*z - s*x) (s*z + c*x)) * liftRotation c s := by
     obtain ⟨hp, hm⟩ := B_swaps_projectors x z
     rw [liftRotation, add_mul, mul_add, hp, mul_assoc, hm,
-      ← mul_assoc, blockLift_mul, hleft, ← mul_assoc, blockLift_mul, hright, add_comm]
+      ← mul_assoc, copies_mul, hleft, ← mul_assoc, copies_mul, hright, add_comm]
   rw [output_intertwine hi, mul_assoc, mul_eq_one_comm.mp (liftRotation_orthogonal c s h),
     mul_one]
 
@@ -320,9 +306,9 @@ private theorem liftReflection_output (x z : ℚ) :
     ext i j
     cases i <;> cases j <;>
       simp [reflection, sheetBlock, Matrix.mul_apply, Fintype.univ_bool]
-  have hi : liftReflection * blockLift (sheetBlock z x) =
-      blockLift (sheetBlock z (-x)) * liftReflection := by
-    simp [liftReflection, blockLift, ← Matrix.mul_kronecker_mul, hF]
+  have hi : liftReflection * copies (ι := Axis) (sheetBlock z x) =
+      copies (ι := Axis) (sheetBlock z (-x)) * liftReflection := by
+    simp [liftReflection, copies, ← Matrix.mul_kronecker_mul, hF]
   rw [output_intertwine hi, mul_assoc, liftReflection_transpose, liftReflection_sq, mul_one]
 
 private theorem rotation_orthogonal (c s : ℚ) (h : c ^ 2 + s ^ 2 = 1) :
@@ -480,7 +466,8 @@ private theorem sectionLift_output (A : PlaneOrthogonal) (v : Bool → ℚ) :
 
 /-! ### The induced coordinate action -/
 
-private def translation (v : Bool → ℚ) : State := blockLift (sheetBlock (v false) (v true))
+private def translation (v : Bool → ℚ) : State :=
+  copies (ι := Axis) (sheetBlock (v false) (v true))
 
 private def basisVector (j : Bool) : Bool → ℚ := Pi.single j 1
 
@@ -489,17 +476,18 @@ private theorem translation_basis (v : Bool → ℚ) :
       v true • translation (basisVector true) := by
   ext ⟨i, k⟩ ⟨j, l⟩
   cases i <;> cases j <;>
-    simp [translation, basisVector, blockLift, sheetBlock]
+    simp [translation, basisVector, copies, sheetBlock]
 
 private def readCoordinate (M : State) (i : Bool) : ℚ := M (false, 0) (i, 0)
 
 private theorem read_translation (v : Bool → ℚ) : readCoordinate (translation v) = v := by
   funext i
-  cases i <;> simp [readCoordinate, translation, blockLift, sheetBlock]
+  cases i <;> simp [readCoordinate, translation, copies, sheetBlock]
 
 private theorem planeOutput_decompose (v : Bool → ℚ) :
-    planeOutput v = (1 / 8 : ℚ) • (1 + translation v) :=
-  output_decompose (v true) (v false)
+    planeOutput v = (1 / 8 : ℚ) • (1 + translation v) := by
+  rw [planeOutput, output_eq_sheetOutput, sheetOutput_expand, translation]
+  norm_num
 
 private theorem planeOutput_injective : Function.Injective planeOutput := by
   intro v w h
@@ -654,14 +642,14 @@ private theorem commute_translation_of_fixes (Q : StateOrthogonal) (v : Bool →
   have hmul := congrArg (· * (Q : State)) ht
   simpa [conjugate, mul_assoc, hQ] using hmul
 
-private theorem mul_blockLift_apply (Q : State) (A : PlaneMatrix) (i j : Bool) (k l : Axis) :
-    (Q * blockLift A) (i, k) (j, l) = ∑ b : Bool, Q (i, k) (b, l) * A b j := by
-  simp [Matrix.mul_apply, Fintype.sum_prod_type, blockLift, Matrix.one_apply,
+private theorem mul_copies_apply (Q : State) (A : PlaneMatrix) (i j : Bool) (k l : Axis) :
+    (Q * copies (ι := Axis) A) (i, k) (j, l) = ∑ b : Bool, Q (i, k) (b, l) * A b j := by
+  simp [Matrix.mul_apply, Fintype.sum_prod_type, copies, Matrix.one_apply,
     mul_ite, Finset.sum_ite_eq']
 
-private theorem blockLift_mul_apply (A : PlaneMatrix) (Q : State) (i j : Bool) (k l : Axis) :
-    (blockLift A * Q) (i, k) (j, l) = ∑ b : Bool, A i b * Q (b, k) (j, l) := by
-  simp [Matrix.mul_apply, Fintype.sum_prod_type, blockLift, Matrix.one_apply,
+private theorem copies_mul_apply (A : PlaneMatrix) (Q : State) (i j : Bool) (k l : Axis) :
+    (copies (ι := Axis) A * Q) (i, k) (j, l) = ∑ b : Bool, A i b * Q (b, k) (j, l) := by
+  simp [Matrix.mul_apply, Fintype.sum_prod_type, copies, Matrix.one_apply,
     ite_mul, Finset.sum_ite_eq]
 
 private theorem equal_payload_of_fixes (Q : StateOrthogonal)
@@ -669,15 +657,17 @@ private theorem equal_payload_of_fixes (Q : StateOrthogonal)
     ∃ V : Mat, (Q : State) = (1 : PlaneMatrix) ⊗ₖ V := by
   have hz := commute_translation_of_fixes Q (planeCoordinates 1 0) (h _)
   have hx := commute_translation_of_fixes Q (planeCoordinates 0 1) (h _)
-  change (Q : State) * blockLift (sheetBlock 1 0) = blockLift (sheetBlock 1 0) * Q at hz
-  change (Q : State) * blockLift (sheetBlock 0 1) = blockLift (sheetBlock 0 1) * Q at hx
+  change (Q : State) * copies (ι := Axis) (sheetBlock 1 0) =
+    copies (ι := Axis) (sheetBlock 1 0) * Q at hz
+  change (Q : State) * copies (ι := Axis) (sheetBlock 0 1) =
+    copies (ι := Axis) (sheetBlock 0 1) * Q at hx
   let V : Mat := fun k l => Q (false, k) (false, l)
   refine ⟨V, ?_⟩
   ext ⟨i, k⟩ ⟨j, l⟩
   have upper := congrArg (fun M : State => M (false, k) (true, l)) hz
   have lower := congrArg (fun M : State => M (true, k) (false, l)) hz
   have diagonal := congrArg (fun M : State => M (false, k) (true, l)) hx
-  simp [mul_blockLift_apply, blockLift_mul_apply, Fintype.univ_bool, sheetBlock]
+  simp [mul_copies_apply, copies_mul_apply, Fintype.univ_bool, sheetBlock]
     at upper lower diagonal
   have upperZero : Q (false, k) (true, l) = 0 := by linarith only [upper]
   have lowerZero : Q (true, k) (false, l) = 0 := by linarith only [lower]
@@ -695,7 +685,7 @@ def payloadEmbedding : PayloadOrthogonal →* normalizer where
     let U : StateOrthogonal := ⟨Q, (Matrix.mem_orthogonalGroup_iff' _ _).mpr hQ⟩
     refine ⟨U, fun v => ⟨v, (conjugate_translation_iff U v v).mpr ?_⟩⟩
     have commute : Q * translation v = translation v * Q := by
-      simp [Q, translation, blockLift, ← Matrix.mul_kronecker_mul]
+      simp [Q, translation, copies, ← Matrix.mul_kronecker_mul]
     change Q * translation v * Qᵀ = translation v
     rw [commute, mul_assoc, mul_eq_one_comm.mp hQ, mul_one]
   map_one' := Subtype.ext (Subtype.ext Matrix.one_kronecker_one)
@@ -728,7 +718,7 @@ private theorem planeAction_eq_one_iff (Q : normalizer) :
     apply (conjugate_translation_iff _ v v).mpr
     change (((1 : PlaneMatrix) ⊗ₖ (V : Mat)) * translation v) *
       ((1 : PlaneMatrix) ⊗ₖ (V : Mat))ᵀ = translation v
-    simp [translation, blockLift, ← Matrix.kroneckerMap_transpose, ← Matrix.mul_kronecker_mul,
+    simp [translation, copies, ← Matrix.kroneckerMap_transpose, ← Matrix.mul_kronecker_mul,
       (Matrix.mem_orthogonalGroup_iff _ _).mp V.property]
 
 /-- The normalizer of the affine output plane is its setwise stabilizer, it acts on the

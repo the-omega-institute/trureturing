@@ -26,7 +26,7 @@ internal sealed class Klein64PayloadRotationLiftDocument : IScribeDocumentDefini
                     "At even k a rational payload matrix with Gram matrix the inverse scalar exists blockwise, and S tensor it is orthogonal; a square scalar gives the same directly, and the half turn is J tensor I. " +
                     "At odd k the blocks of an intertwiner commute with B and form a matrix over the quadratic algebra Q[X]/(X^2 - t); its determinant squares to an odd power of the Gram scalar, which leaves a rational square. " +
                     "Neither extra clause can be dropped. Without the conjunct c^2+s^2 = 1 the criterion is false: at k = 2 and (c,s) = (2,0) the dimension is even but no lift exists (checked in Lean against this statement). " +
-                    "Without the disjunct k = 0 it is false as well: with an empty payload every matrix is the empty matrix, so (c,s) = (2,0) lifts (hand argument). " +
+                    "Without the disjunct k = 0 it is false as well: with an empty payload every matrix is the empty matrix, so (c,s) = (2,0) lifts (checked in Lean against the definition). " +
                     "Hand corollary, not a separate declaration: at (c,s) = (0,1) the scalar 2 is not a rational square, so the quarter turn lifts exactly at even k; together with samePureImage_iff in Klein64PayloadGramImage, k = 4 is the only payload dimension whose rank-one image is the four-coordinate image and whose quarter turn lifts."))),
                 DescribeRole.Theorem),
             Describe.Lean(
@@ -35,10 +35,11 @@ internal sealed class Klein64PayloadRotationLiftDocument : IScribeDocumentDefini
                 H("Similarity of a single pair of outputs"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "The outputs at (z,x) and (u,y) are rationally orthogonally similar exactly when k = 0, or u^2+y^2 = z^2+x^2 = t and k is even, or d = 2(1+(zu+xy)/t) or d/t is a rational square. " +
+                    "The outputs at (z,x) and (u,y) are rationally orthogonally similar exactly when k = 0, or the squared radii agree, u^2+y^2 = z^2+x^2 = t, and in addition k is even, or d = 2(1+(zu+xy)/t) is a rational square, or d/t is a rational square. " +
+                    "At t = 0 the third alternative holds by the Lean convention d/0 = 0, so for k > 0 the statement says exactly u = y = 0 (checked in Lean against this statement). " +
                     "The statement has no hypothesis. The disjunct k = 0 cannot be dropped: with an empty payload the outputs at (1,0) and (0,0) are both the empty matrix, hence similar, although their squared radii differ (checked in Lean against this statement). " +
                     "The second family uses S times B, so at odd k a single pair can be similar although the rotation carrying it does not lift: (1,1) and (-1,1) have d = 2 and d/t = 1. " +
-                    "Corollary, not a separate declaration: at k = 4 the even case applies, and output(X,Z) = sheetOutput(Z,X) with four payload coordinates; the trace of the square of output(X,Z) is (1+X^2+Z^2)/8. " +
+                    "Hand corollary, not a separate declaration: at k = 4 the even case applies, and output(X,Z) = sheetOutput(Z,X) with four payload coordinates, a private lemma of the Klein64OutputPlaneNormalizer module; the trace of the square of output(X,Z) is (1+X^2+Z^2)/8. " +
                     "So two registered Klein64 outputs output(X,Z) and output(Y,W) have equal purity exactly when some rational orthogonal eight-by-eight matrix conjugates the first to the second."))),
                 DescribeRole.Theorem))));
 }

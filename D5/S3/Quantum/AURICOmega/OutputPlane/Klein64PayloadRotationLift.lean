@@ -684,8 +684,9 @@ theorem liftsRotation_iff (c s : ℚ) :
       exact (liftsRotation_iff_of_circle c s hR).mpr h
 
 /-- The outputs at `(z, x)` and `(u, y)` are rationally orthogonally similar exactly when the
-payload is empty, or the squared radii agree and the payload dimension is even or
-`d = 2(1 + (z u + x y)/t)` or `d / t` is a rational square, where `t = z² + x²`. -/
+payload is empty, or the squared radii agree, `u² + y² = z² + x² = t`, and in addition the
+payload dimension is even, or `d = 2(1 + (z u + x y)/t)` is a rational square, or `d / t` is a
+rational square. At `t = 0` the last alternative holds because `d / 0 = 0`. -/
 theorem sheetOutput_similar_iff (z x u y : ℚ) :
     (∃ Q : SheetState ι, Qᵀ * Q = 1 ∧ Q * sheetOutput z x * Qᵀ = sheetOutput u y) ↔
       Fintype.card ι = 0 ∨
