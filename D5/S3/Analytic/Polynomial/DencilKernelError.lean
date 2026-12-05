@@ -370,6 +370,180 @@ theorem norm_radial_normalizedBetaError_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1
         (fun _ hs => sub_nonneg.mpr hs.2)
   · simpa only [h₂] using h (fun s => s) continuous_id (fun _ hs => hs.1)
 
+private theorem normalizedBetaError_deriv_correction {t : ℝ} (ht : 0 < t)
+    (ht₁ : t < 1) {k : ℕ} (hk : 0 < k) {s : ℝ} (hs : 0 < s) :
+    let η := normalizedBetaError t k
+    let e := (1 - t) / (k : ℝ)
+    ‖(s : ℂ) * deriv η (s : ℂ) + ((1 - t) * s / (1 + s) : ℝ) * η (s : ℂ)‖ ≤
+      e * (s / (1 + s)^2) := by
+  dsimp only
+  let w (y : ℝ) := y ^ k * (1 - y) ^ (-t)
+  let v (y : ℝ) := (y : ℂ) + (s : ℂ)
+  let J (y : ℝ) := (w y : ℂ) * ((t : ℂ) * v y ^ ((t : ℂ) - 1))
+  let F (y : ℝ) := (w y : ℂ) * v y ^ (t : ℂ)
+  let Q (y : ℝ) := (w y : ℂ) * (1 - (y : ℂ)) * v y ^ ((t : ℂ) - 1)
+  have hslit : (s : ℂ) ∈ slitPlane := mem_slitPlane_iff.mpr (.inl (by simpa))
+  have hden : 1 + (s : ℂ) ≠ 0 := by
+    rw [← ofReal_one, ← ofReal_add]
+    exact ofReal_ne_zero.mpr (by positivity)
+  have hM : 0 < leftMass t k := by
+    unfold leftMass
+    rw [realBetaIntegral_eq_gamma (by positivity) (sub_pos.mpr ht₁)]
+    positivity
+  have hMne : (leftMass t k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hM.ne'
+  have hd := hasDerivAt_complexBetaLeft t ht₁ k hslit
+  have hP := ((hasDerivAt_id (s : ℂ)).const_add 1).cpow_const
+    (mem_slitPlane_iff.mpr (.inl (by simp; linarith)))
+    (c := ((t - 1 : ℝ) : ℂ))
+  have hG := (((((hasDerivAt_id (s : ℂ)).const_add 1).inv hden).const_mul
+      (betaD t k : ℂ)).mul (hd.div_const (leftMass t k : ℂ))).sub
+    (hP.const_mul (betaD t k : ℂ))
+  have hderiv := hG.deriv
+  change deriv (normalizedBetaError t k) (s : ℂ) = _ at hderiv
+  have hp : (1 + (s : ℂ)) ^ (((t - 1 : ℝ) : ℂ) - 1) =
+      (1 + (s : ℂ)) ^ ((t - 1 : ℝ) : ℂ) / (1 + (s : ℂ)) := by
+    rw [cpow_sub _ _ hden, cpow_one]
+  have hw : IntervalIntegrable w volume 0 1 := by
+    have h := (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := 1)
+      (show -1 < -t by linarith)).comp_sub_left 1
+    have hw' : IntervalIntegrable (fun y : ℝ => (1 - y) ^ (-t)) volume 0 1 :=
+      by simpa using h.symm
+    exact hw'.continuousOn_mul (continuous_id.pow k).continuousOn
+  have hv (p : ℂ) : ContinuousOn (fun y => v y ^ p) (uIcc 0 1) := by
+    rw [uIcc_of_le zero_le_one]
+    intro y hy
+    exact ((continuousAt_cpow_const (b := p) (mem_slitPlane_iff.mpr
+      (.inl (by simpa [v] using add_pos_of_nonneg_of_pos hy.1 hs)))).comp
+      (continuous_ofReal.add continuous_const).continuousAt).continuousWithinAt
+  have hwC : IntervalIntegrable (fun y => (w y : ℂ)) volume 0 1 :=
+    intervalIntegrable_iff.mpr hw.def'.ofReal
+  have hF : IntervalIntegrable F volume 0 1 := hwC.mul_continuousOn (hv _)
+  have hJ : IntervalIntegrable J volume 0 1 :=
+    hwC.mul_continuousOn (continuousOn_const.mul (hv _))
+  have hInt : (1 + (s : ℂ)) * (∫ y in (0 : ℝ)..1, J y) -
+      (t : ℂ) * (∫ y in (0 : ℝ)..1, F y) = (t : ℂ) * ∫ y in (0 : ℝ)..1, Q y := by
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+      ← intervalIntegral.integral_sub (hJ.const_mul _) (hF.const_mul _),
+      ← intervalIntegral.integral_const_mul]
+    apply integral_congr_Ioo_of_le zero_le_one
+    intro y hy
+    have hvne : v y ≠ 0 := by
+      simpa only [v, ofReal_add] using ofReal_ne_zero.mpr (add_pos hy.1 hs).ne'
+    have hpw : v y ^ (t : ℂ) = v y * v y ^ ((t : ℂ) - 1) := by
+      rw [cpow_sub _ _ hvne, cpow_one]
+      field_simp
+    simp only [J, F, Q, hpw, v]
+    ring
+  have hEq :
+      (s : ℂ) * deriv (normalizedBetaError t k) (s : ℂ) +
+        (((1 - t) * s / (1 + s) : ℝ) : ℂ) * normalizedBetaError t k (s : ℂ) =
+      ((betaD t k : ℂ) * (t : ℂ) * (s : ℂ) / (1 + (s : ℂ))^2 /
+        (leftMass t k : ℂ)) * ∫ y in (0 : ℝ)..1, Q y := by
+    change deriv (normalizedBetaError t k) (s : ℂ) =
+      (betaD t k : ℂ) * (-1 / (1 + (s : ℂ)) ^ 2) * ((∫ y in (0 : ℝ)..1, F y) / (leftMass t k : ℂ)) +
+        (betaD t k : ℂ) * (1 + (s : ℂ))⁻¹ * ((∫ y in (0 : ℝ)..1, J y) / (leftMass t k : ℂ)) -
+        (betaD t k : ℂ) * (((t - 1 : ℝ) : ℂ) * (1 + (s : ℂ)) ^ (((t - 1 : ℝ) : ℂ) - 1) * 1) at hderiv
+    rw [hderiv, hp, normalizedBetaError, normalizedBetaG]
+    change _ + _ * ((betaD t k : ℂ) * (1 + (s : ℂ))⁻¹ *
+      ((∫ y in (0 : ℝ)..1, F y) / (leftMass t k : ℂ)) - _) = _
+    push_cast
+    calc
+      _ = ((betaD t k : ℂ) * (s : ℂ) / (1 + (s : ℂ))^2 / (leftMass t k : ℂ)) *
+          ((1 + (s : ℂ)) * (∫ y in (0 : ℝ)..1, J y) - (t : ℂ) * (∫ y in (0 : ℝ)..1, F y)) := by
+        field_simp [hden, hMne]
+        ring
+      _ = _ := by rw [hInt]; ring
+  have hQ : ‖∫ y in (0 : ℝ)..1, Q y‖ ≤ leftMass t k * ((1 - t) / ((k : ℝ) + t)) := by
+    rw [← shiftedMass_eq ht ht₁ k]
+    apply intervalIntegral.norm_integral_le_of_norm_le zero_le_one
+    · filter_upwards [Ioo_ae_eq_Ioc (a := (0 : ℝ)) (b := 1)] with y hy hy'
+      have hyI := hy.mpr hy'
+      have hys : 0 < 1 - y := sub_pos.mpr hyI.2
+      have hw₀ : 0 ≤ w y := mul_nonneg (pow_nonneg hyI.1.le _) (Real.rpow_nonneg hys.le _)
+      have hbase : ‖v y‖ = y + s := by
+        unfold v
+        rw [← ofReal_add, norm_real, Real.norm_of_nonneg (by linarith [hyI.1])]
+      have hpow : (y + s) ^ (t - 1) ≤ y ^ (t - 1) :=
+        Real.rpow_le_rpow_of_nonpos hyI.1 (by linarith) (sub_nonpos.mpr ht₁.le)
+      unfold Q
+      rw [norm_mul, norm_mul, norm_real, Real.norm_of_nonneg hw₀,
+        ← ofReal_one, ← ofReal_sub, norm_real, Real.norm_of_nonneg hys.le, ← ofReal_sub,
+        norm_cpow_real, hbase]
+      refine (mul_le_mul_of_nonneg_left hpow (mul_nonneg hw₀ hys.le)).trans_eq ?_
+      unfold w
+      rw [show (k : ℝ) + t - 1 = (k : ℝ) + (t - 1) by ring,
+        Real.rpow_add hyI.1, Real.rpow_natCast,
+        show 1 - t = -t + 1 by ring, Real.rpow_add_one hys.ne']
+      ring
+    · have hk₁ : (1 : ℝ) ≤ k := by exact_mod_cast hk
+      exact ((Real.continuous_rpow_const (show 0 ≤ (k : ℝ) + t - 1 by linarith)).mul
+        ((Real.continuous_rpow_const (sub_nonneg.mpr ht₁.le)).comp
+          (continuous_const.sub continuous_id))).intervalIntegrable 0 1
+  rw [hEq, norm_mul]
+  refine (mul_le_mul_of_nonneg_left hQ (norm_nonneg _)).trans ?_
+  have hd₀ : 0 ≤ betaD t k := by unfold betaD; positivity
+  have hd₁ := (beta_normalizer_bounds t ht ht₁ k).2.1.le
+  have hkR : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hratio : (1 - t) / ((k : ℝ) + t) ≤ (1 - t) / (k : ℝ) :=
+    div_le_div_of_nonneg_left (by linarith) hkR (by linarith)
+  have hdt : betaD t k * t ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_right hd₁ ht.le]
+  rw [← ofReal_one, ← ofReal_add, ← ofReal_pow, ← ofReal_mul, ← ofReal_mul,
+    ← ofReal_div, ← ofReal_div, norm_real, Real.norm_of_nonneg (by positivity)]
+  calc
+    _ = (betaD t k * t) * ((1 - t) / ((k : ℝ) + t)) * (s / (1 + s)^2) := by
+      field_simp
+    _ ≤ _ := by
+      gcongr
+      exact (mul_le_of_le_one_left (by positivity) hdt).trans hratio
+
+/-- Positive real radii give bounds for the error derivative and the derivative
+of the radius times the error. The factor (s) converts to angular speed. -/
+theorem norm_normalizedBetaError_radial_deriv_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 0 < k) {s : ℝ} (hs : 0 < s) :
+    let η := normalizedBetaError t k
+    let e := (1 - t) / (k : ℝ)
+    ‖(s : ℂ) * deriv η (s : ℂ)‖ ≤ e * (s / (1 + s)) ∧
+    ‖η (s : ℂ) + (s : ℂ) * deriv η (s : ℂ)‖ ≤
+      e * (s / (1 + s) + s / (1 + s)^2) := by
+  dsimp only
+  let η := normalizedBetaError t k (s : ℂ)
+  let D := (s : ℂ) * deriv (normalizedBetaError t k) (s : ℂ)
+  let b := (1 - t) * s / (1 + s)
+  let e := (1 - t) / (k : ℝ)
+  have hη : ‖η‖ ≤ e * (s / (1 + s)) := by
+    have h := norm_normalizedBetaError_le ht ht₁ hk (show 0 ≤ (s : ℂ).re by simpa using hs.le)
+    simpa [η, e, ← ofReal_add, ← ofReal_one, Real.norm_of_nonneg hs.le,
+      Real.norm_of_nonneg (show 0 ≤ 1 + s by positivity)] using h
+  have hC : ‖D + (b : ℂ) * η‖ ≤ e * (s / (1 + s)^2) :=
+    normalizedBetaError_deriv_correction ht ht₁ hk hs
+  have hb : 0 ≤ b := by unfold b; positivity
+  have hb' : b ≤ s / (1 + s) := by
+    unfold b
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    exact (mul_le_mul_of_nonneg_right (by linarith : 1 - t ≤ 1) hs.le).trans_eq (one_mul s)
+  have hb₁ : b ≤ 1 := hb'.trans ((div_le_one (by positivity)).mpr (by linarith))
+  have hsame : s / (1 + s)^2 + (s / (1 + s)) * (s / (1 + s)) = s / (1 + s) := by
+    field_simp
+  constructor
+  · change ‖D‖ ≤ _
+    calc
+      ‖D‖ = ‖(D + (b : ℂ) * η) - (b : ℂ) * η‖ := by rw [add_sub_cancel_right]
+      _ ≤ ‖D + (b : ℂ) * η‖ + ‖(b : ℂ) * η‖ := norm_sub_le _ _
+      _ ≤ e * (s / (1 + s)^2) + (s / (1 + s)) * (e * (s / (1 + s))) := by
+        rw [norm_mul, norm_real, Real.norm_of_nonneg hb]
+        exact add_le_add hC (mul_le_mul hb' hη (norm_nonneg _) (by positivity))
+      _ = _ := by linear_combination e * hsame
+  · change ‖η + D‖ ≤ _
+    calc
+      ‖η + D‖ = ‖(D + (b : ℂ) * η) + ((1 - b : ℝ) : ℂ) * η‖ := by
+        push_cast
+        ring_nf
+      _ ≤ ‖D + (b : ℂ) * η‖ + ‖((1 - b : ℝ) : ℂ) * η‖ := norm_add_le _ _
+      _ ≤ e * (s / (1 + s)^2) + e * (s / (1 + s)) := by
+        rw [norm_mul, norm_real, Real.norm_of_nonneg (sub_nonneg.mpr hb₁)]
+        exact add_le_add hC ((mul_le_of_le_one_left (norm_nonneg _) (by linarith)).trans hη)
+      _ = _ := by ring
+
 end
 
 end D5.S3.Analytic.Polynomial.DencilEndpointMinimum
