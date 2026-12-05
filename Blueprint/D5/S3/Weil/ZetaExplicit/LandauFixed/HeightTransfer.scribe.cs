@@ -18,9 +18,9 @@ internal sealed class HeightTransferDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "For 1<=V<=U<=V+2, subtract the multiplicity-weighted phase sum "
-                        + "through V from the sum through U. Uniformly in the frequency, "
-                        + "the norm of the difference is at most C*log(V+9).")),
+                        "Given the classical RH assertion, subtract the multiplicity-weighted phase sum "
+                        + "through V from the sum through U. One positive constant C bounds "
+                        + "the norm by C*log(V+9) for every 1<=V<=U<=V+2 and every frequency.")),
                     Paragraph(Text(
                         "The difference is supported exactly on V<Im(rho)<=U. "
                         + "The local zero count bounds the total analytic multiplicity "

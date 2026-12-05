@@ -304,7 +304,7 @@ theorem norm_horizontal_integral_at_good_height (hRH : RiemannHypothesis) :
   convert hi using 1
   ring
 private noncomputable def cutoffScore (rh : RiemannHypothesis) (V t : ℝ) : ℂ :=
-  ∑ j ∈ positiveCutoff rh V, (zeroMult j.val : ℂ) * phase (ordinate j) t
+  LandauFixed.HeightTransfer.cutoffScore rh V t
 
 private theorem cutoffScore_transfer (rh : RiemannHypothesis) :
     ∃ C : ℝ, 0 < C ∧ ∀ {V U t : ℝ}, 1 ≤ V → V ≤ U → U ≤ V + 2 →
@@ -324,7 +324,7 @@ private theorem norm_cutoffScore_neg (rh : RiemannHypothesis) (V t : ℝ) :
     simp only [map_mul, conj_ofReal, conj_I, ofReal_neg]
     ring
   have h : cutoffScore rh V (-t) = (starRingEnd ℂ) (cutoffScore rh V t) := by
-    unfold cutoffScore
+    unfold cutoffScore LandauFixed.HeightTransfer.cutoffScore
     rw [map_sum]
     apply Finset.sum_congr rfl
     intro j _
@@ -345,7 +345,7 @@ theorem zeta_cutoff_power_eq (rh : RiemannHypothesis) {x V : ℝ} (hx : 0 < x) :
       push_cast
       ring
     rw [he, exp_add, ← ofReal_exp, ← Real.rpow_def_of_pos hx, ← Real.sqrt_eq_rpow, phase]
-  simp only [cutoffScore, Finset.mul_sum]
+  simp only [cutoffScore, LandauFixed.HeightTransfer.cutoffScore, Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro j _
   rw [hid]
@@ -409,7 +409,7 @@ private theorem landau_positive_frequency (rh : RiemannHypothesis) :
   by_cases hsmall : V ≤ 6
   · have hempty : positiveCutoff rh V = ∅ := by
       exact cutoff_empty_of_le_six rh hsmall
-    simp only [cutoffScore, hempty, Finset.sum_empty, norm_zero]
+    simp only [cutoffScore, LandauFixed.HeightTransfer.cutoffScore, hempty, Finset.sum_empty, norm_zero]
     positivity
   let j : ℕ := ⌈V⌉₊
   have hjlo : V ≤ (j : ℝ) := Nat.le_ceil _

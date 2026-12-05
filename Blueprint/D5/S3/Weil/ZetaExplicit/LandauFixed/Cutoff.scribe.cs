@@ -15,7 +15,7 @@ internal sealed class CutoffDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Owner + "actual_fixed_phase_tendsto"),
                 H("The fixed-base coefficient at an inclusive cutoff"),
                 StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
+                AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Weil/gonek1985landau")),
                 Blocks(
                     Paragraph(Text(
                         "Fix a real x>1. Sum exp(i*Im(rho)*log(x)) with analytic "
@@ -34,7 +34,7 @@ internal sealed class CutoffDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "The frozen riemannHypothesis in D5.S3.Zeros.GRH supplies "
                         + "Re(rho)=1/2, so x^rho is sqrt(x) times the ordinate phase. "
-                        + "Gonek's A Note on Landau's Formula, equation (1), gives the "
+                        + "Gonek's equation (1) gives the "
                         + "fixed-base coefficient. The limit keeps x fixed as H grows."))),
                 DescribeRole.Theorem))));
 }

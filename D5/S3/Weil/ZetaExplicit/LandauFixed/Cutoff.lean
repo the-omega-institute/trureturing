@@ -7,7 +7,7 @@
    digest: The inclusive positive zero sum has a signed fixed-base Landau limit. -/
 
 import D5.S3.Weil.ZetaExplicit.LandauUniformCutoff
-import D5.S3.Weil.ZetaExplicit.LandauFixed.Left
+import D5.S3.Weil.ZetaExplicit.LandauFixed.Vertical
 import D5.S3.Weil.ZetaExplicit.LandauFixed.HeightTransfer
 import D5.S3.Zeros.GRH
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -90,14 +90,14 @@ theorem actual_fixed_phase_tendsto {x : ℝ} (hx : 1 < x) :
     Tendsto (fun H : ℝ =>
       (∑ j ∈ positiveCutoff riemannHypothesis H,
         (zeroMult j.val : ℂ) * phase (ordinate j) (Real.log x)) / (H : ℂ)) atTop
-      (𝓝 (-(Right.realMangoldt x : ℂ) /
+      (𝓝 (-(Vertical.realMangoldt x : ℂ) /
         (2 * (Real.pi : ℂ) * (Real.sqrt x : ℂ)))) := by
   let rh := riemannHypothesis
   change Tendsto (fun H : ℝ => cutoffScore rh H (Real.log x) / (H : ℂ)) atTop
-    (𝓝 (-(Right.realMangoldt x : ℂ) /
+    (𝓝 (-(Vertical.realMangoldt x : ℂ) /
       (2 * (Real.pi : ℂ) * (Real.sqrt x : ℂ))))
   have hx0 : 0 < x := zero_lt_one.trans hx
-  let C : ℂ := Right.realMangoldt x
+  let C : ℂ := Vertical.realMangoldt x
   let W : ℂ := Real.sqrt x
   let g (s : ℂ) := (x : ℂ) ^ s * logDeriv riemannZeta s
   obtain ⟨A, hA, htop⟩ := norm_horizontal_integral_at_good_height rh
@@ -168,13 +168,13 @@ theorem actual_fixed_phase_tendsto {x : ℝ} (hx : 1 < x) :
   have hR : Tendsto (fun H : ℝ =>
       (∫ t in (1 : ℝ)..U H, g (2 + t * I)) / (H : ℂ)) atTop (𝓝 (-C)) := by
     refine rescale (J := fun H => ∫ t in (1 : ℝ)..H, g (2 + t * I)) ?_
-    have hh := (Right.normalized_right_limit (c := 2) hx0 (by norm_num)).neg
+    have hh := (Vertical.normalized_right_limit (c := 2) hx0 (by norm_num)).neg
     simpa only [g, C, ofReal_ofNat, neg_div, logDeriv_apply, mul_neg,
       intervalIntegral.integral_neg, neg_neg] using hh
   have hL : Tendsto (fun H : ℝ =>
       (∫ t in (1 : ℝ)..U H, g ((-1 / 4 : ℂ) + t * I)) / (H : ℂ)) atTop (𝓝 0) := by
     refine rescale (J := fun H => ∫ t in (1 : ℝ)..H, g ((-1 / 4 : ℂ) + t * I)) ?_
-    have hh := (Left.normalized_left_limit hx).neg
+    have hh := (Vertical.normalized_left_limit hx).neg
     simpa only [g, mul_neg, intervalIntegral.integral_neg, neg_div, neg_neg, neg_zero] using hh
   have hπ : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   have hRect := (((hB.sub hT).add (hR.const_mul I)).sub (hL.const_mul I)).const_mul

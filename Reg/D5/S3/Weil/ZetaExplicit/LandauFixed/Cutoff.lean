@@ -1,4 +1,4 @@
-import Reg.D5.S3.Weil.ZetaExplicit.LandauFixed.Right
+import Reg.D5.S3.Weil.ZetaExplicit.LandauFixed.Vertical
 import D5.S3.Weil.ZetaExplicit.LandauFixed.Cutoff
 
 /-! Source-bound arithmetic coefficient of the fixed-base inclusive Landau limit. -/
@@ -9,12 +9,12 @@ open Complex Filter LeanInformationAudit Zeta23
 open scoped Topology
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Weil.ZetaExplicit.LandauFixed.Cutoff
-open _root_.D5.S3.Weil.ZetaExplicit.LandauFixed.Right (realMangoldt)
+open _root_.D5.S3.Weil.ZetaExplicit.LandauFixed.Vertical (realMangoldt)
 open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.PrimePower.SublinearOrder
 open _root_.D5.S3.Weil.ZeroData.ZetaOrdinatePhaseStiffness
 open _root_.D5.S3.Weil.DirichletPolynomialMeanSquare
 open _root_.Reg.Support
-open Right (limitSignature limitActual limitRejected limit_dependence)
+open Vertical.RightEdge (limitSignature limitActual limitRejected limit_dependence)
 
 noncomputable section
 
