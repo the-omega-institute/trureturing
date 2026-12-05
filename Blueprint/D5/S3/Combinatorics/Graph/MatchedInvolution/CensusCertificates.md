@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Three checked orbit extensions and terminal rows suffice to classify stable six-edge sets. Each terminal row gives an isolated vertex or an isomorphism to a target.
+Three orbit extension coverage proofs starting at the empty edge set and a terminal coverage proof assemble a certificate. For a feasible transposition count, the certificate covers six-element sets of unordered pairs of distinct vertices that are closed under the induced action of the normalized involution and in which that action moves every pair. The relabeling to a terminal representative commutes with the involution. Terminal coverage gives a target isomorphism when the representative has no isolated vertex.
 
 **Theorem 1.1 (Soundness of the census certificate).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusCertificates.
 
 *Commentary.*
 
-Three checked orbit extensions and terminal rows suffice to classify stable six-edge sets. Each terminal row gives an isolated vertex or an isomorphism to a target.
+Three orbit extension coverage proofs starting at the empty edge set and a terminal coverage proof assemble a certificate. For a feasible transposition count, the certificate covers six-element sets of unordered pairs of distinct vertices that are closed under the induced action of the normalized involution and in which that action moves every pair. The relabeling to a terminal representative commutes with the involution. Terminal coverage gives a target isomorphism when the representative has no isolated vertex.
 
 **Definition 1.2 (Lookup).**
 
@@ -240,7 +240,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusCertificates.
 
 *Commentary.*
 
-Every representative has an isolated vertex or is isomorphic to a listed target.
+For each listed representative, if every vertex in its graph has a neighbor, there exists a target whose graph is isomorphic to it.
 
 **Theorem 1.18 (Check terminals sound).**
 
@@ -254,7 +254,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusCertificates.
 
 *Commentary.*
 
-Accepted terminal rows prove the isolated-vertex or isomorphism alternative for each representative.
+Each accepted Boolean row verifies either a specified isolated vertex or a specified isomorphism to a target. Full support rules out the isolated-vertex case, which proves TerminalCovers.
 
 **Definition 1.19 (Certified).**
 
@@ -268,7 +268,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusCertificates.
 
 *Commentary.*
 
-A certificate establishes orbit coverage for the fixed vertex order and transposition count.
+A certificate specifies an empty initial representative, coverage for three extensions by two-edge orbits of the normalized action, and terminal coverage for the third level.
 
 **Theorem 1.20 (Graph of adj).**
 

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-At order 12, the checked rows cover the six-edge sets for the specified normal involution. Each terminal row gives an isolated vertex or an isomorphism to a listed support.
+At order 12, each certificate for a transposition count listed below covers six-element sets of unordered pairs of distinct vertices that are closed under the induced action of the normalized involution and in which that action moves every pair. A relabeling commuting with the involution sends each such set to a terminal representative. If that representative has no isolated vertex, its graph is isomorphic to a listed target.
 
 **Theorem 1.1 (Order 12 with 0 transpositions).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusOrder12A.orde
 
 *Commentary.*
 
-At order 12, the checked rows cover the six-edge sets for the specified normal involution. Each terminal row gives an isolated vertex or an isomorphism to a listed support.
+At order 12, the certificate for 0 transpositions covers six-element sets of unordered pairs of distinct vertices that are closed under the induced action of the normalized involution and in which that action moves every pair. A relabeling commuting with the involution sends each such set to a terminal representative. If that representative has no isolated vertex, its graph is isomorphic to a listed target.
 
 **Theorem 1.2 (Order 12 with 1 transpositions).**
 
@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusOrder12A.orde
 
 *Commentary.*
 
-At order 12, the checked rows cover the six-edge sets for the specified normal involution. Each terminal row gives an isolated vertex or an isomorphism to a listed support.
+At order 12, the certificate for 1 transposition covers six-element sets of unordered pairs of distinct vertices that are closed under the induced action of the normalized involution and in which that action moves every pair. A relabeling commuting with the involution sends each such set to a terminal representative. If that representative has no isolated vertex, its graph is isomorphic to a listed target.
 
 **Theorem 1.3 (Order 12 with 2 transpositions).**
 
@@ -44,7 +44,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusOrder12A.orde
 
 *Commentary.*
 
-At order 12, the checked rows cover the six-edge sets for the specified normal involution. Each terminal row gives an isolated vertex or an isomorphism to a listed support.
+At order 12, the certificate for 2 transpositions covers six-element sets of unordered pairs of distinct vertices that are closed under the induced action of the normalized involution and in which that action moves every pair. A relabeling commuting with the involution sends each such set to a terminal representative. If that representative has no isolated vertex, its graph is isomorphic to a listed target.
 
 **Theorem 1.4 (Order 12 with 3 transpositions).**
 
@@ -58,7 +58,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusOrder12A.orde
 
 *Commentary.*
 
-At order 12, the checked rows cover the six-edge sets for the specified normal involution. Each terminal row gives an isolated vertex or an isomorphism to a listed support.
+At order 12, the certificate for 3 transpositions covers six-element sets of unordered pairs of distinct vertices that are closed under the induced action of the normalized involution and in which that action moves every pair. A relabeling commuting with the involution sends each such set to a terminal representative. If that representative has no isolated vertex, its graph is isomorphic to a listed target.
 
 ## References
 

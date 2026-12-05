@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/MatchedInvolution/CensusOrbits
    mirror-E: none(waiver:deficit-six-mathematical-proof)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/CensusCertificates.assemble; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/CensusOrbits.reaches_of_steps
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/CensusReduction.support_iso_of_certified; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/CensusOrbits.reaches_of_steps
    digest: Stable edge sets with no fixed edge can be classified by successive orbit extensions. -/
 
 import D5.S3.Combinatorics.Graph.MatchedInvolution.CensusNormalization

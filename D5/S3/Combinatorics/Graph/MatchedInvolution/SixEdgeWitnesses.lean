@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/MatchedInvolution/SixEdgeWitnesses
    mirror-E: none(waiver:deficit-six-mathematical-proof)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/CensusComplete.sixEdgeCensusComplete; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/SixEdgeWitnesses.sixEdgeWitness_nonisomorphic
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/CensusComplete.originalCount_deficitSix; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/SixEdgeWitnesses.sixEdgeWitness_nonisomorphic
    digest: Twenty-two pairwise nonisomorphic supports give the exact count whenever they exhaust the six-edge census. -/
 
 import D5.S3.Combinatorics.Graph.MatchedInvolution.DeficitSix
