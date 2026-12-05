@@ -337,9 +337,13 @@ theorem unshiftedAttachment_iff {s : ℕ} {G : Digraph V} {g : V → ℤ}
     refine ⟨hh, asymm_def.mpr ?_, asymm_def.mpr ?_, hadm, ?_,
       (attachmentNodes_card hg.1 hadm).symm.trans hcard⟩
     · intro v u hvu huv
-      exact asymm_def.mp hjoin (a := Sum.inl v) (b := Sum.inl u) hvu huv
+      exact asymm_def.mp hjoin
+        (show (weightedJoin G g H h).Adj (.inl v) (.inl u) from hvu)
+        (show (weightedJoin G g H h).Adj (.inl u) (.inl v) from huv)
     · intro x y hxy hyx
-      exact asymm_def.mp hjoin (a := Sum.inr x) (b := Sum.inr y) hxy hyx
+      exact asymm_def.mp hjoin
+        (show (weightedJoin G g H h).Adj (.inr x) (.inr y) from hxy)
+        (show (weightedJoin G g H h).Adj (.inr y) (.inr x) from hyx)
     · intro v
       have hw := base_weight G g H h v
       rw [DDMOGSparsest24.weight_eq_zero hddm, DDMOGSparsest24.weight_eq_zero hg] at hw
@@ -428,7 +432,11 @@ private theorem cycleLabelAt_iff_attachment {s : ℕ} {G : Digraph V} {g : V →
   rw [unshiftedAttachment_iff hg, shifted_bijOn_iff, admissible_iff hg.1,
     show ((univ.image fun x => |weight (cycles p L) (shiftedLabels (Fintype.card V) o) x|).erase 0) =
       magnitudes o by simp only [magnitudes, cycleWeight_eq_weight]]
-  simp only [← cycleWeight_eq_weight, ← sum_filter, ← signedOffsets, ← sideSum]
+  have hsum (a : ℤ) :
+      (∑ x, if weight (cycles p L) (shiftedLabels (Fintype.card V) o) x = a then
+        shiftedLabels (Fintype.card V) o x else 0) = sideSum (Fintype.card V) o a := by
+    simp only [sideSum, signedOffsets, sum_filter, cycleWeight_eq_weight]
+  simp only [hsum]
   constructor
   · rintro ⟨ho, hcard, hbalance⟩
     refine ⟨ho, hG, cycles_asymm hL, fun a ha => (hbalance a ha).1, ?_, hcard⟩

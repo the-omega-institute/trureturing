@@ -83,10 +83,6 @@ private def excludesEight (n a b : ℕ) : Bool :=
   (weightAssignments (highLabels n) a b).all fun weights =>
     !(canOrient (highLabels n) weights 8)
 
-open DDMOGThreeNodeOrnaments.WeightedSum
-  (AdmissibleWeights attachmentNodes joinLabels joined_consecutive
-    ornament_weight_zero weightedJoin_asymm base_weight)
-
 private theorem offsets {W : Type} [Fintype W] {n k : ℕ} {h : W → ℤ}
     (hcard : Fintype.card W = k)
     (hh : Set.BijOn h Set.univ (Set.Icc ((n : ℤ) + 1) ((n : ℤ) + k))) :
@@ -112,7 +108,7 @@ private theorem offsets {W : Type} [Fintype W] {n k : ℕ} {h : W → ℤ}
 
 private theorem card_magnitudes {W : Type} [Fintype W] (w : W → ℤ) :
     ((magnitudes w).erase 0).card = ((univ.image fun x => |w x|).erase 0).card := by
-  have himage : (((magnitudes w).erase 0).image (fun a => (a : ℤ))) =
+  have himage : (((magnitudes w).erase 0).image (fun a : ℕ => (a : ℤ))) =
       (univ.image fun x => |w x|).erase 0 := by
     ext a
     simp only [mem_image, mem_erase, magnitudes, mem_univ, true_and]
@@ -121,8 +117,11 @@ private theorem card_magnitudes {W : Type} [Fintype W] (w : W → ℤ) :
       exact ⟨by exact_mod_cast hb, x, (Int.natCast_natAbs _).symm⟩
     · rintro ⟨ha, x, rfl⟩
       refine ⟨(w x).natAbs, ⟨?_, x, rfl⟩, Int.natCast_natAbs _⟩
-      exact fun e => ha (by rw [← Int.natCast_natAbs, e]; rfl)
-  rw [← himage, card_image_of_injective _ Int.natCast_injective]
+      exact fun e => ha (by simp [← Int.natCast_natAbs, e])
+  rw [← himage, card_image_of_injective]
+  intro a b hab
+  change (a : ℤ) = (b : ℤ) at hab
+  exact_mod_cast hab
 
 open Classical in
 private theorem balances {V W : Type} [Fintype V] [Fintype W] {k : ℕ}

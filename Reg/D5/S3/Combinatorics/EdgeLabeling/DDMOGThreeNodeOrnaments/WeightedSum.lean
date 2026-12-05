@@ -50,16 +50,16 @@ private theorem zero_fails : ¬ arena.Law zero := by
       (Set.Icc ((Fintype.card (Fin 0) : ℤ) + 1)
         ((Fintype.card (Fin 0) : ℤ) + Fintype.card (Fin 1))) := by
     simpa [IsConsecutiveLabeling, h] using (edgeless_ddm 1).1
+  have weight_zero (x : Fin 1) : weight (⊥ : Digraph (Fin 1)) h x = 0 :=
+    DDMOGSparsest24.weight_eq_zero (edgeless_ddm 1) x
   have attaches : UnshiftedAttachment 0 (⊥ : Digraph (Fin 0))
       (fun i => i.val + 1) (⊥ : Digraph (Fin 1)) h := by
     apply (unshiftedAttachment_iff hg).mpr
     refine ⟨hh, asymm_def.mpr (by simp), asymm_def.mpr (by simp), ?_, ?_, ?_⟩
-    · intro x
-      left
-      exact DDMOGSparsest24.weight_eq_zero (edgeless_ddm 1) x
+    · exact fun x => Or.inl (weight_zero x)
     · intro v
       exact Fin.elim0 v
-    · simp [fun x => DDMOGSparsest24.weight_eq_zero (edgeless_ddm 1) x]
+    · simp [weight_zero]
   have hbad := ((hall hg).mp attaches).1.mapsTo (Set.mem_univ (0 : Fin 1))
   change (0 : ℤ) ∈ Set.Icc 1 1 at hbad
   exact (by decide : ¬ (1 : ℤ) ≤ 0) hbad.1
@@ -75,7 +75,8 @@ def attachmentFamily : Registration arena (type_of% @unshiftedAttachment_iff) wh
   actual := actual
   bridge := Iff.rfl
   variation := ⟨unshiftedAttachment_iff, zero, zero_fails⟩
-  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual zero zero_fails
+  sensitivity :=
+    _root_.Reg.Support.UniverseSingleReadout.sensitivity arena.Law actual zero zero_fails
   dependence := dependence
 
 def attachmentRegistration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
