@@ -304,6 +304,7 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/final-report-seed/mise.toml
             /Meta/omegamath-verifier/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
@@ -335,21 +336,19 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          WORKFLOW_SHA: ${{ github.workflow_sha }}
           MODULE_LANE: ${{ matrix.lane }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
         run: |
-          directory=.github/scripts
-          if [[ "$COMPILER_SOURCE" != "$WORKFLOW_SHA" ]]; then
-            helpers="$RUNNER_TEMP/report-worker-helpers/.github"
-            directory="$helpers/scripts"
-            mkdir -p "$directory" "$helpers/actions/lean-cache-shards"
-            for script in scripts/{seed-final-reports,restore_report_progress,report_backlog}.py actions/lean-cache-shards/pin-source.py; do
-              curl --fail --silent --show-error --retry 4 --retry-max-time 120 --max-time 30 \
-                "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/$script" \
-                --output "$helpers/$script"
-            done
-          fi
-          python3 -B "$directory/seed-final-reports.py" --plan "$RUNNER_TEMP/module-plan.json" --lane "$MODULE_LANE"
+          profile="$GITHUB_WORKSPACE/report-workflow/Meta/final-report-seed"
+          export MISE_CEILING_PATHS="$GITHUB_WORKSPACE/report-workflow/Meta"
+          mise trust "$profile/mise.toml"
+          mise -C "$profile" install http:trureturing-final-report-seed http:trureturing-compiled-judge-runtime
+          reader_root="$(mise -C "$profile" where http:trureturing-compiled-judge-runtime)"
+          mise -C "$profile" exec http:trureturing-final-report-seed http:trureturing-compiled-judge-runtime -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-final-report-seed \
+            --reader-root "$reader_root" \
+            --helpers "$GITHUB_WORKSPACE/report-workflow/.github/scripts" \
+            --plan "$RUNNER_TEMP/module-plan.json" --lane "$MODULE_LANE"
       - if: inputs.kind == 'report'
         run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Build and cache each verified report shard
