@@ -25,8 +25,10 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
 
 open NymanFiniteGapMovingDepth
 open NymanHigherGapCorrections (gapMoment gapRemainder gapRemainder_adjacent gapRemainder_bounds
-  gapRemainder_zero)
+  gapRemainder_zero higherRemainderMass higherRemainder_integrable)
 open NymanMultipleGapCompensation (nodeFactor)
+open NymanZeroDepthResolventCorrection (profile profile_moment profile_pow_integrable)
+open MeasureTheory Set
 
 private theorem reciprocalProduct_scale (rates : List ℝ) (c s : ℝ) :
     reciprocalProduct (rates.map (c * ·)) s = reciprocalProduct rates (c * s) := by
@@ -396,6 +398,57 @@ private theorem positiveRemainder_replicate_one_le (rates : List ℝ) (s : ℝ)
         Finset.sum_le_sum fun j _ => ih j
       _ = _ := by rw [← Finset.sum_mul, sum_binomialWeight]
 
+private theorem positiveRemainder_normalize {rates tail : List ℝ} {b : ℝ}
+    (hb : 0 < b) (ht : ∀ r ∈ tail, 0 ≤ r) (degree : ℕ)
+    (hp : rates.Perm (List.replicate (degree + 1) b ++ tail))
+    (s : ℝ) (hs : 0 ≤ s) (order : ℕ) :
+    positiveRemainder rates order s / (b ^ order * binomialWeight degree order) =
+      positiveRemainder (List.replicate (degree + 1) 1 ++ tail.map (· / b))
+        order (b * s) / binomialWeight degree order := by
+  have hr : ∀ r ∈ rates, 0 ≤ r := by
+    intro r hm
+    rcases List.mem_append.mp (hp.mem_iff.mp hm) with hmax | htail
+    · rw [List.eq_of_mem_replicate hmax]
+      exact hb.le
+    · exact ht r htail
+  have hmap : (List.replicate (degree + 1) 1 ++ tail.map (· / b)).map (b * ·) =
+      List.replicate (degree + 1) b ++ tail := by
+    have hcancel (r : ℝ) : b * (r / b) = r := by field_simp [hb.ne']
+    simp [List.map_append, List.map_replicate, List.map_map, Function.comp_def, hcancel]
+  rw [positiveRemainder_perm hp hr s hs, ← hmap, positiveRemainder_scale]
+  exact mul_div_mul_left _ _ (pow_ne_zero _ hb.ne')
+
+private theorem normalizedRemainder_limit_and_bound {rates tail : List ℝ} {b : ℝ}
+    (hb : 0 < b) (ht : ∀ r ∈ tail, 0 ≤ r ∧ r < b) (degree : ℕ)
+    (hp : rates.Perm (List.replicate (degree + 1) b ++ tail))
+    (s : ℝ) (hs : 0 ≤ s) :
+    let c := reciprocalProduct (tail.map (· / b)) (-1) / (1 + b * s)
+    let f := fun order : ℕ =>
+      positiveRemainder rates order s / (b ^ order * binomialWeight degree order)
+    Tendsto f atTop (𝓝 c) ∧ ∀ order, 0 ≤ f order ∧ f order ≤ c := by
+  dsimp only
+  have hsmall : ∀ r ∈ tail.map (· / b), 0 ≤ r ∧ r < 1 := by
+    intro r hm
+    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hm
+    exact ⟨div_nonneg (ht w hw).1 hb.le, (div_lt_one hb).mpr (ht w hw).2⟩
+  have heq := positiveRemainder_normalize hb (fun r hm => (ht r hm).1) degree hp s hs
+  have hs' := mul_nonneg hb.le hs
+  constructor
+  · exact (positiveRemainder_replicate_one_limit _ _ hs' hsmall degree).congr
+      fun order => (heq order).symm
+  · intro order
+    rw [heq order]
+    have hweight : 0 < binomialWeight degree order :=
+      zero_lt_one.trans_le (binomialWeight_one_le degree order)
+    refine ⟨div_nonneg (positiveRemainder_nonneg _ ?_ _ hs' _) hweight.le, ?_⟩
+    · intro r hm
+      rcases List.mem_append.mp hm with hmax | htail
+      · rw [List.eq_of_mem_replicate hmax]
+        exact zero_le_one
+      · exact (hsmall r htail).1
+    · exact (div_le_iff₀ hweight).2 (by
+        simpa only [mul_comm] using positiveRemainder_replicate_one_le _ _ hs' hsmall degree order)
+
 private theorem gapRemainder_tendsto_gapMoment (order n : ℕ) (p : Fin (n + 1) → ℝ) :
     Tendsto (gapRemainder order n p) atTop (𝓝 (gapMoment order n p)) := by
   have hdecay : Tendsto (fun u : ℝ => (u ^ 2)⁻¹) atTop (𝓝 0) :=
@@ -455,5 +508,166 @@ private theorem gapRemainder_eq_positiveRemainder (order n : ℕ) (p : Fin (n + 
     rw [← hm, ← ih u hu] at hd
     rw [← gapRemainder_adjacent order n p hu, hd]
     field_simp [hu.ne']
+
+private theorem criticalKernel_integral {b v : ℝ} (hb : 0 < b) (hcrit : b * v = 1) :
+    (4 / Real.pi) * (∫ u in Ioi (0 : ℝ), (1 + b * u ^ 2)⁻¹ *
+        (1 + v * (u ^ 2)⁻¹)⁻¹) = (Real.sqrt b)⁻¹ := by
+  let f := fun x : ℝ => profile x - profile x ^ 2
+  have hroot := Real.sqrt_pos.2 hb
+  have hval : (∫ x in Ioi (0 : ℝ), f x) = Real.pi / 4 := by
+    have h1 : (∫ x in Ioi (0 : ℝ), profile x) = Real.pi / 2 := by
+      simpa using profile_moment 0
+    have h2 : (∫ x in Ioi (0 : ℝ), profile x ^ 2) = Real.pi / 4 := by
+      have h := profile_moment 1
+      norm_num [show Nat.centralBinom 1 = 2 by decide] at h
+      linarith only [h]
+    dsimp only [f]
+    rw [integral_sub]
+    · rw [h1, h2]
+      ring
+    · simpa only [zero_add, pow_one, IntegrableOn] using
+        (profile_pow_integrable 0).integrableOn (s := Ioi (0 : ℝ))
+    · exact (profile_pow_integrable 1).integrableOn
+  have hkernel : (∫ u in Ioi (0 : ℝ), (1 + b * u ^ 2)⁻¹ *
+        (1 + v * (u ^ 2)⁻¹)⁻¹) =
+      ∫ u in Ioi (0 : ℝ), f (Real.sqrt b * u) := by
+    apply integral_congr_ae
+    filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
+    have hu0 := mem_Ioi.mp hu
+    have hsq : (Real.sqrt b * u) ^ 2 = b * u ^ 2 := by
+      rw [mul_pow, Real.sq_sqrt hb.le]
+    have hv : v = b⁻¹ := eq_inv_of_mul_eq_one_right hcrit
+    have harg : v * (u ^ 2)⁻¹ = (b * u ^ 2)⁻¹ := by
+      rw [hv, mul_inv_rev, mul_comm]
+    dsimp only [f, profile]
+    rw [hsq, harg]
+    have hx : 0 < b * u ^ 2 := mul_pos hb (sq_pos_of_pos hu0)
+    field_simp [hx.ne', (by positivity : 0 < 1 + b * u ^ 2).ne',
+      (by positivity : 0 < 1 + (b * u ^ 2)⁻¹).ne'] <;> ring
+  rw [hkernel, integral_comp_mul_left_Ioi f 0 hroot, mul_zero, hval, smul_eq_mul]
+  field_simp [Real.pi_ne_zero, hroot.ne']
+
+private theorem reciprocalProduct_subcritical_pos {rates : List ℝ}
+    (hr : ∀ r ∈ rates, r < 1) : 0 < reciprocalProduct rates (-1) := by
+  apply List.prod_pos
+  intro f hf
+  obtain ⟨r, hm, rfl⟩ := List.mem_map.mp hf
+  exact inv_pos.mpr (by linarith only [hr r hm])
+
+private theorem higherRemainderMass_binomial_limit (m n : ℕ) {a : ℝ}
+    (ha : 0 < a) (p : Fin (n + 1) → ℝ) {b v : ℝ} (hb : 0 < b) (hcrit : b * v = 1)
+    (d g : ℕ) {depthTail gapTail : List ℝ}
+    (hdepth : (depthRates m a).Perm (List.replicate (d + 1) b ++ depthTail))
+    (hgap : (List.ofFn fun i => (p i) ^ 2).Perm (List.replicate (g + 1) v ++ gapTail))
+    (hdt : ∀ r ∈ depthTail, 0 ≤ r ∧ r < b) (hgt : ∀ r ∈ gapTail, 0 ≤ r ∧ r < v) :
+    Tendsto (fun k : ℕ => higherRemainderMass m k n a p /
+        (binomialWeight d (n + k + 1) * binomialWeight g k)) atTop
+      (𝓝 ((a ^ m)⁻¹ * b ^ (n + 1) *
+        reciprocalProduct (depthTail.map (· / b)) (-1) *
+        reciprocalProduct (gapTail.map (· / v)) (-1) / Real.sqrt b)) := by
+  have hv : 0 < v := by
+    rw [eq_inv_of_mul_eq_one_right hcrit]
+    positivity
+  have hb1 : 1 ≤ b := by
+    have hmem : (1 : ℝ) ∈ depthRates m a := by simp [depthRates]
+    rcases List.mem_append.mp (hdepth.mem_iff.mp hmem) with hmax | htail
+    · exact (List.eq_of_mem_replicate hmax).le
+    · exact (hdt 1 htail).2.le
+  let pd := reciprocalProduct (depthTail.map (· / b)) (-1)
+  let pg := reciprocalProduct (gapTail.map (· / v)) (-1)
+  have hpd : 0 < pd := reciprocalProduct_subcritical_pos (by
+    intro r hr
+    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hr
+    exact (div_lt_one hb).mpr (hdt w hw).2)
+  have hpg : 0 < pg := reciprocalProduct_subcritical_pos (by
+    intro r hr
+    obtain ⟨w, hw, rfl⟩ := List.mem_map.mp hr
+    exact (div_lt_one hv).mpr (hgt w hw).2)
+  let c := (a ^ m)⁻¹ * b ^ (n + 1)
+  have hc : 0 ≤ c := by dsimp [c]; positivity
+  let w := fun k : ℕ => binomialWeight d (n + k + 1) * binomialWeight g k
+  let f := fun (k : ℕ) (u : ℝ) =>
+    (gapRemainder k n p u * depthRemainder m (n + k + 1) a (u ^ 2)) / w k
+  let fd := fun (u : ℝ) (j : ℕ) =>
+    positiveRemainder (depthRates m a) j (u ^ 2) / (b ^ j * binomialWeight d j)
+  let fg := fun (u : ℝ) (k : ℕ) =>
+    positiveRemainder (List.ofFn fun i => (p i) ^ 2) k (u ^ 2)⁻¹ /
+      (v ^ k * binomialWeight g k)
+  have heq (k : ℕ) (u : ℝ) (hu : 0 < u) :
+      f k u = c * (fd u (n + k + 1) * fg u k) := by
+    have hrate : b ^ (n + k + 1) * v ^ k = b ^ (n + 1) := by
+      rw [show n + k + 1 = (n + 1) + k by omega, pow_add, mul_assoc, ← mul_pow, hcrit,
+        one_pow, mul_one]
+    have hw (degree j : ℕ) : binomialWeight degree j ≠ 0 :=
+      (zero_lt_one.trans_le (binomialWeight_one_le degree j)).ne'
+    dsimp only [f, fd, fg, c, w]
+    rw [gapRemainder_eq_positiveRemainder k n p u hu, depthRemainder, div_mul_div_comm]
+    have hden : b ^ (n + k + 1) * binomialWeight d (n + k + 1) *
+        (v ^ k * binomialWeight g k) =
+        b ^ (n + 1) * (binomialWeight d (n + k + 1) * binomialWeight g k) := by
+      calc
+        _ = (b ^ (n + k + 1) * v ^ k) *
+            (binomialWeight d (n + k + 1) * binomialWeight g k) := by ring
+        _ = _ := by rw [hrate]
+    rw [hden]
+    field_simp [hb.ne', hw]
+  let target := fun u : ℝ => c * pd * pg * ((1 + b * u ^ 2)⁻¹ * (1 + v * (u ^ 2)⁻¹)⁻¹)
+  have hDCT : Tendsto (fun k : ℕ => ∫ u in Ioi (0 : ℝ), f k u) atTop
+      (𝓝 (∫ u in Ioi (0 : ℝ), target u)) := by
+    refine tendsto_integral_filter_of_dominated_convergence
+      (fun u : ℝ => (c * pd * pg) * (1 + u ^ 2)⁻¹) ?_ ?_
+      ((integrable_inv_one_add_sq.const_mul _).integrableOn) ?_
+    · exact Eventually.of_forall fun k =>
+        ((higherRemainder_integrable m k n ha p).div_const _).aestronglyMeasurable
+    · refine Eventually.of_forall fun k => ?_
+      filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
+      have hu0 := mem_Ioi.mp hu
+      obtain ⟨hd0, hd1⟩ := (normalizedRemainder_limit_and_bound hb hdt d hdepth
+        (u ^ 2) (sq_nonneg u)).2 (n + k + 1)
+      obtain ⟨hg0, hg1⟩ := (normalizedRemainder_limit_and_bound hv hgt g hgap
+        (u ^ 2)⁻¹ (by positivity)).2 k
+      change 0 ≤ fd u (n + k + 1) at hd0
+      change fd u (n + k + 1) ≤ pd / (1 + b * u ^ 2) at hd1
+      change 0 ≤ fg u k at hg0
+      change fg u k ≤ pg / (1 + v * (u ^ 2)⁻¹) at hg1
+      have hd : fd u (n + k + 1) ≤ pd * (1 + u ^ 2)⁻¹ := by
+        refine hd1.trans ?_
+        rw [← div_eq_mul_inv]
+        apply div_le_div_of_nonneg_left hpd.le (by positivity)
+        gcongr
+        exact le_mul_of_one_le_left (sq_nonneg u) hb1
+      have hg : fg u k ≤ pg := hg1.trans
+        (div_le_self hpg.le (le_add_of_nonneg_right (by positivity)))
+      rw [heq k u hu0, Real.norm_of_nonneg (mul_nonneg hc (mul_nonneg hd0 hg0))]
+      calc
+        _ ≤ c * ((pd * (1 + u ^ 2)⁻¹) * pg) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul hd hg hg0 (by positivity)) hc
+        _ = _ := by ring
+    · filter_upwards [self_mem_ae_restrict measurableSet_Ioi] with u hu
+      have hd := (normalizedRemainder_limit_and_bound hb hdt d hdepth
+        (u ^ 2) (sq_nonneg u)).1
+      have hg := (normalizedRemainder_limit_and_bound hv hgt g hgap
+        (u ^ 2)⁻¹ (by positivity)).1
+      have hs : Tendsto (fun k : ℕ => n + k + 1) atTop atTop := by
+        simpa only [add_assoc, add_comm n] using tendsto_add_atTop_nat (n + 1)
+      have h := ((hd.comp hs).mul hg).const_mul c
+      have ht := h.congr fun k => (heq k u (mem_Ioi.mp hu)).symm
+      convert ht using 1
+      apply congrArg nhds
+      dsimp only [target, pd, pg]
+      ring
+  have hmass (k : ℕ) : (4 / Real.pi) * (∫ u in Ioi (0 : ℝ), f k u) =
+      higherRemainderMass m k n a p / w k := by
+    rw [higherRemainderMass]
+    dsimp only [f]
+    rw [integral_div]
+    ring
+  have hvalue : (4 / Real.pi) * (∫ u in Ioi (0 : ℝ), target u) =
+      c * pd * pg / Real.sqrt b := by
+    dsimp only [target]
+    rw [integral_const_mul, mul_left_comm, criticalKernel_integral hb hcrit, div_eq_mul_inv]
+  have h := hDCT.const_mul (4 / Real.pi)
+  rw [hvalue] at h
+  exact h.congr hmass
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
