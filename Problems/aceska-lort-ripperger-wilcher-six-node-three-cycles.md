@@ -59,6 +59,21 @@ twenty-one cross arcs give weight zero at all twenty-eight vertices.
 
 The attained minimum common length is seven.
 
+In the consecutively labeled unshifted join, three cycles of length seven
+use the labels $n+1,\ldots,n+21$ on a base of order $n$. Balance at the
+attachment nodes requires $\operatorname{Even}(21n+231)$, so $n$ must be odd.
+The construction succeeds for every oriented DDM base of order seven with
+its specified consecutive labeling.
+[`even_label_sum_of_balanced`](../D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/Classification.lean#L28)
+
+The paragraph following Definition 1.5 proposes replacing the base with a
+larger one while preserving the attachment pattern. Under consecutive
+relabeling, the edgeless order-eight base has all six attachment labels used
+at order seven. Its required ornament labels $9,\ldots,29$ sum to
+$399=21\cdot19$, so the length-seven attachment fails on that base.
+Larger odd orders remain unverified in this result.
+[Paragraph following Definition 1.5](https://arxiv.org/html/2611.10196v1#S1.SS1.p7.1)
+
 ## ASSUMED-UNVERIFIED
 
 Coverage beyond the versioned preprint and repository search is unverified.
