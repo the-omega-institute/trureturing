@@ -73,6 +73,28 @@ and zero weight at every vertex.
 
 The minimum is $L=7$, attained on the edgeless base of order five.
 
+The same table gives an attachment to every consecutively DDM-labeled
+oriented base of order five by the weighted join correspondence, whose
+cycle-labeling condition depends on the base only through its order.
+[Weighted join correspondence](../D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/WeightedSum.lean#L434)
+
+The larger-base transfer stated after Definition 1.5 fails for this
+ornament. At $L=7$, the $21$ consecutive ornament labels sum to
+$\sum_{j=1}^{21}(n+j)=21n+231$. Every feasible attachment has nonzero
+internal weights and equal label sums on the two sign sides of each
+magnitude class, so `even_label_sum_of_balanced` requires this total to
+be even. This excludes every even base order. The consecutively labeled
+edgeless base of order six contains all five attachment labels $1,\dots,5$,
+yet the required ornament labels $7,\dots,27$ sum to $357$.
+[Transfer paragraph after Definition 1.5](https://arxiv.org/html/2611.10196v1#S1.SS1.p7.1) ·
+[`even_label_sum_of_balanced`](../D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments/Classification.lean#L28)
+
+Existence at larger odd base orders remains unverified here. Shifting
+every entry of the same three rows by $t=n-5$ preserves each internal
+weight, since it is a difference of neighboring labels. In the
+magnitude-one class the side with labels $8$ and $17$ gains $2t$, and the
+side with label $25$ gains $t$. Their difference becomes $t=n-5$.
+
 ## ASSUMED-UNVERIFIED
 
 Priority beyond the literature search documented in issue #40322 remains
