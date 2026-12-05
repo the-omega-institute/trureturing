@@ -94,11 +94,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/MarkedAttachments.total_count`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/MarkedAttachments.total_count` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
 
 *Commentary.*
 
-On a finite vertex type, the total count of the union plus one equals the sum of the two totals plus the product of the two rooted excesses. The extra one accounts for counting the cut singleton on both sides.
+Let G be a simple graph on a finite vertex type and suppose OneCut G a L R. The connected-set count on L ∪ R plus one equals the sum of the counts on L and R plus the product of their rooted excesses at a. Each excess is its rooted count minus one. The extra one corrects for the cut singleton counted on both sides. This is the count of Lemma 4 in Dossou-Olory, Alghafri, and Gnonlonfoun expressed in terms of the two side totals.
 
 **Theorem 1.9 (Connectivity of a one-cut union).**
 
@@ -110,7 +110,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/MarkedAttachments.connected_if
 
 *Commentary.*
 
-The union induces a connected graph exactly when both pieces do. Restriction sends the opposite side of a walk to the cut vertex, and concatenation through that vertex gives the reverse implication.
+For a simple graph G with OneCut G a L R, the graph induced on L ∪ R is connected exactly when both induced graphs on L and R are connected. Restriction sends the opposite side of a walk to a. The reverse implication joins the walks through a.
 
 **Definition 1.10 (Transport to the ambient vertex type).**
 

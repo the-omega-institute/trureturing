@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.eq_arc_of_conne
 
 *Commentary.*
 
-A connected induced set omitting a vertex is a cyclic arc. Cutting the cyclic order at the omitted vertex gives an ordinary interval of occupied positions.
+Let S be a finite set of vertices of the standard cycle on m+3 vertices. If S omits some vertex and its induced graph is connected, then there exist a start u and a length i with 1 ≤ i and S = arc u i. Cutting the cyclic order at the omitted vertex gives an ordinary interval of occupied positions.
 
 **Theorem 1.5 (Size of a cyclic arc).**
 
@@ -76,7 +76,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.arc_injective`
 
 For a fixed positive length below the cycle order, different starting vertices give different arcs.
 
-**Definition 1.7 (An inclusive coordinate interval).**
+**Definition 1.7 (A discrete open-left interval).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.interval`
 
@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.interval`
 
 *Commentary.*
 
-Take the cycle vertices whose offsets from the anchor are between the two given endpoints, inclusive.
+For an anchor a on the cycle of order m+3 and natural numbers l and r, include exactly the vertices x with l < (x−a).val ≤ r, using the forward modular offset. The discrete interval (l,r] is open on the left and closed on the right.
 
 **Definition 1.8 (Connected cycle sets through marks).**
 
@@ -122,7 +122,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.deletedInterval
 
 *Commentary.*
 
-An admissible pair of inclusive endpoints lies strictly between the repeated anchor positions and avoids every boundary.
+For a natural order k and finite boundary set B, take the pairs (l,r) of natural offsets with l < r < k and no b in B satisfying l < b ≤ r. A left endpoint may be 0 or another boundary.
 
 **Definition 1.11 (Complementation into the gaps).**
 
@@ -134,7 +134,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.complementInter
 
 *Commentary.*
 
-For marks containing the anchor, the full cycle corresponds to the empty complement. Every other marked connected induced set corresponds to the unique inclusive deleted interval in a gap.
+On the standard cycle of order k=m+3, let the finite mark set M contain the anchor a and take the boundaries to be the marked offsets together with k. Complementation gives an equivalence from marked connected sets to the full-cycle case or an admissible pair (l,r) in deletedIntervals k B, where B is that boundary set. The full cycle has empty complement. Otherwise the complement is the unique interval with offsets l < (x−a).val ≤ r. Its left endpoint may be a boundary.
 
 **Definition 1.12 (Consecutive boundary pairs).**
 

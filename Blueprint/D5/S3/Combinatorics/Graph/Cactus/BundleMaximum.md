@@ -72,6 +72,8 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.native_strict_of
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+
 *Commentary.*
 
 A finite connected edge-set cactus with no center admits another graph on the same vertex type preserving connectivity, the cactus condition and the cycle-length counts, with larger total.
@@ -84,9 +86,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.exists_maximizin
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+
 *Commentary.*
 
-Among graphs on the same finite carrier with the prescribed cycle parameters, a maximum is attained by a bundle.
+Among graphs on the same finite carrier with the prescribed cycle parameters, a maximum is attained by a bundle. Section 3, Parts 1–2, gives the paper’s bundle reduction for a positive number of cycles. Here the same-carrier statement follows from the native incidence cut and the strict comparison at a vertex of maximum rooted count.
 
 **Theorem 1.8 (Rooted count on a local graph).**
 
@@ -226,11 +230,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.bundle_counts`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.bundle_counts` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
 
 *Commentary.*
 
-For a centered cactus with d cycles of common length k and e bridges, the product gives the rooted count and the sum gives the count avoiding the center.
+Let G be a connected edge-set cactus on a finite vertex type, with d cycles all of length k ≥ 3 and e bridges. Suppose r belongs to every block. For q = choose(k,2), the rooted count at r is the product 2^e(1+q)^d. The total equals this rooted count plus the sum of counts avoiding r within each block, namely e+dq. This specializes the general bundle count in §3, equation (2), to common cycle length.
 
 **Definition 1.20 (The maximum value).**
 
@@ -238,11 +242,11 @@ $$\operatorname{maximumValue}\left(k, d, e\right) = 2^{e} \cdot (1 + \operatorna
 
 *Formalization.* `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.maximumValue` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
 
 *Commentary.*
 
-For d cycles of length k and e bridges, the value is 2 to the power e times (1+choose(k,2)) to the power d, plus e and d times choose(k,2).
+For d cycles of length k and e bridges, the value is 2 to the power e times (1+choose(k,2)) to the power d, plus e and d times choose(k,2). This is the specialization of §3, equation (2), to common cycle length.
 
 **Theorem 1.21 (Total count of the bundle).**
 
@@ -250,11 +254,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.bundle_value`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.bundle_value` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
 
 *Commentary.*
 
-A centered graph with the prescribed cycle and bridge counts has total count equal to the stated maximum value.
+Let G be a connected edge-set cactus on a finite vertex type V with exactly d cycles all of length k ≥ 3. Assume the order equation |V| = 1+e+d(k−1) and that G has a common block vertex. Its total connected induced-set count equals maximumValue k d e. Substitute the common cycle length in §3, equation (2).
 
 **Theorem 1.22 (The bound and the center criterion).**
 
@@ -264,9 +268,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/BundleMaximum.maximum`
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+
 *Commentary.*
 
-For the fixed parameters, the total count is bounded by the stated value. Equality holds exactly when the graph has a common block vertex.
+Let G be a connected edge-set cactus on a finite vertex type V with exactly d cycles all of length k ≥ 3 and |V| = 1+e+d(k−1). Its total connected induced-set count is at most maximumValue k d e, and equality holds if and only if G has a common block vertex.
 
 ## References
 

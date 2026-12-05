@@ -74,7 +74,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/Reattachment.move_cover`
 
 *Commentary.*
 
-The trunk contains the destination, so after moving the branch their union covers the original carrier.
+Suppose OneCut G a L R, L ∪ R is the entire vertex type, and r belongs to L. After moving the branch from a to r, L and movedSide a r R still cover the entire vertex type.
 
 **Theorem 1.7 (The new one-vertex separation).**
 
@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/Reattachment.move_cut`
 
 *Commentary.*
 
-The pieces of the graph after reattachment meet at the destination and there are no edges between their exclusive sides.
+Suppose OneCut G a L R and r belongs to L. The graph move G a r L R has a one-vertex separation at r with sides L and movedSide a r R.
 
 **Definition 1.8 (The trunk isomorphism).**
 
@@ -98,7 +98,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/Reattachment.move_leftIso`
 
 *Commentary.*
 
-The identity on the trunk vertices identifies its old and new induced graphs.
+Suppose OneCut G a L R and r belongs to L. The identity on the trunk vertices identifies the original graph induced on L with the moved graph induced on L.
 
 **Definition 1.9 (The branch isomorphism).**
 
@@ -110,7 +110,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/Reattachment.move_rightIso`
 
 *Commentary.*
 
-The vertex swap identifies the old induced branch with the moved branch.
+Suppose OneCut G a L R and r belongs to L. The swap of a and r identifies G induced on R with the moved graph induced on movedSide a r R.
 
 **Theorem 1.10 (Whole-graph invariants).**
 
@@ -122,7 +122,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/Reattachment.move_preserves`
 
 *Commentary.*
 
-On a finite carrier the reattachment preserves and reflects connectivity and the edge-set cactus property, and preserves every cycle-length count.
+Let G have a finite vertex type and suppose OneCut G a L R, L ∪ R is the entire vertex type, and r belongs to L. For H = move G a r L R, G is connected iff H is connected, G is an edge-set cactus iff H is an edge-set cactus, and for every k the numbers of length-k cycle edge sets in G and H agree.
 
 **Theorem 1.11 (Transport of marked counts).**
 
@@ -166,11 +166,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/Reattachment.rooted_mul`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/Reattachment.rooted_mul` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
 
 *Commentary.*
 
-Restriction to both sides identifies the connected sets through the cut vertex with pairs of rooted sets on the two induced pieces.
+Under OneCut G a L R, the rooted count at a on L ∪ R is the product of the rooted counts at a on L and R. Restriction to the two sides identifies the rooted sets with pairs of rooted sets in the pieces. This is the rooted identity in Lemma 4.
 
 **Theorem 1.15 (Count through a trunk vertex).**
 
@@ -216,9 +216,11 @@ $$(\operatorname{total}\left(H\right) + v \cdot x = \operatorname{total}\left(G\
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+
 *Commentary.*
 
-Write x and y for the trunk counts through a and r, z for the trunk count through both, and v for the branch rooted excess at a. The new total plus vx equals the old total plus vy. The new rooted count at r is (v+1)y and the old one is y+vz.
+Let G have a finite vertex type and suppose OneCut G a L R, L ∪ R is the entire vertex type, and r belongs to L. Write H = move G a r L R, x = rooted G a L, y = rooted G r L, z = joint G a r L, and v = rooted G a R − 1. Under these same hypotheses the new total plus vx equals the old total plus vy, the new rooted count at r is (v+1)y, and the old rooted count at r is y+vz. The total-count comparison is the re-hanging identity of Lemma 5 written without subtracting natural counts.
 
 **Theorem 1.19 (Strict improvement at the destination).**
 
@@ -228,9 +230,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/Reattachment.move_strict`
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+
 *Commentary.*
 
-If a and r are distinct, the branch rooted excess is positive, and the old rooted count through r is at least the one through a, then x is less than y. The reattachment strictly increases both the total count and the rooted count through r.
+Let G have a finite vertex type and suppose OneCut G a L R, L ∪ R is the entire vertex type, and r belongs to L. If a and r are distinct, rooted G a R > 1, and the old rooted count through r is at least the one through a on the full graph, then H = move G a r L R strictly increases both the total count and the rooted count through r.
 
 **Theorem 1.20 (The rooted gain).**
 
@@ -242,7 +246,7 @@ $$\operatorname{rooted}\left(H, r\right) - \operatorname{rooted}\left(G, r\right
 
 *Commentary.*
 
-The new rooted count minus the old rooted count at the destination is the branch rooted excess times the trunk rooted count at the destination minus the trunk joint count, with the difference taken before multiplication.
+Let G have a finite vertex type and suppose OneCut G a L R, L ∪ R is the entire vertex type, and r belongs to L. Write H = move G a r L R, y = rooted G r L, z = joint G a r L, and v = rooted G a R − 1. The new rooted count through r minus the old rooted count through r is v(y−z). Both differences are natural-number subtraction.
 
 ## References
 

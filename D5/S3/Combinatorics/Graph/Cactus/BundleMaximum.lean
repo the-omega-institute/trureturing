@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected]
    utility: none
-   digest: Every maximizing cactus has a common block vertex, with a product of rooted counts and a sum of root-avoiding counts. -/
+   digest: A common block vertex maximizes the connected induced-set count. -/
 
 import D5.S3.Combinatorics.Graph.Cactus.NativeIncidence
 import D5.S3.Combinatorics.Graph.Cactus.Reattachment
@@ -294,8 +294,8 @@ theorem cycle_rooted (m : ℕ) (r : Fin (m+3)) :
 
 theorem complete_connected_iff {W : Type*} (S : Set W) :
     ((⊤ : SimpleGraph W).induce S).Connected ↔ S.Nonempty := by
-  rw [show (⊤ : SimpleGraph W).induce S = ⊤ by ext x y; simp [Subtype.ext_iff]]
-  exact connected_top_iff.trans Set.nonempty_coe_sort
+  rw [SimpleGraph.induce_top]
+  exact SimpleGraph.connected_top_iff.trans Set.nonempty_coe_sort
 
 theorem edge_counts (r : Fin 2) :
     rooted (⊤ : SimpleGraph (Fin 2)) r = 2 ∧ total (⊤ : SimpleGraph (Fin 2)) = 3 := by

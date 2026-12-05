@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected]
    utility: none
-   digest: The bound is attained for every feasible order, and equality characterizes the canonical bundle up to isomorphism. -/
+   digest: Sharp maximum, graph-isomorphism classification, and attainment. -/
 
 import D5.S3.Combinatorics.Graph.Cactus.BundleMaximum
 import D5.S3.Combinatorics.Graph.Cactus.NativeIncidence
@@ -315,17 +315,11 @@ private noncomputable def pieceIso (i : Index d e) :
     exact ⟨fun h => map_adj_apply.mp (supported_adj i ⟨x,rfl⟩ ⟨y,rfl⟩ h),
       fun h => bundle_adj.mpr ⟨i,map_adj_apply.mpr h⟩⟩
 
-private theorem map_edges {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
-    (f : G →g H) {x y : V} (p : G.Walk x y) :
-    (p.map f).edgeSet = Sym2.map f '' p.edgeSet := by
-  ext E
-  simp [Walk.edgeSet,Walk.edges_map]
-
 private theorem map_cycles {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     (f : G →g H) (hf : Function.Injective f) {E : Set (Sym2 V)} (hE : E ∈ cycles G) :
     Sym2.map f '' E ∈ cycles H := by
   obtain ⟨u,p,hp,rfl⟩ := hE
-  exact ⟨f u,p.map f,hp.map hf,(map_edges f p).symm⟩
+  exact ⟨f u,p.map f,hp.map hf,(Walk.edgeSet_map f p).symm⟩
 
 private theorem piece_cycle {E : Set (Sym2 (Carrier m d e))}
     (hE : E ∈ cycles (bundle m d e)) :
@@ -361,10 +355,10 @@ private theorem piece_cycle {E : Set (Sym2 (Carrier m d e))}
     let w := q.map f
     have hw : w.IsCycle := hq.map (pieceIso (m := m) i).symm.injective
     refine ⟨i,w.edgeSet,⟨_,w,hw,rfl⟩,?_⟩
-    have ha := map_edges (Embedding.induce (G := bundle m d e) (supports m i)).toHom q
+    have ha := Walk.edgeSet_map (Embedding.induce (G := bundle m d e) (supports m i)).toHom q
     rw [hmap] at ha
     change p.edgeSet = Sym2.map (embed m i) '' w.edgeSet
-    rw [map_edges f q,Set.image_image]
+    rw [Walk.edgeSet_map f q,Set.image_image]
     refine ha.trans ?_
     congr 1
     funext z

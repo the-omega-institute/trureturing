@@ -4,7 +4,7 @@
    mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: [mathlib/module/Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected]
    utility: none
-   digest: Moving a branch to a maximum rooted-count vertex strictly increases the total when the old root differs and the branch is nontrivial. -/
+   digest: Moving a branch to a best root strictly improves the count. -/
 
 import D5.S3.Combinatorics.Graph.Cactus.MarkedAttachments
 import D5.S3.Combinatorics.Graph.Cactus.CycleGraft

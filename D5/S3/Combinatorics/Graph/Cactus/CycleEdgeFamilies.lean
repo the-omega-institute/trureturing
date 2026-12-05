@@ -128,11 +128,9 @@ namespace D5.S3.Combinatorics.Graph.Cactus.CycleEdgeFamilies
 
 variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
-private def walkEdges {u v : V} (w : G.Walk u v) : Set (Sym2 V) := {e | e ∈ w.edges}
-
 /-- Distinct simple cycles are identified by their edge sets. -/
 def cycles (G : SimpleGraph V) : Set (Set (Sym2 V)) :=
-  {E | ∃ (u : V) (w : G.Walk u u), w.IsCycle ∧ E = walkEdges w}
+  {E | ∃ (u : V) (w : G.Walk u u), w.IsCycle ∧ E = w.edgeSet}
 
 /-- The cycle edge sets of a fixed length. -/
 def cyclesOfLength (G : SimpleGraph V) (k : ℕ) : Set (Set (Sym2 V)) :=
@@ -141,15 +139,10 @@ def cyclesOfLength (G : SimpleGraph V) (k : ℕ) : Set (Set (Sym2 V)) :=
 /-- The cactus condition on edge sets. Connectivity is a separate hypothesis. -/
 def EdgeCactus (G : SimpleGraph V) : Prop := (cycles G).PairwiseDisjoint id
 
-private theorem image_walkEdges (f : G →g H) {u v : V} (w : G.Walk u v) :
-    Sym2.map f '' walkEdges w = walkEdges (w.map f) := by
-  ext e
-  simp only [walkEdges, Set.mem_image, Set.mem_ofPred_eq, Walk.edges_map, List.mem_map]
-
 private theorem map_cycle_mem (f : G →g H) (hf : Function.Injective f)
     {E : Set (Sym2 V)} (hE : E ∈ cycles G) : Sym2.map f '' E ∈ cycles H := by
   obtain ⟨u,w,hw,rfl⟩ := hE
-  exact ⟨f u,w.map f,hw.map hf,image_walkEdges f w⟩
+  exact ⟨f u,w.map f,hw.map hf,(Walk.edgeSet_map f w).symm⟩
 
 private theorem image_cycle_mem_iff (f : G ≃g H) (E : Set (Sym2 V)) :
     Sym2.map f '' E ∈ cycles H ↔ E ∈ cycles G := by
@@ -209,12 +202,12 @@ private theorem cycle_decomp (cut : OneCut G a L R) (hcover : L ∪ R = Set.univ
   · rintro ⟨u,w,hw,rfl⟩
     have hU : ∀ z ∈ w.support, z ∈ L ∪ R := fun z _ => hcover.symm ▸ Set.mem_univ z
     rcases cycle_edges_at_cut cut w hw hU with ⟨l,p,hp,he⟩ | ⟨r,p,hp,he⟩
-    · refine Or.inl ⟨walkEdges p,⟨l,p,hp,rfl⟩,?_⟩
+    · refine Or.inl ⟨p.edgeSet,⟨l,p,hp,rfl⟩,?_⟩
       ext e
-      simp only [pushCycle,walkEdges,Set.mem_image,Set.mem_ofPred_eq,← he,List.mem_map]
-    · refine Or.inr ⟨walkEdges p,⟨r,p,hp,rfl⟩,?_⟩
+      simp only [pushCycle,Walk.edgeSet,Set.mem_image,Set.mem_ofPred_eq,← he,List.mem_map]
+    · refine Or.inr ⟨p.edgeSet,⟨r,p,hp,rfl⟩,?_⟩
       ext e
-      simp only [pushCycle,walkEdges,Set.mem_image,Set.mem_ofPred_eq,← he,List.mem_map]
+      simp only [pushCycle,Walk.edgeSet,Set.mem_image,Set.mem_ofPred_eq,← he,List.mem_map]
   · rintro (⟨D,hD,rfl⟩ | ⟨D,hD,rfl⟩)
     · exact pushCycle_mem hD
     · exact pushCycle_mem hD

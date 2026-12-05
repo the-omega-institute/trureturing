@@ -6,6 +6,7 @@
    utility: none
    digest: Restriction and union give marked induced-set counts at a one-vertex cut. -/
 
+import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.Graph.Cactus.CycleGraft
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
@@ -23,53 +24,8 @@ open D5.S3.Combinatorics.Graph.Cactus.CycleGraft
 
 namespace D5.S3.Combinatorics.Graph.Cactus.MarkedAttachments
 
-private theorem connected_inter_at_cut {V : Type*} {G : SimpleGraph V} {a : V}
-    {S L R : Set V} (hS : S ⊆ L ∪ R) (ha : a ∈ S) (haL : a ∈ L)
-    (hcut : ∀ ⦃u v⦄, u ∈ L → v ∈ R → G.Adj u v → u = a ∨ v ∈ L)
-    (hc : (G.induce S).Connected) : (G.induce (S ∩ L)).Connected := by
-  classical
-  let f (v : S) : ↥(S ∩ L) :=
-    if hv : (v : V) ∈ L then ⟨v, v.property, hv⟩ else ⟨a, ha, haL⟩
-  have hstep {u v : S} (h : (G.induce S).Adj u v) :
-      (G.induce (S ∩ L)).Reachable (f u) (f v) := by
-    by_cases hu : (u : V) ∈ L <;> by_cases hv : (v : V) ∈ L
-    · have hh : (G.induce (S ∩ L)).Adj (f u) (f v) := by
-        simpa [f, hu, hv] using h
-      exact hh.reachable
-    · have hu' : (u : V) = a :=
-        (hcut hu ((hS v.property).resolve_left hv) h).resolve_right hv
-      have he : f u = f v := by
-        apply Subtype.ext
-        simp [f, haL, hv, hu']
-      exact he ▸ SimpleGraph.Reachable.rfl
-    · have hv' : (v : V) = a :=
-        (hcut hv ((hS u.property).resolve_left hu) (SimpleGraph.Adj.symm h)).resolve_right hu
-      have he : f u = f v := by
-        apply Subtype.ext
-        simp [f, hu, haL, hv']
-      exact he ▸ SimpleGraph.Reachable.rfl
-    · simp [f, hu, hv]
-  have hwalk {u v : S} (p : (G.induce S).Walk u v) :
-      (G.induce (S ∩ L)).Reachable (f u) (f v) := by
-    induction p with
-    | nil => exact SimpleGraph.Reachable.rfl
-    | cons h _ ih => exact (hstep h).trans ih
-  apply (SimpleGraph.connected_iff_exists_forall_reachable _).2
-  refine ⟨⟨a, ha, haL⟩, fun w => ?_⟩
-  obtain ⟨p⟩ := hc ⟨a, ha⟩ ⟨w, w.property.1⟩
-  simpa [f, haL, w.property.2] using hwalk p
-
-private theorem connected_union_at_root {V : Type*} {G : SimpleGraph V} {a : V}
-    {S T : Set V} (haS : a ∈ S) (haT : a ∈ T)
-    (hS : (G.induce S).Connected) (hT : (G.induce T).Connected) :
-    (G.induce (S ∪ T)).Connected := by
-  apply (SimpleGraph.connected_iff_exists_forall_reachable _).2
-  refine ⟨⟨a, Or.inl haS⟩, fun w => ?_⟩
-  rcases w.property with h | h
-  · exact (hS ⟨a, haS⟩ ⟨w, h⟩).map
-      (G.induceHomOfLE Set.subset_union_left).toHom
-  · exact (hT ⟨a, haT⟩ ⟨w, h⟩).map
-      (G.induceHomOfLE Set.subset_union_right).toHom
+open private connected_inter_at_cut connected_union_at_root count_through_or_avoiding
+  from D5.S3.Combinatorics.Graph.Cactus.CycleGraft
 
 /-- Connected induced vertex sets inside U and containing M. -/
 abbrev MarkedSets {V : Type*} (G : SimpleGraph V) (U M : Set V) :=
@@ -185,21 +141,21 @@ private noncomputable def markedCutEquiv {V : Type*} {G : SimpleGraph V}
         exact Set.ext fun x => ⟨fun h => h.elim And.left And.left,
           fun h => (S.property.1 h).imp (And.intro h) (And.intro h)⟩
 
+theorem singleton_connected {V : Type*} (G : SimpleGraph V) (a : V) :
+    (G.induce ({a} : Set V)).Connected := by
+  apply (SimpleGraph.connected_iff_exists_forall_reachable _).2
+  refine ⟨⟨a,rfl⟩,fun u => ?_⟩
+  have he : u = (⟨a,rfl⟩ : ({a} : Set V)) := Subtype.ext (Set.mem_singleton_iff.mp u.property)
+  rw [he]
+
 private theorem card_nontrivial_rooted {V : Type*} [Finite V] {G : SimpleGraph V}
     {a : V} {R : Set V} (ha : a ∈ R) :
     Nat.card {T : RootedSets G a R // T.val ≠ {a}} = Nat.card (RootedSets G a R) - 1 := by
   classical
-  have hsingleton : (G.induce ({a} : Set V)).Connected := by
-    apply (SimpleGraph.connected_iff_exists_forall_reachable _).2
-    refine ⟨⟨a,rfl⟩, fun y => ?_⟩
-    let x : ({a} : Set V) := ⟨a,rfl⟩
-    have e : x = y := Subtype.ext ((Set.mem_singleton_iff.mp x.property).trans
-      (Set.mem_singleton_iff.mp y.property).symm)
-    exact e ▸ SimpleGraph.Reachable.rfl
   have hOne : Nat.card {T : RootedSets G a R // T.val = {a}} = 1 := by
     have : Subsingleton {T : RootedSets G a R // T.val = {a}} :=
       ⟨fun X Y => Subtype.ext (Subtype.ext (X.property.trans Y.property.symm))⟩
-    exact Nat.card_of_subsingleton ⟨⟨{a},Set.singleton_subset_iff.mpr ha,rfl,hsingleton⟩,rfl⟩
+    exact Nat.card_of_subsingleton ⟨⟨{a},Set.singleton_subset_iff.mpr ha,rfl,singleton_connected G a⟩,rfl⟩
   have h := Nat.card_congr (Equiv.sumCompl (fun T : RootedSets G a R => T.val = {a}))
   rw [Nat.card_sum,hOne] at h
   have h' : 1 + Nat.card {T : RootedSets G a R // T.val ≠ {a}} =
@@ -227,29 +183,6 @@ theorem card_marked_root {V : Type*} (G : SimpleGraph V) (a : V) (L : Set V) :
   exact Equiv.subtypeEquivRight fun _ => and_congr_right fun _ =>
     and_congr_left' Set.singleton_subset_iff
 
-private theorem total_eq_rooted_add_avoiding {V : Type*} [Finite V]
-    (G : SimpleGraph V) (a : V) (L : Set V) :
-    Nat.card (ConnectedSets G L) =
-      Nat.card (RootedSets G a L) + Nat.card (ConnectedSets G (L \ {a})) := by
-  classical
-  let p (S : ConnectedSets G L) := a ∈ S.val
-  let er : {S : ConnectedSets G L // p S} ≃ RootedSets G a L :=
-    ⟨fun S => ⟨S.val.val,S.val.property.1,S.property,S.val.property.2⟩,
-      fun S => ⟨⟨S.val,S.property.1,S.property.2.2⟩,S.property.2.1⟩,fun _ => rfl,fun _ => rfl⟩
-  let ea : {S : ConnectedSets G L // ¬ p S} ≃ ConnectedSets G (L \ {a}) :=
-    ⟨fun S => ⟨S.val.val,fun x hx => ⟨S.val.property.1 hx,fun he => S.property (show a ∈ S.val.val from (Set.mem_singleton_iff.mp he) ▸ hx)⟩,
-        S.val.property.2⟩,
-      fun S => ⟨⟨S.val,fun _ h => (S.property.1 h).1,S.property.2⟩,fun h => (S.property.1 h).2 rfl⟩,
-      fun _ => rfl,fun _ => rfl⟩
-  rw [← Nat.card_congr (Equiv.sumCompl p),Nat.card_sum,Nat.card_congr er,Nat.card_congr ea]
-
-theorem singleton_connected {V : Type*} (G : SimpleGraph V) (a : V) :
-    (G.induce ({a} : Set V)).Connected := by
-  apply (SimpleGraph.connected_iff_exists_forall_reachable _).2
-  refine ⟨⟨a,rfl⟩,fun u => ?_⟩
-  have he : u = (⟨a,rfl⟩ : ({a} : Set V)) := Subtype.ext (Set.mem_singleton_iff.mp u.property)
-  rw [he]
-
 def singletonRoot {V : Type*} {G : SimpleGraph V} {a : V} {L : Set V} (ha : a ∈ L) : RootedSets G a L :=
   ⟨{a},Set.singleton_subset_iff.mpr ha,rfl,singleton_connected G a⟩
 
@@ -265,7 +198,8 @@ theorem OneCut.total_count {V : Type*} [Finite V] {G : SimpleGraph V} {a : V}
       Nat.card (ConnectedSets G L) + Nat.card (ConnectedSets G R) +
         (Nat.card (RootedSets G a L) - 1) * (Nat.card (RootedSets G a R) - 1) := by
   rw [connected_count_at_cut G a L R (Set.toFinite _) cut.left cut.right (fun _ hu hv => cut.inter hu hv)
-    (fun _ _ hu hv h => cut.edge hu hv h), total_eq_rooted_add_avoiding G a L, total_eq_rooted_add_avoiding G a R]
+    (fun _ _ hu hv h => cut.edge hu hv h),
+    count_through_or_avoiding G a L (Set.toFinite _), count_through_or_avoiding G a R (Set.toFinite _)]
   let s := Nat.card (RootedSets G a L)
   let t := Nat.card (RootedSets G a R)
   have hs : 1 ≤ s := rooted_pos cut.left

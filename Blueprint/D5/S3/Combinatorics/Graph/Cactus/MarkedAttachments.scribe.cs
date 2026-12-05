@@ -6,6 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Cactus;
 internal sealed class MarkedAttachmentsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Cactus/MarkedAttachments.";
+    private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/dossouolory2026extremalcacti");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A connected induced set through a specified mark can be restricted to the two pieces of a one-vertex separation. Counting the inverse unions links the published one-root identities with a root at any vertex of the trunk.",
@@ -41,12 +42,12 @@ internal sealed class MarkedAttachmentsDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("Finiteness and the rooted singleton give a positive cardinality whenever the root is in the allowed set."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-total-count"),
                 DeclarationHandle.Create(Prefix + "total_count"), H("Total count at a cut"),
-                StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("On a finite vertex type, the total count of the union plus one equals the sum of the two totals plus the product of the two rooted excesses. The extra one accounts for counting the cut singleton on both sides."))), DescribeRole.Theorem),
+                StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Paper),
+                Blocks(Paragraph(Text("Let G be a simple graph on a finite vertex type and suppose OneCut G a L R. The connected-set count on L ∪ R plus one equals the sum of the counts on L and R plus the product of their rooted excesses at a. Each excess is its rooted count minus one. The extra one corrects for the cut singleton counted on both sides. This is the count of Lemma 4 in Dossou-Olory, Alghafri, and Gnonlonfoun expressed in terms of the two side totals."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-connected-iff"),
                 DeclarationHandle.Create(Prefix + "connected_iff"), H("Connectivity of a one-cut union"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The union induces a connected graph exactly when both pieces do. Restriction sends the opposite side of a walk to the cut vertex, and concatenation through that vertex gives the reverse implication."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For a simple graph G with OneCut G a L R, the graph induced on L ∪ R is connected exactly when both induced graphs on L and R are connected. Restriction sends the opposite side of a walk to a. The reverse implication joins the walks through a."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-core-vertex"),
                 DeclarationHandle.Create(Prefix + "coreVertex"), H("Transport to the ambient vertex type"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),

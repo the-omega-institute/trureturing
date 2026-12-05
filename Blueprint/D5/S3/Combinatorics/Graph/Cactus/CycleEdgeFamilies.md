@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/CycleEdgeFamilies.cycle_edges_
 
 *Commentary.*
 
-The cycle on the chosen side is a simple cycle of the induced graph and has the same ordered edge list after inclusion into the ambient graph.
+Suppose OneCut G a L R and let w be a simple closed walk in G whose support lies in L ∪ R. There is a side U equal to L or R, a vertex v of U, and a simple closed walk from v to v in G induced on U. Mapping its ordered edge list to ambient edges by the subtype inclusion gives the edge list of w.
 
 **Definition 1.3 (Cycle edge sets).**
 

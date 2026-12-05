@@ -98,7 +98,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/MaximumEndpoint.canonical_iso`
 
 *Commentary.*
 
-Choose a correspondence between the cycle blocks and between the bridges. Rotate each cycle or swap each bridge to match the root and combine the resulting maps on the disjoint noncentral vertices.
+Let G be a finite connected edge-set cactus with exactly d cycle edge sets, all of length m+3, and exactly e bridges. Suppose r belongs to every block. Then Nonempty (bundle m d e ≃g G). Match the blocks and rotate each cycle or swap each bridge to align the roots.
 
 **Theorem 1.9 (Equality as a graph isomorphism).**
 
@@ -108,9 +108,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/MaximumEndpoint.maximum_iso`
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+
 *Commentary.*
 
-The maximum for the prescribed bridge and cycle counts is attained exactly by graphs isomorphic to the bundle with those parameters.
+Let G be a finite connected edge-set cactus with exactly d cycles of length m+3 and order 1+e+d(m+2). Its total count is at most maximumValue (m+3) d e. Equality holds if and only if Nonempty (bundle m d e ≃g G).
 
 **Theorem 1.10 (Connectivity of the canonical bundle).**
 
@@ -168,9 +170,11 @@ $$(\operatorname{total}\left(G\right) \le \operatorname{maximumValue}\left(k, d,
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+
 *Commentary.*
 
-For n vertices and d cycles of common length k at least three, the total is at most the value with e=n-1-d(k-1). Equality is equivalent to isomorphism with the canonical bundle of d cycles and e bridges. The count of each vertex set is independent of how many spanning subgraphs it contains.
+Let V be a finite vertex type and G a simple graph on V. Let n, k, and d be natural numbers with k ≥ 3 and |V| = n. Assume HasParameters G k d: G is connected, is an edge-set cactus, and has exactly d cycle edge sets, each of length k. Put e = n−1−d(k−1). The isomorphism predicate in the formula is Nonempty (bundle (k−3) d e ≃g G). The total counts nonempty connected induced vertex sets.
 
 **Theorem 1.15 (Attainment for every feasible order).**
 
@@ -180,9 +184,11 @@ $$\exists H : \operatorname{SimpleGraph}\left(\operatorname{Fin}\left(n\right)\r
 
 *Source.* Repository-derived.
 
+*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+
 *Commentary.*
 
-If k is at least three and n is at least 1+d(k-1), transport the canonical bundle to Fin n. The transported graph has the prescribed parameters, attains the stated value, and is isomorphic to the bundle.
+For natural numbers n, k, and d with k ≥ 3 and 1+d(k−1) ≤ n, put e = n−1−d(k−1). There exists a single simple graph H on Fin n satisfying all three conclusions in the display: HasParameters H k d, the stated total, and Nonempty (bundle (k−3) d e ≃g H). Here HasParameters H k d means that H is a connected edge-set cactus with exactly d cycle edge sets, each of length k.
 
 ## References
 

@@ -18,7 +18,7 @@ internal sealed class CycleEdgeFamiliesDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("cactus-cycle-edges-at-cut"),
                 DeclarationHandle.Create(Prefix + "cycle_edges_at_cut"), H("Realization of a cycle on a side"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("The cycle on the chosen side is a simple cycle of the induced graph and has the same ordered edge list after inclusion into the ambient graph."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Suppose OneCut G a L R and let w be a simple closed walk in G whose support lies in L ∪ R. There is a side U equal to L or R, a vertex v of U, and a simple closed walk from v to v in G induced on U. Mapping its ordered edge list to ambient edges by the subtype inclusion gives the edge list of w."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-cycles"),
                 DeclarationHandle.Create(Prefix + "cycles"), H("Cycle edge sets"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),

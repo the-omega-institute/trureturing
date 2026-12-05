@@ -110,7 +110,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/NativeIncidence.edge_count`
 
 *Commentary.*
 
-The number of ambient edges is the number of vertices minus one plus the number of cycles.
+Let G be a connected edge-set cactus on a finite vertex type V. The number of ambient edges plus one equals the number of vertices plus the number of cycle edge sets.
 
 **Theorem 1.10 (Connectivity of incidence).**
 
@@ -122,7 +122,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/NativeIncidence.incidence_conn
 
 *Commentary.*
 
-An ambient edge yields a two-step incidence walk through its block. Every block vertex reaches an ambient endpoint.
+The vertex–block incidence graph of a connected edge-set cactus G is connected. Each ambient edge gives a two-step incidence walk through its block, and every block reaches an ambient endpoint.
 
 **Theorem 1.11 (Vertices of a cycle block).**
 
@@ -158,7 +158,7 @@ $$n = 1 + e + d \cdot (k - 1)$$
 
 *Commentary.*
 
-For a connected finite edge-set cactus whose cycles all have k edges, with k positive, the ambient order equals one plus the number of bridges plus the number of cycles times k minus one.
+Let G be a connected edge-set cactus on a finite vertex type V. Suppose k ≥ 1 and every cycle edge set of G has cardinality k. Write n for the cardinality of V, e for the number of bridges, and d for the number of cycle edge sets. The term d(k−1) counts the contribution from the cycles.
 
 **Theorem 1.14 (Induced edges of a block).**
 
@@ -266,7 +266,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/NativeIncidence.trunk_union_br
 
 *Commentary.*
 
-The two sides obtained from deleting an incidence edge cover the entire ambient vertex type.
+For a connected edge-set cactus G, any ambient vertex r and any block B, trunk G r B and branch G r B together cover the entire ambient vertex type.
 
 **Theorem 1.23 (Native one-vertex separation).**
 
@@ -278,7 +278,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/NativeIncidence.native_oneCut`
 
 *Commentary.*
 
-For a vertex incident to a block of a finite connected cactus, the trunk and branch meet exactly at the vertex and have no edge joining their exclusive sides.
+Let G be a connected edge-set cactus on a finite vertex type, and let r be incident to a block B. Then OneCut G r (trunk G r B) (branch G r B) holds. The sides meet exactly at r, with no edge between their exclusive sides.
 
 **Theorem 1.24 (Both native pieces are connected).**
 
@@ -290,7 +290,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/NativeIncidence.native_cut_con
 
 *Commentary.*
 
-The ambient connectivity and one-vertex separation give connected induced graphs on the trunk and the branch.
+Let G be a connected edge-set cactus on a finite vertex type, and let r be incident to a block B. Both induced graphs on trunk G r B and branch G r B are connected.
 
 **Theorem 1.25 (Which side contains each incident block).**
 
@@ -302,7 +302,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/NativeIncidence.block_side`
 
 *Commentary.*
 
-The chosen block is contained in the branch. Every other block incident to the cut vertex is contained in the trunk.
+For a graph G, ambient vertex r and block B, the vertices of B lie in branch G r B. For any block C distinct from B with r incident to C, the vertices of C lie in trunk G r B.
 
 **Definition 1.26 (Common cycle length).**
 
