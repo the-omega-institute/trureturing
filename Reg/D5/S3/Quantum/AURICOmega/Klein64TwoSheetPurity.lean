@@ -239,7 +239,7 @@ private theorem erased_fails : ¬ arena.Law erased := by
   intro h
   have ht := (h 0 0 (by norm_num)).2.1
   change (0 : State).trace = 1 at ht
-  simpa using ht
+  simp at ht
 
 def source : Registration arena (type_of% @sheetLift_correct) where
   actual := actual
@@ -284,5 +284,250 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   options := #[]
 
 end Lift
+
+namespace Coordinates
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => State) (fun _ => Matrix Bool Bool ℚ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ => sheetTrace) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ {M : State}, M.PosSemidef → M.trace = 1 →
+    ∃ x z : ℚ, R.readout () () M = sheet x z
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro h
+  obtain ⟨hp, ht, _⟩ := sheetLift_correct 0 0 (by norm_num)
+  obtain ⟨x,z,he⟩ := h hp ht
+  change (0 : Matrix Bool Bool ℚ) = sheet x z at he
+  have hf := congrArg (fun A : Matrix Bool Bool ℚ => A false false) he
+  have ht := congrArg (fun A : Matrix Bool Bool ℚ => A true true) he
+  simp [sheet] at hf ht
+  linarith
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  refine ⟨(), sheetLift 0 0, sheetLift 0 1, ?_⟩
+  change sheetTrace (sheetLift 0 0) ≠ sheetTrace (sheetLift 0 1)
+  rw [(sheetLift_correct 0 0 (by norm_num)).2.2, (sheetLift_correct 0 1 (by norm_num)).2.2]
+  intro h
+  exact (by decide +kernel : sheet 0 0 false false ≠ sheet 0 1 false false)
+    (congrArg (fun A : Matrix Bool Bool ℚ => A false false) h)
+
+def source : Registration arena (type_of% @coordinates) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@coordinates, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@coordinates) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.coordinates.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.Coordinates.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ => sheetTrace) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "arg", "body", "arg", "body", "fn", "arg"], stateBinder := 0, functionOperand := false,
+      stateOperand := none, booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Coordinates
+
+private theorem zero_ne_center : (0 : State) ≠ output 0 0 := by
+  intro h
+  exact (by decide +kernel : (0 : State) (false,0) (false,0) ≠ output 0 0 (false,0) (false,0))
+    (congrArg (fun M : State => M (false,0) (false,0)) h)
+
+namespace PositiveIterate
+
+private abbrev arena : Arena where
+  signature := Orbit.signature
+  Law R := ∀ {M : State} {x z : ℚ}, sheetTrace M = sheet x z → ∀ (r : ℚ) (k : ℕ),
+    R.readout () ⟨r,k⟩ M = output (r^(k+1)*x) ((-1:ℚ)^(k+1)*z)
+
+private theorem erased_fails : ¬ arena.Law Orbit.erased := by
+  intro h
+  have hs := (sheetLift_correct 0 0 (by norm_num)).2.2
+  have he := h hs 0 0
+  apply zero_ne_center
+  change (0 : State) = output ((0 : ℚ)^(0+1)*0) ((-1 : ℚ)^(0+1)*0) at he
+  simpa using he
+
+def source : Registration arena (type_of% @positive_iterate) where
+  actual := Orbit.actual
+  bridge := Iff.rfl
+  variation := ⟨@positive_iterate, Orbit.erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law Orbit.actual Orbit.erased erased_fails
+  dependence := Orbit.dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@positive_iterate) (Realization Orbit.signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.positive_iterate.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.PositiveIterate.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize Orbit.signature (fun _ p M => (step p.1)^[p.2+1] M) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
+    definition := none
+    coordinates := #[4, 5]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "fn", "arg"], stateBinder := 0, functionOperand := false,
+      stateOperand := some #["arg"], booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end PositiveIterate
+
+namespace ImageDisk
+
+private abbrev arena : Arena where
+  signature := Orbit.signature
+  Law R := ∀ {N : State} (r : ℚ) (k : ℕ),
+    (∃ M : State, M.PosSemidef ∧ M.trace = 1 ∧ R.readout () ⟨r,k⟩ M = N) ↔
+      ∃ x z : ℚ, x^2+z^2 ≤ 1 ∧ N = output (r^(k+1)*x) ((-1:ℚ)^(k+1)*z)
+
+private theorem erased_fails : ¬ arena.Law Orbit.erased := by
+  intro h
+  obtain ⟨M, _, _, he⟩ := (h (N := output 0 0) 0 0).mpr ⟨0, 0, by norm_num, by simp⟩
+  exact zero_ne_center he
+
+def source : Registration arena (type_of% @image_disk) where
+  actual := Orbit.actual
+  bridge := Iff.rfl
+  variation := ⟨@image_disk, Orbit.erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law Orbit.actual Orbit.erased erased_fails
+  dependence := Orbit.dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@image_disk) (Realization Orbit.signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.image_disk.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.ImageDisk.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize Orbit.signature (fun _ p M => (step p.1)^[p.2+1] M) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
+    definition := none
+    coordinates := #[1, 2]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "arg", "body", "arg", "arg", "fn", "arg"], stateBinder := 3, functionOperand := false,
+      stateOperand := none, booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end ImageDisk
+
+namespace InjectOutput
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℚ × ℚ) (fun _ => State)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ p => output p.1 p.2) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := Function.Injective (R.readout () ())
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro h
+  have eq : ((0, 0) : ℚ × ℚ) = (1, 0) := h rfl
+  exact (by decide : ((0, 0) : ℚ × ℚ) ≠ (1, 0)) eq
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  refine ⟨(), (0, 0), (1, 0), ?_⟩
+  exact fun h => (by decide : ((0, 0) : ℚ × ℚ) ≠ (1, 0)) (inject_output h)
+
+def source : Registration arena (type_of% @inject_output) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨inject_output, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := dependence
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@inject_output) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.inject_output.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.InjectOutput.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ p => output p.1 p.2) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["arg", "body"], stateBinder := 0, functionOperand := false,
+      stateOperand := none, booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end InjectOutput
 
 end Reg.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
