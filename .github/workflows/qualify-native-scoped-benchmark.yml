@@ -1,13 +1,13 @@
-name: Scoped native benchmark qualification
+name: Real current admission SDK inputs for the retired comparison
 on:
   push:
-    branches: [feature/qualify-scoped-native-retired-accounting-seed231-9e5f91bc]
+    branches: [integration-ci-sdk-qualified-retired-released-144-config-140-tests]
 permissions:
   contents: read
   actions: read
 jobs:
-  accounting:
+  sdk:
     uses: ./.github/workflows/ci-scoped-report-benchmark.yml
     with:
       smoke: true
-      request_cgroup: true
+      request_cgroup: false
