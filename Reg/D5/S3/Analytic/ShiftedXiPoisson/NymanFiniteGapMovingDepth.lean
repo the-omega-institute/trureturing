@@ -17,6 +17,144 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanMovingDepthResolventCorrection (smoothFactor)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 
+private abbrev positiveSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => List ℝ)
+    (fun _ => ℕ → ℝ → ℝ)
+
+private def positiveReadout : Realization positiveSignature :=
+  realize positiveSignature (fun _ _ rates => positiveRemainder rates) (fun e => nomatch e)
+
+private def negativeReadout : Realization positiveSignature :=
+  realize positiveSignature (fun _ _ _ _ _ => -1) (fun e => nomatch e)
+
+private def positiveArena : Arena where
+  signature := positiveSignature
+  Law R := ∀ (rates : List ℝ), (∀ rate ∈ rates, 0 ≤ rate) →
+    ∀ (s : ℝ), 0 ≤ s → ∀ order : ℕ, 0 ≤ R.readout () () rates order s
+
+private theorem negativeReadoutRejected : ¬ positiveArena.Law negativeReadout := by
+  intro h
+  have bad := h [] (by simp) 0 le_rfl 0
+  change (0 : ℝ) ≤ -1 at bad
+  norm_num at bad
+
+private theorem positiveReadoutDependence :
+    ObservationalDependence positiveSignature positiveReadout := by
+  intro role
+  cases role
+  refine ⟨(), [], [1], fun h => ?_⟩
+  have different := congrFun (congrFun h 1) 0
+  change positiveRemainder [] 1 0 = positiveRemainder [1] 1 0 at different
+  norm_num [positiveRemainder, reciprocalProduct] at different
+
+def positiveFamily : Registration positiveArena (type_of% @positiveRemainder_nonneg) where
+  actual := positiveReadout
+  bridge := Iff.rfl
+  variation := ⟨@positiveRemainder_nonneg, negativeReadout, negativeReadoutRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity positiveArena.Law
+    positiveReadout negativeReadout negativeReadoutRejected
+  dependence := positiveReadoutDependence
+
+def positiveAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@positiveRemainder_nonneg) (Realization positiveSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.positiveAudit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.positiveFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨positiveArena⟩
+  objectArena := .source ⟨positiveArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source positiveArena ⟨positiveFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize positiveSignature positiveReadout.readout positiveReadout.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg", "fn", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev rateListSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ)
+    (fun _ => ℝ → List ℝ)
+
+private def rateListReadout : Realization rateListSignature :=
+  realize rateListSignature (fun _ _ m => depthRates m) (fun e => nomatch e)
+
+private def negativeRateList : Realization rateListSignature :=
+  realize rateListSignature (fun _ _ _ _ => [-1]) (fun e => nomatch e)
+
+private def rateListArena : Arena where
+  signature := rateListSignature
+  Law R := ∀ (m : ℕ) {a : ℝ}, 0 < a →
+    ∀ rate ∈ R.readout () () m a, 0 ≤ rate
+
+private theorem negativeRateListRejected : ¬ rateListArena.Law negativeRateList := by
+  intro h
+  have bad := h 0 (a := 1) one_pos (-1) (by change (-1 : ℝ) ∈ [-1]; simp)
+  norm_num at bad
+
+private theorem rateListDependence : ObservationalDependence rateListSignature rateListReadout := by
+  intro role
+  cases role
+  refine ⟨(), 0, 1, fun h => ?_⟩
+  have sameLength := congrArg List.length (congrFun h 1)
+  change (depthRates 0 1).length = (depthRates 1 1).length at sameLength
+  norm_num [depthRates] at sameLength
+
+def rateListFamily : Registration rateListArena (type_of% @depthRates_nonneg) where
+  actual := rateListReadout
+  bridge := Iff.rfl
+  variation := ⟨@depthRates_nonneg, negativeRateList, negativeRateListRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity rateListArena.Law
+    rateListReadout negativeRateList negativeRateListRejected
+  dependence := rateListDependence
+
+def rateListAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@depthRates_nonneg) (Realization rateListSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.rateListAudit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.rateListFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨rateListArena⟩
+  objectArena := .source ⟨rateListArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source rateListArena ⟨rateListFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize rateListSignature rateListReadout.readout rateListReadout.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "domain", "fn", "arg", "fn"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 private abbrev remainderSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ)
     (fun _ => ℕ → ℝ → ℝ → ℝ)
