@@ -101,6 +101,21 @@ private theorem restrict_surjective_iff {M : Type*} [AddCommGroup M] [Module K M
     exact h x x.property fun f hf =>
       LinearMap.congr_fun (LinearMap.mem_ker.mp hx) ⟨f, hf⟩
 
+/-- Surjectivity onto each supported socle dual suffices for ideal-quotient minimality. -/
+private theorem no_proper_quotient_of_socle_surjective [∀ i, FiniteDimensional K (A i)]
+    (E : Submodule K (Module.Dual K (∀ i, A i)))
+    (hsoc : ∀ i, Function.Surjective ((factorSocle (A := A) i).dualRestrict.comp E.subtype)) :
+    ∀ I : Ideal (∀ i, A i), E ≤ (I.restrictScalars K).dualAnnihilator → I = ⊥ := by
+  intro I hE
+  by_contra hI
+  obtain ⟨i, hi⟩ := ideal_captures_factorSocle (K := K) I hI
+  obtain ⟨x, hx, hx0⟩ := (Submodule.ne_bot_iff _).mp hi
+  have : FiniteDimensional K (factorSocle (K := K) (A := A) i) := by
+    unfold factorSocle
+    infer_instance
+  exact hx0 ((restrict_surjective_iff E (factorSocle (A := A) i)).mp
+    (hsoc i) x hx.2 fun f hf => (Submodule.mem_dualAnnihilator _).mp (hE hf) x hx.1)
+
 /-- A plane of functionals descends to no proper ideal quotient exactly when its dual
 restriction is surjective on each individual supported local socle. -/
 theorem no_proper_quotient_iff [∀ i, FiniteDimensional K (A i)]
@@ -112,9 +127,10 @@ theorem no_proper_quotient_iff [∀ i, FiniteDimensional K (A i)]
   let (i : ι) : FiniteDimensional K (factorSocle (K := K) (A := A) i) := by
     unfold factorSocle
     infer_instance
-  simp only [restrict_surjective_iff]
   constructor
-  · intro h i y hy hyE
+  · intro h
+    simp only [restrict_surjective_iff]
+    intro i y hy hyE
     obtain ⟨x, hx, rfl⟩ := hy
     change ∀ a ∈ maximalIdeal (A i), a * x = 0 at hx
     let I : Ideal (∀ j, A j) := Ideal.span {Pi.single i x}
@@ -145,11 +161,7 @@ theorem no_proper_quotient_iff [∀ i, FiniteDimensional K (A i)]
     have hz : Pi.single i x ∈ (⊥ : Ideal (∀ j, A j)) :=
       hzero ▸ Ideal.mem_span_singleton_self _
     exact hz
-  · intro h I hE
-    by_contra hI
-    obtain ⟨i, hi⟩ := ideal_captures_factorSocle (K := K) I hI
-    obtain ⟨x, hx, hx0⟩ := (Submodule.ne_bot_iff _).mp hi
-    exact hx0 (h i x hx.2 fun f hf => (Submodule.mem_dualAnnihilator _).mp (hE hf) x hx.1)
+  · exact no_proper_quotient_of_socle_surjective E
 
 section QuotientSpan
 
@@ -186,7 +198,6 @@ its finite witness among all competing quotients of length at most its own.
 Here `q` identifies the first quotient with its product of local algebras and
 `s` is surjective on the common finite scheme. -/
 theorem finite_witness_unique [FiniteDimensional K B]
-    (hres : ∀ i, Function.Surjective (algebraMap K (ResidueField (A i))))
     (s : V →ₗ[K] B) (hs : Function.Surjective s)
     (q : B →ₐ[K] (∀ i, A i)) (hq : Function.Surjective q)
     (E : Submodule K (Module.Dual K (∀ i, A i))) (J : Ideal B)
@@ -209,7 +220,7 @@ theorem finite_witness_unique [FiniteDimensional K B]
     rw [quotientSpan_sup_eq_inf s hs]
     exact le_inf hR hspan
   have hmap : (I ⊔ J).map q.toRingHom = ⊥ := by
-    apply (no_proper_quotient_iff hres E).mpr hsoc
+    apply no_proper_quotient_of_socle_surjective E hsoc
     intro f hf
     apply (Submodule.mem_dualAnnihilator _).mpr
     intro x hx

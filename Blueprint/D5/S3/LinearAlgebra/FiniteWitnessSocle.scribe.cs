@@ -27,7 +27,7 @@ internal sealed class FiniteWitnessSocleDocument : IScribeDocumentDefinition
                 "For finite embedded schemes, the sum of their ideals in the common union cuts out their scheme intersection. For the surjective restriction map, the additive subgroup preimage-of-sum law makes inverse image preserve this sum. Taking annihilators gives the displayed intersection law. In the projective application, separation through length 2r supplies the surjection for a union of two witnesses of length at most r. This is the algebraic form of Buczyński–Jelisiejew, Lemma 4.7(ii)–(iii), arXiv:1703.02770."),
             Node("unique-witness", "Uniqueness against a competitor of no greater length", "finite_witness_unique",
                 UniqueWitness(), DescribeRole.Theorem,
-                "The first witness is the kernel quotient of the surjective K-algebra map q. The index type is arbitrary. Each factor is finite-dimensional because the coordinate projection composed with q is a surjective linear map from the finite-dimensional algebra B. Use its product of local factors to test the plane E, then transport E to the ambient dual by the dual of q composed with s. If the competitor also carries this plane, the span-intersection law puts it in the span of the scheme intersection. The minimality criterion forces the image of the sum of the two ideals under q to vanish. This places the first witness inside the competitor. The quotient dimension bound then forces equality of the defining ideals. The substep concerns finite witnesses in a common algebra. The component correspondence in Conjecture 9 of Buczyńska, Buczyński and Gałązka, arXiv:2507.21586v2, also requires the Hilbert scheme, the projective relative Grassmann incidence and the geometry of their images."))));
+                "The first witness is the kernel quotient of the surjective K-algebra map q. The index type is arbitrary. Each factor is finite-dimensional because the coordinate projection composed with q is a surjective linear map from the finite-dimensional algebra B. Use its product of local factors to test the plane E, then transport E to the ambient dual by the dual of q composed with s. If the competitor also carries this plane, the span-intersection law puts it in the span of the scheme intersection. The sufficient direction of the socle criterion forces the image of the sum of the two ideals under q to vanish. It uses finite-dimensional factors and the separate socle tests alone. This places the first witness inside the competitor. The quotient dimension bound then forces equality of the defining ideals. The substep concerns finite witnesses in a common algebra. The component correspondence in Conjecture 9 of Buczyńska, Buczyński and Gałązka, arXiv:2507.21586v2, also requires the Hilbert scheme, the projective relative Grassmann incidence and the geometry of their images."))));
 
     private static DocumentBlock Node(string id, string title, string declaration, Formula formula,
         DescribeRole role, string prose) =>
@@ -114,8 +114,8 @@ internal sealed class FiniteWitnessSocleDocument : IScribeDocumentDefinition
             Arrow(Le(Dimension(j), Dimension(Kernel())), Equal(j, Kernel()))));
         Formula competitors = All("E", Call("Subspaces", F.Id("K"), Call("Dual", F.Id("K"), Product())),
             All("J", Call("Ideal", F.Id("B")), result));
-        return LocalContext("Type", "LocalAlgebraFamilies", Arrow(ResidueMaps(), AmbientContext(true, Arrow(Surj(F.Id("s")),
+        return LocalContext("Type", "LocalAlgebraFamilies", AmbientContext(true, Arrow(Surj(F.Id("s")),
             All("q", Call("AlgebraMaps", F.Id("K"), F.Id("B"), Product()),
-                Arrow(Surj(q), competitors))))));
+                Arrow(Surj(q), competitors)))));
     }
 }
