@@ -23,6 +23,9 @@ changed = git("diff","--name-only","-z",before,after)
 assert changed == b"Meta/tools-release.json\0"
 (Path(os.environ["RUNNER_TEMP"])/"changed-paths").write_bytes(changed)
 workflow = Path(".github/workflows/ci-current.yml").read_text()
+source = re.search(r"^  source:\n(.*?)(?=^  [a-zA-Z0-9_-]+:\n)",workflow,re.M|re.S)
+assert source is not None
+workflow = source.group(1)
 start = "      - name: Verify the changed generation transport\n        shell: bash\n        run: |\n"
 end = "      - name: Cache the tools used by the protected base snapshot\n"
 assert workflow.count(start)==1 and workflow.count(end)==1
