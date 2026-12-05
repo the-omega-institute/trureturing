@@ -1157,7 +1157,4 @@ jobs:
           CHRONO_UNIT_BINDING: ${{ needs.source.outputs.binding || needs.detect.outputs.binding }}
           CHRONO_UNIT_SELECTION: ${{ needs.source.outputs.hits || needs.detect.outputs.hits }}
           CHRONO_CI_NEEDS: ${{ toJSON(needs) }}
-          COMPARISON_RESULT: ${{ needs.chrono-filemap.result }}
-        run: |
-          test "$COMPARISON_RESULT" = success
-          chrono-ci check-unit-receipts
+        run: chrono-ci check-unit-receipts
