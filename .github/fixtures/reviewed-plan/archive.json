@@ -1,0 +1,642 @@
+{
+  "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d": {
+    "218": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064257",
+      "plan": {
+        "base": "fdbb4264f5d082a0b88732b3a7044a40ec2a04d2",
+        "definitions": {
+          "Blueprint/D5/S3/Analytic/ChammamCauchyPositivity.scribe.cs": [
+            "D5.S3.Analytic.ChammamCauchyPositivity"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Analytic/ChammamCauchyPositivity.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.Analytic.ChammamCauchyPositivity",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Analytic.ChammamCauchyPositivity"
+        ]
+      },
+      "source": "2357651bf339ec2e691a62f4a8dc8445a09276d4",
+      "release_sha256": "ab54c25c1eba12e0504d78e1035bdcba464b4113902a47f083358222d0a8e6f0",
+      "outputs": {
+        "changed": "ce64900d1043043b212fb94f65187be0ca253c04b25be47ff6b6fa97b30fe0ab",
+        "roots": "665368f1b154c762f76b970822a233a5baca3603f0ee777fb42f0e34f50ccbd6",
+        "documents": "5280aa4b4f4fbf221f4908a71821c337a8c44468034dc5dd88ca9e0d36218772",
+        "targets": "43c6ce0dd36189ea2775eeb40e56c5ff6a701ab3cbe615e706c5fa753674c3a4"
+      }
+    },
+    "219": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064162",
+      "plan": {
+        "base": "fdbb4264f5d082a0b88732b3a7044a40ec2a04d2",
+        "definitions": {
+          "Blueprint/D5/S3/Weil/ZeroData/SquaredMultiplicityTail.scribe.cs": [
+            "D5.S3.Weil.ZeroData.SquaredMultiplicityTail"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Weil/ZeroData/SquaredMultiplicityTail.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Weil.ZeroData.SquaredMultiplicityTail",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Weil.ZeroData.SquaredMultiplicityTail"
+        ]
+      },
+      "source": "2357651bf339ec2e691a62f4a8dc8445a09276d4",
+      "release_sha256": "ab54c25c1eba12e0504d78e1035bdcba464b4113902a47f083358222d0a8e6f0",
+      "outputs": {
+        "changed": "0e973a13a5fdb0093c3133004d07a7eebadb2e215e73cd3d4b7b11072abde283",
+        "roots": "ae857b3745ff16d6d5e98c98133cdc77b5a1932939336f23d640fab4ffb66f33",
+        "documents": "e6c8500ce138fb78f697d323d6b425d45ebc3680ae0288ce6804d836200668de",
+        "targets": "15490ebfb462f5763eef39fdad7315d34e13cba0d68706cc75c0457867f7f82e"
+      }
+    },
+    "373": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064148",
+      "plan": {
+        "base": "eb597fdff373a5c6279e48974e6e012ada45d647",
+        "definitions": {
+          "Blueprint/D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.scribe.cs": [
+            "D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D"
+          ],
+          "Blueprint/D5/S3/Quantum/Gauge/PlanarWilsonLoopAreaLaw.scribe.cs": [
+            "D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw"
+          ],
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoExactAffinity.scribe.cs": [
+            "D5.S3.Quantum.Semigroups.WuQubitSharpTwoExactAffinity"
+          ],
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity.scribe.cs": [
+            "D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Gauge/PlanarWilsonLoopAreaLaw.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoExactAffinity.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.Analytic.Hyperbolic.RealTanhNonneg",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D",
+          "D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw",
+          "D5.S3.Quantum.Measurement.WuGibbs.WuGibbsFiniteCopyRisk",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoExactAffinity",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoPhysical",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity",
+          "D5.S3.Topology.CubicalChains.CubicalBox",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Analytic.Hyperbolic.RealTanhNonneg",
+          "Reg.D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D"
+        ]
+      },
+      "source": "2357651bf339ec2e691a62f4a8dc8445a09276d4",
+      "release_sha256": "ab54c25c1eba12e0504d78e1035bdcba464b4113902a47f083358222d0a8e6f0",
+      "outputs": {
+        "changed": "4c7956f581503bed2e5889e5061f472f8a80497cfa2ad30e3f7d3ca7c07f556e",
+        "roots": "26fbc7bf1fe6622cd2af4507a402d5a943a81ee21c9bbf3b89a3e33c5c130e5a",
+        "documents": "52593dc1680d37cc179c9f4c65ccad41312296ba059ad9a9d9f572a23ab7e77f",
+        "targets": "b4520bb7ae3a5e1fa5bcbca663aea3de4bd7a5b756916f8cf1e5adf57bbbc198"
+      }
+    }
+  },
+  "9dd482305cfb678d79128e2a976febe9eedbe1e4": {
+    "218": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064253",
+      "plan": {
+        "base": "fdbb4264f5d082a0b88732b3a7044a40ec2a04d2",
+        "definitions": {
+          "Blueprint/D5/S3/Analytic/ChammamCauchyPositivity.scribe.cs": [
+            "D5.S3.Analytic.ChammamCauchyPositivity"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Analytic/ChammamCauchyPositivity.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.Analytic.ChammamCauchyPositivity",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Analytic.ChammamCauchyPositivity"
+        ]
+      },
+      "source": "9ac89bad867d51780f634c2b4412424095164d31",
+      "release_sha256": "06dbc29d5a0c7709c924bcfeaa8faed2d7cc8e4a513e246b714ce3d551285be5",
+      "outputs": {
+        "changed": "ce64900d1043043b212fb94f65187be0ca253c04b25be47ff6b6fa97b30fe0ab",
+        "roots": "665368f1b154c762f76b970822a233a5baca3603f0ee777fb42f0e34f50ccbd6",
+        "documents": "5280aa4b4f4fbf221f4908a71821c337a8c44468034dc5dd88ca9e0d36218772",
+        "targets": "43c6ce0dd36189ea2775eeb40e56c5ff6a701ab3cbe615e706c5fa753674c3a4"
+      }
+    },
+    "219": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064289",
+      "plan": {
+        "base": "fdbb4264f5d082a0b88732b3a7044a40ec2a04d2",
+        "definitions": {
+          "Blueprint/D5/S3/Weil/ZeroData/SquaredMultiplicityTail.scribe.cs": [
+            "D5.S3.Weil.ZeroData.SquaredMultiplicityTail"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Weil/ZeroData/SquaredMultiplicityTail.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Weil.ZeroData.SquaredMultiplicityTail",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Weil.ZeroData.SquaredMultiplicityTail"
+        ]
+      },
+      "source": "9ac89bad867d51780f634c2b4412424095164d31",
+      "release_sha256": "06dbc29d5a0c7709c924bcfeaa8faed2d7cc8e4a513e246b714ce3d551285be5",
+      "outputs": {
+        "changed": "0e973a13a5fdb0093c3133004d07a7eebadb2e215e73cd3d4b7b11072abde283",
+        "roots": "ae857b3745ff16d6d5e98c98133cdc77b5a1932939336f23d640fab4ffb66f33",
+        "documents": "e6c8500ce138fb78f697d323d6b425d45ebc3680ae0288ce6804d836200668de",
+        "targets": "15490ebfb462f5763eef39fdad7315d34e13cba0d68706cc75c0457867f7f82e"
+      }
+    },
+    "373": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064200",
+      "plan": {
+        "base": "eb597fdff373a5c6279e48974e6e012ada45d647",
+        "definitions": {
+          "Blueprint/D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.scribe.cs": [
+            "D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D"
+          ],
+          "Blueprint/D5/S3/Quantum/Gauge/PlanarWilsonLoopAreaLaw.scribe.cs": [
+            "D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw"
+          ],
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoExactAffinity.scribe.cs": [
+            "D5.S3.Quantum.Semigroups.WuQubitSharpTwoExactAffinity"
+          ],
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity.scribe.cs": [
+            "D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Gauge/PlanarWilsonLoopAreaLaw.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoExactAffinity.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.Analytic.Hyperbolic.RealTanhNonneg",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D",
+          "D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw",
+          "D5.S3.Quantum.Measurement.WuGibbs.WuGibbsFiniteCopyRisk",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoExactAffinity",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoPhysical",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity",
+          "D5.S3.Topology.CubicalChains.CubicalBox",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Analytic.Hyperbolic.RealTanhNonneg",
+          "Reg.D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D"
+        ]
+      },
+      "source": "9ac89bad867d51780f634c2b4412424095164d31",
+      "release_sha256": "06dbc29d5a0c7709c924bcfeaa8faed2d7cc8e4a513e246b714ce3d551285be5",
+      "outputs": {
+        "changed": "4c7956f581503bed2e5889e5061f472f8a80497cfa2ad30e3f7d3ca7c07f556e",
+        "roots": "26fbc7bf1fe6622cd2af4507a402d5a943a81ee21c9bbf3b89a3e33c5c130e5a",
+        "documents": "52593dc1680d37cc179c9f4c65ccad41312296ba059ad9a9d9f572a23ab7e77f",
+        "targets": "b4520bb7ae3a5e1fa5bcbca663aea3de4bd7a5b756916f8cf1e5adf57bbbc198"
+      }
+    }
+  },
+  "a795394d03b80cb34518e4f9521a49b97e7f0b84": {
+    "218": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314063825",
+      "plan": {
+        "base": "fdbb4264f5d082a0b88732b3a7044a40ec2a04d2",
+        "definitions": {
+          "Blueprint/D5/S3/Analytic/ChammamCauchyPositivity.scribe.cs": [
+            "D5.S3.Analytic.ChammamCauchyPositivity"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Analytic/ChammamCauchyPositivity.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.Analytic.ChammamCauchyPositivity",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Analytic.ChammamCauchyPositivity"
+        ]
+      },
+      "source": "0e7c945c19b5ff5344077d780494ce6c8d186ad3",
+      "release_sha256": "8e2ed0d7577f6555c32d21997b2b3ade75b0e6fc90e87ca7d5db26a54bf54d92",
+      "outputs": {
+        "changed": "ce64900d1043043b212fb94f65187be0ca253c04b25be47ff6b6fa97b30fe0ab",
+        "roots": "665368f1b154c762f76b970822a233a5baca3603f0ee777fb42f0e34f50ccbd6",
+        "documents": "5280aa4b4f4fbf221f4908a71821c337a8c44468034dc5dd88ca9e0d36218772",
+        "targets": "43c6ce0dd36189ea2775eeb40e56c5ff6a701ab3cbe615e706c5fa753674c3a4"
+      }
+    },
+    "219": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064216",
+      "plan": {
+        "base": "fdbb4264f5d082a0b88732b3a7044a40ec2a04d2",
+        "definitions": {
+          "Blueprint/D5/S3/Weil/ZeroData/SquaredMultiplicityTail.scribe.cs": [
+            "D5.S3.Weil.ZeroData.SquaredMultiplicityTail"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Weil/ZeroData/SquaredMultiplicityTail.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Weil.ZeroData.SquaredMultiplicityTail",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Weil.ZeroData.SquaredMultiplicityTail"
+        ]
+      },
+      "source": "0e7c945c19b5ff5344077d780494ce6c8d186ad3",
+      "release_sha256": "8e2ed0d7577f6555c32d21997b2b3ade75b0e6fc90e87ca7d5db26a54bf54d92",
+      "outputs": {
+        "changed": "0e973a13a5fdb0093c3133004d07a7eebadb2e215e73cd3d4b7b11072abde283",
+        "roots": "ae857b3745ff16d6d5e98c98133cdc77b5a1932939336f23d640fab4ffb66f33",
+        "documents": "e6c8500ce138fb78f697d323d6b425d45ebc3680ae0288ce6804d836200668de",
+        "targets": "15490ebfb462f5763eef39fdad7315d34e13cba0d68706cc75c0457867f7f82e"
+      }
+    },
+    "373": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064088",
+      "plan": {
+        "base": "eb597fdff373a5c6279e48974e6e012ada45d647",
+        "definitions": {
+          "Blueprint/D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.scribe.cs": [
+            "D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D"
+          ],
+          "Blueprint/D5/S3/Quantum/Gauge/PlanarWilsonLoopAreaLaw.scribe.cs": [
+            "D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw"
+          ],
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoExactAffinity.scribe.cs": [
+            "D5.S3.Quantum.Semigroups.WuQubitSharpTwoExactAffinity"
+          ],
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity.scribe.cs": [
+            "D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Gauge/PlanarWilsonLoopAreaLaw.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoExactAffinity.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.Analytic.Hyperbolic.RealTanhNonneg",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D",
+          "D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw",
+          "D5.S3.Quantum.Measurement.WuGibbs.WuGibbsFiniteCopyRisk",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoExactAffinity",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoPhysical",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity",
+          "D5.S3.Topology.CubicalChains.CubicalBox",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Analytic.Hyperbolic.RealTanhNonneg",
+          "Reg.D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D"
+        ]
+      },
+      "source": "0e7c945c19b5ff5344077d780494ce6c8d186ad3",
+      "release_sha256": "8e2ed0d7577f6555c32d21997b2b3ade75b0e6fc90e87ca7d5db26a54bf54d92",
+      "outputs": {
+        "changed": "4c7956f581503bed2e5889e5061f472f8a80497cfa2ad30e3f7d3ca7c07f556e",
+        "roots": "26fbc7bf1fe6622cd2af4507a402d5a943a81ee21c9bbf3b89a3e33c5c130e5a",
+        "documents": "52593dc1680d37cc179c9f4c65ccad41312296ba059ad9a9d9f572a23ab7e77f",
+        "targets": "b4520bb7ae3a5e1fa5bcbca663aea3de4bd7a5b756916f8cf1e5adf57bbbc198"
+      }
+    }
+  },
+  "4f11a022a4a644e7e7dc744709b1a22d97f6eb94": {
+    "218": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064186",
+      "plan": {
+        "base": "fdbb4264f5d082a0b88732b3a7044a40ec2a04d2",
+        "definitions": {
+          "Blueprint/D5/S3/Analytic/ChammamCauchyPositivity.scribe.cs": [
+            "D5.S3.Analytic.ChammamCauchyPositivity"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Analytic/ChammamCauchyPositivity.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.Analytic.ChammamCauchyPositivity",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Analytic.ChammamCauchyPositivity"
+        ]
+      },
+      "source": "1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44",
+      "release_sha256": "c9c74f99e2461ed99c4c3bf3bd39154ac6f9ca627f0f854ef5634cea754140e7",
+      "outputs": {
+        "changed": "ce64900d1043043b212fb94f65187be0ca253c04b25be47ff6b6fa97b30fe0ab",
+        "roots": "665368f1b154c762f76b970822a233a5baca3603f0ee777fb42f0e34f50ccbd6",
+        "documents": "5280aa4b4f4fbf221f4908a71821c337a8c44468034dc5dd88ca9e0d36218772",
+        "targets": "43c6ce0dd36189ea2775eeb40e56c5ff6a701ab3cbe615e706c5fa753674c3a4"
+      }
+    },
+    "219": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064127",
+      "plan": {
+        "base": "fdbb4264f5d082a0b88732b3a7044a40ec2a04d2",
+        "definitions": {
+          "Blueprint/D5/S3/Weil/ZeroData/SquaredMultiplicityTail.scribe.cs": [
+            "D5.S3.Weil.ZeroData.SquaredMultiplicityTail"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Weil/ZeroData/SquaredMultiplicityTail.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Weil.ZeroData.SquaredMultiplicityTail",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Weil.ZeroData.SquaredMultiplicityTail"
+        ]
+      },
+      "source": "1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44",
+      "release_sha256": "c9c74f99e2461ed99c4c3bf3bd39154ac6f9ca627f0f854ef5634cea754140e7",
+      "outputs": {
+        "changed": "0e973a13a5fdb0093c3133004d07a7eebadb2e215e73cd3d4b7b11072abde283",
+        "roots": "ae857b3745ff16d6d5e98c98133cdc77b5a1932939336f23d640fab4ffb66f33",
+        "documents": "e6c8500ce138fb78f697d323d6b425d45ebc3680ae0288ce6804d836200668de",
+        "targets": "15490ebfb462f5763eef39fdad7315d34e13cba0d68706cc75c0457867f7f82e"
+      }
+    },
+    "373": {
+      "run": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990",
+      "job": "https://github.com/the-omega-institute/trureturing/actions/runs/47722781990/job/146314064129",
+      "plan": {
+        "base": "eb597fdff373a5c6279e48974e6e012ada45d647",
+        "definitions": {
+          "Blueprint/D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.scribe.cs": [
+            "D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D"
+          ],
+          "Blueprint/D5/S3/Quantum/Gauge/PlanarWilsonLoopAreaLaw.scribe.cs": [
+            "D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw"
+          ],
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoExactAffinity.scribe.cs": [
+            "D5.S3.Quantum.Semigroups.WuQubitSharpTwoExactAffinity"
+          ],
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity.scribe.cs": [
+            "D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity"
+          ]
+        },
+        "paths": [
+          "Blueprint/D5/S3/Quantum/Gauge/OpenBoxWilsonLoopAreaBound4D.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Gauge/PlanarWilsonLoopAreaLaw.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoExactAffinity.scribe.cs",
+          "Blueprint/D5/S3/Quantum/Semigroups/WuQubitSharpTwoRigidity.scribe.cs"
+        ],
+        "programs": [],
+        "targets": [
+          "D5.S0.Conventions.TotalCode",
+          "D5.S1.Solenoid.HiddenFiberCompact",
+          "D5.S3.Analytic.Hyperbolic.RealTanhNonneg",
+          "D5.S3.ConceptDynamics.Epistemic.EpistemicChangeTrichotomy",
+          "D5.S3.ConceptDynamics.Identity.StrictIdentityBranchImpossibility",
+          "D5.S3.ConceptDynamics.Policy.MemorylessActionObstruction",
+          "D5.S3.Fourier.FinitePoisson",
+          "D5.S3.Observer.AgencyHolonomy.ActionLoopRequiresMemory",
+          "D5.S3.Observer.AgencySelf.StrategySelfKnowledgeFactorization",
+          "D5.S3.Observer.CompletionPoints.GaugeStableZeroDefect",
+          "D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D",
+          "D5.S3.Quantum.Gauge.PlanarWilsonLoopAreaLaw",
+          "D5.S3.Quantum.Measurement.WuGibbs.WuGibbsFiniteCopyRisk",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoExactAffinity",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoPhysical",
+          "D5.S3.Quantum.Semigroups.WuQubitSharpTwoRigidity",
+          "D5.S3.Topology.CubicalChains.CubicalBox",
+          "D5.S3.Weil.CriticalLine",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.TrivialZeroLaplace",
+          "D5.S3.Weil.Mertens.IntegratedExplicit.WholeFormula",
+          "D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds",
+          "D5.S3.Zeros.OffLineWitness",
+          "D5.S3.Zeros.ScalingRegisterRigidity",
+          "D5.S3.Zeros.ZeroGeometry",
+          "Reg.D5.S3.Analytic.Hyperbolic.RealTanhNonneg",
+          "Reg.D5.S3.Quantum.Gauge.OpenBoxWilsonLoopAreaBound4D"
+        ]
+      },
+      "source": "1eb8ef6b2c7866df5754fa0e662f73fc0f3f2a44",
+      "release_sha256": "c9c74f99e2461ed99c4c3bf3bd39154ac6f9ca627f0f854ef5634cea754140e7",
+      "outputs": {
+        "changed": "4c7956f581503bed2e5889e5061f472f8a80497cfa2ad30e3f7d3ca7c07f556e",
+        "roots": "26fbc7bf1fe6622cd2af4507a402d5a943a81ee21c9bbf3b89a3e33c5c130e5a",
+        "documents": "52593dc1680d37cc179c9f4c65ccad41312296ba059ad9a9d9f572a23ab7e77f",
+        "targets": "b4520bb7ae3a5e1fa5bcbca663aea3de4bd7a5b756916f8cf1e5adf57bbbc198"
+      }
+    }
+  }
+}
