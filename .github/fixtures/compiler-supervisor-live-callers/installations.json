@@ -1,0 +1,58 @@
+{
+  "fixed": {
+    "base": "cb26624fb98a56ccaedee485ae559eac9946a3de",
+    "installed": "f46053ab109ae9aa89947fbea4563f1c7ec65893",
+    "rollback": "53ab4e88ce9bbc871f587e27379f0c2a8ee7cd32",
+    "native_retired": "540fceaa8b4bc14881d8f8413e32c85a81a76cbb",
+    "compat_retired": "6e22877545ffc530535a09eae7e51250502f5360",
+    "candidate": "abaf2d7a9d59cc98d14ca2a04de931f575a6fe59",
+    "aggregate": {
+      "version": "v0.1.1-pr.205.327.g3965a19507e1",
+      "sha256": "2bdab9f67084435ec5451db6a84017f77258c4e1cf636e18e95ed0d9c915b11a",
+      "source_sha": "3965a19507e1736dfd1a6239cd9b0d0b4c12df32",
+      "previous_pin": "fb134239d957da4ee0244ea7c00411ecd453c99f"
+    },
+    "hashes": {
+      "original": {
+        ".github/actions/lean-cache-produce/action.yml": "edae988fe5ff9dfd08f23f59d98073a66593aca7",
+        ".github/actions/lean-cache-release-seed/action.yml": "6e46639587c8a531ea2a5d042f519beaf821e108"
+      },
+      "landing": {
+        ".github/actions/lean-cache-produce/action.yml": "36ad9e1d4cc7fcf571d542451bbc411c28055920",
+        ".github/actions/lean-cache-release-seed/action.yml": "6f068e1b7ff5621a6cc41d92ced783fdd3662db1"
+      },
+      "rollback": {
+        ".github/actions/lean-cache-produce/action.yml": "36ad9e1d4cc7fcf571d542451bbc411c28055920",
+        ".github/actions/lean-cache-release-seed/action.yml": "6f068e1b7ff5621a6cc41d92ced783fdd3662db1"
+      }
+    }
+  },
+  "dev": {
+    "base": "5646f9f2867f9babb46988f43af7fef361d8d7ba",
+    "installed": "7965dcf3984550a9b8fb48eb48e8fda566046af6",
+    "rollback": "4a44f8b462717cb83343f9e65c4f521eda80e8e9",
+    "native_retired": "01c7e66feb4a3709e27e8ae94124e52b7ed4eda0",
+    "compat_retired": "9230a4eaab4c917de5b4afe6a10f38b2ec48e500",
+    "candidate": "e0fa5e74cf6a29c12959f630c34bab7c5b2f40f4",
+    "aggregate": {
+      "version": "v0.1.1-pr.205.327.g3965a19507e1",
+      "sha256": "2bdab9f67084435ec5451db6a84017f77258c4e1cf636e18e95ed0d9c915b11a",
+      "source_sha": "3965a19507e1736dfd1a6239cd9b0d0b4c12df32",
+      "previous_pin": "fb134239d957da4ee0244ea7c00411ecd453c99f"
+    },
+    "hashes": {
+      "original": {
+        ".github/actions/lean-cache-produce/action.yml": "edae988fe5ff9dfd08f23f59d98073a66593aca7",
+        ".github/actions/lean-cache-release-seed/action.yml": "56f2c9bc161c0c64e198d92966fa7d6a39b80850"
+      },
+      "landing": {
+        ".github/actions/lean-cache-produce/action.yml": "36ad9e1d4cc7fcf571d542451bbc411c28055920",
+        ".github/actions/lean-cache-release-seed/action.yml": "ba459cd6195fe6af7f35b92147bd8015f99c4b27"
+      },
+      "rollback": {
+        ".github/actions/lean-cache-produce/action.yml": "36ad9e1d4cc7fcf571d542451bbc411c28055920",
+        ".github/actions/lean-cache-release-seed/action.yml": "ba459cd6195fe6af7f35b92147bd8015f99c4b27"
+      }
+    }
+  }
+}
