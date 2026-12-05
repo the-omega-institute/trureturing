@@ -577,6 +577,7 @@ def originalGraph (l r : V → A) : SimpleGraph V where
   symm := ⟨by intro u v h; exact ⟨h.1.symm,h.2.2,h.2.1⟩⟩
   loopless := ⟨by intro u h; exact h.1 rfl⟩
 
+omit [DecidableEq V] in
 theorem compress_graph (l r : V → A) (h : ∀ v, l v ≤ r v) :
     (compress l r h).graph = originalGraph l r := by
   ext u v

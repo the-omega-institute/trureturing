@@ -216,7 +216,7 @@ The closed-interval comparisons preserve equality and order.
 
 **Theorem 1.18 (Rank compression preserves the labelled graph).**
 
-$$\forall V \in \mathrm{Type}\left(i\right),\; \forall A \in \mathrm{Type}\left(j\right),\; [\mathrm{Fintype}\left(V\right)] [\mathrm{DecidableEq}\left(V\right)] [\mathrm{LinearOrder}\left(A\right)] \forall l \in V \to A,\; \forall r \in V \to A,\; \left(\forall v \in V,\; l\left(v\right) \le r\left(v\right)\right) \Rightarrow \mathrm{graph}\left(\mathrm{compress}\left(l, r\right)\right) = \mathrm{originalGraph}\left(l, r\right)$$
+$$\forall V \in \mathrm{Type}\left(i\right),\; \forall A \in \mathrm{Type}\left(j\right),\; [\mathrm{Fintype}\left(V\right)] [\mathrm{LinearOrder}\left(A\right)] \forall l \in V \to A,\; \forall r \in V \to A,\; \left(\forall v \in V,\; l\left(v\right) \le r\left(v\right)\right) \Rightarrow \mathrm{graph}\left(\mathrm{compress}\left(l, r\right)\right) = \mathrm{originalGraph}\left(l, r\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/IntervalGraphs/ExternallySupportedIndependence.compress_graph` (`✓ std3`). ∎
 

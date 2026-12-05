@@ -119,7 +119,7 @@ internal sealed class ExternallySupportedIndependenceDocument : IScribeDocumentD
                 OrdinaryEndpoints(OrderedEndpoints(All("u", V, All("v", V, IffOf(Call("meets", Call("compress", L, R), X, Y), Overlap())))), needsEquality: false),
                 "The closed-interval comparisons preserve equality and order."),
             Theorem("compression-graph", "compress_graph", "Rank compression preserves the labelled graph",
-                OrdinaryEndpoints(OrderedEndpoints(Equal(Call("graph", Call("compress", L, R)), SourceGraph))),
+                OrdinaryEndpoints(OrderedEndpoints(Equal(Call("graph", Call("compress", L, R)), SourceGraph)), needsEquality: false),
                 "Distinct labels are adjacent exactly when their intervals intersect."),
             Definition("solve", "solve", "The executable represented optimum",
                 OrdinaryEndpoints(OrderedEndpoints(Equal(Score,
