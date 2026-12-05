@@ -151,14 +151,14 @@ def digitRegistration :
 
 abbrev windowArena : Arena where
   signature := signature
-  Law R := ∀ {b p q m : ℕ}, p < q → q ≤ b ^ m → ∀ k : ℕ,
+  Law R := ∀ {b p q m : ℕ}, p < q → q / Nat.gcd p q ≤ b ^ m → ∀ k : ℕ,
     (∀ i < m, R.readout () ⟨b,p,q⟩ (i + k) = R.readout () ⟨b,p,q⟩ i) ↔
       orderOf (b : ZMod (q / Nat.gcd p q)) ∣ k
 
 private theorem window_rejected_law : ¬ windowArena.Law rejected := by
   intro h
   exact two_not_dvd_one
-    ((h (b := 2) (p := 1) (q := 3) (m := 2) (by decide) (by decide) 1).mp fun _ _ => rfl)
+    ((h (b := 2) (p := 1) (q := 3) (m := 2) (by decide) (by norm_num) 1).mp fun _ _ => rfl)
 
 def windowFamily : Registration windowArena (type_of% (@digit_window_iff)) where
   actual := digitActual

@@ -38,8 +38,8 @@ after all factors 2 and 5 are removed. The period-order formalization
 proves, for natural b and p < q, that the shifts preserving the remainder
 stream, and for b > 0 the digit stream, are exactly the multiples of the
 multiplicative order of b in ZMod(q / gcd(p, q)), with order 0 meaning
-no positive period. When q <= b^m, agreement of the first m digits after
-a shift already decides it. The arbitrary base, the unreduced numerator
+no positive period. When q / gcd(p, q) <= b^m, agreement of the first m
+digits after a shift already decides it. The arbitrary base, the unreduced numerator
 and the finite digit window are the repository's bridge, not quotations
 of the entry.
 

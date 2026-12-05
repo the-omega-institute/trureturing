@@ -32,8 +32,9 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
                 + "with period 6, the order of 10 modulo 7, although 10 is not a unit modulo 14; for "
                 + "b=10, p=1, q=6 the order is 0 and no positive shift is a period. The hypothesis "
                 + "p<q is necessary because r(0)=p: for b=10, p=8, q=7 the stream 8,3,2,6,4,5,1,3 "
-                + "has no period 6, although 10 has order 6 modulo 7.",
-                AssessedProvenance.FromLiterature(Source)),
+                + "has no period 6, although 10 has order 6 modulo 7. More generally, if 0<q<=p then "
+                + "r(0)=p while every later remainder lies below q, so k=0 is the only period.",
+                AssessedProvenance.FromRepo(Source)),
             Entry("digit-period-order", "digit_periodic_iff", "Periods of the digit stream",
                 DigitFormula(),
                 "For natural b>0, p<q and every natural k, d(n+k)=d(n) holds for every n exactly "
@@ -45,15 +46,19 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
                 AssessedProvenance.FromLiterature(Source)),
             Entry("digit-window-order", "digit_window_iff", "A finite digit window detects the periods",
                 WindowFormula(),
-                "For natural p<q and m with q<=b^m, and every natural k, d(i+k)=d(i) holds for every "
-                + "i<m exactly when ord divides k; m digits already decide whether k is a period. "
-                + "The decisive fact concerns two remainders r, s below q with the same first m "
-                + "digits. Their digit prefixes P(m) coincide, so the invariant gives "
-                + "b^m r-b^m s=r(m)-s(m), where r(m), s(m) are the m-th remainders started at r and s. "
-                + "The right side is less than q in absolute value, while b^m |r-s| is at least "
-                + "b^m>=q unless r=s. The digits from position k are the digits of long division "
-                + "started at r(k), so agreement on the window forces r(k)=p. The bound q<=b^m "
-                + "cannot be dropped: for b=10, p=3, q=17 and m=1, where 10<17, the expansion "
+                "For natural p<q and m with q/gcd(p,q)<=b^m, and every natural k, d(i+k)=d(i) holds "
+                + "for every i<m exactly when ord divides k; m digits already decide whether k is a "
+                + "period. The digits depend only on the reduced fraction: scaling p and q by g>0 "
+                + "scales every remainder by g and leaves every digit unchanged, so it suffices to "
+                + "treat coprime p and q with q<=b^m. The decisive fact concerns two remainders r, s "
+                + "below q with the same first m digits. Their digit prefixes P(m) coincide, so the "
+                + "invariant gives b^m r-b^m s=r(m)-s(m), where r(m), s(m) are the m-th remainders "
+                + "started at r and s. The right side is less than q in absolute value, while "
+                + "b^m |r-s| is at least b^m>=q unless r=s. The digits from position k are the digits "
+                + "of long division started at r(k), so agreement on the window forces r(k)=p. For "
+                + "b=10, p=2, q=14 and m=1 the bound holds since 14/gcd(2,14)=7<=10, although 10<14, "
+                + "and the first digit returns exactly at the multiples of 6. The bound cannot be "
+                + "dropped: for b=10, p=3, q=17 and m=1, where 17/gcd(3,17)=17>10, the expansion "
                 + "3/17=0.1764705882352941... has d(15)=d(0)=1, although 10 has order 16 modulo 17.",
                 AssessedProvenance.FromRepo(Source)),
             Paragraph(Text("In base 10 with p=1 and q=7, the remainders 1,3,2,6,4,5 and the digits "
@@ -88,7 +93,7 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
         App("ZMod", Seq(V("q"), Slash, Gcd, Parenthesized(Args([V("p"), V("q")]))))));
     private static Formula Divides => Seq(Order, Mid, Sp, V("k"));
     private static Formula Characterization(Formula periodic) =>
-        All("k", Seq(Parenthesized(periodic), Iff, Sp, Divides));
+        All("k", Parenthesized(Seq(Parenthesized(periodic), Iff, Sp, Divides)));
     private static Formula RemainderFormula() => Disp(Parameters(Seq(
         V("p"), Lt, Sp, V("q"), Rightarrow, Sp,
         Characterization(All("n", Seq(At("remainder", Shift("n")), Eq, Sp,
@@ -98,7 +103,8 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
         Characterization(All("n", Seq(At("digit", Shift("n")), Eq, Sp,
             At("digit", V("n"))))))));
     private static Formula WindowFormula() => Disp(Parameters(All("m", Seq(
-        V("p"), Lt, Sp, V("q"), Land, Sp, V("q"), Leq, Sp, new Formula.Power(V("b"), V("m")),
+        V("p"), Lt, Sp, V("q"), Land, Sp, V("q"), Slash, Gcd, Parenthesized(Args([V("p"), V("q")])),
+        Leq, Sp, new Formula.Power(V("b"), V("m")),
         Rightarrow, Sp,
         Characterization(All("i", Seq(V("i"), Lt, Sp, V("m"), Rightarrow, Sp,
             At("digit", Shift("i")), Eq, Sp, At("digit", V("i")))))))));
