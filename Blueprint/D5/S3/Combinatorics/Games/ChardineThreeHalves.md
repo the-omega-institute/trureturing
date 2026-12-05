@@ -58,6 +58,10 @@ $$\forall u \in \mathbb{N} \to \mathbb{Z},\; \forall N \in \mathbb{N},\; (\opera
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Games/ChardineThreeHalves.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/chardine-2026-problem-9-2` (proved) by `D5/S3/Combinatorics/Games/ChardineThreeHalves.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"chardine-2026-problem-9-2","declaration_gid":"D5/S3/Combinatorics/Games/ChardineThreeHalves.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Clément Chardine (2026). *Recamán's sequence at high altitude*. DOI: [10.48550/arXiv.2612.03291](https://doi.org/10.48550/arXiv.2612.03291). URL: <https://arxiv.org/abs/2612.03291v1>.

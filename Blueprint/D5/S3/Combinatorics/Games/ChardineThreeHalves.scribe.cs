@@ -38,13 +38,16 @@ internal sealed class ChardineThreeHalvesDocument : IScribeDocumentDefinition
                 + "It goes two levels down if that level lacks the two charges on a sole descent, and one level down otherwise, "
                 + "where the collision estimate guarantees at least three descents. "
                 + "Conservation of the two pending arrival counts gives the bound on the sum of the charges.",
-                AssessedProvenance.FromRepo(Source), DescribeRole.Theorem))));
+                AssessedProvenance.FromRepo(Source), DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("chardine-2026-problem-9-2"), ResolutionKind.Proved)))));
 
     private static DocumentBlock Node(string id, string name, string title, Formula formula, string prose,
-        AssessedProvenance provenance, DescribeRole role = DescribeRole.Definition) =>
+        AssessedProvenance provenance, DescribeRole role = DescribeRole.Definition,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create("chardine-three-halves-" + id),
             DeclarationHandle.Create(Module + "." + name), H(title), StatementSource.FromAuthor(Disp(formula)),
-            provenance, Blocks(Paragraph(Text(prose))), role);
+            provenance, Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula Nat => Seq(Mathbb, Grp(F.Id("N")));
     private static Formula Int => Seq(Mathbb, Grp(F.Id("Z")));
