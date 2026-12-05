@@ -385,7 +385,7 @@ private theorem integrated_expectation {Ω : Type*} [MeasurableSpace Ω] (μ : M
   <;> ring
 
 
-private theorem unit_exponential_rpow_integrable {r : ℝ} (hr : 0 ≤ r) :
+theorem unit_exponential_rpow_integrable {r : ℝ} (hr : 0 ≤ r) :
     Integrable (fun t : ℝ => t ^ r) (expMeasure 1) := by
   apply Integrable.of_integral_ne_zero
   rw [show expMeasure 1 = gammaMeasure ((0 : ℕ) + 1) 1 by simp [expMeasure],
@@ -396,7 +396,7 @@ private theorem unit_exponential_rpow_integrable {r : ℝ} (hr : 0 ≤ r) :
   rw [← hg]
   exact (Real.Gamma_pos_of_pos (by positivity)).ne'
 
-private theorem weighted_exponential_rpow_integrable (n : ℕ) (a : Fin (n + 1) → ℝ)
+theorem weighted_exponential_rpow_integrable (n : ℕ) (a : Fin (n + 1) → ℝ)
     (ha : ∀ i, 0 ≤ a i) {r : ℝ} (hr : 0 ≤ r) :
     Integrable (fun x : Fin (n + 1) → ℝ => (∑ i, a i * x i) ^ r)
       (Measure.pi (fun _ : Fin (n + 1) => expMeasure 1)) := by
@@ -520,7 +520,7 @@ theorem gapDefect_integrable (k n : ℕ) (p : Fin (n + 1) → ℝ) :
 noncomputable def gapHalfIntegerMass (k n : ℕ) (p : Fin (n + 1) → ℝ) : ℝ :=
   (4 / Real.pi) * ∫ u in Ioi (0 : ℝ), gapMoment k n p - gapRemainder k n p u
 
-private theorem gapHalfIntegerMass_eq_moment (k n : ℕ) (p : Fin (n + 1) → ℝ) :
+theorem gapHalfIntegerMass_eq_moment (k n : ℕ) (p : Fin (n + 1) → ℝ) :
     gapHalfIntegerMass k n p =
       (2 / Real.Gamma ((k : ℝ) + 3 / 2)) *
         ∫ x, gapVariable p x ^ ((k : ℝ) + 1 / 2) ∂gapLaw n := by
