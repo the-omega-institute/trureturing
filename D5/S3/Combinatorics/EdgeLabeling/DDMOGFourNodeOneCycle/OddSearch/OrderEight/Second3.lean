@@ -8,6 +8,7 @@
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderEight.FirstTriple
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.Certificate15Units8Size3
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.MaskedTrace
 
 /-! Length-fifteen trace rejections for the order-eight first triple with second offset 3. -/
 
@@ -16,6 +17,8 @@ set_option maxRecDepth 4096
 set_option Elab.async false
 
 namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
+
+open private hasWitness15WithFirstWeightsBits_eq from D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.MaskedTrace
 
 open OrderEight (rows3 rows3_exact)
 
@@ -26,12 +29,14 @@ set_option maxHeartbeats 16000000 in
 -- Replay all signed weights and traces for this cover in the kernel.
 private theorem rejectRow1 :
     hasWitness15WithFirstWeights 8 rows3[0]! signedWeights = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 8 rows3[0]! signedWeights).symm.trans ?_
   decide +kernel
 
 set_option maxHeartbeats 16000000 in
 -- Replay all signed weights and traces for this cover in the kernel.
 private theorem rejectRow2 :
     hasWitness15WithFirstWeights 8 rows3[1]! signedWeights = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 8 rows3[1]! signedWeights).symm.trans ?_
   decide +kernel
 
 /-- Reject the size-three first group with second offset 3. -/

@@ -7,6 +7,7 @@
    digest: Length-fifteen checker rejection at order 6, first-group size 5 and second offset 7. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.FineShards
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.MaskedTrace
 
 /-! Length-fifteen exact covers and trace rejections for size 5, second offset 7. -/
 
@@ -15,6 +16,8 @@ set_option maxRecDepth 4096
 set_option Elab.async false
 
 namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
+
+open private hasWitness15WithFirstWeightsBits_eq from D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.MaskedTrace
 
 private def cover1 : List (List ℕ × List ℕ) :=
   [([1, 7, 8], [9, 13]), ([2, 4], [12]), ([3, 5], [14]), ([6, 15], [10, 11])]
@@ -51,36 +54,43 @@ private def weights : List ℤ :=
 set_option maxHeartbeats 8000000 in
 -- Replay all first signed weights and traces for this cover.
 private theorem rejectCover1 : hasWitness15WithFirstWeights 6 cover1 weights = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover1 weights).symm.trans ?_
   decide +kernel
 
 set_option maxHeartbeats 8000000 in
 -- Replay all first signed weights and traces for this cover.
 private theorem rejectCover2 : hasWitness15WithFirstWeights 6 cover2 weights = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover2 weights).symm.trans ?_
   decide +kernel
 
 set_option maxHeartbeats 8000000 in
 -- Replay all first signed weights and traces for this cover.
 private theorem rejectCover3 : hasWitness15WithFirstWeights 6 cover3 weights = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover3 weights).symm.trans ?_
   decide +kernel
 
 set_option maxHeartbeats 8000000 in
 -- Replay all first signed weights and traces for this cover.
 private theorem rejectCover4 : hasWitness15WithFirstWeights 6 cover4 weights = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover4 weights).symm.trans ?_
   decide +kernel
 
 set_option maxHeartbeats 8000000 in
 -- Replay all first signed weights and traces for this cover.
 private theorem rejectCover5 : hasWitness15WithFirstWeights 6 cover5 weights = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover5 weights).symm.trans ?_
   decide +kernel
 
 set_option maxHeartbeats 8000000 in
 -- Replay all first signed weights and traces for this cover.
 private theorem rejectCover6 : hasWitness15WithFirstWeights 6 cover6 weights = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover6 weights).symm.trans ?_
   decide +kernel
 
 set_option maxHeartbeats 8000000 in
 -- Replay all first signed weights and traces for this cover.
 private theorem rejectCover7 : hasWitness15WithFirstWeights 6 cover7 weights = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover7 weights).symm.trans ?_
   decide +kernel
 
 /-- Reject the size-5 first group with second offset 7. -/

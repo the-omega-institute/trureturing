@@ -7,6 +7,7 @@
    digest: Length-fifteen checker rejection at order 6, first-group size 5 and second offset 8. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.FineShards
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.MaskedTrace
 
 /-! Length-fifteen certificates split by balanced cover and first signed weight. -/
 
@@ -16,6 +17,8 @@ set_option maxHeartbeats 3000000
 set_option Elab.async false
 
 namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
+
+open private hasWitness15WithFirstWeightsBits_eq from D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.MaskedTrace
 
 private def cover1 : List (List ℕ × List ℕ) :=
   [([1, 8, 9], [10, 14]), ([2, 3], [11]), ([4, 5], [15]), ([6, 13], [7, 12])]
@@ -49,48 +52,56 @@ private theorem completeCovers : hasUnlisted15UnitCover 6 5 8 covers5_8 = false 
 
 private theorem rejectCover1 (k : ℕ) (hk : k ∈ offsets 6) :
     hasWitness15WithFirstWeights 6 cover1 [(k : ℤ), -(k : ℤ)] = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover1 [(k : ℤ), -(k : ℤ)]).symm.trans ?_
   have bounds := List.mem_range'_1.mp (show k ∈ List.range' 1 _ from hk)
   have inRange : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
   rcases inRange with rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 private theorem rejectCover2 (k : ℕ) (hk : k ∈ offsets 6) :
     hasWitness15WithFirstWeights 6 cover2 [(k : ℤ), -(k : ℤ)] = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover2 [(k : ℤ), -(k : ℤ)]).symm.trans ?_
   have bounds := List.mem_range'_1.mp (show k ∈ List.range' 1 _ from hk)
   have inRange : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
   rcases inRange with rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 private theorem rejectCover3 (k : ℕ) (hk : k ∈ offsets 6) :
     hasWitness15WithFirstWeights 6 cover3 [(k : ℤ), -(k : ℤ)] = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover3 [(k : ℤ), -(k : ℤ)]).symm.trans ?_
   have bounds := List.mem_range'_1.mp (show k ∈ List.range' 1 _ from hk)
   have inRange : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
   rcases inRange with rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 private theorem rejectCover4 (k : ℕ) (hk : k ∈ offsets 6) :
     hasWitness15WithFirstWeights 6 cover4 [(k : ℤ), -(k : ℤ)] = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover4 [(k : ℤ), -(k : ℤ)]).symm.trans ?_
   have bounds := List.mem_range'_1.mp (show k ∈ List.range' 1 _ from hk)
   have inRange : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
   rcases inRange with rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 private theorem rejectCover5 (k : ℕ) (hk : k ∈ offsets 6) :
     hasWitness15WithFirstWeights 6 cover5 [(k : ℤ), -(k : ℤ)] = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover5 [(k : ℤ), -(k : ℤ)]).symm.trans ?_
   have bounds := List.mem_range'_1.mp (show k ∈ List.range' 1 _ from hk)
   have inRange : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
   rcases inRange with rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 private theorem rejectCover6 (k : ℕ) (hk : k ∈ offsets 6) :
     hasWitness15WithFirstWeights 6 cover6 [(k : ℤ), -(k : ℤ)] = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover6 [(k : ℤ), -(k : ℤ)]).symm.trans ?_
   have bounds := List.mem_range'_1.mp (show k ∈ List.range' 1 _ from hk)
   have inRange : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
   rcases inRange with rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 private theorem rejectCover7 (k : ℕ) (hk : k ∈ offsets 6) :
     hasWitness15WithFirstWeights 6 cover7 [(k : ℤ), -(k : ℤ)] = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover7 [(k : ℤ), -(k : ℤ)]).symm.trans ?_
   have bounds := List.mem_range'_1.mp (show k ∈ List.range' 1 _ from hk)
   have inRange : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
   rcases inRange with rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 private theorem rejectCover8 (k : ℕ) (hk : k ∈ offsets 6) :
     hasWitness15WithFirstWeights 6 cover8 [(k : ℤ), -(k : ℤ)] = false := by
+  refine (hasWitness15WithFirstWeightsBits_eq 6 cover8 [(k : ℤ), -(k : ℤ)]).symm.trans ?_
   have bounds := List.mem_range'_1.mp (show k ∈ List.range' 1 _ from hk)
   have inRange : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 := by omega
   rcases inRange with rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
