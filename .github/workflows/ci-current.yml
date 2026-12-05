@@ -264,7 +264,9 @@ jobs:
           JUDGE_HIT: ${{ steps.judge.outputs.cache-hit }}
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prerequisite
+        run: |
+          admission=$(mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission)
+          TRURETURING_SOURCE_ADMISSION="$admission" mise -C Meta/local-gate exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current prerequisite
       - id: omega_headers
         name: Classify the Omega path hit
         if: ${{ !cancelled() && steps.entry.outcome == 'success' && steps.compute_budget.outcome == 'success' && fromJSON(needs.detect.outputs.hits)['omega-consumer'] }}
