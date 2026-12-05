@@ -29,3 +29,9 @@ Proposition 4.6 gives a complete tripartite graph with part sizes
 $k(k-1)-1$, $k-2$, and $1$ for every $k\ge3$. Its adjacent degree-sum minimum
 is $k^2-1$, and its edges admit no decomposition into the two star sizes.
 [Proposition 4.6](https://arxiv.org/html/2611.24973v1#S4.Thmtheorem6)
+
+## Verified locator
+
+DOI: https://doi.org/10.48550/arXiv.2611.24973
+
+Source: https://arxiv.org/abs/2611.24973v1
