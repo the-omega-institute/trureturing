@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - filemap-engineering-materials
+          - retired-pin-registration
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-engineering-materials' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'retired-pin-registration' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,11 +239,11 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  filemap-engineering-materials:
+  retired-pin-registration:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'filemap-engineering-materials' &&
-      github.ref == 'refs/heads/integration-ci-filemap-engineering-materials-c6f7d08f14'
+      inputs.suite == 'retired-pin-registration' &&
+      github.ref == 'refs/heads/integration-ci-retired-pin-registration-861b5bddec'
     permissions:
       contents: read
       actions: read
@@ -254,7 +254,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
-      TEST_HOST_CANDIDATE: c6f7d08f14c37e7357f6767e44f4083fa610ba29
+      RETIREMENT_REFS: '{"original":"861b5bddec23ac8c5f969c0337d9b0faf70528c1","lock-only":"e843dbc8d6385c3cc5e061708f2d9a92fa7778e8","decl-only":"6dd15c0221a7974d53b78b33f4de765224190252","both":"1ef0c2898d081b055a6a2f52912c2069f916fcd4"}'
+      TEST_HOST_CANDIDATE: 1ef0c2898d081b055a6a2f52912c2069f916fcd4
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -274,16 +275,18 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/filemap-engineering-materials
+          sparse-checkout: .github/fixtures/retired-pin-registration
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
-        run: cp controller/.github/fixtures/filemap-engineering-materials/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+        run: cp controller/.github/fixtures/retired-pin-registration/replay.py "$RUNNER_TEMP/test-scope-replay.py"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: 'c6f7d08f14c37e7357f6767e44f4083fa610ba29'
+          ref: '1ef0c2898d081b055a6a2f52912c2069f916fcd4'
           fetch-depth: 2
           persist-credentials: false
+      - name: Fetch the protected base and the single-file controls
+        run: git fetch --no-tags --depth=3 origin 861b5bddec23ac8c5f969c0337d9b0faf70528c1 e843dbc8d6385c3cc5e061708f2d9a92fa7778e8 6dd15c0221a7974d53b78b33f4de765224190252 1ef0c2898d081b055a6a2f52912c2069f916fcd4
       - name: Check the runner and fixed host revision
         run: |
           case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
@@ -304,7 +307,7 @@ jobs:
         if: runner.os == 'macOS'
         with:
           python-version: '3.13'
-      - name: Exercise the project schema, material selector and formula rule
+      - name: Compare the original lock and its FILEMAP declaration through both entry points
         run: |
           mkdir -p "$RUNNER_TEMP/test-scope-replay"
           uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
@@ -313,7 +316,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: filemap-engineering-materials-${{ matrix.runner }}
+          name: retired-pin-registration-${{ matrix.runner }}
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/
