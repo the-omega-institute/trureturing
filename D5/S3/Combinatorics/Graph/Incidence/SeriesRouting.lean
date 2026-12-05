@@ -1,3 +1,11 @@
+/- GID: D5/S3/Combinatorics/Graph/Incidence/SeriesRouting
+   generality: G
+   mirror-B: D5/B/S3/Combinatorics/Graph/Incidence/SeriesRouting
+   mirror-E: none(waiver:symbolic-eligible-series-routing)
+   anchors: []
+   utility: none
+   digest: Eligibility-preserving class consolidation and degree-two subdivision preserve absolute-row routing. -/
+
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Fintype.BigOperators
