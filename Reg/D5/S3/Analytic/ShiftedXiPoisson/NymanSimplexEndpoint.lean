@@ -22,15 +22,15 @@ open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanThreeGapSplitting (simplexExp t
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanThreeGapSplitting (unitSimplexIntegral)
 
-private abbrev endpointSignature : Signature :=
+abbrev endpointSignature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, ℝ)
     (fun _ => ℝ) (fun _ => ℝ)
 
-private def actual : Realization endpointSignature :=
+def actual : Realization endpointSignature :=
   realize endpointSignature
     (fun _ p lam => tetrahedronAverage p.1 p.2.1 p.2.2 (-lam)) (fun e => nomatch e)
 
-private def constantOne : Realization endpointSignature :=
+def constantOne : Realization endpointSignature :=
   realize endpointSignature (fun _ _ _ => 1) (fun e => nomatch e)
 
 private def endpointArena : Arena where
@@ -67,7 +67,7 @@ private theorem constant_one_rejected : ¬ endpointArena.Law constantOne := by
   apply scaled_constant_rejected 1
   simpa [constantOne, realize, unitSimplexIntegral] using h 0 0 0
 
-private theorem actual_dependence : ObservationalDependence endpointSignature actual := by
+theorem actual_dependence : ObservationalDependence endpointSignature actual := by
   intro role
   cases role
   by_contra! h
