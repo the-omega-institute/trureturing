@@ -46,8 +46,24 @@ runs:
         install_args: http:trureturing-compiler-cache
         cache: false
         env: false
+    - id: sparse_installer
+      if: >-
+        inputs.operation == 'install-base' && env.LEAN_CACHE_RELEASE_SPARSE == '1' &&
+        hashFiles('Meta/sparse-compiler-handoff/mise.toml') != ''
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      env:
+        MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+        MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
+      with:
+        version: 2026.11.12
+        working_directory: Meta/sparse-compiler-handoff
+        install_args: http:trureturing-compiler-cache
+        cache: false
+        env: false
     - id: verification_installer
-      if: inputs.operation == 'install-base' && inputs.mode == 'verification'
+      if: >-
+        inputs.operation == 'install-base' && inputs.mode == 'verification' &&
+        steps.sparse_installer.outcome != 'success'
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       env:
         MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
@@ -60,6 +76,7 @@ runs:
     - id: base
       shell: bash
       env:
+        SPARSE_INSTALLER: ${{ steps.sparse_installer.outcome }}
         VERIFICATION_INSTALLER: ${{ steps.verification_installer.outcome }}
         VERIFICATION_SELECTOR: ${{ steps.verification_selector.outcome }}
         OPERATION: ${{ inputs.operation }}
@@ -93,6 +110,13 @@ runs:
             ;;
           install-base)
             [[ -n "$PREVIOUS_TAG" && -n "$PREVIOUS_SHA" && -n "$PREVIOUS_MANIFEST" ]]
+            if [[ "$SPARSE_INSTALLER" == success ]]; then
+              printf 'SPARSE_COMPILER_INSTALL %s %s %s\n' "$RELEASE_MODE" "$PREVIOUS_SHA" "$PREVIOUS_TAG"
+              MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
+                exec mise -C Meta/sparse-compiler-handoff exec http:trureturing-compiler-cache -- \
+                  /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication \
+                  install-sparse-base "$RELEASE_MODE" "$PREVIOUS_TAG" "$PREVIOUS_SHA" "$PREVIOUS_MANIFEST"
+            fi
             if [[ "$VERIFICATION_INSTALLER" == success ]]; then
               MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" MISE_ACTIVATE_AGGRESSIVE=1 \
                 exec mise -C Meta/verification-selected-base exec http:trureturing-compiler-cache -- \
