@@ -50,22 +50,21 @@ private def certificate (g : Fin 5 → Fin 2) : Fin 6 → ℕ :=
   | 28 => ![11, 4, 18, 20, 17, 10]
   | _ => fun _ => 1
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 800000 in
-private theorem row_certificate :
-    ∀ (g : Fin 5 → Fin 2), admissible g →
-      ∀ i : Fin 6, 0 < certificate g i ∧
-        ∑ j : Fin 6, edgeBound (sites g j - sites g i) * certificate g j ≤
-          200 * certificate g i := by
-  decide +kernel
-
 private def adjacency (x r : ℝ) (g : Fin 5 → Fin 2) : Matrix (Fin 6) (Fin 6) ℝ :=
   Matrix.of fun i j =>
     if |sites g j - sites g i| = 1 then x else if |sites g j - sites g i| = 2 then r else 0
 
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 800000 in
 private theorem mixed_psd (g : Fin 5 → Fin 2) (hg : admissible g) {x r : ℝ}
     (hx : 0 ≤ x) (hx' : x ≤ 1/8) (hr : 0 ≤ r) (hr' : r ≤ 14/25) :
     (1 - (adjacency x r g).map Complex.ofReal).PosSemidef := by
+  have hcertificate :
+      ∀ (g : Fin 5 → Fin 2), admissible g →
+        ∀ i : Fin 6, 0 < certificate g i ∧
+          ∑ j : Fin 6, edgeBound (sites g j - sites g i) * certificate g j ≤
+            200 * certificate g i := by
+    decide +kernel
   have hsym (i j : Fin 6) : adjacency x r g i j = adjacency x r g j i := by
     simp [adjacency, abs_sub_comm]
   have hnonneg (i j : Fin 6) : 0 ≤ adjacency x r g i j := by
@@ -74,7 +73,7 @@ private theorem mixed_psd (g : Fin 5 → Fin 2) (hg : admissible g) {x r : ℝ}
   apply D5.S3.Analytic.MomentMinors.FiveBandFourProbeSharpSymbol.weighted_rows_posSemidef
     _ hsym hnonneg (fun i => (certificate g i : ℝ))
   · intro i
-    exact_mod_cast (row_certificate g hg i).1
+    exact_mod_cast (hcertificate g hg i).1
   · intro i
     have hentry (j : Fin 6) :
         adjacency x r g i j ≤ (edgeBound (sites g j - sites g i) : ℝ) / 200 := by
@@ -83,7 +82,7 @@ private theorem mixed_psd (g : Fin 5 → Fin 2) (hg : admissible g) {x r : ℝ}
     have hcast :
         (∑ j : Fin 6, (edgeBound (sites g j - sites g i) : ℝ) * (certificate g j : ℝ))
           ≤ 200 * (certificate g i : ℝ) := by
-      exact_mod_cast (row_certificate g hg i).2
+      exact_mod_cast (hcertificate g hg i).2
     calc
       _ ≤ ∑ j : Fin 6, ((edgeBound (sites g j - sites g i) : ℝ) *
           (certificate g j : ℝ)) / 200 := by
