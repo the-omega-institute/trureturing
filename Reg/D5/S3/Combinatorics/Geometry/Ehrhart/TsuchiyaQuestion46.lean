@@ -53,11 +53,11 @@ private theorem interval_volume (n : ℤ) (hn : n ≠ 0) :
 private def fakeNumerator : ℤ⟦X⟧ := 1 + C (1 : ℤ) * X ^ 2 + C (2 : ℤ) * X ^ 4
 
 private theorem rejected_law : ¬ (∀ {d : ℕ} (P : LatticePolytope d) (a b k : ℕ),
-    2 ≤ b → 2 ≤ k →
+    2 ≤ b → (2 ≤ k ∨ a = 0) →
     fakeNumerator = 1 + C (a : ℤ) * X ^ k + C (b : ℤ) * X ^ (2 * k) →
     normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1)) := by
   intro h
-  have bound := h (interval 43 (by decide)) 1 2 2 (by decide) (by decide) rfl
+  have bound := h (interval 43 (by decide)) 1 2 2 (by decide) (Or.inl (by decide)) rfl
   rw [interval_volume] at bound
   norm_num at bound
 
@@ -122,7 +122,7 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ {d : ℕ} (P : LatticePolytope d) (a b k : ℕ),
-    2 ≤ b → 2 ≤ k →
+    2 ≤ b → (2 ≤ k ∨ a = 0) →
     R.readout () d P = 1 + C (a : ℤ) * X ^ k + C (b : ℤ) * X ^ (2 * k) →
     normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1)
 

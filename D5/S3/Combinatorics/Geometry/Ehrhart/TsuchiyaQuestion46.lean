@@ -18,15 +18,16 @@ open D5.S3.Combinatorics.Geometry.Ehrhart.TwoHeightCardinality
 
 /-- Tsuchiya, Question 4.6. Coordinates are taken in the affine lattice of the polytope. -/
 theorem tsuchiya_question_4_6 {d : ℕ} (P : LatticePolytope d)
-    (a b k : ℕ) (hb : 2 ≤ b) (hk : 2 ≤ k)
+    (a b k : ℕ) (hb : 2 ≤ b) (hk : 2 ≤ k ∨ a = 0)
     (h : hStar d (ehrhart P.carrier) =
       1 + C (a : ℤ) * X ^ k + C (b : ℤ) * X ^ (2 * k)) :
     normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1) := by
   classical
-  have hk₀ : 0 < k := by omega
   have h1 : coeff 1 (hStar d (ehrhart P.carrier)) = 0 := by
     rw [h]
-    simp [coeff_one, show (1 : ℕ) ≠ k by omega, show (1 : ℕ) ≠ 2 * k by omega]
+    rcases hk with hk | rfl
+    · simp [coeff_one, show (1 : ℕ) ≠ k by omega, show (1 : ℕ) ≠ 2 * k by omega]
+    · simp [coeff_one, show (1 : ℕ) ≠ 2 * k by omega]
   obtain ⟨v, hv, hP, _⟩ := (simplex_of_hStar_one_zero P).mp h1
   change P.carrier = simplexHull v at hP
   have hA := lift_det_ne_zero v hv
@@ -54,6 +55,17 @@ theorem tsuchiya_question_4_6 {d : ℕ} (P : LatticePolytope d)
     calc
       g.val i = (representative A g i : Circle) := (circle_rep _).symm
       _ = 0 := hr ▸ AddCircle.coe_zero _
+  have hk₀ : 0 < k := by
+    by_contra! hnonpos
+    have hkzero : k = 0 := by omega
+    have hzeroFiber : (univ.filter fun g : Group A => ht g = 0) = {0} := by
+      ext g
+      simp only [mem_filter, mem_univ, true_and, mem_singleton]
+      exact ⟨hzero_only g, fun hg => hg.symm ▸ hz⟩
+    have he := hfiber 0
+    rw [hzeroFiber, card_singleton, hkzero] at he
+    simp at he
+    omega
   have htwo (g : Group A) (hg : g ≠ 0) : ht g = k ∨ ht g = 2 * k := by
     by_contra! hn
     have hpos : ht g ≠ 0 := fun he => hg (hzero_only g he)
