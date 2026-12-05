@@ -256,7 +256,7 @@ def checkGroups (size b : ℕ) : Bool := (firstGroups size b).any checkGroup
 /-- A complete negative first-group check rejects the corresponding coarse case. -/
 theorem reject {size b : ℕ} (hb : b ∈ List.range' 2 14)
     (h : checkGroups size b = false) : hasWitness15InFirstGroup 4 size b = false :=
-  reject_of_first hb (List.any_eq_false.mp h)
+  reject_of_first hb (fun s hs => Bool.eq_false_iff.mpr (List.any_eq_false.mp h s hs))
 
 #print axioms reject_of_first
 
