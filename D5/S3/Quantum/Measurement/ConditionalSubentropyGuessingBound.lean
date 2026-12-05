@@ -461,7 +461,7 @@ lemma normalizedGamma_integral (n : ℕ) (f : ℝ → ℝ) : (∫ t, f t ∂(Pro
   rw [integral_withDensity_eq_integral_toReal_smul (by fun_prop) (Filter.Eventually.of_forall fun t => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)]
   apply integral_congr_ae; filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht; rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (pow_nonneg ht.le n), ENNReal.toReal_ofReal (Real.exp_nonneg _)]
   rfl
-private lemma normalizedGamma_pow_moment (n k : ℕ) : (∫ t : ℝ, t ^ k ∂(ProbabilityTheory.gammaMeasure (n + 1) 1)) = ((n + k).factorial : ℝ) / n.factorial :=
+lemma normalizedGamma_pow_moment (n k : ℕ) : (∫ t : ℝ, t ^ k ∂(ProbabilityTheory.gammaMeasure (n + 1) 1)) = ((n + k).factorial : ℝ) / n.factorial :=
   by
   rw [normalizedGamma_integral]
   have heq : (fun t : ℝ => (t ^ n * Real.exp (-t)) * t ^ k) = fun t => t ^ (n + k) * Real.exp (-t) := by
