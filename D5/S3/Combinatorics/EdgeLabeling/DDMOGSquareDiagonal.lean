@@ -6,9 +6,7 @@
    utility: none
    digest: Square ornaments and minimum common length on the equal-count diagonal. -/
 
-module
-
-public import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFourCycles
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFourCycles
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.Group.Int.Sum
 import Mathlib.Tactic.Linarith
@@ -43,10 +41,18 @@ private noncomputable def reflectedRows (s : ℕ) : Fin s × Fin 4 ≃ Fin (s * 
       rintro ⟨i, j⟩ ⟨i', j'⟩ h
       have hi := i.isLt
       have hi' := i'.isLt
-      change (reflectedOffset (i, j)).val = (reflectedOffset (i', j')).val at h
-      fin_cases j <;> fin_cases j' <;>
-        simp [reflectedOffset, Matrix.cons_val] at h <;>
-        first | exact Prod.ext (Fin.ext (by omega)) rfl | omega,
+      have hv :
+          ![i.val, 2 * s + i.val, 2 * s - 1 - i.val, 4 * s - 1 - i.val] j =
+          ![i'.val, 2 * s + i'.val, 2 * s - 1 - i'.val, 4 * s - 1 - i'.val] j' :=
+        congrArg Fin.val h
+      clear h
+      have hcol : j = j' := by
+        fin_cases j <;> fin_cases j' <;> simp [Matrix.cons_val] at hv <;>
+          (first | rfl | exfalso; omega)
+      subst j'
+      refine Prod.ext (Fin.ext ?_) rfl
+      change i.val = i'.val
+      fin_cases j <;> simp [Matrix.cons_val] at hv <;> omega,
       by simp⟩)
 
 private def oddMagnitudes (s : ℕ) : Finset ℕ :=
@@ -96,9 +102,18 @@ private theorem reflected_balanced (n s : ℕ) :
   have hi := i.isLt
   have offset (j : Fin 4) :
       label n (reflectedRows s) (i, j) = n + (reflectedOffset (i, j)).val + 1 := rfl
-  simp [Fin.sum_univ_four, offset, reflectedOffset, Matrix.cons_val]
-  by_cases h : (2 : ℤ) * s - 1 - 2 * i.val = k <;>
-    simp (disch := omega) <;> omega
+  simp only [Fin.sum_univ_four, offset, reflectedOffset, Matrix.cons_val,
+    Nat.succ_eq_add_one, Nat.reduceAdd, neg_sub]
+  have hminus : (2 : ℤ) * i.val - (2 * s - 1) ≠ k := by omega
+  have hplus : (2 : ℤ) * s - 1 - 2 * i.val ≠ -(k : ℤ) := by omega
+  by_cases h : (2 : ℤ) * s - 1 - 2 * i.val = k
+  · have hm : (2 : ℤ) * i.val - (2 * s - 1) = -(k : ℤ) := by omega
+    have hk : (k : ℤ) ≠ -(k : ℤ) := by omega
+    have hk' : -(k : ℤ) ≠ (k : ℤ) := Ne.symm hk
+    simp [h, hm, hk, hk']
+    omega
+  · have hm : (2 : ℤ) * i.val - (2 * s - 1) ≠ -(k : ℤ) := by omega
+    simp [h, hm, hminus, hplus]
 
 private theorem reflected_valid (n s : ℕ) : HasMagnitudes n s 4 (oddMagnitudes s) :=
   ⟨reflectedRows s, reflected_balanced n s, reflected_magnitudes s⟩
@@ -110,6 +125,7 @@ private theorem square_labels {s p n : ℕ} (hs : 0 < s) (hp : s ≤ p)
   have subset : ({1} : Finset ℕ) ⊆ oddMagnitudes s := by
     rw [singleton_subset_iff]
     exact mem_image.mpr ⟨0, mem_range.mpr hs, rfl⟩
+  -- A shifted copy of the one-row seed uses the next four consecutive offsets.
   have allRows := (reflected_valid n s).append_repeat block subset (p - s)
   rw [Nat.one_mul, Nat.add_sub_of_le hp] at allRows
   obtain ⟨e, bal, support⟩ := allRows
@@ -181,7 +197,7 @@ private theorem triangle_top_labels {s n : ℕ} (hs : 0 < s) (hn : s ≤ n)
   have hs' : 0 < (s : ℤ) := by exact_mod_cast hs
   have hn' : (s : ℤ) ≤ n := by exact_mod_cast hn
   have prod := mul_le_mul_of_nonneg_left hn' hs'.le
-  nlinarith
+  nlinarith only [bound, totalInt, allSum, topSum, prod, hs']
 
 private theorem triangles_impossible {s n : ℕ} (hs : 0 < s)
     {o : Fin s × Fin 3 → ℤ} (ho : WeightedSum.CycleLabelAt s n o) : False := by
@@ -232,8 +248,6 @@ private theorem triangles_impossible {s n : ℕ} (hs : 0 < s)
       change (∑ i ∈ selected, (n + (i.val + 1))) = _ at mapped
       rw [← mul_sum, ← mapped, sum_add_distrib]
       simp [hcard]
-
-public section
 
 /-- For every positive attachment count, square ornaments exist exactly when there are at
 least as many cycles as attachment vertices. The reflected rows followed by consecutive
