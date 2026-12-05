@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - filemap-deposit-writer-dev
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-deposit-writer-dev' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,87 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  filemap-deposit-writer-dev:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'filemap-deposit-writer-dev' &&
+      github.ref == 'refs/heads/integration-ci-filemap-deposit-writer-dev-67b7a67f40-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      DEPOSIT_WRITER_REFS: '{"base":"c0a6ee1f58a7b59904948e9b1763c31c03299f7f","head":"67b7a67f40d4e0df05aea859fc66e43f9a8f90dc","lane":"dev","full":{"original":"c0a6ee1f58a7b59904948e9b1763c31c03299f7f","candidate":"67b7a67f40d4e0df05aea859fc66e43f9a8f90dc","previous-checker":"c6be40e70e09dd37f3647171f3022f8d0226a011","previous-deposit":"e8b95e507f9f4fdccbc8064165b32b15e61d3711","missing-source":"5c2a01b6dcaa3b0057cf51d9066e030bbcb4bc0e","wrong-digest":"e4c4ec0ebaa90e81e54b9df0e34bd3eadfc6e327","unbound":"3983eaf7b7e01041dcd495dc84b25714245051d7"},"cold":{"original":"9b72dcc5f98d4d133f76130dbcec9be56ea71be0","candidate":"3701ff78c398875867b2d0e810598fd9af9e2f81","previous-checker":"c013b9815d9a427de9946cbe1d244f5ccc7aca15","previous-deposit":"cbdf59309437306502bf27bd9270dd55443c0e28","missing-source":"27fbfd3f1d6bee85747e7cb18a33dc1d4ba84a19","wrong-digest":"551f6ddbbdd707150adfcf57c8b01ba60a59b03b","unbound":"61bc267d17a453e0775b9cf1b9f5e498253c3730"},"files":["Meta/filemap-producer/mise.toml","Meta/lean-deposit-standalone/mise.toml"],"digest":"92816019ff81d1d7193eb3224be3bd6a823e9fc3b34bccbe9877e55fc57efb9a","source":"tools/StrataLint.Cli/Commands/Ledger/DagLedgerAlignWriter.cs","profile":"Meta/lean-deposit-standalone/mise.toml","version":"0.1.0-alpha.4.pr.195"}'
+      TEST_HOST_CANDIDATE: 3701ff78c398875867b2d0e810598fd9af9e2f81
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/filemap-deposit-writer-dev
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/filemap-deposit-writer-dev/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '3701ff78c398875867b2d0e810598fd9af9e2f81'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch each full and aggregate-free host
+        run: git fetch --no-tags --depth=2 origin 9b72dcc5f98d4d133f76130dbcec9be56ea71be0 3701ff78c398875867b2d0e810598fd9af9e2f81 c013b9815d9a427de9946cbe1d244f5ccc7aca15 cbdf59309437306502bf27bd9270dd55443c0e28 27fbfd3f1d6bee85747e7cb18a33dc1d4ba84a19 551f6ddbbdd707150adfcf57c8b01ba60a59b03b 61bc267d17a453e0775b9cf1b9f5e498253c3730
+      - name: Check the runner and fixed host revision
+        run: |
+          case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Install the timer used by Chrono CI
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          working_directory: Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Compare the issued deposit writer and each rollback
+        run: |
+          mkdir -p "$RUNNER_TEMP/test-scope-replay"
+          uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filemap-deposit-writer-dev-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
