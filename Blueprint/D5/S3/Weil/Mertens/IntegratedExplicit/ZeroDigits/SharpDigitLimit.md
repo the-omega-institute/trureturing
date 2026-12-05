@@ -19,4 +19,5 @@ Sum the logarithmic window errors over the digit cells and the enclosing prefix.
 ## References
 
 - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/SharpDigitLimit.strict_zero_centered_limit`
+- Dependency: [D5/S3/Analytic/Asymptotics/PrimeDigits/CompleteDecadeMoments](../../../../Analytic/Asymptotics/PrimeDigits/CompleteDecadeMoments.md)
 - Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/DigitTransfer](DigitTransfer.md)

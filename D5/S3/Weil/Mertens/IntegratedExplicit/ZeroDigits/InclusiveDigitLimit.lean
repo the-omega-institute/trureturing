@@ -1,15 +1,14 @@
 /- GID: D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/InclusiveDigitLimit
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/InclusiveDigitLimit
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Add the inclusive upper atom and compute the normalized zero counts. -/
+import D5.S3.Analytic.Asymptotics.PrimeDigits.CompleteDecadeMoments
 import D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.SharpDigitLimit
 
 open Filter MeasureTheory Set Topology
-open private compact_of_gap log_decade_bound from D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.SharpDigitLimit
-open private digit_in_decade from D5.S3.Analytic.Asymptotics.PrimeDigits.CompleteDecadeMoments
 
 noncomputable section
 
@@ -29,7 +28,7 @@ private theorem strictZeroDigitCount_eq_measure {d : ℕ} (hd : 1 ≤ d) (hd' : 
     let U := (10 : ℝ)^(k + 1)
     have hT : 1 ≤ T := one_le_pow₀ (by norm_num)
     have hU : T ≤ U := pow_le_pow_right₀ (by norm_num) (by omega)
-    have hi := digit_in_decade hd hd' (k : ℤ)
+    have hi := Hyman.digit_in_decade hd hd' (k : ℤ)
     rw [zpow_natCast, show (k : ℤ) + 1 = ((k + 1 : ℕ) : ℤ) by push_cast; rfl,
       zpow_natCast, Hyman.cell, zpow_natCast] at hi
     have hdis : Disjoint (Hyman.digitSet d ∩ Ico 1 T) (Hyman.digitSet d ∩ Ico T U) :=

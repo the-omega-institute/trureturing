@@ -1,17 +1,16 @@
 /- GID: D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/NormalizedPositiveFrequencyKernel
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/NormalizedPositiveFrequencyKernel
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Construct a nonnegative unit-mass frequency kernel by autocorrelation. -/
-import D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.WindowSmoothing
+import D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.CenteredCosine
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Fourier.Convolution
 
 open MeasureTheory Set
 open scoped FourierTransform SchwartzMap Convolution
-open private cosineTransformFixed from D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.CenteredCosine
 
 set_option autoImplicit false
 

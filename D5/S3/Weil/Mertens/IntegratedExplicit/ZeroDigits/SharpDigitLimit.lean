@@ -1,14 +1,14 @@
 /- GID: D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/SharpDigitLimit
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/SharpDigitLimit
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Transfer the smoothed digit moment to the half-open sharp count. -/
+import D5.S3.Analytic.Asymptotics.PrimeDigits.CompleteDecadeMoments
 import D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.DigitTransfer
 
 open Filter MeasureTheory Set Topology
-open private integral_weight_complete_decades from D5.S3.Analytic.Asymptotics.PrimeDigits.CompleteDecadeMoments
 
 noncomputable section
 
@@ -18,11 +18,11 @@ def strictZeroDigitCount (d k : ℕ) : ℝ :=
   ∑ j ∈ Finset.range k, positiveOrdinateMeasure.real
     (Ico ((d : ℝ) * (10 : ℝ)^j) ((d + 1 : ℝ) * (10 : ℝ)^j))
 
-private theorem compact_of_gap {κ : ℝ → ℝ}
+theorem compact_of_gap {κ : ℝ → ℝ}
     (hs : tsupport κ ⊆ Ioo (-Real.log 2) (Real.log 2)) : HasCompactSupport κ :=
   isCompact_Icc.of_isClosed_subset isClosed_closure (hs.trans Ioo_subset_Icc_self)
 
-private theorem log_decade_bound (k : ℕ) :
+theorem log_decade_bound (k : ℕ) :
     Real.log (2 + (10 : ℝ)^k) ≤ ((k : ℝ) + 1) * Real.log 10 := by
   have hT : 1 ≤ (10 : ℝ)^k := one_le_pow₀ (by norm_num)
   have hle : 2 + (10 : ℝ)^k ≤ 10 * (10 : ℝ)^k := by linarith
@@ -51,7 +51,7 @@ private theorem decade_integral_eq {κ : ℝ → ℝ} (hκ : ContDiff ℝ 1 κ)
   simp only [sub_mul]
   rw [integral_sub hi' hdiv, integral_const_mul, integral_Ico_eq_integral_Ioc (f := fun y =>
     Hyman.weight d y * formulaDensity κ y), ← intervalIntegral.integral_of_le hT,
-    integral_weight_complete_decades hd hd' k hI]
+    Hyman.integral_weight_complete_decades hd hd' k hI]
   have he (j : ℕ) :
       (∫ y in ((d : ℝ) * (10 : ℝ)^j)..((d + 1 : ℝ) * (10 : ℝ)^j), formulaDensity κ y) =
         ∫ y in Ico ((d : ℝ) * (10 : ℝ)^j) ((d + 1 : ℝ) * (10 : ℝ)^j), formulaDensity κ y := by

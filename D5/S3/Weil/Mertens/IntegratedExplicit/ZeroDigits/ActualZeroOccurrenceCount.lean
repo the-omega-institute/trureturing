@@ -1,5 +1,5 @@
 /- GID: D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/ActualZeroOccurrenceCount
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/ActualZeroOccurrenceCount
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -17,8 +17,6 @@ open MeasureTheory Set
 open scoped ENNReal
 open D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds
 open D5.S3.Weil.ZetaBridge.ClassicExplicitFormula (zeroEquiv multiplicity_eq_zeroMult)
-open private cosineTransformFixed smoothedOccurrenceDensity summable_shifted_cosineTransformFixed
-  from D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.CenteredCosine
 
 set_option autoImplicit false
 

@@ -19,4 +19,4 @@ Normalize a real even smooth bump autocorrelation at zero. It is supported stric
 ## References
 
 - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/NormalizedPositiveFrequencyKernel.exists_normalized_autocorrelation`
-- Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/WindowSmoothing](WindowSmoothing.md)
+- Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/CenteredCosine](CenteredCosine.md)

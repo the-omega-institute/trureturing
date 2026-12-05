@@ -6,8 +6,9 @@ internal sealed class EndpointTransferDocument : IScribeDocumentDefinition
 {
     private const string Module = "D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/EndpointTransfer";
 
-    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Averaged shift of a half-open window", H("Averaged shift of a half-open window"),
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeDocument.Create(
+        GeneralHeader(Module, "Averaged shift of a half-open window", "algebraically-proved"),
+        H("Averaged shift of a half-open window"),
         Blocks(
             Describe.Lean(DescribeId.Create("averaged-shift-mass-le"),
                 DeclarationHandle.Create(Module + ".averaged_shift_mass_le"),

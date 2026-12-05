@@ -59,7 +59,7 @@ private lemma integrable_box (μ : Measure ℝ) [IsLocallyFiniteMeasure μ] (a r
     Integrable (box a r) μ :=
   (integrable_indicator_iff measurableSet_Icc).2 (integrableOn_const measure_Icc_lt_top.ne)
 
-private lemma shift_mass_le (μ : Measure ℝ) [IsLocallyFiniteMeasure μ] (a b s : ℝ) :
+lemma shift_mass_le (μ : Measure ℝ) [IsLocallyFiniteMeasure μ] (a b s : ℝ) :
     |μ.real (Ico (a + s) (b + s)) - μ.real (Ico a b)| ≤
       μ.real (Icc (a - |s|) (a + |s|)) + μ.real (Icc (b - |s|) (b + |s|)) := by
   have hi := integrable_mask μ (a + s) (b + s)
@@ -77,7 +77,7 @@ private lemma shift_mass_le (μ : Measure ℝ) [IsLocallyFiniteMeasure μ] (a b 
       rw [integral_add hk hl]
       simp [box, integral_indicator_one measurableSet_Icc]
 
-private lemma log_shift_le {T r : ℝ} (hT : 0 ≤ T) (hr : 0 ≤ r) :
+lemma log_shift_le {T r : ℝ} (hT : 0 ≤ T) (hr : 0 ≤ r) :
     Real.log (2 + T + r) ≤ (1 + r) * Real.log (2 + T) := by
   have hp : 0 < 2 + T := by linarith
   have hinv : (2 + T)⁻¹ ≤ 1 / 2 := by

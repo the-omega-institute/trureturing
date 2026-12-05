@@ -1,5 +1,5 @@
 /- GID: D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/CenteredCosine
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/CenteredCosine
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
@@ -16,7 +16,7 @@ open scoped ComplexConjugate
 
 noncomputable section
 
-private def cosineTransformFixed (κ : ℝ → ℝ) (t : ℝ) : ℝ :=
+def cosineTransformFixed (κ : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ u, Real.cos (t * u) * κ u
 
 /-- The centered cosine probe tests the average of the two shifted transforms
@@ -99,7 +99,7 @@ private lemma cosineTransform_decay {κ : ℝ → ℝ} (hκ : ContDiff ℝ 2 κ)
       mul_le_mul_of_nonneg_right hnorm (by positivity)
     _ ≤ _ := by linarith [hb₁, hb₂]
 
-private lemma summable_shifted_cosineTransformFixed {κ : ℝ → ℝ} (hκ : ContDiff ℝ 2 κ)
+lemma summable_shifted_cosineTransformFixed {κ : ℝ → ℝ} (hκ : ContDiff ℝ 2 κ)
     (hs : tsupport κ ⊆ Ioo (-Real.log 2) (Real.log 2)) (y : ℝ) :
     Summable (fun n : ℕ => cosineTransformFixed κ ((actualZero n).im + y)) := by
   obtain ⟨C, hC, hbound⟩ := cosineTransform_decay hκ hs
@@ -126,7 +126,7 @@ private lemma summable_shifted_cosineTransformFixed {κ : ℝ → ℝ} (hκ : Co
       rw [mul_comm C]
       exact mul_le_mul_of_nonneg_left (hbound (g + y)) (by positivity)
 
-private def smoothedOccurrenceDensity (κ : ℝ → ℝ) (y : ℝ) : ℝ :=
+def smoothedOccurrenceDensity (κ : ℝ → ℝ) (y : ℝ) : ℝ :=
   ∑' n : ℕ, cosineTransformFixed κ (y - (actualZero n).im)
 
 /-- A centered cosine probe gives the smoothed occurrence density up to its

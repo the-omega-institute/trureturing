@@ -33,3 +33,5 @@ The centered cosine identity supplies the exact convolution density. The error r
 - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/WindowSmoothing.sharp_positive_window_of_integrated_explicit_formula`
 - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/WindowSmoothing.signed_smoothing_sharp_positive_window`
 - Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/ActualZeroOccurrenceCount](ActualZeroOccurrenceCount.md)
+- Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/CenteredCosine](CenteredCosine.md)
+- Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/EndpointTransfer](EndpointTransfer.md)

@@ -1,16 +1,16 @@
 /- GID: D5/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/WindowSmoothing
-   generality: G
+   generality: I
    mirror-B: D5/B/S3/Weil/Mertens/IntegratedExplicit/ZeroDigits/WindowSmoothing
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Transfer from the centered explicit formula to sharp positive windows. -/
+import D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.CenteredCosine
+import D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.EndpointTransfer
 import D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.ActualZeroOccurrenceCount
 
 open MeasureTheory Set
-open private cosineTransformFixed from D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.CenteredCosine
 open D5.S3.Weil.Mertens.IntegratedExplicit.ZeroTests.RestrictedZeroTest (archimedeanKernel)
-open private shift_mass_le log_shift_le from D5.S3.Weil.Mertens.IntegratedExplicit.ZeroDigits.EndpointTransfer
 
 set_option autoImplicit false
 
