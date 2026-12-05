@@ -2,7 +2,7 @@
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Graph/TernaryKernel/ExactCover
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
-   anchors: [D5/S3/Combinatorics/Graph/TernaryKernel/Fibers, mathlib/module/Mathlib.Data.Matrix.Block]
+   anchors: [mathlib/module/Mathlib.Data.Matrix.Block]
    utility: none
    digest: A bipartite incidence graph has ternary kernel defect zero or one according to Exact Cover. -/
 
