@@ -150,6 +150,167 @@ private theorem cover15_mono {n : ℕ} {fuel : ℕ} {unused : List ℕ} {p q : L
         obtain ⟨v, hv, htest⟩ := List.any_eq_true.mp hp
         exact List.any_eq_true.mpr ⟨v, hv, ih (fun ts => hpq (v :: ts)) htest⟩
 
+-- The two sign lists exhaust the offsets with multiplicity.
+private theorem split_data {n a : ℕ} {rest : List ℕ} {s : Split}
+    (hn : rest.Nodup) (hs : s ∈ splitsOfRest n a rest) :
+    s.points.Perm (a :: rest) ∧ shiftedSum n s.plus = shiftedSum n s.minus := by
+  unfold splitsOfRest at hs
+  obtain ⟨p, hp, eq⟩ := List.mem_filterMap.mp hs
+  simp only [Bool.cond_eq_ite] at eq
+  split at eq
+  · rename_i h
+    cases eq
+    have hsub := List.mem_sublists.mp hp
+    have hp' : rest.filter p.contains = p :=
+      (hsub.filter_eq (fun x => p.contains x)
+        (fun x => List.contains_iff_mem) hn).symm
+    refine ⟨?_, beq_iff_eq.mp h⟩
+    change (a :: (p ++ rest.filter (fun x => !p.contains x))).Perm (a :: rest)
+    rw [← hp']
+    exact (List.filter_append_perm p.contains rest).cons a
+  · contradiction
+
+private theorem cover15_data {n fuel : ℕ} {unused : List ℕ} (hn : unused.Nodup)
+    {test : List Split → Bool} (hit : cover15 n fuel unused test = true) :
+    ∃ ss, (ss.flatMap Split.points).Perm unused ∧
+      (∀ s ∈ ss, shiftedSum n s.plus = shiftedSum n s.minus) ∧ test ss = true := by
+  induction fuel generalizing unused test with
+  | zero =>
+    exact ⟨[], by simpa using (List.isEmpty_iff.mp (Bool.and_eq_true_iff.mp hit).1).symm,
+      by simp, (Bool.and_eq_true_iff.mp hit).2⟩
+  | succ fuel ih =>
+    cases unused with
+    | nil => simp [cover15] at hit
+    | cons a later =>
+      obtain ⟨hna, hnl⟩ := List.nodup_cons.mp hn
+      cases fuel with
+      | zero =>
+        obtain ⟨s, hs, ht⟩ := List.any_eq_true.mp hit
+        obtain ⟨hp, hb⟩ := split_data hnl hs
+        exact ⟨[s], by simpa using hp, by simpa using hb, ht⟩
+      | succ fuel =>
+        obtain ⟨s, hs, ht⟩ := List.any_eq_true.mp hit
+        obtain ⟨_, _, hs⟩ := List.mem_flatMap.mp hs
+        obtain ⟨rest, hr, hs⟩ := List.mem_flatMap.mp hs
+        have sub := (List.mem_sublistsLen.mp hr).1
+        obtain ⟨hp, hb⟩ := split_data (hnl.sublist sub) hs
+        obtain ⟨ss, hperm, hbal, htest⟩ := ih (hnl.filter _) ht
+        refine ⟨s :: ss, ?_, ?_, htest⟩
+        · have hf : (later.filter s.points.contains) = rest := by
+            apply sub.filter_eq
+            · intro x hx
+              have hm : x ∈ s.points ↔ x ∈ a :: rest := hp.mem_iff
+              simpa [List.contains_iff_mem, hm, show x ≠ a from fun e => hna (e ▸ hx)]
+            · exact hnl
+          rw [List.flatMap_cons]
+          apply (hp.append hperm).trans
+          rw [← hf]
+          exact (List.filter_append_perm s.points.contains later).cons a
+        · intro t h
+          rcases List.mem_cons.mp h with rfl | h
+          · exact hb
+          · exact hbal _ h
+
+private def smaller (s : Split) : List ℕ :=
+  if s.plus.length ≤ s.minus.length then s.plus else s.minus
+
+private def larger (s : Split) : List ℕ :=
+  if s.plus.length ≤ s.minus.length then s.minus else s.plus
+
+private theorem selected_data (n : ℕ) (ss : List Split)
+    (balance : ∀ s ∈ ss, shiftedSum n s.plus = shiftedSum n s.minus) :
+    let xs := ss.flatMap smaller
+    let ys := ss.flatMap larger
+    (xs ++ ys).Perm (ss.flatMap Split.points) ∧
+      shiftedSum n xs = shiftedSum n ys ∧
+      (ss.map fun s => s.imbalance.natAbs).sum + 2 * xs.length = xs.length + ys.length := by
+  have sumAppend (xs ys : List ℕ) :
+      shiftedSum n (xs ++ ys) = shiftedSum n xs + shiftedSum n ys := by
+    simp only [shiftedSum, List.sum_append, List.length_append, Nat.mul_add]
+    omega
+  induction ss with
+  | nil => simp [shiftedSum]
+  | cons s ss ih =>
+    obtain ⟨hp, hb, hl⟩ := ih (fun t ht => balance t (List.mem_cons_of_mem s ht))
+    have hs := balance s (List.mem_cons_self ..)
+    have move : ((smaller s ++ ss.flatMap smaller) ++ (larger s ++ ss.flatMap larger)).Perm
+        ((smaller s ++ larger s) ++ (ss.flatMap smaller ++ ss.flatMap larger)) := by
+      simpa only [List.append_assoc] using
+        (List.perm_append_comm (l₁ := ss.flatMap smaller) (l₂ := larger s)).append_left
+          (smaller s) |>.append_right (ss.flatMap larger)
+    have own : (smaller s ++ larger s).Perm s.points := by
+      by_cases h : s.plus.length ≤ s.minus.length
+      · simp [smaller, larger, h, Split.points]
+      · simpa [smaller, larger, h, Split.points] using
+          (List.perm_append_comm (l₁ := s.minus) (l₂ := s.plus))
+    refine ⟨move.trans (own.append hp), ?_, ?_⟩
+    · simp only [List.flatMap_cons, sumAppend, hb]
+      by_cases h : s.plus.length ≤ s.minus.length <;> simp [smaller, larger, h, hs]
+    · simp only [List.flatMap_cons, List.length_append, List.map_cons, List.sum_cons]
+      by_cases h : s.plus.length ≤ s.minus.length <;>
+        simp only [smaller, larger, h, if_true, if_false, Split.imbalance] <;> omega
+
+private theorem sum_le_ten_add_excess (xs : List ℕ) :
+    xs.sum ≤ 10 * xs.length + (xs.map fun x => x - 10).sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih => simp only [List.sum_cons, List.length_cons, List.map_cons]; omega
+
+private theorem imbalance_budget {n : ℕ} (hn : 4 ≤ n) {ss : List Split}
+    (perm : (ss.flatMap Split.points).Perm (offsets 15))
+    (balance : ∀ s ∈ ss, shiftedSum n s.plus = shiftedSum n s.minus) :
+    (ss.map fun s => s.imbalance.natAbs).sum = 1 ∨
+      (ss.map fun s => s.imbalance.natAbs).sum = 3 := by
+  obtain ⟨hp, hb, hl⟩ := selected_data n ss balance
+  let xs := ss.flatMap smaller
+  let ys := ss.flatMap larger
+  change shiftedSum n xs = shiftedSum n ys at hb
+  change _ + 2 * xs.length = xs.length + ys.length at hl
+  have all : (xs ++ ys).Perm (offsets 15) := hp.trans perm
+  have len := all.length_eq
+  have sums := all.sum_eq
+  have excess := (all.map (fun x => x - 10)).sum_eq
+  simp only [List.length_append, List.sum_append, List.map_append] at len sums excess
+  change xs.length + ys.length = 15 at len
+  change xs.sum + ys.sum = 120 at sums
+  change (xs.map fun x => x - 10).sum + (ys.map fun x => x - 10).sum = 15 at excess
+  have half : 2 * shiftedSum n xs = 15 * n + 120 := by
+    simp only [shiftedSum] at hb ⊢
+    have e : n * xs.length + n * ys.length = n * 15 := by rw [← Nat.mul_add, len]
+    omega
+  have r : 6 ≤ xs.length := by
+    by_contra! small
+    have hm := Nat.mul_le_mul_left n (show xs.length ≤ 5 by omega)
+    have hs := sum_le_ten_add_excess xs
+    simp only [shiftedSum] at half
+    omega
+  omega
+
+private theorem budget_three {n : ℕ} (hn : 4 ≤ n) {ss : List Split}
+    (perm : (ss.flatMap Split.points).Perm (offsets 15))
+    (balance : ∀ s ∈ ss, shiftedSum n s.plus = shiftedSum n s.minus)
+    (count : ss.countP (fun s => s.imbalance != 0) ≠ 1) :
+    (ss.map fun s => s.imbalance.natAbs).sum = 3 := by
+  rcases imbalance_budget hn perm balance with h | h
+  · exfalso
+    apply count
+    induction ss with
+    | nil => simp at h
+    | cons s ss ih =>
+      simp only [List.map_cons, List.sum_cons] at h
+      simp only [List.countP_cons]
+      by_cases hz : s.imbalance = 0
+      · simp [hz, ih (by simpa [hz] using h)]
+      · have ha : 0 < s.imbalance.natAbs := Nat.pos_of_ne_zero (Int.natAbs_ne_zero.mpr hz)
+        have ht : (ss.map fun s => s.imbalance.natAbs).sum = 0 := by omega
+        simp only [List.sum_eq_zero_iff, List.mem_map, forall_exists_index, and_imp] at ht
+        have hc : ss.countP (fun s => s.imbalance != 0) = 0 := by
+          rw [List.countP_eq_zero]
+          intro t hm
+          simp [Int.natAbs_eq_zero.mp (ht t.imbalance.natAbs t hm rfl)]
+        simp [hz, hc]
+  · exact h
+
 private def test (n : ℕ) (ss : List Split) : Bool :=
   (ss.countP (fun t => t.imbalance != 0) != 1) && assign15 ss (offsets n) [] 0
 
