@@ -20,7 +20,7 @@ The single-coordinate map inserts a vector at index i and is zero in every other
 
 **Theorem 1.2 (Minimality detected by restriction to each local socle).**
 
-$$\forall K \in Fields,\; \forall idx \in FiniteTypes,\; \forall A \in \operatorname{FiniteDimensionalLocalAlgebraFamilies}\left(K, idx\right),\; \left(\forall i \in idx,\; \operatorname{Surjective}\left(\operatorname{algebraMap}\left(K, \operatorname{ResidueField}\left(\operatorname{A}\left(i\right)\right)\right)\right)\right) \Rightarrow \left(\forall E \in \operatorname{Subspaces}\left(K, \operatorname{Dual}\left(K, \operatorname{DependentProduct}\left(A\right)\right)\right),\; \left(\forall I \in \operatorname{Ideal}\left(\operatorname{DependentProduct}\left(A\right)\right),\; E \leq \operatorname{dualAnnihilator}\left(\operatorname{restrictScalars}\left(K, I\right)\right) \Rightarrow I = bot\right) \Leftrightarrow \left(\forall i \in idx,\; \operatorname{Surjective}\left(\operatorname{dualRestrict}\left(E, \operatorname{factorSocle}\left(A, i\right)\right)\right)\right)\right)$$
+$$\forall K \in Fields,\; \forall idx \in Type,\; \forall A \in \operatorname{FiniteDimensionalLocalAlgebraFamilies}\left(K, idx\right),\; \left(\forall i \in idx,\; \operatorname{Surjective}\left(\operatorname{algebraMap}\left(K, \operatorname{ResidueField}\left(\operatorname{A}\left(i\right)\right)\right)\right)\right) \Rightarrow \left(\forall E \in \operatorname{Subspaces}\left(K, \operatorname{Dual}\left(K, \operatorname{DependentProduct}\left(A\right)\right)\right),\; \left(\forall I \in \operatorname{Ideal}\left(\operatorname{DependentProduct}\left(A\right)\right),\; E \leq \operatorname{dualAnnihilator}\left(\operatorname{restrictScalars}\left(K, I\right)\right) \Rightarrow I = bot\right) \Leftrightarrow \left(\forall i \in idx,\; \operatorname{Surjective}\left(\operatorname{dualRestrict}\left(E, \operatorname{factorSocle}\left(A, i\right)\right)\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/LinearAlgebra/FiniteWitnessSocle.no_proper_quotient_iff` (`✓ std3`). ∎
 
@@ -28,7 +28,7 @@ $$\forall K \in Fields,\; \forall idx \in FiniteTypes,\; \forall A \in \operator
 
 *Commentary.*
 
-The factors are finite-dimensional and have residue field K via their structure maps. A nonzero ideal has nonzero projection to some local factor. Its last nonzero product with a power of the maximal ideal supplies a nonzero socle vector. Multiplication by the idempotent of that factor places this vector in the original ideal. Conversely, a nonzero common-kernel vector in a supported socle generates a nonzero ideal contained in the common kernel because the residue action is scalar. Dualizing the evaluation pairing gives the test by surjectivity. It is a separate test at every factor. A functional nonzero at both reduced factors gives a minimal line for two reduced points. This line has dimension one and the sum of the two socle duals has dimension two.
+The index type is arbitrary. The factors are finite-dimensional and have residue field K via their structure maps. Each supported socle is finite-dimensional as the image of a subspace of its factor. A nonzero ideal has nonzero projection to some local factor. Its last nonzero product with a power of the maximal ideal supplies a nonzero socle vector. Multiplication by the idempotent of that factor places this vector in the original ideal. Conversely, a nonzero common-kernel vector in a supported socle generates a nonzero ideal contained in the common kernel because the residue action is scalar. Dualizing the evaluation pairing gives the test by surjectivity. It is a separate test at every factor. A functional nonzero at both reduced factors gives a minimal line for two reduced points. This line has dimension one and the sum of the two socle duals has dimension two.
 
 **Definition 1.3 (Vector span of a quotient).**
 
@@ -52,7 +52,7 @@ $$\forall K \in Fields,\; \forall B \in \operatorname{CommAlgebras}\left(K\right
 
 *Commentary.*
 
-For finite embedded schemes, the sum of their ideals in the common union cuts out their scheme intersection. Surjectivity of restriction on the union makes inverse image preserve this sum. Taking annihilators gives the displayed intersection law. In the projective application, separation through length 2r supplies the surjection for a union of two witnesses of length at most r. This is the algebraic form of Buczyński–Jelisiejew, Lemma 4.7(ii)–(iii), arXiv:1703.02770.
+For finite embedded schemes, the sum of their ideals in the common union cuts out their scheme intersection. For the surjective restriction map, the additive subgroup preimage-of-sum law makes inverse image preserve this sum. Taking annihilators gives the displayed intersection law. In the projective application, separation through length 2r supplies the surjection for a union of two witnesses of length at most r. This is the algebraic form of Buczyński–Jelisiejew, Lemma 4.7(ii)–(iii), arXiv:1703.02770.
 
 **Theorem 1.5 (Uniqueness against a competitor of no greater length).**
 

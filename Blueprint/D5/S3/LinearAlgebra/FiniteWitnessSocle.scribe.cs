@@ -18,13 +18,13 @@ internal sealed class FiniteWitnessSocleDocument : IScribeDocumentDefinition
                 "The single-coordinate map inserts a vector at index i and is zero in every other factor. The supported socle is the image under this map of the subspace defined by the displayed annihilation condition. Locality is a typeclass hypothesis. The definition applies without a finiteness assumption."),
             Node("minimality", "Minimality detected by restriction to each local socle", "no_proper_quotient_iff",
                 Minimality(), DescribeRole.Theorem,
-                "The factors are finite-dimensional and have residue field K via their structure maps. A nonzero ideal has nonzero projection to some local factor. Its last nonzero product with a power of the maximal ideal supplies a nonzero socle vector. Multiplication by the idempotent of that factor places this vector in the original ideal. Conversely, a nonzero common-kernel vector in a supported socle generates a nonzero ideal contained in the common kernel because the residue action is scalar. Dualizing the evaluation pairing gives the test by surjectivity. It is a separate test at every factor. A functional nonzero at both reduced factors gives a minimal line for two reduced points. This line has dimension one and the sum of the two socle duals has dimension two."),
+                "The index type is arbitrary. The factors are finite-dimensional and have residue field K via their structure maps. Each supported socle is finite-dimensional as the image of a subspace of its factor. A nonzero ideal has nonzero projection to some local factor. Its last nonzero product with a power of the maximal ideal supplies a nonzero socle vector. Multiplication by the idempotent of that factor places this vector in the original ideal. Conversely, a nonzero common-kernel vector in a supported socle generates a nonzero ideal contained in the common kernel because the residue action is scalar. Dualizing the evaluation pairing gives the test by surjectivity. It is a separate test at every factor. A functional nonzero at both reduced factors gives a minimal line for two reduced points. This line has dimension one and the sum of the two socle duals has dimension two."),
             Node("quotient-span", "Vector span of a quotient", "quotientSpan",
                 QuotientSpan(), DescribeRole.Definition,
                 "B is the common section algebra after trivializing the invertible sheaf. V is the vector space of ambient linear forms. The map s restricts these forms to B. The annihilator of the inverse image of I is the vector span in the ambient dual. Equivalently, it is the image of the dual of restriction to B modulo I."),
             Node("span-intersection", "Span of the scheme intersection", "quotientSpan_sup_eq_inf",
                 SpanIntersection(), DescribeRole.Theorem,
-                "For finite embedded schemes, the sum of their ideals in the common union cuts out their scheme intersection. Surjectivity of restriction on the union makes inverse image preserve this sum. Taking annihilators gives the displayed intersection law. In the projective application, separation through length 2r supplies the surjection for a union of two witnesses of length at most r. This is the algebraic form of Buczyński–Jelisiejew, Lemma 4.7(ii)–(iii), arXiv:1703.02770."),
+                "For finite embedded schemes, the sum of their ideals in the common union cuts out their scheme intersection. For the surjective restriction map, the additive subgroup preimage-of-sum law makes inverse image preserve this sum. Taking annihilators gives the displayed intersection law. In the projective application, separation through length 2r supplies the surjection for a union of two witnesses of length at most r. This is the algebraic form of Buczyński–Jelisiejew, Lemma 4.7(ii)–(iii), arXiv:1703.02770."),
             Node("unique-witness", "Uniqueness against a competitor of no greater length", "finite_witness_unique",
                 UniqueWitness(), DescribeRole.Theorem,
                 "The first witness is the kernel quotient of the surjective K-algebra map q. Use its product of local factors to test the plane E, then transport E to the ambient dual by the dual of q composed with s. If the competitor also carries this plane, the span-intersection law puts it in the span of the scheme intersection. The minimality criterion forces the image of the sum of the two ideals under q to vanish. This places the first witness inside the competitor. The quotient dimension bound then forces equality of the defining ideals. The substep concerns finite witnesses in a common algebra. The component correspondence in Conjecture 9 of Buczyńska, Buczyński and Gałązka, arXiv:2507.21586v2, also requires the Hilbert scheme, the projective relative Grassmann incidence and the geometry of their images."))));
@@ -57,13 +57,10 @@ internal sealed class FiniteWitnessSocleDocument : IScribeDocumentDefinition
     private static Formula SocleTests() =>
         All("i", F.Id("idx"), Surj(Call("dualRestrict", F.Id("E"), Socle(F.Id("i")))));
 
-    private static Formula LocalContext(bool finite, Formula body) =>
-        All("K", F.Id("Fields"), Factors(finite, body));
-
-    private static Formula Factors(bool finite, Formula body) =>
-        All("idx", F.Id(finite ? "FiniteTypes" : "Type"),
-            All("A", Call(finite ? "FiniteDimensionalLocalAlgebraFamilies" : "LocalAlgebraFamilies",
-                F.Id("K"), F.Id("idx")), body));
+    private static Formula LocalContext(string indexType, string familyType, Formula body) =>
+        All("K", F.Id("Fields"),
+            All("idx", F.Id(indexType),
+                All("A", Call(familyType, F.Id("K"), F.Id("idx")), body)));
 
     private static Formula AmbientContext(bool finite, Formula body) =>
         All("B", Call(finite ? "FiniteDimensionalCommAlgebras" : "CommAlgebras", F.Id("K")),
@@ -80,7 +77,7 @@ internal sealed class FiniteWitnessSocleDocument : IScribeDocumentDefinition
             Arrow(Mem(a, Call("maximalIdeal", Factor(i))), Equal(Multiply(a, x), D(0))));
         Formula witness = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("x"),
             Factor(i), new Formula.Logic(Equal(Call("single", i, x), y), FormulaLogicOperator.And, killed));
-        return LocalContext(false, All("i", F.Id("idx"),
+        return LocalContext("Type", "LocalAlgebraFamilies", All("i", F.Id("idx"),
             All("y", Product(), Iff(Mem(y, Socle(i)), witness))));
     }
 
@@ -89,7 +86,7 @@ internal sealed class FiniteWitnessSocleDocument : IScribeDocumentDefinition
         Formula ideal = F.Id("I"), e = F.Id("E");
         Formula descends = Le(e, Call("dualAnnihilator", Call("restrictScalars", F.Id("K"), ideal)));
         Formula minimal = All("I", Call("Ideal", Product()), Arrow(descends, Equal(ideal, F.Id("bot"))));
-        return LocalContext(true, Arrow(ResidueMaps(), All("E", Call("Subspaces", F.Id("K"),
+        return LocalContext("Type", "FiniteDimensionalLocalAlgebraFamilies", Arrow(ResidueMaps(), All("E", Call("Subspaces", F.Id("K"),
             Call("Dual", F.Id("K"), Product())), Iff(minimal, SocleTests()))));
     }
 
@@ -117,7 +114,7 @@ internal sealed class FiniteWitnessSocleDocument : IScribeDocumentDefinition
             Arrow(Le(Dimension(j), Dimension(Kernel())), Equal(j, Kernel()))));
         Formula competitors = All("E", Call("Subspaces", F.Id("K"), Call("Dual", F.Id("K"), Product())),
             All("J", Call("Ideal", F.Id("B")), result));
-        return LocalContext(true, Arrow(ResidueMaps(), AmbientContext(true, Arrow(Surj(F.Id("s")),
+        return LocalContext("FiniteTypes", "FiniteDimensionalLocalAlgebraFamilies", Arrow(ResidueMaps(), AmbientContext(true, Arrow(Surj(F.Id("s")),
             All("q", Call("AlgebraMaps", F.Id("K"), F.Id("B"), Product()),
                 Arrow(Surj(q), competitors))))));
     }

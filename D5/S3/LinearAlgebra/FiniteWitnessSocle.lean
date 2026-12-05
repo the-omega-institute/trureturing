@@ -6,10 +6,10 @@
    utility: none
    digest: Local socle restrictions detect minimal finite witnesses. -/
 
+import Mathlib.Algebra.Group.Subgroup.Ker
 import Mathlib.RingTheory.Artinian.Ring
 import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 import Mathlib.LinearAlgebra.Dual.Lemmas
-import D5.S3.LinearAlgebra.LinearMap.PseudoInverse
 
 open IsLocalRing Module
 
@@ -103,13 +103,15 @@ private theorem restrict_surjective_iff {M : Type*} [AddCommGroup M] [Module K M
 
 /-- A plane of functionals descends to no proper ideal quotient exactly when its dual
 restriction is surjective on each individual supported local socle. -/
-theorem no_proper_quotient_iff [Finite ι] [∀ i, FiniteDimensional K (A i)]
+theorem no_proper_quotient_iff [∀ i, FiniteDimensional K (A i)]
     (hres : ∀ i, Function.Surjective (algebraMap K (ResidueField (A i))))
     (E : Submodule K (Module.Dual K (∀ i, A i))) :
     (∀ I : Ideal (∀ i, A i), E ≤ (I.restrictScalars K).dualAnnihilator → I = ⊥) ↔
       ∀ i, Function.Surjective ((factorSocle (A := A) i).dualRestrict.comp E.subtype) := by
   classical
-  let := Fintype.ofFinite ι
+  let (i : ι) : FiniteDimensional K (factorSocle (K := K) (A := A) i) := by
+    unfold factorSocle
+    infer_instance
   simp only [restrict_surjective_iff]
   constructor
   · intro h i y hy hyE
@@ -163,24 +165,21 @@ common finite scheme yields the intersection law for its two vector spans. -/
 theorem quotientSpan_sup_eq_inf (s : V →ₗ[K] B) (hs : Function.Surjective s)
     (I J : Ideal B) :
     quotientSpan s (I ⊔ J) = quotientSpan s I ⊓ quotientSpan s J := by
-  obtain ⟨lift, hlift⟩ := s.exists_comp_comp_eq_self
-  have hsection (b : B) : s (lift b) = b := by
-    obtain ⟨v, rfl⟩ := hs b
-    exact LinearMap.congr_fun hlift v
-  have hcomap : ((I ⊔ J : Ideal B).restrictScalars K).comap s =
-      (I.restrictScalars K).comap s ⊔ (J.restrictScalars K).comap s := by
-    rw [Submodule.restrictScalars_sup]
-    apply le_antisymm
-    · intro v hv
-      obtain ⟨b, hb, c, hc, hbc⟩ := Submodule.mem_sup.mp hv
-      let w := lift b
-      have hw : s w = b := hsection b
-      refine Submodule.mem_sup.mpr ⟨w, show s w ∈ I from hw.symm ▸ hb, v - w, ?_, by abel⟩
-      change s (v - w) ∈ J
-      rw [map_sub, hw, ← hbc, add_sub_cancel_left]
-      exact hc
-    · exact sup_le (Submodule.comap_mono le_sup_left) (Submodule.comap_mono le_sup_right)
-  simp only [quotientSpan, hcomap, Submodule.dualAnnihilator_sup_eq]
+  let P := I.restrictScalars K
+  let Q := J.restrictScalars K
+  have hcomap : (P ⊔ Q).comap s = P.comap s ⊔ Q.comap s := by
+    apply Submodule.toAddSubgroup_injective
+    calc
+      ((P ⊔ Q).comap s).toAddSubgroup =
+          AddSubgroup.comap s.toAddMonoidHom (P.toAddSubgroup ⊔ Q.toAddSubgroup) :=
+        congrArg (AddSubgroup.comap s.toAddMonoidHom) (Submodule.sup_toAddSubgroup P Q)
+      _ = (P.comap s).toAddSubgroup ⊔ (Q.comap s).toAddSubgroup :=
+        (AddSubgroup.comap_sup_eq s.toAddMonoidHom _ _ hs).symm
+      _ = (P.comap s ⊔ Q.comap s).toAddSubgroup :=
+        (Submodule.sup_toAddSubgroup (P.comap s) (Q.comap s)).symm
+  change (((I ⊔ J : Ideal B).restrictScalars K).comap s).dualAnnihilator =
+    (P.comap s).dualAnnihilator ⊓ (Q.comap s).dualAnnihilator
+  rw [Submodule.restrictScalars_sup, hcomap, Submodule.dualAnnihilator_sup_eq]
 
 /-- A plane whose restrictions to the local socle duals are surjective determines
 its finite witness among all competing quotients of length at most its own.
