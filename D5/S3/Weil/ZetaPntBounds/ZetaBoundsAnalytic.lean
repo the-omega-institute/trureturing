@@ -32,6 +32,13 @@ import D5.S3.Weil.ZetaPntBase.LogBasic
 import D5.S3.Weil.ZetaPntBase.ResidueCalculus
 import D5.S3.Weil.ZetaPntBase.EulerMaclaurin
 
+/-! # The logarithmic derivative near the pole of the Riemann zeta function
+
+On a punctured neighborhood of `1`, the difference between `-ζ' / ζ` and the principal
+part `(s - 1)⁻¹` is bounded. The file also defines a finite-sum and integral expression
+for use in the estimates away from the pole.
+-/
+
 set_option lang.lemmaCmd true
 
 open Complex Topology Filter Interval Set Asymptotics
@@ -229,7 +236,6 @@ theorem nonZeroOfBddAbove {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     (U_in_nhds : U ∈ 𝓝 p) {A : ℂ} (A_ne_zero : A ≠ 0)
     (f_near_p : BddAbove (norm ∘ (f - fun s ↦ A * (s - p)⁻¹) '' (U \ {p}))) :
     ∃ V ∈ 𝓝 p, IsOpen V ∧ ∀ s ∈ V \ {p}, f s ≠ 0 := by
-
   -- Step 1: Rewrite f as the sum of two parts
   have h_decomp : ∀ s, f s = (f s - A * (s - p)⁻¹) + A * (s - p)⁻¹ := by
     intro s
@@ -290,7 +296,6 @@ theorem logDerivResidue' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     (U_in_nhds : U ∈ 𝓝 p) {A : ℂ} (A_ne_zero : A ≠ 0)
     (f_near_p : BddAbove (norm ∘ (f - fun s ↦ A * (s - p)⁻¹) '' (U \ {p}))) :
     (deriv f * f⁻¹ + (fun s ↦ (s - p)⁻¹)) =O[𝓝[≠] p] (1 : ℂ → ℂ) := by
-
   have simpleHolo : HolomorphicOn (fun s ↦ A / (s - p)) (U \ {p}) := by
     apply DifferentiableOn.mono (t := {p}ᶜ)
     · apply DifferentiableOn.div
@@ -298,36 +303,26 @@ theorem logDerivResidue' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
       · exact DifferentiableOn.sub differentiableOn_id (differentiableOn_const _)
       · exact fun x hx => by rw [sub_ne_zero]; exact hx
     · rintro s ⟨_, hs⟩ ; exact hs
-
   have f_minus_pole_is_holomorphic : HolomorphicOn (f - (fun s ↦ A * (s - p)⁻¹)) (U \ {p}) := by
     exact (DifferentiableOn.sub_iff_right holc).mpr simpleHolo
-
   let ⟨g, ⟨g_is_holomorphic, g_is_f_minus_pole⟩⟩ := existsDifferentiableOn_of_bddAbove
     U_in_nhds f_minus_pole_is_holomorphic f_near_p
-
       /- TODO: Assert that the derivatives match too -/
-
   let h := (fun _ ↦ A) + g * (fun (s : ℂ) ↦ (s - p))
-
   have linear_is_holomorphic : HolomorphicOn (fun (s : ℂ ) ↦ (s - p)) U := by
     exact DifferentiableOn.sub_const differentiableOn_id p
-
   have h_is_holomorphic : HolomorphicOn h U := by
     have T := DifferentiableOn.mul g_is_holomorphic linear_is_holomorphic
     exact DifferentiableOn.const_add A T
-
   have h_continuous : ContinuousOn h U :=
     by exact DifferentiableOn.continuousOn h_is_holomorphic
-
   have deriv_h_identity : ∀x ∈ (U \ {p}), (deriv h) x = f x + (deriv f x) * (x - p) := by
     intro x x_in_u_not_p
     have x_in_u : x ∈ U := by exact Set.mem_of_mem_sdiff x_in_u_not_p
     have x_not_p : x ≠ p := by
       exact ((Set.mem_sdiff x).mp x_in_u_not_p).2
-
     have weird : U ∈ 𝓝 x := by
       exact IsOpen.mem_nhds (U_is_open) (x_in_u)
-
     rw [derivative_const_plus_product, ← g_is_f_minus_pole x_in_u_not_p,
       ← deriv_eqOn_of_eqOn_punctured _ _ U p U_is_open g_is_f_minus_pole x_in_u_not_p,
       deriv_f_minus_A_inv_sub_clean]
@@ -358,7 +353,6 @@ theorem logDerivResidue' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     have x_in_u : x ∈ U := by exact Set.mem_of_mem_sdiff hyp_x
     simp only [Pi.add_apply, Pi.mul_apply, Pi.inv_apply]
     rw [deriv_h_identity _ x_in_u x_not_p, h_identity _ x_in_u x_not_p]
-
     /- This is just an identity at this point -/
     field [sub_ne_zero.mpr x_not_p, non_zero x (x_in_u) x_not_p]
   have h_inv_bounded :
@@ -367,17 +361,14 @@ theorem logDerivResidue' {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
       apply ContinuousOn.continuousAt h_continuous U_in_nhds |>.inv₀
       simp [h, A_ne_zero]
     exact Asymptotics.IsBigO.mono (this.norm.isBoundedUnder_le.isBigO_one ℂ) inf_le_left
-
   have h_deriv_bounded :
         (deriv h) =O[𝓝[≠] p] (1 : ℂ → ℂ) :=
           analytic_deriv_bounded_near_point h U_is_open
             (by exact mem_of_mem_nhds U_in_nhds) h_is_holomorphic
-
   have h_log_deriv_bounded :
     ((deriv h) * h⁻¹) =O[𝓝[≠] p] (1 : ℂ → ℂ)  := by
       have T := Asymptotics.IsBigO.mul h_deriv_bounded h_inv_bounded
       exact IsBigO.of_const_mul_right T
-
   have u_not_p_in_filter : U \ {p} ∈ 𝓝[≠] p := by
     exact sdiff_mem_nhdsWithin_compl U_in_nhds {p}
   have T := Set.EqOn.eventuallyEq_of_mem log_deriv_f_plus_pole_equal_log_deriv_h u_not_p_in_filter
@@ -393,10 +384,8 @@ theorem logDerivResidue {f : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
       let ⟨U', ⟨a,b,c⟩⟩ := mem_nhds_iff.mp U_in_nhds
       have W : (U' \ {p}) ⊆ U' := by
         exact Set.sdiff_subset
-
       have T : (U' \ {p}) ⊆ (U \ {p}) := by
         exact Set.sdiff_subset_sdiff a (subset_refl _)
-
       refine logDerivResidue' b ?_ ?_ (IsOpen.mem_nhds b c) A_ne_zero ?_
       · intro x hyp_x
         exact non_zero x <| T hyp_x
@@ -408,13 +397,11 @@ lemma BddAbove_to_IsBigO {f : ℂ → ℂ} {p : ℂ}
     f =O[𝓝[≠] p] (1 : ℂ → ℂ)  := by
   dsimp [BddAbove, upperBounds] at bdd
   rcases bdd with ⟨C, hC⟩
-
   have h : ∀ x ∈ U \ {p}, ‖f x‖ ≤ C := by
     intro x hx
     have fx_is_norm : ‖f x‖ ∈ norm ∘ f ''(U \ {p}) := by
       exact ⟨x, hx, rfl⟩
     exact hC fx_is_norm
-
   rw [Asymptotics.isBigO_iff]
   use C
   rw [eventually_nhdsWithin_iff]
@@ -453,17 +440,14 @@ theorem ResidueMult {f g : ℂ → ℂ} {p : ℂ} {U : Set ℂ}
     have := g_cont.norm.isBoundedUnder_le.isBigO_one ℂ
     exact IsBigO.mono this inf_le_left
   · -- Show that (fun s ↦ A * (g s - g p) / (s - p)) =O[𝓝[≠] p] 1
-
     suffices (fun s ↦ A * ((s - p)⁻¹ * (g s - g p))) =O[𝓝[≠] p] 1 by
       convert! this using 2
       rw[div_eq_mul_inv]
       ring
     apply Asymptotics.IsBigO.const_mul_left
-
     -- g is differentiable at p since it's holomorphic on U
     have g_diff : HasDerivAt g (deriv g p) p :=
         (DifferentiableOn.differentiableAt g_holc U_in_nhds).hasDerivAt
-
     rw [hasDerivAt_iff_isLittleO] at g_diff
     apply Asymptotics.IsLittleO.isBigO at g_diff
     have : (fun x' ↦ deriv g p * (x' - p)) =O[𝓝 p] fun x' ↦ x' - p := by
@@ -559,10 +543,12 @@ lemma sum_eq_int_deriv {φ : ℝ → ℂ} {a b : ℝ} (apos : 0 ≤ a) (a_lt_b :
       (∫ x in a..b, φ x) + (⌊b⌋₊ + 1 / 2 - b) * φ b - (⌊a⌋₊ + 1 / 2 - a) * φ a
         - ∫ x in a..b, (⌊x⌋ + 1 / 2 - x) * deriv φ x := by
   rw [uIcc_of_le a_lt_b.le] at φDiff
-  convert sum_eq_integral_add_integral_deriv apos a_lt_b.le (fun t ht ↦ (φDiff t ht).differentiableAt) derivφCont using 1
+  convert sum_eq_integral_add_integral_deriv apos a_lt_b.le
+      (fun t ht ↦ (φDiff t ht).differentiableAt) derivφCont using 1
   unfold B1
   push_cast
-  suffices ∫ (x : ℝ) in a..b, (↑⌊x⌋ + 1 / 2 - ↑x) * deriv φ x = -∫ (t : ℝ) in a..b, deriv φ t * (↑t - ↑⌊t⌋₊ - 1 / 2) by
+  suffices ∫ (x : ℝ) in a..b, (↑⌊x⌋ + 1 / 2 - ↑x) * deriv φ x =
+      -∫ (t : ℝ) in a..b, deriv φ t * (↑t - ↑⌊t⌋₊ - 1 / 2) by
     rw [this]
     ring_nf!
   rw [← intervalIntegral.integral_neg]
