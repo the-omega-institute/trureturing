@@ -11,16 +11,16 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
         LibraryNoteRef.Create("D5/L/Digit/weisstein2026repeatingdecimal");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Long-division remainder and digit periods are exactly the multiples of a multiplicative order.",
+        "Long-division remainder and digit periods are the multiples of a modular order.",
         H("Exact periods of long division"),
         Blocks(
             Paragraph(Text("Fix natural numbers b, p, q with p<q. Long division of p by q in base b "
                 + "produces the remainders r(0)=p, r(n+1)=(b r(n)) mod q and the digits "
                 + "d(n)=(b r(n)) div q. Write ord for the multiplicative order of b in ZMod(q/gcd(p,q)); "
                 + "it is 0 when no positive power of b equals 1 there. The three statements below "
-                + "say that the shifts k preserving either stream are exactly the multiples of ord. "
-                + "When ord>0 it is therefore the least positive period of both streams; when ord=0 "
-                + "neither stream has a positive period.")),
+                + "say that the shifts k preserving the remainder stream, and for b>0 the digit "
+                + "stream, are exactly the multiples of ord. When ord>0 it is therefore the least "
+                + "positive period of these streams; when ord=0 none of them has a positive period.")),
             Entry("remainder-period-order", "remainder_periodic_iff", "Periods of the remainder stream",
                 RemainderFormula(),
                 "For natural b, p, q with p<q and every natural k, r(n+k)=r(n) holds for every n "
@@ -49,9 +49,9 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
                 + "i<m exactly when ord divides k; m digits already decide whether k is a period. "
                 + "The decisive fact concerns two remainders r, s below q with the same first m "
                 + "digits. Their digit prefixes P(m) coincide, so the invariant gives "
-                + "b^m r-b^m s=s(m)-r(m), where r(m), s(m) are the m-th remainders started at r and s. "
+                + "b^m r-b^m s=r(m)-s(m), where r(m), s(m) are the m-th remainders started at r and s. "
                 + "The right side is less than q in absolute value, while b^m |r-s| is at least "
-                + "q<=b^m unless r=s. The digits from position k are the digits of long division "
+                + "b^m>=q unless r=s. The digits from position k are the digits of long division "
                 + "started at r(k), so agreement on the window forces r(k)=p. The bound q<=b^m "
                 + "cannot be dropped: for b=10, p=3, q=17 and m=1, where 10<17, the expansion "
                 + "3/17=0.1764705882352941... has d(15)=d(0)=1, although 10 has order 16 modulo 17.",

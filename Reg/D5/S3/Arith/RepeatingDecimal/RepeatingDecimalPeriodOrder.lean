@@ -6,6 +6,7 @@ import Reg.Support.SingleDependentReadout
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
+set_option linter.style.longLine false
 noncomputable section
 
 namespace Reg.D5.S3.Arith.RepeatingDecimal.RepeatingDecimalPeriodOrder
@@ -56,7 +57,7 @@ def remainderFamily : Registration remainderArena (type_of% (@remainder_periodic
 
 def remainderRegistration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@remainder_periodic_iff) (Realization signature) Type Unit := {
+    (@remainder_periodic_iff) (Realization signature) Unit Unit := {
   unitName :=
     `D5.S3.Arith.RepeatingDecimal.RepeatingDecimalPeriodOrder.remainder_periodic_iff.__information_unit
   realizationName := `Reg.D5.S3.Arith.RepeatingDecimal.RepeatingDecimalPeriodOrder.remainderFamily
@@ -74,19 +75,14 @@ def remainderRegistration :
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some ℕ
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Arith.RepeatingDecimal.RepeatingDecimalPeriodOrder
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[
-      { path := #["body", "body", "body", "body", "body", "fn", "arg", "body", "fn", "arg", "fn"]
-        stateBinder := 5
-        functionOperand := true
-        stateOperand := none
-        booleanPredicate := false },
       { path := #["body", "body", "body", "body", "body", "fn", "arg", "body", "arg", "fn"]
-        stateBinder := 5
+        stateBinder := 0
         functionOperand := true
         stateOperand := none
         booleanPredicate := false }]}
@@ -120,7 +116,7 @@ def digitFamily : Registration digitArena (type_of% (@digit_periodic_iff)) where
 
 def digitRegistration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@digit_periodic_iff) (Realization signature) Type Unit := {
+    (@digit_periodic_iff) (Realization signature) Unit Unit := {
   unitName :=
     `D5.S3.Arith.RepeatingDecimal.RepeatingDecimalPeriodOrder.digit_periodic_iff.__information_unit
   realizationName := `Reg.D5.S3.Arith.RepeatingDecimal.RepeatingDecimalPeriodOrder.digitFamily
@@ -138,20 +134,14 @@ def digitRegistration :
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some ℕ
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Arith.RepeatingDecimal.RepeatingDecimalPeriodOrder
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[
-      { path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "body", "fn", "arg",
-          "fn"]
-        stateBinder := 6
-        functionOperand := true
-        stateOperand := none
-        booleanPredicate := false },
       { path := #["body", "body", "body", "body", "body", "body", "fn", "arg", "body", "arg", "fn"]
-        stateBinder := 6
+        stateBinder := 0
         functionOperand := true
         stateOperand := none
         booleanPredicate := false }]}
@@ -180,7 +170,7 @@ def windowFamily : Registration windowArena (type_of% (@digit_window_iff)) where
 
 def windowRegistration :
     LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@digit_window_iff) (Realization signature) Type Unit := {
+    (@digit_window_iff) (Realization signature) Unit Unit := {
   unitName :=
     `D5.S3.Arith.RepeatingDecimal.RepeatingDecimalPeriodOrder.digit_window_iff.__information_unit
   realizationName := `Reg.D5.S3.Arith.RepeatingDecimal.RepeatingDecimalPeriodOrder.windowFamily
@@ -198,21 +188,15 @@ def windowRegistration :
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some ℕ
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Arith.RepeatingDecimal.RepeatingDecimalPeriodOrder
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[
       { path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "body",
-          "body", "fn", "arg", "fn"]
-        stateBinder := 7
-        functionOperand := true
-        stateOperand := none
-        booleanPredicate := false },
-      { path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "body",
           "body", "arg", "fn"]
-        stateBinder := 7
+        stateBinder := 0
         functionOperand := true
         stateOperand := none
         booleanPredicate := false }]}

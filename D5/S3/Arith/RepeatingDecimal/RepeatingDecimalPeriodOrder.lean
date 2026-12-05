@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Long-division remainder and digit periods are exactly the multiples of a multiplicative order. -/
+   digest: Long-division remainder and digit periods are the multiples of a modular order. -/
 
 module
 
@@ -43,7 +43,7 @@ private theorem remainder_add (b p q n i : ℕ) :
   induction i with
   | zero => rfl
   | succ i ih =>
-    show b * remainder b p q (n + i) % q = b * remainder b (remainder b p q n) q i % q
+    change b * remainder b p q (n + i) % q = b * remainder b (remainder b p q n) q i % q
     rw [ih]
 
 private theorem digit_add (b p q n i : ℕ) :
@@ -134,7 +134,7 @@ theorem digit_periodic_iff {b p q : ℕ} (hb : 0 < b) (hp : p < q) (k : ℕ) :
         induction n with
         | zero => rfl
         | succ n ih =>
-          show 1 * remainder 1 p q n % q = p
+          change 1 * remainder 1 p q n % q = p
           rw [ih, Nat.one_mul, Nat.mod_eq_of_lt hp]
       exact (remainder_periodic_iff hp k).mp fun n => by rw [hconst, hconst]
   · intro h n
