@@ -152,7 +152,8 @@ theorem two_sheet_purity (r : ℚ) (M : State) (k : ℕ) :
   rw [scalar_iterate_trace, show 2*(k+1) = 2*k+2 by omega, pow_add]
   ring
 
-private def sheet (x z : ℚ) : Matrix Bool Bool ℚ := fun s t =>
+/-- The rational symmetric trace-one sheet matrix with horizontal and vertical coordinates. -/
+def sheet (x z : ℚ) : Matrix Bool Bool ℚ := fun s t =>
   if s = t then (if s then (1-z)/2 else (1+z)/2) else x/2
 
 private def quad (x z u v : ℚ) : ℚ :=
@@ -200,6 +201,27 @@ private theorem partial_pos (M : State) (hp : M.PosSemidef) :
   rw [eqn]
   exact Matrix.posSemidef_sum _ fun i _ => hp.submatrix _
 
+/-- Lift a sheet matrix to the state space with all payload entries equal within each block. -/
+def sheetLift (x z : ℚ) : State :=
+  (1/4 : ℚ) • (sheet x z).submatrix Prod.fst Prod.fst
+
+/-- The lift of a disk point is positive semidefinite, has unit trace, and recovers its sheet. -/
+theorem sheetLift_correct (x z : ℚ) (h : x^2 + z^2 ≤ 1) :
+    (sheetLift x z).PosSemidef ∧ (sheetLift x z).trace = 1 ∧
+      sheetTrace (sheetLift x z) = sheet x z := by
+  have tr (s t : Bool) : sheetTrace (sheetLift x z) s t = sheet x z s t := by
+    change (∑ i : Axis, sheetLift x z (s,i) (t,i)) = _
+    simp [sheetLift]
+  have hp : (sheetLift x z).PosSemidef := by
+    have lift := ((psd_iff_disk x z).mpr h).submatrix (Prod.fst : Index → Bool)
+    have scaled := lift.conjTranspose_mul_mul_same ((1/2 : ℚ) • (1 : State))
+    simpa [sheetLift, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.conjTranspose_smul,
+      show (2 : ℚ)⁻¹ * 2⁻¹ = 4⁻¹ by norm_num] using scaled
+  refine ⟨hp, ?_, funext fun s => funext (tr s)⟩
+  change (∑ p : Index, sheetLift x z p p) = 1
+  simp [Fintype.sum_prod_type, sheetLift, sheet, Fin.sum_univ_four]
+  ring
+
 /-- Every rational disk point, including its boundary, is the actual partial trace
 of a positive semidefinite trace-one state, and every such trace is a disk point. -/
 private theorem reachable_disk (x z : ℚ) :
@@ -209,19 +231,7 @@ private theorem reachable_disk (x z : ℚ) :
   · rintro ⟨M,hp,_,hs⟩
     exact (psd_iff_disk x z).mp (hs ▸ partial_pos M hp)
   · intro h
-    let M : State := (1/4 : ℚ) • (sheet x z).submatrix Prod.fst Prod.fst
-    have tr (s t : Bool) : sheetTrace M s t = sheet x z s t := by
-      change (∑ i : Axis, M (s,i) (t,i)) = _
-      simp [M]
-    have hp : M.PosSemidef := by
-      have lift := ((psd_iff_disk x z).mpr h).submatrix (Prod.fst : Index → Bool)
-      have scaled := lift.conjTranspose_mul_mul_same ((1/2 : ℚ) • (1 : State))
-      simpa [M, Matrix.smul_mul, Matrix.mul_smul, smul_smul, Matrix.conjTranspose_smul,
-        show (2 : ℚ)⁻¹ * 2⁻¹ = 4⁻¹ by norm_num] using scaled
-    refine ⟨M, hp, ?_, funext fun s => funext (tr s)⟩
-    change (∑ p : Index, M p p) = 1
-    simp [Fintype.sum_prod_type, M, sheet, Fin.sum_univ_four]
-    ring
+    exact ⟨sheetLift x z, sheetLift_correct x z h⟩
 
 /-- A two-sheet state with a completely depolarized payload. -/
 def output (x z : ℚ) : State := fun i j =>
@@ -241,7 +251,8 @@ private theorem trace_output (x z : ℚ) : sheetTrace (output x z) = sheet x z :
   simp [output]
   ring
 
-private theorem inject_output : Function.Injective (fun p : ℚ × ℚ => output p.1 p.2) := by
+/-- The full output determines both sheet coordinates. -/
+theorem inject_output : Function.Injective (fun p : ℚ × ℚ => output p.1 p.2) := by
   rintro ⟨x,z⟩ ⟨x',z'⟩ h
   have eqn := congrArg sheetTrace h
   change sheetTrace (output x z) = sheetTrace (output x' z') at eqn
@@ -251,7 +262,8 @@ private theorem inject_output : Function.Injective (fun p : ℚ × ℚ => output
   simp [sheet] at hx hz
   apply Prod.ext <;> dsimp <;> linarith
 
-private theorem coordinates {M : State} (hp : M.PosSemidef) (ht : M.trace = 1) :
+/-- The sheet trace of a density operator has rational sheet coordinates. -/
+theorem coordinates {M : State} (hp : M.PosSemidef) (ht : M.trace = 1) :
     ∃ x z, sheetTrace M = sheet x z := by
   have tr : M.trace = sheetTrace M false false + sheetTrace M true true := by
     change (∑ i, M i i) = (∑ j, M (false,j) (false,j)) + (∑ j, M (true,j) (true,j))
@@ -264,7 +276,8 @@ private theorem coordinates {M : State} (hp : M.PosSemidef) (ht : M.trace = 1) :
   funext s t
   cases s <;> cases t <;> simp [sheet] <;> linarith
 
-private theorem positive_iterate {M : State} {x z : ℚ} (hs : sheetTrace M = sheet x z) (r : ℚ) (k : ℕ) :
+/-- A positive iterate scales the horizontal coordinate and alternates the vertical sign. -/
+theorem positive_iterate {M : State} {x z : ℚ} (hs : sheetTrace M = sheet x z) (r : ℚ) (k : ℕ) :
     (step r)^[k+1] M = output (r^(k+1)*x) ((-1:ℚ)^(k+1)*z) := by
   induction k with
   | zero => simpa using one_step hs r
@@ -272,7 +285,8 @@ private theorem positive_iterate {M : State} {x z : ℚ} (hs : sheetTrace M = sh
     rw [Function.iterate_succ_apply', ih, one_step (trace_output _ _) r]
     congr 1 <;> rw [pow_succ] <;> ring
 
-private theorem image_disk {N : State} (r : ℚ) (k : ℕ) :
+/-- The exact output image is parametrized by the disk of input sheet coordinates. -/
+theorem image_disk {N : State} (r : ℚ) (k : ℕ) :
     (∃ M : State, M.PosSemidef ∧ M.trace = 1 ∧ (step r)^[k+1] M = N) ↔
     ∃ x z : ℚ, x^2+z^2 ≤ 1 ∧ N = output (r^(k+1)*x) ((-1:ℚ)^(k+1)*z) := by
   constructor

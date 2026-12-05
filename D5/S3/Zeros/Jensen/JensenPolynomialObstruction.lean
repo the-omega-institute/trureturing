@@ -41,9 +41,9 @@ a partial root enumeration. -/
 def PolynomialHyperbolic (p : ℝ[X]) : Prop :=
   ∀ z : ℂ, eval z (p.map (algebraMap ℝ ℂ)) = 0 → z.im = 0
 
-/-- Under the two Jensen-Polya analytic bridges, RH gives the full hyperbolic
-Jensen tower, while failure of RH is witnessed either by a negative normalized
-coefficient or by one finite nonhyperbolic Jensen polynomial. -/
+/-- Under the two Jensen-Polya analytic bridges, the input proposition gives the full
+hyperbolic Jensen tower. Its negation entails a negative normalized coefficient
+or a finite nonhyperbolic Jensen polynomial. -/
 theorem jensen_polynomial_obstruction
     (coefficient gamma : ℕ → ℝ) (riemannHypothesis : Prop)
     (hGamma : ∀ m, gamma m = (Nat.factorial m : ℝ) * coefficient m)

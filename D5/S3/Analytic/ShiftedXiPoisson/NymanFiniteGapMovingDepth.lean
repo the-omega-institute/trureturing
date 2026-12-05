@@ -45,7 +45,7 @@ private theorem reciprocalProduct_nonneg (rates : List ℝ) (s : ℝ)
     simp only [reciprocalProduct, List.map_cons, List.prod_cons]
     exact mul_nonneg (inv_nonneg.mpr (by positivity)) (ih hrest)
 
-private theorem positiveRemainder_nonneg (rates : List ℝ) (hr : ∀ rate ∈ rates, 0 ≤ rate)
+theorem positiveRemainder_nonneg (rates : List ℝ) (hr : ∀ rate ∈ rates, 0 ≤ rate)
     (s : ℝ) (hs : 0 ≤ s) (order : ℕ) : 0 ≤ positiveRemainder rates order s := by
   induction rates generalizing order with
   | nil => cases order <;> simp [positiveRemainder, reciprocalProduct]
@@ -58,7 +58,7 @@ private theorem positiveRemainder_nonneg (rates : List ℝ) (hr : ∀ rate ∈ r
       rw [positiveRemainder]
       exact add_nonneg (tail hrest (order + 1)) (mul_nonneg hrate ih)
 
-private theorem positiveRemainder_difference (rates : List ℝ)
+theorem positiveRemainder_difference (rates : List ℝ)
     (hr : ∀ rate ∈ rates, 0 ≤ rate) (s : ℝ) (hs : 0 ≤ s) (order : ℕ) :
     positiveRemainder rates order 0 - positiveRemainder rates order s =
       s * positiveRemainder rates (order + 1) s := by
@@ -133,7 +133,7 @@ private theorem reciprocalProduct_tendsto {α : Type*} {l : Filter α}
       (fun x hx => hpos x (List.mem_cons_of_mem _ hx))
     simpa only [reciprocalProduct, List.map_cons, List.prod_cons] using (h.inv₀ hd).mul htail
 
-private theorem positiveRemainder_tendsto {α : Type*} {l : Filter α}
+theorem positiveRemainder_tendsto {α : Type*} {l : Filter α}
     (rates : List (α → ℝ)) (limit : (α → ℝ) → ℝ)
     (hr : ∀ rate ∈ rates, Tendsto rate l (𝓝 (limit rate)))
     (hpos : ∀ rate ∈ rates, 0 ≤ limit rate)
@@ -293,9 +293,9 @@ private theorem positiveRemainder_measurable (rates : List ℝ) (order : ℕ) :
         funext s; rw [positiveRemainder]]
       exact (tail (n + 1)).add (measurable_const.mul ih)
 
-private noncomputable def depthRates (m : ℕ) (a : ℝ) : List ℝ := 1 :: 1 :: List.replicate m a⁻¹
+noncomputable def depthRates (m : ℕ) (a : ℝ) : List ℝ := 1 :: 1 :: List.replicate m a⁻¹
 
-private theorem depthRates_nonneg (m : ℕ) {a : ℝ} (ha : 0 < a) :
+theorem depthRates_nonneg (m : ℕ) {a : ℝ} (ha : 0 < a) :
     ∀ rate ∈ depthRates m a, 0 ≤ rate := by
   intro rate hrate
   simp only [depthRates, List.mem_cons] at hrate

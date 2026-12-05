@@ -239,9 +239,11 @@ runs:
         esac
         export PREFLIGHT_DEADLINE_AT="$STRATALINT_CACHE_PRODUCER_DEADLINE_AT"
         export LEAN_NUM_THREADS="${LEAN_NUM_THREADS:-1}"
+        mise -C Meta/compiler-supervisor install http:trureturing-report-supervisor
+        supervisor="$(mise -C Meta/compiler-supervisor which trureturing-report-supervisor --tool http:trureturing-report-supervisor)"
         status=0
         python3 tools/scripts/report/runner-diagnostics.py -- \
-          bash tools/scripts/report/report-supervisor.sh --role lean-cache-slice -- \
+          "$supervisor" --host-root "$GITHUB_WORKSPACE" --role lean-cache-slice -- \
           env -u PREFLIGHT_DEADLINE_AT make lean-cache-prepare FULL_BUILD=1 REGENERATE_REPORT_ARTIFACTS="$regenerate" || status=$?
         echo "exit_code=$status" >> "$GITHUB_OUTPUT"
         exit "$status"

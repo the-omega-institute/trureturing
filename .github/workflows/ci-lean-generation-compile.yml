@@ -304,6 +304,7 @@ jobs:
           path: report-workflow
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /Meta/final-report-seed/mise.toml
             /Meta/omegamath-verifier/mise.toml
             /Meta/tools-release.json
             /.github/scripts/install-tools.py
@@ -335,21 +336,19 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          WORKFLOW_SHA: ${{ github.workflow_sha }}
           MODULE_LANE: ${{ matrix.lane }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
         run: |
-          directory=.github/scripts
-          if [[ "$COMPILER_SOURCE" != "$WORKFLOW_SHA" ]]; then
-            helpers="$RUNNER_TEMP/report-worker-helpers/.github"
-            directory="$helpers/scripts"
-            mkdir -p "$directory" "$helpers/actions/lean-cache-shards"
-            for script in scripts/{seed-final-reports,restore_report_progress,report_backlog}.py actions/lean-cache-shards/pin-source.py; do
-              curl --fail --silent --show-error --retry 4 --retry-max-time 120 --max-time 30 \
-                "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$WORKFLOW_SHA/.github/$script" \
-                --output "$helpers/$script"
-            done
-          fi
-          python3 -B "$directory/seed-final-reports.py" --plan "$RUNNER_TEMP/module-plan.json" --lane "$MODULE_LANE"
+          profile="$GITHUB_WORKSPACE/report-workflow/Meta/final-report-seed"
+          export MISE_CEILING_PATHS="$GITHUB_WORKSPACE/report-workflow/Meta"
+          mise trust "$profile/mise.toml"
+          mise -C "$profile" install http:trureturing-final-report-seed http:trureturing-compiled-judge-runtime
+          reader_root="$(mise -C "$profile" where http:trureturing-compiled-judge-runtime)"
+          mise -C "$profile" exec http:trureturing-final-report-seed http:trureturing-compiled-judge-runtime -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-final-report-seed \
+            --reader-root "$reader_root" \
+            --helpers "$GITHUB_WORKSPACE/report-workflow/.github/scripts" \
+            --plan "$RUNNER_TEMP/module-plan.json" --lane "$MODULE_LANE"
       - if: inputs.kind == 'report'
         run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
       - name: Build and cache each verified report shard
@@ -376,6 +375,34 @@ jobs:
       - name: Install the checkpoint transport for the historical source
         if: inputs.kind != 'report' && inputs.source != github.workflow_sha
         run: bash compiler-workflow/.github/scripts/install-release-tools.sh --compiler-checkpoints-only
+      - name: Check out the protected compiler shard publisher pin
+        if: inputs.kind != 'report' && env.COMPILER_BATCH_PHASE == 'shards'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: compiler-upload-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.config/mise/conf.d/chrono-host-release.toml
+          persist-credentials: false
+      - name: Install the compiler shard publisher
+        if: inputs.kind != 'report' && env.COMPILER_BATCH_PHASE == 'shards'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: compiler-upload-workflow
+          install_args: http:chrono-host-release
+      - name: Select the protected compiler shard publisher
+        if: inputs.kind != 'report' && env.COMPILER_BATCH_PHASE == 'shards'
+        working-directory: compiler-upload-workflow
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+        run: |
+          stager=$(mise which chrono-host-release)
+          test -x "$stager"
+          printf 'TRURETURING_COMPILER_SHARD_STAGER=%s\n' "$stager" >> "$GITHUB_ENV"
       - name: Confirm the parent attempt before writing checkpoints
         if: inputs.kind != 'report'
         env:

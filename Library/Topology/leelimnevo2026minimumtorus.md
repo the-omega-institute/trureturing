@@ -1737,3 +1737,139 @@ the 25 signed support certificates, leaving at most 26 allowed
 links at degree eleven.
 
 [Proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7427367915)
+
+### Signed rim triangles and exterior demands
+
+The cocycle equations of triangles through a fixed nonflat
+rim edge are linearly independent. Each uses a nonflat edge
+to its own third vertex. On a cut, projecting the equation
+space to the omitted coordinates gives an upper bound on
+the period rank. The restriction rank bounds therefore
+limit the triangles through each rim edge. Subtracting these
+limits from seven gives simultaneous exterior membership
+demands.
+
+Integer coface weightings with these stronger demands exclude
+21 additional degree-eleven links. An independent exact replay
+computed the rim bounds on 291 edges and checked all the
+certificates. At most five allowed links remain at degree eleven.
+
+[Proof, five graph codes, and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7427938360)
+
+### A single allowed link at degree eleven
+
+Four of the five links can be excluded. The graph of matched
+period differences on contracted spoke blocks bounds the rank
+of cuts involving only rim labels and the center. This gives
+a stronger exterior capacity. The relevant signed star class
+must also avoid the image of every vertex deletion.
+
+For the complement that consists of a pentagon and a
+six-cycle, the nondeletable link cycle requires all fifteen
+exposed tetrahedra. Three full rows of cofaces force a common
+seven-vertex diagonal link, which contradicts complementary
+seven-vertex injectivity. The alternative partial rows leave
+a diagonal with too few link vertices. For the connected
+triangle-free complement, 56,560 admissible signed partitions
+give 617 minimal demands, each excluded by an exact weighting.
+
+The only possible degree-eleven allowed graph is the join
+of a pentagon and a hexagon. The twenty-two-vertex existence
+question remains open.
+
+[Four proofs and independently replayed certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7428243905)
+
+### Minimum degree twelve at the twenty-two-vertex endpoint
+
+The pentagon–hexagon join is excluded, so every pure support of
+a rational fourfold detector on twenty-two vertices has minimum
+degree at least twelve. Conditioning the exterior rank bounds on
+the common signed rim periods excludes all arrangements with an
+identified pair of periods. In the residual case, the circulation
+relations imposed by the exterior labels are shared. The exact
+screen separates all proper circulation spaces.
+
+In the full circulation space, two exterior labels matching
+spanning forests of the nonflat rim graph would force three
+independent double products to survive on their eight-label
+complement with the closed rim neighborhood removed. The
+eight-vertex fundamental-group classification bounds that rank by
+one. Thus at most one label may match a spanning forest. An exact
+integer inequality then rules out the full circulation space.
+
+The certificate replay uses integer and rational arithmetic.
+Existence at twenty-two vertices remains open in the dense case.
+
+[Proof, exact replay, and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7428692064)
+
+### Polygon joins at degree twelve
+
+Choose a marked degree-twelve detector minimizing the number of
+supported four-simplices among all detectors of that marked degree.
+Its allowed clique link cannot be one of the three polygon joins $C_4*C_8$, $C_5*C_7$, and $C_6*C_6$.
+In the square case, the diagonal membership and facet demands
+force four exterior vertices serving complete rows. A matched-end
+tetrahedron then has no second supported coface. The proof also
+excludes, in the same marked minimality setting, $C_4*C_m$ for every $m\geq8$.
+
+In the pentagon case the rank-three span of the five pentagon
+periods limits the compatible rim triangles. At least 31
+pentagon memberships and 35 served tetrahedra are required,
+contradicting an exact weighted profile bound. For two hexagons,
+the proper circulation spaces are ruled out by the individual
+edge and aggregate demands. The full circulation case uses the
+two-spanning-forest complementary double-cup obstruction.
+
+In this minimal setting, for rank-one third homology with
+disconnected nonflat complement,
+the join Künneth formula and the obstruction to vertex deletion
+leave a suspension of a ten-vertex flag complex with rank-one
+second homology. The remaining twenty-two-vertex problem is open.
+
+[Proofs, replays, and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429072913)
+
+### Suspended flag spheres at degree twelve
+
+The suspension of a flag triangulated two-sphere on ten labels
+cannot be the allowed clique link of a degree-twelve vertex.
+The two sphere graph censuses agree on ten types. Each shell
+requires 32 exterior cofaces and the nonflat pole edge requires
+at least seven exterior link labels. Eight types violate the
+binary-edge coface capacity alone. In the other two, including
+one further nonflat rim edge gives strict integer margins five
+and one. Short-link surgery on either additional edge admits a
+flat disk replacement that reduces the marked degree below twelve. The general suspension of a ten-label flag complex with
+essential rational second homology remains open.
+
+[Proof and exact certificate replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429242890)
+
+### Connected nonflat complement at rank one
+
+In the marked degree-twelve witness minimizing four-simplex support,
+an allowed link with one-dimensional rational third homology has
+connected nonflat complement. The disconnected case reduces to a
+suspension of a ten-label flag complex with one-dimensional second
+homology. Its rational class would have to survive every vertex
+localization. Exact rational ranks identify 305 candidate bases.
+The cut ranks exclude 122. The binary pole edge and the forced
+exposed tetrahedra exclude 72. The remaining 111 violate weighted
+exterior coface inequalities, verified with integer certificates.
+
+[Proof and portable exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429411531)
+
+### Double-cup rank at higher supported degree
+
+At degree thirteen the closed neighborhood retains at least five
+independent rational double products. At degree fourteen or more
+it retains all six. The exterior has at most eight labels, so the
+small-complex classification and complementary cup pairing give
+the lower ranks. The eight-label restriction bound also rules out
+a seven-vertex torus on the exterior at degree fourteen.
+
+In the center gauge only triangles with three nonflat edges have
+nonzero alternating cup vectors. The projected signed boundary map
+on those triangles, taken modulo the other boundary columns on the
+nonflat edges, must have kernel dimension at least five or six,
+respectively.
+
+[Proof of the neighborhood constraints](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429446264)

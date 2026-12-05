@@ -17,9 +17,9 @@ import Mathlib.Data.List.Sublists
 import Mathlib.Logic.Equiv.Fin.Rotate
 
 /-!
-# Five directed triangles as a three-node ornament
+# Five directed triangles with three or four attachment nodes
 
-For each three-element set of magnitudes in `1, …, 14`, the checker partitions
+For each candidate set of magnitudes in `1, …, 14`, the checker partitions
 the offsets into triangles using their adjacent gaps. At each step the least
 unused offset determines the first vertex of the next sorted triangle.
 Both cyclic directions are included. For each magnitude the base balance
@@ -243,16 +243,20 @@ private def feasible (support : List ℕ) (ts : List Triangle) : Bool :=
     (support.all fun k => decide ((k : ℤ) ≤ n)) &&
       equations.all fun p => p.1 * n + p.2 == 0
 
-private def supports : List (List ℕ) :=
-  (List.range' 1 14).sublistsLen 3
+private def supports (size : ℕ) : List (List ℕ) :=
+  (List.range' 1 14).sublistsLen size
 
-private def hasPlacement : Bool :=
-  supports.any fun support =>
+private def hasPlacement (size : ℕ) : Bool :=
+  (supports size).any fun support =>
     (covers (gaps support) 5 (List.range 15)).any (feasible support)
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 8000000 in
-private theorem hasPlacement_eq_false : hasPlacement = false := by decide +kernel
+private theorem hasPlacement_three_eq_false : hasPlacement 3 = false := by decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 8000000 in
+private theorem hasPlacement_four_eq_false : hasPlacement 4 = false := by decide +kernel
 
 private def allEntries (offset : Fin 5 × Fin 3 ≃ Fin 15) : List (ℕ × ℤ) :=
   List.ofFn fun i : Fin 15 => labeledEntry offset (finProdFinEquiv.symm i)
@@ -285,9 +289,9 @@ private theorem weight_bounds (offset : Fin 5 × Fin 3 ≃ Fin 15) (v : Fin 5 ×
   change 1 ≤ ((a.val : ℤ) - b.val).natAbs ∧ ((a.val : ℤ) - b.val).natAbs ≤ 14
   omega
 
-private theorem support_complete (offset : Fin 5 × Fin 3 ≃ Fin 15)
-    (hthree : (magnitudes (rowWeight offset)).card = 3) :
-    ∃ support ∈ supports, ∀ k, k ∈ support ↔ k ∈ magnitudes (rowWeight offset) := by
+private theorem support_complete (offset : Fin 5 × Fin 3 ≃ Fin 15) {size : ℕ}
+    (hsize : (magnitudes (rowWeight offset)).card = size) :
+    ∃ support ∈ supports size, ∀ k, k ∈ support ↔ k ∈ magnitudes (rowWeight offset) := by
   let candidates := List.range' 1 14
   let support := candidates.filter (fun k => decide (k ∈ magnitudes (rowWeight offset)))
   have hmem (k : ℕ) : k ∈ support ↔ k ∈ magnitudes (rowWeight offset) := by
@@ -304,7 +308,7 @@ private theorem support_complete (offset : Fin 5 × Fin 3 ≃ Fin 15)
     apply List.Nodup.filter
     decide
   exact ⟨support, List.mem_sublistsLen.mpr ⟨List.filter_sublist, by
-    rw [← List.toFinset_card_of_nodup hnodup, hset, hthree]⟩, hmem⟩
+    rw [← List.toFinset_card_of_nodup hnodup, hset, hsize]⟩, hmem⟩
 
 private theorem vertices_perm (offset : Fin 5 × Fin 3 ≃ Fin 15) (ts : List Triangle)
     (hentries : ts.flatMap Triangle.entries ~ allEntries offset) :
@@ -408,16 +412,13 @@ private theorem feasible_complete (support : List ℕ) (ts : List Triangle) (n :
       exact ⟨List.all_eq_true.mpr (fun k hk => decide_eq_true (by exact_mod_cast hfit k hk)),
         List.all_eq_true.mpr (fun p hp => beq_iff_eq.mpr (ha p hp))⟩
 
-/-- Under the unshifted weighted sum of Definitions 1.4 and 1.5 of
-arXiv:2611.10196v1, five directed triangles cannot be a three-node ornament.
-The base labels are `1, …, n` and `offset` gives the ornament labels
-`n + 1, …, n + 15` in cyclic row order. Since the base is already DDM,
-its weights remain zero precisely when the attachment sums balance. -/
-theorem no_five_triangle_ornament (n : ℕ) (offset : Fin 5 × Fin 3 ≃ Fin 15)
+private theorem no_placement {size : ℕ} (hcheck : hasPlacement size = false)
+    (n : ℕ) (offset : Fin 5 × Fin 3 ≃ Fin 15)
     (fits : ∀ k ∈ magnitudes (rowWeight offset), k ≤ n)
-    (three : (magnitudes (rowWeight offset)).card = 3) : ¬ Balanced n offset (rowWeight offset) := by
+    (hsize : (magnitudes (rowWeight offset)).card = size) :
+    ¬ Balanced n offset (rowWeight offset) := by
   intro balance
-  obtain ⟨support, hs, hsupport⟩ := support_complete offset three
+  obtain ⟨support, hs, hsupport⟩ := support_complete offset hsize
   choose triangle hlow hhigh hrow using normalize_row offset
   let ts := List.ofFn triangle
   have hentries : ts.flatMap Triangle.entries ~ allEntries offset := by
@@ -442,8 +443,26 @@ theorem no_five_triangle_ornament (n : ℕ) (offset : Fin 5 × Fin 3 ≃ Fin 15)
       exact ⟨p, hentries'.mem_iff.mpr hp, heq⟩
     · exact fun k hk => fits k ((hsupport k).mp hk)
     · exact fun k hk => contribution_eq_zero offset n k us hentries' balance ((hsupport k).mp hk)
-  have hfound : hasPlacement = true :=
+  have hfound : hasPlacement size = true :=
     List.any_eq_true.mpr ⟨support, hs, List.any_eq_true.mpr ⟨us, hus, hfeasible⟩⟩
-  exact Bool.noConfusion (hasPlacement_eq_false.symm.trans hfound)
+  exact Bool.noConfusion (hcheck.symm.trans hfound)
+
+/-- Under the unshifted weighted sum of Definitions 1.4 and 1.5 of
+arXiv:2611.10196v1, five directed triangles cannot be a three-node ornament.
+The base labels are `1, …, n` and `offset` gives the ornament labels
+`n + 1, …, n + 15` in cyclic row order. Since the base is already DDM,
+its weights remain zero precisely when the attachment sums balance. -/
+theorem no_five_triangle_ornament (n : ℕ) (offset : Fin 5 × Fin 3 ≃ Fin 15)
+    (fits : ∀ k ∈ magnitudes (rowWeight offset), k ≤ n)
+    (three : (magnitudes (rowWeight offset)).card = 3) : ¬ Balanced n offset (rowWeight offset) :=
+  no_placement hasPlacement_three_eq_false n offset fits three
+
+/-- No ordering of the fifteen consecutive ornament labels into five triangles
+balances exactly four attachment magnitudes at any base order. -/
+theorem no_five_triangle_ornament_four (n : ℕ) (offset : Fin 5 × Fin 3 ≃ Fin 15)
+    (fits : ∀ k ∈ magnitudes (rowWeight offset), k ≤ n)
+    (four : (magnitudes (rowWeight offset)).card = 4) :
+    ¬ Balanced n offset (rowWeight offset) :=
+  no_placement hasPlacement_four_eq_false n offset fits four
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.FiveTriangles

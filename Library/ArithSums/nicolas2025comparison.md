@@ -271,7 +271,7 @@ prime cutoff; changing to the weak $\vartheta$ used here costs at most
 $O(\log A)$ and preserves this assertion. This return identity is reused,
 not rederived. The manuscript's §11, `lem:external-extremal-input` and
 `thm:persistent-obstruction`, also supplies the existing reduction to a
-proper GA1 regular source at or above the Robin level if RH fails.
+proper GA1 regular source at or above the Robin level if a nontrivial zeta zero lies in the right half-strip.
 The estimates here apply to that selected source class; GA1, CA status,
 or a five-window address alone is not the self-tangency hypothesis.
 
@@ -794,7 +794,7 @@ $$
 Thus the [conditional unbounded GA2 family](../Arith/caveney2012sacaga.md#the-published-unbounded-ga2-supplier-under-rh-failure)
 can be used with this stronger allowance. An eventual lower bound
 $T I_\psi(A)\ge-\mathcal E(L)$ on all sufficiently large GA2 clocks
-would contradict that family under RH failure. This signed lower bound
+would contradict that family under the right-half-strip zero condition. This signed lower bound
 remains unproved.
 
 The result estimates $K_N(A)$, not $D^*(A)$: the inequality
@@ -841,7 +841,7 @@ positive allowances. The constructed $m$ need not be a multiple of
 $N$, so this proof uses the all-integer forward comparisons of the
 published tail maximizers, rather than just their GA2 comparisons.
 
-Along the CNS family under RH failure,
+Along the CNS family under the right-half-strip zero condition,
 
 $$
 0\le\sqrt A\log A\,D_N<\frac{\log2}{\sqrt A}\longrightarrow0.
@@ -2409,7 +2409,7 @@ at fixed $A$ as $a\to0$, because its $A^{-1}$ allowance remains.
 At the same conditional least integer $N>5040$ attaining the global
 Robin-ratio maximum, retain $A=\log N$ and condition (G9). The
 [existing density restriction](../Analytic/polak2026finiterobinca.md)
-requires $A>10^{36}$ if RH fails and its cited inputs hold. An eventual
+requires $A>10^{36}$ if a nontrivial zeta zero lies in the right half-strip and its cited inputs hold. An eventual
 bound of the form
 
 $$
@@ -2651,7 +2651,7 @@ is attained by the actual discrepancy.
 At the same conditional least integer $N>5040$ attaining the global
 Robin-ratio maximum, set $A=\log N$ and retain the existing condition
 (G9), its complete infinite integral and strict core. The existing
-restriction $A>10^{36}$ under RH failure and the cited inputs remains
+restriction $A>10^{36}$ under the right-half-strip zero condition and the cited inputs remains
 unchanged. A lower bound
 
 $$

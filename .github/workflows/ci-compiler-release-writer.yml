@@ -104,8 +104,9 @@ jobs:
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
-            /.github/scripts/check-staged-compiler.py
+            /Meta/staged-compiler-check/mise.toml
             /.github/actions/lean-publication-plan/
+            /Meta/compiler-release-catalog/mise.toml
             /Meta/source-tool-route/mise.toml
             /Meta/analysis-toolchain/mise.toml
             /.config/mise/conf.d/reg-interface.toml
@@ -153,7 +154,6 @@ jobs:
             /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/check-staged-compiler.py
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         env:
@@ -228,7 +228,7 @@ jobs:
             /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
             /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/check-staged-compiler.py
+            /Meta/staged-compiler-check/mise.toml
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         env:
@@ -266,7 +266,17 @@ jobs:
       - name: Recheck the assembled compiler release on retry
         if: github.run_attempt > 1
         id: staged
-        run: python3 -B release-workflow/.github/scripts/check-staged-compiler.py --plan "$RUNNER_TEMP/module-plan.json"
+        shell: bash
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/release-workflow/Meta/staged-compiler-check/mise.toml
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: |
+          mise -C release-workflow/Meta/staged-compiler-check install http:trureturing-compiler-cache
+          mise -C release-workflow/Meta/staged-compiler-check exec http:trureturing-compiler-cache -- \
+            trureturing-compiler-publication check-staged-compiler \
+              --repository "$GITHUB_WORKSPACE" --plan "$RUNNER_TEMP/module-plan.json"
       - name: Refresh unfinished compiler work on retry
         if: github.run_attempt > 1 && steps.staged.outputs.staged_complete != 'true'
         uses: ./.github/actions/lean-cache-shards

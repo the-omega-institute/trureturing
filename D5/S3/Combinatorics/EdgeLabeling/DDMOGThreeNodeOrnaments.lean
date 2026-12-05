@@ -39,7 +39,7 @@ def label {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) (v : α) : ℕ :=
 def magnitudes (w : α → ℤ) : Finset ℕ :=
   univ.image (fun v => (w v).natAbs)
 
-private def group (w : α → ℤ) (k : ℕ) : Finset α :=
+def group (w : α → ℤ) (k : ℕ) : Finset α :=
   univ.filter (fun v => (w v).natAbs = k)
 
 def positive (w : α → ℤ) (k : ℕ) : Finset α :=
@@ -75,7 +75,7 @@ private theorem disjoint_signs (w : α → ℤ) {k : ℕ} (hk : 0 < k) :
   simp only [positive, negative, mem_filter, mem_univ, true_and] at hp hn
   omega
 
-private theorem card_group (w : α → ℤ) {k : ℕ} (hk : 0 < k) :
+theorem card_group (w : α → ℤ) {k : ℕ} (hk : 0 < k) :
     (group w k).card = (positive w k).card + (negative w k).card := by
   classical
   rw [← split_group w k, card_union_of_disjoint (disjoint_signs w hk)]
@@ -84,7 +84,7 @@ theorem sum_groups (w : α → ℤ) {R : Type*} [AddCommMonoid R] (f : α → R)
     ∑ k ∈ magnitudes w, ∑ v ∈ group w k, f v = ∑ v, f v :=
   sum_fiberwise_of_maps_to (fun v _ => mem_magnitudes w v) f
 
-private theorem card_groups {m : ℕ} (offset : α ≃ Fin m) (w : α → ℤ) :
+theorem card_groups {m : ℕ} (offset : α ≃ Fin m) (w : α → ℤ) :
     ∑ k ∈ magnitudes w, (group w k).card = m := by
   simpa [Fintype.card_congr offset] using sum_groups w (fun _ => (1 : ℕ))
 
@@ -94,7 +94,7 @@ theorem sum_label_group {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ)
   classical
   rw [← split_group w k, sum_union (disjoint_signs w hk₀), ← bal k hk, two_mul]
 
-private theorem sum_weight_group (w : α → ℤ) {k : ℕ} (hk : 0 < k) :
+theorem sum_weight_group (w : α → ℤ) {k : ℕ} (hk : 0 < k) :
     ∑ v ∈ group w k, w v =
       ((positive w k).card - ((negative w k).card : ℤ)) * (k : ℤ) := by
   classical
@@ -128,7 +128,7 @@ theorem sum_label {m : ℕ} (n : ℕ) (offset : α ≃ Fin m) :
     simpa only [label, Nat.add_assoc] using offset.sum_comp (fun i : Fin m => n + (i.val + 1))]
   simp [sum_add_distrib]
 
-private theorem sign_cards_pos {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ)
+theorem sign_cards_pos {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ)
     (bal : Balanced n offset w) {k : ℕ} (hk : k ∈ magnitudes w) :
     0 < (positive w k).card ∧ 0 < (negative w k).card := by
   classical
@@ -154,7 +154,7 @@ private theorem sign_cards_pos {m n : ℕ} (offset : α ≃ Fin m) (w : α → �
   rw [← split_group w k, empty.1, empty.2] at someVertex
   simp at someVertex
 
-private theorem group_card_ge_three {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ)
+theorem group_card_ge_three {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ)
     (bal : Balanced n offset w) {k : ℕ} (hk : k ∈ magnitudes w) (hk₀ : 0 < k) :
     3 ≤ (group w k).card := by
   have ⟨hp, hn⟩ := sign_cards_pos offset w bal hk
@@ -170,8 +170,8 @@ private theorem group_card_ge_three {m n : ℕ} (offset : α ≃ Fin m) (w : α 
   exact disjoint_left.mp (disjoint_signs w hk₀) ha' (by simp [hb])
 
 omit [Fintype α] in
-private theorem one_side_lt_three {m n : ℕ} (offset : α ≃ Fin m)
-    (hm : m ≤ 11) (hn : 3 ≤ n) {s t : Finset α}
+theorem one_side_lt_three_of_bound {m n : ℕ} (offset : α ≃ Fin m)
+    (hm : m < 2 * n + 6) {s t : Finset α}
     (hs : s.card = 1) (heq : ∑ v ∈ s, label n offset v = ∑ v ∈ t, label n offset v) :
     t.card < 3 := by
   classical
@@ -193,7 +193,14 @@ private theorem one_side_lt_three {m n : ℕ} (offset : α ≃ Fin m)
   have d₃ : label n offset y ≠ label n offset z := fun h => hyz (label_injective n offset h)
   omega
 
-private theorem triple {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ)
+omit [Fintype α] in
+private theorem one_side_lt_three {m n : ℕ} (offset : α ≃ Fin m)
+    (hm : m ≤ 11) (hn : 3 ≤ n) {s t : Finset α}
+    (hs : s.card = 1) (heq : ∑ v ∈ s, label n offset v = ∑ v ∈ t, label n offset v) :
+    t.card < 3 :=
+  one_side_lt_three_of_bound offset (by omega) hs heq
+
+theorem triple {m n : ℕ} (offset : α ≃ Fin m) (w : α → ℤ)
     (bal : Balanced n offset w) {k : ℕ} (hk : k ∈ magnitudes w) (hk₀ : 0 < k)
     (h3 : (group w k).card = 3) :
     ∃ a b c, a ∈ group w k ∧ b ∈ group w k ∧ c ∈ group w k ∧
@@ -467,7 +474,7 @@ private theorem cycleWeight_sum {L m : ℕ} (offset : Fin L → Fin m) :
   unfold cycleWeight
   rw [sum_sub_distrib, prev, next, sub_self]
 
-private theorem rowWeight_sum {p L : ℕ} (offset : Fin p × Fin L ≃ Fin (p * L)) :
+theorem rowWeight_sum {p L : ℕ} (offset : Fin p × Fin L ≃ Fin (p * L)) :
     ∑ v, rowWeight offset v = 0 := by
   rw [Fintype.sum_prod_type]
   simp only [rowWeight, cycleWeight_sum, sum_const_zero]
@@ -675,7 +682,7 @@ private theorem ornament_total_lower {n p L : ℕ} (h : IsCycleOrnament n p L) :
 
 open AceskaLortRippergerSparsest14
 
-private def oneBased {p L : ℕ} (e : WeightedSum.Positions p L ≃ Fin (p * L))
+def oneBased {p L : ℕ} (e : WeightedSum.Positions p L ≃ Fin (p * L))
     (x : WeightedSum.Positions p L) : ℤ :=
   (e x).val + 1
 
@@ -704,7 +711,7 @@ private theorem oneBased_consecutive {p L : ℕ}
     change ((a - 1).toNat : ℤ) + 1 = a
     omega
 
-private theorem exists_oneBased {p L : ℕ} {o : WeightedSum.Positions p L → ℤ}
+theorem exists_oneBased {p L : ℕ} {o : WeightedSum.Positions p L → ℤ}
     (ho : IsConsecutiveLabeling o) :
     ∃ e : WeightedSum.Positions p L ≃ Fin (p * L), oneBased e = o := by
   have hb (x : WeightedSum.Positions p L) : 1 ≤ o x ∧ o x ≤ (p * L : ℕ) := by
@@ -731,9 +738,11 @@ private theorem exists_oneBased {p L : ℕ} {o : WeightedSum.Positions p L → �
       omega
   exact ⟨Equiv.ofBijective f hbijection, funext hf⟩
 
-private theorem cycleLabel_iff {p L : ℕ} [NeZero L] (hL : 3 ≤ L) (n : ℕ)
+theorem cycleLabelAt_iff {s p L : ℕ} [NeZero L] (hL : 3 ≤ L) (n : ℕ)
     (e : WeightedSum.Positions p L ≃ Fin (p * L)) :
-    WeightedSum.CycleLabel n (oneBased e) ↔ ThreeAttachments n e (rowWeight e) := by
+    WeightedSum.CycleLabelAt s n (oneBased e) ↔
+      (∀ v, 0 < (rowWeight e v).natAbs ∧ (rowWeight e v).natAbs ≤ n) ∧
+        Balanced n e (rowWeight e) ∧ (magnitudes (rowWeight e)).card = s := by
   have hw (x : WeightedSum.Positions p L) :
       WeightedSum.cycleWeight (oneBased e) x = rowWeight e x := by
     simp only [WeightedSum.cycleWeight, WeightedSum.prev, WeightedSum.next, oneBased, rowWeight,
@@ -767,7 +776,7 @@ private theorem cycleLabel_iff {p L : ℕ} [NeZero L] (hL : 3 ≤ L) (n : ℕ)
         WeightedSum.shiftedLabels n (oneBased e) v = (label n e v : ℤ) := by
       simp [WeightedSum.shiftedLabels, oneBased, label, Nat.cast_add, add_assoc]
     simp only [hlabel, positive, negative, ← Nat.cast_sum, Int.natCast_inj]
-  rw [WeightedSum.CycleLabel, hm, card_map, ThreeAttachments]
+  rw [WeightedSum.CycleLabelAt, hm, card_map]
   constructor
   · rintro ⟨_, hc, h⟩
     refine ⟨fun x => ⟨hpos x, ?_⟩, fun k hk => ?_, hc⟩
@@ -783,6 +792,31 @@ private theorem cycleLabel_iff {p L : ℕ} [NeZero L] (hL : 3 ≤ L) (n : ℕ)
     refine ⟨?_, (hs k).mpr (hb k hk)⟩
     rw [castNat_apply]
     exact_mod_cast (hx ▸ (hf x).2)
+
+private theorem cycleLabel_iff {p L : ℕ} [NeZero L] (hL : 3 ≤ L) (n : ℕ)
+    (e : WeightedSum.Positions p L ≃ Fin (p * L)) :
+    WeightedSum.CycleLabel n (oneBased e) ↔ ThreeAttachments n e (rowWeight e) :=
+  cycleLabelAt_iff hL n e
+
+/-- An edgeless base has its standard consecutive DDM labeling. -/
+theorem edgeless_ddm (n : ℕ) :
+    IsDDMLabeling (⊥ : Digraph (Fin n)) (fun i => (i.val : ℤ) + 1) := by
+  refine ⟨⟨?_, ?_, ?_⟩, 0, ?_⟩
+  · intro i _
+    have := i.isLt
+    simp only [Fintype.card_fin, Set.mem_Icc]
+    omega
+  · intro i _ j _ hij
+    apply Fin.ext
+    dsimp at hij
+    omega
+  · intro a ha
+    simp only [Fintype.card_fin, Set.mem_Icc] at ha
+    refine ⟨⟨(a - 1).toNat, by omega⟩, Set.mem_univ _, ?_⟩
+    dsimp
+    omega
+  · intro i
+    simp [weight]
 
 /-- Common cycle lengths admitting the unshifted weighted sum on an oriented
 DDM base with exactly three incident base vertices. -/
@@ -807,23 +841,7 @@ theorem mem_threeNodeLengths_iff {p L : ℕ} :
     have : NeZero L := ⟨by omega⟩
     let G : Digraph (Fin n) := ⊥
     let g (i : Fin n) : ℤ := i.val + 1
-    have hg : IsDDMLabeling G g := by
-      refine ⟨⟨?_, ?_, ?_⟩, 0, ?_⟩
-      · intro i _
-        have := i.isLt
-        simp only [Fintype.card_fin, Set.mem_Icc, g]
-        omega
-      · intro i _ j _ hij
-        apply Fin.ext
-        dsimp [g] at hij
-        omega
-      · intro a ha
-        simp only [Fintype.card_fin, Set.mem_Icc] at ha
-        refine ⟨⟨(a - 1).toNat, by omega⟩, Set.mem_univ _, ?_⟩
-        dsimp [g]
-        omega
-      · intro i
-        simp [weight, G]
+    have hg : IsDDMLabeling G g := edgeless_ddm n
     have hl := (cycleLabel_iff hL n e).mpr he
     have hl' : WeightedSum.CycleLabel (Fintype.card (Fin n)) (oneBased e) := by simpa using hl
     have hG : Std.Asymm G.Adj := asymm_def.mpr (by simp [G])

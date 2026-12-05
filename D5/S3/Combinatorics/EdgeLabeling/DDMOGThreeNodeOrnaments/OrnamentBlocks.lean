@@ -4,7 +4,7 @@
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Shifted blocks realizing three-node triangle and quadrilateral families. -/
+   digest: Shifted blocks realizing three- and four-node triangle and quadrilateral families. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 import Mathlib.Data.Vector.Basic
@@ -116,7 +116,7 @@ private theorem balanced_shiftedAppend {n p q L : ℕ} {a : Fin p × Fin L ≃ F
   rw [weightSum_shiftedAppend, weightSum_shiftedAppend, ha k, hb k]
 
 /-- Equal sign counts and equal sums of one-based offsets imply balance at every base order. -/
-private theorem balanced_of_sign_counts {α : Type*} [Fintype α] {m : ℕ}
+theorem balanced_of_sign_counts {α : Type*} [Fintype α] {m : ℕ}
     {e : α ≃ Fin m} {w : α → ℤ}
     (counts : ∀ k ∈ magnitudes w, (positive w k).card = (negative w k).card)
     (offsets : Balanced 0 e w) (n : ℕ) : Balanced n e w := by
@@ -128,7 +128,7 @@ private theorem balanced_of_sign_counts {α : Type*} [Fintype α] {m : ℕ}
   rw [hoff]
 
 /-- Read a permutation of the zero-based offsets in row order. -/
-private noncomputable def table {p L : ℕ} (data : Vector (Fin (p * L)) (p * L))
+noncomputable def table {p L : ℕ} (data : Vector (Fin (p * L)) (p * L))
     (inj : Function.Injective data.get) : Fin p × Fin L ≃ Fin (p * L) :=
   finProdFinEquiv.trans (Equiv.ofBijective data.get
     ((Fintype.bijective_iff_injective_and_card _).mpr ⟨inj, rfl⟩))
@@ -147,7 +147,7 @@ private noncomputable def triangleNine : Fin 9 × Fin 3 ≃ Fin (9 * 3) :=
 private noncomputable def quadrilateralTwo : Fin 2 × Fin 4 ≃ Fin (2 * 4) :=
   table #v[0, 1, 2, 3,  4, 6, 5, 7] (by decide)
 
-private def HasMagnitudes (n p L : ℕ) (s : Finset ℕ) : Prop :=
+def HasMagnitudes (n p L : ℕ) (s : Finset ℕ) : Prop :=
   ∃ e : Fin p × Fin L ≃ Fin (p * L), Balanced n e (rowWeight e) ∧ magnitudes (rowWeight e) = s
 
 private theorem HasMagnitudes.append {n p q L : ℕ} {s t : Finset ℕ}
@@ -158,7 +158,7 @@ private theorem HasMagnitudes.append {n p q L : ℕ} {s t : Finset ℕ}
   exact ⟨shiftedAppend a b, balanced_shiftedAppend hba hbb,
     by rw [magnitudes_shiftedAppend, hsa, hsb]⟩
 
-private theorem HasMagnitudes.append_repeat {n p q L : ℕ} {s t : Finset ℕ}
+theorem HasMagnitudes.append_repeat {n p q L : ℕ} {s t : Finset ℕ}
     (seed : HasMagnitudes n p L s) (block : ∀ m, HasMagnitudes m q L t) (ht : t ⊆ s)
     (k : ℕ) : HasMagnitudes n (p + q * k) L s := by
   induction k with
@@ -198,7 +198,7 @@ private theorem triangleNine_valid : HasMagnitudes 10 9 3 {1, 2, 3} := by
   unfold Balanced
   decide
 
-private theorem quadrilateralTwo_valid (n : ℕ) : HasMagnitudes n 2 4 {1, 2} := by
+theorem quadrilateralTwo_valid (n : ℕ) : HasMagnitudes n 2 4 {1, 2} := by
   refine ⟨quadrilateralTwo, balanced_of_sign_counts ?_ ?_ n, by decide⟩
   · decide
   · unfold Balanced
@@ -262,5 +262,74 @@ theorem quadrilaterals_upper_family {p n : ℕ} (hn : 3 ≤ n) (hp : p = 5 ∨ 6
     obtain ⟨j, rfl⟩ : ∃ j : ℕ, p = 6 + 2 * j := ⟨_, he⟩
     exact ((quadrilateralSix_valid n).append_repeat quadrilateralTwo_valid
       quadrilateralTwo_subset j).threeAttachments hn
+
+private theorem quadrilateralOne_valid (n : ℕ) : HasMagnitudes n 1 4 {1} := by
+  let e := table (p := 1) (L := 4) #v[0, 2, 1, 3] (by decide)
+  refine ⟨e, balanced_of_sign_counts ?_ ?_ n, by decide⟩
+  · decide
+  · unfold Balanced
+    decide
+
+private theorem quadrilateralFour_valid (n : ℕ) : HasMagnitudes n 4 4 {1, 2, 3, 4} := by
+  let e := table (p := 4) (L := 4)
+    #v[0, 1, 2, 3,  4, 6, 5, 7,  8, 9, 11, 13,  10, 12, 14, 15] (by decide)
+  refine ⟨e, balanced_of_sign_counts ?_ ?_ n, by decide⟩
+  · decide
+  · unfold Balanced
+    decide
+
+/-- Four quadrilaterals followed by single quadrilaterals give every larger count. -/
+theorem fourNode_quadrilaterals {n p : ℕ} (hp : 4 ≤ p) :
+    HasMagnitudes n p 4 {1, 2, 3, 4} := by
+  have h := (quadrilateralFour_valid n).append_repeat quadrilateralOne_valid (by decide) (p - 4)
+  rwa [Nat.one_mul, Nat.add_sub_of_le hp] at h
+
+private theorem triangleFour_even_valid (n : ℕ) : HasMagnitudes n 4 3 {2, 4} := by
+  let e := table (p := 4) (L := 3)
+    #v[0, 2, 4,  1, 5, 3,  6, 10, 8,  7, 9, 11] (by decide)
+  refine ⟨e, balanced_of_sign_counts ?_ ?_ n, by decide⟩
+  · decide
+  · unfold Balanced
+    decide
+
+private theorem triangleEight_fourNode_valid (n : ℕ) : HasMagnitudes n 8 3 {1, 2, 3, 4} := by
+  have h := (triangleFour_valid n).append (triangleFour_even_valid (n + 4 * 3))
+  rwa [show ({1, 2, 3} : Finset ℕ) ∪ {2, 4} = {1, 2, 3, 4} by decide] at h
+
+/-- A multiple of four at least eight uses two four-triangle blocks, then repeats
+the block of support `{1, 2, 3}`. -/
+theorem fourNode_triangles_multiple {n p : ℕ} (hp : 8 ≤ p) (hmod : p % 4 = 0) :
+    HasMagnitudes n p 3 {1, 2, 3, 4} := by
+  have he : p = 8 + 4 * ((p - 8) / 4) := by omega
+  rw [he]
+  exact (triangleEight_fourNode_valid n).append_repeat triangleFour_valid (by decide) _
+
+/-- The odd seeds balance at orders seven and four, respectively. Further
+four-triangle blocks preserve balance and the four magnitudes. -/
+theorem fourNode_triangles_odd {p : ℕ} (hp : 7 ≤ p) (hodd : p % 2 = 1) :
+    HasMagnitudes (if p % 4 = 3 then 7 else 4) p 3 {1, 2, 3, 4} := by
+  by_cases hmod : p % 4 = 3
+  · have he : p = 7 + 4 * ((p - 7) / 4) := by omega
+    simp only [ite_eq_left hmod]
+    rw [he]
+    let e := table (p := 7) (L := 3)
+      #v[0, 1, 2,  3, 4, 5,  6, 9, 10,  7, 11, 8,  12, 14, 13,  15, 19, 18,  16, 17, 20]
+      (by decide)
+    have seed : HasMagnitudes 7 7 3 {1, 2, 3, 4} := by
+      refine ⟨e, ?_, by decide⟩
+      unfold Balanced
+      decide
+    exact seed.append_repeat triangleFour_valid (by decide) _
+  · have he : p = 9 + 4 * ((p - 9) / 4) := by omega
+    simp only [ite_eq_right hmod]
+    rw [he]
+    let e := table (p := 9) (L := 3)
+      #v[0, 1, 2,  3, 4, 5,  6, 8, 7,  9, 10, 11,  12, 14, 13,
+        15, 16, 19,  17, 21, 18,  20, 24, 23,  22, 25, 26] (by decide)
+    have seed : HasMagnitudes 4 9 3 {1, 2, 3, 4} := by
+      refine ⟨e, ?_, by decide⟩
+      unfold Balanced
+      decide
+    exact seed.append_repeat triangleFour_valid (by decide) _
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks

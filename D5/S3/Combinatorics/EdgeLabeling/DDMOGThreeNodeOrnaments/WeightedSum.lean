@@ -9,7 +9,7 @@
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
 
 /-! Upper bounds and the unshifted weighted-sum correspondence for arXiv:2611.10196v1,
-Definitions 1.4–1.5 and Question 1.10 with three attachment nodes. -/
+Definitions 1.4–1.5 and Question 1.10. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -84,9 +84,11 @@ def sideSum (n : ℕ) (o : Positions p L → ℤ) (a : ℤ) : ℤ :=
 
 /-- Use every offset from 1 to pL once. Each active magnitude is a base label,
 and its positive and negative signed classes have equal sums of shifted labels. -/
-def CycleLabel (n : ℕ) (o : Positions p L → ℤ) : Prop :=
-  IsConsecutiveLabeling o ∧ (magnitudes o).card = 3 ∧
+def CycleLabelAt (s n : ℕ) (o : Positions p L → ℤ) : Prop :=
+  IsConsecutiveLabeling o ∧ (magnitudes o).card = s ∧
     ∀ a ∈ magnitudes o, a ≤ (n : ℤ) ∧ sideSum n o a = sideSum n o (-a)
+
+def CycleLabel (n : ℕ) (o : Positions p L → ℤ) : Prop := CycleLabelAt 3 n o
 
 private theorem cycleWeight_eq_weight (n : ℕ) (o : Positions p L → ℤ) (x : Positions p L) :
     weight (cycles p L) (shiftedLabels n o) x = cycleWeight o x := by
@@ -385,12 +387,12 @@ private theorem joined_base_weight (G : Digraph V) (g : V → ℤ)
   omega
 
 /-- At shift zero, the ordered-offset predicate is equivalent to the
-three-node graph condition on every base DDM labeling. -/
-private theorem cycleLabel_iff_attachment {G : Digraph V} {g : V → ℤ}
+graph condition on every base DDM labeling. -/
+private theorem cycleLabelAt_iff_attachment {s : ℕ} {G : Digraph V} {g : V → ℤ}
     (hL : 3 ≤ L) (hG : Std.Asymm G.Adj)
     (hg : IsDDMLabeling G g) (o : Positions p L → ℤ) :
-    CycleLabel (Fintype.card V) o ↔
-      UnshiftedAttachment 3 G g (cycles p L) (shiftedLabels (Fintype.card V) o) := by
+    CycleLabelAt s (Fintype.card V) o ↔
+      UnshiftedAttachment s G g (cycles p L) (shiftedLabels (Fintype.card V) o) := by
   constructor
   · rintro ⟨ho, hcard, hbalance⟩
     have hh := (shifted_bijOn_iff (Fintype.card V) o).mpr ho
@@ -429,20 +431,27 @@ private theorem cycleLabel_iff_attachment {G : Digraph V} {g : V → ℤ}
       exact ⟨hle, by omega⟩
 
 /-- Existential form with the graph's ornament label function as the witness. -/
-theorem exists_cycleLabel_iff_attachment {G : Digraph V} {g : V → ℤ}
+theorem exists_cycleLabelAt_iff_attachment {s : ℕ} {G : Digraph V} {g : V → ℤ}
     (hL : 3 ≤ L) (hG : Std.Asymm G.Adj) (hg : IsDDMLabeling G g) :
-    (∃ o : Positions p L → ℤ, CycleLabel (Fintype.card V) o) ↔
-      ∃ h : Positions p L → ℤ, UnshiftedAttachment 3 G g (cycles p L) h := by
+    (∃ o : Positions p L → ℤ, CycleLabelAt s (Fintype.card V) o) ↔
+      ∃ h : Positions p L → ℤ, UnshiftedAttachment s G g (cycles p L) h := by
   constructor
   · rintro ⟨o, ho⟩
-    exact ⟨_, (cycleLabel_iff_attachment hL hG hg o).mp ho⟩
+    exact ⟨_, (cycleLabelAt_iff_attachment hL hG hg o).mp ho⟩
   · rintro ⟨h, hh⟩
     let o : Positions p L → ℤ := fun x => h x - Fintype.card V
     have he : shiftedLabels (Fintype.card V) o = h := by
       funext x
       simp only [shiftedLabels, o]
       omega
-    exact ⟨o, (cycleLabel_iff_attachment hL hG hg o).mpr (he ▸ hh)⟩
+    exact ⟨o, (cycleLabelAt_iff_attachment hL hG hg o).mpr (he ▸ hh)⟩
+
+/-- The three-attachment instance of the weighted-sum correspondence. -/
+theorem exists_cycleLabel_iff_attachment {G : Digraph V} {g : V → ℤ}
+    (hL : 3 ≤ L) (hG : Std.Asymm G.Adj) (hg : IsDDMLabeling G g) :
+    (∃ o : Positions p L → ℤ, CycleLabel (Fintype.card V) o) ↔
+      ∃ h : Positions p L → ℤ, UnshiftedAttachment 3 G g (cycles p L) h :=
+  exists_cycleLabelAt_iff_attachment hL hG hg
 
 end Correspondence
 
