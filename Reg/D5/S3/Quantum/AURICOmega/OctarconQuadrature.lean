@@ -63,8 +63,8 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "fn", "arg", "fn", "arg", "fn", "arg", "fn", "arg"]
-      stateBinder := 0
+      path := #["fn", "arg", "arg", "body", "fn", "arg", "body", "body", "arg", "arg"]
+      stateBinder := 1
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
