@@ -15,5 +15,5 @@ url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/do
 checksum = "sha256:d76999aaf4ed1f94f763d46906c0023c034a3b5bbc4f13200544acf0c6f6db16"
 
 [vars]
-filemap_yaml_subset_parser_sha256 = "cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"
+filemap_yaml_subset_parser_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
 filemap_registered_check_materials_sha256 = "6e08ae68e37ebbadc518dc68f0f4b243e8b99094a2d5cfcd4e9dd741b93f8241"
