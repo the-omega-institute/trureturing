@@ -18,7 +18,7 @@ open D5.S3.Combinatorics.Geometry.Ehrhart.TwoHeightCardinality
 
 /-- Tsuchiya, Question 4.6. Coordinates are taken in the affine lattice of the polytope. -/
 theorem tsuchiya_question_4_6 {d : ℕ} (P : LatticePolytope d)
-    (a b k : ℕ) (_ha : 1 ≤ a) (hb : 2 ≤ b) (hk : 2 ≤ k)
+    (a b k : ℕ) (hb : 2 ≤ b) (hk : 2 ≤ k)
     (h : hStar d (ehrhart P.carrier) =
       1 + C (a : ℤ) * X ^ k + C (b : ℤ) * X ^ (2 * k)) :
     normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1) := by
