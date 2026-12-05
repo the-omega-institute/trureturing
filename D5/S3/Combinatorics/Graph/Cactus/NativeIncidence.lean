@@ -15,7 +15,9 @@ import Mathlib.Basic.Finite.Sum
 
 /-! # Native cactus incidence tree
 
-The incidence graph of the original vertices and edge blocks is a tree. This is part of the maximum direction of arXiv:2612.02504v1, §5.3(3).
+The incidence graph of the original vertices and edge blocks is a tree.
+This contributes to the maximum direction of §5.3(3) in
+https://arxiv.org/pdf/2612.02504v1#page=17.
 
 admission_basis: escape-witness.
 -/

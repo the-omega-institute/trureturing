@@ -12,7 +12,11 @@ import D5.S3.Combinatorics.Graph.Cactus.CycleEdgeFamilies
 
 /-! # Strict branch reattachment
 
-Moving a branch to a maximum rooted-count vertex strictly increases the total when the old root differs and the branch is nontrivial. This is part of the maximum direction of arXiv:2612.02504v1, §5.3(3).
+Moving a branch to a maximum rooted-count vertex strictly increases the total when the old root differs and the branch is nontrivial.
+This contributes to the maximum direction of §5.3(3) in
+https://arxiv.org/pdf/2612.02504v1#page=17.
+Lemma 32 gives the total-count comparison.
+See `Library/Combinatorics/alghafridossouolory2026connectedsets.md`.
 
 admission_basis: escape-witness.
 -/

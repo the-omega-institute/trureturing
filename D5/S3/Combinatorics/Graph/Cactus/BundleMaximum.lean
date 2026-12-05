@@ -16,7 +16,11 @@ import Mathlib.Data.Fintype.Powerset
 
 /-! # Maximum connected-set count of a cactus bundle
 
-Every maximizing cactus has a common block vertex, with a product of rooted counts and a sum of root-avoiding counts. This is part of the maximum direction of arXiv:2612.02504v1, §5.3(3).
+Every maximizing cactus has a common block vertex, with a product of rooted counts and a sum of root-avoiding counts.
+This contributes to the maximum direction of §5.3(3) in
+https://arxiv.org/pdf/2612.02504v1#page=17.
+Lemma 6 (G1) and Lemma 8 give the counts for a common root.
+See `Library/Combinatorics/alghafridossouolory2026connectedsets.md`.
 
 admission_basis: escape-witness.
 -/

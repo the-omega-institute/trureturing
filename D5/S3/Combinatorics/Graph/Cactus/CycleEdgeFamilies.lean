@@ -12,7 +12,9 @@ import Mathlib.Data.Set.Card
 
 /-! # Cycle edge sets at a cut
 
-Every simple cycle lies in one piece of a one-vertex separation. This is part of the maximum direction of arXiv:2612.02504v1, §5.3(3).
+Every simple cycle lies in one piece of a one-vertex separation.
+This contributes to the maximum direction of §5.3(3) in
+https://arxiv.org/pdf/2612.02504v1#page=17.
 
 admission_basis: escape-witness.
 -/

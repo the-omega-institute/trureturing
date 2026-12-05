@@ -54,7 +54,7 @@ internal sealed class CycleIntervalsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("cactus-complement-intervals-equiv"),
                 DeclarationHandle.Create(Prefix + "complementIntervalsEquiv"), H("Complementation into the gaps"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("On the standard cycle of order k=m+3, let the finite mark set M contain the anchor a and take the boundaries to be the marked offsets together with k. Complementation gives an equivalence from marked connected sets to the full-cycle case or an admissible pair (l,r) in deletedIntervals k B, where B is that boundary set. The full cycle has empty complement. Otherwise the complement is the unique interval with offsets l < (x−a).val ≤ r. Its left endpoint may be a boundary."))), DescribeRole.Definition),
+                Blocks(Paragraph(Text("On the standard cycle of order k=m+3, let the finite mark set M contain the anchor a and take the boundaries to be the marked offsets together with k. The forward map sends none to the full cycle and an admissible pair (l,r) in deletedIntervals k B to the complement of the interval with offsets l < (x−a).val ≤ r, where B is the boundary set. The inverse sends the full cycle to none and every proper marked connected set to the unique pair for its complement. The left endpoint may be a boundary."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("cactus-gaps"),
                 DeclarationHandle.Create(Prefix + "gaps"), H("Consecutive boundary pairs"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),

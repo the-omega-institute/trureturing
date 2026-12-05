@@ -134,7 +134,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/CycleIntervals.complementInter
 
 *Commentary.*
 
-On the standard cycle of order k=m+3, let the finite mark set M contain the anchor a and take the boundaries to be the marked offsets together with k. Complementation gives an equivalence from marked connected sets to the full-cycle case or an admissible pair (l,r) in deletedIntervals k B, where B is that boundary set. The full cycle has empty complement. Otherwise the complement is the unique interval with offsets l < (x−a).val ≤ r. Its left endpoint may be a boundary.
+On the standard cycle of order k=m+3, let the finite mark set M contain the anchor a and take the boundaries to be the marked offsets together with k. The forward map sends none to the full cycle and an admissible pair (l,r) in deletedIntervals k B to the complement of the interval with offsets l < (x−a).val ≤ r, where B is the boundary set. The inverse sends the full cycle to none and every proper marked connected set to the unique pair for its complement. The left endpoint may be a boundary.
 
 **Definition 1.12 (Consecutive boundary pairs).**
 

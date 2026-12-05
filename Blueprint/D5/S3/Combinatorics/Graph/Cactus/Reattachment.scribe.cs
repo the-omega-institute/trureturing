@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Cactus;
 internal sealed class ReattachmentDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Cactus/Reattachment.";
-    private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/dossouolory2026extremalcacti");
+    private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/alghafridossouolory2026connectedsets");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Move one side of a one-vertex separation from a to a vertex r on the trunk. The comparison records both the total count and the count through the destination.",
@@ -67,7 +67,7 @@ internal sealed class ReattachmentDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("cactus-rooted-mul"),
                 DeclarationHandle.Create(Prefix + "rooted_mul"), H("Rooted product across a cut"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Paper),
-                Blocks(Paragraph(Text("Under OneCut G a L R, the rooted count at a on L ∪ R is the product of the rooted counts at a on L and R. Restriction to the two sides identifies the rooted sets with pairs of rooted sets in the pieces. This is the rooted identity in Lemma 4."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Under OneCut G a L R, the rooted count at a on L ∪ R is the product of the rooted counts at a on L and R. Restriction to the two sides identifies the rooted sets with pairs of rooted sets in the pieces. This is the one-vertex core case of Lemma 6(b), recorded as (G1)."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-rooted-add"),
                 DeclarationHandle.Create(Prefix + "rooted_add"), H("Count through a trunk vertex"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
@@ -83,7 +83,7 @@ internal sealed class ReattachmentDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("cactus-move-counts"),
                 DeclarationHandle.Create(Prefix + "move_counts"), H("The three reattachment identities"),
                 StatementSource.FromAuthor(Disp(Seq(Seq(Parenthesized(Seq(Seq(new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("total"))), [FormulaDsl.Id("H")]), Sp, Plus, Sp, Seq(FormulaDsl.Id("v"), Sp, Cdot, Sp, FormulaDsl.Id("x"))), Sp, Eq, Sp, Seq(new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("total"))), [FormulaDsl.Id("G")]), Sp, Plus, Sp, Seq(FormulaDsl.Id("v"), Sp, Cdot, Sp, FormulaDsl.Id("y"))))), Sp, Land, Sp, Parenthesized(Seq(new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("rooted"))), [FormulaDsl.Id("H"), FormulaDsl.Id("r")]), Sp, Eq, Sp, Seq(Parenthesized(Seq(FormulaDsl.Id("v"), Sp, Plus, Sp, D(1))), Sp, Cdot, Sp, FormulaDsl.Id("y"))))), Sp, Land, Sp, Parenthesized(Seq(new Formula.Apply(Seq(Operatorname, Grp(FormulaDsl.Id("rooted"))), [FormulaDsl.Id("G"), FormulaDsl.Id("r")]), Sp, Eq, Sp, Seq(FormulaDsl.Id("y"), Sp, Plus, Sp, Seq(FormulaDsl.Id("v"), Sp, Cdot, Sp, FormulaDsl.Id("z")))))))), AssessedProvenance.FromRepo(Paper),
-                Blocks(Paragraph(Text("Let G have a finite vertex type and suppose OneCut G a L R, L ∪ R is the entire vertex type, and r belongs to L. Write H = move G a r L R, x = rooted G a L, y = rooted G r L, z = joint G a r L, and v = rooted G a R − 1. Under these same hypotheses the new total plus vx equals the old total plus vy, the new rooted count at r is (v+1)y, and the old rooted count at r is y+vz. The total-count comparison is the re-hanging identity of Lemma 5 written without subtracting natural counts."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Let G have a finite vertex type and suppose OneCut G a L R, L ∪ R is the entire vertex type, and r belongs to L. Write H = move G a r L R, x = rooted G a L, y = rooted G r L, z = joint G a r L, and v = rooted G a R − 1. Under these same hypotheses the new total plus vx equals the old total plus vy, the new rooted count at r is (v+1)y, and the old rooted count at r is y+vz. The total-count comparison is the re-hanging identity of Lemma 32 written without subtracting natural counts."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-move-strict"),
                 DeclarationHandle.Create(Prefix + "move_strict"), H("Strict improvement at the destination"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Paper),

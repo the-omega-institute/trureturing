@@ -2,7 +2,7 @@
 
 ## Abstract
 
-For order n and d cycles of common length k at least three, the bridge count is e=n-1-d(k-1). The sharp maximum is attained by identifying one vertex of each cycle and each bridge to a common root. This gives the maximum direction of arXiv:2612.02504v1, Section 5.3(3).
+For order n and d cycles of common length k at least three, the bridge count is e=n-1-d(k-1). The sharp maximum is attained by identifying one vertex of each cycle and each bridge to a common root. This answers the maximum direction of §5.3(3). <https://arxiv.org/pdf/2612.02504v1#page=17>
 
 **Definition 1.1 (Indices of the bundle pieces).**
 
@@ -108,7 +108,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/MaximumEndpoint.maximum_iso`
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+*Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
@@ -170,7 +170,7 @@ $$(\operatorname{total}\left(G\right) \le \operatorname{maximumValue}\left(k, d,
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+*Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
@@ -184,7 +184,7 @@ $$\exists H : \operatorname{SimpleGraph}\left(\operatorname{Fin}\left(n\right)\r
 
 *Source.* Repository-derived.
 
-*Acknowledgement.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+*Acknowledgement.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 

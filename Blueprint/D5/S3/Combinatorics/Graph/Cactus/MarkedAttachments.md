@@ -94,11 +94,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/Cactus/MarkedAttachments.total_count`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Cactus/MarkedAttachments.total_count` (`✓ std3`). ∎
 
-*Citation.* Audace A. V. Dossou-Olory, Ahmed Alghafri, and J. Léon Gnonlonfoun (2026). *Extremal cacti for the number of connected sets*. URL: <https://arxiv.org/pdf/2612.02504v1>.
+*Citation.* Ahmed Alghafri, Audace A. V. Dossou-Olory (2026). *Graphs with a given number of cut vertices and the fewest connected induced subgraphs*. DOI: [10.48550/arXiv.2612.00029](https://doi.org/10.48550/arXiv.2612.00029). URL: <https://arxiv.org/abs/2612.00029v1>.
 
 *Commentary.*
 
-Let G be a simple graph on a finite vertex type and suppose OneCut G a L R. The connected-set count on L ∪ R plus one equals the sum of the counts on L and R plus the product of their rooted excesses at a. Each excess is its rooted count minus one. The extra one corrects for the cut singleton counted on both sides. This is the count of Lemma 4 in Dossou-Olory, Alghafri, and Gnonlonfoun expressed in terms of the two side totals.
+Let G be a simple graph on a finite vertex type and suppose OneCut G a L R. The connected-set count on L ∪ R plus one equals the sum of the counts on L and R plus the product of their rooted excesses at a. Each excess is its rooted count minus one. The extra one corrects for the cut singleton counted on both sides. Lemma 6(a) gives the same count by gluing one side to the other.
 
 **Theorem 1.9 (Connectivity of a one-cut union).**
 

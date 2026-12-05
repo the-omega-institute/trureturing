@@ -17,7 +17,11 @@ import Mathlib.Data.Set.Finite.Lattice
 
 /-! # Connected intervals in a cycle
 
-Complementation counts marked connected induced sets by the intervals in their gaps. This is part of the maximum direction of arXiv:2612.02504v1, §5.3(3).
+Complementation counts marked connected induced sets by the intervals in their gaps.
+This contributes to the maximum direction of §5.3(3) in
+https://arxiv.org/pdf/2612.02504v1#page=17.
+Lemma 8 gives the cycle counts.
+See `Library/Combinatorics/alghafridossouolory2026connectedsets.md`.
 
 admission_basis: escape-witness.
 -/

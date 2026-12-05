@@ -15,7 +15,9 @@ import Mathlib.Combinatorics.SimpleGraph.Matching
 
 /-! # Sharp maximum for cacti of prescribed cycle length
 
-The bound is attained for every feasible order, and equality characterizes the canonical bundle up to isomorphism. This is part of the maximum direction of arXiv:2612.02504v1, §5.3(3).
+The bound is attained for every feasible order, and equality characterizes the canonical bundle up to isomorphism.
+This contributes to the maximum direction of §5.3(3) in
+https://arxiv.org/pdf/2612.02504v1#page=17.
 
 admission_basis: escape-witness.
 -/

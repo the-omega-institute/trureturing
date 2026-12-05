@@ -12,7 +12,11 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-! # Marked sets across one cut
 
-Restriction and union give marked induced-set counts at a one-vertex cut. This is part of the maximum direction of arXiv:2612.02504v1, §5.3(3).
+Restriction and union give marked induced-set counts at a one-vertex cut.
+This contributes to the maximum direction of §5.3(3) in
+https://arxiv.org/pdf/2612.02504v1#page=17.
+Lemma 6 gives the gluing identities.
+See `Library/Combinatorics/alghafridossouolory2026connectedsets.md`.
 
 admission_basis: escape-witness.
 -/

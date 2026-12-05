@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Cactus;
 internal sealed class MarkedAttachmentsDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Cactus/MarkedAttachments.";
-    private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/dossouolory2026extremalcacti");
+    private static readonly LibraryNoteRef Paper = LibraryNoteRef.Create("D5/L/Combinatorics/alghafridossouolory2026connectedsets");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A connected induced set through a specified mark can be restricted to the two pieces of a one-vertex separation. Counting the inverse unions links the published one-root identities with a root at any vertex of the trunk.",
@@ -43,7 +43,7 @@ internal sealed class MarkedAttachmentsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("cactus-total-count"),
                 DeclarationHandle.Create(Prefix + "total_count"), H("Total count at a cut"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromLiterature(Paper),
-                Blocks(Paragraph(Text("Let G be a simple graph on a finite vertex type and suppose OneCut G a L R. The connected-set count on L ∪ R plus one equals the sum of the counts on L and R plus the product of their rooted excesses at a. Each excess is its rooted count minus one. The extra one corrects for the cut singleton counted on both sides. This is the count of Lemma 4 in Dossou-Olory, Alghafri, and Gnonlonfoun expressed in terms of the two side totals."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("Let G be a simple graph on a finite vertex type and suppose OneCut G a L R. The connected-set count on L ∪ R plus one equals the sum of the counts on L and R plus the product of their rooted excesses at a. Each excess is its rooted count minus one. The extra one corrects for the cut singleton counted on both sides. Lemma 6(a) gives the same count by gluing one side to the other."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("cactus-connected-iff"),
                 DeclarationHandle.Create(Prefix + "connected_iff"), H("Connectivity of a one-cut union"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
