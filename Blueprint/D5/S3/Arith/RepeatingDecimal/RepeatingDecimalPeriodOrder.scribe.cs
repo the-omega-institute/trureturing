@@ -24,10 +24,12 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
             Entry("remainder-period-order", "remainder_periodic_iff", "Periods of the remainder stream",
                 RemainderFormula(),
                 "For natural b, p, q with p<q and every natural k, r(n+k)=r(n) holds for every n "
-                + "exactly when ord divides k. Reading the conserved invariant q P(n)+r(n)=b^n p "
-                + "modulo q gives r(n)=b^n p in ZMod q, and since every remainder lies below q, "
-                + "the stream has period k exactly when r(k)=p. In ZMod q this return is b^k p=p, "
-                + "which after cancelling gcd(p,q) is b^k=1 in ZMod(q/gcd(p,q)). No coprimality of "
+                + "exactly when ord divides k. From position k on, the stream is long division "
+                + "restarted at r(k), so k is a period exactly when r(k)=r(0)=p. Reading the "
+                + "conserved invariant q P(n)+r(n)=b^n p modulo q gives r(n)=b^n p in ZMod q. Since "
+                + "r(k) and p both lie below q, the equality r(k)=p of natural numbers is equivalent "
+                + "to b^k p=p in ZMod q, which after cancelling gcd(p,q) is b^k=1 in "
+                + "ZMod(q/gcd(p,q)). No coprimality of "
                 + "b or p with q is assumed: for b=10, p=2, q=14 the remainders 2,6,4,12,8,10 repeat "
                 + "with period 6, the order of 10 modulo 7, although 10 is not a unit modulo 14; for "
                 + "b=10, p=1, q=6 the order is 0 and no positive shift is a period. The hypothesis "
@@ -42,7 +44,9 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
                 + "Conversely, for b>1 the bound q<b^q makes the window statement below apply with "
                 + "m=q; for b=1 every remainder equals p, every digit is 0, and the order of 1 is 1. "
                 + "The hypothesis b>0 is necessary: in base 0 every digit is 0, so b=0, p=1, q=2 has "
-                + "digit period 1, while 0 has order 0 in ZMod 2.",
+                + "digit period 1, while 0 has order 0 in ZMod 2. The hypothesis p<q is necessary "
+                + "as well: for b=10, p=8, q=7 the digits d(0)=11 and d(6)=1 differ, so 6 is not a "
+                + "digit period, although 10 has order 6 modulo 7.",
                 AssessedProvenance.FromLiterature(Source)),
             Entry("digit-window-order", "digit_window_iff", "A finite digit window detects the periods",
                 WindowFormula(),
@@ -59,7 +63,10 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
                 + "b=10, p=2, q=14 and m=1 the bound holds since 14/gcd(2,14)=7<=10, although 10<14, "
                 + "and the first digit returns exactly at the multiples of 6. The bound cannot be "
                 + "dropped: for b=10, p=3, q=17 and m=1, where 17/gcd(3,17)=17>10, the expansion "
-                + "3/17=0.1764705882352941... has d(15)=d(0)=1, although 10 has order 16 modulo 17.",
+                + "3/17=0.1764705882352941... has d(15)=d(0)=1, although 10 has order 16 modulo 17. "
+                + "The hypothesis p<q cannot be dropped either: for b=10, p=8, q=7 and m=1 the bound "
+                + "7/gcd(8,7)=7<=10 holds and 6 divides the order 6 of 10 modulo 7, but d(6)=1 "
+                + "differs from d(0)=11.",
                 AssessedProvenance.FromRepo(Source)),
             Paragraph(Text("In base 10 with p=1 and q=7, the remainders 1,3,2,6,4,5 and the digits "
                 + "1,4,2,8,5,7 both have least period 6, the order of 10 modulo 7. Since 10>=7, the "
@@ -70,7 +77,11 @@ internal sealed class RepeatingDecimalPeriodOrderDocument : IScribeDocumentDefin
                 + "period after removing the factors 2 and 5 from the denominator. The arbitrary "
                 + "base, the unreduced numerator through q/gcd(p,q), the order-zero boundary for "
                 + "purely periodic streams and the finite digit window are proved here for the "
-                + "recursively generated long-division state. No novelty claim is made.")))));
+                + "recursively generated long-division state. The period in the MathWorld entry is "
+                + "the eventual period of the expansion, whereas the statements here concern pure "
+                + "periods of the streams from position 0: for 1/6=0.1666... the entry gives period 1, "
+                + "while here ord=0 and the streams have no positive pure period. Eventual periods "
+                + "and preperiods are not formalized here. No novelty claim is made.")))));
 
     private static DocumentBlock.Describe Entry(string id, string decl, string title, Formula formula,
         string text, AssessedProvenance provenance) => Describe.Lean(DescribeId.Create(id),
