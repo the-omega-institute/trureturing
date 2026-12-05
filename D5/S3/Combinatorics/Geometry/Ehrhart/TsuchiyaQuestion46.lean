@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A lattice polytope in Tsuchiya Question 4.6 has normalized volume one plus the two positive-degree coefficients, bounded by fourteen times one plus the upper coefficient. -/
+   digest: The Ehrhart numerator gives exact normalized volume one plus the two specified coefficients, with the uniform bound when the upper coefficient is at least two or the middle coefficient vanishes. -/
 
 import D5.S3.Combinatorics.Geometry.Ehrhart.LatticeSimplexVolume
 import D5.S3.Combinatorics.Geometry.Ehrhart.TwoHeightCardinality
@@ -18,11 +18,11 @@ open D5.S3.Combinatorics.Geometry.Ehrhart.TwoHeightCardinality
 
 /-- Tsuchiya, Question 4.6. Coordinates are taken in the affine lattice of the polytope. -/
 theorem tsuchiya_question_4_6 {d : ℕ} (P : LatticePolytope d)
-    (a b k : ℕ) (hb : 2 ≤ b) (hk : 2 ≤ k ∨ a = 0)
+    (a b k : ℕ) (hk : 2 ≤ k ∨ a = 0)
     (h : hStar d (ehrhart P.carrier) =
       1 + C (a : ℤ) * X ^ k + C (b : ℤ) * X ^ (2 * k)) :
     normalizedVolume P.carrier = 1 + (a : ℝ) + (b : ℝ) ∧
-      normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1) := by
+      ((2 ≤ b ∨ a = 0) → normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1)) := by
   classical
   have h1 : coeff 1 (hStar d (ehrhart P.carrier)) = 0 := by
     rw [h]
@@ -56,17 +56,33 @@ theorem tsuchiya_question_4_6 {d : ℕ} (P : LatticePolytope d)
     calc
       g.val i = (representative A g i : Circle) := (circle_rep _).symm
       _ = 0 := hr ▸ AddCircle.coe_zero _
-  have hk₀ : 0 < k := by
-    by_contra! hnonpos
-    have hkzero : k = 0 := by omega
-    have hzeroFiber : (univ.filter fun g : Group A => ht g = 0) = {0} := by
-      ext g
-      simp only [mem_filter, mem_univ, true_and, mem_singleton]
-      exact ⟨hzero_only g, fun hg => hg.symm ▸ hz⟩
-    have he := hfiber 0
-    rw [hzeroFiber, card_singleton, hkzero] at he
-    simp at he
-    omega
+  have hzeroFiber : (univ.filter fun g : Group A => ht g = 0) = {0} := by
+    ext g
+    simp only [mem_filter, mem_univ, true_and, mem_singleton]
+    exact ⟨hzero_only g, fun hg => hg.symm ▸ hz⟩
+  by_cases hkzero : k = 0
+  · subst k
+    have hcoeff := hfiber 0
+    rw [hzeroFiber, card_singleton] at hcoeff
+    simp at hcoeff
+    have ha : a = 0 := by omega
+    have hb : b = 0 := by omega
+    subst a
+    subst b
+    have hall (g : Group A) : ht g = 0 := by
+      by_contra hn
+      have hcard := hfiber (ht g)
+      simp [coeff_one, hn] at hcard
+      exact hcard g.val g.property rfl
+    have huniv : (univ : Finset (Group A)) = {0} := by
+      rw [← hzeroFiber]
+      exact (filter_true_of_mem fun g _ => hall g).symm
+    have hvol : normalizedVolume P.carrier = 1 := by
+      rw [hP, normalizedVolume_simplex v, ← card_group A hA, Nat.card_eq_fintype_card,
+        ← card_univ, huniv, card_singleton, Nat.cast_one]
+    rw [hvol]
+    norm_num
+  have hk₀ : 0 < k := Nat.pos_of_ne_zero hkzero
   have htwo (g : Group A) (hg : g ≠ 0) : ht g = k ∨ ht g = 2 * k := by
     by_contra! hn
     have hpos : ht g ≠ 0 := fun he => hg (hzero_only g he)
@@ -116,14 +132,18 @@ theorem tsuchiya_question_4_6 {d : ℕ} (P : LatticePolytope d)
     omega
   have hvol : normalizedVolume P.carrier = (Fintype.card (Group A) : ℝ) := by
     rw [hP, normalizedVolume_simplex v, ← card_group A hA, Nat.card_eq_fintype_card]
-  refine ⟨?_, ?_⟩
-  · rw [hvol, htotal]
+  have hexact : normalizedVolume P.carrier = 1 + (a : ℝ) + (b : ℝ) := by
+    rw [hvol, htotal]
     push_cast
     rfl
+  refine ⟨hexact, ?_⟩
+  rintro (hb | ha)
   · have hG := card_le_fourteen_of_two_heights (coordinates A) ht k hk₀ hz htwo
       (height_add_neg A hrow) (hB.symm ▸ hb)
     rw [hB] at hG
     rw [hvol]
     exact_mod_cast hG
+  · rw [hexact, ha, Nat.cast_zero]
+    linarith [Nat.cast_nonneg (α := ℝ) b]
 
 end D5.S3.Combinatorics.Geometry.Ehrhart.SimplexHeightGroup

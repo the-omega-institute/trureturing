@@ -53,13 +53,13 @@ private theorem interval_volume (n : ℤ) (hn : n ≠ 0) :
 private def fakeNumerator : ℤ⟦X⟧ := 1 + C (1 : ℤ) * X ^ 2 + C (2 : ℤ) * X ^ 4
 
 private theorem rejected_law : ¬ (∀ {d : ℕ} (P : LatticePolytope d) (a b k : ℕ),
-    2 ≤ b → (2 ≤ k ∨ a = 0) →
+    (2 ≤ k ∨ a = 0) →
     fakeNumerator = 1 + C (a : ℤ) * X ^ k + C (b : ℤ) * X ^ (2 * k) →
     normalizedVolume P.carrier = 1 + (a : ℝ) + (b : ℝ) ∧
-      normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1)) := by
+      ((2 ≤ b ∨ a = 0) → normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1))) := by
   intro h
-  have bound := h (interval 43 (by decide)) 1 2 2 (by decide) (Or.inl (by decide)) rfl
-  have hVolumeBound := bound.2
+  have hVolumeBound :=
+    (h (interval 43 (by decide)) 1 2 2 (Or.inl (by decide)) rfl).2 (Or.inl (by decide))
   rw [interval_volume] at hVolumeBound
   norm_num at hVolumeBound
 
@@ -124,10 +124,10 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ {d : ℕ} (P : LatticePolytope d) (a b k : ℕ),
-    2 ≤ b → (2 ≤ k ∨ a = 0) →
+    (2 ≤ k ∨ a = 0) →
     R.readout () d P = 1 + C (a : ℤ) * X ^ k + C (b : ℤ) * X ^ (2 * k) →
     normalizedVolume P.carrier = 1 + (a : ℝ) + (b : ℝ) ∧
-      normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1)
+      ((2 ≤ b ∨ a = 0) → normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1))
 
 def family : Registration arena (type_of% (@tsuchiya_question_4_6)) where
   actual := actual
@@ -169,7 +169,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "domain", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "domain", "fn", "arg"]
       stateBinder := 1
       functionOperand := false
       stateOperand := none
