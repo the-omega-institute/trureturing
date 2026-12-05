@@ -1,5 +1,6 @@
+import { compilerProgress } from './progress.mjs';
 import { DefaultArtifactClient } from '@actions/artifact';
-import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,7 +12,7 @@ const targets = (env.LEAN_LAYER_TARGETS || '').trim().split(/\s+/).filter(Boolea
 const tmp = mkdtempSync(join(env.RUNNER_TEMP, 'layer-progress-'));
 const archiveDir = join(env.RUNNER_TEMP, 'lean-compile');
 const api = 'tools/scripts/worktree/lean_compile_layers.py';
-const helper = '.github/actions/lean-report-compile-checkpoint/progress.py';
+const progress = compilerProgress(process.cwd());
 const options = ['--stage', stage, '--artifacts', archiveDir, ...(targets.length ? ['--target', ...targets] : [])];
 const checkout = execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim();
 env.PROJECT_SEED = createHash('sha256').update(JSON.stringify([checkout, stage, targets])).digest('hex');
@@ -19,9 +20,6 @@ const dependencyPins = execFileSync('git', ['ls-tree', 'HEAD', '--', 'lean-toolc
 env.DEPENDENCY_SEED = createHash('sha256').update(dependencyPins).digest('hex');
 mkdirSync(archiveDir, {recursive: true});
 
-function progress(command, dir) {
-  execFileSync('python3', ['-B', helper, command, dir], {stdio: 'inherit'});
-}
 function compiler(seconds, probe, out) {
   const command = ['tools/scripts/report/report-supervisor.sh',
     '--role', 'lean-layer-' + stage, '--', 'python3', api, 'build', ...options];
@@ -32,7 +30,7 @@ function compiler(seconds, probe, out) {
     });
     let cut = false;
     const watch = probe ? setInterval(() => {
-      if (!cut && spawnSync('python3', ['-B', helper, 'changed', out], {stdio: 'ignore'}).status === 0) {
+      if (!cut && progress('changed', out) === 0) {
         cut = proc.kill('SIGTERM');
       }
     }, 1000) : undefined;

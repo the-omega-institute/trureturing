@@ -160,6 +160,7 @@ jobs:
             .github/actions/lean-compile-layer/*
             .github/actions/lean-compile-checkpoint/*
             .github/actions/lean-report-compile-checkpoint/progress.py
+            Meta/compile-progress/mise.toml
             .github/actions/lean-recover-layer/*
             Meta/verification-previous-base/mise.toml
             Meta/verification-selected-base/mise.toml
