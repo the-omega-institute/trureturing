@@ -84,14 +84,14 @@ theorem fourNode_minimum_lengths_ge_five {p : ℕ} (hp : 5 ≤ p) :
     obtain ⟨hL, _⟩ := h
     exact hL
   by_cases hcase : p = 5 ∨ p % 4 = 2
-  · rw [if_pos hcase]
+  · rw [ite_eq_left hcase]
     refine ⟨length_mem_of_magnitudes (by decide) (by decide : 4 ≤ 4)
       (fourNode_quadrilaterals (by omega)), ?_⟩
     intro L h
     have hL := lower h
     have hne : L ≠ 3 := fun he => triangles_unavailable hcase (he ▸ h)
     omega
-  · rw [if_neg hcase]
+  · rw [ite_eq_right hcase]
     refine ⟨?_, fun _ h => lower h⟩
     by_cases hmod : p % 4 = 0
     · exact length_mem_of_magnitudes (by decide) (by decide : 4 ≤ 4)

@@ -326,11 +326,11 @@ theorem fourNode_triangles_odd {p : ℕ} (hp : 7 ≤ p) (hodd : p % 2 = 1) :
     HasMagnitudes (if p % 4 = 3 then 7 else 4) p 3 {1, 2, 3, 4} := by
   by_cases hmod : p % 4 = 3
   · have he : p = 7 + 4 * ((p - 7) / 4) := by omega
-    simp only [if_pos hmod]
+    simp only [ite_eq_left hmod]
     rw [he]
     exact triangleSeven_fourNode_valid.append_repeat triangleFour_valid (by decide) _
   · have he : p = 9 + 4 * ((p - 9) / 4) := by omega
-    simp only [if_neg hmod]
+    simp only [ite_eq_right hmod]
     rw [he]
     exact triangleNine_fourNode_valid.append_repeat triangleFour_valid (by decide) _
 
