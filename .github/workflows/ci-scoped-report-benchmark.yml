@@ -45,6 +45,26 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          path: benchmark-cache-profile
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/benchmark-lake-seed/mise.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-cache-profile/Meta/benchmark-lake-seed
+          install_args: http:trureturing-compiler-publication
+          env: false
+          cache: false
+      - name: Resolve the pinned benchmark compiler cache
+        run: |
+          dir=benchmark-cache-profile/Meta/benchmark-lake-seed
+          binary=$(mise -C "$dir" which trureturing-compiler-publication)
+          echo "BENCHMARK_LAKE_SEED=$binary" >> "$GITHUB_ENV"
+          mv benchmark-cache-profile "$RUNNER_TEMP/benchmark-cache-profile"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
           path: benchmark-controller
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -344,7 +364,10 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
         run: |
           PATH="$BENCHMARK_DEPENDENCY_BIN:$PATH" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
+          issuer=$(jq -er '.source_sha' Meta/tools-release.json)
+          "$BENCHMARK_LAKE_SEED" restore-lake-seed --repository "$PWD" \
+            --targets-file "$RUNNER_TEMP/bench/targets" --issuer "$issuer" \
+            --utility-reader "$STRATALINT_LEAN_PRODUCER_DLL"
       - name: Prepare shared compiler inputs and time the candidate report additions
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
