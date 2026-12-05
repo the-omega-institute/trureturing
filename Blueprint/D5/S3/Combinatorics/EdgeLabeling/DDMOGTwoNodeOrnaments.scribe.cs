@@ -32,8 +32,9 @@ internal sealed class DDMOGTwoNodeOrnamentsDocument : IScribeDocumentDefinition
                     + "for four cycles and two attachment nodes via Theorem 1.6. Theorem 2.4 and "
                     + "Figure 5 attain length eight for a single cycle at every base order n ≥ 4 "
                     + "with the same cyclic label pattern used here up to reversal. Example 2.2 "
-                    + "attains length four for two cycles. The classification proves optimality "
-                    + "for one and two cycles and gives the exact minimum for every remaining "
+                    + "attains length four for two cycles using attachment labels {1, 3}. "
+                    + "The classification proves optimality for one and two cycles "
+                    + "and gives the exact minimum for every remaining "
                     + "positive count beyond these three cases.")),
                 Paragraph(Text("Each magnitude group contains at least three vertices. Parity "
                     + "excludes six vertices and triangles when p is two modulo four. With seven "
@@ -46,12 +47,21 @@ internal sealed class DDMOGTwoNodeOrnamentsDocument : IScribeDocumentDefinition
                     + "midpoint offsets sum to 15. Signed balance would force a midpoint offset m "
                     + "with 2m equal to the base order plus 15. The midpoint plus a is at most 9, "
                     + "and the base order is at least 2a. These bounds are incompatible.")),
-                Paragraph(Text("An octagon balances at base order four. A pair of quadrilaterals "
-                    + "balances at base order two and admits any number of shifted single "
-                    + "quadrilaterals. The four-triangle block can be repeated at base order two "
-                    + "or appended to the five- and seven-triangle seeds at base orders ten "
-                    + "and twenty-five, respectively. Appended blocks preserve the two magnitudes "
-                    + "and have equal positive and negative counts and offset sums at each magnitude."))),
+                Paragraph(Text("An octagon balances at base order four. The repository's "
+                    + "quadrilateral pair balances at base order two with attachment labels {1, 2}. "
+                    + "It admits any number of shifted single quadrilaterals with cyclic label "
+                    + "offsets (1,3,2,4), the j = 1 specialization of Table 3 and Corollary 2.6 "
+                    + "of arXiv:2611.10196v1. Each shifted quadrilateral attaches at label 1. "
+                    + "<https://arxiv.org/html/2611.10196v1#S2.T3> "
+                    + "<https://arxiv.org/html/2611.10196v1#S2.Thmtheorem6>")),
+                Paragraph(Text("The four-triangle block uses consecutive triples with orientations "
+                    + "F,R,R,F (forward, reverse, reverse, forward in label order). It is the "
+                    + "L = 3 specialization of Aceska–Lort–Ripperger, arXiv:2606.16001v1, "
+                    + "Case s = 2. The proof repeats it at base order two or appends it to "
+                    + "the five- and seven-triangle seeds at base orders ten and twenty-five, "
+                    + "respectively. Appended blocks preserve the two magnitudes "
+                    + "and have equal positive and negative counts and offset sums at each magnitude. "
+                    + "<https://arxiv.org/html/2606.16001v1#S3.SS1.SSS1>"))),
             DescribeRole.Theorem,
             openProblemResolutionClaim: new OpenProblemResolutionClaim(
                 ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-two-node-ornaments"),

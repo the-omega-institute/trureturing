@@ -32,7 +32,9 @@ both signed sums without individually balancing them.
 The paragraph following Question 1.10 already gives the minimum $L=3$ for
 $p=4$, $s=2$ via Theorem 1.6. Theorem 2.4 and Figure 5 attain $L=8$ for
 $p=1$ at every base order $n\ge 4$. Their cyclic label pattern agrees with
-the proof's octagon up to reversal. Example 2.2 attains $L=4$ for $p=2$.
+the proof's octagon up to reversal. Example 2.2 attains $L=4$ for $p=2$
+using attachment labels $\{1,3\}$. The repository's quadrilateral pair uses
+attachment labels $\{1,2\}$.
 [After Question 1.10](https://arxiv.org/html/2611.10196v1#S1.SS2.p2) · [Theorem 1.6](https://arxiv.org/html/2611.10196v1#S1.Thmtheorem6) · [Theorem 2.4](https://arxiv.org/html/2611.10196v1#S2.Thmtheorem4) · [Figure 5](https://arxiv.org/html/2611.10196v1#S2.F5) · [Example 2.2](https://arxiv.org/html/2611.10196v1#S2.Thmtheorem2)
 
 The contribution relative to the preprint is the exact classification for
@@ -63,10 +65,22 @@ attainment at the claimed length, contradicts the classification.
 ## Evidence
 
 The proof checks finite seeds for the octagon, two quadrilaterals, and four,
-five and seven triangles. Shifted four-triangle blocks extend the triangular
-seeds. Shifted single quadrilaterals extend the quadrilateral pair. The
-weighted-sum correspondence lifts these witnesses to the full joined graph
-and gives the lower bounds for every oriented DDM base.
+five and seven triangles. The repeated four-triangle block uses consecutive
+triples oriented forward, reverse, reverse, forward in label order
+($F,R,R,F$). It is the $L=3$ specialization of Aceska–Lort–Ripperger,
+arXiv:2606.16001v1, Case $s=2$. The proof repeats the block at base order
+two and appends shifted copies to the five- and seven-triangle seeds at
+base orders ten and twenty-five, respectively.
+[Case $s=2$](https://arxiv.org/html/2606.16001v1#S3.SS1.SSS1)
+
+The shifted single quadrilaterals that extend the repository pair use cyclic
+label offsets $(1,3,2,4)$. This is the $j=1$ specialization of Table 3 and
+Corollary 2.6 of arXiv:2611.10196v1. Each shifted quadrilateral attaches at
+label $1$.
+[Table 3](https://arxiv.org/html/2611.10196v1#S2.T3) · [Corollary 2.6](https://arxiv.org/html/2611.10196v1#S2.Thmtheorem6)
+
+The weighted-sum correspondence lifts these witnesses to the full joined
+graph and gives the lower bounds for every oriented DDM base.
 
 Escape registration remains unresolved. The attempted binding for the
 minimum theorem encounters `Nat.decLe` during source extraction, and the
