@@ -50,7 +50,7 @@ jobs:
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
-            /.github/scripts/check-staged-compiler.py
+            /Meta/staged-compiler-check/mise.toml
             /.github/actions/lean-publication-plan/
             /Meta/source-tool-route/mise.toml
             /Meta/analysis-toolchain/mise.toml
