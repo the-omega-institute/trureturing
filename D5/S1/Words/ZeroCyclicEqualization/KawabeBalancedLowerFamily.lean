@@ -404,57 +404,6 @@ theorem regular_label_endpoints (hp : 2 ≤ p) (shift : ℕ) (i : Fin w) :
   have hl : (regularLabel p w i).val = p + i.val := rfl
   simp [gap_left hp, gap_right, hl, show ¬ p + i.val < p - 1 by omega]
 
-private theorem regular_walk (hp : 2 ≤ p) (shift : ℕ) (b : Fin w) (k : ℕ) :
-    ∃ q : @Quiver.Path (Fin w) (graph p w shift).forward (cycAdd b (k * shift)) b,
-      @Quiver.Path.length _ (graph p w shift).forward _ _ q = k := by
-  let _ : Quiver (Fin w) := (graph p w shift).forward
-  induction k with
-  | zero =>
-    rw [Nat.zero_mul, cycAdd_zero]
-    exact ⟨.nil, rfl⟩
-  | succ k ih =>
-    obtain ⟨q, hq⟩ := ih
-    let j := cycAdd b (k * shift)
-    have he := regular_label_endpoints hp shift j
-    have ht : cycAdd j shift = cycAdd b ((k + 1) * shift) := by
-      rw [Nat.succ_mul, ← cycAdd_assoc]
-    let e : @Quiver.Hom (Fin w) (graph p w shift).forward (cycAdd b ((k + 1) * shift)) j :=
-      ⟨regularLabel p w j, he.2.trans ht, he.1⟩
-    exact ⟨e.toPath.comp q, by rw [Quiver.Path.length_comp, Quiver.Path.length_toPath, hq, Nat.add_comm]⟩
-
-private theorem coprime_regular_walk (hp : 2 ≤ p) {shift : ℕ} (h : Nat.Coprime shift w)
-    (a b : Fin w) :
-    ∃ q : @Quiver.Path (Fin w) (graph p w shift).forward a b,
-      @Quiver.Path.length _ (graph p w shift).forward _ _ q = (((a.val : ZMod w) - (b.val : ZMod w)) * (shift : ZMod w)⁻¹).val := by
-  let c := ((a.val : ZMod w) - (b.val : ZMod w)) * (shift : ZMod w)⁻¹
-  have hmul' : ((c.val * shift : ℕ) : ZMod w) = (a.val : ZMod w) - (b.val : ZMod w) := by
-    rw [Nat.cast_mul, ZMod.natCast_zmod_val]
-    dsimp [c]
-    rw [mul_assoc, mul_comm ((shift : ZMod w)⁻¹), ZMod.coe_mul_inv_eq_one _ h, mul_one]
-  have hstart : cycAdd b (c.val * shift) = a := by
-    have hcast : (((cycAdd b (c.val * shift)).val : ℕ) : ZMod w) = (a.val : ZMod w) := by
-      rw [cast_cycAdd, hmul']
-      ring
-    apply Fin.ext
-    simpa only [ZMod.val_natCast_of_lt (cycAdd b (c.val * shift)).isLt,
-      ZMod.val_natCast_of_lt a.isLt] using congrArg ZMod.val hcast
-  change ∃ q : @Quiver.Path (Fin w) (graph p w shift).forward a b,
-    @Quiver.Path.length _ (graph p w shift).forward _ _ q = c.val
-  rw [← hstart]
-  exact regular_walk hp shift b c.val
-
-private theorem path_potential_bound {V E : Type*} {G : Graph V E} {φ : V → ℤ}
-    (hφ : G.UnitPotential φ) {a b : V} (q : @Quiver.Path V G.forward a b) :
-    φ b - φ a ≤ (@Quiver.Path.length V G.forward _ _ q : ℤ) := by
-  let _ : Quiver V := G.forward
-  induction q with
-  | nil => simp
-  | @cons c d q e ih =>
-    have he := hφ e.val
-    rw [e.property.1, e.property.2] at he
-    simp only [Quiver.Path.length_cons, Nat.cast_add, Nat.cast_one]
-    omega
-
 private theorem shift_one_succ {m : ℕ} (i : Fin m) :
     cycAdd i.castSucc 1 = i.succ := by
   apply Fin.ext
