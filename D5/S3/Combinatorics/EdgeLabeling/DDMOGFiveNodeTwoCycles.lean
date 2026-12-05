@@ -8,6 +8,8 @@
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFamilies
 
+/-! The two-cycle, five-attachment case of Question 1.10 of arXiv:2611.10196v1. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -584,7 +586,6 @@ private theorem balanced_side_partition {α : Type*} [Fintype α] (e : α ≃ Fi
         card_union_of_disjoint ((disjoint_biUnion_left _ _ _).mpr pair_quad_disj),
         card_biUnion pairs_disj, sum_congr rfl ht_card, hquad_card]
       simp [hs_card]
-  -- Filtering the increasing label list lists the singleton set in increasing order.
   let singles := octagonLabels.filter fun x => x ∈ S
   have singles_order : singles.Pairwise (· < ·) :=
     octagonLabels_ordered.sublist List.filter_sublist
@@ -971,7 +972,6 @@ private def hasOctagons (p : SidePartition) : Bool :=
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 30000000 in
--- Kernel reduction checks the signed signatures and both seeded rows for each partition.
 private theorem noOctagonRows : sidePartitions.any hasOctagons = false := by
   decide +kernel
 
@@ -987,14 +987,14 @@ private theorem eight_not_mem : ¬ claim := by
   rw [noOctagonRows] at found
   exact Bool.noConfusion found
 
-/-- In Question 1.10 of arXiv:2611.10196v1, the least common length of two
-directed cycles forming a five-node difference distance magic ornament is ten. -/
+/-- The least common length of two directed cycles forming a five-node
+difference distance magic ornament is ten. -/
 theorem twoCycles_fiveNode_minimum :
     IsLeast (DDMOGFiveNodeFamilies.fiveNodeLengths 2) 10 := by
   refine ⟨twoCycles_fiveNode_bounds.1, ?_⟩
   intro L hL
   by_contra! h
   have hEight := (twoCycles_fiveNode_bounds.2 L hL h).1
-  exact eight_not_mem (hEight ▸ hL)
+  exact eight_not_mem (hEight ▸ hL : 8 ∈ DDMOGFiveNodeFamilies.fiveNodeLengths 2)
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeTwoCycles
