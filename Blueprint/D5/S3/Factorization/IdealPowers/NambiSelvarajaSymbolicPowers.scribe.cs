@@ -45,16 +45,19 @@ internal sealed class NambiSelvarajaSymbolicPowersDocument : IScribeDocumentDefi
                 + "the coefficient of U³V³ vanishes on every ordinary cube element before "
                 + "localization. A denominator has nonzero constant coefficient, so multiplying "
                 + "U³V³ by a denominator preserves its nonzero coefficient at that monomial.",
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("nambi-selvaraja-2026-question-3-10"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock Node(string id, string title, string declaration, Formula formula,
-        string prose, DescribeRole role) =>
+        string prose, DescribeRole role, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + declaration),
             H(title), StatementSource.FromAuthor(formula),
             declaration is "symbolicPower" or "IsDSequence" or "claim"
                 ? AssessedProvenance.FromLiterature(Source)
                 : AssessedProvenance.FromRepo(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula All(string name, Formula domain, Formula body) =>
         new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), domain, body);

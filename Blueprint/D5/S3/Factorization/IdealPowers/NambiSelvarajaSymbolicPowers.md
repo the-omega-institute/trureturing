@@ -60,6 +60,10 @@ $$\neg\left(\forall B \in Type,\; [\operatorname{CommRing}\left(B\right)] [\oper
 
 *Proof.* Machine-checked in Lean as `D5/S3/Factorization/IdealPowers/NambiSelvarajaSymbolicPowers.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/nambi-selvaraja-2026-question-3-10` (refuted) by `D5/S3/Factorization/IdealPowers/NambiSelvarajaSymbolicPowers.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"nambi-selvaraja-2026-question-3-10","declaration_gid":"D5/S3/Factorization/IdealPowers/NambiSelvarajaSymbolicPowers.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Marie Amalore Nambi and S Selvaraja (2026). *Symbolic powers of binomial edge ideals via d-sequences*. DOI: [10.48550/arXiv.2612.04627](https://doi.org/10.48550/arXiv.2612.04627). URL: <https://arxiv.org/abs/2612.04627v1>.
