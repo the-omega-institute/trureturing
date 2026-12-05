@@ -76,10 +76,28 @@ jobs:
           version: 2026.11.12
           working_directory: release-workflow/.config/mise/conf.d
           cache: false
-      - if: inputs.exact
-        run: bash release-workflow/.github/scripts/install-release-tools.sh
-      - if: ${{ !inputs.exact }}
-        run: python3 .github/scripts/install-tools.py
+      - name: Check out the recovery runtime profile from the workflow revision
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: recovery-runtime
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/publication-job-checkout/mise.toml
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: recovery-runtime/Meta/publication-job-checkout
+          install_args: http:trureturing-compiled-judge-runtime
+          cache: false
+          env: false
+      - name: Prepare recovery tools for the selected source
+        id: recovery_tools
+        env:
+          EXACT: ${{ inputs.exact }}
+        run: |
+          mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
+            trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" module-shard-recovery prepare release-workflow "$EXACT"
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: ${{ !inputs.exact }}
         with:
@@ -119,6 +137,8 @@ jobs:
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "$CI_PUSH_BEFORE" "$CI_HIT_PATHS" >> "$GITHUB_OUTPUT"
       - if: steps.entry.outputs.hit == 'true'
         name: Check read-only cache requests on hits and misses
+        env:
+          LEAN_GENERATION_TEST_TOOLS: ${{ steps.recovery_tools.outputs.test_tools }}
         run: node --test .github/actions/lean-cache-shards/test-generation.mjs
       - name: Install the publication tool selector
         if: inputs.exact || steps.entry.outputs.hit == 'true'
@@ -231,9 +251,8 @@ jobs:
           case "$PUBLICATION_KIND" in
             compiler) printf '%s\n' "$CACHE_SCOPE" "$IMPORT_SCOPE" > "$RUNNER_TEMP/verification-compilers" ;;
             report)
-              make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-              dotnet tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll \
-                lean-utility-input --modules --targets "$CACHE_SCOPE" |
+              mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
+                trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" module-shard-recovery utility-inputs "$CACHE_SCOPE" |
                 jq -er 'if length > 0 then .[] else error("empty compiler scope") end' > "$RUNNER_TEMP/verification-compilers"
               ;;
             *) exit 2 ;;
@@ -241,15 +260,13 @@ jobs:
       - if: inputs.exact
         id: restore_compilers
         name: Restore compilers from the exact source
-        uses: ./.github/actions/lean-cache-shards
         env:
           GH_TOKEN: ${{ github.token }}
-        with:
-          operation: restore-published
-          kind: compiler
-          staged: ${{ inputs.staged && inputs.kind == 'compiler' }}
-          version: ${{ format('lean-modules-{0}', inputs.source) }}
-          targets-file: ${{ runner.temp }}/verification-compilers
+          STAGED: ${{ inputs.staged && inputs.kind == 'compiler' }}
+          SHARD_RELEASE_TAG: ${{ format('lean-modules-{0}', inputs.source) }}
+        run: |
+          mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
+            trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" module-shard-recovery restore compiler "$STAGED" "$SHARD_RELEASE_TAG" targets-file "$RUNNER_TEMP/verification-compilers"
       - if: inputs.exact
         name: Verify the compiler delivered by the selected shard
         run: |
@@ -266,15 +283,14 @@ jobs:
         id: restore_reports
         name: Restore the selected module through the CI reader
         continue-on-error: ${{ !inputs.exact }}
-        uses: ./.github/actions/lean-cache-shards
         env:
           GH_TOKEN: ${{ github.token }}
-        with:
-          operation: restore-published
-          kind: ${{ inputs.kind }}
-          staged: ${{ inputs.staged }}
-          version: ${{ inputs.exact && format('lean-modules-{0}-report', inputs.source) || '' }}
-          targets: ${{ env.CACHE_SCOPE }}
+          PUBLICATION_KIND: ${{ inputs.kind }}
+          STAGED: ${{ inputs.staged }}
+          SHARD_RELEASE_TAG: ${{ inputs.exact && format('lean-modules-{0}-report', inputs.source) || '' }}
+        run: |
+          mise -C recovery-runtime/Meta/publication-job-checkout exec http:trureturing-compiled-judge-runtime -- \
+            trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" module-shard-recovery restore "$PUBLICATION_KIND" "$STAGED" "$SHARD_RELEASE_TAG" targets "$CACHE_SCOPE"
       - if: inputs.exact && inputs.kind == 'report'
         name: Verify the report delivered by the selected shard
         run: |
