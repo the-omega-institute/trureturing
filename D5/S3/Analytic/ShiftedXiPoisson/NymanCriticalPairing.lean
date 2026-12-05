@@ -1,0 +1,211 @@
+/- GID: D5/S3/Analytic/ShiftedXiPoisson/NymanCriticalPairing
+   generality: G
+   mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/NymanCriticalPairing
+   mirror-E: none(waiver:noncomputational-analytic-estimate)
+   anchors: [mathlib/module/Mathlib.Analysis.Asymptotics.SpecificAsymptotics]
+   utility: none
+   digest: Determine how tied poles and gaps govern the paired series at the critical radius. -/
+
+/-
+Copyright 2026 The Omega Institute
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+-/
+import D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapSeries
+
+/-! # Remainders at the critical finite-gap radius -/
+
+namespace D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
+
+open NymanFiniteGapMovingDepth
+
+private theorem reciprocalProduct_scale (rates : List ℝ) (c s : ℝ) :
+    reciprocalProduct (rates.map (c * ·)) s = reciprocalProduct rates (c * s) := by
+  induction rates with
+  | nil => simp [reciprocalProduct]
+  | cons rate rates ih =>
+    simp only [List.map_cons, reciprocalProduct, List.prod_cons] at ih ⊢
+    rw [ih, show s * (c * rate) = c * s * rate by ring]
+
+private theorem positiveRemainder_scale (rates : List ℝ) (c s : ℝ) (order : ℕ) :
+    positiveRemainder (rates.map (c * ·)) order s =
+      c ^ order * positiveRemainder rates order (c * s) := by
+  induction rates generalizing order with
+  | nil => cases order <;> simp [positiveRemainder, reciprocalProduct]
+  | cons rate rates tail =>
+    induction order with
+    | zero => simpa [positiveRemainder] using reciprocalProduct_scale (rate :: rates) c s
+    | succ order ih =>
+      rw [List.map_cons, positiveRemainder, positiveRemainder, tail, ← List.map_cons, ih, pow_succ]
+      ring
+
+private theorem positiveRemainder_unit (order : ℕ) (s : ℝ) :
+    positiveRemainder [1] order s = (1 + s)⁻¹ := by
+  induction order with
+  | zero => simp [positiveRemainder, reciprocalProduct]
+  | succ order ih => simp [positiveRemainder, ih]
+
+private theorem positiveRemainder_two_units (order : ℕ) (s : ℝ) :
+    positiveRemainder [1, 1] order s = (1 + s)⁻¹ ^ 2 + order * (1 + s)⁻¹ := by
+  induction order with
+  | zero => simp [positiveRemainder, reciprocalProduct, pow_two]
+  | succ order ih =>
+    simp only [positiveRemainder, positiveRemainder_unit, one_mul, ih, Nat.cast_succ]
+    ring
+
+private theorem positiveRemainder_double (order : ℕ) (r s : ℝ) :
+    positiveRemainder [r, r] order s =
+      r ^ order * ((1 + r * s)⁻¹ ^ 2 + order * (1 + r * s)⁻¹) := by
+  simpa [positiveRemainder_two_units] using positiveRemainder_scale [1, 1] r s order
+
+private theorem sum_positiveRemainder_succ_cons (rate : ℝ) (rates : List ℝ)
+    (s : ℝ) (order : ℕ) :
+    (∑ j ∈ Finset.range (order + 1), positiveRemainder (rate :: rates) j s) =
+      positiveRemainder (rate :: rates) 0 s +
+        ((∑ j ∈ Finset.range (order + 1), positiveRemainder rates j s) -
+          positiveRemainder rates 0 s) +
+        rate * (∑ j ∈ Finset.range order, positiveRemainder (rate :: rates) j s) := by
+  rw [Finset.sum_range_succ', Finset.sum_range_succ' _ order]
+  simp only [positiveRemainder, Finset.sum_add_distrib, Finset.mul_sum]
+  ring
+
+private theorem summable_positiveRemainder (rates : List ℝ) (s : ℝ) (hs : 0 ≤ s)
+    (hr : ∀ rate ∈ rates, 0 ≤ rate ∧ rate < 1) :
+    Summable (fun order : ℕ => positiveRemainder rates order s) := by
+  induction rates with
+  | nil =>
+    refine summable_of_sum_range_le (c := 1) (positiveRemainder_nonneg [] (by simp) s hs) ?_
+    intro order
+    have h : ∀ j : ℕ, positiveRemainder [] j s = if j = 0 then 1 else 0 := by
+      intro j
+      cases j <;> simp [positiveRemainder, reciprocalProduct]
+    cases order with
+    | zero => simp
+    | succ order =>
+      rw [Finset.sum_eq_single 0]
+      · simp [h]
+      · intro j _ hj
+        simp [h, hj]
+      · simp
+  | cons rate rates ih =>
+    have hrate := hr rate (List.mem_cons_self ..)
+    have htail (r : ℝ) (h : r ∈ rates) := hr r (List.mem_cons_of_mem _ h)
+    have ht := ih htail
+    let r₀ := positiveRemainder (rate :: rates) 0 s
+    let total := ∑' j : ℕ, positiveRemainder rates j s
+    have hn : ∀ j, 0 ≤ positiveRemainder (rate :: rates) j s :=
+      positiveRemainder_nonneg _ (fun r h => (hr r h).1) s hs
+    have htn : ∀ j, 0 ≤ positiveRemainder rates j s :=
+      positiveRemainder_nonneg _ (fun r h => (htail r h).1) s hs
+    have hden : 0 < 1 - rate := sub_pos.mpr hrate.2
+    let bound := (r₀ + total) / (1 - rate)
+    refine summable_of_sum_range_le (c := bound) hn ?_
+    intro order
+    cases order with
+    | zero =>
+      simp only [Finset.range_zero, Finset.sum_empty]
+      exact div_nonneg (add_nonneg (hn 0) (tsum_nonneg htn)) hden.le
+    | succ order =>
+      let current := ∑ j ∈ Finset.range (order + 1), positiveRemainder (rate :: rates) j s
+      let previous := ∑ j ∈ Finset.range order, positiveRemainder (rate :: rates) j s
+      have hprevious : previous ≤ current := by
+        dsimp [previous, current]
+        rw [Finset.sum_range_succ]
+        exact le_add_of_nonneg_right (hn order)
+      have hpartial := ht.sum_le_tsum (Finset.range (order + 1)) (fun j _ => htn j)
+      have heq := sum_positiveRemainder_succ_cons rate rates s order
+      change current = r₀ + ((∑ j ∈ Finset.range (order + 1),
+        positiveRemainder rates j s) - positiveRemainder rates 0 s) + rate * previous at heq
+      change current ≤ bound
+      exact (le_div_iff₀ hden).mpr (by
+        linarith only [heq, htn 0, hpartial, mul_le_mul_of_nonneg_left hprevious hrate.1])
+
+open Filter Topology
+
+private theorem tsum_positiveRemainder (rates : List ℝ) (s : ℝ) (hs : 0 ≤ s)
+    (hr : ∀ rate ∈ rates, 0 ≤ rate ∧ rate < 1) :
+    (∑' order : ℕ, positiveRemainder rates order s) =
+      (reciprocalProduct rates (-1) + s * reciprocalProduct rates s) / (1 + s) := by
+  induction rates with
+  | nil =>
+    have heq : (fun j : ℕ => positiveRemainder [] j s) =
+        fun j => if j = 0 then 1 else 0 := by
+      funext j
+      cases j <;> simp [positiveRemainder, reciprocalProduct]
+    rw [heq, tsum_ite_eq]
+    simp [reciprocalProduct, div_self (by positivity : 1 + s ≠ 0)]
+  | cons rate rates ih =>
+    have hrate := hr rate (List.mem_cons_self ..)
+    have htail (r : ℝ) (h : r ∈ rates) := hr r (List.mem_cons_of_mem _ h)
+    let C := fun j => positiveRemainder (rate :: rates) j s
+    let T := fun j => positiveRemainder rates j s
+    let u := ∑' j : ℕ, C j
+    let v := ∑' j : ℕ, T j
+    have hc := (summable_positiveRemainder (rate :: rates) s hs hr).hasSum.tendsto_sum_nat
+    have ht := (summable_positiveRemainder rates s hs htail).hasSum.tendsto_sum_nat
+    have hc' := (tendsto_add_atTop_iff_nat 1).mpr hc
+    have ht' := (tendsto_add_atTop_iff_nat 1).mpr ht
+    have hrhs : Tendsto (fun n : ℕ => C 0 +
+        ((∑ j ∈ Finset.range (n + 1), T j) - T 0) +
+        rate * ∑ j ∈ Finset.range n, C j) atTop
+        (𝓝 (C 0 + (v - T 0) + rate * u)) :=
+      (tendsto_const_nhds.add (ht'.sub tendsto_const_nhds)).add (hc.const_mul rate)
+    have hsum : u = C 0 + (v - T 0) + rate * u := by
+      refine tendsto_nhds_unique hc' (hrhs.congr fun n => ?_)
+      exact (sum_positiveRemainder_succ_cons rate rates s n).symm
+    have hc0 : C 0 = reciprocalProduct (rate :: rates) s := by
+      simp only [C, positiveRemainder]
+    have ht0 : T 0 = reciprocalProduct rates s := by
+      simp only [T, positiveRemainder]
+    have hr0 : 0 ≤ rate := hrate.1
+    have hC : (1 + s * rate) * C 0 = T 0 := by
+      rw [hc0, ht0]
+      simp only [reciprocalProduct, List.map_cons, List.prod_cons]
+      field_simp [show 1 + s * rate ≠ 0 by positivity]
+    have hP : (1 - rate) * reciprocalProduct (rate :: rates) (-1) =
+        reciprocalProduct rates (-1) := by
+      simp only [reciprocalProduct, List.map_cons, List.prod_cons, neg_one_mul, ← sub_eq_add_neg]
+      field_simp [sub_ne_zero.mpr hrate.2.ne']
+    have hV : (1 + s) * v = reciprocalProduct rates (-1) + s * T 0 := by
+      change (1 + s) * (∑' j : ℕ, positiveRemainder rates j s) = _
+      rw [ih htail, ht0]
+      field_simp [show 1 + s ≠ 0 by positivity]
+    rw [← hc0]
+    change u = (reciprocalProduct (rate :: rates) (-1) + s * C 0) / (1 + s)
+    apply (eq_div_iff (show 1 + s ≠ 0 by positivity)).2
+    apply mul_left_cancel₀ (sub_ne_zero.mpr hrate.2.ne')
+    linear_combination (1 + s) * hsum + hV + hC - hP
+
+private theorem positiveRemainder_one_cons_limit (rates : List ℝ) (s : ℝ)
+    (hs : 0 ≤ s) (hr : ∀ rate ∈ rates, 0 ≤ rate ∧ rate < 1) :
+    Tendsto (fun order : ℕ => positiveRemainder (1 :: rates) order s) atTop
+      (𝓝 (reciprocalProduct rates (-1) / (1 + s))) := by
+  have hpartial (order : ℕ) :
+      positiveRemainder (1 :: rates) order s =
+        (∑ j ∈ Finset.range (order + 1), positiveRemainder rates j s) -
+          positiveRemainder rates 0 s + positiveRemainder (1 :: rates) 0 s := by
+    induction order with
+    | zero => simp
+    | succ order ih =>
+      have hstep : positiveRemainder (1 :: rates) (order + 1) s =
+          positiveRemainder rates (order + 1) s + positiveRemainder (1 :: rates) order s := by
+        simp only [positiveRemainder.eq_3, one_mul]
+      rw [hstep, ih, Finset.sum_range_succ (n := order + 1)]
+      ring
+  have hsum := (summable_positiveRemainder rates s hs hr).hasSum.tendsto_sum_nat
+  have hshift := (tendsto_add_atTop_iff_nat 1).mpr hsum
+  have htarget :
+      (∑' order : ℕ, positiveRemainder rates order s) - positiveRemainder rates 0 s +
+          positiveRemainder (1 :: rates) 0 s = reciprocalProduct rates (-1) / (1 + s) := by
+    rw [tsum_positiveRemainder rates s hs hr]
+    simp only [positiveRemainder, reciprocalProduct, List.map_cons, List.prod_cons, mul_one]
+    field_simp [show 1 + s ≠ 0 by positivity] <;> ring
+  rw [← htarget]
+  exact ((hshift.sub tendsto_const_nhds).add tendsto_const_nhds).congr
+    (fun order => (hpartial order).symm)
+
+end D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
