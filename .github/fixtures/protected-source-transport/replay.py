@@ -1,59 +1,89 @@
 from pathlib import Path
-import hashlib,json,os,re,subprocess,sys
-
+import os
+inputs=Path(os.environ["RUNNER_TEMP"])/"omega-inputs"
+for name, content in {'lake-manifest.json': '{"version": "1.3.0", "packagesDir": ".lake/packages", "packages": [{"type": "path", "dir": ".lake/packages/omegamath", "name": "omegamath", "scope": "", "inherited": false, "configFile": "lakefile.toml", "manifestFile": "lake-manifest.json", "rev": "c64650600c048fead65474535c97ea3586d63c28"}, {"type": "path", "dir": ".lake/packages/mathlib", "name": "mathlib", "scope": "", "inherited": false, "configFile": "lakefile.toml", "manifestFile": "lake-manifest.json", "rev": "56a005855ea17e0b0958f73ec801ae140b0a1679"}], "name": "trureturing", "lakeDir": ".lake", "fixedToolchain": false}', 'lakefile.toml': 'name = "trureturing"\ndefaultTargets = ["Trureturing"]\n\n[[require]]\nname = "omegamath"\npath = ".lake/packages/omegamath"\n\n[[require]]\nname = "mathlib"\npath = ".lake/packages/mathlib"\n\n[[lean_lib]]\nname = "Trureturing"\nroots = ["D5"]\nglobs = ["D5.+"]\n', 'D5/OverlayFixture.lean': 'import Lean\n\ndef cacheFixtureValue : Nat := 36439\n', 'mathlib.toml': 'name = "mathlib"\n', 'verify_worker.py': '"""Run the registered Omega action against a small Lake project and a local Actions SDK store."""\nfrom hashlib import sha256\nimport io\nimport json\nimport os\nfrom pathlib import Path\nimport shutil\nimport subprocess\nimport sys\nimport tarfile\nimport tempfile\n\n\nwork = Path(__file__).resolve().parent.parent\nroot = work / "lake-fixture"\nevidence = work / "evidence"\nrunner = Path(tempfile.mkdtemp(prefix="runner-", dir=root))\nindexes = runner / "overlay" / "overlay-indexes"\nindexes.mkdir(parents=True, exist_ok=True)\nstore = runner / "sdk-store"\nstore.mkdir(exist_ok=True)\nbin_dir = runner / "bin"\nbin_dir.mkdir(exist_ok=True)\nsource = "D5/OverlayFixture.lean"\nmodule = "D5.OverlayFixture"\nrepo = "the-omega-institute/trureturing"\ncache_log = runner / "requests.jsonl"\nenv = {\n    **os.environ,\n    "CI": "true",\n    "GITHUB_WORKSPACE": str(root),\n    "GITHUB_REPOSITORY": repo,\n    "GITHUB_REF": "refs/heads/dev",\n    "GITHUB_REF_PROTECTED": "true",\n    "GITHUB_EVENT_NAME": "push",\n    "GITHUB_WORKFLOW_REF": repo + "/.github/workflows/ci-current.yml@refs/heads/dev",\n    "INPUT_OPERATION": "omega-unit-worker",\n    "RUNNER_TEMP": str(runner),\n    "TMPDIR": str(runner),\n    "OMEGA_UNIT_STORE": str(runner / "unit-store"),\n    "OMEGA_OVERLAY_CACHE": str(indexes.parent),\n    "LEAN_NUM_THREADS": "1",\n    "OVERLAY_SDK_STORE": str(store),\n    "OVERLAY_SDK_LOG": str(cache_log),\n}\nfor name in ("PYTHONPATH", "ELAN_TOOLCHAIN", "LEAN_PATH", "LEAN_SRC_PATH", "LEAN_SYSROOT", "LEAN_OPTS"):\n    env.pop(name, None)\nprofile = root / "Meta/ci-compute-run/mise.toml"\nchrono = Path(subprocess.check_output(\n    ["mise", "-q", "-C", profile.parent, "exec", "http:chrono-ci", "--",\n     "mise", "which", "chrono-ci", "--tool", "http:chrono-ci"],\n    env={**env, "MISE_CONFIG_FILE": str(profile)}, text=True,\n).strip()).resolve(strict=True)\nenv["PATH"] = os.pathsep.join((str(bin_dir), str(chrono.parent), env["PATH"]))\n\n# All worker, budget, Lake, codec and action processes are real. The service double\n# stores just the bytes passed through the Actions SDK API, with no network writes.\nnpm = bin_dir / "npm"\nnpm.write_text("""#!/bin/sh\nset -eu\nmkdir -p node_modules/@actions/cache/lib/internal node_modules/@actions/core\ncp "$(dirname "$0")/../sdk-cache.js" node_modules/@actions/cache/lib/cache.js\nprintf \'%s\\n\' \'exports.warning = console.warn; exports.error = console.error;\' > node_modules/@actions/core/index.js\nprintf \'%s\\n\' \'exports.getCompressionMethod = async () => "zstd"; exports.getCacheVersion = () => "fixture";\' > node_modules/@actions/cache/lib/internal/cacheUtils.js\n""")\nnpm.chmod(0o755)\n(runner / "sdk-cache.js").write_text(r"""\nconst assert = require(\'node:assert/strict\');\nconst fs = require(\'node:fs\');\nconst path = require(\'node:path\');\nfunction storage(paths, key, operation) {\n  assert.match(key, /^omega-overlay-[a-f0-9]{64}$/);\n  assert.deepEqual(paths, [\'build/lean-cache/modules/\' + key.slice(-64) + \'/payload\']);\n  fs.appendFileSync(process.env.OVERLAY_SDK_LOG, JSON.stringify([operation, key]) + \'\\n\');\n  return path.join(process.env.OVERLAY_SDK_STORE, key);\n}\nexports.restoreCache = async (paths, key, prefixes, options) => {\n  assert.deepEqual(prefixes, []);\n  const file = storage(paths, key, options?.lookupOnly ? \'lookup\' : \'get\');\n  if (!fs.existsSync(file)) return;\n  if (!options?.lookupOnly) fs.copyFileSync(file, paths[0]);\n  return key;\n};\nexports.saveCache = async (paths, key) => {\n  fs.copyFileSync(paths[0], storage(paths, key, \'put\'), fs.constants.COPYFILE_EXCL);\n  return 1;\n};\n""")\n\n\ndef run(label, args, environment=env, expected=0):\n    process = subprocess.run(args, cwd=root, env=environment, capture_output=True, text=True)\n    (evidence / (label + ".stdout")).write_text(process.stdout)\n    (evidence / (label + ".stderr")).write_text(process.stderr)\n    if process.returncode != expected:\n        raise AssertionError((label, process.returncode, process.stderr, process.stdout))\n    return process\n\n\ndef json_write(path, content):\n    path.write_text(json.dumps(content, sort_keys=True) + "\\n")\n\n\ndef case(label, backends, *, hit=None, requests=(), event=None):\n    for backend in backends:\n        shutil.rmtree(root / ".lake" / "build" / ("omega-" + backend), ignore_errors=True)\n    budget = runner / ("budget-" + label)\n    run("budget-" + label, [chrono, "budget-seconds", "restore", budget, "7200", "7200"])\n    cache_log.write_text("")\n    files = {name: runner / f"{label}-{name.lower()}.json"\n             for name in ("PLAN", "ASSIGNMENT", "RECEIPTS", "RESULT")}\n    units = {}\n    tc = (root / "lean-toolchain").read_text().strip()\n    for backend in backends:\n        context = ["compile", backend, module]\n        source_hash = sha256((root / source).read_bytes()).hexdigest()\n        data = json.dumps(["lean-compiler-unit-v3", tc, [[source, source_hash]], context],\n                          sort_keys=True, separators=(",", ":")).encode()\n        key = sha256(data).hexdigest()\n        asset = f"compiler-unit-{key}.tar.gz"\n        units[key] = dict(kind="compile", backend=backend, module=module, deps=[],\n                          key=asset, asset=asset, fingerprint=key, members=[module], artifact_kind="compiler",\n                          source=source, context=context)\n    json_write(files["PLAN"], {"compiler_dag": {"units": units}})\n    json_write(files["ASSIGNMENT"], list(units))\n    json_write(files["RECEIPTS"], {})\n    call_env = {**env, "STRATALINT_CI_COMPUTE_BUDGET": str(budget),\n                **{f"OMEGA_UNIT_{name}": str(path) for name, path in files.items()}, **(event or {})}\n    result = run(label, ["node", ".github/actions/lean-cache-shards/run.mjs"], call_env)\n    if hit is not None:\n        for backend in backends:\n            assert f"Omega {backend} compiler restore: {hit} modules" in result.stdout, result.stdout\n    rows = json.loads(files["RESULT"].read_bytes())\n    assert rows.keys() == units.keys() and all(row["outcome"] == "compile" for row in rows.values())\n    for row in rows.values():\n        assert sha256((Path(env["OMEGA_UNIT_STORE"]) / row["sha256"]).read_bytes()).hexdigest() == row["sha256"]\n    observed = [json.loads(line) for line in cache_log.read_text().splitlines()]\n    assert [operation for operation, _ in observed] == list(requests), (label, observed)\n    return rows, observed\n\n\ndef compiler_shards():\n    catalog = {}\n    for path in indexes.parent.glob("compiler-*.json"):\n        assert path.name == f"compiler-{sha256(path.read_bytes()).hexdigest()}.json"\n        doc = json.loads(path.read_bytes())\n        record, = doc["shards"]\n        assert record["owner"] == "host"\n        assert record["descriptor"]["members"] == [module]\n        catalog[record["backend"]] = (path, doc)\n    return catalog\n\n\npr = dict(GITHUB_EVENT_NAME="pull_request", GITHUB_REF="refs/pull/12/merge",\n          GITHUB_REF_PROTECTED="false",\n          GITHUB_WORKFLOW_REF=repo + "/.github/workflows/ci-current.yml@refs/pull/12/merge")\nreport = {}\nbackends = ["strict", "reference"]\nreport["cold"], cold_requests = case("cold", backends, hit=0, requests=("lookup", "put") * 2)\ncatalog = compiler_shards()\nassert set(catalog) == set(backends)\nfor backend, (path, _) in catalog.items():\n    shutil.copyfile(path, indexes / ("005-" + path.name))\nreport["warm"], warm_requests = case("warm", backends, hit=1, requests=("get",) * 2, event=pr)\nassert {address for _, address in warm_requests} == {address for op, address in cold_requests if op == "put"}\nassert compiler_shards() == catalog\nwrong = dict(catalog["strict"][1])\nwrong["environment"] = [["leanprover/lean4:v4.33.0", *wrong["environment"][0][1:]], wrong["environment"][1]]\nfor path in indexes.iterdir():\n    path.unlink()\njson_write(indexes / "001-compiler-wrong.json", wrong)\nreport["wrong_toolchain"], _ = case("wrong-toolchain", ["strict"], hit=0, event=pr)\n\nstrict_path, strict_index = catalog["strict"]\nstrict_descriptor = strict_index["shards"][0]["descriptor"]\naddress = "omega-overlay-" + strict_descriptor["sha256"]\noriginal = (store / address).read_bytes()\nbad_file = store / address\nbad_file.write_bytes(b"bad" + original[3:])\n(indexes / ("005-" + strict_path.name)).write_bytes(strict_path.read_bytes())\nreport["bad_transport"], _ = case("bad-transport", ["strict"], hit=0, requests=("get",), event=pr)\nassert "module cache entry checksum mismatch" in (evidence / "bad-transport.stderr").read_text()\nbad_file.write_bytes(original)\n\n# Readdress an archive after corrupting only the olean bytes. Transport should\n# succeed, Lake trace verification should reject it, and the next index should hit.\ndamaged = runner / "damaged.tar.gz"\nwith tarfile.open(fileobj=io.BytesIO(original), mode="r:gz") as incoming, tarfile.open(damaged, "w:gz") as outgoing:\n    changed = []\n    for entry in incoming:\n        data = incoming.extractfile(entry).read()\n        if entry.name.endswith("/OverlayFixture.olean"):\n            data = b"!" + data[1:]\n            changed.append(entry.name)\n        outgoing.addfile(entry, io.BytesIO(data))\n    assert len(changed) == 1, changed\ncontent = damaged.read_bytes()\ndigest = sha256(content).hexdigest()\n(store / ("omega-overlay-" + digest)).write_bytes(content)\nbad_index = json.loads(strict_path.read_bytes())\nbad_index["shards"][0]["descriptor"].update(sha256=digest, bytes=len(content))\njson_write(indexes / "002-compiler-damaged.json", bad_index)\nreport["bad_lake_trace_then_retry"], requests = case("bad-lake-trace", ["strict"], hit=1,\n                                                    requests=("get", "get"), event=pr)\nassert [key for _, key in requests] == ["omega-overlay-" + digest, address]\nassert "artifact differs from its Lake trace" in (evidence / "bad-lake-trace.stderr").read_text()\n\n# The worker refuses a PR before transfer, and the real action rejects an\n# overlay write from a different workflow even on a protected dev push.\nreport["pull_request"], _ = case("pull-request", ["strict"], hit=0, event={\n    **pr, "OMEGA_OVERLAY_CACHE": str(runner / "unpublished"),\n})\nassert not (runner / "unpublished").exists()\nwrong_scope = {**env, "GITHUB_WORKFLOW_REF": repo + "/.github/workflows/another.yml@refs/heads/dev"}\nbefore = cache_log.read_bytes()\nrun("non-publisher", ["node", ".github/actions/lean-cache-shards/run.mjs", "module-put",\n                      address, strict_descriptor["sha256"], store / address], wrong_scope, expected=1)\nassert cache_log.read_bytes() == before\nassert compiler_shards() == catalog\nreport["environment"] = strict_index["environment"]\nreport["shards"] = {backend: document["shards"][0] for backend, (_, document) in catalog.items()}\nreport["budget_binary"] = str(chrono)\n\n# The direct portable caller loads the same codec lazily without a unit worker.\nfor backend in backends:\n    shutil.rmtree(root / ".lake" / "build" / ("omega-" + backend), ignore_errors=True)\nfor path in indexes.iterdir():\n    path.unlink()\nfor path, _ in catalog.values():\n    shutil.copyfile(path, indexes / ("005-" + path.name))\ncache_log.write_text("")\nportable = """\nimport os\nfrom pathlib import Path\nimport sys\n\nsys.path.insert(0, \'src/D5Checks\')\nimport portable\nfor label in (\'strict\', \'reference\'):\n    strict = label == \'strict\'\n    stage = Path(os.environ[\'RUNNER_TEMP\']) / (\'portable-\' + label)\n    source = {\'D5.OverlayFixture\': portable.ROOT / \'D5/OverlayFixture.lean\'}\n    portable.backend_artifacts(strict, False, source, stage, portable.dependency_paths(),\n                               \'lean\', os.environ.copy(), reference=not strict)\n    assert (stage / \'D5/OverlayFixture.olean\').is_file()\n"""\nportable_run = run("portable-warm", [sys.executable, "-B", "-c", portable], {**env, **pr})\nreport["portable_restore"] = {}\nfor label in backends:\n    assert f"Omega {label} compiler restore: 1 modules" in portable_run.stdout\n    olean = runner / ("portable-" + label) / "D5/OverlayFixture.olean"\n    report["portable_restore"][label] = sha256(olean.read_bytes()).hexdigest()\nassert [json.loads(line)[0] for line in cache_log.read_text().splitlines()] == ["get", "get"]\nassert not (root / "tools").exists() and not (root / "Meta/tools-release.json").exists()\njson_write(evidence / "lake-results.json", report)\n'}.items():
+    target=inputs/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_text(content)
+from pathlib import Path
+import hashlib,json,os,re,shutil,subprocess,sys,tomllib
 host=Path.cwd()
-out=Path(os.environ['RUNNER_TEMP'])/'test-scope-replay'
-cfg=json.loads(os.environ['LEGACY_SEED_REFS'])
-state={}
-def git(*a):return subprocess.check_output(['git',*a])
-def checkout(value):
-    git('switch','--detach','--quiet',value)
-    assert git('rev-parse','HEAD').decode().strip()==value
-def run(name,args):
-    proc=subprocess.run(args,capture_output=True)
+temp=Path(os.environ['RUNNER_TEMP'])
+out=temp/'test-scope-replay'
+cfg=json.loads(os.environ['OMEGA_HOST_REFS'])
+env=os.environ.copy();env.pop('PYTHONPATH',None)
+rows={}
+def git(*args):return subprocess.check_output(['git',*args])
+def switch(sha):
+    git('switch','--detach','--quiet',sha)
+    assert git('rev-parse','HEAD').decode().strip()==sha
+def run(name,args,expected=0,extra=None):
+    proc=subprocess.run(args,cwd=host,env=env|(extra or {}),capture_output=True)
     (out/(name+'.stdout')).write_bytes(proc.stdout)
     (out/(name+'.stderr')).write_bytes(proc.stderr)
-    state[name]=dict(exit=proc.returncode,sha=git('rev-parse','HEAD').decode().strip(),
-                     stdout_sha256=hashlib.sha256(proc.stdout).hexdigest(),stderr_sha256=hashlib.sha256(proc.stderr).hexdigest())
-    (out/'results.json').write_text(json.dumps(state,indent=2)+'\n')
+    rows[name]=dict(exit=proc.returncode,head=git('rev-parse','HEAD').decode().strip(),tests=re.findall(r'Ran (\d+) tests?',proc.stderr.decode(errors='replace')))
+    (out/'rows.json').write_text(json.dumps(rows,indent=2)+'\n')
+    assert proc.returncode==expected,(name,proc.returncode,proc.stderr[-2000:],proc.stdout[-1600:])
     return proc
-def empty():
-    assert not (host/'Meta/tools-release.json').exists() and not (host/'tools').exists()
-    assert not list((host/'build/tools-releases').glob('*.tar.gz'))
-def groups():
+def groups(label,changed,expected):
+    (temp/'changed-paths').write_bytes(changed)
     wf=Path('.github/workflows/ci-current.yml').read_text()
-    source=re.search(r'^  source:\n(.*?)(?=^  [a-zA-Z0-9_-]+:\n)',wf,re.M|re.S).group(1)
+    source=re.search(r'^  source:\n(.*?)(?=^  [a-zA-Z0-9_-]+:\n)',wf,re.M|re.S)[1]
     start='      - name: Verify the changed generation transport\n        shell: bash\n        run: |\n'
-    end='      - name: Cache the tools used by the protected base snapshot\n'
-    assert source.count(start)==source.count(end)==1
-    raw=source.split(start)[1].split(end)[0].splitlines()
-    assert all(line.startswith('          ') for line in raw)
-    shell='\n'.join(line[10:] for line in raw)+'\n'
+    body=source.split(start,1)[1].split('      - name: Cache the tools used by the protected base snapshot',1)[0]
+    shell='\n'.join(line[10:] for line in body.splitlines())+'\n'
     blocks=re.findall(r'^if .*?^fi\n',shell,re.M|re.S)
     assert len(blocks)==4 and ''.join(blocks)==shell
-    return blocks
-node=['node','--test','--test-reporter=tap','--test-name-pattern','migration pins the newest complete verified owner','.github/actions/lean-cache-shards/test-generation.mjs']
-for name,key,expected in [('cold-original','original',1),('cold-candidate','candidate',0),('pin-rollback','rollback',1),('pin-restored','candidate',0)]:
-    checkout(cfg['cold'][key]);empty()
-    change=git('diff','--no-renames','--name-only','-z',cfg['refs'][key],'HEAD')
-    assert change==b'Meta/tools-release.json\0'
-    (out.parent/'changed-paths').write_bytes(change)
-    proc=run(name,node)
-    assert proc.returncode==expected,(name,proc.stdout[-2500:],proc.stderr[-700:])
-    if name=='cold-original': assert b"No module named 'lean_actions_shards'" in proc.stdout
-    if name=='pin-rollback': assert b'usage: trureturing-compiler-cache' in proc.stdout
-    if expected==0:assert b'# pass 1' in proc.stdout and b'# fail 0' in proc.stdout
-    if name=='cold-candidate':
-        path=out/'group-1.sh';path.write_text(groups()[0])
-        assert 'node --test .github/actions/lean-cache-shards/test-generation.mjs' in path.read_text()
-        run('cold-complete-transport-step',['bash','--noprofile','--norc','-ex','-o','pipefail',path])
-    empty()
+    for i,count in [(2,17),(3,4)]:
+        script=out/(label+'-group-'+str(i+1)+'.sh')
+        script.write_text(blocks[i])
+        proc=run(script.stem,['bash','--noprofile','--norc','-ex','-o','pipefail',script],expected)
+        if expected==0:assert rows[script.stem]['tests']==[str(count)],rows[script.stem]
+        else:assert b'ModuleNotFoundError' in proc.stderr
+def exercise_lake():
+    source=temp/'omega-worker';dest=source/'lake-fixture';evidence=source/'evidence';inputs=temp/'omega-inputs'
+    dest.mkdir(parents=True);evidence.mkdir()
+    shutil.copyfile(inputs/'verify_worker.py',evidence/'verify_worker.py')
+    for name in ['.github/actions/lean-cache-shards','.github/actions/lean-compile-layer','src/D5Checks','Meta/lean-cache-ensure','Meta/ci-compute-run','Meta/scoped-report-workspace']:
+        shutil.copytree(host/name,dest/name,dirs_exist_ok=True)
+    for name in ['.editorconfig','lean-toolchain','Reg/lakefile.toml','Reg/lake-manifest.json']:
+        target=dest/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(host/name,target)
+    for name in ['lake-manifest.json','lakefile.toml','D5/OverlayFixture.lean']:
+        target=dest/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(inputs/name,target)
+    packages=dest/'.lake/packages';packages.mkdir(parents=True)
+    math=packages/'mathlib';math.mkdir();shutil.copyfile(inputs/'mathlib.toml',math/'lakefile.toml')
+    coords=next(p for p in json.loads(Path('lake-manifest.json').read_bytes())['packages'] if p['name']=='omegamath')
+    omega=temp/'omega-upstream'
+    assert coords['url']=='https://github.com/the-omega-institute/omegamath' and coords['rev']=='c64650600c048fead65474535c97ea3586d63c28'
+    assert subprocess.check_output(['git','-C',omega,'rev-parse','HEAD'],text=True).strip()==coords['rev']
+    allow=['lakefile.toml','lean-toolchain','checks/mathlib/lakefile.toml','src/OmegaChecks/portable.py','src/OmegaChecks/strict_lake.py','src/OmegaChecks/hosted.py','src/OmegaChecks/Portable/ArtifactHashes.lean','src/OmegaChecks/InitPort/byte_seed.c','src/OmegaChecks/InitPort/strict_byte_array.h','src/OmegaChecks/InitPort/strict_nat.h']
+    for name in allow:
+        target=packages/'omegamath'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(omega/name,target)
+    (packages/'omegamath/.lake').mkdir()
+    pathfile=temp/'verified-omega-lake-path';prof=host/'Meta/analysis-toolchain/mise.toml'
+    run('installed-toolchain',['mise','-q','-C',prof.parent,'exec','http:trureturing-lean-toolchain','http:elan-init','--','/usr/bin/env','-C',host,'trureturing-lean-toolchain','lean-toolchain','--github-path',pathfile],extra={'MISE_CONFIG_FILE':str(prof)})
+    executables=pathfile.read_text().strip().splitlines()[-1]
+    try:
+        run('lake-worker',[sys.executable,evidence/'verify_worker.py'],extra={'PATH':executables+os.pathsep+env['PATH'],'MISE_TRUSTED_CONFIG_PATHS':str(dest)+os.pathsep+str(host)})
+    finally:
+        for f in evidence.iterdir():
+            if f.is_file() and f.suffix in ('.stderr','.stdout','.json'):shutil.copyfile(f,out/('lake-'+f.name))
+    assert (out/'lake-lake-results.json').is_file()
+for name,key,code in [('original','original',1),('candidate','candidate',0),('rollback','rollback',1),('restored','candidate',0)]:
+    switch(cfg['cold'][key])
+    assert not Path('tools').exists() and not list(Path('build/tools-releases').glob('*.tar.gz'))
+    changed=git('diff','--no-renames','--name-only','-z',cfg['refs'][key],'HEAD')
+    assert changed==b'Meta/tools-release.json\0'
+    groups(name,changed,code)
+    if name=='candidate':
+        change=git('diff','--name-only','-z',cfg['cold']['rollback'],cfg['cold']['candidate'])
+        assert change==cfg['profile'].encode()+b'\0'
+        groups('pin-changed',change,0)
 for key in ('original','candidate'):
-    checkout(cfg['refs'][key])
-    pin=json.loads(Path('Meta/tools-release.json').read_bytes())['sha256']
-    installed=run('install-'+key,['python3','.github/scripts/install-tools.py'])
-    assert installed.returncode==0 and Path('tools/.release-sha256').read_text().strip()==pin
-    with (host/'build/tools-releases'/(pin+'.tar.gz')).open('rb') as stream:
-        assert hashlib.file_digest(stream,'sha256').hexdigest()==pin
-    proc=run('historical-'+key,node)
-    assert proc.returncode==0 and b'# pass 1' in proc.stdout
+    switch(cfg['refs'][key])
+    digest=json.loads(Path('Meta/tools-release.json').read_bytes())['sha256']
+    run('install-'+key,['python3','.github/scripts/install-tools.py'])
+    path=host/'build/tools-releases'/(digest+'.tar.gz')
+    with path.open('rb') as archive:assert hashlib.file_digest(archive,'sha256').hexdigest()==digest
+    assert Path('tools/.release-sha256').read_text().strip()==digest
+    groups('historical-'+key,b'Meta/tools-release.json\0',0)
+switch(cfg['cold']['candidate'])
+exercise_lake()
