@@ -1,10 +1,10 @@
 /- GID: D5/S3/Analytic/MomentMinors/FiveBandSevenProbeSharpSymbol
    generality: I
-   mirror - B: D5 / B / S3 / Analytic / MomentMinors / FiveBandSevenProbeSharpSymbol
-   mirror - E: none(waiver:five - band - seven - probe - sharp - symbol)
+   mirror-B: D5/B/S3/Analytic/MomentMinors/FiveBandSevenProbeSharpSymbol
+   mirror-E: none(waiver:five-band-seven-probe-sharp-symbol)
    anchors: []
    utility: none
-   digest: An attained sharp five - band symbol floor from seven - probe positivity. -/
+   digest: An attained sharp five-band symbol floor from seven-probe positivity. -/
 import D5.S3.Analytic.MomentMinors.FiveBandGapCompression
 
 /-! # The sharp five-band symbol floor at seven probes -/
@@ -547,7 +547,7 @@ private theorem consecutive_optimum {r x p q s : ℝ}
     (hx : 0 ≤ x) (hxr : x ≤ r) (hp' : 0 < p) (hq' : 0 < q) (hs' : 0 < s)
     (hp : p = x * q + r * s) (hq : q = x * (p + s) + r) (hs : s = x * (q + 1) + r * (p + s))
     (hcenter : 1 = 2 * x * s + 2 * r * q) :
-    IsGreatest {x' ∈ Set.Icc (0 : ℝ) r |
+    IsGreatest {x' : ℝ |
       (sectionMatrix (attainingCoefficients x' r) (fun i : Fin 7 => (i.val : ℤ))).PosSemidef} x := by
   have heq : sites (fun _ => 0) = fun i : Fin 7 => (i.val : ℤ) := by
     funext i
@@ -557,8 +557,9 @@ private theorem consecutive_optimum {r x p q s : ℝ}
     intro i j hij
     change (i.val : ℤ) = (j.val : ℤ) at hij
     exact Fin.ext (by exact_mod_cast hij)
-  refine ⟨⟨⟨hx,hxr⟩,?_⟩,?_⟩
-  · rw [← heq, section_eq_identity_complement hinj]
+  refine ⟨?_, ?_⟩
+  · change (sectionMatrix (attainingCoefficients x r) (fun i : Fin 7 => (i.val : ℤ))).PosSemidef
+    rw [← heq, section_eq_identity_complement hinj]
     exact consecutive_psd hx (hx.trans hxr) hp' hq' hs' hp hq hs hcenter
   · intro x' hx'
     let a := attainingCoefficients x' r
@@ -572,7 +573,7 @@ private theorem consecutive_optimum {r x p q s : ℝ}
       intro d
       simp only [a,attainingCoefficients,abs_neg,neg_eq_zero]
       split_ifs <;> simp
-    have htest := palindromic_probe a h0 hband hc 1 (by norm_num) p q s 1 (by norm_num) hx'.2
+    have htest := palindromic_probe a h0 hband hc 1 (by norm_num) p q s 1 (by norm_num) hx'
     have hsat : p^2 + q^2 + s^2 + 1 / 2 = (2 * p * q + 2 * q * s + 2 * s) * x + (2 * p * s + 2 * q + s^2) * r := by
       linear_combination p * hp + q * hq + s * hs + hcenter / 2
     have hw : 0 < 2 * p * q + 2 * q * s + 2 * s := by positivity
@@ -583,7 +584,7 @@ private theorem consecutive_optimum {r x p q s : ℝ}
 
 /-- Seven-probe positivity yields an attained lower bound for the full five-band symbol. -/
 theorem sharp_seven_probe_symbol_floor {u : ℝ → ℂ} (hu : MemLp u 2 volume)
-    (hU : 0 < normalization u) {L w b : ℝ} (hL : 0 < L) (hw : w < L)
+    (hU : 0 < normalization u) {L w b : ℝ} (hw : w < L)
     (hsupp : ∀ᵐ y : ℝ, y ∉ Set.Icc b (b + w) → u y = 0) :
     let feasible (a : ℤ → ℂ) := a 0 = 1 ∧ (∀ d, 2 < |d| → a d = 0) ∧
       (∀ d, a (-d) = conj (a d)) ∧ (∀ t : Fin 7 → ℝ, (gram u L 2 a t).PosSemidef)
@@ -591,12 +592,20 @@ theorem sharp_seven_probe_symbol_floor {u : ℝ → ℂ} (hu : MemLp u 2 volume)
       5411 / 10000 < r ∧ r < 5412 / 10000 ∧ 2 * r^4 - 4 * r^2 + 1 = 0 ∧
       93 / 1000 < x ∧ x < 47 / 500 ∧
       (1 - r - r^2) * (1 - 2 * r^2) - (4 + 5 * r + 4 * r^2) * x^2 + 2 * x^4 = 0 ∧
-      IsGreatest {x' ∈ Set.Icc (0 : ℝ) r |
+      IsGreatest {x' : ℝ |
         (sectionMatrix (attainingCoefficients x' r) (fun i : Fin 7 => (i.val : ℤ))).PosSemidef} x ∧
       (∃ a, feasible a ∧ a 1 = ((-x : ℝ) : ℂ) ∧ a 2 = ((-r : ℝ) : ℂ) ∧
         1 + 2 * (a 1 + a 2).re = 1 - 2 * (x + r)) ∧
       (∀ a z, feasible a → ‖z‖ = 1 → 1 - 2 * (x + r) ≤ 1 + 2 * (a 1 * z + a 2 * z^2).re) := by
-  obtain ⟨r,hr,hr',hrzero⟩ := second_band_exists
+  have hL : 0 < L := by
+    by_contra! h
+    have he : Icc b (b + w) = ∅ := Set.Icc_eq_empty_of_lt (by linarith)
+    have hz : u =ᵐ[volume] fun _ => 0 := by
+      filter_upwards [hsupp] with y hy
+      exact hy (by simp [he])
+    rw [ThreeBandProbePositivity.normalization_ae_eq hz] at hU
+    simp [normalization] at hU
+  obtain ⟨r, hr, hr', hrzero⟩ := second_band_exists
   obtain ⟨x,hx,hx',hxzero⟩ := first_band_exists hr hr'
   obtain ⟨p,q,s,hp',hq',hs',hp,hq,hs,hcenter,hweight⟩ :=
     consecutive_row_parameters hr hr' hx hx' hxzero

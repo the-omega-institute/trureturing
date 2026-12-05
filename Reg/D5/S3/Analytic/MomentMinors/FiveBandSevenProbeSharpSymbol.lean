@@ -32,7 +32,7 @@ private def rejected : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law reading := ∀ {u : ℝ → ℂ} (_hu : MemLp u 2 volume)
-    (_hU : 0 < normalization u) {L w b : ℝ} (_hL : 0 < L) (_hw : w < L)
+    (_hU : 0 < normalization u) {L w b : ℝ} (_hw : w < L)
     (_hsupp : ∀ᵐ x : ℝ, x ∉ Set.Icc b (b + w) → u x = 0),
     let feasible (a : ℤ → ℂ) := a 0 = 1 ∧ (∀ d, 2 < |d| → a d = 0) ∧
       (∀ d, a (-d) = conj (a d)) ∧
@@ -41,7 +41,7 @@ private abbrev arena : Arena where
       5411 / 10000 < r ∧ r < 5412 / 10000 ∧ 2 * r^4 - 4 * r^2 + 1 = 0 ∧
       93 / 1000 < x ∧ x < 47 / 500 ∧
       (1 - r - r^2) * (1 - 2 * r^2) - (4 + 5 * r + 4 * r^2) * x^2 + 2 * x^4 = 0 ∧
-      IsGreatest {x' ∈ Set.Icc (0 : ℝ) r |
+      IsGreatest {x' : ℝ |
         (sectionMatrix (attainingCoefficients x' r) (fun i : Fin 7 => (i.val : ℤ))).PosSemidef} x ∧
       (∃ a, feasible a ∧ a 1 = ((-x : ℝ) : ℂ) ∧ a 2 = ((-r : ℝ) : ℂ) ∧
         1 + 2 * (a 1 + a 2).re = 1 - 2 * (x + r)) ∧
@@ -67,7 +67,7 @@ private theorem no_positive_septuple (reading : Realization signature) (h : aren
   intro hall
   have hbox : 0 < normalization box := by rw [box_normalization]; norm_num
   obtain ⟨r, x, _, _, hr, _, _, hx, _, _, _, hlo⟩ :=
-    @h box box_memLp hbox 2 1 0 (by norm_num) (by norm_num) box_support
+    @h box box_memLp hbox 2 1 0 (by norm_num) box_support
   have hbad := hlo badCoefficients 1
     ⟨by simp [badCoefficients], badCoefficients_support, badCoefficients_symmetry, hall⟩
     (by simp)
@@ -126,7 +126,7 @@ def registration :
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "value", "body", "arg", "arg", "arg", "body",
         "arg", "fn", "fn", "fn", "fn", "fn"]
       stateBinder := 0

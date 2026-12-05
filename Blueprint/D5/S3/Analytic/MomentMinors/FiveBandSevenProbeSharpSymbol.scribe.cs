@@ -18,7 +18,7 @@ internal sealed class FiveBandSevenProbeSharpSymbolDocument : IScribeDocumentDef
                 Blocks(
                     Paragraph(Text(
                         "Fix a complex square-integrable generator of positive squared norm, zero "
-                        + "almost everywhere outside [b, b+w], with w < L and L > 0. Form the kernel "
+                        + "almost everywhere outside [b, b+w], with w < L. The support and positive norm imply L > 0. Form the kernel "
                         + "from translates of the normalized autocorrelation spaced by L. The "
                         + "central coefficient is 1, the coefficients beyond the first two "
                         + "sideband pairs are zero, and negative indices carry the conjugate "
@@ -29,7 +29,7 @@ internal sealed class FiveBandSevenProbeSharpSymbolDocument : IScribeDocumentDef
                         + "and solves 2r⁴−4r²+1 = 0. The first-band extremizer x lies between "
                         + "93/1000 and 47/500 and solves "
                         + "(1−r−r²)(1−2r²)−(4+5r+4r²)x²+2x⁴ = 0. It is the largest "
-                        + "x in [0,r] making the consecutive section positive semidefinite. "
+                        + "real x making the consecutive section positive semidefinite. "
                         + "For every unit complex phase z, the symbol 1+2 Re(a₁z+a₂z²) "
                         + "is at least 1−2(x+r). The same generator and period realize "
                         + "equality at z = 1 with a₁ = −x and a₂ = −r.")),
