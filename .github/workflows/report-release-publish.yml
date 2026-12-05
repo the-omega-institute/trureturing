@@ -1,439 +1,81 @@
-name: Report Release Publish
-run-name: >-
-  ${{ inputs.owner_run && format('Report worker {0}/{1} {2}/{3}/{4}',
-      inputs.owner_run, inputs.owner_attempt, inputs.phase, inputs.batch, inputs.lane) || 'Report Release Publish' }}
-
+name: Report worker managed Lean replay
 on:
-  workflow_run:
-    workflows: ['Cache Release Publish']
-    branches: [dev]
-    types: [in_progress, completed]
-  schedule:
-    - cron: '23 */6 * * *'
   workflow_dispatch:
-    inputs:
-      shard_mib:
-        description: Compressed capacity per module shard in MiB
-        required: false
-        type: number
-        default: 256
-      owner_run:
-        description: Dispatching report publisher run
-        type: string
-        required: false
-      owner_attempt:
-        description: Active report publisher attempt
-        type: string
-        required: false
-      phase:
-        description: Parent publication phase
-        type: string
-        required: false
-      batch:
-        description: Ready batch number
-        type: string
-        required: false
-      lane:
-        description: Worker number within this batch
-        type: string
-        required: false
-      artifact:
-        description: Verified assignment artifact ID
-        type: string
-        required: false
-      source:
-        description: Pinned worker commit or published source to backfill on a manual publisher run
-        type: string
-        required: false
-      compiler_run:
-        description: Pinned compiler publisher run
-        type: string
-        required: false
-      compiler_attempt:
-        description: Pinned compiler publisher attempt
-        type: string
-        required: false
-
-permissions: {}
-concurrency:
-  group: >-
-    ${{ github.ref == 'refs/heads/dev' && github.ref_protected &&
-    !inputs.owner_run && ((github.event_name == 'workflow_run' &&
-      github.event.workflow_run.head_repository.full_name == github.repository) ||
-     github.event_name == 'schedule' ||
-     (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning')) &&
-    (github.run_attempt == 1 && !inputs.source && 'lean-report-generation-intake-v1' ||
-     format('lean-report-request-{0}-{1}', github.run_id, github.run_attempt)) ||
-    (github.event_name == 'workflow_dispatch' && inputs.owner_run && github.ref == 'refs/heads/dev' &&
-     github.ref_protected && github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]' &&
-     format('lean-report-worker-{0}-{1}-{2}-{3}-{4}', inputs.owner_run, inputs.owner_attempt, inputs.phase, inputs.batch, inputs.lane)) ||
-    format('lean-report-skipped-{0}', github.run_id) }}
-  cancel-in-progress: false
-  queue: single
-
+permissions:
+  contents: read
 jobs:
-  writer:
-    if: >-
-      github.ref == 'refs/heads/dev' && github.ref_protected &&
-      !inputs.owner_run && ((github.event_name == 'workflow_run' &&
-        github.event.workflow_run.head_repository.full_name == github.repository) ||
-       github.event_name == 'schedule' ||
-       (github.event_name == 'workflow_dispatch' && github.actor == 'loning' && github.triggering_actor == 'loning'))
-    concurrency:
-      group: lean-report-generation-publisher-v1
-      cancel-in-progress: false
-      queue: max
-    uses: ./.github/workflows/ci-lean-report-writer.yml
-    permissions:
-      contents: write
-      actions: write
-    with:
-      backfill_source: ${{ inputs.source || '' }}
-      shard_mib: ${{ fromJSON(github.event.inputs.shard_mib || vars.LEAN_MODULE_SHARD_MIB || '256') }}
-
-  worker:
-    if: >-
-      github.event_name == 'workflow_dispatch' && inputs.owner_run != '' && github.run_attempt == 1 &&
-      github.repository == 'the-omega-institute/trureturing' && github.ref == 'refs/heads/dev' && github.ref_protected &&
-      github.actor == 'github-actions[bot]' && github.triggering_actor == 'github-actions[bot]'
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 360
-    permissions:
-      actions: read
-      contents: write
-    env:
-      TRURETURING_REG_CONFIG_DIR: ${{ github.workspace }}/reg-interface-workflow/.config/mise/conf.d
-      WORKFLOW_SHA: ${{ github.workflow_sha }}
-      FULL_BUILD: '1'
-      STRATALINT_ACCEPT_COLD_BUILD: '1'
-      STRATALINT_BUILD_TIMEOUT_SECONDS: '21600'
-      STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS: '21600'
-      LEAN_NUM_THREADS: '1'
-      SHARD_MIB: ${{ inputs.shard_mib }}
-      OWNER_RUN: ${{ inputs.owner_run }}
-      OWNER_ATTEMPT: ${{ inputs.owner_attempt }}
-      PHASE: ${{ inputs.phase }}
-      BATCH: ${{ inputs.batch }}
-      LANE: ${{ inputs.lane }}
-      ARTIFACT: ${{ inputs.artifact }}
-      SOURCE: ${{ inputs.source }}
-      COMPILER_RUN: ${{ inputs.compiler_run }}
-      COMPILER_ATTEMPT: ${{ inputs.compiler_attempt }}
+  replay:
+    if: startsWith(github.ref_name, 'feature/report-worker-managed-lean-replay-')
+    name: Report worker replay (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            platform: linux-aarch64
+          - runner: macos-15
+            platform: macos-aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
     steps:
-      - name: Check out the protected dispatch verifier
-        uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.workflow_sha }}
-          path: report-verifier
           sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.github/actions/lean-cache-shards/pin-source.py
-            /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/report_backlog.py
-            /.github/scripts/report_coordinator.py
-            /.github/scripts/report_progress_stats.py
-            /.github/scripts/report_schedule.py
+          sparse-checkout: /.github/fixtures/report-worker-managed-lean/
           persist-credentials: false
-      - name: Verify the dispatching report publisher and assignment artifact
-        id: owner
-        working-directory: report-verifier
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/report_coordinator.py verify
-      - name: Check out the verified report source
-        uses: actions/checkout@v5
+          filter: blob:none
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
-          ref: ${{ inputs.source }}
-          persist-credentials: false
-      - name: Check out the Reg installation configuration from the workflow revision
-        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
-        uses: actions/checkout@v5
+          python-version: '3.12.10'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
         with:
-          ref: ${{ github.workflow_sha }}
-          path: reg-interface-workflow
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /.config/mise/conf.d/reg-interface.toml
-            /.config/mise/conf.d/reg-workspace.toml
+          dotnet-version: '10.0.103'
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
-        env:
-          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/reg-interface-workflow/.config/mise
         with:
           version: 2026.11.12
-          working_directory: reg-interface-workflow/.config/mise/conf.d
-          cache: false
-      - name: Check out the owner's report helpers
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ steps.owner.outputs.workflow_sha }}
-          path: report-workflow
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /Meta/tools-release.json
-            /Meta/report-worker-managed-lean/mise.toml
-            /.github/scripts/install-tools.py
-            /.github/scripts/install-release-tools.sh
-            /.github/scripts/install-report-tools.sh
-            /.github/actions/lean-cache-shards/pin-source.py
-            /.github/actions/lean-report-cache/
-            /.github/scripts/compiler-release-coordinator.py
-            /.github/scripts/report_backlog.py
-            /.github/scripts/report_coordinator.py
-            /.github/scripts/report_schedule.py
-            /.github/scripts/report_progress*.py
-            /.github/scripts/report_compiler_units.py
-            /.github/scripts/report_cache_facts.py
-            /.github/scripts/restore_report_progress.py
-          persist-credentials: false
-      - name: Download the owner's immutable assignment
-        uses: actions/download-artifact@v8
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ inputs.owner_run }}
-          artifact-ids: ${{ inputs.artifact }}
-          path: ${{ runner.temp }}/report-progress
-          merge-multiple: true
-          digest-mismatch: error
-      - name: Check assignment source, compiler attempt and lane
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$SOURCE"
-          directory="$RUNNER_TEMP/report-progress"
-          jq -e --arg source "$SOURCE" '
-            .kind == "compiler" and .source == $source and (.compiler_dag | type == "object")
-          ' "$directory/module-plan.json" >/dev/null
-          jq -e --arg source "$SOURCE" --argjson run "$COMPILER_RUN" --argjson attempt "$COMPILER_ATTEMPT" \
-            --argjson lane "$LANE" '
-            .layout.source == $source and .parent == {run: $run, attempt: $attempt} and
-            (.lanes | type == "array") and $lane >= 0 and $lane < (.lanes | length) and
-            (.lanes[$lane] | (.modules | type == "array") and (.owners | type == "array") and
-             ((.modules | length) + (.owners | length) > 0))
-          ' "$directory/report-plan.json" >/dev/null
-      - name: Check out the protected source tool selector
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: report-route-workflow
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /Meta/source-tool-route/mise.toml
-          persist-credentials: false
-      - name: Install the protected source tool selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          working_directory: report-route-workflow/Meta/source-tool-route
-          install_args: http:chrono-ci
-          cache: false
+          working_directory: ${{ runner.temp }}
           env: false
-      - name: Select the verified source's report worker route
-        id: report_source
+          install: false
+          cache: false
+      - name: Run the report worker inventory from the packaged runtime
         shell: bash
         env:
-          MISE_ACTIVATE_AGGRESSIVE: '1'
-          MISE_CEILING_PATHS: ${{ github.workspace }}/report-route-workflow/Meta
-          OWNER_REPORT_PROFILE: ${{ hashFiles('report-workflow/Meta/report-worker-managed-lean/mise.toml') }}
+          PLATFORM: ${{ matrix.platform }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          selector="$GITHUB_WORKSPACE/report-route-workflow/Meta/source-tool-route"
-          profile=Meta/report-worker-managed-lean/mise.toml
-          route=route=historical
-          if [[ -f "$profile" || ! -f Meta/tools-release.json ]]; then
-            route="$(mise -C "$selector" exec http:chrono-ci -- \
-              /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci source-tool-route \
-              "$profile" --controller "$WORKFLOW_SHA")"
-          fi
-          if [[ -f Meta/tools-release.json ]]; then
-            printf 'archive=true\n' >> "$GITHUB_OUTPUT"
-            if [[ "$route" == route=pinned && -n "$OWNER_REPORT_PROFILE" ]]; then
-              printf 'managed=true\n' >> "$GITHUB_OUTPUT"
-            fi
-          else
-            if [[ "$route" != route=pinned || -z "$OWNER_REPORT_PROFILE" ]]; then
-              echo 'The archive-free report source requires a pinned runtime and a report-aware owner.' >&2
-              exit 1
-            fi
-            printf 'managed=true\n' >> "$GITHUB_OUTPUT"
-          fi
-      - name: Install the pinned report build tools
-        if: steps.report_source.outputs.archive == 'true'
-        run: |
-          if [[ -f report-workflow/.github/scripts/install-report-tools.sh ]]; then
-            if [[ -f report-workflow/Meta/tools-release.json && -f report-workflow/.github/scripts/install-tools.py ]]; then
-              bash report-workflow/.github/scripts/install-report-tools.sh
-            else
-              bash report-workflow/.github/scripts/install-report-tools.sh --source-only
-            fi
-          else
-            python3 .github/scripts/install-tools.py
-          fi
-      - name: Install dependency cache tools from the selected Lean source
-        if: hashFiles('Meta/publication-dependency-cache/mise.toml') != ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          working_directory: Meta/publication-dependency-cache
-          install_args: http:chrono-cache http:trureturing-dependency-cache
-          cache: false
-          env: false
-      - id: keys
-        env:
-          HISTORICAL_SOURCE: ${{ inputs.source != github.workflow_sha && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          if [[ "$HISTORICAL_SOURCE" == true ]]; then
-            exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE" --layers dependency
-          fi
-          mise -C Meta/publication-dependency-cache exec http:chrono-cache http:trureturing-dependency-cache -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
-      - uses: actions/cache/restore@v5
-        if: steps.keys.outputs.elan_key != ''
-        continue-on-error: true
-        with:
-          path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
-      - name: Check out the workflow's Lean toolchain configuration
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: build/report-toolchain
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /Meta/analysis-toolchain/mise.toml
-          persist-credentials: false
-      - name: Install the pinned Lean toolchain installer and Elan
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        with:
-          version: 2026.11.12
-          working_directory: build/report-toolchain/Meta/analysis-toolchain
-          install_args: http:trureturing-lean-toolchain http:elan-init
-          cache: false
-          env: false
-      - shell: bash
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          mise -C build/report-toolchain/Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Install the report owner's release transport
-        if: steps.report_source.outputs.archive == 'true' && hashFiles('report-workflow/Meta/tools-release.json') != '' && hashFiles('report-workflow/.github/scripts/install-release-tools.sh') != ''
-        run: bash report-workflow/.github/scripts/install-release-tools.sh --transport-only
-      - name: Materialize the source-pinned Reg interface
-        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
-        run: lake -d Reg env true
-      - name: Install the report worker's managed runtime
-        id: report_runtime
-        if: steps.report_source.outputs.managed == 'true'
-        shell: bash
-        env:
-          MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/Meta
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/Meta/report-worker-managed-lean
-        run: |
-          set -euo pipefail
-          profile=Meta/report-worker-managed-lean
-          tool=http:trureturing-compiled-judge-runtime
-          mise -C "$profile" install "$tool"
-          runtime="$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")"
-          test -x "$runtime"
-          printf 'runtime=%s\n' "$runtime" >> "$GITHUB_OUTPUT"
-          if [[ ! -f Meta/tools-release.json ]]; then
-            readers="$("$runtime" --host-root "$GITHUB_WORKSPACE" report-worker prepare)"
-            printf 'readers=%s\n' "$readers" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Restore exact reports from Actions Cache and Releases
-        id: reuse
-        if: hashFiles('report-workflow/.github/scripts/report_progress_reuse.py') != ''
-        uses: ./report-workflow/.github/actions/lean-report-cache
-        env:
-          GH_TOKEN: ${{ github.token }}
-          STRATALINT_CACHE_WRITES: 'true'
-          PARENT_RUN: ${{ inputs.compiler_run }}
-          PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
-          PYTHONPATH: ${{ steps.report_runtime.outputs.readers }}
-        with:
-          operation: reuse
-      - uses: actions/setup-dotnet@v5
-        if: steps.reuse.outputs.complete != 'true'
-        with:
-          global-json-file: global.json
-          cache: false
-      - run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-        if: steps.reuse.outputs.complete != 'true' && steps.report_source.outputs.managed != 'true'
-      - id: dependency
-        uses: actions/cache/restore@v5
-        if: steps.reuse.outputs.complete != 'true' && steps.keys.outputs.dependency_key != ''
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-      - name: Prepare the pinned mathlib dependencies
-        if: steps.reuse.outputs.complete != 'true'
-        env:
-          HISTORICAL_SOURCE: ${{ inputs.source != github.workflow_sha && hashFiles('Meta/publication-dependency-cache/mise.toml') == '' }}
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          GH_TOKEN: ${{ github.token }}
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-        run: |
-          if [[ "$HISTORICAL_SOURCE" == true ]]; then
-            python3 tools/scripts/worktree/lean_actions.py restore --repository "$GITHUB_WORKSPACE" --layers dependency --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          else
-            dependency_cache_version=$(mise config get --file Meta/publication-dependency-cache/mise.toml 'tools."http:trureturing-dependency-cache".version')
-            test -n "$dependency_cache_version"
-            mise -C Meta/publication-dependency-cache exec "http:trureturing-dependency-cache@$dependency_cache_version" -- \
-              /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
-          fi
-          if [[ -f .config/mise/conf.d/reg-interface.toml ]]; then lake -d Reg env true; fi
-          bash .github/actions/lean-compile-layer/prepare-dependencies.sh
-      - name: Check out the protected OmegaMath verifier configuration
-        if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: report-verifier
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /Meta/omegamath-verifier/mise.toml
-          persist-credentials: false
-      - name: Install the pinned OmegaMath verifier and release transport
-        if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        env:
-          MISE_HTTP_RETRIES: '5'
-        with:
-          version: 2026.11.12
-          cache: false
-          working_directory: report-verifier/Meta/omegamath-verifier
-          install_args: http:trureturing-omega-release http:chrono-distribution
-      - name: Prepare pinned Omega package facets for the report workspace
-        if: steps.reuse.outputs.complete != 'true' && hashFiles('Meta/omegamath-release.json') != ''
-        run: |
-          log=$(mktemp)
-          trap 'rm -f "$log"' EXIT
-          for attempt in 1 2 3; do
-            if trureturing-omega-release --install-only >"$log" 2>&1; then
-              cat "$log"
-              break
-            else
-              status=$?
-            fi
-            cat "$log" >&2
-            if (( attempt == 3 )) || ! grep -Eq '^E_DISTRIBUTION: download failed: HTTP (502|503|504)([^0-9]|$)' "$log"; then
-              exit "$status"
-            fi
-            sleep "$((15 * attempt))"
+          fixture="$PWD/.github/fixtures/report-worker-managed-lean"
+          cd "$RUNNER_TEMP"
+          git init --bare fixture.git
+          git --git-dir=fixture.git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git --git-dir=fixture.git config remote.origin.promisor true
+          git --git-dir=fixture.git config remote.origin.partialclonefilter blob:none
+          git --git-dir=fixture.git fetch --depth=4 --filter=blob:none --no-tags origin "$GITHUB_SHA"
+          for label in plan previous; do
+            pin="$fixture/$label.json"
+            if [[ "$label" == plan ]]; then selector=".release.files"; else selector=".files"; fi
+            spec="$selector[\"$PLATFORM\"]"
+            url="$(jq -er "$spec.url" "$pin")"
+            digest="$(jq -er "$spec.sha256" "$pin")"
+            curl -fsSL "$url" -o "$label.tar.gz"
+            printf '%s  %s\n' "$digest" "$label.tar.gz" | shasum -a 256 -c
           done
-          lake -d tools/lean-inspector-reg --no-cache build @omegamath/{OmegaBuild,OmegaInit,OmegaMathlib,OmegaMath}
-      - name: Reverify the report owner and generate its assigned reports
-        if: steps.reuse.outputs.complete != 'true'
-        uses: ./report-workflow/.github/actions/lean-report-cache
-        env:
-          GH_TOKEN: ${{ github.token }}
-          STRATALINT_CACHE_WRITES: 'true'
-          PARENT_RUN: ${{ inputs.compiler_run }}
-          PARENT_ATTEMPT: ${{ inputs.compiler_attempt }}
-          TRURETURING_REPORT_WORKER_RUNTIME: ${{ steps.report_runtime.outputs.runtime }}
+          head="$(jq -er .head "$fixture/plan.json")"
+          tag="$(git --git-dir=fixture.git show "$head:Meta/tools-release.json" | jq -er .version)"
+          gh release download "$tag" -R the-omega-institute/trureturing-tools --pattern trureturing-tools.tar.gz
+          elan="$(command -v elan || true)"
+          if [[ -z "$elan" ]]; then
+            curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          toolchain="$(git --git-dir=fixture.git show "$head:lean-toolchain")"
+          elan toolchain install "$toolchain"
+          python3 -B "$fixture/verify-worker.py" fixture.git "$fixture/plan.json" plan.tar.gz previous.tar.gz result \
+            --historical-archive trureturing-tools.tar.gz
+      - uses: actions/upload-artifact@v6
+        if: always()
         with:
-          operation: publish
+          name: report-worker-${{ matrix.platform }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/result/
+          if-no-files-found: error
