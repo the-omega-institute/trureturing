@@ -119,6 +119,70 @@ test('one catalog lookup pins the protected source when requested and fails clos
   assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {});
 });
 
+for (const [label, status, headers, evidence] of [
+  ['headerless HTTP 429', 429, {}, {classification: 'rate-limit'}],
+  ['HTTP 403 with exhausted quota', 403, {
+    'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1796352000',
+    'X-RateLimit-Limit': '1000', 'X-RateLimit-Used': '1000',
+    'X-GitHub-Request-Id': 'A123:BC45:6DE7:89F0', 'X-Unrelated': 'omit-this'
+  }, {
+    classification: 'rate-limit', 'x-ratelimit-remaining': 0, 'x-ratelimit-reset': 1796352000,
+    'x-ratelimit-limit': 1000, 'x-ratelimit-used': 1000, 'x-github-request-id': 'A123:BC45:6DE7:89F0'
+  }],
+  ['HTTP 403 with Retry-After', 403, {'Retry-After': '30', 'X-RateLimit-Remaining': '5'},
+    {classification: 'rate-limit', 'retry-after': 30, 'x-ratelimit-remaining': 5}],
+  ['headerless HTTP 403', 403, {}, {classification: 'unclassified'}],
+  ['HTTP 403 with context but no rate-limit signal', 403, {
+    'Retry-After': '0, 30', 'X-RateLimit-Remaining': '5', 'X-RateLimit-Reset': '1796352000',
+    'X-RateLimit-Used': '9'.repeat(13), 'X-GitHub-Request-Id': 'A'.repeat(81)
+  }, {classification: 'unclassified', 'x-ratelimit-remaining': 5, 'x-ratelimit-reset': 1796352000}]
+]) {
+  test('ordinary catalog and legacy inventory classify ' + label, async t => {
+    const output = await directory(t);
+    const request = join(output, 'requested.json');
+    const cli = fileURLToPath(new URL('./run.mjs', import.meta.url));
+    const ids = [hash('ordinary report'), hash('another report')];
+    const fixture = `
+      let inventoryReads = 0;
+      globalThis.fetch = async (url, options) => {
+        if (url.host === 'api.github.com' && url.pathname === '/repos/${repo}/actions/caches' &&
+            url.searchParams.get('ref') === '${protectedRef}' && url.searchParams.get('page') === '1' &&
+            options.headers.Authorization === 'Bearer test-read') {
+          if (++inventoryReads > 1) return new Response(null, {status: 429, headers: {'retry-after': '121'}});
+          return new Response('omit-this rate limit exceeded', {status: ${status}, headers: ${JSON.stringify(headers)}});
+        }
+        if (url.host === 'results.test' && url.pathname.endsWith('/GetCacheEntryDownloadURL') &&
+            options.headers.Authorization === 'Bearer test-runtime') {
+          const {key} = JSON.parse(options.body);
+          return Response.json({ok: true, matched_key: key + '${hash(payload)}-${payload.length}-${source}',
+            signed_download_url: 'https://blob.test/unverified'});
+        }
+        throw Error('unexpected transport');
+      }; `;
+    const mockFetch = 'data:text/javascript,' + encodeURIComponent(fixture);
+    const env = {...process.env, GH_TOKEN: 'test-read', ACTIONS_RUNTIME_TOKEN: 'test-runtime',
+      ACTIONS_RESULTS_URL: 'https://results.test/', GITHUB_EVENT_NAME: 'pull_request', INPUT_OPERATION: 'restore'};
+    for (const [operation, requested, exit, cacheRpc] of [
+      ['get-catalog', ids.slice(0, 1), 1, 0], ['get', ids, 0, 2]
+    ]) {
+      await writeFile(request, JSON.stringify(requested));
+      const run = spawnSync(process.execPath, ['--import', mockFetch, cli, operation, request, output],
+        {env, encoding: 'utf8', timeout: 5000});
+      assert.ifError(run.error);
+      assert.equal(run.status, exit);
+      assert.equal(run.stderr, exit ? 'Report cache operation failed: cache request returned HTTP ' + status + '\n' : '');
+      const lines = run.stdout.trim().split('\n');
+      assert.deepEqual(lines.filter(line => line.startsWith('Protected report cache inventory response ')),
+        ['Protected report cache inventory response ' + JSON.stringify({status, ...evidence})]);
+      assert.doesNotMatch(run.stdout, /omit-this|test-read|test-runtime/);
+      assert.equal(lines.at(-1), 'Report cache transport ' + JSON.stringify({
+        githubApi: requested.length, cacheRpc, blobDownload: 0, blobUpload: 0
+      }));
+      assert.deepEqual(JSON.parse(await readFile(join(output, 'hits.json'))), {});
+    }
+  });
+}
+
 test('assigned cache addresses use exact lookups and keep only matching bytes', async t => {
   const ids = ['hit', 'evicted', 'wrong-key', 'corrupt'].map(hash);
   const assigned = Object.fromEntries(ids.map(id => [id, key(id)]));
