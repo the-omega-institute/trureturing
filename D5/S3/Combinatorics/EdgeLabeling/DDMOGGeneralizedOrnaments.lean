@@ -991,23 +991,20 @@ Every minimum is attained on an oriented join with the prescribed label blocks. 
 theorem counts_classification :
     let counts := fun p : ℕ × ℕ => Counts p.1 p.2
     ∀ s k : ℕ, 0 < s →
-      if k < 4 then counts (s, k) = ∅
-      else IsLeast (counts (s, k))
-        (if s = 1 then 4 else if s = 2 then (if k = 4 then 3 else 2) else 0) := by
+      (k < 4 → counts (s, k) = ∅) ∧
+      (s = 1 → 4 ≤ k → IsLeast (counts (s, k)) 4) ∧
+      (s = 2 → k = 4 → IsLeast (counts (s, k)) 3) ∧
+      (s = 2 → 5 ≤ k → IsLeast (counts (s, k)) 2) ∧
+      (3 ≤ s → 4 ≤ k → IsLeast (counts (s, k)) 0) := by
   dsimp only
   intro s k hs
-  by_cases hk : k < 4
-  · simpa only [ite_eq_left hk] using counts_eq_empty_of_le_three hs (show k ≤ 3 by omega)
-  · simp only [ite_eq_right hk]
-    by_cases h1 : s = 1
-    · subst s
-      simpa using counts_one_isLeast (show 4 ≤ k by omega)
-    · by_cases h2 : s = 2
-      · subst s
-        by_cases hk4 : k = 4
-        · subst k
-          simpa using counts_two_four_isLeast
-        · simpa [hk4] using counts_two_isLeast (show 5 ≤ k by omega)
-      · simpa [h1, h2] using counts_isLeast_zero (show 3 ≤ s by omega) (show 4 ≤ k by omega)
+  refine ⟨fun hk => counts_eq_empty_of_le_three hs (by omega), ?_, ?_, ?_,
+    counts_isLeast_zero⟩
+  · rintro rfl hk
+    exact counts_one_isLeast hk
+  · rintro rfl rfl
+    exact counts_two_four_isLeast
+  · rintro rfl hk
+    exact counts_two_isLeast hk
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGGeneralizedOrnaments

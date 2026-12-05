@@ -29,13 +29,15 @@ private abbrev arena : Arena where
   Law R :=
     let counts := R.readout () ()
     ∀ s k : ℕ, 0 < s →
-      if k < 4 then counts (s, k) = ∅
-      else IsLeast (counts (s, k))
-        (if s = 1 then 4 else if s = 2 then (if k = 4 then 3 else 2) else 0)
+      (k < 4 → counts (s, k) = ∅) ∧
+      (s = 1 → 4 ≤ k → IsLeast (counts (s, k)) 4) ∧
+      (s = 2 → k = 4 → IsLeast (counts (s, k)) 3) ∧
+      (s = 2 → 5 ≤ k → IsLeast (counts (s, k)) 2) ∧
+      (3 ≤ s → 4 ≤ k → IsLeast (counts (s, k)) 0)
 
 private theorem empty_rejected : ¬ arena.Law empty := by
   intro h
-  have h4 : IsLeast (∅ : Set ℕ) 4 := h 1 4 (by decide)
+  have h4 : IsLeast (∅ : Set ℕ) 4 := (h 1 4 (by decide)).2.1 rfl (by decide)
   exact h4.1
 
 private theorem actual_dependence : ObservationalDependence signature actual := by
@@ -43,8 +45,8 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
   cases i
   refine ⟨(), (1, 4), (1, 3), ?_⟩
   change Counts 1 4 ≠ Counts 1 3
-  have h4 : IsLeast (Counts 1 4) 4 := counts_classification 1 4 (by decide)
-  have h3 : Counts 1 3 = ∅ := counts_classification 1 3 (by decide)
+  have h4 : IsLeast (Counts 1 4) 4 := (counts_classification 1 4 (by decide)).2.1 rfl (by decide)
+  have h3 : Counts 1 3 = ∅ := (counts_classification 1 3 (by decide)).1 (by decide)
   rw [h3]
   intro he
   exact (he ▸ h4.1 : 4 ∈ (∅ : Set ℕ))
