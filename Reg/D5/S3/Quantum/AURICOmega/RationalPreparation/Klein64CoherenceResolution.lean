@@ -31,7 +31,7 @@ private abbrev arena : Arena where
       ∃ X Z : ℚ, N = output X Z ∧ (X / m)^2 + Z^2 ≤ 1 ∧
         ((H : ℚ) * m < 8 → X = 0) ∧
         (X = 0 ∨ ((H : ℚ) * m = 8 ∧ (X = m ∨ X = -m) ∧ Z = 0 ∧
-          (X / m)^2 + Z^2 = 1))
+          (X / m)^2 + Z^2 = 1 ∧ M = H ∧ 8 ∣ H))
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h

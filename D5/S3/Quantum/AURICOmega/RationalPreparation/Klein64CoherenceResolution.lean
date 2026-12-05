@@ -70,6 +70,19 @@ private theorem ellipse_resolution {M H : ℕ} {m X Z : ℚ} (hm : 0 < m) (hM : 
     have hz : Z = 0 := by nlinarith only [disk, sq_nonneg Z]
     exact ⟨threshold, sign, hz, by simp [horizontal, hz]⟩
 
+private theorem eight_dvd_tip_multiplier {M : ℕ} {X : ℚ}
+    (clear : clears M (output X 0)) : 8 ∣ M := by
+  obtain ⟨z, h⟩ := clear (false, 0) (false, 0)
+  have entry : output X 0 (false, 0) (false, 0) = 1/8 := by
+    norm_num [output, sheet]
+  rw [entry] at h
+  have heq : (M : ℚ) = 8 * (z : ℚ) := by linarith only [h]
+  have hz : 0 ≤ (z : ℚ) := by linarith only [h, Nat.cast_nonneg (α := ℚ) M]
+  have hz' : 0 ≤ z := by exact_mod_cast hz
+  refine ⟨z.toNat, ?_⟩
+  have hzq : (z.toNat : ℚ) = z := by exact_mod_cast Int.toNat_of_nonneg hz'
+  exact_mod_cast (show (M : ℚ) = 8 * z.toNat by rw [hzq]; exact heq)
+
 /-- Every reachable actual matrix at positive depth and positive effective
 retention obeys the resolution bound, including the closed ellipse boundary. -/
 theorem physical_output_resolution (r : ℚ) (n : ℕ) :
@@ -80,7 +93,7 @@ theorem physical_output_resolution (r : ℚ) (n : ℕ) :
       ∃ X Z : ℚ, N = output X Z ∧ (X / m)^2 + Z^2 ≤ 1 ∧
         ((H : ℚ) * m < 8 → X = 0) ∧
         (X = 0 ∨ ((H : ℚ) * m = 8 ∧ (X = m ∨ X = -m) ∧ Z = 0 ∧
-          (X / m)^2 + Z^2 = 1)) := by
+          (X / m)^2 + Z^2 = 1 ∧ M = H ∧ 8 ∣ H)) := by
   dsimp only
   intro M H N hm hM cap clear reach bound
   have hr : r ≠ 0 := by
@@ -89,7 +102,20 @@ theorem physical_output_resolution (r : ℚ) (n : ℕ) :
   obtain ⟨X, Z, rfl, disk⟩ := (two_sheet_reachability r n N).mp reach
   rw [ite_eq_right hr] at disk
   have sharp := ellipse_resolution hm hM cap clear disk bound
-  exact ⟨X, Z, rfl, disk, fun h => sharp.resolve_right (fun v => h.ne v.1), sharp⟩
+  refine ⟨X, Z, rfl, disk, fun h => sharp.resolve_right (fun v => h.ne v.1), ?_⟩
+  by_cases hx : X = 0
+  · exact Or.inl hx
+  obtain ⟨edge, sign, hz, circle⟩ := sharp.resolve_left hx
+  have habs : |X| = r^(n+1) := by
+    rcases sign with pos | neg
+    · rw [pos, abs_of_pos hm]
+    · rw [neg, abs_neg, abs_of_pos hm]
+  have gap := eight_le_scaled_abs_coherence hM clear hx
+  rw [habs, ← edge] at gap
+  have hMH : M = H := le_antisymm cap (by exact_mod_cast (le_of_mul_le_mul_right gap hm))
+  refine Or.inr ⟨edge, sign, hz, circle, hMH, ?_⟩
+  rw [← hMH]
+  exact eight_dvd_tip_multiplier (hz ▸ clear)
 
 /-- At retention 1/q, one step attains both horizontal tips with least exact height 8q. -/
 theorem physical_horizontal_tips_sharp (q : ℕ) (hq : 0 < q) (X : ℚ)
