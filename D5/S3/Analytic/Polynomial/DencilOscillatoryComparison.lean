@@ -1,6 +1,6 @@
 /- GID: D5/S3/Analytic/Polynomial/DencilOscillatoryComparison
    generality: P
-   mirror-B: D5/B/S3/Analytic/Polynomial/DencilOscillatoryComparison
+   mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
