@@ -19,10 +19,10 @@ import Mathlib.Tactic.Ring
 # Least rational preparation rank at one output purity
 
 `leastPreparationRank r k N` is the least rank of a rational density matrix whose
-`k+1`-st iterate under `step r` is `N`. A reachable two-sheet output has least rank one
-or two, decided by a three-square condition on its pulled-back sheet coordinates.
-`purity_determines_least_rank_iff` shows that the output purity determines this rank
-exactly when `r` is `0`, `1` or `-1`.
+`k+1`-st iterate under `step r` is `N`, and `0` when no such matrix exists.
+`purity_determines_least_rank_iff` shows that the output purity determines this rank on
+reachable targets exactly when `r` is `0`, `1` or `-1`; `opposite_axis_least_ranks` gives
+the two equal-purity outputs with least ranks one and two at every other nonzero `r`.
 -/
 
 open D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
@@ -35,8 +35,8 @@ namespace D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64ExactPurityRank
 def preparationRanks (r : ℚ) (k : ℕ) (N : State) : Set ℕ :=
   {j | ∃ M : State, M.PosSemidef ∧ M.trace = 1 ∧ M.rank = j ∧ (step r)^[k+1] M = N}
 
-/-- The least rational preparation rank of `N`. It is `0` exactly when `N` is unreachable
-(`leastPreparationRank_eq_zero_iff`). -/
+/-- The least rational preparation rank of `N`, the infimum in `ℕ` of `preparationRanks r k N`.
+It is `0` when `N` is unreachable, since then the set is empty. -/
 noncomputable def leastPreparationRank (r : ℚ) (k : ℕ) (N : State) : ℕ :=
   sInf (preparationRanks r k N)
 
@@ -45,24 +45,6 @@ private def Pure (x z : ℚ) : Prop := ∃ a b c : ℚ, x^2 + z^2 + a^2 + b^2 + 
 
 /-- The Legendre obstruction class of a natural number. -/
 private def exceptional (A : ℕ) : Prop := ∃ e v : ℕ, A = 4^e * (8*v+7)
-
-private theorem sign_sq (n : ℕ) : ((-1:ℚ)^n)^2 = 1 := by
-  rw [← pow_mul, Nat.mul_comm, pow_mul]
-  norm_num
-
-private theorem rank_pos {M : State} (h : M.trace = 1) : 1 ≤ M.rank := by
-  rw [Nat.one_le_iff_ne_zero]
-  intro h0
-  have hz : M = 0 := by
-    rw [Matrix.rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at h0
-    ext i j
-    simpa [Matrix.mulVec_single] using congrFun (LinearMap.congr_fun h0 (Pi.single j 1)) i
-  rw [hz, Matrix.trace_zero] at h
-  exact zero_ne_one h
-
-private theorem least_iff {S : Set ℕ} {a : ℕ} (h : IsLeast S a) (j : ℕ) :
-    IsLeast S j ↔ j = a :=
-  ⟨fun hj => hj.unique h, fun e => e ▸ h⟩
 
 private theorem pure_congr {x₁ z₁ x₂ z₂ : ℚ} (h : x₁^2 + z₁^2 = x₂^2 + z₂^2) :
     Pure x₁ z₁ ↔ Pure x₂ z₂ := by
@@ -78,7 +60,8 @@ private theorem purity_output (X Z : ℚ) :
 private theorem one_mem_iff (r : ℚ) (k : ℕ) (X Z : ℚ) (hr : r ≠ 0) :
     1 ∈ preparationRanks r k (output X Z) ↔ Pure (X / r^(k+1)) Z := by
   have hm : r^(k+1) ≠ 0 := pow_ne_zero _ hr
-  have signed (z : ℚ) : ((-1:ℚ)^(k+1) * z)^2 = z^2 := by rw [mul_pow, sign_sq, one_mul]
+  have signed (z : ℚ) : ((-1:ℚ)^(k+1) * z)^2 = z^2 := by
+    rw [mul_pow, pow_right_comm, neg_one_sq, one_pow, one_mul]
   rw [preparationRanks, Set.mem_ofPred_eq, rank_one_reachability]
   constructor
   · rintro ⟨x, z, h, he⟩
@@ -87,13 +70,13 @@ private theorem one_mem_iff (r : ℚ) (k : ℕ) (X Z : ℚ) (hr : r ≠ 0) :
     simpa [Pure, hx, hz, hm, signed] using h
   · rintro ⟨a, b, c, h⟩
     refine ⟨X / r^(k+1), (-1:ℚ)^(k+1) * Z, ⟨a, b, c, by rwa [signed]⟩, ?_⟩
-    rw [mul_div_cancel₀ _ hm, ← mul_assoc, ← sq, sign_sq, one_mul]
+    rw [mul_div_cancel₀ _ hm, ← mul_assoc, ← sq, pow_right_comm, neg_one_sq, one_pow, one_mul]
 
 private theorem least_one (r : ℚ) (k : ℕ) (X Z : ℚ) (hr : r ≠ 0)
     (h : Pure (X / r^(k+1)) Z) : IsLeast (preparationRanks r k (output X Z)) 1 := by
   refine ⟨(one_mem_iff r k X Z hr).mpr h, ?_⟩
   rintro j ⟨M, _, ht, rfl, _⟩
-  exact rank_pos ht
+  exact PureMatrix.rank_positive _ ht
 
 private theorem least_two (r : ℚ) (k : ℕ) (X Z : ℚ) (hr : r ≠ 0)
     (reach : (X / r^(k+1))^2 + Z^2 ≤ 1) (h : ¬ Pure (X / r^(k+1)) Z) :
@@ -102,19 +85,20 @@ private theorem least_two (r : ℚ) (k : ℕ) (X Z : ℚ) (hr : r ≠ 0)
     (two_sheet_reachability r k _).mpr ⟨X, Z, rfl, by simpa [hr] using reach⟩
   obtain ⟨M, hp, ht, h2, hM⟩ := (rank_at_most_two_suffices r k _).mp reachable
   have h1 : M.rank ≠ 1 := fun e => h ((one_mem_iff r k X Z hr).mp ⟨M, hp, ht, e, hM⟩)
-  have h0 := rank_pos ht
+  have h0 := PureMatrix.rank_positive _ ht
   refine ⟨⟨M, hp, ht, by omega, hM⟩, ?_⟩
   rintro j ⟨M', hp', ht', rfl, hM'⟩
-  have h0' := rank_pos ht'
+  have h0' := PureMatrix.rank_positive _ ht'
   by_contra hlt
   have e : M'.rank = 1 := by omega
   exact h ((one_mem_iff r k X Z hr).mp ⟨M', hp', ht', e, hM'⟩)
 
 /-- Every reachable target at nonzero retention is an output on the closed ellipse. -/
 private theorem reachable_output {r : ℚ} {k : ℕ} {N : State} (hr : r ≠ 0)
-    (h : ∃ M : State, M.PosSemidef ∧ M.trace = 1 ∧ (step r)^[k+1] M = N) :
+    (e : (preparationRanks r k N).Nonempty) :
     ∃ X Z : ℚ, N = output X Z ∧ (X / r^(k+1))^2 + Z^2 ≤ 1 := by
-  obtain ⟨X, Z, rfl, hd⟩ := (two_sheet_reachability r k N).mp h
+  obtain ⟨_, M, hp, ht, _, hM⟩ := e
+  obtain ⟨X, Z, rfl, hd⟩ := (two_sheet_reachability r k N).mp ⟨M, hp, ht, hM⟩
   exact ⟨X, Z, rfl, by simpa [hr] using hd⟩
 
 private theorem least_zero {k : ℕ} {N : State} (e : (preparationRanks 0 k N).Nonempty) :
@@ -125,85 +109,7 @@ private theorem least_zero {k : ℕ} {N : State} (e : (preparationRanks 0 k N).N
   obtain ⟨rfl, hz⟩ := hd
   refine ⟨(zero_retention_segment k _).mpr ⟨Z, hz, rfl⟩, ?_⟩
   rintro i ⟨M', _, ht', rfl, _⟩
-  exact rank_pos ht'
-
-/-- A target has a rational preparation exactly when it is the iterate of some
-rational density input. -/
-theorem preparationRanks_nonempty_iff (r : ℚ) (k : ℕ) (N : State) :
-    (preparationRanks r k N).Nonempty ↔
-      ∃ M : State, M.PosSemidef ∧ M.trace = 1 ∧ (step r)^[k+1] M = N :=
-  ⟨fun ⟨_, M, hp, ht, _, hM⟩ => ⟨M, hp, ht, hM⟩, fun ⟨M, hp, ht, hM⟩ => ⟨_, M, hp, ht, rfl, hM⟩⟩
-
-/-- `leastPreparationRank` is the least element of the preparation ranks whenever one exists. -/
-theorem isLeast_preparationRanks_iff (r : ℚ) (k : ℕ) (N : State) (j : ℕ) :
-    IsLeast (preparationRanks r k N) j ↔
-      (preparationRanks r k N).Nonempty ∧ leastPreparationRank r k N = j := by
-  constructor
-  · intro h
-    exact ⟨⟨j, h.1⟩, h.csInf_eq⟩
-  · rintro ⟨ne, rfl⟩
-    exact ⟨Nat.sInf_mem ne, fun _ hx => Nat.sInf_le hx⟩
-
-/-- Every reachable target has least rational preparation rank one or two. -/
-theorem leastPreparationRank_one_or_two (r : ℚ) (k : ℕ) (N : State)
-    (e : (preparationRanks r k N).Nonempty) :
-    leastPreparationRank r k N = 1 ∨ leastPreparationRank r k N = 2 := by
-  by_cases r0 : r = 0
-  · subst r0
-    exact Or.inl ((isLeast_preparationRanks_iff 0 k N 1).mp (least_zero e)).2
-  · obtain ⟨X, Z, rfl, hd⟩ :=
-      reachable_output r0 ((preparationRanks_nonempty_iff r k N).mp e)
-    by_cases h : Pure (X / r^(k+1)) Z
-    · exact Or.inl ((isLeast_preparationRanks_iff _ _ _ _).mp (least_one r k X Z r0 h)).2
-    · exact Or.inr ((isLeast_preparationRanks_iff _ _ _ _).mp (least_two r k X Z r0 hd h)).2
-
-/-- The least rational preparation rank vanishes exactly on unreachable targets. -/
-theorem leastPreparationRank_eq_zero_iff (r : ℚ) (k : ℕ) (N : State) :
-    leastPreparationRank r k N = 0 ↔ preparationRanks r k N = ∅ := by
-  constructor
-  · intro h
-    by_contra ne
-    rcases leastPreparationRank_one_or_two r k N (Set.nonempty_iff_ne_empty.mpr ne) with e | e <;>
-      omega
-  · intro h
-    rw [leastPreparationRank, h, Nat.sInf_empty]
-
-/-- At nonzero retention an output has least rational preparation rank one exactly
-when its pulled-back deficit is a sum of three rational squares. -/
-theorem leastPreparationRank_eq_one_iff (r : ℚ) (k : ℕ) (X Z : ℚ) (hr : r ≠ 0) :
-    leastPreparationRank r k (output X Z) = 1 ↔
-      ∃ a b c : ℚ, (X / r^(k+1))^2 + Z^2 + a^2 + b^2 + c^2 = 1 := by
-  constructor
-  · intro h
-    have ne : (preparationRanks r k (output X Z)).Nonempty := by
-      by_contra ne
-      rw [Set.not_nonempty_iff_eq_empty, ← leastPreparationRank_eq_zero_iff] at ne
-      omega
-    exact (one_mem_iff r k X Z hr).mp ((isLeast_preparationRanks_iff _ _ _ _).mpr ⟨ne, h⟩).1
-  · intro h
-    exact ((isLeast_preparationRanks_iff _ _ _ _).mp (least_one r k X Z hr h)).2
-
-/-- At nonzero retention an output has least rational preparation rank two exactly
-when it lies in the closed reachable ellipse and its pulled-back deficit is not a sum
-of three rational squares. -/
-theorem leastPreparationRank_eq_two_iff (r : ℚ) (k : ℕ) (X Z : ℚ) (hr : r ≠ 0) :
-    leastPreparationRank r k (output X Z) = 2 ↔
-      (X / r^(k+1))^2 + Z^2 ≤ 1 ∧
-        ¬ ∃ a b c : ℚ, (X / r^(k+1))^2 + Z^2 + a^2 + b^2 + c^2 = 1 := by
-  constructor
-  · intro h
-    have ne : (preparationRanks r k (output X Z)).Nonempty := by
-      by_contra ne
-      rw [Set.not_nonempty_iff_eq_empty, ← leastPreparationRank_eq_zero_iff] at ne
-      omega
-    obtain ⟨X', Z', he, hd⟩ := reachable_output hr ((preparationRanks_nonempty_iff r k _).mp ne)
-    obtain ⟨hx, hz⟩ := Prod.mk.inj (inject_output he : (X, Z) = (X', Z'))
-    subst hx hz
-    refine ⟨hd, fun p => ?_⟩
-    have := (leastPreparationRank_eq_one_iff r k X Z hr).mpr p
-    omega
-  · rintro ⟨hd, h⟩
-    exact ((isLeast_preparationRanks_iff _ _ _ _).mp (least_two r k X Z hr hd h)).2
+  exact PureMatrix.rank_positive _ ht'
 
 /-- Clearing a square denominator turns the deficit into a natural three-square target. -/
 private theorem scaled (x z s : ℚ) (c : ℕ) (hs : s ≠ 0)
@@ -373,13 +279,11 @@ theorem opposite_axis_least_ranks (r : ℚ) (k : ℕ) (hr : r ≠ 0) (hm : (r^(k
   refine ⟨ρ, ρ0, hx, hz, by rw [purity_output, purity_output]; ring, ?_⟩
   have hreach : (ρ/m)^2 + 0^2 ≤ 1 := by nlinarith
   have vreach : (0/m)^2 + ρ^2 ≤ 1 := by rw [zero_div]; nlinarith
-  have val {X Z : ℚ} {j : ℕ} (h : IsLeast (preparationRanks r k (output X Z)) j) :
-      leastPreparationRank r k (output X Z) = j :=
-    ((isLeast_preparationRanks_iff _ _ _ _).mp h).2
   by_cases H : Pure (ρ/m) 0
-  · exact Or.inl ⟨val (least_one r k ρ 0 hr H), val (least_two r k 0 ρ hr vreach (opp.mp H))⟩
-  · exact Or.inr ⟨val (least_two r k ρ 0 hr hreach H),
-      val (least_one r k 0 ρ hr (Classical.not_not.mp (fun hn => H (opp.mpr hn))))⟩
+  · exact Or.inl ⟨(least_one r k ρ 0 hr H).csInf_eq,
+      (least_two r k 0 ρ hr vreach (opp.mp H)).csInf_eq⟩
+  · exact Or.inr ⟨(least_two r k ρ 0 hr hreach H).csInf_eq,
+      (least_one r k 0 ρ hr (Classical.not_not.mp (fun hn => H (opp.mpr hn)))).csInf_eq⟩
 
 /-- At every positive depth, equal purity forces equal least rational preparation rank
 on all reachable targets exactly when the retention is zero, one or minus one. -/
@@ -402,16 +306,16 @@ theorem purity_determines_least_rank_iff (r : ℚ) (k : ℕ) :
       · exact h2 h
     obtain ⟨ρ, _, hx, hz, hp, hl⟩ := opposite_axis_least_ranks r k h0 hm
     have reach (X Z : ℚ) (hd : (X / r^(k+1))^2 + Z^2 ≤ 1) :
-        (preparationRanks r k (output X Z)).Nonempty :=
-      (preparationRanks_nonempty_iff r k _).mpr
-        ((two_sheet_reachability r k _).mpr ⟨X, Z, rfl, by simpa [h0] using hd⟩)
+        (preparationRanks r k (output X Z)).Nonempty := by
+      obtain ⟨M, hp, ht, hM⟩ :=
+        (two_sheet_reachability r k _).mpr ⟨X, Z, rfl, by simpa [h0] using hd⟩
+      exact ⟨_, M, hp, ht, rfl, hM⟩
     have d := det _ _ (reach ρ 0 (by nlinarith)) (reach 0 ρ (by rw [zero_div]; nlinarith)) hp
     rcases hl with ⟨a, b⟩ | ⟨a, b⟩ <;> omega
   · intro hr N₁ N₂ e₁ e₂ hp
     rcases hr with rfl | hr
     · -- Zero retention: every reachable output has a rank-one preparation.
-      rw [((isLeast_preparationRanks_iff _ _ _ _).mp (least_zero e₁)).2,
-        ((isLeast_preparationRanks_iff _ _ _ _).mp (least_zero e₂)).2]
+      exact (least_zero e₁).csInf_eq.trans (least_zero e₂).csInf_eq.symm
     · -- Unit retention: the pulled-back deficit is a function of the purity.
       have r0 : r ≠ 0 := by rcases hr with rfl | rfl <;> norm_num
       have m2 : (r^(k+1))^2 = 1 := by
@@ -419,18 +323,16 @@ theorem purity_determines_least_rank_iff (r : ℚ) (k : ℕ) :
         rcases hr with rfl | rfl <;> norm_num
       have pull (X Z : ℚ) : (X / r^(k+1))^2 + Z^2 = X^2 + Z^2 := by
         rw [div_pow, m2, div_one]
-      obtain ⟨X₁, Z₁, rfl, d₁⟩ := reachable_output r0 ((preparationRanks_nonempty_iff r k _).mp e₁)
-      obtain ⟨X₂, Z₂, rfl, d₂⟩ := reachable_output r0 ((preparationRanks_nonempty_iff r k _).mp e₂)
+      obtain ⟨X₁, Z₁, rfl, d₁⟩ := reachable_output r0 e₁
+      obtain ⟨X₂, Z₂, rfl, d₂⟩ := reachable_output r0 e₂
       rw [purity_output, purity_output] at hp
       have hsum : X₁^2 + Z₁^2 = X₂^2 + Z₂^2 := by linarith only [hp]
       have same : Pure (X₁ / r^(k+1)) Z₁ ↔ Pure (X₂ / r^(k+1)) Z₂ := by
         rw [pure_congr (pull X₁ Z₁), pure_congr (pull X₂ Z₂), pure_congr hsum]
-      have val {X Z : ℚ} {j : ℕ} (h : IsLeast (preparationRanks r k (output X Z)) j) :
-          leastPreparationRank r k (output X Z) = j :=
-        ((isLeast_preparationRanks_iff _ _ _ _).mp h).2
       by_cases h : Pure (X₁ / r^(k+1)) Z₁
-      · rw [val (least_one r k X₁ Z₁ r0 h), val (least_one r k X₂ Z₂ r0 (same.mp h))]
-      · rw [val (least_two r k X₁ Z₁ r0 d₁ h),
-          val (least_two r k X₂ Z₂ r0 d₂ (fun h' => h (same.mpr h')))]
+      · exact (least_one r k X₁ Z₁ r0 h).csInf_eq.trans
+          (least_one r k X₂ Z₂ r0 (same.mp h)).csInf_eq.symm
+      · exact (least_two r k X₁ Z₁ r0 d₁ h).csInf_eq.trans
+          (least_two r k X₂ Z₂ r0 d₂ (fun h' => h (same.mpr h'))).csInf_eq.symm
 
 end D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64ExactPurityRank

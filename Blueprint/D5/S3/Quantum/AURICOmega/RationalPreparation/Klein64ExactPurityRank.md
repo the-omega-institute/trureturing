@@ -4,79 +4,7 @@
 
 The purity of a reachable two-sheet output determines its least rational preparation rank exactly at retentions zero and plus or minus one.
 
-**Theorem 1.1 (Reachable targets).**
-
-Lean statement: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.preparationRanks_nonempty_iff`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.preparationRanks_nonempty_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The preparation ranks of a target N at retention r and depth k+1 are the ranks of the rational positive semidefinite trace-one eight-by-eight inputs M with (step r)^(k+1) M = N. This set is nonempty exactly when N is reachable, that is, when some such input exists.
-
-**Theorem 1.2 (The least preparation rank).**
-
-Lean statement: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.isLeast_preparationRanks_iff`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.isLeast_preparationRanks_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The least preparation rank is the infimum of the preparation ranks in the natural numbers. A natural number j is the least element of the preparation ranks exactly when the set is nonempty and j is that infimum.
-
-**Theorem 1.3 (Least rank one or two).**
-
-Lean statement: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_one_or_two`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_one_or_two` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-Every reachable target has least preparation rank one or two, at every rational retention including zero. A trace-one input is nonzero, so its rank is at least one. A rank-two input reaches every reachable target.
-
-**Theorem 1.4 (Unreachable targets).**
-
-Lean statement: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_eq_zero_iff`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_eq_zero_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-The least preparation rank is zero exactly when the target has no rational preparation. For example, at r = 0 the output with coordinates (1/2, 0) is unreachable, since every reachable output then has first coordinate zero.
-
-**Theorem 1.5 (Least rank one).**
-
-Lean statement: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_eq_one_iff`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_eq_one_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For nonzero r write m = r^(k+1). The output with sheet coordinates (X,Z) has least preparation rank one exactly when 1 - (X/m)^2 - Z^2 is a sum of three rational squares. The condition already forces (X/m)^2 + Z^2 ≤ 1, so no reachability hypothesis is needed.
-
-**Theorem 1.6 (Least rank two).**
-
-Lean statement: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_eq_two_iff`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_eq_two_iff` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For nonzero r the output (X,Z) has least preparation rank two exactly when (X/m)^2 + Z^2 ≤ 1 and 1 - (X/m)^2 - Z^2 is not a sum of three rational squares. For example, at r = 3/4 and depth one the output (9/16, 0) pulls back to (3/4, 0), whose deficit 7/16 is not a sum of three rational squares.
-
-**Theorem 1.7 (When purity determines the least preparation rank).**
+**Theorem 1.1 (When purity determines the least preparation rank).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.purity_determines_least_rank_iff`
 
@@ -86,13 +14,17 @@ Lean statement: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurity
 
 *Commentary.*
 
-Fix a rational retention r and a positive depth k+1. A target N is reachable when some rational positive semidefinite trace-one eight-by-eight matrix M has (step r)^(k+1) M = N. The least preparation rank of N is the least rank of such an M. The theorem states that any two reachable targets with equal purity tr(N²) have the same least preparation rank exactly when r is 0, 1 or −1. The answer does not depend on the depth.
+Fix a rational retention r and a positive depth k+1. A target N is reachable when some rational positive semidefinite trace-one eight-by-eight matrix M has (step r)^(k+1) M = N. The least preparation rank of N is the least rank of such an M, and 0 when N is unreachable. The theorem states that any two reachable targets with equal purity tr(N²) have the same least preparation rank exactly when r is 0, 1 or −1. The answer does not depend on the depth.
 
-A reachable output with sheet coordinates (X,Z) has purity (1+X²+Z²)/8. For nonzero r write m = r^(k+1). Its least rank is one when 1 − (X/m)² − Z² is a sum of three rational squares, and two otherwise. When m² = 1 this deficit equals 1 − X² − Z², a function of the purity. At r = 0 every reachable output lies on the segment X = 0 and has a rank-one preparation.
+A reachable output with sheet coordinates (X,Z) has purity (1+X²+Z²)/8. A trace-one input is nonzero, so its rank is at least one, and a rank-two input reaches every reachable target. For nonzero r write m = r^(k+1). The proof shows that the least rank is one when 1 − (X/m)² − Z² is a sum of three rational squares, and two otherwise. When m² = 1 this deficit equals 1 − X² − Z², a function of the purity. At r = 0 every reachable output lies on the segment X = 0 and has a rank-one preparation.
 
 For every other nonzero r the companion theorem below supplies two reachable outputs of equal purity with least ranks one and two. The physical channel uses 0 ≤ r ≤ 1, where the condition reads r = 0 or r = 1.
 
-**Theorem 1.8 (Equal purity with different least ranks).**
+Both reachability hypotheses are needed. At r = 1 the output with coordinates (0,0) is I/8; it is reachable, has purity 1/8 and least rank one. The diagonal matrix with entries 1/4, 1/4 and six zeros also has purity 1/8, but it is not an output, so it is unreachable and its least rank is 0. Without the two hypotheses the left side would therefore fail at r = 1, while the right side holds.
+
+At r = 1 or r = −1 the rule is explicit. Since 1 − X² − Z² = 2 − 8 tr(N²), a reachable target N has least rank one exactly when 2 − 8 tr(N²) is a sum of three rational squares, and least rank two otherwise. This is a hand consequence of the criterion above.
+
+**Theorem 1.2 (Equal purity with different least ranks).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.opposite_axis_least_ranks`
 
@@ -108,15 +40,11 @@ Put μ = |m| when m² < 1 and μ = 1/|m| when m² > 1, and write μ = p/q with 0
 
 For example, at r = 1/2 and depth one the outputs (1/4,0) and (0,1/4) both have purity 17/128. The first has deficit 3/4 = (1/2)² + (1/2)² + (1/2)² and least rank one. The second has deficit 15/16, and 15 is of the form 8v+7, so its least rank is two. This example is a hand computation from the criteria above.
 
+Both hypotheses are needed. At r = 0 every reachable output has first coordinate 0, so for every positive ρ the output (ρ,0) is unreachable and has least rank 0; neither alternative of the conclusion can hold. When m² = 1, for instance at r = 1, purity determines the least rank on reachable targets by the theorem above, so two reachable outputs of equal purity cannot have least ranks one and two.
+
 ## References
 
-- Truth anchor: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.isLeast_preparationRanks_iff`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_eq_one_iff`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_eq_two_iff`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_eq_zero_iff`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.leastPreparationRank_one_or_two`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.opposite_axis_least_ranks`
-- Truth anchor: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.preparationRanks_nonempty_iff`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64ExactPurityRank.purity_determines_least_rank_iff`
 - Dependency: [D5/S3/QuadraticForms/LegendreThreeSquares](../../../QuadraticForms/LegendreThreeSquares.md)
 - Dependency: [D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64RationalPureReachability](Klein64RationalPureReachability.md)
