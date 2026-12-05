@@ -486,6 +486,62 @@ jobs:
       - name: Start the shared request accounting domain
         if: inputs.request_cgroup
         run: /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" start
+      - name: Install the original comparison failure recorder
+        run: |
+          mkdir -p "$RUNNER_TEMP/benchmark-failure-recorder" "$RUNNER_TEMP/benchmark-contrast"
+          cat > "$RUNNER_TEMP/benchmark-failure-recorder/sitecustomize.py" <<'PY_RECORD'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import sys
+
+          def capture(frame, event, arg):
+              if event!='call' or frame.f_code.co_name!='require' or frame.f_locals.get('condition') is not False:
+                  return
+              if frame.f_locals.get('message')!='reference report, materials, attestation or provenance differs':
+                  return
+              caller=frame.f_back
+              if caller is None or caller.f_code.co_name!='trial' or not caller.f_code.co_filename.endswith('scoped_report.py'):
+                  return
+              sys.setprofile(None)
+              try:
+                  state=caller.f_locals
+                  area=Path(state['area']);report=Path(state['report'])
+                  dest=Path(os.environ['BENCHMARK_CONTRAST'])
+                  dest.mkdir(exist_ok=True)
+                  ref=area/'reference'/'scoped-lean-report.json'
+                  expected=state['manifest']['outputs']
+                  actual=state['checks']
+                  observed={}
+                  for label,source,identity in [('reference',ref,expected),('trial',report,actual)]:
+                      folder=dest/label;folder.mkdir()
+                      for suffix,want in identity.items():
+                          src=Path(str(source)+suffix)
+                          with src.open('rb') as stream:assert hashlib.file_digest(stream,'sha256').hexdigest()==want
+                          shutil.copyfile(src,folder/('scoped-lean-report.json'+suffix))
+                      observed[label]=json.loads((folder/'scoped-lean-report.json.provenance.json').read_bytes())
+                  fields={}
+                  for module in observed['reference']['module_origins']:
+                      a,b=[observed[k]['module_origins'][module] for k in ('reference','trial')]
+                      diffs={k:[a.get(k),b.get(k)] for k in sorted(a.keys()|b.keys()) if a.get(k)!=b.get(k)}
+                      if diffs:fields[module]=diffs
+                  for name in ('reference.json','comparison.json','plan.json','changed','roots','documents','targets'):
+                      shutil.copyfile(area/name,dest/name)
+                  shutil.copyfile(Path(state['output'])/'logs/work.json',dest/'trial-work.json')
+                  record=dict(scope=state['scope'],scenario=state['scenario'],driver=state['driver'],workers=state['workers'],
+                      comparator_sha256=hashlib.sha256(Path(caller.f_code.co_filename).read_bytes()).hexdigest(),
+                      manifest=expected,actual=actual,changed_suffixes=sorted(k for k in expected if expected[k]!=actual[k]),
+                      origin_differences=fields,report_inputs_identical=observed['reference']['inputs']==observed['trial']['inputs'],
+                      omitted=state['manifest']['omitted'])
+                  (dest/'contrast.json').write_text(json.dumps(record,indent=2,sort_keys=True)+'\n')
+              except BaseException as exc:
+                  print('Cannot preserve the failing comparison: '+repr(exc),file=sys.stderr,flush=True)
+
+          if len(sys.argv)>1 and sys.argv[0].endswith('/scoped_report.py') and sys.argv[1]=='round':
+              sys.setprofile(capture)
+          PY_RECORD
       - name: Measure requests and run the scoped consumers
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
@@ -517,8 +573,16 @@ jobs:
           if [[ "$REQUEST_CGROUP" == true ]]; then
             /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure tools/benchmarks/scoped_report.py "${args[@]}"
           else
-            python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
+            BENCHMARK_CONTRAST="$RUNNER_TEMP/benchmark-contrast" PYTHONPATH="$RUNNER_TEMP/benchmark-failure-recorder" python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
           fi
+      - name: Preserve both exact reports at the original failed admission
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: original-report-contrast
+          path: ${{ runner.temp }}/benchmark-contrast
+          if-no-files-found: warn
+          retention-days: 3
       - name: Install the original published tools on the same runner
         run: |
           cp tools/benchmarks/scoped_report.py "$RUNNER_TEMP/scoped_report.py"
