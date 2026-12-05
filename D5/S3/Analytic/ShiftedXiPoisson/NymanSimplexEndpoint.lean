@@ -30,13 +30,13 @@ open D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound
   (simplexCoords simplexCoords_isClosed simplexCoords_isCompact simplex_sum_boundary_null
     simplex_volume)
 
-private theorem triangle_eq_simplexCoords : triangle = simplexCoords 3 := by
+theorem triangle_eq_simplexCoords : triangle = simplexCoords 3 := by
   ext u
   change (0 ≤ u 0 ∧ 0 ≤ u 1 ∧ u 0 + u 1 ≤ 1) ↔
     (∀ i : Fin 2, 0 ≤ u i) ∧ ∑ i : Fin 2, u i ≤ 1
   rw [Fin.forall_fin_two, Fin.sum_univ_two, and_assoc]
 
-private theorem triangle_isCompact : IsCompact triangle := by
+theorem triangle_isCompact : IsCompact triangle := by
   rw [triangle_eq_simplexCoords]
   exact simplexCoords_isCompact 3
 
@@ -45,7 +45,7 @@ example : volume triangle = (2 : ℝ≥0∞)⁻¹ := by
   rw [triangle_eq_simplexCoords]
   simpa [Nat.factorial_succ] using simplex_volume 2
 
-private theorem snoc_mem_simplexCoords (u : Fin 2 → ℝ) (t : ℝ) :
+theorem snoc_mem_simplexCoords (u : Fin 2 → ℝ) (t : ℝ) :
     Fin.snoc u t ∈ simplexCoords 4 ↔ u ∈ triangle ∧ t ∈ Icc 0 (1 - (u 0 + u 1)) := by
   change ((∀ i : Fin 3, 0 ≤ (Fin.snoc u t : Fin 3 → ℝ) i) ∧
     ∑ i : Fin 3, (Fin.snoc u t : Fin 3 → ℝ) i ≤ 1) ↔
@@ -104,7 +104,7 @@ private theorem weighted_slice (α β γ δ : ℝ) (u : Fin 2 → ℝ) (hu : u �
 
 /-- The difference of the two normalized face integrals equals the weighted normalized
 tetrahedral integral. The multiplicative identity includes coincident coefficients. -/
-private theorem tetrahedronAverage_mul_sub (α β γ δ : ℝ) :
+theorem tetrahedronAverage_mul_sub (α β γ δ : ℝ) :
     (γ - δ) * tetrahedronAverage α β γ δ / 3 =
       2 * (∫ u in triangle, simplexExp α β γ u) -
         2 * (∫ u in triangle, simplexExp α β δ u) := by
