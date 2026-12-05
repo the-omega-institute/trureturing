@@ -31,12 +31,14 @@ private abbrev arena : Arena where
       ∃ X Z : ℚ, N = output X Z ∧ (X / m)^2 + Z^2 ≤ 1 ∧
         ((H : ℚ) * m < 8 → X = 0) ∧
         (X = 0 ∨ ((H : ℚ) * m = 8 ∧ (X = m ∨ X = -m) ∧ Z = 0 ∧
-          (X / m)^2 + Z^2 = 1 ∧ M = H ∧ 8 ∣ H))
+          (X / m)^2 + Z^2 = 1 ∧ M = H ∧ 8 ∣ H ∧
+          IsLeast {K : ℕ | 0 < K ∧ clears K N} H ∧
+          ∀ K : ℕ, clears K N ↔ H ∣ K))
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have actual := physical_horizontal_tips_sharp 1 (by decide) 1 (Or.inl (by norm_num))
-  have clear : clears 8 (output 1 0) := by simpa using actual.2.1.1.2
+  have actual := (physical_horizontal_tips_sharp 8 (by decide) 1 (Or.inl (by norm_num))).mpr (dvd_refl 8)
+  have clear : clears 8 (output 1 0) := by simpa using actual.2.1.2
   have reachable : ∃ A : State, A.PosSemidef ∧ A.trace = 1 ∧ (step 1)^[0+1] A = output 1 0 := by
     simpa using actual.1
   obtain ⟨x,z,e,_,strict,_⟩ := h 1 0 8 8 (output 1 0) (by change 0 < (1/2 : ℚ); norm_num) (by decide)
@@ -94,26 +96,28 @@ end Resolution
 namespace Sharp
 
 private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature (Unit) (fun _ => ℕ) (fun _ => ℕ)
+  Reg.Support.SingleDependentReadout.signature (Unit) (fun _ => ℕ) (fun _ => ℚ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ q => 8*q) (fun e => nomatch e)
+  realize signature (fun _ _ H => (8 : ℚ) / H) (fun e => nomatch e)
 
 private def erased : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+  realize signature (fun _ _ _ => (1 : ℚ)) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (q : ℕ), 0 < q → ∀ X : ℚ, (X = (1 : ℚ)/q ∨ X = -((1 : ℚ)/q)) →
-    let h := R.readout () () q
-    (∃ A : State, A.PosSemidef ∧ A.trace = 1 ∧ step (1 / q) A = output X 0) ∧
-      IsLeast {M : ℕ | 0 < M ∧ clears M (output X 0)} h ∧
-      ((h : ℚ) * (1/q) = 8)
+  Law R := ∀ (H : ℕ), 0 < H →
+    let m := R.readout () () H
+    ∀ X : ℚ, (X = m ∨ X = -m) →
+      (((∃ A : State, A.PosSemidef ∧ A.trace = 1 ∧ step m A = output X 0) ∧
+        IsLeast {K : ℕ | 0 < K ∧ clears K (output X 0)} H) ↔ 8 ∣ H)
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have h0 := (h 1 (by decide) 1 (Or.inl (by norm_num))).2.1.1.1
-  exact (Nat.lt_irrefl 0) h0
+  have wrong := (h 16 (by decide) 1 (Or.inl rfl)).mpr (by decide)
+  have unit := (physical_horizontal_tips_sharp 8 (by decide) 1 (Or.inl (by norm_num))).mpr (dvd_refl 8)
+  have bad : 16 ≤ 8 := wrong.2.2 unit.2.1
+  omega
 
 def source : Registration arena (type_of% @physical_horizontal_tips_sharp) where
   actual := actual
@@ -123,8 +127,8 @@ def source : Registration arena (type_of% @physical_horizontal_tips_sharp) where
   dependence := by
     intro role
     refine ⟨(), 0, 1, ?_⟩
-    change 8 * 0 ≠ (8 : ℕ) * 1
-    decide
+    change (8 : ℚ) / 0 ≠ 8 / 1
+    norm_num
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@physical_horizontal_tips_sharp) (Realization signature) Unit Unit where
@@ -139,7 +143,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ q => 8*q) (fun e => nomatch e))
+  readout := some (realize signature (fun _ _ H => (8 : ℚ) / H) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -149,7 +153,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "body", "value"]
+      path := #["body", "body", "value"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none

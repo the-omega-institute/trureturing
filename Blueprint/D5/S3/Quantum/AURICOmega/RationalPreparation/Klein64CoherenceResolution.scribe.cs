@@ -15,13 +15,19 @@ internal sealed class Klein64CoherenceResolutionDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("After n+1 steps put m = r^(n+1) and assume m is positive. " +
-                        "Suppose a positive integer M clears all entries of a reachable trace-one output and M is at most H. " +
-                        "When Hm is below eight its horizontal coordinate X is zero. At Hm equal to eight, " +
-                        "every nonzero X equals m or −m, the vertical coordinate is zero, and the output lies on the ellipse boundary. The clearing multiplier then equals H, and eight divides H.")),
-                    Paragraph(Text("An actual off-diagonal entry is X/8, so the integer MX/8 has absolute value at least one whenever X is nonzero. " +
-                        "Reachability gives (X/m)²+Z² at most one. Equality throughout the bounds " +
-                        "8 ≤ M|X| ≤ Mm ≤ Hm forces a horizontal tip and M = H. Its diagonal entry 1/8 forces eight to divide H. A positive multiplier is essential, since zero clears every matrix."))),
+                    Paragraph(Text("Take a positive iterate n+1 of the channel on a positive semidefinite rational input of trace one. " +
+                        "Its effective retention is m = r^(n+1) > 0. Let a positive integer M clear every entry of the output, " +
+                        "with M ≤ H and Hm ≤ 8. If Hm < 8, its horizontal coordinate X vanishes. " +
+                        "If X is nonzero, Hm = 8, X = ±m and Z = 0. The output is on the closed ellipse, " +
+                        "M = H, eight divides H, and H is its least positive matrix clearer. " +
+                        "For every natural K, including zero, K clears this same matrix exactly when H divides K.")),
+                    Paragraph(Text("The actual cross-sheet entry is X/8. A nonzero integer MX/8 has absolute value at least one. " +
+                        "Positive depth and the physical input supply (X/m)²+Z² ≤ 1, and m > 0 gives |X| ≤ m. " +
+                        "Thus 8 ≤ M|X| ≤ Mm ≤ Hm ≤ 8 forces the tip and M = H. Its diagonal 1/8 forces H = 8q. " +
+                        "At that tip m = 1/q and the signed primitive coordinates give the full clearing law.")),
+                    Paragraph(Text("At the unit horizontal tip the least clearer is 8. Allowing M = 0 or a cap H = 7 below a valid M = 8 " +
+                        "would incorrectly predict zero coherence. Taking M = H = 16 at retention one shows why the bound Hm ≤ 8 is needed. " +
+                        "At zero effective retention the reachable set is a vertical segment. At depth zero the input can be an arbitrary rational density matrix."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("klein64-physical-coherence-sharp-tips"),
@@ -30,10 +36,11 @@ internal sealed class Klein64CoherenceResolutionDocument : IScribeDocumentDefini
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(
-                    Paragraph(Text("At retention m = 1/q for any positive natural q, both one-step outputs (1/q,0) and (−1/q,0) are reachable. " +
-                        "Their least positive matrix-entry clearing multiplier is 8q, so its product with m is eight.")),
-                    Paragraph(Text("The closed-ellipse reachability criterion includes both tips. " +
-                        "Their primitive triples (1,0,q) and (−1,0,q) have even vertical numerator, " +
-                        "so the exact matrix-denominator theorem gives 8q in both cases."))),
+                    Paragraph(Text("Fix any positive integer H and choose either X = 8/H or X = −8/H. At retention 8/H, " +
+                        "the output (X,0) is reachable in one step from a positive semidefinite input of trace one and has least " +
+                        "positive clearing multiplier H if and only if eight divides H.")),
+                    Paragraph(Text("Necessity follows from its diagonal entry 1/8. For H = 8q, both tips are in the reachable " +
+                        "closed ellipse. Their primitive triples (1,0,q) and (−1,0,q) give the same least height 8q. " +
+                        "Thus at H = 24 both outputs (±1/3,0) attain the threshold Hm = 8."))),
                 DescribeRole.Theorem))));
 }

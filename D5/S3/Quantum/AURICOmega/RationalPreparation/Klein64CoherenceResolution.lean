@@ -83,6 +83,14 @@ private theorem eight_dvd_tip_multiplier {M : ℕ} {X : ℚ}
   have hzq : (z.toNat : ℚ) = z := by exact_mod_cast Int.toNat_of_nonneg hz'
   exact_mod_cast (show (M : ℚ) = 8 * z.toNat by rw [hzq]; exact heq)
 
+private theorem signed_tip_height (q : ℕ) (hq : 0 < q) (X : ℚ)
+    (sign : X = 1 / q ∨ X = -(1 / q)) :
+    IsLeast {K : ℕ | 0 < K ∧ clears K (output X 0)} (8*q) ∧
+      ∀ K : ℕ, clears K (output X 0) ↔ 8*q ∣ K := by
+  rcases sign with rfl | rfl
+  · simpa [height] using exact_height q hq 1 0 ⟨1,0,0,by simp⟩
+  · simpa [height, neg_div] using exact_height q hq (-1) 0 ⟨-1,0,0,by simp⟩
+
 /-- Every reachable actual matrix at positive depth and positive effective
 retention obeys the resolution bound, including the closed ellipse boundary. -/
 theorem physical_output_resolution (r : ℚ) (n : ℕ) :
@@ -93,7 +101,9 @@ theorem physical_output_resolution (r : ℚ) (n : ℕ) :
       ∃ X Z : ℚ, N = output X Z ∧ (X / m)^2 + Z^2 ≤ 1 ∧
         ((H : ℚ) * m < 8 → X = 0) ∧
         (X = 0 ∨ ((H : ℚ) * m = 8 ∧ (X = m ∨ X = -m) ∧ Z = 0 ∧
-          (X / m)^2 + Z^2 = 1 ∧ M = H ∧ 8 ∣ H)) := by
+          (X / m)^2 + Z^2 = 1 ∧ M = H ∧ 8 ∣ H ∧
+          IsLeast {K : ℕ | 0 < K ∧ clears K N} H ∧
+          ∀ K : ℕ, clears K N ↔ H ∣ K)) := by
   dsimp only
   intro M H N hm hM cap clear reach bound
   have hr : r ≠ 0 := by
@@ -113,28 +123,42 @@ theorem physical_output_resolution (r : ℚ) (n : ℕ) :
   have gap := eight_le_scaled_abs_coherence hM clear hx
   rw [habs, ← edge] at gap
   have hMH : M = H := le_antisymm cap (by exact_mod_cast (le_of_mul_le_mul_right gap hm))
-  refine Or.inr ⟨edge, sign, hz, circle, hMH, ?_⟩
-  rw [← hMH]
-  exact eight_dvd_tip_multiplier (hz ▸ clear)
+  have div8 : 8 ∣ H := hMH ▸ eight_dvd_tip_multiplier (hz ▸ clear)
+  refine Or.inr ⟨edge, sign, hz, circle, hMH, div8, ?_⟩
+  obtain ⟨q, rfl⟩ := div8
+  have hq : 0 < q := by omega
+  have he : r^(n+1) = 1 / q := by
+    push_cast at edge
+    apply (eq_div_iff (by positivity : (q : ℚ) ≠ 0)).mpr
+    nlinarith only [edge]
+  rw [he] at sign
+  rw [hz]
+  exact signed_tip_height q hq X sign
 
-/-- At retention 1/q, one step attains both horizontal tips with least exact height 8q. -/
-theorem physical_horizontal_tips_sharp (q : ℕ) (hq : 0 < q) (X : ℚ)
-    (sign : X = (1 : ℚ) / q ∨ X = -((1 : ℚ) / q)) :
-    let h := 8 * q
-    (∃ A : State, A.PosSemidef ∧ A.trace = 1 ∧ step (1 / q) A = output X 0) ∧
-      IsLeast {M : ℕ | 0 < M ∧ clears M (output X 0)} h ∧
-      ((h : ℚ) * (1/q) = 8) := by
+/-- At the threshold of any positive cap H, each signed tip is physically reachable
+in one step with least matrix-entry height H exactly when eight divides H. -/
+theorem physical_horizontal_tips_sharp (H : ℕ) (hH : 0 < H) :
+    let m := (8 : ℚ) / H
+    ∀ X : ℚ, (X = m ∨ X = -m) →
+      (((∃ A : State, A.PosSemidef ∧ A.trace = 1 ∧ step m A = output X 0) ∧
+        IsLeast {K : ℕ | 0 < K ∧ clears K (output X 0)} H) ↔ 8 ∣ H) := by
   dsimp only
-  have hm : (0 : ℚ) < 1 / q := by positivity
-  refine ⟨?_, ?_, ?_⟩
-  · have reach := (two_sheet_reachability ((1 : ℚ) / q) 0 (output X 0)).mpr
+  intro X sign
+  constructor
+  · intro actual
+    exact eight_dvd_tip_multiplier actual.2.1.2
+  · rintro ⟨q, rfl⟩
+    have hq : 0 < q := by omega
+    have he : (8 : ℚ) / ((8 * q : ℕ) : ℚ) = 1 / q := by
+      push_cast
+      field_simp
+    rw [he] at sign ⊢
+    have hm : (0 : ℚ) < 1 / q := by positivity
+    refine ⟨?_, (signed_tip_height q hq X sign).1⟩
+    have reach := (two_sheet_reachability ((1 : ℚ) / q) 0 (output X 0)).mpr
     apply (by simpa only [Nat.zero_add, Function.iterate_one] using reach)
     refine ⟨X, 0, rfl, ?_⟩
     rw [ite_eq_right hm.ne', pow_one]
     rcases sign with rfl | rfl <;> simp [show (q : ℚ) ≠ 0 by positivity]
-  · rcases sign with rfl | rfl
-    · simpa [height] using (exact_height q hq 1 0 ⟨1,0,0,by simp⟩).1
-    · simpa [height, neg_div] using (exact_height q hq (-1) 0 ⟨-1,0,0,by simp⟩).1
-  · push_cast
-    field_simp
+
 end D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution
