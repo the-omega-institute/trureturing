@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Local socle restrictions detect minimal finite witnesses. -/
+   digest: Annihilating ideals classify quotient witnesses. -/
 
 import Mathlib.Algebra.Group.Subgroup.Ker
 import Mathlib.RingTheory.Artinian.Ring
@@ -102,7 +102,7 @@ private theorem restrict_surjective_iff {M : Type*} [AddCommGroup M] [Module K M
       LinearMap.congr_fun (LinearMap.mem_ker.mp hx) ⟨f, hf⟩
 
 /-- Surjectivity onto each supported socle dual suffices for ideal-quotient minimality. -/
-private theorem no_proper_quotient_of_socle_surjective [∀ i, FiniteDimensional K (A i)]
+theorem no_proper_quotient_of_socle_surjective [∀ i, FiniteDimensional K (A i)]
     (E : Submodule K (Module.Dual K (∀ i, A i)))
     (hsoc : ∀ i, Function.Surjective ((factorSocle (A := A) i).dualRestrict.comp E.subtype)) :
     ∀ I : Ideal (∀ i, A i), E ≤ (I.restrictScalars K).dualAnnihilator → I = ⊥ := by
@@ -167,13 +167,13 @@ section QuotientSpan
 
 variable {B V : Type*} [CommRing B] [Algebra K B] [AddCommGroup V] [Module K V]
 
-/-- The vector span in the dual of the space of linear forms. The quotient by `I`
-is the finite witness, and `s` gives restriction to the common finite scheme. -/
+/-- The annihilator of the inverse image of the ideal under `s`. For a common
+finite scheme this is the vector span of the quotient witness. -/
 def quotientSpan (s : V →ₗ[K] B) (I : Ideal B) : Submodule K (Module.Dual K V) :=
   ((I.restrictScalars K).comap s).dualAnnihilator
 
-/-- The scheme intersection is given by the sum of the ideals. Surjectivity on the
-common finite scheme yields the intersection law for its two vector spans. -/
+/-- The quotient span of the sum of two ideals is the intersection of their
+quotient spans when `s` is surjective. -/
 theorem quotientSpan_sup_eq_inf (s : V →ₗ[K] B) (hs : Function.Surjective s)
     (I J : Ideal B) :
     quotientSpan s (I ⊔ J) = quotientSpan s I ⊓ quotientSpan s J := by
@@ -193,74 +193,109 @@ theorem quotientSpan_sup_eq_inf (s : V →ₗ[K] B) (hs : Function.Surjective s)
     (P.comap s).dualAnnihilator ⊓ (Q.comap s).dualAnnihilator
   rw [Submodule.restrictScalars_sup, hcomap, Submodule.dualAnnihilator_sup_eq]
 
-/-- Under the separate socle tests, a competing quotient carries the transported plane
-exactly when its ideal is contained in the witness kernel. -/
-theorem finite_witness_span_iff_le [FiniteDimensional K B]
-    (s : V →ₗ[K] B) (hs : Function.Surjective s)
-    (q : B →ₐ[K] (∀ i, A i)) (hq : Function.Surjective q)
-    (E : Submodule K (Module.Dual K (∀ i, A i))) (J : Ideal B)
-    (hsoc : ∀ i, Function.Surjective ((factorSocle (A := A) i).dualRestrict.comp E.subtype)) :
-    E.map (q.toLinearMap.comp s).dualMap ≤ quotientSpan s J ↔
-      J ≤ RingHom.ker q.toRingHom := by
-  let : ∀ i, FiniteDimensional K (A i) := fun i =>
-    FiniteDimensional.of_surjective
-      ((LinearMap.proj (R := K) (φ := A) i).comp q.toLinearMap)
-      ((LinearMap.proj_surjective (R := K) (φ := A) i).comp hq)
-  let I := RingHom.ker q.toRingHom
-  have hR : E.map (q.toLinearMap.comp s).dualMap ≤ quotientSpan s I := by
-    rintro _ ⟨f, _, rfl⟩
-    exact (Submodule.mem_dualAnnihilator _).mpr fun v hv => by
-      change f (q (s v)) = 0
-      rw [show q (s v) = 0 from hv, map_zero]
-  constructor
-  · intro hspan
-    have hD : E.map (q.toLinearMap.comp s).dualMap ≤ quotientSpan s (I ⊔ J) := by
-      rw [quotientSpan_sup_eq_inf s hs]
-      exact le_inf hR hspan
-    have hmap : (I ⊔ J).map q.toRingHom = ⊥ := by
-      apply no_proper_quotient_of_socle_surjective E hsoc
-      intro f hf
-      apply (Submodule.mem_dualAnnihilator _).mpr
-      intro x hx
-      obtain ⟨b, hb, hbx⟩ := (Ideal.mem_map_iff_of_surjective q.toRingHom hq).mp hx
-      obtain ⟨v, hv⟩ := hs b
-      have ha := (Submodule.mem_dualAnnihilator _).mp (hD ⟨f, hf, rfl⟩) v
-      have hmem : v ∈ (((I ⊔ J : Ideal B).restrictScalars K).comap s) :=
-        show s v ∈ I ⊔ J from hv.symm ▸ hb
-      have hz := ha hmem
-      change f (q (s v)) = 0 at hz
-      rwa [hv, show q b = x from hbx] at hz
-    exact le_sup_right.trans (Ideal.map_le_iff_le_comap.mp hmap.le)
-  · intro hJI
-    exact hR.trans (Submodule.dualAnnihilator_anti fun _ hv => hJI hv)
+variable {W : Type*} [CommRing W] [Algebra K W]
 
-/-- A competitor is the same witness exactly when it carries the transported plane
-and its quotient dimension is at most that of the witness. -/
+private theorem carries_iff_annihilates_image
+    (s : V →ₗ[K] B) (hs : Function.Surjective s)
+    (q : B →ₐ[K] W) (hq : Function.Surjective q)
+    (E : Submodule K (Module.Dual K W)) (J : Ideal B) :
+    E.map (q.toLinearMap.comp s).dualMap ≤ quotientSpan s J ↔
+      E ≤ ((J.map q.toRingHom).restrictScalars K).dualAnnihilator := by
+  constructor
+  · intro h f hf
+    apply (Submodule.mem_dualAnnihilator _).mpr
+    intro w hw
+    obtain ⟨b, hb, rfl⟩ := (Ideal.mem_map_iff_of_surjective q.toRingHom hq).mp
+      (show w ∈ J.map q.toRingHom from hw)
+    obtain ⟨v, rfl⟩ := hs b
+    exact (Submodule.mem_dualAnnihilator _).mp (h ⟨f, hf, rfl⟩) v hb
+  · intro h
+    rintro _ ⟨f, hf, rfl⟩
+    exact (Submodule.mem_dualAnnihilator _).mpr fun v hv =>
+      (Submodule.mem_dualAnnihilator _).mp (h hf) (q (s v))
+        (Ideal.mem_map_of_mem q.toRingHom (show s v ∈ J from hv))
+
+/-- The absence of a nonzero ideal annihilated by `E` characterizes uniform
+containment of competing ideals in the witness kernel. -/
+theorem finite_witness_span_iff_le
+    (s : V →ₗ[K] B) (hs : Function.Surjective s)
+    (q : B →ₐ[K] W) (hq : Function.Surjective q)
+    (E : Submodule K (Module.Dual K W)) :
+    (∀ L : Ideal W, E ≤ (L.restrictScalars K).dualAnnihilator → L = ⊥) ↔
+      (∀ J : Ideal B, E.map (q.toLinearMap.comp s).dualMap ≤ quotientSpan s J ↔
+        J ≤ RingHom.ker q.toRingHom) := by
+  constructor
+  · intro h J
+    let I := RingHom.ker q.toRingHom
+    have hkernel : E.map (q.toLinearMap.comp s).dualMap ≤ quotientSpan s I := by
+      rintro _ ⟨f, _, rfl⟩
+      exact (Submodule.mem_dualAnnihilator _).mpr fun v hv => by
+        change f (q (s v)) = 0
+        rw [show q (s v) = 0 from hv, map_zero]
+    constructor
+    · intro hspan
+      have hinter : E.map (q.toLinearMap.comp s).dualMap ≤ quotientSpan s (I ⊔ J) := by
+        rw [quotientSpan_sup_eq_inf s hs]
+        exact le_inf hkernel hspan
+      have hmap : (I ⊔ J).map q.toRingHom = ⊥ :=
+        h _ ((carries_iff_annihilates_image s hs q hq E (I ⊔ J)).mp hinter)
+      exact le_sup_right.trans (Ideal.map_le_iff_le_comap.mp hmap.le)
+    · intro hJI
+      exact hkernel.trans (Submodule.dualAnnihilator_anti fun _ hv => hJI hv)
+  · intro h L hE
+    let J := L.comap q.toRingHom
+    have hmap : J.map q.toRingHom = L := Ideal.map_comap_of_surjective q.toRingHom hq L
+    have hJ : J ≤ RingHom.ker q.toRingHom := (h J).mp
+      ((carries_iff_annihilates_image s hs q hq E J).mpr (hmap.symm ▸ hE))
+    exact le_antisymm (hmap ▸ (Ideal.map_le_iff_le_comap.mpr hJ)) bot_le
+
+private theorem quotient_finrank_anti [FiniteDimensional K B] {J I : Ideal B}
+    (h : J ≤ I) :
+    finrank K (B ⧸ I.restrictScalars K) ≤ finrank K (B ⧸ J.restrictScalars K) := by
+  have hdim := Submodule.finrank_mono (show J.restrictScalars K ≤ I.restrictScalars K from h)
+  have hI := (I.restrictScalars K).finrank_quotient_add_finrank
+  have hJ := (J.restrictScalars K).finrank_quotient_add_finrank
+  omega
+
+/-- For finite-dimensional `B`, the same ideal condition characterizes uniform
+equality of a competitor with the witness kernel by span and quotient dimension. -/
 theorem finite_witness_unique [FiniteDimensional K B]
     (s : V →ₗ[K] B) (hs : Function.Surjective s)
-    (q : B →ₐ[K] (∀ i, A i)) (hq : Function.Surjective q)
-    (E : Submodule K (Module.Dual K (∀ i, A i))) (J : Ideal B)
-    (hsoc : ∀ i, Function.Surjective ((factorSocle (A := A) i).dualRestrict.comp E.subtype)) :
-    J = RingHom.ker q.toRingHom ↔
-      E.map (q.toLinearMap.comp s).dualMap ≤ quotientSpan s J ∧
-        finrank K (B ⧸ J.restrictScalars K) ≤
-          finrank K (B ⧸ (RingHom.ker q.toRingHom).restrictScalars K) := by
+    (q : B →ₐ[K] W) (hq : Function.Surjective q)
+    (E : Submodule K (Module.Dual K W)) :
+    (∀ L : Ideal W, E ≤ (L.restrictScalars K).dualAnnihilator → L = ⊥) ↔
+      (∀ J : Ideal B, J = RingHom.ker q.toRingHom ↔
+        E.map (q.toLinearMap.comp s).dualMap ≤ quotientSpan s J ∧
+          finrank K (B ⧸ J.restrictScalars K) ≤
+            finrank K (B ⧸ (RingHom.ker q.toRingHom).restrictScalars K)) := by
   let I := RingHom.ker q.toRingHom
-  have hcriterion := finite_witness_span_iff_le s hs q hq E J hsoc
   constructor
-  · intro heq
-    exact ⟨hcriterion.mpr heq.le, by rw [heq]⟩
-  · rintro ⟨hspan, hlen⟩
-    have hle : J ≤ I := hcriterion.mp hspan
-    have hdim : finrank K (I.restrictScalars K) ≤ finrank K (J.restrictScalars K) := by
-      have hI := (I.restrictScalars K).finrank_quotient_add_finrank
-      have hJ := (J.restrictScalars K).finrank_quotient_add_finrank
-      change finrank K (B ⧸ J.restrictScalars K) ≤ finrank K (B ⧸ I.restrictScalars K) at hlen
-      omega
-    have heq := Submodule.eq_of_le_of_finrank_le
-      (show J.restrictScalars K ≤ I.restrictScalars K from hle) hdim
-    exact SetLike.ext fun x =>
-      show x ∈ J.restrictScalars K ↔ x ∈ I.restrictScalars K from by rw [heq]
+  · intro h J
+    have criterion := (finite_witness_span_iff_le s hs q hq E).mp h J
+    constructor
+    · intro heq
+      exact ⟨criterion.mpr heq.le, by rw [heq]⟩
+    · rintro ⟨hspan, hlen⟩
+      have hJI : J ≤ I := criterion.mp hspan
+      have hdim : finrank K (I.restrictScalars K) ≤ finrank K (J.restrictScalars K) := by
+        have hI := (I.restrictScalars K).finrank_quotient_add_finrank
+        have hJ := (J.restrictScalars K).finrank_quotient_add_finrank
+        change finrank K (B ⧸ J.restrictScalars K) ≤ finrank K (B ⧸ I.restrictScalars K) at hlen
+        omega
+      have heq := Submodule.eq_of_le_of_finrank_le
+        (show J.restrictScalars K ≤ I.restrictScalars K from hJI) hdim
+      exact SetLike.ext fun x =>
+        show x ∈ J.restrictScalars K ↔ x ∈ I.restrictScalars K from by rw [heq]
+  · intro h L hE
+    let J := L.comap q.toRingHom
+    have hmap : J.map q.toRingHom = L := Ideal.map_comap_of_surjective q.toRingHom hq L
+    have hIJ : I ≤ J := fun b hb => show q b ∈ L from by
+      rw [show q b = 0 from hb]
+      exact L.zero_mem
+    have heq : J = I := (h J).mpr
+      ⟨(carries_iff_annihilates_image s hs q hq E J).mpr (hmap.symm ▸ hE),
+        quotient_finrank_anti hIJ⟩
+    exact le_antisymm (hmap ▸ (Ideal.map_le_iff_le_comap.mpr heq.le)) bot_le
 
 end QuotientSpan
 
