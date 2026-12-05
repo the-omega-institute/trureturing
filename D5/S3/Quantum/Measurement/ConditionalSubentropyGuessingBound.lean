@@ -533,7 +533,7 @@ lemma simplexCoords_isClosed (n : ℕ) : IsClosed (simplexCoords n) :=
   have hpos : IsClosed {y : Fin (n - 1) → ℝ | ∀ i, 0 ≤ y i} := by simpa only [Set.setOf_forall] using isClosed_iInter (fun i : Fin (n - 1) => isClosed_le continuous_const (continuous_apply i))
   have hsum : IsClosed {y : Fin (n - 1) → ℝ | ∑ i, y i ≤ 1} := isClosed_le (continuous_finsetSum _ (fun i _ => continuous_apply i)) continuous_const
   exact hpos.inter hsum
-private lemma simplexCoords_isCompact (n : ℕ) : IsCompact (simplexCoords n) := by
+lemma simplexCoords_isCompact (n : ℕ) : IsCompact (simplexCoords n) := by
   apply isCompact_Icc.of_isClosed_subset (simplexCoords_isClosed n); intro y hy
   exact ⟨hy.1, fun i => simplex_coord_le_one n hy i⟩
 lemma simplexPoint_continuous (n : ℕ) (i : Fin n) : Continuous (fun y : Fin (n - 1) → ℝ => (chart (n := n)) y i) :=
