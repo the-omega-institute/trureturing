@@ -55,7 +55,7 @@ private theorem unitDepthRates :
     (depthRates 0 1).Perm (List.replicate (1 + 1) 1 ++ []) := by
   simp [depthRates]
 
-private theorem unitSimplexIntegral : (∫ x in triangle, simplexExp 0 0 0 x) = 1 / 2 := by
+theorem unitSimplexIntegral : (∫ x in triangle, simplexExp 0 0 0 x) = 1 / 2 := by
   open _root_.D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound in
   have htriangle : triangle = simplexCoords (2 + 1) := by
     ext x
