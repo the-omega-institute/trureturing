@@ -11,7 +11,6 @@ import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Order.Sum.Order
-import Mathlib.Order.ULift
 import Mathlib.Tactic.FinCases
 
 set_option autoImplicit false
@@ -96,9 +95,11 @@ private theorem v_share (x y : V) (h : vLe x y) : ∃ i, vBit x i = vBit y i := 
   revert x y
   decide
 
-private def pLe : P → P → Prop := productRel sLe (· ≤ ·)
+private def pLe {C : Type} [LinearOrder C] : (S × C) → (S × C) → Prop :=
+  productRel sLe (· ≤ ·)
 
-private instance : DecidableRel pLe := inferInstanceAs (DecidableRel (productRel sLe (· ≤ · : Bool → Bool → Prop)))
+private instance : DecidableRel (pLe (C := Bool)) :=
+  inferInstanceAs (DecidableRel (productRel sLe (· ≤ · : Bool → Bool → Prop)))
 
 -- A sum of chain types keeps the choice of tie-breaker local to the bit.
 private def sColorRank {β γ : Type u} [LinearOrder β] [LinearOrder γ]
@@ -144,14 +145,10 @@ private theorem v_absorbs_one {β : Type u} [LinearOrder β] :
     Fits.{u, u} (productRel vLe (· ≤ · : β → β → Prop)) 2 :=
   ⟨fun _ => Bool ×ₗ β, fun _ => inferInstance, vRank, v_rank_iff⟩
 
-private theorem p_absorbs_one {β : Type u} [LinearOrder β] :
-    Fits.{u, u} (productRel pLe (· ≤ · : β → β → Prop)) 3 := by
-  exact pullFits (fun x => ((x.1.1, (ULift.up x.1.2 : ULift.{u} Bool)), x.2))
-    (fun _ _ => Iff.rfl) s_absorbs_two
-
-private theorem pq_fits : Fits.{0, 0} (productRel pLe vLe) 3 := by
+private theorem pq_fits {C : Type} [LinearOrder C] :
+    Fits.{0, 0} (productRel (pLe (C := C)) vLe) 3 := by
   exact pullFits
-    (fun x : P × V => ((x.1.1, vRank (x.2, x.1.2) 0), vRank (x.2, x.1.2) 1))
+    (fun x : (S × C) × V => ((x.1.1, vRank (x.2, x.1.2) 0), vRank (x.2, x.1.2) 1))
     (by
       intro x y
       have h := v_rank_iff (x.2, x.1.2) (y.2, y.1.2)
@@ -163,18 +160,22 @@ private theorem pq_fits : Fits.{0, 0} (productRel pLe vLe) 3 := by
         exact ⟨⟨hs, e.2⟩, e.1⟩)
     s_absorbs_two
 
-private theorem p_minimum {d : ℕ} (h : Fits.{u, 0} pLe d) : 3 ≤ d := by
-  apply standardLower (fun i : Fin 3 => ((i, false), false))
-    (fun i : Fin 3 => ((i, true), false)) _ h
-  decide
+private theorem p_minimum {C : Type} [LinearOrder C] (a : C) {d : ℕ}
+    (h : Fits.{u, 0} (pLe (C := C)) d) : 3 ≤ d := by
+  apply standardLower (fun i : Fin 3 => ((i, false), a))
+    (fun i : Fin 3 => ((i, true), a)) _ h
+  intro i j
+  simp [pLe, productRel, sLe]
 
 private theorem q_minimum {d : ℕ} (h : Fits.{u, 0} vLe d) : 2 ≤ d := by
   apply standardLower (fun i : Fin 2 => if i = 0 then (1 : V) else 2)
     (fun i : Fin 2 => if i = 0 then (2 : V) else 1) _ h
   decide
 
-private theorem pq_minimum {d : ℕ} (h : Fits.{u, 0} (productRel pLe vLe) d) : 3 ≤ d :=
-  p_minimum (pullFits (fun x => (x, (0 : V))) (fun _ _ => ⟨fun hp => ⟨hp, .inl rfl⟩, And.left⟩) h)
+private theorem pq_minimum {C : Type} [LinearOrder C] (a : C) {d : ℕ}
+    (h : Fits.{u, 0} (productRel (pLe (C := C)) vLe) d) : 3 ≤ d :=
+  p_minimum a (pullFits (fun x => (x, (0 : V)))
+    (fun _ _ => ⟨fun hp => ⟨hp, .inl rfl⟩, And.left⟩) h)
 
 private def bitPoint (b : Bool) : S := if b then (1, true) else (0, false)
 
@@ -188,7 +189,7 @@ private def oneHot {n : ℕ} (i j : Fin n) : Bool := decide (i = j)
 private def coOneHot {n : ℕ} (i j : Fin n) : Bool := !oneHot i j
 
 private theorem p_two_minimum {d : ℕ} (h : Fits.{u, 0}
-    (productRel (productRel pLe (· ≤ · : Bool → Bool → Prop)) (· ≤ · : Bool → Bool → Prop)) d) : 4 ≤ d := by
+    (productRel (productRel (pLe (C := Bool)) (· ≤ · : Bool → Bool → Prop)) (· ≤ · : Bool → Bool → Prop)) d) : 4 ≤ d := by
   apply standardLower (fun i : Fin 4 => pCube (oneHot i))
     (fun i : Fin 4 => pCube (coOneHot i)) _ h
   decide
@@ -221,13 +222,16 @@ private theorem s_connected : Connected sLe := by
     · exact e02.symm
   exact (all x).trans (all y).symm
 
-private theorem p_connected : Connected pLe := by
+private theorem p_connected {C : Type} [LinearOrder C] (a : C) :
+    Connected (pLe (C := C)) := by
   intro c hc x y
-  have at_zero (s : S) (b : Bool) : c (s, false) = c (s, b) :=
-    hc _ _ ⟨Or.inl rfl, by change false ≤ b; cases b <;> decide⟩
-  have eq := s_connected (fun s => c (s, false))
-    (fun _ _ hs => hc _ _ ⟨hs, (le_refl false)⟩) x.1 y.1
-  exact (at_zero x.1 x.2).symm.trans (eq.trans (at_zero y.1 y.2))
+  have fiber (s : S) (b : C) : c (s, a) = c (s, b) := by
+    rcases le_total a b with hab | hba
+    · exact hc (s, a) (s, b) ⟨.inl rfl, hab⟩
+    · exact (hc (s, b) (s, a) ⟨.inl rfl, hba⟩).symm
+  have base := s_connected (fun s => c (s, a))
+    (fun _ _ hs => hc _ _ ⟨hs, le_refl a⟩) x.1 y.1
+  exact (fiber x.1 x.2).symm.trans (base.trans (fiber y.1 y.2))
 
 private theorem q_connected : Connected vLe := by
   intro c hc x y
@@ -245,7 +249,7 @@ private theorem q_laws : PosetLaws vLe := by
   unfold PosetLaws
   decide
 
-private theorem p_laws : PosetLaws pLe := by
+private theorem p_laws {C : Type} [LinearOrder C] : PosetLaws (pLe (C := C)) := by
   rcases s_laws with ⟨refl, anti, trans⟩
   exact ⟨fun x => ⟨refl _, le_refl _⟩,
     fun x y hxy hyx => Prod.ext (anti _ _ hxy.1 hyx.1) (le_antisymm hxy.2 hyx.2),
@@ -308,26 +312,46 @@ private theorem twoChainTest {α : Type} {r : α → α → Prop} {d k : ℕ}
     · simpa [pad] using hp i₀
     · simpa [pad, Ne.symm h01] using hp i₁
 
-private theorem p_dim : ExactDim pLe 3 :=
-  ⟨pullFits (fun x => (x, false)) (fun _ _ => ⟨fun h => ⟨h, le_refl _⟩, And.left⟩)
-    p_absorbs_one, fun _ => p_minimum⟩
+private theorem p_dim {C : Type} [LinearOrder C] (a : C) : ExactDim (pLe (C := C)) 3 :=
+  ⟨pullFits (fun x : S × C => (x, false))
+    (fun _ _ => ⟨fun h => ⟨h, le_refl _⟩, And.left⟩)
+    (s_absorbs_two (β := C) (γ := Bool)), fun _ => p_minimum a⟩
 
 private theorem q_dim : ExactDim vLe 2 :=
   ⟨pullFits (fun x => (x, false)) (fun _ _ => ⟨fun h => ⟨h, le_refl _⟩, And.left⟩)
     v_absorbs_one, fun _ => q_minimum⟩
 
-private theorem p_abs : ExactAbsorbency pLe 3 1 := by
-  refine ⟨oneChainAbsorption p_dim (fun _ _ => p_absorbs_one), fun k hk => ?_⟩
+private theorem p_abs {C : Type} [LinearOrder C] {a b : C} (hab : a < b) :
+    ExactAbsorbency (pLe (C := C)) 3 1 := by
+  refine ⟨oneChainAbsorption (p_dim a) (fun T _ => s_absorbs_two (β := C) (γ := T)),
+    fun k hk => ?_⟩
   by_contra! h
-  exact (by decide : ¬ 4 ≤ 3) (p_two_minimum (twoChainTest h hk))
+  let embed (t : Bool) : C := if t then b else a
+  have order (s t : Bool) : s ≤ t ↔ embed s ≤ embed t := by
+    cases s <;> cases t <;> simp [embed, le_of_lt hab, not_le_of_gt hab]
+  have embedded := pullFits (fun x : (P × Bool) × Bool =>
+    (((x.1.1.1, embed x.1.1.2), x.1.2), x.2))
+    (r := productRel (productRel (pLe (C := Bool)) (· ≤ ·)) (· ≤ ·))
+    (by
+      intro x y
+      simp only [pLe, productRel]
+      exact and_congr (and_congr (and_congr_right fun _ => order _ _) Iff.rfl) Iff.rfl)
+    (twoChainTest h hk)
+  exact (by decide : ¬ 4 ≤ 3) (p_two_minimum embedded)
 
 private theorem q_abs : ExactAbsorbency vLe 2 1 := by
   refine ⟨oneChainAbsorption q_dim (fun _ _ => v_absorbs_one), fun k hk => ?_⟩
   by_contra! h
   exact (by decide : ¬ 3 ≤ 2) (q_two_minimum (twoChainTest h hk))
 
-private theorem pq_dim : ExactDim (productRel pLe vLe) 3 :=
-  ⟨pq_fits, fun _ => pq_minimum⟩
+private theorem family_counterexample {C : Type} [LinearOrder C] {a b : C} (hab : a < b) :
+    Connected (pLe (C := C)) ∧ ExactDim (pLe (C := C)) 3 ∧
+    ExactAbsorbency (pLe (C := C)) 3 1 ∧ ExactDim (productRel (pLe (C := C)) vLe) 3 ∧
+    ¬ ExactDim (productRel (pLe (C := C)) vLe) (3 + 2 - max 1 1) := by
+  have dim_product : ExactDim (productRel (pLe (C := C)) vLe) 3 :=
+    ⟨pq_fits, fun _ => pq_minimum a⟩
+  exact ⟨p_connected a, p_dim a, p_abs hab, dim_product,
+    fun h => (by decide : ¬ 4 ≤ 3) (h.2 3 dim_product.1)⟩
 
 /-- Bergman Question 4.4 with the source prerequisites and equality. -/
 def claim : Prop :=
@@ -356,10 +380,10 @@ theorem result : ¬ claim := by
       le_refl := q_laws.1
       le_antisymm := q_laws.2.1
       le_trans := q_laws.2.2 }
-  have upperEq := @h P V pOrder qOrder inferInstance inferInstance 3 2 1 1 p_connected q_connected p_dim q_dim
-    p_abs q_abs (by decide) (by decide)
-  have bad := upperEq.2 3 pq_dim.1
-  exact (by decide : ¬ 4 ≤ 3) bad
+  obtain ⟨hp_connected, hp_dim, hp_abs, _, hpq_ne⟩ :=
+    family_counterexample (by decide : false < true)
+  exact hpq_ne (@h P V pOrder qOrder inferInstance inferInstance 3 2 1 1
+    hp_connected q_connected hp_dim q_dim hp_abs q_abs (by decide) (by decide))
 
 #print axioms result
 

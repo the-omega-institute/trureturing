@@ -9,7 +9,7 @@ internal sealed class BergmanQuestion44RefutationDocument : IScribeDocumentDefin
     private const string Prefix =
         "D5/S3/Combinatorics/Poset/BergmanQuestion44Refutation.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/bergman2026posetproducts");
+        LibraryNoteRef.Create("D5/L/Algebra/bergman2026posetproducts");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A connected finite counterexample to Bergman's Question 4.4 on products of posets.",
@@ -43,9 +43,11 @@ internal sealed class BergmanQuestion44RefutationDocument : IScribeDocumentDefin
                         + "The prerequisites are 1 <= 2 and 1 <= 3, while the upper expression "
                         + "in (4.5) is 4. Thus the claimed equality fails.")),
                     Paragraph(Text(
-                        "The source question is refuted by this finite witness. No minimality, "
-                        + "priority, or conclusion about Bergman's other numbered questions is "
-                        + "claimed. The stronger S3-times-chain family is a separately "
-                        + "preregistered candidate and is outside this exact result."))),
+                        "The same values hold when the two-element factor is replaced by any small "
+                        + "linear order C containing a strictly ordered pair. A fixed chain point "
+                        + "gives the S3 dimension lower bound and links the fibers for connectivity. "
+                        + "The ordered pair embeds the two-element chain, so the same two-chain "
+                        + "obstruction still gives abs(S3 times C) = 1. The product with V still "
+                        + "has exactly three coordinates in the chain-product dimension."))),
                 DescribeRole.Theorem))));
 }

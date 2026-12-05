@@ -32,7 +32,7 @@ Take P to be the standard example S3 times the two-element chain. Take Q to be t
 
 The explicit chain embeddings and standard-example lower bounds give dim(P) = 3, dim(Q) = 2, and dim(P times Q) = 3. The arbitrary-chain embeddings and two-chain obstructions give abs(P) = abs(Q) = 1. The prerequisites are 1 <= 2 and 1 <= 3, while the upper expression in (4.5) is 4. Thus the claimed equality fails.
 
-The source question is refuted by this finite witness. No minimality, priority, or conclusion about Bergman's other numbered questions is claimed. The stronger S3-times-chain family is a separately preregistered candidate and is outside this exact result.
+The same values hold when the two-element factor is replaced by any small linear order C containing a strictly ordered pair. A fixed chain point gives the S3 dimension lower bound and links the fibers for connectivity. The ordered pair embeds the two-element chain, so the same two-chain obstruction still gives abs(S3 times C) = 1. The product with V still has exactly three coordinates in the chain-product dimension.
 
 ## References
 
