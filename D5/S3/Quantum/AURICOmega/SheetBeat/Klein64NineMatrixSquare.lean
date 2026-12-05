@@ -4,11 +4,10 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Nine traceless rational involutions on the quaternion payload, their Jordan and commutant laws, dephasing in the three vertex frames along every gate sequence, and the exact squared-normalized beat in coefficients. -/
+   digest: Nine explicit rational matrices on the quaternion payload whose expansion of every matrix is its symmetric part, and dephasing in the three vertex frames carried along every gate sequence to one unique vertex frame. -/
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -36,108 +35,20 @@ def square : Fin 3 → Fin 3 → Mat :=
       !![0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, -1; 0, 0, -1, 0],
       !![0, 0, 0, -1; 0, 0, 1, 0; 0, 1, 0, 0; -1, 0, 0, 0]]]
 
-/-- The sign `ε` of each column: the product of a column is `ε k` times the identity. -/
-def colSign : Fin 3 → ℚ := ![1, 1, -1]
-
 /-- The linear combination of the nine matrices with coefficients `μ`. -/
 def comb (μ : Fin 3 → Fin 3 → ℚ) : Mat := ∑ b, ∑ k, μ b k • square b k
 
-/-- The single-sheet matrix `(I + ∑ ζ P) / 4`; its trace is one. -/
-def state (ζ : Fin 3 → Fin 3 → ℚ) : Mat := (1/4 : ℚ) • (1 + comb ζ)
-
-/-- The quadratic coefficient of the squared combination at `b k`: the other two entries
-of row `b`, and the other two entries of column `k` with the column sign. -/
-def jordan (μ : Fin 3 → Fin 3 → ℚ) (b k : Fin 3) : ℚ :=
-  μ b (k + 1) * μ b (k + 2) + colSign k * μ (b + 1) k * μ (b + 2) k
-
-/-- The sum of squares of the nine coefficients. -/
-def normSq (μ : Fin 3 → Fin 3 → ℚ) : ℚ := ∑ b, ∑ k, μ b k ^ 2
-
-private theorem square_transpose (b k : Fin 3) : (square b k)ᵀ = square b k := by
-  fin_cases b <;> fin_cases k <;> decide +kernel
-
-private theorem comb_transpose (μ : Fin 3 → Fin 3 → ℚ) : (comb μ)ᵀ = comb μ := by
-  simp [comb, Matrix.transpose_sum, Matrix.transpose_smul, square_transpose]
-
-/-- The identity and the nine matrices are orthogonal for the trace pairing, with
-`tr I = 4`, `tr P = 0` and `tr (P P') = 4 δ`: the trace and the nine traces against the
-square recover every coefficient. -/
-theorem trace_coefficients (α : ℚ) (ζ : Fin 3 → Fin 3 → ℚ) :
-    (α • (1 : Mat) + comb ζ).trace = 4 * α ∧
-      ∀ b k, ((α • (1 : Mat) + comb ζ) * square b k).trace = 4 * ζ b k := by
-  refine ⟨?_, fun b k => ?_⟩
-  · simp [comb, square, Matrix.trace, Matrix.sum_apply, Fin.sum_univ_four,
-      Fin.sum_univ_three] <;> ring
-  · fin_cases b <;> fin_cases k <;>
-      simp [comb, square, Matrix.trace, Matrix.mul_apply, Matrix.sum_apply,
-        Fin.sum_univ_four, Fin.sum_univ_three] <;> ring
-
 -- Brute-force entrywise expansion over all index cases needs a larger budget.
 set_option maxHeartbeats 4000000 in
-/-- A rational four-by-four matrix is symmetric exactly when it equals its expansion in
-the identity and the nine matrices. -/
-theorem transpose_eq_iff_eq_expansion (X : Mat) :
-    Xᵀ = X ↔ X = (X.trace / 4) • (1 : Mat) + comb (fun b k => (X * square b k).trace / 4) := by
-  constructor
-  · intro h
-    have s : ∀ i j, X j i = X i j := fun i j => by
-      simpa using congrFun (congrFun h i) j
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [comb, square, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_four,
-        Fin.sum_univ_three, s 1 0, s 2 0, s 3 0, s 2 1, s 3 1, s 3 2] <;> ring
-  · intro h
-    rw [h, Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_one, comb_transpose]
-
-/-- The Jordan law of the square: the square of any combination is a multiple of the
-identity plus twice the combination with the `jordan` coefficients. -/
-theorem comb_mul_self (μ : Fin 3 → Fin 3 → ℚ) :
-    comb μ * comb μ = normSq μ • (1 : Mat) + comb (fun b k => 2 * jordan μ b k) := by
+/-- The expansion of any rational four-by-four matrix in the identity and the nine matrices,
+with the trace coefficients `tr X / 4` and `tr (X P_{bk}) / 4`, is its symmetric part. -/
+theorem expansion_eq_symm_part (X : Mat) :
+    (X.trace / 4) • (1 : Mat) + comb (fun b k => (X * square b k).trace / 4) =
+      (1/2 : ℚ) • (X + Xᵀ) := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [comb, jordan, normSq, colSign, square, Matrix.mul_apply, Matrix.sum_apply,
-      Fin.sum_univ_four, Fin.sum_univ_three] <;> ring
-
-private theorem square_mul_comm : ∀ b k b' k' : Fin 3,
-    square b k * square b' k' =
-      (if b = b' ∨ k = k' then (1 : ℚ) else -1) • (square b' k' * square b k) := by
-  decide +kernel
-
--- Brute-force entrywise expansion over all index cases needs a larger budget.
-set_option maxHeartbeats 4000000 in
-/-- The commutant of one matrix of the square: a combination commutes with the matrix at
-`b k` exactly when its coefficients vanish off row `b` and column `k`. In particular two
-matrices of the square commute when they share a row or a column and anticommute otherwise. -/
-theorem commute_square_iff (α : ℚ) (ζ : Fin 3 → Fin 3 → ℚ) (b k : Fin 3) :
-    Commute (α • (1 : Mat) + comb ζ) (square b k) ↔
-      ∀ b' k', b' ≠ b → k' ≠ k → ζ b' k' = 0 := by
-  constructor
-  · intro h b' k' hb hk
-    have e : ∀ i j, ((α • (1 : Mat) + comb ζ) * square b k) i j =
-        (square b k * (α • (1 : Mat) + comb ζ)) i j := fun i j => by rw [h.eq]
-    have e00 := e 0 0; have e01 := e 0 1; have e02 := e 0 2; have e03 := e 0 3
-    have e10 := e 1 0; have e11 := e 1 1; have e12 := e 1 2; have e13 := e 1 3
-    have e20 := e 2 0; have e21 := e 2 1; have e22 := e 2 2; have e23 := e 2 3
-    have e30 := e 3 0; have e31 := e 3 1; have e32 := e 3 2; have e33 := e 3 3
-    clear e h
-    fin_cases b <;> fin_cases k <;> fin_cases b' <;> fin_cases k' <;>
-      simp at hb hk <;>
-      simp [comb, square, Matrix.mul_apply, Matrix.sum_apply, Fin.sum_univ_four,
-        Fin.sum_univ_three] at e00 e01 e02 e03 e10 e11 e12 e13 e20 e21 e22 e23 e30 e31 e32 e33 ⊢ <;>
-      linarith
-  · intro hz
-    have hc : ∀ b' k', ζ b' k' • (square b' k' * square b k) =
-        ζ b' k' • (square b k * square b' k') := by
-      intro b' k'
-      by_cases h : b' = b ∨ k' = k
-      · rw [square_mul_comm b' k' b k, ite_eq_left h, one_smul]
-      · push_neg at h
-        rw [hz b' k' h.1 h.2, zero_smul, zero_smul]
-    show (α • (1 : Mat) + comb ζ) * square b k = square b k * (α • (1 : Mat) + comb ζ)
-    simp only [comb, Matrix.add_mul, Matrix.mul_add, Matrix.smul_mul, Matrix.mul_smul,
-      Matrix.one_mul, Matrix.mul_one, Finset.sum_mul, Finset.mul_sum]
-    congr 1
-    exact Finset.sum_congr rfl fun b' _ => Finset.sum_congr rfl fun k' _ => hc b' k'
+    simp [comb, square, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_four,
+      Fin.sum_univ_three] <;> ring
 
 /-! ## Dephasing in the vertex frames -/
 
@@ -156,6 +67,10 @@ def diagPart (Y : Mat) : Mat := fun i j => if i = j then Y i j else 0
 /-- Dephasing with retention `c` in vertex frame `a`. Frame `0` is the coordinate frame. -/
 def frameDephase (c : ℚ) (a : Fin 3) (Y : Mat) : Mat :=
   frame a * dephase c ((frame a)ᵀ * Y * frame a) * (frame a)ᵀ
+
+/-- The trace-orthogonal projection onto the identity and row `a` of the square. -/
+def frameProj (a : Fin 3) (Y : Mat) : Mat :=
+  (Y.trace / 4) • (1 : Mat) + ∑ k, ((Y * square a k).trace / 4) • square a k
 
 private theorem dephase_eq (c : ℚ) (Y : Mat) :
     dephase c Y = c • Y + (1 - c) • diagPart Y := by
@@ -180,12 +95,11 @@ private theorem frameDephase_split (c : ℚ) (a : Fin 3) (Y : Mat) :
 -- Brute-force entrywise expansion over all index cases needs a larger budget.
 set_option maxHeartbeats 4000000 in
 /-- Dephasing in vertex frame `a`, for every rational retention and every rational matrix:
-it keeps `c Y` and adds `1 - c` times the trace-orthogonal projection onto the identity
-and row `a` of the square. -/
+it keeps `c Y` and adds `1 - c` times the projection onto the identity and row `a` of the
+square. -/
 theorem frameDephase_eq (c : ℚ) (a : Fin 3) (Y : Mat) :
-    frameDephase c a Y = c • Y + (1 - c) • ((Y.trace / 4) • (1 : Mat) +
-      ∑ k, ((Y * square a k).trace / 4) • square a k) := by
-  rw [frameDephase_split]
+    frameDephase c a Y = c • Y + (1 - c) • frameProj a Y := by
+  rw [frameDephase_split, frameProj]
   congr 2
   ext i j
   simp only [Matrix.mul_apply, Matrix.transpose_apply, diagPart, mul_ite, mul_zero,
@@ -195,7 +109,7 @@ theorem frameDephase_eq (c : ℚ) (a : Fin 3) (Y : Mat) :
     simp [frame, square, Matrix.one_apply, Fin.sum_univ_four, Fin.sum_univ_three] <;> ring
 
 /-- Entries in `{0, 1, -1}`. -/
-abbrev IsSignTable (M : Mat) : Prop := ∀ i j, M i j = 0 ∨ M i j = 1 ∨ M i j = -1
+private abbrev IsSignTable (M : Mat) : Prop := ∀ i j, M i j = 0 ∨ M i j = 1 ∨ M i j = -1
 
 /-- An orthogonal matrix with entries in `{0, 1, -1}` commutes with taking diagonal parts. -/
 private theorem signTable_diagPart (M Z : Mat) (hM : Mᵀ * M = 1) (hE : IsSignTable M) :
@@ -396,11 +310,7 @@ private theorem gate_conj_frameDephase (g : Fin 64) (a : Fin 3) : ∃ a' : Fin 3
 /-- The product `G_n ⋯ G_1` of a gate sequence written `[g_n, …, g_1]`. -/
 def gateProduct (gs : List (Fin 64)) : Mat := (gs.map gate).prod
 
-/-- Comoving coordinates for every gate sequence: conjugating dephasing in any vertex frame
-back through the accumulated gates is dephasing in one vertex frame, the same for every
-rational retention and every rational matrix. With frame `0`, dephasing after the gates is
-dephasing in the frame that the inverse product assigns to the coordinate frame. -/
-theorem gateProduct_conj_frameDephase (gs : List (Fin 64)) (a : Fin 3) :
+private theorem gateProduct_conj_exists (gs : List (Fin 64)) (a : Fin 3) :
     ∃ a' : Fin 3, ∀ (c : ℚ) (Y : Mat),
       (gateProduct gs)ᵀ * frameDephase c a (gateProduct gs * Y * (gateProduct gs)ᵀ) *
         gateProduct gs = frameDephase c a' Y := by
@@ -423,65 +333,30 @@ theorem gateProduct_conj_frameDephase (gs : List (Fin 64)) (a : Fin 3) :
             gateProduct gs := by rw [hb]
       _ = frameDephase c b' Y := hb' c Y
 
-/-! ## The beat in coefficients -/
+/-- With retention `0`, dephasing in frame `a` keeps a matrix of row `b` exactly when `a = b`
+and removes it otherwise. -/
+private theorem frameDephase_zero_square : ∀ a b : Fin 3,
+    frameDephase 0 a (square b 0) = if a = b then square b 0 else 0 := by
+  unfold frameDephase dephase frame
+  decide +kernel
 
-/-- Retention on the coefficients: row `a` is kept, the other two rows are multiplied by `c`. -/
-def retain (c : ℚ) (a : Fin 3) (ζ : Fin 3 → Fin 3 → ℚ) : Fin 3 → Fin 3 → ℚ :=
-  fun b k => (if b = a then 1 else c) * ζ b k
+private theorem square_ne_zero : ∀ b : Fin 3, square b 0 ≠ 0 := by
+  decide +kernel
 
-/-- Square and renormalize to unit trace. -/
-def squareNormalize (R : Mat) : Mat := ((R * R).trace)⁻¹ • (R * R)
-
-/-- The coefficients after one beat whose current row is `a`. -/
-def beat (c : ℚ) (a : Fin 3) (ζ : Fin 3 → Fin 3 → ℚ) : Fin 3 → Fin 3 → ℚ :=
-  fun b k => 2 * (retain c a ζ b k + jordan (retain c a ζ) b k) / (1 + normSq (retain c a ζ))
-
--- Brute-force entrywise expansion over all index cases needs a larger budget.
-set_option maxHeartbeats 4000000 in
-/-- Dephasing in vertex frame `a` keeps the three coefficients of row `a` and multiplies the
-six others by the retention, for every rational retention. -/
-theorem frameDephase_state (c : ℚ) (a : Fin 3) (ζ : Fin 3 → Fin 3 → ℚ) :
-    frameDephase c a (state ζ) = state (retain c a ζ) := by
-  rw [frameDephase_eq]
-  ext i j
-  fin_cases a <;> fin_cases i <;> fin_cases j <;>
-    simp [state, comb, retain, square, Matrix.trace, Matrix.mul_apply, Matrix.sum_apply,
-      Fin.sum_univ_four, Fin.sum_univ_three] <;> ring
-
-private theorem state_mul_self (μ : Fin 3 → Fin 3 → ℚ) :
-    state μ * state μ = (1/16 : ℚ) • ((1 + normSq μ) • (1 : Mat) +
-      comb (fun b k => 2 * (μ b k + jordan μ b k))) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [state, comb, jordan, normSq, colSign, square, Matrix.mul_apply, Matrix.sum_apply,
-      Fin.sum_univ_four, Fin.sum_univ_three] <;> ring
-
-private theorem trace_state_mul_self (μ : Fin 3 → Fin 3 → ℚ) :
-    (state μ * state μ).trace = (1 + normSq μ) / 4 := by
-  rw [state_mul_self]
-  simp [comb, square, Matrix.trace, Matrix.sum_apply, Fin.sum_univ_four, Fin.sum_univ_three] <;>
-    ring
-
-private theorem squareNormalize_state (μ : Fin 3 → Fin 3 → ℚ) :
-    squareNormalize (state μ) =
-      state (fun b k => 2 * (μ b k + jordan μ b k) / (1 + normSq μ)) := by
-  have hn : (1 + normSq μ) ≠ 0 := by
-    have : 0 ≤ normSq μ :=
-      Finset.sum_nonneg fun b _ => Finset.sum_nonneg fun k _ => sq_nonneg (μ b k)
-    linarith
-  rw [squareNormalize, trace_state_mul_self, state_mul_self]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [state, comb, square, Matrix.sum_apply, Fin.sum_univ_three] <;>
-    field_simp <;> ring
-
-/-- One beat in comoving coordinates, exactly: dephase in the current vertex frame `a`,
-square and renormalize. In coefficients,
-`ζ'_{b,k} = 2 (μ_{b,k} + μ_{b,k+1} μ_{b,k+2} + ε_k μ_{b+1,k} μ_{b+2,k}) / (1 + |μ|²)` with
-`μ = retain c a ζ`, for every rational retention `c` and every rational coefficient vector. -/
-theorem squareNormalize_frameDephase_state (c : ℚ) (a : Fin 3) (ζ : Fin 3 → Fin 3 → ℚ) :
-    squareNormalize (frameDephase c a (state ζ)) = state (beat c a ζ) := by
-  rw [frameDephase_state, squareNormalize_state]
-  rfl
+/-- Comoving coordinates for every gate sequence: conjugating dephasing in any vertex frame
+back through the accumulated gates is dephasing in exactly one vertex frame, the same for every
+rational retention and every rational matrix. With frame `0`, dephasing after the gates is
+dephasing in the frame that the inverse product assigns to the coordinate frame. -/
+theorem gateProduct_conj_frameDephase (gs : List (Fin 64)) (a : Fin 3) :
+    ∃! a' : Fin 3, ∀ (c : ℚ) (Y : Mat),
+      (gateProduct gs)ᵀ * frameDephase c a (gateProduct gs * Y * (gateProduct gs)ᵀ) *
+        gateProduct gs = frameDephase c a' Y := by
+  obtain ⟨a', h⟩ := gateProduct_conj_exists gs a
+  refine ⟨a', h, fun a'' h'' => ?_⟩
+  by_contra hne
+  have e := (h 0 (square a' 0)).symm.trans (h'' 0 (square a' 0))
+  rw [frameDephase_zero_square, frameDephase_zero_square, ite_eq_left rfl,
+    ite_eq_right hne] at e
+  exact square_ne_zero a' e
 
 end D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare

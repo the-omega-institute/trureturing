@@ -7,62 +7,30 @@ internal sealed class Klein64NineMatrixSquareDocument : IScribeDocumentDefinitio
     private const string Module = "D5/S3/Quantum/AURICOmega/SheetBeat/Klein64NineMatrixSquare.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Nine traceless rational involutions on the quaternion payload form a three-by-three square. "
-        + "Their products give a Jordan law and a commutant law, and dephasing in the three vertex "
-        + "frames follows every gate sequence and gives an exact one-step map on coefficients.",
+        "Nine explicit rational matrices on the quaternion payload form a three-by-three square. "
+        + "The expansion of any rational matrix in the identity and the square is its symmetric part, "
+        + "and dephasing in the three vertex frames follows every gate sequence to a unique frame.",
         H("The nine-matrix square of the two-sheet payload"),
         Blocks(
             Paragraph(Text(
                 "The payload coordinates are ordered 1, i, j, k, and Z = diag(1, −1), X is the swap and "
                 + "W = XZ. The rows of the square are I⊗Z, Z⊗I, Z⊗Z; X⊗I, I⊗X, X⊗X; X⊗Z, Z⊗X, −W⊗W. "
-                + "The rows correspond to the axis frame and the two half-integer frames of the 24-cell, "
-                + "and each row is diagonal in its own frame. The setting is Quantum Geometry, "
-                + "Appendix J.5.")),
+                + "The rows correspond to the axis frame and the two half-integer frames of the 24-cell. "
+                + "The nine matrices are symmetric involutions with trace zero, and each row is diagonal "
+                + "in its own frame; these properties of the explicit matrices are not stated as theorems "
+                + "here. All matrices, coefficients and retentions are rational. The setting is Quantum "
+                + "Geometry, Appendix J.5.")),
             Describe.Lean(
-                DescribeId.Create("trace-coefficients"),
-                DeclarationHandle.Create(Module + "trace_coefficients"),
-                H("Trace pairing of the identity and the square"),
+                DescribeId.Create("expansion-eq-symm-part"),
+                DeclarationHandle.Create(Module + "expansion_eq_symm_part"),
+                H("The expansion in the identity and the square is the symmetric part"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "For rational α and coefficients ζ, the matrix α I + Σ ζ_{bk} P_{bk} has trace 4α, "
-                    + "and its product with P_{bk} has trace 4ζ_{bk}. The identity and the nine "
-                    + "matrices are therefore linearly independent and the traces recover every "
-                    + "coefficient."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("transpose-eq-iff-eq-expansion"),
-                DeclarationHandle.Create(Module + "transpose_eq_iff_eq_expansion"),
-                H("Symmetric matrices are the span of the identity and the square"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "A rational four-by-four matrix X is symmetric exactly when it equals "
-                    + "tr(X) I/4 plus the sum of tr(X P_{bk}) P_{bk}/4. A nonsymmetric matrix differs "
-                    + "from its expansion by its antisymmetric part."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("comb-mul-self"),
-                DeclarationHandle.Create(Module + "comb_mul_self"),
-                H("Jordan law of the square"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "Let C = Σ μ_{bk} P_{bk}. Then C² is |μ|² I plus twice the combination with "
-                    + "coefficient μ_{b,k+1} μ_{b,k+2} + ε_k μ_{b+1,k} μ_{b+2,k} at b, k, indices "
-                    + "taken mod 3. Here ε = (1, 1, −1): each row multiplies to I and the three "
-                    + "columns multiply to I, I and −I."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("commute-square-iff"),
-                DeclarationHandle.Create(Module + "commute_square_iff"),
-                H("Commutant of one matrix of the square"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "The matrix α I + Σ ζ P commutes with P_{bk} exactly when every coefficient "
-                    + "outside row b and column k vanishes. Two matrices of the square commute when "
-                    + "they share a row or a column and anticommute otherwise."))),
+                    "For every rational four-by-four matrix X, tr(X) I/4 plus the sum of "
+                    + "tr(X P_{bk}) P_{bk}/4 equals (X + Xᵀ)/2. As a consequence, X is symmetric "
+                    + "exactly when it equals this expansion, and a nonsymmetric matrix differs from "
+                    + "its expansion by its antisymmetric part (X − Xᵀ)/2."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("frame-dephase-eq"),
@@ -73,8 +41,9 @@ internal sealed class Klein64NineMatrixSquareDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text(
                     "Dephasing with retention c in vertex frame a keeps the diagonal in that frame and "
                     + "multiplies the off-diagonal entries by c. For every rational c and every rational "
-                    + "matrix Y, symmetric or not, it equals c Y plus 1 − c times the trace-orthogonal "
-                    + "projection of Y onto the identity and row a of the square."))),
+                    + "matrix Y, symmetric or not, it equals c Y plus 1 − c times the projection "
+                    + "tr(Y) I/4 + Σ_k tr(Y P_{ak}) P_{ak}/4 of Y onto the identity and row a of the "
+                    + "square."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("gate-product-conj-frame-dephase"),
@@ -85,32 +54,11 @@ internal sealed class Klein64NineMatrixSquareDocument : IScribeDocumentDefinitio
                 Blocks(Paragraph(Text(
                     "Each native gate is a bilateral Hurwitz multiplication followed by q ↦ conj(q) i. "
                     + "For every finite gate sequence with product G and every vertex frame a there is "
-                    + "a vertex frame a′ such that conjugating dephasing in frame a back through G is "
-                    + "dephasing in frame a′, with the same frame for every rational retention and "
-                    + "every rational matrix. The proof checks that each gate maps the three frames to "
-                    + "the three frames up to order and signs and then inducts on the sequence."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("frame-dephase-state"),
-                DeclarationHandle.Create(Module + "frameDephase_state"),
-                H("Dephasing in coefficients"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "For the single-sheet matrix (I + Σ ζ P)/4, dephasing in frame a keeps the three "
-                    + "coefficients of row a and multiplies the six others by c."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
-                DescribeId.Create("square-normalize-frame-dephase-state"),
-                DeclarationHandle.Create(Module + "squareNormalize_frameDephase_state"),
-                H("One beat in coefficients"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text(
-                    "Dephase in frame a, square and divide by the trace. With μ the dephased "
-                    + "coefficients, the new coefficient at b, k is "
-                    + "2(μ_{bk} + μ_{b,k+1} μ_{b,k+2} + ε_k μ_{b+1,k} μ_{b+2,k})/(1 + |μ|²). "
-                    + "The formula holds for every rational retention, including negative values, "
-                    + "and every rational coefficient vector."))),
+                    + "exactly one vertex frame a′ such that conjugating dephasing in frame a back "
+                    + "through G is dephasing in frame a′, with the same frame for every rational "
+                    + "retention and every rational matrix. Existence follows because each gate maps "
+                    + "the three frames to the three frames up to order and signs, by induction on the "
+                    + "sequence. Uniqueness follows at retention 0: dephasing in frame a′ keeps "
+                    + "P_{a′0}, while dephasing in any other frame sends it to 0."))),
                 DescribeRole.Theorem))));
 }

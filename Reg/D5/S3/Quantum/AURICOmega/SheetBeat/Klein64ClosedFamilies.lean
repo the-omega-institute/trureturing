@@ -27,28 +27,31 @@ private def erased : Realization signature :=
 
 private abbrev arena : Arena where
   signature := signature
-  Law R := ∀ (U : Submodule ℚ Mat) (c : ℚ) (_ : c ≠ 1),
-    ((∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, R.readout () () Y ∈ U) ∧
-        ∀ a, ∀ Y ∈ U, frameDephase c a Y ∈ U) ↔
-      ∃ r : Fin 3 → Axis → Axis → Prop, (∀ a, Equivalence (r a)) ∧ U = family r ∧
-        ∀ Y ∈ family r, Y * Y ∈ family r
+  Law R := ∀ (U : Submodule ℚ Mat) (c : ℚ),
+    ((∃ r : Fin 3 → Axis → Axis → Prop, U = family r ∧ ∀ Y ∈ family r, Y * Y ∈ family r) →
+      (∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, Y * Y ∈ U) ∧
+        ∀ a, ∀ Y ∈ U, frameDephase c a Y ∈ U) ∧
+    (c ≠ 1 →
+      (((∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, R.readout () () Y ∈ U) ∧
+          ∀ a, ∀ Y ∈ U, frameDephase c a Y ∈ U) ↔
+        ∃! r : Fin 3 → Axis → Axis → Prop, (∀ a, Equivalence (r a)) ∧ U = family r ∧
+          ∀ Y ∈ family r, Y * Y ∈ family r))
 
 /-- The rational multiples of the identity. -/
 private abbrev scalars : Submodule ℚ Mat := ℚ ∙ (1 : Mat)
 
 private theorem frameDephase_smul_one (c : ℚ) (a : Fin 3) (s : ℚ) :
     frameDephase c a (s • (1 : Mat)) = s • (1 : Mat) := by
-  have ht : ∀ k, ((s • (1 : Mat)) * square a k).trace = 0 := fun k => by
-    have h := (trace_coefficients s (fun _ _ => 0)).2 a k
-    have hz : comb (fun (_ : Fin 3) (_ : Fin 3) => (0 : ℚ)) = 0 := by simp [comb]
-    rw [hz, add_zero] at h
-    simpa using h
-  rw [frameDephase_eq]
-  simp only [ht, zero_div, zero_smul, Finset.sum_const_zero, add_zero, Matrix.trace_smul,
-    Matrix.trace_one, Fintype.card_fin, smul_smul]
-  rw [← add_smul]
+  have hP : ∀ k, (square a k).trace = 0 := by
+    intro k; fin_cases a <;> fin_cases k <;> decide +kernel
+  have hp : frameProj a (s • (1 : Mat)) = s • (1 : Mat) := by
+    simp only [frameProj, Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul, hP, smul_zero,
+      zero_div, zero_smul, Finset.sum_const_zero, add_zero, Matrix.trace_one, Fintype.card_fin,
+      smul_eq_mul, smul_smul]
+    congr 1
+    norm_num
+  rw [frameDephase_eq, hp, smul_smul, smul_smul, ← add_smul]
   congr 1
-  norm_num
   ring
 
 private theorem scalars_closed (c : ℚ) :
@@ -82,8 +85,8 @@ private theorem square_not_scalar : square 0 0 ∉ scalars := by
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have hr := (closed_family_iff scalars 0 (by norm_num)).mp (scalars_closed 0)
-  have hl := ((h scalars 0 (by norm_num)).mpr hr).2.2.1
+  have hr := ((closed_family_iff scalars 0).2 (by norm_num)).mp (scalars_closed 0)
+  have hl := (((h scalars 0).2 (by norm_num)).mpr hr).2.2.1
   exact square_not_scalar (hl 1 (Submodule.mem_span_singleton_self _))
 
 private theorem dependence : ObservationalDependence signature actual := by
@@ -123,8 +126,8 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["body", "body", "body", "fn", "arg", "arg", "arg", "fn", "arg", "body", "body",
-        "arg"], stateBinder := 3,
+      path := #["body", "body", "arg", "body", "fn", "arg", "arg", "arg", "fn", "arg", "body",
+        "body", "arg"], stateBinder := 3,
       functionOperand := false, stateOperand := none, booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none
