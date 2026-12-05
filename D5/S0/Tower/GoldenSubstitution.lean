@@ -128,51 +128,6 @@ theorem mem_insertedNameIndices_iff (Q : ℕ)
     ← (indexed_nameValue_strictMono (Q + 1)).lt_iff_lt]
   simp only [levelEmbedding_value, gapLeft, gapRight]
 
-private theorem zpow_shift_one (Q : ℕ) :
-    φ ^ (-(Q : ℤ)) * φ ^ (-1 : ℤ) = φ ^ (-((Q + 1 : ℕ) : ℤ)) := by
-  rw [← zpow_add₀ Real.goldenRatio_ne_zero]
-  congr 1
-  push_cast
-  omega
-
-private theorem zpow_shift_two (Q : ℕ) :
-    φ ^ (-(Q : ℤ)) * φ ^ (-2 : ℤ) = φ ^ (-((Q + 2 : ℕ) : ℤ)) := by
-  rw [← zpow_add₀ Real.goldenRatio_ne_zero]
-  congr 1
-  push_cast
-  omega
-
-private theorem inverse_sum : φ ^ (-1 : ℤ) + φ ^ (-2 : ℤ) = 1 := by
-  rw [zpow_neg, zpow_neg]
-  norm_num only [zpow_ofNat, pow_one]
-  calc
-    φ⁻¹ + (φ ^ 2)⁻¹ = (φ + 1) / φ ^ 2 := by
-      field_simp [Real.goldenRatio_ne_zero]
-    _ = 1 := by
-      rw [Real.goldenRatio_sq]
-      exact div_self (by nlinarith [Real.goldenRatio_pos])
-
-private theorem indexedNameValue_lower (Q : ℕ) (i : Fin (Nat.fib (Q + 4)))
-    (hi : i.1 < Nat.fib (Q + 3)) :
-    indexedNameValue (Q + 2) i =
-      φ ^ (-1 : ℤ) * indexedNameValue (Q + 1) ⟨i.1, hi⟩ := by
-  change ((wdigits i.1).map fun k : ℕ ↦
-      φ ^ ((k : ℤ) - ((Q + 4 : ℕ) : ℤ))).sum =
-    φ ^ (-1 : ℤ) *
-      ((wdigits i.1).map fun k : ℕ ↦
-        φ ^ ((k : ℤ) - ((Q + 3 : ℕ) : ℤ))).sum
-  induction wdigits i.1 with
-  | nil => simp
-  | cons k digits ih =>
-      simp only [List.map_cons, List.sum_cons]
-      have hexponent :
-          (k : ℤ) - ((Q + 4 : ℕ) : ℤ) =
-            -1 + ((k : ℤ) - ((Q + 3 : ℕ) : ℤ)) := by
-        push_cast
-        omega
-      rw [hexponent, zpow_add₀ Real.goldenRatio_ne_zero, ih]
-      ring
-
 private theorem wdigits_fib_add (Q : ℕ) (j : Fin (Nat.fib (Q + 2))) :
     wdigits (Nat.fib (Q + 3) + j.1) = (Q + 3) :: wdigits j.1 := by
   symm
@@ -190,7 +145,7 @@ private theorem wdigits_fib_add (Q : ℕ) (j : Fin (Nat.fib (Q + 2))) :
       Nat.fib (Q + 3) + j.1
     rw [decode_wdigits]
 
-private theorem indexedNameValue_upper (Q : ℕ) (j : Fin (Nat.fib (Q + 2))) :
+theorem indexedNameValue_upper (Q : ℕ) (j : Fin (Nat.fib (Q + 2))) :
     indexedNameValue (Q + 2)
         ⟨Nat.fib (Q + 3) + j.1, by
           have hrec :
@@ -225,31 +180,6 @@ private theorem indexedNameValue_upper (Q : ℕ) (j : Fin (Nat.fib (Q + 2))) :
         omega
       rw [hexponent, zpow_add₀ Real.goldenRatio_ne_zero, ih]
       ring
-
-private theorem indexedNameValue_zero (Q : ℕ) :
-    indexedNameValue Q ⟨0, level_card_pos Q⟩ = 0 := by
-  change ((wdigits 0).map fun k : ℕ ↦
-    φ ^ ((k : ℤ) - ((Q + 2 : ℕ) : ℤ))).sum = 0
-  rw [show wdigits 0 = [] by
-    symm
-    apply wdigits_unique
-    · exact List.IsZeckendorfRep_nil
-    · rfl]
-  rfl
-
-private theorem indexedNameValue_one (Q : ℕ) (h : 1 < Nat.fib (Q + 2)) :
-    indexedNameValue Q ⟨1, h⟩ = φ ^ (-(Q : ℤ)) := by
-  change ((wdigits 1).map fun k : ℕ ↦
-    φ ^ ((k : ℤ) - ((Q + 2 : ℕ) : ℤ))).sum = _
-  rw [show wdigits 1 = [2] by
-    symm
-    apply wdigits_unique
-    · norm_num [List.IsZeckendorfRep]
-    · norm_num [Nat.fib]]
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-  congr 1
-  push_cast
-  omega
 
 private theorem wdigits_one : wdigits 1 = [2] := by
   symm

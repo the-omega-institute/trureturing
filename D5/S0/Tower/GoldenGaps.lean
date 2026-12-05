@@ -43,21 +43,21 @@ private def prependName (Q : ℕ) (name : GoldenName Q) : GoldenName (Q + 2) := 
     · have := name.2 k hk
       omega
 
-private theorem zpow_shift_one (Q : ℕ) :
+theorem zpow_shift_one (Q : ℕ) :
     φ ^ (-(Q : ℤ)) * φ ^ (-1 : ℤ) = φ ^ (-((Q + 1 : ℕ) : ℤ)) := by
   rw [← zpow_add₀ Real.goldenRatio_ne_zero]
   congr 1
   push_cast
   omega
 
-private theorem zpow_shift_two (Q : ℕ) :
+theorem zpow_shift_two (Q : ℕ) :
     φ ^ (-(Q : ℤ)) * φ ^ (-2 : ℤ) = φ ^ (-((Q + 2 : ℕ) : ℤ)) := by
   rw [← zpow_add₀ Real.goldenRatio_ne_zero]
   congr 1
   push_cast
   omega
 
-private theorem inverse_sum : φ ^ (-1 : ℤ) + φ ^ (-2 : ℤ) = 1 := by
+theorem inverse_sum : φ ^ (-1 : ℤ) + φ ^ (-2 : ℤ) = 1 := by
   rw [zpow_neg, zpow_neg]
   norm_num only [zpow_ofNat, pow_one]
   calc
@@ -109,7 +109,7 @@ private theorem nameValue_prepend (Q : ℕ) (name : GoldenName Q) :
 noncomputable def indexedNameValue (Q : ℕ) (n : Fin (Nat.fib (Q + 2))) : ℝ :=
   nameValue Q (goldenNameEquiv Q n)
 
-private theorem indexedNameValue_lower (Q : ℕ) (i : Fin (Nat.fib (Q + 4)))
+theorem indexedNameValue_lower (Q : ℕ) (i : Fin (Nat.fib (Q + 4)))
     (hi : i.1 < Nat.fib (Q + 3)) :
     indexedNameValue (Q + 2) i =
       φ ^ (-1 : ℤ) * indexedNameValue (Q + 1) ⟨i.1, hi⟩ := by
@@ -149,7 +149,7 @@ private theorem indexedNameValue_upper (Q : ℕ) (i : Fin (Nat.fib (Q + 4)))
     exact Subtype.ext (Subtype.ext hdigits)
   rw [indexedNameValue, hname, nameValue_prepend, indexedNameValue]
 
-private theorem indexedNameValue_zero (Q : ℕ) :
+theorem indexedNameValue_zero (Q : ℕ) :
     indexedNameValue Q ⟨0, fib_level_pos Q⟩ = 0 := by
   change ((wdigits 0).map fun k : ℕ ↦
     φ ^ ((k : ℤ) - ((Q + 2 : ℕ) : ℤ))).sum = 0
@@ -160,7 +160,7 @@ private theorem indexedNameValue_zero (Q : ℕ) :
     · rfl]
   rfl
 
-private theorem indexedNameValue_one (Q : ℕ) (h : 1 < Nat.fib (Q + 2)) :
+theorem indexedNameValue_one (Q : ℕ) (h : 1 < Nat.fib (Q + 2)) :
     indexedNameValue Q ⟨1, h⟩ = φ ^ (-(Q : ℤ)) := by
   change ((wdigits 1).map fun k : ℕ ↦
     φ ^ ((k : ℤ) - ((Q + 2 : ℕ) : ℤ))).sum = _
