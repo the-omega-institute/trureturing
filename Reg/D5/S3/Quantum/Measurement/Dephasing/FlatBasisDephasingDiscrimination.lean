@@ -28,7 +28,10 @@ private abbrev arena : Arena where
       R.readout () η E ≤ 1 - 7 * η / 8) ∧
     (∀ a : Fin 8, (basisProjector walshBasis a).PosSemidef) ∧
     (∑ a : Fin 8, basisProjector walshBasis a) = 1 ∧
-    dephasedSuccess walshBasis η (basisProjector walshBasis) = 1 - 7 * η / 8
+    dephasedSuccess walshBasis η (basisProjector walshBasis) = 1 - 7 * η / 8 ∧
+    ∀ a : Fin 8, dephase η (basisProjector walshBasis a) =
+      ((1 - η : ℝ) : ℂ) • basisProjector walshBasis a +
+        (η : ℂ) • (((8 : ℝ)⁻¹ : ℂ) • (1 : Matrix (Fin 8) (Fin 8) ℂ))
 
 private def actual : Realization signature :=
   realize signature (fun _ η E => dephasedSuccess walshBasis η E) (fun e => nomatch e)
@@ -49,7 +52,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   change dephasedSuccess walshBasis 0 (basisProjector walshBasis) ≠
     dephasedSuccess walshBasis 0 (fun _ => 0)
   have hη : (0 : ℝ) ≤ 1 := by norm_num
-  rw [(walsh_eight_optimal_success 0 hη).2.2.2]
+  rw [(walsh_eight_optimal_success 0 hη).2.2.2.1]
   norm_num [dephasedSuccess]
 
 def family : Registration arena (type_of% @walsh_eight_optimal_success) where
@@ -93,79 +96,6 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   options := #[]
 
 end WalshOptimum
-
-namespace WalshOutput
-
-private abbrev State := Matrix (Fin 8) (Fin 8) ℂ
-
-private abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature ℝ (fun _ => State) (fun _ => State)
-
-private abbrev arena : Arena where
-  signature := signature
-  Law R := ∀ (η : ℝ) (a : Fin 8),
-    R.readout () η (basisProjector walshBasis a) =
-      ((1 - η : ℝ) : ℂ) • basisProjector walshBasis a +
-        (η : ℂ) • (((8 : ℝ)⁻¹ : ℂ) • (1 : State))
-
-private def actual : Realization signature :=
-  realize signature (fun _ η ρ => dephase η ρ) (fun e => nomatch e)
-
-private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
-
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro h
-  have hentry := congrArg (fun A : State => A 0 0) (h 1 0)
-  norm_num [rejected, realize, Matrix.smul_apply, smul_eq_mul, Matrix.zero_apply] at hentry
-
-private theorem dependence : ObservationalDependence signature actual := by
-  intro role
-  refine ⟨0, 0, 1, ?_⟩
-  change dephase 0 (0 : State) ≠ dephase 0 (1 : State)
-  simp [dephase]
-
-def family : Registration arena (type_of% @walsh_eight_dephased_state) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨walsh_eight_dephased_state, rejected, rejected_law⟩
-  sensitivity :=
-    _root_.Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected rejected_law
-  dependence := dependence
-
-def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@walsh_eight_dephased_state) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.walsh_eight_dephased_state.audit
-  realizationName := `Reg.D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination.WalshOutput.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := .anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ η ρ => dephase η ρ) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
-    definition := none
-    coordinates := #[0]
-    readouts := #[{
-      path := #["body", "body", "fn", "arg"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := some #["arg"]
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end WalshOutput
 
 namespace StochasticOptimum
 

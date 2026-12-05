@@ -325,6 +325,16 @@ private theorem walshBasis_flat (i a : Fin 8) :
       rw [walshScale_mul_star, hw, mul_one]
       norm_num
 
+/-- Each Walsh projector has uniform computational diagonal, which is the
+entire reduced output at full pinching. -/
+private theorem walsh_eight_dephased_state (η : ℝ) (a : Fin 8) :
+    dephase η (basisProjector walshBasis a) =
+      ((1 - η : ℝ) : ℂ) • basisProjector walshBasis a +
+        (η : ℂ) • (((8 : ℝ)⁻¹ : ℂ) • (1 : Matrix (Fin 8) (Fin 8) ℂ)) := by
+  have hFlat : ∀ i a, walshBasis i a * star (walshBasis i a) = (((8 : ℕ) : ℝ)⁻¹ : ℂ) := by
+    simpa using walshBasis_flat
+  rw [dephase, pinch_basisProjector walshBasis hFlat]; norm_num
+
 /-- The eight equally likely Walsh sign inputs give optimal one-copy success
 `1 - 7 * η / 8`, attained by the Walsh measurement. -/
 theorem walsh_eight_optimal_success (η : ℝ) (hη : η ≤ 1) :
@@ -333,22 +343,17 @@ theorem walsh_eight_optimal_success (η : ℝ) (hη : η ≤ 1) :
         dephasedSuccess walshBasis η E ≤ 1 - 7 * η / 8) ∧
     (∀ a : Fin 8, (basisProjector walshBasis a).PosSemidef) ∧
     (∑ a : Fin 8, basisProjector walshBasis a) = 1 ∧
-    dephasedSuccess walshBasis η (basisProjector walshBasis) = 1 - 7 * η / 8 := by
+    dephasedSuccess walshBasis η (basisProjector walshBasis) = 1 - 7 * η / 8 ∧
+    ∀ a : Fin 8, dephase η (basisProjector walshBasis a) =
+      ((1 - η : ℝ) : ℂ) • basisProjector walshBasis a +
+        (η : ℂ) • (((8 : ℝ)⁻¹ : ℂ) • (1 : Matrix (Fin 8) (Fin 8) ℂ)) := by
   have h := optimal_dephasing_success (d := 8) (by decide) η hη walshBasis
     walshBasis_mul_adjoint (by simpa using walshBasis_flat)
   have hValue : 1 - η + η / ((8 : ℕ) : ℝ) = 1 - 7 * η / 8 := by
     norm_num; ring
-  simpa only [hValue] using h
+  simp only [hValue] at h
+  exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2, walsh_eight_dephased_state η⟩
 
-/-- Each Walsh projector has uniform computational diagonal, which is the
-entire reduced output at full pinching. -/
-theorem walsh_eight_dephased_state (η : ℝ) (a : Fin 8) :
-    dephase η (basisProjector walshBasis a) =
-      ((1 - η : ℝ) : ℂ) • basisProjector walshBasis a +
-        (η : ℂ) • (((8 : ℝ)⁻¹ : ℂ) • (1 : Matrix (Fin 8) (Fin 8) ℂ)) := by
-  have hFlat : ∀ i a, walshBasis i a * star (walshBasis i a) = (((8 : ℕ) : ℝ)⁻¹ : ℂ) := by
-    simpa using walshBasis_flat
-  rw [dephase, pinch_basisProjector walshBasis hFlat]; norm_num
 
 end
 
