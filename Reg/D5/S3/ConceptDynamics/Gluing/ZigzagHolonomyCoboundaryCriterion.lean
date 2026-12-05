@@ -63,10 +63,10 @@ set_option linter.checkUnivs false in
 abbrev arena : Arena where
   signature := sig.{u,v,w}
   Law r := ∀ {V : Type u} [q : Quiver.{w} V] {G : Type v} [g : Group G]
-      (gain : ∀ {a b : V}, (a ⟶ b) → G) (f : V → G)
-      (_hf : ∀ {a b : V} (e : a ⟶ b), gain e = (f a)⁻¹ * f b) {a b : V}
-      (p : @Path (Symmetrify V) _ a b),
-    r.readout () ⟨V, q, G, g, @gain, a, b⟩ p = (f a)⁻¹ * f b
+      (gain : ∀ {a b : V}, (a ⟶ b) → G) (f : V → G),
+    (∀ {a b : V} (e : a ⟶ b), gain e = (f a)⁻¹ * f b) ↔
+      ∀ {a b : V} (p : @Path (Symmetrify V) _ a b),
+        r.readout () ⟨V, q, G, g, @gain, a, b⟩ p = (f a)⁻¹ * f b
 
 theorem rejected_law : ¬ arena.{u,v,w}.Law rejected := by
   intro h
@@ -75,7 +75,7 @@ theorem rejected_law : ¬ arena.{u,v,w}.Law rejected := by
   let e : @Quiver.Hom (Symmetrify (ULift.{u} Bool)) (@Quiver.symmetrifyQuiver _ q)
       ⟨false⟩ ⟨true⟩ :=
     Sum.inl PUnit.unit
-  have h₁ := h (V := ULift.{u} Bool) (G := Witness.{v}) (fun {a b} _ => (f a)⁻¹ * f b) f
+  have h₁ := (h (V := ULift.{u} Bool) (G := Witness.{v}) (fun {a b} _ => (f a)⁻¹ * f b) f).mp
     (fun _ => rfl) (Path.cons Path.nil e)
   change (1 : Witness.{v}) = (1 : Witness.{v})⁻¹ * generator at h₁
   rw [inv_one, one_mul] at h₁
@@ -100,20 +100,20 @@ theorem dependence : ObservationalDependence sig.{u,v,w} actual := by
 
 def source_registration :
     Registration arena.{u,v,w}
-      (type_of% (@weight_eq_inv_mul_of_potential.{u,v,w})) where
+      (type_of% (@potential_iff_forall_weight_eq_inv_mul.{u,v,w})) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@weight_eq_inv_mul_of_potential.{u,v,w}, rejected, rejected_law⟩
+  variation := ⟨@potential_iff_forall_weight_eq_inv_mul.{u,v,w}, rejected, rejected_law⟩
   sensitivity := sensitivity _ actual rejected rejected_law
   dependence := dependence
 
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
-      (@weight_eq_inv_mul_of_potential.{u,v,w})
+      (@potential_iff_forall_weight_eq_inv_mul.{u,v,w})
       (Realization sig.{u,v,w}) Type Unit where
   unitName :=
     ((`D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion).str
-      "weight_eq_inv_mul_of_potential").str "__information_unit"
+      "potential_iff_forall_weight_eq_inv_mul").str "__information_unit"
   realizationName :=
     (`Reg.D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion.Telescope).str
       "source_registration"
@@ -134,9 +134,9 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion
     definition := none
-    coordinates := #[0, 2, 4, 7, 8]
+    coordinates := #[0, 2, 4, 6, 7]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "arg", "body", "body", "body",
         "fn", "arg"]
       stateBinder := 0
       functionOperand := false
@@ -350,17 +350,21 @@ abbrev arena : Arena where
   signature := sig.{u,v,w}
   Law r := ∀ {V : Type u} [q : Quiver.{w} V] {G : Type v} [g : Group G]
       (gain : ∀ {a b : V}, (a ⟶ b) → G) (f : V → G)
-      (_hf : ∀ {a b : V} (e : a ⟶ b), gain e = (f a)⁻¹ * f b) (f' : V → G),
-    (∀ {a b : V} (e : a ⟶ b), gain e = (f' a)⁻¹ * f' b) ↔
-      ∃! c : WeaklyConnectedComponent V → G, ∀ a, f' a = r.readout () ⟨V, q, G, g, f, a⟩ c
+      (_hf : ∀ {a b : V} (e : a ⟶ b), gain e = (f a)⁻¹ * f b),
+    {f' : V → G | ∀ {a b : V} (e : a ⟶ b), gain e = (f' a)⁻¹ * f' b} =
+        Set.range (fun (c : WeaklyConnectedComponent V → G) (a : V) =>
+          r.readout () ⟨V, q, G, g, f, a⟩ c) ∧
+      Function.Injective (fun (c : WeaklyConnectedComponent V → G) (a : V) =>
+        c (WeaklyConnectedComponent.mk a) * f a)
 
 theorem rejected_law : ¬ arena.{u,v,w}.Law rejected := by
   intro h
   let _ : Quiver.{w} PUnit.{u+1} := emptyQuiver
-  obtain ⟨c, hc, -⟩ :=
+  have hmem := (congrArg (fun S => (fun _ => generator : PUnit.{u+1} → Witness.{v}) ∈ S)
     (h (V := PUnit.{u+1}) (G := Witness.{v}) (fun e => PEmpty.elim e) (fun _ => 1)
-      (fun e => PEmpty.elim e) (fun _ => generator)).mp (fun e => PEmpty.elim e)
-  exact generator_ne_one (hc PUnit.unit)
+      (fun e => PEmpty.elim e)).1).mp (by intro _ _ e; exact PEmpty.elim e)
+  obtain ⟨c, hc⟩ := hmem
+  exact generator_ne_one (congrFun hc PUnit.unit).symm
 
 theorem dependence : ObservationalDependence sig.{u,v,w} actual := by
   intro _
@@ -373,20 +377,20 @@ theorem dependence : ObservationalDependence sig.{u,v,w} actual := by
 
 def source_registration :
     Registration arena.{u,v,w}
-      (type_of% (@potential_iff_eq_component_mul.{u,v,w})) where
+      (type_of% (@potentials_eq_range_component_mul_and_injective.{u,v,w})) where
   actual := actual
   bridge := Iff.rfl
-  variation := ⟨@potential_iff_eq_component_mul.{u,v,w}, rejected, rejected_law⟩
+  variation := ⟨@potentials_eq_range_component_mul_and_injective.{u,v,w}, rejected, rejected_law⟩
   sensitivity := sensitivity _ actual rejected rejected_law
   dependence := dependence
 
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
-      (@potential_iff_eq_component_mul.{u,v,w})
+      (@potentials_eq_range_component_mul_and_injective.{u,v,w})
       (Realization sig.{u,v,w}) Type Unit where
   unitName :=
     ((`D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion).str
-      "potential_iff_eq_component_mul").str "__information_unit"
+      "potentials_eq_range_component_mul_and_injective").str "__information_unit"
   realizationName :=
     (`Reg.D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion.Classification).str
       "source_registration"
@@ -407,10 +411,10 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion
     definition := none
-    coordinates := #[0, 2, 5, 9]
+    coordinates := #[0, 2, 5, 8]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg",
-        "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg", "arg",
+        "body", "body"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg", "fn"]

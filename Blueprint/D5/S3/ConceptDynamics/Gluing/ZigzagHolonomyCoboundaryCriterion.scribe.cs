@@ -25,10 +25,11 @@ internal sealed class ZigzagHolonomyCoboundaryCriterionDocument : IScribeDocumen
     private static readonly Formula BasePoint = F.Id("r");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Group gains on a quiver are vertex coboundaries exactly when every closed zigzag has "
-            + "holonomy one, and one base point in each weakly connected component suffices; "
-            + "the potentials then form a single free orbit under left multiplication by "
-            + "functions on the weakly connected components.",
+        "A function on the vertices of a quiver is a potential for group gains exactly when "
+            + "the weight of every zigzag path telescopes against it. A potential exists "
+            + "exactly when every closed zigzag has holonomy one, and one base point in each "
+            + "weakly connected component suffices; the potentials then form a single free "
+            + "orbit under left multiplication by functions on the weakly connected components.",
         H("Zigzag Holonomy Coboundary Criterion"),
         Blocks(
             Describe.Lean(
@@ -45,9 +46,9 @@ internal sealed class ZigzagHolonomyCoboundaryCriterionDocument : IScribeDocumen
                         + "Symmetrify(V) inverts its signed gain."))),
                 DescribeRole.Definition),
             Describe.Lean(
-                DescribeId.Create("weight-eq-inv-mul-of-potential"),
-                DeclarationHandle.Create(Module + "weight_eq_inv_mul_of_potential"),
-                H("Zigzag holonomy telescopes against a potential"),
+                DescribeId.Create("potential-iff-forall-weight-eq-inv-mul"),
+                DeclarationHandle.Create(Module + "potential_iff_forall_weight_eq_inv_mul"),
+                H("Potentials are the functions against which zigzag weights telescope"),
                 StatementSource.FromAuthor(TelescopeFormula()),
                 AssessedProvenance.FromRepo(),
                 Blocks(
@@ -57,12 +58,16 @@ internal sealed class ZigzagHolonomyCoboundaryCriterionDocument : IScribeDocumen
                             + "leftmost, and the empty path has weight one. The path need not "
                             + "be closed.")),
                     Paragraph(Text(
-                        "By induction on the path: the empty path at a has weight "
-                            + "f(a)^{-1} f(a) = 1. Appending a forward arrow e from b to c "
-                            + "multiplies f(a)^{-1} f(b) by gain(e) = f(b)^{-1} f(c), and "
-                            + "appending a reversed arrow e from c to b multiplies it by "
-                            + "gain(e)^{-1} = f(c)^{-1} f(b); in both cases the product is "
-                            + "f(a)^{-1} f(c)."))),
+                        "If f is a potential, induction on the path gives the right side: "
+                            + "the empty path at a has weight f(a)^{-1} f(a) = 1. Appending a "
+                            + "forward arrow e from b to c multiplies f(a)^{-1} f(b) by "
+                            + "gain(e) = f(b)^{-1} f(c), and appending a reversed arrow e from "
+                            + "c to b multiplies it by gain(e)^{-1} = f(c)^{-1} f(b); in both "
+                            + "cases the product is f(a)^{-1} f(c).")),
+                    Paragraph(Text(
+                        "Conversely, the path consisting of the single forward arrow inl(e) "
+                            + "for an arrow e from a to b has weight gain(e), so the right side "
+                            + "applied to that path is the coboundary equation for e."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("exists-potential-iff-closed-zigzag-holonomy-eq-one"),
@@ -108,12 +113,13 @@ internal sealed class ZigzagHolonomyCoboundaryCriterionDocument : IScribeDocumen
                         Ref("D5/S3/ConceptDynamics/Gluing/GlobalFrameCoboundaryCriterion"),
                         Text(".")),
                     Paragraph(Text(
-                        "The criterion extends the classical balance criterion for gain "
-                            + "graphs, in which a gain graph is balanced exactly when switching "
-                            + "by a vertex function makes every gain the identity. The "
-                            + "literature acknowledgement concerns this classical core. The "
-                            + "formulation for arbitrary quivers over all closed zigzag paths "
-                            + "is not attributed as a bundle to the cited paper."))),
+                        "For gain graphs, balance is classically defined through cycles: a "
+                            + "gain graph is balanced when the gain around every cycle is the "
+                            + "identity, and it is balanced exactly when switching by a vertex "
+                            + "function makes every gain the identity. The statement here "
+                            + "quantifies over all closed zigzag paths of a quiver rather than "
+                            + "over cycles, so it does not by itself yield the classical "
+                            + "criterion stated for cycles."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("exists-potential-iff-component-base-holonomy-eq-one"),
@@ -138,25 +144,33 @@ internal sealed class ZigzagHolonomyCoboundaryCriterionDocument : IScribeDocumen
                             + "w(p) = 1, and the criterion above gives a potential."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("potential-iff-eq-component-mul"),
-                DeclarationHandle.Create(Module + "potential_iff_eq_component_mul"),
-                H("Potentials differ by unique factors constant on components"),
+                DescribeId.Create("potentials-eq-range-component-mul-and-injective"),
+                DeclarationHandle.Create(
+                    Module + "potentials_eq_range_component_mul_and_injective"),
+                H("Potentials are parametrized injectively by factors on components"),
                 StatementSource.FromAuthor(ClassificationFormula()),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create(LiteratureNote)),
                 Blocks(
                     Paragraph(Text(
-                        "Here mk(a) is the weakly connected component of a. Given one "
-                            + "potential f, a function f' is a potential exactly when it is the "
-                            + "left translate of f by a factor c that depends only on the "
-                            + "component, and that factor is unique. If f' is a potential and r "
-                            + "is the representative of the component of a, the two telescoped "
-                            + "weights of one zigzag path from r to a give "
-                            + "f(r)^{-1} f(a) = f'(r)^{-1} f'(a), hence "
-                            + "f'(a) = f'(r) f(r)^{-1} f(a). Two factors c and d with "
-                            + "c(mk(a)) f(a) = f'(a) = d(mk(a)) f(a) agree at mk(a) after "
+                        "Here mk(a) is the weakly connected component of a, and the map in "
+                            + "both conjuncts sends a factor c on the components to the left "
+                            + "translate of the given potential f whose value at a is "
+                            + "c(mk(a)) f(a). The set equality says that a function is a "
+                            + "potential exactly when it is such a translate, and injectivity "
+                            + "says that the factor is determined by the translate; together "
+                            + "they give, for every potential, exactly one factor.")),
+                    Paragraph(Text(
+                        "If f' is a potential and r is the representative of the component "
+                            + "of a, the two telescoped weights of one zigzag path from r to a "
+                            + "give f(r)^{-1} f(a) = f'(r)^{-1} f'(a), hence "
+                            + "f'(a) = f'(r) f(r)^{-1} f(a), which is the translate by the "
+                            + "factor sending each component to f'(r) f(r)^{-1} at its "
+                            + "representative r. Conversely, the endpoints of an arrow share a "
+                            + "component, and a common left factor cancels in the coboundary "
+                            + "of a translate. Two factors c and d with equal translates satisfy "
+                            + "c(mk(a)) f(a) = d(mk(a)) f(a), hence agree at mk(a) after "
                             + "cancelling f(a) on the right, and every component is mk(a) for "
-                            + "some a. Conversely, the endpoints of an arrow share a component, "
-                            + "and a common left factor cancels in f'(a)^{-1} f'(b).")),
+                            + "some a.")),
                     Paragraph(Text(
                         "The factor multiplies on the left because gains are written as "
                             + "f(a)^{-1} f(b). Together with the criterion, the potentials of a "
@@ -189,11 +203,11 @@ internal sealed class ZigzagHolonomyCoboundaryCriterionDocument : IScribeDocumen
         Begin, Grp(F.Id("gathered")),
         Context(),
         Forall, Sp, Potential, Colon, Sp, Vertices, Sp, To, Sp, Values, Comma, Sp,
-        Open, Coboundary(Potential), Close, Sp, Rightarrow, RowBreak, Grp(),
-        Forall, Sp, Source, Comma, Sp, Target, Colon, Sp, Vertices, Comma, Sp,
+        Open, Coboundary(Potential), Close, Sp, Iff, RowBreak, Grp(),
+        Open, Forall, Sp, Source, Comma, Sp, Target, Colon, Sp, Vertices, Comma, Sp,
         Forall, Sp, Zigzag, Colon, Sp, ZigzagPath(Source, Target), Comma, Sp,
         App(Op("weight"), SignedGain(), Zigzag), Sp, Eq, Sp,
-        Inv(App(Potential, Source)), Sp, App(Potential, Target), Dot,
+        Inv(App(Potential, Source)), Sp, App(Potential, Target), Close, Dot,
         End, Grp(F.Id("gathered"))));
 
     private static Formula BaseCriterionFormula() => Disp(Seq(
@@ -214,14 +228,17 @@ internal sealed class ZigzagHolonomyCoboundaryCriterionDocument : IScribeDocumen
         Context(),
         Forall, Sp, Potential, Colon, Sp, Vertices, Sp, To, Sp, Values, Comma, Sp,
         Open, Coboundary(Potential), Close, Sp, Rightarrow, RowBreak, Grp(),
-        Forall, Sp, OtherPotential, Colon, Sp, Vertices, Sp, To, Sp, Values, Comma, Sp,
-        Open, Open, Coboundary(OtherPotential), Close, Sp, Iff, RowBreak, Grp(),
-        Open, Exists, Bang, Sp, Factor, Colon, Sp,
-        App(Op("WeaklyConnectedComponent"), Vertices), Sp, To, Sp, Values, Comma, Sp,
-        Forall, Sp, Source, Colon, Sp, Vertices, Comma, Sp,
-        App(OtherPotential, Source), Sp, Eq, Sp,
-        App(Factor, App(Op("mk"), Source)), Sp, App(Potential, Source), Close, Close, Dot,
+        OpenBrace, OtherPotential, Colon, Sp, Vertices, Sp, To, Sp, Values, Sp, Mid, Sp,
+        Coboundary(OtherPotential), CloseBrace, RowBreak, Grp(),
+        Eq, Sp, App(Op("range"), ComponentTranslate()), RowBreak, Grp(),
+        Land, Sp, App(Op("Injective"), ComponentTranslate()), Dot,
         End, Grp(F.Id("gathered"))));
+
+    private static Formula ComponentTranslate() => Seq(
+        Open, Factor, Colon, Sp, App(Op("WeaklyConnectedComponent"), Vertices), Sp, To, Sp,
+        Values, Close, Sp, Mapsto, Sp,
+        Open, Source, Colon, Sp, Vertices, Close, Sp, Mapsto, Sp,
+        App(Factor, App(Op("mk"), Source)), Sp, App(Potential, Source));
 
     private static Formula Context() => Seq(
         Forall, Sp, Vertices, Colon, Sp, Op("Type"), Comma, Sp,
