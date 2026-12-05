@@ -25,7 +25,7 @@ article. [arXiv v1](https://arxiv.org/abs/2612.03291v1)
 Definition 3.1, Section 3, printed page 4 of https://arxiv.org/pdf/2612.03291v1
 requires an earlier time s with target height one greater than source height
 and relative area −1 over the half-open interval from s to t. Section 7,
-printed pages 10–11, drops the play rule and counts witnessed up-steps and
+printed pages 9–10, drops the play rule and counts witnessed up-steps and
 all down-steps in the first N steps of an arbitrary walk. Proposition 7.2
 proves the factor-two bound by two kinds of charges. Problem 9.2, Section 9,
 asks for any uniform constant less than two.
