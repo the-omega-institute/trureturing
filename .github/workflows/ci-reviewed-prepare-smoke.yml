@@ -1,0 +1,20 @@
+name: Reviewed preparation in the scoped benchmark
+on:
+  push:
+    branches: [integration-ci-reviewed-prepare-smoke-db22c49cfa3d3-tests]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  ordinary-reviewed:
+    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
+    with:
+      candidate_sha: 4f11a022a4a644e7e7dc744709b1a22d97f6eb94
+      request_cgroup: false
+      smoke: true
+  request-cgroup-reviewed:
+    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
+    with:
+      candidate_sha: fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d
+      request_cgroup: true
+      smoke: true
