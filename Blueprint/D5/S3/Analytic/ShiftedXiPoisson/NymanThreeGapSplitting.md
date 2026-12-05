@@ -20,7 +20,7 @@ At gap index N+2 the mass divided by k^(d+2) tends to the fixed triple-tie const
 
 At zero spectral parameter, the recurrence gives the complete homogeneous sum over the triangular lattice. At nonnegative spectral parameter, the difference from the singleton resolvent times that sum is a boundary term bounded linearly in the order. A fixed shift of the order leaves the quadratic limit unchanged. A geometric convolution handles the fixed rates, and the normalized depth kernel gives an integrable bound for the mass.
 
-The formula includes coincident exponents and zero or repeated fixed rates. A further rate at v falls outside the bound. The mass belongs to the stated finite-gap model.
+When all three exponents equal t, twice the integral equals exp(t). The fixed rates may be zero or repeated. A further rate at v falls outside the bound. The mass belongs to the stated finite-gap model.
 
 ## References
 
