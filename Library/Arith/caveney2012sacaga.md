@@ -854,9 +854,10 @@ are all covered: the lifting comparison is $N>D$. The earlier procedure
 whose tail starts at $C$ keeps its stated equality-branch price limitation.
 Here the price identification follows from $N>D$ even if $N=C$.
 
-Apply (O3) with the fixed $(\eta',c_*)$ supplied by (S2). Under RH
-failure it yields $T I_\psi(A)\to-\infty$ on an unbounded family inside
-$\mathscr S_*$. The same-source identity, complete original integral
+Apply (O3) with the fixed $(\eta',c_*)$ supplied by (S2). Under the same
+right-half-strip zero condition it yields $T I_\psi(A)\to-\infty$ on an
+unbounded family inside $\mathscr S_*$. The same-source identity,
+complete original integral
 and actual core $K_N(A)$ are evaluated at $A=\log N$, not at any
 auxiliary clock $t,p,\log D$ or $\log C$.
 

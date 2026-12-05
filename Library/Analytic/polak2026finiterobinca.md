@@ -1963,9 +1963,10 @@ original multiplicities. The high allowance is used once, on the
 same actual zero multiset as the margin, rather than added to a
 separately optimized reserve.
 
-Together with (W11), and conditional on the same cited source
-reduction, strict core, density and finite-verification inputs, RH
-failure must place the selected least global Robin maximizer at
+Together with (W11) and the same cited source reduction, strict core,
+density and finite-verification inputs, the existence of a zeta zero in
+the open right half of the critical strip forces the selected least
+global Robin maximizer to satisfy
 
 $$
 \boxed{\log N>10^{36}.}
