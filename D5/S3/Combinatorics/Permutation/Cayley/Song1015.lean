@@ -13,8 +13,6 @@ import all D5.S3.Combinatorics.Permutation.Cayley.MaximumAvoidanceRefutation
 import all D5.S3.Combinatorics.Permutation.Cayley.Song1122
 public import Mathlib.Data.Multiset.Sort
 public import Mathlib.Data.Fintype.Card
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.List.Sort
 import Mathlib.Order.Hom.PowersetCard
 import Mathlib.Order.Interval.Finset.Fin
 
