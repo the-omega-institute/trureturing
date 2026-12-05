@@ -10,6 +10,7 @@ module
 
 public import D5.S3.Analytic.Polynomial.DencilKernelError
 public import D5.S3.Analytic.Polynomial.DencilLimitingCorrelation
+import D5.S3.Analytic.Polynomial.DencilLimitingSecant
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Complex.Schwarz
@@ -24,6 +25,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Topology.Algebra.Polynomial
 
 /-!
 # The smooth correlation error
@@ -59,12 +61,16 @@ private theorem radial_re_nonneg {r : ℂ} (hr : 0 ≤ r.re) {s : ℝ} (hs : 0 �
     0 ≤ ((s : ℂ) * r).re := by
   simpa only [mul_re, ofReal_re, ofReal_im, zero_mul, sub_zero] using mul_nonneg hs hr
 
-private theorem radial_one_add_mem_slit {r : ℂ} (hr : 0 ≤ r.re) {s : ℝ} (hs : 0 ≤ s) :
-    1 + (s : ℂ) * r ∈ slitPlane := mem_slitPlane_iff.mpr (.inl (by
-  simp only [add_re, one_re]
-  linarith [radial_re_nonneg hr hs]))
+private theorem radial_one_add_mem_slit {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0)
+    {s : ℝ} (hs : 0 ≤ s) : 1 + (s : ℂ) * r ∈ slitPlane := by
+  rcases hs.eq_or_lt with h | h
+  · simp [← h]
+  refine mem_slitPlane_iff.mpr (hr.imp (fun hre => ?_) (fun him => ?_))
+  · simp only [add_re, one_re]
+    linarith [radial_re_nonneg hre hs]
+  · simpa [mul_im] using mul_ne_zero h.ne' him
 
-private theorem continuousOn_limitingBetaG {r : ℂ} (hr : 0 ≤ r.re) (t : ℝ) :
+private theorem continuousOn_limitingBetaG {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0) (t : ℝ) :
     ContinuousOn (fun s : ℝ => limitingBetaG t ((s : ℂ) * r)) (Icc 0 1) := by
   intro s hs
   have hBase : Continuous (fun a : ℝ => 1 + (a : ℂ) * r) :=
@@ -81,23 +87,26 @@ private theorem norm_limitingBetaG_le_one {r : ℂ} (hr : 0 ≤ r.re) {t : ℝ} 
   rw [norm_cpow_real]
   exact (Real.rpow_le_rpow_of_exponent_le h (sub_nonpos.mpr ht₁.le)).trans_eq (Real.rpow_zero _)
 
-private theorem radial_error_integrable {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ}
-    (hk : 0 < k) {r : ℂ} (hr : 0 ≤ r.re) (hr₀ : r ≠ 0) :
+private theorem radial_error_integrable_of_bound {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0) (hr₀ : r ≠ 0)
+    {B : ℝ} (hB : ∀ s ∈ Ioo (0 : ℝ) 1, ‖normalizedBetaError t k ((s : ℂ) * r)‖ ≤ B) :
     IntervalIntegrable (fun s : ℝ => normalizedBetaError t k ((s : ℂ) * r)) volume 0 1 := by
   rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one]
-  refine (integrableOn_const (C := ((1 - t) / (k : ℝ)) * ‖r‖) (by simp)).mono' ?_ ?_
+  refine (integrableOn_const (C := B) (by simp)).mono' ?_ ?_
   · apply ContinuousOn.aestronglyMeasurable _ measurableSet_Ioo
     refine ContinuousOn.sub ?_ ?_
     · intro s hs
       have hsr : (s : ℂ) * r ∈ slitPlane := by
         rw [mem_slitPlane_iff]
-        have hre := radial_re_nonneg hr hs.1.le
-        by_cases h : 0 < ((s : ℂ) * r).re
-        · exact Or.inl h
-        · right
-          intro hi
-          apply mul_ne_zero (ofReal_ne_zero.mpr hs.1.ne') hr₀
-          exact Complex.ext (by simp [le_antisymm (not_lt.mp h) hre]) (by simpa using hi)
+        rcases hr with hre | him
+        · have hre' := radial_re_nonneg hre hs.1.le
+          by_cases h : 0 < ((s : ℂ) * r).re
+          · exact Or.inl h
+          · right
+            intro hi
+            apply mul_ne_zero (ofReal_ne_zero.mpr hs.1.ne') hr₀
+            exact Complex.ext (by simp [le_antisymm (not_lt.mp h) hre']) (by simpa using hi)
+        · exact .inr (by simpa [mul_im] using mul_ne_zero hs.1.ne' him)
       have hG : ContinuousAt (normalizedBetaG t k) ((s : ℂ) * r) := by
         unfold normalizedBetaG
         have hInv : ContinuousAt (fun z : ℂ => (1 + z)⁻¹) ((s : ℂ) * r) :=
@@ -110,18 +119,27 @@ private theorem radial_error_integrable {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {
       exact (hG.comp_of_eq (hScale.continuousAt (x := s)) rfl).continuousWithinAt
     · exact continuousOn_const.mul ((continuousOn_limitingBetaG hr t).mono Ioo_subset_Icc_self)
   · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with s hs
-    have hsre := radial_re_nonneg hr hs.1.le
-    have hden : 1 ≤ ‖1 + (s : ℂ) * r‖ :=
-      (Complex.re_le_norm _).trans' (by simp only [add_re, one_re]; linarith)
-    have hrad : ‖(s : ℂ) * r‖ ≤ ‖r‖ := by
-      rw [norm_mul, norm_real, Real.norm_of_nonneg hs.1.le]
-      exact mul_le_of_le_one_left (norm_nonneg _) hs.2.le
-    exact (norm_normalizedBetaError_le ht ht₁ hk hsre).trans
-      (mul_le_mul_of_nonneg_left ((div_le_self (norm_nonneg _) hden).trans hrad)
-        (div_nonneg (sub_nonneg.mpr ht₁.le) (Nat.cast_nonneg k)))
+    exact hB s hs
 
-private theorem radial_moment_error {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ}
-    (hk : 0 < k) {r : ℂ} (hr : 0 ≤ r.re) (hr₀ : r ≠ 0)
+private theorem radial_error_integrable {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ}
+    (hk : 0 < k) {r : ℂ} (hr : 0 ≤ r.re) (hr₀ : r ≠ 0) :
+    IntervalIntegrable (fun s : ℝ => normalizedBetaError t k ((s : ℂ) * r)) volume 0 1 := by
+  apply radial_error_integrable_of_bound ht ht₁ (.inl hr) hr₀
+    (B := ((1 - t) / (k : ℝ)) * ‖r‖)
+  intro s hs
+  have hsre := radial_re_nonneg hr hs.1.le
+  have hden : 1 ≤ ‖1 + (s : ℂ) * r‖ :=
+    (Complex.re_le_norm _).trans' (by simp only [add_re, one_re]; linarith)
+  have hrad : ‖(s : ℂ) * r‖ ≤ ‖r‖ := by
+    rw [norm_mul, norm_real, Real.norm_of_nonneg hs.1.le]
+    exact mul_le_of_le_one_left (norm_nonneg _) hs.2.le
+  exact (norm_normalizedBetaError_le ht ht₁ hk hsre).trans
+    (mul_le_mul_of_nonneg_left ((div_le_self (norm_nonneg _) hden).trans hrad)
+      (div_nonneg (sub_nonneg.mpr ht₁.le) (Nat.cast_nonneg k)))
+
+private theorem radial_moment_error_of_integrable {t : ℝ} {k : ℕ}
+    {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0)
+    (hE : IntervalIntegrable (fun s : ℝ => normalizedBetaError t k ((s : ℂ) * r)) volume 0 1)
     {w : ℝ → ℂ} (hw : Continuous w) :
     betaRadialMoment (normalizedBetaG t k) r w =
       (betaD t k : ℂ) * betaRadialMoment (limitingBetaG t) r w +
@@ -130,13 +148,21 @@ private theorem radial_moment_error {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : 
     apply ContinuousOn.intervalIntegrable
     rw [uIcc_of_le zero_le_one]
     exact hw.continuousOn.mul (continuousOn_limitingBetaG hr t)
-  have hE := (radial_error_integrable ht ht₁ hk hr hr₀).continuousOn_mul hw.continuousOn
+  have hwE := hE.continuousOn_mul hw.continuousOn
   unfold betaRadialMoment
-  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add (hL.const_mul _) hE]
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add (hL.const_mul _) hwE]
   congr 1
   funext s
   unfold normalizedBetaError limitingBetaG
   ring
+
+private theorem radial_moment_error {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ}
+    (hk : 0 < k) {r : ℂ} (hr : 0 ≤ r.re) (hr₀ : r ≠ 0)
+    {w : ℝ → ℂ} (hw : Continuous w) :
+    betaRadialMoment (normalizedBetaG t k) r w =
+      (betaD t k : ℂ) * betaRadialMoment (limitingBetaG t) r w +
+      betaRadialMoment (normalizedBetaError t k) r w :=
+  radial_moment_error_of_integrable (.inl hr) (radial_error_integrable ht ht₁ hk hr hr₀) hw
 
 private theorem radial_moment_sub {f : ℂ → ℂ} {r : ℂ}
     (h : IntervalIntegrable (fun s : ℝ => f ((s : ℂ) * r)) volume 0 1)
@@ -150,20 +176,22 @@ private theorem radial_moment_sub {f : ℂ → ℂ} {r : ℂ}
   funext s
   ring
 
-private theorem radial_g_integrable {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ}
-    (hk : 0 < k) {r : ℂ} (hr : 0 ≤ r.re) (hr₀ : r ≠ 0) :
+private theorem radial_g_integrable {t : ℝ} {k : ℕ}
+    {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0)
+    (hE : IntervalIntegrable (fun s : ℝ => normalizedBetaError t k ((s : ℂ) * r)) volume 0 1) :
     IntervalIntegrable (fun s : ℝ => normalizedBetaG t k ((s : ℂ) * r)) volume 0 1 := by
   have h : IntervalIntegrable (fun s : ℝ => limitingBetaG t ((s : ℂ) * r)) volume 0 1 := by
     apply ContinuousOn.intervalIntegrable
     rw [uIcc_of_le zero_le_one]
     exact continuousOn_limitingBetaG hr t
-  convert (h.const_mul (betaD t k : ℂ)).add (radial_error_integrable ht ht₁ hk hr hr₀) using 1
+  convert (h.const_mul (betaD t k : ℂ)).add hE using 1
   ext s
   simp only [normalizedBetaError, limitingBetaG]
   ring
 
-private theorem smooth_numerator_decomposition {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ}
-    (hk : 0 < k) {r : ℂ} (hr : 0 ≤ r.re) (hrUnit : ‖r‖ = 1) :
+private theorem smooth_numerator_decomposition {t : ℝ} {k : ℕ}
+    {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0) (hrUnit : ‖r‖ = 1)
+    (hE : IntervalIntegrable (fun s : ℝ => normalizedBetaError t k ((s : ℂ) * r)) volume 0 1) :
     let M := fun f w => betaRadialMoment f r w
     let J := fun f => M f (fun _ => 1)
     let W := fun f => M f (fun s => 1 - (s : ℂ))
@@ -177,8 +205,7 @@ private theorem smooth_numerator_decomposition {t : ℝ} (ht : 0 < t) (ht₁ : t
       r * T η + (t : ℂ) * (J η * conj (W g) + d * J L * conj (W η)) +
         (t : ℂ) * d * (d - 1) * (J L * conj (W L)) := by
   dsimp only
-  have hr₀ : r ≠ 0 := fun h => by simp [h] at hrUnit
-  have hG := radial_g_integrable ht ht₁ hk hr hr₀
+  have hG := radial_g_integrable hr hE
   have hGW := hG.continuousOn_mul
     (continuous_const.sub continuous_ofReal : Continuous fun s : ℝ => 1 - (s : ℂ)).continuousOn
   have hUnit : r * conj r = 1 := by rw [mul_conj, normSq_eq_norm_sq, hrUnit]; norm_num
@@ -188,18 +215,18 @@ private theorem smooth_numerator_decomposition {t : ℝ} (ht : 0 < t) (ht₁ : t
     (r * conj r) * ((t : ℂ) * betaRadialMoment (normalizedBetaG t k) r (fun _ => 1) *
       conj (betaRadialMoment (normalizedBetaG t k) r (fun s => 1 - (s : ℂ)))) by ring,
     hUnit, one_mul]
-  have hI := radial_moment_error ht ht₁ hk hr hr₀ (continuous_const (y := (1 : ℂ)))
+  have hI := radial_moment_error_of_integrable hr hE (continuous_const (y := (1 : ℂ)))
   have hW : betaRadialMoment (normalizedBetaG t k) r (fun s => 1 - (s : ℂ)) =
       (betaD t k : ℂ) * betaRadialMoment (limitingBetaG t) r (fun s => 1 - (s : ℂ)) +
       betaRadialMoment (normalizedBetaError t k) r (fun s => 1 - (s : ℂ)) :=
-    radial_moment_error ht ht₁ hk hr hr₀ (continuous_const.sub continuous_ofReal)
-  have hT := radial_moment_error ht ht₁ hk hr hr₀ continuous_ofReal
+    radial_moment_error_of_integrable hr hE (continuous_const.sub continuous_ofReal)
+  have hT := radial_moment_error_of_integrable hr hE continuous_ofReal
   generalize h : betaRadialMoment (normalizedBetaG t k) r (fun s => 1 - (s : ℂ)) = W at hW ⊢
   rw [hT, hI, hW]
   simp only [map_add, map_mul, conj_ofReal]
   ring
 
-private theorem radial_cpow_hasDerivAt {r : ℂ} (hr : 0 ≤ r.re) (p : ℝ)
+private theorem radial_cpow_hasDerivAt {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0) (p : ℝ)
     {s : ℝ} (hs : 0 ≤ s) :
     HasDerivAt (fun a : ℝ => (1 + (a : ℂ) * r) ^ (p : ℂ))
       ((p : ℂ) * r * limitingBetaG p ((s : ℂ) * r)) s := by
@@ -208,7 +235,7 @@ private theorem radial_cpow_hasDerivAt {r : ℂ} (hr : 0 ≤ r.re) (p : ℝ)
     mul_assoc, mul_comm, mul_left_comm] using
     (h.cpow_const (c := (p : ℂ)) (radial_one_add_mem_slit hr hs)).comp_ofReal
 
-private theorem radial_cpow_primitive {r : ℂ} (hr : 0 ≤ r.re) (p : ℝ) :
+private theorem radial_cpow_primitive {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0) (p : ℝ) :
     (p : ℂ) * r * betaRadialMoment (limitingBetaG p) r (fun _ => 1) =
       (1 + r) ^ (p : ℂ) - 1 := by
   have hd (s : ℝ) (hs : s ∈ uIcc 0 1) := radial_cpow_hasDerivAt hr p
@@ -219,7 +246,7 @@ private theorem radial_cpow_primitive {r : ℂ} (hr : 0 ≤ r.re) (p : ℝ) :
     ofReal_one, zero_mul, add_zero, one_cpow] using
     integral_eq_sub_of_hasDerivAt hd hc.intervalIntegrable
 
-private theorem radial_limiting_weighted_primitive {r : ℂ} (hr : 0 ≤ r.re) (t : ℝ) :
+private theorem radial_limiting_weighted_primitive {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0) (t : ℝ) :
     ((1 + t : ℝ) : ℂ) * r *
       (1 + (t : ℂ) * (r * betaRadialMoment (limitingBetaG t) r (fun s => 1 - (s : ℂ)))) =
       (1 + r) ^ ((1 + t : ℝ) : ℂ) - 1 := by
@@ -262,7 +289,7 @@ private theorem radial_limiting_weighted_primitive {r : ℂ} (hr : 0 ≤ r.re) (
 
 private theorem smooth_radial_limiting_eq_integral {t u : ℝ}
     (ht : 0 < t) (ht₁ : t < 1) (hsin : Real.sin u ≠ 0)
-    (hcos : 0 ≤ Real.cos u) :
+    (hr : 0 ≤ (exp (-(u : ℂ) * I)).re ∨ (exp (-(u : ℂ) * I)).im ≠ 0) :
     let r := exp (-(u : ℂ) * I)
     let L := limitingBetaG t
     let J := betaRadialMoment L r (fun _ => 1)
@@ -275,23 +302,20 @@ private theorem smooth_radial_limiting_eq_integral {t u : ℝ}
   let J := betaRadialMoment (limitingBetaG t) r (fun _ => 1)
   let W := betaRadialMoment (limitingBetaG t) r (fun s => 1 - (s : ℂ))
   let T := betaRadialMoment (limitingBetaG t) r (fun s => (s : ℂ))
-  have hre : r.re = Real.cos u := by
-    dsimp only [r]
-    rw [← ofReal_neg, exp_ofReal_mul_I_re, Real.cos_neg]
   have hUnit : r * conj r = 1 := by
     dsimp only [r]
     rw [mul_conj, normSq_eq_norm_sq, ← ofReal_neg, norm_exp_ofReal_mul_I]
     norm_num
   have hDiff : J - W = T := by
-    have hc := continuousOn_limitingBetaG (hre ▸ hcos : 0 ≤ r.re) t
+    have hc := continuousOn_limitingBetaG hr t
     rw [← uIcc_of_le zero_le_one] at hc
     exact radial_moment_sub hc.intervalIntegrable
       ((continuous_const.sub continuous_ofReal).continuousOn.mul hc).intervalIntegrable
   have hI : 1 + (t : ℂ) * (r * J) = (1 + r) ^ (t : ℂ) := by
-    have h := radial_cpow_primitive (hre ▸ hcos : 0 ≤ r.re) t
+    have h := radial_cpow_primitive hr t
     change (t : ℂ) * r * J = (1 + r) ^ (t : ℂ) - 1 at h
     linear_combination h
-  have hW := radial_limiting_weighted_primitive (hre ▸ hcos : 0 ≤ r.re) t
+  have hW := radial_limiting_weighted_primitive hr t
   have hz : exp (((Real.pi - u : ℝ) : ℂ) * I) = -r := by
     rw [ofReal_sub, sub_mul, sub_eq_add_neg, exp_add, exp_pi_mul_I, ← neg_mul, neg_one_mul]
   rw [← Real.cos_pi_sub, ← analyticLimitingCorrelation_eq_integral t ht ht₁
@@ -328,6 +352,35 @@ private theorem smooth_radial_limiting_eq_integral {t u : ℝ}
   have htAdd : 1 + t ≠ 0 := by positivity
   field_simp [ht.ne', htAdd, hsin]
 
+private theorem smooth_error_eq_of_radial_integrable {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hsin : Real.sin u ≠ 0)
+    (hr : 0 ≤ (exp (-(u : ℂ) * I)).re ∨ (exp (-(u : ℂ) * I)).im ≠ 0)
+    (hE : IntervalIntegrable (fun s : ℝ =>
+      normalizedBetaError t k ((s : ℂ) * exp (-(u : ℂ) * I))) volume 0 1) :
+    let x := -Real.cos u
+    let r := exp (-(u : ℂ) * I)
+    let M := fun f w => betaRadialMoment f r w
+    let J := fun f => M f (fun _ => 1)
+    let W := fun f => M f (fun s => 1 - (s : ℂ))
+    let T := fun f => M f (fun s => (s : ℂ))
+    let g := normalizedBetaG t k
+    let L := limitingBetaG t
+    let η := normalizedBetaError t k
+    let d : ℂ := betaD t k
+    normalizedBetaSmoothCorrelation t k u -
+        betaD t k * limitingCorrelationIntegral t x =
+      Neg.neg (r * T η + (t : ℂ) * (J η * conj (W g) + d * J L * conj (W η)) +
+        (t : ℂ) * d * (d - 1) * (J L * conj (W L))).im / Real.sin u := by
+  dsimp only
+  have hUnit : ‖exp (-(u : ℂ) * I)‖ = 1 := by rw [← ofReal_neg, norm_exp_ofReal_mul_I]
+  have h := smooth_numerator_decomposition hr hUnit hE
+  dsimp only at h
+  rw [← smooth_radial_limiting_eq_integral ht ht₁ hsin hr,
+    normalizedBetaSmoothCorrelation, ← h]
+  simp only [sub_im, im_ofReal_mul]
+  unfold normalizedBetaGRadial betaRadialMoment
+  ring
+
 private theorem smooth_error_eq_of_sin_ne_zero {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 0 < k) (hsin : Real.sin u ≠ 0) (hcos : 0 ≤ Real.cos u) :
     let x := -Real.cos u
@@ -344,17 +397,11 @@ private theorem smooth_error_eq_of_sin_ne_zero {t u : ℝ} (ht : 0 < t) (ht₁ :
         betaD t k * limitingCorrelationIntegral t x =
       Neg.neg (r * T η + (t : ℂ) * (J η * conj (W g) + d * J L * conj (W η)) +
         (t : ℂ) * d * (d - 1) * (J L * conj (W L))).im / Real.sin u := by
-  dsimp only
-  have hre : (exp (-(u : ℂ) * I)).re = Real.cos u := by
+  have hre : 0 ≤ (exp (-(u : ℂ) * I)).re := by
     rw [← ofReal_neg, exp_ofReal_mul_I_re, Real.cos_neg]
-  have hUnit : ‖exp (-(u : ℂ) * I)‖ = 1 := by rw [← ofReal_neg, norm_exp_ofReal_mul_I]
-  have h := smooth_numerator_decomposition ht ht₁ hk (hre ▸ hcos) hUnit
-  dsimp only at h
-  rw [← smooth_radial_limiting_eq_integral ht ht₁ hsin hcos,
-    normalizedBetaSmoothCorrelation, ← h]
-  simp only [sub_im, im_ofReal_mul]
-  unfold normalizedBetaGRadial betaRadialMoment
-  ring
+    exact hcos
+  exact smooth_error_eq_of_radial_integrable ht ht₁ hsin (.inl hre)
+    (radial_error_integrable ht ht₁ hk hre (exp_ne_zero _))
 
 /-- The smooth error splits into the first radial moment of the kernel error, two
 product differences, and the normalization correction. The limiting term is the
@@ -392,7 +439,7 @@ private theorem norm_radial_moment_le {f : ℂ → ℂ} {r : ℂ} {w B : ℝ →
 private theorem norm_limitingBetaG_sub_one_le {t : ℝ} (ht₁ : t < 1)
     {r : ℂ} (hr : 0 ≤ r.re) :
     ‖limitingBetaG t r - 1‖ ≤ (1 - t) * ‖r‖ := by
-  have h := radial_cpow_primitive hr (t - 1)
+  have h := radial_cpow_primitive (.inl hr) (t - 1)
   change ((t - 1 : ℝ) : ℂ) * r * betaRadialMoment (limitingBetaG (t - 1)) r
     (fun _ => 1) = limitingBetaG t r - 1 at h
   have hI : ‖betaRadialMoment (limitingBetaG (t - 1)) r (fun _ => 1)‖ ≤ 1 := by
@@ -402,25 +449,21 @@ private theorem norm_limitingBetaG_sub_one_le {t : ℝ} (ht₁ : t < 1)
   rw [← h, norm_mul, norm_mul, norm_real, Real.norm_eq_abs, abs_of_neg (sub_neg.mpr ht₁), neg_sub]
   exact mul_le_of_le_one_right (by positivity) hI
 
-private theorem norm_limiting_moments {t : ℝ} (ht₁ : t < 1)
-    {r : ℂ} (hr : 0 ≤ r.re) (hrUnit : ‖r‖ = 1) :
+private theorem norm_limiting_moments_of_bounds {t B C : ℝ}
+    {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0)
+    (hn : ∀ s ∈ Icc (0 : ℝ) 1, ‖limitingBetaG t ((s : ℂ) * r)‖ ≤ B)
+    (hdiff : ∀ s ∈ Icc (0 : ℝ) 1, ‖limitingBetaG t ((s : ℂ) * r) - 1‖ ≤ C * s) :
     let J := betaRadialMoment (limitingBetaG t) r (fun _ => 1)
     let W := betaRadialMoment (limitingBetaG t) r (fun s => 1 - (s : ℂ))
-    ‖J‖ ≤ 1 ∧ ‖W‖ ≤ 1 / 2 ∧ ‖J * conj W - (1 / 2 : ℂ)‖ ≤ (5 / 12) * (1 - t) := by
+    ‖J‖ ≤ B ∧ ‖W‖ ≤ B / 2 ∧ ‖J * conj W - (1 / 2 : ℂ)‖ ≤ (B / 4 + 1 / 6) * C := by
   dsimp only
   let J := betaRadialMoment (limitingBetaG t) r (fun _ => 1)
   let W := betaRadialMoment (limitingBetaG t) r (fun s => 1 - (s : ℂ))
   let w : ℝ → ℝ := fun s => 1 - s
   have hw : Continuous w := continuous_const.sub continuous_id
   have hw₀ (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : 0 ≤ w s := sub_nonneg.mpr hs.2
-  have hn (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ‖limitingBetaG t ((s : ℂ) * r)‖ ≤ 1 :=
-    norm_limitingBetaG_le_one (radial_re_nonneg hr hs.1) ht₁
-  have hdiff (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) :
-      ‖limitingBetaG t ((s : ℂ) * r) - 1‖ ≤ (1 - t) * s := by
-    simpa only [norm_mul, norm_real, Real.norm_of_nonneg hs.1, hrUnit, mul_one] using
-      norm_limitingBetaG_sub_one_le ht₁ (radial_re_nonneg hr hs.1)
-  have hJ : ‖J‖ ≤ 1 := by
-    simpa [J] using norm_radial_moment_le (w := fun _ => 1) (B := fun _ => 1)
+  have hJ : ‖J‖ ≤ B := by
+    simpa [J] using norm_radial_moment_le (w := fun _ => 1) (B := fun _ => B)
       continuous_const continuous_const (by simp) hn
   have hWInt : (∫ s : ℝ in 0..1, w s) = 1 / 2 := by
     unfold w
@@ -428,9 +471,10 @@ private theorem norm_limiting_moments {t : ℝ} (ht₁ : t < 1)
     · norm_num
     · exact continuous_const.intervalIntegrable 0 1
     · exact continuous_id.intervalIntegrable 0 1
-  have hW : ‖W‖ ≤ 1 / 2 := by
-    have h := norm_radial_moment_le (B := fun _ => 1) hw continuous_const hw₀ hn
-    simp only [mul_one, hWInt] at h
+  have hW : ‖W‖ ≤ B / 2 := by
+    have h := norm_radial_moment_le (B := fun _ => B) hw continuous_const hw₀ hn
+    rw [intervalIntegral.integral_mul_const, hWInt] at h
+    rw [show B / 2 = 1 / 2 * B by ring]
     simpa only [W, w, ofReal_sub, ofReal_one] using h
   have hL : ContinuousOn (fun s : ℝ => limitingBetaG t ((s : ℂ) * r)) (uIcc 0 1) := by
     rw [uIcc_of_le zero_le_one]
@@ -445,19 +489,19 @@ private theorem norm_limiting_moments {t : ℝ} (ht₁ : t < 1)
     rw [intervalIntegral.integral_sub, intervalIntegral.integral_ofReal]
     · exact (hvC.continuousOn.mul hL).intervalIntegrable
     · exact hvC.intervalIntegrable 0 1
-  have hδ : Continuous (fun s : ℝ => (1 - t) * s) := continuous_id.const_mul _
-  have hJdiff : ‖J - 1‖ ≤ (1 - t) / 2 := by
+  have hδ : Continuous (fun s : ℝ => C * s) := continuous_id.const_mul _
+  have hJdiff : ‖J - 1‖ ≤ C / 2 := by
     have h := norm_radial_moment_le (f := fun z => limitingBetaG t z - 1) (r := r)
       (w := fun _ => 1) continuous_const hδ (by simp) hdiff
     rw [hDiffMoment _ continuous_const] at h
     norm_num at h
-    have hInt : (∫ s : ℝ in 0..1, (1 - t) * s) = (1 - t) / 2 := by
+    have hInt : (∫ s : ℝ in 0..1, C * s) = C / 2 := by
       rw [intervalIntegral.integral_const_mul, integral_id]
       norm_num
       ring
     exact h.trans_eq hInt
-  have hWmoment : (∫ s : ℝ in 0..1, w s * ((1 - t) * s)) = (1 - t) / 6 := by
-    simp only [w, show ∀ s : ℝ, (1 - s) * ((1 - t) * s) = (1 - t) * (s - s ^ 2) by
+  have hWmoment : (∫ s : ℝ in 0..1, w s * (C * s)) = C / 6 := by
+    simp only [w, show ∀ s : ℝ, (1 - s) * (C * s) = C * (s - s ^ 2) by
       intro s
       ring]
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub, integral_id, integral_pow]
@@ -465,7 +509,7 @@ private theorem norm_limiting_moments {t : ℝ} (ht₁ : t < 1)
     · exact continuous_id.intervalIntegrable 0 1
     · exact (continuous_id.pow 2).intervalIntegrable 0 1
   have hConst : ((1 / 2 : ℝ) : ℂ) = (1 / 2 : ℂ) := by norm_num
-  have hWdiff : ‖W - (1 / 2 : ℂ)‖ ≤ (1 - t) / 6 := by
+  have hWdiff : ‖W - (1 / 2 : ℂ)‖ ≤ C / 6 := by
     have h := norm_radial_moment_le (f := fun z => limitingBetaG t z - 1) (r := r) hw hδ hw₀ hdiff
     rw [hDiffMoment _ hw, hWInt, hConst, hWmoment] at h
     simpa only [W, w, ofReal_sub, ofReal_one] using h
@@ -479,8 +523,23 @@ private theorem norm_limiting_moments {t : ℝ} (ht₁ : t < 1)
   calc
     _ ≤ ‖(J - 1) * conj W‖ + ‖conj (W - (1 / 2 : ℂ))‖ := norm_add_le _ _
     _ = ‖J - 1‖ * ‖W‖ + ‖W - (1 / 2 : ℂ)‖ := by rw [norm_mul, norm_conj, norm_conj]
-    _ ≤ ((1 - t) / 2) * (1 / 2) + (1 - t) / 6 := by gcongr
+    _ ≤ (C / 2) * (B / 2) + C / 6 :=
+      add_le_add (mul_le_mul hJdiff hW (norm_nonneg _) ((norm_nonneg _).trans hJdiff)) hWdiff
     _ = _ := by ring
+
+private theorem norm_limiting_moments {t : ℝ} (ht₁ : t < 1)
+    {r : ℂ} (hr : 0 ≤ r.re) (hrUnit : ‖r‖ = 1) :
+    let J := betaRadialMoment (limitingBetaG t) r (fun _ => 1)
+    let W := betaRadialMoment (limitingBetaG t) r (fun s => 1 - (s : ℂ))
+    ‖J‖ ≤ 1 ∧ ‖W‖ ≤ 1 / 2 ∧ ‖J * conj W - (1 / 2 : ℂ)‖ ≤ (5 / 12) * (1 - t) := by
+  have hn (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ‖limitingBetaG t ((s : ℂ) * r)‖ ≤ 1 :=
+    norm_limitingBetaG_le_one (radial_re_nonneg hr hs.1) ht₁
+  have hdiff (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) :
+      ‖limitingBetaG t ((s : ℂ) * r) - 1‖ ≤ (1 - t) * s := by
+    simpa only [norm_mul, norm_real, Real.norm_of_nonneg hs.1, hrUnit, mul_one] using
+      norm_limitingBetaG_sub_one_le ht₁ (radial_re_nonneg hr hs.1)
+  obtain ⟨hJ, hW, hC⟩ := norm_limiting_moments_of_bounds (.inl hr) hn hdiff
+  exact ⟨hJ, hW, hC.trans_eq (by ring)⟩
 
 private theorem betaD_sub_one_bound {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 0 < k) :
@@ -1736,10 +1795,10 @@ private theorem norm_limitingBetaG_sub_one_disk {t : ℝ} (ht₁ : t < 1) {R : �
   let f (a : ℝ) := (1 + (a : ℂ) * R) ^ ((t - 1 : ℝ) : ℂ)
   have hF (a : ℝ) (ha : a ∈ uIcc 0 1) :
       HasDerivAt f (((t - 1 : ℝ) : ℂ) * R * L a) a :=
-    radial_cpow_hasDerivAt hRe₀ (t - 1) ((uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1) ▸ ha).1)
+    radial_cpow_hasDerivAt (.inl hRe₀) (t - 1) ((uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1) ▸ ha).1)
   have hL : ContinuousOn L (uIcc 0 1) := by
     rw [uIcc_of_le zero_le_one]
-    exact continuousOn_limitingBetaG hRe₀ _
+    exact continuousOn_limitingBetaG (.inl hRe₀) _
   have hInt := integral_eq_sub_of_hasDerivAt hF
     ((hL.const_mul (((t - 1 : ℝ) : ℂ) * R)).intervalIntegrable)
   have hEq : (∫ a : ℝ in 0..1, ((t - 1 : ℝ) : ℂ) * R * L a) =
@@ -1884,7 +1943,7 @@ private theorem norm_limiting_product_disk {t : ℝ} (ht₁ : t < 1) {r q : ℂ}
         betaRadialMoment (limitingBetaG t) v (fun s => (b s : ℂ)) -
           ((∫ s : ℝ in 0..1, b s : ℝ) : ℂ) := by
     have hbC : Continuous (fun s : ℝ => (b s : ℂ)) := continuous_ofReal.comp hb
-    have hL := continuousOn_limitingBetaG (h₀ hv) t
+    have hL := continuousOn_limitingBetaG (.inl (h₀ hv)) t
     rw [← uIcc_of_le zero_le_one] at hL
     unfold betaRadialMoment
     simp only [mul_sub, mul_one]
@@ -3451,6 +3510,385 @@ theorem normalizedBetaOscillatory_sub_endpoint_ge_of_first_short_arc {t u : ℝ}
   rw [sub_div] at hF₁
   rw [mul_sub] at hJ₁
   linear_combination hmain + hF₁ + hJ₁
+
+private theorem abs_smooth_error_le_of_nonneg_x {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 161 ≤ k) (hu : 0 < u) (huπ : u < Real.pi) (hc : |Real.cos u| ≤ 3 / 4) :
+    |normalizedBetaSmoothCorrelation t k u -
+      betaD t k * limitingCorrelationIntegral t (-Real.cos u)| ≤ (53 / 10) * ((1 - t) / k) := by
+  let r := complexBetaAngle (u : ℂ)
+  let J := fun f => betaRadialMoment f r (fun _ => 1)
+  let W := fun f => betaRadialMoment f r (fun s => 1 - (s : ℂ))
+  let T := fun f => betaRadialMoment f r (fun s => (s : ℂ))
+  let g := normalizedBetaG t k
+  let L := limitingBetaG t
+  let η := normalizedBetaError t k
+  let d : ℂ := betaD t k
+  let e := (1 - t) / (k : ℝ)
+  let b : ℝ := 23 / 10
+  have hk₀ : 0 < k := by omega
+  have he : 0 ≤ e := by dsimp [e]; positivity
+  have hδ : 0 ≤ 1 - t := sub_nonneg.mpr ht₁.le
+  have hs := Real.sin_pos_of_pos_of_lt_pi hu huπ
+  have hs' : 33 / 50 ≤ Real.sin u := by
+    have hcs : Real.cos u ^ 2 ≤ (3 / 4) ^ 2 := by
+      simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hc 2
+    by_contra! h
+    have hsq := mul_nonneg (sub_nonneg.mpr h.le) (show 0 ≤ 33 / 50 + Real.sin u by positivity)
+    nlinarith only [hcs, hsq, Real.sin_sq_add_cos_sq u]
+  have hr : r.im ≠ 0 := by
+    dsimp [r]
+    rw [complexBetaAngle_real_im]
+    exact neg_ne_zero.mpr hs.ne'
+  have hUnit : ‖r‖ = 1 := norm_complexBetaAngle_real u
+  have hslit (s : ℝ) (hs : 0 ≤ s) : 0 ≤ ((s : ℂ) * r).re ∨ ((s : ℂ) * r).im ≠ 0 := by
+    rcases hs.eq_or_lt with h | h
+    · simp [← h]
+    · exact .inr (by simpa [mul_im] using mul_ne_zero h.ne' hr)
+  have hden (s : ℝ) : (33 / 50 : ℝ) ≤ ‖1 + (s : ℂ) * r‖ := by
+    rw [mul_comm]
+    exact radial_denominator_of_real_angle hc s
+  have hden' (s a : ℝ) : (33 / 50 : ℝ) ≤ ‖1 + (s : ℂ) * r * (a : ℂ)‖ := by
+    rw [mul_right_comm, ← ofReal_mul]
+    exact hden (s * a)
+  have hnorm (s : ℝ) (hs : 0 ≤ s) : ‖(s : ℂ) * r‖ = s := by
+    rw [norm_mul, norm_real, Real.norm_of_nonneg hs, hUnit, mul_one]
+  have hη (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ‖η ((s : ℂ) * r)‖ ≤ b * e * s := by
+    have h := norm_normalizedBetaError_le_of_radial_denominator ht ht₁ hk₀ (hslit s hs.1)
+      (by norm_num) (by norm_num) (fun a _ => hden' s a)
+    rw [hnorm s hs.1] at h
+    refine h.trans ?_
+    change e * (s / ‖1 + (s : ℂ) * r‖ / (33 / 50)) ≤ b * e * s
+    calc
+      _ ≤ e * (s / (33 / 50) / (33 / 50)) := by
+        gcongr
+        · exact hs.1
+        · exact hden s
+      _ = (1 / (33 / 50 : ℝ) ^ 2) * e * s := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right (by norm_num [b]) he) hs.1
+  have hprofile (p s : ℝ) (hp : -2 ≤ p) (hp₀ : p ≤ 0) :
+      ‖(1 + (s : ℂ) * r) ^ (p : ℂ)‖ ≤ (33 / 50 : ℝ) ^ p := by
+    rw [norm_cpow_real]
+    exact Real.rpow_le_rpow_of_nonpos (by norm_num) (hden s) hp₀
+  have hL (s : ℝ) (_ : s ∈ Icc (0 : ℝ) 1) : ‖L ((s : ℂ) * r)‖ ≤ 152 / 100 := by
+    refine (hprofile (t - 1) s (by linarith) (by linarith)).trans ?_
+    refine (Real.rpow_le_rpow_of_exponent_ge (by norm_num : 0 < (33 / 50 : ℝ))
+      (by norm_num) (show (-1 : ℝ) ≤ t - 1 by linarith)).trans ?_
+    rw [Real.rpow_neg_one]
+    norm_num
+  have hLd (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) :
+      ‖L ((s : ℂ) * r) - 1‖ ≤ (b * (1 - t)) * s := by
+    have hPr := radial_cpow_primitive (hslit s hs.1) (t - 1)
+    change _ = L ((s : ℂ) * r) - 1 at hPr
+    rw [← hPr, norm_mul, norm_mul, norm_real, Real.norm_eq_abs,
+      abs_of_neg (sub_neg.mpr ht₁), neg_sub, hnorm s hs.1]
+    have hM : ‖betaRadialMoment (limitingBetaG (t - 1)) ((s : ℂ) * r) (fun _ => 1)‖ ≤ b := by
+      apply (norm_radial_moment_le (w := fun _ => 1) (B := fun _ => b)
+        continuous_const continuous_const (by simp) ?_).trans_eq (by simp)
+      intro v _
+      unfold limitingBetaG
+      rw [← mul_assoc, ← ofReal_mul]
+      refine (hprofile (t - 1 - 1) (v * s) (by linarith) (by linarith)).trans ?_
+      refine (Real.rpow_le_rpow_of_exponent_ge (by norm_num : 0 < (33 / 50 : ℝ))
+        (by norm_num) (show (-2 : ℝ) ≤ t - 1 - 1 by linarith)).trans ?_
+      rw [Real.rpow_neg (by norm_num : 0 ≤ (33 / 50 : ℝ))]
+      norm_num [b]
+    calc
+      _ ≤ (1 - t) * s * b := mul_le_mul_of_nonneg_left hM (mul_nonneg hδ hs.1)
+      _ = _ := by ring
+  obtain ⟨hJL, _, hCenter⟩ := norm_limiting_moments_of_bounds (.inr hr) hL hLd
+  have hw : Continuous (fun s : ℝ => 1 - s) := continuous_const.sub continuous_id
+  have hw₀ (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : 0 ≤ 1 - s := sub_nonneg.mpr hs.2
+  have he' : Continuous (fun s : ℝ => b * e * s) := continuous_id.const_mul _
+  have hJη : ‖J η‖ ≤ b * e / 2 := by
+    have h := norm_radial_moment_le (w := fun _ => 1) continuous_const he' (by simp) hη
+    simp only [one_mul] at h
+    rw [show (∫ s : ℝ in 0..1, b * e * s) = b * e * (∫ s : ℝ in 0..1, s) from
+      intervalIntegral.integral_const_mul (b * e) id, integral_id] at h
+    exact h.trans_eq (by norm_num; ring)
+  have hWη : ‖W η‖ ≤ b * e / 6 := by
+    have h := norm_radial_moment_le hw he' hw₀ hη
+    rw [show (fun s : ℝ => (1 - s) * (b * e * s)) = fun s => (b * e) * (s - s ^ 2) by
+          funext s
+          ring, intervalIntegral.integral_const_mul] at h
+    have hInt : (∫ s : ℝ in 0..1, s - s ^ 2) = 1 / 6 := by
+      rw [intervalIntegral.integral_sub
+        (f := fun s : ℝ => s) (g := fun s : ℝ => s ^ 2)
+        (continuous_id.intervalIntegrable (μ := volume) 0 1)
+        ((continuous_id.pow 2).intervalIntegrable (μ := volume) 0 1), integral_id, integral_pow]
+      norm_num
+    rw [hInt] at h
+    norm_num at h
+    simpa only [W, ofReal_sub, ofReal_one] using h.trans_eq (by ring)
+  have hTη : ‖T η‖ ≤ b * e / 3 := by
+    have h := norm_radial_moment_le (w := fun s => s) continuous_id he' (fun _ hs => hs.1) hη
+    rw [show (fun s : ℝ => s * (b * e * s)) = fun s => (b * e) * s ^ 2 by
+          funext s
+          ring, intervalIntegral.integral_const_mul, integral_pow] at h
+    norm_num at h
+    exact h.trans_eq (by ring)
+  have hWg : ‖W g‖ ≤ (154 / 100) / 2 := by
+    have h := norm_radial_moment_le hw (continuous_const (y := (154 / 100 : ℝ))) hw₀
+      (fun s hs' => norm_oscillatoryG_radial_real ht ht₁ hk hs.ne' hc hs')
+    rw [intervalIntegral.integral_mul_const, integral_one_sub_unit] at h
+    simpa only [W, ofReal_sub, ofReal_one, mul_comm, div_eq_mul_inv, one_mul] using h
+  have hEInt := radial_error_integrable_of_bound ht ht₁ (.inr hr) (exp_ne_zero _)
+    (B := b * e) (fun s hsv => (hη s (Ioo_subset_Icc_self hsv)).trans
+      (mul_le_of_le_one_right (by positivity) hsv.2.le))
+  have hExact := smooth_error_eq_of_radial_integrable ht ht₁ hs.ne' (.inr hr) hEInt
+  let A := r * T η
+  let B := J η * conj (W g)
+  let E := d * J L * conj (W η)
+  let F := (t : ℂ) * d * (d - 1) * (J L * conj (W L) - (1 / 2 : ℂ))
+  have hd : ‖d‖ ≤ 1 := by
+    dsimp [d]
+    rw [norm_real, Real.norm_of_nonneg (by unfold betaD; positivity)]
+    exact (beta_normalizer_bounds t ht ht₁ k).2.1.le
+  have hA : ‖A‖ ≤ b * e / 3 := by simpa [A, hUnit] using hTη
+  have hB : ‖B‖ ≤ (b * e / 2) * ((154 / 100) / 2) := by
+    simp only [B, norm_mul, norm_conj]
+    gcongr
+  have hE : ‖E‖ ≤ (152 / 100) * (b * e / 6) := by
+    simp only [E, norm_mul, norm_conj]
+    have h := mul_le_mul hd hJL (norm_nonneg _) zero_le_one
+    rw [one_mul] at h
+    exact mul_le_mul h hWη (norm_nonneg _) (by norm_num)
+  have hF : ‖F‖ ≤ (152 / 400 + 1 / 6) * b * e := by
+    dsimp only [F]
+    rw [norm_mul]
+    calc
+      _ ≤ (1 / (k : ℝ)) * ((152 / 100 / 4 + 1 / 6) * (b * (1 - t))) :=
+        mul_le_mul (betaD_sub_one_bound ht ht₁ hk₀) hCenter (norm_nonneg _) (by positivity)
+      _ = _ := by dsimp [e]; ring
+  have hIm :
+      (A + (t : ℂ) * (B + E) + (t : ℂ) * d * (d - 1) * (J L * conj (W L))).im =
+        (A + (t : ℂ) * (B + E) + F).im := by
+    have hReal : ((t : ℂ) * d * (d - 1) * (1 / 2 : ℂ)).im = 0 := by
+      dsimp only [d]
+      have hh : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by norm_num
+      rw [hh, ← ofReal_one, ← ofReal_sub, ← ofReal_mul, ← ofReal_mul, ← ofReal_mul, ofReal_im]
+    rw [show (t : ℂ) * d * (d - 1) * (J L * conj (W L)) =
+      F + (t : ℂ) * d * (d - 1) * (1 / 2 : ℂ) by dsimp only [F]; ring,
+      ← add_assoc, add_im, hReal, add_zero]
+  change _ = Neg.neg (A + (t : ℂ) * (B + E) +
+    (t : ℂ) * d * (d - 1) * (J L * conj (W L))).im / Real.sin u at hExact
+  rw [hExact, hIm, abs_div, abs_neg, abs_of_pos hs]
+  apply (div_le_iff₀ hs).mpr
+  have hProd : ‖(t : ℂ) * (B + E)‖ ≤ ‖B‖ + ‖E‖ := by
+    rw [norm_mul, norm_real, Real.norm_of_nonneg ht.le]
+    exact (mul_le_of_le_one_left (norm_nonneg _) ht₁.le).trans (norm_add_le _ _)
+  have hAB : ‖A + (t : ℂ) * (B + E)‖ ≤ ‖A‖ + (‖B‖ + ‖E‖) :=
+    (norm_add_le _ _).trans (add_le_add le_rfl hProd)
+  have hBound := (abs_im_le_norm (A + (t : ℂ) * (B + E) + F)).trans
+    ((norm_add_le _ _).trans (add_le_add hAB le_rfl))
+  change _ ≤ (53 / 10) * e * Real.sin u
+  dsimp only [b] at hA hB hE hF
+  linarith only [hBound, hA, hB, hE, hF, he,
+    mul_le_mul_of_nonneg_left hs' (show 0 ≤ (53 / 10) * e by positivity)]
+
+private theorem angle_le_of_three_quarters_le_cos {u : ℝ} (huπ : u ≤ Real.pi)
+    (hc : 3 / 4 ≤ Real.cos u) : u ≤ 73 / 100 := by
+  by_contra! h
+  have hcos := Real.cos_lt_cos_of_nonneg_of_le_pi (by norm_num) huπ h
+  have hlim := cos_le_quartic (x := 73 / 100) (by norm_num)
+  linarith
+
+private theorem normalizedBetaOscillatoryAtZero_lt_of_cos_ge {t u : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 161 ≤ k)
+    (hu : 0 < u) (huπ : u < Real.pi) (hc : -(3 / 4) ≤ Real.cos u) :
+    normalizedBetaOscillatoryAtZero t k < normalizedBetaOscillatory t k u := by
+  let n : ℝ := (k : ℝ) + 2
+  have hkR : (161 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn : 163 ≤ n := by dsimp [n]; linarith
+  have hn₀ : 0 < n := by linarith
+  have hn₃ : (163 : ℝ)^3 ≤ n^3 := by gcongr
+  by_cases hleft : 3 / 4 ≤ Real.cos u
+  · have hshort := angle_le_of_three_quarters_le_cos huπ.le hleft
+    apply sub_pos.mp
+    rcases le_total u (2 / (n + t)) with h | h
+    · refine (mul_pos (sq_pos_of_pos hu) ?_).trans_le
+        (normalizedBetaOscillatory_sub_endpoint_ge_of_first_short_arc ht ht₁ hk hu h)
+      have h1 : (1 / 2 : ℝ) ≤ (26 / 1000) * n - 7 / 2 := by linarith
+      have h2 := mul_le_mul_of_nonneg_right h1 hn₀.le
+      have h3 : (5 : ℝ) / n ^ 3 ≤ 5 / 163 ^ 3 := by gcongr
+      nlinarith only [hn, h2, h3]
+    · refine lt_of_lt_of_le ?_
+        (normalizedBetaOscillatory_sub_endpoint_ge_of_second_short_arc ht ht₁ hk h hshort)
+      have h1 : (12 : ℝ) / n ≤ 12 / 163 := by gcongr
+      have h2 : (5 / 2 : ℝ) / n ^ 3 ≤ (5 / 2) / 163 ^ 3 := by gcongr
+      linarith
+  · exact normalizedBetaOscillatoryAtZero_lt_of_middle_arc ht ht₁ hk hu huπ
+      (abs_le.mpr ⟨hc, le_of_not_ge hleft⟩)
+
+private theorem smooth_gain_of_error_bound {t x b c D : ℝ} {k : ℕ}
+    (ht : 0 < t) (ht₁ : t < 1) (hk : 161 ≤ k) (hx : -1 < x)
+    (hb : 0 ≤ b) (hbudget : c ≤ 161 * ((99 / 100) * b - 1 / 5000))
+    (hcoef : 0 ≤ (99 / 100) * b - 1 / 5000)
+    (hsec : b * (1 - t) ≤
+      (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1))
+    (hD : |D| ≤ c * ((1 - t) / (k : ℝ)) * (x + 1)) :
+    (1 / 5000) * (1 - t) * (x + 1) ≤
+      betaD t k * (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) + D := by
+  have hξ : 0 < x + 1 := by linarith
+  have hδ : 0 ≤ 1 - t := sub_nonneg.mpr ht₁.le
+  have hkR : (161 : ℝ) ≤ k := by exact_mod_cast hk
+  have hk₀ : 0 < (k : ℝ) := by linarith
+  have hd : (99 / 100 : ℝ) ≤ betaD t k := by
+    refine le_trans ?_ (beta_normalizer_bounds t ht ht₁ k).1.le
+    apply (le_div_iff₀ (by positivity)).mpr
+    linarith
+  have hs := (le_div_iff₀ hξ).mp hsec
+  have hmain : (99 / 100) * (b * (1 - t) * (x + 1)) ≤
+      betaD t k * (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) :=
+    mul_le_mul hd hs (by positivity) (by linarith)
+  have hc : c / (k : ℝ) ≤ (99 / 100) * b - 1 / 5000 := by
+    apply (div_le_iff₀ hk₀).mpr
+    rw [mul_comm]
+    exact hbudget.trans (mul_le_mul_of_nonneg_right hkR hcoef)
+  have herr := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hc hδ) hξ.le
+  have herr' : c * ((1 - t) / (k : ℝ)) * (x + 1) ≤
+      ((99 / 100) * b - 1 / 5000) * (1 - t) * (x + 1) := by
+    simpa only [div_mul_eq_mul_div, mul_div_assoc, mul_right_comm c] using herr
+  have h := (abs_le.mp (hD.trans herr')).1
+  linear_combination hmain + h
+
+private theorem normalizedBetaSmoothCorrelation_sub_endpoint_ge {t u : ℝ} (ht : 0 < t)
+    (ht₁ : t < 1) {k : ℕ} (hk : 161 ≤ k) (hu : 0 < u) (huπ : u < Real.pi)
+    (hcos : -(3 / 4) ≤ Real.cos u) :
+    (1 / 5000) * (1 - t) * (1 - Real.cos u) ≤
+      normalizedBetaSmoothCorrelation t k u -
+        (betaD t k * limitingCorrelationIntegral t (-1) + normalizedBetaSmoothErrorAtZero t k) := by
+  let x := -Real.cos u
+  let e := (1 - t) / (k : ℝ)
+  let Δ := normalizedBetaSmoothCorrelation t k u - betaD t k * limitingCorrelationIntegral t x
+  let Δ₀ := normalizedBetaSmoothErrorAtZero t k
+  have hx : -1 < x := by
+    have h := Real.cos_lt_cos_of_nonneg_of_le_pi le_rfl huπ.le hu
+    rw [Real.cos_zero] at h
+    exact neg_lt_neg h
+  have hx' : x < 1 := by
+    have h := Real.cos_lt_cos_of_nonneg_of_le_pi hu.le le_rfl huπ
+    rw [Real.cos_pi] at h
+    linarith [show x = -Real.cos u from rfl]
+  have hξ : x + 1 = 1 - Real.cos u := by dsimp [x]; ring
+  have he : 0 ≤ e := by dsimp [e]; positivity
+  obtain ⟨hsec, hsec'⟩ := limitingCorrelationIntegral_secant_explicit ht ht₁ hx hx'
+  have hz : |Δ₀| ≤ (94 / 100) * e := (abs_normalizedBetaSmoothErrorAtZero_lt ht ht₁ hk).le
+  have hmargin : (1 / 5000) * (1 - t) * (x + 1) ≤
+      betaD t k * (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) +
+        (Δ - Δ₀) := by
+    by_cases hleft : x ≤ -(3 / 4)
+    · have hsmall := angle_le_of_three_quarters_le_cos huπ.le (by dsimp [x] at hleft; linarith)
+      apply smooth_gain_of_error_bound ht ht₁ hk hx (b := 7 / 120) (c := 879 / 100)
+        (by norm_num) (by norm_num) (by norm_num) hsec
+      rw [hξ]
+      exact abs_normalizedBetaSmoothError_sub_endpoint_le ht ht₁ hk hu hsmall
+    · have hleft' : -(3 / 4) ≤ x := (le_of_not_ge hleft)
+      by_cases hneg : x ≤ 0
+      · obtain ⟨hC₁, hC₂⟩ :=
+          abs_normalizedBetaSmoothCorrelation_sub_limiting_lt ht ht₁ hk hu huπ hleft' hneg
+        by_cases hhalf : x ≤ -(1 / 2)
+        · have hξ₀ : 1 / 4 ≤ x + 1 := by linarith
+          have hD := (abs_sub Δ Δ₀).trans (add_le_add (hC₁ hhalf).le hz)
+          apply smooth_gain_of_error_bound ht ht₁ hk hx (b := 8 / 125) (c := 996 / 100)
+            (by norm_num) (by norm_num) (by norm_num) (hsec' hξ₀)
+          calc
+            _ ≤ (249 / 100) * e := by linarith
+            _ ≤ _ := by nlinarith only [mul_nonneg he (show 0 ≤ x + 1 - 1 / 4 by linarith)]
+        · have hξ₀ : 1 / 2 ≤ x + 1 := by linarith
+          have hD := (abs_sub Δ Δ₀).trans (add_le_add (hC₂ (le_of_not_ge hhalf)).le hz)
+          apply smooth_gain_of_error_bound ht ht₁ hk hx (b := 7 / 120) (c := 548 / 100)
+            (by norm_num) (by norm_num) (by norm_num) hsec
+          calc
+            _ ≤ (274 / 100) * e := by linarith
+            _ ≤ _ := by nlinarith only [mul_nonneg he (show 0 ≤ x + 1 - 1 / 2 by linarith)]
+      · have hc : |Real.cos u| ≤ 3 / 4 := abs_le.mpr ⟨hcos, by dsimp [x] at hneg; linarith⟩
+        have hD := (abs_sub Δ Δ₀).trans
+          (add_le_add (abs_smooth_error_le_of_nonneg_x ht ht₁ hk hu huπ hc) hz)
+        apply smooth_gain_of_error_bound ht ht₁ hk hx (b := 7 / 120) (c := 624 / 100)
+          (by norm_num) (by norm_num) (by norm_num) hsec
+        calc
+          _ ≤ (624 / 100) * e := by linarith
+          _ ≤ _ := by nlinarith only [mul_nonneg he (show 0 ≤ x by exact le_of_not_ge hneg)]
+  rw [← hξ]
+  dsimp only [Δ, Δ₀] at hmargin
+  linarith only [hmargin]
+
+private theorem Q_div_eq_smooth_add_oscillatory {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : Odd k) (hu : 0 < u) (huπ : u < Real.pi) :
+    (Q (1 + t) (k + 2)).eval (-Real.cos u) /
+      (normalizer (1 + t) (k + 2) ^ 2 * t * betaRho t k) =
+        normalizedBetaSmoothCorrelation t k u / betaRho t k + normalizedBetaOscillatory t k u := by
+  have h := Q_div_eq_normalizedBetaCorrelation t ht ht₁ k hk hu huπ
+  have hosc := normalizedBetaOscillatory_eq (t := t) (k := k) hu huπ
+  dsimp only at h hosc
+  rw [h, hosc]
+  unfold normalizedBetaSmoothCorrelation
+  ring
+
+private theorem Q_div_at_endpoint_eq {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 161 ≤ k) (hkOdd : Odd k) :
+    (Q (1 + t) (k + 2)).eval (-1) / (normalizer (1 + t) (k + 2) ^ 2 * t * betaRho t k) =
+      (betaD t k * limitingCorrelationIntegral t (-1) + normalizedBetaSmoothErrorAtZero t k) /
+        betaRho t k + normalizedBetaOscillatoryAtZero t k := by
+  let A := normalizer (1 + t) (k + 2) ^ 2 * t * betaRho t k
+  have hright : (𝓝[>] (0 : ℝ)) ≤ 𝓝[≠] 0 := nhdsGT_le_nhdsNE 0
+  have hArc : ∀ᶠ u : ℝ in 𝓝[>] 0, u ∈ Ioo 0 Real.pi := by
+    filter_upwards [self_mem_nhdsWithin (s := Ioi (0 : ℝ)),
+      (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0) (Iio_mem_nhds Real.pi_pos)] with u hu huπ
+    exact ⟨hu, huπ⟩
+  have hL := ((tendsto_analyticLimitingCorrelation_endpoint t ht ht₁).mono_left hright).congr'
+    (f₂ := fun u : ℝ => limitingCorrelationIntegral t (-Real.cos u)) (by
+      filter_upwards [hArc] with u hu
+      rw [analyticLimitingCorrelation_eq_integral t ht ht₁ (θ := Real.pi - u)
+        (by simpa only [Real.sin_pi_sub] using (Real.sin_pos_of_pos_of_lt_pi hu.1 hu.2).ne'),
+        Real.cos_pi_sub])
+  have hΔ := (tendsto_normalizedBetaSmoothError_endpoint ht ht₁ (show 0 < k by omega)).mono_left
+    hright
+  have hC := ((hL.const_mul (betaD t k)).add hΔ).congr'
+    (f₂ := normalizedBetaSmoothCorrelation t k) (Filter.Eventually.of_forall fun u => by ring)
+  have hO := (tendsto_normalizedBetaOscillatory_endpoint ht ht₁ hk).mono_left hright
+  have hNormalized := ((hC.div_const (betaRho t k)).add hO).congr'
+    (f₂ := fun u : ℝ => (Q (1 + t) (k + 2)).eval (-Real.cos u) / A) (by
+      filter_upwards [hArc] with u hu
+      exact (Q_div_eq_smooth_add_oscillatory ht ht₁ hkOdd hu.1 hu.2).symm)
+  have hCont : Continuous (fun u : ℝ => (Q (1 + t) (k + 2)).eval (-Real.cos u) / A) :=
+    ((Q (1 + t) (k + 2)).continuous.comp Real.continuous_cos.neg).div_const _
+  have hEval := (hCont.continuousAt (x := (0 : ℝ))).tendsto.mono_left
+    (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
+  simpa only [A, Real.cos_zero] using tendsto_nhds_unique hEval hNormalized
+
+/-- For odd degree at least `163`, the Dencil polynomial correlation has its
+strict minimum at the left endpoint throughout `[-1, 3/4]`. -/
+theorem endpoint_minimum_left_middle_of_large_odd_degree {t x : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 161 ≤ k) (hkOdd : Odd k) (hx : -1 ≤ x) (hx' : x ≤ 3 / 4) :
+    (Q (1 + t) (k + 2)).eval (-1) ≤ (Q (1 + t) (k + 2)).eval x ∧
+      (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < (Q (1 + t) (k + 2)).eval x) := by
+  rcases hx.eq_or_lt with rfl | hx
+  · exact ⟨le_rfl, fun h => (lt_irrefl _ h).elim⟩
+  suffices h : (Q (1 + t) (k + 2)).eval (-1) < (Q (1 + t) (k + 2)).eval x from ⟨h.le, fun _ => h⟩
+  let u := Real.arccos (-x)
+  have hcos : Real.cos u = -x :=
+    Real.cos_arccos (by linarith) (by linarith)
+  have hu : 0 < u := Real.arccos_pos.mpr (by linarith)
+  have huπ : u < Real.pi := Real.arccos_lt_pi.mpr (by linarith)
+  have hcos' : -(3 / 4) ≤ Real.cos u := by rw [hcos]; linarith
+  have hξ : 0 < 1 - Real.cos u := by rw [hcos]; linarith
+  have hρ := (beta_normalizer_bounds t ht ht₁ k).2.2.1
+  have hA : 0 < normalizer (1 + t) (k + 2) := by
+    unfold normalizer
+    push_cast
+    rw [show 1 + t + ((k : ℝ) + 2) - 1 = t + k + 2 by ring]
+    positivity
+  have hScale : 0 < normalizer (1 + t) (k + 2) ^ 2 * t * betaRho t k := by positivity
+  apply (div_lt_div_iff_of_pos_right hScale).mp
+  rw [Q_div_at_endpoint_eq ht ht₁ hk hkOdd, ← neg_neg x, ← hcos,
+    Q_div_eq_smooth_add_oscillatory ht ht₁ hkOdd hu huπ]
+  have hC := normalizedBetaSmoothCorrelation_sub_endpoint_ge ht ht₁ hk hu huπ hcos'
+  have hO := normalizedBetaOscillatoryAtZero_lt_of_cos_ge ht ht₁ hk hu huπ hcos'
+  apply add_lt_add _ hO
+  apply div_lt_div_of_pos_right _ hρ
+  exact sub_pos.mp ((mul_pos (mul_pos (by norm_num) (sub_pos.mpr ht₁)) hξ).trans_le hC)
 
 
 end
