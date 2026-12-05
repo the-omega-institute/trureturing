@@ -69,8 +69,9 @@ internal sealed class DDMOGFourNodeThreeCyclesDocument : IScribeDocumentDefiniti
         var attainment = Implies(Equal(order, D(4)), pentagons);
         var feasible = And(Le(D(3), length), Attachment(graph, labeling, length));
         var lower = All("L", F.Id("Nat"), Implies(feasible, And(Le(D(4), order), Le(D(5), length))));
+        var labeledBase = Implies(oriented, Implies(ddm, And(attainment, lower)));
         var allBases = All("V", F.Id("Type"), Seq(OpenBracket, Call("Fintype", vertices), CloseBracket, Sp,
-            All("G", graphType, All("g", labelType, Implies(oriented, Implies(ddm, And(attainment, lower))))));
+            All("G", graphType, All("g", labelType, labeledBase))));
         var four = Call("Fin", D(4));
         var oneBase = Some("G", Call("Digraph", four), Some("g", new Formula.TypeArrow(four, F.Id("Int")),
             And(oriented, And(ddm, pentagons))));
