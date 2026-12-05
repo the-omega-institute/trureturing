@@ -32,14 +32,16 @@ STAGES = ("common", "0", "1", "2", "3")
 
 @contextmanager
 def parked(path):
-    backup = path.with_name(path.name + ".parked")
-    require(not backup.exists(), f"backup already exists: {backup}")
-    path.rename(backup)
-    try:
-        yield
-        require(not path.exists(), f"verification recreated {path}")
-    finally:
-        backup.replace(path)
+    # A renamed tools tree remains discoverable by the genuine Git source check.
+    with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as directory:
+        backup = Path(directory) / path.name
+        path.rename(backup)
+        try:
+            yield
+            require(not path.exists(), f"verification recreated {path}")
+        finally:
+            if not path.exists():
+                backup.rename(path)
 
 
 def git_commit(root, message):
@@ -252,8 +254,16 @@ def replay(config, out, work, native, local_packages, local_assets):
 
     # Model aggregate retirement with the issuer, installed tools and saved archive absent.
     fixture.run(root, "git", "rm", "-q", AGGREGATE_PIN)
-    retired_commit = git_commit(root, "Retire the aggregate issuer in the fixture")
+    fixture.run(root, "git", "-c", "user.name=Compiler CI", "-c", "user.email=compiler-ci@invalid",
+                "commit", "-qm", "Retire the aggregate issuer in the fixture", "--", AGGREGATE_PIN)
+    retired_commit = cmd("git", "-C", root, "rev-parse", "HEAD").decode().strip()
+    require(cmd("git", "-C", root, "diff", "--name-only", source_commit, retired_commit).decode().splitlines()
+            == [AGGREGATE_PIN], "the retired fixture must change only the issuer")
     with parked(root / "tools"), parked(root / "build/tools-releases"):
+        dirty = cmd("git", "-C", root, "status", "--porcelain=v1", "--untracked-files=all", "--",
+                    "*.lean", "lean-toolchain", "*lake-manifest.json", "*lakefile.toml", AGGREGATE_PIN,
+                    "lean-report-inputs.json", "src/D5Checks/*.py", "src/OmegaChecks/*.py")
+        require(not dirty, f"retired fixture contains unexpected compilation inputs: {dirty!r}")
         rows.extend(pair(root, out, "aggregate-retired", shells))
         rows.append(run_case(root, out, "explicit-empty-common", shells[0], marker="roots=0", targets=MODULE))
         rows.append(run_case(root, out, "unknown-common", shells[0], 1, "unknown Lean modules",
