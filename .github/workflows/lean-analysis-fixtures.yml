@@ -243,7 +243,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'protected-source-transport' &&
-      github.ref == 'refs/heads/integration-ci-omega-worker-materials-e8fbfdc1d9'
+      github.ref == 'refs/heads/integration-ci-legacy-seed-dev-bd14fed1b3'
     permissions:
       contents: read
       actions: read
@@ -254,8 +254,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
-      PINNED_HOST: e8fbfdc1d9a7aa35b756048aa2442482740d80dd
-      RETIRED_HOST: 8bdb230cacddf53d720d7b24146fc89a8e53846b
+      LEGACY_SEED_REFS: '{"lane":"dev","base":"1edf95b82dbaea3b3362162b1a1d381eb3a6c378","head":"bd14fed1b328c5b50c04e3dc10ba6f681d976675","refs":{"original":"1edf95b82dbaea3b3362162b1a1d381eb3a6c378","candidate":"bd14fed1b328c5b50c04e3dc10ba6f681d976675","rollback":"d25f25096f40e2a2564f1f58b8897d32777f4943"},"cold":{"original":"49c042f7214b71708d27e5ea5d09e97b29bb0ea8","candidate":"739d888fa7cec1fc895cb253fc4b4bd845388695","rollback":"ef3f9d8ad4a7161a5ee43cfbe49b79f84d1eb44a"},"action":".github/actions/lean-cache-shards/legacy-seed.mjs","profile":"Meta/legacy-seed-index/mise.toml","release":"https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.12.pr.198","prior":"0.1.0-alpha.11.pr.129"}'
+      RETIRED_HOST: 739d888fa7cec1fc895cb253fc4b4bd845388695
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -282,11 +282,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: '8bdb230cacddf53d720d7b24146fc89a8e53846b'
+          ref: '739d888fa7cec1fc895cb253fc4b4bd845388695'
           fetch-depth: 2
           persist-credentials: false
       - name: Fetch the two immutable comparison trees
-        run: git fetch --no-tags --depth=2 origin e8fbfdc1d9a7aa35b756048aa2442482740d80dd 8bdb230cacddf53d720d7b24146fc89a8e53846b
+        run: git fetch --no-tags --depth=2 origin 49c042f7214b71708d27e5ea5d09e97b29bb0ea8 739d888fa7cec1fc895cb253fc4b4bd845388695 ef3f9d8ad4a7161a5ee43cfbe49b79f84d1eb44a
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         env:
@@ -299,7 +299,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Replay the protected source job's four selected transport groups
+      - name: Compare the actual seed consumer and individual package rollback
         run: |
           mkdir -p "$RUNNER_TEMP/test-scope-replay"
           uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
