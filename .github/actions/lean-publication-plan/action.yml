@@ -31,26 +31,27 @@ runs:
         cache: false
     - shell: bash
       run: bash release-workflow/.github/scripts/install-release-tools.sh
+    - name: Install the controller's pinned compiler Release catalog runtime
+      if: inputs.kind == 'compiler'
+      uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+      env:
+        MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
+      with:
+        version: 2026.11.12
+        working_directory: release-workflow/Meta/compiler-release-catalog
+        install_args: http:trureturing-compiler-cache
+        env: false
+        cache: false
     - name: Open the pinned compiler Release before computing the plan
       if: inputs.kind == 'compiler'
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
+        MISE_ACTIVATE_AGGRESSIVE: "1"
+        MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
       run: |
-        python3 -B - <<'PY'
-        from pathlib import Path
-        import subprocess
-        import sys
-
-        sys.path.insert(0, "tools/scripts/worktree")
-        from lean_module_remote import Remote
-
-        source = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        remote = Remote(Path.cwd())
-        tag = remote.version(source)
-        remote.catalog(tag, create=True, writing=True)
-        print(f"Opened compiler Release {tag} for the pinned plan.")
-        PY
+        mise -C "$GITHUB_WORKSPACE/release-workflow/Meta/compiler-release-catalog" exec http:trureturing-compiler-cache -- \
+          trureturing-compiler-publication open-release-catalog --repository "$GITHUB_WORKSPACE"
     - name: Install the controller's source tool selector
       uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
       with:
