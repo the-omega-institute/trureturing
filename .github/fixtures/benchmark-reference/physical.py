@@ -76,24 +76,55 @@ finally:profile.write_bytes(installed)
 assert not (area/'reference.json').exists()
 step('Produce and validate immutable reference shards')
 no_aggregate()
-seed=call('mise','-C',profile.parent,'which','trureturing-reference-seed','--tool','http:trureturing-compiler-cache')
-evidence=json.loads(call(sys.executable,'-IB',fixture/'verify-hosted.py',area,host,fixture/'accepted.json',seed,expected['scope']))
-if expected['scope']==218:
-    comparison=json.loads((area/'comparison.json').read_bytes())
-    oid=comparison['paired_base']
-    commit=subprocess.check_output(['git','cat-file','commit',oid],cwd=host)
-    actual=subprocess.check_output(['git','hash-object','-t','commit','--stdin'],cwd=host,input=commit).decode().strip()
-    assert actual==oid and call('git','rev-parse',oid+'^1')==expected['base']
-    (out/'paired-base.commit').write_bytes(commit)
-    files=['reference.json','comparison.json','plan.json','changed','roots','documents','targets']
-    files.extend('reference/scoped-lean-report.json'+suffix for suffix in ('','.sha256','.input.attestation','.provenance.json','.materials.zip'))
-    for name in files:
-        target=out/name
-        target.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copyfile(area/name,target)
+RESTORE_SOURCE='e9de903b6abd86d2dd22484050fdacb520f4490e'
+# The preceding original #235 steps leave the retired tree and its real lean-cache products in place.
+restore_profile=controller/'Meta/benchmark-restore/mise.toml'
+tool='http:trureturing-compiler-cache'
+def binary():
+    call('mise','-C',restore_profile.parent,'install',tool)
+    return call('mise','-C',restore_profile.parent,'which','trureturing-reference-seed','--tool',tool)
+workspace=env['BENCHMARK_PREPARE_WORKSPACE']
+ref=json.loads((area/'reference.json').read_bytes())
+names=set(ref['names'])
+omitted=set(ref['omitted'])
+good=restore_profile.read_bytes()
+state=host/'.lake/build/lean-inspector'
+def invoke(scenario,driver,anchor=None):
+    return subprocess.run([binary(),'restore',host,workspace,area/'reference.json',area/scenario,anchor or area/(scenario+'.sha256'),scenario,driver],cwd=host,env=env,capture_output=True,text=True)
+def reset():
+    for name in ('modules','report-candidates'):
+        location=state/name
+        if location.exists():shutil.rmtree(location)
+def refusal(message,attempt):
+    assert attempt.returncode!=0 and message in attempt.stderr,(attempt.returncode,attempt.stdout,attempt.stderr[-2500:])
+    assert not (state/'modules').exists() and not (state/'report-candidates').exists()
+reset()
+fake=area/'wrong-anchor'
+fake.write_text('f'*64+'\n')
+refusal('downloaded index changed',invoke('remote','lake',fake))
+restore_profile.write_bytes((fixture/'previous-restore.toml').read_bytes())
+try:refusal('usage:',invoke('remote','lake'))
+finally:restore_profile.write_bytes(good)
+outputs={}
 for scenario in ('remote','partial'):
-    shutil.copytree(area/scenario,out/scenario)
-    shutil.copyfile(area/(scenario+'.sha256'),out/(scenario+'.sha256'))
-shutil.copyfile(area/'report-prepare.json',out/'report-prepare.json')
-evidence.update(system=platform.system(),machine=platform.machine(),head=env['CANDIDATE_SHA'],previous_rejected=True,restored=True)
-(out/'summary.json').write_text(json.dumps(evidence,indent=2)+'\n')
+    expected=names if scenario=='remote' else names-omitted
+    descriptor=json.loads((area/scenario/'index.json').read_bytes())
+    assert set(descriptor['targets'])==expected
+    for driver in ('lake','direct'):
+        reset()
+        result=invoke(scenario,driver)
+        assert result.returncode==0,(scenario,driver,result.stdout[-1800:],result.stderr[-5000:])
+        assert set(json.loads(result.stdout))==expected
+        members=sorted((state/'modules').glob('*.zip'))
+        assert {p.name[:-4] for p in members}==expected
+        signature=hashlib.sha256()
+        for m in members:
+            for f in [m, m.with_name(m.name+'.hash'), m.with_name(m.name+'.trace')]:
+                signature.update(f.name.encode()+b'\0'+hashlib.sha256(f.read_bytes()).digest())
+        outputs[scenario+'-'+driver]=[len(members),signature.hexdigest()]
+    assert outputs[scenario+'-lake']==outputs[scenario+'-direct']
+assert not (host/'Meta/tools-release.json').exists()
+report=dict(platform=platform.system(),scope=len(names),source=RESTORE_SOURCE,protocol=env['GITHUB_SHA'] if 'GITHUB_SHA' in env else os.environ['GITHUB_SHA'],modes=outputs,anchor_refusal=True,rollback_restored=True)
+(out/'restore.json').write_text(json.dumps(report,indent=2)+'\n')
+print('RESTORE_ACCEPTED '+json.dumps(report,sort_keys=True),flush=True)
+

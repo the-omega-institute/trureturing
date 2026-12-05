@@ -1,7 +1,5 @@
 name: Qualify ordinary scoped reference shards
 on:
-  push:
-    branches: [integration-ci-benchmark-reference-fixed-config-1900741eef-tests]
   workflow_dispatch:
 
 permissions:
