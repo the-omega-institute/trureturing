@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - compiler-shard-upload-dev
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'compiler-shard-upload-dev' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -236,4 +237,108 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  compiler-shard-upload-dev:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'compiler-shard-upload-dev' && github.ref_name == 'integration-ci-compiler-shard-upload-dev-171614ef01-tests'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04-arm, phase: shards, parent_phase: matrix, mode: matrix-shards}
+          - {runner: macos-15, phase: '', parent_phase: shards, mode: direct-shards}
+          - {runner: ubuntu-24.04-arm, phase: units, parent_phase: matrix, mode: matrix-units}
+          - {runner: ubuntu-24.04-arm, phase: '', parent_phase: units, mode: direct-units}
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    env:
+      FIXTURE_MODE: ${{ matrix.mode }}
+      COMPILER_BATCH_PHASE: ${{ matrix.phase || matrix.parent_phase }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/fixtures/compiler-shard-upload-dev
+          persist-credentials: false
+      - name: Check out the protected compiler shard publisher pin
+        if: inputs.kind != 'report' && env.COMPILER_BATCH_PHASE == 'shards'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: compiler-upload-workflow
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.config/mise/conf.d/chrono-host-release.toml
+          persist-credentials: false
+      - name: Install the compiler shard publisher
+        if: inputs.kind != 'report' && env.COMPILER_BATCH_PHASE == 'shards'
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.11.12
+          cache: false
+          working_directory: compiler-upload-workflow
+          install_args: http:chrono-host-release
+      - name: Select the protected compiler shard publisher
+        if: inputs.kind != 'report' && env.COMPILER_BATCH_PHASE == 'shards'
+        working-directory: compiler-upload-workflow
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}
+        run: |
+          stager=$(mise which chrono-host-release)
+          test -x "$stager"
+          printf 'TRURETURING_COMPILER_SHARD_STAGER=%s\n' "$stager" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v5
+        if: env.COMPILER_BATCH_PHASE == 'shards'
+        with:
+          ref: e015441d7304fe591360813953ce241eccc0a1c5
+          path: original
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+          persist-credentials: false
+
+      - uses: actions/checkout@v5
+        if: env.COMPILER_BATCH_PHASE == 'shards'
+        with:
+          ref: 171614ef01ddae55f78b84cd9645af8c1449e1a7
+          path: candidate
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+          persist-credentials: false
+
+      - uses: actions/checkout@v5
+        if: env.COMPILER_BATCH_PHASE == 'shards'
+        with:
+          ref: 2a073b1ba2b64bfc908cded54efa24179c9742ab
+          path: rollback
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/scripts/install-tools.py
+            /Meta/tools-release.json
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        if: env.COMPILER_BATCH_PHASE == 'shards'
+        with:
+          python-version: '3.13'
+      - name: Exercise the fixed protected binary and one-entry rollback
+        if: env.COMPILER_BATCH_PHASE == 'shards'
+        run: python3 .github/fixtures/compiler-shard-upload-dev/run-upload.py
+      - name: Check that the unit worker did not select a shard uploader
+        if: env.COMPILER_BATCH_PHASE == 'units'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "${TRURETURING_COMPILER_SHARD_STAGER:-}"
+          test ! -e compiler-upload-workflow
+          jq -n --arg mode "$FIXTURE_MODE" '{mode: $mode, selected: false}' > results.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: compiler-shard-upload-dev-${{ matrix.mode }}
+          path: results.json
           if-no-files-found: error
