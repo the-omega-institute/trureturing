@@ -1,0 +1,12 @@
+{
+  "base": "afbd4d4bd82d8c2782dab45f62fdf8f4b6e0c9a4",
+  "branch": "integration-compiler-progress-afbd4d4bd82d-tests",
+  "candidate_branch": "feature/compiler-progress-ordinary-d9383d3fdecc",
+  "head": "d9383d3fdecc837c35972b56a2f6d86a28c9e0ec",
+  "lane": "ordinary",
+  "previous": "compiler-cache-v0.1.0-alpha.16.pr.207",
+  "release": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.17.pr.212",
+  "rollback": "69428ca2eab42b8b1b7460c89f8565ffef84a4ed",
+  "source": "e5527f79b678c2dbb3ed264a67a84ff1d1e17d25",
+  "version": "compiler-cache-v0.1.0-alpha.17.pr.212"
+}
