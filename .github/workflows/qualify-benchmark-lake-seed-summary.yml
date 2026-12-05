@@ -1,0 +1,59 @@
+name: Replay ordinary Lake seed summary
+on:
+  push:
+    branches: [integration-ci-seed-summary-a31cbc2eda5c-isolated-tests]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: original-seed-receipts
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/fixtures/benchmark-lake-seed/replay-inputs.json
+      - run: mv original-seed-receipts/.github/fixtures/benchmark-lake-seed/replay-inputs.json "$RUNNER_TEMP/original-seed-samples.json"
+      - uses: actions/checkout@v5
+        with:
+          ref: 4acd304391a1c6c621afe30af95c0c211752a9d2
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          env: false
+          cache: false
+      - run: make install-tools
+      - name: Read the original sample archives
+        run: |
+          python3 - <<'PYTHON'
+          import base64, hashlib, io, json, os, pathlib, zipfile
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'samples'
+          receipts=json.loads(pathlib.Path(os.environ['RUNNER_TEMP'],'original-seed-samples.json').read_bytes())
+          assert len(receipts['samples'])==15
+          for item in receipts['samples']:
+              name=item['name']
+              assert pathlib.Path(name).name==name
+              raw=base64.b64decode(item['archive'],validate=True)
+              assert 'sha256:'+hashlib.sha256(raw).hexdigest()==item['digest']
+              with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                  assert len(z.namelist())==16 and all(pathlib.Path(p).name==p for p in z.namelist())
+                  z.extractall(root/name)
+          PYTHON
+      - name: Evaluate complete request evidence
+        env:
+          REQUEST_CGROUP: 'false'
+        run: |
+          args=(summary --evidence "$RUNNER_TEMP/samples" --output "$RUNNER_TEMP/summary.json")
+          if [[ "$REQUEST_CGROUP" == true ]]; then args+=(--request-cgroup); fi
+          python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: scoped-report-summary
+          path: ${{ runner.temp }}/summary.json
+          if-no-files-found: error
+          overwrite: true
