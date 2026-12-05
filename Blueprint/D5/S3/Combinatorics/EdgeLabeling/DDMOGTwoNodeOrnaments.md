@@ -24,11 +24,13 @@ TwoNodeLengths(p) contains the feasible common lengths of p disjoint directed cy
 
 At each cycle vertex the predecessor label minus the successor label gives the internal weight. A positive weight sends an arc to the base vertex labeled by its magnitude, and a negative weight receives an arc from that vertex. Feasibility requires two distinct magnitudes in range and equality of the signed label sums at each. The same correspondence applies to every base labeling and realizes the witnesses on edgeless labeled bases.
 
+The paragraph following Question 1.10 gives the minimum length three for four cycles and two attachment nodes via Theorem 1.6. Theorem 2.4 and Figure 5 attain length eight for a single cycle at every base order n ≥ 4 with the same cyclic label pattern used here up to reversal. Example 2.2 attains length four for two cycles. The classification proves optimality for one and two cycles and gives the exact minimum for every remaining positive count beyond these three cases.
+
 Each magnitude group contains at least three vertices. Parity excludes six vertices and triangles when p is two modulo four. With seven vertices there must be groups of sizes three and four. The four-vertex group has two vertices of each sign, since a singleton cannot balance three distinct labels. The three-vertex group then contributes a nonzero total internal weight, contradicting the sum of the cycle weights.
 
 Every triangle uses an arithmetic progression of step a, with the larger magnitude 2a at the midpoint. For three triangles the one-based midpoint offsets sum to 15. Signed balance would force a midpoint offset m with 2m equal to the base order plus 15. The midpoint plus a is at most 9, and the base order is at least 2a. These bounds are incompatible.
 
-An octagon balances at base order four. A pair of quadrilaterals balances at base order two and admits any number of shifted single quadrilaterals. The four-triangle block can be repeated at base order two or appended to the five- and seven-triangle seeds at base orders ten and twenty-five, respectively. Appended blocks preserve the two magnitudes and have zero signed counts and offset sums.
+An octagon balances at base order four. A pair of quadrilaterals balances at base order two and admits any number of shifted single quadrilaterals. The four-triangle block can be repeated at base order two or appended to the five- and seven-triangle seeds at base orders ten and twenty-five, respectively. Appended blocks preserve the two magnitudes and have equal positive and negative counts and offset sums at each magnitude.
 
 ## References
 
