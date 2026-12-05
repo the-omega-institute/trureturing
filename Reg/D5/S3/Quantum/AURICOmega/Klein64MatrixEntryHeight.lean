@@ -10,7 +10,7 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
 private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature (ℕ × ℤ) (fun _ => ℤ) (fun _ => ℕ)
+  Reg.Support.SingleDependentReadout.signature (Σ _ : ℕ, ℤ) (fun _ => ℤ) (fun _ => ℕ)
 
 private def actual : Realization signature :=
   realize signature (fun _ p b => height p.1 p.2 b) (fun e => nomatch e)
@@ -22,7 +22,7 @@ private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (D : ℕ), 0 < D → ∀ (a b : ℤ), (a.gcd b).gcd D = 1 →
     IsLeast {H : ℕ | 0 < H ∧ clears H (output ((a : ℚ) / D) ((b : ℚ) / D))}
-      (R.readout () (D, a) b)
+      (R.readout () ⟨D, a⟩ b)
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
@@ -36,7 +36,7 @@ def source : Registration arena (type_of% @exact_height) where
   sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
   dependence := by
     intro role
-    refine ⟨(1,0), 0, 1, ?_⟩
+    refine ⟨⟨1,0⟩, 0, 1, ?_⟩
     change height 1 0 0 ≠ height 1 0 1
     decide
 
