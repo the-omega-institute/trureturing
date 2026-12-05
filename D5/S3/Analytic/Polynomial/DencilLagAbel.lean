@@ -9,8 +9,11 @@
 module
 
 public import D5.S3.Analytic.Polynomial.DencilEndpointMinimum
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.RingTheory.Binomial
 import Mathlib.Algebra.BigOperators.Module
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -516,6 +519,102 @@ theorem Q_sub_eval_neg_one_ge_of_partial {α x δ : ℝ} {n : ℕ}
     (a (i + 2) - a (i + 3)) * (chebyshevPartial (i + 2) x - chebyshevPartial (i + 2) (-1))
   rw [mul_comm δ]
   exact mul_le_mul_of_nonneg_left (hpartial _ (by omega) (by omega)) hw
+
+private theorem neg_one_partial_formula (i : ℕ) :
+    chebyshevPartial i (-1) = (if Even i then 0 else 1) -
+      ∑ j ∈ range i, (-1 : ℝ) ^ j / ((j : ℝ) + 2) := by
+  unfold chebyshevPartial
+  simp only [Polynomial.Chebyshev.U_eval_neg_one, Int.cast_negOnePow_natCast,
+    Int.cast_natCast]
+  rw [← neg_one_geom_sum, ← sum_sub_distrib]
+  apply sum_congr rfl
+  intro j _
+  have hj : (j : ℝ) + 2 ≠ 0 := by positivity
+  field_simp [hj]
+  ring
+
+private theorem alternating_reciprocal_eq_integral (i : ℕ) :
+    (∑ j ∈ range i, (-1 : ℝ) ^ j / ((j : ℝ) + 2)) =
+      ∫ u : ℝ in 0..1, u * ∑ j ∈ range i, (-u) ^ j := by
+  have hterm (u : ℝ) (j : ℕ) : u * (-u) ^ j = (-1 : ℝ) ^ j * u ^ (j + 1) := by
+    rw [show -u = -1 * u by ring, mul_pow, pow_succ]
+    ring
+  simp_rw [mul_sum, hterm]
+  rw [intervalIntegral.integral_finsetSum]
+  · apply sum_congr rfl
+    intro j _
+    rw [intervalIntegral.integral_const_mul, integral_pow]
+    norm_num [Nat.cast_add, div_eq_mul_inv, add_assoc]
+  · intro j _
+    have hc : Continuous (fun u : ℝ => (-1 : ℝ) ^ j * u ^ (j + 1)) := by fun_prop
+    exact hc.intervalIntegrable 0 1
+
+/-- All endpoint partial sums are bounded by `log 2`. Even partial sums are
+nonpositive, and odd partial sums are bounded by integrating a finite geometric series. -/
+theorem chebyshevPartial_neg_one_le_log_two (i : ℕ) :
+    chebyshevPartial i (-1) ≤ Real.log 2 := by
+  let f : ℝ → ℝ := fun u => u * ∑ j ∈ range i, (-u) ^ j
+  have hf : IntervalIntegrable f MeasureTheory.volume 0 1 := by
+    apply Continuous.intervalIntegrable
+    unfold f
+    fun_prop
+  have hf_eq (u : ℝ) (hu : u ∈ Set.Icc 0 1) : f u = u * (1 - (-u) ^ i) / (1 + u) := by
+    have h := geom_sum_mul_of_le_one (x := -u) (show -u ≤ 1 by linarith [hu.1]) i
+    rw [sub_neg_eq_add] at h
+    apply (eq_div_iff (by linarith [hu.1] : 1 + u ≠ 0)).2
+    unfold f
+    rw [mul_assoc, h]
+  rw [neg_one_partial_formula, alternating_reciprocal_eq_integral]
+  change (if Even i then 0 else 1) - (∫ u in (0 : ℝ)..1, f u) ≤ Real.log 2
+  split_ifs with hi
+  · have hnonneg : 0 ≤ ∫ u in (0 : ℝ)..1, f u := by
+      apply intervalIntegral.integral_nonneg (by norm_num)
+      intro u hu
+      rw [hf_eq u hu]
+      have hpow : (-u) ^ i ≤ 1 := by
+        rw [hi.neg_pow]
+        exact pow_le_one₀ hu.1 hu.2
+      exact div_nonneg (mul_nonneg hu.1 (sub_nonneg.mpr hpow)) (by linarith [hu.1])
+    linarith [Real.log_nonneg (show (1 : ℝ) ≤ 2 by norm_num)]
+  · have hodd := Nat.not_even_iff_odd.mp hi
+    let g : ℝ → ℝ := fun u => (u + 1)⁻¹
+    have hg : IntervalIntegrable g MeasureTheory.volume 0 1 := by
+      apply ContinuousOn.intervalIntegrable
+      apply (continuous_id.add continuous_const).continuousOn.inv₀
+      rw [Set.uIcc_of_le (show (0 : ℝ) ≤ 1 by norm_num)]
+      intro u hu
+      change u + 1 ≠ 0
+      linarith [hu.1]
+    have hg_int : (∫ u in (0 : ℝ)..1, g u) = Real.log 2 := by
+      unfold g
+      rw [intervalIntegral.integral_comp_add_right]
+      norm_num [integral_inv_of_pos]
+    have hcomp : (∫ u in (0 : ℝ)..1, 1 - g u) ≤ ∫ u in (0 : ℝ)..1, f u := by
+      apply intervalIntegral.integral_mono_on (by norm_num) (intervalIntegrable_const.sub hg) hf
+      intro u hu
+      rw [hf_eq u hu, hodd.neg_pow, sub_neg_eq_add]
+      dsimp [g]
+      have hd : 0 < 1 + u := by linarith [hu.1]
+      rw [show (u + 1)⁻¹ = 1 / (1 + u) by rw [add_comm, one_div],
+        le_div_iff₀ hd]
+      have h₁ : (1 - 1 / (1 + u)) * (1 + u) = u := by
+        field_simp
+        ring
+      rw [h₁]
+      nlinarith [mul_nonneg hu.1 (pow_nonneg hu.1 i)]
+    rw [intervalIntegral.integral_sub intervalIntegrable_const hg, integral_one, hg_int] at hcomp
+    linarith
+
+/-- The (71/100) bound for the Chebyshev partial sums suffices for the
+(1/100) weighted endpoint margin. -/
+theorem Q_sub_eval_neg_one_ge_cent_of_partial {α x : ℝ} {n : ℕ}
+    (hα : 1 < α) (hα₂ : α < 2) (hn : 2 ≤ n)
+    (hpartial : ∀ i : ℕ, 2 ≤ i → i < n → (71 : ℝ) / 100 ≤ chebyshevPartial i x) :
+    (1 / 100 : ℝ) * lagWeight α n 2 ≤ (Q α n).eval x - (Q α n).eval (-1) := by
+  apply Q_sub_eval_neg_one_ge_of_partial hα hα₂ hn
+  intro i hi hin
+  have hlog := Real.log_two_lt_d9
+  linarith [hpartial i hi hin, chebyshevPartial_neg_one_le_log_two i]
 
 end
 
