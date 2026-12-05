@@ -206,6 +206,10 @@ private theorem integral_heights (p : ℤ) (q c : ℕ) (u v : ℤ) (cop : p.natA
   exact ⟨primitive_coordinates _ posD _ _ red,
     exact_height _ posD _ _ (bezout _ _ _ red)⟩
 
+/-- The coordinate height `q * c / gcd(q, |u|)` at retention `m` with reduced denominator
+`q = m.den` and circle point `(u/c, v/c)`. -/
+def coordinateHeight (m : ℚ) (c : ℕ) (u : ℤ) : ℕ := m.den * c / m.den.gcd u.natAbs
+
 /-- Exact coordinate and matrix-entry heights of the boundary output
 (m · u/c, v/c) at a rational retention m and a primitive signed rational circle point
 (u/c, v/c), with q the reduced denominator of m. Each height is the least positive
@@ -215,7 +219,7 @@ nonzero; an integer Bézout certificate expresses primitivity of (u,v,c). -/
 theorem exact_heights (m : ℚ) (c : ℕ) (u v : ℤ)
     (circle : u ^ 2 + v ^ 2 = (c : ℤ) ^ 2)
     (prim : ∃ x y z : ℤ, u * x + v * y + (c : ℤ) * z = 1) :
-    let D := m.den * c / (m.den.gcd u.natAbs)
+    let D := coordinateHeight m c u
     let M := if (2 : ℤ) ^ (m.den.factorization 2 + 1) ∣ u then 4 * D else 8 * D
     let X := m * (u : ℚ) / c
     let Z := (v : ℚ) / c
@@ -224,6 +228,7 @@ theorem exact_heights (m : ℚ) (c : ℕ) (u v : ℤ)
       (IsLeast {H : ℕ | 0 < H ∧ clears H (output X Z)} M ∧
         ∀ H : ℕ, clears H (output X Z) ↔ M ∣ H) := by
   have h := integral_heights m.num m.den c u v m.reduced m.den_pos circle prim
-  rwa [Rat.num_div_den] at h
+  rw [Rat.num_div_den] at h
+  exact h
 
 end D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64BoundaryCircleHeight

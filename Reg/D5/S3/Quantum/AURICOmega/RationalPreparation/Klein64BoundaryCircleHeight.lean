@@ -14,7 +14,7 @@ private abbrev signature : Signature :=
   Reg.Support.SingleDependentReadout.signature (Σ _ : ℚ, ℕ) (fun _ => ℤ) (fun _ => ℕ)
 
 private def actual : Realization signature :=
-  realize signature (fun _ mc u => mc.1.den*mc.2/(mc.1.den.gcd u.natAbs)) (fun e => nomatch e)
+  realize signature (fun _ mc u => coordinateHeight mc.1 mc.2 u) (fun e => nomatch e)
 
 private def erased : Realization signature :=
   realize signature (fun _ _ _ => 0) (fun e => nomatch e)
@@ -46,7 +46,8 @@ def source : Registration arena (type_of% @exact_heights) where
   dependence := by
     intro role
     refine ⟨⟨⟨1, 2, by decide, by decide⟩, 1⟩, 0, 1, ?_⟩
-    change 2*1/(Nat.gcd 2 (0:ℤ).natAbs) ≠ 2*1/(Nat.gcd 2 (1:ℤ).natAbs)
+    change coordinateHeight ⟨1, 2, by decide, by decide⟩ 1 0 ≠
+      coordinateHeight ⟨1, 2, by decide, by decide⟩ 1 1
     decide
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
@@ -62,7 +63,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   realization := .source arena ⟨source⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize signature (fun _ mc u => mc.1.den*mc.2/(mc.1.den.gcd u.natAbs))
+  readout := some (realize signature (fun _ mc u => coordinateHeight mc.1 mc.2 u)
     (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
