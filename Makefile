@@ -101,7 +101,8 @@ report_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard 
 current_admission := $(wildcard Meta/current-admission/mise.toml)
 standalone_test := $(if $(wildcard Meta/tools-release.json),,$(current_admission))
 frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/frozen-refresh-workspace/mise.toml),$(wildcard Meta/frozen-membership/mise.toml)))
-$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(report_workspace),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+deposit_workspace := $(and $(report_workspace),$(report_prepare_workspace),$(wildcard Meta/lean-deposit-standalone/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
+$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(report_workspace),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -364,7 +365,16 @@ scribe-release-fetch: export DIGEST ?=
 deposit deposit-uncovered: export DEPOSIT_BASE := $(value BASE)
 deposit deposit-uncovered: export DEPOSIT_GID := $(value GID)
 deposit deposit-uncovered:
+ifneq ($(deposit_workspace),)
+	@set -e; inventory="$$($(REG_INTERFACE_MISE) which trureturing-interface-inventory --tool http:trureturing-interface-inventory)"; \
+	  measurer="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/frozen-membership exec http:trureturing-frozen-refresh -- /usr/bin/which trureturing-frozen-refresh)"; \
+	  workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
+	  export TRURETURING_FROZEN_INTERFACE_INVENTORY="$$inventory" STRATALINT_FROZEN_REFRESH_MEASURER="$$measurer" SCRIBE_LEAN_INTERFACE_INVENTORY="$$inventory"; \
+	  export STRATALINT_LEAN_PRODUCER_DLL="$${STRATALINT_LEAN_PRODUCER_DLL:-$${workspace%/*}/managed/StrataLint.Lean.dll}"; \
+	  MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit-standalone exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
+else
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-deposit exec http:trureturing-lean-deposit -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-deposit "$@" "$$DEPOSIT_BASE" "$$DEPOSIT_GID"
+endif
 
 frozen-refresh:
 ifneq ($(frozen_workspace),)
