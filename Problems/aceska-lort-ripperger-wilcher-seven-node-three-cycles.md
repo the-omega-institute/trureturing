@@ -66,7 +66,7 @@ all joined vertex weights vanish.
 The lower bound is eight, and orders eight and nine both attain it.
 At length seven the singleton-side sum bound rules out the entire
 range $n\ge7$, including the odd orders where $21n+231$ is even.
-Feasibility at base order seven remains open.
+Attainment at length eight for base order seven remains open.
 
 ## ASSUMED-UNVERIFIED
 

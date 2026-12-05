@@ -43,7 +43,7 @@ internal sealed class DDMOGSevenNodeThreeCyclesDocument : IScribeDocumentDefinit
                     + "and 9 the equal sign-side sums, in order, are 55, 31, 55, 25, 38, 24, and 30.")),
                 Paragraph(Text("Each table applies to every specified labeled oriented DDM base of its order. "
                     + "With either edgeless base the join has 24 cycle arcs and 24 cross arcs, with zero weight "
-                    + "at every vertex. Feasibility at base order seven remains open."))),
+                    + "at every vertex. Attainment at length eight for base order seven remains open."))),
             DescribeRole.Theorem,
             openProblemResolutionClaim: new OpenProblemResolutionClaim(
                 ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-seven-node-three-cycles"),
