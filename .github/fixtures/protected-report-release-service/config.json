@@ -1,0 +1,20 @@
+{
+  "lane": "fixed",
+  "base": "368f945df0c9f012af154017a3844e7f7434fe91",
+  "head": "266f213823d77340811925d9ad76d0ee10305ae2",
+  "rollback": "039a7fe6f754666354178d087c340cdefb0616ad",
+  "source": "ddcebd49d549ca1d7069c7adcd13cf923ea6252f",
+  "previous": "cb8eea76a0b8df1d1b8ab99f31ed1920b83c8787",
+  "fixture": ".github/scripts/worktree-tests/lean_release_test_service.py",
+  "dest": "build/report-release-test-fixture",
+  "files": [
+    ".github/scripts/test-report-progress.py",
+    ".github/workflows/ci-current.yml"
+  ],
+  "target": "integration-report-release-service-e5d4f8b586",
+  "workflow": ".github/workflows/ci-current.yml",
+  "progress": ".github/scripts/test-report-progress.py",
+  "backfill": ".github/scripts/test-report-cache-backfill.py",
+  "key": "fixture",
+  "title": "Resolve the protected Report test fixture through its declared import path"
+}
