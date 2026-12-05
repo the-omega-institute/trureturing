@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - ordinary-protected-topology
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'ordinary-protected-topology' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -236,4 +237,58 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  ordinary-protected-topology:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'ordinary-protected-topology' && github.ref == 'refs/heads/integration-ci-ordinary-protected-topology-e6e83dbb3afa-tests'
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        replay: [first, second]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 75
+    env:
+      TOPOLOGY_RECORD: '{"refs":{"original":"8b2ff2230e1ff45e8797761773368a864c8e85f2","candidate":"bb7db4938ad636df0115ff04b59977cb7640824b","previous-runtime":"c7859c93472e64a3212e184a0f0419baa974bf6e","previous-caller":"2593b4cf6338705aa3f4757ff5b3dd621e7de99c","without-project-inventory":"dc890e77d016a886770527c5e61feb25079f51a7"},"fixtures":{"original":{"parent":"8b2ff2230e1ff45e8797761773368a864c8e85f2","base":"cd95aab00ff677570e58f8ea34941cc8d3716db9","head":"0cd611db22d204bb26730b0326568ea628d33199"},"candidate":{"parent":"bb7db4938ad636df0115ff04b59977cb7640824b","base":"2300f3446d3aad6093a4008bcc2a01f509e6d044","head":"5101b7e3e59460e72dbdd9247d903d81e93d2633"},"previous-runtime":{"parent":"c7859c93472e64a3212e184a0f0419baa974bf6e","base":"6ca3c3fccaf5844d9675f03e753e70879a4e0380","head":"c5a19ce4cadc2cda84fc30b24ada6587a226387a"},"previous-caller":{"parent":"2593b4cf6338705aa3f4757ff5b3dd621e7de99c","base":"ef9c157bbb15aa45d62d9164d08bc245a2868cd0","head":"c0832e193b37452e269325e6175a13acff3033dd"},"without-project-inventory":{"parent":"dc890e77d016a886770527c5e61feb25079f51a7","base":"25d9336177ac2c239414726577afdcc271b6a195","head":"53398ead01cf9d7fb47ce94263540124f1ae2a71"}},"caller":{"tag":"ci-check-v0.1.0-alpha.37.pr.107","source":"26896336056950ac310a61b09f20c605a73cabe7","url":"https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.37.pr.107","files":{"trureturing-ci-check-macos-aarch64.tar.gz":"624d21009c4def63a7188625da09aa496f107a3e3ddf160d3d18d746f14c07b8","trureturing-ci-check-linux-aarch64.tar.gz":"5be3dc03d53520ccfd06c9fd3c4bbfa0bbcfda9955b2e27011d827bc1cfed5df","trureturing-ci-check-linux-x86_64.tar.gz":"832a7b845780f62cd73529d7eb1ebe97e05bbd548575c69e5e24ff58a57072ed"}},"previous_caller":{"tag":"ci-check-v0.1.0-alpha.33.pr.84","source":"5a966ca31334add2fb0f1b1eace9b7506b9d0a13","url":"https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/ci-check-v0.1.0-alpha.33.pr.84","files":{"trureturing-ci-check-macos-aarch64.tar.gz":"328cc7f23e321e19628108953227012267f80bbb6a9544ecc45698f4d44c427c","trureturing-ci-check-linux-aarch64.tar.gz":"88e2c1d2c0c04e711db29c1e7ee42c81ab9aead1e3f1e1f061b117b33d447460","trureturing-ci-check-linux-x86_64.tar.gz":"dea82ef2f766a72ba0cc9c0581a06251a53f64b1b57d56b5623d40c22387a14c"}},"engineering_inventory_sha256":"8cc7d866273cc6ec17d6be7d5f5368ac416355aa94b8d790048414a1b1a1cecf"}'
+      TOPOLOGY_REFS: '0cd611db22d204bb26730b0326568ea628d33199 5101b7e3e59460e72dbdd9247d903d81e93d2633 c5a19ce4cadc2cda84fc30b24ada6587a226387a c0832e193b37452e269325e6175a13acff3033dd 53398ead01cf9d7fb47ce94263540124f1ae2a71'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/ordinary-protected-topology
+          persist-credentials: false
+      - name: Materialize the reviewed host refs with their ordinary Git ancestry
+        run: |
+          git init -q host
+          git -C host remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C host config remote.origin.promisor true
+          git -C host config remote.origin.partialclonefilter blob:none
+          git -C host fetch --no-tags --filter=blob:none origin $TOPOLOGY_REFS
+          git -C host switch -q --detach 5101b7e3e59460e72dbdd9247d903d81e93d2633
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: host/global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Compare the original gate and independent topology controls
+        working-directory: host
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
+        run: |
+          python3 -B -c 'import sys, tomllib; assert sys.version_info >= (3, 12)'
+          python3 -B ../controller/.github/fixtures/ordinary-protected-topology/hosted-topology.py
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ordinary-protected-topology-${{ matrix.replay }}
+          path: ${{ runner.temp }}/topology-replay
           if-no-files-found: error
