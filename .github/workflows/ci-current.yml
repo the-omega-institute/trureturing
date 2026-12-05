@@ -518,6 +518,7 @@ jobs:
           STRATALINT_REPORT_FACT_SELECTION: ${{ runner.temp }}/protected-report-facts.json
         with:
           operation: restore
+          report-runtime-profile: Meta/pr-report-restore
           report-selection: ${{ steps.cache_scope.outputs.report-selection }}
           targets-file: ${{ steps.cache_scope.outputs.targets-file }}
       - name: Restore published compiler shards and eligible Lake seeds
