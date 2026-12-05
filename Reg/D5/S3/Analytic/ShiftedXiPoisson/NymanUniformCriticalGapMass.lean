@@ -13,13 +13,17 @@ noncomputable section
 
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass
 
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass (critical_mass_uniform_bound)
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth (depthRates reciprocalProduct positiveRemainder)
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing (binomialWeight gapRemainder_eq_positiveRemainder)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass
+  (critical_mass_uniform_bound)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
+  (depthRates reciprocalProduct positiveRemainder depthRemainder)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
+  (binomialWeight gapRemainder_eq_positiveRemainder)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanApproachingTail (approachingTripleGapVector)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteScaleTail
   (tetrahedronAverage tetrahedronAverage_eq tetrahedronExp)
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections (higherRemainderMass)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections
+  (higherRemainderMass gapRemainder)
 open _root_.D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound (simplex_volume)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open MeasureTheory
@@ -102,19 +106,18 @@ private theorem mass_at_zero_gaps (k : ℕ) (hk : 0 < k) :
     | succ n ih => simp [List.replicate_succ, positiveRemainder.eq_3, ih]
   unfold higherRemainderMass
   have hzero (u : ℝ) (hu : u ∈ Set.Ioi (0 : ℝ)) :
-      _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections.gapRemainder
-        k 3 (fun _ => 0) u = 0 := by
+      gapRemainder k 3 (fun _ => 0) u = 0 := by
     rw [gapRemainder_eq_positiveRemainder k 3 (fun _ => 0) u (Set.mem_Ioi.mp hu)]
     simpa using hR 4 (u ^ 2)⁻¹
   have hh : (∫ u in Set.Ioi (0 : ℝ),
-      _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanHigherGapCorrections.gapRemainder
-        k 3 (fun _ => 0) u *
-      _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth.depthRemainder 0
-        (3 + k + 1) 1 (u ^ 2)) = 0 := by
-    rw [← integral_zero (α := ℝ) (μ := volume.restrict (Set.Ioi (0 : ℝ))) (E := ℝ)]
-    apply setIntegral_congr_fun measurableSet_Ioi
-    intro u hu
-    rw [hzero u hu, zero_mul]
+      gapRemainder k 3 (fun _ => 0) u * depthRemainder 0 (3 + k + 1) 1 (u ^ 2)) = 0 := by
+    calc
+      _ = ∫ _u in Set.Ioi (0 : ℝ), (0 : ℝ) := by
+        apply setIntegral_congr_fun measurableSet_Ioi
+        intro u hu
+        rw [hzero u hu, zero_mul]
+      _ = 0 := by simp
+
   rw [hh, mul_zero]
 
 private theorem actual_mass_dependence : ObservationalDependence massSignature actualMass := by
