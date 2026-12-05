@@ -243,7 +243,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'hosted-source-prerequisite' &&
-      github.ref == 'refs/heads/integration-ci-hosted-source-prerequisite-861b5bddec-budget'
+      github.ref == 'refs/heads/integration-ci-source-prerequisite-a515a335a0'
     permissions:
       contents: read
       actions: read
@@ -254,8 +254,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
-      RETIREMENT_REFS: '{"original":"861b5bddec23ac8c5f969c0337d9b0faf70528c1","lock-only":"e843dbc8d6385c3cc5e061708f2d9a92fa7778e8","decl-only":"6dd15c0221a7974d53b78b33f4de765224190252","both":"1ef0c2898d081b055a6a2f52912c2069f916fcd4"}'
-      TEST_HOST_CANDIDATE: 1ef0c2898d081b055a6a2f52912c2069f916fcd4
+      SOURCE_REVISIONS: '{"base":"8a89be2a339876aeabf3511d2b463e442f5e2630","head":"a515a335a096f1fb95be206260db923dc5e6dd74","retired":"3d22e13e5615088ced33be8cf33e51a9f4fec2df","original":"5af7309e6f15a7716668d457642d744b0db85f83"}'
+      TEST_HOST_CANDIDATE: 3d22e13e5615088ced33be8cf33e51a9f4fec2df
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -282,11 +282,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: '1ef0c2898d081b055a6a2f52912c2069f916fcd4'
+          ref: '3d22e13e5615088ced33be8cf33e51a9f4fec2df'
           fetch-depth: 2
           persist-credentials: false
       - name: Fetch the protected base and the single-file controls
-        run: git fetch --no-tags --depth=3 origin 861b5bddec23ac8c5f969c0337d9b0faf70528c1 e843dbc8d6385c3cc5e061708f2d9a92fa7778e8 6dd15c0221a7974d53b78b33f4de765224190252 1ef0c2898d081b055a6a2f52912c2069f916fcd4
+        run: git fetch --no-tags --depth=3 origin 8a89be2a339876aeabf3511d2b463e442f5e2630 a515a335a096f1fb95be206260db923dc5e6dd74 3d22e13e5615088ced33be8cf33e51a9f4fec2df 5af7309e6f15a7716668d457642d744b0db85f83
       - name: Check the runner and fixed host revision
         run: |
           case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
