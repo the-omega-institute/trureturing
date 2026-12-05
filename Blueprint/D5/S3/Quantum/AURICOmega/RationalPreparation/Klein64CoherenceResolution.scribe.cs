@@ -25,9 +25,15 @@ internal sealed class Klein64CoherenceResolutionDocument : IScribeDocumentDefini
                         "Positive depth and the physical input supply (X/m)²+Z² ≤ 1, and m > 0 gives |X| ≤ m. " +
                         "Thus 8 ≤ M|X| ≤ Mm ≤ Hm ≤ 8 forces the tip and M = H. Its diagonal 1/8 forces H = 8q. " +
                         "At that tip m = 1/q and the signed primitive coordinates give the full clearing law.")),
-                    Paragraph(Text("At the unit horizontal tip the least clearer is 8. Allowing M = 0 or a cap H = 7 below a valid M = 8 " +
-                        "would incorrectly predict zero coherence. Taking M = H = 16 at retention one shows why the bound Hm ≤ 8 is needed. " +
-                        "At zero effective retention the reachable set is a vertical segment. At depth zero the input can be an arbitrary rational density matrix."))),
+                    Paragraph(Text("At r = 1 the map fixes the trace-one matrix output(2,0). Its same-axis block has diagonal 1/8 and off-diagonal 1/4, " +
+                        "so it has a negative eigenvalue. With M = H = 8 it violates the ellipse, explaining the PSD hypothesis. " +
+                        "The zero input is PSD and gives the zero matrix, whereas every output(X,Z) has trace one. " +
+                        "At depth zero a coordinate projector is a trace-one PSD input with clearer 1 and nonuniform diagonal entries within the same sheet.")),
+                    Paragraph(Text("At r = −1 in one step, the input at the negative unit tip reaches the positive unit tip. At M = H = 8, " +
+                        "the product Hm = −8 would predict X = 0. At m = 0 the reachable set is the vertical segment. " +
+                        "At r = 1 the unit tip requires a multiple of 8 to clear. Dropping the clearing premise would admit M = H = 7. " +
+                        "Allowing M = 0 or taking H = 7 below a valid M = 8 would also incorrectly predict zero coherence. " +
+                        "At the same tip, M = H = 16 gives Hm = 16, so the equality classification requires Hm ≤ 8."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("klein64-physical-coherence-sharp-tips"),
@@ -41,6 +47,8 @@ internal sealed class Klein64CoherenceResolutionDocument : IScribeDocumentDefini
                         "positive clearing multiplier H if and only if eight divides H.")),
                     Paragraph(Text("Necessity follows from its diagonal entry 1/8. For H = 8q, both tips are in the reachable " +
                         "closed ellipse. Their primitive triples (1,0,q) and (−1,0,q) give the same least height 8q. " +
-                        "Thus at H = 24 both outputs (±1/3,0) attain the threshold Hm = 8."))),
+                        "Thus at H = 24 both outputs (±1/3,0) attain the threshold Hm = 8. " +
+                        "At H = 0 rational division in Lean gives 8/0 = 0, and eight divides zero. The left side would require zero " +
+                        "to belong to the set of strictly positive clearers, which is impossible."))),
                 DescribeRole.Theorem))));
 }
