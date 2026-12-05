@@ -10,7 +10,8 @@ internal sealed class InvolutionTransversalCountDocument : IScribeDocumentDefini
         "D5/S3/ConceptDynamics/InvolutionLogic/InvolutionTransversalCount.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "An involution has no orbit transversal if it fixes a point and otherwise 2^(n/2).",
+        "An involution has no orbit transversal if it fixes a point; otherwise it has "
+            + "2^(n/2) on n points and 2^|X| on an infinite type.",
         H("Involution Transversal Count"),
         Blocks(
             Describe.Lean(
@@ -63,12 +64,21 @@ internal sealed class InvolutionTransversalCountDocument : IScribeDocumentDefini
                 Blocks(
                     Paragraph(Text(
                         "The fixed-point case is the same as for finite types. Without fixed "
-                            + "points the reference transversal R again has 2^|R| transversals "
-                            + "over it and X splits into R and its image under the involution, "
-                            + "so |X| = |R| + |R|.")),
+                            + "points there are again 2^|R| transversals, one for each subset of "
+                            + "the reference transversal R, and X splits into R and its image "
+                            + "under the involution, so |X| = |R| + |R|.")),
                     Paragraph(Text(
                         "For infinite X the set R is infinite, so |R| + |R| = |R| = |X| and "
                             + "the transversals are exactly as many as the subsets of X.")),
+                    Paragraph(Text(
+                        "Neither hypothesis can be dropped. On the natural numbers times the "
+                            + "integers modulo 3, the map (n, k) to (n, k + 1) has no fixed point, "
+                            + "but it is not an involution and has no transversal: along the "
+                            + "cycle (0, 0), (0, 1), (0, 2) membership would have to alternate "
+                            + "around a cycle of odd length. The count is 0, while 2^|X| is "
+                            + "nonzero. On the two Booleans the swap is a fixed-point-free "
+                            + "involution of a finite type with 2 transversals, while "
+                            + "2^|X| = 4.")),
                     Paragraph(Text(
                         "Together with the finite form, this determines the number of orbit "
                             + "transversals of every involution of every type."))),

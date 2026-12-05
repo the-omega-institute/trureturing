@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: An involution has no orbit transversal if it fixes a point and otherwise 2^(n/2). -/
+   digest: An involution has no orbit transversal if it fixes a point; otherwise it has 2^(n/2) on n points and 2^|X| on an infinite type. -/
 
 import D5.S3.ConceptDynamics.InvolutionLogic.InvolutionTransversal
 import Mathlib.SetTheory.Cardinal.Arithmetic
@@ -12,8 +12,10 @@ import Mathlib.SetTheory.Cardinal.Arithmetic
 /-! Library-search audit trail (2026-12-05):
 * Repository searches for `OrbitTransversal`, for `Function.Involutive` together with a
   cardinality, and for `2 ^ (Nat.card _ / 2)` found the defining module of orbit
-  transversals, which proves only that a transversal forces a fixed-point-free involution
-  and that the involution maps a transversal onto its complement; no count is recorded.
+  transversals. It characterizes a transversal by the preimage equation
+  `involution ⁻¹' set = setᶜ`, shows that a transversal of any map forces that map to be
+  fixed-point free, shows that an involution maps a transversal onto its complement, and
+  relates singleton transversals to atomic negation. It records no count of transversals.
 * Pinned Mathlib supplies parity facts only: `Equiv.Perm.card_fixedPoints_modEq` and
   `MonoidHom.FixedPointFree.odd_card_of_involutive`; no lemma counts the subsets meeting
   every orbit of an involution in exactly one point.
@@ -235,6 +237,35 @@ example :
     exact (infinite_iff.mp inferInstance).trans (cantor _).le
   rw [Nat.card_eq_zero_of_infinite, Nat.card_eq_zero_of_infinite]
   norm_num
+
+/-- Involutivity is needed in the cardinal form: the fixed-point-free map `(n, k) ↦ (n, k + 1)`
+on `ℕ × Fin 3` has no transversal, since the cycle through `(0, 0)` has odd length, while
+`2 ^ #(ℕ × Fin 3)` is nonzero. -/
+example :
+    #{set : Set (ℕ × Fin 3) // OrbitTransversal (fun p => (p.1, p.2 + 1)) set} ≠
+      2 ^ #(ℕ × Fin 3) := by
+  have empty :
+      IsEmpty {set : Set (ℕ × Fin 3) // OrbitTransversal (fun p => (p.1, p.2 + 1)) set} := by
+    refine ⟨fun transversal => ?_⟩
+    have atZero : ((0, 1) : ℕ × Fin 3) ∈ transversal.1 ↔ ((0, 0) : ℕ × Fin 3) ∉ transversal.1 :=
+      transversal.2 (0, 0)
+    have atOne : ((0, 2) : ℕ × Fin 3) ∈ transversal.1 ↔ ((0, 1) : ℕ × Fin 3) ∉ transversal.1 :=
+      transversal.2 (0, 1)
+    have atTwo : ((0, 0) : ℕ × Fin 3) ∈ transversal.1 ↔ ((0, 2) : ℕ × Fin 3) ∉ transversal.1 :=
+      transversal.2 (0, 2)
+    tauto
+  rw [mk_eq_zero]
+  exact (power_ne_zero _ two_ne_zero).symm
+
+/-- Infiniteness is needed in the cardinal form: the swap of the two Booleans has two
+transversals, while `2 ^ #Bool = 4`. -/
+example : #{set : Set Bool // OrbitTransversal not set} ≠ 2 ^ #Bool := by
+  have two : #{set : Set Bool // OrbitTransversal not set} = 2 := by
+    rw [← Nat.cast_card, nat_card_orbitTransversal_eq Bool.involutive_not,
+      ite_eq_right (by decide : ¬∃ b : Bool, (!b) = b)]
+    simp
+  rw [two, mk_bool]
+  exact_mod_cast (by norm_num : (2 : ℕ) ≠ 2 ^ 2)
 
 #print axioms nat_card_orbitTransversal_eq
 #print axioms mk_orbitTransversal_eq_of_infinite
