@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - standalone-current-admission-selected
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'standalone-current-admission-selected' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,80 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  standalone-current-admission-selected:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'standalone-current-admission-selected' &&
+      github.ref == 'refs/heads/integration-ci-standalone-current-admission-selected-10298021cb-tests'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    env:
+      TEST_HOST_ROLLBACK: '66181f2a352cc3c8eac7ff9f53a69c0ade1c5edb'
+      TEST_HOST_BASE: '617fad570a60f116c420b313e154bb0f476124f9'
+      TEST_HOST_CANDIDATE: '10298021cb1d469ac6131b5b4d0946fa2c1b293e'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/standalone-current-admission-selected
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/standalone-current-admission-selected/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '10298021cb1d469ac6131b5b4d0946fa2c1b293e'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the binding-only rollback
+        run: git fetch --no-tags --no-write-fetch-head origin "$TEST_HOST_BASE" "$TEST_HOST_ROLLBACK"
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          working_directory: Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+          cache: false
+          env: false
+      - name: Compare independent Make test and its single-component rollback
+        run: |
+          git config user.name admission-replay
+          git config user.email admission-replay@users.noreply.github.com
+          export ADMISSION_BASE="$TEST_HOST_BASE" ADMISSION_HEAD="$TEST_HOST_CANDIDATE" ADMISSION_ROLLBACK="$TEST_HOST_ROLLBACK"
+          export ADMISSION_RESULTS="$RUNNER_TEMP/test-scope-replay"
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: standalone-current-admission-selected
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
