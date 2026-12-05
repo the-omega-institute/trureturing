@@ -10,7 +10,7 @@ $$N=2304m,\quad \sum_{j}w_{j}z_{j}^{k}=0\quad 1\leq k\leq4$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Congruence/RationalTangentFourMoments.four_harmonics_attained` (`✓ std3`). ∎
 
-*Source.* Repository-derived.
+*Citation.* Omega Unification authors (2026). *The smallest equal-weight rational phase table that cancels four harmonics has 2,304 entries*. URL: <https://github.com/the-omega-institute/trureturing-books/issues/6142#issuecomment-7435175145>.
 
 *Commentary.*
 
