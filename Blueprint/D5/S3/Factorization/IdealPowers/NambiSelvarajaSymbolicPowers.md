@@ -56,7 +56,7 @@ Question 3.10 imposes radicality, a generating d-sequence of length at least two
 
 **Theorem 1.5 (The local Veronese counterexample).**
 
-$$\neg claim$$
+$$\neg\left(\forall B \in Type,\; [\operatorname{CommRing}\left(B\right)] [\operatorname{IsNoetherianRing}\left(B\right)] \forall J \in \operatorname{Ideal}\left(B\right),\; \forall rs \in \operatorname{List}\left(B\right),\; \operatorname{CohenMacaulay}\left(B\right) \Rightarrow 2 \leq \operatorname{length}\left(rs\right) \Rightarrow J = \operatorname{ofList}\left(rs\right) \Rightarrow \operatorname{IsRadical}\left(J\right) \Rightarrow \operatorname{IsDSequence}\left(rs\right) \Rightarrow \operatorname{IsRegular}\left(B, \operatorname{take}\left(rs, \operatorname{length}\left(rs\right) - 1\right)\right) \Rightarrow \left(\exists n \in \mathbb{N},\; 2 \leq n \land \operatorname{symbolicPower}\left(J, n\right) = J^{n}\right) \Rightarrow \left(\forall n \in \mathbb{N},\; 1 \leq n \Rightarrow \operatorname{symbolicPower}\left(J, n\right) = J^{n}\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Factorization/IdealPowers/NambiSelvarajaSymbolicPowers.result` (`✓ std3`). ∎
 

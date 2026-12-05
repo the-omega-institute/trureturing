@@ -30,7 +30,7 @@ internal sealed class NambiSelvarajaSymbolicPowersDocument : IScribeDocumentDefi
                 + "two and regularity of the initial segment. It asks whether equality of the "
                 + "two powers at some exponent at least two implies equality at every positive exponent.",
                 DescribeRole.Definition),
-            Node("refutation", "The local Veronese counterexample", "result", Disp(Seq(Neg, Sp, F.Id("claim"))),
+            Node("refutation", "The local Veronese counterexample", "result", Disp(Seq(Neg, Group(ClaimBody()))),
                 "Set U=u+v and V=u+2v. The degree-zero part of the polynomial ring graded by "
                 + "total degree modulo three is the third Veronese ring. Localize it at the "
                 + "kernel of the constant coefficient. The parameters U³ and V³ form a "
@@ -107,7 +107,10 @@ internal sealed class NambiSelvarajaSymbolicPowersDocument : IScribeDocumentDefi
             Seq(Call("IsDSequence", rs), Sp, Leftrightarrow, Sp, Both(Group(minimal), Group(colons))))));
     }
 
-    private static Formula Claim()
+    private static Formula Claim() =>
+        Disp(Seq(F.Id("claim"), Sp, Leftrightarrow, Sp, Group(ClaimBody())));
+
+    private static Formula ClaimBody()
     {
         Formula b = F.Id("B"), j = F.Id("J"), rs = F.Id("rs"), n = F.Id("n");
         Formula length = Call("length", rs);
@@ -118,8 +121,7 @@ internal sealed class NambiSelvarajaSymbolicPowersDocument : IScribeDocumentDefi
                 Arrow(Call("IsRadical", j), Arrow(Call("IsDSequence", rs),
                     Arrow(Call("IsRegular", b, Call("take", rs, Subtract(length, D(1)))),
                         Arrow(Group(first), Group(entire))))))));
-        Formula body = RingContext(Seq(OpenBracket, Call("IsNoetherianRing", b), CloseBracket, Sp,
+        return RingContext(Seq(OpenBracket, Call("IsNoetherianRing", b), CloseBracket, Sp,
             All("J", Call("Ideal", b), All("rs", Call("List", b), hypotheses))));
-        return Disp(Seq(F.Id("claim"), Sp, Leftrightarrow, Sp, Group(body)));
     }
 }
