@@ -49,7 +49,10 @@ internal sealed class DDMOGFourNodeOrnamentsDocument : IScribeDocumentDefinition
                 Paragraph(Text("Corollary 2.9 of the preprint gives common length four as the "
                     + "minimum for p = 4 and s = 4."
                     + " <https://arxiv.org/html/2611.10196v1#S2.Thmtheorem9>"))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-four-node-two-cycles"),
+                ResolutionKind.Proved)))));
 
     private static Formula Statement()
     {
