@@ -1,0 +1,13 @@
+name: Scoped native benchmark qualification
+on:
+  push:
+    branches: [feature/qualify-scoped-native-pinned-requests-paired-lock-9e5f91bc]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  requests:
+    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
+    with:
+      smoke: true
+      request_cgroup: false
