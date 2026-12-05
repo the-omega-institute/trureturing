@@ -12,6 +12,7 @@ public import D5.S3.Analytic.Polynomial.DencilKernelError
 public import D5.S3.Analytic.Polynomial.DencilLimitingCorrelation
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Complex.Liouville
+import Mathlib.Analysis.Complex.Schwarz
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -1278,6 +1279,163 @@ theorem abs_normalizedBetaSmoothErrorAtZero_lt {t : ℝ} (ht : 0 < t) (ht₁ : t
     |normalizedBetaSmoothErrorAtZero t k| < (94 / 100) * ((1 - t) / (k : ℝ)) := by
   rw [normalizedBetaSmoothErrorAtZero, abs_neg]
   exact (abs_im_le_norm _).trans_lt (norm_angularErrorNumerator_deriv_le ht ht₁ hk)
+
+private theorem norm_sub_le_of_even_disk_map {f : ℂ → ℂ}
+    (hf : DifferentiableOn ℂ f (Metric.ball 0 1))
+    (heven : Function.Even f)
+    (hF : ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖f z‖ < 1)
+    {z : ℂ} (hz : ‖z‖ ^ 2 ≤ 54 / 100) :
+    ‖f z - f 0‖ ≤ (109 / 100) * ‖z‖ ^ 2 := by
+  let a := f 0
+  let b := ‖a‖
+  let ρ := ‖z‖ ^ 2
+  let D (w : ℂ) := 1 - conj a * f w
+  let F (w : ℂ) := (f w - a) / D w
+  have h0 : (0 : ℂ) ∈ Metric.ball (0 : ℂ) 1 := Metric.mem_ball_self zero_lt_one
+  have hzB : z ∈ Metric.ball (0 : ℂ) 1 := by
+    rw [Metric.mem_ball, dist_zero_right]
+    nlinarith
+  have hb : b < 1 := hF 0 h0
+  have hD (w : ℂ) (hw : w ∈ Metric.ball (0 : ℂ) 1) : D w ≠ 0 := by
+    have h : ‖conj a * f w‖ < 1 := by
+      rw [norm_mul, norm_conj]
+      exact (mul_le_of_le_one_left (norm_nonneg _) hb.le).trans_lt (hF w hw)
+    intro he
+    have he' : conj a * f w = 1 := by
+      exact (sub_eq_zero.mp (show 1 - conj a * f w = 0 from he)).symm
+    rw [he', norm_one] at h
+    exact (lt_irrefl _) h
+  have hF₀ : F 0 = 0 := by simp [F, a]
+  have hFdiff : DifferentiableOn ℂ F (Metric.ball (0 : ℂ) 1) :=
+    (hf.sub_const a).div ((differentiableOn_const (c := (1 : ℂ))).sub (hf.const_mul (conj a))) hD
+  have hFmap : MapsTo F (Metric.ball (0 : ℂ) 1) (Metric.closedBall (F 0) 1) := by
+    intro w hw
+    rw [hF₀, Metric.mem_closedBall, dist_zero_right]
+    unfold F
+    rw [norm_div, div_le_one (norm_pos_iff.mpr (hD w hw))]
+    have hIdentity : ‖D w‖ ^ 2 - ‖f w - a‖ ^ 2 =
+        (1 - b ^ 2) * (1 - ‖f w‖ ^ 2) := by
+      simp only [D, b, ← normSq_eq_norm_sq, normSq_apply, sub_re, sub_im, one_re,
+        one_im, mul_re, mul_im, conj_re, conj_im]
+      ring
+    have h₁ : 0 ≤ 1 - b ^ 2 := by
+      have hb₀ : 0 ≤ b := norm_nonneg _
+      nlinarith
+    have h₂ : 0 ≤ 1 - ‖f w‖ ^ 2 := by nlinarith [hF w hw, norm_nonneg (f w)]
+    have h := mul_nonneg h₁ h₂
+    rw [← hIdentity, sub_nonneg] at h
+    exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp h
+  have hf₀ := (hf.differentiableAt (Metric.isOpen_ball.mem_nhds h0)).hasDerivAt
+  have hneg' : HasDerivAt f (-deriv f 0) 0 := by
+    have hAt : HasDerivAt f (deriv f 0) (-(0 : ℂ)) := by simpa only [neg_zero] using hf₀
+    have h := hAt.comp (0 : ℂ) (hasDerivAt_neg 0)
+    have hFun : (fun x => f (-x)) = f := funext heven
+    simpa only [Function.comp_def, neg_zero, hFun, mul_neg, mul_one] using h
+  have hfzero : HasDerivAt f 0 0 := by
+    have h : -deriv f 0 = deriv f 0 := hneg'.deriv.symm
+    have h' : deriv f 0 = 0 := by linear_combination -h / 2
+    simpa only [h'] using hf₀
+  have hFzero : HasDerivAt F 0 0 := by
+    change HasDerivAt ((fun x => f x - a) / fun x => 1 - conj a * f x) 0 0
+    simpa only [zero_mul, mul_zero, sub_zero, zero_sub, neg_zero, zero_div] using
+      (hfzero.sub_const a).div ((hfzero.const_mul (conj a)).const_sub 1) (hD 0 h0)
+  have hsmall : (fun w => F w - F 0) =o[𝓝 (0 : ℂ)] (fun w => ‖w - (0 : ℂ)‖ ^ (1 : ℕ)) := by
+    simp only [sub_zero, pow_one]
+    apply Asymptotics.isLittleO_norm_right.mpr
+    simpa only [zero_add, smul_zero, sub_zero] using
+      (hasDerivAt_iff_isLittleO_nhds_zero.mp hFzero)
+  have hS := Complex.dist_le_mul_div_pow_of_mapsTo_ball_of_isLittleO hFdiff hFmap hsmall hzB
+  have hQ : ‖F z‖ ≤ ρ := by simpa [ρ, hF₀, dist_zero_right] using hS
+  have hden : 0 < ‖D z‖ := norm_pos_iff.mpr (hD z hzB)
+  have hΔ : ‖f z - a‖ ≤ ρ * ‖D z‖ := by
+    unfold F at hQ
+    rw [norm_div, div_le_iff₀ hden] at hQ
+    exact hQ
+  have hA : conj a * a = ((b ^ 2 : ℝ) : ℂ) := by
+    rw [← normSq_eq_conj_mul_self, normSq_eq_norm_sq]
+  have hb₀ : 0 ≤ b := norm_nonneg _
+  have hb₂ : 0 ≤ 1 - b ^ 2 := by nlinarith
+  have hden' : ‖D z‖ ≤ (1 - b ^ 2) + b * ‖f z - a‖ := by
+    have hEq : D z = (((1 - b ^ 2 : ℝ)) : ℂ) - conj a * (f z - a) := by
+      rw [ofReal_sub, ofReal_one, ← hA]
+      unfold D
+      ring
+    rw [hEq]
+    exact (norm_sub_le _ _).trans_eq (by
+      rw [norm_mul, norm_conj, norm_real, Real.norm_of_nonneg hb₂])
+  have hρ : 0 ≤ ρ := sq_nonneg _
+  have hρ' : ρ ≤ 54 / 100 := hz
+  have hΔ' : (1 - (54 / 100) * b) * ‖f z - a‖ ≤ ρ * (1 - b ^ 2) := by
+    have h := hΔ.trans (mul_le_mul_of_nonneg_left hden' hρ)
+    have hρb := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right hρ' hb₀) (norm_nonneg (f z - a))
+    linarith only [h, hρb]
+  have hquad : 1 - b ^ 2 ≤ (109 / 100) * (1 - (54 / 100) * b) := by
+    nlinarith only [sq_nonneg (b - (109 / 100 : ℝ) * (54 / 100) / 2)]
+  have hbden : 0 < 1 - (54 / 100) * b := by linarith
+  apply le_of_mul_le_mul_left _ hbden
+  exact hΔ'.trans (by
+    convert mul_le_mul_of_nonneg_left hquad hρ using 1
+    ring)
+
+private theorem sq_le_nine_fourths_one_sub_cos {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 73 / 100) :
+    u ^ 2 ≤ (9 / 4) * (1 - Real.cos u) := by
+  have h := Real.sin_ge_sub_cube (x := u / 2) (by positivity)
+  have h₀ : 0 ≤ u / 2 := by positivity
+  have h₁ : u / 2 ≤ 73 / 200 := by linarith
+  have h₂ : (u / 2)^2 ≤ (73 / 200 : ℝ)^2 := by gcongr
+  have h₃ : (97 / 100) * (u / 2) ≤ Real.sin (u / 2) := by
+    have hcoef : (u / 2)^2 / 6 ≤ 3 / 100 := by linarith only [h₂]
+    have hmul := mul_le_mul_of_nonneg_left hcoef h₀
+    nlinarith only [h, hmul]
+  have h₄ := pow_le_pow_left₀ (by positivity : 0 ≤ (97 / 100) * (u / 2)) h₃ 2
+  rw [Real.sin_sq_eq_half_sub] at h₄
+  ring_nf at h₄
+  nlinarith
+
+/-- A disk bound for an even holomorphic continuation of the smooth error implies
+the quadratic estimate needed for the short angular arc. -/
+theorem abs_normalizedBetaSmoothError_sub_endpoint_le_of_disk
+    {t u : ℝ} (_ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 161 ≤ k)
+    (hu : 0 < u) (hu' : u ≤ 73 / 100)
+    {F : ℂ → ℂ} (hF : DifferentiableOn ℂ F (Metric.ball 0 1))
+    (hEven : Function.Even F)
+    (hBound : ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖F z‖ < (358 / 100) * ((1 - t) / (k : ℝ)))
+    (hZero : F 0 = (normalizedBetaSmoothErrorAtZero t k : ℂ))
+    (hReal : F (u : ℂ) = ((normalizedBetaSmoothCorrelation t k u -
+      betaD t k * limitingCorrelationIntegral t (-Real.cos u) : ℝ) : ℂ)) :
+    |normalizedBetaSmoothCorrelation t k u -
+      betaD t k * limitingCorrelationIntegral t (-Real.cos u) -
+        normalizedBetaSmoothErrorAtZero t k| ≤
+      (879 / 100) * ((1 - t) / (k : ℝ)) * (1 - Real.cos u) := by
+  let e := (1 - t) / (k : ℝ)
+  let M := (358 / 100) * e
+  have he : 0 < e := div_pos (sub_pos.mpr ht₁) (Nat.cast_pos.mpr (by omega))
+  have hM : 0 < M := by dsimp [M]; positivity
+  let f (z : ℂ) := F z / (M : ℂ)
+  have hf : DifferentiableOn ℂ f (Metric.ball 0 1) := hF.div_const _
+  have hfEven : Function.Even f := fun z => by simp only [f, hEven z]
+  have hfB : ∀ z ∈ Metric.ball (0 : ℂ) 1, ‖f z‖ < 1 := by
+    intro z hz
+    rw [show f z = F z / (M : ℂ) from rfl, norm_div, norm_real, Real.norm_of_nonneg hM.le,
+      div_lt_one hM]
+    exact hBound z hz
+  have hU : ‖(u : ℂ)‖ ^ 2 ≤ 54 / 100 := by
+    rw [norm_real, Real.norm_of_nonneg hu.le]
+    exact (pow_le_pow_left₀ hu.le hu' 2).trans (by norm_num)
+  have hs := norm_sub_le_of_even_disk_map hf hfEven hfB hU
+  simp only [f, ← sub_div, hZero, hReal, ← ofReal_sub, norm_div, norm_real, Real.norm_eq_abs,
+    abs_of_nonneg hM.le, abs_of_nonneg hu.le] at hs
+  have h := (div_le_iff₀ hM).mp hs
+  change _ ≤ (879 / 100) * e * (1 - Real.cos u)
+  calc
+    _ ≤ (109 / 100) * u ^ 2 * M := h
+    _ ≤ (109 / 100) * ((9 / 4) * (1 - Real.cos u)) * M := by
+      gcongr
+      exact sq_le_nine_fourths_one_sub_cos hu.le hu'
+    _ ≤ _ := by
+      unfold M
+      nlinarith only [mul_nonneg he.le (sub_nonneg.mpr (Real.cos_le_one u))]
 
 end
 
