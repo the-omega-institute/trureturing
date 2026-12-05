@@ -70,7 +70,6 @@ theorem remainder_cons_weighted_limit {r s M C : ℝ}
     simp [f, hj, Nat.sub_sub]
   have hdom : ∀ᶠ k : ℕ in atTop, ∀ j : ℕ, ‖f k j‖ ≤ r ^ j * M := by
     refine Eventually.of_forall fun k j => ?_
-    have hk : 0 < (k : ℝ) + 1 := by positivity
     by_cases hj : j < k - i
     · have hnonneg := positiveRemainder_nonneg (rates k) (hn k) s hs (k - i - j)
       rw [show f k j = _ from ite_eq_left hj,
@@ -94,15 +93,15 @@ theorem remainder_cons_weighted_limit {r s M C : ℝ}
     rw [show f k j = _ from ite_eq_left (Finset.mem_range.mp hj), mul_div_assoc]
   have htail : Tendsto (fun k : ℕ =>
       r ^ (k - i) * positiveRemainder (r :: rates k) 0 s / W k) atTop (𝓝 0) := by
+    have hrate (k : ℕ) : ∀ x ∈ r :: rates k, 0 ≤ x := by simpa using And.intro hr (hn k)
     refine squeeze_zero (fun k => ?_) (fun k => ?_) hInv
-    · have hn' : ∀ x ∈ r :: rates k, 0 ≤ x := by simpa using And.intro hr (hn k)
-      exact div_nonneg (mul_nonneg (pow_nonneg hr _) (positiveRemainder_nonneg _ hn' s hs 0))
-        (hW k).le
-    · have hn' : ∀ x ∈ r :: rates k, 0 ≤ x := by simpa using And.intro hr (hn k)
-      rw [← one_div]
+    · exact div_nonneg
+        (mul_nonneg (pow_nonneg hr _) (positiveRemainder_nonneg _ (hrate k) s hs 0)) (hW k).le
+    · rw [← one_div]
       refine div_le_div_of_nonneg_right ?_ (hW k).le
       simpa only [one_mul] using mul_le_mul (pow_le_one₀ hr hr'.le : r ^ (k - i) ≤ 1)
-        (remainder_zero_le_one _ _ hn' hs) (positiveRemainder_nonneg _ hn' s hs 0) zero_le_one
+        (remainder_zero_le_one _ _ (hrate k) hs)
+        (positiveRemainder_nonneg _ (hrate k) s hs 0) zero_le_one
   have h := hsumlim.add htail
   simp only [add_zero] at h
   refine h.congr fun k => ?_

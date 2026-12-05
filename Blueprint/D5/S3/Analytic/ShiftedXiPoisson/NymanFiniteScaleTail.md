@@ -20,7 +20,7 @@ The integrated remainder mass at gap index N+3, divided by k^(d+3), tends to b C
 
 The fourth normalized rate differs from exp(−λ/k) by o(1/k). Since both rates belong to [0,1], their j-th powers differ by at most k times the absolute rate difference whenever j ≤ k. This estimate bounds the error before summation against the positive triple remainder. The fixed four-exponential lattice sum is a Riemann sum over the coordinate simplex.
 
-For every nonnegative spectral argument s and each fixed order shift, the cubic-normalized four-rate remainder has the simplex integral divided by 1+s as its limit. The three-rate remainder is bounded by a constant times (k+1)^2 on orders at most k, so its spectral and shift corrections vanish on the cubic scale. Each strictly subcritical fixed rate adds its summable geometric factor. The critical depth kernel then transfers the gap limit to the integrated mass.
+For every nonnegative spectral argument s and each fixed order shift, the cubic-normalized remainder for the four normalized rates has the simplex integral divided by 1+s as its limit. Restoring the original rates changes that factor to 1/(1+v*s). The three-rate remainder is bounded by a constant times (k+1)^2 on orders at most k, so its spectral and shift corrections vanish on the cubic scale. Each strictly subcritical fixed rate adds its summable geometric factor. The critical depth kernel then transfers the gap limit to the integrated mass.
 
 The closed rate interval permits early zero rates and rates equal to one at any index. The limit includes λ=0 and all coincidences among the four exponents.
 
@@ -32,3 +32,4 @@ The closed rate interval permits early zero rates and rates equal to one at any 
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanThreeGapSplitting](NymanThreeGapSplitting.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanTwoGapFixedTail](NymanTwoGapFixedTail.md)
 - Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanTwoGapSplitting](NymanTwoGapSplitting.md)
+- Dependency: [D5/S3/Quantum/Measurement/ConditionalSubentropyGuessingBound](../../Quantum/Measurement/ConditionalSubentropyGuessingBound.md)

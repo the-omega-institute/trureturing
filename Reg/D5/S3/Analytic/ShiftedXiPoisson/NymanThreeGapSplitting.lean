@@ -179,7 +179,8 @@ private def convolutionArena : Arena where
     R.readout () n (r :: rates) =
       ∑ i ∈ Finset.range (n + 1), r ^ i * positiveRemainder rates (n - i) 0
 
-private theorem convolutionInterventionRejected : ¬ convolutionArena.Law convolutionIntervention := by
+private theorem convolutionInterventionRejected :
+    ¬ convolutionArena.Law convolutionIntervention := by
   intro h
   have hzero := h 0 [] 0
   norm_num [convolutionIntervention, realize, positiveRemainder.eq_1, reciprocalProduct] at hzero
@@ -192,9 +193,10 @@ def convolutionFamily : Registration convolutionArena (type_of% @homogeneous_con
     convolutionReadout convolutionIntervention convolutionInterventionRejected
   dependence := by
     intro _
-    refine ⟨1, [0], [1], ?_⟩
-    norm_num [convolutionReadout, realize,
-      _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapSplitting.singleton]
+    refine ⟨(1 : ℕ), [0], [1], ?_⟩
+    change positiveRemainder [0] 1 0 ≠ positiveRemainder [1] 1 0
+    simpa only [_root_.D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapSplitting.singleton,
+      zero_mul, add_zero, inv_one, mul_one, pow_one] using (zero_ne_one : (0 : ℝ) ≠ 1)
 
 def convolutionAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@homogeneous_cons) (Realization convolutionSignature) Unit Unit where
@@ -209,7 +211,8 @@ def convolutionAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0
   realization := .source convolutionArena ⟨convolutionFamily⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (realize convolutionSignature convolutionReadout.readout convolutionReadout.anchor)
+  readout := some
+    (realize convolutionSignature convolutionReadout.readout convolutionReadout.anchor)
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

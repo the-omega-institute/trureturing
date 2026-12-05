@@ -171,7 +171,7 @@ private theorem transferInterventionRejected : ¬ transferArena.Law transferInte
       positiveRemainder [] j 0 ≤ (1 : ℝ) * ((k : ℝ) + 1) := by
     cases j
     · simp [positiveRemainder.eq_1, reciprocalProduct]
-    · simp [positiveRemainder.eq_2]
+    · rw [positiveRemainder.eq_2]
       positivity
   have hlim (i : ℕ) : Tendsto (fun k : ℕ =>
       positiveRemainder [] (k - i) 0 / ((k : ℝ) + 1)) atTop (𝓝 0) := by
@@ -185,8 +185,9 @@ private theorem transferInterventionRejected : ¬ transferArena.Law transferInte
       (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop))
     (by simp) hbound hlim 0
   have hbad' : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 0) := by
-    simpa only [transferIntervention, realize, zero_div,
-      div_self (show ∀ k : ℕ, (k : ℝ) + 1 ≠ 0 from fun _ => by positivity) _] using hbad
+    have hquot (k : ℕ) : ((k : ℝ) + 1) / ((k : ℝ) + 1) = 1 :=
+      div_self (by positivity)
+    simpa only [transferIntervention, realize, zero_div, hquot] using hbad
   exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds hbad')
 
 def transferFamily :
@@ -199,8 +200,9 @@ def transferFamily :
   dependence := by
     intro _
     refine ⟨⟨0, 0, 1⟩, [0], [1], ?_⟩
-    norm_num [transferReadout, realize,
-      _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapSplitting.singleton]
+    change positiveRemainder [0] 1 0 ≠ positiveRemainder [1] 1 0
+    simpa only [_root_.D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapSplitting.singleton,
+      zero_mul, add_zero, inv_one, mul_one, pow_one] using (zero_ne_one : (0 : ℝ) ≠ 1)
 
 def transferAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@remainder_cons_weighted_limit) (Realization transferSignature) Unit Unit where

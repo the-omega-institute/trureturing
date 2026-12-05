@@ -61,11 +61,11 @@ private theorem homogeneous_four (r t z w : ℝ) (n : ℕ) :
 private abbrev GridIndex (k : ℕ) :=
   Σ i : Fin (k + 1), Σ j : Fin (k - i.val + 1), Fin (k - i.val - j.val + 1)
 
-private abbrev simplexLattice (k : ℕ) : Set (Fin 3 → ℝ) :=
+private abbrev tetrahedronLattice (k : ℕ) : Set (Fin 3 → ℝ) :=
   (simplexCoords 4) ∩ ((k : ℝ)⁻¹ • (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 3)))) :
     Set (Fin 3 → ℝ))
 
-private noncomputable def gridPoint {k : ℕ} [NeZero k] (w : GridIndex k) : simplexLattice k := by
+private noncomputable def gridPoint {k : ℕ} [NeZero k] (w : GridIndex k) : tetrahedronLattice k := by
   have hk : 0 < (k : ℝ) := by exact_mod_cast (NeZero.pos k)
   rcases w with ⟨i, j, h⟩
   have hsum : i.val + j.val + h.val ≤ k := by
@@ -162,11 +162,11 @@ private theorem gridPoint_surjective {k : ℕ} [NeZero k] : Function.Surjective 
     rw [div_eq_iff hk.ne']
     simpa only [mul_comm] using ht'
 
-private noncomputable def gridEquiv (k : ℕ) [NeZero k] : GridIndex k ≃ simplexLattice k :=
+private noncomputable def gridEquiv (k : ℕ) [NeZero k] : GridIndex k ≃ tetrahedronLattice k :=
   Equiv.ofBijective gridPoint ⟨gridPoint_injective, gridPoint_surjective⟩
 
 private theorem tsum_tetrahedronExp_eq (α β γ δ : ℝ) {k : ℕ} [NeZero k] :
-    (∑' x : simplexLattice k, tetrahedronExp α β γ δ x.val) =
+    (∑' x : tetrahedronLattice k, tetrahedronExp α β γ δ x.val) =
       positiveRemainder [rate α k, rate β k, rate γ k, rate δ k] k 0 := by
   classical
   have hk : (k : ℝ) ≠ 0 := by exact_mod_cast (NeZero.ne k)
