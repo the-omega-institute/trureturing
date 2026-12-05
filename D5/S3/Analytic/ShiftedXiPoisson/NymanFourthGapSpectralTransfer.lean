@@ -6,6 +6,7 @@
    utility: none
    digest: Transfer the weighted fourth-gap estimate uniformly across the spectral parameter. -/
 
+import Mathlib.Algebra.Ring.GeomSum
 import D5.S3.Analytic.ShiftedXiPoisson.NymanUniformFourthGap
 
 /-! Keeping the geometric rate in the three-rate correction preserves the
