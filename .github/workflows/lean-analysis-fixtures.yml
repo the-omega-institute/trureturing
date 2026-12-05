@@ -15,6 +15,7 @@ on:
         type: choice
         options:
           - fixtures
+          - cache-publication-contracts
           - scoped-report
           - scoped-report-cgroup-smoke
           - scoped-report-cgroup
@@ -236,4 +237,49 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+  cache-publication-contracts:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'cache-publication-contracts' && github.ref == 'refs/heads/integration-ci-cache-publication-contracts-219-tests'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Install the original pinned archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(jq -r .version Meta/tools-release.json)
+          digest=$(jq -r .sha256 Meta/tools-release.json)
+          gh release download "$tag" --repo the-omega-institute/trureturing-tools --pattern trureturing-tools.tar.gz --dir "$RUNNER_TEMP"
+          echo "$digest  $RUNNER_TEMP/trureturing-tools.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$RUNNER_TEMP/trureturing-tools.tar.gz"
+      - name: Run the original xUnit entries through adoption, damage and rollback
+        env:
+          RESULT_DIR: ${{ runner.temp }}/cache-publish-consumption
+          PREVIOUS_ARCHIVE: ${{ runner.temp }}/trureturing-tools.tar.gz
+        run: python3 -I -B .github/fixtures/cache-publication-contracts/consumption.py
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: cache-publish-consumption-${{ matrix.runner }}
+          path: ${{ runner.temp }}/cache-publish-consumption
           if-no-files-found: error

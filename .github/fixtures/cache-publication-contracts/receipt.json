@@ -1,0 +1,19 @@
+{
+  "tag": "cache-publish-contracts-v0.1.0-alpha.1.pr.219",
+  "sha": "c0966f30424a3625c463157050a7a2b3d8133f53",
+  "url": "https://github.com/the-omega-institute/trureturing-tools/releases/tag/cache-publish-contracts-v0.1.0-alpha.1.pr.219",
+  "asset": "https://github.com/the-omega-institute/trureturing-tools/releases/download/cache-publish-contracts-v0.1.0-alpha.1.pr.219/trureturing-cache-publish-contracts.tar.gz",
+  "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32",
+  "pr": 219,
+  "run": 47519423882,
+  "native": {
+    "macos-15": {
+      "job": 145672196861,
+      "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32"
+    },
+    "ubuntu-24.04-arm": {
+      "job": 145672196939,
+      "sha256": "02f5b8cca013ccf78ef4ef6683fda62fcdc14e2472e524cb4ea26332fb4add32"
+    }
+  }
+}
