@@ -1,4 +1,5 @@
-import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOrnaments
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.Certificate13
 
 /-! Lower bounds for one directed cycle with four attachment nodes in Question 1.10
 of Aceska, Lort, Ripperger and Wilcher (arXiv:2611.10196v1). -/
@@ -123,4 +124,52 @@ theorem oneCycle_fourNode_length_cases {V : Type} [Fintype V]
   obtain ⟨fits, bal, four⟩ := (cycleLabelAt_iff hL _ e).mp ho
   simpa only [Nat.one_mul] using fourGroup_length_cases e (rowWeight e) bal fits four
 
+private theorem cycle_checker {L n : ℕ} (hL : 3 ≤ L)
+    (offset : Fin 1 × Fin L ≃ Fin (1 * L))
+    (fits : ∀ v, 0 < (rowWeight offset v).natAbs ∧ (rowWeight offset v).natAbs ≤ n)
+    (bal : Balanced n offset (rowWeight offset))
+    (four : (magnitudes (rowWeight offset)).card = 4) :
+    OddSearch.hasWitness n L = true := by
+  let t : Fin L ≃ Fin 1 × Fin L := {
+    toFun := fun i => (0, i)
+    invFun := Prod.snd
+    left_inv := fun _ => rfl
+    right_inv := fun v => Prod.ext (Subsingleton.elim _ _) rfl }
+  let e : Fin L ≃ Fin L := (t.trans offset).trans (finCongr (Nat.one_mul L))
+  have hw (i : Fin L) : cycleWeight e i = rowWeight offset (t i) := rfl
+  have hm : magnitudes (cycleWeight e) = magnitudes (rowWeight offset) := by
+    ext k
+    simp only [magnitudes, mem_image, mem_univ, true_and, hw]
+    exact ⟨fun ⟨i, hi⟩ => ⟨t i, hi⟩,
+      fun ⟨v, hv⟩ => ⟨t.symm v, by simpa only [Equiv.apply_symm_apply] using hv⟩⟩
+  apply OddSearch.hasWitness_of_cycle hL e (fun i => by simpa only [hw i] using fits (t i)) ?_ (hm.symm ▸ four)
+  intro k hk
+  have transfer (z : ℤ) :
+      (∑ i : Fin L, if cycleWeight e i = z then label n e i else 0) =
+        ∑ v : Fin 1 × Fin L, if rowWeight offset v = z then label n offset v else 0 :=
+    t.sum_comp (fun v => if rowWeight offset v = z then label n offset v else 0)
+  simpa only [positive, negative, sum_filter, transfer] using bal k (hm ▸ hk)
+
+/-- A single directed cycle attaching at four distinct vertices of a finite
+labeled oriented DDM base has length at least fifteen. At length fifteen the
+base order is even and lies between four and twelve. -/
+theorem oneCycle_fourNode_length_ge_fifteen {V : Type} [Fintype V]
+    {G : Digraph V} {g : V → ℤ} (hG : Std.Asymm G.Adj) (hg : IsDDMLabeling G g)
+    {L : ℕ} (hL : 3 ≤ L) [NeZero L]
+    (h : ∃ h, WeightedSum.UnshiftedAttachment 4 G g (WeightedSum.cycles 1 L) h) :
+    4 ≤ Fintype.card V ∧
+      (16 ≤ L ∨ (L = 15 ∧ Fintype.card V ≤ 12 ∧ Even (Fintype.card V))) := by
+  obtain ⟨hn, large | ⟨rfl, hn₅⟩ | fifteen⟩ :=
+    oneCycle_fourNode_length_cases hG hg hL h
+  · exact ⟨hn, Or.inl large⟩
+  · obtain ⟨o, ho⟩ := (WeightedSum.exists_cycleLabelAt_iff_attachment hL hG hg).mpr h
+    obtain ⟨e, rfl⟩ := exists_oneBased ho.1
+    obtain ⟨fits, bal, four⟩ := (cycleLabelAt_iff hL _ e).mp ho
+    have found := cycle_checker hL e fits bal four
+    rw [hn₅, OddSearch.check13_5] at found
+    contradiction
+  · exact ⟨hn, Or.inr fifteen⟩
+
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle
+
+#print axioms D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.oneCycle_fourNode_length_ge_fifteen
