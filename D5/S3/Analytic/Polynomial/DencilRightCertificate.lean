@@ -146,8 +146,8 @@ private theorem eval_scaledPartial (d : ℕ) (hd : d ≤ 88) (y : ℝ) :
         dvd_commonMultiple (n := 91) (by omega) (by omega)
       have hn := congrArg (fun k : ℕ => (k : ℝ)) (Nat.div_mul_cancel hdvd)
       simpa only [Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat] using hn
-    rw [scaledPartial, partialStep, evalCoeffs_add, evalCoeffs_scale, evalCoeffs_scale, eval_scaledChebyshev,
-      ih (by omega), partial_succ (d + 1)]
+    rw [scaledPartial, partialStep, evalCoeffs_add, evalCoeffs_scale, evalCoeffs_scale,
+      eval_scaledChebyshev, ih (by omega), partial_succ (d + 1)]
     have hdiv : ((capDenominator / (d + 3) : ℕ) : ℝ) =
         capDenominator / ((d : ℝ) + 3) := (eq_div_iff (by positivity)).mpr h
     simp only [Int.cast_natCast, Int.cast_ofNat, Nat.cast_add, Nat.cast_one]
@@ -158,10 +158,10 @@ private theorem eval_capCoeffs (d : ℕ) (hd : d ≤ 88) (y : ℝ) :
     evalCoeffs (capCoeffs d) y =
       (100 * (capDenominator : ℝ) * 2^d) *
         (chebyshevPartial (d + 1) ((3 + y) / 4) - 71 / 100) := by
-  rw [capCoeffs, capState_eq, evalCoeffs_sub, evalCoeffs_scale, evalCoeffs_singleton, eval_scaledPartial d hd]
+  rw [capCoeffs, capState_eq, evalCoeffs_sub, evalCoeffs_scale, evalCoeffs_singleton,
+    eval_scaledPartial d hd]
   push_cast
   ring
-
 
 private theorem length_zipWithAll (f : Option ℤ → Option ℤ → ℤ) (p q : List ℤ) :
     (List.zipWithAll f p q).length = max p.length q.length := by
@@ -193,8 +193,9 @@ private theorem capCoeffs_natDegree_le (d : ℕ) : (ofCoeffList (capCoeffs d)).n
   intro i hi
   rw [coeff_ofCoeffList]
   apply List.getD_eq_default
-  simp only [capCoeffs, capState_eq, subCoeffs, length_zipWithAll, List.length_map, length_scaledPartial,
-    List.length_cons, List.length_nil, Nat.max_eq_left (Nat.succ_le_succ (Nat.zero_le d))]
+  simp only [capCoeffs, capState_eq, subCoeffs, length_zipWithAll, List.length_map,
+    length_scaledPartial, List.length_cons, List.length_nil,
+    Nat.max_eq_left (Nat.succ_le_succ (Nat.zero_le d))]
   omega
 
 private def adjacentRow (p : List ℤ) : List ℤ :=
@@ -206,9 +207,9 @@ private theorem length_adjacentRow (p : List ℤ) :
 
 private theorem get_adjacentRow (p : List ℤ) {i : ℕ} (hi : i + 1 < p.length) :
     (adjacentRow p).getD i 0 = p.getD i 0 + p.getD (i + 1) 0 := by
-  rw [List.getD_eq_getElem (adjacentRow p) 0 (by rw [length_adjacentRow]; omega), adjacentRow,
-    List.getElem_zipWith, List.getElem_tail, List.getD_eq_getElem p 0 (by omega : i < p.length),
-    List.getD_eq_getElem p 0 hi]
+  have hip : i < p.length := by omega
+  simp only [adjacentRow, List.getD_eq_getElem?_getD, List.getElem?_zipWith, List.getElem?_tail,
+    getElem?_pos p i hip, getElem?_pos p (i + 1) hi, Option.getD_some]
 
 private theorem adjacentSumIterate_adjacentRow (p : List ℤ) (n i : ℕ)
     (h : i + n + 1 < p.length) :
@@ -378,24 +379,58 @@ private theorem chebyshevPartial_ge_of_checkCap {d : ℕ} {x : ℝ}
     positivity
   exact sub_nonneg.mp ((mul_nonneg_iff_of_pos_left hpos).mp he)
 
-
-set_option maxHeartbeats 0 in
+-- Each closed arithmetic check covers one degree. The cases below group the
+-- checks before and after each subdivision depth first occurs.
 set_option maxRecDepth 4096 in
-set_option cbv.maxSteps 10000000 in
-private theorem checkCap_representatives :
-    checkCap 1 = true ∧ checkCap 30 = true ∧ checkCap 66 = true ∧ checkCap 88 = true := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> cbv
+set_option maxHeartbeats 0 in
+-- The independent kernel reductions in each finite block share an elaboration budget.
+private theorem checkCap_through_29 (d : ℕ) (hlo : 1 ≤ d) (hhi : d ≤ 29) :
+    checkCap d = true := by
+  interval_cases d <;> decide +kernel
 
-/-- Representative indices certified on the full right interval. -/
-theorem chebyshevPartial_ge_right_representatives {i : ℕ} {x : ℝ}
-    (hi : i = 2 ∨ i = 31 ∨ i = 67 ∨ i = 89)
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 0 in
+-- The independent kernel reductions in each finite block share an elaboration budget.
+private theorem checkCap_through_65 (d : ℕ) (hlo : 30 ≤ d) (hhi : d ≤ 65) :
+    checkCap d = true := by
+  interval_cases d <;> decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 0 in
+-- The independent kernel reductions in each finite block share an elaboration budget.
+private theorem checkCap_through_88 (d : ℕ) (hlo : 66 ≤ d) (hhi : d ≤ 88) :
+    checkCap d = true := by
+  interval_cases d <;> decide +kernel
+
+/-- Exact finite cap for the right interval, including both endpoints. -/
+theorem chebyshevPartial_ge_right_finite {i : ℕ} {x : ℝ} (hi : 2 ≤ i) (hi' : i < 90)
     (hx : 3 / 4 ≤ x) (hx₁ : x ≤ 1) : (71 : ℝ) / 100 ≤ chebyshevPartial i x := by
-  rcases hi with rfl | rfl | rfl | rfl
-  · exact chebyshevPartial_ge_of_checkCap (d := 1) (by omega) checkCap_representatives.1 hx hx₁
-  · exact chebyshevPartial_ge_of_checkCap (d := 30) (by omega) checkCap_representatives.2.1 hx hx₁
-  · exact chebyshevPartial_ge_of_checkCap (d := 66) (by omega) checkCap_representatives.2.2.1 hx hx₁
-  · exact chebyshevPartial_ge_of_checkCap (d := 88) (by omega) checkCap_representatives.2.2.2 hx hx₁
+  obtain ⟨d, rfl⟩ : ∃ d : ℕ, i = d + 1 := ⟨i - 1, by omega⟩
+  apply chebyshevPartial_ge_of_checkCap (by omega) _ hx hx₁
+  by_cases h29 : d ≤ 29
+  · exact checkCap_through_29 d (by omega) h29
+  by_cases h65 : d ≤ 65
+  · exact checkCap_through_65 d (by omega) h65
+  · exact checkCap_through_88 d (by omega) (by omega)
 
-#print axioms chebyshevPartial_ge_right_representatives
+/-- Dencil's endpoint inequality on the right interval, for every degree at least three. -/
+theorem endpoint_minimum_right {α x : ℝ} {n : ℕ} (hn : 3 ≤ n)
+    (hα : 1 < α) (hα₂ : α ≤ 2) (hx : 3 / 4 ≤ x) (hx₁ : x ≤ 1) :
+    (Q α n).eval (-1) ≤ (Q α n).eval x := by
+  rcases hα₂.eq_or_lt with rfl | hα₂
+  · exact (param_two_endpoint_minimum (by omega) x).le
+  have margin := Q_sub_eval_neg_one_ge_cent_of_partial hα hα₂ (by omega : 2 ≤ n)
+    (fun i hi _ => chebyshevPartial_ge_right_of_cap hi hx hx₁
+      (fun hi' _ => chebyshevPartial_ge_right_finite hi hi' hx hx₁))
+  have hb : 0 ≤ beta α n 2 :=
+    (coeff_pos hα hα₂ (by omega : 2 ≤ 3) hn).le.trans
+      (coeff_le_beta hα hα₂ (by omega : 1 ≤ 2) (by omega))
+  have hw : 0 ≤ lagWeight α n 2 := by
+    unfold lagWeight
+    positivity
+  exact sub_nonneg.mp ((mul_nonneg (by norm_num) hw).trans margin)
+
+#print axioms chebyshevPartial_ge_right_finite
+#print axioms endpoint_minimum_right
 
 end D5.S3.Analytic.Polynomial.DencilEndpointMinimum
