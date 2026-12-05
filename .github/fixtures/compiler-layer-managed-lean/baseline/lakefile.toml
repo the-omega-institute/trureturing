@@ -1,0 +1,35 @@
+name = "trureturing"
+version = "0.1.0"
+keywords = ["mathematics", "formalization"]
+defaultTargets = ["Trureturing"]
+
+# Keep canonical Lean compiler processes single-threaded. Lake documents
+# weakLeanArgs as execution-only arguments excluded from build traces; -j1 is
+# forwarded by Lean/Shell to ShellOptions.numThreads.
+weakLeanArgs = ["-j1"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = true
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[require]]
+name = "omegamath"
+git = "https://github.com/the-omega-institute/omegamath"
+rev = "c64650600c048fead65474535c97ea3586d63c28"
+
+[[lean_lib]]
+name = "Trureturing"
+roots = ["Trureturing", "D5"]
+globs = ["Trureturing", "D5.+"]
+
+[[lean_lib]]
+name = "D5Checks"
+srcDir = "src"
+roots = ["D5Checks.CompareLocalDecls"]
