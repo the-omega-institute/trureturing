@@ -58,7 +58,7 @@ theorem positiveRemainder_nonneg (rates : List ℝ) (hr : ∀ rate ∈ rates, 0 
       rw [positiveRemainder]
       exact add_nonneg (tail hrest (order + 1)) (mul_nonneg hrate ih)
 
-private theorem positiveRemainder_difference (rates : List ℝ)
+theorem positiveRemainder_difference (rates : List ℝ)
     (hr : ∀ rate ∈ rates, 0 ≤ rate) (s : ℝ) (hs : 0 ≤ s) (order : ℕ) :
     positiveRemainder rates order 0 - positiveRemainder rates order s =
       s * positiveRemainder rates (order + 1) s := by
@@ -133,7 +133,7 @@ private theorem reciprocalProduct_tendsto {α : Type*} {l : Filter α}
       (fun x hx => hpos x (List.mem_cons_of_mem _ hx))
     simpa only [reciprocalProduct, List.map_cons, List.prod_cons] using (h.inv₀ hd).mul htail
 
-private theorem positiveRemainder_tendsto {α : Type*} {l : Filter α}
+theorem positiveRemainder_tendsto {α : Type*} {l : Filter α}
     (rates : List (α → ℝ)) (limit : (α → ℝ) → ℝ)
     (hr : ∀ rate ∈ rates, Tendsto rate l (𝓝 (limit rate)))
     (hpos : ∀ rate ∈ rates, 0 ≤ limit rate)

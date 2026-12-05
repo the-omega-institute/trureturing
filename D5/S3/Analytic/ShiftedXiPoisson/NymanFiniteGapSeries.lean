@@ -424,7 +424,7 @@ private theorem finiteGapSeriesTerm_odd (m n : ℕ) (a : ℝ) (p : Fin (n + 1) �
   rw [← h]
   simp [finiteGapSeriesTerm]
 
-private theorem recurrence_pair (m n : ℕ) {a : ℝ} (ha : 0 < a) (p : Fin (n + 1) → ℝ) (k : ℕ) :
+theorem recurrence_pair (m n : ℕ) {a : ℝ} (ha : 0 < a) (p : Fin (n + 1) → ℝ) (k : ℕ) :
     higherRemainderMass m k n a p =
       evenCoefficient m n a p k - oddMagnitude m n a p k + higherRemainderMass m (k + 1) n a p := by
   have h := ((higher_gap_recurrence m n ha p).2 k).1
