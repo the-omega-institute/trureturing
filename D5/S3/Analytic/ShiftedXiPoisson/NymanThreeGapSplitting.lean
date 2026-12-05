@@ -52,7 +52,7 @@ private theorem triple_boundary (r t z s : ℝ) (n : ℕ) :
 
 open scoped BigOperators
 
-private theorem homogeneous_cons (r : ℝ) (rates : List ℝ) (n : ℕ) :
+theorem homogeneous_cons (r : ℝ) (rates : List ℝ) (n : ℕ) :
     positiveRemainder (r :: rates) n 0 =
       ∑ i ∈ Finset.range (n + 1), r ^ i * positiveRemainder rates (n - i) 0 := by
   rw [NymanTwoGapFixedTail.remainder_cons_sum, Finset.sum_range_succ]
@@ -447,54 +447,12 @@ private theorem fixed_rate_limit {r s M C : ℝ}
     (i : ℕ) : Tendsto (fun k : ℕ =>
       positiveRemainder (r :: rates k) (k - i) s / ((k : ℝ) + 1) ^ 2)
         atTop (𝓝 (C / (1 - r))) := by
-  let W (k : ℕ) := ((k : ℝ) + 1) ^ 2
-  let f (k j : ℕ) := if j < k - i then r ^ j * (positiveRemainder (rates k) (k - i - j) s / W k)
-    else 0
-  have hsum : Summable (fun j : ℕ => r ^ j) := summable_geometric_of_lt_one hr hr'
-  have hpoint (j : ℕ) : Tendsto (f · j) atTop (𝓝 (r ^ j * C)) := by
-    refine ((hl (i + j)).const_mul (r ^ j)).congr' ?_
-    filter_upwards [eventually_gt_atTop (i + j)] with k hk
-    have hj : j < k - i := by omega
-    simp [f, W, hj, Nat.sub_sub]
-  have hdom : ∀ᶠ k : ℕ in atTop, ∀ j, ‖f k j‖ ≤ r ^ j * M := by
-    refine Eventually.of_forall fun k j => ?_
-    have hk : 0 < W k := by dsimp [W]; positivity
-    by_cases hj : j < k - i
-    · have hnonneg := positiveRemainder_nonneg (rates k) (hn k) s hs (k - i - j)
-      rw [show f k j = _ from ite_eq_left hj, Real.norm_of_nonneg (by positivity)]
-      exact mul_le_mul_of_nonneg_left ((div_le_iff₀ hk).mpr (hb k _ (by omega))) (pow_nonneg hr j)
-    · simp [f, hj, mul_nonneg (pow_nonneg hr j) hM]
-  have ht := tendsto_tsum_of_dominated_convergence (hsum.mul_right M) hpoint hdom
-  rw [tsum_mul_right, tsum_geometric_of_lt_one hr hr'] at ht
-  have ht' : Tendsto (fun k : ℕ =>
-      (∑ j ∈ Finset.range (k - i), r ^ j * positiveRemainder (rates k) (k - i - j) s) / W k)
-        atTop (𝓝 (C / (1 - r))) := by
-    rw [show (1 - r)⁻¹ * C = C / (1 - r) by ring] at ht
-    refine ht.congr fun k => ?_
-    rw [tsum_eq_sum (s := Finset.range (k - i)) (fun j hj => by
-      have hlt : ¬ j < k - i := by simpa only [Finset.mem_range] using hj
-      simp [f, hlt])]
-    rw [Finset.sum_div]
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hlt : j < k - i := Finset.mem_range.mp hj
-    simp [f, hlt, mul_div_assoc]
-  have hrate (k : ℕ) : ∀ x ∈ r :: rates k, 0 ≤ x := by simpa using And.intro hr (hn k)
-  let Z (k : ℕ) := r ^ (k - i) * positiveRemainder (r :: rates k) 0 s
-  have hz₀ (k : ℕ) : 0 ≤ Z k :=
-    mul_nonneg (pow_nonneg hr _) (positiveRemainder_nonneg _ (hrate k) s hs 0)
-  have hz₁ (k : ℕ) : Z k ≤ ((k : ℝ) + 1) * 1 := by
-    have hz : Z k ≤ 1 := by
-      simpa only [mul_one] using mul_le_mul (pow_le_one₀ hr hr'.le : r ^ (k - i) ≤ 1)
-        (remainder_zero_le_one _ _ (hrate k) hs) (positiveRemainder_nonneg _ (hrate k) s hs 0)
-        zero_le_one
-    rw [mul_one]
-    exact hz.trans (le_add_of_nonneg_left (Nat.cast_nonneg k))
-  have hZ := linear_over_quadratic_tendsto_zero Z 1 hz₀ hz₁
-  have h := ht'.add hZ
-  rw [add_zero] at h
-  refine h.congr fun k => ?_
-  rw [remainder_cons_sum, add_div]
+  have hInv : Tendsto (fun k : ℕ => ((k : ℝ) + 1)⁻¹) atTop (𝓝 0) :=
+    tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
+  exact NymanTwoGapFixedTail.remainder_cons_weighted_limit hr hr' hs rates hM
+    (fun k => ((k : ℝ) + 1) ^ 2) (fun _ => by positivity)
+    (by simpa only [inv_pow, zero_pow (by decide : (2 : ℕ) ≠ 0)] using hInv.pow 2)
+    hn hb hl i
 
 theorem moving_tail_limit_bound (α β γ s : ℝ) (hs : 0 ≤ s) (tail : List ℝ)
     (ht : ∀ x ∈ tail, 0 ≤ x ∧ x < 1) :

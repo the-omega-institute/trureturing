@@ -47,18 +47,21 @@ theorem remainder_zero_le_one (rates : List ℝ) (s : ℝ)
   simp [reciprocalProduct] at h
   exact sub_nonneg.mp (h ▸ mul_nonneg hs (positiveRemainder_nonneg rates hrates s hs 1))
 
-private theorem remainder_cons_normalized_limit {r s M C : ℝ}
+/-- A fixed subcritical rate multiplies all shifted normalized limits by its geometric sum. -/
+theorem remainder_cons_weighted_limit {r s M C : ℝ}
     (hr : 0 ≤ r) (hr' : r < 1) (hs : 0 ≤ s)
     (rates : ℕ → List ℝ) (hM : 0 ≤ M)
+    (W : ℕ → ℝ) (hW : ∀ k, 0 < W k)
+    (hInv : Tendsto (fun k => (W k)⁻¹) atTop (𝓝 0))
     (hn : ∀ k r, r ∈ rates k → 0 ≤ r)
-    (hbound : ∀ k j, j ≤ k → positiveRemainder (rates k) j s ≤ M * ((k : ℝ) + 1))
+    (hbound : ∀ k j, j ≤ k → positiveRemainder (rates k) j s ≤ M * W k)
     (hlim : ∀ i : ℕ, Tendsto (fun k : ℕ =>
-      positiveRemainder (rates k) (k - i) s / ((k : ℝ) + 1)) atTop (𝓝 C))
+      positiveRemainder (rates k) (k - i) s / W k) atTop (𝓝 C))
     (i : ℕ) :
-    Tendsto (fun k : ℕ => positiveRemainder (r :: rates k) (k - i) s / ((k : ℝ) + 1))
+    Tendsto (fun k : ℕ => positiveRemainder (r :: rates k) (k - i) s / W k)
       atTop (𝓝 (C / (1 - r))) := by
   let f (k j : ℕ) := if j < k - i then
-    r ^ j * (positiveRemainder (rates k) (k - i - j) s / ((k : ℝ) + 1)) else 0
+    r ^ j * (positiveRemainder (rates k) (k - i - j) s / W k) else 0
   have hsum : Summable (fun j : ℕ => r ^ j) := summable_geometric_of_lt_one hr hr'
   have hpoint (j : ℕ) : Tendsto (f · j) atTop (𝓝 (r ^ j * C)) := by
     refine ((hlim (i + j)).const_mul (r ^ j)).congr' ?_
@@ -67,18 +70,18 @@ private theorem remainder_cons_normalized_limit {r s M C : ℝ}
     simp [f, hj, Nat.sub_sub]
   have hdom : ∀ᶠ k : ℕ in atTop, ∀ j : ℕ, ‖f k j‖ ≤ r ^ j * M := by
     refine Eventually.of_forall fun k j => ?_
-    have hk : 0 < (k : ℝ) + 1 := by positivity
     by_cases hj : j < k - i
     · have hnonneg := positiveRemainder_nonneg (rates k) (hn k) s hs (k - i - j)
-      rw [show f k j = _ from ite_eq_left hj, Real.norm_of_nonneg (by positivity)]
+      rw [show f k j = _ from ite_eq_left hj,
+        Real.norm_of_nonneg (mul_nonneg (pow_nonneg hr j) (div_nonneg hnonneg (hW k).le))]
       exact mul_le_mul_of_nonneg_left
-        ((div_le_iff₀ hk).2 (hbound k _ (by omega))) (pow_nonneg hr j)
+        ((div_le_iff₀ (hW k)).2 (hbound k _ (by omega))) (pow_nonneg hr j)
     · simp [f, hj, mul_nonneg (pow_nonneg hr j) hM]
   have hsum' := tendsto_tsum_of_dominated_convergence (hsum.mul_right M) hpoint hdom
   rw [tsum_mul_right, tsum_geometric_of_lt_one hr hr'] at hsum'
   have hsumlim : Tendsto (fun k : ℕ =>
       (∑ j ∈ Finset.range (k - i), r ^ j * positiveRemainder (rates k) (k - i - j) s) /
-        ((k : ℝ) + 1)) atTop (𝓝 (C / (1 - r))) := by
+        W k) atTop (𝓝 (C / (1 - r))) := by
     have heq : (1 - r)⁻¹ * C = C / (1 - r) := by ring
     rw [heq] at hsum'
     refine hsum'.congr fun k => ?_
@@ -89,27 +92,36 @@ private theorem remainder_cons_normalized_limit {r s M C : ℝ}
     refine Finset.sum_congr rfl fun j hj => ?_
     rw [show f k j = _ from ite_eq_left (Finset.mem_range.mp hj), mul_div_assoc]
   have htail : Tendsto (fun k : ℕ =>
-      r ^ (k - i) * positiveRemainder (r :: rates k) 0 s / ((k : ℝ) + 1)) atTop (𝓝 0) := by
-    have hinv : Tendsto (fun k : ℕ => ((k : ℝ) + 1)⁻¹) atTop (𝓝 0) :=
-      tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop)
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hinv ?_ ?_
-    · exact Eventually.of_forall fun k => by
-        have hn' : ∀ x ∈ r :: rates k, 0 ≤ x := by simpa using And.intro hr (hn k)
-        have hp := positiveRemainder_nonneg (r :: rates k) hn' s hs 0
-        positivity
-    · exact Eventually.of_forall fun k => by
-        have hn' : ∀ x ∈ r :: rates k, 0 ≤ x := by simpa using And.intro hr (hn k)
-        have hp := remainder_zero_le_one (r :: rates k) s hn' hs
-        have hn₀ := positiveRemainder_nonneg (r :: rates k) hn' s hs 0
-        have hden : 0 < (k : ℝ) + 1 := by positivity
-        rw [← one_div]
-        refine div_le_div_of_nonneg_right ?_ hden.le
-        simpa only [one_mul] using
-          mul_le_mul (pow_le_one₀ hr hr'.le : r ^ (k - i) ≤ 1) hp hn₀ zero_le_one
+      r ^ (k - i) * positiveRemainder (r :: rates k) 0 s / W k) atTop (𝓝 0) := by
+    have hrate (k : ℕ) : ∀ x ∈ r :: rates k, 0 ≤ x := by simpa using And.intro hr (hn k)
+    refine squeeze_zero (fun k => ?_) (fun k => ?_) hInv
+    · exact div_nonneg
+        (mul_nonneg (pow_nonneg hr _) (positiveRemainder_nonneg _ (hrate k) s hs 0)) (hW k).le
+    · rw [← one_div]
+      refine div_le_div_of_nonneg_right ?_ (hW k).le
+      simpa only [one_mul] using mul_le_mul (pow_le_one₀ hr hr'.le : r ^ (k - i) ≤ 1)
+        (remainder_zero_le_one _ _ (hrate k) hs)
+        (positiveRemainder_nonneg _ (hrate k) s hs 0) zero_le_one
   have h := hsumlim.add htail
   simp only [add_zero] at h
   refine h.congr fun k => ?_
   rw [remainder_cons_sum r s (rates k) (k - i), add_div]
+
+private theorem remainder_cons_normalized_limit {r s M C : ℝ}
+    (hr : 0 ≤ r) (hr' : r < 1) (hs : 0 ≤ s)
+    (rates : ℕ → List ℝ) (hM : 0 ≤ M)
+    (hn : ∀ k r, r ∈ rates k → 0 ≤ r)
+    (hbound : ∀ k j, j ≤ k → positiveRemainder (rates k) j s ≤ M * ((k : ℝ) + 1))
+    (hlim : ∀ i : ℕ, Tendsto (fun k : ℕ =>
+      positiveRemainder (rates k) (k - i) s / ((k : ℝ) + 1)) atTop (𝓝 C))
+    (i : ℕ) :
+    Tendsto (fun k : ℕ => positiveRemainder (r :: rates k) (k - i) s / ((k : ℝ) + 1))
+      atTop (𝓝 (C / (1 - r))) :=
+  remainder_cons_weighted_limit hr hr' hs rates hM (fun k => (k : ℝ) + 1)
+    (fun _ => by positivity)
+    (tendsto_inv_atTop_zero.comp
+      (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop))
+    hn hbound hlim i
 
 private theorem shifted_cutoff_ratio (i j : ℕ) :
     Tendsto (fun k : ℕ => ((k - i + j : ℕ) : ℝ) / (k : ℝ)) atTop (𝓝 1) := by
