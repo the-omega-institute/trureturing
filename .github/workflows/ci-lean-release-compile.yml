@@ -72,6 +72,7 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
+            /Meta/compiler-supervisor/mise.toml
             /Meta/analysis-toolchain/mise.toml
             /Meta/analysis-cache-keys/mise.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -214,6 +215,7 @@ jobs:
         uses: ./.github/actions/lean-compile-layer
         with:
           stage: common
+          supervisor-profile: build/reg-interface-workflow/Meta/compiler-supervisor
 
   worker:
     name: Compile exclusive Lean modules (${{ matrix.stage }})
@@ -242,6 +244,7 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
+            /Meta/compiler-supervisor/mise.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
@@ -255,3 +258,4 @@ jobs:
       - uses: ./.github/actions/lean-compile-layer
         with:
           stage: ${{ matrix.stage }}
+          supervisor-profile: reg-interface-workflow/Meta/compiler-supervisor

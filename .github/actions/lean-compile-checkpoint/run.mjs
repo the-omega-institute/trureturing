@@ -20,12 +20,18 @@ const dependencyPins = execFileSync('git', ['ls-tree', 'HEAD', '--', 'lean-toolc
 env.DEPENDENCY_SEED = createHash('sha256').update(dependencyPins).digest('hex');
 mkdirSync(archiveDir, {recursive: true});
 
+const supervisorTool = 'http:trureturing-report-supervisor';
+const supervisorProfile = env['INPUT_SUPERVISOR-PROFILE'] || 'Meta/compiler-supervisor';
+execFileSync('mise', ['-C', supervisorProfile, 'install', supervisorTool], {stdio: 'inherit'});
+const supervisor = execFileSync('mise', ['-C', supervisorProfile, 'which',
+  'trureturing-report-supervisor', '--tool', supervisorTool], {encoding: 'utf8'}).trim();
+
 function compiler(seconds, probe, out) {
-  const command = ['tools/scripts/report/report-supervisor.sh',
+  const command = ['--host-root', env.GITHUB_WORKSPACE,
     '--role', 'lean-layer-' + stage, '--', 'python3', api, 'build', ...options];
   return new Promise((resolve, reject) => {
     // The supervisor owns the compiler's process group and reaps it before packing.
-    const proc = spawn('bash', probe ? command : ['.github/actions/lean-compile-layer/measure.sh', 'bash', ...command], {
+    const proc = spawn(probe ? supervisor : 'bash', probe ? command : ['.github/actions/lean-compile-layer/measure.sh', supervisor, ...command], {
       env: {...env, STRATALINT_BUILD_TIMEOUT_SECONDS: String(seconds)}, stdio: 'inherit'
     });
     let cut = false;

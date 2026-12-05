@@ -4,6 +4,9 @@ inputs:
   operation:
     description: Build a compiler layer or upload current compiler seeds for Omega assignments
     default: build
+  supervisor-profile:
+    description: Pinned compiler supervisor for the selected source
+    default: Meta/compiler-supervisor
 outputs:
   batches:
     description: Omega assignments with an uploaded current compiler seed
