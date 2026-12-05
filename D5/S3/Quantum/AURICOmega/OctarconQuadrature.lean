@@ -228,8 +228,8 @@ private theorem no_exact_eight (x : Fin 64 → ℚ) : ¬ Exact x 8 := by
     · exact noOddOdd a d ho odd h2 h4 h6 h8
     · exact noOddEven a d ho (by omega) h2 h4 h6
 
-/-- Seven moments admit a physically supported rational table. The eighth is incompatible
-with every rational 64-address table, even when the support constraint is removed. -/
+/-- A supported rational 64-address table matches every moment through degree seven.
+Every rational 64-address table fails at least one moment through degree eight. -/
 theorem sharp_single_mode_degree :
     (∃ x : Fin 64 → ℚ, (∀ j ≤ 7, (∑ i, x i ^ j) = 64 * target j) ∧ ∀ i, x i ^ 2 ≤ 7) ∧
     ¬ (∃ x : Fin 64 → ℚ, ∀ j ≤ 8, (∑ i, x i ^ j) = 64 * target j) :=
