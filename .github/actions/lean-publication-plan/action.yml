@@ -152,4 +152,12 @@ runs:
       name: Check the staged compiler index against the saved plan
       env:
         GH_TOKEN: ${{ github.token }}
-      run: python3 -B release-workflow/.github/scripts/check-staged-compiler.py --plan "$RUNNER_TEMP/module-plan.json"
+        MISE_OVERRIDE_CONFIG_FILENAMES: mise.toml
+        MISE_CEILING_PATHS: ${{ github.workspace }}/release-workflow/Meta
+        MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/release-workflow/Meta/staged-compiler-check/mise.toml
+        MISE_ACTIVATE_AGGRESSIVE: '1'
+      run: |
+        mise -C release-workflow/Meta/staged-compiler-check install http:trureturing-compiler-cache
+        mise -C release-workflow/Meta/staged-compiler-check exec http:trureturing-compiler-cache -- \
+          trureturing-compiler-publication check-staged-compiler \
+            --repository "$GITHUB_WORKSPACE" --plan "$RUNNER_TEMP/module-plan.json"
