@@ -1,8 +1,8 @@
-# Odd-spine obstructions to d-decomposition
+# Longer odd-spine obstructions to d-decomposition
 
 ## Abstract
 
-Odd-spine finite posets excluding the six-point pattern and failing d-decomposability.
+Longer odd-spine finite posets excluding the six-point pattern and failing d-decomposability.
 
 **Definition 1.1 (Antichain partition by colors).**
 
@@ -106,19 +106,7 @@ $$Forbidden = \operatorname{OddSpine}\left(0, 2, 2\right)$$
 
 Set s=0 and a=b=2. The spine vertices are x₂ and y₂, the right leaves are x₁ and x₃, and the left leaves are y₁ and y₃. The five strict comparisons are xᵢ < y₂ and x₂ < yᵢ for i=1,2,3.
 
-**Definition 1.9 (The question in Section 4.2).**
-
-$$claim\iff \forall Q:\operatorname{FinitePoset}\left(Type\right),\neg \operatorname{Nonempty}\left(\operatorname{OrderEmbedding}\left(Forbidden, Q\right)\right)\implies\operatorname{DDecomposable}\left(Q\right)$$
-
-*Formalization.* `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.claim` (`✓ std3`).
-
-*Citation.* Bartłomiej Bosek, Stefan Felsner, Kolja Knauer, Grzegorz Matecki (2016). *On the Duality of Semiantichains and Unichain Coverings*. DOI: [10.1007/s11083-015-9348-x](https://doi.org/10.1007/s11083-015-9348-x). URL: <https://arxiv.org/abs/1401.1225v1>.
-
-*Commentary.*
-
-For every finite partial order Q, if there is no order embedding of the six-point order into Q, then Q is d-decomposable. Order embeddings preserve and reflect the order, so the image must be an induced subposet.
-
-**Definition 1.10 (Cardinality of a color class).**
+**Definition 1.9 (Cardinality of a color class).**
 
 $$\forall Q:FiniteType, \forall k:\mathbb{N}, \forall c:Q\Rightarrow \operatorname{Fin}\left(k\right), \forall i:\operatorname{Fin}\left(k\right), \operatorname{partSize}\left(c, i\right) = \Vert\{x\in Q\mid \operatorname{c}\left(x\right)=i\}\Vert$$
 
@@ -132,9 +120,9 @@ $$\forall Q:FiniteType, \forall k:\mathbb{N}, \forall c:Q\Rightarrow \operatorna
 
 For a coloring c with values in Fin k and a color i in Fin k, count the vertices x with c(x)=i.
 
-**Theorem 1.11 (The obstruction for every odd spine).**
+**Theorem 1.10 (The obstruction for odd spines of length at least five).**
 
-$$\forall s,a,b:\mathbb{N},1\le s\implies 2\le a\implies 2\le b\implies\operatorname{height}\left(\operatorname{OddSpine}\left(s, a, b\right)\right) = 2\land\neg \operatorname{Nonempty}\left(\operatorname{OrderEmbedding}\left(Forbidden, \operatorname{OddSpine}\left(s, a, b\right)\right)\right)\land\operatorname{dCount}\left(\operatorname{OddSpine}\left(s, a, b\right), 1\right) = a + b + s\land\operatorname{dCount}\left(\operatorname{OddSpine}\left(s, a, b\right), 2\right) = a + b + 2 \cdot s + 2\land (\forall c:\operatorname{OddSpine}\left(s, a, b\right)\Rightarrow \operatorname{Fin}\left(2\right), \operatorname{AntichainColoring}\left(c\right)\implies((\operatorname{partSize}\left(c, 0\right) = b + s + 1\land \operatorname{partSize}\left(c, 1\right) = a + s + 1)\lor(\operatorname{partSize}\left(c, 0\right) = a + s + 1\land \operatorname{partSize}\left(c, 1\right) = b + s + 1))\land\operatorname{dCount}\left(\operatorname{OddSpine}\left(s, a, b\right), 1\right) - \operatorname{max}\left(\operatorname{partSize}\left(c, 0\right), \operatorname{partSize}\left(c, 1\right)\right) = \operatorname{min}\left(a, b\right) - 1)\land \neg \operatorname{DDecomposable}\left(\operatorname{OddSpine}\left(s, a, b\right)\right)$$
+$$\forall s,a,b:\mathbb{N},2\le s\implies 2\le a\implies 2\le b\implies\operatorname{height}\left(\operatorname{OddSpine}\left(s, a, b\right)\right) = 2\land\neg \operatorname{Nonempty}\left(\operatorname{OrderEmbedding}\left(Forbidden, \operatorname{OddSpine}\left(s, a, b\right)\right)\right)\land\operatorname{dCount}\left(\operatorname{OddSpine}\left(s, a, b\right), 1\right) = a + b + s\land\operatorname{dCount}\left(\operatorname{OddSpine}\left(s, a, b\right), 2\right) = a + b + 2 \cdot s + 2\land (\forall c:\operatorname{OddSpine}\left(s, a, b\right)\Rightarrow \operatorname{Fin}\left(2\right), \operatorname{AntichainColoring}\left(c\right)\implies((\operatorname{partSize}\left(c, 0\right) = b + s + 1\land \operatorname{partSize}\left(c, 1\right) = a + s + 1)\lor(\operatorname{partSize}\left(c, 0\right) = a + s + 1\land \operatorname{partSize}\left(c, 1\right) = b + s + 1))\land\operatorname{dCount}\left(\operatorname{OddSpine}\left(s, a, b\right), 1\right) - \operatorname{max}\left(\operatorname{partSize}\left(c, 0\right), \operatorname{partSize}\left(c, 1\right)\right) = \operatorname{min}\left(a, b\right) - 1)\land \neg \operatorname{DDecomposable}\left(\operatorname{OddSpine}\left(s, a, b\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.oddSpine_counterexamples` (`✓ std3`). ∎
 
@@ -144,27 +132,15 @@ $$\forall s,a,b:\mathbb{N},1\le s\implies 2\le a\implies 2\le b\implies\operator
 
 *Commentary.*
 
-Let s≥1 and a,b≥2. Attach a left leaves and b right leaves to the endpoints of a path with 2s+1 edges. Orient each edge from the lower side to the upper side. The poset has height two. An embedding of the six-point order needs two adjacent centers with three distinct neighbors each. Only the end vertices can have that many neighbors, and the spine separates them.
+Let s≥2 and a,b≥2. Attach a left leaves and b right leaves to the endpoints of a path with 2s+1 edges. Orient each edge from the lower side to the upper side. The poset has height two. An embedding of the six-point order needs two adjacent centers with three distinct neighbors each. Only the end vertices can have that many neighbors, and the spine separates them.
 
 Every leaf together with the odd spine vertices other than the right endpoint forms an antichain of size a+b+s. The s interior pairs and one leaf edge at each end give s+2 disjoint comparable pairs. Each pair costs at least one omitted vertex, so this antichain attains d₁. The two sides cover the order, giving d₂=a+b+2s+2.
 
 In any two-antichain partition, the color of one end forces every other color. The part sizes are b+s+1 and a+s+1, in either order. The larger part falls short of d₁ by min(a,b)−1, so the first part cannot attain d₁.
 
-**Theorem 1.12 (The finite induced-exclusion assertion is false).**
+The authors’ CSR 2012 Figure 3 already gives an implicit negative answer to the induced-exclusion question in Section 4.2. Its restriction to the spine 6–3–8–5 and leaves 1, 2, 9, 10 excludes the six-point order, has width five, and forces a four-plus-four partition. The two centers are nonadjacent, and three disjoint comparable pairs give the width upper bound, attained by the four leaves and vertex 3.
 
-$$\neg claim$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.result` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Bartłomiej Bosek, Stefan Felsner, Kolja Knauer, Grzegorz Matecki (2016). *On the Duality of Semiantichains and Unichain Coverings*. DOI: [10.1007/s11083-015-9348-x](https://doi.org/10.1007/s11083-015-9348-x). URL: <https://arxiv.org/abs/1401.1225v1>.
-
-*Commentary.*
-
-At s=1 and a=b=2, the order excludes the six-point pattern, has d₁=5 and d₂=8, and every two-antichain partition has two parts of size four.
-
-The eight-point order is the restriction of Figure 3 in the authors’ CSR 2012 paper to the spine 6–3–8–5 and leaves 1,2,9,10. Increasing both leaf sets equally in their published blow-up gives the equal-leaf subfamily with a three-edge spine. Deleting leaves from a sufficiently large equal blow-up also gives the unequal-leaf cases with that spine length. The paper uses the blow-ups for a product Saks–West gap and poses the induced-exclusion question in Section 4.2.
+Remark 1 and the construction above it enlarge both leaf pairs equally for a product Saks–West gap. Deleting leaves from a sufficiently large blow-up also gives all unequal-leaf cases with the same three-edge spine. The theorem here gives the exact obstruction for spines with at least five edges.
 
 ## References
 
@@ -172,12 +148,10 @@ The eight-point order is the restriction of Figure 3 in the authors’ CSR 2012 
 - Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.DDecomposable`
 - Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.Forbidden`
 - Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.OddSpine`
-- Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.claim`
 - Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.dCount`
 - Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.oddSpine_counterexamples`
 - Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.partSize`
 - Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.prefixSize`
-- Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.result`
 - Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.spineFintype`
 - Truth anchor: `D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.spineOrder`
 - Dependency: [D5/S3/Combinatorics/SweepDimension/FiniteDilworth](../SweepDimension/FiniteDilworth.md)

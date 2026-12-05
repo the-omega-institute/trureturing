@@ -1,10 +1,10 @@
 /- GID: D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition
    generality: G
    mirror-B: D5/B/S3/Combinatorics/Poset/BosekFelsnerDDecomposition
-   mirror-E: none(waiver:kernel-checked-refutation)
+   mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.claim; result=D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.result; claim=D5/S3/Combinatorics/Poset/BosekFelsnerDDecomposition.claim
-   digest: Odd-spine orders exclude the six-point pattern and fail d-decomposability. -/
+   utility: none
+   digest: Odd spines with at least five edges exclude the six-point pattern and fail d-decomposability. -/
 
 import D5.S3.Combinatorics.SweepDimension.FiniteDilworth
 import Mathlib.Order.Height
@@ -177,10 +177,6 @@ private theorem height_two :
 
 /-- The forbidden order has lower center `x₂` and upper center `y₂`, with two leaves at each. -/
 abbrev Forbidden := OddSpine 0 2 2
-
-/-- The literal finite-poset exclusion question in arXiv:1401.1225 §4.2. -/
-def claim : Prop :=
-  ∀ (α : Type) [Fintype α] [PartialOrder α], ¬ Nonempty (Forbidden ↪o α) → DDecomposable α
 
 private theorem three_not_two {V : Type*} {x y z p q : V}
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
@@ -474,8 +470,8 @@ private theorem not_decomposable (ha : 2 ≤ a) (hb : 2 ≤ b) :
   rw [prefixSize_one, dCount_one, width_eq ha hb] at h
   rcases part_sizes hc with hsize | hsize <;> omega
 
-/-- The exact obstruction for every odd spine of length at least three and both leaf counts. -/
-theorem oddSpine_counterexamples (hs : 1 ≤ s) (ha : 2 ≤ a) (hb : 2 ≤ b) :
+/-- The exact d-decomposition obstruction for odd spines of length at least five. -/
+theorem oddSpine_counterexamples (hs : 2 ≤ s) (ha : 2 ≤ a) (hb : 2 ≤ b) :
     (Set.univ : Set (OddSpine s a b)).chainHeight (· ≤ ·) = 2 ∧
     ¬ Nonempty (Forbidden ↪o OddSpine s a b) ∧
     dCount (OddSpine s a b) 1 = a + b + s ∧
@@ -486,19 +482,12 @@ theorem oddSpine_counterexamples (hs : 1 ≤ s) (ha : 2 ≤ a) (hb : 2 ≤ b) :
       dCount (OddSpine s a b) 1 - max (partSize c 0) (partSize c 1) = min a b - 1) ∧
     ¬ DDecomposable (OddSpine s a b) := by
   have hone : dCount (OddSpine s a b) 1 = a + b + s := (dCount_one _).trans (width_eq ha hb)
-  refine ⟨height_two, excludes hs, hone, (dCount_eq_card sideColor_valid).trans card_spine,
+  refine ⟨height_two, excludes (by omega), hone, (dCount_eq_card sideColor_valid).trans card_spine,
     ?_, not_decomposable ha hb⟩
   intro c hc
   have h := part_sizes hc
   refine ⟨h, ?_⟩
   rw [hone]
   rcases h with ⟨h₀, h₁⟩ | ⟨h₀, h₁⟩ <;> rw [h₀, h₁] <;> omega
-
-/-- The universal induced-exclusion claim is false. -/
-theorem result : ¬ claim := by
-  intro h
-  obtain ⟨_, hp, _, _, _, hn⟩ := oddSpine_counterexamples (s := 1) (a := 2) (b := 2)
-    (by decide) (by decide) (by decide)
-  exact hn (h (OddSpine 1 2 2) hp)
 
 end D5.S3.Combinatorics.Poset.BosekFelsnerDDecomposition

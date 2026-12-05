@@ -12,8 +12,8 @@ internal sealed class BosekFelsnerDDecompositionDocument : IScribeDocumentDefini
         LibraryNoteRef.Create("D5/L/Algebra/bosek2016semiantichains");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Odd-spine finite posets excluding the six-point pattern and failing d-decomposability.",
-        H("Odd-spine obstructions to d-decomposition"),
+        "Longer odd-spine finite posets excluding the six-point pattern and failing d-decomposability.",
+        H("Longer odd-spine obstructions to d-decomposition"),
         Blocks(
             Definition("AntichainColoring", "Antichain partition by colors",
                 AssessedProvenance.FromLiterature(Source),
@@ -39,19 +39,16 @@ internal sealed class BosekFelsnerDDecompositionDocument : IScribeDocumentDefini
             Definition("Forbidden", "The six-point order",
                 AssessedProvenance.FromLiterature(Source),
                 "Set s=0 and a=b=2. The spine vertices are x₂ and y₂, the right leaves are x₁ and x₃, and the left leaves are y₁ and y₃. The five strict comparisons are xᵢ < y₂ and x₂ < yᵢ for i=1,2,3."),
-            Definition("claim", "The question in Section 4.2",
-                AssessedProvenance.FromLiterature(Source),
-                "For every finite partial order Q, if there is no order embedding of the six-point order into Q, then Q is d-decomposable. Order embeddings preserve and reflect the order, so the image must be an induced subposet."),
             Definition("partSize", "Cardinality of a color class",
                 AssessedProvenance.FromRepo(Source),
                 "For a coloring c with values in Fin k and a color i in Fin k, count the vertices x with c(x)=i."),
             Describe.Lean(DescribeId.Create("odd-spine-counterexamples"),
                 DeclarationHandle.Create(Prefix + "oddSpine_counterexamples"),
-                H("The obstruction for every odd spine"),
+                H("The obstruction for odd spines of length at least five"),
                 FormulaSource(Family()), AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text(
-                        "Let s≥1 and a,b≥2. Attach a left leaves and b right leaves to the endpoints "
+                        "Let s≥2 and a,b≥2. Attach a left leaves and b right leaves to the endpoints "
                         + "of a path with 2s+1 edges. Orient each edge from the lower side to the upper side. "
                         + "The poset has height two. An embedding of the six-point order needs two "
                         + "adjacent centers with three distinct neighbors each. Only the end vertices "
@@ -65,25 +62,19 @@ internal sealed class BosekFelsnerDDecompositionDocument : IScribeDocumentDefini
                     Paragraph(Text(
                         "In any two-antichain partition, the color of one end forces every other color. "
                         + "The part sizes are b+s+1 and a+s+1, in either order. The larger part falls "
-                        + "short of d₁ by min(a,b)−1, so the first part cannot attain d₁."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("induced-exclusion-refutation"),
-                DeclarationHandle.Create(Prefix + "result"),
-                H("The finite induced-exclusion assertion is false"),
-                StatementSource.FromAuthor(Disp(new Formula.Not(F.Id("claim")))),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(
+                        + "short of d₁ by min(a,b)−1, so the first part cannot attain d₁.")),
                     Paragraph(Text(
-                        "At s=1 and a=b=2, the order excludes the six-point pattern, has d₁=5 and d₂=8, "
-                        + "and every two-antichain partition has two parts of size four.")),
+                        "The authors’ CSR 2012 Figure 3 already gives an implicit negative answer "
+                        + "to the induced-exclusion question in Section 4.2. Its restriction to the "
+                        + "spine 6–3–8–5 and leaves 1, 2, 9, 10 excludes the six-point order, "
+                        + "has width five, and forces a four-plus-four partition. The two centers "
+                        + "are nonadjacent, and three disjoint comparable pairs give the width "
+                        + "upper bound, attained by the four leaves and vertex 3.")),
                     Paragraph(Text(
-                        "The eight-point order is the restriction of Figure 3 in the authors’ "
-                        + "CSR 2012 paper to the spine 6–3–8–5 and leaves 1,2,9,10. Increasing both leaf "
-                        + "sets equally in their published blow-up gives the equal-leaf subfamily with "
-                        + "a three-edge spine. Deleting leaves from a sufficiently large equal blow-up "
-                        + "also gives the unequal-leaf cases with that spine length. The paper uses "
-                        + "the blow-ups for a product Saks–West gap and "
-                        + "poses the induced-exclusion question in Section 4.2."))),
+                        "Remark 1 and the construction above it enlarge both leaf pairs equally "
+                        + "for a product Saks–West gap. Deleting leaves from a sufficiently large "
+                        + "blow-up also gives all unequal-leaf cases with the same three-edge spine. "
+                        + "The theorem here gives the exact obstruction for spines with at least five edges."))),
                 DescribeRole.Theorem))));
 
     private static Formula V(string name) => F.Id(name);
@@ -141,9 +132,6 @@ internal sealed class BosekFelsnerDDecompositionDocument : IScribeDocumentDefini
                 x, Comma, y, Colon, Call("OddSpine", s, a, b), Comma,
                 x, Le, Sp, y, Iff, Sp, x, Eq, y, Lor, Sp, Call("SpineOrLeafEdge", x, y)),
             "Forbidden" => Equal(V("Forbidden"), Call("OddSpine", Num(0), Num(2), Num(2))),
-            "claim" => Seq(V("claim"), Iff, Sp, Forall, Sp, q, Colon, Call("FinitePoset", V("Type")),
-                Comma, Neg, Sp, Call("Nonempty", Call("OrderEmbedding", V("Forbidden"), q)), Implies,
-                Call("DDecomposable", q)),
             "partSize" => Bind(Forall, "Q", V("FiniteType"),
                 Bind(Forall, "k", n, Bind(Forall, "c", Seq(q, Rightarrow, Sp, Fin(k)),
                     Bind(Forall, "i", Fin(k), Equal(Call("partSize", c, i),
@@ -166,7 +154,7 @@ internal sealed class BosekFelsnerDDecompositionDocument : IScribeDocumentDefini
         var lo = Add(Add(b, s), Num(1));
         var hi = Add(Add(a, s), Num(1));
         return Seq(Forall, Sp, s, Comma, a, Comma, b, Colon, Mathbb, Grp(V("N")), Comma,
-            Num(1), Le, Sp, s, Implies, Sp, Num(2), Le, Sp, a, Implies, Sp, Num(2), Le, Sp, b, Implies,
+            Num(2), Le, Sp, s, Implies, Sp, Num(2), Le, Sp, a, Implies, Sp, Num(2), Le, Sp, b, Implies,
             Equal(Call("height", q), Num(2)), Land,
             Neg, Sp, Call("Nonempty", Call("OrderEmbedding", V("Forbidden"), q)), Land,
             Equal(w, Add(Add(a, b), s)), Land,
