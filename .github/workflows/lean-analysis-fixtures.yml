@@ -15,6 +15,7 @@ on:
         type: choice
         options:
           - fixtures
+          - cache-publication-filemap
           - scoped-report
           - scoped-report-cgroup-smoke
           - scoped-report-cgroup
@@ -236,4 +237,51 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  cache-publication-filemap:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'cache-publication-filemap' && github.ref == 'refs/heads/diagnostic/cache-publication-filemap-44af74cee669-fac8b660'
+    name: Compare the published cache publication fixtures with and without the aggregate
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/fixtures/cache-publication-filemap
+      - name: Save the acceptance driver
+        run: cp .github/fixtures/cache-publication-filemap/replay.py "$RUNNER_TEMP/verify-cache-publication-filemap.py"
+      - uses: actions/checkout@v5
+        with:
+          ref: 44af74cee66922e523e40eb7568e82354e78a0bb
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          install: false
+          cache: false
+          env: false
+      - name: Run installed and aggregate-free checks on the same host
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT_DIR: ${{ runner.temp }}/cache-publication-results
+          BASE_SHA: "1cda96d577d372553a68072fd7f521e7e03aa475"
+          CANDIDATE_SHA: "44af74cee66922e523e40eb7568e82354e78a0bb"
+          RETIRED_PATHS: "[\"tools/tests/StrataLint.ScriptTests/Fixtures/cache_fixture.py\", \"tools/tests/StrataLint.ScriptTests/Fixtures/cache_publication_contract.py\", \"tools/tests/StrataLint.ScriptTests/Fixtures/cache_snapshot_contract.py\", \"tools/tests/StrataLint.ScriptTests/Fixtures/lean_input_contract.py\", \"tools/tests/StrataLint.ScriptTests/Fixtures/pr_cache_contract.py\"]"
+          PREVIOUS_SHA256: "17d5c556b6ec4a855bf2fbe719dfafe044c1335a073d87f05dfb82f207640c83"
+          ARCHIVE_SHA256: "c70485beb5b32ccf10e4b601ef308e9e74fdb93f692282a972d602b5830cf094"
+        run: python3 -I -B "$RUNNER_TEMP/verify-cache-publication-filemap.py"
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: cache-publication-filemap
+          path: ${{ runner.temp }}/cache-publication-results
           if-no-files-found: error
