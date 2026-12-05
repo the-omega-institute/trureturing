@@ -3,16 +3,13 @@ description: Restore verified module reports or publish them from a protected re
 inputs:
   operation:
     required: true
-    description: restore, restore-compilers, coordinate, reuse, publish, backfill, or finalize-lane
+    description: restore, restore-pr-reports, restore-compilers, coordinate, reuse, publish, backfill, or finalize-lane
   targets-file:
     required: false
     description: Scoped module list for restore
   report-selection:
     required: false
-    description: PR Report roots and members selected by the Inspector
-  report-runtime-profile:
-    required: false
-    description: Pinned runtime for the protected PR Report selection
+    description: PR Report roots and members selected by the Inspector (required for restore-pr-reports)
 outputs:
   facts-manifest:
     description: Local selection of restored protected Report facts

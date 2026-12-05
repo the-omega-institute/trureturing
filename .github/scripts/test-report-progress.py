@@ -6,9 +6,7 @@ import gzip
 import hashlib
 import io
 import json
-import os
 from pathlib import Path
-from runpy import run_path
 import sys
 import tempfile
 import unittest
@@ -24,11 +22,7 @@ from lean_module_cache import expanded, finish, make_plan, shard_row, validate_r
 from lean_module_dag import receipt_cache_id, unit_key, unit_row
 from lean_module_remote import assembly_manifest, assembly_row, compiler_assembly
 from lean_module_shards import report_paths
-
-if fixture := os.environ.get("REPORT_RELEASE_TEST_FIXTURE"):
-    Service = run_path(fixture)["Service"]
-else:
-    from test_lean_module_remote import Service
+from test_lean_module_remote import Service
 
 
 class ReportReleaseService(Service):

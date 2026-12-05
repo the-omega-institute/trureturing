@@ -1,0 +1,117 @@
+/- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderFour/Size3Second3
+   generality: I
+   mirror-B: none(waiver:internal-proof-component)
+   mirror-E: none(waiver:helper-for-open-problem-resolution)
+   anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderFour/Certificate.check15_orderFour; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOneCycle/OddSearch/OrderFour/Size3Second3.check15_4_size3_second3
+   digest: Length-fifteen checker rejection at order 4, first-group size 3 and second offset 3. -/
+
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderFour.FastTrace
+
+/-! The length-fifteen certificate for size 3 and second offset 3 at order four. -/
+
+set_option autoImplicit false
+set_option maxRecDepth 4096
+set_option maxHeartbeats 20000000
+set_option Elab.async false
+
+namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
+open OrderFour
+
+private def first : Split := ⟨[1, 3], [8]⟩
+private def groups : List Split := secondGroups first
+private def check : Split → Bool := checkSecondBits first
+
+private theorem slice1 : checkSlice groups check 14 0 = false := by
+  decide +kernel
+
+private theorem slice2 : checkSlice groups check 14 1 = false := by
+  decide +kernel
+
+private theorem slice3 : checkSlice groups check 14 2 = false := by
+  decide +kernel
+
+private theorem slice4 : checkSlice groups check 14 3 = false := by
+  decide +kernel
+
+private theorem slice5 : checkSlice groups check 14 4 = false := by
+  decide +kernel
+
+private theorem slice6 : checkSlice groups check 14 5 = false := by
+  decide +kernel
+
+private theorem slice7 : checkSlice groups check 14 6 = false := by
+  decide +kernel
+
+private theorem slice8 : checkSlice groups check 14 7 = false := by
+  decide +kernel
+
+private theorem slice9 : checkSlice groups check 14 8 = false := by
+  decide +kernel
+
+private theorem slice10 : checkSlice groups check 14 9 = false := by
+  decide +kernel
+
+private theorem slice11 : checkSlice groups check 14 10 = false := by
+  decide +kernel
+
+private theorem slice12 : checkSlice groups check 14 11 = false := by
+  decide +kernel
+
+private theorem slice13 : checkSlice groups check 14 12 = false := by
+  decide +kernel
+
+private theorem slice14 : checkSlice groups check 14 13 = false := by
+  decide +kernel
+
+private theorem slice15 : checkSlice groups check 14 14 = false := by
+  decide +kernel
+
+private theorem slice16 : checkSlice groups check 14 15 = false := by
+  decide +kernel
+
+private theorem slice17 : checkSlice groups check 14 16 = false := by
+  decide +kernel
+
+private theorem slice18 : checkSlice groups check 14 17 = false := by
+  decide +kernel
+
+private theorem allGroups : groups.any check = false := by
+  apply reject_slices groups check (width := 14) (count := 18) (by decide) (by decide +kernel)
+  intro i
+  fin_cases i
+  · exact slice1
+  · exact slice2
+  · exact slice3
+  · exact slice4
+  · exact slice5
+  · exact slice6
+  · exact slice7
+  · exact slice8
+  · exact slice9
+  · exact slice10
+  · exact slice11
+  · exact slice12
+  · exact slice13
+  · exact slice14
+  · exact slice15
+  · exact slice16
+  · exact slice17
+  · exact slice18
+
+/-- Reject length fifteen with this size and second offset of the first group. -/
+theorem check15_4_size3_second3 : hasWitness15InFirstGroup 4 3 3 = false := by
+  apply reject_of_first (by decide)
+  intro s hs
+  have eq : firstGroups 3 3 = [first] := by rfl
+  rw [eq, List.mem_singleton] at hs
+  subst s
+  rw [checkGroup_eq_any_second]
+  have eq : (secondGroups first).any (checkSecondBits first) =
+      (secondGroups first).any (checkSecond first) :=
+    List.any_congr rfl (checkSecondBits_eq first)
+  exact eq.symm.trans allGroups
+
+#print axioms check15_4_size3_second3
+
+end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch

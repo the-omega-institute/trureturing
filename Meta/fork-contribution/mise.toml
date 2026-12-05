@@ -1,0 +1,16 @@
+# Source b59289f96627f03406b5b9f0cbc150c12f28b878
+[tools."http:trureturing-fork-scope"]
+version = "0.1.0-alpha.3.pr.222"
+bin = "trureturing-fork-scope"
+
+[tools."http:trureturing-fork-scope".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/fork-scope-v0.1.0-alpha.3.pr.222/trureturing-fork-scope-linux-x86_64"
+checksum = "sha256:3060c97a952728129ed9fb114001010d26677a188c0e333f93303b7e4576aa6f"
+
+[tools."http:trureturing-fork-scope".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/fork-scope-v0.1.0-alpha.3.pr.222/trureturing-fork-scope-linux-aarch64"
+checksum = "sha256:02c1d3b9af1d31db2ba4322504b218c13014aded2da342c62d64c2874860c9c2"
+
+[tools."http:trureturing-fork-scope".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/fork-scope-v0.1.0-alpha.3.pr.222/trureturing-fork-scope-macos-aarch64"
+checksum = "sha256:84dbb337fcfcf20ddf0f0bf00467dc4e976b9e68bfa55d1a30cf6ec348587c46"
