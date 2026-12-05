@@ -313,6 +313,13 @@ jobs:
             /tools/lean-inspector-reg/
             /tools/lean-inspector-interface/
           persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 9831191e76525d10c32bfd550aee29a7f4babb2d
+          path: previous-cache
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /Meta/benchmark-lake-seed/mise.toml
+          persist-credentials: false
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: historical/global.json
@@ -338,6 +345,10 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           elan toolchain install "$(cat historical/lean-toolchain)"
           binary=$(mise -C Meta/benchmark-lake-seed which trureturing-compiler-publication)
-          python3 -B .github/fixtures/benchmark-lake-seed/replay.py "$binary" reader-inputs-0 2357651bf339ec2e691a62f4a8dc8445a09276d4 historical
-          python3 -B .github/fixtures/benchmark-lake-seed/replay.py "$binary" reader-inputs-1 3965a19507e1736dfd1a6239cd9b0d0b4c12df32 ordinary
+          previous_dir=previous-cache/Meta/benchmark-lake-seed
+          mise trust "$previous_dir/mise.toml"
+          mise -C "$previous_dir" install http:trureturing-compiler-publication
+          previous_binary=$(mise -C "$previous_dir" which trureturing-compiler-publication)
+          python3 -B .github/fixtures/benchmark-lake-seed/replay.py "$binary" reader-inputs-0 "$previous_binary" 2357651bf339ec2e691a62f4a8dc8445a09276d4 historical
+          python3 -B .github/fixtures/benchmark-lake-seed/replay.py "$binary" reader-inputs-1 "$previous_binary" 3965a19507e1736dfd1a6239cd9b0d0b4c12df32 ordinary
           bash .github/fixtures/benchmark-lake-seed/historical.sh "$binary" historical selected fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d "$RUNNER_TEMP/seed-replay"
