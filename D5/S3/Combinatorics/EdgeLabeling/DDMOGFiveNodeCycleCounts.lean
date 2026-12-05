@@ -27,7 +27,7 @@ open DDMOGFiveNodeFiveCycles DDMOGFiveNodeFourCycles
 over some finite oriented DDM base with its specified consecutive DDM labeling. -/
 def fiveNodeCycleCounts (L : ℕ) : Set ℕ := {p | L ∈ fiveNodeLengths p}
 
-private theorem labelCount_ge {α : Type*} [Fintype α] {m a : ℕ}
+theorem labelCount_ge {α : Type*} [Fintype α] {m a : ℕ}
     (e : α ≃ Fin m) (w : α → ℤ) (five : (magnitudes w).card = 5)
     (sizes : ∀ k ∈ magnitudes w, a ≤ (group w k).card) : 5 * a ≤ m := by
   calc
