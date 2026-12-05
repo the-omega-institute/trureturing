@@ -2461,7 +2461,9 @@ private theorem betaHRadial_conj_of_im_ne_zero (t : ℝ) (k : ℕ) {r : ℂ} (hr
 
 private theorem complexBetaAngle_real_im (u : ℝ) : (complexBetaAngle (u : ℂ)).im = -Real.sin u := by
   rw [complexBetaAngle, ← ofReal_neg, exp_ofReal_mul_I]
-  simp [add_im, mul_im, Real.sin_neg]
+  simp only [Real.cos_neg, ofReal_cos, Real.sin_neg, ofReal_neg, ofReal_sin, neg_mul,
+    add_im, cos_ofReal_im, neg_im, mul_im, I_im, mul_one, sin_ofReal_im, I_re, mul_zero,
+    add_zero, zero_add, neg_inj]
   rw [← ofReal_sin, ofReal_re]
 
 /-- At interior real angles the cross coefficient and quadratic quotient
@@ -2609,7 +2611,6 @@ theorem norm_complexBetaOscillatory_real_arc {t u : ℝ} (ht : 0 < t) (ht₁ : t
     change ((23 / 10) ^ 2) / n < ((82 / 10) / n) * Real.sin u
     field_simp
     linarith
-
   · have hK₀ := (norm_complexBetaOscillatoryCoefficients_disk ht ht₁ hk (z := 0) (by simp)).2.2
     rw [complexBetaOscillatoryL, dslope_div_sin_eq_quotient _ (ofReal_ne_zero.mpr hu.ne'),
       norm_div, ← ofReal_sin, norm_real, Real.norm_of_nonneg hs.le]
@@ -2653,6 +2654,406 @@ theorem norm_complexBetaOscillatory_derivatives {t u : ℝ} (ht : 0 < t) (ht₁ 
     (fun w hw => (hC w hw).2)
   norm_num at h₁ h₂
   exact ⟨h₁, h₂, h₃.trans_eq (by ring)⟩
+
+private theorem normalizedBetaH_ofReal_lower {t s : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    (k : ℕ) (hs : s ∈ Icc (0 : ℝ) 1) :
+    ∃ c : ℝ, normalizedBetaH t k (s : ℂ) = (c : ℂ) ∧ betaD t k / 4 ≤ c := by
+  let w (y : ℝ) := y ^ k * (1 - y) ^ t
+  let f (y : ℝ) := w y * (1 + s * y) ^ (-t)
+  let M := realBetaIntegral ((k : ℝ) + 1) (1 + t)
+  have hM : 0 < M := by
+    unfold M
+    rw [realBetaIntegral_eq_gamma (by positivity) (by positivity)]
+    exact div_pos (mul_pos (Real.Gamma_pos_of_pos (by positivity))
+      (Real.Gamma_pos_of_pos (by positivity))) (Real.Gamma_pos_of_pos (by positivity))
+  have hmass : (∫ y : ℝ in 0..1, w y) = M := by
+    simp [w, M, realBetaIntegral, Real.rpow_natCast, add_comm 1 t]
+  have hf : complexBetaRight t k (s : ℂ) = ((∫ y in 0..1, f y : ℝ) : ℂ) := by
+    rw [complexBetaRight, ← intervalIntegral.integral_ofReal]
+    apply integral_congr_Ioo_of_le zero_le_one
+    intro y hy
+    dsimp only
+    have hs₀ := hs.1
+    have hy₀ := hy.1.le
+    rw [show 1 + (s : ℂ) * (y : ℂ) = ((1 + s * y : ℝ) : ℂ) by push_cast; rfl,
+      ← Complex.ofReal_cpow (by positivity : 0 ≤ 1 + s * y)]
+    simp only [f, w, ofReal_mul]
+  have hI : M / 2 ≤ ∫ y in 0..1, f y := by
+    have hw : Continuous w :=
+      (continuous_id.pow k).mul ((Real.continuous_rpow_const ht.le).comp
+        (continuous_const.sub continuous_id))
+    have hb : ContinuousOn (fun y : ℝ => 1 + s * y) (Icc 0 1) := by fun_prop
+    have hfi : ContinuousOn f (Icc 0 1) :=
+      hw.continuousOn.mul (hb.rpow_const (fun y hy => .inl
+        (ne_of_gt (add_pos_of_pos_of_nonneg zero_lt_one (mul_nonneg hs.1 hy.1)))))
+    rw [← hmass, div_eq_mul_inv, ← intervalIntegral.integral_mul_const]
+    apply intervalIntegral.integral_mono_on zero_le_one
+      ((hw.mul_const _).intervalIntegrable 0 1)
+      (hfi.intervalIntegrable_of_Icc zero_le_one)
+    intro y hy
+    have h₁ : 1 ≤ 1 + s * y := by have := mul_nonneg hs.1 hy.1; linarith
+    have h₂ : 1 + s * y ≤ 2 := by nlinarith [mul_le_mul hs.2 hy.2 hy.1 zero_le_one]
+    have hp : (2 : ℝ)⁻¹ ≤ (1 + s * y) ^ (-t) := by
+      rw [← Real.rpow_neg_one]
+      exact (Real.rpow_le_rpow_of_exponent_le (by norm_num) (by linarith : -1 ≤ -t)).trans
+        (Real.rpow_le_rpow_of_nonpos (by linarith) h₂ (by linarith))
+    exact mul_le_mul_of_nonneg_left hp
+      (mul_nonneg (pow_nonneg hy.1 _) (Real.rpow_nonneg (sub_nonneg.mpr hy.2) _))
+  use betaD t k * (1 + s)⁻¹ * ((∫ y in 0..1, f y) / M)
+  constructor
+  · rw [normalizedBetaH, hf]
+    push_cast
+    rfl
+  · have hd : 0 ≤ betaD t k := by unfold betaD; positivity
+    have hs' : (2 : ℝ)⁻¹ ≤ (1 + s)⁻¹ := inv_anti₀ (by linarith [hs.1]) (by linarith [hs.2])
+    have hI' : 1 / 2 ≤ (∫ y in 0..1, f y) / M := (le_div_iff₀ hM).mpr (by linarith)
+    calc
+      _ = betaD t k * (2 : ℝ)⁻¹ * (1 / 2) := by ring
+      _ ≤ _ := by gcongr
+
+private theorem normalizedBetaG_ofReal_nonneg {t s : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    (k : ℕ) (hs : 0 ≤ s) : 0 ≤ (normalizedBetaG t k (s : ℂ)).re := by
+  let F (y : ℝ) := y ^ k * (1 - y) ^ (-t) * (y + s) ^ t
+  have h : complexBetaLeft t k (s : ℂ) = ((∫ y in (0 : ℝ)..1, F y : ℝ) : ℂ) := by
+    rw [← intervalIntegral.integral_ofReal, complexBetaLeft]
+    apply integral_congr_Ioo_of_le zero_le_one
+    intro y hy
+    have hyS : 0 ≤ y + s := add_nonneg hy.1.le hs
+    simp only [F, ofReal_mul, ofReal_cpow hyS, ofReal_add]
+  have hM : 0 < realBetaIntegral ((k : ℝ) + 1 + t) (1 - t) := by
+    rw [realBetaIntegral_eq_gamma (by positivity) (by linarith)]
+    exact div_pos (mul_pos (Real.Gamma_pos_of_pos (by positivity))
+      (Real.Gamma_pos_of_pos (by linarith))) (Real.Gamma_pos_of_pos (by positivity))
+  have hI : 0 ≤ ∫ y in (0 : ℝ)..1, F y := by
+    apply intervalIntegral.integral_nonneg zero_le_one
+    intro y hy
+    exact mul_nonneg (mul_nonneg (pow_nonneg hy.1 _) (Real.rpow_nonneg (sub_nonneg.mpr hy.2) _))
+      (Real.rpow_nonneg (add_nonneg hy.1 hs) _)
+  rw [normalizedBetaG, h, show 1 + (s : ℂ) = ((1 + s : ℝ) : ℂ) by push_cast; rfl,
+    ← ofReal_inv, ← ofReal_div, ← ofReal_mul, ← ofReal_mul, ofReal_re]
+  unfold betaD
+  positivity
+
+/-- The endpoint cross coefficient is real and strictly larger than `1/5`. -/
+theorem complexBetaOscillatoryK_zero {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 161 ≤ k) :
+    (complexBetaOscillatoryK t k 0).im = 0 ∧ 1 / 5 < (complexBetaOscillatoryK t k 0).re := by
+  let n : ℝ := (k : ℝ) + 2
+  let p : ℝ := (k : ℝ) + 1 + t
+  let d := betaD t k
+  let h := normalizedBetaH t k
+  let g := normalizedBetaG t k
+  have hd : 0 ≤ d := by unfold d betaD; positivity
+  have hkR : (161 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn : 163 ≤ n := by unfold n; linarith
+  have hp : 0 ≤ p := by unfold p; positivity
+  have hH {w : ℝ → ℝ} :
+      normalizedBetaHRadial t k 1 (fun s => (w s : ℂ)) =
+        ((n * ∫ s in (0 : ℝ)..1, (w s * s ^ p) * (h (s : ℂ)).re : ℝ) : ℂ) := by
+    rw [ofReal_mul, ← intervalIntegral.integral_ofReal]
+    have hnC : (n : ℂ) = (k : ℂ) + 2 := by simp [n]
+    rw [hnC, normalizedBetaHRadial]
+    congr 1
+    apply integral_congr_Ioo_of_le zero_le_one
+    intro s hs
+    obtain ⟨c, hc, _⟩ := normalizedBetaH_ofReal_lower ht ht₁ k ⟨hs.1.le, hs.2.le⟩
+    simp [p, h, hc]
+  have hG {w : ℝ → ℝ} :
+      1 + (t : ℂ) * normalizedBetaGRadial t k 1 (fun s => (w s : ℂ)) =
+        ((1 + t * ∫ s in (0 : ℝ)..1, w s * (g (s : ℂ)).re : ℝ) : ℂ) := by
+    simp only [normalizedBetaGRadial, one_mul, ofReal_add, ofReal_one, ofReal_mul]
+    congr 2
+    rw [← intervalIntegral.integral_ofReal]
+    apply integral_congr_Ioo_of_le zero_le_one
+    intro s hs
+    obtain ⟨a, ha⟩ := normalizedBetaG_real t k hs.1.le
+    simp [g, ha]
+  let H₁ := n * ∫ s in (0 : ℝ)..1, ((1 : ℝ) * s ^ p) * (h (s : ℂ)).re
+  let H₂ := n * ∫ s in (0 : ℝ)..1, ((1 - s) * s ^ p) * (h (s : ℂ)).re
+  let y := 1 + t * ∫ s in (0 : ℝ)..1, (1 : ℝ) * (g (s : ℂ)).re
+  let b := 1 + t * ∫ s in (0 : ℝ)..1, (1 - s) * (g (s : ℂ)).re
+  have hH₁ : normalizedBetaHRadial t k 1 (fun _ => 1) = (H₁ : ℂ) := by
+    simpa only [H₁, ofReal_one] using (hH (w := fun _ => 1))
+  have hH₂ : normalizedBetaHRadial t k 1 (fun s => 1 - (s : ℂ)) = (H₂ : ℂ) := by
+    simpa only [H₂, ofReal_sub, ofReal_one] using (hH (w := fun s => 1 - s))
+  have hy : 1 + (t : ℂ) * normalizedBetaGRadial t k 1 (fun _ => 1) = (y : ℂ) := by
+    simpa only [y, ofReal_one] using (hG (w := fun _ => 1))
+  have hb : 1 + (t : ℂ) * normalizedBetaGRadial t k 1 (fun s => 1 - (s : ℂ)) = (b : ℂ) := by
+    simpa only [b, ofReal_sub, ofReal_one] using (hG (w := fun s => 1 - s))
+  have hb₁ : 1 ≤ b := by
+    have hI : 0 ≤ ∫ s in (0 : ℝ)..1, (1 - s) * (g (s : ℂ)).re :=
+      intervalIntegral.integral_nonneg zero_le_one (fun s hs =>
+        mul_nonneg (sub_nonneg.mpr hs.2) (normalizedBetaG_ofReal_nonneg ht ht₁ k hs.1))
+    exact le_add_of_nonneg_right (mul_nonneg ht.le hI)
+  have hy₃ : |y| ≤ 3 := by
+    have hy' := (norm_betaGRadial_le (t := t) (k := k) (r := 1) (B := 101 / 100)
+      (fun s hs => by
+        simp only [mul_one]
+        have hk₀ : 0 < k := by omega
+        have h := norm_normalizedBetaG_le_one_add_eps ht ht₁ hk₀
+          (z := (s : ℂ)) (by simpa using hs.1)
+        exact h.trans (by
+          have hε : (1 - t) / (k : ℝ) ≤ 1 / 100 :=
+            (div_le_iff₀ (by positivity)).mpr (by linarith)
+          linarith))).1
+    rw [norm_one, one_mul] at hy'
+    have hY := norm_add_le (1 : ℂ) ((t : ℂ) * normalizedBetaGRadial t k 1 (fun _ => 1))
+    rw [hy, norm_real, Real.norm_eq_abs, norm_one, norm_mul, norm_real,
+      Real.norm_of_nonneg ht.le] at hY
+    have hprod := mul_le_of_le_one_left
+      (norm_nonneg (normalizedBetaGRadial t k 1 (fun _ => 1))) ht₁.le
+    linarith
+  have hH₂' : |H₂| ≤ 1 / n := by
+    have hs := (norm_complexBetaOscillatoryCoefficients_disk ht ht₁ hk (z := 0) (by simp)).2.1
+    simpa only [complexBetaOscillatoryH, complexBetaAngle, neg_zero, zero_mul, exp_zero,
+      hH₂, norm_real, Real.norm_eq_abs] using hs
+  have hH₁' : (d / 4) * (n / (p + 1)) ≤ H₁ := by
+    have hI : (∫ s in (0 : ℝ)..1, (d / 4) * s ^ p) ≤
+        ∫ s in (0 : ℝ)..1, 1 * s ^ p * (h (s : ℂ)).re := by
+      have hw : Continuous (fun s : ℝ => s ^ p) := Real.continuous_rpow_const hp
+      have hcont : ContinuousOn (fun s : ℝ => (h (s : ℂ)).re) (Ioo 0 1) := by
+        intro s hs
+        have hc := (differentiableAt_normalizedBetaH ht k (z := (s : ℂ))
+          (by simpa using hs.1)).continuousAt
+        have hre := continuous_re.continuousAt.comp (hc.comp continuous_ofReal.continuousAt)
+        exact hre.continuousWithinAt
+      have hInt : IntervalIntegrable (fun s : ℝ => 1 * s ^ p * (h (s : ℂ)).re) volume 0 1 := by
+        rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one]
+        have hwInt := hw.intervalIntegrable (μ := volume) 0 1
+        rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one] at hwInt
+        apply hwInt.mono' (((continuousOn_const.mul hw.continuousOn).mul hcont).aestronglyMeasurable
+          measurableSet_Ioo)
+        filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioo] with s hs
+        have hS := norm_normalizedBetaH_le_one ht ht₁ k (r := (s : ℂ)) (by simpa using hs.1.le)
+        have hre := (abs_re_le_norm (h (s : ℂ))).trans hS
+        change ‖1 * s ^ p * (h (s : ℂ)).re‖ ≤ s ^ p
+        rw [one_mul, Real.norm_eq_abs, abs_mul, abs_of_nonneg (Real.rpow_nonneg hs.1.le _)]
+        exact mul_le_of_le_one_right (Real.rpow_nonneg hs.1.le _) hre
+      apply intervalIntegral.integral_mono_on_of_le_Ioo zero_le_one
+        ((hw.const_mul _).intervalIntegrable 0 1) hInt
+      intro s hs
+      obtain ⟨c, hc, hdc⟩ := normalizedBetaH_ofReal_lower ht ht₁ k ⟨hs.1.le, hs.2.le⟩
+      simpa only [h, hc, ofReal_re, one_mul, mul_comm (d / 4)] using
+        mul_le_mul_of_nonneg_left hdc (Real.rpow_nonneg hs.1.le p)
+    rw [intervalIntegral.integral_const_mul,
+      integral_rpow (Or.inl (by linarith : -1 < p)),
+      Real.zero_rpow (by positivity : p + 1 ≠ 0), Real.one_rpow, sub_zero] at hI
+    have hmul := mul_le_mul_of_nonneg_left hI (by linarith : 0 ≤ n)
+    linarith only [hmul, show n * (d / 4 * (1 / (p + 1))) = d / 4 * (n / (p + 1)) by ring]
+  have hK : complexBetaOscillatoryK t k 0 = ((H₁ * b - H₂ * y : ℝ) : ℂ) := by
+    dsimp only [complexBetaOscillatoryK, complexBetaOscillatoryH]
+    simp only [complexBetaAngle, neg_zero, zero_mul, exp_zero, hH₁, hH₂, hy, hb,
+      ofReal_sub, ofReal_mul]
+  rw [hK, ofReal_im, ofReal_re]
+  refine ⟨rfl, ?_⟩
+  have hH₁₀ : 0 ≤ H₁ := (by positivity : 0 ≤ (d / 4) * (n / (p + 1))).trans hH₁'
+  have hA := le_mul_of_one_le_right hH₁₀ hb₁
+  have hB : H₂ * y ≤ (1 / n) * 3 := by
+    calc
+      _ ≤ |H₂ * y| := le_abs_self _
+      _ ≤ _ := by rw [abs_mul]; gcongr
+  have hd' : 99 / 100 ≤ d := by
+    refine le_trans ?_ (beta_normalizer_bounds t ht ht₁ k).1.le
+    exact (le_div_iff₀ (by positivity)).mpr (by linarith)
+  have hm : (99 / 100 : ℝ) ≤ n / (p + 1) := by
+    apply (le_div_iff₀ (by positivity)).mpr
+    dsimp [p, n]
+    linarith
+  have hC : (99 / 100 : ℝ) / 4 * (99 / 100) ≤ d / 4 * (n / (p + 1)) := by gcongr
+  have hD : 1 / n ≤ 1 / 163 := div_le_div_of_nonneg_left zero_le_one (by norm_num) hn
+  linarith
+
+/-- The oscillatory part of the correlation in the normalization by (A^2 t ρ). -/
+def normalizedBetaOscillatory (t : ℝ) (k : ℕ) (u : ℝ) : ℝ :=
+  let n : ℝ := (k : ℝ) + 2
+  let m := n + t
+  (complexBetaAngle ((m * u : ℝ) : ℂ) * complexBetaOscillatoryK t k (u : ℂ)).im /
+      (n * Real.sin u) -
+    (t * betaRho t k / n ^ 2) * (complexBetaOscillatoryJ t k (u : ℂ)).re
+
+/-- The oscillatory contribution at the removable angular endpoint. -/
+def normalizedBetaOscillatoryAtZero (t : ℝ) (k : ℕ) : ℝ :=
+  let n : ℝ := (k : ℝ) + 2
+  let m := n + t
+  (-(complexBetaOscillatoryK t k 0).re) * (m / n) +
+    (complexBetaOscillatoryL t k 0).im / n -
+    (t * betaRho t k / n ^ 2) * (complexBetaOscillatoryJ t k 0).re
+
+private theorem complexBetaAngle_phase {u a : ℝ} (hu : 0 < u) (huπ : u < Real.pi) :
+    complexBetaAngle (u : ℂ) ^ (a : ℂ) = complexBetaAngle ((a * u : ℝ) : ℂ) := by
+  unfold complexBetaAngle
+  rw [cpow_def_of_ne_zero (exp_ne_zero _), Complex.log_exp (by simp [mul_im]; linarith)
+    (by simp [mul_im]; linarith [Real.pi_pos]), ofReal_mul]
+  congr 1
+  ring
+
+/-- The normalized cross and quadratic terms of the existing beta correlation. -/
+theorem normalizedBetaOscillatory_eq {t u : ℝ} {k : ℕ} (hu : 0 < u) (huπ : u < Real.pi) :
+    let r := exp (-(u : ℂ) * I)
+    let n : ℝ := (k : ℝ) + 2
+    let H₁ := normalizedBetaHRadial t k r (fun _ => 1)
+    let H₂ := normalizedBetaHRadial t k r (fun s => 1 - (s : ℂ))
+    let y := 1 + (t : ℂ) * normalizedBetaGRadial t k r (fun _ => 1)
+    let b := 1 + (t : ℂ) * normalizedBetaGRadial t k r (fun s => 1 - (s : ℂ))
+    normalizedBetaOscillatory t k u =
+      (r ^ ((n + t : ℝ) : ℂ) * (H₁ * conj b - H₂ * conj y)).im / (n * Real.sin u) -
+        (t * betaRho t k / n ^ 2) * (H₁ * conj H₂).im / Real.sin u := by
+  dsimp only
+  obtain ⟨hK, hJ⟩ := complexBetaOscillatory_real (t := t) (k := k) hu huπ
+  dsimp only [normalizedBetaOscillatory]
+  rw [← complexBetaAngle_phase hu huπ, hK, hJ, ofReal_re]
+  simp only [complexBetaAngle, mul_div_assoc]
+
+private theorem normalizedBetaOscillatory_eq_centered {t u : ℝ} {k : ℕ}
+    (hK₀ : (complexBetaOscillatoryK t k 0).im = 0) (hu : u ≠ 0)
+    (hs : Real.sin u ≠ 0) :
+    let n : ℝ := (k : ℝ) + 2
+    let m := n + t
+    normalizedBetaOscillatory t k u =
+      -(complexBetaOscillatoryK t k 0).re * ((Real.sin (m * u) / Real.sin u) / n) +
+        (complexBetaAngle ((m * u : ℝ) : ℂ) * complexBetaOscillatoryL t k (u : ℂ)).im / n -
+        (t * betaRho t k / n ^ 2) * (complexBetaOscillatoryJ t k (u : ℂ)).re := by
+  dsimp only
+  let n : ℝ := (k : ℝ) + 2
+  let m := n + t
+  let v := complexBetaAngle ((m * u : ℝ) : ℂ)
+  let K := complexBetaOscillatoryK t k
+  let L := complexBetaOscillatoryL t k
+  have hL : L (u : ℂ) = (K (u : ℂ) - K 0) / (Real.sin u : ℂ) := by
+    dsimp only [L, complexBetaOscillatoryL]
+    rw [dslope_div_sin_eq_quotient _ (ofReal_ne_zero.mpr hu),
+      ofReal_sin]
+  have hEq : K (u : ℂ) = K 0 + (Real.sin u : ℂ) * L (u : ℂ) := by
+    rw [hL, mul_div_cancel₀ _ (ofReal_ne_zero.mpr hs)]
+    ring
+  have hIm : (v * K 0).im = -Real.sin (m * u) * (K 0).re := by
+    dsimp only [v]
+    rw [mul_im, hK₀, complexBetaAngle_real_im, mul_zero, zero_add]
+  unfold normalizedBetaOscillatory
+  change (v * K (u : ℂ)).im / (n * Real.sin u) - _ = _
+  rw [hEq, mul_add, add_im, hIm, mul_left_comm v, im_ofReal_mul]
+  congr 1
+  change (-Real.sin (m * u) * (K 0).re + Real.sin u * (v * L (u : ℂ)).im) /
+      (n * Real.sin u) =
+    -(K 0).re * ((Real.sin (m * u) / Real.sin u) / n) + (v * L (u : ℂ)).im / n
+  have hn : n ≠ 0 := by unfold n; positivity
+  field_simp [hs, hn]
+
+/-- The interior oscillatory term approaches its removable endpoint value. -/
+theorem tendsto_normalizedBetaOscillatory_endpoint {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 161 ≤ k) :
+    Tendsto (normalizedBetaOscillatory t k) (𝓝[≠] 0) (𝓝 (normalizedBetaOscillatoryAtZero t k)) := by
+  let n : ℝ := (k : ℝ) + 2
+  let m := n + t
+  have hK := (complexBetaOscillatoryK_zero ht ht₁ hk).1
+  have hL := differentiableOn_dslope_div_sin
+    (differentiableOn_betaOscillatoryK ht ht₁ (show 0 < k by omega))
+  have hJ := differentiableOn_dslope_div_sin (differentiableOn_betaQuadraticNumerator ht ht₁ k)
+  have hU : Metric.ball (0 : ℂ) (Real.pi / 2) ∈ 𝓝 (0 : ℂ) :=
+    Metric.ball_mem_nhds _ Real.pi_div_two_pos
+  have hcL : ContinuousAt (complexBetaOscillatoryL t k) 0 :=
+    (hL.continuousOn 0 (mem_of_mem_nhds hU)).continuousAt hU
+  have hcJ : ContinuousAt (complexBetaOscillatoryJ t k) 0 :=
+    (hJ.continuousOn 0 (mem_of_mem_nhds hU)).continuousAt hU
+  have hsin : HasDerivAt (fun u : ℝ => Real.sin (m * u)) m 0 := by
+    simpa [Function.comp_def] using
+      (Real.hasDerivAt_sin (m * 0)).comp 0 ((hasDerivAt_id (0 : ℝ)).const_mul m)
+  have htSin := hasDerivAt_div_sin_limit hsin (by simp)
+  have hReal := continuous_ofReal.continuousAt (x := (0 : ℝ))
+  have hE : ContinuousAt (fun u : ℝ =>
+      (complexBetaAngle ((m * u : ℝ) : ℂ) * complexBetaOscillatoryL t k (u : ℂ)).im) 0 := by
+    have hA : Continuous (fun u : ℝ => complexBetaAngle ((m * u : ℝ) : ℂ)) := by
+      unfold complexBetaAngle
+      fun_prop
+    exact continuous_im.continuousAt.comp
+      (hA.continuousAt.mul (hcL.comp_of_eq hReal ofReal_zero))
+  have hJ' : ContinuousAt (fun u : ℝ => (complexBetaOscillatoryJ t k (u : ℂ)).re) 0 :=
+    continuous_re.continuousAt.comp (hcJ.comp_of_eq hReal ofReal_zero)
+  have hLim := (((htSin.div_const n).const_mul (-(complexBetaOscillatoryK t k 0).re)).add
+    (hE.continuousWithinAt.tendsto.div_const n)).sub
+    (hJ'.continuousWithinAt.tendsto.const_mul (t * betaRho t k / n ^ 2))
+  have hh : complexBetaAngle ((m * (0 : ℝ) : ℝ) : ℂ) = 1 := by simp [complexBetaAngle]
+  rw [hh, one_mul, ofReal_zero] at hLim
+  change Tendsto _ _ (𝓝 (normalizedBetaOscillatoryAtZero t k)) at hLim
+  apply hLim.congr'
+  have hπ : ∀ᶠ u : ℝ in 𝓝[≠] 0, u ∈ Ioo (-Real.pi) Real.pi :=
+    nhdsWithin_le_nhds (Ioo_mem_nhds (by linarith [Real.pi_pos]) Real.pi_pos)
+  filter_upwards [hπ, self_mem_nhdsWithin (s := ({0} : Set ℝ)ᶜ)] with u hπu hne
+  have hs : Real.sin u ≠ 0 := fun h => hne ((Real.sin_eq_zero_iff_of_lt_of_lt hπu.1 hπu.2).mp h)
+  exact (normalizedBetaOscillatory_eq_centered hK hne hs).symm
+
+/-- The oscillatory term on the middle arc strictly exceeds its endpoint value. -/
+theorem normalizedBetaOscillatoryAtZero_lt_of_middle_arc {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 161 ≤ k) (hu : 0 < u) (huπ : u < Real.pi) (hc : |Real.cos u| ≤ 3 / 4) :
+    normalizedBetaOscillatoryAtZero t k < normalizedBetaOscillatory t k u := by
+  let n : ℝ := (k : ℝ) + 2
+  let a := t * betaRho t k
+  have hρ := (beta_normalizer_bounds t ht ht₁ k).2.2
+  have ha : 0 ≤ a := mul_nonneg ht.le hρ.1.le
+  have ha₁ : a ≤ 1 := (mul_le_of_le_one_right ht.le hρ.2.le).trans ht₁.le
+  have hkR : (161 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn : 163 ≤ n := by dsimp [n]; linarith
+  have hn₀ : 0 < n := by linarith
+  have hf : 1 / 5 < (complexBetaOscillatoryK t k 0).re := (complexBetaOscillatoryK_zero ht ht₁ hk).2
+  have hMain : 1 / 5 < (complexBetaOscillatoryK t k 0).re * ((n + t) / n) :=
+    hf.trans_le (le_mul_of_one_le_right (by linarith) ((le_div_iff₀ hn₀).mpr (by linarith)))
+  obtain ⟨hL₀, hJ₀⟩ := norm_complexBetaOscillatoryQuotients_disk ht ht₁ hk (z := 0) (by simp)
+  obtain ⟨_, _, hK, hJ, _⟩ := norm_complexBetaOscillatory_real_arc ht ht₁ hk hu huπ hc
+  have hs := Real.sin_pos_of_pos_of_lt_pi hu huπ
+  have hs' : 13 / 20 < Real.sin u := by
+    have hcs : Real.cos u ^ 2 ≤ (3 / 4) ^ 2 := by
+      simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) hc 2
+    by_contra! h
+    have hsq := mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ 13 / 20 + Real.sin u by positivity)
+    nlinarith only [hcs, hsq, Real.sin_sq_add_cos_sq u]
+  let P := complexBetaAngle ((((n + t) * u : ℝ)) : ℂ) * complexBetaOscillatoryK t k (u : ℂ)
+  have hP : -((42 / 10) / (13 / 20)) / n < P.im / (n * Real.sin u) := by
+    have hAP : |P.im| ≤ ‖complexBetaOscillatoryK t k (u : ℂ)‖ := by
+      refine (abs_im_le_norm P).trans_eq ?_
+      dsimp only [P]
+      rw [norm_mul, norm_complexBetaAngle_real, one_mul]
+    have h : -(42 / 10 : ℝ) < P.im := by linarith [(abs_le.mp hAP).1]
+    calc
+      _ ≤ -(42 / 10 : ℝ) / (n * Real.sin u) := by
+        simp only [neg_div, neg_le_neg_iff]
+        have he : (42 / 10 : ℝ) / (n * Real.sin u) = (42 / 10) / Real.sin u / n := by
+          simp only [div_div, mul_assoc, mul_comm n (Real.sin u)]
+        rw [he]
+        exact div_le_div_of_nonneg_right
+          (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hs'.le) hn₀.le
+      _ < _ := div_lt_div_of_pos_right h (mul_pos hn₀ hs)
+  have hB : (complexBetaOscillatoryL t k 0).im / n ≤ 6 / n :=
+    div_le_div_of_nonneg_right ((im_le_norm _).trans hL₀.le) hn₀.le
+  have hD : (complexBetaOscillatoryJ t k (u : ℂ)).re -
+      (complexBetaOscillatoryJ t k 0).re ≤ (10 : ℝ) / n := by
+    have hh := (abs_re_le_norm _).trans hJ.le
+    have hh₀ := (abs_re_le_norm _).trans hJ₀
+    have hden := (div_le_div_iff_of_pos_right hn₀).mpr (show (82 / 10 : ℝ) + 5 / 4 ≤ 10 by norm_num)
+    rw [add_div] at hden
+    linarith [(abs_le.mp hh).2, (abs_le.mp hh₀).1]
+  have hQuad := mul_le_mul_of_nonneg_left hD (show 0 ≤ a / n ^ 2 by positivity)
+  have hQuad' : (a / n ^ 2) * (10 / n) ≤ 10 / n ^ 3 := by
+    calc
+      _ ≤ (1 / n ^ 2) * (10 / n) := by gcongr
+      _ = _ := by rw [div_mul_div_comm, one_mul, ← pow_succ]
+  have hNum : 0 < 1 / 5 - (13 : ℝ) / n - 10 / n ^ 3 := by
+    have h1 : (13 : ℝ) / n ≤ 13 / 163 :=
+      div_le_div_of_nonneg_left (by norm_num) (by norm_num) hn
+    have h2 : (10 : ℝ) / n ^ 3 ≤ 10 / 163 ^ 3 :=
+      div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by gcongr)
+    linarith
+  have hScale : (42 / 10 : ℝ) / (13 / 20) / n + 6 / n ≤ 13 / n := by
+    rw [← add_div]
+    exact div_le_div_of_nonneg_right (by norm_num) hn₀.le
+  change -(complexBetaOscillatoryK t k 0).re * ((n + t) / n) +
+      (complexBetaOscillatoryL t k 0).im / n -
+      (a / n ^ 2) * (complexBetaOscillatoryJ t k 0).re <
+    P.im / (n * Real.sin u) - (a / n ^ 2) * (complexBetaOscillatoryJ t k (u : ℂ)).re
+  have hQuadBound := hQuad.trans hQuad'
+  rw [mul_sub] at hQuadBound
+  rw [neg_div] at hP
+  linarith only [hMain, hP, hB, hQuadBound, hNum, hScale]
+
 
 end
 
