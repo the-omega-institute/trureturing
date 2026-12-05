@@ -48,6 +48,10 @@ internal sealed class BergmanQuestion44RefutationDocument : IScribeDocumentDefin
                         + "gives the S3 dimension lower bound and links the fibers for connectivity. "
                         + "The ordered pair embeds the two-element chain, so the same two-chain "
                         + "obstruction still gives abs(S3 times C) = 1. The product with V still "
-                        + "has exactly three coordinates in the chain-product dimension."))),
+                        + "has exactly three coordinates in the chain-product dimension. "
+                        + "For a singleton chain C, S3 times C is order-isomorphic to S3 and has "
+                        + "absorbency 2 by Bergman's (4.2), so both prerequisites still hold and "
+                        + "the upper bound in (4.5) equals the product dimension, "
+                        + "3 + 2 - max(2, 1) = 3."))),
                 DescribeRole.Theorem))));
 }
