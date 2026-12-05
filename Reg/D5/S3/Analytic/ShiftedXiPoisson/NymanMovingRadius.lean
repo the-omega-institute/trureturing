@@ -73,10 +73,10 @@ private theorem zero_gap_mass (k : ℕ) (hk : 0 < k) :
 private def boundsArena : Arena where
   signature := remainderSignature
   Law R := ∀ (m k n : ℕ) {a c : ℝ}, 0 < a → 0 < c → ∀ p : Fin (n + 1) → ℝ,
-    min c c⁻¹ * (c ^ 2) ^ k * higherRemainderMass m k n a p ≤
+    min 1 c⁻¹ * (c ^ 2) ^ k * higherRemainderMass m k n a p ≤
       R.readout () ⟨m, k, n, a⟩ (fun i => c * p i) ∧
     higherRemainderMass m k n a (fun i => c * p i) ≤
-      max c c⁻¹ * (c ^ 2) ^ k * higherRemainderMass m k n a p
+      max 1 c⁻¹ * (c ^ 2) ^ k * higherRemainderMass m k n a p
 
 private theorem negativeBoundsRejected : ¬ boundsArena.Law negativeReadout := by
   intro h
@@ -120,7 +120,7 @@ private def limitArena : Arena where
     (depthRates m a).Perm (List.replicate (d + 1) b ++ depthTail) →
     (List.ofFn fun i => (p i) ^ 2).Perm (List.replicate (g + 1) v ++ gapTail) →
     (∀ r ∈ depthTail, r < b) → (∀ r ∈ gapTail, r < v) →
-    ∀ (u : ℕ → ℝ), (∀ k, 0 < u k) → Tendsto u atTop (𝓝 1) →
+    ∀ (u : ℕ → ℝ), Tendsto u atTop (𝓝 1) →
     let C := (a ^ m)⁻¹ * b ^ (n + 1) *
       reciprocalProduct (depthTail.map (· / b)) (-1) *
       reciprocalProduct (gapTail.map (· / v)) (-1) /
@@ -132,7 +132,7 @@ private theorem zeroLimitRejected : ¬ limitArena.Law zeroReadout := by
   intro h
   have hlim := h 0 0 (a := 1) one_pos (fun _ => 1) (b := 1) (v := 1)
     (by norm_num) 1 0 unitDepthRates unitGapRates (by simp) (by simp)
-    (fun _ => 1) (fun _ => one_pos) tendsto_const_nhds
+    (fun _ => 1) tendsto_const_nhds
   have hlim' : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 1) := by
     simp [zeroReadout, realize, reciprocalProduct] at hlim
   have hz := tendsto_nhds_unique hlim' (tendsto_const_nhds (x := (0 : ℝ)))
@@ -205,10 +205,10 @@ def limitAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanMovingRadius
     definition := none
-    coordinates := #[0, 1, 2, 20]
+    coordinates := #[0, 1, 2, 19]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "fn", "fn", "arg", "body", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
