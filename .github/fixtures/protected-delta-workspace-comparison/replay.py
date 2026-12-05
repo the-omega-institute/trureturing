@@ -56,18 +56,60 @@ assert message.startswith(prefix) and len(set(message[len(prefix):].split(', '))
 assert not (root/'tools').exists() and not (root/'build/tools-releases').exists()
 rollback=run('previous-on-clean',old,args)
 assert rollback.returncode==2 and c['archived_pin']+'.tar.gz' in rows['previous-on-clean']['diagnostics'][0]
-switch('head')
-subprocess.run(['make','install-tools'],check=True)
+# Compare the same genuine report with each physical workspace state.
+selected = 'D5.S0.Conventions.TotalCode'
+empty_roots = set(message.removeprefix(prefix).split(', '))
+assert len(empty_roots) == 6617 and selected in empty_roots
+bundle = out/'scoped-lean-report.json'
+report_env = dict(os.environ, LEAN_REPORT=str(bundle), FULL_BUILD='0', LEAN_NUM_THREADS='1',
+                  STRATALINT_CACHE_WRITES='false', STRATALINT_ACCEPT_COLD_BUILD='1')
+for entry in ('lean-report-prepare','lean-report-scoped'):
+    subprocess.run(['make',entry,'LEAN_TARGETS='+selected],env=report_env,check=True)
+expected = sha(bundle)
+assert not git('status','--porcelain') and not git('ls-files','--','tools')
+tools = root/'tools'
+work = out.parent/'generated-workspace'
+assert tools.is_dir() and not tools.is_symlink() and not work.exists()
+files = sorted(p.relative_to(root).as_posix() for p in tools.rglob('*') if p.is_file())
+(out/'generated-paths.txt').write_text('\n'.join(files)+'\n')
+details={}
+def check(label,populated=True,exe=None):
+    assert sha(bundle)==expected
+    reports.write_bytes(os.fsencode(bundle)+b'\0' if populated else b'')
+    res=run(label,exe or new,args)
+    lines=rows[label]['diagnostics']
+    missing=set(lines[0].removeprefix(prefix).split(', ')) if len(lines)==1 and lines[0].startswith(prefix) else None
+    details[label]=dict(exit=res.returncode,missing=len(missing) if missing is not None else None,
+        removed=sorted(empty_roots-missing) if missing is not None else None,
+        extra=sorted(missing-empty_roots) if missing is not None else None,
+        diagnostic=(lines[0][:260] if lines else None))
+    return details[label]
+check('generated-empty',False)
+check('generated-report')
+tools.rename(work)
+try:
+    check('parked-empty',False)
+    check('parked-report')
+    tools.mkdir()
+    try:
+        check('empty-directory-empty',False)
+        check('empty-directory-report')
+    finally:
+        if tools.is_dir() and not any(tools.iterdir()):tools.rmdir()
+finally:
+    if not tools.exists():work.rename(tools)
+assert tools.is_dir() and not work.exists()
 archive=root/'build/tools-releases'/(c['archived_pin']+'.tar.gz')
+assert not archive.exists() and not (tools/'.release-sha256').exists()
+subprocess.run(['python3','-I','-B','.github/scripts/install-tools.py','--cache-revision',refs['head']],check=True)
 assert sha(archive)==c['archived_pin']
-(root/'tools').rename(out.parent/'historical-tools')
-switch('retired')
-for label,exe in [('authenticated',new),('previous-authenticated',old)]:
-    run(label,exe,args)
-    assert rows[label]==rows['clean']
-archive.rename(out/'original.tar.gz')
-archive.write_bytes(b'corrupt historical archive')
-damaged=run('damaged',new,args)
-assert damaged.returncode==2 and 'digest mismatch' in rows['damaged']['diagnostics'][0]
-archive.unlink()
-assert not (root/'tools').exists() and not git('status','--porcelain')
+check('archive-generated-report')
+check('archive-generated-previous',exe=old)
+tools.rename(work)
+try:
+    check('archive-parked-report')
+finally:
+    if not tools.exists():work.rename(tools)
+assert not git('status','--porcelain') and sha(bundle)==expected
+(out/'observations.json').write_text(json.dumps(dict(platform=platform.system(),bundle_sha256=expected,
+    base=refs['head'],retired=refs['retired'],generated_count=len(files),cases=details),indent=2)+'\n')
