@@ -168,13 +168,6 @@ theorem positiveOrdinateMeasure_Ico {a b : ℝ} (hab : a ≤ b) :
   rw [hright, hmass] at h₂
   linarith
 
-theorem measurable_positiveOrdinateMeasure_closed :
-    Measurable (fun p : ℝ × ℝ => positiveOrdinateMeasure.real (Icc p.1 p.2)) := by
-  let s : Set ((ℝ × ℝ) × ℝ) := {p | p.1.1 ≤ p.2} ∩ {p | p.2 ≤ p.1.2}
-  have hs : MeasurableSet s := (measurableSet_le (by fun_prop) measurable_snd).inter
-    (measurableSet_le measurable_snd (by fun_prop))
-  exact (measurable_measure_prodMk_left (ν := positiveOrdinateMeasure) hs).ennreal_toReal
-
 private theorem count_nat_window_le {A : ℝ} (hA : 0 ≤ A)
     (hunit : ∀ t : ℝ, (Zeta23.Ncount t (t + 1) : ℝ) ≤ A * Real.log (|t| + 3))
     {l B : ℝ} {n : ℕ} (hlog : ∀ m : ℕ, m < n → Real.log (|l + m| + 3) ≤ B) :
