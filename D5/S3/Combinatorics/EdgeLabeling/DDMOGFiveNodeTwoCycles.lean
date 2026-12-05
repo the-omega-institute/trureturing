@@ -426,19 +426,6 @@ private theorem ordered_quad {U V : Finset ℤ} (hu : U.card = 2) (hv : V.card =
   · exact ⟨p, r, s, q, ordered p r s q h hrs (by omega), hsum, Or.inl ⟨rfl, rfl⟩⟩
   · exact ⟨r, p, q, s, ordered r p q s h hpq (by omega), hsum.symm, Or.inr ⟨rfl, rfl⟩⟩
 
-private theorem sign_union {α : Type*} [Fintype α] [DecidableEq α] (w : α → ℤ) (k : ℕ) :
-    positive w k ∪ negative w k = group w k := by
-  ext v
-  simpa [positive, negative, group] using
-    (Int.natAbs_eq_iff (a := w v) (n := k)).symm
-
-private theorem sign_disjoint {α : Type*} [Fintype α] (w : α → ℤ) {k : ℕ} (hk : 0 < k) :
-    Disjoint (positive w k) (negative w k) := by
-  rw [disjoint_left]
-  intro v hp hn
-  simp only [positive, negative, mem_filter, mem_univ, true_and] at hp hn
-  omega
-
 private def RepresentsSides {α : Type*} [Fintype α] (e : α ≃ Fin 16) (w : α → ℤ)
     (side : List ℤ × List ℤ) (k : ℕ) : Prop :=
   let pos := (positive w k).map (octagonLabel e)
@@ -508,7 +495,7 @@ private theorem balanced_side_partition {α : Type*} [Fintype α] (e : α ≃ Fi
     simp only [T, partner_eq k hk, t_eq k hk]
   let U := (positive w q).map L
   let V := (negative w q).map L
-  have uv : Disjoint U V := (disjoint_map L).mpr (sign_disjoint w (positive_mag q hq))
+  have uv : Disjoint U V := (disjoint_map L).mpr (disjoint_signs w (positive_mag q hq))
   obtain ⟨a, b, c, d, quad_order, quad_sum, quad_signs⟩ := ordered_quad
     (by simpa [U] using hpos) (by simpa [V] using hneg) uv (mapped_sum_eq _ _ (bal q hq))
   have quad_union : U ∪ V = {a, b, c, d} := by
@@ -521,7 +508,7 @@ private theorem balanced_side_partition {α : Type*} [Fintype α] (e : α ≃ Fi
       ext x
       simp
   have quad_map : (group w q).map L = ({a, b, c, d} : Finset ℤ) := by
-    rw [← sign_union w q, map_union]
+    rw [← split_group w q, map_union]
     exact quad_union
   have across {i j : ℕ} (hi : i ∈ magnitudes w) (hj : j ∈ magnitudes w) (hne : i ≠ j) :
       Disjoint ((group w i).map L) ((group w j).map L) :=
@@ -564,8 +551,8 @@ private theorem balanced_side_partition {α : Type*} [Fintype α] (e : α ≃ Fi
       · have ht : k ∈ triples := mem_erase.mpr ⟨heq, hk⟩
         have split : s k ∪ t k = group w k := by
           rcases signs k ht with ⟨hs, ht'⟩ | ⟨hs, ht'⟩
-          · rw [hs, ht', sign_union]
-          · rw [hs, ht', union_comm, sign_union]
+          · rw [hs, ht', split_group]
+          · rw [hs, ht', union_comm, split_group]
         have single_mem : single k ∈ S := mem_image_of_mem single ht
         rw [← split, mem_union] at hg
         rcases hg with hv | hv
