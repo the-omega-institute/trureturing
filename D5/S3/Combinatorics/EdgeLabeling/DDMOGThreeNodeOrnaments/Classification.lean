@@ -25,7 +25,7 @@ variable {α : Type*} [Fintype α]
 
 /-- The signed balances partition the total label sum into twice one side from
 each positive magnitude. -/
-private theorem even_label_sum_of_balanced {m n : ℕ}
+theorem even_label_sum_of_balanced {m n : ℕ}
     (offset : α ≃ Fin m) (w : α → ℤ)
     (fits : ∀ v, 0 < (w v).natAbs) (bal : Balanced n offset w) :
     Even (m * n + m * (m + 1) / 2) := by
@@ -50,7 +50,7 @@ private theorem even_label_sum_of_balanced {m n : ℕ}
     omega
   rwa [sum_label n offset, hsum] at evenSum
 
-private theorem no_triangles_of_mod_four_two {n p : ℕ}
+theorem no_triangles_of_mod_four_two {n p : ℕ}
     (offset : Fin p × Fin 3 ≃ Fin (p * 3))
     (fits : ∀ v, 0 < (rowWeight offset v).natAbs)
     (bal : Balanced n offset (rowWeight offset)) (hp : p % 4 = 2) : False := by
