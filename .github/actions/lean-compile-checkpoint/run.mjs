@@ -22,9 +22,24 @@ mkdirSync(archiveDir, {recursive: true});
 function progress(command, dir) {
   execFileSync('python3', ['-B', helper, command, dir], {stdio: 'inherit'});
 }
+function stageBuildCommand() {
+  const workspace = env.GITHUB_WORKSPACE || process.cwd();
+  const profile = join(workspace, 'Meta', 'compile-layer-build');
+  if (existsSync(join(profile, 'mise.toml'))) {
+    console.log('LEAN_COMPILE_LAYER_BUILD_RUNTIME stage=' + stage);
+    return ['env', 'MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml',
+      'MISE_CEILING_PATHS=' + join(workspace, 'Meta'), 'MISE_TRUSTED_CONFIG_PATHS=' + profile,
+      'mise', '-C', profile, 'exec', 'http:trureturing-compiled-judge-runtime', '--',
+      'trureturing-compiled-judge-runtime', '--host-root', workspace, 'build-compile-layer', ...options];
+  }
+  if (!existsSync(join(workspace, 'Meta', 'tools-release.json'))) {
+    throw new Error('Missing the compiler layer build profile at Meta/compile-layer-build/mise.toml');
+  }
+  return ['python3', api, 'build', ...options];
+}
 function compiler(seconds, probe, out) {
   const command = ['tools/scripts/report/report-supervisor.sh',
-    '--role', 'lean-layer-' + stage, '--', 'python3', api, 'build', ...options];
+    '--role', 'lean-layer-' + stage, '--', ...stageBuildCommand()];
   return new Promise((resolve, reject) => {
     // The supervisor owns the compiler's process group and reaps it before packing.
     const proc = spawn('bash', probe ? command : ['.github/actions/lean-compile-layer/measure.sh', 'bash', ...command], {
