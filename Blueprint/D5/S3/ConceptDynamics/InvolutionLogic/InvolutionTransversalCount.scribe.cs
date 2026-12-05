@@ -48,8 +48,7 @@ internal sealed class InvolutionTransversalCountDocument : IScribeDocumentDefini
                             + "dropped from this form: on the natural numbers times the Booleans, "
                             + "with the involution that flips the Boolean coordinate, the "
                             + "transversals form an infinite set, whose natural-number "
-                            + "cardinality is 0, while the right-hand side is 2^0 = 1. Both "
-                            + "examples are checked by compiled Lean examples in the module. "
+                            + "cardinality is 0, while the right-hand side is 2^0 = 1. "
                             + "Infinite carriers are covered by the cardinal form below.")),
                     Paragraph(Text(
                         "No decidability instance is assumed; the condition of the "

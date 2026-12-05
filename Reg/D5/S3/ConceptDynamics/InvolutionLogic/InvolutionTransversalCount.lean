@@ -2,6 +2,8 @@ import D5.S3.ConceptDynamics.InvolutionLogic.InvolutionTransversalCount
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
 
+/-! Source audit for the realizing laws of the finite and infinite orbit-transversal counts. -/
+
 namespace Reg.D5.S3.ConceptDynamics.InvolutionLogic.InvolutionTransversalCount
 
 open _root_.D5.S3.ConceptDynamics.InvolutionLogic.InvolutionTransversal
@@ -33,12 +35,13 @@ private theorem card_liftedBool : Nat.card (ULift.{u} Bool) = 2 := by
 
 private theorem liftedNot_count :
     Nat.card {set : Set (ULift.{u} Bool) // OrbitTransversal liftedNot set} = 2 := by
-  rw [nat_card_orbitTransversal_eq liftedNot_involutive, if_neg liftedNot_fixedPointFree,
+  rw [nat_card_orbitTransversal_eq liftedNot_involutive, ite_eq_right liftedNot_fixedPointFree,
     card_liftedBool]
+  norm_num
 
 private theorem id_count :
     Nat.card {set : Set (ULift.{u} Bool) // OrbitTransversal id set} = 0 := by
-  rw [nat_card_orbitTransversal_eq id_involutive, if_pos ⟨⟨true⟩, rfl⟩]
+  rw [nat_card_orbitTransversal_eq id_involutive, ite_eq_left ⟨⟨true⟩, rfl⟩]
 
 /-! ### Finite carriers -/
 
@@ -71,7 +74,7 @@ abbrev finiteArena : Arena where
 private theorem finiteZero_fails : ¬finiteArena.{u}.Law finiteZero := by
   intro law
   have atSwap := @law (ULift.{u} Bool) _ liftedNot liftedNot_involutive
-  rw [if_neg liftedNot_fixedPointFree, card_liftedBool] at atSwap
+  rw [ite_eq_right liftedNot_fixedPointFree, card_liftedBool] at atSwap
   change (0 : ℕ) = 2 ^ (2 / 2) at atSwap
   norm_num at atSwap
 
@@ -181,7 +184,7 @@ private theorem id_pair_involutive :
 private theorem infiniteZero_fails : ¬infiniteArena.{u}.Law infiniteZero := by
   intro law
   have atSwap := @law (ULift.{u} (ℕ × Bool)) _ liftedPairSwap liftedPairSwap_involutive
-  rw [if_neg liftedPairSwap_fixedPointFree] at atSwap
+  rw [ite_eq_right liftedPairSwap_fixedPointFree] at atSwap
   change (0 : Cardinal.{u}) = 2 ^ Cardinal.mk (ULift.{u} (ℕ × Bool)) at atSwap
   exact (Cardinal.power_ne_zero _ two_ne_zero) atSwap.symm
 
@@ -193,7 +196,7 @@ private theorem infiniteActual_depends :
     Cardinal.mk {set : Set (ULift.{u} (ℕ × Bool)) // OrbitTransversal id set}
   rw [mk_orbitTransversal_eq_of_infinite liftedPairSwap_involutive,
     mk_orbitTransversal_eq_of_infinite id_pair_involutive,
-    if_neg liftedPairSwap_fixedPointFree, if_pos ⟨⟨(0, true)⟩, rfl⟩]
+    ite_eq_right liftedPairSwap_fixedPointFree, ite_eq_left ⟨⟨(0, true)⟩, rfl⟩]
   exact Cardinal.power_ne_zero _ two_ne_zero
 
 def infiniteFamily :

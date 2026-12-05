@@ -9,6 +9,18 @@
 import D5.S3.ConceptDynamics.InvolutionLogic.InvolutionTransversal
 import Mathlib.SetTheory.Cardinal.Arithmetic
 
+/-! Library-search audit trail (2026-12-05):
+* Repository searches for `OrbitTransversal`, for `Function.Involutive` together with a
+  cardinality, and for `2 ^ (Nat.card _ / 2)` found the defining module of orbit
+  transversals, which proves only that a transversal forces a fixed-point-free involution
+  and that the involution maps a transversal onto its complement; no count is recorded.
+* Pinned Mathlib supplies parity facts only: `Equiv.Perm.card_fixedPoints_modEq` and
+  `MonoidHom.FixedPointFree.odd_card_of_involutive`; no lemma counts the subsets meeting
+  every orbit of an involution in exactly one point.
+* The proof uses `Cardinal.mk_set`, `Cardinal.mk_sum_compl`, `Cardinal.mk_image_eq`,
+  `Cardinal.add_eq_self`, and a well-order of the carrier to choose a reference
+  transversal. -/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -62,7 +74,7 @@ private noncomputable def transversalsEquivSet
       intro x
       have partner := referenceTransversal x
       have back := involutive x
-      simp only [Set.mem_setOf_eq, back]
+      simp only [Set.mem_ofPred_eq, back]
       by_cases inReference : x ∈ reference <;> tauto⟩
   left_inv set := by
     apply Subtype.ext
@@ -76,11 +88,11 @@ private noncomputable def transversalsEquivSet
         exact ⟨a.2, inSet⟩
       · rintro ⟨inReference, inSet⟩
         exact ⟨⟨y, inReference⟩, inSet, rfl⟩
-    simp only [Set.mem_setOf_eq, keptIff]
+    simp only [Set.mem_ofPred_eq, keptIff]
     by_cases inReference : x ∈ reference <;> tauto
   right_inv kept := by
     ext a
-    simp only [Set.mem_setOf_eq, Subtype.val_injective.mem_set_image, a.2,
+    simp only [Set.mem_ofPred_eq, Subtype.val_injective.mem_set_image, a.2,
       not_true_eq_false, false_and, or_false, true_and]
 
 /-- A transversal and its complement are matched by the involution, so the carrier has
@@ -124,9 +136,9 @@ theorem nat_card_orbitTransversal_eq
     Nat.card {set : Set X // OrbitTransversal involution set} =
       if ∃ x, involution x = x then 0 else 2 ^ (Nat.card X / 2) := by
   split_ifs with fixed
-  · haveI := isEmpty_of_fixedPoint fixed
+  · have := isEmpty_of_fixedPoint fixed
     exact Nat.card_of_isEmpty
-  · push_neg at fixed
+  · push Not at fixed
     obtain ⟨reference, count, halving⟩ :=
       mk_transversals_of_fixedPointFree involutive fixed
     have halvingNat : Nat.card X = Nat.card reference + Nat.card reference := by
@@ -136,7 +148,7 @@ theorem nat_card_orbitTransversal_eq
       omega
     rw [halvingNat, half]
     apply Nat.cast_injective (R := Cardinal.{u})
-    rw [Nat.cast_card, count, Nat.cast_pow, Nat.cast_card, Nat.cast_ofNat]
+    rw [Nat.cast_card, count, Nat.cast_pow, Nat.cast_ofNat, ← power_natCast, Nat.cast_card]
 
 open scoped Classical in
 /-- An involution of an infinite type has no orbit transversal when it fixes a point, and
@@ -147,14 +159,14 @@ theorem mk_orbitTransversal_eq_of_infinite
     #{set : Set X // OrbitTransversal involution set} =
       if ∃ x, involution x = x then 0 else 2 ^ #X := by
   split_ifs with fixed
-  · haveI := isEmpty_of_fixedPoint fixed
+  · have := isEmpty_of_fixedPoint fixed
     exact mk_eq_zero _
-  · push_neg at fixed
+  · push Not at fixed
     obtain ⟨reference, count, halving⟩ :=
       mk_transversals_of_fixedPointFree involutive fixed
     have infiniteReference : ℵ₀ ≤ #reference := by
       by_contra small
-      push_neg at small
+      push Not at small
       have finiteCarrier : #X < ℵ₀ := halving ▸ add_lt_aleph0 small small
       exact (not_lt_of_ge (infinite_iff.mp ‹Infinite X›)) finiteCarrier
     rw [count, halving, add_eq_self infiniteReference]
@@ -162,18 +174,18 @@ theorem mk_orbitTransversal_eq_of_infinite
 /-- The swap of the two Booleans has two transversals, `{true}` and `{false}`. -/
 example : Nat.card {set : Set Bool // OrbitTransversal not set} = 2 := by
   rw [nat_card_orbitTransversal_eq Bool.involutive_not,
-    if_neg (by decide : ¬∃ b : Bool, (!b) = b)]
+    ite_eq_right (by decide : ¬∃ b : Bool, (!b) = b)]
   simp
 
 /-- The identity of the Booleans fixes a point and has no transversal. -/
 example : Nat.card {set : Set Bool // OrbitTransversal id set} = 0 := by
-  rw [nat_card_orbitTransversal_eq (fun _ => rfl), if_pos ⟨true, rfl⟩]
+  rw [nat_card_orbitTransversal_eq (fun _ => rfl), ite_eq_left ⟨true, rfl⟩]
 
 /-- The antipodal map of the eight vertices of the three-cube has `2 ^ 4 = 16`
 transversals. -/
 example :
     Nat.card {set : Set (Fin 3 → Bool) // OrbitTransversal (fun x i => !x i) set} = 16 := by
-  rw [nat_card_orbitTransversal_eq (fun x => funext fun i => Bool.not_not (x i)), if_neg]
+  rw [nat_card_orbitTransversal_eq (fun x => funext fun i => Bool.not_not (x i)), ite_eq_right]
   · simp
   · rintro ⟨x, fixed⟩
     have atZero := congrFun fixed 0
@@ -198,7 +210,7 @@ example :
     have second1 := secondTransversal 1
     have second2 := secondTransversal 2
     ext x
-    fin_cases x <;> simp_all <;> tauto
+    fin_cases x <;> simp_all
   have atMost := Nat.card_le_card_of_injective _ injective
   rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at atMost
   rw [Nat.card_eq_fintype_card (α := Fin 4), Fintype.card_fin]
@@ -216,7 +228,7 @@ example :
     rintro ⟨⟨n, b⟩, fixed⟩
     cases b <;> simp at fixed
   have count := mk_orbitTransversal_eq_of_infinite involutive
-  rw [if_neg noFixed] at count
+  rw [ite_eq_right noFixed] at count
   have infiniteTransversals :
       Infinite {set : Set (ℕ × Bool) // OrbitTransversal (fun p => (p.1, !p.2)) set} := by
     rw [infinite_iff, count]
