@@ -1,10 +1,10 @@
-import D5.S3.Quantum.AURICOmega.Klein64MatrixEntryHeight
+import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
 import Reg.Support.SingleDependentReadout
 import LeanInformationAuditInterface.Contract.Registration
 
-namespace Reg.D5.S3.Quantum.AURICOmega.Klein64MatrixEntryHeight
+namespace Reg.D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
 
-open _root_.D5.S3.Quantum.AURICOmega.Klein64MatrixEntryHeight
+open _root_.D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
 open _root_.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
@@ -21,12 +21,13 @@ private def erased : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (D : ℕ), 0 < D → ∀ (a b : ℤ), (∃ u v w : ℤ, a*u + b*v + (D:ℤ)*w = 1) →
-    IsLeast {H : ℕ | 0 < H ∧ clears H (output ((a : ℚ) / D) ((b : ℚ) / D))}
-      (R.readout () ⟨D, a⟩ b)
+    let h := R.readout () ⟨D, a⟩ b
+    IsLeast {H : ℕ | 0 < H ∧ clears H (output ((a : ℚ) / D) ((b : ℚ) / D))} h ∧
+      ∀ H : ℕ, clears H (output ((a : ℚ) / D) ((b : ℚ) / D)) ↔ h ∣ H
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have impossible := (h 1 (by decide) 1 0 ⟨0,0,1,by norm_num⟩).1.1
+  have impossible := (h 1 (by decide) 1 0 ⟨0,0,1,by norm_num⟩).1.1.1
   exact (Nat.lt_irrefl 0) impossible
 
 def source : Registration arena (type_of% @exact_height) where
@@ -42,7 +43,7 @@ def source : Registration arena (type_of% @exact_height) where
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@exact_height) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.AURICOmega.Klein64MatrixEntryHeight.exact_height.__information_unit
+  unitName := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight.exact_height.__information_unit
   realizationName := ``source
   realizationSource := none
   generated := false
@@ -59,11 +60,11 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64MatrixEntryHeight
+    owner := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
     definition := none
     coordinates := #[0, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "value"]
       stateBinder := 3
       functionOperand := false
       stateOperand := none
@@ -72,4 +73,4 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Quantum.AURICOmega.Klein64MatrixEntryHeight
+end Reg.D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight

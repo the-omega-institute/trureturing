@@ -1,6 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.AURICOmega.RationalPreparation;
 
 internal sealed class Klein64MatrixEntryHeightDocument : IScribeDocumentDefinition
 {
@@ -9,7 +9,7 @@ internal sealed class Klein64MatrixEntryHeightDocument : IScribeDocumentDefiniti
         H("Matrix-entry height of a rational two-sheet output"),
         Blocks(Describe.Lean(
             DescribeId.Create("klein64-matrix-entry-height"),
-            DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/Klein64MatrixEntryHeight.exact_height"),
+            DeclarationHandle.Create("D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64MatrixEntryHeight.exact_height"),
             H("Least positive common denominator"),
             StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(),
@@ -20,7 +20,7 @@ internal sealed class Klein64MatrixEntryHeightDocument : IScribeDocumentDefiniti
                     + "au + bv + Dw = 1: Bézout gives it for a primitive triple, and every common divisor "
                     + "divides the left side. The least positive integer that clears every entry of the "
                     + "eight-by-eight rational output matrix equals 4D when both D and b are odd and "
-                    + "a is even. In every other case it equals 8D.")),
+                    + "a is even. In every other case it equals 8D. Every natural multiplier clears all entries exactly when it is a multiple of this denominator. Zero clears them as its zero multiple.")),
                 Paragraph(Text(
                     "The potentially nonzero entries have numerators D+b, D−b and a over 8D. "
                     + "A common clearing multiplier must be divisible by 4D, by a Bézout identity "

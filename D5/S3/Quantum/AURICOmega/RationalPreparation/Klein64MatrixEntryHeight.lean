@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/AURICOmega/Klein64MatrixEntryHeight
+/- GID: D5/S3/Quantum/AURICOmega/RationalPreparation/Klein64MatrixEntryHeight
    generality: I
-   mirror-B: D5/B/S3/Quantum/AURICOmega/Klein64MatrixEntryHeight
+   mirror-B: D5/B/S3/Quantum/AURICOmega/RationalPreparation/Klein64MatrixEntryHeight
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -14,7 +14,7 @@ import Mathlib.Tactic.Tauto
 import Mathlib.Tactic.NormNum
 
 open D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
-namespace D5.S3.Quantum.AURICOmega.Klein64MatrixEntryHeight
+namespace D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
 
 /-- Every entry of a rational density matrix becomes integral after multiplication by H. -/
 def clears (H : ℕ) (M : State) : Prop := ∀ i j, ∃ z : ℤ, (H:ℚ)*M i j=z
@@ -147,12 +147,13 @@ private theorem exact_height_of_gcd (D : ℕ) (hd : 0<D) (a b : ℤ) (prim : (a.
   · intro n hn
     exact Nat.le_of_dvd hn.1 ((clears_iff _ D hd a b prim).1 hn.2)
 
-/-- The least positive common denominator of the actual eight-by-eight rational output.
+/-- All natural clearing multipliers and the least positive denominator of the eight-by-eight output.
 The integer Bézout certificate expresses primitivity of the coordinate triple. -/
 theorem exact_height (D : ℕ) (hd : 0 < D) (a b : ℤ)
     (prim : ∃ u v w : ℤ, a*u + b*v + (D:ℤ)*w = 1) :
-    IsLeast {H : ℕ | 0 < H ∧ clears H (output ((a:ℚ)/D) ((b:ℚ)/D))} (height D a b) := by
-  apply exact_height_of_gcd D hd a b
+    let h := height D a b
+    IsLeast {H : ℕ | 0 < H ∧ clears H (output ((a:ℚ)/D) ((b:ℚ)/D))} h ∧
+      ∀ H : ℕ, clears H (output ((a:ℚ)/D) ((b:ℚ)/D)) ↔ h ∣ H := by
   obtain ⟨u,v,w,c⟩ := prim
   let g := (a.gcd b).gcd D
   have gab : (g:ℤ) ∣ (a.gcd b : ℤ) := by exact_mod_cast Nat.gcd_dvd_left (a.gcd b) D
@@ -161,6 +162,7 @@ theorem exact_height (D : ℕ) (hd : 0 < D) (a b : ℤ)
   have gb := gab.trans (Int.gcd_dvd_right a b)
   have h := dvd_add (dvd_add (dvd_mul_of_dvd_left ga u) (dvd_mul_of_dvd_left gb v)) (dvd_mul_of_dvd_left gd w)
   rw [c] at h
-  exact Nat.dvd_one.mp (show g ∣ 1 by exact_mod_cast h)
+  have primitive : (a.gcd b).gcd D = 1 := Nat.dvd_one.mp (show g ∣ 1 by exact_mod_cast h)
+  exact ⟨exact_height_of_gcd D hd a b primitive, fun H => clears_iff H D hd a b primitive⟩
 
-end D5.S3.Quantum.AURICOmega.Klein64MatrixEntryHeight
+end D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
