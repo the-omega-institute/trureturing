@@ -144,7 +144,7 @@ def massAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass
     definition := none
-    coordinates := #[0, 1, 2, 4, 13, 14, 15, 16, 20]
+    coordinates := #[0, 1, 2, 4, 13, 14, 15, 16, 19, 20]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body",
