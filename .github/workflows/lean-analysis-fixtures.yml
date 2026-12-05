@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - retired-pin-registration
+          - hosted-source-prerequisite
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'retired-pin-registration' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'hosted-source-prerequisite' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,18 +239,18 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  retired-pin-registration:
+  hosted-source-prerequisite:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'retired-pin-registration' &&
-      github.ref == 'refs/heads/integration-ci-retired-pin-registration-861b5bddec'
+      inputs.suite == 'hosted-source-prerequisite' &&
+      github.ref == 'refs/heads/integration-ci-hosted-source-prerequisite-861b5bddec'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-26, ubuntu-24.04-arm]
+        runner: [ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
@@ -275,10 +275,10 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/retired-pin-registration
+          sparse-checkout: .github/fixtures/hosted-source-prerequisite
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
-        run: cp controller/.github/fixtures/retired-pin-registration/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+        run: cp controller/.github/fixtures/hosted-source-prerequisite/replay.py "$RUNNER_TEMP/test-scope-replay.py"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
@@ -307,7 +307,7 @@ jobs:
         if: runner.os == 'macOS'
         with:
           python-version: '3.13'
-      - name: Compare the original lock and its FILEMAP declaration through both entry points
+      - name: Compare the original and independent protected source prerequisite
         run: |
           mkdir -p "$RUNNER_TEMP/test-scope-replay"
           uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
@@ -316,7 +316,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-pin-registration-${{ matrix.runner }}
+          name: hosted-source-prerequisite-${{ matrix.runner }}
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/
