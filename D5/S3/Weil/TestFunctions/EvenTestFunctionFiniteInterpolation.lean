@@ -18,6 +18,15 @@ import D5.S3.Weil.InterpolationJets.QuantitativeEvenSeed
    * Pinned Mathlib supplies square-factorization, Lagrange interpolation,
      derivative support, integration by parts, and real-line dilation. -/
 
+/-! # Finite interpolation by even Weil tests
+
+A finite set of complex nodes with no distinct opposite pair admits
+arbitrary assigned transform values from a single even Weil test.
+The construction interpolates at the squared nodes and applies a
+polynomial in even derivatives to a seed whose transform is nonzero
+at each node. The support variants include a test supported in `[-1, 1]`.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -222,7 +231,8 @@ theorem fourierLaplace_evenPolynomialDifferential
       funext x
       ring]
     rw [integral_const_mul,
-      FourierLaplaceClosedStripDecay.fourier_laplace_iterate_deriv (2 * k) psi psi.contDiff psi.hasCompactSupport z]
+      FourierLaplaceClosedStripDecay.fourier_laplace_iterate_deriv
+        (2 * k) psi psi.contDiff psi.hasCompactSupport z]
     rfl
   simp_rw [htermTransform]
   rw [Polynomial.eval_eq_sum]
