@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - retired-ledger-make-entries
+          - combined-retired-reg-filemap
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-ledger-make-entries' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'combined-retired-reg-filemap' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,11 +239,11 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  retired-ledger-make-entries:
+  combined-retired-reg-filemap:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'retired-ledger-make-entries' &&
-      github.ref == 'refs/heads/integration-ci-retired-ledger-make-entries-3f7bcdaafd-tests'
+      inputs.suite == 'combined-retired-reg-filemap' &&
+      github.ref == 'refs/heads/integration-ci-combined-retired-reg-filemap-f355a0fed8'
     permissions:
       contents: read
       actions: read
@@ -251,13 +251,14 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        entry: [deposit, deposit-uncovered, frozen-refresh, test]
+        entry: [deposit, deposit-uncovered, frozen-refresh, test, filemap]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 360
     env:
       LEAN_NUM_THREADS: '1'
       PUBLIC_ENTRY: ${{ matrix.entry }}
-      TEST_HOST_CANDIDATE: '3f7bcdaafd75f4127f06562bd0d2ba09462ca684'
+      CHECKER_ROLLBACK: 'b6ab56e9b9e159c742125b436dfffbfb41ea18ab'
+      TEST_HOST_CANDIDATE: 'f355a0fed8421478297a7e6f7563e638774573cc'
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -276,14 +277,20 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/retired-ledger-make-entries
+          sparse-checkout: .github/fixtures/combined-retired-reg-filemap
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
-        run: cp controller/.github/fixtures/retired-ledger-make-entries/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+        run: |
+          case "$PUBLIC_ENTRY" in
+            filemap) replay=filemap.py ;;
+            frozen-refresh) replay=frozen.py ;;
+            *) replay=replay.py ;;
+          esac
+          cp "controller/.github/fixtures/combined-retired-reg-filemap/$replay" "$RUNNER_TEMP/test-scope-replay.py"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: '3f7bcdaafd75f4127f06562bd0d2ba09462ca684'
+          ref: 'f355a0fed8421478297a7e6f7563e638774573cc'
           fetch-depth: 2
           persist-credentials: false
       - name: Check the runner and fixed host revision
@@ -337,7 +344,7 @@ jobs:
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Fetch the historical deposit base
-        run: git fetch --no-tags --depth=1 origin f6bfe8bd3a1a66efd17684ffa8f58ab7d137c5c3
+        run: git fetch --no-tags --depth=1 origin f6bfe8bd3a1a66efd17684ffa8f58ab7d137c5c3 b6ab56e9b9e159c742125b436dfffbfb41ea18ab
       - name: Resolve the pinned Reg interface
         run: lake -d Reg env true
       - name: Run the selected public Make command
@@ -345,7 +352,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: retired-ledger-make-entries-${{ matrix.entry }}
+          name: combined-retired-reg-filemap-${{ matrix.entry }}
           path: ${{ runner.temp }}/ledger-entry-results/
           if-no-files-found: error
           retention-days: 7
