@@ -18,7 +18,7 @@ internal sealed class DDMOGFourNodeOrnamentsDocument : IScribeDocumentDefinition
                 LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality")),
             Blocks(
                 Paragraph(Text("Fix a finite oriented base G and a DDM labeling g, and let n be "
-                    + "its order. A(L) means that L is at least three and two disjoint directed "
+                    + "its order. The attachment predicate means that two disjoint directed "
                     + "L-cycles admit a bijective labeling onto the integers from n+1 through "
                     + "n+2L that makes their unshifted weighted sum with G a DDMOG with exactly "
                     + "four incident base vertices. The sum retains the arcs and labels of G. "
@@ -53,16 +53,42 @@ internal sealed class DDMOGFourNodeOrnamentsDocument : IScribeDocumentDefinition
 
     private static Formula Statement()
     {
-        var n = F.Id("n");
+        var vertices = F.Id("V");
+        var graph = F.Id("G");
+        var labeling = F.Id("g");
         var length = F.Id("L");
-        var order = new Formula.Relation(D(4), FormulaRelationOperator.LessThanOrEqual, n);
-        var attainment = new Formula.Logic(order, FormulaLogicOperator.Implies, Feasible(D(8)));
-        var bounds = new Formula.Logic(order, FormulaLogicOperator.And,
-            new Formula.Relation(D(8), FormulaRelationOperator.LessThanOrEqual, length));
-        var exclusion = new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("L"), F.Id("Nat"),
-            new Formula.Logic(Feasible(length), FormulaLogicOperator.Implies, bounds));
-        return new Formula.Logic(attainment, FormulaLogicOperator.And, exclusion);
+        var order = Le(D(4), Apply(Qualified("Fintype", "card"), vertices));
+        var attainment = Implies(order, Attachment(graph, labeling, D(8)));
+        var feasible = And(Le(D(3), length), Attachment(graph, labeling, length));
+        var exclusion = All("L", F.Id("Nat"), Implies(feasible, And(order, Le(D(8), length))));
+        var hypotheses = Implies(Apply(Qualified("Std", "Asymm"),
+            Apply(Qualified("Digraph", "Adj"), graph)),
+            Implies(Call("IsDDMLabeling", graph, labeling), And(attainment, exclusion)));
+        return All("V", F.Id("Type"), Seq(OpenBracket, Call("Fintype", vertices), CloseBracket, Sp,
+            All("G", Call("Digraph", vertices),
+                All("g", new Formula.TypeArrow(vertices, F.Id("Int")), hypotheses))));
     }
 
-    private static Formula Feasible(Formula length) => new Formula.Apply(F.Id("A"), [length]);
+    private static Formula Attachment(Formula graph, Formula labeling, Formula length)
+    {
+        var positions = Apply(Qualified("WeightedSum", "Positions"), D(2), length);
+        var cycles = Apply(Qualified("WeightedSum", "cycles"), D(2), length);
+        var predicate = Apply(Qualified("WeightedSum", "UnshiftedAttachment"),
+            D(4), graph, labeling, cycles, F.Id("h"));
+        return new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("h"),
+            new Formula.TypeArrow(positions, F.Id("Int")), predicate);
+    }
+
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create(name), type, body);
+    private static Formula Le(Formula left, Formula right) =>
+        new Formula.Relation(left, FormulaRelationOperator.LessThanOrEqual, right);
+    private static Formula And(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.And, right);
+    private static Formula Implies(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.Implies, right);
+    private static Formula Name(string name) => Seq(Operatorname, Grp(F.Id(name)));
+    private static Formula Qualified(string qualifier, string name) => Seq(Name(qualifier), Dot, Name(name));
+    private static Formula Call(string name, params Formula[] args) => Apply(Name(name), args);
+    private static Formula Apply(Formula function, params Formula[] args) => new Formula.Apply(function, [.. args]);
 }

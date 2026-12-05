@@ -6,7 +6,7 @@ The least common length for two directed cycles with four attachment nodes.
 
 **Theorem 1.1 (Two directed cycles with four attachment nodes).**
 
-$$\left(4 \le n \Rightarrow A\left(8\right)\right) \land \left(\forall L \in Nat,\; A\left(L\right) \Rightarrow \left(4 \le n \land 8 \le L\right)\right)$$
+$$\forall V \in Type,\; [\operatorname{Fintype}\left(V\right)] \forall G \in \operatorname{Digraph}\left(V\right),\; \forall g \in V \to Int,\; \operatorname{Std}.\operatorname{Asymm}\left(\operatorname{Digraph}.\operatorname{Adj}\left(G\right)\right) \Rightarrow \left(\operatorname{IsDDMLabeling}\left(G, g\right) \Rightarrow \left(\left(4 \le \operatorname{Fintype}.\operatorname{card}\left(V\right) \Rightarrow \left(\exists h \in \operatorname{WeightedSum}.\operatorname{Positions}\left(2, 8\right) \to Int,\; \operatorname{WeightedSum}.\operatorname{UnshiftedAttachment}\left(4, G, g, \operatorname{WeightedSum}.\operatorname{cycles}\left(2, 8\right), h\right)\right)\right) \land \left(\forall L \in Nat,\; \left(3 \le L \land \left(\exists h \in \operatorname{WeightedSum}.\operatorname{Positions}\left(2, L\right) \to Int,\; \operatorname{WeightedSum}.\operatorname{UnshiftedAttachment}\left(4, G, g, \operatorname{WeightedSum}.\operatorname{cycles}\left(2, L\right), h\right)\right)\right) \Rightarrow \left(4 \le \operatorname{Fintype}.\operatorname{card}\left(V\right) \land 8 \le L\right)\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeOrnaments.twoCycles_fourNode_minimum` (`✓ std3`). ∎
 
@@ -16,7 +16,7 @@ $$\left(4 \le n \Rightarrow A\left(8\right)\right) \land \left(\forall L \in Nat
 
 *Commentary.*
 
-Fix a finite oriented base G and a DDM labeling g, and let n be its order. A(L) means that L is at least three and two disjoint directed L-cycles admit a bijective labeling onto the integers from n+1 through n+2L that makes their unshifted weighted sum with G a DDMOG with exactly four incident base vertices. The sum retains the arcs and labels of G. This is the p = 2, s = 4 case of Question 1.10. <https://arxiv.org/html/2611.10196v1#S1.Thmtheorem4> <https://arxiv.org/html/2611.10196v1#S1.Thmtheorem5> <https://arxiv.org/html/2611.10196v1#S1.Thmtheorem10>
+Fix a finite oriented base G and a DDM labeling g, and let n be its order. The attachment predicate means that two disjoint directed L-cycles admit a bijective labeling onto the integers from n+1 through n+2L that makes their unshifted weighted sum with G a DDMOG with exactly four incident base vertices. The sum retains the arcs and labels of G. This is the p = 2, s = 4 case of Question 1.10. <https://arxiv.org/html/2611.10196v1#S1.Thmtheorem4> <https://arxiv.org/html/2611.10196v1#S1.Thmtheorem5> <https://arxiv.org/html/2611.10196v1#S1.Thmtheorem10>
 
 For each cycle vertex, its predecessor label minus its successor label is its internal weight. A positive weight sends an arc to the base vertex with that magnitude as its label, and a negative weight receives an arc from that base vertex. The four magnitudes lie between 1 and n, so n is at least four. The two signed label sums must agree at each magnitude. Each magnitude therefore needs at least three vertices, giving L at least six.
 
