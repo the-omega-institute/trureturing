@@ -12,14 +12,17 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/WeilEF/FullLineAssembly.lean — the R → ∞ assembly of
-`full_line_identity` from: rectangle_identity (Contour), the majorant pack + heights +
-vertical limits (FullLine), horizontal_vanish (Horizontal), zero_sum_limit (ZeroSumLimit).
--/
 import D5.S3.Weil.ZetaExplicit.FullLine
 import D5.S3.Weil.ZetaExplicit.Horizontal
 import D5.S3.Weil.ZetaExplicit.ZeroSumLimit
+
+/-!
+# The full-line explicit formula
+
+`full_line_identity` takes the rectangle identity along good heights
+using the vertical limits in `FullLine`, the vanishing horizontal sides
+from `Horizontal`, and the zero-sum limit from `ZeroSumLimit`.
+-/
 
 noncomputable section
 
@@ -46,7 +49,7 @@ good_heights + digamma growth + the 1/R² decay of H):
 (1/2π)∫ [H(c+it) + H(1−c−it)]·Λ'/Λ(c+it) dt = Σ_ρ m_ρ H(ρ) − H(0) − H(1),
 with the zero-side sum the (absolutely convergent) tsum over the carrier. -/
 theorem full_line_identity (hs : ZetaSeam) {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k)
-    (hkc : HasCompactSupport k) {c : ℝ} (hc1 : 1 < c) (hc2 : c ≤ 3/2) :
+    (hkc : HasCompactSupport k) {c : ℝ} (hc1 : 1 < c) (hc2 : c ≤ 3 / 2) :
     (1 / (2 * Real.pi) : ℂ) * ∫ t : ℝ, (Hfn k ((c:ℂ) + t * I) + Hfn k (1 - c - t * I))
         * logDeriv completedRiemannZeta ((c:ℂ) + t * I)
       = (∑' ρ : (zetaZeros hs).carrier, ((zetaZeros hs).mult ρ : ℂ) * Hfn k ρ)
@@ -79,7 +82,8 @@ theorem full_line_identity (hs : ZetaSeam) {k : ℝ → ℂ} (hk : ContDiff ℝ 
     rw [show ∀ A B V₁ V₂ : ℂ, A - B + V₁ - V₂ = (A - B) + (V₁ - V₂) from fun _ _ _ _ => by ring, hv,
       smul_eq_mul, mul_add, inv_two_pi_I_mul_I]
   -- LHS → (1/2π) ∫ F
-  have hL : Tendsto (fun j : ℕ => RectangleIntegral' f (((1 - c : ℝ) : ℂ) - R j * I) ((c : ℝ) + R j * I))
+  have hL : Tendsto (fun j : ℕ =>
+      RectangleIntegral' f (((1 - c : ℝ) : ℂ) - R j * I) ((c : ℝ) + R j * I))
       atTop (𝓝 ((1 / (2 * Real.pi) : ℂ) * ∫ t, Fline k c t)) := by
     have h := ((hHbot.sub hHtop).const_mul (1 / (2 * Real.pi * I) : ℂ)).add
       (hV.const_mul (1 / (2 * Real.pi) : ℂ))
