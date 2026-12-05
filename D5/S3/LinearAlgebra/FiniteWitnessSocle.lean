@@ -185,8 +185,7 @@ theorem quotientSpan_sup_eq_inf (s : V →ₗ[K] B) (hs : Function.Surjective s)
 its finite witness among all competing quotients of length at most its own.
 Here `q` identifies the first quotient with its product of local algebras and
 `s` is surjective on the common finite scheme. -/
-theorem finite_witness_unique [Finite ι] [∀ i, FiniteDimensional K (A i)]
-    [FiniteDimensional K B]
+theorem finite_witness_unique [FiniteDimensional K B]
     (hres : ∀ i, Function.Surjective (algebraMap K (ResidueField (A i))))
     (s : V →ₗ[K] B) (hs : Function.Surjective s)
     (q : B →ₐ[K] (∀ i, A i)) (hq : Function.Surjective q)
@@ -196,6 +195,10 @@ theorem finite_witness_unique [Finite ι] [∀ i, FiniteDimensional K (A i)]
     (hlen : finrank K (B ⧸ J.restrictScalars K) ≤
       finrank K (B ⧸ (RingHom.ker q.toRingHom).restrictScalars K)) :
     J = RingHom.ker q.toRingHom := by
+  let : ∀ i, FiniteDimensional K (A i) := fun i =>
+    FiniteDimensional.of_surjective
+      ((LinearMap.proj (R := K) (φ := A) i).comp q.toLinearMap)
+      ((LinearMap.proj_surjective (R := K) (φ := A) i).comp hq)
   let I := RingHom.ker q.toRingHom
   have hR : E.map (q.toLinearMap.comp s).dualMap ≤ quotientSpan s I := by
     rintro _ ⟨f, _, rfl⟩
