@@ -1,0 +1,79 @@
+{
+  "artifact": {
+    "bytes": 19128,
+    "downloaded_ltar": 90,
+    "mathlib_source_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+    "sha256": "a894e2b6f263aa4f146fe6e02f9b194066f61b55c19a3ffdd3308b8749b0fa40"
+  },
+  "base": "0400a316c14cdef6b9efd756f2ddab9d91cbbd1e",
+  "candidate_blocks": [
+    "MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C \"$PWD\" trureturing-compiled-judge-runtime --host-root \"$PWD\" fetch-mathlib-roots Mathlib\n",
+    "MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/lean-cache-ensure exec http:trureturing-compiled-judge-runtime -- /usr/bin/env -C \"$PWD\" trureturing-compiled-judge-runtime --host-root \"$PWD\" fetch-mathlib-roots \\\n  Mathlib.Tactic Mathlib.Analysis.Fourier.Inversion\n"
+  ],
+  "head": "0e585921c1f4a9f777832724e3614f3eced2033d",
+  "host_paths": [
+    "Meta/lean-cache-ensure/mise.toml",
+    "skills/lean-optimize/references/trureturing.md"
+  ],
+  "input_hashes": {
+    ".config/mise/conf.d/reg-interface.toml": "dca06bf2f1221636358ba1dde46c7400bda609c25a4319abbe662918e58bc930",
+    ".config/mise/conf.d/reg-workspace.toml": "216381266f8e3d573765311df0611f88c737430d93e459468e9678a5753a4495",
+    ".github/actions/lean-compile-layer/prepare-dependencies.sh": "b120d10fd46c284dbd4153e27156c0fa6924fe43e117a53c7ebd3782df96be31",
+    ".github/scripts/install-tools.py": "79ba3b481689a83b04efacef56907bf38b8fbeb8afa8dd6467316601faebb629",
+    ".github/scripts/test-omega-current-products.py": "9f3edf52cff73b36ce98974c3cc1259f810c8d726a5be99991bee150850ff09e",
+    "Makefile": "09c8ea4c8bb23039e076fd4c3ea3d0543099fde601e0d2f86a344f8596363aec",
+    "Meta/FILEMAP.toml": "bc2ee5e13171e3efae6a615ede7f408b6d972f0e474675d168c88c7880de7e7c",
+    "Meta/analysis-toolchain/mise.toml": "26e68646f3cef73120d220ca69ce2727cad979287881d039d1964a7d8cb06348",
+    "Meta/lean-cache-ensure/mise.toml": "bbfc497b2677c6d6d75746741bed088096a6a7d7e23d693201399694497c8ef6",
+    "Meta/tools-release.json": "227892a972efa31ec3868d68cc4a78a7cc253331d5445af264e43a2539c0383a",
+    "Reg/lake-manifest.json": "4ce88336927b16e8cfcc948c97e60180bf5d26694544d5674dab1211c5e5befb",
+    "Reg/lakefile.toml": "51525dbdff3a168f090bc1716af4b3b75e2138e389aa24d1e718577046b36630",
+    "global.json": "deac4d0f5e8f1dd066d7992c59194317ec7646374b6962cc51d8fbcca11ed3b9",
+    "lake-manifest.json": "7195531ee8b74c6bc0de837e98b848be01b6de88b44901b1e0eadaa93737f21c",
+    "lakefile.toml": "28e6ef47cdc70d711a65e6d90c376a5f0adf5451b4779df96260845835753f93",
+    "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c",
+    "skills/lean-optimize/references/trureturing.md": "2eb681daf748f6c87e610783243eb53a7a8792190ff59453bc39a692254a515e"
+  },
+  "issuer_base": "0400a316c14cdef6b9efd756f2ddab9d91cbbd1e",
+  "issuer_sha256": "227892a972efa31ec3868d68cc4a78a7cc253331d5445af264e43a2539c0383a",
+  "lane": "fixed",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "old_blocks": [
+    "bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get Mathlib\n",
+    "bash tools/scripts/worktree/lean-cache-run.sh lake exe cache get \\\n  Mathlib.Tactic Mathlib.Analysis.Fourier.Inversion\n"
+  ],
+  "old_pin_sha256": "bbfc497b2677c6d6d75746741bed088096a6a7d7e23d693201399694497c8ef6",
+  "pin_rollback": "3d8d3a930c43f5b1a4da5a831a82cfa71b6942fd",
+  "previous_source": "544709d4b6a925d37fe13c194c3aa262812b5f29",
+  "profile_sha256": "aac24963ebff7309e584b415c3e5a068c2cee6dbc36e32f6b7cdcf983e25187e",
+  "publication": {
+    "files": {
+      "linux-aarch64": {
+        "bytes": 7198231,
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47503542610/job/145622663213",
+        "name": "trureturing-compiled-judge-runtime-linux-aarch64.tar.gz",
+        "sha256": "897eebbd08fd7aa822b539e7b954f8ef756e098b670fad88106f892b5af3938d",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.1.pr.205/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+      },
+      "linux-x86_64": {
+        "bytes": 7203449,
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47503542610/job/145622663238",
+        "name": "trureturing-compiled-judge-runtime-linux-x86_64.tar.gz",
+        "sha256": "09ee7faa929f1ee574ae06f891a693490fea2484506546f26bf00be7c8e9e846",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.1.pr.205/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+      },
+      "macos-aarch64": {
+        "bytes": 7171975,
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47503542610/job/145622662870",
+        "name": "trureturing-compiled-judge-runtime-macos-aarch64.tar.gz",
+        "sha256": "bc2a3db3666c6f70941d395f0a387d71ba608208e9d6909da91714136652bb91",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.1.pr.205/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+      }
+    },
+    "pr": 205,
+    "run": 47503542610,
+    "source": "d43194e4a703408c443ccf239cf87abfd176c3c1",
+    "tag": "compiled-judge-runtime-v0.1.0-beta.1.pr.205",
+    "version": "0.1.0-beta.1.pr.205"
+  }
+}
