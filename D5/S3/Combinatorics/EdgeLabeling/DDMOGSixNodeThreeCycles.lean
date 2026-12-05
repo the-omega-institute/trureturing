@@ -71,10 +71,10 @@ theorem threeCycles_sixNode_minimum :
     refine ⟨hn, ?_⟩
     have sizes : ∀ k ∈ magnitudes w, 3 ≤ (group w k).card :=
       fun k hk => group_card_ge_three e w bal hk (bounds k hk).1
-    have sumSizes : ∑ k ∈ magnitudes w, 3 ≤ ∑ k ∈ magnitudes w, (group w k).card :=
-      sum_le_sum sizes
-    rw [card_groups e w] at sumSizes
-    simp [w, six] at sumSizes
+    have enough : 18 ≤ 3 * L := calc
+      18 = ∑ k ∈ magnitudes w, 3 := by simp [w, six]
+      _ ≤ ∑ k ∈ magnitudes w, (group w k).card := sum_le_sum sizes
+      _ = 3 * L := card_groups e w
     by_contra! short
     have hcase : L = 6 := by omega
     subst L
