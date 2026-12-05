@@ -96,13 +96,15 @@ private theorem triple_sides {α : Type*} [Fintype α] {n : ℕ}
     {k : ℕ} (hk : k ∈ magnitudes w) (hpos : 0 < k) (hcard : (group w k).card = 3) :
     ∃ s t : Finset α, s ⊆ group w k ∧ t ⊆ group w k ∧ s.card = 1 ∧ t.card = 2 ∧
       (∑ v ∈ s, label n e v) = (∑ v ∈ t, label n e v) ∧
-      ∑ v ∈ group w k, label n e v = 2 * ∑ v ∈ s, label n e v := by
+      (∑ v ∈ group w k, label n e v = 2 * ∑ v ∈ s, label n e v) ∧
+      ((s = positive w k ∧ t = negative w k) ∨ (s = negative w k ∧ t = positive w k)) := by
   have ⟨hp, hn⟩ := sign_cards_pos e w bal hk
   have hc := card_group w hpos
   have ⟨ps, ns⟩ := sides_subset w k
   by_cases h : (positive w k).card = 1
-  · exact ⟨_, _, ps, ns, h, by omega, bal k hk, sum_label_group e w bal hk hpos⟩
-  · refine ⟨_, _, ns, ps, by omega, by omega, (bal k hk).symm, ?_⟩
+  · exact ⟨_, _, ps, ns, h, by omega, bal k hk, sum_label_group e w bal hk hpos,
+      Or.inl ⟨rfl, rfl⟩⟩
+  · refine ⟨_, _, ns, ps, by omega, by omega, (bal k hk).symm, ?_, Or.inr ⟨rfl, rfl⟩⟩
     rw [sum_label_group e w bal hk hpos, bal k hk]
 
 /-- Sixteen consecutive labels balancing five nonzero magnitudes force base order
@@ -126,7 +128,8 @@ theorem eight_order_eq_five {α : Type*} [Fintype α] {n : ℕ}
       ∃ s t : Finset α, k ∈ triples → s ⊆ group w k ∧ t ⊆ group w k ∧
         s.card = 1 ∧ t.card = 2 ∧
         (∑ v ∈ s, label n e v) = (∑ v ∈ t, label n e v) ∧
-        ∑ v ∈ group w k, label n e v = 2 * ∑ v ∈ s, label n e v := by
+        (∑ v ∈ group w k, label n e v = 2 * ∑ v ∈ s, label n e v) ∧
+        ((s = positive w k ∧ t = negative w k) ∨ (s = negative w k ∧ t = positive w k)) := by
     by_cases hk : k ∈ triples
     · obtain ⟨s, t, sides⟩ := triple_sides e w bal (mem_of_mem_erase hk)
         (bounds k (mem_of_mem_erase hk)).1 (htriples k hk)
@@ -184,7 +187,7 @@ theorem eight_order_eq_five {α : Type*} [Fintype α] {n : ℕ}
       · subst k
         simp only [chosen, ite_true]
         split <;> assumption
-      · simpa [chosen, h] using (sides k (mem_erase.mpr ⟨h, hk⟩)).2.2.2.2.2
+      · simpa [chosen, h] using (sides k (mem_erase.mpr ⟨h, hk⟩)).2.2.2.2.2.1
     let singles := (magnitudes w).biUnion chosen
     have singles_card : singles.card = 5 := by
       dsimp [singles]
@@ -311,7 +314,8 @@ private theorem enumerateSides_complete (partners : ℤ → ℤ × ℤ)
     (pairs : ∀ x ∈ xs, (partners x).1 < (partners x).2 ∧ (partners x).1 + (partners x).2 = x)
     (disjoint_pairs : (xs.toFinset : Set ℤ).PairwiseDisjoint
       (fun x => ({(partners x).1, (partners x).2} : Finset ℤ)))
-    (disjoint_quad : ∀ x ∈ xs, Disjoint ({(partners x).1, (partners x).2} : Finset ℤ) {a, b, c, d})
+    (disjoint_quad : ∀ x ∈ xs,
+      Disjoint ({(partners x).1, (partners x).2} : Finset ℤ) {a, b, c, d})
     (cover : remaining.toFinset =
       (xs.toFinset.biUnion fun x => {(partners x).1, (partners x).2}) ∪ {a, b, c, d}) :
     (xs.map (fun x => ([x], [(partners x).1, (partners x).2])) ++ [([a, d], [b, c])]) ∈
@@ -329,7 +333,8 @@ private theorem enumerateSides_complete (partners : ℤ → ℤ × ℤ)
     have heq : remaining.toFinset = P x ∪ (xs.toFinset.biUnion P ∪ {a, b, c, d}) := by
       simpa only [P, List.toFinset_cons, biUnion_insert, union_assoc] using cover
     have hdisj : Disjoint (P x) (xs.toFinset.biUnion P ∪ {a, b, c, d}) := by
-      refine disjoint_union_right.mpr ⟨(disjoint_biUnion_right _ _ _).mpr ?_, disjoint_quad x (by simp)⟩
+      refine disjoint_union_right.mpr
+        ⟨(disjoint_biUnion_right _ _ _).mpr ?_, disjoint_quad x (by simp)⟩
       intro y hy
       exact disjoint_pairs (by simp) (by simpa using hp y (List.mem_toFinset.mp hy))
         (fun h => hd.1 (h ▸ List.mem_toFinset.mp hy))
@@ -358,7 +363,8 @@ private theorem enumeratePartitions_complete (partners : ℤ → ℤ × ℤ)
     (pairs : ∀ x ∈ singles, (partners x).1 < (partners x).2 ∧ (partners x).1 + (partners x).2 = x)
     (disjoint_pairs : (singles.toFinset : Set ℤ).PairwiseDisjoint
       (fun x => ({(partners x).1, (partners x).2} : Finset ℤ)))
-    (disjoint_quad : ∀ x ∈ singles, Disjoint ({(partners x).1, (partners x).2} : Finset ℤ) {a, b, c, d})
+    (disjoint_quad : ∀ x ∈ singles,
+      Disjoint ({(partners x).1, (partners x).2} : Finset ℤ) {a, b, c, d})
     (cover : octagonLabels.toFinset \ singles.toFinset =
       (singles.toFinset.biUnion fun x => {(partners x).1, (partners x).2}) ∪ {a, b, c, d}) :
     (singles.map (fun x => ([x], [(partners x).1, (partners x).2])) ++ [([a, d], [b, c])]) ∈
@@ -374,5 +380,265 @@ private theorem enumeratePartitions_complete (partners : ℤ → ℤ × ℤ)
 private theorem enumeratePartitions_eq :
     enumeratePartitions.toFinset = sidePartitions.toFinset := by
   decide +kernel
+
+private def octagonLabel {α : Type*} (e : α ≃ Fin 16) : α ↪ ℤ :=
+  ⟨fun v => label 5 e v, by
+    intro u v h
+    apply e.injective
+    apply Fin.ext
+    change (label 5 e u : ℤ) = (label 5 e v : ℤ) at h
+    simp only [label] at h
+    omega⟩
+
+private theorem all_octagonLabels {α : Type*} [Fintype α] (e : α ≃ Fin 16) :
+    univ.map (octagonLabel e) = octagonLabels.toFinset := by
+  ext x
+  simp only [mem_map, mem_univ, true_and, List.mem_toFinset, octagonLabels, List.mem_map]
+  constructor
+  · rintro ⟨v, rfl⟩
+    refine ⟨label 5 e v, List.mem_range'.mpr ?_, rfl⟩
+    exact ⟨(e v).val, (e v).isLt, by unfold label; omega⟩
+  · rintro ⟨n, hn, rfl⟩
+    have bounds := List.mem_range'.mp hn
+    simp at bounds
+    refine ⟨e.symm ⟨n - 6, by omega⟩, ?_⟩
+    simp [octagonLabel, label]
+    omega
+
+private theorem pair_of_card_two {s : Finset ℤ} (hs : s.card = 2) :
+    ∃ a b : ℤ, a < b ∧ s = {a, b} := by
+  obtain ⟨a, b, hne, rfl⟩ := card_eq_two.mp hs
+  rcases lt_or_gt_of_ne hne with h | h
+  · exact ⟨a, b, h, rfl⟩
+  · exact ⟨b, a, h, by rw [pair_comm]⟩
+
+private theorem ordered_quad {U V : Finset ℤ} (hu : U.card = 2) (hv : V.card = 2)
+    (disj : Disjoint U V) (sums : ∑ x ∈ U, x = ∑ x ∈ V, x) :
+    ∃ a b c d : ℤ, [a, b, c, d].Pairwise (· < ·) ∧ a + d = b + c ∧
+      ((U = {a, d} ∧ V = {b, c}) ∨ (V = {a, d} ∧ U = {b, c})) := by
+  obtain ⟨p, q, hpq, rfl⟩ := pair_of_card_two hu
+  obtain ⟨r, s, hrs, rfl⟩ := pair_of_card_two hv
+  have hne : p ≠ r := by
+    intro h
+    have hp : p ∈ ({p, q} : Finset ℤ) := by simp
+    have hr : p ∈ ({r, s} : Finset ℤ) := by simp [h]
+    exact disjoint_left.mp disj hp hr
+  have hsum : p + q = r + s := by
+    simpa [sum_insert, hpq.ne, hrs.ne] using sums
+  have ordered (a b c d : ℤ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
+      [a, b, c, d].Pairwise (· < ·) := by
+    simp [List.pairwise_cons, hab, hbc, hcd, hab.trans hbc, hbc.trans hcd, hab.trans (hbc.trans hcd)]
+  rcases lt_or_gt_of_ne hne with h | h
+  · exact ⟨p, r, s, q, ordered p r s q h hrs (by omega), hsum, Or.inl ⟨rfl, rfl⟩⟩
+  · exact ⟨r, p, q, s, ordered r p q s h hpq (by omega), hsum.symm, Or.inr ⟨rfl, rfl⟩⟩
+
+private theorem sign_union {α : Type*} [Fintype α] [DecidableEq α] (w : α → ℤ) (k : ℕ) :
+    positive w k ∪ negative w k = group w k := by
+  ext v
+  simpa [positive, negative, group] using
+    (Int.natAbs_eq_iff (a := w v) (n := k)).symm
+
+private theorem sign_disjoint {α : Type*} [Fintype α] (w : α → ℤ) {k : ℕ} (hk : 0 < k) :
+    Disjoint (positive w k) (negative w k) := by
+  rw [disjoint_left]
+  intro v hp hn
+  simp only [positive, negative, mem_filter, mem_univ, true_and] at hp hn
+  omega
+
+private def RepresentsSides {α : Type*} [Fintype α] (e : α ≃ Fin 16) (w : α → ℤ)
+    (side : List ℤ × List ℤ) (k : ℕ) : Prop :=
+  let pos := (positive w k).map (octagonLabel e)
+  let neg := (negative w k).map (octagonLabel e)
+  (side.1.toFinset = pos ∧ side.2.toFinset = neg) ∨
+    (side.1.toFinset = neg ∧ side.2.toFinset = pos)
+
+private theorem balanced_side_partition {α : Type*} [Fintype α] (e : α ≃ Fin 16)
+    (w : α → ℤ) (bal : Balanced 5 e w) (five : (magnitudes w).card = 5)
+    (fits : ∀ v, 0 < (w v).natAbs ∧ (w v).natAbs ≤ 5) :
+    ∃ p ∈ sidePartitions, ∀ side ∈ p, ∃ k ∈ magnitudes w, RepresentsSides e w side k := by
+  classical
+  obtain ⟨_, q, hq, hpos, hneg, htriples⟩ := eight_order_eq_five e w bal five fits
+  let triples := (magnitudes w).erase q
+  have triples_card : triples.card = 4 := by simp [triples, hq, five]
+  have positive_mag : ∀ k ∈ magnitudes w, 0 < k := by
+    rintro _ hk
+    obtain ⟨v, _, rfl⟩ := mem_image.mp hk
+    exact (fits v).1
+  let : Nonempty α := ⟨e.symm 0⟩
+  let L := octagonLabel e
+  have sum_map_labels (s : Finset α) : ∑ x ∈ s.map L, x = ∑ v ∈ s, (label 5 e v : ℤ) :=
+    sum_map s L id
+  have mapped_sum_eq (s t : Finset α) (h : ∑ v ∈ s, label 5 e v = ∑ v ∈ t, label 5 e v) :
+      ∑ x ∈ s.map L, x = ∑ x ∈ t.map L, x := by
+    rw [sum_map_labels, sum_map_labels]
+    exact_mod_cast h
+  have triple_data (k : ℕ) : ∃ (s t : Finset α) (x : ℤ) (pair : ℤ × ℤ),
+      k ∈ triples → s ⊆ group w k ∧ t ⊆ group w k ∧
+        s.map L = {x} ∧ t.map L = {pair.1, pair.2} ∧ pair.1 < pair.2 ∧ pair.1 + pair.2 = x ∧
+        (∑ v ∈ s, label 5 e v) = (∑ v ∈ t, label 5 e v) ∧
+        ((s = positive w k ∧ t = negative w k) ∨ (s = negative w k ∧ t = positive w k)) := by
+    by_cases hk : k ∈ triples
+    · have hm := mem_of_mem_erase hk
+      obtain ⟨s, t, hs, ht, h1, h2, sums, _, signs⟩ :=
+        triple_sides e w bal hm (positive_mag k hm) (htriples k hk)
+      obtain ⟨x, hx⟩ := card_eq_one.mp (by simpa using h1 : (s.map L).card = 1)
+      obtain ⟨a, b, hab, ht'⟩ := pair_of_card_two (by simpa using h2 : (t.map L).card = 2)
+      have eq := mapped_sum_eq s t sums
+      rw [hx, ht', sum_singleton, sum_insert (by simpa using hab.ne), sum_singleton] at eq
+      exact ⟨s, t, x, (a, b), fun _ => ⟨hs, ht, hx, ht', hab, eq.symm, sums, signs⟩⟩
+    · exact ⟨∅, ∅, 0, (0, 0), fun h => (hk h).elim⟩
+  choose s t single pair data using triple_data
+  have s_sub k hk := (data k hk).1
+  have t_sub k hk := (data k hk).2.1
+  have s_eq k hk := (data k hk).2.2.1
+  have t_eq k hk := (data k hk).2.2.2.1
+  have pair_order k hk := (data k hk).2.2.2.2.1
+  have pair_sum k hk := (data k hk).2.2.2.2.2.1
+  have sums k hk := (data k hk).2.2.2.2.2.2.1
+  have signs k hk := (data k hk).2.2.2.2.2.2.2
+  have key (k : ℕ) (hk : k ∈ triples) :
+      (w (Function.invFun L (single k))).natAbs = k := by
+    have hx : single k ∈ (s k).map L := by rw [s_eq k hk]; simp
+    obtain ⟨v, hv, hvx⟩ := mem_map.mp hx
+    rw [← hvx, Function.leftInverse_invFun L.injective v]
+    exact (mem_filter.mp (s_sub k hk hv)).2
+  have single_inj : Set.InjOn single (triples : Set ℕ) := by
+    intro i hi j hj hij
+    rw [← key i hi, ← key j hj, hij]
+  let S := triples.image single
+  let partners (x : ℤ) := pair ((w (Function.invFun L x)).natAbs)
+  have partner_eq (k : ℕ) (hk : k ∈ triples) : partners (single k) = pair k := by
+    simp only [partners, key k hk]
+  let T (x : ℤ) : Finset ℤ := {(partners x).1, (partners x).2}
+  have mapped_t (k : ℕ) (hk : k ∈ triples) : T (single k) = (t k).map L := by
+    simp only [T, partner_eq k hk, t_eq k hk]
+  let U := (positive w q).map L
+  let V := (negative w q).map L
+  have uv : Disjoint U V := (disjoint_map L).mpr (sign_disjoint w (positive_mag q hq))
+  obtain ⟨a, b, c, d, quad_order, quad_sum, quad_signs⟩ := ordered_quad
+    (by simpa [U] using hpos) (by simpa [V] using hneg) uv (mapped_sum_eq _ _ (bal q hq))
+  have quad_union : U ∪ V = {a, b, c, d} := by
+    rcases quad_signs with ⟨hu, hv⟩ | ⟨hv, hu⟩ <;> rw [hu, hv] <;> ext x <;> simp <;> tauto
+  have quad_map : (group w q).map L = ({a, b, c, d} : Finset ℤ) := by
+    rw [← sign_union w q, map_union]
+    exact quad_union
+  have across {i j : ℕ} (hi : i ∈ magnitudes w) (hj : j ∈ magnitudes w) (hne : i ≠ j) :
+      Disjoint ((group w i).map L) ((group w j).map L) :=
+    (disjoint_map L).mpr (disjoint_groups w (fun _ _ => Subset.rfl) hi hj hne)
+  have pair_in_group (k : ℕ) (hk : k ∈ triples) : T (single k) ⊆ (group w k).map L := by
+    rw [mapped_t k hk]
+    exact map_subset_map.mpr (t_sub k hk)
+  have singles_in_labels : S ⊆ octagonLabels.toFinset := by
+    rintro _ hx
+    obtain ⟨k, hk, rfl⟩ := mem_image.mp hx
+    rw [← all_octagonLabels e, ← show L = octagonLabel e from rfl]
+    apply map_subset_map.mpr (subset_univ (s k))
+    rw [s_eq k hk]
+    simp
+  have pairs_disj : (S : Set ℤ).PairwiseDisjoint T := by
+    intro x hx y hy hne
+    obtain ⟨i, hi, rfl⟩ := mem_image.mp hx
+    obtain ⟨j, hj, rfl⟩ := mem_image.mp hy
+    exact (across (mem_of_mem_erase hi) (mem_of_mem_erase hj) (ne_of_apply_ne single hne)).mono
+      (pair_in_group i hi) (pair_in_group j hj)
+  have pair_quad_disj (x : ℤ) (hx : x ∈ S) : Disjoint (T x) {a, b, c, d} := by
+    obtain ⟨k, hk, rfl⟩ := mem_image.mp hx
+    rw [← quad_map]
+    exact (across (mem_of_mem_erase hk) hq (mem_erase.mp hk).1).mono_left (pair_in_group k hk)
+  have hs_card : S.card = 4 := (card_image_of_injOn single_inj).trans triples_card
+  have card_t (k : ℕ) (hk : k ∈ triples) : (t k).card = 2 := by
+    rw [← card_map (f := L), t_eq k hk]
+    simp [(pair_order k hk).ne]
+  have cover : octagonLabels.toFinset \ S = S.biUnion T ∪ {a, b, c, d} := by
+    apply eq_of_subset_of_card_le
+    · intro x hx
+      obtain ⟨hl, hns⟩ := mem_sdiff.mp hx
+      rw [← all_octagonLabels e] at hl
+      obtain ⟨v, _, rfl⟩ := mem_map.mp hl
+      let k := (w v).natAbs
+      have hk : k ∈ magnitudes w := mem_image.mpr ⟨v, mem_univ _, rfl⟩
+      have hg : v ∈ group w k := by simp [group, k]
+      by_cases heq : k = q
+      · exact mem_union_right _ (quad_map ▸ mem_map.mpr ⟨v, heq ▸ hg, rfl⟩)
+      · have ht : k ∈ triples := mem_erase.mpr ⟨heq, hk⟩
+        have split : s k ∪ t k = group w k := by
+          rcases signs k ht with ⟨hs, ht'⟩ | ⟨hs, ht'⟩
+          · rw [hs, ht', sign_union]
+          · rw [hs, ht', union_comm, sign_union]
+        have single_mem : single k ∈ S := mem_image_of_mem single ht
+        rw [← split, mem_union] at hg
+        rcases hg with hv | hv
+        · have h := (mem_map (f := L)).mpr ⟨v, hv, rfl⟩
+          rw [s_eq k ht, mem_singleton] at h
+          exact (hns (h.symm ▸ single_mem)).elim
+        · apply mem_union_left
+          exact mem_biUnion.mpr ⟨single k, single_mem, mapped_t k ht ▸ mem_map.mpr ⟨v, hv, rfl⟩⟩
+    · have ht_card : ∀ x ∈ S, (T x).card = 2 := by
+        intro x hx
+        obtain ⟨k, hk, rfl⟩ := mem_image.mp hx
+        rw [mapped_t k hk, card_map, card_t k hk]
+      have hquad_card : ({a, b, c, d} : Finset ℤ).card = 4 := by
+        rw [← quad_union, card_union_of_disjoint uv]
+        simp [U, V, hpos, hneg]
+      have hall : octagonLabels.toFinset.card = 16 := by decide
+      rw [card_sdiff_of_subset singles_in_labels, hall, hs_card,
+        card_union_of_disjoint ((disjoint_biUnion_left _ _ _).mpr pair_quad_disj),
+        card_biUnion pairs_disj, sum_congr rfl ht_card, hquad_card]
+      simp [hs_card]
+  -- Filtering the increasing label list lists the singleton set in increasing order.
+  let singles := octagonLabels.filter fun x => x ∈ S
+  have singles_order : singles.Pairwise (· < ·) :=
+    octagonLabels_ordered.sublist List.filter_sublist
+  have singles_set : singles.toFinset = S := by
+    ext x
+    simp [singles, and_iff_right_of_imp (fun hx => List.mem_toFinset.mp (singles_in_labels hx))]
+  have singles_mem {x : ℤ} (hx : x ∈ singles) : x ∈ S :=
+    singles_set ▸ List.mem_toFinset.mpr hx
+  have threshold : (76 : ℤ) ≤ singles.sum := by
+    have disj := disjoint_groups w t_sub
+    have card_all : (triples.biUnion t).card = 8 := by
+      rw [card_biUnion disj, sum_congr rfl card_t]
+      simp [triples_card]
+    have low := offset_sum_lower ((triples.biUnion t).map e.toEmbedding) (by simp [card_all])
+    have lower : 76 ≤ ∑ v ∈ triples.biUnion t, label 5 e v := by
+      rw [sum_labels_on, card_all]
+      omega
+    have equal : ∑ x ∈ S, x = ∑ v ∈ triples.biUnion t, (label 5 e v : ℤ) := by
+      rw [sum_image single_inj, sum_biUnion disj]
+      refine sum_congr rfl fun k hk => ?_
+      have h := mapped_sum_eq (s k) (t k) (sums k hk)
+      rw [s_eq k hk, sum_singleton, sum_map_labels] at h
+      exact h
+    have singles_sum : singles.sum = ∑ x ∈ S, x := by
+      rw [← Multiset.sum_coe, ← singles_set, sum_eq_multiset_sum,
+        ← List.toFinset_eq singles_order.nodup]
+      simp
+    rw [singles_sum, equal]
+    exact_mod_cast lower
+  let p : SidePartition :=
+    (singles.map fun x => ([x], [(partners x).1, (partners x).2])) ++ [([a, d], [b, c])]
+  have hp : p ∈ enumeratePartitions := by
+    refine enumeratePartitions_complete partners singles_order
+      (fun x hx => List.mem_toFinset.mp (singles_in_labels (singles_mem hx)))
+      (by rw [← List.toFinset_card_of_nodup singles_order.nodup, singles_set, hs_card])
+      threshold quad_order quad_sum
+      (fun x hx => ?_) (by rwa [singles_set]) (fun x hx => pair_quad_disj x (singles_mem hx))
+      (by rwa [singles_set])
+    obtain ⟨k, hk, rfl⟩ := mem_image.mp (singles_mem hx)
+    simpa only [partner_eq k hk] using And.intro (pair_order k hk) (pair_sum k hk)
+  refine ⟨p, List.mem_toFinset.mp (enumeratePartitions_eq ▸ List.mem_toFinset.mpr hp), ?_⟩
+  intro side hside
+  rcases List.mem_append.mp hside with h | h
+  · obtain ⟨x, hx, rfl⟩ := List.mem_map.mp h
+    obtain ⟨k, hk, rfl⟩ := mem_image.mp (singles_mem hx)
+    refine ⟨k, mem_of_mem_erase hk, ?_⟩
+    rcases signs k hk with ⟨hs, ht⟩ | ⟨hs, ht⟩
+    · exact Or.inl ⟨by simpa [hs] using (s_eq k hk).symm, by simpa [T, ht] using mapped_t k hk⟩
+    · exact Or.inr ⟨by simpa [hs] using (s_eq k hk).symm, by simpa [T, ht] using mapped_t k hk⟩
+  · obtain rfl := List.mem_singleton.mp h
+    refine ⟨q, hq, ?_⟩
+    rcases quad_signs with ⟨hu, hv⟩ | ⟨hv, hu⟩
+    · exact Or.inl ⟨by simpa using hu.symm, by simpa using hv.symm⟩
+    · exact Or.inr ⟨by simpa using hv.symm, by simpa using hu.symm⟩
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeTwoCycles
