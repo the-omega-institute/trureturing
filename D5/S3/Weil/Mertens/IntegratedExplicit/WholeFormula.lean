@@ -5,16 +5,18 @@
    anchors: []
    utility: none
    digest: The unconditional integrated explicit formula holds at every positive real point. -/
-/- Complete explicit-formula source candidate; final admission pending.
-   Exact unconditional integrated Mangoldt formula, all actual occurrences,
-   every real y>0, and the complete trivial-zero correction.
-   No explicit formula, arithmetic transform, zero mass or symmetry is a premise.
-   The digamma supplier excludes all integers; frequency zero is therefore
-   obtained from continuity of the actual L1 Fourier transform, not by applying
-   that supplier outside its domain. No continuity at y=0 is asserted or used. -/
 import D5.S3.Weil.Mertens.IntegratedExplicit.CompleteMangoldtLaplace
 import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.Topology.ClusterPt
+
+/-!
+# Integrated Mangoldt explicit formula
+
+For positive real `y`, the actual zero sum equals `U (Real.exp y)` minus
+`Real.log (2 * Real.pi)` plus the complete trivial-zero correction.
+The digamma series supplies the nonzero-frequency identity. Continuity
+of the integrable Fourier transform gives the identity at frequency zero.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -32,7 +34,8 @@ private theorem line_half_integerComplement {t : ℝ} (ht : t ≠ 0) :
     transformLine t / 2 ∈ Complex.integerComplement := by
   rintro ⟨n, hn⟩
   have him : (transformLine t / 2).im = Real.pi * t := by
-    simp [transformLine, div_eq_mul_inv] <;> ring
+    simp [transformLine, div_eq_mul_inv]
+    ring
   have he := congrArg Complex.im hn
   simp only [Complex.intCast_im, him] at he
   exact (mul_ne_zero Real.pi_ne_zero ht) he.symm
@@ -66,9 +69,8 @@ private theorem digamma_trivial_balance {t : ℝ} (ht : t ≠ 0) :
       rw [show s / 2 + (n : ℂ) + 1 = (s + 2 * ((n : ℂ) + 1)) / 2 by ring,
         one_div_div]
       field_simp [hj, hsj, hs0]
-      <;> ring
+      ring
     · field_simp [hs0]
-      <;> ring
   have hR : HasSum (fun n : ℕ => (trivialCoeff n : ℂ) / (s + 2 * ((n : ℂ) + 1)))
       (∫ y : ℝ in Ioi 0, Complex.exp (-s * y) * (trivialT y : ℂ)) :=
     trivialT_laplace_hasSum (by simp [s] : 0 < s.re)
@@ -106,7 +108,6 @@ private theorem digamma_trivial_balance {t : ℝ} (ht : t ≠ 0) :
           1 / (2 * j * (s + 2 * j)) +
             (s - 1) * (1 / (2 * j * (2 * j + 1)) / (s + 2 * j))
         field_simp [hj, hj1, hsj]
-        <;> ring
   exact hc.unique (Complex.hasSum_ofReal.mpr trivialCoeff_hasSum)
 
 /-- All scalar cancellations, retaining the Euler constant and both logarithms. -/
@@ -123,7 +124,8 @@ private theorem transform_scalar_cancellation
       s * (s - 1) * R = s * (1 - (Real.log 2 : ℂ)) := by
     calc
       _ = s * ((d / 2 + (Real.eulerMascheroniConstant : ℂ) / 2 + 1 / s) / s +
-          (s - 1) * R) := by field_simp [hs0] <;> ring
+          (s - 1) * R) := by
+        field_simp [hs0]
       _ = _ := by rw [hbalance]; push_cast; rfl
   have hden : s * (s - 1) ≠ 0 := mul_ne_zero hs0 hs1
   apply mul_left_cancel₀ hden
@@ -140,7 +142,7 @@ private theorem transform_scalar_cancellation
         Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) Real.pi_ne_zero]
       push_cast
       field_simp [hs0, hs1]
-      <;> ring
+      ring
     _ = 0 := sub_eq_zero.mpr hrel
 
 /-- The exact discrepancy; the complete H and complete U occur literally. -/
@@ -161,7 +163,7 @@ private theorem constant_line_laplace (t : ℝ) :
       (Real.log (2 * Real.pi) : ℂ)) =
         (Real.log (2 * Real.pi) : ℂ) / transformLine t := by
   rw [integral_mul_const, integral_exp_mul_complex_Ioi (by simp : (-transformLine t).re < 0)]
-  simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, div_neg, neg_neg]
+  simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, div_neg]
   ring
 
 theorem explicitDiscrepancy_line_integrable (t : ℝ) :

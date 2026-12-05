@@ -5,13 +5,6 @@
    anchors: []
    utility: none
    digest: Absolutely convergent Laplace transform over all actual analytic zero occurrences. -/
-/- Complete actual-occurrence Laplace source candidate; final admission pending.
-   Complete actual zero occurrence family; no abstract mass or symmetry premise.
-   Reuses ActualReciprocalSquareBounds.actual_complex_pairWeight_hasSum,
-   also consumed by the original real-mass theorem, then transports every
-   analytic multiplicity to the existing actualZero natural presentation.
-   Native evidence is recorded separately. No RH claim is made. -/
-
 import D5.S3.Weil.ZeroData.ActualReciprocalSquareBounds
 import Mathlib.Logic.Equiv.Defs
 import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -23,6 +16,15 @@ import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import D5.S3.Weil.ZetaExplicit.XiLogDeriv
 import D5.S3.Weil.ZetaExplicit.GammaRBracket
+
+/-!
+# Laplace transform of the actual zero sum
+
+The complete sum counts analytic zero occurrences with multiplicity, using
+`actual_complex_pairWeight_hasSum` for the coefficient sum. The Laplace
+transform of `actualH` on the positive half-line is integrable for
+`1 < s.re` and is given by the stated expression in `logDeriv xiReading`.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -320,7 +322,9 @@ theorem actual_resolvent_hasSum {s : ℂ} (hs : 1 < s.re) :
   convert h using 1
   · funext k
     obtain ⟨h0, h1⟩ := actual_zero_strip k
-    have hr0 : actualZero k ≠ 0 := by intro e; simpa [e] using h0
+    have hr0 : actualZero k ≠ 0 := by
+      intro e
+      simp [e] at h0
     have hr1 : 1 - actualZero k ≠ 0 := by
       intro e
       have := congrArg Complex.re e
@@ -333,7 +337,7 @@ theorem actual_resolvent_hasSum {s : ℂ} (hs : 1 < s.re) :
       linarith
     dsimp only [actualCoeff]
     field_simp [hr0, hr1, hsr, hs0, hs1]
-    <;> ring
+    ring
   · ring
 
 /-- Genuine half-line norm integrability from the actual strip and absolute mass. -/
@@ -348,12 +352,16 @@ theorem actualH_laplace_integrable {s : ℂ} (hs : 1 < s.re) :
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with y hy
   calc
     ‖Complex.exp (-s * y) * actualH y‖ = Real.exp (-s.re * y) * ‖actualH y‖ := by
-      simp [norm_mul, Complex.norm_exp]
+      simp [Complex.norm_exp]
     _ ≤ Real.exp (-s.re * y) *
         (((101 / 100 : ℝ) * firstLiMass) * Real.exp y) := by
       exact mul_le_mul_of_nonneg_left
-        (by simpa only [max_eq_left (le_of_lt (show 0 < y from hy))] using actualH_bound y) (Real.exp_nonneg _)
-    _ = _ := by rw [mul_left_comm, ← Real.exp_add]; congr 2 <;> ring
+        (by simpa only [max_eq_left (le_of_lt (show 0 < y from hy))] using actualH_bound y)
+        (Real.exp_nonneg _)
+    _ = _ := by
+      rw [mul_left_comm, ← Real.exp_add]
+      congr 2
+      ring
 
 /-- Exact Laplace identity for the complete actual occurrence family. The weighted
 exchange is the proved absolute dominated-convergence statement in the package. -/
@@ -370,7 +378,8 @@ theorem actualH_laplace {s : ℂ} (hs : 1 < s.re) :
         (Set.Ioi (0 : ℝ)).indicator (fun y => Real.exp ((1 - s.re) * y)) := by
       funext y
       by_cases hy : y ∈ Set.Ioi (0 : ℝ)
-      · simp only [w, Set.indicator_of_mem hy, max_eq_left (le_of_lt (show 0 < y from hy)), Complex.norm_exp]
+      · simp only [w, Set.indicator_of_mem hy,
+          max_eq_left (le_of_lt (show 0 < y from hy)), Complex.norm_exp]
         simp only [Complex.mul_re, Complex.neg_re, Complex.ofReal_re,
           Complex.ofReal_im, mul_zero, sub_zero]
         rw [← Real.exp_add]
