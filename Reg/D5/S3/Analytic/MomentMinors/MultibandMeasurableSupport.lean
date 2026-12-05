@@ -135,7 +135,7 @@ def registration :
     coordinates := #[4]
     readouts := #[{
       path := #["body", "body", "body", "body", "arg",
-        "body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "fn", "arg", "body", "arg", "fn", "fn", "fn", "fn", "fn"]
       stateBinder := 0
       functionOperand := true
