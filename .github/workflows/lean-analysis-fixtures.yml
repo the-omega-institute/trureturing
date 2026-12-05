@@ -244,7 +244,7 @@ jobs:
 
   module-shard-recovery:
     name: module-shard-recovery (${{ matrix.platform }})
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'module-shard-recovery' && github.ref_name == 'integration-ci-module-shard-shard-0afca948ae91-fixed-239755d7-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'module-shard-recovery' && github.ref_name == 'integration-ci-module-shard-report-msbuild-42e3779d-tests'
     strategy:
       fail-fast: false
       matrix:
@@ -322,7 +322,7 @@ jobs:
           if-no-files-found: error
 
   module-shard-protected-compiler:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'module-shard-exact-compiler' && github.ref_protected && github.ref_name == 'integration-ci-module-shard-shard-0afca948ae91-fixed-239755d7-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'module-shard-exact-compiler' && github.ref_protected && github.ref_name == 'integration-ci-module-shard-report-msbuild-42e3779d-tests'
     permissions:
       contents: read
       actions: read
@@ -333,7 +333,7 @@ jobs:
       exact: true
 
   module-shard-protected-report:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'module-shard-exact-report' && github.ref_protected && github.ref_name == 'integration-ci-module-shard-shard-0afca948ae91-fixed-239755d7-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'module-shard-exact-report' && github.ref_protected && github.ref_name == 'integration-ci-module-shard-report-msbuild-42e3779d-tests'
     permissions:
       contents: read
       actions: read

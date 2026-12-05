@@ -279,6 +279,29 @@ jobs:
       - if: inputs.exact && inputs.kind == 'compiler'
         name: Load the restored compiler with Lake
         run: lake --no-build build "+$CACHE_SCOPE:olean" "+$IMPORT_SCOPE:olean"
+      - name: Record the historical report reader's build diagnostics
+        if: inputs.exact && inputs.kind == 'report'
+        run: |
+          mkdir -p "$RUNNER_TEMP/report-build-diagnostic"
+          type -P dotnet > "$RUNNER_TEMP/report-build-diagnostic/original"
+          cat > "$RUNNER_TEMP/report-build-diagnostic/dotnet" <<'SH'
+          #!/usr/bin/env bash
+          set -u
+          real=$(cat "$RUNNER_TEMP/report-build-diagnostic/original")
+          if [[ "$1" = build ]]; then
+            "$real" "$@" > "$RUNNER_TEMP/report-msbuild.stdout"
+            result=$?
+            cat "$RUNNER_TEMP/report-msbuild.stdout"
+            if (( result != 0 )); then
+              cat "$RUNNER_TEMP/report-msbuild.stdout" >&2
+              df -h "$PWD" >&2
+            fi
+            exit "$result"
+          fi
+          exec "$real" "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/report-build-diagnostic/dotnet"
+          echo "$RUNNER_TEMP/report-build-diagnostic" >> "$GITHUB_PATH"
       - if: (inputs.exact && inputs.kind == 'report') || steps.entry.outputs.hit == 'true'
         id: restore_reports
         name: Restore the selected module through the CI reader
