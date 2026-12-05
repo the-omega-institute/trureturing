@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - retired-protected-ci-cache-make
+          - retired-ci-cache-layout
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-protected-ci-cache-make' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-ci-cache-layout' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,11 +239,11 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  retired-protected-ci-cache-make:
+  retired-ci-cache-layout:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'retired-protected-ci-cache-make' &&
-      github.ref == 'refs/heads/integration-ci-retired-protected-ci-cache-make-3f7bcdaafd'
+      inputs.suite == 'retired-ci-cache-layout' &&
+      github.ref == 'refs/heads/integration-ci-retired-ci-cache-layout-3f7bcdaafd'
     permissions:
       contents: read
       actions: read
@@ -279,13 +279,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/retired-protected-ci-cache-make
+          sparse-checkout: .github/fixtures/retired-ci-cache-layout
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
         working-directory: .
         run: |
-          cp controller/.github/fixtures/retired-protected-ci-cache-make/replay.py "$RUNNER_TEMP/test-scope-replay.py"
-          cp controller/.github/fixtures/retired-protected-ci-cache-make/targets.txt "$RUNNER_TEMP/retired-targets"
+          cp controller/.github/fixtures/retired-ci-cache-layout/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+          cp controller/.github/fixtures/retired-ci-cache-layout/targets.txt "$RUNNER_TEMP/retired-targets"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
@@ -311,7 +311,7 @@ jobs:
       - id: keys
         env:
           MISE_ACTIVATE_AGGRESSIVE: '1'
-        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache keys --repository "$PWD"
       - name: Restore the pinned Elan toolchain
         if: steps.keys.outputs.elan_key != ''
         uses: actions/cache/restore@v5
@@ -329,6 +329,13 @@ jobs:
           path: ${{ steps.keys.outputs.dependency_archive_path }}
           key: ${{ steps.keys.outputs.dependency_key }}
           restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Attach the restored dependency tree to the business checkout
+        run: |
+          if test -d ../.lake/packages; then
+            test ! -e .lake/packages
+            mkdir -p .lake
+            mv ../.lake/packages .lake/packages
+          fi
       - name: Restore pinned compiler dependencies
         env:
           DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
@@ -400,7 +407,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-protected-ci-cache-make-${{ matrix.entry }}
+          name: retired-ci-cache-layout-${{ matrix.entry }}
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/
