@@ -80,13 +80,26 @@ Lean statement: `D5/S3/Analytic/Polynomial/DencilComplexBeta.eval_secondDerivati
 
 For odd natural m, 0 < t < 1 and r in the slit plane, let C = Atd/B(1−t,N+t), where A is the source normalizer. The evaluation of the real second derivative polynomial mapped into ℂ at −r equals C/(1+r) times the difference of the first integral and r^(N+t) times the second integral. The power of r is principal. The identity theorem on the star-convex slit plane transports the real split at positive radii, which accumulate at r = 1.
 
-Dividing the first integral by B(N+t,1−t) and the second by B(N,1+t) gives the corresponding beta expectations. The mass ratio ρ and the parameter estimates, the endpoint limit at r = 0, and the subsequent large-degree comparison require further proofs.
+**Theorem 1.7 (Radial integrals for the derivative and polynomial).**
+
+Lean statement: `D5/S3/Analytic/Polynomial/DencilComplexBeta.eval_radial_eq_complexBetaSplit`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Polynomial/DencilComplexBeta.eval_radial_eq_complexBetaSplit` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Write the complex split as P″(−z) = C K(z). For r in the slit plane, −P′(−r) = A + r C ∫₀¹ K(sr) ds and P(−r) = 1 + r A + r² C ∫₀¹ (1−s)K(sr) ds. The fundamental theorem of calculus along the segment restores P(0) = 1 and P′(0) = −A. The split is used for 0 < s < 1, where sr stays in the slit plane. The two endpoints do not affect the integrals.
+
+Dividing the first beta integral by B(N+t,1−t) and the second by B(N,1+t) gives the corresponding beta expectations. Separating the radial integrals into the normalized kernels of Section 20.1 and relating their products to the finite correlations in equation (20.3) require further proofs.
 
 ## References
 
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilComplexBeta.complexBetaLeft`
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilComplexBeta.complexBetaLeft_eq_principal`
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilComplexBeta.complexBetaRight`
+- Truth anchor: `D5/S3/Analytic/Polynomial/DencilComplexBeta.eval_radial_eq_complexBetaSplit`
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilComplexBeta.eval_secondDerivative_neg_eq_complexBetaSplit`
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilComplexBeta.hasDerivAt_complexBetaLeft`
 - Truth anchor: `D5/S3/Analytic/Polynomial/DencilComplexBeta.hasDerivAt_complexBetaRight`
