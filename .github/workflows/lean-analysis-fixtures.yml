@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - retired-cache-reg-workspace
+          - retired-make-report-checkpoints
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-cache-reg-workspace' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-make-report-checkpoints' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,11 +239,11 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  retired-cache-reg-workspace:
+  retired-make-report-checkpoints:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'retired-cache-reg-workspace' &&
-      github.ref == 'refs/heads/integration-ci-retired-cache-reg-workspace-3f7bcdaafd'
+      inputs.suite == 'retired-make-report-checkpoints' &&
+      github.ref == 'refs/heads/integration-ci-retired-make-report-checkpoints-f8a4256283'
     permissions:
       contents: read
       actions: read
@@ -252,12 +252,12 @@ jobs:
       matrix:
         entry: [default, gate]
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 240
+    timeout-minutes: 360
     env:
-      ORDINARY_COMPARISON_BASE: 'cb0cc6f8cea018ca65287cbd4ca030e8043442e3'
+      ORDINARY_COMPARISON_BASE: '60ffeac5f6841f74cec1e671e00bf5af70bf539f'
       CACHE_DONOR: 9134daa919a93bb753c89a228cbc517a46ca6b03
       ENTRY: ${{ matrix.entry }}
-      TEST_HOST_CANDIDATE: '3f7bcdaafd75f4127f06562bd0d2ba09462ca684'
+      TEST_HOST_CANDIDATE: 'f8a42562832a11a972a5665e24a618f252ad43aa'
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/business
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -279,17 +279,17 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/retired-cache-reg-workspace
+          sparse-checkout: .github/fixtures/retired-make-report-checkpoints
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
         working-directory: .
         run: |
-          cp controller/.github/fixtures/retired-cache-reg-workspace/replay.py "$RUNNER_TEMP/test-scope-replay.py"
-          cp controller/.github/fixtures/retired-cache-reg-workspace/targets.txt "$RUNNER_TEMP/retired-targets"
+          cp controller/.github/fixtures/retired-make-report-checkpoints/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+          cp controller/.github/fixtures/retired-make-report-checkpoints/targets.txt "$RUNNER_TEMP/retired-targets"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: '3f7bcdaafd75f4127f06562bd0d2ba09462ca684'
+          ref: 'f8a42562832a11a972a5665e24a618f252ad43aa'
           fetch-depth: 2
           path: business
           persist-credentials: false
@@ -344,8 +344,8 @@ jobs:
         run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
       - name: Restore the original ordinary dev comparison ref from the rehearsal
         run: |
-          git fetch --no-tags --no-write-fetch-head origin cb0cc6f8cea018ca65287cbd4ca030e8043442e3:refs/remotes/origin/dev
-          test "$(git rev-parse origin/dev)" = "cb0cc6f8cea018ca65287cbd4ca030e8043442e3"
+          git fetch --no-tags --no-write-fetch-head origin 60ffeac5f6841f74cec1e671e00bf5af70bf539f:refs/remotes/origin/dev
+          test "$(git rev-parse origin/dev)" = "60ffeac5f6841f74cec1e671e00bf5af70bf539f"
       - uses: actions/checkout@v5
         with:
           ref: '9134daa919a93bb753c89a228cbc517a46ca6b03'
@@ -383,6 +383,12 @@ jobs:
           assert len(inventory['sources'])==5 and all((root/p).is_file() for p in inventory['sources'])
           print('DONOR_INTERFACE',pin['rev'],len(inventory['sources']),flush=True)
           PYDATA
+      - name: Capture the cache reader's complete stdout on a regular file
+        working-directory: cache-donor
+        run: |
+          git apply --unidiff-zero --check ../controller/.github/fixtures/retired-make-report-checkpoints/cache-output.patch
+          git apply --unidiff-zero ../controller/.github/fixtures/retired-make-report-checkpoints/cache-output.patch
+          git diff --check
       - name: Restore verified project compilers through the registered CI reader
         uses: ./cache-donor/.github/actions/lean-report-cache
         env:
@@ -419,14 +425,23 @@ jobs:
           assert not Path('tools').exists() and not Path('build/tools-releases').exists() and not Path('Meta/tools-release.json').exists()
           PYTHON
       - name: Run the actual public Make entry
+        timeout-minutes: 302
         run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py" "$ENTRY"
       - name: Upload the full replay receipt
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-cache-reg-workspace-${{ matrix.entry }}
+          name: retired-make-report-checkpoints-${{ matrix.entry }}
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/
           if-no-files-found: error
+          retention-days: 7
+      - name: Retain actual Make report outputs and companion input evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: retired-make-reports-${{ matrix.entry }}
+          path: ${{ runner.temp }}/make-report-checkpoints/
+          if-no-files-found: ignore
           retention-days: 7

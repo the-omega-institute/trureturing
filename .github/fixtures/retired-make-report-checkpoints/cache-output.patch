@@ -1,0 +1,29 @@
+--- a/.github/actions/lean-report-cache/run.mjs
++++ b/.github/actions/lean-report-cache/run.mjs
+@@ -3 +3 @@
+-import {mkdir, mkdtemp, readFile, rename, rm, stat, writeFile} from 'node:fs/promises';
++import {mkdir, mkdtemp, open, readFile, rename, rm, stat, writeFile} from 'node:fs/promises';
+@@ -444,10 +444,2 @@
+-  // Give Python a blocking stdout and let Node handle the runner's backpressure.
+-  const child = spawn('python3', ['-B', file, ...args], {env, stdio: ['inherit', 'pipe', 'inherit']});
+-  const exited = new Promise((ok, fail) => { child.once('error', fail); child.once('close', ok); });
+-  const stdout = process.stdout;
+-  const relay = new Writable({
+-    write(chunk, encoding, callback) { stdout.write(chunk, encoding, callback); },
+-  });
+-  const stdoutError = error => relay.destroy(error);
+-  stdout.on('error', stdoutError);
+-  const work = [exited, pipeline(child.stdout, relay)];
++  const summary = join(env.RUNNER_TEMP, 'test-scope-replay', env.INPUT_OPERATION + '.stdout');
++  const output = await open(summary, 'w');
+@@ -456,5 +448,2 @@
+-    [code] = await Promise.all(work);
+-  } catch (error) {
+-    child.kill();
+-    await Promise.allSettled(work);
+-    throw error;
++    const child = spawn('python3', ['-B', file, ...args], {env, stdio: ['inherit', output.fd, 'inherit']});
++    code = await new Promise((ok, fail) => { child.once('error', fail); child.once('close', ok); });
+@@ -462 +451 @@
+-    stdout.off('error', stdoutError);
++    await output.close();
