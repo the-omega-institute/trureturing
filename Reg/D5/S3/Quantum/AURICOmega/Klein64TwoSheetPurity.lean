@@ -218,4 +218,71 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end Reachability
 
+namespace Lift
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature ℚ (fun _ => ℚ) (fun _ => State)
+
+private def actual : Realization signature :=
+  realize signature (fun _ x z => sheetLift x z) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (x z : ℚ), x^2 + z^2 ≤ 1 →
+    (R.readout () x z).PosSemidef ∧ (R.readout () x z).trace = 1 ∧
+      sheetTrace (R.readout () x z) = sheet x z
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro h
+  have ht := (h 0 0 (by norm_num)).2.1
+  change (0 : State).trace = 1 at ht
+  simpa using ht
+
+def source : Registration arena (type_of% @sheetLift_correct) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨sheetLift_correct, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := by
+    intro role
+    refine ⟨0, 0, 1, ?_⟩
+    change sheetLift 0 0 ≠ sheetLift 0 1
+    intro h
+    have bad := congrArg (fun M : State => M (false,0) (false,0)) h
+    norm_num [sheetLift, sheet, Matrix.submatrix] at bad
+
+def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@sheetLift_correct) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.sheetLift_correct.__information_unit
+  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity.Lift.source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ x z => sheetLift x z) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg", "arg"], stateBinder := 1, functionOperand := false,
+      stateOperand := none, booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Lift
+
 end Reg.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
