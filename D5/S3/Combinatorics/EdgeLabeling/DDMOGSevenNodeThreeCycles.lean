@@ -7,6 +7,7 @@
    digest: Attained minimum common length for three directed cycles with seven attachment nodes. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks
+import Mathlib.Algebra.Order.Group.Int.Sum
 
 /-! The three-cycle, seven-attachment case of Question 1.10 of arXiv:2611.10196v1. -/
 
@@ -24,16 +25,20 @@ open AceskaLortRippergerSparsest14
 
 private theorem seven_offsets_sum_le (s : Finset (Fin 21)) (hcard : s.card = 7) :
     (∑ i ∈ s, (i.val + 1)) ≤ 126 := by
-  have excess : (∑ i : Fin 21, (i.val - 13)) = 28 := by decide
-  have upper : (∑ i ∈ s, (i.val - 13)) ≤ 28 := calc
-    (∑ i ∈ s, (i.val - 13)) ≤ ∑ i : Fin 21, (i.val - 13) :=
-      sum_le_sum_of_subset (subset_univ s)
-    _ = 28 := excess
-  calc
-    (∑ i ∈ s, (i.val + 1)) ≤ ∑ i ∈ s, (14 + (i.val - 13)) :=
-      sum_le_sum (fun i _ => by omega)
-    _ = 98 + ∑ i ∈ s, (i.val - 13) := by simp [sum_add_distrib, hcard]
-    _ ≤ 126 := by omega
+  let offset : Fin 21 ↪ ℤ :=
+    ⟨fun i => (i.val : ℤ) + 1, by
+      intro i j h
+      change (i.val : ℤ) + 1 = (j.val : ℤ) + 1 at h
+      exact Fin.ext (by omega)⟩
+  have upper (x : ℤ) (hx : x ∈ s.map offset) : x ≤ 21 := by
+    obtain ⟨i, _, rfl⟩ := mem_map.mp hx
+    change (i.val : ℤ) + 1 ≤ 21
+    have hi := i.isLt
+    omega
+  have bound := Finset.sum_le_sum_range upper
+  have sumSeven : (∑ n ∈ range 7, (21 - (n : ℤ))) = 126 := by decide
+  rw [card_map, hcard, sum_map, sumSeven] at bound
+  exact_mod_cast (show (∑ i ∈ s, ((i.val : ℤ) + 1)) ≤ 126 from bound)
 
 private theorem twenty_one_impossible {α : Type*} [Fintype α] {n : ℕ}
     (e : α ≃ Fin 21) (w : α → ℤ) (hn : 7 ≤ n) (bal : Balanced n e w)
