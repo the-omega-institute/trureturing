@@ -44,7 +44,9 @@ private theorem five_offsets_sum_le (s : Finset (Fin 15)) (hcard : s.card = 5) :
     _ = 50 + ∑ i ∈ s, (i.val - 9) := by simp [sum_add_distrib, hcard]
     _ ≤ 65 := by omega
 
-private theorem fifteen_impossible {α : Type*} [Fintype α] {n : ℕ}
+/-- At base order at least five, fifteen consecutive labels cannot balance
+weights with exactly five magnitudes, all positive. -/
+theorem fifteen_impossible {α : Type*} [Fintype α] {n : ℕ}
     (e : α ≃ Fin 15) (w : α → ℤ) (hn : 5 ≤ n) (bal : Balanced n e w)
     (five : (magnitudes w).card = 5) (pos : ∀ k ∈ magnitudes w, 0 < k) : False := by
   classical

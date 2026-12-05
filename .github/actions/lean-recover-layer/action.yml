@@ -20,5 +20,18 @@ runs:
         read -ra targets <<< "${LEAN_LAYER_TARGETS:-}"
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
-        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage "$STAGE" --artifacts "$directory" "${args[@]}"
+        profile="$GITHUB_WORKSPACE/Meta/compile-layer-recover"
+        tool=http:trureturing-compiled-judge-runtime
+        pinned_mise() {
+          MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+            MISE_TRUSTED_CONFIG_PATHS="$profile" mise -C "$profile" "$@"
+        }
+        pinned_mise install "$tool"
+        runtime="$(pinned_mise which trureturing-compiled-judge-runtime --tool "$tool")"
+        if [[ -f Meta/tools-release.json && "$("$runtime" --version)" == 'trureturing-compiled-judge-runtime 0.1.0-beta.1' ]]; then
+          python3 -I -B -c 'import pathlib,runpy,sys; sys.argv.pop(0); sys.path.insert(0,str(pathlib.Path(sys.argv[0]).parent)); runpy.run_path(sys.argv[0],run_name="__main__")' \
+            "${runtime%/*}/tools/scripts/worktree/lean_compile_layers.py" recover --stage "$STAGE" --artifacts "$directory" "${args[@]}"
+        else
+          "$runtime" --host-root "$GITHUB_WORKSPACE" recover-compile-layer --stage "$STAGE" --artifacts "$directory" "${args[@]}"
+        fi
         rm -- "$directory/$STAGE.tar.gz"
