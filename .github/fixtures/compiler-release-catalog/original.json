@@ -1,0 +1,232 @@
+{
+  "ordinary": "4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+  "step": {
+    "name": "Open the pinned compiler Release before computing the plan",
+    "if": "inputs.kind == 'compiler'",
+    "shell": "bash",
+    "env": {
+      "GH_TOKEN": "${{ github.token }}"
+    },
+    "run": "python3 -B - <<'PY'\nfrom pathlib import Path\nimport subprocess\nimport sys\n\nsys.path.insert(0, \"tools/scripts/worktree\")\nfrom lean_module_remote import Remote\n\nsource = subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], text=True).strip()\nremote = Remote(Path.cwd())\ntag = remote.version(source)\nremote.catalog(tag, create=True, writing=True)\nprint(f\"Opened compiler Release {tag} for the pinned plan.\")\nPY\n"
+  },
+  "callers": [
+    "4c1e0eeeb18417da7fa1a936b73f6759fecc132c:.github/workflows/ci-compiler-release-writer.yml:115:        uses: ./release-workflow/.github/actions/lean-publication-plan",
+    "4c1e0eeeb18417da7fa1a936b73f6759fecc132c:.github/workflows/ci-lean-module-publication.yml:61:        uses: ./release-workflow/.github/actions/lean-publication-plan"
+  ],
+  "source_sha256": "e355aaf0143a0d730563e55634996b344a4268758faf04c00db17b8c54174796",
+  "rows": [
+    {
+      "case": "regular-existing",
+      "exit": 0,
+      "stdout": "Opened compiler Release lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c for the pinned plan.\n",
+      "diagnostic": [],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        }
+      ]
+    },
+    {
+      "case": "new",
+      "exit": 0,
+      "stdout": "Opened compiler Release lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c for the pinned plan.\n",
+      "diagnostic": [],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        },
+        {
+          "method": "POST",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases",
+          "payload": {
+            "body": "CI uses this cache to restore compiled Lean modules. Available after index verification. [Download the latest Truth snapshot and DAG](https://github.com/the-omega-institute/trureturing/releases/latest)",
+            "make_latest": "false",
+            "name": "Lean compilation cache \u00b7 4c1e0eee",
+            "prerelease": false,
+            "tag_name": "lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+            "target_commitish": "4c1e0eeeb18417da7fa1a936b73f6759fecc132c"
+          }
+        }
+      ]
+    },
+    {
+      "case": "concurrent-create",
+      "exit": 0,
+      "stdout": "Opened compiler Release lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c for the pinned plan.\n",
+      "diagnostic": [],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        },
+        {
+          "method": "POST",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases",
+          "payload": {
+            "body": "CI uses this cache to restore compiled Lean modules. Available after index verification. [Download the latest Truth snapshot and DAG](https://github.com/the-omega-institute/trureturing/releases/latest)",
+            "make_latest": "false",
+            "name": "Lean compilation cache \u00b7 4c1e0eee",
+            "prerelease": false,
+            "tag_name": "lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+            "target_commitish": "4c1e0eeeb18417da7fa1a936b73f6759fecc132c"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        }
+      ]
+    },
+    {
+      "case": "create-rejected",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": [
+        "lean_cache_release.GitHubCommandError: Command '['GitHub', 'POST']' returned non-zero exit status 1. stderr: HTTP 422: {\"status\": \"422\", \"message\": \"occupied\"}",
+        "No release for lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c after the failed create request."
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        },
+        {
+          "method": "POST",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases",
+          "payload": {
+            "body": "CI uses this cache to restore compiled Lean modules. Available after index verification. [Download the latest Truth snapshot and DAG](https://github.com/the-omega-institute/trureturing/releases/latest)",
+            "make_latest": "false",
+            "name": "Lean compilation cache \u00b7 4c1e0eee",
+            "prerelease": false,
+            "tag_name": "lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+            "target_commitish": "4c1e0eeeb18417da7fa1a936b73f6759fecc132c"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        }
+      ]
+    },
+    {
+      "case": "unreadable",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": [
+        "lean_cache_release.GitHubCommandError: Command '['GitHub', 'GET']' returned non-zero exit status 1. stderr: HTTP 403: {\"status\": \"403\", \"message\": \"denied\"}"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        }
+      ]
+    },
+    {
+      "case": "reread-denied",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": [
+        "lean_cache_release.GitHubCommandError: Command '['GitHub', 'GET']' returned non-zero exit status 1. stderr: HTTP 403: {\"status\": \"403\", \"message\": \"denied\"}"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        },
+        {
+          "method": "POST",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases",
+          "payload": {
+            "body": "CI uses this cache to restore compiled Lean modules. Available after index verification. [Download the latest Truth snapshot and DAG](https://github.com/the-omega-institute/trureturing/releases/latest)",
+            "make_latest": "false",
+            "name": "Lean compilation cache \u00b7 4c1e0eee",
+            "prerelease": false,
+            "tag_name": "lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+            "target_commitish": "4c1e0eeeb18417da7fa1a936b73f6759fecc132c"
+          }
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        }
+      ]
+    },
+    {
+      "case": "wrong-tag",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": [
+        "ValueError: unexpected module Release: lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        }
+      ]
+    },
+    {
+      "case": "draft",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": [
+        "ValueError: unexpected module Release: lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        }
+      ]
+    },
+    {
+      "case": "prerelease",
+      "exit": 1,
+      "stdout": "",
+      "diagnostic": [
+        "ValueError: unexpected module Release: lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c"
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        }
+      ]
+    },
+    {
+      "case": "transient",
+      "exit": 0,
+      "stdout": "Opened compiler Release lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c for the pinned plan.\n",
+      "diagnostic": [
+        "Retrying GET releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c in 1s after HTTP 503."
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        },
+        {
+          "method": "GET",
+          "url": "https://api.github.com/repos/the-omega-institute/trureturing/releases/tags/lean-modules-4c1e0eeeb18417da7fa1a936b73f6759fecc132c",
+          "payload": null
+        }
+      ]
+    }
+  ]
+}
