@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Every nonzero critical single-sheet Bloch preparation visits both spectral extremes almost surely, with mean purity one quarter. -/
+   digest: Every nonzero critical single-sheet Bloch preparation approaches both limiting radii arbitrarily closely almost surely, with mean purity one quarter. -/
 
 import D5.S3.Quantum.AURICOmega.LabelledQubit.CriticalMean
 import D5.S3.Quantum.AURICOmega.LabelledQubit.Recurrence
