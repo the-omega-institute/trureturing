@@ -1,17 +1,17 @@
-# Source a3f6c5ef56419af9d8c632766c787e7e96bdae6b
+# Source 5adbb76e5dcbbd171cf461299796715f7aef68db
 [tools."http:trureturing-compiler-publication"]
-version = "0.1.0-alpha.23.benchmark-lake-seed"
+version = "0.1.0-alpha.24.pr.231"
 strip_components = 1
 bin_path = "bin"
 
 [tools."http:trureturing-compiler-publication".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.23.benchmark-lake-seed/trureturing-compiler-cache-linux-aarch64.tar.gz"
-checksum = "sha256:823fd5300365e32306443654b664b221dc9771e718f57ddd466d12006d395208"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.24.pr.231/trureturing-compiler-cache-linux-aarch64.tar.gz"
+checksum = "sha256:044ac4cd8bafccc16d2783010a5fa2cc56888a4154883e4691b37c0a685e06cf"
 
 [tools."http:trureturing-compiler-publication".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.23.benchmark-lake-seed/trureturing-compiler-cache-linux-x86_64.tar.gz"
-checksum = "sha256:389ff3e284c4eea68e466a252a7ae82d2859e2a050ebd4f2618b66e8e2261715"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.24.pr.231/trureturing-compiler-cache-linux-x86_64.tar.gz"
+checksum = "sha256:1f9c35892eb6434d31fbfb5d5e78da2e6a715967c85935ab7e6f60e4e6fb2c2e"
 
 [tools."http:trureturing-compiler-publication".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.23.benchmark-lake-seed/trureturing-compiler-cache-macos-aarch64.tar.gz"
-checksum = "sha256:7014c8a604d450ca8c938d49cef6b0c21fdde06c05d400c661b74d28c6bcd901"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.24.pr.231/trureturing-compiler-cache-macos-aarch64.tar.gz"
+checksum = "sha256:c7eeb7f01e41071cbe16dd606be96d51596e768755c20b697872394fb86db693"
