@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The product of positive Poisson spectral weights moves prime-power corners to a higher derivative.
+With two or more positive Poisson spectral factors the prime-power corners occur in a higher derivative.
 
 **Definition 1.1 (Product weights on one zero occurrence).**
 
@@ -30,11 +30,11 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoisso
 
 With m factors the trace has 2(m-1) continuous derivatives on the real line. On the positive half-line that last derivative is differentiable precisely away from log(q) for prime powers q. Both one-sided slopes exist at log(q). The right slope minus the left is (-1)^(m-1) Lambda(q)/sqrt(q).
 
-A summable single-width resolvent bounds the differentiated series uniformly through order 2(m-1). At the highest order, each extra factor contributes gamma^2/(r + gamma^2). For x = gamma^2, x times one minus the product of these ratios is bounded by the sum of their squared widths. This gives a differentiable correction to the signed single-width trace. The slopes of the correction cancel in the right-minus-left difference. `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonPrimePowers`
+A summable single-width resolvent bounds the differentiated series uniformly through order 2(m-1). At the highest order, each extra factor of squared width a contributes gamma^2/(a + gamma^2). For x = gamma^2, x times one minus the product of these ratios is bounded by the sum of their squared widths. This gives a differentiable correction to the signed single-width trace. The slopes of the correction cancel in the right-minus-left difference. `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonPrimePowers`
 
 The frozen riemannHypothesis theorem in D5.S3.Zeros.GRH places the actual zero occurrences on the critical line. The declaration actual_cosine_hasSum uses this placement for the arithmetic width-one-half baseline in the single-width classifier. Polak's equations (8.4) and (8.12) give the width-one-half single-factor jump.
 
-The higher derivative and its one-sided slopes refer to the complete unnormalized population trace. Finite spectral truncation and sampled derivatives require their own error bounds.
+The derivative of order 2(m-1) and its one-sided slopes refer to the complete unnormalized population trace. Finite spectral truncation and sampled derivatives require their own error bounds.
 
 ## References
 

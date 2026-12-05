@@ -10,7 +10,7 @@ internal sealed class ActualPoissonProductDocument : IScribeDocumentDefinition
         "D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoissonPrimePowers";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The product of positive Poisson spectral weights moves prime-power corners to a higher derivative.",
+        "With two or more positive Poisson spectral factors the prime-power corners occur in a higher derivative.",
         H("Prime-power jumps with product weights"),
         Blocks(
             Describe.Lean(DescribeId.Create("product-weighted-trace"),
@@ -39,7 +39,7 @@ internal sealed class ActualPoissonProductDocument : IScribeDocumentDefinition
                     Paragraph(Text(
                         "A summable single-width resolvent bounds the differentiated series "
                         + "uniformly through order 2(m-1). At the highest order, each extra factor "
-                        + "contributes gamma^2/(r + gamma^2). For x = gamma^2, x times one minus "
+                        + "of squared width a contributes gamma^2/(a + gamma^2). For x = gamma^2, x times one minus "
                         + "the product of these ratios is bounded by the sum of their squared "
                         + "widths. This gives a differentiable correction to the signed single-width "
                         + "trace. The slopes of the correction cancel in the right-minus-left difference. "),
@@ -51,7 +51,7 @@ internal sealed class ActualPoissonProductDocument : IScribeDocumentDefinition
                         + "single-width classifier. Polak's equations (8.4) and (8.12) give the "
                         + "width-one-half single-factor jump.")),
                     Paragraph(Text(
-                        "The higher derivative and its one-sided slopes refer to the complete "
+                        "The derivative of order 2(m-1) and its one-sided slopes refer to the complete "
                         + "unnormalized population trace. Finite spectral truncation and sampled "
                         + "derivatives require their own error bounds."))),
                 DescribeRole.Theorem))));
