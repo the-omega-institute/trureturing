@@ -28,8 +28,8 @@ def arena : Arena where
   Law R :=
     let kernel : ℝ → ℝ := R.readout () ()
     ∀ {φ : ℝ → ℝ}, ContDiff ℝ 2 φ → Function.Even φ →
-      tsupport φ ⊆ Ioo (-Real.log 2) (Real.log 2) →
-      φ 0 = 0 → deriv φ 0 = 0 →
+      tsupport φ ⊆ Icc (-Real.log 2) (Real.log 2) →
+      φ 0 = 0 →
       IntegrableOn (fun u => (Real.exp (u / 2) - kernel u) * φ u) (Ioi 0) ∧
         HasSum (fun n : ℕ => ∫ u, Real.cos ((actualZero n).im * u) * φ u)
           (2 * ∫ u in Ioi (0 : ℝ), (Real.exp (u / 2) - kernel u) * φ u)
@@ -45,18 +45,13 @@ private theorem shifted_rejected : ¬ arena.Law shifted := by
   have he : Function.Even φ := fun u => by simp [φ, b.neg]
   have hsupp : tsupport φ ⊆ closedBall 0 b.rOut :=
     tsupport_mul_subset_right.trans (by rw [b.tsupport_eq])
-  have hs : tsupport φ ⊆ Ioo (-Real.log 2) (Real.log 2) := by
+  have hs : tsupport φ ⊆ Icc (-Real.log 2) (Real.log 2) := by
     intro u hu
     have hdist := mem_closedBall.mp (hsupp hu)
     rw [Real.dist_eq, sub_zero, abs_le] at hdist
     change -(Real.log 2 / 2) ≤ u ∧ u ≤ Real.log 2 / 2 at hdist
     exact ⟨by linarith [hdist.1], by linarith [hdist.2]⟩
   have h₀ : φ 0 = 0 := by simp [φ]
-  have h₀' : deriv φ 0 = 0 := by
-    have hpow := (hasDerivAt_id (0 : ℝ)).pow 2
-    have hb := ((b.contDiff (n := 1)).differentiable (by norm_num) (0 : ℝ)).hasDerivAt
-    change deriv ((id : ℝ → ℝ) ^ 2 * (b : ℝ → ℝ)) 0 = 0
-    simpa using (hpow.mul hb).deriv
   have hnonneg (u : ℝ) : 0 ≤ φ u := mul_nonneg (sq_nonneg _) (b.nonneg' u)
   have hpositive (u : ℝ) (hu : u ∈ Ioo 0 b.rOut) : 0 < φ u := by
     apply mul_pos (sq_pos_of_pos hu.1)
@@ -73,8 +68,8 @@ private theorem shifted_rejected : ¬ arena.Law shifted := by
     rw [intervalIntegral.integral_of_le b.rOut_pos.le] at hp
     exact hp.trans_le (setIntegral_mono_set hint.integrableOn
       (ae_of_all _ hnonneg) (Filter.Eventually.of_forall fun _ hu => hu.1))
-  have h₁ := hasSum_cosine_of_integrated_explicit_formula hc he hs h₀ h₀'
-  have h₂ := (h hc he hs h₀ h₀').2
+  have h₁ := hasSum_cosine_of_integrated_explicit_formula hc he hs h₀
+  have h₂ := (h hc he hs h₀).2
   change HasSum _ (2 * ∫ u in Ioi (0 : ℝ),
     (Real.exp (u / 2) - (archimedeanKernel u + 1)) * φ u) at h₂
   have hsum := h₁.2.unique h₂

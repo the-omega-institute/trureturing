@@ -8,8 +8,8 @@
 
 import D5.S3.Weil.Mertens.IntegratedExplicit.RHPrimeWindowMean
 import D5.S3.Zeros.GRH
+import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.Deriv.Support
-
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
@@ -398,8 +398,21 @@ private lemma pair_trivial {φ : ℝ → ℝ} {b : ℝ} (hb₀ : 0 ≤ b)
   field_simp
   ring
 
+private lemma eq_zero_off_open_gap {f : ℝ → ℝ} {b : ℝ} (hf : Continuous f)
+    (hzero : ∀ u ∉ Icc (-b) b, f u = 0) (u : ℝ) (hu : u ∉ Ioo (-b) b) :
+    f u = 0 := by
+  have hclosed : IsClosed {x | f x = 0} := isClosed_eq hf continuous_const
+  rcases le_or_gt u (-b) with hleft | hleft
+  · have hray : Iio (-b) ⊆ {x | f x = 0} := fun x hx =>
+      hzero x (fun hm => (not_lt_of_ge hm.1) hx)
+    exact closure_minimal hray hclosed (by rw [closure_Iio]; exact hleft)
+  · have hright : b ≤ u := le_of_not_gt (fun h => hu ⟨hleft, h⟩)
+    have hray : Ioi b ⊆ {x | f x = 0} := fun x hx =>
+      hzero x (fun hm => (not_lt_of_ge hm.2) hx)
+    exact closure_minimal hray hclosed (by rw [closure_Ioi]; exact hright)
+
 private lemma cosine_eq_twice {φ : ℝ → ℝ} {b : ℝ} (hb : 0 ≤ b)
-    (hc : Continuous φ) (he : Function.Even φ) (hs : tsupport φ ⊆ Ioo (-b) b)
+    (hc : Continuous φ) (he : Function.Even φ) (hzero : ∀ u ∉ Ioo (-b) b, φ u = 0)
     (c : ℝ) :
     (∫ u, Real.cos (c * u) * φ u) = 2 * ∫ u in 0..b, Real.cos (c * u) * φ u := by
   let f : ℝ → ℝ := fun u => Real.cos (c * u) * φ u
@@ -410,9 +423,7 @@ private lemma cosine_eq_twice {φ : ℝ → ℝ} {b : ℝ} (hb : 0 ≤ b)
     symm
     apply setIntegral_eq_integral_of_forall_compl_eq_zero
     intro u hu
-    have hφ : φ u = 0 := image_eq_zero_of_notMem_tsupport (fun hm =>
-      hu ⟨(hs hm).1, (hs hm).2.le⟩)
-    simp [f, hφ]
+    simp [f, hzero u (fun hm => hu ⟨hm.1, hm.2.le⟩)]
   have hreflect : (∫ u in -b..0, f u) = ∫ u in 0..b, f u := by
     have h := intervalIntegral.integral_comp_neg f (a := -b) (b := (0 : ℝ))
     have hEven (u : ℝ) : f (-u) = f u := by
@@ -422,23 +433,32 @@ private lemma cosine_eq_twice {φ : ℝ → ℝ} {b : ℝ} (hb : 0 ≤ b)
     (hf.intervalIntegrable (-b) 0) (hf.intervalIntegrable 0 b), hreflect, two_mul]
 
 /-- The integrated explicit formula gives the cosine transform sum for real
-even twice continuously differentiable tests supported strictly below the
-first prime frequency. Each index is one analytic zero occurrence. -/
+even twice continuously differentiable tests that vanish at zero with
+topological support in the closed gap bounded by the first prime frequency.
+Each index is one analytic zero occurrence. -/
 theorem hasSum_cosine_of_integrated_explicit_formula :
     let kernel : ℝ → ℝ := archimedeanKernel
     ∀ {φ : ℝ → ℝ}, ContDiff ℝ 2 φ → Function.Even φ →
-      tsupport φ ⊆ Ioo (-Real.log 2) (Real.log 2) →
-      φ 0 = 0 → deriv φ 0 = 0 →
+      tsupport φ ⊆ Icc (-Real.log 2) (Real.log 2) →
+      φ 0 = 0 →
       IntegrableOn (fun u => (Real.exp (u / 2) - kernel u) * φ u) (Ioi 0) ∧
         HasSum (fun n : ℕ => ∫ u, Real.cos ((actualZero n).im * u) * φ u)
           (2 * ∫ u in Ioi (0 : ℝ), (Real.exp (u / 2) - kernel u) * φ u) := by
   dsimp only
-  intro φ hφ he hs h₀ h₀'
+  intro φ hφ he hs h₀
   let b := Real.log 2
   have hb₀ : 0 ≤ b := Real.log_nonneg (by norm_num)
-  have hnot : b ∉ tsupport φ := fun hm => (lt_irrefl b) (hs hm).2
-  have hb := image_eq_zero_of_notMem_tsupport hnot
-  have hb' := deriv_of_notMem_tsupport hnot
+  have h₀' : deriv φ 0 = 0 := by
+    have hEven : (fun u => φ (-u)) = φ := funext he
+    have hneg : deriv φ 0 = -deriv φ 0 := by
+      simpa only [hEven, neg_zero] using (deriv_comp_neg (f := φ) (x := (0 : ℝ)))
+    linarith
+  have hφZero := eq_zero_off_open_gap hφ.continuous
+    (fun u hu => image_eq_zero_of_notMem_tsupport (fun hm => hu (hs hm)))
+  have hderivZero := eq_zero_off_open_gap (ContDiff.deriv' (n := 1) hφ).continuous
+    (fun u hu => deriv_of_notMem_tsupport (fun hm => hu (hs hm)))
+  have hb := hφZero b (fun h => (lt_irrefl b) h.2)
+  have hb' := hderivZero b (fun h => (lt_irrefl b) h.2)
   let integrand : ℝ → ℝ := fun u => (Real.exp (u / 2) - archimedeanKernel u) * φ u
   have helem : Continuous elementary := by unfold elementary; fun_prop
   have ht : IntervalIntegrable (fun u => (Real.exp (-u / 2) * trivialT u) *
@@ -455,7 +475,7 @@ theorem hasSum_cosine_of_integrated_explicit_formula :
     simpa only [integrand, sub_mul] using hfpa.sub hfpg
   have hout (u : ℝ) (hu : u ∈ Ioi (0 : ℝ) \ Ioc 0 b) : integrand u = 0 := by
     have hφu : φ u = 0 := image_eq_zero_of_notMem_tsupport (fun hm =>
-      hu.2 ⟨hu.1, (hs hm).2.le⟩)
+      hu.2 ⟨hu.1, (hs hm).2⟩)
     simp [integrand, hφu]
   refine ⟨?_, ?_⟩
   · exact hI.1.of_forall_sdiff_eq_zero measurableSet_Ioi hout
@@ -490,6 +510,6 @@ theorem hasSum_cosine_of_integrated_explicit_formula :
   rw [hp, neg_neg, ← hset] at ho
   refine ho.congr_fun fun n => ?_
   change (∫ u, Real.cos (ordinate n * u) * φ u) = _
-  simpa only [neg_neg] using cosine_eq_twice hb₀ hφ.continuous he hs (ordinate n)
+  simpa only [neg_neg] using cosine_eq_twice hb₀ hφ.continuous he hφZero (ordinate n)
 
 end D5.S3.Weil.Mertens.IntegratedExplicit.ZeroTests.RestrictedZeroTest
