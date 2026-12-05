@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Weil/Mertens/IntegratedExplicit/PoissonTrace/ActualPoisso
 
 *Commentary.*
 
-For all real widths eta and lags s, the trace at s divided by the trace at zero equals the cosine sum with each weight divided by the total spectral weight. This is an identity of Lean real expressions, with division defined at zero. At positive width the normalizing mass is strictly positive and finite. The identification of the arithmetic kernel K with the cosine sum over imaginary parts uses the frozen critical-line theorem: every actual zero has real part one half. Once this identification is available, distributing the common normalization over the summable weights is algebraic.
+For all real widths eta and lags s, the trace at s divided by the trace at zero equals the cosine sum with each weight divided by the total spectral weight. This is an identity of Lean real expressions, with division defined at zero. At positive width the normalizing mass is strictly positive and finite. At width one half, the frozen critical-line theorem identifies the arithmetic kernel K with the cosine sum over the imaginary parts of the actual zeros, all of whose real parts equal one half. At general positive width the arithmetic expression includes the width correction. At every real width and lag, actualTrace_normalized_eq_spectral follows directly from the cosine-sum definition of actualTrace and totalized division.
 
 **Theorem 1.8 (Strict visibility for the positive-width actual trace).**
 
