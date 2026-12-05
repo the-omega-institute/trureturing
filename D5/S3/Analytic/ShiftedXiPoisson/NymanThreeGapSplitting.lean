@@ -55,13 +55,10 @@ open scoped BigOperators
 private theorem homogeneous_cons (r : ℝ) (rates : List ℝ) (n : ℕ) :
     positiveRemainder (r :: rates) n 0 =
       ∑ i ∈ Finset.range (n + 1), r ^ i * positiveRemainder rates (n - i) 0 := by
-  induction n with
-  | zero => simp [positiveRemainder, reciprocalProduct]
-  | succ n ih =>
-    rw [positiveRemainder.eq_3, ih]
-    conv_rhs => rw [Finset.sum_range_succ']
-    simp only [pow_zero, one_mul, Nat.sub_zero, Nat.succ_sub_succ_eq_sub,
-      pow_succ', mul_assoc, ← Finset.mul_sum, add_comm]
+  rw [NymanTwoGapFixedTail.remainder_cons_sum, Finset.sum_range_succ]
+  have hzero (rs : List ℝ) : positiveRemainder rs 0 0 = 1 := by
+    simp [positiveRemainder, reciprocalProduct]
+  simp only [Nat.sub_self, hzero, mul_one]
 
 private theorem homogeneous_pair (r t : ℝ) (n : ℕ) :
     positiveRemainder [r, t] n 0 = ∑ i ∈ Finset.range (n + 1), r ^ i * t ^ (n - i) := by

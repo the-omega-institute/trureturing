@@ -36,7 +36,8 @@ internal sealed class NymanThreeGapSplittingDocument : IScribeDocumentDefinition
                         + "quadratic limit unchanged. A geometric convolution handles the fixed rates, and the "
                         + "normalized depth kernel gives an integrable bound for the mass.")),
                     Paragraph(Text(
-                        "The formula includes coincident exponents and zero or repeated fixed rates. "
+                        "When all three exponents equal t, twice the integral equals exp(t). "
+                        + "The fixed rates may be zero or repeated. "
                         + "A further rate at v falls outside the bound. The mass belongs to the stated finite-gap model."))),
                 DescribeRole.Theorem)),
         [
