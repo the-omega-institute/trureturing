@@ -2,11 +2,10 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/NymanUniformDepthDeficit
    mirror-E: none(waiver:noncomputational-analytic-estimate)
-   anchors: [mathlib/module/Mathlib.Data.Nat.Choose.Sum]
+   anchors: []
    utility: none
    digest: Bound the deficit of the repeated depth rate uniformly in the spectral argument. -/
 
-import Mathlib.Data.Nat.Choose.Sum
 import D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
 
 /-! # Finite-order deficit at the maximal depth rate -/
@@ -38,16 +37,8 @@ private theorem one_rate_sum_identity (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t)
 
 private theorem hasSum_tail_zero (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t ∧ t < 1) :
     HasSum (fun n : ℕ => P T n 0) (R T (-1)) := by
-  have hpos (n : ℕ) := positiveRemainder_nonneg T (fun t ht => (hT t ht).1) 0 le_rfl n
-  apply (hasSum_iff_tendsto_nat_of_nonneg hpos _).2
-  apply (Filter.tendsto_add_atTop_iff_nat 1).1
-  have h := (normalizedRemainder_limit_and_bound (show (0 : ℝ) < 1 by norm_num)
-    hT 0 (List.Perm.refl (1 :: T)) 0 le_rfl).1
-  have hlim : Filter.Tendsto (fun n : ℕ => P (1 :: T) n 0) Filter.atTop
-      (nhds (R T (-1))) := by simpa [binomialWeight] using h
-  exact hlim.congr fun n => by
-    simpa only [add_zero, one_mul, Finset.sum_range_succ (n := n)] using
-      one_rate_sum_identity T (fun t ht => (hT t ht).1) le_rfl n
+  have h := (summable_positiveRemainder T 0 le_rfl hT).hasSum
+  simpa only [tsum_positiveRemainder T 0 le_rfl hT, zero_mul, add_zero, zero_add, div_one] using h
 
 private theorem exists_larger_rate (T : List ℝ) (hT : ∀ t ∈ T, t < 1) :
     ∃ ρ : ℝ, 0 < ρ ∧ ρ < 1 ∧ ∀ t ∈ T, t < ρ := by
@@ -119,26 +110,16 @@ private theorem unit_rate_deficit_geometric (T : List ℝ)
 private noncomputable def depthDeficit (T : List ℝ) (d n : ℕ) (s : ℝ) : ℝ :=
   R T (-1) * W d n - (1 + s) * P (List.replicate (d + 1) 1 ++ T) n s
 
-private theorem range_sum_binomialWeight (d n : ℕ) :
-    ∑ j ∈ Finset.range (n + 1), W d j = W (d + 1) n := by
-  unfold binomialWeight
-  exact_mod_cast Nat.sum_range_add_choose n d
-
 private theorem one_rate_weighted_prefix (U : List ℝ) {s : ℝ} (hs : 0 ≤ s)
     (n : ℕ) :
     (1 + s) * P (1 :: U) n s =
       (∑ j ∈ Finset.range (n + 1), (1 + s) * P U j s) - s * P U 0 s := by
-  induction n with
-  | zero =>
-    have hzero : (1 + s) * P (1 :: U) 0 s = P U 0 s := by
-      simp only [positiveRemainder.eq_1, reciprocalProduct, List.map_cons, List.prod_cons, mul_one]
-      field_simp [show 1 + s ≠ 0 by positivity]
-    rw [hzero]
-    simp only [Nat.zero_add, Finset.sum_range_one]
-    ring
-  | succ n ih =>
-    rw [positiveRemainder.eq_3, one_mul, mul_add, ih, Finset.sum_range_succ (n := n + 1)]
-    ring
+  have hzero : (1 + s) * P (1 :: U) 0 s = P U 0 s := by
+    simp only [positiveRemainder.eq_1, reciprocalProduct, List.map_cons, List.prod_cons, mul_one]
+    field_simp [show 1 + s ≠ 0 by positivity]
+  have h := positiveRemainder_one_cons U s n
+  rw [← Finset.mul_sum]
+  linear_combination (1 + s) * h + hzero
 
 private theorem depthDeficit_step (T : List ℝ) {s : ℝ} (hs : 0 ≤ s) (d n : ℕ) :
     depthDeficit T (d + 1) n s =
@@ -147,7 +128,7 @@ private theorem depthDeficit_step (T : List ℝ) {s : ℝ} (hs : 0 ≤ s) (d n :
   let U := List.replicate (d + 1) (1 : ℝ) ++ T
   unfold depthDeficit
   change R T (-1) * W (d + 1) n - (1 + s) * P (1 :: U) n s = _
-  simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, range_sum_binomialWeight]
+  simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, sum_binomialWeight]
   rw [one_rate_weighted_prefix U hs n, ← Finset.mul_sum]
   ring
 
@@ -203,7 +184,7 @@ private theorem depthDeficit_degree {T : List ℝ} (hT : ∀ t ∈ T, 0 ≤ t �
     calc
       _ ≤ (∑ j ∈ Finset.range (n + 1), C * W d j) + 1 :=
         add_le_add (Finset.sum_le_sum fun j _ => hbase j s hs) (depth_boundary_le T hpos hs (d + 1))
-      _ = C * W (d + 1) n + 1 := by rw [← Finset.mul_sum, range_sum_binomialWeight]
+      _ = C * W (d + 1) n + 1 := by rw [← Finset.mul_sum, sum_binomialWeight]
       _ ≤ (C + 1) * W (d + 1) n := by
         rw [add_mul, one_mul]
         exact add_le_add_right (binomialWeight_one_le (d + 1) n) _
@@ -254,40 +235,32 @@ private theorem depthDeficit_weighted (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t 
         mul_le_mul_of_nonneg_left (nat_mul_binomialWeight_le d n) hC
       _ = _ := by ring
 
-/-- The deficit relative to the dominant depth rate is uniformly O(1/(n+1)). -/
+/-- At a maximal depth rate, the normalized deficit is uniformly inverse-linear in the order.
+If the maximal rate is simple, the deficit is geometrically small. -/
 theorem normalizedRemainder_uniform_deficit {tail : List ℝ} {b : ℝ}
     (hb : 0 < b) (ht : ∀ r ∈ tail, 0 ≤ r ∧ r < b) (d : ℕ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (D : List ℝ), D.Perm (List.replicate (d + 1) b ++ tail) →
-      ∀ (n : ℕ) (s : ℝ), 0 ≤ s →
-        let E := R (tail.map (· / b)) (-1) -
-          (1 + b * s) * (P D n s / (b ^ n * W d n))
-        0 ≤ E ∧ E ≤ C / ((n : ℝ) + 1) := by
+    ∃ C A ρ : ℝ, 0 ≤ C ∧ 0 ≤ A ∧ 0 < ρ ∧ ρ < 1 ∧
+      ∀ (D : List ℝ), D.Perm (List.replicate (d + 1) b ++ tail) →
+        ∀ (n : ℕ) (s : ℝ), 0 ≤ s →
+          let E := R (tail.map (· / b)) (-1) -
+            (1 + b * s) * (P D n s / (b ^ n * W d n))
+          0 ≤ E ∧ E ≤ C / ((n : ℝ) + 1) ∧ (d = 0 → E ≤ A * ρ ^ n) := by
   let T := tail.map (· / b)
   have hT : ∀ r ∈ T, 0 ≤ r ∧ r < 1 := by
     intro r hr
     obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hr
     exact ⟨div_nonneg (ht x hx).1 hb.le, (div_lt_one hb).2 (ht x hx).2⟩
   obtain ⟨C, hC, hbound⟩ := depthDeficit_weighted T hT d
-  refine ⟨C, hC, ?_⟩
+  obtain ⟨A, ρ, hA, hρ, hρ', hgeometric⟩ := unit_rate_deficit_geometric T hT
+  refine ⟨C, A, ρ, hC, hA, hρ, hρ', ?_⟩
   intro D hp n s hs
   dsimp only
   have hspec : 0 < 1 + b * s := by positivity
-  constructor
+  refine ⟨?_, ?_, ?_⟩
   · have h := ((normalizedRemainder_limit_and_bound hb ht d hp s hs).2 n).2
     exact sub_nonneg.mpr (by
       simpa only [mul_comm (1 + b * s)] using (le_div_iff₀ hspec).1 h)
-  · have hD : ∀ t ∈ D, 0 ≤ t := by
-      intro x hx
-      rcases List.mem_append.mp (hp.mem_iff.mp hx) with h | h
-      · rw [List.eq_of_mem_replicate h]
-        exact hb.le
-      · exact (ht x h).1
-    let U := List.replicate (d + 1) (1 : ℝ) ++ T
-    have hmap : U.map (b * ·) = List.replicate (d + 1) b ++ tail := by
-      have hcancel (x : ℝ) : b * (x / b) = x := by field_simp
-      simp [U, T, List.map_append, List.map_replicate, List.map_map, Function.comp_def, hcancel]
-    rw [positiveRemainder_perm hp hD s hs, ← hmap, positiveRemainder_scale,
-      mul_div_mul_left _ _ (pow_ne_zero _ hb.ne')]
+  · rw [positiveRemainder_normalize hb (fun r hr => (ht r hr).1) d hp s hs n]
     have hweight : 0 < W d n := lt_of_lt_of_le zero_lt_one (binomialWeight_one_le d n)
     have hn : 0 < (n : ℝ) + 1 := by positivity
     have h := hbound n (b * s) (mul_nonneg hb.le hs)
@@ -297,5 +270,9 @@ theorem normalizedRemainder_uniform_deficit {tail : List ℝ} {b : ℝ}
     convert h using 1
     field_simp
     ring
+  · intro hd
+    subst d
+    rw [positiveRemainder_normalize hb (fun r hr => (ht r hr).1) 0 hp s hs n]
+    simpa [binomialWeight, T] using hgeometric n (b * s) (mul_nonneg hb.le hs)
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanUniformDepthDeficit

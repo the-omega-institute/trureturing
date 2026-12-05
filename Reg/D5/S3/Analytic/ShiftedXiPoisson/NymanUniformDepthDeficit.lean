@@ -39,16 +39,17 @@ private def depthArena : Arena where
   signature := depthSignature
   Law R := ∀ {tail : List ℝ} {b : ℝ}, 0 < b →
     (∀ r ∈ tail, 0 ≤ r ∧ r < b) → ∀ d : ℕ,
-      ∃ C : ℝ, 0 ≤ C ∧ ∀ (D : List ℝ), D.Perm (List.replicate (d + 1) b ++ tail) →
-        ∀ (n : ℕ) (s : ℝ), 0 ≤ s →
-          let E := reciprocalProduct (tail.map (· / b)) (-1) -
-            (1 + b * s) * (R.readout () ⟨tail, b, d, D, n⟩ s /
-              (b ^ n * binomialWeight d n))
-          0 ≤ E ∧ E ≤ C / ((n : ℝ) + 1)
+      ∃ C A ρ : ℝ, 0 ≤ C ∧ 0 ≤ A ∧ 0 < ρ ∧ ρ < 1 ∧
+        ∀ (D : List ℝ), D.Perm (List.replicate (d + 1) b ++ tail) →
+          ∀ (n : ℕ) (s : ℝ), 0 ≤ s →
+            let E := reciprocalProduct (tail.map (· / b)) (-1) -
+              (1 + b * s) * (R.readout () ⟨tail, b, d, D, n⟩ s /
+                (b ^ n * binomialWeight d n))
+            0 ≤ E ∧ E ≤ C / ((n : ℝ) + 1) ∧ (d = 0 → E ≤ A * ρ ^ n)
 
 private theorem shifted_remainder_rejected : ¬ depthArena.Law shiftedRemainder := by
   intro h
-  obtain ⟨C, _, hbound⟩ := h (tail := []) (b := 1) zero_lt_one (by simp) 0
+  obtain ⟨C, A, ρ, _, _, _, _, hbound⟩ := h (tail := []) (b := 1) zero_lt_one (by simp) 0
   have hs := (hbound [1] (List.Perm.refl _) 0 0 le_rfl).1
   norm_num [shiftedRemainder, actualRemainder, realize, positiveRemainder,
     reciprocalProduct, binomialWeight] at hs
@@ -92,8 +93,9 @@ def depthAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1, 4, 6, 8]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg", "body", "arg",
-        "body", "body", "body", "body", "body", "value", "arg", "arg", "fn", "arg"]
+      path := #["body", "body", "body", "body", "body", "arg", "body", "arg", "body",
+        "arg", "body", "arg", "arg", "arg", "arg", "body", "body", "body", "body", "body",
+        "value", "arg", "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
