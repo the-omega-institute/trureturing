@@ -40,7 +40,7 @@ private theorem reciprocalProduct_scale (rates : List ℝ) (c s : ℝ) :
     simp only [List.map_cons, reciprocalProduct, List.prod_cons] at ih ⊢
     rw [ih, show s * (c * rate) = c * s * rate by ring]
 
-private theorem positiveRemainder_scale (rates : List ℝ) (c s : ℝ) (order : ℕ) :
+theorem positiveRemainder_scale (rates : List ℝ) (c s : ℝ) (order : ℕ) :
     positiveRemainder (rates.map (c * ·)) order s =
       c ^ order * positiveRemainder rates order (c * s) := by
   induction rates generalizing order with
@@ -451,7 +451,7 @@ private theorem gapRemainder_tendsto_gapMoment (order n : ℕ) (p : Fin (n + 1) 
   simpa only [sub_zero, sub_sub_cancel] using
     (tendsto_const_nhds (x := gapMoment order n p)).sub hdiff
 
-private theorem gapRemainder_eq_positiveRemainder (order n : ℕ) (p : Fin (n + 1) → ℝ) :
+theorem gapRemainder_eq_positiveRemainder (order n : ℕ) (p : Fin (n + 1) → ℝ) :
     ∀ u : ℝ, 0 < u →
       gapRemainder order n p u =
         positiveRemainder (List.ofFn (fun i => (p i) ^ 2)) order (u ^ 2)⁻¹ := by
