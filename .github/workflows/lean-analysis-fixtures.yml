@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - retired-ci-cache-layout
+          - retired-ci-cache-reg
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-ci-cache-layout' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-ci-cache-reg' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,11 +239,11 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  retired-ci-cache-layout:
+  retired-ci-cache-reg:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'retired-ci-cache-layout' &&
-      github.ref == 'refs/heads/integration-ci-retired-ci-cache-layout-3f7bcdaafd'
+      inputs.suite == 'retired-ci-cache-reg' &&
+      github.ref == 'refs/heads/integration-ci-retired-ci-cache-reg-3f7bcdaafd'
     permissions:
       contents: read
       actions: read
@@ -279,13 +279,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/retired-ci-cache-layout
+          sparse-checkout: .github/fixtures/retired-ci-cache-reg
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
         working-directory: .
         run: |
-          cp controller/.github/fixtures/retired-ci-cache-layout/replay.py "$RUNNER_TEMP/test-scope-replay.py"
-          cp controller/.github/fixtures/retired-ci-cache-layout/targets.txt "$RUNNER_TEMP/retired-targets"
+          cp controller/.github/fixtures/retired-ci-cache-reg/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+          cp controller/.github/fixtures/retired-ci-cache-reg/targets.txt "$RUNNER_TEMP/retired-targets"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
@@ -363,7 +363,7 @@ jobs:
           test ! -e ../business/build/tools-releases
           echo '1f5475eb4a5bfe3e8e226b08fd72e5ef5237d52e1cab213106b867c9958870a4  '"$RUNNER_TEMP/retired-targets" | sha256sum --check
           test "$(wc -l < "$RUNNER_TEMP/retired-targets")" -eq 6617
-          python3 -I -B .github/scripts/install-tools.py
+          make install-tools
           mkdir -p .lake
           cp -al ../business/.lake/packages .lake/packages
       - name: Restore verified project compilers through the registered CI reader
@@ -407,7 +407,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-ci-cache-layout-${{ matrix.entry }}
+          name: retired-ci-cache-reg-${{ matrix.entry }}
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/
