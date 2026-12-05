@@ -36,3 +36,5 @@ This identity is the restricted-test step in the direct explicit-formula approac
 
 - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/ZeroTests/RestrictedZeroTest.archimedeanKernel`
 - Truth anchor: `D5/S3/Weil/Mertens/IntegratedExplicit/ZeroTests/RestrictedZeroTest.hasSum_cosine_of_integrated_explicit_formula`
+- Dependency: [D5/S3/Weil/Mertens/IntegratedExplicit/RHPrimeWindowMean](../RHPrimeWindowMean.md)
+- Dependency: [D5/S3/Zeros/GRH](../../../../Zeros/GRH.md)
