@@ -1,17 +1,17 @@
-# Lean compiler cache source f9223577ecc0941b45ffb6d494a97b1e278775a0
+# Lean compiler cache source 1095c540ff943edd914213d9b88f2dbe55492a14
 [tools."http:trureturing-compiler-cache"]
-version = "0.1.0-alpha.15.pr.206"
+version = "0.1.0-alpha.14.pr.201"
 strip_components = 1
 bin_path = "bin"
 
 [tools."http:trureturing-compiler-cache".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.15.pr.206/trureturing-compiler-cache-linux-aarch64.tar.gz"
-checksum = "sha256:22a8d7eddb4782f32e34b91d15266069e5947d9d5271c7c37a86ed70a8f4b0da"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.14.pr.201/trureturing-compiler-cache-linux-aarch64.tar.gz"
+checksum = "sha256:df48274785176f8c5f91f790acc2dd6866095c63f1c11605b62b735123733034"
 
 [tools."http:trureturing-compiler-cache".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.15.pr.206/trureturing-compiler-cache-linux-x86_64.tar.gz"
-checksum = "sha256:5d21b450ba9a7211f734b7263abce68fed8e7d86bc330e0d9d61d8d4ecfe6e47"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.14.pr.201/trureturing-compiler-cache-linux-x86_64.tar.gz"
+checksum = "sha256:3d96c4f677dc467578f2bb2795ef51338310f2972a93a08d2c107b850dff4222"
 
 [tools."http:trureturing-compiler-cache".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.15.pr.206/trureturing-compiler-cache-macos-aarch64.tar.gz"
-checksum = "sha256:57cf83ee5ac5654732e73dc6397134fe5e21c2654fd94899b0efd48d5307e795"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiler-cache-v0.1.0-alpha.14.pr.201/trureturing-compiler-cache-macos-aarch64.tar.gz"
+checksum = "sha256:39c9bd7009f9fa2bda677f50dc78e14d45cee9258c250dddc9c5acbebeeabc2b"
