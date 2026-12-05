@@ -1,0 +1,38 @@
+{
+  "lane": "fixed",
+  "base": "0400a316c14cdef6b9efd756f2ddab9d91cbbd1e",
+  "head": "81d8b056893217285156f576a511aba1b8c460bf",
+  "rollback": "afd5eef060b61cdea2a8c1f986d9ed9adac69707",
+  "restore": "a4f74ae8bb159c72c257e96d94c11c2aa4699e75",
+  "destination": "integration-compiler-layer-fixed-0400a316",
+  "topic": "feature/compiler-layer-managed-lean-fixed-81d8b0568932",
+  "replay_ref": "feature/compiler-layer-managed-lean-arm-fixed-81d8b0568932",
+  "production_ref": "integration-ci-compiler-layer-managed-fixed-81d8b0568932-tests",
+  "basis": {
+    ".config/mise/conf.d": "21744dfa763f05607b6f02c6fc2387f20cd5c287",
+    ".github/actions/lean-compile-checkpoint": "3098f422cd5e2427ab59856cf6617f59b78fb1b1",
+    ".github/actions/lean-compile-layer": "71fd438e2f67516b51afdbcc982a34cbb98ac098",
+    ".github/actions/lean-recover-layer": "e3f16d360de900500157a5fb98cd01a55a053167",
+    ".github/actions/lean-report-compile-checkpoint": "27ca78cb0e611c94587f67fb96a431a8ebb0476c",
+    ".github/scripts/install-tools.py": "1652095ca3d379250bfa5c152009a61ab8937fb8",
+    ".github/workflows/ci-lean-release-compile.yml": "cb42a9448a329ec740bea5c9e934c94837f7aa46",
+    ".github/workflows/ci-publication-verify.yml": "f9182f1f1a54c745953b0b999cbdce51f54b1538",
+    "Makefile": "851d3585a98006de92a82620eb521bc78974079c",
+    "Meta/analysis-toolchain": "d6807443f155a26d025828b92ead1390ddc6b252",
+    "Meta/compile-layer-cache-keys": "d931d2afe381d3cf53dd07825f7fbfe6abc977df",
+    "Meta/lean-cache-ensure": "b03fe8df4215a47c19f5f68ec79b54436d973501",
+    "Meta/publication-dependency-cache": "c1aed998bf94be3b784ed04625a1a83c2ab09315",
+    "Meta/tools-release.json": "fb134239d957da4ee0244ea7c00411ecd453c99f",
+    "Reg/lake-manifest.json": "56ec95a3f2191f9a6a4120373097509ae01cdbb3",
+    "global.json": "e236fa48e4040834bcb58d3fc4439868381b237e",
+    "lake-manifest.json": "2e13f1662714b755e7c627c83de3cd852d6d06a6",
+    "lean-toolchain": "a6aff065db2882c535684f8c5bcd4f16e9a23915"
+  },
+  "production_jobs": {
+    "common": "parallel-compile / Select Release seeds and compile shared imports",
+    "0": "parallel-compile / Compile exclusive Lean modules (0)",
+    "1": "parallel-compile / Compile exclusive Lean modules (1)",
+    "2": "parallel-compile / Compile exclusive Lean modules (2)",
+    "3": "parallel-compile / Compile exclusive Lean modules (3)"
+  }
+}
