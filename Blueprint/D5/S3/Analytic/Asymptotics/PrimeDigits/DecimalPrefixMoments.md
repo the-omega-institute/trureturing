@@ -46,4 +46,3 @@ The logarithmic integral is truncated below 2. Its differences across complete a
 - Truth anchor: `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixMoments.moments`
 - Truth anchor: `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixMoments.primeCount_approx`
 - Dependency: [D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixCounts](DecimalPrefixCounts.md)
-- Dependency: [D5/S3/Analytic/Asymptotics/PrimeDigits/DigitMoments](DigitMoments.md)

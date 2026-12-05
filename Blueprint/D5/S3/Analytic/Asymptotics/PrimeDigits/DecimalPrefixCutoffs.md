@@ -28,9 +28,9 @@ $$\forall a, k \in \mathbb{N}, 1\leq k \land 10^{k-1}\leq a< 10^{k} \longrightar
 
 The band and the bounded centered moment imply that the ratio approaches the cutoff-dependent mass. For a fixed significand s below ten, round s times 10^j down. For ten use 10^(j + 1) - 1. These integer sequences realize every value in the interval from 1/(9a) through 10/(9(a + 1)) for both real and integer cutoffs.
 
-**Theorem 1.3 (Exact cluster sets for the two-digit ratio).**
+**Theorem 1.3 (Exact cluster sets with the two-digit denominator).**
 
-$$\forall a, k \in \mathbb{N}, k= 2 \land 10^{k-1}\leq a< 10^{k} \longrightarrow \operatorname{realClusters}\left(twoDigitPrimeRatio, a\right)= \operatorname{integerClusters}\left(twoDigitPrimeRatio, a\right)= [\frac{1}{9a}, \frac{10}{9(a+1)}]$$
+$$\forall a, k \in \mathbb{N}, 1\leq k \land 10^{k-1}\leq a< 10^{k} \longrightarrow \operatorname{realClusters}\left(twoDigitPrimeRatio, a\right)= \operatorname{integerClusters}\left(twoDigitPrimeRatio, a\right)= [\frac{1}{9a}, \frac{10}{9(a+1)}]$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixCutoffs.twoDigitPrimeRatio_cluster_sets` (`✓ std3`). ∎
 
@@ -38,7 +38,7 @@ $$\forall a, k \in \mathbb{N}, k= 2 \land 10^{k-1}\leq a< 10^{k} \longrightarrow
 
 *Commentary.*
 
-For each two-digit block the interval is the same with the denominator restricted to primes of length at least two. Its endpoints are distinct. For prefix 10 the limits along 10^j and 11 times 10^j are 1/90 and 10/99. For prefix 99 the endpoints are 1/891 and 1/90.
+For each block of positive length the interval is the same with the denominator restricted to primes of length at least two. Its endpoints are distinct. For prefix 10 the limits along 10^j and 11 times 10^j are 1/90 and 10/99. For prefix 99 the endpoints are 1/891 and 1/90.
 
 **Theorem 1.4 (Absolute error at powers of ten).**
 
@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixCutoffs.two
 
 *Commentary.*
 
-For length two, the signed term uses the same coefficient as the all-primes ratio. The absolute deviation from 1/90 is asymptotic to |c|/j at 10^j.
+The signed limit has baseline 1/(9q) with either denominator. The length-two hypothesis sets q = 10, so the absolute deviation from 1/90 is asymptotic to |c|/j at 10^j. For a one-digit block the limit is 1/9.
 
 ## References
 

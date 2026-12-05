@@ -30,10 +30,10 @@ internal sealed class DecimalPrefixCutoffsDocument : IScribeDocumentDefinition
             Describe.Lean(
                 DescribeId.Create("decimal-prefix-twodigitprimeratio-cluster-sets"),
                 DeclarationHandle.Create(Module + ".twoDigitPrimeRatio_cluster_sets"),
-                H("Exact cluster sets for the two-digit ratio"),
+                H("Exact cluster sets with the two-digit denominator"),
                 StatementSource.FromAuthor(ClusterSets(true)),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For each two-digit block the interval is the same with the denominator restricted to primes of length at least two. Its endpoints are distinct. For prefix 10 the limits along 10^j and 11 times 10^j are 1/90 and 10/99. For prefix 99 the endpoints are 1/891 and 1/90."))),
+                Blocks(Paragraph(Text("For each block of positive length the interval is the same with the denominator restricted to primes of length at least two. Its endpoints are distinct. For prefix 10 the limits along 10^j and 11 times 10^j are 1/90 and 10/99. For prefix 99 the endpoints are 1/891 and 1/90."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("decimal-prefix-primeratio-absolute-decade-equivalent"),
@@ -49,7 +49,7 @@ internal sealed class DecimalPrefixCutoffsDocument : IScribeDocumentDefinition
                 H("Exact inverse-decade rate among primes of length at least two"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For length two, the signed term uses the same coefficient as the all-primes ratio. The absolute deviation from 1/90 is asymptotic to |c|/j at 10^j."))),
+                Blocks(Paragraph(Text("The signed limit has baseline 1/(9q) with either denominator. The length-two hypothesis sets q = 10, so the absolute deviation from 1/90 is asymptotic to |c|/j at 10^j. For a one-digit block the limit is 1/9."))),
                 DescribeRole.Theorem))));
 
     private static Formula ClusterSets(bool twoDigits)
@@ -63,7 +63,7 @@ internal sealed class DecimalPrefixCutoffsDocument : IScribeDocumentDefinition
             new Formula.Fraction(F.D(1, 0), end), F.CloseBracket);
         return F.Disp(F.Seq(
             F.Forall, F.Sp, a, F.Comma, F.Sp, k, F.Sp, F.InMacro, F.Sp, F.Mathbb, F.Grp(F.Id("N")), F.Comma, F.Sp,
-            twoDigits ? F.Seq(k, F.Eq, F.Sp, F.D(2)) : F.Seq(F.D(1), F.Leq, F.Sp, k), F.Sp, F.Land, F.Sp,
+            F.Seq(F.D(1), F.Leq, F.Sp, k), F.Sp, F.Land, F.Sp,
             new Formula.Power(F.D(1, 0), F.Seq(k, F.Minus, F.D(1))),
             F.Leq, F.Sp, a, F.Lt, F.Sp, new Formula.Power(F.D(1, 0), k), F.Sp, F.Longrightarrow, F.Sp,
             Call("realClusters", ratio, a), F.Eq, F.Sp, Call("integerClusters", ratio, a), F.Eq, F.Sp, interval));

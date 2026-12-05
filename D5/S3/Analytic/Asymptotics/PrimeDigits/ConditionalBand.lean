@@ -75,14 +75,14 @@ private theorem normalizedCount {N C : ℝ} (hN : 0 < N) (hW : 38 ≤ log N)
     _ ≤ (1/2) / W^2 + (9/2) / W^2 := (abs_add_le _ _).trans (add_le_add he h)
     _ = _ := by rw [← add_div]; norm_num
 
-private theorem one_moments :
+theorem one_moments :
     (∫ _ in (0 : ℝ)..1, (1 : ℝ)) = 1 ∧ (∫ u in (0 : ℝ)..1, -log u) = 1 := by
   constructor
   · norm_num [intervalIntegral.integral_const]
   · rw [intervalIntegral.integral_neg, integral_log_from_zero]
     simp
 
-private theorem moment_bounds {w : ℝ → ℝ} (hm : Measurable w) (h₀ : ∀ t, 0 ≤ w t)
+theorem moment_bounds {w : ℝ → ℝ} (hm : Measurable w) (h₀ : ∀ t, 0 ≤ w t)
     (h₁ : ∀ t, w t ≤ 1) :
     (∫ u in (0 : ℝ)..1, w u) ∈ Icc (0 : ℝ) 1 ∧
     (∫ u in (0 : ℝ)..1, w u * (-log u)) ∈ Icc (0 : ℝ) 1 := by

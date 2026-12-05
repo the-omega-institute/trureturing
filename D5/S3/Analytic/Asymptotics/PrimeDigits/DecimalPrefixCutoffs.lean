@@ -206,12 +206,6 @@ theorem image_mass_Icc (b : DecimalBlock) :
   · have hsub : Icc b.α b.β ⊆ Icc (1 : ℝ) 10 := Icc_subset_Icc ha hb
     exact (intermediate_value_Icc hab.le (b.continuousOn_mass.mono hsub)).trans (image_mono hsub)
 
-private theorem mass_extrema_strict (b : DecimalBlock) :
-    1 / (9 * (b.value : ℝ)) < 10 / (9 * ((b.value : ℝ) + 1)) := by
-  rw [← b.mass_extremal_values.1, ← b.mass_extremal_values.2]
-  exact b.mass_piece_monotonicity.2.1 ⟨le_rfl, b.bounds.2.1.le⟩
-    ⟨b.bounds.2.1.le, le_rfl⟩ b.bounds.2.1
-
 end DecimalBlock
 end Hyman
 
@@ -225,7 +219,7 @@ namespace Hyman.DecimalBlock
 def primeRatio (b : DecimalBlock) (N : ℝ) : ℝ :=
   b.primeCount N / (Nat.primeCounting ⌊N⌋₊ : ℝ)
 
-/-- The prefix proportion among primes with at least two decimal digits. -/
+/-- The prefix count divided by the count of primes with at least two decimal digits. -/
 def twoDigitPrimeRatio (b : DecimalBlock) (N : ℝ) : ℝ :=
   b.primeCount N /
     (((Nat.primesLE ⌊N⌋₊).filter (fun p ↦ 2 ≤ (Nat.digits 10 p).length)).card : ℝ)
@@ -234,7 +228,7 @@ def twoDigitPrimeRatio (b : DecimalBlock) (N : ℝ) : ℝ :=
 private theorem abs_centeredMoment_le_one (b : DecimalBlock) {s : ℝ} (hs : s ∈ Icc (1 : ℝ) 10) :
     |b.centeredMoment s| ≤ 1 := by
   have hm := b.moments hs
-  obtain ⟨hp, hw⟩ := bounded_weight_moments
+  obtain ⟨hp, hw⟩ := Hyman.moment_bounds
     (w := fun x ↦ weight b.value (s * x))
     ((weight_measurable b.value).comp (measurable_const.mul measurable_id))
     (fun x ↦ weight_nonneg b.value (s * x)) (fun x ↦ weight_le_one b.value (s * x))
@@ -250,12 +244,12 @@ private theorem residual_band_primeRatio (b : DecimalBlock) :
   obtain ⟨_, _, _, h, h'⟩ := b.strict_prefix_band hN
   exact h.trans h'
 
-private theorem residual_band_twoDigitPrimeRatio (b : DecimalBlock) (hb : b.extra = 1) :
+private theorem residual_band_twoDigitPrimeRatio (b : DecimalBlock) :
     ∀ᶠ N in (atTop : Filter ℝ),
       |b.twoDigitPrimeRatio N - b.mass (η N) - b.prefixCoefficient (η N) / (K N : ℝ)| <
         3 / (K N : ℝ)^2 := by
   filter_upwards [eventually_ge_atTop ((10 : ℝ)^19)] with N hN
-  obtain ⟨_, _, _, _, h, h'⟩ := b.strict_two_digit_band hb hN
+  obtain ⟨_, _, _, _, h, h'⟩ := b.strict_two_digit_band hN
   exact h.trans h'
 
 private theorem tendsto_ratio_sub_mass (b : DecimalBlock) {r : ℝ → ℝ}
@@ -294,9 +288,9 @@ theorem primeRatio_sub_mass_tendsto_zero (b : DecimalBlock) :
     Tendsto (fun N ↦ b.primeRatio N - b.mass (η N)) atTop (𝓝 0) :=
   b.tendsto_ratio_sub_mass b.residual_band_primeRatio
 
-theorem twoDigitPrimeRatio_sub_mass_tendsto_zero (b : DecimalBlock) (hb : b.extra = 1) :
+theorem twoDigitPrimeRatio_sub_mass_tendsto_zero (b : DecimalBlock) :
     Tendsto (fun N ↦ b.twoDigitPrimeRatio N - b.mass (η N)) atTop (𝓝 0) :=
-  b.tendsto_ratio_sub_mass (b.residual_band_twoDigitPrimeRatio hb)
+  b.tendsto_ratio_sub_mass (b.residual_band_twoDigitPrimeRatio)
 
 private theorem tendsto_ratio_cutoffAt (b : DecimalBlock) {r : ℝ → ℝ}
     (he : Tendsto (fun N ↦ r N - b.mass (η N)) atTop (𝓝 0))
@@ -358,29 +352,29 @@ theorem primeRatio_cluster_sets (b : DecimalBlock) :
   b.cutoff_cluster_sets b.primeRatio_sub_mass_tendsto_zero
 
 /-- The same cluster interval holds when only primes of length at least two are counted. -/
-theorem twoDigitPrimeRatio_cluster_sets (b : DecimalBlock) (hb : b.extra = 1) :
+theorem twoDigitPrimeRatio_cluster_sets (b : DecimalBlock) :
     {x | MapClusterPt x atTop b.twoDigitPrimeRatio} =
       Icc (1 / (9 * (b.value : ℝ))) (10 / (9 * ((b.value : ℝ) + 1))) ∧
     {x | MapClusterPt x atTop (fun n : ℕ ↦ b.twoDigitPrimeRatio n)} =
       Icc (1 / (9 * (b.value : ℝ))) (10 / (9 * ((b.value : ℝ) + 1))) :=
-  b.cutoff_cluster_sets (b.twoDigitPrimeRatio_sub_mass_tendsto_zero hb)
+  b.cutoff_cluster_sets (b.twoDigitPrimeRatio_sub_mass_tendsto_zero)
 
 theorem primeRatio_no_cutoff_limit (b : DecimalBlock) :
     (∀ x, ¬ Tendsto b.primeRatio atTop (𝓝 x)) ∧
       (∀ x, ¬ Tendsto (fun n : ℕ ↦ b.primeRatio n) atTop (𝓝 x)) :=
   b.no_limit_of_mass_approximation b.primeRatio_sub_mass_tendsto_zero
 
-theorem twoDigitPrimeRatio_no_cutoff_limit (b : DecimalBlock) (hb : b.extra = 1) :
+theorem twoDigitPrimeRatio_no_cutoff_limit (b : DecimalBlock) :
     (∀ x, ¬ Tendsto b.twoDigitPrimeRatio atTop (𝓝 x)) ∧
       (∀ x, ¬ Tendsto (fun n : ℕ ↦ b.twoDigitPrimeRatio n) atTop (𝓝 x)) :=
-  b.no_limit_of_mass_approximation (b.twoDigitPrimeRatio_sub_mass_tendsto_zero hb)
+  b.no_limit_of_mass_approximation (b.twoDigitPrimeRatio_sub_mass_tendsto_zero)
 
-theorem signed_two_digit_decade_limit (b : DecimalBlock) (hb : b.extra = 1) :
+theorem signed_two_digit_decade_limit (b : DecimalBlock) :
     Tendsto (fun j : ℕ ↦ (j : ℝ) * (b.twoDigitPrimeRatio ((10 : ℝ)^j) - b.δ / 9))
       atTop (𝓝 (b.prefixCoefficient 1)) := by
   have hpow : Tendsto (fun j : ℕ ↦ (10 : ℝ)^j) atTop atTop :=
     tendsto_pow_atTop_atTop_of_one_lt (by norm_num)
-  have hband := hpow.eventually (b.residual_band_twoDigitPrimeRatio hb)
+  have hband := hpow.eventually (b.residual_band_twoDigitPrimeRatio)
   rw [tendsto_iff_dist_tendsto_zero]
   simp only [Real.dist_eq]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
@@ -430,6 +424,6 @@ theorem twoDigitPrimeRatio_absolute_decade_equivalent (b : DecimalBlock) (hb : b
       (fun j : ℕ ↦ |b.prefixCoefficient 1| / (j : ℝ)) := by
   have hδ : b.δ / 9 = 1 / 90 := by norm_num [δ, hb]
   rw [← hδ]
-  exact absolute_equivalent_of_signed_limit b.coefficient_one_ne_zero (b.signed_two_digit_decade_limit hb)
+  exact absolute_equivalent_of_signed_limit b.coefficient_one_ne_zero (b.signed_two_digit_decade_limit)
 
 end Hyman.DecimalBlock

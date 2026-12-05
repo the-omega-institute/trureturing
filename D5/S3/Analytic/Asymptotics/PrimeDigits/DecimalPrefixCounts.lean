@@ -418,16 +418,6 @@ theorem endpoint_error (b : DecimalBlock) {N : ℝ} (hN : 1 ≤ N) :
   have hs := b.shortPrimeCount_mem N
   exact abs_le.2 ⟨by linarith [ha.1, hs.2], by linarith [ha.2, hs.1]⟩
 
-theorem one_digit_count (b : DecimalBlock) (hb : b.extra = 0) (N : ℝ) :
-    b.primeCount N = primeLeading b.value N := by
-  unfold primeCount primeLeading
-  rw [Nat.count_eq_card_filter_range]
-  apply congrArg (fun s : Finset ℕ ↦ (s.card : ℝ))
-  ext p
-  simp only [Nat.primesLE, Nat.primesBelow, Finset.mem_filter, Finset.mem_range, b.hasPrefix_iff, hb, pow_zero]
-  exact ⟨fun ⟨⟨hn, hp⟩, _, hw⟩ ↦ ⟨hn, hp, hw⟩,
-    fun ⟨hn, hp, hw⟩ ↦ ⟨⟨hn, hp⟩, hp.one_lt.le, hw⟩⟩
-
 theorem two_digit_denominator {N : ℝ} (hN : 7 ≤ N) :
     ((((Nat.primesLE ⌊N⌋₊).filter (fun p : ℕ ↦ 2 ≤ (Nat.digits 10 p).length)).card : ℝ)) =
       (Nat.primeCounting ⌊N⌋₊ : ℝ) - 4 := by

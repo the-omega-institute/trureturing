@@ -24,9 +24,9 @@ Hyman’s review attributes all-block limiting laws and an \(O(1/\log p_n)\) pro
 
 ## Route
 
-Let \(k\ge1\), \(q=10^{k-1}\), and \(q\le a<10^k\). Write \(\pi_a(N)\) for the number of primes \(p\le N\) with at least \(k\) digits and leading block \(a\). The denominator \(\pi(N)\) counts all primes through \(N\). When \(k=2\), the alternative denominator counts primes with at least two digits and equals \(\pi(N)-4\) for \(N\ge7\).
+Let \(k\ge1\), \(q=10^{k-1}\), and \(q\le a<10^k\). Write \(\pi_a(N)\) for the number of primes \(p\le N\) with at least \(k\) digits and leading block \(a\). The denominator \(\pi(N)\) counts all primes through \(N\). The alternative denominator counts primes with at least two digits and equals \(\pi(\lfloor N\rfloor)-4\) for \(N\ge7\).
 
-For real \(N\ge10^{19}\), put \(K=\lfloor\log_{10}N\rfloor\), \(s=N/10^K\), \(\alpha=a/q\), \(\beta=(a+1)/q\), \(\delta=1/q\), \(u=\max(\alpha,\min(\beta,s))\), and \(B=\beta\log\beta-\alpha\log\alpha\). The frozen `riemannHypothesis` theorem in `D5.S3.Zeros.GRH` supplies the RH argument of the Schoenfeld bound for Chebyshev \(\psi\) at \(x\ge5000\). The resulting \(\psi\) bound feeds the strict count estimates at half-open cell endpoints and the inclusive estimate for the denominator. Integrating over the earlier cells and the clipped cell gives the mass and the centered first moment.
+For real \(N\ge10^{19}\), put \(K=\lfloor\log_{10}N\rfloor\), \(s=N/10^K\), \(\alpha=a/q\), \(\beta=(a+1)/q\), \(\delta=1/q\), \(u=\max(\alpha,\min(\beta,s))\), and \(B=\beta\log\beta-\alpha\log\alpha\). The frozen `riemannHypothesis : RiemannHypothesis` in `D5.S3.Zeros.GRH` supplies the RH argument of the Schoenfeld bound for Chebyshev \(\psi\) at \(x\ge5000\). The resulting \(\psi\) bound feeds the strict count estimates at half-open cell endpoints and the inclusive estimate for the denominator. Integrating over the earlier cells and the clipped cell gives the mass and the centered first moment.
 
 ## Falsifier
 
@@ -39,15 +39,17 @@ With
 P_a(s)=\frac{\delta/9+u-\alpha}{s},\qquad
 \Phi_a(s)=\frac{(\delta/9)(\log s+(10/9)\log10)-B/9+u\log(s/u)-\alpha\log(s/\alpha)}{s\log10},
 \]
-the absolute deviation of \(\pi_a(N)/\pi(N)\) from \(P_a(s)+\Phi_a(s)/K\) is strictly less than \(15/(K\log10)^2<3/K^2\). The same band holds with the alternative denominator when \(k=2\).
+the absolute deviation of \(\pi_a(N)/\pi(N)\) from \(P_a(s)+\Phi_a(s)/K\) is strictly less than \(15/(K\log10)^2<3/K^2\). The same band holds with the alternative denominator for every \(k\ge1\). The numerator keeps its original prefix condition for both denominators.
 
 At \(N=10^j\) the ratio tends to \(1/(9q)\) and its signed deviation multiplied by \(j\) tends to
 \[
 c_a=\frac1{9q}\left(k+\frac19-\frac{(a+1)\log(a+1)-a\log a}{\log10}\right)\ne0 .
 \]
-Its absolute deviation is asymptotic to \(|c_a|/j\). These claims give a baseline of \(1/90\) for each two-digit block and apply under either applicable denominator. Over arbitrary real or integer cutoffs the exact cluster interval is \([1/(9a),10/(9(a+1))]\). For example, prefix 10 has limit \(1/90\) along powers of ten and \(10/99\) along \(11\cdot10^j\).
+The baseline and signed limit hold with either denominator for every \(k\ge1\). The absolute deviation from the baseline is asymptotic to \(|c_a|/j\) with the all-primes denominator. For \(k=2\) the baseline is \(1/90\), and the formal result gives the absolute equivalent from \(1/90\) for both denominators. Over arbitrary real or integer cutoffs both denominators give the exact cluster interval \([1/(9a),10/(9(a+1))]\). For example, prefix 10 has limit \(1/90\) along powers of ten and \(10/99\) along \(11\cdot10^j\).
 
 [Planning issue](https://github.com/the-omega-institute/trureturing/issues/40478) · [Strict band](../Blueprint/D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.md) · [Cluster sets](../Blueprint/D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixCutoffs.md)
+
+Four-slot registration remains open for 36 public results in the four decimal-prefix modules and four newly public supporting theorems in DigitCounts and ConditionalBand. [Registration exceptions](https://github.com/the-omega-institute/trureturing/issues/40478#issuecomment-7447593673)
 
 ## Triage
 

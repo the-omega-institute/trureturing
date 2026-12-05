@@ -7,6 +7,7 @@
    digest: Uniform strict prime-prefix rate and nonzero first-order decade coefficient. -/
 
 import D5.S3.Analytic.Asymptotics.PrimeDigits.DecimalPrefixMoments
+import D5.S3.Analytic.Asymptotics.PrimeDigits.ConditionalBand
 import D5.S3.Analytic.Asymptotics.PrimeDigits.IntegralExpansion
 import D5.S3.Zeros.GRH
 import D5.S3.Weil.Mertens.Cryptids.Schoenfeld
@@ -78,13 +79,6 @@ private theorem normalizedCount {N C : ℝ} (hN : 0 < N) (hW : 38 ≤ log N)
       ring
     _ < (1/2) / W^2 + (9/2) / W^2 := (abs_add_le _ _).trans_lt (add_lt_add_of_lt_of_le he h)
     _ = _ := by rw [← add_div]; norm_num
-
-private theorem one_moments :
-    (∫ _ in (0 : ℝ)..1, (1 : ℝ)) = 1 ∧ (∫ u in (0 : ℝ)..1, -log u) = 1 := by
-  constructor
-  · norm_num [intervalIntegral.integral_const]
-  · rw [intervalIntegral.integral_neg, integral_log_from_zero]
-    simp
 
 private theorem division_bound {W X Y p q : ℝ} (hW : 38 ≤ W) (hp : p ∈ Icc (0 : ℝ) 1)
     (hq : q ∈ Icc (0 : ℝ) 1)
@@ -228,7 +222,7 @@ private theorem normalized_denominators {N : ℝ} (hN : (10 : ℝ)^19 ≤ N) :
   have estimate {C : ℝ}
       (hC : |C - (∫ t in (2 : ℝ)..N, 1 / log t)| ≤ 20 * log N * √N + 50000 * log N) :
       |log N / N * C - 1 - 1 / log N| < 5 / (log N)^2 := by
-    simpa only [one_mul, one_moments.1, one_moments.2] using
+    simpa only [one_mul, Hyman.one_moments.1, Hyman.one_moments.2] using
       normalizedCount hNp hW (w := fun _ ↦ 1) measurable_const
         (fun _ ↦ zero_le_one) (fun _ ↦ le_rfl) hC
   exact ⟨estimate (denominator_errors hN).1, estimate (denominator_errors hN).2⟩
@@ -257,7 +251,7 @@ private theorem ratio_band (b : DecimalBlock) {N C : ℝ} (hN : (10 : ℝ)^19 �
   have hx : |X - p - m / W| < 5 / W^2 := by
     rw [show m = p + b.centeredMoment (η N) by linarith]
     exact b.normalized_numerator hN
-  have hb := bounded_weight_moments (w := fun u ↦ weight b.value (N * u))
+  have hb := Hyman.moment_bounds (w := fun u ↦ weight b.value (N * u))
     ((weight_measurable b.value).comp (measurable_const.mul measurable_id))
     (fun u ↦ weight_nonneg b.value (N * u)) (fun u ↦ weight_le_one b.value (N * u))
   rw [hm.1] at hb
@@ -325,8 +319,8 @@ theorem strict_prefix_band (b : DecimalBlock) {N : ℝ} (hN : (10 : ℝ)^19 ≤ 
   obtain ⟨hy, hp, hw, hr⟩ := b.ratio_band hN (normalized_denominators hN).1
   exact ⟨hy, hp, hw, hr, decade_error_comparison hN⟩
 
-/-- The ratio band for a two-digit block, counting only primes with at least two digits. -/
-theorem strict_two_digit_band (b : DecimalBlock) (_hb : b.extra = 1)
+/-- The ratio band with the denominator restricted to primes of at least two digits. -/
+theorem strict_two_digit_band (b : DecimalBlock)
     {N : ℝ} (hN : (10 : ℝ)^19 ≤ N) :
     let C : ℝ := (((Nat.primesLE ⌊N⌋₊).filter (fun p ↦ 2 ≤ (Nat.digits 10 p).length)).card : ℝ)
     C = (Nat.primeCounting ⌊N⌋₊ : ℝ) - 4 ∧

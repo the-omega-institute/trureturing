@@ -84,6 +84,11 @@ For $s\ge3$ and $k=4$, the least base order among all permitted bases giving
 zero internal arcs is $s$ for residues 0 and 3 modulo 4 and $s+1$ for residues
 1 and 2. An edgeless base attains each sharp bound. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/40454#issuecomment-7444116048)
 
+For $s\ge3$ and $k\ge4$, the feasible base orders with zero internal ornament
+arcs form an upper interval, and every order in it is attained on an edgeless
+base. The endpoint is $s+1$ for $k\in\{4,5\}$ and $s\equiv1,2\pmod4$, and
+$s$ otherwise. [Base-order classification](../Blueprint/D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments/BaseOrderClassification.md) · [Issue #40501](https://github.com/the-omega-institute/trureturing/issues/40501)
+
 ## ASSUMED-UNVERIFIED
 
 Prior publication of the full generalized classification and completeness of

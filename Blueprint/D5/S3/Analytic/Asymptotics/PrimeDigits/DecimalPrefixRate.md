@@ -20,7 +20,7 @@ The frozen theorem riemannHypothesis in D5.S3.Zeros.GRH supplies the hypothesis 
 
 **Theorem 1.2 (Uniform inclusive band with the two-digit denominator).**
 
-$$\forall k \in \mathbb{N}, a \in \mathbb{N}, N \in \mathbb{R}, k= 2 \land q\leq a< 10^{k} \land 10^{19}\leq N \longrightarrow C= \operatorname{primeCount}\left(N\right)-4 \land 1\leq \frac{W}{N}C \land 0< C \land\\{}\left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\operatorname{M}\left(a, s\right)}{W}\right|< \frac{12}{W^{2}} \land \left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\phi\left(a, s\right)}{K}\right|< \frac{15}{(K \operatorname{log}\left(10\right))^{2}}< \frac{3}{K^{2}}$$
+$$\forall k \in \mathbb{N}, a \in \mathbb{N}, N \in \mathbb{R}, 1\leq k \land q\leq a< 10^{k} \land 10^{19}\leq N \longrightarrow C= \operatorname{primeCount}\left(N\right)-4 \land 1\leq \frac{W}{N}C \land 0< C \land\\{}\left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\operatorname{M}\left(a, s\right)}{W}\right|< \frac{12}{W^{2}} \land \left|\frac{\operatorname{prefixCount}\left(a, N\right)}{C}-\operatorname{P}\left(a, s\right)-\frac{\phi\left(a, s\right)}{K}\right|< \frac{15}{(K \operatorname{log}\left(10\right))^{2}}< \frac{3}{K^{2}}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.strict_two_digit_band` (`✓ std3`). ∎
 
@@ -30,7 +30,7 @@ $$\forall k \in \mathbb{N}, a \in \mathbb{N}, N \in \mathbb{R}, k= 2 \land q\leq
 
 *Commentary.*
 
-For blocks of length two the same expansion and strict bounds hold when the denominator counts primes with at least two digits. The denominator equals the inclusive all-primes count minus four. In the formula C is the count restricted to at least two digits, and pi(N) is the inclusive all-primes count.
+For every positive block length the same expansion and strict bounds hold when the denominator counts primes with at least two digits. The denominator equals the inclusive all-primes count minus four. The numerator keeps all primes matching the block, including one-digit primes when the block has length one. In the formula C is the count restricted to primes with at least two digits, and pi(N) is the inclusive all-primes count.
 
 **Theorem 1.3 (The signed coefficient at a decade boundary).**
 
@@ -81,6 +81,7 @@ At a power of ten the significand is exactly one. Multiplying the uniform band b
 - Truth anchor: `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.signed_decade_limit`
 - Truth anchor: `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.strict_prefix_band`
 - Truth anchor: `D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.strict_two_digit_band`
+- Dependency: [D5/S3/Analytic/Asymptotics/PrimeDigits/ConditionalBand](ConditionalBand.md)
 - Dependency: [D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixMoments](DecimalPrefixMoments.md)
 - Dependency: [D5/S3/Analytic/Asymptotics/PrimeDigits/IntegralExpansion](IntegralExpansion.md)
 - Dependency: [D5/S3/Weil/Mertens/Cryptids/Schoenfeld](../../../Weil/Mertens/Cryptids/Schoenfeld.md)

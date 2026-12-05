@@ -4,6 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
+   utility: none
    digest: Inclusive prime counts by leading digit and their integral error bounds. -/
 
 import D5.S3.Analytic.Asymptotics.PrimeDigits.PrimeApprox
@@ -83,9 +84,9 @@ private theorem clipped_pairwise {d : ℕ} (hd : 1 ≤ d) (hd' : d ≤ 9) (N : �
   intro i j hij
   exact (cell_disjoint hd hd' (show (i : ℤ) ≠ j by exact_mod_cast hij)).mono clipped_subset clipped_subset
 
-private def kernel (t : ℝ) : ℝ := if 2 ≤ t then 1 / log t else 0
+def kernel (t : ℝ) : ℝ := if 2 ≤ t then 1 / log t else 0
 
-private theorem kernelIntegrable {b : ℝ} (_hb : 1 ≤ b) :
+theorem kernelIntegrable {b : ℝ} (_hb : 1 ≤ b) :
     IntegrableOn kernel (Ico 1 b) := by
   have hbnd : ∀ x : ℝ, ‖kernel x‖ ≤ 2 := by
     intro x
@@ -113,7 +114,7 @@ private theorem kernel_primitive {b : ℝ} (_hb : 1 ≤ b) :
     exact setIntegral_eq_zero_of_forall_eq_zero (fun x hx ↦ by
       simp [kernel, not_le_of_gt (hx.2.trans_le (le_of_not_ge h))])
 
-private theorem kernel_diff {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
+theorem kernel_diff {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
     (∫ x in Ico a b, kernel x) = li b - li a := by
   have hb := ha.trans hab
   rw [← kernel_primitive hb, ← kernel_primitive ha]

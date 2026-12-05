@@ -26,7 +26,7 @@ internal sealed class DecimalPrefixRateDocument : IScribeDocumentDefinition
                 H("Uniform inclusive band with the two-digit denominator"),
                 StatementSource.FromAuthor(Band(true)),
                 AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For blocks of length two the same expansion and strict bounds hold when the denominator counts primes with at least two digits. The denominator equals the inclusive all-primes count minus four. In the formula C is the count restricted to at least two digits, and pi(N) is the inclusive all-primes count."))),
+                Blocks(Paragraph(Text("For every positive block length the same expansion and strict bounds hold when the denominator counts primes with at least two digits. The denominator equals the inclusive all-primes count minus four. The numerator keeps all primes matching the block, including one-digit primes when the block has length one. In the formula C is the count restricted to primes with at least two digits, and pi(N) is the inclusive all-primes count."))),
                 DescribeRole.Theorem),
             Describe.Lean(
                 DescribeId.Create("decimal-prefix-coefficient-one"),
@@ -73,7 +73,7 @@ internal sealed class DecimalPrefixRateDocument : IScribeDocumentDefinition
             F.Forall, F.Sp, k, F.Sp, F.InMacro, F.Sp, F.Mathbb, F.Grp(F.Id("N")), F.Comma, F.Sp,
             a, F.Sp, F.InMacro, F.Sp, F.Mathbb, F.Grp(F.Id("N")), F.Comma, F.Sp,
             n, F.Sp, F.InMacro, F.Sp, F.Mathbb, F.Grp(F.Id("R")), F.Comma, F.Sp,
-            twoDigits ? F.Seq(k, F.Eq, F.Sp, F.D(2)) : F.Seq(F.D(1), F.Leq, F.Sp, k), F.Sp, F.Land, F.Sp,
+            F.Seq(F.D(1), F.Leq, F.Sp, k), F.Sp, F.Land, F.Sp,
             q, F.Leq, F.Sp, a, F.Lt, F.Sp, new Formula.Power(F.D(1, 0), k), F.Sp, F.Land, F.Sp,
             new Formula.Power(F.D(1, 0), F.D(1, 9)), F.Leq, F.Sp, n, F.Sp, F.Longrightarrow, F.Sp);
         var bounds = F.Seq(

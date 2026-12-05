@@ -7,7 +7,6 @@
    digest: Exact logarithmic moments and effective cell estimates for decimal prime prefixes. -/
 
 import D5.S3.Analytic.Asymptotics.PrimeDigits.DecimalPrefixCounts
-import D5.S3.Analytic.Asymptotics.PrimeDigits.DigitMoments
 
 /-! # Exact logarithmic moments and effective cell estimates for decimal prime prefixes -/
 
@@ -200,75 +199,6 @@ theorem cutoff_moments (b : DecimalBlock) {N : ℝ} (hN : 1 ≤ N) :
   simp_rw [hscale]
   exact b.moments ⟨hη.1, hη.2.le⟩
 
-theorem one_digit_moments (b : DecimalBlock) (hb : b.extra = 0) {s : ℝ} (hs : s ∈ Ico (1 : ℝ) 10) :
-    b.mass s = P b.value s ∧ b.centeredMoment s = Φ b.value s * log 10 := by
-  have hK : K s = 0 := by
-    by_contra hk
-    have hpow : (10 : ℝ)^1 ≤ 10 ^ K s :=
-      pow_le_pow_right₀ (by norm_num) (Nat.pos_of_ne_zero hk)
-    exact hs.2.not_ge (by simpa using hpow.trans (pow_K_bounds hs.1).1)
-  have hη : η s = s := by simp [η, hK]
-  have hd : 1 ≤ b.value := by simpa [hb] using b.lower
-  have hd' : b.value ≤ 9 := by have h := b.upper; rw [hb] at h; norm_num at h; omega
-  have hp := Hyman.scaled_moments hd hd' hs.1
-  rw [hη] at hp
-  have hm := b.moments ⟨hs.1, hs.2.le⟩
-  refine ⟨hm.1.symm.trans hp.1, hm.2.symm.trans ?_⟩
-  rw [← hm.1, hp.1]
-  exact hp.2
-
-end Hyman.DecimalBlock
-
-open Real Set MeasureTheory intervalIntegral
-noncomputable section
-
-namespace Hyman.DecimalBlock
-
--- The truncated kernel argument follows the private one-digit proof in DigitCounts.
-private def kernel (t : ℝ) : ℝ := if 2 ≤ t then 1 / log t else 0
-
-private theorem kernelIntegrable {b : ℝ} (_hb : 1 ≤ b) :
-    IntegrableOn kernel (Ico 1 b) := by
-  have hbnd : ∀ x : ℝ, ‖kernel x‖ ≤ 2 := by
-    intro x
-    unfold kernel
-    split_ifs with h
-    · have hl := log_two_half.trans_le (Real.log_le_log (by norm_num) h)
-      rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (by norm_num) (by linarith))]
-      exact (div_le_iff₀ (by linarith)).2 (by linarith)
-    · simp
-  have hm : Measurable kernel := by
-    unfold kernel
-    exact Measurable.ite measurableSet_Ici (measurable_const.div Real.measurable_log) measurable_const
-  exact (integrableOn_const (C := (2 : ℝ)) (measure_Ico_lt_top.ne)).norm.mono'
-    hm.aestronglyMeasurable (Filter.Eventually.of_forall (fun x ↦ by simpa using hbnd x))
-
-private theorem kernel_primitive {b : ℝ} (_hb : 1 ≤ b) :
-    (∫ x in Ico 1 b, kernel x) = li b := by
-  by_cases h : 2 ≤ b
-  · rw [li, ite_eq_left h, integral_of_le h]
-    have he : kernel = (Ici 2).indicator (fun x ↦ 1 / log x) := rfl
-    rw [he, setIntegral_indicator measurableSet_Ici]
-    have hi : Ico (1 : ℝ) b ∩ Ici 2 = Ico 2 b := by ext x; simp
-    rw [hi, integral_Ico_eq_integral_Ioc]
-  · rw [li, ite_eq_right h]
-    exact setIntegral_eq_zero_of_forall_eq_zero (fun x hx ↦ by
-      simp [kernel, not_le_of_gt (hx.2.trans_le (le_of_not_ge h))])
-
-private theorem kernel_diff {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
-    (∫ x in Ico a b, kernel x) = li b - li a := by
-  have hb := ha.trans hab
-  rw [← kernel_primitive hb, ← kernel_primitive ha]
-  have hdis : Disjoint (Ico 1 a) (Ico a b) := by
-    exact Set.disjoint_left.2 (fun _ hx hy ↦ (not_lt_of_ge hy.1) hx.2)
-  have he : Ico (1 : ℝ) a ∪ Ico a b = Ico 1 b := Ico_union_Ico_eq_Ico ha hab
-  have hi := kernelIntegrable hb
-  have h := setIntegral_union (f := kernel) hdis measurableSet_Ico
-    (hi.mono_set (Ico_subset_Ico_right hab)) (hi.mono_set (Ico_subset_Ico_left ha))
-  rw [he] at h
-  linarith
-
-
 /-- The kernel is cut off at 2, including for a cell that straddles 2. -/
 theorem integral_eq_sum (b : DecimalBlock) {N : ℝ} (hN : 2 ≤ N) :
     (∫ t in (2 : ℝ)..N, weight b.value t / log t) =
@@ -283,8 +213,8 @@ theorem integral_eq_sum (b : DecimalBlock) {N : ℝ} (hN : 2 ≤ N) :
     by_cases ht : t ∈ digitSet b.value <;> simp [weight, ht]
   rw [he, setIntegral_indicator (digitSet_measurable _)]
   have hh : (∫ t in Ico (2 : ℝ) N ∩ digitSet b.value, 1 / log t) =
-      ∫ t in digitSet b.value ∩ Ico 1 N, kernel t := by
-    rw [show kernel = (Ici 2).indicator (fun x ↦ 1 / log x) from rfl,
+      ∫ t in digitSet b.value ∩ Ico 1 N, Hyman.kernel t := by
+    rw [show Hyman.kernel = (Ici 2).indicator (fun x ↦ 1 / log x) from rfl,
       setIntegral_indicator measurableSet_Ici]
     have hset : Ico (2 : ℝ) N ∩ digitSet b.value = (digitSet b.value ∩ Ico 1 N) ∩ Ici 2 := by
       ext x : 1
@@ -296,7 +226,7 @@ theorem integral_eq_sum (b : DecimalBlock) {N : ℝ} (hN : 2 ≤ N) :
         exact ⟨⟨h₂, h₃⟩, h₁⟩
     rw [hset]
   rw [hh, b.clipped_decomposition hn, integral_biUnion_finset]
-  · exact Finset.sum_congr rfl (fun j _ ↦ kernel_diff (hlo j) (le_max_left _ _))
+  · exact Finset.sum_congr rfl (fun j _ ↦ Hyman.kernel_diff (hlo j) (le_max_left _ _))
   · exact fun _ _ ↦ measurableSet_Ico
   · intro i _ j _ hij
     have sub (l : ℕ) : Ico (b.low l) (b.high l N) ⊆ b.scaledCell (l : ℤ) := by
@@ -305,7 +235,7 @@ theorem integral_eq_sum (b : DecimalBlock) {N : ℝ} (hN : 2 ≤ N) :
     exact (b.cell_disjoint (by exact_mod_cast hij : (i : ℤ) ≠ j)).mono (sub i) (sub j)
   · intro j _
     by_cases hp : b.low j ≤ N
-    · exact (kernelIntegrable hn).mono_set (Ico_subset_Ico (hlo j)
+    · exact (Hyman.kernelIntegrable hn).mono_set (Ico_subset_Ico (hlo j)
         (max_le hp (min_le_right _ _)))
     · have h : b.high j N = b.low j := max_eq_left ((min_le_right _ _).trans (le_of_not_ge hp))
       simp [h]
@@ -395,34 +325,3 @@ theorem primeCount_approx (b : DecimalBlock) (psi : PsiEstimate) {N : ℝ}
       linarith
 
 end Hyman.DecimalBlock
-
-namespace Hyman
-
-open Real Set MeasureTheory intervalIntegral
-
-/-- A measurable unit-bounded weight gives two moments in the unit interval. -/
-theorem bounded_weight_moments {w : ℝ → ℝ} (hm : Measurable w) (h₀ : ∀ t, 0 ≤ w t)
-    (h₁ : ∀ t, w t ≤ 1) :
-    (∫ u in (0 : ℝ)..1, w u) ∈ Icc (0 : ℝ) 1 ∧
-    (∫ u in (0 : ℝ)..1, w u * (-log u)) ∈ Icc (0 : ℝ) 1 := by
-  have hi {p : ℝ → ℝ} (hp : Measurable p) (hp' : IntervalIntegrable p volume 0 1) :
-      IntervalIntegrable (fun u ↦ w u * p u) volume 0 1 := by
-    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one] at hp' ⊢
-    exact hp'.norm.mono' (hm.mul hp).aestronglyMeasurable (Filter.Eventually.of_forall (fun u ↦ by
-      rw [norm_mul, Real.norm_eq_abs (w u), abs_of_nonneg (h₀ u)]
-      exact mul_le_of_le_one_left (norm_nonneg (p u)) (h₁ u)))
-  have hw : IntervalIntegrable w volume 0 1 := by
-    simpa using hi (p := fun _ ↦ 1) measurable_const intervalIntegrable_const
-  have hlog (u : ℝ) (hu : u ∈ Icc (0 : ℝ) 1) : 0 ≤ -log u :=
-    neg_nonneg.2 (Real.log_nonpos hu.1 hu.2)
-  refine ⟨⟨integral_nonneg zero_le_one (fun u _ ↦ h₀ u), ?_⟩,
-    ⟨integral_nonneg zero_le_one (fun u hu ↦ mul_nonneg (h₀ u) (hlog u hu)), ?_⟩⟩
-  · conv_rhs => rw [← show (∫ _ in (0 : ℝ)..1, (1 : ℝ)) = 1 by norm_num]
-    exact integral_mono_on zero_le_one hw intervalIntegrable_const (fun u _ ↦ h₁ u)
-  · conv_rhs => rw [← show (∫ u in (0 : ℝ)..1, -log u) = 1 by
-      rw [intervalIntegral.integral_neg, integral_log_from_zero]; simp]
-    exact integral_mono_on zero_le_one
-      (hi (p := fun u ↦ -log u) Real.measurable_log.neg intervalIntegrable_log'.neg)
-      intervalIntegrable_log'.neg (fun u hu ↦ mul_le_of_le_one_left (hlog u hu) (h₁ u))
-
-end Hyman
