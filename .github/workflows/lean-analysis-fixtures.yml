@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - fork-native-contribution-cli
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'fork-native-contribution-cli' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,134 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  fork-native-contribution-cli:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'fork-native-contribution-cli' &&
+      github.ref == 'refs/heads/integration-ci-fork-native-contribution-cli-e0bf8eaf6-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+        host: [fixed, ordinary]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      FORK_HOST_KIND: ${{ matrix.host }}
+      FORK_HOSTS: '{"fixed":{"previous":"4088d41275e043b5024dab6828dac72a1ea5a016","candidate":"f977064ef096e12791aa67ab94ac9dcfd5456c50","outer":"b53daf219e893ebead7bc7e6ff8cbc1818560b2c","paths":["Meta/FILEMAP.toml","Meta/fork-audit/mise.toml","Meta/fork-contribution/mise.toml","skills/lean-fork-contribute/SKILL.md"]},"ordinary":{"previous":"2c6a6a1509a0fc6567d22befcc7c23b186669c10","candidate":"e0bf8eaf6e1c1c63b7ad68c5b7a3b6e718b5237e","outer":"d02d62824164571524ddf6e4f18c8bc1734ee170","paths":["Meta/FILEMAP.toml","Meta/fork-audit/mise.toml","Meta/fork-contribution/mise.toml","skills/lean-fork-contribute/SKILL.md"]}}'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/fork-native-contribution-cli
+          persist-credentials: false
+      - name: Save the compiler fixture and replay driver
+        run: cp -R controller/.github/fixtures/fork-native-contribution-cli "$RUNNER_TEMP/fork-audit-fixture"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: ${{ fromJSON(env.FORK_HOSTS)[matrix.host].candidate }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the exact qualifying revisions
+        env:
+          PREVIOUS: ${{ fromJSON(env.FORK_HOSTS)[matrix.host].previous }}
+          CANDIDATE: ${{ fromJSON(env.FORK_HOSTS)[matrix.host].candidate }}
+          OUTER: ${{ fromJSON(env.FORK_HOSTS)[matrix.host].outer }}
+        run: git fetch --no-tags --depth=2 origin "$PREVIOUS" "$CANDIDATE" "$OUTER"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Restore the pinned Darwin toolchain from its official release asset
+        if: runner.os == 'macOS'
+        run: |
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0'
+          toolchain="${ELAN_HOME:-$HOME/.elan}/toolchains/leanprover--lean4---v4.35.0"
+          if test ! -x "$toolchain/bin/lean"; then
+            file="$RUNNER_TEMP/lean-4.35.0-darwin_aarch64.tar.zst"
+            gh release download v4.35.0 -R leanprover/lean4 -p "${file##*/}" --output "$file"
+            printf '%s  %s\n' 'c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2' "$file" | shasum -a 256 -c -
+            mkdir -p "$toolchain"
+            tar -xf "$file" -C "$toolchain" --strip-components 1
+            rm "$file"
+          fi
+          "$toolchain/bin/lean" --version
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Exercise the genuine public fork contribution entry
+        run: python3 -I -B "$RUNNER_TEMP/fork-audit-fixture/qualify.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: fork-native-contribution-cli-${{ matrix.host }}-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/fork-audit-results/
+            !${{ runner.temp }}/fork-audit-results/bin/
+            !${{ runner.temp }}/fork-audit-results/regression-component-tools/
+            !${{ runner.temp }}/fork-audit-results/archive/
+          if-no-files-found: error
+          retention-days: 7
