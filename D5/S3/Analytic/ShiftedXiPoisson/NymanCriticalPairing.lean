@@ -63,7 +63,7 @@ private theorem sum_positiveRemainder_succ_cons (rate : ℝ) (rates : List ℝ)
   simp only [positiveRemainder, Finset.sum_add_distrib, Finset.mul_sum]
   ring
 
-private theorem summable_positiveRemainder (rates : List ℝ) (s : ℝ) (hs : 0 ≤ s)
+theorem summable_positiveRemainder (rates : List ℝ) (s : ℝ) (hs : 0 ≤ s)
     (hr : ∀ rate ∈ rates, 0 ≤ rate ∧ rate < 1) :
     Summable (fun order : ℕ => positiveRemainder rates order s) := by
   induction rates with
@@ -116,7 +116,7 @@ private theorem summable_positiveRemainder (rates : List ℝ) (s : ℝ) (hs : 0 
 
 open Filter Topology
 
-private theorem tsum_positiveRemainder (rates : List ℝ) (s : ℝ) (hs : 0 ≤ s)
+theorem tsum_positiveRemainder (rates : List ℝ) (s : ℝ) (hs : 0 ≤ s)
     (hr : ∀ rate ∈ rates, 0 ≤ rate ∧ rate < 1) :
     (∑' order : ℕ, positiveRemainder rates order s) =
       (reciprocalProduct rates (-1) + s * reciprocalProduct rates s) / (1 + s) := by
@@ -170,7 +170,7 @@ private theorem tsum_positiveRemainder (rates : List ℝ) (s : ℝ) (hs : 0 ≤ 
     apply mul_left_cancel₀ (sub_ne_zero.mpr hrate.2.ne')
     linear_combination (1 + s) * hsum + hV + hC - hP
 
-private theorem positiveRemainder_one_cons (rates : List ℝ) (s : ℝ) (order : ℕ) :
+theorem positiveRemainder_one_cons (rates : List ℝ) (s : ℝ) (order : ℕ) :
     positiveRemainder (1 :: rates) order s =
       (∑ j ∈ Finset.range (order + 1), positiveRemainder rates j s) -
         positiveRemainder rates 0 s + positiveRemainder (1 :: rates) 0 s := by
@@ -269,7 +269,7 @@ theorem binomialWeight_one_le (degree order : ℕ) :
   unfold binomialWeight
   exact_mod_cast Nat.choose_pos (Nat.le_add_left degree order)
 
-private theorem sum_binomialWeight (degree order : ℕ) :
+theorem sum_binomialWeight (degree order : ℕ) :
     ∑ j ∈ Finset.range (order + 1), binomialWeight degree j =
       binomialWeight (degree + 1) order := by
   unfold binomialWeight
@@ -407,7 +407,7 @@ private theorem positiveRemainder_replicate_one_le (rates : List ℝ) (s : ℝ)
         Finset.sum_le_sum fun j _ => ih j
       _ = _ := by rw [← Finset.sum_mul, sum_binomialWeight]
 
-private theorem positiveRemainder_normalize {rates tail : List ℝ} {b : ℝ}
+theorem positiveRemainder_normalize {rates tail : List ℝ} {b : ℝ}
     (hb : 0 < b) (ht : ∀ r ∈ tail, 0 ≤ r) (degree : ℕ)
     (hp : rates.Perm (List.replicate (degree + 1) b ++ tail))
     (s : ℝ) (hs : 0 ≤ s) (order : ℕ) :

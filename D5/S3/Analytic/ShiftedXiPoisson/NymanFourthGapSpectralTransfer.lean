@@ -33,7 +33,7 @@ private theorem exp_displacement (x : ℝ) :
   rw [← Complex.ofReal_one, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs] at h'
   exact h'
 
-private theorem weighted_cons_bound (k : ℕ) (hk : 0 < k) (r : ℝ)
+theorem weighted_cons_bound (k : ℕ) (hk : 0 < k) (r : ℝ)
     (hr : 0 ≤ r) (hr' : r ≤ 1) (rates : List ℝ) (B : ℝ)
     (hbound : ∀ n : ℕ, n ≤ k → positiveRemainder rates n 0 ≤ B) :
     (1 + (k : ℝ) * (1 - r)) * positiveRemainder (r :: rates) k 0 ≤
