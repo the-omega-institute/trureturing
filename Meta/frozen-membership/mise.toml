@@ -1,17 +1,17 @@
-# Source 5441d3851cd1244d3197de4a4668fc54b578f454
+# Source 052878383c8893d40b9307f2bcb3a562a021efdc
 [tools."http:trureturing-frozen-refresh"]
-version = "0.1.0-alpha.10.pr.203"
+version = "0.1.0-alpha.9.pr.191"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-frozen-refresh".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.10.pr.203/trureturing-frozen-refresh-linux-aarch64.tar.gz"
-checksum = "sha256:410b897c577cab7c5e38aea4b4d8861397a06f820b956d7a1ecee67d735369bb"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.9.pr.191/trureturing-frozen-refresh-linux-aarch64.tar.gz"
+checksum = "sha256:74393c1562a45adb36987e4008a0c3a5de411631148f470feabe51df19d4b461"
 
 [tools."http:trureturing-frozen-refresh".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.10.pr.203/trureturing-frozen-refresh-linux-x86_64.tar.gz"
-checksum = "sha256:feacda1cf53e50e131a341deb038318ea2bab01fcac5ec2ce4a35c9fb5c70735"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.9.pr.191/trureturing-frozen-refresh-linux-x86_64.tar.gz"
+checksum = "sha256:2934bc8f8eb674171535e3243db34d24be19af2bfd694bce3ff3932a23b17928"
 
 [tools."http:trureturing-frozen-refresh".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.10.pr.203/trureturing-frozen-refresh-macos-aarch64.tar.gz"
-checksum = "sha256:177f80c588ea37468f54a48f50ba8faaa8982038e49812630394d8b4962c9db1"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/frozen-refresh-v0.1.0-alpha.9.pr.191/trureturing-frozen-refresh-macos-aarch64.tar.gz"
+checksum = "sha256:75a4982903b1489bcbc631d184f86e0493edb529da08bf461b928e9fb4ed5109"
