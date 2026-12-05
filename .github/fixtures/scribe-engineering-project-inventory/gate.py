@@ -39,7 +39,8 @@ def inspect_workspace(case):
  assert not os.path.lexists(w/lock) and not git('ls-files','--','tools')
  assert not former.is_symlink() and not cached.is_symlink()
  if cached.exists():
-  assert [x.name for x in cached.iterdir()]==['install.lock']
+  files=sorted(x.name for x in cached.iterdir())
+  assert files==['install.lock'], (case,files)
   guard=cached/'install.lock'
   assert not guard.is_symlink() and guard.is_file() and guard.stat().st_size==0
  expected,pins=package_members()
@@ -104,6 +105,10 @@ try:
     else:
      assert selected['raw_exit']==2 and old_error in res.stderr,(key,entries,res.stderr[-1400:]);diagnostic=old_error.decode()
     rows.append(dict(case=key,exit=res.returncode,lean_plan=selected,diagnostic=diagnostic))
+   if target=='gate' and mode=='candidate':
+    checks={e['check']:e['status'] for e in entries}
+    assert checks.get('pr-lean')!='timeout', (key,checks)
+    assert b'LEAN_INSPECTOR_AGGREGATE modules=' in res.stdout, res.stderr[-1400:]
    inspect_workspace(key)
    print(rows[-1],flush=True)
 finally:

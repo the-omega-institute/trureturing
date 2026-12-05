@@ -239,8 +239,8 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
   scribe-engineering-project-inventory:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'scribe-engineering-project-inventory' && github.ref == 'refs/heads/integration-ci-scribe-engineering-project-inventory-f7870a67-tests'
-    runs-on: ubuntu-24.04-arm
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'scribe-engineering-project-inventory' && github.ref == 'refs/heads/feature/mac-mathlib-scribe-engineering-project-inventory-f7870a67-tests'
+    runs-on: macos-15
     permissions:
       contents: read
       actions: read
@@ -248,6 +248,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}/host
     steps:
+      - name: Verify hosted Apple Silicon
+        run: |
+          test "$(uname -s):$(uname -m)" = Darwin:arm64
+          if ! command -v gtimeout; then
+            brew install coreutils
+          fi
+          command -v gtimeout
+          gtimeout --version
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
@@ -318,6 +326,20 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: mise -C host/Meta/elan-cache-key exec http:trureturing-dependency-cache -- /bin/sh -c 'cd "$GITHUB_WORKSPACE/host" && exec trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"'
+      - name: Fetch the pinned upstream Mathlib cache on Apple Silicon
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        working-directory: host
+        shell: bash
+        run: |
+          set -euo pipefail
+          df -h .
+          elan run "$(cat lean-toolchain)" lake exe cache get
+          expected=$(jq -er '.packages[] | select(.name == "mathlib") | .rev' lake-manifest.json)
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "$expected"
+          test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+          git diff --exit-code -- lake-manifest.json lean-toolchain
+          df -h .
       - name: Record restored dependency coverage
         shell: bash
         run: |
@@ -328,7 +350,7 @@ jobs:
           project = Path("host/.lake/build")
           counts = {"mathlib_oleans": len(list(dep.rglob("*.olean"))), "project_oleans": len(list(project.rglob("*.olean")))}
           print(json.dumps(counts))
-          assert counts["project_oleans"] == 0
+          assert counts["project_oleans"] == 0 and counts["mathlib_oleans"] > 0
           PY
       - name: Replay the selected gate stage without an aggregate installer
         run: |
@@ -342,7 +364,7 @@ jobs:
           version=$(jq -r .version host/Meta/tools-release.json)
           digest=$(jq -r .sha256 host/Meta/tools-release.json)
           gh release download "$version" -R the-omega-institute/trureturing-tools -p trureturing-tools.tar.gz -D "$RUNNER_TEMP"
-          echo "$digest  $RUNNER_TEMP/trureturing-tools.tar.gz" | sha256sum --check
+          echo "$digest  $RUNNER_TEMP/trureturing-tools.tar.gz" | shasum -a 256 -c
           python3 -u "$fixture/physical.py" "$fixture" host inventory "$RUNNER_TEMP/trureturing-tools.tar.gz"
           (cd host && python3 .github/scripts/install-tools.py --archive "$RUNNER_TEMP/trureturing-tools.tar.gz")
           jq '{paths:(.files|sort),actors:false}' "$fixture/host-candidate.json" > "$RUNNER_TEMP/scope.json"
@@ -364,6 +386,15 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: scribe-engineering-project-inventory-comparison
+          path: |
+            gate/results.json
+            inventory/results.json
+            inventory/members
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: macos-comparison
           path: |
             gate/results.json
             inventory/results.json
