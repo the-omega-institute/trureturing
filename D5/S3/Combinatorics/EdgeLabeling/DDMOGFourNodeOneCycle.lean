@@ -63,30 +63,14 @@ private theorem thirteen_base_bound {α : Type*} [Fintype α] {n : ℕ}
   rw [sum_add_distrib, ← mul_sum, card_groups e w, sum_groups w small, total] at hsum
   simp [four] at hsum
 
-private theorem fifteen_base_bound {α : Type*} [Fintype α] {n : ℕ}
-    (e : α ≃ Fin 15) (w : α → ℤ) (bal : Balanced n e w)
-    (four : (magnitudes w).card = 4) (pos : ∀ k ∈ magnitudes w, 0 < k)
-    (sizes : ∀ k ∈ magnitudes w, 3 ≤ (group w k).card) : n ≤ 12 := by
-  have existsTriple : ∃ k ∈ magnitudes w, (group w k).card = 3 := by
-    by_contra! h
-    have hsum := sum_le_sum (s := magnitudes w)
-      (g := fun k => (group w k).card) (f := fun _ => 4)
-      (fun k hk => show 4 ≤ (group w k).card by have := sizes k hk; have := h k hk; omega)
-    rw [card_groups e w] at hsum
-    simp [four] at hsum
-  obtain ⟨k, hk, h3⟩ := existsTriple
-  obtain ⟨a, _, b, _, hab, hpair⟩ := triple_offsets e w bal hk (pos k hk) h3
-  have hd : (e a).val ≠ (e b).val := fun h => hab (e.injective (Fin.ext h))
-  omega
-
 /-- Four balanced magnitude groups require at least thirteen vertices. Below sixteen,
-only length thirteen over order five or length fifteen over even orders four through
-twelve can occur. The statement applies independently of the cyclic order. -/
+the only possibilities are length thirteen at order five and length fifteen at an even
+order. The statement applies independently of the cyclic order. -/
 theorem fourGroup_length_cases {α : Type*} [Fintype α] {m n : ℕ}
     (e : α ≃ Fin m) (w : α → ℤ) (bal : Balanced n e w)
     (fits : ∀ v, 0 < (w v).natAbs ∧ (w v).natAbs ≤ n)
     (four : (magnitudes w).card = 4) :
-    4 ≤ n ∧ (16 ≤ m ∨ (m = 13 ∧ n = 5) ∨ (m = 15 ∧ n ≤ 12 ∧ Even n)) := by
+    4 ≤ n ∧ (16 ≤ m ∨ (m = 13 ∧ n = 5) ∨ (m = 15 ∧ Even n)) := by
   have bounds : ∀ k ∈ magnitudes w, 0 < k ∧ k ≤ n := by
     intro k hk
     obtain ⟨v, _, rfl⟩ := mem_image.mp hk
@@ -115,7 +99,7 @@ theorem fourGroup_length_cases {α : Type*} [Fintype α] {m n : ℕ}
   · obtain ⟨t, ht⟩ := parity
     omega
   · right; right
-    refine ⟨rfl, fifteen_base_bound e w bal four pos sizes, ?_⟩
+    refine ⟨rfl, ?_⟩
     obtain ⟨t, ht⟩ := parity
     exact ⟨n / 2, by omega⟩
 
@@ -211,7 +195,7 @@ theorem oneCycle_fourNode_length_cases {V : Type} [Fintype V]
     (h : ∃ h, WeightedSum.UnshiftedAttachment 4 G g (WeightedSum.cycles 1 L) h) :
     4 ≤ Fintype.card V ∧
       (16 ≤ L ∨ (L = 13 ∧ Fintype.card V = 5) ∨
-        (L = 15 ∧ Fintype.card V ≤ 12 ∧ Even (Fintype.card V))) := by
+        (L = 15 ∧ Even (Fintype.card V))) := by
   obtain ⟨o, ho⟩ := (WeightedSum.exists_cycleLabelAt_iff_attachment hL hG hg).mpr h
   obtain ⟨e, rfl⟩ := exists_oneBased ho.1
   obtain ⟨fits, bal, four⟩ := (cycleLabelAt_iff hL _ e).mp ho
@@ -262,7 +246,7 @@ theorem oneCycle_fourNode_length_ge_fifteen {V : Type} [Fintype V]
     have found := cycle_checker hL e fits bal four
     rw [hn₅, OddSearch.check13_5] at found
     exact Bool.noConfusion found
-  · obtain ⟨rfl, _, even⟩ := fifteen
+  · obtain ⟨rfl, even⟩ := fifteen
     obtain ⟨o, ho⟩ := (WeightedSum.exists_cycleLabelAt_iff_attachment hL hG hg).mpr h
     obtain ⟨e, rfl⟩ := exists_oneBased ho.1
     obtain ⟨fits, bal, four⟩ := (cycleLabelAt_iff hL _ e).mp ho
