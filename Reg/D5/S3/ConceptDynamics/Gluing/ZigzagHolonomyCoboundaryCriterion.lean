@@ -1,0 +1,239 @@
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.UniverseSingleReadout
+import D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion
+import Mathlib.Algebra.Group.ULift
+import Mathlib.Algebra.Group.TypeTags.Basic
+import Mathlib.Algebra.Group.Int.Defs
+
+/-! Source-bound observations of closed-zigzag holonomy and of component factors. -/
+
+namespace Reg.D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion
+
+open LeanInformationAudit
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open _root_.D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion
+open Reg.Support.UniverseSingleReadout (signature sensitivity)
+open Quiver
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+noncomputable section
+universe u v w
+
+/-- A group with an element different from one, in every universe. -/
+abbrev Witness : Type v := ULift.{v} (Multiplicative ℤ)
+
+def generator : Witness.{v} := ULift.up (Multiplicative.ofAdd 1)
+
+theorem generator_ne_one : generator.{v} ≠ 1 := by
+  intro h
+  have h' := congrArg (fun x : Witness.{v} => Multiplicative.toAdd x.down) h
+  exact absurd h' (by decide)
+
+/-- One vertex carrying one loop arrow. -/
+abbrev loopQuiver : Quiver.{w} PUnit.{u+1} := ⟨fun _ _ => PUnit.{w+1}⟩
+
+/-- One vertex and no arrows. -/
+abbrev emptyQuiver : Quiver.{w} PUnit.{u+1} := ⟨fun _ _ => PEmpty.{w+1}⟩
+
+namespace Criterion
+
+set_option linter.checkUnivs false in
+abbrev Params :=
+  Σ V : Type u, Σ q : Quiver.{w} V, Σ G : Type v, Σ _g : Group G,
+    Σ _gain : (∀ {a b : V}, @Quiver.Hom V q a b → G), V
+
+set_option linter.checkUnivs false in
+abbrev sig := signature Params.{u,v,w}
+  (fun ⟨V, q, _, _, _, a⟩ => @Path (Symmetrify V) (@Quiver.symmetrifyQuiver V q) a a)
+  (fun ⟨_, _, G, _, _, _⟩ => G)
+
+def actual : Realization sig.{u,v,w} :=
+  realize sig (fun _ ⟨_, _, _, _, gain, _⟩ p => p.weight (signedGain gain))
+    (fun e => nomatch e)
+
+def rejected : Realization sig.{u,v,w} :=
+  realize sig (fun _ ⟨_, _, _, _, _, _⟩ _ => 1) (fun e => nomatch e)
+
+set_option linter.checkUnivs false in
+/-- The source telescope is unchanged; only the holonomy of a closed zigzag varies. -/
+abbrev arena : Arena where
+  signature := sig.{u,v,w}
+  Law r := ∀ {V : Type u} [q : Quiver.{w} V] {G : Type v} [g : Group G]
+      (gain : ∀ {a b : V}, (a ⟶ b) → G),
+    (∃ f : V → G, ∀ {a b : V} (e : a ⟶ b), gain e = (f a)⁻¹ * f b) ↔
+      ∀ (a : V) (p : @Path (Symmetrify V) _ a a), r.readout () ⟨V, q, G, g, @gain, a⟩ p = 1
+
+theorem rejected_law : ¬ arena.{u,v,w}.Law rejected := by
+  intro h
+  let _ : Quiver.{w} PUnit.{u+1} := loopQuiver
+  obtain ⟨f, hf⟩ :=
+    (h (V := PUnit.{u+1}) (G := Witness.{v}) (fun _ => generator)).mpr (fun _ _ => rfl)
+  exact generator_ne_one
+    ((hf (a := PUnit.unit) (b := PUnit.unit) PUnit.unit).trans (inv_mul_cancel _))
+
+theorem dependence : ObservationalDependence sig.{u,v,w} actual := by
+  intro _
+  let q : Quiver.{w} PUnit.{u+1} := loopQuiver
+  let loop : @Path (Symmetrify PUnit.{u+1}) (@Quiver.symmetrifyQuiver _ q)
+      PUnit.unit PUnit.unit :=
+    Path.cons Path.nil (Sum.inl PUnit.unit)
+  refine ⟨⟨PUnit.{u+1}, q, Witness.{v}, inferInstance, fun _ => generator, PUnit.unit⟩,
+    Path.nil, loop, fun h => generator_ne_one ?_⟩
+  let wt := @signedGain PUnit.{u+1} q Witness.{v} _ fun _ => generator
+  let e : @Quiver.Hom (Symmetrify PUnit.{u+1}) (@Quiver.symmetrifyQuiver _ q)
+      PUnit.unit PUnit.unit :=
+    Sum.inl PUnit.unit
+  have h0 := Path.weight_nil wt PUnit.unit
+  have h1 := Path.weight_cons wt Path.nil e
+  have h2 : Path.weight wt Path.nil * wt e = 1 := h1.symm.trans (h.symm.trans h0)
+  exact (one_mul _).symm.trans ((congrArg (· * wt e) h0).symm.trans h2)
+
+def source_registration :
+    Registration arena.{u,v,w}
+      (type_of% (@exists_potential_iff_closed_zigzag_holonomy_eq_one.{u,v,w})) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@exists_potential_iff_closed_zigzag_holonomy_eq_one.{u,v,w}, rejected,
+    rejected_law⟩
+  sensitivity := sensitivity _ actual rejected rejected_law
+  dependence := dependence
+
+def registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
+      (@exists_potential_iff_closed_zigzag_holonomy_eq_one.{u,v,w})
+      (Realization sig.{u,v,w}) Type Unit where
+  unitName :=
+    ((`D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion).str
+      "exists_potential_iff_closed_zigzag_holonomy_eq_one").str "__information_unit"
+  realizationName :=
+    (`Reg.D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion.Criterion).str
+      "source_registration"
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion
+    definition := none
+    coordinates := #[0, 2, 4, 5]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "arg", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Criterion
+
+namespace Classification
+
+set_option linter.checkUnivs false in
+abbrev Params :=
+  Σ V : Type u, Σ _q : Quiver.{w} V, Σ G : Type v, Σ _g : Group G, Σ _f : V → G, V
+
+set_option linter.checkUnivs false in
+abbrev sig := signature Params.{u,v,w}
+  (fun ⟨V, q, G, _, _, _⟩ => @WeaklyConnectedComponent V q → G)
+  (fun ⟨_, _, G, _, _, _⟩ => G)
+
+def actual : Realization sig.{u,v,w} :=
+  realize sig (fun _ ⟨_, _, _, _, f, a⟩ c => c (WeaklyConnectedComponent.mk a) * f a)
+    (fun e => nomatch e)
+
+def rejected : Realization sig.{u,v,w} :=
+  realize sig (fun _ ⟨_, _, _, _, _, _⟩ _ => 1) (fun e => nomatch e)
+
+set_option linter.checkUnivs false in
+/-- The source telescope is unchanged; only the component-factor observation varies. -/
+abbrev arena : Arena where
+  signature := sig.{u,v,w}
+  Law r := ∀ {V : Type u} [q : Quiver.{w} V] {G : Type v} [g : Group G]
+      (gain : ∀ {a b : V}, (a ⟶ b) → G) (f : V → G)
+      (_hf : ∀ {a b : V} (e : a ⟶ b), gain e = (f a)⁻¹ * f b) (f' : V → G),
+    (∀ {a b : V} (e : a ⟶ b), gain e = (f' a)⁻¹ * f' b) ↔
+      ∃ c : WeaklyConnectedComponent V → G, ∀ a, f' a = r.readout () ⟨V, q, G, g, f, a⟩ c
+
+theorem rejected_law : ¬ arena.{u,v,w}.Law rejected := by
+  intro h
+  let _ : Quiver.{w} PUnit.{u+1} := emptyQuiver
+  obtain ⟨c, hc⟩ :=
+    (h (V := PUnit.{u+1}) (G := Witness.{v}) (fun e => PEmpty.elim e) (fun _ => 1)
+      (fun e => PEmpty.elim e) (fun _ => generator)).mp (fun e => PEmpty.elim e)
+  exact generator_ne_one (hc PUnit.unit)
+
+theorem dependence : ObservationalDependence sig.{u,v,w} actual := by
+  intro _
+  let q : Quiver.{w} PUnit.{u+1} := emptyQuiver
+  refine ⟨⟨PUnit.{u+1}, q, Witness.{v}, inferInstance, fun _ => 1, PUnit.unit⟩,
+    fun _ => 1, fun _ => generator, ?_⟩
+  change (1 : Witness.{v}) * 1 ≠ generator * 1
+  rw [mul_one, mul_one]
+  exact generator_ne_one.symm
+
+def source_registration :
+    Registration arena.{u,v,w}
+      (type_of% (@potential_iff_eq_component_mul.{u,v,w})) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@potential_iff_eq_component_mul.{u,v,w}, rejected, rejected_law⟩
+  sensitivity := sensitivity _ actual rejected rejected_law
+  dependence := dependence
+
+def registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, _, 0, 0}
+      (@potential_iff_eq_component_mul.{u,v,w})
+      (Realization sig.{u,v,w}) Type Unit where
+  unitName :=
+    ((`D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion).str
+      "potential_iff_eq_component_mul").str "__information_unit"
+  realizationName :=
+    (`Reg.D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion.Classification).str
+      "source_registration"
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source_registration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize sig actual.readout actual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion
+    definition := none
+    coordinates := #[0, 2, 5, 9]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg", "arg",
+        "body", "body", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "arg", "fn"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Classification
+
+end
+
+end Reg.D5.S3.ConceptDynamics.Gluing.ZigzagHolonomyCoboundaryCriterion
