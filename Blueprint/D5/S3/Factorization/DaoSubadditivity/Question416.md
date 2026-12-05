@@ -18,7 +18,9 @@ Let R be a two-dimensional regular local ring with maximal ideal m and infinite 
 
 The full and m-full tails coincide. Write J for the shift at n. Choose a common general parameter x for J and Jm. For each of these ideals H, multiplication by x embeds R/H into R/Hm with cokernel R/(Hm + (x)). The natural quotient R/Hm onto R/H has kernel H/Hm. Subtracting the finite length of R/H identifies the length of H/Hm with the length of that cokernel. Nakayama's lemma identifies the length of H/Hm with the minimum number of generators of H.
 
-The images of Jm and Jm squared in R/(x) are nonzero and are consecutive powers of its maximal ideal. Their quotient lengths differ by one. The surjective scalar map from R preserves the submodule lattices, so the lengths over R agree with the lengths over R/(x). Taking n equal to the full Dao number gives Question 4.16.
+The images of Jm and (Jm)m in R/(x) are nonzero and are consecutive powers of its maximal ideal. Their quotient lengths differ by one. The surjective scalar map from R preserves the submodule lattices, so the lengths over R agree with the lengths over R/(x).
+
+Taking n equal to the full Dao number gives the equality in Question 4.16, whose setting assumes that the weakly full Dao number is at least one. The theorem also applies when the full Dao number is zero, including the step from I to I times m.
 
 ## References
 

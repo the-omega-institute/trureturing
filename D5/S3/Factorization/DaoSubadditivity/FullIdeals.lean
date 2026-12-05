@@ -1,6 +1,6 @@
 /- GID: D5/S3/Factorization/DaoSubadditivity/FullIdeals
    generality: G
-   mirror-B: none(waiver:explained-by-dao-number-subadditivity-blueprint)
+   mirror-B: D5/B/S3/Factorization/DaoSubadditivity/FullIdeals
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none

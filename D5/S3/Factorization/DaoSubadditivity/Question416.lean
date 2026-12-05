@@ -7,8 +7,6 @@
    digest: Generator counts increase at each step of the full Dao tail in dimension two. -/
 
 import D5.S3.Factorization.DaoSubadditivity.Question23
-import Mathlib.RingTheory.DiscreteValuationRing.Basic
-import Mathlib.RingTheory.HopkinsLevitzki
 
 /-! # Generator counts along the full Dao tail -/
 
@@ -144,13 +142,6 @@ private theorem generatorLength_eq_parameter [IsNoetherianRing R] {H : Ideal R}
         Module.length R (R ⧸ H) + Module.length R (R ⧸ (K ⊔ X))
       rw [← hfirst', add_comm (Module.length R (R ⧸ H)), ← hsecond'])
 
-private theorem radical_shift (H : Ideal R) (hH : H.radical = m) (n : ℕ) :
-    (H * m ^ n).radical = m := by
-  cases n with
-  | zero => simpa using hH
-  | succ n => rw [Ideal.radical_mul, hH, Ideal.radical_pow m (Nat.succ_ne_zero n),
-                  (maximalIdeal.isMaximal R).isPrime.radical, inf_idem]
-
 private theorem parameter_length_growth [IsNoetherianRing R] {x y : R}
     (hprime : (Ideal.span {x} : Ideal R).IsPrime)
     (hpid : IsPrincipalIdealRing (R ⧸ (Ideal.span {x} : Ideal R)))
@@ -234,7 +225,7 @@ private theorem generatorLength_succ_of_daoNumber_le (hdim : ringKrullDim R = 2)
     simpa only [J, pow_succ, mul_assoc] using hmTail (n + 1) (Nat.le_succ_of_le hn)
   obtain ⟨x, hxm, hx, hJ, hJm⟩ := ((forGeneral_parameter e).and (hf.and hfm)).exists_member
   obtain ⟨hprime, hpid, y, hy, hm⟩ := hparam x hxm hx
-  have hrad : J.radical = m := radical_shift I hI n
+  have hrad : J.radical = m := radical_mul_pow (maximalIdeal.isMaximal R).isPrime hI n
   have hr : (J * m).radical = m := by
     rw [Ideal.radical_mul, hrad, (maximalIdeal.isMaximal R).isPrime.radical, inf_idem]
   rw [pow_succ, ← mul_assoc]
