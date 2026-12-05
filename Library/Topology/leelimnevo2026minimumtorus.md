@@ -1778,3 +1778,26 @@ of a pentagon and a hexagon. The twenty-two-vertex existence
 question remains open.
 
 [Four proofs and independently replayed certificates](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7428243905)
+
+### Minimum degree twelve at the twenty-two-vertex endpoint
+
+The pentagon–hexagon join is excluded, so every pure support of
+a rational fourfold detector on twenty-two vertices has minimum
+degree at least twelve. Conditioning the exterior rank bounds on
+the common signed rim periods excludes all arrangements with an
+identified pair of periods. In the residual case, the circulation
+relations imposed by the exterior labels are shared. The exact
+screen separates all proper circulation spaces.
+
+In the full circulation space, two exterior labels matching
+spanning forests of the nonflat rim graph would force three
+independent double products to survive on their eight-label
+complement with the closed rim neighborhood removed. The
+eight-vertex fundamental-group classification bounds that rank by
+one. Thus at most one label may match a spanning forest. An exact
+integer inequality then rules out the full circulation space.
+
+The certificate replay uses integer and rational arithmetic.
+Existence at twenty-two vertices remains open in the dense case.
+
+[Proof, exact replay, and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7428692064)
