@@ -56,6 +56,9 @@ jobs:
             Meta/benchmark-producer-inputs/mise.toml
             Meta/report-prepare/mise.toml
             Meta/report-prepare-workspace/mise.toml
+            Meta/scoped-report-workspace/mise.toml
+            Meta/lean-report-slot/mise.toml
+            Meta/benchmark-reference-seed/mise.toml
             .config/mise/conf.d/reg-interface.toml
             .config/mise/conf.d/reg-workspace.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -331,7 +334,7 @@ jobs:
         run: |
           control="$RUNNER_TEMP/benchmark-controller"
           export MISE_CEILING_PATHS="$control"
-          profile="$control/Meta/report-prepare-workspace"
+          profile="$control/Meta/scoped-report-workspace"
           workspace=$(mise -C "$profile" exec http:trureturing-compiled-judge-runtime -- which trureturing-compiled-judge-runtime)
           test -x "$workspace"
           echo "BENCHMARK_PREPARE_WORKSPACE=$workspace" >> "$GITHUB_ENV"
@@ -401,11 +404,69 @@ jobs:
                 echo 'Published report preparation did not produce report-prepare.json' >&2
                 exit 1
               }
+              config=tools/lean-inspector-reg/.lake/config
+              test -d "$config" && test ! -L "$config"
+              test ! -e "$area/prepared-lake-config"
+              mv -- "$config" "$area/prepared-lake-config"
             )
           fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
       - name: Produce and validate immutable reference shards
-        run: python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
+        env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
+        run: |
+          area="$RUNNER_TEMP/bench"
+          if [[ -n "$REQUESTED_SHA" ]]; then
+            python3 -B tools/benchmarks/scoped_report.py seed --area "$area" --scope "$SCOPE"
+          else
+            (
+              control="$RUNNER_TEMP/benchmark-controller"
+              export MISE_CEILING_PATHS="$control"
+              profile="$control/Meta/benchmark-reference-seed"
+              tool=http:trureturing-compiler-cache
+              mise -C "$profile" install "$tool"
+              seed=$(mise -C "$profile" which trureturing-reference-seed --tool "$tool")
+              profile="$control/Meta/scoped-report-workspace"
+              tool=http:trureturing-compiled-judge-runtime
+              mise -C "$profile" install "$tool"
+              workspace=$(mise -C "$profile" which trureturing-compiled-judge-runtime --tool "$tool")
+              config="$PWD/.config/mise/conf.d"
+              inspector_mise=(env MISE_OVERRIDE_CONFIG_FILENAMES=lean-inspector.toml MISE_CEILING_PATHS="$PWD" mise -C "$config")
+              tool=http:trureturing-lean-report
+              "${inspector_mise[@]}" install "$tool"
+              inspector=$("${inspector_mise[@]}" which trureturing-lean-report --tool "$tool")
+              test -z "$(git ls-files -- tools)"
+              test ! -e Meta/lean-report-slot && test ! -L Meta/lean-report-slot
+              mkdir -p build
+              stage=$(mktemp -d "$PWD/build/benchmark-reference-seed.XXXXXX")
+              if [[ -e tools || -L tools ]]; then
+                mv -- tools "$stage/tools"
+              fi
+              restore() {
+                rm -rf -- tools Meta/lean-report-slot
+                if [[ -e "$stage/tools" || -L "$stage/tools" ]]; then
+                  mv -- "$stage/tools" tools
+                fi
+                if [[ -e "$stage/tools-release.json" || -L "$stage/tools-release.json" ]]; then
+                  mv -- "$stage/tools-release.json" Meta/tools-release.json
+                fi
+                rm -rf -- "$stage"
+              }
+              trap restore EXIT
+              if [[ -e Meta/tools-release.json || -L Meta/tools-release.json ]]; then
+                mv -- Meta/tools-release.json "$stage/tools-release.json"
+              fi
+              mkdir Meta/lean-report-slot
+              cp "$control/Meta/lean-report-slot/mise.toml" Meta/lean-report-slot/mise.toml
+              test -d "$area/prepared-lake-config" && test ! -L "$area/prepared-lake-config"
+              mkdir -p tools/lean-inspector-reg/.lake
+              cp -R -p "$area/prepared-lake-config" tools/lean-inspector-reg/.lake/config
+              export TRURETURING_REG_CONFIG_DIR="$control/.config/mise/conf.d"
+              "$seed" seed "$PWD" "$area" "$SCOPE" "$workspace" "$inspector"
+            )
+          fi
       - uses: actions/upload-artifact@v6
         id: full
         with:
@@ -427,11 +488,31 @@ jobs:
         run: /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" start
       - name: Measure requests and run the scoped consumers
         env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
           REQUEST_CGROUP: ${{ inputs.request_cgroup }}
           SMOKE: ${{ inputs.smoke }}
           BENCH_REMOTE_ID: ${{ steps.full.outputs.artifact-id }}
           BENCH_PARTIAL_ID: ${{ steps.partial.outputs.artifact-id }}
         run: |
+          if [[ -z "$REQUESTED_SHA" && -f Meta/tools-release.json ]]; then
+            prepared="$RUNNER_TEMP/bench/prepared-lake-config"
+            test -d "$prepared" && test ! -L "$prepared"
+            workspace_cache=tools/lean-inspector-reg/.lake
+            mkdir -p "$workspace_cache"
+            saved=$(mktemp -d "$workspace_cache/benchmark-round.XXXXXX")
+            if [[ -e "$workspace_cache/config" || -L "$workspace_cache/config" ]]; then
+              mv -- "$workspace_cache/config" "$saved/config"
+            fi
+            restore_round_config() {
+              rm -rf -- "$workspace_cache/config"
+              if [[ -e "$saved/config" || -L "$saved/config" ]]; then
+                mv -- "$saved/config" "$workspace_cache/config"
+              fi
+              rmdir -- "$saved"
+            }
+            trap restore_round_config EXIT
+            cp -R -p "$prepared" "$workspace_cache/config"
+          fi
           args=(round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
           if [[ "$REQUEST_CGROUP" == true ]]; then
             /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure tools/benchmarks/scoped_report.py "${args[@]}"
