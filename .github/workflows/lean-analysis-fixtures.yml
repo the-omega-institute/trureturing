@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - full-report-catalog-wave-13
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'full-report-catalog-wave-13' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,246 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  full-report-catalog-wave-13:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'full-report-catalog-wave-13' &&
+      github.ref == 'refs/heads/integration-ci-full-report-catalog-wave-13-70d84fe7a5-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        lane: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    env:
+      LEAN_NUM_THREADS: '1'
+      TEST_HOST_CANDIDATE: '70d84fe7a5208d69c420b19342e015a786537e42'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/full-report-catalog-wave-13
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: |
+          cp controller/.github/fixtures/full-report-catalog-wave-13/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+          cp controller/.github/fixtures/full-report-catalog-wave-13/assigned-roots.txt "$RUNNER_TEMP/assigned-roots.txt"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '70d84fe7a5208d69c420b19342e015a786537e42'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          test "$(uname -sm)" = 'Linux aarch64'
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          cache: false
+          env: false
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Reg interface
+        run: lake -d Reg env true
+      - name: Record the empty project before restoring earlier compiled artifacts
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py" init
+      - uses: actions/download-artifact@v6
+        with:
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          run-id: 47523051898
+          name: cold-lane-${{ matrix.lane }}-part-3
+          path: ${{ runner.temp }}/source-checkpoint
+      - name: Verify the previous cold build and restore only its project outputs
+        env:
+          LANE: ${{ matrix.lane }}
+        run: |
+          cd "$RUNNER_TEMP/source-checkpoint"
+          sha256sum -c "part-$LANE-3.tar.zst.sha256"
+          tar --zstd -xf "part-$LANE-3.tar.zst" -C "$GITHUB_WORKSPACE"
+          rm -- "part-$LANE-3.tar.zst"
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py" restored "$LANE" 12
+      - name: Compile and checkpoint the next 64 assigned roots
+        env:
+          LANE: ${{ matrix.lane }}
+          PART: 0
+        run: |
+          start=$((12352 + LANE * 256 + PART * 64))
+          stop=$((start + 64 < 30570 ? start + 64 : 30570))
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py" batch "$start" "$stop"
+          archive="$RUNNER_TEMP/part-$LANE-$PART.tar.zst"
+          if ((PART == 3)); then
+            tar -I 'zstd -1 -T1' -cf "$archive" .lake/build
+          else
+            tar -I 'zstd -1 -T1' -cf "$archive" --null -T "$RUNNER_TEMP/test-scope-replay/new-files.zlist"
+          fi
+          cd "$RUNNER_TEMP"
+          sha256sum "part-$LANE-$PART.tar.zst" > "part-$LANE-$PART.tar.zst.sha256"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cold-lane-${{ matrix.lane }}-part-0
+          path: |
+            ${{ runner.temp }}/part-${{ matrix.lane }}-0.tar.zst
+            ${{ runner.temp }}/part-${{ matrix.lane }}-0.tar.zst.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Release the archived copy after upload
+        env:
+          LANE: ${{ matrix.lane }}
+        run: rm -- "$RUNNER_TEMP/part-$LANE-0.tar.zst"
+      - name: Compile and checkpoint the next 64 assigned roots
+        env:
+          LANE: ${{ matrix.lane }}
+          PART: 1
+        run: |
+          start=$((12352 + LANE * 256 + PART * 64))
+          stop=$((start + 64 < 30570 ? start + 64 : 30570))
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py" batch "$start" "$stop"
+          archive="$RUNNER_TEMP/part-$LANE-$PART.tar.zst"
+          if ((PART == 3)); then
+            tar -I 'zstd -1 -T1' -cf "$archive" .lake/build
+          else
+            tar -I 'zstd -1 -T1' -cf "$archive" --null -T "$RUNNER_TEMP/test-scope-replay/new-files.zlist"
+          fi
+          cd "$RUNNER_TEMP"
+          sha256sum "part-$LANE-$PART.tar.zst" > "part-$LANE-$PART.tar.zst.sha256"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cold-lane-${{ matrix.lane }}-part-1
+          path: |
+            ${{ runner.temp }}/part-${{ matrix.lane }}-1.tar.zst
+            ${{ runner.temp }}/part-${{ matrix.lane }}-1.tar.zst.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Release the archived copy after upload
+        env:
+          LANE: ${{ matrix.lane }}
+        run: rm -- "$RUNNER_TEMP/part-$LANE-1.tar.zst"
+      - name: Compile and checkpoint the next 64 assigned roots
+        env:
+          LANE: ${{ matrix.lane }}
+          PART: 2
+        run: |
+          start=$((12352 + LANE * 256 + PART * 64))
+          stop=$((start + 64 < 30570 ? start + 64 : 30570))
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py" batch "$start" "$stop"
+          archive="$RUNNER_TEMP/part-$LANE-$PART.tar.zst"
+          if ((PART == 3)); then
+            tar -I 'zstd -1 -T1' -cf "$archive" .lake/build
+          else
+            tar -I 'zstd -1 -T1' -cf "$archive" --null -T "$RUNNER_TEMP/test-scope-replay/new-files.zlist"
+          fi
+          cd "$RUNNER_TEMP"
+          sha256sum "part-$LANE-$PART.tar.zst" > "part-$LANE-$PART.tar.zst.sha256"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cold-lane-${{ matrix.lane }}-part-2
+          path: |
+            ${{ runner.temp }}/part-${{ matrix.lane }}-2.tar.zst
+            ${{ runner.temp }}/part-${{ matrix.lane }}-2.tar.zst.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Release the archived copy after upload
+        env:
+          LANE: ${{ matrix.lane }}
+        run: rm -- "$RUNNER_TEMP/part-$LANE-2.tar.zst"
+      - name: Compile and checkpoint the next 64 assigned roots
+        env:
+          LANE: ${{ matrix.lane }}
+          PART: 3
+        run: |
+          start=$((12352 + LANE * 256 + PART * 64))
+          stop=$((start + 64 < 30570 ? start + 64 : 30570))
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py" batch "$start" "$stop"
+          archive="$RUNNER_TEMP/part-$LANE-$PART.tar.zst"
+          if ((PART == 3)); then
+            tar -I 'zstd -1 -T1' -cf "$archive" .lake/build
+          else
+            tar -I 'zstd -1 -T1' -cf "$archive" --null -T "$RUNNER_TEMP/test-scope-replay/new-files.zlist"
+          fi
+          cd "$RUNNER_TEMP"
+          sha256sum "part-$LANE-$PART.tar.zst" > "part-$LANE-$PART.tar.zst.sha256"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cold-lane-${{ matrix.lane }}-part-3
+          path: |
+            ${{ runner.temp }}/part-${{ matrix.lane }}-3.tar.zst
+            ${{ runner.temp }}/part-${{ matrix.lane }}-3.tar.zst.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - name: Release the archived copy after upload
+        env:
+          LANE: ${{ matrix.lane }}
+        run: rm -- "$RUNNER_TEMP/part-$LANE-3.tar.zst"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: full-report-four-lanes-receipt-${{ matrix.lane }}
+          path: ${{ runner.temp }}/test-scope-replay/
+          if-no-files-found: error
+          retention-days: 7
