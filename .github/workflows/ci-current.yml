@@ -156,10 +156,32 @@ jobs:
         run: |
           mise -C Meta/detected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-detected-job \
             "$GITHUB_EVENT_NAME" "$GITHUB_SHA" "${CI_PR_HEAD:-$CI_PUSH_BEFORE}" "$CI_EXPECTED_BASE" "$CI_CHANGED_PATHS_FILE" >> "$GITHUB_OUTPUT"
-      - name: Verify the changed generation transport
+      - name: Select the generation transport tests
+        id: generation_tests
         shell: bash
         run: |
           if grep -zEq '^(Meta/staged-compiler-check/mise\.toml$|Meta/tools-release.json$|\.github/(actions/lean-(cache-shards|compile-layer|publication-plan|report-cache)/|scripts/(test-)?(read-module-reports|compiler-release-coordinator|report[-_](backlog|cache[-_](backfill|facts)|compiler_units|coordinator|deployment|progress(_reuse)?|schedule|scheduling)|restore[-_]report[-_]progress|seed-final-reports)\.py$|workflows/(ci-current|ci-compiler-release-writer|ci-lean-generation-compile|ci-lean-report-(source|writer)|ci-report-deployment|ci-lean-module-publication|ci-lean-module-verify|ci-publication-verify|lean-cache-publish|cache-release-publish|report-release-publish|truth-release-publish)\.yml$))' "$RUNNER_TEMP/changed-paths"; then
+            echo "selected=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check out the pinned Release test fixture
+        if: steps.generation_tests.outputs.selected == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: ddcebd49d549ca1d7069c7adcd13cf923ea6252f
+          path: build/report-release-test-fixture
+          sparse-checkout: |
+            /.github/scripts/worktree-tests/lean_release_test_service.py
+            /LICENSE
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify the changed generation transport
+        shell: bash
+        env:
+          GENERATION_TESTS: ${{ steps.generation_tests.outputs.selected }}
+          REPORT_RELEASE_TEST_FIXTURE: ${{ github.workspace }}/build/report-release-test-fixture/.github/scripts/worktree-tests/lean_release_test_service.py
+        run: |
+          if [[ "$GENERATION_TESTS" == true ]]; then
             node --test .github/actions/lean-cache-shards/test-generation.mjs
             node --test .github/actions/lean-report-cache/test.mjs
             python3 -B .github/scripts/test-read-module-reports.py
@@ -548,13 +570,13 @@ jobs:
           CI_BASE: ${{ steps.entry.outputs.base }}
           MISE_ACTIVATE_AGGRESSIVE: "1"
         run: mise -C Meta/ci-unit-definition exec http:chrono-ci http:trureturing-ci-check -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-ci-check current check-delta
-      - name: Install the pinned Lean Inspector and scoped target selector
+      - name: Install the pinned Lean Inspector, scoped target selector and emission verifier
         if: steps.lean_plan.outputs.needs_lean == 'true'
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: '2026.11.12'
           sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report http:trureturing-lean-emission'
           cache: false
       - id: pr_lean
         name: Check current and delta with affected Lean and Scribe inputs

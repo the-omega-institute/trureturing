@@ -162,6 +162,7 @@ jobs:
             .github/actions/lean-compile-layer/*
             .github/actions/lean-compile-checkpoint/*
             .github/actions/lean-report-compile-checkpoint/progress.py
+            Meta/compile-progress/mise.toml
             .github/actions/lean-recover-layer/*
             Meta/verification-previous-base/mise.toml
             Meta/verification-selected-base/mise.toml
@@ -170,6 +171,7 @@ jobs:
             Meta/verification-sparse-base/mise.toml
             .github/actions/lean-release-base/*
             .github/workflows/ci-lean-release-compile.yml
+            Meta/cold-compiler-support/mise.toml
             .github/actions/lean-cache-shards/*
             .gitignore
             D5/*.lean
