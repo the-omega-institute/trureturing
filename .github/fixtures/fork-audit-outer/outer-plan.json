@@ -1,0 +1,38 @@
+{
+  "label": "registered",
+  "predecessor": "8b2ff2230e1ff45e8797761773368a864c8e85f2",
+  "regression": "ea66ee9743c00a3c6ba1984fd6e150adc7324cae",
+  "candidate": "a7e3b437facc437df84e0b5385721ad8172c4d27",
+  "rollback": "8b25e6cc7de1e15a18ed25527f08e121e83c9e4c",
+  "fixed": "201561377d6e1832e2b83a1e5938d1a176807f8b",
+  "historical": "3d5af33fe4baea350b33ade42a063f3630ee2b3a",
+  "interface_pin": ".config/mise/conf.d/reg-interface.toml",
+  "publication": {
+    "tag": "scribe-fork-audit-v0.1.0-alpha.2.pr.91",
+    "source": "0e2343de15c8841cf219453b0a34500183acc75d",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/tag/scribe-fork-audit-v0.1.0-alpha.2.pr.91",
+    "run": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47511881126",
+    "files": {
+      "trureturing-scribe-fork-audit-linux-x86_64.tar.gz": "ae2206a53c1b4e9be1a54ea3a6f10976d52f6975b8859af867bf7ac606dd3006",
+      "trureturing-scribe-fork-audit-linux-aarch64.tar.gz": "006cad1c10328a1e322ab68d60998b424e1b7bd17031c18ebbaffd0ba241583d",
+      "trureturing-scribe-fork-audit-macos-aarch64.tar.gz": "1b048edced21751ae3706a7bb48735fba401bfe729f72d78964d205040294eb2"
+    },
+    "jobs": {
+      "linux-x86_64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47511881126/job/145648799977",
+        "native_sha256": "c5c80e0ef95f68199f87a6150dfe004c0c22c9dbe115d9a6b183be2264d0a4f2",
+        "attempt": 1
+      },
+      "linux-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47511881126/job/145648800015",
+        "native_sha256": "8d7c78587a6e6b4c0ef462ad7ff2a5c5fe226f1f9c9a3ba6a6fd2b833df030b0",
+        "attempt": 1
+      },
+      "macos-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47511881126/job/145648799711",
+        "native_sha256": "0004c332f4ecf9422bb73926b3b8b7fac68ba4c98738d2ff0e1c59af4ca24322",
+        "attempt": 1
+      }
+    }
+  }
+}
