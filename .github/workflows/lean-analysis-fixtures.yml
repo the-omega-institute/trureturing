@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - formalization-setup
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'formalization-setup' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -236,4 +237,110 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  formalization-setup:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.suite == 'formalization-setup' &&
+      github.ref == 'refs/heads/integration-ci-formalization-setup-ordinary-ed1bfc5ec8-6db8818c-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      MISE_ACTIVATE_AGGRESSIVE: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      LEAN_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: controller
+          sparse-checkout: .github/fixtures/formalization-setup
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: '1cda96d577d372553a68072fd7f521e7e03aa475'
+          path: source
+          persist-credentials: true
+      - name: Fetch the exact comparisons with the checkout credentials
+        working-directory: source
+        run: |
+          git fetch --no-tags --no-write-fetch-head --depth=2 origin 1cda96d577d372553a68072fd7f521e7e03aa475 ed1bfc5ec867a946f8bf06965487cadbafff31d4 e4c242f53bacf77e14f3d032bbe8a5d08dd65666 3a8ef27857166f790faaa8ce635050833ded1bdf 24c47f626138d8b830abf5062ec2238a3e82ff6d 7bc9b85101f7a0b0b7f0d27f8cee25808a8d8c7b
+          git worktree add --detach "$GITHUB_WORKSPACE/host" '1cda96d577d372553a68072fd7f521e7e03aa475'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: host/global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          env: false
+          cache: false
+          working_directory: host
+      - id: setup-keys
+        working-directory: host
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache keys --repository "$PWD"
+      - name: Restore the pinned Elan toolchain
+        if: steps.setup-keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.setup-keys.outputs.elan_key }}
+      - name: Restore the pinned Darwin toolchain from its official release asset
+        if: runner.os == 'macOS'
+        working-directory: host
+        run: |
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0'
+          toolchain="${ELAN_HOME:-$HOME/.elan}/toolchains/leanprover--lean4---v4.35.0"
+          if test ! -x "$toolchain/bin/lean"; then
+            file="$RUNNER_TEMP/lean-4.35.0-darwin_aarch64.tar.zst"
+            gh release download v4.35.0 -R leanprover/lean4 -p "${file##*/}" --output "$file"
+            printf '%s  %s\n' 'c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2' "$file" | shasum -a 256 -c -
+            mkdir -p "$toolchain"
+            tar -xf "$file" -C "$toolchain" --strip-components 1
+            rm "$file"
+          fi
+      - name: Select the pinned Lean toolchain
+        working-directory: host
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: setup-dependencies
+        if: steps.setup-keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.setup-keys.outputs.dependency_archive_path }}
+          key: ${{ steps.setup-keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.setup-keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        working-directory: host
+        env:
+          DEPENDENCY_KEY: ${{ steps.setup-dependencies.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.setup-dependencies.outcome }}
+        run: |
+          mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          if test -s .lake/.stratalint-lean-cache-stamp.json; then
+            echo 'STRATALINT_ACTIONS_CACHE_SEEDED=1' >> "$GITHUB_ENV"
+          fi
+      - name: Run the guide, real Lean build and runtime rollback
+        run: |
+          python3 -I -B controller/.github/fixtures/formalization-setup/replay.py host \
+            "$RUNNER_TEMP/formalization-setup" controller/.github/fixtures/formalization-setup/revisions.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: formalization-setup-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/formalization-setup/results.json
+            ${{ runner.temp }}/formalization-setup/*.log
           if-no-files-found: error
