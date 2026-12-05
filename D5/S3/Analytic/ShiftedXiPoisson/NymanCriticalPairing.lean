@@ -306,6 +306,32 @@ private theorem tendsto_sum_div_binomialWeight {f : ℕ → ℝ} {c : ℝ} (degr
   have hzero := hshift.congr hnorm
   simpa only [zero_add, sub_add_cancel] using hzero.add (tendsto_const_nhds (x := c))
 
+theorem shifted_binomial_power_limit (degree shift : ℕ) :
+    Tendsto (fun k : ℕ => binomialWeight degree (k + shift) / (k : ℝ) ^ degree)
+      atTop (𝓝 ((degree.factorial : ℝ)⁻¹)) := by
+  have h := ((isEquivalent_choose degree).comp_tendsto
+    (tendsto_add_atTop_nat (shift + degree))).div
+    (IsEquivalent.refl (u := fun k : ℕ => (k : ℝ) ^ degree))
+  have hr : Tendsto (fun k : ℕ => (↑(k + (shift + degree)) : ℝ) / (k : ℝ))
+      atTop (𝓝 1) := by
+    have ht := (tendsto_const_div_atTop_nhds_zero_nat ((shift + degree : ℕ) : ℝ)).const_add 1
+    rw [add_zero] at ht
+    refine ht.congr' ((eventually_gt_atTop (0 : ℕ)).mono fun k hk => ?_)
+    have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
+    push_cast
+    field_simp [hk0]
+  have hpow := ((hr.pow degree).mul_const ((degree.factorial : ℝ)⁻¹))
+  rw [one_pow, one_mul] at hpow
+  have htarget : Tendsto
+      (((fun j : ℕ => (j : ℝ) ^ degree / (degree.factorial : ℝ)) ∘
+        fun k => k + (shift + degree)) / fun k : ℕ => (k : ℝ) ^ degree)
+      atTop (𝓝 ((degree.factorial : ℝ)⁻¹)) := by
+    refine hpow.congr fun k => ?_
+    simp only [Pi.div_apply, Function.comp_apply, div_eq_mul_inv]
+    ring
+  refine (h.tendsto_nhds_iff.mpr htarget).congr fun k => ?_
+  simp only [binomialWeight, Function.comp_apply, Pi.div_apply, Nat.add_assoc]
+
 private theorem binomialWeight_succ_tendsto_atTop (degree : ℕ) :
     Tendsto (binomialWeight (degree + 1)) atTop atTop := by
   refine tendsto_atTop_mono (fun order : ℕ => ?_) tendsto_natCast_atTop_atTop
@@ -698,33 +724,8 @@ theorem finite_gap_series_critical_pairing (m n : ℕ) {a : ℝ}
     have hg := htail hv gapTail hgt
     dsimp only [c, P]
     positivity
-  have hchoose (degree shift : ℕ) :
-      Tendsto (fun k : ℕ => binomialWeight degree (k + shift) / (k : ℝ) ^ degree)
-        atTop (𝓝 ((degree.factorial : ℝ)⁻¹)) := by
-    have h := ((isEquivalent_choose degree).comp_tendsto
-      (tendsto_add_atTop_nat (shift + degree))).div
-      (IsEquivalent.refl (u := fun k : ℕ => (k : ℝ) ^ degree))
-    have hr : Tendsto (fun k : ℕ => (↑(k + (shift + degree)) : ℝ) / (k : ℝ))
-        atTop (𝓝 1) := by
-      have ht := (tendsto_const_div_atTop_nhds_zero_nat ((shift + degree : ℕ) : ℝ)).const_add 1
-      rw [add_zero] at ht
-      refine ht.congr' ((eventually_gt_atTop (0 : ℕ)).mono fun k hk => ?_)
-      have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast hk.ne'
-      push_cast
-      field_simp [hk0]
-    have hpow := ((hr.pow degree).mul_const ((degree.factorial : ℝ)⁻¹))
-    rw [one_pow, one_mul] at hpow
-    have htarget : Tendsto
-        (((fun j : ℕ => (j : ℝ) ^ degree / (degree.factorial : ℝ)) ∘
-          fun k => k + (shift + degree)) / fun k : ℕ => (k : ℝ) ^ degree)
-        atTop (𝓝 ((degree.factorial : ℝ)⁻¹)) := by
-      refine hpow.congr fun k => ?_
-      simp only [Pi.div_apply, Function.comp_apply, div_eq_mul_inv]
-      ring
-    refine (h.tendsto_nhds_iff.mpr htarget).congr fun k => ?_
-    simp only [binomialWeight, Function.comp_apply, Pi.div_apply, Nat.add_assoc]
-  have hd := hchoose d (n + 1)
-  have hg := hchoose g 0
+  have hd := shifted_binomial_power_limit d (n + 1)
+  have hg := shifted_binomial_power_limit g 0
   have hB := higherRemainderMass_binomial_limit m n ha p hb hcrit d g hdepth hgap hdt hgt
   have h := (hB.mul hd).mul hg
   have hpow : Tendsto (fun k : ℕ => A k / (k : ℝ) ^ (d + g)) atTop (𝓝 c) := by

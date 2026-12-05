@@ -182,10 +182,10 @@ jobs:
               /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$RUNNER_TEMP/omega-product-toolchain-path"
             PATH="$(tail -n 1 "$RUNNER_TEMP/omega-product-toolchain-path"):$PATH" python3 -B .github/scripts/test-omega-current-products.py
           fi
-          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake)\.py|Meta/tools-release\.json|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(src/D5Checks/(unit_worker|test_unit_worker|host_lake)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/actions/lean-cache-shards/run\.mjs|\.github/(scripts/(test-)?omega-ci-workers\.py|workflows/ci-(current|omega-worker)\.yml))$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_unit_worker.py
           fi
-          if grep -zEq '^(src/D5Checks/(portable|overlay_cache|test_overlay_cache)\.py|Meta/tools-release\.json|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
+          if grep -zEq '^(src/D5Checks/(host_lake|portable|overlay_cache|test_overlay_cache)\.py|Meta/(tools-release\.json|lean-cache-ensure/mise\.toml)|\.github/workflows/ci-current\.yml)$' "$RUNNER_TEMP/changed-paths"; then
             python3 -B src/D5Checks/test_overlay_cache.py
           fi
       - name: Cache the tools used by the protected base snapshot
@@ -518,6 +518,7 @@ jobs:
           STRATALINT_REPORT_FACT_SELECTION: ${{ runner.temp }}/protected-report-facts.json
         with:
           operation: restore
+          report-runtime-profile: Meta/pr-report-restore
           report-selection: ${{ steps.cache_scope.outputs.report-selection }}
           targets-file: ${{ steps.cache_scope.outputs.targets-file }}
       - name: Restore published compiler shards and eligible Lake seeds
