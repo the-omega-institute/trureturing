@@ -4,6 +4,8 @@
 
 Exact discrimination of equiprobable flat-basis inputs under computational-basis pinching.
 
+The physical noise interpolation agrees on these projectors with the depolarizing interpolation studied by Kechrimparis, Singal, Kropf and Bae, Phys. Rev. A 99, 062302 (2019), equations (5) and (6). The matrix proof here identifies this interpolation for actual computational-basis pinching and constructs the attaining measurement.
+
 **Theorem 1.1 (Optimal discrimination of the commuting spectra).**
 
 Lean statement: `D5/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimination.optimal_success`
@@ -50,24 +52,12 @@ Lean statement: `D5/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimin
 
 *Commentary.*
 
-Take eta at most one and partially pinch the eight normalized Walsh column projectors. Every family of eight positive semidefinite effects summing to the identity has mean Born score at most 1-7 eta/8. For eta in the closed unit interval this is the success probability with equal priors. The Walsh column projectors are positive semidefinite, sum to the identity, and give equality.
-
-**Theorem 1.5 (The eight Walsh outputs share the same diagonal).**
-
-Lean statement: `D5/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimination.walsh_eight_dephased_state`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimination.walsh_eight_dephased_state` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-For any Walsh label a and any real eta, the matrix obtained by partial pinching is (1-eta) times the Walsh column projector plus eta times I/8. The algebraic identity holds outside the physical parameter interval as well. At eta=1 every label gives the same output I/8.
+Take eta at most one and partially pinch the eight normalized Walsh column projectors. Every family of eight positive semidefinite effects summing to the identity has mean Born score at most 1-7 eta/8. For eta in the closed unit interval this is the success probability with equal priors. The Walsh column projectors are positive semidefinite, sum to the identity, and give equality. The same statement gives each pinched output as (1-eta) times the Walsh column projector plus eta times I/8. At eta=1 every label gives I/8.
 
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimination.optimal_born_success`
 - Truth anchor: `D5/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimination.optimal_dephasing_success`
 - Truth anchor: `D5/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimination.optimal_success`
-- Truth anchor: `D5/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimination.walsh_eight_dephased_state`
 - Truth anchor: `D5/S3/Quantum/Measurement/Dephasing/FlatBasisDephasingDiscrimination.walsh_eight_optimal_success`
+- Dependency: [D5/S3/Quantum/PureState/JointRecordDecoding](../../PureState/JointRecordDecoding.md)
