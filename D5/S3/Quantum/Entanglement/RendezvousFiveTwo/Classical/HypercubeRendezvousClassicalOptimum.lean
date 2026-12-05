@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/HypercubeRendezvousClassicalOptimum
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/Result.result; premises=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/Result.fiberBound
    digest: Exact bridge from parity-class win bounds to all classical shared-random strategy values. -/
 import D5.S3.Quantum.Entanglement.HypercubeRendezvousQuantumGap
 import D5.S3.Quantum.Entanglement.RendezvousFiveTwo.Classical.RendezvousClassicalFiber
@@ -161,14 +161,12 @@ private def witnessDest (x : V) : V :=
   else if adjacent x 0 && x.val.testBit 0 && x.val.testBit 1 then 3
   else Fin.ofNat 16 (x.val ^^^ 3)
 
-private theorem witness_legal : ∀ x : V, legal x (witnessDest x) = true := by decide
-private theorem witness_fiber : (winPairs witnessDest witnessDest).card = 36 := by decide
 
 private noncomputable def witness : Strategy := fun x =>
   let p := vertex.symm x
   ⟨x ∆ point (p.1, witnessDest p.2), by
     rw [← show point p = x from vertex.apply_symm_apply _]
-    exact (point_distance_two p (p.1, witnessDest p.2)).mpr ⟨rfl, witness_legal p.2⟩⟩
+    exact (point_distance_two p (p.1, witnessDest p.2)).mpr ⟨rfl, (by decide : ∀ v : V, legal v (witnessDest v) = true) p.2⟩⟩
 
 private theorem witness_destination (p : Bool × V) :
     destination witness p = (p.1, witnessDest p.2) := by
@@ -178,7 +176,8 @@ private theorem witness_destination (p : Bool × V) :
 theorem witness_attains : ∃ f g : Strategy, winCount f g = 72 := by
   refine ⟨witness, witness, ?_⟩
   rw [winCount_fibers]
-  simp [witness_destination, witness_fiber]
+  have fiber_count : (winPairs witnessDest witnessDest).card = 36 := by decide
+  simp [witness_destination, fiber_count]
 
 theorem deterministic_upper_of_fiberBound
     (bound : ∀ f g : V → V, (∀ x, legal x (f x) = true) →

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/Entanglement/RendezvousFiveTwo/Quantum
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Separation.result; premises=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Quantum.floor_le_probability
    digest: The dimension-ten rational projective quantum strategy and its certified winning probability. -/
 import D5.S3.Quantum.Entanglement.HypercubeRendezvousQuantumGap
 import D5.S3.Quantum.Entanglement.RendezvousFiveTwo.Certificate
@@ -165,8 +165,8 @@ def strategy : QStrategy 5 2 Dim Dim where
   F y b := proj (fun i => basis bob (vertices.symm y).1 i (labels.symm b))
   E_psd _ _ := proj_psd _
   F_psd _ _ := proj_psd _
-  E_sum x := proj_complete alice _ (alice_orthogonal (vertices.symm x).1)
-  F_sum y := proj_complete bob _ (bob_orthogonal (vertices.symm y).1)
+  E_sum x := proj_complete alice _ ((by intro x; fin_cases x <;> decide +kernel : ∀ x : Slot, orthogonalAt alice x) (vertices.symm x).1)
+  F_sum y := proj_complete bob _ ((by intro x; fin_cases x <;> decide +kernel : ∀ x : Slot, orthogonalAt bob x) (vertices.symm y).1)
 
 private theorem proj_rank_one (v : Dim → ℂ) (hv : star v ⬝ᵥ v = 1) :
     (proj v).rank = 1 ∧ proj v * proj v = proj v := by
@@ -192,8 +192,8 @@ private theorem basis_projector (D : BasisData) (x : Slot) (h : orthogonalAt D x
 theorem rank_one_projectors :
     (∀ x a, (strategy.E x a).rank = 1 ∧ strategy.E x a * strategy.E x a = strategy.E x a) ∧
     (∀ y b, (strategy.F y b).rank = 1 ∧ strategy.F y b * strategy.F y b = strategy.F y b) :=
-  ⟨fun x a => basis_projector alice _ (alice_orthogonal (vertices.symm x).1) (labels.symm a),
-    fun y b => basis_projector bob _ (bob_orthogonal (vertices.symm y).1) (labels.symm b)⟩
+  ⟨fun x a => basis_projector alice _ ((by intro x; fin_cases x <;> decide +kernel : ∀ x : Slot, orthogonalAt alice x) (vertices.symm x).1) (labels.symm a),
+    fun y b => basis_projector bob _ ((by intro x; fin_cases x <;> decide +kernel : ∀ x : Slot, orthogonalAt bob x) (vertices.symm y).1) (labels.symm b)⟩
 
 private theorem bell_trace_mul (T : Matrix (Dim × Dim) (Dim × Dim) ℂ) :
     (bellDensity * T).trace = ∑ i : Dim, ∑ j : Dim, (1 / 10 : ℂ) * T (j,j) (i,i) := by
@@ -255,8 +255,8 @@ private theorem branch_probability (r : InputCode) (a b : Dim) :
   ring
 
 private theorem denominator_pos (x y : Slot) : 0 < denominator x y := by
-  have ha := (alice_orthogonal x).1
-  have hb := (bob_orthogonal y).1
+  have ha := ((by intro x; fin_cases x <;> decide +kernel : ∀ x : Slot, orthogonalAt alice x) x).1
+  have hb := ((by intro x; fin_cases x <;> decide +kernel : ∀ x : Slot, orthogonalAt bob x) y).1
   unfold denominator
   positivity
 
@@ -308,7 +308,14 @@ theorem result : (469735133247 / 10^12 : ℝ) < value strategy.prob := by
       ← Finset.mul_sum]
   rw [hleft] at h
   have hm : (80 * 469735133247 * 10000 : ℝ) < ((∑ x : Slot, rowBound x : ℕ) : ℝ) := by
-    exact_mod_cast certificate_margin
+    let rowTotals : Slot → ℕ :=
+      ![23291731740476467, 23446770950923068, 23424203731418446, 23501859447042413, 23491166731695074, 23564754920416959, 23351585603878903, 23597206844644690, 23536149317659621, 23577331348594103, 23406211077191109, 23477680290289135, 23405315281913519, 23616633400596058, 23524021608797258, 23575484302702155]
+    have rowBound_eq (x : Slot) : rowBound x = rowTotals x := by
+      fin_cases x <;> decide +kernel
+    have margin : 80 * 469735133247 * 10000 < ∑ x : Slot, rowBound x := by
+      simp_rw [rowBound_eq]
+      decide +kernel
+    exact_mod_cast margin
   unfold value
   have hc : (Inputs 5 2).card = 160 := by rw [inputs_eq, Finset.card_map]; decide +kernel
   rw [hc]

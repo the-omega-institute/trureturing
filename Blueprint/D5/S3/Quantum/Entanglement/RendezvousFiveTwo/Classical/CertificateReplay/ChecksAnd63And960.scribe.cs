@@ -7,11 +7,11 @@ internal sealed class ChecksAnd63And960Document : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/ChecksAnd63And960.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Checked best-response replay bounds for specified dense normal selection masks.",
-        H("Checked best-response replay bounds for specified dense normal selection masks."),
+        "Proposed best-response replay trees for specified dense normal selection masks.",
+        H("Proposed best-response replay trees for specified dense normal selection masks."),
         Blocks(
-            Node("hint-63-960", "hint_63_960", "Proposed finite search tree for the selected masks 63 and 960.", DescribeRole.Definition, AssessedProvenance.FromRepo()),
-            Node("check-63-960", "check_63_960", "The residual best-response replay for masks 63 and 960 succeeds, including its captured-edge budget.", DescribeRole.Theorem, AssessedProvenance.FromRepo()))));
+            Node("hint-63-960", "hint_63_960", "Proposed finite search tree for the selected masks 63 and 960.", DescribeRole.Definition, AssessedProvenance.FromRepo()))));
+
 
     private static DocumentBlock Node(string id, string declaration, string description,
         DescribeRole role, AssessedProvenance provenance) => Describe.Lean(

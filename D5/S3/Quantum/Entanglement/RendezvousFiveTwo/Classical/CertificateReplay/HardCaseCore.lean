@@ -3,8 +3,8 @@
    mirror-B: D5/B/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/HardCaseCore
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/ChecksAnd63And960.check_63_960; premises=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/HardCaseCore.initialRows_eq,D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/HardCaseCore.choices_eq,D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/HardCaseCore.count_eq,D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/HardCaseCore.root_choices
-   digest: Checked rows, legal root destinations and split law for residual case (63,960). -/
+   utility: kind=checker; basis=consumer=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/Result.fiberBound; instance=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/Result.fiberBound
+   digest: Split law with the initial rows and proposed choices for residual case (63,960). -/
 import D5.S3.Quantum.Entanglement.RendezvousFiveTwo.Classical.CertificateReplay.ResidualCore
 
 namespace D5.S3.Quantum.Entanglement.RendezvousFiveTwo.Classical.CertificateReplay.HardCase
@@ -19,21 +19,11 @@ def initialRows : Rows V := [[[(7, 1), (11, 1), (13, 1)], [(7, 2), (11, 2), (14,
 def choices (x : V) : List V := (![
   [1, 2, 3, 4, 5, 6, 8, 9, 10, 12], [2, 3, 4, 5, 7, 8, 9, 11, 13], [1, 3, 4, 6, 7, 8, 10, 11, 14], [1, 2, 5, 6, 7, 9, 10, 11, 15], [1, 2, 5, 6, 7, 8, 12, 13, 14], [1, 3, 4, 6, 7, 9, 12, 13, 15], [2, 3, 4, 5, 7, 10, 12, 14, 15], [1, 2, 3, 4, 5, 6, 11, 13, 14, 15], [0], [0], [0], [1, 2, 3, 7, 8, 9, 10, 13, 14, 15], [0], [1, 4, 5, 7, 8, 9, 11, 12, 14, 15], [2, 4, 6, 7, 8, 10, 11, 12, 13, 15], [3, 5, 6, 7, 9, 10, 11, 12, 13, 14]] : V → List V) x
 
-theorem initialRows_eq : rows 63 960 = initialRows := by decide +kernel
-
-theorem choices_eq : admissibleChoice 960 = choices := by
-  funext x
-  fin_cases x <;> decide +kernel
-
-theorem count_eq : countBetween 63 960 = 12 := by decide +kernel
-
 theorem split_sound (budget : Nat) (choices : V → List V) (fuel : Nat)
     (rows : Rows V) (y : V) (children : List (V × Hint V))
     (h : ∀ z ∈ choices y, replay budget choices fuel (restrict rows y z)
         ((children.lookup z).getD .leaf) = true) :
     replay budget choices (fuel+1) rows (.split y children) = true := by
   simpa only [replay, List.all_eq_true] using h
-
-theorem root_choices : choices 3 = [1, 2, 5, 6, 7, 9, 10, 11, 15] := by decide +kernel
 
 end D5.S3.Quantum.Entanglement.RendezvousFiveTwo.Classical.CertificateReplay.HardCase

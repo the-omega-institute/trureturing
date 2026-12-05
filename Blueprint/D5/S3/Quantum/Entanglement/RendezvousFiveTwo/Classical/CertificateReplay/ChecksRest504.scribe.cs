@@ -7,11 +7,11 @@ internal sealed class ChecksRest504Document : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/ChecksRest504.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Checked best-response replay bounds for specified dense normal selection masks.",
-        H("Checked best-response replay bounds for specified dense normal selection masks."),
+        "Proposed best-response replay trees for specified dense normal selection masks.",
+        H("Proposed best-response replay trees for specified dense normal selection masks."),
         Blocks(
-            Node("hint-504-511", "hint_504_511", "Proposed finite search tree for the selected masks 504 and 511.", DescribeRole.Definition, AssessedProvenance.FromRepo()),
-            Node("check-504-511", "check_504_511", "The residual best-response replay for masks 504 and 511 succeeds, including its captured-edge budget.", DescribeRole.Theorem, AssessedProvenance.FromRepo()))));
+            Node("hint-504-511", "hint_504_511", "Proposed finite search tree for the selected masks 504 and 511.", DescribeRole.Definition, AssessedProvenance.FromRepo()))));
+
 
     private static DocumentBlock Node(string id, string declaration, string description,
         DescribeRole role, AssessedProvenance provenance) => Describe.Lean(

@@ -3,8 +3,8 @@
    mirror-B: D5/B/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/Case63961/Core
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=numeric-reduction; basis=consumer=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/ChecksAnd63And961.check_63_961; premises=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/Case63961/Core.initialRows_eq,D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/Case63961/Core.choices_eq,D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/Case63961/Core.count_eq,D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/Case63961/Core.root_choices
-   digest: Exact initial rows and root choices for residual case (63,961). -/
+   utility: none
+   digest: Initial row and destination tables for replaying residual case (63,961). -/
 import D5.S3.Quantum.Entanglement.RendezvousFiveTwo.Classical.CertificateReplay.HardCaseCore
 
 namespace D5.S3.Quantum.Entanglement.RendezvousFiveTwo.Classical.CertificateReplay.Case63961
@@ -18,15 +18,5 @@ def initialRows : Rows V := [[[(7, 1), (11, 1), (13, 1)], [(7, 2), (11, 2), (14,
 
 def choices (x : V) : List V := (![
   [1, 2, 3, 4, 5, 6, 8, 9, 10, 12], [0], [1, 3, 4, 6, 7, 8, 10, 11, 14], [1, 2, 5, 6, 7, 9, 10, 11, 15], [1, 2, 5, 6, 7, 8, 12, 13, 14], [1, 3, 4, 6, 7, 9, 12, 13, 15], [2, 3, 4, 5, 7, 10, 12, 14, 15], [1, 2, 3, 4, 5, 6, 11, 13, 14, 15], [0], [0], [0], [1, 2, 3, 7, 8, 9, 10, 13, 14, 15], [0], [1, 4, 5, 7, 8, 9, 11, 12, 14, 15], [2, 4, 6, 7, 8, 10, 11, 12, 13, 15], [3, 5, 6, 7, 9, 10, 11, 12, 13, 14]] : V → List V) x
-
-theorem initialRows_eq : rows 63 961 = initialRows := by decide +kernel
-
-theorem choices_eq : admissibleChoice 961 = choices := by
-  funext x
-  fin_cases x <;> decide +kernel
-
-theorem count_eq : countBetween 63 961 = 13 := by decide +kernel
-
-theorem root_choices : choices 3 = [1, 2, 5, 6, 7, 9, 10, 11, 15] := by decide +kernel
 
 end D5.S3.Quantum.Entanglement.RendezvousFiveTwo.Classical.CertificateReplay.Case63961

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/RendezvousClassicalSearch
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/ResidualCore.hintedCheck_sound; instance=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/ChecksAnd63And960.check_63_960
+   utility: kind=checker; basis=consumer=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/ResidualCore.hintedCheck_sound; instance=D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/CertificateReplay/Result.fiberBound
    digest: Sound best-response upper bounds by replaying proposed finite search trees. -/
 import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Tactic
