@@ -1,0 +1,14 @@
+{
+  "lane": "fixed",
+  "candidate": "866ba1ea28a3324d81e516e443276cdf38a32caf",
+  "indexes": {
+    "historical": {
+      "sha256": "e0310ec338e401c153204c6fc49ebec11f98cf536eb6792e6f0edf7f76ea566b",
+      "url": "https://github.com/the-omega-institute/trureturing/releases/download/lean-modules-f4c216246fd4d5ecaebe10f97c361d48020cf831-report/candidate-index.json"
+    },
+    "current": {
+      "sha256": "a0140f76ca6c4ac0172d91ea5f3c7902248b503c2ff16c3a2d7b9db82137542f",
+      "url": "https://github.com/the-omega-institute/trureturing/releases/download/lean-modules-1a52bf5ccdb1249ab8a985625ec3d9460abb7e0a-report/candidate-index.json"
+    }
+  }
+}
