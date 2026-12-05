@@ -69,17 +69,17 @@ and order five. Append isolated vertices to extend the order of the first and
 third witnesses. For $s\ge3$, start with equal-sum partitions
 $1+2=3$, $1+4=2+3$, $1+3+4=2+6$, and $4+7=1+2+3+5$ for $s=3,4,5,6$.
 Unused labels get sign zero. Appending four consecutive labels with signs
-$(+,-,-,+)$ preserves the zero signed sum and adds four sites. The resulting
-base order is $s$ for $s\equiv0,3\pmod4$ and $s+1$ for $s\equiv1,2\pmod4$.
-The products with the four high signs $(+,-,-,+)$ orient cross arcs with
-zero weight in both blocks, even with an edgeless ornament. [Formal result](../Blueprint/D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments.md)
+$(+,-,-,+)$ preserves the zero signed sum and adds four sites. The products
+with the four high signs $(+,-,-,+)$ orient cross arcs with zero weight in
+both blocks. At $k=4$ the construction attains the sharp base order with both
+internal graphs edgeless. Padding with isolated high vertices preserves zero
+internal arcs for larger $k$. [Formal result](../Blueprint/D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments.md)
 
 ## Triage
 
 For $s>0$, the feasible counts are empty for $k<4$. Otherwise the least count is four
 for $s=1$, three for $s=2$ and $k=4$, two for $s=2$ and $k\ge5$, and zero
-for $s\ge3$. Every feasible minimum is attained on an edgeless base of order
-at most $s+1$, and at most $s$ when $s\equiv0,3\pmod4$. This scope uses the generalized attachment of Definition 4.1.
+for $s\ge3$. This scope uses the generalized attachment of Definition 4.1.
 For $s\ge3$ and $k=4$, the least base order among all permitted bases giving
 zero internal arcs is $s$ for residues 0 and 3 modulo 4 and $s+1$ for residues
 1 and 2. An edgeless base attains each sharp bound. [Preregistration](https://github.com/the-omega-institute/trureturing/issues/40454#issuecomment-7444116048)

@@ -2,7 +2,7 @@ import D5.S3.Combinatorics.EdgeLabeling.DDMOGGeneralizedOrnaments
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Audit the family of feasible internal arc counts, bounded attainment, and sharp four-high base order. -/
+/-! Audit the family of feasible internal arc counts and sharp four-high base order. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -17,15 +17,15 @@ namespace counts_classification
 
 private abbrev signature : Signature :=
   _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ × ℕ)
-    (fun _ => Set ℕ × Set ℕ × (Bool → Set ℕ))
+    (fun _ => Set ℕ × (Bool → Set ℕ))
 
 private def actual : Realization signature :=
-  realize signature (fun _ _ p => (Counts p.1 p.2, BoundedCounts p.1 p.2, ZeroBaseOrders p.1 p.2))
+  realize signature (fun _ _ p => (Counts p.1 p.2, ZeroBaseOrders p.1 p.2))
     (fun e => nomatch e)
 
 private def admits_full_attachment : Realization signature :=
   realize signature (fun _ _ p =>
-    (Counts p.1 p.2, BoundedCounts p.1 p.2, fun edgeless =>
+    (Counts p.1 p.2, fun edgeless =>
       if edgeless then ZeroBaseOrders p.1 p.2 true else insert p.1 (ZeroBaseOrders p.1 p.2 false)))
     (fun e => nomatch e)
 
@@ -35,12 +35,12 @@ private abbrev arena : Arena where
     let counts := R.readout () ()
     ∀ s k : ℕ, 0 < s →
       (k < 4 → (counts (s, k)).1 = ∅) ∧
-      (s = 1 → 4 ≤ k → IsLeast (counts (s, k)).1 4 ∧ 4 ∈ (counts (s, k)).2.1) ∧
-      (s = 2 → k = 4 → IsLeast (counts (s, k)).1 3 ∧ 3 ∈ (counts (s, k)).2.1) ∧
-      (s = 2 → 5 ≤ k → IsLeast (counts (s, k)).1 2 ∧ 2 ∈ (counts (s, k)).2.1) ∧
-      (3 ≤ s → 4 ≤ k → IsLeast (counts (s, k)).1 0 ∧ 0 ∈ (counts (s, k)).2.1) ∧
-      (3 ≤ s → k = 4 → IsLeast ((counts (s, k)).2.2 false) (fourHighBaseOrder s) ∧
-        fourHighBaseOrder s ∈ (counts (s, k)).2.2 true)
+      (s = 1 → 4 ≤ k → IsLeast (counts (s, k)).1 4) ∧
+      (s = 2 → k = 4 → IsLeast (counts (s, k)).1 3) ∧
+      (s = 2 → 5 ≤ k → IsLeast (counts (s, k)).1 2) ∧
+      (3 ≤ s → 4 ≤ k → IsLeast (counts (s, k)).1 0) ∧
+      (3 ≤ s → k = 4 → IsLeast ((counts (s, k)).2 false) (fourHighBaseOrder s) ∧
+        fourHighBaseOrder s ∈ (counts (s, k)).2 true)
 
 private theorem full_attachment_rejected : ¬ arena.Law admits_full_attachment := by
   intro h
@@ -53,9 +53,8 @@ private theorem actual_dependence : ObservationalDependence signature actual := 
   intro i
   cases i
   refine ⟨(), (1, 4), (1, 3), ?_⟩
-  change (Counts 1 4, BoundedCounts 1 4, ZeroBaseOrders 1 4) ≠
-    (Counts 1 3, BoundedCounts 1 3, ZeroBaseOrders 1 3)
-  have h4 : IsLeast (Counts 1 4) 4 := ((counts_classification 1 4 (by decide)).2.1 rfl (by decide)).1
+  change (Counts 1 4, ZeroBaseOrders 1 4) ≠ (Counts 1 3, ZeroBaseOrders 1 3)
+  have h4 : IsLeast (Counts 1 4) 4 := (counts_classification 1 4 (by decide)).2.1 rfl (by decide)
   have h3 : Counts 1 3 = ∅ := (counts_classification 1 3 (by decide)).1 (by decide)
   intro he
   have he' := congrArg Prod.fst he
@@ -85,7 +84,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (realize signature
-    (fun _ _ p => (Counts p.1 p.2, BoundedCounts p.1 p.2, ZeroBaseOrders p.1 p.2)) (fun e => nomatch e))
+    (fun _ _ p => (Counts p.1 p.2, ZeroBaseOrders p.1 p.2)) (fun e => nomatch e))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none

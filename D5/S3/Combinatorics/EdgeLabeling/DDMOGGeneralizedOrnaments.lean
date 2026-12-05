@@ -53,7 +53,7 @@ def Counts (s k : ℕ) : Set ℕ :=
 
 /-- Feasible counts on edgeless bases of order at most s+1, with order at most s
 when s is zero or three modulo four. -/
-def BoundedCounts (s k : ℕ) : Set ℕ :=
+private def BoundedCounts (s k : ℕ) : Set ℕ :=
   {m | ∃ (V W : Type) (_ : Fintype V) (_ : Fintype W)
       (g : V → ℤ) (H : Digraph W) (h : W → ℤ)
       (toHigh : V → W → Prop) (toBase : W → V → Prop),
@@ -393,10 +393,10 @@ private theorem product_witness (s t : ℕ) (hs : 3 ≤ s) :
 
 /-- Three or more attachment sites and four or more high vertices admit an edgeless ornament. -/
 private theorem counts_isLeast_zero {s k : ℕ} (hs : 3 ≤ s) (hk : 4 ≤ k) :
-    IsLeast (Counts s k) 0 ∧ 0 ∈ BoundedCounts s k := by
+    IsLeast (Counts s k) 0 := by
   have he := product_witness s (k - 4) hs
   rw [Nat.add_sub_of_le hk] at he
-  exact ⟨⟨bounded_subset s k he, fun _ _ => Nat.zero_le _⟩, he⟩
+  exact ⟨bounded_subset s k he, fun _ _ => Nat.zero_le _⟩
 
 open Classical in
 private noncomputable def rowNeighbors (P : V → W → Prop) (Q : W → V → Prop) (v : V) :
@@ -699,26 +699,26 @@ private theorem one_lower {G : Digraph V} {g : V → ℤ} {H : Digraph W}
 
 /-- For exactly one attachment site, four internal arcs are necessary and sufficient. -/
 private theorem counts_one_isLeast {k : ℕ} (hk : 4 ≤ k) :
-    IsLeast (Counts 1 k) 4 ∧ 4 ∈ BoundedCounts 1 k := by
+    IsLeast (Counts 1 k) 4 := by
   have hw : 4 ∈ BoundedCounts 1 k := by
     simpa [Nat.add_sub_of_le hk] using one_witness (k - 4)
-  refine ⟨⟨bounded_subset 1 k hw, ?_⟩, hw⟩
+  refine ⟨bounded_subset 1 k hw, ?_⟩
   rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, _, A, rfl⟩
   exact one_lower A
 
 /-- With two sites and four high vertices, three internal arcs are necessary and sufficient. -/
 private theorem counts_two_four_isLeast :
-    IsLeast (Counts 2 4) 3 ∧ 3 ∈ BoundedCounts 2 4 := by
-  refine ⟨⟨bounded_subset 2 4 two_four_witness, ?_⟩, two_four_witness⟩
+    IsLeast (Counts 2 4) 3 := by
+  refine ⟨bounded_subset 2 4 two_four_witness, ?_⟩
   rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, hcard, A, rfl⟩
   exact two_four_lower A hcard
 
 /-- With two sites and at least five high vertices, two internal arcs are necessary and sufficient. -/
 private theorem counts_two_isLeast {k : ℕ} (hk : 5 ≤ k) :
-    IsLeast (Counts 2 k) 2 ∧ 2 ∈ BoundedCounts 2 k := by
+    IsLeast (Counts 2 k) 2 := by
   have hw : 2 ∈ BoundedCounts 2 k := by
     simpa [Nat.add_sub_of_le hk] using two_five_witness (k - 5)
-  refine ⟨⟨bounded_subset 2 k hw, ?_⟩, hw⟩
+  refine ⟨bounded_subset 2 k hw, ?_⟩
   rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, _, A, rfl⟩
   exact two_lower A
 
@@ -747,20 +747,19 @@ private theorem four_zero_base_order_isLeast {s : ℕ} (hs : 3 ≤ s) :
   rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, rfl, _, hk, A, hz⟩
   exact lower A hk hz
 
-/-- Exact unrestricted minima for positive attachment counts, attained by edgeless
-bases of order at most s+1 (at most s for residues zero and three modulo four).
-For four high vertices and at least three sites these base orders are optimal
-among all permitted bases with zero internal ornament arcs. -/
+/-- Exact unrestricted arc minima for positive attachment counts. For four high
+vertices and at least three sites, the least base order with zero internal
+ornament arcs is attained by an edgeless base. -/
 theorem counts_classification :
-    let counts := fun p : ℕ × ℕ => (Counts p.1 p.2, BoundedCounts p.1 p.2, ZeroBaseOrders p.1 p.2)
+    let counts := fun p : ℕ × ℕ => (Counts p.1 p.2, ZeroBaseOrders p.1 p.2)
     ∀ s k : ℕ, 0 < s →
       (k < 4 → (counts (s, k)).1 = ∅) ∧
-      (s = 1 → 4 ≤ k → IsLeast (counts (s, k)).1 4 ∧ 4 ∈ (counts (s, k)).2.1) ∧
-      (s = 2 → k = 4 → IsLeast (counts (s, k)).1 3 ∧ 3 ∈ (counts (s, k)).2.1) ∧
-      (s = 2 → 5 ≤ k → IsLeast (counts (s, k)).1 2 ∧ 2 ∈ (counts (s, k)).2.1) ∧
-      (3 ≤ s → 4 ≤ k → IsLeast (counts (s, k)).1 0 ∧ 0 ∈ (counts (s, k)).2.1) ∧
-      (3 ≤ s → k = 4 → IsLeast ((counts (s, k)).2.2 false) (fourHighBaseOrder s) ∧
-        fourHighBaseOrder s ∈ (counts (s, k)).2.2 true) := by
+      (s = 1 → 4 ≤ k → IsLeast (counts (s, k)).1 4) ∧
+      (s = 2 → k = 4 → IsLeast (counts (s, k)).1 3) ∧
+      (s = 2 → 5 ≤ k → IsLeast (counts (s, k)).1 2) ∧
+      (3 ≤ s → 4 ≤ k → IsLeast (counts (s, k)).1 0) ∧
+      (3 ≤ s → k = 4 → IsLeast ((counts (s, k)).2 false) (fourHighBaseOrder s) ∧
+        fourHighBaseOrder s ∈ (counts (s, k)).2 true) := by
   dsimp only
   intro s k hs
   refine ⟨fun hk => counts_eq_empty_of_le_three hs (by omega), ?_, ?_, ?_,

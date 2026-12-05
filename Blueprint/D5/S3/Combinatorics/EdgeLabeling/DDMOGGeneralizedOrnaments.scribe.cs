@@ -30,12 +30,10 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
                         + "in either direction. Consecutive labeling leaves the ornament the upper "
                         + "block of labels. The parameter s counts base vertices incident to a "
                         + "cross arc. Internal arcs are counted in the ornament digraph.")),
-                    Paragraph(Text("For positive s and k below four, Counts(s,k) is empty. "
-                        + "For k at least four, the minimum M(s,k) is 4 for s = 1, 3 for s = 2 "
-                        + "and k = 4, 2 for s = 2 and k at least five, and 0 for s at least three. "
-                        + "BoundedCounts(s,k) restricts the base to be edgeless and to have order "
-                        + "at most s + 1, with order at most s for s congruent to 0 or 3 modulo 4. "
-                        + "Each unrestricted minimum belongs to BoundedCounts(s,k).")),
+                    Paragraph(Text("Counts(s,k) is the set of feasible internal arc counts over "
+                        + "bases of unrestricted order. For positive s and k below four it is empty. "
+                        + "For k at least four, its minimum is 4 for s = 1, 3 for s = 2 and k = 4, "
+                        + "2 for s = 2 and k at least five, and 0 for s at least three.")),
                     Paragraph(Text("Let ZeroBaseOrders(s,k) be the set of base orders that admit "
                         + "zero internal ornament arcs, and EdgelessZeroBaseOrders(s,k) its "
                         + "counterpart restricted to edgeless bases. For at least three sites and "
@@ -80,11 +78,11 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
                         + "4 + 7 = 1 + 2 + 3 + 5 for three, four, five, and six sites respectively. "
                         + "An unused base label has sign zero. Append consecutive blocks of four "
                         + "base labels with signs (+,-,-,+), whose signed sum is zero. "
-                        + "This reaches base order s for residues 0 and 3 modulo 4, and s + 1 "
-                        + "for residues 1 and 2. Give the first four high labels signs (+,-,-,+). "
-                        + "The products specify cross directions, so each weight factors through "
-                        + "one of two vanishing signed sums. Both internal graphs are edgeless, "
-                        + "and additional high vertices are isolated."))),
+                        + "Give the four high labels signs (+,-,-,+). The products specify cross "
+                        + "directions, so each weight factors through one of two vanishing signed "
+                        + "sums. Both internal graphs are edgeless. For four highs this reaches "
+                        + "base order R(s). Isolated high vertices extend the zero arc witness "
+                        + "to larger ornament orders."))),
                 DescribeRole.Theorem))));
 
     private static Formula Classification()
@@ -93,18 +91,23 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
         var k = F.Id("k");
         var counts = Call("Counts", s, k);
         var empty = Seq(Open, k, Sp, Lt, Sp, D(4), Close, Sp, To, Sp, counts, Sp, Eq, Sp, Emptyset);
-        var least = Seq(Open, D(4), Sp, Le, Sp, k, Close, Sp, To, Sp,
-            Open, Call("IsLeast", counts, Call("M", s, k)), Sp, Land, Sp,
-            new Formula.Relation(Call("M", s, k), FormulaRelationOperator.MemberOf,
-                Call("BoundedCounts", s, k)), Close);
+        var one = Seq(s, Sp, Eq, Sp, D(1), Sp, To, Sp, D(4), Sp, Le, Sp, k, Sp, To, Sp,
+            Call("IsLeast", counts, D(4)));
+        var twoFour = Seq(s, Sp, Eq, Sp, D(2), Sp, To, Sp, k, Sp, Eq, Sp, D(4), Sp, To, Sp,
+            Call("IsLeast", counts, D(3)));
+        var twoFive = Seq(s, Sp, Eq, Sp, D(2), Sp, To, Sp, D(5), Sp, Le, Sp, k, Sp, To, Sp,
+            Call("IsLeast", counts, D(2)));
+        var three = Seq(D(3), Sp, Le, Sp, s, Sp, To, Sp, D(4), Sp, Le, Sp, k, Sp, To, Sp,
+            Call("IsLeast", counts, D(0)));
         var order = Call("R", s);
-        var sharp = Seq(Open, D(3), Sp, Le, Sp, s, Sp, Land, Sp, k, Sp, Eq, Sp, D(4), Close,
-            Sp, To, Sp, Open, Call("IsLeast", Call("ZeroBaseOrders", s, k), order), Sp, Land, Sp,
+        var sharp = Seq(D(3), Sp, Le, Sp, s, Sp, To, Sp, k, Sp, Eq, Sp, D(4), Sp, To, Sp,
+            Open, Call("IsLeast", Call("ZeroBaseOrders", s, k), order), Sp, Land, Sp,
             new Formula.Relation(order, FormulaRelationOperator.MemberOf,
                 Call("EdgelessZeroBaseOrders", s, k)), Close);
         return Seq(Forall, Sp, s, Comma, k, Colon, Sp, F.Id("Nat"), Comma, Sp, D(0), Sp, Lt, Sp,
-            s, Sp, To, Sp, Open, Open, empty, Close, Sp, Land, Sp, Open, least, Close,
-            Sp, Land, Sp, Open, sharp, Close, Close);
+            s, Sp, To, Sp, Open, Open, empty, Close, Sp, Land, Sp, Open, one, Close,
+            Sp, Land, Sp, Open, twoFour, Close, Sp, Land, Sp, Open, twoFive, Close,
+            Sp, Land, Sp, Open, three, Close, Sp, Land, Sp, Open, sharp, Close, Close);
     }
 
     private static Formula Call(string name, params Formula[] args) =>
