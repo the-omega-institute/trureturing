@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.EdgeLabeling;
 
@@ -9,14 +11,14 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
         LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Internal arc counts of generalized DDMOG ornaments.",
+        "The exact minimum internal arc count for generalized DDMOG ornaments.",
         H("Generalized DDMOG ornaments"),
         Blocks(
             Describe.Lean(
-                DescribeId.Create("ddmog-generalized-small-ornament-exclusion"),
-                DeclarationHandle.Create(Prefix + "counts_eq_empty_of_le_three"),
-                H("At least four high labels are required"),
-                StatementSource.FromLean(),
+                DescribeId.Create("ddmog-generalized-internal-arc-classification"),
+                DeclarationHandle.Create(Prefix + "counts_classification"),
+                H("Exact internal arc counts"),
+                StatementSource.FromAuthor(Disp(Classification())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
                     Paragraph(Text("This is the internal-arc question of Question 1.11 in the "
@@ -24,15 +26,59 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
                         + "in Aceska, Lort, Ripperger and Wilcher, arXiv:2611.10196v1. "
                         + "The weighted sum of Definitions 1.4 and 1.5 has its own attachment rule.")),
                     Paragraph(Text("The base has a specified consecutive DDM labeling. The "
-                        + "oriented join retains each internal arc relation and may add cross arcs "
-                        + "in either direction. Its consecutive labeling leaves the ornament the "
-                        + "upper block of labels. The parameter s counts base vertices incident "
-                        + "to a cross arc, and the arc count is taken in the ornament digraph.")),
-                    Paragraph(Text("At an attachment site the two cross-neighbor sums agree, "
-                        + "since both the base and joined weights are zero. A nonzero row on "
-                        + "at most three positive distinct labels would require one label to "
-                        + "be the sum of two others. For a positive base order n and at most "
-                        + "three consecutive high labels, the largest label is at most n + 3. "
-                        + "The two smallest sum to 2n + 3, which is strictly larger."))),
-                DescribeRole.Theorem)))));
+                        + "oriented join retains both internal arc relations and permits cross arcs "
+                        + "in either direction. Consecutive labeling leaves the ornament the upper "
+                        + "block of labels. The parameter s counts base vertices incident to a "
+                        + "cross arc. Internal arcs are counted in the ornament digraph.")),
+                    Paragraph(Text("For positive s and k below four, Counts(s,k) is empty. "
+                        + "For k at least four, the minimum M(s,k) is 4 for s = 1, 3 for s = 2 "
+                        + "and k = 4, 2 for s = 2 and k at least five, and 0 for s at least three.")),
+                    Paragraph(Text("Both the base and joined weights are zero, so the two sums "
+                        + "of high labels at each attachment site agree. An active row has at "
+                        + "least three neighbors. At base order n greater than zero, the first "
+                        + "two high labels sum to 2n + 3, strictly larger than the third label "
+                        + "n + 3. Orders below four are therefore infeasible.")),
+                    Paragraph(Text("With one site, each nonisolated internal vertex has at least "
+                        + "two internal neighbors, since every nonisolated joined vertex has at "
+                        + "least three neighbors. At most three internal arcs would force a triangle "
+                        + "on the three high vertices incident to the site. At each vertex the "
+                        + "difference between the other two high labels would have magnitude equal "
+                        + "to the site label. Three distinct real numbers cannot have all pairwise "
+                        + "differences of equal magnitude.")),
+                    Paragraph(Text("With two sites, each high vertex adjacent to a site has "
+                        + "positive internal degree. At least three such vertices force two "
+                        + "internal arcs. For four high labels, each nonzero balanced cross row "
+                        + "has signs (+,-,-,+) or their negatives. Thus all four vertices have "
+                        + "the same absolute cross contribution. Two internal arcs would form a "
+                        + "matching on four vertices, where the absolute internal weight at each "
+                        + "endpoint is its partner's distinct label. Hence three arcs are required.")),
+                    Paragraph(Text("For one site take the directed cycle 3 to 4 to 5 to 6 to 3. "
+                        + "Base label 2 receives from 3 and 6 and sends to 4 and 5. For two sites "
+                        + "and four highs use arcs 4 to 3, 5 to 3, and 3 to 6. Base labels 1 "
+                        + "and 2 each receive from 3 and 6 and send to 4 and 5. For two sites "
+                        + "and at least five highs use arcs 4 to 3 and 3 to 7. Each site receives "
+                        + "from 7 and sends to 3 and 4. All base graphs in these witnesses are "
+                        + "edgeless. Additional high labels are isolated.")),
+                    Paragraph(Text("For s at least three, give positive signs to base labels "
+                        + "1 through s - 1 and a negative sign to their sum, which is a distinct "
+                        + "base label. Give the first four high labels the signs (+,-,-,+). "
+                        + "The products specify the cross directions, so each weight factors "
+                        + "through one of two vanishing signed sums. The internal ornament has "
+                        + "zero arcs, and additional high vertices are isolated."))),
+                DescribeRole.Theorem))));
+
+    private static Formula Classification()
+    {
+        var s = F.Id("s");
+        var k = F.Id("k");
+        var counts = Call("Counts", s, k);
+        var empty = Seq(Open, k, Sp, Lt, Sp, D(4), Close, Sp, To, Sp, counts, Sp, Eq, Sp, Emptyset);
+        var least = Seq(Open, D(4), Sp, Le, Sp, k, Close, Sp, To, Sp,
+            Call("IsLeast", counts, Call("M", s, k)));
+        return Seq(Forall, Sp, s, Comma, k, Colon, Sp, F.Id("Nat"), Comma, Sp, D(0), Sp, Lt, Sp,
+            s, Sp, To, Sp, Open, Open, empty, Close, Sp, Land, Sp, Open, least, Close, Close);
+    }
+
+    private static Formula Call(string name, params Formula[] args) =>
+        new Formula.Apply(Seq(Operatorname, Grp(F.Id(name))), [.. args]);
 }
