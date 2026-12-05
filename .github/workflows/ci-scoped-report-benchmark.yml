@@ -125,6 +125,9 @@ jobs:
           if [[ -z "$REQUESTED_SHA" ]]; then
             mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs \
               "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" > "$RUNNER_TEMP/bench/producer-paths"
+            mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs paired-filemap \
+              "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" > "$RUNNER_TEMP/bench/paired-FILEMAP.toml"
+            cp "$RUNNER_TEMP/bench/paired-FILEMAP.toml" Meta/FILEMAP.toml
           fi
           make install-tools
           python3 .github/scripts/install-tools.py --cache-revision HEAD^1
@@ -245,9 +248,11 @@ jobs:
           if (area / "paired-paths").read_bytes() != (area / "changed").read_bytes():
               raise ValueError("paired checkout differs from the original changed-path manifest")
           hashes = {path: hashlib.sha256(Path(path).read_bytes()).hexdigest() for path in overlay}
+          effective_filemap = hashes["Meta/FILEMAP.toml"]
+          hashes["Meta/FILEMAP.toml"] = hashlib.sha256((area / "FILEMAP.toml").read_bytes()).hexdigest()
           identity = dict(comparison="historical-content-with-candidate-tools", integration=os.environ["GITHUB_SHA"],
                           controller_sha=os.environ["GITHUB_SHA"], candidate_sha=os.environ["CANDIDATE_SHA"],
-                          candidate_files_sha256=hashes,
+                          candidate_files_sha256=hashes, paired_filemap_sha256=effective_filemap,
                           historical_base=base, historical_head=head, paired_base=comparison,
                           paired_head_tree=candidate_tree, raw_delta_sha256=hashlib.sha256(original).hexdigest())
           (area / "comparison.json").write_text(json.dumps(identity, sort_keys=True) + "\n")
