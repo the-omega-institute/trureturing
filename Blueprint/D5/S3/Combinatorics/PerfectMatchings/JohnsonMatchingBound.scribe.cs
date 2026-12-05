@@ -15,7 +15,10 @@ internal sealed class JohnsonMatchingBoundDocument : IScribeDocumentDefinition
             StatementSource.FromAuthor(Statement()),
             AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/Convexity/johnson2026convexpfaffian")),
             Blocks(Paragraph(Text("For every natural half-order and every perfect matching, the frozen signed Pfaffian bounds the unsigned kernel product. Write I for the positive half-line. The three kernel conditions hold on I, and StrictMono means the coordinates strictly increase. The product runs over lower endpoints of p. The matrix has the kernel entry above the diagonal, its negative transpose below it, and zero on the diagonal. The proof uses two-boundary coefficient positivity to delete an adjacent edge and then uses uncrossing and induction. The empty board has value one on both sides."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("johnson-2026-pfaffian-all-matchings"),
+                ResolutionKind.Proved)))));
 
     private static Formula Statement()
     {

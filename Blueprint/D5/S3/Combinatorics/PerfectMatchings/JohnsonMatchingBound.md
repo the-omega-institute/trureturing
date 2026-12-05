@@ -10,6 +10,10 @@ $$\forall k \in \mathbb{N},\; \forall f \in \mathbb{R} \to \mathbb{R},\; \forall
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/PerfectMatchings/JohnsonMatchingBound.johnson_conjecture_7_1` (`✓ std3`). ∎
 
+*Resolves.* `Problems/johnson-2026-pfaffian-all-matchings` (proved) by `D5/S3/Combinatorics/PerfectMatchings/JohnsonMatchingBound.johnson_conjecture_7_1`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"johnson-2026-pfaffian-all-matchings","declaration_gid":"D5/S3/Combinatorics/PerfectMatchings/JohnsonMatchingBound.johnson_conjecture_7_1","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* William Johnson (2026). *Pfaffian Positivity for Convex Kernels and Optimal Matching Bounds*. DOI: [10.48550/arXiv.2610.24371](https://doi.org/10.48550/arXiv.2610.24371). URL: <https://arxiv.org/abs/2610.24371v1>.
