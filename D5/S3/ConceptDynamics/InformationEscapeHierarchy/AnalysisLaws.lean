@@ -9,22 +9,13 @@ import D5.S3.ConceptDynamics.InformationEscape.RoleHistogram
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Finset.Card
 
-/- Library-search audit trail (2026-09-05):
-   * Repository searches for `capturePairs`, `captureMultiplicity`,
-     `captureSpectrum`, `pairwiseCaptureOverlap`, and `KernelRefines` found no
-     landed catalog-level definitions. Exact frozen hits
-     `Catalog.uniqueCapturePairs_eq_sdiff`, `escapePairs_anti`,
-     `roleHistogram_sum_eq_uniqueCaptureCount`, and
-     `catalogIrredundant_iff_forall_pos` are reused.
-   * The existing `CIRPT.offDiagonalPairs`, `Catalog.escapePairs`,
-     `Catalog.uniqueCapturePairs`, and `Catalog.without` remain the sole
-      finite pair and leave-one-out sources; this module introduces no copy.
-   * Pinned Mathlib exact hits `Finset.card_eq_sum_card_fiberwise`,
-     `Finset.sum_card_fiberwise_eq_card_filter`, `Finset.card_biUnion`, and
-     `Finset.card_biUnion_le` supply the finite partition/counting steps.
-     Searches found no theorem specializing the first or second factorial
-     moment to filtered Finset fibers, so those incidence rearrangements are
-     proved locally. -/
+/-!
+# Capture laws for a shared arena
+
+This module counts which off-diagonal state pairs an individual index captures,
+which pairs two indices capture together, and how many indices capture each pair.
+It relates these counts to kernel refinement and the role histogram.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -173,7 +164,7 @@ private theorem mem_uniqueCapturePairs_iff {arena : Arena.{u}}
   rw [mem_capturePairs_iff]
   simp only [InformationEscape.Catalog.uniqueCapturePairs, Finset.mem_filter,
     InformationEscape.Catalog.escapePairs, Catalog.indistinguishable_iff_forall,
-    Finset.mem_univ, true_and, Catalog.mem_without_iff]
+    Catalog.mem_without_iff]
   constructor
   · rintro ⟨⟨distinct, agreesOthers⟩, separates⟩
     refine ⟨⟨by simpa [offDiagonalPairs] using distinct, separates⟩, ?_⟩
@@ -340,8 +331,8 @@ theorem catalogIrredundant_iff_redundantIndices_eq_empty {arena : Arena.{u}}
     (catalog : Catalog.{u, v, w} arena) :
     CatalogIrredundant catalog ↔ catalog.redundantIndices = ∅ := by
   rw [catalogIrredundant_iff_forall_pos, Finset.eq_empty_iff_forall_notMem]
-  simp [redundantIndices]
-  exact forall_congr' fun _ => by omega
+  simp only [redundantIndices, Finset.mem_filter, Finset.mem_univ, true_and,
+    Nat.pos_iff_ne_zero]
 theorem catalogRedundant_iff_not_irredundant {arena : Arena.{u}}
     (catalog : Catalog.{u, v, w} arena) :
     CatalogRedundant catalog ↔ ¬CatalogIrredundant catalog :=
@@ -350,7 +341,7 @@ theorem captureSpectrum_sum_eq_denominator {arena : Arena.{u}}
     (catalog : Catalog.{u, v, w} arena) :
     (∑ multiplicity, catalog.captureSpectrum multiplicity) =
       (offDiagonalPairs arena.State).card := by
-  simpa only [captureSpectrum, Finset.sum_filter, Finset.mem_univ, if_true]
+  simpa only [captureSpectrum, Finset.sum_filter, Finset.mem_univ, ite_true]
     using (Finset.card_eq_sum_card_fiberwise
       (s := offDiagonalPairs arena.State)
       (t := Finset.univ)
@@ -373,10 +364,10 @@ theorem captureSpectrum_zero_eq_fullEscape {arena : Arena.{u}}
       (catalog.escapePairs catalog.fullIndexSet).card
   apply congrArg Finset.card
   ext pair
-  simp only [Finset.mem_filter, Fin.zero_eta, Fin.ext_iff,
+  simp only [Finset.mem_filter, Fin.ext_iff,
     captureMultiplicityFin]
   rw [InformationEscape.Catalog.escapePairs]
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  simp only [Finset.mem_filter]
   constructor
   · rintro ⟨offDiagonal, multiplicityZero⟩
     refine ⟨offDiagonal, (catalog.indistinguishable_iff_forall
@@ -612,7 +603,7 @@ private theorem orderedOverlap_eq_pair_factorialSum
                     pair ∈ catalog.capturePairs right) =
                   captured.erase left := by
               ext right
-              simp [captured, pairCaptured, and_assoc]
+              simp [captured, pairCaptured]
             rw [filteredEq, Finset.card_erase_of_mem leftCaptured]
             simp [leftCaptured]
           · have pairNotCaptured : pair ∉ catalog.capturePairs left := by
@@ -620,7 +611,7 @@ private theorem orderedOverlap_eq_pair_factorialSum
             simp [pairNotCaptured, leftCaptured]
         _ = captured.card * (captured.card - 1) := by
           rw [← Finset.sum_filter]
-          simp [captured, Finset.sum_const_nat]
+          simp [captured]
         _ = catalog.captureMultiplicity pair *
             (catalog.captureMultiplicity pair - 1) := by
           rw [cardCaptured]
