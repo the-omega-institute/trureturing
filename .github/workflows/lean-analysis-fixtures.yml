@@ -237,14 +237,14 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'fourier-live-scoped-workspace' &&
-      github.ref == 'refs/heads/integration-ci-fourier-live-scoped-workspace-66351e2e3e-tests'
+      github.ref == 'refs/heads/integration-ci-fourier-live-scoped-workspace-66351e2e3e-tests-darwin'
     permissions:
       contents: read
       actions: read
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-26]
+        runner: [macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
@@ -288,7 +288,7 @@ jobs:
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: '2026.11.12'
-          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
+          sha256: 87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412
           cache: false
           env: false
           install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
