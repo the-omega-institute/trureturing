@@ -15,6 +15,7 @@ on:
         type: choice
         options:
           - fixtures
+          - benchmark-lake-seed-physical
           - scoped-report
           - scoped-report-cgroup-smoke
           - scoped-report-cgroup
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'benchmark-lake-seed-physical' && inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -253,3 +254,106 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  benchmark-lake-seed-physical:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'benchmark-lake-seed-physical'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/benchmark-lake-seed/mise.toml
+            /.github/fixtures/benchmark-lake-seed/historical.sh
+            /.github/fixtures/benchmark-lake-seed/replay.py
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a
+          fetch-depth: 2
+          path: historical
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: a5d4e75fdfd01c3e611d30d341ffbf60544e4173
+          path: selected
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /Meta/FILEMAP.toml
+            /lean-report-inputs.json
+      - uses: actions/checkout@v5
+        with:
+          ref: f10bac97debc8b936e658b9a406164b7d64cc736
+          path: ordinary
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /D5/S0/Conventions/TotalCode.lean
+            /D5/X_Frontier/D5P001.lean
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: 2357651bf339ec2e691a62f4a8dc8445a09276d4
+          path: reader-inputs-0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/scripts/maintenance_log.py
+            /tools/scripts/report/lean-report-selection.py
+            /tools/scripts/worktree/
+            /tools/lean-inspector/
+            /tools/lean-inspector-reg/
+            /tools/lean-inspector-interface/
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing-tools
+          ref: 3965a19507e1736dfd1a6239cd9b0d0b4c12df32
+          path: reader-inputs-1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/scripts/maintenance_log.py
+            /tools/scripts/report/lean-report-selection.py
+            /tools/scripts/worktree/
+            /tools/lean-inspector/
+            /tools/lean-inspector-reg/
+            /tools/lean-inspector-interface/
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: historical/global.json
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: Meta/benchmark-lake-seed
+          install_args: http:trureturing-compiler-publication
+          env: false
+          cache: false
+      - name: Replay the benchmark restore, rollback and restoration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          download="$RUNNER_TEMP/elan-init.sh"
+          curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/leanprover/elan/v4.5.0/elan-init.sh" -o "$download"
+          sh "$download" -y --default-toolchain none --no-modify-path
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$(cat historical/lean-toolchain)"
+          binary=$(mise -C Meta/benchmark-lake-seed which trureturing-compiler-publication)
+          python3 -B .github/fixtures/benchmark-lake-seed/replay.py "$binary" reader-inputs-0 2357651bf339ec2e691a62f4a8dc8445a09276d4 historical
+          python3 -B .github/fixtures/benchmark-lake-seed/replay.py "$binary" reader-inputs-1 3965a19507e1736dfd1a6239cd9b0d0b4c12df32 ordinary
+          bash .github/fixtures/benchmark-lake-seed/historical.sh "$binary" historical selected a5d4e75fdfd01c3e611d30d341ffbf60544e4173 "$RUNNER_TEMP/seed-replay"
