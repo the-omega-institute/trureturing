@@ -1,0 +1,18 @@
+{
+  "fixed": {
+    "source": "aef70aee3cae61b5be270f07b5c4fcf7405f671e",
+    "baseline": "aef70aee3cae61b5be270f07b5c4fcf7405f671e",
+    "installer": "79ba3b481689a83b04efacef56907bf38b8fbeb8afa8dd6467316601faebb629",
+    "archive": "2bdab9f67084435ec5451db6a84017f77258c4e1cf636e18e95ed0d9c915b11a",
+    "original": "a9de9a9256bc1e469ab762f421de30c0194e07bdd554ceb5e9eccd2ced57a4e5",
+    "selected": "6c304ea6fb63f01f9719987d2754cbaeaa02d41363dd636a4cac9a0256c0f357"
+  },
+  "ordinary": {
+    "source": "e0463a194c90cc29cc930957f277753d17a0d80b",
+    "baseline": "e1232e1d7d19b06c360ba2a2ced25cdf56be908e",
+    "installer": "79ba3b481689a83b04efacef56907bf38b8fbeb8afa8dd6467316601faebb629",
+    "archive": "56754f49fb8c2fcb202b91fa117fa3444d62dcdc3ebca00458f442b512c4930d",
+    "original": "6db644817477ed60482ce2bf6a9279edb9d248ce5d695ea4cec06524f6bad80e",
+    "selected": "7ed75e06e29fcda4b60bc8d507c219775a11f981608ea60ea1e895491e696342"
+  }
+}
