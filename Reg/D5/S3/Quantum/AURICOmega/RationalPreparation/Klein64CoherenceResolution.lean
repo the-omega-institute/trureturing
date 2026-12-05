@@ -1,0 +1,163 @@
+import D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution
+import Reg.Support.SingleDependentReadout
+import LeanInformationAuditInterface.Contract.Registration
+
+namespace Reg.D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution
+
+open _root_.D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution
+open _root_.D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64MatrixEntryHeight
+open _root_.D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
+open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
+open LeanInformationAudit
+
+namespace Resolution
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature (ℚ) (fun _ => ℕ) (fun _ => ℚ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ r n => r^(n+1)) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => (1/2 : ℚ)) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (r : ℚ) (n : ℕ),
+    let m := R.readout () r n
+    ∀ (M H : ℕ) (N : State), 0 < m → 0 < M → M ≤ H → clears M N →
+      (∃ A : State, A.PosSemidef ∧ A.trace = 1 ∧ (step r)^[n+1] A = N) →
+      (H : ℚ) * m ≤ 8 →
+      ∃ X Z : ℚ, N = output X Z ∧ (X / m)^2 + Z^2 ≤ 1 ∧
+        ((H : ℚ) * m < 8 → X = 0) ∧
+        (X = 0 ∨ ((H : ℚ) * m = 8 ∧ (X = m ∨ X = -m) ∧ Z = 0 ∧
+          (X / m)^2 + Z^2 = 1))
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro h
+  have actual := physical_horizontal_tips_sharp 1 (by decide) 1 (Or.inl (by norm_num))
+  have clear : clears 8 (output 1 0) := by simpa using actual.2.1.1.2
+  have reachable : ∃ A : State, A.PosSemidef ∧ A.trace = 1 ∧ (step 1)^[0+1] A = output 1 0 := by
+    simpa using actual.1
+  obtain ⟨x,z,e,_,strict,_⟩ := h 1 0 8 8 (output 1 0) (by change 0 < (1/2 : ℚ); norm_num) (by decide)
+    le_rfl clear reachable (by change (8 : ℚ)*(1/2) ≤ 8; norm_num)
+  have h0 : x = 0 := strict (by change (8 : ℚ)*(1/2) < 8; norm_num)
+  have ep : ((1,0) : ℚ × ℚ) = (x,z) := inject_output e
+  have hx : (1 : ℚ) = x := congrArg Prod.fst ep
+  linarith
+
+def source : Registration arena (type_of% @physical_output_resolution) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨physical_output_resolution, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := by
+    intro role
+    refine ⟨2, 0, 1, ?_⟩
+    change (2 : ℚ) ^ (0+1) ≠ 2 ^ (1+1)
+    norm_num
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@physical_output_resolution) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution.physical_output_resolution.__information_unit
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ r n => r^(n+1)) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "value"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Resolution
+
+namespace Sharp
+
+private abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature (Unit) (fun _ => ℕ) (fun _ => ℕ)
+
+private def actual : Realization signature :=
+  realize signature (fun _ _ q => 8*q) (fun e => nomatch e)
+
+private def erased : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (q : ℕ), 0 < q → ∀ X : ℚ, (X = (1 : ℚ)/q ∨ X = -((1 : ℚ)/q)) →
+    let h := R.readout () () q
+    (∃ A : State, A.PosSemidef ∧ A.trace = 1 ∧ step (1 / q) A = output X 0) ∧
+      IsLeast {M : ℕ | 0 < M ∧ clears M (output X 0)} h ∧
+      ((h : ℚ) * (1/q) = 8)
+
+private theorem erased_fails : ¬ arena.Law erased := by
+  intro h
+  have h0 := (h 1 (by decide) 1 (Or.inl (by norm_num))).2.1.1.1
+  exact (Nat.lt_irrefl 0) h0
+
+def source : Registration arena (type_of% @physical_horizontal_tips_sharp) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨physical_horizontal_tips_sharp, erased, erased_fails⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual erased erased_fails
+  dependence := by
+    intro role
+    refine ⟨(), 0, 1, ?_⟩
+    change 8 * 0 ≠ (8 : ℕ) * 1
+    decide
+
+def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@physical_horizontal_tips_sharp) (Realization signature) Unit Unit where
+  unitName := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution.physical_horizontal_tips_sharp.__information_unit
+  realizationName := ``source
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨source⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ _ q => 8*q) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "value"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Sharp
+
+end Reg.D5.S3.Quantum.AURICOmega.RationalPreparation.Klein64CoherenceResolution
