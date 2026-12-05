@@ -6,9 +6,9 @@ Four alternating corner rates of a square exclude every single flat sign prepara
 
 **Definition 1.1 (Eight signs).**
 
-Lean statement: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.Seed`
+Lean statement: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.Seed`
 
-*Formalization.* `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.Seed` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.Seed` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -18,9 +18,9 @@ The first two arguments fix the first and third qubits. The last argument select
 
 **Definition 1.2 (The four principal blocks).**
 
-Lean statement: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.block`
+Lean statement: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.block`
 
-*Formalization.* `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.block` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.block` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -30,9 +30,9 @@ In the flat signed state, pinching at rate η changes the outer product ssᵀ/8 
 
 **Definition 1.3 (The calibrated population).**
 
-Lean statement: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.rate`
+Lean statement: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.rate`
 
-*Formalization.* `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.rate` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.rate` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -42,9 +42,9 @@ The zero-outcome row of the middle-qubit gate (3Z + 4X)/5 has entries 3/5 and 4/
 
 **Definition 1.4 (The geometric prior).**
 
-Lean statement: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.profile`
+Lean statement: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.profile`
 
-*Formalization.* `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.profile` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.profile` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -54,9 +54,9 @@ The profile is c + lx + my + A(x²−y²) + 2Bxy. Averaging its four values at t
 
 **Definition 1.5 (Can one center preparation fit?).**
 
-Lean statement: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.claim`
+Lean statement: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.claim`
 
-*Formalization.* `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.claim` (`✓ std3`).
+*Formalization.* `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.claim` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -66,9 +66,9 @@ Choose any linearly ordered field and 0 ≤ η < 1. At corners with equal coordi
 
 **Theorem 1.6 (The center lies in a gap).**
 
-Lean statement: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.result`
+Lean statement: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.result`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.result` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.result` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -78,9 +78,9 @@ Put δ = 24(1−η)/25. The two extreme corner rates are 1+δ and 1−δ, so the
 
 ## References
 
-- Truth anchor: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.Seed`
-- Truth anchor: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.block`
-- Truth anchor: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.claim`
-- Truth anchor: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.profile`
-- Truth anchor: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.rate`
-- Truth anchor: `D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.result`
+- Truth anchor: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.Seed`
+- Truth anchor: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.block`
+- Truth anchor: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.claim`
+- Truth anchor: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.profile`
+- Truth anchor: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.rate`
+- Truth anchor: `D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.result`

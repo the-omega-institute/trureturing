@@ -1,15 +1,15 @@
-/- GID: D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation
+/- GID: D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation
    generality: I
-   mirror-B: D5/B/S3/Quantum/Measurement/HarmonicClockCenterRefutation
+   mirror-B: D5/B/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation
    mirror-E: none(waiver:exact-readout-obstruction)
    anchors: []
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.claim; result=D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.result; claim=D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.claim; result=D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.result; claim=D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.claim
    digest: No single flat sign preparation produces the harmonic square center forced by alternating extremal controlled clock rates at any nonzero physical coherence. -/
 import Init
 
 set_option autoImplicit false
 
-namespace D5.S3.Quantum.Measurement.HarmonicClockCenterRefutation
+namespace D5.S3.Quantum.Measurement.Clock.HarmonicClockCenterRefutation
 open Lean.Grind Std
 
 variable {R : Type} [Field R] [LE R] [LT R] [IsLinearOrder R] [LawfulOrderLT R] [OrderedRing R]
@@ -121,4 +121,4 @@ theorem result : ¬ claim := by
   rw [hr] at hsq
   exact gap d z (by dsimp [d]; grind) (by dsimp [d]; grind) hz hsq
 
-end D5.S3.Quantum.Measurement.HarmonicClockCenterRefutation
+end D5.S3.Quantum.Measurement.Clock.HarmonicClockCenterRefutation

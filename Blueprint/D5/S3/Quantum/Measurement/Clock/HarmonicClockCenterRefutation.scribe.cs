@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement.Clock;
 
 internal sealed class HarmonicClockCenterRefutationDocument : IScribeDocumentDefinition
 {
-    private const string Module = "D5/S3/Quantum/Measurement/HarmonicClockCenterRefutation.";
+    private const string Module = "D5/S3/Quantum/Measurement/Clock/HarmonicClockCenterRefutation.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Four alternating corner rates of a square exclude every single flat sign preparation at its center when coherence is positive.",
