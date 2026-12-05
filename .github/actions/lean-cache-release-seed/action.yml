@@ -161,7 +161,7 @@ runs:
       name: Check all recovered compile targets without rebuilding
       if: inputs.mode == 'parallel'
       shell: bash
-      run: python3 tools/scripts/worktree/lean_compile_layers.py verify --artifacts "$RUNNER_TEMP/lean-compile"
+      run: bash .github/actions/lean-compile-layer/verify.sh --artifacts "$RUNNER_TEMP/lean-compile"
     - id: cold_build
       name: Build and validate a slice of the cold Release
       if: inputs.checkpoint-seconds != '0'
