@@ -114,6 +114,7 @@ jobs:
             /.github/scripts/install-tools.py
             /.github/scripts/install-release-tools.sh
             /.github/actions/lean-cache-shards/
+            /Meta/staged-report-index-digest/mise.toml
           persist-credentials: false
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         env:
@@ -155,17 +156,13 @@ jobs:
       - name: Record the staged report index digest
         if: inputs.kind == 'report'
         id: report_index
-        env:
-          PYTHONPATH: tools/scripts/worktree
         run: |
-          python3 - "$RUNNER_TEMP/module-index.json" >> "$GITHUB_OUTPUT" <<'PYTHON'
-          import json
-          import sys
-          from lean_generation_plan import digest
-
-          with open(sys.argv[1]) as index:
-              print("sha256=" + digest(json.load(index)))
-          PYTHON
+          profile="$GITHUB_WORKSPACE/release-workflow/Meta/staged-report-index-digest"
+          export MISE_CEILING_PATHS="$GITHUB_WORKSPACE/release-workflow/Meta"
+          mise trust "$profile/mise.toml"
+          mise -C "$profile" install http:trureturing-compiler-cache
+          mise -C "$profile" exec http:trureturing-compiler-cache -- \
+            trureturing-compiler-publication report-index-digest "$RUNNER_TEMP/module-index.json" >> "$GITHUB_OUTPUT"
 
   verify:
     needs: stage
