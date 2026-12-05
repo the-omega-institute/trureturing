@@ -18,6 +18,14 @@ repository's adopted Mathlib revision contains equivalent quantified contracts.
 
 import D5.S3.Weil.PrimeNumberTheorem.PntLongVertical
 
+/-! # Short horizontal contour estimate for smoothed Chebyshev sums
+
+`I4Bound` bounds the norm of the short horizontal integral. For an admissible smoothing
+function and the stated holomorphy hypothesis, the bound is
+`C * X * X ^ (-A / (Real.log T) ^ 9) / ε` when `T` exceeds the theorem's threshold
+and `σ₁ = 1 - A / (Real.log T) ^ 9`.
+-/
+
 set_option lang.lemmaCmd true
 
 open Set Function Filter Complex Real MeasureTheory ComplexConjugate
@@ -40,7 +48,6 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
     {T : ℝ} (_ : Tlb < T),
     let σ₁ : ℝ := 1 - A / (Real.log T) ^ 9
     ‖I₄ SmoothingF ε X σ₁ σ₂‖ ≤ C * X * X ^ (- A / (Real.log T ^ 9)) / ε := by
-
   have MellinOfSmooth1b {ν : ℝ → ℝ} (diffν : ContDiff ℝ 1 ν)
       (suppν : ν.support ⊆ Icc (1 / 2) 2) :
       ∃ (C : ℝ) (_ : 0 < C), ∀ (σ₁ : ℝ) (_ : 0 < σ₁)
@@ -70,10 +77,10 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
   have imOne : im 1 = 0 := rfl
   have reThree : re 3 = 3 := rfl
   have imThree : im 3 = 0 := rfl
-
   unfold I₄ SmoothedChebyshevIntegrand
-
-  let S : Set ℝ := (fun (t : ℝ) ↦ ↑‖-ζ' (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I) / ζ (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I)‖₊) '' Icc 0 1
+  let S : Set ℝ :=
+    (fun (t : ℝ) ↦ ↑‖-ζ' (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I) /
+      ζ (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I)‖₊) '' Icc 0 1
   let C' : ℝ := sSup S
   have bddAboveS : BddAbove S := by
     refine IsCompact.bddAbove ?_
@@ -82,7 +89,8 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
     · exact isCompact_Icc
     · refine ContinuousOn.norm ?_
       have : (fun (t : ℝ) ↦ -ζ' (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I) / ζ (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I)) =
-        (fun (t : ℝ) ↦ -(ζ' (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I) / ζ (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I))) := by
+        (fun (t : ℝ) ↦ -(ζ' (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I) /
+                  ζ (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I))) := by
         apply funext
         intro x
         apply neg_div
@@ -130,13 +138,11 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
           · linarith [xInIcc.1]
           · exact xInIcc.2
       · linarith [hσ₂.2]
-
   have CPrimeNonneg : 0 ≤ C' := by
     apply Real.sSup_nonneg
     intro x x_in_S
     obtain ⟨t, ht, rfl⟩ := x_in_S
     exact NNReal.coe_nonneg _
-
   obtain ⟨D, Dpos, MellinSmooth1bBound⟩ := MellinOfSmooth1b ContDiffSmoothingF suppSmoothingF
   let C : ℝ := C' * D / sInf ((fun t => ‖ σ₂ + (t : ℝ) * (1 - σ₂) - 3 * I ‖₊ ^ 2) '' Set.Icc 0 1)
   use C
@@ -154,7 +160,8 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
         refine ContinuousOn.nnnorm ?_
         refine ContinuousOn.sub ?_ (by exact continuousOn_const)
         refine ContinuousOn.add (by exact continuousOn_const) ?_
-        exact ContinuousOn.mul (by exact Complex.continuous_ofReal.continuousOn) (by exact continuousOn_const)
+        exact ContinuousOn.mul (by exact Complex.continuous_ofReal.continuousOn)
+            (by exact continuousOn_const)
       exact ContinuousOn.mul (by exact this) (by exact this)
     · intro x xLoc
       apply pow_pos
@@ -180,17 +187,14 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
       convert sInfPos.le using 5
       norm_cast
   use CNonneg
-
   let Tlb : ℝ := max 4 (max (rexp (A ^ (9 : ℝ)⁻¹)) (rexp ((A / (1 - σ₂)) ^ (9 : ℝ)⁻¹)))
   use Tlb
-
   have : 3 < Tlb := by
     unfold Tlb
     rw[lt_max_iff]
     refine Or.inl ?_
     norm_num
   use this
-
   intro X X_gt_three ε ε_pos ε_lt_one T T_gt_Tlb σ₁
   have σ₂_le_σ₁ : σ₂ ≤ σ₁ := by
     have logTlb_pos : 0 < Real.log Tlb := by
@@ -212,9 +216,11 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
       · have h1 : 0 ≤ (A / (1 - σ₂)) ^ (9 : ℝ)⁻¹ := by apply Real.rpow_nonneg (by exact expr_nonneg)
         have h2 : 0 < (9 : ℝ) := Nat.ofNat_pos'
         rw[← Real.rpow_le_rpow_iff h1 logTlb_nonneg h2] at this
-        have h: ((A / (1 - σ₂)) ^ (9 : ℝ)⁻¹) ^ (9 : ℝ) = A / (1 - σ₂) := rpow_inv_rpow (by exact expr_nonneg) (by exact Ne.symm (OfNat.zero_ne_ofNat 9))
+        have h : ((A / (1 - σ₂)) ^ (9 : ℝ)⁻¹) ^ (9 : ℝ) = A / (1 - σ₂) :=
+          rpow_inv_rpow expr_nonneg (by exact Ne.symm (OfNat.zero_ne_ofNat 9))
         rw[h, div_le_iff₀, mul_comm, ← div_le_iff₀] at this
-        · have temp : Real.log Tlb ^ (9 : ℕ) = Real.log Tlb ^ (9 : ℝ) := Eq.symm (rpow_ofNat (Real.log Tlb) 9)
+        · have temp : Real.log Tlb ^ (9 : ℕ) = Real.log Tlb ^ (9 : ℝ) :=
+            Eq.symm (rpow_ofNat (Real.log Tlb) 9)
           rw[temp]
           linarith
         · exact rpow_pos_of_pos (by exact logTlb_pos) 9
@@ -241,9 +247,9 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
     apply pow_pos
     rw[← Real.log_one]
     exact log_lt_log (by norm_num) (by linarith)
-
   rw[norm_mul, ← one_mul C]
-  have : 1 * C * X * X ^ (-A / Real.log T ^ 9) / ε = 1 * (C * X * X ^ (-A / Real.log T ^ 9) / ε) := by ring
+  have : 1 * C * X * X ^ (-A / Real.log T ^ 9) / ε =
+      1 * (C * X * X ^ (-A / Real.log T ^ 9) / ε) := by ring
   rw[this]
   apply mul_le_mul
   · rw[norm_div, norm_one]
@@ -259,8 +265,12 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
       · positivity
       · norm_num
     exact le_of_lt (lt_trans this (by norm_num))
-  · let f : ℝ → ℂ := fun σ ↦ (-ζ' (↑σ - 3 * I) / ζ (↑σ - 3 * I) * 𝓜 (fun x ↦ ↑(Smooth1 SmoothingF ε x)) (↑σ - 3 * I) * ↑X ^ (↑σ - 3 * I))
-    have temp : ‖∫ (σ : ℝ) in σ₂..σ₁, -ζ' (↑σ - 3 * I) / ζ (↑σ - 3 * I) * 𝓜 (fun x ↦ ↑(Smooth1 SmoothingF ε x)) (↑σ - 3 * I) * ↑X ^ (↑σ - 3 * I)‖ ≤
+  · let f : ℝ → ℂ := fun σ ↦
+      -ζ' (↑σ - 3 * I) / ζ (↑σ - 3 * I) *
+        𝓜 (fun x ↦ ↑(Smooth1 SmoothingF ε x)) (↑σ - 3 * I) * ↑X ^ (↑σ - 3 * I)
+    have temp :
+        ‖∫ (σ : ℝ) in σ₂..σ₁, -ζ' (↑σ - 3 * I) / ζ (↑σ - 3 * I) *
+          𝓜 (fun x ↦ ↑(Smooth1 SmoothingF ε x)) (↑σ - 3 * I) * ↑X ^ (↑σ - 3 * I)‖ ≤
       C * X * X ^ (-A / Real.log T ^ 9) / ε * |σ₁ - σ₂| := by
       have : ∀ x ∈ Set.uIoc σ₂ σ₁, ‖f x‖ ≤ C * X * X ^ (-A / Real.log T ^ 9) / ε := by
         intro x xInIoc
@@ -297,7 +307,8 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
         have : C * X * X ^ (-A / Real.log T ^ 9) / ε =
           (C / ε) * (X * X ^ (-A / Real.log T ^ 9)) := by ring
         rw[this]
-        have temp : ‖-ζ' (↑x - 3 * I) / ζ (↑x - 3 * I)‖ * ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑x - 3 * I)‖ ≤
+        have temp : ‖-ζ' (↑x - 3 * I) / ζ (↑x - 3 * I)‖ *
+              ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑x - 3 * I)‖ ≤
           C / ε := by
           unfold C
           rw[div_div]
@@ -305,7 +316,8 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
           have temp : ‖-ζ' (↑x - 3 * I) / ζ (↑x - 3 * I)‖ ≤ C' := by
             unfold C'
             have : ‖-ζ' (↑x - 3 * I) / ζ (↑x - 3 * I)‖ ∈
-              (fun (t : ℝ) ↦ ↑‖-ζ' (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I) / ζ (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I)‖₊) '' Icc 0 1 := by
+              (fun (t : ℝ) ↦ ↑‖-ζ' (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I) /
+                    ζ (↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I)‖₊) '' Icc 0 1 := by
               rw[Set.mem_image]
               use t
               constructor
@@ -314,7 +326,8 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
                 rfl
             exact le_csSup (by exact bddAboveS) (by exact this)
           have : ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑x - 3 * I)‖ ≤
-            D * ((sInf ((fun (t : ℝ) ↦ ‖↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I‖₊ ^ 2) '' Icc 0 1)) * ε)⁻¹ := by
+            D * ((sInf ((fun (t : ℝ) ↦ ‖↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I‖₊ ^ 2) '' Icc 0 1)) *
+                  ε)⁻¹ := by
             nth_rewrite 3 [mul_comm]
             let s : ℂ := x - 3 * I
             have : 𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) (↑x - 3 * I) =
@@ -339,7 +352,9 @@ lemma I4Bound {SmoothingF : ℝ → ℝ}
               linarith
             have temp : ‖𝓜 (fun x ↦ (Smooth1 SmoothingF ε x : ℂ)) s‖ ≤ D * (ε * ‖s‖ ^ 2)⁻¹ := by
               exact MellinSmooth1bBound σ₂ hσ₂.1 s temp this ε ε_pos ε_lt_one
-            have : D * (ε * ‖s‖ ^ 2)⁻¹ ≤ D * (ε * ↑(sInf ((fun (t : ℝ) ↦ ‖↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I‖₊ ^ 2) '' Icc 0 1)))⁻¹ := by
+            have : D * (ε * ‖s‖ ^ 2)⁻¹ ≤
+                  D * (ε * ↑(sInf ((fun (t : ℝ) ↦
+                    ‖↑σ₂ + ↑t * (1 - ↑σ₂) - 3 * I‖₊ ^ 2) '' Icc 0 1)))⁻¹ := by
               refine mul_le_mul (by rfl) ?_ ?_ (by exact le_of_lt (by exact Dpos))
               · rw[inv_le_inv₀]
                 · apply mul_le_mul (by rfl)
