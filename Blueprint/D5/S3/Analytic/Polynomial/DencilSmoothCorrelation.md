@@ -1,0 +1,38 @@
+# Dencil's smooth correlation error
+
+## Abstract
+
+The exact smooth correlation error and its right-half-plane bounds.
+
+Use the smooth term C of Section 20.1 of arXiv:2612.04540v1. Write k = n−2, r = exp(−iu), x = −cos u, d = (k+1)/(k+1+t), and ε = (1−t)/k. The principal limiting profile L is (1+r)^(t−1). Write I, W, and T for radial integration with weights 1, 1−s, and s.
+
+**Theorem 1.1 (Exact smooth error).**
+
+Lean statement: `D5/S3/Analytic/Polynomial/DencilSmoothCorrelation.normalizedBetaSmoothCorrelation_sub_limiting_eq`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Polynomial/DencilSmoothCorrelation.normalizedBetaSmoothCorrelation_sub_limiting_eq` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For 0 < t < 1, k > 0, 0 < u < π, and cos u ≥ 0, the difference C − d C∞ is minus the imaginary part of rTη + t(Iη conj(Wg) + d IL conj(Wη)) + td(d−1) IL conj(WL), divided by sin u, where η = g − dL. The radial antiderivatives of L identify its correlation with the principal binomial correlation at θ = π−u, whose beta-integral formula gives C∞.
+
+**Theorem 1.2 (Bounds on two real intervals).**
+
+Lean statement: `D5/S3/Analytic/Polynomial/DencilSmoothCorrelation.abs_normalizedBetaSmoothCorrelation_sub_limiting_lt`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/Polynomial/DencilSmoothCorrelation.abs_normalizedBetaSmoothCorrelation_sub_limiting_lt` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For 0 < t < 1, 0 < u < π, and n ≥ 163, the absolute error is strictly less than 31ε/20 on [−3/4,−1/2] and 9ε/5 on [−1/2,0]. The two radial estimates use Re r ≥ 1/2 and Re r ≥ 0, respectively. Both use sin u > 13/20 and the bound |IL conj(WL) − 1/2| ≤ 5(1−t)/12. Subtracting 1/2 leaves the imaginary part unchanged.
+
+## References
+
+- Truth anchor: `D5/S3/Analytic/Polynomial/DencilSmoothCorrelation.abs_normalizedBetaSmoothCorrelation_sub_limiting_lt`
+- Truth anchor: `D5/S3/Analytic/Polynomial/DencilSmoothCorrelation.normalizedBetaSmoothCorrelation_sub_limiting_eq`
+- Dependency: [D5/S3/Analytic/Polynomial/DencilKernelError](DencilKernelError.md)
+- Dependency: [D5/S3/Analytic/Polynomial/DencilLimitingCorrelation](DencilLimitingCorrelation.md)
