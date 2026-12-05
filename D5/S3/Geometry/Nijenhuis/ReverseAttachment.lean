@@ -7,7 +7,6 @@
    digest: Reverse attachment and uniqueness in original physical time. -/
 
 import D5.S3.Geometry.Nijenhuis.SimpleWallRegularization
-import Mathlib.Analysis.Calculus.FDeriv.Extend
 import Mathlib.Topology.Algebra.Polynomial
 
 set_option autoImplicit false

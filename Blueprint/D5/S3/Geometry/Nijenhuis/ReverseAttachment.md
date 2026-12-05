@@ -6,7 +6,7 @@ The companion chart, signed lift and uniqueness of the original germs in physica
 
 **Definition 1.1 (Projection to companion phase space).**
 
-$$\phi = companionPhase \circ foldPhase$$
+Lean statement: `D5/S3/Geometry/Nijenhuis/ReverseAttachment.Φ`
 
 *Formalization.* `D5/S3/Geometry/Nijenhuis/ReverseAttachment.Φ` (`✓ std3`).
 
@@ -14,7 +14,7 @@ $$\phi = companionPhase \circ foldPhase$$
 
 *Commentary.*
 
-The map takes a lifted phase ((x,u),(p,P)) to the original phase. First set y = −u² and r = P/(−2u). Then set (w,z) = (−x−y,xy) and (πw,πz) = ((yr−xp)/(x−y),(r−p)/(x−y)). The defining map is total in Lean, with the real field's total division.
+The defining equation is Φ = companionPhase ∘ foldPhase. The map takes a lifted phase ((x,u),(p,P)) to the original phase. First set y = −u² and r = P/(−2u). Then set (w,z) = (−x−y,xy) and (πw,πz) = ((yr−xp)/(x−y),(r−p)/(x−y)). The defining map is total in Lean, with the real field's total division.
 
 **Definition 1.2 (Ordered root and covector coordinates).**
 
