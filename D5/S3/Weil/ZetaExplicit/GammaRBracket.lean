@@ -12,19 +12,20 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/WeilEF/GammaRBracket.lean — the critical-line Γℝ bracket; proves
-`Zeta23.WeilEF.gammaR_bracket`:
-
-  logDeriv Γℝ(1/2+it) + logDeriv Γℝ(1/2−it) = Re ψ(1/4 + it/2) − log π      (t ∈ ℝ),
-
-from Γℝ(s) = π^{−s/2}Γ(s/2) (Mathlib `Complex.Gammaℝ`), logDeriv Γℝ(s) = −(log π)/2 + ψ(s/2)/2
-for re s > 0, and the conjugation symmetry ψ(conj z) = conj ψ(z) (from the partial-fraction
-series Zeta23.DigammaSeries.hasSum_digamma_series).
--/
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
 import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 import D5.S3.Weil.ZetaGamma.GammaSeries
+
+/-! # The critical-line Gamma factor bracket
+
+The two logarithmic derivatives of `Complex.Gammaℝ` at `1 / 2 ± t * I`
+sum to `Re ψ(1 / 4 + t * I / 2) - log π` for real `t`. The proof uses
+the logarithmic derivative for positive real part and digamma conjugation
+from `Zeta23.DigammaSeries.hasSum_digamma_series`.
+
+This module comes from `Zeta23/WeilEF/GammaRBracket.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 noncomputable section
 
@@ -60,7 +61,8 @@ theorem digamma_conj {z : ℂ} (hz : z ∈ Complex.integerComplement) :
 
 /-- `logDeriv Γℝ(s) = −(log π)/2 + ψ(s/2)/2` for `re s > 0`. -/
 theorem logDeriv_Gammaℝ {s : ℂ} (hs : 0 < s.re) :
-    logDeriv Complex.Gammaℝ s = -((Real.log Real.pi : ℝ) : ℂ) / 2 + (1 / 2) * Complex.digamma (s / 2) := by
+    logDeriv Complex.Gammaℝ s =
+      -((Real.log Real.pi : ℝ) : ℂ) / 2 + (1 / 2) * Complex.digamma (s / 2) := by
   have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
   have hs2 : 0 < (s / 2).re := by simp; linarith
   have hGne : Complex.Gamma (s / 2) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hs2
@@ -91,7 +93,8 @@ theorem logDeriv_Gammaℝ {s : ℂ} (hs : 0 < s.re) :
   rw [hfun, logDeriv_fun_mul s hpow_ne (by exact hGne) hdiff_pow hdiff_G,
     logDeriv_comp (g := fun s : ℂ => s / 2) (x := s) hΓdiff hhalf, ← Complex.digamma_def]
   -- the power factor's logDeriv
-  have h1 : logDeriv (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) s = Complex.log Real.pi * (-1 / 2) := by
+  have h1 : logDeriv (fun s : ℂ => (Real.pi : ℂ) ^ (-s / 2)) s =
+      Complex.log Real.pi * (-1 / 2) := by
     rw [logDeriv_apply, hdpow.deriv]
     field_simp
   have h2 : deriv (fun s : ℂ => s / 2) s = 1 / 2 := by
@@ -120,12 +123,10 @@ theorem gammaR_bracket (t : ℝ) :
     rw [this]; ring
   have hwZ : w ∈ Complex.integerComplement := by
     rintro ⟨k, hk⟩
-    have := congrArg Complex.re hk
-    rw [hw] at this
-    simp at this
-    -- (k : ℝ) = 1/4 is impossible
+    have hre : (k : ℝ) = 1 / 4 := by
+      simpa [hw] using congrArg Complex.re hk
     have h4 : (4 * k : ℤ) = (1 : ℤ) := by
-      have : (4 : ℝ) * k = 1 := by rw [this]; norm_num
+      have : (4 : ℝ) * k = 1 := by rw [hre]; norm_num
       exact_mod_cast this
     omega
   rw [e1, e2, digamma_conj hwZ]

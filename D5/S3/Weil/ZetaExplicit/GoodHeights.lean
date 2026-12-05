@@ -12,18 +12,22 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/WeilEF/GoodHeights.lean — good horizontal heights for the EF contour: for every j ≥ 7 a height
-R ∈ [j, j+1] avoiding the ordinates of all ζ-zeros near heights ±j by ≥ 1/(2(n+1)) (n ≪ log j of them;
-pigeonhole over n+1 cell midpoints), whence on Im s = ±R, 1/2 ≤ Re s ≤ 2:  ζ(s) ≠ 0 and
-‖ζ'/ζ(s)‖ ≤ C log²(j+3), by the partial fraction Zeta23.WeilEF.zeta_logDeriv_partial_fraction (with its
-multiplicity-sum conjunct) and the proved local zero count Zeta23.RvM.zetaZeroConfig_local_count
-(via Zeta23.Tail.LocalCount).  Statement shape (consumed by Contour.lean horizontal_vanish):
-j ≥ 7, σ ∈ [1/2, 2], bound in log((j:ℝ)+3).
--/
 import D5.S3.Weil.ZetaExplicit.Landau
 import D5.S3.Weil.ZetaRvm.LocalCount
 import D5.S3.Weil.ZetaTail.Tail
+
+/-! # Good heights for the explicit formula
+
+For every natural number `j ≥ 7`, there is a height `R ∈ [j, j + 1]`.
+On both horizontal segments at imaginary part `±R` and real part in
+`[1 / 2, 2]`, zeta is nonzero and its logarithmic derivative has norm at most
+`C * log(j + 3)^2` for one positive constant `C`. The proof uses
+`exists_far_point` to avoid finitely many zero ordinates, the local count
+`Zeta23.RvM.zetaZeroConfig_local_count`, and `zeta_logDeriv_partial_fraction`.
+
+This module comes from `Zeta23/WeilEF/GoodHeights.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 noncomputable section
 
@@ -34,8 +38,10 @@ open Complex Set Filter Finset
 
 /-! ### Gap / pigeonhole lemma -/
 
-/-- For a finite set S of reals and any a, some R ∈ [a, a+1] stays at distance ≥ 1/(2(|S|+1)) from S:
-among the |S|+1 equally spaced cell midpoints of [a,a+1], each point of S is δ-close to at most one. -/
+/-- For a finite set `S` of reals, some `R ∈ [a, a + 1]` stays at least
+`1 / (2 * (S.card + 1))` away from each point of `S`. Among the
+`S.card + 1` equally spaced cell midpoints, each point of `S` is
+strictly closer than this distance to at most one midpoint. -/
 lemma exists_far_point (S : Finset ℝ) (a : ℝ) :
     ∃ R : ℝ, a ≤ R ∧ R ≤ a + 1 ∧ ∀ y ∈ S, 1 / (2 * ((S.card : ℝ) + 1)) ≤ |R - y| := by
   classical
@@ -239,7 +245,8 @@ theorem good_heights_at : ∃ C : ℝ, 0 < C ∧ ∀ j : ℕ, 7 ≤ j →
   have hR6' : (6 : ℝ) ≤ |-R| := by rwa [abs_neg]
   have hlogR : Real.log (|R| + 3) ≤ 2 * Lg := by
     rw [abs_of_nonneg (by linarith)]
-    calc Real.log (R + 3) ≤ Real.log (2 * ((j:ℝ) + 3)) := Real.log_le_log (by linarith) (by linarith)
+    calc Real.log (R + 3) ≤ Real.log (2 * ((j : ℝ) + 3)) :=
+          Real.log_le_log (by linarith) (by linarith)
       _ = Real.log 2 + Lg := by rw [Real.log_mul (by norm_num) (by linarith)]
       _ ≤ 2 * Lg := by linarith
   -- s in the conclusion ball of the partial fraction at t = s.im
@@ -292,7 +299,8 @@ theorem good_heights_at : ∃ C : ℝ, 0 < C ∧ ∀ j : ℕ, 7 ≤ j →
     · rw [h]; exact hlogR
     · rw [h, abs_neg]; exact hlogR
   -- the sum over Z
-  have hZmem : ∀ ρ ∈ Z, ρ ∈ Metric.closedBall (2 + s.im * I) (22/25 * (91/50)) ∧ riemannZeta ρ = 0 := by
+  have hZmem : ∀ ρ ∈ Z,
+      ρ ∈ Metric.closedBall (2 + s.im * I) (22 / 25 * (91 / 50)) ∧ riemannZeta ρ = 0 := by
     intro ρ hρ
     have : ρ ∈ (↑Z : Set ℂ) := hρ
     rw [hZ] at this
