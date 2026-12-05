@@ -832,4 +832,143 @@ private theorem listed_weight_of_row (e : Fin 2 × Fin 8 ≃ Fin 16)
   obtain ⟨p, hp, ks, perm, sum, agrees⟩ := partitionWeight_of_row e bal five fits
   exact ⟨p, hp, ks, legalSignatures_complete perm sum, agrees⟩
 
+private def followRow (w : ℤ → ℤ) : ℕ → ℤ → ℤ → List ℤ
+  | 0, a, b => [a, b]
+  | n + 1, a, b => a :: followRow w n b (a - w b)
+
+private def closesRow (w : ℤ → ℤ) : List ℤ → Bool
+  | [a, b, _, _, _, _, g, h] => g - w h == a && h - w a == b
+  | _ => false
+
+private def octagonRows (w : ℤ → ℤ) (allowed : List ℤ) (first : ℤ) : List (List ℤ) :=
+  (allowed.erase first).filterMap fun second =>
+    let row := followRow w 6 first second
+    if row.Nodup ∧ row.all allowed.contains ∧ closesRow w row then some row else none
+
+private def secondOctagon (w : ℤ → ℤ) (remaining : List ℤ) : Bool :=
+  match remaining with
+  | [] => false
+  | first :: _ => !(octagonRows w remaining first).isEmpty
+
+private def twoRows (w : ℤ → ℤ) : Bool :=
+  (octagonRows w octagonLabels 6).any fun row =>
+    secondOctagon w (withoutLabels octagonLabels row.toFinset)
+
+private theorem twoRows_of_mem {w : ℤ → ℤ} {row : List ℤ}
+    (first : row ∈ octagonRows w octagonLabels 6)
+    (second : secondOctagon w (withoutLabels octagonLabels row.toFinset) = true) :
+    twoRows w = true :=
+  (List.any_eq_true (l := octagonRows w octagonLabels 6)
+    (p := fun (r : List ℤ) => secondOctagon w (withoutLabels octagonLabels r.toFinset))).mpr
+      ⟨row, first, second⟩
+
+private theorem octagonRows_complete (w : ℤ → ℤ) (allowed : List ℤ) (a : Fin 8 → ℤ)
+    (injective : Function.Injective a) (within : ∀ i, a i ∈ allowed)
+    (step : ∀ i : Fin 8, a i - w (a (i + 1)) = a (i + 2)) :
+    List.ofFn a ∈ octagonRows w allowed (a 0) := by
+  have h01 : a 1 ≠ a 0 := fun h => (by decide : (1 : Fin 8) ≠ 0) (injective h)
+  have next_mem : a 1 ∈ allowed.erase (a 0) := (List.mem_erase_of_ne h01).mpr (within 1)
+  have h0 : a 0 - w (a 1) = a 2 := step 0
+  have h1 : a 1 - w (a 2) = a 3 := step 1
+  have h2 : a 2 - w (a 3) = a 4 := step 2
+  have h3 : a 3 - w (a 4) = a 5 := step 3
+  have h4 : a 4 - w (a 5) = a 6 := step 4
+  have h5 : a 5 - w (a 6) = a 7 := step 5
+  have h6 : a 6 - w (a 7) = a 0 := step 6
+  have h7 : a 7 - w (a 0) = a 1 := step 7
+  have row : followRow w 6 (a 0) (a 1) = List.ofFn a := by
+    change followRow w 6 (a 0) (a 1) = [a 0, a 1, a 2, a 3, a 4, a 5, a 6, a 7]
+    simp only [followRow, h0, h1, h2, h3, h4, h5]
+  have close : closesRow w (List.ofFn a) = true := by
+    change (a 6 - w (a 7) == a 0 && a 7 - w (a 0) == a 1) = true
+    simp [h6, h7]
+  have within_all : (List.ofFn a).all allowed.contains = true := by
+    apply List.all_eq_true.mpr
+    intro x hx
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
+    exact List.contains_iff_mem.mpr (within i)
+  apply List.mem_filterMap.mpr
+  refine ⟨a 1, next_mem, ?_⟩
+  rw [row, ite_eq_left ⟨List.nodup_ofFn.mpr injective, within_all, close⟩]
+
+private theorem twoRows_complete (w : ℤ → ℤ) (e : Fin 2 × Fin 8 ≃ Fin 16)
+    (agrees : ∀ v, w (octagonLabel e v) = rowWeight e v) : twoRows w = true := by
+  let L := octagonLabel e
+  have step (r : Fin 2) (i : Fin 8) : L (r, i) - w (L (r, i + 1)) = L (r, i + 2) := by
+    rw [agrees (r, i + 1)]
+    unfold rowWeight cycleWeight
+    simp only [finRotate_symm_apply, finRotate_apply, add_sub_cancel_right, add_assoc, L]
+    rw [show ((1 : Fin 8) + 1) = 2 by decide]
+    change (label 5 e (r, i) : ℤ) - _ = (label 5 e (r, i + 2) : ℤ)
+    simp only [label, Nat.cast_add, Nat.cast_ofNat]
+    omega
+  have labels (v : Fin 2 × Fin 8) : L v ∈ octagonLabels := by
+    apply List.mem_toFinset.mp
+    rw [← all_octagonLabels e]
+    exact mem_map.mpr ⟨v, mem_univ _, rfl⟩
+  have exists_label {x : ℤ} (hx : x ∈ octagonLabels) : ∃ v, L v = x := by
+    have h := List.mem_toFinset.mpr hx
+    rw [← all_octagonLabels e] at h
+    simpa [L] using mem_map.mp h
+  obtain ⟨⟨r, start⟩, hstart⟩ := exists_label (x := 6) (by decide)
+  let rotated (r : Fin 2) (start i : Fin 8) := L (r, start + i)
+  have injective (r : Fin 2) (start : Fin 8) : Function.Injective (rotated r start) := by
+    intro i j h
+    exact add_left_cancel (congrArg Prod.snd (L.injective h))
+  have recurrence (r : Fin 2) (start i : Fin 8) :
+      rotated r start i - w (rotated r start (i + 1)) = rotated r start (i + 2) := by
+    simpa only [rotated, add_assoc] using step r (start + i)
+  let firstRow := List.ofFn (rotated r start)
+  have first_found : firstRow ∈ octagonRows w octagonLabels 6 := by
+    have h := octagonRows_complete w octagonLabels (rotated r start) (injective r start)
+      (fun i => labels (r, start + i)) (recurrence r start)
+    simpa only [firstRow, rotated, add_zero, hstart] using h
+  let remaining := withoutLabels octagonLabels firstRow.toFinset
+  have remains_other (r' : Fin 2) (ne : r' ≠ r) (i : Fin 8) : L (r', i) ∈ remaining := by
+    apply List.mem_filter.mpr
+    refine ⟨labels (r', i), ?_⟩
+    simp only [decide_eq_true_eq, List.mem_toFinset]
+    intro h
+    obtain ⟨j, hj⟩ := List.mem_ofFn.mp h
+    exact ne (congrArg Prod.fst (L.injective hj)).symm
+  have exists_other : ∃ r' : Fin 2, r' ≠ r := by
+    by_cases h : r = 0
+    · exact ⟨1, by rw [h]; decide⟩
+    · exact ⟨0, Ne.symm h⟩
+  obtain ⟨r', hr'⟩ := exists_other
+  have rem_ne : remaining ≠ [] := fun h => by simpa [h] using remains_other r' hr' 0
+  apply twoRows_of_mem first_found
+  change secondOctagon w remaining = true
+  cases hrem : remaining with
+  | nil => exact (rem_ne hrem).elim
+  | cons first tail =>
+    have first_mem : first ∈ remaining := by rw [hrem]; simp
+    have fmem := (List.mem_filter.mp first_mem).1
+    obtain ⟨⟨s, j⟩, hj⟩ := exists_label fmem
+    have different : s ≠ r := by
+      intro eq
+      subst s
+      have h : L (r, j) ∈ firstRow := by
+        apply List.mem_ofFn.mpr
+        have hindex : start + (j - start) = j := by rw [add_comm, sub_add_cancel]
+        exact ⟨j - start, congrArg (fun i => L (r, i)) hindex⟩
+      have not_in_row := (List.mem_filter.mp first_mem).2
+      simp only [decide_eq_true_eq, List.mem_toFinset] at not_in_row
+      exact not_in_row (hj ▸ h)
+    have found := octagonRows_complete w remaining (rotated s j) (injective s j)
+      (fun i => remains_other s different (j + i)) (recurrence s j)
+    have second_found : List.ofFn (rotated s j) ∈ octagonRows w (first :: tail) first := by
+      simpa only [rotated, add_zero, hj, hrem] using found
+    have nonempty := List.isEmpty_eq_false_iff_exists_mem.mpr ⟨_, second_found⟩
+    change (!(octagonRows w (first :: tail) first).isEmpty) = true
+    rw [nonempty]
+    rfl
+
+private theorem octagon_witness_in_search (e : Fin 2 × Fin 8 ≃ Fin 16)
+    (bal : Balanced 5 e (rowWeight e)) (five : (magnitudes (rowWeight e)).card = 5)
+    (fits : ∀ v, 0 < (rowWeight e v).natAbs ∧ (rowWeight e v).natAbs ≤ 5) :
+    ∃ p ∈ sidePartitions, ∃ ks ∈ legalSignatures, twoRows (partitionWeight p ks) = true := by
+  obtain ⟨p, hp, ks, hk, agrees⟩ := listed_weight_of_row e bal five fits
+  exact ⟨p, hp, ks, hk, twoRows_complete _ e agrees⟩
+
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeTwoCycles
