@@ -121,11 +121,14 @@ private theorem hStar_cone (hrow : ∀ i, A 0 i = 1) [Fintype (Group A)] :
   rw [hStar, hs, sum_mul]
   simp only [mul_assoc, hD, mul_one]
 
-/-- Batyrev–Hofscheier, Proposition 2.6, for the cone point counts. -/
-theorem hStar_cone_coeff (hrow : ∀ i, A 0 i = 1) [Fintype (Group A)] (j : ℕ) :
+/-- The cone-slice form of Batyrev–Hofscheier, Proposition 2.6.
+    Nonsingularity gives finiteness of the torus kernel. -/
+theorem hStar_cone_coeff (hrow : ∀ i, A 0 i = 1) (j : ℕ) :
     coeff j (hStar d (fun m => Nat.card (ConeSlice A hA m))) =
       (Nat.card {g : Group A // height A g = j} : ℤ) := by
   classical
+  have := finite_group A hA
+  let := Fintype.ofFinite (Group A)
   rw [hStar_cone A hA hrow, map_sum, Nat.card_eq_fintype_card,
     Fintype.card_subtype, card_eq_sum_ones, Nat.cast_sum, sum_filter]
   apply sum_congr rfl

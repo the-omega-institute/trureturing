@@ -33,6 +33,6 @@ internal sealed class SimplexEhrhartSeriesDocument : IScribeDocumentDefinition
                 H("hStar_cone_coeff"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("For an invertible lift with leading row one, coefficient j of the cone numerator counts exactly the group elements of height j. A weak composition of the remaining height accounts for each contribution to the slice series."))),
+                Blocks(Paragraph(Text("For an invertible lift with leading row one, coefficient j of the cone numerator counts exactly the group elements of height j. The nonzero determinant ensures the torus kernel is finite. A weak composition of the remaining height accounts for each contribution to the slice series."))),
                 DescribeRole.Theorem))));
 }

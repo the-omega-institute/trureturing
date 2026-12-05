@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Combinatorics/Geometry/Ehrhart/LatticePolytopeEhrhart.sim
 
 *Commentary.*
 
-The first numerator coefficient is the number of lattice points minus (d + 1). A spanning affine-independent subset already contains d plus one points. When the coefficient vanishes those vertices exhaust the lattice points and have the original convex hull.
+The first numerator coefficient is the number of lattice points minus (d + 1). A spanning affine-independent subset already contains d plus one points. When the coefficient vanishes, the integral points in the polytope are exactly the range of the chosen vertices, which have the original convex hull. Conversely, when such vertices exhaust the integral points, their affine independence gives exactly d plus one points and the coefficient vanishes.
 
 ## References
 

@@ -174,8 +174,6 @@ theorem hStar_simplex_coeff (v : Vertices d → ZPoint d)
     coeff j (hStar d (ehrhart (simplexHull v))) =
       (Nat.card {g : Group (liftVertices v) // height (liftVertices v) g = j} : ℤ) := by
   have hA := lift_det_ne_zero v hv
-  have := finite_group (liftVertices v) hA
-  let := Fintype.ofFinite (Group (liftVertices v))
   have he : ehrhart (simplexHull v) =
       fun m => Nat.card (ConeSlice (liftVertices v) hA m) :=
     funext fun m => Nat.card_congr (dilateEquivConeSlice v hA m)

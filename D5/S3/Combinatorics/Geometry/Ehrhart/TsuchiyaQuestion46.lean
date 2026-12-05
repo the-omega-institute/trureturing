@@ -27,7 +27,7 @@ theorem tsuchiya_question_4_6 {d : ℕ} (P : LatticePolytope d)
   have h1 : coeff 1 (hStar d (ehrhart P.carrier)) = 0 := by
     rw [h]
     simp [coeff_one, show (1 : ℕ) ≠ k by omega, show (1 : ℕ) ≠ 2 * k by omega]
-  obtain ⟨v, hv, hP⟩ := simplex_of_hStar_one_zero P h1
+  obtain ⟨v, hv, hP, _⟩ := (simplex_of_hStar_one_zero P).mp h1
   change P.carrier = simplexHull v at hP
   have hA := lift_det_ne_zero v hv
   let A := liftVertices v

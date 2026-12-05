@@ -18,7 +18,7 @@ $$\forall d \in \mathbb{N},\; \forall P \in \operatorname{LatticePolytope}\left(
 
 In every dimension d, let P be any lattice polytope in its affine-lattice coordinates. For naturals a, b and k with a at least one, b at least two and k at least two, assume its Ehrhart numerator equals one plus a times the kth power of the variable plus b times its (2k)th power. Then the normalized volume of P is at most fourteen times b plus fourteen. The constant is uniform in all these inputs. The displayed t is the formal power-series indeterminate. The coefficients are cast into the integers in the numerator and b is cast into the reals in the bound.
 
-The first coefficient vanishes and forces an empty simplex. The height fibers of the torus kernel are its Ehrhart coefficients, so each nonzero element has height k or 2k and exactly b have height 2k. Opposite heights count the nonzero coordinates. The finite-group order bound applies, and the order equals the normalized volume by the two determinant identities.
+The first coefficient vanishes, so the polytope is a simplex whose integral points are exactly its vertices. The height fibers of the torus kernel are its Ehrhart coefficients, so each nonzero element has height k or 2k and exactly b have height 2k. Opposite heights count the nonzero coordinates. The finite-group order bound applies, and the order equals the normalized volume by the two determinant identities.
 
 ## References
 

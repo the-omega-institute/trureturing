@@ -33,4 +33,4 @@ Question 4.6, page 16, asks whether there is a single $c>0$ for which
 $\operatorname{vol}(P)\le c(b+1)$ for every lattice polytope with
 $h^*_P(t)=1+at^k+bt^{2k}$, $a\ge1$, $b\ge2$, $k\ge2$.
 Example 4.5 gives $c\ge4$. Theorem 1.2 gives a bound depending on $k$,
-and Proposition 4.3 gives a bound depending only on $b$ that is exponential in $b$.
+and Proposition 4.3 gives the bound $(8b^2)^b$.

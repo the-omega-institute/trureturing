@@ -38,7 +38,7 @@ Lean statement: `D5/S3/Combinatorics/Geometry/Ehrhart/SimplexEhrhartSeries.hStar
 
 *Commentary.*
 
-For an invertible lift with leading row one, coefficient j of the cone numerator counts exactly the group elements of height j. A weak composition of the remaining height accounts for each contribution to the slice series.
+For an invertible lift with leading row one, coefficient j of the cone numerator counts exactly the group elements of height j. The nonzero determinant ensures the torus kernel is finite. A weak composition of the remaining height accounts for each contribution to the slice series.
 
 ## References
 
