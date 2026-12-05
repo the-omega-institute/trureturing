@@ -43,14 +43,6 @@ internal sealed class ZhangDongCycleFactorsDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("For odd a≥5, the ratio of the shifted product to the center square exceeds 45/13 at y=5/4. This beats the ratio of 13/45 contributed by the initial edge."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("even-cycle-obstruction"),
-                DeclarationHandle.Create(Prefix + "even_cycle_obstruction"),
-                H("Even-cycle polynomial deficit"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/TriangleFreeGraphs/zhangdong2026welsh")),
-                Blocks(Paragraph(Text("For odd a≥5 the polynomial x(x−1)qₐ(x−1) has negative midpoint deficit at x=9/4."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("edgecyclepolynomial"),
                 DeclarationHandle.Create(Prefix + "edgeCyclePolynomial"),
                 H("Edge-glued polynomial model"),

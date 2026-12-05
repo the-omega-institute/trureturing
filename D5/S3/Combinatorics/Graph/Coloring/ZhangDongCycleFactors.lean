@@ -258,17 +258,6 @@ theorem cycleFactor_long_even_obstruction {a : ℕ} (ha : 5 ≤ a) (ho : Odd a) 
   ring_nf at hterm ⊢
   linarith
 
-/-- The polynomial of an even cycle of length at least six, evaluated at
-`x - 1` in its normalized factor, has negative midpoint deficit at `x = 9/4`. -/
-theorem even_cycle_obstruction {a : ℕ} (ha : 5 ≤ a) (ho : Odd a) :
-    let p := fun x : ℝ => x * (x - 1) * (cycleFactor a).eval (x - 1)
-    p (9 / 4) ^ 2 < p (5 / 4) * p (13 / 4) := by
-  dsimp only
-  have h := cycleFactor_long_even_obstruction ha ho
-  norm_num at ⊢
-  ring_nf at h ⊢
-  linarith
-
 private def factorProduct (pieces : List ℕ) : ℝ[X] :=
   (pieces.map cycleFactor).prod
 

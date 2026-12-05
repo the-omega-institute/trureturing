@@ -60,21 +60,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.cycleF
 
 For odd a≥5, the ratio of the shifted product to the center square exceeds 45/13 at y=5/4. This beats the ratio of 13/45 contributed by the initial edge.
 
-**Theorem 1.5 (Even-cycle polynomial deficit).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.even_cycle_obstruction`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.even_cycle_obstruction` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Meiqiao Zhang and Fengming Dong (2026). *A sharp form of Welsh’s log-concavity inequality for chromatic polynomials*. DOI: [10.48550/arXiv.2611.32465](https://doi.org/10.48550/arXiv.2611.32465). URL: <https://arxiv.org/abs/2611.32465v1>.
-
-*Commentary.*
-
-For odd a≥5 the polynomial x(x−1)qₐ(x−1) has negative midpoint deficit at x=9/4.
-
-**Definition 1.6 (Edge-glued polynomial model).**
+**Definition 1.5 (Edge-glued polynomial model).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.edgeCyclePolynomial`
 
@@ -88,7 +74,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.edgeCy
 
 The base polynomial is x(x−1). Each list entry contributes the normalized factor at y=x−1.
 
-**Definition 1.7 (Counting odd-length pieces).**
+**Definition 1.6 (Counting odd-length pieces).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.oddPieceCount`
 
@@ -102,7 +88,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.oddPie
 
 An even list entry represents an odd-length cycle. The count includes multiplicities.
 
-**Definition 1.8 (Midpoint deficit).**
+**Definition 1.7 (Midpoint deficit).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.midpointDeficit`
 
@@ -116,7 +102,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.midpoi
 
 The center square minus the product at the unit shifts is evaluated over the reals.
 
-**Theorem 1.9 (Exact edge-glued polynomial classification).**
+**Theorem 1.8 (Exact edge-glued polynomial classification).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.edge_cycle_classification`
 
@@ -130,7 +116,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.edge_c
 
 For every finite list with entries aᵢ≥3, the deficit is nonnegative for every real x≥2 exactly when the number of odd pieces is odd or the list consists of at most two squares. The empty list represents the initial edge.
 
-**Theorem 1.10 (Equality and failure ranges).**
+**Theorem 1.9 (Equality and failure ranges).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.edge_cycle_boundaries`
 
@@ -144,7 +130,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.edge_c
 
 At x=2 the deficit is zero when there is an odd piece and four otherwise. For odd r the deficit vanishes only at two, and for the square exception it is always positive. Positive even r gives failure in a right neighborhood of two. With r=0 outside the square exception it fails at 9/4.
 
-**Theorem 1.11 (Mixed cycle and clique factors).**
+**Theorem 1.10 (Mixed cycle and clique factors).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.mixed_cycle_clique_midpoint`
 
@@ -167,7 +153,6 @@ The polynomial starts with x and multiplies by a factor x−j for each complete-
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.edgeCyclePolynomial`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.edge_cycle_boundaries`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.edge_cycle_classification`
-- Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.even_cycle_obstruction`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.midpointDeficit`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.mixed_cycle_clique_midpoint`
 - Truth anchor: `D5/S3/Combinatorics/Graph/Coloring/ZhangDongCycleFactors.oddPieceCount`
