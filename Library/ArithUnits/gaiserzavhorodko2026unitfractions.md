@@ -9,6 +9,7 @@ claim: "Open Problem 5.1 asks whether the off-diagonal Rado threshold for a line
 strata_touched:
   - D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoK2
   - D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoThree
+  - D5/S3/Combinatorics/ArithmeticRamsey/GaiserZavhorodkoFixedK
 license: CC-BY-4.0
 triage: anchor
 ---
@@ -26,3 +27,5 @@ The [introduction](https://arxiv.org/html/2612.02949v1#S1) defines the linear eq
 [Open Problem 5.1](https://arxiv.org/html/2612.02949v1#S5.Thmtheorem1) asks for the eventual bound (k+1)l at every fixed k. [Corollary 4.3](https://arxiv.org/html/2612.02949v1#S4.Thmtheorem3) gives the earlier eventual bound 4l for k=2. [Table 4](https://arxiv.org/html/2612.02949v1#S4.T4) gives f(L₂,U₅)=20, above 3·5.
 
 [Open Problem 5.2](https://arxiv.org/html/2612.02949v1#S5.Thmtheorem2) asks whether the threshold for k > l ≥ 3 is always one of kl, 2kl, …, kl². [Table 1](https://arxiv.org/html/2612.02949v1#S2.T1) gives 36 and 45 for (k,l) = (4,3) and (5,3). [Lemma 3.1](https://arxiv.org/html/2612.02949v1#S3.Thmtheorem1) supplies the interval construction for the lower bound, which [Theorem 3.3](https://arxiv.org/html/2612.02949v1#S3.Thmtheorem3) matches for sufficiently large k at each fixed l.
+
+[Theorem 4.1](https://arxiv.org/html/2612.02949v1#S4.Thmtheorem1) gives the lower bound k·l+k−1 for 2 ≤ k ≤ l. Its interval colouring, combined with the uniform eventual upper bounds at slope k+1/q for positive integers q, gives the fixed-k limit f(Lₖ,Uₗ)/l → k.

@@ -1,0 +1,216 @@
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.DependentFamily
+import D5.S3.Combinatorics.ArithmeticRamsey.GaiserZavhorodkoFixedK
+
+/-! # The interval endpoints for the fixed-additive-arity Rado bounds -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace Reg.D5.S3.Combinatorics.ArithmeticRamsey.GaiserZavhorodkoFixedK
+
+open LeanInformationAudit
+open _root_.D5.S3.ConceptDynamics.InformationEscape
+open _root_.GaiserZavhorodko
+
+namespace Upper
+
+abbrev signature : DependentFamily.Signature where
+  Params := Σ _ : ℕ, ℕ
+  State := fun _ => ℕ
+  Role := Unit
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output := fun _ _ => ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+def actual : DependentFamily.Realization signature :=
+  DependentFamily.realize signature (fun _ p l => fixedKEndpoint p.1 p.2 l) (fun e => nomatch e)
+
+abbrev arena : DependentFamily.Arena where
+  signature := signature
+  Law R := ∀ (k q : ℕ) (_hk : 2 ≤ k) (_hq : 1 ≤ q), ∃ L : ℕ, ∀ l ≥ L,
+    Forces k l (R.readout () ⟨k, q⟩ l)
+
+def rejected : DependentFamily.Realization signature :=
+  DependentFamily.realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  obtain ⟨L, hL⟩ := h 2 1 (by decide) (by decide)
+  rcases hL L le_rfl (fun _ => true) with ⟨_, _, _, _, _, hv⟩ | ⟨_, _, _, _, _, hv⟩
+  · exact (Nat.not_le_of_lt hv.1) hv.2.1
+  · exact (Nat.not_le_of_lt hv.1) hv.2.1
+
+def familyRegistration : DependentFamily.Registration arena (type_of% (@eventualFixedK)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨eventualFixedK, rejected, rejected_law⟩
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨rejected, ?_, rfl, rejected_law⟩
+      intro j hji
+      exact (hji (Subsingleton.elim j i)).elim
+    · intro e
+      exact nomatch e
+  dependence := by
+    intro i
+    refine ⟨⟨2, 1⟩, 1, 2, ?_⟩
+    change fixedKEndpoint 2 1 1 ≠ fixedKEndpoint 2 1 2
+    have one : fixedKEndpoint 2 1 1 = 3 := by
+      change ⌊((2 : ℚ) + 1 / 1) * 1⌋₊ = 3
+      norm_num
+    have two : fixedKEndpoint 2 1 2 = 6 := by
+      change ⌊((2 : ℚ) + 1 / 1) * 2⌋₊ = 6
+      norm_num
+    rw [one, two]
+    decide
+
+def registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+      (@eventualFixedK) (DependentFamily.Realization signature) Type Unit where
+  unitName := `GaiserZavhorodko.eventualFixedK.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.ArithmeticRamsey.GaiserZavhorodkoFixedK.Upper.familyRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨familyRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .evidence ⟨(show True from trivial)⟩ trivial
+  readout := some (DependentFamily.realize signature
+    (fun _ p l => fixedKEndpoint p.1 p.2 l) (fun e => nomatch e))
+  variation := .evidence ⟨(show True from trivial)⟩ trivial
+  sensitivity := .evidence ⟨(show True from trivial)⟩ trivial
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.ArithmeticRamsey.GaiserZavhorodkoFixedK
+    definition := none
+    coordinates := #[0, 1]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "arg", "body", "body", "body", "arg"]
+      stateBinder := 5
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Upper
+
+namespace Threshold
+
+abbrev signature : DependentFamily.Signature where
+  Params := ℕ
+  State := fun _ => ℕ
+  Role := Bool
+  finiteRole := inferInstance
+  nonemptyRole := inferInstance
+  Output := fun _ _ => ℕ
+  Anchor := Empty
+  finiteAnchor := inferInstance
+
+noncomputable def actual : DependentFamily.Realization signature :=
+  DependentFamily.realize signature (fun _ k l => offDiagonalRado k l) (fun e => nomatch e)
+
+abbrev arena : DependentFamily.Arena where
+  signature := signature
+  Law R := ∀ (k : ℕ) (_hk : 2 ≤ k),
+    (∀ l ≥ k, k * l + k - 1 ≤ R.readout false k l) ∧
+    Filter.Tendsto (fun l : ℕ => (R.readout true k l : ℝ) / l)
+      Filter.atTop (nhds (k : ℝ))
+
+noncomputable def erased (i : Bool) : DependentFamily.Realization signature :=
+  DependentFamily.realize signature
+    (fun j k l => if j = i then 0 else offDiagonalRado k l) (fun e => nomatch e)
+
+private theorem erased_fails (i : Bool) : ¬ arena.Law (erased i) := by
+  intro h
+  have h₂ := h 2 (by decide)
+  cases i
+  · have hbad := h₂.1 2 le_rfl
+    change 2 * 2 + 2 - 1 ≤ (if false = false then 0 else offDiagonalRado 2 2) at hbad
+    simp at hbad
+  · have hlim := h₂.2
+    change Filter.Tendsto
+      (fun l : ℕ => (↑(if true = true then 0 else offDiagonalRado 2 l) : ℝ) / l)
+      Filter.atTop (nhds (2 : ℝ)) at hlim
+    have hlim' : Filter.Tendsto (fun _ : ℕ => (0 : ℝ)) Filter.atTop (nhds 2) := by
+      simp at hlim
+    have hzero : Filter.Tendsto (fun _ : ℕ => (0 : ℝ)) Filter.atTop (nhds 0) :=
+      tendsto_const_nhds
+    exact (by norm_num : (0 : ℝ) ≠ 2) (tendsto_nhds_unique hzero hlim')
+
+noncomputable def familyRegistration :
+    DependentFamily.Registration arena (type_of% (@fixedKThresholdLimit)) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨fixedKThresholdLimit, erased false, erased_fails false⟩
+  sensitivity := by
+    constructor
+    · intro i
+      refine ⟨erased i, ?_, rfl, erased_fails i⟩
+      intro j hj
+      funext k l
+      change offDiagonalRado k l = if j = i then 0 else offDiagonalRado k l
+      exact (ite_eq_right hj).symm
+    · intro e
+      exact nomatch e
+  dependence := by
+    intro i
+    let n := offDiagonalRado 2 2
+    refine ⟨2, 2, n + 2, ?_⟩
+    change n ≠ offDiagonalRado 2 (n + 2)
+    have h := (fixedKThresholdLimit 2 (by decide)).1 (n + 2) (by omega)
+    omega
+
+noncomputable def registration :
+    Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
+      (@fixedKThresholdLimit) (DependentFamily.Realization signature) Type Unit where
+  unitName := `GaiserZavhorodko.fixedKThresholdLimit.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.ArithmeticRamsey.GaiserZavhorodkoFixedK.Threshold.familyRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨familyRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .evidence ⟨(show True from trivial)⟩ trivial
+  readout := some (DependentFamily.realize signature
+    (fun _ k l => offDiagonalRado k l) (fun e => nomatch e))
+  variation := .evidence ⟨(show True from trivial)⟩ trivial
+  sensitivity := .evidence ⟨(show True from trivial)⟩ trivial
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.ArithmeticRamsey.GaiserZavhorodkoFixedK
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "body", "body", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }, {
+      path := #["body", "body", "arg", "fn", "fn", "arg", "body", "fn", "arg", "arg"]
+      stateBinder := 2
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end Threshold
+
+end Reg.D5.S3.Combinatorics.ArithmeticRamsey.GaiserZavhorodkoFixedK
