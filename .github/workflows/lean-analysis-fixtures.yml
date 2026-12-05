@@ -1,239 +1,135 @@
-# Opt-in analysis consumer (#5986). Shared dependency caches and release build
-# layers are read-only; outputs belong only to this workflow run's artifacts.
-# Dispatch is available because this job cannot publish a shared build layer.
-# This separate file gives opt-in analysis its own budget outside the required
-# lean-report job.
-name: Lean analysis fixtures
-
-on:
-  schedule:
-    - cron: '17 4 * * 1'
-  workflow_dispatch:
-    inputs:
-      suite:
-        description: 选择要运行的验证
-        type: choice
-        options:
-          - fixtures
-          - scoped-report
-          - scoped-report-cgroup-smoke
-          - scoped-report-cgroup
-          - report-resource-probe
-          - delegated-resource-probe
-        default: fixtures
-      candidate_sha:
-        description: 受审的报告基准候选提交，留空使用本分支的工具 pin
-        type: string
-        required: false
-
+name: Historical benchmark control replay
+on: workflow_dispatch
 permissions:
   contents: read
-
 jobs:
-  report-resource-probe:
-    if: >-
-      github.event_name == 'workflow_dispatch' && (inputs.suite == 'report-resource-probe' || inputs.suite == 'delegated-resource-probe') &&
-      startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 2
-    permissions:
-      contents: read
+  replay:
+    name: ${{ matrix.mode }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"runner": "ubuntu-24.04-arm", "mode": "pinned", "scope": 218, "history": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "candidate": "9572deb5b37b64e0869cb89c7892d11a3fc37e4b", "requested": "", "cgroup": "false"}, {"runner": "macos-15", "mode": "pinned", "scope": 218, "history": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "candidate": "9572deb5b37b64e0869cb89c7892d11a3fc37e4b", "requested": "", "cgroup": "false"}, {"runner": "ubuntu-24.04-arm", "mode": "retired", "scope": 218, "history": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "candidate": "9572deb5b37b64e0869cb89c7892d11a3fc37e4b", "requested": "", "cgroup": "false"}, {"runner": "macos-15", "mode": "retired", "scope": 218, "history": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "candidate": "9572deb5b37b64e0869cb89c7892d11a3fc37e4b", "requested": "", "cgroup": "false"}, {"runner": "ubuntu-24.04-arm", "mode": "explicit", "scope": 218, "history": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "candidate": "4f11a022a4a644e7e7dc744709b1a22d97f6eb94", "requested": "4f11a022a4a644e7e7dc744709b1a22d97f6eb94", "cgroup": "false"}, {"runner": "macos-15", "mode": "explicit", "scope": 218, "history": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "candidate": "4f11a022a4a644e7e7dc744709b1a22d97f6eb94", "requested": "4f11a022a4a644e7e7dc744709b1a22d97f6eb94", "cgroup": "false"}, {"runner": "ubuntu-24.04-arm", "mode": "cgroup-first", "scope": 218, "history": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "candidate": "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d", "requested": "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d", "cgroup": "true"}, {"runner": "macos-15", "mode": "cgroup-first", "scope": 218, "history": "854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a", "candidate": "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d", "requested": "fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d", "cgroup": "true"}, {"runner": "ubuntu-24.04-arm", "mode": "cgroup-next", "scope": 219, "history": "9ecf1146bd2c24d35006b7901810539f5bb0e84e", "candidate": "9dd482305cfb678d79128e2a976febe9eedbe1e4", "requested": "9dd482305cfb678d79128e2a976febe9eedbe1e4", "cgroup": "true"}, {"runner": "macos-15", "mode": "cgroup-next", "scope": 219, "history": "9ecf1146bd2c24d35006b7901810539f5bb0e84e", "candidate": "9dd482305cfb678d79128e2a976febe9eedbe1e4", "requested": "9dd482305cfb678d79128e2a976febe9eedbe1e4", "cgroup": "true"}, {"runner": "ubuntu-24.04-arm", "mode": "cgroup-last", "scope": 373, "history": "10e12f3e6aaba35d74ffe07bdd32586b50397dd2", "candidate": "a795394d03b80cb34518e4f9521a49b97e7f0b84", "requested": "a795394d03b80cb34518e4f9521a49b97e7f0b84", "cgroup": "true"}, {"runner": "macos-15", "mode": "cgroup-last", "scope": 373, "history": "10e12f3e6aaba35d74ffe07bdd32586b50397dd2", "candidate": "a795394d03b80cb34518e4f9521a49b97e7f0b84", "requested": "a795394d03b80cb34518e4f9521a49b97e7f0b84", "cgroup": "true"}]
+    env:
+      SCOPE: ${{ matrix.scope }}
+      CASE: ${{ matrix.mode }}
+      REQUESTED_SHA: ${{ matrix.requested }}
+      REQUEST_CGROUP: ${{ matrix.cgroup }}
+      GH_TOKEN: ${{ github.token }}
+      MSBUILDDISABLENODEREUSE: '1'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      UseSharedCompilation: 'false'
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout-cone-mode: false
-          sparse-checkout: .github/scripts/report-resource-service.py
+          ref: ${{ matrix.history }}
+          fetch-depth: 2
           persist-credentials: false
-      - name: Check cgroup delegation and swap accounting
-        env:
-          PROBE_SUITE: ${{ inputs.suite }}
-        run: /usr/bin/python3 -I -B .github/scripts/report-resource-service.py
-      - name: Verify attaching separate ordinary runner processes to one service
-        if: inputs.suite == 'delegated-resource-probe'
-        env:
-          SCOPE: '218'
-          REPEAT: '0'
-        run: |
-          helper=.github/scripts/report-resource-service.py
-          trap '/usr/bin/python3 -I -B "$helper" stop' EXIT
-          /usr/bin/python3 -I -B "$helper" start
-          /usr/bin/python3 -I -B "$helper" test-attachment
-          /usr/bin/python3 -I -B "$helper" test-attachment
-
-  scoped-report-benchmark:
-    if: >-
-      github.event_name == 'workflow_dispatch' &&
-      (inputs.suite == 'scoped-report' || inputs.suite == 'scoped-report-cgroup' || inputs.suite == 'scoped-report-cgroup-smoke') &&
-      (github.ref == 'refs/heads/dev' || (startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    permissions:
-      contents: read
-      actions: read
-    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
-    with:
-      candidate_sha: ${{ inputs.candidate_sha }}
-      request_cgroup: ${{ startsWith(inputs.suite, 'scoped-report-cgroup') }}
-      smoke: ${{ inputs.suite == 'scoped-report-cgroup-smoke' }}
-
-  analysis-fixtures:
-    name: Build and export Lean analysis fixtures
-    if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
-      (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
-    runs-on: ubuntu-24.04-arm
-    # Budget: measured, not a policy override any more (#5986).
-    # First real run 34144393161 (workflow_dispatch on dev, 2026-09-07): job
-    # startedAt 16:41:10Z -> completedAt 17:22:00Z = 2450 s excluding queue delay;
-    # the build-and-hash step took 2299 s (Built 6 / Replayed 44 after a
-    # `mode=seed` release fetch). Per-module durations from Lake's Built lines,
-    # which overlap because the modules build concurrently: BoundedClosure 574 s,
-    # FrozenRootAnalysis 850 s, CausalProjection 2294 s (ubuntu-24.04-arm).
-    # Replacement rule recorded at merge of #6209: ceil(2450 * 1.5 / 60) = 62.
-    # One seeded run gives no runtime distribution and no cold-seed bound: if a
-    # later run approaches this budget (colder or incomplete seed, dependency
-    # rebuilds, more modules, runner-class change), re-measure that run and
-    # re-derive with the same rule; do not pad the number.
-    timeout-minutes: 62
-    steps:
-      - name: Check out the analysis commit
-        id: checkout-publish
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 1
+          path: control-fixture
+          sparse-checkout: .github/fixtures/historical-control
           persist-credentials: false
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.candidate }}
+          path: benchmark-candidate
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Meta/tools-release.json
+            /Meta/FILEMAP.toml
+            /lean-report-inputs.json
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Select the actual candidate checkout
+        run: python3 control-fixture/.github/fixtures/historical-control/qualify.py select
+      - name: Select the reviewed candidate or the invoking branch
         env:
-          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
-          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
-        with:
-          version: 2026.11.12
-          working_directory: .config/mise/conf.d
-          cache: false
-      - name: Install the pinned tools release
-        run: python3 .github/scripts/install-tools.py
-
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
-        if: steps.checkout-publish.outcome == 'success'
-        with:
-          version: 2026.11.12
-          working_directory: Meta/selected-job-checkout
-          install_args: http:chrono-ci
-          cache: false
-          env: false
-      - name: Validate candidate and strip checkout remote
-        if: steps.checkout-publish.outcome == 'success'
-        shell: bash
+          REQUESTED_SHA: ${{ matrix.requested }}
+          REQUEST_CGROUP: ${{ matrix.cgroup }}
         run: |
-          mise -C Meta/selected-job-checkout exec http:chrono-ci -- /usr/bin/env -C "$GITHUB_WORKSPACE" chrono-ci isolate-selected-job \
-            "$GITHUB_EVENT_NAME" "$GITHUB_SHA" '' >> "$GITHUB_OUTPUT"
-
-      - name: Read the pinned .NET SDK version
-        id: dotnet-sdk
-        run: |
-          version="$(jq -er '.sdk.version' global.json)"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - name: Set up the pinned .NET SDK
-        uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: ${{ steps.dotnet-sdk.outputs.version }}
-
-      - name: Build the candidate cache owner with locked dependencies
-        run: make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
-
-      - name: Resolve optional cache partitions
-        id: keys
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-        run: |
-          if [[ -f Meta/analysis-cache-keys/mise.toml ]]; then
-            exec mise -C Meta/analysis-cache-keys exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --with-project
+          if [[ "$REQUEST_CGROUP" == true ]]; then
+            [[ "$REQUESTED_SHA" == fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d || "$REQUESTED_SHA" == 9dd482305cfb678d79128e2a976febe9eedbe1e4 || "$REQUESTED_SHA" == a795394d03b80cb34518e4f9521a49b97e7f0b84 ]]
+          elif [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != 4f11a022a4a644e7e7dc744709b1a22d97f6eb94 ]]; then
+            echo 'Unknown scoped-report candidate commit' >&2
+            exit 1
           fi
-          exec python3 tools/scripts/worktree/lean_actions.py keys --repository "$GITHUB_WORKSPACE"
-
-      - name: Restore the pinned Lean toolchain
-        if: steps.keys.outputs.elan_key != ''
-        continue-on-error: true
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/.elan
-          key: ${{ steps.keys.outputs.elan_key }}
-
-      - name: Install the pinned Lean toolchain
+      - name: Retain the candidate tools pin and input manifests
+        id: inputs
         env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
+          REQUESTED_SHA: ${{ matrix.requested }}
         run: |
-          mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
-            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-
-      - name: Restore the Lean dependency layer
-        id: dependency
-        if: steps.keys.outputs.dependency_key != ''
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.dependency_archive_path }}
-          key: ${{ steps.keys.outputs.dependency_key }}
-          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
-
-      - name: Restore the Lean project layer
-        id: project
-        if: steps.keys.outputs.project_key != ''
-        uses: actions/cache/restore@v5
-        continue-on-error: true
-        with:
-          path: ${{ steps.keys.outputs.project_archive_path }}
-          key: ${{ steps.keys.outputs.project_key }}
-          restore-keys: ${{ steps.keys.outputs.project_restore_prefix }}
-
-      - name: Restore optional validated seeds
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: "1"
-          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
-          PROJECT_KEY: ${{ steps.project.outputs.cache-matched-key }}
-          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
-          PROJECT_OUTCOME: ${{ steps.project.outcome }}
-        run: mise -C Meta/analysis-project-restore exec http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME" --project-key "$PROJECT_KEY" --project-outcome "$PROJECT_OUTCOME"
-
-      - name: Install the artifact hashing tool
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v shasum >/dev/null 2>&1; then
-            sudo apt-get update
-            sudo apt-get install --yes libdigest-sha-perl
+          mv benchmark-candidate "$RUNNER_TEMP/benchmark-candidate"
+          cd "$RUNNER_TEMP/benchmark-candidate"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          mkdir "$RUNNER_TEMP/bench"
+          overlay=(Meta/FILEMAP.toml lean-report-inputs.json)
+          if [[ -n "$REQUESTED_SHA" || -f Meta/tools-release.json ]]; then
+            overlay+=(Meta/tools-release.json)
           fi
-
-      - name: Build the Lean analysis modules
-        id: fixtures
-        shell: bash
+          sha256sum "${overlay[@]}" > "$RUNNER_TEMP/bench/overlay.sha256"
+          cp "${overlay[@]}" "$RUNNER_TEMP/bench/"
+          # The historical tools predate the benchmark. Keep their original measurement driver.
+          protocol=a7985b1df1fda32edec2877343d7bd0494961163
+          lock_entry=$(git ls-tree "$CANDIDATE_SHA" -- Meta/tools-release.json)
+          if [[ -n "$lock_entry" ]]; then
+            protocol=$(git show "$CANDIDATE_SHA:Meta/tools-release.json" | jq -er '.source_sha')
+          fi
+          [[ "$protocol" =~ ^[a-f0-9]{40}$ ]]
+          echo "historical_protocol=$protocol" >> "$GITHUB_OUTPUT"
+      - name: Install authenticated original manifests
         env:
-          OUTPUT_ROOT: ${{ runner.temp }}/lean-analysis-fixtures
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          mkdir -p "${OUTPUT_ROOT}"
-          make lean LEAN_TARGETS="regInspector/LeanInformationAuditRegAnalysis" 2>&1 | tee "${OUTPUT_ROOT}/run.log"
-
-      - name: Install the pinned scoped Lean target selector
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+          ACTUAL_PROTOCOL: ${{ steps.inputs.outputs.historical_protocol }}
+        run: python3 control-fixture/.github/fixtures/historical-control/qualify.py reference
+      - name: Fetch the selected measurement protocol for the historical tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          version: '2026.11.12'
-          sha256: 52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553
-          install_args: 'http:trureturing-scoped-report'
-          cache: false
-      - name: Verify downstream backend selection and frozen measurements
+          repository: the-omega-institute/trureturing-tools
+          ref: ${{ steps.inputs.outputs.historical_protocol }}
+          path: benchmark-historical-protocol
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/benchmarks/scoped_report.py
+            /tools/benchmarks/request_cgroup.py
+            /tools/benchmarks/cgroup_launch.c
+      - name: Install the original published tools on the same runner
+        env:
+          HISTORICAL_PROTOCOL: ${{ steps.inputs.outputs.historical_protocol }}
         run: |
-          python3 -B src/D5Checks/test_backend_plan.py
-          python3 -B src/D5Checks/test_pure_mathlib.py
-          python3 -B src/D5Checks/test_backend_scheduling.py
-          make lean-report-prepare LEAN_TARGETS=D5.S3.Quantum.AURICOmega.RationalBlochTetrahedron
-          python3 -B src/D5Checks/test_frozen_measurement.py
-
-      - name: Upload the analysis build log
-        if: always() && steps.fixtures.outcome != 'skipped'
-        uses: actions/upload-artifact@v6
-        with:
-          name: lean-analysis-fixtures
-          path: ${{ runner.temp }}/lean-analysis-fixtures/
-          if-no-files-found: error
+          protocol="$RUNNER_TEMP/benchmark-historical-protocol"
+          mv benchmark-historical-protocol "$protocol"
+          test "$(git -C "$protocol" rev-parse HEAD)" = "$HISTORICAL_PROTOCOL"
+          cp "$protocol/tools/benchmarks/scoped_report.py" "$RUNNER_TEMP/scoped_report.py"
+          if [[ -f "$RUNNER_TEMP/report-resource-service.py" ]]; then
+            cp "$protocol"/tools/benchmarks/{request_cgroup.py,cgroup_launch.c} "$RUNNER_TEMP/"
+          fi
+          git restore --source=HEAD -- Meta/tools-release.json Meta/FILEMAP.toml lean-report-inputs.json
+          if [[ -s "$RUNNER_TEMP/bench/producer-paths" ]]; then
+            git --literal-pathspecs restore --source=HEAD --staged --worktree --pathspec-from-file="$RUNNER_TEMP/bench/producer-paths"
+          fi
+          python3 -c 'import json; assert json.load(open("Meta/tools-release.json"))["source_sha"] == "a2d75f29ea362eb61e56ac2d3fc2c39ba13e1953"'
+          make install-tools
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Scribe/StrataLint.Scribe.csproj
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          export STRATALINT_LEAN_PRODUCER_DLL="$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll"
+          test -f "$STRATALINT_LEAN_PRODUCER_DLL"
+          echo "STRATALINT_LEAN_PRODUCER_DLL=$STRATALINT_LEAN_PRODUCER_DLL" >> "$GITHUB_ENV"
+          python3 "$RUNNER_TEMP/stop-build-servers.py" historical
+          mkdir "$RUNNER_TEMP/historical"
+          python3 -B "$RUNNER_TEMP/scoped_report.py" plan --area "$RUNNER_TEMP/historical" --scope "$SCOPE"
+          for manifest in changed roots documents targets; do
+            cmp "$RUNNER_TEMP/bench/$manifest" "$RUNNER_TEMP/historical/$manifest"
+          done
+      - name: Validate the assembly and four original plan files
+        env:
+          ACTUAL_PROTOCOL: ${{ steps.inputs.outputs.historical_protocol }}
+        run: python3 control-fixture/.github/fixtures/historical-control/qualify.py verify
