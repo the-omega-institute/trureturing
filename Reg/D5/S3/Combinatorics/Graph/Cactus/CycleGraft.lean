@@ -41,7 +41,7 @@ private abbrev gapArena : Arena where
     k = r + s + gaps.sum →
     ((∃ j, 0 < j ∧ gaps = [j]) ∨
      (∃ j ∈ gaps, δ ≤ j) ∨
-     (∃ p w, 0 < p ∧ 0 < w ∧ gaps = [p, w] ∧ δ ≤ p + w ∧ δ ≤ s)) →
+     (∃ p w, gaps = [p, w] ∧ δ ≤ p + w)) →
     k.choose 2 * (r * s) < S.readout () ⟨k, r, s⟩ gaps
 
 private theorem gapZeroFails : ¬ gapArena.Law gapZero := by
@@ -129,8 +129,7 @@ private abbrev graftArena : Arena where
     (_hother : ∀ i ∈ marks,
       (∃ j, 0 < j ∧ gaps i = [j]) ∨
       (∃ j ∈ gaps i, δ ≤ j) ∨
-      (∃ p w, 0 < p ∧ 0 < w ∧ gaps i = [p, w] ∧ δ ≤ p + w ∧ δ ≤ s i))
-    (_hk3 : 3 ≤ k) (_hδ : δ ≤ k)
+      (∃ p w, gaps i = [p, w] ∧ δ ≤ p + w))
     (_hu : 0 < chainExcess (k.choose 2) (k.choose 2 - k^2/4) A)
     (_huv : chainExcess (k.choose 2) (k.choose 2 - k^2/4) A ≤ v),
     let q := k.choose 2
@@ -148,7 +147,7 @@ private theorem graftZeroFails : ¬ graftArena.{u}.Law graftZero := by
     (fun _ => 1) (fun _ => 1) (fun _ => [1]) [false] 1 10
     ⟨⟨()⟩, by simp, by decide⟩ (fun _ _ => by decide) (fun _ _ => by decide)
     (fun _ _ => by decide) (fun _ _ => rfl)
-    (fun _ _ => Or.inl ⟨1, by decide, rfl⟩) (by decide) (by decide) (by decide) (by decide)
+    (fun _ _ => Or.inl ⟨1, by decide, rfl⟩) (by decide) (by decide)
   norm_num [graftZero, realize, chainExcess, Nat.choose_succ_succ] at hbad
 
 def graftFamily : Registration graftArena.{u} (type_of% @strict_graft_of_marked_gaps.{u}) where
@@ -196,7 +195,8 @@ private abbrev rootedArena : Arena where
 
 private abbrev connectedArena : Arena where
   signature := graphSignature.{u}
-  Law S := ∀ {V : Type u} [Finite V] (G : SimpleGraph V) (a : V) (L R : Set V),
+  Law S := ∀ {V : Type u} (G : SimpleGraph V) (a : V) (L R : Set V),
+    (L ∪ R).Finite →
     a ∈ L → a ∈ R →
     (∀ ⦃u⦄, u ∈ L → u ∈ R → u = a) →
     (∀ ⦃u v⦄, u ∈ L → v ∈ R → G.Adj u v → u = a ∨ v = a) →
@@ -264,7 +264,8 @@ private theorem connectedZeroFails : ¬ connectedArena.{u}.Law graphZero.{u} := 
   intro h
   let a : ULift.{u} Unit := ⟨()⟩
   let G : SimpleGraph (ULift.{u} Unit) := ⊥
-  have hbad := h G a {a} {a} rfl rfl (fun _ ha _ => ha) (fun _ _ ha _ _ => Or.inl ha)
+  have hbad := h G a {a} {a} ((Set.finite_singleton a).union (Set.finite_singleton a))
+    rfl rfl (fun _ ha _ => ha) (fun _ _ ha _ _ => Or.inl ha)
   change Nat.card (ConnectedSets G ({a} ∪ {a})) =
     0 * Nat.card (RootedSets G a {a}) +
       (Nat.card (ConnectedSets G ({a} \ {a})) + Nat.card (ConnectedSets G ({a} \ {a}))) at hbad
@@ -317,7 +318,7 @@ def graftRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[9]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "arg"]
       stateBinder := 10
       functionOperand := false
       stateOperand := none
@@ -379,10 +380,10 @@ def connectedRegistration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
   sourceSelection := some {
     owner := `D5.S3.Combinatorics.Graph.Cactus.CycleGraft
     definition := none
-    coordinates := #[0, 2, 3]
+    coordinates := #[0, 1, 2]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg", "fn", "arg", "fn", "arg"]
-      stateBinder := 4
+      stateBinder := 3
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

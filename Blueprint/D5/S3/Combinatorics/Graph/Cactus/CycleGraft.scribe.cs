@@ -9,30 +9,30 @@ internal sealed class CycleGraftDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Combinatorics/Graph/Cactus/CycleGraft.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A strict estimate for the gaps of a marked cycle yields the count decrease in a smaller-chain graft. A one-vertex separation in a finite simple graph gives the attachment identity for connected induced vertex sets.",
+        "A strict estimate for marked-cycle gaps gives an algebraic graft comparison. When the coefficients agree with connected induced-set counts, the comparison gives a strict decrease. A one-vertex separation gives the corresponding local attachment identities.",
         H("Cycle gaps and connected-set grafting"),
         Blocks(
             Node("gap", "Strict marked-cycle gap", "strict_cycle_gap", Gap(),
-                "The function sumChooseTwo sums choose(j, 2) over the entries j of the complementary gap list. A proper connected set containing the marked sites omits an interval in a single gap. For a site at distances r and s from the adjacent marks, r s of the omitted intervals contain that site. The comparison uses the single complementary gap, an unsplit segment of length at least delta, or the complementary segment split by the parent site. Only the split segments of total length two, three and four can produce positive deficit in the last case."),
+                "The function sumChooseTwo sums choose(j, 2) over the entries j of the complementary gap list. For cyclic gap data, a proper connected induced set containing the marks omits an interval in one gap. If the inserted site has positive distances r and s to its bounding marks, exactly r times s omitted intervals contain it. The inequality uses a positive singleton gap, a gap of length at least delta, or a two-piece complementary segment of total length at least delta. A zero piece leaves an unsplit gap. A positive deficit in the two-piece case forces a total length of two, three or four and implies that s is at least delta."),
             Node("excess", "Rooted excess of a chain", "chainExcess", Chain(),
                 "A bridge adds one. A cycle multiplies the previous excess by c+1 and adds q. Here q is the excess through one cycle terminal, and c+1 is the count through both antipodal terminals.",
                 DescribeRole.Definition),
             Node("graft", "Strict comparison for the smaller-chain graft", "strict_graft_of_marked_gaps", Graft(),
-                "For each nonempty set of required sites the gap inequality is multiplied by the product of the corresponding branch excesses. A positive weight, for example that of the parent singleton, makes the resulting inequality strict. The constant coefficients are q and q minus the product of the two arc lengths between the child sites. In the chain recurrence only bridges can make the two terminal excesses differ. The squared distance bound and the estimate on the reversed bridge contribution give the displayed strict comparison. In the branching-cycle reduction for arXiv:2612.02504v1, Section 5.3(3), x and y are the two rooted excesses of the remaining core, z is its excess through both sites, and v is the second detached chain's rooted excess. The inequality consumes these quantities through their gap counts and chain recurrence."),
+                "For each nonempty set of required sites the gap inequality is multiplied by the product of the corresponding branch excesses. A positive weight, supplied by the parent singleton in the branching-cycle application, gives strictness and supplies gap data forcing k to be at least three. The constant coefficients are q and q minus delta times the natural difference k minus delta. The product is bounded by the floor of k squared over four, including when that difference is zero. In the chain recurrence only bridges can make the two terminal excesses differ. The squared distance bound and the estimate on the reversed bridge contribution give the displayed strict comparison. In the branching-cycle reduction for arXiv:2612.02504v1, Section 5.3(3), the comparison gives old minus new strictly positive once the gap counts and chain recurrence are identified with the graph counts. In that application x and y are the two rooted excesses of the remaining core, z is its excess through both sites, and v is the second detached chain's rooted excess."),
             Node("rooted-sets", "Connected induced sets through a root", "RootedSets",
                 GraphSets(true),
                 "The carrier of the induced graph is the vertex subset S. The connectedness predicate includes nonemptiness.",
                 DescribeRole.Definition),
             Node("rooted-product", "Rooted count at a one-vertex separation", "rooted_count_at_cut",
                 CutCount(false),
-                "Restrict a connected set through the root to each side. A walk projects to each side by sending the opposite side to the root and deleting any resulting stationary steps. The inverse takes the union of the two restrictions."),
+                "Restrict a connected set through the root to each side. A walk projects to each side by sending the opposite side to the root and deleting any resulting stationary steps. The inverse takes the union of the two restrictions. The unique shared root and the absence of edges between exclusive sides make these operations inverse. The product holds on arbitrary vertex types with Nat.card, which assigns zero to infinite types."),
             Node("connected-sets", "Connected induced vertex sets", "ConnectedSets",
                 GraphSets(false),
                 "Each vertex set contributes once regardless of how many spanning subgraphs it has.",
                 DescribeRole.Definition),
             Node("attachment", "Total connected-set count at a one-vertex separation", "connected_count_at_cut",
                 CutCount(true),
-                "A connected set either contains the root and splits into two rooted sets, or avoids the root and lies on exactly one side. This identity supplies the attachment count in the bundle comparison and the rooted chain graft.")),
+                "A connected set either contains the root and splits into two rooted sets, or avoids the root and lies on exactly one side. Finiteness of the union makes each counting family finite, so the disjoint partition gives ordinary addition of their cardinalities. The identity supplies the local attachment count in the bundle comparison and the rooted chain graft.")),
         []));
 
     private static DocumentBlock Node(string id, string title, string declaration, Formula formula,
@@ -69,14 +69,13 @@ internal sealed class CycleGraftDocument : IScribeDocumentDefinition
     private static Formula Quarter(Formula n) => Seq(Lfloor, Sp, Pow(n, D(2)), Slash, D(4), Rfloor);
     private static Formula GapCount(Formula r, Formula s, Formula g) =>
         Add(Add(D(1), Choose(P(Add(r, s)))), Call("sumChooseTwo", g));
-    private static Formula GapShape(Formula delta, Formula s, Formula g)
+    private static Formula GapShape(Formula delta, Formula g)
     {
         Formula j = Id("j"), p = Id("p"), w = Id("w");
         return Or(Some(j, Nat, And(Positive(j), Rel(g, Eq, Members(j)))),
             Or(Some(j, Nat, And(Rel(j, InMacro, g), Rel(delta, Le, j))),
                 Some(Join([p, w]), Nat,
-                    And(Positive(p), And(Positive(w), And(Rel(g, Eq, Members(p, w)),
-                        And(Rel(delta, Le, Add(p, w)), Rel(delta, Le, s))))))));
+                    And(Rel(g, Eq, Members(p, w)), Rel(delta, Le, Add(p, w))))));
     }
 
     private static Formula Gap()
@@ -84,7 +83,7 @@ internal sealed class CycleGraftDocument : IScribeDocumentDefinition
         Formula k = Id("k"), r = Id("r"), s = Id("s"), d = DeltaLower, g = Id("g");
         return All(Join([k, r, s, d]), Nat, All(g, List(Nat),
             Imp(And(Positive(r), And(Positive(s), And(Rel(r, Le, d),
-                    And(Rel(k, Eq, Add(Add(r, s), Call("sum", g))), GapShape(d, s, g))))),
+                    And(Rel(k, Eq, Add(Add(r, s), Call("sum", g))), GapShape(d, g))))),
                 Rel(Mul(Choose(k), P(Mul(r, s))), Lt, Mul(Quarter(k), P(GapCount(r, s, g)))))));
     }
 
@@ -122,7 +121,7 @@ internal sealed class CycleGraftDocument : IScribeDocumentDefinition
         Formula hypotheses = And(Some(i, index, And(Rel(i, InMacro, marks), Positive(wi))),
             And(AtMarks(Positive(ri)), And(AtMarks(Positive(si)), And(AtMarks(Rel(ri, Le, d)),
                 And(AtMarks(Rel(k, Eq, Add(Add(ri, si), Call("sum", gi)))),
-                    And(AtMarks(GapShape(d, si, gi)), And(Rel(D(3), Le, k), Rel(d, Le, k))))))));
+                    AtMarks(GapShape(d, gi)))))));
         Formula beta = Pow(P(Add(c, D(1))), Call("countTrue", a));
         Formula comparison = Rel(
             Mul(P(Add(Excess(q, c, Call("reverse", a)), Mul(beta, v))), Call("min", x, y)), Lt,
@@ -166,9 +165,10 @@ internal sealed class CycleGraftDocument : IScribeDocumentDefinition
         Formula cross = All(Join([x, y]), v,
             Imp(And(Rel(x, InMacro, l), And(Rel(y, InMacro, r), Call("Adj", g, x, y))),
                 Or(Rel(x, Eq, a), Rel(y, Eq, a))));
-        Formula body = All(g, Call("SimpleGraph", v), All(a, v, All(Join([l, r]), Set(v),
-            Imp(And(Rel(a, InMacro, l), And(Rel(a, InMacro, r), And(intersection, cross))), count))));
-        return All(v, Id("Type"), total
-            ? Seq(OpenBracket, Call("Finite", v), CloseBracket, Comma, Sp, body) : body);
+        Formula hypotheses = And(Rel(a, InMacro, l), And(Rel(a, InMacro, r), And(intersection, cross)));
+        if (total)
+            hypotheses = And(Call("Finite", union), hypotheses);
+        return All(v, Id("Type"), All(g, Call("SimpleGraph", v), All(a, v,
+            All(Join([l, r]), Set(v), Imp(hypotheses, count)))));
     }
 }

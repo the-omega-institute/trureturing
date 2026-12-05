@@ -9,6 +9,7 @@
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Nat.Choose.Cast
+import Mathlib.Data.Set.Finite.Powerset
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -76,7 +77,7 @@ private theorem gap_deficit_lt (k r s δ : ℕ) (gaps : List ℕ)
     (hk : k = r + s + gaps.sum)
     (hother : (∃ j, 0 < j ∧ gaps = [j]) ∨
       (∃ j ∈ gaps, δ ≤ j) ∨
-      (∃ p w, 0 < p ∧ 0 < w ∧ gaps = [p, w] ∧ δ ≤ p + w ∧ δ ≤ s)) :
+      (∃ p w, gaps = [p, w] ∧ δ ≤ p + w)) :
     k * (2 * (r * s)) < (k + 1) *
       (1 + (r + s).choose 2 + (gaps.map (fun j => j.choose 2)).sum) := by
   let U : ℤ := ((gaps.map (fun j => j.choose 2)).sum : ℕ)
@@ -97,7 +98,7 @@ private theorem gap_deficit_lt (k r s δ : ℕ) (gaps : List ℕ)
     have hnonpos : D ≤ 0 := by omega
     exact lt_of_le_of_lt (mul_nonpos_of_nonneg_of_nonpos (by positivity) hnonpos) hT
   have hstrict : (k : ℤ) * D < T := by
-    rcases hother with ⟨j, hj, rfl⟩ | ⟨j, hj, hδj⟩ | ⟨p, w, hp, hw, rfl, hδpw, hδs⟩
+    rcases hother with ⟨j, hj, rfl⟩ | ⟨j, hj, hδj⟩ | ⟨p, w, rfl, hδpw⟩
     · have hU : U = (j.choose 2 : ℤ) := by simp [U]
       have hk' : (k : ℤ) = r + (s : ℤ) + j := by simp at hk; omega
       have hbound : 2 * D ≤ (r : ℤ) + s - 2 - 2 * U := by
@@ -154,6 +155,12 @@ private theorem gap_deficit_lt (k r s δ : ℕ) (gaps : List ℕ)
       · exact lt_of_le_of_lt (mul_nonpos_of_nonneg_of_nonpos (by positivity) hnone) hT
       have hDone : D = 1 := by omega
       have hreq : r = δ := by omega
+      have hδs : δ ≤ s := by
+        by_contra! h
+        have hneg : (s : ℤ) - r ≤ -1 := by omega
+        have hprod : 0 ≤ ((r : ℤ) - s - 1) * ((r : ℤ) - s) :=
+          mul_nonneg (by omega) (by omega)
+        nlinarith
       have hk' : (k : ℤ) = r + (s : ℤ) + δ := by simp at hk; omega
       have hprod := mul_nonneg (show 0 ≤ (r : ℤ) - 2 by omega)
         (show 0 ≤ (s : ℤ) - 1 by omega)
@@ -192,23 +199,30 @@ private theorem ratio_bound (k : ℕ) (hk : 0 < k) :
   have hr : k * (4 * (k^2 / 4) + 1) = 2 * (2 * k * (k^2 / 4)) + k := by ring
   omega
 
+private theorem cycle_length_ge_three (k r s δ : ℕ) (gaps : List ℕ)
+    (hr : 0 < r) (hs : 0 < s) (hrδ : r ≤ δ)
+    (hk : k = r + s + gaps.sum)
+    (hother : (∃ j, 0 < j ∧ gaps = [j]) ∨
+      (∃ j ∈ gaps, δ ≤ j) ∨
+      (∃ p w, gaps = [p, w] ∧ δ ≤ p + w)) : 3 ≤ k := by
+  rcases hother with ⟨j, hj, h⟩ | ⟨j, hj, h⟩ | ⟨p, w, h, hpw⟩
+  · simp [h] at hk; omega
+  · have hjle : j ≤ gaps.sum := List.single_le_sum (fun _ _ => Nat.zero_le _) _ hj
+    omega
+  · simp [h] at hk; omega
+
 /-- The strict gap estimate for the possible complementary arcs of a closest child pair. -/
 theorem strict_cycle_gap (k r s δ : ℕ) (gaps : List ℕ)
     (hr : 0 < r) (hs : 0 < s) (hrδ : r ≤ δ)
     (hk : k = r + s + gaps.sum)
     (hother : (∃ j, 0 < j ∧ gaps = [j]) ∨
       (∃ j ∈ gaps, δ ≤ j) ∨
-      (∃ p w, 0 < p ∧ 0 < w ∧ gaps = [p, w] ∧ δ ≤ p + w ∧ δ ≤ s)) :
+      (∃ p w, gaps = [p, w] ∧ δ ≤ p + w)) :
     k.choose 2 * (r * s) <
       (k^2 / 4) * (1 + (r + s).choose 2 + (gaps.map (fun j => j.choose 2)).sum) := by
   let T := 1 + (r + s).choose 2 + (gaps.map (fun j => j.choose 2)).sum
   have hkpos : 0 < k := by omega
-  have hk3 : 3 ≤ k := by
-    rcases hother with ⟨j, hj, h⟩ | ⟨j, hj, h⟩ | ⟨p, w, hp, hw, h, _⟩
-    · simp [h] at hk; omega
-    · have hjle : j ≤ gaps.sum := List.single_le_sum (fun _ _ => Nat.zero_le _) _ hj
-      omega
-    · simp [h] at hk; omega
+  have hk3 := cycle_length_ge_three k r s δ gaps hr hs hrδ hk hother
   have hqpos : 0 < k.choose 2 := Nat.choose_pos (by omega)
   have hD : k * (2 * (r * s)) < (k + 1) * T :=
     gap_deficit_lt k r s δ gaps hr hs hrδ hk hother
@@ -329,8 +343,7 @@ theorem strict_graft_of_marked_gaps {ι : Type*} (marks : Finset ι) (weight : �
     (hother : ∀ i ∈ marks,
       (∃ j, 0 < j ∧ gaps i = [j]) ∨
       (∃ j ∈ gaps i, δ ≤ j) ∨
-      (∃ p w, 0 < p ∧ 0 < w ∧ gaps i = [p, w] ∧ δ ≤ p + w ∧ δ ≤ s i))
-    (hk3 : 3 ≤ k) (hδ : δ ≤ k)
+      (∃ p w, gaps i = [p, w] ∧ δ ≤ p + w))
     (hu : 0 < chainExcess (k.choose 2) (k.choose 2 - k^2/4) A)
     (huv : chainExcess (k.choose 2) (k.choose 2 - k^2/4) A ≤ v) :
     let q := k.choose 2
@@ -346,6 +359,9 @@ theorem strict_graft_of_marked_gaps {ι : Type*} (marks : Finset ι) (weight : �
   let t := k^2 / 4
   let c := q - t
   let T i := 1 + (r i + s i).choose 2 + ((gaps i).map (fun j => j.choose 2)).sum
+  obtain ⟨i, hi, hpos⟩ := hweight
+  have hk3 := cycle_length_ge_three k (r i) (s i) δ (gaps i) (hr i hi) (hs i hi)
+    (hrδ i hi) (hk i hi) (hother i hi)
   have hqt : t < q := by
     have hq2 := two_mul_choose k
     have hk' : k * (k - 1) = k^2 - k := by
@@ -355,15 +371,16 @@ theorem strict_graft_of_marked_gaps {ι : Type*} (marks : Finset ι) (weight : �
     dsimp [t, q] at *
     omega
   have hconstant : c ≤ q - δ * (k - δ) := by
-    have hprod : 4 * (δ * (k - δ)) ≤ k^2 := by
-      have hz : (↑(k - δ) : ℤ) = (k : ℤ) - δ := by omega
-      have hzz : (4 : ℤ) * ((δ : ℤ) * ↑(k - δ)) ≤ (k : ℤ)^2 := by
-        rw [hz]
-        nlinarith [sq_nonneg ((k : ℤ) - 2 * δ)]
-      exact_mod_cast hzz
     have : δ * (k - δ) ≤ t := by
-      dsimp [t]
-      omega
+      by_cases hδ : δ ≤ k
+      · have hz : (↑(k - δ) : ℤ) = (k : ℤ) - δ := by omega
+        have hzz : (4 : ℤ) * ((δ : ℤ) * ↑(k - δ)) ≤ (k : ℤ)^2 := by
+          rw [hz]
+          nlinarith [sq_nonneg ((k : ℤ) - 2 * δ)]
+        have hprod : 4 * (δ * (k - δ)) ≤ k^2 := by exact_mod_cast hzz
+        dsimp [t]
+        omega
+      · simp [show k - δ = 0 by omega]
     exact Nat.sub_le_sub_left this q
   have hgap i (hi : i ∈ marks) : c * T i < q * (T i - r i * s i) := by
     have hstrict : q * (r i * s i) < t * T i :=
@@ -379,8 +396,7 @@ theorem strict_graft_of_marked_gaps {ι : Type*} (marks : Finset ι) (weight : �
     · intro i hi
       simpa only [Nat.mul_left_comm] using
         Nat.mul_le_mul_left (weight i) (hgap i hi).le
-    · obtain ⟨i, hi, hpos⟩ := hweight
-      exact ⟨i, hi, by simpa only [Nat.mul_left_comm] using
+    · exact ⟨i, hi, by simpa only [Nat.mul_left_comm] using
         Nat.mul_lt_mul_of_pos_left (hgap i hi) hpos⟩
   have hcore : c * (q + ∑ i ∈ marks, weight i * T i) <
       q * (q - δ * (k - δ) + ∑ i ∈ marks, weight i * (T i - r i * s i)) := by
@@ -489,11 +505,17 @@ theorem rooted_count_at_cut {V : Type*} (G : SimpleGraph V) (a : V) (L R : Set V
 abbrev ConnectedSets {V : Type*} (G : SimpleGraph V) (U : Set V) :=
   {S : Set V // S ⊆ U ∧ (G.induce S).Connected}
 
+private theorem connected_sets_finite {V : Type*} {G : SimpleGraph V} {U : Set V}
+    (hU : U.Finite) : Finite (ConnectedSets G U) :=
+  (hU.finite_subsets.subset fun _ h => h.1).to_subtype
+
 private theorem count_through_or_avoiding {V : Type*} (G : SimpleGraph V) (a : V) (U : Set V)
-    [Finite V] :
+    (hU : U.Finite) :
     Nat.card (ConnectedSets G U) =
       Nat.card (RootedSets G a U) + Nat.card (ConnectedSets G (U \ {a})) := by
   classical
+  let : Finite (RootedSets G a U) := (hU.finite_subsets.subset fun _ h => h.1).to_subtype
+  let : Finite (ConnectedSets G (U \ {a})) := connected_sets_finite hU.sdiff
   rw [← Nat.card_sum]
   apply Nat.card_congr
   refine {
@@ -516,7 +538,7 @@ private theorem count_through_or_avoiding {V : Type*} (G : SimpleGraph V) (a : V
       simp [Sum.elim, ha]
 
 private theorem count_disjoint_sides {V : Type*} (G : SimpleGraph V) (L R : Set V)
-    [Finite V] (hdisj : Disjoint L R) (hcut : ∀ ⦃u v⦄, u ∈ L → v ∈ R → ¬G.Adj u v) :
+    (hfinite : (L ∪ R).Finite) (hdisj : Disjoint L R) (hcut : ∀ ⦃u v⦄, u ∈ L → v ∈ R → ¬G.Adj u v) :
     Nat.card (ConnectedSets G (L ∪ R)) =
       Nat.card (ConnectedSets G L) + Nat.card (ConnectedSets G R) := by
   classical
@@ -537,6 +559,8 @@ private theorem count_disjoint_sides {V : Type*} (G : SimpleGraph V) (L R : Set 
     · exact Or.inl fun x hx => (S.property.2 a ⟨x, hx⟩).elim fun w => (hp w).mp ha
     · exact Or.inr fun x hx => (S.property.1 hx).resolve_left fun h =>
         (S.property.2 ⟨x, hx⟩ a).elim fun w => Set.disjoint_left.mp hdisj ((hp w).mp h) ha
+  let : Finite (ConnectedSets G L) := connected_sets_finite (hfinite.subset Set.subset_union_left)
+  let : Finite (ConnectedSets G R) := connected_sets_finite (hfinite.subset Set.subset_union_right)
   rw [← Nat.card_sum]
   apply Nat.card_congr
   refine {
@@ -560,22 +584,24 @@ private theorem count_disjoint_sides {V : Type*} (G : SimpleGraph V) (L R : Set 
         exact Set.disjoint_left.mp hdisj (h a.property) (T.property.1 a.property)
       simp [Sum.elim, hT]
 
-/-- The attachment formula on a finite simple graph for the objective that
-counts nonempty connected induced vertex sets. Its three terms count sets on
-the two root-avoiding sides and pairs of sets through the root. -/
-theorem connected_count_at_cut {V : Type*} [Finite V]
-    (G : SimpleGraph V) (a : V) (L R : Set V)
+/-- The attachment formula counts nonempty connected induced vertex sets in a finite
+union of two sides. Its three terms count sets on the root-avoiding sides and pairs
+of sets through the root. -/
+theorem connected_count_at_cut {V : Type*}
+    (G : SimpleGraph V) (a : V) (L R : Set V) (hfinite : (L ∪ R).Finite)
     (haL : a ∈ L) (haR : a ∈ R)
     (hinter : ∀ ⦃u⦄, u ∈ L → u ∈ R → u = a)
     (hcut : ∀ ⦃u v⦄, u ∈ L → v ∈ R → G.Adj u v → u = a ∨ v = a) :
     Nat.card (ConnectedSets G (L ∪ R)) =
       Nat.card (RootedSets G a L) * Nat.card (RootedSets G a R) +
       (Nat.card (ConnectedSets G (L \ {a})) + Nat.card (ConnectedSets G (R \ {a}))) := by
-  rw [count_through_or_avoiding G a (L ∪ R), rooted_count_at_cut G a L R haL haR
+  rw [count_through_or_avoiding G a (L ∪ R) hfinite, rooted_count_at_cut G a L R haL haR
     (fun _ hL hR => hinter hL hR) (fun _ _ hL hR h => hcut hL hR h)]
   rw [Set.union_sdiff_distrib]
   congr 1
   apply count_disjoint_sides
+  · rw [← Set.union_sdiff_distrib]
+    exact hfinite.sdiff
   · exact Set.disjoint_left.mpr fun _ hL hR => hL.2 (hinter hL.1 hR.1)
   · intro u v hu hv huv
     exact (hcut hu.1 hv.1 huv).elim hu.2 hv.2
