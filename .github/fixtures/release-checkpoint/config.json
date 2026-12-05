@@ -1,0 +1,97 @@
+{
+  "artifacts": {
+    "macos-26": {
+      "candidate": {
+        "archive": "57cf83ee5ac5654732e73dc6397134fe5e21c2654fd94899b0efd48d5307e795",
+        "binary": "efa8abc9cba3fc62817411af0395886650c4c80d569d75eac0daa88199481778"
+      },
+      "rollback": {
+        "archive": "39c9bd7009f9fa2bda677f50dc78e14d45cee9258c250dddc9c5acbebeeabc2b",
+        "binary": "c61c839a1dec2a2710f3c2287867e0a1d7609b9f3aaf77f8b90cba581cc28fd6"
+      }
+    },
+    "ubuntu-24.04-arm": {
+      "candidate": {
+        "archive": "22a8d7eddb4782f32e34b91d15266069e5947d9d5271c7c37a86ed70a8f4b0da",
+        "binary": "964cb507f7cb2623482a03901956ae4fe048c9484d4917910494fa17ace1d6bb"
+      },
+      "rollback": {
+        "archive": "df48274785176f8c5f91f790acc2dd6866095c63f1c11605b62b735123733034",
+        "binary": "fa54050254f5c9f47b290a308042f06e8ee37c2cf21777eef6450a0cae026166"
+      }
+    }
+  },
+  "base": "1a52bf5ccdb1249ab8a985625ec3d9460abb7e0a",
+  "candidate_blocks": {
+    "checkpoint": "args=()\nif [[ \"$RESUMED\" != 0 ]]; then\n  args+=(--index \"$RUNNER_TEMP/lean-release-checkpoint-in/index.json\"\n         --previous-run \"$PREVIOUS_RUN\" --previous-attempt \"$PREVIOUS_ATTEMPT\")\nfi\ntest -f \"$GITHUB_WORKSPACE/Meta/release-checkpoint/mise.toml\"\nMISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \\\n  MISE_CEILING_PATHS=\"$GITHUB_WORKSPACE/Meta\" \\\n  MISE_TRUSTED_CONFIG_PATHS=\"$GITHUB_WORKSPACE/Meta/release-checkpoint:$GITHUB_WORKSPACE/Meta/lean-build-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d\" \\\n  mise -C \"$GITHUB_WORKSPACE/Meta/release-checkpoint\" exec http:trureturing-compiler-cache -- \\\n  /usr/bin/env -C \"$GITHUB_WORKSPACE\" trureturing-compiler-publication checkpoint-pack --state resume \\\n  --artifact-directory \"$RUNNER_TEMP/lean-release-checkpoint-out\" --anchor \"$ANCHOR\" \"${args[@]}\"\n",
+    "resumed": "test -f \"$GITHUB_WORKSPACE/Meta/release-checkpoint/mise.toml\"\nMISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \\\n  MISE_CEILING_PATHS=\"$GITHUB_WORKSPACE/Meta\" \\\n  MISE_TRUSTED_CONFIG_PATHS=\"$GITHUB_WORKSPACE/Meta/release-checkpoint:$GITHUB_WORKSPACE/Meta/lean-build-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d\" \\\n  mise -C \"$GITHUB_WORKSPACE/Meta/release-checkpoint\" exec http:trureturing-compiler-cache -- \\\n  /usr/bin/env -C \"$GITHUB_WORKSPACE\" trureturing-compiler-publication checkpoint-restore --state resume \\\n  --artifact-directory \"$RUNNER_TEMP/lean-release-checkpoint-in\" \\\n  --previous-run \"$PREVIOUS_RUN\" --previous-attempt \"$PREVIOUS_ATTEMPT\"\nrm -rf -- \"$RUNNER_TEMP/lean-release-checkpoint-in/payload\"\n"
+  },
+  "head": "923c68db8f7be714bd8522615914842250350a28",
+  "host_paths": [
+    ".github/actions/lean-cache-release-seed/action.yml",
+    ".github/workflows/ci-publication-verify.yml",
+    "Meta/FILEMAP.toml",
+    "Meta/release-checkpoint/mise.toml"
+  ],
+  "input_hashes": {
+    ".config/mise/conf.d/reg-interface.toml": "dca06bf2f1221636358ba1dde46c7400bda609c25a4319abbe662918e58bc930",
+    ".config/mise/conf.d/reg-workspace.toml": "216381266f8e3d573765311df0611f88c737430d93e459468e9678a5753a4495",
+    ".github/actions/lean-cache-release-seed/action.yml": "ab973798912fe45e10cddcd290751a7ec568f2748a102df33067f6e2e95fe0df",
+    ".github/scripts/install-tools.py": "79ba3b481689a83b04efacef56907bf38b8fbeb8afa8dd6467316601faebb629",
+    ".gitignore": "786683e5a610582f3a93827359646d29f32a3427aed2b868313ae29831910b32",
+    "Makefile": "fa45fef4674580b42fee45539c48788b56f666f047c0db7f5cf68197a95baaf9",
+    "Meta/ci-cache-paths.json": "d42bd541be9f0dd4873ce0767c9347cab4092aa540d055a259a25359f5f7c340",
+    "Meta/lean-build-workspace/mise.toml": "796286b37e0b993819f9c3817c32e7a7a693253ae0747889b97304d538da7f2a",
+    "Meta/tools-release.json": "53e4267763f400ae5f2d06cb235d266769e9e128da44ef45911923bfa5c06dae",
+    "Reg/lake-manifest.json": "4ce88336927b16e8cfcc948c97e60180bf5d26694544d5674dab1211c5e5befb",
+    "Reg/lakefile.toml": "51525dbdff3a168f090bc1716af4b3b75e2138e389aa24d1e718577046b36630",
+    "global.json": "deac4d0f5e8f1dd066d7992c59194317ec7646374b6962cc51d8fbcca11ed3b9",
+    "lake-manifest.json": "7195531ee8b74c6bc0de837e98b848be01b6de88b44901b1e0eadaa93737f21c",
+    "lakefile.toml": "28e6ef47cdc70d711a65e6d90c376a5f0adf5451b4779df96260845835753f93",
+    "lean-report-inputs.json": "f085420a99e28aefd74527e7b5f94c31a7005ac86edf029c1b8fcd853c3acfb4",
+    "lean-toolchain": "ca5f1f601d34c49079e38d7e7041eb0f2a9c227fbc1df0f404820069a052330c"
+  },
+  "issuer_base": "9421942dbd5dc6c552c260985ac3447ff267ed5b",
+  "lane": "ordinary",
+  "old_blocks": {
+    "checkpoint": "args=()\nif [[ \"$RESUMED\" != 0 ]]; then\n  args+=(--index \"$RUNNER_TEMP/lean-release-checkpoint-in/index.json\"\n         --previous-run \"$PREVIOUS_RUN\" --previous-attempt \"$PREVIOUS_ATTEMPT\")\nfi\npython3 tools/scripts/worktree/lean_actions_shards.py checkpoint-pack --state resume \\\n  --artifact-directory \"$RUNNER_TEMP/lean-release-checkpoint-out\" --anchor \"$ANCHOR\" \"${args[@]}\"\n",
+    "resumed": "python3 tools/scripts/worktree/lean_actions_shards.py checkpoint-restore --state resume \\\n  --artifact-directory \"$RUNNER_TEMP/lean-release-checkpoint-in\" \\\n  --previous-run \"$PREVIOUS_RUN\" --previous-attempt \"$PREVIOUS_ATTEMPT\"\nrm -rf -- \"$RUNNER_TEMP/lean-release-checkpoint-in/payload\"\n"
+  },
+  "old_pin_sha256": "54b069ae57c54d84e7743a7098c3aa7fb24f0dee170f6dfd127a68dc11fdf79f",
+  "pin_rollback": "55cf58b4cb23ffa15f3c591879cda57a59868ddd",
+  "profile_sha256": "997e2bcf8d9abffaa787f94f86f0af69b649b0a2d7e6571d0ac197668ee0d170",
+  "publication": {
+    "files": {
+      "trureturing-compiler-cache-linux-aarch64.tar.gz": "22a8d7eddb4782f32e34b91d15266069e5947d9d5271c7c37a86ed70a8f4b0da",
+      "trureturing-compiler-cache-linux-x86_64.tar.gz": "5d21b450ba9a7211f734b7263abce68fed8e7d86bc330e0d9d61d8d4ecfe6e47",
+      "trureturing-compiler-cache-macos-aarch64.tar.gz": "57cf83ee5ac5654732e73dc6397134fe5e21c2654fd94899b0efd48d5307e795"
+    },
+    "jobs": {
+      "linux-aarch64": {
+        "attempt": 1,
+        "checkpoint_inputs": 12,
+        "embedded_observer": "2face3fa914df2d2ac8aede4e2bb0e294ed68330108b62bd2c32c1115f8a657e",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47504960552/job/145627047916",
+        "verus": false
+      },
+      "linux-x86_64": {
+        "attempt": 1,
+        "checkpoint_inputs": 12,
+        "embedded_observer": "2face3fa914df2d2ac8aede4e2bb0e294ed68330108b62bd2c32c1115f8a657e",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47504960552/job/145627047911",
+        "verus": true
+      },
+      "macos-aarch64": {
+        "attempt": 1,
+        "checkpoint_inputs": 12,
+        "embedded_observer": "2face3fa914df2d2ac8aede4e2bb0e294ed68330108b62bd2c32c1115f8a657e",
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47504960552/job/145627047736",
+        "verus": true
+      }
+    },
+    "run": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47504960552",
+    "source": "f9223577ecc0941b45ffb6d494a97b1e278775a0",
+    "tag": "compiler-cache-v0.1.0-alpha.15.pr.206",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiler-cache-v0.1.0-alpha.15.pr.206"
+  }
+}
