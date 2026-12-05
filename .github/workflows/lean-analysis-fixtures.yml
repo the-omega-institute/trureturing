@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - truth-runtime-filemap-comparison
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'truth-runtime-filemap-comparison' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,53 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  truth-runtime-filemap-comparison:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'truth-runtime-filemap-comparison' && github.ref == 'refs/heads/integration-ci-truth-runtime-filemap-comparison-afde625e12-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [previous, candidate]
+        runner: [ubuntu-24.04-arm, macos-26]
+    env:
+      REPLAY_REFS: '{"previous":"e6f83d4e96d98436e7e31b59a3b1e2bc84b62c12","candidate":"fcbf49a41c0393ae163b2ac300b02ddba223a23c"}'
+      REPLAY_ROLE: ${{ matrix.role }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.REPLAY_REFS)[matrix.role] }}
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          install: false
+          cache: false
+      - name: Run the registered FILEMAP unit with its shared workspace
+        run: |
+          set -euo pipefail
+          test ! -e Meta/tools-release.json
+          test ! -e tools
+          test "$(jq -r '.units.filemap.command' Meta/ci-units.json)" = 'make filemap-conform'
+          command make filemap-conform | tee "$RUNNER_TEMP/filemap.log"
+          test ! -e tools/StrataLint.Scribe/StrataLint.Scribe.csproj
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import hashlib,json,os,subprocess
+          root=Path(os.environ['RUNNER_TEMP']);profile=Path('Meta/scoped-report-workspace/mise.toml')
+          ref=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+          assert json.loads(os.environ['REPLAY_REFS'])[os.environ['REPLAY_ROLE']]==ref
+          result={'head':ref,'profile':hashlib.sha256(profile.read_bytes()).hexdigest(),'role':os.environ['REPLAY_ROLE'],'command':'make filemap-conform','exit':0,'stdout':hashlib.sha256((root/'filemap.log').read_bytes()).hexdigest()}
+          (root/'verified.json').write_text(json.dumps(result)+'\n')
+          PYTHON
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: truth-runtime-filemap-comparison-${{ matrix.role }}-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/verified.json
+            ${{ runner.temp }}/filemap.log
