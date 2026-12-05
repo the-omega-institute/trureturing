@@ -23,6 +23,16 @@ import Mathlib.Analysis.Convolution
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-! # Fourier–Laplace transforms of convolution powers
+
+The transform turns convolution into multiplication. A double-centered
+packet sums the transform of a convolution power evaluated at `z - t`
+and `z + t`. At the target
+`t + i * δ`, the normalized packet values converge to one under the
+main-value and strict modulus hypotheses in
+`double_centered_convolution_power_amplification`.
+-/
+
 namespace D5.S3.Fourier.ConvolutionPowerAmplification
 
 open Filter MeasureTheory Topology

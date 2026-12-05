@@ -8,6 +8,13 @@
 import D5.S3.Weil.FourierLaplace
 import D5.S3.Fourier.PaleyWiener
 
+/-! # The entire transform of a Weil test
+
+A `WeilTestFunction` has an entire complex Fourier–Laplace transform.
+The proof applies the compact-support differentiation theorem from
+`PaleyWiener` to the concrete integral definition.
+-/
+
 namespace D5.S3.Weil.FourierLaplace
 
 open MeasureTheory
