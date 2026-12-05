@@ -16,7 +16,7 @@ internal sealed class RationalTangentFourMomentsDocument : IScribeDocumentDefini
             StatementSource.FromAuthor(Disp(Seq(F.Id("N"), Eq, D(2, 3, 0, 4), F.Id("m"), Comma, Quad, Sp,
                 Sum, Underscore, Grp(F.Id("j")), F.Id("w"), Underscore, Grp(F.Id("j")),
                 F.Id("z"), Underscore, Grp(F.Id("j")), Caret, Grp(F.Id("k")), Eq, D(0),
-                Quad, Sp, D(1), Leq, F.Id("k"), Leq, D(4)))),
+                Quad, Sp, D(1), Leq, Sp, F.Id("k"), Leq, D(4)))),
             AssessedProvenance.FromRepo(),
             Blocks(
                 Paragraph(Text("For each positive integer m, take ten integer pairs on the positive radius-five circle. "
