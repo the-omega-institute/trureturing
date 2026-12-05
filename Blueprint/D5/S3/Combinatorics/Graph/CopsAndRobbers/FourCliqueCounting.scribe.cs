@@ -6,7 +6,7 @@ internal sealed class FourCliqueCountingDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CopsAndRobbers/FourCliqueCounting.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/clowzaguia2025copnumber");
+        LibraryNoteRef.Create("D5/L/Estimation/clowzaguia2025copnumber");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The exceptional fraction of distinct labeled graphs admitting a partition into at most four cliques tends to zero.",

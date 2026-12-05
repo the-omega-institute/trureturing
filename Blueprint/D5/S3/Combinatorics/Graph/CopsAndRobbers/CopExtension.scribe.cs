@@ -6,7 +6,7 @@ internal sealed class CopExtensionDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/CopsAndRobbers/CopExtension.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/clowzaguia2025copnumber");
+        LibraryNoteRef.Create("D5/L/Estimation/clowzaguia2025copnumber");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "A robber extension property gives connectivity and excludes winning placements with fewer cops than clique parts.",
