@@ -263,8 +263,8 @@ jobs:
           dotnet=$(command -v dotnet)
           scribe_root=$(cd "$(dirname "$content")/.." && pwd -P)
           scribe="$scribe_root/tools/StrataLint.Scribe"
-          "$dotnet" restore "$scribe/StrataLint.Scribe.csproj" --locked-mode
-          "$dotnet" build "$scribe/StrataLint.Scribe.csproj" --no-restore -c Release
+          dotnet restore "$scribe/StrataLint.Scribe.csproj" --locked-mode
+          dotnet build "$scribe/StrataLint.Scribe.csproj" --no-restore -c Release
           {
             printf 'export BENCH_ROUND=%q\n' "$round"
             printf 'export BENCH_ROUND_RESTORE=%q\n' "$restore"
