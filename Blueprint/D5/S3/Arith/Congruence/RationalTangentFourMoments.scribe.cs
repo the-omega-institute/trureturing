@@ -18,7 +18,7 @@ internal sealed class RationalTangentFourMomentsDocument : IScribeDocumentDefini
                 F.Id("z"), Underscore, Grp(F.Id("j")), Caret, Grp(F.Id("k")), Eq, D(0),
                 Quad, Sp, D(1), Leq, Sp, F.Id("k"), Leq, D(4)))),
             AssessedProvenance.FromLiterature(
-                LibraryNoteRef.Create("D5/L/Congruence/omegaunification2026uniformfourth")),
+                LibraryNoteRef.Create("D5/L/Arith/omegaunification2026uniformfourth")),
             Blocks(
                 Paragraph(Text("For each positive integer m, take ten integer pairs on the positive radius-five circle. "
                     + "Dividing both coordinates by five gives rational unit phases. The multiplicities are all positive and sum to 2304m. "
