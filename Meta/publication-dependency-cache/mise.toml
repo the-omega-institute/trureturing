@@ -1,0 +1,34 @@
+# Chrono Cache source 0a2ddbc94abef3165cb6f9f907c0843ce2f87461
+[tools."http:chrono-cache"]
+version = "0.1.11-alpha.1"
+bin = "chrono-cache"
+headers = { "Cache-Control" = "no-cache" }
+
+[tools."http:chrono-cache".platforms.linux-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.1/chrono-cache-linux-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:50aa8c36d44289c77d6538b7f5507b5c2dab805843274d67465bd5af53740188"
+
+[tools."http:chrono-cache".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.1/chrono-cache-linux-x86_64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:02ec8f4d0eeb304d66caa7edb7b73c3ca3a518a9c808a954f33c81be0d33951a"
+
+[tools."http:chrono-cache".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-cache/releases/download/v0.1.11-alpha.1/chrono-cache-macos-aarch64?chrono_refresh={{ now(timestamp=true) }}"
+checksum = "sha256:051dc2d99c0517761dc4278420881baac72e823f2fe98133379e01f5c6873e7c"
+
+# Lean dependency cache source a9f52b6c96a8044167b149460f2d07a98605e031
+[tools."http:trureturing-dependency-cache"]
+version = "0.1.0-alpha.1"
+bin = "trureturing-dependency-cache"
+
+[tools."http:trureturing-dependency-cache".platforms.linux-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.1/trureturing-dependency-cache-linux-aarch64"
+checksum = "sha256:3f199e3c1cca9204fc9075932250963d983ed8de8f3401360d418021050401b5"
+
+[tools."http:trureturing-dependency-cache".platforms.linux-x64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.1/trureturing-dependency-cache-linux-x86_64"
+checksum = "sha256:d99c79a5c48e709112a571e8cb9b40596fb804b31f4594b5d8c5a3015090a33f"
+
+[tools."http:trureturing-dependency-cache".platforms.macos-arm64]
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/dependency-cache-v0.1.0-alpha.1/trureturing-dependency-cache-macos-aarch64"
+checksum = "sha256:abb92312b01cd890dcec2733aea2f8f8ccbcf7230474efeaa46d8ef0750ad0f1"
