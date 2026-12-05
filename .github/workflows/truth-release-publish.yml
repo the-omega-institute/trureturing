@@ -111,7 +111,7 @@ jobs:
           path: truth-tools
           persist-credentials: false
       - name: Set up mise for the source workspace pins
-        if: steps.reports.outputs.existing == '' && hashFiles('.config/mise/conf.d/reg-workspace.toml') != ''
+        if: steps.reports.outputs.existing == '' && (hashFiles('.config/mise/conf.d/reg-workspace.toml') != '' || hashFiles('.config/mise/conf.d/scribe.toml') != '')
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
