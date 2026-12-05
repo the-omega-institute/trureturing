@@ -62,4 +62,5 @@ The value of strategy.prob is strictly greater than 469735133247/10^12. The winn
 - Truth anchor: `D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Quantum.rank_one_projectors`
 - Truth anchor: `D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Quantum.result`
 - Truth anchor: `D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Quantum.strategy`
+- Dependency: [D5/S3/Quantum/Entanglement/HypercubeRendezvousQuantumGap](../HypercubeRendezvousQuantumGap.md)
 - Dependency: [D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Certificate](Certificate.md)

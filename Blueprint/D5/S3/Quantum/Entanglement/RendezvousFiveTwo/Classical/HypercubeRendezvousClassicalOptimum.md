@@ -123,4 +123,5 @@ Given the universal 36-win bound in one parity class, the greatest element of cl
 - Truth anchor: `D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/HypercubeRendezvousClassicalOptimum.maximum_of_fiberBound`
 - Truth anchor: `D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/HypercubeRendezvousClassicalOptimum.winCount`
 - Truth anchor: `D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/HypercubeRendezvousClassicalOptimum.witness_attains`
+- Dependency: [D5/S3/Quantum/Entanglement/HypercubeRendezvousQuantumGap](../../HypercubeRendezvousQuantumGap.md)
 - Dependency: [D5/S3/Quantum/Entanglement/RendezvousFiveTwo/Classical/RendezvousClassicalFiber](RendezvousClassicalFiber.md)
