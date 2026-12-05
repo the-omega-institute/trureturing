@@ -9,7 +9,7 @@ internal sealed class FiniteWitnessSocleDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/LinearAlgebra/FiniteWitnessSocle.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Surjective restrictions to the local socle duals characterize minimality and determine a finite witness.",
+        "For split residue fields, separate surjectivity onto the local socle duals characterizes minimality. The same socle tests classify all competing ideals for a finite witness.",
         H("Local socles and finite quotient witnesses"),
         Blocks(
             Paragraph(Text("For a finite scheme over a field K, an invertible section module is free of rank one on each local factor. Choose local generators to identify the section module with the regular module of the product. A closed subscheme given by an ideal I then has section module the quotient by I. Changing the generators acts by multiplication by units and preserves the supported socle subspaces.")),
@@ -25,9 +25,12 @@ internal sealed class FiniteWitnessSocleDocument : IScribeDocumentDefinition
             Node("span-intersection", "Span of the scheme intersection", "quotientSpan_sup_eq_inf",
                 SpanIntersection(), DescribeRole.Theorem,
                 "For finite embedded schemes, the sum of their ideals in the common union cuts out their scheme intersection. For the surjective restriction map, the additive subgroup preimage-of-sum law makes inverse image preserve this sum. Taking annihilators gives the displayed intersection law. In the projective application, separation through length 2r supplies the surjection for a union of two witnesses of length at most r. This is the algebraic form of Buczyński–Jelisiejew, Lemma 4.7(ii)–(iii), arXiv:1703.02770."),
-            Node("unique-witness", "Uniqueness against a competitor of no greater length", "finite_witness_unique",
+            Node("competitor-containment", "Ideals of competitors that carry the plane", "finite_witness_span_iff_le",
+                CompetitorContainment(), DescribeRole.Theorem,
+                "The first witness is the kernel quotient of the surjective K-algebra map q. The index type is arbitrary. Each factor is finite-dimensional because its coordinate projection composed with q is a surjective linear map from the finite-dimensional algebra B. Transport E to the ambient dual by the dual of the underlying linear map of q composed with s. If a competitor carries this plane, the span-intersection law places the plane in the span of the quotient by the sum of the ideals. The sufficient socle criterion forces the image of that sum under q to vanish. Conversely, an ideal contained in the kernel has a quotient span containing the kernel quotient span, so it carries the plane. Thus the first witness is contained as an embedded subscheme in every competitor carrying the plane, with no bound on the dimension of its quotient in B."),
+            Node("unique-witness", "Equality with the witness ideal", "finite_witness_unique",
                 UniqueWitness(), DescribeRole.Theorem,
-                "The first witness is the kernel quotient of the surjective K-algebra map q. The index type is arbitrary. Each factor is finite-dimensional because the coordinate projection composed with q is a surjective linear map from the finite-dimensional algebra B. Use its product of local factors to test the plane E, then transport E to the ambient dual by the dual of q composed with s. If the competitor also carries this plane, the span-intersection law puts it in the span of the scheme intersection. The sufficient direction of the socle criterion forces the image of the sum of the two ideals under q to vanish. It uses finite-dimensional factors and the separate socle tests alone. This places the first witness inside the competitor. The quotient dimension bound then forces equality of the defining ideals. The substep concerns finite witnesses in a common algebra. The component correspondence in Conjecture 9 of Buczyńska, Buczyński and Gałązka, arXiv:2507.21586v2, also requires the Hilbert scheme, the projective relative Grassmann incidence and the geometry of their images."))));
+                "The containment criterion gives inclusion of the competitor ideal in the kernel of q. Comparing quotient dimensions then forces equality of the two ideals because B is finite-dimensional. Equality in turn gives both plane inclusion and the dimension bound. For B equal to the product of two copies of K and q the first projection, take s to be the identity, E the full dual of K and J the zero ideal. The plane inclusion holds and the competitor quotient has dimension two while the witness quotient has dimension one. In the projective application, B is the algebra of the common finite union and s is restriction after trivializing the section module. The component correspondence in Conjecture 9 of Buczyńska, Buczyński and Gałązka, arXiv:2507.21586v2, still requires the Hilbert scheme of points, the universal finite flat family and its twisted section bundle with base change, the relative Grassmann incidence, and its proper projection with closed images. The open local socle bound and the nonempty open set of minimal planes must be connected to this incidence, with low-socle exhaustion, padding and the choice of a witness outside the other Hilbert components to compare maximal images. The sufficiently ample embedding hypothesis and the Veronese separation bound still need formal statements."))));
 
     private static DocumentBlock Node(string id, string title, string declaration, Formula formula,
         DescribeRole role, string prose) =>
@@ -106,14 +109,29 @@ internal sealed class FiniteWitnessSocleDocument : IScribeDocumentDefinition
             All("I", Call("Ideal", F.Id("B")), All("J", Call("Ideal", F.Id("B")), law)))));
     }
 
+    private static Formula CarriesPlane()
+    {
+        Formula composite = Call("comp", Call("toLinearMap", F.Id("q")), F.Id("s"));
+        Formula image = Call("map", Call("dualMap", composite), F.Id("E"));
+        return Le(image, Span(F.Id("J")));
+    }
+
+    private static Formula CompetitorContainment() =>
+        WitnessContext(Iff(CarriesPlane(), Le(F.Id("J"), Kernel())));
+
     private static Formula UniqueWitness()
     {
-        Formula q = F.Id("q"), e = F.Id("E"), j = F.Id("J");
-        Formula image = Call("map", Call("dualMap", Call("comp", q, F.Id("s"))), e);
-        Formula result = Arrow(SocleTests(), Arrow(Le(image, Span(j)),
-            Arrow(Le(Dimension(j), Dimension(Kernel())), Equal(j, Kernel()))));
+        Formula j = F.Id("J");
+        Formula tests = new Formula.Logic(CarriesPlane(), FormulaLogicOperator.And,
+            Le(Dimension(j), Dimension(Kernel())));
+        return WitnessContext(Iff(Equal(j, Kernel()), tests));
+    }
+
+    private static Formula WitnessContext(Formula result)
+    {
+        Formula q = F.Id("q");
         Formula competitors = All("E", Call("Subspaces", F.Id("K"), Call("Dual", F.Id("K"), Product())),
-            All("J", Call("Ideal", F.Id("B")), result));
+            All("J", Call("Ideal", F.Id("B")), Arrow(SocleTests(), result)));
         return LocalContext("Type", "LocalAlgebraFamilies", AmbientContext(true, Arrow(Surj(F.Id("s")),
             All("q", Call("AlgebraMaps", F.Id("K"), F.Id("B"), Product()),
                 Arrow(Surj(q), competitors)))));
