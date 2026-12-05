@@ -38,7 +38,7 @@ internal sealed class ActualPoissonFrequencySpanDocument : IScribeDocumentDefini
                     + "It uses the frozen riemannHypothesis theorem in D5.S3.Zeros.GRH "
                     + "through the differentiability classification of the actual trace. "
                     + "Hence the full subgroup of finite integer linear combinations of the "
-                    + "actual ordinates is dense, with no further hypotheses.")),
-                    Ref(Periods)),
+                    + "actual ordinates is dense, with no further hypotheses."),
+                    Ref(Periods))),
                 DescribeRole.Theorem))));
 }
