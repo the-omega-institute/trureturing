@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - filemap-engineering-materials
+          - filemap-engineering-roles-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-engineering-materials' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-engineering-roles-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,11 +239,11 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  filemap-engineering-materials:
+  filemap-engineering-roles-fixed:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'filemap-engineering-materials' &&
-      github.ref == 'refs/heads/integration-ci-filemap-engineering-materials-c6f7d08f14'
+      inputs.suite == 'filemap-engineering-roles-fixed' &&
+      github.ref == 'refs/heads/integration-ci-filemap-engineering-roles-fixed-ce15e93e12'
     permissions:
       contents: read
       actions: read
@@ -254,7 +254,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
-      TEST_HOST_CANDIDATE: c6f7d08f14c37e7357f6767e44f4083fa610ba29
+      ENGINEERING_ROLE_REFS: '{"base":"861b5bddec23ac8c5f969c0337d9b0faf70528c1","head":"ce15e93e121d6b01c43357182cce744ff81efc38","full":{"original":"861b5bddec23ac8c5f969c0337d9b0faf70528c1","candidate":"ce15e93e121d6b01c43357182cce744ff81efc38","rollback":"09fd1f877004f17d751f24d799d4f3cd52629882","invalid":"ccd0293244c05047aa06403901772623642c14b0"},"cold":{"original":"828a2c76d38cbf47660ea32a953802bd0190f151","candidate":"84237d308baaaec455a7902dc6dd3d413758a645","rollback":"a012302b9a26955c2d48fb0f735d0d9f86a50e81","invalid":"009d7593d47f75e4a0f1d13f15eeb807d87c61d9"},"files":["Meta/FILEMAP.toml"],"rule":"SL-015"}'
+      TEST_HOST_CANDIDATE: 84237d308baaaec455a7902dc6dd3d413758a645
       GH_TOKEN: ${{ github.token }}
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
       STRATALINT_ACCEPT_COLD_BUILD: '1'
@@ -274,16 +275,18 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/filemap-engineering-materials
+          sparse-checkout: .github/fixtures/filemap-engineering-roles-fixed
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
-        run: cp controller/.github/fixtures/filemap-engineering-materials/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+        run: cp controller/.github/fixtures/filemap-engineering-roles-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
-          ref: 'c6f7d08f14c37e7357f6767e44f4083fa610ba29'
+          ref: '84237d308baaaec455a7902dc6dd3d413758a645'
           fetch-depth: 2
           persist-credentials: false
+      - name: Fetch the comparison commits
+        run: git fetch --no-tags --depth=2 origin 828a2c76d38cbf47660ea32a953802bd0190f151 84237d308baaaec455a7902dc6dd3d413758a645 a012302b9a26955c2d48fb0f735d0d9f86a50e81 009d7593d47f75e4a0f1d13f15eeb807d87c61d9
       - name: Check the runner and fixed host revision
         run: |
           case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
@@ -313,7 +316,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: filemap-engineering-materials-${{ matrix.runner }}
+          name: filemap-engineering-roles-fixed-${{ matrix.runner }}
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/
