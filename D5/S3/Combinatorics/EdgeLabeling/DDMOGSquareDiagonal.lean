@@ -4,10 +4,12 @@
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: []
    utility: none
-   digest: Square ornaments for every positive attachment count, with minimum length on the diagonal. -/
+   digest: Square ornaments and minimum common length on the equal-count diagonal. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFourCycles
 import Mathlib.Algebra.Order.Group.Int.Sum
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-! The length-four slice of Question 1.9 and the equal-count diagonal of Question 1.10
 of arXiv:2611.10196v1. -/
@@ -41,8 +43,7 @@ private noncomputable def reflectedRows (s : ℕ) : Fin s × Fin 4 ≃ Fin (s * 
       have hi' := i'.isLt
       have hv := congrArg Fin.val h
       fin_cases j <;> fin_cases j' <;>
-        simp only [reflectedOffset, Matrix.cons_val_zero, Matrix.cons_val_one,
-          Matrix.cons_val_two, Matrix.cons_val_three] at hv <;>
+        simp [reflectedOffset, Matrix.cons_val, Matrix.vecHead, Matrix.vecTail] at hv <;>
         first | exact Prod.ext (Fin.ext (by omega)) rfl | omega,
       by simp⟩)
 
@@ -54,10 +55,15 @@ private theorem reflected_weight {s : ℕ} (i : Fin s) (j : Fin 4) :
       ![(2 * s - 1 - 2 * i.val : ℤ), -(2 * s - 1 - 2 * i.val : ℤ),
         -(2 * s - 1 - 2 * i.val : ℤ), (2 * s - 1 - 2 * i.val : ℤ)] j := by
   have hi := i.isLt
-  fin_cases j <;>
-    change ((reflectedOffset (i, (finRotate 4).symm _)).val : ℤ) -
-      ((reflectedOffset (i, finRotate 4 _)).val : ℤ) = _ <;>
-    simp [reflectedOffset, finRotate] <;> omega
+  fin_cases j
+  · change ((4 * s - 1 - i.val : ℕ) : ℤ) - (↑(2 * s + i.val) : ℤ) = _
+    omega
+  · change (i.val : ℤ) - (↑(2 * s - 1 - i.val) : ℤ) = _
+    omega
+  · change (↑(2 * s + i.val) : ℤ) - (↑(4 * s - 1 - i.val) : ℤ) = _
+    omega
+  · change (↑(2 * s - 1 - i.val) : ℤ) - (i.val : ℤ) = _
+    omega
 
 private theorem reflected_magnitudes (s : ℕ) :
     magnitudes (rowWeight (reflectedRows s)) = oddMagnitudes s := by
@@ -86,8 +92,7 @@ private theorem reflected_balanced (n s : ℕ) :
   have hi := i.isLt
   have offset (j : Fin 4) :
       label n (reflectedRows s) (i, j) = n + (reflectedOffset (i, j)).val + 1 := rfl
-  simp only [Fin.sum_univ_four, offset, reflectedOffset, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
+  simp [Fin.sum_univ_four, offset, reflectedOffset, Matrix.cons_val, Matrix.vecHead, Matrix.vecTail]
   split_ifs <;> omega
 
 private theorem reflected_valid (n s : ℕ) : HasMagnitudes n s 4 (oddMagnitudes s) :=
@@ -111,8 +116,11 @@ private theorem square_labels {s p n : ℕ} (hs : 0 < s) (hp : s ≤ p)
     obtain ⟨i, hi, he⟩ := mem_image.mp hv
     have := mem_range.mp hi
     omega
-  · rw [support, oddMagnitudes, card_image_of_injective _ (by intro i j h; omega),
-      card_range]
+  · have inj : Function.Injective (fun i : ℕ => 2 * i + 1) := by
+      intro i j h
+      change 2 * i + 1 = 2 * j + 1 at h
+      omega
+    rw [support, oddMagnitudes, card_image_of_injective _ inj, card_range]
 
 private theorem square_count {s p n : ℕ} {o : Fin p × Fin 4 → ℤ}
     (ho : WeightedSum.CycleLabelAt s n o) : s ≤ p := by
@@ -123,10 +131,11 @@ private theorem square_count {s p n : ℕ} {o : Fin p × Fin 4 → ℤ}
     obtain ⟨v, _, hv⟩ := mem_image.mp hk
     have hpos : 0 < k := hv ▸ (fits v).1
     have three := group_card_ge_three e w bal hk hpos
-    rw [card_group w hpos, square_sign_cards e k] at three ⊢
+    have parts := card_group w hpos
+    have equal : (positive w k).card = (negative w k).card := square_sign_cards e k
     omega
   have total : 4 * s ≤ p * 4 := calc
-    4 * s = ∑ k ∈ magnitudes w, 4 := by simp [w, count]
+    4 * s = ∑ k ∈ magnitudes w, 4 := by simp [w, count, Nat.mul_comm]
     _ ≤ ∑ k ∈ magnitudes w, (group w k).card := sum_le_sum sizes
     _ = p * 4 := card_groups e w
   omega
@@ -213,12 +222,13 @@ private theorem triangles_impossible {s n : ℕ} (hs : 0 < s)
     _ = ∑ k ∈ (magnitudes w).attach, 2 * (n + ((offset k).val + 1)) := by
       apply sum_congr rfl
       intro k _
-      simpa only [label, offset, Nat.add_assoc] using hsum k
+      change _ = 2 * (n + ((e (vertex k)).val + 1))
+      simpa only [label, Nat.add_assoc] using hsum k
     _ = 2 * (s * n + ∑ i ∈ selected, (i.val + 1)) := by
       have mapped := sum_map (magnitudes w).attach offset (fun i => n + (i.val + 1))
       change (∑ i ∈ selected, (n + (i.val + 1))) = _ at mapped
       rw [← mul_sum, ← mapped, sum_add_distrib]
-      simp [hcard, Nat.mul_comm]
+      simp [hcard]
 
 /-- For every positive attachment count, square ornaments exist exactly when there are at
 least as many cycles as attachment vertices. The reflected rows followed by consecutive
@@ -246,7 +256,7 @@ theorem square_ornaments_and_diagonal :
   · intro p
     constructor
     · rintro ⟨V, inst, G, g, hG, hg, h, hh⟩
-      letI := inst
+      let _ := inst
       obtain ⟨o, ho⟩ :=
         (WeightedSum.exists_cycleLabelAt_iff_attachment (by decide) hG hg).mpr ⟨h, hh⟩
       exact square_count ho
