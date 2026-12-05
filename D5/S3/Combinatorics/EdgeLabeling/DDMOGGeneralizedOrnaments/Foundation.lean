@@ -1,14 +1,22 @@
 /- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments/Foundation
    generality: I
    mirror-B: none(waiver:internal-proof-component)
-   mirror-E: none(waiver:helper-for-open-problem-resolution)
+   mirror-E: none(waiver:internal-proof-component)
    anchors: []
    utility: none
    digest: Foundational graph, balance and consecutive-label infrastructure for generalized DDMOG ornaments. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
 
-/-! Foundational definitions and balance lemmas for generalized DDMOG ornaments. -/
+/-! Foundational definitions and balance lemmas for generalized DDMOG ornaments.
+
+admission_basis: escape-witness
+escape_witness: balanced_base_row cancels the original base weight to obtain
+the signed high-label balance at each site. weight_high_eq_cross restricts
+the cross contribution to the active sites, giving the internal weight used
+in the matching obstruction. The join-weight decompositions and consecutive
+label-block lemmas are consumed by the attainment and lower-bound proofs.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

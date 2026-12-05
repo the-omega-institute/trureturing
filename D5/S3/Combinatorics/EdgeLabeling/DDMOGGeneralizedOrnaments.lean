@@ -1,7 +1,7 @@
 /- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments
    generality: I
    mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments
-   mirror-E: none(waiver:external-open-problem-resolution)
+   mirror-E: none(waiver:unbounded-symbolic-proof)
    anchors: []
    utility: none
    digest: Internal arc bounds for generalized DDMOG ornaments. -/
@@ -17,6 +17,14 @@ The attachment model is Definition 4.1 and equation (7) of Aceska, Lort,
 Ripperger and Wilcher (arXiv:2611.10196v1). The internal arc count asks the
 analogue of Question 1.11 for arbitrary cross arcs. The weighted sum of
 Definitions 1.4–1.5 has its own attachment rule.
+
+admission_basis: escape-witness
+proof_shape: content — counts_classification.
+escape_witness: product_witness constructs zero internal arcs through two balanced
+signed label sums for every s ≥ 3, with the base order controlled by
+balanced_base_signs. two_four_lower excludes a two-arc matching by comparing
+the common absolute cross weight with distinct partner labels. Both witnesses
+are used in the classification's attainment and lower-bound clauses.
 -/
 
 set_option autoImplicit false
@@ -40,6 +48,20 @@ def Counts (s k : ℕ) : Set ℕ :=
       (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h : W → ℤ)
       (toHigh : V → W → Prop) (toBase : W → V → Prop),
       Fintype.card W = k ∧ Attachment s G g H h toHigh toBase ∧ edgeCount H = m}
+
+/-- Feasible counts on edgeless bases of order at most s+1, with order at most s
+when s is zero or three modulo four. -/
+def BoundedCounts (s k : ℕ) : Set ℕ :=
+  {m | ∃ (V W : Type) (_ : Fintype V) (_ : Fintype W)
+      (g : V → ℤ) (H : Digraph W) (h : W → ℤ)
+      (toHigh : V → W → Prop) (toBase : W → V → Prop),
+      Fintype.card V ≤ s + 1 ∧
+      (s % 4 = 0 ∨ s % 4 = 3 → Fintype.card V ≤ s) ∧
+      Fintype.card W = k ∧ Attachment s ⊥ g H h toHigh toBase ∧ edgeCount H = m}
+
+private theorem bounded_subset (s k : ℕ) : BoundedCounts s k ⊆ Counts s k := by
+  rintro m ⟨V, W, _, _, g, H, h, P, Q, _, _, hk, A, hm⟩
+  exact ⟨V, W, _, _, ⊥, g, H, h, P, Q, hk, A, hm⟩
 
 private theorem small_rows (n k : ℕ) (hn : 0 < n) (hk : k ≤ 3)
     (c : Fin k → ℤ) (hc : ∀ i, -1 ≤ c i ∧ c i ≤ 1)
@@ -138,11 +160,12 @@ private theorem padded_witness {n p t s : ℕ} (H : Digraph (Fin p))
     (ho : Std.Asymm H.Adj)
     (hdisj : ∀ v x, ¬ (P v x ∧ Q x v))
     (hs : (sites P Q).card = s)
+    (hn : n ≤ s + 1) (hn' : s % 4 = 0 ∨ s % 4 = 3 → n ≤ s)
     (base_balance : ∀ v, contribution (fun i => (n : ℤ) + label i)
       (fun x => Q x v) (P v) = 0)
     (high_balance : ∀ x, weight H (fun i => (n : ℤ) + label i) x +
       contribution label (fun v => P v x) (Q x) = 0) :
-    edgeCount H ∈ Counts s (p + t) := by
+    edgeCount H ∈ BoundedCounts s (p + t) := by
   classical
   let K := join H (⊥ : Digraph (Fin t)) (fun _ _ => False) (fun _ _ => False)
   let h (x : Fin p ⊕ Fin t) := (n : ℤ) + label (finSumFinEquiv x)
@@ -164,8 +187,8 @@ private theorem padded_witness {n p t s : ℕ} (H : Digraph (Fin p))
         ((Fintype.card (Fin n) : ℤ) + Fintype.card (Fin p ⊕ Fin t))) := by
     simp only [Fintype.card_sum, Fintype.card_fin, ← Nat.cast_add]
     exact (shifted_label_bijOn n (p + t)).comp finSumFinEquiv.bijective.bijOn_univ
-  refine ⟨Fin n, Fin p ⊕ Fin t, inferInstance, inferInstance, ⊥, label, K, h, P', Q',
-    by simp, ⟨⟨label_consecutive n, 0, empty_weight label⟩, ?_,
+  refine ⟨Fin n, Fin p ⊕ Fin t, inferInstance, inferInstance, label, K, h, P', Q',
+    by simpa using hn, by simpa using hn', by simp, ⟨⟨label_consecutive n, 0, empty_weight label⟩, ?_,
       ⟨consecutive_join (label_consecutive n) hh, 0, ?_⟩, hs' ▸ hs⟩, padded_edgeCount H⟩
   · apply asymm_def.mpr
     rintro (v | (x | x)) (u | (y | y)) hab hba
@@ -212,11 +235,11 @@ private def pairOut (x : Fin 4) : Prop := x = 1 ∨ x = 2
 open Classical in
 private noncomputable def pattern (i : Fin 4) : ℤ := if pairIn i then 1 else -1
 
-private theorem one_witness (t : ℕ) : 4 ∈ Counts 1 (4 + t) := by
+private theorem one_witness (t : ℕ) : 4 ∈ BoundedCounts 1 (4 + t) := by
   have hcard : edgeCount (digraphOfArcs singleArcs) = 4 := by
     rw [edgeCount_ofArcs]
     decide +kernel
-  suffices hh : edgeCount (digraphOfArcs singleArcs) ∈ Counts 1 (4 + t) by
+  suffices hh : edgeCount (digraphOfArcs singleArcs) ∈ BoundedCounts 1 (4 + t) by
     rwa [hcard] at hh
   apply padded_witness (digraphOfArcs singleArcs)
     (fun (v : Fin 2) x => v = 1 ∧ pairOut x) (fun x v => v = 1 ∧ pairIn x)
@@ -232,6 +255,8 @@ private theorem one_witness (t : ℕ) : 4 ∈ Counts 1 (4 + t) := by
       refine ⟨?_, fun hv => ⟨0, Or.inr ⟨hv, Or.inl rfl⟩⟩⟩
       rintro ⟨x, hx | hx⟩ <;> exact hx.1
     simp [he]
+  · decide
+  · omega
   · intro v
     fin_cases v <;> norm_num [contribution, pairIn, pairOut, label, Fin.sum_univ_succ]
   · intro x
@@ -239,11 +264,11 @@ private theorem one_witness (t : ℕ) : 4 ∈ Counts 1 (4 + t) := by
       norm_num [weight, digraphOfArcs, singleArcs, contribution, pairIn, pairOut, label,
         Fin.sum_univ_succ]
 
-private theorem two_four_witness : 3 ∈ Counts 2 4 := by
+private theorem two_four_witness : 3 ∈ BoundedCounts 2 4 := by
   have hcard : edgeCount (digraphOfArcs fourArcs) = 3 := by
     rw [edgeCount_ofArcs]
     decide +kernel
-  suffices hh : edgeCount (digraphOfArcs fourArcs) ∈ Counts 2 (4 + 0) by
+  suffices hh : edgeCount (digraphOfArcs fourArcs) ∈ BoundedCounts 2 (4 + 0) by
     rwa [hcard] at hh
   apply padded_witness (digraphOfArcs fourArcs)
     (fun _ : Fin 2 => pairOut) (fun x (_ : Fin 2) => pairIn x)
@@ -257,6 +282,8 @@ private theorem two_four_witness : 3 ∈ Counts 2 4 := by
       simp only [sites, mem_filter, mem_univ, true_and, iff_true]
       exact ⟨0, Or.inr (Or.inl rfl)⟩
     simp [he]
+  · decide
+  · omega
   · intro v
     norm_num [contribution, pairIn, pairOut, label, Fin.sum_univ_succ]
   · intro x
@@ -264,11 +291,11 @@ private theorem two_four_witness : 3 ∈ Counts 2 4 := by
       norm_num [weight, digraphOfArcs, fourArcs, contribution, pairIn, pairOut, label,
         Fin.sum_univ_succ]
 
-private theorem two_five_witness (t : ℕ) : 2 ∈ Counts 2 (5 + t) := by
+private theorem two_five_witness (t : ℕ) : 2 ∈ BoundedCounts 2 (5 + t) := by
   have hcard : edgeCount (digraphOfArcs fiveArcs) = 2 := by
     rw [edgeCount_ofArcs]
     decide +kernel
-  suffices hh : edgeCount (digraphOfArcs fiveArcs) ∈ Counts 2 (5 + t) by
+  suffices hh : edgeCount (digraphOfArcs fiveArcs) ∈ BoundedCounts 2 (5 + t) by
     rwa [hcard] at hh
   apply padded_witness (digraphOfArcs fiveArcs)
     (fun (_ : Fin 2) x => x = 0 ∨ x = 1) (fun x (_ : Fin 2) => x = 4)
@@ -283,6 +310,8 @@ private theorem two_five_witness (t : ℕ) : 2 ∈ Counts 2 (5 + t) := by
       simp only [sites, mem_filter, mem_univ, true_and, iff_true]
       exact ⟨4, Or.inr rfl⟩
     simp [he]
+  · decide
+  · omega
   · intro v
     norm_num [contribution, label, Fin.sum_univ_succ]
   · intro x
@@ -292,84 +321,78 @@ private theorem sign_of_values {z : ℤ} (hz : z = -1 ∨ z = 0 ∨ z = 1) :
     sign (z = 1) (z = -1) = z ∧ sign (z = -1) (z = 1) = -z := by
   rcases hz with rfl | rfl | rfl <;> norm_num [sign]
 
-private theorem product_witness (r t : ℕ) (hr : 2 ≤ r) : 0 ∈ Counts (r + 1) (4 + t) := by
+-- The four seeds have lengths 3, 4, 6 and 7, respectively. Each group
+-- of four successive labels can be appended with signs (+,-,-,+).
+private theorem balanced_base_signs (s : ℕ) (hs : 3 ≤ s) :
+    ∃ n : ℕ, n ≤ s + 1 ∧ (s % 4 = 0 ∨ s % 4 = 3 → n ≤ s) ∧
+      ∃ b : Fin n → ℤ, (∀ v, b v = -1 ∨ b v = 0 ∨ b v = 1) ∧
+        (∑ v, if b v ≠ 0 then (1 : ℕ) else 0) = s ∧
+        (∑ v, b v * label v) = 0 := by
+  induction s using Nat.strong_induction_on with
+  | h s ih =>
+    by_cases hsmall : s ≤ 6
+    · interval_cases s
+      · refine ⟨3, by decide, by decide, ![1, 1, -1], ?_, ?_, ?_⟩
+        · intro v; fin_cases v <;> decide
+        · decide
+        · decide
+      · refine ⟨4, by decide, by decide, ![1, -1, -1, 1], ?_, ?_, ?_⟩
+        · intro v; fin_cases v <;> decide
+        · decide
+        · decide
+      · refine ⟨6, by decide, by decide, ![1, -1, 1, 1, 0, -1], ?_, ?_, ?_⟩
+        · intro v; fin_cases v <;> decide
+        · decide
+        · decide
+      · refine ⟨7, by decide, by decide, ![-1, -1, -1, 1, -1, 0, 1], ?_, ?_, ?_⟩
+        · intro v; fin_cases v <;> decide
+        · decide
+        · decide
+    · obtain ⟨n, hn, hn', b, hb, hc, hz⟩ := ih (s - 4) (by omega) (by omega)
+      let tail : Fin 4 → ℤ := ![1, -1, -1, 1]
+      let c : Fin (n + 4) → ℤ := Fin.addCases b tail
+      refine ⟨n + 4, by omega, fun h => by
+        have h' : (s - 4) % 4 = 0 ∨ (s - 4) % 4 = 3 := by omega
+        have := hn' h'
+        omega, c, ?_, ?_, ?_⟩
+      · intro v
+        refine Fin.addCases (m := n) (n := 4) (motive := fun v =>
+          c v = -1 ∨ c v = 0 ∨ c v = 1) ?_ ?_ v
+        · intro i
+          simpa [c] using hb i
+        · intro i
+          fin_cases i <;> norm_num [c, tail]
+      · rw [Fin.sum_univ_add]
+        have htail : (∑ i : Fin 4, if tail i ≠ 0 then (1 : ℕ) else 0) = 4 := by decide
+        simp only [c, Fin.addCases_left, Fin.addCases_right, hc, htail]
+        omega
+      · rw [Fin.sum_univ_add]
+        have htail : (∑ i : Fin 4, tail i * label (i.natAdd n)) = 0 := by
+          simp [tail, label, Fin.sum_univ_succ]
+          omega
+        simp only [c, Fin.addCases_left, Fin.addCases_right]
+        have hfirst : (∑ i : Fin n, b i * label (i.castAdd 4)) = 0 := hz
+        rw [hfirst, htail, add_zero]
+
+private theorem product_witness (s t : ℕ) (hs : 3 ≤ s) :
+    0 ∈ BoundedCounts s (4 + t) := by
   classical
-  let total : ℕ := ∑ i : Fin r, (i.val + 1)
-  have htotal : r < total := by
-    let j : Fin r := ⟨r - 1, by omega⟩
-    have hne : (⟨0, by omega⟩ : Fin r) ≠ j := by
-      intro he
-      have := congrArg Fin.val he
-      change 0 = r - 1 at this
-      omega
-    have hsub : ({⟨0, by omega⟩, j} : Finset (Fin r)) ⊆ univ := subset_univ _
-    have hle := sum_le_sum_of_subset_of_nonneg (f := fun i : Fin r => i.val + 1)
-      hsub (fun _ _ _ => Nat.zero_le _)
-    rw [sum_insert (by simpa using hne), sum_singleton] at hle
-    change 1 + (r - 1 + 1) ≤ total at hle
-    omega
-  let extra := total - (r + 1)
-  let n := r + extra + 1
-  have hn : n = total := by dsimp [n, extra]; omega
-  let b (v : Fin n) : ℤ := if v.val < r then 1 else if v.val = r + extra then -1 else 0
+  obtain ⟨n, hn, hn', b, hb, hc, base_sum⟩ := balanced_base_signs s hs
   let a := pattern
-  have hb (v : Fin n) : b v = -1 ∨ b v = 0 ∨ b v = 1 := by
-    dsimp [b]
-    split
-    · simp
-    · split <;> simp
   have ha (x : Fin 4) : a x = 1 ∨ a x = -1 := by
     by_cases hx : pairIn x <;> simp [a, pattern, hx]
   have hproduct (v : Fin n) (x : Fin 4) :
       b v * a x = -1 ∨ b v * a x = 0 ∨ b v * a x = 1 := by
     rcases hb v with h | h | h <;> rcases ha x with hx | hx <;> simp [h, hx]
-  have base_sum : (∑ v, b v * label v) = 0 := by
-    change (∑ v : Fin (r + extra + 1), b v * label v) = 0
-    rw [Fin.sum_univ_castSucc, Fin.sum_univ_add]
-    have first (i : Fin r) :
-        b (i.castAdd extra).castSucc * label (i.castAdd extra).castSucc = label i := by
-      simp [b, i.isLt, label]
-    have middle (i : Fin extra) :
-        b (i.natAdd r).castSucc * label (i.natAdd r).castSucc = 0 := by
-      have hi := i.isLt
-      have hlt : ¬r + i.val < r := by omega
-      have hne : i.val ≠ extra := Nat.ne_of_lt hi
-      simp [b, hlt, hne]
-    have last : b (Fin.last (r + extra)) * label (Fin.last (r + extra)) = -(n : ℤ) := by
-      have hlt : ¬ r + extra < r := by omega
-      simp [b, hlt, label, n]
-    rw [show (∑ i : Fin r, b (i.castAdd extra).castSucc * label (i.castAdd extra).castSucc) =
-      ∑ i : Fin r, label i from sum_congr rfl (fun i _ => first i),
-      show (∑ i : Fin extra, b (i.natAdd r).castSucc * label (i.natAdd r).castSucc) = 0 from
-        sum_eq_zero (fun i _ => middle i), add_zero, last]
-    have hcast : (∑ i : Fin r, label i) = (total : ℤ) := by
-      simp [label, total]
-    rw [hcast, hn, add_neg_cancel]
   have high_sum : (∑ x, a x * ((n : ℤ) + label x)) = 0 := by
     simp [a, pattern, pairIn, label, Fin.sum_univ_succ]
     omega
   let P (v : Fin n) (x : Fin 4) := b v * a x = -1
   let Q (x : Fin 4) (v : Fin n) := b v * a x = 1
-  have hs : (sites P Q).card = r + 1 := by
-    let e : Fin r ↪ Fin n := ⟨fun i => (i.castAdd extra).castSucc, by
-      intro i j he; exact Fin.ext (congrArg (fun x : Fin n => x.val) he)⟩
-    let active : Finset (Fin n) := univ.map e
-    have hm (v : Fin n) : v ∈ active ↔ v.val < r := by
-      rw [mem_map]
-      refine ⟨?_, ?_⟩
-      · rintro ⟨i, -, rfl⟩
-        exact i.isLt
-      · intro hv
-        exact ⟨⟨v.val, hv⟩, mem_univ _, Fin.ext rfl⟩
-    have he : sites P Q = insert (Fin.last (r + extra)) active := by
+  have hsites : (sites P Q).card = s := by
+    have he : sites P Q = univ.filter (fun v => b v ≠ 0) := by
       ext v
-      simp only [sites, mem_filter, mem_univ, true_and, mem_insert, hm]
-      have nonzero : b v ≠ 0 ↔ v = Fin.last (r + extra) ∨ v.val < r := by
-        simp only [b]
-        by_cases hv : v.val < r
-        · simp [hv]
-        · simp [hv, Fin.ext_iff]
-      rw [← nonzero]
+      simp only [sites, mem_filter, mem_univ, true_and]
       constructor
       · rintro ⟨x, hx⟩ he
         simp [P, Q, he] at hx
@@ -380,19 +403,18 @@ private theorem product_witness (r t : ℕ) (hr : 2 ≤ r) : 0 ∈ Counts (r + 1
         · exact Or.inl (by simp [P, ha0, hb'])
         · exact (hv hb').elim
         · exact Or.inr (by simp [Q, ha0, hb'])
-    have hnot : Fin.last (r + extra) ∉ active := by
-      rw [hm]
-      exact Nat.not_lt.mpr (Nat.le_add_right r extra)
-    rw [he, card_insert_of_notMem hnot]
-    simp [active]
-  have hw : edgeCount (⊥ : Digraph (Fin 4)) ∈ Counts (r + 1) (4 + t) := by
+    rw [he]
+    simpa only [Finset.sum_boole, Nat.cast_id] using hc
+  have hw : edgeCount (⊥ : Digraph (Fin 4)) ∈ BoundedCounts s (4 + t) := by
     apply padded_witness (⊥ : Digraph (Fin 4)) P Q
     · exact asymm_def.mpr (fun _ _ h => h.elim)
     · rintro v x ⟨hp, hq⟩
       change b v * a x = -1 at hp
       change b v * a x = 1 at hq
       omega
-    · exact hs
+    · exact hsites
+    · exact hn
+    · exact hn'
     · intro v
       rw [contribution_eq_sum]
       simp only [P, Q, fun x => (sign_of_values (hproduct v x)).1, mul_assoc, ← mul_sum, high_sum,
@@ -406,10 +428,11 @@ private theorem product_witness (r t : ℕ) (hr : 2 ≤ r) : 0 ∈ Counts (r + 1
   rwa [empty_edgeCount] at hw
 
 /-- Three or more attachment sites and four or more high vertices admit an edgeless ornament. -/
-private theorem counts_isLeast_zero {s k : ℕ} (hs : 3 ≤ s) (hk : 4 ≤ k) : IsLeast (Counts s k) 0 := by
-  have he := product_witness (s - 1) (k - 4) (by omega)
-  rw [show s - 1 + 1 = s by omega, show 4 + (k - 4) = k by omega] at he
-  exact ⟨he, fun _ _ => Nat.zero_le _⟩
+private theorem counts_isLeast_zero {s k : ℕ} (hs : 3 ≤ s) (hk : 4 ≤ k) :
+    IsLeast (Counts s k) 0 ∧ 0 ∈ BoundedCounts s k := by
+  have he := product_witness s (k - 4) hs
+  rw [Nat.add_sub_of_le hk] at he
+  exact ⟨⟨bounded_subset s k he, fun _ _ => Nat.zero_le _⟩, he⟩
 
 open Classical in
 private noncomputable def rowNeighbors (P : V → W → Prop) (Q : W → V → Prop) (v : V) :
@@ -752,35 +775,40 @@ private theorem one_lower {G : Digraph V} {g : V → ℤ} {H : Digraph W}
   omega
 
 /-- For exactly one attachment site, four internal arcs are necessary and sufficient. -/
-private theorem counts_one_isLeast {k : ℕ} (hk : 4 ≤ k) : IsLeast (Counts 1 k) 4 := by
-  refine ⟨?_, ?_⟩
-  · simpa [Nat.add_sub_of_le hk] using one_witness (k - 4)
-  · rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, _, A, rfl⟩
-    exact one_lower A
+private theorem counts_one_isLeast {k : ℕ} (hk : 4 ≤ k) :
+    IsLeast (Counts 1 k) 4 ∧ 4 ∈ BoundedCounts 1 k := by
+  have hw : 4 ∈ BoundedCounts 1 k := by
+    simpa [Nat.add_sub_of_le hk] using one_witness (k - 4)
+  refine ⟨⟨bounded_subset 1 k hw, ?_⟩, hw⟩
+  rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, _, A, rfl⟩
+  exact one_lower A
 
 /-- With two sites and four high vertices, three internal arcs are necessary and sufficient. -/
-private theorem counts_two_four_isLeast : IsLeast (Counts 2 4) 3 := by
-  refine ⟨two_four_witness, ?_⟩
+private theorem counts_two_four_isLeast :
+    IsLeast (Counts 2 4) 3 ∧ 3 ∈ BoundedCounts 2 4 := by
+  refine ⟨⟨bounded_subset 2 4 two_four_witness, ?_⟩, two_four_witness⟩
   rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, hcard, A, rfl⟩
   exact two_four_lower A hcard
 
 /-- With two sites and at least five high vertices, two internal arcs are necessary and sufficient. -/
-private theorem counts_two_isLeast {k : ℕ} (hk : 5 ≤ k) : IsLeast (Counts 2 k) 2 := by
-  refine ⟨?_, ?_⟩
-  · simpa [Nat.add_sub_of_le hk] using two_five_witness (k - 5)
-  · rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, _, A, rfl⟩
-    exact two_lower A
+private theorem counts_two_isLeast {k : ℕ} (hk : 5 ≤ k) :
+    IsLeast (Counts 2 k) 2 ∧ 2 ∈ BoundedCounts 2 k := by
+  have hw : 2 ∈ BoundedCounts 2 k := by
+    simpa [Nat.add_sub_of_le hk] using two_five_witness (k - 5)
+  refine ⟨⟨bounded_subset 2 k hw, ?_⟩, hw⟩
+  rintro _ ⟨V, W, _, _, G, g, H, h, P, Q, _, A, rfl⟩
+  exact two_lower A
 
-/-- The exact internal arc classification for positive attachment counts.
-Every minimum is attained on an oriented join with the prescribed label blocks. -/
+/-- Exact unrestricted minima for positive attachment counts, attained by edgeless
+bases of order at most s+1 (at most s for residues zero and three modulo four). -/
 theorem counts_classification :
-    let counts := fun p : ℕ × ℕ => Counts p.1 p.2
+    let counts := fun p : ℕ × ℕ => (Counts p.1 p.2, BoundedCounts p.1 p.2)
     ∀ s k : ℕ, 0 < s →
-      (k < 4 → counts (s, k) = ∅) ∧
-      (s = 1 → 4 ≤ k → IsLeast (counts (s, k)) 4) ∧
-      (s = 2 → k = 4 → IsLeast (counts (s, k)) 3) ∧
-      (s = 2 → 5 ≤ k → IsLeast (counts (s, k)) 2) ∧
-      (3 ≤ s → 4 ≤ k → IsLeast (counts (s, k)) 0) := by
+      (k < 4 → (counts (s, k)).1 = ∅) ∧
+      (s = 1 → 4 ≤ k → IsLeast (counts (s, k)).1 4 ∧ 4 ∈ (counts (s, k)).2) ∧
+      (s = 2 → k = 4 → IsLeast (counts (s, k)).1 3 ∧ 3 ∈ (counts (s, k)).2) ∧
+      (s = 2 → 5 ≤ k → IsLeast (counts (s, k)).1 2 ∧ 2 ∈ (counts (s, k)).2) ∧
+      (3 ≤ s → 4 ≤ k → IsLeast (counts (s, k)).1 0 ∧ 0 ∈ (counts (s, k)).2) := by
   dsimp only
   intro s k hs
   refine ⟨fun hk => counts_eq_empty_of_le_three hs (by omega), ?_, ?_, ?_,

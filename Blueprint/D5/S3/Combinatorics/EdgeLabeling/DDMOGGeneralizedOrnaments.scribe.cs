@@ -32,7 +32,10 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
                         + "cross arc. Internal arcs are counted in the ornament digraph.")),
                     Paragraph(Text("For positive s and k below four, Counts(s,k) is empty. "
                         + "For k at least four, the minimum M(s,k) is 4 for s = 1, 3 for s = 2 "
-                        + "and k = 4, 2 for s = 2 and k at least five, and 0 for s at least three.")),
+                        + "and k = 4, 2 for s = 2 and k at least five, and 0 for s at least three. "
+                        + "BoundedCounts(s,k) restricts the base to be edgeless and to have order "
+                        + "at most s + 1, with order at most s for s congruent to 0 or 3 modulo 4. "
+                        + "Each unrestricted minimum belongs to BoundedCounts(s,k).")),
                     Paragraph(Text("Both the base and joined weights are zero, so the two sums "
                         + "of high labels at each attachment site agree. An active row has at "
                         + "least three neighbors. At base order n greater than zero, the first "
@@ -59,12 +62,16 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
                         + "and at least five highs use arcs 4 to 3 and 3 to 7. Each site receives "
                         + "from 7 and sends to 3 and 4. All base graphs in these witnesses are "
                         + "edgeless. Additional high labels are isolated.")),
-                    Paragraph(Text("For s at least three, give positive signs to base labels "
-                        + "1 through s - 1 and a negative sign to their sum, which is a distinct "
-                        + "base label. Give the first four high labels the signs (+,-,-,+). "
-                        + "The products specify the cross directions, so each weight factors "
-                        + "through one of two vanishing signed sums. The internal ornament has "
-                        + "zero arcs, and additional high vertices are isolated."))),
+                    Paragraph(Text("For s at least three, start with equal-sum partitions "
+                        + "1 + 2 = 3, 1 + 4 = 2 + 3, 1 + 3 + 4 = 2 + 6, and "
+                        + "4 + 7 = 1 + 2 + 3 + 5 for three, four, five, and six sites respectively. "
+                        + "An unused base label has sign zero. Append consecutive blocks of four "
+                        + "base labels with signs (+,-,-,+), whose signed sum is zero. "
+                        + "This reaches base order s for residues 0 and 3 modulo 4, and s + 1 "
+                        + "for residues 1 and 2. Give the first four high labels signs (+,-,-,+). "
+                        + "The products specify cross directions, so each weight factors through "
+                        + "one of two vanishing signed sums. Both internal graphs are edgeless, "
+                        + "and additional high vertices are isolated."))),
                 DescribeRole.Theorem))));
 
     private static Formula Classification()
@@ -74,7 +81,9 @@ internal sealed class DDMOGGeneralizedOrnamentsDocument : IScribeDocumentDefinit
         var counts = Call("Counts", s, k);
         var empty = Seq(Open, k, Sp, Lt, Sp, D(4), Close, Sp, To, Sp, counts, Sp, Eq, Sp, Emptyset);
         var least = Seq(Open, D(4), Sp, Le, Sp, k, Close, Sp, To, Sp,
-            Call("IsLeast", counts, Call("M", s, k)));
+            Open, Call("IsLeast", counts, Call("M", s, k)), Sp, Land, Sp,
+            new Formula.Relation(Call("M", s, k), FormulaRelationOperator.MemberOf,
+                Call("BoundedCounts", s, k)), Close);
         return Seq(Forall, Sp, s, Comma, k, Colon, Sp, F.Id("Nat"), Comma, Sp, D(0), Sp, Lt, Sp,
             s, Sp, To, Sp, Open, Open, empty, Close, Sp, Land, Sp, Open, least, Close, Close);
     }

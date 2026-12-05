@@ -21,7 +21,7 @@ internal arcs and consecutive DDM labeling of a finite oriented base and
 assign the ornament the next $k$ labels. Require the joined graph to be
 oriented and DDM with exactly $s$ base vertices incident to cross arcs. The
 minimum counts only arcs with both endpoints in the ornament. The base order
-is unrestricted, and isolated vertices are allowed. [Question 1.11](https://arxiv.org/html/2611.10196v1#S1.Thmtheorem11) · [Definition 4.1](https://arxiv.org/html/2611.10196v1#S4.Thmtheorem1) · [Issue #40454](https://github.com/the-omega-institute/trureturing/issues/40454)
+is unrestricted, and isolated vertices are allowed. The scope is $s>0$. [Question 1.11](https://arxiv.org/html/2611.10196v1#S1.Thmtheorem11) · [Definition 4.1](https://arxiv.org/html/2611.10196v1#S4.Thmtheorem1) · [Issue #40454](https://github.com/the-omega-institute/trureturing/issues/40454)
 
 ## Motivation
 
@@ -59,16 +59,20 @@ An edgeless base on labels $1,2$ supports all three positive minima. Use the
 directed cycle $3\to4\to5\to6\to3$ at one site, the arcs $4\to3$, $5\to3$,
 $3\to6$ at two sites and order four, and the arcs $4\to3$, $3\to7$ at two sites
 and order five. Append isolated vertices to extend the order of the first and
-third witnesses. For $s\ge3$, give signs $+1$ to base labels $1$ through $s-1$
-and sign $-1$ to their sum. The products with the four high signs $(+,-,-,+)$
-orient cross arcs with zero weight in both blocks, even with an edgeless
-ornament. [Formal result](../Blueprint/D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments.md)
+third witnesses. For $s\ge3$, start with equal-sum partitions
+$1+2=3$, $1+4=2+3$, $1+3+4=2+6$, and $4+7=1+2+3+5$ for $s=3,4,5,6$.
+Unused labels get sign zero. Appending four consecutive labels with signs
+$(+,-,-,+)$ preserves the zero signed sum and adds four sites. The resulting
+base order is $s$ for $s\equiv0,3\pmod4$ and $s+1$ for $s\equiv1,2\pmod4$.
+The products with the four high signs $(+,-,-,+)$ orient cross arcs with
+zero weight in both blocks, even with an edgeless ornament. [Formal result](../Blueprint/D5/S3/Combinatorics/EdgeLabeling/DDMOGGeneralizedOrnaments.md)
 
 ## Triage
 
-The feasible counts are empty for $k<4$. Otherwise the least count is four
+For $s>0$, the feasible counts are empty for $k<4$. Otherwise the least count is four
 for $s=1$, three for $s=2$ and $k=4$, two for $s=2$ and $k\ge5$, and zero
-for $s\ge3$. This scope uses the generalized attachment of Definition 4.1.
+for $s\ge3$. Every feasible minimum is attained on an edgeless base of order
+at most $s+1$, and at most $s$ when $s\equiv0,3\pmod4$. This scope uses the generalized attachment of Definition 4.1.
 
 ## ASSUMED-UNVERIFIED
 
