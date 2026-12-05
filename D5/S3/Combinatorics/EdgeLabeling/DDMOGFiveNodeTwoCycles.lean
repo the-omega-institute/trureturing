@@ -4,12 +4,12 @@
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
    utility: none
-   digest: The base order and sign counts forced by five balanced classes on sixteen labels. -/
+   digest: The minimum common length of two directed cycles with five attachments. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFamilies
 
-/-! The order of any base supporting two directed octagons in the
-five-attachment case of Question 1.10 of arXiv:2611.10196v1. -/
+/-! The least common length of two directed cycles in the five-attachment case of
+Question 1.10 of arXiv:2611.10196v1. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -832,9 +832,11 @@ private theorem listed_weight_of_row (e : Fin 2 × Fin 8 ≃ Fin 16)
   obtain ⟨p, hp, ks, perm, sum, agrees⟩ := partitionWeight_of_row e bal five fits
   exact ⟨p, hp, ks, legalSignatures_complete perm sum, agrees⟩
 
-private def followRow (w : ℤ → ℤ) : ℕ → ℤ → ℤ → List ℤ
-  | 0, a, b => [a, b]
-  | n + 1, a, b => a :: followRow w n b (a - w b)
+private def followRow (w : ℤ → ℤ) : ℕ → ℤ → ℤ → Option (List ℤ)
+  | 0, a, b => some [a, b]
+  | n + 1, a, b =>
+    let c := a - w b
+    if 6 ≤ c ∧ c ≤ 21 then (followRow w n b c).map (a :: ·) else none
 
 private def closesRow (w : ℤ → ℤ) : List ℤ → Bool
   | [a, b, _, _, _, _, g, h] => g - w h == a && h - w a == b
@@ -842,8 +844,8 @@ private def closesRow (w : ℤ → ℤ) : List ℤ → Bool
 
 private def octagonRows (w : ℤ → ℤ) (allowed : List ℤ) (first : ℤ) : List (List ℤ) :=
   (allowed.erase first).filterMap fun second =>
-    let row := followRow w 6 first second
-    if row.Nodup ∧ row.all allowed.contains ∧ closesRow w row then some row else none
+    (followRow w 6 first second).filter fun row =>
+      closesRow w row && row.all allowed.contains && decide row.Nodup
 
 private def secondOctagon (w : ℤ → ℤ) (remaining : List ℤ) : Bool :=
   match remaining with
@@ -864,6 +866,7 @@ private theorem twoRows_of_mem {w : ℤ → ℤ} {row : List ℤ}
 
 private theorem octagonRows_complete (w : ℤ → ℤ) (allowed : List ℤ) (a : Fin 8 → ℤ)
     (injective : Function.Injective a) (within : ∀ i, a i ∈ allowed)
+    (range : ∀ i, 6 ≤ a i ∧ a i ≤ 21)
     (step : ∀ i : Fin 8, a i - w (a (i + 1)) = a (i + 2)) :
     List.ofFn a ∈ octagonRows w allowed (a 0) := by
   have h01 : a 1 ≠ a 0 := fun h => (by decide : (1 : Fin 8) ≠ 0) (injective h)
@@ -876,9 +879,9 @@ private theorem octagonRows_complete (w : ℤ → ℤ) (allowed : List ℤ) (a :
   have h5 : a 5 - w (a 6) = a 7 := step 5
   have h6 : a 6 - w (a 7) = a 0 := step 6
   have h7 : a 7 - w (a 0) = a 1 := step 7
-  have row : followRow w 6 (a 0) (a 1) = List.ofFn a := by
-    change followRow w 6 (a 0) (a 1) = [a 0, a 1, a 2, a 3, a 4, a 5, a 6, a 7]
-    simp only [followRow, h0, h1, h2, h3, h4, h5]
+  have row : followRow w 6 (a 0) (a 1) = some (List.ofFn a) := by
+    change followRow w 6 (a 0) (a 1) = some [a 0, a 1, a 2, a 3, a 4, a 5, a 6, a 7]
+    simp only [followRow, h0, h1, h2, h3, h4, h5, range, true_and, ite_true, Option.map_some]
   have close : closesRow w (List.ofFn a) = true := by
     change (a 6 - w (a 7) == a 0 && a 7 - w (a 0) == a 1) = true
     simp [h6, h7]
@@ -889,7 +892,9 @@ private theorem octagonRows_complete (w : ℤ → ℤ) (allowed : List ℤ) (a :
     exact List.contains_iff_mem.mpr (within i)
   apply List.mem_filterMap.mpr
   refine ⟨a 1, next_mem, ?_⟩
-  rw [row, ite_eq_left ⟨List.nodup_ofFn.mpr injective, within_all, close⟩]
+  rw [row]
+  apply Option.filter_some_pos
+  simp only [close, within_all, List.nodup_ofFn.mpr injective, decide_true, Bool.and_self]
 
 private theorem twoRows_complete (w : ℤ → ℤ) (e : Fin 2 × Fin 8 ≃ Fin 16)
     (agrees : ∀ v, w (octagonLabel e v) = rowWeight e v) : twoRows w = true := by
@@ -915,13 +920,18 @@ private theorem twoRows_complete (w : ℤ → ℤ) (e : Fin 2 × Fin 8 ≃ Fin 1
   have injective (r : Fin 2) (start : Fin 8) : Function.Injective (rotated r start) := by
     intro i j h
     exact add_left_cancel (congrArg Prod.snd (L.injective h))
+  have range (r : Fin 2) (start i : Fin 8) : 6 ≤ rotated r start i ∧ rotated r start i ≤ 21 := by
+    change 6 ≤ (label 5 e (r, start + i) : ℤ) ∧ (label 5 e (r, start + i) : ℤ) ≤ 21
+    have := (e (r, start + i)).isLt
+    simp only [label]
+    omega
   have recurrence (r : Fin 2) (start i : Fin 8) :
       rotated r start i - w (rotated r start (i + 1)) = rotated r start (i + 2) := by
     simpa only [rotated, add_assoc] using step r (start + i)
   let firstRow := List.ofFn (rotated r start)
   have first_found : firstRow ∈ octagonRows w octagonLabels 6 := by
     have h := octagonRows_complete w octagonLabels (rotated r start) (injective r start)
-      (fun i => labels (r, start + i)) (recurrence r start)
+      (fun i => labels (r, start + i)) (range r start) (recurrence r start)
     simpa only [firstRow, rotated, add_zero, hstart] using h
   let remaining := withoutLabels octagonLabels firstRow.toFinset
   have remains_other (r' : Fin 2) (ne : r' ≠ r) (i : Fin 8) : L (r', i) ∈ remaining := by
@@ -956,7 +966,7 @@ private theorem twoRows_complete (w : ℤ → ℤ) (e : Fin 2 × Fin 8 ≃ Fin 1
       simp only [decide_eq_true_eq, List.mem_toFinset] at not_in_row
       exact not_in_row (hj ▸ h)
     have found := octagonRows_complete w remaining (rotated s j) (injective s j)
-      (fun i => remains_other s different (j + i)) (recurrence s j)
+      (fun i => remains_other s different (j + i)) (range s j) (recurrence s j)
     have second_found : List.ofFn (rotated s j) ∈ octagonRows w (first :: tail) first := by
       simpa only [rotated, add_zero, hj, hrem] using found
     have nonempty := List.isEmpty_eq_false_iff_exists_mem.mpr ⟨_, second_found⟩
@@ -970,5 +980,34 @@ private theorem octagon_witness_in_search (e : Fin 2 × Fin 8 ≃ Fin 16)
     ∃ p ∈ sidePartitions, ∃ ks ∈ legalSignatures, twoRows (partitionWeight p ks) = true := by
   obtain ⟨p, hp, ks, hk, agrees⟩ := listed_weight_of_row e bal five fits
   exact ⟨p, hp, ks, hk, twoRows_complete _ e agrees⟩
+
+
+private def hasOctagons (p : SidePartition) : Bool :=
+  legalSignatures.any fun ks => twoRows (partitionWeight p ks)
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 30000000 in
+-- Kernel reduction checks the signed signatures and both seeded rows for each partition.
+private theorem noOctagonRows : sidePartitions.any hasOctagons = false := by
+  decide +kernel
+
+private theorem eight_not_mem : 8 ∉ DDMOGFiveNodeFamilies.fiveNodeLengths 2 := by
+  intro h
+  obtain ⟨_, e, fits, bal, five⟩ := twoCycles_fiveNode_bounds.2 8 h (by decide)
+  obtain ⟨p, hp, ks, hks, hrows⟩ := octagon_witness_in_search e bal five fits
+  have has : hasOctagons p = true := List.any_eq_true.mpr ⟨ks, hks, hrows⟩
+  have found : sidePartitions.any hasOctagons = true := List.any_eq_true.mpr ⟨p, hp, has⟩
+  rw [noOctagonRows] at found
+  exact Bool.noConfusion found
+
+/-- Ten is the least common length of two directed cycles that can support five
+attachments in the five-node doubly degree-magic ornament problem. -/
+private theorem twoCycles_fiveNode_minimum :
+    IsLeast (DDMOGFiveNodeFamilies.fiveNodeLengths 2) 10 := by
+  refine ⟨twoCycles_fiveNode_bounds.1, ?_⟩
+  intro L hL
+  by_contra! h
+  have hEight := (twoCycles_fiveNode_bounds.2 L hL h).1
+  exact eight_not_mem (hEight ▸ hL)
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeTwoCycles
