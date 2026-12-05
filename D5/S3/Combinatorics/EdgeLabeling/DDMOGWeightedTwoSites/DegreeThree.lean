@@ -7,6 +7,7 @@
    digest: Integer elimination for the six-active degree-three two-site obstruction. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.AceskaLortRippergerSparsest14
+import Mathlib.Data.Fintype.Fin
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.Permutation
 import Mathlib.Tactic.Ring
@@ -284,6 +285,7 @@ private def reflectPlacements (i : Fin 8) (ps : List (List (Fin 6))) : Expr :=
       #[mkApp (mkConst ``representative) (toExpr i), toExpr p, toExpr ps,
         reflectSystem i p false, reflectSystem i p true, reflectPlacements i ps]
 
+-- The structurally recursive enumeration can reduce in the kernel.
 private def kernelPlacements : List (List (Fin 6)) :=
   (List.finRange 6).permutations'.filter fun p =>
     listPlacement p 0 < listPlacement p 1 && listPlacement p 3 < listPlacement p 4
@@ -310,12 +312,12 @@ private def reflectPlacementShards (i : Fin 8) : ℕ → List (List (Fin 6)) →
     return mkAppN (mkConst ``checked_append) #[arcs, toExpr shard, toExpr rest, mkConst name, tail]
 
 open Lean Elab Tactic Meta in
-elab "check_placements" i:num : tactic => do
+local elab "check_placements" i:num : tactic => do
   let index : Fin 8 := Fin.ofNat 8 i.getNat
   let goal ← getMainGoal
   let ps := kernelPlacements
   let proof ← withOptions (Elab.async.set · false) <|
-    reflectPlacementShards index ((ps.length + 14) / 15) ps
+    reflectPlacementShards index ps.length ps
   goal.assign (mkExpectedPropHint proof (← goal.getType))
 
 set_option maxHeartbeats 0 in
@@ -408,6 +410,238 @@ are internal to the selected set. -/
 def Represents {V : Type*} (D : Digraph V) (e : Fin 6 ↪ V) (i : Fin 8) : Prop :=
   (∀ u v, D.Adj (e u) (e v) ↔ (u, v) ∈ representative i) ∧
   ∀ y ∉ Set.range e, ∀ u, ¬ D.Adj y (e u) ∧ ¬ D.Adj (e u) y
+
+/-! After naming the two exceptional vertices 0 and 1, the successors of 0
+determine which two entries to remove from the incoming-degree multiset.
+Permuting the five remaining targets assigns one outgoing arc to each other
+vertex. The asymmetry filter rules out loops and opposite arcs. -/
+
+private def arcIndex (arc : Fin 6 × Fin 6) : ℕ := 6 * arc.1.val + arc.2.val
+
+private theorem arcIndex_injective : Function.Injective arcIndex := by
+  rintro ⟨u, v⟩ ⟨x, y⟩ h
+  change 6 * u.val + v.val = 6 * x.val + y.val at h
+  refine Prod.ext (Fin.ext ?_) (Fin.ext ?_)
+  · change u.val = x.val; omega
+  · change v.val = y.val; omega
+
+private def arcMask : Arcs → ℕ
+  | [] => 0
+  | arc :: arcs => 2 ^ arcIndex arc ||| arcMask arcs
+
+private theorem testBit_arcMask (arcs : Arcs) (arc : Fin 6 × Fin 6) :
+    (arcMask arcs).testBit (arcIndex arc) = true ↔ arc ∈ arcs := by
+  induction arcs with
+  | nil => simp [arcMask]
+  | cons e es ih =>
+    simp [arcMask, Nat.testBit_two_pow, arcIndex_injective.eq_iff, eq_comm (a := e), ih]
+
+private def permuteArcs (p : Fin 6 → Fin 6) (arcs : Arcs) : Arcs :=
+  arcs.map fun (u, v) => (p u, p v)
+
+private def ordinaryPlacements : List (List (Fin 6)) :=
+  ([2, 3, 4, 5] : List (Fin 6)).permutations'.map fun p => 0 :: 1 :: p
+
+private theorem injective_of_mem_ordinaryPlacements (p : List (Fin 6))
+    (hp : p ∈ ordinaryPlacements) : Function.Injective (listPlacement p) := by
+  obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hp
+  let hperm : List.Perm (0 :: 1 :: q) (List.finRange 6) :=
+    (List.mem_permutations'.mp hq).cons 1 |>.cons 0
+  have hlen := hperm.length_eq
+  have hnodup := hperm.nodup_iff.mpr (List.nodup_finRange 6)
+  intro i j hij
+  have hi : i.val < (0 :: 1 :: q).length := by rw [hlen, List.length_finRange]; exact i.isLt
+  have hj : j.val < (0 :: 1 :: q).length := by rw [hlen, List.length_finRange]; exact j.isLt
+  apply Fin.ext
+  have heq : (0 :: 1 :: q : List (Fin 6)).get ⟨i.val, hi⟩ =
+      (0 :: 1 :: q : List (Fin 6)).get ⟨j.val, hj⟩ := by
+    simpa only [listPlacement, List.getElem?_eq_getElem hi, List.getElem?_eq_getElem hj,
+      Option.getD_some, List.get_eq_getElem] using hij
+  exact congrArg (fun k : Fin (0 :: 1 :: q).length => k.val)
+    (List.nodup_iff_injective_get.mp hnodup heq)
+
+private def graphRepresentatives : List ((Fin 8 × List (Fin 6)) × ℕ) :=
+  (List.finRange 8).flatMap fun i => ordinaryPlacements.map fun p =>
+    ((i, p), arcMask (permuteArcs (listPlacement p) (representative i)))
+
+private def outgoingArcs (a b : Fin 6) (targets : List (Fin 6)) : Arcs :=
+  (0, a) :: (0, b) :: ([1, 2, 3, 4, 5] : List (Fin 6)).zip targets
+
+private def incomingTargets : List (Fin 6) := [0, 1, 1, 2, 3, 4, 5]
+
+private def orientedCandidates (a b : Fin 6) : List Arcs :=
+  (((incomingTargets.erase a).erase b).permutations'.map (outgoingArcs a b)).filter
+    fun arcs => arcs.all fun (u, v) => !(arcs.contains (v, u))
+
+private def checkGraphs (a : Fin 6) : Bool :=
+  (List.finRange 6).all fun b =>
+    if a ≠ 0 ∧ a < b then
+      (orientedCandidates a b).all fun arcs =>
+        graphRepresentatives.any fun rep => rep.2 == arcMask arcs
+    else true
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 8192 in
+private theorem checked_graphs (a : Fin 6) : checkGraphs a = true := by
+  fin_cases a <;> decide +kernel
+
+private theorem exists_graph_rep_of_mem (a b : Fin 6) (ha : a ≠ 0) (hab : a < b)
+    (arcs : Arcs) (harcs : arcs ∈ orientedCandidates a b) :
+    ∃ (i : Fin 8) (p : Fin 6 ≃ Fin 6), ∀ u v,
+      (p u, p v) ∈ arcs ↔ (u, v) ∈ representative i := by
+  have hb := List.all_eq_true.mp (checked_graphs a) b (List.mem_finRange b)
+  rw [ite_eq_left (show a ≠ 0 ∧ a < b from ⟨ha, hab⟩)] at hb
+  obtain ⟨⟨⟨i, p⟩, m⟩, hm, hmask⟩ :=
+    List.any_eq_true.mp (List.all_eq_true.mp hb arcs harcs)
+  simp only [graphRepresentatives, List.mem_flatMap, List.mem_map] at hm
+  obtain ⟨j, _, q, hq, h⟩ := hm
+  cases h
+  have hmask' := beq_iff_eq.mp hmask
+  have hp := injective_of_mem_ordinaryPlacements p hq
+  let eqv := Equiv.ofBijective (listPlacement p) (Finite.injective_iff_bijective.mp hp)
+  refine ⟨i, eqv, fun u v => ?_⟩
+  rw [← testBit_arcMask, ← hmask', testBit_arcMask]
+  change (listPlacement p u, listPlacement p v) ∈ permuteArcs (listPlacement p) (representative i) ↔ _
+  simp [permuteArcs, List.mem_map, hp.eq_iff, Prod.ext_iff, Prod.exists]
+
+open Classical in
+private noncomputable def indicator (p : Prop) : ℕ := if p then 1 else 0
+
+private theorem ite_eq_indicator (p : Prop) [Decidable p] :
+    (if p then 1 else 0) = indicator p := by
+  by_cases hp : p <;> simp [indicator, hp]
+
+open Classical in
+private theorem exists_graph_rep (adj : Fin 6 → Fin 6 → Prop) (hor : Std.Asymm adj)
+    (hout : ∀ u, ((Finset.univ : Finset (Fin 6)).filter (adj u)).card =
+      if u = 0 then 2 else 1)
+    (hin : ∀ v, ((Finset.univ : Finset (Fin 6)).filter (fun u => adj u v)).card =
+      if v = 1 then 2 else 1) :
+    ∃ (i : Fin 8) (p : Fin 6 ≃ Fin 6), ∀ u v, adj (p u) (p v) ↔
+      (u, v) ∈ representative i := by
+  classical
+  obtain ⟨a, b, hne, hab⟩ := Finset.card_eq_two.mp (by simpa using hout 0)
+  have hzero (v : Fin 6) : adj 0 v ↔ v = a ∨ v = b := by
+    have h := Finset.ext_iff.mp hab v
+    simpa only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+      Finset.mem_singleton] using h
+  suffices classify : ∀ (a b : Fin 6), a < b →
+      (∀ v, adj 0 v ↔ v = a ∨ v = b) →
+      ∃ (i : Fin 8) (p : Fin 6 ≃ Fin 6), ∀ u v, adj (p u) (p v) ↔
+        (u, v) ∈ representative i by
+    rcases lt_or_gt_of_ne hne with h | h
+    · exact classify a b h hzero
+    · exact classify b a h (fun v => (hzero v).trans or_comm)
+  clear hzero a b hne hab
+  intro a b hab hzero
+  have ha : a ≠ 0 := by
+    intro h
+    have hadj := (hzero 0).mpr (Or.inl h.symm)
+    exact (hor.asymm 0 0 hadj) hadj
+  have hs (u : Fin 6) (hu : u ≠ 0) : ∃ t, ∀ v, adj u v ↔ v = t := by
+    obtain ⟨t, ht⟩ := Finset.card_eq_one.mp (by simpa [hu] using hout u)
+    exact ⟨t, fun v => by
+      simpa only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+        using Finset.ext_iff.mp ht v⟩
+  have h1 := hs 1 (by decide)
+  have h2 := hs 2 (by decide)
+  have h3 := hs 3 (by decide)
+  have h4 := hs 4 (by decide)
+  have h5 := hs 5 (by decide)
+  obtain ⟨t1, ht1⟩ := h1
+  obtain ⟨t2, ht2⟩ := h2
+  obtain ⟨t3, ht3⟩ := h3
+  obtain ⟨t4, ht4⟩ := h4
+  obtain ⟨t5, ht5⟩ := h5
+  let targets : List (Fin 6) := [t1, t2, t3, t4, t5]
+  let arcs := outgoingArcs a b targets
+  have hmem (u v : Fin 6) : adj u v ↔ (u, v) ∈ arcs := by
+    fin_cases u <;>
+      simp [arcs, outgoingArcs, targets, hzero, ht1, ht2, ht3, ht4, ht5, Prod.ext_iff]
+  have hperm : List.Perm (a :: b :: targets) incomingTargets := by
+    refine List.perm_iff_count.mpr fun v => ?_
+    have hdeg := hin v
+    simp only [Fin.card_filter_univ_succ', Finset.univ_eq_empty, Finset.filter_empty,
+      Finset.card_empty, add_zero] at hdeg
+    change (if adj 0 v then 1 else 0) + ((if adj 1 v then 1 else 0) +
+      ((if adj 2 v then 1 else 0) + ((if adj 3 v then 1 else 0) +
+      ((if adj 4 v then 1 else 0) + (if adj 5 v then 1 else 0))))) =
+        if v = 1 then 2 else 1 at hdeg
+    rw [hzero, ht1, ht2, ht3, ht4, ht5] at hdeg
+    have htarg : incomingTargets.count v = if v = 1 then 2 else 1 := by
+      fin_cases v <;> decide
+    rw [htarg]
+    have hflip (x : Fin 6) : indicator (x = v) = indicator (v = x) :=
+      congrArg indicator (propext eq_comm)
+    have hsplit : indicator (v = a ∨ v = b) = indicator (v = a) + indicator (v = b) := by
+      by_cases hv : v = a <;> by_cases hw : v = b
+      · exact (hab.ne (hv.symm.trans hw)).elim
+      all_goals simp [indicator, hv, hw, hab.ne, hab.ne.symm]
+    simp only [targets, List.count_cons, beq_iff_eq, List.count_nil, ite_eq_indicator,
+      hflip, zero_add]
+    simp only [ite_eq_indicator, hsplit] at hdeg
+    omega
+  have htargets : targets ∈ ((incomingTargets.erase a).erase b).permutations' := by
+    apply List.mem_permutations'.mpr
+    simpa using (hperm.erase a).erase b
+  have hcand : arcs ∈ orientedCandidates a b := by
+    apply List.mem_filter.mpr
+    refine ⟨List.mem_map.mpr ⟨targets, htargets, rfl⟩, List.all_eq_true.mpr ?_⟩
+    rintro ⟨u, v⟩ huv
+    simpa using fun h => hor.asymm u v ((hmem u v).mpr huv) ((hmem v u).mpr h)
+  obtain ⟨i, p, hrep⟩ := exists_graph_rep_of_mem a b ha hab arcs hcand
+  exact ⟨i, p, fun u v => (hmem (p u) (p v)).trans (hrep u v)⟩
+
+open Classical in
+/-- An isolated six-vertex support with one extra outgoing arc and one extra
+incoming arc at distinct vertices is isomorphic to one of the eight representatives. -/
+theorem exists_represents_of_degree_three {V : Type*} (D : Digraph V) (e : Fin 6 ↪ V)
+    (source sink : Fin 6) (hne : source ≠ sink)
+    (hor : Std.Asymm fun u v => D.Adj (e u) (e v))
+    (hout : ∀ u, ((Finset.univ : Finset (Fin 6)).filter (fun v => D.Adj (e u) (e v))).card =
+      if u = source then 2 else 1)
+    (hin : ∀ v, ((Finset.univ : Finset (Fin 6)).filter (fun u => D.Adj (e u) (e v))).card =
+      if v = sink then 2 else 1)
+    (houtside : ∀ y ∉ Set.range e, ∀ u, ¬ D.Adj y (e u) ∧ ¬ D.Adj (e u) y) :
+    ∃ (i : Fin 8) (p : Fin 6 ≃ Fin 6), Represents D (p.toEmbedding.trans e) i := by
+  classical
+  let front := Equiv.swap (0 : Fin 6) source
+  have hfront : front 0 = source := Equiv.swap_apply_left _ _
+  have hpre : front.symm sink ≠ 0 := by
+    intro h
+    apply hne
+    rw [← hfront, ← h, front.apply_symm_apply]
+  let order := (Equiv.swap 1 (front.symm sink)).trans front
+  have hzero : order 0 = source := by
+    change front (Equiv.swap 1 (front.symm sink) 0) = source
+    rw [Equiv.swap_apply_of_ne_of_ne (by decide) hpre.symm, hfront]
+  have hone : order 1 = sink := by simp [order]
+  have card_reindex (P : Fin 6 → Prop) :
+      ((Finset.univ : Finset (Fin 6)).filter (fun u => P (order u))).card =
+        ((Finset.univ : Finset (Fin 6)).filter P).card := by
+    rw [← Finset.card_map order.toEmbedding]
+    congr 1
+    ext v
+    simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and, Equiv.toEmbedding_apply]
+    exact ⟨fun ⟨x, hx, heq⟩ => heq ▸ hx,
+      fun hv => ⟨order.symm v, by simpa using hv, order.apply_symm_apply v⟩⟩
+  let adj := fun u v => D.Adj (e (order u)) (e (order v))
+  obtain ⟨i, p, hp⟩ := exists_graph_rep adj
+    ⟨fun u v h => hor.asymm (order u) (order v) h⟩
+    (fun u => by
+      change ((Finset.univ : Finset (Fin 6)).filter
+        (fun v => D.Adj (e (order u)) (e (order v)))).card = _
+      rw [card_reindex (fun v => D.Adj (e (order u)) (e v)), hout]
+      simp only [← hzero, order.injective.eq_iff])
+    (fun v => by
+      change ((Finset.univ : Finset (Fin 6)).filter
+        (fun u => D.Adj (e (order u)) (e (order v)))).card = _
+      rw [card_reindex (fun u => D.Adj (e u) (e (order v))), hin]
+      simp only [← hone, order.injective.eq_iff])
+  let relabel := p.trans order
+  refine ⟨i, relabel, hp, fun y hy u => houtside y ?_ (relabel u)⟩
+  rintro ⟨v, rfl⟩
+  exact hy ⟨relabel.symm v, by simp⟩
 
 private theorem sum_on_embedding {V : Type*} [Fintype V] (e : Fin 6 ↪ V)
     (f : V → ℤ) (hout : ∀ y ∉ Set.range e, f y = 0) :
@@ -565,6 +799,8 @@ theorem result : ¬ claim := by
       cases t <;> fin_cases j <;> simp [tripleWeights]
     · exact ⟨hvalid.1, hvalid.2.1, fun j => hvalid.2.2.1 _, hvalid.2.2.2⟩
 
+#print axioms checked_representative
+#print axioms exists_represents_of_degree_three
 #print axioms claim
 #print axioms result
 
