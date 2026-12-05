@@ -1,5 +1,6 @@
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.Certificate13
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks
 
 /-! Lower bounds for one directed cycle with four attachment nodes in Question 1.10
 of Aceska, Lort, Ripperger and Wilcher (arXiv:2611.10196v1). -/
@@ -268,5 +269,34 @@ theorem oneCycle_fourNode_length_ge_fifteen {V : Type} [Fintype V]
     exact ⟨hn, Or.inr ⟨rfl, by omega, even⟩⟩
 
 #print axioms oneCycle_fourNode_length_ge_fifteen
+
+/-- The same directed sixteen-cycle attaches at four vertices of every oriented
+DDM base of order four with its specified consecutive labeling. -/
+theorem oneCycle_fourNode_attains_sixteen {V : Type} [Fintype V]
+    {G : Digraph V} {g : V → ℤ} (hG : Std.Asymm G.Adj) (hg : IsDDMLabeling G g)
+    (hn : Fintype.card V = 4) :
+    ∃ h, WeightedSum.UnshiftedAttachment 4 G g (WeightedSum.cycles 1 16) h := by
+  apply (WeightedSum.exists_cycleLabelAt_iff_attachment (L := 16) (by decide) hG hg).mp
+  rw [hn]
+  let e := OrnamentBlocks.table (p := 1) (L := 16)
+    #v[0, 13, 1, 14, 4, 11, 3, 15, 5, 12, 7, 10, 6, 8, 2, 9] (by decide)
+  have support : magnitudes (rowWeight e) = {1, 2, 3, 4} := by decide
+  refine ⟨oneBased e, (cycleLabelAt_iff (by decide) 4 e).mpr ⟨by decide, ?_, ?_⟩⟩
+  · let sums : Fin 4 → ℕ := ![31, 37, 19, 13]
+    have signSums : ∀ i : Fin 4,
+        (∑ v ∈ positive (rowWeight e) (i.val + 1), label 4 e v) = sums i ∧
+        (∑ v ∈ negative (rowWeight e) (i.val + 1), label 4 e v) = sums i := by decide
+    intro k hk
+    rw [support] at hk
+    simp only [mem_insert, mem_singleton] at hk
+    let i : Fin 4 := ⟨k - 1, by omega⟩
+    have hi : i.val + 1 = k := by dsimp [i]; omega
+    have hs := signSums i
+    rw [hi] at hs
+    exact hs.1.trans hs.2.symm
+  · rw [support]
+    decide
+
+#print axioms oneCycle_fourNode_attains_sixteen
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle
