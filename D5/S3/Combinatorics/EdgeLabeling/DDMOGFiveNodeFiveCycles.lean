@@ -6,6 +6,15 @@
    utility: none
    digest: Attained minimum common length for five directed cycles with five attachment nodes. -/
 
+/-
+fiveCycles_fiveNode_minimum
+  proof_shape: content
+  escape_witness: fifteen_impossible excludes five balanced triples at base order at least five.
+  admission_basis: open-problem-resolution
+  Direct frozen dependencies: D5/S3/Combinatorics/EdgeLabeling/DDMOGThreeNodeOrnaments.
+five_offsets_sum_le and fifteen_impossible are content helpers used in the length lower bound.
+-/
+
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.OrnamentBlocks
 
 /-! The five-cycle, five-attachment case of Question 1.10 of arXiv:2611.10196v1. -/
@@ -21,6 +30,19 @@ namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFiveCycles
 open DDMOGThreeNodeOrnaments
 open DDMOGThreeNodeOrnaments.OrnamentBlocks
 open AceskaLortRippergerSparsest14
+
+private theorem five_offsets_sum_le (s : Finset (Fin 15)) (hcard : s.card = 5) :
+    (∑ i ∈ s, (i.val + 1)) ≤ 65 := by
+  have excess : (∑ i : Fin 15, (i.val - 9)) = 15 := by decide
+  have upper : (∑ i ∈ s, (i.val - 9)) ≤ 15 := calc
+    (∑ i ∈ s, (i.val - 9)) ≤ ∑ i : Fin 15, (i.val - 9) :=
+      sum_le_sum_of_subset (subset_univ s)
+    _ = 15 := excess
+  calc
+    (∑ i ∈ s, (i.val + 1)) ≤ ∑ i ∈ s, (10 + (i.val - 9)) :=
+      sum_le_sum (fun i _ => by omega)
+    _ = 50 + ∑ i ∈ s, (i.val - 9) := by simp [sum_add_distrib, hcard]
+    _ ≤ 65 := by omega
 
 private theorem fifteen_impossible {α : Type*} [Fintype α] {n : ℕ}
     (e : α ≃ Fin 15) (w : α → ℤ) (hn : 5 ≤ n) (bal : Balanced n e w)
@@ -55,21 +77,16 @@ private theorem fifteen_impossible {α : Type*} [Fintype α] {n : ℕ}
         (sum_groups w (label n e)).symm
       _ = ∑ k ∈ (magnitudes w).attach, ∑ x ∈ group w k.val, label n e x :=
         (sum_attach _ (fun k => ∑ x ∈ group w k, label n e x)).symm
-      _ = ∑ k ∈ (magnitudes w).attach, 2 * (n + ((offset k).val + 1)) :=
-        sum_congr rfl (fun k _ => by simpa only [offset, label, Nat.add_assoc] using hsum k)
+      _ = ∑ k ∈ (magnitudes w).attach, 2 * (n + ((offset k).val + 1)) := by
+        refine sum_congr rfl (fun k _ => ?_)
+        change _ = 2 * (n + ((e (vertex k)).val + 1))
+        simpa only [label, Nat.add_assoc] using hsum k
       _ = 2 * (5 * n + ∑ i ∈ selected, (i.val + 1)) := by
         have mapped := sum_map (magnitudes w).attach offset (fun i => n + (i.val + 1))
         change (∑ i ∈ selected, (n + (i.val + 1))) = _ at mapped
         rw [← mul_sum, ← mapped, sum_add_distrib]
         simp [hcard, Nat.mul_comm]
-  have excess : (∑ i : Fin 15, (i.val - 9)) = 15 := by decide
-  have upper : (∑ i ∈ selected, (i.val - 9)) ≤ 15 := by
-    exact (sum_le_sum_of_subset (f := fun i => i.val - 9) (subset_univ selected)).trans_eq excess
-  have bound : (∑ i ∈ selected, (i.val + 1)) ≤ 65 := calc
-    (∑ i ∈ selected, (i.val + 1)) ≤ ∑ i ∈ selected, (10 + (i.val - 9)) :=
-      sum_le_sum (fun i _ => by omega)
-    _ = 50 + ∑ i ∈ selected, (i.val - 9) := by simp [sum_add_distrib, hcard]
-    _ ≤ 65 := by omega
+  have bound := five_offsets_sum_le selected hcard
   omega
 
 /-- Every finite oriented DDM base with at least five vertices admits five directed

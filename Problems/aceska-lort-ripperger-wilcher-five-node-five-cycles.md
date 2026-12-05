@@ -5,7 +5,7 @@ doi: 10.48550/arXiv.2611.10196
 url: https://arxiv.org/abs/2611.10196v1
 triage: theorem
 motivation_gids:
-  - D5/S3/Combinatorics/EdgeLabeling/DDMOGFiveNodeFiveCycles.fiveCycles_fiveNode_minimum
+  - D5/S3/Combinatorics/EdgeLabeling/DDMOGFourNodeThreeCycles.threeCycles_fourNode_minimum
 ---
 
 # Minimum length for five directed cycles with five attachment nodes
@@ -62,6 +62,9 @@ contradicts the theorem.
 
 ## Evidence
 
+The Lean result is
+`D5/S3/Combinatorics/EdgeLabeling/DDMOGFiveNodeFiveCycles.fiveCycles_fiveNode_minimum`.
+
 Use the cyclic offset rows $(1,2,5,4)$, $(3,8,7,6)$, $(9,10,14,13)$,
 $(11,15,16,12)$, and $(17,19,18,20)$, adding $n$ to each offset.
 The rows use $1$ through $20$ exactly once. For magnitudes $1$ through $5$,
@@ -74,6 +77,8 @@ through $5$, these rows with $n=5$ give an explicit 25-vertex join with
 20 cycle arcs, 20 cross arcs, and zero weight at every vertex.
 
 ## Triage
+
+### What the settlement shows
 
 The attained minimum is $L=4$. Every feasible attachment has $n\ge5$.
 The same offsets attain length four on every labeled finite oriented DDM

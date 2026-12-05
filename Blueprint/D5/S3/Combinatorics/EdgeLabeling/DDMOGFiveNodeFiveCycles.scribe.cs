@@ -44,13 +44,9 @@ internal sealed class DDMOGFiveNodeFiveCyclesDocument : IScribeDocumentDefinitio
                     + "Their common offset sums are 37, 8, 25, 10, and 25, respectively. Adding n "
                     + "adds 2n to both sums at each magnitude. The attachment therefore works for every "
                     + "labeled oriented DDM base of order at least five.")),
-                Paragraph(Text("In the formula, G_0 is the edgeless digraph on Fin 5 and g_0 sends each "
-                    + "vertex i to the integer i.val + 1. The same rows with n = 5 give the attaining "
-                    + "labeling for this base."))),
-            DescribeRole.Theorem,
-            openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-five-node-five-cycles"),
-                ResolutionKind.Proved)))));
+                Paragraph(Text("The edgeless digraph on Fin 5 is labeled by i.val + 1. "
+                    + "The same rows with n = 5 give the attaining labeling for this base."))),
+            DescribeRole.Theorem))));
 
     private static Formula Statement()
     {
@@ -68,8 +64,12 @@ internal sealed class DDMOGFiveNodeFiveCyclesDocument : IScribeDocumentDefinitio
             And(attainment, lower)));
         var allBases = All("V", F.Id("Type"), Seq(OpenBracket, Call("Fintype", vertices), CloseBracket, Sp,
             All("G", graphType, All("g", labelType, labeledBase))));
-        var edgeless = Seq(F.Id("G"), Underscore, D(0));
-        var consecutive = Seq(F.Id("g"), Underscore, D(0));
+        var five = Call("Fin", D(5));
+        var edgeless = Parenthesized(Seq(Perp, Colon, Sp, Call("Digraph", five)));
+        var i = F.Id("i");
+        var value = Apply(Qualified("Int", "ofNat"), Apply(Qualified("Fin", "val"), i));
+        var consecutive = Parenthesized(Seq(Parenthesized(Seq(i, Colon, Sp, five)),
+            Sp, Mapsto, Sp, value, Plus, D(1)));
         var orderFive = And(Oriented(edgeless), And(Call("IsDDMLabeling", edgeless, consecutive),
             Attachment(edgeless, consecutive, D(4))));
         return And(allBases, orderFive);
@@ -95,6 +95,7 @@ internal sealed class DDMOGFiveNodeFiveCyclesDocument : IScribeDocumentDefinitio
         new Formula.Logic(left, FormulaLogicOperator.And, right);
     private static Formula Implies(Formula left, Formula right) =>
         new Formula.Logic(left, FormulaLogicOperator.Implies, right);
+    private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);
     private static Formula Name(string name) => Seq(Operatorname, Grp(F.Id(name)));
     private static Formula Qualified(string qualifier, string name) => Seq(Name(qualifier), Dot, Name(name));
     private static Formula Call(string name, params Formula[] args) => Apply(Name(name), args);
