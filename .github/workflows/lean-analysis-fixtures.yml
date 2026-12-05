@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - retired-ci-cache-reg
+          - retired-cache-reg-workspace
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-ci-cache-reg' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'retired-cache-reg-workspace' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,11 +239,11 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  retired-ci-cache-reg:
+  retired-cache-reg-workspace:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'retired-ci-cache-reg' &&
-      github.ref == 'refs/heads/integration-ci-retired-ci-cache-reg-3f7bcdaafd'
+      inputs.suite == 'retired-cache-reg-workspace' &&
+      github.ref == 'refs/heads/integration-ci-retired-cache-reg-workspace-3f7bcdaafd'
     permissions:
       contents: read
       actions: read
@@ -279,13 +279,13 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/retired-ci-cache-reg
+          sparse-checkout: .github/fixtures/retired-cache-reg-workspace
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
         working-directory: .
         run: |
-          cp controller/.github/fixtures/retired-ci-cache-reg/replay.py "$RUNNER_TEMP/test-scope-replay.py"
-          cp controller/.github/fixtures/retired-ci-cache-reg/targets.txt "$RUNNER_TEMP/retired-targets"
+          cp controller/.github/fixtures/retired-cache-reg-workspace/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+          cp controller/.github/fixtures/retired-cache-reg-workspace/targets.txt "$RUNNER_TEMP/retired-targets"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
@@ -365,7 +365,24 @@ jobs:
           test "$(wc -l < "$RUNNER_TEMP/retired-targets")" -eq 6617
           make install-tools
           mkdir -p .lake
-          cp -al ../business/.lake/packages .lake/packages
+          cp -a --reflink=auto ../business/.lake/packages .lake/packages
+          mkdir -p "$RUNNER_TEMP/test-scope-replay"
+          command -v git
+          command -v lake
+          lake -d Reg env true
+          MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml mise -C .config/mise/conf.d exec http:trureturing-interface-inventory -- trureturing-interface-inventory "$PWD" > "$RUNNER_TEMP/test-scope-replay/donor-interface.json"
+          python3 - <<'PYDATA'
+          import json, os, subprocess
+          from pathlib import Path
+          root=Path.cwd()
+          pin,=[p for p in json.loads(Path('Reg/lake-manifest.json').read_bytes())['packages'] if p['name']=='leanInspectorInterface']
+          inventory=json.loads((Path(os.environ['RUNNER_TEMP'])/'test-scope-replay/donor-interface.json').read_bytes())
+          pkg=Path('.lake/packages/leanInspectorInterface')
+          assert inventory['revision']==pin['rev']==subprocess.check_output(['git','-C',pkg,'rev-parse','HEAD'],text=True).strip()
+          assert subprocess.check_output(['git','-C',pkg,'remote','get-url','origin'],text=True).strip()==pin['url']
+          assert len(inventory['sources'])==5 and all((root/p).is_file() for p in inventory['sources'])
+          print('DONOR_INTERFACE',pin['rev'],len(inventory['sources']),flush=True)
+          PYDATA
       - name: Restore verified project compilers through the registered CI reader
         uses: ./cache-donor/.github/actions/lean-report-cache
         env:
@@ -407,7 +424,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: retired-ci-cache-reg-${{ matrix.entry }}
+          name: retired-cache-reg-workspace-${{ matrix.entry }}
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/
