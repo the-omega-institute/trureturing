@@ -784,4 +784,52 @@ private theorem partitionWeight_of_row (e : Fin 2 × Fin 8 ≃ Fin 16)
   simp at sum_eq ⊢
   omega
 
+private def baseMagnitudes : List ℕ := [1, 2, 3, 4, 5]
+
+private def signedChoices : ℕ → List ℕ → List (List ℤ)
+  | 0, _ => [[]]
+  | fuel + 1, remaining =>
+    remaining.flatMap fun (k : ℕ) =>
+      [(k : ℤ), -(k : ℤ)].flatMap fun z =>
+        (signedChoices fuel (remaining.erase k)).map (z :: ·)
+
+private def legalSignatures : List (List ℤ) :=
+  (signedChoices 5 baseMagnitudes).filter fun ks => (ks.take 4).sum = 0
+
+private theorem signedChoices_complete (ks : List ℤ) (remaining : List ℕ)
+    (distinct : (ks.map Int.natAbs).Nodup)
+    (available : ks.map Int.natAbs ⊆ remaining) :
+    ks ∈ signedChoices ks.length remaining := by
+  induction ks generalizing remaining with
+  | nil => simp [signedChoices]
+  | cons z zs ih =>
+    have hd := List.nodup_cons.mp distinct
+    have hz : z.natAbs ∈ remaining := available (by simp)
+    have signs : z = (z.natAbs : ℤ) ∨ z = -(z.natAbs : ℤ) := Int.natAbs_eq_iff.mp rfl
+    have support : zs.map Int.natAbs ⊆ remaining.erase z.natAbs := by
+      intro m hm
+      have hne : m ≠ z.natAbs := fun h => hd.1 (h ▸ hm)
+      exact List.mem_erase_of_ne hne |>.mpr (available (List.mem_cons_of_mem _ hm))
+    change z :: zs ∈ signedChoices (zs.length + 1) remaining
+    rw [signedChoices, List.mem_flatMap]
+    exact ⟨z.natAbs, hz, List.mem_flatMap.mpr ⟨z, by simpa using signs,
+      List.mem_map.mpr ⟨zs, ih _ hd.2 support, rfl⟩⟩⟩
+
+private theorem legalSignatures_complete {ks : List ℤ}
+    (perm : (ks.map Int.natAbs).Perm baseMagnitudes) (zero : (ks.take 4).sum = 0) :
+    ks ∈ legalSignatures := by
+  have length : ks.length = 5 := by simpa [baseMagnitudes] using perm.length_eq
+  have distinct : (ks.map Int.natAbs).Nodup := perm.nodup_iff.mpr (by decide)
+  unfold legalSignatures
+  exact List.mem_filter.mpr ⟨length ▸ signedChoices_complete ks baseMagnitudes distinct perm.subset,
+    decide_eq_true zero⟩
+
+private theorem listed_weight_of_row (e : Fin 2 × Fin 8 ≃ Fin 16)
+    (bal : Balanced 5 e (rowWeight e)) (five : (magnitudes (rowWeight e)).card = 5)
+    (fits : ∀ v, 0 < (rowWeight e v).natAbs ∧ (rowWeight e v).natAbs ≤ 5) :
+    ∃ p ∈ sidePartitions, ∃ ks ∈ legalSignatures,
+      ∀ v, partitionWeight p ks (octagonLabel e v) = rowWeight e v := by
+  obtain ⟨p, hp, ks, perm, sum, agrees⟩ := partitionWeight_of_row e bal five fits
+  exact ⟨p, hp, ks, legalSignatures_complete perm sum, agrees⟩
+
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeTwoCycles
