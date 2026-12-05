@@ -8,7 +8,7 @@ internal sealed class SmolicParameterRangeDocument : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Analytic/SmolicParameterRange.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumBounds/smolic2026spectralmeasures");
+        LibraryNoteRef.Create("D5/L/HilbertOperators/smolic2026spectralmeasures");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Smolić's auxiliary function is nonnegative on the real half-line throughout an explicit parameter rectangle, with zeros exactly at zero and pi.",
@@ -25,9 +25,9 @@ internal sealed class SmolicParameterRangeDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(Disp(Theorem())),
                 AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("Theorem A.4 proves the q = 0 specialization for p > 0 on the half-line. Theorem A.3 treats (p,q) = (2,1) on the whole real line. The displayed rectangle includes its four edges and gives the positive-area open rectangle (3/4,5/4) × (0,1/4) for the conjecture in §7.")),
-                    Paragraph(Text("Write y = x/π and N = 1 − cos(x). On 0 < x < 2π, divide y^p + (p/π)y^q sin(x) by N. The sign of its derivative is the sign of p[1 − y^(1+q−p)(1 − q sin(x)/x)] − x sin(x)/N. Half-angle bounds put x sin(x)/N above 2(1−y) to the left of π and below it to the right. The complementary power estimate uses 1+q−p ≤ 1, the nonnegative factor 1−q sin(x)/x, and |sin(x)| ≤ |x−π| on the first period. Since p(1+q) < 2, the quotient decreases to 1/2 at π and increases afterwards.")),
-                    Paragraph(Text("For x ≥ 2π, factor y^q out of the two powered terms. Here y^q ≥ 1, y^(p−q) ≥ √y > 7/5, and p/π < 2/5. The result is strict positivity by the lower bounds −1 for sine and cosine. Evaluating the original formula at 0 and π proves both zeros. The maximal parameter range remains open."))),
+                    Paragraph(Text("Theorem A.4 proves the q = 0 specialization for p > 0 on the half-line. Theorem A.3 treats (p,q) = (2,1) on the whole real line. The displayed rectangle includes its four edges and gives the open rectangle (3/4,3/2) × (0,1/4) of area 3/16. Its subrectangle with q ∈ (1/16,1/4) has both lower endpoints strictly positive.")),
+                    Paragraph(Text("Write y = x/π and N = 1 − cos(x). On 0 < x < 2π, divide y^p + (p/π)y^q sin(x) by N. The sign of its derivative is the sign of p[1 − y^(1+q−p)(1 − q sin(x)/x)] − x sin(x)/N. Half-angle bounds put x sin(x)/N above 2(1−y) to the left of π and below it to the right. The complementary power estimate uses 1+q−p ≤ 1, the nonnegative factor 1−q sin(x)/x, and |sin(x)| ≤ |x−π| on the first period. Since p(1+q) ≤ 15/8 < 2, the quotient decreases to 1/2 at π and increases afterwards.")),
+                    Paragraph(Text("For 2π ≤ x < 3π, sine is nonnegative and y^p > 1. For x ≥ 3π, factor y^q out of the two powered terms. Here y^q ≥ 1, y^(p−q) ≥ √y ≥ √3 > 3/2, and p/π < 1/2. These bounds give strict positivity throughout the tail. Evaluating the original formula at 0 and π proves both zeros. The maximal parameter range remains open."))),
                 DescribeRole.Theorem))));
 
     private static Formula X(string name) => F.Id(name);
@@ -50,7 +50,7 @@ internal sealed class SmolicParameterRangeDocument : IScribeDocumentDefinition
 
     private static Formula Theorem() => Seq(
         Forall, Sp, X("p"), Comma, X("q"), Comma, X("x"), Colon, Real, Comma, Sp,
-        Le(Ratio(D(3), D(4)), X("p")), Sp, Land, Sp, Le(X("p"), Ratio(D(5), D(4))), Sp, Land, Sp,
+        Le(Ratio(D(3), D(4)), X("p")), Sp, Land, Sp, Le(X("p"), Ratio(D(3), D(2))), Sp, Land, Sp,
         Le(D(0), X("q")), Sp, Land, Sp, Le(X("q"), Ratio(D(1), D(4))), Sp, Land, Sp,
         Le(D(0), X("x")), Sp, Implies, Sp,
         Le(D(0), Eta), Sp, Land, Sp, Parens(Seq(Eq(Eta, D(0)), Sp, Iff, Sp,

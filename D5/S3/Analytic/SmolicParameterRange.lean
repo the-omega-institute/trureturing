@@ -167,7 +167,7 @@ private lemma ratio_bracket {p q x : ℝ} (hp : 0 < p) (hq : 0 ≤ q)
       _ = _ := he
       _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left hs hq]
 
-private lemma first_period_pos {p q x : ℝ} (hp : p ∈ Icc (3 / 4 : ℝ) (5 / 4))
+private lemma first_period_pos {p q x : ℝ} (hp : p ∈ Icc (3 / 4 : ℝ) (3 / 2))
     (hq : q ∈ Icc (0 : ℝ) (1 / 4)) (hx : 0 < x) (hx' : x < 2 * π) (hne : x ≠ π) :
     0 < eta p q x := by
   have hp0 : 0 < p := by linarith [hp.1]
@@ -216,27 +216,37 @@ private lemma first_period_pos {p q x : ℝ} (hp : p ∈ Icc (3 / 4 : ℝ) (5 / 
   rw [mul_div_assoc]
   nlinarith only [hmin]
 
-private lemma tail_pos {p q x : ℝ} (hp : p ∈ Icc (3 / 4 : ℝ) (5 / 4))
+private lemma tail_pos {p q x : ℝ} (hp : p ∈ Icc (3 / 4 : ℝ) (3 / 2))
     (hq : q ∈ Icc (0 : ℝ) (1 / 4)) (hx : 2 * π ≤ x) :
     0 < eta p q x := by
   let y := x / π
   have hy : 2 ≤ y := (le_div_iff₀ pi_pos).2 hx
   have hy0 : 0 < y := by linarith
+  have hp0 : 0 < p := by linarith [hp.1]
+  rcases lt_or_ge x (3 * π) with hx' | hx'
+  · have hsin : 0 ≤ sin x := by
+      rw [show x = (x - 2 * π) + 2 * π by ring, sin_add_two_pi]
+      exact sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)
+    have hpow : 1 < y ^ p := Real.one_lt_rpow (by linarith) hp0
+    have hterm : 0 ≤ (2 * p / π) * y ^ q * sin x := by positivity
+    unfold eta
+    change 0 < cos x - 1 + 2 * y ^ p + (2 * p / π) * y ^ q * sin x
+    linarith only [neg_one_le_cos x, hpow, hterm]
+  have hy3 : 3 ≤ y := (le_div_iff₀ pi_pos).2 (by simpa using hx')
   have hy1 : 1 ≤ y := by linarith
   have hqpow : 1 ≤ y ^ q := Real.one_le_rpow hy1 hq.1
   have hpq : (1 / 2 : ℝ) ≤ p - q := by linarith [hp.1, hq.2]
-  have hsqrt : (7 / 5 : ℝ) < y ^ (1 / 2 : ℝ) := by
+  have hsqrt : (3 / 2 : ℝ) < y ^ (1 / 2 : ℝ) := by
     rw [← sqrt_eq_rpow]
     apply (lt_sqrt (by norm_num)).2
-    linarith
+    linarith only [hy3]
   have hpow := hsqrt.trans_le (rpow_le_rpow_of_exponent_le hy1 hpq)
-  have hcoeff : p / π < 2 / 5 := by
+  have hcoeff : p / π < 1 / 2 := by
     apply (div_lt_iff₀ pi_pos).2
-    linarith [hp.2, pi_gt_d2]
-  have hp0 : 0 ≤ p := by linarith [hp.1]
+    linarith [hp.2, pi_gt_three]
   have hsin : -(p / π) ≤ (p / π) * sin x := by
     simpa only [mul_neg_one] using mul_le_mul_of_nonneg_left (neg_one_le_sin x)
-      (div_nonneg hp0 pi_pos.le)
+      (div_nonneg hp0.le pi_pos.le)
   have hfactor : 1 < y ^ (p - q) + (p / π) * sin x := by linarith
   have hprod : 1 < y ^ q * (y ^ (p - q) + (p / π) * sin x) :=
     (one_mul (y ^ (p - q) + (p / π) * sin x) ▸ hfactor).trans_le
@@ -249,9 +259,9 @@ private lemma tail_pos {p q x : ℝ} (hp : p ∈ Icc (3 / 4 : ℝ) (5 / 4))
   rw [mul_div_assoc]
   nlinarith only [hprod, neg_one_le_cos x]
 
-/-- On the closed rectangle `[3/4,5/4] × [0,1/4]`, the auxiliary function is
+/-- On the closed rectangle `[3/4,3/2] × [0,1/4]`, the auxiliary function is
 nonnegative on the half-line and vanishes precisely at zero and π. -/
-theorem nonneg_and_zero_iff {p q x : ℝ} (hp : p ∈ Icc (3 / 4 : ℝ) (5 / 4))
+theorem nonneg_and_zero_iff {p q x : ℝ} (hp : p ∈ Icc (3 / 4 : ℝ) (3 / 2))
     (hq : q ∈ Icc (0 : ℝ) (1 / 4)) (hx : 0 ≤ x) :
     0 ≤ eta p q x ∧ (eta p q x = 0 ↔ x = 0 ∨ x = π) := by
   have hp0 : 0 < p := by linarith [hp.1]
