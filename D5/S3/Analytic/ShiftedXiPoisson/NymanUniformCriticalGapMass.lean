@@ -2,13 +2,12 @@
    generality: G
    mirror-B: D5/B/S3/Analytic/ShiftedXiPoisson/NymanUniformCriticalGapMass
    mirror-E: none(waiver:noncomputational-analytic-estimate)
-   anchors: [mathlib/module/Mathlib.Algebra.Ring.GeomSum]
+   anchors: []
    utility: none
    digest: Integrate the uniform remainder estimates at the paired critical spectral arguments. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanFourthGapFixedTail
 import D5.S3.Analytic.ShiftedXiPoisson.NymanUniformDepthDeficit
-import Mathlib.Algebra.Ring.GeomSum
 
 /-! # Uniform finite-cutoff bound for the fourth-gap critical mass -/
 
@@ -18,9 +17,9 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass
 
 open NymanFiniteGapMovingDepth (positiveRemainder reciprocalProduct)
 open NymanCriticalPairing (positiveRemainder_scale positiveRemainder_perm criticalKernel_integral)
-open NymanThreeGapSplitting (homogeneous_cons homogeneous_triple_le envelope rate)
+open NymanThreeGapSplitting (homogeneous_triple_le envelope rate)
 open NymanFiniteScaleTail (tetrahedronAverage tetrahedronAverage_eq tetrahedronExp)
-open NymanFourthGapSpectralTransfer (fourthGap_uniform_spectral_error)
+open NymanFourthGapSpectralTransfer (fourthGap_uniform_spectral_error weighted_cons_bound)
 open MeasureTheory Set
 open scoped BigOperators
 
@@ -34,50 +33,24 @@ private theorem weighted_tetrahedronAverage_bound (a b c : ℝ) :
   refine ⟨C + 12 * E, by positivity, ?_⟩
   intro k r hk hr hr'
   let w := 1 + (k : ℝ) * (1 - r)
-  let G := ∑ j ∈ Finset.range (k + 1), r ^ j
   let B := [r, rate a k, rate b k, rate c k]
   have hw : 0 ≤ w := by dsimp [w]; positivity
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
-  have hg : G ≤ (k : ℝ) + 1 := by
+  have hR : w * positiveRemainder B k 0 ≤ 12 * E * (k : ℝ) ^ 3 := by
     calc
-      _ ≤ ∑ _j ∈ Finset.range (k + 1), (1 : ℝ) :=
-        Finset.sum_le_sum fun j _ => pow_le_one₀ hr hr'
-      _ = _ := by simp
-  have hgeom : G * (1 - r) ≤ 1 := by
-    dsimp [G]
-    rw [geom_sum_mul_neg]
-    exact sub_le_self _ (pow_nonneg hr _)
-  have hG : w * G ≤ 3 * (k : ℝ) := by
-    calc
-      _ = G + (k : ℝ) * (G * (1 - r)) := by dsimp [w]; ring
-      _ ≤ (k : ℝ) + 1 + (k : ℝ) * 1 :=
-        add_le_add hg (mul_le_mul_of_nonneg_left hgeom hk0.le)
-      _ ≤ _ := by linarith
-  have hR : positiveRemainder B k 0 ≤ G * (4 * (k : ℝ) ^ 2 * E) := by
-    dsimp only [B]
-    rw [homogeneous_cons]
-    calc
-      _ ≤ ∑ j ∈ Finset.range (k + 1), r ^ j * (4 * (k : ℝ) ^ 2 * E) := by
-        refine Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left ?_ (pow_nonneg hr _)
-        refine (homogeneous_triple_le a b c (Nat.sub_le k j)).trans ?_
-        have hsub : ((k - j : ℕ) : ℝ) ≤ k := Nat.cast_le.mpr (Nat.sub_le _ _)
-        have hsq : (((k - j : ℕ) : ℝ) + 1) ^ 2 ≤ 4 * (k : ℝ) ^ 2 := by
-          nlinarith [sq_nonneg ((2 * (k : ℝ)) - (((k - j : ℕ) : ℝ) + 1)),
-            mul_nonneg (show 0 ≤ ((2 * (k : ℝ)) - (((k - j : ℕ) : ℝ) + 1)) by linarith)
-              (show 0 ≤ ((k - j : ℕ) : ℝ) + 1 by positivity)]
-        exact mul_le_mul_of_nonneg_right hsq hE
-      _ = _ := by rw [Finset.sum_mul]
+      _ ≤ 3 * (k : ℝ) * (4 * (k : ℝ) ^ 2 * E) := by
+        refine weighted_cons_bound k hk r hr hr' [rate a k, rate b k, rate c k] _ ?_
+        intro n hn
+        refine (homogeneous_triple_le a b c hn).trans ?_
+        have hcast : (n : ℝ) ≤ k := Nat.cast_le.mpr hn
+        have hsum : (n : ℝ) + 1 ≤ 2 * (k : ℝ) := by linarith
+        have hsquare := pow_le_pow_left₀ (by positivity : 0 ≤ (n : ℝ) + 1) hsum 2
+        exact mul_le_mul_of_nonneg_right (by simpa only [mul_pow, show (2 : ℝ)^2 = 4 by norm_num] using hsquare) hE
+      _ = _ := by ring
   have hwR : w * (positiveRemainder B k 0 / (k : ℝ) ^ 3) ≤ 12 * E := by
     rw [← mul_div_assoc]
-    apply (div_le_iff₀ (pow_pos hk0 _)).2
-    calc
-      _ ≤ w * (G * (4 * (k : ℝ) ^ 2 * E)) := mul_le_mul_of_nonneg_left hR hw
-      _ = (w * G) * (4 * (k : ℝ) ^ 2 * E) := by ring
-      _ ≤ (3 * (k : ℝ)) * (4 * (k : ℝ) ^ 2 * E) := by
-        apply mul_le_mul_of_nonneg_right hG
-        positivity
-      _ = _ := by ring
+    exact (div_le_iff₀ (pow_pos hk0 3)).2 hR
   have herr := h k r 0 hk hr hr' le_rfl
   have hdist :
       w * |positiveRemainder B k 0 / (k : ℝ) ^ 3 -
@@ -230,13 +203,25 @@ private theorem gap_scale_at_cutoff {N : ℕ} {v r : ℝ} (hv : 0 < v) (hr : 0 �
 /-- An integrable critical kernel transfers the two spectral bounds to a cutoff-uniform
 weighted estimate for the normalized critical mass. -/
 theorem critical_mass_uniform_bound (m N : ℕ) {a b v : ℝ}
-    (ha : 0 < a) (hb : 0 < b) (hv : 0 < v) (hcrit : b * v = 1)
+    (ha : 0 < a) (hcrit : b * v = 1)
     (d : ℕ) {D : List ℝ}
     (hdepth : (depthRates m a).Perm (List.replicate (d + 1) b ++ D))
-    (hD : ∀ t ∈ D, 0 ≤ t ∧ t < b)
+    (htail : ∀ t ∈ D, t < b)
     (α β γ : ℝ) (q : Fin N → ℝ) (hq : ∀ j, (q j)^2 < v) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ), 0 < k → 0 ≤ r → r ≤ 1 →
-      let n := N + 3
+      have hb1 : 1 ≤ b := by
+    have hmem : (1 : ℝ) ∈ depthRates m a := by simp [depthRates]
+    rcases List.mem_append.mp (hdepth.mem_iff.mp hmem) with hmax | htailmem
+    · exact (List.eq_of_mem_replicate hmax).le
+    · exact (htail 1 htailmem).le
+  have hb : 0 < b := zero_lt_one.trans_le hb1
+  have hv : 0 < v := by
+    by_contra! h
+    have := mul_nonpos_of_nonneg_of_nonpos hb.le h
+    linarith
+  have hD (t : ℝ) (ht : t ∈ D) : 0 ≤ t ∧ t < b :=
+    ⟨depthRates_nonneg m ha t (hdepth.mem_iff.mpr (List.mem_append_right _ ht)), htail t ht⟩
+  let n := N + 3
       let lam := (k : ℝ) * (1 - r)
       let p := approachingTripleGapVector v α β γ (fun _ => r) q k
       let HD := reciprocalProduct (D.map (· / b)) (-1)
@@ -260,11 +245,6 @@ theorem critical_mass_uniform_bound (m N : ℕ) {a b v : ℝ}
     obtain ⟨x, hx, rfl⟩ := List.mem_map.mp ht
     exact (div_lt_one hb).2 (hD x hx).2)
   have hHG : 0 < HG := reciprocalProduct_subcritical_pos fun t ht => (hU t ht).2
-  have hb1 : 1 ≤ b := by
-    have hmem : (1 : ℝ) ∈ depthRates m a := by simp [depthRates]
-    rcases List.mem_append.mp (hdepth.mem_iff.mp hmem) with hmax | htail
-    · exact (List.eq_of_mem_replicate hmax).le
-    · exact (hD 1 htail).2.le
   obtain ⟨Cd, _, _, hCd, _, _, _, hdepthBound⟩ := normalizedRemainder_uniform_deficit hb hD d
   obtain ⟨Cg, hCg, hgapBound⟩ := fourthGap_uniform_fixedTail_error α β γ U hU
   obtain ⟨M, hM, hTetraBound⟩ := weighted_tetrahedronAverage_bound α β γ

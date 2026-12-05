@@ -17,9 +17,9 @@ internal sealed class NymanUniformCriticalGapMassDocument : IScribeDocumentDefin
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Fix positive depth parameter a and maximal rates b and v with bv = 1. "
-                        + "The depth list has d + 1 copies of b and a fixed finite tail in [0, b). "
-                        + "The other gap coordinates q are fixed and satisfy q² < v. Write HD for the "
+                        "Fix natural numbers m, N and d, a positive depth parameter a, and rates b and v with bv = 1. "
+                        + "The depth list depthRates m a is a permutation of d + 1 copies of b and a fixed finite tail strictly below b. "
+                        + "Here b is the maximal depth rate and v is the gap scale. The fixed coordinates q satisfy q² < v. Write HD for the "
                         + "product of 1/(1 − t/b) over the depth tail and HG for the product of "
                         + "1/(1 − q²/v) over the fixed gap coordinates. The gap list contains N + 4 coordinates, "
                         + "with N fixed and four moving squared gaps v times r and the three exponentials "

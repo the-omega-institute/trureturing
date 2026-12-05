@@ -2,8 +2,8 @@ import D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! The critical mass readout must vary with the cutoff. For four unit gap rates
-and two unit depth rates, the normalized comparison is a positive constant. -/
+/-! At one positive cutoff the mass for the unit gaps differs from the mass
+for the zero gap vector at the same depth parameters. -/
 
 set_option autoImplicit false
 
@@ -45,10 +45,10 @@ private def zeroMass : Realization massSignature :=
 private def massArena : Arena where
   signature := massSignature
   Law R := ∀ (m N : ℕ) {a b v : ℝ},
-    0 < a → 0 < b → 0 < v → b * v = 1 →
+    0 < a → b * v = 1 →
     ∀ (d : ℕ) {D : List ℝ},
       (depthRates m a).Perm (List.replicate (d + 1) b ++ D) →
-      (∀ t ∈ D, 0 ≤ t ∧ t < b) →
+      (∀ t ∈ D, t < b) →
       ∀ (α β γ : ℝ) (q : Fin N → ℝ), (∀ j, (q j)^2 < v) →
       ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ), 0 < k → 0 ≤ r → r ≤ 1 →
         let n := N + 3
@@ -76,7 +76,7 @@ private theorem unit_mass_ne_zero (R : Realization massSignature) (hR : massAren
   have hperm : (depthRates 0 1).Perm (List.replicate (1 + 1) 1 ++ []) := by
     simp [depthRates]
   obtain ⟨C, hC, hbound⟩ := hR 0 0 (a := 1) (b := 1) (v := 1)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 1 (D := [])
+    (by norm_num) (by norm_num) 1 (D := [])
     hperm (by simp) 0 0 0 Fin.elim0 (fun j => j.elim0)
   obtain ⟨k, hk⟩ := exists_nat_gt (6 * C)
   have hk0 : 0 < (k : ℝ) := lt_of_le_of_lt (by positivity) hk
@@ -157,7 +157,7 @@ def massAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanUniformCriticalGapMass
     definition := none
-    coordinates := #[0, 1, 2, 19]
+    coordinates := #[0, 1, 2, 17]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body",
         "body", "body", "body", "body", "body", "body", "body", "body", "arg", "body",
