@@ -133,7 +133,7 @@ internal sealed class ExternallySupportedIndependenceDocument : IScribeDocumentD
                     IffOf(Adj(G, X, Y), And(Seq(X, Sp, Neq, Sp, Y), Overlap())))),
                     All("k", Nat, IffOf(LeqOf(K, Score), Threshold(G))))))),
                 "The graph is supplied with a matching interval representation. In the adjacency-list application, Booth–Lueker PQ-tree recognition and a consecutive maximal-clique order supply this representation externally. Each vertex interval runs from its first clique position to its last.",
-                Question, Recognition, CliqueOrder),
+                [Question, Recognition, CliqueOrder]),
             Theorem("represented-optimum", "solve_exact", "The solver gives the exact attained optimum",
                 OrdinaryEndpoints(OrderedEndpoints(Exact(SourceGraph, Score))),
                 "The executable result is a cardinality. The existential conclusion certifies attainment."),
@@ -153,27 +153,29 @@ internal sealed class ExternallySupportedIndependenceDocument : IScribeDocumentD
             Theorem("metered-threshold", "solveMetered_exact", "Metered correctness and the quintic bound",
                 Endpoints(All("k", Nat, And(IffOf(LeqOf(K, Call("fst", Metered)), Threshold(SourceGraph)),
                     LeqOf(Call("snd", Metered), Quintic())))),
-                "The same metered run gives the exact decision value and the representation-level charge."),
+                "The same metered run gives the exact decision value and the representation-level charge.",
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("bozovic-dravec-kelenc-question-1"), ResolutionKind.Proved)),
             Theorem("rank-recomputation-work", "polynomial_comparisons", "Polynomial bound with repeated rank computation",
                 Endpoints(LeqOf(Call("comparisonBudget", L, R),
                     Multiply(D(4, 1, 9, 4, 3, 0, 4), new Formula.Power(Add(N, One), D(7))))),
                 "The comparison budget multiplies the representation-level charge by 64 times the square of the vertex count plus one."))));
 
     private static DocumentBlock DescribeResult(string id, string name, string title, Formula statement,
-        string narrative, DescribeRole role, AssessedProvenance provenance) =>
+        string narrative, DescribeRole role, AssessedProvenance provenance, OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + name), H(title),
             StatementSource.FromAuthor(Disp(statement)),
             provenance,
-            Blocks(Paragraph(Text(narrative))), role);
+            Blocks(Paragraph(Text(narrative))), role, resolution);
 
     private static DocumentBlock Definition(string id, string name, string title, Formula statement, string narrative, AssessedProvenance? provenance = null) =>
         DescribeResult(id, name, title, statement, narrative, DescribeRole.Definition,
             provenance ?? AssessedProvenance.FromRepo());
 
     private static DocumentBlock Theorem(string id, string name, string title, Formula statement,
-        string narrative, params LibraryNoteRef[] sources) =>
+        string narrative, LibraryNoteRef[]? sources = null, OpenProblemResolutionClaim? resolution = null) =>
         DescribeResult(id, name, title, statement, narrative, DescribeRole.Theorem,
-            AssessedProvenance.FromRepo(sources));
+            AssessedProvenance.FromRepo(sources ?? []), resolution);
 
     private static Formula Call(string name, params Formula[] args) =>
         args.Length == 0 ? new Formula.NamedConstant(FormulaIdentifier.Create(name))

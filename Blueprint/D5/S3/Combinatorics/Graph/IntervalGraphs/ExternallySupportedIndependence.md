@@ -324,6 +324,10 @@ $$\forall V \in \mathrm{Type}\left(i\right),\; [\mathrm{Fintype}\left(V\right)] 
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/IntervalGraphs/ExternallySupportedIndependence.solveMetered_exact` (`✓ std3`). ∎
 
+*Resolves.* `Problems/bozovic-dravec-kelenc-question-1` (proved) by `D5/S3/Combinatorics/Graph/IntervalGraphs/ExternallySupportedIndependence.solveMetered_exact`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"bozovic-dravec-kelenc-question-1","declaration_gid":"D5/S3/Combinatorics/Graph/IntervalGraphs/ExternallySupportedIndependence.solveMetered_exact","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Commentary.*
