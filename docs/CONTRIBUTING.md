@@ -270,6 +270,36 @@ Check `dotnet --version`, `lean --version` and
 `python3 --version` from the checkout. Dependency downloads need network access;
 individual experiments may have additional prerequisites.
 
+For formalization, use mise and run `make formalization-setup` at the root of the
+selected linked worktree. This installs the Lean build runtime and Reg interface
+inventory selected by that commit. Scoped builds and later operations resolve
+their own pins. [Formalization setup](../skills/codex-formalize/SKILL.md#0-establish-the-environment-and-isolation)
+
+### Build the managed tools solution
+
+The tools repository owns the full solution build, standalone suites, consumer
+fixtures and release jobs. In a checkout of that repository, use the .NET SDK
+selected by its `global.json` with `make -C tools dotnet`. The command restores
+the locked graph and builds the solution in Release with warnings treated as
+errors. The standalone and consumer-fixture jobs exercise the tests separately.
+[Tools build and release contract](https://github.com/the-omega-institute/trureturing-tools/blob/dev/README.md)
+
+To replay the 52-project solution build measured on macOS and Linux ARM, use a
+fresh worktree of the tools repository at the published source below. The ARM
+runs used .NET SDK 10.0.404. The project build uses C# 14 and targets .NET 10.
+[Original ARM runs](https://github.com/the-omega-institute/trureturing/actions/runs/47386342957)
+
+```sh
+git fetch origin refs/tags/v0.1.1-pr.184.317.g9ffed006c613 &&
+  test "$(git rev-parse --verify 'FETCH_HEAD^{commit}')" = 9ffed006c613a295f6e1096c5b50baeff69e58cf &&
+  git worktree add --detach ../trureturing-tools-managed-replay 9ffed006c613a295f6e1096c5b50baeff69e58cf &&
+  cd ../trureturing-tools-managed-replay &&
+  dotnet --version &&
+  make -C tools dotnet
+```
+
+### Use a tools release in the host
+
 The root Makefile installs the release selected by `Meta/tools-release.json`. To exercise a tools preview, run `make install-tools`, then `python3 tools/consumer/pin.py <preview-tag>` and commit the updated lock. The consumer runs its Lean, FILEMAP, Scribe and release workflows. The tools repository runs its own build, unit tests and consumer-fixture tests before publishing.
 Run `make install-tools` before using `make -C tools`, a script under `tools/`,
 or Lake directly in `Reg/`. For an offline checkout, install a copy of the
