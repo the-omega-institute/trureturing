@@ -17,4 +17,4 @@ url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/
 checksum = "sha256:00cfbd11eecbfdd4f928c55f50214383e1fe117a88f4499c0616fc49def64759"
 
 [vars]
-filemap_dag_ledger_align_writer_sha256 = "92816019ff81d1d7193eb3224be3bd6a823e9fc3b34bccbe9877e55fc57efb9a"
+filemap_dag_ledger_align_writer_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
