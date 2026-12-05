@@ -239,7 +239,7 @@ private theorem positiveRemainder_swap (a b : ℝ) (rates : List ℝ) (s : ℝ)
         linear_combination a * ih.2
   exact (h order).1
 
-private theorem positiveRemainder_perm {left right : List ℝ} (h : left.Perm right)
+theorem positiveRemainder_perm {left right : List ℝ} (h : left.Perm right)
     (hr : ∀ rate ∈ left, 0 ≤ rate) (s : ℝ) (hs : 0 ≤ s) (order : ℕ) :
     positiveRemainder left order s = positiveRemainder right order s := by
   induction h generalizing order with
@@ -261,10 +261,10 @@ private theorem positiveRemainder_perm {left right : List ℝ} (h : left.Perm ri
 
 open Asymptotics
 
-private def binomialWeight (degree order : ℕ) : ℝ :=
+def binomialWeight (degree order : ℕ) : ℝ :=
   ((order + degree).choose degree : ℝ)
 
-private theorem binomialWeight_one_le (degree order : ℕ) :
+theorem binomialWeight_one_le (degree order : ℕ) :
     1 ≤ binomialWeight degree order := by
   unfold binomialWeight
   exact_mod_cast Nat.choose_pos (Nat.le_add_left degree order)
@@ -401,7 +401,7 @@ private theorem positiveRemainder_normalize {rates tail : List ℝ} {b : ℝ}
   rw [positiveRemainder_perm hp hr s hs, ← hmap, positiveRemainder_scale]
   exact mul_div_mul_left _ _ (pow_ne_zero _ hb.ne')
 
-private theorem normalizedRemainder_limit_and_bound {rates tail : List ℝ} {b : ℝ}
+theorem normalizedRemainder_limit_and_bound {rates tail : List ℝ} {b : ℝ}
     (hb : 0 < b) (ht : ∀ r ∈ tail, 0 ≤ r ∧ r < b) (degree : ℕ)
     (hp : rates.Perm (List.replicate (degree + 1) b ++ tail))
     (s : ℝ) (hs : 0 ≤ s) :
@@ -492,7 +492,7 @@ theorem gapRemainder_eq_positiveRemainder (order n : ℕ) (p : Fin (n + 1) → �
     rw [← gapRemainder_adjacent order n p hu, hd]
     field_simp [hu.ne']
 
-private theorem criticalKernel_integral {b v : ℝ} (hb : 0 < b) (hcrit : b * v = 1) :
+theorem criticalKernel_integral {b v : ℝ} (hb : 0 < b) (hcrit : b * v = 1) :
     (4 / Real.pi) * (∫ u in Ioi (0 : ℝ), (1 + b * u ^ 2)⁻¹ *
         (1 + v * (u ^ 2)⁻¹)⁻¹) = (Real.sqrt b)⁻¹ := by
   let f := fun x : ℝ => profile x - profile x ^ 2
@@ -530,14 +530,14 @@ private theorem criticalKernel_integral {b v : ℝ} (hb : 0 < b) (hcrit : b * v 
   rw [hkernel, integral_comp_mul_left_Ioi f 0 hroot, mul_zero, hval, smul_eq_mul]
   field_simp [Real.pi_ne_zero, hroot.ne']
 
-private theorem reciprocalProduct_subcritical_pos {rates : List ℝ}
+theorem reciprocalProduct_subcritical_pos {rates : List ℝ}
     (hr : ∀ r ∈ rates, r < 1) : 0 < reciprocalProduct rates (-1) := by
   apply List.prod_pos
   intro f hf
   obtain ⟨r, hm, rfl⟩ := List.mem_map.mp hf
   exact inv_pos.mpr (by linarith only [hr r hm])
 
-private theorem higherRemainderMass_binomial_limit (m n : ℕ) {a : ℝ}
+theorem higherRemainderMass_binomial_limit (m n : ℕ) {a : ℝ}
     (ha : 0 < a) (p : Fin (n + 1) → ℝ) {b v : ℝ} (hb : 0 < b) (hcrit : b * v = 1)
     (d g : ℕ) {depthTail gapTail : List ℝ}
     (hdepth : (depthRates m a).Perm (List.replicate (d + 1) b ++ depthTail))
