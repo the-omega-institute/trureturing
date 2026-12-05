@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - filemap-admission-readers-fixed-133
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-admission-readers-fixed-133' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,87 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  filemap-admission-readers-fixed-133:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'filemap-admission-readers-fixed-133' &&
+      github.ref == 'refs/heads/integration-ci-filemap-admission-readers-fixed-133-82c2f56dc3-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      ADMISSION_READER_REFS: '{"lane":"fixed-133","base":"3cfdb0a9cf4254788bbc3542fd06cd2c1e8d5b91","head":"82c2f56dc33f8b6cb1df17e5612c54b000acccc9","full":{"original":"3cfdb0a9cf4254788bbc3542fd06cd2c1e8d5b91","candidate":"82c2f56dc33f8b6cb1df17e5612c54b000acccc9","previous-checker":"de50b4cfce4bfbabfee708b6ff1af24176e60a30","previous-admission":"4076bde0e1b1205a68207de944ff770d395380f1","unbound":"8e86b45d07f13ab67a80d13ad5c2b5bfada77160","prior-release":"9836f350c9b52391dc6927ed140f640b5aa797f2","missing-source":"d34be026c546c336bce3b9d3cf49c4774096356d","without-yaml":"97cee8c090096b25667950648f1365ec67c429cb","wrong-yaml":"0d306680e2086604ed0d375530c7996f22168cbe","without-materials":"08d06f5a37c0fb262e86ba2fd1f5077e6b4124c8","wrong-materials":"d3f34e41942a93cd7ebcfd05b7e6acb758104660"},"cold":{"original":"5c1fd3f2bbedd835426d9de520d22648729c6a5f","candidate":"234acb6e8c995addc33a29df91e20f1b91e3d363","previous-checker":"4e00fe55b0b7648dcf9447bf091fb4d21f51c794","previous-admission":"08f246c96cbd32a0fe6402256141b4118ec84495","unbound":"2cc4936138d96753c8c247bad59b620343e18628","prior-release":"754e51c69dd804d86ccd00cab9109db361db2a13","missing-source":"5669612cc9103a7a65dd2a19bf6ee2f3002ba5b2","without-yaml":"98b347d8f2e904efe1ed995825b2fbf5d6684587","wrong-yaml":"ca8e999c393a920d57ed4d2ca0a7d6a8c796b77d","without-materials":"fb7218dd73a1c70885050715ec17b4dfcee7a206","wrong-materials":"5abc870a9768ead91ad852a75c1c57351b6a9570"},"readers":{"yaml":{"key":"filemap_yaml_subset_parser_sha256","path":"tools/Trureturing.Truth/YamlSubsetParser.cs","member":"sources/tools/Trureturing.Truth/YamlSubsetParser.cs","digest":"cd2dd2b4890fd59115ffae5d6d3fe26f4f29033138f084b8ed7997798b6f9b39"},"materials":{"key":"filemap_registered_check_materials_sha256","path":"tools/StrataLint.Engine/RepositoryIo/RegisteredCheckMaterials.cs","member":"sources/tools/StrataLint.Engine/RepositoryIo/RegisteredCheckMaterials.cs","digest":"6e08ae68e37ebbadc518dc68f0f4b243e8b99094a2d5cfcd4e9dd741b93f8241"}},"files":["Meta/current-admission/mise.toml","Meta/filemap-producer/mise.toml"],"profile":"Meta/current-admission/mise.toml","version":"0.1.0-alpha.22.pr.140","parent":"3ad0abeb6f1adaa83a05a239a7fcad792047e01e"}'
+      TEST_HOST_CANDIDATE: 234acb6e8c995addc33a29df91e20f1b91e3d363
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/filemap-admission-readers-fixed-133
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/filemap-admission-readers-fixed-133/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '234acb6e8c995addc33a29df91e20f1b91e3d363'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch each full and aggregate-free host
+        run: git fetch --no-tags --depth=2 origin 5c1fd3f2bbedd835426d9de520d22648729c6a5f 234acb6e8c995addc33a29df91e20f1b91e3d363 4e00fe55b0b7648dcf9447bf091fb4d21f51c794 08f246c96cbd32a0fe6402256141b4118ec84495 2cc4936138d96753c8c247bad59b620343e18628 754e51c69dd804d86ccd00cab9109db361db2a13 5669612cc9103a7a65dd2a19bf6ee2f3002ba5b2 98b347d8f2e904efe1ed995825b2fbf5d6684587 ca8e999c393a920d57ed4d2ca0a7d6a8c796b77d fb7218dd73a1c70885050715ec17b4dfcee7a206 5abc870a9768ead91ad852a75c1c57351b6a9570
+      - name: Check the runner and fixed host revision
+        run: |
+          case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Install the timer used by Chrono CI
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          working_directory: Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Compare the installed admission readers and each rollback
+        run: |
+          mkdir -p "$RUNNER_TEMP/test-scope-replay"
+          uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filemap-admission-readers-fixed-133-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
