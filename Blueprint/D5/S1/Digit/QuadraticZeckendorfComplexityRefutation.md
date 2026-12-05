@@ -24,6 +24,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S1/Digit/QuadraticZeckendorfComplexityRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/zeckendorf-polynomial-maximum-order-complexity` (refuted) by `D5/S1/Digit/QuadraticZeckendorfComplexityRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"zeckendorf-polynomial-maximum-order-complexity","declaration_gid":"D5/S1/Digit/QuadraticZeckendorfComplexityRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Commentary.*

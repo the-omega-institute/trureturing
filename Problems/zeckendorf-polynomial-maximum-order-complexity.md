@@ -48,6 +48,14 @@ Write \(K=5^{-1/3}\varphi^{-6}\) for \(\varphi=(1+\sqrt5)/2\). For every propose
 - The closed negation of the two-sided assertion is kernel-checked in D5/S1/Digit/QuadraticZeckendorfComplexityRefutation.result.
 - The published Lucas-center construction and downstream literature are discussed in the bibliography entry. [Literature note](../Library/Words/jametpopolistoll2021maximum.md) · [Issue #40245](https://github.com/the-omega-institute/trureturing/issues/40245)
 
+### Formal settlement
+
+Conjecture 3 is refuted by the monic polynomial \(P=X^2\). The frozen theorem proves the negation of the assertion that every admissible polynomial admits positive lower and upper constants and a threshold beyond which both bounds hold. For the square word, the cube-root lower bound contradicts every proposed eventual fourth-root upper bound.
+
+- Refutation theorem `D5/S1/Digit/QuadraticZeckendorfComplexityRefutation.result`
+- Declaration statement ID `sha256:38fae4b38889d2192ac341478ee15cb7fbc0a2092c526ba15beeecc3612136c9`
+- Frozen module statement ID `sha256:df087613c6f94a88eb3693cbbccde8845c9a94856c6d76d025d554452d9c2a38`
+
 ## Triage
 
 Tier 1. The paper states the conjecture in 2021, and the literature examined includes the journal article, Shallit's analysis of the unthinned word, Popoli's thesis and bounded citation and title searches.

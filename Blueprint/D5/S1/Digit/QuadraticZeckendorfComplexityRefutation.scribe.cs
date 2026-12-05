@@ -52,7 +52,10 @@ internal sealed class QuadraticZeckendorfComplexityRefutationDocument : IScribeD
                         + "X squared is admissible. Its cube-root lower bound eventually "
                         + "exceeds every constant multiple of the fourth root, contradicting "
                         + "the proposed upper bound."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("zeckendorf-polynomial-maximum-order-complexity"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static Formula LowerBound()
