@@ -1825,3 +1825,17 @@ leave a suspension of a ten-vertex flag complex with rank-one
 second homology. The remaining twenty-two-vertex problem is open.
 
 [Proofs, replays, and formalization targets](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429072913)
+
+### Suspended flag spheres at degree twelve
+
+The suspension of a flag triangulated two-sphere on ten labels
+cannot be the allowed clique link of a degree-twelve vertex.
+The two sphere graph censuses agree on ten types. Each shell
+requires 32 exterior cofaces and the nonflat pole edge requires
+at least seven exterior link labels. Eight types violate the
+binary-edge coface capacity alone. In the other two, including
+one further nonflat rim edge gives strict integer margins five
+and one. The general suspension of a ten-label flag complex with
+essential rational second homology remains open.
+
+[Proof and exact certificate replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429242890)
