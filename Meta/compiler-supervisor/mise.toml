@@ -1,17 +1,17 @@
-# Source 17fee003448bb149484b0bfc2461c930b97cc440
+# Source df4b273770ee3e1cd72994fb6c726693fdd19028
 [tools."http:trureturing-report-supervisor"]
-version = "0.1.0-alpha.2.pr.215"
+version = "0.1.0-alpha.1.pr.215"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-report-supervisor".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.2.pr.215/trureturing-report-supervisor-linux-aarch64.tar.gz"
-checksum = "sha256:a7b8066ec9bd20228654b89d5321a738d77a4522bd7b4222a164e5ae6d111c48"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.1.pr.215/trureturing-report-supervisor-linux-aarch64.tar.gz"
+checksum = "sha256:87513c243302ff16e9754fd617646d0d006605706a6a94dc4531d7f72d4fb365"
 
 [tools."http:trureturing-report-supervisor".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.2.pr.215/trureturing-report-supervisor-linux-x86_64.tar.gz"
-checksum = "sha256:6b87ffe0574d1083bb35b8ad1d2439dc0c6f9d9bfb08e1ef06592b16e3d6c2fb"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.1.pr.215/trureturing-report-supervisor-linux-x86_64.tar.gz"
+checksum = "sha256:a601fb4180d9bd5d731df5f520967489a8ff1c7687f0f339e4fa343036c21428"
 
 [tools."http:trureturing-report-supervisor".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.2.pr.215/trureturing-report-supervisor-macos-aarch64.tar.gz"
-checksum = "sha256:0cc4701e25b6a9db94246663718d08323bea476c241212dd668ca3b77772ced7"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.1.pr.215/trureturing-report-supervisor-macos-aarch64.tar.gz"
+checksum = "sha256:100758486d108641fbcd42afe4bb297825c1e1af613cea2efdac038210719c3e"
