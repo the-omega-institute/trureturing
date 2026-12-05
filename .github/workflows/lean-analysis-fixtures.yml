@@ -20,7 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
-          - protected-delta-archive-combined
+          - protected-delta-populated-report
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -78,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'protected-delta-archive-combined' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'protected-delta-populated-report' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -239,11 +239,11 @@ jobs:
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
 
-  protected-delta-archive-combined:
+  protected-delta-populated-report:
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      inputs.suite == 'protected-delta-archive-combined' &&
-      github.ref == 'refs/heads/integration-ci-protected-delta-archive-combined-b521f687ff-tests'
+      inputs.suite == 'protected-delta-populated-report' &&
+      github.ref == 'refs/heads/integration-ci-protected-delta-populated-report-af3299eacf'
     permissions:
       contents: read
       actions: read
@@ -278,10 +278,10 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: controller
-          sparse-checkout: .github/fixtures/protected-delta-archive-combined
+          sparse-checkout: .github/fixtures/protected-delta-populated-report
           persist-credentials: false
       - name: Save the comparison driver before checking out the host
-        run: cp controller/.github/fixtures/protected-delta-archive-combined/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+        run: cp controller/.github/fixtures/protected-delta-populated-report/replay.py "$RUNNER_TEMP/test-scope-replay.py"
       - uses: actions/checkout@v5
         with:
           repository: the-omega-institute/trureturing
@@ -293,6 +293,7 @@ jobs:
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: '2026.11.12'
+          sha256: ${{ runner.os == 'macOS' && '87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412' || '52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553' }}
           cache: false
           env: false
           install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
@@ -358,7 +359,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: protected-delta-archive-combined-${{ matrix.runner }}
+          name: protected-delta-populated-report-${{ matrix.runner }}
           path: |
             ${{ runner.temp }}/test-scope-replay/
             !${{ runner.temp }}/test-scope-replay/bin/

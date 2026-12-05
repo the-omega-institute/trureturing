@@ -56,6 +56,43 @@ assert message.startswith(prefix) and len(set(message[len(prefix):].split(', '))
 assert not (root/'tools').exists() and not (root/'build/tools-releases').exists()
 rollback=run('previous-on-clean',old,args)
 assert rollback.returncode==2 and c['archived_pin']+'.tar.gz' in rows['previous-on-clean']['diagnostics'][0]
+# Use the ordinary Make report producer so the reader authenticates the original
+# report, its materials and its provenance before checking release coverage.
+selected = 'D5.S0.Conventions.TotalCode'
+empty_roots = set(message.removeprefix(prefix).split(', '))
+assert selected in empty_roots and len(empty_roots) == 6617
+bundle = out/'scoped-lean-report.json'
+report_env = dict(os.environ, LEAN_REPORT=str(bundle), FULL_BUILD='0',
+                  LEAN_NUM_THREADS='1', STRATALINT_CACHE_WRITES='false', STRATALINT_ACCEPT_COLD_BUILD='1')
+target = 'LEAN_TARGETS='+selected
+for entry in ('lean-report-prepare','lean-report-scoped'):
+    subprocess.run(['make',entry,target],env=report_env,check=True)
+assert bundle.is_file() and bundle.stat().st_size > 0
+reports.write_bytes(os.fsencode(bundle)+b'\0')
+populated = run('populated',new,args)
+assert populated.returncode == 2
+populated_message, = rows['populated']['diagnostics']
+assert populated_message.startswith(prefix)
+remaining = set(populated_message.removeprefix(prefix).split(', '))
+assert remaining == empty_roots - {selected}
+original_report = bundle.read_bytes()
+bundle.write_bytes(original_report+b' ')
+try:
+    tampered = run('tampered-content',new,args)
+    assert tampered.returncode == 2 and rows['tampered-content']['diagnostics'] != rows['populated']['diagnostics']
+finally:
+    bundle.write_bytes(original_report)
+assert not (root/'tools/.release-sha256').exists() and not list((root/'build/tools-releases').glob('*.tar.gz'))
+if (root/'tools').exists():
+    assert not git('ls-files','--','tools')
+    (root/'tools').rename(out.parent/'standalone-report-workspace')
+if (root/'build/tools-releases').exists():
+    assert not list((root/'build/tools-releases').glob('*.tar.gz'))
+    (root/'build/tools-releases').rename(out.parent/'standalone-installer-state')
+(out/'report-control.json').write_text(json.dumps(dict(platform=platform.system(),root=selected,
+    report_sha256=sha(bundle),report_bytes=bundle.stat().st_size,empty_missing=len(empty_roots),
+    populated_missing=len(remaining),retired=refs['retired']),indent=2)+'\n')
+
 switch('head')
 subprocess.run(['make','install-tools'],check=True)
 archive=root/'build/tools-releases'/(c['archived_pin']+'.tar.gz')
@@ -64,8 +101,8 @@ assert sha(archive)==c['archived_pin']
 switch('retired')
 for label,exe in [('authenticated',new),('previous-authenticated',old)]:
     run(label,exe,args)
-    assert rows[label]==rows['clean']
-archive.rename(out/'original.tar.gz')
+    assert rows[label]==rows['populated']
+archive.rename(out.parent/'authenticated-original.tar.gz')
 archive.write_bytes(b'corrupt historical archive')
 damaged=run('damaged',new,args)
 assert damaged.returncode==2 and 'digest mismatch' in rows['damaged']['diagnostics'][0]
