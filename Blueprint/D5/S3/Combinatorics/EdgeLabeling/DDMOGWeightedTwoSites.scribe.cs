@@ -18,7 +18,8 @@ internal sealed class DDMOGWeightedTwoSitesDocument : IScribeDocumentDefinition
                 LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality")),
             Blocks(
                 Paragraph(Text("This is the two-site case through order seven of the sparsest ornament question in §4. "
-                    + "The base is finite and oriented with a specified consecutive DDM labeling. The ornament uses "
+                    + "The base is finite with a specified DDM labeling. The attachment requires the join to be "
+                    + "oriented, so both induced factors are oriented. The ornament uses "
                     + "each label from n + 1 through n + k once, where n is the base order and k the ornament order. "
                     + "Its internal weight is the incoming neighbor label sum minus the outgoing neighbor label sum. "
                     + "A positive weight sends one arc to its base label, a negative weight receives one arc from "
@@ -38,7 +39,8 @@ internal sealed class DDMOGWeightedTwoSitesDocument : IScribeDocumentDefinition
                     + "The search fixes one signed choice per unordered pair, removes the first remaining vertex "
                     + "once its weight equation holds, and updates each remaining target weight. Its completeness "
                     + "proof reads these signed choices from the graph. The degree sum counts each internal arc twice.")),
-                Paragraph(Text("On the edgeless base labeled 1 and 2, the nine internal arcs in high-label "
+                Paragraph(Text("Here edgeless(Fin 2) denotes the graph on Fin 2 with empty adjacency. "
+                    + "On this base labeled 1 and 2, the nine internal arcs in high-label "
                     + "coordinates are 3→9, 4→9, 5→6, 5→8, 6→7, 7→5, 8→3, 8→4 and 9→5. "
                     + "Their weights in increasing label order are (−1, −1, 2, −2, 1, −2, 2). "
                     + "The equal label sums at sites 1 and 2 are 7 and 14, respectively."))),
@@ -54,9 +56,9 @@ internal sealed class DDMOGWeightedTwoSitesDocument : IScribeDocumentDefinition
         var ornament = F.Id("H");
         var order = App("Fintype.card", w);
         var arcs = App("edgeCount", ornament);
-        var assumptions = Implies(Oriented(baseGraph), Implies(App("IsDDMLabeling", baseGraph, g),
+        var assumptions = Implies(App("IsDDMLabeling", baseGraph, g),
             Implies(Le(order, D(7)), Implies(Attachment(baseGraph, g, ornament, h),
-                And(Equal(order, D(7)), Le(D(9), arcs))))));
+                And(Equal(order, D(7)), Le(D(9), arcs)))));
         var lower = All("V", F.Id("Type"), All("W", F.Id("Type"),
             Seq(OpenBracket, App("Fintype", v), CloseBracket, Sp,
                 OpenBracket, App("Fintype", w), CloseBracket, Sp,
@@ -64,15 +66,14 @@ internal sealed class DDMOGWeightedTwoSitesDocument : IScribeDocumentDefinition
                     All("H", App("Digraph", w), All("h", Labeling(w), assumptions)))))));
         var two = App("Fin", D(2));
         var seven = App("Fin", D(7));
-        var upper = Some("G", App("Digraph", two), Some("g", Labeling(two),
-            Some("H", App("Digraph", seven), Some("h", Labeling(seven),
-                And(Oriented(baseGraph), And(App("IsDDMLabeling", baseGraph, g),
-                    And(Attachment(baseGraph, g, ornament, h), Equal(arcs, D(9)))))))));
+        var edgeless = App("edgeless", two);
+        var upper = Some("g", Labeling(two), Some("H", App("Digraph", seven),
+            Some("h", Labeling(seven), And(App("IsDDMLabeling", edgeless, g),
+                And(Attachment(edgeless, g, ornament, h), Equal(arcs, D(9)))))));
         return And(lower, upper);
     }
 
     private static Formula Labeling(Formula vertices) => new Formula.TypeArrow(vertices, F.Id("Int"));
-    private static Formula Oriented(Formula graph) => App("Std.Asymm", App("Digraph.Adj", graph));
     private static Formula Attachment(Formula graph, Formula g, Formula ornament, Formula h) =>
         App("WeightedSum.UnshiftedAttachment", D(2), graph, g, ornament, h);
     private static Formula All(string name, Formula type, Formula body) =>

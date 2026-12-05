@@ -19,7 +19,7 @@ namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedTwoSites
 open Finset
 open scoped BigOperators
 open AceskaLortRippergerSparsest14 DDMOGThreeNodeOrnaments
-open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment weightedJoin)
+open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
 
 private def signedLists (length : ℕ) : List (List ℤ) :=
   match length with
@@ -110,59 +110,37 @@ private theorem offsets {W : Type} [Fintype W] {n k : ℕ} {h : W → ℤ}
   have := hf x
   omega
 
-private theorem card_active {V W : Type} [Fintype V] [Fintype W]
-    {G : Digraph V} {g : V → ℤ} {H : Digraph W} {h : W → ℤ}
-    (hg : IsConsecutiveLabeling g) (hadm : AdmissibleWeights g H h) :
-    ((magnitudes (weight H h)).erase 0).card = (attachmentNodes G g H h).card := by
-  classical
-  have vpos (v : V) : 1 ≤ g v := (hg.mapsTo (Set.mem_univ v)).1
-  let f (v : V) := (g v).toNat
-  have hf (v : V) : (f v : ℤ) = g v := Int.toNat_of_nonneg (by have := vpos v; omega)
-  have fi : Function.Injective f := by
-    intro x y e
-    exact hg.injOn (Set.mem_univ x) (Set.mem_univ y) ((hf x).symm.trans (by rw [e, hf]))
-  have he : (attachmentNodes G g H h).image f = (magnitudes (weight H h)).erase 0 := by
+private theorem card_magnitudes {W : Type} [Fintype W] (w : W → ℤ) :
+    ((magnitudes w).erase 0).card = ((univ.image fun x => |w x|).erase 0).card := by
+  have himage : (((magnitudes w).erase 0).image (fun a => (a : ℤ))) =
+      (univ.image fun x => |w x|).erase 0 := by
     ext a
     simp only [mem_image, mem_erase, magnitudes, mem_univ, true_and]
-    have active (v : V) : v ∈ attachmentNodes G g H h ↔
-        ∃ x, weight H h x = -g v ∨ weight H h x = g v := by
-      unfold attachmentNodes
-      rw [Finset.mem_filter]
-      simp only [mem_univ, true_and, weightedJoin]
-    simp only [active]
     constructor
-    · rintro ⟨v, ⟨x, hx⟩, rfl⟩
-      have hpos := vpos v
-      refine ⟨by have := hf v; omega, x, ?_⟩
-      rw [Int.natAbs_eq_iff, hf]
-      exact hx.symm
-    · rintro ⟨hne, x, hx⟩
-      rcases hadm x with hz | ⟨v, hv⟩
-      · simp [hz] at hx
-        exact (hne hx.symm).elim
-      · have habs : (|weight H h x| : ℤ) = a := by
-          rw [← Int.natCast_natAbs, hx]
-        have e : f v = a := by have := hf v; omega
-        refine ⟨v, ⟨x, ?_⟩, e⟩
-        exact ((abs_eq (show 0 ≤ g v by have := vpos v; omega)).mp hv).symm
-  rw [← he, card_image_of_injective _ fi]
+    · rintro ⟨b, ⟨hb, x, rfl⟩, rfl⟩
+      exact ⟨by exact_mod_cast hb, x, (Int.natCast_natAbs _).symm⟩
+    · rintro ⟨ha, x, rfl⟩
+      refine ⟨(w x).natAbs, ⟨?_, x, rfl⟩, Int.natCast_natAbs _⟩
+      exact fun e => ha (by rw [← Int.natCast_natAbs, e]; rfl)
+  rw [← himage, card_image_of_injective _ Int.natCast_injective]
 
+open Classical in
 private theorem balances {V W : Type} [Fintype V] [Fintype W] {k : ℕ}
     {G : Digraph V} {g : V → ℤ} {H : Digraph W} {h : W → ℤ}
-    (hg : IsDDMLabeling G g) (ha : UnshiftedAttachment 2 G g H h)
+    (hg : IsDDMLabeling G g)
+    (hfit : ∀ x, weight H h x = 0 ∨ ∃ v, |weight H h x| = g v)
+    (hbal : ∀ v, (∑ x, if weight H h x = g v then h x else 0) =
+      ∑ x, if weight H h x = -g v then h x else 0)
     (e : W ≃ Fin k) (he : ∀ x, h x = (label (Fintype.card V) e x : ℤ)) :
     Balanced (Fintype.card V) e (weight H h) ∧
-    ((magnitudes (weight H h)).erase 0).card = 2 ∧
     ∀ x, (weight H h x).natAbs ≤ Fintype.card V := by
-  classical
-  obtain ⟨_, hfit, _, hj, hc⟩ := ha
   have fit (x : W) : (weight H h x).natAbs ≤ Fintype.card V := by
     rcases hfit x with hz | ⟨v, hv⟩
     · simp [hz]
     · have hle := (hg.1.mapsTo (Set.mem_univ v)).2
       rw [← hv, ← Int.natCast_natAbs] at hle
       exact_mod_cast hle
-  refine ⟨?_, (card_active hg.1 hfit).trans hc, fit⟩
+  refine ⟨?_, fit⟩
   intro a ha
   by_cases hz : a = 0
   · subst a
@@ -171,10 +149,8 @@ private theorem balances {V W : Type} [Fintype V] [Fintype W] {k : ℕ}
   have ah : a ≤ Fintype.card V := hxa ▸ fit x
   obtain ⟨v, _, hv⟩ := hg.1.surjOn
     (show (a : ℤ) ∈ Set.Icc 1 (Fintype.card V : ℤ) from ⟨by omega, by exact_mod_cast ah⟩)
-  have hw := base_weight G g H h v
-  rw [DDMOGSparsest24.weight_eq_zero hg v, DDMOGSparsest24.weight_eq_zero hj (.inl v), hv] at hw
-  have heq : (∑ x, if weight H h x = (a : ℤ) then h x else 0) =
-      ∑ x, if weight H h x = -(a : ℤ) then h x else 0 := by omega
+  have heq := hbal v
+  rw [hv] at heq
   simp_rw [he] at heq
   exact_mod_cast (show ((∑ x ∈ positive (weight H h) a, label (Fintype.card V) e x : ℕ) : ℤ) =
       ((∑ x ∈ negative (weight H h) a, label (Fintype.card V) e x : ℕ) : ℤ) by
@@ -469,30 +445,18 @@ private theorem witness_attaches :
       refine ⟨⟨(y - 3).toNat, by omega⟩, Set.mem_univ _, ?_⟩
       simp only [witnessLabel]
       omega
-  have hadm : AdmissibleWeights g witness witnessLabel := by
+  have hadm : ∀ x, weight witness witnessLabel x = 0 ∨
+      ∃ v, |weight witness witnessLabel x| = g v := by
     intro v
     rw [witness_weight]
     exact (show ∀ x : Fin 7, witnessWeights x = 0 ∨ ∃ y : Fin 2,
         |witnessWeights x| = g y from by decide +kernel) v
-  refine ⟨hh, hadm, weightedJoin_asymm hG witness_oriented hg.1,
-    ⟨joined_consecutive hg.1 hh, 0, ?_⟩, ?_⟩
-  · intro v
-    cases v with
-    | inr v => exact ornament_weight_zero hg.1 hadm v
-    | inl v =>
-      rw [base_weight, DDMOGSparsest24.weight_eq_zero hg v]
-      simp only [witness_weight, zero_add, Nat.cast_zero]
-      have check : ∀ v : Fin 2,
-          (∑ x, if witnessWeights x = g v then witnessLabel x else 0) -
-          (∑ x, if witnessWeights x = -g v then witnessLabel x else 0) = 0 := by decide +kernel
-      exact check v
-  · have nodes : attachmentNodes G g witness witnessLabel = univ := by
-      ext v
-      simp only [attachmentNodes, mem_filter, mem_univ, true_and, iff_true, weightedJoin,
-        witness_weight]
-      exact (show ∀ v : Fin 2, ∃ x : Fin 7, witnessWeights x = -g v ∨
-        witnessWeights x = g v from by decide +kernel) v
-    simp [nodes]
+  apply (unshiftedAttachment_iff hg).mpr
+  refine ⟨hh, hG, witness_oriented, hadm, ?_, ?_⟩
+  · simp only [witness_weight]
+    decide +kernel
+  · simp only [witness_weight]
+    decide +kernel
 
 private theorem realizes_assignment {W : Type} [Fintype W]
     {H : Digraph W} {h : W → ℤ} (hH : Std.Asymm H.Adj)
@@ -632,8 +596,10 @@ private theorem lower_bound
     (hk : Fintype.card W ≤ 7) (ha : UnshiftedAttachment 2 G g H h) :
     Fintype.card W = 7 ∧ 9 ≤ edgeCount H := by
   classical
-  obtain ⟨e, he⟩ := offsets rfl ha.1
-  obtain ⟨bal, two, fit⟩ := balances hg ha e he
+  obtain ⟨hh, _, horiented, hfit, hbal, hcard⟩ := (unshiftedAttachment_iff hg).mp ha
+  obtain ⟨e, he⟩ := offsets rfl hh
+  obtain ⟨bal, fit⟩ := balances hg hfit hbal e he
+  have two := (card_magnitudes (weight H h)).trans hcard
   obtain ⟨hseven, hn⟩ := order_bounds e (weight H h) bal two hk
   refine ⟨hseven, ?_⟩
   generalize hw : Fintype.card W = k at e he bal
@@ -658,30 +624,22 @@ private theorem lower_bound
     · have hm : (w v).natAbs ∈ (magnitudes w).erase 0 :=
         mem_erase.mpr ⟨hz, mem_image.mpr ⟨v, mem_univ _, rfl⟩⟩
       exact Or.inr (by simpa [hset] using hm)
-  have horiented : Std.Asymm H.Adj := by
-    apply asymm_def.mpr
-    intro v u hvu huv
-    exact asymm_def.mp ha.2.2.1
-      (show (weightedJoin G g H h).Adj (.inr v) (.inr u) from hvu)
-      (show (weightedJoin G g H h).Adj (.inr u) (.inr v) from huv)
   have hp := assignment_mem e w bal ha'.2 hb'.2 (by omega) (by omega) hab.ne cover
   have hc := realizes_assignment horiented e he (show edgeCount H ≤ 8 by omega)
   have hx := List.all_eq_true.mp (finite _ _ _ hn (by omega) hab hfit) _ hp
   simp [w, hc] at hx
 
-/-- For finite oriented DDM bases with their specified labelings, an unshifted
+/-- For finite DDM bases with their specified labelings, an unshifted
 two-site weighted ornament through order seven has order seven and at least nine
 internal arcs. The edgeless base of order two attains both bounds. -/
 theorem twoSites_minimum :
     (∀ {V W : Type} [Fintype V] [Fintype W] (G : Digraph V) (g : V → ℤ)
       (H : Digraph W) (h : W → ℤ),
-      Std.Asymm G.Adj → IsDDMLabeling G g → Fintype.card W ≤ 7 →
+      IsDDMLabeling G g → Fintype.card W ≤ 7 →
       UnshiftedAttachment 2 G g H h → Fintype.card W = 7 ∧ 9 ≤ edgeCount H) ∧
-    (∃ (G : Digraph (Fin 2)) (g : Fin 2 → ℤ) (H : Digraph (Fin 7)) (h : Fin 7 → ℤ),
-      Std.Asymm G.Adj ∧ IsDDMLabeling G g ∧
-      UnshiftedAttachment 2 G g H h ∧ edgeCount H = 9) := by
-  refine ⟨fun G g H h _ hg hk ha => lower_bound finite_certificate G g H h hg hk ha, ?_⟩
-  exact ⟨⊥, fun v => v.val + 1, witness, witnessLabel,
-    asymm_def.mpr (by simp), edgeless_ddm 2, witness_attaches, witness_count⟩
+    (∃ (g : Fin 2 → ℤ) (H : Digraph (Fin 7)) (h : Fin 7 → ℤ),
+      IsDDMLabeling ⊥ g ∧ UnshiftedAttachment 2 ⊥ g H h ∧ edgeCount H = 9) := by
+  refine ⟨lower_bound finite_certificate, ?_⟩
+  exact ⟨fun v => v.val + 1, witness, witnessLabel, edgeless_ddm 2, witness_attaches, witness_count⟩
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedTwoSites

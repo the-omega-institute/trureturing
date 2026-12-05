@@ -29,14 +29,14 @@ private abbrev arena : Arena where
   Law R :=
     (∀ {V W : Type} [Fintype V] [Fintype W] (G : Digraph V) (g : V → ℤ)
       (H : Digraph W) (h : W → ℤ),
-      Std.Asymm G.Adj → IsDDMLabeling G g → Fintype.card W ≤ 7 →
+      IsDDMLabeling G g → Fintype.card W ≤ 7 →
       UnshiftedAttachment 2 G g H h → Fintype.card W = 7 ∧ 9 ≤ edgeCount H) ∧
-    (∃ (G : Digraph (Fin 2)) (g : Fin 2 → ℤ) (H : Digraph (Fin 7)) (h : Fin 7 → ℤ),
-      Std.Asymm G.Adj ∧ IsDDMLabeling G g ∧
-      UnshiftedAttachment 2 G g H (R.readout () () h) ∧ edgeCount H = 9)
+    (∃ (g : Fin 2 → ℤ) (H : Digraph (Fin 7)) (h : Fin 7 → ℤ),
+      IsDDMLabeling ⊥ g ∧
+      UnshiftedAttachment 2 ⊥ g H (R.readout () () h) ∧ edgeCount H = 9)
 
 private theorem zero_fails : ¬ arena.Law zero := by
-  rintro ⟨_, G, g, H, h, _, _, hh, _⟩
+  rintro ⟨_, g, H, h, _, hh, _⟩
   have h0 := hh.1.mapsTo (show (0 : Fin 7) ∈ Set.univ from Set.mem_univ _)
   change (0 : ℤ) ∈ Set.Icc ((Fintype.card (Fin 2) : ℤ) + 1)
     ((Fintype.card (Fin 2) : ℤ) + Fintype.card (Fin 7)) at h0
@@ -82,9 +82,8 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["arg", "arg", "body", "arg", "body", "arg", "body", "arg", "body",
-        "arg", "arg", "fn", "arg", "arg"]
-      stateBinder := 3
+      path := #["arg", "arg", "body", "arg", "body", "arg", "body", "arg", "fn", "arg", "arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
