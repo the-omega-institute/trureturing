@@ -460,6 +460,12 @@ jobs:
         with:
           ref: ${{ inputs.candidate_sha || github.sha }}
           persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          install: false
+          env: false
+          cache: false
       - run: make install-tools
       - uses: actions/download-artifact@v8
         with:
