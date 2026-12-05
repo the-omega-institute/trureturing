@@ -1,17 +1,17 @@
 # Source 17fee003448bb149484b0bfc2461c930b97cc440
 [tools."http:trureturing-report-supervisor"]
-version = "0.1.0-alpha.2.pr.215"
+version = "0.1.0-alpha.3.pr.215"
 strip_components = 0
 bin_path = "."
 
 [tools."http:trureturing-report-supervisor".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.2.pr.215/trureturing-report-supervisor-linux-aarch64.tar.gz"
-checksum = "sha256:a7b8066ec9bd20228654b89d5321a738d77a4522bd7b4222a164e5ae6d111c48"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.3.pr.215/trureturing-report-supervisor-linux-aarch64.tar.gz"
+checksum = "sha256:d8b3dbdb0e6a1ef3599b85f09caa9001997a3b83b72ccced3b7a4fedffe85439"
 
 [tools."http:trureturing-report-supervisor".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.2.pr.215/trureturing-report-supervisor-linux-x86_64.tar.gz"
-checksum = "sha256:6b87ffe0574d1083bb35b8ad1d2439dc0c6f9d9bfb08e1ef06592b16e3d6c2fb"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.3.pr.215/trureturing-report-supervisor-linux-x86_64.tar.gz"
+checksum = "sha256:7e2c0369fc6936ce45f2fbd3be5de3df32dfbe5900bd58ea9eb06812bc5f47a6"
 
 [tools."http:trureturing-report-supervisor".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.2.pr.215/trureturing-report-supervisor-macos-aarch64.tar.gz"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/report-supervisor-v0.1.0-alpha.3.pr.215/trureturing-report-supervisor-macos-aarch64.tar.gz"
 checksum = "sha256:0cc4701e25b6a9db94246663718d08323bea476c241212dd668ca3b77772ced7"
