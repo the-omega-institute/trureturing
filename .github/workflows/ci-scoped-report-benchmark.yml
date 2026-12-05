@@ -334,7 +334,7 @@ jobs:
         run: |
           control="$RUNNER_TEMP/benchmark-controller"
           export MISE_CEILING_PATHS="$control"
-          profile="$control/Meta/report-prepare-workspace"
+          profile="$control/Meta/scoped-report-workspace"
           workspace=$(mise -C "$profile" exec http:trureturing-compiled-judge-runtime -- which trureturing-compiled-judge-runtime)
           test -x "$workspace"
           echo "BENCHMARK_PREPARE_WORKSPACE=$workspace" >> "$GITHUB_ENV"
@@ -404,6 +404,10 @@ jobs:
                 echo 'Published report preparation did not produce report-prepare.json' >&2
                 exit 1
               }
+              config=tools/lean-inspector-reg/.lake/config
+              test -d "$config" && test ! -L "$config"
+              test ! -e "$area/prepared-lake-config"
+              mv -- "$config" "$area/prepared-lake-config"
             )
           fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
@@ -456,6 +460,9 @@ jobs:
               fi
               mkdir Meta/lean-report-slot
               cp "$control/Meta/lean-report-slot/mise.toml" Meta/lean-report-slot/mise.toml
+              test -d "$area/prepared-lake-config" && test ! -L "$area/prepared-lake-config"
+              mkdir -p tools/lean-inspector-reg/.lake
+              cp -R -p "$area/prepared-lake-config" tools/lean-inspector-reg/.lake/config
               export TRURETURING_REG_CONFIG_DIR="$control/.config/mise/conf.d"
               "$seed" seed "$PWD" "$area" "$SCOPE" "$workspace" "$inspector"
             )
