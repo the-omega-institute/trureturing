@@ -1,0 +1,173 @@
+{
+  "hosts": {
+    "fixed": {
+      "previous": "4088d41275e043b5024dab6828dac72a1ea5a016",
+      "candidate": "f977064ef096e12791aa67ab94ac9dcfd5456c50",
+      "outer": "b53daf219e893ebead7bc7e6ff8cbc1818560b2c",
+      "paths": [
+        "Meta/FILEMAP.toml",
+        "Meta/fork-audit/mise.toml",
+        "Meta/fork-contribution/mise.toml",
+        "skills/lean-fork-contribute/SKILL.md"
+      ]
+    },
+    "ordinary": {
+      "previous": "2c6a6a1509a0fc6567d22befcc7c23b186669c10",
+      "candidate": "e0bf8eaf6e1c1c63b7ad68c5b7a3b6e718b5237e",
+      "outer": "d02d62824164571524ddf6e4f18c8bc1734ee170",
+      "paths": [
+        "Meta/FILEMAP.toml",
+        "Meta/fork-audit/mise.toml",
+        "Meta/fork-contribution/mise.toml",
+        "skills/lean-fork-contribute/SKILL.md"
+      ]
+    }
+  },
+  "runner": {
+    "tag": "fork-scope-v0.1.0-alpha.3.pr.222",
+    "source": "b59289f96627f03406b5b9f0cbc150c12f28b878",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/fork-scope-v0.1.0-alpha.3.pr.222",
+    "run": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47536622147",
+    "files": {
+      "trureturing-fork-scope-linux-x86_64": "3060c97a952728129ed9fb114001010d26677a188c0e333f93303b7e4576aa6f",
+      "trureturing-fork-scope-linux-aarch64": "02c1d3b9af1d31db2ba4322504b218c13014aded2da342c62d64c2874860c9c2",
+      "trureturing-fork-scope-macos-aarch64": "84dbb337fcfcf20ddf0f0bf00467dc4e976b9e68bfa55d1a30cf6ec348587c46"
+    },
+    "jobs": {
+      "linux-x86_64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47536622147/job/145725395257",
+        "artifact": 15939388866,
+        "archive_digest": "sha256:e03f93b761cfc2e49e2b5d476e3ef1284e3e04301d806f260d01de768282ca4c"
+      },
+      "linux-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47536622147/job/145725395228",
+        "artifact": 15939641315,
+        "archive_digest": "sha256:ac9aadaf383f8268d5722eed245e6fa573c21b687c589b8ced15af96280699eb"
+      },
+      "macos-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47536622147/job/145725394954",
+        "artifact": 15939532473,
+        "archive_digest": "sha256:737c872a48fd7be330eb4eceea3ea9960d12a7510bd96d088c16a5eda99e297c"
+      }
+    }
+  },
+  "audit": {
+    "tag": "scribe-fork-audit-v0.1.0-alpha.2.pr.91",
+    "source": "0e2343de15c8841cf219453b0a34500183acc75d",
+    "url": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/tag/scribe-fork-audit-v0.1.0-alpha.2.pr.91",
+    "run": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47511881126",
+    "files": {
+      "trureturing-scribe-fork-audit-linux-x86_64.tar.gz": "ae2206a53c1b4e9be1a54ea3a6f10976d52f6975b8859af867bf7ac606dd3006",
+      "trureturing-scribe-fork-audit-linux-aarch64.tar.gz": "006cad1c10328a1e322ab68d60998b424e1b7bd17031c18ebbaffd0ba241583d",
+      "trureturing-scribe-fork-audit-macos-aarch64.tar.gz": "1b048edced21751ae3706a7bb48735fba401bfe729f72d78964d205040294eb2"
+    },
+    "jobs": {
+      "linux-x86_64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47511881126/job/145648799977",
+        "native_sha256": "c5c80e0ef95f68199f87a6150dfe004c0c22c9dbe115d9a6b183be2264d0a4f2",
+        "attempt": 1
+      },
+      "linux-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47511881126/job/145648800015",
+        "native_sha256": "8d7c78587a6e6b4c0ef462ad7ff2a5c5fe226f1f9c9a3ba6a6fd2b833df030b0",
+        "attempt": 1
+      },
+      "macos-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47511881126/job/145648799711",
+        "native_sha256": "0004c332f4ecf9422bb73926b3b8b7fac68ba4c98738d2ff0e1c59af4ca24322",
+        "attempt": 1
+      }
+    }
+  },
+  "frozen": {
+    "tag": "fork-frozen-v0.1.0-alpha.3.pr.92",
+    "source": {
+      "pr": 92,
+      "head": "357df24747dd0d8a1dcf24803be9b9af8e0d6be3",
+      "merge": "0f2f026a831396a116de026132b5113a199e2151",
+      "base": "baf574773ade79677837d072b7eb40921e83c581",
+      "tree": "04e66a2c5da6bd2bf587ab82c0c64625ffb1bf9a"
+    },
+    "url": "https://github.com/the-omega-institute/trureturing-harness-scribe/releases/tag/fork-frozen-v0.1.0-alpha.3.pr.92",
+    "checks": [
+      {
+        "check_suite_id": 128510631816,
+        "event": "pull_request",
+        "head_branch": "fix/fork-frozen-declared-interface",
+        "head_sha": "357df24747dd0d8a1dcf24803be9b9af8e0d6be3",
+        "id": 47525020655,
+        "name": "Verify published Truth release",
+        "path": ".github/workflows/verify-truth-release.yml",
+        "run_attempt": 1
+      },
+      {
+        "check_suite_id": 128510631798,
+        "event": "pull_request",
+        "head_branch": "fix/fork-frozen-declared-interface",
+        "head_sha": "357df24747dd0d8a1dcf24803be9b9af8e0d6be3",
+        "id": 47525020652,
+        "name": "Verify resource manifest",
+        "path": ".github/workflows/verify-resource-manifest.yml",
+        "run_attempt": 1
+      },
+      {
+        "check_suite_id": 128510631918,
+        "event": "pull_request",
+        "head_branch": "fix/fork-frozen-declared-interface",
+        "head_sha": "357df24747dd0d8a1dcf24803be9b9af8e0d6be3",
+        "id": 47525020682,
+        "name": "Package fork frozen verifier",
+        "path": ".github/workflows/fork-frozen.yml",
+        "run_attempt": 1
+      },
+      {
+        "check_suite_id": 128510631990,
+        "event": "pull_request",
+        "head_branch": "fix/fork-frozen-declared-interface",
+        "head_sha": "357df24747dd0d8a1dcf24803be9b9af8e0d6be3",
+        "id": 47525020702,
+        "name": "Harness setup",
+        "path": ".github/workflows/check.yml",
+        "run_attempt": 1
+      },
+      {
+        "check_suite_id": 128510631850,
+        "event": "pull_request",
+        "head_branch": "fix/fork-frozen-declared-interface",
+        "head_sha": "357df24747dd0d8a1dcf24803be9b9af8e0d6be3",
+        "id": 47525020666,
+        "name": "Scribe Markdown",
+        "path": ".github/workflows/scribe.yml",
+        "run_attempt": 1
+      }
+    ],
+    "run": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47525020682",
+    "files": {
+      "trureturing-fork-frozen-linux-x86_64.tar.gz": "a12774c30c485720b8903dddf66052636a0e983daaa4e91ca6e727d6f235b576",
+      "trureturing-fork-frozen-linux-aarch64.tar.gz": "fe7fd6f42fdc04ef6b4421511ace145d27f75686c500ba9acef562f8b264b35d",
+      "trureturing-fork-frozen-macos-aarch64.tar.gz": "ed3c1649c8268bea372740f91748ae32cefc59e27ec81c7c3ccf8628e95de7f9"
+    },
+    "jobs": {
+      "linux-x86_64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47525020682/job/145689535103",
+        "artifact": 15934758164,
+        "artifact_digest": "sha256:a9a722a4408073594582a8c20970cb42e0f93a4d1ab8dcceec541bbf72900317",
+        "native_sha256": "0693fcda5ad956a87e6dcae77ace72e3c3d4afc72aa6257be16027a5d4d922e2"
+      },
+      "linux-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47525020682/job/145689535292",
+        "artifact": 15934612154,
+        "artifact_digest": "sha256:8be8898c1803799aa051d779355ac2924d2f93cb11eac31ba3580f807a79054b",
+        "native_sha256": "24c1d2531fa023cce7228d4d80d4a200119bde6c72e8bd9e7529771748d1a128"
+      },
+      "macos-aarch64": {
+        "job": "https://github.com/the-omega-institute/trureturing-harness-scribe/actions/runs/47525020682/job/145689535342",
+        "artifact": 15935151096,
+        "artifact_digest": "sha256:d8ef7f821620e1de7815d600f47f8380cc8f083da8add26605f87ff9e1c83b26",
+        "native_sha256": "fe604e6418e4b255184cbe92eb35085ef540e9380db2dc6cd72154fb39c118c4"
+      }
+    }
+  },
+  "command": "mise -C Meta/fork-contribution exec http:trureturing-fork-scope -- trureturing-fork-scope check",
+  "pin": "Meta/fork-contribution/mise.toml"
+}
