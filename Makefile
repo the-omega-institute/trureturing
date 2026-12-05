@@ -168,15 +168,24 @@ help:
 ifneq ($(current_admission),)
 test gate: admission_runner = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/current-admission exec http:trureturing-admission -- /bin/sh -ec 'admission=$$(mise -q which trureturing-admission --tool http:trureturing-admission); cd "$$1"; shift; scribe=$$(mise -q -C Meta/local-gate exec http:trureturing-scribe-lean-inputs -- sh -c "command -v trureturing-scribe"); exec env TRURETURING_ADMISSION="$$admission" TRURETURING_SCRIBE_PROJECTION="$$scribe" "$$@"' sh "$(CURDIR)" env
 endif
+test: test_scribe = MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/ci-unit-definition exec http:trureturing-scribe-lean-inputs --
+ifeq ($(and $(standalone_test),$(wildcard Meta/local-test-history/mise.toml)),)
+test: prefetch_test_history = python3 .github/scripts/install-tools.py --cache-revision "$$base"
+else
+test: prefetch_test_history = \
+	history_runner=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/local-test-history exec http:trureturing-ci-check -- /usr/bin/which trureturing-ci-check); \
+	history_admission=$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -q -C Meta/current-admission exec http:trureturing-admission -- /usr/bin/which trureturing-admission); \
+	TRURETURING_ADMISSION="$$history_admission" $(test_scribe) /bin/sh -ec 'cd "$$1"; scribe=$$(command -v trureturing-scribe); exec "$$2" prefetch-test-history "$$3" "$$scribe"' sh "$(CURDIR)" "$$history_runner" "$$base"
+endif
 test:
 ifeq ($(standalone_test),)
 	@$(show_tool_make) $(MAKE) -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
 endif
 	@set -e; work="$$(mktemp -d)"; trap 'rm -rf "$$work"' EXIT; paths="$$work/paths"; \
 		base="$$(git rev-parse --verify --end-of-options "$$CHECK_BASE^{commit}")"; \
-		historical_pin="$$(git ls-tree --name-only "$$base" -- Meta/tools-release.json)"; if test -n "$$historical_pin"; then python3 .github/scripts/install-tools.py --cache-revision "$$base"; fi; \
+		historical_pin="$$(git ls-tree --name-only "$$base" -- Meta/tools-release.json)"; if test -n "$$historical_pin"; then $(prefetch_test_history); fi; \
 		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-ci-paths exec http:chrono-ci -- /usr/bin/env -C "$(CURDIR)" chrono-ci worktree-paths "$$base" "$$paths"; \
-		MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/ci-unit-definition exec http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$(CURDIR)" trureturing-scribe lean-inputs --affected --paths-from "$$paths" --base "$$base" > "$$work/plan.json"; \
+		$(test_scribe) /usr/bin/env -C "$(CURDIR)" trureturing-scribe lean-inputs --affected --paths-from "$$paths" --base "$$base" > "$$work/plan.json"; \
 		$(admission_runner) MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/local-gate exec http:trureturing-ci-check http:trureturing-scribe-lean-inputs -- /usr/bin/env -C "$(CURDIR)" trureturing-ci-check read-lean-plan "$$paths" --base "$$base" --read-plan "$$work/plan.json"
 
 test: export CHECK_BASE := $(value BASE)
