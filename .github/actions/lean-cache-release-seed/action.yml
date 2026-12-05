@@ -45,6 +45,17 @@ runs:
       run: |
         MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/publication-dependency-cache exec http:trureturing-dependency-cache -- \
           /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+    - id: checkpoint_workspace
+      name: Register the Lean workspace before reading a Release checkpoint
+      if: hashFiles('Meta/tools-release.json') == '' && (inputs.checkpoint-run != '' || inputs.checkpoint-seconds != '0')
+      shell: bash
+      run: |
+        test -f "$GITHUB_WORKSPACE/Meta/checkpoint-workspace/mise.toml"
+        MISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+          MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/Meta/checkpoint-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d" \
+          mise -C "$GITHUB_WORKSPACE/Meta/checkpoint-workspace" exec http:trureturing-compiled-judge-runtime -- \
+          trureturing-compiled-judge-runtime --host-root "$GITHUB_WORKSPACE" register-workspace
     - name: Resolve the Reg interface before reading project seeds
       if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
       shell: bash
@@ -76,7 +87,12 @@ runs:
         PREVIOUS_ATTEMPT: ${{ steps.previous_checkpoint.outputs.attempt }}
         PREVIOUS_RUN: ${{ steps.previous_checkpoint.outputs.run }}
       run: |
-        python3 tools/scripts/worktree/lean_actions_shards.py checkpoint-restore --state resume \
+        test -f "$GITHUB_WORKSPACE/Meta/release-checkpoint/mise.toml"
+        MISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+          MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/Meta/release-checkpoint:$GITHUB_WORKSPACE/Meta/lean-build-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d" \
+          mise -C "$GITHUB_WORKSPACE/Meta/release-checkpoint" exec http:trureturing-compiler-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication checkpoint-restore --state resume \
           --artifact-directory "$RUNNER_TEMP/lean-release-checkpoint-in" \
           --previous-run "$PREVIOUS_RUN" --previous-attempt "$PREVIOUS_ATTEMPT"
         rm -rf -- "$RUNNER_TEMP/lean-release-checkpoint-in/payload"
@@ -170,8 +186,10 @@ runs:
         STRATALINT_BUILD_TIMEOUT_SECONDS: ${{ inputs.checkpoint-seconds }}
       shell: bash
       run: |
+        mise -C Meta/compiler-supervisor install http:trureturing-report-supervisor
+        supervisor="$(mise -C Meta/compiler-supervisor which trureturing-report-supervisor --tool http:trureturing-report-supervisor)"
         result=0
-        bash tools/scripts/report/report-supervisor.sh --role lean-release-build -- \
+        "$supervisor" --host-root "$GITHUB_WORKSPACE" --role lean-release-build -- \
           bash .github/actions/lean-compile-layer/measure.sh --compile env FULL_BUILD=1 bash tools/scripts/worktree/lean-cache-run.sh --build-release || result=$?
         if [[ "$result" == 124 ]]; then
           echo 'checkpoint=true' >> "$GITHUB_OUTPUT"
@@ -195,7 +213,12 @@ runs:
           args+=(--index "$RUNNER_TEMP/lean-release-checkpoint-in/index.json"
                  --previous-run "$PREVIOUS_RUN" --previous-attempt "$PREVIOUS_ATTEMPT")
         fi
-        python3 tools/scripts/worktree/lean_actions_shards.py checkpoint-pack --state resume \
+        test -f "$GITHUB_WORKSPACE/Meta/release-checkpoint/mise.toml"
+        MISE_ACTIVATE_AGGRESSIVE=1 MISE_OVERRIDE_CONFIG_FILENAMES=mise.toml \
+          MISE_CEILING_PATHS="$GITHUB_WORKSPACE/Meta" \
+          MISE_TRUSTED_CONFIG_PATHS="$GITHUB_WORKSPACE/Meta/release-checkpoint:$GITHUB_WORKSPACE/Meta/lean-build-workspace:$GITHUB_WORKSPACE/.config/mise/conf.d" \
+          mise -C "$GITHUB_WORKSPACE/Meta/release-checkpoint" exec http:trureturing-compiler-cache -- \
+          /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication checkpoint-pack --state resume \
           --artifact-directory "$RUNNER_TEMP/lean-release-checkpoint-out" --anchor "$ANCHOR" "${args[@]}"
     - name: Publish the checkpoint artifact for the next attempt
       if: steps.cold_build.outputs.checkpoint == 'true'

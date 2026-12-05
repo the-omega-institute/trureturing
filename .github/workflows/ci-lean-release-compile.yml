@@ -72,8 +72,10 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
+            /Meta/compiler-supervisor/mise.toml
             /Meta/analysis-toolchain/mise.toml
             /Meta/analysis-cache-keys/mise.toml
+            /Meta/cold-compiler-support/mise.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('build/reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'build/reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
@@ -83,26 +85,30 @@ jobs:
           version: 2026.11.12
           working_directory: build/reg-interface-workflow/.config/mise/conf.d
           cache: false
+      - name: Install the workflow's cold compiler support reader
+        if: hashFiles('.github/actions/lean-compile-layer/action.yml') != ''
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        env:
+          MISE_CEILING_PATHS: ${{ github.workspace }}/build/reg-interface-workflow/Meta
+        with:
+          version: 2026.11.12
+          working_directory: build/reg-interface-workflow/Meta/cold-compiler-support
+          install_args: http:trureturing-compiler-cache
+          cache: false
+          env: false
       - id: support
+        if: hashFiles('.github/actions/lean-compile-layer/action.yml') != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_CEILING_PATHS: ${{ github.workspace }}/build/reg-interface-workflow/Meta
+          # The publication verification cache job checks out github.sha.
+          SPARSE_CONSUMER: ${{ github.sha }}
         run: |
-          if [[ -f .github/actions/lean-compile-layer/action.yml ]]; then
-            python3 .github/scripts/install-tools.py
-            test -f tools/scripts/worktree/lean_compile_layers.py
-            echo 'supported=true' >> "$GITHUB_OUTPUT"
-            if [[ -f .github/actions/lean-cache-release-seed/prepare-compiler.sh ]]; then
-              # A sparse plan must be produced and consumed by the same tools.
-              if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
-                runtime_pin="$(gh api -H 'Accept: application/vnd.github.raw+json' \
-                  "repos/$GITHUB_REPOSITORY/contents/Meta/tools-release.json?ref=$GITHUB_SHA" --jq '.sha256')"
-                [[ "$runtime_pin" =~ ^[0-9a-f]{64}$ ]]
-                [[ "$runtime_pin" == "$(jq -er '.sha256' Meta/tools-release.json)" ]] || exit 0
-              fi
-              echo 'sparse=true' >> "$GITHUB_OUTPUT"
-            fi
-          fi
+          mise -C build/reg-interface-workflow/Meta/cold-compiler-support exec http:trureturing-compiler-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-compiler-publication cold-compiler-support \
+            --sparse-consumer "$SPARSE_CONSUMER"
       - name: Install the pinned Lean toolchain installer and Elan for Reg seed selection
         if: steps.support.outputs.supported == 'true' && inputs.strategy != 'parallel' && hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
         uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
@@ -214,6 +220,7 @@ jobs:
         uses: ./.github/actions/lean-compile-layer
         with:
           stage: common
+          supervisor-profile: build/reg-interface-workflow/Meta/compiler-supervisor
 
   worker:
     name: Compile exclusive Lean modules (${{ matrix.stage }})
@@ -242,6 +249,7 @@ jobs:
           sparse-checkout: |
             /.config/mise/conf.d/reg-interface.toml
             /.config/mise/conf.d/reg-workspace.toml
+            /Meta/compiler-supervisor/mise.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         if: hashFiles('reg-interface-workflow/.config/mise/conf.d/reg-interface.toml', 'reg-interface-workflow/.config/mise/conf.d/reg-workspace.toml') != ''
         env:
@@ -255,3 +263,4 @@ jobs:
       - uses: ./.github/actions/lean-compile-layer
         with:
           stage: ${{ matrix.stage }}
+          supervisor-profile: reg-interface-workflow/Meta/compiler-supervisor
