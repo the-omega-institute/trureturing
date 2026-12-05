@@ -1,0 +1,369 @@
+name: Reviewed benchmark prepare
+on:
+  push:
+    branches: [integration-ci-reviewed-prepare-019f42bdb2cf-tests]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  measure:
+    name: Reviewed preparation (${{ matrix.route }}, ${{ matrix.scope }})
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [218]
+        repeat: [0]
+        route: [historical, released]
+        candidate: [4f11a022a4a644e7e7dc744709b1a22d97f6eb94]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CANDIDATE_SHA: ${{ matrix.candidate || github.sha }}
+      MSBUILDDISABLENODEREUSE: '1'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      UseSharedCompilation: 'false'
+      LEAN_NUM_THREADS: '1'
+      FULL_BUILD: '0'
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      LAKE_ARTIFACT_CACHE: 'false'
+      SCOPE: ${{ matrix.scope }}
+      REPEAT: ${{ matrix.repeat }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          path: benchmark-controller
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/scripts/report-resource-service.py
+            Meta/local-ci-paths/mise.toml
+            Meta/publication-dependency-cache/mise.toml
+            Meta/analysis-toolchain/mise.toml
+            Meta/benchmark-cache-keys/mise.toml
+            Meta/benchmark-producer-inputs/mise.toml
+            Meta/report-prepare/mise.toml
+            Meta/report-prepare-workspace/mise.toml
+            .config/mise/conf.d/reg-interface.toml
+            .config/mise/conf.d/reg-workspace.toml
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-controller/Meta/local-ci-paths
+          install_args: http:chrono-ci
+          env: false
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: 2026.11.12
+          working_directory: benchmark-controller/Meta/publication-dependency-cache
+          install_args: http:trureturing-dependency-cache
+          env: false
+          cache: false
+      - name: Retain the reviewed benchmark tools
+        run: |
+          binary=$(mise -C benchmark-controller/Meta/local-ci-paths which chrono-ci)
+          echo "BENCHMARK_CHRONO_CI=$binary" >> "$GITHUB_ENV"
+          dependency=$(mise -C benchmark-controller/Meta/publication-dependency-cache which trureturing-dependency-cache)
+          echo "BENCHMARK_DEPENDENCY_BIN=${dependency%/*}" >> "$GITHUB_ENV"
+          mv benchmark-controller "$RUNNER_TEMP/benchmark-controller"
+      - name: Retain the request accounting controller
+        if: false
+        run: mv "$RUNNER_TEMP/benchmark-controller/.github/scripts/report-resource-service.py" "$RUNNER_TEMP/report-resource-service.py"
+      - name: Select the reviewed candidate or the invoking branch
+        env:
+          REQUESTED_SHA: ${{ matrix.candidate }}
+          REQUEST_CGROUP: ${{ false }}
+        run: |
+          if [[ "$REQUEST_CGROUP" == true ]]; then
+            [[ "$REQUESTED_SHA" == fa89d07ae8da7d571fb6e2bdfa6cb15d9f600e2d || "$REQUESTED_SHA" == 9dd482305cfb678d79128e2a976febe9eedbe1e4 || "$REQUESTED_SHA" == a795394d03b80cb34518e4f9521a49b97e7f0b84 ]]
+          elif [[ -n "$REQUESTED_SHA" && "$REQUESTED_SHA" != 4f11a022a4a644e7e7dc744709b1a22d97f6eb94 ]]; then
+            echo 'Unknown scoped-report candidate commit' >&2
+            exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.candidate || github.sha }}
+          persist-credentials: false
+          path: benchmark-candidate
+          sparse-checkout: |
+            Meta/tools-release.json
+            Meta/FILEMAP.toml
+            lean-report-inputs.json
+          sparse-checkout-cone-mode: false
+      - name: Retain the candidate tools pin and input manifests
+        id: candidate_inputs
+        env:
+          REQUESTED_SHA: ${{ matrix.candidate }}
+        run: |
+          mv benchmark-candidate "$RUNNER_TEMP/benchmark-candidate"
+          cd "$RUNNER_TEMP/benchmark-candidate"
+          test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+          mkdir "$RUNNER_TEMP/bench"
+          overlay=(Meta/FILEMAP.toml lean-report-inputs.json)
+          if [[ -n "$REQUESTED_SHA" || -f Meta/tools-release.json ]]; then
+            overlay+=(Meta/tools-release.json)
+            echo "aggregate=true" >> "$GITHUB_OUTPUT"
+          fi
+          sha256sum "${overlay[@]}" > "$RUNNER_TEMP/bench/overlay.sha256"
+          cp "${overlay[@]}" "$RUNNER_TEMP/bench/"
+          # The historical tools predate the benchmark. Keep their original measurement driver.
+          protocol=a7985b1df1fda32edec2877343d7bd0494961163
+          lock_entry=$(git ls-tree HEAD -- Meta/tools-release.json)
+          if [[ -n "$lock_entry" ]]; then
+            protocol=$(git show HEAD:Meta/tools-release.json | jq -er '.source_sha')
+          fi
+          [[ "$protocol" =~ ^[a-f0-9]{40}$ ]]
+          echo "historical_protocol=$protocol" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Capture the historical content changes for the ordinary plan
+        if: matrix.candidate == ''
+        run: '"$BENCHMARK_CHRONO_CI" worktree-paths "$(git rev-parse HEAD^1)" "$RUNNER_TEMP/benchmark-changed"'
+      - name: Apply the selected benchmark inputs
+        env:
+          REQUESTED_SHA: ${{ matrix.candidate }}
+          HISTORICAL_HEAD: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
+        run: |
+          if [[ -f "$RUNNER_TEMP/bench/tools-release.json" ]]; then
+            cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
+          fi
+          cp "$RUNNER_TEMP/bench/FILEMAP.toml" Meta/FILEMAP.toml
+          cp "$RUNNER_TEMP/bench/lean-report-inputs.json" lean-report-inputs.json
+          sha256sum --check "$RUNNER_TEMP/bench/overlay.sha256"
+          touch "$RUNNER_TEMP/bench/producer-paths"
+          if [[ -z "$REQUESTED_SHA" ]]; then
+            mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs \
+              "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" > "$RUNNER_TEMP/bench/producer-paths"
+            mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs paired-filemap \
+              "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" > "$RUNNER_TEMP/bench/paired-FILEMAP.toml"
+            cp "$RUNNER_TEMP/bench/paired-FILEMAP.toml" Meta/FILEMAP.toml
+          fi
+      - name: Plan the ordinary comparison with the published Scribe
+        if: matrix.candidate == ''
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_CEILING_PATHS: ${{ runner.temp }}
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}
+        run: |
+          rm -f Meta/tools-release.json
+          profiles="$RUNNER_TEMP/benchmark-plan-tools"
+          mkdir -p "$profiles"/{managed,workspace,scribe}
+          cp .config/mise/conf.d/compiled-judge-runtime.toml "$profiles/managed/mise.toml"
+          cp Meta/frozen-workspace/mise.toml "$profiles/workspace/mise.toml"
+          cp Meta/ci-unit-definition/mise.toml "$profiles/scribe/mise.toml"
+          managed=$(mise -C "$profiles/managed" exec http:trureturing-compiled-judge-runtime -- which trureturing-compiled-judge-runtime)
+          workspace=$(mise -C "$profiles/workspace" exec http:trureturing-compiled-judge-runtime -- which trureturing-compiled-judge-runtime)
+          scribe=$(mise -C "$profiles/scribe" exec http:trureturing-scribe-lean-inputs -- which trureturing-scribe)
+          export TRURETURING_LEAN_MANAGED_RUNTIME="${managed%/*}" TRURETURING_SCRIBE_REPORT_WORKSPACE="${workspace%/*}"
+          export SCRIBE_DOTNET="$(command -v dotnet)"
+          profile="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs"
+          planner=$(mise -C "$profile" exec http:trureturing-benchmark-producer-inputs -- which trureturing-benchmark-producer-inputs)
+          "$planner" plan "$SCOPE" "$RUNNER_TEMP/benchmark-changed" "$scribe" "$RUNNER_TEMP/benchmark-plan"
+          cp "$RUNNER_TEMP/benchmark-plan/"{changed,roots,documents,targets,plan.json} "$RUNNER_TEMP/bench/"
+      - name: Bind the ordinary candidate and its comparison base
+        if: matrix.candidate == ''
+        env:
+          HISTORICAL_HEAD: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
+        run: |
+          if [[ -f "$RUNNER_TEMP/bench/tools-release.json" ]]; then
+            cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
+          fi
+          mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs bind-comparison \
+            "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$RUNNER_TEMP/bench" "$BENCHMARK_CHRONO_CI" "$GITHUB_SHA" ordinary
+      - name: Install the integration preview into the historical checkout
+        if: steps.candidate_inputs.outputs.aggregate == 'true'
+        run: |
+          if [[ -f "$RUNNER_TEMP/bench/tools-release.json" ]]; then
+            cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
+          fi
+          make install-tools
+          python3 .github/scripts/install-tools.py --cache-revision HEAD^1
+          python3 -c 'import sys; assert sys.version_info >= (3, 12)'
+      - name: Build the candidate report consumers
+        if: steps.candidate_inputs.outputs.aggregate == 'true'
+        run: |
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Scribe/StrataLint.Scribe.csproj
+          make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
+          echo "STRATALINT_LEAN_PRODUCER_DLL=$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll" >> "$GITHUB_ENV"
+      - name: Shut down candidate .NET build servers and record elapsed time
+        env:
+          CANDIDATE_AGGREGATE: ${{ steps.candidate_inputs.outputs.aggregate }}
+        run: |
+          cat > "$RUNNER_TEMP/stop-build-servers.py" <<'PYTHON'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          import time
+
+          def servers():
+              rows = subprocess.check_output(["ps", "-u", str(os.getuid()), "-o", "pid=,comm=,args="], text=True)
+              found = {}
+              for row in rows.splitlines():
+                  fields = row.split(None, 2)
+                  if len(fields) != 3:
+                      continue
+                  pid, command, args = fields
+                  if command in ("dotnet", "MSBuild", "VBCSCompiler"):
+                      parts = args.lower().split()
+                      if any(Path(p).name in ("vbcscompiler", "vbcscompiler.dll") for p in parts):
+                          found[pid] = "VBCSCompiler"
+                      elif any("nodemode:" in p for p in parts) and any(Path(p).name == "msbuild.dll" for p in parts):
+                          found[pid] = "MSBuild"
+              return found
+
+          label = sys.argv[1]
+          before = servers()
+          start = time.monotonic()
+          result = subprocess.run(["dotnet", "build-server", "shutdown"])
+          seconds = time.monotonic() - start
+          after = servers()
+          while after and time.monotonic() - start - seconds < 10:
+              time.sleep(0.2)
+              after = servers()
+          data = dict(release=label, controller=os.environ["GITHUB_SHA"], candidate=os.environ["CANDIDATE_SHA"],
+                      command=["dotnet", "build-server", "shutdown"], exit_code=result.returncode,
+                      command_seconds=seconds, elapsed_seconds=time.monotonic() - start, before=before, after=after)
+          encoded = json.dumps(data, sort_keys=True)
+          print(encoded, flush=True)
+          (Path(os.environ["RUNNER_TEMP"]) / "bench" / f"build-server-{label}.json").write_text(encoded + "\n")
+          if result.returncode or after:
+              raise SystemExit(result.returncode or 1)
+          PYTHON
+          if [[ "$CANDIDATE_AGGREGATE" == true ]]; then
+            python3 "$RUNNER_TEMP/stop-build-servers.py" candidate
+          fi
+      - name: Reconstruct the reviewed candidate scope
+        if: matrix.candidate != ''
+        run: python3 -B tools/benchmarks/scoped_report.py plan --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
+      - name: Select dependency cache keys
+        id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_CEILING_PATHS: ${{ runner.temp }}/benchmark-controller/Meta
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}/benchmark-controller/Meta/benchmark-cache-keys
+        run: |
+          config="$RUNNER_TEMP/benchmark-controller/Meta/benchmark-cache-keys"
+          mise -C "$config" install http:chrono-cache http:trureturing-dependency-cache
+          mise -C "$config" exec http:chrono-cache http:trureturing-dependency-cache -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE" --check-project-paths
+      - name: Bind the reviewed candidate and its comparison base
+        if: matrix.candidate != ''
+        env:
+          HISTORICAL_HEAD: ${{ matrix.scope == 218 && '854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a' || matrix.scope == 219 && '9ecf1146bd2c24d35006b7901810539f5bb0e84e' || '10e12f3e6aaba35d74ffe07bdd32586b50397dd2' }}
+        run: |
+          mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs bind-comparison \
+            "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$RUNNER_TEMP/bench" "$BENCHMARK_CHRONO_CI" "$GITHUB_SHA" reviewed
+      - uses: actions/cache/restore@v5
+        if: steps.keys.outputs.elan_key != ''
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: "1"
+        run: |
+          mise -C "$RUNNER_TEMP/benchmark-controller/Meta/analysis-toolchain" exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Start measuring compiler preparation
+        run: python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-start"
+      - uses: actions/cache/restore@v5
+        id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Install validated Lean dependencies and restore compiler products
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+        run: |
+          PATH="$BENCHMARK_DEPENDENCY_BIN:$PATH" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+          python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
+      - name: Retain original selected prepare inputs
+        run: |
+          out="$RUNNER_TEMP/prepare-evidence"
+          mkdir -p "$out"
+          cp "$RUNNER_TEMP/bench/"{plan.json,targets,roots,documents,changed} "$out/"
+          cp Meta/tools-release.json "$out/tools-release.json"
+          git rev-parse HEAD > "$out/historical-head"
+          sha256sum lean-report-inputs.json Meta/FILEMAP.toml > "$out/selected-checksums"
+          reader=.lake/build/lean-inspector/producer/bin/reportWorkspace
+          if test -f "$reader"; then stat --format='%i %Z %s' "$reader" > "$out/before-first"; fi
+      - name: Withdraw the archived benchmark programs for the released preparation
+        if: matrix.route == 'released'
+        run: |
+          saved="$RUNNER_TEMP/archived-benchmark-programs"
+          mkdir -p "$saved"
+          for name in scoped_report.py request_cgroup.py cgroup_launch.c; do
+            p="tools/benchmarks/$name"
+            if test -e "$p"; then mv "$p" "$saved/$name"; fi
+            test ! -e "$p"
+          done
+          sha256sum "$saved"/* > "$RUNNER_TEMP/prepare-evidence/withdrawn.sha256"
+      - name: Prepare shared compiler inputs and time the candidate report additions
+        env:
+          PREPARE_ROUTE: ${{ matrix.route }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
+        run: |
+          area="$RUNNER_TEMP/bench"
+          if [[ "$PREPARE_ROUTE" == historical ]]; then
+            bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$area"
+          else
+            control="$RUNNER_TEMP/benchmark-controller"
+            prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" exec http:trureturing-report-prepare -- which trureturing-report-prepare)
+            roots=$(cat "$area/targets")
+            bash tools/scripts/worktree/lean-cache-run.sh "$prepare" --measure-with-writer "$area" "$roots"
+          fi
+          python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
+      - name: Record generated report reader and measured preparation
+        run: |
+          out="$RUNNER_TEMP/prepare-evidence"
+          cp "$RUNNER_TEMP/bench/report-prepare.json" "$out/first.json"
+          reader=.lake/build/lean-inspector/producer/bin/reportWorkspace
+          stat --format='%i %Z %s' "$reader" > "$out/after-first"
+          sha256sum "$reader" > "$out/reader-sha"
+      - name: Repeat the selected preparation with its existing compiler products
+        env:
+          PREPARE_ROUTE: ${{ matrix.route }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
+        run: |
+          area="$RUNNER_TEMP/bench"
+          if [[ "$PREPARE_ROUTE" == historical ]]; then
+            bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$area"
+          else
+            control="$RUNNER_TEMP/benchmark-controller"
+            prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" exec http:trureturing-report-prepare -- which trureturing-report-prepare)
+            roots=$(cat "$area/targets")
+            bash tools/scripts/worktree/lean-cache-run.sh "$prepare" --measure-with-writer "$area" "$roots"
+          fi
+          python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
+      - name: Preserve the second reader measurement
+        run: |
+          out="$RUNNER_TEMP/prepare-evidence"
+          cp "$RUNNER_TEMP/bench/report-prepare.json" "$out/second.json"
+          reader=.lake/build/lean-inspector/producer/bin/reportWorkspace
+          stat --format='%i %Z %s' "$reader" > "$out/after-second"
+          sha256sum "$reader" > "$out/reader-sha-warm"
+          cmp "$out/after-first" "$out/after-second"
+          cmp "$out/reader-sha" "$out/reader-sha-warm"
+      - name: Upload selected prepare evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: prepare-${{ matrix.route }}-${{ matrix.scope }}
+          path: ${{ runner.temp }}/prepare-evidence
+          if-no-files-found: warn
