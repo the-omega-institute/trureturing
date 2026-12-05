@@ -14,10 +14,13 @@ import Mathlib.Combinatorics.Quiver.Path.Weight
 A gain assigns an element of a group to every arrow of a quiver. A zigzag path traverses
 arrows forward or backward; a forward arrow contributes its gain and a backward arrow the
 inverse gain, and the holonomy of the path is the ordered product, first arrow leftmost.
+Against a vertex potential `f`, every zigzag from `a` to `b` has holonomy `(f a)⁻¹ * f b`.
 The gain is a vertex coboundary, `gain e = (f a)⁻¹ * f b` for every arrow `e : a ⟶ b`,
-exactly when every closed zigzag has holonomy one. The potential is then unique up to a
-left factor that is constant on each weakly connected component. Loops, parallel and
-antiparallel arrows are allowed; no connectivity, finiteness or commutativity is assumed.
+exactly when every closed zigzag has holonomy one, and it suffices to test the closed
+zigzags at one vertex of each weakly connected component. The potentials then form a single
+free orbit under left multiplication by functions on the weakly connected components. Loops,
+parallel and antiparallel arrows are allowed; no connectivity, finiteness or commutativity is
+assumed.
 -/
 
 set_option autoImplicit false
@@ -56,11 +59,15 @@ private theorem weight_reverse (gain : ∀ {a b : V}, (a ⟶ b) → G)
     simp only [Path.weight_comp, ih, Path.weight_cons, Path.weight_nil, signedGain_reverse,
       one_mul, mul_inv_rev]
 
-/-- Against a vertex potential, the holonomy of every zigzag path telescopes. -/
-private theorem weight_eq_of_potential (gain : ∀ {a b : V}, (a ⟶ b) → G) (f : V → G)
+/-- Against a vertex potential `f`, the holonomy of every zigzag path from `a` to `b`, closed
+or not, telescopes to `(f a)⁻¹ * f b`. -/
+theorem weight_eq_inv_mul_of_potential (gain : ∀ {a b : V}, (a ⟶ b) → G) (f : V → G)
     (hf : ∀ {a b : V} (e : a ⟶ b), gain e = (f a)⁻¹ * f b)
-    {a b : Symmetrify V} (p : Path a b) :
+    {a b : V} (p : @Path (Symmetrify V) _ a b) :
     p.weight (signedGain gain) = (f a)⁻¹ * f b := by
+  suffices h : ∀ {a b : Symmetrify V} (p : Path a b),
+      p.weight (signedGain gain) = (f a)⁻¹ * f b from h p
+  intro a b p
   induction p with
   | nil => simp
   | cons p e ih =>
@@ -84,6 +91,14 @@ private theorem signedGain_eq_of_closed_holonomy (gain : ∀ {a b : V}, (a ⟶ b
   rw [Path.weight_comp, weight_reverse, Path.weight_cons] at hl
   exact eq_inv_mul_of_mul_eq (mul_inv_eq_one.mp hl)
 
+/-- A closed zigzag whose conjugate by a zigzag `q` has holonomy one has holonomy one. -/
+private theorem weight_eq_one_of_conj (gain : ∀ {a b : V}, (a ⟶ b) → G)
+    {r a : Symmetrify V} (q : Path r a) (p : Path a a)
+    (h : ((q.comp p).comp q.reverse).weight (signedGain gain) = 1) :
+    p.weight (signedGain gain) = 1 := by
+  rw [Path.weight_comp, Path.weight_comp, weight_reverse, mul_inv_eq_one] at h
+  exact mul_left_cancel (h.trans (mul_one _).symm)
+
 /-- The base point of the weakly connected component of a vertex. -/
 private noncomputable def base (a : V) : V :=
   (WeaklyConnectedComponent.mk a : WeaklyConnectedComponent V).out
@@ -104,7 +119,7 @@ theorem exists_potential_iff_closed_zigzag_holonomy_eq_one
       ∀ (a : V) (p : @Path (Symmetrify V) _ a a), p.weight (signedGain gain) = 1 := by
   constructor
   · rintro ⟨f, hf⟩ a p
-    rw [weight_eq_of_potential gain f hf p, inv_mul_cancel]
+    rw [weight_eq_inv_mul_of_potential gain f hf p, inv_mul_cancel]
   · intro hloop
     let path : ∀ a : V, @Path (Symmetrify V) _ (base (V := V) a) a := fun a =>
       Classical.choice (nonempty_path_from_base a)
@@ -113,26 +128,48 @@ theorem exists_potential_iff_closed_zigzag_holonomy_eq_one
     exact signedGain_eq_of_closed_holonomy gain hloop (base_eq_of_hom (V := V) e) (path a) (path b)
       (Hom.toPos e)
 
+/-- A group gain on an arbitrary quiver is a vertex coboundary exactly when every weakly
+connected component has a vertex at which every closed zigzag path has holonomy one. -/
+theorem exists_potential_iff_component_base_holonomy_eq_one
+    (gain : ∀ {a b : V}, (a ⟶ b) → G) :
+    (∃ f : V → G, ∀ {a b : V} (e : a ⟶ b), gain e = (f a)⁻¹ * f b) ↔
+      ∀ K : WeaklyConnectedComponent V, ∃ r : V, WeaklyConnectedComponent.mk r = K ∧
+        ∀ p : @Path (Symmetrify V) _ r r, p.weight (signedGain gain) = 1 := by
+  constructor
+  · rintro ⟨f, hf⟩ K
+    obtain ⟨r, rfl⟩ := Quotient.exists_rep K
+    exact ⟨r, rfl, fun p => by rw [weight_eq_inv_mul_of_potential gain f hf p, inv_mul_cancel]⟩
+  · intro hbase
+    refine (exists_potential_iff_closed_zigzag_holonomy_eq_one gain).mpr fun a p => ?_
+    obtain ⟨r, hr, hloop⟩ := hbase (WeaklyConnectedComponent.mk a)
+    obtain ⟨q⟩ := (WeaklyConnectedComponent.eq r a).mp hr
+    exact weight_eq_one_of_conj gain q p (hloop _)
+
 /-- Given one vertex potential of a group gain, the vertex potentials are exactly its left
-translates by factors constant on weakly connected components. -/
+translates by factors constant on weakly connected components, and the factor is unique. -/
 theorem potential_iff_eq_component_mul
     (gain : ∀ {a b : V}, (a ⟶ b) → G) (f : V → G)
     (hf : ∀ {a b : V} (e : a ⟶ b), gain e = (f a)⁻¹ * f b) (f' : V → G) :
     (∀ {a b : V} (e : a ⟶ b), gain e = (f' a)⁻¹ * f' b) ↔
-      ∃ c : WeaklyConnectedComponent V → G,
+      ∃! c : WeaklyConnectedComponent V → G,
         ∀ a, f' a = c (WeaklyConnectedComponent.mk a) * f a := by
   constructor
   · intro hf'
-    refine ⟨fun K => f' K.out * (f K.out)⁻¹, ?_⟩
-    intro a
-    obtain ⟨p⟩ := nonempty_path_from_base a
-    have h := (weight_eq_of_potential gain f' hf' p).symm.trans
-      (weight_eq_of_potential gain f hf p)
-    rw [inv_mul_eq_iff_eq_mul] at h
-    change f' a = f' (base a) * (f (base a))⁻¹ * f a
-    rw [mul_assoc]
-    exact h
-  · rintro ⟨c, hc⟩ a b e
+    let c : WeaklyConnectedComponent V → G := fun K => f' K.out * (f K.out)⁻¹
+    have hc : ∀ a, f' a = c (WeaklyConnectedComponent.mk a) * f a := by
+      intro a
+      obtain ⟨p⟩ := nonempty_path_from_base a
+      have h := (weight_eq_inv_mul_of_potential gain f' hf' p).symm.trans
+        (weight_eq_inv_mul_of_potential gain f hf p)
+      rw [inv_mul_eq_iff_eq_mul] at h
+      change f' a = f' (base a) * (f (base a))⁻¹ * f a
+      rw [mul_assoc]
+      exact h
+    refine ⟨c, hc, fun d hd => ?_⟩
+    funext K
+    induction K using Quotient.inductionOn with
+    | h a => exact mul_right_cancel ((hd a).symm.trans (hc a))
+  · rintro ⟨c, hc, -⟩ a b e
     have hab : (WeaklyConnectedComponent.mk a : WeaklyConnectedComponent V) =
         WeaklyConnectedComponent.mk b :=
       (WeaklyConnectedComponent.eq a b).mpr ⟨(Hom.toPos e).toPath⟩
@@ -152,14 +189,32 @@ example {W : Type u} {H : Type v} [Group H] (adj : W → W → Prop) (t : W → 
   exact exists_congr fun f =>
     ⟨fun h {a b} e => h a b (PLift.down e), fun h u v huv => h (a := u) (b := v) ⟨huv⟩⟩
 
-/-- Two parallel arrows from `false` to `true` with gains `g` and `1` form no directed cycle,
-yet some closed zigzag has holonomy different from one: the two arrows force
-`g = (f false)⁻¹ * f true = 1` for any potential `f`. -/
+/-- Two parallel arrows from `false` to `true` with gains `g` and `1`: every directed closed
+path is empty and has weight one, yet some closed zigzag has holonomy different from one, since
+the two arrows force `g = (f false)⁻¹ * f true = 1` for any potential `f`. -/
 example {H : Type v} [Group H] (g : H) (hg : g ≠ 1) :
     letI : Quiver.{0} Bool := ⟨fun a b => {_x : Bool // a = false ∧ b = true}⟩
-    ¬ ∀ (a : Bool) (p : @Path (Symmetrify Bool) _ a a),
+    (∀ (a : Bool) (p : Path a a),
+        p.weight (fun {a b} (e : a ⟶ b) => if Subtype.val e then g else 1) = 1) ∧
+      ¬ ∀ (a : Bool) (p : @Path (Symmetrify Bool) _ a a),
         p.weight (signedGain fun {a b} (e : a ⟶ b) => if Subtype.val e then g else 1) = 1 := by
   let _ : Quiver.{0} Bool := ⟨fun a b => {_x : Bool // a = false ∧ b = true}⟩
+  constructor
+  · have key : ∀ {x y : Bool} (p : Path x y),
+        (p.weight (fun {a b} (e : a ⟶ b) => if Subtype.val e then g else 1) = 1 ∧ x = y) ∨
+          (x = false ∧ y = true) := by
+      intro x y p
+      induction p with
+      | nil => exact Or.inl ⟨Path.weight_nil _ _, rfl⟩
+      | cons p e ih =>
+        obtain ⟨_, hb, hc⟩ := e
+        rcases ih with ⟨-, hxb⟩ | ⟨-, hb'⟩
+        · exact Or.inr ⟨hxb.trans hb, hc⟩
+        · exact absurd (hb'.symm.trans hb) (by decide)
+    intro a p
+    rcases key p with ⟨h, -⟩ | ⟨h₁, h₂⟩
+    · exact h
+    · exact absurd (h₁.symm.trans h₂) (by decide)
   rw [← exists_potential_iff_closed_zigzag_holonomy_eq_one]
   rintro ⟨f, hf⟩
   have h₁ : g = (f false)⁻¹ * f true := hf (a := false) (b := true) ⟨true, rfl, rfl⟩
@@ -201,16 +256,16 @@ example {W : Type u} [Quiver.{w} W] {H : Type v} [Group H] :
 potential of its own coboundary gain. -/
 example {W : Type u} [Quiver.{w} W] {H : Type v} [Group H] (f f' : W → H) :
     (∀ {a b : W} (_ : a ⟶ b), (f a)⁻¹ * f b = (f' a)⁻¹ * f' b) ↔
-      ∃ c : WeaklyConnectedComponent W → H,
+      ∃! c : WeaklyConnectedComponent W → H,
         ∀ a, f' a = c (WeaklyConnectedComponent.mk a) * f a :=
   potential_iff_eq_component_mul (fun {a b} _ => (f a)⁻¹ * f b) f (fun _ => rfl) f'
 
 /-- Two isolated vertices: the potential `if a then g else 1` of the empty gain is a left
-translate of the potential `1` by a factor constant on components, but not by a single
+translate of the potential `1` by a unique factor constant on components, but not by a single
 element of the group. -/
 example {H : Type v} [Group H] (g : H) (hg : g ≠ 1) :
     letI : Quiver.{0} Bool := ⟨fun _ _ => PEmpty⟩
-    (∃ c : WeaklyConnectedComponent Bool → H, ∀ a,
+    (∃! c : WeaklyConnectedComponent Bool → H, ∀ a,
       (if a then g else 1) = c (WeaklyConnectedComponent.mk a) * 1) ∧
       ¬ ∃ c : H, ∀ a : Bool, (if a then g else 1) = c * 1 := by
   let _ : Quiver.{0} Bool := ⟨fun _ _ => PEmpty⟩
