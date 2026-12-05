@@ -238,7 +238,8 @@ private theorem radial_limiting_weighted_primitive {r : ℂ} (hr : 0 ≤ r.re) (
       ring
   have hWL : IntervalIntegrable (fun s => (1 - (s : ℂ)) * L s) volume 0 1 :=
     (hW.continuousOn.mul hL).intervalIntegrable
-  have h := integral_eq_sub_of_hasDerivAt hd ((hWL.const_mul ((t : ℂ) * r)).sub hF.intervalIntegrable)
+  have h := integral_eq_sub_of_hasDerivAt hd
+    ((hWL.const_mul ((t : ℂ) * r)).sub hF.intervalIntegrable)
   rw [intervalIntegral.integral_sub (hWL.const_mul ((t : ℂ) * r)) hF.intervalIntegrable,
     intervalIntegral.integral_const_mul] at h
   simp only [F, ofReal_zero, ofReal_one, sub_self, zero_mul, add_zero, one_cpow,
@@ -327,6 +328,7 @@ product differences, and the normalization correction. The limiting term is the
 same beta integral that gives the limiting secant bounds. -/
 theorem normalizedBetaSmoothCorrelation_sub_limiting_eq {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 0 < k) (hu : 0 < u) (huπ : u < Real.pi) (hcos : 0 ≤ Real.cos u) :
+    let x := -Real.cos u
     let r := exp (-(u : ℂ) * I)
     let M := fun f w => betaRadialMoment f r w
     let J := fun f => M f (fun _ => 1)
@@ -337,7 +339,7 @@ theorem normalizedBetaSmoothCorrelation_sub_limiting_eq {t u : ℝ} (ht : 0 < t)
     let η := normalizedBetaError t k
     let d : ℂ := betaD t k
     normalizedBetaSmoothCorrelation t k u -
-        betaD t k * limitingCorrelationIntegral t (-Real.cos u) =
+        betaD t k * limitingCorrelationIntegral t x =
       Neg.neg (r * T η + (t : ℂ) * (J η * conj (W g) + d * J L * conj (W η)) +
         (t : ℂ) * d * (d - 1) * (J L * conj (W L))).im / Real.sin u := by
   dsimp only
@@ -351,6 +353,284 @@ theorem normalizedBetaSmoothCorrelation_sub_limiting_eq {t u : ℝ} (ht : 0 < t)
   simp only [sub_im, im_ofReal_mul]
   unfold normalizedBetaGRadial betaRadialMoment
   ring
+
+private theorem norm_radial_moment_le {f : ℂ → ℂ} {r : ℂ} {w B : ℝ → ℝ}
+    (hw : Continuous w) (hB : Continuous B) (hw₀ : ∀ s ∈ Icc (0 : ℝ) 1, 0 ≤ w s)
+    (hf : ∀ s ∈ Icc (0 : ℝ) 1, ‖f ((s : ℂ) * r)‖ ≤ B s) :
+    ‖betaRadialMoment f r (fun s => (w s : ℂ))‖ ≤ ∫ s : ℝ in 0..1, w s * B s := by
+  apply intervalIntegral.norm_integral_le_of_norm_le zero_le_one _
+    ((hw.mul hB).intervalIntegrable 0 1)
+  apply Filter.Eventually.of_forall
+  intro s hs
+  have hs' : s ∈ Icc (0 : ℝ) 1 := ⟨hs.1.le, hs.2⟩
+  rw [norm_mul, norm_real, Real.norm_of_nonneg (hw₀ s hs')]
+  exact mul_le_mul_of_nonneg_left (hf s hs') (hw₀ s hs')
+
+private theorem norm_limitingBetaG_sub_one_le {t : ℝ} (ht₁ : t < 1)
+    {r : ℂ} (hr : 0 ≤ r.re) :
+    ‖limitingBetaG t r - 1‖ ≤ (1 - t) * ‖r‖ := by
+  have h := radial_cpow_primitive hr (t - 1)
+  change ((t - 1 : ℝ) : ℂ) * r * betaRadialMoment (limitingBetaG (t - 1)) r
+    (fun _ => 1) = limitingBetaG t r - 1 at h
+  have hI : ‖betaRadialMoment (limitingBetaG (t - 1)) r (fun _ => 1)‖ ≤ 1 := by
+    simpa using norm_radial_moment_le (f := limitingBetaG (t - 1)) (r := r)
+      (w := fun _ => 1) (B := fun _ => 1) continuous_const continuous_const (by simp)
+      (fun s hs => norm_limitingBetaG_le_one (radial_re_nonneg hr hs.1) (by linarith))
+  rw [← h, norm_mul, norm_mul, norm_real, Real.norm_eq_abs, abs_of_neg (sub_neg.mpr ht₁), neg_sub]
+  exact mul_le_of_le_one_right (by positivity) hI
+
+private theorem norm_limiting_moments {t : ℝ} (ht₁ : t < 1)
+    {r : ℂ} (hr : 0 ≤ r.re) (hrUnit : ‖r‖ = 1) :
+    let J := betaRadialMoment (limitingBetaG t) r (fun _ => 1)
+    let W := betaRadialMoment (limitingBetaG t) r (fun s => 1 - (s : ℂ))
+    ‖J‖ ≤ 1 ∧ ‖W‖ ≤ 1 / 2 ∧ ‖J * conj W - (1 / 2 : ℂ)‖ ≤ (5 / 12) * (1 - t) := by
+  dsimp only
+  let J := betaRadialMoment (limitingBetaG t) r (fun _ => 1)
+  let W := betaRadialMoment (limitingBetaG t) r (fun s => 1 - (s : ℂ))
+  let w : ℝ → ℝ := fun s => 1 - s
+  have hw : Continuous w := continuous_const.sub continuous_id
+  have hw₀ (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : 0 ≤ w s := sub_nonneg.mpr hs.2
+  have hn (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : ‖limitingBetaG t ((s : ℂ) * r)‖ ≤ 1 :=
+    norm_limitingBetaG_le_one (radial_re_nonneg hr hs.1) ht₁
+  have hdiff (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) :
+      ‖limitingBetaG t ((s : ℂ) * r) - 1‖ ≤ (1 - t) * s := by
+    simpa only [norm_mul, norm_real, Real.norm_of_nonneg hs.1, hrUnit, mul_one] using
+      norm_limitingBetaG_sub_one_le ht₁ (radial_re_nonneg hr hs.1)
+  have hJ : ‖J‖ ≤ 1 := by
+    simpa [J] using norm_radial_moment_le (w := fun _ => 1) (B := fun _ => 1)
+      continuous_const continuous_const (by simp) hn
+  have hWInt : (∫ s : ℝ in 0..1, w s) = 1 / 2 := by
+    unfold w
+    rw [intervalIntegral.integral_sub, intervalIntegral.integral_const, integral_id]
+    · norm_num
+    · exact continuous_const.intervalIntegrable 0 1
+    · exact continuous_id.intervalIntegrable 0 1
+  have hW : ‖W‖ ≤ 1 / 2 := by
+    have h := norm_radial_moment_le (B := fun _ => 1) hw continuous_const hw₀ hn
+    simp only [mul_one, hWInt] at h
+    simpa only [W, w, ofReal_sub, ofReal_one] using h
+  have hL : ContinuousOn (fun s : ℝ => limitingBetaG t ((s : ℂ) * r)) (uIcc 0 1) := by
+    rw [uIcc_of_le zero_le_one]
+    exact continuousOn_limitingBetaG hr t
+  have hDiffMoment (v : ℝ → ℝ) (hv : Continuous v) :
+      betaRadialMoment (fun z => limitingBetaG t z - 1) r (fun s => (v s : ℂ)) =
+      betaRadialMoment (limitingBetaG t) r (fun s => (v s : ℂ)) -
+        ((∫ s : ℝ in 0..1, v s : ℝ) : ℂ) := by
+    have hvC : Continuous (fun s : ℝ => (v s : ℂ)) := continuous_ofReal.comp hv
+    unfold betaRadialMoment
+    simp only [mul_sub, mul_one]
+    rw [intervalIntegral.integral_sub, intervalIntegral.integral_ofReal]
+    · exact (hvC.continuousOn.mul hL).intervalIntegrable
+    · exact hvC.intervalIntegrable 0 1
+  have hδ : Continuous (fun s : ℝ => (1 - t) * s) := continuous_id.const_mul _
+  have hJdiff : ‖J - 1‖ ≤ (1 - t) / 2 := by
+    have h := norm_radial_moment_le (f := fun z => limitingBetaG t z - 1) (r := r)
+      (w := fun _ => 1) continuous_const hδ (by simp) hdiff
+    rw [hDiffMoment _ continuous_const] at h
+    norm_num at h
+    have hInt : (∫ s : ℝ in 0..1, (1 - t) * s) = (1 - t) / 2 := by
+      rw [intervalIntegral.integral_const_mul, integral_id]
+      norm_num
+      ring
+    exact h.trans_eq hInt
+  have hWmoment : (∫ s : ℝ in 0..1, w s * ((1 - t) * s)) = (1 - t) / 6 := by
+    simp only [w, show ∀ s : ℝ, (1 - s) * ((1 - t) * s) = (1 - t) * (s - s ^ 2) by
+      intro s
+      ring]
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub, integral_id, integral_pow]
+    · norm_num <;> ring
+    · exact continuous_id.intervalIntegrable 0 1
+    · exact (continuous_id.pow 2).intervalIntegrable 0 1
+  have hConst : ((1 / 2 : ℝ) : ℂ) = (1 / 2 : ℂ) := by norm_num
+  have hWdiff : ‖W - (1 / 2 : ℂ)‖ ≤ (1 - t) / 6 := by
+    have h := norm_radial_moment_le (f := fun z => limitingBetaG t z - 1) (r := r) hw hδ hw₀ hdiff
+    rw [hDiffMoment _ hw, hWInt, hConst, hWmoment] at h
+    simpa only [W, w, ofReal_sub, ofReal_one] using h
+  refine ⟨hJ, hW, ?_⟩
+  change ‖J * conj W - (1 / 2 : ℂ)‖ ≤ _
+  have hcenter : J * conj W - (1 / 2 : ℂ) =
+      (J - 1) * conj W + conj (W - (1 / 2 : ℂ)) := by
+    rw [map_sub, ← hConst, conj_ofReal, hConst]
+    ring
+  rw [hcenter]
+  calc
+    _ ≤ ‖(J - 1) * conj W‖ + ‖conj (W - (1 / 2 : ℂ))‖ := norm_add_le _ _
+    _ = ‖J - 1‖ * ‖W‖ + ‖W - (1 / 2 : ℂ)‖ := by rw [norm_mul, norm_conj, norm_conj]
+    _ ≤ ((1 - t) / 2) * (1 / 2) + (1 - t) / 6 := by gcongr
+    _ = _ := by ring
+
+private theorem betaD_sub_one_bound {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 0 < k) :
+    ‖(t : ℂ) * (betaD t k : ℂ) * ((betaD t k : ℂ) - 1)‖ ≤ 1 / (k : ℝ) := by
+  have hd : 0 ≤ betaD t k := by unfold betaD; positivity
+  have hd₁ := (beta_normalizer_bounds t ht ht₁ k).2.1.le
+  rw [norm_mul, norm_mul, ← ofReal_one, ← ofReal_sub, norm_real, norm_real, norm_real,
+    Real.norm_eq_abs, abs_of_nonneg ht.le, Real.norm_eq_abs, abs_of_nonneg hd,
+    Real.norm_eq_abs, abs_of_nonpos (sub_nonpos.mpr hd₁), neg_sub]
+  have htd : t * betaD t k ≤ 1 :=
+    (mul_le_mul ht₁.le hd₁ hd (zero_le_one : (0 : ℝ) ≤ 1)).trans_eq (one_mul 1)
+  refine (mul_le_of_le_one_left (sub_nonneg.mpr hd₁) htd).trans ?_
+  have h : 1 - betaD t k = t / ((k : ℝ) + 1 + t) := by
+    unfold betaD
+    field_simp
+    ring
+  rw [h]
+  have hk₀ : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
+  exact (div_le_div_iff₀ (by positivity) hk₀).mpr
+    (by nlinarith [mul_nonneg hk₀.le (sub_nonneg.mpr ht₁.le)])
+
+private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 161 ≤ k) (hu : 0 < u) (huπ : u < Real.pi)
+    {a : ℝ} (ha : 0 ≤ a) (hcos : a ≤ Real.cos u) :
+    let e := (1 - t) / (k : ℝ)
+    let b := a / (1 + a)
+    |normalizedBetaSmoothCorrelation t k u -
+        betaD t k * limitingCorrelationIntegral t (-Real.cos u)| ≤
+      ((1 / 3 - b / 4) + (101 / 200) * (1 / 2 - b / 3) +
+        (1 / 6 - b / 12) + 5 / 12) * e / Real.sin u := by
+  dsimp only
+  let r := exp (-(u : ℂ) * I)
+  let J := fun f => betaRadialMoment f r (fun _ => 1)
+  let W := fun f => betaRadialMoment f r (fun s => 1 - (s : ℂ))
+  let T := fun f => betaRadialMoment f r (fun s => (s : ℂ))
+  let g := normalizedBetaG t k
+  let L := limitingBetaG t
+  let η := normalizedBetaError t k
+  let d : ℂ := betaD t k
+  let e := (1 - t) / (k : ℝ)
+  let b := a / (1 + a)
+  have hre : r.re = Real.cos u := by
+    dsimp only [r]
+    rw [← ofReal_neg, exp_ofReal_mul_I_re, Real.cos_neg]
+  have hUnit : ‖r‖ = 1 := by
+    dsimp only [r]
+    rw [← ofReal_neg, norm_exp_ofReal_mul_I]
+  have hr : 0 ≤ r.re := ha.trans (hre ▸ hcos)
+  have hsin := Real.sin_pos_of_pos_of_lt_pi hu huπ
+  have hk₀ : 0 < k := by omega
+  have hkR : (161 : ℝ) ≤ k := by exact_mod_cast hk
+  have he : 0 < e := div_pos (sub_pos.mpr ht₁) (Nat.cast_pos.mpr hk₀)
+  have hb : 0 ≤ b := div_nonneg ha (by positivity)
+  have htN : ‖(t : ℂ)‖ ≤ 1 := by
+    rw [norm_real, Real.norm_of_nonneg ht.le]
+    exact ht₁.le
+  have hdN : ‖d‖ ≤ 1 := by
+    have hd₀ : 0 ≤ betaD t k := by unfold betaD; positivity
+    rw [show d = (betaD t k : ℂ) from rfl, norm_real, Real.norm_of_nonneg hd₀]
+    exact (beta_normalizer_bounds t ht ht₁ k).2.1.le
+  have hη : ‖J η‖ ≤ e * (1 / 2 - b / 3) ∧
+      ‖W η‖ ≤ e * (1 / 6 - b / 12) ∧ ‖T η‖ ≤ e * (1 / 3 - b / 4) := by
+    simpa only [J, W, T, η, e, b, betaRadialMoment, one_mul] using
+      norm_radial_normalizedBetaError_le ht ht₁ hk₀ hUnit ha (hre ▸ hcos)
+  obtain ⟨hJη, hWη, hTη⟩ := hη
+  obtain ⟨hJL, hWL, hCenter⟩ := norm_limiting_moments ht₁ hr hUnit
+  have hWg : ‖W g‖ ≤ 101 / 200 := by
+    have hD : W g = d * W L + W η :=
+      radial_moment_error ht ht₁ hk₀ hr (fun h => by simp [h] at hUnit)
+        (continuous_const.sub continuous_ofReal)
+    have he₁ : e ≤ 1 / 161 := by
+      dsimp only [e]
+      exact div_le_div_iff₀ (Nat.cast_pos.mpr hk₀) (by norm_num) |>.mpr (by linarith)
+    have hWη' : ‖W η‖ ≤ e / 6 := hWη.trans (by
+      nlinarith [mul_nonneg he.le hb])
+    rw [hD]
+    calc
+      _ ≤ ‖d * W L‖ + ‖W η‖ := norm_add_le _ _
+      _ ≤ (1 : ℝ) * (1 / 2) + e / 6 := by
+        rw [norm_mul]
+        gcongr
+      _ ≤ _ := by linarith
+  have hCoeff := betaD_sub_one_bound ht ht₁ hk₀
+  let A := r * T η
+  let B := J η * conj (W g)
+  let E := d * J L * conj (W η)
+  let F := (t : ℂ) * d * (d - 1) * (J L * conj (W L) - (1 / 2 : ℂ))
+  have hA : ‖A‖ ≤ e * (1 / 3 - b / 4) := by
+    simpa only [A, norm_mul, hUnit, one_mul] using hTη
+  have hB : ‖B‖ ≤ e * (1 / 2 - b / 3) * (101 / 200) := by
+    dsimp only [B]
+    rw [norm_mul, norm_conj]
+    exact mul_le_mul hJη hWg (norm_nonneg _) ((norm_nonneg _).trans hJη)
+  have hE : ‖E‖ ≤ e * (1 / 6 - b / 12) := by
+    dsimp only [E]
+    rw [norm_mul, norm_mul, norm_conj]
+    calc
+      _ ≤ (1 : ℝ) * 1 * ‖W η‖ := by gcongr
+      _ ≤ _ := by simpa only [mul_one, one_mul] using hWη
+  have hF : ‖F‖ ≤ (5 / 12) * e := by
+    dsimp only [F]
+    rw [norm_mul]
+    calc
+      _ ≤ (1 / (k : ℝ)) * ((5 / 12) * (1 - t)) := by gcongr
+      _ = _ := by unfold e; ring
+  have hIm :
+      (A + (t : ℂ) * (B + E) + (t : ℂ) * d * (d - 1) * (J L * conj (W L))).im =
+        (A + (t : ℂ) * (B + E) + F).im := by
+    have hReal : ((t : ℂ) * d * (d - 1) * (1 / 2 : ℂ)).im = 0 := by
+      change ((t : ℂ) * (betaD t k : ℂ) * ((betaD t k : ℂ) - 1) * (1 / 2 : ℂ)).im = 0
+      have hHalf : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by norm_num
+      rw [hHalf, ← ofReal_one, ← ofReal_sub, ← ofReal_mul, ← ofReal_mul, ← ofReal_mul, ofReal_im]
+    rw [show (t : ℂ) * d * (d - 1) * (J L * conj (W L)) =
+      F + (t : ℂ) * d * (d - 1) * (1 / 2 : ℂ) by dsimp only [F]; ring,
+      ← add_assoc, add_im, hReal, add_zero]
+  have hExact := normalizedBetaSmoothCorrelation_sub_limiting_eq ht ht₁ hk₀ hu huπ (ha.trans hcos)
+  change _ = Neg.neg (A + (t : ℂ) * (B + E) +
+    (t : ℂ) * d * (d - 1) * (J L * conj (W L))).im / Real.sin u at hExact
+  rw [hExact, hIm, abs_div, abs_neg, abs_of_pos hsin]
+  apply div_le_div_of_nonneg_right _ hsin.le
+  calc
+    _ ≤ ‖A + (t : ℂ) * (B + E) + F‖ := abs_im_le_norm _
+    _ ≤ (‖A‖ + ‖(t : ℂ) * (B + E)‖) + ‖F‖ :=
+      (norm_add_le _ _).trans (add_le_add_left (norm_add_le _ _) _)
+    _ ≤ (‖A‖ + (‖B‖ + ‖E‖)) + ‖F‖ := by
+      have hProduct : ‖(t : ℂ) * (B + E)‖ ≤ ‖B‖ + ‖E‖ := by
+        rw [norm_mul]
+        exact (mul_le_of_le_one_left (norm_nonneg _) htN).trans (norm_add_le _ _)
+      exact add_le_add_left (add_le_add_right hProduct _) _
+    _ ≤ _ := by
+      change _ ≤ ((1 / 3 - b / 4) + (101 / 200) * (1 / 2 - b / 3) +
+        (1 / 6 - b / 12) + 5 / 12) * e
+      linarith only [hA, hB, hE, hF]
+
+/-- The reviewed strict bounds for the smooth error on both real intervals.
+Here the degree is `k + 2` and the real coordinate is `x = -cos u`. -/
+theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 161 ≤ k)
+    (hu : 0 < u) (huπ : u < Real.pi) (hleft : -(3 / 4) ≤ -Real.cos u)
+    (hright : -Real.cos u ≤ 0) :
+    let x := -Real.cos u
+    let e := (1 - t) / (k : ℝ)
+    let Δ := normalizedBetaSmoothCorrelation t k u - betaD t k * limitingCorrelationIntegral t x
+    (x ≤ -(1 / 2) → |Δ| < (31 / 20) * e) ∧
+    (-(1 / 2) ≤ x → |Δ| < (9 / 5) * e) := by
+  dsimp only
+  let e := (1 - t) / (k : ℝ)
+  have he : 0 < e := div_pos (sub_pos.mpr ht₁) (Nat.cast_pos.mpr (by omega))
+  have hc₀ : 0 ≤ Real.cos u := by linarith
+  have hc₁ : Real.cos u ≤ 3 / 4 := by linarith
+  have hs := Real.sin_pos_of_pos_of_lt_pi hu huπ
+  have hs' : 13 / 20 < Real.sin u := by
+    by_contra! h
+    have hcSq := mul_nonneg (sub_nonneg.mpr hc₁) (show 0 ≤ 3 / 4 + Real.cos u by positivity)
+    have hsSq := mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ 13 / 20 + Real.sin u by positivity)
+    nlinarith [Real.sin_sq_add_cos_sq u]
+  constructor
+  · intro hx
+    have h := abs_smooth_error_le ht ht₁ hk hu huπ (a := 1 / 2) (by norm_num) (by linarith)
+    apply h.trans_lt
+    apply (div_lt_iff₀ hs).mpr
+    change _ * e < (31 / 20) * e * Real.sin u
+    have hmul := mul_lt_mul_of_pos_left hs' he
+    norm_num
+    nlinarith only [hmul, he]
+  · intro _
+    have h := abs_smooth_error_le ht ht₁ hk hu huπ (a := 0) le_rfl hc₀
+    apply h.trans_lt
+    apply (div_lt_iff₀ hs).mpr
+    change _ * e < (9 / 5) * e * Real.sin u
+    have hmul := mul_lt_mul_of_pos_left hs' he
+    norm_num
+    nlinarith only [hmul, he]
 
 end
 
