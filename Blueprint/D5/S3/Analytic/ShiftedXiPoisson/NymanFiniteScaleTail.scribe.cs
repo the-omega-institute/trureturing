@@ -40,8 +40,9 @@ internal sealed class NymanFiniteScaleTailDocument : IScribeDocumentDefinition
                         + "The fixed four-exponential lattice sum is a Riemann sum over the coordinate simplex.")),
                     Paragraph(Text(
                         "For every nonnegative spectral argument s and each fixed order shift, "
-                        + "the cubic-normalized four-rate remainder has the simplex integral divided by 1+s "
-                        + "as its limit. The three-rate remainder is bounded by a constant times (k+1)^2 "
+                        + "the cubic-normalized remainder for the four normalized rates has the simplex integral divided by 1+s "
+                        + "as its limit. Restoring the original rates changes that factor to 1/(1+v*s). "
+                        + "The three-rate remainder is bounded by a constant times (k+1)^2 "
                         + "on orders at most k, so its spectral and shift corrections vanish on the cubic scale. "
                         + "Each strictly subcritical fixed rate adds its summable geometric factor. "
                         + "The critical depth kernel then transfers the gap limit to the integrated mass.")),
@@ -59,6 +60,8 @@ internal sealed class NymanFiniteScaleTailDocument : IScribeDocumentDefinition
             DocumentEdge.Dependency.Create(
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanTwoGapFixedTail")),
             DocumentEdge.Dependency.Create(
-                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanCriticalPairing"))
+                GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanCriticalPairing")),
+            DocumentEdge.Dependency.Create(
+                GidRef.Create("D5/S3/Quantum/Measurement/ConditionalSubentropyGuessingBound"))
         ]));
 }

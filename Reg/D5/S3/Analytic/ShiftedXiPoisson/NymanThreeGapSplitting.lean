@@ -8,7 +8,7 @@ import Reg.Support.SingleDependentReadout
 set_option autoImplicit false
 
 open LeanInformationAudit Filter MeasureTheory Set
-open scoped Topology ENNReal
+open scoped BigOperators Topology ENNReal
 
 noncomputable section
 
@@ -158,6 +158,71 @@ def limitAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+private abbrev convolutionSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature ℕ
+    (fun _ => List ℝ) (fun _ => ℝ)
+
+private def convolutionReadout : Realization convolutionSignature :=
+  realize convolutionSignature (fun _ n rates => positiveRemainder rates n 0) (fun e => nomatch e)
+
+private def convolutionIntervention : Realization convolutionSignature :=
+  realize convolutionSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def convolutionArena : Arena where
+  signature := convolutionSignature
+  Law R := ∀ (r : ℝ) (rates : List ℝ) (n : ℕ),
+    R.readout () n (r :: rates) =
+      ∑ i ∈ Finset.range (n + 1), r ^ i * positiveRemainder rates (n - i) 0
+
+private theorem convolutionInterventionRejected : ¬ convolutionArena.Law convolutionIntervention := by
+  intro h
+  have hzero := h 0 [] 0
+  norm_num [convolutionIntervention, realize, positiveRemainder.eq_1, reciprocalProduct] at hzero
+
+def convolutionFamily : Registration convolutionArena (type_of% @homogeneous_cons) where
+  actual := convolutionReadout
+  bridge := Iff.rfl
+  variation := ⟨homogeneous_cons, convolutionIntervention, convolutionInterventionRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity convolutionArena.Law
+    convolutionReadout convolutionIntervention convolutionInterventionRejected
+  dependence := by
+    intro _
+    refine ⟨1, [0], [1], ?_⟩
+    norm_num [convolutionReadout, realize,
+      _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapSplitting.singleton]
+
+def convolutionAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@homogeneous_cons) (Realization convolutionSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanThreeGapSplitting.convolutionAudit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanThreeGapSplitting.convolutionFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨convolutionArena⟩
+  objectArena := .source ⟨convolutionArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source convolutionArena ⟨convolutionFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize convolutionSignature convolutionReadout.readout convolutionReadout.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanThreeGapSplitting
+    definition := none
+    coordinates := #[2]
+    readouts := #[{
+      path := #["body", "body", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "fn", "arg"]
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

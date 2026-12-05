@@ -7,6 +7,7 @@
    digest: Control a fourth squared gap rate at finite inverse cutoff scale. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanApproachingTail
+import D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound
 
 /-! # Four moving squared gaps at the inverse cutoff scale -/
 
@@ -15,34 +16,23 @@ set_option autoImplicit false
 namespace D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteScaleTail
 
 open Filter Finset MeasureTheory Set
-open scoped Topology Pointwise
+open scoped Topology Pointwise ENNReal
 open NymanFiniteGapMovingDepth
-open NymanThreeGapSplitting (rate envelope homogeneous_triple_le critical_mass_from_gap_asymptotic)
-open NymanTwoGapFixedTail (remainder_cons_sum remainder_zero_le_one remainder_cons_bound)
+open NymanThreeGapSplitting (rate envelope homogeneous_cons homogeneous_triple_le
+  critical_mass_from_gap_asymptotic)
+open NymanTwoGapFixedTail (remainder_cons_bound remainder_cons_weighted_limit)
 open NymanCriticalPairing (positiveRemainder_perm positiveRemainder_scale binomialWeight
-  binomialWeight_one_le shifted_binomial_power_limit normalizedRemainder_limit_and_bound)
+  binomialWeight_one_le shifted_binomial_power_limit)
 open NymanHigherGapCorrections (higherRemainderMass)
 open NymanApproachingTail (approachingTripleGapVector)
-
-/-- The coordinate simplex with the fourth barycentric coordinate implicit. -/
-def tetrahedron : Set (Fin 3 → ℝ) := {x | (∀ i, 0 ≤ x i) ∧ ∑ i, x i ≤ 1}
+open D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound
+  (simplexCoords simplexCoords_isClosed simplex_volume)
 
 /-- Exponential of the affine interpolation of the four splitting exponents. -/
 noncomputable def tetrahedronExp (α β γ δ : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   Real.exp (x 0 * α + x 1 * β + x 2 * γ + (1 - (x 0 + x 1 + x 2)) * δ)
 
-private theorem tetrahedron_closed : IsClosed tetrahedron := by
-  apply IsClosed.inter
-  · have h : ({x : Fin 3 → ℝ | ∀ i, 0 ≤ x i}) = ⋂ i : Fin 3, {x | 0 ≤ x i} := by
-      ext x
-      simp
-    change IsClosed {x : Fin 3 → ℝ | ∀ i, 0 ≤ x i}
-    rw [h]
-    exact isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)
-  · exact isClosed_le
-      (continuous_finsetSum _ fun i _ => continuous_apply (A := fun _ : Fin 3 => ℝ) i) continuous_const
-
-private theorem tetrahedron_convex : Convex ℝ tetrahedron := by
+private theorem tetrahedron_convex : Convex ℝ (simplexCoords 4) := by
   intro x hx y hy a b ha hb hab
   rcases hx with ⟨hx₀, hx₁⟩
   rcases hy with ⟨hy₀, hy₁⟩
@@ -54,16 +44,10 @@ private theorem tetrahedron_convex : Convex ℝ tetrahedron := by
       (mul_le_mul_of_nonneg_left hy₁ hb)
     _ = 1 := by simpa using hab
 
-private theorem tetrahedron_bounded : Bornology.IsBounded tetrahedron := by
+private theorem tetrahedron_bounded : Bornology.IsBounded (simplexCoords 4) := by
   refine (isCompact_Icc (a := (0 : Fin 3 → ℝ)) (b := fun _ => 1)).isBounded.subset ?_
   intro x hx
   exact ⟨hx.1, fun i => (single_le_sum (fun j _ => hx.1 j) (mem_univ i)).trans hx.2⟩
-
-private theorem homogeneous_cons (r : ℝ) (rates : List ℝ) (n : ℕ) :
-    positiveRemainder (r :: rates) n 0 =
-      ∑ i ∈ range (n + 1), r ^ i * positiveRemainder rates (n - i) 0 := by
-  rw [remainder_cons_sum, sum_range_succ]
-  simp [positiveRemainder.eq_1, reciprocalProduct]
 
 private theorem homogeneous_four (r t z w : ℝ) (n : ℕ) :
     positiveRemainder [r, t, z, w] n 0 =
@@ -77,11 +61,11 @@ private theorem homogeneous_four (r t z w : ℝ) (n : ℕ) :
 private abbrev GridIndex (k : ℕ) :=
   Σ i : Fin (k + 1), Σ j : Fin (k - i.val + 1), Fin (k - i.val - j.val + 1)
 
-private abbrev tetrahedronLattice (k : ℕ) : Set (Fin 3 → ℝ) :=
-  tetrahedron ∩ ((k : ℝ)⁻¹ • (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 3)))) :
+private abbrev simplexLattice (k : ℕ) : Set (Fin 3 → ℝ) :=
+  (simplexCoords 4) ∩ ((k : ℝ)⁻¹ • (Submodule.span ℤ (Set.range (Pi.basisFun ℝ (Fin 3)))) :
     Set (Fin 3 → ℝ))
 
-private noncomputable def gridPoint {k : ℕ} [NeZero k] (w : GridIndex k) : tetrahedronLattice k := by
+private noncomputable def gridPoint {k : ℕ} [NeZero k] (w : GridIndex k) : simplexLattice k := by
   have hk : 0 < (k : ℝ) := by exact_mod_cast (NeZero.pos k)
   rcases w with ⟨i, j, h⟩
   have hsum : i.val + j.val + h.val ≤ k := by
@@ -178,11 +162,11 @@ private theorem gridPoint_surjective {k : ℕ} [NeZero k] : Function.Surjective 
     rw [div_eq_iff hk.ne']
     simpa only [mul_comm] using ht'
 
-private noncomputable def gridEquiv (k : ℕ) [NeZero k] : GridIndex k ≃ tetrahedronLattice k :=
+private noncomputable def gridEquiv (k : ℕ) [NeZero k] : GridIndex k ≃ simplexLattice k :=
   Equiv.ofBijective gridPoint ⟨gridPoint_injective, gridPoint_surjective⟩
 
 private theorem tsum_tetrahedronExp_eq (α β γ δ : ℝ) {k : ℕ} [NeZero k] :
-    (∑' x : tetrahedronLattice k, tetrahedronExp α β γ δ x.val) =
+    (∑' x : simplexLattice k, tetrahedronExp α β γ δ x.val) =
       positiveRemainder [rate α k, rate β k, rate γ k, rate δ k] k 0 := by
   classical
   have hk : (k : ℝ) ≠ 0 := by exact_mod_cast (NeZero.ne k)
@@ -209,10 +193,10 @@ private theorem tsum_tetrahedronExp_eq (α β γ δ : ℝ) {k : ℕ} [NeZero k] 
 
 private theorem homogeneous_limit (α β γ δ : ℝ) :
     Tendsto (fun k : ℕ => positiveRemainder [rate α k, rate β k, rate γ k, rate δ k] k 0 /
-      (k : ℝ) ^ 3) atTop (𝓝 (∫ x in tetrahedron, tetrahedronExp α β γ δ x)) := by
+      (k : ℝ) ^ 3) atTop (𝓝 (∫ x in simplexCoords 4, tetrahedronExp α β γ δ x)) := by
   have hc : Continuous (tetrahedronExp α β γ δ) := by unfold tetrahedronExp; fun_prop
-  have h := tendsto_tsum_div_pow_atTop_integral tetrahedron (tetrahedronExp α β γ δ)
-    hc tetrahedron_bounded tetrahedron_closed.measurableSet
+  have h := tendsto_tsum_div_pow_atTop_integral (simplexCoords 4) (tetrahedronExp α β γ δ)
+    hc tetrahedron_bounded (simplexCoords_isClosed 4).measurableSet
     (tetrahedron_convex.addHaar_frontier volume)
   simp only [Fintype.card_fin] at h
   refine h.congr' ?_
@@ -333,13 +317,13 @@ private theorem moving_homogeneous_limit (α β γ : ℝ) {lam : ℝ} (hlam : 0 
     (r : ℕ → ℝ) (hr : ∀ k, 0 ≤ r k) (hr' : ∀ k, r k ≤ 1)
     (hscale : Tendsto (fun k : ℕ => (k : ℝ) * (1 - r k)) atTop (𝓝 lam)) :
     Tendsto (fun k : ℕ => positiveRemainder [r k, rate α k, rate β k, rate γ k] k 0 /
-      ((k : ℝ) + 1) ^ 3) atTop (𝓝 (∫ x in tetrahedron, tetrahedronExp α β γ (-lam) x)) := by
+      ((k : ℝ) + 1) ^ 3) atTop (𝓝 (∫ x in simplexCoords 4, tetrahedronExp α β γ (-lam) x)) := by
   let f (k : ℕ) := positiveRemainder [r k, rate α k, rate β k, rate γ k] k 0 / ((k : ℝ) + 1) ^ 3
   let g (k : ℕ) := positiveRemainder [rate (-lam) k, rate α k, rate β k, rate γ k] k 0 /
     ((k : ℝ) + 1) ^ 3
   have hlim := (homogeneous_limit α β γ (-lam)).mul (cutoff_ratio.pow 3)
   rw [one_pow, mul_one] at hlim
-  have hg : Tendsto g atTop (𝓝 (∫ x in tetrahedron, tetrahedronExp α β γ (-lam) x)) := by
+  have hg : Tendsto g atTop (𝓝 (∫ x in simplexCoords 4, tetrahedronExp α β γ (-lam) x)) := by
     refine hlim.congr' ((eventually_gt_atTop (0 : ℕ)).mono fun k hk => ?_)
     have hp : [rate α k, rate β k, rate γ k, rate (-lam) k].Perm
         [rate (-lam) k, rate α k, rate β k, rate γ k] := by
@@ -390,7 +374,7 @@ private theorem shifted_moving_homogeneous_limit (α β γ : ℝ) {lam : ℝ} (h
     (r : ℕ → ℝ) (hr : ∀ k, 0 ≤ r k) (hr' : ∀ k, r k ≤ 1)
     (hscale : Tendsto (fun k : ℕ => (k : ℝ) * (1 - r k)) atTop (𝓝 lam)) (i : ℕ) :
     Tendsto (fun k : ℕ => positiveRemainder [r k, rate α k, rate β k, rate γ k] (k - i) 0 /
-      ((k : ℝ) + 1) ^ 3) atTop (𝓝 (∫ x in tetrahedron, tetrahedronExp α β γ (-lam) x)) := by
+      ((k : ℝ) + 1) ^ 3) atTop (𝓝 (∫ x in simplexCoords 4, tetrahedronExp α β γ (-lam) x)) := by
   have hrL := fourth_rate_limit r hscale
   induction i with
   | zero => simpa only [Nat.sub_zero] using moving_homogeneous_limit α β γ hlam r hr hr' hscale
@@ -418,8 +402,8 @@ private theorem moving_four_limit (α β γ s : ℝ) (hs : 0 ≤ s) {lam : ℝ} 
     (hscale : Tendsto (fun k : ℕ => (k : ℝ) * (1 - r k)) atTop (𝓝 lam)) (i : ℕ) :
     Tendsto (fun k : ℕ => positiveRemainder [r k, rate α k, rate β k, rate γ k] (k - i) s /
       ((k : ℝ) + 1) ^ 3) atTop
-      (𝓝 ((∫ x in tetrahedron, tetrahedronExp α β γ (-lam) x) / (1 + s))) := by
-  let I := ∫ x in tetrahedron, tetrahedronExp α β γ (-lam) x
+      (𝓝 ((∫ x in simplexCoords 4, tetrahedronExp α β γ (-lam) x) / (1 + s))) := by
+  let I := ∫ x in simplexCoords 4, tetrahedronExp α β γ (-lam) x
   let rates (k : ℕ) := [rate α k, rate β k, rate γ k]
   have hrL := fourth_rate_limit r hscale
   have hsucc (i : ℕ) : Tendsto (fun k : ℕ => positiveRemainder (r k :: rates k) (k - (i + 1)) s /
@@ -465,57 +449,11 @@ private theorem fixed_rate_limit {r s M C : ℝ}
       positiveRemainder (rates k) (k - i) s / ((k : ℝ) + 1) ^ 3) atTop (𝓝 C))
     (i : ℕ) : Tendsto (fun k : ℕ =>
       positiveRemainder (r :: rates k) (k - i) s / ((k : ℝ) + 1) ^ 3)
-        atTop (𝓝 (C / (1 - r))) := by
-  let W (k : ℕ) := ((k : ℝ) + 1) ^ 3
-  let f (k j : ℕ) := if j < k - i then r ^ j * (positiveRemainder (rates k) (k - i - j) s / W k)
-    else 0
-  have hsum : Summable (fun j : ℕ => r ^ j) := summable_geometric_of_lt_one hr hr'
-  have hpoint (j : ℕ) : Tendsto (f · j) atTop (𝓝 (r ^ j * C)) := by
-    refine ((hl (i + j)).const_mul (r ^ j)).congr' ?_
-    filter_upwards [eventually_gt_atTop (i + j)] with k hk
-    have hj : j < k - i := by omega
-    simp [f, W, hj, Nat.sub_sub]
-  have hdom : ∀ᶠ k : ℕ in atTop, ∀ j, ‖f k j‖ ≤ r ^ j * M := by
-    refine Eventually.of_forall fun k j => ?_
-    have hk : 0 < W k := by dsimp [W]; positivity
-    by_cases hj : j < k - i
-    · have hnonneg := positiveRemainder_nonneg (rates k) (hn k) s hs (k - i - j)
-      rw [show f k j = _ from ite_eq_left hj, Real.norm_of_nonneg (by positivity)]
-      exact mul_le_mul_of_nonneg_left ((div_le_iff₀ hk).mpr (hb k _ (by omega))) (pow_nonneg hr j)
-    · simp [f, hj, mul_nonneg (pow_nonneg hr j) hM]
-  have ht := tendsto_tsum_of_dominated_convergence (hsum.mul_right M) hpoint hdom
-  rw [tsum_mul_right, tsum_geometric_of_lt_one hr hr'] at ht
-  have ht' : Tendsto (fun k : ℕ =>
-      (∑ j ∈ range (k - i), r ^ j * positiveRemainder (rates k) (k - i - j) s) / W k)
-        atTop (𝓝 (C / (1 - r))) := by
-    rw [show (1 - r)⁻¹ * C = C / (1 - r) by ring] at ht
-    refine ht.congr fun k => ?_
-    rw [tsum_eq_sum (s := range (k - i)) (fun j hj => by
-      have hlt : ¬ j < k - i := by simpa only [Finset.mem_range] using hj
-      simp [f, hlt])]
-    rw [sum_div]
-    apply sum_congr rfl
-    intro j hj
-    have hlt : j < k - i := mem_range.mp hj
-    simp [f, hlt, mul_div_assoc]
-  have hrate (k : ℕ) : ∀ x ∈ r :: rates k, 0 ≤ x := by simpa using And.intro hr (hn k)
-  let Z (k : ℕ) := r ^ (k - i) * positiveRemainder (r :: rates k) 0 s
-  have hz₀ (k : ℕ) : 0 ≤ Z k :=
-    mul_nonneg (pow_nonneg hr _) (positiveRemainder_nonneg _ (hrate k) s hs 0)
-  have hz₁ (k : ℕ) : Z k ≤ 1 := by
-    simpa only [mul_one] using mul_le_mul (pow_le_one₀ hr hr'.le : r ^ (k - i) ≤ 1)
-      (remainder_zero_le_one _ _ (hrate k) hs)
-      (positiveRemainder_nonneg _ (hrate k) s hs 0) zero_le_one
-  have hInv := inverse_cutoff.pow 3
-  rw [zero_pow (by decide : (3 : ℕ) ≠ 0)] at hInv
-  have hZ : Tendsto (fun k => Z k / W k) atTop (𝓝 0) := by
-    refine squeeze_zero (fun k => div_nonneg (hz₀ k) (by dsimp [W]; positivity)) (fun k => ?_) hInv
-    rw [inv_pow, ← one_div]
-    exact div_le_div_of_nonneg_right (hz₁ k) (by dsimp [W]; positivity)
-  have h := ht'.add hZ
-  rw [add_zero] at h
-  refine h.congr fun k => ?_
-  rw [remainder_cons_sum, add_div]
+        atTop (𝓝 (C / (1 - r))) :=
+  remainder_cons_weighted_limit hr hr' hs rates hM (fun k => ((k : ℝ) + 1) ^ 3)
+    (fun _ => by positivity)
+    (by simpa only [inv_pow, zero_pow (by decide : (3 : ℕ) ≠ 0)] using inverse_cutoff.pow 3)
+    hn hb hl i
 
 private theorem fixed_tail_limit_bound (α β γ s : ℝ) (hs : 0 ≤ s) {lam : ℝ} (hlam : 0 ≤ lam)
     (r : ℕ → ℝ) (hr : ∀ k, 0 ≤ r k) (hr' : ∀ k, r k ≤ 1)
@@ -524,10 +462,10 @@ private theorem fixed_tail_limit_bound (α β γ s : ℝ) (hs : 0 ≤ s) {lam : 
     let P := reciprocalProduct tail (-1)
     let rates (k : ℕ) := tail ++ [r k, rate α k, rate β k, rate γ k]
     (∀ i : ℕ, Tendsto (fun k : ℕ => positiveRemainder (rates k) (k - i) s / ((k : ℝ) + 1) ^ 3)
-      atTop (𝓝 ((∫ x in tetrahedron, tetrahedronExp α β γ (-lam) x) * P / (1 + s)))) ∧
+      atTop (𝓝 ((∫ x in simplexCoords 4, tetrahedronExp α β γ (-lam) x) * P / (1 + s)))) ∧
     1 ≤ P ∧ ∀ k j, j ≤ k →
       positiveRemainder (rates k) j s ≤ envelope α β γ * P * ((k : ℝ) + 1) ^ 3 := by
-  let I := ∫ x in tetrahedron, tetrahedronExp α β γ (-lam) x
+  let I := ∫ x in simplexCoords 4, tetrahedronExp α β γ (-lam) x
   let E := envelope α β γ
   have hE := one_le_envelope α β γ
   induction tail with
@@ -573,7 +511,8 @@ private theorem finite_scale_normalized_gap {N : ℕ} {v : ℝ} (hv : 0 < v) (α
     let f (k : ℕ) := positiveRemainder
       (List.ofFn fun j => (approachingTripleGapVector v α β γ r q k j) ^ 2) k s /
         (v ^ k * ((k : ℝ) + 1) ^ 3)
-    Tendsto f atTop (𝓝 ((∫ x in tetrahedron, tetrahedronExp α β γ (-lam) x) * pg / (1 + v * s))) ∧
+    Tendsto f atTop
+      (𝓝 ((∫ x in simplexCoords 4, tetrahedronExp α β γ (-lam) x) * pg / (1 + v * s))) ∧
       ∀ k, 0 ≤ f k ∧ f k ≤ envelope α β γ * pg := by
   let tail := List.ofFn fun j => (q j) ^ 2
   let scaled := tail.map (· / v)
@@ -631,34 +570,16 @@ private theorem finite_scale_normalized_gap {N : ℕ} {v : ℝ} (hv : 0 < v) (α
   · exact (hscaled x hx).1
   · exact four_nonneg α β γ (hr k) k x hx
 
-private theorem unit_tetrahedron_integral :
-    (∫ x in tetrahedron, tetrahedronExp 0 0 0 0 x) = 1 / 6 := by
-  have h := homogeneous_limit 0 0 0 0
-  have h₀ := (normalizedRemainder_limit_and_bound (rates := [1, 1, 1, 1]) (tail := [])
-    (b := 1) one_pos (by simp) 3 (by simp) 0 le_rfl).1
-  simp only [List.map_nil, reciprocalProduct, List.prod_nil, mul_zero, add_zero, div_one,
-    one_pow, one_mul] at h₀
-  have h₁ := h₀.mul (shifted_binomial_power_limit 3 0)
-  norm_num [Nat.factorial_succ] at h₁
-  have h₂ : Tendsto (fun k : ℕ => positiveRemainder [1, 1, 1, 1] k 0 / (k : ℝ) ^ 3)
-      atTop (𝓝 (1 / 6)) := by
-    refine h₁.congr fun k => ?_
-    have hb : binomialWeight 3 k ≠ 0 := (zero_lt_one.trans_le (binomialWeight_one_le _ _)).ne'
-    field_simp [hb]
-  simp only [rate, zero_div, Real.exp_zero] at h
-  exact tendsto_nhds_unique h h₂
-
 /-- Uniform probability average on the simplex, represented by normalized coordinate volume. -/
 noncomputable def tetrahedronAverage (α β γ δ : ℝ) : ℝ :=
-  (∫ x in tetrahedron, tetrahedronExp α β γ δ x) / (volume tetrahedron).toReal
+  (∫ x in simplexCoords 4, tetrahedronExp α β γ δ x) / (volume (simplexCoords 4)).toReal
 
 private theorem tetrahedronAverage_eq (α β γ δ : ℝ) :
-    tetrahedronAverage α β γ δ = 6 * ∫ x in tetrahedron, tetrahedronExp α β γ δ x := by
-  have hv := unit_tetrahedron_integral
-  simp only [tetrahedronExp, mul_zero, add_zero, Real.exp_zero, integral_const,
-    smul_eq_mul, mul_one, measureReal_def, Measure.restrict_apply_univ] at hv
-  rw [tetrahedronAverage, hv]
-  ring
+    tetrahedronAverage α β γ δ = 6 * ∫ x in simplexCoords 4, tetrahedronExp α β γ δ x := by
+  have hv : volume (simplexCoords 4) = (6 : ℝ≥0∞)⁻¹ := by
+    simpa [Nat.factorial_succ] using simplex_volume 3
+  rw [tetrahedronAverage, hv, ENNReal.toReal_inv]
+  norm_num <;> ring
 
 /-- The finite inverse-cutoff scale for the fourth gap gives a tetrahedral factor in
 critical integrated remainder mass. The original triple tie constant excludes that gap. -/
@@ -685,7 +606,7 @@ theorem threeGapSplitting_finiteScaleTail_critical_limit (m N : ℕ) {a b v : �
   let p := approachingTripleGapVector v α β γ r q
   let P := reciprocalProduct ((List.ofFn fun j => (q j) ^ 2).map (· / v)) (-1)
   let D := reciprocalProduct (depthTail.map (· / b)) (-1)
-  let I := ∫ x in tetrahedron, tetrahedronExp α β γ (-lam) x
+  let I := ∫ x in simplexCoords 4, tetrahedronExp α β γ (-lam) x
   let C := (a ^ m)⁻¹ * b ^ (N + 3) * D * P / (Real.sqrt b * (d.factorial : ℝ) * 2)
   let B := (a ^ m)⁻¹ * b ^ (n + 1) * D * (I * P) / Real.sqrt b
   have hm : Tendsto (fun k : ℕ => ((k : ℝ) + 1)⁻¹ * higherRemainderMass m k n a (p k) /

@@ -139,4 +139,101 @@ def limitAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   familyRecord := none
   options := #[]
 
+private abbrev TransferParameters := Σ _ : ℝ, Σ _ : ℕ, ℕ
+
+private abbrev transferSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature TransferParameters
+    (fun _ => List ℝ) (fun _ => ℝ)
+
+private def transferReadout : Realization transferSignature :=
+  realize transferSignature (fun _ p rates => positiveRemainder rates (p.2.2 - p.2.1) p.1)
+    (fun e => nomatch e)
+
+private def transferIntervention : Realization transferSignature :=
+  realize transferSignature (fun _ p _ => (p.2.2 : ℝ) + 1) (fun e => nomatch e)
+
+private def transferArena : Arena where
+  signature := transferSignature
+  Law R := ∀ {r s M C : ℝ}, 0 ≤ r → r < 1 → 0 ≤ s →
+    ∀ (rates : ℕ → List ℝ), 0 ≤ M →
+    ∀ (W : ℕ → ℝ), (∀ k, 0 < W k) →
+    Tendsto (fun k => (W k)⁻¹) atTop (𝓝 0) →
+    (∀ k x, x ∈ rates k → 0 ≤ x) →
+    (∀ k j, j ≤ k → positiveRemainder (rates k) j s ≤ M * W k) →
+    (∀ i : ℕ, Tendsto (fun k : ℕ =>
+      positiveRemainder (rates k) (k - i) s / W k) atTop (𝓝 C)) →
+    ∀ i : ℕ, Tendsto (fun k : ℕ =>
+      R.readout () ⟨s, i, k⟩ (r :: rates k) / W k) atTop (𝓝 (C / (1 - r)))
+
+private theorem transferInterventionRejected : ¬ transferArena.Law transferIntervention := by
+  intro h
+  have hbound (k j : ℕ) (_ : j ≤ k) :
+      positiveRemainder [] j 0 ≤ (1 : ℝ) * ((k : ℝ) + 1) := by
+    cases j
+    · simp [positiveRemainder.eq_1, reciprocalProduct]
+    · simp [positiveRemainder.eq_2]
+      positivity
+  have hlim (i : ℕ) : Tendsto (fun k : ℕ =>
+      positiveRemainder [] (k - i) 0 / ((k : ℝ) + 1)) atTop (𝓝 0) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_gt_atTop i] with k hk
+    obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero (show k - i ≠ 0 by omega)
+    simp [hj, positiveRemainder.eq_2]
+  have hbad := h (r := 0) (s := 0) (M := 1) (C := 0) le_rfl zero_lt_one le_rfl
+    (fun _ => []) zero_le_one (fun k => (k : ℝ) + 1) (fun _ => by positivity)
+    (tendsto_inv_atTop_zero.comp
+      (tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop))
+    (by simp) hbound hlim 0
+  have hbad' : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (𝓝 0) := by
+    simpa only [transferIntervention, realize, zero_div,
+      div_self (show ∀ k : ℕ, (k : ℝ) + 1 ≠ 0 from fun _ => by positivity) _] using hbad
+  exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds hbad')
+
+def transferFamily :
+    Registration transferArena (type_of% @remainder_cons_weighted_limit) where
+  actual := transferReadout
+  bridge := Iff.rfl
+  variation := ⟨@remainder_cons_weighted_limit, transferIntervention, transferInterventionRejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity transferArena.Law
+    transferReadout transferIntervention transferInterventionRejected
+  dependence := by
+    intro _
+    refine ⟨⟨0, 0, 1⟩, [0], [1], ?_⟩
+    norm_num [transferReadout, realize,
+      _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapSplitting.singleton]
+
+def transferAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@remainder_cons_weighted_limit) (Realization transferSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapFixedTail.transferAudit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapFixedTail.transferFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨transferArena⟩
+  objectArena := .source ⟨transferArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source transferArena ⟨transferFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize transferSignature transferReadout.readout transferReadout.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapFixedTail
+    definition := none
+    coordinates := #[1, 15, 16]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "body", "body", "body", "body", "body", "body",
+        "fn", "fn", "arg", "body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := some #["fn", "fn", "arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
 end Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanTwoGapFixedTail

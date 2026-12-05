@@ -64,8 +64,7 @@ private def unitGaps (k : ℕ) : Fin 4 → ℝ :=
   approachingTripleGapVector 1 0 0 0 (fun _ => 1) (fun _ : Fin 0 => 0) k
 
 private theorem unitAverage : tetrahedronAverage 0 0 0 0 = 1 := by
-  have hvol : volume tetrahedron = (6 : ℝ≥0∞)⁻¹ := by
-    change volume (simplexCoords (3 + 1)) = _
+  have hvol : volume (simplexCoords 4) = (6 : ℝ≥0∞)⁻¹ := by
     simpa [Nat.factorial_succ] using simplex_volume 3
   simp [tetrahedronAverage, tetrahedronExp, measureReal_def, hvol]
 
