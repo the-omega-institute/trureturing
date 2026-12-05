@@ -22,6 +22,10 @@ $$\neg (\forall V \in \mathrm{Type},\; [\operatorname{Fintype}\left(V\right)], \
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Incidence/IlicSimpleLineRandicRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/ilic-2026-problem-35-simple-line-randic` (refuted) by `D5/S3/Combinatorics/Graph/Incidence/IlicSimpleLineRandicRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"ilic-2026-problem-35-simple-line-randic","declaration_gid":"D5/S3/Combinatorics/Graph/Incidence/IlicSimpleLineRandicRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Aleksandar Ilić (2026). *A sharp lower bound for line graphs and counterexamples to two claw-free Randic conjectures*. DOI: [10.48550/arXiv.2612.04870](https://doi.org/10.48550/arXiv.2612.04870). URL: <https://arxiv.org/pdf/2612.04870v1>.

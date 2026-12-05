@@ -59,7 +59,7 @@ theorem result : ¬ claim
 
 ## Falsifier
 
-The exhibited graph would fail as a counterexample if it fell outside the graph class or if its Randić index were at least one quarter of its edge count. The proof checks the hypotheses on the same graph used for the strict bound.
+The exhibited graph would fail to refute the question if it fell outside the graph class or if its line-graph Randić index were strictly greater than one quarter of its input edge count. The proof checks the hypotheses on the same graph used for the strict bound.
 
 ## Evidence
 

@@ -37,7 +37,10 @@ internal sealed class IlicSimpleLineRandicRefutationDocument : IScribeDocumentDe
                     + "bounded by 1/2, 1/16, 9/8, and 1/16, respectively, when k is at least 576 and n is "
                     + "at least 576k. The core bound is strict, so the sum is strictly below 7/4. "
                     + "Taking k = 576 and n = 576 squared gives a finite counterexample."))),
-                DescribeRole.Theorem)),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("ilic-2026-problem-35-simple-line-randic"),
+                    ResolutionKind.Refuted))),
         []));
 
     private static Formula Assertion()
