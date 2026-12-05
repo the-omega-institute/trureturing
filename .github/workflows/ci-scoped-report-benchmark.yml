@@ -286,14 +286,6 @@ jobs:
         run: |
           mise -C "$RUNNER_TEMP/benchmark-controller/Meta/analysis-toolchain" exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
-      - name: Install the preparation driver for the reviewed candidate
-        if: inputs.candidate_sha != ''
-        env:
-          MISE_ACTIVATE_AGGRESSIVE: '1'
-          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}
-        run: |
-          control="$RUNNER_TEMP/benchmark-controller"
-          MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" install http:trureturing-report-prepare
       - name: Install the independently released preparation workspace and driver
         if: inputs.candidate_sha == ''
         env:
@@ -334,10 +326,7 @@ jobs:
         run: |
           area="$RUNNER_TEMP/bench"
           if [[ -n "$REQUESTED_SHA" ]]; then
-            control="$RUNNER_TEMP/benchmark-controller"
-            prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" which trureturing-report-prepare --tool http:trureturing-report-prepare)
-            roots=$(cat "$area/targets")
-            bash tools/scripts/worktree/lean-cache-run.sh "$prepare" --measure-with-writer "$area" "$roots"
+            bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$area"
           else
             control="$RUNNER_TEMP/benchmark-controller"
             prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" which trureturing-report-prepare --tool http:trureturing-report-prepare)
