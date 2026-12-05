@@ -43,7 +43,9 @@ internal sealed class ChebyshevLangDocument : IScribeDocumentDefinition
                 Paragraph(Text("A separate comment in A220671 prints (1 + F₂ₙ₊₁)² in the denominator of its Fibonacci evaluation. "
                     + "The defining Pₙ gives (1 − F₂ₙ₊₁)². At n = 1 the polynomial H evaluates to 44 at y = −1, "
                     + "while the printed plus-sign formula gives 44/9."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem,
+            openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                ProblemSlugRef.Create("oeis-a220671-a220672-lang-fifth-power"), ResolutionKind.Proved)))));
 
     private static Formula Claim()
     {

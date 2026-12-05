@@ -10,6 +10,10 @@ $$\forall n\in\mathbb{N}, 0<n \implies \operatorname{P}\left(n\right) \ne 0 \lan
 
 *Proof.* Machine-checked in Lean as `D5/S3/Arith/Recurrence/ChebyshevLang.lang_fifth_power` (`✓ std3`). ∎
 
+*Resolves.* `Problems/oeis-a220671-a220672-lang-fifth-power` (proved) by `D5/S3/Arith/Recurrence/ChebyshevLang.lang_fifth_power`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"oeis-a220671-a220672-lang-fifth-power","declaration_gid":"D5/S3/Arith/Recurrence/ChebyshevLang.lang_fifth_power","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Wolfdieter Lang (2013). *OEIS A220671, coefficient array for the fifth-power Chebyshev quotient H*. URL: <https://oeis.org/history/view?seq=A220671&v=26>.
