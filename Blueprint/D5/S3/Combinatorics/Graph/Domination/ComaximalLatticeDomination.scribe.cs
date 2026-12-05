@@ -37,11 +37,14 @@ internal sealed class ComaximalLatticeDominationDocument : IScribeDocumentDefini
                 "The selected coatoms form a nonempty seed. Each selected noncoatom lies below all of them. A vertex below the seed meet can have no neighbor in the dominating set, since it shares a coatom upper bound with every member. Thus the minimum dominating set is the seed together with the vertex downset below its meet.",
                 "For explicit order and meet tables, search the states reachable from the greatest lattice element by transitions that meet with one coatom. Shortest-path length gives the smallest seed size at each state, since repeated coatoms can be deleted. At a coatom state the seed is that singleton and the overlap contributes one. At every other reachable proper state the overlap is empty. Count the vertices below each state and take the least resulting cost. For n lattice elements and k coatoms, this takes O(n^2 + nk) table operations, including the order comparisons for the coatoms and downsets.",
                 "In the diamond M3 the three atoms are the three coatom vertices, and every singleton seed costs one. In the subspace lattice of the binary three-dimensional vector space the seven planes are the coatoms and the radical consists only of the zero space. Each plane contains three lines so a singleton costs four. Two distinct planes meet in a line and give cost three. Larger seeds have cost at least three. For each plane there are two distinct lines outside it whose meet is zero, so each maximal ideal is nonprime.",
-                theorem: true)), []));
+                theorem: true,
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("mehdi-nezhad-2026-finite-lattice-comaximal-domination"),
+                    ResolutionKind.Proved))), []));
 
     private static DocumentBlock Node(string selector, string title, Formula formula, string paragraph,
         string? second = null, string? third = null, string? fourth = null, string? fifth = null,
-        bool sourceDefinition = false, bool theorem = false)
+        bool sourceDefinition = false, bool theorem = false, OpenProblemResolutionClaim? resolution = null)
     {
         var paragraphs = second is null
             ? Blocks(Paragraph(Text(paragraph)))
@@ -50,7 +53,8 @@ internal sealed class ComaximalLatticeDominationDocument : IScribeDocumentDefini
         return Describe.Lean(DescribeId.Create("comaximal-" + selector.ToLowerInvariant()),
             DeclarationHandle.Create(Prefix + selector), H(title), StatementSource.FromAuthor(Disp(formula)),
             sourceDefinition ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
-            paragraphs, theorem ? DescribeRole.Theorem : DescribeRole.Definition);
+            paragraphs, theorem ? DescribeRole.Theorem : DescribeRole.Definition,
+            openProblemResolutionClaim: resolution);
     }
 
     private static Formula L => F.Id("L");

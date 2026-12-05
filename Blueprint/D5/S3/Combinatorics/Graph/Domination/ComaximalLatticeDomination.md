@@ -102,6 +102,10 @@ $$\forall L \in Type,\; [\operatorname{Lattice}\left(L\right)] [\operatorname{Bo
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/ComaximalLatticeDomination.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/mehdi-nezhad-2026-finite-lattice-comaximal-domination` (proved) by `D5/S3/Combinatorics/Graph/Domination/ComaximalLatticeDomination.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"mehdi-nezhad-2026-finite-lattice-comaximal-domination","declaration_gid":"D5/S3/Combinatorics/Graph/Domination/ComaximalLatticeDomination.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Elham Mehdi-Nezhad (2026). *Domination and maximal intersecting families in comaximal graphs of commutative rings*. DOI: [10.48550/arXiv.2611.08022](https://doi.org/10.48550/arXiv.2611.08022). URL: <https://arxiv.org/abs/2611.08022v1>.
