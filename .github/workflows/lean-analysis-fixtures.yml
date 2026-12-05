@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - scoped-report-driver-ordinary
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'scoped-report-driver-ordinary' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -253,3 +254,128 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  scoped-report-driver-ordinary:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'scoped-report-driver-ordinary' &&
+      github.ref == 'refs/heads/integration-ci-scoped-report-driver-ordinary-clock-9edc5b67d6-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      WORKSPACE_REFS: '{"lane":"ordinary","base":"8a89be2a339876aeabf3511d2b463e442f5e2630","head":"9edc5b67d6ac78ab31a5a0490100a852c09ffeb2","retired":"f4560a51420407eaa03d756e0bfe28123481de80","rollback":"fb597c53ab862633d2c0e2179f6c42786cb5e45d","restored":"94eaa1d41acc5f5f2ac3b68ca6b9a898083bd4f0","checks":{"linux-aarch64":{"artifact":15952423429,"zip_digest":"sha256:781b61729958a3164c3b4812df7050645f8ed1a439c907bd52b854b778f0e068","job":"https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47567939634/job/145823882434","entries":385,"previous":[493,732280,"bcd24a9207c6e13caf64b453c6c2b8cad32b5e2a7ba4345ca75d51876799020d"],"binary":[493,732344,"93291ec196da106113dcd3b69a8fa037b2ad7092ebab43bf59688ff9adc745bb"],"inspector":[493,28024,"0c4010a2d85324b4c9a1f47b5f954ea464c473e7ded1f4b6e6ec478bc59eaec9"],"log_sha256":"df5ed9c43e453340b82fe4c924718d9648512424c8d108d1a856f12b81c53323"},"linux-x86_64":{"artifact":15953116861,"zip_digest":"sha256:c020178fc1922e4cb784e3865432610b9e14465ede80ce0cd3cfca4026446140","job":"https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47567939634/job/145823882258","entries":385,"previous":[493,710096,"a46a10da99b51e4446fdd2aac2186b669938e62a636e8272bd7ef7c120dca2d4"],"binary":[493,710352,"f67dc9606d570fb7c9a5f43da24b77e25c8d7ec9023eb59fe1fbf1d8620fe6ec"],"inspector":[493,28024,"0c4010a2d85324b4c9a1f47b5f954ea464c473e7ded1f4b6e6ec478bc59eaec9"],"log_sha256":"e8c351fe85adccdfe91e79efa5dfbe71405ca716c807451c55f4d2296bd8f069"},"macos-aarch64":{"artifact":15952827154,"zip_digest":"sha256:06fa99f13a9030689d712c210f77fe423814086b998e86b21dc42965ba40e2ff","job":"https://github.com/the-omega-institute/trureturing-harness-lean/actions/runs/47567939634/job/145823882525","entries":385,"previous":[493,640272,"0f67a1a1ec07f54d9fdd8fd5f09552dce17adcc4538118982241462073cf2f86"],"binary":[493,640272,"e2cafa191ba1cf6658eb9af4b66d40d4a860e545ee938859191c47b94dd8ff87"],"inspector":[493,28024,"0c4010a2d85324b4c9a1f47b5f954ea464c473e7ded1f4b6e6ec478bc59eaec9"],"log_sha256":"4cac572da10ce070a8be16b0bfd5a1f71d0a1d1937f93e768a459dbc9c66a7a2"}}}'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/scoped-report-driver-ordinary
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: |
+          cp controller/.github/fixtures/scoped-report-driver-ordinary/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+          cp controller/.github/fixtures/scoped-report-driver-ordinary/supervisor-clock.py "$RUNNER_TEMP/supervisor-clock.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: 'f4560a51420407eaa03d756e0bfe28123481de80'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch the selected and rolled-back workspace
+        run: git fetch --no-tags --depth=2 origin 8a89be2a339876aeabf3511d2b463e442f5e2630 9edc5b67d6ac78ab31a5a0490100a852c09ffeb2 f4560a51420407eaa03d756e0bfe28123481de80 fb597c53ab862633d2c0e2179f6c42786cb5e45d 94eaa1d41acc5f5f2ac3b68ca6b9a898083bd4f0
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          sha256: ${{ runner.os == 'macOS' && '87b2bd5a1b88a612ee8856df23499404b115870b5a8a8e008763c7cd51c8d412' || '52f4a75495bde5571d5d0a45b4d9b5227c2c099b92f9be85328569e67b12c553' }}
+          cache: false
+          env: false
+          install_args: 'http:trureturing-lean-report http:trureturing-scoped-report'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        if: hashFiles('.config/mise/conf.d/reg-interface.toml') != ''
+        env:
+          MISE_OVERRIDE_CONFIG_FILENAMES: reg-interface.toml
+          MISE_CEILING_PATHS: ${{ github.workspace }}/.config/mise
+        with:
+          version: 2026.11.12
+          working_directory: .config/mise/conf.d
+          cache: false
+      - id: keys
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:chrono-cache http:trureturing-dependency-cache -- /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-dependency-cache keys --repository "$GITHUB_WORKSPACE"
+      - name: Restore the pinned Elan toolchain
+        if: steps.keys.outputs.elan_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.elan
+          key: ${{ steps.keys.outputs.elan_key }}
+      - name: Restore the pinned Darwin toolchain from its official release asset
+        if: runner.os == 'macOS'
+        run: |
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.35.0'
+          toolchain="${ELAN_HOME:-$HOME/.elan}/toolchains/leanprover--lean4---v4.35.0"
+          if test ! -x "$toolchain/bin/lean"; then
+            file="$RUNNER_TEMP/lean-4.35.0-darwin_aarch64.tar.zst"
+            gh release download v4.35.0 -R leanprover/lean4 -p "${file##*/}" --output "$file"
+            printf '%s  %s\n' 'c0c6f34f35ba1dcc5c4a5fd106fefab9eb5e8469712624dd2c868d51b63177c2' "$file" | shasum -a 256 -c -
+            mkdir -p "$toolchain"
+            tar -xf "$file" -C "$toolchain" --strip-components 1
+            rm "$file"
+          fi
+          "$toolchain/bin/lean" --version
+      - name: Install the pinned Lean toolchain
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- /usr/bin/env -C "$PWD" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - id: dependency
+        if: steps.keys.outputs.dependency_key != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ${{ steps.keys.outputs.dependency_archive_path }}
+          key: ${{ steps.keys.outputs.dependency_key }}
+          restore-keys: ${{ steps.keys.outputs.dependency_restore_prefix }}
+      - name: Restore pinned compiler dependencies
+        env:
+          DEPENDENCY_KEY: ${{ steps.dependency.outputs.cache-matched-key }}
+          DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+        run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Resolve the pinned Reg interface
+        run: lake -d Reg env true
+      - name: Compile the scoped Lean target through the public build entries
+        run: python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: scoped-report-driver-ordinary-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
