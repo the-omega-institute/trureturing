@@ -18,10 +18,16 @@ internal sealed class TernaryKernelFibersDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("ternary-span-basis"),
                 DeclarationHandle.Create(Prefix + "hasTernaryBasis_iff_span_eq_top"),
                 H("The span of all ternary kernel vectors"),
-                StatementSource.FromAuthor(F.Disp(F.Seq(F.Id("TernaryBasis"), F.Open, F.Id("L"), F.Close, F.Sp, F.Iff, F.Sp, F.Id("W"), F.Sp, F.Eq, F.Sp, F.Ker, F.Sp, F.Id("L")))), AssessedProvenance.FromRepo(),
+                StatementSource.FromAuthor(F.Disp(F.Seq(F.Id("TernaryBasis"), F.Open, F.Id("L"), F.Close, F.Sp, F.Iff, F.Sp, F.Open, F.Id("W"), F.Sp, F.Eq, F.Sp, F.Ker, F.Sp, F.Id("L"), F.Sp, F.Land, F.Sp, F.Id("FiniteDimensional"), F.Open, F.Ker, F.Sp, F.Id("L"), F.Close, F.Close))), AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
-                    "A ternary basis spans the kernel. Conversely, if the ternary kernel vectors "
-                    + "span, an independent subset with the same span gives a finite basis."))),
+                    "Let L be a real linear map from C-indexed real functions to R-indexed real "
+                    + "functions for arbitrary index types R and C. Let W be the real span of the "
+                    + "kernel vectors with coordinates in {−1, 0, 1}. TernaryBasis(L) means the "
+                    + "kernel has a finite basis of such vectors, and FiniteDimensional(ker L) "
+                    + "means that the kernel has finite dimension over the reals. A finite ternary "
+                    + "basis spans the kernel and makes it finite-dimensional. Conversely, if W "
+                    + "equals the kernel and the kernel is finite-dimensional, an independent "
+                    + "subset of the ternary kernel vectors with the same span is finite and gives a basis."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("rectangular-fiber-criterion"),
                 DeclarationHandle.Create(Prefix + "hasTernaryBasis_iff_fiberDirections"),

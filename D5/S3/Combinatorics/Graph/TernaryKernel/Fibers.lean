@@ -19,7 +19,7 @@ open scoped BigOperators
 
 namespace D5.S3.Combinatorics.Graph.TernaryKernel.Fibers
 
-variable {R C : Type*} [Fintype C]
+variable {R C : Type*}
 
 /-- Every coordinate belongs to the alphabet of a ternary basis. -/
 def IsTernary (z : C → ℝ) : Prop :=
@@ -37,15 +37,17 @@ def ternarySpan (L : (C → ℝ) →ₗ[ℝ] (R → ℝ)) : Submodule ℝ (Linea
 noncomputable def defect (L : (C → ℝ) →ₗ[ℝ] (R → ℝ)) : ℕ :=
   Module.finrank ℝ (LinearMap.ker L) - Module.finrank ℝ (ternarySpan L)
 
-/-- The ternary vectors contain a basis exactly when their span fills the kernel. -/
+/-- The kernel has a finite ternary basis exactly when the ternary vectors span it
+and the kernel is finite-dimensional. -/
 theorem hasTernaryBasis_iff_span_eq_top (L : (C → ℝ) →ₗ[ℝ] (R → ℝ)) :
-    HasTernaryBasis L ↔ ternarySpan L = ⊤ := by
+    HasTernaryBasis L ↔ ternarySpan L = ⊤ ∧ Module.Finite ℝ (LinearMap.ker L) := by
   classical
   constructor
   · rintro ⟨n, b, hb⟩
+    refine ⟨?_, Module.Finite.of_basis b⟩
     rw [eq_top_iff, ← b.span_eq]
     exact Submodule.span_mono (by rintro _ ⟨i, rfl⟩; exact hb i)
-  · intro h
+  · rintro ⟨h, hfin⟩
     obtain ⟨s, hs, hspan, hind⟩ :=
       exists_linearIndependent ℝ {z : LinearMap.ker L | IsTernary z.1}
     have hb : ⊤ ≤ Submodule.span ℝ (Set.range ((↑) : s → LinearMap.ker L)) := by
@@ -64,7 +66,7 @@ def indicator [DecidableEq C] (S : Finset C) : C → ℝ :=
 
 section
 
-variable [DecidableEq C]
+variable [Fintype C] [DecidableEq C]
 
 /-- Kernel vectors that are differences between indicators of equal-image subsets. -/
 def fiberDirections (L : (C → ℝ) →ₗ[ℝ] (R → ℝ)) : Set (LinearMap.ker L) :=
@@ -98,6 +100,7 @@ theorem hasTernaryBasis_iff_fiberDirections (A : Matrix R C ℝ) :
     HasTernaryBasis A.mulVecLin ↔
       Submodule.span ℝ (fiberDirections A.mulVecLin) = ⊤ := by
   rw [hasTernaryBasis_iff_span_eq_top, fiberDirections_eq, ternarySpan]
+  exact and_iff_left (inferInstance : Module.Finite ℝ (LinearMap.ker A.mulVecLin))
 
 end
 

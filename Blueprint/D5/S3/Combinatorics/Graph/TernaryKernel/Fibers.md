@@ -8,7 +8,7 @@ Kranthi Priya and Sivakumar ask in arXiv:2611.08244v1, Problem 1.1, which finite
 
 **Theorem 1.1 (The span of all ternary kernel vectors).**
 
-$$TernaryBasis(L) \iff W = \ker L$$
+$$TernaryBasis(L) \iff (W = \ker L \land FiniteDimensional(\ker L))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/TernaryKernel/Fibers.hasTernaryBasis_iff_span_eq_top` (`✓ std3`). ∎
 
@@ -16,7 +16,7 @@ $$TernaryBasis(L) \iff W = \ker L$$
 
 *Commentary.*
 
-A ternary basis spans the kernel. Conversely, if the ternary kernel vectors span, an independent subset with the same span gives a finite basis.
+Let L be a real linear map from C-indexed real functions to R-indexed real functions for arbitrary index types R and C. Let W be the real span of the kernel vectors with coordinates in {−1, 0, 1}. TernaryBasis(L) means the kernel has a finite basis of such vectors, and FiniteDimensional(ker L) means that the kernel has finite dimension over the reals. A finite ternary basis spans the kernel and makes it finite-dimensional. Conversely, if W equals the kernel and the kernel is finite-dimensional, an independent subset of the ternary kernel vectors with the same span is finite and gives a basis.
 
 **Theorem 1.2 (The rectangular fiber criterion).**
 

@@ -437,7 +437,8 @@ theorem graph_connected_bipartite (M : R → C → Bool) :
 /-- The incidence graph has a ternary adjacency-kernel basis exactly for Exact Cover YES inputs. -/
 theorem hasTernaryBasis_iff_exactCover (M : R → C → Bool) :
     HasTernaryBasis (graph M |>.adjMatrix ℝ).mulVecLin ↔ HasExactCover M := by
-  rw [hasTernaryBasis_iff_span_eq_top]
+  rw [hasTernaryBasis_iff_span_eq_top,
+    and_iff_left (inferInstance : Module.Finite ℝ (Kernel M))]
   refine ⟨fun h => ?_, span_eq_top_of_cover M⟩
   by_contra hn
   have ht := (span_eq_time_kernel_of_no_cover M hn).symm.trans h
