@@ -6,27 +6,26 @@
    digest: Port the Zeta23 vertical Stirling estimate. -/
 
 /- Ported from anthropics/zeta-23-lean commit 3635e74826a4c1fcece7d1cd2b6fa75e43a00510.
-   Modified by trureturing on 2026-08-14: repository routing and Lean v4.31.0 adaptation. -/
+   Modified by trureturing. -/
 /-
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
--/
-/-
-Zeta23/GammaFacts/StirlingVert.lean — Stirling for the digamma function on vertical lines.  Target: the H-Γ field `GammaFacts.stirling`
-  "μ(τ) = (1/2π) log(|τ|/2π) + O(τ⁻²)  (|τ| ≥ 1)"   [eq:mufacts]
-via the COMPLEX asymptotic  ψ(w) = log w − 1/(2w) + O(1/(Im w)²)  for 0 < Re w ≤ 1,
-|Im w| ≥ 1, proved from the partial-fraction series (Zeta23.DigammaSeries)
-WITHOUT Euler–Maclaurin:  on each unit interval
-   1/(x+w) = 1/(m+w) − (x−m)/(m+w)² + (x−m)²/((m+w)²(x+w))        (exact algebra),
-so ∫_m^{m+1} dx/(x+w) = 1/(m+w) − 1/(2(m+w)²) + ε_m, |ε_m| ≤ 1/(3|m+w|²|Im w|), while the
-left side is log(m+1+w) − log(m+w) (FTC for Complex.log on the slit plane) and telescopes.
 -/
 import D5.S3.Weil.ZetaGamma.GammaMu
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.Analysis.PSeries
+
+/-!
+# Stirling bounds for digamma on vertical lines
+
+The partial-fraction series and the integral of `1/(x+w)` over unit intervals
+give `digamma_eq` for `0 < w.re` and `1/2 ≤ |w.im|`. Estimating its
+remainders yields the vertical-line Stirling bound. The specialization
+`mu_stirling` bounds the error of the density by `C / τ²` for `1 ≤ |τ|`.
+-/
 
 noncomputable section
 
@@ -168,7 +167,8 @@ theorem norm_eps_le {w : ℂ} (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) {m : ℝ} 
           apply div_le_div_of_nonneg_left (sq_nonneg _) (by positivity)
           exact mul_le_mul_of_nonneg_left hxw (by positivity)
     _ = 1 / (3 * ‖(m : ℂ) + w‖ ^ 2 * |w.im|) := by
-        rw [intervalIntegral.integral_div, intervalIntegral.integral_comp_sub_right (fun u : ℝ => u ^ 2) m]
+        rw [intervalIntegral.integral_div,
+          intervalIntegral.integral_comp_sub_right (fun u : ℝ => u ^ 2) m]
         simp only [sub_self, add_sub_cancel_left, integral_pow]
         norm_num
         field_simp
@@ -179,7 +179,8 @@ section Seq
 variable {w : ℂ}
 
 theorem natp1_re_pos (hw : 0 < w.re) (n : ℕ) : 0 < ((n : ℂ) + 1 + w).re := by
-  simp; positivity
+  simp only [add_re, natCast_re, one_re]
+  positivity
 
 theorem natp1_ne_zero (hw : 0 < w.re) (n : ℕ) : (n : ℂ) + 1 + w ≠ 0 := fun h => by
   have := natp1_re_pos hw n; rw [h] at this; simp at this
@@ -331,7 +332,8 @@ theorem summable_eps (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
   refine le_trans (norm_eps_natp1_le hw ht n) (le_of_eq ?_)
   field_simp
 
-theorem summable_norm_rho (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) : Summable (fun n => ‖rho w n‖) := by
+theorem summable_norm_rho (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
+    Summable (fun n => ‖rho w n‖) := by
   refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => ?_)
     ((summable_inv_norm_sq hw).mul_left (1 / |w.im|))
   refine le_trans (norm_rho_le hw ht n) (le_of_eq ?_)
@@ -436,14 +438,15 @@ theorem tendsto_inv_natp1 (hw : 0 < w.re) :
 
 /-! ### The exact identity and the Stirling bound -/
 
-/-- **Exact**: `ψ(w) = log(1+w) − 1/w − 1/(2(1+w)) − ½Σρ + Σε` for `0 < re w`, `|im w| ≥ 1`. -/
+/-- The exact digamma identity for `0 < re w` and `1/2 ≤ |im w|` is
+`ψ(w) = log(1+w) − 1/w − 1/(2(1+w)) − ½Σρ + Σε`. -/
 theorem digamma_eq (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
     Complex.digamma w = Complex.log (1 + w) - 1 / w - (1 / 2 : ℂ) * (1 + w)⁻¹
       - (1 / 2 : ℂ) * (∑' n, rho w n) + ∑' n : ℕ, eps w ((n : ℝ) + 1) := by
   have hmem : w ∈ Complex.integerComplement := by
     rintro ⟨k, hk⟩
     have := congrArg Complex.im hk
-    simp at this
+    simp only [intCast_im] at this
     rw [← this] at ht; simp at ht; linarith
   have hL := (Zeta23.DigammaSeries.hasSum_digamma_series hmem).tendsto_sum_nat
   -- the same partial sums, rearranged
@@ -476,7 +479,8 @@ theorem log_one_add_sub_log (hw : 0 < w.re) :
   rw [h2] at h1
   simpa [add_comm] using h1
 
-theorem norm_eps_zero_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) : ‖eps w 0‖ ≤ (1 / 3) / |w.im| ^ 3 := by
+theorem norm_eps_zero_le (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
+    ‖eps w 0‖ ≤ (1 / 3) / |w.im| ^ 3 := by
   have h := norm_eps_le hw ht (m := 0) le_rfl
   have ht0 : 0 < |w.im| := by linarith
   have hw' : |w.im| ≤ ‖w‖ := Complex.abs_im_le_norm w
@@ -534,9 +538,11 @@ theorem digamma_stirling (hw : 0 < w.re) (ht : 1 / 2 ≤ |w.im|) :
         + ∑' n : ℕ, eps w ((n : ℝ) + 1)‖
       ≤ ‖-(1 / 2 : ℂ) / (w ^ 2 * (1 + w))‖ + ‖eps w 0‖ + ‖(1 / 2 : ℂ) * ∑' n, rho w n‖
         + ‖∑' n : ℕ, eps w ((n : ℝ) + 1)‖ := by
-        have s1 := norm_add_le (-(1 / 2 : ℂ) / (w ^ 2 * (1 + w)) + eps w 0 - (1 / 2 : ℂ) * ∑' n, rho w n)
+        have s1 := norm_add_le
+          (-(1 / 2 : ℂ) / (w ^ 2 * (1 + w)) + eps w 0 - (1 / 2 : ℂ) * ∑' n, rho w n)
           (∑' n : ℕ, eps w ((n : ℝ) + 1))
-        have s2 := norm_sub_le (-(1 / 2 : ℂ) / (w ^ 2 * (1 + w)) + eps w 0) ((1 / 2 : ℂ) * ∑' n, rho w n)
+        have s2 := norm_sub_le (-(1 / 2 : ℂ) / (w ^ 2 * (1 + w)) + eps w 0)
+          ((1 / 2 : ℂ) * ∑' n, rho w n)
         have s3 := norm_add_le (-(1 / 2 : ℂ) / (w ^ 2 * (1 + w))) (eps w 0)
         linarith
     _ ≤ (1 / 2) / w.im ^ 2 + (2 / 3) / w.im ^ 2 + 1 / w.im ^ 2 + (2 / 3) / w.im ^ 2 := by
