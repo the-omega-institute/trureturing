@@ -84,6 +84,18 @@ def read_scribe_inputs(root, environment, manifest):
                root, env=environment, capture=True).stdout.splitlines()
 
 
+def bind_report_consumer(root, environment):
+    config = (root / environment.get("TRURETURING_REG_CONFIG_DIR", ".config/mise/conf.d")).resolve()
+    lookup_environment = dict(environment, MISE_OVERRIDE_CONFIG_FILENAMES="reg-interface.toml",
+                              MISE_CEILING_PATHS=str(config.parent))
+    inventory = run(["mise", "-C", str(config), "which", "trureturing-interface-inventory",
+                     "--tool", "http:trureturing-interface-inventory"],
+                    root, env=lookup_environment, capture=True).stdout.strip()
+    if not Path(inventory).is_absolute():
+        raise ValueError("mise did not resolve an absolute Reg interface inventory executable")
+    environment["SCRIBE_LEAN_INTERFACE_INVENTORY"] = inventory
+
+
 def check(args):
     root = Path(git(args.repository, "rev-parse", "--show-toplevel").strip()).resolve()
     git_dir = Path(git(root, "rev-parse", "--absolute-git-dir").strip()).resolve()
@@ -125,6 +137,7 @@ def check(args):
             "Report": str(root / ".lake/build/stratalint/scoped-lean-report.json"),
             "Paths": paths, "Roots": roots, "Baseline": str(baseline),
         }))
+        bind_report_consumer(root, environment)
         run([*audit, 'fork-audit', str(request)], root, env=environment)
     print("FORK_CHECK_OK base=" + base + " targets=" + targets)
 
