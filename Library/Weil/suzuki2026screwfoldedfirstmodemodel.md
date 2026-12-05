@@ -360,7 +360,7 @@ W253 gives a negative allowance tending to zero in the original Gaussian Hardy m
 
 ## Actual negative witnesses retain a fixed margin after scaling the Gaussian form by A
 
-The negative lower allowances W246--W253 must be compared with the margin of actual witnesses in the SAME metric. Conditional on RH failure, there are fixed $c,C,K,A_*>0$ such that every $A\ge A_*$ and every $w>0$ admit a real finite original Gaussian source $\sigma_{A,w}$ with
+The negative lower allowances W246--W253 must be compared with the margin of actual witnesses in the SAME metric. Conditional on a right-half-strip zero, there are fixed $c,C,K,A_*>0$ such that every $A\ge A_*$ and every $w>0$ admit a real finite original Gaussian source $\sigma_{A,w}$ with
 $$
 \begin{gathered}
 \operatorname{supp}\sigma_{A,w}\subset[A,A+w),\qquad
@@ -398,7 +398,7 @@ $F(x)=\int e^{9a/2}e^{-e^{2a}x}d\mu(a)$, by the owned finite-modal identities an
 
 ### Reuse approximation on one fixed actual negative feature
 
-If RH fails, take W102's fixed real actual seed $\mu_0$ on $(1,2)$. Its smooth exponentially decaying physical feature $F_0$ has $\mathfrak E(F_0)<0$. First multiply $F_0$ by a smooth cutoff that is zero near $0$ and one for $x\ge\pi$. This does not alter $\mathfrak E$, since only the right-hand physical tail is used. Then truncate at infinity. Exponential decay makes this second cutoff converge in $X$. By W255 one fixed real $f\in C_c^\infty(0,\infty)$, supported in $[r,M]$ with $0<r<M$, satisfies
+If a nontrivial zeta zero lies in the right half-strip, take W102's fixed real actual seed $\mu_0$ on $(1,2)$. Its smooth exponentially decaying physical feature $F_0$ has $\mathfrak E(F_0)<0$. First multiply $F_0$ by a smooth cutoff that is zero near $0$ and one for $x\ge\pi$. This does not alter $\mathfrak E$, since only the right-hand physical tail is used. Then truncate at infinity. Exponential decay makes this second cutoff converge in $X$. By W255 one fixed real $f\in C_c^\infty(0,\infty)$, supported in $[r,M]$ with $0<r<M$, satisfies
 $$
 \mathfrak E(f)<-2\delta\quad\text{for some fixed }\delta>0,
 \qquad \|f\|_{L^2(\pi,\infty)}>0.
@@ -433,7 +433,7 @@ $$
 A_jQ_{\mathcal K_{A_j}^g}(\sigma)\ge-\eta_j(K).
 \tag{W258}
 $$
-Indeed, if RH failed, choose the ONE fixed $K$ and $c,C$ of W254. Its sources eventually fit $n_j$, and satisfy the opposite bound $A_jQ_{\mathcal K_{A_j}^g}\le-c$, contradicting $\eta_j(K)\to0$. Neither uniformity in $K$ nor a numerical value of the conditional seed constants is needed. This is a sufficient estimate, not a necessary requirement for other RH methods; W258 itself remains unproved.
+Indeed, if a nontrivial zeta zero lies in the right half-strip, choose the ONE fixed $K$ and $c,C$ of W254. Its sources eventually fit $n_j$, and satisfy the opposite bound $A_jQ_{\mathcal K_{A_j}^g}\le-c$, contradicting $\eta_j(K)\to0$. Neither uniformity in $K$ nor a numerical value of the conditional seed constants is needed. This is a sufficient estimate, not a necessary requirement for other RH methods; W258 itself remains unproved.
 
 W246 already gives on precisely this normalized fixed-budget class
 $$
@@ -553,7 +553,7 @@ Q_{\mathcal K_A^g}(\sigma)\ge\frac1{8A}Q_H(\sigma)>0
 $$
 This intrinsic condition imposes no finite bound on the number of active sites or local sign changes. For example, by W182's one-site moments a Gaussian atom at $a=A$ has $Q_{6,A}/Q_H-1=O(e^{-2A})$. Fix a sufficiently high $A$ and a compact window of positive width. For each arbitrarily large finite site count, append distinct atoms with alternating nonzero real coefficients sufficiently small that the strict moment condition persists by continuity of the two quadratic norms. The active count and local sign degree are unbounded at this fixed window and start. This illustrates that the intrinsic hypothesis is not the old point-count or separator cap; the theorem itself covers every source satisfying that hypothesis, including its cancellations.
 
-Conversely, any negative actual source at the common start must have $Q_{6,A}/Q_H>1+\delta_*$. In particular W254's conditional witnesses, if RH fails, cannot lie in this small-excess sector. W258 still requires an estimate for EVERY fixed moment budget, including larger ratios; W260--W266 do not control those ratios or eliminate the conditional witnesses. No explicit numerical threshold/start, stable finite-precision decision procedure, Lean/kernel or CI/merge certification, exhaustive bibliography or literature priority is supplied.
+Conversely, any negative actual source at the common start must have $Q_{6,A}/Q_H>1+\delta_*$. In particular W254's conditional witnesses from a right-half-strip zero cannot lie in this small-excess sector. W258 still requires an estimate for EVERY fixed moment budget, including larger ratios; W260--W266 do not control those ratios or eliminate the conditional witnesses. No explicit numerical threshold/start, stable finite-precision decision procedure, Lean/kernel or CI/merge certification, exhaustive bibliography or literature priority is supplied.
 
 ## Short physical intervals admit complete theta positivity at arbitrarily large moment ratios
 

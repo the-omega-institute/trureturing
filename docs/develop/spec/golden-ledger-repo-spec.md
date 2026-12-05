@@ -419,7 +419,7 @@ Metadata access uses bounded, nonblocking coordination scoped to the private adm
 
 **A22 CI 单元作业与 current/delta 契约**
 
-**入口与选工。** 普通检查由 workflow `ci-current.yml` 承担，PR 与 push 各自触发；独立缓存入口见本节缓存契约。主仓运行面向当前检出的 FILEMAP、源码与 Lean/Scribe 检查。工具工程测试、selftest、编译反证与判官的固定样例在工具仓 CI 运行。`detect` 作业只取提交与目录树（blobless、sparse 检出安装器、`Meta/tools-release.json` 和 `Meta/ci-units.json`，先安装固定摘要的工具包），经 `ci-entry.sh` 核对候选并列出改动路径，再由 `ci_detect.py` 按 `Meta/ci-units.json` 中唯一 `CI_UNITS` 与执行声明一次判定各单元和 current 子检查是否命中，输出命中表；不使用 GitHub 事件级 `on.paths` 过滤。单元作业以 `if:` 读取命中表，未命中即跳过，不占用 runner。检测校验并按白名单匹配完整改动路径列表，不设路径数量截断。唯一 required check 是始终运行的 `required` 作业：`ci_required.py` 要求检测成功、白名单段与其 needs 中的作业一一对应、命中单元成功、未命中单元跳过，否则红；身份、对象或输入异常以 exit 2 失败，不能静默免跑。FILEMAP 管路径归属、custody、准入面、symlink 和 Evidence 格式，不声明 CI 选工。
+**入口与选工。** 普通检查由 workflow `ci-current.yml` 承担，PR 与 push 各自触发；独立缓存入口见本节缓存契约。主仓运行面向当前检出的 FILEMAP、源码与 Lean/Scribe 检查。工具工程测试、selftest、编译反证与判官的固定样例在工具仓 CI 运行。`detect` 作业从 blobless、sparse 检出读取独立组件 pin 和 `Meta/ci-units.json`，由 `chrono-ci isolate-required-job` 核对候选并列出改动路径，再由 `trureturing-ci-detect` 按 `Meta/ci-units.json` 中唯一 `CI_UNITS` 与执行声明一次判定各单元和 current 子检查是否命中，输出命中表；不使用 GitHub 事件级 `on.paths` 过滤。单元作业以 `if:` 读取命中表，未命中即跳过，不占用 runner。检测校验并按白名单匹配完整改动路径列表，不设路径数量截断。唯一 required check 是始终运行的 `required` 作业：`chrono-ci check-selected-jobs` 与 `chrono-ci check-unit-receipts` 要求检测成功、白名单段与其 needs 中的作业一一对应、命中单元成功、未命中单元跳过，否则红；身份、对象或输入异常以 exit 2 失败，不能静默免跑。FILEMAP 管路径归属、custody、准入面、symlink 和 Evidence 格式，不声明 CI 选工。
 
 PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触发 PR head，第一父 `B=M^1` 只作路径比较和 delta 的数据。普通 push 核对 `HEAD=GITHUB_SHA=event.after`，按完整 `event.before→event.after` 端点差异判 hit。全零 before 时，用固定的 GitHub 事件载荷及其 SHA 比较核验新分支引入的提交范围。只创建 ref 且无引入提交时生成空清单。无法取回非零 before、载荷缺失、截断或不一致、以及缺失改动清单，均在选工阶段失败。schedule/dispatch 同样核对 HEAD 与 GITHUB_SHA。取得所需固定对象后移除 remote 与 remote refs；固定对象及显式网络 URL 仍可达，不宣称完全网络隔离。只执行候选代码，不 checkout、编译或执行 base 判官。
 
@@ -434,7 +434,7 @@ PR 检出固定 `GITHUB_SHA=M`，验证 M 有两个父提交，第二父是触�
 | `check-source --current [--protected-base <40-hex-sha>]` | 仅运行报告前的源码前置子集：SL-003 current 容量与 SL-015 路径/组合保护；显式 base 时另取原 delta affectedness 与容量核心。PR 与 push 在有可读基线且命中源码 delta 范围时传入 base。 |
 | `check-current --changed-paths-from FILE [--scoped-reports-from FILE] [--scope-base SHA]` | 根据变更路径选择 Lean 输入，验证当前树。 |
 | `check-delta --protected-base SHA --changed-paths-from FILE [--scoped-reports-from FILE]` | 根据固定基线及变更范围验证跨树保护、首次冻结、棘轮及候选测试拓扑。 |
-| `tools/scripts/workflow/scribe-content-checks.sh REPORT SCRIBE_DLL PATHS_FILE TARGETS_FILE` | 根据目标模块和变更路径读取定向报告，核验所选文档的 Describe 与 Markdown。 |
+| `.github/scripts/scribe-content-checks.sh REPORT SCRIBE_DLL PATHS_FILE TARGETS_FILE` | 根据目标模块和变更路径读取定向报告，核验所选文档的 Describe 与 Markdown。 |
 | `filemap-conform` | 独立核对当前 FILEMAP、路径、producer/verifier 与生成物契约。 |
 
 `make test` 使用相对 BASE 的变更运行定向 check-current。`make gate BASE=<sha> [PURPOSE=pull-request|push]` 与 `local-harness-gate.sh --base <ref> [--purpose ...]` 消费 `Meta/ci-units.json` 中唯一的 `CI_UNITS` 与执行声明，通过同一个 `ci_checks.py` 运行所有适用单元、实际子检查、互补测试过滤器和 TRX 校验。默认 purpose 为 pull-request。两种 purpose 对相同路径选择相同单元、定向 Lean 检查与源码 delta 检查。`make gate-plan` 只输出选择与身份，不声称执行成功。`make -C tools check-fast` 只提供快速 .NET 结构反馈，不声称 Lean 或完整准入通过。不同程序仍可独立运行；本地检查不能替代远端 required checks。

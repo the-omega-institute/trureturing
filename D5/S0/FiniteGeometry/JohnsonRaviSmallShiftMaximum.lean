@@ -685,7 +685,7 @@ noncomputable def productFiber (e : M ≃+ P × C) (B : Finset M) (c : C) :
   exact univ.filter fun p => e.symm (p, c) ∈ B
 
 omit [DecidableEq P] in
-@[simp] private theorem mem_productFiber (e : M ≃+ P × C) (B : Finset M)
+@[simp] theorem mem_productFiber (e : M ≃+ P × C) (B : Finset M)
     (c : C) (p : P) :
     p ∈ productFiber e B c ↔ e.symm (p, c) ∈ B := by
   classical

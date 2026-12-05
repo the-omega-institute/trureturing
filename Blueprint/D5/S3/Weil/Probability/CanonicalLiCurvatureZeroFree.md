@@ -76,7 +76,7 @@ $$\left(\forall N \in \mathbb{N},\; \operatorname{PosSemidef}\left(\operatorname
 
 The sole arithmetic premise is positivity at every original Toeplitz order. No supplied Li criterion, arbitrary recurrence, representing measure or zero-measure identity is used.
 
-**Theorem 1.7 (A finite-order obstruction under failure of RH).**
+**Theorem 1.7 (A right-half-strip obstruction at finite order).**
 
 $$\left(\neg \mathit{RiemannHypothesis}\right) \Rightarrow \left(\exists N \in \mathbb{N},\; \neg \operatorname{PosSemidef}\left(\operatorname{toeplitzMatrix}\left(\mathit{canonicalLiCurvature}, N\right)\right)\right)$$
 

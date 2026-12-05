@@ -206,7 +206,7 @@ def GreedyPrefix.start {n : ℕ} (B : Finset (Ambient n)) : GreedyPrefix B 0 whe
     rw [shiftTripleCount_eq_sum_shiftCount]
     simp
 
-private theorem adjoin_pair_score {n : ℕ} (B : Finset (Ambient n))
+theorem adjoin_pair_score {n : ℕ} (B : Finset (Ambient n))
     {P : Finset (Ambient n)} {z : Ambient n}
     (hn : ∀ a ∈ P, -a ∈ P) (h0 : 0 ∈ P) (hz : z ∉ P) :
     shiftTripleCount (adjoinOpposite P z) B = shiftTripleCount P B + 2 * shiftCount B z := by

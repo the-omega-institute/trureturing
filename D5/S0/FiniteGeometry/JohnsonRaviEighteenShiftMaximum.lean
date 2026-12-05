@@ -375,7 +375,7 @@ private theorem eleven_fiber_deficit_119 (D : Finset Cube) (C : Finset (Cube × 
 
 
 /-- The occupancy of one horizontal slice in a four-dimensional fiber. -/
-private noncomputable def sliceOccupancy (C : Finset (Cube × F)) (z : F) : Fin 28 :=
+noncomputable def sliceOccupancy (C : Finset (Cube × F)) (z : F) : Fin 28 :=
   ⟨(slice C z).card, ((slice C z).card_le_univ.trans_eq card_cube).trans_lt (by decide)⟩
 
 private theorem subadditive : ∀ r t : ZMod 27,
@@ -425,7 +425,7 @@ private theorem attainment {n t : ℕ} (hn : 4 ≤ n) (ht : t < 3 ^ n) :
   rw [hcard] at hA hscore
   exact ⟨A, B, hA, hB, by omega⟩
 
-private theorem seventeen_prefix_bound {n : ℕ} (P B : Finset (Ambient n))
+theorem seventeen_prefix_bound {n : ℕ} (P B : Finset (Ambient n))
     (hP : P.card = 17) (hn : 4 ≤ n) (hB : B.card < 3 ^ n) :
     shiftTripleCount P B + seventeenDeficit (B.card : ZMod 27) ≤ 17 * B.card := by
   have h := (result_seventeen hn hB).2 (show shiftTripleCount P B ∈ _ from
@@ -437,7 +437,7 @@ private theorem seventeen_prefix_bound {n : ℕ} (P B : Finset (Ambient n))
   have := Nat.mod_le B.card 27
   omega
 
-private theorem span_eq_top_of_axes (D : Finset Cube)
+theorem span_eq_top_of_axes (D : Finset Cube)
     (h₁ : cubeFirst ∈ D) (h₂ : cubeSecond ∈ D) (h₃ : cubeThird ∈ D) :
     Submodule.span F (D : Set Cube) = ⊤ := by
   apply top_unique
@@ -464,7 +464,7 @@ private theorem horizontal_cube (s : ℕ)
   · exact seventeen_horizontal_cube 15 (by decide) D C hD hSeven
   · exact seventeen_cube_upper D C hD
 
-private theorem horizontal_fiber (s q : ℕ)
+theorem horizontal_fiber (s q : ℕ)
     (hs : s = 7 ∨ s = 9 ∨ s = 11 ∨ s = 13 ∨ s = 15 ∨ s = 17)
     (D : Finset Cube) (C : Finset (Cube × F)) (hD : D.card = s)
     (hzero : 0 ∈ D) (hneg : ∀ d ∈ D, -d ∈ D)
@@ -528,7 +528,7 @@ private theorem horizontal_fiber (s q : ℕ)
       shiftTripleCount D (slice C 2))
     omega
 
-private abbrev shiftSpan {n : ℕ} (S : Finset (Ambient n)) :=
+abbrev shiftSpan {n : ℕ} (S : Finset (Ambient n)) :=
   Submodule.span F (S : Set (Ambient n))
 
 private theorem span_adjoin_pair {n : ℕ} (S : Finset (Ambient n)) (p : Ambient n) :
@@ -555,7 +555,7 @@ private theorem span_rank_step {n : ℕ} (S : Finset (Ambient n)) (p : Ambient n
   · exact ⟨(Submodule.finrank_sup_span_singleton hp).le, fun h => (hp h).elim⟩
 
 /-- Construct the greedy prefix and retain the first step out of rank three, if it occurs. -/
-private theorem greedy_prefix_with_rank {n : ℕ} (B : Finset (Ambient n)) (k : ℕ)
+theorem greedy_prefix_with_rank {n : ℕ} (B : Finset (Ambient n)) (k : ℕ)
     (hroom : 2 * k + 1 ≤ 3 ^ n) :
     ∃ P : GreedyPrefix B k, Module.finrank F (shiftSpan P.shifts) ≤ k ∧
       (3 < Module.finrank F (shiftSpan P.shifts) →
@@ -590,7 +590,7 @@ private theorem greedy_prefix_with_rank {n : ℕ} (B : Finset (Ambient n)) (k : 
           have := hStep.1
           exact ⟨k, P, p, by omega, Nat.lt_succ_self k, hsub, by omega, hOutside, hp, hpmax⟩
 
-private theorem span_rank_ge_three {n : ℕ} (S : Finset (Ambient n)) (hS : 9 < S.card) :
+theorem span_rank_ge_three {n : ℕ} (S : Finset (Ambient n)) (hS : 9 < S.card) :
     3 ≤ Module.finrank F (shiftSpan S) := by
   classical
   let U := shiftSpan S
@@ -605,7 +605,7 @@ private theorem span_rank_ge_three {n : ℕ} (S : Finset (Ambient n)) (hS : 9 < 
   have hp := Nat.pow_le_pow_right (by decide : 0 < 3) (show Module.finrank F U ≤ 2 by omega)
   omega
 
-private theorem basis_of_span_rank_three {n : ℕ} (S : Finset (Ambient n))
+theorem basis_of_span_rank_three {n : ℕ} (S : Finset (Ambient n))
     (hRank : Module.finrank F (shiftSpan S) = 3) :
     ∃ (u v w : Ambient n), u ∈ S ∧ v ∈ S ∧ w ∈ S ∧ LinearIndependent F ![u, v, w] ∧
       Submodule.span F (Set.range ![u, v, w]) = shiftSpan S := by

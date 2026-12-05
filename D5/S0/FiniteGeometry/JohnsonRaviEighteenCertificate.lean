@@ -67,11 +67,11 @@ def tripleHorizontal (s q : ℕ) (a b c : Fin 28) : ℕ :=
         (s = 7 ∧ q ≤ 4 ∧ SeventeenCertificate.Exceptional a b c) ∨
         (s = 11 ∧ ElevenExceptional a b c) then 2 else 0)
 
-private inductive Profile
+inductive Profile
   | sevenLow | sevenMed | seven | nine | eleven | thirteen | fifteen | seventeen
   deriving DecidableEq
 
-private def Profile.shiftCount : Profile → ℕ
+def Profile.shiftCount : Profile → ℕ
   | .sevenLow | .sevenMed | .seven => 7
   | .nine => 9
   | .eleven => 11
@@ -84,7 +84,7 @@ private def Profile.cap : Profile → ℕ
   | .sevenMed => 4
   | _ => 8
 
-private def selectProfile (s q : ℕ) : Profile :=
+def selectProfile (s q : ℕ) : Profile :=
   match s with
   | 7 => if q ≤ 3 then .sevenLow else if q ≤ 4 then .sevenMed else .seven
   | 9 => .nine
@@ -177,7 +177,7 @@ private def rows : Profile → Array (Array ℕ)
       #[110, 94, 106, 90, 98, 82, 98, 70, 86, 100, 104, 118, 130, 132, 132, 130, 118, 104, 100, 86, 70, 98, 82, 98, 90, 106, 94],
       #[104, 118, 102, 112, 96, 102, 86, 102, 72, 88, 102, 104, 118, 130, 130, 118, 104, 102, 88, 72, 102, 86, 102, 96, 112, 102, 118]]
 
-private def M (p : Profile) (r : ZMod 27) (f : ℕ) : ℕ :=
+def M (p : Profile) (r : ZMod 27) (f : ℕ) : ℕ :=
   ((rows p).getD f #[]).getD r.val 1000
 
 private theorem all_range {n : ℕ} {p : ℕ → Bool}
@@ -237,7 +237,7 @@ private theorem M_add_le (p : Profile) (r t : ZMod 27) (f g : ℕ) (hfg : f + g 
 private theorem M_zero (p : Profile) : M p 0 0 = 0 := by
   cases p <;> decide +kernel
 
-private theorem M_sum_le {ι : Type*} (I : Finset ι) (a b c : ι → Fin 28) (p : Profile)
+theorem M_sum_le {ι : Type*} (I : Finset ι) (a b c : ι → Fin 28) (p : Profile)
     (hf : (∑ i ∈ I, spread (a i).val (b i).val (c i).val) ≤ 8) :
     M p (∑ i ∈ I, tripleResidue (a i) (b i) (c i))
         (∑ i ∈ I, spread (a i).val (b i).val (c i).val) ≤
@@ -273,7 +273,7 @@ private theorem strict_case (p : Profile) (r : ZMod 27) (q f : ℕ)
   simp only [strictCheck, ZMod.natCast_zmod_val, decide_eq_true_eq] at h
   exact (not_lt_of_ge (h hp hq hf hh)) hstrict
 
-private theorem profile_of_shiftCount (s q : ℕ)
+theorem profile_of_shiftCount (s q : ℕ)
     (hs : s = 7 ∨ s = 9 ∨ s = 11 ∨ s = 13 ∨ s = 15 ∨ s = 17) :
     ∃ p : Profile, p.shiftCount = s ∧ selectProfile s q = p ∧
       ∀ a b c : Fin 28, tripleHorizontal p.shiftCount p.cap a b c = tripleHorizontal s q a b c := by
