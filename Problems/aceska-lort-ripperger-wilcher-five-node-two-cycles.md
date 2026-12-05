@@ -18,7 +18,7 @@ in *Questions of minimality for DDMOGs and cycle ornaments* asks
 > Given positive integers $p$ and $s$, what is the minimal value of $L$ such that $p\overrightarrow{C_L}$ is an $s$-node ornament?
 
 Take $p=2$ and $s=5$. A length $L\ge 3$ is feasible if there exists a finite
-oriented base of order $n$ with a specified consecutive doubly degree-magic
+oriented base of order $n$ with a specified consecutive difference distance magic
 (DDM) labeling by $1,\ldots,n$ and a bijective labeling of the two disjoint
 directed cycles by $n+1,\ldots,n+2L$. The cycles are disjoint from the base.
 The admissible join is the weighted sum at shift zero. It retains the
@@ -97,6 +97,11 @@ membership in the allowed set, and checks the two wraparound equations
 in each row. Lean proves that a feasible pair must reach this check and
 verifies in the kernel that all eight partitions with their signed
 assignments fail to give both rows.
+
+The partition enumeration, exact reductions and row checker feed the
+refutation `eight_not_mem : ¬ claim`, where `claim` is feasibility at
+$L=8$, expressed as `8 ∈ DDMOGFiveNodeFamilies.fiveNodeLengths 2`.
+The leastness proof uses this refutation to eliminate the last shorter length.
 
 ## Falsifier
 

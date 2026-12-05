@@ -19,7 +19,7 @@ internal sealed class DDMOGFiveNodeTwoCyclesDocument : IScribeDocumentDefinition
             Blocks(
                 Paragraph(Text("Question 1.10 asks for the least common length L of p disjoint directed cycles "
                     + "forming an s-node ornament. Here p = 2 and s = 5. Feasibility means that some finite "
-                    + "oriented base of order n with its specified consecutive doubly degree-magic (DDM) labeling "
+                    + "oriented base of order n with its specified consecutive difference distance magic (DDM) labeling "
                     + "admits the two vertex-disjoint directed cycles of length L at least three. The cycles are "
                     + "disjoint from the base and bijectively labeled by n+1 through n+2L. The unshifted weighted "
                     + "sum retains both internal arc sets and both labelings, yields an oriented DDM join, and "

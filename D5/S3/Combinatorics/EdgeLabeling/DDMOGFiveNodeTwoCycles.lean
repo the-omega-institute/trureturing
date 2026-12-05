@@ -3,13 +3,10 @@
    mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/DDMOGFiveNodeTwoCycles
    mirror-E: none(waiver:kernel-replayed-certificate)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=refutes=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGFiveNodeTwoCycles.claim; result=D5/S3/Combinatorics/EdgeLabeling/DDMOGFiveNodeTwoCycles.eight_not_mem; claim=D5/S3/Combinatorics/EdgeLabeling/DDMOGFiveNodeTwoCycles.claim
    digest: The minimum common length of two directed cycles with five attachments. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeFamilies
-
-/-! The least common length of two directed cycles in the five-attachment case of
-Question 1.10 of arXiv:2611.10196v1. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -978,7 +975,10 @@ set_option maxHeartbeats 30000000 in
 private theorem noOctagonRows : sidePartitions.any hasOctagons = false := by
   decide +kernel
 
-private theorem eight_not_mem : 8 ∉ DDMOGFiveNodeFamilies.fiveNodeLengths 2 := by
+/-- Feasibility at common length eight in the two-cycle, five-attachment case. -/
+private def claim : Prop := 8 ∈ DDMOGFiveNodeFamilies.fiveNodeLengths 2
+
+private theorem eight_not_mem : ¬ claim := by
   intro h
   obtain ⟨_, e, fits, bal, five⟩ := twoCycles_fiveNode_bounds.2 8 h (by decide)
   obtain ⟨p, hp, ks, hks, hrows⟩ := octagon_witness_in_search e bal five fits
@@ -987,8 +987,8 @@ private theorem eight_not_mem : 8 ∉ DDMOGFiveNodeFamilies.fiveNodeLengths 2 :=
   rw [noOctagonRows] at found
   exact Bool.noConfusion found
 
-/-- Ten is the least common length of two directed cycles that can support five
-attachments in the five-node doubly degree-magic ornament problem. -/
+/-- In Question 1.10 of arXiv:2611.10196v1, the least common length of two
+directed cycles forming a five-node difference distance magic ornament is ten. -/
 theorem twoCycles_fiveNode_minimum :
     IsLeast (DDMOGFiveNodeFamilies.fiveNodeLengths 2) 10 := by
   refine ⟨twoCycles_fiveNode_bounds.1, ?_⟩
