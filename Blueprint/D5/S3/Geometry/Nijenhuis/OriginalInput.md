@@ -28,6 +28,10 @@ Lean statement: `D5/S3/Geometry/Nijenhuis/OriginalInput.problem16_real`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Geometry/Nijenhuis/OriginalInput.problem16_real` (`✓ std3`). ∎
 
+*Resolves.* `Problems/bolsinov-konyaev-matveev-2026-problem-16` (proved) by `D5/S3/Geometry/Nijenhuis/OriginalInput.problem16_real`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"bolsinov-konyaev-matveev-2026-problem-16","declaration_gid":"D5/S3/Geometry/Nijenhuis/OriginalInput.problem16_real","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Alexey V. Bolsinov, Andrey Yu. Konyaev, Vladimir S. Matveev (2026). *Research problems on relations of Integrable Systems, Liouville Foliations, and Nijenhuis Geometry*. DOI: [10.48550/arXiv.2611.39065](https://doi.org/10.48550/arXiv.2611.39065). URL: <https://arxiv.org/abs/2611.39065v1>.
