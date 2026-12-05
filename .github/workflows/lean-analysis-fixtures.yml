@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - research-guide-preview-files-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'research-guide-preview-files-fixed' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -237,3 +238,93 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  research-guide-preview-files-fixed:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'research-guide-preview-files-fixed' &&
+      github.ref == 'refs/heads/integration-ci-research-guide-preview-files-fixed-033e878a15-paired-diagnostics-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      FILEMAP_REPLAY: '{"base": "22708e90940b7fa84b20ac4eb11e4e5352e9b61c", "head": "033e878a15eccba5fa04f75227f81f27dad42779", "rollback": "4fd36e5907ba888ae93572ad3176bb5e407e15ad", "anchor": "579c19bd13060d3cf86b5244a5f72e0cb2256856", "states": {"original": "22708e90940b7fa84b20ac4eb11e4e5352e9b61c", "candidate": "033e878a15eccba5fa04f75227f81f27dad42779", "rollback": "4fd36e5907ba888ae93572ad3176bb5e407e15ad", "archive_only": "b00ac2c53fac9cd1c84486b9cae9c952e4276469", "cold_original": "936d958ecf0833684baf12309952cb336f641fd1", "cold_candidate": "71735845bf2101d96fb17e3dced024ff3bdad57a"}, "files": ["Meta/FILEMAP.toml", "Meta/tools-release.json"], "names": ["tools/scripts/agent/research_readouts/README.md"], "patterns": ["tools/scripts/agent/research_readouts/README.md"], "new_pin": {"version": "v0.1.1-pr.213.331.g2f2f950b0b0b", "sha256": "d181d3064fbf94060abf281a457cee430e8aeddbd66cdcb3eb1047df174717ba", "source_sha": "2f2f950b0b0b0f51dbcb065dd0d52402ee11ab12", "previous_pin": "91dd73aa42c2720eb4f0f4ff6f2214de5cdf7269"}, "old_pin": {"version": "v0.1.1-pr.209.329.g6b9c5f9b713e", "sha256": "5b6f447934cef246acdb8a086ed07c9c497698cf44284073e5f040daf24345cd", "source_sha": "6b9c5f9b713eff1d70a84f4e4d6c4b6f5254a09e", "previous_pin": "63596a325a6ad792dff6f9a2497a9d15427d32fc"}, "fixed_209": "22708e90940b7fa84b20ac4eb11e4e5352e9b61c"}'
+      FILEMAP_STATES: '{"original": "22708e90940b7fa84b20ac4eb11e4e5352e9b61c", "candidate": "033e878a15eccba5fa04f75227f81f27dad42779", "rollback": "4fd36e5907ba888ae93572ad3176bb5e407e15ad", "archive_only": "b00ac2c53fac9cd1c84486b9cae9c952e4276469", "cold_original": "936d958ecf0833684baf12309952cb336f641fd1", "cold_candidate": "71735845bf2101d96fb17e3dced024ff3bdad57a"}'
+      TEST_HOST_BASE: '22708e90940b7fa84b20ac4eb11e4e5352e9b61c'
+      TEST_HOST_CANDIDATE: '033e878a15eccba5fa04f75227f81f27dad42779'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/research-guide-preview-files-fixed
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/research-guide-preview-files-fixed/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '033e878a15eccba5fa04f75227f81f27dad42779'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check the runner and fixed host revision
+        run: |
+          case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Fetch the complete and aggregate-free host and rollback snapshots
+        run: |
+          for rev in $(jq -r '.[]' <<< "$FILEMAP_STATES"); do
+            git fetch --no-tags --no-write-fetch-head origin "$rev"
+          done
+      - name: Install the timer used by Chrono CI
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+          cache: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the public FILEMAP Make and registered CI unit on the paired archives
+        run: |
+          mkdir -p "$RUNNER_TEMP/test-scope-replay"
+          uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: research-guide-preview-files-fixed-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
