@@ -54,8 +54,16 @@ private theorem leftWeight_intervalIntegrable {t : ℝ} (ht : 0 < t) (ht₁ : t 
     simpa using h.symm
   exact hw.continuousOn_mul (Real.continuous_rpow_const (by positivity)).continuousOn
 
+private theorem one_add_mul_mem_slit {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0)
+    {a : ℝ} (ha : 0 ≤ a) : 1 + r * (a : ℂ) ∈ slitPlane := by
+  rcases ha.eq_or_lt with h | h
+  · simp [← h]
+  refine mem_slitPlane_iff.mpr (hr.imp (fun hre => one_add_mul_re_pos hre ha) ?_)
+  intro him
+  simpa [mul_im] using mul_ne_zero him h.ne'
+
 private theorem complexBetaLeft_integrable {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (k : ℕ)
-    {r : ℂ} (hr : 0 ≤ r.re) :
+    {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0) :
     IntervalIntegrable (fun y : ℝ => ((y ^ k * (1 - y) ^ (-t) : ℝ) : ℂ) *
       ((y : ℂ) + r) ^ (t : ℂ)) volume 0 1 := by
   have h := (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := 1)
@@ -67,9 +75,10 @@ private theorem complexBetaLeft_integrable {t : ℝ} (ht : 0 < t) (ht₁ : t < 1
   have hK : ContinuousOn (fun y : ℝ => ((y : ℂ) + r) ^ (t : ℂ)) (uIcc 0 1) := by
     intro y hy
     have hy₀ : 0 ≤ y := (by simpa only [uIcc_of_le zero_le_one] using hy : y ∈ Icc 0 1).1
-    have hbase : 0 ≤ ((y : ℂ) + r).re := by simpa using add_nonneg hy₀ hr
+    have hbase : 0 ≤ ((y : ℂ) + r).re ∨ ((y : ℂ) + r).im ≠ 0 :=
+      hr.imp (fun hre => by simpa using add_nonneg hy₀ hre) (fun him => by simpa using him)
     have hc : ContinuousAt (fun z : ℂ => z ^ (t : ℂ)) ((y : ℂ) + r) :=
-      continuousAt_cpow_const_of_re_pos (Or.inl hbase) (by simpa using ht)
+      continuousAt_cpow_const_of_re_pos hbase (by simpa using ht)
     exact (hc.comp_of_eq (hbaseCont.continuousAt (x := y)) rfl).continuousWithinAt
   have hi : IntervalIntegrable (fun y : ℝ => (((1 - y) ^ (-t) : ℝ) : ℂ)) volume 0 1 :=
     intervalIntegrable_iff.mpr hw.def'.ofReal
@@ -81,13 +90,13 @@ private theorem leftWeight_mass (t : ℝ) (k : ℕ) :
   simp only [leftWeight, leftMass, realBetaIntegral,
     show (k : ℝ) + 1 + t - 1 = k + t by ring, show 1 - t - 1 = -t by ring]
 
-private theorem cpow_multiplier_sub_eq_integral {t : ℝ} {r : ℂ} (hr : 0 ≤ r.re)
+private theorem cpow_multiplier_sub_eq_integral {t : ℝ} {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0)
     {A : ℝ} (hA : 1 ≤ A) :
     (1 + r * (A : ℂ)) ^ (t : ℂ) - (1 + r) ^ (t : ℂ) =
       (t : ℂ) * r * ∫ a : ℝ in 1..A, (1 + r * (a : ℂ)) ^ ((t - 1 : ℝ) : ℂ) := by
   have hslit (a : ℝ) (ha : a ∈ uIcc 1 A) : 1 + r * (a : ℂ) ∈ slitPlane := by
     rw [uIcc_of_le hA] at ha
-    exact mem_slitPlane_iff.mpr (.inl (one_add_mul_re_pos hr (zero_le_one.trans ha.1)))
+    exact one_add_mul_mem_slit hr (zero_le_one.trans ha.1)
   have hbaseCont : Continuous (fun a : ℝ => 1 + r * (a : ℂ)) :=
     continuous_const.add (continuous_const.mul continuous_ofReal)
   have hcont : ContinuousOn
@@ -106,10 +115,8 @@ private theorem cpow_multiplier_sub_eq_integral {t : ℝ} {r : ℂ} (hr : 0 ≤ 
     ((continuousOn_const.mul hcont).intervalIntegrable)
   simpa only [intervalIntegral.integral_const_mul, ofReal_one, mul_one] using h.symm
 
-/-- The exact remainder as an integrated principal-power derivative under the
-left beta density. The integration endpoints are interpreted almost everywhere. -/
-theorem normalizedBetaError_eq_integral {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (k : ℕ)
-    {r : ℂ} (hr : 0 ≤ r.re) :
+private theorem normalizedBetaError_eq_integral_of_re_or_im {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    (k : ℕ) {r : ℂ} (hr : 0 ≤ r.re ∨ r.im ≠ 0) :
     let scale := (t : ℂ) * r
     normalizedBetaError t k r =
       (betaD t k : ℂ) / (1 + r) / (realBetaIntegral ((k : ℝ) + 1 + t) (1 - t) : ℂ) *
@@ -120,8 +127,8 @@ theorem normalizedBetaError_eq_integral {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (
       ∫ y : ℝ in 0..1, (leftWeight t k y : ℂ) *
         ((t : ℂ) * r *
           ∫ a : ℝ in 1..(1 / y), (1 + r * (a : ℂ)) ^ ((t - 1 : ℝ) : ℂ))
-  have hden : 1 + r ≠ 0 := slitPlane_ne_zero <| mem_slitPlane_iff.mpr <| .inl <| by
-    simpa using one_add_mul_re_pos hr zero_le_one
+  have hden : 1 + r ≠ 0 :=
+    slitPlane_ne_zero (by simpa using one_add_mul_mem_slit hr zero_le_one)
   have hw := leftWeight_intervalIntegrable ht ht₁ k
   have hwC : IntervalIntegrable (fun y => (leftWeight t k y : ℂ)) volume 0 1 :=
     intervalIntegrable_iff.mpr hw.def'.ofReal
@@ -147,10 +154,8 @@ theorem normalizedBetaError_eq_integral {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (
     dsimp only
     have hA : 1 ≤ 1 / y := (le_div_iff₀ hy.1).mpr (by simpa using hy.2.le)
     rw [← cpow_multiplier_sub_eq_integral hr hA, ofReal_div, ofReal_one]
-    have hbase : 1 + r * (1 / (y : ℂ)) ≠ 0 := slitPlane_ne_zero <| mem_slitPlane_iff.mpr <|
-      .inl <| by
-        simpa only [ofReal_div, ofReal_one] using
-          one_add_mul_re_pos hr (zero_le_one.trans hA)
+    have hbase : 1 + r * (1 / (y : ℂ)) ≠ 0 := slitPlane_ne_zero <| by
+      simpa only [ofReal_div, ofReal_one] using one_add_mul_mem_slit hr (zero_le_one.trans hA)
     have hmul : (y : ℂ) * (1 + r * (1 / (y : ℂ))) = (y : ℂ) + r := by
       field_simp [ofReal_ne_zero.mpr hy.1.ne']
     have hfactor : ((y : ℂ) + r) ^ (t : ℂ) =
@@ -167,6 +172,17 @@ theorem normalizedBetaError_eq_integral {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (
   change (betaD t k : ℂ) * (1 + r)⁻¹ *
     (complexBetaLeft t k r / (leftMass t k : ℂ)) - _ = _
   field_simp
+
+/-- The exact remainder as an integrated principal-power derivative under the
+left beta density. The integration endpoints are interpreted almost everywhere. -/
+theorem normalizedBetaError_eq_integral {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (k : ℕ)
+    {r : ℂ} (hr : 0 ≤ r.re) :
+    let scale := (t : ℂ) * r
+    normalizedBetaError t k r =
+      (betaD t k : ℂ) / (1 + r) / (realBetaIntegral ((k : ℝ) + 1 + t) (1 - t) : ℂ) *
+        ∫ y : ℝ in 0..1, ((y ^ ((k : ℝ) + t) * (1 - y) ^ (-t) : ℝ) : ℂ) *
+          (scale * ∫ a : ℝ in 1..(1 / y), (1 + r * (a : ℂ)) ^ ((t - 1 : ℝ) : ℂ)) :=
+  normalizedBetaError_eq_integral_of_re_or_im ht ht₁ k (.inl hr)
 
 private theorem one_le_norm_one_add {r : ℂ} (hr : 0 ≤ r.re) : 1 ≤ ‖1 + r‖ := by
   simpa only [add_re, one_re] using
@@ -199,32 +215,29 @@ private theorem shiftedMass_eq {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) (k : ℕ) 
   simpa only [a, b, realBetaIntegral, leftMass, add_assoc, add_comm 1 t,
     add_sub_cancel_right] using hshift
 
-private theorem int_multiplier_norm_le {t : ℝ} (ht₁ : t < 1) {r : ℂ} (hr : 0 ≤ r.re)
-    {A : ℝ} (hA : 1 ≤ A) :
-    ‖∫ a : ℝ in 1..A, (1 + r * (a : ℂ)) ^ ((t - 1 : ℝ) : ℂ)‖ ≤ A - 1 := by
+private theorem int_multiplier_norm_le {t B : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    (hB : 0 < B) (hB₁ : B ≤ 1) {r : ℂ}
+    (hden : ∀ a : ℝ, 1 ≤ a → B ≤ ‖1 + r * (a : ℂ)‖) {A : ℝ} (hA : 1 ≤ A) :
+    ‖∫ a : ℝ in 1..A, (1 + r * (a : ℂ)) ^ ((t - 1 : ℝ) : ℂ)‖ ≤ (1 / B) * (A - 1) := by
   simpa [abs_of_nonneg (sub_nonneg.mpr hA)] using
-    (intervalIntegral.norm_integral_le_of_norm_le_const (a := 1) (b := A) (C := 1)
+    (intervalIntegral.norm_integral_le_of_norm_le_const (a := 1) (b := A) (C := 1 / B)
       (f := fun a => (1 + r * (a : ℂ)) ^ ((t - 1 : ℝ) : ℂ)) (fun a ha => by
         rw [uIoc_of_le hA] at ha
         rw [Complex.norm_cpow_real]
-        have hnorm : 1 ≤ ‖1 + r * (a : ℂ)‖ := by
-          apply one_le_norm_one_add
-          simp only [mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
-          exact mul_nonneg hr (zero_le_one.trans ha.1.le)
         calc
-          _ ≤ ‖1 + r * (a : ℂ)‖ ^ (0 : ℝ) :=
-            Real.rpow_le_rpow_of_exponent_le hnorm (by linarith)
-          _ = 1 := Real.rpow_zero _))
+          _ ≤ B ^ (t - 1) := Real.rpow_le_rpow_of_nonpos hB (hden a ha.1.le) (by linarith)
+          _ ≤ B ^ (-1 : ℝ) := Real.rpow_le_rpow_of_exponent_ge hB hB₁ (by linarith)
+          _ = _ := by rw [Real.rpow_neg_one, one_div]))
 
-/-- The smooth-kernel error is bounded by the beta inverse moment times
-the normalized radius. Here the degree in the source is (n=k+2). -/
-theorem norm_normalizedBetaError_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ}
-    (hk : 0 < k) {r : ℂ} (hr : 0 ≤ r.re) :
-    let radialFactor := ‖r‖ / ‖1 + r‖
-    ‖normalizedBetaError t k r‖ ≤ ((1 - t) / (k : ℝ)) * radialFactor := by
-  dsimp only
+/-- A uniform lower bound on the radial denominators controls the kernel error
+on the slit plane. -/
+theorem norm_normalizedBetaError_le_of_radial_denominator {t B : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 0 < k) {r : ℂ}
+    (hr : 0 ≤ r.re ∨ r.im ≠ 0) (hB : 0 < B) (hB₁ : B ≤ 1)
+    (hden : ∀ a : ℝ, 1 ≤ a → B ≤ ‖1 + r * (a : ℂ)‖) :
+    ‖normalizedBetaError t k r‖ ≤ ((1 - t) / (k : ℝ)) * (‖r‖ / ‖1 + r‖ / B) := by
   have hkR : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
-  have hden := one_le_norm_one_add hr
+  have hnorm : 0 < ‖1 + r‖ := hB.trans_le (by simpa using hden 1 le_rfl)
   have hm : 0 < leftMass t k := by
     unfold leftMass
     rw [realBetaIntegral_eq_gamma (by positivity) (sub_pos.mpr ht₁)]
@@ -237,7 +250,7 @@ theorem norm_normalizedBetaError_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : 
       ‖∫ y : ℝ in 0..1, (leftWeight t k y : ℂ) *
         ((t : ℂ) * r *
           ∫ a : ℝ in 1..(1 / y), (1 + r * (a : ℂ)) ^ ((t - 1 : ℝ) : ℂ))‖ ≤
-      (t * ‖r‖) * (leftMass t k * ((1 - t) / ((k : ℝ) + t))) := by
+      (t * ‖r‖ / B) * (leftMass t k * ((1 - t) / ((k : ℝ) + t))) := by
     rw [← shiftedMass_eq ht ht₁ k, ← intervalIntegral.integral_const_mul]
     apply intervalIntegral.norm_integral_le_of_norm_le zero_le_one
     · filter_upwards [Ioo_ae_eq_Ioc (a := (0 : ℝ)) (b := 1)] with y hy hy'
@@ -248,15 +261,18 @@ theorem norm_normalizedBetaError_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : 
       rw [norm_mul, norm_mul, norm_mul, Complex.norm_real, Complex.norm_real,
         Real.norm_of_nonneg hw, Real.norm_of_nonneg ht.le, ← weight_mul_multiplier_sub t k hyI,
         mul_left_comm (leftWeight t k y)]
-      exact mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_left (int_multiplier_norm_le ht₁ hr hA) hw) (by positivity)
+      have h := mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left (int_multiplier_norm_le ht ht₁ hB hB₁ hden hA) hw)
+        (show 0 ≤ t * ‖r‖ by positivity)
+      refine h.trans_eq ?_
+      ring
     · have h₁ : 0 ≤ (k : ℝ) + t - 1 := by
         have hk₁ : 1 ≤ (k : ℝ) := by exact_mod_cast hk
         linarith
       exact ((Real.continuous_rpow_const h₁).mul
         ((Real.continuous_rpow_const (sub_nonneg.mpr ht₁.le)).comp
           (continuous_const.sub continuous_id))).const_mul _ |>.intervalIntegrable 0 1
-  rw [normalizedBetaError_eq_integral ht ht₁ k hr]
+  rw [normalizedBetaError_eq_integral_of_re_or_im ht ht₁ k hr]
   change ‖(betaD t k : ℂ) / (1 + r) / (leftMass t k : ℂ) *
         ∫ y : ℝ in 0..1, (leftWeight t k y : ℂ) *
           ((t : ℂ) * r *
@@ -265,10 +281,9 @@ theorem norm_normalizedBetaError_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : 
     Real.norm_of_nonneg hd, Real.norm_of_nonneg hm.le]
   calc
     _ ≤ betaD t k / ‖1 + r‖ / leftMass t k *
-        (t * ‖r‖ * (leftMass t k * ((1 - t) / ((k : ℝ) + t)))) :=
+        (t * ‖r‖ / B * (leftMass t k * ((1 - t) / ((k : ℝ) + t)))) :=
       mul_le_mul_of_nonneg_left hI (by positivity)
-    _ = (betaD t k * t * ((1 - t) / ((k : ℝ) + t))) * (‖r‖ / ‖1 + r‖) := by
-      have hn : 0 < ‖1 + r‖ := by linarith
+    _ = (betaD t k * t * ((1 - t) / ((k : ℝ) + t))) * (‖r‖ / ‖1 + r‖ / B) := by
       field_simp
     _ ≤ _ := by
       apply mul_le_mul_of_nonneg_right _ (by positivity)
@@ -280,6 +295,17 @@ theorem norm_normalizedBetaError_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : 
         _ ≤ _ := by
           rw [one_mul]
           exact div_le_div_of_nonneg_left (sub_nonneg.mpr ht₁.le) hkR (by linarith)
+
+/-- The smooth-kernel error is bounded by the beta inverse moment times
+the normalized radius. Here the degree in the source is (n=k+2). -/
+theorem norm_normalizedBetaError_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ}
+    (hk : 0 < k) {r : ℂ} (hr : 0 ≤ r.re) :
+    let radialFactor := ‖r‖ / ‖1 + r‖
+    ‖normalizedBetaError t k r‖ ≤ ((1 - t) / (k : ℝ)) * radialFactor := by
+  have h := norm_normalizedBetaError_le_of_radial_denominator ht ht₁ hk (.inl hr)
+    zero_lt_one le_rfl (fun a ha => one_le_norm_one_add (by
+      simpa [mul_re] using mul_nonneg hr (zero_le_one.trans ha)))
+  simpa using h
 
 private theorem radial_norm_error_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ}
     (hk : 0 < k) {r : ℂ} (hr : ‖r‖ = 1) {a s : ℝ} (ha : 0 ≤ a) (har : a ≤ r.re)
