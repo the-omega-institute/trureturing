@@ -556,9 +556,10 @@ theorem seven_support_of_edgeCount_le_seven (D : Digraph V) (f : V → ℤ) (n a
     (hoccA : ∃ v, weight D f v = a ∨ weight D f v = -a)
     (hoccB : ∃ v, weight D f v = b ∨ weight D f v = -b)
     (hbalA : (∑ v with weight D f v = a, f v) = ∑ v with weight D f v = -a, f v)
-    (hbalB : (∑ v with weight D f v = b, f v) = ∑ v with weight D f v = -b, f v)
-    (hbudget : edgeCount D ≤ 7) :
-    edgeCount D = 7 ∧ (univ.filter (fun v => weight D f v ≠ 0)).card = 7 ∧
+    (hbalB : (∑ v with weight D f v = b, f v) = ∑ v with weight D f v = -b, f v) :
+    let count := edgeCount D
+    count ≤ 7 →
+    count = 7 ∧ (univ.filter (fun v => weight D f v ≠ 0)).card = 7 ∧
       (∀ v, weight D f v = 0 → ∀ u, ¬ D.Adj v u ∧ ¬ D.Adj u v) ∧
       (∀ v, weight D f v ≠ 0 → (∃! u, D.Adj u v) ∧ (∃! u, D.Adj v u)) ∧
       (∃ σ : Equiv.Perm {v : V // weight D f v ≠ 0},
@@ -569,6 +570,8 @@ theorem seven_support_of_edgeCount_le_seven (D : Digraph V) (f : V → ℤ) (n a
         (univ.filter (fun v => weight D f v = -(if s then -c else c))).card = 1 ∧
         (univ.filter (fun v => weight D f v = (if s then -d else d))).card = 1 ∧
         (univ.filter (fun v => weight D f v = -(if s then -d else d))).card = 3) := by
+  dsimp only
+  intro hbudget
   classical
   let w := weight D f
   let S := support w
