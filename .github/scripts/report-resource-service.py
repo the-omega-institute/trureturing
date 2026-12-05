@@ -254,15 +254,19 @@ def main():
             if workload.get('outcome') != 'measured' or not workload.get('zero_swap'):
                 raise RuntimeError(f'attachment request failed qualification: {workload}')
             print(json.dumps({'attachment': str(group), 'uid': os.getuid(), 'workload': workload}), flush=True)
-        elif mode == 'measure':
+        elif mode in ('measure', 'measure-native'):
             driver = Path(sys.argv[2]).resolve(strict=True)
+            command = [str(driver), *sys.argv[3:]]
+            if mode == 'measure':
+                command = [sys.executable, '-B', *command]
             if os.environ.get('SMOKE') == 'true':
                 if os.environ['SCOPE'] != '218' or os.environ['REPEAT'] != '0':
                     raise ValueError('unexpected historical snapshot or round for smoke')
-                area = Path(sys.argv[sys.argv.index('--area') + 1])
-                command = [sys.executable, '-B', str(Path(__file__).resolve()), 'smoke', str(driver), str(area)]
-            else:
-                command = [sys.executable, '-B', str(driver), *sys.argv[3:]]
+                if mode == 'measure-native':
+                    command.append('--local-only')
+                else:
+                    area = Path(sys.argv[sys.argv.index('--area') + 1])
+                    command = [sys.executable, '-B', str(Path(__file__).resolve()), 'smoke', str(driver), str(area)]
             run_observer(group, command)
         elif mode == 'smoke':
             driver, area, flag, parent = sys.argv[2:]
