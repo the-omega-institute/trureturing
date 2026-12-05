@@ -4,14 +4,13 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Normal forms and simultaneous frame changes for signed marked Klein relations. -/
+   digest: Simultaneous frame changes for signed marked Klein normal forms. -/
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.Klein64KleinLoopLifts
 
-/-! Normalization of the signed Klein relation on real unit quaternions, the even
-and odd changes of a marked normal frame, and the axial sign reversal in the
-finite native group. -/
+/-! Even and odd changes of a signed marked Klein normal frame on real unit
+quaternions and axial sign reversal in the finite native group. -/
 
 namespace D5.S3.Quantum.AURICOmega.Klein64SignedNormalFrames
 
@@ -32,36 +31,6 @@ private theorem conjugate_B (a b u v : U) :
   funext q
   simp only [Function.comp_apply, B, Binv]
   group
-
-/-- The single frame `B 1 x` puts every signed solution into commuting normal
-form and exhibits the horizontal sign. -/
-theorem normalize_loop (x y u v : U) :
-    (∀ q, loopWord x y u v q = q) ↔
-      Commute (x * y) u ∧ ∃ s : Bool,
-        (B 1 x ∘ A x y ∘ Binv 1 x = A 1 (x * y)) ∧
-        x * v * x⁻¹ = liftSign s u⁻¹ ∧
-        B 1 x ∘ B u v ∘ Binv 1 x = B u (liftSign s u⁻¹) := by
-  have word := loop_iff false x y u v
-  simp only [liftSign, Bool.false_eq_true, ↓reduceIte] at word
-  have throat : B 1 x ∘ A x y ∘ Binv 1 x = A 1 (x * y) := by
-    rw [conjugate_A]
-    simp
-  have horizontal : B 1 x ∘ B u v ∘ Binv 1 x = B u (x * v * x⁻¹) := by
-    rw [conjugate_B]
-    simp
-  rw [word]
-  have comm : (x * y) * u * (x * y)⁻¹ * u⁻¹ = 1 ↔ Commute (x * y) u := by
-    change _ ↔ (x * y) * u = u * (x * y)
-    rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
-  constructor
-  · rintro ⟨(hp | hn), hc⟩
-    · exact ⟨comm.mp hc, false, throat, hp, horizontal.trans (congrArg (B u) hp)⟩
-    · exact ⟨comm.mp hc, true, throat, hn, horizontal.trans (congrArg (B u) hn)⟩
-  · rintro ⟨hc, s, _, eqn, _⟩
-    refine ⟨?_, comm.mpr hc⟩
-    cases s
-    · exact Or.inl eqn
-    · exact Or.inr eqn
 
 private theorem b_eq (a b c d : U) :
     B a b = B c d ↔ (c = a ∧ d = b) ∨ (c = -a ∧ d = -b) := by

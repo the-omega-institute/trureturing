@@ -8,34 +8,16 @@ internal sealed class Klein64SignedNormalFramesDocument : IScribeDocumentDefinit
     private const string Request = "https://github.com/the-omega-institute/trureturing-requests/issues/1492";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "A single even frame normalizes a signed Klein pair. In normal form the frame parity "
-        + "determines whether the projective horizontal label is inverted.",
+        "In a signed Klein pair in normal form, the frame parity determines whether "
+        + "the projective horizontal label is inverted.",
         H("Simultaneous frame changes for signed marked Klein pairs"),
         Blocks(
             Paragraph(Text(
                 "The vertical gate A(x,y) sends q to x q⁻¹ y⁻¹, and the horizontal gate "
                 + "B(u,v) sends q to u q v⁻¹. A frame conjugates the two gates together, "
                 + "keeping their order as the marked generators. A signed solution satisfies "
-                + "A B A⁻¹ B = id on the real unit quaternions. The normal forms below "
-                + "give frame criteria for the signed part of formalization request " + Request + ".")),
-            Describe.Lean(
-                DescribeId.Create("signed-loop-normalization"),
-                DeclarationHandle.Create(Module + "normalize_loop"),
-                H("Normalization by one even frame"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(),
-                Blocks(
-                    Paragraph(Text(
-                        "Conjugating both gates by B(1,x) gives the throat A(1,xy) and the "
-                        + "horizontal gate B(u,xvx⁻¹). The signed loop holds exactly when "
-                        + "h = xy commutes with u and xvx⁻¹ = εu⁻¹ for a sign ε ∈ {1, −1}. "
-                        + "Thus the normalized pair has the form (A(1,h), B(u,εu⁻¹)).")),
-                    Paragraph(Text(
-                        "The word criterion gives the commutation and right-factor conditions. "
-                        + "The two operator identities follow by composing the gates and their "
-                        + "inverses on an arbitrary unit input. When the original factors are "
-                        + "native Hurwitz units, the same frame B(1,x) is native."))),
-                DescribeRole.Theorem),
+                + "A B A⁻¹ B = id on the real unit quaternions. The criteria below "
+                + "describe frame changes for the signed part of formalization request " + Request + ".")),
             Describe.Lean(
                 DescribeId.Create("even-normal-frame"),
                 DeclarationHandle.Create(Module + "normal_even_iff"),

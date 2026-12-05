@@ -2,8 +2,8 @@ import D5.S3.Quantum.AURICOmega.Klein64SignedNormalFrames
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Source-bound observations of the loop word, the target horizontal gate,
-and the signed throat label in the native reversal criterion. -/
+/-! Source-bound observations of the target horizontal gate and the signed throat
+label in the native reversal criterion. -/
 
 namespace Reg.D5.S3.Quantum.AURICOmega.Klein64SignedNormalFrames
 
@@ -22,89 +22,6 @@ private theorem one_ne_neg_one : (1 : U) ≠ -1 := by
   have e := congrArg (fun q : U => q.val.re) h
   change (1 : ℝ) = -1 at e
   norm_num at e
-
-namespace Normalize
-
-private abbrev Params := Σ _ : U, Σ _ : U, Σ _ : U, U
-
-private abbrev signature : Signature :=
-  Reg.Support.SingleDependentReadout.signature Params (fun _ => U) (fun _ => U)
-
-private def actual : Realization signature :=
-  realize signature (fun _ p q => loopWord p.1 p.2.1 p.2.2.1 p.2.2.2 q) (fun e => nomatch e)
-
-private def rejected : Realization signature :=
-  realize signature (fun _ _ _ => 1) (fun e => nomatch e)
-
-private abbrev arena : Arena where
-  signature := signature
-  Law R := ∀ (x y u v : U),
-    (∀ q : U, R.readout () ⟨x, y, u, v⟩ q = q) ↔
-      Commute (x * y) u ∧ ∃ s : Bool,
-        (B 1 x ∘ A x y ∘ Binv 1 x = A 1 (x * y)) ∧
-        x * v * x⁻¹ = liftSign s u⁻¹ ∧
-        B 1 x ∘ B u v ∘ Binv 1 x = B u (liftSign s u⁻¹)
-
-private theorem erased_fails : ¬ arena.Law rejected := by
-  intro law
-  have rhs := (normalize_loop 1 1 1 1).mp
-    ((loop_iff false 1 1 1 1).mpr (by simp [liftSign]))
-  exact one_ne_neg_one ((law 1 1 1 1).mpr rhs (-1))
-
-private theorem dependence : ObservationalDependence signature actual := by
-  intro _
-  have identity (q : U) : loopWord 1 1 1 1 q = q :=
-    (loop_iff false 1 1 1 1).mpr (by simp [liftSign]) q
-  refine ⟨⟨1, 1, 1, 1⟩, 1, -1, ?_⟩
-  dsimp only [actual, realize]
-  rw [identity 1, identity (-1)]
-  exact one_ne_neg_one
-
-def source : Registration arena (type_of% @normalize_loop) where
-  actual := actual
-  bridge := by
-    dsimp only [arena, actual, realize]
-    exact Iff.rfl
-  variation := by
-    refine ⟨?_, rejected, erased_fails⟩
-    dsimp only [arena, actual, realize]
-    exact normalize_loop
-  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected erased_fails
-  dependence := dependence
-
-def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@normalize_loop) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Quantum.AURICOmega.Klein64SignedNormalFrames.normalize_loop.__information_unit
-  realizationName := `Reg.D5.S3.Quantum.AURICOmega.Klein64SignedNormalFrames.Normalize.source
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source arena ⟨source⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ p q => loopWord p.1 p.2.1 p.2.2.1 p.2.2.2 q) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.Quantum.AURICOmega.Klein64SignedNormalFrames
-    definition := none
-    coordinates := #[0, 1, 2, 3]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "fn", "arg", "body", "fn", "arg"]
-      stateBinder := 4
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
-end Normalize
 
 private abbrev horizontalSignature : Signature :=
   Reg.Support.SingleDependentReadout.signature U (fun _ => U) (fun _ => U → U)
