@@ -176,6 +176,21 @@ example {H : Type v} [Group H] (g : H) (hg : g ≠ 1) :
   rw [inv_mul_cancel] at h
   exact hg h
 
+/-- Antiparallel arrows `false ⟶ true` with gain `g₁` and `true ⟶ false` with gain `g₂` admit
+no potential when `g₁ * g₂ ≠ 1`: a potential `f` forces
+`g₁ * g₂ = (f false)⁻¹ * f true * ((f true)⁻¹ * f false) = 1`. -/
+example {H : Type v} [Group H] (g₁ g₂ : H) (hg : g₁ * g₂ ≠ 1) :
+    letI : Quiver.{0} Bool := ⟨fun a b => PLift (a ≠ b)⟩
+    ¬ ∀ (a : Bool) (p : @Path (Symmetrify Bool) _ a a),
+        p.weight (signedGain fun {a b} (_ : a ⟶ b) => if a then g₂ else g₁) = 1 := by
+  let _ : Quiver.{0} Bool := ⟨fun a b => PLift (a ≠ b)⟩
+  rw [← exists_potential_iff_closed_zigzag_holonomy_eq_one]
+  rintro ⟨f, hf⟩
+  have h₁ : g₁ = (f false)⁻¹ * f true := hf (a := false) (b := true) ⟨by decide⟩
+  have h₂ : g₂ = (f true)⁻¹ * f false := hf (a := true) (b := false) ⟨by decide⟩
+  apply hg
+  rw [h₁, h₂, mul_assoc, mul_inv_cancel_left, inv_mul_cancel]
+
 /-- On any quiver the trivial gain has a potential, so every closed zigzag has holonomy one. -/
 example {W : Type u} [Quiver.{w} W] {H : Type v} [Group H] :
     ∀ (a : W) (p : @Path (Symmetrify W) _ a a),
