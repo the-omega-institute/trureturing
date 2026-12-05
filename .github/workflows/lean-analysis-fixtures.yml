@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - filemap-reg-inspector-dev-workspace
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && inputs.suite != 'filemap-reg-inspector-dev-workspace' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -253,3 +254,87 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  filemap-reg-inspector-dev-workspace:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.suite == 'filemap-reg-inspector-dev-workspace' &&
+      github.ref == 'refs/heads/integration-ci-filemap-reg-inspector-dev-workspace-a63e5f4c9d-tests'
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      REG_INSPECTOR_REFS: '{"lane":"dev","base":"8a89be2a339876aeabf3511d2b463e442f5e2630","head":"a63e5f4c9d21d09e27018a591ea5140cbadbad5d","full":{"original":"8a89be2a339876aeabf3511d2b463e442f5e2630","candidate":"a63e5f4c9d21d09e27018a591ea5140cbadbad5d","previous-checker":"9ad7a1c9a3679f12f29ff78389331555f243f7ad","previous-workspace":"b51242670f7d50b37e979dc98e986e81a3026eeb","previous-workspace-prior-checker":"720ced843e8219c93a9e351c56b793a1c3a94a40","without-inspector":"bc67f6e60c7e2c1e1651bde0e11b44b09ecbfd43"},"cold":{"original":"1880f9b0d9977f7d6a331f70617c31fd1fdc0203","candidate":"83fc6298aac3cb6906faec73f9bd97c6580a74e7","previous-checker":"e36410c266c6f95a633ac2ae61843ea94216b253","previous-workspace":"f3b883869a13eb541401be9207ebaaa7f831837d","previous-workspace-prior-checker":"41573900134c6e1b02a3ac3b95fed2bf577d80ae","without-inspector":"dd20d6967485433f3cfb1500787c3f273a631c7a"},"files":["Meta/filemap-producer/mise.toml"],"workspace":"Meta/scoped-report-workspace/mise.toml","inspector":".config/mise/conf.d/lean-inspector.toml"}'
+      TEST_HOST_CANDIDATE: 83fc6298aac3cb6906faec73f9bd97c6580a74e7
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      STRATALINT_ACCEPT_COLD_BUILD: '1'
+      STRATALINT_CACHE_WRITES: 'false'
+      FULL_BUILD: '0'
+      LEAN_NUM_THREADS: '1'
+      LAKE_ARTIFACT_CACHE: 'true'
+      LAKE_RESTORE_ARTIFACTS: 'true'
+      LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/ci-artifact-cache
+      MSBUILDDISABLENODEREUSE: '1'
+      UseSharedCompilation: 'false'
+      DOTNET_CLI_USE_MSBUILD_SERVER: '0'
+      DOTNET_EnableDiagnostics: '0'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/filemap-reg-inspector-dev-workspace
+          persist-credentials: false
+      - name: Save the comparison driver before checking out the host
+        run: cp controller/.github/fixtures/filemap-reg-inspector-dev-workspace/replay.py "$RUNNER_TEMP/test-scope-replay.py"
+      - uses: actions/checkout@v5
+        with:
+          repository: the-omega-institute/trureturing
+          ref: '83fc6298aac3cb6906faec73f9bd97c6580a74e7'
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Fetch each full and aggregate-free host
+        run: git fetch --no-tags --depth=2 origin 1880f9b0d9977f7d6a331f70617c31fd1fdc0203 83fc6298aac3cb6906faec73f9bd97c6580a74e7 e36410c266c6f95a633ac2ae61843ea94216b253 f3b883869a13eb541401be9207ebaaa7f831837d 41573900134c6e1b02a3ac3b95fed2bf577d80ae dd20d6967485433f3cfb1500787c3f273a631c7a
+      - name: Check the runner and fixed host revision
+        run: |
+          case "${RUNNER_OS}:$(uname -sm)" in 'Linux:Linux aarch64'|'macOS:Darwin arm64') ;; *) exit 1 ;; esac
+          test "$(git rev-parse HEAD)" = "$TEST_HOST_CANDIDATE"
+      - name: Install the timer used by Chrono CI
+        if: runner.os == 'macOS'
+        run: command -v gtimeout || brew install coreutils
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          working_directory: Meta/local-gate
+          install_args: http:trureturing-scribe-lean-inputs
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Compare the real FILEMAP Inspector roles and each rollback
+        run: |
+          mkdir -p "$RUNNER_TEMP/test-scope-replay"
+          uname -sm > "$RUNNER_TEMP/test-scope-replay/platform"
+          python3 -I -B "$RUNNER_TEMP/test-scope-replay.py"
+      - name: Upload the full replay receipt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: filemap-reg-inspector-dev-workspace-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/test-scope-replay/
+            !${{ runner.temp }}/test-scope-replay/bin/
+          if-no-files-found: error
+          retention-days: 7
