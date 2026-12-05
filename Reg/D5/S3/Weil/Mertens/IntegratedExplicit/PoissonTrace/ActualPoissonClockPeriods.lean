@@ -9,10 +9,10 @@ noncomputable section
 open LeanInformationAudit Real
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonWidth
-  (actualTrace actualFrequency)
+  (actualTrace actualFrequency actualBase_summable baseWeight)
 open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonClockPeriods
 open _root_.D5.S3.Weil.Mertens.IntegratedExplicit
-open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace (ActualPoissonPrimePowers)
+open _root_.D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace
 open Reg.D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonWidth
   (signature actual)
 
@@ -22,6 +22,29 @@ private def constantTrace : Realization signature :=
   realize signature (fun _ _ _ _ => 1) Empty.elim
 
 private theorem one_periodic : Function.Periodic (fun _ : ℝ => (1 : ℝ)) 1 := fun _ => rfl
+
+private theorem halfWidth_weights : Summable (actualWeight (1 / 2)) := by
+  have hBase : Summable (baseWeight actualFrequency) :=
+    actualBase_summable fun t => Complex.hasSum_ofReal.mp
+      (ActualKernelGlobalStrictPositivity.actual_cosine_hasSum _root_.riemannHypothesis t)
+  apply hBase.congr
+  intro i
+  unfold baseWeight actualWeight
+  norm_num
+
+private theorem halfWidth_mass_ne_zero : actualTrace (1 / 2) 0 ≠ 0 := by
+  have hp (i : ℕ) : 0 < actualWeight (1 / 2) i := by
+    unfold actualWeight
+    positivity
+  change (∑' i, actualWeight (1 / 2) i * cos (actualFrequency i * 0)) ≠ 0
+  simp only [mul_zero, cos_zero, mul_one]
+  exact ((hp 0).trans_le (halfWidth_weights.le_tsum 0 fun i _ => (hp i).le)).ne'
+
+private def twiceMassTrace : Realization signature :=
+  realize signature (fun _ _ η _ => 2 * actualTrace η 0) Empty.elim
+
+private theorem twiceMass_ratio : (2 * actualTrace (1 / 2) 0) / actualTrace (1 / 2) 0 = 2 := by
+  rw [mul_div_assoc, div_self halfWidth_mass_ne_zero, mul_one]
 
 namespace ActualPeriod
 
@@ -83,26 +106,24 @@ namespace ActualNormalization
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ η s : ℝ, R.readout () () η s / R.readout () () η 0 =
+  Law R := ∀ η s : ℝ, R.readout () () η s / actualTrace η 0 =
     ∑' i : ℕ, (actualWeight η i / (∑' j : ℕ, actualWeight η j)) *
       Real.cos (actualFrequency i * s)
 
 private theorem bridge : (type_of% @actualTrace_normalized_eq_spectral) ↔ arena.Law actual := Iff.rfl
 
-private theorem rejected_law : ¬ arena.Law constantTrace := by
+private theorem rejected_law : ¬ arena.Law twiceMassTrace := by
   intro h
-  have he : (1 : ℝ) = ∑' i : ℕ, (actualWeight 1 i / (∑' j : ℕ, actualWeight 1 j)) *
-      Real.cos (actualFrequency i * 1) := by
-    simpa [constantTrace, realize] using h 1 1
-  have hs := actualTrace_strict_visibility (η := 1) (s := 1) (by norm_num) (by norm_num)
-  rw [actualTrace_normalized_eq_spectral, ← he, abs_one] at hs
-  exact (lt_irrefl 1) hs
+  have he := h (1 / 2) 0
+  change (2 * actualTrace (1 / 2) 0) / actualTrace (1 / 2) 0 = _ at he
+  rw [← actualTrace_normalized_eq_spectral, twiceMass_ratio, div_self halfWidth_mass_ne_zero] at he
+  norm_num at he
 
 def source : Registration arena (type_of% @actualTrace_normalized_eq_spectral) where
   actual := actual
   bridge := bridge
-  variation := ⟨bridge.mp (@actualTrace_normalized_eq_spectral), constantTrace, rejected_law⟩
-  sensitivity := ⟨fun i => ⟨constantTrace,
+  variation := ⟨bridge.mp (@actualTrace_normalized_eq_spectral), twiceMassTrace, rejected_law⟩
+  sensitivity := ⟨fun i => ⟨twiceMassTrace,
     fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected_law⟩,
     fun e => nomatch e⟩
   dependence := ActualPoissonWidth.source.dependence
@@ -135,11 +156,6 @@ def registration : Contract.Registration.{
       stateBinder := 0
       functionOperand := false
       stateOperand := none
-      booleanPredicate := false }, {
-      path := #["body", "body", "fn", "arg", "arg", "fn"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
       booleanPredicate := false } ] }
   continuation := .unknown
   familyRecord := none
@@ -151,20 +167,22 @@ namespace ActualVisibility
 
 abbrev arena : Arena where
   signature := signature
-  Law R := ∀ {η s : ℝ}, 0 < η → s ≠ 0 → |R.readout () () η s / R.readout () () η 0| < 1
+  Law R := ∀ {η s : ℝ}, 0 < η → s ≠ 0 → |R.readout () () η s / actualTrace η 0| < 1
 
 private theorem bridge : (type_of% @actualTrace_strict_visibility) ↔ arena.Law actual := Iff.rfl
 
-private theorem rejected_law : ¬ arena.Law constantTrace := by
+private theorem rejected_law : ¬ arena.Law twiceMassTrace := by
   intro h
-  have hs := h (η := 1) (s := 1) (by norm_num) (by norm_num)
-  simpa [constantTrace, realize] using hs
+  have hs := h (η := 1 / 2) (s := 1) (by norm_num) one_ne_zero
+  change |(2 * actualTrace (1 / 2) 0) / actualTrace (1 / 2) 0| < 1 at hs
+  rw [twiceMass_ratio] at hs
+  norm_num at hs
 
 def source : Registration arena (type_of% @actualTrace_strict_visibility) where
   actual := actual
   bridge := bridge
-  variation := ⟨bridge.mp (@actualTrace_strict_visibility), constantTrace, rejected_law⟩
-  sensitivity := ⟨fun i => ⟨constantTrace,
+  variation := ⟨bridge.mp (@actualTrace_strict_visibility), twiceMassTrace, rejected_law⟩
+  sensitivity := ⟨fun i => ⟨twiceMassTrace,
     fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected_law⟩,
     fun e => nomatch e⟩
   dependence := ActualPoissonWidth.source.dependence
@@ -194,11 +212,6 @@ def registration : Contract.Registration.{
     coordinates := #[]
     readouts := #[{
       path := #["body", "body", "body", "body", "fn", "arg", "arg", "fn", "arg", "fn"]
-      stateBinder := 0
-      functionOperand := false
-      stateOperand := none
-      booleanPredicate := false }, {
-      path := #["body", "body", "body", "body", "fn", "arg", "arg", "arg", "fn"]
       stateBinder := 0
       functionOperand := false
       stateOperand := none
@@ -392,14 +405,12 @@ private def halfWidthWeight (i : ULift.{u} ℕ) : ℝ :=
 private def liftedFrequency (i : ULift.{u} ℕ) : ℝ := actualFrequency i.down
 
 private theorem lifted_trace (s : ℝ) :
-    trace halfWidthWeight.{u} liftedFrequency s = actualTrace (1 / 2) s :=
-  Equiv.ulift.tsum_eq _
+    trace halfWidthWeight.{u} liftedFrequency s = actualTrace (1 / 2) s := by
+  unfold trace actualTrace
+  exact Equiv.ulift.tsum_eq (fun i : ℕ => actualWeight (1 / 2) i * cos (actualFrequency i * s))
 
-private theorem halfWidth_summable : Summable halfWidthWeight.{u} := by
-  apply Equiv.ulift.summable_iff.mpr
-  simpa [actualWeight, actualFrequency, show (1 / 2 : ℝ) ^ 2 = 1 / 4 by norm_num] using
-    (Complex.hasSum_ofReal.mp
-      (ActualKernelGlobalStrictPositivity.actual_cosine_hasSum _root_.riemannHypothesis 0)).summable
+private theorem halfWidth_summable : Summable halfWidthWeight.{u} :=
+  Equiv.ulift.summable_iff.mpr halfWidth_weights
 
 private theorem halfWidth_pos (i : ULift.{u} ℕ) : 0 < halfWidthWeight i := by
   unfold halfWidthWeight actualWeight
@@ -411,14 +422,8 @@ private theorem mixtureDependence : ObservationalDependence mixtureSignature.{u}
   change trace halfWidthWeight liftedFrequency 0 ≠ trace halfWidthWeight liftedFrequency 1
   intro h
   have hb := actualTrace_strict_visibility (η := 1 / 2) (s := 1) (by norm_num) (by norm_num)
-  have hm : actualTrace (1 / 2) 0 ≠ 0 := by
-    rw [← lifted_trace.{u}]
-    unfold trace
-    simp only [mul_zero, cos_zero, mul_one]
-    exact ((halfWidth_pos (ULift.up 0)).trans_le
-      (halfWidth_summable.le_tsum (ULift.up 0) fun i _ => (halfWidth_pos i).le)).ne'
   rw [lifted_trace, lifted_trace] at h
-  rw [← h, div_self hm, abs_one] at hb
+  rw [← h, div_self halfWidth_mass_ne_zero, abs_one] at hb
   exact (lt_irrefl 1) hb
 
 namespace UniversalVisibility
@@ -429,9 +434,9 @@ abbrev arena : Arena where
     (∀ T : ℝ, 0 < T → ¬ Function.Periodic (trace w γ) T) →
     ∀ {s : ℝ}, s ≠ 0 → |R.readout () ⟨I, w, γ⟩ s| < ∑' i, w i
 
-private theorem bridge : (type_of% @abs_trace_lt_mass) ↔ arena.Law mixtureActual := Iff.rfl
+private theorem bridge : (type_of% @abs_trace_lt_mass.{u}) ↔ arena.{u}.Law mixtureActual := Iff.rfl
 
-private theorem rejected_law : ¬ arena.Law mixtureRejected := by
+private theorem rejected_law : ¬ arena.{u}.Law mixtureRejected := by
   intro h
   have haper (T : ℝ) (hT : 0 < T) :
       ¬ Function.Periodic (trace halfWidthWeight.{u} liftedFrequency) T := by
@@ -444,10 +449,10 @@ private theorem rejected_law : ¬ arena.Law mixtureRejected := by
   simp only [trace, mul_zero, Real.cos_zero, mul_one] at hb
   exact (not_lt_of_ge (le_abs_self _)) hb
 
-def source : Registration arena (type_of% @abs_trace_lt_mass) where
+def source : Registration arena (type_of% @abs_trace_lt_mass.{u}) where
   actual := mixtureActual
   bridge := bridge
-  variation := ⟨bridge.mp (@abs_trace_lt_mass), mixtureRejected, rejected_law⟩
+  variation := ⟨bridge.mp (@abs_trace_lt_mass.{u}), mixtureRejected, rejected_law⟩
   sensitivity := ⟨fun i => ⟨mixtureRejected,
     fun j hj => (hj (Subsingleton.elim j i)).elim, rfl, rejected_law⟩,
     fun e => nomatch e⟩
@@ -455,7 +460,7 @@ def source : Registration arena (type_of% @abs_trace_lt_mass) where
 
 def registration : Contract.Registration.{
     _, _, _, 0, 0, 0, _, _, _, _, _, 0}
-    (@abs_trace_lt_mass) (Realization mixtureSignature.{u}) Unit Unit where
+    (@abs_trace_lt_mass.{u}) (Realization mixtureSignature.{u}) Unit Unit where
   unitName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonClockPeriods.UniversalVisibility.unit
   realizationName := `Reg.D5.S3.Weil.Mertens.IntegratedExplicit.PoissonTrace.ActualPoissonClockPeriods.UniversalVisibility.source
   realizationSource := none
@@ -477,7 +482,7 @@ def registration : Contract.Registration.{
     definition := none
     coordinates := #[0, 1, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "fn", "arg", "arg"]
       stateBinder := 6
       functionOperand := false
       stateOperand := none

@@ -182,11 +182,9 @@ private theorem actualWeight_pos {η : ℝ} (hη : 0 < η) (i : ℕ) :
 
 private theorem actualWeight_summable {η : ℝ} (hη : 0 < η) :
     Summable (actualWeight η) := by
-  have hBase : Summable (baseWeight actualFrequency) := by
-    simpa only [baseWeight, actualFrequency, mul_zero, Real.cos_zero, mul_one] using
-      (Complex.hasSum_ofReal.mp
-        (ActualKernelGlobalStrictPositivity.actual_cosine_hasSum _root_.riemannHypothesis 0)).summable
-  have hηsq : 0 < η ^ 2 := by positivity
+  have hBase : Summable (baseWeight actualFrequency) :=
+    actualBase_summable fun t => Complex.hasSum_ofReal.mp
+      (ActualKernelGlobalStrictPositivity.actual_cosine_hasSum _root_.riemannHypothesis t)
   let C : ℝ := max 1 (1 / (4 * η ^ 2))
   have hC : 1 ≤ C := le_max_left _ _
   have hCη : 1 / 4 ≤ C * η ^ 2 := by
