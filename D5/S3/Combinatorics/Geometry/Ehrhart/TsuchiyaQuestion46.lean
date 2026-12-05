@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: A lattice polytope in Tsuchiya Question 4.6 has normalized volume at most fourteen times one plus the upper coefficient. -/
+   digest: A lattice polytope in Tsuchiya Question 4.6 has normalized volume one plus the two positive-degree coefficients, bounded by fourteen times one plus the upper coefficient. -/
 
 import D5.S3.Combinatorics.Geometry.Ehrhart.LatticeSimplexVolume
 import D5.S3.Combinatorics.Geometry.Ehrhart.TwoHeightCardinality
@@ -21,7 +21,8 @@ theorem tsuchiya_question_4_6 {d : ℕ} (P : LatticePolytope d)
     (a b k : ℕ) (hb : 2 ≤ b) (hk : 2 ≤ k ∨ a = 0)
     (h : hStar d (ehrhart P.carrier) =
       1 + C (a : ℤ) * X ^ k + C (b : ℤ) * X ^ (2 * k)) :
-    normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1) := by
+    normalizedVolume P.carrier = 1 + (a : ℝ) + (b : ℝ) ∧
+      normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1) := by
   classical
   have h1 : coeff 1 (hStar d (ehrhart P.carrier)) = 0 := by
     rw [h]
@@ -80,10 +81,49 @@ theorem tsuchiya_question_4_6 {d : ℕ} (P : LatticePolytope d)
     have he := hfiber (2 * k)
     simp [coeff_one, show 2 * k ≠ 0 by omega, show 2 * k ≠ k by omega] at he
     exact_mod_cast he
-  have hG := card_le_fourteen_of_two_heights (coordinates A) ht k hk₀ hz htwo
-    (height_add_neg A hrow) (hB.symm ▸ hb)
-  rw [hB, ← Nat.card_eq_fintype_card, card_group A hA] at hG
-  rw [hP, normalizedVolume_simplex v]
-  exact_mod_cast hG
+  have hLower : (univ.filter fun g : Group A => ht g = k).card = a := by
+    have he := hfiber k
+    simp [coeff_one, hk₀.ne', show k ≠ 2 * k by omega] at he
+    exact_mod_cast he
+  let L : Finset (Group A) := univ.filter fun g => ht g = k
+  let U : Finset (Group A) := univ.filter fun g => ht g = 2 * k
+  let Z : Finset (Group A) := {0}
+  have hcover : Z ∪ (L ∪ U) = univ := by
+    ext g
+    simp only [Z, L, U, mem_union, mem_singleton, mem_filter, mem_univ, true_and, iff_true]
+    exact or_iff_not_imp_left.mpr (htwo g)
+  have hdis : Disjoint L U := by
+    refine disjoint_left.mpr ?_
+    intro g hL hU
+    have hl : ht g = k := (mem_filter.mp hL).2
+    have hu : ht g = 2 * k := (mem_filter.mp hU).2
+    omega
+  have hzdis : Disjoint Z (L ∪ U) := by
+    refine disjoint_left.mpr ?_
+    intro g hZ hLU
+    have hZero : g = 0 := mem_singleton.mp hZ
+    rcases mem_union.mp hLU with hL | hU
+    · have hl : ht g = k := (mem_filter.mp hL).2
+      rw [hZero, hz] at hl
+      omega
+    · have hu : ht g = 2 * k := (mem_filter.mp hU).2
+      rw [hZero, hz] at hu
+      omega
+  have htotal : Fintype.card (Group A) = 1 + a + b := by
+    rw [← card_univ, ← hcover, card_union_of_disjoint hzdis, card_union_of_disjoint hdis,
+      show Z.card = 1 from card_singleton _, show L.card = a from hLower,
+      show U.card = b from hB]
+    omega
+  have hvol : normalizedVolume P.carrier = (Fintype.card (Group A) : ℝ) := by
+    rw [hP, normalizedVolume_simplex v, ← card_group A hA, Nat.card_eq_fintype_card]
+  refine ⟨?_, ?_⟩
+  · rw [hvol, htotal]
+    push_cast
+    rfl
+  · have hG := card_le_fourteen_of_two_heights (coordinates A) ht k hk₀ hz htwo
+      (height_add_neg A hrow) (hB.symm ▸ hb)
+    rw [hB] at hG
+    rw [hvol]
+    exact_mod_cast hG
 
 end D5.S3.Combinatorics.Geometry.Ehrhart.SimplexHeightGroup

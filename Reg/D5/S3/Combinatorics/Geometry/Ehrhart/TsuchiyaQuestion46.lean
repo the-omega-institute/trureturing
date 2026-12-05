@@ -55,11 +55,13 @@ private def fakeNumerator : ℤ⟦X⟧ := 1 + C (1 : ℤ) * X ^ 2 + C (2 : ℤ) 
 private theorem rejected_law : ¬ (∀ {d : ℕ} (P : LatticePolytope d) (a b k : ℕ),
     2 ≤ b → (2 ≤ k ∨ a = 0) →
     fakeNumerator = 1 + C (a : ℤ) * X ^ k + C (b : ℤ) * X ^ (2 * k) →
-    normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1)) := by
+    normalizedVolume P.carrier = 1 + (a : ℝ) + (b : ℝ) ∧
+      normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1)) := by
   intro h
   have bound := h (interval 43 (by decide)) 1 2 2 (by decide) (Or.inl (by decide)) rfl
-  rw [interval_volume] at bound
-  norm_num at bound
+  have hVolumeBound := bound.2
+  rw [interval_volume] at hVolumeBound
+  norm_num at hVolumeBound
 
 private theorem interval_coeff_sum (n : ℤ) (hn : n ≠ 0) :
     let numerator := hStar 1 (ehrhart (interval n hn).carrier)
@@ -124,7 +126,8 @@ abbrev arena : Arena where
   Law R := ∀ {d : ℕ} (P : LatticePolytope d) (a b k : ℕ),
     2 ≤ b → (2 ≤ k ∨ a = 0) →
     R.readout () d P = 1 + C (a : ℤ) * X ^ k + C (b : ℤ) * X ^ (2 * k) →
-    normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1)
+    normalizedVolume P.carrier = 1 + (a : ℝ) + (b : ℝ) ∧
+      normalizedVolume P.carrier ≤ 14 * ((b : ℝ) + 1)
 
 def family : Registration arena (type_of% (@tsuchiya_question_4_6)) where
   actual := actual
