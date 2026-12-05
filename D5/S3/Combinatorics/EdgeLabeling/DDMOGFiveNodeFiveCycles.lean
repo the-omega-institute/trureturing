@@ -56,14 +56,15 @@ private theorem fifteen_impossible {α : Type*} [Fintype α] {n : ℕ}
       _ = ∑ k ∈ (magnitudes w).attach, ∑ x ∈ group w k.val, label n e x :=
         (sum_attach _ (fun k => ∑ x ∈ group w k, label n e x)).symm
       _ = ∑ k ∈ (magnitudes w).attach, 2 * (n + ((offset k).val + 1)) :=
-        sum_congr rfl (fun k _ => by simpa only [label, Nat.add_assoc] using hsum k)
+        sum_congr rfl (fun k _ => by simpa only [offset, label, Nat.add_assoc] using hsum k)
       _ = 2 * (5 * n + ∑ i ∈ selected, (i.val + 1)) := by
-        rw [← mul_sum, ← sum_map, sum_add_distrib]
-        simp [selected, hcard, Nat.mul_comm]
+        have mapped := sum_map (magnitudes w).attach offset (fun i => n + (i.val + 1))
+        change (∑ i ∈ selected, (n + (i.val + 1))) = _ at mapped
+        rw [← mul_sum, ← mapped, sum_add_distrib]
+        simp [hcard, Nat.mul_comm]
   have excess : (∑ i : Fin 15, (i.val - 9)) = 15 := by decide
   have upper : (∑ i ∈ selected, (i.val - 9)) ≤ 15 := by
-    rw [← excess]
-    exact sum_le_sum_of_subset (subset_univ selected)
+    exact (sum_le_sum_of_subset (f := fun i => i.val - 9) (subset_univ selected)).trans_eq excess
   have bound : (∑ i ∈ selected, (i.val + 1)) ≤ 65 := calc
     (∑ i ∈ selected, (i.val + 1)) ≤ ∑ i ∈ selected, (10 + (i.val - 9)) :=
       sum_le_sum (fun i _ => by omega)
@@ -71,13 +72,11 @@ private theorem fifteen_impossible {α : Type*} [Fintype α] {n : ℕ}
     _ ≤ 65 := by omega
   omega
 
-universe u
-
 /-- Every finite oriented DDM base with at least five vertices admits five directed
 squares as a five-node ornament. Any feasible common length is at least four, and
 the edgeless base of order five attains that length. -/
 theorem fiveCycles_fiveNode_minimum :
-    (∀ {V : Type u} [Fintype V] (G : Digraph V) (g : V → ℤ),
+    (∀ {V : Type} [Fintype V] (G : Digraph V) (g : V → ℤ),
       Std.Asymm G.Adj → IsDDMLabeling G g →
         (5 ≤ Fintype.card V →
           ∃ h, WeightedSum.UnshiftedAttachment 5 G g (WeightedSum.cycles 5 4) h) ∧
@@ -88,7 +87,7 @@ theorem fiveCycles_fiveNode_minimum :
      let g : Fin 5 → ℤ := fun i => i.val + 1
      Std.Asymm G.Adj ∧ IsDDMLabeling G g ∧
        ∃ h, WeightedSum.UnshiftedAttachment 5 G g (WeightedSum.cycles 5 4) h) := by
-  have upper {V : Type*} [Fintype V] (G : Digraph V) (g : V → ℤ)
+  have upper {V : Type} [Fintype V] (G : Digraph V) (g : V → ℤ)
       (hG : Std.Asymm G.Adj) (hg : IsDDMLabeling G g) (hn : 5 ≤ Fintype.card V) :
       ∃ h, WeightedSum.UnshiftedAttachment 5 G g (WeightedSum.cycles 5 4) h := by
     apply (WeightedSum.exists_cycleLabelAt_iff_attachment (L := 4) (by decide) hG hg).mp
