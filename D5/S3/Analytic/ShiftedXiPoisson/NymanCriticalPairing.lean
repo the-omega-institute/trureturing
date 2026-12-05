@@ -182,22 +182,23 @@ private theorem tsum_positiveRemainder (rates : List ℝ) (s : ℝ) (hs : 0 ≤ 
     apply mul_left_cancel₀ (sub_ne_zero.mpr hrate.2.ne')
     linear_combination (1 + s) * hsum + hV + hC - hP
 
+private theorem positiveRemainder_one_cons (rates : List ℝ) (s : ℝ) (order : ℕ) :
+    positiveRemainder (1 :: rates) order s =
+      (∑ j ∈ Finset.range (order + 1), positiveRemainder rates j s) -
+        positiveRemainder rates 0 s + positiveRemainder (1 :: rates) 0 s := by
+  induction order with
+  | zero => simp
+  | succ order ih =>
+    have hstep : positiveRemainder (1 :: rates) (order + 1) s =
+        positiveRemainder rates (order + 1) s + positiveRemainder (1 :: rates) order s := by
+      simp only [positiveRemainder.eq_3, one_mul]
+    rw [hstep, ih, Finset.sum_range_succ (n := order + 1)]
+    ring
+
 private theorem positiveRemainder_one_cons_limit (rates : List ℝ) (s : ℝ)
     (hs : 0 ≤ s) (hr : ∀ rate ∈ rates, 0 ≤ rate ∧ rate < 1) :
     Tendsto (fun order : ℕ => positiveRemainder (1 :: rates) order s) atTop
       (𝓝 (reciprocalProduct rates (-1) / (1 + s))) := by
-  have hpartial (order : ℕ) :
-      positiveRemainder (1 :: rates) order s =
-        (∑ j ∈ Finset.range (order + 1), positiveRemainder rates j s) -
-          positiveRemainder rates 0 s + positiveRemainder (1 :: rates) 0 s := by
-    induction order with
-    | zero => simp
-    | succ order ih =>
-      have hstep : positiveRemainder (1 :: rates) (order + 1) s =
-          positiveRemainder rates (order + 1) s + positiveRemainder (1 :: rates) order s := by
-        simp only [positiveRemainder.eq_3, one_mul]
-      rw [hstep, ih, Finset.sum_range_succ (n := order + 1)]
-      ring
   have hsum := (summable_positiveRemainder rates s hs hr).hasSum.tendsto_sum_nat
   have hshift := (tendsto_add_atTop_iff_nat 1).mpr hsum
   have htarget :
@@ -208,7 +209,7 @@ private theorem positiveRemainder_one_cons_limit (rates : List ℝ) (s : ℝ)
     field_simp [show 1 + s ≠ 0 by positivity] <;> ring
   rw [← htarget]
   exact ((hshift.sub tendsto_const_nhds).add tendsto_const_nhds).congr
-    (fun order => (hpartial order).symm)
+    (fun order => (positiveRemainder_one_cons rates s order).symm)
 
 private theorem reciprocalProduct_perm {left right : List ℝ} (h : left.Perm right) (s : ℝ) :
     reciprocalProduct left s = reciprocalProduct right s :=
@@ -316,5 +317,40 @@ private theorem tendsto_sum_div_binomialWeight {f : ℕ → ℝ} {c : ℝ} (degr
     rw [mul_div_cancel_right₀ _ (zero_lt_one.trans_le (binomialWeight_one_le _ _)).ne']
   have hzero := hshift.congr hnorm
   simpa only [zero_add, sub_add_cancel] using hzero.add (tendsto_const_nhds (x := c))
+
+private theorem binomialWeight_succ_tendsto_atTop (degree : ℕ) :
+    Tendsto (binomialWeight (degree + 1)) atTop atTop := by
+  refine tendsto_atTop_mono (fun order : ℕ => ?_) tendsto_natCast_atTop_atTop
+  rw [← sum_binomialWeight]
+  calc
+    (order : ℝ) ≤ (order : ℝ) + 1 := le_add_of_nonneg_right zero_le_one
+    _ = ∑ _ ∈ Finset.range (order + 1), (1 : ℝ) := by simp
+    _ ≤ _ := Finset.sum_le_sum fun j _ => binomialWeight_one_le degree j
+
+private theorem positiveRemainder_replicate_one_limit (rates : List ℝ) (s : ℝ)
+    (hs : 0 ≤ s) (hr : ∀ rate ∈ rates, 0 ≤ rate ∧ rate < 1) (degree : ℕ) :
+    Tendsto (fun order : ℕ =>
+      positiveRemainder (List.replicate (degree + 1) 1 ++ rates) order s /
+        binomialWeight degree order) atTop (𝓝 (reciprocalProduct rates (-1) / (1 + s))) := by
+  induction degree with
+  | zero =>
+    simpa [binomialWeight] using positiveRemainder_one_cons_limit rates s hs hr
+  | succ degree ih =>
+    let tail := List.replicate (degree + 1) (1 : ℝ) ++ rates
+    have hsum := tendsto_sum_div_binomialWeight degree ih
+    have hcorrect := (binomialWeight_succ_tendsto_atTop degree).const_div_atTop
+      (positiveRemainder (1 :: tail) 0 s - positiveRemainder tail 0 s)
+    refine (by simpa only [add_zero] using hsum.add hcorrect :
+      Tendsto (fun order : ℕ =>
+        (∑ j ∈ Finset.range (order + 1), positiveRemainder tail j s) /
+            binomialWeight (degree + 1) order +
+          (positiveRemainder (1 :: tail) 0 s - positiveRemainder tail 0 s) /
+            binomialWeight (degree + 1) order) atTop
+        (𝓝 (reciprocalProduct rates (-1) / (1 + s)))).congr fun order => ?_
+    change _ = positiveRemainder (1 :: tail) order s / _
+    rw [← add_div]
+    apply congrArg (· / binomialWeight (degree + 1) order)
+    rw [positiveRemainder_one_cons tail s order]
+    ring
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanCriticalPairing
