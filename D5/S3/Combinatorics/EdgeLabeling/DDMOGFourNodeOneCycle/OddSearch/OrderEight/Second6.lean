@@ -1,0 +1,81 @@
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.FineShards
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.Certificate15Units8Size3
+
+/-! Length-fifteen trace rejections for the order-eight first triple with second offset 6. -/
+
+set_option autoImplicit false
+set_option maxRecDepth 4096
+set_option Elab.async false
+
+namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
+
+open OrderEight (rows6 rows6_exact)
+
+private def signedWeights : List ℤ :=
+  (offsets 8).flatMap fun (k : ℕ) => [(k : ℤ), -(k : ℤ)]
+
+set_option maxHeartbeats 16000000 in
+-- Replay all signed weights and traces for this cover in the kernel.
+private theorem rejectRow1 :
+    hasWitness15WithFirstWeights 8 rows6[0]! signedWeights = false := by
+  decide +kernel
+
+set_option maxHeartbeats 16000000 in
+-- Replay all signed weights and traces for this cover in the kernel.
+private theorem rejectRow2 :
+    hasWitness15WithFirstWeights 8 rows6[1]! signedWeights = false := by
+  decide +kernel
+
+set_option maxHeartbeats 16000000 in
+-- Replay all signed weights and traces for this cover in the kernel.
+private theorem rejectRow3 :
+    hasWitness15WithFirstWeights 8 rows6[2]! signedWeights = false := by
+  decide +kernel
+
+set_option maxHeartbeats 16000000 in
+-- Replay all signed weights and traces for this cover in the kernel.
+private theorem rejectRow4 :
+    hasWitness15WithFirstWeights 8 rows6[3]! signedWeights = false := by
+  decide +kernel
+
+set_option maxHeartbeats 16000000 in
+-- Replay all signed weights and traces for this cover in the kernel.
+private theorem rejectRow5 :
+    hasWitness15WithFirstWeights 8 rows6[4]! signedWeights = false := by
+  decide +kernel
+
+set_option maxHeartbeats 16000000 in
+-- Replay all signed weights and traces for this cover in the kernel.
+private theorem rejectRow6 :
+    hasWitness15WithFirstWeights 8 rows6[5]! signedWeights = false := by
+  decide +kernel
+
+/-- Reject the size-three first group with second offset 6. -/
+theorem check15_8_size3_second6 : hasWitness15InFirstGroup 8 3 6 = false := by
+  apply reject15_orderEight_firstTriple (by decide)
+  intro gs hg k hk
+  have reject : hasWitness15WithFirstWeights 8 gs signedWeights = false := by
+    have listed := rows6_exact.mem_iff.mp hg
+    simp only [rows6, List.mem_cons, List.not_mem_nil, or_false] at listed
+    rcases listed with rfl | rfl | rfl | rfl | rfl | rfl
+    · exact rejectRow1
+    · exact rejectRow2
+    · exact rejectRow3
+    · exact rejectRow4
+    · exact rejectRow5
+    · exact rejectRow6
+  cases gs with
+  | nil => rfl
+  | cons s rest =>
+    unfold hasWitness15WithFirstWeights at reject ⊢
+    simp only [List.map_cons] at reject ⊢
+    apply List.any_eq_false.mpr
+    intro w hw
+    have hwAll : w ∈ signedWeights := by
+      unfold signedWeights
+      exact List.mem_flatMap.mpr ⟨k, hk, hw⟩
+    exact List.any_eq_false.mp reject w hwAll
+
+#print axioms check15_8_size3_second6
+
+end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
