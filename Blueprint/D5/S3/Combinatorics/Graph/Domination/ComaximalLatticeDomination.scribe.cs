@@ -8,7 +8,7 @@ internal sealed class ComaximalLatticeDominationDocument : IScribeDocumentDefini
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/Domination/ComaximalLatticeDomination.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/GraphInvariants/mehdinezhad2026comaximaldomination");
+        LibraryNoteRef.Create("D5/L/Algebra/mehdinezhad2026comaximaldomination");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Coatom meets and their downsets determine the domination number of the comaximal graph of every finite lattice.",
