@@ -8,6 +8,7 @@
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.FineShards
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.OrderEightCovers
+import Batteries.Tactic.OpenPrivate
 
 /-! Completeness of the length-fifteen cover checker for an order-eight first triple. -/
 
@@ -16,8 +17,8 @@ open scoped List
 
 namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
 
-open private CoverPath CoverPath.length_eq CoverPath.offset_count
-  absSum assign15_complete budget_three choices cover15_complete cover15_data
+open private CoverPath CoverPath.length_eq absSum assign15 assign15_complete
+  budget_three choices cover15_complete cover15_data
   filter_eq_of_sublist largest_sides max_side_ge_two max_side_identity split_data
   test units_of_max from D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.FineShards
 open OrderEight (anchor triples without fits splitGroup rows)
@@ -138,7 +139,7 @@ private theorem orderEight_shape {s : Split} {ss : List Split}
     ∃ t q f, ss.Perm [t, q, f] ∧ t.points.length = 3 ∧ q.points.length = 4 ∧
       f.points.length = 5 := by
   have hn := hp.symm.nodup List.nodup_range'
-  have size := hpath.length_eq
+  have size := CoverPath.length_eq hpath
   have hnd (t) (ht : t ∈ s :: ss) : t.points.Nodup := by
     obtain ⟨_, sub, perm, _⟩ := hpath.groups List.nodup_range' t ht
     exact perm.symm.nodup ((show (offsets 15).Nodup from List.nodup_range').sublist sub)
