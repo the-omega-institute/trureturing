@@ -73,6 +73,7 @@ const previous = pages.flatMap(page => page.artifacts)
     return {...a, attempt: Number(suffix[1]), round: Number(suffix[2])};
   }).filter(a => a.attempt < Number(env.GITHUB_RUN_ATTEMPT))
   .sort((a,b) => a.attempt - b.attempt || a.round - b.round);
+if (env.LEAN_LAYER_RECOVER_216 === 'true') progress('recover-216', tmp);
 for (const a of previous) {
   const dir = join(tmp, 'input-' + a.id);
   const response = await client.downloadArtifact(a.id, {findBy, path: dir, expectedHash: a.digest});

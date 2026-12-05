@@ -61,6 +61,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.source }}
+          fetch-depth: 2
           persist-credentials: false
       - name: Check out the Reg and Lean installer configuration from the workflow revision
         uses: actions/checkout@v5
@@ -206,6 +207,9 @@ jobs:
           fi
       - if: steps.route.outputs.seed == 'parallel'
         uses: ./.github/actions/lean-compile-layer
+        env:
+          LEAN_NUM_THREADS: '1'
+          LEAN_LAYER_RECOVER_216: ${{ inputs.publication-mode == 'verification' && inputs.strategy == 'parallel' && github.ref_protected && github.event_name == 'workflow_dispatch' && github.ref_name == 'integration-ci-lean-stage-build-216-fixed-resource-tests' && 'true' || '' }}
         with:
           stage: common
 
