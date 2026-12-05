@@ -7,6 +7,7 @@
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedTwoSites.DegreeThree
+import Mathlib.GroupTheory.Perm.Cycle.Type
 
 /-! On an oriented ornament, high labels force both an incoming and an outgoing
 arc at every nonisolated vertex. The arc budget then isolates all zero-weight vertices.
@@ -241,6 +242,13 @@ private theorem isolated_of_not_mem_support {D : Digraph V} {f : V → ℤ}
   rw [degree_eq D hor] at hd
   omega
 
+omit [Fintype V] in
+private theorem all_one_of_sum_eq_card (s : Finset V) (d : V → ℕ)
+    (hmin : ∀ v ∈ s, 1 ≤ d v) (hsum : (∑ v ∈ s, d v) = s.card) :
+    ∀ v ∈ s, d v = 1 := by
+  have hconst : (∑ v ∈ s, (1 : ℕ)) = ∑ v ∈ s, d v := by simpa using hsum.symm
+  exact fun v hv => ((sum_eq_sum_iff_of_le hmin).mp hconst v hv).symm
+
 open Classical in
 omit [Fintype V] in
 private theorem small_sum_pattern (s : Finset V) (d : V → ℕ)
@@ -326,6 +334,19 @@ private theorem six_support_excluded {D : Digraph V} {f : V → ℤ} {a b : ℤ}
     rw [sum_on_support, ← map_univ_eq e _ hmem, sum_map] at hzero
     simp only [Fin.sum_univ_six, hw] at hzero
     cases s <;> cases t <;> simp [DegreeThree.tripleWeights] at hzero <;> omega
+  have eulerian_of_support
+      (h : ∀ v ∈ S, (incoming D v).card = (outgoing D v).card) :
+      ∀ v, (incoming D v).card = (outgoing D v).card := by
+    intro v
+    by_cases hv : v ∈ S
+    · exact h v hv
+    · have hin0 : incoming D v = ∅ := by
+        ext u
+        simp [incoming, (houtside v hv u).2]
+      have hout0 : outgoing D v = ∅ := by
+        ext u
+        simp [outgoing, (houtside v hv u).1]
+      rw [hin0, hout0]
   have hlarge : (∑ v ∈ S, (incoming D v).card) = S.card + 1 := by
     have hi : (∑ _v ∈ S, (1 : ℕ)) ≤ ∑ v ∈ S, (incoming D v).card :=
       sum_le_sum fun v hv => (hside v hv).1
@@ -335,40 +356,16 @@ private theorem six_support_excluded {D : Digraph V} {f : V → ℤ} {a b : ℤ}
     have heq : (∑ v ∈ S, (incoming D v).card) = S.card := by
       rw [hc] at hi h ⊢
       omega
-    have hall (d : V → ℕ) (hm : ∀ v ∈ S, 1 ≤ d v)
-        (hd : (∑ v ∈ S, d v) = S.card) : ∀ v ∈ S, d v = 1 := by
-      have hconst : (∑ v ∈ S, (1 : ℕ)) = ∑ v ∈ S, d v := by simpa using hd.symm
-      exact fun v hv => ((sum_eq_sum_iff_of_le hm).mp hconst v hv).symm
-    have hin := hall _ (fun v hv => (hside v hv).1) heq
-    have hout := hall _ (fun v hv => (hside v hv).2) (hsums.symm.trans heq)
-    apply notEulerian
-    intro v
-    by_cases hv : v ∈ S
-    · rw [hin v hv, hout v hv]
-    · have hin0 : incoming D v = ∅ := by
-        ext u
-        simp [incoming, (houtside v hv u).2]
-      have hout0 : outgoing D v = ∅ := by
-        ext u
-        simp [outgoing, (houtside v hv u).1]
-      rw [hin0, hout0]
+    have hin := all_one_of_sum_eq_card S _ (fun v hv => (hside v hv).1) heq
+    have hout := all_one_of_sum_eq_card S _ (fun v hv => (hside v hv).2) (hsums.symm.trans heq)
+    exact notEulerian (eulerian_of_support fun v hv => (hin v hv).trans (hout v hv).symm)
   obtain ⟨sink, hsink, hin⟩ := small_sum_pattern S _ (fun v hv => (hside v hv).1) hlarge
   obtain ⟨source, hsource, hout⟩ := small_sum_pattern S _ (fun v hv => (hside v hv).2)
     (hsums.symm.trans hlarge)
   have hne : source ≠ sink := by
     intro he
     subst source
-    apply notEulerian
-    intro v
-    by_cases hv : v ∈ S
-    · rw [hin v hv, hout v hv]
-    · have hin0 : incoming D v = ∅ := by
-        ext u
-        simp [incoming, (houtside v hv u).2]
-      have hout0 : outgoing D v = ∅ := by
-        ext u
-        simp [outgoing, (houtside v hv u).1]
-      rw [hin0, hout0]
+    exact notEulerian (eulerian_of_support fun v hv => (hin v hv).trans (hout v hv).symm)
   obtain ⟨i, hi⟩ := (hmem source).mp hsource
   obtain ⟨j, hj⟩ := (hmem sink).mp hsink
   let H : Digraph (Fin 6) := ⟨fun u v => D.Adj (e u) (e v)⟩
@@ -406,12 +403,151 @@ private theorem six_support_excluded {D : Digraph V} {f : V → ℤ} {a b : ℤ}
   · exact fun u => (ha.trans (hhigh (e u)).1).ne'
   · exact fun u => ⟨(hhigh (e (p u))).1.ne', (hhigh (e (p u))).2.ne'⟩
 
+private theorem signed_counts_three_four (a b : ℤ) (ap am bp bm : ℕ)
+    (ha : 0 < a) (hb : 0 < b)
+    (hap : 0 < ap) (ham : 0 < am) (hbp : 0 < bp) (hbm : 0 < bm)
+    (hA : ap + am = 3) (hB : bp + bm = 4)
+    (hsum : (ap : ℤ) * a + (am : ℤ) * (-a) + ((bp : ℤ) * b + (bm : ℤ) * (-b)) = 0) :
+    a = 2 * b ∧
+      ((ap = 2 ∧ am = 1 ∧ bp = 1 ∧ bm = 3) ∨ (ap = 1 ∧ am = 2 ∧ bp = 3 ∧ bm = 1)) := by
+  have hA' : (ap = 2 ∧ am = 1) ∨ (ap = 1 ∧ am = 2) := by omega
+  have hB' : (bp = 1 ∧ bm = 3) ∨ (bp = 2 ∧ bm = 2) ∨ (bp = 3 ∧ bm = 1) := by omega
+  rcases hA' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    rcases hB' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+    norm_num at hsum ⊢ <;> omega
+
+private theorem sum_weight_group (w : V → ℤ) {a : ℤ} (ha : 0 < a) :
+    (∑ v ∈ group w a, w v) = (side w a).card * a + (side w (-a)).card * (-a) := by
+  classical
+  rw [group, sum_union (side_disjoint w (show a ≠ -a by omega))]
+  rw [sum_congr rfl (fun v hv => (mem_side w a v).mp hv),
+      sum_congr rfl (fun v hv => (mem_side w (-a) v).mp hv)]
+  simp
+
+open Classical in
+private theorem sign_profile {w : V → ℤ} {a b : ℤ}
+    (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b)
+    (hS : support w = group w a ∪ group w b) (h7 : (support w).card = 7)
+    (hpA : (side w a).Nonempty) (hmA : (side w (-a)).Nonempty) (hminA : 3 ≤ (group w a).card)
+    (hpB : (side w b).Nonempty) (hmB : (side w (-b)).Nonempty) (hminB : 3 ≤ (group w b).card)
+    (hsum : (∑ v, w v) = 0) :
+    ∃ (c d : ℤ) (s : Bool), ((c = a ∧ d = b) ∨ (c = b ∧ d = a)) ∧ c = 2 * d ∧
+      (side w (if s then -c else c)).card = 2 ∧ (side w (-(if s then -c else c))).card = 1 ∧
+      (side w (if s then -d else d)).card = 1 ∧ (side w (-(if s then -d else d))).card = 3 := by
+  classical
+  have hdis := groups_disjoint w ha hb hab
+  rw [hS, card_union_of_disjoint hdis] at h7
+  rw [sum_on_support, hS, sum_union hdis, sum_weight_group w ha, sum_weight_group w hb] at hsum
+  have signs (c d : ℤ) (hc : 0 < c) (hd : 0 < d)
+      (hpc : (side w c).Nonempty) (hmc : (side w (-c)).Nonempty)
+      (hpd : (side w d).Nonempty) (hmd : (side w (-d)).Nonempty)
+      (h3 : (group w c).card = 3) (h4 : (group w d).card = 4)
+      (hs : (side w c).card * c + (side w (-c)).card * (-c) +
+        ((side w d).card * d + (side w (-d)).card * (-d)) = 0) :
+      ∃ s : Bool, c = 2 * d ∧ (side w (if s then -c else c)).card = 2 ∧
+        (side w (-(if s then -c else c))).card = 1 ∧ (side w (if s then -d else d)).card = 1 ∧
+        (side w (-(if s then -d else d))).card = 3 := by
+    rw [group, card_union_of_disjoint (side_disjoint w (show c ≠ -c by omega))] at h3
+    rw [group, card_union_of_disjoint (side_disjoint w (show d ≠ -d by omega))] at h4
+    obtain ⟨hcd, h|h⟩ := signed_counts_three_four c d _ _ _ _ hc hd
+      (card_pos.mpr hpc) (card_pos.mpr hmc) (card_pos.mpr hpd) (card_pos.mpr hmd) h3 h4 hs
+    · exact ⟨false, hcd, h⟩
+    · exact ⟨true, hcd, by simpa [and_comm, and_left_comm, and_assoc] using h⟩
+  by_cases h : (group w a).card = 3
+  · obtain ⟨s, hs⟩ := signs a b ha hb hpA hmA hpB hmB h (by omega) hsum
+    exact ⟨a, b, s, Or.inl ⟨rfl, rfl⟩, hs⟩
+  · obtain ⟨s, hs⟩ := signs b a hb ha hpB hmB hpA hmA (by omega) (by omega)
+      (by simpa only [add_comm] using hsum)
+    exact ⟨b, a, s, Or.inr ⟨rfl, rfl⟩, hs⟩
+
+private theorem cycle_sizes_seven (m : Multiset ℕ) (hs : m.sum = 7)
+    (hmin : ∀ k ∈ m, 3 ≤ k) : m = {7} ∨ m = {3, 4} := by
+  induction m using Multiset.induction_on with
+  | empty => simp at hs
+  | @cons x r _ =>
+    have hx := hmin x (by simp)
+    rw [Multiset.sum_cons] at hs
+    have hr (k : ℕ) (hk : k ∈ r) : 3 ≤ k := hmin k (by simp [hk])
+    induction r using Multiset.induction_on with
+    | empty =>
+      simp at hs
+      exact Or.inl (by rw [hs, Multiset.cons_zero])
+    | @cons y t _ =>
+      have hy := hr y (by simp)
+      rw [Multiset.sum_cons] at hs
+      have ht : t = 0 := by
+        by_contra h
+        obtain ⟨z, hz⟩ := Multiset.exists_mem_of_ne_zero h
+        have hz3 := hr z (by simp [hz])
+        have hle := Multiset.le_sum_of_mem hz
+        omega
+      subst t
+      simp only [Multiset.sum_zero, add_zero] at hs
+      have hxy : (x = 3 ∧ y = 4) ∨ (x = 4 ∧ y = 3) := by omega
+      rcases hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact Or.inr rfl
+      · exact Or.inr (Multiset.cons_swap _ _ _)
+
+open Classical in
+private theorem successor_cycle_type {D : Digraph V} {w : V → ℤ}
+    (hor : Std.Asymm D.Adj) (hcard : (support w).card = 7)
+    (hiso : ∀ v, w v = 0 → ∀ u, ¬ D.Adj v u ∧ ¬ D.Adj u v)
+    (hone : ∀ v, w v ≠ 0 → (∃! u, D.Adj u v) ∧ (∃! u, D.Adj v u)) :
+    ∃ σ : Equiv.Perm {v : V // w v ≠ 0},
+      (∀ u v : {v : V // w v ≠ 0}, D.Adj u.val v.val ↔ σ u = v) ∧
+        (σ.cycleType = {7} ∨ σ.cycleType = {3, 4}) := by
+  classical
+  let A := {v : V // w v ≠ 0}
+  have closed {u v : V} (h : D.Adj u v) : w u ≠ 0 ∧ w v ≠ 0 :=
+    ⟨fun hu => (hiso u hu v).1 h, fun hv => (hiso v hv u).2 h⟩
+  let next (u : A) : A :=
+    ⟨(hone u.val u.property).2.choose, (closed (hone u.val u.property).2.choose_spec.1).2⟩
+  have hnext (u : A) : D.Adj u.val (next u).val := (hone u.val u.property).2.choose_spec.1
+  have hbij : Function.Bijective next := by
+    constructor
+    · intro u v huv
+      have h := (hone (next v).val (next v).property).1.choose_spec.2
+      have hu := h u.val (huv ▸ hnext u)
+      have hv := h v.val (hnext v)
+      exact Subtype.ext (hu.trans hv.symm)
+    · intro v
+      let prev := (hone v.val v.property).1.choose
+      have hp : D.Adj prev v.val := (hone v.val v.property).1.choose_spec.1
+      let u : A := ⟨prev, (closed hp).1⟩
+      exact ⟨u, Subtype.ext ((hone u.val u.property).2.choose_spec.2 v.val hp).symm⟩
+  let σ : Equiv.Perm A := Equiv.ofBijective next hbij
+  have hadj (u v : A) : D.Adj u.val v.val ↔ σ u = v :=
+    ⟨fun h => Subtype.ext ((hone u.val u.property).2.choose_spec.2 v.val h).symm,
+      fun h => h ▸ hnext u⟩
+  have hfixed (u : A) : σ u ≠ u :=
+    fun h => hor.asymm u.val u.val ((hadj u u).mpr h) ((hadj u u).mpr h)
+  have hsupp : σ.support = univ := by ext u; simp [Equiv.Perm.mem_support, hfixed]
+  have hsum : σ.cycleType.sum = 7 := by
+    rw [σ.sum_cycleType, hsupp, card_univ, Fintype.card_of_subtype (support w) (mem_support w)]
+    exact hcard
+  have hmin (k : ℕ) (hk : k ∈ σ.cycleType) : 3 ≤ k := by
+    have hk2 := Equiv.Perm.two_le_of_mem_cycleType hk
+    by_contra! h
+    have heq : k = 2 := by omega
+    obtain ⟨c, τ, hστ, hd, _, hc⟩ := Equiv.Perm.mem_cycleType_iff.mp hk
+    obtain ⟨x, y, hxy, rfl⟩ := Equiv.Perm.card_support_eq_two.mp (hc.trans heq)
+    have hτx : τ x = x := (Equiv.Perm.disjoint_iff_eq_or_eq.mp hd x).resolve_left
+      (by simpa using hxy.symm)
+    have hτy : τ y = y := (Equiv.Perm.disjoint_iff_eq_or_eq.mp hd y).resolve_left
+      (by simpa using hxy)
+    have hσx : σ x = y := by simp [hστ, hτx]
+    have hσy : σ y = x := by simp [hστ, hτy]
+    exact hor.asymm x.val y.val ((hadj x y).mpr hσx) ((hadj y x).mpr hσy)
+  exact ⟨σ, hadj, cycle_sizes_seven _ hsum hmin⟩
+
 open Classical in
 /-- If the only internal weights are zero and the two occupied, balanced signed
 site values, a budget of seven arcs forces exactly seven active vertices.
-Every active vertex has one incoming and one outgoing arc, and every other
-vertex is isolated. The label assumptions are the consequences of consecutive
-ornament labels needed for this reduction. -/
+The active vertices form a directed seven-cycle or a disjoint triangle and square.
+The larger site value is twice the smaller, with signs of multiplicities two and one
+at the larger site and one and three at the smaller site. All other vertices are
+isolated. The label assumptions are the consequences of consecutive ornament labels
+needed for this reduction. -/
 theorem seven_support_of_edgeCount_le_seven (D : Digraph V) (f : V → ℤ) (n a b : ℤ)
     (hor : Std.Asymm D.Adj) (ha : 0 < a) (hb : 0 < b) (hab : a ≠ b)
     (han : a ≤ n) (hbn : b ≤ n) (hf : ∀ v, n < f v) (hinj : Function.Injective f)
@@ -424,7 +560,15 @@ theorem seven_support_of_edgeCount_le_seven (D : Digraph V) (f : V → ℤ) (n a
     (hbudget : edgeCount D ≤ 7) :
     edgeCount D = 7 ∧ (univ.filter (fun v => weight D f v ≠ 0)).card = 7 ∧
       (∀ v, weight D f v = 0 → ∀ u, ¬ D.Adj v u ∧ ¬ D.Adj u v) ∧
-      (∀ v, weight D f v ≠ 0 → (∃! u, D.Adj u v) ∧ (∃! u, D.Adj v u)) := by
+      (∀ v, weight D f v ≠ 0 → (∃! u, D.Adj u v) ∧ (∃! u, D.Adj v u)) ∧
+      (∃ σ : Equiv.Perm {v : V // weight D f v ≠ 0},
+        (∀ u v : {v : V // weight D f v ≠ 0}, D.Adj u.val v.val ↔ σ u = v) ∧
+          (σ.cycleType = {7} ∨ σ.cycleType = {3, 4})) ∧
+      (∃ (c d : ℤ) (s : Bool), ((c = a ∧ d = b) ∨ (c = b ∧ d = a)) ∧ c = 2 * d ∧
+        (univ.filter (fun v => weight D f v = (if s then -c else c))).card = 2 ∧
+        (univ.filter (fun v => weight D f v = -(if s then -c else c))).card = 1 ∧
+        (univ.filter (fun v => weight D f v = (if s then -d else d))).card = 1 ∧
+        (univ.filter (fun v => weight D f v = -(if s then -d else d))).card = 3) := by
   classical
   let w := weight D f
   let S := support w
@@ -524,17 +668,20 @@ theorem seven_support_of_edgeCount_le_seven (D : Digraph V) (f : V → ℤ) (n a
       hinj e hval s t hwt hmem hIso hsides hsums (hsum.le.trans hbudget)
   have h7 : S.card = 7 := by omega
   have hcount : edgeCount D = 7 := by omega
-  have hone (d : V → ℕ) (hm : ∀ v ∈ S, 1 ≤ d v)
-      (hd : (∑ v ∈ S, d v) = edgeCount D) : ∀ v ∈ S, d v = 1 := by
-    have hconst : (∑ v ∈ S, (1 : ℕ)) = ∑ v ∈ S, d v := by simp [hd, h7, hcount]
-    exact fun v hv => ((sum_eq_sum_iff_of_le hm).mp hconst v hv).symm
-  have hin := hone _ (fun v hv => (hsides v hv).1) hsum
-  have hout := hone _ (fun v hv => (hsides v hv).2) (hsums.symm.trans hsum)
-  refine ⟨hcount, h7, fun v hv => hIso v (by simpa [S, w] using hv), ?_⟩
-  intro v hv
-  have hvS : v ∈ S := (mem_support w v).mpr hv
-  exact ⟨by simpa [incoming] using card_eq_one_iff_existsUnique.mp (hin v hvS),
-    by simpa [outgoing] using card_eq_one_iff_existsUnique.mp (hout v hvS)⟩
+  have hsumCard := hsum.trans (hcount.trans h7.symm)
+  have hin := all_one_of_sum_eq_card S _ (fun v hv => (hsides v hv).1) hsumCard
+  have hout := all_one_of_sum_eq_card S _ (fun v hv => (hsides v hv).2) (hsums.symm.trans hsumCard)
+  have hiso (v : V) (hv : w v = 0) := hIso v (by simpa [S] using hv)
+  have hone (v : V) (hv : w v ≠ 0) : (∃! u, D.Adj u v) ∧ (∃! u, D.Adj v u) := by
+    have hvS : v ∈ S := (mem_support w v).mpr hv
+    exact ⟨by simpa [incoming] using card_eq_one_iff_existsUnique.mp (hin v hvS),
+      by simpa [outgoing] using card_eq_one_iff_existsUnique.mp (hout v hvS)⟩
+  have hweights := sum_weight_eq_of_balanced_degrees D f (fun v => by
+    by_cases hv : v ∈ S
+    · rw [hin v hv, hout v hv]
+    · rw [(hzero v hv).1, (hzero v hv).2])
+  exact ⟨hcount, h7, hiso, hone, successor_cycle_type hor h7 hiso hone,
+    sign_profile ha hb hab hS h7 hga.1 hga.2.1 hminA hgb.1 hgb.2.1 hminB hweights⟩
 
 #print axioms seven_support_of_edgeCount_le_seven
 
