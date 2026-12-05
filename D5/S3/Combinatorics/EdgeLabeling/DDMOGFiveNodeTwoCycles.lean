@@ -957,10 +957,132 @@ private theorem octagon_witness_in_search (e : Fin 2 × Fin 8 ≃ Fin 16)
 private def hasOctagons (p : SidePartition) : Bool :=
   legalSignatures.any fun ks => twoRows (partitionWeight p ks)
 
+private def labelBits (labels : List ℤ) : ℕ :=
+  labels.foldr (fun x bits => 2 ^ x.toNat ||| bits) 0
+
+-- Remove each label from the available bits as the recurrence visits it.
+private def followRowBits (w : ℤ → ℤ) : ℕ → ℤ → ℤ → ℕ → Option (List ℤ)
+  | 0, a, b, bits =>
+    if bits.testBit a.toNat && (bits ^^^ 2 ^ a.toNat).testBit b.toNat then
+      some [a, b]
+    else none
+  | n + 1, a, b, bits =>
+    if bits.testBit a.toNat then
+      (followRowBits w n b (a - w b) (bits ^^^ 2 ^ a.toNat)).map (a :: ·)
+    else none
+
+private theorem labelBits_hit {labels : List ℤ} {x : ℤ} (hx : x ∈ labels) :
+    (labelBits labels).testBit x.toNat = true := by
+  induction labels with
+  | nil => simp at hx
+  | cons a labels ih =>
+    rw [labelBits, List.foldr_cons, Nat.testBit_or]
+    rcases List.mem_cons.mp hx with rfl | hx
+    · simp
+    · change ((2 ^ a.toNat).testBit x.toNat || (labelBits labels).testBit x.toNat) = true
+      simp [ih hx]
+
+private theorem testBit_remove_other {a x : ℤ} {bits : ℕ}
+    (ha : 0 ≤ a) (hx : 0 ≤ x) (ne : x ≠ a) :
+    (bits ^^^ 2 ^ a.toNat).testBit x.toNat = bits.testBit x.toNat := by
+  rw [Nat.testBit_xor, Nat.testBit_two_pow]
+  have different : a.toNat ≠ x.toNat := by omega
+  simp [different]
+
+private theorem followRowBits_complete (w : ℤ → ℤ) (fuel : ℕ) (a b : ℤ) (bits : ℕ)
+    (row : List ℤ) (found : followRow w fuel a b = some row) (distinct : row.Nodup)
+    (nonneg : ∀ x ∈ row, 0 ≤ x) (available : ∀ x ∈ row, bits.testBit x.toNat = true) :
+    followRowBits w fuel a b bits = some row := by
+  induction fuel generalizing a b bits row with
+  | zero =>
+    simp only [followRow, Option.some.injEq] at found
+    subst row
+    have ha := nonneg a (by simp)
+    have hb := nonneg b (by simp)
+    have different : b ≠ a := fun eq => (List.nodup_cons.mp distinct).1 (by simp [eq])
+    simp [followRowBits, available a (by simp), available b (by simp),
+      testBit_remove_other ha hb different]
+  | succ fuel ih =>
+    rw [followRow] at found
+    split at found
+    · obtain ⟨tail, ht, rfl⟩ := Option.map_eq_some_iff.mp found
+      have ha := nonneg a (by simp)
+      obtain ⟨absent, nd⟩ := List.nodup_cons.mp distinct
+      have remaining (x : ℤ) (hx : x ∈ tail) :
+          (bits ^^^ 2 ^ a.toNat).testBit x.toNat = true := by
+        have hx' := List.mem_cons_of_mem a hx
+        rw [testBit_remove_other ha (nonneg x hx') (fun eq => absent (eq ▸ hx))]
+        exact available x hx'
+      simp only [followRowBits, available a (by simp), ↓reduceIte,
+        ih _ _ _ _ ht nd (fun x hx => nonneg x (List.mem_cons_of_mem _ hx)) remaining,
+        Option.map_some]
+    · contradiction
+
+private def octagonRowsBits (w : ℤ → ℤ) (allowed : List ℤ) (first : ℤ) : List (List ℤ) :=
+  let bits := labelBits allowed
+  (allowed.erase first).filterMap fun second =>
+    (followRowBits w 6 first second bits).filter (closesRow w)
+
+private theorem octagonRowsBits_complete {w : ℤ → ℤ} {allowed : List ℤ} {first : ℤ}
+    {row : List ℤ} (nonneg : ∀ x ∈ allowed, 0 ≤ x)
+    (found : row ∈ octagonRows w allowed first) : row ∈ octagonRowsBits w allowed first := by
+  obtain ⟨b, hb, h⟩ := List.mem_filterMap.mp found
+  obtain ⟨walk, accept⟩ := Option.filter_eq_some_iff.mp h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at accept
+  obtain ⟨⟨closed, allowed_all⟩, distinct⟩ := accept
+  have within (x : ℤ) (hx : x ∈ row) : x ∈ allowed :=
+    List.contains_iff_mem.mp (List.all_eq_true.mp allowed_all x hx)
+  exact List.mem_filterMap.mpr ⟨b, hb, Option.filter_eq_some_iff.mpr
+    ⟨followRowBits_complete w 6 first b _ row walk distinct
+      (fun x hx => nonneg x (within x hx)) (fun x hx => labelBits_hit (within x hx)), closed⟩⟩
+
+private def twoRowsBits (w : ℤ → ℤ) : Bool :=
+  (octagonRowsBits w octagonLabels 6).any fun row =>
+    match withoutLabels octagonLabels row.toFinset with
+    | [] => false
+    | first :: tail => !(octagonRowsBits w (first :: tail) first).isEmpty
+
+private theorem twoRowsBits_complete {w : ℤ → ℤ} (found : twoRows w = true) :
+    twoRowsBits w = true := by
+  have nonneg : ∀ x ∈ octagonLabels, 0 ≤ x := by
+    intro x hx
+    obtain ⟨n, _, rfl⟩ := List.mem_map.mp hx
+    exact Int.natCast_nonneg n
+  obtain ⟨row, first, second⟩ := List.any_eq_true.mp found
+  apply List.any_eq_true.mpr
+  refine ⟨row, octagonRowsBits_complete nonneg first, ?_⟩
+  cases rest : withoutLabels octagonLabels row.toFinset with
+  | nil => simp [secondOctagon, rest] at second
+  | cons a as =>
+    have nonnegRest (x : ℤ) (hx : x ∈ a :: as) : 0 ≤ x :=
+      nonneg x (List.mem_filter.mp (rest.symm ▸ hx)).1
+    rw [rest, secondOctagon, Bool.not_eq_true'] at second
+    obtain ⟨other, hother⟩ := List.isEmpty_eq_false_iff_exists_mem.mp second
+    change (!(octagonRowsBits w (a :: as) a).isEmpty) = true
+    rw [Bool.not_eq_true']
+    exact List.isEmpty_eq_false_iff_exists_mem.mpr
+      ⟨other, octagonRowsBits_complete nonnegRest hother⟩
+
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 30000000 in
+private theorem noOctagonRowsBits :
+    (sidePartitions.any fun p =>
+      legalSignatures.any fun ks => twoRowsBits (partitionWeight p ks)) = false := by
+  -- Check each partition in a separate kernel declaration.
+  simp only [sidePartitions, List.any_cons, List.any_nil, Bool.or_eq_false_iff, and_true]
+  repeat' apply And.intro
+  all_goals decide +kernel
+
 private theorem noOctagonRows : sidePartitions.any hasOctagons = false := by
-  decide +kernel
+  apply Bool.eq_false_iff.mpr
+  intro found
+  obtain ⟨p, hp, h⟩ := List.any_eq_true.mp found
+  obtain ⟨ks, hks, rows⟩ := List.any_eq_true.mp h
+  have hit : (sidePartitions.any fun p =>
+      legalSignatures.any fun ks => twoRowsBits (partitionWeight p ks)) = true :=
+    List.any_eq_true.mpr ⟨p, hp, List.any_eq_true.mpr ⟨ks, hks, twoRowsBits_complete rows⟩⟩
+  rw [noOctagonRowsBits] at hit
+  exact Bool.noConfusion hit
 
 /-- Feasibility at common length eight in the two-cycle, five-attachment case. -/
 private def claim : Prop := 8 ∈ DDMOGFiveNodeFamilies.fiveNodeLengths 2
