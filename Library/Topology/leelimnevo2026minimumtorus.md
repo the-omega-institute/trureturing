@@ -1842,3 +1842,34 @@ flat disk replacement that reduces the marked degree below twelve. The general s
 essential rational second homology remains open.
 
 [Proof and exact certificate replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429242890)
+
+### Connected nonflat complement at rank one
+
+In the marked degree-twelve witness minimizing four-simplex support,
+an allowed link with one-dimensional rational third homology has
+connected nonflat complement. The disconnected case reduces to a
+suspension of a ten-label flag complex with one-dimensional second
+homology. Its rational class would have to survive every vertex
+localization. Exact rational ranks identify 305 candidate bases.
+The cut ranks exclude 122. The binary pole edge and the forced
+exposed tetrahedra exclude 72. The remaining 111 violate weighted
+exterior coface inequalities, verified with integer certificates.
+
+[Proof and portable exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429411531)
+
+### Double-cup rank at higher supported degree
+
+At degree thirteen the closed neighborhood retains at least five
+independent rational double products. At degree fourteen or more
+it retains all six. The exterior has at most eight labels, so the
+small-complex classification and complementary cup pairing give
+the lower ranks. The eight-label restriction bound also rules out
+a seven-vertex torus on the exterior at degree fourteen.
+
+In the center gauge only triangles with three nonflat edges have
+nonzero alternating cup vectors. The projected signed boundary map
+on those triangles, taken modulo the other boundary columns on the
+nonflat edges, must have kernel dimension at least five or six,
+respectively.
+
+[Proof of the neighborhood constraints](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429446264)
