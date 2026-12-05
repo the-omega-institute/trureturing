@@ -66,13 +66,15 @@ private theorem twelve_impossible {α : Type*} [Fintype α] {n : ℕ}
   have ub := (e b).isLt
   have uc := (e c).isLt
   have ud := (e d).isLt
+  -- The four singleton labels sum to 6n + 39. Their individual bounds force
+  -- n ≤ 4, but four distinct labels at n = 4 sum to at most 61.
   simp only [label] at total
   omega
 
 /-- On each fixed finite oriented DDM base, two directed octagons can attach at
 four vertices when the base has at least four vertices. Any two directed cycles
 of a feasible common length require at least four base vertices and length eight. -/
-theorem twoCycles_fourNode_minimum {V : Type*} [Fintype V]
+theorem twoCycles_fourNode_minimum {V : Type} [Fintype V]
     {G : Digraph V} {g : V → ℤ} (hG : Std.Asymm G.Adj) (hg : IsDDMLabeling G g) :
     (4 ≤ Fintype.card V →
       ∃ h, WeightedSum.UnshiftedAttachment 4 G g (WeightedSum.cycles 2 8) h) ∧
@@ -82,16 +84,23 @@ theorem twoCycles_fourNode_minimum {V : Type*} [Fintype V]
   constructor
   · intro hn
     apply (WeightedSum.exists_cycleLabelAt_iff_attachment (L := 8) (by decide) hG hg).mp
+    -- The table takes zero-based offsets in cyclic order.
     let e := table (p := 2) (L := 8)
       #v[0, 7, 2, 5, 1, 6, 4, 3, 11, 12, 14, 9, 13, 10, 15, 8] (by decide)
-    refine ⟨oneBased e, (cycleLabelAt_iff (by decide) _ e).mpr ⟨?_, ?_, by decide⟩⟩
+    have support : magnitudes (rowWeight e) = {1, 2, 3, 4} := by decide
+    refine ⟨oneBased e, (cycleLabelAt_iff (by decide) _ e).mpr ⟨?_, ?_, ?_⟩⟩
     · have bounds : ∀ v, 0 < (rowWeight e v).natAbs ∧ (rowWeight e v).natAbs ≤ 4 :=
         by decide
       exact fun v => ⟨(bounds v).1, (bounds v).2.trans hn⟩
     · apply balanced_of_sign_counts
-      · decide
+      · have counts : ∀ k ∈ magnitudes (rowWeight e),
+            (positive (rowWeight e) k).card = 2 ∧ (negative (rowWeight e) k).card = 2 :=
+          by decide
+        exact fun k hk => (counts k hk).1.trans (counts k hk).2.symm
       · unfold Balanced
         decide
+    · rw [support]
+      decide
   · rintro L ⟨hL, h, hh⟩
     have : NeZero L := ⟨by omega⟩
     obtain ⟨o, ho⟩ :=
