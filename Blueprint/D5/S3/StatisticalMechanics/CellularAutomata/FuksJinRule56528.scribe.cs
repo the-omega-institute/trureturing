@@ -42,7 +42,11 @@ internal sealed class FuksJinRule56528Document : IScribeDocumentDefinition
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + "." + name),
             H(title), StatementSource.FromAuthor(Disp(statement)), AssessedProvenance.FromRepo(Source),
             Blocks([.. explanations.Select(explanation => Paragraph(Text(explanation)))]),
-            DescribeRole.Theorem);
+            DescribeRole.Theorem,
+            name == "result"
+                ? new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("fuks-jin-rule-56528-bernoulli-basin"), ResolutionKind.Proved)
+                : null);
 
     private static Formula TriangleFormula()
     {

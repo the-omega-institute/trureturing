@@ -42,6 +42,10 @@ $$\begin{aligned}\forall p \in [0,1],\\\operatorname{Tendsto}(\operatorname{orbi
 
 *Proof.* Machine-checked in Lean as `D5/S3/StatisticalMechanics/CellularAutomata/FuksJinRule56528.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/fuks-jin-rule-56528-bernoulli-basin` (proved) by `D5/S3/StatisticalMechanics/CellularAutomata/FuksJinRule56528.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"fuks-jin-rule-56528-bernoulli-basin","declaration_gid":"D5/S3/StatisticalMechanics/CellularAutomata/FuksJinRule56528.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Henryk Fukś, Yucen Jin (2020). *Approximating dynamics of a number-conserving cellular automaton by a finite-dimensional dynamical system*. DOI: [10.1142/S0129183120501727](https://doi.org/10.1142/S0129183120501727). URL: <https://arxiv.org/abs/2601.00479v1>.
