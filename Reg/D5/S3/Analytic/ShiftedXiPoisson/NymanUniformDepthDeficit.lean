@@ -91,7 +91,7 @@ def depthAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanUniformDepthDeficit
     definition := none
-    coordinates := #[0, 1, 4, 6, 8]
+    coordinates := #[0, 1, 4, 8, 10]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "arg", "body", "arg", "body",
         "arg", "body", "arg", "arg", "arg", "arg", "body", "body", "body", "body", "body",
