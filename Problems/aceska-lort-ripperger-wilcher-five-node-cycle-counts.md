@@ -20,7 +20,8 @@ asks
 
 Take $s=5$ and fix $L\in\{3,4,5\}$. A count $p$ is feasible if there is a finite
 oriented DDM base of order $n$ with a specified consecutive DDM labeling and a
-bijection from the $p$ disjoint directed $L$-cycles onto $n+1,\ldots,n+pL$.
+bijection from the vertices of $p$ disjoint directed $L$-cycles onto
+$n+1,\ldots,n+pL$.
 The unshifted weighted sum must retain both arc sets and labelings, be oriented
 and DDM, and have exactly five distinct base vertices incident to cross arcs.
 The minimum ranges over all such bases and labelings.

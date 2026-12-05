@@ -19,7 +19,7 @@ internal sealed class DDMOGFiveNodeCycleCountsDocument : IScribeDocumentDefiniti
             Blocks(
                 Paragraph(Text("Question 1.9 fixes the common directed-cycle length L and the attachment count. "
                     + "The set fiveNodeCycleCounts(L) consists of counts p for which some finite oriented DDM "
-                    + "base G with a specified consecutive DDM labeling of order n admits the ornament. "
+                    + "base G of order n with a specified consecutive DDM labeling admits the ornament. "
                     + "The labels on the p disjoint directed L-cycles biject onto n+1 through n+pL. "
                     + "The unshifted weighted sum keeps both original arc sets and labelings, is oriented and "
                     + "DDM, and has cross arcs at exactly five distinct base vertices. "
@@ -31,7 +31,7 @@ internal sealed class DDMOGFiveNodeCycleCountsDocument : IScribeDocumentDefiniti
                     + "The magnitudes lie in 1 through n, so n is at least five. Distinct positive labels "
                     + "force at least three vertices per class, giving pL at least 15. "
                     + "At equality every class has one singleton side. The sum of all labels is twice the "
-                    + "sum of those five distinct singleton labels, at most twice 5n+65. But the total is "
+                    + "sum of those five distinct singleton labels, at most 2(5n+65). But the total is "
                     + "15n+120, which exceeds 10n+130 for n at least five. "
                     + "This rules out five triangles and three pentagons by the same bound.")),
                 Paragraph(Text("Six triangles use 18 consecutive labels whose sum is 18n+171, an odd number. "
@@ -44,7 +44,8 @@ internal sealed class DDMOGFiveNodeCycleCountsDocument : IScribeDocumentDefiniti
                 Paragraph(Text("Seven triangles attain the bound on the consecutively labeled edgeless base of "
                     + "order seven. Five squares and four pentagons attain their bounds on the consecutively "
                     + "labeled edgeless base of order five. "
-                    + "<DDMOGFiveNodeFamilies.md> <DDMOGFiveNodeFiveCycles.md> <DDMOGFiveNodeFourCycles.md>"))),
+                    + "[Seven triangles](DDMOGFiveNodeFamilies.md) · "
+                    + "[Five squares](DDMOGFiveNodeFiveCycles.md) · [Four pentagons](DDMOGFiveNodeFourCycles.md)"))),
             DescribeRole.Theorem,
             openProblemResolutionClaim: new OpenProblemResolutionClaim(
                 ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-five-node-cycle-counts"),
