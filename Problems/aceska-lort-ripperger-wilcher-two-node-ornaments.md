@@ -29,9 +29,16 @@ both signed sums without individually balancing them.
 
 ## Gap
 
-Example 2.2 and Theorem 2.4 give constructions for particular cycle counts
-and lengths. They do not give the minimum for every positive count.
-[Preprint](https://arxiv.org/html/2611.10196v1)
+The paragraph following Question 1.10 already gives the minimum $L=3$ for
+$p=4$, $s=2$ via Theorem 1.6. Theorem 2.4 and Figure 5 attain $L=8$ for
+$p=1$ at every base order $n\ge 4$. Their cyclic label pattern agrees with
+the proof's octagon up to reversal. Example 2.2 attains $L=4$ for $p=2$.
+[After Question 1.10](https://arxiv.org/html/2611.10196v1#S1.SS2.p2) · [Theorem 1.6](https://arxiv.org/html/2611.10196v1#S1.Thmtheorem6) · [Theorem 2.4](https://arxiv.org/html/2611.10196v1#S2.Thmtheorem4) · [Figure 5](https://arxiv.org/html/2611.10196v1#S2.F5) · [Example 2.2](https://arxiv.org/html/2611.10196v1#S2.Thmtheorem2)
+
+The contribution relative to the preprint is the exact classification for
+every positive $p$ at $s=2$. It proves optimality of the published lengths
+for $p=1$ and $p=2$ and settles the counts beyond $p=1,2,4$ by combining
+uniform exclusions with constructions for the relevant classes of $p$.
 
 ## Route
 
@@ -60,6 +67,11 @@ five and seven triangles. Shifted four-triangle blocks extend the triangular
 seeds. Shifted single quadrilaterals extend the quadrilateral pair. The
 weighted-sum correspondence lifts these witnesses to the full joined graph
 and gives the lower bounds for every oriented DDM base.
+
+Escape registration remains unresolved. The attempted binding for the
+minimum theorem encounters `Nat.decLe` during source extraction, and the
+selected shared interfaces require their own bindings.
+[Issue #40064](https://github.com/the-omega-institute/trureturing/issues/40064)
 
 ## Triage
 

@@ -245,47 +245,6 @@ end LowerBounds
 
 section Witnesses
 
-private noncomputable def triangleFour : Fin 4 × Fin 3 ≃ Fin (4 * 3) :=
-  table #v[0, 1, 2, 3, 5, 4, 6, 8, 7, 9, 10, 11] (by decide)
-
-private noncomputable def triangleFive : Fin 5 × Fin 3 ≃ Fin (5 * 3) :=
-  table #v[0, 2, 1, 3, 5, 4, 6, 8, 7, 9, 10, 11, 12, 13, 14] (by decide)
-
-private noncomputable def triangleSeven : Fin 7 × Fin 3 ≃ Fin (7 * 3) :=
-  table #v[0, 2, 1, 3, 5, 4, 6, 8, 7, 9, 11, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20]
-    (by decide)
-
-private noncomputable def quadrilateralOne : Fin 1 × Fin 4 ≃ Fin (1 * 4) :=
-  table #v[0, 2, 1, 3] (by decide)
-
-private noncomputable def octagon : Fin 1 × Fin 8 ≃ Fin (1 * 8) :=
-  table #v[0, 1, 2, 5, 6, 7, 4, 3] (by decide)
-
-private theorem triangleFour_valid (n : ℕ) : HasMagnitudes n 4 3 {1, 2} := by
-  refine ⟨triangleFour, balanced_of_sign_counts (by decide) ?_ n, by decide⟩
-  unfold Balanced
-  decide
-
-private theorem triangleFive_valid : HasMagnitudes 10 5 3 {1, 2} := by
-  refine ⟨triangleFive, ?_, by decide⟩
-  unfold Balanced
-  decide
-
-private theorem triangleSeven_valid : HasMagnitudes 25 7 3 {1, 2} := by
-  refine ⟨triangleSeven, ?_, by decide⟩
-  unfold Balanced
-  decide
-
-private theorem quadrilateralOne_valid (n : ℕ) : HasMagnitudes n 1 4 {1} := by
-  refine ⟨quadrilateralOne, balanced_of_sign_counts (by decide) ?_ n, by decide⟩
-  unfold Balanced
-  decide
-
-private theorem octagon_valid : HasMagnitudes 4 1 8 {2, 4} := by
-  refine ⟨octagon, ?_, by decide⟩
-  unfold Balanced
-  decide
-
 private theorem HasMagnitudes.feasible {n p L : ℕ} {s : Finset ℕ}
     (h : HasMagnitudes n p L s) (hL : 3 ≤ L) (hs : s.card = 2)
     (hn : ∀ k ∈ s, 0 < k ∧ k ≤ n) : L ∈ twoNodeLengths p := by
@@ -307,23 +266,42 @@ private theorem triangle_feasible {n p : ℕ} (hn : 2 ≤ n)
 
 private theorem triangles_upper {p : ℕ} (hp : 0 < p)
     (h : 4 ∣ p ∨ Odd p ∧ 5 ≤ p) : 3 ∈ twoNodeLengths p := by
+  have block (n : ℕ) : HasMagnitudes n 4 3 {1, 2} := by
+    let e := table (p := 4) (L := 3) #v[0, 1, 2, 3, 5, 4, 6, 8, 7, 9, 10, 11] (by decide)
+    refine ⟨e, balanced_of_sign_counts (by decide) ?_ n, by decide⟩
+    unfold Balanced
+    decide
   rcases h with ⟨k, rfl⟩ | ⟨⟨k, hk⟩, hp5⟩
   · have he : 4 * k = 4 + 4 * (k - 1) := by omega
     rw [he]
-    exact triangle_feasible (by decide) ((triangleFour_valid 2).append_repeat
-      triangleFour_valid (Subset.rfl) (k - 1))
+    exact triangle_feasible (by decide) ((block 2).append_repeat block Subset.rfl (k - 1))
   · by_cases hr : p % 4 = 1
     · obtain ⟨j, rfl⟩ : ∃ j : ℕ, p = 5 + 4 * j := ⟨(p - 5) / 4, by omega⟩
-      exact triangle_feasible (by decide)
-        (triangleFive_valid.append_repeat triangleFour_valid (Subset.rfl) j)
+      have seed : HasMagnitudes 10 5 3 {1, 2} := by
+        let e := table (p := 5) (L := 3) #v[0, 2, 1, 3, 5, 4, 6, 8, 7, 9, 10, 11, 12, 13, 14]
+          (by decide)
+        refine ⟨e, ?_, by decide⟩
+        unfold Balanced
+        decide
+      exact triangle_feasible (by decide) (seed.append_repeat block Subset.rfl j)
     · obtain ⟨j, rfl⟩ : ∃ j : ℕ, p = 7 + 4 * j := ⟨(p - 7) / 4, by omega⟩
-      exact triangle_feasible (by decide)
-        (triangleSeven_valid.append_repeat triangleFour_valid (Subset.rfl) j)
+      have seed : HasMagnitudes 25 7 3 {1, 2} := by
+        let e := table (p := 7) (L := 3)
+          #v[0, 2, 1, 3, 5, 4, 6, 8, 7, 9, 11, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20] (by decide)
+        refine ⟨e, ?_, by decide⟩
+        unfold Balanced
+        decide
+      exact triangle_feasible (by decide) (seed.append_repeat block Subset.rfl j)
 
 private theorem quadrilaterals_upper {p : ℕ} (hp : 2 ≤ p) : 4 ∈ twoNodeLengths p := by
   obtain ⟨k, rfl⟩ : ∃ k : ℕ, p = 2 + 1 * k := ⟨p - 2, by omega⟩
+  have block (n : ℕ) : HasMagnitudes n 1 4 {1} := by
+    let e := table (p := 1) (L := 4) #v[0, 2, 1, 3] (by decide)
+    refine ⟨e, balanced_of_sign_counts (by decide) ?_ n, by decide⟩
+    unfold Balanced
+    decide
   exact HasMagnitudes.feasible
-    ((quadrilateralTwo_valid 2).append_repeat quadrilateralOne_valid (by decide) k)
+    ((quadrilateralTwo_valid 2).append_repeat block (by decide) k)
     (by decide) (by decide) (by decide)
 
 end Witnesses
@@ -334,7 +312,12 @@ theorem twoNode_minimum_lengths {p : ℕ} (hp : 0 < p) :
   split
   · rename_i h
     subst p
-    refine ⟨HasMagnitudes.feasible octagon_valid (by decide) (by decide) (by decide), ?_⟩
+    have octagon : HasMagnitudes 4 1 8 {2, 4} := by
+      let e := table (p := 1) (L := 8) #v[0, 1, 2, 5, 6, 7, 4, 3] (by decide)
+      refine ⟨e, ?_, by decide⟩
+      unfold Balanced
+      decide
+    refine ⟨HasMagnitudes.feasible octagon (by decide) (by decide) (by decide), ?_⟩
     intro L hL
     obtain ⟨_, _, e, he⟩ := mem_twoNodeLengths_iff.mp hL
     by_contra! hshort

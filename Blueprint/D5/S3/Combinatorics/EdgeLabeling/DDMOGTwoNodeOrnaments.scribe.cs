@@ -28,6 +28,13 @@ internal sealed class DDMOGTwoNodeOrnamentsDocument : IScribeDocumentDefinition
                     + "vertex. Feasibility requires two distinct magnitudes in range and equality "
                     + "of the signed label sums at each. The same correspondence applies to every "
                     + "base labeling and realizes the witnesses on edgeless labeled bases.")),
+                Paragraph(Text("The paragraph following Question 1.10 gives the minimum length three "
+                    + "for four cycles and two attachment nodes via Theorem 1.6. Theorem 2.4 and "
+                    + "Figure 5 attain length eight for a single cycle at every base order n ≥ 4 "
+                    + "with the same cyclic label pattern used here up to reversal. Example 2.2 "
+                    + "attains length four for two cycles. The classification proves optimality "
+                    + "for one and two cycles and gives the exact minimum for every remaining "
+                    + "positive count beyond these three cases.")),
                 Paragraph(Text("Each magnitude group contains at least three vertices. Parity "
                     + "excludes six vertices and triangles when p is two modulo four. With seven "
                     + "vertices there must be groups of sizes three and four. The four-vertex "
@@ -44,7 +51,7 @@ internal sealed class DDMOGTwoNodeOrnamentsDocument : IScribeDocumentDefinition
                     + "quadrilaterals. The four-triangle block can be repeated at base order two "
                     + "or appended to the five- and seven-triangle seeds at base orders ten "
                     + "and twenty-five, respectively. Appended blocks preserve the two magnitudes "
-                    + "and have zero signed counts and offset sums."))),
+                    + "and have equal positive and negative counts and offset sums at each magnitude."))),
             DescribeRole.Theorem,
             openProblemResolutionClaim: new OpenProblemResolutionClaim(
                 ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-two-node-ornaments"),
