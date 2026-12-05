@@ -8,15 +8,11 @@
 
 import D5.S3.Quantum.AURICOmega.LabelledQubit.UniformGateLaw
 import D5.S3.Quantum.AURICOmega.LabelledQubit.PhysicalLimits
-import Batteries.Tactic.OpenPrivate
 
 namespace D5.S3.Quantum.AURICOmega.LabelledQubit
 noncomputable section
 open Filter Topology MeasureTheory Finset
 open UniformGateLaw (coMovingRows gateLaw)
-open private matrixOrbit_density from D5.S3.Quantum.AURICOmega.LabelledQubit.PhysicalLimits
-open private projectOrbit from D5.S3.Quantum.AURICOmega.LabelledQubit.CriticalRadius
-open private measurable_coMovingRows from D5.S3.Quantum.AURICOmega.LabelledQubit.UniformGateLaw
 
 /-- Every finite word preserves positivity, trace, and membership in the chosen
 co-moving family, including the center and the boundary of the Bloch ball. -/
@@ -25,11 +21,19 @@ theorem matrixOrbit_closed (rows : ℕ → Row) (f : QubitFamily) (v : Row → �
     let w := blochOrbit rows v t
     let ρ := matrixOrbit rows (density f v) t
     ρ = density f w ∧ radiusSq (populations w) ≤ 1 ∧ ρ.PosSemidef ∧ ρ.trace = 1 := by
-  have h₀ : physical (populations v) := ⟨fun i => sq_nonneg (v i), hball⟩
-  have ht := (orbit_physical_support rows h₀ t).1
-  dsimp only
-  rw [matrixOrbit_density, ← projectOrbit] at *
-  exact ⟨rfl, ht.2, (density_posSemidef_iff _ _).2 ht, density_trace _ _⟩
+  induction t with
+  | zero =>
+    have hv : physical (populations v) := ⟨fun i => sq_nonneg (v i), hball⟩
+    exact ⟨rfl, hball, (density_posSemidef_iff f v).2 hv, density_trace f v⟩
+  | succ t ih =>
+    let w := blochOrbit rows v t
+    have hw : physical (populations w) := ⟨fun i => sq_nonneg (w i), ih.2.1⟩
+    have hnext : physical (populations (blochBeat (rows t) w)) := by
+      rw [populations_blochBeat]
+      exact (orbit_physical_support (fun _ => rows t) hw 1).1
+    dsimp only
+    rw [matrixOrbit, ih.1, physical_blochBeat, blochOrbit]
+    exact ⟨rfl, hnext.2, (density_posSemidef_iff _ _).2 hnext, density_trace _ _⟩
 
 /-- Under independent uniform native gate addresses the actual trace purity
 in the co-moving frame has critical extrema and time mean, on one event shared
@@ -42,11 +46,18 @@ theorem native_matrix_purity (prior : Equiv.Perm Row) (v : Row → ℝ)
       (∀ t, (ρ t).PosSemidef ∧ (ρ t).trace = 1) ∧
       liminf P atTop = 1/4 ∧ limsup P atTop = 1/2 ∧
       Tendsto (fun n : ℕ => (∑ k ∈ range n, P k) / n) atTop (𝓝 (1/4)) := by
-  have h := critical_trace_purity (prior 0) v hv hball
-  rw [← UniformGateLaw.coMovingRows_map_eq_rowLaw prior] at h
-  filter_upwards [ae_of_ae_map (measurable_coMovingRows prior).aemeasurable h] with gates hg
+  filter_upwards [UniformGateLaw.critical_bloch_radius_and_purity_ae prior v hv hball] with gates hg
   intro f
-  exact ⟨fun t => (matrixOrbit_closed _ f v hball t).2.2, (hg f).2⟩
+  let rows := coMovingRows prior gates
+  have hP (t : ℕ) :
+      let ρ := matrixOrbit rows (density f v) t
+      (ρ * ρ).trace = purity (populations (blochOrbit rows v t)) := by
+    dsimp only
+    rw [(matrixOrbit_closed rows f v hball t).1, density_purity]
+  dsimp only
+  refine ⟨fun t => (matrixOrbit_closed rows f v hball t).2.2, ?_⟩
+  simpa only [rows, hP] using
+    And.intro hg.2.2.2.2.1 (And.intro hg.2.2.2.1 hg.2.2.2.2.2)
 
 end
 end D5.S3.Quantum.AURICOmega.LabelledQubit

@@ -15,7 +15,6 @@ namespace D5.S3.Quantum.AURICOmega.LabelledQubit.Laboratory
 open Matrix NativeFrameLaw
 open scoped Matrix Quaternion
 open private throat coord from D5.S3.Quantum.AURICOmega.Klein64TwoSheetPurity
-open private frameRat castMatrix from D5.S3.Quantum.AURICOmega.LabelledQubit.PhysicalMatrix
 
 open private rotor_norm from D5.S3.Quantum.AURICOmega.HurwitzGateRelation
 
@@ -29,13 +28,13 @@ noncomputable section
 private def beatRat (g : Fin 64) : Matrix Axis Axis ℚ := throat * Klein64TwoSheetPurity.gateMatrix g
 
 /-- Apply the native bilateral Hurwitz gate and then the quaternion throat. -/
-def beatMatrix (g : Fin 64) : Mat := castMatrix (beatRat g)
+def beatMatrix (g : Fin 64) : Mat := (Rat.castHom ℝ).mapMatrix (beatRat g)
 
 /-- Laboratory conjugation by one chronological native beat. -/
 def act (g : Fin 64) (M : Mat) : Mat := beatMatrix g * M * (beatMatrix g).transpose
 
 private def columnQuat (j : Row) (i : Axis) : ℍ[ℚ] :=
-  ⟨frameRat j 0 i, frameRat j 1 i, frameRat j 2 i, frameRat j 3 i⟩
+  ⟨rationalVertexFrame j 0 i, rationalVertexFrame j 1 i, rationalVertexFrame j 2 i, rationalVertexFrame j 3 i⟩
 
 private def columnImage (g : Fin 64) (j : Row) (i : Axis) : ℍ[ℚ] :=
   throatAction (HurwitzGateRelation.action g (columnQuat j i))
@@ -110,12 +109,12 @@ private theorem match_bijective (g : Fin 64) (j : Row) : Function.Bijective (ind
   · exact Or.inl (hinj (hi.trans hk.symm))
 
 private theorem coord_column (j : Row) (i : Axis) :
-    coord (columnQuat j i) = fun a => frameRat j a i := by
+    coord (columnQuat j i) = fun a => rationalVertexFrame j a i := by
   funext a
   fin_cases a <;> rfl
 
 private theorem beat_column (g : Fin 64) (j : Row) (i a : Axis) :
-    (beatRat g * frameRat j) a i = coord (columnImage g j i) a := by
+    (beatRat g * rationalVertexFrame j) a i = coord (columnImage g j i) a := by
   have h := congrFun (beatMatrix_mulVec_coord g (columnQuat j i)) a
   rw [coord_column] at h
   exact h
@@ -127,7 +126,7 @@ private theorem column_sign (g : Fin 64) (j : Row) (i : Axis) :
       -LabelledQubit.vertexFrame (beatPerm g j) a (indexImage g j i)) := by
   have hc (a : Axis) : (beatMatrix g * LabelledQubit.vertexFrame j) a i =
       (coord (columnImage g j i) a : ℝ) := by
-    change (castMatrix (beatRat g) * castMatrix (frameRat j)) a i = _
+    change ((Rat.castHom ℝ).mapMatrix (beatRat g) * (Rat.castHom ℝ).mapMatrix (rationalVertexFrame j)) a i = _
     rw [← map_mul]
     exact congrArg (fun t : ℚ => (t : ℝ)) (beat_column g j i a)
   rcases match_column g j i with h | h
@@ -138,15 +137,15 @@ private theorem column_sign (g : Fin 64) (j : Row) (i : Axis) :
   · right
     intro a
     rw [hc, h]
-    change (coord (-columnQuat _ _) a : ℝ) = -(frameRat _ a _ : ℝ)
+    change (coord (-columnQuat _ _) a : ℝ) = -(rationalVertexFrame _ a _ : ℝ)
     have hneg (q : ℍ[ℚ]) : coord (-q) a = -coord q a := by fin_cases a <;> rfl
     rw [hneg, coord_column, Rat.cast_neg]
 
 /-- The transpose is the inverse of the laboratory beat matrix. -/
 theorem act_orthogonal (g : Fin 64) : (beatMatrix g).transpose * beatMatrix g = 1 := by
   have hu : LabelledQubit.vertexFrame 0 = 1 := by
-    change castMatrix (frameRat 0) = 1
-    rw [show frameRat 0 = 1 by rfl, map_one]
+    change (Rat.castHom ℝ).mapMatrix (rationalVertexFrame 0) = 1
+    rw [show rationalVertexFrame 0 = 1 by rfl, map_one]
   have cs := column_sign g 0
   simp only [hu, mul_one] at cs
   have hinj := (match_bijective g 0).injective

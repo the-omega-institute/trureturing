@@ -194,15 +194,16 @@ theorem density_purity (f : QubitFamily) (v : Row → ℝ) :
 private def halfFrame : Matrix Axis Axis ℚ :=
   (1 / 2 : ℚ) • !![1, 1, 1, 1; 1, -1, 1, -1; 1, 1, -1, -1; 1, -1, -1, 1]
 
-private def frameRat (j : Row) : Matrix Axis Axis ℚ :=
+/-- Rational columns of the axis, even and odd vertex frames, used before casting to real matrices. -/
+def rationalVertexFrame (j : Row) : Matrix Axis Axis ℚ :=
   ![1, halfFrame, diagonal ![-1, 1, 1, 1] * halfFrame] j
 
 /-- Columns give the axis, even half-integer, or odd half-integer vertex frame.
 The odd frame is obtained from the even frame by flipping its first coordinate. -/
-def vertexFrame (j : Row) : Mat := castMatrix (frameRat j)
+def vertexFrame (j : Row) : Mat := castMatrix (rationalVertexFrame j)
 
 set_option maxRecDepth 4096 in
-private theorem frameRat_ortho : ∀ j, (frameRat j).transpose * frameRat j = 1 := by
+private theorem frameRat_ortho : ∀ j, (rationalVertexFrame j).transpose * rationalVertexFrame j = 1 := by
   decide +kernel
 
 private theorem cast_transpose (M : Matrix Axis Axis ℚ) :
@@ -218,8 +219,8 @@ private theorem cast_diagonal (v : Axis → ℚ) :
   by_cases h : i = j <;> simp [RingHom.mapMatrix_apply, Matrix.diagonal, h]
 
 private def pinchRat (j : Row) (M : Matrix Axis Axis ℚ) : Matrix Axis Axis ℚ :=
-  frameRat j * diagonal (diag ((frameRat j).transpose * M * frameRat j)) *
-    (frameRat j).transpose
+  rationalVertexFrame j * diagonal (diag ((rationalVertexFrame j).transpose * M * rationalVertexFrame j)) *
+    (rationalVertexFrame j).transpose
 
 set_option maxRecDepth 4096 in
 private theorem pinchRat_one : ∀ j, pinchRat j 1 = 1 := by
@@ -246,11 +247,11 @@ def frameDiagonal (j : Row) : Mat →ₗ[ℝ] Mat :=
 
 private theorem frameDiagonal_cast (j : Row) (M : Matrix Axis Axis ℚ) :
     frameDiagonal j (castMatrix M) = castMatrix (pinchRat j M) := by
-  change castMatrix (frameRat j) *
-    diagonal (diag ((castMatrix (frameRat j)).transpose * castMatrix M *
-      castMatrix (frameRat j))) * (castMatrix (frameRat j)).transpose = _
-  have h := (castMatrix.map_mul ((frameRat j).transpose * M) (frameRat j)).trans
-    (congrArg (fun N => N * castMatrix (frameRat j)) (castMatrix.map_mul _ _))
+  change castMatrix (rationalVertexFrame j) *
+    diagonal (diag ((castMatrix (rationalVertexFrame j)).transpose * castMatrix M *
+      castMatrix (rationalVertexFrame j))) * (castMatrix (rationalVertexFrame j)).transpose = _
+  have h := (castMatrix.map_mul ((rationalVertexFrame j).transpose * M) (rationalVertexFrame j)).trans
+    (congrArg (fun N => N * castMatrix (rationalVertexFrame j)) (castMatrix.map_mul _ _))
   simp only [pinchRat, map_mul, cast_diagonal, cast_transpose]
   rw [← h]
   rfl
