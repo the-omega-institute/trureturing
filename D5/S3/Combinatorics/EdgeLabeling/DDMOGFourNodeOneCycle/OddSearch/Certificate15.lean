@@ -1,0 +1,27 @@
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch.Shards
+
+/-! Length-fifteen certificates for first groups with large second offsets. -/
+
+set_option autoImplicit false
+
+namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 3000000 in
+theorem check15_4_largeSecond : ∀ size : Fin 4, ∀ second : Fin 4,
+    hasWitness15InFirstGroup 4 (size.val + 3) (second.val + 12) = false := by
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 3000000 in
+theorem check15_6_largeSecond : ∀ size : Fin 4, ∀ second : Fin 5,
+    hasWitness15InFirstGroup 6 (size.val + 3) (second.val + 11) = false := by
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+set_option maxHeartbeats 3000000 in
+theorem check15_8_largeSecond : ∀ size : Fin 4, ∀ second : Fin 7,
+    hasWitness15InFirstGroup 8 (size.val + 3) (second.val + 9) = false := by
+  decide +kernel
+
+end D5.S3.Combinatorics.EdgeLabeling.DDMOGFourNodeOneCycle.OddSearch

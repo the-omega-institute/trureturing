@@ -24,7 +24,7 @@ private theorem mem_splits {n L a : ℕ} {later rest p : List ℕ}
   · rw [List.mem_range'_1]
     omega
   · exact List.mem_sublistsLen.mpr ⟨hr, rfl⟩
-  · exact List.mem_filterMap.mpr ⟨p, List.mem_sublists.mpr hp, by simp [hbal]⟩
+  · exact List.mem_filterMap.mpr ⟨p, List.mem_sublists.mpr hp, by simp [hbal, splitsOfRest]⟩
 
 private theorem splitTable_at {L a : ℕ} (ha : a ∈ offsets L) (n : ℕ) :
     ((splitTable n L)[a - 1]?).getD [] = splits n (L - 9) a ((offsets L).drop a) := by

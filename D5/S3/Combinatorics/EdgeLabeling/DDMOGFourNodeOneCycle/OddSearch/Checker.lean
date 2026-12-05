@@ -25,13 +25,16 @@ def Split.imbalance (s : Split) : ℤ :=
 
 def shiftedSum (n : ℕ) (xs : List ℕ) : ℕ := xs.sum + n * xs.length
 
--- Choose the complete class first, and then choose the side containing its least offset.
+-- The positive side contains the least offset of the group.
+def splitsOfRest (n a : ℕ) (rest : List ℕ) : List Split :=
+  rest.sublists.filterMap fun p =>
+    let q := rest.filter fun x => !p.contains x
+    bif shiftedSum n (a :: p) == shiftedSum n q then some ⟨a :: p, q⟩ else none
+
+-- Choose the complete class before assigning signs.
 def splits (n maxSize a : ℕ) (later : List ℕ) : List Split :=
   (List.range' 2 (maxSize - 2)).flatMap fun size =>
-    (later.sublistsLen size).flatMap fun rest =>
-      rest.sublists.filterMap fun p =>
-        let q := rest.filter fun x => !p.contains x
-        bif shiftedSum n (a :: p) == shiftedSum n q then some ⟨a :: p, q⟩ else none
+    (later.sublistsLen size).flatMap (splitsOfRest n a)
 
 def offsets (L : ℕ) : List ℕ := List.range' 1 L
 
