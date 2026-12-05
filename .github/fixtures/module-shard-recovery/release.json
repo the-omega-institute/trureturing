@@ -1,0 +1,28 @@
+{
+  "source": "0afca948ae9100a3b0db6e5fd6bad2994ce6eace",
+  "workflow_sha": "6249c11a97c125cb1a01933715f07dec357fa17e",
+  "tag": "compiled-judge-runtime-v0.1.0-beta.3.pr.223.shard.1",
+  "pr": 223,
+  "run": 47537139590,
+  "attempt": 1,
+  "suite": 128543008407,
+  "layer_fixture_sha256": "1f35439fe8e1993462e97df88e1a6871f768fc670635dde1432a667aff10924f",
+  "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiled-judge-runtime-v0.1.0-beta.3.pr.223.shard.1",
+  "files": {
+    "linux-aarch64": {
+      "name": "trureturing-compiled-judge-runtime-linux-aarch64.tar.gz",
+      "sha256": "afa3acb3d09b83f2d0577c6bc1b784667a59e2a29e6bc9d49c53e21ea629f327",
+      "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.3.pr.223.shard.1/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+    },
+    "linux-x86_64": {
+      "name": "trureturing-compiled-judge-runtime-linux-x86_64.tar.gz",
+      "sha256": "ba25c07acf2d15aa2c7db2a48e2b312beb3d0a507a93fe7bce7e380ef625985d",
+      "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.3.pr.223.shard.1/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+    },
+    "macos-aarch64": {
+      "name": "trureturing-compiled-judge-runtime-macos-aarch64.tar.gz",
+      "sha256": "eeeb6b6e7eebaf3356c84d62b5df05c6d11e64cdbe780cd18a103737bea024a1",
+      "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.3.pr.223.shard.1/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+    }
+  }
+}
