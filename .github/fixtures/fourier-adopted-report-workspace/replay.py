@@ -35,7 +35,11 @@ for key in refs:
     assert any(s['check']=='source' and s['raw_exit']==0 for s in checks)
     cache=host/'build/tools-releases'
     if cache.exists():
-        assert [p.name for p in cache.iterdir()]==['install.lock'] and (cache/'install.lock').stat().st_size==0
+        files = {p.name: {"bytes": p.lstat().st_size, "regular": p.is_file() and not p.is_symlink()} for p in cache.iterdir()}
+        save(out/(key+"-cache.json"), files)
+        unexpected = {name: value for name,value in files.items() if name != "install.lock" or not value["regular"] or value["bytes"] != 0}
+        rows[key]["unexpected_cache_inputs"] = unexpected
+        save(out/(key+".json"), rows[key])
         cache.rename(out/(key+'-installer-lock'))
     tools=host/'tools'
     if tools.exists():
@@ -43,3 +47,5 @@ for key in refs:
         # Move this run's physical standalone workspace off the host before the next control.
         tools.rename(Path(os.environ['RUNNER_TEMP'])/(key+'-standalone-report-tools'))
 save(out/'results.json',rows)
+
+assert all(not row.get("unexpected_cache_inputs") for row in rows.values()), "unexpected cache bytes; see per-case inventory"

@@ -237,7 +237,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       inputs.suite == 'fourier-adopted-report-workspace' &&
-      github.ref == 'refs/heads/integration-ci-fourier-adopted-report-workspace-c519b3a963-tests-darwin'
+      github.ref == 'refs/heads/integration-ci-fourier-adopted-report-workspace-c519b3a963-tests-darwin-mathlib'
     permissions:
       contents: read
       actions: read
@@ -335,6 +335,15 @@ jobs:
           DEPENDENCY_OUTCOME: ${{ steps.dependency.outcome }}
           MISE_ACTIVATE_AGGRESSIVE: '1'
         run: mise -C Meta/elan-cache-key exec http:trureturing-dependency-cache -- /usr/bin/env -C "$PWD" trureturing-dependency-cache restore --repository "$PWD" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
+      - name: Restore mathlib artifacts for the selected Fourier roots
+        env:
+          MATHLIB_NO_CACHE_ON_UPDATE: '1'
+        run: |
+          lake env true
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+          lake exe cache get Mathlib
+          test -s .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean
+          df -h .
       - name: Resolve the pinned Reg interface
         run: lake -d Reg env true
       - name: Compare the released report commands and each single binding rollback
