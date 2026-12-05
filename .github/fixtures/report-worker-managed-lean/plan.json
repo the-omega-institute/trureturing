@@ -1,0 +1,67 @@
+{
+  "lane": "fixed",
+  "target": "integration-report-worker-dependency-6de8ccae3e",
+  "base": "31a11ef3468ad285949889b378bd8ca6d765162e",
+  "head": "c7bf66f134edefcb7ec2c5529dbbd39fa6110417",
+  "rollback": "b67389fbc43c77b9339f47e85755b06829e7bc98",
+  "restored": "d2ca941804d1955311ed439785835840b07bddb0",
+  "release": {
+    "source": "64bbe2e032c61095518cbc71cf8ada93e1d512f7",
+    "tag": "compiled-judge-runtime-v0.1.0-beta.3.pr.226.report-worker.1",
+    "workflow_sha": "ae1f0685712a04abdcb28dfbeefd9cbe4c03cdd2",
+    "run": 47545040540,
+    "pr": 226,
+    "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/tag/compiled-judge-runtime-v0.1.0-beta.3.pr.226.report-worker.1",
+    "files": {
+      "linux-x86_64": {
+        "name": "trureturing-compiled-judge-runtime-linux-x86_64.tar.gz",
+        "sha256": "bd871f0d78b33532102b88899f2fa447a99ec47ba4d19518874a881a9245cb26",
+        "local": "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/report-worker-managed-lean/paired-delivery/reviewed-delivery/proof-and-ownership/revision/public-delivery/producer-47545040540-1/trureturing-compiled-judge-runtime-linux-x86_64/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.3.pr.226.report-worker.1/trureturing-compiled-judge-runtime-linux-x86_64.tar.gz"
+      },
+      "linux-aarch64": {
+        "name": "trureturing-compiled-judge-runtime-linux-aarch64.tar.gz",
+        "sha256": "888a17f350e58ebbdfed48c6ab7a693e500cd4e8108e220395d33369bfb883f6",
+        "local": "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/report-worker-managed-lean/paired-delivery/reviewed-delivery/proof-and-ownership/revision/public-delivery/producer-47545040540-1/trureturing-compiled-judge-runtime-linux-aarch64/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.3.pr.226.report-worker.1/trureturing-compiled-judge-runtime-linux-aarch64.tar.gz"
+      },
+      "macos-aarch64": {
+        "name": "trureturing-compiled-judge-runtime-macos-aarch64.tar.gz",
+        "sha256": "638717a01428caf3e8b757dd209b2f0b216eb228ca0e33ac169fc88a469954d1",
+        "local": "/Users/macstudio2/trureturing/build/roadmap-36439-recovery/root/report-worker-managed-lean/paired-delivery/reviewed-delivery/proof-and-ownership/revision/public-delivery/producer-47545040540-1/trureturing-compiled-judge-runtime-macos-aarch64/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz",
+        "url": "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/compiled-judge-runtime-v0.1.0-beta.3.pr.226.report-worker.1/trureturing-compiled-judge-runtime-macos-aarch64.tar.gz"
+      }
+    }
+  },
+  "ref": "feature/report-worker-managed-lean-fixed-160f2d6e7bcf",
+  "paths": [
+    ".github/actions/lean-report-cache/run.mjs",
+    ".github/scripts/report_progress.py",
+    ".github/workflows/report-release-publish.yml",
+    "Meta/FILEMAP.toml",
+    "Meta/report-worker-managed-lean/mise.toml"
+  ],
+  "previous_head": "160f2d6e7bcf5c53615f86598d8eae1cacf7626d",
+  "sha256": {
+    ".github/workflows/report-release-publish.yml": {
+      "original": "4590e0a364b82e3778d9d62f965467829c1c64fad13623ecc65ec9867eca5da3",
+      "candidate": "1c6c4ef6d2b5678651dbe9fbca2ab1703529c2b35869040eb2b5076b8d17d261"
+    },
+    "Meta/FILEMAP.toml": {
+      "original": "3b6c381be144e22f54122073f66e25bb2a041241601027783fef1316dbd94d46",
+      "candidate": "26d0a17a6a4f9a49b4e58f57a322ee7d29288757f19cf0696896fe4d530230ea"
+    },
+    ".github/actions/lean-report-cache/run.mjs": {
+      "original": "6c53714958b62361e7efd760494dbabdae27abc0f8193c5608391cb3e83fe3f4",
+      "candidate": "d7d6225568ccd1dfa4c8dd6e13d20e8faf1bd5cea2de3c0bfe0deca6f74126d9"
+    },
+    ".github/scripts/report_progress.py": {
+      "original": "209f5f96c06f8408a881961a72eb81460a4331781b2ed1cb13addc6fac218b28",
+      "candidate": "1ba3fb0ffe5d6791a0c7d5eba67d8bb1aedc94c72b0a4c2d913dddef4c1c793e"
+    },
+    "Meta/report-worker-managed-lean/mise.toml": {
+      "original": null,
+      "candidate": "bfe8152d7e29d3f5aaa753f889d3100ba6a9fb40c7b3c1a89a2618933f2d1dae"
+    }
+  }
+}
