@@ -29,7 +29,7 @@ internal sealed class Song1015Document : IScribeDocumentDefinition
             Definition("avoider", "Avoider", "A surjective word of length n on the k rank values with no scattered occurrence of the peak pattern."),
             Definition("cut", "Cut", "A positive suffix size s at most n. The prefix has length n − s."),
             Definition("avoiders", "Avoiders", "The disjoint sum of the avoider types over all exact alphabet sizes k."),
-            Definition("pointed-parts", "PointedParts", "The sum of the empty case and the positive cuts, each with a prefix avoider and a pointing of its prefix ranks of order at most min(s, m + ℓ − 1). This is the rank-coordinate model of the ordinal products ⊙."),
+            Definition("pointed-parts", "PointedParts", "The sum of the empty case and the positive cuts, each with a prefix avoider and a multiset of prefix positions of cardinality at most min(s, m + ℓ − 1). This is the rank-coordinate model of the ordinal products ⊙."),
             Definition("avoiders-on", "AvoidersOn", "Surjective rank words on the given finite chain. Occurrences are tested after taking its increasing enumeration."),
             Definition("parts-on", "PartsOn", "The pointed parts in the increasing rank coordinates of the given finite chain."),
             Definition("relabel-word", "relabelWord", "Transport a word along an increasing bijection by precomposing it with the inverse."),
