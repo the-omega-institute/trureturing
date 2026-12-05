@@ -10,17 +10,14 @@ import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Order.Fin.Basic
 
-/- Library-search audit trail (2026-09-05):
-   * Repository searches for classified generator schedules, strict kernel
-     subsequences, and telescoping escape chains found no existing owner.
-   * Exact current-tree hits `Catalog.escape_antitone_on_step`,
-     `escapeAt_generatedKernel_eq_escapePairs`, and
-     `uniqueCapturePairs_eq_sdiff` provide the semantic step and terminal bridge.
-   * Pinned Mathlib exact hits `Fin.antitone_iff_succ_le`, `Fin.sum_univ_succ`,
-     `Finset.sdiff_union_sdiff_cancel`, and
-     `Finset.card_sdiff_add_card_eq_card` provide the finite chain algebra.
-   * No library declaration compresses a dependently classified Fin-indexed
-     path, so the private `StrictPath` recursion below supplies that witness. -/
+/-! # Classified generator schedules and strict kernel chains
+
+A complete schedule labels every addition as a strict edge or a stutter.
+Deleting the stutters preserves the endpoints and the order of strict edges.
+The pair sets captured at distinct edges are disjoint, and their union is the
+difference of the initial and terminal escape sets. The cardinalities and rates
+of these increments telescope.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -163,12 +160,15 @@ private noncomputable def classifiedPath
       cases firstClass with
       | strict proof =>
           apply StrictPath.cons (added 0) proof
-          convert tailPath using 1 <;> apply congrArg node <;> apply Fin.ext <;> rfl
+          convert tailPath using 1
+          exact congrArg node (Fin.ext rfl)
       | collapsed same proof =>
           have same' : node 0 = node (Fin.succ 0) := by
-            convert same using 1 <;> apply congrArg node <;> apply Fin.ext <;> rfl
+            convert same using 1
+            exact congrArg node (Fin.ext rfl)
           rw [same']
-          convert tailPath using 1 <;> apply congrArg node <;> apply Fin.ext <;> rfl
+          convert tailPath using 1
+          exact congrArg node (Fin.ext rfl)
 
 namespace GeneratorSchedule
 
@@ -322,12 +322,10 @@ private theorem exists_membership_boundary
         obtain ⟨r, atLeft, notAtRight⟩ :=
           inductionHypothesis tailSets atNext tailNotAtEnd
         refine ⟨r.succ, ?_, ?_⟩
-        · change element ∈ sets r.succ.castSucc
-          change element ∈ sets r.castSucc.succ at atLeft
+        · change element ∈ sets r.castSucc.succ at atLeft
           rw [show r.succ.castSucc = r.castSucc.succ by apply Fin.ext; rfl]
           exact atLeft
-        · change element ∉ sets r.succ.succ
-          change element ∉ sets r.succ.succ at notAtRight
+        · change element ∉ sets r.succ.succ at notAtRight
           exact notAtRight
       · exact ⟨0, by simpa using atStart, by simpa using atNext⟩
 
@@ -338,8 +336,8 @@ theorem chain_increment_union
     Finset.univ.biUnion schedule.increment =
       (schedule.node 0).escapeAt \
         (schedule.node ⟨schedule.length, Nat.lt_succ_self schedule.length⟩).escapeAt := by
-  letI := arena.stateFintype
-  letI := arena.stateDecidableEq
+  let := arena.stateFintype
+  let := arena.stateDecidableEq
   ext pair
   simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_sdiff]
   constructor
@@ -543,8 +541,8 @@ theorem last_step_eq_uniqueCapture
           catalog.generatedKernel (catalog.without index)) :
     schedule.increment ⟨schedule.length - 1,
       by omega⟩ = catalog.uniqueCapturePairs index := by
-  letI := arena.stateFintype
-  letI := arena.stateDecidableEq
+  let := arena.stateFintype
+  let := arena.stateDecidableEq
   let last : Fin schedule.length :=
     ⟨schedule.length - 1, by omega⟩
   have lastNode : schedule.node last.succ =
