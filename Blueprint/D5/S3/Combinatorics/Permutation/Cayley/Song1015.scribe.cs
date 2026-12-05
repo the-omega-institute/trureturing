@@ -23,7 +23,10 @@ internal sealed class Song1015Document : IScribeDocumentDefinition
                     Paragraph(Text("If s < r, the weakly increasing gaps of the deleted copies are unconstrained. If s ≥ r, put sentinels at 0 and at the prefix length. Avoidance of any occurrence using the minimum forces the gap interval from m through s − ℓ + 1 to be constant. Compress the interval, keeping any prescribed sentinel, to retain min(s, r − 1) gaps. Drop the initial gap marks to obtain a multiset of the prefix labels. The number dropped is recovered from the pointing order, and the compressed gap sequence expands uniquely before reinsertion.")),
                     Paragraph(Text("A size-j multiset of p prefix positions contributes binomial(p + j − 1, j), with one empty multiset for j = 0. For positive j, the coefficient of xⁱF⁽ⁱ⁾ in the pointing series is binomial(j − 1, j − i) divided by i! for 1 ≤ i ≤ j. The order-zero operation is the identity.")),
                     Paragraph(Text("The forced interval and the ordinary-word counting weight occur in Burstein and Mansour, §6.2, Theorem 13. Cerbai, Claesson, Ernst and Golab, Proposition 8.3, relate ordinary word counts to Cayley counts. Song's Proposition 5.6 gives the ordinal product for 1121."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("song-2026-cayley-problem-10-5"),
+                    ResolutionKind.Proved)),
             Definition("pointing", "Pointing", "A multiset on a given label type with prescribed cardinality j."),
             Definition("peak-pattern", "peakPattern", "The pattern of length m + ℓ + 1 is rank 1 at the zero-based position m and rank 0 elsewhere."),
             Definition("avoider", "Avoider", "A surjective word of length n on the k rank values with no scattered occurrence of the peak pattern."),
