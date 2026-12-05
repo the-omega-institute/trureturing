@@ -168,9 +168,10 @@ private abbrev arena : Arena where
     ∃ a' : Fin 3, (∀ (c : ℚ) (Y : Mat),
       (gateProduct gs)ᵀ * frameDephase c a (gateProduct gs * Y * (gateProduct gs)ᵀ) *
         R.readout () a gs = frameDephase c a' Y) ∧
-      ∀ c : ℚ, c ≠ 1 → ∀ a'' : Fin 3, (∀ Y : Mat,
-        (gateProduct gs)ᵀ * frameDephase c a (gateProduct gs * Y * (gateProduct gs)ᵀ) *
-          gateProduct gs = frameDephase c a'' Y) → a'' = a'
+      ∀ c : ℚ, c ≠ 1 → ∀ a'' : Fin 3,
+        (gateProduct gs)ᵀ *
+            frameDephase c a (gateProduct gs * square a' 0 * (gateProduct gs)ᵀ) *
+          gateProduct gs = frameDephase c a'' (square a' 0) → a'' = a'
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h

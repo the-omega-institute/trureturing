@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Every family cut out by relations in the three vertex frames is a nonzero symmetric space stable under dephasing in each frame for every retention, and a nonzero symmetric squaring-closed space stable under dephasing in two distinct frames with retentions other than one is the family of unique equivalence relations. -/
+   digest: Every family cut out by relations in the three vertex frames is a symmetric space containing the identity and stable under dephasing in each frame for every retention, and a nonzero symmetric squaring-closed space stable under dephasing in two distinct frames with retentions other than one is the family of unique equivalence relations. -/
 
 import Batteries.Tactic.OpenPrivate
 import D5.S3.Quantum.AURICOmega.SheetBeat.Klein64NineMatrixSquare
@@ -229,8 +229,8 @@ private theorem frameDiagonal_frameProj_self (a : Fin 3) (Y : Mat) :
 
 /-- A constant diagonal lifts to a multiple of the identity in every frame. -/
 private theorem lift_const (a : Fin 3) (s : ℚ) : lift a (fun _ => s) = s • (1 : Mat) := by
-  have hd : Matrix.diagonal (fun _ : Axis => s) = s • (1 : Mat) := by
-    ext i j; by_cases h : i = j <;> simp [Matrix.diagonal_apply, h, Matrix.one_apply]
+  have hd : Matrix.diagonal (fun _ : Axis => s) = s • (1 : Mat) :=
+    (Matrix.smul_one_eq_diagonal s).symm
   simp only [lift]
   rw [hd, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, (frame_orthogonal a).1]
 
@@ -265,17 +265,14 @@ private theorem rel_iff (r : Fin 3 → Axis → Axis → Prop) (hr : ∀ a, Equi
   simp only [f, ite_eq_left ((hr a).refl t), ite_eq_right hn] at e
   exact one_ne_zero e
 
-/-- Every family, for arbitrary relations, is a nonzero space of symmetric matrices that is
-stable under dephasing in each vertex frame, for every retention. -/
+/-- Every family, for arbitrary relations, is a space of symmetric matrices that contains the
+identity and is stable under dephasing in each vertex frame, for every retention. -/
 private theorem family_stable (r : Fin 3 → Axis → Axis → Prop) (c : ℚ) :
-    (∀ Y ∈ family r, Yᵀ = Y) ∧ family r ≠ ⊥ ∧
+    (∀ Y ∈ family r, Yᵀ = Y) ∧ (1 : Mat) ∈ family r ∧
       ∀ a, ∀ Y ∈ family r, frameDephase c a Y ∈ family r := by
   refine ⟨fun Y hY => ((mem_family r Y).mp hY).1, ?_, ?_⟩
-  · intro hbot
-    have h1 : (1 : Mat) ∈ family r :=
-      (mem_family r 1).mpr ⟨Matrix.transpose_one, fun a t t' _ => by rw [frameDiagonal_one]⟩
-    rw [hbot, Submodule.mem_bot] at h1
-    exact one_ne_zero h1
+  · exact (mem_family r 1).mpr
+      ⟨Matrix.transpose_one, fun a t t' _ => by rw [frameDiagonal_one]⟩
   · intro a Y hY
     rw [frameDephase_eq]
     refine (family r).add_mem ((family r).smul_mem _ hY) ((family r).smul_mem _ ?_)
@@ -314,14 +311,15 @@ private theorem frameProj_mem (U : Submodule ℚ Mat) (a : Fin 3) (c : ℚ) (hc 
 /-! ### The classification -/
 
 /-- Closed linear families. Every family, for arbitrary relations on the vertex frames and every
-rational retention, is a nonzero space of symmetric matrices that is stable under the dephasing
-in each vertex frame. Conversely, a space of rational matrices that consists of symmetric
-matrices, is nonzero, is closed under squaring and is stable under dephasing in two distinct
-vertex frames `a` and `b`, with retentions `ca ≠ 1` and `cb ≠ 1`, is a squaring-closed family of
-equivalence relations on the vertex frames, and these relations are unique. -/
+rational retention, is a space of symmetric matrices that contains the identity and is stable
+under the dephasing in each vertex frame. For two distinct vertex frames `a` and `b` with
+retentions `ca ≠ 1` and `cb ≠ 1`, a space of rational matrices consists of symmetric matrices,
+is nonzero, is closed under squaring and is stable under dephasing in frame `a` with retention
+`ca` and in frame `b` with retention `cb` exactly when it is the squaring-closed family of unique
+frame-wise equivalence relations on the vertex frames. -/
 theorem closed_family_iff :
     (∀ (r : Fin 3 → Axis → Axis → Prop) (c : ℚ),
-      (∀ Y ∈ family r, Yᵀ = Y) ∧ family r ≠ ⊥ ∧
+      (∀ Y ∈ family r, Yᵀ = Y) ∧ (1 : Mat) ∈ family r ∧
         ∀ a, ∀ Y ∈ family r, frameDephase c a Y ∈ family r) ∧
     ∀ (U : Submodule ℚ Mat) (a b : Fin 3) (ca cb : ℚ), a ≠ b → ca ≠ 1 → cb ≠ 1 →
       (((∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, Y * Y ∈ U) ∧
@@ -331,7 +329,8 @@ theorem closed_family_iff :
   refine ⟨family_stable, fun U a b ca cb hab hca hcb => ⟨?_, ?_⟩⟩
   swap
   · rintro ⟨r, ⟨_, rfl, hsq⟩, _⟩
-    obtain ⟨hsym, hne, ha⟩ := family_stable r ca
+    obtain ⟨hsym, h1, ha⟩ := family_stable r ca
+    have hne : family r ≠ ⊥ := fun h => one_ne_zero ((Submodule.mem_bot ℚ).mp (h ▸ h1))
     exact ⟨hsym, hne, hsq, ha a, (family_stable r cb).2.2 b⟩
   rintro ⟨hsym, hne, hsq, hda, hdb⟩
   have pa := frameProj_mem U a ca hca hda

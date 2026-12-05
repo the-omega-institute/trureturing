@@ -29,7 +29,7 @@ private abbrev arena : Arena where
   signature := signature
   Law R :=
     (∀ (r : Fin 3 → Axis → Axis → Prop) (c : ℚ),
-      (∀ Y ∈ family r, Yᵀ = Y) ∧ family r ≠ ⊥ ∧
+      (∀ Y ∈ family r, Yᵀ = Y) ∧ (1 : Mat) ∈ family r ∧
         ∀ a, ∀ Y ∈ family r, frameDephase c a Y ∈ family r) ∧
     ∀ (U : Submodule ℚ Mat) (a b : Fin 3) (ca cb : ℚ), a ≠ b → ca ≠ 1 → cb ≠ 1 →
       (((∀ Y ∈ U, Yᵀ = Y) ∧ U ≠ ⊥ ∧ (∀ Y ∈ U, R.readout () () Y ∈ U) ∧

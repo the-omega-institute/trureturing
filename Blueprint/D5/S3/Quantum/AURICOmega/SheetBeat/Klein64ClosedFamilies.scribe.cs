@@ -7,9 +7,9 @@ internal sealed class Klein64ClosedFamiliesDocument : IScribeDocumentDefinition
     private const string Module = "D5/S3/Quantum/AURICOmega/SheetBeat/Klein64ClosedFamilies.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Every family cut out by relations on the three vertex frames is a nonzero rational space "
-        + "of symmetric payload matrices that is stable under dephasing in each vertex frame, for every "
-        + "retention. A nonzero symmetric space closed under squaring and stable under dephasing in two "
+        "Every family cut out by relations on the three vertex frames is a rational space of "
+        + "symmetric payload matrices that contains the identity and is stable under dephasing in each "
+        + "vertex frame, for every retention. A nonzero symmetric space closed under squaring and stable under dephasing in two "
         + "distinct vertex frames, each with a retention other than 1, is the family of one partition of "
         + "each vertex frame, and the partitions are unique.",
         H("Closed linear families of the two-sheet beat"),
@@ -30,8 +30,9 @@ internal sealed class Klein64ClosedFamiliesDocument : IScribeDocumentDefinition
                 Blocks(
                     Paragraph(Text(
                         "For arbitrary relations r on the three frames and every rational retention c, "
-                        + "the family of r consists of symmetric matrices, is nonzero, and is stable under "
-                        + "dephasing with retention c in each vertex frame. This direction holds for every "
+                        + "the family of r consists of symmetric matrices, contains the identity I, and is "
+                        + "stable under dephasing with retention c in each vertex frame; in particular it "
+                        + "is nonzero. This direction holds for every "
                         + "c, including c = 1, and needs neither that the relations are equivalence "
                         + "relations nor that the family is closed under squaring.")),
                     Paragraph(Text(
@@ -73,10 +74,15 @@ internal sealed class Klein64ClosedFamiliesDocument : IScribeDocumentDefinition
                         + "retention 0 in the axis frame and this sends P_{00} + P_{11} to P_{00}, "
                         + "outside the span. The same span shows that the retentions must differ from 1: "
                         + "at retention 1 dephasing is the identity, so the span is stable in every frame. "
+                        + "Each of the two retention conditions is needed on its own: with only one "
+                        + "retention equal to 1, the condition in that frame is void, and the span of I, "
+                        + "P_{00} and P_{10} + P_{20} above, taken with the axis frame as the other frame, "
+                        + "shows that the conclusion fails. "
                         + "Without symmetry, the span of I and the left multiplication L_i by the unit i "
                         + "squares into itself because L_i² = −I and is stable because dephasing "
                         + "multiplies L_i by the retention, but it contains a nonsymmetric matrix. The "
-                        + "zero space satisfies every other hypothesis, but every family contains I.")),
+                        + "zero space satisfies every other hypothesis, but by the first part every family "
+                        + "contains I.")),
                     Paragraph(Text(
                         "The converse assumes closure under squaring and stability under the linear "
                         + "frame dephasings, not invariance under the nonlinear step that squares and "
