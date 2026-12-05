@@ -108,7 +108,7 @@ private theorem cycleWeight_eq_weight (n : ℕ) (o : Positions p L → ℤ) (x :
 end Cycles
 
 /-- Use the same decision procedure on both sides of a weight calculation. -/
-private theorem ite_classical {P : Prop} (d : Decidable P) (a b : ℤ) :
+theorem ite_classical {P : Prop} (d : Decidable P) (a b : ℤ) :
     @ite ℤ P d a b = @ite ℤ P (Classical.propDecidable P) a b := by
   rw [Subsingleton.elim d (Classical.propDecidable P)]
 
@@ -126,18 +126,18 @@ noncomputable def weightedJoin (G : Digraph V) (g : V → ℤ) (H : Digraph W) (
     | .inl v, .inr x => weight H h x = -g v
     | .inr x, .inl v => weight H h x = g v
 
-private def joinLabels (g : V → ℤ) (h : W → ℤ) : V ⊕ W → ℤ := Sum.elim g h
+def joinLabels (g : V → ℤ) (h : W → ℤ) : V ⊕ W → ℤ := Sum.elim g h
 
 open Classical in
 /-- The base vertices incident to at least one cross arc of the weighted sum. -/
-private noncomputable def attachmentNodes (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h : W → ℤ) :
+noncomputable def attachmentNodes (G : Digraph V) (g : V → ℤ) (H : Digraph W) (h : W → ℤ) :
     Finset V :=
   univ.filter fun v => ∃ x,
     (weightedJoin G g H h).Adj (.inl v) (.inr x) ∨
     (weightedJoin G g H h).Adj (.inr x) (.inl v)
 
 /-- Definition 1.4's domain condition on the unshifted internal weights. -/
-private def AdmissibleWeights (g : V → ℤ) (H : Digraph W) (h : W → ℤ) : Prop :=
+def AdmissibleWeights (g : V → ℤ) (H : Digraph W) (h : W → ℤ) : Prop :=
   ∀ x, weight H h x = 0 ∨ ∃ v, |weight H h x| = g v
 
 /-- Definition 1.5 for a given base DDM labeling and a given ornament labeling.
@@ -159,7 +159,7 @@ private theorem label_injective {g : V → ℤ} (hg : IsConsecutiveLabeling g) :
     Function.Injective g :=
   fun _ _ e => hg.injOn (Set.mem_univ _) (Set.mem_univ _) e
 
-private theorem weightedJoin_asymm {G : Digraph V} {g : V → ℤ} {H : Digraph W} {h : W → ℤ}
+theorem weightedJoin_asymm {G : Digraph V} {g : V → ℤ} {H : Digraph W} {h : W → ℤ}
     (hG : Std.Asymm G.Adj) (hH : Std.Asymm H.Adj) (hg : IsConsecutiveLabeling g) :
     Std.Asymm (weightedJoin G g H h).Adj := by
   apply asymm_def.mpr
@@ -182,7 +182,7 @@ private theorem weightedJoin_asymm {G : Digraph V} {g : V → ℤ} {H : Digraph 
       omega
     | inr x => exact asymm_def.mp hH huv hvu
 
-private theorem joined_consecutive {g : V → ℤ} {h : W → ℤ}
+theorem joined_consecutive {g : V → ℤ} {h : W → ℤ}
     (hg : IsConsecutiveLabeling g)
     (hh : Set.BijOn h Set.univ
       (Set.Icc ((Fintype.card V : ℤ) + 1) ((Fintype.card V : ℤ) + Fintype.card W))) :
@@ -246,7 +246,7 @@ private theorem labelSum_eq_zero {g : V → ℤ} (hg : IsConsecutiveLabeling g)
     omega
   simp [labelSum, he]
 
-private theorem ornament_weight_zero {G : Digraph V} {g : V → ℤ} {H : Digraph W}
+theorem ornament_weight_zero {G : Digraph V} {g : V → ℤ} {H : Digraph W}
     {h : W → ℤ} (hg : IsConsecutiveLabeling g) (hadm : AdmissibleWeights g H h) (x : W) :
     weight (weightedJoin G g H h) (joinLabels g h) (.inr x) = 0 := by
   classical
