@@ -60,14 +60,14 @@ private def groupSizes (w : α → ℤ) : Multiset ℕ :=
 private theorem mem_magnitudes (w : α → ℤ) (v : α) : (w v).natAbs ∈ magnitudes w :=
   mem_image.mpr ⟨v, mem_univ _, rfl⟩
 
-theorem split_group [DecidableEq α] (w : α → ℤ) (k : ℕ) :
+private theorem split_group [DecidableEq α] (w : α → ℤ) (k : ℕ) :
     (positive w k ∪ negative w k) = group w k := by
   classical
   ext v
   simp only [positive, negative, group, mem_union, mem_filter, mem_univ, true_and]
   exact (Int.natAbs_eq_iff).symm
 
-theorem disjoint_signs (w : α → ℤ) {k : ℕ} (hk : 0 < k) :
+private theorem disjoint_signs (w : α → ℤ) {k : ℕ} (hk : 0 < k) :
     Disjoint (positive w k) (negative w k) := by
   classical
   rw [Finset.disjoint_left]

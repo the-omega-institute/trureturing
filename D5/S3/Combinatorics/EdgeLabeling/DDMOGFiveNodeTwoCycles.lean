@@ -24,6 +24,9 @@ open DDMOGThreeNodeOrnaments
 open DDMOGThreeNodeOrnaments.OrnamentBlocks
 open AceskaLortRippergerSparsest14
 
+open private split_group disjoint_signs from
+  D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
+
 open private disjoint_groups sum_labels_on offset_sum_lower triple_sides eight_order_eq_five from
   D5.S3.Combinatorics.EdgeLabeling.DDMOGFiveNodeTwoCycles.BalanceBounds
 
