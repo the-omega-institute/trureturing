@@ -7,6 +7,7 @@
    digest: The 24 proper signed axis permutations admit exactly the mixtures of the two parity trace frames. -/
 
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.BigOperators
@@ -49,6 +50,25 @@ private theorem proper (r : Reference) :
   rcases r with ⟨odd, shift, s, t⟩
   cases odd <;> fin_cases shift <;> cases s <;> cases t <;>
     rw [Matrix.det_fin_three] <;> decide +kernel
+
+
+def signedRows (p : Axis → Axis) (s : Axis → Bool) : Matrix Axis Axis ℤ :=
+  fun i j => if j = p i then sign (s i) else 0
+
+/-- The labeled reference set is exactly the 24 proper signed axis permutations. -/
+theorem signed_axis_references :
+    (∀ r : Reference, (rotation r).transpose * rotation r = 1 ∧ (rotation r).det = 1) ∧
+    Function.Injective rotation ∧
+    (∀ (p : Axis → Axis) (s : Axis → Bool), Function.Injective p →
+      (signedRows p s).det = 1 → ∃ r : Reference, rotation r = signedRows p s) := by
+  refine ⟨proper, ?_, ?_⟩
+  · change ∀ (a b : Reference), rotation a = rotation b → a = b
+    decide +kernel
+  · classical
+    suffices h : ∀ p s, (∀ i j, p i = p j → i = j) →
+        (signedRows p s).det = 1 → ∃ r : Reference, rotation r = signedRows p s from h
+    simp_rw [Matrix.det_fin_three]
+    decide +kernel
 
 private theorem panel_gram_int (odd : Bool) (j k : Position) :
     ∑ r : Panel, coefficient (odd, r) j * coefficient (odd, r) k =
@@ -194,7 +214,7 @@ private theorem intersection_sum (w : Reference → ℝ) (even odd : Axis) :
   exact add_comm _ _
 
 /-- The nonnegative isotropic weights comprise the segment between the two parity uniforms. -/
-theorem isotropic_weights (w : Reference → ℝ) (hw : ∀ r, 0 ≤ w r) :
+private theorem isotropic_weights (w : Reference → ℝ) (hw : ∀ r, 0 ≤ w r) :
     (∀ j k, gram w j k = if j = k then 1 / 3 else 0) ↔
       ∃ α : ℝ, 0 ≤ α ∧ α ≤ 1 ∧
         ∀ r, w r = if r.1 then (1 - α) / 12 else α / 12 := by
@@ -232,7 +252,7 @@ theorem isotropic_weights (w : Reference → ℝ) (hw : ∀ r, 0 ≤ w r) :
     split_ifs <;> ring
 
 
-private def normSquared (A : Matrix Axis Axis ℝ) : ℝ :=
+def normSquared (A : Matrix Axis Axis ℝ) : ℝ :=
   ∑ j : Position, A j.1 j.2 ^ 2
 
 private def pairTerm (w : Reference → ℝ) (A B : Matrix Axis Axis ℝ) : ℝ :=
@@ -319,5 +339,205 @@ theorem trace_energy_iff (w : Reference → ℝ) (hw : ∀ r, 0 ≤ w r) :
       ∃ α : ℝ, 0 ≤ α ∧ α ≤ 1 ∧
         ∀ r, w r = if r.1 then (1 - α) / 12 else α / 12 :=
   (gram_iff_energy w).symm.trans (isotropic_weights w hw)
+
+
+private def parityPanel (odd : Bool) : Finset Reference :=
+  Finset.univ.map ⟨Prod.mk odd, fun _ _ h => congrArg Prod.snd h⟩
+
+private theorem mem_parityPanel (odd : Bool) (r : Reference) :
+    r ∈ parityPanel odd ↔ r.1 = odd := by
+  unfold parityPanel
+  rw [Finset.mem_map]
+  change (∃ a : Panel, a ∈ Finset.univ ∧ (odd, a) = r) ↔ r.1 = odd
+  constructor
+  · rintro ⟨a, _, heq⟩
+    exact (congrArg Prod.fst heq).symm
+  · intro heq
+    exact ⟨r.2, Finset.mem_univ _, Prod.ext heq.symm rfl⟩
+
+private theorem parityPanel_card (odd : Bool) : (parityPanel odd).card = 12 := by
+  rw [parityPanel, Finset.card_map]
+  decide +kernel
+
+noncomputable def supportSize (w : Reference → ℝ) : ℕ := (Finset.univ.filter fun r => w r ≠ 0).card
+
+theorem twelve_references :
+    (∀ w : Reference → ℝ, (∀ r, 0 ≤ w r) →
+      (∀ A, (∑ r, w r * readout r A ^ 2) = normSquared A / 3) →
+      12 ≤ supportSize w) ∧
+    ∃ w : Reference → ℝ, (∀ r, 0 ≤ w r) ∧
+      (∀ A, (∑ r, w r * readout r A ^ 2) = normSquared A / 3) ∧ supportSize w = 12 := by
+  classical
+  constructor
+  · intro w hw h
+    obtain ⟨α, _, _, formula⟩ := (trace_energy_iff w hw).mp h
+    have panel (p : Bool) (hp : (if p then (1 - α) / 12 else α / 12) ≠ 0) :
+        12 ≤ supportSize w := by
+      rw [← parityPanel_card p]
+      apply Finset.card_le_card
+      intro r hr
+      have eq := (mem_parityPanel p r).mp hr
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rw [formula, eq]; exact hp⟩
+    by_cases hα : α = 0
+    · exact panel true (by simp [hα])
+    · exact panel false (by simp [hα])
+  · let w (r : Reference) : ℝ := if r.1 then 0 else 1 / 12
+    have hw : ∀ r, 0 ≤ w r := by intro r; simp only [w]; split_ifs <;> norm_num
+    refine ⟨w, hw, (trace_energy_iff w hw).mpr ⟨1, by norm_num, le_rfl, ?_⟩, ?_⟩
+    · intro r
+      simp [w]
+    · unfold supportSize
+      rw [show (Finset.univ.filter fun r => w r ≠ 0) = parityPanel false by
+        ext r
+        rw [Finset.mem_filter, mem_parityPanel]
+        cases r with
+        | mk b s => cases b <;> norm_num [w]]
+      exact parityPanel_card false
+
+
+def dual (odd : Bool) (r : Panel) : Matrix Axis Axis ℝ :=
+  (rotation (odd, r)).transpose.map (Int.castRingHom ℝ)
+
+private theorem readout_dual (odd : Bool) (a b : Panel) :
+    readout (odd, a) (dual odd b) = if a = b then 3 else if a.1 = b.1 then -1 else 0 := by
+  rw [readout_sum]
+  change (∑ j : Position, (coefficient (odd, a) j : ℝ) * (coefficient (odd, b) j : ℝ)) = _
+  have h := congrArg (fun x : ℤ => (x : ℝ)) (panel_row_products odd a b)
+  split_ifs at h ⊢ <;> push_cast at h <;> exact h
+
+private theorem normSquared_dual (odd : Bool) (r : Panel) : normSquared (dual odd r) = 3 := by
+  calc
+    normSquared (dual odd r) = readout (odd, r) (dual odd r) := by
+      rw [readout_sum]
+      unfold normSquared
+      apply Finset.sum_congr rfl
+      rintro ⟨i, j⟩ _
+      simp only [dual, rotation, Matrix.map_apply, Matrix.transpose_apply, Int.coe_castRingHom, pow_two]
+    _ = 3 := by rw [readout_dual, ite_eq_left rfl]
+
+def remainingEnergy (odd : Bool) (dropped : Finset Panel) (A : Matrix Axis Axis ℝ) : ℝ :=
+  ∑ r ∈ Finset.univ \ dropped, readout (odd, r) A ^ 2
+
+private theorem one_loss_energy (odd : Bool) (r : Panel) (A : Matrix Axis Axis ℝ) :
+    remainingEnergy odd {r} A = 4 * normSquared A - readout (odd, r) A ^ 2 := by
+  have h := Finset.sum_erase_add (s := (Finset.univ : Finset Panel))
+    (f := fun a => readout (odd, a) A ^ 2) (Finset.mem_univ r)
+  rw [show (∑ a : Panel, readout (odd, a) A ^ 2) = 4 * normSquared A by
+    simpa only [pow_two, normSquared] using panel_energy odd A A] at h
+  simpa [remainingEnergy, Finset.sdiff_singleton_eq_erase] using eq_sub_of_add_eq h
+
+/-- The remaining analysis map after losing one reading has squared gains 1 and 4 at its extrema. -/
+theorem one_erasure_sharp (odd : Bool) (r : Panel) :
+    (∀ A, normSquared A ≤ remainingEnergy odd {r} A ∧
+      remainingEnergy odd {r} A ≤ 4 * normSquared A) ∧
+    (∃ A, A ≠ 0 ∧ remainingEnergy odd {r} A = normSquared A) ∧
+    (∃ A, A ≠ 0 ∧ remainingEnergy odd {r} A = 4 * normSquared A) := by
+  have dual_nonzero (a : Panel) : dual odd a ≠ 0 := by
+    intro heq
+    have h := normSquared_dual odd a
+    rw [heq] at h
+    norm_num [normSquared] at h
+  refine ⟨?_, ⟨dual odd r, dual_nonzero r, ?_⟩, ?_⟩
+  · intro A
+    have h := Finset.sum_mul_sq_le_sq_mul_sq
+      (Finset.univ : Finset Position) (fun j => (coefficient (odd, r) j : ℝ))
+      (fun j => A j.1 j.2)
+    change _ ≤ normSquared (dual odd r) * normSquared A at h
+    rw [normSquared_dual, ← readout_sum] at h
+    rw [one_loss_energy]
+    constructor <;> linarith only [h, sq_nonneg (readout (odd, r) A)]
+  · rw [one_loss_energy, readout_dual, normSquared_dual, ite_eq_left rfl]
+    norm_num
+  · let a : Panel := (r.1 + 1, r.2)
+    have hne : r.1 ≠ a.1 := by
+      have h : ∀ i : Axis, i ≠ i + 1 := by decide +kernel
+      exact h r.1
+    have hne' : r ≠ a := fun h => hne (congrArg Prod.fst h)
+    refine ⟨dual odd a, dual_nonzero a, ?_⟩
+    rw [one_loss_energy, readout_dual, ite_eq_right hne', ite_eq_right hne]
+    ring
+
+
+private theorem readout_add (r : Reference) (A B : Matrix Axis Axis ℝ) :
+    readout r (A + B) = readout r A + readout r B := by
+  simp_rw [readout_sum, Matrix.add_apply, mul_add, Finset.sum_add_distrib]
+
+private theorem readout_sub (r : Reference) (A B : Matrix Axis Axis ℝ) :
+    readout r (A - B) = readout r A - readout r B := by
+  simp_rw [readout_sum, Matrix.sub_apply, mul_sub, Finset.sum_sub_distrib]
+
+private theorem readout_smul (r : Reference) (c : ℝ) (A : Matrix Axis Axis ℝ) :
+    readout r (c • A) = c * readout r A := by
+  simp_rw [readout_sum, Matrix.smul_apply, smul_eq_mul, mul_left_comm _ c, ← Finset.mul_sum]
+
+private theorem two_term_reconstruction (odd : Bool) (a b : Panel) (hab : a ≠ b)
+    (A : Matrix Axis Axis ℝ)
+    (survival : ∀ r, r ≠ a → r ≠ b → readout (odd, r) A = 0) :
+    A = (1 / 4 : ℝ) • (readout (odd, a) A • dual odd a + readout (odd, b) A • dual odd b) := by
+  have hb : b ∈ (Finset.univ : Finset Panel).erase a := by
+    exact Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ _⟩
+  let term (r : Panel) := readout (odd, r) A • dual odd r
+  have sum0 : ∑ r ∈ ((Finset.univ : Finset Panel).erase a).erase b, term r = 0 := by
+    apply Finset.sum_eq_zero
+    intro r hr
+    have hb' := Finset.mem_erase.mp hr
+    have ha' := Finset.mem_erase.mp hb'.2
+    simp only [term, survival r ha'.1 hb'.1, zero_smul]
+  calc
+    A = (1 / 4 : ℝ) • ∑ r, term r := reconstruct odd A
+    _ = _ := by
+      rw [← Finset.sum_erase_add (s := (Finset.univ : Finset Panel)) (f := term) (Finset.mem_univ a),
+        ← Finset.sum_erase_add (s := (Finset.univ : Finset Panel).erase a) (f := term) hb, sum0]
+      simp only [zero_add, term, add_comm]
+
+/-- Dropping two distinct rows has a one-dimensional kernel precisely for one unsigned support. -/
+theorem two_erasure_kernel (odd : Bool) (a b : Panel) (hab : a ≠ b) :
+    (a.1 = b.1 → dual odd a - dual odd b ≠ 0) ∧
+    ∀ A : Matrix Axis Axis ℝ,
+      (∀ r, r ≠ a → r ≠ b → readout (odd, r) A = 0) ↔
+        if a.1 = b.1 then ∃ c : ℝ, A = c • (dual odd a - dual odd b) else A = 0 := by
+  have cross (h : a.1 = b.1) :
+      readout (odd, a) (dual odd b) = -1 ∧ readout (odd, b) (dual odd a) = -1 := by
+    constructor
+    · rw [readout_dual, ite_eq_right hab, ite_eq_left h]
+    · rw [readout_dual, ite_eq_right hab.symm, ite_eq_left h.symm]
+  constructor
+  · intro hs hzero
+    have h := congrArg (readout (odd, a)) hzero
+    rw [readout_sub, (cross hs).1, readout_dual, ite_eq_left rfl] at h
+    norm_num [readout] at h
+  · intro A
+    constructor
+    · intro hz
+      have e := two_term_reconstruction odd a b hab A hz
+      have ea := congrArg (readout (odd, a)) e
+      have eb := congrArg (readout (odd, b)) e
+      by_cases hs : a.1 = b.1
+      · rw [ite_eq_left hs]
+        rw [readout_smul, readout_add, readout_smul, readout_smul, (cross hs).1,
+          readout_dual, ite_eq_left rfl] at ea
+        have rel : readout (odd, b) A = -readout (odd, a) A := by linarith only [ea]
+        refine ⟨(1 / 4 : ℝ) * readout (odd, a) A, ?_⟩
+        calc
+          A = _ := e
+          _ = _ := by rw [rel, neg_smul, ← sub_eq_add_neg, ← smul_sub, smul_smul]
+      · rw [ite_eq_right hs]
+        have zero1 : readout (odd, a) A = 0 := by
+          simp only [readout_smul, readout_add, readout_dual, ite_eq_right hab, ite_eq_right hs,
+            ite_true] at ea
+          linarith only [ea]
+        have zero2 : readout (odd, b) A = 0 := by
+          simp only [readout_smul, readout_add, readout_dual, ite_eq_right hab.symm,
+            ite_eq_right (Ne.symm hs), ite_true] at eb
+          linarith only [eb]
+        simpa only [zero1, zero2, zero_smul, add_zero, smul_zero] using e
+    · by_cases hs : a.1 = b.1
+      · rw [ite_eq_left hs]
+        rintro ⟨c, rfl⟩ r hra hrb
+        simp only [readout_smul, readout_sub, readout_dual, ite_eq_right hra,
+          ite_eq_right hrb, hs, sub_self, mul_zero]
+      · rw [ite_eq_right hs]
+        rintro rfl r _ _
+        simp [readout]
 
 end D5.S3.Geometry.UnitQuaternions.Holonomy.OctantTraceFrame
