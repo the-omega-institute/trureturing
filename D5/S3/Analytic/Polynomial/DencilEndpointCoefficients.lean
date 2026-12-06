@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Analytic/Polynomial/DencilEndpointCoefficients
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilEndpointFinite23.odd_endpoint_minimum_le_23; instance=D5/S3/Analytic/Polynomial/DencilEndpointFinite.degree_5_checked
    digest: Dense integer coefficient recurrence for Dencil's endpoint certificate. -/
 import D5.S3.Analytic.Polynomial.DencilEndpointCertificate
 

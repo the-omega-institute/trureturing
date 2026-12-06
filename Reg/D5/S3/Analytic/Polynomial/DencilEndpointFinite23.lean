@@ -3,11 +3,13 @@ import D5.S3.Analytic.Polynomial.DencilEndpointFinite23
 import Mathlib.Tactic.Linarith
 import Reg.Support.SingleDependentReadout
 
+/-! Source-bound registration for an endpoint certificate theorem. -/
+
 namespace Reg.D5.S3.Analytic.Polynomial.DencilEndpointFinite23
 
 open _root_.D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open LeanInformationAudit Polynomial
+open LeanInformationAudit _root_.Polynomial
 
 noncomputable section
 
@@ -32,7 +34,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   change (Q 2 3).eval (-1) ≤ (Q 2 3).eval (-1) - 1 at hbad
   linarith
 
-private theorem dependence : ObservationalDependence signature actual := by
+theorem dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨⟨3, (3 / 2 : ℝ)⟩, -1, 1, ?_⟩
   intro he
@@ -51,7 +53,7 @@ def family : Registration arena (type_of% @odd_endpoint_minimum_le_23) where
 
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@odd_endpoint_minimum_le_23) (Realization signature) Unit Unit where
+      (@odd_endpoint_minimum_le_23) (Realization signature) (type_of% ℝ) Unit where
   unitName := `Reg.D5.S3.Analytic.Polynomial.DencilEndpointFinite23.unit
   realizationName := `Reg.D5.S3.Analytic.Polynomial.DencilEndpointFinite23.family
   realizationSource := none
@@ -73,7 +75,8 @@ def registration :
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
+        "body", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]

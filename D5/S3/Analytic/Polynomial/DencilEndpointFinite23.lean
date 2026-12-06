@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Analytic/Polynomial/DencilEndpointFinite23
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=terminal=gid:D5/S3/Analytic/Polynomial/DencilEndpointFinite23.odd_endpoint_minimum_le_23; instance=D5/S3/Analytic/Polynomial/DencilEndpointFinite23.degree_23_checked
    digest: Extend the finite Dencil endpoint comparison through odd degree 23. -/
 import D5.S3.Analytic.Polynomial.DencilEndpointFiniteUpper
 import D5.S3.Analytic.Polynomial.DencilEndpointReplay

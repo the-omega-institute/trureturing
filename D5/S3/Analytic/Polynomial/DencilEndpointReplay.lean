@@ -3,7 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilEndpointFinite23.odd_endpoint_minimum_le_23; instance=D5/S3/Analytic/Polynomial/DencilEndpointFinite23.degree_23_checked
    digest: Stage exact coefficient and subdivision equations for Dencil's finite certificates. -/
 import D5.S3.Analytic.Polynomial.DencilEndpointCoefficients
 
