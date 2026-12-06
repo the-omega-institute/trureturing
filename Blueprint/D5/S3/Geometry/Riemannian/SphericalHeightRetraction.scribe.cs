@@ -26,6 +26,8 @@ internal sealed class SphericalHeightRetractionDocument : IScribeDocumentDefinit
                 "For η > 2 and a nonpolar point, the factor d(t) + 1 + ηt increases strictly up to t = 0 because d(t) is nondecreasing on [−1,0]. It vanishes at c and is positive for t ≥ 0. Thus the new height exceeds t for t < c, equals t at c, and is smaller for t > c."),
             Node("step-at-critical", "Reflection on the critical latitude", "step_at_critical", DescribeRole.Theorem,
                 "On the latitude of height c the step sends x to 2cp − x. In the decomposition x = cp + v with v orthogonal to p, the axial component stays fixed and the transverse component changes to −v."),
+            Node("two-cycle-height", "The height of every genuine two-cycle", "two_cycle_height", DescribeRole.Theorem,
+                "If two distinct points exchange, symmetry of their mutual inner product forces the two normalization factors d to coincide. Their squared factors give the same q, since η > 0. Subtracting the two height equations gives (d + 1) times their height difference equal to zero. The heights coincide, so strict descent excludes η ≤ 2 and the height comparison forces both heights to be c."),
             Node("critical-two-cycle", "An explicit period-two orbit", "critical_two_cycle", DescribeRole.Theorem,
                 "Let u be a unit vector orthogonal to p and write a = √(1 − c²). The two unit points cp + au and cp − au both have height c and are distinct since a > 0. At height c the transverse coefficient (1 + ηc)/d(c) is −1. The height stays at c, so the step exchanges these points."),
             Node("universal-descent-iff", "The sharp universal descent interval", "universal_descent_iff", DescribeRole.Theorem,
