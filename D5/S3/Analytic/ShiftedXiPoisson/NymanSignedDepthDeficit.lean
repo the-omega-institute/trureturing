@@ -7,6 +7,7 @@
    digest: Determine the signed first correction for a repeated maximal depth rate. -/
 
 import D5.S3.Analytic.ShiftedXiPoisson.NymanUniformDepthDeficit
+import Mathlib.Data.Nat.Choose.Basic
 
 /-! # Signed correction at a repeated maximal depth rate -/
 
