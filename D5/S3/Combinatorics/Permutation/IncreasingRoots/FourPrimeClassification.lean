@@ -4,21 +4,22 @@
    mirror-E: none(waiver:general-structural-theorem)
    anchors: []
    utility: none
-   digest: Every proper-divisor upset at length four times an odd prime is an increasing-root profile. -/
+   digest: Realizes every proper-divisor upset at length four times an odd prime. -/
 
 import D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
 import Batteries.Tactic.OpenPrivate
 import Mathlib.Data.Nat.Prime.Basic
+
+/-! # Increasing-root profiles at four times an odd prime -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Permutation.IncreasingRoots.FourPrimeClassification
 
-open D5.S3.Combinatorics.Permutation.IncreasingRoots
-open ExactClassification (ProperDivisorUpset)
-open private Shape Shape.mk Shape.length Shape.profile Shape.cutCount properDivisors shapePermutation
-  shape_profile actual_upset from D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
+open private Shape Shape.mk Shape.length Shape.profile Shape.cutCount proper_mem
+  shapePermutation shape_profile from
+  D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
 
 private abbrev Proper (n k : ℕ) : Prop := 1 < k ∧ k < n ∧ k ∣ n
 
@@ -34,7 +35,7 @@ private theorem proper_iff {q k : ℕ} (hq : q.Prime) (hthree : 3 ≤ q) :
       rcases hc with rfl | rfl | rfl | rfl <;> norm_num at *
     rcases (Nat.dvd_prime hq).mp hb with rfl | rfl <;>
       rcases ha' with rfl | rfl | rfl <;> simp_all
-  · rintro (rfl | rfl | rfl | rfl)
+  · rintro (he | he | he | he) <;> subst k
     · exact ⟨by omega, by omega, ⟨2 * q, by omega⟩⟩
     · exact ⟨by omega, by omega, dvd_mul_right 4 q⟩
     · exact ⟨by omega, by omega, dvd_mul_left q 4⟩
@@ -49,7 +50,7 @@ private theorem realize_shape {n : ℕ} (hn : 0 < n) (U : Set ℕ)
   ext k
   change (k ∈ Shape.profile n w) ↔ k ∈ U
   have hfilter : k ∈ Shape.profile n w ↔ Proper n k ∧ Shape.cutCount w (n / k) ≤ k := by
-    simp [Shape.profile, properDivisors, Proper, Nat.dvd_iff_mod_eq_zero, and_left_comm]
+    simp only [Shape.profile, List.mem_filter, decide_eq_true_eq, proper_mem, Proper]
   rw [hfilter]
   exact ⟨fun h => (hscore k h.1).mp h.2, fun h => ⟨hU h, (hscore k (hU h)).mpr h⟩⟩
 
@@ -67,17 +68,17 @@ private theorem realize_principal {n d : ℕ} (hn : 0 < n) (hd : 0 < d) (hdn : d
   have htpos : 0 < n / k := by
     apply Nat.pos_of_ne_zero
     intro h
-    simp [h, hn.ne'] at ht
+    simp [h] at ht
+    exact hn.ne' ht.symm
   let c := (n / d) ⌈/⌉ (n / k)
   have hc : n / d ≤ (n / k) * c := (ceilDiv_le_iff_le_mul htpos).mp le_rfl
   have hbound : k ≤ d * c := by
-    apply Nat.le_of_mul_le_mul_left (a := n / k)
-    · calc
+    refine Nat.le_of_mul_le_mul_left ?_ htpos
+    calc
         (n / k) * k = n := by simpa [Nat.mul_comm] using ht
         _ = d * (n / d) := hwidth.symm
         _ ≤ d * ((n / k) * c) := Nat.mul_le_mul_left d hc
         _ = (n / k) * (d * c) := by ac_rfl
-    · exact htpos
   change Shape.cutCount w (n / k) ≤ k ↔ d ∣ k
   simp only [Shape.cutCount, w, List.map_replicate, List.sum_replicate, nsmul_eq_mul]
   change d * c ≤ k ↔ d ∣ k
@@ -90,7 +91,8 @@ private theorem realize_principal {n d : ℕ} (hn : 0 < n) (hd : 0 < d) (hdn : d
       calc
         d * (n / d) = n := hwidth
         _ = k * (n / k) := ht.symm
-        _ = d * ((n / k) * m) := by conv_lhs => rw [hm]; ac_rfl
+        _ = (d * m) * (n / k) := congrArg (· * (n / k)) hm
+        _ = d * ((n / k) * m) := by ac_rfl
     have hcm : c ≤ m := (ceilDiv_le_iff_le_mul htpos).mpr hsize.le
     rw [hm]
     exact Nat.mul_le_mul_left d hcm
@@ -140,10 +142,14 @@ private theorem realize_four_prime_double_prime {q : ℕ} (hq : q.Prime) (hthree
       ceil_eq (by omega) (by omega) (by omega)
     norm_num [ha, hb, h4]
   · obtain ⟨r, hr⟩ := hodd
-    simp only [hprime, iff_true, Nat.ceilDiv_eq_add_pred_div]
-    omega
-  · simp only [hdouble, iff_true, Nat.ceilDiv_eq_add_pred_div]
-    omega
+    have hcount : ((2 * q + 1) ⌈/⌉ 4) + (1 ⌈/⌉ 4) = (q + 3) / 2 := by
+      simp only [Nat.ceilDiv_eq_add_pred_div]
+      omega
+    exact iff_of_true (by rw [hcount]; omega) hprime
+  · have hcount : ((2 * q + 1) ⌈/⌉ 2) + (1 ⌈/⌉ 2) = q + 2 := by
+      simp only [Nat.ceilDiv_eq_add_pred_div]
+      omega
+    exact iff_of_true (by rw [hcount]; omega) hdouble
 
 private theorem realize_four_double_prime {q : ℕ} (hq : q.Prime) (hthree : 3 ≤ q)
     (hodd : Odd q) (U : Set ℕ) (hU : U ⊆ {k | Proper (4 * q) k})
@@ -166,19 +172,23 @@ private theorem realize_four_double_prime {q : ℕ} (hq : q.Prime) (hthree : 3 �
     have hcb : b ⌈/⌉ (2 * q) = 1 := ceil_eq (by omega) (by have := hb.1; omega)
       (by have := hb.2; omega)
     norm_num [hca, hcb, h2]
-  · have hca : a ⌈/⌉ q = 3 := ceil_eq (by omega) (by have := ha.1; omega) ha.2
+  · have hca : a ⌈/⌉ q = 3 := ceil_eq (by omega) (by have := ha.1; omega) (by have := ha.2; omega)
     have hcb : b ⌈/⌉ q = 1 := ceil_eq (by omega) (by have := hb.1; omega) (by simpa using hb.2)
     norm_num [hca, hcb, h4]
   · obtain ⟨r, hr⟩ := hodd
-    simp only [hprime, iff_false, Nat.ceilDiv_eq_add_pred_div, a, b]
-    split <;> omega
+    have hcount : (a ⌈/⌉ 4) + (b ⌈/⌉ 4) = q + 1 := by
+      simp only [Nat.ceilDiv_eq_add_pred_div, a, b]
+      split <;> omega
+    exact iff_of_false (by rw [hcount]; omega) hprime
   · obtain ⟨r, hr⟩ := hodd
-    simp only [hdouble, iff_true, Nat.ceilDiv_eq_add_pred_div, a, b]
-    split <;> omega
+    have hcount : (a ⌈/⌉ 2) + (b ⌈/⌉ 2) = 2 * q := by
+      simp only [Nat.ceilDiv_eq_add_pred_div, a, b]
+      split <;> omega
+    exact iff_of_true (hcount.le) hdouble
 
 /-- At four times any odd prime, every proper-divisor upset occurs as an exact profile. -/
 theorem all_upsets_four_mul_prime {q : ℕ} (hq : q.Prime) (hodd : Odd q)
-    {U : Set ℕ} (hU : ProperDivisorUpset (4 * q) U) :
+    {U : Set ℕ} (hU : ExactClassification.ProperDivisorUpset (4 * q) U) :
     ∃ π : Equiv.Perm (Fin (4 * q)), RootProfile π = U := by
   obtain ⟨r, hr⟩ := hodd
   have hthree : 3 ≤ q := by have := hq.two_le; omega
@@ -197,8 +207,7 @@ theorem all_upsets_four_mul_prime {q : ℕ} (hq : q.Prime) (hodd : Odd q)
     intro h
     have := Nat.le_of_dvd (by decide : 0 < 4) h
     have he : q = 3 := by omega
-    subst q
-    exact (by decide : ¬ 3 ∣ 4) h
+    exact (by decide : ¬ 3 ∣ 4) (he ▸ h)
   have hdoubleTwo : ¬ 2 * q ∣ 2 := fun h => by have := Nat.le_of_dvd (by decide) h; omega
   have hdoubleFour : ¬ 2 * q ∣ 4 := fun h => by have := Nat.le_of_dvd (by decide) h; omega
   have hdoublePrime : ¬ 2 * q ∣ q := fun h => by have := Nat.le_of_dvd (by omega) h; omega
