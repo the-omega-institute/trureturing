@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Topology/QuadraticProbeSampling.absolute_sampling_optimal
 
 *Commentary.*
 
-The minimum is zero in dimension zero. In positive dimension it is n+1 for alternating b and n for nonalternating b. The theorem includes both an identifying finite set attaining that count and the lower bound for every identifying finite set; it therefore retains the empty-probe boundary together with the positive-dimensional reconstruction theorem.
+The minimum is zero in dimension zero. In positive dimension it is n+1 for alternating b and n for nonalternating b. The theorem includes both an identifying finite set attaining that count and the lower bound for every identifying finite set; it therefore retains the empty-probe boundary together with the positive-dimensional reconstruction theorem. Symmetry is derived from the enhancement law by interchanging its two inputs, so the unified theorem needs no separate symmetry hypothesis.
 
 **Theorem 1.2 (A basis suffices for normalized phase samples).**
 
@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Topology/QuadraticProbeSampling.normalized_sampling_optim
 
 *Commentary.*
 
-Normalized response tuples identify the enhancement exactly when the probes span H. A basis gives n normalized phase samples, and every identifying finite set has at least n. The empty basis handles dimension zero. If normalized ratios are obtained from absolute measurements, the zero-background reference must additionally be acquired; n counts the normalized phase samples themselves.
+Normalized response tuples identify the enhancement exactly when the probes span H. A basis gives n normalized phase samples, and every identifying finite set has at least n. The empty basis handles dimension zero. If a nonempty tuple of normalized ratios is obtained from absolute measurements, the zero-background reference must additionally be acquired; n counts the normalized phase samples themselves.
 
 **Theorem 1.3 (Lower bounds for absolute sampling).**
 
