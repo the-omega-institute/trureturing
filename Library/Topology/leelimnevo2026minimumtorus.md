@@ -2392,6 +2392,22 @@ active labels. This and the four-component case remain open.
 
 [Two-side exclusion and pentagon restriction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7449059044)
 
+In the two-edge matching case, suppose the nine faces of a
+seven-label torus puncture span the exterior boundary space.
+The two original triangle links must have nonzero common
+boundary. If both links are closed, the two reverse pentagon
+orders and a canceled transverse edge force three disjoint
+bare edges. The original link circuits connect the three
+endpoints at each of two transverse levels. The matching
+localizations would realize two independent transport
+differences at both levels. The exact rational check on the
+six punctures rules this out. With arbitrary common boundary,
+the two orders also cannot use just one transverse bare edge
+each if every bare edge used by the active localizations has
+period outside the puncture plane.
+
+[Signed transport proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7456066563)
+
 
 ### Higher localization chain ranks with minimal apex supports
 
