@@ -969,6 +969,9 @@ namespace Packing
 export DDMOGWeightedFourSites
   (sum_minimum sum_Ico_offset ActualLabel label_bounds site_bounds TriplePacking triple_packing_exists)
 
+export DDMOGWeightedFourSites.TriplePacking
+  (first second last sign magnitude first_weight second_weight last_weight ordered add cover)
+
 end Packing
 
 namespace ArcData

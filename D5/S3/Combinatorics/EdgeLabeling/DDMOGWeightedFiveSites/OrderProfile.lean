@@ -25,10 +25,11 @@ open DDMOGWeightedThreeSites.OrderBounds
     weight_eq_neighbor_sums)
 open DDMOGWeightedThreeSites.Threshold (pad pad_attachment)
 open DDMOGWeightedThreeSites.Threshold.CoreData (label label_bijOn)
-open DDMOGWeightedFourSites.Saturation (degree_saturation site_sizes)
-open DDMOGWeightedFourSites.Packing
-  (ActualLabel label_bounds site_bounds TriplePacking triple_packing_exists sum_minimum sum_Ico_offset)
-open DDMOGWeightedFourSites.ArcData (ofArcs edgeCount_ofArcs)
+open DDMOGWeightedFourSites
+open Saturation (degree_saturation site_sizes)
+open Packing (ActualLabel label_bounds site_bounds TriplePacking triple_packing_exists
+  sum_minimum sum_Ico_offset)
+open ArcData (ofArcs edgeCount_ofArcs)
 
 private structure Triple where
   first : ℕ
@@ -114,7 +115,8 @@ private theorem signedOrders_complete (weights : List ℤ) (available : List ℕ
       refine ⟨s.natAbs, hs, s, decision, List.mem_map.mpr ⟨w :: tail, ?_, rfl⟩⟩
       rw [add_sub_cancel_left]
       exact ih _ nd.2 fun t ht =>
-        (List.mem_erase_of_ne (fun he : t.natAbs = s.natAbs => nd.1 (he ▸ List.mem_map_of_mem ht))).mpr
+        (List.mem_erase_of_ne (fun he : t.natAbs = s.natAbs =>
+          nd.1 (he ▸ List.mem_map_of_mem ht))).mpr
           (within t (List.mem_cons_of_mem _ ht))
 
 private def rowWeight (t : Triple) (s : ℤ) (a : ℕ) : ℤ :=
@@ -349,8 +351,8 @@ private theorem reject_profile (n k : ℕ) (cases : List (RejectedPacking n))
   obtain ⟨c, _, rfl⟩ := List.mem_map.mp ht
   simp [c.property]
 
-set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 12000 in
+set_option maxHeartbeats 12000000 in
 -- Each packing is checked by a separate kernel reduction.
 private def packings_6_19 : List (RejectedPacking 6) :=
   [⟨0x65eac411762ecd4d5c7, by decide +kernel⟩, ⟨0x6609c35777a2cc555c7, by decide +kernel⟩,
@@ -358,14 +360,14 @@ private def packings_6_19 : List (RejectedPacking 6) :=
     ⟨0x65cbc41176aacf3d589, by decide +kernel⟩, ⟨0x65eac357781ece45589, by decide +kernel⟩,
     ⟨0x65acc4117726cf3d56a, by decide +kernel⟩, ⟨0x65acc3d3781ece4556a, by decide +kernel⟩]
 
-set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 12000 in
+set_option maxHeartbeats 12000000 in
 -- Compare the decoded rows to the complete generator.
 private theorem check_6_19 : searchProfile 6 19 = false :=
   reject_profile 6 19 packings_6_19 (by decide +kernel)
 
-set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 12000 in
+set_option maxHeartbeats 12000000 in
 -- Each packing is checked by a separate kernel reduction.
 private def packings_6_20 : List (RejectedPacking 6) :=
   [⟨0x6a0acc5186aeee4d9e7, by decide +kernel⟩, ⟨0x6a29cb978822ed559e7, by decide +kernel⟩,
@@ -438,14 +440,14 @@ private def packings_6_20 : List (RejectedPacking 6) :=
     ⟨0x69cccc1386aeef44547, by decide +kernel⟩, ⟨0x69ebcb598822ee4c547, by decide +kernel⟩,
     ⟨0x69ebcb59872af03c528, by decide +kernel⟩, ⟨0x69cccbd586aef03c528, by decide +kernel⟩]
 
-set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 12000 in
+set_option maxHeartbeats 12000000 in
 -- Compare the decoded rows to the complete generator.
 private theorem check_6_20 : searchProfile 6 20 = false :=
   reject_profile 6 20 packings_6_20 (by decide +kernel)
 
-set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 12000 in
+set_option maxHeartbeats 12000000 in
 -- Each packing is checked by a separate kernel reduction.
 private def packings_7_20 : List (RejectedPacking 7) :=
   [⟨0x6e0bd45396b30e55de8, by decide +kernel⟩, ⟨0x6e2ad39998270d5dde8, by decide +kernel⟩,
@@ -453,8 +455,8 @@ private def packings_7_20 : List (RejectedPacking 7) :=
     ⟨0x6decd453972f1045daa, by decide +kernel⟩, ⟨0x6e0bd39998a30f4ddaa, by decide +kernel⟩,
     ⟨0x6dcdd45397ab1045d8b, by decide +kernel⟩, ⟨0x6dcdd41598a30f4dd8b, by decide +kernel⟩]
 
-set_option maxHeartbeats 12000000 in
 set_option maxRecDepth 12000 in
+set_option maxHeartbeats 12000000 in
 -- Compare the decoded rows to the complete generator.
 private theorem check_7_20 : searchProfile 7 20 = false :=
   reject_profile 7 20 packings_7_20 (by decide +kernel)
@@ -613,25 +615,25 @@ private theorem active_successor {H : Digraph W} {h : W → ℤ} {n : ℕ}
 private theorem signed_total {w : W → ℤ} {n k : ℕ} {e : W ≃ Fin k}
     (P : TriplePacking n e w ((magnitudes w).erase 0))
     (zero : ∑ x : ↥(active w), w x = 0) :
-    ∑ i, P.sign i = 0 := by
+    ∑ i, Packing.sign P i = 0 := by
   classical
   let T := (magnitudes w).erase 0
   let L := ActualLabel n e
-  have group_sum (i : T) : (∑ x ∈ group w i.val, w x) = P.sign i := by
-    have cover : group w i.val = {P.first i, P.second i, P.last i} := by
+  have group_sum (i : T) : (∑ x ∈ group w i.val, w x) = Packing.sign P i := by
+    have cover : group w i.val = {Packing.first P i, Packing.second P i, Packing.last P i} := by
       ext x
-      simp [P.cover i x]
-    have h₁ : L (P.first i) < L (P.second i) := P.ordered i
-    have h₂ : L (P.second i) < L (P.last i) := by
-      have := (label_bounds (n := n) e (P.first i)).1
-      have := P.add i
+      simp [Packing.cover P i x]
+    have h₁ : L (Packing.first P i) < L (Packing.second P i) := Packing.ordered P i
+    have h₂ : L (Packing.second P i) < L (Packing.last P i) := by
+      have := (label_bounds (n := n) e (Packing.first P i)).1
+      have := Packing.add P i
       dsimp [L] at *
       omega
-    have h₁₂ : P.first i ≠ P.second i := fun eq => h₁.ne (congrArg L eq)
-    have h₂₃ : P.second i ≠ P.last i := fun eq => h₂.ne (congrArg L eq)
-    have h₁₃ : P.first i ≠ P.last i := fun eq => (h₁.trans h₂).ne (congrArg L eq)
+    have h₁₂ : Packing.first P i ≠ Packing.second P i := fun eq => h₁.ne (congrArg L eq)
+    have h₂₃ : Packing.second P i ≠ Packing.last P i := fun eq => h₂.ne (congrArg L eq)
+    have h₁₃ : Packing.first P i ≠ Packing.last P i := fun eq => (h₁.trans h₂).ne (congrArg L eq)
     rw [cover, sum_insert (by simp [h₁₂, h₁₃]), sum_insert (by simp [h₂₃]), sum_singleton,
-      P.first_weight, P.second_weight, P.last_weight]
+      (Packing.first_weight P), (Packing.second_weight P), (Packing.last_weight P)]
     omega
   have group_active (i : T) : (active w).filter (fun x => (w x).natAbs = i.val) =
       group w i.val := by
@@ -671,10 +673,10 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
     exact Nat.add_left_cancel (Nat.add_right_cancel eq)
   have sameSite {i j : T} {v : W} (hi : v ∈ group w i.val) (hj : v ∈ group w j.val) : i = j :=
     Subtype.ext ((mem_filter.mp hi).2.symm.trans (mem_filter.mp hj).2)
-  have mf (i : T) := (P.cover i (P.first i)).mpr (Or.inl rfl)
-  have ms (i : T) := (P.cover i (P.second i)).mpr (Or.inr (Or.inl rfl))
-  have ml (i : T) := (P.cover i (P.last i)).mpr (Or.inr (Or.inr rfl))
-  let pair : T ⊕ T → W := Sum.elim P.first P.second
+  have mf (i : T) := (Packing.cover P i (Packing.first P i)).mpr (Or.inl rfl)
+  have ms (i : T) := (Packing.cover P i (Packing.second P i)).mpr (Or.inr (Or.inl rfl))
+  have ml (i : T) := (Packing.cover P i (Packing.last P i)).mpr (Or.inr (Or.inr rfl))
+  let pair : T ⊕ T → W := Sum.elim Packing.first P (Packing.second P)
   have pinj : Function.Injective (L ∘ pair) := by
     intro i j eq
     have h := linj eq
@@ -682,14 +684,14 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
       Sum.elim_inr] at h
     · exact congrArg Sum.inl (sameSite (mf i) (h ▸ mf j))
     · have ij := sameSite (mf i) (h ▸ ms j)
-      exact ((P.ordered i).ne (congrArg L (h.trans (congrArg P.second ij.symm)))).elim
+      exact ((Packing.ordered P i).ne (congrArg L (h.trans (congrArg Packing.second P ij.symm)))).elim
     · have ij := sameSite (ms i) (h ▸ mf j)
-      exact ((P.ordered i).ne' (congrArg L (h.trans (congrArg P.first ij.symm)))).elim
+      exact ((Packing.ordered P i).ne' (congrArg L (h.trans (congrArg Packing.first P ij.symm)))).elim
     · exact congrArg Sum.inr (sameSite (ms i) (h ▸ ms j))
-  have linjLast : Function.Injective (L ∘ P.last) := fun i j eq =>
+  have linjLast : Function.Injective (L ∘ (Packing.last P)) := fun i j eq =>
     sameSite (ml i) (linj eq ▸ ml j)
   let A := univ.image (L ∘ pair)
-  let B := univ.image (L ∘ P.last)
+  let B := univ.image (L ∘ (Packing.last P))
   have cardA : A.card = 10 := by simp [A, T, card_image_of_injective _ pinj, sites]
   have cardB : B.card = 5 := by simp [B, card_image_of_injective _ linjLast, sites]
   have lower : ∀ a ∈ A, n + 1 ≤ a := by
@@ -699,12 +701,13 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
   have upper : ∀ b ∈ B, b ≤ n + k := by
     intro b hb
     obtain ⟨i, _, rfl⟩ := mem_image.mp hb
-    exact (label_bounds e (P.last i)).2
+    exact (label_bounds e (Packing.last P i)).2
   have sameSum : (∑ a ∈ A, a) = ∑ b ∈ B, b := by
     rw [sum_image pinj.injOn, sum_image linjLast.injOn, Fintype.sum_sum_type]
-    change (∑ i : T, L (P.first i)) + (∑ i : T, L (P.second i)) = ∑ i : T, L (P.last i)
+    change (∑ i : T, L (Packing.first P i)) + (∑ i : T, L (Packing.second P i)) =
+      ∑ i : T, L (Packing.last P i)
     rw [← sum_add_distrib]
-    exact sum_congr rfl fun i _ => P.add i
+    exact sum_congr rfl fun i _ => Packing.add P i
   obtain ⟨order, lo, hi, pairBound, lastBound⟩ := packing_bounds cardA cardB lower upper sameSum
   have rangeOfSite (i : T) : i.val ∈ Icc 1 n := by
     apply mem_Icc.mpr
@@ -714,14 +717,14 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
     simpa [T, sites, Nat.card_Icc] using count
   have hT : T.Nonempty := card_pos.mp (sites.symm ▸ (by decide : 0 < 5))
   have : Nonempty T := ⟨⟨hT.choose, hT.choose_spec⟩⟩
-  let iOf := Function.invFun (L ∘ P.last)
-  have lastOf (b : ℕ) (hb : b ∈ B) : L (P.last (iOf b)) = b := by
-    exact Function.invFun_eq (f := L ∘ P.last) (by
+  let iOf := Function.invFun (L ∘ (Packing.last P))
+  have lastOf (b : ℕ) (hb : b ∈ B) : L (Packing.last P (iOf b)) = b := by
+    exact Function.invFun_eq (f := L ∘ (Packing.last P)) (by
       simpa only [B, mem_image, mem_univ, true_and] using hb)
-  have inv (i : T) : iOf (L (P.last i)) = i := Function.leftInverse_invFun linjLast i
-  let first (b : ℕ) := L (P.first (iOf b))
-  let second (b : ℕ) := L (P.second (iOf b))
-  let sign (b : ℕ) := P.sign (iOf b)
+  have inv (i : T) : iOf (L (Packing.last P i)) = i := Function.leftInverse_invFun linjLast i
+  let first (b : ℕ) := L (Packing.first P (iOf b))
+  let second (b : ℕ) := L (Packing.second P (iOf b))
+  let sign (b : ℕ) := Packing.sign P (iOf b)
   let zs := B.sort
   have bz {b : ℕ} (hb : b ∈ zs) : b ∈ B := by simpa [zs] using hb
   have signsDistinct : (zs.map fun z => (sign z).natAbs).Nodup := by
@@ -729,11 +732,11 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
     intro a ha b hb eq
     have same : iOf a = iOf b := by
       apply Subtype.ext
-      simpa only [sign, P.magnitude] using eq
+      simpa only [sign, (Packing.magnitude P)] using eq
     rw [← lastOf a (bz ha), ← lastOf b (bz hb), same]
   have signsWithin (z : ℕ) (_ : z ∈ zs) : (sign z).natAbs ∈ List.range' 1 n := by
     have hz := mem_Icc.mp (rangeOfSite (iOf z))
-    simp only [sign, P.magnitude, List.mem_range'_1]
+    simp only [sign, (Packing.magnitude P), List.mem_range'_1]
     omega
   have currentTotal : (∑ x : ↥(active w), w x) = 0 := by
     simp only [weight, sum_sub_distrib]
@@ -765,15 +768,15 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
           (mem_active w x).mpr fun h => (mem_erase.mp i.property).1
             (by simpa [h] using (mem_filter.mp hx).2.symm)
         rintro ⟨z, hz, he | he | he⟩
-        · exact ⟨⟨P.last (iOf z), groupActive (ml (iOf z))⟩, (lastOf z (bz hz)).trans he.symm⟩
-        · exact ⟨⟨P.first (iOf z), groupActive (mf (iOf z))⟩, he.symm⟩
-        · exact ⟨⟨P.second (iOf z), groupActive (ms (iOf z))⟩, he.symm⟩
+        · exact ⟨⟨Packing.last P (iOf z), groupActive (ml (iOf z))⟩, (lastOf z (bz hz)).trans he.symm⟩
+        · exact ⟨⟨Packing.first P (iOf z), groupActive (mf (iOf z))⟩, he.symm⟩
+        · exact ⟨⟨Packing.second P (iOf z), groupActive (ms (iOf z))⟩, he.symm⟩
       · rintro ⟨x, rfl⟩
         let i : T := ⟨(w x).natAbs, mem_erase.mpr ⟨by simpa using (mem_active w x).mp x.property,
           mem_image_of_mem _ (mem_univ x.val)⟩⟩
-        have iz : L (P.last i) ∈ zs := by simp [zs, B]
-        refine ⟨L (P.last i), iz, ?_⟩
-        have hc := (P.cover i x).mp (mem_filter.mpr ⟨mem_univ _, rfl⟩)
+        have iz : L (Packing.last P i) ∈ zs := by simp [zs, B]
+        refine ⟨L (Packing.last P i), iz, ?_⟩
+        have hc := (Packing.cover P i x).mp (mem_filter.mpr ⟨mem_univ _, rfl⟩)
         simp only [first, second, inv]
         exact hc.elim (fun eq => Or.inr (Or.inl (congrArg L eq))) (fun h =>
           h.elim (fun eq => Or.inr (Or.inr (congrArg L eq))) (fun eq => Or.inl (congrArg L eq)))
@@ -782,11 +785,11 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
       fixed digon weight labels
     · intro z hz
       have hs := mem_Icc.mp (rangeOfSite (iOf z))
-      have abs : (sign z).natAbs = (iOf z).val := P.magnitude _
+      have abs : (sign z).natAbs = (iOf z).val := Packing.magnitude P _
       have hl : 0 < first z :=
-        (Nat.succ_pos n).trans_le (label_bounds (n := n) e (P.first (iOf z))).1
-      have hlt : first z < second z := P.ordered _
-      have hadd : first z + second z = z := (P.add _).trans (lastOf z (bz hz))
+        (Nat.succ_pos n).trans_le (label_bounds (n := n) e (Packing.first P (iOf z))).1
+      have hlt : first z < second z := Packing.ordered P _
+      have hadd : first z + second z = z := (Packing.add P _).trans (lastOf z (bz hz))
       exact ⟨by omega, by simp [t, Triple.labels, show z ≠ first z by omega,
         show z ≠ second z by omega, hlt.ne]⟩
     · intro x z hz hx
@@ -795,14 +798,14 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
       simp only [beq_iff_eq, Bool.or_eq_true]
       split
       · rename_i eq
-        have hx' : x.val = P.last (iOf z) := linj (eq.trans lastEq.symm)
+        have hx' : x.val = Packing.last P (iOf z) := linj (eq.trans lastEq.symm)
         change -sign z = w x
-        rw [show w x = w (P.last (iOf z)) from congrArg w hx', P.last_weight]
+        rw [show w x = w (Packing.last P (iOf z)) from congrArg w hx', (Packing.last_weight P)]
       · split
         · rename_i eq
           rcases eq with eq | eq
-          · exact ((congrArg w (linj eq)).trans (P.first_weight _)).symm
-          · exact ((congrArg w (linj eq)).trans (P.second_weight _)).symm
+          · exact ((congrArg w (linj eq)).trans (Packing.first_weight P _)).symm
+          · exact ((congrArg w (linj eq)).trans (Packing.second_weight P _)).symm
         · rename_i noLast noPair
           simp only [t, Triple.labels, List.mem_cons, List.not_mem_nil, or_false] at hx
           exact (hx.elim noLast noPair).elim
@@ -814,7 +817,7 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
     · simpa only [List.map_id] using
         (sort_map_sum A id).trans (sameSum.trans (sort_map_sum B id).symm)
     · apply List.nodup_flatMap.mpr
-      refine ⟨fun z _ => by simpa [first, second] using (P.ordered (iOf z)).ne, ?_⟩
+      refine ⟨fun z _ => by simpa [first, second] using (Packing.ordered P (iOf z)).ne, ?_⟩
       refine (List.pairwise_iff_getElem.mpr fun i j hi hj ij => ?_)
       let a := zs[i]
       let b := zs[j]
@@ -836,8 +839,8 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
           (a₂ := Sum.inl (iOf b)) (hv.symm.trans hv')
         cases impossible
       · exact iaNe (Sum.inr.inj (pinj (hv.symm.trans hv')))
-    · exact fun z _ => P.ordered (iOf z)
-    · exact fun z hz => (P.add (iOf z)).trans (lastOf z (bz hz))
+    · exact fun z _ => Packing.ordered P (iOf z)
+    · exact fun z hz => (Packing.add P (iOf z)).trans (lastOf z (bz hz))
     · intro z _
       have f : first z ∈ A := mem_image_of_mem (L ∘ pair) (mem_univ (Sum.inl (iOf z)))
       have s : second z ∈ A := mem_image_of_mem (L ∘ pair) (mem_univ (Sum.inr (iOf z)))
@@ -939,16 +942,20 @@ theorem five_sites_order_profile :
   intro k hk
   by_cases small : k ≤ 20
   · have seed : UnshiftedAttachment 5 ⊥ (@baseLabel 5) (ofArcs arcs18) (label 5) :=
-      seed_attachment (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      seed_attachment (by decide +kernel) (by decide +kernel) (by decide +kernel)
+        (by decide +kernel)
     obtain ⟨ha, hc⟩ := pad_attachment (edgeless_ddm 5) seed hk
-    refine ⟨5, pad (ofArcs arcs18) (Fin.castLEEmb hk), edgeless_ddm 5, by simpa [Fintype.card_fin] using ha, ?_⟩
+    refine ⟨5, pad (ofArcs arcs18) (Fin.castLEEmb hk), edgeless_ddm 5,
+      by simpa [Fintype.card_fin] using ha, ?_⟩
     simp only [hc, small, ite_true, edgeCount_ofArcs]
     decide +kernel
   · have h21 : 21 ≤ k := by omega
     have seed : UnshiftedAttachment 5 ⊥ (@baseLabel 6) (ofArcs arcs21) (label 6) :=
-      seed_attachment (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      seed_attachment (by decide +kernel) (by decide +kernel) (by decide +kernel)
+        (by decide +kernel)
     obtain ⟨ha, hc⟩ := pad_attachment (edgeless_ddm 6) seed h21
-    refine ⟨6, pad (ofArcs arcs21) (Fin.castLEEmb h21), edgeless_ddm 6, by simpa [Fintype.card_fin] using ha, ?_⟩
+    refine ⟨6, pad (ofArcs arcs21) (Fin.castLEEmb h21), edgeless_ddm 6,
+      by simpa [Fintype.card_fin] using ha, ?_⟩
     simp only [hc, small, ite_false, edgeCount_ofArcs]
     decide +kernel
 
