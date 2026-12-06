@@ -37,6 +37,111 @@ assert not git('diff', '--name-only', 'HEAD')
 row['mathlib_cache'] = {'source': mathlib['rev'], 'command': ['lake','exe','cache','get','Mathlib']}
 save()
 
+"""Install authenticated compiler products from the bound public release on the actual checkout."""
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import zipfile
+
+
+def prepare(out, row, save):
+    tmp = Path(os.environ['RUNNER_TEMP'])
+    sha = lambda data: hashlib.sha256(data).hexdigest()
+    selected_plan = '99f8a978e8b4679c188c388430a387ebcfb86574f4d1c9531317b3f193a428fa'
+    plan_url = 'repos/the-omega-institute/trureturing/actions/artifacts/15989588812/zip'
+    plan_zip = subprocess.check_output(['gh', 'api', plan_url])
+    assert sha(plan_zip) == '5328328481186b2d9c5ee4691055d69c97f2d1f4f84f3b4798b6847e5a35fe19'
+    with zipfile.ZipFile(io.BytesIO(plan_zip)) as package:
+        raw = package.read('plan.json')
+        selection = json.loads(package.read('selection.json'))
+    assert sha(raw) == selected_plan == selection['plan_digest']
+    assert selection['origin'] == row['base']
+    assert selection['producer'] == 'd4691aec541adb5fec0488976dd56217075701af'
+    assert selection['index_digest'] == 'sha256:60d8ba310025a6452029979e3bc904b96ace2d02c9521e854ec0b1a53f78066c'
+    plan = json.loads(raw)
+    roots = sorted(set(plan['targets']) | set(plan['programs']))
+    assert len(plan['targets']) == 6783 and len(plan['programs']) == 142
+    targets = tmp / 'fixed-compiler-targets'
+    targets.write_text('\n'.join(roots) + '\n')
+
+    # Install the released component outside the business checkout. Keep the two host pins in place.
+    profile = tmp / 'fixed-project-cache-profile'
+    profile.mkdir()
+    mise = profile / 'mise.toml'
+    mise.write_bytes((tmp / 'project-cache-profile.toml').read_bytes())
+    assert sha(mise.read_bytes()) == 'c7279cb752fddebad628fc454706a68b3dba8a0c1de311f6acc7251e163e8190'
+    env = os.environ | {'MISE_TRUSTED_CONFIG_PATHS': str(profile), 'MISE_CEILING_PATHS': str(tmp)}
+    tool = 'http:trureturing-compiler-cache'
+    subprocess.run(['mise', '-C', profile, 'install', tool], env=env, check=True)
+    binary = Path(subprocess.check_output(['mise', '-C', profile, 'which', 'trureturing-compiler-publication', '--tool', tool], text=True, env=env).strip())
+    assert binary.is_absolute() and os.access(binary, os.X_OK)
+    assert sha(binary.read_bytes()) == 'e7b5e7adfdf85a2d2261047f64a7db90a75a1dcb530fb002752968d51ba0f5b5'
+    subprocess.run(['make', 'install-reg-interface'], check=True)
+    # The default root Lake manifest does not include Reg's separate git dependency.
+    reg_manifest = json.loads(Path('Reg/lake-manifest.json').read_bytes())
+    interface, = [pkg for pkg in reg_manifest['packages'] if pkg['name'] == 'leanInspectorInterface']
+    assert reg_manifest['packagesDir'] == '../.lake/packages' and interface['type'] == 'git'
+    assert interface['url'] == 'https://github.com/the-omega-institute/trureturing-harness-lean'
+    assert interface['inputRev'] == interface['rev'] == '6d62d51d68b590b4d7aece5cfe095c9bd086d0fc'
+    checkout = Path('.lake/packages') / interface['name']
+    if not checkout.is_dir():
+        subprocess.run(['git', 'init', '--quiet', checkout], check=True)
+        subprocess.run(['git', '-C', checkout, 'remote', 'add', 'origin', interface['url']], check=True)
+        subprocess.run(['git', '-C', checkout, 'fetch', '--depth=1', '--no-tags', 'origin', interface['rev']], check=True)
+        subprocess.run(['git', '-C', checkout, 'checkout', '--quiet', '--detach', 'FETCH_HEAD'], check=True)
+    assert subprocess.check_output(['git', '-C', checkout, 'rev-parse', 'HEAD'], text=True).strip() == interface['rev']
+    assert subprocess.check_output(['git', '-C', checkout, 'remote', 'get-url', 'origin'], text=True).strip() == interface['url']
+    assert not subprocess.check_output(['git', '-C', checkout, 'status', '--porcelain'])
+    assert (checkout / interface['subDir'] / interface['configFile']).is_file()
+    runtime = Path(subprocess.check_output(['mise', '-C', 'Meta/report-prepare-workspace', 'exec', 'http:trureturing-compiled-judge-runtime', '--', '/usr/bin/which', 'trureturing-compiled-judge-runtime'], text=True, env=os.environ | {'MISE_ACTIVATE_AGGRESSIVE':'1'}).strip())
+    reader = runtime.parent / 'managed/StrataLint.Lean.dll'
+    assert runtime.is_absolute() and reader.is_file()
+
+    provenance = {
+        'plan_run': 47654611403, 'plan_artifact': 15989588812, 'plan_sha256': selected_plan,
+        'component': 'compiler-cache-v0.1.0-alpha.25.pr.235', 'component_sha256': sha(binary.read_bytes()),
+        'reg_interface': {'revision': interface['rev'], 'url': interface['url']}, 'reader_sha256': sha(reader.read_bytes()), 'index_digest': selection['index_digest'],
+        'producer': selection['producer'], 'tag': selection['tag'], 'roots': len(roots),
+        'free_before': shutil.disk_usage('.').free, 'transfers': 0, 'bytes': 0,
+    }
+    row['project_cache'] = provenance
+    save()
+    command = [binary, 'restore-lake-seed', '--repository', Path.cwd(), '--targets-file', targets,
+               '--utility-reader', reader, '--version', selection['tag']]
+    child = subprocess.Popen(command, env=os.environ | {'LEAN_CACHE_OBSERVE':'1','STRATALINT_LEAN_CACHE_RELEASE_TIMEOUT_SECONDS':'10800'},
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    stats = None
+    with (out / 'project-cache.log').open('w') as log:
+        for line in child.stdout:
+            log.write(line)
+            if line.startswith('LEAN_CACHE_OBSERVATION '):
+                continue
+            if line.startswith('LEAN_CACHE_TRANSFER '):
+                transfer = json.loads(line.split(' ', 1)[1])
+                if transfer['status'] == 'completed':
+                    provenance['transfers'] += 1
+                    provenance['bytes'] += transfer['archive_bytes']
+                save()
+            if line.startswith('{'):
+                result = json.loads(line)
+                if 'requested' in result and 'source' in result:
+                    stats = result
+            print(line.rstrip()[:1600], flush=True)
+    status = child.wait()
+    provenance.update(exit=status, stats=stats, free_after=shutil.disk_usage('.').free,
+                      project_oleans=sum(1 for _ in Path('.lake/build').rglob('*.olean')),
+                      registry_oleans=sum(1 for _ in Path('Reg/.lake/build').rglob('*.olean')))
+    save()
+    assert status == 0 and stats and stats['source'] == selection['producer']
+    assert provenance['transfers'] > 0 and provenance['project_oleans'] > 0, provenance
+    assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))
+    assert not subprocess.check_output(['git','diff','--name-only','HEAD'])
+
+prepare(out,row,save)
 started=time.monotonic()
 with (out/'make.log').open('wb') as log:
     child=subprocess.Popen(row['argv'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
