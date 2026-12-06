@@ -108,7 +108,7 @@ private lemma trace_conj_flip {d : ℕ} {U X Y : Op d} :
     _ = trace (U * (X * U * Y)) := trace_mul_comm _ _
     _ = _ := by simp [mul_assoc]
 
-/-- Two balanced accepting effects with a positive residual POVM outcome. -/
+/-- Two balanced accepting effects with a positive semidefinite residual POVM outcome. -/
 def BalancedAcceptance {d : ℕ} (A B : Op d) (L : ℝ) : Prop :=
   ∃ E₀ E₁ : Op d,
     E₀.PosSemidef ∧ E₁.PosSemidef ∧ (1 - (E₀ + E₁)).PosSemidef ∧
@@ -118,7 +118,7 @@ def BalancedAcceptance {d : ℕ} (A B : Op d) (L : ℝ) : Prop :=
 
 /-- An involutive pair admits a single balanced acceptance measurement exactly when
 its scaled difference fails to be positive definite. -/
-theorem accepting_effects_iff {d : ℕ} (A U : Op d) (L : ℝ)
+theorem accepting_effects_iff {d : ℕ} (U : Op d) (L : ℝ) (A : Op d)
     (hA : A.PosDef) (htrace : A.trace = 1) (hL : 1 < L)
     (hU : Uᴴ = U) (hUU : U * U = 1) :
     BalancedAcceptance A (U * A * U) L ↔ ¬ (L • A - U * A * U).PosDef := by
