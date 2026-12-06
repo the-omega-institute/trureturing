@@ -84,6 +84,18 @@ example : ∃ (ε x : ℝ) (n : ℕ),
 
 example : Nonempty WeilTestFunction := ⟨standardTestFunction⟩
 
+example : ∃ f : WeilTestFunction,
+    2 * (0 : ℝ) < 1 / (((2 ^ (2 - 1) : ℕ) : ℝ) + 1) ∧
+      tsupport (f : ℝ → ℂ) ⊆ nCellSupport 2 0 := by
+  let f : WeilTestFunction := {
+    toFun := fun _ => 0
+    contDiff' := contDiff_const
+    hasCompactSupport' := by simp [HasCompactSupport]
+    even' := fun _ => rfl }
+  refine ⟨f, by norm_num, ?_⟩
+  change tsupport (fun _ : ℝ => (0 : ℂ)) ⊆ nCellSupport 2 0
+  simp
+
 #print axioms overlapFamily
 #print axioms prime_actual_law
 

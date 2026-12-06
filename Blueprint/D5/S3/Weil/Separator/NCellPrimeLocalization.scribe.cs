@@ -44,7 +44,7 @@ internal sealed class NCellPrimeLocalizationDocument : IScribeDocumentDefinition
                     "Since the width threshold is at most one half and log 2 exceeds one half, "
                         + "overlap at log n for n at least two forces the first cell index to exceed "
                         + "the second. Their difference k lies between one and N-1, and log n is "
-                        + "within 2e of k log 2. Put m=2^k. If n and m differ, the frozen "
+                        + "within 2e of k log 2. Put m=2^k. If n and m differ, the "
                         + "log_nat_step_lower estimate and reciprocal monotonicity give a logarithmic "
                         + "gap at least 1/(2^(N-1)+1), a contradiction. The rational width condition "
                         + "is sufficient; no assertion of sharpness is made."))),

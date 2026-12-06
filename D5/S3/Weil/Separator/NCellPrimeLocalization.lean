@@ -37,7 +37,7 @@ theorem dyadic_of_n_cell_support {N : ℕ} {ε : ℝ}
   obtain ⟨i, hi⟩ := mem_iUnion.mp hx
   obtain ⟨j, hj⟩ := mem_iUnion.mp hy
   have hM : (1 : ℝ) ≤ ((2 ^ (N - 1) : ℕ) : ℝ) := by
-    exact_mod_cast (one_le_pow_of_le (by norm_num : (1 : ℕ) ≤ 2) (N - 1))
+    exact_mod_cast (Nat.one_le_two_pow (n := N - 1))
   have hfrac : 1 / (((2 ^ (N - 1) : ℕ) : ℝ) + 1) ≤ (1 / 2 : ℝ) :=
     one_div_le_one_div_of_le (by norm_num) (by linarith)
   have hwidth : 2 * ε < Real.log 2 := by linarith [Real.log_two_gt_d9]
