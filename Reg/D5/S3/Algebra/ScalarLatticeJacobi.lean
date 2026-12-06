@@ -1,7 +1,7 @@
 import D5.S3.Algebra.ScalarLatticeJacobi
 import LeanInformationAuditInterface.Contract.Registration
 import Mathlib.Algebra.Ring.ULift
-import Reg.Support.DependentFamily
+import Reg.Support.UniverseSingleReadout
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -16,15 +16,10 @@ open LeanInformationAudit
 
 universe u
 
-private abbrev signature : Signature where
-  Params := Σ K : Type u, CommRing K
-  State p := @Finsupp (ℤ × ℤ) p.1 p.2.toZero
-  Role := Unit
-  finiteRole := inferInstance
-  nonemptyRole := inferInstance
-  Output _ p := @AddMonoidAlgebra p.1 (ℤ × ℤ × ℤ) p.2.toSemiring
-  Anchor := Empty
-  finiteAnchor := inferInstance
+private abbrev signature : Signature :=
+  _root_.Reg.Support.UniverseSingleReadout.signature (Σ K : Type u, CommRing K)
+    (fun p => @Finsupp (ℤ × ℤ) p.1 p.2.toZero)
+    (fun p => @AddMonoidAlgebra p.1 (ℤ × ℤ × ℤ) p.2.toSemiring)
 
 private def actual : Realization signature.{u} :=
   realize signature (fun _ p b => @jacobiLaurent p.1 p.2 b) (fun e => nomatch e)
@@ -77,14 +72,8 @@ def source : Registration arena.{u} (type_of% @jacobiLaurent_eq_zero_iff.{u}) wh
   actual := actual
   bridge := Iff.rfl
   variation := ⟨jacobiLaurent_eq_zero_iff, erased, erased_fails⟩
-  sensitivity := by
-    constructor
-    · intro i
-      refine ⟨erased, ?_, rfl, erased_fails⟩
-      intro j hj
-      exact (hj (Subsingleton.elim _ _)).elim
-    · intro e
-      exact nomatch e
+  sensitivity := _root_.Reg.Support.UniverseSingleReadout.sensitivity
+    arena.Law actual erased erased_fails
   dependence := dependence
 
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
