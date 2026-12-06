@@ -49,4 +49,5 @@ For the lengths below thirty, the empty, full and principal upsets use uniform b
 - Truth anchor: `D5/S3/Combinatorics/Permutation/IncreasingRoots/ExactClassification.ProperDivisorUpset`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/IncreasingRoots/ExactClassification.claim`
 - Truth anchor: `D5/S3/Combinatorics/Permutation/IncreasingRoots/ExactClassification.result`
+- Dependency: [D5/S1/Words/Patterns/Separable/CutFactorization](../../../../S1/Words/Patterns/Separable/CutFactorization.md)
 - Dependency: [D5/S3/Combinatorics/Permutation/IncreasingRoots/ProfileObstruction](ProfileObstruction.md)
