@@ -12,7 +12,10 @@ license: citation-only
 triage: anchor
 ---
 
-## Verified locators
+## Verified locator
+
+The [arXiv v1 record](https://arxiv.org/abs/2511.13691v1) is the version used below.
+The preprint DOI is [10.48550/arXiv.2511.13691](https://doi.org/10.48550/arXiv.2511.13691).
 
 Equation (6.2), p. 13, defines the threshold for each integer $n\ge8$.
 It is the infimum of the real $x$ with $E_n(x)>0$. The paper gives
