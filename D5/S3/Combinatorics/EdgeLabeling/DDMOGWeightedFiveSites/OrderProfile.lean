@@ -676,7 +676,7 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
   have mf (i : T) := (Packing.cover P i (Packing.first P i)).mpr (Or.inl rfl)
   have ms (i : T) := (Packing.cover P i (Packing.second P i)).mpr (Or.inr (Or.inl rfl))
   have ml (i : T) := (Packing.cover P i (Packing.last P i)).mpr (Or.inr (Or.inr rfl))
-  let pair : T ⊕ T → W := Sum.elim Packing.first P (Packing.second P)
+  let pair : T ⊕ T → W := Sum.elim (Packing.first P) (Packing.second P)
   have pinj : Function.Injective (L ∘ pair) := by
     intro i j eq
     have h := linj eq
@@ -684,9 +684,9 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
       Sum.elim_inr] at h
     · exact congrArg Sum.inl (sameSite (mf i) (h ▸ mf j))
     · have ij := sameSite (mf i) (h ▸ ms j)
-      exact ((Packing.ordered P i).ne (congrArg L (h.trans (congrArg Packing.second P ij.symm)))).elim
+      exact ((Packing.ordered P i).ne (congrArg L (h.trans (congrArg (Packing.second P) ij.symm)))).elim
     · have ij := sameSite (ms i) (h ▸ mf j)
-      exact ((Packing.ordered P i).ne' (congrArg L (h.trans (congrArg Packing.first P ij.symm)))).elim
+      exact ((Packing.ordered P i).ne' (congrArg L (h.trans (congrArg (Packing.first P) ij.symm)))).elim
     · exact congrArg Sum.inr (sameSite (ms i) (h ▸ ms j))
   have linjLast : Function.Injective (L ∘ (Packing.last P)) := fun i j eq =>
     sameSite (ml i) (linj eq ▸ ml j)
@@ -936,7 +936,7 @@ theorem five_sites_order_profile :
       IsDDMLabeling (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1) ∧
       UnshiftedAttachment 5 (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1)
         H (label n) ∧
-      edgeCount H = if k ≤ 20 then 16 else 15) := by
+      (k ≤ 20 → edgeCount H = 16) ∧ (21 ≤ k → edgeCount H = 15)) := by
   refine ⟨fun hg ha => ⟨DDMOGWeightedThreeSites.Scaled.scaled_site_counts.1 hg ha,
     sixteen_le_of_small_order hg ha⟩, ?_⟩
   intro k hk
@@ -946,8 +946,8 @@ theorem five_sites_order_profile :
         (by decide +kernel)
     obtain ⟨ha, hc⟩ := pad_attachment (edgeless_ddm 5) seed hk
     refine ⟨5, pad (ofArcs arcs18) (Fin.castLEEmb hk), edgeless_ddm 5,
-      by simpa [Fintype.card_fin] using ha, ?_⟩
-    simp only [hc, small, ite_true, edgeCount_ofArcs]
+      by simpa [Fintype.card_fin] using ha, fun _ => ?_, fun h => (by omega : False).elim⟩
+    rw [hc, edgeCount_ofArcs]
     decide +kernel
   · have h21 : 21 ≤ k := by omega
     have seed : UnshiftedAttachment 5 ⊥ (@baseLabel 6) (ofArcs arcs21) (label 6) :=
@@ -955,8 +955,8 @@ theorem five_sites_order_profile :
         (by decide +kernel)
     obtain ⟨ha, hc⟩ := pad_attachment (edgeless_ddm 6) seed h21
     refine ⟨6, pad (ofArcs arcs21) (Fin.castLEEmb h21), edgeless_ddm 6,
-      by simpa [Fintype.card_fin] using ha, ?_⟩
-    simp only [hc, small, ite_false, edgeCount_ofArcs]
+      by simpa [Fintype.card_fin] using ha, fun h => (small h).elim, fun _ => ?_⟩
+    rw [hc, edgeCount_ofArcs]
     decide +kernel
 
 #print axioms five_sites_order_profile

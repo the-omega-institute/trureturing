@@ -34,11 +34,12 @@ private abbrev arena : Arena where
     (∀ k : ℕ, 18 ≤ R.readout () () k → ∃ n : ℕ, ∃ H : Digraph (Fin k),
       IsDDMLabeling (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1) ∧
       UnshiftedAttachment 5 (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1) H (label n) ∧
-      edgeCount H = if k ≤ 20 then 16 else 15)
+      (k ≤ 20 → edgeCount H = 16) ∧ (21 ≤ k → edgeCount H = 15))
 
 private theorem constant_eighteen_fails : ¬ arena.Law constantEighteen := by
   intro law
-  obtain ⟨_, H, _, _, count⟩ := law.2 0 le_rfl
+  obtain ⟨_, H, _, _, small, _⟩ := law.2 0 le_rfl
+  have count := small (Nat.zero_le 20)
   have empty : edgeCount H = 0 := by
     classical
     unfold edgeCount

@@ -87,9 +87,9 @@ internal sealed class DDMOGWeightedFiveSitesOrderProfileDocument : IScribeDocume
         var attains = Seq(Call("IsDDMLabeling", edgeless, baseLabel), Sp, Land, Sp,
             Attachment(edgeless, baseLabel, ornament, OffsetLabel(vertices,
                 Seq(Open, n, Sp, Plus, Sp, D(1), Close))), Sp, Land, Sp,
-            new Formula.Relation(count, FormulaRelationOperator.Equal,
-                Call("ite", new Formula.Relation(k, FormulaRelationOperator.LessThanOrEqual, D(2, 0)),
-                    D(1, 6), D(1, 5))));
+            Open, k, Sp, Le, Sp, D(2, 0), Sp, Implies, Sp, count, Sp, Eq, Sp, D(1, 6), Close,
+            Sp, Land, Sp, Open, D(2, 1), Sp, Le, Sp, k, Sp, Implies, Sp, count, Sp, Eq, Sp, D(1, 5),
+            Close);
         var exists = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("n"),
             F.Id("Nat"), new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("H"),
                 Call("Digraph", vertices), attains));
