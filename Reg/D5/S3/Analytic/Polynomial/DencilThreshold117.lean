@@ -18,19 +18,22 @@ def actual : Realization signature :=
   realize signature (fun _ p x => (Q p.1 p.2).eval x) (fun e => nomatch e)
 
 def rejected : Realization signature :=
-  realize signature (fun _ p _ => (Q p.1 p.2).eval (-1) - 1) (fun e => nomatch e)
+  realize signature (fun _ p _ => (Q p.1 p.2).eval (-1)) (fun e => nomatch e)
 
 def arena : Arena where
   signature := signature
   Law R := ∀ {α x : ℝ} {n : ℕ}, Odd n → 117 ≤ n → 1 < α → α ≤ 2 → -1 ≤ x → x ≤ 1 →
-    (Q α n).eval (-1) ≤ R.readout () ⟨α, n⟩ x
+    let gap := R.readout () ⟨α, n⟩ x - (Q α n).eval (-1)
+    0 ≤ gap ∧ (gap = 0 ↔ α = 2 ∨ x = -1)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hbad := h (α := 2) (x := 1) (n := 117)
-    (by decide) le_rfl (by norm_num) le_rfl (by norm_num) le_rfl
-  change (Q 2 117).eval (-1) ≤ (Q 2 117).eval (-1) - 1 at hbad
-  linarith
+  have hbad := (h (α := 3 / 2) (x := 1) (n := 117)
+    (by decide) le_rfl (by norm_num) (by norm_num) (by norm_num) le_rfl).2
+  have hzero : rejected.readout () ⟨3 / 2, 117⟩ 1 - (Q (3 / 2) 117).eval (-1) = 0 :=
+    sub_self _
+  have hcases := hbad.mp hzero
+  norm_num at hcases
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
@@ -72,7 +75,8 @@ def registration :
     definition := none
     coordinates := #[0, 2]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "arg"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+        "value", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
