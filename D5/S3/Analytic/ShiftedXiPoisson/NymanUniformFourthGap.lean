@@ -352,7 +352,7 @@ private theorem zero_face_average_le_one {a : ℝ} (ha : 0 ≤ a) :
   rw [tetrahedronAverage_eq]
   linarith
 
-private theorem zero_face_average_weighted_bound :
+theorem zero_face_average_weighted_bound :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ a : ℝ, 0 ≤ a →
       (1 + a) * tetrahedronAverage 0 0 0 (-(a / 2)) ≤ C := by
   let L : ℝ := 2 * (∫ u in triangle, simplexExp 0 0 0 u)
