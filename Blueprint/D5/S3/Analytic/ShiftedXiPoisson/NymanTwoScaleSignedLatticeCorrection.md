@@ -1,0 +1,29 @@
+# Signed lattice correction at two independent scales
+
+## Abstract
+
+The five-rate lattice remainder at zero spectral argument has a signed bound that retains both scale factors.
+
+**Theorem 1.1 (Product-weighted remainder for five rates).**
+
+Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanTwoScaleSignedLatticeCorrection.twoScale_signed_lattice_correction`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Analytic/ShiftedXiPoisson/NymanTwoScaleSignedLatticeCorrection.twoScale_signed_lattice_correction` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Fix the three face exponents α, β, γ. For k ≥ 1 and 0 ≤ λ, ρ ≤ k, use the order-k positive remainder P at zero spectral argument for [1−λ/k, exp(α/k), exp(β/k), exp(γ/k), 1−ρ/k]. On the coordinate four-simplex write the barycentric coordinates as h₁, h₂, x, y, z, with z omitted from the chart.
+
+Let A=αx+βy+γz−λh₁−ρh₂ and Q=(α²x+β²y+γ²z−A²)/2. Let I and L be the coordinate-volume integrals of exp(A) and exp(A)(10+Q). Let Z be the affine combination of the five rates using x, y, z for the exponential rates and h₁, h₂ for the linear rates. The cutoff normalization N is (k+1)(k+2)(k+3)(k+4)/k⁴.
+
+One C ≥ 0 depending only on α, β, γ bounds both the absolute scalar error of P/k⁴ from I+L/k and the integral of |N Z^k−exp(A)(1+(10+Q)/k)| by C/[k²(1+λ)(1+ρ)]. The estimate includes coincident rates and both the zero and unit endpoints of each linear rate.
+
+The weighted mean of λ and ρ on the two slack coordinates gives the existing signed affine-power estimate at each point. Its damping is exp(−λh₁/2) exp(−ρh₂/2). The four-simplex lies in the coordinate unit box, whose product integral yields one inverse-linear factor for each slack coordinate.
+
+## References
+
+- Truth anchor: `D5/S3/Analytic/ShiftedXiPoisson/NymanTwoScaleSignedLatticeCorrection.twoScale_signed_lattice_correction`
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanUniformFourthGap](NymanUniformFourthGap.md)
+- Dependency: [D5/S3/Analytic/ShiftedXiPoisson/NymanUniformFourthGapSignedCorrection](NymanUniformFourthGapSignedCorrection.md)
