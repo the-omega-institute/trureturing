@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - released-legacy-pr-watch
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'released-legacy-pr-watch' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -252,4 +253,63 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  released-legacy-pr-watch:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'released-legacy-pr-watch' && github.ref == 'refs/heads/integration-ci-legacy-release-matrix-4f0fa599be-tests'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
+      statuses: read
+    env:
+      RUSTUP_TOOLCHAIN: '1.99.1'
+      CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+      GH_TOKEN: ${{ github.token }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      WATCH_RELEASE: '{"source":"01785eff713a13ed34e3e99573528dd1d7469411","tag":"v0.1.30-alpha.283","linux":"sha256:44e05652c4b6bcbf7a100e45eb2af1da4d65209c3cbab1058c9703fc21cb9b45"}'
+      WATCH_HEAD: '4f0fa599be79310eef7eac0b41a5b8e4a7be5aab'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: controller
+          sparse-checkout: .github/fixtures/released-legacy-pr-watch
+          persist-credentials: false
+      - run: cp controller/.github/fixtures/released-legacy-pr-watch/measure.py "$RUNNER_TEMP/measure.py"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.WATCH_HEAD }}
+          path: consumer
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Makefile
+            /.chrono-harness/pr.json
+            /.chrono-harness/pr-open.json
+            /.config/mise/conf.d/chrono-pr.toml
+            /Meta/pr-watch/
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Provision the source release Rust toolchain
+        if: runner.arch == 'ARM64'
+        run: rustup toolchain install 1.99.1 --profile minimal
+      - name: Exercise the published legacy contract on the fixed host
+        working-directory: consumer
+        run: python3 "$RUNNER_TEMP/measure.py"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: delivery-linux-${{ runner.arch }}
+          path: ${{ runner.temp }}/delivery-linux.json
           if-no-files-found: error
