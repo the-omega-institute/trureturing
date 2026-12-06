@@ -1,0 +1,58 @@
+using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.Distances;
+
+internal sealed class PrizmicOrder40Document : IScribeDocumentDefinition
+{
+    private const string Prefix =
+        "D5/S3/Combinatorics/Graph/Distances/PrizmicOrder40.";
+    private static readonly LibraryNoteRef Source =
+        LibraryNoteRef.Create("D5/L/EdgeLabeling/prizmic2026wienerregular");
+
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "The cubic order-40 finite row of Prizmic Question 7.1 is proved, while the full question remains open.",
+        H("Prizmic Question 7.1 at cubic order 40"),
+        Blocks(
+            Node("minimizer", "Wiener minimizer", "IsWienerMinimizer", "A graph is a global Wiener minimizer when it belongs to InClass and its Wiener index is no larger than that of every graph in InClass.", DescribeRole.Definition),
+            Node("diameter-bound", "Minimizers have diameter at most six", "diam_le_six_of_isWienerMinimizer", "Every global Wiener minimizer in InClass has diameter at most 6, because diameter at least 7 forces Wiener index at least 2496 while the witness has value 2474.", DescribeRole.Theorem),
+            Node("existence", "Existence of a bounded-diameter minimizer", "exists_wiener_minimizer_diam_le_six", "A global Wiener minimizer exists and one such minimizer has diameter at most 6.", DescribeRole.Theorem),
+            Node("minimum-diameter", "Minimum feasible diameter", "minimumDiameter", "minimumDiameter is the least diameter attained by a graph in InClass.", DescribeRole.Definition),
+            Node("diameter-five", "Diameter-four exclusion gives minimum diameter five", "minimumDiameter_eq_five", "If every graph in InClass has diameter different from 4, then the least feasible diameter is 5. The exclusion is an external degree–diameter premise, while the Lean theorem names it explicitly.", DescribeRole.Theorem),
+            Node("finite-row", "Solved finite row of Question 7.1", "question_7_1_order40", "Under the external diameter-four exclusion, there is a global Wiener minimizer with diameter at most minimumDiameter + 1. Since the exclusion gives minimumDiameter = 5, this proves the order-40 cubic row. The full Question 7.1 over all regular degrees and orders remains open.", DescribeRole.Theorem, true, FiniteRow())),
+        []));
+
+    private static DocumentBlock Node(string id, string title, string declaration, string prose,
+        DescribeRole role, bool citeSource = false, Formula? formula = null) => Describe.Lean(
+        DescribeId.Create("prizmic-order40-" + id),
+        DeclarationHandle.Create(Prefix + declaration), H(title),
+        formula is null ? StatementSource.WithoutFormula() : StatementSource.FromAuthor(formula),
+        citeSource
+            ? AssessedProvenance.FromRepo(Source)
+            : AssessedProvenance.FromRepo(),
+        Blocks(Paragraph(Text(prose))), role);
+
+    private static Formula FiniteRow()
+    {
+        var graphType = Call("SimpleGraph", Call("Fin", D(4, 0)));
+        var g = F.Id("G");
+        var h = F.Id("H");
+        var noDiameterFour = new Formula.Bind(FormulaQuantifier.ForAll,
+            FormulaIdentifier.Create("G"), graphType,
+            Logic(Call("InClass", g), FormulaLogicOperator.Implies,
+                new Formula.Relation(Call("diam", g), FormulaRelationOperator.NotEqual, D(4))));
+        var minimizer = new Formula.Bind(FormulaQuantifier.Exists,
+            FormulaIdentifier.Create("H"), graphType,
+            Logic(Call("IsWienerMinimizer", h), FormulaLogicOperator.And,
+                new Formula.Relation(Call("diam", h), FormulaRelationOperator.LessThanOrEqual,
+                    new Formula.Binary(F.Id("minimumDiameter"), FormulaBinaryOperator.Add, D(1)))));
+        return Disp(Logic(noDiameterFour, FormulaLogicOperator.Implies, minimizer));
+    }
+
+    private static Formula Call(string name, params Formula[] arguments) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. arguments]);
+
+    private static Formula Logic(Formula left, FormulaLogicOperator connective, Formula right) =>
+        new Formula.Logic(left, connective, right);
+}
