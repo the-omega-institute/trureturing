@@ -2736,7 +2736,8 @@ For a middle square at exterior boundary rank seven the exact
 closure replay excludes all 2,646 pairs with a side of cycle rank
 three or four. Every surviving placement has cap upper rank at
 most two. The 97 pairs with both side cycle ranks equal to two
-constitute the residual rank-seven square problem.
+are excluded by the two-cone carrier argument below, completing
+the rank-seven square exclusion in the radical triangle–path branch.
 
 [Rank-seven square with a larger side](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454346504)
 
@@ -2836,3 +2837,77 @@ therefore span at most one dimension. The full cap has rank
 at most two, excluding exterior boundary rank six.
 
 [Complete rank-six exclusion and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454991474)
+
+### Rank-seven square exclusion in the radical triangle–path branch
+
+Work over $\mathbb Q$ at exterior boundary rank seven. In each
+of the remaining 97 square pairs, both coherent path sides have
+cycle spaces mapping isomorphically onto the same homology plane
+$H$. Let $L$ be the first side, $c$ the common middle square with
+nonzero homology, and $\ell$ the nonzero path-cap line. The
+low-boundary coherent transfer lemma makes filling-corrected
+cone-area differences independent of the filling and of
+representatives within the fixed coherent graphs. Comparing
+with representatives in $L$ therefore defines a linear residual-area
+map $D_J:H_J\to(\bigwedge^2 V)/\ell$ for every coherent apex
+graph $J$, where $H_J\subseteq H$ is the subspace it carries
+and $V$ is the period space.
+
+If $D_J$ had rank two, $J$ would carry all of $H$, and comparing
+$c$ with a homologous cycle in $J$ would give a nonzero two-cone
+carrier. Minimize the face support with a fixed nonzero scalar area
+evaluation. Its carrier is connected and has $b_2=1$ and $b_1\ge2$, and uses both apices by coherent transfer.
+Write $n,e,f$ for its vertex, edge and face counts and $r$ for
+its exterior face count. Put $\eta=e-f-n=b_1-2\ge0$ and
+$\varepsilon=f-2n\ge2\eta$, using double edge incidence.
+The square apex has four spokes and the other at most $n-2$,
+so excess incidence gives
+$r\ge n-2+\varepsilon/2+\eta$. The exterior face boundaries
+are independent, hence $r\le7$. The nonadjacent apices and
+$e\ge3n$ force $n=8$ or $9$, so $\eta=0$ and $r=6$ or $7$.
+The carrier period image $U$ is therefore two-dimensional.
+
+Gauge the periods to zero on $J$. If $r=7$, the exterior
+carrier faces form a boundary basis, and the second apex misses
+at most one exterior carrier vertex. The carrier periods lie
+in $U$ except possibly on edges oriented away from that vertex,
+where they share a coset modulo $U$. As in the rank-six proof,
+the transverse area is an edge-linear functional and cancels
+between coherent cycles and their filling. If $r=6$, the second
+apex meets every exterior carrier vertex, so all carrier periods
+lie in $U$. One further exterior triangle completes the boundary
+basis. If it has transverse periods and a nonzero coefficient in
+the filling, at least two of its edges occur in the $L$
+representative. Extend the coherent potential across its third
+edge and subtract that coefficient times its boundary and filling
+together, preserving signed area. Thus this fixed carrier puts
+all comparisons on $H$ in the common line $\bigwedge^2 U$,
+contradicting rank two for $D_J$.
+
+Every coherent apex graph consequently has residual image of
+dimension at most one. Any two of the companion triangle's
+localization cycles share an actual apex; their residual areas
+lie in that apex's image. The three residual areas therefore
+span at most one line. In each signed cap relation, replace the
+triangle's localized cycles by representative cycles on the
+first path side $L$ with the same exterior homology, adjusting
+the exterior filling accordingly. The change is the sum of
+their residual areas modulo $\ell$. The remaining relation is
+supported on the two original path sides. Their cycle spaces
+meet in the square line, and their cone evaluations agree on
+it, so the sum defines one linear area map on the three-dimensional
+chain span. Filled path relations lie in the one-dimensional
+kernel of its homology map to $H$. Filling area is well-defined
+there by exterior vanishing, so the corrected area lies in
+the line $\ell$ spanned by the original nonzero path cap.
+The full signed cap has rank at most two, contrary
+to the required rank three. This excludes exterior boundary rank
+seven. The two-dimensional zero-period localization plane and
+the four-dimensional period image give exterior first Betti
+number at least six. There are at most fifteen independent
+exterior circuits, so the boundary rank is at most nine.
+The previous exclusions at ranks zero through six, eight and
+nine now cover the entire marked-degree-fourteen radical
+triangle–path branch. The full conjecture remains open.
+
+[Complete rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7455543789)
