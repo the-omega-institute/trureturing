@@ -559,14 +559,26 @@ theorem joint_invariant_defect_spec [StarRing A] [StarModule ℂ A] (U V : A)
     ((Commute.one_right (1 - E)).sub_right ((Commute.one_left F).sub_left hEF))
   have hidE : E * E = E := hE.isIdempotentElem.eq
   have hidF : F * F = F := hF.isIdempotentElem.eq
+  have hFEc : Commute F (1 - E) := (Commute.one_right F).sub_right hEF.symm
+  have hFcEc : Commute (1 - F) (1 - E) :=
+    (Commute.one_left (1 - E)).sub_left hFEc
   have hcross : ((1 - E) * F) * (E * (1 - F)) = 0 := by
-    noncomm_ring [hEF.eq, hidE, hidF]
+    rw [hEF.symm.mul_mul_mul_comm (1 - E) (1 - F), hE.one_sub_mul_self, zero_mul]
   have hQ : IsStarProjection Q :=
     (hE.one_sub.mul hF ((Commute.one_left F).sub_left hEF)).add
       (hE.mul hF.one_sub ((Commute.one_right E).sub_right hEF)) hcross
-  have hpq : P * Q = 0 := by dsimp [P, Q]; noncomm_ring [hEF.eq, hidE, hidF]
-  have hpr : P * R = 0 := by dsimp [P, R]; noncomm_ring [hEF.eq, hidE, hidF]
-  have hqr : Q * R = 0 := by dsimp [Q, R]; noncomm_ring [hEF.eq, hidE, hidF]
+  have hpq : P * Q = 0 := by
+    dsimp only [P, Q]
+    rw [mul_add, hFEc.mul_mul_mul_comm E F, hEF.symm.mul_mul_mul_comm E (1 - F),
+      hE.mul_one_sub_self, hF.mul_one_sub_self, zero_mul, mul_zero, add_zero]
+  have hpr : P * R = 0 := by
+    dsimp only [P, R]
+    rw [hFEc.mul_mul_mul_comm E (1 - F), hE.mul_one_sub_self, zero_mul]
+  have hqr : Q * R = 0 := by
+    dsimp only [Q, R]
+    rw [add_mul, hFEc.mul_mul_mul_comm (1 - E) (1 - F),
+      hFcEc.mul_mul_mul_comm E (1 - F), hF.mul_one_sub_self, hE.mul_one_sub_self,
+      mul_zero, zero_mul, add_zero]
   have hsum : P + Q + R = 1 := by dsimp [P, Q, R]; noncomm_ring
   have hrq : R * Q = 0 := by
     simpa only [star_mul, star_zero, hR.isSelfAdjoint.star_eq,
