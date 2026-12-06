@@ -22,6 +22,10 @@ Lean statement: `D5/S3/QuantumBounds/Designs/StratifiedTightFrames/Problem43.res
 
 *Proof.* Machine-checked in Lean as `D5/S3/QuantumBounds/Designs/StratifiedTightFrames/Problem43.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/brinkley-fickus-jasper-mixon-2026-suntf-problem-43` (proved) by `D5/S3/QuantumBounds/Designs/StratifiedTightFrames/Problem43.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"brinkley-fickus-jasper-mixon-2026-suntf-problem-43","declaration_gid":"D5/S3/QuantumBounds/Designs/StratifiedTightFrames/Problem43.result","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* W. J. Brinkley, M. Fickus, J. Jasper and D. G. Mixon (2026). *Incoherent filter banks*. DOI: [10.48550/arXiv.2610.05302](https://doi.org/10.48550/arXiv.2610.05302). URL: <https://arxiv.org/abs/2610.05302v1>.
