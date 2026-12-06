@@ -16,6 +16,10 @@ triage: anchor
 
 Mathilde Bouvel, Guillaume Fertin and Stéphane Vialette, arXiv:2612.05879v1, §5.2, p. 33. [Source](https://arxiv.org/html/2612.05879v1#S5.SS2.p4)
 
+## Verified locator
+
+DOI 10.48550/arXiv.2612.05879 and URL https://arxiv.org/abs/2612.05879v1 identify the source for the exact scope §5.2, p. 33.
+
 > For which positive integers $n$ does every upward-closed subset of $P(n)$ correspond to $E^\ast(\pi)$ for some $\pi\in S(n)$? Otherwise, can the realizable increasing-root profiles be characterized in terms of the divisor lattice of $n$? Can the structure of permutations realizing certain root profiles be characterized?
 
 Section 5.1 orders the proper nontrivial divisors by divisibility. An increasing
