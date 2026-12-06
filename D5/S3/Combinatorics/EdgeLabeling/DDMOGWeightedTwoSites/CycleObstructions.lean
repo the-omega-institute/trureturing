@@ -3,6 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedTwoSites/Minimum.twoSites_minimum_eight; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedTwoSites/CycleObstructions.eight_le_edgeCount
    digest: Neither seven-vertex cycle support realizes the forced two-site sign profile. -/
 
 import Mathlib.Data.List.Permutation

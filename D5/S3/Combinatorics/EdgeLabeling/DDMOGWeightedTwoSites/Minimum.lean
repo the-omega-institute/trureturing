@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/DDMOGWeightedTwoSites/Minimum
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedTwoSites/Minimum.twoSites_minimum_eight; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedTwoSites/Minimum.twoSites_minimum_eight
+   utility: none
    digest: The two-site weighted ornament minimum is eight arcs at every order at least eight. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments

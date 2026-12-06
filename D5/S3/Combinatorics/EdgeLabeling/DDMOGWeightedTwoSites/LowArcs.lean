@@ -3,6 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedTwoSites/CycleObstructions.eight_le_edgeCount; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedTwoSites/LowArcs.seven_support_of_edgeCount_le_seven
    digest: Seven arcs force seven active vertices of degree two in a two-site ornament. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGSparsest24
