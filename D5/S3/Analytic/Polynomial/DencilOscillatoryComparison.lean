@@ -110,13 +110,12 @@ private theorem normalizedBetaOscillatory_eq_centered {t u : ℝ} {k : ℕ}
   have hn : n ≠ 0 := by unfold n; positivity
   field_simp [hs, hn]
 
-/-- The interior oscillatory term approaches its removable endpoint value. -/
-theorem tendsto_normalizedBetaOscillatory_endpoint {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 129 ≤ k) :
+private theorem oscillatory_endpoint_limit {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 115 ≤ k) :
     Tendsto (normalizedBetaOscillatory t k) (𝓝[≠] 0) (𝓝 (normalizedBetaOscillatoryAtZero t k)) := by
   let n : ℝ := (k : ℝ) + 2
   let m := n + t
-  have hK := (complexBetaOscillatoryK_zero ht ht₁ hk).1
+  have hK := (oscillatoryK_zero_bound ht ht₁ hk).1
   have hL := differentiableOn_dslope_div_sin
     (differentiableOn_betaOscillatoryK ht ht₁ (show 0 < k by omega))
   have hJ := differentiableOn_dslope_div_sin (differentiableOn_betaQuadraticNumerator ht ht₁ k)
@@ -153,23 +152,22 @@ theorem tendsto_normalizedBetaOscillatory_endpoint {t : ℝ} (ht : 0 < t) (ht₁
   have hs : Real.sin u ≠ 0 := fun h => hne ((Real.sin_eq_zero_iff_of_lt_of_lt hπu.1 hπu.2).mp h)
   exact (normalizedBetaOscillatory_eq_centered hK hne hs).symm
 
-/-- The oscillatory gain on the middle arc is larger than one tenth. -/
-theorem normalizedBetaOscillatoryAtZero_lt_of_middle_arc {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 129 ≤ k) (hu : 0 < u) (huπ : u < Real.pi) (hc : |Real.cos u| ≤ 3 / 4) :
+private theorem middle_arc_gain {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 115 ≤ k) (hu : 0 < u) (huπ : u < Real.pi) (hc : |Real.cos u| ≤ 3 / 4) :
     1 / 10 + normalizedBetaOscillatoryAtZero t k < normalizedBetaOscillatory t k u := by
   let n : ℝ := (k : ℝ) + 2
   let a := t * betaRho t k
   have hρ := (beta_normalizer_bounds t ht ht₁ k).2.2
   have ha : 0 ≤ a := mul_nonneg ht.le hρ.1.le
   have ha₁ : a ≤ 1 := (mul_le_of_le_one_right ht.le hρ.2.le).trans ht₁.le
-  have hkR : (129 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn : 131 ≤ n := by dsimp [n]; linarith
+  have hkR : (115 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn : 117 ≤ n := by dsimp [n]; linarith
   have hn₀ : 0 < n := by linarith
-  have hf : 1 / 5 < (complexBetaOscillatoryK t k 0).re := (complexBetaOscillatoryK_zero ht ht₁ hk).2
-  have hMain : 1 / 5 < (complexBetaOscillatoryK t k 0).re * ((n + t) / n) :=
+  have hf : 7 / 32 < (complexBetaOscillatoryK t k 0).re := (oscillatoryK_zero_bound ht ht₁ hk).2
+  have hMain : 7 / 32 < (complexBetaOscillatoryK t k 0).re * ((n + t) / n) :=
     hf.trans_le (le_mul_of_one_le_right (by linarith) ((le_div_iff₀ hn₀).mpr (by linarith)))
-  obtain ⟨hL₀, hJ₀⟩ := norm_complexBetaOscillatoryQuotients_disk ht ht₁ hk (z := 0) (by simp)
-  obtain ⟨_, _, hK, hJ, _⟩ := norm_complexBetaOscillatory_real_arc ht ht₁ hk hu huπ hc
+  obtain ⟨hL₀, hJ₀⟩ := oscillatoryQuotients_disk_bounds ht ht₁ hk (z := 0) (by simp)
+  obtain ⟨_, _, hK, hJ, _⟩ := oscillatory_real_arc_bounds ht ht₁ hk hu huπ hc
   have hs := Real.sin_pos_of_pos_of_lt_pi hu huπ
   have hs' : 13 / 20 < Real.sin u := by
     have hcs : Real.cos u ^ 2 ≤ (3 / 4) ^ 2 := by
@@ -207,10 +205,10 @@ theorem normalizedBetaOscillatoryAtZero_lt_of_middle_arc {t u : ℝ} (ht : 0 < t
     calc
       _ ≤ (1 / n ^ 2) * (10 / n) := by gcongr
       _ = _ := by rw [div_mul_div_comm, one_mul, ← pow_succ]
-  have hNum : 1 / 10 < 1 / 5 - (13 : ℝ) / n - 10 / n ^ 3 := by
-    have h1 : (13 : ℝ) / n ≤ 13 / 131 :=
+  have hNum : 1 / 10 < 7 / 32 - (13 : ℝ) / n - 10 / n ^ 3 := by
+    have h1 : (13 : ℝ) / n ≤ 13 / 117 :=
       div_le_div_of_nonneg_left (by norm_num) (by norm_num) hn
-    have h2 : (10 : ℝ) / n ^ 3 ≤ 10 / 131 ^ 3 :=
+    have h2 : (10 : ℝ) / n ^ 3 ≤ 10 / 117 ^ 3 :=
       div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by gcongr)
     linarith
   have hScale : (42 / 10 : ℝ) / (13 / 20) / n + 6 / n ≤ 13 / n := by
@@ -231,12 +229,56 @@ private theorem sin_ge_ten_elevenths_mul {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 7
   have h := mul_le_mul_of_nonneg_right hsq hu
   linarith [Real.sin_ge_sub_cube hu]
 
-/-- The gain on the second short arc in the normalization by `A^2 t ρ`. -/
-theorem normalizedBetaOscillatory_sub_endpoint_ge_of_second_short_arc {t u : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 129 ≤ k)
+private theorem cos_le_quartic {x : ℝ} (hx : 0 ≤ x) :
+    Real.cos x ≤ 1 - x ^ 2 / 2 + x ^ 4 / 24 := by
+  let f (v : ℝ) := 1 - v ^ 2 / 2 + v ^ 4 / 24 - Real.cos v
+  have hd (v : ℝ) : HasDerivAt f (Real.sin v - (v - v ^ 3 / 6)) v := by
+    unfold f
+    convert ((hasDerivAt_const v (1 : ℝ)).sub ((hasDerivAt_pow 2 v).div_const 2) |>.add
+      ((hasDerivAt_pow 4 v).div_const 24) |>.sub (Real.hasDerivAt_cos v)) using 1
+    ring
+  have hm : MonotoneOn f (Ici 0) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici _)
+      (fun v _ => (hd v).continuousAt.continuousWithinAt)
+      (fun v _ => (hd v).hasDerivWithinAt)
+    intro v hv
+    exact sub_nonneg.mpr (Real.sin_ge_sub_cube (interior_subset hv))
+  have h := hm (show (0 : ℝ) ∈ Ici 0 from le_rfl) (show x ∈ Ici 0 from hx) hx
+  simpa [f] using h
+
+private theorem sin_le_quintic {x : ℝ} (hx : 0 ≤ x) :
+    Real.sin x ≤ x - x ^ 3 / 6 + x ^ 5 / 120 := by
+  let f (v : ℝ) := v - v ^ 3 / 6 + v ^ 5 / 120 - Real.sin v
+  have hd (v : ℝ) :
+      HasDerivAt f (1 - v ^ 2 / 2 + v ^ 4 / 24 - Real.cos v) v := by
+    unfold f
+    convert ((hasDerivAt_id v).fun_sub ((hasDerivAt_pow 3 v).div_const 6) |>.add
+      ((hasDerivAt_pow 5 v).div_const 120) |>.sub (Real.hasDerivAt_sin v)) using 1
+    · ext w
+      rfl
+    · norm_num
+      ring
+  have hm : MonotoneOn f (Ici 0) := by
+    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici _)
+      (fun v _ => (hd v).continuousAt.continuousWithinAt)
+      (fun v _ => (hd v).hasDerivWithinAt)
+    intro v hv
+    exact sub_nonneg.mpr (cos_le_quartic (interior_subset hv))
+  have h := hm (show (0 : ℝ) ∈ Ici 0 from le_rfl) (show x ∈ Ici 0 from hx) hx
+  have hs : 0 ≤ x - x ^ 3 / 6 + x ^ 5 / 120 - Real.sin x := by simpa [f] using h
+  exact sub_nonneg.mp hs
+
+private theorem sin_le_cubic_of_le_two {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 2) :
+    Real.sin x ≤ x - (2 / 15) * x ^ 3 := by
+  have hx2 : x ^ 2 ≤ (2 : ℝ) ^ 2 := by gcongr
+  nlinarith only [sin_le_quintic hx,
+    mul_le_mul_of_nonneg_right hx2 (show 0 ≤ x ^ 3 by positivity)]
+
+private theorem second_short_arc_gain {t u : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 115 ≤ k)
     (hu : 2 / ((k : ℝ) + 2 + t) ≤ u) (hu' : u ≤ 73 / 100) :
     let n : ℝ := (k : ℝ) + 2
-    49 / 500 - 12 / n - (5 / 2) / n ^ 3 ≤
+    91 / 800 - 12 / n - (5 / 2) / n ^ 3 ≤
       normalizedBetaOscillatory t k u - normalizedBetaOscillatoryAtZero t k := by
   let n : ℝ := (k : ℝ) + 2
   let m := n + t
@@ -246,41 +288,45 @@ theorem normalizedBetaOscillatory_sub_endpoint_ge_of_second_short_arc {t u : ℝ
   have hm : 0 < m := by dsimp [m]; positivity
   have hu₀ : 0 < u := (div_pos (by norm_num) hm).trans_le hu
   have hs := Real.sin_pos_of_pos_of_lt_pi hu₀ (by linarith [Real.pi_gt_three])
-  have hA : 1 / 5 < A := (complexBetaOscillatoryK_zero ht ht₁ hk).2
+  have hA : 7 / 32 < A := (oscillatoryK_zero_bound ht ht₁ hk).2
   have hρ := (beta_normalizer_bounds t ht ht₁ k).2.2
   have ha : 0 ≤ a := mul_nonneg ht.le hρ.1.le
   have ha₁ : a ≤ 1 := (mul_le_of_le_one_right ht.le hρ.2.le).trans ht₁.le
-  have hmain : (49 / 500 : ℝ) ≤ A * ((m - Real.sin (m * u) / Real.sin u) / n) := by
+  have hmain : (91 / 800 : ℝ) ≤ A * ((m - Real.sin (m * u) / Real.sin u) / n) := by
     have hmu : 2 ≤ m * u := by rw [mul_comm]; exact (div_le_iff₀ hm).mp hu
-    have hden : (100 / 51 : ℝ) ≤ m * Real.sin u := by
-      by_cases hsmall : u ≤ 1 / 4
-      · have hsq : u ^ 2 ≤ (1 / 4 : ℝ) ^ 2 := by gcongr
-        have hcube := mul_le_mul_of_nonneg_right hsq hu₀.le
-        have hsin : (50 / 51) * u ≤ Real.sin u := by
-          nlinarith only [hcube, Real.sin_ge_sub_cube hu₀.le, hu₀]
-        have h := mul_le_mul_of_nonneg_left hsin hm.le
-        linarith only [h, hmu]
-      · have hm₁ : 131 ≤ m := by
-          have hkR : (129 : ℝ) ≤ k := by exact_mod_cast hk
+    have hratio : Real.sin (m * u) / Real.sin u ≤ (12 / 25) * m := by
+      apply (div_le_iff₀ hs).mpr
+      by_cases hphase : m * u ≤ Real.pi
+      · have hsin₂ : Real.sin (m * u) ≤ 14 / 15 := by
+          have h := Real.sin_le_sin_of_le_of_le_pi_div_two
+            (x := Real.pi - m * u) (y := Real.pi - 2)
+            (by linarith) (by linarith [Real.pi_lt_d2]) (by linarith)
+          rw [Real.sin_pi_sub, Real.sin_pi_sub] at h
+          exact h.trans ((sin_le_quintic (x := 2) (by norm_num)).trans (by norm_num))
+        have hm₁ : 117 ≤ m := by
+          have hkR : (115 : ℝ) ≤ k := by exact_mod_cast hk
           dsimp [m, n]
           linarith
-        have hsin : (5 / 22 : ℝ) ≤ Real.sin u := by
-          linarith only [sin_ge_ten_elevenths_mul hu₀.le hu', le_of_not_ge hsmall]
-        have h := mul_le_mul hm₁ hsin (by norm_num) hm.le
-        exact (by norm_num : (100 / 51 : ℝ) ≤ 131 * (5 / 22)).trans h
-    have hratio : Real.sin (m * u) / Real.sin u ≤ (51 / 100) * m := by
-      apply (div_le_iff₀ hs).mpr
-      exact (Real.sin_le_one _).trans (by linarith only [hden])
-    have hgain : (49 / 100 : ℝ) ≤ (m - Real.sin (m * u) / Real.sin u) / n := by
+        have hu₁ : u ≤ 1 / 4 := by
+          have h := mul_le_mul_of_nonneg_right hm₁ hu₀.le
+          linarith [Real.pi_lt_d2]
+        have hsq : u ^ 2 ≤ (1 / 4 : ℝ) ^ 2 := by gcongr
+        have hsin : (50 / 51) * u ≤ Real.sin u := by
+          nlinarith only [mul_le_mul_of_nonneg_right hsq hu₀.le, Real.sin_ge_sub_cube hu₀.le, hu₀]
+        have h := mul_le_mul_of_nonneg_left hsin hm.le
+        linarith only [hsin₂, h, hmu]
+      · have h := mul_le_mul_of_nonneg_left (sin_ge_ten_elevenths_mul hu₀.le hu') hm.le
+        linarith only [h, le_of_not_ge hphase, Real.pi_gt_three, Real.sin_le_one (m * u)]
+    have hgain : (13 / 25 : ℝ) ≤ (m - Real.sin (m * u) / Real.sin u) / n := by
       apply (le_div_iff₀ hn).mpr
       dsimp [m] at hratio ⊢
       linarith
     calc
-      _ = (1 / 5 : ℝ) * (49 / 100) := by norm_num
+      _ = (7 / 32 : ℝ) * (13 / 25) := by norm_num
       _ ≤ _ := mul_le_mul hA.le hgain (by norm_num) (by linarith)
   have hU : ‖(u : ℂ)‖ ≤ 1 := by rw [norm_real, Real.norm_of_nonneg hu₀.le]; linarith
-  obtain ⟨hL, hJ⟩ := norm_complexBetaOscillatoryQuotients_disk ht ht₁ hk hU
-  obtain ⟨hL₀, hJ₀⟩ := norm_complexBetaOscillatoryQuotients_disk ht ht₁ hk (z := 0) (by simp)
+  obtain ⟨hL, hJ⟩ := oscillatoryQuotients_disk_bounds ht ht₁ hk hU
+  obtain ⟨hL₀, hJ₀⟩ := oscillatoryQuotients_disk_bounds ht ht₁ hk (z := 0) (by simp)
   let P := complexBetaAngle ((m * u : ℝ) : ℂ) * complexBetaOscillatoryL t k (u : ℂ)
   have hP : ‖P‖ ≤ 6 := by
     dsimp only [P]
@@ -306,7 +352,7 @@ theorem normalizedBetaOscillatory_sub_endpoint_ge_of_second_short_arc {t u : ℝ
     calc
       _ ≤ (1 / n ^ 2) * ((5 / 2) / n) := by gcongr
       _ = _ := by rw [div_mul_div_comm, one_mul, ← pow_succ]
-  rw [normalizedBetaOscillatory_eq_centered (complexBetaOscillatoryK_zero ht ht₁ hk).1
+  rw [normalizedBetaOscillatory_eq_centered (oscillatoryK_zero_bound ht ht₁ hk).1
     hu₀.ne' hs.ne']
   change _ ≤ -A * ((Real.sin (m * u) / Real.sin u) / n) + P.im / n -
       (a / n ^ 2) * (complexBetaOscillatoryJ t k (u : ℂ)).re -
@@ -317,49 +363,9 @@ theorem normalizedBetaOscillatory_sub_endpoint_ge_of_second_short_arc {t u : ℝ
   rw [mul_sub] at hquad
   linarith only [hmain, hcross, hquad]
 
-private theorem cos_le_quartic {x : ℝ} (hx : 0 ≤ x) :
-    Real.cos x ≤ 1 - x ^ 2 / 2 + x ^ 4 / 24 := by
-  let f (v : ℝ) := 1 - v ^ 2 / 2 + v ^ 4 / 24 - Real.cos v
-  have hd (v : ℝ) : HasDerivAt f (Real.sin v - (v - v ^ 3 / 6)) v := by
-    unfold f
-    convert ((hasDerivAt_const v (1 : ℝ)).sub ((hasDerivAt_pow 2 v).div_const 2) |>.add
-      ((hasDerivAt_pow 4 v).div_const 24) |>.sub (Real.hasDerivAt_cos v)) using 1
-    ring
-  have hm : MonotoneOn f (Ici 0) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici _)
-      (fun v _ => (hd v).continuousAt.continuousWithinAt)
-      (fun v _ => (hd v).hasDerivWithinAt)
-    intro v hv
-    exact sub_nonneg.mpr (Real.sin_ge_sub_cube (interior_subset hv))
-  have h := hm (show (0 : ℝ) ∈ Ici 0 from le_rfl) (show x ∈ Ici 0 from hx) hx
-  simpa [f] using h
-
-private theorem sin_le_cubic_of_le_two {x : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 2) :
-    Real.sin x ≤ x - (2 / 15) * x ^ 3 := by
-  let f (v : ℝ) := v - v ^ 3 / 6 + v ^ 5 / 120 - Real.sin v
-  have hd (v : ℝ) :
-      HasDerivAt f (1 - v ^ 2 / 2 + v ^ 4 / 24 - Real.cos v) v := by
-    unfold f
-    convert ((hasDerivAt_id v).fun_sub ((hasDerivAt_pow 3 v).div_const 6) |>.add
-      ((hasDerivAt_pow 5 v).div_const 120) |>.sub (Real.hasDerivAt_sin v)) using 1
-    · ext w
-      rfl
-    · norm_num
-      ring
-  have hm : MonotoneOn f (Ici 0) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici _)
-      (fun v _ => (hd v).continuousAt.continuousWithinAt)
-      (fun v _ => (hd v).hasDerivWithinAt)
-    intro v hv
-    exact sub_nonneg.mpr (cos_le_quartic (interior_subset hv))
-  have h := hm (show (0 : ℝ) ∈ Ici 0 from le_rfl) (show x ∈ Ici 0 from hx) hx
-  have hx2 : x ^ 2 ≤ (2 : ℝ) ^ 2 := by gcongr
-  have hs : 0 ≤ x - x ^ 3 / 6 + x ^ 5 / 120 - Real.sin x := by simpa [f] using h
-  nlinarith only [hs, mul_le_mul_of_nonneg_right hx2 (show 0 ≤ x ^ 3 by positivity)]
-
-private theorem oscillatory_sine_gain {n m u : ℝ} (hn : 131 ≤ n) (hm : n ≤ m)
+private theorem oscillatory_sine_gain {n m u : ℝ} (hn : 117 ≤ n) (hm : n ≤ m)
     (hu : 0 < u) (hu' : m * u ≤ 2) :
-    (13 / 100) * n ^ 2 * u ^ 2 ≤ (m - Real.sin (m * u) / Real.sin u) / n := by
+    (133 / 1000) * n ^ 2 * u ^ 2 ≤ (m - Real.sin (m * u) / Real.sin u) / n := by
   have hn₀ : 0 < n := by linarith
   have hm₀ : 0 < m := hn₀.trans_le hm
   have huπ : u < Real.pi := by
@@ -368,18 +374,18 @@ private theorem oscillatory_sine_gain {n m u : ℝ} (hn : 131 ≤ n) (hm : n ≤
   have hs := Real.sin_pos_of_pos_of_lt_pi hu huπ
   have h₁ := mul_le_mul_of_nonneg_left (Real.sin_ge_sub_cube hu.le) hm₀.le
   have h₂ := sin_le_cubic_of_le_two (mul_nonneg hm₀.le hu.le) hu'
-  have hcoef : (13 / 100) * n ^ 2 * n ≤ m * ((2 / 15) * m ^ 2 - 1 / 6) := by
-    have hsq : (131 : ℝ) ^ 2 ≤ n ^ 2 := by gcongr
-    have h : (13 / 100) * n ^ 2 ≤ (2 / 15) * m ^ 2 - 1 / 6 := by
+  have hcoef : (133 / 1000) * n ^ 2 * n ≤ m * ((2 / 15) * m ^ 2 - 1 / 6) := by
+    have hsq : (117 : ℝ) ^ 2 ≤ n ^ 2 := by gcongr
+    have h : (133 / 1000) * n ^ 2 ≤ (2 / 15) * m ^ 2 - 1 / 6 := by
       have hnm : n ^ 2 ≤ m ^ 2 := by gcongr
       linarith
     calc
       _ ≤ ((2 / 15) * m ^ 2 - 1 / 6) * m :=
-        mul_le_mul h hm hn₀.le ((by positivity : 0 ≤ (13 / 100) * n ^ 2).trans h)
+        mul_le_mul h hm hn₀.le ((by positivity : 0 ≤ (133 / 1000) * n ^ 2).trans h)
       _ = _ := mul_comm _ _
   apply (le_div_iff₀ hn₀).mpr
   have hupper := mul_le_mul_of_nonneg_left (Real.sin_le hu.le)
-    (show 0 ≤ (13 / 100) * n ^ 2 * u ^ 2 * n by positivity)
+    (show 0 ≤ (133 / 1000) * n ^ 2 * u ^ 2 * n by positivity)
   have hprod := mul_le_mul_of_nonneg_right hcoef (show 0 ≤ u ^ 3 by positivity)
   have he : (m - Real.sin (m * u) / Real.sin u) * Real.sin u =
       m * Real.sin u - Real.sin (m * u) := by
@@ -538,12 +544,11 @@ private theorem norm_iteratedDeriv_phase_mul_le {F : ℂ → ℂ} {m v : ℝ} (h
     _ ≤ 48 + 2 * m * 12 + m * m * 6 := by gcongr
     _ = _ := by ring
 
-/-- The quadratic gain on the first short arc in the normalization by `A^2 t ρ`. -/
-theorem normalizedBetaOscillatory_sub_endpoint_ge_of_first_short_arc {t u : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 129 ≤ k)
+private theorem first_short_arc_gain {t u : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 115 ≤ k)
     (hu : 0 < u) (hu' : u ≤ 2 / ((k : ℝ) + 2 + t)) :
     let n : ℝ := (k : ℝ) + 2
-    u ^ 2 * ((26 / 1000) * n ^ 2 - (13 / 4) * n - 5 / n ^ 3) ≤
+    u ^ 2 * ((29 / 1000) * n ^ 2 - (13 / 4) * n - 5 / n ^ 3) ≤
       normalizedBetaOscillatory t k u - normalizedBetaOscillatoryAtZero t k := by
   let n : ℝ := (k : ℝ) + 2
   let m := n + t
@@ -552,13 +557,13 @@ theorem normalizedBetaOscillatory_sub_endpoint_ge_of_first_short_arc {t u : ℝ}
   let L := complexBetaOscillatoryL t k
   let J := complexBetaOscillatoryJ t k
   let F (z : ℂ) := complexBetaAngle ((m : ℂ) * z) * L z
-  have hn : 131 ≤ n := by dsimp [n]; exact_mod_cast (show 131 ≤ k + 2 by omega)
+  have hn : 117 ≤ n := by dsimp [n]; exact_mod_cast (show 117 ≤ k + 2 by omega)
   have hn₀ : 0 < n := by linarith
   have hm : 0 < m := by dsimp [m]; positivity
   have hm₁ : m ≤ n + 1 := by dsimp [m]; linarith
   have hu₁ : u < 1 := hu'.trans_lt ((div_lt_iff₀ hm).mpr (by dsimp [m]; linarith))
   have hs := Real.sin_pos_of_pos_of_lt_pi hu (by linarith [Real.pi_gt_three])
-  have hK := complexBetaOscillatoryK_zero ht ht₁ hk
+  have hK := oscillatoryK_zero_bound ht ht₁ hk
   have hρ := (beta_normalizer_bounds t ht ht₁ k).2.2
   have ha : 0 ≤ a := mul_nonneg ht.le hρ.1.le
   have ha₁ : a ≤ 1 := (mul_le_of_le_one_right ht.le hρ.2.le).trans ht₁.le
@@ -593,24 +598,25 @@ theorem normalizedBetaOscillatory_sub_endpoint_ge_of_first_short_arc {t u : ℝ}
     have hLat : ContDiffAt ℂ 2 L (v : ℂ) :=
       (hL.analyticOnNhd Metric.isOpen_ball _ (hmem v hv)).contDiffAt
     obtain ⟨h₁, h₂, _⟩ :=
-      norm_complexBetaOscillatory_derivatives ht ht₁ hk hv.1 (hv.2.trans hu')
-    have h₀ := (norm_complexBetaOscillatoryQuotients_disk ht ht₁ hk (hnorm v hv)).1.le
+      oscillatory_derivative_bounds ht ht₁ hk hv.1 (hv.2.trans hu')
+    have h₀ := (oscillatoryQuotients_disk_bounds ht ht₁ hk (hnorm v hv)).1.le
     refine (norm_iteratedDeriv_phase_mul_le hm.le hLat h₀ h₁ h₂).trans ?_
     have hsq : m ^ 2 ≤ (n + 1) ^ 2 := by gcongr
-    nlinarith only [hsq, hm₁, mul_nonneg (show 0 ≤ n - 131 by linarith) (show 0 ≤ n by linarith),
+    nlinarith only [hsq, hm₁, mul_nonneg (show 0 ≤ n - 117 by linarith) (show 0 ≤ n by linarith),
       hn]
   have hFdiff := abs_sub_le_sq_of_complex_deriv hu.le hmem hF imCLM abs_im_le_norm hFeven hF₂
   have hJdiff := abs_sub_le_sq_of_complex_deriv hu.le hmem hJ reCLM abs_re_le_norm
     (Filter.Eventually.of_forall fun v : ℝ =>
       congrArg Complex.re (betaOscillatoryJ_even t k (v : ℂ)))
-    (fun v hv => (norm_complexBetaOscillatory_derivatives ht ht₁ hk hv.1 (hv.2.trans hu')).2.2)
-  have hmain : (26 / 1000) * n ^ 2 * u ^ 2 ≤ A * ((m - Real.sin (m * u) / Real.sin u) / n) := by
+    (fun v hv => (oscillatory_derivative_bounds ht ht₁ hk hv.1 (hv.2.trans hu')).2.2)
+  have hmain : (29 / 1000) * n ^ 2 * u ^ 2 ≤ A * ((m - Real.sin (m * u) / Real.sin u) / n) := by
     have hmu : m * u ≤ 2 := by rw [mul_comm]; exact (le_div_iff₀ hm).mp hu'
     have h := oscillatory_sine_gain hn (by dsimp [m]; linarith) hu hmu
     calc
-      _ = (1 / 5 : ℝ) * ((13 / 100) * n ^ 2 * u ^ 2) := by ring
+      _ ≤ (7 / 32 : ℝ) * ((133 / 1000) * n ^ 2 * u ^ 2) := by
+        nlinarith only [mul_nonneg (sq_nonneg n) (sq_nonneg u)]
       _ ≤ _ := mul_le_mul hK.2.le h (by positivity)
-        (by change 0 ≤ A; linarith [show 1 / 5 < A from hK.2])
+        (by change 0 ≤ A; linarith [show 7 / 32 < A from hK.2])
   have hF₀ : F 0 = L 0 := by simp [F, complexBetaAngle]
   have hF₁ : -(13 / 4) * n * u ^ 2 ≤ ((F (u : ℂ)).im - (L 0).im) / n := by
     apply (le_div_iff₀ hn₀).mpr
@@ -637,6 +643,39 @@ theorem normalizedBetaOscillatory_sub_endpoint_ge_of_first_short_arc {t u : ℝ}
   rw [sub_div] at hF₁
   rw [mul_sub] at hJ₁
   linear_combination hmain + hF₁ + hJ₁
+
+/-- The interior oscillatory term approaches its removable endpoint value. -/
+theorem tendsto_normalizedBetaOscillatory_endpoint {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 129 ≤ k) :
+    Tendsto (normalizedBetaOscillatory t k) (𝓝[≠] 0) (𝓝 (normalizedBetaOscillatoryAtZero t k)) := by
+  exact oscillatory_endpoint_limit ht ht₁ (by omega : 115 ≤ k)
+
+/-- The oscillatory gain on the middle arc is larger than one tenth. -/
+theorem normalizedBetaOscillatoryAtZero_lt_of_middle_arc {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 129 ≤ k) (hu : 0 < u) (huπ : u < Real.pi) (hc : |Real.cos u| ≤ 3 / 4) :
+    1 / 10 + normalizedBetaOscillatoryAtZero t k < normalizedBetaOscillatory t k u := by
+  exact middle_arc_gain ht ht₁ (by omega : 115 ≤ k) hu huπ hc
+
+/-- The gain on the second short arc in the normalization by `A^2 t ρ`. -/
+theorem normalizedBetaOscillatory_sub_endpoint_ge_of_second_short_arc {t u : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 129 ≤ k)
+    (hu : 2 / ((k : ℝ) + 2 + t) ≤ u) (hu' : u ≤ 73 / 100) :
+    let n : ℝ := (k : ℝ) + 2
+    49 / 500 - 12 / n - (5 / 2) / n ^ 3 ≤
+      normalizedBetaOscillatory t k u - normalizedBetaOscillatoryAtZero t k := by
+  refine le_trans ?_ (second_short_arc_gain ht ht₁ (by omega : 115 ≤ k) hu hu')
+  linarith
+
+/-- The quadratic gain on the first short arc in the normalization by `A^2 t ρ`. -/
+theorem normalizedBetaOscillatory_sub_endpoint_ge_of_first_short_arc {t u : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 129 ≤ k)
+    (hu : 0 < u) (hu' : u ≤ 2 / ((k : ℝ) + 2 + t)) :
+    let n : ℝ := (k : ℝ) + 2
+    u ^ 2 * ((26 / 1000) * n ^ 2 - (13 / 4) * n - 5 / n ^ 3) ≤
+      normalizedBetaOscillatory t k u - normalizedBetaOscillatoryAtZero t k := by
+  refine (mul_le_mul_of_nonneg_left ?_ (sq_nonneg u)).trans
+    (first_short_arc_gain ht ht₁ (by omega : 115 ≤ k) hu hu')
+  nlinarith only [sq_nonneg ((k : ℝ) + 2)]
 
 end
 

@@ -205,16 +205,16 @@ private theorem norm_betaOscillatory_coefficients {t : ℝ} (ht : 0 < t) (ht₁ 
 
 /-- The bounds on the two right moments and the cross coefficient on the closed unit disk. -/
 private theorem norm_complexBetaOscillatoryCoefficients_disk {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 129 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
+    {k : ℕ} (hk : 115 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     ‖(complexBetaOscillatoryH t k z).1‖ ≤ 1 ∧
     ‖(complexBetaOscillatoryH t k z).2‖ ≤ 1 / ((k : ℝ) + 2) ∧
-    ‖complexBetaOscillatoryK t k z‖ < 242 / 100 := by
+    ‖complexBetaOscillatoryK t k z‖ < 243 / 100 := by
   have hz' : ‖-z‖ ≤ 1 := by rwa [norm_neg]
   have hπ : 1 < Real.pi / 2 := by linarith [Real.pi_gt_three]
   have hr := re_complexBetaAngle_pos (hz.trans_lt hπ)
   have hq := re_complexBetaAngle_pos (hz'.trans_lt hπ)
   have hk₀ : 0 < k := by omega
-  have hkR : (129 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (115 : ℝ) ≤ k := by exact_mod_cast hk
   have he : (1 - t) / (k : ℝ) ≤ 1 / 100 :=
     (div_le_iff₀ (by positivity)).mpr (by linarith)
   have h := norm_betaOscillatory_coefficients ht ht₁ (k := k) (z := z) (B := 1)
@@ -224,7 +224,7 @@ private theorem norm_complexBetaOscillatoryCoefficients_disk {t : ℝ} (ht : 0 <
     (fun s hs => (norm_normalizedBetaG_le_one_add_eps ht ht₁ hk₀
       (radial_re_nonneg hq.le hs.1)).trans (by linarith))
   refine ⟨h.1, h.2.1, h.2.2.trans_lt ?_⟩
-  have hInv : 1 / ((k : ℝ) + 2) ≤ 1 / 131 :=
+  have hInv : 1 / ((k : ℝ) + 2) ≤ 1 / 117 :=
     div_le_div_of_nonneg_left zero_le_one (by norm_num) (by linarith)
   linarith
 
@@ -321,9 +321,8 @@ private theorem norm_betaQuadraticNumerator_le {t : ℝ} {k : ℕ} {z : ℂ} {B 
     _ ≤ (B * (B / ((k : ℝ) + 2)) + B * (B / ((k : ℝ) + 2))) / 2 := by gcongr
     _ = _ := by ring
 
-/-- The removable cross and quadratic quotients obey the reviewed unit disk bounds. -/
-theorem norm_complexBetaOscillatoryQuotients_disk {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 129 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
+private theorem oscillatoryQuotients_disk_bounds {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 115 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     ‖complexBetaOscillatoryL t k z‖ < 6 ∧
     ‖complexBetaOscillatoryJ t k z‖ ≤ (5 / 4) / ((k : ℝ) + 2) := by
   have hk₀ : 0 < k := by omega
@@ -334,7 +333,7 @@ theorem norm_complexBetaOscillatoryQuotients_disk {t : ℝ} (ht : 0 < t) (ht₁ 
     rintro rfl
     simp at hw
   constructor
-  · refine (norm_le_on_closedUnitDisk hL (C := 242 / 41) (fun w hw => ?_) hz).trans_lt (by norm_num)
+  · refine (norm_le_on_closedUnitDisk hL (C := 243 / 41) (fun w hw => ?_) hz).trans_lt (by norm_num)
     change ‖complexBetaOscillatoryL t k w‖ ≤ _
     rw [complexBetaOscillatoryL, dslope_div_sin_eq_quotient _ (hne w hw), norm_div]
     have hs := norm_sin_ge_on_unit_sphere hw
@@ -499,12 +498,12 @@ private theorem norm_oscillatoryH_radial_real {t u : ℝ} (ht : 0 < t) (ht₁ : 
   exact radial_denominator_of_real_angle hc _
 
 private theorem norm_oscillatoryG_radial_real {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 129 ≤ k) (hsin : Real.sin u ≠ 0) (hc : |Real.cos u| ≤ 3 / 4)
+    {k : ℕ} (hk : 115 ≤ k) (hsin : Real.sin u ≠ 0) (hc : |Real.cos u| ≤ 3 / 4)
     {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) :
     ‖normalizedBetaG t k ((s : ℂ) * complexBetaAngle (u : ℂ))‖ ≤ 154 / 100 := by
   have hk₀ : 0 < k := by omega
-  have hkR : (129 : ℝ) ≤ k := by exact_mod_cast hk
-  have he : (1 - t) / (k : ℝ) ≤ 1 / 129 :=
+  have hkR : (115 : ℝ) ≤ k := by exact_mod_cast hk
+  have he : (1 - t) / (k : ℝ) ≤ 1 / 115 :=
     (div_le_iff₀ (by positivity)).mpr (by linarith)
   rcases hs.1.eq_or_lt with h | h
   · have hs₀ : s = 0 := h.symm
@@ -521,22 +520,20 @@ private theorem norm_oscillatoryG_radial_real {t u : ℝ} (ht : 0 < t) (ht₁ : 
     rw [norm_mul, norm_complexBetaAngle_real, norm_real, Real.norm_of_nonneg hs.1, mul_one] at hG
     refine hG.trans ?_
     calc
-      _ ≤ (1 : ℝ) / (33 / 50) + (1 / 129) * (1 / (33 / 50) ^ 2) := by
+      _ ≤ (1 : ℝ) / (33 / 50) + (1 / 115) * (1 / (33 / 50) ^ 2) := by
         gcongr
         exact hs.2
       _ ≤ _ := by norm_num
 
-/-- The two right moments, cross coefficient and quadratic quotient
-on the middle real arc, `-3/4 ≤ -cos u ≤ 3/4`. -/
-theorem norm_complexBetaOscillatory_real_arc {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 129 ≤ k) (hu : 0 < u) (huπ : u < Real.pi) (hc : |Real.cos u| ≤ 3 / 4) :
+private theorem oscillatory_real_arc_bounds {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 115 ≤ k) (hu : 0 < u) (huπ : u < Real.pi) (hc : |Real.cos u| ≤ 3 / 4) :
     ‖(complexBetaOscillatoryH t k (u : ℂ)).1‖ ≤ 23 / 10 ∧
     ‖(complexBetaOscillatoryH t k (u : ℂ)).2‖ ≤ (23 / 10) / ((k : ℝ) + 2) ∧
     ‖complexBetaOscillatoryK t k (u : ℂ)‖ < 42 / 10 ∧
     ‖complexBetaOscillatoryJ t k (u : ℂ)‖ < (82 / 10) / ((k : ℝ) + 2) ∧
     ‖complexBetaOscillatoryL t k (u : ℂ)‖ < 13 := by
   let n : ℝ := (k : ℝ) + 2
-  have hkR : (129 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (115 : ℝ) ≤ k := by exact_mod_cast hk
   have hn : 0 < n := by unfold n; positivity
   have hs := Real.sin_pos_of_pos_of_lt_pi hu huπ
   have hsin : 13 / 20 < Real.sin u := by
@@ -561,7 +558,7 @@ theorem norm_complexBetaOscillatory_real_arc {t u : ℝ} (ht : 0 < t) (ht₁ : t
       exact norm_oscillatoryH_radial_real ht ht₁ k (by simpa [Real.cos_neg] using hc) s)
   have hK : ‖complexBetaOscillatoryK t k (u : ℂ)‖ < 42 / 10 := by
     refine h.2.2.trans_lt ?_
-    have hInv : (23 / 10) / n ≤ (23 / 10) / 131 :=
+    have hInv : (23 / 10) / n ≤ (23 / 10) / 117 :=
       div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by unfold n; linarith)
     change (23 / 10) * (1 + 1 * ((154 / 100) / 2)) + (23 / 10) / n * (1 + 1 * (154 / 100)) < _
     linarith
@@ -580,13 +577,12 @@ theorem norm_complexBetaOscillatory_real_arc {t u : ℝ} (ht : 0 < t) (ht₁ : t
     apply (div_lt_iff₀ hs).mpr
     exact (norm_sub_le _ _).trans_lt (by linarith)
 
-/-- Cauchy's bounds on the radius-`1/2` circles centered at the first short arc. -/
-theorem norm_complexBetaOscillatory_derivatives {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 129 ≤ k) (hu : 0 ≤ u) (hu' : u ≤ 2 / ((k : ℝ) + 2 + t)) :
+private theorem oscillatory_derivative_bounds {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 115 ≤ k) (hu : 0 ≤ u) (hu' : u ≤ 2 / ((k : ℝ) + 2 + t)) :
     ‖deriv (complexBetaOscillatoryL t k) (u : ℂ)‖ ≤ 12 ∧
     ‖iteratedDeriv 2 (complexBetaOscillatoryL t k) (u : ℂ)‖ ≤ 48 ∧
     ‖iteratedDeriv 2 (complexBetaOscillatoryJ t k) (u : ℂ)‖ ≤ 10 / ((k : ℝ) + 2) := by
-  have hkR : (129 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (115 : ℝ) ≤ k := by exact_mod_cast hk
   have hsmall : u < 1 / 2 := hu'.trans_lt (by
     apply (div_lt_iff₀ (by positivity)).mpr
     linarith)
@@ -603,7 +599,7 @@ theorem norm_complexBetaOscillatory_derivatives {t u : ℝ} (ht : 0 < t) (ht₁ 
     (differentiableOn_betaOscillatoryK ht ht₁ (show 0 < k by omega))
   have hJ := differentiableOn_dslope_div_sin (differentiableOn_betaQuadraticNumerator ht ht₁ k)
   have hC (w : ℂ) (hw : w ∈ Metric.sphere (u : ℂ) (1 / 2)) :=
-    norm_complexBetaOscillatoryQuotients_disk ht ht₁ hk (z := w)
+    oscillatoryQuotients_disk_bounds ht ht₁ hk (z := w)
       (le_of_lt (by simpa only [Metric.mem_ball, dist_zero_right] using
         (hball (Metric.sphere_subset_closedBall hw))))
   have h₁ := Complex.norm_deriv_le_of_forall_mem_sphere_norm_le
@@ -697,18 +693,17 @@ private theorem normalizedBetaG_ofReal_nonneg {t s : ℝ} (ht : 0 < t) (ht₁ : 
   unfold betaD
   positivity
 
-/-- The endpoint cross coefficient is real and strictly larger than `1/5`. -/
-theorem complexBetaOscillatoryK_zero {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 129 ≤ k) :
-    (complexBetaOscillatoryK t k 0).im = 0 ∧ 1 / 5 < (complexBetaOscillatoryK t k 0).re := by
+private theorem oscillatoryK_zero_bound {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 115 ≤ k) :
+    (complexBetaOscillatoryK t k 0).im = 0 ∧ 7 / 32 < (complexBetaOscillatoryK t k 0).re := by
   let n : ℝ := (k : ℝ) + 2
   let p : ℝ := (k : ℝ) + 1 + t
   let d := betaD t k
   let h := normalizedBetaH t k
   let g := normalizedBetaG t k
   have hd : 0 ≤ d := by unfold d betaD; positivity
-  have hkR : (129 : ℝ) ≤ k := by exact_mod_cast hk
-  have hn : 131 ≤ n := by unfold n; linarith
+  have hkR : (115 : ℝ) ≤ k := by exact_mod_cast hk
+  have hn : 117 ≤ n := by unfold n; linarith
   have hp : 0 ≤ p := by unfold p; positivity
   have hH {w : ℝ → ℝ} :
       normalizedBetaHRadial t k 1 (fun s => (w s : ℂ)) =
@@ -823,8 +818,42 @@ theorem complexBetaOscillatoryK_zero {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     dsimp [p, n]
     linarith
   have hC : (99 / 100 : ℝ) / 4 * (99 / 100) ≤ d / 4 * (n / (p + 1)) := by gcongr
-  have hD : 1 / n ≤ 1 / 131 := div_le_div_of_nonneg_left zero_le_one (by norm_num) hn
+  have hD : 1 / n ≤ 1 / 117 := div_le_div_of_nonneg_left zero_le_one (by norm_num) hn
   linarith
+
+/-- The removable cross and quadratic quotients obey the reviewed unit disk bounds. -/
+theorem norm_complexBetaOscillatoryQuotients_disk {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 129 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
+    ‖complexBetaOscillatoryL t k z‖ < 6 ∧
+    ‖complexBetaOscillatoryJ t k z‖ ≤ (5 / 4) / ((k : ℝ) + 2) := by
+  exact oscillatoryQuotients_disk_bounds ht ht₁ (by omega : 115 ≤ k) hz
+
+/-- The two right moments, cross coefficient and quadratic quotient
+on the middle real arc, `-3/4 ≤ -cos u ≤ 3/4`. -/
+theorem norm_complexBetaOscillatory_real_arc {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 129 ≤ k) (hu : 0 < u) (huπ : u < Real.pi) (hc : |Real.cos u| ≤ 3 / 4) :
+    ‖(complexBetaOscillatoryH t k (u : ℂ)).1‖ ≤ 23 / 10 ∧
+    ‖(complexBetaOscillatoryH t k (u : ℂ)).2‖ ≤ (23 / 10) / ((k : ℝ) + 2) ∧
+    ‖complexBetaOscillatoryK t k (u : ℂ)‖ < 42 / 10 ∧
+    ‖complexBetaOscillatoryJ t k (u : ℂ)‖ < (82 / 10) / ((k : ℝ) + 2) ∧
+    ‖complexBetaOscillatoryL t k (u : ℂ)‖ < 13 := by
+  exact oscillatory_real_arc_bounds ht ht₁ (by omega : 115 ≤ k) hu huπ hc
+
+/-- Cauchy's bounds on the radius-`1/2` circles centered at the first short arc. -/
+theorem norm_complexBetaOscillatory_derivatives {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 129 ≤ k) (hu : 0 ≤ u) (hu' : u ≤ 2 / ((k : ℝ) + 2 + t)) :
+    ‖deriv (complexBetaOscillatoryL t k) (u : ℂ)‖ ≤ 12 ∧
+    ‖iteratedDeriv 2 (complexBetaOscillatoryL t k) (u : ℂ)‖ ≤ 48 ∧
+    ‖iteratedDeriv 2 (complexBetaOscillatoryJ t k) (u : ℂ)‖ ≤ 10 / ((k : ℝ) + 2) := by
+  exact oscillatory_derivative_bounds ht ht₁ (by omega : 115 ≤ k) hu hu'
+
+/-- The endpoint cross coefficient is real and strictly larger than `1/5`. -/
+theorem complexBetaOscillatoryK_zero {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+    {k : ℕ} (hk : 129 ≤ k) :
+    (complexBetaOscillatoryK t k 0).im = 0 ∧ 1 / 5 < (complexBetaOscillatoryK t k 0).re := by
+  obtain ⟨hreal, hgain⟩ := oscillatoryK_zero_bound ht ht₁
+    (by omega : 115 ≤ k)
+  exact ⟨hreal, (by norm_num : (1 / 5 : ℝ) ≤ 7 / 32).trans_lt hgain⟩
 
 end
 
