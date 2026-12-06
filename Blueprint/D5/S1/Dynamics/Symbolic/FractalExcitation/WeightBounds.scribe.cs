@@ -67,14 +67,6 @@ internal sealed class FractalExcitationWeightBoundsDocument : IScribeDocumentDef
                 Blocks(Paragraph(Text("The chosen configuration is f^(n−1) • p. At each induction step it becomes a sum of t translates of the preceding configuration. Counting labelled terms before cancellation gives the upper bound wt(p)tʳ. Applying the separated-block result to the actual support of any Q in the fiber gives n ≤ D + 2a wt(Q) whenever n > D."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("syndrome-weight-upper"),
-                DeclarationHandle.Create(Owner + "syndrome_weight_le"),
-                H("The syndrome weight is uniformly bounded"),
-                StatementSource.FromAuthor(Disp(Line(Call("wt", Line(Pow(Id("f"), Id("n")), Cdot, Id("e"))), Le, Id("t"), Mul, Call("wt", Id("e"))))),
-                AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The syndrome is the sum of t translated copies of e. Subadditivity gives the uniform count t wt(e) even when copies overlap."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("separated-syndrome-weight"),
                 DeclarationHandle.Create(Owner + "separated_syndrome_weight"),
                 H("Separated translates preserve all labelled checks"),

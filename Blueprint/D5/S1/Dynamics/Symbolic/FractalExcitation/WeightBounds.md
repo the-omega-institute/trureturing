@@ -62,21 +62,7 @@ $$\begin{aligned}\operatorname{H}(\operatorname{E}(r)) = f^{n} \cdot e\\\operato
 
 The chosen configuration is f^(n−1) • p. At each induction step it becomes a sum of t translates of the preceding configuration. Counting labelled terms before cancellation gives the upper bound wt(p)tʳ. Applying the separated-block result to the actual support of any Q in the fiber gives n ≤ D + 2a wt(Q) whenever n > D.
 
-**Theorem 1.5 (The syndrome weight is uniformly bounded).**
-
-$$\operatorname{wt}(f^{n} \cdot e) \le t \cdot \operatorname{wt}(e)$$
-
-*Proof.* Machine-checked in Lean as `D5/S1/Dynamics/Symbolic/FractalExcitation/WeightBounds.syndrome_weight_le` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Domagoj Perković and Benedikt Placke (2026). *On the Structure of Translation-Invariant, Linear Constraint Models in Two Dimensions*. URL: <https://arxiv.org/pdf/2612.00406v1>.
-
-*Commentary.*
-
-The syndrome is the sum of t translated copies of e. Subadditivity gives the uniform count t wt(e) even when copies overlap.
-
-**Theorem 1.6 (Separated translates preserve all labelled checks).**
+**Theorem 1.5 (Separated translates preserve all labelled checks).**
 
 $$D < n \Rightarrow \operatorname{wt}(f^{n} \cdot e) = t \cdot \operatorname{wt}(e)$$
 
@@ -90,7 +76,7 @@ $$D < n \Rightarrow \operatorname{wt}(f^{n} \cdot e) = t \cdot \operatorname{wt}
 
 If n > D, every output coordinate belongs to at most one translated support. The weight then equals t wt(e).
 
-**Theorem 1.7 (An exponential lower bound on the entire fiber).**
+**Theorem 1.6 (An exponential lower bound on the entire fiber).**
 
 $$\operatorname{max}(1, 2 \cdot D) \le n \Rightarrow \operatorname{H}(Q) = f^{n} \cdot e \Rightarrow n \le 4 \cdot a \cdot \operatorname{wt}(Q)$$
 
@@ -111,6 +97,5 @@ As soon as n ≥ max(1, 2D), the estimate on every preimage gives n ≤ 4a wt(Q)
 - Truth anchor: `D5/S1/Dynamics/Symbolic/FractalExcitation/WeightBounds.nonzero_witness`
 - Truth anchor: `D5/S1/Dynamics/Symbolic/FractalExcitation/WeightBounds.remark_2_11_bounds`
 - Truth anchor: `D5/S1/Dynamics/Symbolic/FractalExcitation/WeightBounds.separated_syndrome_weight`
-- Truth anchor: `D5/S1/Dynamics/Symbolic/FractalExcitation/WeightBounds.syndrome_weight_le`
 - Truth anchor: `D5/S1/Dynamics/Symbolic/FractalExcitation/WeightBounds.weight_lower_exponential`
 - Dependency: [D5/S1/Dynamics/Symbolic/FractalExcitation/SeparatedSyndrome](SeparatedSyndrome.md)

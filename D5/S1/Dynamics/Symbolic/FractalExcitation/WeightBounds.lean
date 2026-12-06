@@ -344,14 +344,6 @@ theorem remark_2_11_bounds {q m : ℕ} (H : Config q →ₗ[Laurent] Config m)
   change 2 ^ r - diameter e ≤ 2 * radius H * weight Q at hbound
   omega
 
-/-- The energy bound holds even while translated copies overlap. -/
-theorem syndrome_weight_le {m : ℕ} (f : Laurent) (e : Config m) (r : ℕ) :
-    weight (f ^ (2 ^ r) • e) ≤ f.coeff.support.card * weight e := by
-  rw [frobenius_action]
-  apply weight_sum_le
-  intro i _
-  rw [weight_translate]
-
 /-- Once the spatial translates are separated, all labelled checks survive. -/
 theorem separated_syndrome_weight {m : ℕ} (f : Laurent) (e : Config m) (r : ℕ)
     (hn : diameter e < 2 ^ r) :
