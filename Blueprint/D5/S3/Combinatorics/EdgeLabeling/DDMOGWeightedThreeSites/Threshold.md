@@ -26,7 +26,33 @@ The frozen order-eleven minimum is ten, proved in D5/S3/Combinatorics/EdgeLabeli
 
 Over the edgeless base labeled 1, 2, 3, direct the cycles in the order 4→5→7→4 and 8→15→9→13→11→16→8. On labels 4 through 16 the weights are (2, −3, 0, 1, 1, 2, 0, −3, 0, −2, 0, −1, 3). The positive and negative label sums at the three sites are respectively 15, 13, and 16. Labels 6, 10, 12, and 14 are isolated, as are all labels above 16 in each larger ornament.
 
+**Definition 1.2 (Transport of ornament arcs by an embedding).**
+
+$$\forall m \in Nat,\; \forall k \in Nat,\; \forall H \in \operatorname{Digraph}\left(\operatorname{Fin}\left(m\right)\right),\; \forall e \in \operatorname{Function}.\operatorname{Embedding}\left(\operatorname{Fin}\left(m\right), \operatorname{Fin}\left(k\right)\right),\; \forall u \in \operatorname{Fin}\left(k\right),\; \forall v \in \operatorname{Fin}\left(k\right),\; \operatorname{Digraph}.\operatorname{Adj}\left(\operatorname{pad}\left(H, e\right), u, v\right) \Leftrightarrow \left(\exists i \in \operatorname{Fin}\left(m\right),\; \exists j \in \operatorname{Fin}\left(m\right),\; \operatorname{Digraph}.\operatorname{Adj}\left(H, i, j\right) \land \left(e\left(i\right) = u \land e\left(j\right) = v\right)\right)$$
+
+*Formalization.* `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.pad` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The embedded vertices carry the original arcs. Vertices outside the image of the embedding are isolated.
+
+**Theorem 1.3 (Consecutive padding preserves attachment and arc count).**
+
+$$\forall V \in Type,\; [\operatorname{Fintype}\left(V\right)] \forall s \in Nat,\; \forall m \in Nat,\; \forall k \in Nat,\; \forall G \in \operatorname{Digraph}\left(V\right),\; \forall g \in V \to Int,\; \forall H \in \operatorname{Digraph}\left(\operatorname{Fin}\left(m\right)\right),\; \operatorname{IsDDMLabeling}\left(G, g\right) \Rightarrow \left(\operatorname{WeightedSum}.\operatorname{UnshiftedAttachment}\left(s, G, g, H, \operatorname{CoreData}.\operatorname{label}\left(\operatorname{Fintype}.\operatorname{card}\left(V\right)\right)\right) \Rightarrow \left(\forall hk \in m \le k,\; \operatorname{WeightedSum}.\operatorname{UnshiftedAttachment}\left(s, G, g, \operatorname{pad}\left(H, \operatorname{Fin}.\operatorname{castLEEmb}\left(hk\right)\right), \operatorname{CoreData}.\operatorname{label}\left(\operatorname{Fintype}.\operatorname{card}\left(V\right)\right)\right) \land \operatorname{edgeCount}\left(\operatorname{pad}\left(H, \operatorname{Fin}.\operatorname{castLEEmb}\left(hk\right)\right)\right) = \operatorname{edgeCount}\left(H\right)\right)\right)$$
+
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.pad_attachment` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The initial-segment embedding preserves each old consecutive label. The larger ornament has the same occupied sites and the same number of internal arcs.
+
 ## References
 
+- Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.pad`
+- Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.pad_attachment`
 - Truth anchor: `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.threeSites_nine_arc_threshold`
 - Dependency: [D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites](../DDMOGWeightedThreeSites.md)
