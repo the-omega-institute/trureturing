@@ -8,7 +8,7 @@ internal sealed class DesaiOscillationThresholdDocument : IScribeDocumentDefinit
 {
     private const string Owner = "D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Combinatorics/desai2026separation");
+        LibraryNoteRef.Create("D5/L/PermutationPatterns/desai2026separation");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The critical limit and supercritical decay of the scaled two-cycle oscillation in the near-full range.",
