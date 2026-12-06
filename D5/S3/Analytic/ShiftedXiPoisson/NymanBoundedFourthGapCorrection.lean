@@ -302,7 +302,7 @@ private theorem affine_tetrahedron_signed_pointwise (a : Fin 3 → ℝ) {M : ℝ
       (le_add_of_nonneg_left hlarge)
     exact pow_le_pow_left₀ hk0.le (le_of_lt (lt_of_not_ge hl)) 2
 
-private theorem uniformNormalization_signed_bound (k : ℕ) (hk : 0 < k) :
+theorem uniformNormalization_signed_bound (k : ℕ) (hk : 0 < k) :
     |uniformNormalization k - 1 - 6 / (k : ℝ)| ≤ 17 / (k : ℝ) ^ 2 := by
   have hk0 : 0 < (k : ℝ) := by exact_mod_cast hk
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
