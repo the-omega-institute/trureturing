@@ -51,7 +51,70 @@ internal sealed class DDMOGWeightedThreeSitesThresholdDocument : IScribeDocument
                     + "(2, −3, 0, 1, 1, 2, 0, −3, 0, −2, 0, −1, 3). The positive and negative label sums "
                     + "at the three sites are respectively 15, 13, and 16. Labels 6, 10, 12, and 14 "
                     + "are isolated, as are all labels above 16 in each larger ornament."))),
-            DescribeRole.Theorem))));
+            DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("ornament-padding"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.pad"),
+                H("Transport of ornament arcs by an embedding"),
+                StatementSource.FromAuthor(Disp(PadDefinition())),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The embedded vertices carry the original arcs. "
+                    + "Vertices outside the image of the embedding are isolated."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("ornament-padding-preserves-attachment"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Threshold.pad_attachment"),
+                H("Consecutive padding preserves attachment and arc count"),
+                StatementSource.FromAuthor(Disp(PadAttachment())),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The initial-segment embedding preserves each old consecutive label. "
+                    + "The larger ornament has the same occupied sites and the same number of internal arcs."))),
+                DescribeRole.Theorem))));
+
+    private static Formula PadDefinition()
+    {
+        var m = F.Id("m");
+        var k = F.Id("k");
+        var ornament = F.Id("H");
+        var embedding = F.Id("e");
+        var small = App("Fin", m);
+        var large = App("Fin", k);
+        var i = F.Id("i");
+        var j = F.Id("j");
+        var u = F.Id("u");
+        var v = F.Id("v");
+        var originalArc = App("Digraph.Adj", ornament, i, j);
+        var endpoints = And(Equal(new Formula.Apply(embedding, [i]), u),
+            Equal(new Formula.Apply(embedding, [j]), v));
+        var transportedArc = App("Digraph.Adj", App("pad", ornament, embedding), u, v);
+        var criterion = new Formula.Logic(transportedArc, FormulaLogicOperator.Iff,
+            Some("i", small, Some("j", small, And(originalArc, endpoints))));
+        return All("m", F.Id("Nat"), All("k", F.Id("Nat"),
+            All("H", App("Digraph", small), All("e", App("Function.Embedding", small, large),
+                All("u", large, All("v", large, criterion))))));
+    }
+
+    private static Formula PadAttachment()
+    {
+        var v = F.Id("V");
+        var m = F.Id("m");
+        var k = F.Id("k");
+        var s = F.Id("s");
+        var graph = F.Id("G");
+        var g = F.Id("g");
+        var ornament = F.Id("H");
+        var padded = App("pad", ornament, App("Fin.castLEEmb", F.Id("hk")));
+        var label = App("CoreData.label", App("Fintype.card", v));
+        Formula Attached(Formula h) => App("WeightedSum.UnshiftedAttachment", s, graph, g, h, label);
+        var conclusion = And(Attached(padded), Equal(App("edgeCount", padded), App("edgeCount", ornament)));
+        var premises = Implies(App("IsDDMLabeling", graph, g),
+            Implies(Attached(ornament), All("hk", Le(m, k), conclusion)));
+        var graphParameters = All("G", App("Digraph", v), All("g", Labeling(v),
+            All("H", App("Digraph", App("Fin", m)), premises)));
+        var sizes = All("s", F.Id("Nat"), All("m", F.Id("Nat"), All("k", F.Id("Nat"), graphParameters)));
+        return All("V", F.Id("Type"), Seq(OpenBracket, App("Fintype", v), CloseBracket, Sp,
+            sizes));
+    }
 
     private static Formula Statement()
     {
