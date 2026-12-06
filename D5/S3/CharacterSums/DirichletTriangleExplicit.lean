@@ -6,7 +6,7 @@
    utility: none
    digest: Centered zero kernels for the triangular Dirichlet explicit formula. -/
 
-import D5.S3.CharacterSums.DirichletCompletion
+import D5.S3.CharacterSums.DirichletTrivialZeros
 import D5.S3.CharacterSums.DirichletTrianglePerron
 import D5.S3.CharacterSums.DirichletTriangleExplicitGamma
 import Mathlib.Analysis.Fourier.Inversion
@@ -19,8 +19,27 @@ set_option relaxedAutoImplicit false
 noncomputable section
 open MeasureTheory Set Filter Complex
 open scoped Topology BigOperators FourierTransform
-open D5.S3.CharacterSums.DirichletCompletion
 open D5.S3.CharacterSums.DirichletTrivialZeros
+
+namespace D5.S3.CharacterSums.DirichletCompletion
+
+/-- A nonprincipal completion vanishes exactly at points of positive analytic multiplicity. -/
+theorem completion_zero_order {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
+    (hne : χ ≠ 1) (ρ : ℂ) : (completion χ ρ = 0 ↔ 0 < analyticOrderNatAt (completion χ) ρ) := by
+  have ha := (differentiable_completion χ hne).analyticAt
+  have hn := completion_ne_zero_of_one_le_re χ (s := 2) (.inl hne) (by norm_num)
+  have han : AnalyticOnNhd ℂ (completion χ) Set.univ := fun z _ => ha z
+  have hf : analyticOrderAt (completion χ) ρ ≠ ⊤ :=
+    han.analyticOrderAt_ne_top_of_isPreconnected
+      isPreconnected_univ (mem_univ 2) (mem_univ ρ)
+      (by rw [(ha 2).analyticOrderAt_eq_zero.mpr hn]; simp)
+  rw [Nat.pos_iff_ne_zero, analyticOrderNatAt, ne_eq, ENat.toNat_eq_zero]
+  simp only [not_or, hf, not_false_eq_true, and_true]
+  exact (ha ρ).analyticOrderAt_ne_zero.symm
+
+end D5.S3.CharacterSums.DirichletCompletion
+
+open D5.S3.CharacterSums.DirichletCompletion
 open D5.S3.Analytic.Resolvent.EntireLogDerivDifference
 
 namespace D5.S3.CharacterSums.DirichletTriangleExplicit

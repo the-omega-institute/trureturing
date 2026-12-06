@@ -11,6 +11,19 @@ internal sealed class DirichletTriangleExplicitDocument : IScribeDocumentDefinit
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The centered Dirichlet triangular explicit formula",
         H("The centered Dirichlet triangular explicit formula"), Blocks(
+            Describe.Lean(DescribeId.Create("positive-zero-multiplicity"),
+                DeclarationHandle.Create(
+                    "D5/S3/CharacterSums/DirichletTriangleExplicit.completion_zero_order"),
+                H("Positive zero multiplicity"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                      "For every positive modulus q, nonprincipal chi and complex rho, "
+                    + "Fchi(rho) = 0 if and only if "
+                    + "its natural analytic order is positive. Primitivity is unnecessary. Entire "
+                    + "continuation and the nonzero value at two exclude local identical vanishing "
+                    + "by analytic continuation."))),
+                DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("dirichlet-centered-zero-kernel"),
                 DeclarationHandle.Create(Prefix + "zeroKernel"), H("The centered zero kernel"),
                 StatementSource.FromAuthor(Disp(KernelDefinition())), AssessedProvenance.FromRepo(),
