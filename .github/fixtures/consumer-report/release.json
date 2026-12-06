@@ -1,0 +1,28 @@
+{
+  "tag": "benchmark-consumers-v0.1.0-alpha.1.pr.142",
+  "source": "b061af1b96b46f967133f4949f9595947214e32d",
+  "url": "https://github.com/the-omega-institute/trureturing-harness-ci/releases/tag/benchmark-consumers-v0.1.0-alpha.1.pr.142",
+  "run": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47566127064",
+  "jobs": {
+    "linux-x86_64": {
+      "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47566127064/job/145818162765",
+      "artifact": 15952396115,
+      "digest": "sha256:70d1dde50918f16070ee20ce44d55d877f0df7b75ea94af285d7584e3654eea3"
+    },
+    "linux-aarch64": {
+      "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47566127064/job/145818162848",
+      "artifact": 15951908331,
+      "digest": "sha256:4aad0eb09dd27b54aa110c2457772d4fdb11074acb322ea7b09286fe8746d7d1"
+    },
+    "macos-aarch64": {
+      "job": "https://github.com/the-omega-institute/trureturing-harness-ci/actions/runs/47566127064/job/145818162516",
+      "artifact": 15952156538,
+      "digest": "sha256:26143007044c41fea67731ad826086e3c6df88835c365c3fbfe2fb2aec617a36"
+    }
+  },
+  "files": {
+    "trureturing-benchmark-consumers-linux-x86_64": "2a33a07cd4022ffd6779a853f8e53ed92d5d798791c28589983793dac39770b3",
+    "trureturing-benchmark-consumers-linux-aarch64": "f01db32e5f8c709b4b6fa48d5981d93a57644f49b1b700f4d20f59b48677f7b6",
+    "trureturing-benchmark-consumers-macos-aarch64": "3a8ad11a00166a30f20d3e78ea66fbeea7956689eb9d8af4477510fac61aa8f4"
+  }
+}
