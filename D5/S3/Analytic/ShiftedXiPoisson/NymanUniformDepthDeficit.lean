@@ -21,7 +21,7 @@ local notation "P" => positiveRemainder
 local notation "R" => reciprocalProduct
 local notation "W" => binomialWeight
 
-private theorem one_rate_sum_identity (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t)
+theorem one_rate_sum_identity (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t)
     {s : ℝ} (hs : 0 ≤ s) (n : ℕ) :
     (1 + s) * P (1 :: T) n s =
       (∑ j ∈ Finset.range n, P T j 0) + P T n s := by
@@ -35,7 +35,7 @@ private theorem one_rate_sum_identity (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t)
     have h := positiveRemainder_difference T hT s hs n
     linear_combination -h
 
-private theorem hasSum_tail_zero (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t ∧ t < 1) :
+theorem hasSum_tail_zero (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t ∧ t < 1) :
     HasSum (fun n : ℕ => P T n 0) (R T (-1)) := by
   have h := (summable_positiveRemainder T 0 le_rfl hT).hasSum
   simpa only [tsum_positiveRemainder T 0 le_rfl hT, zero_mul, add_zero, zero_add, div_one] using h
@@ -77,7 +77,7 @@ private theorem subcritical_geometric_majorant (T : List ℝ)
   conv_lhs => rw [← hm, positiveRemainder_scale, mul_zero]
   exact (mul_le_mul_of_nonneg_left hp (pow_nonneg hρ.le n)).trans_eq (mul_comm _ _)
 
-private theorem unit_rate_deficit_geometric (T : List ℝ)
+theorem unit_rate_deficit_geometric (T : List ℝ)
     (hT : ∀ t ∈ T, 0 ≤ t ∧ t < 1) :
     ∃ A ρ : ℝ, 0 ≤ A ∧ 0 < ρ ∧ ρ < 1 ∧ ∀ (n : ℕ) (s : ℝ), 0 ≤ s →
       R T (-1) - (1 + s) * P (1 :: T) n s ≤ A * ρ ^ n := by
@@ -107,7 +107,7 @@ private theorem unit_rate_deficit_geometric (T : List ℝ)
       rw [tsum_mul_left, tsum_geometric_of_lt_one hρ.le hρ']
       ring
 
-private noncomputable def depthDeficit (T : List ℝ) (d n : ℕ) (s : ℝ) : ℝ :=
+noncomputable def depthDeficit (T : List ℝ) (d n : ℕ) (s : ℝ) : ℝ :=
   R T (-1) * W d n - (1 + s) * P (List.replicate (d + 1) 1 ++ T) n s
 
 private theorem one_rate_weighted_prefix (U : List ℝ) {s : ℝ} (hs : 0 ≤ s)
@@ -121,7 +121,7 @@ private theorem one_rate_weighted_prefix (U : List ℝ) {s : ℝ} (hs : 0 ≤ s)
   rw [← Finset.mul_sum]
   linear_combination (1 + s) * h + hzero
 
-private theorem depthDeficit_step (T : List ℝ) {s : ℝ} (hs : 0 ≤ s) (d n : ℕ) :
+theorem depthDeficit_step (T : List ℝ) {s : ℝ} (hs : 0 ≤ s) (d n : ℕ) :
     depthDeficit T (d + 1) n s =
       (∑ j ∈ Finset.range (n + 1), depthDeficit T d j s) +
         s * P (List.replicate (d + 1) 1 ++ T) 0 s := by
@@ -132,7 +132,7 @@ private theorem depthDeficit_step (T : List ℝ) {s : ℝ} (hs : 0 ≤ s) (d n :
   rw [one_rate_weighted_prefix U hs n, ← Finset.mul_sum]
   ring
 
-private theorem depth_boundary_le (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t)
+theorem depth_boundary_le (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t)
     {s : ℝ} (hs : 0 ≤ s) (d : ℕ) :
     s * P (List.replicate (d + 1) 1 ++ T) 0 s ≤ 1 := by
   let U := List.replicate d (1 : ℝ) ++ T
