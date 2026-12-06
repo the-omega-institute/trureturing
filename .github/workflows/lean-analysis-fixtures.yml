@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - worktree-enroll
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'worktree-enroll' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -252,4 +253,57 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  worktree-enroll:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'worktree-enroll' && github.ref == 'refs/heads/integration-ci-worktree-enroll-38cdb59a6d49-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-26]
+    env:
+      ENROLL_SELECTION: '{"base":"9b46dcb4bf81b21e97fe33b61e3d5ae73db256a1","head":"ce2e50e89289981ed02cb7718ce0ad950ef02868","rollback":"ae472404bfbb57cf4c68521d3e39a75031d05d18","restored":"38cdb59a6d492cf464e027d9e25aebcb5af786ac","aggregate":{"version":"v0.1.1-pr.161.337.ge34a010050ed","sha256":"72572ffdde1c1f92555d601bc591533015893ae2c35a798b6abce8cea8759250","source_sha":"e34a010050edab74859b5be9730c19234cac1bb6","previous_pin":"9362615910f6b8c68d75c6571d977c02b8ab5f38"}}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 5
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/fixtures/worktree-enroll/
+            /Makefile
+            /.gitignore
+            /.chrono-harness/worktree-maintenance.json
+            /.config/mise/conf.d/chrono-worktree.toml
+            /lean-toolchain
+            /lake-manifest.json
+            /.chrono-harness/worktree.json
+            /Meta/worktree-install/mise.toml
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Reproduce the archived contributor entry and the native installer in isolated checkouts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' "$ENROLL_SELECTION" > "$RUNNER_TEMP/selection.json"
+          tag=$(jq -r .aggregate.version "$RUNNER_TEMP/selection.json")
+          gh release download "$tag" --repo the-omega-institute/trureturing-tools --pattern 'trureturing-tools.tar.gz' --dir "$RUNNER_TEMP"
+          python3 .github/fixtures/worktree-enroll/measure.py "$RUNNER_TEMP/selection.json" "$RUNNER_TEMP/trureturing-tools.tar.gz" "$RUNNER_TEMP/enroll.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worktree-enroll-${{ matrix.runner }}
+          path: ${{ runner.temp }}/enroll.json
           if-no-files-found: error
