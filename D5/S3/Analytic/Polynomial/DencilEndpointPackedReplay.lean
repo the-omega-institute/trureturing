@@ -12,19 +12,6 @@ open Finset
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
-open private readCoeff read_tabulate get_tabulate sumRange sumRange_eq
-  triangle triangle_size triangle_read_of_le
-  scaleCoeffs lagCoeffs constant mulLinear scaleFactors normalizedCoeffs
-  from D5.S3.Analytic.Polynomial.DencilEndpointCoefficients
-open private cachedTerms endpointTerms_eq endpointSquare_eq
-  parameterRow checked_of_replay checkRow_replace checkRow_leaf checkRow_split all_cons
-  quoteRow quoteInt quotePair quoteArray rowType proveEq map_cons_eq tabulate_of_map
-  from D5.S3.Analytic.Polynomial.DencilEndpointReplay
-open private packRow rowMass mulRows zipRows rawSum lagLeft lagRight lagFirst
-  PackedRow PackedRow.length PackedRow.bound PackedRow.value packedRow packInputs packedLagCheck lagCoeffs_of_packed
-  packedProductCheck mulCoeffs_of_packed
-  from D5.S3.Analytic.Polynomial.DencilEndpointPackedLag
-
 private def dot (xs ys : Array ℤ) : ℤ :=
   (xs.toList.zipWith (· * ·) ys.toList).sum
 
@@ -38,7 +25,7 @@ private theorem dot_tabulate (count : ℕ) (f g : ℕ → ℤ) :
     rw [List.range_succ, List.map_append, List.sum_append, sumRange, ih]
     simp
 
-private def weightsAt (n i : ℕ) (terms : Array (Array ℤ × Array ℤ)) : Array ℤ :=
+def weightsAt (n i : ℕ) (terms : Array (Array ℤ × Array ℤ)) : Array ℤ :=
   tabulate (n - 1) fun k ↦ readCoeff (terms.getD k (#[], #[])).1 i
 
 private def transformFactor (n j h : ℕ) : ℤ :=
@@ -132,7 +119,7 @@ private theorem bernsteinEntry_eq {n i j : ℕ} (hn : 3 ≤ n)
       rw [hconstant, sum_comm]
       simp only [← mul_sum]
 
-private theorem parameterRow_fast {n i : ℕ} {square weights row : Array ℤ}
+theorem parameterRow_fast {n i : ℕ} {square weights row : Array ℤ}
     {terms : Array (Array ℤ × Array ℤ)} {columns : Array (Array ℤ)} (hn : 3 ≤ n)
     (hw : weightsAt n i terms = weights) (hc : bernsteinColumns n terms = columns)
     (hr : fastRow n i square weights columns = row) : parameterRow n i square terms = row := by
@@ -147,12 +134,12 @@ open Lean Meta Elab Tactic
 
 -- Store the large evaluated tables under auxiliary definitions. The same
 -- kernel-checked data are used in each row statement and in the final proof.
-private meta def shareTable (kind : Name) (value : Expr) : MetaM Expr := do
+meta def shareTable (kind : Name) (value : Expr) : MetaM Expr := do
   let name ← mkAuxDeclName (kind := kind)
   withOptions (Elab.async.set · false) do
     mkAuxDefinitionFor name value (compile := false)
 
-private meta def checkAux (statement proof : Expr) : MetaM Expr := do
+meta def checkAux (statement proof : Expr) : MetaM Expr := do
   return mkConst (← withOptions (Elab.async.set · false) do mkAuxLemma [] statement proof)
 
 private def adjacentRow (row : Array ℤ) : Array ℤ :=
@@ -181,7 +168,7 @@ private theorem adjacentRow_eq (row : Array ℤ) :
         List.getElem?_eq_none (by omega : row.toList.length ≤ i + 1)]
       rfl
 
-private theorem tabulate_size (width : ℕ) (f : ℕ → ℤ) : (tabulate width f).size = width := by
+theorem tabulate_size (width : ℕ) (f : ℕ → ℤ) : (tabulate width f).size = width := by
   simp [tabulate]
 
 private def compactTriangle (row : Array ℤ) : ℕ → Array (Array ℤ)
@@ -217,12 +204,11 @@ private theorem splitRow_of_compact {d : ℕ} {row : Array ℤ} {children : Arra
     splitRow d row = children := by
   rw [← h, compactSplit, compactTriangle_eq, hsize, splitRow]
 
-
 /-- Read the explicit entries in order. The coefficient lookup pads with zero. -/
-private def nonnegativeEntries (row : Array ℤ) : Bool :=
+def nonnegativeEntries (row : Array ℤ) : Bool :=
   row.toList.all fun c ↦ decide (0 ≤ c)
 
-private theorem rowNonneg_of_entries {d : ℕ} {row : Array ℤ}
+theorem rowNonneg_of_entries {d : ℕ} {row : Array ℤ}
     (h : nonnegativeEntries row = true) : rowNonneg d row = true := by
   apply List.all_eq_true.mpr
   intro i _
@@ -276,11 +262,11 @@ private theorem splitRow_of_scan {d : ℕ} {row : Array ℤ} {children : Array �
   apply splitRow_of_compact hsize
   rwa [← scanSplit_eq]
 
-private def mapBernsteinRow (denominator : ℤ) (weights : Array ℤ)
+def mapBernsteinRow (denominator : ℤ) (weights : Array ℤ)
     (columns : Array (Array ℤ)) : Array ℤ :=
   (columns.toList.map fun column ↦ 2500 * dot weights column - denominator).toArray
 
-private theorem fastRow_of_map {n i : ℕ} {square weights row : Array ℤ}
+theorem fastRow_of_map {n i : ℕ} {square weights row : Array ℤ}
     {columns : Array (Array ℤ)} {denominator : ℤ}
     (hsize : columns.size = n - 3 + 1)
     (hden : readCoeff square i * (n - 3).factorial = denominator)
@@ -297,7 +283,7 @@ private theorem fastRow_of_map {n i : ℕ} {square weights row : Array ℤ}
     rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hj', Option.getD_some]
     rfl
 
-private structure PackedEndpointTables (n : ℕ) where
+structure PackedEndpointTables (n : ℕ) where
   square : Array ℤ
   terms : Array (Array ℤ × Array ℤ)
   columns : Array (Array ℤ)
@@ -305,11 +291,11 @@ private structure PackedEndpointTables (n : ℕ) where
   terms_eq : endpointTerms n = terms
   columns_eq : bernsteinColumns n terms = columns
 
-private def endpointBatch (n fuel start count : ℕ) : Bool :=
+def endpointBatch (n fuel start count : ℕ) : Bool :=
   (List.range' start count).all fun i ↦
     checkRow (n - 3) fuel (parameterRow n i (endpointDenominatorSquare n) (endpointTerms n))
 
-private theorem endpointBatch_append (n fuel start left right : ℕ)
+theorem endpointBatch_append (n fuel start left right : ℕ)
     (hleft : endpointBatch n fuel start left = true)
     (hright : endpointBatch n fuel (start + left) right = true) :
     endpointBatch n fuel start (left + right) = true := by
@@ -317,11 +303,11 @@ private theorem endpointBatch_append (n fuel start left right : ℕ)
   rw [← List.range'_append_1, List.all_append, hleft, hright]
   rfl
 
-private theorem endpointBatch_complete {n fuel : ℕ}
+theorem endpointBatch_complete {n fuel : ℕ}
     (h : endpointBatch n fuel 0 (2 * n - 1) = true) : checkEndpointMinimum n fuel = true := by
   simpa only [endpointBatch, checkEndpointMinimum, parameterRow, List.range_eq_range'] using h
 
-private theorem endpointBatch_of_tables {n fuel start count : ℕ} {square : Array ℤ}
+theorem endpointBatch_of_tables {n fuel start count : ℕ} {square : Array ℤ}
     {terms : Array (Array ℤ × Array ℤ)}
     (hs : endpointDenominatorSquare n = square) (ht : endpointTerms n = terms)
     (h : ((List.range' start count).all fun i ↦
@@ -345,7 +331,6 @@ private meta def proveTableWith (type : Expr) (width : ℕ) (f : Expr)
   let fullProof := mkAppN (mkConst ``tabulate_of_map) #[type, toExpr width, f, values, proof]
   let statement ← inferType fullProof
   return mkConst (← withOptions (Elab.async.set · false) do mkAuxLemma [] statement fullProof)
-
 
 private theorem weight_eq {width n k : ℕ} {denominator lag weight : Array ℤ}
     {ratios normalized : Array (Array ℤ)} (hk : 0 < k)
@@ -545,12 +530,12 @@ private meta def proveScanRow (d : ℕ) (degree : Expr) (fuel : ℕ) (row : Arra
 
 -- The table tactic already produced checked literal definitions. Read those
 -- values for proof generation and use their original expressions in the proof.
-private meta def readArray (read : Expr → Option α) (literal : Expr) : Option (Array α) := do
+meta def readArray (read : Expr → Option α) (literal : Expr) : Option (Array α) := do
   guard (literal.isAppOfArity ``Array.mk 2)
   let (_, entries) ← literal.appArg!.listLit?
   return (← entries.mapM read).toArray
 
-private meta def readInt (literal : Expr) : Option ℤ := do
+meta def readInt (literal : Expr) : Option ℤ := do
   let .app _ arg := literal | none
   let n ← arg.rawNatLit?
   if literal.isAppOfArity ``Int.ofNat 1 then
@@ -560,12 +545,12 @@ private meta def readInt (literal : Expr) : Option ℤ := do
   else
     none
 
-private meta def readTerm (literal : Expr) : Option (Array ℤ × Array ℤ) := do
+meta def readTerm (literal : Expr) : Option (Array ℤ × Array ℤ) := do
   guard (literal.isAppOfArity ``Prod.mk 4)
   let #[_, _, weight, chebyshev] := literal.getAppArgs | none
   return (← readArray readInt weight, ← readArray readInt chebyshev)
 
-private meta def readTable (expr : Expr) (read : Expr → Option α) : MetaM α := do
+meta def readTable (expr : Expr) (read : Expr → Option α) : MetaM α := do
   let .const name _ := expr | throwError "expected a checked table definition"
   let value := (← getConstInfoDefn name).value
   let some table := read value | throwError "expected a literal checked table"
@@ -630,7 +615,6 @@ private meta def replayScanBatch
     proof ← checkAux allStatement allProof
   return mkAppN (mkConst ``endpointBatch_of_tables)
     #[nExpr, toExpr fuel, toExpr start, toExpr count, squareExpr, termsExpr, sq, ht, proof]
-
 
 /-- Replay the shared coefficient and Bernstein tables with signed radix identities. -/
 elab "dencil_packed_tables " n:num : tactic => do

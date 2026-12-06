@@ -10,8 +10,6 @@ import D5.S3.Analytic.Polynomial.DencilEndpointPackedBatch
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum.Degree71
 
-open private endpointBatch from D5.S3.Analytic.Polynomial.DencilEndpointPackedReplay
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 theorem batch_4_checked : endpointBatch 71 8 108 33 = true := by

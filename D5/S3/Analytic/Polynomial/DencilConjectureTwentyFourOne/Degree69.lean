@@ -12,7 +12,6 @@ import D5.S3.Analytic.Polynomial.DencilConjectureTwentyFourOne.Degree69.Batch4
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
-open private endpointBatch_append endpointBatch_complete from D5.S3.Analytic.Polynomial.DencilEndpointPackedReplay
 open Degree69 (batch_1_checked)
 open Degree69 (batch_2_checked)
 open Degree69 (batch_3_checked)

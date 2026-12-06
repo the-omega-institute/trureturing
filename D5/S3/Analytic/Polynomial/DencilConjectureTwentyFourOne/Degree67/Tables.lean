@@ -9,8 +9,6 @@ import D5.S3.Analytic.Polynomial.DencilEndpointPackedReplay
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum.Degree67
 
-open private PackedEndpointTables from D5.S3.Analytic.Polynomial.DencilEndpointPackedReplay
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 noncomputable def tables : PackedEndpointTables 67 := by

@@ -10,21 +10,7 @@ import D5.S3.Analytic.Polynomial.DencilRightCertificate
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
-open private readCoeff readCoeff_eq_getD read_tabulate splitRow_matches
-  from D5.S3.Analytic.Polynomial.DencilEndpointCoefficients
-open private parameterRow checkRow_leaf checkRow_split checkRow_replace all_cons
-  quoteRow quoteInt quotePair proveEq
-  from D5.S3.Analytic.Polynomial.DencilEndpointReplay
-open private PackedEndpointTables PackedEndpointTables.mk
-  tabulate_size rowNonneg_of_entries nonnegativeEntries
-  endpointBatch_of_tables weightsAt mapBernsteinRow fastRow_of_map parameterRow_fast
-  shareTable checkAux readTable readArray readInt readTerm
-  from D5.S3.Analytic.Polynomial.DencilEndpointPackedReplay
-
 open Lean Meta Elab Tactic
-
-open private midpointRows midpointRows_eq length_midpointRows
-  from D5.S3.Analytic.Polynomial.DencilRightCertificate
 
 private def shortSplit (d : ℕ) (row : Array ℤ) : Array ℤ × Array ℤ :=
   let children := midpointRows d row.toList
@@ -139,7 +125,6 @@ private meta def replayShortBatch
     proof ← checkAux allStatement allProof
   return mkAppN (mkConst ``endpointBatch_of_tables)
     #[nExpr, toExpr fuel, toExpr start, toExpr count, squareExpr, termsExpr, sq, ht, proof]
-
 
 
 /-- Check a contiguous set of parameter rows against the verified degree tables. -/

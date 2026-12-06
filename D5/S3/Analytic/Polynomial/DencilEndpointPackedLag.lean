@@ -12,10 +12,7 @@ open Finset
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
-open private readCoeff read_tabulate subCoeffs sumCoeffs constant lagCoeffs
-  scaleCoeffs dotCoeffs_reversed from D5.S3.Analytic.Polynomial.DencilEndpointCoefficients
-
-private def zipRows (f : ℤ → ℤ → ℤ) (p q : List ℤ) : List ℤ :=
+def zipRows (f : ℤ → ℤ → ℤ) (p q : List ℤ) : List ℤ :=
   p.zipWithAll (fun a b ↦ f (a.getD 0) (b.getD 0)) q
 
 private theorem getD_zipRows {f : ℤ → ℤ → ℤ} (hf : f 0 0 = 0) (p q : List ℤ) (i : ℕ) :
@@ -28,7 +25,7 @@ private theorem getD_scaleRow (c : ℤ) (p : List ℤ) (i : ℕ) :
   simp only [List.getD_eq_getElem?_getD, List.getElem?_map]
   cases p[i]? <;> simp
 
-private def mulRows (q : List ℤ) : List ℤ → List ℤ
+def mulRows (q : List ℤ) : List ℤ → List ℤ
   | [] => []
   | c :: p => zipRows (· + ·) (q.map (c * ·)) (0 :: mulRows q p)
 
@@ -54,7 +51,7 @@ private def packRow (base : ℕ) : List ℤ → ℤ
   | [] => 0
   | x :: xs => x + (base : ℤ) * packRow base xs
 
-private def rowMass (xs : List ℤ) : ℕ := (xs.map Int.natAbs).sum
+def rowMass (xs : List ℤ) : ℕ := (xs.map Int.natAbs).sum
 
 private theorem packRow_add (base : ℕ) (p q : List ℤ) :
     packRow base (zipRows (· + ·) p q) = packRow base p + packRow base q := by
@@ -161,7 +158,7 @@ private theorem mulRows_length (p q : List ℤ) :
     cases p <;> simp [productLength]
     omega
 
-private def packedProductCheck (base : ℕ) (p q r : List ℤ) : Bool :=
+def packedProductCheck (base : ℕ) (p q r : List ℤ) : Bool :=
   (r.length == productLength p q) &&
     (decide (2 * (rowMass p * rowMass q) < base) &&
       r.all (fun x ↦ decide (2 * x.natAbs < base))) &&
@@ -180,8 +177,7 @@ private theorem mulRows_of_packed {base : ℕ} {p q r : List ℤ}
     omega
   · rwa [packRow_mul]
 
-
-private theorem mulCoeffs_of_packed {width base : ℕ} {p q : Array ℤ} {r : List ℤ}
+theorem mulCoeffs_of_packed {width base : ℕ} {p q : Array ℤ} {r : List ℤ}
     (h : packedProductCheck base p.toList q.toList r = true) :
     mulCoeffs width p q = tabulate width (fun i ↦ r.getD i 0) := by
   unfold mulCoeffs tabulate
@@ -200,16 +196,16 @@ private theorem packRow_sub (base : ℕ) (p q : List ℤ) :
   rw [hzip, packRow_add, packRow_scale]
   ring
 
-private def rawSum (p q : ℕ → List ℤ) : ℕ → List ℤ
+def rawSum (p q : ℕ → List ℤ) : ℕ → List ℤ
   | 0 => [0]
   | i + 1 => zipRows (· + ·) (rawSum p q i) (mulRows (q i) (p i))
 
-private structure PackedRow where
+structure PackedRow where
   length : ℕ
   bound : ℕ
   value : ℤ
 
-private def packedRow (base : ℕ) (row : List ℤ) : PackedRow :=
+def packedRow (base : ℕ) (row : List ℤ) : PackedRow :=
   ⟨row.length, rowMass row, packRow base row⟩
 
 private def packedProduct (p q : PackedRow) : PackedRow :=
@@ -257,16 +253,16 @@ private theorem read_rawSum {width i : ℕ} (p q : ℕ → Array ℤ) (count : �
     rw [sumCoeffs, read_tabulate _ hi, ih, read_mulRows _ _ hi, rawSum,
       getD_zipRows (add_zero 0)]
 
-private def lagLeft (ratios : Array (Array ℤ)) (i : ℕ) : Array ℤ :=
+def lagLeft (ratios : Array (Array ℤ)) (i : ℕ) : Array ℤ :=
   ratios.toList.getD (i + 2) #[]
 
-private def lagRight (normalized : Array (Array ℤ)) (k i : ℕ) : Array ℤ :=
+def lagRight (normalized : Array (Array ℤ)) (k i : ℕ) : Array ℤ :=
   normalized.toList.getD (i + 2 + k) #[]
 
-private def lagFirst (normalized : Array (Array ℤ)) (k : ℕ) : List ℤ :=
+def lagFirst (normalized : Array (Array ℤ)) (k : ℕ) : List ℤ :=
   (normalized.toList.getD (k + 1) #[]).toList
 
-private def packInputs (base : ℕ) (rows : Array (Array ℤ)) : List PackedRow :=
+def packInputs (base : ℕ) (rows : Array (Array ℤ)) : List PackedRow :=
   rows.toList.map fun p ↦ packedRow base p.toList
 
 private def packedAt (rows : List PackedRow) (i : ℕ) : PackedRow :=
@@ -277,7 +273,7 @@ private theorem packedAt_packInputs (base : ℕ) (rows : Array (Array ℤ)) (i :
   simp only [packedAt, packInputs, List.getD_eq_getElem?_getD, List.getElem?_map]
   cases rows.toList[i]? <;> rfl
 
-private def packedLagCheck (base n k : ℕ) (denominator : PackedRow)
+def packedLagCheck (base n k : ℕ) (denominator : PackedRow)
     (ratios normalized : List PackedRow) (row : List ℤ) : Bool :=
   let initial := packedProduct denominator (packedAt normalized (k + 1))
   let sum := packedSum (fun i ↦ packedAt ratios (i + 2))
@@ -287,7 +283,7 @@ private def packedLagCheck (base n k : ℕ) (denominator : PackedRow)
     row.all (fun x ↦ decide (2 * x.natAbs < base)) &&
     (initial.value - sum.value == packRow base row)
 
-private theorem lagCoeffs_of_packed {width base n k : ℕ} {denominator : Array ℤ}
+theorem lagCoeffs_of_packed {width base n k : ℕ} {denominator : Array ℤ}
     {ratios normalized : Array (Array ℤ)} {row : List ℤ}
     {packedDen : PackedRow} {packedRatios packedNormalized : List PackedRow}
     (hd : packedRow base denominator.toList = packedDen)

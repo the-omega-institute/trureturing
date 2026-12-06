@@ -279,19 +279,19 @@ private theorem bernsteinRow_eq (d : ℕ) (p : List ℤ) {i : ℕ} (hi : i ≤ d
     simp [Nat.choose_eq_zero_of_lt hki]
 
 /-- The two scaled midpoint rows are read off the edges of the triangle of adjacent sums. -/
-private def midpointRows : ℕ → List ℤ → List ℤ × List ℤ
+def midpointRows : ℕ → List ℤ → List ℤ × List ℤ
   | 0, p => ([p.getD 0 0], [p.getD 0 0])
   | d + 1, p =>
     let children := midpointRows d (adjacentRow p)
     (2^(d + 1) * p.getD 0 0 :: children.1, children.2 ++ [2^(d + 1) * p.getD (d+1) 0])
 
-private theorem length_midpointRows (d : ℕ) (p : List ℤ) :
+theorem length_midpointRows (d : ℕ) (p : List ℤ) :
     (midpointRows d p).1.length = d + 1 ∧ (midpointRows d p).2.length = d + 1 := by
   induction d generalizing p with
   | zero => simp [midpointRows]
   | succ d ih => simp [midpointRows, (ih _).1, (ih _).2]
 
-private theorem midpointRows_eq (d : ℕ) (p : List ℤ) (hp : p.length = d + 1)
+theorem midpointRows_eq (d : ℕ) (p : List ℤ) (hp : p.length = d + 1)
     (right : Bool) {i : ℕ} (hi : i ≤ d) :
     (if right then (midpointRows d p).2 else (midpointRows d p).1).getD i 0 =
       midpointRow d right (p.getD · 0) i := by
