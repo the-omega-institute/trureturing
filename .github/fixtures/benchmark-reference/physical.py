@@ -58,7 +58,26 @@ for line in Path(env['GITHUB_ENV']).read_text().splitlines():
 step('Install the pinned Lean toolchain')
 env['PATH']=os.pathsep.join(Path(env['GITHUB_PATH']).read_text().splitlines()+[env['PATH']])
 dependency=controller/'Meta/publication-dependency-cache'
-call('mise','-C',dependency,'exec','http:trureturing-dependency-cache','--','/usr/bin/env','-C',host,'trureturing-dependency-cache','restore','--repository',host,'--dependency-key','','--dependency-outcome','')
+dependency_binary=Path(call('mise','-C',dependency,'exec','http:trureturing-dependency-cache','--','which','trureturing-dependency-cache'))
+assert dependency_binary.is_absolute() and os.access(dependency_binary,os.X_OK)
+env.update(BENCHMARK_DEPENDENCY_BIN=str(dependency_binary.parent),DEPENDENCY_KEY='',DEPENDENCY_OUTCOME='',REQUESTED_CANDIDATE='')
+cache_profile=controller/'Meta/benchmark-lake-seed'
+if (cache_profile/'mise.toml').is_file():
+    cache_tool='http:trureturing-compiler-cache'
+    cache_binary=call('mise','-C',cache_profile,'exec',cache_tool,'--','which','trureturing-compiler-publication')
+    assert os.path.isabs(cache_binary) and os.access(cache_binary,os.X_OK)
+    env['BENCHMARK_LAKE_SEED']=cache_binary
+    step('Install validated Lean dependencies and restore compiler products')
+else:
+    call(dependency_binary,'restore','--repository',host,'--dependency-key','','--dependency-outcome','')
+    issued=controller/'Meta/benchmark-reference-seed'
+    cache_tool='http:trureturing-compiler-cache'
+    cache_binary=call('mise','-C',issued,'exec',cache_tool,'--','which','trureturing-compiler-publication')
+    reader=Path(env['BENCHMARK_PREPARE_WORKSPACE']).parent/'managed/StrataLint.Lean.dll'
+    assert os.path.isabs(cache_binary) and os.access(cache_binary,os.X_OK) and reader.is_file()
+    with (out/'Restore-registered-Lake-compiler-inputs.log').open('wb') as log:
+        subprocess.run([cache_binary,'restore-lake-seed','--repository',host,'--targets-file',area/'targets','--utility-reader',reader],
+                       cwd=host,env=env,check=True,stdout=log,stderr=subprocess.STDOUT)
 step('Prepare shared compiler inputs and time the candidate report additions')
 no_aggregate()
 assert (area/'report-prepare.json').is_file()
