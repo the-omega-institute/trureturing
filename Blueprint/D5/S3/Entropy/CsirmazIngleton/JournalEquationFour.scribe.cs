@@ -68,7 +68,12 @@ internal sealed class JournalEquationFourDocument : IScribeDocumentDefinition
                 H("Journal equation (4) on the entropy closure"),
                 StatementSource.FromAuthor(Disp(ClosureStatement())),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Fix a depth and a base greater than one. The finite profiles satisfy the row and its linear functional is continuous on the 63 coordinates, so its nonnegative halfspace contains their closure.")))),
+                Blocks(Paragraph(Text("Fix a depth and a base greater than one. The finite profiles satisfy the row and its linear functional is continuous on the 63 coordinates, so its nonnegative halfspace contains their closure."))),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("csirmaz-2026-journal-equation-four"),
+                    ResolutionKind.Proved,
+                    [DeclarationHandle.Create(Module + ".journal_four_discrete")])),
             Describe.Lean(
                 DescribeId.Create("discrete-profile"),
                 DeclarationHandle.Create(Module + ".discreteProfile"),

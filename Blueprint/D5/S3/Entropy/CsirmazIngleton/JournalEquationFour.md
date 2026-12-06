@@ -96,6 +96,12 @@ $$\forall (b: \mathbb{R}), ((1 < b) \Rightarrow (\forall (H: \operatorname{Profi
 
 *Proof.* Machine-checked in Lean as `D5/S3/Entropy/CsirmazIngleton/JournalEquationFour.journal_four_almostEntropic_base` (`✓ std3`). ∎
 
+*Resolves.* `Problems/csirmaz-2026-journal-equation-four` (proved) by `D5/S3/Entropy/CsirmazIngleton/JournalEquationFour.journal_four_almostEntropic_base` and `D5/S3/Entropy/CsirmazIngleton/JournalEquationFour.journal_four_discrete`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"csirmaz-2026-journal-equation-four","declaration_gid":"D5/S3/Entropy/CsirmazIngleton/JournalEquationFour.journal_four_almostEntropic_base","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"csirmaz-2026-journal-equation-four","declaration_gid":"D5/S3/Entropy/CsirmazIngleton/JournalEquationFour.journal_four_discrete","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Commentary.*
