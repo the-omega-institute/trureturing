@@ -20,21 +20,22 @@ internal sealed class DesaiOscillationThresholdDocument : IScribeDocumentDefinit
                 Blocks(
                     Paragraph(Text("For n ≥ 2 and 2 ≤ k ≤ n, let M be the intersection size of two independent uniform size-k subsets of an n-element set. Its mass at m is the product of the binomial coefficients choosing m from k and k − m from n − k, divided by the binomial coefficient choosing k from n.")),
                     Paragraph(Text("The oscillation is the weighted mean of (−1) to the power M divided by n(n − 1). The weight is zero at m = 0 and m = 1. For m ≥ 2 it is C(k,m)/((m − 1)(m + 2)), with C the coefficient of P in Proposition 17.2 and a = k − m. The proposition subtracts this oscillation from the smooth term.")),
-                    Paragraph(Text("Write T(n,k) = n(n − 1)Oscillation(n,k). At k = n the exact value of T is (−1) to the power n times n/(n + 2). The two limits use this scale and take the near-full range from Remark 1.11. The range in Question 17.4 is implicit."))),
+                    Paragraph(Text("Write T(n,k) = n(n − 1)Oscillation(n,k). At k = n the exact value of T is (−1) to the power n times n/(n + 2). Question 17.4 leaves its range implicit. Both limits imply the near-full statements registered in #40604 for the scale of Remark 1.11."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("desai-critical-limit"),
                 DeclarationHandle.Create(Owner + "critical_limit"), H("The critical-window profile"),
                 StatementSource.FromAuthor(Disp(Limit(critical: true))), AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("The eventual range is 2 ≤ k(n) ≤ n and n ≤ 2k(n), and c(n) = n − k(n). A finite limit λ ≥ 0 of c(n)²/n gives the limit exp(−2λ) for (−1) to the power n times T(n,k(n)). In particular the limit is 1 when c(n) is of smaller order than the square root of n.")),
+                    Paragraph(Text("Assume eventually k(n) ≤ n and let c(n) be the natural-number deficit n − k(n). If c(n)²/n has a finite real limit λ, then (−1) to the power n times T(n,k(n)) tends to exp(−2λ). The scale is nonnegative, so its finite limit is nonnegative. Finiteness also gives c(n)/n → 0, which forces 2 ≤ k(n) and n ≤ 2k(n) eventually. The signed limit is 1 when c(n) is of smaller order than the square root of n.")),
+                    Paragraph(Text("The support bound keeps the two uniform size-k(n) samples defined. For k(n) = n + 1, the natural deficit is zero and the Lean overlap sum is zero because the binomial denominator vanishes.")),
                     Paragraph(Text("A uniform estimate replaces the random weight by its value at the integer part of k²/n. The variance controls typical overlaps and an exponential probability bound controls small overlaps. When c/n tends to zero the reference weight tends to one. The signed kernel then converges by domination of the binomial-moment series for the complementary overlap."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("desai-supercritical-limit"),
                 DeclarationHandle.Create(Owner + "supercritical_limit"), H("Decay above the critical window"),
                 StatementSource.FromAuthor(Disp(Limit(critical: false))), AssessedProvenance.FromRepo(Source),
                 Blocks(
-                    Paragraph(Text("In the same eventual range, c(n)²/n tending to positive infinity gives T(n,k(n)) tending to zero. This includes the midpoint n = 2k. Pair each element of a fixed complement with a distinct element outside it. Swapping the first split pair reverses overlap parity. The split count's second moment bounds the remaining mass, and the reference weight stays bounded.")),
-                    Paragraph(Text("The unrestricted decay assertion for all 2 ≤ k ≤ n is a separate result. Along n = j³ and k = j, the scaled oscillation tends to 5/24 while the original overlap parity kernel tends to 1. A separate Lean development checks this subsequence. The stronger sparse example with kernel tending to zero and scaled oscillation diverging has a written derivation."))),
+                    Paragraph(Text("Assume eventually n ≤ 2k(n). If c(n)²/n tends to positive infinity, then T(n,k(n)) tends to zero. Divergence makes the natural deficit eventually positive and hence k(n) < n. The midpoint bound gives 2 ≤ k(n) eventually and includes n = 2k. Pair each element of a fixed complement with a distinct element outside it. Swapping the first split pair reverses overlap parity. The split count's second moment bounds the remaining mass, and the reference weight stays bounded.")),
+                    Paragraph(Text("A separate Lean development checks the cubic subsequence n = j³ and k = j, where the deficit scale diverges, the scaled oscillation tends to 5/24, and the parity kernel tends to 1. This refutes dropping the near-full restriction from the deficit-based decay criterion. The sparse example with parity kernel tending to zero and scaled oscillation diverging has a written derivation."))),
                 DescribeRole.Theorem))));
 
     private static Formula Limit(bool critical)
@@ -46,9 +47,9 @@ internal sealed class DesaiOscillationThresholdDocument : IScribeDocumentDefinit
         var reals = Seq(Mathbb, Grp(F.Id("R")));
         var kn = new Formula.Apply(k, [n]);
         var realN = Seq(Open, n, Colon, Sp, reals, Close);
-        var range = Seq(D(2), Sp, Le, Sp, kn, Sp, Land, Sp, kn, Sp, Le, Sp, n,
-            Sp, Land, Sp, n, Sp, Le, Sp, D(2), Cdot, Sp, kn);
-        var deficit = Seq(Open, n, Minus, kn, Colon, Sp, reals, Close);
+        var range = critical ? Seq(kn, Sp, Le, Sp, n) : Seq(n, Sp, Le, Sp, D(2), Cdot, Sp, kn);
+        var natDeficit = Seq(Open, n, Minus, kn, Colon, Sp, naturals, Close);
+        var deficit = Seq(Open, natDeficit, Colon, Sp, reals, Close);
         var scale = new Formula.Fraction(new Formula.Power(deficit, D(2)), realN);
         var scaled = Seq(realN, Cdot, Open, realN, Minus, D(1), Close, Cdot, Sp, Call("Oscillation", n, kn));
         var signed = Seq(new Formula.Power(Seq(Open, Minus, D(1), Close), n), Cdot, scaled);
@@ -59,7 +60,7 @@ internal sealed class DesaiOscillationThresholdDocument : IScribeDocumentDefinit
         var implication = Seq(premise, Sp, Implies, Sp, conclusion);
         if (critical)
             implication = new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("l"), reals,
-                Seq(D(0), Sp, Le, Sp, lambda, Sp, Implies, Sp, implication));
+                implication);
         return new Formula.Bind(FormulaQuantifier.ForAll, FormulaIdentifier.Create("K"), Seq(naturals, Sp, To, Sp, naturals),
             Seq(Call("Eventually", Sequence(n, naturals, range), top), Sp, Implies, Sp, implication));
     }

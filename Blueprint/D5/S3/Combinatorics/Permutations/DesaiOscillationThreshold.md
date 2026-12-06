@@ -18,11 +18,11 @@ For n ≥ 2 and 2 ≤ k ≤ n, let M be the intersection size of two independent
 
 The oscillation is the weighted mean of (−1) to the power M divided by n(n − 1). The weight is zero at m = 0 and m = 1. For m ≥ 2 it is C(k,m)/((m − 1)(m + 2)), with C the coefficient of P in Proposition 17.2 and a = k − m. The proposition subtracts this oscillation from the smooth term.
 
-Write T(n,k) = n(n − 1)Oscillation(n,k). At k = n the exact value of T is (−1) to the power n times n/(n + 2). The two limits use this scale and take the near-full range from Remark 1.11. The range in Question 17.4 is implicit.
+Write T(n,k) = n(n − 1)Oscillation(n,k). At k = n the exact value of T is (−1) to the power n times n/(n + 2). Question 17.4 leaves its range implicit. Both limits imply the near-full statements registered in #40604 for the scale of Remark 1.11.
 
 **Theorem 1.2 (The critical-window profile).**
 
-$$\forall K \in \mathbb{N} \to \mathbb{N},\; \operatorname{Eventually}\left((fun n: \mathbb{N} \mapsto 2 \le K\left(n\right) \land K\left(n\right) \le n \land n \le 2\cdot K\left(n\right)), atTop\right) \implies \forall l \in \mathbb{R},\; 0 \le l \implies \operatorname{Tendsto}\left((fun n: \mathbb{N} \mapsto \frac{(n-K\left(n\right): \mathbb{R})^{2}}{(n: \mathbb{R})}), atTop, \operatorname{nhds}\left(l\right)\right) \implies \operatorname{Tendsto}\left((fun n: \mathbb{N} \mapsto (-1)^{n}\cdot(n: \mathbb{R})\cdot((n: \mathbb{R})-1)\cdot \operatorname{Oscillation}\left(n, K\left(n\right)\right)), atTop, \operatorname{nhds}\left(\operatorname{exp}\left(-2\cdot l\right)\right)\right)$$
+$$\forall K \in \mathbb{N} \to \mathbb{N},\; \operatorname{Eventually}\left((fun n: \mathbb{N} \mapsto K\left(n\right) \le n), atTop\right) \implies \forall l \in \mathbb{R},\; \operatorname{Tendsto}\left((fun n: \mathbb{N} \mapsto \frac{((n-K\left(n\right): \mathbb{N}): \mathbb{R})^{2}}{(n: \mathbb{R})}), atTop, \operatorname{nhds}\left(l\right)\right) \implies \operatorname{Tendsto}\left((fun n: \mathbb{N} \mapsto (-1)^{n}\cdot(n: \mathbb{R})\cdot((n: \mathbb{R})-1)\cdot \operatorname{Oscillation}\left(n, K\left(n\right)\right)), atTop, \operatorname{nhds}\left(\operatorname{exp}\left(-2\cdot l\right)\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.critical_limit` (`✓ std3`). ∎
 
@@ -32,13 +32,15 @@ $$\forall K \in \mathbb{N} \to \mathbb{N},\; \operatorname{Eventually}\left((fun
 
 *Commentary.*
 
-The eventual range is 2 ≤ k(n) ≤ n and n ≤ 2k(n), and c(n) = n − k(n). A finite limit λ ≥ 0 of c(n)²/n gives the limit exp(−2λ) for (−1) to the power n times T(n,k(n)). In particular the limit is 1 when c(n) is of smaller order than the square root of n.
+Assume eventually k(n) ≤ n and let c(n) be the natural-number deficit n − k(n). If c(n)²/n has a finite real limit λ, then (−1) to the power n times T(n,k(n)) tends to exp(−2λ). The scale is nonnegative, so its finite limit is nonnegative. Finiteness also gives c(n)/n → 0, which forces 2 ≤ k(n) and n ≤ 2k(n) eventually. The signed limit is 1 when c(n) is of smaller order than the square root of n.
+
+The support bound keeps the two uniform size-k(n) samples defined. For k(n) = n + 1, the natural deficit is zero and the Lean overlap sum is zero because the binomial denominator vanishes.
 
 A uniform estimate replaces the random weight by its value at the integer part of k²/n. The variance controls typical overlaps and an exponential probability bound controls small overlaps. When c/n tends to zero the reference weight tends to one. The signed kernel then converges by domination of the binomial-moment series for the complementary overlap.
 
 **Theorem 1.3 (Decay above the critical window).**
 
-$$\forall K \in \mathbb{N} \to \mathbb{N},\; \operatorname{Eventually}\left((fun n: \mathbb{N} \mapsto 2 \le K\left(n\right) \land K\left(n\right) \le n \land n \le 2\cdot K\left(n\right)), atTop\right) \implies \operatorname{Tendsto}\left((fun n: \mathbb{N} \mapsto \frac{(n-K\left(n\right): \mathbb{R})^{2}}{(n: \mathbb{R})}), atTop, atTop\right) \implies \operatorname{Tendsto}\left((fun n: \mathbb{N} \mapsto (n: \mathbb{R})\cdot((n: \mathbb{R})-1)\cdot \operatorname{Oscillation}\left(n, K\left(n\right)\right)), atTop, \operatorname{nhds}\left(0\right)\right)$$
+$$\forall K \in \mathbb{N} \to \mathbb{N},\; \operatorname{Eventually}\left((fun n: \mathbb{N} \mapsto n \le 2\cdot K\left(n\right)), atTop\right) \implies \operatorname{Tendsto}\left((fun n: \mathbb{N} \mapsto \frac{((n-K\left(n\right): \mathbb{N}): \mathbb{R})^{2}}{(n: \mathbb{R})}), atTop, atTop\right) \implies \operatorname{Tendsto}\left((fun n: \mathbb{N} \mapsto (n: \mathbb{R})\cdot((n: \mathbb{R})-1)\cdot \operatorname{Oscillation}\left(n, K\left(n\right)\right)), atTop, \operatorname{nhds}\left(0\right)\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.supercritical_limit` (`✓ std3`). ∎
 
@@ -48,9 +50,9 @@ $$\forall K \in \mathbb{N} \to \mathbb{N},\; \operatorname{Eventually}\left((fun
 
 *Commentary.*
 
-In the same eventual range, c(n)²/n tending to positive infinity gives T(n,k(n)) tending to zero. This includes the midpoint n = 2k. Pair each element of a fixed complement with a distinct element outside it. Swapping the first split pair reverses overlap parity. The split count's second moment bounds the remaining mass, and the reference weight stays bounded.
+Assume eventually n ≤ 2k(n). If c(n)²/n tends to positive infinity, then T(n,k(n)) tends to zero. Divergence makes the natural deficit eventually positive and hence k(n) < n. The midpoint bound gives 2 ≤ k(n) eventually and includes n = 2k. Pair each element of a fixed complement with a distinct element outside it. Swapping the first split pair reverses overlap parity. The split count's second moment bounds the remaining mass, and the reference weight stays bounded.
 
-The unrestricted decay assertion for all 2 ≤ k ≤ n is a separate result. Along n = j³ and k = j, the scaled oscillation tends to 5/24 while the original overlap parity kernel tends to 1. A separate Lean development checks this subsequence. The stronger sparse example with kernel tending to zero and scaled oscillation diverging has a written derivation.
+A separate Lean development checks the cubic subsequence n = j³ and k = j, where the deficit scale diverges, the scaled oscillation tends to 5/24, and the parity kernel tends to 1. This refutes dropping the near-full restriction from the deficit-based decay criterion. The sparse example with parity kernel tending to zero and scaled oscillation diverging has a written derivation.
 
 ## References
 

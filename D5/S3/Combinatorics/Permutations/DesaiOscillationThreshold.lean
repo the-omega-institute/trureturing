@@ -824,15 +824,25 @@ private theorem weight_approximation_tendsto {K : ℕ → ℕ}
   rw [Real.norm_eq_abs, abs_mul, hSign, one_mul]
   exact weightedOverlap_approx _ (support_card K hn.2.1) h16 hn.2.1 hn.2.2
 
-/-- The signed, scaled critical limit in the exact range of #40604. -/
+/-- The signed, scaled critical limit for eventually admissible support sizes. -/
 theorem critical_limit (K : ℕ → ℕ)
-    (hRange : ∀ᶠ n in atTop, 2 ≤ K n ∧ K n ≤ n ∧ n ≤ 2 * K n)
-    {lam : ℝ} (hlam : 0 ≤ lam)
+    (hSupport : ∀ᶠ n in atTop, K n ≤ n)
+    {lam : ℝ}
     (hScale : Tendsto (fun n => ((n - K n : ℕ) : ℝ)^2 / n) atTop (𝓝 lam)) :
     Tendsto (fun n : ℕ => (-1 : ℝ)^n * ((n : ℝ) * ((n : ℝ) - 1) * oscillation n (K n)))
       atTop (𝓝 (Real.exp (-2 * lam))) := by
+  have hlam : 0 ≤ lam := ge_of_tendsto hScale (Eventually.of_forall fun _ => by positivity)
+  have hFraction := complement_fraction_tendsto_zero hScale
+  have hRange : ∀ᶠ n in atTop, 2 ≤ K n ∧ K n ≤ n ∧ n ≤ 2 * K n := by
+    filter_upwards [hSupport, hFraction (eventually_lt_nhds (by norm_num : (0 : ℝ) < 1 / 2)),
+      eventually_ge_atTop (4 : ℕ)] with n hk hHalf hn
+    have hnReal : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+    have hHalfNat : 2 * (n - K n) < n := by
+      exact_mod_cast (show 2 * ((n - K n : ℕ) : ℝ) < n by
+        linarith only [(div_lt_iff₀ hnReal).mp hHalf])
+    omega
   have hError := weight_approximation_tendsto hRange (fun n => (-1 : ℝ)^n) abs_parity
-  have hWeight := reference_weight_tendsto_one hRange (complement_fraction_tendsto_zero hScale)
+  have hWeight := reference_weight_tendsto_one hRange hFraction
   have hMain := (signed_kernel_tendsto hlam hScale).mul hWeight
   have h := hMain.add hError
   simp only [mul_one, add_zero] at h
@@ -960,9 +970,16 @@ private theorem supercritical_weighted_kernel_tendsto {K : ℕ → ℕ}
 
 /-- The scaled supercritical limit, including the midpoint `n = 2k`. -/
 theorem supercritical_limit (K : ℕ → ℕ)
-    (hRange : ∀ᶠ n in atTop, 2 ≤ K n ∧ K n ≤ n ∧ n ≤ 2 * K n)
+    (hMidpoint : ∀ᶠ n in atTop, n ≤ 2 * K n)
     (hScale : Tendsto (fun n => ((n - K n : ℕ) : ℝ)^2 / n) atTop atTop) :
     Tendsto (fun n : ℕ => (n : ℝ) * ((n : ℝ) - 1) * oscillation n (K n)) atTop (𝓝 0) := by
+  have hRange : ∀ᶠ n in atTop, 2 ≤ K n ∧ K n ≤ n ∧ n ≤ 2 * K n := by
+    filter_upwards [hMidpoint, hScale.eventually_ge_atTop (1 : ℝ),
+      eventually_ge_atTop (4 : ℕ)] with n hMid hScaleOne hn
+    have hk : K n < n := by
+      by_contra! h
+      norm_num [Nat.sub_eq_zero_of_le h] at hScaleOne
+    omega
   have hError := weight_approximation_tendsto hRange (fun _ => 1) (fun _ => abs_one)
   have h := (supercritical_weighted_kernel_tendsto hRange hScale).add hError
   simp only [one_mul, add_zero] at h
