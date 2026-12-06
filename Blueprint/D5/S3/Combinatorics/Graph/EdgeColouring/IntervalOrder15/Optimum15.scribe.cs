@@ -23,7 +23,9 @@ internal sealed class Optimum15Document : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("intervalorder15-optimum15-exactoptimum15"),
                 DeclarationHandle.Create(Prefix + "exactOptimum15"), H("The exact order-15 optimum"),
                 StatementSource.FromAuthor(Disp(Exactoptimum15Statement())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The checked 92-edge coloring attains 23, and every attainable natural span is at most 23. Labeling any simple graph of order 15 by Fin 15 and sorting the endpoints of each edge preserves the coloring conditions. Lin writes in §11 on printed page 31, “Characterizing which odd orders satisfy M(n) = W*(n) (beginning at n = 15), and determining the remaining non-divisible cases of Mᵣ(n), are natural directions for further work.” This result establishes M(15) = W*(15) and settles the equality question at order 15 only."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The checked 92-edge coloring attains 23, and every attainable natural span is at most 23. Labeling any simple graph of order 15 by Fin 15 and sorting the endpoints of each edge preserves the coloring conditions. Lin writes in §11 on printed page 31, “Characterizing which odd orders satisfy M(n) = W*(n) (beginning at n = 15), and determining the remaining non-divisible cases of Mᵣ(n), are natural directions for further work.” This result establishes M(15) = W*(15) and settles the equality question at order 15 only."))), DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("lin-2026-interval-edge-coloring-order-15"), ResolutionKind.Proved)))));
 
     private static Formula Nocoloring24Statement() =>
         Call("IsEmpty", Call("Coloring", Num(15), Num(24)));

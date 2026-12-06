@@ -23,7 +23,9 @@ internal sealed class Optimum19Document : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("intervalorder19-optimum19-exactoptimum19"),
                 DeclarationHandle.Create(Prefix + "exactOptimum19"), H("The exact order-19 optimum"),
                 StatementSource.FromAuthor(Disp(Exactoptimum19Statement())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The checked 152-edge coloring attains 31, and every attainable natural span is at most 31. Labeling any simple graph of order 19 by Fin 19 and sorting the endpoints of each edge preserves the coloring conditions. Lin writes in §11 on printed page 31, “Characterizing which odd orders satisfy M(n) = W*(n) (beginning at n = 15), and determining the remaining non-divisible cases of Mᵣ(n), are natural directions for further work.” This result establishes M(19) = W*(19) and settles the equality question at order 19 only."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The checked 152-edge coloring attains 31, and every attainable natural span is at most 31. Labeling any simple graph of order 19 by Fin 19 and sorting the endpoints of each edge preserves the coloring conditions. Lin writes in §11 on printed page 31, “Characterizing which odd orders satisfy M(n) = W*(n) (beginning at n = 15), and determining the remaining non-divisible cases of Mᵣ(n), are natural directions for further work.” This result establishes M(19) = W*(19) and settles the equality question at order 19 only."))), DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("lin-2026-interval-edge-coloring-order-19"), ResolutionKind.Proved)))));
 
     private static Formula Nocoloring32Statement() =>
         Call("IsEmpty", Call("Coloring", Num(19), Num(32)));
