@@ -142,15 +142,6 @@ private noncomputable def meanTailCount (T : List ℝ) : ℝ := (T.map fun t => 
 private theorem remainder_zero (T : List ℝ) : positiveRemainder T 0 0 = 1 := by
   simp [positiveRemainder.eq_1, reciprocalProduct]
 
-private theorem prefix_cons (t : ℝ) (T : List ℝ) (n : ℕ) :
-    (∑ j ∈ Finset.range (n + 1), positiveRemainder (t :: T) j 0) =
-      (∑ j ∈ Finset.range (n + 1), positiveRemainder T j 0) + t * (∑ j ∈ Finset.range n, positiveRemainder (t :: T) j 0) := by
-  rw [Finset.sum_range_succ' (fun j => positiveRemainder (t :: T) j 0),
-    Finset.sum_range_succ' (fun j => positiveRemainder T j 0)]
-  simp only [positiveRemainder.eq_3, Finset.sum_add_distrib, ← Finset.mul_sum,
-    remainder_zero]
-  ring
-
 private theorem tailMass_cons_mul (t : ℝ) (T : List ℝ) (ht : t ≠ 1) :
     (1 - t) * R (t :: T) (-1) = R T (-1) := by
   simp only [reciprocalProduct, List.map_cons, List.prod_cons, neg_one_mul, ← sub_eq_add_neg]
@@ -158,7 +149,8 @@ private theorem tailMass_cons_mul (t : ℝ) (T : List ℝ) (ht : t ≠ 1) :
 
 private theorem omittedTailMass_cons (t : ℝ) (T : List ℝ) (ht : t ≠ 1) (n : ℕ) :
     omittedTailMass (t :: T) (n + 1) = omittedTailMass T (n + 1) + t * omittedTailMass (t :: T) n := by
-  rw [omittedTailMass, prefix_cons]
+  rw [omittedTailMass, sum_positiveRemainder_succ_cons]
+  simp only [remainder_zero]
   unfold omittedTailMass
   linear_combination tailMass_cons_mul t T ht
 

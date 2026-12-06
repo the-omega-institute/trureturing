@@ -36,9 +36,13 @@ internal sealed class NymanSignedDepthDeficitDocument : IScribeDocumentDefinitio
                         "For two unit rates, the finite sum approaches this signed coefficient geometrically, "
                         + "uniformly in the spectral argument. With more unit rates, each prefix sum raises the "
                         + "binomial degree by one. The bounded order-zero terms and summed geometric error have "
-                        + "degree at most two below the leading normalization. The ratio of adjacent binomial "
+                        + "degree at least two lower than that of the leading normalization. The adjacent binomial "
                         + "weights gives m/(n + m), and the ratio two degrees apart is bounded by a constant "
-                        + "times (n + 1)⁻². For an empty tail with two unit rates the signed formula is exact."))),
+                        + "times (n + 1)⁻². For an empty tail with two unit rates the signed formula is exact.")),
+                    Paragraph(Text(
+                        "In the paired integral, the depth factor uses spectral argument u² and order "
+                        + "n + k + 1 for a gap vector with n + 1 coordinates and cutoff k. "
+                        + "The deficit is subtracted from M to give the normalized depth factor."))),
                 DescribeRole.Theorem)),
         [
             DocumentEdge.Dependency.Create(
