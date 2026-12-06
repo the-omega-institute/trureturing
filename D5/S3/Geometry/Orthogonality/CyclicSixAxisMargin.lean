@@ -583,48 +583,59 @@ private theorem planeMargin_inverse (r : ℝ) (hr : 0 < r) :
   field_simp
   ring
 
-/-- The golden ratio is the unique best parameter of this cyclic family. -/
+/-- The margin increases strictly up to the golden ratio and decreases strictly thereafter. -/
 theorem golden_ratio_optimum :
     margin Real.goldenRatio = (5 + 2 * Real.sqrt 5) / 15 ∧
+      StrictMonoOn margin (Set.Icc 1 Real.goldenRatio) ∧
+      StrictAntiOn margin (Set.Ici Real.goldenRatio) ∧
       ∀ r : ℝ, 1 ≤ r → r ≠ Real.goldenRatio → margin r < margin Real.goldenRatio := by
   let f := Real.goldenRatio
   have hf : 1 < f := Real.one_lt_goldenRatio
-  have hf0 : 0 < f := Real.goldenRatio_pos
   have hf2 : f < 2 := Real.goldenRatio_lt_two
-  have hφ := branches f hf.le
-  have hdiag : margin f = diagonalMargin f := min_eq_left (hφ.2.mpr le_rfl)
-  have hplane : margin f = planeMargin f := min_eq_right (hφ.1.mpr le_rfl)
-  constructor
+  have hplane (r : ℝ) (hr : 1 ≤ r) (hle : r ≤ f) : margin r = planeMargin r :=
+    min_eq_right ((branches r hr).1.mpr hle)
+  have hdiag (r : ℝ) (hle : f ≤ r) : margin r = diagonalMargin r :=
+    min_eq_left ((branches r (hf.le.trans hle)).2.mpr hle)
+  have hinc : StrictMonoOn margin (Set.Icc 1 f) := by
+    intro a ha b hb hab
+    have ha0 : 0 < a := zero_lt_one.trans_le ha.1
+    have hb0 : 0 < b := zero_lt_one.trans_le hb.1
+    rw [hplane a ha.1 ha.2, hplane b hb.1 hb.2,
+      planeMargin_inverse a ha0, planeMargin_inverse b hb0]
+    have hu : u b < u a := one_div_lt_one_div_of_lt ha0 hab
+    have hu_half : 1 / 2 < u b := one_div_lt_one_div_of_lt hb0 (hb.2.trans_lt hf2)
+    have hp := mul_pos (sub_pos.mpr hu) (show 0 < u a + u b - 1 by linarith)
+    have ht : 1 - u b * (1 - u b) < 1 - u a * (1 - u a) := by nlinarith only [hp]
+    have hz : 0 ≤ 1 - u b * (1 - u b) := by nlinarith [sq_nonneg (u b - 1 / 2)]
+    have hs := pow_lt_pow_left₀ ht hz (by decide : 2 ≠ 0)
+    exact one_div_lt_one_div_of_lt (by positivity) (by linarith only [hs])
+  have hdec : StrictAntiOn margin (Set.Ici f) := by
+    intro a ha b hb hab
+    rw [hdiag a ha, hdiag b hb]
+    unfold diagonalMargin
+    apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
+    have ha1 : 1 < a := hf.trans_le ha
+    have hb1 : 1 < b := ha1.trans hab
+    have hmul : 1 < a * b := by
+      nlinarith only [mul_pos (sub_pos.mpr ha1) (sub_pos.mpr hb1), ha1, hb1]
+    have hp := mul_pos (sub_pos.mpr hab) (sub_pos.mpr hmul)
+    nlinarith only [hp]
+  refine ⟨?_, hinc, hdec, ?_⟩
   · change margin f = _
     have hval : (5 + 2 * Real.sqrt 5) / 15 = (3 + 4 * f) / 15 := by
       unfold f Real.goldenRatio
       ring
-    rw [hdiag, hval]
+    rw [hdiag f le_rfl, hval]
     unfold diagonalMargin
     apply (div_eq_div_iff (by positivity) (by norm_num)).2
     have h := Real.goldenRatio_sq
     change f ^ 2 = f + 1 at h
     linear_combination (-12 * f - 6) * h
   · intro r hr hne
-    have hr0 : 0 < r := by linarith
     change margin r < margin f
     rcases lt_or_gt_of_ne hne with h | h
-    · rw [hplane, margin, min_eq_right ((branches r hr).1.mpr h.le),
-        planeMargin_inverse r hr0, planeMargin_inverse f hf0]
-      have hu : u f < u r := one_div_lt_one_div_of_lt hr0 h
-      have hf' : 1 / 2 < u f := one_div_lt_one_div_of_lt hf0 hf2
-      have hp := mul_pos (sub_pos.mpr hu) (show 0 < u r + u f - 1 by linarith)
-      have ht : 1 - u f * (1 - u f) < 1 - u r * (1 - u r) := by nlinarith only [hp]
-      have hz : 0 ≤ 1 - u f * (1 - u f) := by nlinarith [sq_nonneg (u f - 1 / 2)]
-      have hs := pow_lt_pow_left₀ ht hz (by decide : 2 ≠ 0)
-      exact one_div_lt_one_div_of_lt (by positivity) (by linarith only [hs])
-    · rw [hdiag, margin, min_eq_left ((branches r hr).2.mpr h.le)]
-      unfold diagonalMargin
-      apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
-      have hmul : 1 < f * r := by
-        nlinarith only [mul_pos (sub_pos.mpr hf) (sub_pos.mpr (hf.trans h)), hf, h]
-      have hh := mul_pos (sub_pos.mpr h) (sub_pos.mpr hmul)
-      nlinarith only [hh]
+    · exact hinc ⟨hr, h.le⟩ ⟨hf.le, le_rfl⟩ h
+    · exact hdec (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr h.le) h
 
 private theorem margin_gt_half (r : ℝ) (hr : 1 ≤ r) :
     (1 / 2 : ℝ) < margin r ↔ 1 < r ∧ r < 2 + Real.sqrt 3 := by
@@ -675,19 +686,5 @@ theorem strict_cap_cover_iff (r : ℝ) (hr : 1 ≤ r) :
     have hmax := score_isGreatest r (by linarith) x.val
     obtain ⟨i, hi⟩ := hmax.1
     exact ⟨i, (h.trans_le (hmin.2 ⟨x, rfl⟩)).trans_eq hi.symm⟩
-
-/-- Chapter 9's axes have sharp squared margin three fifths, with only diagonal minimizers. -/
-theorem chapter_nine_margin :
-    axis (2 : ℝ) = RationalSixAxisCover.axis ∧
-      IsLeast (Set.range (fun x : UnitSphere => score 2 x.val)) (3 / 5) ∧
-      ∀ x : UnitSphere, score 2 x.val = 3 / 5 ↔ Diagonal x.val := by
-  have hφ := Real.goldenRatio_lt_two
-  have hm : margin 2 = 3 / 5 := by
-    rw [margin, min_eq_left ((branches 2 (by norm_num)).2.mpr hφ.le)]
-    norm_num [diagonalMargin]
-  obtain ⟨hmin, heq⟩ := exact_margin 2 (by norm_num)
-  refine ⟨rfl, hm ▸ hmin, fun x => ?_⟩
-  rw [← hm, heq x]
-  simp [not_le_of_gt hφ, hφ.le]
 
 end D5.S3.Geometry.Orthogonality.CyclicSixAxisMargin
