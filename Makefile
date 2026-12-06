@@ -442,6 +442,10 @@ endif
 worktree-maintenance-notify:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-notify exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
 
+.PHONY: worktree-maintenance-uninstall
+worktree-maintenance-uninstall:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-uninstall exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.trureturing.worktree-maintenance
+
 .PHONY: worktree-historical
 worktree-historical: export HISTORICAL_COMMIT := $(value COMMIT)
 worktree-historical: export HISTORICAL_DESTINATION := $(value DEST)
