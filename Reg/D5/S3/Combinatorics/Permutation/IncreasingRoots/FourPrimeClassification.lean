@@ -31,10 +31,16 @@ private abbrev arena : Arena where
 
 private def fullProfile : Set ℕ := {k | 1 < k ∧ k < 4 * 3 ∧ k ∣ 4 * 3}
 
-private theorem fullProfile_upset : ProperDivisorUpset (4 * 3) fullProfile :=
-  ⟨fun _ h => h, fun _ hb _ => hb⟩
+private theorem fullProfile_upset : ProperDivisorUpset (4 * 3) fullProfile := by
+  constructor
+  · intro k hk
+    exact hk
+  · intro a b ha hb hab
+    exact hb
 
-private theorem two_mem_fullProfile : 2 ∈ fullProfile := by decide
+private theorem two_mem_fullProfile : 2 ∈ fullProfile := by
+  change 1 < 2 ∧ 2 < 4 * 3 ∧ 2 ∣ 4 * 3
+  decide
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro law
@@ -50,8 +56,12 @@ def sourceRegistration : Registration arena (type_of% @all_upsets_four_mul_prime
   dependence := by
     intro _
     have h3 : Odd 3 := ⟨1, rfl⟩
-    have hempty : ProperDivisorUpset (4 * 3) (∅ : Set ℕ) :=
-      ⟨fun _ h => (Set.notMem_empty _ h).elim, fun h _ _ => (Set.notMem_empty _ h).elim⟩
+    have hempty : ProperDivisorUpset (4 * 3) (∅ : Set ℕ) := by
+      constructor
+      · intro k hk
+        exact (Set.notMem_empty k hk).elim
+      · intro a b ha hb hab
+        exact (Set.notMem_empty a ha).elim
     obtain ⟨π, hπ⟩ := all_upsets_four_mul_prime (by decide : Nat.Prime 3) h3 hempty
     obtain ⟨σ, hσ⟩ := all_upsets_four_mul_prime (by decide : Nat.Prime 3) h3 fullProfile_upset
     refine ⟨3, π, σ, ?_⟩
@@ -63,8 +73,10 @@ def sourceRegistration : Registration arena (type_of% @all_upsets_four_mul_prime
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       (@all_upsets_four_mul_prime) (Realization signature) Unit Unit where
-  unitName := `D5.S3.Combinatorics.Permutation.IncreasingRoots.FourPrimeClassification.all_upsets_four_mul_prime.__information_unit
-  realizationName := `Reg.D5.S3.Combinatorics.Permutation.IncreasingRoots.FourPrimeClassification.sourceRegistration
+  unitName :=
+    `D5.S3.Combinatorics.Permutation.IncreasingRoots.FourPrimeClassification.all_upsets_four_mul_prime.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Permutation.IncreasingRoots.FourPrimeClassification.sourceRegistration
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
