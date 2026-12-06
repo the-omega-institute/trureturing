@@ -63,7 +63,7 @@ mass has a positive lower bound with probability tending to one.
 [Exact and asymptotic results](https://github.com/the-omega-institute/trureturing-requests/issues/1700)
 
 ## Finite-width bulk thresholds for an equal-flavor charged split
-+
+
 Give the first radiation factor n flavors at every integer charge
 and the second n flavors at each of charges zero and one. Every
 total-charge space has dimension 2n². The first two environment
@@ -72,7 +72,7 @@ under balanced Gaussian scaling. A cutoff boundary has zero
 mean on its empty diagonal label and positive second moment
 from the neighboring coherence, so its limiting negative mass
 is positive.
-+
+
 For the symmetric three-charge window, write $J_l(e)$ for the
 outer shell integral weighted by the l-th power of the brane
 variance. The singleton negative mass vanishes at
@@ -82,7 +82,62 @@ Cauchy–Schwarz puts the singleton threshold at least twice as
 high. The central block vanishes at the larger value with
 $J_2(e)+J_2(0)$ in the numerator, and the edge mass persists.
 [Finite-width bulk derivation](https://github.com/the-omega-institute/trureturing-requests/issues/1700#issuecomment-7453140183)
-+
+
+## Unequal shell weights and residual negative mass
+
+For positive diagonal first moments \(A_i\) and covariance profile
+\(B\), minimize \(p\cdot a-2\sum_i\sqrt{p_i(Bp)_i}\) over the
+probability simplex to obtain the leftmost support point of the
+vector semicircle law of shift \(a\). A weighted inequality on the
+rooted trees realizes a lower bound by positive supersolutions.
+The real Cauchy transforms below the support attain this bound,
+and convex duality gives the simplex formula. This specializes
+Lehner’s edge formula. Bandeira, Boedihardjo and van Handel give
+the centered variance-profile form in Lemma 3.2. [Variational formulas](https://arxiv.org/html/2108.06312v2#S3.SS1)
+
+For an interior imbalance in the finite shell model the shift is
+\(L A\) and the covariance is \(L B\). The limiting negative mass
+vanishes at the bath ratio \(L_*\) given by
+$$
+\sqrt{L_*}
+ =\max_{p\in\Delta_2}\frac{2\sum_i\sqrt{p_i(Bp)_i}}{p\cdot A}.
+$$
+Positive cross covariance gives a unique optimizer with both
+coordinates positive. The threshold strictly exceeds twice the
+larger of the two Page count scales. The edge density has a
+square-root expansion, and integration gives the \(5/2\) critical
+exponent and a prefactor determined by the optimizer.
+
+For a boundary block with one missing diagonal, let \(a\) be the
+occupied shift and \(c\) the cross covariance at \(L=1\). The
+normalized negative mass is
+\(c/(2a A_{\rm sum} L)+(cb-2c^2)/(2a^3 A_{\rm sum} L^2)+O(L^{-3})\),
+where \(A_{\rm sum}=\sum_q J_1(q)\) and \(b\) is the occupied
+label’s variance at \(L=1\). The separated negative band has an
+even analytic trace in \(L^{-1/2}\) after rescaling by \(L\). Schur inertia reduces the
+negative eigenvalue count to that of a reflected Wishart matrix at
+large \(L\). Both missing diagonals give the exact mass
+\(4\sqrt c/(3\pi A_{\rm sum}\sqrt L)\). The local flavor limit
+precedes the large-bath limit. [Quadratic vector equations](https://arxiv.org/abs/1506.05095) · [Dyson equation edges](https://arxiv.org/abs/1804.07752)
+
+When a charge shell first opens, the same threshold formula gives
+an explicit coefficient. In the two-label block ending at charge
+\(Q\), let the upper shell endpoint be \(Q^2+\varepsilon\).
+For \(Q\ge2\), fixed width below \(2Q-1\), and tension \(\nu>1/2\),
+write \(d=2\sqrt{2}/(3\pi)\), \(y_0=y(0)\), and
+\(\eta=J_2^0(Q-1)/(y_0 J_1^0(Q-2))\), with superscript zero
+indicating the integrals at \(\varepsilon=0\). Put
+\(x=\eta/[1+\sqrt{\eta^2-\eta+1}]\).
+The threshold is asymptotic to
+\[
+\frac{(2-x)^2(1+x)}{(1-x)d\,\varepsilon^{3/2}}.
+\]
+The opening-shell moments are asymptotic to
+\(d\,y_0^\ell\varepsilon^{3/2}\). Rescaling the covariance by
+the two shifts reduces the spectral-edge computation to the
+profile with diagonal entries \(1,0\) and cross entry \(\eta\).
+The coefficient retains the neighboring shell weights. [Derivations and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1700#issuecomment-7454382883)
+
 Cornfeld, Goldstein and Sela established the imbalance decomposition.
 Dong, McBride and Weng computed the uncharged PSSY phases.
 Hejazi and Shapourian give full-state charge-conserving resolvents

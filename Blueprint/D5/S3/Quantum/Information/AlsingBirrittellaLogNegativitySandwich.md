@@ -108,6 +108,8 @@ Let F be the swap and Q = Σ_i p_i (C_i tensor C_i). The partial transpose of th
 
 Total-charge spectra and complete one-party marginals can coincide for a separable state and a state with a negative partial transpose. In the binary-charge example, the partial transpose moves the hidden coherence to the zero-imbalance block. When one edge sector is absent, the coherent witness attains the sharp maximum of that block's negativity over the observation fiber. The exact threshold for any zero-imbalance negative eigenvalue with two populated edge sectors follows from the Frobenius bound and the flavor swap. Di Giulio, Kögel and Meyer state the charged PSSY question in Section 6 of arXiv:2612.04483.
 
+The weighted Gaussian reduction also gives an exact threshold for an interior imbalance with unequal shell weights. The asymptotic negative mass vanishes when the bottom of the two-label spectrum reaches zero. A variational formula for that edge gives a unique optimizing pair of probabilities when the cross covariance is positive. The mass vanishes with exponent 5/2 at the threshold. A missing diagonal gives a residual contribution of order the inverse bath ratio. When both diagonals are missing, the contribution has order the inverse square root of that ratio.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Information/AlsingBirrittellaLogNegativitySandwich.claim`
