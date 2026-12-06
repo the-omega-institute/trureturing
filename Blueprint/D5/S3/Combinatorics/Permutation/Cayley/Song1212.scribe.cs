@@ -18,7 +18,9 @@ internal sealed class Song1212Document : IScribeDocumentDefinition
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/PermutationPatterns/song2026cayley")),
                 Blocks(Paragraph(Text("For every finite chain and exact positive alphabet, deleting the minimum gives a natural equivalence from primitive avoiders to shorter primitive or empty avoiders with a gap move or one split. For a derivative chain with a new first position, contraction and positive run expansion give a second natural equivalence. The primitive derivative uses the induced order on the selected ordinary run starts. The complementary labels carry the unique set structure. The general count in degree zero is one."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                openProblemResolutionClaim: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("song-2026-cayley-problem-10-3"), ResolutionKind.Proved)),
             Describe.Lean(
                 DescribeId.Create("decomposeon"),
                 DeclarationHandle.Create(Module + ".decomposeOn"),
