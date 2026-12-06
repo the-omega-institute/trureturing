@@ -303,18 +303,30 @@ noncomputable def absoluteSampleCount : ℕ := by
 /-- The complete minimum-sampling theorem: the stated count is attained,
 and every fixed finite probe set identifying all enhancements has at least
 that many members. The zero-dimensional and empty-probe cases are included. -/
-theorem absolute_sampling_optimal (q₀ : Enhancement b) (hs : b.IsSymm)
-    (hnd : b.Nondegenerate) :
+theorem absolute_sampling_optimal (q₀ : Enhancement b) (hnd : b.Nondegenerate) :
     (∃ s : Finset H, s.card = absoluteSampleCount b ∧ Function.Injective
       (fun q : Enhancement b => fun a : (s : Set H) => q.gaussResponse a)) ∧
     (∀ s : Finset H, Function.Injective
       (fun q : Enhancement b => fun a : (s : Set H) => q.gaussResponse a) →
         absoluteSampleCount b ≤ s.card) := by
   classical
+  have hs : b.IsSymm := by
+    constructor
+    intro x y
+    apply (show Function.Injective double from by decide)
+    have hx := q₀.quadratic x y
+    have hy := q₀.quadratic y x
+    rw [add_comm y x] at hy
+    have he := hx.symm.trans hy
+    rw [add_comm (q₀ y) (q₀ x)] at he
+    exact add_left_cancel he
   by_cases hz : finrank F₂ H = 0
   · constructor
     · refine ⟨∅, by simp [absoluteSampleCount, hz], ?_⟩
-      simpa using zero_dimensional_absolute b hz
+      intro q r _
+      apply zero_dimensional_absolute b hz
+      funext a
+      exact False.elim a.property
     · intro s _
       simp [absoluteSampleCount, hz]
   · have hn : 0 < finrank F₂ H := Nat.pos_of_ne_zero hz

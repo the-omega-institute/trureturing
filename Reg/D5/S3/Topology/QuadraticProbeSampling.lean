@@ -37,12 +37,12 @@ abbrev signature : DependentFamily.Signature where
   finiteAnchor := inferInstance
 
 def actual : DependentFamily.Realization signature.{u} :=
-  DependentFamily.realize signature
+  DependentFamily.realize signature.{u}
     (fun (_ : Unit) (p : Inputs.{u}) (n : ℕ) => decide (n ≤ p.probes.card))
     (fun a => nomatch a)
 
 def erased : DependentFamily.Realization signature.{u} :=
-  DependentFamily.realize signature (fun _ _ _ => false) (fun a => nomatch a)
+  DependentFamily.realize signature.{u} (fun _ _ _ => false) (fun a => nomatch a)
 
 abbrev arena : DependentFamily.Arena where
   signature := signature.{u}
@@ -54,7 +54,7 @@ abbrev arena : DependentFamily.Arena where
 
 abbrev sourceScope := type_of% (@sampling_card_lower.{u})
 
-theorem bridge : sourceScope.{u} ↔ arena.{u}.Law actual := by
+theorem bridge : sourceScope.{u} ↔ arena.{u}.Law actual.{u} := by
   constructor
   · intro h H groupInst moduleInst finiteDimInst b hs hnd s a₀ ha₀ hW
     change decide (Module.finrank F₂ H ≤ s.card) = true
@@ -67,39 +67,40 @@ theorem bridge : sourceScope.{u} ↔ arena.{u}.Law actual := by
 private abbrev Point : Type u := ULift.{u, 0} PUnit.{1}
 
 private def point : Inputs.{u} where
-  H := Point
+  H := Point.{u}
   probes := {0}
 
 private theorem point_nondegenerate :
     (0 : LinearMap.BilinForm F₂ Point.{u}).Nondegenerate := by
   constructor <;> intro x _ <;> exact Subsingleton.elim x 0
 
-private theorem erased_fails : ¬ arena.{u}.Law erased := by
+private theorem erased_fails : ¬ arena.{u}.Law erased.{u} := by
   intro h
-  have impossible := h (H := Point.{u}) (0 : LinearMap.BilinForm F₂ Point)
-    LinearMap.BilinForm.isSymm_zero point_nondegenerate {0} (a₀ := 0)
+  have impossible := h (H := Point.{u}) (0 : LinearMap.BilinForm F₂ Point.{u})
+    LinearMap.BilinForm.isSymm_zero point_nondegenerate.{u} {0} (a₀ := 0)
     (Finset.mem_singleton_self 0) (by intro t _ _; exact Subsingleton.elim t 0)
   change false = true at impossible
   cases impossible
 
 def family : DependentFamily.Registration arena.{u} sourceScope.{u} where
-  actual := actual
-  bridge := bridge
-  variation := ⟨bridge.mp (@sampling_card_lower.{u}), erased, erased_fails⟩
+  actual := actual.{u}
+  bridge := bridge.{u}
+  variation := ⟨bridge.{u}.mp (@sampling_card_lower.{u}), erased.{u}, erased_fails.{u}⟩
   sensitivity := by
     constructor
     · intro i
-      refine ⟨erased, ?_, rfl, erased_fails⟩
+      refine ⟨erased.{u}, ?_, rfl, erased_fails.{u}⟩
       intro j hji
       exact (hji (@Subsingleton.elim Unit inferInstance j i)).elim
     · intro a
       exact nomatch a
   dependence := by
     intro i
-    refine ⟨point, 0, point.probes.card + 1, ?_⟩
-    change decide (0 ≤ point.probes.card) ≠
-      decide (point.probes.card + 1 ≤ point.probes.card)
-    simp [point]
+    let p : Inputs.{u} := point.{u}
+    let bound : ℕ := p.probes.card
+    refine ⟨p, (0 : ℕ), (bound + 1 : ℕ), ?_⟩
+    change decide ((0 : ℕ) ≤ bound) ≠ decide (bound + 1 ≤ bound)
+    simp
 
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
@@ -109,14 +110,14 @@ def registration :
   realizationName := `Reg.D5.S3.Topology.QuadraticProbeSampling.family
   realizationSource := none
   generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
   catalog := Lean.Name.anonymous
   localNames := false
-  realization := .source arena ⟨family⟩
+  realization := .source arena.{u} ⟨family.{u}⟩
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
-  readout := some (DependentFamily.realize signature
+  readout := some (DependentFamily.realize signature.{u}
     (fun (_ : Unit) (p : Inputs.{u}) (n : ℕ) => decide (n ≤ p.probes.card))
     (fun a => nomatch a))
   variation := .absent

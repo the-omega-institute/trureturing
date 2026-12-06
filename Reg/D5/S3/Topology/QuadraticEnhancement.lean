@@ -132,7 +132,8 @@ private theorem absolute_dependence :
   have he := (lineEnhancement.absolute_twist_iff lineSymmetric lineNondegenerate
     (ULift.up 1) {0}).mp (fun a _ => congrFun h a) 0 (Set.mem_singleton 0)
   change (1 : Z₄) + double 0 = 0 at he
-  norm_num [double] at he
+  exact (by decide : (1 : ZMod 4) ≠ 0)
+    (by simpa only [map_zero, add_zero] using he)
 
 private theorem normalized_dependence :
     DependentFamily.ObservationalDependence signature.{u} normalizedActual := by

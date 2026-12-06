@@ -23,12 +23,14 @@ internal sealed class QuadraticProbeSamplingDocument : IScribeDocumentDefinition
                 + "for alternating b and n for nonalternating b. The theorem includes both "
                 + "an identifying finite set attaining that count and the lower bound for "
                 + "every identifying finite set; it therefore retains the empty-probe "
-                + "boundary together with the positive-dimensional reconstruction theorem."),
+                + "boundary together with the positive-dimensional reconstruction theorem. "
+                + "Symmetry is derived from the enhancement law by interchanging its two "
+                + "inputs, so the unified theorem needs no separate symmetry hypothesis."),
             Item("normalized-sampling-optimal", "normalized_sampling_optimal", "A basis suffices for normalized phase samples",
                 "Normalized response tuples identify the enhancement exactly when the probes "
                 + "span H. A basis gives n normalized phase samples, and every identifying "
                 + "finite set has at least n. The empty basis handles dimension zero. "
-                + "If normalized ratios are obtained from absolute measurements, the "
+                + "If a nonempty tuple of normalized ratios is obtained from absolute measurements, the "
                 + "zero-background reference must additionally be acquired; n counts the "
                 + "normalized phase samples themselves."),
             Item("absolute-sampling-lower", "absolute_sampling_lower", "Lower bounds for absolute sampling",

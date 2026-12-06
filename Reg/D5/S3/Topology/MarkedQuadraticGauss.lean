@@ -100,8 +100,9 @@ structure ObservationInputs where
 attribute [instance] ObservationInputs.group ObservationInputs.finite ObservationInputs.field
 
 private def observedPoint : ObservationInputs.{u,v} :=
-  { H := point.{u,v}.H, K := point.{u,v}.K, group := point.{u,v}.group, finite := point.{u,v}.finite,
-    field := point.{u,v}.field, polar := point.{u,v}.polar, phase := point.{u,v}.phase, marked := 0 }
+  { H := point.{u,v}.H, K := point.{u,v}.K, group := point.{u,v}.group,
+    finite := point.{u,v}.finite, field := point.{u,v}.field,
+    polar := point.{u,v}.polar, phase := point.{u,v}.phase, marked := 0 }
 
 namespace Nonzero
 
@@ -165,7 +166,8 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize (signature ScalarInputs (fun p => p.K))
-    (fun _ (p : ScalarInputs.{u,v}) (z : p.K) => @decide (z ≠ 0) (Classical.propDecidable _)) (fun a => nomatch a))
+    (fun _ (p : ScalarInputs.{u,v}) (z : p.K) =>
+      @decide (z ≠ 0) (Classical.propDecidable _)) (fun a => nomatch a))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -191,7 +193,8 @@ namespace Normalized
 def actual : DependentFamily.Realization
     (signature ObservationInputs.{u,v} (fun p => p.K)) :=
   DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z = normalizedResponse p.phase p.marked)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) =>
+      @decide (z = normalizedResponse p.phase p.marked)
       (Classical.propDecidable _)) (fun a => nomatch a)
 
 abbrev arena : DependentFamily.Arena where
@@ -264,7 +267,8 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z = normalizedResponse p.phase p.marked)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) =>
+      @decide (z = normalizedResponse p.phase p.marked)
       (Classical.propDecidable _)) (fun a => nomatch a))
   variation := .absent
   sensitivity := .absent
@@ -326,7 +330,8 @@ private theorem erased_fails :
   change false = true at impossible
   cases impossible
 
-private theorem point_response : response observedPoint.{u,v}.phase observedPoint.{u,v}.marked ≠ 0 :=
+private theorem point_response :
+    response observedPoint.{u,v}.phase observedPoint.{u,v}.marked ≠ 0 :=
   response_ne_zero point.{u,v}.phase point.{u,v}.symmetric point.{u,v}.nondegenerate 0
 
 def family : DependentFamily.Registration arena.{u,v} sourceScope.{u,v} where
@@ -388,7 +393,8 @@ namespace Translation
 def actual : DependentFamily.Realization
     (signature ObservationInputs.{u,v} (fun p => p.K)) :=
   DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z * p.phase p.marked = response p.phase 0)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) =>
+      @decide (z * p.phase p.marked = response p.phase 0)
       (Classical.propDecidable _)) (fun a => nomatch a)
 
 abbrev arena : DependentFamily.Arena where
@@ -431,7 +437,12 @@ def family : DependentFamily.Registration arena.{u,v} sourceScope.{u,v} where
     have bad : actual.readout i observedPoint (0 : observedPoint.{u,v}.K) = false := by
       apply @decide_eq_false _ (Classical.propDecidable _)
       intro h
-      exact hzero (by simpa using h.symm)
+      change (0 : observedPoint.{u,v}.K) *
+        observedPoint.{u,v}.phase observedPoint.{u,v}.marked =
+          response observedPoint.{u,v}.phase 0 at h
+      have hm : (0 : observedPoint.{u,v}.K) *
+          observedPoint.{u,v}.phase observedPoint.{u,v}.marked = 0 := zero_mul _
+      exact hzero (h.symm.trans hm)
     have good : actual.readout i observedPoint (response observedPoint.{u,v}.phase 0) = true :=
       @decide_eq_true _ (Classical.propDecidable _)
         (response_mul_phase point.{u,v}.phase point.{u,v}.symmetric 0)
@@ -455,7 +466,8 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z * p.phase p.marked = response p.phase 0)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) =>
+      @decide (z * p.phase p.marked = response p.phase 0)
       (Classical.propDecidable _)) (fun a => nomatch a))
   variation := .absent
   sensitivity := .absent
