@@ -13,22 +13,12 @@ import Mathlib.Order.Atoms.Finite
 import Mathlib.Order.Comparable
 import Mathlib.Order.SuccPred.LinearLocallyFinite
 
-/- Library-search audit trail (2026-09-05):
-   * Repository searches for `hasse_path`, `CovBy`, strict kernel-chain
-     lengths, quotient class counts, and nested unique capture found the
-     exact frozen sharp bound
-     `Refinement.StrictRefinementBound.strict_refinement_steps_le_card_sub_initial_image`,
-     which is applied below rather than reproved.
-   * Exact current-tree hits `Catalog.GeneratedKernel.relationB_eq_true_iff`,
-     `Catalog.escape_antitone_on_step`, `Catalog.uniqueCapturePairs`, and
-     `Catalog.indistinguishable_mono` supply the kernel/readout and escape bridges.
-   * Pinned Mathlib exact hits `SimpleGraph.hasse`,
-     `SimpleGraph.hasse_preconnected_of_succ`, `LT.lt.exists_covby_le`,
-     `CovBy.unique_left`, and `CovBy.unique_right` supply the cover graph.
-   * Pinned Mathlib's `Setoid.map_of_le`,
-     `Fintype.card_lt_of_surjective_not_injective`, and
-     `Fintype.card_quotient_le` were checked as the direct quotient-card route;
-     the frozen readout-range theorem already packages that same argument. -/
+/-!
+# Hasse paths in generated kernel orders
+
+The Hasse path condition holds exactly when the generated kernels form a chain.
+A strict chain has at most `arena.card - 1` steps.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -191,13 +181,13 @@ theorem hasse_path_iff_chain
       Catalog.GeneratedKernel.HasHassePath catalog := by
     intro comparable
     classical
-    letI : LinearOrder catalog.GeneratedKernel :=
+    let : LinearOrder catalog.GeneratedKernel :=
       Relation.linearOrderOfSymmGen comparable
-    letI : LocallyFiniteOrder catalog.GeneratedKernel :=
+    let : LocallyFiniteOrder catalog.GeneratedKernel :=
       Fintype.toLocallyFiniteOrder
-    letI : SuccOrder catalog.GeneratedKernel :=
+    let : SuccOrder catalog.GeneratedKernel :=
       LinearLocallyFiniteOrder.succOrder catalog.GeneratedKernel
-    refine ⟨SimpleGraph.hasse_preconnected_of_succ _, ?_, ?_⟩
+    refine ⟨SimpleGraph.preconnected_hasse_of_succOrder _, ?_, ?_⟩
     · intro node first firstMem second secondMem
       exact CovBy.unique_right
         (show node ⋖ first from firstMem) (show node ⋖ second from secondMem)

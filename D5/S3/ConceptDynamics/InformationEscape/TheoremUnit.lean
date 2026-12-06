@@ -10,16 +10,13 @@ import D5.S3.ConceptDynamics.InformationEscape.Arena
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Fintype.Sum
 
-/- Library-search audit trail (2026-09-04):
-   * Repository searches for `PrimitiveSignature`, `PrimitiveRealization`,
-     `TheoremUnit`, and `Catalog` found no existing declarations under `D5`.
-   * Exact current-tree hits `CIRPT.PrimitiveBundle`, `PrimitiveAtom`,
-     `cutKernel`, and `anchorKernel` are reused rather than repackaged.
-   * Pinned Mathlib supplies the `Fintype` and `DecidableEq` instances for
-     sums and `Fin`, `Finset.mem_erase`, `Finset.card_erase_of_mem`, and the
-     standard `decide` reflection simplifier used below.
-   * No existing typed dependent-output realization layer or theorem-bound
-     catalog constructor was found in the repository or pinned Mathlib. -/
+/-!
+# Typed primitive realizations and finite theorem catalogs
+
+Readouts and point anchors compile to a primitive bundle on the arena. Native
+theorem units prove a law of their realization, and legacy units use a proof of
+equivalence between their statement and that law.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -187,8 +184,8 @@ def without {arena : Arena.{u}} (catalog : Catalog.{u, v, w} arena)
 theorem mem_without_iff {arena : Arena.{u}} (catalog : Catalog.{u, v, w} arena)
     (removed candidate : catalog.Index) :
     candidate ∈ catalog.without removed <-> candidate ≠ removed := by
-  letI := catalog.indexFintype
-  letI := catalog.indexDecidableEq
+  let := catalog.indexFintype
+  let := catalog.indexDecidableEq
   simp [without, fullIndexSet]
 
 /-- Removing one index decreases the full catalog cardinality by exactly one. -/
@@ -196,8 +193,8 @@ theorem without_card {arena : Arena.{u}} (catalog : Catalog.{u, v, w} arena)
     (index : catalog.Index) :
     (catalog.without index).card =
       @Fintype.card catalog.Index catalog.indexFintype - 1 := by
-  letI := catalog.indexFintype
-  letI := catalog.indexDecidableEq
+  let := catalog.indexFintype
+  let := catalog.indexDecidableEq
   simp [without, fullIndexSet, Finset.card_erase_of_mem]
 
 /-- Vector-backed catalog lookup computes to the supplied theorem unit. -/
