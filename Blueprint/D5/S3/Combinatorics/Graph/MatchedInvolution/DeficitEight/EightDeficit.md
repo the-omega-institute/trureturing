@@ -52,6 +52,10 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightD
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightDeficit.paper_deficit_eight` (`✓ std3`). ∎
 
+*Resolves.* `Problems/andres-rezan-2026-problem-8-1-deficit-eight` (proved) by `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightDeficit.paper_deficit_eight`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"andres-rezan-2026-problem-8-1-deficit-eight","declaration_gid":"D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightDeficit.paper_deficit_eight","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Stephan Dominique Andres; Igor Režan (2026). *Counting graphs admitting a strictly matched involution*. DOI: [10.48550/arXiv.2611.06703](https://doi.org/10.48550/arXiv.2611.06703). URL: <https://arxiv.org/abs/2611.06703v1>.
