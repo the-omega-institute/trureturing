@@ -51,7 +51,53 @@ internal sealed class DDMOGWeightedThreeSitesScaledDocument : IScribeDocumentDef
             DescribeRole.Theorem,
             openProblemResolutionClaim: new OpenProblemResolutionClaim(
                 ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-scaled-site-counts"),
-                ResolutionKind.Proved)))));
+                ResolutionKind.Proved)),
+            Describe.Lean(
+                DescribeId.Create("ornament-core-labels"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.coreLabel"),
+                H("Labels of the nine active vertices"),
+                StatementSource.FromAuthor(Disp(CoreTable("coreLabel",
+                    D(4), D(5), D(7), D(8), D(1, 5), D(9), D(1, 3), D(1, 1), D(1, 6)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("In cycle order, each active offset is labeled by CoreData.label for base order three."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("ornament-core-successor"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.coreNext"),
+                H("Successor permutation on active vertices"),
+                StatementSource.FromAuthor(Disp(CoreTable("coreNext",
+                    D(1), D(2), D(0), D(4), D(5), D(6), D(7), D(8), D(3)))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("The permutation follows the directed triangle and hexagon in the active index order. "
+                    + "Its inverse follows the same cycles in reverse."))),
+                DescribeRole.Definition),
+            Describe.Lean(
+                DescribeId.Create("ornament-core-label-bounds"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.coreLabel_bounds"),
+                H("Bounds on active labels"),
+                StatementSource.FromAuthor(Disp(CoreBounds())),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Each active label lies in the inclusive integer interval from four to sixteen."))),
+                DescribeRole.Theorem))));
+
+    private static Formula CoreTable(string name, params Formula[] entries)
+    {
+        var x = F.Id("x");
+        var table = new List<Formula> { OpenBracket };
+        for (var i = 0; i < entries.Length; i++)
+        {
+            if (i > 0) table.AddRange([Comma, Sp]);
+            table.Add(entries[i]);
+        }
+        table.Add(CloseBracket);
+        return All("x", App("Fin", D(9)), Equal(App(name, x), new Formula.Apply(Seq([.. table]), [x])));
+    }
+
+    private static Formula CoreBounds()
+    {
+        var label = App("coreLabel", F.Id("x"));
+        return All("x", App("Fin", D(9)), And(Le(D(4), label), Le(label, D(1, 6))));
+    }
 
     private static Formula Statement()
     {
