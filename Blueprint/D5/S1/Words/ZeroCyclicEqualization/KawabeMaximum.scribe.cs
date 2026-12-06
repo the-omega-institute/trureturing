@@ -31,12 +31,21 @@ internal sealed class KawabeMaximumDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(ResultFormula()), AssessedProvenance.FromRepo(Source),
                 Blocks(Paragraph(Text(
                     "Kawabe asks in section 8, page 16, “Determining the lower-order terms in "
-                    + "M₀(n), or finding an exact formula, remains open.” If either extremal "
-                    + "prefix height is free of common ones, gap overlap yields the upper product "
-                    + "(p − 1)(w − 1), where p counts zeros and w counts ones. If both extrema "
-                    + "have common ones, residual-potential slack yields p(w − 2). Both products "
-                    + "have factors summing to n − 2 in the nondegenerate cases. For n at least "
-                    + "four, the balanced words of Lemma 6.1 reach the upper bound. The maximum "
+                    + "M₀(n), or finding an exact formula, remains open.” Let p count zeros and w count ones. "
+                    + "The cost is zero for identical words, for p ≤ 1, or for w ≤ 1. For distinct words "
+                    + "with p and w at least two, the height at a position is the first word's prefix count "
+                    + "of ones minus the second's, including the current position. A common one is a position "
+                    + "where both words have a one. If no minimum-height position has a common one, or no "
+                    + "maximum-height position has a common one, gap overlap gives the upper bound "
+                    + "(p − 1)(w − 1). If at least one minimum-height position and at least one maximum-height "
+                    + "position each have a common one, residual-potential slack gives the upper bound "
+                    + "p(w − 2). Both products have factors summing to n − 2. For n at least "
+                    + "four, set p to the floor of n/2 and w to n − p. The words 0^(p−1)101^(w−1) "
+                    + "and 0^p1^w reach the bound. Their common vector inserts p − 1 zeros at "
+                    + "original positions p through p + w − 2, inclusive, and zero elsewhere. "
+                    + "Reading the second expansion from offset L − p, where L is the expanded "
+                    + "length, gives the first. Every feasible vector for this pair costs at least "
+                    + "(p − 1)(w − 1). The maximum "
                     + "is zero at lengths one, two and three. Subtraction and squaring on the "
                     + "right are over the integers before division, including at length one."))),
                 DescribeRole.Theorem))));

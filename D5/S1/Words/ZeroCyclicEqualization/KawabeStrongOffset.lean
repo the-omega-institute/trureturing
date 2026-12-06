@@ -461,17 +461,4 @@ theorem zeroCyclicCost_of_weight_one {u v : Fin n → Bool}
     (hu : weight u = 1) (hv : weight v = 1) : zeroCyclicCost u v = 0 :=
   le_antisymm (by simpa using zeroCyclicCost_le_product hu hv) zero_le
 
-/-- Every equal-weight source pair has a minimizing simultaneous insertion. -/
-theorem exists_minimum_insertion {u v : Fin n → Bool}
-    (h : weight u = weight v) :
-    ∃ x, Equalizes u v x ∧ zeroCyclicCost u v = (insertionCost x : WithTop ℕ) := by
-  have hfinite : zeroCyclicCost u v < ⊤ := by
-    by_cases hz : weight u = 0
-    · rw [zeroCyclicCost_of_weight_zero hz (h.symm.trans hz)]
-      exact WithTop.coe_lt_top (a := 0)
-    · have : NeZero (weight u) := ⟨hz⟩
-      exact lt_of_le_of_lt (zeroCyclicCost_le_product rfl h.symm) (WithTop.coe_lt_top _)
-  obtain ⟨c, ⟨x, hx, he⟩, hc⟩ := minimumCost_exists_le hfinite
-  exact ⟨x, hx, he.symm ▸ hc⟩
-
 end Kawabe.CyclicGapOrder

@@ -31,11 +31,6 @@ theorem minimumCost_le {P : ℕ → Prop} {c : ℕ} (hc : P c) :
   have h : ∃ d, P d := ⟨c, hc⟩
   simpa [minimumCost, h] using Nat.find_min' h hc
 
-theorem minimumCost_eq_top_iff {P : ℕ → Prop} :
-    minimumCost P = ⊤ ↔ ¬ ∃ c, P c := by
-  classical
-  by_cases h : ∃ c, P c <;> simp [minimumCost, h]
-
 theorem minimumCost_eq_coe_iff {P : ℕ → Prop} {c : ℕ} :
     minimumCost P = (c : WithTop ℕ) ↔ P c ∧ ∀ d, P d → c ≤ d := by
   classical
@@ -50,15 +45,6 @@ theorem minimumCost_eq_coe_iff {P : ℕ → Prop} {c : ℕ} :
       exact_mod_cast le_antisymm (Nat.find_min' h hc) (hmin _ (Nat.find_spec h))
   · have hn : ¬ P c := fun hc => h ⟨c, hc⟩
     simp [minimumCost, h, hn]
-
-theorem minimumCost_exists_le {P : ℕ → Prop} {a : WithTop ℕ} (ha : minimumCost P < a) :
-    ∃ c, P c ∧ minimumCost P = (c : WithTop ℕ) := by
-  classical
-  have h : ∃ d, P d := by
-    by_contra hn
-    rw [minimumCost_eq_top_iff.mpr hn] at ha
-    exact not_lt_of_ge le_top ha
-  exact ⟨Nat.find h, Nat.find_spec h, by simp [minimumCost, h]⟩
 
 theorem minimumCost_congr {P Q : ℕ → Prop} (h : ∀ c, P c ↔ Q c) :
     minimumCost P = minimumCost Q := by
