@@ -2471,14 +2471,14 @@ cofaces. At rank seven, the four-face carrier's three added triangles form a
 common seam, four labels, or a five-label strip. Signed reverse links exclude
 all three and the carriers with five through seven faces.
 
-At rank eight, spanning and seven-face carriers are excluded, as are
-five-face carriers with a universal anchor. Every six-face carrier with
-first Betti number two is excluded. For the last ordinary nine-vertex
-case, the sole transverse bare edge leaves either two distinct missed
-labels with a common opposite edge or up to two mixed faces at one
-missed label. Signed reverse links contradict the effective period relation.
+At rank eight, spanning carriers, seven-face carriers, five-face carriers with a
+universal anchor, and six-face carriers with first Betti number two are excluded.
+For a four-face carrier, the corrected area modulo the period plane's exterior
+square splits over actual triangles joined by transverse edges. If all components
+have projected rank at most two, including the partition $2+2$, it vanishes. A signed link cut
+also excludes a common transverse edge in a projected basis of that component.
 
-[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931)
+[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931) · [Four-face component proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462620420)
 
 ### Higher localization chain ranks with minimal apex supports
 
