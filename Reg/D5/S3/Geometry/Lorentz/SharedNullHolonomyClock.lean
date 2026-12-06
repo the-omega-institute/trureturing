@@ -126,7 +126,14 @@ private theorem dependence : ObservationalDependence signature actual := by
   intro _
   refine ⟨⟨1, 1, 1, 1⟩, 0, 1 / 2, ?_⟩
   change sharedClockParameter 1 1 0 1 1 ≠ sharedClockParameter 1 1 (1 / 2) 1 1
-  norm_num [sharedClockParameter, clockDet, norm_div]
+  have h0 := (shared_clock_minimum 1 1 1 1 0 one_ne_zero one_ne_zero zero_lt_one
+    zero_lt_one (by norm_num [clockDet])).2.mpr ⟨rfl, rfl⟩
+  have hw : 0 < clockDet 1 1 (1 / 2) := by norm_num [clockDet, norm_div]
+  have h1 := (shared_clock_minimum 1 1 1 1 (1 / 2) one_ne_zero one_ne_zero
+    zero_lt_one zero_lt_one hw).2
+  intro heq
+  have h := h1.mp (heq ▸ h0)
+  norm_num at h
 
 def family : Registration arena (type_of% @shared_clock_minimum) where
   actual := actual

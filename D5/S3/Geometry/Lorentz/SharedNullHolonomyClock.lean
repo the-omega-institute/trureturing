@@ -49,9 +49,21 @@ theorem null_shear_clock_pencil (upper : Bool) (z w : ℂ) (u v : ℝ) (t : ℂ)
       clock, inverseShear, clockDet, norm_identity] <;>
     ring
 
-/-- The scalar that controls the larger squared-norm return defect of two opposite shears. -/
+/-- The larger trace excess, read from the two clock pencils at unit argument. -/
 def sharedClockParameter (a b w : ℂ) (u v : ℝ) : ℝ :=
-  max ((‖a‖ * u) ^ 2 / clockDet u v w) ((‖b‖ * v) ^ 2 / clockDet u v w)
+  let h := clock u v w
+  let D := clockDet u v w
+  max (-(clockPencil (inverseShear true a) h 1).re / D)
+    (-(clockPencil (inverseShear false b) h 1).re / D)
+
+private theorem sharedClockParameter_formula (a b w : ℂ) (u v : ℝ) :
+    sharedClockParameter a b w u v =
+      max ((‖a‖ * u) ^ 2 / clockDet u v w) ((‖b‖ * v) ^ 2 / clockDet u v w) := by
+  dsimp only [sharedClockParameter]
+  rw [null_shear_clock_pencil, null_shear_clock_pencil]
+  have hbase : (1 : ℂ) ^ 2 - 2 + 1 = 0 := by norm_num
+  simp only [mul_one, hbase, mul_zero, zero_sub, Complex.neg_re, neg_neg,
+    Complex.ofReal_re, Bool.false_eq_true, ite_false, ite_true, mul_pow]
 
 /-- The minimum over shared clocks is sharp and its equality condition fixes the clock ray. -/
 theorem shared_clock_minimum (a b : ℂ) (u v : ℝ) (w : ℂ)
@@ -68,10 +80,16 @@ theorem shared_clock_minimum (a b : ℂ) (u v : ℝ) (w : ℂ)
   have hp : 0 < p := mul_pos (norm_pos_iff.mpr ha) (norm_pos_iff.mpr hb)
   have hduv : D ≤ u * v := sub_le_self _ (sq_nonneg _)
   have hxy : x * y = p * (u * v) := by dsimp [x, y, p]; ring
-  have hx2 : x ^ 2 ≤ m * D :=
-    (div_le_iff₀ hD).mp (le_max_left _ _)
-  have hy2 : y ^ 2 ≤ m * D :=
-    (div_le_iff₀ hD).mp (le_max_right _ _)
+  have hx2 : x ^ 2 ≤ m * D:= by
+    apply (div_le_iff₀ hD).mp
+    change x ^ 2 / D ≤ sharedClockParameter a b w u v
+    rw [sharedClockParameter_formula]
+    exact le_max_left _ _
+  have hy2 : y ^ 2 ≤ m * D:= by
+    apply (div_le_iff₀ hD).mp
+    change y ^ 2 / D ≤ sharedClockParameter a b w u v
+    rw [sharedClockParameter_formula]
+    exact le_max_right _ _
   have huv : x * y ≤ m * D := by
     rcases le_total x y with h | h
     · exact (by simpa only [pow_two] using mul_le_mul_of_nonneg_right h hy.le : x*y ≤ y^2)
@@ -110,6 +128,8 @@ theorem shared_clock_minimum (a b : ℂ) (u v : ℝ) (w : ℂ)
         calc
           y ^ 2 = x * y := by rw [pow_two, heq]
           _ = p * D := by rw [hdet, hxy])
+    change sharedClockParameter a b 0 u v = p
+    rw [sharedClockParameter_formula]
     change max (x ^ 2 / D) (y ^ 2 / D) = p
     rw [hx2', hy2', max_self]
 

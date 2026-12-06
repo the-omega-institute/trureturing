@@ -23,7 +23,7 @@ internal sealed class SharedNullHolonomyClockDocument : IScribeDocumentDefinitio
                 H("Sharp shared-clock trace excess with a unique positive ray"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Take nonzero complex amplitudes a and b and a Hermitian clock with positive diagonal entries u and v and positive determinant D. In the basis of the fixed spinor lines, the larger of |a|²u²/D and |b|²v²/D is at least |a||b|. Equality holds exactly when the off-diagonal clock entry vanishes and |a|u=|b|v. In particular u=|b| and v=|a| give a positive attaining clock."))),
+                Blocks(Paragraph(Text("Take nonzero complex amplitudes a and b and a Hermitian clock with positive diagonal entries u and v and positive determinant D. Evaluate the two carried-clock pencils at unit argument and divide their negated real parts by D. In the basis of the fixed spinor lines the larger readout is at least |a||b|. Equality holds exactly when the off-diagonal clock entry vanishes and |a|u=|b|v. In particular u=|b| and v=|a| give a positive attaining clock."))),
                 DescribeRole.Theorem)
         ), []));
 }
