@@ -38,7 +38,7 @@ def family : Registration arena (type_of% @endpoint_minimum_of_check) where
 
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
-      (@endpoint_minimum_of_check) (Realization signature) (type_of% ℝ) Unit where
+      (@endpoint_minimum_of_check) (Realization signature) Unit Unit where
   unitName := `Reg.D5.S3.Analytic.Polynomial.DencilEndpointCoefficients.unit
   realizationName := `Reg.D5.S3.Analytic.Polynomial.DencilEndpointCoefficients.family
   realizationSource := none
@@ -54,7 +54,7 @@ def registration :
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
-  escapeFrom := some ℝ
+  escapeFrom := none
   sourceSelection := some {
     owner := `D5.S3.Analytic.Polynomial.DencilEndpointCoefficients
     definition := none
