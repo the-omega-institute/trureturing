@@ -83,9 +83,9 @@ private theorem clipped_pairwise {d : ℕ} (hd : 1 ≤ d) (hd' : d ≤ 9) (N : �
   intro i j hij
   exact (cell_disjoint hd hd' (show (i : ℤ) ≠ j by exact_mod_cast hij)).mono clipped_subset clipped_subset
 
-private def kernel (t : ℝ) : ℝ := if 2 ≤ t then 1 / log t else 0
+def kernel (t : ℝ) : ℝ := if 2 ≤ t then 1 / log t else 0
 
-private theorem kernelIntegrable {b : ℝ} (_hb : 1 ≤ b) :
+theorem kernelIntegrable {b : ℝ} (_hb : 1 ≤ b) :
     IntegrableOn kernel (Ico 1 b) := by
   have hbnd : ∀ x : ℝ, ‖kernel x‖ ≤ 2 := by
     intro x
@@ -113,7 +113,7 @@ private theorem kernel_primitive {b : ℝ} (_hb : 1 ≤ b) :
     exact setIntegral_eq_zero_of_forall_eq_zero (fun x hx ↦ by
       simp [kernel, not_le_of_gt (hx.2.trans_le (le_of_not_ge h))])
 
-private theorem kernel_diff {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
+theorem kernel_diff {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
     (∫ x in Ico a b, kernel x) = li b - li a := by
   have hb := ha.trans hab
   rw [← kernel_primitive hb, ← kernel_primitive ha]
@@ -271,7 +271,7 @@ private theorem K_mul_log_ten_le {N : ℝ} (hN : 1 ≤ N) : (K N : ℝ) * log 10
   rw [← Real.log_pow]
   exact Real.log_le_log (by positivity) (pow_K_bounds hN).1
 
-private theorem sqrt_powers (k : ℕ) :
+theorem sqrt_powers (k : ℕ) :
     (∑ j ∈ Finset.range k, √((10 : ℝ)^(j+1))) ≤ (3 / 2) * √((10 : ℝ)^k) := by
   induction k with
   | zero => norm_num
@@ -283,7 +283,7 @@ private theorem sqrt_powers (k : ℕ) :
     rw [Finset.sum_range_succ]
     linarith
 
-private theorem approximation_diff (psiBound : PsiEstimate) {a b M N : ℝ}
+theorem approximation_diff (psiBound : PsiEstimate) {a b M N : ℝ}
     (ha : 1 ≤ a) (hab : a ≤ b) (hM : b ≤ M) (hN : b ≤ N) :
     |(primesLT b - primesLT a) - (li b - li a)| ≤ 24002 + 8 * log N * √M := by
   have hL : 0 ≤ log N := Real.log_nonneg (ha.trans (hab.trans hN))

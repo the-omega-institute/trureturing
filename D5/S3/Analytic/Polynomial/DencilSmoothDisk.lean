@@ -153,7 +153,7 @@ private theorem sq_le_twenty_one_tenths_one_sub_cos {u : ℝ} (hu : 0 ≤ u)
 /-- A disk bound for an even holomorphic continuation of the smooth error implies
 the quadratic estimate needed for the short angular arc. -/
 private theorem abs_normalizedBetaSmoothError_sub_endpoint_le_of_disk
-    {t u : ℝ} (_ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 115 ≤ k)
+    {t u : ℝ} (_ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 111 ≤ k)
     (hu : 0 < u) (hu' : u ≤ 73 / 100)
     {F : ℂ → ℂ} (hF : DifferentiableOn ℂ F (Metric.ball 0 1))
     (hEven : Function.Even F)
@@ -672,7 +672,7 @@ private theorem norm_limiting_product_disk {t : ℝ} (ht₁ : t < 1) {r q : ℂ}
     _ = _ := by ring
 
 private theorem norm_disk_centered_numerator {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 115 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
+    {k : ℕ} (hk : 111 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     let c := (t : ℂ) * (betaD t k : ℂ) * ((betaD t k : ℂ) - 1)
     ‖complexErrorNumerator t k z - c * (1 / 2)‖ ≤
       ((5 / 6) * (11 / 8 + 101 / 200 + 1 / 2) + (55 / 48 - 121 / 608)) *
@@ -692,7 +692,7 @@ private theorem norm_disk_centered_numerator {t : ℝ} (ht : 0 < t) (ht₁ : t <
   have hR := complexBetaAngle_disk_geometry hz
   have hQ := complexBetaAngle_disk_geometry (z := -z) (by rwa [norm_neg])
   have hk₀ : 0 < k := by omega
-  have hkR : (115 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (111 : ℝ) ≤ k := by exact_mod_cast hk
   have he : 0 < e := by dsimp [e]; positivity
   have heSmall : e < 1 / 100 := by
     unfold e
@@ -762,7 +762,7 @@ private theorem norm_disk_centered_numerator {t : ℝ} (ht : 0 < t) (ht₁ : t <
     (add_le_add ((norm_add_le _ _).trans (add_le_add hA hB)) hC)).trans_eq (by unfold e; ring)
 
 private theorem norm_complexSmoothError_on_unit_sphere {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 115 ≤ k) {z : ℂ} (hz : ‖z‖ = 1) :
+    {k : ℕ} (hk : 111 ≤ k) {z : ℂ} (hz : ‖z‖ = 1) :
     ‖complexSmoothError t k z‖ ≤ (3579 / 1000) * ((1 - t) / (k : ℝ)) := by
   let e := (1 - t) / (k : ℝ)
   let M : ℝ := ((5 / 6) * (11 / 8 + 101 / 200 + 1 / 2) + (55 / 48 - 121 / 608))
@@ -793,7 +793,7 @@ private theorem norm_complexSmoothError_on_unit_sphere {t : ℝ} (ht : 0 < t) (h
 
 /-- The even holomorphic smooth error is bounded by `3.58 ε` on the unit disk. -/
 private theorem norm_complexSmoothError_lt {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 115 ≤ k) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
+    {k : ℕ} (hk : 111 ≤ k) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     ‖complexSmoothError t k z‖ < (358 / 100) * ((1 - t) / (k : ℝ)) := by
   have hk₀ : 0 < k := by omega
   have hπ : 1 < Real.pi / 2 := by linarith [Real.pi_gt_three]
@@ -807,8 +807,8 @@ private theorem norm_complexSmoothError_lt {t : ℝ} (ht : 0 < t) (ht₁ : t < 1
       simpa [Metric.mem_sphere] using h)) (subset_closure hz)
   exact hm.trans_lt (mul_lt_mul_of_pos_right (by norm_num) (by positivity))
 
-private theorem smooth_error_sub_endpoint_bound
-    {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 115 ≤ k)
+private theorem smooth_error_sub_endpoint_bound_ge_113
+    {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 111 ≤ k)
     (hu : 0 < u) (hu' : u ≤ 73 / 100) :
     |normalizedBetaSmoothCorrelation t k u -
       betaD t k * limitingCorrelationIntegral t (-Real.cos u) -
@@ -835,7 +835,7 @@ theorem abs_normalizedBetaSmoothError_sub_endpoint_le
       betaD t k * limitingCorrelationIntegral t (-Real.cos u) -
         normalizedBetaSmoothErrorAtZero t k| ≤
       (41 / 5) * ((1 - t) / (k : ℝ)) * (1 - Real.cos u) := by
-  exact smooth_error_sub_endpoint_bound ht ht₁ (by omega : 115 ≤ k) hu hu'
+  exact smooth_error_sub_endpoint_bound_ge_113 ht ht₁ (by omega : 111 ≤ k) hu hu'
 
 end
 

@@ -70,13 +70,13 @@ private theorem weighted_head_cap (a : ℝ) (xs : List ℝ) {k : ℕ} (hk : 0 < 
 set_option autoImplicit false
 
 /-- Forward difference in the remainder order with the rates held fixed. -/
-private def forwardDifference (f : ℕ → ℝ) (n : ℕ) : ℝ :=
+def forwardDifference (f : ℕ → ℝ) (n : ℕ) : ℝ :=
   f (n + 1) - f n
 
-private noncomputable def spectralRemainder (rates : List ℝ) (s : ℝ) (n : ℕ) : ℝ :=
+noncomputable def spectralRemainder (rates : List ℝ) (s : ℝ) (n : ℕ) : ℝ :=
   (1 + s) * positiveRemainder rates n s
 
-private theorem positiveRemainder_secondDifference (x y r z s : ℝ) (n : ℕ) :
+theorem positiveRemainder_secondDifference (x y r z s : ℝ) (n : ℕ) :
     forwardDifference (forwardDifference (fun m => positiveRemainder [x, y, r, z] m s)) n =
       (x - 1)^2 * positiveRemainder [x, y, r, z] n s +
         (x + y - 2) * positiveRemainder [y, r, z] (n + 1) s +
@@ -121,7 +121,7 @@ private theorem spectralRemainder_slope_one (rates : List ℝ) (hr : ∀ r ∈ r
   norm_num at h
   linear_combination 2 * h
 
-private theorem spectralRemainder_slope_from_one (rates : List ℝ) (hr : ∀ r ∈ rates, 0 ≤ r)
+theorem spectralRemainder_slope_from_one (rates : List ℝ) (hr : ∀ r ∈ rates, 0 ≤ r)
     (s : ℝ) (hs : 0 ≤ s) (n : ℕ) :
     forwardDifference (spectralRemainder rates s) n =
       2 * (spectralRemainder rates 0 n - spectralRemainder rates 1 n) +
@@ -241,7 +241,7 @@ private theorem second_difference_cap (a b c : ℝ) :
   exact (abs_add_le ..).trans (add_le_add ((abs_add_le ..).trans (add_le_add ha hb))
     (by rwa [abs_of_nonneg hrc₀]))
 
-private theorem backward_affine_approximation (f : ℕ → ℝ) (k : ℕ)
+theorem backward_affine_approximation (f : ℕ → ℝ) (k : ℕ)
     {u h e C₀ C₁ C₂ : ℝ} (he : 0 ≤ e) (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂)
     (hbase : |f k - u| ≤ C₀*e)
     (hslope : |forwardDifference f k - h| ≤ C₁*e)
@@ -419,7 +419,7 @@ private theorem base_order_correction (a b c : ℝ) :
   rw [hEq] at hfinal
   simpa only [f,spectralRemainder,hperm (k-i) s hs,← mul_assoc,q,e,div_eq_mul_inv] using hfinal
 
-private theorem affine_tail_bound {t a b e C D : ℝ} (ht : 0 ≤ t) (ht' : t < 1)
+theorem affine_tail_bound {t a b e C D : ℝ} (ht : 0 ≤ t) (ht' : t < 1)
     (he : 0 ≤ e) (hC : 0 ≤ C) (hD : 0 ≤ D) (k : ℕ) (f g : ℕ → ℝ)
     (hfg : ∀ n, g (n + 1) = f (n + 1) + t * g n)
     (hf : ∀ n ≤ k, |f n - (a + b * (n : ℝ))| ≤ C * e * (1 + ((k - n : ℕ) : ℝ))^2)
@@ -512,8 +512,8 @@ private theorem affine_tail_bound {t a b e C D : ℝ} (ht : 0 ≤ t) (ht' : t < 
       gcongr
     _ = K*J^2*e*(1+x)^2 := by ring
 
-private noncomputable def tailMass (T : List ℝ) : ℝ := (T.map fun t => (1-t)⁻¹).prod
-private noncomputable def tailShift (T : List ℝ) : ℝ := (T.map fun t => t/(1-t)).sum
+noncomputable def tailMass (T : List ℝ) : ℝ := (T.map fun t => (1-t)⁻¹).prod
+noncomputable def tailShift (T : List ℝ) : ℝ := (T.map fun t => t/(1-t)).sum
 
 private theorem normalized_zero_cap (a b c : ℝ) (T : List ℝ)
     (hT : ∀ t ∈ T, 0 ≤ t) {k : ℕ} (hk : 0 < k) {r s : ℝ}
@@ -550,7 +550,7 @@ private theorem normalized_zero_cap (a b c : ℝ) (T : List ℝ)
     _ ≤ _ := by nlinarith [Real.exp_nonneg |a|,mul_nonneg hr (Real.exp_nonneg |a|),
       mul_nonneg (show 0 ≤ (k:ℝ)^2-1 by nlinarith) (Real.exp_nonneg |a|)]
 
-private theorem affine_tail_zero_error {E C t e k a b : ℝ} (hE : 0 ≤ E)
+theorem affine_tail_zero_error {E C t e k a b : ℝ} (hE : 0 ≤ E)
     (ht : 0 ≤ t) (ht' : t < 1) (he : 1 ≤ e*(1+k)^2)
     (f g : ℝ) (hf : |f| ≤ E) (hg : |g| ≤ E)
     (ha : |f-a| ≤ C*e*(1+k)^2) :

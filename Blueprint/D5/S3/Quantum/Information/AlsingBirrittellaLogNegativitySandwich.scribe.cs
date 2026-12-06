@@ -46,7 +46,16 @@ internal sealed class AlsingBirrittellaLogNegativitySandwichDocument : IScribeDo
                     + "absent, the coherent witness attains the sharp maximum of that block's negativity over "
                     + "the observation fiber. The exact threshold for any zero-imbalance negative eigenvalue "
                     + "with two populated edge sectors follows from the Frobenius bound and the flavor swap. "
-                    + "Di Giulio, Kögel and Meyer state the charged PSSY question in Section 6 of arXiv:2612.04483.")))));
+                    + "Di Giulio, Kögel and Meyer state the charged PSSY question in Section 6 of arXiv:2612.04483.")),
+            Paragraph(
+                Text("The weighted Gaussian reduction also gives an exact threshold for an interior imbalance with unequal shell weights. "
+                    + "The asymptotic negative mass vanishes when the bottom of the two-label spectrum reaches zero. "
+                    + "A variational formula for that edge gives a unique optimizing pair of probabilities when the cross covariance is positive. "
+                    + "The mass vanishes with exponent 5/2 at the threshold. "
+                    + "A missing diagonal gives a residual contribution of order the inverse bath ratio. "
+                    + "When both diagonals are missing, the contribution has order the inverse square root of that ratio.")),
+            Paragraph(
+                Text("At a charge-shell opening the weighted Gaussian model has two scales for the negative mass. The opening blocks have a free convolution of a semicircle and a reflected square Marchenko-Pastur law, while the endpoint singletons have a shifted semicircle. In the critical window the opening contribution has the same order as the exterior cutoff tail. The fraction of negative eigenvalues and their negative trace have exponents 3/2 and 5/2, respectively.")))));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
         DescribeRole role, AssessedProvenance provenance) => Describe.Lean(
