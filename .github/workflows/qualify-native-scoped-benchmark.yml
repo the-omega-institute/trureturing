@@ -1,0 +1,13 @@
+name: Scoped native benchmark qualification
+on:
+  push:
+    branches: [feature/qualify-scoped-native-pinned-accounting-production-sdk-e995c9558d-e995c955]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  accounting:
+    uses: ./.github/workflows/ci-scoped-report-benchmark.yml
+    with:
+      smoke: true
+      request_cgroup: true
