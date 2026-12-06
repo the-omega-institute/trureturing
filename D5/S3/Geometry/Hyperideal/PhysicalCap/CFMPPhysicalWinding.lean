@@ -1,13 +1,13 @@
-/- GID: D5/S3/Geometry/Hyperideal/CFMPPhysicalWinding
+/- GID: D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPPhysicalWinding
    generality: I
-   mirror-B: D5/B/S3/Geometry/Hyperideal/CFMPPhysicalWinding
+   mirror-B: D5/B/S3/Geometry/Hyperideal/PhysicalCap/CFMPPhysicalWinding
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Geometry/Hyperideal/CFMPPhysicalWinding.physical_owner_full_turn; instance=D5/S3/Geometry/Hyperideal/CFMPPhysicalWinding.literalPhysicalPasses; result=D5/S3/Geometry/Hyperideal/CFMPPhysicalWinding.physical_owner_full_turn
+   utility: kind=checker; basis=terminal=gid:D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPPhysicalWinding.physical_owner_full_turn; instance=D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPPhysicalWinding.literalPhysicalPasses; result=D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPPhysicalWinding.physical_owner_full_turn
    digest: Exact strict full-turn lower bound with true face-row words of the original 160-tet carrier. -/
 
 import D5.S3.Geometry.Hyperideal.CFMPRationalAngleWinding
-import D5.S3.Geometry.Hyperideal.CFMPPhysicalCorner
+import D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPPhysicalCorner
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FieldSimp

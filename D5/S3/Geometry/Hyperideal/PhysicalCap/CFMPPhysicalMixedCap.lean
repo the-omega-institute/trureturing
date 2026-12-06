@@ -1,12 +1,12 @@
-/- GID: D5/S3/Geometry/Hyperideal/CFMPPhysicalMixedCap
+/- GID: D5/S3/Geometry/Hyperideal/PhysicalCap/CFMPPhysicalMixedCap
    generality: I
-   mirror-B: D5/B/S3/Geometry/Hyperideal/CFMPPhysicalMixedCap
+   mirror-B: D5/B/S3/Geometry/Hyperideal/PhysicalCap/CFMPPhysicalMixedCap
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
    digest: Strict negative-Gram criterion throughout the physical capped box, from its 64 corners. -/
 
-import D5.S3.Geometry.Hyperideal.CFMPPhysicalCorner
+import D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPPhysicalCorner
 import Mathlib.Tactic.Tauto
 
 namespace PhysicalGramCube
