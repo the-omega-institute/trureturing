@@ -1,0 +1,11 @@
+{
+  "runner": "macos-15",
+  "job": 146002605459,
+  "artifact": 15980250902,
+  "report": "09cd9995e98333615d319c997e88a1e403d1121f1ca2a4316fb9f81b5fb4d955",
+  "sha256": "02f2074f3b20647ed2380bbdeb9cb9ae542815ada7cb08f42ecd37ecf5a9d49a",
+  "run": 47624441866,
+  "seed": "5626fc037311511b8b0b87fd771be31a8e2aa74d",
+  "release": "9a975a80b449721fd0bf653b5a5dc575d9095a41",
+  "clean_release": true
+}
