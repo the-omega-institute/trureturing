@@ -538,7 +538,7 @@ theorem strict_graft_of_marked_gaps {ι : Type*} (marks : Finset ι) (weight : �
 abbrev RootedSets {V : Type*} (G : SimpleGraph V) (a : V) (U : Set V) :=
   {S : Set V // S ⊆ U ∧ a ∈ S ∧ (G.induce S).Connected}
 
-private theorem connected_inter_at_cut {V : Type*} {G : SimpleGraph V} {a : V}
+theorem connected_inter_at_cut {V : Type*} {G : SimpleGraph V} {a : V}
     {S L R : Set V} (hS : S ⊆ L ∪ R) (ha : a ∈ S) (haL : a ∈ L)
     (hcut : ∀ ⦃u v⦄, u ∈ L → v ∈ R → G.Adj u v → u = a ∨ v ∈ L)
     (hc : (G.induce S).Connected) : (G.induce (S ∩ L)).Connected := by
@@ -574,7 +574,7 @@ private theorem connected_inter_at_cut {V : Type*} {G : SimpleGraph V} {a : V}
   obtain ⟨p⟩ := hc ⟨a, ha⟩ ⟨w, w.property.1⟩
   simpa [f, haL, w.property.2] using hwalk p
 
-private theorem connected_union_at_root {V : Type*} {G : SimpleGraph V} {a : V}
+theorem connected_union_at_root {V : Type*} {G : SimpleGraph V} {a : V}
     {S T : Set V} (haS : a ∈ S) (haT : a ∈ T)
     (hS : (G.induce S).Connected) (hT : (G.induce T).Connected) :
     (G.induce (S ∪ T)).Connected := by
@@ -636,7 +636,7 @@ private theorem connected_sets_finite {V : Type*} {G : SimpleGraph V} {U : Set V
     (hU : U.Finite) : Finite (ConnectedSets G U) :=
   (hU.finite_subsets.subset fun _ h => h.1).to_subtype
 
-private theorem count_through_or_avoiding {V : Type*} (G : SimpleGraph V) (a : V) (U : Set V)
+theorem count_through_or_avoiding {V : Type*} (G : SimpleGraph V) (a : V) (U : Set V)
     (hU : U.Finite) :
     Nat.card (ConnectedSets G U) =
       Nat.card (RootedSets G a U) + Nat.card (ConnectedSets G (U \ {a})) := by

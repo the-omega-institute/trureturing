@@ -574,7 +574,7 @@ private theorem finite_scale_normalized_gap {N : ℕ} {v : ℝ} (hv : 0 < v) (α
 noncomputable def tetrahedronAverage (α β γ δ : ℝ) : ℝ :=
   (∫ x in simplexCoords 4, tetrahedronExp α β γ δ x) / (volume (simplexCoords 4)).toReal
 
-private theorem tetrahedronAverage_eq (α β γ δ : ℝ) :
+theorem tetrahedronAverage_eq (α β γ δ : ℝ) :
     tetrahedronAverage α β γ δ = 6 * ∫ x in simplexCoords 4, tetrahedronExp α β γ δ x := by
   have hv : volume (simplexCoords 4) = (6 : ℝ≥0∞)⁻¹ := by
     simpa [Nat.factorial_succ] using simplex_volume 3

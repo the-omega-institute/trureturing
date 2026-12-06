@@ -461,7 +461,7 @@ lemma normalizedGamma_integral (n : ℕ) (f : ℝ → ℝ) : (∫ t, f t ∂(Pro
   rw [integral_withDensity_eq_integral_toReal_smul (by fun_prop) (Filter.Eventually.of_forall fun t => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)]
   apply integral_congr_ae; filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht; rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (pow_nonneg ht.le n), ENNReal.toReal_ofReal (Real.exp_nonneg _)]
   rfl
-private lemma normalizedGamma_pow_moment (n k : ℕ) : (∫ t : ℝ, t ^ k ∂(ProbabilityTheory.gammaMeasure (n + 1) 1)) = ((n + k).factorial : ℝ) / n.factorial :=
+lemma normalizedGamma_pow_moment (n k : ℕ) : (∫ t : ℝ, t ^ k ∂(ProbabilityTheory.gammaMeasure (n + 1) 1)) = ((n + k).factorial : ℝ) / n.factorial :=
   by
   rw [normalizedGamma_integral]
   have heq : (fun t : ℝ => (t ^ n * Real.exp (-t)) * t ^ k) = fun t => t ^ (n + k) * Real.exp (-t) := by
@@ -533,7 +533,7 @@ lemma simplexCoords_isClosed (n : ℕ) : IsClosed (simplexCoords n) :=
   have hpos : IsClosed {y : Fin (n - 1) → ℝ | ∀ i, 0 ≤ y i} := by simpa only [Set.setOf_forall] using isClosed_iInter (fun i : Fin (n - 1) => isClosed_le continuous_const (continuous_apply i))
   have hsum : IsClosed {y : Fin (n - 1) → ℝ | ∑ i, y i ≤ 1} := isClosed_le (continuous_finsetSum _ (fun i _ => continuous_apply i)) continuous_const
   exact hpos.inter hsum
-private lemma simplexCoords_isCompact (n : ℕ) : IsCompact (simplexCoords n) := by
+lemma simplexCoords_isCompact (n : ℕ) : IsCompact (simplexCoords n) := by
   apply isCompact_Icc.of_isClosed_subset (simplexCoords_isClosed n); intro y hy
   exact ⟨hy.1, fun i => simplex_coord_le_one n hy i⟩
 lemma simplexPoint_continuous (n : ℕ) (i : Fin n) : Continuous (fun y : Fin (n - 1) → ℝ => (chart (n := n)) y i) :=

@@ -25,6 +25,9 @@ open D5.S3.Quantum.Analysis.FermionicRenyiStieltjes.PositiveKernel
 
 namespace D5.S3.Quantum.Thermal.FermionicRenyiMatrixSSA
 
+open private det_spectral from D5.S3.Quantum.Subentropy.DensityKernel
+open private log_koteljanskii from D5.S3.Quantum.Thermal.GaussianRenyiStrongSubadditivity
+
 /-- The matrix order interval `-I ≤ H ≤ I`, including its boundary. -/
 def IsContraction {ι : Type*} [DecidableEq ι] (H : Matrix ι ι ℂ) : Prop :=
   H.IsHermitian ∧ (1 + H).PosSemidef ∧ (1 - H).PosSemidef
@@ -87,9 +90,9 @@ private lemma log_pencil_spectral {ι : Type*} [Fintype ι] [DecidableEq ι]
     nlinarith [mul_le_mul_of_nonneg_left hb hx0]
   have hneg : (1 : Matrix ι ι ℂ) - x • H = 1 + (-x) • H := by
     simp only [neg_smul, sub_eq_add_neg]
-  rw [logPencil, Subentropy.DensityKernel.det_spectral hH.1 x,
+  rw [logPencil, det_spectral hH.1 x,
     ← Complex.ofReal_prod, Complex.ofReal_re,
-    hneg, Subentropy.DensityKernel.det_spectral hH.1 (-x),
+    hneg, det_spectral hH.1 (-x),
     ← Complex.ofReal_prod, Complex.ofReal_re,
     Real.log_prod (fun i _ => (hp i).ne'),
     Real.log_prod (fun i _ => by simpa only [neg_mul, ← sub_eq_add_neg] using (hm i).ne'),
@@ -148,10 +151,10 @@ theorem strong_subadditivity {ι : Type*} [DecidableEq ι]
   have hm (X : Finset ι) := entropy_mixture (hr X) hα0 hα1
   have hk (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x < 1) :
       L (A ∪ B ∪ C) x + L B x ≤ L (A ∪ B) x + L (B ∪ C) x := by
-    have hp := GaussianRenyiStrongSubadditivity.log_koteljanskii (1 + x • H)
+    have hp := log_koteljanskii (1 + x • H)
       (shifted_posDef hH.2.1 hx0 hx1) A B C hAB hAC hBC
     have hn : (1 + (-H)).PosSemidef := by simpa only [sub_eq_add_neg] using hH.2.2
-    have hm := GaussianRenyiStrongSubadditivity.log_koteljanskii (1 + x • (-H))
+    have hm := log_koteljanskii (1 + x • (-H))
       (shifted_posDef hn hx0 hx1) A B C hAB hAC hBC
     simp only [submatrix_add, submatrix_sub, submatrix_smul, submatrix_neg,
       Pi.add_apply, Pi.sub_apply, Pi.smul_apply, Pi.neg_apply,

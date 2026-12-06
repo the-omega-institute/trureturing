@@ -15,7 +15,7 @@ checksum = "sha256:fb396756f79da348811c9c00f78c8e6ba27b779f8f7c7e6241a4b31839ad8
 url = "https://github.com/the-omega-institute/trureturing-harness-ci/releases/download/ci-check-v0.1.0-alpha.8/trureturing-ci-check-macos-aarch64.tar.gz"
 checksum = "sha256:624c508706b8c77cd4eb00928798dfb2297831e1fb000c28e3ce2c759c28fb86"
 
-# Source c00856d78ba35e5b172cf8167988ece77c49fce8
+# Source 70c45218524242ad7e8f18fde12aaee7ede96eea
 [tools."http:chrono-ci"]
 version = "0.1.12-alpha.19"
 bin = "chrono-ci"

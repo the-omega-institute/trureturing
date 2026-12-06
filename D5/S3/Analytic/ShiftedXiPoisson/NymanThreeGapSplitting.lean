@@ -65,7 +65,7 @@ private theorem homogeneous_pair (r t : ℝ) (n : ℕ) :
   rw [homogeneous_cons]
   simp only [NymanTwoGapSplitting.singleton, zero_mul, add_zero, inv_one, mul_one]
 
-private theorem homogeneous_triple (r t z : ℝ) (n : ℕ) :
+theorem homogeneous_triple (r t z : ℝ) (n : ℕ) :
     positiveRemainder [r, t, z] n 0 =
       ∑ i ∈ Finset.range (n + 1),
         ∑ j ∈ Finset.range (n - i + 1), r ^ i * t ^ j * z ^ (n - i - j) := by
@@ -136,7 +136,7 @@ private theorem triangle_bounded : Bornology.IsBounded triangle := by
 noncomputable def simplexExp (α β γ : ℝ) (x : Fin 2 → ℝ) : ℝ :=
   Real.exp (x 0 * α + x 1 * β + (1 - (x 0 + x 1)) * γ)
 
-private theorem simplexExp_continuous (α β γ : ℝ) : Continuous (simplexExp α β γ) := by
+theorem simplexExp_continuous (α β γ : ℝ) : Continuous (simplexExp α β γ) := by
   unfold simplexExp
   fun_prop
 
