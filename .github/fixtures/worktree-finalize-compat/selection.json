@@ -1,0 +1,118 @@
+{
+  "hosts": {
+    "historical": "8b31ad7939d8197af6c18b3810b649b49a06b86c",
+    "selected": "a2838d7de5dd828bebb5b1d30ee7bfed9feba8d9",
+    "withdrawn": "7163bc6079437d2440acf01c03829e6ff69375b0",
+    "restored": "b12a6e1669b795021e4689cedd53628c85d25f06"
+  },
+  "current": {
+    "tag": "v0.1.27-alpha.8",
+    "land": "2514b26c8d001c6d28286800617132827519beef",
+    "sums": {
+      "chrono-worktree-macos-aarch64": "282ad02bc3ae60ef1a83aa27083f5c5a67c26afbed4cd4859d87b66082f3094b",
+      "chrono-worktree-linux-x86_64": "978cb8753d7dfdba65dd4e962a90dc31f41b45a4b5fb92de7fd98e4a8b340f8c"
+    },
+    "assets": {
+      "chrono-worktree-linux-x86_64": {
+        "apiUrl": "https://api.github.com/repos/chrono-harness/chrono-harness-worktree/releases/assets/841257735",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-06T14:31:31Z",
+        "digest": "sha256:978cb8753d7dfdba65dd4e962a90dc31f41b45a4b5fb92de7fd98e4a8b340f8c",
+        "downloadCount": 0,
+        "id": "RA_kwDOV3qeLs4yJJMH",
+        "label": "",
+        "name": "chrono-worktree-linux-x86_64",
+        "size": 7695920,
+        "state": "uploaded",
+        "updatedAt": "2026-12-06T14:31:31Z",
+        "url": "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.27-alpha.8/chrono-worktree-linux-x86_64"
+      },
+      "chrono-worktree-macos-aarch64": {
+        "apiUrl": "https://api.github.com/repos/chrono-harness/chrono-harness-worktree/releases/assets/841257745",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-06T14:31:31Z",
+        "digest": "sha256:282ad02bc3ae60ef1a83aa27083f5c5a67c26afbed4cd4859d87b66082f3094b",
+        "downloadCount": 0,
+        "id": "RA_kwDOV3qeLs4yJJMR",
+        "label": "",
+        "name": "chrono-worktree-macos-aarch64",
+        "size": 6355296,
+        "state": "uploaded",
+        "updatedAt": "2026-12-06T14:31:31Z",
+        "url": "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.27-alpha.8/chrono-worktree-macos-aarch64"
+      },
+      "SHA256SUMS": {
+        "apiUrl": "https://api.github.com/repos/chrono-harness/chrono-harness-worktree/releases/assets/841257744",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-06T14:31:31Z",
+        "digest": "sha256:be49fe6505b5292e289a2c1b66852f0ef62b34168ffff773e6e937dfa1f1d6bf",
+        "downloadCount": 0,
+        "id": "RA_kwDOV3qeLs4yJJMQ",
+        "label": "",
+        "name": "SHA256SUMS",
+        "size": 191,
+        "state": "uploaded",
+        "updatedAt": "2026-12-06T14:31:31Z",
+        "url": "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.27-alpha.8/SHA256SUMS"
+      }
+    }
+  },
+  "previous": {
+    "tag": "v0.1.27-alpha.7",
+    "land": "cf77b7b441809834152d18f6a0360e7a95a7fa28",
+    "sums": {
+      "chrono-worktree-macos-aarch64": "fc9acbde8ccac3fe017b6830076bd0ae296f85527f182e937129a091bd60af1e",
+      "chrono-worktree-linux-x86_64": "b7e63fba8e381ec4c166d8b65bb26ca7973dfd927065e68ed19394dfd91f90ac"
+    },
+    "assets": {
+      "chrono-worktree-linux-x86_64": {
+        "apiUrl": "https://api.github.com/repos/chrono-harness/chrono-harness-worktree/releases/assets/841250837",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-06T14:29:31Z",
+        "digest": "sha256:b7e63fba8e381ec4c166d8b65bb26ca7973dfd927065e68ed19394dfd91f90ac",
+        "downloadCount": 0,
+        "id": "RA_kwDOV3qeLs4yJHgV",
+        "label": "",
+        "name": "chrono-worktree-linux-x86_64",
+        "size": 7618032,
+        "state": "uploaded",
+        "updatedAt": "2026-12-06T14:29:32Z",
+        "url": "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.27-alpha.7/chrono-worktree-linux-x86_64"
+      },
+      "chrono-worktree-macos-aarch64": {
+        "apiUrl": "https://api.github.com/repos/chrono-harness/chrono-harness-worktree/releases/assets/841250836",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-06T14:29:31Z",
+        "digest": "sha256:fc9acbde8ccac3fe017b6830076bd0ae296f85527f182e937129a091bd60af1e",
+        "downloadCount": 0,
+        "id": "RA_kwDOV3qeLs4yJHgU",
+        "label": "",
+        "name": "chrono-worktree-macos-aarch64",
+        "size": 6335376,
+        "state": "uploaded",
+        "updatedAt": "2026-12-06T14:29:32Z",
+        "url": "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.27-alpha.7/chrono-worktree-macos-aarch64"
+      },
+      "SHA256SUMS": {
+        "apiUrl": "https://api.github.com/repos/chrono-harness/chrono-harness-worktree/releases/assets/841250835",
+        "contentType": "application/octet-stream",
+        "createdAt": "2026-12-06T14:29:31Z",
+        "digest": "sha256:c63b1813a1dd37a4f517402350fcae9f9029fb986a835da317072992af9e1efe",
+        "downloadCount": 0,
+        "id": "RA_kwDOV3qeLs4yJHgT",
+        "label": "",
+        "name": "SHA256SUMS",
+        "size": 191,
+        "state": "uploaded",
+        "updatedAt": "2026-12-06T14:29:31Z",
+        "url": "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.27-alpha.7/SHA256SUMS"
+      }
+    }
+  },
+  "aggregate": {
+    "version": "v0.1.1-pr.136.338.g4443fdbcbcdf",
+    "sha256": "cee5ad9a3e5187f45687fc29a0d8305b6cf224834409c1202ca2b305270bde72",
+    "source_sha": "4443fdbcbcdf5513e8fe145cdbdfa4eb873ed4a2",
+    "previous_pin": "a8c883a56b4655d9f7953d43a401726b97801555"
+  }
+}

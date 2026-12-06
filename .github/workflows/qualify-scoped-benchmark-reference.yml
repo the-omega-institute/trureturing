@@ -1,0 +1,55 @@
+name: Exercise explicit contributor finalization
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  finalize:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, ubuntu-24.04, ubuntu-24.04-arm]
+        mode: [historical, selected, withdrawn, restored]
+    env:
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      RUSTUP_TOOLCHAIN: '1.100.0'
+      CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+      REFS: '{"historical":"8b31ad7939d8197af6c18b3810b649b49a06b86c","selected":"a2838d7de5dd828bebb5b1d30ee7bfed9feba8d9","withdrawn":"7163bc6079437d2440acf01c03829e6ff69375b0","restored":"b12a6e1669b795021e4689cedd53628c85d25f06"}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          path: controller
+          sparse-checkout: .github/fixtures/worktree-finalize-compat
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ fromJSON(env.REFS)[matrix.mode] }}
+          path: host
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          install: false
+          env: false
+          cache: false
+      - if: matrix.runner == 'ubuntu-24.04-arm' && matrix.mode != 'historical'
+        run: rustup toolchain install 1.100.0 --profile minimal
+      - if: matrix.mode == 'historical'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: host
+        run: |
+          tag=$(jq -r .version Meta/tools-release.json)
+          gh release download "$tag" --repo the-omega-institute/trureturing-tools --pattern 'trureturing-tools.tar.gz' --dir "$RUNNER_TEMP"
+      - working-directory: host
+        run: python3 -IB ../controller/.github/fixtures/worktree-finalize-compat/hosted.py "${{ matrix.mode }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finalize-${{ matrix.runner }}-${{ matrix.mode }}
+          path: ${{ runner.temp }}/finalize-results
