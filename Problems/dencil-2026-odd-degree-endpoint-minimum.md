@@ -45,7 +45,7 @@ throughout.
 ## Route
 
 The theorem is
-`D5/S3/Analytic/Polynomial/DencilConjecture24_1.dencil_conjecture_24_1`
+`D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.dencil_conjecture_24_1`
 with the quantifiers and inequality of `conjecture` written out in its type.
 
 The existing theorem `odd_endpoint_minimum_le_23` covers odd degrees through

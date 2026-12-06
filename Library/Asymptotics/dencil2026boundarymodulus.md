@@ -8,7 +8,7 @@ url: https://arxiv.org/abs/2612.04540v1
 claim: "Conjecture 24.1 asserts that the sign polynomial attains its minimum at the left endpoint for every odd degree at least three and every parameter in (1,2]."
 strata_touched:
   - D5/S3/Analytic/Polynomial/DencilEndpointMinimum
-  - D5/S3/Analytic/Polynomial/DencilConjecture24_1
+  - D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne
 license: citation-only
 triage: anchor
 ---
