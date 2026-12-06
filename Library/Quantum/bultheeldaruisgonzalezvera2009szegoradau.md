@@ -17,4 +17,3 @@ triage: anchor
 ## Verified locator
 
 Section 3, Proposition 3.1, equations (3.1)–(3.4), gives the positive weights, prescribed node and exact Laurent orders. With n=2 this covers the three-phase reconstruction of two complex moments. The D5 proof works directly in the existing convex hull. Its separate disk boundary argument handles degeneracy. [Author preprint](https://nalag.cs.kuleuven.be/papers/ade/lobatto/preprint.pdf) · [DOI 10.1016/j.cam.2009.05.019](https://doi.org/10.1016/j.cam.2009.05.019).
-
