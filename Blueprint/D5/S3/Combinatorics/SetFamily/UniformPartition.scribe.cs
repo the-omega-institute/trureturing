@@ -7,7 +7,7 @@ internal sealed class UniformPartitionDocument : IScribeDocumentDefinition
     private const string Prefix = "D5/S3/Combinatorics/SetFamily/UniformPartition.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "Equal partitions into two and three parts force equal partitions at every divisor count.",
+        "On a nonempty finite ground set, equal two- and three-part partitions in the same hereditary family force equal partitions at every divisor count k >= 2.",
         H("Uniform Partitions in Hereditary Families"),
         Blocks(
             Describe.Lean(DescribeId.Create("has-uniform-partition"),
@@ -19,7 +19,7 @@ internal sealed class UniformPartitionDocument : IScribeDocumentDefinition
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("all-uniform-partitions-of-two-three"),
                 DeclarationHandle.Create(Prefix + "all_uniform_partitions_of_two_three"),
-                H("Two and three equal parts force all divisor counts"),
+                H("Two and three equal partitions of a nonempty finite set in one hereditary family force divisor counts k >= 2"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text("Let X be a nonempty finite set of cardinality n and let H be a family "

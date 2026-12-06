@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Equal partitions into two and three parts force equal partitions at every divisor count.
+On a nonempty finite ground set, equal two- and three-part partitions in the same hereditary family force equal partitions at every divisor count k >= 2.
 
 **Definition 1.1 (Uniform partitions).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/SetFamily/UniformPartition.HasUniformPartit
 
 For a finite ground set, a predicate on its subsets, and natural numbers k and t, a uniform partition has exactly k nonempty, pairwise disjoint parts that cover the ground set. Every part has cardinality t and satisfies the predicate.
 
-**Theorem 1.2 (Two and three equal parts force all divisor counts).**
+**Theorem 1.2 (Two and three equal partitions of a nonempty finite set in one hereditary family force divisor counts k >= 2).**
 
 Lean statement: `D5/S3/Combinatorics/SetFamily/UniformPartition.all_uniform_partitions_of_two_three`
 

@@ -62,7 +62,7 @@ Lean statement: `D5/S3/Combinatorics/Permutation/IncreasingRoots/ProfileObstruct
 
 *Commentary.*
 
-The increasing position sets of a permutation are closed under taking subsets. Apply the hereditary-family uniform partition theorem to the two- and three-root partitions and the divisor five. A permutation with both roots must also have a five-root, which excludes the given profile. This supplies a failing length for the upset-realizability question of Bouvel, Fertin and Vialette, Section 5.2.
+The increasing position sets of a permutation are closed under taking subsets. Apply the hereditary-family uniform partition theorem to the two- and three-root partitions and the divisor five. At length thirty, a permutation with both roots must also have a five-root, which excludes the given profile. This supplies a failing length for the upset-realizability question of Bouvel, Fertin and Vialette, Section 5.2.
 
 ## References
 

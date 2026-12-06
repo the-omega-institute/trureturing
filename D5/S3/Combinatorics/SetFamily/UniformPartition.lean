@@ -4,7 +4,7 @@
    mirror-E: none(waiver:general-structural-theorem)
    anchors: []
    utility: none
-   digest: Uniform two- and three-part partitions force all uniform partitions with divisor part counts. -/
+   digest: Equal two- and three-part partitions of a nonempty finite ground set in the same hereditary family force uniform partitions for each divisor count k >= 2. -/
 
 import Mathlib.Combinatorics.SimpleGraph.Regularity.Equitabilise
 
@@ -14,8 +14,8 @@ set_option relaxedAutoImplicit false
 /-!
 # Uniform partitions in hereditary families
 
-Two equal parts and three equal parts of a hereditary family on the same finite
-ground set force uniform partitions for every divisor at least two.
+Equal two- and three-part partitions of a nonempty finite ground set in the same
+hereditary family force uniform partitions for every divisor at least two.
 -/
 
 namespace D5.S3.Combinatorics.SetFamily.UniformPartition
