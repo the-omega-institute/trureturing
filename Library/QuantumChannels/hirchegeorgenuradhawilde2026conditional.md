@@ -449,6 +449,8 @@ trivial reference give the matching lower bound.
 
 ## Sharp contraction of the q-ary symmetric channel
 
+Eriksson proves the complete coefficient in v3, Lemma 2.1 and Theorem 3.1. Gu and Polyanskiy prove the classical value in Proposition 38. Request #1444 gives the conditional-information equivalence and the phase transfer to pure records. The calculation below records a direct pinching derivation and a rare-label witness for the resulting formula. [Eriksson v3](https://airr.science/papers/ARR-2026-564FZ70CSN83KACD/versions/v3/) · [Gu–Polyanskiy](https://arxiv.org/html/2005.05444v2#Thmproposition38) · [Phase transfer](https://github.com/the-omega-institute/trureturing-requests/issues/1444)
+
 For \\(q\ge 2\\) and \\(-1/(q-1)\le z\le 1\\), let \\(T_z\\) be the classical
 channel whose transition matrix is \\(zI+(1-z)J/q\\). The exact
 conditional Umegaki coefficient with arbitrary finite quantum references and
@@ -484,3 +486,27 @@ full-label erasure reveal rate of this pure record for conditional mutual
 information comparisons. The supported Umegaki equality theorem identifies
 the resulting conditional contraction coefficient with the complete one.
 [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1172#issuecomment-7459489067)
+
+## Exact conditional contraction for finite additive noise
+
+For an additive noise law \\(\nu\\) on a group of \\(q\\) symbols, the
+conditional and complete Umegaki coefficients are
+\\[
+  1-\frac{q^2}{\sum_g 1/\nu(g)}.
+\\]
+The coefficient is one if the law has a zero. For a finite abelian group,
+the complementary quantity is the sharp full-label erasure reveal rate
+of its Fourier pure record. It is the harmonic mean of its Gram
+eigenvalues \\(q\nu(g)\\). The law \\((1/2,1/3,1/6)\\) on three symbols
+gives contraction \\(2/11\\) and retention \\(9/11\\).
+
+For a positive stochastic matrix with \\(m\\) input and \\(k\\) output symbols,
+the argument also gives exactly \\(1-k^2/C\\) if the column sums of
+reciprocals all equal \\(C\\) and the row sums of reciprocals all agree.
+On the kernel of the row coisometry, the part of each perspective term
+lost by the channel is the inverse of a compressed diagonal inverse.
+The sum is bounded by operator convexity of inversion. A regular
+simplex supplies equality in the limiting variational problem.
+Eriksson's cyclic harmonic cancellation supplies the additive upper
+bound, and the project calculation gives the matching evaluation for
+arbitrary additive laws. [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1444#issuecomment-7459729230)
