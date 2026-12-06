@@ -7,7 +7,6 @@
    digest: A direct strip partition gives Prellberg's four-part statistic for all even totals at least eight. -/
 
 import D5.S3.Combinatorics.Compositions.PrellbergFourPart
-import Batteries.Tactic.OpenPrivate
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -15,13 +14,10 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.Compositions.PrellbergFourPartEven
 
 open PrellbergFourPartClassifier (Cut Step)
+open PrellbergFourPart (Point cuts compositionEquiv rank gauss_lattice series series_four chainSeries)
 open Polynomial
 open scoped BigOperators
 open D5.S3.Combinatorics.CylindricPartition.LiUncuDefs (gauss)
-open private Point instFintypePoint cuts compositionEquiv rank gauss_lattice series series_four chainSeries
-  from D5.S3.Combinatorics.Compositions.PrellbergFourPart
-
-private noncomputable instance pointFintype (L : ℕ) : Fintype (Point L) := instFintypePoint L
 
 private abbrev Path := Fin 4 → Cut
 
