@@ -495,7 +495,7 @@ private theorem affine_tail_bound {t a b e C D : ℝ} (ht : 0 ≤ t) (ht' : t < 
           (f (n+1) - (a+b*((n+1 : ℕ) : ℝ))) + t*(g n-G n) := by ring
       rw [hEq]
       calc
-        _ ≤ |f (n+1) - (a+b*((n+1 : ℕ) : ℝ))| + |t*(g n-G n)| := abs_add_le .. 
+        _ ≤ |f (n+1) - (a+b*((n+1 : ℕ) : ℝ))| + |t*(g n-G n)| := abs_add_le ..
         _ = |f (n+1) - (a+b*((n+1 : ℕ) : ℝ))| + t*|g n-G n| := by
           rw [abs_mul, abs_of_nonneg ht]
         _ ≤ ((1-t)/2*K)*e*z^2 + K*e*((1+t)/2*z^2) :=

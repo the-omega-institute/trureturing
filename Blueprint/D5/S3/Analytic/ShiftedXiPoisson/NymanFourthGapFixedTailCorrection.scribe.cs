@@ -52,4 +52,3 @@ internal sealed class NymanFourthGapFixedTailCorrectionDocument : IScribeDocumen
                 GidRef.Create("D5/S3/Analytic/ShiftedXiPoisson/NymanTwoGapFixedTail"))
         ]));
 }
-
