@@ -24,3 +24,4 @@ Cotangent evaluation makes the residue weights algebraic. Under a cyclotomic aut
 
 - Truth anchor: `D5/S3/Arith/CyclotomicFields/WeiWeiBlockSign.result`
 - Dependency: [D5/S3/Arith/CyclotomicFields/WeiWeiBlockSignSeries](WeiWeiBlockSignSeries.md)
+- Dependency: [D5/S3/Arith/InterlaceFan/Cyclotomic](../InterlaceFan/Cyclotomic.md)
