@@ -84,9 +84,9 @@ internal sealed class FunctionalBatchEvenFieldOptimumDocument : IScribeDocumentD
         var g = X("g");
         var size = App("card", Point(v));
         return All("K", X("Field"), All("V", App("VectorSpace", X("K")),
-            All("C", X("FiniteType"), All("g", Arrow(c, v),
-                Imp(App("Serves", X("K"), g, Add(size, N(1))),
-                    Le(Times(N(2), size), App("card", c)))))));
+            All("C", X("FiniteType"), All("hV", App("Fintype", Point(v)),
+                All("g", Arrow(c, v), Imp(App("Serves", X("K"), g, Add(size, N(1))),
+                    Le(Times(N(2), size), App("card", c))))))));
     }
 
     private static Formula Upper()

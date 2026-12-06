@@ -32,7 +32,7 @@ Fix any nonzero vector on each projective point. Use it at both tagged indices f
 
 **Theorem 1.3 (Repeated requests force the unrestricted lower bound).**
 
-$$\forall K \in Field,\; \forall V \in \operatorname{VectorSpace}\left(K\right),\; \forall C \in FiniteType,\; \forall g \in C \to V,\; \operatorname{Serves}\left(K, g, \operatorname{card}\left(\operatorname{Projectivization}\left(K, V\right)\right)+1\right) \Rightarrow 2\cdot\operatorname{card}\left(\operatorname{Projectivization}\left(K, V\right)\right) \le \operatorname{card}\left(C\right)$$
+$$\forall K \in Field,\; \forall V \in \operatorname{VectorSpace}\left(K\right),\; \forall C \in FiniteType,\; \forall hV \in \operatorname{Fintype}\left(\operatorname{Projectivization}\left(K, V\right)\right),\; \forall g \in C \to V,\; \operatorname{Serves}\left(K, g, \operatorname{card}\left(\operatorname{Projectivization}\left(K, V\right)\right)+1\right) \Rightarrow 2\cdot\operatorname{card}\left(\operatorname{Projectivization}\left(K, V\right)\right) \le \operatorname{card}\left(C\right)$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/FunctionalBatch/EvenFieldOptimum.length_lower_bound` (`✓ std3`). ∎
 

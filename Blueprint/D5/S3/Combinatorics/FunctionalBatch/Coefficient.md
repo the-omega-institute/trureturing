@@ -20,7 +20,7 @@ Let N be the geometric sum of length s and ratio q = 2^ℓ, with ℓ at least tw
 
 The unshifted falling-factorial valuation bound is the binary characteristic instance of Essayag and Zabokritskiy, Lemma 3.5. The additional factor N + 1 has valuation exactly one because q is divisible by four. This gives a strict bound by ℓj for the valuation of (N + 1) falling j, for every positive j up to N.
 
-Divide the degree N + 1 coefficient by its positive multinomial. Selecting no correction contributes one. A selection of j positive corrections has a factor q^j, divided by (N + 1) falling j, times an integer product of falling factorials. The strict valuation bound lets an odd common denominator clear all corrections and leaves an odd numerator. Terms whose selected exponents exceed the demand contribute zero.
+Divide the degree N + 1 coefficient by its positive multinomial. Selecting no correction contributes one. A selection of j positive corrections has a factor (-q)^j, divided by (N + 1) falling j, times an integer product of falling factorials. The strict valuation bound lets an odd common denominator clear all corrections and leaves an odd numerator. Terms whose selected exponents exceed the demand contribute zero.
 
 ## References
 
