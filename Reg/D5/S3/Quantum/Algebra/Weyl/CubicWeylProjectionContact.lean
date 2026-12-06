@@ -253,4 +253,35 @@ theorem input_registration_obstruction :
 
 end Decomposition
 
+namespace JointInvariantDefect
+
+abbrev sourceScope : Prop := type_of% (@joint_invariant_defect_spec.{u})
+
+abbrev arena : Arena where
+  signature := signature.{u}
+  Law r := ∀ (p : Inputs.{u}) (x y : p.A),
+    type_of% (@joint_invariant_defect_spec p.A p.ring p.algebra p.starRing p.starModule
+      (r.readout () p x) (r.readout () p y))
+
+theorem source_bridge : sourceScope.{u} ↔ arena.{u}.Law actual.{u} := by
+  constructor
+  · intro h p x y
+    exact @h p.A p.ring p.algebra p.starRing p.starModule x y
+  · intro h A ring algebra starRing starModule U V
+    exact h (@Inputs.mk A ring algebra starRing starModule) U V
+
+theorem every_readout (r : Realization signature.{u}) : arena.Law r := by
+  intro p x y
+  exact joint_invariant_defect_spec (r.readout () p x) (r.readout () p y)
+
+/-- The whole-input template cannot supply a law-falsifying intervention. This
+obstructs this realization, without claiming a completed four-slot registration. -/
+theorem input_registration_obstruction :
+    ¬ Nonempty (Registration arena.{u} sourceScope.{u}) := by
+  rintro ⟨r⟩
+  obtain ⟨bad, hbad⟩ := r.variation.2
+  exact hbad (every_readout bad)
+
+end JointInvariantDefect
+
 end Reg.D5.S3.Quantum.Algebra.Weyl.CubicWeylProjectionContact
