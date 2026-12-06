@@ -429,6 +429,15 @@ endif
 worktree-maintenance-status:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-status exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-status --host-root .
 
+.PHONY: worktree-maintenance-run
+ifeq ($(WORKTREE_CLEANUP),legacy)
+worktree-maintenance-run: | install-tools
+	@$(MAKE) --no-print-directory -C tools worktree-maintenance-run WORKTREE_CLEANUP=legacy
+else
+worktree-maintenance-run:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-run exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --summary
+endif
+
 .PHONY: worktree-maintenance-notify
 worktree-maintenance-notify:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-notify exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
