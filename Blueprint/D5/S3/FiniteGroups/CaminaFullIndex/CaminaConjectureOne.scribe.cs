@@ -98,7 +98,10 @@ internal sealed class CaminaConjectureOneDocument : IScribeDocumentDefinition
                 Neg, Word("claim")))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(DefinitionDsl.Text("Apply the conjecture to the finite almost simple group formed by PGL of degree 3 over the field of order 64 and the entrywise fourth Frobenius. Its class size lcm differs from its order, and its unique quasi-central prime is 3."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("camina-et-al-2026-full-index-conjecture-1"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula Word(string name) => Seq(Operatorname, Grp(FormulaDsl.Id(name)));
 }

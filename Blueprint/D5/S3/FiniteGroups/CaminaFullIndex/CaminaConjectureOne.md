@@ -82,6 +82,10 @@ $$\neg\operatorname{claim}$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/FiniteGroups/CaminaFullIndex/CaminaConjectureOne.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/camina-et-al-2026-full-index-conjecture-1` (refuted) by `D5/S3/FiniteGroups/CaminaFullIndex/CaminaConjectureOne.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"camina-et-al-2026-full-index-conjecture-1","declaration_gid":"D5/S3/FiniteGroups/CaminaFullIndex/CaminaConjectureOne.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Commentary.*
