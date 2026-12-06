@@ -1,6 +1,6 @@
 /- GID: D5/S3/Analytic/Polynomial/DencilLeftMiddleBound
    generality: G
-   mirror-B: none(waiver:internal-proof-component)
+   mirror-B: D5/B/S3/Analytic/Polynomial/DencilLeftMiddleBound
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
@@ -389,7 +389,8 @@ private theorem Q_div_at_endpoint_eq {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
   simpa only [A, Real.cos_zero] using tendsto_nhds_unique hEval hNormalized
 
-private theorem endpoint_minimum_left_middle {t x : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+/-- For odd degree at least 117, the comparison is strict on `(-1, 3/4]`. -/
+theorem endpoint_minimum_left_middle_of_odd_degree_ge_117 {t x : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 115 ≤ k) (hkOdd : Odd k) (hx : -1 ≤ x) (hx' : x ≤ 3 / 4) :
     (Q (1 + t) (k + 2)).eval (-1) ≤ (Q (1 + t) (k + 2)).eval x ∧
       (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < (Q (1 + t) (k + 2)).eval x) := by
@@ -425,7 +426,7 @@ theorem endpoint_minimum_left_middle_of_large_odd_degree {t x : ℝ} (ht : 0 < t
     {k : ℕ} (hk : 129 ≤ k) (hkOdd : Odd k) (hx : -1 ≤ x) (hx' : x ≤ 3 / 4) :
     (Q (1 + t) (k + 2)).eval (-1) ≤ (Q (1 + t) (k + 2)).eval x ∧
       (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < (Q (1 + t) (k + 2)).eval x) := by
-  exact endpoint_minimum_left_middle ht ht₁ (by omega) hkOdd hx hx'
+  exact endpoint_minimum_left_middle_of_odd_degree_ge_117 ht ht₁ (by omega) hkOdd hx hx'
 
 end
 

@@ -34,9 +34,9 @@ private theorem rejected_law : ¬ arena.Law rejected := by
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨⟨1 + 1 / 2, 129 + 2⟩, -1, 0, ?_⟩
-  have h := (endpoint_minimum_left_middle_of_large_odd_degree (t := 1 / 2) (x := 0)
-    (by norm_num) (by norm_num) (k := 129) le_rfl (by decide)
+  refine ⟨⟨1 + 1 / 2, 115 + 2⟩, -1, 0, ?_⟩
+  have h := (endpoint_minimum_left_middle_of_odd_degree_ge_117 (t := 1 / 2) (x := 0)
+    (by norm_num) (by norm_num) (k := 115) le_rfl (by decide)
     (by norm_num) (by norm_num)).2 (by norm_num)
   exact h.ne
 
