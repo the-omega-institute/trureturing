@@ -23,6 +23,20 @@ assert not any(Path(s).exists() for s in ('tools','Meta/tools-release.json','.la
 pin=json.loads(git('show',refs['origin']+':Meta/tools-release.json'))
 row={'case':case,'revision':refs[case],'base':refs['origin'],'pin':pin,'argv':['make','test'],'env':{key:os.environ.get(key) for key in keys},'platform':os.uname().sysname,'arch':os.uname().machine,'markers':[],'downstream':[],'timed_out':False,'exit':None}
 save()
+
+manifest = json.loads(Path('lake-manifest.json').read_bytes())
+mathlib, = [pkg for pkg in manifest['packages'] if pkg['name'] == 'mathlib']
+assert mathlib['rev'] == '56a005855ea17e0b0958f73ec801ae140b0a1679'
+subprocess.run(['lake', 'exe', 'cache', 'get', 'Mathlib'], check=True)
+mathlib_dir = Path('.lake/packages/mathlib')
+assert git('-C', str(mathlib_dir), 'rev-parse', 'HEAD') == mathlib['rev']
+assert (mathlib_dir / '.lake/build/lib/lean/Mathlib/Init.olean').is_file()
+assert not any(Path(s).exists() for s in ('tools', 'Meta/tools-release.json', 'build/tools-releases'))
+assert not list(Path('.lake/build').rglob('*.olean'))
+assert not git('diff', '--name-only', 'HEAD')
+row['mathlib_cache'] = {'source': mathlib['rev'], 'command': ['lake','exe','cache','get','Mathlib']}
+save()
+
 started=time.monotonic()
 with (out/'make.log').open('wb') as log:
     child=subprocess.Popen(row['argv'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)

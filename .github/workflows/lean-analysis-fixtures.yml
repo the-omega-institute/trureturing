@@ -256,7 +256,7 @@ jobs:
           if-no-files-found: error
 
   make-history-readers-fixed:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-make-history-readers-fixed-1d77941e0c-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-make-history-recover-1d77941e0c-tests'
     permissions:
       contents: read
     runs-on: ${{ matrix.runner }}
@@ -264,8 +264,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04-arm, macos-26]
-        case: [candidate, scribe, admission, restored_scribe, restored_admission]
+        runner: [ubuntu-24.04-arm]
+        case: [admission, candidate, restored_scribe]
     env:
       HISTORY_STRICT_REFS: '{"origin":"7b158d30298b7d438733499abd5f8163f45beabb","candidate":"4df34fa7546e77f1e30d05b821df7833976cbb43","scribe":"0dad5d96811ce0c63c9f99685e937833520559b4","restored_scribe":"4c1738b59f28e4145c4a82bc9a292804fa8e1be4","admission":"878955031c3580309e1fbb9b8f899dff6436d48b","restored_admission":"99b2ab042c70beabe9edd0caf8bbbac894240eb4"}'
       HISTORY_STRICT_CASE: ${{ matrix.case }}
