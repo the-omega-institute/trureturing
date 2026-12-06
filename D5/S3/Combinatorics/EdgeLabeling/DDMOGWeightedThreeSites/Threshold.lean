@@ -634,13 +634,13 @@ private theorem label_bijOn (n k : ℕ) :
     simp only [label]
     omega
 
-private def pad {m k : ℕ} (H : Digraph (Fin m)) (e : Fin m ↪ Fin k) : Digraph (Fin k) :=
+def pad {m k : ℕ} (H : Digraph (Fin m)) (e : Fin m ↪ Fin k) : Digraph (Fin k) :=
   ⟨fun u v => ∃ i j, H.Adj i j ∧ e i = u ∧ e j = v⟩
 
 open Classical in
 /-- Padding a consecutively labeled ornament preserves the weights of the original vertices,
 the occupied sites and the internal arc count. -/
-private theorem pad_attachment {V : Type} [Fintype V] {s m k : ℕ} {G : Digraph V}
+theorem pad_attachment {V : Type} [Fintype V] {s m k : ℕ} {G : Digraph V}
     {g : V → ℤ} {H : Digraph (Fin m)} (hg : IsDDMLabeling G g)
     (ha : UnshiftedAttachment s G g H (label (Fintype.card V))) (hk : m ≤ k) :
     let e := Fin.castLEEmb hk
