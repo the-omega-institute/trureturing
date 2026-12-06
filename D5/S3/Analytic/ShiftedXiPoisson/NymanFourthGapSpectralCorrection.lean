@@ -57,7 +57,7 @@ private theorem rate_second_order (a : ℝ) {k : ℕ} (hk : 0 < k) :
       rw [abs_div, abs_of_pos hkR, div_pow, div_mul_eq_mul_div]
 
 
-private theorem rate_first_order (a : ℝ) {k : ℕ} (hk : 0 < k) :
+theorem rate_first_order (a : ℝ) {k : ℕ} (hk : 0 < k) :
     |rate a k - 1| ≤ (|a| + |a| ^ 2 * Real.exp |a|) / (k : ℝ) := by
   have hkR : (0 : ℝ) < k := by exact_mod_cast hk
   have hkOne : (1 : ℝ) ≤ k := by exact_mod_cast hk
@@ -325,7 +325,7 @@ private theorem geom_shifted_sum {r L C : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r < 1)
     _ = _ := by rw [hscaled.tsum_eq, mul_one_div]
 
 
-private theorem rate_normalized_le (a : ℝ) {k : ℕ} (hk : 0 < k) (tail : List ℝ)
+theorem rate_normalized_le (a : ℝ) {k : ℕ} (hk : 0 < k) (tail : List ℝ)
     (htail : ∀ t ∈ tail, 0 ≤ t) (n : ℕ) {s : ℝ} (hs : 0 ≤ s) :
     (1 + s) * positiveRemainder (rate a k :: tail) n s ≤
       Real.exp |a| * positiveRemainder (rate a k :: tail) n 0 := by
