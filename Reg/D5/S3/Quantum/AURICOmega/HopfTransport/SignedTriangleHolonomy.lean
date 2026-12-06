@@ -63,7 +63,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
     non_antipodal_identity non_antipodal_identity).2.2.2.1 1
   have ht := (signed_transport_spec 1 1 1 (map_one _) (map_one _) (map_one _)
     non_antipodal_identity non_antipodal_identity non_antipodal_identity).2.2.2.1 1
-  exact zero_ne_one (by simpa [rejected, realize, at_identity] using hh.trans ht.symm)
+  exact (zero_ne_one : (0 : ℍ[ℝ]) ≠ 1) (by simpa [rejected, realize, at_identity] using hh.trans ht.symm)
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro i
