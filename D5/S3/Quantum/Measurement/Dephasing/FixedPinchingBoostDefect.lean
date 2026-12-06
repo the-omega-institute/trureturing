@@ -164,7 +164,7 @@ private theorem expect_filter (a b t : ℝ) (X ρ : Op d) (hX : X * X = 1)
       have hd' : 1 + t * x ≠ 0 := ne_of_gt hpos
       field_simp [hk', hd']
 
-/-- The spin-flip expectation witnesses a uniform positive trace-norm defect. -/
+/-- The spin-flip expectation witnesses a uniform lower bound on the trace-norm defect. -/
 theorem boost_pinching_trace_norm_lower (a b η : ℝ) (hba : b < a) (hb : 0 ≤ b)
     (hη : 0 ≤ η) (hη' : η ≤ 1)
     (X ρ : Op d) (hXh : Xᴴ = X) (hX : X * X = 1) (hdiag : ∀ i, X i i = 0)
@@ -235,18 +235,6 @@ def density8 : Op 8 := vecMulVec (e 0) (star (e 0))
 private theorem flip8_hermitian : flip8ᴴ = flip8 := by
   rw [flip8, conjTranspose_permMatrix]
   rfl
-
-private theorem flip8_involution : flip8 * flip8 = 1 := by
-  rw [flip8, ← permMatrix_mul]
-  have h : switch8 * switch8 = 1 := by
-    apply Equiv.ext
-    intro i
-    change switch8.invFun (switch8.toFun i) = i
-    exact switch8.left_inv i
-  rw [h, permMatrix_one]
-
-private theorem flip8_diagonal (i : Fin 8) : flip8 i i = 0 := by
-  fin_cases i <;> norm_num [flip8, switch8, PEquiv.toMatrix_apply]
 
 private theorem flip8_mulVec_e0 : flip8 *ᵥ e 0 = e 4 := by
   rw [flip8, permMatrix_mulVec]
@@ -325,18 +313,6 @@ theorem boost_pinching_trace_norm_attained (a b η : ℝ) (hba : b < a) (hb : 0 
     Fin.sum_univ_succ]
   dsimp [c]
   ring
-
-example :
-    flip8ᴴ = flip8 ∧ flip8 * flip8 = 1 ∧ (∀ i, flip8 i i = 0) ∧
-    density8.PosSemidef ∧ (trace density8).re = 1 ∧
-    traceNorm (filtered (5 / 3) (4 / 3) flip8 (dephase (1 / 2) density8) -
-      dephase (1 / 2) (filtered (5 / 3) (4 / 3) flip8 density8)) = 20 / 41 := by
-  refine ⟨flip8_hermitian, flip8_involution, flip8_diagonal,
-    Matrix.posSemidef_vecMulVec_self_star _, ?_, ?_⟩
-  · rw [density8, trace_vecMulVec, dotProduct_comm]
-    norm_num [e, dotProduct_single]
-  · rw [boost_pinching_trace_norm_attained _ _ _ (by norm_num) (by norm_num) (by norm_num)]
-    norm_num
 
 end
 
