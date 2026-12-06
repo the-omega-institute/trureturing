@@ -21,13 +21,13 @@ open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanThreeGapSplitting (unitSimplexIntegral)
 
 private abbrev latticeSignature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ × ℝ × ℝ, ℕ)
+  _root_.Reg.Support.SingleDependentReadout.signature (Σ _ : ℝ, Σ _ : ℝ, Σ _ : ℝ, ℕ)
     (fun _ => ℝ) (fun _ => ℝ)
 
 private def actualLattice : Realization latticeSignature :=
   realize latticeSignature
     (fun _ p r => positiveRemainder
-      [r, rate p.1.1 p.2, rate p.1.2.1 p.2, rate p.1.2.2 p.2] p.2 0)
+      [r, rate p.1 p.2.2.2, rate p.2.1 p.2.2.2, rate p.2.2.1 p.2.2.2] p.2.2.2 0)
     (fun e => nomatch e)
 
 private def zeroLattice : Realization latticeSignature :=
@@ -41,7 +41,7 @@ private def latticeArena : Arena where
     let S := L α β + L β γ + L γ α
     let D := L α β + γ * A
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ), 0 < k → 0 ≤ r → r ≤ R →
-      |(1 - r) * Q.readout () ⟨(α, β, γ), k⟩ r / (k : ℝ)^2 -
+      |(1 - r) * Q.readout () ⟨α, β, γ, k⟩ r / (k : ℝ)^2 -
         (A + (S / 2 - r / (1 - r) * D) / k)| ≤ C / (k : ℝ)^2
 
 private theorem zero_lattice_rejected : ¬ latticeArena.Law zeroLattice := by
@@ -60,7 +60,8 @@ private theorem zero_lattice_rejected : ¬ latticeArena.Law zeroLattice := by
   have hlower : (1 / 2 : ℝ) ≤ 1 / 2 + (3 / 2 : ℝ) / k :=
     le_add_of_nonneg_right (by positivity)
   have hupper : C / (k : ℝ)^2 ≤ C / k := by
-    have hh : (k : ℝ) ≤ (k : ℝ)^2 := by nlinarith [mul_nonneg hk₀.le (sub_nonneg.mpr hk₁)]
+    have hh : (k : ℝ) ≤ (k : ℝ)^2 := by
+      nlinarith [mul_nonneg hk₀.le (sub_nonneg.mpr hk₁)]
     exact div_le_div_of_nonneg_left hC hk₀ hh
   have hfinal := (le_div_iff₀ hk₀).1 (hlower.trans (hbound.trans hupper))
   linarith
@@ -69,7 +70,7 @@ private theorem actual_lattice_dependence : ObservationalDependence latticeSigna
   intro role
   cases role
   by_contra! h
-  have hsame := h ⟨(0, 0, 0), 1⟩ (0 : ℝ) (1 / 2)
+  have hsame := h ⟨0, 0, 0, 1⟩ (0 : ℝ) (1 / 2)
   norm_num [actualLattice, realize, rate, positiveRemainder, reciprocalProduct] at hsame
 
 def latticeFamily :
@@ -102,7 +103,7 @@ def latticeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanFourthGapLatticeCorrection
     definition := none
-    coordinates := #[0, 1, 2, 9]
+    coordinates := #[0, 1, 2, 10]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "body", "arg", "body", "arg", "body", "body", "body", "body", "body", "fn", "arg",
