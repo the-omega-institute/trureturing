@@ -32,7 +32,7 @@ internal sealed class OctantTraceFrameDocument : IScribeDocumentDefinition
                 + "unsigned permutations. The rank thus drops by one exactly in the first case.")),
         []));
 
-    private static Describe Result(string id, string declaration, string title, string statement) => Describe.Lean(
+    private static DocumentBlock.Describe Result(string id, string declaration, string title, string statement) => Describe.Lean(
         DescribeId.Create(id),
         DeclarationHandle.Create("D5/S3/Geometry/UnitQuaternions/Holonomy/OctantTraceFrame." + declaration),
         H(title),
