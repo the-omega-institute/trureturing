@@ -320,3 +320,6 @@ The two blocks use disjoint nonbase factors. Their joint conditional law factori
 - Truth anchor: `D5/S3/Entropy/CsirmazIngleton/FiniteSupport.pushforward_productLaw_pair`
 - Truth anchor: `D5/S3/Entropy/CsirmazIngleton/FiniteSupport.readPair`
 - Truth anchor: `D5/S3/Entropy/CsirmazIngleton/FiniteSupport.remainder`
+- Dependency: [D5/S3/Entropy/Forgetting/CompletionEntropyMinimality](../Forgetting/CompletionEntropyMinimality.md)
+- Dependency: [D5/S3/Entropy/Relabeling/InjectiveInvariance](../Relabeling/InjectiveInvariance.md)
+- Dependency: [D5/S3/Entropy/Submodularity/MarkovDataProcessing](../Submodularity/MarkovDataProcessing.md)
