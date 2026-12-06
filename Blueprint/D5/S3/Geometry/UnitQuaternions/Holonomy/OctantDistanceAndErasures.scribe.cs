@@ -13,6 +13,11 @@ internal sealed class OctantDistanceAndErasuresDocument : IScribeDocumentDefinit
                 + "two distinct hidden rotations whose outcome words differ at no more than floor(5n/12) positions. "
                 + "Repetitions count as separate positions. Pairing each hidden rotation with its product by "
                 + "one fixed axial half-turn produces twelve pairs, of which each reference separates five."),
+            Result("fixed-fault-criteria", "fixed_fault_criteria", "Exact ambiguity criteria for a fixed list",
+                "Two hidden rotations can give the same flagged-erasure report with at most one missing "
+                + "symbol exactly if their fixed outcome words differ in at most one position. They can both "
+                + "give a common legal report with at most one substituted symbol each exactly if their "
+                + "words differ in at most two positions."),
             Result("fixed-budgets", "fixed_budgets", "Exact fixed-list lengths for distance two and three",
                 "Even with the full conjugacy class, no fixed list of at most five references separates "
                 + "every distinct pair twice, and no fixed list of at most nine separates every pair three times. "

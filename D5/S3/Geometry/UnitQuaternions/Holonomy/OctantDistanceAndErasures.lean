@@ -9,6 +9,7 @@
 import D5.S3.Geometry.UnitQuaternions.Holonomy.OctantAdaptiveReadout
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
+import Mathlib.InformationTheory.Hamming
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -49,7 +50,7 @@ private theorem sum_add {T : Type} (xs : List T) (f g : T → Nat) :
     (xs.map (fun x => f x + g x)).sum = (xs.map f).sum + (xs.map g).sum := by
   induction xs with
   | nil => rfl
-  | cons x xs ih => simp only [List.map_cons, List.sum_cons, ih]; omega
+  | cons x xs ih => simp only [List.map_cons, List.sum_cons]; omega
 
 private theorem total_distance {T : Type} [DecidableEq T] (read : RotationClass → T)
     (count : ∀ r ∈ rotations, (pairRepresentatives.map (fun g => separates read r g (partner g))).sum = 5)
@@ -64,7 +65,7 @@ private theorem total_distance {T : Type} [DecidableEq T] (read : RotationClass 
           generalize pairRepresentatives = xs
           induction xs with
           | nil => rfl
-          | cons x xs ih => simp [ih]
+          | cons x xs ih => simp
   | cons r rs ih =>
       have rh := hr r List.mem_cons_self
       have hr' : ∀ s ∈ rs, s ∈ rotations := fun s hs => hr s (List.mem_cons_of_mem r hs)
@@ -834,5 +835,100 @@ theorem marked_erasure_optimum (e : Nat) :
   have upper := marked_erasure_upper e
   exact ⟨⟨fun found => lower (marked_trace_lower _ _ found), upper⟩,
     ⟨lower, marked_trace_lower _ _ upper⟩⟩
+
+private abbrev differences {T : Type} [DecidableEq T] {n : Nat} (a b : Fin n → T) :
+    Finset (Fin n) := Finset.univ.filter fun i => a i ≠ b i
+
+private theorem mem_differences {T : Type} [DecidableEq T] {n : Nat} {a b : Fin n → T}
+    {i : Fin n} : i ∈ differences a b ↔ a i ≠ b i := by simp
+
+private theorem marked_confusion {T : Type} [DecidableEq T] {n : Nat} (a b : Fin n → T) :
+    hammingDist a b ≤ 1 ↔
+      ∃ erased : Finset (Fin n), erased.card ≤ 1 ∧ ∀ i, i ∉ erased → a i = b i := by
+  constructor
+  · intro close
+    refine ⟨differences a b, close, ?_⟩
+    intro i intact
+    exact Decidable.not_not.mp (fun ne => intact (mem_differences.mpr ne))
+  · rintro ⟨erased, budget, intact⟩
+    exact (Finset.card_le_card (by
+      intro i hi
+      exact Classical.byContradiction (fun outside => mem_differences.mp hi (intact i outside)) :
+        differences a b ⊆ erased)).trans budget
+
+private theorem substitution_confusion {T : Type} [DecidableEq T] {n : Nat} (a b : Fin n → T) :
+    hammingDist a b ≤ 2 ↔
+      ∃ received : Fin n → T, hammingDist a received ≤ 1 ∧ hammingDist b received ≤ 1 := by
+  constructor
+  · intro close
+    by_cases hasDifference : (differences a b).Nonempty
+    · obtain ⟨i, hi⟩ := hasDifference
+      let received (j : Fin n) := if j = i then b j else a j
+      refine ⟨received, ?_, ?_⟩
+      · have inside : differences a received ⊆ {i} := by
+          intro j hj
+          rw [Finset.mem_singleton]
+          by_contra ne
+          exact mem_differences.mp hj (by simp [received, ne])
+        exact (Finset.card_le_card inside).trans (by simp)
+      · have inside : differences b received ⊆ (differences a b).erase i := by
+          intro j hj
+          have ne : j ≠ i := fun eq => mem_differences.mp hj (by simp [received, eq])
+          exact Finset.mem_erase.mpr ⟨ne, mem_differences.mpr (by
+            have different := mem_differences.mp hj
+            simpa [received, ne] using Ne.symm different)⟩
+        have count : (differences a b).card = hammingDist a b := rfl
+        have remaining := Finset.card_erase_of_mem hi
+        have bound := Finset.card_le_card inside
+        change (differences b received).card ≤ 1
+        omega
+    · have heq : a = b := by
+        apply eq_of_hammingDist_eq_zero
+        exact Finset.card_eq_zero.mpr (Finset.not_nonempty_iff_eq_empty.mp hasDifference)
+      exact ⟨a, by simp, by simp [heq]⟩
+  · rintro ⟨received, ha, hb⟩
+    have bound := hammingDist_triangle a received b
+    rw [hammingDist_comm received b] at bound
+    omega
+
+
+/-- The report at each coordinate of a fixed schedule. -/
+def word {T : Type} (read : RotationClass → T)
+    (refs : List DiagonalRotation) (g : DiagonalRotation) (i : Fin refs.length) : T :=
+  read (rotationClass (compose refs[i.val] g))
+
+private theorem word_distance {T : Type} [DecidableEq T] (read : RotationClass → T)
+    (refs : List DiagonalRotation) (g h : DiagonalRotation) :
+    hammingDist (word read refs g) (word read refs h) = distance read refs g h := by
+  induction refs with
+  | nil => simp [hammingDist, distance]
+  | cons r refs ih =>
+    unfold hammingDist at ih ⊢
+    let differs (i : Fin (refs.length + 1)) :=
+      word read (r :: refs) g i ≠ word read (r :: refs) h i
+    change (Finset.univ.filter differs).card = distance read (r :: refs) g h
+    have split := Fin.card_filter_univ_succ' differs
+    rw [split]
+    change (if read (rotationClass (compose r g)) ≠ read (rotationClass (compose r h))
+      then 1 else 0) + (Finset.univ.filter fun i : Fin refs.length =>
+        word read refs g i ≠ word read refs h i).card = distance read (r :: refs) g h
+    rw [ih]
+    simp only [distance, List.map_cons, List.sum_cons, separates]
+    by_cases eq : read (rotationClass (compose r g)) = read (rotationClass (compose r h)) <;> simp [eq]
+
+/-- Two hidden rotations can give an identical report with one marked
+erasure exactly at distance at most one. They can give an identical
+report with one unmarked substitution exactly at distance at most two. -/
+theorem fixed_fault_criteria {T : Type} [DecidableEq T] (read : RotationClass → T)
+    (refs : List DiagonalRotation) (g h : DiagonalRotation) :
+    (distance read refs g h ≤ 1 ↔
+      ∃ erased : Finset (Fin refs.length), erased.card ≤ 1 ∧
+        ∀ i, i ∉ erased → word read refs g i = word read refs h i) ∧
+    (distance read refs g h ≤ 2 ↔
+      ∃ received : Fin refs.length → T,
+        hammingDist (word read refs g) received ≤ 1 ∧
+        hammingDist (word read refs h) received ≤ 1) := by
+  rw [← word_distance]
+  exact ⟨marked_confusion _ _, substitution_confusion _ _⟩
 
 end D5.S3.Geometry.UnitQuaternions.Holonomy.OctantDistanceAndErasures
