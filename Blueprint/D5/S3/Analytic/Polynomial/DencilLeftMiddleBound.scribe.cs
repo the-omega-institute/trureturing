@@ -14,10 +14,12 @@ internal sealed class DencilLeftMiddleBoundDocument : IScribeDocumentDefinition
                     + "endpoint_minimum_left_middle_of_odd_degree_ge_117"),
                 H("Quantitative comparison from degree 117"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
-                    "For 0 < t < 1, odd k ≥ 115, and −1 ≤ x ≤ 3/4, the gap "
-                    + "Q(1+t,k+2)(x) − Q(1+t,k+2)(−1) is at least "
-                    + "normalizer(1+t,k+2)² t(1−t)(x+1)/5000. This bound is positive "
-                    + "for x > −1, and the gap vanishes at x = −1."))),
+                    "For every odd n ≥ 117, 1 < α < 2, and −1 ≤ x ≤ 3/4, the gap "
+                    + "Q(α,n)(x) − Q(α,n)(−1) is at least "
+                    + "(10033/13455000) normalizer(α,n)² (α−1)(2−α)(x+1). "
+                    + "This bound is positive for x > −1, and the gap vanishes at x = −1. "
+                    + "The Lean statement uses t = α−1 and odd k = n−2 ≥ 115. "
+                    + "Odd degrees 3 through 115 fall outside this theorem."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
                 "For 0 < s < 1 and −1 < x < 1, the two-term lower bound for the kernel "
@@ -29,7 +31,7 @@ internal sealed class DencilLeftMiddleBoundDocument : IScribeDocumentDefinition
                 + "error, divided by x+1, is at most (48/5)(1−t)/k.")),
             Paragraph(Text(
                 "The smooth gain after subtracting its removable endpoint value is "
-                + "at least (1−t)(x+1)/5000. The two short-arc bounds and the middle-arc "
+                + "at least (10033/13455000)(1−t)(x+1). The two short-arc bounds and the middle-arc "
                 + "bound give a nonnegative oscillatory gain. Restoring the scale "
                 + "multiplies the smooth gain by normalizer(1+t,k+2)² t.")))));
 }

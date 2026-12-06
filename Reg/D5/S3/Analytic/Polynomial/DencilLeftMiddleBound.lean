@@ -88,7 +88,7 @@ def arena : Arena where
   Law R := ∀ {t x : ℝ}, 0 < t → t < 1 → ∀ {k : ℕ}, 115 ≤ k → Odd k → -1 ≤ x → x ≤ 3 / 4 →
     (Q (1 + t) (k + 2)).eval (-1) ≤ (Q (1 + t) (k + 2)).eval x ∧
       (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < R.readout () ⟨t, k⟩ x) ∧
-      normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) / 5000 ≤
+      normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) * (10033 / 13455000) ≤
         (Q (1 + t) (k + 2)).eval x - (Q (1 + t) (k + 2)).eval (-1)
 
 private theorem rejected_law : ¬ arena.Law rejected := by

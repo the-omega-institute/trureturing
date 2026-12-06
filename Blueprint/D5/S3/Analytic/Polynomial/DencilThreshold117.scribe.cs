@@ -15,10 +15,11 @@ internal sealed class DencilThreshold117Document : IScribeDocumentDefinition
                 H("Odd degrees at least 117"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(), Blocks(Paragraph(Text(
                     "For every odd n ≥ 117, 1 < α ≤ 2, and −1 ≤ x ≤ 1, the gap "
-                    + "Q(α,n)(x) − Q(α,n)(−1) for Dencil's sign polynomial is nonnegative "
-                    + "and vanishes exactly when α = 2 or x = −1. This proves the endpoint "
+                    + "Q(α,n)(x) − Q(α,n)(−1) for Dencil's sign polynomial is at least "
+                    + "(10033/13455000) normalizer(α,n)² (α−1)(2−α)(x+1). The gap is "
+                    + "nonnegative and vanishes exactly when α = 2 or x = −1. This proves the endpoint "
                     + "inequality in Conjecture 24.1 of arXiv:2612.04540v1 for odd n ≥ 117. "
-                    + "Odd degrees below 117 fall outside the theorem and are treated separately."))),
+                    + "Odd degrees 3 through 115 fall outside this theorem."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
                 "For the analytic estimates put t = α−1 with 0 < t < 1, k = n−2, "
@@ -45,10 +46,9 @@ internal sealed class DencilThreshold117Document : IScribeDocumentDefinition
                 + "for n ≥ 117. The middle-arc gain exceeds 1/10 for 0 < u < π "
                 + "with |cos u| ≤ 3/4.")),
             Paragraph(Text(
-                "For 1 < α < 2, the left and middle estimates bound the gap below by "
-                + "normalizer(1+t,k+2)² t(1−t)(x+1)/5000 on −1 ≤ x ≤ 3/4. "
-                + "This is positive for x > −1. On 3/4 ≤ x ≤ 1, the right-interval comparison bounds "
-                + "the gap below by one hundredth of the second lag weight. That weight "
-                + "is positive for 1 < α < 2, so strictness holds through x = 1. "
+                "For 1 < α < 2, the left and middle estimates give the stated margin on "
+                + "−1 ≤ x ≤ 3/4. On 3/4 ≤ x ≤ 1, the Abel comparison bounds the gap below "
+                + "by one hundredth of the second lag weight, which dominates the same margin. "
+                + "The margin is positive for −1 < x ≤ 1. "
                 + "At α = 2 the polynomial is constant, and at x = −1 the gap is zero.")))));
 }

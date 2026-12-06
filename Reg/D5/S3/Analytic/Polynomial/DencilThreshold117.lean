@@ -24,12 +24,13 @@ def arena : Arena where
   signature := signature
   Law R := ∀ {α x : ℝ} {n : ℕ}, Odd n → 117 ≤ n → 1 < α → α ≤ 2 → -1 ≤ x → x ≤ 1 →
     let gap := R.readout () ⟨α, n⟩ x - (Q α n).eval (-1)
-    0 ≤ gap ∧ (gap = 0 ↔ α = 2 ∨ x = -1)
+    0 ≤ gap ∧ (gap = 0 ↔ α = 2 ∨ x = -1) ∧
+      normalizer α n ^ 2 * (α - 1) * (2 - α) * (x + 1) * (10033 / 13455000) ≤ gap
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hbad := (h (α := 3 / 2) (x := 1) (n := 117)
-    (by decide) le_rfl (by norm_num) (by norm_num) (by norm_num) le_rfl).2
+    (by decide) le_rfl (by norm_num) (by norm_num) (by norm_num) le_rfl).2.1
   have hzero : rejected.readout () ⟨3 / 2, 117⟩ 1 - (Q (3 / 2) 117).eval (-1) = 0 :=
     sub_self _
   have hcases := hbad.mp hzero

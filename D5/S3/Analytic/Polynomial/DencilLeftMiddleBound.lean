@@ -249,12 +249,12 @@ private theorem normalizedBetaOscillatoryAtZero_lt_of_cos_ge {t u : ℝ}
 
 private theorem smooth_gain_of_error_bound {t x b c D : ℝ} {k : ℕ}
     (ht : 0 < t) (ht₁ : t < 1) (hk : 115 ≤ k) (hx : -1 < x)
-    (hb : 0 ≤ b) (hbudget : c ≤ 115 * ((116 / 117) * b - 1 / 5000))
-    (hcoef : 0 ≤ (116 / 117) * b - 1 / 5000)
+    (hb : 0 ≤ b) (hbudget : c ≤ 115 * ((116 / 117) * b - 10033 / 13455000))
+    (hcoef : 0 ≤ (116 / 117) * b - 10033 / 13455000)
     (hsec : b * (1 - t) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1))
     (hD : |D| ≤ c * ((1 - t) / (k : ℝ)) * (x + 1)) :
-    (1 / 5000) * (1 - t) * (x + 1) ≤
+    (10033 / 13455000) * (1 - t) * (x + 1) ≤
       betaD t k * (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) + D := by
   have hξ : 0 < x + 1 := by linarith
   have hδ : 0 ≤ 1 - t := sub_nonneg.mpr ht₁.le
@@ -268,13 +268,13 @@ private theorem smooth_gain_of_error_bound {t x b c D : ℝ} {k : ℕ}
   have hmain : (116 / 117) * (b * (1 - t) * (x + 1)) ≤
       betaD t k * (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) :=
     mul_le_mul hd hs (by positivity) (by linarith)
-  have hc : c / (k : ℝ) ≤ (116 / 117) * b - 1 / 5000 := by
+  have hc : c / (k : ℝ) ≤ (116 / 117) * b - 10033 / 13455000 := by
     apply (div_le_iff₀ hk₀).mpr
     rw [mul_comm]
     exact hbudget.trans (mul_le_mul_of_nonneg_right hkR hcoef)
   have herr := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hc hδ) hξ.le
   have herr' : c * ((1 - t) / (k : ℝ)) * (x + 1) ≤
-      ((116 / 117) * b - 1 / 5000) * (1 - t) * (x + 1) := by
+      ((116 / 117) * b - 10033 / 13455000) * (1 - t) * (x + 1) := by
     simpa only [div_mul_eq_mul_div, mul_div_assoc, mul_right_comm c] using herr
   have h := (abs_le.mp (hD.trans herr')).1
   linear_combination hmain + h
@@ -282,7 +282,7 @@ private theorem smooth_gain_of_error_bound {t x b c D : ℝ} {k : ℕ}
 private theorem normalizedBetaSmoothCorrelation_sub_endpoint_ge {t u : ℝ} (ht : 0 < t)
     (ht₁ : t < 1) {k : ℕ} (hk : 115 ≤ k) (hu : 0 < u) (huπ : u < Real.pi)
     (hcos : -(3 / 4) ≤ Real.cos u) :
-    (1 / 5000) * (1 - t) * (1 - Real.cos u) ≤
+    (10033 / 13455000) * (1 - t) * (1 - Real.cos u) ≤
       normalizedBetaSmoothCorrelation t k u -
         (betaD t k * limitingCorrelationIntegral t (-1) + normalizedBetaSmoothErrorAtZero t k) := by
   let x := -Real.cos u
@@ -301,7 +301,7 @@ private theorem normalizedBetaSmoothCorrelation_sub_endpoint_ge {t u : ℝ} (ht 
   have he : 0 ≤ e := by dsimp [e]; positivity
   have hsec := (limitingCorrelationIntegral_secant_explicit ht ht₁ hx hx').1
   have hz : |Δ₀| ≤ (94 / 100) * e := (smooth_error_endpoint_bound ht ht₁ hk).le
-  have hmargin : (1 / 5000) * (1 - t) * (x + 1) ≤
+  have hmargin : (10033 / 13455000) * (1 - t) * (x + 1) ≤
       betaD t k * (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) +
         (Δ - Δ₀) := by
     by_cases hleft : x ≤ -(3 / 4)
@@ -395,7 +395,7 @@ theorem endpoint_minimum_left_middle_of_odd_degree_ge_117 {t x : ℝ} (ht : 0 < 
     {k : ℕ} (hk : 115 ≤ k) (hkOdd : Odd k) (hx : -1 ≤ x) (hx' : x ≤ 3 / 4) :
     (Q (1 + t) (k + 2)).eval (-1) ≤ (Q (1 + t) (k + 2)).eval x ∧
       (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < (Q (1 + t) (k + 2)).eval x) ∧
-      normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) / 5000 ≤
+      normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) * (10033 / 13455000) ≤
         (Q (1 + t) (k + 2)).eval x - (Q (1 + t) (k + 2)).eval (-1) := by
   rcases hx.eq_or_lt with rfl | hx
   · exact ⟨le_rfl, fun h => (lt_irrefl _ h).elim, by simp⟩
@@ -416,7 +416,7 @@ theorem endpoint_minimum_left_middle_of_odd_degree_ge_117 {t x : ℝ} (ht : 0 < 
   have hC := normalizedBetaSmoothCorrelation_sub_endpoint_ge ht ht₁ hk hu huπ hcos'
   rw [hcos, sub_neg_eq_add, add_comm 1 x] at hC
   have hO := normalizedBetaOscillatoryAtZero_lt_of_cos_ge ht ht₁ hk hu huπ hcos'
-  have hNormalized : ((1 / 5000) * (1 - t) * (x + 1)) / betaRho t k ≤
+  have hNormalized : ((10033 / 13455000) * (1 - t) * (x + 1)) / betaRho t k ≤
       ((Q (1 + t) (k + 2)).eval x - (Q (1 + t) (k + 2)).eval (-1)) / scale := by
     have hEval := Q_div_eq_smooth_add_oscillatory ht ht₁ hkOdd hu huπ
     rw [hcos, neg_neg] at hEval
@@ -425,15 +425,15 @@ theorem endpoint_minimum_left_middle_of_odd_degree_ge_117 {t x : ℝ} (ht : 0 < 
     have hSmooth := div_le_div_of_nonneg_right hC hρ.le
     rw [sub_div] at hSmooth
     linarith only [hSmooth, hO]
-  have hGap : normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) / 5000 ≤
+  have hGap : normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) * (10033 / 13455000) ≤
       (Q (1 + t) (k + 2)).eval x - (Q (1 + t) (k + 2)).eval (-1) := calc
-    _ = ((1 / 5000) * (1 - t) * (x + 1)) / betaRho t k * scale := by
+    _ = ((10033 / 13455000) * (1 - t) * (x + 1)) / betaRho t k * scale := by
       dsimp only [scale]
       field_simp [hρ.ne'] <;> ring
     _ ≤ _ := (le_div_iff₀ hScale).mp hNormalized
   have hξ : 0 < x + 1 := by linarith
   have hStrict := sub_pos.mp ((by positivity : 0 <
-    normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) / 5000).trans_le hGap)
+    normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) * (10033 / 13455000)).trans_le hGap)
   exact ⟨hStrict.le, fun _ => hStrict, hGap⟩
 
 /-- For odd degree at least `131`, the Dencil polynomial correlation has its
