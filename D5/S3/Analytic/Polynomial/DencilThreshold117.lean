@@ -39,7 +39,7 @@ theorem endpoint_minimum_of_odd_degree_ge_117 {α x : ℝ} {n : ℕ}
       apply sub_pos.mpr
       simpa only [hshift] using
         (endpoint_minimum_left_middle_of_odd_degree_ge_117 (t := α - 1)
-          (by linarith) (by linarith) (by omega : 115 ≤ k) hkOdd hx.le hleft).2 hx
+          (by linarith) (by linarith) (by omega : 115 ≤ k) hkOdd hx.le hleft).2.1 hx
     · have hmargin := Q_sub_eval_neg_one_ge_cent_of_partial hα hα₂ (by omega : 2 ≤ n)
         (fun i hi _ => chebyshevPartial_ge_right_of_cap hi hright hx₁
           (fun hi' _ => chebyshevPartial_ge_right_finite hi hi' hright hx₁))

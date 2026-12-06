@@ -40,7 +40,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨⟨1 + 1 / 2, 115 + 2⟩, -1, 0, ?_⟩
   have h := (endpoint_minimum_left_middle_of_odd_degree_ge_117 (t := 1 / 2) (x := 0)
     (by norm_num) (by norm_num) (k := 115) le_rfl (by decide)
-    (by norm_num) (by norm_num)).2 (by norm_num)
+    (by norm_num) (by norm_num)).2.1 (by norm_num)
   exact h.ne
 
 def family : Registration arena (type_of% @endpoint_minimum_of_odd_degree_ge_117) where

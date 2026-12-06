@@ -17,18 +17,23 @@ internal sealed class DencilThreshold117Document : IScribeDocumentDefinition
                     "For every odd n ≥ 117, 1 < α ≤ 2, and −1 ≤ x ≤ 1, the gap "
                     + "Q(α,n)(x) − Q(α,n)(−1) for Dencil's sign polynomial is nonnegative "
                     + "and vanishes exactly when α = 2 or x = −1. This proves the endpoint "
-                    + "inequality in Conjecture 24.1 of arXiv:2612.04540v1 for odd n ≥ 117."))),
+                    + "inequality in Conjecture 24.1 of arXiv:2612.04540v1 for odd n ≥ 117. "
+                    + "Odd degrees below 117 fall outside the theorem and are treated separately."))),
                 DescribeRole.Theorem),
             Paragraph(Text(
                 "For the analytic estimates put t = α−1 with 0 < t < 1, k = n−2, "
-                + "and x = −cos u. In the limiting secant, write "
-                + "the transformed kernel factor as 1 + (3/4)(x+1)(1−v²). The reflected "
+                + "and x = −cos u. For 0 < s < 1 and −1 < x < 1, the two-term lower "
+                + "bound for the kernel secant is its derivative at x = −1 multiplied by "
+                + "1 + 3s(x+1)/(1+s)² = 1 + (3/4)(x+1)(1−v²), where v = (1−s)/(1+s). "
+                + "Integrating against the positive weight gives a lower bound for the limiting "
+                + "secant. The reflected "
                 + "density supplies the constant term 19/240, and the piecewise polynomial "
                 + "lower density supplies the correction through its (1−v²) moment "
                 + "19687973/637875000. On −3/4 ≤ x ≤ −1/2 the resulting secant is at least "
-                + "(1699/20000)(1−t). Splitting at cos u = 7/10 bounds the interior smooth "
-                + "error by (73/50)(1−t)/k. Adding the endpoint error and dividing by "
-                + "x+1 leaves a coefficient at most 48/5 in units of (1−t)/k.")),
+                + "(1699/20000)(1−t). On this same interval, splitting at cos u = 7/10 "
+                + "bounds the absolute smooth error by (73/50)(1−t)/k. The absolute "
+                + "difference from the endpoint error, divided by x+1, is at most "
+                + "(48/5)(1−t)/k.")),
             Paragraph(Text(
                 "The endpoint cross coefficient exceeds 7/32. On the first short arc "
                 + "0 < u ≤ 2/(n+t), the sine expansion gives a normalized gain of at least "
@@ -40,8 +45,9 @@ internal sealed class DencilThreshold117Document : IScribeDocumentDefinition
                 + "for n ≥ 117. The middle-arc gain exceeds 1/10 for 0 < u < π "
                 + "with |cos u| ≤ 3/4.")),
             Paragraph(Text(
-                "The left and middle estimates give strictness for 1 < α < 2 and "
-                + "−1 < x ≤ 3/4. On 3/4 ≤ x ≤ 1, the right-interval comparison bounds "
+                "For 1 < α < 2, the left and middle estimates bound the gap below by "
+                + "normalizer(1+t,k+2)² t(1−t)(x+1)/5000 on −1 ≤ x ≤ 3/4. "
+                + "This is positive for x > −1. On 3/4 ≤ x ≤ 1, the right-interval comparison bounds "
                 + "the gap below by one hundredth of the second lag weight. That weight "
                 + "is positive for 1 < α < 2, so strictness holds through x = 1. "
                 + "At α = 2 the polynomial is constant, and at x = −1 the gap is zero.")))));

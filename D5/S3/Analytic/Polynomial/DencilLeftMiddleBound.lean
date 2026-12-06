@@ -389,36 +389,52 @@ private theorem Q_div_at_endpoint_eq {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
   simpa only [A, Real.cos_zero] using tendsto_nhds_unique hEval hNormalized
 
-/-- For odd degree at least 117, the comparison is strict on `(-1, 3/4]`. -/
+/-- For odd degree at least 117, the endpoint gap has a quantitative lower bound
+on `[-1, 3/4]`, positive away from the left endpoint. -/
 theorem endpoint_minimum_left_middle_of_odd_degree_ge_117 {t x : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 115 ≤ k) (hkOdd : Odd k) (hx : -1 ≤ x) (hx' : x ≤ 3 / 4) :
     (Q (1 + t) (k + 2)).eval (-1) ≤ (Q (1 + t) (k + 2)).eval x ∧
-      (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < (Q (1 + t) (k + 2)).eval x) := by
+      (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < (Q (1 + t) (k + 2)).eval x) ∧
+      normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) / 5000 ≤
+        (Q (1 + t) (k + 2)).eval x - (Q (1 + t) (k + 2)).eval (-1) := by
   rcases hx.eq_or_lt with rfl | hx
-  · exact ⟨le_rfl, fun h => (lt_irrefl _ h).elim⟩
-  suffices h : (Q (1 + t) (k + 2)).eval (-1) < (Q (1 + t) (k + 2)).eval x from ⟨h.le, fun _ => h⟩
+  · exact ⟨le_rfl, fun h => (lt_irrefl _ h).elim, by simp⟩
   let u := Real.arccos (-x)
   have hcos : Real.cos u = -x :=
     Real.cos_arccos (by linarith) (by linarith)
   have hu : 0 < u := Real.arccos_pos.mpr (by linarith)
   have huπ : u < Real.pi := Real.arccos_lt_pi.mpr (by linarith)
   have hcos' : -(3 / 4) ≤ Real.cos u := by rw [hcos]; linarith
-  have hξ : 0 < 1 - Real.cos u := by rw [hcos]; linarith
   have hρ := (beta_normalizer_bounds t ht ht₁ k).2.2.1
   have hA : 0 < normalizer (1 + t) (k + 2) := by
     unfold normalizer
     push_cast
     rw [show 1 + t + ((k : ℝ) + 2) - 1 = t + k + 2 by ring]
     positivity
-  have hScale : 0 < normalizer (1 + t) (k + 2) ^ 2 * t * betaRho t k := by positivity
-  apply (div_lt_div_iff_of_pos_right hScale).mp
-  rw [Q_div_at_endpoint_eq ht ht₁ hk hkOdd, ← neg_neg x, ← hcos,
-    Q_div_eq_smooth_add_oscillatory ht ht₁ hkOdd hu huπ]
+  let scale := normalizer (1 + t) (k + 2) ^ 2 * t * betaRho t k
+  have hScale : 0 < scale := by dsimp [scale]; positivity
   have hC := normalizedBetaSmoothCorrelation_sub_endpoint_ge ht ht₁ hk hu huπ hcos'
+  rw [hcos, sub_neg_eq_add, add_comm 1 x] at hC
   have hO := normalizedBetaOscillatoryAtZero_lt_of_cos_ge ht ht₁ hk hu huπ hcos'
-  apply add_lt_add _ hO
-  apply div_lt_div_of_pos_right _ hρ
-  exact sub_pos.mp ((mul_pos (mul_pos (by norm_num) (sub_pos.mpr ht₁)) hξ).trans_le hC)
+  have hNormalized : ((1 / 5000) * (1 - t) * (x + 1)) / betaRho t k ≤
+      ((Q (1 + t) (k + 2)).eval x - (Q (1 + t) (k + 2)).eval (-1)) / scale := by
+    have hEval := Q_div_eq_smooth_add_oscillatory ht ht₁ hkOdd hu huπ
+    rw [hcos, neg_neg] at hEval
+    dsimp only [scale]
+    rw [sub_div, hEval, Q_div_at_endpoint_eq ht ht₁ hk hkOdd]
+    have hSmooth := div_le_div_of_nonneg_right hC hρ.le
+    rw [sub_div] at hSmooth
+    linarith only [hSmooth, hO]
+  have hGap : normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) / 5000 ≤
+      (Q (1 + t) (k + 2)).eval x - (Q (1 + t) (k + 2)).eval (-1) := calc
+    _ = ((1 / 5000) * (1 - t) * (x + 1)) / betaRho t k * scale := by
+      dsimp only [scale]
+      field_simp [hρ.ne'] <;> ring
+    _ ≤ _ := (le_div_iff₀ hScale).mp hNormalized
+  have hξ : 0 < x + 1 := by linarith
+  have hStrict := sub_pos.mp ((by positivity : 0 <
+    normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) / 5000).trans_le hGap)
+  exact ⟨hStrict.le, fun _ => hStrict, hGap⟩
 
 /-- For odd degree at least `131`, the Dencil polynomial correlation has its
 strict minimum at the left endpoint throughout `[-1, 3/4]`. -/
@@ -426,7 +442,9 @@ theorem endpoint_minimum_left_middle_of_large_odd_degree {t x : ℝ} (ht : 0 < t
     {k : ℕ} (hk : 129 ≤ k) (hkOdd : Odd k) (hx : -1 ≤ x) (hx' : x ≤ 3 / 4) :
     (Q (1 + t) (k + 2)).eval (-1) ≤ (Q (1 + t) (k + 2)).eval x ∧
       (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < (Q (1 + t) (k + 2)).eval x) := by
-  exact endpoint_minimum_left_middle_of_odd_degree_ge_117 ht ht₁ (by omega) hkOdd hx hx'
+  obtain ⟨hle, hlt, _⟩ := endpoint_minimum_left_middle_of_odd_degree_ge_117 ht ht₁
+    (by omega : 115 ≤ k) hkOdd hx hx'
+  exact ⟨hle, hlt⟩
 
 end
 

@@ -87,12 +87,14 @@ def arena : Arena where
   signature := signature
   Law R := ∀ {t x : ℝ}, 0 < t → t < 1 → ∀ {k : ℕ}, 115 ≤ k → Odd k → -1 ≤ x → x ≤ 3 / 4 →
     (Q (1 + t) (k + 2)).eval (-1) ≤ (Q (1 + t) (k + 2)).eval x ∧
-      (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < R.readout () ⟨t, k⟩ x)
+      (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < R.readout () ⟨t, k⟩ x) ∧
+      normalizer (1 + t) (k + 2) ^ 2 * t * (1 - t) * (x + 1) / 5000 ≤
+        (Q (1 + t) (k + 2)).eval x - (Q (1 + t) (k + 2)).eval (-1)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hbad := (h (t := 1 / 2) (x := 0) (by norm_num) (by norm_num)
-    (k := 115) le_rfl (by decide) (by norm_num) (by norm_num)).2 (by norm_num)
+    (k := 115) le_rfl (by decide) (by norm_num) (by norm_num)).2.1 (by norm_num)
   change (Q (1 + 1 / 2) (115 + 2)).eval (-1) <
     (Q (1 + 1 / 2) (115 + 2)).eval (-1) - 1 at hbad
   linarith
@@ -102,7 +104,7 @@ private theorem dependence : ObservationalDependence signature actual := by
   refine ⟨⟨1 / 2, 115⟩, -1, 0, ?_⟩
   exact ((endpoint_minimum_left_middle_of_odd_degree_ge_117 (t := 1 / 2) (x := 0)
     (by norm_num) (by norm_num) (k := 115) le_rfl (by decide)
-    (by norm_num) (by norm_num)).2 (by norm_num)).ne
+    (by norm_num) (by norm_num)).2.1 (by norm_num)).ne
 
 def family : Registration arena (type_of% (@endpoint_minimum_left_middle_of_odd_degree_ge_117)) where
   actual := actual
@@ -136,7 +138,7 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[0, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "arg", "body", "arg"]
+        "arg", "fn", "arg", "body", "arg"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
