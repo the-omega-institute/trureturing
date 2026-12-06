@@ -12,18 +12,21 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/WeilEF/Horizontal.lean — the horizontal sides of the explicit-formula rectangle vanish along
-good heights (a sub-piece of `full_line_identity`).
-
-For `s = x ± iR_j`, `x ∈ [1−c, c] ⊂ [−1/2, 3/2]`:  `‖H(s)‖ ≤ C_H/(1+R_j²)` (`norm_Hfn_le`), and
-`‖Λ'/Λ(s)‖ ≤ K·log²(j+10)`: for `re s ≥ 1/2` split `Λ'/Λ = Γℝ'/Γℝ + ζ'/ζ` (`logDeriv_completedZeta`),
-bound `ζ'/ζ` by the good-height hypothesis and `Γℝ'/Γℝ = −log π/2 + ψ(s/2)/2` by
-`digamma_growth_strip`; for `re s < 1/2` reflect with `Λ'/Λ(s) = −Λ'/Λ(1−s)`
-(`logDeriv_completedZeta_one_sub`), `1−s` lying on the opposite good horizontal.  Hence
-`‖HIntegral‖ ≤ (2c−1)·C_H·K·log²(j+10)/(1+R_j²) → 0`.
--/
 import D5.S3.Weil.ZetaExplicit.FullLine
+
+/-! # Horizontal contributions to the explicit formula
+
+For compactly supported `C²` test functions and `1 < c ≤ 3 / 2`,
+`horizontal_vanish` proves that the contributions along the horizontal
+segments from `1 - c` to `c` tend to zero. At the good heights
+`R j ∈ [j + 7, j + 8]`, the test factor decays as `1 / (1 + (R j)^2)`
+and the completed zeta logarithmic derivative grows at most as
+`log(j + 10)^2` up to constants. The functional equation reduces the
+left half of the strip to the opposite segment on the right.
+
+This module comes from `Zeta23/WeilEF/Horizontal.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 noncomputable section
 
@@ -34,7 +37,7 @@ open Complex Topology Filter Set MeasureTheory
 
 /-- **Horizontal sides vanish** (interface for `full_line_identity`). -/
 theorem horizontal_vanish {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCompactSupport k)
-    {c : ℝ} (hc1 : 1 < c) (hc2 : c ≤ 3/2) {Cg : ℝ} (hCg : 0 < Cg) {R : ℕ → ℝ}
+    {c : ℝ} (hc1 : 1 < c) (hc2 : c ≤ 3 / 2) {Cg : ℝ} (hCg : 0 < Cg) {R : ℕ → ℝ}
     (hR : ∀ j : ℕ, (j : ℝ) + 7 ≤ R j ∧ R j ≤ (j : ℝ) + 8 ∧
       ∀ s : ℂ, (s.im = R j ∨ s.im = -R j) → 1/2 ≤ s.re → s.re ≤ 2 →
         riemannZeta s ≠ 0 ∧ ‖logDeriv riemannZeta s‖ ≤ Cg * (Real.log ((j : ℝ) + 10)) ^ 2) :
@@ -81,7 +84,8 @@ theorem horizontal_vanish {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCo
       rw [e, hLgdef]
       exact Real.log_le_log (by positivity) (by linarith)
     have hLg2 : Lg j ≤ Lg j ^ 2 := by nlinarith [hLg1 j]
-    calc ‖-((Real.log Real.pi : ℝ) : ℂ) / 2 + 1 / 2 * Complex.digamma (s / 2) + logDeriv riemannZeta s‖
+    calc ‖-((Real.log Real.pi : ℝ) : ℂ) / 2 + 1 / 2 * Complex.digamma (s / 2)
+          + logDeriv riemannZeta s‖
         ≤ ‖-((Real.log Real.pi : ℝ) : ℂ) / 2‖ + ‖(1 / 2 : ℂ) * Complex.digamma (s / 2)‖
           + ‖logDeriv riemannZeta s‖ := norm_add₃_le
       _ = Real.log Real.pi / 2 + 1 / 2 * ‖Complex.digamma (s / 2)‖ + ‖logDeriv riemannZeta s‖ := by
@@ -157,8 +161,9 @@ theorem horizontal_vanish {k : ℝ → ℂ} (hk : ContDiff ℝ 2 k) (hkc : HasCo
     have h1 : Lg j ^ 2 / (1 + R j ^ 2) ≤ 8 / ((j : ℝ) + 7) := by
       rw [div_le_div_iff₀ (by positivity) (by positivity)]
       have hR7 : ((j : ℝ) + 7) ^ 2 ≤ R j ^ 2 := pow_le_pow_left₀ (by positivity) hR1 2
-      nlinarith [hLg_sq j, hR7, mul_le_mul_of_nonneg_right (hLg_sq j) (show (0:ℝ) ≤ (j:ℝ) + 7 by positivity),
-        sq_nonneg ((j:ℝ) + 7)]
+      nlinarith [hLg_sq j, hR7,
+        mul_le_mul_of_nonneg_right (hLg_sq j) (show (0 : ℝ) ≤ (j : ℝ) + 7 by positivity),
+        sq_nonneg ((j : ℝ) + 7)]
     have e : b j = CH * K * |c - (1 - c)| * (Lg j ^ 2 / (1 + R j ^ 2)) := by
       rw [hbdef]; ring
     rw [e]

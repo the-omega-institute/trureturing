@@ -12,11 +12,18 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/WeilEF/Main.lean — Final assembly: EF_lit for the concrete ζ zero configuration.
--/
 import D5.S3.Weil.ZetaExplicit.ZeroSummability
 import D5.S3.Weil.ZetaExplicit.FullLineAssembly
+
+/-! # Weil's explicit formula for zeta
+
+`EF_lit_zeta` proves the literature form for the zero configuration
+associated with a `ZetaSeam`. `EF_lit_zetaZeroConfig` applies it to
+the canonical zeta zero configuration.
+
+This module comes from `Zeta23/WeilEF/Main.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 noncomputable section
 
@@ -46,17 +53,23 @@ theorem Hfn_mirror (k : ℝ → ℂ) (c t : ℝ) :
   push_cast
   ring
 
-/-- The literature-form Weil explicit formula holds for Mathlib's ζ
-(zero set = IsNontrivialZero, multiplicities = analyticOrderAt).  Together with Zeta23.EF.explicitFormulaPaper_of_lit + GammaFacts this yields
-ExplicitFormulaPaper (zetaZeros hs) outright.
+/-- The literature-form Weil explicit formula holds for Mathlib's ζ.
+The zeros satisfy `IsNontrivialZero` and their natural multiplicities come from
+`analyticOrderAt`. With `GammaFacts`, `Zeta23.EF.explicitFormulaPaper_of_lit`
+gives `ExplicitFormulaPaper (zetaZeros hs)`.
 
-Assembly: full_line_identity (Contour) splits via logDeriv_completedZeta (XiLogDeriv) into
-• ζ-part = prime_side_line (k) + prime_side_line (k ∘ Neg.neg),
-    giving −Σ Λ(n)n^{−1/2}(k(log n) + k(−log n)) after sign bookkeeping,
-• Γℝ-part = gamma_line_shift + gammaR_bracket → (1/2π)∫ h(r)[Re ψ(1/4+ir/2) − log π]dr,
-• zero side: Σ' m_ρ H(ρ) with H(ρ) = h(γ_ρ) (Hfn at ρ = paperFT k ((ρ−1/2)/i) = h(γ_ρ) by
-  gammaOf's definition), pole side: H(0) = h(i/2), H(1) = h(−i/2);
-EF_lit's Summable clause = EF_zero_sum_summable (ZeroSummability). -/
+The left-hand integral in `full_line_identity` splits into the ζ and Γℝ
+contributions by `logDeriv_completedZeta`. Applying `prime_side_line` to
+`k` and its reflection evaluates the ζ contribution as
+−Σ Λ(n)n^{−1/2}(k(log n) + k(−log n)). The minus sign comes from the
+negative logarithmic derivative in `prime_side_line`.
+The Γℝ contribution uses `gamma_line_shift` and `gammaR_bracket` to give
+(1/2π)∫ h(r)[Re ψ(1/4+ir/2) − log π]dr.
+
+The right-hand side of the contour identity has the zero sum Σ' m_ρ H(ρ)
+and the subtracted pole terms H(0) = h(i/2) and H(1) = h(−i/2).
+Here H(ρ) = h(γ_ρ) by definition of `gammaOf`.
+`EF_zero_sum_summable` gives the required summability. -/
 theorem EF_lit_zeta (hs : ZetaSeam) : Zeta23.EF.EF_lit (zetaZeros hs) := by
   intro k hk hkc
   refine ⟨EF_zero_sum_summable hs hk hkc, ?_⟩
@@ -254,7 +267,8 @@ theorem EF_lit_zeta (hs : ZetaSeam) : Zeta23.EF.EF_lit (zetaZeros hs) := by
         ring
     _ = paperFT k (I / 2) + paperFT k (-I / 2)
         - (∑' n : ℕ, ((Λ n / Real.sqrt n : ℝ) : ℂ) * (k (Real.log n) + k (-Real.log n)))
-        + (1 / (2 * Real.pi) : ℂ) * ∫ r : ℝ, paperFT k r * ((Zeta23.EF.gammaBracket r : ℝ) : ℂ) := by
+        + (1 / (2 * Real.pi) : ℂ) *
+            ∫ r : ℝ, paperFT k r * ((Zeta23.EF.gammaBracket r : ℝ) : ℂ) := by
         rw [hsplitint, mul_add, hΓeval, hpole0, hpole1]
         have hζboth : (1 / (2 * Real.pi) : ℂ) * (∫ t : ℝ, (Hfn k (((5/4:ℝ):ℂ) + t * I)
             + Hfn k (1 - (5/4:ℝ) - t * I)) * logDeriv riemannZeta (((5/4:ℝ):ℂ) + t * I))
