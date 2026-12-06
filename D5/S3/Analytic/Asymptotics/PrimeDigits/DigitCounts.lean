@@ -4,7 +4,6 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   utility: none
    digest: Inclusive prime counts by leading digit and their integral error bounds. -/
 
 import D5.S3.Analytic.Asymptotics.PrimeDigits.PrimeApprox
