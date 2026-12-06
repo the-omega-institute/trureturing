@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9HalfComponentExtraction
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/Q9HalfExtraction
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9HalfComponentExtraction
+   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/Q9HalfExtraction
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Archive.Sensitivity]
    utility: none
@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 noncomputable section
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9HalfComponentExtraction
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.CoordinateHalves.Q9HalfExtraction
 
 open scoped BigOperators Matrix
 open BalancedCriticalSpectrum (Q)
@@ -147,4 +147,4 @@ theorem second_half_agrees_on_piece {v : Sensitivity.V 9}
 
 #print axioms second_half_agrees_on_piece
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary.Q9HalfComponentExtraction
+end D5.S3.Combinatorics.Graph.HypercubeCritical.CoordinateHalves.Q9HalfExtraction

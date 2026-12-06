@@ -6,9 +6,9 @@ Orthogonal extraction of a Huang half component
 
 **Theorem 1.1 (The eigenword agrees with the independent lift).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9HalfComponentExtraction.second_half_agrees_on_piece`
+Lean statement: `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/Q9HalfExtraction.second_half_agrees_on_piece`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9HalfComponentExtraction.second_half_agrees_on_piece` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/Q9HalfExtraction.second_half_agrees_on_piece` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -22,5 +22,5 @@ For Hong–Wu–Xia Problem 2, the six-leaf K3,3 half configuration motivates th
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9HalfComponentExtraction.second_half_agrees_on_piece`
+- Truth anchor: `D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/Q9HalfExtraction.second_half_agrees_on_piece`
 - Dependency: [D5/S3/Combinatorics/Graph/HypercubeCritical/BalancedCriticalSpectrum](../BalancedCriticalSpectrum.md)

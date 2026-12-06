@@ -1,11 +1,11 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.ComponentBoundary;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.CoordinateHalves;
 
-internal sealed class Q9HalfComponentExtractionDocument : IScribeDocumentDefinition
+internal sealed class Q9HalfExtractionDocument : IScribeDocumentDefinition
 {
     private const string Module =
-        "D5/S3/Combinatorics/Graph/HypercubeCritical/ComponentBoundary/Q9HalfComponentExtraction";
+        "D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/Q9HalfExtraction";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Orthogonal extraction of a Huang half component",
