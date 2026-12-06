@@ -4,13 +4,17 @@
    mirror-E: none(waiver:finite-quadratic-enhancement-infrastructure)
    anchors: [mathlib/module/Mathlib.NumberTheory.LegendreSymbol.AddCharacter]
    utility: none
-   digest: Mod-four quadratic enhancements have faithful complex phases and exact absolute marked-response fibers. -/
-import D5.S3.Topology.MarkedQuadraticGauss
-import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
-import Mathlib.RingTheory.RootsOfUnity.Complex
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.NormNum
+   digest: Mod-four enhancements have exact absolute marked-response fibers. -/
+module
+
+public import D5.S3.Topology.MarkedQuadraticGauss
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.ByContra
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
 
 /-!
 The mod-four enhancement law is the algebraic law of a Pin-minus quadratic
@@ -18,6 +22,8 @@ enhancement. Its complex phase uses Mathlib's additive character associated to
 the primitive fourth root `Complex.I`. No surface or Pin structure is assumed
 to have been constructed by the algebraic interface.
 -/
+
+@[expose] public section
 
 namespace D5.S3.Topology.QuadraticEnhancement
 
@@ -36,22 +42,22 @@ def double : F₂ →+ Z₄ where
 
 private theorem double_injective : Function.Injective double := by decide
 
-private theorem double_eq_zero (x : F₂) : double x = 0 ↔ x = 0 := by decide
+private theorem double_eq_zero (x : F₂) : double x = 0 ↔ x = 0 := by decide +revert
+
+private theorem double_one : double 1 = 2 := by decide
 
 private def residue : Z₄ →+* F₂ := ZMod.castHom (by decide : 2 ∣ 4) F₂
 
-private theorem residue_double (a : F₂) : residue (double a) = 0 := by decide
+private theorem residue_double (a : F₂) : residue (double a) = 0 := by decide +revert
 
 private def evenHalf (x : Z₄) : F₂ := if x = 0 then 0 else 1
 
 private theorem double_evenHalf (x : Z₄) (h : residue x = 0) :
-    double (evenHalf x) = x := by
-  fin_cases x <;> revert h <;> decide
+    double (evenHalf x) = x := by decide +revert
 
 private theorem double_double (x : Z₄) (a : F₂)
     (h : x + x + double a = 0) :
-    (ZMod.castHom (by decide : 2 ∣ 4) F₂) x = a := by
-  fin_cases x <;> fin_cases a <;> revert h <;> decide
+    (ZMod.castHom (by decide : 2 ∣ 4) F₂) x = a := by decide +revert
 
 /-- The faithful fourth-root-valued additive character. -/
 def quarterChar : AddChar Z₄ ℂ :=
@@ -60,9 +66,6 @@ def quarterChar : AddChar Z₄ ℂ :=
 private theorem quarterChar_eq_one_iff (x : Z₄) : quarterChar x = 1 ↔ x = 0 := by
   exact (AddChar.zmodChar_primitive_of_primitive_root 4
     Complex.isPrimitiveRoot_I).zmod_char_eq_one_iff 4 x
-
-private theorem quarterChar_injective : Function.Injective quarterChar := by
-  exact AddChar.injective_iff.mpr (fun x hx => (quarterChar_eq_one_iff x).mp hx)
 
 private theorem quarterChar_nonzero (x : Z₄) : quarterChar x ≠ 0 :=
   pow_ne_zero _ Complex.I_ne_zero
@@ -135,7 +138,8 @@ def difference (q r : Enhancement b) : H →ₗ[F₂] F₂ where
     rw [r.quadratic, q.quadratic]
     abel
   map_smul' c x := by
-    fin_cases c <;> simp [evenHalf, q.zero, r.zero]
+    rcases (by decide : ∀ c : F₂, c = 0 ∨ c = 1) c with rfl | rfl <;>
+      simp [evenHalf, q.zero, r.zero]
 
 theorem difference_spec (q r : Enhancement b) (x : H) :
     double (q.difference r x) = r x - q x :=
@@ -209,6 +213,17 @@ private theorem mem_probeKernel_iff (P : Set H) (a₀ t : H) :
       exact h a ha
     exact hle hx
 
+private theorem mem_orthogonal_span_iff (P : Set H) (t : H) :
+    t ∈ b.orthogonal (Submodule.span F₂ P) ↔ ∀ a ∈ P, b a t = 0 := by
+  change (∀ x ∈ Submodule.span F₂ P, b x t = 0) ↔ _
+  constructor
+  · intro h a ha
+    exact h a (Submodule.subset_span ha)
+  · intro h x hx
+    have hle : Submodule.span F₂ P ≤ LinearMap.ker (b.flip t) :=
+      Submodule.span_le.mpr h
+    exact hle hx
+
 namespace Enhancement
 
 variable {b}
@@ -222,25 +237,86 @@ def phase (q : Enhancement b) : QuadraticPhase (characterPairing b) where
       quarterChar (q x) * quarterChar (q y) * quarterChar (double (b x y))
     rw [q.quadratic, AddChar.map_add_eq_mul, AddChar.map_add_eq_mul]
 
-@[simp] theorem phase_apply (q : Enhancement b) (x : H) :
-    q.phase x = quarterChar (q x) := rfl
-
 private theorem phase_twist (q : Enhancement b) (t : H) :
     (q.twist t).phase = MarkedQuadraticGauss.twist q.phase (characterPairing b t) := by
   have hvalue : (q.twist t).phase.value =
       (MarkedQuadraticGauss.twist q.phase (characterPairing b t)).value := by
     funext x
+    change quarterChar (q x + double (b t x)) =
+      quarterChar (q x) * quarterChar (double (b t x))
     exact quarterChar.map_add_eq_mul _ _
-  cases (q.twist t).phase
-  cases MarkedQuadraticGauss.twist q.phase (characterPairing b t)
-  cases hvalue
-  rfl
+  have hext {p r : QuadraticPhase (characterPairing b)} (he : p.value = r.value) :
+      p = r := by
+    cases p
+    cases r
+    cases he
+    rfl
+  exact hext hvalue
 
 variable [Fintype H]
 
 /-- The unnormalized marked Gauss response. Equalities coincide with those of
 the usual response divided by the common positive square-root cardinality. -/
-def gaussResponse (q : Enhancement b) (a : H) : ℂ := response q.phase a
+noncomputable def gaussResponse (q : Enhancement b) (a : H) : ℂ := response q.phase a
+
+/-- The marked response divided by its zero-background response. -/
+noncomputable def normalizedGaussResponse (q : Enhancement b) (a : H) : ℂ :=
+  normalizedResponse q.phase a
+
+/-- Normalized response ratios have exactly the linear annihilator ambiguity.
+There is no additional baseline equation in this comparison. -/
+theorem normalized_twist_iff (q : Enhancement b) (hs : b.IsSymm)
+    (hnd : b.Nondegenerate) (t : H) (P : Set H) :
+    (∀ a ∈ P, (q.twist t).normalizedGaussResponse a = q.normalizedGaussResponse a) ↔
+      t ∈ b.orthogonal (Submodule.span F₂ P) := by
+  change (∀ a ∈ P, normalizedResponse (q.twist t).phase a =
+    normalizedResponse q.phase a) ↔ _
+  rw [phase_twist, MarkedQuadraticGauss.normalized_twist_iff q.phase
+    (characterPairing_symm b hs) (characterPairing_nondegenerate b hnd),
+    mem_orthogonal_span_iff]
+  apply forall_congr'
+  intro a
+  apply forall_congr'
+  intro _
+  change quarterChar (double (b t a)) = 1 ↔ b a t = 0
+  rw [quarterChar_eq_one_iff, double_eq_zero, hs.eq t a]
+
+/-- Normalized marked responses reconstruct every enhancement exactly when
+the probes span the full binary vector space, including the empty/zero-dimensional boundary. -/
+theorem normalized_injective_iff [FiniteDimensional F₂ H]
+    (q₀ : Enhancement b) (hs : b.IsSymm) (hnd : b.Nondegenerate) (P : Set H) :
+    Function.Injective
+      (fun q : Enhancement b => fun a : P => q.normalizedGaussResponse a) ↔
+        Submodule.span F₂ P = ⊤ := by
+  constructor
+  · intro hinj
+    have hw : b.orthogonal (Submodule.span F₂ P) = ⊥ := by
+      apply Submodule.eq_bot_iff.mpr
+      intro t ht
+      have he : q₀.twist t = q₀.twist 0 := by
+        have hq : q₀.twist t = q₀ := by
+          apply hinj
+          funext a
+          exact (normalized_twist_iff q₀ hs hnd t P).mpr ht a a.property
+        exact hq.trans q₀.twist_zero.symm
+      exact q₀.twist_injective hnd he
+    have he := congrArg b.orthogonal hw
+    rw [LinearMap.BilinForm.orthogonal_orthogonal hnd hs.isRefl,
+      LinearMap.BilinForm.orthogonal_bot] at he
+    exact he
+  · intro hspan q r hobs
+    let t := q.differenceVector r hnd
+    have hr : q.twist t = r := q.twist_differenceVector r hnd
+    have hobs' : ∀ a ∈ P,
+        (q.twist t).normalizedGaussResponse a = q.normalizedGaussResponse a := by
+      intro a ha
+      rw [hr]
+      exact (congrFun hobs ⟨a, ha⟩).symm
+    have ht := (normalized_twist_iff q hs hnd t P).mp hobs'
+    rw [hspan, LinearMap.BilinForm.orthogonal_top_eq_bot hnd] at ht
+    have ht0 : t = 0 := ht
+    rw [ht0, q.twist_zero] at hr
+    exact hr
 
 /-- Exact absolute-response ambiguity of a binary-pairing twist, retaining
 the mod-four baseline condition. The probe set may be empty. -/
@@ -283,12 +359,14 @@ theorem absolute_fiber_iff (q : Enhancement b) (hs : b.IsSymm)
     rw [hb]
     exact h₀
 
+omit [Fintype H] in
 private theorem isotropic_of_baseline (q : Enhancement b) (t a₀ : H)
     (h : q t + double (b a₀ t) = 0) : b t t = 0 := by
   have he := congrArg residue h
   rw [map_add, residue_double, add_zero, map_zero] at he
   exact (q.parity t).symm.trans he
 
+omit [Fintype H] in
 private theorem exists_baseline_zero (q : Enhancement b) (hnd : b.Nondegenerate)
     (t : H) (ht : t ≠ 0) (hiso : b t t = 0) (a₀ : H) :
     ∃ r : Enhancement b, r t + double (b a₀ t) = 0 := by
@@ -306,8 +384,8 @@ private theorem exists_baseline_zero (q : Enhancement b) (hnd : b.Nondegenerate)
     have hu₁ : b u t = 1 := (by decide : ∀ z : F₂, z ≠ 0 → z = 1) _ hu
     refine ⟨q.twist u, ?_⟩
     change q t + double (b u t) + double (b a₀ t) = 0
-    rw [hu₁]
-    simpa [double, add_assoc, add_comm, add_left_comm] using h
+    rw [hu₁, double_one]
+    simpa [add_assoc, add_comm, add_left_comm] using h
 
 /-- For all enhancements, absolute marked responses are injective exactly when
 the orthogonal complement of the probe-difference span contains no nonzero
@@ -342,3 +420,9 @@ theorem absolute_injective_iff [FiniteDimensional F₂ H]
 end Enhancement
 
 end D5.S3.Topology.QuadraticEnhancement
+
+#check @D5.S3.Topology.MarkedQuadraticGauss.response_mul_phase
+#check @D5.S3.Topology.MarkedQuadraticGauss.response_ne_zero
+#check @D5.S3.Topology.MarkedQuadraticGauss.normalizedResponse_eq
+#check @D5.S3.Topology.MarkedQuadraticGauss.normalized_twist_iff
+#check @D5.S3.Topology.MarkedQuadraticGauss.absolute_twist_iff

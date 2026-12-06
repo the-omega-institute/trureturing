@@ -4,11 +4,13 @@
    mirror-E: none(waiver:finite-quadratic-gauss-infrastructure)
    anchors: []
    utility: none
-   digest: Nondegenerate finite quadratic phases have nonzero Gauss responses and exact marked twist ambiguity. -/
-import Mathlib.Algebra.Group.AddChar
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
+   digest: Nonzero finite quadratic Gauss responses have exact marked twist ambiguity. -/
+module
+
+public import Mathlib.Algebra.Group.AddChar
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Ring
 
 /-!
 A field-valued finite quadratic Gauss interface. This is the algebraic core of
@@ -19,6 +21,8 @@ The square-root normalization of a complex Gauss sum cancels from response
 ratios and equality comparisons. Nondegeneracy and characteristic zero remain
 explicit. No norm-one or eighth-root statement is asserted here.
 -/
+
+@[expose] public section
 
 namespace D5.S3.Topology.MarkedQuadraticGauss
 
@@ -37,16 +41,11 @@ instance {B : H → AddChar H K} : CoeFun (QuadraticPhase B) (fun _ => H → K) 
 
 variable {B : H → AddChar H K}
 
+omit [Fintype H] [CharZero K] in
 private theorem phase_zero (q : QuadraticPhase B) : q 0 = 1 := by
   have h := q.quadratic 0 0
   simp only [zero_add, AddChar.map_zero_eq_one, mul_one] at h
   exact mul_left_cancel₀ (q.nonzero 0) (by simpa using h.symm)
-
-private theorem character_nonzero (χ : AddChar H K) (x : H) : χ x ≠ 0 := by
-  intro h
-  have e := χ.map_add_eq_mul x (-x)
-  simp only [add_neg_cancel, AddChar.map_zero_eq_one, h, zero_mul] at e
-  exact one_ne_zero e
 
 /-- Absolute response, before the common positive square-root normalization. -/
 def response (q : QuadraticPhase B) (a : H) : K := ∑ x, q x * B a x
@@ -55,6 +54,7 @@ def response (q : QuadraticPhase B) (a : H) : K := ∑ x, q x * B a x
 def normalizedResponse (q : QuadraticPhase B) (a : H) : K :=
   response q a / response q 0
 
+omit [CharZero K] in
 private theorem response_zero (q : QuadraticPhase B)
     (hs : ∀ x y, B x y = B y x) : response q 0 = ∑ x, q x := by
   apply Finset.sum_congr rfl
@@ -117,7 +117,7 @@ theorem response_ne_zero (q : QuadraticPhase B)
 /-- Multiplication by a character preserves the same polar form. -/
 def twist (q : QuadraticPhase B) (χ : AddChar H K) : QuadraticPhase B where
   value x := q x * χ x
-  nonzero x := mul_ne_zero (q.nonzero x) (character_nonzero χ x)
+  nonzero x := mul_ne_zero (q.nonzero x) (χ.val_isUnit x).ne_zero
   quadratic x y := by
     rw [q.quadratic, AddChar.map_add_eq_mul]
     ring
@@ -155,8 +155,8 @@ theorem normalized_twist_iff (q : QuadraticPhase B)
     change (q a * χ a)⁻¹ = (q a)⁻¹
     rw [h a ha, mul_one]
 
-/-- Exact absolute ambiguity for a polar-character twist. The baseline phase
-condition is retained, including when the probe set is empty. -/
+/-- Exact absolute ambiguity for a polar-character twist. Empty probe sets
+give two vacuous conditions; observing zero retains the baseline phase. -/
 theorem absolute_twist_iff (q : QuadraticPhase B)
     (hs : ∀ x y, B x y = B y x)
     (hnd : ∀ x, x ≠ 0 → B x ≠ 0) (t : H) (P : Set H) :
