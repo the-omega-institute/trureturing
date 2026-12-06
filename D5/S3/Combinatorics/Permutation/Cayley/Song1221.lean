@@ -482,15 +482,14 @@ private noncomputable def groupByParentProfile {n k : ℕ} (s : PositiveCut n)
 private noncomputable def profiledDecompose {n k : ℕ} (d : Song1212.Profile n) :
     ProfileFiber (k + 1) d ≃
       Σ s : PositiveCut n, Σ e : Song1212.Profile (n - s.val.val), ProfileFiber k e × Eligible s e d :=
-  (Equiv.sigmaFiberEquiv (fun w : ProfileFiber (k + 1) d => minimumCut w.val)).symm.trans
-    (Equiv.sigmaCongrRight fun s => by
-      let flip :
-          {x : ProfileFiber (k + 1) d // minimumCut x.val = s} ≃
-            {x : {w : AvoidRank n (k + 1) // minimumCut w = s} // BState x.val.val.val = d} :=
-        { toFun := fun x => ⟨⟨x.val.val, x.prop⟩, x.val.prop⟩
-          invFun := fun x => ⟨⟨x.val.val, x.prop⟩, x.val.prop⟩ }
-      exact flip.trans (((fiberAt s).symm.subtypeEquiv (fun _ => Iff.rfl)).symm.trans
-        (groupByParentProfile s d)))
+  let split :
+      {x : Decomposition n k // BState (decompose.symm x).val.val = d} ≃
+        Σ s : PositiveCut n, {x : Parts (n - s.val.val) s.val.val k s.prop //
+          BState ((fiberAt s).symm x).val.val.val = d} :=
+    { toFun := fun ⟨⟨s, part⟩, h⟩ => ⟨s, part, h⟩
+      invFun := fun ⟨s, part, h⟩ => ⟨⟨s, part⟩, h⟩ }
+  decompose.subtypeEquivOfSubtype'.trans
+    (split.trans (Equiv.sigmaCongrRight fun s => groupByParentProfile s d))
 
 /-- The exact-rank recurrence counts masks on each shorter parent profile. -/
 theorem profile_recurrence (n k : ℕ) (d : Song1212.Profile n) :
@@ -587,5 +586,34 @@ theorem coeff_unrankedEGF (n : ℕ) :
     Nat.card_sigma, Nat.cast_sum, div_eq_mul_inv, Finset.sum_mul, ← Fin.sum_univ_eq_sum_range]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp [Polynomial.coe_evalRingHom, Polynomial.eval_monomial, rankCount_eq_card, div_eq_mul_inv]
+
+/-- Song's 1221 component. Minimum deletion is natural on finite chains, its masks and
+profile update are determined by the repeated-letter profile, and the induced recurrence
+gives every ranked and ordinary exponential generating series coefficient. -/
+theorem result :
+    (∀ {X Y : Type*} [LinearOrder X] [LinearOrder Y] [Fintype X] [Fintype Y]
+      (e : X ≃o Y) (k : ℕ) (w : AvoidOn X (k + 1)),
+      decomposeOn Y k (relabel e w) =
+        Equiv.cast (congrArg (fun n => Decomposition n k) (Fintype.card_congr e.toEquiv))
+          (decomposeOn X k w)) ∧
+    (∀ {p s k : ℕ} (hs : 0 < s) (m : Mask p s) (v : Fin p → Fin k),
+      Avoids (insertMin m v) ↔ Avoids v ∧
+        B v (gaps m (last hs)).val ≤ (gaps m (first hs)).val) ∧
+    (∀ {p s k : ℕ} (m : Mask p s) (v : Fin p → Fin k) {t : ℕ}, t ≤ p + s →
+      B (insertMin m v) t =
+        max (Song1212.relocate m (B v (t - minimaSeen m t))) (penultimate m t)) ∧
+    (∀ (n k : ℕ) (d : Song1212.Profile n),
+      Nat.card (ProfileFiber (k + 1) d) =
+        ∑ s : PositiveCut n, ∑ e : Song1212.Profile (n - s.val.val),
+          Nat.card (ProfileFiber k e) * Nat.card (Eligible s e d)) ∧
+    (∀ (n k : ℕ) (d : Song1212.Profile n), weight n k d = Nat.card (ProfileFiber k d)) ∧
+    (∀ n k : ℕ, (PowerSeries.coeff n avoidanceEGF).coeff k =
+      (Nat.card (AvoidRank n k) : ℚ) / (n.factorial : ℚ)) ∧
+    (∀ n : ℕ, PowerSeries.coeff n unrankedEGF =
+      (Nat.card (Σ k : Fin (n + 1), AvoidRank n k.val) : ℚ) / (n.factorial : ℚ)) := by
+  refine ⟨fun e k w => decompose_natural e k w, ?_, @B_insertMin_cut,
+    profile_recurrence, weight_eq_card, coeff_avoidanceEGF, coeff_unrankedEGF⟩
+  intro p s k hs m v
+  exact (avoids_insertMin_iff hs m v).trans (and_congr Iff.rfl (distinctFactor_iff_B_le _ _ _))
 
 end D5.S3.Combinatorics.Permutation.Cayley.Song1221

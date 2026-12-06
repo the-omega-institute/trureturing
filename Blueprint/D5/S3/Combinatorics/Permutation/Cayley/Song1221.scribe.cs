@@ -51,6 +51,13 @@ internal sealed class Song1221Document : IScribeDocumentDefinition
                 DescribeId.Create("unranked-egf"), DeclarationHandle.Create(Module + ".coeff_unrankedEGF"),
                 H("Coefficients of the avoidance species"), StatementSource.WithoutFormula(), Provenance(),
                 Blocks(Paragraph(Text("Setting the rank variable to one sums all exact ranks. The degree n coefficient is the total number of 1221-avoiding Cayley words on n ordered positions divided by n factorial."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
+                DescribeId.Create("result"), DeclarationHandle.Create(Module + ".result"),
+                H("Determination of Cay(1221)"), StatementSource.WithoutFormula(), Provenance(),
+                Blocks(
+                    Paragraph(Text("Minimum deletion is a natural equivalence on finite chains. The extreme-gap inequality characterizes legal insertion, and the prefix update describes the reconstructed word at each cut.")),
+                    Paragraph(Text("Restricting the same deletion equivalence to an output profile gives the recurrence by mask size and parent profile. The resulting weights count each profile fiber and determine every coefficient of the rank-refined and ordinary exponential generating series."))),
                 DescribeRole.Theorem))));
 
     private static AssessedProvenance Provenance() =>
