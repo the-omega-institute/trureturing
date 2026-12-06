@@ -28,5 +28,19 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
                     + "interface labels the independent rows are distinct orthogonal characters. "
                     + "To apply the formula to a code one must construct the decoders and recover "
                     + "the entries of its original cut matrix."))),
+                DescribeRole.Theorem),
+            Describe.Lean(DescribeId.Create("systematic-cut-rank"),
+                DeclarationHandle.Create("D5/S3/Combinatorics/MarkedBinaryFlows/CutRank.systematic_cut_rank"),
+                H("Cut rank in systematic coordinates"),
+                StatementSource.FromAuthor(Disp(Seq(Call("Rank", Id("Block")), Eq,
+                    Call("Add", Call("InterfaceDimension", Id("M"), Id("P")),
+                        Call("Rank", Call("RestrictedPairing", Id("A"), Id("M"), Id("P"))))))),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Let M and P be the parity maps from opposite information "
+                    + "coordinates to the parity coordinates across the cut. Over any field, "
+                    + "put A in the upper left block, the dual of P in the upper right, M in "
+                    + "the lower left and zero in the lower right. The rank equals the total "
+                    + "information dimension minus the two kernel dimensions, plus the rank of "
+                    + "A as a pairing restricted to ker M and ker P."))),
                 DescribeRole.Theorem))));
 }
