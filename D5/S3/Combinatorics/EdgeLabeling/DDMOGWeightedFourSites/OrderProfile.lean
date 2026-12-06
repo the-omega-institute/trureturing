@@ -26,8 +26,6 @@ open DDMOGWeightedThreeSites.OrderBounds (active mem_active active_card_sum card
 open DDMOGWeightedThreeSites.Threshold.ActiveVertices (signed_triple)
 open DDMOGWeightedThreeSites.Threshold.CoreData (label label_bijOn)
 open DDMOGWeightedThreeSites.Threshold (pad pad_attachment)
-open private degree_saturation from
-  D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites.TwelveArcStructure
 open private signedSites signedSite_mem from
   D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.Threshold
 
@@ -37,7 +35,7 @@ section Packing
 
 open Classical
 
-private theorem sum_minimum (s : Finset ℕ) (m : ℕ) (lower : ∀ x ∈ s, m ≤ x) :
+theorem sum_minimum (s : Finset ℕ) (m : ℕ) (lower : ∀ x ∈ s, m ≤ x) :
     let r := Ico m (m + s.card)
     (∑ x ∈ r, x) ≤ ∑ x ∈ s, x ∧
       ((∑ x ∈ r, x) = ∑ x ∈ s, x → s = r) := by
@@ -76,7 +74,7 @@ private theorem sum_minimum (s : Finset ℕ) (m : ℕ) (lower : ∀ x ∈ s, m �
     rw [same_card] at strict
     omega
 
-private theorem sum_Ico_offset (m d : ℕ) :
+theorem sum_Ico_offset (m d : ℕ) :
     (∑ x ∈ Ico m (m + d), x) = d * m + d * (d - 1) / 2 := by
   have shift := Finset.sum_Ico_add (fun x : ℕ => x) 0 d m
   simp only [Nat.Ico_zero_eq_range, zero_add] at shift
@@ -142,17 +140,17 @@ private theorem sum_packing {A B : Finset ℕ} {n k t : ℕ}
 
 variable {W : Type} [Fintype W]
 
-private abbrev ActualLabel {k : ℕ} (n : ℕ) (e : W ≃ Fin k) :=
+abbrev ActualLabel {k : ℕ} (n : ℕ) (e : W ≃ Fin k) :=
   DDMOGThreeNodeOrnaments.label n e
 
 omit [Fintype W] in
-private theorem label_bounds {n k : ℕ} (e : W ≃ Fin k) (x : W) :
+theorem label_bounds {n k : ℕ} (e : W ≃ Fin k) (x : W) :
     n + 1 ≤ ActualLabel n e x ∧ ActualLabel n e x ≤ n + k := by
   have := (e x).isLt
   dsimp [ActualLabel, DDMOGThreeNodeOrnaments.label]
   omega
 
-private theorem site_bounds {w : W → ℤ} {n : ℕ} (fit : ∀ x, (w x).natAbs ≤ n)
+theorem site_bounds {w : W → ℤ} {n : ℕ} (fit : ∀ x, (w x).natAbs ≤ n)
     {a : ℕ} (ha : a ∈ (magnitudes w).erase 0) : 0 < a ∧ a ≤ n := by
   obtain ⟨hne, ha⟩ := mem_erase.mp ha
   obtain ⟨x, _, rfl⟩ := mem_image.mp ha
@@ -183,7 +181,7 @@ private theorem total_labels {n k : ℕ} (e : W ≃ Fin k) :
   rw [sum_add_distrib, sum_const, card_range, smul_eq_mul, Finset.sum_range_id]
 
 /-- One ordered signed triple per three-vertex site, on the original labels. -/
-private structure TriplePacking (n : ℕ) {k : ℕ} (e : W ≃ Fin k) (w : W → ℤ) (T : Finset ℕ) where
+structure TriplePacking (n : ℕ) {k : ℕ} (e : W ≃ Fin k) (w : W → ℤ) (T : Finset ℕ) where
   first : T → W
   second : T → W
   last : T → W
@@ -196,7 +194,7 @@ private structure TriplePacking (n : ℕ) {k : ℕ} (e : W ≃ Fin k) (w : W →
   add : ∀ i, ActualLabel n e (first i) + ActualLabel n e (second i) = ActualLabel n e (last i)
   cover : ∀ i v, v ∈ group w i.val ↔ v = first i ∨ v = second i ∨ v = last i
 
-private theorem triple_packing_exists {n k : ℕ} {e : W ≃ Fin k} {w : W → ℤ}
+theorem triple_packing_exists {n k : ℕ} {e : W ≃ Fin k} {w : W → ℤ}
     (balance : Balanced n e w) {T : Finset ℕ}
     (sites : T ⊆ (magnitudes w).erase 0) (size : ∀ a ∈ T, (group w a).card = 3) :
     Nonempty (TriplePacking n e w T) := by
@@ -877,7 +875,7 @@ private def seed14Arcs : Finset (Fin 14 × Fin 14) :=
 
 private def baseLabel (i : Fin 5) : ℤ := (i.val : ℤ) + 1
 
-private def ofArcs {k : ℕ} (arcs : Finset (Fin k × Fin k)) : Digraph (Fin k) :=
+def ofArcs {k : ℕ} (arcs : Finset (Fin k × Fin k)) : Digraph (Fin k) :=
   ⟨fun u v => (u, v) ∈ arcs⟩
 
 private def arcWeight {k : ℕ} (arcs : Finset (Fin k × Fin k)) (i : Fin k) : ℤ :=
@@ -904,7 +902,7 @@ private theorem seed_attachment {k : ℕ} {arcs : Finset (Fin k × Fin k)}
       apply sum_congr rfl <;> intro i _ <;> exact ite_cond_congr rfl
   · simpa only [weight_eq] using sites
 
-private theorem edgeCount_ofArcs {k : ℕ} (arcs : Finset (Fin k × Fin k)) :
+theorem edgeCount_ofArcs {k : ℕ} (arcs : Finset (Fin k × Fin k)) :
     edgeCount (ofArcs arcs) = arcs.card := by
   classical
   unfold edgeCount

@@ -1,0 +1,716 @@
+/- GID: D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedFiveSites/OrderProfile
+   generality: I
+   mirror-B: D5/B/S3/Combinatorics/EdgeLabeling/DDMOGWeightedFiveSites/OrderProfile
+   mirror-E: none(waiver:external-open-problem-resolution)
+   anchors: []
+   utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedFiveSites/OrderProfile.five_sites_order_profile; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedFiveSites/OrderProfile.check_residual_profiles
+   digest: Exact five-site minima from ornament order eighteen onward. -/
+
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites.OrderProfile
+import Mathlib.Data.List.Sort
+
+/-! The five-site minimum in the original unshifted join of Definition 1.5
+and Question 1.11 of arXiv:2611.10196v1. -/
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFiveSites
+
+open Finset AceskaLortRippergerSparsest14
+open DDMOGThreeNodeOrnaments (Balanced group magnitudes edgeless_ddm)
+open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
+open DDMOGWeightedTwoSites.AttachmentBalance (balances)
+open DDMOGWeightedThreeSites.OrderBounds
+  (active mem_active active_card_sum card_magnitudes highLabelEquiv inNeighbors outNeighbors
+    weight_eq_neighbor_sums)
+open DDMOGWeightedThreeSites.Threshold (pad pad_attachment)
+open DDMOGWeightedThreeSites.Threshold.CoreData (label label_bijOn)
+open DDMOGWeightedFourSites
+  (degree_saturation site_sizes ActualLabel label_bounds site_bounds TriplePacking
+    triple_packing_exists sum_minimum sum_Ico_offset ofArcs edgeCount_ofArcs)
+
+private structure Triple where
+  first : ℕ
+  second : ℕ
+  last : ℕ
+
+private def Triple.labels (t : Triple) : List ℕ := [t.last, t.first, t.second]
+
+/-- The possible pair-side and singleton-side labels after allowing all slack in
+the extremal sum inequality to occur at one endpoint. -/
+private def pairPool (n k : ℕ) := List.range' (n + 1) (10 + (5 * k - (5 * n + 65)))
+private def singletonPool (n k : ℕ) :=
+  List.range' (n + k - 4 - (5 * k - (5 * n + 65))) (5 + (5 * k - (5 * n + 65)))
+
+private def pairings : List ℕ → List ℕ → List (List Triple)
+  | _, [] => [[]]
+  | pairs, z :: rest => pairs.flatMap fun x =>
+      let y := z - x
+      if x < y && pairs.contains y then
+        (pairings ((pairs.erase x).erase y) rest).map (Triple.mk x y z :: ·)
+      else []
+
+private theorem pairings_complete (first second : ℕ → ℕ) (zs pairs : List ℕ)
+    (disjoint : (zs.flatMap fun z => [first z, second z]).Nodup)
+    (ordered : ∀ z ∈ zs, first z < second z)
+    (balance : ∀ z ∈ zs, first z + second z = z)
+    (within : ∀ z ∈ zs, first z ∈ pairs ∧ second z ∈ pairs) :
+    (zs.map fun z => Triple.mk (first z) (second z) z) ∈ pairings pairs zs := by
+  induction zs generalizing pairs with
+  | nil => simp [pairings]
+  | cons z rest ih =>
+    have hx := (within z (by simp)).1
+    have hy := (within z (by simp)).2
+    have hab := ordered z (by simp)
+    have hy' : z - first z = second z := by have := balance z (by simp); omega
+    have hd := List.nodup_append.mp (show ([first z, second z] ++
+      rest.flatMap (fun y => [first y, second y])).Nodup from disjoint)
+    simp only [pairings, List.map_cons, List.mem_flatMap]
+    refine ⟨first z, hx, ?_⟩
+    have hc : pairs.contains (second z) = true := List.contains_iff_mem.mpr hy
+    simp only [hy', hab, hc, decide_true, Bool.and_self, ite_true, List.mem_map]
+    refine ⟨_, ih _ hd.2.1 (fun y hy => ordered y (by simp [hy]))
+      (fun y hy => balance y (by simp [hy])) ?_, rfl⟩
+    intro y hym
+    have hyMem := within y (by simp [hym])
+    have outside (u : ℕ) (hu : u ∈ [first y, second y]) :
+        first z ≠ u ∧ second z ≠ u := by
+      have hm : u ∈ rest.flatMap fun z => [first z, second z] :=
+        List.mem_flatMap.mpr ⟨y, hym, hu⟩
+      exact ⟨hd.2.2 _ (by simp) _ hm, hd.2.2 _ (by simp) _ hm⟩
+    obtain ⟨h₁, h₂⟩ := outside (first y) (by simp)
+    obtain ⟨h₃, h₄⟩ := outside (second y) (by simp)
+    exact ⟨(List.mem_erase_of_ne h₂.symm).mpr
+        ((List.mem_erase_of_ne h₁.symm).mpr hyMem.1),
+      (List.mem_erase_of_ne h₄.symm).mpr ((List.mem_erase_of_ne h₃.symm).mpr hyMem.2)⟩
+
+/-- Choose the signs of the first entries and force the last from the required sum. -/
+private def signedOrders (available : List ℕ) (total : ℤ) : ℕ → List (List ℤ)
+  | 0 => if total = 0 then [[]] else []
+  | 1 => if available.contains total.natAbs then [[total]] else []
+  | count + 2 => available.flatMap fun (a : ℕ) =>
+      [(a : ℤ), -(a : ℤ)].flatMap fun s =>
+        (signedOrders (available.erase a) (total - s) (count + 1)).map (s :: ·)
+
+private theorem signedOrders_complete (weights : List ℤ) (available : List ℕ)
+    (distinct : (weights.map Int.natAbs).Nodup)
+    (within : ∀ w ∈ weights, w.natAbs ∈ available) :
+    weights ∈ signedOrders available weights.sum weights.length := by
+  induction weights generalizing available with
+  | nil => simp [signedOrders]
+  | cons s rest ih =>
+    cases rest with
+    | nil => simpa [signedOrders] using within s (by simp)
+    | cons w tail =>
+      have hs := within s (by simp)
+      have nd := List.nodup_cons.mp distinct
+      have decision : s ∈ [(s.natAbs : ℤ), -(s.natAbs : ℤ)] := by
+        obtain h | h := Int.natAbs_eq s
+        · exact List.mem_cons.mpr (Or.inl h)
+        · exact List.mem_cons.mpr (Or.inr (List.mem_singleton.mpr h))
+      simp only [List.length_cons, List.sum_cons, signedOrders, List.mem_flatMap]
+      refine ⟨s.natAbs, hs, s, decision, List.mem_map.mpr ⟨w :: tail, ?_, rfl⟩⟩
+      rw [add_sub_cancel_left]
+      exact ih _ nd.2 fun t ht =>
+        (List.mem_erase_of_ne (fun he : t.natAbs = s.natAbs => nd.1 (he ▸ List.mem_map_of_mem ht))).mpr
+          (within t (List.mem_cons_of_mem _ ht))
+
+private def rowWeight (t : Triple) (s : ℤ) (a : ℕ) : ℤ :=
+  if a == t.last then -s else if a == t.first || a == t.second then s else 0
+
+private def weightAt (rows : List (Triple × ℤ)) (a : ℕ) : ℤ :=
+  match rows with
+  | [] => 0
+  | (t, s) :: rest => if (t.labels.contains a) then rowWeight t s a else weightAt rest a
+
+private theorem weightAt_eq {rows : List (Triple × ℤ)} {a : ℕ} {w : ℤ}
+    (hit : a ∈ rows.flatMap (fun r => r.1.labels))
+    (value : ∀ r ∈ rows, a ∈ r.1.labels → rowWeight r.1 r.2 a = w) :
+    weightAt rows a = w := by
+  induction rows with
+  | nil => simp at hit
+  | cons row rest ih =>
+    rcases row with ⟨t, s⟩
+    by_cases h : a ∈ t.labels
+    · simpa [weightAt, h] using value (t, s) (by simp) h
+    · simpa [weightAt, h] using ih (by simpa [h] using hit)
+        (fun r hr => value r (List.mem_cons_of_mem _ hr))
+
+/-- Store one signed weight per actual label. Zero denotes an unused label. -/
+private def table (hi : ℕ) (rows : List (Triple × ℤ)) : Array ℤ :=
+  Array.ofFn (n := hi + 1) fun i => weightAt rows i
+
+private def trace (weights : Array ℤ) : ℕ → ℕ → ℕ → Bool
+  | 0, _, _ => true
+  | fuel + 1, a, b =>
+      let c := ((a : ℤ) - weights[b]?.getD 0).toNat
+      c != a && c != b && weights[c]?.getD 0 != 0 && trace weights fuel b c
+
+private def passes (hi : ℕ) (rows : List (Triple × ℤ)) : Bool :=
+  let weights := table hi rows
+  let labels := (rows.flatMap fun r => r.1.labels).reverse
+  labels.all fun a => labels.any fun b => a != b && trace weights 12 a b
+
+private theorem passes_of_perm {X : Type} (p : Equiv.Perm X) (L : X → ℕ) (w : X → ℤ)
+    (hi : ℕ) (rows : List (Triple × ℤ))
+    (inj : Function.Injective L) (bound : ∀ x, L x ≤ hi) (nonzero : ∀ x, w x ≠ 0)
+    (fixed : ∀ x, p x ≠ x) (digon : ∀ x, p (p x) ≠ x)
+    (weight : ∀ x, w x = (L (p.symm x) : ℤ) - L (p x))
+    (labels : ∀ a, a ∈ rows.flatMap (fun r => r.1.labels) ↔ ∃ x, L x = a)
+    (lookup : ∀ x, weightAt rows (L x) = w x) :
+    passes hi rows = true := by
+  have readWeight (x : X) : (table hi rows)[L x]?.getD 0 = w x := by
+    rw [table, Array.getElem?_eq_getElem]
+    · rw [Array.getElem_ofFn]
+      exact lookup x
+    · simpa using Nat.lt_succ_of_le (bound x)
+  have walks (fuel : ℕ) (x : X) : trace (table hi rows) fuel (L x) (L (p x)) = true := by
+    induction fuel generalizing x with
+    | zero => rfl
+    | succ m ih =>
+      have step := weight (p x)
+      rw [p.symm_apply_apply] at step
+      have next : ((L x : ℤ) - w (p x)).toNat = L (p (p x)) := by omega
+      have h₁ : L (p (p x)) ≠ L x := fun e => digon x (inj e)
+      have h₂ : L (p (p x)) ≠ L (p x) := fun e => fixed (p x) (inj e)
+      simp [trace, readWeight, next, h₁, h₂, nonzero, ih]
+  simp only [passes, List.all_eq_true, List.any_eq_true, List.mem_reverse, labels,
+    Bool.and_eq_true, bne_iff_ne]
+  rintro a ⟨x, rfl⟩
+  exact ⟨L (p x), ⟨p x, rfl⟩, (fun e => fixed x (inj e.symm)), walks 12 x⟩
+
+private def searchProfile (n k : ℕ) : Bool :=
+  let signs := signedOrders (List.range' 1 n) 0 5
+  let pairSets := ((pairPool n k).sublistsLen 10).filter (fun xs => xs.sum ≤ 5 * (n + k) - 10)
+  let lastSets := ((singletonPool n k).sublistsLen 5).filter (fun xs => 10 * n + 55 ≤ xs.sum)
+  pairSets.any fun pairs =>
+    lastSets.any fun zs =>
+      decide (pairs.sum = zs.sum) &&
+      (pairings pairs zs).any fun triples =>
+        signs.any fun weights => passes (n + k) (triples.zip weights)
+
+private theorem search_complete {n k : ℕ} {pairs zs : List ℕ} (first second : ℕ → ℕ)
+    (sign : ℕ → ℤ)
+    (hpairs : pairs ∈ (pairPool n k).sublistsLen 10)
+    (hzs : zs ∈ (singletonPool n k).sublistsLen 5)
+    (lo : 10 * n + 55 ≤ zs.sum) (hi : pairs.sum ≤ 5 * (n + k) - 10)
+    (sameSum : pairs.sum = zs.sum)
+    (disjoint : (zs.flatMap fun z => [first z, second z]).Nodup)
+    (ordered : ∀ z ∈ zs, first z < second z)
+    (balance : ∀ z ∈ zs, first z + second z = z)
+    (within : ∀ z ∈ zs, first z ∈ pairs ∧ second z ∈ pairs)
+    (signsDistinct : (zs.map fun z => (sign z).natAbs).Nodup)
+    (signsWithin : ∀ z ∈ zs, (sign z).natAbs ∈ List.range' 1 n)
+    (signSum : (zs.map sign).sum = 0)
+    (passesRows : passes (n + k) (zs.map fun z => (Triple.mk (first z) (second z) z, sign z)) =
+      true) : searchProfile n k = true := by
+  have signs := signedOrders_complete (zs.map sign) (List.range' 1 n)
+    (by simpa only [List.map_map, Function.comp_def] using signsDistinct) (by
+      intro w hw
+      obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hw
+      exact signsWithin z hz)
+  rw [signSum, List.length_map, (List.mem_sublistsLen.mp hzs).2] at signs
+  have zipRows (l : List ℕ) :
+      (l.map fun z => Triple.mk (first z) (second z) z).zip (l.map sign) =
+        l.map (fun z => (Triple.mk (first z) (second z) z, sign z)) := by
+    induction l with
+    | nil => rfl
+    | cons z l ih => simp [ih]
+  simp only [searchProfile, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+    List.mem_filter]
+  exact ⟨pairs, ⟨hpairs, hi⟩, zs, ⟨hzs, lo⟩, sameSum, _, pairings_complete first second zs pairs
+    disjoint ordered balance within, _, signs, zipRows zs ▸ passesRows⟩
+
+set_option maxHeartbeats 0 in
+-- Kernel reduction visits every remaining signed packing.
+private theorem check_residual_profiles :
+    searchProfile 6 19 = false ∧ searchProfile 6 20 = false ∧ searchProfile 7 20 = false := by
+  decide +kernel
+
+private theorem sort_mem_choices {A : Finset ℕ} {a b c : ℕ}
+    (card : A.card = c) (subset : ∀ x ∈ A, x ∈ List.range' a b) :
+    A.sort ∈ (List.range' a b).sublistsLen c := by
+  apply List.mem_sublistsLen.mpr
+  refine ⟨List.sublist_of_subperm_of_sortedLE
+    (List.subperm_of_subset (A.sort_nodup _) (fun x hx => subset x (by simpa using hx)))
+    (A.pairwise_sort _).sortedLE (List.sortedLE_range' _ _ _), by simpa using card⟩
+
+private theorem sort_map_sum {M : Type} [AddCommMonoid M] (A : Finset ℕ) (f : ℕ → M) :
+    (A.sort.map f).sum = ∑ a ∈ A, f a := by
+  rw [← List.sum_toFinset f (A.sort_nodup _), Finset.sort_toFinset]
+
+private theorem sum_lower {A : Finset ℕ} {l d : ℕ} (card : A.card = d)
+    (lower : ∀ a ∈ A, l ≤ a) :
+    d * l + d * (d - 1) / 2 ≤ ∑ a ∈ A, a := by
+  simpa only [card, sum_Ico_offset] using (sum_minimum A l lower).1
+
+private theorem remove_sum_lower {A : Finset ℕ} {l d a : ℕ}
+    (card : A.card = d + 1) (lower : ∀ a ∈ A, l ≤ a) (ha : a ∈ A) :
+    a + (d * l + d * (d - 1) / 2) ≤ ∑ a ∈ A, a := by
+  have cut := sum_lower (A := A.erase a) (d := d) (by simp [card_erase_of_mem ha, card])
+    (fun x hx => lower x (mem_of_mem_erase hx))
+  rw [← add_sum_erase _ _ ha]
+  exact Nat.add_le_add_left cut a
+
+/-- Reflect the singleton labels to apply the same lower sum estimate to both sides. -/
+private theorem packing_bounds {A B : Finset ℕ} {n k : ℕ}
+    (cardA : A.card = 10) (cardB : B.card = 5)
+    (lower : ∀ a ∈ A, n + 1 ≤ a) (upper : ∀ b ∈ B, b ≤ n + k)
+    (sameSum : (∑ a ∈ A, a) = ∑ b ∈ B, b) :
+    n + 13 ≤ k ∧ 10 * n + 55 ≤ (∑ b ∈ B, b) ∧ (∑ a ∈ A, a) ≤ 5 * (n + k) - 10 ∧
+      (∀ a ∈ A, a ∈ pairPool n k) ∧ (∀ b ∈ B, b ∈ singletonPool n k) := by
+  let cutoff := n + k + 1
+  let reflect (b : ℕ) := cutoff - b
+  let R := B.image reflect
+  have complement (b : ℕ) (hb : b ∈ B) : reflect b + b = cutoff := by
+    have := upper b hb
+    dsimp [reflect, cutoff]
+    omega
+  have injective : Set.InjOn reflect B := fun b hb c hc eq => by
+    have := complement b hb
+    have := complement c hc
+    omega
+  have cardR : R.card = 5 := (card_image_of_injOn injective).trans cardB
+  have rLower (x : ℕ) (hx : x ∈ R) : 1 ≤ x := by
+    obtain ⟨b, hb, rfl⟩ := mem_image.mp hx
+    have := complement b hb
+    have := upper b hb
+    dsimp [cutoff] at *
+    omega
+  have rs : (∑ x ∈ R, x) + (∑ b ∈ B, b) = 5 * cutoff := by
+    rw [sum_image injective, ← sum_add_distrib]
+    simp [sum_congr rfl complement, cardB]
+  have loA := sum_lower cardA lower
+  have loR := sum_lower cardR rLower
+  norm_num [Nat.mul_add, cutoff] at loA loR rs
+  have order : n + 13 ≤ k := by omega
+  refine ⟨order, by omega, by omega, ?_, ?_⟩
+  · intro a ha
+    have bound := remove_sum_lower (d := 9) cardA lower ha
+    norm_num [Nat.mul_add] at bound
+    have := lower a ha
+    rw [pairPool, List.mem_range'_1]
+    omega
+  · intro b hb
+    have hR := mem_image_of_mem reflect hb
+    have bound := remove_sum_lower (d := 4) cardR rLower hR
+    norm_num at bound
+    have := complement b hb
+    have := upper b hb
+    dsimp [cutoff] at *
+    rw [singletonPool, List.mem_range'_1]
+    omega
+
+private theorem no_five_signed_sites_sum_zero {s : List ℤ}
+    (distinct : (s.map Int.natAbs).Nodup) (len : s.length = 5)
+    (small : ∀ a ∈ s, a.natAbs ∈ List.range' 1 5) (total : s.sum = 0) : False := by
+  have same : (s.map Int.natAbs).Perm (List.range' 1 5) := by
+    have sub := List.subperm_of_subset distinct (by
+      intro a ha
+      obtain ⟨w, hw, rfl⟩ := List.mem_map.mp ha
+      exact small w hw)
+    exact sub.perm_of_length_le (by simp [len])
+  have sumAbs : (s.map Int.natAbs).sum = 15 := same.sum_eq
+  have even (xs : List ℤ) : (2 : ℤ) ∣ ((xs.map Int.natAbs).sum : ℤ) - xs.sum := by
+    induction xs with
+    | nil => simp
+    | cons x tail ih =>
+      simp only [List.map_cons, List.sum_cons, Nat.cast_add]
+      rw [show (↑x.natAbs + ↑(tail.map Int.natAbs).sum - (x + tail.sum) : ℤ) =
+        (↑x.natAbs - x) + (↑(tail.map Int.natAbs).sum - tail.sum) by ring]
+      apply dvd_add _ ih
+      obtain h | h := Int.natAbs_eq x
+      · rw [← h, sub_self]
+        exact dvd_zero _
+      · exact ⟨(x.natAbs : ℤ), by omega⟩
+  have e := even s
+  rw [sumAbs, total] at e
+  norm_num at e
+
+
+section Structure
+
+variable {W : Type} [Fintype W]
+
+private theorem active_successor {H : Digraph W} {h : W → ℤ} {n : ℕ}
+    (oriented : Std.Asymm H.Adj) (high : ∀ x, (n : ℤ) < h x)
+    (bounded : ∀ x, |weight H h x| ≤ (n : ℤ))
+    (budget : edgeCount H ≤ (active (weight H h)).card) :
+    let X := ↥(active (weight H h))
+    ∃ p : Equiv.Perm X, (∀ x, p x ≠ x) ∧ (∀ x, p (p x) ≠ x) ∧
+      ∀ x : X, weight H h x = h (p.symm x) - h (p x) := by
+  classical
+  obtain ⟨_, unique, ends⟩ := degree_saturation high bounded budget
+  let X := ↥(active (weight H h))
+  have nextExists (x : X) : ∃ y : X, H.Adj x y := by
+    obtain ⟨y, hy, _⟩ := (unique x x.property).1
+    exact ⟨⟨y, (ends hy).2⟩, hy⟩
+  choose next arc using nextExists
+  have injective : Function.Injective next := by
+    intro x y eq
+    have hy := arc y
+    rw [← eq] at hy
+    exact Subtype.ext ((unique (next x) (next x).property).2.unique (arc x) hy)
+  let p : Equiv.Perm X := Equiv.ofBijective next (Finite.injective_iff_bijective.mp injective)
+  have step (x : X) : H.Adj x (p x) := arc x
+  refine ⟨p, ?_, ?_, ?_⟩
+  · intro x eq
+    have loop : H.Adj x x := by simpa only [eq] using step x
+    exact oriented.asymm _ _ loop loop
+  · intro x eq
+    exact oriented.asymm _ _ (step x) (by simpa only [eq] using step (p x))
+  · intro x
+    have pred : H.Adj (p.symm x) x := by
+      simpa only [p.apply_symm_apply] using step (p.symm x)
+    have inc : inNeighbors H x = {(p.symm x).val} := by
+      ext y
+      simpa [inNeighbors] using
+        (show H.Adj y x ↔ y = (p.symm x).val from
+          ⟨fun hy => (unique x x.property).2.unique hy pred, fun eq => eq.symm ▸ pred⟩)
+    have out : outNeighbors H x = {(p x).val} := by
+      ext y
+      simpa [outNeighbors] using
+        (show H.Adj x y ↔ y = (p x).val from
+          ⟨fun hy => (unique x x.property).1.unique hy (step x), fun eq => eq.symm ▸ step x⟩)
+    rw [weight_eq_neighbor_sums H h, inc, out, sum_singleton, sum_singleton]
+
+private theorem signed_total {w : W → ℤ} {n k : ℕ} {e : W ≃ Fin k}
+    (P : TriplePacking n e w ((magnitudes w).erase 0))
+    (zero : ∑ x : ↥(active w), w x = 0) :
+    ∑ i, P.sign i = 0 := by
+  classical
+  let T := (magnitudes w).erase 0
+  let L := ActualLabel n e
+  have group_sum (i : T) : (∑ x ∈ group w i.val, w x) = P.sign i := by
+    have cover : group w i.val = {P.first i, P.second i, P.last i} := by
+      ext x
+      simp [P.cover i x]
+    have h₁ : L (P.first i) < L (P.second i) := P.ordered i
+    have h₂ : L (P.second i) < L (P.last i) := by
+      have := (label_bounds (n := n) e (P.first i)).1
+      have := P.add i
+      dsimp [L] at *
+      omega
+    have h₁₂ : P.first i ≠ P.second i := fun eq => h₁.ne (congrArg L eq)
+    have h₂₃ : P.second i ≠ P.last i := fun eq => h₂.ne (congrArg L eq)
+    have h₁₃ : P.first i ≠ P.last i := fun eq => (h₁.trans h₂).ne (congrArg L eq)
+    rw [cover, sum_insert (by simp [h₁₂, h₁₃]), sum_insert (by simp [h₂₃]), sum_singleton,
+      P.first_weight, P.second_weight, P.last_weight]
+    omega
+  have group_active (i : T) : (active w).filter (fun x => (w x).natAbs = i.val) =
+      group w i.val := by
+    ext x
+    simp only [mem_filter, mem_active, group, mem_univ, true_and]
+    exact ⟨And.right, fun hx => ⟨fun h => (mem_erase.mp i.property).1
+      (by simpa [h] using hx.symm), hx⟩⟩
+  have regroup := sum_fiberwise_of_maps_to (s := active w) (t := T)
+    (g := fun x => (w x).natAbs)
+    (fun x hx => mem_erase.mpr ⟨by simpa using (mem_active w x).mp hx,
+      mem_image_of_mem _ (mem_univ x)⟩) w
+  have sums : (∑ i : T, ∑ x ∈ group w i.val, w x) = 0 := by
+    calc
+      _ = ∑ a ∈ T, ∑ x ∈ group w a, w x := sum_coe_sort T (fun a => ∑ x ∈ group w a, w x)
+      _ = ∑ x ∈ active w, w x := by
+        rw [← regroup]
+        exact sum_congr rfl fun a ha => congrArg (fun s => ∑ x ∈ s, w x) (group_active ⟨a, ha⟩).symm
+      _ = 0 := by simpa only [sum_coe_sort] using zero
+  simpa only [group_sum] using sums
+
+set_option maxHeartbeats 600000 in
+-- The same three image sets supply the cardinalities, balance sums and search inputs.
+private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W ≃ Fin k}
+    (P : TriplePacking n e w ((magnitudes w).erase 0))
+    (sites : ((magnitudes w).erase 0).card = 5)
+    (fit : ∀ x, (w x).natAbs ≤ n) (small : k ≤ 20)
+    (p : Equiv.Perm ↥(active w)) (fixed : ∀ x, p x ≠ x) (digon : ∀ x, p (p x) ≠ x)
+    (weight : ∀ x : ↥(active w), w x = (ActualLabel n e (p.symm x) : ℤ) - ActualLabel n e (p x)) :
+    False := by
+  classical
+  let T := (magnitudes w).erase 0
+  let L := ActualLabel n e
+  have linj : Function.Injective L := by
+    intro x y eq
+    apply e.injective
+    apply Fin.ext
+    exact Nat.add_left_cancel (Nat.add_right_cancel eq)
+  have sameSite {i j : T} {v : W} (hi : v ∈ group w i.val) (hj : v ∈ group w j.val) : i = j :=
+    Subtype.ext ((mem_filter.mp hi).2.symm.trans (mem_filter.mp hj).2)
+  have mf (i : T) := (P.cover i (P.first i)).mpr (Or.inl rfl)
+  have ms (i : T) := (P.cover i (P.second i)).mpr (Or.inr (Or.inl rfl))
+  have ml (i : T) := (P.cover i (P.last i)).mpr (Or.inr (Or.inr rfl))
+  let pair : T ⊕ T → W := Sum.elim P.first P.second
+  have pinj : Function.Injective (L ∘ pair) := by
+    intro i j eq
+    have h := linj eq
+    rcases i with i | i <;> rcases j with j | j <;> simp only [pair, Sum.elim_inl,
+      Sum.elim_inr] at h
+    · exact congrArg Sum.inl (sameSite (mf i) (h ▸ mf j))
+    · have ij := sameSite (mf i) (h ▸ ms j)
+      exact ((P.ordered i).ne (congrArg L (h.trans (congrArg P.second ij.symm)))).elim
+    · have ij := sameSite (ms i) (h ▸ mf j)
+      exact ((P.ordered i).ne' (congrArg L (h.trans (congrArg P.first ij.symm)))).elim
+    · exact congrArg Sum.inr (sameSite (ms i) (h ▸ ms j))
+  have linjLast : Function.Injective (L ∘ P.last) := fun i j eq =>
+    sameSite (ml i) (linj eq ▸ ml j)
+  let A := univ.image (L ∘ pair)
+  let B := univ.image (L ∘ P.last)
+  have cardA : A.card = 10 := by simp [A, T, card_image_of_injective _ pinj, sites]
+  have cardB : B.card = 5 := by simp [B, card_image_of_injective _ linjLast, sites]
+  have lower : ∀ a ∈ A, n + 1 ≤ a := by
+    intro a ha
+    obtain ⟨i, _, rfl⟩ := mem_image.mp ha
+    exact (label_bounds e (pair i)).1
+  have upper : ∀ b ∈ B, b ≤ n + k := by
+    intro b hb
+    obtain ⟨i, _, rfl⟩ := mem_image.mp hb
+    exact (label_bounds e (P.last i)).2
+  have sameSum : (∑ a ∈ A, a) = ∑ b ∈ B, b := by
+    rw [sum_image pinj.injOn, sum_image linjLast.injOn, Fintype.sum_sum_type]
+    change (∑ i : T, L (P.first i)) + (∑ i : T, L (P.second i)) = ∑ i : T, L (P.last i)
+    rw [← sum_add_distrib]
+    exact sum_congr rfl fun i _ => P.add i
+  obtain ⟨order, lo, hi, pairBound, lastBound⟩ := packing_bounds cardA cardB lower upper sameSum
+  have rangeOfSite (i : T) : i.val ∈ Icc 1 n := by
+    apply mem_Icc.mpr
+    exact site_bounds fit i.property
+  have baseSize : 5 ≤ n := by
+    have count := card_le_card (show T ⊆ Icc 1 n from fun i hi => rangeOfSite ⟨i, hi⟩)
+    simpa [T, sites, Nat.card_Icc] using count
+  have hT : T.Nonempty := card_pos.mp (sites.symm ▸ (by decide : 0 < 5))
+  have : Nonempty T := ⟨⟨hT.choose, hT.choose_spec⟩⟩
+  let iOf := Function.invFun (L ∘ P.last)
+  have lastOf (b : ℕ) (hb : b ∈ B) : L (P.last (iOf b)) = b := by
+    exact Function.invFun_eq (f := L ∘ P.last) (by
+      simpa only [B, mem_image, mem_univ, true_and] using hb)
+  have inv (i : T) : iOf (L (P.last i)) = i := Function.leftInverse_invFun linjLast i
+  let first (b : ℕ) := L (P.first (iOf b))
+  let second (b : ℕ) := L (P.second (iOf b))
+  let sign (b : ℕ) := P.sign (iOf b)
+  let zs := B.sort
+  have bz {b : ℕ} (hb : b ∈ zs) : b ∈ B := by simpa [zs] using hb
+  have signsDistinct : (zs.map fun z => (sign z).natAbs).Nodup := by
+    apply List.Nodup.map_on _ (B.sort_nodup _)
+    intro a ha b hb eq
+    have same : iOf a = iOf b := by
+      apply Subtype.ext
+      simpa only [sign, P.magnitude] using eq
+    rw [← lastOf a (bz ha), ← lastOf b (bz hb), same]
+  have signsWithin (z : ℕ) (_ : z ∈ zs) : (sign z).natAbs ∈ List.range' 1 n := by
+    have hz := mem_Icc.mp (rangeOfSite (iOf z))
+    simp only [sign, P.magnitude, List.mem_range'_1]
+    omega
+  have currentTotal : (∑ x : ↥(active w), w x) = 0 := by
+    simp only [weight, sum_sub_distrib]
+    rw [Equiv.sum_comp p.symm (fun x : ↥(active w) => (L x : ℤ)),
+      Equiv.sum_comp p (fun x : ↥(active w) => (L x : ℤ)), sub_self]
+  have signSum : (zs.map sign).sum = 0 := by
+    rw [sort_map_sum, sum_image linjLast.injOn]
+    simpa [Function.comp_def, sign, inv] using signed_total P currentTotal
+  have baseStrict : 6 ≤ n := by
+    by_contra! smallBase
+    have eq : n = 5 := by omega
+    apply no_five_signed_sites_sum_zero (s := zs.map sign)
+    · simpa only [List.map_map, Function.comp_def] using signsDistinct
+    · simp [zs, cardB]
+    · intro a ha
+      obtain ⟨z, hz, rfl⟩ := List.mem_map.mp ha
+      simpa only [eq] using signsWithin z hz
+    · exact signSum
+  have passRows : passes (n + k) (zs.map fun z => (Triple.mk (first z) (second z) z, sign z)) =
+      true := by
+    let rows := zs.map fun z => (Triple.mk (first z) (second z) z, sign z)
+    let L' (x : ↥(active w)) := L x
+    have labels (a : ℕ) : a ∈ rows.flatMap (fun r => r.1.labels) ↔
+        ∃ x : ↥(active w), L' x = a := by
+      simp only [rows, List.mem_flatMap, List.mem_map, exists_exists_and_eq_and, Triple.labels,
+        List.mem_cons, List.not_mem_nil, or_false]
+      constructor
+      · have groupActive {i : T} {x : W} (hx : x ∈ group w i.val) : x ∈ active w :=
+          (mem_active w x).mpr fun h => (mem_erase.mp i.property).1
+            (by simpa [h] using (mem_filter.mp hx).2.symm)
+        rintro ⟨z, hz, he | he | he⟩
+        · exact ⟨⟨P.last (iOf z), groupActive (ml (iOf z))⟩, (lastOf z (bz hz)).trans he.symm⟩
+        · exact ⟨⟨P.first (iOf z), groupActive (mf (iOf z))⟩, he.symm⟩
+        · exact ⟨⟨P.second (iOf z), groupActive (ms (iOf z))⟩, he.symm⟩
+      · rintro ⟨x, rfl⟩
+        let i : T := ⟨(w x).natAbs, mem_erase.mpr ⟨by simpa using (mem_active w x).mp x.property,
+          mem_image_of_mem _ (mem_univ x.val)⟩⟩
+        have iz : L (P.last i) ∈ zs := by
+          simp [zs, B]
+        refine ⟨L (P.last i), iz, ?_⟩
+        have hc := (P.cover i x).mp (mem_filter.mpr ⟨mem_univ _, rfl⟩)
+        simp only [first, second, inv]
+        exact hc.elim (fun eq => Or.inr (Or.inl (congrArg L eq))) (fun h =>
+          h.elim (fun eq => Or.inr (Or.inr (congrArg L eq))) (fun eq => Or.inl (congrArg L eq)))
+    apply passes_of_perm p L' (fun x => w x) (n + k) rows
+      (fun _ _ h => Subtype.ext (linj h)) (fun x => (label_bounds e x).2)
+      (fun x => (mem_active w x).mp x.property) fixed digon weight labels
+    intro x
+    apply weightAt_eq ((labels (L' x)).mpr ⟨x, rfl⟩)
+    intro r hr _
+    obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hr
+    have lastEq := lastOf z (bz hz)
+    dsimp [rowWeight]
+    simp only [beq_iff_eq, Bool.or_eq_true]
+    split
+    · rename_i eq
+      have hx : x.val = P.last (iOf z) := linj (eq.trans lastEq.symm)
+      change -sign z = w x
+      rw [show w x = w (P.last (iOf z)) from congrArg w hx, P.last_weight]
+    · split
+      · rename_i eq
+        rcases eq with eq | eq
+        · exact ((congrArg w (linj eq)).trans (P.first_weight _)).symm
+        · exact ((congrArg w (linj eq)).trans (P.second_weight _)).symm
+      · rename_i noLast noPair
+        have hit := ‹L' x ∈ (Triple.mk (first z) (second z) z).labels›
+        simp only [Triple.labels, List.mem_cons, List.not_mem_nil, or_false] at hit
+        exact (hit.elim noLast noPair).elim
+  have accepted : searchProfile n k = true := by
+    apply search_complete first second sign (sort_mem_choices cardA pairBound)
+      (sort_mem_choices cardB lastBound) _ _ _ _ _ _ _ signsDistinct signsWithin signSum passRows
+    · simpa only [List.map_id] using le_trans lo (sort_map_sum B id).ge
+    · simpa only [List.map_id] using le_trans (sort_map_sum A id).le hi
+    · simpa only [List.map_id] using
+        (sort_map_sum A id).trans (sameSum.trans (sort_map_sum B id).symm)
+    · apply List.nodup_flatMap.mpr
+      refine ⟨fun z _ => by simpa [first, second] using (P.ordered (iOf z)).ne, ?_⟩
+      refine (List.pairwise_iff_getElem.mpr fun i j hi hj ij => ?_)
+      let a := zs[i]
+      let b := zs[j]
+      have ha : a ∈ zs := List.getElem_mem hi
+      have hb : b ∈ zs := List.getElem_mem hj
+      have hab : a ≠ b := List.pairwise_iff_getElem.mp (B.sort_nodup _) i j hi hj ij
+      change List.Disjoint [first a, second a] [first b, second b]
+      rw [List.disjoint_left]
+      intro v hv hv'
+      have iaNe : iOf a ≠ iOf b := fun eq => hab
+        ((lastOf a (bz ha)).symm.trans (eq ▸ lastOf b (bz hb)))
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hv hv'
+      rcases hv with hv | hv <;> rcases hv' with hv' | hv'
+      · exact iaNe (Sum.inl.inj (pinj (hv.symm.trans hv')))
+      · exact Sum.noConfusion (pinj (a₁ := Sum.inl (iOf a))
+          (a₂ := Sum.inr (iOf b)) (hv.symm.trans hv'))
+      · exact Sum.noConfusion (pinj (a₁ := Sum.inr (iOf a))
+          (a₂ := Sum.inl (iOf b)) (hv.symm.trans hv'))
+      · exact iaNe (Sum.inr.inj (pinj (hv.symm.trans hv')))
+    · exact fun z _ => P.ordered (iOf z)
+    · exact fun z hz => (P.add (iOf z)).trans (lastOf z (bz hz))
+    · intro z _
+      have f : first z ∈ A := mem_image_of_mem (L ∘ pair) (mem_univ (Sum.inl (iOf z)))
+      have s : second z ∈ A := mem_image_of_mem (L ∘ pair) (mem_univ (Sum.inr (iOf z)))
+      exact ⟨by simpa only [mem_sort] using f, by simpa only [mem_sort] using s⟩
+  have profiles : (n = 6 ∧ k = 19) ∨ (n = 6 ∧ k = 20) ∨ (n = 7 ∧ k = 20) := by omega
+  obtain ⟨c₁, c₂, c₃⟩ := check_residual_profiles
+  rcases profiles with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · rw [c₁] at accepted
+    cases accepted
+  · rw [c₂] at accepted
+    cases accepted
+  · rw [c₃] at accepted
+    cases accepted
+
+private theorem sixteen_le_of_small_order {V : Type} [Fintype V] {G : Digraph V} {g : V → ℤ}
+    {H : Digraph W} {h : W → ℤ} (hg : IsDDMLabeling G g)
+    (ha : UnshiftedAttachment 5 G g H h) (small : Fintype.card W ≤ 20) :
+    16 ≤ edgeCount H := by
+  classical
+  by_contra! short
+  let n := Fintype.card V
+  let w := weight H h
+  obtain ⟨labels, _, oriented, admissible, balance, sites⟩ := (unshiftedAttachment_iff hg).mp ha
+  obtain ⟨e, he⟩ := highLabelEquiv rfl labels
+  obtain ⟨bal, fit⟩ := balances hg admissible balance e he
+  have high (x : W) : (n : ℤ) < h x := by
+    have := (labels.mapsTo (Set.mem_univ x)).1
+    omega
+  have bounded (x : W) : |w x| ≤ (n : ℤ) := by
+    rw [← Int.natCast_natAbs]
+    exact_mod_cast fit x
+  have hsites : ((magnitudes w).erase 0).card = 5 := (card_magnitudes w).trans sites
+  obtain ⟨many, exactSize⟩ := site_sizes e bal hsites
+  have budget : edgeCount H ≤ (active w).card := by
+    change 3 * 5 ≤ (active w).card at many
+    omega
+  obtain ⟨p, fixed, digon, recurrence⟩ := active_successor oriented high bounded budget
+  have saturated : (active w).card = edgeCount H := (degree_saturation high bounded budget).1
+  have exactActive : (active w).card ≤ 3 * 5 := by omega
+  obtain ⟨P⟩ := triple_packing_exists bal subset_rfl (exactSize exactActive)
+  apply no_small_saturated_packing P hsites fit small p fixed digon
+  intro x
+  simpa only [← he] using recurrence x
+
+end Structure
+
+
+private def baseLabel {n : ℕ} (v : Fin n) : ℤ := (v.val : ℤ) + 1
+
+private def arcWeight {k : ℕ} (n : ℕ) (arcs : Finset (Fin k × Fin k)) (x : Fin k) : ℤ :=
+  (∑ y, if (y, x) ∈ arcs then label n y else 0) -
+    (∑ y, if (x, y) ∈ arcs then label n y else 0)
+
+private theorem seed_attachment {n k : ℕ} {arcs : Finset (Fin k × Fin k)}
+    (oriented : ∀ u v : Fin k, (u, v) ∈ arcs → (v, u) ∈ arcs → False)
+    (bounded : ∀ x, arcWeight n arcs x = 0 ∨ ∃ v : Fin n, |arcWeight n arcs x| = baseLabel v)
+    (balance : ∀ v : Fin n,
+      (∑ x, if arcWeight n arcs x = baseLabel v then label n x else 0) =
+        ∑ x, if arcWeight n arcs x = -baseLabel v then label n x else 0)
+    (sites : ((univ.image fun x => |arcWeight n arcs x|).erase 0).card = 5) :
+    UnshiftedAttachment 5 ⊥ (@baseLabel n) (ofArcs arcs) (label n) := by
+  have weight_eq (x : Fin k) : weight (ofArcs arcs) (label n) x = arcWeight n arcs x := by
+    unfold weight arcWeight
+    simp only [Set.mem_ofPred_eq, ofArcs]
+    congr 1 <;> apply sum_congr rfl <;> intro y _ <;> exact ite_cond_congr rfl
+  refine (unshiftedAttachment_iff (edgeless_ddm n)).mpr
+    ⟨by simpa using label_bijOn n k, asymm_def.mpr (by simp), ⟨oriented⟩, ?_, ?_, ?_⟩
+  · simpa only [weight_eq, baseLabel] using bounded
+  · intro v
+    simp only [weight_eq]
+    convert balance v using 1 <;>
+      apply sum_congr rfl <;> intro x _ <;> exact ite_cond_congr rfl
+  · simpa only [weight_eq] using sites
+
+/-- Actual labels are the indices plus six. -/
+private def arcs18 : Finset (Fin 18 × Fin 18) :=
+  {(0, 9), (1, 4), (1, 8), (2, 5), (3, 16), (4, 6), (5, 7), (6, 0), (7, 8), (8, 15),
+    (9, 2), (13, 14), (14, 17), (15, 3), (16, 1), (17, 13)}
+
+/-- Actual labels are the indices plus seven. -/
+private def arcs21 : Finset (Fin 21 × Fin 21) :=
+  {(0, 19), (1, 17), (2, 13), (3, 18), (4, 12), (6, 9), (7, 20), (8, 6), (9, 4), (12, 8),
+    (13, 1), (17, 7), (18, 0), (19, 2), (20, 3)}
+
+/-- The universal five-site bound is fifteen arcs and improves to sixteen
+through ornament order twenty. The bound is sharp at every order from
+eighteen onward, with both ranges attained over edgeless bases. -/
+theorem five_sites_order_profile :
+    (∀ {V W : Type} [Fintype V] [Fintype W] {G : Digraph V} {g : V → ℤ}
+      {H : Digraph W} {h : W → ℤ}, IsDDMLabeling G g → UnshiftedAttachment 5 G g H h →
+      15 ≤ edgeCount H ∧ (Fintype.card W ≤ 20 → 16 ≤ edgeCount H)) ∧
+    (∀ k : ℕ, 18 ≤ k → ∃ n : ℕ, ∃ H : Digraph (Fin k),
+      IsDDMLabeling (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1) ∧
+      UnshiftedAttachment 5 (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1)
+        H (label n) ∧
+      edgeCount H = if k ≤ 20 then 16 else 15) := by
+  refine ⟨fun hg ha => ⟨DDMOGWeightedThreeSites.Scaled.scaled_site_counts.1 hg ha,
+    sixteen_le_of_small_order hg ha⟩, ?_⟩
+  intro k hk
+  by_cases small : k ≤ 20
+  · have seed : UnshiftedAttachment 5 ⊥ (@baseLabel 5) (ofArcs arcs18) (label 5) :=
+      seed_attachment (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    obtain ⟨ha, hc⟩ := pad_attachment (edgeless_ddm 5) seed hk
+    refine ⟨5, pad (ofArcs arcs18) (Fin.castLEEmb hk), edgeless_ddm 5, by simpa [Fintype.card_fin] using ha, ?_⟩
+    simp only [hc, small, ite_true, edgeCount_ofArcs]
+    decide +kernel
+  · have h21 : 21 ≤ k := by omega
+    have seed : UnshiftedAttachment 5 ⊥ (@baseLabel 6) (ofArcs arcs21) (label 6) :=
+      seed_attachment (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    obtain ⟨ha, hc⟩ := pad_attachment (edgeless_ddm 6) seed h21
+    refine ⟨6, pad (ofArcs arcs21) (Fin.castLEEmb h21), edgeless_ddm 6, by simpa [Fintype.card_fin] using ha, ?_⟩
+    simp only [hc, small, ite_false, edgeCount_ofArcs]
+    decide +kernel
+
+#print axioms five_sites_order_profile
+
+end D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFiveSites
