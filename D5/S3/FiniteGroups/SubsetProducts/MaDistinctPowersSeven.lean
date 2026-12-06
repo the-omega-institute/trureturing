@@ -91,7 +91,7 @@ private theorem arrange_generators5 {G : Type*} [Group G] [Finite G]
   · exact arrange_small_generators5 h g hlt x hx hz
   · exact arrange_generator_block g x hx hz block5
       (fun u _ => arrange_large5 (Nat.le_of_not_gt hlt) (order_coprime_210 h g) u)
- 
+
 end GroupCoordinates
 
 private noncomputable def placeFive : Fin 5 ⊕ Fin 2 ≃ Fin 7 :=
