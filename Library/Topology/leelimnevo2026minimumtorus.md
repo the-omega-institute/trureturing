@@ -2808,7 +2808,31 @@ modulo the plane on spokes oriented away from it. The
 transverse part of a coherent cycle's signed area is linear in
 its exceptional spoke coefficients. It cancels in the cap
 against the same contribution of the filling triangles, so the
-cap has rank at most one. The unsettled rank-six minimum
+cap has rank at most one. The other rank-six minimum
 carriers have four or five exterior faces.
 
 [Six-face carrier exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454779140)
+
+The rank-six case with five exterior carrier faces is also
+excluded. There is one additional filling triangle beyond
+the carrier. If it has periods outside the carrier plane,
+any localization using its boundary contains at least two
+of those edges, and the potential extends across the third.
+Subtracting the triangle removes the transverse periods
+without changing the signed cap.
+
+With four exterior faces, the same eight-vertex torus leaves
+two additional filling triangles. They can be removed by
+coherent transfer unless a common transverse edge cancels,
+leaving one transverse edge from each triangle. A shared
+endpoint reduces to the exceptional-spoke area calculation.
+For disjoint surviving edges, any coherent cycle using one
+uses both. The signed area modulo the alternating square of
+the carrier period plane then depends only on the potentials
+at their four endpoints. Pairwise coherence of the triangle
+localizations fixes a common endpoint-area vector. All
+remaining transverse areas, including the filling corrections,
+therefore span at most one dimension. The full cap has rank
+at most two, excluding exterior boundary rank six.
+
+[Complete rank-six exclusion and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454991474)
