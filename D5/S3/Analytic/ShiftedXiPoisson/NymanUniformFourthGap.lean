@@ -120,7 +120,7 @@ private theorem positiveRemainder_eq_simplex_power (n k : ℕ) (a : Fin (n + 1) 
   linear_combination hfactor
 
 /-- The exact affine power identity on the tetrahedron in coordinate volume. -/
-private theorem positiveRemainder_four_eq_simplex_power (k : ℕ) (z₀ z₁ z₂ z₃ : ℝ) :
+theorem positiveRemainder_four_eq_simplex_power (k : ℕ) (z₀ z₁ z₂ z₃ : ℝ) :
     positiveRemainder [z₀, z₁, z₂, z₃] k 0 =
       ((k : ℝ) + 1) * ((k : ℝ) + 2) * ((k : ℝ) + 3) *
         ∫ x : Fin 3 → ℝ in simplexCoords 4,
@@ -384,10 +384,10 @@ private theorem zero_face_average_weighted_bound :
       _ ≤ 1 + R := by linarith [not_le.mp hra]
       _ ≤ _ := le_max_left _ _
 
-private noncomputable def uniformPower (a : Fin 3 → ℝ) (k : ℕ) (r : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+noncomputable def uniformPower (a : Fin 3 → ℝ) (k : ℕ) (r : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   ((∑ i, x i * exp (a i / (k : ℝ))) + (1 - ∑ i, x i) * r) ^ k
 
-private theorem uniformPower_continuous (a : Fin 3 → ℝ) (k : ℕ) (r : ℝ) :
+theorem uniformPower_continuous (a : Fin 3 → ℝ) (k : ℕ) (r : ℝ) :
     Continuous (uniformPower a k r) := by
   unfold uniformPower
   fun_prop
@@ -484,7 +484,7 @@ private theorem uniformPower_le_exp (a x : Fin 3 → ℝ) (k : ℕ) {r M : ℝ}
   refine ⟨pow_nonneg hZ _, (pow_le_pow_left₀ hZ hZE _).trans_eq ?_⟩
   rw [← exp_nat_mul, mul_div_cancel₀ _ hK.ne']
 
-private theorem tetrahedron_volume_real : (volume (simplexCoords 4)).toReal = 1 / 6 := by
+theorem tetrahedron_volume_real : (volume (simplexCoords 4)).toReal = 1 / 6 := by
   have hv : volume (simplexCoords 4) = (6 : ℝ≥0∞)⁻¹ := by
     simpa [Nat.factorial_succ] using simplex_volume 3
   rw [hv, ENNReal.toReal_inv]
@@ -581,10 +581,10 @@ private theorem uniformPower_integral_error (a : Fin 3 → ℝ) {M : ℝ}
         convert hh using 1 <;> ring
       _ ≤ _ := div_le_div_of_nonneg_right (le_add_of_nonneg_left (by positivity)) hK.le
 
-private noncomputable def uniformNormalization (k : ℕ) : ℝ :=
+noncomputable def uniformNormalization (k : ℕ) : ℝ :=
   ((k : ℝ) + 1) * ((k : ℝ) + 2) * ((k : ℝ) + 3) / (k : ℝ) ^ 3
 
-private theorem uniformNormalization_bounds (k : ℕ) (hk : 0 < k) :
+theorem uniformNormalization_bounds (k : ℕ) (hk : 0 < k) :
     0 ≤ uniformNormalization k ∧
       uniformNormalization k ≤ 24 ∧ |uniformNormalization k - 1| ≤ 23 / (k : ℝ) := by
   have hK : 0 < (k : ℝ) := by exact_mod_cast hk
