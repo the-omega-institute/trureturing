@@ -450,34 +450,7 @@ jobs:
               tool=http:trureturing-lean-report
               "${inspector_mise[@]}" install "$tool"
               inspector=$("${inspector_mise[@]}" which trureturing-lean-report --tool "$tool")
-              test -z "$(git ls-files -- tools)"
-              test ! -e Meta/lean-report-slot && test ! -L Meta/lean-report-slot
-              mkdir -p build
-              stage=$(mktemp -d "$PWD/build/benchmark-reference-seed.XXXXXX")
-              if [[ -e tools || -L tools ]]; then
-                mv -- tools "$stage/tools"
-              fi
-              restore() {
-                rm -rf -- tools Meta/lean-report-slot
-                if [[ -e "$stage/tools" || -L "$stage/tools" ]]; then
-                  mv -- "$stage/tools" tools
-                fi
-                if [[ -e "$stage/tools-release.json" || -L "$stage/tools-release.json" ]]; then
-                  mv -- "$stage/tools-release.json" Meta/tools-release.json
-                fi
-                rm -rf -- "$stage"
-              }
-              trap restore EXIT
-              if [[ -e Meta/tools-release.json || -L Meta/tools-release.json ]]; then
-                mv -- Meta/tools-release.json "$stage/tools-release.json"
-              fi
-              mkdir Meta/lean-report-slot
-              cp "$control/Meta/lean-report-slot/mise.toml" Meta/lean-report-slot/mise.toml
-              test -d "$area/prepared-lake-config" && test ! -L "$area/prepared-lake-config"
-              mkdir -p tools/lean-inspector-reg/.lake
-              cp -R -p "$area/prepared-lake-config" tools/lean-inspector-reg/.lake/config
-              export TRURETURING_REG_CONFIG_DIR="$control/.config/mise/conf.d"
-              "$seed" seed "$PWD" "$area" "$SCOPE" "$workspace" "$inspector"
+              "$seed" seed-workspace "$PWD" "$area" "$SCOPE" "$workspace" "$inspector" "$control"
             )
           fi
       - uses: actions/upload-artifact@v6
