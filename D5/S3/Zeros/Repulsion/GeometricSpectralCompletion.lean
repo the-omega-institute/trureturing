@@ -57,7 +57,7 @@ private theorem weight_sum (r : ℝ) (D : ℕ) (hD : 2 ≤ D) :
   have hd : (D : ℝ) ≠ 0 := by exact_mod_cast (show D ≠ 0 by omega)
   have hden : 1 - ((D : ℝ)-1)/D = (D : ℝ)⁻¹ := by
     field_simp
-    <;> ring
+    ring
   have hval : r / D * (1 - ((D : ℝ)-1)/D)⁻¹ = r := by
     rw [hden, inv_inv, div_mul_cancel₀ r hd]
   change HasSum (fun n : ℕ => r / D * (((D : ℝ)-1)/D)^n) r
@@ -111,7 +111,7 @@ private theorem weight_closed (r : ℝ) (D : ℕ) (hD : 2 ≤ D) (n : ℕ) :
   ring
 
 private theorem disjoint_weights (r : ℝ) (N : ℕ) (hr : 0 < r)
-    (hN : 3 ≤ N) (hodd : Odd N) (i j : ℕ) :
+    (hN : 2 ≤ N) (i j : ℕ) :
     weight r N i ≠ weight r (N+1) j := by
   intro he
   rw [weight_closed r N (by omega) i,
@@ -125,20 +125,29 @@ private theorem disjoint_weights (r : ℝ) (N : ℕ) (hr : 0 < r)
   have hcross := (div_eq_div_iff (pow_ne_zero _ hn) (pow_ne_zero _ hm)).mp heq
   have hnat : (N-1)^i * (N+1)^(j+1) = (N+1-1)^j * N^(i+1) := by
     exact_mod_cast hcross
-  have hmEven : Even (N+1) := by
-    rcases hodd with ⟨k, hk⟩
-    exact ⟨k+1, by omega⟩
-  have heven : Even ((N-1)^i * (N+1)^(j+1)) :=
-    (hmEven.pow_of_ne_zero (by omega)).mul_left _
-  have hod : Odd ((N+1-1)^j * N^(i+1)) := by
-    simpa only [Nat.add_sub_cancel] using hodd.pow.mul hodd.pow
-  rw [← hnat] at hod
-  exact (Nat.not_even_iff_odd.mpr hod) heven
+  rcases Nat.even_or_odd N with hEven | hOdd
+  · have hright : Even ((N+1-1)^j * N^(i+1)) :=
+      (hEven.pow_of_ne_zero (by omega)).mul_left _
+    obtain ⟨k, hk⟩ := hEven
+    have hmOdd : Odd (N-1) := ⟨k-1, by omega⟩
+    have hpOdd : Odd (N+1) := ⟨k, by omega⟩
+    have hleft : Odd ((N-1)^i * (N+1)^(j+1)) := hmOdd.pow.mul hpOdd.pow
+    rw [← hnat] at hright
+    exact (Nat.not_even_iff_odd.mpr hleft) hright
+  · have hmEven : Even (N+1) := by
+      rcases hOdd with ⟨k, hk⟩
+      exact ⟨k+1, by omega⟩
+    have heven : Even ((N-1)^i * (N+1)^(j+1)) :=
+      (hmEven.pow_of_ne_zero (by omega)).mul_left _
+    have hod : Odd ((N+1-1)^j * N^(i+1)) := by
+      simpa only [Nat.add_sub_cancel] using hOdd.pow.mul hOdd.pow
+    rw [← hnat] at hod
+    exact (Nat.not_even_iff_odd.mpr hod) heven
 
 /-- A common infinite simple-pair support with exact mass, target avoidance,
 local finiteness and a strict tail bound at every positive squared-height cutoff. -/
 theorem exists_completion (r H b : ℝ) (N : ℕ) (hr : 0 < r) (hH : 0 ≤ H)
-    (hN : 3 ≤ N) (hodd : Odd N) (hstart : r / N < 1 / (H+1/4)) :
+    (hN : 2 ≤ N) (hstart : r / N < 1 / (H + 1 / 4)) :
     ∃ s : ℕ → ℝ,
       (∀ n, H < s n ∧ s n ≠ b) ∧ StrictMono s ∧
       (∀ X : ℝ, {n | s n ≤ X}.Finite) ∧
@@ -156,7 +165,7 @@ theorem exists_completion (r H b : ℝ) (N : ℕ) (hr : 0 < r) (hH : 0 ≤ H)
       obtain ⟨i, hi⟩ := ha
       refine ⟨N+1, by omega, by omega, le_rfl, ?_⟩
       intro j hj
-      apply disjoint_weights r N hr hN hodd i j
+      apply disjoint_weights r N hr hN i j
       apply inv_injective
       simp only [ordinate, one_div] at hi hj
       linarith

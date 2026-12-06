@@ -27,7 +27,7 @@ internal sealed class GeometricSpectralCompletionDocument : IScribeDocumentDefin
         All("r", Real, All("H", Real, All("b", Real, All("N", Nat,
         Seq(Open,
             D(0), Lt, Id("r"), Land, Sp, D(0), Le, Sp, Id("H"), Land, Sp,
-            D(3), Le, Sp, Id("N"), Land, Sp, Call("Odd", Id("N")), Land, Sp,
+            D(2), Le, Sp, Id("N"), Land, Sp,
             Frac, Grp(Id("r")), Grp(Id("N")), Lt,
             Frac, Grp(D(1)), Grp(Id("H"), Plus, Quarter), Close,
             Rightarrow, Sp, Exists, Sp, Id("s"), Colon, Nat, To, Sp, Real, Comma, Sp,
@@ -71,8 +71,9 @@ internal sealed class GeometricSpectralCompletionDocument : IScribeDocumentDefin
                         "The two weight ranges are disjoint. Indeed, write M=N+1. "
                         + "An equality between their normalized weights would give "
                         + "(M-1)^i*N^(j+1)=(N-1)^j*M^(i+1). "
-                        + "Since N is odd and M is even, the left side is odd and the right "
-                        + "side even. Hence one entire squared-ordinate sequence avoids the "
+                        + "If N is odd the left side is odd and the right side even; "
+                        + "if N is even the left side is even and the right side odd. "
+                        + "Hence one entire squared-ordinate sequence avoids the "
                         + "prescribed real target b. No positivity assumption on b is required.")),
                     Paragraph(Text(
                         "For each K>0 choose the first j with s(j)>K. All preceding "

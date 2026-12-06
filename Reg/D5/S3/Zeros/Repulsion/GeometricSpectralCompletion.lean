@@ -26,7 +26,7 @@ private def actual : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law R := ∀ (r H b : ℝ) (N : ℕ) (_hr : 0 < r) (_hH : 0 ≤ H)
-    (_hN : 3 ≤ N) (_hodd : Odd N) (_hstart : r / N < 1 / (H+1/4)),
+    (_hN : 2 ≤ N) (_hstart : r / N < 1 / (H+1/4)),
     ∃ s : ℕ → ℝ,
       (∀ n, H < s n ∧ s n ≠ b) ∧ StrictMono s ∧
       (∀ X : ℝ, {n | s n ≤ X}.Finite) ∧
@@ -42,7 +42,7 @@ private def rejected : Realization signature :=
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨s, hs, _, _, _, ht⟩ :=
-    h 1 0 0 3 (by norm_num) le_rfl (by omega) (by decide) (by norm_num)
+    h 1 0 0 2 (by norm_num) le_rfl (by omega) (by norm_num)
   have hn (n : ℕ) : 0 ≤ (if (1 : ℝ) < s n then 2/(s n+1/4) else 0) := by
     split_ifs
     · have hp := (hs n).1
@@ -92,9 +92,9 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[0, 1, 2, 3]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
+      path := #["body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg", "arg", "arg", "arg", "body", "body", "arg", "arg"]
-      stateBinder := 10
+      stateBinder := 9
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
