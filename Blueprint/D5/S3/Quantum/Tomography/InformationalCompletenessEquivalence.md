@@ -22,6 +22,16 @@ The observer signature records the real trace expectation of every centered effe
 
 For separately symmetric extensions of two state spaces, informationally complete prefix measurements extract a common physical product pair for finitely many global polynomial inequalities. The finite error at fixed retained degrees is of order 1/n_A+1/n_B, where n_A and n_B are the extension sizes. The conditional tensor expansion cancels its linear term, and hypergeometric variance controls the remainder. This gives completeness for the bilateral hierarchy posed by Plávala. The Library proof also gives a one-sided finite rate and an exact binary finite-level gap. For a single binary polynomial with maximum zero attained only at an interior bias and with even contact order m there, the largest positive shift that leaves level n feasible is of order n to the power minus m.
 
+## Gate and idle identification at fixed circuit depth
+
+When spectator operations are fixed, even correlated preparation and readout give one linear tester on the target channel. Signed rotation averages isolate its matrix units. If the tester sees a nonzero translation and the gate linear block is invertible, the signed probabilities recover the gate and idle linear blocks and fix both translations up to a common scalar. With mandatory endpoint gates the worst-case depth is five, or four when the effective gate moment has nonzero translation.
+
+When the gate linear block is singular, six layers recover the idle on the reachable affine space if the tester sees signed gate outputs and at least one translation is nonzero. A rank-one gate can have a full reachable space and still require six layers. With a proper reachable space, idle changes outside it stay hidden at every depth. Under a fixed thermal model such changes can alter the entropy increase of a coherent idle input at the same Hamiltonian and bath temperature.
+
+## Variable depth with a randomized spectator suffix
+
+A fixed randomized spectator suffix gives a common local state and effect even when the probe length varies. With invertible gate and idle blocks and nonzero local preparation and readout vectors, three probe moments are sufficient and necessary in the worst case. Two moments leave a six-dimensional affine family when the effective gate and boundaries are fixed. A middle-idle probe gives a positive Fisher bound along every nonzero exchange in that family.
+
 ## Gaussian crosstalk and shadow visibility
 
 In multiphoton shadow tomography the ideal frame eigenvalue on each adjoint-tower sector is multiplied by the expected normalized character of a Gaussian unitary crosstalk kick. The first nontrivial sector has a strictly positive multiplier for two or more modes at every real noise strength. Thus a visible adjoint sector remains identifiable, with the inverse on that sector amplified by the reciprocal of its multiplier.
