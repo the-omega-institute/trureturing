@@ -12,6 +12,7 @@ import Mathlib.Analysis.Fourier.LpSpace
 import Mathlib.Analysis.InnerProductSpace.Rayleigh
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic
@@ -1003,4 +1004,140 @@ private theorem spectralWindowValue_le_capped_mass {A : ℝ} (hA : 0 < A) :
     (windowProfile_continuous f.1).measurable (fun _ => sq_nonneg _)
     (unitProfile_le_one f) (unitProfile_mass f).1 (unitProfile_mass f).2.le
 
+
+private theorem integral_gaussian_tail_le {a R : ℝ} (ha : 0 < a) (hR : 0 < R) :
+    (∫ x in Ioi R, Real.exp (-a * x ^ 2)) ≤ Real.exp (-a * R ^ 2) / (2 * a * R) := by
+  let k := 2 * a * R
+  have hk : 0 < k := by dsimp [k]; positivity
+  have hminor := (integrable_exp_neg_mul_sq ha).integrableOn (s := Ioi R)
+  have hmajor := (integrableOn_exp_mul_Ioi (neg_neg_of_pos hk) R).const_mul
+    (Real.exp (a * R ^ 2))
+  calc
+    (∫ x in Ioi R, Real.exp (-a * x ^ 2)) ≤
+        ∫ x in Ioi R, Real.exp (a * R ^ 2) * Real.exp (-k * x) := by
+      refine setIntegral_mono_on hminor hmajor measurableSet_Ioi ?_
+      intro x hx
+      rw [← Real.exp_add, Real.exp_le_exp]
+      dsimp [k]
+      nlinarith [mul_nonneg ha.le (sq_nonneg (x - R))]
+    _ = Real.exp (-a * R ^ 2) / (2 * a * R) := by
+      rw [integral_const_mul, integral_exp_mul_Ioi (neg_neg_of_pos hk)]
+      have he : a * R ^ 2 + -k * R = -a * R ^ 2 := by dsimp [k]; ring
+      rw [show (-Real.exp (-k * R)) / -k = Real.exp (-k * R) / k by simp,
+        ← mul_div_assoc, ← Real.exp_add, he]
+
+private theorem angularFourier_real_gaussian {a : ℝ} (ha : 0 < a) (t : ℝ) :
+    D5.S3.Weil.ZetaGamma.FormCore.LineFourier.angularFourier
+        (fun x => (Real.exp (-a * x ^ 2) : ℂ)) t =
+      (↑(Real.sqrt (Real.pi / a) * Real.exp (-t ^ 2 / (4 * a))) : ℂ) := by
+  rw [D5.S3.Weil.ZetaGamma.FormCore.LineFourier.angularFourier_eq_integral]
+  have hf := fourierIntegral_gaussian (b := (a : ℂ)) (by simpa using ha) (-(t : ℂ))
+  have harg (x : ℝ) : ((↑(-(t * x)) : ℂ) * Complex.I) =
+      Complex.I * (-↑t) * (↑x : ℂ) := by push_cast; ring
+  simp_rw [harg, Complex.ofReal_exp, Complex.ofReal_mul, Complex.ofReal_neg,
+    Complex.ofReal_pow]
+  rw [hf]
+  push_cast
+  rw [Real.sqrt_eq_rpow, Complex.ofReal_cpow (by positivity : 0 ≤ Real.pi / a)]
+  push_cast
+  simp
+
+
+private theorem shifted_energy_ge_symm_band {r R : ℝ} (hr : 0 < r) (hR : 0 < R)
+    {g : ℝ → ℝ} (hg : Continuous g) (h₀ : ∀ t, 0 ≤ g t) (h₁ : ∀ t, g t ≤ 1)
+    (heven : Function.Even g) :
+    density r R * (∫ t in Icc (-R) R, g t) ≤ energy r (fun t => g (t - R)) := by
+  let w := fun t => density r (R + t) * g t
+  let c := density r R
+  have hw : Continuous w := by
+    dsimp [w, density]
+    fun_prop
+  have hband : (∫ x in (0 : ℝ)..(2 * R), density r x * g (x - R)) =
+      ∫ t in (-R)..R, w t := by
+    have h := intervalIntegral.integral_comp_sub_right
+      (fun t => density r (R + t) * g t) (a := 0) (b := 2 * R) R
+    rw [zero_sub, show 2 * R - R = R by ring] at h
+    simpa only [add_sub_cancel_left, show ∀ x : ℝ, R + (x - R) = x by intro x; ring,
+      w] using h
+  have hmono : (∫ t in (0 : ℝ)..(2 * R), density r t * g (t - R)) ≤
+      energy r (fun t => g (t - R)) := by
+    rw [intervalIntegral.integral_of_le (by positivity), energy]
+    refine setIntegral_mono_set
+      (weighted_integrable hr 0 (hg.comp (continuous_id.sub continuous_const)).measurable
+        (fun t => h₀ _) (fun t => h₁ _))
+      (Eventually.of_forall fun t => mul_nonneg (density_pos hr t).le (h₀ _))
+      (Eventually.of_forall fun t ht => ht.1)
+  have hweight (t : ℝ) : 2 * c * g t ≤ w t + w (-t) := by
+    have h1 := Real.add_one_le_exp (r * t)
+    have h2 := Real.add_one_le_exp (-(r * t))
+    have h : 2 ≤ Real.exp (r * t) + Real.exp (-(r * t)) := by linarith
+    have hf := mul_le_mul_of_nonneg_right h (mul_nonneg (density_pos hr R).le (h₀ t))
+    simp only [w, c, heven t, density] at hf ⊢
+    rw [show -r * (R + t) = -r * R + -(r * t) by ring,
+      show -r * (R + -t) = -r * R + r * t by ring, Real.exp_add, Real.exp_add]
+    convert hf using 1 <;> ring
+  have hp :
+      (∫ t in (0 : ℝ)..R, 2 * c * g t) ≤ ∫ t in (0 : ℝ)..R, w t + w (-t) := by
+    apply intervalIntegral.integral_mono_on hR.le
+    · exact (continuous_const.mul hg).intervalIntegrable _ _
+    · exact (hw.add (hw.comp continuous_neg)).intervalIntegrable _ _
+    · exact fun t _ => hweight t
+  have hwneg := intervalIntegral.integral_comp_neg w (a := 0) (b := R)
+  rw [neg_zero] at hwneg
+  have hwni : IntervalIntegrable (fun t => w (-t)) volume 0 R :=
+    (hw.comp continuous_neg).intervalIntegrable _ _
+  rw [intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_add (hw.intervalIntegrable _ _) hwni, hwneg,
+    add_comm, intervalIntegral.integral_add_adjacent_intervals
+      (hw.intervalIntegrable _ _) (hw.intervalIntegrable _ _)] at hp
+  have hge (x : ℝ) : g (-x) = g x := heven x
+  have hgneg : (∫ t in (0 : ℝ)..R, g t) = ∫ t in (-R)..(0 : ℝ), g t := by
+    simpa only [hge, neg_zero] using intervalIntegral.integral_comp_neg g (a := 0) (b := R)
+  have hmass : (∫ t in Icc (-R) R, g t) = 2 * ∫ t in (0 : ℝ)..R, g t := by
+    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith),
+      ← intervalIntegral.integral_add_adjacent_intervals
+        (hg.intervalIntegrable (-R) 0) (hg.intervalIntegrable 0 R), ← hgneg, two_mul]
+  calc
+    density r R * (∫ t in Icc (-R) R, g t) =
+        2 * c * (∫ t in (0 : ℝ)..R, g t) := by rw [hmass]; dsimp [c]; ring
+    _ ≤ (∫ t in (-R)..R, w t) := hp
+    _ ≤ _ := hband ▸ hmono
+
+
+open D5.S3.Weil.ZetaGamma.FormCore.LineFourier in
+private theorem angular_mass {f : ℝ → ℂ} (h₁ : Integrable f) (h₂ : MemLp f 2) :
+    Integrable (fun t => ‖angularFourier f t‖ ^ 2) ∧
+      (∫ t, ‖angularFourier f t‖ ^ 2) = (2 * Real.pi) * (∫ x, ‖f x‖ ^ 2) := by
+  have hx := h₂.integrable_norm_pow (p := 2) (by norm_num)
+  have hp := angular_extended_plancherel h₁ h₂
+  have hfinite : (∫⁻ x, ‖f x‖ₑ ^ 2) ≠ ⊤ := by
+    rw [squared_mass_eq_eLpNorm f h₂.aestronglyMeasurable]
+    rw [pow_two]
+    exact ENNReal.mul_ne_top h₂.ne h₂.ne
+  have hc : ENNReal.ofReal (1 / (2 * Real.pi)) ≠ 0 := by
+    rw [ENNReal.ofReal_ne_zero_iff]
+    positivity
+  have hfrequency : (∫⁻ t, ‖angularFourier f t‖ₑ ^ 2) ≠ ⊤ := by
+    intro htop
+    rw [htop, ENNReal.mul_top hc] at hp
+    exact hfinite hp
+  have hpositive (x : ℂ) : (ENNReal.ofReal (‖x‖ ^ 2)) = ‖x‖ₑ ^ 2 := by
+    rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
+  have hcont : Continuous (angularFourier f) :=
+    (continuous_raw_fourier h₁).comp (continuous_id.div_const _)
+  have hy : Integrable (fun t => ‖angularFourier f t‖ ^ 2) := by
+    refine ⟨(hcont.norm.pow 2).aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun _ => sq_nonneg _)]
+    simp_rw [hpositive]
+    exact hfrequency.lt_top
+  refine ⟨hy, ?_⟩
+  have hpR := congrArg ENNReal.toReal hp
+  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity : 0 ≤ 1 / (2 * Real.pi))] at hpR
+  simp_rw [← hpositive] at hpR
+  rw [← ofReal_integral_eq_lintegral_ofReal hx (Eventually.of_forall fun _ => sq_nonneg _),
+    ← ofReal_integral_eq_lintegral_ofReal hy (Eventually.of_forall fun _ => sq_nonneg _),
+    ENNReal.toReal_ofReal (integral_nonneg fun _ => sq_nonneg _),
+    ENNReal.toReal_ofReal (integral_nonneg fun _ => sq_nonneg _)] at hpR
+  field_simp [Real.pi_ne_zero] at hpR
+  linarith
 end D5.S3.Analytic.Fourier.ExponentialWindowComparison
