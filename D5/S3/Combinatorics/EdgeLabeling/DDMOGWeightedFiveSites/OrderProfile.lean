@@ -18,6 +18,7 @@ namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFiveSites
 
 open Finset AceskaLortRippergerSparsest14
 open DDMOGThreeNodeOrnaments (Balanced group magnitudes edgeless_ddm)
+open DDMOGThreeNodeOrnaments.LabelData (label_injective)
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
 open DDMOGWeightedTwoSites.AttachmentBalance (balances)
 open DDMOGWeightedThreeSites.OrderBounds
@@ -666,11 +667,7 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
   classical
   let T := (magnitudes w).erase 0
   let L := ActualLabel n e
-  have linj : Function.Injective L := by
-    intro x y eq
-    apply e.injective
-    apply Fin.ext
-    exact Nat.add_left_cancel (Nat.add_right_cancel eq)
+  have linj : Function.Injective L := label_injective n e
   have sameSite {i j : T} {v : W} (hi : v ∈ group w i.val) (hj : v ∈ group w j.val) : i = j :=
     Subtype.ext ((mem_filter.mp hi).2.symm.trans (mem_filter.mp hj).2)
   have mf (i : T) := (Packing.cover P i (Packing.first P i)).mpr (Or.inl rfl)

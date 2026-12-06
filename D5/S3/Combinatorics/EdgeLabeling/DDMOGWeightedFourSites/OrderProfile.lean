@@ -19,6 +19,7 @@ namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites
 open Finset AceskaLortRippergerSparsest14
 open DDMOGThreeNodeOrnaments (Balanced group positive negative magnitudes sum_label_group
   sum_groups group_card_ge_three edgeless_ddm)
+open DDMOGThreeNodeOrnaments.LabelData (label_injective)
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
 open DDMOGWeightedTwoSites.AttachmentBalance (balances)
 open DDMOGWeightedThreeSites.OrderBounds (active mem_active active_card_sum card_magnitudes
@@ -29,8 +30,6 @@ open DDMOGWeightedThreeSites.Threshold (pad pad_attachment)
 open Saturation (degree_saturation)
 open private signedSites signedSite_mem from
   D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.Threshold
-
-open private label_injective from D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 
 section Packing
 
