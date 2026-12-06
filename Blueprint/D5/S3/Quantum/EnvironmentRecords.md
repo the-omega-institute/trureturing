@@ -532,6 +532,18 @@ Two positive polynomial identities assemble a complete separable measurement wit
 
 In the projector cone with uniform triples, dark products and one balanced perfect branch, the eight-copy optimum is 1747/2268. The exact primal identity and dual coefficient functional use all 48 degree-eight generators. The project proof also bounds the perfect coefficient at length 4m by the central binomial coefficient choose(4m,2m).
 
+## Sharp erasure comparison for symmetric pure records
+
+Let q ≥ 2 and suppose the q possible pure records at A have real distinct-label overlap z in [−1/(q−1),1]. An arbitrary prior selects the label X and a conditional joint state on B and D. The infimum of I(A:B|D)/I(X:B|D) over positive denominators is 1−η, where η=(q−1)z²/[1+(q−2)z]. This is the greatest full-label reveal probability of an erasure channel that is dominated by A in conditional mutual information for every such preparation.
+
+A cyclic phase conjugation turns loss of conditional information into contraction by the q-symbol symmetric channel. Its transition weights are z times the identity plus (1−z) times the uniform kernel. The quadratic perspective decomposes into residuals summing to zero. Pinching bounds the block operator H by I−K/q, where K projects onto the kernel of the row coisometry. Resolvent order applies to both signs of z. A rare label compared with the span of the other q−1 records gives the matching entropy asymptotic.
+
+Eriksson proves the complete symmetric-channel coefficient η. Gu and Polyanskiy give the unassisted classical coefficient qz²/[2+(q−2)z], which is strictly smaller for q ≥ 3 and z distinct from 0 and 1. The existing phase transfer in request #1444 identifies the conditional coefficient and the sharp erasure comparison. These bounds use finite preparations, observations and conditional density matrices.
+
+For ordinary four-party Zhang–Yeung, suppose C is prepared by postprocessing the full-label erasure comparison. Then I(C:B|D) ≤ I(A:B|D), and the chain-rule expression for the gap is nonnegative by strong subadditivity. At q=3 and z=1/2 the sharp reveal rate is 2/3. Every tensor binary comparator with independent erasure at the universal coordinate rates has uniform unambiguous success at most 5/8. A noncommuting C record with unambiguous success 13/20 separates these two sufficient criteria. The unrestricted four-party question remains open. The proof and formalization target are recorded in request #1172.
+
+For additive noise ν on a finite group of q symbols, the exact conditional and complete Umegaki coefficient is 1−q²/Σ_g ν(g)⁻¹. The coefficient is one if any noise probability vanishes. The proof evaluates the block perspective by a Schur complement and attains the bound using simplex effects. On a finite abelian group, the sharp pure-record erasure reveal rate is therefore the harmonic mean of the Gram eigenvalues qν(g). For ν=(1/2,1/3,1/6) the contraction coefficient is 2/11 and the reveal rate is 9/11. The proof is in request #1444.
+
 ## Approximate phase records under adaptive observation
 
 Fix m windows per block and K distinct equally spaced phases with 2 ≤ K ≤ m+1. In each of N independent target blocks a common phase is sampled from the grid with law q. The simulated deterministic record may use arbitrary phases in individual windows and correlate all its labels across blocks. Error ε is the supremum of half the trace norm of the output difference over testers with coherent retained memory. Write Q for the sorted word probabilities of q^⊗N. The minimum Shannon entropy at error at most ε is H(Q↑), where Q↑ moves min(ε, 1−Q₁) mass from the smallest entries to the largest, exhausting entries in order.
