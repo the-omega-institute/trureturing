@@ -438,16 +438,20 @@ private def upsets (n : ℕ) : List (List ℕ) :=
   ds.sublists.filter fun u =>
     u.all fun a => ds.all fun b => b % a != 0 || u.contains b
 
-private structure Shape where
+/-- The widths of a skew sum of ascending blocks, together with the length of its higher ascending tail. -/
+structure Shape where
   widths : List ℕ
   tail : ℕ
 
-private def Shape.length (w : Shape) : ℕ := w.widths.sum + w.tail
+/-- The total length of the blocks and tail encoded by a shape. -/
+def Shape.length (w : Shape) : ℕ := w.widths.sum + w.tail
 
-private def Shape.cutCount (w : Shape) (size : ℕ) : ℕ :=
+/-- The sum over the block widths of the ceiling of each width divided by `size`. -/
+def Shape.cutCount (w : Shape) (size : ℕ) : ℕ :=
   (w.widths.map fun width => (width + size - 1) / size).sum
 
-private def Shape.profile (n : ℕ) (w : Shape) : List ℕ :=
+/-- The nontrivial proper divisors `k` of `n` whose cut count at size `n / k` is at most `k`. -/
+def Shape.profile (n : ℕ) (w : Shape) : List ℕ :=
   (properDivisors n).filter fun k => w.cutCount (n / k) ≤ k
 
 private def standard (n : ℕ) : List Shape :=
@@ -494,7 +498,8 @@ def ProperDivisorUpset (n : ℕ) (U : Set ℕ) : Prop :=
   U ⊆ { k | 1 < k ∧ k < n ∧ k ∣ n } ∧
     ∀ ⦃a b⦄, a ∈ U → b ∈ { k | 1 < k ∧ k < n ∧ k ∣ n } → a ∣ b → b ∈ U
 
-private theorem proper_mem (n k : ℕ) :
+/-- The scorer's divisor list contains exactly the divisors strictly between one and `n`. -/
+theorem proper_mem (n k : ℕ) :
     k ∈ properDivisors n ↔ 1 < k ∧ k < n ∧ k ∣ n := by
   simp [properDivisors, Nat.dvd_iff_mod_eq_zero, and_left_comm]
 
@@ -537,7 +542,7 @@ private theorem width_sum (ws : List ℕ) :
   rw [← List.sum_ofFn, List.ofFn_get]
 
 /-- The real permutation of the encoded widths and high tail, transported to length `n`. -/
-private def shapePermutation (n : ℕ) (w : Shape) (h : w.length = n) : Equiv.Perm (Fin n) :=
+def shapePermutation (n : ℕ) (w : Shape) (h : w.length = n) : Equiv.Perm (Fin n) :=
   transportPerm (by simpa [Shape.length, width_sum] using h)
     (blockPermutation w.widths.get w.tail)
 
@@ -548,7 +553,7 @@ private theorem ceiling_sum (w : Shape) (t : ℕ) :
   exact congrArg List.sum (List.ofFn_getElem_eq_map w.widths (fun a => (a + t - 1) / t))
 
 /-- The compressed integer scorer gives the full profile of the actual permutation. -/
-private theorem shape_profile {n : ℕ} (hn : 0 < n) (w : Shape) (hw : w.length = n) :
+theorem shape_profile {n : ℕ} (hn : 0 < n) (w : Shape) (hw : w.length = n) :
     RootProfile (shapePermutation n w hw) = {k | k ∈ w.profile n} := by
   have hn' : (∑ i : Fin w.widths.length, w.widths.get i) + w.tail = n := by
     rw [width_sum, ← Shape.length, hw]

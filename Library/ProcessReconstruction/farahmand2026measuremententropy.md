@@ -1,0 +1,88 @@
+---
+bibkey: farahmand2026measuremententropy
+authors: Zahra Farahmand, Nicola Togni, Anna Dawid, and Juan Carrasquilla
+year: 2026
+title: "Compressibility of randomized quantum measurement records reveals entanglement and criticality"
+doi: 10.48550/arXiv.2612.06300
+url: https://arxiv.org/abs/2612.06300v1
+claim: "Section II.1 defines randomized Pauli measurement entropy. Section VI asks for a correction that isolates quantum correlations in mixed states."
+strata_touched:
+  - D5/S3/Quantum/Tomography/InformationalCompletenessEquivalence
+license: citation-only
+triage: anchor
+---
+
+# Entanglement from the entropies of calibrated local readouts
+
+The source's randomized measurement entropy adds the entropy of the
+setting choice to an average of the outcome entropies. Retaining the
+entropy separately at each labeled setting gives a stronger record.
+For a two-qubit state with maximally mixed marginals and real Pauli
+correlation matrix T, the probability of outcome signs x and y at
+unit axes u and v is (1+xy uᵀTv)/4. Strict monotonicity of binary
+entropy therefore identifies the per-setting entropy with |uᵀTv|.
+[Farahmand et al., §II.1 and §VI](https://arxiv.org/html/2612.06300v1)
+
+For the nine Cartesian settings, the recorded entropies and even
+the global purity can agree across a separable and an entangled
+state. The earlier analysis gives a sharp maximum of 1/6 for the
+negativity of a state sharing such an entropy profile with a
+separable state. It also gives exact setting counts with Cartesian
+inputs. [Pauli entropy obstruction and Cartesian setting counts](https://github.com/the-omega-institute/trureturing-requests/issues/1463)
+
+## Exact criterion for the input axes
+
+Assume the output axes have the real complement property. For any
+partition of the output axes, at least one part must span ℝ³. Five
+axes with every triple independent meet the condition. If two
+correlation matrices match the entropy data, each input axis u
+then satisfies T′ᵀu = ±Tᵀu. If T is invertible and the input axes
+span, the map (Tᵀ)⁻¹T′ᵀ is a linear involution. A common sign
+preserves the singular values. For mixed signs, the two
+eigenspaces give a line and a complementary plane covering the
+input axes. If those eigenspaces are orthogonal, the singular
+values still agree. If both candidate matrices have deficient
+rank, both physical states are separable.
+[Real complement property](https://arxiv.org/abs/math/0412411)
+
+The entropy grid identifies negativity, or just separability, for
+every state in this class exactly when the input axes span and no
+nonorthogonal line and complementary plane cover the input set.
+The same criterion applies if global purity is supplied. A
+deficient measured span leaves a state pair with equal purity
+and opposite entanglement. For a nonorthogonal covering, the
+reflection R fixing one subspace and negating the other has
+singular values s, 1 and 1/s with s > 1. Take a correlation
+matrix T and its reflected matrix RᵀT. Choose T with a row Gram that has diagonal (1,1,s²) in the
+right singular basis of Rᵀ, with both the 12 and 21 entries h
+in (0,1) and all other off-diagonal entries zero. The reflected Gram has diagonal
+(s²,1,1) and off-diagonal entries sh at the same positions.
+The Gram traces agree. With q=√(1−h²), the respective nuclear
+norms are s+√(2+2q) and 1+√(s²+1+2sq). The first is strictly
+larger for 0<q<1.
+A common positive scaling then gives two positive definite
+states on opposite sides of the separability threshold, with
+the same purity and matching entropies at every output axis.
+[Proof, exact example and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7461612849)
+
+## Minimal rectangular setting count
+
+With three input axes, the criterion requires them to be
+mutually orthogonal. With an orthonormal input triple, a
+failure of output phase retrieval creates a row ambiguity.
+Two common additional rows make the two nuclear norms differ
+while the larger-norm matrix has full rank. Orienting and
+scaling the matrices makes the ambiguity cross the physical
+separability threshold. Hence every fixed rectangular grid
+with fewer than 15 pairs fails without separately supplied
+purity. Three orthonormal inputs and five full-spark outputs
+attain the count. The minimum over nonrectangular menus
+remains open. [Rectangular lower bound](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7461612849)
+
+The normalized Choi states of unital trace-preserving qubit
+channels have maximally mixed marginals. The same observation
+is implemented by preparing a uniform sign in the transposed
+input basis and recording the output sign. Choi separability
+then identifies the entanglement-breaking property. The result
+concerns the fixed observation map and its state and process
+fibers. [Entanglement-breaking channels](https://arxiv.org/abs/quant-ph/0302031)

@@ -28,6 +28,16 @@ The nonzero spectrum of each marginal is the spectrum of its weighted three by t
 
 The integrated triangle bound also allows independent strong overlaps in [4/5,9/10], with a different strong edge at each of A, B and C and all six remaining overlaps at most 3/20. The gap is at least (186061/4180000) times the sum of the κ_ij. The unrestricted three-branch inequality remains open. The analytic proofs and formalization targets are in request #1431.
 
+## Ordinary Zhang–Yeung with mixed fourth-site records
+
+If A, B and C are pure records on three product branches and all nine overlap magnitudes are at most 5/11, the ordinary gap Z is at least (163/30250) times the κ_ij-weighted sum of squared overlaps at those sites. The conditional states τ_i at D can be arbitrary finite-dimensional densities, with arbitrary phases at the pure sites and arbitrary preparation weights.
+
+For any finite number of branches, suppose each pure record Gram at A, B and C can be rephased independently so that every off-diagonal entry on active labels is real and nonpositive. Write a, b, c for the squared overlaps of a given pair and set F_i(t) = p_i τ_i(p_i τ_i + tI)⁻¹. Let d be the integral of Tr(F_i(t)F_j(t)) over t > 0 divided by κ_ij. Then d lies in [0,1], with d = 1 exactly when τ_i = τ_j.
+
+The gap Z is at least the sum over active pairs of κ_ij times the pair polynomial c(1−a)(1−b)(1+d) + (1−c)(2−d)[a(1−b)+(1−a)b] + ab(1−c)(1−d). Equality Z = 0 holds precisely when every active pair satisfies one of the following conditions. Either c = 1 with at least one of a, b equal to 1, or a = b = c = 0, or a = b = 1 and the conditional densities coincide.
+
+The block Gram determinant expansion integrates the fourth-site trace product on each closed walk. Horn's product inequality and an expected minimum compare its integrated magnitude with the scalar walk weight. In the nonpositive gauge, the signs of the pure overlap products are fixed by the length parity, and the integrated contributions are all nonnegative. The general fully separable four-party inequality remains open. The analytic proofs and Lean targets are in request #1431.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Information/FourPartyMarginals.zhangYeungDefect`
