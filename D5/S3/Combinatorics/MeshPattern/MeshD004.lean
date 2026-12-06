@@ -10,14 +10,14 @@ import Init
 
 namespace D5.Combinatorics.MeshPattern.MeshD004
 
-private inductive Tree where
+inductive Tree where
   | empty
   | node (left right : Tree)
   deriving DecidableEq
 
 open Tree
 
-private def size : Tree → Nat
+def size : Tree → Nat
   | .empty => 0
   | .node l r => size l + size r + 1
 
@@ -25,11 +25,11 @@ private def nonemptyWeight : Tree → Nat
   | .empty => 0
   | .node _ _ => 1
 
-private def emptyWeight : Tree → Nat
+def emptyWeight : Tree → Nat
   | .empty => 1
   | .node _ _ => 0
 
-private def mirror : Tree → Tree
+def mirror : Tree → Tree
   | .empty => .empty
   | .node l r => .node (mirror r) (mirror l)
 
@@ -38,7 +38,7 @@ private def flip : Tree → Tree
   | .empty => .empty
   | .node l r => .node (mirror l) (flip r)
 
-private theorem mirror_mirror (t : Tree) : mirror (mirror t) = t := by
+theorem mirror_mirror (t : Tree) : mirror (mirror t) = t := by
   induction t with
   | empty => rfl
   | node l r il ir => simp [mirror, il, ir]
@@ -48,7 +48,7 @@ private theorem flip_flip (t : Tree) : flip (flip t) = t := by
   | empty => rfl
   | node l r _ ir => simp [flip, mirror_mirror, ir]
 
-private theorem size_mirror (t : Tree) : size (mirror t) = size t := by
+theorem size_mirror (t : Tree) : size (mirror t) = size t := by
   induction t with
   | empty => rfl
   | node l r il ir => simp [mirror, size, il, ir, Nat.add_comm]
@@ -62,7 +62,7 @@ private def parseA3 : Tree → Nat
   | .empty => 0
   | .node l r => parseA3 l + parseA3 r + nonemptyWeight l
 
-private def parseS : Tree → Nat
+def parseS : Tree → Nat
   | .empty => 0
   | .node l r => parseS r + emptyWeight l
 
@@ -91,7 +91,7 @@ private theorem flip_count (t : Tree) : parseA17 (flip t) = parseA3 t := by
     omega
 
 /-- Rank the inorder nodes using the maximum at each root. Labels start above the offset. -/
-private def encode : Tree → Nat → List Nat
+def encode : Tree → Nat → List Nat
   | .empty, _ => []
   | .node l r, offset =>
     encode l (offset + size r) ++ (offset + size (.node l r)) :: encode r offset
@@ -112,10 +112,10 @@ private theorem mem_encode_bounds (t : Tree) (offset x : Nat) (hx : x ∈ encode
       simp only [size]
       omega
 
-private def clearBelow (x : Nat) (xs : List Nat) : Bool :=
+def clearBelow (x : Nat) (xs : List Nat) : Bool :=
   xs.all (fun y => y ≤ x)
 
-private def clearBefore (x : Nat) (xs : List Nat) : Bool :=
+def clearBefore (x : Nat) (xs : List Nat) : Bool :=
   xs.all (fun y => x ≤ y)
 
 private def visible (x : Nat) (middle : List Nat) : List Nat → Nat
@@ -130,10 +130,10 @@ private def row3 (before : List Nat) (x : Nat) (after : List Nat) : Nat :=
 private def row17 (before : List Nat) (x : Nat) (after : List Nat) : Nat :=
   if clearBefore x before then visible x [] after else 0
 
-private def rowS (before : List Nat) (x : Nat) (after : List Nat) : Nat :=
+def rowS (before : List Nat) (x : Nat) (after : List Nat) : Nat :=
   if clearBefore x before && clearBelow x after then 1 else 0
 
-private def rows (row : List Nat → Nat → List Nat → Nat) (before : List Nat) :
+def rows (row : List Nat → Nat → List Nat → Nat) (before : List Nat) :
     List Nat → Nat
   | [] => 0
   | x :: xs => row before x xs + rows row (x :: before) xs
@@ -144,9 +144,9 @@ def a3 (word : List Nat) : Nat := rows row3 [] word
 /-- Count increasing pairs with cells (0,0) and (1,1) shaded. -/
 def a17 (word : List Nat) : Nat := rows row17 [] word
 
-private def separators (word : List Nat) : Nat := rows rowS [] word
+def separators (word : List Nat) : Nat := rows rowS [] word
 
-private def Above (left right : List Nat) : Prop :=
+def Above (left right : List Nat) : Prop :=
   ∀ x ∈ left, ∀ y ∈ right, y < x
 
 private theorem above_cons {x : Nat} {xs ys : List Nat} (h : Above (x :: xs) ys) :
@@ -364,13 +364,13 @@ private theorem rowsS_split (pre left right : List Nat) (m : Nat)
     rw [ih (x :: pre) hpre (fun z hz => hl z (by simp [hz])) (above_prepend hx hpr) hxs]
     cases xs <;> simp
 
-private theorem encode_ne_empty (t : Tree) (offset : Nat) :
+theorem encode_ne_empty (t : Tree) (offset : Nat) :
     (encode t offset).isEmpty = (match t with | .empty => true | .node _ _ => false) := by
   cases t with
   | empty => rfl
   | node l r => rw [encode]; cases encode l (offset + size r) <;> rfl
 
-private theorem encode_split_bounds (l r : Tree) (offset : Nat) :
+theorem encode_split_bounds (l r : Tree) (offset : Nat) :
     let left := encode l (offset + size r)
     let right := encode r offset
     let m := offset + size (.node l r)
@@ -389,7 +389,7 @@ private theorem encode_split_bounds (l r : Tree) (offset : Nat) :
     exact Nat.lt_of_le_of_lt (mem_encode_bounds r offset y hy).2
       (mem_encode_bounds l (offset + size r) x hx).1
 
-private theorem encode_s (t : Tree) (offset : Nat) :
+theorem encode_s (t : Tree) (offset : Nat) :
     separators (encode t offset) = parseS t := by
   induction t generalizing offset with
   | empty => rfl
@@ -507,7 +507,7 @@ private theorem encode_avoids (t : Tree) (offset : Nat) : Avoids132 (encode t of
     rw [encode]
     exact avoids_split (il _) (ir _) hl hr hlr
 
-private theorem encode_nodup (t : Tree) (offset : Nat) : (encode t offset).Nodup := by
+theorem encode_nodup (t : Tree) (offset : Nat) : (encode t offset).Nodup := by
   induction t generalizing offset with
   | empty => exact List.nodup_nil
   | node l r il ir =>
@@ -654,7 +654,7 @@ private theorem exists_encode (n offset : Nat) (word : List Nat)
       exact ⟨.node l r, hs, by rw [encode, hs, hrs, hle, hre]⟩
 
 
-private def parse : Nat → List Nat → Tree
+def parse : Nat → List Nat → Tree
   | 0, _ => .empty
   | fuel + 1, word =>
     match word.max? with
@@ -663,7 +663,7 @@ private def parse : Nat → List Nat → Tree
       .node (parse fuel (word.takeWhile (fun x => x < m)))
         (parse fuel (word.dropWhile (fun x => x < m)).tail)
 
-private theorem parse_encode (t : Tree) (offset fuel : Nat) (h : size t ≤ fuel) :
+theorem parse_encode (t : Tree) (offset fuel : Nat) (h : size t ≤ fuel) :
     parse fuel (encode t offset) = t := by
   induction t generalizing offset fuel with
   | empty => cases fuel <;> rfl
@@ -707,14 +707,14 @@ private theorem ranks_of_perm {n : Nat} {word : List Nat}
   rw [h.mem_iff, List.mem_range'_1]
   omega
 
-private def toAv (t : Tree) (n : Nat) (h : size t = n) : Av132 n := by
+def toAv (t : Tree) (n : Nat) (h : size t = n) : Av132 n := by
   refine ⟨encode t 0, ?_, encode_avoids t 0⟩
   rw [List.perm_ext_iff_of_nodup (encode_nodup t 0) List.nodup_range']
   intro x
   rw [encode_mem_iff, List.mem_range'_1, h]
   omega
 
-private theorem parse_av (n : Nat) (p : Av132 n) :
+theorem parse_av (n : Nat) (p : Av132 n) :
     size (parse n p.val) = n ∧ encode (parse n p.val) 0 = p.val := by
   obtain ⟨t, ht, hp⟩ := exists_encode n 0 p.val (ranks_of_perm p.property.1) p.property.2
   rw [← hp, parse_encode t 0 n (by omega)]
