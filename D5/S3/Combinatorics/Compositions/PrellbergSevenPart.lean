@@ -168,42 +168,34 @@ private def tableTiling {a b : ℕ} (rows : List (Path 7 a b))
     (certificate : CertifiedTable rows) : RectangleTiling 7 a b :=
   ⟨tableSelect rows, certificate⟩
 set_option maxHeartbeats 20000000 in
--- The kernel checks all bounded digit tuples against the base rows.
 set_option maxRecDepth 4096 in
-private def base25 : RectangleTiling 7 2 5 :=
-  tableTiling rows25 (by decide +kernel)
-set_option maxHeartbeats 20000000 in
--- The kernel checks all bounded digit tuples against the base rows.
-set_option maxRecDepth 4096 in
-private def base34 : RectangleTiling 7 3 4 :=
-  tableTiling rows34 (by decide +kernel)
-set_option maxHeartbeats 20000000 in
--- The kernel checks all bounded digit tuples against the base rows.
-set_option maxRecDepth 4096 in
-private def base43 : RectangleTiling 7 4 3 :=
-  tableTiling (conjugateRows rows34) (by decide +kernel)
-set_option maxHeartbeats 20000000 in
--- The kernel checks all bounded digit tuples against the base rows.
-set_option maxRecDepth 4096 in
-private def base52 : RectangleTiling 7 5 2 :=
-  tableTiling (conjugateRows rows25) (by decide +kernel)
-set_option maxHeartbeats 20000000 in
--- The kernel checks all bounded digit tuples against the base rows.
-set_option maxRecDepth 4096 in
-private def base61 : RectangleTiling 7 6 1 :=
-  tableTiling (conjugateRows [row]) (by decide +kernel)
+private def baseTiling (a : ℕ) (ha : 1 < a) (ha' : a ≤ 6) :
+    RectangleTiling 7 a (7 - a) :=
+  match a with
+  | 0 => False.elim (by omega)
+  | 1 => False.elim (by omega)
+  | 2 => tableTiling rows25 (by decide +kernel)
+  | 3 => tableTiling rows34 (by decide +kernel)
+  | 4 => tableTiling (conjugateRows rows34) (by decide +kernel)
+  | 5 => tableTiling (conjugateRows rows25) (by decide +kernel)
+  | 6 => tableTiling (conjugateRows [row]) (by decide +kernel)
+  | a + 7 => False.elim (by omega)
 private def tiling26 : RectangleTiling 7 2 6 :=
-  pascalTiling base25 (oneRow 6)
-private def tiling35 : RectangleTiling 7 3 5 := pascalTiling base34 base25
+  pascalTiling (baseTiling 2 (by omega) (by omega)) (oneRow 6)
+private def tiling35 : RectangleTiling 7 3 5 :=
+  pascalTiling (baseTiling 3 (by omega) (by omega)) (baseTiling 2 (by omega) (by omega))
 private def tiling36 : RectangleTiling 7 3 6 := pascalTiling tiling35 tiling26
-private def tiling44 : RectangleTiling 7 4 4 := pascalTiling base43 base34
+private def tiling44 : RectangleTiling 7 4 4 :=
+  pascalTiling (baseTiling 4 (by omega) (by omega)) (baseTiling 3 (by omega) (by omega))
 private def tiling45 : RectangleTiling 7 4 5 := pascalTiling tiling44 tiling35
 private def tiling46 : RectangleTiling 7 4 6 := pascalTiling tiling45 tiling36
-private def tiling53 : RectangleTiling 7 5 3 := pascalTiling base52 base43
+private def tiling53 : RectangleTiling 7 5 3 :=
+  pascalTiling (baseTiling 5 (by omega) (by omega)) (baseTiling 4 (by omega) (by omega))
 private def tiling54 : RectangleTiling 7 5 4 := pascalTiling tiling53 tiling44
 private def tiling55 : RectangleTiling 7 5 5 := pascalTiling tiling54 tiling45
 private def tiling56 : RectangleTiling 7 5 6 := pascalTiling tiling55 tiling46
-private def tiling62 : RectangleTiling 7 6 2 := pascalTiling base61 base52
+private def tiling62 : RectangleTiling 7 6 2 :=
+  pascalTiling (baseTiling 6 (by omega) (by omega)) (baseTiling 5 (by omega) (by omega))
 private def tiling63 : RectangleTiling 7 6 3 := pascalTiling tiling62 tiling53
 private def tiling64 : RectangleTiling 7 6 4 := pascalTiling tiling63 tiling54
 private def tiling65 : RectangleTiling 7 6 5 := pascalTiling tiling64 tiling55
@@ -723,7 +715,8 @@ private theorem topColumn {p : Cut 6} (ha : active 6 1 p = lastTwo)
     _ = 7 := ?_
   rw [← hx]
   change blockStart 6 1 +
-    ((pascalSelect base25.select (oneRow 6).select (topSlice (Fin.init x))) j 1).val = 7
+    ((pascalSelect (baseTiling 2 (by omega) (by omega)).select (oneRow 6).select
+      (topSlice (Fin.init x))) j 1).val = 7
   rw [pascal_top]
   rfl
 private theorem correction_closed {L : ℕ} {p : Cut 6} (hmin : 7 ≤ L)

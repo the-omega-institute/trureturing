@@ -82,7 +82,7 @@ Put C=n+1. A correction vertex of rank j receives exponent 7j. A residual vertex
 
 **Definition 1.7 (The generating polynomial).**
 
-$$A\left(n\right)=\sum_{a\in P\left(n\right)}q^{s\left(a\right)}$$
+$$\forall n \in Nat,\; A\left(n\right)=\sum_{a\in P\left(n\right)}q^{s\left(a\right)}$$
 
 *Formalization.* `D5/S3/Combinatorics/Compositions/PrellbergSevenPart.compositionPolynomial` (`✓ std3`).
 
@@ -94,7 +94,7 @@ Sum the monomials over all of P(n) in the integer polynomial ring.
 
 **Theorem 1.8 (The cross-multiplied Gaussian identity and its denominator).**
 
-$$S\left(7, 1\right)\,(\sum_{a\in P\left(n\right)}q^{s\left(a\right)})=G\left(n-1, 6\right)\,S\left(7, n+1\right) \land S\left(7, 1\right)\neq0$$
+$$\forall n \in Nat,\; \left(14 \le n \land 7 \mid n\right) \Rightarrow S\left(7, 1\right)\,(\sum_{a\in P\left(n\right)}q^{s\left(a\right)})=G\left(n-1, 6\right)\,S\left(7, n+1\right) \land S\left(7, 1\right)\neq0$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Compositions/PrellbergSevenPart.composition_identity` (`✓ std3`). ∎
 

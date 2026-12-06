@@ -14,6 +14,7 @@ internal sealed class PrellbergSevenPartDocument : IScribeDocumentDefinition
     private static readonly Formula Exponent = new Formula.Apply(F.Id("s"), [A]);
     private static readonly Formula GeneratingSum = Seq(
         new Formula.Subscript(Sum, Seq(A, InMacro, Sp, Compositions)), new Formula.Power(Q, Exponent));
+    private static readonly Formula Nat = F.Id("Nat");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Saturated cut ribbons realize the Gaussian quotient for seven ordered positive parts.",
@@ -96,7 +97,8 @@ internal sealed class PrellbergSevenPartDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("seven-part-generating-polynomial"),
                 DeclarationHandle.Create(Owner + "compositionPolynomial"),
                 H("The generating polynomial"),
-                StatementSource.FromAuthor(Disp(Seq(new Formula.Apply(F.Id("A"), [N]), Eq, GeneratingSum))),
+                StatementSource.FromAuthor(Disp(All("n", Nat,
+                    Seq(new Formula.Apply(F.Id("A"), [N]), Eq, GeneratingSum)))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Sum the monomials over all of P(n) in the integer polynomial ring."))),
                 DescribeRole.Definition),
@@ -127,7 +129,20 @@ internal sealed class PrellbergSevenPartDocument : IScribeDocumentDefinition
     {
         var denominator = Series(D(7), D(1));
         var gaussian = new Formula.Apply(F.Id("G"), [Seq(N, Minus, D(1)), D(6)]);
-        return Disp(Seq(denominator, Thin, Open, GeneratingSum, Close, Eq, gaussian, Thin,
-            Series(D(7), Seq(N, Plus, D(1))), Sp, Land, Sp, denominator, Neq, D(0)));
+        var conclusion = Seq(denominator, Thin, Open, GeneratingSum, Close, Eq, gaussian, Thin,
+            Series(D(7), Seq(N, Plus, D(1))), Sp, Land, Sp, denominator, Neq, D(0));
+        return Disp(All("n", Nat,
+            Imp(And(new Formula.Relation(D(1, 4), FormulaRelationOperator.LessThanOrEqual, N),
+                    new Formula.Relation(D(7), FormulaRelationOperator.Divides, N)), conclusion)));
     }
+
+    private static Formula All(string name, Formula type, Formula body) =>
+        new Formula.BindMany(FormulaQuantifier.ForAll,
+            [new Formula.BoundVariable(FormulaIdentifier.Create(name), type)], body);
+
+    private static Formula And(Formula left, Formula right) =>
+        new Formula.Logic(left, FormulaLogicOperator.And, right);
+
+    private static Formula Imp(Formula premise, Formula conclusion) =>
+        new Formula.Logic(premise, FormulaLogicOperator.Implies, conclusion);
 }
