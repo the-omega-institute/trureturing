@@ -24,7 +24,8 @@ internal sealed class DescentRefutationDocument : IScribeDocumentDefinition
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text(
                     "The input representatives 1 and i have the same Hopf image. Applying the three edge maps "
-                    + "and taking Hopf images gives i coordinates of 1 and 161/289. A function of the input Hopf "
+                    + "gives 1 and (15i+8j)/17. The output Hopf images are i and (161i+240j)/289. "
+                    + "A function of the input Hopf "
                     + "image would have to give equal outputs, so no such function exists."))),
                 DescribeRole.Theorem)),
         []));

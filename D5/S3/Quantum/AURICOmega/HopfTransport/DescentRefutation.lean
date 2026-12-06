@@ -36,6 +36,17 @@ def claim : Prop :=
   ∃ f : ℍ[ℝ] → ℍ[ℝ], ∀ q : ℍ[ℝ],
     Quaternion.normSq q = 1 → f (hopf q) = hopf (loop q)
 
+private theorem loop_one : loop 1 = 1 := by
+  ext <;> quat
+
+private theorem loop_axis : loop axis = ⟨0, 15 / 17, 8 / 17, 0⟩ := by
+  ext <;> quat
+
+private theorem transported_axis_readout :
+    hopf (loop axis) = ⟨0, 161 / 289, 240 / 289, 0⟩ := by
+  rw [loop_axis]
+  ext <;> quat
+
 /-- The input phase representatives 1 and i contradict the proposed map. -/
 theorem result : ¬ claim := by
   rintro ⟨f, hf⟩
@@ -43,11 +54,11 @@ theorem result : ¬ claim := by
   have hAxis : Quaternion.normSq axis = 1 := by quat
   have hSame : hopf 1 = hopf axis := by ext <;> quat
   have hOut := (hf 1 hOne).symm.trans ((congrArg f hSame).trans (hf axis hAxis))
-  have hReadout : (hopf (loop 1)).imI = 1 := by quat
-  have hOther : (hopf (loop axis)).imI = 161 / 289 := by quat
+  rw [loop_one, transported_axis_readout] at hOut
+  have hReadout : (hopf 1).imI = 1 := by quat
   have hGap := congrArg (fun q : ℍ[ℝ] => q.imI) hOut
-  change (hopf (loop 1)).imI = (hopf (loop axis)).imI at hGap
-  rw [hReadout, hOther] at hGap
+  change (hopf 1).imI = 161 / 289 at hGap
+  rw [hReadout] at hGap
   norm_num at hGap
 
 end D5.S3.Quantum.AURICOmega.HopfTransport.DescentRefutation
