@@ -7,6 +7,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Partitions;
 internal sealed class CastanoBernardLucaPartitionRatioRefutationDocument : IScribeDocumentDefinition
 {
     private const string Owner = "D5/S3/Combinatorics/Partitions/CastanoBernardLucaPartitionRatioRefutation.";
+    private const string ProblemSlug = "castano-bernard-luca-partition-ratio-conjecture";
     private static LibraryNoteRef Source =>
         LibraryNoteRef.Create("D5/L/Analysis/castanobernardluca2021partitionratios");
 
@@ -22,17 +23,18 @@ internal sealed class CastanoBernardLucaPartitionRatioRefutationDocument : IScri
                 "At k = 0 the hypotheses require every Pⱼ for j ≥ 1. The extended cardinality of A exceeds j and every common natural divisor of the remaining parts after a j-element deletion is 1. Adjacent comparisons express the eventual strict decrease asserted in Conjecture 1.", DescribeRole.Definition),
             Entry("result", "The ratios increase at arbitrarily large indices",
                 new Formula.Not(Parenthesized(Claim())),
-                "Start from the allowed parts 1, 2 and 3. At degrees below twice a new block's least part, a partition uses at most one part from that block. Splitting off this part adds a partial sum of old coefficients. Bounds from the exact two-and-three-part count let the new second difference dominate the product of the first differences after multiplication by the center coefficient. This proves strict log-convexity at the selected triple.", DescribeRole.Theorem),
-            Paragraph(Text("Each later block starts above the previous selected triple, preserving all three coefficients. The union is infinite, and every finite deletion leaves a consecutive pair with gcd one. The part 1 makes all coefficients positive. Cross multiplication then gives strict increases of the paper's ratio above any proposed cutoff.")),
+                "Start from the allowed parts 1, 2 and 3. At degrees below twice a new block's least part, a partition uses at most one part from that block. Splitting off this part adds a partial sum of old coefficients. Bounds from the exact two-and-three-part count let the new second difference dominate the product of the first differences after multiplication by the center coefficient. This proves strict log-convexity at the selected triple.", DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(ProblemSlugRef.Create(ProblemSlug), ResolutionKind.Refuted)),
+            Paragraph(Text("Each later block starts above the previous selected triple, preserving all three coefficients. The union is infinite, and every finite deletion leaves a consecutive pair with gcd one. The part 1 makes all coefficients positive. Cross multiplication then gives strict increases of the paper's ratio above any proposed cutoff. Since the conjecture ranges over all integral k, the single specialization k = 0 refutes it.")),
             Paragraph(Text("Source for the assertion and the coefficient convention "), Ref("D5/L/Analysis/castanobernardluca2021partitionratios"))
         ), []));
 
     private static DocumentBlock Entry(string name, string title, Formula formula, string prose,
-        DescribeRole role) => Describe.Lean(
+        DescribeRole role, OpenProblemResolutionClaim? resolution = null) => Describe.Lean(
             DescribeId.Create("castano-bernard-luca-" + name), DeclarationHandle.Create(Owner + name),
             H(title), StatementSource.FromAuthor(Disp(formula)),
             role == DescribeRole.Theorem ? AssessedProvenance.FromRepo(Source) : AssessedProvenance.FromLiterature(Source),
-            Blocks(Paragraph(Text(prose))), role);
+            Blocks(Paragraph(Text(prose))), role, resolution);
 
     private static Formula CoefficientDefinition()
     {

@@ -46,6 +46,10 @@ $$\neg \left(\forall A \in \operatorname{Set}\left(\mathbb{N}\right),\; \left(\f
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Partitions/CastanoBernardLucaPartitionRatioRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/castano-bernard-luca-partition-ratio-conjecture` (refuted) by `D5/S3/Combinatorics/Partitions/CastanoBernardLucaPartitionRatioRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"castano-bernard-luca-partition-ratio-conjecture","declaration_gid":"D5/S3/Combinatorics/Partitions/CastanoBernardLucaPartitionRatioRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Carlos Castaño-Bernard and Florian Luca (2021). *On Petersson’s partition limit formula*. DOI: [10.1142/S1793042121500408](https://doi.org/10.1142/S1793042121500408). URL: <https://arxiv.org/abs/2011.14601v1>.
@@ -54,7 +58,7 @@ $$\neg \left(\forall A \in \operatorname{Set}\left(\mathbb{N}\right),\; \left(\f
 
 Start from the allowed parts 1, 2 and 3. At degrees below twice a new block's least part, a partition uses at most one part from that block. Splitting off this part adds a partial sum of old coefficients. Bounds from the exact two-and-three-part count let the new second difference dominate the product of the first differences after multiplication by the center coefficient. This proves strict log-convexity at the selected triple.
 
-Each later block starts above the previous selected triple, preserving all three coefficients. The union is infinite, and every finite deletion leaves a consecutive pair with gcd one. The part 1 makes all coefficients positive. Cross multiplication then gives strict increases of the paper's ratio above any proposed cutoff.
+Each later block starts above the previous selected triple, preserving all three coefficients. The union is infinite, and every finite deletion leaves a consecutive pair with gcd one. The part 1 makes all coefficients positive. Cross multiplication then gives strict increases of the paper's ratio above any proposed cutoff. Since the conjecture ranges over all integral k, the single specialization k = 0 refutes it.
 
 Source for the assertion and the coefficient convention `D5/L/Analysis/castanobernardluca2021partitionratios`
 
