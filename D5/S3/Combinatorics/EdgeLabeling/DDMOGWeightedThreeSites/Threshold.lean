@@ -479,14 +479,15 @@ private theorem block_cover {W : Type} [Fintype W] {n k : ℕ} {w : W → ℤ} (
     have hbound := hw v
     rw [← Int.natCast_natAbs, hv] at hbound
     exact ⟨Nat.pos_of_ne_zero hne, by exact_mod_cast hbound⟩
-  have hinterval : sites ⊆ Finset.Icc 1 n := fun m hm => mem_Icc.mpr (hmag m hm)
-  have hmin := card_le_card hinterval
-  rw [show sites.card = 3 from hc, Nat.card_Icc] at hmin
+  have hmin : 3 ≤ n := OrderBounds.baseOrder_ge_three (fun v => by
+    have hbound := hw v
+    rw [← Int.natCast_natAbs] at hbound
+    exact_mod_cast hbound) hc
   have hbound (b : Block) (hb' : b ∈ bs) :
       n + 1 ≤ b.1 ∧ n + 1 ≤ b.2 ∧ b.1 + b.2 ≤ n + 12 := by
     obtain ⟨i, _, rfl⟩ := List.mem_map.mp hb'
     exact ⟨hlower _, hlower _, by simpa [B, L, hadd i] using hupper (z i)⟩
-  refine ⟨by omega, base_upper_bound bs n hlen hd hbound, ?_⟩
+  refine ⟨hmin, base_upper_bound bs n hlen hd hbound, ?_⟩
   obtain ⟨ps, hp, hperm⟩ := partition_complete hlen hd (fun b hmem => by
     obtain ⟨i, _, rfl⟩ := List.mem_map.mp hmem
     exact block_mem (hlower _) (hlt i) (hbound _ hmem).2.2)
