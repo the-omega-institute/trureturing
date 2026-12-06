@@ -37,7 +37,7 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hbad := h (N := 0) (ε := 0) (by norm_num) (x := 0) (n := 2)
     (by norm_num) (by trivial) (by trivial)
-  simpa [dyadicAddresses] using hbad
+  simp [dyadicAddresses] at hbad
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
