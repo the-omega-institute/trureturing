@@ -80,24 +80,17 @@ private theorem hub_term_square {C : Finset (Q 9)} {σ : Q 9 → ℝ} {h : Q 9}
     BalancedCriticalSpectrum.switching_sq hs hm, mul_one]
 
 open Classical in
-/-- Two-term cancellation at the other corners of the faces through a fixed
-axis aligns all terms in the fragment at the exterior hub. Cancellation there
-requires at least as many occupied directions outside the fragment. -/
-theorem twice_card_le_directions_of_coherent_exterior_fragment
-    {C : Finset (Q 9)}
+private theorem twice_card_le_directions_of_aligned_fragment
+    {C : Finset (Q 9)} {σ : Q 9 → ℝ}
     (hr : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
-    (hb : IsBalanced C) {h : Q 9} (hh : h ∉ C) {i : Fin 9}
+    (hs : IsSwitching C σ) {h : Q 9} (hh : h ∉ C) {i : Fin 9}
     {A : Finset (Fin 9)} (hi : i ∈ A) (hsub : A ⊆ directions C h)
-    (hfaces : ∀ j ∈ A, i ≠ j →
-      flip (flip h i) j ∉ C ∧ directions C (flip (flip h i) j) = {i, j}) :
+    (halign : ∀ a ∈ A, gamma a (switchingVector C σ) h = gamma i (switchingVector C σ) h) :
     2 * A.card ≤ (directions C h).card := by
   classical
-  obtain ⟨σ, hs⟩ := hb
   let f := switchingVector C σ
   have hleaf (a : Fin 9) (ha : a ∈ A) : flip h a ∈ C :=
     (mem_directions C h a).mp (hsub ha)
-  have halign (a : Fin 9) (ha : a ∈ A) : gamma a f h = gamma i f h :=
-    hub_align hr hs hfaces a ha
   let K := A.image (flip h)
   have hKC : K ⊆ C := by
     intro v hv
@@ -136,7 +129,55 @@ theorem twice_card_le_directions_of_coherent_exterior_fragment
       simpa only [hK] using card_add_abs_le hKC hr hs h hh
   exact_mod_cast hreal
 
+open Classical in
+/-- Two-term cancellation at the other corners of the faces through a fixed
+axis aligns all terms in the fragment at the exterior hub. Cancellation there
+requires at least as many occupied directions outside the fragment. -/
+theorem twice_card_le_directions_of_coherent_exterior_fragment
+    {C : Finset (Q 9)}
+    (hr : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hb : IsBalanced C) {h : Q 9} (hh : h ∉ C) {i : Fin 9}
+    {A : Finset (Fin 9)} (hi : i ∈ A) (hsub : A ⊆ directions C h)
+    (hfaces : ∀ j ∈ A, i ≠ j →
+      flip (flip h i) j ∉ C ∧ directions C (flip (flip h i) j) = {i, j}) :
+    2 * A.card ≤ (directions C h).card := by
+  classical
+  obtain ⟨σ, hs⟩ := hb
+  exact twice_card_le_directions_of_aligned_fragment hr hs hh hi hsub
+    (hub_align hr hs hfaces)
+
 #print axioms twice_card_le_directions_of_coherent_exterior_fragment
+
+open Classical in
+/-- Exact two-neighbor cancellations along a connected family of faces align
+all its signed directions at the hub. Cancellation at the hub then requires
+at least as many compensating directions outside that family. -/
+theorem twice_card_le_directions_of_connected_exterior_fragment
+    {C : Finset (Q 9)}
+    (hr : ((hypercube 9).induce (C : Set (Q 9))).IsRegularOfDegree 3)
+    (hb : IsBalanced C) {h : Q 9} (hh : h ∉ C) {i : Fin 9}
+    {A : Finset (Fin 9)} (hi : i ∈ A) (hsub : A ⊆ directions C h)
+    {R : Fin 9 → Fin 9 → Prop}
+    (hfaces : ∀ a b, R a b → a ≠ b ∧
+      flip (flip h a) b ∉ C ∧ directions C (flip (flip h a) b) = {a, b})
+    (hconnected : ∀ a ∈ A, Relation.EqvGen R i a) :
+    2 * A.card ≤ (directions C h).card := by
+  obtain ⟨σ, hs⟩ := hb
+  have halign {a b : Fin 9} (hab : Relation.EqvGen R a b) :
+      gamma a (switchingVector C σ) h = gamma b (switchingVector C σ) h := by
+    induction hab with
+    | rel a b hedge =>
+        obtain ⟨hne, hout, hdirs⟩ := hfaces a b hedge
+        have hrow := exterior_row_zero hr hs hout
+        rw [hdirs, Finset.sum_pair hne] at hrow
+        exact hub_terms_eq hne hrow
+    | refl => rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  exact twice_card_le_directions_of_aligned_fragment hr hs hh hi hsub
+    (fun a ha => (halign (hconnected a ha)).symm)
+
+#print axioms twice_card_le_directions_of_connected_exterior_fragment
 
 open Classical in
 /-- Two opposite exterior corners of a face cannot both have exactly the
