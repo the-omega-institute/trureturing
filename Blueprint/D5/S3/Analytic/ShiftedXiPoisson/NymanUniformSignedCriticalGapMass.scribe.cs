@@ -29,8 +29,8 @@ internal sealed class NymanUniformSignedCriticalGapMassDocument : IScribeDocumen
                     Paragraph(Text(
                         "On u>0 let K be the critical kernel and qG=v/(u²+v). "
                         + "Set Z=c MD MG [I+(L−μG H)/k−I(μD+1)w] and B=c MD MG [−H/k+Iw]. "
-                        + "Integrate the absolute difference between the product density divided by W(d,j)k³ and (Z+B qG)K. "
-                        + "This integral and the scalar error are both at most C/[k²(1+λ)] for one constant chosen before q, k and λ. "
+                        + "Let f be the gap–depth product density divided by W(d,j)k³. The normalized scalar mass is higherRemainderMass divided by W(d,j)k³, or 4/π times the integral of f over u>0. "
+                        + "The integral over u>0 of the absolute difference between f and (Z+B qG)K and the absolute scalar error are both at most C/[k²(1+λ)] for one constant chosen before q, k and λ. "
                         + "The scalar comparison is c MD MG/√b times [I+(L−(μG+1/4)H)/k−I(μD+3/4)w].")),
                     Paragraph(Text(
                         "The common rate margin bounds MG and μG before choosing q. Rescaling the gap factor and its two comparison terms by 1+λ keeps the mixed term at inverse-square cutoff order. "
