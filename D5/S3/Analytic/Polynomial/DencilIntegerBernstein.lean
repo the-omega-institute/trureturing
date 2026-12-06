@@ -3,7 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilRightCertificate.endpoint_minimum_right; instance=D5/S3/Analytic/Polynomial/DencilRightCertificate.chebyshevPartial_ge_right_finite
    digest: Exact scaling and midpoint subdivision for integer Bernstein certificates. -/
 import D5.S3.Analytic.SeriesInequalities.LorentzLowDegreeCoefficientRemainder
 
@@ -24,7 +24,7 @@ Bernstein coefficients for a polynomial given in the power basis. -/
 def integerBernstein (d scale i : ℕ) (p : ℤ[X]) : ℤ :=
   ∑ k ∈ range (d + 1), p.coeff k * (i.choose k : ℤ) * ((scale / d.choose k : ℕ) : ℤ)
 
-theorem integerBernstein_cast (d scale i : ℕ) (p : ℤ[X])
+private theorem integerBernstein_cast (d scale i : ℕ) (p : ℤ[X])
     (hscale : ∀ k ≤ d, d.choose k ∣ scale) :
     (integerBernstein d scale i p : ℝ) =
       scale * (bernsteinCoefficient d i (p.map (Int.castRingHom ℂ))).re := by
@@ -164,7 +164,7 @@ def midpointRow (d : ℕ) (right : Bool) (c : ℕ → ℤ) (i : ℕ) : ℤ :=
   else 2^(d-i) * adjacentSumIterate c i 0
 
 /-- The exact midpoint rule for Bernstein rows. -/
-theorem midpointRow_eval (d : ℕ) (right : Bool) (c : ℕ → ℤ) (y : ℝ) :
+private theorem midpointRow_eval (d : ℕ) (right : Bool) (c : ℕ → ℤ) (y : ℝ) :
     bernsteinEval (1-y) y d (fun i ↦ (midpointRow d right c i : ℝ)) =
       2^d * bernsteinEval
         (1 - ((y + if right then 1 else 0) / 2)) ((y + if right then 1 else 0) / 2)
@@ -227,7 +227,7 @@ theorem IntegerBernsteinCertificate.congr {d : ℕ} {c c' : ℕ → ℤ}
       simp only [midpointRow, ite_true]
       rw [adjacentSumIterate_congr h (d-i) i (by omega)]
 
-theorem IntegerBernsteinCertificate.eval_nonneg {d : ℕ} {c : ℕ → ℤ}
+private theorem IntegerBernsteinCertificate.eval_nonneg {d : ℕ} {c : ℕ → ℤ}
     (certificate : IntegerBernsteinCertificate d c) {y : ℝ} (hy : y ∈ Set.Icc 0 1) :
     0 ≤ bernsteinEval (1-y) y d (fun i ↦ (c i : ℝ)) := by
   induction certificate generalizing y with
@@ -254,7 +254,7 @@ theorem IntegerBernsteinCertificate.eval_nonneg {d : ℕ} {c : ℕ → ℤ}
       rw [show (2*y-1+1)/2 = y by ring] at h
       exact (mul_nonneg_iff_of_pos_left hpow).mp h
 
-theorem bernsteinEval_integerBernstein {d scale : ℕ} {p : ℤ[X]}
+private theorem bernsteinEval_integerBernstein {d scale : ℕ} {p : ℤ[X]}
     (hdeg : p.natDegree ≤ d) (hdiv : ∀ i ≤ d, d.choose i ∣ scale) (y : ℝ) :
     bernsteinEval (1-y) y d (fun i ↦ (integerBernstein d scale i p : ℝ)) =
       scale * p.eval₂ (Int.castRingHom ℝ) y := by

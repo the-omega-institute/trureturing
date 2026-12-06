@@ -312,7 +312,7 @@ private theorem normalizedBetaSmoothCorrelation_sub_endpoint_ge {t u : ℝ} (ht 
     · have hleft' : -(3 / 4) ≤ x := (le_of_not_ge hleft)
       by_cases hneg : x ≤ 0
       · obtain ⟨hC₁, hC₂⟩ :=
-          abs_smooth_error_lt_on_middle_arcs ht ht₁ hk hu huπ hleft' hneg
+          abs_normalizedBetaSmoothCorrelation_sub_limiting_lt ht ht₁ hk hu huπ hleft' hneg
         by_cases hhalf : x ≤ -(1 / 2)
         · have hξ₀ : 1 / 4 ≤ x + 1 := by linarith
           have hD := (abs_sub Δ Δ₀).trans (add_le_add (hC₁ hhalf).le hz)

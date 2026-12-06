@@ -3,7 +3,7 @@
    mirror-B: none(waiver:internal-proof-component)
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=checker; basis=consumer=D5/S3/Analytic/Polynomial/DencilRightCertificate.endpoint_minimum_right; instance=D5/S3/Analytic/Polynomial/DencilRightCertificate.chebyshevPartial_ge_right_finite
    digest: Exact finite Chebyshev partial-sum bounds on Dencil's right interval. -/
 
 import D5.S3.Analytic.Polynomial.DencilRightBound

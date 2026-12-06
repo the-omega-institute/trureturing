@@ -71,7 +71,7 @@ private theorem multichoose_convolution (a b : ℝ) (m : ℕ) :
 
 /-- Factor the terminating coefficients into a signed and a positive normalized
 ascending Pochhammer factor. -/
-theorem coeff_eq_multichoose {α : ℝ} {n j : ℕ} (hα : 1 < α) (hj : j ≤ n) :
+private theorem coeff_eq_multichoose {α : ℝ} {n j : ℕ} (hα : 1 < α) (hj : j ≤ n) :
     coeff α n j = multichoose (-α) j * multichoose α (n - j) / multichoose α n := by
   induction j with
   | zero => simp [coeff, (multichoose_pos (by linarith : 0 < α) n).ne']
@@ -177,7 +177,7 @@ private theorem coeff_le_multichoose {α : ℝ} {n j : ℕ} (hα : 1 < α) (hα�
     (signed_multichoose_pos hα hα₂ hj₂).le
 
 /-- The sum of the terminating coefficients is zero in every positive degree. -/
-theorem sum_coeff_eq_zero {α : ℝ} {n : ℕ} (hα : 1 < α) (hn : 0 < n) :
+private theorem sum_coeff_eq_zero {α : ℝ} {n : ℕ} (hα : 1 < α) (hn : 0 < n) :
     ∑ j ∈ range (n + 1), coeff α n j = 0 := by
   calc
     _ = (∑ j ∈ range (n + 1), multichoose (-α) j * multichoose α (n - j)) /
@@ -191,7 +191,7 @@ theorem sum_coeff_eq_zero {α : ℝ} {n : ℕ} (hα : 1 < α) (hn : 0 < n) :
 
 /-- Removing the constant and linear terms of the convolution with
 `(1-z)^{-(α-1)}` gives the exact positive tail used in the lag bound. -/
-theorem sum_multichoose_lag_tail (α : ℝ) {m : ℕ} (hm : 0 < m) :
+private theorem sum_multichoose_lag_tail (α : ℝ) {m : ℕ} (hm : 0 < m) :
     (∑ i ∈ range m, multichoose (-α) (i + 2) * multichoose (α - 1) (m - 1 - i)) =
       ((α - 1) + (2 - α) / ((m : ℝ) + 1)) * multichoose (α - 1) m := by
   have hc := multichoose_convolution (-α) (α - 1) (m + 1)
@@ -306,7 +306,7 @@ private theorem coeff_mul_end_factor {α : ℝ} {n r : ℕ} (hα : 1 < α) (hr :
 
 /-- The strict one-step lag estimate of Section 19, before multiplying by the
 quadratic Abel weight. -/
-theorem beta_succ_lt {α : ℝ} {n k : ℕ} (hα : 1 < α) (hα₂ : α < 2)
+private theorem beta_succ_lt {α : ℝ} {n k : ℕ} (hα : 1 < α) (hα₂ : α < 2)
     (hk : 1 ≤ k) (hkn : k + 1 < n) :
     beta α n (k + 1) < (((k : ℝ) + 1 - α) / (k + 2)) * beta α n k := by
   let m := n - k - 1
@@ -426,7 +426,7 @@ theorem beta_succ_lt {α : ℝ} {n k : ℕ} (hα : 1 < α) (hα₂ : α < 2)
 def lagWeight (α : ℝ) (n k : ℕ) : ℝ := (k : ℝ) * (k + 1) * beta α n k
 
 @[simp]
-theorem lagWeight_terminal (α : ℝ) (n : ℕ) : lagWeight α n n = 0 := by
+private theorem lagWeight_terminal (α : ℝ) (n : ℕ) : lagWeight α n n = 0 := by
   simp [lagWeight, beta]
 
 /-- The quadratic lag weights strictly decrease, including the last step to zero. -/
@@ -465,7 +465,7 @@ theorem chebyshevPartial_one (x : ℝ) : chebyshevPartial 1 x = 1 / 2 := by
 
 /-- Finite Abel summation expresses the evaluated sign polynomial in terms of
 the consecutive drops of the quadratic lag weights. -/
-theorem Q_eval_eq_abel (α : ℝ) {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
+private theorem Q_eval_eq_abel (α : ℝ) {n : ℕ} (hn : 1 ≤ n) (x : ℝ) :
     (Q α n).eval x = ∑ i ∈ range (n - 1),
       (lagWeight α n (i + 1) - lagWeight α n (i + 2)) * chebyshevPartial (i + 1) x := by
   let f : ℕ → ℝ := fun i => lagWeight α n (i + 1)
@@ -552,7 +552,7 @@ private theorem alternating_reciprocal_eq_integral (i : ℕ) :
 
 /-- All endpoint partial sums are bounded by `log 2`. Even partial sums are
 nonpositive, and odd partial sums are bounded by integrating a finite geometric series. -/
-theorem chebyshevPartial_neg_one_le_log_two (i : ℕ) :
+private theorem chebyshevPartial_neg_one_le_log_two (i : ℕ) :
     chebyshevPartial i (-1) ≤ Real.log 2 := by
   let f : ℝ → ℝ := fun u => u * ∑ j ∈ range i, (-u) ^ j
   have hf : IntervalIntegrable f MeasureTheory.volume 0 1 := by
@@ -640,7 +640,7 @@ private theorem lagWeight_two_ge_coeff_product {α : ℝ} {n : ℕ}
 
 /-- For degrees at least 163, the second lag meets the normalized lower bound
 used to convert the Abel estimate into a quantitative endpoint margin. -/
-theorem normalized_lagWeight_two_gt {α : ℝ} {n : ℕ}
+private theorem normalized_lagWeight_two_gt {α : ℝ} {n : ℕ}
     (hα : 1 < α) (hα₂ : α < 2) (hn : 163 ≤ n) :
     (49 / 100 : ℝ) * (2 - α) < lagWeight α n 2 / (normalizer α n ^ 2 * (α - 1)) := by
   have hn' : (163 : ℝ) ≤ n := by exact_mod_cast hn

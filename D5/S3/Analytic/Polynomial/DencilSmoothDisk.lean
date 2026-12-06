@@ -791,7 +791,7 @@ private theorem norm_complexSmoothError_on_unit_sphere {t : ℝ} (ht : 0 < t) (h
     _ ≤ _ := mul_le_mul_of_nonneg_left hsin (by positivity)
 
 /-- The even holomorphic smooth error is bounded by `3.58 ε` on the unit disk. -/
-theorem norm_complexSmoothError_lt {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+private theorem norm_complexSmoothError_lt {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 153 ≤ k) {z : ℂ} (hz : z ∈ Metric.ball (0 : ℂ) 1) :
     ‖complexSmoothError t k z‖ < (358 / 100) * ((1 - t) / (k : ℝ)) := by
   have hk₀ : 0 < k := by omega

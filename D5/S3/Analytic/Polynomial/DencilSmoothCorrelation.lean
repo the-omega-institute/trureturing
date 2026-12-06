@@ -668,7 +668,9 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
         (1 / 6 - b / 12) + 5 / 12) * e
       linarith only [hA, hB, hE, hF]
 
-private theorem abs_smooth_error_lt_on_middle_arcs {t u : ℝ}
+/-- The strict bounds for the smooth error on both real intervals.
+Here the degree is `k + 2` and the real coordinate is `x = -cos u`. -/
+theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
     (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 153 ≤ k)
     (hu : 0 < u) (huπ : u < Real.pi) (hleft : -(3 / 4) ≤ -Real.cos u)
     (hright : -Real.cos u ≤ 0) :
@@ -727,22 +729,6 @@ private theorem abs_smooth_error_lt_on_middle_arcs {t u : ℝ}
     have hmul := mul_lt_mul_of_pos_left hs' he
     norm_num
     nlinarith only [hmul, he]
-
-/-- The strict bounds for the smooth error on both real intervals.
-Here the degree is `k + 2` and the real coordinate is `x = -cos u`. -/
-theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 161 ≤ k)
-    (hu : 0 < u) (huπ : u < Real.pi) (hleft : -(3 / 4) ≤ -Real.cos u)
-    (hright : -Real.cos u ≤ 0) :
-    let x := -Real.cos u
-    let e := (1 - t) / (k : ℝ)
-    let Δ := normalizedBetaSmoothCorrelation t k u - betaD t k * limitingCorrelationIntegral t x
-    (x ≤ -(1 / 2) → |Δ| < (31 / 20) * e) ∧
-    (-(1 / 2) ≤ x → |Δ| < (9 / 5) * e) := by
-  dsimp only
-  obtain ⟨h₁, h₂⟩ := abs_smooth_error_lt_on_middle_arcs ht ht₁ (by omega : 153 ≤ k)
-    hu huπ hleft hright
-  exact ⟨fun hx => (h₁ hx).trans_le (mul_le_mul_of_nonneg_right (by norm_num) (by positivity)), h₂⟩
 
 end
 

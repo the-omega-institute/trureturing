@@ -204,7 +204,7 @@ private theorem norm_betaOscillatory_coefficients {t : ℝ} (ht : 0 < t) (ht₁ 
     (mul_le_mul hH.2 hy (norm_nonneg _) (by positivity))
 
 /-- The bounds on the two right moments and the cross coefficient on the closed unit disk. -/
-theorem norm_complexBetaOscillatoryCoefficients_disk {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
+private theorem norm_complexBetaOscillatoryCoefficients_disk {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     {k : ℕ} (hk : 153 ≤ k) {z : ℂ} (hz : ‖z‖ ≤ 1) :
     ‖(complexBetaOscillatoryH t k z).1‖ ≤ 1 ∧
     ‖(complexBetaOscillatoryH t k z).2‖ ≤ 1 / ((k : ℝ) + 2) ∧

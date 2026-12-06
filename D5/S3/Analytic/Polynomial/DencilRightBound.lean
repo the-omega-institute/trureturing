@@ -64,7 +64,7 @@ private theorem chebyshevPartial_two (x : ℝ) : chebyshevPartial 2 x = 1 / 2 + 
     Polynomial.Chebyshev.U_one]
 
 /-- At the endpoint every added term is nonnegative. -/
-theorem chebyshevPartial_one_ge {i : ℕ} (hi : 2 ≤ i) :
+private theorem chebyshevPartial_one_ge {i : ℕ} (hi : 2 ≤ i) :
     (71 : ℝ) / 100 ≤ chebyshevPartial i 1 := by
   unfold chebyshevPartial
   calc
@@ -126,7 +126,7 @@ private theorem short_angle_log_loss {θ : ℝ} (hθ : 0 < θ) (hupper : θ ≤ 
     (mul_le_mul_of_nonpos_right hsin (Real.log_nonpos hr.le hr₁))
 
 /-- The lower bound holds at every positive angle up to `3/8` for every index at least two. -/
-theorem chebyshevPartial_cos_ge_of_angle_le {i : ℕ} {θ : ℝ} (hi : 2 ≤ i)
+private theorem chebyshevPartial_cos_ge_of_angle_le {i : ℕ} {θ : ℝ} (hi : 2 ≤ i)
     (hθ : 0 < θ) (hupper : θ ≤ 3 / 8) :
     (71 : ℝ) / 100 ≤ chebyshevPartial i (Real.cos θ) := by
   have hπ : θ < Real.pi := by linarith [Real.pi_gt_three]
@@ -281,7 +281,7 @@ private theorem chebyshevPartial_cos_ge_of_large_index {i : ℕ} {θ : ℝ} (hi 
   nlinarith
 
 /-- The large-index bound holds on the entire right interval, including `x = 1`. -/
-theorem chebyshevPartial_ge_right_of_large_index {i : ℕ} {x : ℝ} (hi : 90 ≤ i)
+private theorem chebyshevPartial_ge_right_of_large_index {i : ℕ} {x : ℝ} (hi : 90 ≤ i)
     (hx : 3 / 4 ≤ x) (hx₁ : x ≤ 1) :
     (71 : ℝ) / 100 ≤ chebyshevPartial i x := by
   have hi₂ : 2 ≤ i := by omega

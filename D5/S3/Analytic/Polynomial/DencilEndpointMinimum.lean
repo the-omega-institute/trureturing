@@ -38,7 +38,7 @@ def coeff (α : ℝ) (n j : ℕ) : ℝ :=
     ((ascPochhammer ℝ j).eval (1 - α - n) * (j.factorial : ℝ))
 
 /-- The hypergeometric denominator is nonzero throughout its terminating range. -/
-theorem denominator_ne_zero {α : ℝ} {n j : ℕ} (hα : 1 < α) (hj : j ≤ n) :
+private theorem denominator_ne_zero {α : ℝ} {n j : ℕ} (hα : 1 < α) (hj : j ≤ n) :
     (ascPochhammer ℝ j).eval (1 - α - n) * (j.factorial : ℝ) ≠ 0 := by
   refine mul_ne_zero ?_ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j))
   intro h
