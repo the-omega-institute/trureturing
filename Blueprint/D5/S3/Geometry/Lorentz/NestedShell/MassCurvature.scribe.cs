@@ -13,7 +13,7 @@ internal sealed class MassCurvatureDocument : IScribeDocumentDefinition
             Node("jump", "junction", "One shell",
                 "At fixed areal radius R the ordinary positive square-root jump sends interior mass x to x + μ√(1−2x/R) − μ²/(2R). Geometric units set G and c to one.",
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(
-                    LibraryNoteRef.Create("D5/L/Geometry/frauendienerklein1995crossing"))),
+                    LibraryNoteRef.Create("D5/L/Observer/frauendienerklein1995crossing"))),
             Node("exterior", "exterior", "Exterior mass",
                 "The central mass is fixed. At shell i the proper mass varies as μᵢ + t uᵢ. Applying each jump from the center outward gives the exterior Schwarzschild mass as a function of t.",
                 DescribeRole.Definition),
