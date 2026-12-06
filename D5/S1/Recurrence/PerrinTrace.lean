@@ -31,9 +31,6 @@ private def companion : (Mat ℤ)ˣ where
 /-- The signed extension of the recurrence with seeds `3, 0, 2`. -/
 def signedPerrin (n : ℤ) : ℤ := Matrix.trace (↑(companion ^ n) : Mat ℤ)
 
-theorem signedPerrin_seeds :
-    signedPerrin 0 = 3 ∧ signedPerrin 1 = 0 ∧ signedPerrin 2 = 2 := by decide
-
 theorem signedPerrin_recurrence (n : ℤ) :
     signedPerrin (n + 3) = signedPerrin (n + 1) + signedPerrin n := by
   have cube : ((companion : Mat ℤ) ^ 3) = (companion : Mat ℤ) + 1 := by decide
@@ -69,20 +66,9 @@ theorem signedPerrin_nat (n : ℕ) : signedPerrin (n : ℤ) = perrin n := by
     rw [Nat.cast_add, Nat.cast_ofNat, signedPerrin_recurrence, Fin.sum_univ_three]
     simp [Nat.cast_add, add_comm]
   · intro i
-    fin_cases i
-    · exact signedPerrin_seeds.1
-    · exact signedPerrin_seeds.2.1
-    · exact signedPerrin_seeds.2.2
+    fin_cases i <;> decide
 
 private def correction : Mat ℤ := !![58, 102, 77; 77, 135, 102; 102, 179, 135]
-
-private theorem companion_pow_28 : (companion : Mat ℤ) ^ 28 = 1 + 8 • correction := by
-  have p4 : (companion : Mat ℤ) ^ 4 = !![0, 1, 1; 1, 1, 1; 1, 2, 1] := by decide
-  rw [show (28 : ℕ) = 4 * 7 by decide, pow_mul, p4]
-  decide
-
-private theorem correction_trace : Matrix.trace ((companion : Mat ℤ) * correction) = 435 := by
-  decide
 
 private abbrev reduce (q : ℕ) : Mat ℤ →+* Mat (ZMod q) :=
   (Int.castRingHom (ZMod q)).mapMatrix
@@ -108,26 +94,29 @@ private theorem reduce_nsmul {q a : ℕ} (ha : q ∣ a) (M : Mat ℤ) :
   change a • (reduce q M i j) = 0
   rw [nsmul_eq_mul, (ZMod.natCast_eq_zero_iff a q).2 ha, zero_mul]
 
-private theorem residue_mod_eight (n : ℤ) :
+private theorem residue_mod_eight
+    (hpow : (companion : Mat ℤ) ^ 28 = 1 + 8 • correction) (n : ℤ) :
     (signedPerrin n : ZMod 8) = (signedPerrin (n % 28) : ZMod 8) := by
   have period : reducedCompanion 8 ^ (28 : ℤ) = 1 := by
     rw [show (28 : ℤ) = ((28 : ℕ) : ℤ) from rfl, zpow_natCast]
     apply Units.ext
-    rw [reduced_pow, companion_pow_28, map_add, map_one, reduce_nsmul (dvd_refl 8), add_zero]
+    rw [reduced_pow, hpow, map_add, map_one, reduce_nsmul (dvd_refl 8), add_zero]
     rfl
   have hp : reducedCompanion 8 ^ n = reducedCompanion 8 ^ (n % 28) := calc
     _ = reducedCompanion 8 ^ (n % 28 + 28 * (n / 28)) := by congr 1; omega
     _ = _ := by rw [zpow_add, zpow_mul, period, one_zpow, mul_one]
   rw [reduced_trace, reduced_trace, hp]
 
-private theorem zero_residue {n : ℤ} (hn : signedPerrin n = 0) : n % 28 = 1 := by
+private theorem zero_residue
+    (hpow : (companion : Mat ℤ) ^ 28 = 1 + 8 • correction)
+    {n : ℤ} (hn : signedPerrin n = 0) : n % 28 = 1 := by
   have table : ∀ r : Fin 28, perrin r.val % 8 = 0 → r.val = 1 := by decide
   have hr : 0 ≤ n % 28 := Int.emod_nonneg _ (by decide)
   let r : Fin 28 := ⟨(n % 28).toNat, by omega⟩
   have hcast : (r.val : ℤ) = n % 28 := Int.toNat_of_nonneg hr
   have hdiv : (8 : ℤ) ∣ perrin r.val := by
     apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 8).1
-    rw [← signedPerrin_nat, hcast, ← residue_mod_eight, hn, Int.cast_zero]
+    rw [← signedPerrin_nat, hcast, ← residue_mod_eight hpow, hn, Int.cast_zero]
   have hrem : perrin r.val % 8 = 0 := Int.emod_eq_zero_of_dvd hdiv
   rw [← hcast, table r hrem]
   rfl
@@ -163,13 +152,15 @@ private theorem power_lift {A : Type} [Ring A] (U C : A) (h : U = 1 + 8 • C) (
     simp only [hscale, smul_add, smul_smul, add_assoc]
 
 /-- A specialization of the valuation congruence of Bravo–Irmak to index `1`. -/
-private theorem signed_lift (s : ℕ) (u : ℤ) (hu : Odd u) :
+private theorem signed_lift
+    (hpow : (companion : Mat ℤ) ^ 28 = 1 + 8 • correction)
+    (s : ℕ) (u : ℤ) (hu : Odd u) :
     (signedPerrin (1 + 28 * (2 ^ s * u)) : ZMod (2 ^ (s + 4))) =
       (2 ^ (s + 3) : ℕ) • (435 : ZMod (2 ^ (s + 4))) := by
   let q : ℕ := 2 ^ (s + 4)
   let a : ℕ := 2 ^ (s + 3)
   let V := reducedCompanion q ^ (28 * (2 : ℤ) ^ s)
-  obtain ⟨D, hD⟩ := power_lift _ _ companion_pow_28 s
+  obtain ⟨D, hD⟩ := power_lift _ _ hpow s
   have hqa : q = a * 2 := rfl
   have hv : (V : Mat (ZMod q)) = 1 + a • reduce q correction := by
     dsimp only [V]
@@ -207,7 +198,9 @@ private theorem signed_lift (s : ℕ) (u : ℤ) (hu : Odd u) :
         exact hh]
   change (signedPerrin 1 : ZMod q) + a •
     Matrix.trace (((companion : Mat ℤ) * correction).map (Int.castRingHom (ZMod q))) = _
-  rw [signedPerrin_seeds.2.1, Int.cast_zero, zero_add, ← AddMonoidHom.map_trace, correction_trace]
+  have hseed : signedPerrin 1 = 0 := signedPerrin_nat 1
+  have htrace : Matrix.trace ((companion : Mat ℤ) * correction) = 435 := by decide
+  rw [hseed, Int.cast_zero, zero_add, ← AddMonoidHom.map_trace, htrace]
   change a • ((435 : ℤ) : ZMod q) = a • (435 : ZMod q)
   rw [Int.cast_ofNat]
 
@@ -215,7 +208,11 @@ private theorem signed_lift (s : ℕ) (u : ℤ) (hu : Odd u) :
 theorem signedPerrin_eq_zero_iff (n : ℤ) : signedPerrin n = 0 ↔ n = 1 := by
   constructor
   · intro hn
-    have hr := zero_residue hn
+    have hpow : (companion : Mat ℤ) ^ 28 = 1 + 8 • correction := by
+      have p4 : (companion : Mat ℤ) ^ 4 = !![0, 1, 1; 1, 1, 1; 1, 2, 1] := by decide
+      rw [show (28 : ℕ) = 4 * 7 by decide, pow_mul, p4]
+      decide
+    have hr := zero_residue hpow hn
     let t : ℤ := n / 28
     have hnt : n = 1 + 28 * t := by dsimp [t]; omega
     by_contra hne
@@ -229,7 +226,7 @@ theorem signedPerrin_eq_zero_iff (n : ℤ) : signedPerrin n = 0 ↔ n = 1 := by
       · exact ⟨k, hOdd, hp.trans hcast⟩
       · exact ⟨-(k : ℤ), hOdd.neg, by rw [hm, hcast, mul_neg]⟩
     obtain ⟨u, hu, ht'⟩ := hfactor
-    have h := signed_lift s u hu
+    have h := signed_lift hpow s u hu
     rw [← ht', ← hnt, hn, Int.cast_zero, nsmul_eq_mul] at h
     have hdiv : (2 ^ (s + 4) : ℕ) ∣ 2 ^ (s + 3) * 435 := by
       apply (ZMod.natCast_eq_zero_iff _ _).1
@@ -238,6 +235,6 @@ theorem signedPerrin_eq_zero_iff (n : ℤ) : signedPerrin n = 0 ↔ n = 1 := by
     have hbad := (Nat.dvd_of_mul_dvd_mul_left (Nat.pow_pos (by decide))) hdiv
     exact (by decide : ¬ (2 : ℕ) ∣ 435) hbad
   · rintro rfl
-    exact signedPerrin_seeds.2.1
+    exact signedPerrin_nat 1
 
 end D5.S1.Recurrence.PerrinTrace

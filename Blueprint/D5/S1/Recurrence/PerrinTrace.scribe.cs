@@ -30,14 +30,8 @@ internal sealed class PerrinTraceDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text(
                     "Use the trace of Qʲ, where Q sends the column (x,y,z) to (y,z,x+y). "
                     + "Its inverse sends (x,y,z) to (z−x,x,y), so the trace is integral "
-                    + "at every signed index j."))),
+                    + "at every signed index j. The traces of the identity, Q and Q² are 3, 0 and 2 respectively."))),
                 DescribeRole.Definition),
-            Describe.Lean(DescribeId.Create("perrin-signed-seeds"),
-                DeclarationHandle.Create(Prefix + "signedPerrin_seeds"),
-                H("Initial traces"), StatementSource.FromAuthor(Seeds()), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text(
-                    "The traces of the identity, Q and Q² are 3, 0 and 2 respectively."))),
-                DescribeRole.Lemma),
             Describe.Lean(DescribeId.Create("perrin-signed-recurrence"),
                 DeclarationHandle.Create(Prefix + "signedPerrin_recurrence"),
                 H("The recurrence at signed indices"), StatementSource.FromAuthor(Recurrence()),
@@ -108,12 +102,6 @@ internal sealed class PerrinTraceDocument : IScribeDocumentDefinition
     private static Formula SignedSequence() => F.Disp(new Formula.Aligned([
         Domain("S", Z),
         Each("j", Z, Equal(SignedAt(F.Id("j")), Call("tr", new Formula.Power(F.Id("Q"), F.Id("j"))))),
-    ]));
-
-    private static Formula Seeds() => F.Disp(new Formula.Aligned([
-        Equal(SignedAt(Num(0)), Num(3)),
-        Equal(SignedAt(Num(1)), Num(0)),
-        Equal(SignedAt(Num(2)), Num(2)),
     ]));
 
     private static Formula Recurrence() => F.Disp(Each("j", Z, Step(SignedAt, F.Id("j"))));

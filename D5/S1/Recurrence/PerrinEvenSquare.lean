@@ -128,10 +128,13 @@ private theorem power_sum {a b c : ℂ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c �
     rw [root_power_recurrence ha ha₃, root_power_recurrence hb hb₃,
       root_power_recurrence hc hc₃]
     abel
-  · simp [signedPerrin_seeds.1]
+  · have hseed : signedPerrin 0 = 3 := signedPerrin_nat 0
+    simp [hseed]
     norm_num
-  · simp [signedPerrin_seeds.2.1, add_assoc, hsum]
-  · simp only [signedPerrin_seeds.2.2, Int.cast_ofNat, zpow_ofNat]
+  · have hseed : signedPerrin 1 = 0 := signedPerrin_nat 1
+    simp [hseed, add_assoc, hsum]
+  · have hseed : signedPerrin 2 = 2 := signedPerrin_nat 2
+    simp only [hseed, Int.cast_ofNat, zpow_ofNat]
     have hsq : (b + c) ^ 2 = a ^ 2 := by rw [hsum, neg_sq]
     calc
       (2 : ℂ) = a ^ 2 + (b + c) ^ 2 - 2 * (b * c) := by rw [hsq, hprod]; ring
@@ -201,30 +204,26 @@ private theorem integer_rounding {r z : ℤ} {T u : ℝ}
   obtain ⟨_, _⟩ := abs_lt.mp hsmall
   omega
 
-private theorem even_small (m : ℕ) (hm : m < 6) (z : ℤ) (hz : 2 ≤ z) :
-    perrin (2 * m) ≠ z ^ 2 := by
-  have hbound : ∀ m : Fin 6, perrin (2 * m.val) ≤ 17 := by decide
-  intro h
-  have hz4 : z ≤ 4 := by
-    have hs := hbound ⟨m, hm⟩
-    change perrin (2 * m) ≤ 17 at hs
-    rw [h] at hs
-    by_contra! hn
-    have : 5 ≤ z := by omega
-    nlinarith [mul_nonneg (show 0 ≤ z - 5 by omega) (show 0 ≤ z + 5 by omega)]
-  have hcheck : ∀ (m : Fin 6) (i : Fin 3),
-      perrin (2 * m.val) ≠ ((i.val : ℤ) + 2) ^ 2 := by decide
-  let i : Fin 3 := ⟨(z - 2).toNat, by omega⟩
-  have hz' : (i.val : ℤ) + 2 = z := by
-    change ((z - 2).toNat : ℤ) + 2 = z
-    omega
-  exact hcheck ⟨m, hm⟩ i (by simpa only [hz'] using h)
-
 /-- For every natural `m`, the Perrin term at `2 * m` is no integer square with base at least 2. -/
 theorem perrin_even_ne_square (m : ℕ) (z : ℤ) (hz : 2 ≤ z) :
     perrin (2 * m) ≠ z ^ 2 := by
   by_cases hm : m < 6
-  · exact even_small m hm z hz
+  · have hbound : ∀ m : Fin 6, perrin (2 * m.val) ≤ 17 := by decide
+    intro h
+    have hz4 : z ≤ 4 := by
+      have hs := hbound ⟨m, hm⟩
+      change perrin (2 * m) ≤ 17 at hs
+      rw [h] at hs
+      by_contra! hn
+      have : 5 ≤ z := by omega
+      nlinarith [mul_nonneg (show 0 ≤ z - 5 by omega) (show 0 ≤ z + 5 by omega)]
+    have hcheck : ∀ (m : Fin 6) (i : Fin 3),
+        perrin (2 * m.val) ≠ ((i.val : ℤ) + 2) ^ 2 := by decide
+    let i : Fin 3 := ⟨(z - 2).toNat, by omega⟩
+    have hz' : (i.val : ℤ) + 2 = z := by
+      change ((z - 2).toNat : ℤ) + 2 = z
+      omega
+    exact hcheck ⟨m, hm⟩ i (by simpa only [hz'] using h)
   obtain ⟨a, b, ha, ha₃, hb₃, hc₃, hab, hprod, hnorm⟩ := conjugate_roots
   have ha0 : a ≠ 0 := ne_of_gt (by linarith)
   have haC : (a : ℂ) ≠ 0 := ofReal_ne_zero.mpr ha0

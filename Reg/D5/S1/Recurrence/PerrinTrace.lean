@@ -90,52 +90,6 @@ def audit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
   familyRecord := none
   options := #[]
 
-abbrev seedsArena : Arena where
-  signature := signature
-  Law R :=
-    R.readout () () 0 = 3 ∧ signedPerrin 1 = 0 ∧ signedPerrin 2 = 2
-
-private theorem seeds_rejected : ¬ seedsArena.Law rejected := by
-  intro h
-  exact (show (0 : ℤ) ≠ 3 by decide) h.1
-
-def seedsFamily : Registration seedsArena (type_of% @signedPerrin_seeds) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨signedPerrin_seeds, rejected, seeds_rejected⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    seedsArena.Law actual rejected seeds_rejected
-  dependence := signed_dependent
-
-def seedsAudit : Contract.Registration.{_, _, _, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-    (@signedPerrin_seeds) (Realization signature) Type Unit where
-  unitName := `Reg.D5.S1.Recurrence.PerrinTrace.seedsUnit
-  realizationName := `Reg.D5.S1.Recurrence.PerrinTrace.seedsFamily
-  realizationSource := none
-  generated := false
-  arena := .source ⟨seedsArena⟩
-  objectArena := .source ⟨seedsArena⟩
-  catalog := Lean.Name.anonymous
-  localNames := false
-  realization := .source seedsArena ⟨seedsFamily⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n => signedPerrin n) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S1.Recurrence.PerrinTrace
-    definition := none
-    coordinates := #[]
-    readouts := #[
-      { path := #["fn", "arg", "fn", "arg"], stateBinder := 0,
-        functionOperand := false, stateOperand := some #["arg"], booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-
 abbrev recurrenceArena : Arena where
   signature := signature
   Law R := ∀ n : ℤ,
