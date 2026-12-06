@@ -8,15 +8,13 @@
 import D5.S3.ConceptDynamics.DefinitionEscape.BlindKernelObstruction
 import D5.S3.ConceptDynamics.DefinitionEscape.ResidualJoinLaw
 
-/- Library-search audit trail (2026-08-24):
-   * `JointFaithfulnessLeibnizCriterion` supplies the canonical `jointReadout`,
-     `conceptKernel`, and `jointKernel` carriers.
-   * `BlindKernelObstruction` supplies the canonical `blindResidual` and
-     `languageExtension` carriers.
-   * `ResidualJoinLaw` supplies the one-definition residual intersection law.
-   * Repository searches found no Galois connection between definition families
-     and source relations, no induced semantic closure operator, and no public
-     equality identifying full-language defects with the blind residual. -/
+/-!
+# The Galois connection for definition families
+
+A definition family is invariant on a relation exactly when the relation lies
+in its common kernel. Semantic closure detects primitive escape, and separation
+on the target-relevant blind residual detects productive escape.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -155,12 +153,12 @@ theorem mem_semanticClosure_iff_fiber_constant
   constructor
   · intro invariant left right allEqual
     apply invariant
-    simp only [jointKernel, conceptKernel, Set.mem_iInter, Set.mem_setOf_eq]
+    simp only [jointKernel, conceptKernel, Set.mem_iInter, Set.mem_ofPred_eq]
     exact allEqual
   · intro fiberConstant left right pairInKernel
     apply fiberConstant
     simpa only [jointKernel, conceptKernel, Set.mem_iInter,
-      Set.mem_setOf_eq] using pairInKernel
+      Set.mem_ofPred_eq] using pairInKernel
 
 /-- On an inhabited source, semantic-closure membership is exactly
 factorization through the full joint readout. -/
@@ -228,7 +226,7 @@ theorem productiveSeparation_implies_primitiveEscape
   apply (not_mem_semanticClosure_iff_kernel_witness Gamma candidate).2
   refine ⟨left, right, ?_, candidateDifferent⟩
   simpa only [blindResidual, Set.mem_inter_iff, jointKernel,
-    conceptKernel, Set.mem_iInter, Set.mem_setOf_eq] using pairInBlind.2
+    conceptKernel, Set.mem_iInter, Set.mem_ofPred_eq] using pairInBlind.2
 
 /-- The blind residual is empty exactly when every target defect pair is
 separated by at least one member of the definition family. -/
@@ -253,7 +251,7 @@ theorem blindResidual_empty_iff_pointwise_separator
     have pairInBlind :
         (left, right) ∈ blindResidual Gamma current target := by
       refine ⟨pairInDefect, ?_⟩
-      simp only [jointKernel, conceptKernel, Set.mem_iInter, Set.mem_setOf_eq]
+      simp only [jointKernel, conceptKernel, Set.mem_iInter, Set.mem_ofPred_eq]
       exact allEqual
     rw [emptyBlind] at pairInBlind
     exact pairInBlind
@@ -292,7 +290,7 @@ theorem languageExtension_defect_eq_blindResidual
   · rintro ⟨extensionEqual, targetDifferent⟩
     refine ⟨⟨congrArg Prod.fst extensionEqual, targetDifferent⟩, ?_⟩
     have jointEqual := congrArg Prod.snd extensionEqual
-    simp only [jointKernel, conceptKernel, Set.mem_iInter, Set.mem_setOf_eq]
+    simp only [jointKernel, conceptKernel, Set.mem_iInter, Set.mem_ofPred_eq]
     intro definition
     exact congrFun jointEqual definition
   · rintro ⟨⟨currentEqual, targetDifferent⟩, pairInKernel⟩
