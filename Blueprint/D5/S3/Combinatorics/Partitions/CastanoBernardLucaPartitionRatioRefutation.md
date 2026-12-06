@@ -56,7 +56,7 @@ Start from the allowed parts 1, 2 and 3. At degrees below twice a new block's le
 
 Each later block starts above the previous selected triple, preserving all three coefficients. The union is infinite, and every finite deletion leaves a consecutive pair with gcd one. The part 1 makes all coefficients positive. Cross multiplication then gives strict increases of the paper's ratio above any proposed cutoff.
 
-Source for the assertion and the coefficient convention `D5/L/Partitions/castanobernardluca2021partitionratios`
+Source for the assertion and the coefficient convention `D5/L/Analysis/castanobernardluca2021partitionratios`
 
 ## References
 

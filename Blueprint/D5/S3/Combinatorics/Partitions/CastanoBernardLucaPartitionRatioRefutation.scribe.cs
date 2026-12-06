@@ -8,7 +8,7 @@ internal sealed class CastanoBernardLucaPartitionRatioRefutationDocument : IScri
 {
     private const string Owner = "D5/S3/Combinatorics/Partitions/CastanoBernardLucaPartitionRatioRefutation.";
     private static LibraryNoteRef Source =>
-        LibraryNoteRef.Create("D5/L/Partitions/castanobernardluca2021partitionratios");
+        LibraryNoteRef.Create("D5/L/Analysis/castanobernardluca2021partitionratios");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Allowed parts in growing blocks force arbitrarily late increases in the partition ratio.",
@@ -24,7 +24,7 @@ internal sealed class CastanoBernardLucaPartitionRatioRefutationDocument : IScri
                 new Formula.Not(Parenthesized(Claim())),
                 "Start from the allowed parts 1, 2 and 3. At degrees below twice a new block's least part, a partition uses at most one part from that block. Splitting off this part adds a partial sum of old coefficients. Bounds from the exact two-and-three-part count let the new second difference dominate the product of the first differences after multiplication by the center coefficient. This proves strict log-convexity at the selected triple.", DescribeRole.Theorem),
             Paragraph(Text("Each later block starts above the previous selected triple, preserving all three coefficients. The union is infinite, and every finite deletion leaves a consecutive pair with gcd one. The part 1 makes all coefficients positive. Cross multiplication then gives strict increases of the paper's ratio above any proposed cutoff.")),
-            Paragraph(Text("Source for the assertion and the coefficient convention "), Ref("D5/L/Partitions/castanobernardluca2021partitionratios"))
+            Paragraph(Text("Source for the assertion and the coefficient convention "), Ref("D5/L/Analysis/castanobernardluca2021partitionratios"))
         ), []));
 
     private static DocumentBlock Entry(string name, string title, Formula formula, string prose,
