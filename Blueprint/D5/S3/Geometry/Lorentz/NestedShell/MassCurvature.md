@@ -10,7 +10,7 @@ Lean statement: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.junction`
 
 *Formalization.* `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.junction` (`✓ std3`).
 
-*Source.* Repository-derived.
+*Citation.* J. Frauendiener and C. Klein (1995). *On crossing dust shells*. DOI: [10.1063/1.530987](https://doi.org/10.1063/1.530987). URL: <https://pure.mpg.de/rest/items/item_153136/component/file_153135/content>.
 
 *Commentary.*
 
@@ -50,7 +50,7 @@ Lean statement: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior_curva
 
 *Commentary.*
 
-For a nonempty finite stack with positive strictly increasing radii, positive first interior radicand and positive outgoing roots at the reference point, the second derivative of the exterior mass is nonpositive in every proper-mass direction. It vanishes exactly when every proper-mass rate is zero. In this direction every affine proper mass and the full exterior mass curve are constant. A radial gap d>0 contributes d(q′)²/(d+q²)^(3/2) to the second derivative of the outgoing root. If a later shell cancels the first-order mass response, an earlier nonzero direction still contributes through this positive term. A single shell has curvature −u²/R. If two shells share a radius and their proper masses vary oppositely, their combined outgoing root is constant on the ordinary branch. Static support, quantum evolution and Ramsey readout require separate physical input.
+For a nonempty finite stack with positive strictly increasing radii, nonnegative first interior radicand and positive outgoing roots from shell two onward at the reference point, the second derivative of the exterior mass is nonpositive in every proper-mass direction. It vanishes exactly when every proper-mass rate is zero. In this direction every affine proper mass and the full exterior mass curve are constant. A radial gap d>0 contributes d(q′)²/(d+q²)^(3/2) to the second derivative of the outgoing root. If a later shell cancels the first-order mass response, an earlier nonzero direction still contributes through this positive term. The first outgoing root may have either sign. A single shell has curvature −u²/R. Ordinary untrapped static shells give the physical application. If two shells share a radius and their proper masses vary oppositely, their combined outgoing root is constant on the ordinary branch. Static support, quantum evolution and Ramsey readout require separate physical input.
 
 ## References
 

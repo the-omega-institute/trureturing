@@ -40,12 +40,13 @@ def gap (center : ℝ) : Stack → ℝ → ℝ
       load s t / Real.sqrt s.radius
 
 def Ordered (center : ℝ) : Stack → Prop
-  | .first s => 0 < s.radius ∧ 2*center < s.radius
+  | .first s => 0 < s.radius ∧ 2*center ≤ s.radius
   | .outer i s => Ordered center i ∧ radius i < s.radius
 
-def Ordinary (center : ℝ) : Stack → Prop
-  | .first s => 0 < gap center (.first s) 0
-  | .outer i s => Ordinary center i ∧ 0 < gap center (.outer i s) 0
+/-- Only the outgoing roots from layer two on enter the curvature coefficients. -/
+def PositiveOuterRoots (center : ℝ) : Stack → Prop
+  | .first _ => True
+  | .outer i s => PositiveOuterRoots center i ∧ 0 < gap center (.outer i s) 0
 
 def Active : Stack → Prop
   | .first s => s.rate ≠ 0
@@ -55,11 +56,6 @@ private theorem radius_pos {c : ℝ} {i : Stack} (h : Ordered c i) : 0 < radius 
   induction i with
   | first s => exact h.1
   | outer i s ih => exact (ih h.1).trans h.2
-
-private theorem gap_pos {c : ℝ} {i : Stack} (h : Ordinary c i) : 0 < gap c i 0 := by
-  cases i with
-  | first s => exact h
-  | outer i s => exact h.2
 
 private theorem one_jump {R x : ℝ} (m : ℝ) (hR : 0 < R) (hx : 0 ≤ R-2*x) :
     junction R x m = (R - (Real.sqrt (R-2*x)-m/Real.sqrt R)^2)/2 := by
@@ -77,7 +73,7 @@ private theorem one_jump {R x : ℝ} (m : ℝ) (hR : 0 < R) (hx : 0 ≤ R-2*x) :
 private theorem exterior_eq {c : ℝ} (i : Stack) (h : Ordered c i) (t : ℝ) :
     exterior c i t = (radius i - (gap c i t)^2)/2 := by
   induction i with
-  | first s => exact one_jump _ h.1 (sub_nonneg.mpr h.2.le)
+  | first s => exact one_jump _ h.1 (sub_nonneg.mpr h.2)
   | outer i s ih =>
     have hp : 0 < s.radius-radius i+(gap c i t)^2 := by linarith [h.2, sq_nonneg (gap c i t)]
     have hid : s.radius - 2*exterior c i t = s.radius-radius i+(gap c i t)^2 := by
@@ -135,7 +131,15 @@ private theorem derivatives {c : ℝ} (i : Stack) (ho : Ordered c i) (t : ℝ) :
       · simp only [accel]
         ring
 
-private theorem rigidity {c : ℝ} (i : Stack) (ho : Ordered c i) (hp : Ordinary c i) :
+private theorem root_times_accel {c : ℝ} (i : Stack) (hp : PositiveOuterRoots c i)
+    (hn : 0 ≤ accel c i 0) :
+    0 ≤ gap c i 0 * accel c i 0 ∧
+      (0 < accel c i 0 → 0 < gap c i 0 * accel c i 0) := by
+  cases i with
+  | first s => simp [accel]
+  | outer i s => exact ⟨mul_nonneg hp.2.le hn, mul_pos hp.2⟩
+
+private theorem rigidity {c : ℝ} (i : Stack) (ho : Ordered c i) (hp : PositiveOuterRoots c i) :
     0 ≤ accel c i 0 ∧ (Active i → speed c i 0 ≠ 0 ∨ 0 < accel c i 0) := by
   induction i with
   | first s =>
@@ -146,12 +150,13 @@ private theorem rigidity {c : ℝ} (i : Stack) (ho : Ordered c i) (hp : Ordinary
     let q := gap c i 0
     let d := s.radius-radius i
     let u := Real.sqrt (d+q^2)
-    have hq : 0 < q := gap_pos hp.1
+    obtain ⟨hqa, hstrict⟩ := root_times_accel i hp.1 hn
     have hd : 0 < d := sub_pos.mpr ho.2
     have hu : 0 < u := Real.sqrt_pos.mpr (by positivity)
     have ha : accel c (.outer i s) 0 = d/u^3*(speed c i 0)^2+q/u*accel c i 0 := rfl
     have hpos := div_pos hd (pow_pos hu 3)
-    have hfac := div_pos hq hu
+    have hbound : 0 ≤ q/u * accel c i 0 := by
+      rw [div_mul_eq_mul_div]; exact div_nonneg hqa hu.le
     rw [ha]
     constructor
     · positivity
@@ -159,16 +164,18 @@ private theorem rigidity {c : ℝ} (i : Stack) (ho : Ordered c i) (hp : Ordinary
       by_cases h : speed c i 0 = 0
       · by_cases hi : Active i
         · have hprev := (hk hi).resolve_left (not_not.mpr h)
-          exact Or.inr (by positivity)
+          right
+          apply add_pos_of_nonneg_of_pos (mul_nonneg hpos.le (sq_nonneg _))
+          rw [div_mul_eq_mul_div]; exact div_pos (hstrict hprev) hu
         · have hs := hactive.resolve_left hi
           left
           simp only [speed, h, mul_zero, zero_sub, neg_ne_zero]
           exact div_ne_zero hs (Real.sqrt_pos.mpr (radius_pos ho)).ne'
       · right
         exact add_pos_of_pos_of_nonneg (mul_pos hpos (sq_pos_of_ne_zero h))
-          (mul_nonneg hfac.le hn)
+          hbound
 
-private theorem active_curvature (c : ℝ) (i : Stack) (ho : Ordered c i) (hp : Ordinary c i)
+private theorem active_curvature (c : ℝ) (i : Stack) (ho : Ordered c i) (hp : PositiveOuterRoots c i)
     (ha : Active i) : deriv (deriv (exterior c i)) 0 < 0 := by
   have first (t : ℝ) : HasDerivAt (exterior c i) (-(gap c i t * speed c i t)) t := by
     rw [show exterior c i = _ from funext (exterior_eq i ho)]
@@ -181,10 +188,10 @@ private theorem active_curvature (c : ℝ) (i : Stack) (ho : Ordered c i) (hp : 
   simp only [Pi.neg_def, Pi.mul_def] at hh
   rw [hfun, hh]
   obtain ⟨hn, hs⟩ := rigidity i ho hp
-  have hq := gap_pos hp
+  obtain ⟨hqa, hstrict⟩ := root_times_accel i hp hn
   rcases hs ha with h | h
-  · nlinarith [sq_pos_of_ne_zero h, mul_nonneg hq.le hn]
-  · nlinarith [sq_nonneg (speed c i 0), mul_pos hq h]
+  · nlinarith [sq_pos_of_ne_zero h, hqa]
+  · nlinarith [sq_nonneg (speed c i 0), hstrict h]
 private theorem inactive_constant (c : ℝ) (i : Stack) (h : ¬Active i) (t : ℝ) :
     exterior c i t = exterior c i 0 := by
   induction i with
@@ -198,7 +205,7 @@ private theorem inactive_constant (c : ℝ) (i : Stack) (h : ¬Active i) (t : �
 
 /-- The exterior mass has nonpositive second variation in every proper-mass direction.
 Its null directions are exactly the zero direction of the full shell stack. -/
-theorem exterior_curvature (c : ℝ) (i : Stack) (ho : Ordered c i) (hp : Ordinary c i) :
+theorem exterior_curvature (c : ℝ) (i : Stack) (ho : Ordered c i) (hp : PositiveOuterRoots c i) :
     deriv (deriv (exterior c i)) 0 ≤ 0 ∧
       (deriv (deriv (exterior c i)) 0 = 0 ↔ ¬Active i) := by
   by_cases ha : Active i

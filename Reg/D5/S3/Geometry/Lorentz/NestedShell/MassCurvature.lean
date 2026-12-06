@@ -29,7 +29,7 @@ def compressed : Realization sig := realize sig (fun _ _ i => collapse i) (fun e
 
 abbrev arena : Arena where
   signature := sig
-  Law Q := ∀ (c : ℝ) (i : Stack) (_ : Ordered c i) (_ : Ordinary c i),
+  Law Q := ∀ (c : ℝ) (i : Stack) (_ : Ordered c i) (_ : PositiveOuterRoots c i),
     deriv (deriv (exterior c i)) 0 ≤ 0 ∧
       (deriv (deriv (exterior c (Q.readout () c i))) 0 = 0 ↔ ¬Active i)
 
@@ -43,10 +43,10 @@ private theorem compressed_fails : ¬arena.Law compressed := by
   have hi : gap 0 inner 0 = 3/2 := by
     change Real.sqrt (4-2*0) - (1+0*1)/Real.sqrt 4 = _
     norm_num
-  have ho : Ordinary 0 pair := by
-    change 0 < gap 0 inner 0 ∧ 0 < Real.sqrt (9-4+(gap 0 inner 0)^2) - _ / Real.sqrt 9
+  have ho : PositiveOuterRoots 0 pair := by
+    change True ∧ 0 < Real.sqrt (9-4+(gap 0 inner 0)^2) - _ / Real.sqrt 9
     rw [hi,hs9]; constructor
-    · norm_num
+    · trivial
     · have hh : 1 < Real.sqrt (9-4+(3/2:ℝ)^2) := (Real.lt_sqrt (by norm_num)).2 (by norm_num)
       change 0 < Real.sqrt (9-4+(3/2:ℝ)^2) - (1+0*(-1))/3
       linarith

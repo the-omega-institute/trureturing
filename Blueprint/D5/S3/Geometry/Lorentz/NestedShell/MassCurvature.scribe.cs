@@ -12,7 +12,8 @@ internal sealed class MassCurvatureDocument : IScribeDocumentDefinition
         Blocks(
             Node("jump", "junction", "One shell",
                 "At fixed areal radius R the ordinary positive square-root jump sends interior mass x to x + μ√(1−2x/R) − μ²/(2R). Geometric units set G and c to one.",
-                DescribeRole.Definition),
+                DescribeRole.Definition, AssessedProvenance.FromLiterature(
+                    LibraryNoteRef.Create("D5/L/Geometry/frauendienerklein1995crossing"))),
             Node("exterior", "exterior", "Exterior mass",
                 "The central mass is fixed. At shell i the proper mass varies as μᵢ + t uᵢ. Applying each jump from the center outward gives the exterior Schwarzschild mass as a function of t.",
                 DescribeRole.Definition),
@@ -20,11 +21,12 @@ internal sealed class MassCurvatureDocument : IScribeDocumentDefinition
                 "Scale the outgoing lapse by √R. With an incoming value q at the preceding shell, the outward step is √(Rᵢ−Rᵢ₋₁+q²) − (μᵢ+t uᵢ)/√Rᵢ. The proof recovers the original exterior mass as (R−q²)/2.",
                 DescribeRole.Definition),
             Node("result", "exterior_curvature", "Strict second variation",
-                "For a nonempty finite stack with positive strictly increasing radii, positive first interior radicand and positive outgoing roots at the reference point, the second derivative of the exterior mass is nonpositive in every proper-mass direction. It vanishes exactly when every proper-mass rate is zero. In this direction every affine proper mass and the full exterior mass curve are constant. A radial gap d>0 contributes d(q′)²/(d+q²)^(3/2) to the second derivative of the outgoing root. If a later shell cancels the first-order mass response, an earlier nonzero direction still contributes through this positive term. A single shell has curvature −u²/R. If two shells share a radius and their proper masses vary oppositely, their combined outgoing root is constant on the ordinary branch. Static support, quantum evolution and Ramsey readout require separate physical input.",
+                "For a nonempty finite stack with positive strictly increasing radii, nonnegative first interior radicand and positive outgoing roots from shell two onward at the reference point, the second derivative of the exterior mass is nonpositive in every proper-mass direction. It vanishes exactly when every proper-mass rate is zero. In this direction every affine proper mass and the full exterior mass curve are constant. A radial gap d>0 contributes d(q′)²/(d+q²)^(3/2) to the second derivative of the outgoing root. If a later shell cancels the first-order mass response, an earlier nonzero direction still contributes through this positive term. The first outgoing root may have either sign. A single shell has curvature −u²/R. Ordinary untrapped static shells give the physical application. If two shells share a radius and their proper masses vary oppositely, their combined outgoing root is constant on the ordinary branch. Static support, quantum evolution and Ramsey readout require separate physical input.",
                 DescribeRole.Theorem))));
 
-    private static DocumentBlock Node(string id, string name, string title, string explanation, DescribeRole role) =>
+    private static DocumentBlock Node(string id, string name, string title, string explanation, DescribeRole role,
+        AssessedProvenance? provenance = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Module + name), H(title),
-            StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+            StatementSource.WithoutFormula(), provenance ?? AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(explanation))), role);
 }
