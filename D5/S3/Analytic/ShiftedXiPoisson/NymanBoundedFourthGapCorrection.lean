@@ -150,7 +150,7 @@ private theorem exp_matched_quadratic {k x δ M : ℝ}
   exact (abs_sub_le _ (1 + y + y ^ 2 / 2) _).trans (add_le_add htaylor hdelta)
 
 
-private theorem sum_weighted_abs_le {x a : Fin 3 → ℝ} {M : ℝ}
+theorem sum_weighted_abs_le {x a : Fin 3 → ℝ} {M : ℝ}
     (hx : ∀ i, 0 ≤ x i) (ha : ∀ i, |a i| ≤ M) :
     |∑ i, x i * a i| ≤ (∑ i, x i) * M := by
   calc
