@@ -225,7 +225,7 @@ internal sealed class CaminaCandidateDocument : IScribeDocumentDefinition
                 Word("card"), Open, Word("centralizer"), Open, Word("Candidate"), Comma, Word("singer"), Close,
                 Close, Eq, D(4, 1, 6, 1)))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(DefinitionDsl.Text("The Singer element has ambient centralizer order 4161. The three field twists and the three cubic Frobenius conjugates give nine exponent residues modulo 4161, and residue one occurs only for the two trivial twists."))),
+                Blocks(Paragraph(DefinitionDsl.Text("The Singer element has ambient centralizer order 4161. A twisted conjugacy reduces to 64 raised to the cubic Frobenius index times 4 raised to the field twist index being congruent to 1 modulo 4161. Each index ranges from 0 to 2, and the nine residues give 1 only when both indices are 0. The field twist and the scalar are then both trivial."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("camina-exact-invariants-of-base"),
                 DeclarationHandle.Create(Gid + ".exact_invariants_of_base"),

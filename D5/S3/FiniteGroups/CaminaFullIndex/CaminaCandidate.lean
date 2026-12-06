@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/FiniteGroups/CaminaFullIndex/CaminaCandidate
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none
+   utility: kind=numeric-reduction; basis=consumer=D5/S3/FiniteGroups/CaminaFullIndex/CaminaConjectureOne.candidate_counterexample; premises=D5/S3/FiniteGroups/CaminaFullIndex/CaminaCandidate.singerExponentIndices
    digest: The semilinear group and its Jordan and Singer centralizers. -/
 import D5.S3.FiniteGroups.CaminaFullIndex.CaminaFullIndex
 import D5.S3.FiniteGroups.CaminaFullIndex.CaminaProjective
@@ -141,7 +141,8 @@ private theorem card_pgl_centralizer_jordan :
   exact card_scalar_mul_card_pgl_centralizer jordan fun b u =>
     scalar_twist_eq_one_of_trace_ne_zero jordan b u (by rw [jordan_trace]; exact one_ne_zero)
 
-private theorem jordan_matrix :
+/-- The matrix underlying the regular unipotent Jordan element. -/
+theorem jordan_matrix :
     (jordan : Matrix (Fin 3) (Fin 3) Field64) = !![1, 1, 0; 0, 1, 1; 0, 0, 1] := by
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -542,12 +543,14 @@ private theorem singerExponents (i j : ℕ) (u : Field64ˣ)
     decide
   simpa only [hord] using (pow_eq_pow_iff_modEq.mp he)
 
-private theorem singerExponentIndices (i j : ℕ) (hi : i < 3) (hj : j < 3)
-    (h : (64 ^ j * 4 ^ i) ≡ 1 [MOD 4161]) : i = 0 ∧ j = 0 :=
-  (show ∀ a b : Fin 3, (64 ^ (b : ℕ) * 4 ^ (a : ℕ)) ≡ 1 [MOD 4161] →
-    (a : ℕ) = 0 ∧ (b : ℕ) = 0 by decide) ⟨i, hi⟩ ⟨j, hj⟩ h
+private theorem singerExponentIndices :
+    ∀ a b : Fin 3, (64 ^ (b : ℕ) * 4 ^ (a : ℕ)) ≡ 1 [MOD 4161] →
+      (a : ℕ) = 0 ∧ (b : ℕ) = 0 := by decide
 
-private theorem singerTwistedConjugacy (i : ℕ) (hi : i < 3) (b : Linear) (u : Field64ˣ)
+private theorem singerTwistedConjugacy
+    (residueOne : ∀ a b : Fin 3, (64 ^ (b : ℕ) * 4 ^ (a : ℕ)) ≡ 1 [MOD 4161] →
+      (a : ℕ) = 0 ∧ (b : ℕ) = 0)
+    (i : ℕ) (hi : i < 3) (b : Linear) (u : Field64ˣ)
     (h : singerLinear * Matrix.GeneralLinearGroup.scalar (Fin 3) u =
       b * Matrix.GeneralLinearGroup.map (sigma ^ i).toRingHom singerLinear * b⁻¹) :
     i = 0 ∧ u = 1 := by
@@ -573,7 +576,7 @@ private theorem singerTwistedConjugacy (i : ℕ) (hi : i < 3) (b : Linear) (u : 
   obtain ⟨j, hj, hx⟩ := singerRoot_frobenius _ hs
   have hy : y = alpha ^ (64 ^ j * 4 ^ i) := by
     rw [← e.apply_symm_apply y, hx, he, ← pow_mul]
-  obtain ⟨rfl, rfl⟩ := singerExponentIndices i j hi hj (singerExponents i j u hy)
+  obtain ⟨rfl, rfl⟩ := residueOne ⟨i, hi⟩ ⟨j, hj⟩ (singerExponents i j u hy)
   have hu : alpha * algebraMap Field64 SingerExt (u : Field64) = alpha * 1 := by
     simpa only [pow_zero, mul_one, pow_one] using hy
   apply And.intro rfl
@@ -584,7 +587,7 @@ private theorem singerTwistedConjugacy (i : ℕ) (hi : i < 3) (b : Linear) (u : 
 private theorem singer_scalar_twist (b : Linear) (u : Field64ˣ)
     (h : singerLinear * b * Matrix.GeneralLinearGroup.scalar (Fin 3) u = b * singerLinear) :
     u = 1 := by
-  apply (singerTwistedConjugacy 0 (by decide) b u ?_).2
+  apply (singerTwistedConjugacy singerExponentIndices 0 (by decide) b u ?_).2
   have h' : singerLinear * Matrix.GeneralLinearGroup.scalar (Fin 3) u * b =
       b * singerLinear := by
     rwa [mul_assoc, ← Matrix.GeneralLinearGroup.scalar_commute u b, ← mul_assoc] at h
@@ -599,7 +602,7 @@ private theorem singer_field_component (s : FieldFactor) (b : Linear) (u : Field
   obtain ⟨i, hi, he⟩ := fieldFactor_has_pow s
   have h' := h
   rw [← he] at h'
-  have hi' := (singerTwistedConjugacy i hi b u h').1
+  have hi' := (singerTwistedConjugacy singerExponentIndices i hi b u h').1
   exact Subtype.ext (he.symm.trans (hi' ▸ pow_zero sigma))
 
 /-- The Singer element in the semilinear candidate group. -/

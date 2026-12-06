@@ -233,13 +233,6 @@ private theorem exists_regular_nilpotent_basis (N : EndV)
   fin_cases i <;> fin_cases j <;>
     simp [hb₀, hb₁, hb₂]
 
-/-- The concrete carrier of the Jordan unit defined in the candidate bridge. -/
-private theorem jordan_carrier : (jordan : Mat) = !![1, 1, 0; 0, 1, 1; 0, 0, 1] := by
-  change (!![1, 1, 0; 0, 1, 1; 0, 0, 1] : Matrix (Fin 3) (Fin 3) (ZMod 2)).map
-    (algebraMap (ZMod 2) Field64) = _
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 private theorem jordanProjective_of_regular_nilpotent (a : Linear) (μ : Field64) (hμ : μ ≠ 0)
     (h₃ : (action a - μ • (1 : EndV)) ^ 3 = 0)
     (h₂ : (action a - μ • (1 : EndV)) ^ 2 ≠ 0) :
@@ -258,7 +251,7 @@ private theorem jordanProjective_of_regular_nilpotent (a : Linear) (μ : Field64
     dsimp only [M, N]
     rw [smul_add, smul_smul, mul_inv_cancel₀ hμ, one_smul, sub_add_cancel]
   have hmat : LinearMap.toMatrix b b (action a) = μ • (jordan : Mat) := by
-    rw [hA, map_smul, map_add, LinearMap.toMatrix_one, hb, jordan_carrier]
+    rw [hA, map_smul, map_add, LinearMap.toMatrix_one, hb, jordan_matrix]
     congr 1
     ext i j
     fin_cases i <;> fin_cases j <;> simp

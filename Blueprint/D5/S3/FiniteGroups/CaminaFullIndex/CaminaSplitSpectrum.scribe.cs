@@ -15,6 +15,6 @@ internal sealed class CaminaSplitSpectrumDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create(Gid + ".split_spectrum_base_case"),
                 H("Centralizer divisibility or a Jordan class"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(DefinitionDsl.Text("For an invertible matrix whose characteristic polynomial has a field root, its projective centralizer order is divisible by 3 or its projective class is conjugate to the regular unipotent Jordan class. A proper nonzero primary component gives the complementary line and plane. In a single primary component, the square-zero case still yields a direct sum and the regular nilpotent case yields the Jordan class."))),
+                Blocks(Paragraph(DefinitionDsl.Text("For an invertible matrix whose characteristic polynomial has a field root, its projective centralizer order is divisible by 3 or its projective class is conjugate to the regular unipotent Jordan class. A proper nonzero primary component gives the complementary line and plane. In a single primary component, the square-zero case still yields a direct sum and the regular nilpotent basis gives the matrix of the same regular unipotent element used in the Jordan centralizer calculation."))),
                 DescribeRole.Theorem))));
 }

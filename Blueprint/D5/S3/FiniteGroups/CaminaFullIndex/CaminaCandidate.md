@@ -338,7 +338,7 @@ $$\operatorname{card}(\operatorname{centralizer}(\operatorname{Candidate},\opera
 
 *Commentary.*
 
-The Singer element has ambient centralizer order 4161. The three field twists and the three cubic Frobenius conjugates give nine exponent residues modulo 4161, and residue one occurs only for the two trivial twists.
+The Singer element has ambient centralizer order 4161. A twisted conjugacy reduces to 64 raised to the cubic Frobenius index times 4 raised to the field twist index being congruent to 1 modulo 4161. Each index ranges from 0 to 2, and the nine residues give 1 only when both indices are 0. The field twist and the scalar are then both trivial.
 
 **Theorem 1.29 (Exact centralizer invariants).**
 
