@@ -2460,24 +2460,25 @@ four-component case and the full 22-vertex obstruction remain open.
 [Additional triangle proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7457265522)
 
 
-### Boundary rank at least seven in the four-component case
+### Boundary rank at least eight in the four-component case
 
-Four coherent exterior chains in one normalized homology class
-must give three independent filling-corrected area differences.
-At ranks through four, signed divergence and transport constrain
-these differences. At rank five, a minimum two-cone carrier has
-a universal apex, and removing at most one extra triangular
-boundary confines the corrected differences to a line.
+Four coherent chains in one homology class require three independent corrected
+area differences. Signed divergence and transport exclude ranks through four.
+At rank five a universal apex allows transfer of the extra triangular boundary.
+At rank six the remaining transverse edges are disjoint. At one of these edges
+the original reverse link has two independent nonzero periods and no exterior
+cofaces. At rank seven, the four-face carrier's three added triangles form a
+common seam, four labels, or a five-label strip. Signed reverse links exclude
+all three and the carriers with five through seven faces.
 
-At rank six, a four-face torus carrier leaves two extra triangles.
-The remaining transverse edges are disjoint, so one lies wholly
-on the carrier labels. The anchor potentials and the exceptional
-spoke discrepancies exclude every exterior coface from its
-original reverse link. This closed link carries two independent
-effective periods with nonzero coefficients, a contradiction.
-Ranks seven through ten remain open.
+At rank eight, spanning carriers and seven-face carriers are excluded. A five-face
+carrier with an original universal anchor reduces to four labels or a strip.
+The first case uses a full primitive. In the strip, subtracting two original
+reverse links cancels the terminal face's mixed tetrahedra. The remaining
+matching term adjusts only its own coefficient. The four- and six-face
+configurations and the full 22-vertex obstruction remain open.
 
-[Rank-four proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7457885191) · [Rank-five proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7458074622) · [Rank-six proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7458659091)
+[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Rank-eight spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Rank-eight five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230)
 
 ### Higher localization chain ranks with minimal apex supports
 
