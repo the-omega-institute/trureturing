@@ -52,7 +52,7 @@ theorem positiveRemainder_scale (rates : List ℝ) (c s : ℝ) (order : ℕ) :
       rw [List.map_cons, positiveRemainder, positiveRemainder, tail, ← List.map_cons, ih, pow_succ]
       ring
 
-private theorem sum_positiveRemainder_succ_cons (rate : ℝ) (rates : List ℝ)
+theorem sum_positiveRemainder_succ_cons (rate : ℝ) (rates : List ℝ)
     (s : ℝ) (order : ℕ) :
     (∑ j ∈ Finset.range (order + 1), positiveRemainder (rate :: rates) j s) =
       positiveRemainder (rate :: rates) 0 s +
