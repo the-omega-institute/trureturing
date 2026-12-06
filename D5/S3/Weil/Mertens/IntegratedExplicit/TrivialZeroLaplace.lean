@@ -5,10 +5,15 @@
    anchors: []
    utility: none
    digest: Full trivial zero correction, coefficient mass and Laplace transform. -/
-/- Complete trivial-zero source candidate; final admission pending.
-   Exact full trivial-zero correction, including its total coefficient mass.
-   Supplied APIs are pinned to Mathlib56a00585/project26623eee/coref024c589. -/
 import D5.S3.Weil.Mertens.IntegratedExplicit.ActualZeroLaplace
+
+/-!
+# Complete trivial-zero correction
+
+The correction sums all trivial-zero terms on the nonnegative half-line.
+The coefficients are nonnegative and sum to `1 - Real.log 2`. For
+`0 < s.re` the Laplace transform exchanges with the sum by domination.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -44,7 +49,8 @@ The series is absolutely convergent; no conditionally convergent regrouping occu
 theorem trivialCoeff_hasSum : HasSum trivialCoeff (1 - Real.log 2) := by
   have hc : HasSum (fun n : ℕ => (trivialCoeff n : ℂ))
       ((1 - Real.log 2 : ℝ) : ℂ) := by
-    convert (Zeta23.DigammaSeries.hasSum_digamma_series half_integerComplement).mul_right (1 / 2 : ℂ) using 1
+    convert (Zeta23.DigammaSeries.hasSum_digamma_series
+      half_integerComplement).mul_right (1 / 2 : ℂ) using 1
     · funext n
       have hn : ((n : ℂ) + 1) ≠ 0 := Nat.cast_add_one_ne_zero n
       have hn' : (1 / 2 : ℂ) + n + 1 ≠ 0 := by
@@ -55,14 +61,14 @@ theorem trivialCoeff_hasSum : HasSum trivialCoeff (1 - Real.log 2) := by
       simp only [trivialCoeff, Complex.ofReal_div, Complex.ofReal_mul,
         Complex.ofReal_add, Complex.ofReal_natCast, Complex.ofReal_one, Complex.ofReal_ofNat]
       field_simp [hn, hn']
-      <;> ring_nf
+      ring_nf
       have hd : (3 : ℂ) + (n : ℂ) * 2 ≠ 0 := by
         intro e
         have hr := congrArg Complex.re e
         simp at hr
         linarith [Nat.cast_nonneg (α := ℝ) n]
       field_simp [hd]
-      <;> ring
+      ring
     · have hlog : Complex.log (2 : ℂ) = (Real.log 2 : ℂ) :=
         (Complex.ofReal_log (by norm_num : (0 : ℝ) ≤ 2)).symm
       rw [Complex.digamma_one_half, hlog]
@@ -119,7 +125,7 @@ theorem trivialT_laplace_integrable {s : ℂ} (hs : 0 < s.re) :
     calc
       ‖Complex.exp (-s * y) * (trivialT y : ℂ)‖ =
           Real.exp (-s.re * y) * trivialT y := by
-        simp [norm_mul, Complex.norm_exp, abs_of_nonneg (trivialT_nonneg hy.le)]
+        simp [Complex.norm_exp, abs_of_nonneg (trivialT_nonneg hy.le)]
       _ ≤ Real.exp (-s.re * y) * (1 - Real.log 2) :=
         mul_le_mul_of_nonneg_left (trivialT_le_mass hy.le) (Real.exp_nonneg _)
       _ = _ := mul_comm _ _
@@ -146,7 +152,7 @@ theorem trivialT_laplace_hasSum {s : ℂ} (hs : 0 < s.re) :
       Complex.ofReal_im, mul_zero, sub_zero, Complex.natCast_re, Complex.re_ofNat,
       Complex.one_re]
     simp only [Complex.im_ofNat, Complex.add_im, Complex.natCast_im,
-      Complex.one_im, zero_add, add_zero, zero_mul, sub_zero]
+      Complex.one_im, add_zero, zero_mul, sub_zero]
     nlinarith [Nat.cast_nonneg (α := ℝ) n, (show 0 < y from hy)]
   have hb : ∀ᵐ y : ℝ ∂volume.restrict (Ioi 0), Summable (fun n => b n y) :=
     ae_of_all _ (fun y => trivialCoeff_hasSum.summable.mul_right _)
@@ -174,10 +180,9 @@ theorem trivialT_laplace_hasSum {s : ℂ} (hs : 0 < s.re) :
   dsimp only [f]
   rw [integral_const_mul, integral_exp_mul_complex_Ioi (by
     simp only [Complex.neg_re, Complex.add_re, Complex.mul_re, Complex.re_ofNat,
-      Complex.natCast_re, Complex.one_re, Complex.im_ofNat, Complex.natCast_im,
-      Complex.one_im, add_zero, mul_zero, sub_zero]
+      Complex.natCast_re, Complex.one_re, Complex.im_ofNat]
     linarith [Nat.cast_nonneg (α := ℝ) n])]
-  simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero, div_neg, neg_neg,
+  simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero,
     div_eq_mul_inv, one_mul, inv_neg, neg_mul_neg]
 
 /-- The per-term cancellation paying the complete trivial-zero transform. -/
@@ -187,7 +192,7 @@ theorem trivial_partial_fraction (j s : ℂ) (hj : j ≠ 0)
       (s - 1) / (2 * j * (2 * j + 1) * (s + 2 * j)) =
         1 / (2 * j * (2 * j + 1)) := by
   field_simp [hj, hj1, hsj]
-  <;> ring
+  ring
 
 end D5.S3.Weil.Mertens.IntegratedExplicit
 end
