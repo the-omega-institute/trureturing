@@ -9,6 +9,12 @@
 import D5.S3.ConceptDynamics.InformationEscape.TheoremUnit
 import D5.S3.ConceptDynamics.InformationEscapeHierarchy.LayeredCapture
 
+/-! # Escape records and residual witnesses
+
+A statement implies the law of a declared realization. A residual witness is a
+pair of states that the finest listed kernel still leaves unresolved.
+-/
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -49,9 +55,8 @@ theorem escapeResidualEmpty_no_witness {arena : Arena.{u}} (chain : LayerChain a
     (empty : EscapeResidualEmpty chain) : IsEmpty (EscapeResidualWitness chain) := by
   refine ⟨fun witness => ?_⟩
   have h := (escapeResidualEmpty_iff chain).mp empty
-  have := witness.unresolved
-  rw [h] at this
-  simpa using this
+  have unresolved := witness.unresolved
+  simp [h] at unresolved
 
 #print axioms escapeResidualEmpty_iff
 #print axioms escapeResidualEmpty_no_witness
