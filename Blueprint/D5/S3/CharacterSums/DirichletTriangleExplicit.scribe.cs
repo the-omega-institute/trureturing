@@ -47,8 +47,10 @@ internal sealed class DirichletTriangleExplicitDocument : IScribeDocumentDefinit
                     "The two-point difference formula supplies the three convergent zero " +
                     "coefficients. Absolute domination justifies the spectral Laplace exchange. " +
                     "The centered zero transform is (H(s)-H(2))/(s(s+1)); the parity correction " +
-                    "has transform (psi((s+a)/2)-psi((2+a)/2))/(2s(s+1)). Their sum is the " +
-                    "actual negative Dirichlet logarithmic derivative divided by s(s+1). " +
+                    "has transform (psi((s+a)/2)-psi((2+a)/2))/(2s(s+1)). Negating the zero " +
+                    "transform and adding the parity transform and the constant term " +
+                    "-ell(2)/(s(s+1)) gives the actual negative Dirichlet logarithmic " +
+                    "derivative divided by s(s+1). " +
                     "Fourier inversion and the already proved Perron formula then recover S. " +
                     "The excluded Fourier frequency has measure zero. The endpoint " +
                     "x=1 follows from the exact trivial-tail masses. No RH assumption is used.")),
