@@ -9,6 +9,7 @@
 module
 
 public import D5.S3.Analytic.Polynomial.DencilLimitingCorrelation
+import all D5.S3.Analytic.Polynomial.DencilLimitingKernel
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -469,6 +470,51 @@ private theorem integral_sq_mul_secantDensity :
         v ^ 2 * (v ^ 2 * (1 - v ^ 2) / 2))).intervalIntegrable _ _)]
   norm_num
 
+private theorem integral_fourth_mul_secantDensity :
+    (∫ v : ℝ in 0..1, v ^ 4 * secantDensity v) = 13496953741 / 861131250000 := by
+  rw [integral_secantDensity_pieces (w := fun v => v ^ 4) (by fun_prop)]
+  have h₁ (v : ℝ) : HasDerivAt (fun z : ℝ => z ^ 8 / 16 + z ^ 9 / 18)
+      (v ^ 4 * ((v ^ 3 + v ^ 4) / 2)) v := by
+    convert (((hasDerivAt_pow 8 v).div_const 16).add
+      ((hasDerivAt_pow 9 v).div_const 18)) using 1
+    ring
+  have h₂ (v : ℝ) : HasDerivAt (fun z : ℝ => -7 * z ^ 9 / 36 + z ^ 8 / 4 - z ^ 7 / 28)
+      (v ^ 4 * (v ^ 2 * (1 - v) * (7 * v - 1) / 4)) v := by
+    convert (((((hasDerivAt_pow 9 v).const_mul (-7)).div_const 36).add
+      ((hasDerivAt_pow 8 v).div_const 4)).sub ((hasDerivAt_pow 7 v).div_const 28)) using 1
+    ring
+  have h₃ (v : ℝ) : HasDerivAt (fun z : ℝ => z ^ 7 / 14 - z ^ 9 / 18)
+      (v ^ 4 * (v ^ 2 * (1 - v ^ 2) / 2)) v := by
+    convert (((hasDerivAt_pow 7 v).div_const 14).sub
+      ((hasDerivAt_pow 9 v).div_const 18)) using 1
+    ring
+  rw [integral_eq_sub_of_hasDerivAt (fun v _ => h₁ v)
+        ((by fun_prop : Continuous (fun v : ℝ =>
+          v ^ 4 * ((v ^ 3 + v ^ 4) / 2))).intervalIntegrable _ _),
+    integral_eq_sub_of_hasDerivAt (fun v _ => h₂ v)
+      ((by fun_prop : Continuous (fun v : ℝ =>
+        v ^ 4 * (v ^ 2 * (1 - v) * (7 * v - 1) / 4))).intervalIntegrable _ _),
+    integral_eq_sub_of_hasDerivAt (fun v _ => h₃ v)
+      ((by fun_prop : Continuous (fun v : ℝ =>
+        v ^ 4 * (v ^ 2 * (1 - v ^ 2) / 2))).intervalIntegrable _ _)]
+  norm_num
+
+private theorem integral_sq_one_sub_sq_mul_secantDensity :
+    (∫ v : ℝ in 0..1, (1 - v ^ 2) ^ 2 * secantDensity v) =
+      16420123591 / 861131250000 := by
+  have h₀ := continuous_secantDensity.intervalIntegrable (μ := volume) 0 1
+  have h₂ : IntervalIntegrable (fun v : ℝ => v ^ 2 * secantDensity v) volume 0 1 :=
+    ((continuous_id.pow 2).mul continuous_secantDensity).intervalIntegrable 0 1
+  have h₄ : IntervalIntegrable (fun v : ℝ => v ^ 4 * secantDensity v) volume 0 1 :=
+    ((continuous_id.pow 4).mul continuous_secantDensity).intervalIntegrable 0 1
+  simp_rw [show ∀ v, (1 - v ^ 2) ^ 2 * secantDensity v =
+    (secantDensity v - 2 * (v ^ 2 * secantDensity v)) + v ^ 4 * secantDensity v by
+    intro v; ring]
+  rw [intervalIntegral.integral_add (h₀.sub (h₂.const_mul 2)) h₄,
+    intervalIntegral.integral_sub h₀ (h₂.const_mul 2), intervalIntegral.integral_const_mul,
+    integral_secantDensity, integral_sq_mul_secantDensity, integral_fourth_mul_secantDensity]
+  norm_num
+
 private theorem integral_secantDensity_corrected (ξ : ℝ) :
     (∫ v : ℝ in 0..1, secantDensity v * (1 + (3 * ξ / 4) * (1 - v ^ 2))) =
       118129 / 2025000 + (3 * ξ / 4) * (118129 / 2025000 - 8761331 / 318937500) := by
@@ -483,20 +529,20 @@ private theorem integral_secantDensity_corrected (ξ : ℝ) :
     intervalIntegral.integral_const_mul, intervalIntegral.integral_sub hp hqI,
     integral_secantDensity, integral_sq_mul_secantDensity]
 
-private theorem limiting_secant_of_density {t x : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1)
+private theorem limiting_secant_of_density {t x q₂ : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) (hq₂ : q₂ ≤ 1)
     {L : ℝ → ℝ} (hcL : Continuous L) (hL : 0 ≤ ∫ v : ℝ in 0..1, L v)
     (hlower : ∀ s ∈ Ioo (0 : ℝ) 1,
       let v := secantSubstitution s
       let q := 2 * v / (1 - v)
       let W := (1 - (1 - s) ^ (1 + t)) / s
       L v ≤ v ^ 2 * (1 - v) * (q ^ t / (1 + t)) * (W / (1 + t)) *
-        (1 + (3 * (x + 1) / 4) * (1 - v ^ 2))) :
+        (1 + (3 * (x + 1) / 4) * (1 - v ^ 2) + (q₂ / 2) * ((x + 1) * (1 - v ^ 2)) ^ 2)) :
     (1 - t) * (∫ v : ℝ in 0..1, L v) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
   let ξ := x + 1
   let K (s : ℝ) := (4 * s * (1 - s ^ 2) / (1 + s) ^ 6) *
-    (1 + 3 * s * ξ / (1 + s) ^ 2)
+    (1 + 3 * s * ξ / (1 + s) ^ 2 + 8 * q₂ * (s * ξ / (1 + s) ^ 2) ^ 2)
   let F (s : ℝ) := limitingBetaWeight t s * K s / (1 + t) ^ 2
   have hξ : 0 ≤ ξ := by dsimp [ξ]; linarith
   have htpos : 0 < 1 + t := by positivity
@@ -505,8 +551,12 @@ private theorem limiting_secant_of_density {t x : ℝ}
     have hden (n : ℕ) : ∀ s ∈ Icc (0 : ℝ) 1, (1 + s) ^ n ≠ 0 :=
       fun s hs => pow_ne_zero n (by linarith [hs.1])
     dsimp [K]
+    have hf : ContinuousOn (fun s : ℝ => s * ξ / (1 + s) ^ 2) (Icc 0 1) :=
+      ContinuousOn.div (by fun_prop) (by fun_prop) (hden 2)
+    have hlin : ContinuousOn (fun s : ℝ => 3 * s * ξ / (1 + s) ^ 2) (Icc 0 1) :=
+      ContinuousOn.div (by fun_prop) (by fun_prop) (hden 2)
     exact (ContinuousOn.div (by fun_prop) (by fun_prop) (hden 6)).mul
-      (continuousOn_const.add (ContinuousOn.div (by fun_prop) (by fun_prop) (hden 2)))
+      ((continuousOn_const.add hlin).add ((hf.pow 2).const_mul (8 * q₂)))
   have hF : IntervalIntegrable F volume 0 1 :=
     ((limitingBetaWeight_intervalIntegrable ht ht₁).mul_continuousOn hcK).div_const _
   have hcJ : ContinuousOn secantJacobian (uIcc 0 1) := by
@@ -535,17 +585,21 @@ private theorem limiting_secant_of_density {t x : ℝ}
           congr 1
           rw [Real.rpow_add hbase, Real.rpow_one, Real.rpow_neg hs.1.le]
         _ = _ := by rw [hq']; ring
-    have hK' : 1 + 3 * s * ξ / (1 + s) ^ 2 = 1 + (3 * ξ / 4) * (1 - v ^ 2) := by
-      calc
-        _ = 1 + (3 * ξ) * (s / (1 + s) ^ 2) := by ring
-        _ = _ := by rw [hCeq]; change 1 + (3 * ξ) * ((1 - v ^ 2) / 4) = _; ring
+    have hK' : (1 + 3 * s * ξ / (1 + s) ^ 2 + 8 * q₂ * (s * ξ / (1 + s) ^ 2) ^ 2) =
+        1 + (3 * ξ / 4) * (1 - v ^ 2) + (q₂ / 2) * (ξ * (1 - v ^ 2)) ^ 2 := by
+      rw [show 3 * s * ξ / (1 + s) ^ 2 = (3 * ξ) * (s / (1 + s) ^ 2) by ring,
+        show s * ξ / (1 + s) ^ 2 = ξ * (s / (1 + s) ^ 2) by ring, hCeq]
+      change 1 + (3 * ξ) * ((1 - v ^ 2) / 4) +
+        8 * q₂ * (ξ * ((1 - v ^ 2) / 4)) ^ 2 = _
+      ring
     have hF' : F s = (v ^ 2 * (1 - v) * (q ^ t / (1 + t)) * (W / (1 + t))) *
-        (1 + (3 * ξ / 4) * (1 - v ^ 2)) * secantJacobian s := by
+        (1 + (3 * ξ / 4) * (1 - v ^ 2) + (q₂ / 2) * (ξ * (1 - v ^ 2)) ^ 2) * secantJacobian s := by
       dsimp only [F, K]
       rw [hW, hK']
       calc
         _ = ((1 - s) * (4 * s * (1 - s ^ 2) / (1 + s) ^ 6)) *
-            (q ^ t * W * (1 + (3 * ξ / 4) * (1 - v ^ 2)) / (1 + t) ^ 2) := by ring
+            (q ^ t * W * (1 + (3 * ξ / 4) * (1 - v ^ 2) + (q₂ / 2) * (ξ * (1 - v ^ 2)) ^ 2) /
+              (1 + t) ^ 2) := by ring
         _ = _ := by
           rw [hK]
           change v ^ 2 * (1 - v) * secantJacobian s * _ = _
@@ -554,7 +608,7 @@ private theorem limiting_secant_of_density {t x : ℝ}
     rw [hF']
     exact mul_le_mul_of_nonneg_right (hlower s hs) hJ
   have hnonneg := hL.trans hcompare
-  have hsource := limitingCorrelationIntegral_secant_lower ht ht₁ hx hx₁
+  have hsource := limitingCorrelationIntegral_secant_lower_with_quadratic ht ht₁ hx hx₁ hq₂
   have hnorm : Real.sin (Real.pi * t) / (Real.pi * t) *
       (∫ s : ℝ in 0..1, F s) =
         (Real.sin (Real.pi * t) / (Real.pi * t * (1 + t) ^ 2)) *
@@ -578,7 +632,7 @@ public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
   let L (v : ℝ) := secantDensity v * (1 + (3 * (x + 1) / 4) * (1 - v ^ 2))
   rw [← integral_secantDensity_corrected]
-  refine limiting_secant_of_density ht ht₁ hx hx₁
+  refine limiting_secant_of_density ht ht₁ hx hx₁ (q₂ := 0) (by norm_num)
     (continuous_secantDensity.mul (by fun_prop)) ?_ ?_
   · rw [integral_secantDensity_corrected]
     have hdiff : (0 : ℝ) ≤ 118129 / 2025000 - 8761331 / 318937500 := by norm_num
@@ -589,15 +643,18 @@ public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
     have hv : v ∈ Ioo (0 : ℝ) 1 := secantSubstitution_mem hs
     have hav : 0 ≤ 1 - v ^ 2 := sub_nonneg.mpr (pow_le_one₀ hv.1.le hv.2.le)
     have hξ : 0 ≤ x + 1 := by linarith
-    exact mul_le_mul_of_nonneg_right (secantDensity_lower hs ht.le ht₁.le) (by positivity)
+    simpa using mul_le_mul_of_nonneg_right (secantDensity_lower hs ht.le ht₁.le)
+      (show 0 ≤ 1 + (3 * (x + 1) / 4) * (1 - v ^ 2) by positivity)
 
-private theorem limiting_secant_reflection_with_correction {t x : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) :
-    (19 / 240 + (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500)) *
+private theorem limiting_secant_reflection_with_quadratic {t x q₂ : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) (hq₂ : 0 ≤ q₂) (hq₂₁ : q₂ ≤ 1) :
+    (19 / 240 + (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500)
+      + (q₂ / 2) * (x + 1) ^ 2 * (16420123591 / 861131250000)) *
         (1 - t) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
   let L (v : ℝ) := ((2 : ℝ) ^ t / (1 + t) ^ 2) * reflectedSecantDensity t v
-  let C (v : ℝ) := (3 * (x + 1) / 4) * (1 - v ^ 2)
+  let C (v : ℝ) := (3 * (x + 1) / 4) * (1 - v ^ 2) +
+    (q₂ / 2) * ((x + 1) * (1 - v ^ 2)) ^ 2
   have hmass : (19 / 240 : ℝ) ≤ ∫ v in (0 : ℝ)..1, L v :=
     scaled_reflectedSecantDensity_lower ht.le ht₁.le
   have hL : Continuous L := (continuous_reflectedSecantDensity ht.le ht₁.le).const_mul _
@@ -605,25 +662,35 @@ private theorem limiting_secant_reflection_with_correction {t x : ℝ}
     (show Continuous C by unfold C; fun_prop).mul continuous_secantDensity
   have hξ : 0 ≤ x + 1 := by linarith
   have hmoment : (∫ v in (0 : ℝ)..1, C v * secantDensity v) =
-      (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500) := by
+      (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500)
+      + (q₂ / 2) * (x + 1) ^ 2 * (16420123591 / 861131250000) := by
+    have hlin : Continuous (fun v => (1 - v ^ 2) * secantDensity v) :=
+      (by fun_prop : Continuous (fun v : ℝ => 1 - v ^ 2)).mul continuous_secantDensity
+    have hquad : Continuous (fun v => (1 - v ^ 2) ^ 2 * secantDensity v) :=
+      (by fun_prop : Continuous (fun v : ℝ => (1 - v ^ 2) ^ 2)).mul continuous_secantDensity
     simp_rw [show ∀ v, C v * secantDensity v =
-      (3 * (x + 1) / 4) * (secantDensity v - v ^ 2 * secantDensity v) by
+      (3 * (x + 1) / 4) * ((1 - v ^ 2) * secantDensity v) +
+        ((q₂ / 2) * (x + 1) ^ 2) * ((1 - v ^ 2) ^ 2 * secantDensity v) by
       intro v; dsimp [C]; ring]
-    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub,
+    rw [intervalIntegral.integral_add ((hlin.const_mul _).intervalIntegrable _ _)
+      ((hquad.const_mul _).intervalIntegrable _ _), intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul, integral_sq_one_sub_sq_mul_secantDensity]
+    simp_rw [sub_mul, one_mul]
+    have h₂ : IntervalIntegrable (fun v : ℝ => v ^ 2 * secantDensity v) volume 0 1 :=
+      ((continuous_id.pow 2).mul continuous_secantDensity).intervalIntegrable 0 1
+    rw [intervalIntegral.integral_sub (continuous_secantDensity.intervalIntegrable _ _) h₂,
       integral_secantDensity, integral_sq_mul_secantDensity]
-    · exact continuous_secantDensity.intervalIntegrable _ _
-    · exact ((continuous_id.pow 2).mul continuous_secantDensity).intervalIntegrable _ _
   have hmass' : (19 / 240 + (3 * (x + 1) / 4) *
-        (118129 / 2025000 - 8761331 / 318937500)) ≤
+        (118129 / 2025000 - 8761331 / 318937500) + (q₂ / 2) * (x + 1) ^ 2 * (16420123591 / 861131250000)) ≤
       ∫ v in (0 : ℝ)..1, L v + C v * secantDensity v := by
     rw [intervalIntegral.integral_add (hL.intervalIntegrable _ _) (hC.intervalIntegrable _ _),
       hmoment]
-    exact add_le_add_left hmass _
+    linarith only [hmass]
   refine (mul_le_mul_of_nonneg_right hmass' (sub_nonneg.mpr ht₁.le)).trans ?_
   rw [mul_comm _ (1 - t)]
-  refine limiting_secant_of_density ht ht₁ hx hx₁ (hL.add hC) (hmass'.trans' ?_) ?_
+  refine limiting_secant_of_density ht ht₁ hx hx₁ hq₂₁ (hL.add hC) (hmass'.trans' ?_) ?_
   · have hmoment₀ : (0 : ℝ) ≤ 118129 / 2025000 - 8761331 / 318937500 := by norm_num
-    positivity
+    exact add_nonneg (by positivity) (by positivity)
   intro s hs
   let v := secantSubstitution s
   let q := 2 * v / (1 - v)
@@ -653,8 +720,18 @@ private theorem limiting_secant_reflection_with_correction {t x : ℝ}
   change C v * secantDensity v ≤
     C v * (v ^ 2 * (1 - v) * (q ^ t / (1 + t)) * (W / (1 + t))) at hP
   change L v + C v * secantDensity v ≤
-    v ^ 2 * (1 - v) * (q ^ t / (1 + t)) * (W / (1 + t)) * (1 + C v)
+    v ^ 2 * (1 - v) * (q ^ t / (1 + t)) * (W / (1 + t)) *
+      (1 + (3 * (x + 1) / 4) * (1 - v ^ 2) + (q₂ / 2) * ((x + 1) * (1 - v ^ 2)) ^ 2)
+  dsimp only [C] at hP ⊢
   linarith only [hmain, hP]
+
+private theorem limiting_secant_reflection_with_correction {t x : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) :
+    (19 / 240 + (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500)) *
+        (1 - t) ≤
+      (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
+  simpa using limiting_secant_reflection_with_quadratic ht ht₁ hx hx₁ (q₂ := 0)
+    (by norm_num) (by norm_num)
 
 /-- The uniform reflected-density secant bound for the limiting correlation
 in (20.4), together with the lower bound at distance at least `1/4`. -/
