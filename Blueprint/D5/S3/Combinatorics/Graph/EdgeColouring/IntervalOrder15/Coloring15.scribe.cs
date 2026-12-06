@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.EdgeColouring.In
 internal sealed class Coloring15Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Coloring15.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/lin2026takagi");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/lin2026takagi");
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Each chosen simple edge has one color, and the full incident spectrum at a vertex is a half-open interval.",
         H("An interval edge coloring on fifteen vertices"),

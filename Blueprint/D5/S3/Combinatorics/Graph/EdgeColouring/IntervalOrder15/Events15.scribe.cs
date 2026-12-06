@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.EdgeColouring.In
 internal sealed class Events15Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Events15.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/lin2026takagi");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/lin2026takagi");
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The matching-capacity inequalities exclude 24 colors. Truncation extends the bound to every larger palette.",
         H("Event cuts and the upper bound"),

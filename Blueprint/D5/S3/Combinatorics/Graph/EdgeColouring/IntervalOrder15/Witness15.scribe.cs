@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.EdgeColouring.In
 internal sealed class Witness15Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Witness15.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/lin2026takagi");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/lin2026takagi");
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The checker certifies a proposed list of ordered pairs colored with all 23 colors.",
         H("Checking the 92-edge witness"),

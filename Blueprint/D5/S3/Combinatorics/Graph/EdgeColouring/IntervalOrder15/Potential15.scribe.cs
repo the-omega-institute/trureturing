@@ -6,7 +6,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.EdgeColouring.In
 internal sealed class Potential15Document : IScribeDocumentDefinition
 {
     private const string Prefix = "D5/S3/Combinatorics/Graph/EdgeColouring/IntervalOrder15/Potential15.";
-    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/lin2026takagi");
+    private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/EdgeLabeling/lin2026takagi");
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The order-15 triangular capacity inequalities rule out a profile of 24 colors.",
         H("The finite Takagi comparison"),
