@@ -5,17 +5,69 @@
    anchors: []
    utility: none
    digest: The corrected face-cofactor ordering gives a true strict full-turn bound for each shared owner of the 160-tet carrier. -/
-import D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPPhysicalWinding
+import D5.S3.Geometry.Hyperideal.CFMPRationalAngleWinding
+import D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPPhysicalCorner
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
-open Real CFMPAngleWind CFMPMixedSplice CFMPPhysicalCorner CFMPPhysicalWind CFMPPhysicalLinked
+open Real CFMPAngleWind CFMPMixedSplice CFMPPhysicalCorner
 namespace CFMPActualFaceOrder
 
--- Consume the already verified rational corner arithmetic; the table is the
--- exact untransposed source from CFMPAngleWind, not the transposed old lookup.
-open private CFMPPhysicalLinked.intCorner_pass CFMPPhysicalLinked.pick
-  CFMPPhysicalLinked.pick_mem CFMPPhysicalLinked.raw_pick
-  from D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPPhysicalWinding
+private noncomputable def raw (n : ℤ) : ℝ := (n : ℝ) / 20
+
+private theorem intCorner_pass (x a b d e p : ℤ)
+    (h : lowerCorner x a b d e p = true) :
+    0 < p ∧ 0 ≤ cos (angle 10000 p) ∧
+    (cos (angle 10000 p))^2 ≤ 1 ∧
+    pass (cos (angle 10000 p)) (raw x) 1 (raw a) (raw b) (raw d) (raw e) := by
+  let n := 20*(a*d+b*e)+x*(a*e+b*d)-20*(x*x-400)
+  let g := ga x a b * ga x d e
+  let v : ℤ := 10000^2-p^2
+  let r : ℤ := 10000^2+p^2
+  have hs : 0 < p ∧ 0 < v ∧ 0 < g ∧ (n ≤ 0 ∨ n*n*r*r < v*v*g) :=
+    of_decide_eq_true h
+  have hv : (0:ℝ) < (v : ℝ) := by exact_mod_cast hs.2.1
+  have hr : (0:ℝ) < (r : ℝ) := by push_cast [r]; positivity
+  have hcos : cos (angle 10000 p) = (v : ℝ) / (r : ℝ) := by
+    rw [cos_angle_exact (D := 10000) (by decide)]
+    norm_num [v,r]
+  have hc : 0 ≤ cos (angle 10000 p) := hcos.symm ▸ (div_pos hv hr).le
+  refine ⟨hs.1, hc, ?_, ?_⟩
+  · nlinarith only [cos_le_one (angle 10000 p), hc,
+      mul_nonneg (sub_nonneg.mpr (cos_le_one (angle 10000 p))) (show 0 ≤ 1 + cos (angle 10000 p) by linarith)]
+  have hP : linP (raw x) 1 (raw a) (raw b) (raw d) (raw e) = (n : ℝ) / 8000 := by
+    unfold linP raw n
+    push_cast
+    ring
+  have hQ : linkQ (raw x) (raw a) (raw b) * linkQ (raw x) (raw d) (raw e) = (g : ℝ) / 64000000 := by
+    unfold linkQ raw g ga
+    push_cast
+    ring
+  unfold pass gap
+  rw [hP,hQ,hcos]
+  rcases hs.2.2.2 with ht | ht
+  · left
+    exact div_nonpos_of_nonpos_of_nonneg (by exact_mod_cast ht) (by norm_num)
+  · right
+    have hz : (n:ℝ)*(n:ℝ)*(r:ℝ)*(r:ℝ) < (v:ℝ)*(v:ℝ)*(g:ℝ) := by exact_mod_cast ht
+    apply sub_nonneg.mpr
+    have hd : 0 < (r:ℝ)^2 * 64000000 := by positivity
+    rw [div_pow, div_pow]
+    -- Cancel the common positive square of 20³.
+    rw [div_mul_div_comm]
+    norm_num
+    apply (div_le_div_iff₀ (by norm_num) hd).mpr
+    nlinarith only [hz]
+
+private def pick (n : ℤ) (i : Bool) : ℤ := if i then n else 20
+
+private theorem pick_mem (n : ℤ) (i : Bool) : pick n i ∈ choices n := by
+  cases i <;> simp [pick,choices]
+
+private theorem raw_pick (n : ℤ) (i : Bool) : raw (pick n i) = edgeEnd (raw n) i := by
+  cases i <;> norm_num [pick,raw,edgeEnd]
 
 /-- The public 26-by-16 exact table is consumed by the continuous physical box bound. -/
 private theorem true_sector_angle_lower (x A B D E : ℕ) (p : ℤ)
