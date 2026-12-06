@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.success`
 
 *Commentary.*
 
-The squared modulus of the complete prepared-to-ideal-output matrix element is summed over Kraus outcomes. Each edge ray has squared norm two, so both normalization factors divide the amplitude by two.
+For the eight specified XZ and ZX probes, the input ray and its ideal output have squared norm two. Dividing the matrix element by two normalizes both rays. Sum its squared modulus over Kraus outcomes to obtain the Born probability. The definition assumes this normalization when supplied another ray.
 
 **Definition 1.3 (Eight product probes).**
 
@@ -74,7 +74,7 @@ Lean statement: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.calibration_exi
 
 *Commentary.*
 
-An intermediate value argument provides positive amplitudes a, c, e satisfying the normalization and stationarity equations.
+The amplitudes are real, with a > 0, c > 0 and 0 < e < 1/2. They satisfy a² = 1/2, c² + e² = 1 and 1 + 1/(2e) = 2 + (1+a)/c. The intermediate value theorem provides a solution in that open interval.
 
 **Definition 1.7 (Calibrated score).**
 
@@ -100,7 +100,19 @@ Lean statement: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.score_le`
 
 Expanding the signed probes cancels the cross terms. A weighted two-vector inequality controls each square edge. The weights meet on adjacent Kraus columns and yield a dual bound at fixed-input graph fidelity one half.
 
-**Definition 1.9 (A channel attaining the bound).**
+**Theorem 1.9 (Maximum with a fidelity cap).**
+
+Lean statement: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.fixed_input_sharp`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Quantum/Measurement/FixedInputCZThreshold.fixed_input_sharp` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For each calibration the same threshold is the greatest score over all trace-preserving Kraus families whose fixed output has graph-state overlap at most one half. The attaining channel outputs the explicit four-product mixture.
+
+**Definition 1.10 (A channel attaining the bound).**
 
 Lean statement: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.attainer`
 
@@ -112,7 +124,7 @@ Lean statement: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.attainer`
 
 One Kraus operator has diagonal a,c,c,1. Two further operators connect the fixed ray to its adjacent rays, each with forward amplitude one half and return amplitude e.
 
-**Theorem 1.10 (Sharp threshold for the fixed input).**
+**Theorem 1.11 (Sharp threshold for the fixed input).**
 
 Lean statement: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.separable_fixed_input_sharp`
 
@@ -131,6 +143,7 @@ Across all finite Kraus channels yielding a separable |++> output, the score has
 - Truth anchor: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.attainer`
 - Truth anchor: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.calibration_exists`
 - Truth anchor: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.fixedOutput`
+- Truth anchor: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.fixed_input_sharp`
 - Truth anchor: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.score`
 - Truth anchor: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.score_le`
 - Truth anchor: `D5/S3/Quantum/Measurement/FixedInputCZThreshold.separable_fixed_input_sharp`
