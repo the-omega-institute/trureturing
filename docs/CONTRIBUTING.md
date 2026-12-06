@@ -390,7 +390,7 @@ Other ignored files keep the checkout in place. Both commands accept
 Install or refresh this clone's worker with `make -C tools worktree-maintenance-install`.
 The release supplies macOS arm64 and Linux x86-64 workers. The installer
 verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
-`worktree-maintenance-notify` queues a request, `worktree-maintenance-status`
+From the checkout root, `make worktree-maintenance-notify` queues a request. In the tools directory, `worktree-maintenance-status`
 shows the installed provider and last result, and `worktree-maintenance-run`
 runs one sweep. To restore the previous worker use
 `make -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy`.

@@ -754,7 +754,7 @@ end Attainment
 
 namespace ActiveVertices
 
-export Threshold (active_has_arcs)
+export Threshold (active_has_arcs signed_triple)
 
 end ActiveVertices
 

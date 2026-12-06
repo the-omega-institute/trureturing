@@ -24,7 +24,7 @@ the forbidden set $\omega_\alpha(G)$ is a subgroup.
 Let $G$ be finite,
 $\alpha$ an automorphism with $\alpha^2=\mathrm{id}$, and $H$ a proper
 $\alpha$-invariant subgroup. Put $\iota(g)=\alpha(g^{-1})$,
-$W=\{\iota(g)g:g\in G\}$ and $\Omega=\operatorname{Fix}(\iota)\setminus W$.
+$W=\lbrace\iota(g)g:g\in G\rbrace$ and $\Omega=\operatorname{Fix}(\iota)\setminus W$.
 Assume $W$ is a subgroup. For all $a,b\in\mathbb N$, the claimed criterion
 for $H$ to be $(a,b)$-regular in some admissible generalized Cayley graph is
 the conjunction of
@@ -95,9 +95,11 @@ recovering the published capacity notation. The obstruction for odd
 exterior degree comes from stable blocks with an odd number of rows and no
 admissible fixed point. Removing this obstruction also permits degree one.
 The first closing Problem asks for all finite groups for which $W$ is a
-subgroup for every involutory automorphism. That classification remains
-open here. The actual-minimum theorem applies to regularity even in
-examples outside that class.
+subgroup for every involutory automorphism. The structural membership
+criterion is proved in `TwistedImageNormalizerCriterion.result`. A
+parametrization up to isomorphism remains open. The actual-minimum theorem
+applies to regularity even in examples outside that class.
+[First-Problem dossier](khaefi-seiedali-twisted-image-subgroup-criterion.md)
 
 ## ASSUMED-UNVERIFIED
 

@@ -2408,6 +2408,44 @@ period outside the puncture plane.
 
 [Signed transport proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7456066563)
 
+In that nine-face spanning puncture case, the nonzero common
+boundary also gives a contradiction. Every participating bare
+edge has one of the two reverse orders, including bare edges
+valued in the puncture plane. The reverse link is coherent
+because its tetrahedra supply a common actual spoke potential.
+The two order sets are disjoint from the common boundary
+support. The only case with more than four order vertices has
+three in one order, two in the other, and two boundary vertices.
+At those two vertices, localizing along the flat third side
+of the neighbour triangle fixes the coefficient of the joining
+edge. A discrepancy with the common coefficient from the two
+nonflat sides would force both matching localizations across
+an edge with incompatible endpoint potentials. The fixed
+coefficient instead makes one order's transverse transport
+zero. Thus each order has two vertices and a single transverse
+bare edge. The exact transport check excludes these remaining
+placements, including a common boundary on three vertices.
+The exterior boundary rank-nine case of the two-edge matching
+configuration is therefore excluded.
+
+[Complete rank-nine two-edge matching exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7456318729)
+
+Two boundary-rank-ten carriers are also excluded in this
+configuration when the carrier faces span the exterior boundary
+space. The singular carrier leaves two bare edges with independent
+transverse periods, so no coherent closed localization uses either.
+For the torus with six spokes at its apex, the three bare edges
+have one transverse relation. The two reverse orders and actual
+switches between the two original triangle links put the remaining
+paths at two distinct levels. Comparing paths on either level
+gives a cycle in the punctured torus. There are two such cycles
+with disjoint supports and independent periods. Their homology
+classes would have nonzero intersection, contradicting disjointness.
+The rank-ten puncture with an additional independent exterior
+triangle boundary remains open in this configuration.
+
+[Rank-ten spanning carrier proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7456726108)
+
 
 ### Higher localization chain ranks with minimal apex supports
 
