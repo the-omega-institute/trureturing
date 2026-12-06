@@ -10,10 +10,6 @@ $$\forall V \in Type,\; \forall W \in Type,\; [\operatorname{Fintype}\left(V\rig
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/MinimumOrder.eleven_le_ornament_order` (`✓ std3`). ∎
 
-*Resolves.* `Problems/aceska-lort-ripperger-wilcher-weighted-three-site-minimum-order` (proved) by `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/MinimumOrder.eleven_le_ornament_order`.
-
-<!-- scribe-open-problem-resolution-v1 {"problem_slug":"aceska-lort-ripperger-wilcher-weighted-three-site-minimum-order","declaration_gid":"D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/MinimumOrder.eleven_le_ornament_order","resolution_kind":"proved"} -->
-
 *Source.* Repository-derived.
 
 *Acknowledgement.* Roza Aceska; McKailyn Lort; Allison Ripperger; Zach Wilcher (2026). *Questions of minimality for DDMOGs and cycle ornaments*. DOI: [10.48550/arXiv.2611.10196](https://doi.org/10.48550/arXiv.2611.10196). URL: <https://arxiv.org/abs/2611.10196v1>.

@@ -6,7 +6,6 @@
    utility: none
    digest: Three occupied sites in an unshifted weighted attachment require eleven ornament vertices. -/
 
-import Batteries.Tactic.OpenPrivate
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments.Classification
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites
 
@@ -22,9 +21,7 @@ open AceskaLortRippergerSparsest14
 open DDMOGThreeNodeOrnaments (Balanced group magnitudes triple even_label_sum_of_balanced)
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
 
-open private highLabelEquiv attachmentBalanced active mem_active baseOrder_ge_three
-  active_card_ge_nine groups_card_eq_three six_eq_three from
-  D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites
+open OrderBounds
 
 private theorem nine_active_impossible {W : Type} [Fintype W] {n k : ℕ}
     {w : W → ℤ} {h : W → ℤ} (offset : W ≃ Fin k)

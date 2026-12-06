@@ -414,6 +414,14 @@ private theorem six_eq_three {n : ℕ} (hn : 3 ≤ n) {L U : Finset ℤ}
   · rw [hU]
     decide +kernel
 
+namespace OrderBounds
+
+export DDMOGWeightedThreeSites
+  (highLabelEquiv attachmentBalanced active mem_active baseOrder_ge_three
+   active_card_ge_nine groups_card_eq_three six_eq_three)
+
+end OrderBounds
+
 /-- Three occupied triples among eleven consecutive high labels force this sparse support. -/
 private theorem exactActiveLabels {W : Type} [Fintype W] {n : ℕ} {w : W → ℤ} {h : W → ℤ}
     (e : W ≃ Fin 11) (he : ∀ x, h x = (highLabel n e x : ℤ))

@@ -40,9 +40,7 @@ internal sealed class MinimumOrderDocument : IScribeDocumentDefinition
                 Paragraph(Text("The construction in DDMOGWeightedThreeSites.minimum_ten attains "
                     + "order eleven with ten internal arcs on an edgeless base of order three. "
                     + "<https://github.com/the-omega-institute/trureturing/pull/40607>"))),
-            DescribeRole.Theorem,
-            openProblemResolutionClaim: new OpenProblemResolutionClaim(
-                ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-weighted-three-site-minimum-order"), ResolutionKind.Proved)))));
+            DescribeRole.Theorem))));
 
     private static Formula Statement()
     {
