@@ -449,25 +449,28 @@ trivial reference give the matching lower bound.
 
 ## Sharp contraction of the q-ary symmetric channel
 
-For \\(q\ge 2\\), let \\(T_z\\) retain a classical input symbol with probability
-\\(z\\) and otherwise replace it with an independent uniform symbol. The exact
+For \\(q\ge 2\\) and \\(-1/(q-1)\le z\le 1\\), let \\(T_z\\) be the classical
+channel whose transition matrix is \\(zI+(1-z)J/q\\). The exact
 conditional Umegaki coefficient with arbitrary finite quantum references and
 the complete coefficient both equal
 \\[
  \eta_q(z)=\frac{(q-1)z^2}{1+(q-2)z}.
 \\]
 The unassisted KL coefficient is \\(qz^2/[2+(q-2)z]\\). Thus the two values
-separate for \\(q\ge 3\\) and \\(0<z<1\\). For \\(q=3,z=1/2\\) they are
-\\(1/3\\) and \\(3/10\\), respectively.
+separate for \\(q\ge 3\\) and \\(z\notin\{0,1\}\\). For \\(q=3,z=1/2\\) they are
+\\(1/3\\) and \\(3/10\\), respectively. At the channel that excludes the input
+symbol, \\(z=-1/(q-1)\\), they are \\(1\\) and \\(1/(q-1)\\).
 
 The quadratic perspective on the classical blocks has residuals whose sum
 vanishes. With normalized block effects \\(Y_i\\) summing to the identity,
 the residuals lie in the kernel of the row coisometry \\([\sqrt{Y_i}]\\).
-Block pinching bounds the compression of \\(\bigoplus_iY_i\\) to that kernel by
-\\((q-1)/q\\). For scalar block weights the corresponding bound is \\(1/2\\).
-The inverse compression inequality and the perspective integral give the
-two upper bounds. An infinitesimal two-symbol perturbation attains the
-classical bound in the limit.
+Write \\(K\\) for the projection onto that kernel and
+\\(H=\bigoplus_i Y_i\\). Block pinching gives \\(H\preceq I-K/q\\).
+The scalar case improves this to \\(H\preceq I-K/2\\) by expanding the
+quadratic form of \\(K\\) into the squared two-coordinate differences.
+Resolvent order and the perspective integral give the two upper bounds
+for both signs of \\(z\\). An infinitesimal two-symbol perturbation
+attains the classical bound in the limit.
 
 Use a pure record with Gram matrix \\((1-z)I+zJ\\) for the matching quantum
 witness. Give one label probability \\(\varepsilon\\), and keep the conditional
