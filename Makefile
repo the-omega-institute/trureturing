@@ -423,6 +423,7 @@ worktree: export ALLOCATE_NAME := $(value NAME)
 worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
 worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
+worktree: export WORKTREE_SUBMAKE := $(MAKE)
 worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
@@ -434,8 +435,33 @@ worktree:
 	  --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
 	  --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" --minimum-available-percent 5 \
 	  --low-disk-remedy 'run make -C tools clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
-	@$(MAKE) --no-print-directory worktree-legacy-backend-tools
-	@/bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
+	@set -e; outcome=78; \
+	if [ "$$ALLOCATE_SELECTION" = exact ] && [ -f "$$ALLOCATE_PATH/.git" ] && \
+	   [ "$${ALLOCATE_BASE#-}" = "$$ALLOCATE_BASE" ] && [ "$${ALLOCATE_NAME#*/}" = "$$ALLOCATE_NAME" ] && \
+	   jq -e --arg kind "$$ALLOCATE_KIND" '.allocation.kinds | index($$kind) != null' .chrono-harness/worktree.json >/dev/null; then \
+	  case "$$(uname -s)/$$(uname -m)" in \
+	    Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/resume; tool=http:chrono-worktree ;; \
+	    *) profile=Meta/worktree-allocator/resume/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	  esac; \
+	  if mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree resume-registered \
+	    --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
+	    --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" \
+	    --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
+	    --resume-check "$$WORKTREE_SUBMAKE" --no-print-directory -f "$(CURDIR)/Makefile" WORKTREE_ALLOCATOR=legacy worktree-resume-manifest \
+	    "WORKTREE_REG_VERIFIER=$${TRURETURING_REG_MANIFEST:-trureturing-reg-manifest}"; then \
+	    "$$WORKTREE_SUBMAKE" --no-print-directory worktree-pending WORKTREE_PROTOCOL=legacy >/dev/null || :; exit 0; \
+	  else outcome=$$?; fi; \
+	fi; \
+	[ "$$outcome" -eq 78 ] || exit "$$outcome"; \
+	"$$WORKTREE_SUBMAKE" --no-print-directory worktree-legacy-backend-tools; \
+	exec /bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
+
+.PHONY: worktree-resume-manifest
+worktree-resume-manifest:
+	@test ! -e tools && test ! -L tools
+	@test -f .config/mise/conf.d/reg-interface.toml
+	@jq -n --rawfile root_manifest lake-manifest.json --rawfile reg_manifest Reg/lake-manifest.json \
+	  --rawfile reg_lakefile Reg/lakefile.toml '$$ARGS.named' | "$$WORKTREE_REG_VERIFIER"
 
 .PHONY: worktree-legacy-backend-tools
 worktree-legacy-backend-tools: | install-tools
