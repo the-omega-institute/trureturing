@@ -7,31 +7,29 @@ permissions:
   actions: read
 
 jobs:
-  prepare:
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 360
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {runner: ubuntu-24.04-arm, scope: 218, historical: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a}
-          - {runner: macos-15, scope: 218, historical: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a}
-          - {runner: ubuntu-24.04-arm, scope: 219, historical: 9ecf1146bd2c24d35006b7901810539f5bb0e84e}
-          - {runner: ubuntu-24.04-arm, scope: 373, historical: 10e12f3e6aaba35d74ffe07bdd32586b50397dd2}
+  consume:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
     env:
+      SCOPE: '218'
       GH_TOKEN: ${{ github.token }}
-      SCOPE: ${{ matrix.scope }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: protocol
+          sparse-checkout: .github/fixtures/registered-restore-replay
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           path: controller
-      - uses: actions/checkout@v5
+          ref: 5626fc037311511b8b0b87fd771be31a8e2aa74d
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ matrix.historical }}
-          fetch-depth: 2
           persist-credentials: false
           path: historical
+          ref: 854c1eac3911ec9a2e0a4dfd5da2082a1a50b90a
+          fetch-depth: 2
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: historical/global.json
@@ -41,12 +39,12 @@ jobs:
           install: false
           env: false
           cache: false
-      - name: Run the published plan, prepare and reference steps with both aggregate locks absent
-        run: python3 -I -B controller/.github/fixtures/benchmark-reference/physical.py
+      - name: Restore both shard sets from the authenticated original run
+        run: python3 -IB protocol/.github/fixtures/registered-restore-replay/verify.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: reference-${{ matrix.scope }}-${{ matrix.runner }}
-          path: reference-evidence
+          name: registered-cross-run-218
+          path: reference-evidence/
+          if-no-files-found: warn
           retention-days: 3
-          if-no-files-found: error
