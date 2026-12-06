@@ -42,12 +42,18 @@ private def scaleArena : Arena where
       let absError := ∫ u in simplexCoords 5, |cutoffNormalization k * (affineRate a k lam rho u)^k -
         Real.exp (leadingExponent a lam rho u) * (1+(10+quadraticCorrection a lam rho u)/k)|
       |R.readout () ⟨a, k, lam⟩ rho / (k : ℝ)^4 - I - L/k| ≤ absError ∧
-        absError ≤ C/((k : ℝ)^2*(1+lam)*(1+rho))
+        absError ≤ C/(k : ℝ)^2 * (∫ u in simplexCoords 5, Real.exp (-(lam*u 0+rho*u 1)/2)) ∧
+        C/(k : ℝ)^2 * (∫ u in simplexCoords 5, Real.exp (-(lam*u 0+rho*u 1)/2)) ≤
+          16*C/((k : ℝ)^2*(1+lam)*(1+rho)) ∧
+        ∀ u ∈ simplexCoords 5,
+          |cutoffNormalization k * (affineRate a k lam rho u)^k -
+            Real.exp (leadingExponent a lam rho u) * (1+(10+quadraticCorrection a lam rho u)/k)| ≤
+            C/(k : ℝ)^2 * Real.exp (-(lam*u 0+rho*u 1)/2)
 
 private theorem zero_rejected : ¬ scaleArena.Law zeroRemainder := by
   intro h
   obtain ⟨C, hC, hbound⟩ := h 0
-  obtain ⟨k, hk⟩ := exists_nat_gt (24 * C)
+  obtain ⟨k, hk⟩ := exists_nat_gt (384 * C)
   have hk0 : (0 : ℝ) < k := lt_of_le_of_lt (by positivity) hk
   have hkNat : 0 < k := by exact_mod_cast hk0
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hkNat
@@ -55,8 +61,8 @@ private theorem zero_rejected : ¬ scaleArena.Law zeroRemainder := by
     change (volume (simplexCoords (4+1))).toReal = _
     rw [simplex_volume]
     norm_num [Nat.factorial]
-  obtain ⟨hscalar, hintegral⟩ := hbound k 0 0 hkNat le_rfl hk0.le le_rfl hk0.le
-  have hs := hscalar.trans hintegral
+  obtain ⟨hscalar, hintegral, hdamping, _⟩ := hbound k 0 0 hkNat le_rfl hk0.le le_rfl hk0.le
+  have hs := hscalar.trans (hintegral.trans hdamping)
   norm_num [zeroRemainder, realize, leadingExponent, quadraticCorrection, integral_const,
     hvol] at hs
   have hlow : (1/24 : ℝ) ≤ 1/24 + (5/12)/(k : ℝ) :=
@@ -65,12 +71,12 @@ private theorem zero_rejected : ¬ scaleArena.Law zeroRemainder := by
     have : 0 ≤ (5/12)/(k : ℝ) := by positivity
     linarith
   rw [abs_of_nonpos hnonpos] at hs
-  have hs' : (1/24 : ℝ) + (5/12)/(k : ℝ) ≤ C / (k : ℝ)^2 := by
+  have hs' : (1/24 : ℝ) + (5/12)/(k : ℝ) ≤ 16 * C / (k : ℝ)^2 := by
     linarith
   have hboundC := (le_div_iff₀ (sq_pos_of_pos hk0)).1 (hlow.trans hs')
   have hsquare : (k : ℝ) ≤ (k : ℝ)^2 := by
     nlinarith [mul_nonneg hk0.le (sub_nonneg.mpr hk1)]
-  linarith
+  nlinarith
 
 private theorem scale_dependence : ObservationalDependence scaleSignature actualRemainder := by
   intro role

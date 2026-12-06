@@ -27,9 +27,10 @@ internal sealed class NymanTwoScaleSignedLatticeCorrectionDocument : IScribeDocu
                         + "Let Z be the affine combination of the five rates using x, y, z for the exponential rates and h₁, h₂ for the linear rates. "
                         + "The cutoff normalization N is (k+1)(k+2)(k+3)(k+4)/k⁴.")),
                     Paragraph(Text(
-                        "The absolute scalar error of P/k⁴ from I+L/k is at most the integral of "
-                        + "|N Z^k−exp(A)(1+(10+Q)/k)|. The integral is at most C/[k²(1+λ)(1+ρ)] "
-                        + "for one C ≥ 0 depending only on α, β, γ. "
+                        "Write R=N Z^k−exp(A)(1+(10+Q)/k) and W=exp(−(λh₁+ρh₂)/2). "
+                        + "One C ≥ 0 depending only on α, β, γ gives |R| ≤ C W/k² throughout the simplex. "
+                        + "The absolute scalar error of P/k⁴ from I+L/k is at most the integral of |R|. "
+                        + "This integral is bounded by (C/k²) times the integral of W, which is at most 16C/[k²(1+λ)(1+ρ)]. "
                         + "The estimate includes coincident rates and both the zero and unit endpoints of each linear rate.")),
                     Paragraph(Text(
                         "Hand calculations describe the domain limits. A positive cutoff makes the rate scaling and normalization well defined. "

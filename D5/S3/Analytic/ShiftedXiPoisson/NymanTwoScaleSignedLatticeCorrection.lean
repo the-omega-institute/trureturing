@@ -293,9 +293,15 @@ theorem twoScale_signed_lattice_correction (a : Fin 3 → ℝ) :
       let absError := ∫ u in simplexCoords 5, |cutoffNormalization k * (affineRate a k lam rho u)^k -
         exp (leadingExponent a lam rho u) * (1+(10+quadraticCorrection a lam rho u)/k)|
       |zeroSpectrumRemainder a k lam rho / (k : ℝ)^4 - I - L/k| ≤ absError ∧
-        absError ≤ C/((k : ℝ)^2*(1+lam)*(1+rho)) := by
+        absError ≤ C/(k : ℝ)^2 * (∫ u in simplexCoords 5, Real.exp (-(lam*u 0+rho*u 1)/2)) ∧
+        C/(k : ℝ)^2 * (∫ u in simplexCoords 5, Real.exp (-(lam*u 0+rho*u 1)/2)) ≤
+          16*C/((k : ℝ)^2*(1+lam)*(1+rho)) ∧
+        ∀ u ∈ simplexCoords 5,
+          |cutoffNormalization k * (affineRate a k lam rho u)^k -
+            Real.exp (leadingExponent a lam rho u) * (1+(10+quadraticCorrection a lam rho u)/k)| ≤
+            C/(k : ℝ)^2 * Real.exp (-(lam*u 0+rho*u 1)/2) := by
   obtain ⟨C, hC, hp⟩ := pointwise a
-  refine ⟨16*C, by positivity, ?_⟩
+  refine ⟨C, hC, ?_⟩
   intro k lam rho hk hl hlK hr hrK
   dsimp only
   let K : ℝ := k
@@ -340,15 +346,17 @@ theorem twoScale_signed_lattice_correction (a : Fin 3 → ℝ) :
       |F u - G u| ≤ C/K^2 * W u := by
     rw [hcomp]
     exact hp k lam rho u hk hl hlK hr hrK hu
-  have hL1 : (∫ u in S, |F u - G u|) ≤ 16*C/(K^2*(1+lam)*(1+rho)) := by
+  have hIntegral : (∫ u in S, |F u - G u|) ≤ C/K^2 * (∫ u in S, W u) := by
     calc
       _ ≤ ∫ u in S, C/K^2 * W u :=
         setIntegral_mono_on (hF.sub hG).abs (hW.const_mul _) hcompact.measurableSet hmajor
       _ = C/K^2 * (∫ u in S, W u) := integral_const_mul _ _
+  have hDamping : C/K^2 * (∫ u in S, W u) ≤ 16*C/(K^2*(1+lam)*(1+rho)) := by
+    calc
       _ ≤ C/K^2 * (16/((1+lam)*(1+rho))) :=
         mul_le_mul_of_nonneg_left (damping_product lam rho hl hr) (by positivity)
       _ = _ := by rw [div_mul_div_comm, mul_comm C 16, mul_assoc (K^2) (1+lam) (1+rho)]
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, hDamping, ?_⟩
   · change |zeroSpectrumRemainder a k lam rho/K^4 - (∫ u in S, E u) - (∫ u in S, T u)/K| ≤ _
     rw [identity a k lam rho hk hlK hrK]
     change |(∫ u in S, F u) - (∫ u in S, E u) - (∫ u in S, T u)/K| ≤ _
@@ -357,7 +365,9 @@ theorem twoScale_signed_lattice_correction (a : Fin 3 → ℝ) :
     rw [← integral_sub hF hG]
     simpa only [Real.norm_eq_abs, F, hcomp] using
       (norm_integral_le_integral_norm (μ := volume.restrict S) (fun u => F u-G u))
-  · simpa only [F, hcomp] using hL1
+  · simpa only [F, hcomp] using hIntegral
+  · intro u hu
+    simpa only [F, hcomp] using hmajor u hu
 
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanTwoScaleSignedLatticeCorrection
