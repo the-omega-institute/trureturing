@@ -428,6 +428,7 @@ worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export WORKTREE_SUBMAKE := $(MAKE)
 worktree: export CHRONO_WORKTREE_REFUSAL_ROUTES := Meta/worktree-allocator/contributors.json
+worktree: export CHRONO_WORKTREE_BASE_RECOVERY := rerun make worktree with the same KIND/NAME/DEST; or reclaim the registered target with make worktree-remove
 WORKTREE_PROFILE_SUFFIX := $(if $(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),,/source)
 worktree: export WORKTREE_COMPONENT_TOOL := $(if $(WORKTREE_PROFILE_SUFFIX),cargo:chrono-harness/chrono-harness-worktree,http:chrono-worktree)
 worktree: export WORKTREE_MATERIALIZED_PROFILE := Meta/worktree-allocator/materialized$(WORKTREE_PROFILE_SUFFIX)
