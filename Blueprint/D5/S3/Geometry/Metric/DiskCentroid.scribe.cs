@@ -50,13 +50,15 @@ internal sealed class DiskCentroidDocument : IScribeDocumentDefinition
                 + "gives a squared plus y squared at most r squared. The n-2 remaining perpendicular "
                 + "coordinates sum to a number of absolute value at most (n-2)r. Consequently the "
                 + "perpendicular coordinate Y after arithmetic centering satisfies absolute Y at most "
-                + "k(r+absolute y), where k=(n-2)/n. Direct complex multiplication gives the pair "
-                + "quotient a squared plus Y squared. It is therefore bounded by r squared minus "
+                + "k(r+absolute y), where k=(n-2)/n. Direct complex multiplication gives the squared "
+                + "norm of L as the squared chord length times (a squared plus Y squared), including "
+                + "when the chord vanishes. For a nonzero chord the quotient is therefore bounded by r squared minus "
                 + "t squared plus k squared times (r+t) squared, with t=absolute y in [0,r].")),
             Paragraph(Text(
                 "Completing the square bounds this polynomial by r squared divided by (1-k squared). "
                 + "For n at most six its maximizing t is k squared times r divided by (1-k squared), "
-                + "which is below r. For n at least seven, k squared is greater than one half and the "
+                + "which is at most r, strictly below r when r is positive; at radius zero it equals r=0. "
+                + "For n at least seven, k squared is greater than one half and the "
                 + "polynomial increases up to t=r. A distinct chord forces t below r, giving strictness.")),
             Paragraph(Text(
                 "The sharpness construction in the source uses unit disk entries a+it, -a+it, "
@@ -70,8 +72,8 @@ internal sealed class DiskCentroidDocument : IScribeDocumentDefinition
                 + "between maximal variance and squared enclosing radius, and the normal single-jump "
                 + "generator spectrum and escape-law identifications, are separate bridges.")),
             Paragraph(Text(
-                "The geometric argument is the full-class estimate of Step 2 through Step 4 in the "
-                + "fixed-dimension normal single-jump result. Its motivating "
+                "The estimate depends only on disk containment and arithmetic centering, and allows "
+                + "every complex tuple of the given cardinality, with multiplicities retained. A motivating "
                 + "family is equation (29) of Chruscinski et al., arXiv:2611.23556v1; Appendix B gives "
                 + "the qutrit subfamily maximum 9/8. The present geometric statement makes no claim "
                 + "about arbitrary nonnormal or multiple-jump generators, and no literature-wide "
