@@ -3,9 +3,10 @@ import D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 import Mathlib.Tactic.Linarith
 import Reg.Support.SingleDependentReadout
 
+/-! Source-bound registration for the exact degree-three endpoint difference. -/
+
 open _root_.D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.Reg.Support.SingleDependentReadout (sensitivity)
 open LeanInformationAudit Polynomial
 
 noncomputable section
@@ -35,7 +36,6 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   change (Q 2 3).eval (-1) - 1 - (Q 2 3).eval (-1) =
     (12 * 2 * (2 - 1) * (2 - 2) / ((2 + 1) * (2 + 2)^2)) * (-1 + 1) at hbad
   norm_num at hbad
-  linarith
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
@@ -77,8 +77,8 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     definition := none
     coordinates := #[0]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "arg"]
-      stateBinder := 2
+      path := #["body", "body", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }

@@ -4,7 +4,6 @@ import Reg.Support.SingleDependentReadout
 
 open _root_.D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
-open _root_.Reg.Support.SingleDependentReadout (sensitivity)
 open LeanInformationAudit Polynomial
 
 noncomputable section
@@ -23,14 +22,14 @@ def rejected : Realization signature :=
 def arena : Arena where
   signature := signature
   Law R := ∀ {t x : ℝ}, 0 < t → t < 1 → ∀ {k : ℕ}, 153 ≤ k → Odd k → -1 ≤ x → x ≤ 3 / 4 →
-    (Q (1 + t) (k + 2)).eval (-1) ≤ R.readout () ⟨t, k⟩ x ∧
+    (Q (1 + t) (k + 2)).eval (-1) ≤ (Q (1 + t) (k + 2)).eval x ∧
       (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < R.readout () ⟨t, k⟩ x)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hbad := (h (t := 1 / 2) (x := 0) (by norm_num) (by norm_num)
-    (k := 153) le_rfl (by decide) (by norm_num) (by norm_num)).1
-  change (Q (1 + 1 / 2) (153 + 2)).eval (-1) ≤
+    (k := 153) le_rfl (by decide) (by norm_num) (by norm_num)).2 (by norm_num)
+  change (Q (1 + 1 / 2) (153 + 2)).eval (-1) <
     (Q (1 + 1 / 2) (153 + 2)).eval (-1) - 1 at hbad
   linarith
 
@@ -73,14 +72,8 @@ def registration : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     coordinates := #[0, 4]
     readouts := #[{
       path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
-        "fn", "arg", "arg"]
-      stateBinder := 1
-      functionOperand := false
-      stateOperand := some #["fn", "arg"]
-      booleanPredicate := false }, {
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body",
         "arg", "body", "arg"]
-      stateBinder := 1
+      stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg"]
       booleanPredicate := false }] }

@@ -28,7 +28,7 @@ Lean statement: `D5/S3/Analytic/Polynomial/DencilSmoothCorrelation.abs_normalize
 
 *Commentary.*
 
-For 0 < t < 1, 0 < u < π, and n ≥ 163, the absolute error is strictly less than 31ε/20 on [−3/4,−1/2] and 9ε/5 on [−1/2,0]. The two radial estimates use Re r ≥ 1/2 and Re r ≥ 0, respectively. Both use sin u > 13/20 and the bound |IL conj(WL) − 1/2| ≤ 5(1−t)/12. Subtracting 1/2 leaves the imaginary part unchanged.
+For 0 < t < 1, 0 < u < π, and n ≥ 155, the absolute error is strictly less than 37ε/25 on [−3/4,−1/2] and 9ε/5 on [−1/2,0]. The first interval splits at x = −5/8. The radial estimates use Re r ≥ 5/8 or Re r ≥ 1/2 there, and Re r ≥ 0 on the second interval. They also use the bound |IL conj(WL) − 1/2| ≤ 5(1−t)/12. Subtracting 1/2 leaves the imaginary part unchanged.
 
 ## References
 
