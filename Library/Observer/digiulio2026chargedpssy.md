@@ -138,6 +138,30 @@ the two shifts reduces the spectral-edge computation to the
 profile with diagonal entries \(1,0\) and cross entry \(\eta\).
 The coefficient retains the neighboring shell weights. [Derivations and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1700#issuecomment-7454382883)
 
+## Negativity across a charge-shell opening
+
+Put \(\delta=\varepsilon^{3/2}\), \(d=2\sqrt2/(3\pi)\), and
+\(x=d\delta L\). Take the equal-flavor limit of the weighted
+Gaussian model first. Eliminating the stiff diagonal by a Schur
+complement gives the low-band law \(y_0(x+\sqrt{x}s-\eta p)\),
+where \(s\) is a standard semicircle and \(p\) is a free square
+Marchenko–Pastur variable of mean one. Here \(\eta\) is the
+neighboring shell ratio in the threshold formula. Write
+\(F_\eta(x)\) for the negative-part trace in units of \(y_0\).
+The two endpoint singleton blocks give \(F_0(x)\).
+The total negative mass divided by \(\delta\) converges locally
+uniformly to \(d y_0(F_\eta(x)+F_0(x))/(x\sum_q J_1^0(q))\).
+
+The singleton contribution vanishes at \(x=4\). The coupled
+contribution vanishes at \(x_*=(2-u)^2(1+u)/(1-u)>4\),
+where \(u=\eta/(1+\sqrt{\eta^2-\eta+1})\). The negative-part
+trace has exponent \(5/2\) there. The fraction of negative
+eigenvalues has exponent \(3/2\). In the window
+\(x=x_*-w\delta^{2/5}\), the exterior cutoff tail and the
+disappearing coupled contribution both have order \(\delta^2\).
+Their limiting coefficients add, with the coupled contribution
+proportional to \((w_+)^{5/2}\). [Wigner–Wishart cubic](https://arxiv.org/abs/math/0601389) · [Weighted GUE and Wishart](https://doi.org/10.1103/PhysRevE.92.032903) · [Proof and formalization target](https://github.com/the-omega-institute/trureturing-requests/issues/1700#issuecomment-7454601319)
+
 Cornfeld, Goldstein and Sela established the imbalance decomposition.
 Dong, McBride and Weng computed the uncharged PSSY phases.
 Hejazi and Shapourian give full-state charge-conserving resolvents
