@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - allocator-backend-current
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'allocator-backend-current' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -252,4 +253,62 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  allocator-backend-current:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'allocator-backend-current' && github.ref == 'refs/heads/integration-ci-allocator-backend-current-e5966d0b62a2-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-26]
+    env:
+      RUSTUP_TOOLCHAIN: '1.100.0'
+      CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+      ORIGINAL_BASE: 'e5966d0b62a26c4008646cb0046ed63161646038'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 5
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/fixtures/allocator-backend-current/
+            /Makefile
+            /.gitignore
+            /.chrono-harness/worktree-maintenance.json
+            /.config/mise/conf.d/chrono-worktree.toml
+            /global.json
+            /lean-toolchain
+            /lake-manifest.json
+            /.chrono-harness/worktree.json
+            /Meta/worktree-allocator/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Exercise explicit archive and native Make creation and resume
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(git show "$ORIGINAL_BASE:Meta/tools-release.json" | jq -r .version)
+          gh release download "$tag" --repo the-omega-institute/trureturing-tools --pattern 'trureturing-tools.tar.gz' --dir "$RUNNER_TEMP"
+          python3 .github/fixtures/allocator-backend-current/measure.py "$GITHUB_WORKSPACE" "$ORIGINAL_BASE" "$RUNNER_TEMP/trureturing-tools.tar.gz" "$RUNNER_TEMP/allocator-results/observed.json" archive native retired-native
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allocator-backend-current-${{ matrix.runner }}
+          path: ${{ runner.temp }}/allocator-results
           if-no-files-found: error
