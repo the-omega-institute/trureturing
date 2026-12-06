@@ -34,7 +34,9 @@ internal sealed class GrinbergLiberStrictLinkingRefutationDocument : IScribeDocu
                         "The full set maximizes, so the list contains all four vertices. The first two terminals link to themselves by singleton paths. They therefore lie in different groups. Write z for the fourth terminal, x for the first or second terminal in its group, y for the other one, and t for the third terminal.")),
                     Paragraph(Text(
                         "Every triple maximizes. Link the triple consisting of x, t and z to the first three terminals. The path ending at y avoids x and t because the other paths end there. Its start is z, and the only vertices available to it are z and y. The path forces the arc from z to y. This arc and the singleton at x link the same-group pair consisting of x and z to the first two terminals. Such a pair fails to maximize."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("grinberg-liber-2026-strict-linking-greedoid"), ResolutionKind.Refuted)),
             Paragraph(Text(
                 "The obstruction answers Question 6.1 under the full-vertex definition it cites. For the separate representation that allows auxiliary vertices, the positive flag realization and Boretsky’s network construction give a path model after reversing the arrows. The citation note gives the hypotheses and source locations for that observation.")))));
 }

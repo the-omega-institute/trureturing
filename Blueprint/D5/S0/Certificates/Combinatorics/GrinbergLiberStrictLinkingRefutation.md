@@ -26,6 +26,10 @@ $$\neg claim$$
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Combinatorics/GrinbergLiberStrictLinkingRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/grinberg-liber-2026-strict-linking-greedoid` (refuted) by `D5/S0/Certificates/Combinatorics/GrinbergLiberStrictLinkingRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"grinberg-liber-2026-strict-linking-greedoid","declaration_gid":"D5/S0/Certificates/Combinatorics/GrinbergLiberStrictLinkingRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Grinberg, Darij and Liber, Benjamin (2026). *Positive Greedoids from Concave Phylogenetic Functions*. DOI: [10.48550/arXiv.2612.02365](https://doi.org/10.48550/arXiv.2612.02365). URL: <https://arxiv.org/abs/2612.02365v1>.
