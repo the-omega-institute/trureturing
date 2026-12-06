@@ -17,7 +17,7 @@ internal sealed class NymanUniformFourthGapSignedCorrectionDocument : IScribeDoc
                 AssessedProvenance.FromRepo(),
                 Blocks(
                     Paragraph(Text(
-                        "Fix three real exponents α, β, γ. For every integer k ≥ 1 and 0 ≤ λ ≤ k, "
+                        "Fix three real exponents α, β, γ. For every integer k ≥ 1 and real 0 ≤ λ ≤ k, "
                         + "let P be the order-k positive remainder of the four rates 1 − λ/k, "
                         + "exp(α/k), exp(β/k), exp(γ/k), evaluated at spectral argument zero.")),
                     Paragraph(Text(
@@ -26,10 +26,14 @@ internal sealed class NymanUniformFourthGapSignedCorrectionDocument : IScribeDoc
                         + "and B = (α²x₁ + β²x₂ + γ²x₃)/2. "
                         + "Let I be the coordinate integral of exp(A), and L the coordinate integral "
                         + "of exp(A)(6 + B − A²/2). One C ≥ 0 depending only on the exponents bounds "
-                        + "(1 + λ)|P/k³ − I − L/k| by C/k² throughout this range.")),
+                        + "(1 + λ)|P/k³ − I − L/k| by C/k² throughout this range. The same bound holds "
+                        + "for 1 + λ times the coordinate integral of the absolute difference between "
+                        + "the normalized affine power and exp(A)(1 + (6 + B − A²/2)/k).")),
                     Paragraph(Text(
                         "The exact affine-power representation gives the normalization "
-                        + "(k+1)(k+2)(k+3)/k³. Compare the affine base to exp(A/k). "
+                        + "(k+1)(k+2)(k+3)/k³ multiplying the k-th power of "
+                        + "x₁ exp(α/k) + x₂ exp(β/k) + x₃ exp(γ/k) + h(1 − λ/k). "
+                        + "Compare the affine base to exp(A/k). "
                         + "Their difference has coefficient B − A²/2 at order k⁻². "
                         + "The quadratic remainder for powers keeps the common exponential cap. "
                         + "The polynomial in λh is absorbed by half the normal decay, "

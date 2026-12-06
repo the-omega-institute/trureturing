@@ -17,7 +17,7 @@ namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformFourthGapSignedCorrect
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformFourthGapSignedCorrection
   (fourthGap_uniform_lattice_signed_correction)
-open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformFourthGap (tetrahedron_volume_real)
+open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformFourthGap (tetrahedron_volume_real uniformNormalization uniformPower)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanThreeGapSplitting (rate)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.NymanFiniteGapMovingDepth
   (positiveRemainder)
@@ -52,7 +52,10 @@ private def gridArena : Arena where
       (1 + lam) * |R.readout () ⟨a, k⟩ r / (k : ℝ)^3 -
         ((∫ x in simplexCoords 4, Real.exp (linear x)) +
          (∫ x in simplexCoords 4, Real.exp (linear x) * (6 + quadratic x)) / (k : ℝ))| ≤
-        C / (k : ℝ)^2
+        C / (k : ℝ)^2 ∧
+        (1 + lam) * (∫ x in simplexCoords 4,
+          |uniformNormalization k * uniformPower a k r x -
+            Real.exp (linear x) * (1 + (6 + quadratic x) / (k : ℝ))|) ≤ C / (k : ℝ)^2
 
 private theorem shifted_grid_rejected : ¬ gridArena.Law shiftedGrid := by
   intro hShift
@@ -61,8 +64,8 @@ private theorem shifted_grid_rejected : ¬ gridArena.Law shiftedGrid := by
   obtain ⟨k, hk⟩ := exists_nat_gt (C + D + 1)
   have hkreal : 0 < (k : ℝ) := by linarith
   have hkpos : 0 < k := by exact_mod_cast hkreal
-  have h₀ := hactual k 0 hkpos le_rfl hkreal.le
-  have h₁ := hshift k 0 hkpos le_rfl hkreal.le
+  have h₀ := (hactual k 0 hkpos le_rfl hkreal.le).1
+  have h₁ := (hshift k 0 hkpos le_rfl hkreal.le).1
   have hunit : (∫ _ : Fin 3 → ℝ in simplexCoords 4, (1 : ℝ)) = 1 / 6 := by
     rw [setIntegral_const, measureReal_def, tetrahedron_volume_real]
     norm_num
@@ -117,7 +120,7 @@ def gridAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0, 2]
     readouts := #[{
       path := #["body", "arg", "body", "arg", "body", "body", "body",
-        "body", "body", "body", "body", "body", "fn", "arg", "arg", "arg", "fn",
+        "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "arg", "fn",
         "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false

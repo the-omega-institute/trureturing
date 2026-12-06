@@ -473,7 +473,10 @@ theorem fourthGap_uniform_lattice_signed_correction (a : Fin 3 → ℝ) :
         |positiveRemainder [r, rate (a 0) k, rate (a 1) k, rate (a 2) k] k 0 / (k : ℝ)^3 -
           ((∫ x in simplexCoords 4, exp (linear x)) +
            (∫ x in simplexCoords 4, exp (linear x) * (6 + quadratic x)) / (k : ℝ))| ≤
-        C / (k : ℝ)^2 := by
+        C / (k : ℝ)^2 ∧
+        (1 + lam) * (∫ x in simplexCoords 4,
+          |uniformNormalization k * uniformPower a k r x -
+            exp (linear x) * (1 + (6 + quadratic x) / (k : ℝ))|) ≤ C / (k : ℝ)^2 := by
   let M := 1 + ∑ i, |a i|
   have hsum : 0 ≤ ∑ i, |a i| := Finset.sum_nonneg fun _ _ => abs_nonneg _
   have hM : 1 ≤ M := by dsimp [M]; linarith
@@ -531,16 +534,11 @@ theorem fourthGap_uniform_lattice_signed_correction (a : Fin 3 → ℝ) :
   have hweight := hDamping lam hlam
   rw [tetrahedronAverage_eq] at hweight
   change (1 + lam) * (6 * ∫ x in simplexCoords 4, W x) ≤ D at hweight
-  have hint :
-      (1 + lam) * |(∫ x in simplexCoords 4, P x) - (∫ x in simplexCoords 4, T x)| ≤
-        (K * D / 6) / (k : ℝ)^2 := by
-    rw [← integral_sub hPint hTint]
-    have hmajor : |∫ x in simplexCoords 4, P x - T x| ≤
+  have hL1 : (1 + lam) * (∫ x in simplexCoords 4, |P x - T x|) ≤
+      (K * D / 6) / (k : ℝ)^2 := by
+    have hmajor : (∫ x in simplexCoords 4, |P x - T x|) ≤
         K / (k : ℝ)^2 * ∫ x in simplexCoords 4, W x := by
       calc
-        _ ≤ ∫ x in simplexCoords 4, |P x - T x| := by
-          simpa only [Real.norm_eq_abs] using
-            (norm_integral_le_integral_norm (μ := volume.restrict (simplexCoords 4)) (fun x => P x - T x))
         _ ≤ ∫ x in simplexCoords 4, (K / (k : ℝ)^2) * W x :=
           setIntegral_mono_on (hPint.sub hTint).abs
             (hWint.const_mul _) hcompact.measurableSet hpoint
@@ -551,6 +549,13 @@ theorem fourthGap_uniform_lattice_signed_correction (a : Fin 3 → ℝ) :
       _ = (K / (k : ℝ)^2 / 6) * ((1 + lam) * (6 * ∫ x in simplexCoords 4, W x)) := by ring
       _ ≤ (K / (k : ℝ)^2 / 6) * D := mul_le_mul_of_nonneg_left hweight (by dsimp [K]; positivity)
       _ = _ := by ring
+  have hint :
+      (1 + lam) * |(∫ x in simplexCoords 4, P x) - (∫ x in simplexCoords 4, T x)| ≤
+        (K * D / 6) / (k : ℝ)^2 := by
+    rw [← integral_sub hPint hTint]
+    refine (mul_le_mul_of_nonneg_left ?_ (show 0 ≤ 1 + lam by positivity)).trans hL1
+    simpa only [Real.norm_eq_abs] using
+      (norm_integral_le_integral_norm (μ := volume.restrict (simplexCoords 4)) (fun x => P x - T x))
   have hk0 : 0 < (k : ℝ) := by exact_mod_cast hk
   have hr : 0 ≤ r := sub_nonneg.mpr ((div_le_one hk0).2 hlamk)
   let tail := [rate (a 0) k, rate (a 1) k, rate (a 2) k]
@@ -577,6 +582,6 @@ theorem fourthGap_uniform_lattice_signed_correction (a : Fin 3 → ℝ) :
     dsimp [uniformNormalization]
     ring
   rw [hTint_eq, ← hId] at hint
-  exact hint
+  exact ⟨hint, hL1⟩
 
 end D5.S3.Analytic.ShiftedXiPoisson.NymanUniformFourthGapSignedCorrection
