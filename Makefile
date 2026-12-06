@@ -504,6 +504,11 @@ worktree-finalize:
 	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; python3 -B tools/scripts/worktree/worktree_protocol.py finalize --path . --branch "$$PUBLICATION_BRANCH" --writers-joined
 endif
 
+ifeq ($(WORKTREE_PROTOCOL),legacy)
+ifeq ($(filter Darwin/arm64 Linux/x86_64,$(shell uname -s)/$(shell uname -m)),)
+worktree-return worktree-stale: worktree_protocol = mise -C Meta/worktree-stale/source exec cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree
+endif
+endif
 worktree-return worktree-stale:
 	@$(worktree_protocol) mark-stale --host-root . --path "$$STALE_PATH"
 
