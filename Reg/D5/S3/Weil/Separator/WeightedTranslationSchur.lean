@@ -7,6 +7,7 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 noncomputable section
+universe u
 
 namespace Reg.D5.S3.Weil.Separator.WeightedTranslationSchur
 
@@ -29,7 +30,7 @@ def actual : Realization signature :=
 
 abbrev arena : Arena where
   signature := signature
-  Law A := ∀ {ι : Type*} (s : Finset ι) (d α : ι → ℝ),
+  Law A := ∀ {ι : Type u} (s : Finset ι) (d α : ι → ℝ),
     (∀ i ∈ s, 0 ≤ α i) →
     ∀ (f : ℝ → ℂ), Continuous f → HasCompactSupport f →
     ∀ (w : ℝ → ℝ), Measurable w → (∀ x, 0 ≤ w x) →
@@ -40,9 +41,9 @@ abbrev arena : Arena where
       R * ∫ x : ℝ, Complex.normSq (f x)
 
 theorem source_bridge :
-    (type_of% @finite_translation_schur) ↔ arena.Law actual := Iff.rfl
+    (type_of% @finite_translation_schur.{u}) ↔ (arena.{u}).Law actual := Iff.rfl
 
-theorem actual_law : arena.Law actual := @finite_translation_schur
+theorem actual_law : (arena.{u}).Law actual := @finite_translation_schur.{u}
 
 end FiniteTranslations
 
@@ -78,7 +79,7 @@ end NativePrime
 example : (standardTestFunction : ℝ → ℂ) ≠ 0 := by
   intro h
   have hz := congrFun h 0
-  simpa using hz
+  simp at hz
 
 example :
     2 * (∫ x : ℝ, standardTestFunction x * conj (standardTestFunction x)).re ≤
