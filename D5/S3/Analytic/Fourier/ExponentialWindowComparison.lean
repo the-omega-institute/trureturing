@@ -939,4 +939,68 @@ theorem window_operator_strict_comparison {A B : ℝ} (hA : 0 < A) (hAB : A < B)
   rw [← spectralWindowValue_eq_norm hA, ← spectralWindowValue_eq_norm (hA.trans hAB)]
   exact spectral_window_strict_comparison hA hAB
 
+
+private theorem expEnergy_le_capped_mass {r C : ℝ} (hr : 0 < r) (hC : 0 ≤ C)
+    {g : ℝ → ℝ} (hg : Measurable g) (h₀ : ∀ t, 0 ≤ g t) (h₁ : ∀ t, g t ≤ 1)
+    (hi : Integrable g) (hm : (∫ t, g t) ≤ C) :
+    energy r g ≤ 1 - Real.exp (-r * C) := by
+  let w := density r
+  let c := w C
+  have hc : 0 ≤ c := (density_pos hr C).le
+  let s := Ioc (0 : ℝ) C
+  let u := Ioi C
+  have hs : MeasurableSet s := measurableSet_Ioc
+  have hu : MeasurableSet u := measurableSet_Ioi
+  have hsu : Disjoint s u := by
+    refine Set.disjoint_left.mpr ?_
+    exact fun _ ht hv => not_lt_of_ge ht.2 hv
+  have hsplit : s ∪ u = Ioi 0 := Ioc_union_Ioi_eq_Ioi hC
+  have hui : u ⊆ Ioi 0 := fun _ ht => hC.trans_lt ht
+  have hsi : s ⊆ Ioi 0 := Ioc_subset_Ioi_self
+  have hw : IntegrableOn w (Ioi (0 : ℝ)) := density_integrable hr 0
+  have hwg : IntegrableOn (fun t => w t * g t) (Ioi (0 : ℝ)) :=
+    weighted_integrable hr 0 hg h₀ h₁
+  have hconst : IntegrableOn (fun _ : ℝ => c) s :=
+    integrableOn_const measure_Ioc_lt_top.ne
+  have hlocal :
+      (∫ t in s, w t * g t) + c * C - c * (∫ t in s, g t) ≤ ∫ t in s, w t := by
+    have hpoint : ∀ t ∈ s, w t * g t + c - c * g t ≤ w t := by
+      intro t ht
+      have hwt : c ≤ w t := density_anti hr ht.2
+      nlinarith [mul_nonneg (sub_nonneg.mpr hwt) (sub_nonneg.mpr (h₁ t))]
+    have hsum : IntegrableOn (fun t => w t * g t + c) s :=
+      (hwg.mono_set hsi).add hconst
+    have hmul : IntegrableOn (fun t => c * g t) s := hi.integrableOn.const_mul c
+    have h := setIntegral_mono_on (hsum.sub hmul) (hw.mono_set hsi) hs hpoint
+    change (∫ t in s, (w t * g t + c) - c * g t) ≤ _ at h
+    rw [integral_sub hsum hmul, integral_add (hwg.mono_set hsi) hconst, integral_const_mul,
+      setIntegral_const, smul_eq_mul] at h
+    simpa [s, Real.volume_real_Ioc_of_le hC, mul_comm C c] using h
+  have htail :
+      (∫ t in u, w t * g t) ≤ c * ∫ t in u, g t := by
+    rw [← integral_const_mul]
+    refine setIntegral_mono_on (hwg.mono_set hui) (hi.integrableOn.const_mul c) hu ?_
+    intro t ht
+    exact mul_le_mul_of_nonneg_right (density_anti hr ht.le) (h₀ t)
+  have hmass : (∫ t in s, g t) + (∫ t in u, g t) ≤ C := by
+    rw [← setIntegral_union hsu hu hi.integrableOn hi.integrableOn, hsplit]
+    exact setIntegral_le_integral hi (Eventually.of_forall h₀) |>.trans hm
+  have htarget : (∫ t in s, w t) = 1 - Real.exp (-r * C) := by
+    have h := setIntegral_union hsu hu (hw.mono_set hsi) (hw.mono_set hui)
+    rw [hsplit, density_integral hr 0, density_integral hr C, mul_zero, Real.exp_zero] at h
+    linarith
+  rw [energy, ← hsplit, setIntegral_union hsu hu (hwg.mono_set hsi) (hwg.mono_set hui)]
+  change (∫ t in s, w t * g t) + (∫ t in u, w t * g t) ≤ _
+  rw [← htarget]
+  linarith [mul_le_mul_of_nonneg_left hmass hc]
+
+private theorem spectralWindowValue_le_capped_mass {A : ℝ} (hA : 0 < A) :
+    spectralWindowValue A ≤ 1 - Real.exp (-(2 / A) * Real.pi) := by
+  rw [spectralWindowValue]
+  apply ciSup_le
+  intro f
+  exact expEnergy_le_capped_mass (by positivity) Real.pi_pos.le
+    (windowProfile_continuous f.1).measurable (fun _ => sq_nonneg _)
+    (unitProfile_le_one f) (unitProfile_mass f).1 (unitProfile_mass f).2.le
+
 end D5.S3.Analytic.Fourier.ExponentialWindowComparison
