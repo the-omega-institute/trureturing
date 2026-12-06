@@ -38,7 +38,8 @@ theorem shortest_references :
       SameReadout (r * (x * y)) (r * (y * x))) ∧
     (let r := x.transpose * y.transpose
      let c := r * (x * y)
-     r * (y * x) = 1 ∧ (∀ i, c i i = 0) ∧ c ^ 3 = 1 ∧
+     r * (y * x) = 1 ∧ c = !![0, -1, 0; 0, 0, 1; -1, 0, 0] ∧
+       (∀ i, c i i = 0) ∧ c ^ 3 = 1 ∧
        ¬SameReadout c (r * (y * x))) ∧
     ((z * (x * y)).trace = -1 ∧ (z * (y * x)).trace = 1 ∧
       ¬SameReadout (z * (x * y)) (z * (y * x))) := by
@@ -56,7 +57,7 @@ theorem shortest_references :
     · exact ⟨y.transpose, hy, dy, by decide +kernel⟩
     · exact ⟨y.transpose, hy, dy, by decide +kernel⟩
   · dsimp only
-    refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
+    refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, ?_⟩
     intro h
     exact (by decide +kernel :
       ((x.transpose * y.transpose) * (x * y)).trace ≠

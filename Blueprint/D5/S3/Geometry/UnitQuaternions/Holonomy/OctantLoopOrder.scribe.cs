@@ -17,12 +17,14 @@ internal sealed class OctantLoopOrderDocument : IScribeDocumentDefinition
                 Paragraph(Text(
                     "Let X, Y and Z be the positive quarter turns about the first, second and third tangent axes. "
                     + "Compare XY and YX up to conjugacy by an orthogonal integer matrix of determinant one. "
-                    + "Matrices act on column vectors, so an appended reference multiplies on the left.")),
+                    + "Matrices act on column vectors. An appended reference multiplies on the left in the same unknown frame as the program. "
+                    + "The reading is the conjugacy class of the final product.")),
                 Paragraph(Text(
                     "With no reference or with one of X, its inverse, Y or its inverse, the two products "
                     + "are conjugate. The two-letter reference X inverse times Y inverse gives the identity "
-                    + "for YX and an order-three matrix with zero diagonal for XY. If Z is available, "
-                    + "that single letter gives traces minus one and one, which separate the conjugacy classes."))),
+                    + "for YX. For XY it gives the order-three matrix with rows (0, -1, 0), (0, 0, 1) and (-1, 0, 0). "
+                    + "Thus the minimum length with the two axes is two. When Z is available, Z(XY) has trace minus one "
+                    + "and Z(YX) has trace one. The minimum length with the third axis is one."))),
             DescribeRole.Theorem)),
         []));
 }
