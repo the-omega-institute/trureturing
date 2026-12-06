@@ -390,9 +390,9 @@ Other ignored files keep the checkout in place. Both commands accept
 Install or refresh this clone's worker with `make -C tools worktree-maintenance-install`.
 The release supplies macOS arm64 and Linux x86-64 workers. The installer
 verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
-From the checkout root, `make worktree-maintenance-notify` queues a request. In the tools directory, `worktree-maintenance-status`
-shows the installed provider and last result, and `worktree-maintenance-run`
-runs one sweep. To restore the previous worker use
+From the checkout root, `make worktree-maintenance-notify` queues a request and
+`make worktree-maintenance-status` shows the installed provider and last result.
+Run one sweep with `make worktree-maintenance-run` from any checkout. To restore the previous worker use
 `make -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
 Remove the service with `make -C tools worktree-maintenance-uninstall`.
 
@@ -637,8 +637,12 @@ requires SUCCESS for every context at the expected head. The adapter returns
 1 for a failed check or a conflict, 4 for a stale head or a closed PR, 69 for
 incomplete evidence or a stream or API failure, and 124 for an observed pending
 check at the notification deadline. GNU Make maps a failing recipe to exit 2.
-Use `PR_WATCH_EVENTS=legacy` to select the tools bundle’s watcher, which also
-accepts NEUTRAL and SKIPPED success states and continues waiting on a stale head.
+Use `PR_WATCH_EVENTS=legacy` for the independently pinned Chrono PR legacy receipt.
+It accepts SUCCESS, NEUTRAL and SKIPPED for the exact head, and waits across a
+temporary head mismatch for a matching notification. Connect the event stream
+before invoking Make. Closing it while the watcher still needs an event returns
+69. An open input at the deadline returns 124. Linux x86-64 and macOS arm64
+install the published binary. Other supported Unix hosts build the locked source.
 
 Verify that GitHub reports **MERGED** into `dev` and record the merge SHA.
 Check Actions for the first applicable `dev` push for that SHA and verify the
