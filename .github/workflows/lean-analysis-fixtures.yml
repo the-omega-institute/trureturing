@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - worktree-named-contributor
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'worktree-named-contributor' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -252,4 +253,67 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  worktree-named-contributor:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'worktree-named-contributor' && github.ref == 'refs/heads/integration-ci-worktree-named-contributor-773f72d61453-tests'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-26, ubuntu-24.04-arm]
+    env:
+      RUSTUP_TOOLCHAIN: '1.100.0'
+      CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+      NAMED_SELECTION: '{"base":"898584cc9f9359dc92539020ad95524afa9b3f0a","head":"ba29b295858ff365d517714d72a27ef90231cf05","rollback":"774d47cf49aba2fbfa1536b29a36541baf29386d","owner_rollback":"5fbaa7e7128dabc26b4cc049bfa2d732c68a5f3e","restored":"773f72d61453d6e72ecb40f160bb2dc2ea7b44a1","aggregate":{"version":"v0.1.1-pr.162.339.g474c7ba54255","sha256":"95440bcf8ca4ee5fb9fb17035ccd89cd8b065a20f256b17f10474f884032c822","source_sha":"474c7ba542553cc012cc8f4e3f412f38f967d45d","previous_pin":"06a5b650298695fc8ac18cdf61c1d544cdd34b5b"},"paths":["Makefile","Meta/worktree-allocator/fresh/mise.toml","Meta/worktree-allocator/fresh/owner/mise.toml","Meta/worktree-allocator/fresh/source/mise.toml"],"common":[".chrono-harness/worktree.json",".config/mise/conf.d/chrono-pr.toml",".config/mise/conf.d/distribution.toml",".config/mise/conf.d/reg-interface.toml",".config/mise/conf.d/reg-workspace.toml",".github/scripts/install-tools.py",".gitignore","Directory.Build.props","Directory.Packages.props","Makefile","Meta/local-gate/mise.toml","Meta/worktree-allocator/admission/mise.toml","Meta/worktree-allocator/admission/source/mise.toml","Meta/worktree-allocator/contributors.json","Meta/worktree-allocator/dispatch/mise.toml","Meta/worktree-allocator/dispatch/source/mise.toml","Meta/worktree-allocator/first/mise.toml","Meta/worktree-allocator/first/owner/mise.toml","Meta/worktree-allocator/first/source/mise.toml","Meta/worktree-allocator/fresh/mise.toml","Meta/worktree-allocator/fresh/owner/mise.toml","Meta/worktree-allocator/fresh/source/mise.toml","Meta/worktree-allocator/materialized/mise.toml","Meta/worktree-allocator/materialized/owner/mise.toml","Meta/worktree-allocator/materialized/source/mise.toml","Meta/worktree-allocator/mise.toml","Meta/worktree-allocator/pool/mise.toml","Meta/worktree-allocator/pool/source/mise.toml","Meta/worktree-allocator/restore/mise.toml","Meta/worktree-allocator/resume/mise.toml","Meta/worktree-allocator/resume/source/mise.toml","Meta/worktree-notify/mise.toml","Meta/worktree-pending/legacy/mise.toml","Meta/worktree-pending/legacy/source/mise.toml","Meta/worktree-pending/mise.toml","Reg/lake-manifest.json","Reg/lakefile.toml","global.json","lake-manifest.json","lean-toolchain"]}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 7
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/fixtures/worktree-named-contributor/
+            /Makefile
+            /.gitignore
+            /.chrono-harness/worktree-maintenance.json
+            /.config/mise/conf.d/chrono-worktree.toml
+            /global.json
+            /lean-toolchain
+            /lake-manifest.json
+            /.chrono-harness/worktree.json
+            /Meta/worktree-allocator/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - if: matrix.runner == 'ubuntu-24.04-arm'
+        run: rustup toolchain install 1.100.0 --profile minimal
+      - name: Compare the explicitly named checkout with its previous releases through Make
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' "$NAMED_SELECTION" > "$RUNNER_TEMP/selection.json"
+          tag=$(jq -r .aggregate.version "$RUNNER_TEMP/selection.json")
+          gh release download "$tag" --repo the-omega-institute/trureturing-tools --pattern 'trureturing-tools.tar.gz' --dir "$RUNNER_TEMP"
+          python3 .github/fixtures/worktree-named-contributor/measure.py "$RUNNER_TEMP/selection.json" "$RUNNER_TEMP/trureturing-tools.tar.gz" "$RUNNER_TEMP/named.json"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worktree-named-contributor-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/named.json
+            ${{ runner.temp }}/named-logs/
           if-no-files-found: error
