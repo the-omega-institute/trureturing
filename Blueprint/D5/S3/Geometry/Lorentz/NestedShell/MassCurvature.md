@@ -1,0 +1,60 @@
+# Directional curvature of the Israel mass
+
+## Abstract
+
+How does the exterior mass respond to a compensated redistribution among shells?
+
+**Definition 1.1 (One shell).**
+
+Lean statement: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.junction`
+
+*Formalization.* `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.junction` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+At fixed areal radius R the ordinary positive square-root jump sends interior mass x to x + μ√(1−2x/R) − μ²/(2R). Geometric units set G and c to one.
+
+**Definition 1.2 (Exterior mass).**
+
+Lean statement: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior`
+
+*Formalization.* `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+The central mass is fixed. At shell i the proper mass varies as μᵢ + t uᵢ. Applying each jump from the center outward gives the exterior Schwarzschild mass as a function of t.
+
+**Definition 1.3 (Outgoing root).**
+
+Lean statement: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.gap`
+
+*Formalization.* `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.gap` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+Scale the outgoing lapse by √R. With an incoming value q at the preceding shell, the outward step is √(Rᵢ−Rᵢ₋₁+q²) − (μᵢ+t uᵢ)/√Rᵢ. The proof recovers the original exterior mass as (R−q²)/2.
+
+**Theorem 1.4 (Strict second variation).**
+
+Lean statement: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior_deriv2_neg`
+
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior_deriv2_neg` (`✓ std3`). ∎
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For a nonempty finite stack with positive strictly increasing radii, positive first interior radicand and positive outgoing roots at the reference point, every nonzero proper-mass direction has strictly negative second derivative of the exterior mass there. A radial gap d>0 contributes d(q′)²/(d+q²)^(3/2) to the second derivative of the outgoing root. If a later shell cancels the first-order mass response, an earlier nonzero direction still contributes through this positive term. A single shell has curvature −u²/R. If two shells share a radius and their proper masses vary oppositely, their combined outgoing root is constant on the ordinary branch. Static support, quantum evolution and Ramsey readout require separate physical input.
+
+## References
+
+- Truth anchor: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior`
+- Truth anchor: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior_deriv2_neg`
+- Truth anchor: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.gap`
+- Truth anchor: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.junction`
