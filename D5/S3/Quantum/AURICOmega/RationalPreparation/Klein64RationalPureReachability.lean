@@ -174,7 +174,7 @@ private theorem pivot (M : State) (h : M.trace = 1) : ∃ k, M k k ≠ 0 := by
     simp [hn]
   linarith
 
-private theorem rank_positive (M : State) (h : M.trace = 1) : 1 ≤ M.rank := by
+theorem rank_positive (M : State) (h : M.trace = 1) : 1 ≤ M.rank := by
   obtain ⟨k,hk⟩ := pivot M h
   let a : Fin 1 → Index := fun _ => k
   let S := M.submatrix a a
