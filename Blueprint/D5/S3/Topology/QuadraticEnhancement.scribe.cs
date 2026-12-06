@@ -6,7 +6,7 @@ internal sealed class QuadraticEnhancementDocument : IScribeDocumentDefinition
 {
     private static DocumentBlock Result(string id, string declaration, string title, string text) =>
         Describe.Lean(DescribeId.Create(id),
-            DeclarationHandle.Create("D5/S3/Topology/QuadraticEnhancement.Enhancement." + declaration),
+            DeclarationHandle.Create("D5/S3/Topology/QuadraticEnhancement." + declaration),
             H(title), StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(text))), DescribeRole.Theorem);

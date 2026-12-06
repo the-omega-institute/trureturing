@@ -1,19 +1,16 @@
-module
-
-public import LeanInformationAuditInterface.Contract.Registration
-public import Reg.Support.DependentFamily
-public import D5.S3.Topology.MarkedQuadraticGauss
-public import Mathlib.Algebra.Field.ULift
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Algebra.Field.Rat
-
-public section
-noncomputable section
+import LeanInformationAuditInterface.Contract.Registration
+import Reg.Support.DependentFamily
+import D5.S3.Topology.MarkedQuadraticGauss
+import Mathlib.Algebra.Field.ULift
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Algebra.Field.Rat
 
 /-! Full source laws preserve all original types, hypotheses and conclusions.
 The parameter domain of each observed scalar predicate contains its actual
 source data coordinates and captured fixed dictionaries. No proof or dictionary
 is treated as a freely varying coordinate. -/
+
+noncomputable section
 
 namespace Reg.D5.S3.Topology.MarkedQuadraticGauss
 open LeanInformationAudit
@@ -21,7 +18,7 @@ open _root_.D5.S3.Topology.MarkedQuadraticGauss
 open _root_.D5.S3.ConceptDynamics.InformationEscape
 universe u v t s
 
-def signature (P : Type t) (X : P → Type s) : DependentFamily.Signature where
+abbrev signature (P : Type t) (X : P → Type s) : DependentFamily.Signature where
   Params := P
   State := X
   Role := Unit
@@ -39,11 +36,14 @@ private theorem single_sensitivity {P : Type t} {X : P → Type s}
     (law : DependentFamily.Realization (signature P X) → Prop)
     (actual bad : DependentFamily.Realization (signature P X)) (hbad : ¬ law bad) :
     DependentFamily.Sensitivity ⟨signature P X, law⟩ actual := by
+  classical
   constructor
   · intro i
-    refine ⟨bad, ?_, rfl, hbad⟩
-    intro j hji
-    exact (hji (@Subsingleton.elim Unit inferInstance j i)).elim
+    refine ⟨bad, ?_, ?_, hbad⟩
+    · intro j hji
+      exact (hji (@Subsingleton.elim Unit inferInstance j i)).elim
+    · funext e
+      exact nomatch e
   · intro a
     exact nomatch a
 
@@ -66,6 +66,7 @@ private def point : Sample.{u,v} where
   K := ULift.{v} ℚ
   charZero := {
     cast_injective := by
+      classical
       intro m n h
       exact Nat.cast_injective (congrArg ULift.down h) }
   polar := 0
@@ -75,6 +76,7 @@ private def point : Sample.{u,v} where
     quadratic := by intro x y; simp }
   symmetric := by intro x y; simp
   nondegenerate := by
+    classical
     intro x hx
     exact (hx (Subsingleton.elim x 0)).elim
 
@@ -98,16 +100,17 @@ structure ObservationInputs where
 attribute [instance] ObservationInputs.group ObservationInputs.finite ObservationInputs.field
 
 private def observedPoint : ObservationInputs.{u,v} :=
-  { H := point.H, K := point.K, group := point.group, finite := point.finite,
-    field := point.field, polar := point.polar, phase := point.phase, marked := 0 }
+  { H := point.{u,v}.H, K := point.{u,v}.K, group := point.{u,v}.group, finite := point.{u,v}.finite,
+    field := point.{u,v}.field, polar := point.{u,v}.polar, phase := point.{u,v}.phase, marked := 0 }
 
 namespace Nonzero
 
 def actual : DependentFamily.Realization (signature ScalarInputs.{u,v} (fun p => p.K)) :=
   DependentFamily.realize (signature ScalarInputs (fun p => p.K))
-    (fun _ _ z => @decide (z ≠ 0) (Classical.propDecidable _)) (fun a => nomatch a)
+    (fun _ (p : ScalarInputs.{u,v}) (z : p.K) =>
+      @decide (z ≠ 0) (Classical.propDecidable _)) (fun a => nomatch a)
 
-def arena : DependentFamily.Arena where
+abbrev arena : DependentFamily.Arena where
   signature := signature ScalarInputs.{u,v} (fun p => p.K)
   Law r := ∀ {H : Type u} {K : Type v} [AddCommGroup H] [Fintype H] [Field K]
     [CharZero K] {B : H → AddChar H K} (q : QuadraticPhase B)
@@ -117,16 +120,18 @@ def arena : DependentFamily.Arena where
 abbrev sourceScope := type_of% (@response_ne_zero.{u,v})
 
 theorem bridge : sourceScope.{u,v} ↔ arena.{u,v}.Law actual := by
+  classical
   constructor
   · intro h H K group finite field charZero B q hs hnd a
-    exact decide_eq_true (h q hs hnd a)
+    exact @decide_eq_true (response q a ≠ 0) (Classical.propDecidable _) (h q hs hnd a)
   · intro h H K group finite field charZero B q hs hnd a
-    exact of_decide_eq_true (h q hs hnd a)
+    exact @of_decide_eq_true (response q a ≠ 0) (Classical.propDecidable _) (h q hs hnd a)
 
 private theorem erased_fails :
     ¬ arena.{u,v}.Law (erased ScalarInputs (fun p => p.K)) := by
+  classical
   intro h
-  have impossible := h point.phase point.symmetric point.nondegenerate 0
+  have impossible := h point.{u,v}.phase point.{u,v}.symmetric point.{u,v}.nondegenerate 0
   change false = true at impossible
   cases impossible
 
@@ -136,11 +141,12 @@ def family : DependentFamily.Registration arena.{u,v} sourceScope.{u,v} where
   variation := ⟨bridge.mp (@response_ne_zero.{u,v}), erased _ _, erased_fails⟩
   sensitivity := single_sensitivity arena.Law actual (erased _ _) erased_fails
   dependence := by
+    classical
     intro i
     refine ⟨{ H := ULift.{u} (ZMod 1), K := ULift.{v} ℚ },
       0, 1, ?_⟩
-    change @decide ((0 : ULift.{v} ℚ) ≠ 0) _ ≠
-      @decide ((1 : ULift.{v} ℚ) ≠ 0) _
+    change @decide ((0 : ULift.{v} ℚ) ≠ 0) (Classical.propDecidable _) ≠
+      @decide ((1 : ULift.{v} ℚ) ≠ 0) (Classical.propDecidable _)
     simp
 
 def registration :
@@ -159,7 +165,7 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize (signature ScalarInputs (fun p => p.K))
-    (fun _ _ z => @decide (z ≠ 0) (Classical.propDecidable _)) (fun a => nomatch a))
+    (fun _ (p : ScalarInputs.{u,v}) (z : p.K) => @decide (z ≠ 0) (Classical.propDecidable _)) (fun a => nomatch a))
   variation := .absent
   sensitivity := .absent
   partialSensitivity := none
@@ -185,10 +191,10 @@ namespace Normalized
 def actual : DependentFamily.Realization
     (signature ObservationInputs.{u,v} (fun p => p.K)) :=
   DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ p z => @decide (z = normalizedResponse p.phase p.marked)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z = normalizedResponse p.phase p.marked)
       (Classical.propDecidable _)) (fun a => nomatch a)
 
-def arena : DependentFamily.Arena where
+abbrev arena : DependentFamily.Arena where
   signature := signature ObservationInputs.{u,v} (fun p => p.K)
   Law r := ∀ {H : Type u} {K : Type v} [AddCommGroup H] [Fintype H] [Field K]
     [CharZero K] {B : H → AddChar H K} (q : QuadraticPhase B)
@@ -209,18 +215,21 @@ theorem bridge : sourceScope.{u,v} ↔ arena.{u,v}.Law actual := by
 
 private theorem erased_fails :
     ¬ arena.{u,v}.Law (erased ObservationInputs (fun p => p.K)) := by
+  classical
   intro h
-  have yes := (h point.phase point.symmetric point.nondegenerate 0 {0}).2
+  have yes := (h point.{u,v}.phase point.{u,v}.symmetric point.{u,v}.nondegenerate 0 {0}).2
     (by intro a ha; simp)
   have impossible := yes 0 (Set.mem_singleton 0)
   change false = true at impossible
   cases impossible
 
 private theorem point_response :
-    normalizedResponse observedPoint.{u,v}.phase observedPoint.marked = 1 := by
-  change normalizedResponse point.phase 0 = 1
-  rw [normalizedResponse_eq point.phase point.symmetric point.nondegenerate]
-  simp [point]
+    normalizedResponse observedPoint.{u,v}.phase observedPoint.{u,v}.marked = 1 := by
+  classical
+  change normalizedResponse point.{u,v}.phase 0 = 1
+  rw [normalizedResponse_eq point.{u,v}.phase point.{u,v}.symmetric point.{u,v}.nondegenerate]
+  change (1 : ULift.{v} ℚ)⁻¹ = 1
+  exact inv_one
 
 def family : DependentFamily.Registration arena.{u,v} sourceScope.{u,v} where
   actual := actual
@@ -228,12 +237,13 @@ def family : DependentFamily.Registration arena.{u,v} sourceScope.{u,v} where
   variation := ⟨bridge.mp (@normalized_twist_iff.{u,v}), erased _ _, erased_fails⟩
   sensitivity := single_sensitivity arena.Law actual (erased _ _) erased_fails
   dependence := by
+    classical
     intro i
     refine ⟨observedPoint, 0, 1, ?_⟩
     change @decide ((0 : observedPoint.{u,v}.K) =
-      normalizedResponse observedPoint.phase observedPoint.marked) _ ≠
+      normalizedResponse observedPoint.{u,v}.phase observedPoint.{u,v}.marked) _ ≠
       @decide ((1 : observedPoint.{u,v}.K) =
-      normalizedResponse observedPoint.phase observedPoint.marked) _
+      normalizedResponse observedPoint.{u,v}.phase observedPoint.{u,v}.marked) _
     rw [point_response]
     simp
 
@@ -254,7 +264,7 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ p z => @decide (z = normalizedResponse p.phase p.marked)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z = normalizedResponse p.phase p.marked)
       (Classical.propDecidable _)) (fun a => nomatch a))
   variation := .absent
   sensitivity := .absent
@@ -281,10 +291,10 @@ namespace Absolute
 def actual : DependentFamily.Realization
     (signature ObservationInputs.{u,v} (fun p => p.K)) :=
   DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ p z => @decide (z = response p.phase p.marked)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z = response p.phase p.marked)
       (Classical.propDecidable _)) (fun a => nomatch a)
 
-def arena : DependentFamily.Arena where
+abbrev arena : DependentFamily.Arena where
   signature := signature ObservationInputs.{u,v} (fun p => p.K)
   Law r := ∀ {H : Type u} {K : Type v} [AddCommGroup H] [Fintype H] [Field K]
     [CharZero K] {B : H → AddChar H K} (q : QuadraticPhase B)
@@ -305,15 +315,19 @@ theorem bridge : sourceScope.{u,v} ↔ arena.{u,v}.Law actual := by
 
 private theorem erased_fails :
     ¬ arena.{u,v}.Law (erased ObservationInputs (fun p => p.K)) := by
+  classical
   intro h
-  have yes := (h point.phase point.symmetric point.nondegenerate 0 {0}).2
-    (by intro a ha; simp [point])
+  have yes := (h point.{u,v}.phase point.{u,v}.symmetric point.{u,v}.nondegenerate 0 {0}).2
+    (by
+      intro a ha
+      change (1 : ULift.{v} ℚ) * 1 = 1
+      exact mul_one 1)
   have impossible := yes 0 (Set.mem_singleton 0)
   change false = true at impossible
   cases impossible
 
-private theorem point_response : response observedPoint.{u,v}.phase observedPoint.marked ≠ 0 :=
-  response_ne_zero point.phase point.symmetric point.nondegenerate 0
+private theorem point_response : response observedPoint.{u,v}.phase observedPoint.{u,v}.marked ≠ 0 :=
+  response_ne_zero point.{u,v}.phase point.{u,v}.symmetric point.{u,v}.nondegenerate 0
 
 def family : DependentFamily.Registration arena.{u,v} sourceScope.{u,v} where
   actual := actual
@@ -321,12 +335,13 @@ def family : DependentFamily.Registration arena.{u,v} sourceScope.{u,v} where
   variation := ⟨bridge.mp (@absolute_twist_iff.{u,v}), erased _ _, erased_fails⟩
   sensitivity := single_sensitivity arena.Law actual (erased _ _) erased_fails
   dependence := by
+    classical
     intro i
-    refine ⟨observedPoint, 0, response observedPoint.phase observedPoint.marked, ?_⟩
+    refine ⟨observedPoint, 0, response observedPoint.{u,v}.phase observedPoint.{u,v}.marked, ?_⟩
     change @decide ((0 : observedPoint.{u,v}.K) =
-      response observedPoint.phase observedPoint.marked) _ ≠
-      @decide (response observedPoint.phase observedPoint.marked =
-      response observedPoint.phase observedPoint.marked) _
+      response observedPoint.{u,v}.phase observedPoint.{u,v}.marked) _ ≠
+      @decide (response observedPoint.{u,v}.phase observedPoint.{u,v}.marked =
+      response observedPoint.{u,v}.phase observedPoint.{u,v}.marked) _
     simp [Ne.symm point_response]
 
 def registration :
@@ -346,7 +361,7 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ p z => @decide (z = response p.phase p.marked)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z = response p.phase p.marked)
       (Classical.propDecidable _)) (fun a => nomatch a))
   variation := .absent
   sensitivity := .absent
@@ -373,12 +388,12 @@ namespace Translation
 def actual : DependentFamily.Realization
     (signature ObservationInputs.{u,v} (fun p => p.K)) :=
   DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ p z => @decide (z * p.phase p.marked = response p.phase 0)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z * p.phase p.marked = response p.phase 0)
       (Classical.propDecidable _)) (fun a => nomatch a)
 
-def arena : DependentFamily.Arena where
+abbrev arena : DependentFamily.Arena where
   signature := signature ObservationInputs.{u,v} (fun p => p.K)
-  Law r := ∀ {H : Type u} {K : Type v} [AddCommGroup H] [Fintype H] [Field K]
+  Law r := ∀ {H : Type u} {K : Type v} [AddCommGroup H] [Fintype H] [Field K] [CharZero K]
     {B : H → AddChar H K} (q : QuadraticPhase B)
     (_hs : ∀ x y, B x y = B y x) (a : H),
       r.readout () { H := H, K := K, polar := B, phase := q, marked := a }
@@ -387,16 +402,18 @@ def arena : DependentFamily.Arena where
 abbrev sourceScope := type_of% (@response_mul_phase.{u,v})
 
 theorem bridge : sourceScope.{u,v} ↔ arena.{u,v}.Law actual := by
+  classical
   constructor
-  · intro h H K group finite field B q hs a
+  · intro h H K group finite field charZero B q hs a
     exact decide_eq_true (h q hs a)
-  · intro h H K group finite field B q hs a
+  · intro h H K group finite field charZero B q hs a
     exact of_decide_eq_true (h q hs a)
 
 private theorem erased_fails :
     ¬ arena.{u,v}.Law (erased ObservationInputs (fun p => p.K)) := by
+  classical
   intro h
-  have impossible := h point.phase point.symmetric 0
+  have impossible := h point.{u,v}.phase point.{u,v}.symmetric 0
   change false = true at impossible
   cases impossible
 
@@ -406,18 +423,20 @@ def family : DependentFamily.Registration arena.{u,v} sourceScope.{u,v} where
   variation := ⟨bridge.mp (@response_mul_phase.{u,v}), erased _ _, erased_fails⟩
   sensitivity := single_sensitivity arena.Law actual (erased _ _) erased_fails
   dependence := by
+    classical
     intro i
-    refine ⟨observedPoint, 0, response point.phase 0, ?_⟩
-    have hzero : response point.phase 0 ≠ 0 :=
-      response_ne_zero point.phase point.symmetric point.nondegenerate 0
+    refine ⟨observedPoint, 0, response observedPoint.{u,v}.phase 0, ?_⟩
+    have hzero : response observedPoint.{u,v}.phase 0 ≠ 0 :=
+      response_ne_zero point.{u,v}.phase point.{u,v}.symmetric point.{u,v}.nondegenerate 0
     have bad : actual.readout i observedPoint (0 : observedPoint.{u,v}.K) = false := by
-      apply decide_eq_false
+      apply @decide_eq_false _ (Classical.propDecidable _)
       intro h
       exact hzero (by simpa using h.symm)
-    have good : actual.readout i observedPoint (response point.phase 0) = true :=
-      decide_eq_true (response_mul_phase point.phase point.symmetric 0)
+    have good : actual.readout i observedPoint (response observedPoint.{u,v}.phase 0) = true :=
+      @decide_eq_true _ (Classical.propDecidable _)
+        (response_mul_phase point.{u,v}.phase point.{u,v}.symmetric 0)
     rw [bad, good]
-    decide
+    exact Bool.false_ne_true
 
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
@@ -436,7 +455,7 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ p z => @decide (z * p.phase p.marked = response p.phase 0)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z * p.phase p.marked = response p.phase 0)
       (Classical.propDecidable _)) (fun a => nomatch a))
   variation := .absent
   sensitivity := .absent
@@ -445,9 +464,9 @@ def registration :
   sourceSelection := some {
     owner := `D5.S3.Topology.MarkedQuadraticGauss
     definition := none
-    coordinates := #[0, 1, 5, 6, 8]
+    coordinates := #[0, 1, 6, 7, 9]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body"]
+      path := #["body", "body", "body", "body", "body", "body", "body", "body", "body", "body"]
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["fn", "arg", "fn", "arg"]
@@ -462,10 +481,10 @@ namespace Reciprocal
 def actual : DependentFamily.Realization
     (signature ObservationInputs.{u,v} (fun p => p.K)) :=
   DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ p z => @decide (z = (p.phase p.marked)⁻¹)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z = (p.phase p.marked)⁻¹)
       (Classical.propDecidable _)) (fun a => nomatch a)
 
-def arena : DependentFamily.Arena where
+abbrev arena : DependentFamily.Arena where
   signature := signature ObservationInputs.{u,v} (fun p => p.K)
   Law r := ∀ {H : Type u} {K : Type v} [AddCommGroup H] [Fintype H] [Field K]
     [CharZero K] {B : H → AddChar H K} (q : QuadraticPhase B)
@@ -476,6 +495,7 @@ def arena : DependentFamily.Arena where
 abbrev sourceScope := type_of% (@normalizedResponse_eq.{u,v})
 
 theorem bridge : sourceScope.{u,v} ↔ arena.{u,v}.Law actual := by
+  classical
   constructor
   · intro h H K group finite field charZero B q hs hnd a
     exact decide_eq_true (h q hs hnd a)
@@ -484,8 +504,9 @@ theorem bridge : sourceScope.{u,v} ↔ arena.{u,v}.Law actual := by
 
 private theorem erased_fails :
     ¬ arena.{u,v}.Law (erased ObservationInputs (fun p => p.K)) := by
+  classical
   intro h
-  have impossible := h point.phase point.symmetric point.nondegenerate 0
+  have impossible := h point.{u,v}.phase point.{u,v}.symmetric point.{u,v}.nondegenerate 0
   change false = true at impossible
   cases impossible
 
@@ -495,12 +516,17 @@ def family : DependentFamily.Registration arena.{u,v} sourceScope.{u,v} where
   variation := ⟨bridge.mp (@normalizedResponse_eq.{u,v}), erased _ _, erased_fails⟩
   sensitivity := single_sensitivity arena.Law actual (erased _ _) erased_fails
   dependence := by
+    classical
     intro i
-    refine ⟨observedPoint, 0, (point.phase 0)⁻¹, ?_⟩
-    change @decide ((0 : observedPoint.{u,v}.K) = (point.phase 0)⁻¹) _ ≠
-      @decide ((point.phase 0)⁻¹ = (point.phase 0)⁻¹) _
-    have hz : (point.phase 0)⁻¹ ≠ 0 := inv_ne_zero (point.phase.nonzero 0)
-    simp [Ne.symm hz]
+    let z := (observedPoint.{u,v}.phase observedPoint.{u,v}.marked)⁻¹
+    refine ⟨observedPoint, 0, z, ?_⟩
+    have hz : z ≠ 0 := inv_ne_zero (observedPoint.{u,v}.phase.nonzero _)
+    have bad : actual.readout i observedPoint (0 : observedPoint.{u,v}.K) = false :=
+      @decide_eq_false _ (Classical.propDecidable _) (Ne.symm hz)
+    have good : actual.readout i observedPoint z = true :=
+      @decide_eq_true _ (Classical.propDecidable _) rfl
+    rw [bad, good]
+    exact Bool.false_ne_true
 
 def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
@@ -519,7 +545,7 @@ def registration :
   correspondence := { stage := .evidence, objectStage := .evidence }
   bundleNonempty := .absent
   readout := some (DependentFamily.realize (signature ObservationInputs (fun p => p.K))
-    (fun _ p z => @decide (z = (p.phase p.marked)⁻¹)
+    (fun _ (p : ObservationInputs.{u,v}) (z : p.K) => @decide (z = (p.phase p.marked)⁻¹)
       (Classical.propDecidable _)) (fun a => nomatch a))
   variation := .absent
   sensitivity := .absent

@@ -18,6 +18,19 @@ internal sealed class QuadraticProbeSamplingDocument : IScribeDocumentDefinition
                 + "tuple is injective on the entire enhancement space for this fixed b. "
                 + "The observations are absolute, without dividing each response by its own "
                 + "zero-background value. The probes are fixed in advance and are not adaptive.")),
+            Item("absolute-sampling-optimal", "absolute_sampling_optimal", "The complete sharp absolute sample count",
+                "The minimum is zero in dimension zero. In positive dimension it is n+1 "
+                + "for alternating b and n for nonalternating b. The theorem includes both "
+                + "an identifying finite set attaining that count and the lower bound for "
+                + "every identifying finite set; it therefore retains the empty-probe "
+                + "boundary together with the positive-dimensional reconstruction theorem."),
+            Item("normalized-sampling-optimal", "normalized_sampling_optimal", "A basis suffices for normalized phase samples",
+                "Normalized response tuples identify the enhancement exactly when the probes "
+                + "span H. A basis gives n normalized phase samples, and every identifying "
+                + "finite set has at least n. The empty basis handles dimension zero. "
+                + "If normalized ratios are obtained from absolute measurements, the "
+                + "zero-background reference must additionally be acquired; n counts the "
+                + "normalized phase samples themselves."),
             Item("absolute-sampling-lower", "absolute_sampling_lower", "Lower bounds for absolute sampling",
                 "When n is positive, every identifying finite probe set has at least n points. "
                 + "If b is alternating, it has at least n+1 points. Choose a0 in the set and "

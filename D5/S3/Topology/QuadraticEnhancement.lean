@@ -50,10 +50,8 @@ private def residue : Z₄ →+* F₂ := ZMod.castHom (by decide : 2 ∣ 4) F₂
 
 private theorem residue_double (a : F₂) : residue (double a) = 0 := by decide +revert
 
-private def evenHalf (x : Z₄) : F₂ := if x = 0 then 0 else 1
-
 private theorem double_evenHalf (x : Z₄) (h : residue x = 0) :
-    double (evenHalf x) = x := by decide +revert
+    double (if x = 0 then 0 else 1) = x := by decide +revert
 
 private theorem double_double (x : Z₄) (a : F₂)
     (h : x + x + double a = 0) :
@@ -66,9 +64,6 @@ def quarterChar : AddChar Z₄ ℂ :=
 private theorem quarterChar_eq_one_iff (x : Z₄) : quarterChar x = 1 ↔ x = 0 := by
   exact (AddChar.zmodChar_primitive_of_primitive_root 4
     Complex.isPrimitiveRoot_I).zmod_char_eq_one_iff 4 x
-
-private theorem quarterChar_nonzero (x : Z₄) : quarterChar x ≠ 0 :=
-  pow_ne_zero _ Complex.I_ne_zero
 
 variable {H : Type*} [AddCommGroup H] [Module F₂ H]
 variable (b : LinearMap.BilinForm F₂ H)
@@ -128,7 +123,7 @@ private theorem difference_even (q r : Enhancement b) (x : H) :
 
 /-- The unique linear binary functional separating two enhancements. -/
 def difference (q r : Enhancement b) : H →ₗ[F₂] F₂ where
-  toFun x := evenHalf (r x - q x)
+  toFun x := if r x - q x = 0 then 0 else 1
   map_add' x y := by
     apply double_injective
     rw [map_add]
@@ -139,7 +134,7 @@ def difference (q r : Enhancement b) : H →ₗ[F₂] F₂ where
     abel
   map_smul' c x := by
     rcases (by decide : ∀ c : F₂, c = 0 ∨ c = 1) c with rfl | rfl <;>
-      simp [evenHalf, q.zero, r.zero]
+      simp [q.zero, r.zero]
 
 theorem difference_spec (q r : Enhancement b) (x : H) :
     double (q.difference r x) = r x - q x :=
@@ -231,7 +226,7 @@ variable {b}
 /-- The faithful complex quadratic phase of an enhancement. -/
 def phase (q : Enhancement b) : QuadraticPhase (characterPairing b) where
   value x := quarterChar (q x)
-  nonzero x := quarterChar_nonzero _
+  nonzero x := (quarterChar.val_isUnit (q x)).ne_zero
   quadratic x y := by
     change quarterChar (q (x + y)) =
       quarterChar (q x) * quarterChar (q y) * quarterChar (double (b x y))
@@ -291,7 +286,7 @@ theorem normalized_injective_iff [FiniteDimensional F₂ H]
   constructor
   · intro hinj
     have hw : b.orthogonal (Submodule.span F₂ P) = ⊥ := by
-      apply Submodule.eq_bot_iff.mpr
+      apply eq_bot_iff.mpr
       intro t ht
       have he : q₀.twist t = q₀.twist 0 := by
         have hq : q₀.twist t = q₀ := by
@@ -420,9 +415,3 @@ theorem absolute_injective_iff [FiniteDimensional F₂ H]
 end Enhancement
 
 end D5.S3.Topology.QuadraticEnhancement
-
-#check @D5.S3.Topology.MarkedQuadraticGauss.response_mul_phase
-#check @D5.S3.Topology.MarkedQuadraticGauss.response_ne_zero
-#check @D5.S3.Topology.MarkedQuadraticGauss.normalizedResponse_eq
-#check @D5.S3.Topology.MarkedQuadraticGauss.normalized_twist_iff
-#check @D5.S3.Topology.MarkedQuadraticGauss.absolute_twist_iff

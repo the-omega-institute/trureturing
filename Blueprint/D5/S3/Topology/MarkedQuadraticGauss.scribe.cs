@@ -40,7 +40,6 @@ internal sealed class MarkedQuadraticGaussDocument : IScribeDocumentDefinition
                 + "response at a as the original response at a+t. Completing the square and "
                 + "nonvanishing prove both directions. The q(t) factor retains the baseline "
                 + "Gauss information that normalized response comparisons discard."),
-            H("Interpretation and literature"),
             Paragraph(Text(
                 "For a complex fourth-root phase arising from a Z/4 quadratic enhancement, "
                 + "the corresponding square-root normalization is a common nonzero factor and "
