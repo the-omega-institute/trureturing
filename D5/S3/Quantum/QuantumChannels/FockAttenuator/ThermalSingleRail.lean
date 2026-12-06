@@ -1,3 +1,10 @@
+/- GID: D5/S3/Quantum/QuantumChannels/FockAttenuator/ThermalSingleRail
+   generality: G
+   mirror-B: D5/B/S3/Quantum/QuantumChannels/FockAttenuator/ThermalSingleRail
+   mirror-E: none(waiver:information-registration-supplied-separately)
+   anchors: []
+   utility: none
+   digest: A dephased thermal single-rail link has a negative partial-transpose block exactly at the lowest-occupation threshold. -/
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.FieldSimp
