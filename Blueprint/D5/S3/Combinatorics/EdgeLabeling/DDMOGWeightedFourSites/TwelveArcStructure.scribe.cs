@@ -1,4 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
+using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites;
 
@@ -14,10 +16,13 @@ internal sealed class DDMOGWeightedFourSitesTwelveArcStructureDocument : IScribe
                 "D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedFourSites/TwelveArcStructure"
                 + ".twelve_arc_structure"),
             H("Degree saturation, signed site triples, and the remaining cycle types"),
-            StatementSource.FromLean(),
+            StatementSource.FromAuthor(Statement()),
             AssessedProvenance.FromRepo(
                 LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality")),
             Blocks(
+                Paragraph(Text("Let G and H be digraphs on arbitrary finite vertex types V and W, with "
+                    + "integer labels g and h. Here C is the saturated structure on the original "
+                    + "active subtype defined in Lean, and its cycle type is a multiset of lengths.")),
                 Paragraph(Text("In Question 1.11 of arXiv:2611.10196v1, the original unshifted "
                     + "attachment balances the label sums of the two signs at each occupied site. "
                     + "Each site needs at least three nonzero-weight vertices, each with a positive "
@@ -42,4 +47,21 @@ internal sealed class DDMOGWeightedFourSitesTwelveArcStructureDocument : IScribe
                     + "Their feasibility and the proposed universal lower bound of thirteen "
                     + "internal arcs remain open in Lean."))),
             DescribeRole.Theorem))));
+
+    private static Formula Statement() => Disp(Seq(
+        Call("IsDDMLabeling", F.Id("G"), F.Id("g")), Sp, Land, Sp,
+        Call("UnshiftedAttachment", D(4), F.Id("G"), F.Id("g"), F.Id("H"), F.Id("h")),
+        Sp, Land, Sp, Call("edgeCount", F.Id("H")), Sp, Le, Sp, D(1, 2),
+        Sp, Implies, Sp, Call("edgeCount", F.Id("H")), Sp, Eq, Sp, D(1, 2), Sp, Land, Sp,
+        Exists, Sp, F.Id("C"), Sp, Colon, Sp,
+        Call("TwelveArcStructure", Card(F.Id("V")), F.Id("H"), F.Id("h")), Comma, Sp,
+        Call("cycleType", F.Id("C")), Sp, InMacro, Sp,
+        OpenBrace, OpenBrace, D(1, 2), CloseBrace, Comma, Sp,
+        OpenBrace, D(3), Comma, Sp, D(9), CloseBrace, Comma, Sp,
+        OpenBrace, D(5), Comma, Sp, D(7), CloseBrace, CloseBrace));
+
+    private static Formula Call(string name, params Formula[] args) =>
+        new Formula.FunctionCall(FormulaIdentifier.Create(name), [.. args]);
+
+    private static Formula Card(Formula vertices) => Seq(Bar, vertices, Bar);
 }
