@@ -106,17 +106,23 @@ Lean statement: `D5/S3/Quantum/QuantumChannels/DirectedIsingVisibilityRefutation
 
 *Formalization.* `D5/S3/Quantum/QuantumChannels/DirectedIsingVisibilityRefutation.claim` (`✓ std3`).
 
-*Citation.* Anonymous (2026). *When can classical feedback reproduce a gravitational entanglement experiment?*. DOI: [10.5281/zenodo.24763416](https://doi.org/10.5281/zenodo.24763416). URL: <https://github.com/ipitchford/classical-feedback-gravity-phase-gate/blob/e570cbe5987db8bda52ea1996102e8c0675aac6f/manuscript.tex>.
+*Source.* Repository-derived.
+
+*Acknowledgement.* Anonymous (2026). *When can classical feedback reproduce a gravitational entanglement experiment?*. DOI: [10.5281/zenodo.24763416](https://doi.org/10.5281/zenodo.24763416). URL: <https://github.com/ipitchford/classical-feedback-gravity-phase-gate/blob/e570cbe5987db8bda52ea1996102e8c0675aac6f/manuscript.tex>.
 
 *Commentary.*
 
-The fixed-direction question following Proposition 6 in the December 3, 2026 manuscript asks when the bound is tight (doi:10.5281/zenodo.24763416). Here the bound is 3/20. The proposed approximation would achieve that floor to every positive tolerance, with a separable simulator output on the balanced product probe before final noise.
+The fixed-direction question following Proposition 6 in the December 3, 2026 manuscript asks when the bound is tight (doi:10.5281/zenodo.24763416). Here the bound is 3/20. We test a larger class of simulators whose output on the balanced product probe is separable before final noise. Every fixed-direction LOCC protocol satisfies this condition. The proposed approximation would reach the floor to every positive tolerance in this larger class.
 
 **Theorem 1.10 (A strict operational gap).**
 
 Lean statement: `D5/S3/Quantum/QuantumChannels/DirectedIsingVisibilityRefutation.result`
 
 *Proof.* Machine-checked in Lean as `D5/S3/Quantum/QuantumChannels/DirectedIsingVisibilityRefutation.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/anonymous-2026-fixed-direction-ising-signalling-bound` (refuted) by `D5/S3/Quantum/QuantumChannels/DirectedIsingVisibilityRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"anonymous-2026-fixed-direction-ising-signalling-bound","declaration_gid":"D5/S3/Quantum/QuantumChannels/DirectedIsingVisibilityRefutation.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 
