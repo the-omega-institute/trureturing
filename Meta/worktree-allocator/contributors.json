@@ -186,7 +186,7 @@
         "--preparation",
         "mise",
         "-C",
-        "{host}/Meta/worktree-allocator/fresh/owner",
+        "{host}/Meta/worktree-allocator/first/owner",
         "exec",
         "http:trureturing-contributor-restore",
         "--",
@@ -195,7 +195,7 @@
       "present": [
         "mise",
         "-C",
-        "{host}/Meta/worktree-allocator/fresh/owner",
+        "{host}/Meta/worktree-allocator/first/owner",
         "exec",
         "http:trureturing-contributor-restore",
         "--",
