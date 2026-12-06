@@ -7,6 +7,7 @@
    digest: Sharp descent and two-cycles for normalized spherical height steps. -/
 
 import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -26,7 +27,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The negative height-gradient step followed by radial normalization. -/
 def step (p : E) (η : ℝ) (x : E) : E :=
   let y := (1 + η * ⟪p, x⟫_ℝ) • x - η • p
-  ‖y‖⁻¹ • y
+  NormedSpace.normalize y
 
 /-- The critical height for step sizes above two. -/
 def criticalHeight (η : ℝ) : ℝ :=
@@ -89,29 +90,13 @@ theorem step_geometry {p x : E} (hx : ‖x‖ = 1) (η : ℝ) :
     ring
   have hxy : ⟪x, y⟫_ℝ = 1 := by
     rw [hraw, inner_sub_right, htangent, sub_zero, real_inner_self_eq_norm_sq, hx, one_pow]
-  change 1 ≤ d ∧ ‖y‖ = d ∧ ‖‖y‖⁻¹ • y‖ = 1 ∧
-    ⟪p, ‖y‖⁻¹ • y⟫_ℝ = (t - η * q) / d ∧ ⟪x, ‖y‖⁻¹ • y⟫_ℝ = d⁻¹
-  refine ⟨hd₁, hy, ?_, ?_, ?_⟩
-  · rw [norm_smul, Real.norm_eq_abs, hy, abs_of_pos (inv_pos.2 hd), inv_mul_cancel₀ hd.ne']
-  · rw [hy, real_inner_smul_right, hpy, div_eq_inv_mul]
-  · rw [hy, real_inner_smul_right, hxy, mul_one]
-
-/-- Both poles are fixed for every real step size. -/
-theorem step_poles {p : E} (hp : ‖p‖ = 1) (η : ℝ) :
-    step p η p = p ∧ step p η (-p) = -p := by
-  have hp' : ⟪p, p⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hp, one_pow]
-  have hn : ‖-p‖ = 1 := by simpa only [norm_neg] using hp
-  have h₁ : (1 + η * (1 : ℝ)) • p - η • p = p := by module
-  have h₂ : (1 + η * (-1 : ℝ)) • (-p) - η • p = -p := by module
-  constructor
-  · unfold step
-    rw [hp', h₁]
-    dsimp only
-    rw [hp, inv_one, one_smul]
-  · unfold step
-    rw [inner_neg_right, hp', h₂]
-    dsimp only
-    rw [hn, inv_one, one_smul]
+  change 1 ≤ d ∧ ‖y‖ = d ∧ ‖NormedSpace.normalize y‖ = 1 ∧
+    ⟪p, NormedSpace.normalize y⟫_ℝ = (t - η * q) / d ∧
+    ⟪x, NormedSpace.normalize y⟫_ℝ = d⁻¹
+  have hy0 : y ≠ 0 := norm_pos_iff.mp (hy ▸ hd)
+  refine ⟨hd₁, hy, NormedSpace.norm_normalize hy0, ?_, ?_⟩
+  · rw [NormedSpace.normalize, hy, real_inner_smul_right, hpy, div_eq_inv_mul]
+  · rw [NormedSpace.normalize, hy, real_inner_smul_right, hxy, mul_one]
 
 private theorem interior_height {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     (hn : x ≠ p) (hs : x ≠ -p) : -1 < ⟪p, x⟫_ℝ ∧ ⟪p, x⟫_ℝ < 1 := by
@@ -119,6 +104,38 @@ private theorem interior_height {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
   have hl := (inner_lt_one_iff_real_of_norm_eq_one hp' hx).2 hs.symm
   rw [inner_neg_left] at hl
   exact ⟨by linarith, (inner_lt_one_iff_real_of_norm_eq_one hp hx).2 hn.symm⟩
+
+/-- On the unit sphere, the step fixes exactly the poles unless the step size
+is zero, in which case it fixes every point. -/
+theorem step_fixed_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) (η : ℝ) :
+    step p η x = x ↔ η = 0 ∨ x = p ∨ x = -p := by
+  constructor
+  · intro hfixed
+    by_contra! h
+    obtain ⟨hη, hn, hs⟩ := h
+    let t := ⟪p, x⟫_ℝ
+    let d := √(1 + η ^ 2 * (1 - t ^ 2))
+    have hg := step_geometry (p := p) hx η
+    rw [hp, one_pow] at hg
+    have hoverlap : (1 : ℝ) = d⁻¹ := by
+      simpa only [hfixed, real_inner_self_eq_norm_sq, hx, one_pow] using hg.2.2.2.2
+    have hd : d = 1 := inv_eq_one.mp hoverlap.symm
+    have hq := latitude_width_pos (interior_height hp hx hn hs)
+    have hd₂ : d ^ 2 = 1 + η ^ 2 * (1 - t ^ 2) := Real.sq_sqrt (by positivity)
+    rw [hd, one_pow] at hd₂
+    exact (mul_pos (sq_pos_of_ne_zero hη) hq).ne' (by linarith)
+  · intro h
+    have hraw : (1 + η * ⟪p, x⟫_ℝ) • x - η • p = x := by
+      have hp' : ⟪p, p⟫_ℝ = 1 := inner_self_eq_one_of_norm_eq_one hp
+      rcases h with rfl | rfl | rfl
+      · simp
+      · rw [hp']
+        module
+      · rw [inner_neg_right, hp']
+        module
+    unfold step
+    rw [hraw]
+    exact NormedSpace.normalize_eq_self_of_norm_eq_one hx
 
 private theorem transverse_ne_zero {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     (ht : -1 < ⟪p, x⟫_ℝ ∧ ⟪p, x⟫_ℝ < 1) : x - ⟪p, x⟫_ℝ • p ≠ 0 := by
@@ -310,9 +327,8 @@ theorem step_at_critical {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     exact ((height_comparison hp hx hn hs hη).2.1.mpr ht).trans ht
   have hy : step p η x = -x - (d⁻¹ * η) • p := by
     unfold step
-    rw [ht]
-    dsimp only
-    rw [hg.2.1, smul_sub, smul_smul, smul_smul, hcoeff, neg_one_smul]
+    rw [ht, NormedSpace.normalize, hg.2.1, smul_sub, smul_smul, smul_smul, hcoeff,
+      neg_one_smul]
   have hp' : ⟪p, p⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hp, one_pow]
   rw [hy, inner_sub_right, inner_neg_right, real_inner_smul_right, ht, hp', mul_one] at hc
   rw [hy, show d⁻¹ * η = -(2 * c) by linarith]
@@ -353,12 +369,8 @@ theorem two_cycle_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) {η : ℝ}
     have hequal : (s - t) * (d + 1) = 0 := by
       linear_combination hforward - hback
     have hst : s = t := sub_eq_zero.mp ((mul_eq_zero.mp hequal).resolve_right (by positivity))
-    have hn : x ≠ p := by
-      rintro rfl
-      exact hneq (step_poles hp η).1
-    have hs : x ≠ -p := by
-      rintro rfl
-      exact hneq (step_poles hp η).2
+    have hn : x ≠ p := fun h => hneq ((step_fixed_iff hp hx η).2 (Or.inr (Or.inl h)))
+    have hs : x ≠ -p := fun h => hneq ((step_fixed_iff hp hx η).2 (Or.inr (Or.inr h)))
     have h₂ : 2 < η := by
       by_contra! h
       exact (height_descends hp hx hn hs hη h).ne hst
@@ -366,8 +378,6 @@ theorem two_cycle_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) {η : ℝ}
   · rintro ⟨h₂, ht⟩
     let c := criticalHeight η
     have hc := critical_equations h₂
-    have htransverse := transverse_ne_zero hp hx
-      ⟨ht ▸ hc.1, ht ▸ hc.2.1.trans zero_lt_one⟩
     have hreflect := step_at_critical hp hx h₂ ht
     have hy := (step_geometry (p := p) hx η).2.2.1
     have hty : ⟪p, step p η x⟫_ℝ = c := by
@@ -377,12 +387,12 @@ theorem two_cycle_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) {η : ℝ}
       ring
     constructor
     · intro hfixed
-      apply htransverse
-      rw [ht]
-      apply sub_eq_zero.mpr
-      calc
-        x = (1 / 2 : ℝ) • (step p η x + x) := by rw [hfixed]; module
-        _ = c • p := by rw [hreflect]; module
+      rcases (step_fixed_iff hp hx η).1 hfixed with h | h | h
+      · exact hη.ne' h
+      · rw [h, inner_self_eq_one_of_norm_eq_one hp] at ht
+        linarith [hc.2.1]
+      · rw [h, inner_neg_right, inner_self_eq_one_of_norm_eq_one hp] at ht
+        linarith [hc.1]
     · rw [step_at_critical hp hy h₂ hty, hreflect]
       module
 
@@ -461,13 +471,12 @@ theorem universal_descent_iff {p : E} (hp : ‖p‖ = 1) {η : ℝ} (hη : 0 < �
     · exact height_descends hp hx hn hs hη h₂
     · exfalso
       let v := x - ⟪p, x⟫_ℝ • p
-      have hv : 0 < ‖v‖ := norm_pos_iff.mpr
+      have hv : v ≠ 0 :=
         (transverse_ne_zero hp hx (interior_height hp hx hn hs))
       have hpv : ⟪p, v⟫_ℝ = 0 := by
         simpa only [v, real_inner_comm x p] using (tangent_gradient (p := x) hp).1
-      refine horth ⟨‖v‖⁻¹ • v, ?_, ?_⟩
-      · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hv), inv_mul_cancel₀ hv.ne']
-      · rw [real_inner_smul_right, hpv, mul_zero]
+      refine horth ⟨NormedSpace.normalize v, NormedSpace.norm_normalize hv, ?_⟩
+      rw [NormedSpace.normalize, real_inner_smul_right, hpv, mul_zero]
 
 end
 
