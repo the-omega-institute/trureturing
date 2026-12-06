@@ -73,31 +73,81 @@ private theorem matches_sub {width : ℕ} {a b : Array ℤ} {p q : ℤ[X]}
   intro i hi
   rw [subCoeffs, read_tabulate _ hi, coeff_sub, hp i hi, hq i hi]
 
+-- The reversed prefix aligns the second coefficient list with each convolution index.
+private def reversedCoeffs (q : List ℤ) : ℕ → List ℤ
+  | 0 => []
+  | count + 1 => q.getD count 0 :: reversedCoeffs q count
+
+private def dotCoeffs : List ℤ → List ℤ → ℤ
+  | p :: ps, q :: qs => p * q + dotCoeffs ps qs
+  | _, _ => 0
+
+private theorem dotCoeffs_reversed (p q : List ℤ) (count : ℕ) :
+    dotCoeffs p (reversedCoeffs q count) =
+      ∑ j ∈ range count, p.getD j 0 * q.getD (count - 1 - j) 0 := by
+  induction count generalizing p with
+  | zero => cases p <;> simp [dotCoeffs, reversedCoeffs]
+  | succ count ih =>
+    cases p with
+    | nil => simp [dotCoeffs]
+    | cons a p =>
+      rw [reversedCoeffs, dotCoeffs, Finset.sum_range_succ']
+      simp only [List.getD_cons_zero, List.getD_cons_succ, Nat.succ_sub_one, Nat.sub_zero]
+      rw [add_comm, ih]
+      congr 1
+      apply sum_congr rfl
+      intro j _
+      rw [show count - (j + 1) = count - 1 - j by omega]
+
 def mulCoeffs (width : ℕ) (p q : Array ℤ) : Array ℤ :=
-  tabulate width fun i ↦ sumRange (fun j ↦ readCoeff p j * readCoeff q (i - j)) (i + 1)
+  tabulate width fun i ↦ dotCoeffs p.toList (reversedCoeffs q.toList (i + 1))
 
 private theorem matches_mul {width : ℕ} {a b : Array ℤ} {p q : ℤ[X]}
     (hp : Matches width a p) (hq : Matches width b q) :
     Matches width (mulCoeffs width a b) (p * q) := by
   intro i hi
-  rw [mulCoeffs, read_tabulate _ hi, sumRange_eq, coeff_mul,
+  rw [mulCoeffs, read_tabulate _ hi, dotCoeffs_reversed, coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   apply sum_congr rfl
   intro j hj
   have hj' := mem_range.mp hj
-  simp only [hp j (by omega), hq (i - j) (by omega)]
+  simp only [Nat.add_sub_cancel]
+  change readCoeff a j * readCoeff b (i - j) = _
+  rw [hp j (by omega), hq (i - j) (by omega)]
+
+-- Carry the previous coefficient so each linear factor takes one pass over the input.
+private def mulLinearList (c d : ℤ) : ℕ → ℤ → List ℤ → List ℤ
+  | 0, _, _ => []
+  | width + 1, previous, p =>
+    let current := p.headD 0
+    (c * current + d * previous) :: mulLinearList c d width current p.tail
+
+private theorem getD_mulLinearList (c d : ℤ) {width i : ℕ}
+    (previous : ℤ) (p : List ℤ) (hi : i < width) :
+    (mulLinearList c d width previous p).getD i 0 =
+      c * p.getD i 0 + d * (match i with | 0 => previous | j + 1 => p.getD j 0) := by
+  induction width generalizing i p previous with
+  | zero => omega
+  | succ width ih =>
+    cases i with
+    | zero => cases p <;> rfl
+    | succ i =>
+      simp only [mulLinearList, List.getD_cons_succ]
+      rw [ih _ _ (by omega)]
+      cases p <;> cases i <;> rfl
 
 private def mulLinear (width : ℕ) (c d : ℤ) (p : Array ℤ) : Array ℤ :=
-  tabulate width fun i ↦ c * readCoeff p i + match i with
-    | 0 => 0
-    | j + 1 => d * readCoeff p j
+  (mulLinearList c d width 0 p.toList).toArray
 
 private theorem matches_mulLinear {width : ℕ} {a : Array ℤ} {p : ℤ[X]}
     (hp : Matches width a p) (c d : ℤ) :
     Matches width (mulLinear width c d a) ((C c + C d * X) * p) := by
   intro i hi
-  rw [mulLinear, read_tabulate _ hi, add_mul, coeff_add, coeff_C_mul, mul_assoc, coeff_C_mul,
-    hp i hi, mul_comm X p]
+  change (mulLinearList c d width 0 a.toList).getD i 0 = _
+  rw [getD_mulLinearList c d 0 a.toList hi, add_mul, coeff_add, coeff_C_mul,
+    mul_assoc, coeff_C_mul, mul_comm X p]
+  change c * readCoeff a i + d * (match i with | 0 => 0 | j + 1 => readCoeff a j) = _
+  rw [hp i hi]
   cases i with
   | zero => simp
   | succ i => simp only [coeff_mul_X, hp i (by omega)]
