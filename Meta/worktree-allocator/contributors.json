@@ -253,7 +253,7 @@
       "command": [
         "mise",
         "-C",
-        "{env:WORKTREE_REGISTERED_PROFILE}",
+        "{env:WORKTREE_POOL_PROFILE}",
         "exec",
         "{env:WORKTREE_COMPONENT_TOOL}",
         "--",
