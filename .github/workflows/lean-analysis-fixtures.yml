@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - worktree-notification
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'worktree-notification' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -252,4 +253,48 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  worktree-notification:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'worktree-notification' && github.ref == 'refs/heads/integration-ci-worktree-notification-397dd5a06cdd'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      NOTIFY_REFS: '{"candidate":"bc50c812ae5fbe5fda2aee54f1bdba2062decf88","rollback":"0896081c20348df88749e9309cea5a0b620b4242","restored":"397dd5a06cddfdb2f40c2e9d88ac99356f2fb40a"}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 4
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/fixtures/worktree-notification/measure.py
+            /Makefile
+            /.gitignore
+            /.chrono-harness/worktree.json
+            /.config/mise/conf.d/chrono-worktree.toml
+            /Meta/worktree-notify/mise.toml
+            /Meta/worktree-allocator/mise.toml
+            /lean-toolchain
+            /lake-manifest.json
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Run the host notification and allocation from each selected revision
+        env:
+          NOTIFY_SOURCE: ${{ github.workspace }}
+          NOTIFY_SANDBOX: ${{ runner.temp }}
+          NOTIFY_OUT: ${{ runner.temp }}/notification.json
+        run: python3 .github/fixtures/worktree-notification/measure.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worktree-notification
+          path: ${{ runner.temp }}/notification.json
           if-no-files-found: error
