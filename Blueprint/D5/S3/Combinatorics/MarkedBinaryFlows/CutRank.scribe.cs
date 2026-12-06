@@ -1,5 +1,6 @@
 using static StrataLint.Scribe.DefinitionDsl;
 using static StrataLint.Scribe.FormulaDsl;
+using F = StrataLint.Scribe.FormulaDsl;
 
 namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.MarkedBinaryFlows;
 
@@ -18,9 +19,9 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
                 DeclarationHandle.Create("D5/S3/Combinatorics/MarkedBinaryFlows/CutRank.rank_rawFourState"),
                 H("Exact rational rank with zero padding and signed copies"),
                 StatementSource.FromAuthor(Disp(Seq(
-                    Call("RationalRank", Id("rawFourState")), Eq,
-                    Call("Pow", Num(4), Call("Add", Call("BinaryDimension", Id("D")),
-                        Call("BinaryRank", Id("B"))))))),
+                    Call("RationalRank", F.Id("rawFourState")), Eq,
+                    Call("Pow", Num(4), Call("Add", Call("BinaryDimension", F.Id("D")),
+                        Call("BinaryRank", F.Id("B"))))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Assume every model row and column has a preimage under its "
                     + "respective decoder. Row and column signs can be arbitrary. The rank is four "
@@ -32,9 +33,9 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("systematic-cut-rank"),
                 DeclarationHandle.Create("D5/S3/Combinatorics/MarkedBinaryFlows/CutRank.systematic_cut_rank"),
                 H("Cut rank in systematic coordinates"),
-                StatementSource.FromAuthor(Disp(Seq(Call("Rank", Id("Block")), Eq,
-                    Call("Add", Call("InterfaceDimension", Id("M"), Id("P")),
-                        Call("Rank", Call("RestrictedPairing", Id("A"), Id("M"), Id("P"))))))),
+                StatementSource.FromAuthor(Disp(Seq(Call("Rank", F.Id("Block")), Eq,
+                    Call("Add", Call("InterfaceDimension", F.Id("M"), F.Id("P")),
+                        Call("Rank", Call("RestrictedPairing", F.Id("A"), F.Id("M"), F.Id("P"))))))),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("Let M and P be the parity maps from opposite information "
                     + "coordinates to the parity coordinates across the cut. Over any field, "
