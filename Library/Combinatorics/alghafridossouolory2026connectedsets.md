@@ -5,8 +5,13 @@ year: 2026
 title: "Graphs with a given number of cut vertices and the fewest connected induced subgraphs"
 doi: 10.48550/arXiv.2612.00029
 url: https://arxiv.org/abs/2612.00029v1
-claim: "Conjecture 51 gives a lower bound on connected induced vertex sets containing a nonempty marked set in a 2-connected graph. Section 8.4(4) asks for the unicyclic minimizers of the connected induced vertex set count at fixed order and cut count."
+claim: "Lemmas 6, 8, and 32 give gluing, cycle counts, and the total-count difference when re-hanging a branch. Conjecture 51 gives a lower bound on connected induced vertex sets containing a nonempty marked set in a 2-connected graph. Section 8.4(4) asks for the unicyclic minimizers of the connected induced vertex set count at fixed order and cut count."
 strata_touched:
+  - D5/S3/Combinatorics/Graph/Cactus/MarkedAttachments
+  - D5/S3/Combinatorics/Graph/Cactus/CycleIntervals
+  - D5/S3/Combinatorics/Graph/Cactus/Reattachment
+  - D5/S3/Combinatorics/Graph/Cactus/BundleMaximum
+  - D5/S3/Combinatorics/Graph/Cactus/MaximumEndpoint
   - D5/S3/Combinatorics/Graph/MarkedConnected/Conjecture51
   - D5/S3/Combinatorics/Graph/UnicyclicMinimization/GlobalMinimum
 license: CC-BY-4.0
@@ -38,3 +43,25 @@ Version 1, §8.4(4), printed p. 39. The question refers to Dossou-Olory’s Prob
 > Unicyclic graphs [10, Problem 4.1] for 5 ≤ c ≤ n − 5, and for c = n − 3.
 
 Corollaries 3 and 49 give unicyclic minimizers in the low-cut and deficit-four cases covered by those corollaries. Dossou-Olory’s Theorem 9 gives the unique minimum among all unicyclic graphs of order n ≥ 3, attained by the triangle tadpole. It has n − 3 cut vertices and count (n² + 3n − 4)/2, so the same formula and equality case hold under the deficit-three restriction. [Theorem 9](https://arxiv.org/pdf/1812.02422v2#page=7)
+
+## Gluing and connected sets in cactus bundles
+
+Lemma 6 gives the total and rooted counts after attaching rooted graphs.
+For a one-vertex core, (G1) gives the product of the rooted counts plus
+the sum of the root-avoiding counts for the total. Lemma 8 counts
+connected sets through a specified nonempty set of cycle vertices.
+With one marked vertex in a cycle of length k, the rooted count is
+$1+\binom{k}{2}$ and the root-avoiding count is $\binom{k}{2}$.
+An edge block contributes 2 and 1 respectively. Lemma 32 gives the
+total-count difference for two attachments of the same branch.
+[Version 1, §§2.3, 2.4 and 6.2](https://arxiv.org/pdf/2612.00029v1)
+
+Dossou-Olory, Alghafri, and Gnonlonfoun ask for extremal cacti with
+prescribed cycle length in §5.3(3) of *Extremal cacti for the number of
+connected sets*. Their Lemmas 4–5 give the one-vertex gluing counts and
+the re-hanging comparison. Section 3, Parts 1–2, gives the bundle
+reduction for a positive cycle count. Equation (2) gives the total for
+cycles of arbitrary lengths meeting at a common vertex with pendant
+edges. The common-length maximum, isomorphism classification, and
+attainment on the prescribed finite carrier are formalized in the
+repository. [Version 1, §5.3(3)](https://arxiv.org/pdf/2612.02504v1#page=17)
