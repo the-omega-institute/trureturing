@@ -102,7 +102,7 @@ open NymanFourthGapFixedTailCorrection (forwardDifference spectralRemainder posi
   spectralRemainder_slope_from_one backward_affine_approximation affine_tail_bound
   tailMass tailShift affine_tail_zero_error)
 
-private theorem bounded_second_difference {M a b c r s : ℝ} {k n : ℕ}
+theorem bounded_second_difference {M a b c r s : ℝ} {k n : ℕ}
     (ha : |a| ≤ M) (hb : |b| ≤ M) (hc : |c| ≤ M)
     (hk : 0 < k) (hn : n ≤ k) (hr : 0 ≤ r) (hr1 : r ≤ 1) (hs : 0 ≤ s) :
     let B := M + M^2 * exp M
@@ -176,7 +176,7 @@ open D5.S3.Quantum.Measurement.ConditionalSubentropyGuessingBound (simplexCoords
 open NymanBoundedFourthGapSpectralCorrection
   (fourthGap_bounded_spectral_signed_correction)
 
-private theorem slope_from_error {f : ℝ → ℕ → ℝ} {k : ℕ} {u slope e C₀ C₂ s : ℝ}
+theorem slope_from_error {f : ℝ → ℕ → ℝ} {k : ℕ} {u slope e C₀ C₂ s : ℝ}
     (hs : 0 ≤ s) (he : 0 ≤ e) (hC₂ : 0 ≤ C₂)
     (hzero : |f 0 k - u| ≤ C₀ * e)
     (hone : |f 1 k - (u - slope / 2)| ≤ C₀ * e)

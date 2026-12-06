@@ -132,7 +132,7 @@ theorem spectralRemainder_slope_from_one (rates : List ℝ) (hr : ∀ r ∈ rate
   norm_num at hone
   linear_combination hslope - hone + spectralRemainder_slope_one rates hr n
 
-private theorem second_difference_cap (a b c : ℝ) :
+theorem second_difference_cap (a b c : ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (k n : ℕ) (r s : ℝ), 0 < k → n ≤ k →
       0 ≤ r → r < 1 → 0 ≤ s →
       let f := spectralRemainder [rate a k, rate b k, r, rate c k] s
