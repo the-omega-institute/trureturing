@@ -65,7 +65,7 @@ structure TwelveArcStructure (n : ℕ) (H : Digraph W) (h : W → ℤ) where
   no_two_cycle : ∀ v, successor (successor v) ≠ v
   site : ∀ a ∈ (magnitudes (weight H h)).erase 0, SiteTriple (H := H) (h := h) n a
 
-theorem site_sizes {w : W → ℤ} {n k s : ℕ} (e : W ≃ Fin k)
+private theorem site_sizes {w : W → ℤ} {n k s : ℕ} (e : W ≃ Fin k)
     (bal : Balanced n e w) (sites : ((magnitudes w).erase 0).card = s) :
     3 * s ≤ (active w).card ∧
       ((active w).card ≤ 3 * s → ∀ a ∈ (magnitudes w).erase 0, (group w a).card = 3) := by
@@ -80,7 +80,7 @@ theorem site_sizes {w : W → ℤ} {n k s : ℕ} (e : W ≃ Fin k)
   rw [total, ← active_card_sum]
   exact le_antisymm le h
 
-theorem degree_saturation {H : Digraph W} {h : W → ℤ} {n : ℕ}
+private theorem degree_saturation {H : Digraph W} {h : W → ℤ} {n : ℕ}
     (high : ∀ v, (n : ℤ) < h v) (bounded : ∀ v, |weight H h v| ≤ (n : ℤ))
     (budget : edgeCount H ≤ (active (weight H h)).card) :
     (active (weight H h)).card = edgeCount H ∧
@@ -519,5 +519,11 @@ theorem twelve_arc_structure {V : Type} [Fintype V] {G : Digraph V} {g : V → �
   exact ⟨edges, C, successor_cycle_type C⟩
 
 #print axioms twelve_arc_structure
+
+namespace Saturation
+
+export DDMOGWeightedFourSites (site_sizes degree_saturation)
+
+end Saturation
 
 end D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites

@@ -7,7 +7,6 @@
    digest: Exact five-site minima from ornament order eighteen onward. -/
 
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedFourSites.OrderProfile
-import Mathlib.Data.List.Sort
 
 /-! The five-site minimum in the original unshifted join of Definition 1.5
 and Question 1.11 of arXiv:2611.10196v1. -/
@@ -22,18 +21,20 @@ open DDMOGThreeNodeOrnaments (Balanced group magnitudes edgeless_ddm)
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
 open DDMOGWeightedTwoSites.AttachmentBalance (balances)
 open DDMOGWeightedThreeSites.OrderBounds
-  (active mem_active active_card_sum card_magnitudes highLabelEquiv inNeighbors outNeighbors
+  (active mem_active card_magnitudes highLabelEquiv inNeighbors outNeighbors
     weight_eq_neighbor_sums)
 open DDMOGWeightedThreeSites.Threshold (pad pad_attachment)
 open DDMOGWeightedThreeSites.Threshold.CoreData (label label_bijOn)
-open DDMOGWeightedFourSites
-  (degree_saturation site_sizes ActualLabel label_bounds site_bounds TriplePacking
-    triple_packing_exists sum_minimum sum_Ico_offset ofArcs edgeCount_ofArcs)
+open DDMOGWeightedFourSites.Saturation (degree_saturation site_sizes)
+open DDMOGWeightedFourSites.Packing
+  (ActualLabel label_bounds site_bounds TriplePacking triple_packing_exists sum_minimum sum_Ico_offset)
+open DDMOGWeightedFourSites.ArcData (ofArcs edgeCount_ofArcs)
 
 private structure Triple where
   first : ℕ
   second : ℕ
   last : ℕ
+  deriving DecidableEq
 
 private def Triple.labels (t : Triple) : List ℕ := [t.last, t.first, t.second]
 
@@ -119,76 +120,188 @@ private theorem signedOrders_complete (weights : List ℤ) (available : List ℕ
 private def rowWeight (t : Triple) (s : ℤ) (a : ℕ) : ℤ :=
   if a == t.last then -s else if a == t.first || a == t.second then s else 0
 
-private def weightAt (rows : List (Triple × ℤ)) (a : ℕ) : ℤ :=
-  match rows with
-  | [] => 0
-  | (t, s) :: rest => if (t.labels.contains a) then rowWeight t s a else weightAt rest a
+-- Each actual label has one four-bit field. Code 0 denotes a missing label,
+-- and code 8 + s denotes a present label of signed weight s.
+private def encodeTriple (t : Triple) (s : ℤ) : ℕ :=
+  let same := (8 + s).toNat
+  let opposite := (8 - s).toNat
+  (same <<< (4 * t.first)) ||| (same <<< (4 * t.second)) ||| (opposite <<< (4 * t.last))
 
-private theorem weightAt_eq {rows : List (Triple × ℤ)} {a : ℕ} {w : ℤ}
+private def pack : List (Triple × ℤ) → ℕ
+  | [] => 0
+  | (t, s) :: rest => encodeTriple t s ||| pack rest
+
+private def weightCode (packed a : ℕ) : ℕ := (packed / 16 ^ a) % 16
+
+private theorem weightCode_shiftRight (packed a : ℕ) :
+    weightCode packed a = (packed >>> (4 * a)) % 16 := by
+  rw [weightCode, Nat.shiftRight_eq_div_pow, Nat.pow_mul]
+
+private theorem weightCode_or (a b v : ℕ) :
+    weightCode (a ||| b) v = weightCode a v ||| weightCode b v := by
+  apply Nat.eq_of_testBit_eq
+  intro i
+  simp only [weightCode_shiftRight, show (16 : ℕ) = 2 ^ 4 from rfl, Nat.testBit_or,
+    Nat.testBit_mod_two_pow, Nat.testBit_shiftRight]
+  cases decide (i < 4) <;> rfl
+
+private theorem weightCode_shift (d a b : ℕ) (small : d < 16) :
+    weightCode (d <<< (4 * a)) b = if a = b then d else 0 := by
+  by_cases same : a = b
+  · subst b
+    rw [weightCode_shiftRight, Nat.shiftRight_eq_div_pow, Nat.shiftLeft_eq, Nat.mul_div_cancel
+      _ (Nat.two_pow_pos _), Nat.mod_eq_of_lt small, ite_eq_left rfl]
+  · rw [ite_eq_right same]
+    apply Nat.eq_of_testBit_eq
+    intro i
+    simp only [weightCode_shiftRight, show (16 : ℕ) = 2 ^ 4 from rfl, Nat.testBit_mod_two_pow,
+      Nat.testBit_shiftRight, Nat.testBit_shiftLeft]
+    by_cases hi : i < 4
+    · simp only [hi, decide_true, Bool.true_and]
+      rcases lt_or_gt_of_ne same with ab | ba
+      · have h : 4 ≤ 4 * b + i - 4 * a := by omega
+        have hd := small.trans_le (Nat.pow_le_pow_right (by decide : 0 < 2) h)
+        simp [Nat.testBit_lt_two_pow hd]
+      · have h : ¬ 4 * a ≤ 4 * b + i := by omega
+        simp [h]
+    · simp [hi]
+
+private theorem code_encode (t : Triple) (s : ℤ) (v : ℕ) (digits : -7 ≤ s ∧ s ≤ 7)
+    (distinct : t.labels.Nodup) :
+    weightCode (encodeTriple t s) v =
+      if v ∈ t.labels then (8 + rowWeight t s v).toNat else 0 := by
+  have pos : (8 + s).toNat < 16 := by omega
+  have neg : (8 - s).toNat < 16 := by omega
+  simp only [encodeTriple, weightCode_or, weightCode_shift _ _ _ pos,
+    weightCode_shift _ _ _ neg]
+  have nd : t.last ≠ t.first ∧ t.last ≠ t.second ∧ t.first ≠ t.second := by
+    simpa [Triple.labels, and_assoc] using distinct
+  simp only [rowWeight, Triple.labels, List.mem_cons, List.not_mem_nil, or_false,
+    beq_iff_eq, Bool.or_eq_true]
+  by_cases last : v = t.last
+  · subst v
+    simp [nd.1, nd.2.1, Ne.symm nd.1, Ne.symm nd.2.1, sub_eq_add_neg]
+  · by_cases first : v = t.first
+    · subst v
+      simp [last, Ne.symm last, nd.2.2, Ne.symm nd.2.2]
+    · by_cases second : v = t.second
+      · subst v
+        simp [last, first, Ne.symm last, Ne.symm first]
+      · simp [last, first, second, Ne.symm last, Ne.symm first, Ne.symm second]
+
+private theorem packed_zero {rows : List (Triple × ℤ)} {a : ℕ}
+    (digits : ∀ r ∈ rows, (-7 ≤ r.2 ∧ r.2 ≤ 7) ∧ r.1.labels.Nodup)
+    (miss : a ∉ rows.flatMap (fun r => r.1.labels)) : weightCode (pack rows) a = 0 := by
+  induction rows with
+  | nil => simp [pack, weightCode]
+  | cons r rest ih =>
+    rcases r with ⟨t, s⟩
+    have hd := digits (t, s) (by simp)
+    simp only [List.flatMap_cons, List.mem_append, not_or] at miss
+    simp [pack, weightCode_or, code_encode _ _ _ hd.1 hd.2, miss.1,
+      ih (fun r hr => digits r (List.mem_cons_of_mem _ hr)) miss.2]
+
+private theorem packed_eq {rows : List (Triple × ℤ)} {a : ℕ} {w : ℤ}
+    (digits : ∀ r ∈ rows, (-7 ≤ r.2 ∧ r.2 ≤ 7) ∧ r.1.labels.Nodup)
     (hit : a ∈ rows.flatMap (fun r => r.1.labels))
     (value : ∀ r ∈ rows, a ∈ r.1.labels → rowWeight r.1 r.2 a = w) :
-    weightAt rows a = w := by
+    weightCode (pack rows) a = (8 + w).toNat := by
   induction rows with
   | nil => simp at hit
-  | cons row rest ih =>
-    rcases row with ⟨t, s⟩
-    by_cases h : a ∈ t.labels
-    · simpa [weightAt, h] using value (t, s) (by simp) h
-    · simpa [weightAt, h] using ih (by simpa [h] using hit)
-        (fun r hr => value r (List.mem_cons_of_mem _ hr))
+  | cons r rest ih =>
+    rcases r with ⟨t, s⟩
+    have hd := digits (t, s) (by simp)
+    have ds : ∀ r ∈ rest, (-7 ≤ r.2 ∧ r.2 ≤ 7) ∧ r.1.labels.Nodup :=
+      fun r hr => digits r (List.mem_cons_of_mem _ hr)
+    have vs : ∀ r ∈ rest, a ∈ r.1.labels → rowWeight r.1 r.2 a = w :=
+      fun r hr => value r (List.mem_cons_of_mem _ hr)
+    simp only [pack, weightCode_or, code_encode _ _ _ hd.1 hd.2]
+    by_cases h : a ∈ rest.flatMap (fun r => r.1.labels)
+    · rw [ih ds h vs]
+      by_cases hm : a ∈ t.labels
+      · simp [hm, value (t, s) (by simp) hm]
+      · simp [hm]
+    · have hm : a ∈ t.labels := by simpa [h] using hit
+      simp [hm, packed_zero ds h, value (t, s) (by simp) hm]
 
-/-- Store one signed weight per actual label. Zero denotes an unused label. -/
-private def table (hi : ℕ) (rows : List (Triple × ℤ)) : Array ℤ :=
-  Array.ofFn (n := hi + 1) fun i => weightAt rows i
-
-private def trace (weights : Array ℤ) : ℕ → ℕ → ℕ → Bool
+private def trace (packed : ℕ) : ℕ → ℕ → ℕ → Bool
   | 0, _, _ => true
   | fuel + 1, a, b =>
-      let c := ((a : ℤ) - weights[b]?.getD 0).toNat
-      c != a && c != b && weights[c]?.getD 0 != 0 && trace weights fuel b c
+      let c := a + 8 - weightCode packed b
+      c != a && c != b && weightCode packed c != 0 && trace packed fuel b c
 
-private def passes (hi : ℕ) (rows : List (Triple × ℤ)) : Bool :=
-  let weights := table hi rows
-  let labels := (rows.flatMap fun r => r.1.labels).reverse
-  labels.all fun a => labels.any fun b => a != b && trace weights 12 a b
+private def traceAll (labels : List ℕ) (packed : ℕ) : Bool :=
+  labels.all fun a => labels.any fun b => a != b && trace packed 12 a b
+
+/-- Force the numeric weight table before using it at several trace positions. -/
+private def checkTable (labels : List ℕ) : ℕ → Bool
+  | 0 => traceAll labels 0
+  | packed + 1 => traceAll labels (packed + 1)
+
+private theorem checkTable_eq (labels : List ℕ) (packed : ℕ) :
+    checkTable labels packed = traceAll labels packed := by
+  cases packed <;> rfl
+
+private def passes (triples : List Triple) (weights : List ℤ) : Bool :=
+  checkTable (triples.reverse.flatMap Triple.labels) (pack (triples.zip weights))
+
+private theorem zipRows (l : List ℕ) (t : ℕ → Triple) (s : ℕ → ℤ) :
+    (l.map t).zip (l.map s) = l.map (fun z => (t z, s z)) := by
+  induction l with
+  | nil => rfl
+  | cons z l ih => simp [ih]
 
 private theorem passes_of_perm {X : Type} (p : Equiv.Perm X) (L : X → ℕ) (w : X → ℤ)
-    (hi : ℕ) (rows : List (Triple × ℤ))
-    (inj : Function.Injective L) (bound : ∀ x, L x ≤ hi) (nonzero : ∀ x, w x ≠ 0)
+    (zs : List ℕ) (t : ℕ → Triple) (s : ℕ → ℤ)
+    (inj : Function.Injective L) (bounded : ∀ x, -7 ≤ w x ∧ w x ≤ 7)
     (fixed : ∀ x, p x ≠ x) (digon : ∀ x, p (p x) ≠ x)
     (weight : ∀ x, w x = (L (p.symm x) : ℤ) - L (p x))
-    (labels : ∀ a, a ∈ rows.flatMap (fun r => r.1.labels) ↔ ∃ x, L x = a)
-    (lookup : ∀ x, weightAt rows (L x) = w x) :
-    passes hi rows = true := by
-  have readWeight (x : X) : (table hi rows)[L x]?.getD 0 = w x := by
-    rw [table, Array.getElem?_eq_getElem]
-    · rw [Array.getElem_ofFn]
-      exact lookup x
-    · simpa using Nat.lt_succ_of_le (bound x)
-  have walks (fuel : ℕ) (x : X) : trace (table hi rows) fuel (L x) (L (p x)) = true := by
+    (labels : ∀ a, a ∈ (zs.map t).flatMap Triple.labels ↔ ∃ x, L x = a)
+    (digits : ∀ z ∈ zs, (-7 ≤ s z ∧ s z ≤ 7) ∧ (t z).labels.Nodup)
+    (lookup : ∀ x z, z ∈ zs → L x ∈ (t z).labels → rowWeight (t z) (s z) (L x) = w x) :
+    passes (zs.map t) (zs.map s) = true := by
+  let packed := pack ((zs.map t).zip (zs.map s))
+  have readWeight (x : X) : weightCode packed (L x) = (8 + w x).toNat := by
+    dsimp only [packed]
+    rw [zipRows]
+    apply packed_eq
+    · intro r hr
+      obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hr
+      exact digits z hz
+    · simpa only [List.flatMap_map, Function.comp_def] using (labels (L x)).mpr ⟨x, rfl⟩
+    · intro r hr hx
+      obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hr
+      exact lookup x z hz hx
+  have walks (fuel : ℕ) (x : X) : trace packed fuel (L x) (L (p x)) = true := by
     induction fuel generalizing x with
     | zero => rfl
     | succ m ih =>
       have step := weight (p x)
       rw [p.symm_apply_apply] at step
-      have next : ((L x : ℤ) - w (p x)).toNat = L (p (p x)) := by omega
+      have hw := bounded (p x)
+      have hw' := bounded (p (p x))
+      have next : L x + 8 - (8 + w (p x)).toNat = L (p (p x)) := by omega
+      have nonzero : (8 + w (p (p x))).toNat ≠ 0 := by omega
       have h₁ : L (p (p x)) ≠ L x := fun e => digon x (inj e)
       have h₂ : L (p (p x)) ≠ L (p x) := fun e => fixed (p x) (inj e)
       simp [trace, readWeight, next, h₁, h₂, nonzero, ih]
-  simp only [passes, List.all_eq_true, List.any_eq_true, List.mem_reverse, labels,
-    Bool.and_eq_true, bne_iff_ne]
+  rw [passes, checkTable_eq, traceAll]
+  have mem (a : ℕ) : a ∈ (zs.map t).reverse.flatMap Triple.labels ↔ ∃ x, L x = a := by
+    simpa only [List.mem_flatMap, List.mem_reverse] using labels a
+  simp only [List.all_eq_true, List.any_eq_true, mem, Bool.and_eq_true, bne_iff_ne]
   rintro a ⟨x, rfl⟩
   exact ⟨L (p x), ⟨p x, rfl⟩, (fun e => fixed x (inj e.symm)), walks 12 x⟩
 
-private def searchProfile (n k : ℕ) : Bool :=
-  let signs := signedOrders (List.range' 1 n) 0 5
+private def balancedPackings (n k : ℕ) : List (List Triple) :=
   let pairSets := ((pairPool n k).sublistsLen 10).filter (fun xs => xs.sum ≤ 5 * (n + k) - 10)
   let lastSets := ((singletonPool n k).sublistsLen 5).filter (fun xs => 10 * n + 55 ≤ xs.sum)
-  pairSets.any fun pairs =>
-    lastSets.any fun zs =>
-      decide (pairs.sum = zs.sum) &&
-      (pairings pairs zs).any fun triples =>
-        signs.any fun weights => passes (n + k) (triples.zip weights)
+  pairSets.flatMap fun pairs => lastSets.flatMap fun zs =>
+    if pairs.sum = zs.sum then pairings pairs zs else []
+
+private def searchPacking (n : ℕ) (triples : List Triple) : Bool :=
+  (signedOrders (List.range' 1 n) 0 5).any (passes triples)
+
+private def searchProfile (n k : ℕ) : Bool := (balancedPackings n k).any (searchPacking n)
 
 private theorem search_complete {n k : ℕ} {pairs zs : List ℕ} (first second : ℕ → ℕ)
     (sign : ℕ → ℤ)
@@ -203,7 +316,7 @@ private theorem search_complete {n k : ℕ} {pairs zs : List ℕ} (first second 
     (signsDistinct : (zs.map fun z => (sign z).natAbs).Nodup)
     (signsWithin : ∀ z ∈ zs, (sign z).natAbs ∈ List.range' 1 n)
     (signSum : (zs.map sign).sum = 0)
-    (passesRows : passes (n + k) (zs.map fun z => (Triple.mk (first z) (second z) z, sign z)) =
+    (passesRows : passes (zs.map fun z => Triple.mk (first z) (second z) z) (zs.map sign) =
       true) : searchProfile n k = true := by
   have signs := signedOrders_complete (zs.map sign) (List.range' 1 n)
     (by simpa only [List.map_map, Function.comp_def] using signsDistinct) (by
@@ -211,22 +324,144 @@ private theorem search_complete {n k : ℕ} {pairs zs : List ℕ} (first second 
       obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hw
       exact signsWithin z hz)
   rw [signSum, List.length_map, (List.mem_sublistsLen.mp hzs).2] at signs
-  have zipRows (l : List ℕ) :
-      (l.map fun z => Triple.mk (first z) (second z) z).zip (l.map sign) =
-        l.map (fun z => (Triple.mk (first z) (second z) z, sign z)) := by
-    induction l with
-    | nil => rfl
-    | cons z l ih => simp [ih]
-  simp only [searchProfile, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq,
-    List.mem_filter]
-  exact ⟨pairs, ⟨hpairs, hi⟩, zs, ⟨hzs, lo⟩, sameSum, _, pairings_complete first second zs pairs
-    disjoint ordered balance within, _, signs, zipRows zs ▸ passesRows⟩
+  apply List.any_eq_true.mpr
+  refine ⟨_, ?_, List.any_eq_true.mpr ⟨_, signs, passesRows⟩⟩
+  simp only [balancedPackings, List.mem_flatMap, List.mem_filter, decide_eq_true_eq]
+  refine ⟨pairs, ⟨hpairs, hi⟩, zs, ⟨hzs, lo⟩, ?_⟩
+  simpa only [sameSum, ite_true] using pairings_complete first second zs pairs
+    disjoint ordered balance within
 
-set_option maxHeartbeats 0 in
--- Kernel reduction visits every remaining signed packing.
+-- A packing stores five triples, with five bits per actual label.
+private def decodePacking (code : ℕ) : List Triple :=
+  (List.range 5).map fun i =>
+    let row := code / 32768 ^ i
+    ⟨row % 32, (row / 32) % 32, (row / 1024) % 32⟩
+
+private abbrev RejectedPacking (n : ℕ) :=
+  {code : ℕ // searchPacking n (decodePacking code) = false}
+
+private theorem reject_profile (n k : ℕ) (cases : List (RejectedPacking n))
+    (coverage : balancedPackings n k = cases.map (fun c => decodePacking c.val)) :
+    searchProfile n k = false := by
+  rw [searchProfile, coverage]
+  apply List.any_eq_false.mpr
+  intro t ht
+  obtain ⟨c, _, rfl⟩ := List.mem_map.mp ht
+  simp [c.property]
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 12000 in
+-- Each packing is checked by a separate kernel reduction.
+private def packings_6_19 : List (RejectedPacking 6) :=
+  [⟨0x65eac411762ecd4d5c7, by decide +kernel⟩, ⟨0x6609c35777a2cc555c7, by decide +kernel⟩,
+    ⟨0x6609c395762ecf3d5a8, by decide +kernel⟩, ⟨0x65cbc3d3781ecc555a8, by decide +kernel⟩,
+    ⟨0x65cbc41176aacf3d589, by decide +kernel⟩, ⟨0x65eac357781ece45589, by decide +kernel⟩,
+    ⟨0x65acc4117726cf3d56a, by decide +kernel⟩, ⟨0x65acc3d3781ece4556a, by decide +kernel⟩]
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 12000 in
+-- Compare the decoded rows to the complete generator.
+private theorem check_6_19 : searchProfile 6 19 = false :=
+  reject_profile 6 19 packings_6_19 (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 12000 in
+-- Each packing is checked by a separate kernel reduction.
+private def packings_6_20 : List (RejectedPacking 6) :=
+  [⟨0x6a0acc5186aeee4d9e7, by decide +kernel⟩, ⟨0x6a29cb978822ed559e7, by decide +kernel⟩,
+    ⟨0x6a29cbd586aef03d9c8, by decide +kernel⟩, ⟨0x69ebcc13889eed559c8, by decide +kernel⟩,
+    ⟨0x69ebcc51872af03d9a9, by decide +kernel⟩, ⟨0x6a0acb97889eef459a9, by decide +kernel⟩,
+    ⟨0x6a48cc13872aec5d9e7, by decide +kernel⟩, ⟨0x6a0acc8f87a6ec5d9c8, by decide +kernel⟩,
+    ⟨0x6a48cb9787a6f03d98a, by decide +kernel⟩, ⟨0x69ebcc8f8822ee4d98a, by decide +kernel⟩,
+    ⟨0x6a29cbd58822ec5d5c7, by decide +kernel⟩, ⟨0x6a0acc5187a6ec5d5c7, by decide +kernel⟩,
+    ⟨0x69ebcc51872af03d589, by decide +kernel⟩, ⟨0x6a0acb97889eef45589, by decide +kernel⟩,
+    ⟨0x69cccc5187a6f03d56a, by decide +kernel⟩, ⟨0x69cccc13889eef4556a, by decide +kernel⟩,
+    ⟨0x6a48cbd5889eec5d9a9, by decide +kernel⟩, ⟨0x6a29cc8f86aeef4598a, by decide +kernel⟩,
+    ⟨0x6a67cbd58822ec5d9a9, by decide +kernel⟩, ⟨0x6a67cc1386aeef4598a, by decide +kernel⟩,
+    ⟨0x6a0acc8f87a6ec5d5a8, by decide +kernel⟩, ⟨0x6a48cbd586aef03d589, by decide +kernel⟩,
+    ⟨0x6a0acc8f86aeef45589, by decide +kernel⟩, ⟨0x69ebcc8f8822ed55589, by decide +kernel⟩,
+    ⟨0x6a48cb5987a6f03d56a, by decide +kernel⟩, ⟨0x69ebcc13889ecc555a8, by decide +kernel⟩,
+    ⟨0x6a0acc5186aecf3d589, by decide +kernel⟩, ⟨0x6a29cb598822cf3d56a, by decide +kernel⟩,
+    ⟨0x6a29cbd58822ec5d1a7, by decide +kernel⟩, ⟨0x6a0acc5187a6ec5d1a7, by decide +kernel⟩,
+    ⟨0x6a29cbd586aef03d188, by decide +kernel⟩, ⟨0x69ebcc13889eed55188, by decide +kernel⟩,
+    ⟨0x6a0acb59889eef45169, by decide +kernel⟩, ⟨0x6a67cc51872aec5d9a9, by decide +kernel⟩,
+    ⟨0x6a67cc5186aeee4d98a, by decide +kernel⟩, ⟨0x6a29cc8f872aec5d5a8, by decide +kernel⟩,
+    ⟨0x6a48cb97889eed55589, by decide +kernel⟩, ⟨0x6a48cb59889eee4d56a, by decide +kernel⟩,
+    ⟨0x6a67cc13872aec5d5a8, by decide +kernel⟩, ⟨0x6a67cb978822ed55589, by decide +kernel⟩,
+    ⟨0x6a67cb598822ee4d56a, by decide +kernel⟩, ⟨0x6a48cc1386aecc555c7, by decide +kernel⟩,
+    ⟨0x6a0acc8f86aece45589, by decide +kernel⟩, ⟨0x69cccc8f8822cd4d56a, by decide +kernel⟩,
+    ⟨0x6a48cc13872aec5d1a7, by decide +kernel⟩, ⟨0x6a0acc8f86aeee4d188, by decide +kernel⟩,
+    ⟨0x6a48cb59872af03d169, by decide +kernel⟩, ⟨0x69cccc8f8822ed55169, by decide +kernel⟩,
+    ⟨0x6a0acc51762ecd4d5c7, by decide +kernel⟩, ⟨0x6a29cb97781ecc555a8, by decide +kernel⟩,
+    ⟨0x6a29cb59781ece4556a, by decide +kernel⟩, ⟨0x69cccc51781ecd4d56a, by decide +kernel⟩,
+    ⟨0x6a29cb978822cc551a7, by decide +kernel⟩, ⟨0x6a0acb97889ecd4d188, by decide +kernel⟩,
+    ⟨0x6a0acb59889ece45169, by decide +kernel⟩, ⟨0x6a0acc5186aeee4cd87, by decide +kernel⟩,
+    ⟨0x6a29cb978822ed54d87, by decide +kernel⟩, ⟨0x6a29cb59872af03cd68, by decide +kernel⟩,
+    ⟨0x6a0acb59889eee4cd68, by decide +kernel⟩, ⟨0x69cccc13889eed54d68, by decide +kernel⟩,
+    ⟨0x69cccc5186aef03cd49, by decide +kernel⟩, ⟨0x6a67cb9787a6cc555a8, by decide +kernel⟩,
+    ⟨0x6a67cbd586aece45589, by decide +kernel⟩, ⟨0x6a67cb5987a6ce4556a, by decide +kernel⟩,
+    ⟨0x6a67cbd586aeee4d188, by decide +kernel⟩, ⟨0x6a67cb9787a6ed55188, by decide +kernel⟩,
+    ⟨0x6a67cb59872aef45169, by decide +kernel⟩, ⟨0x6a48cbd5762ecd4d5c7, by decide +kernel⟩,
+    ⟨0x69ebcc8f7726cc555a8, by decide +kernel⟩, ⟨0x6a48cb9776aacf3d589, by decide +kernel⟩,
+    ⟨0x69ebcc8f76aace45589, by decide +kernel⟩, ⟨0x6a48cb597726cf3d56a, by decide +kernel⟩,
+    ⟨0x69cccc8f77a2cd4d56a, by decide +kernel⟩, ⟨0x6a48cb9787a6cc551a7, by decide +kernel⟩,
+    ⟨0x69ebcc8f872acd4d188, by decide +kernel⟩, ⟨0x6a48cb59872acf3d169, by decide +kernel⟩,
+    ⟨0x6a48cbd586aeee4cd87, by decide +kernel⟩, ⟨0x6a48cb9787a6ed54d87, by decide +kernel⟩,
+    ⟨0x69cccc8f87a6ed54d68, by decide +kernel⟩, ⟨0x69cccc8f86aeef44d49, by decide +kernel⟩,
+    ⟨0x6a29c35777a2cc555c7, by decide +kernel⟩, ⟨0x6a29c395762ecf3d5a8, by decide +kernel⟩,
+    ⟨0x69ebc44f7726cc555a8, by decide +kernel⟩, ⟨0x69ebc44f76aace45589, by decide +kernel⟩,
+    ⟨0x69ccc44f77a2cd4d56a, by decide +kernel⟩, ⟨0x6a29cbd5762ece451a7, by decide +kernel⟩,
+    ⟨0x6a29cb9777a2cc551a7, by decide +kernel⟩, ⟨0x69ebcc517726cc551a7, by decide +kernel⟩,
+    ⟨0x6a29cb9776aacf3d188, by decide +kernel⟩, ⟨0x69cccc5176aacf3d169, by decide +kernel⟩,
+    ⟨0x69ebcc51872aac4d1a7, by decide +kernel⟩, ⟨0x69cccc5187a6ab551a7, by decide +kernel⟩,
+    ⟨0x6a29cbd586aeae3d188, by decide +kernel⟩, ⟨0x69cccbd5889ead45169, by decide +kernel⟩,
+    ⟨0x6a29cbd586aece44d87, by decide +kernel⟩, ⟨0x69ebcc51872acd4cd87, by decide +kernel⟩,
+    ⟨0x6a29cb59872acf3cd68, by decide +kernel⟩, ⟨0x69cccbd5889ecd4cd68, by decide +kernel⟩,
+    ⟨0x69cccc5186aecf3cd49, by decide +kernel⟩, ⟨0x69ebcb59889ece44d49, by decide +kernel⟩,
+    ⟨0x6a29cb59872aef44967, by decide +kernel⟩, ⟨0x69cccc5187a6ed54967, by decide +kernel⟩,
+    ⟨0x69ebcb59889eee4c948, by decide +kernel⟩, ⟨0x65eac411762ecd4d5c7, by decide +kernel⟩,
+    ⟨0x6609c35777a2cc555c7, by decide +kernel⟩, ⟨0x6609c395762ecf3d5a8, by decide +kernel⟩,
+    ⟨0x65cbc3d3781ecc555a8, by decide +kernel⟩, ⟨0x65cbc41176aacf3d589, by decide +kernel⟩,
+    ⟨0x65eac357781ece45589, by decide +kernel⟩, ⟨0x65acc4117726cf3d56a, by decide +kernel⟩,
+    ⟨0x65acc3d3781ece4556a, by decide +kernel⟩, ⟨0x6a0ac3d3762ece451a7, by decide +kernel⟩,
+    ⟨0x69ebc4117726cc551a7, by decide +kernel⟩, ⟨0x6a0ac3577726cf3d188, by decide +kernel⟩,
+    ⟨0x69ebc395781ecd4d188, by decide +kernel⟩, ⟨0x69ccc41176aacf3d169, by decide +kernel⟩,
+    ⟨0x6a0acb9777a2ac4d1a7, by decide +kernel⟩, ⟨0x69cccc1377a2ab551a7, by decide +kernel⟩,
+    ⟨0x69ebcc1376aaae3d188, by decide +kernel⟩, ⟨0x6a0acb5977a2ae3d169, by decide +kernel⟩,
+    ⟨0x69cccbd5781ead45169, by decide +kernel⟩, ⟨0x69ebcc1376aace44d87, by decide +kernel⟩,
+    ⟨0x6a0acb9777a2cd4cd87, by decide +kernel⟩, ⟨0x6a0acb597726cf3cd68, by decide +kernel⟩,
+    ⟨0x69cccc1376aacf3cd68, by decide +kernel⟩, ⟨0x69cccbd5781ecd4cd68, by decide +kernel⟩,
+    ⟨0x69ebcb59781ece44d49, by decide +kernel⟩, ⟨0x6a0acb9787a6ad44d87, by decide +kernel⟩,
+    ⟨0x69ebcc13872aad44d87, by decide +kernel⟩, ⟨0x6a0acb5987a6ae3cd68, by decide +kernel⟩,
+    ⟨0x69ebcb598822ae3cd49, by decide +kernel⟩, ⟨0x6a0acb5987a6ce44967, by decide +kernel⟩,
+    ⟨0x69cccbd58822cd4c967, by decide +kernel⟩, ⟨0x69cccc1386aecf3c948, by decide +kernel⟩,
+    ⟨0x69cccc1386aeef44547, by decide +kernel⟩, ⟨0x69ebcb598822ee4c547, by decide +kernel⟩,
+    ⟨0x69ebcb59872af03c528, by decide +kernel⟩, ⟨0x69cccbd586aef03c528, by decide +kernel⟩]
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 12000 in
+-- Compare the decoded rows to the complete generator.
+private theorem check_6_20 : searchProfile 6 20 = false :=
+  reject_profile 6 20 packings_6_20 (by decide +kernel)
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 12000 in
+-- Each packing is checked by a separate kernel reduction.
+private def packings_7_20 : List (RejectedPacking 7) :=
+  [⟨0x6e0bd45396b30e55de8, by decide +kernel⟩, ⟨0x6e2ad39998270d5dde8, by decide +kernel⟩,
+    ⟨0x6e2ad3d796b31045dc9, by decide +kernel⟩, ⟨0x6decd41598a30d5ddc9, by decide +kernel⟩,
+    ⟨0x6decd453972f1045daa, by decide +kernel⟩, ⟨0x6e0bd39998a30f4ddaa, by decide +kernel⟩,
+    ⟨0x6dcdd45397ab1045d8b, by decide +kernel⟩, ⟨0x6dcdd41598a30f4dd8b, by decide +kernel⟩]
+
+set_option maxHeartbeats 12000000 in
+set_option maxRecDepth 12000 in
+-- Compare the decoded rows to the complete generator.
+private theorem check_7_20 : searchProfile 7 20 = false :=
+  reject_profile 7 20 packings_7_20 (by decide +kernel)
+
 private theorem check_residual_profiles :
-    searchProfile 6 19 = false ∧ searchProfile 6 20 = false ∧ searchProfile 7 20 = false := by
-  decide +kernel
+    searchProfile 6 19 = false ∧ searchProfile 6 20 = false ∧ searchProfile 7 20 = false :=
+  ⟨check_6_19, check_6_20, check_7_20⟩
 
 private theorem sort_mem_choices {A : Finset ℕ} {a b c : ℕ}
     (card : A.card = c) (subset : ∀ x ∈ A, x ∈ List.range' a b) :
@@ -517,13 +752,13 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
       obtain ⟨z, hz, rfl⟩ := List.mem_map.mp ha
       simpa only [eq] using signsWithin z hz
     · exact signSum
-  have passRows : passes (n + k) (zs.map fun z => (Triple.mk (first z) (second z) z, sign z)) =
-      true := by
-    let rows := zs.map fun z => (Triple.mk (first z) (second z) z, sign z)
+  have nBound : n ≤ 7 := by omega
+  let t (z : ℕ) := Triple.mk (first z) (second z) z
+  have passRows : passes (zs.map t) (zs.map sign) = true := by
     let L' (x : ↥(active w)) := L x
-    have labels (a : ℕ) : a ∈ rows.flatMap (fun r => r.1.labels) ↔
+    have labels (a : ℕ) : a ∈ (zs.map t).flatMap Triple.labels ↔
         ∃ x : ↥(active w), L' x = a := by
-      simp only [rows, List.mem_flatMap, List.mem_map, exists_exists_and_eq_and, Triple.labels,
+      simp only [List.mem_flatMap, List.mem_map, exists_exists_and_eq_and, t, Triple.labels,
         List.mem_cons, List.not_mem_nil, or_false]
       constructor
       · have groupActive {i : T} {x : W} (hx : x ∈ group w i.val) : x ∈ active w :=
@@ -536,37 +771,41 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
       · rintro ⟨x, rfl⟩
         let i : T := ⟨(w x).natAbs, mem_erase.mpr ⟨by simpa using (mem_active w x).mp x.property,
           mem_image_of_mem _ (mem_univ x.val)⟩⟩
-        have iz : L (P.last i) ∈ zs := by
-          simp [zs, B]
+        have iz : L (P.last i) ∈ zs := by simp [zs, B]
         refine ⟨L (P.last i), iz, ?_⟩
         have hc := (P.cover i x).mp (mem_filter.mpr ⟨mem_univ _, rfl⟩)
         simp only [first, second, inv]
         exact hc.elim (fun eq => Or.inr (Or.inl (congrArg L eq))) (fun h =>
           h.elim (fun eq => Or.inr (Or.inr (congrArg L eq))) (fun eq => Or.inl (congrArg L eq)))
-    apply passes_of_perm p L' (fun x => w x) (n + k) rows
-      (fun _ _ h => Subtype.ext (linj h)) (fun x => (label_bounds e x).2)
-      (fun x => (mem_active w x).mp x.property) fixed digon weight labels
-    intro x
-    apply weightAt_eq ((labels (L' x)).mpr ⟨x, rfl⟩)
-    intro r hr _
-    obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hr
-    have lastEq := lastOf z (bz hz)
-    dsimp [rowWeight]
-    simp only [beq_iff_eq, Bool.or_eq_true]
-    split
-    · rename_i eq
-      have hx : x.val = P.last (iOf z) := linj (eq.trans lastEq.symm)
-      change -sign z = w x
-      rw [show w x = w (P.last (iOf z)) from congrArg w hx, P.last_weight]
-    · split
+    apply passes_of_perm p L' (fun x => w x) zs t sign
+      (fun _ _ h => Subtype.ext (linj h)) (fun x => by have := fit x.val; omega)
+      fixed digon weight labels
+    · intro z hz
+      have hs := mem_Icc.mp (rangeOfSite (iOf z))
+      have abs : (sign z).natAbs = (iOf z).val := P.magnitude _
+      have hl : 0 < first z :=
+        (Nat.succ_pos n).trans_le (label_bounds (n := n) e (P.first (iOf z))).1
+      have hlt : first z < second z := P.ordered _
+      have hadd : first z + second z = z := (P.add _).trans (lastOf z (bz hz))
+      exact ⟨by omega, by simp [t, Triple.labels, show z ≠ first z by omega,
+        show z ≠ second z by omega, hlt.ne]⟩
+    · intro x z hz hx
+      have lastEq := lastOf z (bz hz)
+      dsimp [t, rowWeight]
+      simp only [beq_iff_eq, Bool.or_eq_true]
+      split
       · rename_i eq
-        rcases eq with eq | eq
-        · exact ((congrArg w (linj eq)).trans (P.first_weight _)).symm
-        · exact ((congrArg w (linj eq)).trans (P.second_weight _)).symm
-      · rename_i noLast noPair
-        have hit := ‹L' x ∈ (Triple.mk (first z) (second z) z).labels›
-        simp only [Triple.labels, List.mem_cons, List.not_mem_nil, or_false] at hit
-        exact (hit.elim noLast noPair).elim
+        have hx' : x.val = P.last (iOf z) := linj (eq.trans lastEq.symm)
+        change -sign z = w x
+        rw [show w x = w (P.last (iOf z)) from congrArg w hx', P.last_weight]
+      · split
+        · rename_i eq
+          rcases eq with eq | eq
+          · exact ((congrArg w (linj eq)).trans (P.first_weight _)).symm
+          · exact ((congrArg w (linj eq)).trans (P.second_weight _)).symm
+        · rename_i noLast noPair
+          simp only [t, Triple.labels, List.mem_cons, List.not_mem_nil, or_false] at hx
+          exact (hx.elim noLast noPair).elim
   have accepted : searchProfile n k = true := by
     apply search_complete first second sign (sort_mem_choices cardA pairBound)
       (sort_mem_choices cardB lastBound) _ _ _ _ _ _ _ signsDistinct signsWithin signSum passRows
@@ -590,10 +829,12 @@ private theorem no_small_saturated_packing {w : W → ℤ} {n k : ℕ} {e : W �
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hv hv'
       rcases hv with hv | hv <;> rcases hv' with hv' | hv'
       · exact iaNe (Sum.inl.inj (pinj (hv.symm.trans hv')))
-      · exact Sum.noConfusion (pinj (a₁ := Sum.inl (iOf a))
-          (a₂ := Sum.inr (iOf b)) (hv.symm.trans hv'))
-      · exact Sum.noConfusion (pinj (a₁ := Sum.inr (iOf a))
-          (a₂ := Sum.inl (iOf b)) (hv.symm.trans hv'))
+      · have impossible := pinj (a₁ := Sum.inl (iOf a))
+          (a₂ := Sum.inr (iOf b)) (hv.symm.trans hv')
+        cases impossible
+      · have impossible := pinj (a₁ := Sum.inr (iOf a))
+          (a₂ := Sum.inl (iOf b)) (hv.symm.trans hv')
+        cases impossible
       · exact iaNe (Sum.inr.inj (pinj (hv.symm.trans hv')))
     · exact fun z _ => P.ordered (iOf z)
     · exact fun z hz => (P.add (iOf z)).trans (lastOf z (bz hz))

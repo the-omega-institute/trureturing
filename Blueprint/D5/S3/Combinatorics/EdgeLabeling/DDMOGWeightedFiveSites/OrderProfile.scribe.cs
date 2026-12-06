@@ -88,7 +88,7 @@ internal sealed class DDMOGWeightedFiveSitesOrderProfileDocument : IScribeDocume
             Attachment(edgeless, baseLabel, ornament, OffsetLabel(vertices,
                 Seq(Open, n, Sp, Plus, Sp, D(1), Close))), Sp, Land, Sp,
             new Formula.Relation(count, FormulaRelationOperator.Equal,
-                Call("ite", new Formula.Relation(k, FormulaRelationOperator.LessEqual, D(2, 0)),
+                Call("ite", new Formula.Relation(k, FormulaRelationOperator.LessThanOrEqual, D(2, 0)),
                     D(1, 6), D(1, 5))));
         var exists = new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("n"),
             F.Id("Nat"), new Formula.Bind(FormulaQuantifier.Exists, FormulaIdentifier.Create("H"),
