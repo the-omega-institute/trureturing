@@ -26,6 +26,12 @@ $$\forall K \in \mathbb{N} \to \mathbb{N},\; \operatorname{Eventually}\left((fun
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.critical_limit` (`✓ std3`). ∎
 
+*Resolves.* `Problems/desai-q17-4-near-full-oscillation` (proved) by `D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.critical_limit` and `D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.supercritical_limit`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"desai-q17-4-near-full-oscillation","declaration_gid":"D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.critical_limit","resolution_kind":"proved"} -->
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"desai-q17-4-near-full-oscillation","declaration_gid":"D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.supercritical_limit","resolution_kind":"proved"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Aryan Desai (2026). *Separation probabilities for products of two random cycles*. URL: <https://arxiv.org/html/2612.04448v1>.

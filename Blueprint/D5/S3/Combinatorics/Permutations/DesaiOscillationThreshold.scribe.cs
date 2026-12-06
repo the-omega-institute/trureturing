@@ -29,7 +29,10 @@ internal sealed class DesaiOscillationThresholdDocument : IScribeDocumentDefinit
                     Paragraph(Text("Assume eventually k(n) ≤ n and let c(n) be the natural-number deficit n − k(n). If c(n)²/n has a finite real limit λ, then (−1) to the power n times T(n,k(n)) tends to exp(−2λ). The scale is nonnegative, so its finite limit is nonnegative. Finiteness also gives c(n)/n → 0, which forces 2 ≤ k(n) and n ≤ 2k(n) eventually. The signed limit is 1 when c(n) is of smaller order than the square root of n.")),
                     Paragraph(Text("The support bound keeps the two uniform size-k(n) samples defined. For k(n) = n + 1, the natural deficit is zero and the Lean overlap sum is zero because the binomial denominator vanishes.")),
                     Paragraph(Text("A uniform estimate replaces the random weight by its value at the integer part of k²/n. The variance controls typical overlaps and an exponential probability bound controls small overlaps. When c/n tends to zero the reference weight tends to one. The signed kernel then converges by domination of the binomial-moment series for the complementary overlap."))),
-                DescribeRole.Theorem),
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("desai-q17-4-near-full-oscillation"), ResolutionKind.Proved,
+                    [DeclarationHandle.Create(Owner + "supercritical_limit")])),
             Describe.Lean(DescribeId.Create("desai-supercritical-limit"),
                 DeclarationHandle.Create(Owner + "supercritical_limit"), H("Decay above the critical window"),
                 StatementSource.FromAuthor(Disp(Limit(critical: false))), AssessedProvenance.FromRepo(Source),
