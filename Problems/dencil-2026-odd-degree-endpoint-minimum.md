@@ -98,4 +98,4 @@ the separate threshold and derivative conclusions at its root.
 The preregistration and subsequent repository and GitHub searches found no prior
 full settlement in the searched material. Forward citation coverage is
 unverified. See the source note
-`D5/L/Asymptotics/dencil2026boundarymodulus`.
+`D5/L/Analysis/dencil2026boundarymodulus`.

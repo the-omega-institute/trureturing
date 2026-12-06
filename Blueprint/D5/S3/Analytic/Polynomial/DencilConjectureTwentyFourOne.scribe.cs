@@ -5,7 +5,7 @@ namespace StrataLint.Scribe.Blueprint.D5.S3.Analytic.Polynomial;
 internal sealed class DencilConjectureTwentyFourOneDocument : IScribeDocumentDefinition
 {
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Asymptotics/dencil2026boundarymodulus");
+        LibraryNoteRef.Create("D5/L/Analysis/dencil2026boundarymodulus");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "The odd-degree endpoint minimum of Dencil's sign polynomial.",
