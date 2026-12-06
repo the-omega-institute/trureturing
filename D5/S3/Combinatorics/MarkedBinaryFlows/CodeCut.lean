@@ -39,8 +39,6 @@ abbrev LA : Submodule F₂ L := (rightProj L).ker
 /-- The codewords supported on the right. -/
 abbrev LC : Submodule F₂ L := (leftProj L).ker
 
-@[local simp] private lemma leftProj_apply (p : L) : leftProj L p = p.val.1 := rfl
-@[local simp] private lemma rightProj_apply (p : L) : rightProj L p = p.val.2 := rfl
 
 @[local simp] private lemma leftProj_right (v : LC L) : leftProj L v.val = 0 := v.property
 @[local simp] private lemma rightProj_left (u : LA L) : rightProj L u.val = 0 := u.property

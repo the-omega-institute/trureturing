@@ -20,19 +20,10 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
                 StatementSource.FromAuthor(RawFourStateStatement()),
                 AssessedProvenance.FromRepo(),
                 Blocks(Paragraph(Text("The decoder sections ensure that every model row and "
-                    + "column occurs. Each matching pair of interface labels gives a block whose "
-                    + "distinct character rows are orthogonal. The side signs are rational units, "
-                    + "so they preserve rank."))),
-                DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("systematic-cut-rank"),
-                DeclarationHandle.Create("D5/S3/Combinatorics/MarkedBinaryFlows/CutRank.systematic_cut_rank"),
-                H("Cut rank in systematic coordinates"),
-                StatementSource.FromAuthor(SystematicStatement()),
-                AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("In systematic "
-                    + "coordinates the two parity maps go from opposite information coordinates "
-                    + "to parity coordinates across the cut. The restricted map pairs their "
-                    + "kernels by evaluating A on those subspaces."))),
+                    + "column occurs. Within an unpadded model block, distinct character rows "
+                    + "are orthogonal. Padding and signed copies preserve rank: the decoders "
+                    + "give the upper bound and their sections recover a signed copy of the "
+                    + "model matrix for the reverse bound."))),
                 DescribeRole.Theorem))));
 
     private static Formula RawFourStateStatement()
@@ -100,45 +91,6 @@ internal sealed class CutRankDocument : IScribeDocumentDefinition
                 D(0), Amp, Say("otherwise"),
                 End, Grp(F.Id("cases")), Comma),
             Equal(At(Indexed(Operator("rank"), Rationals), matrix), Seq(D(4), Caret, Grp(rankExponent))));
-    }
-
-    private static Formula SystematicStatement()
-    {
-        var field = F.Id("K");
-        var xSpace = F.Id("X");
-        var tSpace = F.Id("T");
-        var zSpace = F.Id("Z");
-        var vSpace = F.Id("V");
-        var m = F.Id("M");
-        var a = F.Id("A");
-        var p = F.Id("P");
-        var block = F.Id("F");
-        var restricted = F.Id("G");
-        var x = F.Id("x");
-        var t = F.Id("t");
-        var f = F.Id("f");
-        var kerM = Seq(Ker, Sp, m);
-        var kerP = Seq(Ker, Sp, p);
-        var dimensionTerm = Subtract(Subtract(Dimension(field, Seq(Open, xSpace, Times, Sp, tSpace, Close)),
-            Dimension(field, kerM)), Dimension(field, kerP));
-
-        return Lines(
-            Seq(Forall, Sp, field, Quad, Sp, Say("field"), Comma),
-            Seq(Forall, Sp, xSpace, Comma, tSpace, Comma, zSpace, Quad, Sp,
-                Say("finite dimensional vector spaces over"), field, Comma, Quad, Sp,
-                Forall, Sp, vSpace, Quad, Sp, Say("vector space over"), field, Comma),
-            Seq(Forall, Sp, m, Colon, xSpace, To, Sp, vSpace, Comma, Quad, Sp,
-                a, Colon, xSpace, To, Sp, Dual(tSpace), Comma, Quad, Sp,
-                p, Colon, tSpace, To, Sp, zSpace, Quad, Sp, Say("linear"), Comma),
-            Seq(Dual(p), Colon, Dual(zSpace), To, Sp, Dual(tSpace), Comma, Quad, Sp,
-                f, Mapsto, Sp, f, Circ, Sp, p, Comma),
-            Seq(block, Colon, Eq, Begin, Grp(F.Id("pmatrix")),
-                a, Amp, Dual(p), RowBreak, m, Amp, D(0), End, Grp(F.Id("pmatrix")),
-                Colon, xSpace, Times, Sp, Dual(zSpace), To, Sp, Dual(tSpace), Times, Sp, vSpace, Comma),
-            Seq(restricted, Colon, kerM, To, Dual(Seq(Open, kerP, Close)), Comma, Quad, Sp,
-                x, Mapsto, Sp, Open, t, Mapsto, Sp, At(At(a, x), t), Close, Comma),
-            Equal(Dimension(field, Seq(Operator("im"), Sp, block)),
-                Add(Seq(Open, dimensionTerm, Close), Dimension(field, Seq(Operator("im"), Sp, restricted)))));
     }
 
     private static Formula BinaryField => Indexed(Seq(Mathbb, Grp(F.Id("F"))), D(2));

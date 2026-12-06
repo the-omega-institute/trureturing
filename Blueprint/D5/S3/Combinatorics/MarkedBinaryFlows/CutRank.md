@@ -16,21 +16,8 @@ $$\begin{aligned}&\forall D,U,V\quad \text{finite vector spaces over }\mathbb{F}
 
 *Commentary.*
 
-The decoder sections ensure that every model row and column occurs. Each matching pair of interface labels gives a block whose distinct character rows are orthogonal. The side signs are rational units, so they preserve rank.
-
-**Theorem 1.2 (Cut rank in systematic coordinates).**
-
-$$\begin{aligned}&\forall K\quad \text{field },\\&\forall X,T,Z\quad \text{finite dimensional vector spaces over }K,\quad \forall V\quad \text{vector space over }K,\\&\forall M:X\to V,\quad A:X\to T^{*},\quad P:T\to Z\quad \text{linear },\\&P^{*}:Z^{*}\to T^{*},\quad f\mapsto f\circ P,\\&F:=\begin{pmatrix}A&P^{*}\\M&0\end{pmatrix}:X\times Z^{*}\to T^{*}\times V,\\&G:\ker M\to(\ker P)^{*},\quad x\mapsto (t\mapsto A\left(x\right)\left(t\right)),\\&\operatorname{dim}_{K}\,\operatorname{im} F = (\operatorname{dim}_{K}\,(X\times T) - \operatorname{dim}_{K}\,\ker M - \operatorname{dim}_{K}\,\ker P) + \operatorname{dim}_{K}\,\operatorname{im} G\end{aligned}$$
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/MarkedBinaryFlows/CutRank.systematic_cut_rank` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Commentary.*
-
-In systematic coordinates the two parity maps go from opposite information coordinates to parity coordinates across the cut. The restricted map pairs their kernels by evaluating A on those subspaces.
+The decoder sections ensure that every model row and column occurs. Within an unpadded model block, distinct character rows are orthogonal. Padding and signed copies preserve rank: the decoders give the upper bound and their sections recover a signed copy of the model matrix for the reverse bound.
 
 ## References
 
 - Truth anchor: `D5/S3/Combinatorics/MarkedBinaryFlows/CutRank.rank_rawFourState`
-- Truth anchor: `D5/S3/Combinatorics/MarkedBinaryFlows/CutRank.systematic_cut_rank`
