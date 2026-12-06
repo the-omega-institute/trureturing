@@ -349,27 +349,6 @@ theorem weight_recurrence (n : ℕ) (hn : 0 < n) (d : Profile n) :
   rw [Finset.sum_add_distrib, sum_gapWeight _ _ hp, sum_splitWeight _ _ hp]
   rfl
 
-/-- The empty seed has exactly one history. The zero degree admits only the
-all - zero profile. -/
-theorem seed_weight (d : Profile 0) : weight d = 1 := by
-  classical
-  have hd (b : ℕ) : d.val b = 0 := Nat.eq_zero_of_le_zero (d.prop.1 b)
-  have hs : Unique (ProfileFiber 0 d) := {
-    default := ⟨⟨⟨Fin.elim0, fun i => Fin.elim0 i⟩,
-      fun h => Fin.elim0 h.choose, fun {i} => Fin.elim0 i⟩, by
-        apply Subtype.ext
-        funext b
-        rw [hd]
-        exact Nat.eq_zero_of_le_zero ((profile_le_iff _ _ 0).2 fun i => Fin.elim0 i)⟩
-    uniq := by
-      intro w
-      apply Subtype.ext
-      apply Subtype.ext
-      apply Subtype.ext
-      funext i
-      exact Fin.elim0 i }
-  simp [weight, Nat.card_eq_fintype_card]
-
 /-- The sum of all fiber weights gives the total in each positive degree.
 The zero-degree seed is excluded from the primitive count. -/
 @[expose] noncomputable def primitiveCount (n : ℕ) : ℕ :=

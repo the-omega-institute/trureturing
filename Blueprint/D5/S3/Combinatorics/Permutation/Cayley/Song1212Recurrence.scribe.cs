@@ -28,14 +28,6 @@ internal sealed class Song1212RecurrenceDocument : IScribeDocumentDefinition
                 Blocks(Paragraph(Text("In positive degree n the weight of a target profile is the sum of smaller profile weights, once for each gap and split move with the prescribed target degree and profile. The sum groups moves by their positive number s of new minima. Both transitions act on the parent array and the mask or split data."))),
                 DescribeRole.Theorem),
             Describe.Lean(
-                DescribeId.Create("seed-weight"),
-                DeclarationHandle.Create(Module + ".seed_weight"),
-                H("seed weight"),
-                StatementSource.WithoutFormula(),
-                AssessedProvenance.FromRepo(LibraryNoteRef.Create("D5/L/PermutationPatterns/song2026cayley")),
-                Blocks(Paragraph(Text("The unique degree-zero profile is identically zero and has weight one. Its word has empty exact support."))),
-                DescribeRole.Theorem),
-            Describe.Lean(
                 DescribeId.Create("primitive-count-fibers"),
                 DeclarationHandle.Create(Module + ".primitive_count_fibers"),
                 H("primitive count fibers"),

@@ -35,9 +35,6 @@ open scoped BigOperators
 abbrev General (n k : ℕ) :=
   {w : {f : Fin n → Fin k // Function.Surjective f} // Avoids w.val}
 
-instance {n k : ℕ} : Finite (General n k) := inferInstanceAs (Finite {w :
-  {f : Fin n → Fin k // Function.Surjective f} // Avoids w.val})
-
 /-- The index of the run containing a position is the number of marked cuts
 weakly before that position. The marked cut `i` is between `i.castSucc`
 and `i.succ`. -/
