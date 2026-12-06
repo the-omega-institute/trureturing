@@ -51,7 +51,9 @@ internal sealed class TwistedImageNormalizerCriterionDocument : IScribeDocumentD
             Describe.Lean(DescribeId.Create("result"),
                 DeclarationHandle.Create(Prefix + "result"), H("The structural membership criterion for all involutions"),
                 StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For every finite group G, the source property that ωα(G) is a subgroup for every α satisfying α²=id is equivalent to the section condition for every such α. Thus group membership is determined by abelianness of each generated normal closure and nonidentity of each actual index-two normalizer-section action. The first closing Problem on printed page 12 has these quantifiers. The identity automorphism gives the trivial subgroup and satisfies the section condition vacuously, so the same test applies if involutions are taken to have exact order two. A parametrization up to isomorphism remains open."))), DescribeRole.Theorem)),
+                Blocks(Paragraph(Text("For every finite group G, the source property that ωα(G) is a subgroup for every α satisfying α²=id is equivalent to the section condition for every such α. Thus group membership is determined by abelianness of each generated normal closure and nonidentity of each actual index-two normalizer-section action. The first closing Problem on printed page 12 has these quantifiers. The identity automorphism gives the trivial subgroup and satisfies the section condition vacuously, so the same test applies if involutions are taken to have exact order two. A parametrization up to isomorphism remains open."))), DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("khaefi-seiedali-twisted-image-subgroup-criterion"), ResolutionKind.Proved))),
         [DocumentEdge.Dependency.Create(GidRef.Create(
             "D5/S3/FiniteGroups/GeneralizedCayley/FiniteAffineOrbit")),
          DocumentEdge.Dependency.Create(GidRef.Create(
