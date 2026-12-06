@@ -277,23 +277,26 @@ theorem unit_pair_eq_iff_top_coefficients (r t x : E) (hx : ‖x‖ = 1)
   have hz0 : z ≠ 0 := ne_of_gt hz
   have hz2 : z ^ 2 = l := Real.sq_sqrt
     (le_trans (sq_nonneg ‖r‖) (largerRoot_properties _ _ _).1)
+  have htr : ⟪t,r⟫ = ⟪r,t⟫ := real_inner_comm _ _
   constructor
   · intro he
     have htop := (unit_pair_eq_supportRadius_iff r t x hx).mp he
     have hv : ⟪r,x⟫ ^ 2 + ⟪t,x⟫ ^ 2 = z ^ 2 := by
+      change _ = (supportRadius r t) ^ 2
       rw [← he, Real.sq_sqrt (by positivity)]
     refine ⟨⟪r,x⟫ / z, ⟪t,x⟫ / z, ?_, ?_, ?_, ?_⟩
     · rw [div_pow, div_pow, ← add_div, hv, div_self (pow_ne_zero _ hz0)]
     · have hr := congrArg (fun v => ⟪r,v⟫) htop
       simp only [inner_add_right, real_inner_smul_right,
         real_inner_self_eq_norm_sq] at hr
-      dsimp only [l] at hz2
+      change _ = l * _ at hr
       change _ = l * _
       field_simp
       nlinarith [hr]
     · have ht := congrArg (fun v => ⟪t,v⟫) htop
       simp only [inner_add_right, real_inner_smul_right,
-        real_inner_self_eq_norm_sq, real_inner_comm t r] at ht
+        real_inner_self_eq_norm_sq, htr] at ht
+      change _ = l * _ at ht
       change _ = l * _
       field_simp
       nlinarith [ht]
@@ -302,16 +305,18 @@ theorem unit_pair_eq_iff_top_coefficients (r t x : E) (hx : ‖x‖ = 1)
         simp only [smul_add, smul_smul, div_eq_mul_inv, mul_comm]
       rw [hcombo, htop]
       simp only [smul_smul]
+      change x = (z⁻¹ * (z⁻¹ * l)) • x
       have hn : z⁻¹ * (z⁻¹ * z ^ 2) = 1 := by field_simp
       rw [← hz2, hn, one_smul]
   · rintro ⟨s, u, hunit, hr, ht, he⟩
     apply (unit_pair_eq_supportRadius_iff r t x hx).mpr
     rw [he]
     simp only [inner_add_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
-      real_inner_comm t r]
+      htr]
     have hr' : s * ‖r‖ ^ 2 + u * ⟪r,t⟫ = l * s := by nlinarith [hr]
     have ht' : s * ⟪r,t⟫ + u * ‖t‖ ^ 2 = l * u := by nlinarith [ht]
     rw [hr', ht']
+    dsimp only [l]
     module
 
 end RealHilbert
