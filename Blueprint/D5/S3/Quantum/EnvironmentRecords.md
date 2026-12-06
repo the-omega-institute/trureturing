@@ -522,7 +522,15 @@ For the recovery relaxation, average rank-D projections over unitary conjugation
 
 A four-level system writes the same label into n pure-qubit tetrahedral records. The environment measurement has separable effects and the final system correction may depend on its outcome. Let F_sep(n) be the optimal corrected entanglement fidelity at maximally mixed system input, and put κ=(16/27)^(1/4). The upper limit of 4(F_sep(n)−3/4)/κ^n is at most (1+2c/3)^(−3/2), where c=3(log 3)^2/[8(2−log 3)^2]. The bound is approximately 0.622685.
 
-Near-maximal product effects have nearly equal terminal likelihoods. The local tetrahedral expansion bounds their gain by a Gaussian function of the sum of their Bloch vectors. A positive square of an average of collective Pauli unitaries tests that penalty against the complete POVM identity. The product-state covariance is 2I/3 in the limit and the normalized-trace covariance is I. The optimum exponential base remains open. The bound concerns static records and their recovery channel.
+Near-maximal product effects have nearly equal terminal likelihoods. The local tetrahedral expansion bounds their gain by a Gaussian function of the sum of their Bloch vectors. A positive square of an average of collective Pauli unitaries tests that penalty against the complete POVM identity. The product-state covariance is 2I/3 in the limit and the normalized-trace covariance is I. The sharp rate below determines the exponential base. The bound concerns static records and their recovery channel.
+
+## Sharp recovery rate for repeated tetrahedral records
+
+Let F_sep(n) be the optimum for the repeated-label experiment with separable measurements on the environment. The nth root of F_sep(n)−3/4 converges to κ=(16/27)^(1/4). For all sufficiently large n the excess is at least a positive constant times κ^n/n^(3/2). The upper and lower bounds apply to the same recorded-label preparation and allow conditional system correction.
+
+Two positive polynomial identities assemble a complete separable measurement with a finite classical record. They reduce the boundary term to uniform triples and a dark remainder. Balanced falling factorials bound the coefficients of that remainder after a fixed eight-copy padding. A conditional readout on at most three remaining qubits covers every residue class of the length. Grouping the uniform-triple effects by excluded label and phase gives at most twelve outcomes. A tilted conditional readout gives at most sixteen more outcomes on the perfect branch. One dark outcome completes the measurement. Thus at most five classical bits store the reported outcome while attaining the same sharp exponent. The bound concerns the final record. Implementation memory and heat depend on the physical realization.
+
+In the projector cone with uniform triples, dark products and one balanced perfect branch, the eight-copy optimum is 1747/2268. The exact primal identity and dual coefficient functional use all 48 degree-eight generators. The project proof also bounds the perfect coefficient at length 4m by the central binomial coefficient choose(4m,2m).
 
 ## Approximate phase records under adaptive observation
 
