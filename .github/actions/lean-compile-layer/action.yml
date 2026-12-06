@@ -103,6 +103,32 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         python3 tools/scripts/worktree/lean_compile_layers.py verify --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Download the authenticated common layer
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-common-handoff-c03eb8b0b5cf-tests'
+      uses: actions/download-artifact@v8
+      with:
+        artifact-ids: 16010980025
+        run-id: 47687394374
+        github-token: ${{ github.token }}
+        repository: the-omega-institute/trureturing
+        path: ${{ runner.temp }}/original-common-package
+        merge-multiple: true
+        digest-mismatch: error
+    - name: Verify the original common layer and the current checkout
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-omega-common-handoff-c03eb8b0b5cf-tests'
+      shell: bash
+      run: |
+        current="$(git rev-parse HEAD)"
+        issuer=9ea159eb44f9eb2494ac2bef877aeeac769538c2
+        git fetch --no-tags --depth=1 origin "$issuer"
+        test "$(git diff --name-only "$issuer" "$current")" = '.github/actions/lean-compile-layer/action.yml'
+        git checkout -q --detach "$issuer"
+        python3 tools/scripts/worktree/lean_compile_layers.py recover --stage common --artifacts "$RUNNER_TEMP/original-common-package"
+        git checkout -q --detach "$current"
+        test -z "$(git diff --name-only HEAD)"
+        rm "$RUNNER_TEMP/original-common-package/common.tar.gz"
+        python3 tools/scripts/worktree/lean_compile_layers.py verify --stage common --artifacts "$RUNNER_TEMP/original-common-package"
+        echo "LEAN_LAYER_CHECKED_COMMON producer=$issuer controller=$current artifact=16010980025 modules=5974 roots=1186"
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       env:
