@@ -1,4 +1,4 @@
-/- GID: D5/S3/Topology/MarkedQuadraticGauss
+/- GID: D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss
    generality: G
    mirror-B: none(waiver:finite-quadratic-gauss-infrastructure)
    mirror-E: none(waiver:finite-quadratic-gauss-infrastructure)
@@ -24,7 +24,7 @@ explicit. No norm-one or eighth-root statement is asserted here.
 
 @[expose] public section
 
-namespace D5.S3.Topology.MarkedQuadraticGauss
+namespace D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss
 
 open scoped BigOperators
 
@@ -187,4 +187,4 @@ theorem absolute_twist_iff (q : QuadraticPhase B)
     have e := htransport a
     simpa [h a ha] using e
 
-end D5.S3.Topology.MarkedQuadraticGauss
+end D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss

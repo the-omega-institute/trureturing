@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
-import D5.S3.Topology.QuadraticProbeSampling
+import D5.S3.Topology.QuadraticGauss.QuadraticProbeSampling
 import Mathlib.Algebra.Module.PUnit
 import Mathlib.Algebra.Module.ULift
 import Mathlib.RingTheory.Finiteness.Basic
@@ -13,11 +13,11 @@ compiled binding evidence; its presence alone does not certify registration. -/
 
 noncomputable section
 
-namespace Reg.D5.S3.Topology.QuadraticProbeSampling
+namespace Reg.D5.S3.Topology.QuadraticGauss.QuadraticProbeSampling
 
 open LeanInformationAudit
-open _root_.D5.S3.Topology.QuadraticEnhancement
-open _root_.D5.S3.Topology.QuadraticProbeSampling
+open _root_.D5.S3.Topology.QuadraticGauss.QuadraticEnhancement
+open _root_.D5.S3.Topology.QuadraticGauss.QuadraticProbeSampling
 open _root_.D5.S3.ConceptDynamics.InformationEscape
 
 universe u
@@ -106,8 +106,8 @@ def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
       (@sampling_card_lower.{u})
       (DependentFamily.Realization signature.{u}) Unit Unit where
-  unitName := `D5.S3.Topology.QuadraticProbeSampling.sampling_card_lower.__information_unit
-  realizationName := `Reg.D5.S3.Topology.QuadraticProbeSampling.family
+  unitName := `D5.S3.Topology.QuadraticGauss.QuadraticProbeSampling.sampling_card_lower.__information_unit
+  realizationName := `Reg.D5.S3.Topology.QuadraticGauss.QuadraticProbeSampling.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u}⟩
@@ -125,7 +125,7 @@ def registration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Topology.QuadraticProbeSampling
+    owner := `D5.S3.Topology.QuadraticGauss.QuadraticProbeSampling
     definition := none
     coordinates := #[0, 7]
     readouts := #[{
@@ -139,4 +139,4 @@ def registration :
   familyRecord := none
   options := #[]
 
-end Reg.D5.S3.Topology.QuadraticProbeSampling
+end Reg.D5.S3.Topology.QuadraticGauss.QuadraticProbeSampling

@@ -1,12 +1,12 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Topology;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.QuadraticGauss;
 
 internal sealed class QuadraticEnhancementDocument : IScribeDocumentDefinition
 {
     private static DocumentBlock Result(string id, string declaration, string title, string text) =>
         Describe.Lean(DescribeId.Create(id),
-            DeclarationHandle.Create("D5/S3/Topology/QuadraticEnhancement." + declaration),
+            DeclarationHandle.Create("D5/S3/Topology/QuadraticGauss/QuadraticEnhancement." + declaration),
             H(title), StatementSource.WithoutFormula(),
             AssessedProvenance.FromRepo(),
             Blocks(Paragraph(Text(text))), DescribeRole.Theorem);

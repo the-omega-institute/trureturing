@@ -8,9 +8,9 @@ Fix a finite binary vector space, a symmetric nondegenerate bilinear pairing, an
 
 **Theorem 1.1 (The pairing fixes the parity of every enhancement value).**
 
-Lean statement: `D5/S3/Topology/QuadraticEnhancement.parity`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.parity`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticEnhancement.parity` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.parity` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ Apply the enhancement law to a vector added to itself. Its sum is zero, so the m
 
 **Theorem 1.2 (Two enhancements differ by twice a linear binary functional).**
 
-Lean statement: `D5/S3/Topology/QuadraticEnhancement.difference_spec`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.difference_spec`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticEnhancement.difference_spec` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.difference_spec` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,9 +32,9 @@ Their polar terms cancel under subtraction. The difference has even values, and 
 
 **Theorem 1.3 (Every enhancement is a twist of a chosen base enhancement).**
 
-Lean statement: `D5/S3/Topology/QuadraticEnhancement.twist_differenceVector`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.twist_differenceVector`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticEnhancement.twist_differenceVector` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.twist_differenceVector` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,9 +44,9 @@ Use the existing linear equivalence from a nondegenerate pairing to the vector-s
 
 **Theorem 1.4 (The twisting vector is unique).**
 
-Lean statement: `D5/S3/Topology/QuadraticEnhancement.twist_injective`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.twist_injective`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticEnhancement.twist_injective` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.twist_injective` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -56,9 +56,9 @@ Equality of twisted enhancements cancels the base value. Injectivity of the even
 
 **Theorem 1.5 (Normalized responses have the linear annihilator ambiguity).**
 
-Lean statement: `D5/S3/Topology/QuadraticEnhancement.normalized_twist_iff`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.normalized_twist_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticEnhancement.normalized_twist_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.normalized_twist_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -68,9 +68,9 @@ After division by the nonzero zero-background response, a twist is invisible pre
 
 **Theorem 1.6 (Normalized responses reconstruct all enhancements exactly for spanning probes).**
 
-Lean statement: `D5/S3/Topology/QuadraticEnhancement.normalized_injective_iff`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.normalized_injective_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticEnhancement.normalized_injective_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.normalized_injective_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -80,9 +80,9 @@ Use the pairing torsor to compare any two enhancements. The normalized ambiguity
 
 **Theorem 1.7 (Absolute response equality retains a mod-four baseline condition).**
 
-Lean statement: `D5/S3/Topology/QuadraticEnhancement.absolute_twist_iff`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.absolute_twist_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticEnhancement.absolute_twist_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.absolute_twist_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -92,9 +92,9 @@ Apply the generic finite quadratic-phase Gauss theorem through the faithful four
 
 **Theorem 1.8 (The full fiber is an orthogonality condition and one baseline equation).**
 
-Lean statement: `D5/S3/Topology/QuadraticEnhancement.absolute_fiber_iff`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.absolute_fiber_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticEnhancement.absolute_fiber_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.absolute_fiber_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -104,9 +104,9 @@ Choose one probe from a nonempty probe set and span all probe differences from i
 
 **Theorem 1.9 (Isotropic vectors exactly obstruct reconstruction of all enhancements).**
 
-Lean statement: `D5/S3/Topology/QuadraticEnhancement.absolute_injective_iff`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.absolute_injective_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticEnhancement.absolute_injective_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.absolute_injective_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -118,13 +118,13 @@ These are finite algebraic reconstruction statements. They do not construct a Pi
 
 ## References
 
-- Truth anchor: `D5/S3/Topology/QuadraticEnhancement.absolute_fiber_iff`
-- Truth anchor: `D5/S3/Topology/QuadraticEnhancement.absolute_injective_iff`
-- Truth anchor: `D5/S3/Topology/QuadraticEnhancement.absolute_twist_iff`
-- Truth anchor: `D5/S3/Topology/QuadraticEnhancement.difference_spec`
-- Truth anchor: `D5/S3/Topology/QuadraticEnhancement.normalized_injective_iff`
-- Truth anchor: `D5/S3/Topology/QuadraticEnhancement.normalized_twist_iff`
-- Truth anchor: `D5/S3/Topology/QuadraticEnhancement.parity`
-- Truth anchor: `D5/S3/Topology/QuadraticEnhancement.twist_differenceVector`
-- Truth anchor: `D5/S3/Topology/QuadraticEnhancement.twist_injective`
-- Dependency: [D5/S3/Topology/MarkedQuadraticGauss](MarkedQuadraticGauss.md)
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.absolute_fiber_iff`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.absolute_injective_iff`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.absolute_twist_iff`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.difference_spec`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.normalized_injective_iff`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.normalized_twist_iff`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.parity`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.twist_differenceVector`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticEnhancement.twist_injective`
+- Dependency: [D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss](MarkedQuadraticGauss.md)

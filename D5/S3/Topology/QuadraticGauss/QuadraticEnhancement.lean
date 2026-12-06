@@ -1,4 +1,4 @@
-/- GID: D5/S3/Topology/QuadraticEnhancement
+/- GID: D5/S3/Topology/QuadraticGauss/QuadraticEnhancement
    generality: G
    mirror-B: none(waiver:finite-quadratic-enhancement-infrastructure)
    mirror-E: none(waiver:finite-quadratic-enhancement-infrastructure)
@@ -7,7 +7,7 @@
    digest: Mod-four enhancements have exact absolute marked-response fibers. -/
 module
 
-public import D5.S3.Topology.MarkedQuadraticGauss
+public import D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
 public import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
 public import Mathlib.RingTheory.RootsOfUnity.Complex
@@ -25,7 +25,7 @@ to have been constructed by the algebraic interface.
 
 @[expose] public section
 
-namespace D5.S3.Topology.QuadraticEnhancement
+namespace D5.S3.Topology.QuadraticGauss.QuadraticEnhancement
 
 open scoped BigOperators
 open MarkedQuadraticGauss
@@ -414,4 +414,4 @@ theorem absolute_injective_iff [FiniteDimensional F₂ H]
 
 end Enhancement
 
-end D5.S3.Topology.QuadraticEnhancement
+end D5.S3.Topology.QuadraticGauss.QuadraticEnhancement

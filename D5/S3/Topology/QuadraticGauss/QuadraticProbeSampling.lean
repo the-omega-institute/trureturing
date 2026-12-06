@@ -1,4 +1,4 @@
-/- GID: D5/S3/Topology/QuadraticProbeSampling
+/- GID: D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling
    generality: G
    mirror-B: none(waiver:finite-quadratic-probe-sampling)
    mirror-E: none(waiver:finite-quadratic-probe-sampling)
@@ -7,7 +7,7 @@
    digest: Sharp quadratic Gauss sampling bounds distinguish alternating pairings. -/
 module
 
-public import D5.S3.Topology.QuadraticEnhancement
+public import D5.S3.Topology.QuadraticGauss.QuadraticEnhancement
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Lean.Elab.Tactic.Omega
@@ -19,7 +19,7 @@ a reconstruction theorem after fixing a Brown invariant. -/
 
 @[expose] public section
 
-namespace D5.S3.Topology.QuadraticProbeSampling
+namespace D5.S3.Topology.QuadraticGauss.QuadraticProbeSampling
 
 open QuadraticEnhancement
 open Module
@@ -344,4 +344,4 @@ theorem absolute_sampling_optimal (q₀ : Enhancement b) (hnd : b.Nondegenerate)
         simpa [absoluteSampleCount, hz, halt] using
           (absolute_sampling_lower b q₀ hs hnd hn s hi).1
 
-end D5.S3.Topology.QuadraticProbeSampling
+end D5.S3.Topology.QuadraticGauss.QuadraticProbeSampling

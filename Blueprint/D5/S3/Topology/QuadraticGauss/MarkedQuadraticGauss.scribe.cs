@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Topology;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.QuadraticGauss;
 
 internal sealed class MarkedQuadraticGaussDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Topology/MarkedQuadraticGauss.";
+    private const string Prefix = "D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Finite quadratic Gauss responses distinguish normalized and absolute marked observations.",

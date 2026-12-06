@@ -8,9 +8,9 @@ Let H be a finite abelian group and K a field of characteristic zero. A symmetri
 
 **Theorem 1.1 (Translation of a quadratic response).**
 
-Lean statement: `D5/S3/Topology/MarkedQuadraticGauss.response_mul_phase`
+Lean statement: `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.response_mul_phase`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/MarkedQuadraticGauss.response_mul_phase` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.response_mul_phase` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ For every background a, S_q(a)q(a)=S_q(0). Translation by a is a permutation of 
 
 **Theorem 1.2 (Nonvanishing under nondegeneracy).**
 
-Lean statement: `D5/S3/Topology/MarkedQuadraticGauss.response_ne_zero`
+Lean statement: `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.response_ne_zero`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/MarkedQuadraticGauss.response_ne_zero` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.response_ne_zero` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,9 +32,9 @@ Every S_q(a) is nonzero. Sum the marked responses over a and exchange the two fi
 
 **Theorem 1.3 (Recovering the phase from a normalized response).**
 
-Lean statement: `D5/S3/Topology/MarkedQuadraticGauss.normalizedResponse_eq`
+Lean statement: `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.normalizedResponse_eq`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/MarkedQuadraticGauss.normalizedResponse_eq` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.normalizedResponse_eq` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,9 +44,9 @@ The normalized response at a equals q(a) inverse. Nonvanishing of the baseline j
 
 **Theorem 1.4 (Exact normalized ambiguity on any probe set).**
 
-Lean statement: `D5/S3/Topology/MarkedQuadraticGauss.normalized_twist_iff`
+Lean statement: `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.normalized_twist_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/MarkedQuadraticGauss.normalized_twist_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.normalized_twist_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -56,9 +56,9 @@ For an additive character chi, multiply q(x) by chi(x). The normalized responses
 
 **Theorem 1.5 (Exact absolute ambiguity on any probe set).**
 
-Lean statement: `D5/S3/Topology/MarkedQuadraticGauss.absolute_twist_iff`
+Lean statement: `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.absolute_twist_iff`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/MarkedQuadraticGauss.absolute_twist_iff` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.absolute_twist_iff` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -72,8 +72,8 @@ Debray and Gunningham, The Arf-Brown TQFT of Pin-minus surfaces, arXiv:1803.1118
 
 ## References
 
-- Truth anchor: `D5/S3/Topology/MarkedQuadraticGauss.absolute_twist_iff`
-- Truth anchor: `D5/S3/Topology/MarkedQuadraticGauss.normalizedResponse_eq`
-- Truth anchor: `D5/S3/Topology/MarkedQuadraticGauss.normalized_twist_iff`
-- Truth anchor: `D5/S3/Topology/MarkedQuadraticGauss.response_mul_phase`
-- Truth anchor: `D5/S3/Topology/MarkedQuadraticGauss.response_ne_zero`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.absolute_twist_iff`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.normalizedResponse_eq`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.normalized_twist_iff`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.response_mul_phase`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/MarkedQuadraticGauss.response_ne_zero`

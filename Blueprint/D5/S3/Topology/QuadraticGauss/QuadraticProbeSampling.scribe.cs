@@ -1,10 +1,10 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Topology;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Topology.QuadraticGauss;
 
 internal sealed class QuadraticProbeSamplingDocument : IScribeDocumentDefinition
 {
-    private const string Prefix = "D5/S3/Topology/QuadraticProbeSampling.";
+    private const string Prefix = "D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Sharp absolute Gauss sampling bounds distinguish alternating and nonalternating binary pairings.",

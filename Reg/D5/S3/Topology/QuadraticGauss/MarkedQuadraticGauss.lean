@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
-import D5.S3.Topology.MarkedQuadraticGauss
+import D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss
 import Mathlib.Algebra.Field.ULift
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Field.Rat
@@ -12,9 +12,9 @@ is treated as a freely varying coordinate. -/
 
 noncomputable section
 
-namespace Reg.D5.S3.Topology.MarkedQuadraticGauss
+namespace Reg.D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss
 open LeanInformationAudit
-open _root_.D5.S3.Topology.MarkedQuadraticGauss
+open _root_.D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss
 open _root_.D5.S3.ConceptDynamics.InformationEscape
 universe u v t s
 
@@ -154,8 +154,8 @@ def registration :
     Contract.Registration.{_, _, _, 0, 0, 0, _, _, 0, 0, 0, 0}
       (@response_ne_zero.{u,v})
       (DependentFamily.Realization (signature ScalarInputs.{u,v} (fun p => p.K))) Unit Unit where
-  unitName := `D5.S3.Topology.MarkedQuadraticGauss.response_ne_zero.__information_unit
-  realizationName := `Reg.D5.S3.Topology.MarkedQuadraticGauss.Nonzero.family
+  unitName := `D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss.response_ne_zero.__information_unit
+  realizationName := `Reg.D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss.Nonzero.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -173,7 +173,7 @@ def registration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Topology.MarkedQuadraticGauss
+    owner := `D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss
     definition := none
     coordinates := #[0, 1]
     readouts := #[{
@@ -255,8 +255,8 @@ def registration :
       (@normalized_twist_iff.{u,v})
       (DependentFamily.Realization (signature ObservationInputs.{u,v} (fun p => p.K)))
       Unit Unit where
-  unitName := `D5.S3.Topology.MarkedQuadraticGauss.normalized_twist_iff.__information_unit
-  realizationName := `Reg.D5.S3.Topology.MarkedQuadraticGauss.Normalized.family
+  unitName := `D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss.normalized_twist_iff.__information_unit
+  realizationName := `Reg.D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss.Normalized.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -275,7 +275,7 @@ def registration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Topology.MarkedQuadraticGauss
+    owner := `D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss
     definition := none
     coordinates := #[0, 1, 6, 7, 12]
     readouts := #[{
@@ -354,8 +354,8 @@ def registration :
       (@absolute_twist_iff.{u,v})
       (DependentFamily.Realization (signature ObservationInputs.{u,v} (fun p => p.K)))
       Unit Unit where
-  unitName := `D5.S3.Topology.MarkedQuadraticGauss.absolute_twist_iff.__information_unit
-  realizationName := `Reg.D5.S3.Topology.MarkedQuadraticGauss.Absolute.family
+  unitName := `D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss.absolute_twist_iff.__information_unit
+  realizationName := `Reg.D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss.Absolute.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -373,7 +373,7 @@ def registration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Topology.MarkedQuadraticGauss
+    owner := `D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss
     definition := none
     coordinates := #[0, 1, 6, 7, 12]
     readouts := #[{
@@ -454,8 +454,8 @@ def registration :
       (@response_mul_phase.{u,v})
       (DependentFamily.Realization (signature ObservationInputs.{u,v} (fun p => p.K)))
       Unit Unit where
-  unitName := `D5.S3.Topology.MarkedQuadraticGauss.response_mul_phase.__information_unit
-  realizationName := `Reg.D5.S3.Topology.MarkedQuadraticGauss.Translation.family
+  unitName := `D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss.response_mul_phase.__information_unit
+  realizationName := `Reg.D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss.Translation.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -474,7 +474,7 @@ def registration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Topology.MarkedQuadraticGauss
+    owner := `D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss
     definition := none
     coordinates := #[0, 1, 6, 7, 9]
     readouts := #[{
@@ -545,8 +545,8 @@ def registration :
       (@normalizedResponse_eq.{u,v})
       (DependentFamily.Realization (signature ObservationInputs.{u,v} (fun p => p.K)))
       Unit Unit where
-  unitName := `D5.S3.Topology.MarkedQuadraticGauss.normalizedResponse_eq.__information_unit
-  realizationName := `Reg.D5.S3.Topology.MarkedQuadraticGauss.Reciprocal.family
+  unitName := `D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss.normalizedResponse_eq.__information_unit
+  realizationName := `Reg.D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss.Reciprocal.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -564,7 +564,7 @@ def registration :
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Topology.MarkedQuadraticGauss
+    owner := `D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss
     definition := none
     coordinates := #[0, 1, 6, 7, 10]
     readouts := #[{
@@ -578,4 +578,4 @@ def registration :
   familyRecord := none
   options := #[]
 end Reciprocal
-end Reg.D5.S3.Topology.MarkedQuadraticGauss
+end Reg.D5.S3.Topology.QuadraticGauss.MarkedQuadraticGauss

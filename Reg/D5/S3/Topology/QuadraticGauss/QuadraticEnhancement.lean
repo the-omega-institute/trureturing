@@ -1,6 +1,6 @@
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.DependentFamily
-import D5.S3.Topology.QuadraticEnhancement
+import D5.S3.Topology.QuadraticGauss.QuadraticEnhancement
 import Mathlib.Algebra.Module.ULift
 import Mathlib.Algebra.Algebra.Bilinear
 import Mathlib.RingTheory.Finiteness.Basic
@@ -17,10 +17,10 @@ These are registration attempts, not claims of a successful runtime binding.
 
 noncomputable section
 
-namespace Reg.D5.S3.Topology.QuadraticEnhancement
+namespace Reg.D5.S3.Topology.QuadraticGauss.QuadraticEnhancement
 
 open LeanInformationAudit
-open _root_.D5.S3.Topology.QuadraticEnhancement
+open _root_.D5.S3.Topology.QuadraticGauss.QuadraticEnhancement
 open _root_.D5.S3.ConceptDynamics.InformationEscape
 
 universe u
@@ -184,9 +184,9 @@ def family : DependentFamily.Registration arena.{u} sourceScope.{u} where
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@Enhancement.normalized_injective_iff.{u})
     (DependentFamily.Realization signature.{u}) Unit Unit where
-  unitName := `D5.S3.Topology.QuadraticEnhancement.Enhancement.normalized_injective_iff.audit
+  unitName := `D5.S3.Topology.QuadraticGauss.QuadraticEnhancement.Enhancement.normalized_injective_iff.audit
   realizationName :=
-    `Reg.D5.S3.Topology.QuadraticEnhancement.NormalizedInjectivity.family
+    `Reg.D5.S3.Topology.QuadraticGauss.QuadraticEnhancement.NormalizedInjectivity.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -204,7 +204,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Topology.QuadraticEnhancement
+    owner := `D5.S3.Topology.QuadraticGauss.QuadraticEnhancement
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
@@ -261,9 +261,9 @@ def family : DependentFamily.Registration arena.{u} sourceScope.{u} where
 def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     (@Enhancement.absolute_injective_iff.{u})
     (DependentFamily.Realization signature.{u}) Unit Unit where
-  unitName := `D5.S3.Topology.QuadraticEnhancement.Enhancement.absolute_injective_iff.audit
+  unitName := `D5.S3.Topology.QuadraticGauss.QuadraticEnhancement.Enhancement.absolute_injective_iff.audit
   realizationName :=
-    `Reg.D5.S3.Topology.QuadraticEnhancement.AbsoluteInjectivity.family
+    `Reg.D5.S3.Topology.QuadraticGauss.QuadraticEnhancement.AbsoluteInjectivity.family
   realizationSource := none
   generated := false
   arena := .source ⟨arena⟩
@@ -281,7 +281,7 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   partialSensitivity := none
   escapeFrom := none
   sourceSelection := some {
-    owner := `D5.S3.Topology.QuadraticEnhancement
+    owner := `D5.S3.Topology.QuadraticGauss.QuadraticEnhancement
     definition := none
     coordinates := #[0, 3]
     readouts := #[{
@@ -304,4 +304,4 @@ No registration is asserted for that target here. The remaining public helper
 targets likewise have no completed source selection in this file.
 -/
 
-end Reg.D5.S3.Topology.QuadraticEnhancement
+end Reg.D5.S3.Topology.QuadraticGauss.QuadraticEnhancement

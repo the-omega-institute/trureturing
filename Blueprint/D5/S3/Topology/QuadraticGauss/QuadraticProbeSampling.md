@@ -8,9 +8,9 @@ Fix a finite-dimensional binary vector space H, a symmetric nondegenerate biline
 
 **Theorem 1.1 (The complete sharp absolute sample count).**
 
-Lean statement: `D5/S3/Topology/QuadraticProbeSampling.absolute_sampling_optimal`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.absolute_sampling_optimal`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticProbeSampling.absolute_sampling_optimal` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.absolute_sampling_optimal` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -20,9 +20,9 @@ The minimum is zero in dimension zero. In positive dimension it is n+1 for alter
 
 **Theorem 1.2 (A basis suffices for normalized phase samples).**
 
-Lean statement: `D5/S3/Topology/QuadraticProbeSampling.normalized_sampling_optimal`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.normalized_sampling_optimal`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticProbeSampling.normalized_sampling_optimal` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.normalized_sampling_optimal` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -32,9 +32,9 @@ Normalized response tuples identify the enhancement exactly when the probes span
 
 **Theorem 1.3 (Lower bounds for absolute sampling).**
 
-Lean statement: `D5/S3/Topology/QuadraticProbeSampling.absolute_sampling_lower`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.absolute_sampling_lower`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticProbeSampling.absolute_sampling_lower` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.absolute_sampling_lower` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -44,9 +44,9 @@ When n is positive, every identifying finite probe set has at least n points. If
 
 **Theorem 1.4 (The alternating bound is attained).**
 
-Lean statement: `D5/S3/Topology/QuadraticProbeSampling.alternating_absolute_optimal`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.alternating_absolute_optimal`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticProbeSampling.alternating_absolute_optimal` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.alternating_absolute_optimal` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -56,9 +56,9 @@ For positive n and alternating b, there is an identifying probe set with exactly
 
 **Theorem 1.5 (The nonalternating bound is attained).**
 
-Lean statement: `D5/S3/Topology/QuadraticProbeSampling.nonalternating_absolute_optimal`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.nonalternating_absolute_optimal`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticProbeSampling.nonalternating_absolute_optimal` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.nonalternating_absolute_optimal` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -68,9 +68,9 @@ If b is nonalternating, there is an identifying probe set with exactly n points.
 
 **Theorem 1.6 (Zero dimension needs no readings).**
 
-Lean statement: `D5/S3/Topology/QuadraticProbeSampling.zero_dimensional_absolute`
+Lean statement: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.zero_dimensional_absolute`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticProbeSampling.zero_dimensional_absolute` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.zero_dimensional_absolute` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -82,10 +82,10 @@ For a rank-two nonalternating Klein pairing the bound is two absolute readings; 
 
 ## References
 
-- Truth anchor: `D5/S3/Topology/QuadraticProbeSampling.absolute_sampling_lower`
-- Truth anchor: `D5/S3/Topology/QuadraticProbeSampling.absolute_sampling_optimal`
-- Truth anchor: `D5/S3/Topology/QuadraticProbeSampling.alternating_absolute_optimal`
-- Truth anchor: `D5/S3/Topology/QuadraticProbeSampling.nonalternating_absolute_optimal`
-- Truth anchor: `D5/S3/Topology/QuadraticProbeSampling.normalized_sampling_optimal`
-- Truth anchor: `D5/S3/Topology/QuadraticProbeSampling.zero_dimensional_absolute`
-- Dependency: [D5/S3/Topology/QuadraticEnhancement](QuadraticEnhancement.md)
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.absolute_sampling_lower`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.absolute_sampling_optimal`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.alternating_absolute_optimal`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.nonalternating_absolute_optimal`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.normalized_sampling_optimal`
+- Truth anchor: `D5/S3/Topology/QuadraticGauss/QuadraticProbeSampling.zero_dimensional_absolute`
+- Dependency: [D5/S3/Topology/QuadraticGauss/QuadraticEnhancement](QuadraticEnhancement.md)
