@@ -7,11 +7,22 @@
    digest: The corrected face-cofactor ordering gives a true strict full-turn bound for each shared owner of the 160-tet carrier. -/
 import D5.S3.Geometry.Hyperideal.PhysicalCap.CFMPPhysicalWinding
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 open Real CFMPAngleWind CFMPMixedSplice CFMPPhysicalCorner CFMPPhysicalWind CFMPPhysicalLinked
 namespace CFMPActualFaceOrder
 
-/-- The public 26-by-16 exact table is consumed by the continuous physical box bound. -/
+private def reverseCorners : List Nat → List Nat
+  | [x,a,b,d,e] => [x,e,d,b,a]
+  | xs => xs
+
+private theorem checkedReuse :
+    (rationalDirections.all fun q =>
+      decide (q ∈ physicalDirections ∨ (reverseCorners q.1,q.2) ∈ physicalDirections)) = true := by
+  decide
+
+/-- The two ledgers differ only by a reflection on two five-length tuples.
+The fixed-edge Gram expression is invariant under that reflection. -/
 private theorem true_sector_angle_lower (x A B D E : ℕ) (p : ℤ)
     (hmem : ([x,A,B,D,E], p) ∈ rationalDirections)
     (o a b d e : ℝ) (hx : 1 ≤ raw x) (ho : 1 ≤ o)
@@ -19,22 +30,15 @@ private theorem true_sector_angle_lower (x A B D E : ℕ) (p : ℤ)
     (hd : 1 ≤ d ∧ d ≤ raw D) (he : 1 ≤ e ∧ e ≤ raw E) :
     angle 10000 p ≤ arccos (linP (raw x) o a b d e /
        sqrt (linkQ (raw x) a b * linkQ (raw x) d e)) := by
-  have hh := List.all_eq_true.mp rational_pattern_checks.2 _ hmem
-  change ((choices A).all fun i => (choices B).all fun j =>
-    (choices D).all fun k => (choices E).all fun l => lowerCorner x i j k l p) = true at hh
-  have H (i j k l : Bool) :=
-    intCorner_pass x (pick A i) (pick B j) (pick D k) (pick E l) p
-      (List.all_eq_true.mp (List.all_eq_true.mp (List.all_eq_true.mp
-        (List.all_eq_true.mp hh _ (pick_mem A i)) _ (pick_mem B j)) _
-        (pick_mem D k)) _ (pick_mem E l))
-  have base := H false false false false
-  have H' (i j k l : Bool) : pass (cos (angle 10000 p)) (raw x) 1
-      (edgeEnd (raw A) i) (edgeEnd (raw B) j) (edgeEnd (raw D) k) (edgeEnd (raw E) l) := by
-    simpa only [raw_pick] using (H i j k l).2.2.2
-  have hcos := physical_corner_box_bound (cos (angle 10000 p)) (raw x) o a b d e
-    (raw A) (raw B) (raw D) (raw E) base.2.1 base.2.2.1 hx ho ha hb hd he H'
-  have hAngle := angle_range (D := 10000) (by decide) base.1
-  simpa only [arccos_cos hAngle.1.le hAngle.2.le] using Real.arccos_le_arccos hcos
+  have hh := of_decide_eq_true (List.all_eq_true.mp checkedReuse _ hmem)
+  rcases hh with same | reversed
+  · exact physical_sector_angle_lower x A B D E p same o a b d e hx ho ha hb hd he
+  · have h := physical_sector_angle_lower x E D B A p
+        (by simpa [reverseCorners] using reversed) o e d b a hx ho he hd hb ha
+    have hP : linP (raw x) o e d b a = linP (raw x) o a b d e := by unfold linP; ring
+    have hQ : linkQ (raw x) e d * linkQ (raw x) b a =
+        linkQ (raw x) a b * linkQ (raw x) d e := by unfold linkQ; ring
+    rwa [hP,hQ] at h
 
 theorem directionLookup_mem (w : List Nat) (hp : 0 < directionLookup w) :
     (w, directionLookup w) ∈ rationalDirections := by
@@ -102,7 +106,7 @@ theorem true_owner_prefix_full_turn (L : Nat × Nat × Nat → ℝ)
     2 * π < ((physicalPrefixTimes v row).map (trueOwnerAngle L u v)).sum := by
   apply (literal_mixed_surrogate_prefix_angles u v row hm).trans_le
   rw [ownerWord, List.map_map]
-  apply map_sum_le
+  apply List.sum_le_sum
   intro t ht
   exact true_owner_local L u v t (true_prefix_lookup_pos u v row hm t ht) (hAtCap t ht) (hbox t ht)
 

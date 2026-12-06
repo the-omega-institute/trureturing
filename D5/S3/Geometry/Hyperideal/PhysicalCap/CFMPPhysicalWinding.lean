@@ -60,7 +60,7 @@ namespace CFMPPhysicalLinked
 
 noncomputable def raw (n : ℤ) : ℝ := (n : ℝ) / 20
 
-theorem intCorner_pass (x a b d e p : ℤ)
+private theorem intCorner_pass (x a b d e p : ℤ)
     (h : lowerCorner x a b d e p = true) :
     0 < p ∧ 0 ≤ cos (angle 10000 p) ∧
     (cos (angle 10000 p))^2 ≤ 1 ∧
@@ -104,12 +104,12 @@ theorem intCorner_pass (x a b d e p : ℤ)
     apply (div_le_div_iff₀ (by norm_num) hd).mpr
     nlinarith only [hz]
 
-def pick (n : ℤ) (i : Bool) : ℤ := if i then n else 20
+private def pick (n : ℤ) (i : Bool) : ℤ := if i then n else 20
 
-theorem pick_mem (n : ℤ) (i : Bool) : pick n i ∈ choices n := by
+private theorem pick_mem (n : ℤ) (i : Bool) : pick n i ∈ choices n := by
   cases i <;> simp [pick,choices]
 
-theorem raw_pick (n : ℤ) (i : Bool) : raw (pick n i) = edgeEnd (raw n) i := by
+private theorem raw_pick (n : ℤ) (i : Bool) : raw (pick n i) = edgeEnd (raw n) i := by
   cases i <;> norm_num [pick,raw,edgeEnd]
 
 /-- The public 26-by-16 exact table is consumed by the continuous physical box bound. -/
@@ -197,7 +197,7 @@ private theorem physical_owner_local (L : Nat × Nat × Nat → ℝ) (u v t : Na
     rw [hc]
     simpa only [← hword, ← hAtCap] using h
 
-theorem map_sum_le {α : Type} (xs : List α) (f g : α → ℝ)
+private theorem map_sum_le {α : Type} (xs : List α) (f g : α → ℝ)
     (h : ∀ x ∈ xs, f x ≤ g x) : (xs.map f).sum ≤ (xs.map g).sum := by
   induction xs with
   | nil => simp
