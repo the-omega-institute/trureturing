@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/FunctionalBatch/Coefficient
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none -/
+   utility: none
+   digest: At order 2^ell with ell at least two and positive dimension, the direct coefficient is nonzero at total demand one above the projective count. -/
 
 module
 

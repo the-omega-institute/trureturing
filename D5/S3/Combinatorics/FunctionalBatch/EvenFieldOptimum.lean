@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/FunctionalBatch/EvenFieldOptimum
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none -/
+   utility: none
+   digest: For even field order at least four and dimension at least three, doubling the projective points attains the least full-rank length for one more request than points. -/
 
 module
 

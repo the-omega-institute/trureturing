@@ -3,7 +3,8 @@
    mirror-B: D5/B/S3/Combinatorics/FunctionalBatch/ProjectiveOrbit
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: none -/
+   utility: none
+   digest: Translation on scalar orbits gives a projective determinant formula and a nonzero demand coefficient. -/
 
 module
 
