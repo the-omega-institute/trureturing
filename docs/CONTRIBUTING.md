@@ -392,7 +392,7 @@ The release supplies macOS arm64 and Linux x86-64 workers. The installer
 verifies the executable against the main checkout's committed platform checksum and installs it in the Git common directory.
 From the checkout root, `make worktree-maintenance-notify` queues a request and
 `make worktree-maintenance-status` shows the installed provider and last result.
-In the tools directory, `worktree-maintenance-run` runs one sweep. To restore the previous worker use
+Run one sweep with `make worktree-maintenance-run` from any checkout. To restore the previous worker use
 `make -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy`.
 Remove the service with `make -C tools worktree-maintenance-uninstall`.
 
