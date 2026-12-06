@@ -2471,14 +2471,14 @@ cofaces. At rank seven, the four-face carrier's three added triangles form a
 common seam, four labels, or a five-label strip. Signed reverse links exclude
 all three and the carriers with five through seven faces.
 
-At rank eight, spanning carriers and seven-face carriers are excluded. A five-face
-carrier with an original universal anchor reduces to four labels or a strip.
-The first case uses a full primitive. In the strip, subtracting two original
-reverse links cancels the terminal face's mixed tetrahedra. The remaining
-matching term adjusts only its own coefficient. The four- and six-face
-configurations and the full 22-vertex obstruction remain open.
+At rank eight, spanning and seven-face carriers are excluded. Five-face
+carriers with a universal anchor are excluded by the four-label primitive
+and signed reverse-link arguments. For an ordinary nine-vertex six-face
+torus with two nonuniversal apices, signed period flow around the link of
+the missed label excludes confinement to the two added faces. A remaining
+carrier of this type uses a transverse edge lying in no exterior face.
 
-[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Rank-eight spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Rank-eight five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230)
+[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face confinement proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7461513586)
 
 ### Higher localization chain ranks with minimal apex supports
 
