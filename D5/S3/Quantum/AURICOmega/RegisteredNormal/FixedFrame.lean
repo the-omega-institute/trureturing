@@ -111,6 +111,7 @@ public theorem displacement_gram_eq_neg_symmetric (p u v : Quaternion) :
   let DV := (coordinatesSub (P.mul V) (V.mul P)).mul P.conj
   (DU.dot DV).sound (Expr.zero.sub ((P.dot P).mul ((DU.dot V).add (DV.dot U)))) values rfl
 
+set_option maxHeartbeats 1600000 in
 set_option allowUnsafeReducibility true in
 attribute [local semireducible] Omega.Nat.add Omega.Nat.mul Omega.Int.subNatNat in
 /-- Centering the directed reading by the displacement Gram retains the oriented
@@ -134,6 +135,7 @@ public theorem centered_displacement_dot (p u v : Quaternion) :
   let rhs := (two.mul two).mul (m.mul (P.w.mul (coordinateVolume P U V)))
   lhs.sound rhs values rfl
 
+set_option maxHeartbeats 1600000 in
 set_option allowUnsafeReducibility true in
 attribute [local semireducible] Omega.Nat.add Omega.Nat.mul Omega.Int.subNatNat in
 private theorem displacement_after_translation (start p u : Quaternion) :
