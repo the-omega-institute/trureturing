@@ -2,7 +2,7 @@
    generality: I
    mirror-B: D5/B/S3/Combinatorics/MeshPattern/MeshD006D016D020
    mirror-E: none(waiver:external-open-problem-resolution)
-   anchors: [D5/S3/Combinatorics/MeshPattern/MeshD004]
+   anchors: [lake/module/D5.S3.Combinatorics.MeshPattern.MeshD004]
    utility: none
    digest: Three explicit count-preserving bijections on 132-avoiding permutations. -/
 
