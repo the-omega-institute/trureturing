@@ -23,8 +23,6 @@ def observed (r : V → V → Prop) (s : H → H → Prop)
     (a : W → V) (b : W → H) (x y : V) : Prop :=
   r x y ∨ ∃ i j, x = a i ∧ y = a j ∧ EqvGen s (b i) (b j)
 
-def classes {A : Type*} (s : A → A → Prop) : Setoid A :=
-  ⟨EqvGen s, ⟨EqvGen.refl, fun h => EqvGen.symm _ _ h, fun h k => EqvGen.trans _ _ _ h k⟩⟩
 
 variable (r : V → V → Prop) (s : H → H → Prop) (a : W → V) (b : W → H)
 
@@ -33,8 +31,8 @@ Neither connectedness nor attachment of all hidden components is required. -/
 theorem exact_visible (x y : V) :
     EqvGen (network r s a b) (.inl x) (.inl y) ↔ EqvGen (observed r s a b) x y := by
   classical
-  let O := classes (observed r s a b)
-  let S := classes s
+  let O := EqvGen.setoid (observed r s a b)
+  let S := EqvGen.setoid s
   let portFor (q : Quotient S) := ∃ w, Quotient.mk S (b w) = q
   let label (q : Quotient S) : Quotient O ⊕ Quotient S :=
     if h : portFor q then .inl (Quotient.mk O (a (Classical.choose h))) else .inr q

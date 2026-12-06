@@ -149,34 +149,8 @@ theorem actualPortJoin (a b : Kind) :
   exact ⟨fun e => (h _ _ _ _).mp (congrArg Subtype.val e),
     fun e => Subtype.ext ((h _ _ _ _).mpr e)⟩
 
-def rawWord : List (Fin 64) → Block Port
-  | [] => state 0
-  | w::xs => join (tile w) (rawWord xs) seam outerPort
-
-/-- All physical open words, with no maximum length and each tile retaining its
-original 24 raw flags, have the same exterior signature as the three-state fold. -/
-theorem actualWordSig (xs : List (Fin 64)) :
-    sig (rawWord xs) = sig (state (xs.foldr (fun w k => joinKind (returnType w) k) 0)) := by
-  induction xs with
-  | nil => rfl
-  | cons w xs ih =>
-    simp only [rawWord,List.foldr_cons]
-    exact (joinCongr (physicalTileSig w) ih seam outerPort).trans (actualPortJoin _ _)
-
-theorem rawCenterExterior {V W : Type*} (r : V → V → Prop)
-    (attachCenter : W → V) (ports : W → Port) (xs : List (Fin 64)) (x y : V) :
-    EqvGen (network r (rawWord xs).step attachCenter ((rawWord xs).pin ∘ ports)) (.inl x) (.inl y) ↔
-    let B := state (xs.foldr (fun w k => joinKind (returnType w) k) 0)
-    EqvGen (network r B.step attachCenter (B.pin ∘ ports)) (.inl x) (.inl y) := by
-  dsimp only
-  apply substitute
-  intro i j
-  exact Iff.of_eq (congrFun (congrFun (actualWordSig xs) (ports i)) (ports j))
-
 #print axioms physicalTileSig
 #print axioms actualPortJoin
-#print axioms actualWordSig
-#print axioms rawCenterExterior
 end DiamondExterior
 
 
@@ -187,7 +161,7 @@ open D5.S3.Combinatorics.FacialRandomEmbeddings.MarkedDiamondContraction.Diamond
 def coreKind (xs : List (Fin 64)) : Kind :=
   xs.foldr (fun w k => joinKind (returnType w) k) 0
 
-theorem coreKind_count (xs : List (Fin 64)) :
+private theorem coreKind_count (xs : List (Fin 64)) :
     coreKind xs = encoded (caps (xs.map returnType)) (swaps (xs.map returnType)) := by
   have h : coreKind xs = (foldConnector (xs.map returnType)).1 := by
     induction xs with
@@ -280,14 +254,29 @@ theorem backwardRawWire {J : Type} (next : J ≃ J) (w : J → Fin 64) (j : J) (
   have g := (leftPinChart (w (next j)) i).2
   simp only [wireStart, wireEnd, Function.comp_apply, Equiv.symm_apply_apply, h, g, and_self]
 
-theorem ownedMarksExact (center w : Fin 64) (ws : List (Fin 64)) (i : Fin 6) :
-    EqvGen (sealCenter center (rawConsWord w ws)) (.inl (markA i)) (.inl (markB i)) ↔
-    EqvGen (sealCenter center (state (coreKind (w :: ws)))) (.inl (markA i)) (.inl (markB i)) :=
-  sealNonemptyExact center w ws _ _
+/-- The exact observable count for the six original ownership probes. -/
+noncomputable def ownedMarkCount (center : Fin 64) (exterior : Block Port) : ℕ := by
+  classical
+  exact (Finset.univ.filter (fun i : Fin 6 =>
+    EqvGen (sealCenter center exterior) (.inl (markA i)) (.inl (markB i)))).card
+
+/-- The old marks occur with the same multiplicity under the closed-form exterior
+state, for all nonempty exterior words. -/
+theorem ownedMarkCountExact (center w : Fin 64) (ws : List (Fin 64)) :
+    let types := (w :: ws).map returnType
+    ownedMarkCount center (rawConsWord w ws) =
+      ownedMarkCount center (state (encoded (caps types) (swaps types))) := by
+  dsimp only
+  rw [← coreKind_count (w :: ws)]
+  classical
+  unfold ownedMarkCount
+  congr 1
+  ext i
+  simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using
+    sealNonemptyExact center w ws (markA i) (markB i)
 
 #print axioms forwardRawWire
 #print axioms backwardRawWire
-#print axioms coreKind_count
 #print axioms sealNonemptyExact
-#print axioms ownedMarksExact
+#print axioms ownedMarkCountExact
 end DiamondExterior
