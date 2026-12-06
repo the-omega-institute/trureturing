@@ -252,47 +252,6 @@ private instance (k : Kind) (p : Cut) : Decidable (Good (Domain k) (localPath k)
   unfold Good
   infer_instance
 
-private theorem template_bounds {k : Kind} (hk : Allowed k) {p : Cut}
-    (hp : Domain k p) :
-    0 ≤ p.x ∧ p.x ≤ 8 ∧ 0 ≤ p.y ∧ p.y ≤ 8 ∧ 0 ≤ p.z ∧ p.z ≤ 8 := by
-  cases k <;> simp only [Allowed, Domain, Residual, Lattice] at * <;> omega
-
--- The certificate checks all bounded local coordinates; the bounds lemma
--- is what permits its use for integer coordinates.
-private theorem template_certificate (k : Kind) (hk : Allowed k) :
-    ∀ x y z : Fin 9, Domain k ⟨x, y, z⟩ →
-      Good (Domain k) (localPath k) ⟨x, y, z⟩ := by
-  cases k with
-  | base => decide +kernel
-  | lower B c =>
-    simp only [Allowed] at hk
-    rcases hk.1 with h | h <;> subst B <;>
-      have hc : c = 2 ∨ c = 4 ∨ c = 6 ∨ c = 8 := by omega
-    all_goals rcases hc with h | h | h | h <;> subst c <;>
-      first | (exfalso; omega) | decide +kernel
-  | lowerTop => decide +kernel
-  | upper B =>
-    simp only [Allowed] at hk
-    rcases hk with h | h <;> subst B <;> decide +kernel
-  | later c =>
-    simp only [Allowed] at hk
-    rcases hk with h | h | h <;> subst c <;> decide +kernel
-  | straightY => decide +kernel
-  | straightZ => decide +kernel
-
-private theorem localPath_good {k : Kind} (hk : Allowed k) {p : Cut}
-    (hp : Domain k p) : Good (Domain k) (localPath k) p := by
-  obtain ⟨hx, hx', hy, hy', hz, hz'⟩ := template_bounds hk hp
-  let x : Fin 9 := ⟨p.x.toNat, by omega⟩
-  let y : Fin 9 := ⟨p.y.toNat, by omega⟩
-  let z : Fin 9 := ⟨p.z.toNat, by omega⟩
-  have he : (⟨(x : ℕ), (y : ℕ), (z : ℕ)⟩ : Cut) = p := by
-    cases p
-    simp_all [x, y, z]
-  have h := template_certificate k hk x y z
-  rw [he] at h
-  exact h hp
-
 private def pairBase (x : ℤ) : ℤ := 2 * ((x - 1) / 2)
 
 private def firstWidth (L a : ℤ) : ℤ :=
@@ -573,7 +532,9 @@ private def pairedPath (L : ℤ) (p : Cut) : Path :=
   fun j => translate o (localPath k (relative o p) j)
 
 private theorem pairedPath_good {L : ℤ} {p : Cut} (hL : 12 ≤ L) (hm : L % 4 = 0)
-    (hp : Residual L p) (hx : 0 < p.x) :
+    (hp : Residual L p) (hx : 0 < p.x)
+    (localGood : ∀ {k : Kind} {q : Cut}, Allowed k → Domain k q →
+      Good (Domain k) (localPath k) q) :
     Good (fun q => Residual L q ∧ 0 < q.x) (pairedPath L) p := by
   generalize hc : chartAt L p = chart
   obtain ⟨k', o'⟩ := chart
@@ -581,7 +542,7 @@ private theorem pairedPath_good {L : ℤ} {p : Cut} (hL : 12 ≤ L) (hm : L % 4 
   rw [hc] at h
   obtain ⟨hk, hD, hr⟩ := h
   dsimp only at hk hD hr
-  obtain ⟨⟨j,hj⟩, hdom, hstep, hsame⟩ := localPath_good hk hD
+  obtain ⟨⟨j,hj⟩, hdom, hstep, hsame⟩ := localGood hk hD
   have hpath : pairedPath L p = fun j => translate o' (localPath k' (relative o' p) j) := by
     simp [pairedPath, hc]
   refine ⟨⟨j, ?_⟩, ?_, ?_, ?_⟩
@@ -826,9 +787,44 @@ and each vertex of that path selects the same absolute path. -/
 theorem select_good {L : ℤ} {p : Cut} (hmin : 8 ≤ L) (hm : L % 4 = 0)
     (hp : Residual L p) :
     Good (Residual L) (select L) p := by
+  -- The base lattice and the translated charts share the same bounded checks.
+  have templateGood (k : Kind) (hk : Allowed k) :
+      ∀ x y z : Fin 9, Domain k ⟨x, y, z⟩ →
+        Good (Domain k) (localPath k) ⟨x, y, z⟩ := by
+    cases k with
+    | base => decide +kernel
+    | lower B c =>
+      simp only [Allowed] at hk
+      rcases hk.1 with h | h <;> subst B <;>
+        have hc : c = 2 ∨ c = 4 ∨ c = 6 ∨ c = 8 := by omega
+      all_goals rcases hc with h | h | h | h <;> subst c <;>
+        first | (exfalso; omega) | decide +kernel
+    | lowerTop => decide +kernel
+    | upper B =>
+      simp only [Allowed] at hk
+      rcases hk with h | h <;> subst B <;> decide +kernel
+    | later c =>
+      simp only [Allowed] at hk
+      rcases hk with h | h | h <;> subst c <;> decide +kernel
+    | straightY => decide +kernel
+    | straightZ => decide +kernel
+  have localGood {k : Kind} (hk : Allowed k) {p : Cut}
+      (hp : Domain k p) : Good (Domain k) (localPath k) p := by
+    have hb : 0 ≤ p.x ∧ p.x ≤ 8 ∧ 0 ≤ p.y ∧ p.y ≤ 8 ∧ 0 ≤ p.z ∧ p.z ≤ 8 := by
+      cases k <;> simp only [Allowed, Domain, Residual, Lattice] at * <;> omega
+    obtain ⟨hx, hx', hy, hy', hz, hz'⟩ := hb
+    let x : Fin 9 := ⟨p.x.toNat, by omega⟩
+    let y : Fin 9 := ⟨p.y.toNat, by omega⟩
+    let z : Fin 9 := ⟨p.z.toNat, by omega⟩
+    have he : (⟨(x : ℕ), (y : ℕ), (z : ℕ)⟩ : Cut) = p := by
+      cases p
+      simp_all [x, y, z]
+    have h := templateGood k hk x y z
+    rw [he] at h
+    exact h hp
   by_cases hbase : L = 8
   · subst L
-    have h := localPath_good (k := .base) trivial hp
+    have h := localGood (k := .base) trivial hp
     have he : select 8 = localPath .base := by funext q; simp [select]
     rw [he]
     exact h
@@ -861,7 +857,7 @@ theorem select_good {L : ℤ} {p : Cut} (hmin : 8 ≤ L) (hm : L % 4 = 0)
           rw [originalRibbon_eq hmin hm (hv i).1 (hv i).2.1 (hv i).2.2]
           exact hsame i
     · have hpos : 0 < p.x := by have := hp.1; unfold Lattice at this; omega
-      obtain ⟨hmem, hv, hstep, hsame⟩ := pairedPath_good hL hm hp hpos
+      obtain ⟨hmem, hv, hstep, hsame⟩ := pairedPath_good hL hm hp hpos localGood
       have hsel : select L p = pairedPath L p := by simp [select, hbase, hx]
       refine ⟨?_, ?_, ?_, ?_⟩
       · rw [hsel]; exact hmem
