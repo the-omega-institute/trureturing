@@ -562,35 +562,8 @@ jobs:
           MISE_CEILING_PATHS: ${{ github.workspace }}
           MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
         run: |
-          control="$RUNNER_TEMP/benchmark-controller"
           source "$RUNNER_TEMP/benchmark-native-env"
-          area="$RUNNER_TEMP/bench"
-          test -z "$(git ls-files -- tools)"
-          test ! -e Meta/lean-report-slot && test ! -L Meta/lean-report-slot
-          mkdir -p build
-          stage=$(mktemp -d "$PWD/build/benchmark-round.XXXXXX")
-          if [[ -e tools || -L tools ]]; then
-            mv -- tools "$stage/tools"
-          fi
-          restore() {
-            rm -rf -- tools Meta/lean-report-slot
-            if [[ -e "$stage/tools" || -L "$stage/tools" ]]; then
-              mv -- "$stage/tools" tools
-            fi
-            if [[ -e "$stage/tools-release.json" || -L "$stage/tools-release.json" ]]; then
-              mv -- "$stage/tools-release.json" Meta/tools-release.json
-            fi
-            rmdir "$stage"
-          }
-          trap restore EXIT
-          if [[ -e Meta/tools-release.json || -L Meta/tools-release.json ]]; then
-            mv -- Meta/tools-release.json "$stage/tools-release.json"
-          fi
-          test -d "$area/prepared-lake-config" && test ! -L "$area/prepared-lake-config"
-          mkdir -p tools/lean-inspector-reg/.lake
-          cp -R -p "$area/prepared-lake-config" tools/lean-inspector-reg/.lake/config
-          mkdir Meta/lean-report-slot
-          cp "$control/Meta/lean-report-slot/mise.toml" Meta/lean-report-slot/mise.toml
+          export BENCH_ROUND_SLOT_PROFILE="$RUNNER_TEMP/benchmark-controller/Meta/lean-report-slot/mise.toml"
           args=(round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
           if [[ "$REQUEST_CGROUP" == true ]]; then
             /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure-native "$BENCH_ROUND" "${args[@]}"
