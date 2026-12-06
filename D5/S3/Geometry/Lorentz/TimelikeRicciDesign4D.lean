@@ -240,14 +240,11 @@ private theorem castCoefficients (i : Fin 16) (j : Fin 20) :
       coefficients (fun k => (electric i k : ℝ)) (fun k => (magnetic i k : ℝ)) j := by
   fin_cases j <;> simp [readingReal, readingMatrix, coefficients]
 
-private noncomputable def pairEval (A : Matrix PairIndex PairIndex ℝ) (x y : Fin 3 → ℝ) : ℝ :=
-  ∑ i : PairIndex, ∑ j : PairIndex, A i j * Sum.elim x y i * Sum.elim x y j
-
 private theorem pairEval_coordinates (A : Matrix PairIndex PairIndex ℝ)
     (hs : ∀ i j, A i j = A j i)
     (hb : A (.inl 2) (.inr 2) = -A (.inl 0) (.inr 0) - A (.inl 1) (.inr 1))
     (x y : Fin 3 → ℝ) :
-    pairEval A x y =
+    pairBilinear A (Sum.elim x y) (Sum.elim x y) =
       dotProduct (coefficients x y)
         ![A (.inl 0) (.inl 0), A (.inl 0) (.inl 1), A (.inl 0) (.inl 2),
           A (.inl 1) (.inl 1), A (.inl 1) (.inl 2), A (.inl 2) (.inl 2),
@@ -260,7 +257,7 @@ private theorem pairEval_coordinates (A : Matrix PairIndex PairIndex ℝ)
           (A (.inl 0) (.inr 1) + A (.inl 1) (.inr 0))/2,
           (A (.inl 0) (.inr 2) + A (.inl 2) (.inr 0))/2,
           (A (.inl 1) (.inr 2) + A (.inl 2) (.inr 1))/2] := by
-  simp only [pairEval, Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero, Sum.elim_inl,
+  simp only [pairBilinear, Fintype.sum_sum_type, Fin.sum_univ_succ, Fin.sum_univ_zero, Sum.elim_inl,
     Sum.elim_inr, dotProduct, coefficients, Matrix.cons_val_zero, Matrix.cons_val_succ,
     add_zero]
   have h1 : ((0 : Fin 2).succ : Fin 3) = 1 := rfl
@@ -271,11 +268,12 @@ private theorem pairEval_coordinates (A : Matrix PairIndex PairIndex ℝ)
   ring
 
 private theorem evaluate_coordinates (R : AlgebraicCurvature4) (x y : Fin 3 → ℝ) :
-    pairEval R.val x y = dotProduct (coefficients x y) (coordinates R) :=
+    pairBilinear R.val (Sum.elim x y) (Sum.elim x y) = dotProduct (coefficients x y) (coordinates R) :=
   pairEval_coordinates R.val (symm R) (by linarith [bianchiTrace R]) x y
 
 private noncomputable def readings (R : AlgebraicCurvature4) (i : Fin 16) : ℝ :=
-  pairEval R.val (fun j => electric i j) (fun j => magnetic i j)
+  let b := Sum.elim (fun j => (electric i j : ℝ)) (fun j => (magnetic i j : ℝ))
+  pairBilinear R.val b b
 
 private theorem readings_coordinates (R : AlgebraicCurvature4) :
     readings R = readingReal *ᵥ coordinates R := by
@@ -331,16 +329,12 @@ private theorem endpointTimelike : ∀ n : Fin 16,
     futureTimelikeRational (firstEndpoint n) ∧ futureTimelikeRational (secondEndpoint n) ∧
       futureTimelikeRational (secondEndpoint n - firstEndpoint n) := by decide +kernel
 
-private def orientedPair (v w : Fin 4 → ℚ) : PairIndex → ℚ
-  | .inl i => v 0 * w i.succ - v i.succ * w 0
-  | .inr i => let a := ![2, 3, 1] i; let b := ![3, 1, 2] i; v a * w b - v b * w a
-
-private instance (n : Fin 16) (i : PairIndex) : Decidable
-    (orientedPair (firstEndpoint n) (secondEndpoint n) i = Sum.elim (xRat n) (yRat n) i) :=
+private noncomputable instance (n : Fin 16) (i : PairIndex) : Decidable
+    (wedge (firstEndpoint n) (secondEndpoint n) i = Sum.elim (xRat n) (yRat n) i) :=
   inferInstanceAs (Decidable (_ = (_ : ℚ)))
 
 private theorem endpointBivector : ∀ n : Fin 16, ∀ i : PairIndex,
-    orientedPair (firstEndpoint n) (secondEndpoint n) i = Sum.elim (xRat n) (yRat n) i := by
+    wedge (firstEndpoint n) (secondEndpoint n) i = Sum.elim (xRat n) (yRat n) i := by
   decide +kernel
 
 /-- The sectional curvature profile on the sixteen rational pairs. -/
@@ -351,35 +345,28 @@ noncomputable def sectionalCoefficient (R : AlgebraicCurvature4) (n : Fin 16) : 
 private theorem sectionalCoefficient_eq_readings (R : AlgebraicCurvature4) :
     sectionalCoefficient R = readings R := by
   funext n
-  rw [sectionalCoefficient, readings, pairEval]
+  rw [sectionalCoefficient, readings, tidal]
   let f := fun i => (firstEndpoint n i : ℝ)
   let g := fun i => (secondEndpoint n i : ℝ)
   let b := Sum.elim (fun i => (electric n i : ℝ)) (fun i => (magnetic n i : ℝ))
-  let p : PairIndex → Fin 4 := Sum.elim (fun _ => 0) (fun i => ![2, 3, 1] i)
-  let q : PairIndex → Fin 4 := Sum.elim Fin.succ (fun i => ![3, 1, 2] i)
-  change ∑ i : PairIndex, ∑ j : PairIndex,
-      R.val i j * (g (p i) * f (q i) - g (q i) * f (p i)) *
-        (g (p j) * f (q j) - g (q j) * f (p j)) = ∑ i, ∑ j, R.val i j * b i * b j
-  have hw (i : PairIndex) : g (p i) * f (q i) - g (q i) * f (p i) = -b i := by
+  change pairBilinear R.val (wedge g f) (wedge g f) = pairBilinear R.val b b
+  have hw (i : PairIndex) : wedge g f i = -b i := by
+    have hi := congrArg (Rat.cast : ℚ → ℝ) (endpointBivector n i)
+    unfold wedge at hi ⊢
+    change _ = -(b i)
+    push_cast at hi
     cases i with
-    | inl i =>
-      have hi := congrArg (Rat.cast : ℚ → ℝ) (endpointBivector n (.inl i))
-      simp only [orientedPair, Sum.elim_inl, xRat] at hi
-      push_cast at hi
-      change g 0 * f i.succ - g i.succ * f 0 = -b (.inl i)
-      simp only [b, Sum.elim_inl]
+    | inl j =>
+      simp only [b, Sum.elim_inl, xRat] at hi ⊢
       dsimp [f, g]
-      rw [← hi]
-      ring
-    | inr i =>
-      have hi := congrArg (Rat.cast : ℚ → ℝ) (endpointBivector n (.inr i))
-      simp only [orientedPair, Sum.elim_inr, yRat] at hi
       push_cast at hi
-      simp only [p, q, b, Sum.elim_inr]
+      simpa only [neg_sub, mul_comm] using congrArg Neg.neg hi
+    | inr j =>
+      simp only [b, Sum.elim_inr, yRat] at hi ⊢
       dsimp [f, g]
-      rw [← hi]
-      ring
-  simp only [hw, mul_neg, neg_mul, neg_neg]
+      push_cast at hi
+      simpa only [neg_sub, mul_comm] using congrArg Neg.neg hi
+  simp only [pairBilinear, hw, mul_neg, neg_mul, neg_neg]
 
 private theorem sixteenTimelikeSectionalsRecover (R S : AlgebraicCurvature4)
     (h : sectionalCoefficient R = sectionalCoefficient S) : ricci R = ricci S := by
