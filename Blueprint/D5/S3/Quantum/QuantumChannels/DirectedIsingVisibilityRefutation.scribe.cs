@@ -7,7 +7,7 @@ internal sealed class DirectedIsingVisibilityRefutationDocument : IScribeDocumen
     private const string Module = "D5/S3/Quantum/QuantumChannels/DirectedIsingVisibilityRefutation.";
 
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/QuantumChannels/anonymous2026classicalfeedback");
+        LibraryNoteRef.Create("D5/L/QuantumFeedback/anonymous2026classicalfeedback");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Can fixed-direction classical feedback reach the signalling lower bound for every dephased two-qubit phase gate?",

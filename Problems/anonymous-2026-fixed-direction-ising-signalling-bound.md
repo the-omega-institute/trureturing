@@ -12,7 +12,7 @@ motivation_gids:
 
 ## Problem
 
-The paper asks, “Whether the bound is the exact fixed-direction optimum is left open.” Can an Alice-to-Bob classical simulator approach the signalling bound of Proposition 6 for every choice of gate and calibrated final dephasing? The lower bound itself follows from Alice’s marginal. The explicit question asks whether it always gives the optimum. [Source and locator](../Library/QuantumChannels/anonymous2026classicalfeedback.md)
+The paper asks, “Whether the bound is the exact fixed-direction optimum is left open.” Can an Alice-to-Bob classical simulator approach the signalling bound of Proposition 6 for every choice of gate and calibrated final dephasing? The lower bound itself follows from Alice’s marginal. The explicit question asks whether it always gives the optimum. [Source and locator](../Library/QuantumFeedback/anonymous2026classicalfeedback.md)
 
 ## Motivation
 
