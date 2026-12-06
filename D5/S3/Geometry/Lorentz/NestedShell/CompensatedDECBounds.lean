@@ -97,7 +97,7 @@ private theorem energy_derivatives {y : ℝ} (hy : 0<y) (h1 : y<1) (S : Pair y) 
   have hrr : HasDerivAt (rootRate S) (y*(1-y)/(vac y S.x)^3) 0 := by
     have h := (((((hasDerivAt_id (0:ℝ)).const_sub S.x).const_mul (-y)).div (vac_deriv hy h1 S.x 0) (by simpa using w0)).add_const (y*S.x/vac y S.x))
     convert h using 1 <;> try rfl
-    simp only [sub_zero,id_eq] 
+    simp only [sub_zero,id_eq]
     field_simp [w0]
     linear_combination (norm:=ring) -hs
   rw [ee]
