@@ -161,7 +161,7 @@ private theorem face_power_identity (k : ℕ) (x y r : ℝ) :
     ring
   simpa only [ha, hchart, hfactor] using positiveRemainder_eq_simplex_power 2 k a
 
-private theorem shifted_face_zero {M b c lam : ℝ} {k : ℕ}
+theorem shifted_face_zero {M b c lam : ℝ} {k : ℕ}
     (hM : 0 ≤ M) (hb : |b| ≤ M) (hc : |c| ≤ M) (hk : 0 < k)
     (hl : 0 ≤ lam) (hlM : lam ≤ M) (hlk : lam ≤ k) :
     let F := ∫ t : Fin 2 → ℝ in simplexCoords 3,
@@ -473,7 +473,7 @@ private theorem shifted_face_spectral {M b c lam s : ℝ} {k : ℕ}
         exp (-|b|) := (le_div_iff₀ (exp_pos _)).2 (by simpa only [mul_comm] using hm)
   exact hd.trans_eq (by ring)
 
-private theorem tetrahedron_integral_caps (a : Fin 3 → ℝ) {lam M : ℝ}
+theorem tetrahedron_integral_caps (a : Fin 3 → ℝ) {lam M : ℝ}
     (ha : ∀ i, |a i| ≤ M) (hl : 0 ≤ lam) (hlM : lam ≤ M) :
     let A := fun t : Fin 3 → ℝ => (∑ i, t i * a i) - lam * (1 - ∑ i, t i)
     let Q := fun t : Fin 3 → ℝ => ((∑ i, t i * (a i)^2) - (A t)^2) / 2
