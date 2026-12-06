@@ -7,7 +7,6 @@
    digest: Realizes every proper-divisor upset at length four times an odd prime. -/
 
 import D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
-import Batteries.Tactic.OpenPrivate
 import Mathlib.Data.Nat.Prime.Basic
 
 /-! # Increasing-root profiles at four times an odd prime -/
@@ -17,9 +16,8 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Permutation.IncreasingRoots.FourPrimeClassification
 
-open private Shape Shape.mk Shape.length Shape.profile Shape.cutCount proper_mem
-  shapePermutation shape_profile from
-  D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
+open D5.S3.Combinatorics.Permutation.IncreasingRoots.ExactClassification
+  (Shape Shape.mk Shape.length Shape.profile Shape.cutCount proper_mem shapePermutation shape_profile)
 
 private abbrev Proper (n k : ℕ) : Prop := 1 < k ∧ k < n ∧ k ∣ n
 
