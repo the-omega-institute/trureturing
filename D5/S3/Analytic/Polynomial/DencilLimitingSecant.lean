@@ -110,9 +110,9 @@ private theorem sine_secant_factor {t : ℝ} (ht : 0 < t) (ht₁ : t < 1) :
     rw [show Real.pi * (1 - t) = Real.pi - Real.pi * t by ring, Real.sin_pi_sub] at hs
     linear_combination hs
 
-private theorem secant_weight_lower {s t : ℝ} (hs : s ∈ Ioo (0 : ℝ) 1)
+private theorem secant_weight_chord {s t : ℝ} (hs : s ∈ Ioo (0 : ℝ) 1)
     (ht : 0 ≤ t) (ht₁ : t ≤ 1) :
-    (1 + secantSubstitution s) / 2 ≤ ((1 - (1 - s) ^ (1 + t)) / s) / (1 + t) := by
+    1 + t * (1 - s) ≤ (1 - (1 - s) ^ (1 + t)) / s := by
   have ha : 0 < 1 - s := sub_pos.mpr hs.2
   have hconv := convexOn_exp.2 (mem_univ (Real.log (1 - s)))
     (mem_univ (Real.log (1 - s) * 2)) (show 0 ≤ 1 - t by linarith) ht
@@ -122,17 +122,20 @@ private theorem secant_weight_lower {s t : ℝ} (hs : s ∈ Ioo (0 : ℝ) 1)
       Real.log (1 - s) * (1 + t) by ring,
     ← Real.rpow_def_of_pos ha, ← Real.rpow_def_of_pos ha,
     Real.rpow_two, Real.exp_log ha] at hconv
-  have hW : 1 + t * (1 - s) ≤ (1 - (1 - s) ^ (1 + t)) / s := by
-    apply (le_div_iff₀ hs.1).2
-    nlinarith only [hconv]
+  apply (le_div_iff₀ hs.1).2
+  nlinarith only [hconv]
+
+private theorem secant_weight_lower {s t : ℝ} (hs : s ∈ Ioo (0 : ℝ) 1)
+    (ht : 0 ≤ t) (ht₁ : t ≤ 1) :
+    (1 + secantSubstitution s) / 2 ≤ ((1 - (1 - s) ^ (1 + t)) / s) / (1 + t) := by
   have hts : 0 ≤ s * (1 - t) := mul_nonneg hs.1.le (by linarith)
   have hst : (2 - s) / 2 ≤ (1 + t * (1 - s)) / (1 + t) := by
     apply (le_div_iff₀ (by positivity : 0 < 1 + t)).2
     nlinarith only [hts]
   have hvs : secantSubstitution s ≤ 1 - s :=
-    div_le_self ha.le (by linarith [hs.1])
+    div_le_self (sub_nonneg.mpr hs.2.le) (by linarith [hs.1])
   exact (by linarith : (1 + secantSubstitution s) / 2 ≤ (2 - s) / 2) |>.trans
-    (hst.trans (div_le_div_of_nonneg_right hW (by positivity)))
+    (hst.trans (div_le_div_of_nonneg_right (secant_weight_chord hs ht ht₁) (by positivity)))
 
 -- The first nonzero term of Mathlib's logarithm expansion, at (q-1)/(q+1).
 private theorem secant_log_lower {q : ℝ} (hq : 1 ≤ q) :
@@ -154,6 +157,139 @@ private theorem secant_log_lower {q : ℝ} (hq : 1 ≤ q) :
     2 * (q - 1) / (q + 1) = 2 * z := by dsimp [z]; ring
     _ ≤ 2 * (1 / 2 * Real.log q) := mul_le_mul_of_nonneg_left h (by norm_num)
     _ = _ := by ring
+
+private def reflectedSecantDensity (t v : ℝ) : ℝ :=
+  v ^ (2 + t) * (1 - v) ^ (1 - t) * (1 + t * v)
+
+private theorem continuous_reflectedSecantDensity {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1) :
+    Continuous (reflectedSecantDensity t) := by
+  unfold reflectedSecantDensity
+  exact ((Real.continuous_rpow_const (by linarith : 0 ≤ 2 + t)).mul
+    ((Real.continuous_rpow_const (sub_nonneg.mpr ht₁)).comp
+      (continuous_const.sub continuous_id))).mul (by fun_prop)
+
+private theorem reflectedSecantDensity_eq (t : ℝ) {v : ℝ} (hv : v ∈ Ioo (0 : ℝ) 1) :
+    reflectedSecantDensity t v =
+      v ^ 2 * (1 - v) * (v / (1 - v)) ^ t * (1 + t * v) := by
+  rw [reflectedSecantDensity, Real.rpow_add hv.1, Real.rpow_two,
+    Real.rpow_sub (sub_pos.mpr hv.2), Real.rpow_one,
+    Real.div_rpow hv.1.le (sub_nonneg.mpr hv.2.le)]
+  ring
+
+private theorem reflected_log_bound {v : ℝ} (hv : v ∈ Ioo (0 : ℝ) 1) :
+    2 * (2 * v - 1) ^ 2 ≤ (2 * v - 1) * Real.log (v / (1 - v)) := by
+  have lower {w : ℝ} (hw : w ∈ Ioo (0 : ℝ) 1) (hw' : 1 / 2 ≤ w) :
+      2 * (2 * w - 1) ≤ Real.log (w / (1 - w)) := by
+    have hd := sub_pos.mpr hw.2
+    have hq : 1 ≤ w / (1 - w) := (le_div_iff₀ hd).mpr (by linarith)
+    have he : 2 * (w / (1 - w) - 1) / (w / (1 - w) + 1) = 2 * (2 * w - 1) := by
+      field_simp [hd.ne', show w / (1 - w) + 1 ≠ 0 by linarith]
+      ring
+    rw [← he]
+    exact secant_log_lower hq
+  by_cases h : 1 / 2 ≤ v
+  · nlinarith only [mul_le_mul_of_nonneg_left (lower hv h)
+      (show 0 ≤ 2 * v - 1 by linarith)]
+  · have hw : 1 - v ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hv.2], by linarith [hv.1]⟩
+    have hl := lower hw (by linarith)
+    rw [show 1 - (1 - v) = v by ring,
+      Real.log_div (sub_pos.mpr hv.2).ne' hv.1.ne'] at hl
+    rw [Real.log_div hv.1.ne' (sub_pos.mpr hv.2).ne']
+    nlinarith only [mul_le_mul_of_nonneg_left hl (show 0 ≤ 1 - 2 * v by linarith)]
+
+private theorem reflectedSecantDensity_pair {t v : ℝ} (ht : 0 ≤ t)
+    (hv : v ∈ Ioo (0 : ℝ) 1) :
+    v * (1 - v) *
+      (1 + t * (v ^ 2 + (1 - v) ^ 2) + 2 * t * (1 + t) * (2 * v - 1) ^ 2) ≤
+      reflectedSecantDensity t v + reflectedSecantDensity t (1 - v) := by
+  have hw : 1 - v ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hv.2], by linarith [hv.1]⟩
+  let L := Real.log (v / (1 - v))
+  have hq : 1 + t * L ≤ (v / (1 - v)) ^ t := by
+    rw [Real.rpow_def_of_pos (div_pos hv.1 hw.1)]
+    simpa only [add_comm, mul_comm, L] using Real.add_one_le_exp (t * L)
+  have hq' : 1 - t * L ≤ ((1 - v) / v) ^ t := by
+    have he : Real.log ((1 - v) / v) * t = -(t * L) := by
+      dsimp [L]
+      rw [Real.log_div hw.1.ne' hv.1.ne', Real.log_div hv.1.ne' hw.1.ne']
+      ring
+    rw [Real.rpow_def_of_pos (div_pos hw.1 hv.1), he, sub_eq_neg_add]
+    exact Real.add_one_le_exp _
+  have hL := mul_le_mul_of_nonneg_left (reflected_log_bound hv)
+    (show 0 ≤ t * (1 + t) by positivity)
+  rw [reflectedSecantDensity_eq t hv, reflectedSecantDensity_eq t hw,
+    show 1 - (1 - v) = v by ring]
+  calc
+    _ ≤ v * (1 - v) *
+        (1 + t * (v ^ 2 + (1 - v) ^ 2) + t * (1 + t) * ((2 * v - 1) * L)) := by
+      apply mul_le_mul_of_nonneg_left _ (mul_nonneg hv.1.le hw.1.le)
+      dsimp only [L]
+      linarith only [hL]
+    _ = v ^ 2 * (1 - v) * (1 + t * L) * (1 + t * v) +
+        (1 - v) ^ 2 * v * (1 - t * L) * (1 + t * (1 - v)) := by ring
+    _ ≤ _ := by
+      have hv₀ := hv.1.le
+      have hw₀ := hw.1.le
+      exact add_le_add
+        (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hq (by positivity)) (by positivity))
+        (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hq' (by positivity)) (by positivity))
+
+private theorem integral_reflectedSecantDensity_lower {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1) :
+    (1 + t + (2 / 5) * t ^ 2) / 12 ≤ ∫ v in (0 : ℝ)..1, reflectedSecantDensity t v := by
+  let P := reflectedSecantDensity t
+  let p (v : ℝ) := v * (1 - v) *
+    (1 + t * (v ^ 2 + (1 - v) ^ 2) + 2 * t * (1 + t) * (2 * v - 1) ^ 2)
+  have hP : Continuous P := continuous_reflectedSecantDensity ht ht₁
+  have hP' : Continuous (fun v => P (1 - v)) :=
+    hP.comp (continuous_const.sub continuous_id)
+  have hp : Continuous p := by unfold p; fun_prop
+  have h := integral_mono_on_of_le_Ioo (μ := volume) zero_le_one
+    (hp.intervalIntegrable 0 1)
+    ((hP.add hP').intervalIntegrable 0 1) (fun _ hv => reflectedSecantDensity_pair ht hv)
+  have hreflect : (∫ v in (0 : ℝ)..1, P (1 - v)) = ∫ v in (0 : ℝ)..1, P v := by
+    simpa only [sub_self, sub_zero] using
+      (integral_comp_sub_left (a := (0 : ℝ)) (b := 1) P 1)
+  simp only [Pi.add_apply] at h
+  rw [intervalIntegral.integral_add (hP.intervalIntegrable 0 1)
+    (hP'.intervalIntegrable 0 1), hreflect] at h
+  let a := 1 + t + 2 * t * (1 + t)
+  let b := 2 * t + 8 * t * (1 + t)
+  let F (v : ℝ) := a * (v ^ 2 / 2 - v ^ 3 / 3) - b * (v ^ 3 / 3 - v ^ 4 / 2 + v ^ 5 / 5)
+  have hd (v : ℝ) : HasDerivAt F (p v) v := by
+    unfold F
+    have h₁ := ((hasDerivAt_pow 2 v).div_const 2).sub ((hasDerivAt_pow 3 v).div_const 3)
+    have h₂ := (((hasDerivAt_pow 3 v).div_const 3).sub ((hasDerivAt_pow 4 v).div_const 2)).add
+      ((hasDerivAt_pow 5 v).div_const 5)
+    convert (h₁.const_mul a).sub (h₂.const_mul b) using 1
+    simp only [p, a, b, Nat.cast_ofNat]
+    ring
+  rw [integral_eq_sub_of_hasDerivAt (fun v _ => hd v)
+    (hp.intervalIntegrable 0 1)] at h
+  change _ ≤ ∫ v in (0 : ℝ)..1, P v
+  dsimp [F, a, b] at h
+  linarith only [h]
+
+private theorem scaled_reflectedSecantDensity_lower {t : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1) :
+    (19 / 240 : ℝ) ≤ ∫ v in (0 : ℝ)..1,
+      ((2 : ℝ) ^ t / (1 + t) ^ 2) * reflectedSecantDensity t v := by
+  have hlog : 2 / 3 ≤ Real.log 2 := by
+    simpa only [show (2 * (2 - 1) / (2 + 1) : ℝ) = 2 / 3 by norm_num] using
+      (secant_log_lower (q := 2) (by norm_num))
+  have hpow : 1 + 2 * t / 3 + 2 * t ^ 2 / 9 ≤ (2 : ℝ) ^ t := by
+    rw [Real.rpow_def_of_pos (by norm_num : 0 < (2 : ℝ))]
+    refine le_trans ?_ ((Real.quadratic_le_exp_of_nonneg (x := 2 * t / 3) (by positivity)).trans
+      (Real.exp_le_exp.mpr (by linarith only [mul_le_mul_of_nonneg_right hlog ht])))
+    ring_nf
+    exact le_rfl
+  have hpoly : (19 / 240 : ℝ) * (1 + t) ^ 2 ≤
+      (1 + 2 * t / 3 + 2 * t ^ 2 / 9) * ((1 + t + (2 / 5) * t ^ 2) / 12) := by
+    nlinarith only [sq_nonneg (t - 1 / 3), sq_nonneg t,
+      pow_nonneg ht 3, pow_nonneg ht 4]
+  rw [intervalIntegral.integral_const_mul, div_mul_eq_mul_div]
+  apply (le_div_iff₀ (by positivity)).mpr
+  exact hpoly.trans (mul_le_mul hpow (integral_reflectedSecantDensity_lower ht ht₁)
+    (by positivity) (by positivity))
 
 private theorem secant_power_lower {t q m : ℝ} (ht : 0 ≤ t) (ht₁ : t ≤ 1)
     (hq : 1 ≤ q) (hm : m ≤ 1) (hm' : 2 * m ≤ 1 + 2 * (q - 1) / (q + 1)) :
@@ -347,18 +483,21 @@ private theorem integral_secantDensity_corrected (ξ : ℝ) :
     intervalIntegral.integral_const_mul, intervalIntegral.integral_sub hp hqI,
     integral_secantDensity, integral_sq_mul_secantDensity]
 
-/-- Integrate the piecewise polynomial lower density with its linear correction
-in the distance `x + 1` from the left endpoint. -/
-public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) :
-    (1 - t) * (118129 / 2025000 + (3 * (x + 1) / 4) *
-      (118129 / 2025000 - 8761331 / 318937500)) ≤
+private theorem limiting_secant_of_density {t x : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1)
+    {L : ℝ → ℝ} (hcL : Continuous L) (hL : 0 ≤ ∫ v : ℝ in 0..1, L v)
+    (hlower : ∀ s ∈ Ioo (0 : ℝ) 1,
+      let v := secantSubstitution s
+      let q := 2 * v / (1 - v)
+      let W := (1 - (1 - s) ^ (1 + t)) / s
+      L v ≤ v ^ 2 * (1 - v) * (q ^ t / (1 + t)) * (W / (1 + t)) *
+        (1 + (3 * (x + 1) / 4) * (1 - v ^ 2))) :
+    (1 - t) * (∫ v : ℝ in 0..1, L v) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
   let ξ := x + 1
   let K (s : ℝ) := (4 * s * (1 - s ^ 2) / (1 + s) ^ 6) *
     (1 + 3 * s * ξ / (1 + s) ^ 2)
   let F (s : ℝ) := limitingBetaWeight t s * K s / (1 + t) ^ 2
-  let L (v : ℝ) := secantDensity v * (1 + (3 * ξ / 4) * (1 - v ^ 2))
   have hξ : 0 ≤ ξ := by dsimp [ξ]; linarith
   have htpos : 0 < 1 + t := by positivity
   have hcK : ContinuousOn K (uIcc 0 1) := by
@@ -370,7 +509,6 @@ public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
       (continuousOn_const.add (ContinuousOn.div (by fun_prop) (by fun_prop) (hden 2)))
   have hF : IntervalIntegrable F volume 0 1 :=
     ((limitingBetaWeight_intervalIntegrable ht ht₁).mul_continuousOn hcK).div_const _
-  have hcL : Continuous L := continuous_secantDensity.mul (by fun_prop)
   have hcJ : ContinuousOn secantJacobian (uIcc 0 1) := by
     rw [uIcc_of_le zero_le_one]
     unfold secantJacobian
@@ -384,10 +522,7 @@ public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
     let v := secantSubstitution s
     let q := 2 * v / (1 - v)
     let W := (1 - (1 - s) ^ (1 + t)) / s
-    have hv : v ∈ Ioo (0 : ℝ) 1 := secantSubstitution_mem hs
-    have hav : 0 ≤ 1 - v ^ 2 := sub_nonneg.mpr (pow_le_one₀ hv.1.le hv.2.le)
     have hJ : 0 ≤ secantJacobian s := by unfold secantJacobian; positivity
-    have hC : 0 ≤ 1 + (3 * ξ / 4) * (1 - v ^ 2) := by positivity
     obtain ⟨hq, hK, hCeq⟩ := secantSubstitution_factors hs
     have hbase : 0 < 1 - s := sub_pos.mpr hs.2
     have hW : limitingBetaWeight t s = (1 - s) * q ^ t * W := by
@@ -417,16 +552,8 @@ public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
           field_simp [htpos.ne']
     change L v * secantJacobian s ≤ F s
     rw [hF']
-    exact mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (secantDensity_lower hs ht.le ht₁.le) hC) hJ
-  have hmoment : (∫ v : ℝ in 0..1, L v) =
-      118129 / 2025000 + (3 * ξ / 4) * (118129 / 2025000 - 8761331 / 318937500) :=
-    integral_secantDensity_corrected ξ
-  have hnonneg : 0 ≤ ∫ s : ℝ in 0..1, F s := by
-    refine le_trans ?_ hcompare
-    rw [hmoment]
-    have hdiff : (0 : ℝ) ≤ 118129 / 2025000 - 8761331 / 318937500 := by norm_num
-    positivity
+    exact mul_le_mul_of_nonneg_right (hlower s hs) hJ
+  have hnonneg := hL.trans hcompare
   have hsource := limitingCorrelationIntegral_secant_lower ht ht₁ hx hx₁
   have hnorm : Real.sin (Real.pi * t) / (Real.pi * t) *
       (∫ s : ℝ in 0..1, F s) =
@@ -436,37 +563,88 @@ public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
     rw [intervalIntegral.integral_div]
     field_simp [Real.pi_pos.ne', ht.ne', htpos.ne']
   calc
-    _ = (1 - t) * (∫ v : ℝ in 0..1, L v) := by rw [hmoment]
     _ ≤ (1 - t) * (∫ s : ℝ in 0..1, F s) :=
       mul_le_mul_of_nonneg_left hcompare (sub_nonneg.mpr ht₁.le)
     _ ≤ Real.sin (Real.pi * t) / (Real.pi * t) * (∫ s : ℝ in 0..1, F s) :=
       mul_le_mul_of_nonneg_right (sine_secant_factor ht ht₁) hnonneg
     _ ≤ _ := by rw [hnorm]; exact hsource
 
-/-- The explicit secant bounds of the limiting correlation in (20.4),
-in the source coordinate `x = -cos u` with `ξ = x + 1`. -/
+/-- Integrate the piecewise polynomial lower density with its linear correction
+in the distance `x + 1` from the left endpoint. -/
+public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) :
+    (1 - t) * (118129 / 2025000 + (3 * (x + 1) / 4) *
+      (118129 / 2025000 - 8761331 / 318937500)) ≤
+      (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
+  let L (v : ℝ) := secantDensity v * (1 + (3 * (x + 1) / 4) * (1 - v ^ 2))
+  rw [← integral_secantDensity_corrected]
+  refine limiting_secant_of_density ht ht₁ hx hx₁
+    (continuous_secantDensity.mul (by fun_prop)) ?_ ?_
+  · rw [integral_secantDensity_corrected]
+    have hdiff : (0 : ℝ) ≤ 118129 / 2025000 - 8761331 / 318937500 := by norm_num
+    have hξ : 0 ≤ x + 1 := by linarith
+    positivity
+  · intro s hs
+    let v := secantSubstitution s
+    have hv : v ∈ Ioo (0 : ℝ) 1 := secantSubstitution_mem hs
+    have hav : 0 ≤ 1 - v ^ 2 := sub_nonneg.mpr (pow_le_one₀ hv.1.le hv.2.le)
+    have hξ : 0 ≤ x + 1 := by linarith
+    exact mul_le_mul_of_nonneg_right (secantDensity_lower hs ht.le ht₁.le) (by positivity)
+
+private theorem limiting_secant_reflection {t x : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) :
+    (19 / 240) * (1 - t) ≤
+      (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
+  let L (v : ℝ) := ((2 : ℝ) ^ t / (1 + t) ^ 2) * reflectedSecantDensity t v
+  have hmass : (19 / 240 : ℝ) ≤ ∫ v in (0 : ℝ)..1, L v :=
+    scaled_reflectedSecantDensity_lower ht.le ht₁.le
+  refine (mul_le_mul_of_nonneg_right hmass (sub_nonneg.mpr ht₁.le) |>.trans ?_)
+  rw [mul_comm _ (1 - t)]
+  refine limiting_secant_of_density ht ht₁ hx hx₁
+    ((continuous_reflectedSecantDensity ht.le ht₁.le).const_mul _) (by linarith) ?_
+  intro s hs
+  let v := secantSubstitution s
+  let q := 2 * v / (1 - v)
+  let W := (1 - (1 - s) ^ (1 + t)) / s
+  have hv : v ∈ Ioo (0 : ℝ) 1 := secantSubstitution_mem hs
+  have hv₀ := hv.1.le
+  have hv₁ := sub_nonneg.mpr hv.2.le
+  have hvs : v ≤ 1 - s :=
+    div_le_self (sub_nonneg.mpr hs.2.le) (by linarith [hs.1])
+  have hW : 1 + t * v ≤ W :=
+    (add_le_add_right (mul_le_mul_of_nonneg_left hvs ht.le) 1).trans
+      (secant_weight_chord hs ht.le ht₁.le)
+  have hq : q ^ t = (2 : ℝ) ^ t * (v / (1 - v)) ^ t := by
+    rw [show q = 2 * (v / (1 - v)) by dsimp [q]; ring, Real.mul_rpow (by norm_num)]
+    exact div_nonneg hv.1.le (sub_nonneg.mpr hv.2.le)
+  have hav : 0 ≤ 1 - v ^ 2 := sub_nonneg.mpr (pow_le_one₀ hv.1.le hv.2.le)
+  have hξ : 0 ≤ x + 1 := by linarith
+  have hC : 1 ≤ 1 + (3 * (x + 1) / 4) * (1 - v ^ 2) := by
+    exact le_add_of_nonneg_right (by positivity)
+  have hmain : L v ≤ v ^ 2 * (1 - v) * (q ^ t / (1 + t)) * (W / (1 + t)) := by
+    dsimp only [L]
+    rw [reflectedSecantDensity_eq t hv, hq]
+    calc
+      _ ≤ (2 ^ t / (1 + t) ^ 2) *
+          (v ^ 2 * (1 - v) * (v / (1 - v)) ^ t * W) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hW (by positivity)) (by positivity)
+      _ = _ := by field_simp
+  have hL₀ : 0 ≤ L v := by
+    dsimp [L, reflectedSecantDensity]
+    positivity
+  exact hmain.trans (le_mul_of_one_le_right (hL₀.trans hmain) hC)
+
+/-- The uniform reflected-density secant bound for the limiting correlation
+in (20.4), together with the lower bound at distance at least `1/4`. -/
 public theorem limitingCorrelationIntegral_secant_explicit {t x : ℝ}
     (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) :
-    (7 / 120) * (1 - t) ≤
+    (19 / 240) * (1 - t) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) ∧
     (1 / 4 ≤ x + 1 → (8 / 125) * (1 - t) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1)) := by
-  have h := limitingCorrelationIntegral_secant_moments ht ht₁ hx hx₁
-  have hδ : 0 ≤ 1 - t := sub_nonneg.mpr ht₁.le
-  have hdiff : (0 : ℝ) ≤ 118129 / 2025000 - 8761331 / 318937500 := by norm_num
-  constructor
-  · refine le_trans ?_ h
-    rw [mul_comm (7 / 120)]
-    apply mul_le_mul_of_nonneg_left _ hδ
-    have ha := mul_nonneg (show 0 ≤ 3 * (x + 1) / 4 by linarith) hdiff
-    linarith only [ha]
-  · intro hξ
-    refine le_trans ?_ h
-    rw [mul_comm (8 / 125)]
-    apply mul_le_mul_of_nonneg_left _ hδ
-    have hcorr : (3 : ℝ) / 16 ≤ 3 * (x + 1) / 4 := by linarith
-    have ha := mul_le_mul_of_nonneg_right hcorr hdiff
-    linarith only [ha]
+  have h := limiting_secant_reflection ht ht₁ hx hx₁
+  exact ⟨h, fun _ => (mul_le_mul_of_nonneg_right (by norm_num)
+    (sub_nonneg.mpr ht₁.le)).trans h⟩
 
 end
 

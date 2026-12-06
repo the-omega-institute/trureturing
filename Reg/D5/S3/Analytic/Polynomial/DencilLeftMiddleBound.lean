@@ -21,23 +21,23 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ {t x : ℝ}, 0 < t → t < 1 → ∀ {k : ℕ}, 153 ≤ k → Odd k → -1 ≤ x → x ≤ 3 / 4 →
+  Law R := ∀ {t x : ℝ}, 0 < t → t < 1 → ∀ {k : ℕ}, 129 ≤ k → Odd k → -1 ≤ x → x ≤ 3 / 4 →
     (Q (1 + t) (k + 2)).eval (-1) ≤ (Q (1 + t) (k + 2)).eval x ∧
       (-1 < x → (Q (1 + t) (k + 2)).eval (-1) < R.readout () ⟨t, k⟩ x)
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   have hbad := (h (t := 1 / 2) (x := 0) (by norm_num) (by norm_num)
-    (k := 153) le_rfl (by decide) (by norm_num) (by norm_num)).2 (by norm_num)
-  change (Q (1 + 1 / 2) (153 + 2)).eval (-1) <
-    (Q (1 + 1 / 2) (153 + 2)).eval (-1) - 1 at hbad
+    (k := 129) le_rfl (by decide) (by norm_num) (by norm_num)).2 (by norm_num)
+  change (Q (1 + 1 / 2) (129 + 2)).eval (-1) <
+    (Q (1 + 1 / 2) (129 + 2)).eval (-1) - 1 at hbad
   linarith
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨⟨1 / 2, 153⟩, -1, 0, ?_⟩
+  refine ⟨⟨1 / 2, 129⟩, -1, 0, ?_⟩
   exact ((endpoint_minimum_left_middle_of_large_odd_degree (t := 1 / 2) (x := 0)
-    (by norm_num) (by norm_num) (k := 153) le_rfl (by decide)
+    (by norm_num) (by norm_num) (k := 129) le_rfl (by decide)
     (by norm_num) (by norm_num)).2 (by norm_num)).ne
 
 def family : Registration arena (type_of% (@endpoint_minimum_left_middle_of_large_odd_degree)) where

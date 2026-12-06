@@ -26,7 +26,7 @@ def rejected : Realization signature :=
 abbrev arena : Arena where
   signature := signature
   Law R := ∀ {t x : ℝ}, 0 < t → t < 1 → -1 < x → x < 1 →
-    (7 / 120) * (1 - t) ≤ R.readout () t x ∧
+    (19 / 240) * (1 - t) ≤ R.readout () t x ∧
     (1 / 4 ≤ x + 1 → (8 / 125) * (1 - t) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1))
 

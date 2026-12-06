@@ -22,21 +22,21 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ {α x : ℝ} {n : ℕ}, Odd n → 155 ≤ n → 1 < α → α ≤ 2 → -1 ≤ x → x ≤ 1 →
+  Law R := ∀ {α x : ℝ} {n : ℕ}, Odd n → 131 ≤ n → 1 < α → α ≤ 2 → -1 ≤ x → x ≤ 1 →
     (Q α n).eval (-1) ≤ R.readout () ⟨α, n⟩ x
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have hbad := h (α := 2) (x := 1) (n := 155)
+  have hbad := h (α := 2) (x := 1) (n := 131)
     (by decide) le_rfl (by norm_num) le_rfl (by norm_num) le_rfl
-  change (Q 2 155).eval (-1) ≤ (Q 2 155).eval (-1) - 1 at hbad
+  change (Q 2 131).eval (-1) ≤ (Q 2 131).eval (-1) - 1 at hbad
   linarith
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro _
-  refine ⟨⟨1 + 1 / 2, 153 + 2⟩, -1, 0, ?_⟩
+  refine ⟨⟨1 + 1 / 2, 129 + 2⟩, -1, 0, ?_⟩
   have h := (endpoint_minimum_left_middle_of_large_odd_degree (t := 1 / 2) (x := 0)
-    (by norm_num) (by norm_num) (k := 153) le_rfl (by decide)
+    (by norm_num) (by norm_num) (k := 129) le_rfl (by decide)
     (by norm_num) (by norm_num)).2 (by norm_num)
   exact h.ne
 

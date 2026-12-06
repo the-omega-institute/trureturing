@@ -431,7 +431,7 @@ private theorem norm_deriv_mul_conj_le {f g : ℝ → ℂ} {a b : ℂ}
   exact (norm_add_le _ _).trans_eq (by simp only [norm_mul, norm_conj])
 
 private theorem norm_angularErrorNumerator_deriv_le {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 153 ≤ k) :
+    {k : ℕ} (hk : 129 ≤ k) :
     ‖deriv (angularErrorNumerator t k) 0‖ < (94 / 100) * ((1 - t) / (k : ℝ)) := by
   let e := (1 - t) / (k : ℝ)
   let δ := 1 - t
@@ -444,7 +444,7 @@ private theorem norm_angularErrorNumerator_deriv_le {t : ℝ} (ht : 0 < t) (ht�
   let T f u := betaRadialMoment f (betaAngle u) (fun s => (s : ℂ))
   let R (f : ℂ → ℂ) (z : ℂ) := z * deriv f z
   have hk₀ : 0 < k := by omega
-  have hkR : (153 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (129 : ℝ) ≤ k := by exact_mod_cast hk
   have hδ : 0 < δ := sub_pos.mpr ht₁
   have he : 0 < e := by unfold e; positivity
   have heSmall : e < 1 / 100 := by
@@ -652,10 +652,10 @@ theorem tendsto_normalizedBetaSmoothError_endpoint {t : ℝ} (ht : 0 < t) (ht₁
     hne ((Real.sin_eq_zero_iff_of_lt_of_lt huπ.1 huπ.2).mp h)
   exact (smooth_error_eq_of_sin_ne_zero ht ht₁ hk hsin hu.le).symm
 
-/-- For (n=k+2≥155), the removable smooth error is strictly below
+/-- For (n=k+2≥131), the removable smooth error is strictly below
 (0.94(1-t)/k) in absolute value. -/
 theorem abs_normalizedBetaSmoothErrorAtZero_lt {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 153 ≤ k) :
+    {k : ℕ} (hk : 129 ≤ k) :
     |normalizedBetaSmoothErrorAtZero t k| < (94 / 100) * ((1 - t) / (k : ℝ)) := by
   rw [normalizedBetaSmoothErrorAtZero, abs_neg]
   exact (abs_im_le_norm _).trans_lt (norm_angularErrorNumerator_deriv_le ht ht₁ hk)

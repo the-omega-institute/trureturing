@@ -15,9 +15,9 @@ open Polynomial
 
 namespace D5.S3.Analytic.Polynomial.DencilEndpointMinimum
 
-/-- Dencil, Conjecture 24.1 (arXiv:2612.04540v1), for odd degrees at least 155. -/
+/-- Dencil, Conjecture 24.1 (arXiv:2612.04540v1), for odd degrees at least 131. -/
 theorem endpoint_minimum_of_large_odd_degree {α x : ℝ} {n : ℕ}
-    (hnOdd : Odd n) (hn : 155 ≤ n) (hα : 1 < α) (hα₂ : α ≤ 2)
+    (hnOdd : Odd n) (hn : 131 ≤ n) (hα : 1 < α) (hα₂ : α ≤ 2)
     (hx : -1 ≤ x) (hx₁ : x ≤ 1) :
     (Q α n).eval (-1) ≤ (Q α n).eval x := by
   by_cases hright : 3 / 4 ≤ x
@@ -31,6 +31,6 @@ theorem endpoint_minimum_of_large_odd_degree {α x : ℝ} {n : ℕ}
   have hshift : 1 + (α - 1) = α := by ring
   simpa only [hshift] using
     (endpoint_minimum_left_middle_of_large_odd_degree (t := α - 1)
-      (by linarith) (by linarith) (by omega : 153 ≤ k) hkOdd hx (le_of_not_ge hright)).1
+      (by linarith) (by linarith) (by omega : 129 ≤ k) hkOdd hx (le_of_not_ge hright)).1
 
 end D5.S3.Analytic.Polynomial.DencilEndpointMinimum

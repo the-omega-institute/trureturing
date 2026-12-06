@@ -132,7 +132,7 @@ def rejected : Realization signature :=
 
 def arena : Arena where
   signature := signature
-  Law R := ∀ {t u : ℝ}, 0 < t → t < 1 → ∀ {k : ℕ}, 153 ≤ k →
+  Law R := ∀ {t u : ℝ}, 0 < t → t < 1 → ∀ {k : ℕ}, 129 ≤ k →
     0 < u → u < Real.pi → -(3 / 4) ≤ -Real.cos u → -Real.cos u ≤ 0 →
     let x := -Real.cos u
     let e := R.readout () t k
@@ -145,10 +145,10 @@ private theorem rejected_law : ¬ arena.Law rejected := by
   have hu : 0 < Real.pi / 2 := by positivity
   have huπ : Real.pi / 2 < Real.pi := by linarith [Real.pi_pos]
   have hBounds := h (t := 1 / 2) (u := Real.pi / 2) (by norm_num) (by norm_num)
-    (k := 153) (by norm_num) hu huπ (by norm_num [Real.cos_pi_div_two]) (by simp)
+    (k := 129) (by norm_num) hu huπ (by norm_num [Real.cos_pi_div_two]) (by simp)
   have hBad := hBounds.2 (by simp)
-  change |normalizedBetaSmoothCorrelation (1 / 2) 153 (Real.pi / 2) -
-    betaD (1 / 2) 153 * limitingCorrelationIntegral (1 / 2) (-Real.cos (Real.pi / 2))| <
+  change |normalizedBetaSmoothCorrelation (1 / 2) 129 (Real.pi / 2) -
+    betaD (1 / 2) 129 * limitingCorrelationIntegral (1 / 2) (-Real.cos (Real.pi / 2))| <
     (9 / 5) * (-1) at hBad
   exact (not_lt_of_ge ((by norm_num : (9 / 5 : ℝ) * (-1) ≤ 0).trans (abs_nonneg _))) hBad
 

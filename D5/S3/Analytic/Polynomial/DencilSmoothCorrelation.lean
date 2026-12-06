@@ -556,7 +556,7 @@ private theorem betaD_sub_one_bound {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     (by nlinarith [mul_nonneg hk₀.le (sub_nonneg.mpr ht₁.le)])
 
 private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 153 ≤ k) (hu : 0 < u) (huπ : u < Real.pi)
+    {k : ℕ} (hk : 129 ≤ k) (hu : 0 < u) (huπ : u < Real.pi)
     {a : ℝ} (ha : 0 ≤ a) (hcos : a ≤ Real.cos u) :
     let e := (1 - t) / (k : ℝ)
     let b := a / (1 + a)
@@ -583,7 +583,7 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     rw [← ofReal_neg, norm_exp_ofReal_mul_I]
   have hr : 0 ≤ r.re := ha.trans (hre ▸ hcos)
   have hk₀ : 0 < k := by omega
-  have hkR : (153 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (129 : ℝ) ≤ k := by exact_mod_cast hk
   have he : 0 < e := div_pos (sub_pos.mpr ht₁) (Nat.cast_pos.mpr hk₀)
   have hb : 0 ≤ b := div_nonneg ha (by positivity)
   have htN : ‖(t : ℂ)‖ ≤ 1 := by
@@ -603,7 +603,7 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     have hD : W g = d * W L + W η :=
       radial_moment_error ht ht₁ hk₀ hr (fun h => by simp [h] at hUnit)
         (continuous_const.sub continuous_ofReal)
-    have he₁ : e ≤ 1 / 153 := by
+    have he₁ : e ≤ 1 / 129 := by
       dsimp only [e]
       exact div_le_div_iff₀ (Nat.cast_pos.mpr hk₀) (by norm_num) |>.mpr (by linarith)
     have hWη' : ‖W η‖ ≤ e / 6 := hWη.trans (by
@@ -671,7 +671,7 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
 /-- The strict bounds for the smooth error on both real intervals.
 Here the degree is `k + 2` and the real coordinate is `x = -cos u`. -/
 theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 153 ≤ k)
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 129 ≤ k)
     (hu : 0 < u) (huπ : u < Real.pi) (hleft : -(3 / 4) ≤ -Real.cos u)
     (hright : -Real.cos u ≤ 0) :
     let x := -Real.cos u
