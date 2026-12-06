@@ -216,8 +216,7 @@ theorem liftPosition_flip {n : Nat} (x : Q n) (k : Fin n) :
           have hne : Fin.succ (0 : Fin (n + 1)) ≠ k.succ.succ := by
             intro h
             exact Fin.succ_ne_zero k (Fin.succ_injective _ h).symm
-          rw [Function.update_of_ne hne]
-          rfl
+          rw [Function.update_of_ne hne] <;> rfl
       | succ r =>
           by_cases hr : r = k <;>
             simp [liftPosition, BalancedCriticalSpectrum.flip, hr]
