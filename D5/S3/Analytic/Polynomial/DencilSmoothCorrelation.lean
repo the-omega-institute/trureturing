@@ -556,7 +556,7 @@ private theorem betaD_sub_one_bound {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     (by nlinarith [mul_nonneg hk₀.le (sub_nonneg.mpr ht₁.le)])
 
 private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 129 ≤ k) (hu : 0 < u) (huπ : u < Real.pi)
+    {k : ℕ} (hk : 115 ≤ k) (hu : 0 < u) (huπ : u < Real.pi)
     {a : ℝ} (ha : 0 ≤ a) (hcos : a ≤ Real.cos u) :
     let e := (1 - t) / (k : ℝ)
     let b := a / (1 + a)
@@ -583,7 +583,7 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     rw [← ofReal_neg, norm_exp_ofReal_mul_I]
   have hr : 0 ≤ r.re := ha.trans (hre ▸ hcos)
   have hk₀ : 0 < k := by omega
-  have hkR : (129 : ℝ) ≤ k := by exact_mod_cast hk
+  have hkR : (115 : ℝ) ≤ k := by exact_mod_cast hk
   have he : 0 < e := div_pos (sub_pos.mpr ht₁) (Nat.cast_pos.mpr hk₀)
   have hb : 0 ≤ b := div_nonneg ha (by positivity)
   have htN : ‖(t : ℂ)‖ ≤ 1 := by
@@ -603,7 +603,7 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
     have hD : W g = d * W L + W η :=
       radial_moment_error ht ht₁ hk₀ hr (fun h => by simp [h] at hUnit)
         (continuous_const.sub continuous_ofReal)
-    have he₁ : e ≤ 1 / 129 := by
+    have he₁ : e ≤ 1 / 115 := by
       dsimp only [e]
       exact div_le_div_iff₀ (Nat.cast_pos.mpr hk₀) (by norm_num) |>.mpr (by linarith)
     have hWη' : ‖W η‖ ≤ e / 6 := hWη.trans (by
@@ -668,16 +668,14 @@ private theorem abs_smooth_error_le {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
         (1 / 6 - b / 12) + 5 / 12) * e
       linarith only [hA, hB, hE, hF]
 
-/-- The strict bounds for the smooth error on both real intervals.
-Here the degree is `k + 2` and the real coordinate is `x = -cos u`. -/
-theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 129 ≤ k)
+private theorem smooth_error_real_arc_bounds {t u : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 115 ≤ k)
     (hu : 0 < u) (huπ : u < Real.pi) (hleft : -(3 / 4) ≤ -Real.cos u)
     (hright : -Real.cos u ≤ 0) :
     let x := -Real.cos u
     let e := (1 - t) / (k : ℝ)
     let Δ := normalizedBetaSmoothCorrelation t k u - betaD t k * limitingCorrelationIntegral t x
-    (x ≤ -(1 / 2) → |Δ| < (37 / 25) * e) ∧
+    (x ≤ -(1 / 2) → |Δ| < (73 / 50) * e) ∧
     (-(1 / 2) ≤ x → |Δ| < (9 / 5) * e) := by
   dsimp only
   let e := (1 - t) / (k : ℝ)
@@ -692,7 +690,7 @@ theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
     nlinarith [Real.sin_sq_add_cos_sq u]
   constructor
   · intro hx
-    by_cases hc : 5 / 8 ≤ Real.cos u
+    by_cases hc : 7 / 10 ≤ Real.cos u
     · have hs₀ : 33 / 50 < Real.sin u := by
         by_contra! h
         have hcosSq := mul_nonneg (sub_nonneg.mpr hc₁)
@@ -700,24 +698,24 @@ theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
         have hsinSq := mul_nonneg (sub_nonneg.mpr h)
           (show 0 ≤ 33 / 50 + Real.sin u by positivity)
         nlinarith only [hcosSq, hsinSq, Real.sin_sq_add_cos_sq u]
-      have h := abs_smooth_error_le ht ht₁ hk hu huπ (a := 5 / 8) (by norm_num) hc
+      have h := abs_smooth_error_le ht ht₁ hk hu huπ (a := 7 / 10) (by norm_num) hc
       apply h.trans_lt
       apply (div_lt_iff₀ hs).mpr
-      change _ * e < (37 / 25) * e * Real.sin u
+      change _ * e < (73 / 50) * e * Real.sin u
       have hmul := mul_lt_mul_of_pos_left hs₀ he
       norm_num
       nlinarith only [hmul, he]
-    · have hs₀ : 3 / 4 < Real.sin u := by
+    · have hs₀ : 71 / 100 < Real.sin u := by
         by_contra! h
         have hcosSq := mul_nonneg (sub_nonneg.mpr (le_of_not_ge hc))
-          (show 0 ≤ 5 / 8 + Real.cos u by positivity)
+          (show 0 ≤ 7 / 10 + Real.cos u by positivity)
         have hsinSq := mul_nonneg (sub_nonneg.mpr h)
-          (show 0 ≤ 3 / 4 + Real.sin u by positivity)
+          (show 0 ≤ 71 / 100 + Real.sin u by positivity)
         nlinarith only [hcosSq, hsinSq, Real.sin_sq_add_cos_sq u]
       have h := abs_smooth_error_le ht ht₁ hk hu huπ (a := 1 / 2) (by norm_num) (by linarith)
       apply h.trans_lt
       apply (div_lt_iff₀ hs).mpr
-      change _ * e < (37 / 25) * e * Real.sin u
+      change _ * e < (73 / 50) * e * Real.sin u
       have hmul := mul_lt_mul_of_pos_left hs₀ he
       norm_num
       nlinarith only [hmul, he]
@@ -729,6 +727,22 @@ theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
     have hmul := mul_lt_mul_of_pos_left hs' he
     norm_num
     nlinarith only [hmul, he]
+
+/-- The strict bounds for the smooth error on both real intervals.
+Here the degree is `k + 2` and the real coordinate is `x = -cos u`. -/
+theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
+    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 129 ≤ k)
+    (hu : 0 < u) (huπ : u < Real.pi) (hleft : -(3 / 4) ≤ -Real.cos u)
+    (hright : -Real.cos u ≤ 0) :
+    let x := -Real.cos u
+    let e := (1 - t) / (k : ℝ)
+    let Δ := normalizedBetaSmoothCorrelation t k u - betaD t k * limitingCorrelationIntegral t x
+    (x ≤ -(1 / 2) → |Δ| < (37 / 25) * e) ∧
+    (-(1 / 2) ≤ x → |Δ| < (9 / 5) * e) := by
+  obtain ⟨h₁, h₂⟩ := smooth_error_real_arc_bounds
+    ht ht₁ (by omega : 115 ≤ k) hu huπ hleft hright
+  refine ⟨fun hx => (h₁ hx).trans_le ?_, h₂⟩
+  exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 
 end
 

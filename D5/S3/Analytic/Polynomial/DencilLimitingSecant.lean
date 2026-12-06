@@ -591,17 +591,39 @@ public theorem limitingCorrelationIntegral_secant_moments {t x : ℝ}
     have hξ : 0 ≤ x + 1 := by linarith
     exact mul_le_mul_of_nonneg_right (secantDensity_lower hs ht.le ht₁.le) (by positivity)
 
-private theorem limiting_secant_reflection {t x : ℝ}
+private theorem limiting_secant_reflection_with_correction {t x : ℝ}
     (ht : 0 < t) (ht₁ : t < 1) (hx : -1 < x) (hx₁ : x < 1) :
-    (19 / 240) * (1 - t) ≤
+    (19 / 240 + (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500)) *
+        (1 - t) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) := by
   let L (v : ℝ) := ((2 : ℝ) ^ t / (1 + t) ^ 2) * reflectedSecantDensity t v
+  let C (v : ℝ) := (3 * (x + 1) / 4) * (1 - v ^ 2)
   have hmass : (19 / 240 : ℝ) ≤ ∫ v in (0 : ℝ)..1, L v :=
     scaled_reflectedSecantDensity_lower ht.le ht₁.le
-  refine (mul_le_mul_of_nonneg_right hmass (sub_nonneg.mpr ht₁.le) |>.trans ?_)
+  have hL : Continuous L := (continuous_reflectedSecantDensity ht.le ht₁.le).const_mul _
+  have hC : Continuous (fun v => C v * secantDensity v) :=
+    (show Continuous C by unfold C; fun_prop).mul continuous_secantDensity
+  have hξ : 0 ≤ x + 1 := by linarith
+  have hmoment : (∫ v in (0 : ℝ)..1, C v * secantDensity v) =
+      (3 * (x + 1) / 4) * (118129 / 2025000 - 8761331 / 318937500) := by
+    simp_rw [show ∀ v, C v * secantDensity v =
+      (3 * (x + 1) / 4) * (secantDensity v - v ^ 2 * secantDensity v) by
+      intro v; dsimp [C]; ring]
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_sub,
+      integral_secantDensity, integral_sq_mul_secantDensity]
+    · exact continuous_secantDensity.intervalIntegrable _ _
+    · exact ((continuous_id.pow 2).mul continuous_secantDensity).intervalIntegrable _ _
+  have hmass' : (19 / 240 + (3 * (x + 1) / 4) *
+        (118129 / 2025000 - 8761331 / 318937500)) ≤
+      ∫ v in (0 : ℝ)..1, L v + C v * secantDensity v := by
+    rw [intervalIntegral.integral_add (hL.intervalIntegrable _ _) (hC.intervalIntegrable _ _),
+      hmoment]
+    exact add_le_add_left hmass _
+  refine (mul_le_mul_of_nonneg_right hmass' (sub_nonneg.mpr ht₁.le)).trans ?_
   rw [mul_comm _ (1 - t)]
-  refine limiting_secant_of_density ht ht₁ hx hx₁
-    ((continuous_reflectedSecantDensity ht.le ht₁.le).const_mul _) (by linarith) ?_
+  refine limiting_secant_of_density ht ht₁ hx hx₁ (hL.add hC) (hmass'.trans' ?_) ?_
+  · have hmoment₀ : (0 : ℝ) ≤ 118129 / 2025000 - 8761331 / 318937500 := by norm_num
+    positivity
   intro s hs
   let v := secantSubstitution s
   let q := 2 * v / (1 - v)
@@ -618,9 +640,7 @@ private theorem limiting_secant_reflection {t x : ℝ}
     rw [show q = 2 * (v / (1 - v)) by dsimp [q]; ring, Real.mul_rpow (by norm_num)]
     exact div_nonneg hv.1.le (sub_nonneg.mpr hv.2.le)
   have hav : 0 ≤ 1 - v ^ 2 := sub_nonneg.mpr (pow_le_one₀ hv.1.le hv.2.le)
-  have hξ : 0 ≤ x + 1 := by linarith
-  have hC : 1 ≤ 1 + (3 * (x + 1) / 4) * (1 - v ^ 2) := by
-    exact le_add_of_nonneg_right (by positivity)
+  have hCv : 0 ≤ C v := by dsimp [C]; positivity
   have hmain : L v ≤ v ^ 2 * (1 - v) * (q ^ t / (1 + t)) * (W / (1 + t)) := by
     dsimp only [L]
     rw [reflectedSecantDensity_eq t hv, hq]
@@ -629,10 +649,12 @@ private theorem limiting_secant_reflection {t x : ℝ}
           (v ^ 2 * (1 - v) * (v / (1 - v)) ^ t * W) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hW (by positivity)) (by positivity)
       _ = _ := by field_simp
-  have hL₀ : 0 ≤ L v := by
-    dsimp [L, reflectedSecantDensity]
-    positivity
-  exact hmain.trans (le_mul_of_one_le_right (hL₀.trans hmain) hC)
+  have hP := mul_le_mul_of_nonneg_left (secantDensity_lower hs ht.le ht₁.le) hCv
+  change C v * secantDensity v ≤
+    C v * (v ^ 2 * (1 - v) * (q ^ t / (1 + t)) * (W / (1 + t))) at hP
+  change L v + C v * secantDensity v ≤
+    v ^ 2 * (1 - v) * (q ^ t / (1 + t)) * (W / (1 + t)) * (1 + C v)
+  linarith only [hmain, hP]
 
 /-- The uniform reflected-density secant bound for the limiting correlation
 in (20.4), together with the lower bound at distance at least `1/4`. -/
@@ -642,7 +664,11 @@ public theorem limitingCorrelationIntegral_secant_explicit {t x : ℝ}
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1) ∧
     (1 / 4 ≤ x + 1 → (8 / 125) * (1 - t) ≤
       (limitingCorrelationIntegral t x - limitingCorrelationIntegral t (-1)) / (x + 1)) := by
-  have h := limiting_secant_reflection ht ht₁ hx hx₁
+  have hC : 0 ≤ (3 * (x + 1) / 4) *
+      (118129 / 2025000 - 8761331 / 318937500 : ℝ) :=
+    mul_nonneg (by linarith) (by norm_num)
+  have h := (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hC)
+    (sub_nonneg.mpr ht₁.le)).trans (limiting_secant_reflection_with_correction ht ht₁ hx hx₁)
   exact ⟨h, fun _ => (mul_le_mul_of_nonneg_right (by norm_num)
     (sub_nonneg.mpr ht₁.le)).trans h⟩
 
