@@ -33,8 +33,9 @@ copies of a small ornament can share one base without label collisions.
 
 Proposition 4.2 gives zero-arc ornaments for the generalized sum. The original
 sum gives a different minimum, and the exact three-site threshold treats one
-positive site count. The result here covers every positive multiple of three
-for the specified base and ornament orders, and zero sites at every order.
+positive site count. The attainment result here covers every positive multiple
+of three for the specified base and ornament orders. It also treats the
+edgeless zero-site boundary case of the Lean weighted-join relation at every order.
 [Proposition 4.2](https://arxiv.org/html/2611.10196v1#S4.Thmtheorem2) ·
 [Three-site threshold](https://github.com/the-omega-institute/trureturing/pull/40641)
 
@@ -56,9 +57,12 @@ and all site magnitudes belong to $[1,3B]$. An edgeless base of order $n$
 therefore supports the same copies when $3B\le n<4A$ and $16B\le n+k$.
 Each unused label in $[n+1,n+k]$ goes on an isolated vertex.
 
-At $r=0$, take an edgeless base and ornament of any orders $n$ and $k$,
-with the same consecutive label intervals. All weights vanish, so there
-are no occupied sites and the internal arc count is zero.
+The $r=0$ clause is the edgeless boundary case of Lean's
+`WeightedSum.UnshiftedAttachment` relation, outside Question 1.11, which
+requires positive site count and ornament order. Use the same consecutive
+label intervals for the edgeless base and ornament at any orders $n$ and $k$.
+All internal weights vanish, so there are no occupied sites, cross arcs, or
+internal arcs.
 
 ## Falsifier
 
@@ -84,7 +88,8 @@ $n=4A-1$ also covers all sites since $(4A-1)-3B=12(r-1)$. At this base
 order, the exact arc minimum is $9r$ for every
 $k\ge16B-(4A-1)=196r-183$. This sufficient order improves on $13B$ by
 $12(r-1)$. The least attaining ornament order for general positive $r$
-remains open, as do the minima for site counts outside this result.
+remains open. Exact minima for other site counts are outside the scope of
+this result.
 
 ## ASSUMED-UNVERIFIED
 

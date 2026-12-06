@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Every site of an original unshifted weighted ornament requires at least three internal arcs. Dilated disjoint cycles attain this bound at positive multiples of three sites, and edgeless ornaments attain it at zero sites.
+Every site of an original unshifted weighted ornament requires at least three internal arcs. Dilated disjoint cycles attain this bound at positive multiples of three sites. The Lean weighted-join relation also has an edgeless zero-site boundary case.
 
 **Theorem 1.1 (Universal lower bound and attainment by dilation).**
 
@@ -26,7 +26,9 @@ For r at least 1, put A = 15r - 14 and B = 16r - 15. For each integer d from A t
 
 For positive coefficients at most 16, the product intervals for distinct coefficients are disjoint because 16A = 15B + 1. This separates both the active labels and the site magnitudes. The site magnitudes are at most 3B, and the active labels lie between 4A and 16B. For any edgeless base of order n with 3B ≤ n < 4A and n + k ≥ 16B, place one isolate at each unused label in the ornament interval from n + 1 to n + k. The r copies contribute 9r internal arcs at exactly 3r sites.
 
-The choice n = 3B recovers the witness for k ≥ 13B. The choice n = 4A - 1 meets the site bound because (4A - 1) - 3B = 12(r - 1). It gives the exact minimum 9r for every k ≥ 16B - (4A - 1) = 196r - 183. This sufficient order is lower than 13B by 12(r - 1). At r = 0, consecutively label the edgeless base and ornament at any orders n and k. All internal weights vanish, so the attachment has zero sites and zero internal arcs.
+The choice n = 3B recovers the witness for k ≥ 13B. The choice n = 4A - 1 meets the site bound because (4A - 1) - 3B = 12(r - 1). It gives the exact minimum 9r for every k ≥ 16B - (4A - 1) = 196r - 183. This sufficient order is lower than 13B by 12(r - 1).
+
+The r = 0 clause is the edgeless boundary case of Lean's WeightedSum.UnshiftedAttachment relation, outside Question 1.11, which requires positive site count and ornament order. Consecutively label the edgeless base and ornament at any orders n and k. All internal weights vanish, so there are no occupied sites, cross arcs, or internal arcs.
 
 ## References
 
