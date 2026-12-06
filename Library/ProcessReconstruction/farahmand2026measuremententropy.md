@@ -103,3 +103,39 @@ physical scaling across the separability threshold. On the regular
 tetrahedral grid there is an explicit pair with common purity 7/20
 and entangled negativity (3√2−4)/20.
 [Proof and exact example](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7461977141)
+
+## Arbitrary lists and generic axis choices
+
+Without separately supplied purity, every fixed list of twelve
+or fewer product settings has a separable and an entangled state
+with identical per-setting entropies. In a spanning list, select
+four independent rank-one forms with a triple whose input axes and
+output axes each span three dimensions. The invertible matrices
+in their joint kernel realize an open set of orthogonal polar
+factors. The proof bounds the exceptional factors by an incidence
+calculation with equal-singular-value rank-two matrices in the
+four-dimensional measurement span. The remaining eight or fewer
+forms have a common kernel direction with nonzero nuclear-norm
+derivative at one of those invertible matrices. Opposite
+perturbations in that direction give the physical separability
+collision after common scaling. The unrestricted minimum lies
+between 13 and 15. [Polar-factor lemma and exact example](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7462907117)
+
+For an open dense set of lists with sixteen settings, the first
+eight forms have an invertible correlation kernel matrix Y. The
+remaining forms generically do not span its orthogonal polar
+factor. A matrix X in their kernel then gives identical
+magnitudes for Y+tX and Y−tX but unequal nuclear norms for small
+nonzero t. Common scaling gives physical states of opposite
+separability. With seventeen generic settings the full-spark
+condition recovers T up to sign.
+
+Supplying global purity changes the generic threshold to sixteen.
+With fifteen generic settings the perturbation direction X can
+also be taken Frobenius-orthogonal to Y, which gives equal purity
+and preserves the nuclear-norm separation. With sixteen generic
+settings every split into two groups of eight has nonorthogonal
+kernel lines. Equal purity rules out a nontrivial sign split.
+These thresholds concern exact per-setting entropies of states
+with maximally mixed marginals.
+[Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7462743805)

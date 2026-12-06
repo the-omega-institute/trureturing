@@ -62,6 +62,10 @@ Among fixed rectangular grids without an additional purity value, 15 pairs are n
 
 Every rectangular entropy grid with at most four axes per side admits a separable and an entangled state with equal readouts. For full-spark four-axis sets, two disjoint cycle patterns in a balanced matrix frame give the same magnitudes. Averaging over the two cycle orientations separates their nuclear norms for arbitrary calibrated axes. The regular tetrahedral grid even admits such a pair of equal purity 7/20.
 
+For arbitrary fixed axis lists without separately supplied purity, at least 13 product settings are necessary. Four independent product forms can be selected so their common kernel realizes an open set of orthogonal polar factors. With at most 12 settings the remaining forms have a common kernel direction with nonzero nuclear-norm derivative at such a kernel matrix. The resulting pair has identical per-setting entropies and crosses the physical separability threshold after common scaling. The unrestricted minimum lies between 13 and 15.
+
+For generic axis pairs, 17 settings are necessary and sufficient to decide separability. A partition into two sets of eight permits a sign ambiguity through an invertible kernel matrix. Its polar factor gives a nonzero nuclear-norm derivative in the complementary kernel, so the collision crosses the physical separability threshold after common scaling. With separately supplied global purity the generic threshold is 16. A direction perpendicular to the kernel matrix gives an equal-purity collision for generic lists of 15 settings. The generic statements hold on open dense sets of axis lists.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Tomography/InformationalCompletenessEquivalence.informational_completeness_four_way`
