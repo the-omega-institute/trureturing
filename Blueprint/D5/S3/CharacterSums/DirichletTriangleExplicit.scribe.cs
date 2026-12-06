@@ -75,8 +75,9 @@ internal sealed class DirichletTriangleExplicitDocument : IScribeDocumentDefinit
         var index = Seq(rho, Sp, InMacro, Sp, Call("zeros", chi));
         var sum = Seq(new Formula.Subscript(F.Sum, index), Sp,
             Grp(Mul(Call("m", chi, rho), Call("K", rho, x))));
-        return All("q", N(), All("chi", Call("DirichletCharacter", C(), V("q")),
-            All("x", R(), Eq(Call("Z", chi, x), sum))));
+        return All("q", N(), Imp(Lt(D(0), V("q")),
+            All("chi", Call("DirichletCharacter", C(), V("q")),
+                All("x", R(), Eq(Call("Z", chi, x), sum)))));
     }
 
     private static Formula ExplicitStatement()
