@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Partitions/CastanoBernardLucaPartitionRatioRefutation
    mirror-E: none(waiver:external-open-problem-resolution)
    anchors: [mathlib/module/Mathlib.Combinatorics.Enumerative.Partition.Basic]
-   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Partitions/CastanoBernardLucaPartitionRatioRefutation.claim; result=D5.S3.Combinatorics.Partitions.CastanoBernardLucaPartitionRatioRefutation.result; claim=D5.S3.Combinatorics.Partitions.CastanoBernardLucaPartitionRatioRefutation.claim
+   utility: kind=certified-instance; basis=refutes=gid:D5/S3/Combinatorics/Partitions/CastanoBernardLucaPartitionRatioRefutation.claim; result=D5/S3/Combinatorics/Partitions/CastanoBernardLucaPartitionRatioRefutation.result; claim=D5/S3/Combinatorics/Partitions/CastanoBernardLucaPartitionRatioRefutation.claim
    digest: Allowed parts in growing blocks force arbitrarily late increases in the partition ratio. -/
 
 import Mathlib.Algebra.BigOperators.Intervals
