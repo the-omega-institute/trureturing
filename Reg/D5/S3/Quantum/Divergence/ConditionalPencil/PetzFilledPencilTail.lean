@@ -891,7 +891,8 @@ private def actual : Realization signature.{u} :=
   realize signature.{u} (fun _ _ M => M) (fun e => nomatch e)
 
 private def shifted : Realization signature.{u} :=
-  realize signature.{u} (fun _ _ M => M + fun _ _ => 1) (fun e => nomatch e)
+  realize signature.{u}
+    (fun _ n M => M + (Matrix.of fun _ _ => 1 : Matrix n n ℂ)) (fun e => nomatch e)
 
 private abbrev arena : Arena where
   signature := signature.{u}
@@ -908,12 +909,12 @@ private theorem shifted_fails : ¬ arena.{u}.Law shifted := by
     apply Matrix.ext_iff_mulVec.mpr
     intro v
     rw [Matrix.one_mulVec]
-    exact (kernelProjection_mulVec_eq_self_iff hZ v).mpr Matrix.zero_mulVec
+    exact (kernelProjection_mulVec_eq_self_iff hZ v).mpr (Matrix.zero_mulVec v)
   have he := h (X := Z) (M := Z) hZ (fun _ hv => hv)
-  change (Z + fun _ _ => (1 : ℂ)) * kernelProjection hZ = 0 at he
+  change (Z + (Matrix.of fun _ _ => 1 : Matrix n n ℂ)) * kernelProjection hZ = 0 at he
   rw [hkernel, mul_one] at he
   have hz := congrArg (fun A : Matrix n n ℂ => A ⟨()⟩ ⟨()⟩) he
-  norm_num [Z, Matrix.add_apply] at hz
+  norm_num [Z, Matrix.add_apply, Matrix.of_apply] at hz
 
 private theorem dependence : ObservationalDependence signature.{u} actual := by
   intro _
@@ -921,20 +922,24 @@ private theorem dependence : ObservationalDependence signature.{u} actual := by
   refine ⟨n, (0 : Matrix n n ℂ), 1, ?_⟩
   intro he
   have hz := congrArg (fun A : Matrix n n ℂ => A ⟨()⟩ ⟨()⟩) he
-  norm_num [actual, realize, Matrix.one_apply] at hz
+  change (0 : ℂ) = (1 : Matrix n n ℂ) ⟨()⟩ ⟨()⟩ at hz
+  rw [Matrix.one_apply_eq] at hz
+  exact zero_ne_one hz
 
 def sourceRegistration : Registration arena.{u} (type_of% @mul_kernelProjection_eq_zero.{u}) where
   actual := actual
   bridge := Iff.rfl
   variation := ⟨@mul_kernelProjection_eq_zero.{u}, shifted, shifted_fails⟩
-  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.{u}.Law actual shifted shifted_fails
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity
+    arena.{u}.Law actual shifted shifted_fails
   dependence := dependence
 
 def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
     (@mul_kernelProjection_eq_zero.{u}) (Realization signature.{u}) Unit Unit where
   unitName := `PetzFilledPencilTail.mul_kernelProjection_eq_zero.__information_unit
   realizationName :=
-    `Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail.KernelAnnihilation.sourceRegistration
+    Lean.Name.str `Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail.KernelAnnihilation
+      "sourceRegistration"
   realizationSource := none
   generated := false
   arena := .source ⟨arena.{u}⟩
