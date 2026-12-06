@@ -26,7 +26,7 @@ internal sealed class DeficitSixDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("matched-involution-deficitsix-originalcount-deficitsix-eq-supportcount"),
                 DeclarationHandle.Create(Prefix + "originalCount_deficitSix_eq_supportCount"),
                 H("Original count deficit six eq support count"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("For n at least four, the deficit-six count equals the number of ordinary isomorphism classes of six-edge supports of order at most the smaller of n and twelve."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For n at least four, the deficit-six count equals the number of ordinary isomorphism classes of graphs of order at most the smaller of n and twelve with no isolated vertices, exactly six edges and an involutive automorphism moving every unordered edge."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("matched-involution-deficitsix-sixcumulative"),
                 DeclarationHandle.Create(Prefix + "sixCumulative"),
                 H("Six cumulative"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
@@ -34,6 +34,6 @@ internal sealed class DeficitSixDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("matched-involution-deficitsix-originalcount-deficitsix-of-bounded-census"),
                 DeclarationHandle.Create(Prefix + "originalCount_deficitSix_of_bounded_census"),
                 H("Original count deficit six of bounded census"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Assume the cardinality of the ordinary isomorphism quotient of six-edge supports of order at most b equals sixCumulative b for each b from four through twelve. This determines the deficit-six count at every order n at least four by taking b to be the smaller of n and twelve."))), DescribeRole.Theorem)),
+                Blocks(Paragraph(Text("For each b from four through twelve, assume that sixCumulative b counts the ordinary isomorphism classes of graphs of order at most b with no isolated vertices, exactly six edges and an involutive automorphism moving every unordered edge. This determines the deficit-six count at every order n at least four by taking b to be the smaller of n and twelve."))), DescribeRole.Theorem)),
         []));
 }

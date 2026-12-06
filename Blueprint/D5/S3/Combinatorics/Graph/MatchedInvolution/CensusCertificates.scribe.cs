@@ -34,7 +34,7 @@ internal sealed class CensusCertificatesDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("matched-involution-censuscertificates-checkextension"),
                 DeclarationHandle.Create(Prefix + "checkExtension"),
                 H("Check extension"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Verify an extension by comparing the relabeled edge set with the proposed next representative."))), DescribeRole.Definition),
+                Blocks(Paragraph(Text("Return true immediately if the unordered pair is already in the current edge set, even when the optional row is absent. Otherwise require a row with a valid next-level index, check that the proposed preimage map is a left inverse of the image map and that the image map commutes with the normalized action, and check that the relabeled extension and the selected representative have the same edge set."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("matched-involution-censuscertificates-checkextensions"),
                 DeclarationHandle.Create(Prefix + "checkExtensions"),
                 H("Check extensions"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

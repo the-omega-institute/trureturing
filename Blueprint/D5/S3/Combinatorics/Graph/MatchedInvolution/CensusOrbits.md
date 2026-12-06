@@ -114,7 +114,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusOrbits.extend
 
 *Commentary.*
 
-Append an orbit, represented by its pair and the pair of images.
+Prepend the given endpoint pair followed by its image under the vertex map to the label list.
 
 **Theorem 1.9 (Edges of extend).**
 

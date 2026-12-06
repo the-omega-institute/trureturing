@@ -42,7 +42,7 @@ internal sealed class CensusOrbitsDocument : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("matched-involution-censusorbits-extend"),
                 DeclarationHandle.Create(Prefix + "extend"),
                 H("Extend"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Append an orbit, represented by its pair and the pair of images."))), DescribeRole.Definition),
+                Blocks(Paragraph(Text("Prepend the given endpoint pair followed by its image under the vertex map to the label list."))), DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("matched-involution-censusorbits-edgesof-extend"),
                 DeclarationHandle.Create(Prefix + "edgesOf_extend"),
                 H("Edges of extend"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

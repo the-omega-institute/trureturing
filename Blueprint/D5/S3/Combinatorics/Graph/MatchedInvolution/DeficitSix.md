@@ -58,7 +58,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitSix.original
 
 *Commentary.*
 
-For n at least four, the deficit-six count equals the number of ordinary isomorphism classes of six-edge supports of order at most the smaller of n and twelve.
+For n at least four, the deficit-six count equals the number of ordinary isomorphism classes of graphs of order at most the smaller of n and twelve with no isolated vertices, exactly six edges and an involutive automorphism moving every unordered edge.
 
 **Definition 1.5 (Six cumulative).**
 
@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitSix.original
 
 *Commentary.*
 
-Assume the cardinality of the ordinary isomorphism quotient of six-edge supports of order at most b equals sixCumulative b for each b from four through twelve. This determines the deficit-six count at every order n at least four by taking b to be the smaller of n and twelve.
+For each b from four through twelve, assume that sixCumulative b counts the ordinary isomorphism classes of graphs of order at most b with no isolated vertices, exactly six edges and an involutive automorphism moving every unordered edge. This determines the deficit-six count at every order n at least four by taking b to be the smaller of n and twelve.
 
 ## References
 

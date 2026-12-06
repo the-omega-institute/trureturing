@@ -56,7 +56,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/MatchedInvolutions.
 
 *Commentary.*
 
-Assume d is at most choose(n, 2). The original carrier has n vertices, exactly choose(n, 2) minus d edges and a strictly matched involution. The support carrier has no isolated vertices, at most min(n, 2d) vertices, exactly d edges and an involution moving every unordered edge. Both carriers are quotiented by ordinary graph isomorphism. Complementation and removal of isolates give the forward map. Padding by isolates fixed by the involution and taking the complement gives the inverse.
+Assume d is at most choose(n, 2). The original carrier has n vertices, exactly choose(n, 2) minus d edges and a strictly matched involution. The support carrier has no isolated vertices, at most min(n, 2d) vertices, exactly d edges and an involution moving every unordered edge. Both carriers are quotiented by ordinary graph isomorphism. The forward map pads a support graph to n vertices with isolates fixed by the involution and then takes the complement. The inverse takes the complement of an original graph and restricts it to the induced subgraph on its nonisolated vertices.
 
 **Definition 1.5 (Edge free).**
 

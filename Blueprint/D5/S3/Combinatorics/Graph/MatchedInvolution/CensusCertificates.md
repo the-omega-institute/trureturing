@@ -86,7 +86,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/CensusCertificates.
 
 *Commentary.*
 
-Verify an extension by comparing the relabeled edge set with the proposed next representative.
+Return true immediately if the unordered pair is already in the current edge set, even when the optional row is absent. Otherwise require a row with a valid next-level index, check that the proposed preimage map is a left inverse of the image map and that the image map commutes with the normalized action, and check that the relabeled extension and the selected representative have the same edge set.
 
 **Definition 1.7 (Check extensions).**
 

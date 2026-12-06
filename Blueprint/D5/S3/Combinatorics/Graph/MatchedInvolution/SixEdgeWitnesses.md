@@ -30,7 +30,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/SixEdgeWitnesses.or
 
 *Commentary.*
 
-When the witnesses exhaust the six-edge supports through order twelve, the witnesses up to the smaller of n and twelve correspond bijectively to the bounded support classes. For n at least four, this gives the ordinary isomorphism count at edge deficit six.
+Assume every graph of order at most twelve with no isolated vertices, exactly six edges and an involutive automorphism moving every unordered edge is isomorphic to a listed witness. The witnesses of order at most the smaller of n and twelve then correspond bijectively to the ordinary isomorphism classes of such graphs within that bound. The count at order twelve and sixty edges is twenty-two, and for every n at least four the deficit-six count equals sixCumulative n.
 
 **Definition 1.3 (Six edge witness).**
 
