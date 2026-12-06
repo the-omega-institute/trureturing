@@ -6,7 +6,7 @@
    utility: kind=checker; basis=consumer=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites.minimum_ten; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/TenArcWitness.tenArcWitness
    digest: A kernel-checked ten-arc attachment with three occupied base sites. -/
 
-import Mathlib.Tactic
+import Mathlib.Tactic.FinCases
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
 
 /-! An attaining ten-arc unshifted weighted join on eleven ornament labels. -/
@@ -17,7 +17,6 @@ set_option relaxedAutoImplicit false
 namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.TenArcWitness
 
 open Finset
-open D5.S3.Combinatorics.EdgeLabeling
 open AceskaLortRippergerSparsest14
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
 

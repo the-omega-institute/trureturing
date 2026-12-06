@@ -6,7 +6,11 @@
    utility: kind=checker; basis=refutes=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/NineArcExclusion.claim; result=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/NineArcExclusion.noNineArcSuccessor; claim=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/NineArcExclusion.claim
    digest: Complete exclusion of the nine-arc successor permutation. -/
 
-import Mathlib.Tactic
+import Mathlib.Algebra.Order.Group.Abs
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Data.List.FinRange
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.FinCases
 
 /-! The nine-arc permutation certificate on the nine forced active labels. -/
 

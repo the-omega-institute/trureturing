@@ -4,8 +4,9 @@
    mirror-E: none(waiver:helper-for-open-problem-resolution)
    anchors: []
    utility: kind=checker; basis=terminal=gid:D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites.minimum_ten; instance=D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites.minimum_ten
-   digest: The minimum internal arc count for eleven ornament vertices and three occupied sites is ten. -/
+   digest: Eleven-vertex ornaments attached at three sites have minimum arc count ten. -/
 
+import Mathlib.Data.Finset.Sort
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.NineArcExclusion
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.TenArcWitness
 
@@ -116,6 +117,8 @@ private theorem noNineArcPermutationAttachment {V : Type} [Fintype V] {G : Digra
       permutationOrnament_isolateWeight, hv] at hb
     simpa [permutationLabel, signedSum, show (0 : ℤ) ≠ a by omega, show (0 : ℤ) ≠ -a by omega]
       using hb
+
+local notation "highLabel" => DDMOGThreeNodeOrnaments.label
 
 private theorem highLabelEquiv {W : Type} [Fintype W] {n k : ℕ} {h : W → ℤ}
     (hcard : Fintype.card W = k)
@@ -364,8 +367,6 @@ private theorem lowBudgetStructure {W : Type} [Fintype W] {H : Digraph W} {h : W
     by_contra hz
     obtain ⟨y, arc, _⟩ := (uniqueEnds x hz).1
     exact (isolated y).1 arc
-
-local notation "highLabel" => DDMOGThreeNodeOrnaments.label
 
 /-- The smaller six labels must balance the larger three in aggregate. -/
 private theorem six_eq_three {n : ℕ} (hn : 3 ≤ n) {L U : Finset ℤ}
