@@ -3,6 +3,7 @@ bibkey: perkovicplacke2026linearconstraints
 authors: Domagoj Perković and Benedikt Placke
 year: 2026
 title: On the Structure of Translation-Invariant, Linear Constraint Models in Two Dimensions
+doi: null
 url: https://arxiv.org/pdf/2612.00406v1
 claim: Definition 2.4 specifies fractal generators as nonzero Laurent multipliers of nonzero cokernel classes. Remark 2.11 asks about exponential flipped-bit growth in the construction in Appendix C.
 strata_touched:
