@@ -67,7 +67,7 @@ private theorem zero_grid_rejected : ¬ gridArena.Law zeroGrid := by
   have hlimit := (le_div_iff₀ hkreal).mp hlim
   linarith
 
-private theorem actual_grid_dependence : ObservationalDependence gridSignature actualGrid := by
+theorem actual_grid_dependence : ObservationalDependence gridSignature actualGrid := by
   intro role
   cases role
   by_contra! h
