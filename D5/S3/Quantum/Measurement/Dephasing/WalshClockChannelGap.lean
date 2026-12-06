@@ -8,6 +8,7 @@
 
 import D5.S3.Quantum.Foundation.FiniteTraceDistance
 import D5.S3.Quantum.Foundation.FiniteKrausChannel
+import Mathlib.Data.Fin.Init
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.LinearAlgebra.Matrix.Reindex
 
@@ -211,8 +212,18 @@ theorem walsh_clock_channel_lower (η : ℝ) (hη : η ≤ 1)
   unfold gap
   linarith
 
+private def spectatorXor (k : Fin 4) : Fin 4 ≃ Fin 4 where
+  toFun i := i ^^^ k
+  invFun i := i ^^^ k
+  left_inv i := by
+    change (i ^^^ k) ^^^ k = i
+    rw [Fin.xor_assoc (n := 2) (by decide), Fin.xor_self, Fin.xor_zero]
+  right_inv i := by
+    change (i ^^^ k) ^^^ k = i
+    rw [Fin.xor_assoc (n := 2) (by decide), Fin.xor_self, Fin.xor_zero]
+
 private def flipShift (k : Fin 4) : Label ≃ Label :=
-  (Equiv.swap (0 : Fin 2) 1).prodCongr (Equiv.addRight k)
+  (Equiv.swap (0 : Fin 2) 1).prodCongr (spectatorXor k)
 
 /-- The fixed mixture of the identity and four spin-flipping permutations. -/
 def fixedMix : Op →ₗ[ℂ] Op :=
@@ -313,7 +324,7 @@ private theorem shift_point_sum (a : Label) :
     rcases a with ⟨u, v⟩
     fin_cases s <;> fin_cases u <;> fin_cases t <;> fin_cases v <;>
       norm_num [point, Matrix.sum_apply, flipShift, Equiv.swap_apply_def,
-        Equiv.addRight, Fin.sum_univ_succ] <;> decide
+        spectatorXor, Fin.sum_univ_succ] <;> decide
   · simp [Matrix.sum_apply, point, hij]
 
 private theorem fixedMix_error_diagonal (η : ℝ) (hη : η ≤ 1) (a : Label) :
