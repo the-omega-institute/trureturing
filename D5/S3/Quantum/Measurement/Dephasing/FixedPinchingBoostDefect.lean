@@ -169,7 +169,7 @@ theorem boost_pinching_trace_norm_lower (a b η : ℝ) (hba : b < a) (hb : 0 ≤
     (hη : 0 ≤ η) (hη' : η ≤ 1)
     (X ρ : Op d) (hXh : Xᴴ = X) (hX : X * X = 1) (hdiag : ∀ i, X i i = 0)
     (hρ : ρ.PosSemidef) (htr : (trace ρ).re = 1) :
-    η * (2*a*b/(a^2+b^2)) ≤
+    η * (2*a*b/(a ^ 2 + b ^ 2)) ≤
       traceNorm (filtered a b X (dephase η ρ) - dephase η (filtered a b X ρ)) := by
   let k := a^2 + b^2
   let t := 2*a*b/k
@@ -226,9 +226,11 @@ private def switch8 : Equiv.Perm (Fin 8) where
   left_inv := by decide
   right_inv := by decide
 
-private def flip8 : Op 8 := switch8.permMatrix ℂ
+/-- The spin flip on the first bit of a spinor with a four-dimensional spectator. -/
+def flip8 : Op 8 := switch8.permMatrix ℂ
 
-private def density8 : Op 8 := vecMulVec (e 0) (star (e 0))
+/-- The pure coordinate state whose first spin component and spectator index are zero. -/
+def density8 : Op 8 := vecMulVec (e 0) (star (e 0))
 
 private theorem flip8_hermitian : flip8ᴴ = flip8 := by
   rw [flip8, conjTranspose_permMatrix]
@@ -251,87 +253,89 @@ private theorem flip8_mulVec_e0 : flip8 *ᵥ e 0 = e 4 := by
   funext i
   fin_cases i <;> norm_num [switch8, e, Function.comp_def, Pi.single_apply]
 
-private theorem density8_fixed : dephase (1 / 2) density8 = density8 := by
+private theorem density8_fixed (η : ℝ) : dephase η density8 = density8 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [dephase, density8, Matrix.vecMulVec_apply, e, Pi.single_apply]
 
-private def boostVector : Fin 8 → ℂ := (5 / 3 : ℂ) • e 0 + (4 / 3 : ℂ) • e 4
+private def boostVector (a b : ℝ) : Fin 8 → ℂ := (a : ℂ) • e 0 + (b : ℂ) • e 4
 
-private theorem boost_mulVec_e0 : boost (5 / 3) (4 / 3) flip8 *ᵥ e 0 = boostVector := by
+private theorem boost_mulVec_e0 (a b : ℝ) : boost a b flip8 *ᵥ e 0 = boostVector a b := by
   simp [boost, boostVector, Matrix.add_mulVec, Matrix.smul_mulVec, flip8_mulVec_e0]
 
-private theorem boosted_density :
-    boost (5 / 3) (4 / 3) flip8 * density8 * boost (5 / 3) (4 / 3) flip8 =
-      vecMulVec boostVector (star boostVector) := by
-  let B := boost (d := 8) (5 / 3) (4 / 3) flip8
+private theorem boosted_density (a b : ℝ) :
+    boost a b flip8 * density8 * boost a b flip8 =
+      vecMulVec (boostVector a b) (star (boostVector a b)) := by
+  let B := boost (d := 8) a b flip8
   have hB : Bᴴ = B := by
     simp [B, boost, flip8_hermitian, Matrix.conjTranspose_smul]
-  have hs : star (e 0) ᵥ* B = star boostVector := by
+  have hs : star (e 0) ᵥ* B = star (boostVector a b) := by
     rw [← hB, ← Matrix.star_mulVec]
-    change star (boost (5 / 3) (4 / 3) flip8 *ᵥ e 0) = star boostVector
+    change star (boost a b flip8 *ᵥ e 0) = star (boostVector a b)
     rw [boost_mulVec_e0]
   change B * vecMulVec (e 0) (star (e 0)) * B = _
-  rw [Matrix.mul_vecMulVec, (show B *ᵥ e 0 = boostVector from boost_mulVec_e0),
+  rw [Matrix.mul_vecMulVec, (show B *ᵥ e 0 = boostVector a b from boost_mulVec_e0 a b),
     Matrix.vecMulVec_mul, hs]
 
-private theorem filtered_density :
-    filtered (5 / 3) (4 / 3) flip8 density8 =
-      (9 / 41 : ℝ) • vecMulVec boostVector (star boostVector) := by
-  have ht : (trace (vecMulVec boostVector (star boostVector))).re = 41 / 9 := by
+private theorem filtered_density (a b : ℝ) :
+    filtered a b flip8 density8 =
+      ((a ^ 2 + b ^ 2)⁻¹ : ℝ) • vecMulVec (boostVector a b) (star (boostVector a b)) := by
+  have ht : (trace (vecMulVec (boostVector a b) (star (boostVector a b)))).re = a ^ 2 + b ^ 2 := by
     norm_num [trace, Matrix.vecMulVec_apply, boostVector, e, Pi.single_apply, Fin.sum_univ_succ,
       Complex.add_re, Complex.mul_re, Complex.mul_im]
+    ring
   unfold filtered
   dsimp only
   rw [boosted_density, ht]
-  norm_num
 
 private def vplus : Fin 8 → ℂ := e 0 + e 4
 private def vminus : Fin 8 → ℂ := e 0 - e 4
-private def P : Op 8 := (5 / 41 : ℝ) • vecMulVec vplus (star vplus)
-private def N : Op 8 := (5 / 41 : ℝ) • vecMulVec vminus (star vminus)
 
-private theorem PN_orthogonal : P * N = 0 := by
+private def P (c : ℝ) : Op 8 := c • vecMulVec vplus (star vplus)
+private def N (c : ℝ) : Op 8 := c • vecMulVec vminus (star vminus)
+
+private theorem PN_orthogonal (c : ℝ) : P c * N c = 0 := by
   have hinner : star vplus ⬝ᵥ vminus = 0 := by
     norm_num [vplus, vminus, dotProduct, e, Pi.single_apply, Fin.sum_univ_succ]
   rw [P, N, Matrix.smul_mul, Matrix.mul_smul, Matrix.vecMulVec_mul_vecMulVec, hinner]
   simp
 
-private theorem defect_as_difference :
-    filtered (5 / 3) (4 / 3) flip8 (dephase (1 / 2) density8) -
-      dephase (1 / 2) (filtered (5 / 3) (4 / 3) flip8 density8) = P - N := by
+private theorem defect_as_difference (a b η : ℝ) :
+    filtered a b flip8 (dephase η density8) - dephase η (filtered a b flip8 density8) =
+      P (η * a * b * (a ^ 2 + b ^ 2)⁻¹ / 2) - N (η * a * b * (a ^ 2 + b ^ 2)⁻¹ / 2) := by
   rw [density8_fixed, filtered_density]
   ext i j
   fin_cases i <;> fin_cases j <;>
     norm_num [dephase, P, N, Matrix.vecMulVec_apply, boostVector, vplus, vminus, e,
-      Pi.single_apply, Matrix.smul_apply, Complex.real_smul]
+      Pi.single_apply, Matrix.smul_apply, Complex.real_smul] <;> ring
 
 /-- The order defect attains the trace-norm bound on a diagonal pure input. -/
-private theorem boost_pinching_trace_norm_equality :
-    traceNorm (filtered (5 / 3) (4 / 3) flip8 (dephase (1 / 2) density8) -
-      dephase (1 / 2) (filtered (5 / 3) (4 / 3) flip8 density8)) = 20 / 41 := by
-  have hP : P.PosSemidef :=
-    (Matrix.posSemidef_vecMulVec_self_star _).smul (by norm_num : (0 : ℝ) ≤ 5 / 41)
-  have hN : N.PosSemidef :=
-    (Matrix.posSemidef_vecMulVec_self_star _).smul (by norm_num : (0 : ℝ) ≤ 5 / 41)
-  rw [defect_as_difference, traceNorm_sub_orthogonal P N hP hN PN_orthogonal]
+theorem boost_pinching_trace_norm_attained (a b η : ℝ) (hba : b < a) (hb : 0 ≤ b)
+    (hη : 0 ≤ η) :
+    traceNorm (filtered a b flip8 (dephase η density8) - dephase η (filtered a b flip8 density8)) =
+      η * (2 * a * b / (a ^ 2 + b ^ 2)) := by
+  set c := η * a * b * (a ^ 2 + b ^ 2)⁻¹ / 2
+  have ha : 0 < a := hb.trans_lt hba
+  have hc : 0 ≤ c := by dsimp [c]; positivity
+  have hP : (P c).PosSemidef := (Matrix.posSemidef_vecMulVec_self_star _).smul hc
+  have hN : (N c).PosSemidef := (Matrix.posSemidef_vecMulVec_self_star _).smul hc
+  rw [defect_as_difference, traceNorm_sub_orthogonal (P c) (N c) hP hN (PN_orthogonal c)]
   norm_num [trace, P, N, vplus, vminus, Matrix.vecMulVec_apply, Matrix.smul_apply,
     Complex.real_smul, Complex.mul_re, Complex.mul_im, Complex.add_re, e, Pi.single_apply,
     Fin.sum_univ_succ]
+  dsimp [c]
+  ring
 
-/-- The eight-dimensional witness satisfies all prerequisites of the lower bound
-and attains it for the specified rational parameters. -/
 example :
     flip8ᴴ = flip8 ∧ flip8 * flip8 = 1 ∧ (∀ i, flip8 i i = 0) ∧
     density8.PosSemidef ∧ (trace density8).re = 1 ∧
     traceNorm (filtered (5 / 3) (4 / 3) flip8 (dephase (1 / 2) density8) -
-      dephase (1 / 2) (filtered (5 / 3) (4 / 3) flip8 density8)) =
-      (1 / 2 : ℝ) * (2 * (5 / 3) * (4 / 3) / ((5 / 3) ^ 2 + (4 / 3) ^ 2)) := by
+      dephase (1 / 2) (filtered (5 / 3) (4 / 3) flip8 density8)) = 20 / 41 := by
   refine ⟨flip8_hermitian, flip8_involution, flip8_diagonal,
     Matrix.posSemidef_vecMulVec_self_star _, ?_, ?_⟩
   · rw [density8, trace_vecMulVec, dotProduct_comm]
     norm_num [e, dotProduct_single]
-  · rw [boost_pinching_trace_norm_equality]
+  · rw [boost_pinching_trace_norm_attained _ _ _ (by norm_num) (by norm_num) (by norm_num)]
     norm_num
 
 end
