@@ -1,0 +1,7 @@
+{
+  "base": "9f9ad2896b4f13abca70643ff6b857592a163cdb",
+  "head": "c03eb8b0b5cf003b7873983a85fe7a4675a18f89",
+  "rollback": "d7db16cbdbab36a56f2d8b8776e961d566f980b9",
+  "resumed": "1f3e5450e6cc5206a6c5d9c9fbe9a848087cf911",
+  "producer": "18d39e4783929c0c3f1294e71444c35ab94495bc"
+}
