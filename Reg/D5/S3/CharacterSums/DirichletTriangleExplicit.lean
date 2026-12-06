@@ -10,14 +10,13 @@ set_option relaxedAutoImplicit false
 noncomputable section
 open Complex Filter
 open scoped Classical ComplexConjugate Topology
-open _root_.D5.S3.CharacterSums.DirichletCompletion
 open _root_.D5.S3.CharacterSums.DirichletTrivialZeros
 open _root_.D5.S3.CharacterSums.DirichletTrianglePerron
 open _root_.D5.S3.CharacterSums.DirichletTriangleExplicit
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open LeanInformationAudit
 
-namespace Reg.D5.S3.CharacterSums.DirichletCompletion.ZeroData
+namespace Reg.D5.S3.CharacterSums.DirichletTriangleExplicit.Examples
 
 theorem nonprincipal_example : ∃ χ : DirichletCharacter ℂ 3, χ ≠ 1 := by
   obtain ⟨χ, hχ⟩ := DirichletCharacter.exists_apply_ne_one_of_hasEnoughRootsOfUnity ℂ
@@ -38,73 +37,8 @@ theorem primitive_example : ∃ q : ℕ, q ≠ 0 ∧
   rw [he, DirichletCharacter.conductor_one] at hc
   exact hχ ((χ.eq_one_iff_conductor_eq_one).mpr hc.symm)
 
-namespace FiniteOrder
-abbrev signature : Signature :=
-  _root_.Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ)
-    (fun _ => Prop)
-def actual : Realization signature :=
-  realize signature (fun _ _ n => 0 < n) (fun e => nomatch e)
-def rejected : Realization signature :=
-  realize signature (fun _ _ _ => True) (fun e => nomatch e)
-def arena : Arena where
-  signature := signature
-  Law M := ∀ {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hne : χ ≠ 1) (ρ : ℂ),
-      (completion χ ρ = 0 ↔ M.readout () () (analyticOrderNatAt (completion χ) ρ))
-private theorem rejected_law : ¬ arena.Law rejected := by
-  intro h
-  obtain ⟨χ, hn⟩ := nonprincipal_example
-  exact completion_ne_zero_of_one_le_re χ (.inl hn) (by norm_num : 1 ≤ (2 : ℂ).re)
-    ((h χ hn 2).mpr trivial)
-private theorem dependence : ObservationalDependence signature actual := by
-  intro i
-  refine ⟨(), 0, 1, ?_⟩
-  norm_num [actual, realize]
-def family : Registration arena (type_of% @completion_zero_order) where
-  actual := actual
-  bridge := Iff.rfl
-  variation := ⟨by
-    simpa only [arena, actual, realize, decide_eq_true_eq] using @completion_zero_order,
-    rejected, rejected_law⟩
-  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity
-    arena.Law actual rejected rejected_law
-  dependence := dependence
-def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
-    (@completion_zero_order) (Realization signature) Unit Unit where
-  unitName := .str
-    `D5.S3.CharacterSums.DirichletCompletion.completion_zero_order
-    "__information_unit"
-  realizationName := `Reg.D5.S3.CharacterSums.DirichletCompletion.ZeroData.FiniteOrder.family
-  realizationSource := none
-  generated := false
-  arena := .source ⟨arena⟩
-  objectArena := .source ⟨arena⟩
-  catalog := .anonymous
-  localNames := false
-  realization := .source arena ⟨family⟩
-  correspondence := { stage := .evidence, objectStage := .evidence }
-  bundleNonempty := .absent
-  readout := some (realize signature (fun _ _ n => 0 < n) (fun e => nomatch e))
-  variation := .absent
-  sensitivity := .absent
-  partialSensitivity := none
-  escapeFrom := none
-  sourceSelection := some {
-    owner := `D5.S3.CharacterSums.DirichletTriangleExplicit
-    definition := none
-    coordinates := #[]
-    readouts := #[{
-      path := #["body", "body", "body", "body", "body", "arg", "fn"]
-      stateBinder := 0
-      functionOperand := true
-      stateOperand := none
-      booleanPredicate := false }] }
-  continuation := .unknown
-  familyRecord := none
-  options := #[]
-end FiniteOrder
 
-end Reg.D5.S3.CharacterSums.DirichletCompletion.ZeroData
+end Reg.D5.S3.CharacterSums.DirichletTriangleExplicit.Examples
 
 namespace Reg.D5.S3.CharacterSums.DirichletTriangleExplicit
 
@@ -128,7 +62,7 @@ abbrev arena : Arena where
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
   obtain ⟨q, hq, χ, hχ, hne⟩ :=
-    _root_.Reg.D5.S3.CharacterSums.DirichletCompletion.ZeroData.primitive_example
+    _root_.Reg.D5.S3.CharacterSums.DirichletTriangleExplicit.Examples.primitive_example
   letI : NeZero q := ⟨hq⟩
   have he := h hχ hne (x := 1) (by norm_num)
   have hf := characterTriangle_explicit hχ hne (x := 1) (by norm_num)

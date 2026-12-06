@@ -10,6 +10,9 @@ import D5.S3.CharacterSums.DirichletTrivialZeros
 import D5.S3.CharacterSums.DirichletTrianglePerron
 import D5.S3.CharacterSums.DirichletTriangleExplicitGamma
 import Mathlib.Analysis.Fourier.Inversion
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Topology.DiscreteSubset
+import Mathlib.Topology.Compactness.Lindelof
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-! The actual completion divisor is counted once, with its analytic multiplicity. -/
@@ -21,25 +24,6 @@ open MeasureTheory Set Filter Complex
 open scoped Topology BigOperators FourierTransform
 open D5.S3.CharacterSums.DirichletTrivialZeros
 
-namespace D5.S3.CharacterSums.DirichletCompletion
-
-/-- A nonprincipal completion vanishes exactly at points of positive analytic multiplicity. -/
-theorem completion_zero_order {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hne : χ ≠ 1) (ρ : ℂ) : (completion χ ρ = 0 ↔ 0 < analyticOrderNatAt (completion χ) ρ) := by
-  have ha := (differentiable_completion χ hne).analyticAt
-  have hn := completion_ne_zero_of_one_le_re χ (s := 2) (.inl hne) (by norm_num)
-  have han : AnalyticOnNhd ℂ (completion χ) Set.univ := fun z _ => ha z
-  have hf : analyticOrderAt (completion χ) ρ ≠ ⊤ :=
-    han.analyticOrderAt_ne_top_of_isPreconnected
-      isPreconnected_univ (mem_univ 2) (mem_univ ρ)
-      (by rw [(ha 2).analyticOrderAt_eq_zero.mpr hn]; simp)
-  rw [Nat.pos_iff_ne_zero, analyticOrderNatAt, ne_eq, ENat.toNat_eq_zero]
-  simp only [not_or, hf, not_false_eq_true, and_true]
-  exact (ha ρ).analyticOrderAt_ne_zero.symm
-
-end D5.S3.CharacterSums.DirichletCompletion
-
-open D5.S3.CharacterSums.DirichletCompletion
 open D5.S3.Analytic.Resolvent.EntireLogDerivDifference
 
 namespace D5.S3.CharacterSums.DirichletTriangleExplicit
@@ -227,14 +211,21 @@ private theorem zeroSeries_laplace_hasSum {q : ℕ} [NeZero q]
       ((analyticOrderNatAt (completion χ) ρ.1 : ℂ) / (ρ.1 * (ρ.1 + 1))) /
         (s - ρ.1))
       (∫ y : ℝ in Ioi 0, Complex.exp (-s * y) * zeroSeries χ y) := by
-  have hc : Set.Countable (Set.univ : Set {z : ℂ // completion χ z = 0}) := by
-    convert (coefficient_hasSum hχ hne).summable.countable_support using 1
-    ext ρ
-    simp only [Set.mem_univ, Function.mem_support, true_iff]
-    exact div_ne_zero (Nat.cast_ne_zero.mpr (Nat.ne_of_gt
-      ((completion_zero_order χ hne ρ.1).mp ρ.2)))
-      (mul_ne_zero (zero_denominators hχ ρ).1 (zero_denominators hχ ρ).2.1)
-  letI : Countable {z : ℂ // completion χ z = 0} := Set.countable_univ_iff.mp hc
+  have han : AnalyticOnNhd ℂ (completion χ) (Set.univ : Set ℂ) :=
+    fun z _ => (differentiable_completion χ hne).analyticAt z
+  have hcod : {z : ℂ | completion χ z = 0}ᶜ ∈
+      codiscreteWithin (Set.univ : Set ℂ) := by
+    rcases han.eqOn_zero_or_eventually_ne_zero_of_preconnected
+        isPreconnected_univ with hz | hz
+    · exact False.elim ((completion_ne_zero_of_one_le_re χ (s := 2) (.inl hne)
+        (by norm_num)) (hz (Set.mem_univ (2 : ℂ))))
+    · exact hz
+  have hd : IsDiscrete ({z : ℂ | completion χ z = 0} ∩ Set.univ) :=
+    isDiscrete_of_codiscreteWithin hcod
+  have hc : Set.Countable {z : ℂ | completion χ z = 0} :=
+    (HereditarilyLindelofSpace.isLindelof _).countable_of_isDiscrete
+      (by simpa only [Set.inter_univ] using hd)
+  letI : Countable {z : ℂ // completion χ z = 0} := hc.to_subtype
   let c := fun ρ : {z : ℂ // completion χ z = 0} =>
     (analyticOrderNatAt (completion χ) ρ.1 : ℂ) / (ρ.1 * (ρ.1 + 1))
   let f := fun (ρ : {z : ℂ // completion χ z = 0}) (y : ℝ) =>

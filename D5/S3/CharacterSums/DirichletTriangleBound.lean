@@ -18,7 +18,6 @@ noncomputable section
 open Complex Set Filter MeasureTheory
 open scoped BigOperators ComplexConjugate
 open D5.S3.Analytic.Resolvent.PoissonKernelTail
-open D5.S3.CharacterSums.DirichletCompletion
 open D5.S3.CharacterSums.DirichletTrivialZeros
 open D5.S3.CharacterSums.DirichletZeroBounds
 open D5.S3.CharacterSums.DirichletTrianglePerron
