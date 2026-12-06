@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - worktree-status
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'worktree-status' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -252,4 +253,45 @@ jobs:
         with:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
+          if-no-files-found: error
+
+  worktree-status:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'worktree-status' && github.ref == 'refs/heads/integration-ci-worktree-status-17ffb1a0c162'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      STATUS_REFS: '{"candidate":"7a878e250179f965d955fed6ecaf440160d62007","rollback":"5c7918311ae12d988ce02cb438feb89795afe1be","restored":"17ffb1a0c1625539e9cabd4872a85441690a0d79"}'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 4
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/fixtures/worktree-status/
+            /Makefile
+            /.gitignore
+            /.chrono-harness/worktree.json
+            /Meta/worktree-status/mise.toml
+          persist-credentials: false
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - name: Read archived service and queue state from the selected Make entries
+        env:
+          STATUS_EXPECTATIONS: ${{ github.workspace }}/.github/fixtures/worktree-status/original.json
+          STATUS_SOURCE: ${{ github.workspace }}
+          STATUS_SANDBOX: ${{ runner.temp }}
+          STATUS_OUT: ${{ runner.temp }}/service-status.json
+        run: python3 .github/fixtures/worktree-status/measure.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worktree-status
+          path: ${{ runner.temp }}/service-status.json
           if-no-files-found: error

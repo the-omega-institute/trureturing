@@ -1,0 +1,75 @@
+{
+  "revision": "b442428e2d1840206c31d2d523a43f06ba58d043",
+  "pin": {
+    "version": "v0.1.1-pr.161.337.ge34a010050ed",
+    "sha256": "72572ffdde1c1f92555d601bc591533015893ae2c35a798b6abce8cea8759250",
+    "source_sha": "e34a010050edab74859b5be9730c19234cac1bb6",
+    "previous_pin": "9362615910f6b8c68d75c6571d977c02b8ab5f38"
+  },
+  "cases": {
+    "fresh": {
+      "exit": 0,
+      "receipt": {
+        "service": null,
+        "last_run": null,
+        "pending": 0
+      }
+    },
+    "main-records": {
+      "exit": 0,
+      "receipt": {
+        "service": {
+          "manager": "systemd",
+          "provider": "chrono-worktree",
+          "files": [
+            "one.service"
+          ],
+          "scope": "user-session",
+          "target": "fixture"
+        },
+        "last_run": {
+          "event": "worktree_maintenance",
+          "status": "busy",
+          "requests_consumed": 0,
+          "items": []
+        },
+        "pending": 3
+      }
+    },
+    "linked-records": {
+      "exit": 0,
+      "receipt": {
+        "service": {
+          "manager": "systemd",
+          "provider": "chrono-worktree",
+          "files": [
+            "one.service"
+          ],
+          "scope": "user-session",
+          "target": "fixture"
+        },
+        "last_run": {
+          "event": "worktree_maintenance",
+          "status": "busy",
+          "requests_consumed": 0,
+          "items": []
+        },
+        "pending": 3
+      }
+    },
+    "invalid-service": {
+      "exit": 2,
+      "receipt": {
+        "status": "failed",
+        "reason": "Expecting value: line 1 column 2 (char 1)"
+      }
+    },
+    "invalid-last-run": {
+      "exit": 2,
+      "receipt": {
+        "status": "failed",
+        "reason": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+      }
+    }
+  }
+}
