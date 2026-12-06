@@ -621,7 +621,6 @@ private theorem weight_freezing_bound (B : Finset (Fin n)) (hB : B.card = k)
   let dist (s : Finset (Fin n)) := |((s ∩ B).card : ℝ) - (m₀ : ℝ)|
   have hn' : (16 : ℝ) ≤ n := by exact_mod_cast hn
   have hm₀ := reference_ge hn hh
-  have hk₂ : 2 ≤ k := by omega
   have hUpper : sampleMean k err ≤ sampleMean k (fun s => (7232 / (n : ℝ)) * dist s + low s) := by
     apply sampleMean_mono
     intro s hs
@@ -634,7 +633,7 @@ private theorem weight_freezing_bound (B : Finset (Fin n)) (hB : B.card = k)
         exact_mod_cast (show (2 : ℝ) ≤ (m₀ : ℝ) by linarith)
       have hmk : (s ∩ B).card ≤ k :=
         (card_le_card inter_subset_left).trans_eq (mem_samples.mp hs)
-      have h := DesaiQ174Probe.weight_change (k := (k : ℝ)) hn' (by exact_mod_cast hk₂)
+      have h := DesaiQ174Probe.weight_change (k := (k : ℝ)) hn'
         (by exact_mod_cast hk) (le_of_not_gt hlow) hm₀
         (by exact_mod_cast hmk) (by exact_mod_cast reference_le hk)
       simp only [err, dist, low, ite_eq_right hlow, add_zero,
@@ -715,7 +714,7 @@ private theorem reference_weight_difference (hn : 16 ≤ n) (hk : k ≤ n) (hh :
   have hLow := reference_ge hn hh
   have hm₂ : 2 ≤ k * k / n := by
     exact_mod_cast (show (2 : ℝ) ≤ (↑(k * k / n) : ℝ) by linarith)
-  have h := DesaiQ174Probe.weight_change (k := (k : ℝ)) hn' (by exact_mod_cast hk₂)
+  have h := DesaiQ174Probe.weight_change (k := (k : ℝ)) hn'
     (by exact_mod_cast hk) hLow (hLow.trans hmk) hmk le_rfl
   simpa only [DesaiSmallOverlapTail.weight, ite_eq_left hk₂, ite_eq_left hm₂,
     abs_of_nonpos (sub_nonpos.mpr hmk), neg_sub] using h
@@ -899,7 +898,7 @@ private theorem abs_parityKernel_le (B : Finset (Fin n)) (hB : B.card = c)
   have hc' : (2 : ℝ) ≤ c := by exact_mod_cast hc
   have hh' : 2 * (c : ℝ) ≤ n := by exact_mod_cast hh
   have hCov : q - p^2 ≤ 32 / (n : ℝ) * p^2 :=
-    DesaiQ174Probe.split_covariance_bound hn' hc' hh'
+    DesaiQ174Probe.split_covariance_bound hc' hh'
   have hN : (0 : ℝ) < n := by linarith
   have hN₁ : (0 : ℝ) < (n : ℝ) - 1 := by linarith
   have hC : (0 : ℝ) < c := by linarith
@@ -915,11 +914,11 @@ private theorem abs_parityKernel_le (B : Finset (Fin n)) (hB : B.card = c)
     exact mul_le_mul_of_nonneg_left hP hC.le
   have hμ : 0 < μ := (div_pos (sq_pos_of_pos hC) hN).trans_le hLower
   have hMean : sampleMean c (fun s => ((P.splits s).card : ℝ)) = μ :=
-    DesaiOverlapMoments.split_count_mean P hcn (by omega) (by omega)
+    DesaiOverlapMoments.split_count_mean P (by omega) (by omega)
   have hVar : sampleMean c (fun s => (((P.splits s).card : ℝ) - μ)^2) ≤
       μ + 32 / (n : ℝ) * μ^2 := by
     rw [sampleMean_centered_square hcn _ _ hMean,
-      DesaiOverlapMoments.split_count_second_moment P hcn hc (by omega),
+      DesaiOverlapMoments.split_count_second_moment P hc (by omega),
       Nat.cast_sub (by omega : 1 ≤ c), Nat.cast_one]
     change μ + (c : ℝ) * ((c : ℝ) - 1) * q - μ^2 ≤ μ + 32 / (n : ℝ) * μ^2
     have h := mul_le_mul_of_nonneg_left hCov

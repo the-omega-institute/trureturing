@@ -13,7 +13,9 @@ internal sealed class DesaiFiniteOverlapDocument : IScribeDocumentDefinition
             Theorem("sampleMean_overlap", "The overlap law",
                 "For a fixed first support and a uniformly sampled second support, partition the sample by its intersection size. Choosing the intersection and the remaining elements gives the two binomial factors in the probability mass."),
             Theorem("overlap_binomial_moment", "Binomial moments of the overlap",
-                "Count each subset of the intersection of the given size once by summing over the possible prescribed members of the second support. The first and second moments follow by taking the prescribed sizes one and two."),
+                "Let n be the population size, k the sample size, and B the fixed support. For k ≤ n, take the original degree to be the size of B and the degree increment to be the size of its complement. "
+                + "Writing the antidiagonal index as (j, k − j) identifies the degree-elevation average with the fixed-support overlap law. The frozen OccilBernsteinDegreeElevation.choose_moment then evaluates the binomial moment at every order r. "
+                + "For r ≤ n, dividing by choose(n,r) gives the ratio of falling factorials after canceling the common factor r!. For r > n, both sides vanish. Orders one and two give the mean and, using x² = x + 2 choose(x,2), the second moment."),
             Theorem("abs_parityKernel_le_residualMass", "Parity cancels on samples that split a pair",
                 "The first split pair has one selected endpoint. Exchanging the endpoints preserves the first split index and reverses overlap parity, so the signed sum reduces to samples with no split."),
             Theorem("split_count_second_moment", "The second moment of the split count",

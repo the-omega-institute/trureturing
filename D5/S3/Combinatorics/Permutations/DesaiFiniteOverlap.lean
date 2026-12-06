@@ -6,6 +6,7 @@
    utility: none
    digest: Finite overlap and split-pair estimates for two uniform subset samples. -/
 
+import D5.S3.Analytic.SeriesInequalities.OccilBernsteinDegreeElevation
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -444,9 +445,10 @@ private theorem product_change {a b a' b' A B U V q : ℝ}
         (mul_le_mul hv hb (abs_nonneg _) ((abs_nonneg _).trans hv))
     _ = (A * U + B * V) * q := by ring
 
-theorem weight_change {n k x y : ℝ} (hn : 16 ≤ n) (hk : 2 ≤ k) (hkn : k ≤ n)
+theorem weight_change {n k x y : ℝ} (hn : 16 ≤ n) (hkn : k ≤ n)
     (hx : n / 8 ≤ x) (hy : n / 8 ≤ y) (hxk : x ≤ k) (hyk : y ≤ k) :
     |weightReal k x - weightReal k y| ≤ 7232 * (|x - y| / n) := by
+  have hk : 2 ≤ k := by linarith
   have hn0 : 0 < n := by linarith
   let q := |x - y| / n
   have h1 : |x / (x + 2) - y / (y + 2)| ≤ 64 * q := by
@@ -516,9 +518,10 @@ def splitProbability (n c : ℝ) : ℝ := 2 * c * (n - c) / (n * (n - 1))
 def twoSplitProbability (n c : ℝ) : ℝ :=
   4 * c * (c - 1) * (n - c) * (n - c - 1) / (n * (n - 1) * (n - 2) * (n - 3))
 
-theorem split_covariance_bound {n c : ℝ} (hn : 4 ≤ n) (hc : 2 ≤ c) (hcn : 2 * c ≤ n) :
+theorem split_covariance_bound {n c : ℝ} (hc : 2 ≤ c) (hcn : 2 * c ≤ n) :
     twoSplitProbability n c - splitProbability n c ^ 2 ≤
       (32 / n) * splitProbability n c ^ 2 := by
+  have hn : 4 ≤ n := by linarith
   have hn0 : 0 < n := by linarith
   have hn1 : 0 < n - 1 := by linarith
   have hn2 : 0 < n - 2 := by linarith
@@ -777,19 +780,20 @@ private theorem sampleMean_sum {ι : Type*} (I : Finset ι) (f : ι → Finset (
   rw [Finset.sum_comm, Finset.sum_mul]
 
 /-- The expected number of split pairs in a uniform sample. -/
-theorem split_count_mean (hk : k ≤ n) (hk₁ : 1 ≤ k) (hk₂ : k < n) :
+theorem split_count_mean (hk₁ : 1 ≤ k) (hk₂ : k < n) :
     sampleMean k (fun s => ((P.splits s).card : ℝ)) =
       (c : ℝ) * DesaiQ174Probe.splitProbability n k := by
   unfold Pairing.splits
   simp_rw [natCast_card_filter, sampleMean_sum, sampleMean_indicator,
-    mass_isSplit P _ hk hk₁ hk₂]
+    mass_isSplit P _ hk₂.le hk₁ hk₂]
   simp [nsmul_eq_mul]
 
 /-- The second moment counts the diagonal once and both orders of distinct pairs. -/
-theorem split_count_second_moment (hk : k ≤ n) (hk₁ : 2 ≤ k) (hk₂ : 2 ≤ n - k) :
+theorem split_count_second_moment (hk₁ : 2 ≤ k) (hk₂ : 2 ≤ n - k) :
     sampleMean k (fun s => ((P.splits s).card : ℝ) ^ 2) =
       (c : ℝ) * DesaiQ174Probe.splitProbability n k +
       (c : ℝ) * ((c - 1 : ℕ) : ℝ) * DesaiQ174Probe.twoSplitProbability n k := by
+  have hk : k ≤ n := by omega
   have hSquare (s : Finset (Fin n)) :
       ((P.splits s).card : ℝ) ^ 2 =
         ∑ i : Fin c, ∑ j : Fin c, if P.IsSplit s i ∧ P.IsSplit s j then (1 : ℝ) else 0 := by
@@ -819,28 +823,39 @@ end SplitPairs
 
 section Hypergeometric
 
-private theorem overlap_choose_eq_card (B s : Finset (Fin n)) (r : ℕ) :
-    (s ∩ B).card.choose r = ((B.powersetCard r).filter (· ⊆ s)).card := by
-  rw [← card_powersetCard]
-  congr 1
-  ext t
-  simp only [mem_powersetCard, mem_filter, subset_inter_iff]
-  tauto
+open D5.S3.Analytic.SeriesInequalities.OccilBernsteinDegreeElevation (choose_moment elevate)
 
-/-- Binomial moments count the `r`-subsets of `B` included in the uniform sample. -/
+/-- The binomial moments of the fixed-support overlap law at every order. -/
 theorem overlap_binomial_moment (B : Finset (Fin n)) (hk : k ≤ n) (r : ℕ) :
     sampleMean k (fun s => ((s ∩ B).card.choose r : ℝ)) =
       (B.card.choose r : ℝ) * ((k.descFactorial r : ℝ) / (n.descFactorial r : ℝ)) := by
-  have hCount (T : Finset (Fin n)) (hT : T ∈ B.powersetCard r) :
-      eventMass n k (fun s => T ⊆ s) = (k.descFactorial r : ℝ) / (n.descFactorial r : ℝ) := by
-    have h := mass_prescribed hk T ∅ (by simp)
-    simpa only [disjoint_empty_right, and_true, card_empty, add_zero, Nat.descFactorial_zero,
-      Nat.cast_one, mul_one, (mem_powersetCard.mp hT).2] using h
-  simp only [sampleMean, overlap_choose_eq_card B _ r, natCast_card_filter]
-  rw [Finset.sum_comm, div_eq_mul_inv, Finset.sum_mul]
-  simp only [← natCast_card_filter, ← div_eq_mul_inv]
-  change ∑ T ∈ B.powersetCard r, eventMass n k (fun s => T ⊆ s) = _
-  rw [Finset.sum_congr rfl hCount, Finset.sum_const, nsmul_eq_mul, card_powersetCard]
+  have hB : B.card ≤ n := by simpa using B.card_le_univ
+  by_cases hr : r ≤ n
+  · have hSize := Nat.add_sub_of_le hB
+    have hFiber : sampleMean k (fun s => ((s ∩ B).card.choose r : ℝ)) =
+        elevate B.card (n - B.card) (fun j => j.choose r) k := by
+      rw [DesaiSplitPairProbe.Pairing.sampleMean_overlap B k (fun j => (j.choose r : ℝ)), elevate,
+        Fintype.card_fin, hSize, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+        Finset.sum_div]
+      apply Finset.sum_congr rfl
+      intro j _
+      ring
+    rw [hFiber]
+    have hMoment := choose_moment B.card (n - B.card) k r (hSize.symm ▸ hk)
+    rw [hSize] at hMoment
+    have hChoose : (n.choose r : ℝ) ≠ 0 := by
+      exact_mod_cast (Nat.choose_pos hr).ne'
+    have hFactorial : (r.factorial : ℝ) ≠ 0 := by
+      exact_mod_cast (Nat.factorial_pos r).ne'
+    rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.descFactorial_eq_factorial_mul_choose,
+      Nat.cast_mul, Nat.cast_mul, mul_div_mul_left _ _ hFactorial, ← mul_div_assoc]
+    exact (eq_div_iff hChoose).2 (by simpa only [mul_comm] using hMoment)
+  · have hnr : n < r := Nat.lt_of_not_ge hr
+    rw [Nat.choose_eq_zero_of_lt (hB.trans_lt hnr), Nat.cast_zero, zero_mul, sampleMean]
+    refine (congrArg (fun x : ℝ => x / ((samples (α := Fin n) k).card : ℝ))
+      (Finset.sum_eq_zero fun s _ => ?_)).trans (zero_div _)
+    have hInter : (s ∩ B).card ≤ B.card := card_le_card inter_subset_right
+    simp [Nat.choose_eq_zero_of_lt (hInter.trans_lt (hB.trans_lt hnr))]
 
 theorem overlap_mean (B : Finset (Fin n)) (hk : k ≤ n) :
     sampleMean k (fun s => ((s ∩ B).card : ℝ)) = (B.card : ℝ) * k / n := by

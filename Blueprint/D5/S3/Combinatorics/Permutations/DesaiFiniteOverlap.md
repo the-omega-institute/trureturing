@@ -26,7 +26,7 @@ Lean statement: `D5/S3/Combinatorics/Permutations/DesaiFiniteOverlap.overlap_bin
 
 *Commentary.*
 
-Count each subset of the intersection of the given size once by summing over the possible prescribed members of the second support. The first and second moments follow by taking the prescribed sizes one and two.
+Let n be the population size, k the sample size, and B the fixed support. For k ≤ n, take the original degree to be the size of B and the degree increment to be the size of its complement. Writing the antidiagonal index as (j, k − j) identifies the degree-elevation average with the fixed-support overlap law. The frozen OccilBernsteinDegreeElevation.choose_moment then evaluates the binomial moment at every order r. For r ≤ n, dividing by choose(n,r) gives the ratio of falling factorials after canceling the common factor r!. For r > n, both sides vanish. Orders one and two give the mean and, using x² = x + 2 choose(x,2), the second moment.
 
 **Theorem 1.3 (Parity cancels on samples that split a pair).**
 
