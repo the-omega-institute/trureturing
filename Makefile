@@ -495,11 +495,17 @@ worktree-publish:
 worktree-finalize:
 	@$(worktree_protocol) finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED"
 else
-worktree-checkpoint worktree-publish worktree-finalize: | install-tools
+worktree-checkpoint worktree-finalize: | install-tools
 worktree-checkpoint:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
+publish_pending = $(MAKE) --no-print-directory worktree-pending
 worktree-publish:
-	@python3 -B tools/scripts/worktree/worktree_protocol.py publish --path . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
+	@trap '$(publish_pending) >/dev/null || :' EXIT; \
+	case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-publish/legacy; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-publish/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT" --summary
 worktree-finalize:
 	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; python3 -B tools/scripts/worktree/worktree_protocol.py finalize --path . --branch "$$PUBLICATION_BRANCH" --writers-joined
 endif
