@@ -22,6 +22,17 @@ internal sealed class Klein64RationalPureReachabilityDocument : IScribeDocumentD
                 + "natural number k. The formulas use the algebraic map step for rational r. "
                 + "The source's physical channel application uses 0 ≤ r ≤ 1.")),
             Describe.Lean(
+                DescribeId.Create("rational-pure-sheet-marginal"),
+                DeclarationHandle.Create(Module + "rational_pure_sheet_marginal"),
+                H("Rational pure-state sheet marginal"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "Normalize the outer product of a nonzero rational eight-vector by its squared norm. "
+                    + "The partial trace over the four payload coordinates equals the full matrix S(x,z) "
+                    + "for some such vector exactly when 1 − x² − z² is a sum of three rational squares."))),
+                DescribeRole.Theorem),
+            Describe.Lean(
                 DescribeId.Create("rank-one-reachability"),
                 DeclarationHandle.Create(Module + "rank_one_reachability"),
                 H("Exact rank-one reachability"),
