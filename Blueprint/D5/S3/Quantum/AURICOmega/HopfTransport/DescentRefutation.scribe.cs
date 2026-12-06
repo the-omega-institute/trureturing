@@ -10,6 +10,13 @@ internal sealed class DescentRefutationDocument : IScribeDocumentDefinition
         "A rational spherical holonomy separates representatives of one fixed-axis Hopf ray.",
         H("Fixed-axis Hopf descent fails for the §39.13 holonomy"),
         Blocks(
+            Describe.Lean(DescribeId.Create("edge"), DeclarationHandle.Create(Prefix + "edge"),
+                H("Transport along one short edge"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text(
+                    "For unit endpoints a and b with b different from −a, compose the point reflection "
+                    + "at a with the point reflection at their geodesic midpoint. The expression acts "
+                    + "on any ambient quaternion q."))),
+                DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("claim"), DeclarationHandle.Create(Prefix + "claim"),
                 H("The fixed-axis descent claim"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),

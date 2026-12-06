@@ -103,3 +103,65 @@ physical scaling across the separability threshold. On the regular
 tetrahedral grid there is an explicit pair with common purity 7/20
 and entangled negativity (3√2−4)/20.
 [Proof and exact example](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7461977141)
+
+## Arbitrary lists and generic axis choices
+
+Without separately supplied purity, every fixed list of twelve
+or fewer product settings has a separable and an entangled state
+with identical per-setting entropies. In a spanning list, select
+four independent rank-one forms with a triple whose input axes and
+output axes each span three dimensions. The invertible matrices
+in their joint kernel realize an open set of orthogonal polar
+factors. The proof bounds the exceptional factors by an incidence
+calculation with equal-singular-value rank-two matrices in the
+four-dimensional measurement span. The remaining eight or fewer
+forms have a common kernel direction with nonzero nuclear-norm
+derivative at one of those invertible matrices. Opposite
+perturbations in that direction give the physical separability
+collision after common scaling. The unrestricted minimum lies
+between 13 and 15. [Polar-factor lemma and exact example](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7462907117)
+
+For the entropy-only problem, any successful list with 13 settings
+must repeat an axis ray on one site. If both sites have pairwise
+distinct rays, a successful 14-setting design would have to include
+a dependent nine-set of product sensing matrices while every ten-set
+spans the real three-by-three matrix space. The proof combines a
+two-row polar-factor lemma with the classification of singular
+four- and five-form kernels for distinct rays.
+
+Every successful list of at most 14 settings must have at least
+seven entries outside each plane on either site. A rank-one direction
+detected by very few settings forces those settings to span a whole
+row or column sensing space. A two-row ambiguity completed by a
+common third row rules out the cases with only five or six entries
+outside a plane.
+[Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7463856141)
+
+When a block of product settings matches the local axis rays by one
+invertible projective map and has sensing rank at most five, the
+orthogonal polar factors of invertible matrices in its kernel span
+the full real 3-by-3 matrix space. The two limits around a rank-two
+kernel matrix give opposite orthogonal completions of its partial
+polar factor. A successful entropy-only list must therefore have a
+spanning complement to every such block. In particular, six matched
+settings of rank at most five rule out a 14-setting list.
+[Proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7463955207)
+
+For an open dense set of lists with sixteen settings, the first
+eight forms have an invertible correlation kernel matrix Y. The
+remaining forms generically do not span its orthogonal polar
+factor. A matrix X in their kernel then gives identical
+magnitudes for Y+tX and Y−tX but unequal nuclear norms for small
+nonzero t. Common scaling gives physical states of opposite
+separability. With seventeen generic settings the full-spark
+condition recovers T up to sign.
+
+Supplying global purity changes the generic threshold to sixteen.
+With fifteen generic settings the perturbation direction X can
+also be taken Frobenius-orthogonal to Y, which gives equal purity
+and preserves the nuclear-norm separation. With sixteen generic
+settings every split into two groups of eight has nonorthogonal
+kernel lines. Equal purity rules out a nontrivial sign split.
+These thresholds concern exact per-setting entropies of states
+with maximally mixed marginals.
+[Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7462743805)

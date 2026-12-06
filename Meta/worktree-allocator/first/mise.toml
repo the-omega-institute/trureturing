@@ -1,0 +1,12 @@
+# Source 1c56b88e2bf86a1892eb8490292038e58188e3ae
+[tools."http:chrono-worktree"]
+version = "0.1.27-alpha.15"
+bin = "chrono-worktree"
+
+[tools."http:chrono-worktree".platforms.linux-x64]
+url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.27-alpha.15/chrono-worktree-linux-x86_64"
+checksum = "sha256:349c345258a75e41e1afdc54acde434bfc648a4dd49ab84cb44dfd723ab407a8"
+
+[tools."http:chrono-worktree".platforms.macos-arm64]
+url = "https://github.com/chrono-harness/chrono-harness-worktree/releases/download/v0.1.27-alpha.15/chrono-worktree-macos-aarch64"
+checksum = "sha256:b63024af8df9633985f1a74c6bcdd8afd5027566a8e9f9d1110bccc14b44fd6b"

@@ -4,7 +4,19 @@
 
 A rational spherical holonomy separates representatives of one fixed-axis Hopf ray.
 
-**Definition 1.1 (The fixed-axis descent claim).**
+**Definition 1.1 (Transport along one short edge).**
+
+Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/DescentRefutation.edge`
+
+*Formalization.* `D5/S3/Quantum/AURICOmega/HopfTransport/DescentRefutation.edge` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Commentary.*
+
+For unit endpoints a and b with b different from −a, compose the point reflection at a with the point reflection at their geodesic midpoint. The expression acts on any ambient quaternion q.
+
+**Definition 1.2 (The fixed-axis descent claim).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/DescentRefutation.claim`
 
@@ -16,7 +28,7 @@ Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/DescentRefutation.claim`
 
 The claim asks for a function of the Hopf image of every unit quaternion that recovers its Hopf image after closed transport. The three edges join 1, (3+4i)/5 and (3+4j)/5 in order and then return to 1. On each edge the transport is the composition of the point reflections at the initial point and the geodesic midpoint.
 
-**Theorem 1.2 (The exact counterexample).**
+**Theorem 1.3 (The exact counterexample).**
 
 Lean statement: `D5/S3/Quantum/AURICOmega/HopfTransport/DescentRefutation.result`
 
@@ -31,4 +43,5 @@ The input representatives 1 and i have the same Hopf image. Applying the three e
 ## References
 
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/DescentRefutation.claim`
+- Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/DescentRefutation.edge`
 - Truth anchor: `D5/S3/Quantum/AURICOmega/HopfTransport/DescentRefutation.result`

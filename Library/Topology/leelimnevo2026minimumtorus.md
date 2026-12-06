@@ -2473,12 +2473,12 @@ all three and the carriers with five through seven faces.
 
 At rank eight, spanning carriers, seven-face carriers, five-face carriers with a
 universal anchor, and six-face carriers with first Betti number two are excluded.
-For a four-face carrier, the corrected area modulo the period plane's exterior
-square splits over actual triangles joined by transverse edges. If all components
-have projected rank at most two, including the partition $2+2$, it vanishes. A signed link cut
-also excludes a common transverse edge in a projected basis of that component.
+A four-face carrier must have one rank-four transverse component with a full
+primitive on its basis. No nonplanar face admits an original anchor coface.
+An all-exterior tetrahedron must contain a transverse edge. Without such a
+tetrahedron, the original face moments give a coherent filling on at most six labels.
 
-[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931) · [Four-face component proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462620420)
+[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931) · [Four-face component proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462620420) · [Rank-four primitive proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463026453) · [Rank-three exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463385140) · [Independent face exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7463655321) · [Transverse tetrahedron necessity](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7464052583)
 
 ### Higher localization chain ranks with minimal apex supports
 
