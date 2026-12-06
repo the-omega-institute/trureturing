@@ -31,13 +31,15 @@ noncomputable section
 private abbrev Label := Fin 2 × Fin 4
 private abbrev Op := Matrix Label Label ℂ
 
-private def miss (a i : Label) : Prop := a.1 = i.1 ∧ a.2 ≠ i.2
+/-- Same-spin outcomes that miss the spectator label. -/
+def miss (a i : Label) : Prop := a.1 = i.1 ∧ a.2 ≠ i.2
 
 private instance missDecidable (a i : Label) : Decidable (miss a i) := by
   unfold miss
   infer_instance
 
-private def point (a : Label) : Op := diagonal fun i => if i = a then 1 else 0
+/-- The Walsh basis projector for one label. -/
+def point (a : Label) : Op := diagonal fun i => if i = a then 1 else 0
 
 /-- Original partially pinched states, written in the orthonormal product Walsh basis. -/
 def pinched (η : ℝ) (a : Label) : Op :=
@@ -144,7 +146,8 @@ private theorem target_blind (η : ℝ) (a : Label) :
     simp [hm, hi, target]
   · simp [hm]
 
-private theorem target_trace (η : ℝ) (hη : η ≤ 1) (a : Label) :
+/-- Each calibrated target has trace one. -/
+theorem target_trace (η : ℝ) (hη : η ≤ 1) (a : Label) :
     (trace (target η a)).re = 1 := by
   have hden : 2 - η ≠ 0 := by linarith
   have hre (i : Label) : ((target η a) i i).re =

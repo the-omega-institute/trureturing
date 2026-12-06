@@ -18,7 +18,8 @@ open scoped Matrix BigOperators ComplexOrder
 open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm traceNorm_nonneg traceNorm_eq_max_re_tr_U traceNorm_sub_orthogonal)
 open D5.S3.Quantum.Foundation.FiniteKrausChannel (finite_kraus_quantum_channel)
 open D5.S3.Quantum.Foundation.FiniteStateChannel (QuantumChannel)
-open D5.S3.Quantum.Measurement.Dephasing.WalshClockChannelGap (pinched target wrongWeight)
+open D5.S3.Quantum.Measurement.Dephasing.WalshClockChannelGap
+  (miss pinched point target target_trace wrongWeight)
 
 namespace D5.S3.Quantum.Measurement.Dephasing.WalshMarkedClockError
 
@@ -28,8 +29,6 @@ private abbrev Spin := Fin 2
 private abbrev Label := Spin × Fin 4
 private abbrev Op := Matrix Label Label ℂ
 private abbrev Branch := Op →ₗ[ℂ] Op
-
-private def labelProjector (a : Label) : Op := diagonal fun i => if i = a then 1 else 0
 
 private def markProbability (k : ℝ) (s m : Spin) : ℝ :=
   if s = m then (1 + k) / 2 else (1 - k) / 2
@@ -47,9 +46,6 @@ def markedGap (η k : ℝ) : ℝ :=
 
 private def opp (a y : Label) : Prop := a.1 ≠ y.1
 private instance (a y : Label) : Decidable (opp a y) := by unfold opp; infer_instance
-
-private def miss (a y : Label) : Prop := a.1 = y.1 ∧ a.2 ≠ y.2
-private instance (a y : Label) : Decidable (miss a y) := by unfold miss; infer_instance
 
 private def effect (c : ℝ) (a y : Label) : ℝ :=
   (if miss a y then 1 else 0) + (if opp a y then c else 0)
@@ -106,20 +102,20 @@ private theorem readout_le_half_traceNorm (c : ℝ) (hc₀ : 0 ≤ c) (hc₁ : c
     mul_le_mul_of_nonneg_left h₁ hc₀]
 
 private theorem pinched_as_sum (η : ℝ) (a : Label) :
-    pinched η a = ∑ x, ((inputMass η a x : ℝ) : ℂ) • labelProjector x := by
-  change (1 - (η : ℂ)) • labelProjector a + ((η : ℂ) / 8) • 1 = _
+    pinched η a = ∑ x, ((inputMass η a x : ℝ) : ℂ) • point x := by
+  change (1 - (η : ℂ)) • point a + ((η : ℂ) / 8) • 1 = _
   ext i j
   by_cases hij : i = j
   · subst j
     rw [Matrix.sum_apply]
-    simp [labelProjector, inputMass, Matrix.smul_apply, smul_eq_mul, eq_comm]
+    simp [point, inputMass, Matrix.smul_apply, smul_eq_mul, eq_comm]
     split <;> push_cast <;> ring
-  · simp [labelProjector, Matrix.sum_apply, Matrix.smul_apply, hij]
+  · simp [point, Matrix.sum_apply, Matrix.smul_apply, hij]
 
 private theorem diagonal_output (η k : ℝ) (Φ : Spin → Branch) (a y : Label) :
     (markedOutput η k Φ a y y).re =
       ∑ m, ∑ x, markProbability k a.1 m * inputMass η a x *
-        (Φ m (labelProjector x) y y).re := by
+        (Φ m (point x) y y).re := by
   unfold markedOutput
   simp only [Matrix.sum_apply, Complex.re_sum, Matrix.smul_apply, smul_eq_mul,
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
@@ -196,29 +192,30 @@ private theorem mark_effect_support (η k : ℝ) (hη₀ : 0 ≤ η) (hη₁ : �
       (field_simp; nlinarith [hmul η hη₀, hmul (2 - η) hη₂.le])
 
 
+private def targetMass (η : ℝ) (a y : Label) : ℝ :=
+  if y = a then (8 - 7 * η) / (8 * (2 - η))
+  else if miss a y then wrongWeight η else 1 / 8
+
+private theorem target_entry (η : ℝ) (a y z : Label) :
+    target η a y z = if y = z then (targetMass η a y : ℂ) else 0 := by
+  by_cases h : y = z
+  · subst z
+    simp only [ite_true, target, diagonal_apply_eq]
+    change (if y = a then (((8 - 7 * η) / (8 * (2 - η)) : ℝ) : ℂ)
+      else if miss a y then (wrongWeight η : ℂ) else 1 / 8) = _
+    by_cases he : y = a
+    · simp [targetMass, he]
+    · by_cases hm : miss a y <;> simp [targetMass, he, hm]
+  · simp [target, diagonal_apply_ne, h]
+
 private theorem target_readouts (η : ℝ) (hη : η < 1) (c : ℝ) (a : Label) :
     (trace (target η a)).re = 1 ∧ readout c a (target η a) = 3 * wrongWeight η + c / 2 := by
-  have hden : 2 - η ≠ 0 := by linarith
-  have hdiag (y : Label) : (target η a y y).re =
-      if y = a then (8 - 7 * η) / (8 * (2 - η))
-      else if miss a y then wrongWeight η else 1 / 8 := by
-    rw [target, diagonal_apply_eq]
-    change (if y = a then (((8 - 7 * η) / (8 * (2 - η)) : ℝ) : ℂ)
-      else if miss a y then (wrongWeight η : ℂ) else 1 / 8).re = _
-    by_cases he : y = a
-    · rw [ite_eq_left he, ite_eq_left he, Complex.ofReal_re]
-    · by_cases hm : miss a y <;> norm_num [he, hm, Complex.div_re]
-  constructor
-  · simp only [trace, diag, Complex.re_sum, hdiag]
-    rcases a with ⟨s, t⟩
-    fin_cases s <;> fin_cases t <;>
-      simp [miss, wrongWeight, Fintype.sum_prod_type, Fin.sum_univ_succ] <;>
-      (field_simp; ring)
-  · unfold readout
-    simp only [hdiag]
-    rcases a with ⟨s, t⟩
-    fin_cases s <;> fin_cases t <;>
-      simp [effect, miss, opp, Fintype.sum_prod_type, Fin.sum_univ_succ] <;> ring
+  refine ⟨target_trace η hη.le a, ?_⟩
+  unfold readout
+  simp only [target_entry, ite_true, Complex.ofReal_re]
+  rcases a with ⟨s, t⟩
+  fin_cases s <;> fin_cases t <;>
+    simp [effect, miss, opp, targetMass, Fintype.sum_prod_type, Fin.sum_univ_succ] <;> ring
 
 private theorem summed_readout_nonneg (η k : ℝ) (hη₀ : 0 ≤ η) (hη₁ : η ≤ 1)
     (hk₀ : 0 ≤ k) (hk₁ : k ≤ 1) (Φ : Spin → Branch)
@@ -228,7 +225,7 @@ private theorem summed_readout_nonneg (η k : ℝ) (hη₀ : 0 ≤ η) (hη₁ :
   let f := fun (a y : Label) (m : Spin) (x : Label) =>
     (effect (coeff η k) a y - (3 * wrongWeight η + coeff η k / 2 +
         3 * (η / 8) * (1 - η - k) / ((2 - η) * (1 + k)))) *
-      (markProbability k a.1 m * inputMass η a x * (Φ m (labelProjector x) y y).re)
+      (markProbability k a.1 m * inputMass η a x * (Φ m (point x) y y).re)
   simp only [diagonal_output, Finset.mul_sum]
   change 0 ≤ ∑ a, ∑ y, ∑ m, ∑ x, f a y m x
   have hreorder : (∑ a, ∑ y, ∑ m, ∑ x, f a y m x) =
@@ -247,15 +244,15 @@ private theorem summed_readout_nonneg (η k : ℝ) (hη₀ : 0 ≤ η) (hη₁ :
   intro m _
   apply Finset.sum_nonneg
   intro x _
-  have hx : (labelProjector x).PosSemidef := by
+  have hx : (point x).PosSemidef := by
     apply PosSemidef.diagonal
     intro i
     by_cases hi : i = x <;> simp [hi]
-  have hy : 0 ≤ (Φ m (labelProjector x) y y).re := (hpos m _ hx).diag_nonneg.1
+  have hy : 0 ≤ (Φ m (point x) y y).re := (hpos m _ hx).diag_nonneg.1
   have hf (a : Label) : f a y m x =
       ((effect (coeff η k) a y - (3 * wrongWeight η + coeff η k / 2 +
         3 * (η / 8) * (1 - η - k) / ((2 - η) * (1 + k)))) *
-        (markProbability k a.1 m * inputMass η a x)) * (Φ m (labelProjector x) y y).re := by
+        (markProbability k a.1 m * inputMass η a x)) * (Φ m (point x) y y).re := by
     unfold f
     ring
   simp only [hf, ← Finset.sum_mul]
@@ -452,11 +449,11 @@ private theorem attainer_entry (η k : ℝ) (a y z : Label) :
     markedOutput η k (attainingBranch η k) a y z =
       if y = z then (acceptedMass η k a y : ℂ) else 0 := by
   have hentry (x : Label) : pinched η a x x = (inputMass η a x : ℂ) := by
-    change ((1 - (η : ℂ)) • labelProjector a + ((η : ℂ) / 8) • (1 : Op)) x x = _
+    change ((1 - (η : ℂ)) • point a + ((η : ℂ) / 8) • (1 : Op)) x x = _
     by_cases hx : x = a
     · subst x
-      simp [labelProjector, inputMass, add_comm]
-    · simp [labelProjector, inputMass, hx, Ne.symm hx]
+      simp [point, inputMass, add_comm]
+    · simp [point, inputMass, hx, Ne.symm hx]
   by_cases hz : y = z
   · subst z
     simp [markedOutput, attainingBranch, Matrix.sum_apply, measurePrepare_entry, hentry,
@@ -502,22 +499,6 @@ private theorem accepted_mass_formula (η k : ℝ) (a y : Label) :
 def attainingWeight (η k : ℝ) : ℝ :=
   if k < 1 - η then (1 - η) * (1 - k ^ 2) / (1 - η + k)
   else k * (1 - (1 - η) ^ 2) / (1 - η + k)
-
-private def targetMass (η : ℝ) (a y : Label) : ℝ :=
-  if y = a then (8 - 7 * η) / (8 * (2 - η))
-  else if miss a y then wrongWeight η else 1 / 8
-
-private theorem target_entry (η : ℝ) (a y z : Label) :
-    target η a y z = if y = z then (targetMass η a y : ℂ) else 0 := by
-  by_cases h : y = z
-  · subst z
-    simp only [ite_true, target, diagonal_apply_eq]
-    change (if y = a then (((8 - 7 * η) / (8 * (2 - η)) : ℝ) : ℂ)
-      else if miss a y then (wrongWeight η : ℂ) else 1 / 8) = _
-    by_cases he : y = a
-    · simp [targetMass, he]
-    · by_cases hm : miss a y <;> simp [targetMass, he, hm]
-  · simp [target, diagonal_apply_ne, h]
 
 private def missExcess (η k : ℝ) : ℝ := attainingWeight η k * markedGap η k / 3
 
