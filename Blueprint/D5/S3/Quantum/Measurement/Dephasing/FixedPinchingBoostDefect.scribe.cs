@@ -15,7 +15,7 @@ internal sealed class FixedPinchingBoostDefectDocument : IScribeDocumentDefiniti
                 H("A spin flip witnesses a trace-norm defect on every input state"),
                 StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(Text("Let X be a self-adjoint involution with zero diagonal and let the input matrix be positive semidefinite with real trace one. Take real a and b with 0 ≤ b < a and a pinching strength eta in the closed unit interval. Use the normalized filter defined by a I+b X. The trace norm of filtering the pinched state minus pinching the filtered state is at least eta times 2ab/(a²+b²). The X expectation is a fractional linear function of the input expectation. Comparing the two orderings gives the stated lower bound using the trace-norm variational characterization."))),
+                Blocks(Paragraph(Text("Let X be a self-adjoint involution with zero diagonal and let the input matrix be positive semidefinite with real trace one. Take real a and b with 0 ≤ b < a and a pinching strength eta in the closed unit interval. Use the normalized filter defined by a I+b X. The trace norm of filtering the pinched state minus pinching the filtered state is at least eta times 2ab/(a²+b²). The X expectation is a fractional linear function of the input expectation. Comparing the two orderings gives the stated lower bound using the trace-norm variational characterization. The module also checks the sharpness witness for the eight-dimensional spin flip with a=5/3, b=4/3, eta=1/2 and a coordinate pure input. The trace-norm defect there is 20/41."))),
                 DescribeRole.Theorem)
         ), []));
 }

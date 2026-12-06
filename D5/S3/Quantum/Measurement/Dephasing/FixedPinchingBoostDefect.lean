@@ -9,6 +9,8 @@
 import D5.S3.Quantum.Measurement.Dephasing.FlatBasisDephasingDiscrimination
 import D5.S3.Quantum.Foundation.FiniteTraceDistance
 
+import Mathlib.LinearAlgebra.Matrix.Permutation
+
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
@@ -120,7 +122,6 @@ private theorem shift_bound (t δ x : ℝ) (ht : 0 ≤ t) (ht' : t < 1)
   have hfrac := div_nonneg hn (mul_pos h₁ h₂).le
   nlinarith [mul_nonneg (mul_nonneg (sub_nonneg.mpr hδ') ht) hfrac]
 
-
 private theorem norm_expect (X ρ : Op d) (hXh : Xᴴ = X) (hX : X * X = 1)
     (hρ : ρ.PosSemidef) (htr : (trace ρ).re = 1) :
     -1 ≤ expect X ρ ∧ expect X ρ ≤ 1 := by
@@ -216,6 +217,122 @@ theorem boost_pinching_trace_norm_lower (a b η : ℝ) (hba : b < a) (hb : 0 ≤
   convert h using 1
   dsimp [δ]
   ring
+
+private def e (i : Fin 8) : Fin 8 → ℂ := Pi.single i 1
+
+private def switch8 : Equiv.Perm (Fin 8) where
+  toFun i := i + 4
+  invFun i := i + 4
+  left_inv := by decide
+  right_inv := by decide
+
+private def flip8 : Op 8 := switch8.permMatrix ℂ
+
+private def density8 : Op 8 := vecMulVec (e 0) (star (e 0))
+
+private theorem flip8_hermitian : flip8ᴴ = flip8 := by
+  rw [flip8, conjTranspose_permMatrix]
+  rfl
+
+private theorem flip8_involution : flip8 * flip8 = 1 := by
+  rw [flip8, ← permMatrix_mul]
+  have h : switch8 * switch8 = 1 := by
+    apply Equiv.ext
+    intro i
+    change switch8.invFun (switch8.toFun i) = i
+    exact switch8.left_inv i
+  rw [h, permMatrix_one]
+
+private theorem flip8_diagonal (i : Fin 8) : flip8 i i = 0 := by
+  fin_cases i <;> norm_num [flip8, switch8, PEquiv.toMatrix_apply]
+
+private theorem flip8_mulVec_e0 : flip8 *ᵥ e 0 = e 4 := by
+  rw [flip8, permMatrix_mulVec]
+  funext i
+  fin_cases i <;> norm_num [switch8, e, Function.comp_def, Pi.single_apply]
+
+private theorem density8_fixed : dephase (1 / 2) density8 = density8 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [dephase, density8, Matrix.vecMulVec_apply, e, Pi.single_apply]
+
+private def boostVector : Fin 8 → ℂ := (5 / 3 : ℂ) • e 0 + (4 / 3 : ℂ) • e 4
+
+private theorem boost_mulVec_e0 : boost (5 / 3) (4 / 3) flip8 *ᵥ e 0 = boostVector := by
+  simp [boost, boostVector, Matrix.add_mulVec, Matrix.smul_mulVec, flip8_mulVec_e0]
+
+private theorem boosted_density :
+    boost (5 / 3) (4 / 3) flip8 * density8 * boost (5 / 3) (4 / 3) flip8 =
+      vecMulVec boostVector (star boostVector) := by
+  let B := boost (d := 8) (5 / 3) (4 / 3) flip8
+  have hB : Bᴴ = B := by
+    simp [B, boost, flip8_hermitian, Matrix.conjTranspose_smul]
+  have hs : star (e 0) ᵥ* B = star boostVector := by
+    rw [← hB, ← Matrix.star_mulVec]
+    change star (boost (5 / 3) (4 / 3) flip8 *ᵥ e 0) = star boostVector
+    rw [boost_mulVec_e0]
+  change B * vecMulVec (e 0) (star (e 0)) * B = _
+  rw [Matrix.mul_vecMulVec, (show B *ᵥ e 0 = boostVector from boost_mulVec_e0),
+    Matrix.vecMulVec_mul, hs]
+
+private theorem filtered_density :
+    filtered (5 / 3) (4 / 3) flip8 density8 =
+      (9 / 41 : ℝ) • vecMulVec boostVector (star boostVector) := by
+  have ht : (trace (vecMulVec boostVector (star boostVector))).re = 41 / 9 := by
+    norm_num [trace, Matrix.vecMulVec_apply, boostVector, e, Pi.single_apply, Fin.sum_univ_succ,
+      Complex.add_re, Complex.mul_re, Complex.mul_im]
+  unfold filtered
+  dsimp only
+  rw [boosted_density, ht]
+  norm_num
+
+private def vplus : Fin 8 → ℂ := e 0 + e 4
+private def vminus : Fin 8 → ℂ := e 0 - e 4
+private def P : Op 8 := (5 / 41 : ℝ) • vecMulVec vplus (star vplus)
+private def N : Op 8 := (5 / 41 : ℝ) • vecMulVec vminus (star vminus)
+
+private theorem PN_orthogonal : P * N = 0 := by
+  have hinner : star vplus ⬝ᵥ vminus = 0 := by
+    norm_num [vplus, vminus, dotProduct, e, Pi.single_apply, Fin.sum_univ_succ]
+  rw [P, N, Matrix.smul_mul, Matrix.mul_smul, Matrix.vecMulVec_mul_vecMulVec, hinner]
+  simp
+
+private theorem defect_as_difference :
+    filtered (5 / 3) (4 / 3) flip8 (dephase (1 / 2) density8) -
+      dephase (1 / 2) (filtered (5 / 3) (4 / 3) flip8 density8) = P - N := by
+  rw [density8_fixed, filtered_density]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [dephase, P, N, Matrix.vecMulVec_apply, boostVector, vplus, vminus, e,
+      Pi.single_apply, Matrix.smul_apply, Complex.real_smul]
+
+/-- The order defect attains the trace-norm bound on a diagonal pure input. -/
+private theorem boost_pinching_trace_norm_equality :
+    traceNorm (filtered (5 / 3) (4 / 3) flip8 (dephase (1 / 2) density8) -
+      dephase (1 / 2) (filtered (5 / 3) (4 / 3) flip8 density8)) = 20 / 41 := by
+  have hP : P.PosSemidef :=
+    (Matrix.posSemidef_vecMulVec_self_star _).smul (by norm_num : (0 : ℝ) ≤ 5 / 41)
+  have hN : N.PosSemidef :=
+    (Matrix.posSemidef_vecMulVec_self_star _).smul (by norm_num : (0 : ℝ) ≤ 5 / 41)
+  rw [defect_as_difference, traceNorm_sub_orthogonal P N hP hN PN_orthogonal]
+  norm_num [trace, P, N, vplus, vminus, Matrix.vecMulVec_apply, Matrix.smul_apply,
+    Complex.real_smul, Complex.mul_re, Complex.mul_im, Complex.add_re, e, Pi.single_apply,
+    Fin.sum_univ_succ]
+
+/-- The eight-dimensional witness satisfies all prerequisites of the lower bound
+and attains it for the specified rational parameters. -/
+example :
+    flip8ᴴ = flip8 ∧ flip8 * flip8 = 1 ∧ (∀ i, flip8 i i = 0) ∧
+    density8.PosSemidef ∧ (trace density8).re = 1 ∧
+    traceNorm (filtered (5 / 3) (4 / 3) flip8 (dephase (1 / 2) density8) -
+      dephase (1 / 2) (filtered (5 / 3) (4 / 3) flip8 density8)) =
+      (1 / 2 : ℝ) * (2 * (5 / 3) * (4 / 3) / ((5 / 3) ^ 2 + (4 / 3) ^ 2)) := by
+  refine ⟨flip8_hermitian, flip8_involution, flip8_diagonal,
+    Matrix.posSemidef_vecMulVec_self_star _, ?_, ?_⟩
+  · rw [density8, trace_vecMulVec, dotProduct_comm]
+    norm_num [e, dotProduct_single]
+  · rw [boost_pinching_trace_norm_equality]
+    norm_num
 
 end
 
