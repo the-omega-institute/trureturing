@@ -128,6 +128,8 @@ For each product term with tₖ = tr Pₖ > 0, use the state ρₖ = Pₖᵀ/t�
 
 Every output state is a density matrix, so each output's largest probability is at most tr M(y). Summing the POVM elements gives cv(N) ≤ b. Therefore v ≤ (b+1)cv(N)−b ≤ b cv(N). Taking the supremum over all assisted protocols proves claim.
 
+The fixed-error capacity of a measurement channel also depends on how its information variance changes near a capacity-achieving output. In the Song-Fang quartic example, this tradeoff gives a correction of order n to the power one third even when encoders may entangle inputs across channel uses. The leading coefficient is explicit for product and separable encoders. The unrestricted coefficient remains open.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/QuantumChannels/EntanglementAssistedCommunicationValue.IsChannel`
