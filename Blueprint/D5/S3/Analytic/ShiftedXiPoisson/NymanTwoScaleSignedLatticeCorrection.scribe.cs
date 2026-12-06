@@ -31,7 +31,8 @@ internal sealed class NymanTwoScaleSignedLatticeCorrectionDocument : IScribeDocu
                         + "and the integral of |N Z^k−exp(A)(1+(10+Q)/k)| by C/[k²(1+λ)(1+ρ)]. "
                         + "The estimate includes coincident rates and both the zero and unit endpoints of each linear rate.")),
                     Paragraph(Text(
-                        "A positive cutoff makes the rate scaling and normalization well defined. At k=0 with zero scales and exponents, "
+                        "Hand calculations describe the domain limits. A positive cutoff makes the rate scaling and normalization well defined. "
+                        + "At k=0 with zero scales and exponents, "
                         + "totalized division gives a scalar residual of magnitude 1/24 and a zero bound. "
                         + "The lower bounds on the scales give damping and positive denominator factors. "
                         + "For example, λ=−2, ρ=0, and k=1 give a negative denominator and a nonzero absolute integral at zero exponents. "
