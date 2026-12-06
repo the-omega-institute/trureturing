@@ -495,9 +495,15 @@ worktree-publish:
 worktree-finalize:
 	@$(worktree_protocol) finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED"
 else
-worktree-checkpoint worktree-publish worktree-finalize: | install-tools
+worktree-publish worktree-finalize: | install-tools
+checkpoint_pending = $(MAKE) --no-print-directory worktree-pending
 worktree-checkpoint:
-	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
+	@trap '$(checkpoint_pending) >/dev/null || :' EXIT; \
+	case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-checkpoint/legacy; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-checkpoint/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE" --summary
 worktree-publish:
 	@python3 -B tools/scripts/worktree/worktree_protocol.py publish --path . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
 worktree-finalize:
