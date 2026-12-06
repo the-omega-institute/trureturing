@@ -4,7 +4,7 @@
 
 The signed first cutoff coefficient of the zero-spectrum four-rate lattice sum.
 
-**Theorem 1.1 (Uniform signed coefficient on a fixed rate interval).**
+**Theorem 1.1 (Signed coefficient with a bound in the scaled gap).**
 
 Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanFourthGapLatticeCorrection.fourthGap_lattice_first_correction`
 
@@ -16,13 +16,13 @@ Lean statement: `D5/S3/Analytic/ShiftedXiPoisson/NymanFourthGapLatticeCorrection
 
 *Commentary.*
 
-Fix real face exponents α, β and γ and a real R < 1. Put A equal to the coordinate integral of the exponential on the unit triangle, so A is half the triangular probability average. Let L(a,b) be the unit-segment integral of exp(at+b(1−t)). Put S = L(α,β) + L(β,γ) + L(γ,α) and D = L(α,β) + γA.
+Fix real face exponents α, β and γ. Put A equal to the coordinate integral of the exponential on the unit triangle, so A is half the triangular probability average. Let L(a,b) be the unit-segment integral of exp(at+b(1−t)). Put S = L(α,β) + L(β,γ) + L(γ,α) and D = L(α,β) + γA.
 
-For k ≥ 1 and 0 ≤ r ≤ R, the weighted zero-spectrum lattice sum is (1−r) times the order-k homogeneous sum divided by k². It differs from A + (S/2 − rD/(1−r))/k by at most C/k², with one nonnegative C for the fixed data. For zero face exponents, the coefficient is 3/2 − r/(1−r).
+For k ≥ 1 and 0 ≤ r < 1, the weighted zero-spectrum lattice sum is (1−r) times the order-k homogeneous sum divided by k². It differs from A + (S/2 − rD/(1−r))/k by at most C/[k²(1−r)²], with one nonnegative C for the fixed exponents. For zero face exponents, the coefficient is 3/2 − r/(1−r).
 
-For fourth count j the triangular mesh has side 1−j/k. Two applications of Mathlib's trapezoidal error bound give the three edge integrals in lattice coordinates with half weight. The first derivative of triangle area with respect to side length at one is D. Summing the resulting linear shift using the geometric first moment gives −rD/(1−r). A uniform second-moment bound controls the slice errors and the omitted tail. The result covers coincident exponents and r = 0.
+For fourth count j the triangular mesh has side 1−j/k. Two applications of Mathlib's trapezoidal error bound give the three edge integrals in lattice coordinates with half weight. The first derivative of triangle area with respect to side length at one is D. Summing the resulting linear shift using the geometric first moment gives −rD/(1−r). A uniform second-moment bound retains the factor (1−r) from the geometric weights. It controls the slice errors and the omitted tail. The result covers coincident exponents and r = 0.
 
-At fixed r, the continuous tetrahedral comparison contributes −D/(1−r) at order 1/k in the same normalization. The discrete-to-continuous coefficient is S/2 + D. The spectral, fixed-tail and depth corrections of the integrated mass require their own estimates.
+At fixed r, the continuous tetrahedral comparison contributes −D/(1−r) at order 1/k in the same normalization. The weighted lattice sum minus the continuum has correction (S/2 + D)/k with the same gap-dependent error order. The spectral, fixed-tail and depth corrections of the integrated mass require their own estimates.
 
 ## References
 

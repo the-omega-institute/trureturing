@@ -35,24 +35,24 @@ private def zeroLattice : Realization latticeSignature :=
 
 private def latticeArena : Arena where
   signature := latticeSignature
-  Law Q := ∀ (α β γ R : ℝ), R < 1 →
+  Law Q := ∀ (α β γ : ℝ),
     let A := ∫ u in triangle, simplexExp α β γ u
     let L := fun a b : ℝ => ∫ x in (0 : ℝ)..1, Real.exp (a * x + b * (1 - x))
     let S := L α β + L β γ + L γ α
     let D := L α β + γ * A
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ), 0 < k → 0 ≤ r → r ≤ R →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ), 0 < k → 0 ≤ r → r < 1 →
       |(1 - r) * Q.readout () ⟨α, β, γ, k⟩ r / (k : ℝ)^2 -
-        (A + (S / 2 - r / (1 - r) * D) / k)| ≤ C / (k : ℝ)^2
+        (A + (S / 2 - r / (1 - r) * D) / k)| ≤ C / ((k : ℝ)^2 * (1 - r)^2)
 
 private theorem zero_lattice_rejected : ¬ latticeArena.Law zeroLattice := by
   intro h
-  obtain ⟨C, hC, H⟩ := h 0 0 0 0 zero_lt_one
+  obtain ⟨C, hC, H⟩ := h 0 0 0
   obtain ⟨k, hk⟩ := exists_nat_gt (2 * C + 1)
   have hk₀ : 0 < (k : ℝ) := by linarith
   have hk₁ : 1 ≤ (k : ℝ) := by linarith
   have hk' : 0 < k := by exact_mod_cast hk₀
   have hbound : |-(1 / 2 + (3 / 2 : ℝ) / k)| ≤ C / (k : ℝ)^2 := by
-    have h := H k 0 hk' le_rfl le_rfl
+    have h := H k 0 hk' le_rfl zero_lt_one
     norm_num [zeroLattice, realize, unitSimplexIntegral] at h
     norm_num at h ⊢
     exact h
@@ -103,10 +103,9 @@ def latticeAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
   sourceSelection := some {
     owner := `D5.S3.Analytic.ShiftedXiPoisson.NymanFourthGapLatticeCorrection
     definition := none
-    coordinates := #[0, 1, 2, 10]
+    coordinates := #[0, 1, 2, 8]
     readouts := #[{
-      path := #["body", "body", "body", "body", "body", "body", "body", "body",
-        "body", "arg", "body", "arg", "body", "body", "body", "body", "body", "fn", "arg",
+      path := #["body", "body", "body", "body", "body", "body", "body", "arg", "body", "arg", "body", "body", "body", "body", "body", "fn", "arg",
         "arg", "fn", "arg", "fn", "arg", "arg"]
       stateBinder := 0
       functionOperand := false

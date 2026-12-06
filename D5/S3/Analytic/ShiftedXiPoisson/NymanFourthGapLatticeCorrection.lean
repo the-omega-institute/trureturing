@@ -651,46 +651,37 @@ private theorem choose_two_cast (j : ℕ) :
   exact_mod_cast (by simpa [Nat.mul_comm] using h.symm :
     2 * (j + 2).choose 2 = (j + 2) * (j + 1))
 
-private theorem geom_second_bound {r R : ℝ} (hr₀ : 0 ≤ r) (hR : r ≤ R) (hR₁ : R < 1) :
+private theorem geom_second_bound {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r < 1) :
     Summable (fun j : ℕ => (1 - r) * r ^ j * (1 + (j : ℝ)^2)) ∧
-      (∑' j : ℕ, (1 - r) * r ^ j * (1 + (j : ℝ)^2)) ≤ 2 / (1 - R)^3 := by
-  have hr₁ : r < 1 := hR.trans_lt hR₁
-  have hR₀ := hr₀.trans hR
-  have hn : ‖R‖ < 1 := by simpa [Real.norm_of_nonneg hR₀] using hR₁
-  have hc := (hasSum_choose_mul_geometric_of_norm_lt_one 2 hn).mul_left (2 : ℝ)
+      (∑' j : ℕ, (1 - r) * r ^ j * (1 + (j : ℝ)^2)) ≤ 2 / (1 - r)^2 := by
+  have hn : ‖r‖ < 1 := by simpa [Real.norm_of_nonneg hr₀] using hr₁
+  have hc := (hasSum_choose_mul_geometric_of_norm_lt_one 2 hn).mul_left (2 * (1 - r))
   have hnonneg (j : ℕ) : 0 ≤ (1 - r) * r ^ j * (1 + (j : ℝ)^2) := by positivity
   have hle (j : ℕ) :
-      (1 - r) * r ^ j * (1 + (j : ℝ)^2) ≤ 2 * (((j + 2).choose 2 : ℝ) * R ^ j) := by
-    rw [← mul_assoc, choose_two_cast]
+      (1 - r) * r ^ j * (1 + (j : ℝ)^2) ≤
+        (2 * (1 - r)) * (((j + 2).choose 2 : ℝ) * r ^ j) := by
     have hj : 1 + (j : ℝ)^2 ≤ ((j : ℝ) + 2) * ((j : ℝ) + 1) := by
       nlinarith [Nat.cast_nonneg (α := ℝ) j]
-    have hp : r ^ j ≤ R ^ j := pow_le_pow_left₀ hr₀ hR _
-    have hw : (1 - r) * r ^ j ≤ R ^ j := by
-      calc
-        _ ≤ 1 * r ^ j := mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-        _ = r ^ j := one_mul _
-        _ ≤ _ := hp
-    simpa only [mul_comm (R ^ j)] using
-      mul_le_mul hw hj (by positivity : (0 : ℝ) ≤ 1 + (j : ℝ)^2) (by positivity : 0 ≤ R ^ j)
+    calc
+      _ ≤ (1 - r) * r ^ j * (((j : ℝ) + 2) * ((j : ℝ) + 1)) :=
+        mul_le_mul_of_nonneg_left hj (by positivity)
+      _ = (1 - r) * r ^ j * (2 * ((j + 2).choose 2 : ℝ)) := by rw [choose_two_cast]
+      _ = _ := by ring
   have hs := Summable.of_nonneg_of_le hnonneg hle hc.summable
-  refine ⟨hs, ?_⟩
-  simpa only [mul_one_div, show (2 + 1 : ℕ) = 3 by decide, Nat.reduceAdd] using
-    (hs.tsum_le_tsum hle hc.summable).trans_eq hc.tsum_eq
+  refine ⟨hs, (hs.tsum_le_tsum hle hc.summable).trans_eq ?_⟩
+  rw [hc.tsum_eq]
+  norm_num
+  field_simp
 
-
-
-private theorem geom_slice_transfer (A B D K R : ℝ) (hK : 0 ≤ K) (hR₁ : R < 1) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ) (F : ℕ → ℝ), 0 < k → 0 ≤ r → r ≤ R →
+private theorem geom_slice_transfer (A B D K : ℝ) (hK : 0 ≤ K) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ) (F : ℕ → ℝ), 0 < k → 0 ≤ r → r < 1 →
       (∀ j ≤ k, |F j - (A + B / k - (j : ℝ) * D / k)| ≤ K * (1 + (j : ℝ)^2) / (k : ℝ)^2) →
       |(∑ j ∈ range (k + 1), (1 - r) * r ^ j * F j) -
-        (A + (B - r / (1 - r) * D) / k)| ≤ C / (k : ℝ)^2 := by
+        (A + (B - r / (1 - r) * D) / k)| ≤ C / ((k : ℝ)^2 * (1 - r)^2) := by
   let M := K + |A| + |B| + |D|
-  let N := 2 / (1 - R)^3
   have hM : 0 ≤ M := by dsimp [M]; positivity
-  have hN : 0 ≤ N := by dsimp [N]; positivity
-  refine ⟨M * N, mul_nonneg hM hN, ?_⟩
-  intro k r F hk hr₀ hrR hslice
-  have hr₁ := hrR.trans_lt hR₁
+  refine ⟨2 * M, by positivity, ?_⟩
+  intro k r F hk hr₀ hr₁ hslice
   have hk₀ : (0 : ℝ) < k := by exact_mod_cast hk
   have hk₁ : (1 : ℝ) ≤ k := by exact_mod_cast hk
   let W (j : ℕ) := (1 - r) * r ^ j
@@ -753,7 +744,7 @@ private theorem geom_slice_transfer (A B D K R : ℝ) (hK : 0 ≤ K) (hR₁ : R 
     intro j hj
     simp [G, Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)]
   have herr := hfinite.sub hP
-  obtain ⟨hsum, hbound⟩ := geom_second_bound hr₀ hrR hR₁
+  obtain ⟨hsum, hbound⟩ := geom_second_bound hr₀ hr₁
   have hscaled := (hsum.mul_left (M / (k : ℝ)^2))
   have hpoint (j : ℕ) : ‖W j * G j - W j * P j‖ ≤
       (M / (k : ℝ)^2) * ((1 - r) * r ^ j * (1 + (j : ℝ)^2)) := by
@@ -770,8 +761,8 @@ private theorem geom_slice_transfer (A B D K R : ℝ) (hK : 0 ≤ K) (hR₁ : R 
     _ ≤ ∑' j : ℕ, (M / (k : ℝ)^2) * ((1 - r) * r ^ j * (1 + (j : ℝ)^2)) :=
       herrNorm.tsum_le_tsum hpoint hscaled
     _ = (M / (k : ℝ)^2) * (∑' j : ℕ, (1 - r) * r ^ j * (1 + (j : ℝ)^2)) := tsum_mul_left
-    _ ≤ (M / (k : ℝ)^2) * N := mul_le_mul_of_nonneg_left hbound (by positivity)
-    _ = _ := by ring
+    _ ≤ (M / (k : ℝ)^2) * (2 / (1 - r)^2) := mul_le_mul_of_nonneg_left hbound (by positivity)
+    _ = _ := by rw [div_mul_div_comm]; ring
 
 
 
@@ -805,18 +796,18 @@ private theorem weightedSlice_eq_remainder (α β γ : ℝ) (k n : ℕ) :
   rw [hsum]
   ring
 
-private theorem latticeSigned_correction (α β γ R : ℝ) (hR : R < 1) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ), 0 < k → 0 ≤ r → r ≤ R →
+private theorem latticeSigned_correction (α β γ : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ), 0 < k → 0 ≤ r → r < 1 →
       |(1-r) * positiveRemainder [r, rate α k, rate β k, rate γ k] k 0 / (k : ℝ)^2 -
         (triangleArea α β γ 1 +
           (triangleEdges α β γ 1 / 2 - r / (1-r) * (intervalFace α β 1 + γ * triangleArea α β γ 1)) /
-            k)| ≤ C / (k : ℝ)^2 := by
+            k)| ≤ C / ((k : ℝ)^2 * (1 - r)^2) := by
   obtain ⟨K, hK, hslice⟩ := latticeSlice_error α β γ
   obtain ⟨C, hC, htransfer⟩ := geom_slice_transfer (triangleArea α β γ 1)
-    (triangleEdges α β γ 1 / 2) (intervalFace α β 1 + γ * triangleArea α β γ 1) K R hK hR
+    (triangleEdges α β γ 1 / 2) (intervalFace α β 1 + γ * triangleArea α β γ 1) K hK
   refine ⟨C, hC, ?_⟩
-  intro k r hk hr hrR
-  have h := htransfer k r (fun j => latticeSlice α β γ k (k-j)) hk hr hrR (fun j hj => hslice k j hk hj)
+  intro k r hk hr hr₁
+  have h := htransfer k r (fun j => latticeSlice α β γ k (k-j)) hk hr hr₁ (fun j hj => hslice k j hk hj)
   have heq :
       (∑ j ∈ range (k + 1), (1-r) * r^j * latticeSlice α β γ k (k-j)) =
         (1-r) * positiveRemainder [r, rate α k, rate β k, rate γ k] k 0 / (k : ℝ)^2 := by
@@ -857,16 +848,16 @@ private theorem intervalFace_swap (α β : ℝ) :
   rw [heq, intervalIntegral.integral_comp_sub_left, sub_self, sub_zero]
 
 /-- The signed first cutoff correction of the four-rate lattice sum at zero spectral argument,
-uniform on each interval of fourth rates bounded away from one. -/
-theorem fourthGap_lattice_first_correction (α β γ R : ℝ) (hR : R < 1) :
+with an inverse-square bound in the scaled gap. -/
+theorem fourthGap_lattice_first_correction (α β γ : ℝ) :
     let A := ∫ u in triangle, simplexExp α β γ u
     let L := fun a b : ℝ => ∫ x in (0 : ℝ)..1, Real.exp (a * x + b * (1 - x))
     let S := L α β + L β γ + L γ α
     let D := L α β + γ * A
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ), 0 < k → 0 ≤ r → r ≤ R →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (r : ℝ), 0 < k → 0 ≤ r → r < 1 →
       |(1 - r) * positiveRemainder [r, rate α k, rate β k, rate γ k] k 0 / (k : ℝ)^2 -
-        (A + (S / 2 - r / (1 - r) * D) / k)| ≤ C / (k : ℝ)^2 := by
-  have h := latticeSigned_correction α β γ R hR
+        (A + (S / 2 - r / (1 - r) * D) / k)| ≤ C / ((k : ℝ)^2 * (1 - r)^2) := by
+  have h := latticeSigned_correction α β γ
   rw [triangleArea_one, show triangleEdges α β γ 1 =
       intervalFace α β 1 + intervalFace β γ 1 + intervalFace γ α 1 by
       unfold triangleEdges
