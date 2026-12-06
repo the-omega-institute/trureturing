@@ -45,8 +45,8 @@ internal sealed class AlsingBirrittellaLogNegativitySandwichDocument : IScribeDo
                     + "transpose moves the hidden coherence to the zero-imbalance block. When one edge sector is "
                     + "absent, the coherent witness attains the sharp maximum of that block's negativity over "
                     + "the observation fiber. The exact threshold for any zero-imbalance negative eigenvalue "
-                    + "with two populated edge sectors follows from the Frobenius bound and the flavor swap. "),
-                Ref("D5/L/Observer/digiulio2026chargedpssy")))));
+                    + "with two populated edge sectors follows from the Frobenius bound and the flavor swap. "
+                    + "Di Giulio, Kögel and Meyer state the charged PSSY question in Section 6 of arXiv:2612.04483.")))));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
         DescribeRole role, AssessedProvenance provenance) => Describe.Lean(
