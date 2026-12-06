@@ -688,7 +688,34 @@ jobs:
                   if not locked and os.environ.get("SDK_ADMISSION_RELEASED"):
                       prepare_inspector_config()
                   rows=[]
+                  assert not locked
+                  selected_admission=admission
+                  previous_admission=os.environ["SDK_ROLLBACK_ADMISSION"]
+                  identities={'previous': {'source': '# Source 852ef176449242c5ccf48e1b0d46b6ee0c93b8c2', 'version': '0.1.0-alpha.23.pr.141', 'files': {'trureturing-admission': 'd75d5d08f3dbcfe5c27fdfbdc264d9ae1b125ac69cd465c4be800687baae6500', 'managed/StrataLint.Scribe.dll': 'fd17c9e75425814dde5132554e4bd6f0fe00cbec61db6e5aef067246ae774b3f'}, 'archive': '73e2848a4088d5bd4614b5e46567ea3d56963f2b1ccc523561256185805395d0'}, 'selected': {'source': '# Source 76b7b984c4f57312f6e0d051cd74ab6470a8d0d5', 'version': '0.1.0-alpha.24.pr.144', 'files': {'trureturing-admission': 'd75d5d08f3dbcfe5c27fdfbdc264d9ae1b125ac69cd465c4be800687baae6500', 'managed/StrataLint.Scribe.dll': 'f4e55c948d4024b266fe817d05a5c8ee3880c553368472428f944ce7dcf3fe86'}, 'archive': '97c77c2271387a3aeb5c5209b39ea39b9cce0a0691fdfc740336bf32688202e6'}}
+                  paths={}
+                  for label,path in (("previous",previous_admission),("selected",selected_admission)):
+                      binary=Path(path).resolve()
+                      actual={name:digest((binary.parent/name).read_bytes()) for name in identities[label]["files"]}
+                      assert actual==identities[label]["files"],(label,str(binary),actual)
+                      assert identities[label]["version"] in binary.parts
+                      paths[label]=str(binary)
+                  assert paths["previous"]!=paths["selected"]
+                  print("SDK_PHYSICAL "+json.dumps(paths),flush=True)
+                  admission=previous_admission
+                  cold_old=run(wk,"cold-previous-admission-receiver",reports,inputs,rows)
+                  admission=selected_admission
                   baseline=run(wk,"original-pair",reports,inputs,rows)
+                  admission=previous_admission
+                  rollback=run(wk,"previous-admission-receiver",reports,inputs,rows)
+                  admission=selected_admission
+                  repaired=run(wk,"restored-admission-receiver",reports,inputs,rows)
+                  for left,right in ((cold_old,rollback),(baseline,repaired)):
+                      assert left["code"]==right["code"] and left["diagnostics"]==right["diagnostics"] and left["errors"]==right["errors"]
+                  if rollback["code"]==2:
+                      assert rollback["errors"]==["INFRASTRUCTURE_FAILURE ScribeSdkInfrastructure: SDK admission configuration is missing: tools/Architecture/BannedSymbols.txt"]
+                  else:
+                      assert rollback["code"]==baseline["code"] and rollback["diagnostics"]==baseline["diagnostics"]
+                  assert all(r["report_sha256"]==baseline["report_sha256"] and r["before"]["index"]==baseline["before"]["index"] for r in rows)
                   if locked:
                       expected_pin=json.loads(git(wk,"show",":"+pin))
                       archive=wk/"build/tools-releases"/(expected_pin["sha256"]+".tar.gz")
@@ -740,11 +767,17 @@ jobs:
           sys.exit(76)
           PYTHON
           chmod +x "$RUNNER_TEMP/sdk-qualified"
+          prior="$RUNNER_TEMP/previous-sdk-profile"
+          mkdir "$prior"
+          git -C "$RUNNER_TEMP/benchmark-controller" show HEAD:.github/fixtures/rollback-scoped-sdk/mise.toml > "$prior/mise.toml"
+          MISE_TRUSTED_CONFIG_PATHS="$RUNNER_TEMP" mise -C "$prior" install http:trureturing-admission
+          SDK_ROLLBACK_ADMISSION=$(MISE_TRUSTED_CONFIG_PATHS="$RUNNER_TEMP" mise -C "$prior" which trureturing-admission --tool http:trureturing-admission)
+          export SDK_ROLLBACK_ADMISSION
           export SDK_ADMISSION_RELEASED=1
           export BENCH_ROUND_CONSUMERS="$RUNNER_TEMP/sdk-qualified"
           if "$BENCH_ROUND" "${args[@]}"; then exit 1; fi
           test -s "$area/sdk-qualified.json"
-          jq -e '.clean and .sdk_passed and (.code == 0 or .code == 1) and (.delta == 0 or .delta == 1)' "$area/sdk-qualified.json"
+          jq -e '.clean and .sdk_passed and (.rows | map(.name) | index("restored-admission-receiver") != null)' "$area/sdk-qualified.json"
       - name: Retain the original admission verdicts and physical inventory
         if: always()
         uses: actions/upload-artifact@v6

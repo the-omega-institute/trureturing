@@ -1,7 +1,7 @@
 name: Real current admission SDK inputs for the retired comparison
 on:
   push:
-    branches: [integration-ci-sdk-qualified-retired-released-144-verdict-140-tests]
+    branches: [feature/qualify-retired-scoped-sdk-component-rollback-bytes]
 permissions:
   contents: read
   actions: read
