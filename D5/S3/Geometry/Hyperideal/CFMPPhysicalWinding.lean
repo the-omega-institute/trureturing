@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Geometry/Hyperideal/CFMPPhysicalWinding
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Geometry/Hyperideal/CFMPPhysicalWinding.literal_physical_prefix_angles; instance=D5/S3/Geometry/Hyperideal/CFMPPhysicalWinding.literalPhysicalPasses; result=D5/S3/Geometry/Hyperideal/CFMPPhysicalWinding.literal_physical_prefix_angles
+   utility: kind=checker; basis=terminal=gid:D5/S3/Geometry/Hyperideal/CFMPPhysicalWinding.physical_owner_full_turn; instance=D5/S3/Geometry/Hyperideal/CFMPPhysicalWinding.literalPhysicalPasses; result=D5/S3/Geometry/Hyperideal/CFMPPhysicalWinding.physical_owner_full_turn
    digest: Exact strict full-turn lower bound with true face-row words of the original 160-tet carrier. -/
 
 import D5.S3.Geometry.Hyperideal.CFMPRationalAngleWinding
