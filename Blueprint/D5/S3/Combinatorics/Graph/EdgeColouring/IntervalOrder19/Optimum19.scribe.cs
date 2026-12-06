@@ -14,16 +14,16 @@ internal sealed class Optimum19Document : IScribeDocumentDefinition
         Blocks(
             Describe.Lean(DescribeId.Create("intervalorder19-optimum19-nocoloring32"),
                 DeclarationHandle.Create(Prefix + "noColoring32"), H("The span-32 obstruction"),
-                StatementSource.FromAuthor(Disp(Nocoloring32Statement())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("A coloring at span 32 would give a cut profile. The comparison table gives an endpoint sum of 44346. The cut-potential theorem would bound this sum by 38836, a contradiction."))), DescribeRole.Theorem),
+                StatementSource.FromAuthor(Disp(Nocoloring32Statement())), AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("Lin’s Theorem 1.1 and Lemma 3.6 give the upper bound 31 at order 19. In Lean, a coloring at span 32 would give a cut profile. The comparison table gives an endpoint sum of 44346. The cut-potential theorem would bound this sum by 38836, a contradiction."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("intervalorder19-optimum19-span-le31"),
                 DeclarationHandle.Create(Prefix + "span_le31"), H("The bound at every natural span"),
-                StatementSource.FromAuthor(Disp(SpanLe31Statement())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("A larger span could be truncated to the first 32 colors on the same vertex set, contradicting the obstruction."))), DescribeRole.Theorem),
+                StatementSource.FromAuthor(Disp(SpanLe31Statement())), AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("Lin’s Theorem 1.1 and Lemma 3.6 bound every interval edge-coloring span at order 19. The Lean proof shows that a larger span could be truncated to the first 32 colors on the same vertex set, contradicting the obstruction."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("intervalorder19-optimum19-exactoptimum19"),
                 DeclarationHandle.Create(Prefix + "exactOptimum19"), H("The exact order-19 optimum"),
                 StatementSource.FromAuthor(Disp(Exactoptimum19Statement())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The checked 152-edge coloring attains 31, and every attainable natural span is at most 31. Labeling any simple graph of order 19 by Fin 19 and sorting the endpoints of each edge preserves the coloring conditions. The resulting maximum equals Lin’s W*(n) at n = 19 and settles this order in the odd-order equality question of §11."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The checked 152-edge coloring attains 31, and every attainable natural span is at most 31. Labeling any simple graph of order 19 by Fin 19 and sorting the endpoints of each edge preserves the coloring conditions. Lin writes in §11 on printed page 31, “Characterizing which odd orders satisfy M(n) = W*(n) (beginning at n = 15), and determining the remaining non-divisible cases of Mᵣ(n), are natural directions for further work.” This result establishes M(19) = W*(19) and settles the equality question at order 19 only."))), DescribeRole.Theorem))));
 
     private static Formula Nocoloring32Statement() =>
         Call("IsEmpty", Call("Coloring", Num(19), Num(32)));

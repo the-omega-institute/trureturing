@@ -28,16 +28,19 @@ edge coloring uses every color from 1 to its span, gives distinct colors to
 edges sharing an endpoint, and has consecutive incident colors at each
 nonisolated vertex. The definition includes disconnected graphs and isolates.
 
-Section 11, printed page 31, states:
+Lin writes in §11 on printed page 31.
 
 > Characterizing which odd orders satisfy M(n) = W*(n) (beginning at n = 15),
 > and determining the remaining non-divisible cases of Mᵣ(n), are natural
 > directions for further work.
 
-In the paper's notation, W*(n) = 2n − 2 − ⌈nT(1/n)⌉. Lemma 3.6 gives
-15T(1/15) = 62/15 and 19T(1/19) = 2334/511. These produce the respective
-upper bounds 23 and 31. Theorems 1.1 and 1.2 place the maxima in {22, 23}
-and {30, 31}.
+In the paper's notation, D(n) = ⌈nT(1/n)⌉ and W*(n) = 2n − 2 − D(n).
+Lemma 3.6 gives D(15) = D(19) = 5. Theorem 1.1 therefore gives upper
+bounds 23 and 31, and Theorem 1.2 places the maxima in {22, 23} and
+{30, 31}. The exact values 15T(1/15) = 62/15 and 19T(1/19) = 2334/511
+follow by summing the periodic distance terms in the §1 Takagi series.
+The distances repeat with periods 4 and 9, respectively, and each
+successive period is weighted by 2⁻⁴ or 2⁻⁹, respectively.
 
 The formal proof adapts the analytic argument of Lemmas 2.1–2.2 and 3.3 and
 Theorem 3.4. Entry and exit cuts of a coloring give triangular inequalities

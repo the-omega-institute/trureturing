@@ -14,16 +14,16 @@ internal sealed class Optimum15Document : IScribeDocumentDefinition
         Blocks(
             Describe.Lean(DescribeId.Create("intervalorder15-optimum15-nocoloring24"),
                 DeclarationHandle.Create(Prefix + "noColoring24"), H("The span-24 obstruction"),
-                StatementSource.FromAuthor(Disp(Nocoloring24Statement())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("A coloring at span 24 would give a cut profile. The comparison table gives an endpoint sum of 62. The cut-potential theorem would bound this sum by 60, a contradiction."))), DescribeRole.Theorem),
+                StatementSource.FromAuthor(Disp(Nocoloring24Statement())), AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("Lin’s Theorem 1.1 and Lemma 3.6 give the upper bound 23 at order 15. In Lean, a coloring at span 24 would give a cut profile. The comparison table gives an endpoint sum of 62. The cut-potential theorem would bound this sum by 60, a contradiction."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("intervalorder15-optimum15-span-le23"),
                 DeclarationHandle.Create(Prefix + "span_le23"), H("The bound at every natural span"),
-                StatementSource.FromAuthor(Disp(SpanLe23Statement())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("A larger span could be truncated to the first 24 colors on the same vertex set, contradicting the obstruction."))), DescribeRole.Theorem),
+                StatementSource.FromAuthor(Disp(SpanLe23Statement())), AssessedProvenance.FromLiterature(Source),
+                Blocks(Paragraph(Text("Lin’s Theorem 1.1 and Lemma 3.6 bound every interval edge-coloring span at order 15. The Lean proof shows that a larger span could be truncated to the first 24 colors on the same vertex set, contradicting the obstruction."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("intervalorder15-optimum15-exactoptimum15"),
                 DeclarationHandle.Create(Prefix + "exactOptimum15"), H("The exact order-15 optimum"),
                 StatementSource.FromAuthor(Disp(Exactoptimum15Statement())), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The checked 92-edge coloring attains 23, and every attainable natural span is at most 23. Labeling any simple graph of order 15 by Fin 15 and sorting the endpoints of each edge preserves the coloring conditions. The resulting maximum equals Lin’s W*(n) at n = 15 and settles this order in the odd-order equality question of §11."))), DescribeRole.Theorem))));
+                Blocks(Paragraph(Text("The checked 92-edge coloring attains 23, and every attainable natural span is at most 23. Labeling any simple graph of order 15 by Fin 15 and sorting the endpoints of each edge preserves the coloring conditions. Lin writes in §11 on printed page 31, “Characterizing which odd orders satisfy M(n) = W*(n) (beginning at n = 15), and determining the remaining non-divisible cases of Mᵣ(n), are natural directions for further work.” This result establishes M(15) = W*(15) and settles the equality question at order 15 only."))), DescribeRole.Theorem))));
 
     private static Formula Nocoloring24Statement() =>
         Call("IsEmpty", Call("Coloring", Num(15), Num(24)));
