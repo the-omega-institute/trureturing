@@ -2,7 +2,7 @@ import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.Scaled
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.UniverseSingleReadout
 
-/-! Observe the order in the premise of the attainment clause. -/
+/-! Observe the ornament order in the upper label bound for positive-copy attainment. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -33,16 +33,20 @@ private abbrev arena : Arena where
     (∀ {V W : Type} [Fintype V] [Fintype W] {s : ℕ}
         {G : Digraph V} {g : V → ℤ} {H : Digraph W} {h : W → ℤ},
       IsDDMLabeling G g → UnshiftedAttachment s G g H h → 3 * s ≤ edgeCount H) ∧
-    (∀ r k : ℕ, 1 ≤ r → 13 * (16 * r - 15) ≤ R.readout () () k →
+    (∀ r n k : ℕ, 1 ≤ r → 3 * (16 * r - 15) ≤ n → n < 4 * (15 * r - 14) →
+      16 * (16 * r - 15) ≤ n + R.readout () () k →
       ∃ (W : Type) (_fW : Fintype W) (H : Digraph W) (h : W → ℤ),
         Fintype.card W = k ∧
-        UnshiftedAttachment (3 * r) (⊥ : Digraph (Fin (3 * (16 * r - 15))))
-          (fun v => (v.val : ℤ) + 1) H h ∧
-        edgeCount H = 9 * r)
+        UnshiftedAttachment (3 * r) (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1) H h ∧
+        edgeCount H = 9 * r) ∧
+    (∀ n k : ℕ,
+      UnshiftedAttachment 0 (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1)
+        (⊥ : Digraph (Fin k)) (fun v => (v.val : ℤ) + ((n : ℤ) + 1)) ∧
+      edgeCount (⊥ : Digraph (Fin k)) = 0)
 
 private theorem constant_thirteen_fails : ¬ arena.Law constantThirteen := by
   intro h
-  obtain ⟨W, inst, H, labels, hW, ha, hc⟩ := h.2 1 12 le_rfl le_rfl
+  obtain ⟨W, inst, H, labels, hW, ha, hc⟩ := h.2.1 1 3 12 (by decide) (by decide) (by decide) (by decide)
   letI := inst
   have hmin := (threeSites_nine_arc_threshold.1 _ _ H labels (edgeless_ddm 3) ha).2 hW.le
   omega
@@ -87,8 +91,9 @@ def registration : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     definition := none
     coordinates := #[]
     readouts := #[{
-      path := #["arg", "body", "body", "body", "domain", "arg"]
-      stateBinder := 1
+      path := #["arg", "fn", "arg", "body", "body", "body", "body", "body", "body",
+        "domain", "arg", "arg"]
+      stateBinder := 2
       functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }

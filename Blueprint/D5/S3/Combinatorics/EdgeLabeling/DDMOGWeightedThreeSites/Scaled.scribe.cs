@@ -8,7 +8,8 @@ internal sealed class DDMOGWeightedThreeSitesScaledDocument : IScribeDocumentDef
 {
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Every site of an original unshifted weighted ornament requires at least three internal arcs. "
-        + "At positive multiples of three sites, dilated disjoint cycles attain this bound for all sufficiently large orders.",
+        + "Dilated disjoint cycles attain this bound at positive multiples of three sites, "
+        + "and edgeless ornaments attain it at zero sites.",
         H("Eventual arc minima for site counts divisible by three"),
         Blocks(Describe.Lean(
             DescribeId.Create("ddmog-weighted-scaled-site-counts"),
@@ -26,17 +27,24 @@ internal sealed class DDMOGWeightedThreeSitesScaledDocument : IScribeDocumentDef
                     + "at least 3s nonzero-weight vertices. Each has an internal outgoing arc because a "
                     + "nonzero weight from incoming arcs alone would exceed the base order. "
                     + "<https://arxiv.org/html/2611.10196v1#S1.Thmtheorem11>")),
-                Paragraph(Text("Take B = 16r - 15 and use the edgeless base labeled 1 through 3B. "
-                    + "For each integer d from 15r - 14 through B, multiply the labels of the directed "
+                Paragraph(Text("For r at least 1, put A = 15r - 14 and B = 16r - 15. "
+                    + "For each integer d from A through B, multiply the labels of the directed "
                     + "cycles (4, 5, 7) and (8, 15, 9, 13, 11, 16) by d. Their weights scale by d as "
                     + "well. The equalities 7 + 8 = 15, 4 + 9 = 13, and 5 + 11 = 16 give balance "
                     + "at the three magnitudes d, 2d, and 3d.")),
                 Paragraph(Text("For positive coefficients at most 16, the product intervals for distinct "
-                    + "coefficients are disjoint because 16(15r - 14) = 15B + 1. This separates both the "
-                    + "active labels and the site magnitudes. The active labels lie between 3B + 1 "
-                    + "and 16B. For k at least 13B, give each remaining label through 3B + k an isolated "
-                    + "vertex. The high labels are then consecutive, the 3r sites balance, and the r "
-                    + "copies contribute exactly 9r internal arcs."))),
+                    + "coefficients are disjoint because 16A = 15B + 1. This separates both the "
+                    + "active labels and the site magnitudes. The site magnitudes are at most 3B, "
+                    + "and the active labels lie between 4A and 16B. For any edgeless base of order n "
+                    + "with 3B ≤ n < 4A and n + k ≥ 16B, place one isolate at each unused label "
+                    + "in the ornament interval from n + 1 to n + k. The r copies contribute 9r "
+                    + "internal arcs at exactly 3r sites.")),
+                Paragraph(Text("The choice n = 3B recovers the witness for k ≥ 13B. The choice "
+                    + "n = 4A - 1 meets the site bound because (4A - 1) - 3B = 12(r - 1). "
+                    + "It gives the exact minimum 9r for every k ≥ 16B - (4A - 1) = 196r - 183. "
+                    + "This sufficient order is lower than 13B by 12(r - 1). At r = 0, consecutively "
+                    + "label the edgeless base and ornament at any orders n and k. All internal "
+                    + "weights vanish, so the attachment has zero sites and zero internal arcs."))),
             DescribeRole.Theorem,
             openProblemResolutionClaim: new OpenProblemResolutionClaim(
                 ProblemSlugRef.Create("aceska-lort-ripperger-wilcher-scaled-site-counts"),
@@ -61,19 +69,33 @@ internal sealed class DDMOGWeightedThreeSitesScaledDocument : IScribeDocumentDef
         var lower = All("V", F.Id("Type"), All("W", F.Id("Type"),
             Seq(OpenBracket, App("Fintype", v), CloseBracket, Sp,
                 OpenBracket, App("Fintype", w), CloseBracket, Sp, lowerParameters)));
+        var n = F.Id("n");
+        var a = Parenthesized(Seq(Product(D(1, 5), r), Sp, Minus, Sp, D(1, 4)));
         var b = Parenthesized(Seq(Product(D(1, 6), r), Sp, Minus, Sp, D(1, 5)));
-        var baseVertices = App("Fin", Product(D(3), b));
+        var baseVertices = App("Fin", n);
         var i = F.Id("i");
+        var baseGraph = App("edgeless", baseVertices);
         var baseLabel = Parenthesized(Seq(Parenthesized(Seq(i, Colon, Sp, baseVertices)),
             Sp, Mapsto, Sp, App("Int.ofNat", App("Fin.val", i)), Sp, Plus, Sp, D(1)));
-        var upperConclusion = And(Equal(App("Fintype.card", w), k),
-            And(Attachment(Product(D(3), r), App("edgeless", baseVertices), baseLabel, ornament, h),
+        var upperConclusion = And(Equal(App("Fintype.card", w, F.Id("f")), k),
+            And(Attachment(Product(D(3), r), baseGraph, baseLabel, ornament, h),
                 Equal(arcs, Product(D(9), r))));
         var witnesses = Some("W", F.Id("Type"), Some("f", App("Fintype", w),
             Some("H", App("Digraph", w), Some("h", Labeling(w), upperConclusion))));
-        var upper = All("r", F.Id("Nat"), All("k", F.Id("Nat"),
-            Implies(Le(D(1), r), Implies(Le(Product(D(1, 3), b), k), witnesses))));
-        return And(lower, upper);
+        var activeAboveBase = new Formula.Relation(n, FormulaRelationOperator.LessThan, Product(D(4), a));
+        var lastActiveLabelFits = Le(Product(D(1, 6), b), Seq(n, Sp, Plus, Sp, k));
+        var upperPremises = Implies(Le(D(1), r), Implies(Le(Product(D(3), b), n),
+            Implies(activeAboveBase, Implies(lastActiveLabelFits, witnesses))));
+        var upper = All("r", F.Id("Nat"), All("n", F.Id("Nat"), All("k", F.Id("Nat"), upperPremises)));
+        var ornamentVertices = App("Fin", k);
+        var emptyOrnament = App("edgeless", ornamentVertices);
+        var ornamentLabel = Parenthesized(Seq(Parenthesized(Seq(i, Colon, Sp, ornamentVertices)),
+            Sp, Mapsto, Sp, App("Int.ofNat", App("Fin.val", i)), Sp, Plus, Sp,
+            Parenthesized(Seq(App("Int.ofNat", n), Sp, Plus, Sp, D(1)))));
+        var zero = All("n", F.Id("Nat"), All("k", F.Id("Nat"),
+            And(Attachment(D(0), baseGraph, baseLabel, emptyOrnament, ornamentLabel),
+                Equal(App("edgeCount", emptyOrnament), D(0)))));
+        return And(lower, And(upper, zero));
     }
 
     private static Formula Parenthesized(Formula f) => Seq(Open, f, Close);

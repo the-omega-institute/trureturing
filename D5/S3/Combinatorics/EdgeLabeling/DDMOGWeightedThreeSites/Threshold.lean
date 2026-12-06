@@ -752,6 +752,12 @@ private theorem core_count : edgeCount core = 9 := by
 
 end Attainment
 
+namespace ActiveVertices
+
+export Threshold (active_has_arcs)
+
+end ActiveVertices
+
 namespace CoreData
 
 export Threshold (arcs label label_bijOn)

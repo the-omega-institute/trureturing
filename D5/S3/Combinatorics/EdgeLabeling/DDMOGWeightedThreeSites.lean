@@ -8,7 +8,7 @@
 
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.FinCases
-import D5.S3.Combinatorics.EdgeLabeling.DDMOGThreeNodeOrnaments
+import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedTwoSites
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.NineArcExclusion
 import D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.TenArcWitness
 
@@ -169,27 +169,8 @@ private theorem attachmentBalanced {V W : Type} [Fintype V] [Fintype W] {k : ℕ
     (∀ x, (weight H h x).natAbs ≤ Fintype.card V) ∧
     ((magnitudes (weight H h)).erase 0).card = 3 := by
   obtain ⟨_, _, _, hfit, hbal, hcard⟩ := (unshiftedAttachment_iff hg).mp ha
-  have fit (x : W) : (weight H h x).natAbs ≤ Fintype.card V := by
-    rcases hfit x with hz | ⟨v, hv⟩
-    · simp [hz]
-    · have hle := (hg.1.mapsTo (Set.mem_univ v)).2
-      rw [← hv, ← Int.natCast_natAbs] at hle
-      exact_mod_cast hle
-  refine ⟨?_, fit, (card_magnitudes _).trans hcard⟩
-  intro a ha
-  by_cases hz : a = 0
-  · subst a
-    simp [positive, negative]
-  obtain ⟨x, _, hxa⟩ := mem_image.mp ha
-  have ah : a ≤ Fintype.card V := hxa ▸ fit x
-  obtain ⟨v, _, hv⟩ := hg.1.surjOn
-    (show (a : ℤ) ∈ Set.Icc 1 (Fintype.card V : ℤ) from ⟨by omega, by exact_mod_cast ah⟩)
-  have heq := hbal v
-  rw [hv] at heq
-  simp_rw [he] at heq
-  exact_mod_cast (show ((∑ x ∈ positive (weight H h) a, highLabel (Fintype.card V) e x : ℕ) : ℤ) =
-      ((∑ x ∈ negative (weight H h) a, highLabel (Fintype.card V) e x : ℕ) : ℤ) by
-    simpa [positive, negative, sum_filter] using heq)
+  obtain ⟨bal, fit⟩ := DDMOGWeightedTwoSites.AttachmentBalance.balances hg hfit hbal e he
+  exact ⟨bal, fit, (card_magnitudes _).trans hcard⟩
 
 open Classical in
 private noncomputable def active {W : Type} [Fintype W] (w : W → ℤ) : Finset W :=

@@ -33,8 +33,8 @@ copies of a small ornament can share one base without label collisions.
 
 Proposition 4.2 gives zero-arc ornaments for the generalized sum. The original
 sum gives a different minimum, and the exact three-site threshold treats one
-positive site count. The slice here quantifies over all positive multiples of
-three and all ornament orders in the displayed range.
+positive site count. The result here covers every positive multiple of three
+for the specified base and ornament orders, and zero sites at every order.
 [Proposition 4.2](https://arxiv.org/html/2611.10196v1#S4.Thmtheorem2) ·
 [Three-site threshold](https://github.com/the-omega-institute/trureturing/pull/40641)
 
@@ -46,15 +46,19 @@ nonzero weight has an internal outgoing arc. Without one, the incoming sum
 is either zero or exceeds the base order. Hence any $s$-site attachment uses
 at least $3s$ internal arcs.
 
-For $r\ge 1$, set $B=16r-15$. Dilate the directed cycles $(4,5,7)$ and
-$(8,15,9,13,11,16)$ by each integer $d$ from $15r-14$ through $B$. Their
-predecessor-minus-successor weights scale by $d$, so the label sums balance
-at $d$, $2d$ and $3d$ by $7+8=15$, $4+9=13$ and $5+11=16$, respectively.
-The identity $16(15r-14)-15B=1$ separates products with distinct positive
-coefficients up to $16$. All active labels belong to $[3B+1,16B]$ and all
-site magnitudes belong to $[1,3B]$. Use the edgeless base of order $3B$ and
-fill each unused ornament label with an isolate, including every label
-above $16B$ through $3B+k$.
+For $r\ge 1$, set $A=15r-14$ and $B=16r-15$. Dilate the directed cycles
+$(4,5,7)$ and $(8,15,9,13,11,16)$ by each integer $d$ from $A$ through $B$.
+Their predecessor-minus-successor weights scale by $d$, so the label sums
+balance at $d$, $2d$ and $3d$ by $7+8=15$, $4+9=13$ and $5+11=16$,
+respectively. The identity $16A-15B=1$ separates products with distinct
+positive coefficients up to $16$. All active labels belong to $[4A,16B]$,
+and all site magnitudes belong to $[1,3B]$. An edgeless base of order $n$
+therefore supports the same copies when $3B\le n<4A$ and $16B\le n+k$.
+Each unused label in $[n+1,n+k]$ goes on an isolated vertex.
+
+At $r=0$, take an edgeless base and ornament of any orders $n$ and $k$,
+with the same consecutive label intervals. All weights vanish, so there
+are no occupied sites and the internal arc count is zero.
 
 ## Falsifier
 
@@ -67,14 +71,20 @@ invalidate the attaining construction.
 
 The Lean theorem
 `D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/Scaled.scaled_site_counts`
-proves the lower bound on all finite DDM bases and attains $9r$ internal
-arcs on an edgeless base for every $r\ge1$ and $k\ge13(16r-15)$.
-[Issue #40655](https://github.com/the-omega-institute/trureturing/issues/40655)
+proves the lower bound on all finite DDM bases, the positive-copy attainment
+for the stated interval of base orders, and the zero-site case.
+[Preregistered statement](https://github.com/the-omega-institute/trureturing/issues/40655#issuecomment-7452985660)
 
 ## Triage
 
-The least order of attainment for general $r$ and the minima for other
-site counts remain outside this result.
+### What the settlement shows
+
+For $r\ge1$, choosing $n=3B$ gives the witness for $k\ge13B$. Choosing
+$n=4A-1$ also covers all sites since $(4A-1)-3B=12(r-1)$. At this base
+order, the exact arc minimum is $9r$ for every
+$k\ge16B-(4A-1)=196r-183$. This sufficient order improves on $13B$ by
+$12(r-1)$. The least attaining ornament order for general positive $r$
+remains open, as do the minima for site counts outside this result.
 
 ## ASSUMED-UNVERIFIED
 

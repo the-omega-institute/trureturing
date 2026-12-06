@@ -18,44 +18,28 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.EdgeLabeling.DDMOGWeightedThreeSites.Scaled
 open Finset AceskaLortRippergerSparsest14
-open DDMOGThreeNodeOrnaments (Balanced edgeless_ddm group group_card_ge_three magnitudes
-  negative positive)
-open OrderBounds (active active_card_sum card_magnitudes highLabelEquiv inNeighbors mem_active
-  outNeighbors sum_outDegrees weight_eq_neighbor_sums)
-open Threshold.CoreData (arcs label_bijOn)
+open DDMOGThreeNodeOrnaments (edgeless_ddm group_card_ge_three magnitudes)
 open DDMOGThreeNodeOrnaments.WeightedSum (UnshiftedAttachment unshiftedAttachment_iff)
+open DDMOGWeightedTwoSites.AttachmentBalance (balances)
+open OrderBounds (active active_card_sum card_magnitudes highLabelEquiv outNeighbors sum_outDegrees)
+open Threshold.ActiveVertices (active_has_arcs)
+open Threshold.CoreData (arcs label_bijOn)
 
 private theorem edgeCount_ge_three_mul_sites {V W : Type} [Fintype V] [Fintype W]
     {s : ℕ} {G : Digraph V} {g : V → ℤ} {H : Digraph W} {h : W → ℤ}
     (hg : IsDDMLabeling G g) (ha : UnshiftedAttachment s G g H h) :
     3 * s ≤ edgeCount H := by
   classical
-  let n := Fintype.card V
   let w := weight H h
   obtain ⟨hh, _, _, hfit, hbal, hs⟩ := (unshiftedAttachment_iff hg).mp ha
   obtain ⟨e, he⟩ := highLabelEquiv rfl hh
-  have high (x : W) : (n : ℤ) + 1 ≤ h x := (hh.mapsTo (Set.mem_univ x)).1
-  have fit (x : W) : |w x| ≤ (n : ℤ) := by
-    rcases hfit x with hx | ⟨v, hv⟩
-    · simp [w, hx]
-    · exact hv.symm ▸ (hg.1.mapsTo (Set.mem_univ v)).2
-  have bal : Balanced n e w := by
-    intro a ha
-    by_cases hz : a = 0
-    · subst a
-      simp [positive, negative]
-    obtain ⟨x, _, hx⟩ := mem_image.mp ha
-    have ha' : (a : ℤ) ∈ Set.Icc 1 (n : ℤ) := by
-      refine ⟨by omega, ?_⟩
-      rw [← hx, Int.natCast_natAbs]
-      exact fit x
-    obtain ⟨v, _, hv⟩ := hg.1.surjOn ha'
-    have hvbal := hbal v
-    rw [hv] at hvbal
-    simp_rw [he] at hvbal
-    exact_mod_cast (show ((∑ x ∈ positive w a, DDMOGThreeNodeOrnaments.label n e x : ℕ) : ℤ) =
-        ((∑ x ∈ negative w a, DDMOGThreeNodeOrnaments.label n e x : ℕ) : ℤ) by
-      simpa [positive, negative, sum_filter, w] using hvbal)
+  obtain ⟨bal, fit⟩ := balances hg hfit hbal e he
+  have high (x : W) : (Fintype.card V : ℤ) < h x := by
+    have := (hh.mapsTo (Set.mem_univ x)).1
+    omega
+  have bounded (x : W) : |w x| ≤ (Fintype.card V : ℤ) := by
+    rw [← Int.natCast_natAbs]
+    exact_mod_cast fit x
   have hactive : 3 * s ≤ (active w).card := by
     have hsites := (card_magnitudes w).trans hs
     rw [active_card_sum]
@@ -64,17 +48,8 @@ private theorem edgeCount_ge_three_mul_sites {V W : Type} [Fintype V] [Fintype W
       _ ≤ _ := sum_le_sum fun a ha => group_card_ge_three e w bal (mem_erase.mp ha).2
         (Nat.pos_of_ne_zero (mem_erase.mp ha).1)
   have outgoing (x : W) (hx : x ∈ active w) : (outNeighbors H x).Nonempty := by
-    by_contra! hno
-    have hw := weight_eq_neighbor_sums H h x
-    simp only [hno, sum_empty, sub_zero] at hw
-    have hne := (mem_active w x).mp hx
-    obtain ⟨y, hy⟩ : (inNeighbors H x).Nonempty :=
-      nonempty_iff_ne_empty.mpr fun he => hne (by simpa [he] using hw)
-    have hle := single_le_sum (f := h) (fun z _ => by have := high z; omega) hy
-    have hsmall := (abs_le.mp (fit x)).2
-    change weight H h x ≤ (n : ℤ) at hsmall
-    have := high y
-    omega
+    obtain ⟨y, hy⟩ := (active_has_arcs high bounded hx).2
+    exact ⟨y, by simp [outNeighbors, hy]⟩
   refine hactive.trans ?_
   rw [← sum_outDegrees H, card_eq_sum_ones]
   exact (sum_le_sum fun x hx => card_pos.mpr (outgoing x hx)).trans
@@ -211,16 +186,14 @@ private theorem ornament_count (r : ℕ) (Z : Type) [Fintype Z] :
   rw [← Fintype.card_congr e]
   simp [A, Nat.mul_comm]
 
-private theorem ornament_attachment {r k : ℕ} {Z : Type} [Fintype Z]
+private theorem ornament_attachment {r n k : ℕ} {Z : Type} [Fintype Z]
+    (hsites : 3 * (16 * r - 15) ≤ n)
     (e : ((Fin r × Fin 9) ⊕ Z) ≃ Fin k)
     (hl : ∀ x : Fin r × Fin 9,
-      ((3 * (16 * r - 15) : ℕ) : ℤ) + (e (.inl x)).val + 1 = scale x.1 * coreLabel x.2) :
-    let n := 3 * (16 * r - 15)
-    UnshiftedAttachment (3*r) (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1)
+      (n : ℤ) + (e (.inl x)).val + 1 = scale x.1 * coreLabel x.2) :
+    UnshiftedAttachment (3 * r) (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1)
       (ornament Z) (fun x => (n : ℤ) + (e x).val + 1) := by
   classical
-  dsimp only
-  let n := 3 * (16 * r - 15)
   let h (x : (Fin r × Fin 9) ⊕ Z) : ℤ := (n : ℤ) + (e x).val + 1
   let site (p : Fin r × Fin 3) : ℤ := scale p.1 * ((p.2.val : ℤ) + 1)
   have hs (p : Fin r × Fin 3) : 1 ≤ site p ∧ site p ≤ n := by
@@ -232,7 +205,10 @@ private theorem ornament_attachment {r k : ℕ} {Z : Type} [Fintype Z]
     · calc
         scale p.1 * ((p.2.val : ℤ) + 1) ≤ scale p.1 * 3 :=
           mul_le_mul_of_nonneg_left (by omega) hp.le
-        _ ≤ n := by push_cast [n]; nlinarith
+        _ ≤ (3 * (16 * r - 15 : ℕ) : ℕ) := by
+          push_cast
+          linarith
+        _ ≤ n := by exact_mod_cast hsites
   obtain ⟨hw, hz⟩ := ornament_weight h hl
   have hmag (x : Fin r × Fin 9) :
       |weight (ornament Z) h (.inl x)| = site (x.1, coreSite x.2) := by
@@ -286,26 +262,28 @@ private theorem ornament_attachment {r k : ℕ} {Z : Type} [Fintype Z]
           omega)) (fun x => by have := x.isLt; omega)
 
 open Classical in
-private theorem exists_scaled_attachment (r k : ℕ) (hk : 13 * (16 * r - 15) ≤ k) :
-    let n := 3 * (16 * r - 15)
+private theorem exists_scaled_attachment (r n k : ℕ) (hsites : 3 * (16 * r - 15) ≤ n)
+    (hbase : n < 4 * (15 * r - 14)) (htotal : 16 * (16 * r - 15) ≤ n + k) :
     ∃ (W : Type) (_fW : Fintype W) (H : Digraph W) (h : W → ℤ),
       Fintype.card W = k ∧
       UnshiftedAttachment (3*r) (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1) H h ∧
       edgeCount H = 9*r := by
-  let B := 16*r - 15
-  let n := 3*B
+  let B := 16 * r - 15
   have bounds (x : Fin r × Fin 9) :
       (n : ℤ) < scale x.1 * coreLabel x.2 ∧ scale x.1 * coreLabel x.2 ≤ (n : ℤ) + k := by
     obtain ⟨hp, hgap, hb⟩ := scale_bounds x.1
     obtain ⟨hlo, hhi⟩ := coreLabel_bounds x.2
     constructor
     · calc
-        (n : ℤ) < scale x.1 * 4 := by push_cast [n, B]; nlinarith
+        (n : ℤ) < scale x.1 * 4 := by
+          have := x.1.isLt
+          dsimp [scale]
+          omega
         _ ≤ _ := mul_le_mul_of_nonneg_left hlo hp.le
     · calc
         scale x.1 * coreLabel x.2 ≤ scale x.1 * 16 := mul_le_mul_of_nonneg_left hhi hp.le
         _ ≤ (16 : ℤ) * B := by dsimp [B]; nlinarith
-        _ ≤ _ := by dsimp [n, B] at *; omega
+        _ ≤ _ := by dsimp [B]; omega
   let f (x : Fin r × Fin 9) : Fin k := ⟨(scale x.1 * coreLabel x.2 - n - 1).toNat, by
     have := bounds x
     omega⟩
@@ -321,7 +299,7 @@ private theorem exists_scaled_attachment (r k : ℕ) (hk : 13 * (16 * r - 15) �
     (Equiv.sumCongr (Equiv.ofInjective f hi) (Equiv.refl Z)).trans
       (Equiv.Set.sumCompl (Set.range f))
   refine ⟨_, inferInstance, ornament Z, (fun x => (n : ℤ) + (e x).val + 1),
-    (Fintype.card_congr e).trans (Fintype.card_fin k), ornament_attachment e ?_,
+    (Fintype.card_congr e).trans (Fintype.card_fin k), ornament_attachment hsites e ?_,
     ornament_count r Z⟩
   intro x
   have he : e (.inl x) = f x := by
@@ -332,20 +310,49 @@ private theorem exists_scaled_attachment (r k : ℕ) (hk : 13 * (16 * r - 15) �
   exact hf x
 
 /-- Every occupied site of an original unshifted attachment costs at least three internal
-arcs. For every positive number of copies the dilated core attains this bound at
-every order above the stated threshold. -/
+arcs. Dilations of the same core attain this bound for positive multiples of three
+whenever the base covers all sites and the ornament label interval covers all active labels.
+Edgeless ornaments attain the zero-site minimum at every pair of orders. -/
 theorem scaled_site_counts :
     (∀ {V W : Type} [Fintype V] [Fintype W] {s : ℕ}
         {G : Digraph V} {g : V → ℤ} {H : Digraph W} {h : W → ℤ},
       IsDDMLabeling G g → UnshiftedAttachment s G g H h → 3 * s ≤ edgeCount H) ∧
-    (∀ r k : ℕ, 1 ≤ r → 13 * (16 * r - 15) ≤ k →
+    (∀ r n k : ℕ, 1 ≤ r → 3 * (16 * r - 15) ≤ n → n < 4 * (15 * r - 14) →
+      16 * (16 * r - 15) ≤ n + k →
       ∃ (W : Type) (_fW : Fintype W) (H : Digraph W) (h : W → ℤ),
         Fintype.card W = k ∧
-        UnshiftedAttachment (3 * r) (⊥ : Digraph (Fin (3 * (16 * r - 15))))
-          (fun v => (v.val : ℤ) + 1) H h ∧
-        edgeCount H = 9 * r) :=
-  ⟨fun hg ha => edgeCount_ge_three_mul_sites hg ha,
-    fun r k _ hk => exists_scaled_attachment r k hk⟩
+        UnshiftedAttachment (3 * r) (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1) H h ∧
+        edgeCount H = 9 * r) ∧
+    (∀ n k : ℕ,
+      UnshiftedAttachment 0 (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1)
+        (⊥ : Digraph (Fin k)) (fun v => (v.val : ℤ) + ((n : ℤ) + 1)) ∧
+      edgeCount (⊥ : Digraph (Fin k)) = 0) := by
+  refine ⟨fun hg ha => edgeCount_ge_three_mul_sites hg ha,
+    fun r n k _ => exists_scaled_attachment r n k, ?_⟩
+  intro n k
+  constructor
+  · change UnshiftedAttachment 0 (⊥ : Digraph (Fin n)) (fun v => (v.val : ℤ) + 1)
+      (⊥ : Digraph (Fin k)) (Threshold.CoreData.label n)
+    apply (unshiftedAttachment_iff (edgeless_ddm n)).mpr
+    have hz (x : Fin k) : weight (⊥ : Digraph (Fin k)) (Threshold.CoreData.label n) x = 0 := by
+      simp [weight]
+    refine ⟨?_, asymm_def.mpr (by simp), asymm_def.mpr (by simp), ?_, ?_, ?_⟩
+    · change Set.BijOn (Threshold.CoreData.label n) Set.univ _
+      rw [Fintype.card_fin, Fintype.card_fin]
+      exact label_bijOn n k
+    · exact fun x => Or.inl (hz x)
+    · intro v
+      have hp : (0 : ℤ) ≠ (v.val : ℤ) + 1 := by omega
+      have hn : (0 : ℤ) ≠ -((v.val : ℤ) + 1) := by omega
+      simp only [hz, hp, hn, ite_false]
+    · rw [card_eq_zero]
+      apply Finset.eq_empty_iff_forall_notMem.mpr
+      intro a ha
+      obtain ⟨hne, hmem⟩ := mem_erase.mp ha
+      obtain ⟨x, _, rfl⟩ := mem_image.mp hmem
+      exact hne (by rw [hz, abs_zero])
+  · classical
+    simp [edgeCount]
 
 #print axioms scaled_site_counts
 
