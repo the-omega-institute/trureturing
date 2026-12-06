@@ -11,10 +11,10 @@ internal sealed class CaminaIrreducibleCubicDocument : IScribeDocumentDefinition
         "The projective unit group from an irreducible characteristic cubic.",
         H("A projective centralizer for an irreducible cubic"),
         Blocks(
-            Describe.Lean(DescribeId.Create("camina-three-dvd-projective-centralizer-of-irreducible-charpoly"),
-                DeclarationHandle.Create(Gid + ".three_dvd_projective_centralizer_of_irreducible_charpoly"),
+            Describe.Lean(DescribeId.Create("camina-dvd-card-projective-centralizer-of-irreducible-charpoly"),
+                DeclarationHandle.Create(Gid + ".dvd_card_projective_centralizer_of_irreducible_charpoly"),
                 H("Centralizer of an irreducible cubic"), StatementSource.WithoutFormula(),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(DefinitionDsl.Text("For an invertible matrix with irreducible characteristic polynomial over Field64, the cubic field unit group maps to the projective centralizer. Its kernel is the base-field scalar unit group, and its image has order 4161. Therefore 3 divides the centralizer order."))),
+                Blocks(Paragraph(DefinitionDsl.Text("For an invertible 3 by 3 matrix with irreducible characteristic polynomial over Field64, the cubic field unit group maps to the centralizer of the matrix's projective class. The kernel consists of the base-field scalar units. The image has order 4161, so 4161 divides the order of the projective centralizer."))),
                 DescribeRole.Theorem))));
 }

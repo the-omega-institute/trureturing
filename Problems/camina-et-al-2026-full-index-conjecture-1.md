@@ -26,7 +26,7 @@ Alan R. Camina, Rachel D. Camina, Mark L. Lewis, Iris Gilabert, and Jack Saunder
 
 ## Motivation
 
-Theorem 2 gives the full-index dichotomy for almost simple groups with socle \(\operatorname{PSL}_2(q)\), where the sole quasi-central prime in the exceptional case is \(2\). Conjecture 1 proposes a dichotomy for arbitrary finite almost simple groups. [Paper, §4](https://arxiv.org/pdf/2612.02896v1#page=12)
+The paper states a full-index dichotomy in Theorem 2 for almost simple groups with socle \(\operatorname{PSL}_2(q)\), where the sole quasi-central prime in the exceptional case is \(2\). Conjecture 1 proposes a dichotomy for arbitrary finite almost simple groups. [Paper, §4](https://arxiv.org/pdf/2612.02896v1#page=12)
 
 ## Gap
 
@@ -55,7 +55,8 @@ The dossier concerns the full universal statement of Conjecture 1 at theorem sco
 ### What the settlement shows
 
 - **Proved.** The order-three field extension supplies a counterexample with \(\lvert G\rvert=844215551262720\), \(\gcd_{x\in G}\lvert C_G(x)\rvert=3\), \(\operatorname{lc}(G)=\lvert G\rvert/3=281405183754240\), and quasi-central prime set \(\{3\}\). The two disjuncts fail because the common odd divisor obstructs full index and violates the restriction to \(2\). `D5/S3/FiniteGroups/CaminaFullIndex/CaminaConjectureOne.candidate_counterexample` and `D5/S3/FiniteGroups/CaminaFullIndex/CaminaConjectureOne.result`.
-- **Proved in the source.** The paper's rank-one classification in Theorem 2 and its full-index result for \(G\leq\operatorname{Inndiag}(S)\) retain their original scope. The witness has degree three and a nontrivial field action. The earlier extension examples for §1, Questions (a) and (b), also have independent arguments. [Paper, §§1–2 and 4](https://arxiv.org/pdf/2612.02896v1#page=12)
+- **Theorem 2 in the source.** The proof relies on a claim of Lang–Steinberg surjectivity on the finite group \(H=\operatorname{PGL}_2(q)\). At \(g=1\), the field automorphism \(F\) fixes \(\operatorname{PGL}_2(\mathbf F_p)\) pointwise. The map \(h\mapsto h^{-1}F(h)\) sends that nontrivial subgroup to the identity, so it is noninjective and hence nonsurjective on \(H\). The degree-three refutation of Conjecture 1 uses independent centralizer calculations. [Paper, §4](https://arxiv.org/pdf/2612.02896v1#page=12)
+- **Other source results.** The paper's full-index result for \(G\leq\operatorname{Inndiag}(S)\) retains its original scope. The earlier extension examples for §1, Questions (a) and (b), also have independent arguments. [Paper, §§1–2 and 4](https://arxiv.org/pdf/2612.02896v1#page=12)
 - **Open here.** The general odd-prime family from #40676, and a classification of quasi-central primes for almost simple groups outside the paper's established cases, remain separate questions. [Issue #40676](https://github.com/the-omega-institute/trureturing/issues/40676)
 
 ## ASSUMED-UNVERIFIED

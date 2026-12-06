@@ -74,6 +74,8 @@ $$\operatorname{Finite}(\operatorname{Candidate})\land\operatorname{IsAlmostSimp
 
 *Commentary.*
 
+For an irreducible characteristic cubic in the projective base group, 4161 divides the projective centralizer order. Since 3 divides 4161, this gives the required divisibility by 3 in that case.
+
 The finite almost simple semilinear group is centre-free and nonsimple, with socle pslImage. Its order is 844215551262720, its Jordan and Singer centralizers have orders 12288 and 4161, and 3 divides every centralizer order. The centralizer gcd is 3 and the class size lcm is the group order divided by 3, namely 281405183754240. Thus full index fails. The only quasi-central prime is 3, so the second alternative fails as well.
 
 **Theorem 1.7 (Refutation of Conjecture 1).**

@@ -60,7 +60,8 @@ private theorem base_centralizers_divisible : BaseCentralizersDivisible := by
   have hdegree : p.natDegree = 3 := by simp [p]
   rcases exists_root_or_irreducible_of_natDegree_eq_three p hdegree with hroot | hirr
   · exact split_spectrum_base_case a hroot
-  · exact Or.inl (three_dvd_projective_centralizer_of_irreducible_charpoly a hirr)
+  · exact Or.inl (extension_projective_unit_card.2.trans
+      (dvd_card_projective_centralizer_of_irreducible_charpoly a hirr))
 
 theorem candidate_isAlmostSimple : IsAlmostSimple Candidate := by
   obtain ⟨hsimple, hnoncomm, f, hf, hinner⟩ := almostSimpleWithPSL

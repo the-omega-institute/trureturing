@@ -90,7 +90,9 @@ internal sealed class CaminaConjectureOneDocument : IScribeDocumentDefinition
                 Seq(Mathbb, Grp(FormulaDsl.Id("N"))), Comma, Word("QuasiCentralPrime"), Open, Word("Candidate"), Comma, Word("p"), Close,
                 Iff, Word("p"), Eq, D(3), Close))),
                 AssessedProvenance.FromRepo(),
-                Blocks(Paragraph(DefinitionDsl.Text("The finite almost simple semilinear group is centre-free and nonsimple, with socle pslImage. Its order is 844215551262720, its Jordan and Singer centralizers have orders 12288 and 4161, and 3 divides every centralizer order. The centralizer gcd is 3 and the class size lcm is the group order divided by 3, namely 281405183754240. Thus full index fails. The only quasi-central prime is 3, so the second alternative fails as well."))),
+                Blocks(
+                    Paragraph(DefinitionDsl.Text("For an irreducible characteristic cubic in the projective base group, 4161 divides the projective centralizer order. Since 3 divides 4161, this gives the required divisibility by 3 in that case.")),
+                    Paragraph(DefinitionDsl.Text("The finite almost simple semilinear group is centre-free and nonsimple, with socle pslImage. Its order is 844215551262720, its Jordan and Singer centralizers have orders 12288 and 4161, and 3 divides every centralizer order. The centralizer gcd is 3 and the class size lcm is the group order divided by 3, namely 281405183754240. Thus full index fails. The only quasi-central prime is 3, so the second alternative fails as well."))),
                 DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("camina-result"),
                 DeclarationHandle.Create(Gid + ".result"),

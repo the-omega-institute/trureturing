@@ -106,19 +106,13 @@ private theorem card_cubicProjectiveUnits (a : Linear) (hirr : Irreducible (a : 
   rw [Nat.card_units, GaloisField.card 2 6 (by decide), card_cubicLinearUnits a hirr] at h
   exact (Nat.eq_div_of_mul_eq_right (by decide) h).trans extension_projective_unit_card.1
 
-/-- The cubic field units modulo the scalar units supply this divisor for every
-invertible matrix with irreducible characteristic polynomial. -/
-private theorem cubic_units_dvd_projective_centralizer (a : Linear)
-    (hirr : Irreducible (a : Mat3).charpoly) :
+/-- For a matrix in `GL₃(𝔽₆₄)` with irreducible characteristic polynomial, the cubic
+field units modulo the scalar units give a projective centralizer subgroup of order 4161. -/
+theorem dvd_card_projective_centralizer_of_irreducible_charpoly (a : Linear)
+    (hirr : Irreducible (a : Matrix (Fin 3) (Fin 3) Field64).charpoly) :
     4161 ∣ Nat.card (Subgroup.centralizer
       ({(Matrix.ProjGenLinGroup.mk a : Projective)} : Set Projective)) := by
   rw [← card_cubicProjectiveUnits a hirr]
   exact Subgroup.card_dvd_of_le (cubicProjectiveUnits_le_centralizer a)
-
-theorem three_dvd_projective_centralizer_of_irreducible_charpoly (a : Linear)
-    (hirr : Irreducible (a : Mat3).charpoly) :
-    3 ∣ Nat.card (Subgroup.centralizer
-      ({(Matrix.ProjGenLinGroup.mk a : Projective)} : Set Projective)) :=
-  extension_projective_unit_card.2.trans (cubic_units_dvd_projective_centralizer a hirr)
 
 end Camina.Counterexample
