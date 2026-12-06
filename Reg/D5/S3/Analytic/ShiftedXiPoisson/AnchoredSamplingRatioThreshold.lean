@@ -11,7 +11,7 @@ noncomputable section
 namespace Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingRatioThreshold
 
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingRatioThreshold
-  (original_cost_threshold threshold)
+  (comparison_sign original_cost_threshold threshold)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingUniqueness (legalRatios)
 open _root_.D5.S3.Analytic.ShiftedXiPoisson.AnchoredOptimalSampling
   (optimal_three_anchored_ratios threeDesignCost)
@@ -97,6 +97,84 @@ def thresholdAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
       stateBinder := 0
       functionOperand := false
       stateOperand := some #["arg"]
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+
+private abbrev comparisonSignature : Signature :=
+  _root_.Reg.Support.SingleDependentReadout.signature ℝ (fun _ => ℝ) (fun _ => ℝ)
+
+private def polynomial (u s : ℝ) : ℝ := (u ^ 2 - 10 * u + 4) * s - 2 * u - u ^ 2 * s ^ 2
+
+private def smallerRoot (u : ℝ) : ℝ :=
+  let a := u ^ 2 - 10 * u + 4
+  4 * u / (a + Real.sqrt (a ^ 2 - 8 * u ^ 3))
+
+private def comparisonActual : Realization comparisonSignature :=
+  realize comparisonSignature (fun _ => polynomial) (fun e => nomatch e)
+
+private def comparisonZero : Realization comparisonSignature :=
+  realize comparisonSignature (fun _ _ _ => 0) (fun e => nomatch e)
+
+private def comparisonArena : Arena where
+  signature := comparisonSignature
+  Law R := ∀ {u s : ℝ}, u ∈ Icc (2 / 7) (1 / 3) → s ∈ Icc 0 1 →
+    let p := R.readout () u
+    (p s < 0 ↔ s < smallerRoot u) ∧ (p s = 0 ↔ s = smallerRoot u)
+
+private theorem comparison_zero_rejected : ¬ comparisonArena.Law comparisonZero := by
+  intro h
+  have hu : (1 / 3 : ℝ) ∈ Icc (2 / 7) (1 / 3) := by norm_num
+  have hs : (0 : ℝ) ∈ Icc 0 1 := by norm_num
+  have hneg : polynomial (1 / 3) 0 < 0 := by norm_num [polynomial]
+  have hroot : 0 < smallerRoot (1 / 3) := (comparison_sign hu hs).1.mp hneg
+  have hbad := (h hu hs).1.mpr hroot
+  exact (lt_irrefl (0 : ℝ)) hbad
+
+private theorem comparison_dependence : ObservationalDependence comparisonSignature comparisonActual := by
+  intro _
+  refine ⟨1 / 3, 0, 1, ?_⟩
+  change polynomial (1 / 3) 0 ≠ polynomial (1 / 3) 1
+  norm_num [polynomial]
+
+def comparisonFamily : Registration comparisonArena (type_of% @comparison_sign) where
+  actual := comparisonActual
+  bridge := Iff.rfl
+  variation := ⟨@comparison_sign, comparisonZero, comparison_zero_rejected⟩
+  sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity comparisonArena.Law
+    comparisonActual comparisonZero comparison_zero_rejected
+  dependence := comparison_dependence
+
+set_option linter.style.longLine false in
+def comparisonAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+    (@comparison_sign) (Realization comparisonSignature) Unit Unit where
+  unitName := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingRatioThreshold.comparison_sign.audit
+  realizationName := `Reg.D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingRatioThreshold.comparisonFamily
+  realizationSource := none
+  generated := false
+  arena := .source ⟨comparisonArena⟩
+  objectArena := .source ⟨comparisonArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source comparisonArena ⟨comparisonFamily⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize comparisonSignature comparisonActual.readout comparisonActual.anchor)
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingRatioThreshold
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "value"]
+      stateBinder := 0
+      functionOperand := true
+      stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown
   familyRecord := none

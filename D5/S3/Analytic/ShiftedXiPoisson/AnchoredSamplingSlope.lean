@@ -17,7 +17,7 @@ namespace D5.S3.Analytic.ShiftedXiPoisson.AnchoredSamplingSlope
 
 open AnchoredOptimalSampling (threeDesignCost)
 open AnchoredSamplingUniqueness (legalRatios)
-open AnchoredSamplingRatioThreshold (threshold original_cost_threshold)
+open AnchoredSamplingRatioThreshold (comparison_sign threshold original_cost_threshold)
 
 private def OriginalMinimizer (t : ℝ) (z : ℝ × ℝ) : Prop :=
   z ∈ legalRatios ∧ IsMinOn (fun p : ℝ × ℝ => threeDesignCost t p.1 p.2) legalRatios z
@@ -54,32 +54,24 @@ private theorem stationarity {t x : ℝ} (ht : t ∈ Ioc 0 1)
       (1 - x) ^ 2 * root t x ^ 2 = 0 := by
   let u := 1 - x
   let a := u ^ 2 - 10 * u + 4
-  let b := Real.sqrt (a ^ 2 - 8 * u ^ 3)
-  let r := 4 * u / (a + b)
+  let r := 4 * u / (a + Real.sqrt (a ^ 2 - 8 * u ^ 3))
   have hx0 : 0 < x := by linarith [hx.1]
-  have hu0 : 0 ≤ u := by dsimp [u]; linarith [hx.2]
-  have hu1 : u ≤ 1 / 3 := by dsimp [u]; linarith [hx.1]
-  have ha : 2 / 3 ≤ a := by dsimp [a]; nlinarith only [hu1, sq_nonneg u]
-  have ha2 : (2 / 3 : ℝ) ^ 2 ≤ a ^ 2 := pow_le_pow_left₀ (by norm_num) ha _
-  have hu3 : u ^ 3 ≤ (1 / 3 : ℝ) ^ 3 := pow_le_pow_left₀ hu0 hu1 _
-  have hb2 : b ^ 2 = a ^ 2 - 8 * u ^ 3 := Real.sq_sqrt (by linarith only [ha2, hu3])
-  have hab : 0 < a + b := by linarith only [ha, Real.sqrt_nonneg (a ^ 2 - 8 * u ^ 3)]
-  have hr0 : 0 ≤ r := div_nonneg (mul_nonneg (by norm_num) hu0) hab.le
+  have hu : u ∈ Icc (2 / 7 : ℝ) (1 / 3) :=
+    ⟨by dsimp [u]; linarith [hx.2], by dsimp [u]; linarith [hx.1]⟩
+  have hzero : (0 : ℝ) ∈ Icc 0 1 := by norm_num
+  have hr0 : 0 < r := (comparison_sign hu hzero).1.mp (by
+    change a * 0 - 2 * u - u ^ 2 * 0 ^ 2 < 0
+    linarith [hu.1])
   change (1 - r ^ 2) / x = t at heq
   have hsq : root t x ^ 2 = r ^ 2 := by
     rw [root_sq ht hx]
     linarith only [(div_eq_iff hx0.ne').mp heq]
+  have hs0 : 0 ≤ root t x := Real.sqrt_nonneg _
   have hr : root t x = r := by
-    have hn : 0 ≤ root t x := Real.sqrt_nonneg _
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hlt
-    · exact (ne_of_lt (pow_lt_pow_left₀ hlt hn (by decide : 2 ≠ 0))) hsq
-    · exact (ne_of_lt (pow_lt_pow_left₀ hlt hr0 (by decide : 2 ≠ 0))) hsq.symm
-  change a * root t x - 2 * u - u ^ 2 * root t x ^ 2 = 0
-  rw [hr]
-  change a * (4 * u / (a + b)) - 2 * u - u ^ 2 * (4 * u / (a + b)) ^ 2 = 0
-  field_simp [hab.ne']
-  linear_combination -2 * u * hb2
+    rcases (sq_eq_sq_iff_eq_or_eq_neg.mp hsq) with h | h
+    · exact h
+    · linarith
+  exact (comparison_sign hu ⟨hs0, root_le_one ht hx⟩).2.mpr hr
 
 private theorem quotient_formula {t x : ℝ} (ht : t ∈ Ioc 0 1)
     (hx : x ∈ Ioo (2 / 3) (5 / 7)) (heq : threshold x = t) :
