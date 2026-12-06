@@ -57,3 +57,4 @@ The unrestricted decay assertion for all 2 ≤ k ≤ n is a separate result. Alo
 - Truth anchor: `D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.critical_limit`
 - Truth anchor: `D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.oscillation`
 - Truth anchor: `D5/S3/Combinatorics/Permutations/DesaiOscillationThreshold.supercritical_limit`
+- Dependency: [D5/S3/Combinatorics/Permutations/DesaiFiniteOverlap](DesaiFiniteOverlap.md)
