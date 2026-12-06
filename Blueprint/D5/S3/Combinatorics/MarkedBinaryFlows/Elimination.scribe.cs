@@ -133,7 +133,7 @@ internal sealed class EliminationDocument : IScribeDocumentDefinition
 
         return Lines(
             Seq(Forall, Sp, vSpace, Quad, Sp, Say("a finite vector space over"), BinaryField, Comma,
-                Quad, Sp, labels, Quad, Sp, Say("a type"), Comma),
+                Quad, Sp, Forall, Sp, labels, Quad, Sp, Say("a vector space over"), BinaryField, Comma),
             Bilinear(pairing, vSpace),
             Symmetry(pairing, vSpace),
             Seq(Forall, Sp, Pi, Colon, vSpace, To, Sp, labels, Quad, Sp, Say("linear"), Comma, Quad, Sp,
