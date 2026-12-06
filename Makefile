@@ -418,11 +418,27 @@ worktree:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
 else
-worktree: | install-tools
-worktree:
-	@/bin/bash tools/scripts/worktree-init.sh "$(KIND)" "$(NAME)" "$(WORKTREE_DEST)" "$(BASE)" "$${WORKTREE_ALLOW_LOW_DISK}"
+worktree: export ALLOCATE_KIND := $(value KIND)
+worktree: export ALLOCATE_NAME := $(value NAME)
+worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
+worktree: export ALLOCATE_BASE := $(value BASE)
+worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+worktree:
+	@case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/admission; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-allocator/admission/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree allocation-admission \
+	  --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
+	  --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" --minimum-available-percent 5 \
+	  --low-disk-remedy 'run make -C tools clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
+	@$(MAKE) --no-print-directory worktree-legacy-backend-tools
+	@/bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
+
+.PHONY: worktree-legacy-backend-tools
+worktree-legacy-backend-tools: | install-tools
 endif
 
 .PHONY: worktree-maintenance-status
