@@ -133,7 +133,8 @@ private lemma choose_factorial_sum (n d k r : ℕ) (hrk : r ≤ k) :
     rw [mul_right_comm, Nat.choose_mul hr]
     ring
 
-private lemma choose_moment (n d k r : ℕ) (hk : k ≤ n + d) :
+/-- All binomial moments of the hypergeometric coefficients of degree elevation. -/
+lemma choose_moment (n d k r : ℕ) (hk : k ≤ n + d) :
     ((n + d).choose r : ℝ) * elevate n d (fun i => i.choose r) k =
       (n.choose r : ℝ) * k.choose r := by
   have hchoose : ((n + d).choose k : ℝ) ≠ 0 := by
