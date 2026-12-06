@@ -137,6 +137,16 @@ common third row rules out the cases with only five or six entries
 outside a plane.
 [Proofs and Lean targets](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7463856141)
 
+When a block of product settings matches the local axis rays by one
+invertible projective map and has sensing rank at most five, the
+orthogonal polar factors of invertible matrices in its kernel span
+the full real 3-by-3 matrix space. The two limits around a rank-two
+kernel matrix give opposite orthogonal completions of its partial
+polar factor. A successful entropy-only list must therefore have a
+spanning complement to every such block. In particular, six matched
+settings of rank at most five rule out a 14-setting list.
+[Proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7463955207)
+
 For an open dense set of lists with sixteen settings, the first
 eight forms have an invertible correlation kernel matrix Y. The
 remaining forms generically do not span its orthogonal polar
