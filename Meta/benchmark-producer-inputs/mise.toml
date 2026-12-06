@@ -1,16 +1,16 @@
-# Source 75d6b6100b274d1eae2d6800f112e11f843a2fe9
+# Source 1a3f082d555d1670f272db3d92d29f4d66d1be76
 [tools."http:trureturing-benchmark-producer-inputs"]
-version = "0.1.0-alpha.3.pr.232"
+version = "0.1.0-alpha.4.pr.234"
 bin = "trureturing-benchmark-producer-inputs"
 
 [tools."http:trureturing-benchmark-producer-inputs".platforms.linux-x64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/benchmark-producer-inputs-v0.1.0-alpha.3.pr.232/trureturing-benchmark-producer-inputs-linux-x86_64"
-checksum = "sha256:7d95224aefa40de09ffad7d4d9f8e0f8d26c73bd5a64b47ed16399453464f245"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/benchmark-producer-inputs-v0.1.0-alpha.4.pr.234/trureturing-benchmark-producer-inputs-linux-x86_64"
+checksum = "sha256:c4aa95563dde11b308eb82e801f57f04d99dae8413158fa0452322520ff18ab7"
 
 [tools."http:trureturing-benchmark-producer-inputs".platforms.linux-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/benchmark-producer-inputs-v0.1.0-alpha.3.pr.232/trureturing-benchmark-producer-inputs-linux-aarch64"
-checksum = "sha256:0bd2fae78848f8e8209faa55f629fe3588b4da4c4f05a26e5c056a191a0b86f9"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/benchmark-producer-inputs-v0.1.0-alpha.4.pr.234/trureturing-benchmark-producer-inputs-linux-aarch64"
+checksum = "sha256:28fafdd0ea122abcc0b4d02e4ef5440dec08142b7ecaa56fa6184e8dbca76f6a"
 
 [tools."http:trureturing-benchmark-producer-inputs".platforms.macos-arm64]
-url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/benchmark-producer-inputs-v0.1.0-alpha.3.pr.232/trureturing-benchmark-producer-inputs-macos-aarch64"
-checksum = "sha256:435dcdd74c4520277dbe8c8ca4b15469492eeae0e1235c42943dfd744425371b"
+url = "https://github.com/the-omega-institute/trureturing-harness-lean/releases/download/benchmark-producer-inputs-v0.1.0-alpha.4.pr.234/trureturing-benchmark-producer-inputs-macos-aarch64"
+checksum = "sha256:55a267bc7f8c04382e84ce5cc3c05b02f633b028076ce33645830a100b89db03"
