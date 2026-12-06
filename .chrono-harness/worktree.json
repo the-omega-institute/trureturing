@@ -77,13 +77,10 @@
       }
     ],
     "notification": {
-      "program": "python3",
+      "program": "make",
       "args": [
-        "-B",
-        "tools/scripts/worktree/worktree_maintenance.py",
-        "--source",
-        "{source}",
-        "notify"
+        "--no-print-directory",
+        "worktree-maintenance-notify"
       ],
       "timeout_seconds": 10
     },

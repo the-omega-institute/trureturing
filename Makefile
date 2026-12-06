@@ -425,6 +425,10 @@ worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 endif
 
+.PHONY: worktree-maintenance-notify
+worktree-maintenance-notify:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-notify exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
+
 .PHONY: worktree-historical
 worktree-historical: export HISTORICAL_COMMIT := $(value COMMIT)
 worktree-historical: export HISTORICAL_DESTINATION := $(value DEST)
