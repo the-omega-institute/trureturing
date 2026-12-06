@@ -142,7 +142,7 @@ private theorem abs_setIntegral_le_const_mul {n : ℕ} {f : (Fin n → ℝ) → 
         (continuous_const.continuousOn.integrableOn_compact hS) hS.measurableSet hC
     _ = _ := by rw [setIntegral_const, measureReal_def, smul_eq_mul, mul_comm]
 
-private theorem face_power_identity (k : ℕ) (x y r : ℝ) :
+theorem face_power_identity (k : ℕ) (x y r : ℝ) :
     positiveRemainder [x, y, r] k 0 =
       ((k : ℝ) + 1) * ((k : ℝ) + 2) *
         ∫ t : Fin 2 → ℝ in simplexCoords 3,
@@ -248,7 +248,7 @@ theorem shifted_face_zero {M b c lam : ℝ} {k : ℕ}
   rw [abs_mul, abs_mul]
   exact (add_le_add (mul_le_mul hN hclose (abs_nonneg _) (by norm_num))
     (mul_le_mul hdelta hE (abs_nonneg _) (by positivity))).trans_eq (by ring)
-private theorem signed_resolvent_transfer
+theorem signed_resolvent_transfer
     {k q x alpha X U Y I L F delta eU eY eRate dRate iBound tBound : ℝ}
     (hk : 0 < k) (hq : 0 ≤ q) (hq1 : q ≤ 1)
     (hdelta : 0 < delta) (hfloor : delta ≤ 1 + q * (x - 1))
@@ -324,7 +324,7 @@ private theorem normalized_cons_step (x : ℝ) (tail : List ℝ) (n : ℕ)
       rw [← mul_assoc (s / (1 + s)), hq]
       linarith
 
-private theorem rate_floor (a : ℝ) {k : ℕ} (hk : 0 < k) {q : ℝ}
+theorem rate_floor (a : ℝ) {k : ℕ} (hk : 0 < k) {q : ℝ}
     (hq : 0 ≤ q) (hq1 : q ≤ 1) :
     exp (-|a|) ≤ 1 + q * (rate a k - 1) := by
   have h1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
@@ -391,7 +391,7 @@ private theorem shifted_pair_spectral_cap {M c r s : ℝ} {k n : ℕ} (hk : 0 < 
         (positiveRemainder_nonneg _ hpos 0 le_rfl _) (exp_nonneg M)
     _ = _ := by rw [show 4 * M = M + 3 * M by ring, exp_add]; ring
 
-private theorem scaled_cons_step (x : ℝ) (tail : List ℝ) (n : ℕ) {d s : ℝ}
+theorem scaled_cons_step (x : ℝ) (tail : List ℝ) (n : ℕ) {d s : ℝ}
     (hd : d ≠ 0) (ht : ∀ u ∈ x :: tail, 0 ≤ u) (hs : 0 ≤ s) :
     let q := s / (1 + s)
     (1 + q * (x - 1)) * ((1 + s) * positiveRemainder (x :: tail) n s / d) =
