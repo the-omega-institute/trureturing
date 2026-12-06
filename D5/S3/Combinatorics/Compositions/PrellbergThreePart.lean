@@ -7,6 +7,7 @@
    digest: A direct statistic realizes the noncoprime three-part Gaussian quotient. -/
 
 import D5.S3.Combinatorics.CylindricPartition.LiUncuRectangle
+import Mathlib.Algebra.Ring.GeomSum
 
 /-! A three-part composition statistic for the noncoprime case of Prellberg’s Problem 2. -/
 
@@ -243,13 +244,10 @@ private theorem series_three (d : ℕ) : series 3 d = 1 + X ^ d + X ^ (2 * d) :=
 
 private theorem series_mul_step (r d : ℕ) :
     series r d * (X ^ d - 1) = X ^ (r * d) - 1 := by
-  induction r with
-  | zero => simp [series]
-  | succ r ih =>
-      rw [series, Fin.sum_univ_castSucc]
-      change (series r d + X ^ (r * d)) * (X ^ d - 1) = _
-      rw [add_mul, ih, Nat.succ_mul, pow_add]
-      ring
+  rw [series, Fin.sum_univ_eq_sum_range (fun i => (X : ℤ[X]) ^ (i * d)) r]
+  have h := geom_sum_mul ((X : ℤ[X]) ^ d) r
+  simp only [← pow_mul, Nat.mul_comm d] at h
+  exact h
 
 private theorem chainSeries (C : ℕ) :
     series 3 1 * series C 3 = series C 1 * series 3 C := by

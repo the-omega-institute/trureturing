@@ -16,7 +16,7 @@ internal sealed class PrellbergThreePartDocument : IScribeDocumentDefinition
         Seq(new Formula.Subscript(Sum, Seq(P, InMacro, Sp, Compositions)), new Formula.Power(Q, Exponent));
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "An explicit weight on positive ordered triples realizes the Gaussian quotient for totals divisible by three.",
+        "An explicit weight on positive ordered triples realizes the Gaussian quotient for totals n≥6 divisible by three.",
         H("Prellberg’s Gaussian quotient for three-part compositions"),
         Blocks(
             Describe.Lean(DescribeId.Create("positive-ordered-triples"),

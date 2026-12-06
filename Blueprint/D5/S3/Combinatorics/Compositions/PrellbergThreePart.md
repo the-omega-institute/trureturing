@@ -2,7 +2,7 @@
 
 ## Abstract
 
-An explicit weight on positive ordered triples realizes the Gaussian quotient for totals divisible by three.
+An explicit weight on positive ordered triples realizes the Gaussian quotient for totals n≥6 divisible by three.
 
 **Definition 1.1 (The positive ordered triples).**
 
