@@ -432,6 +432,7 @@ worktree: export WORKTREE_COMPONENT_TOOL := $(if $(WORKTREE_PROFILE_SUFFIX),carg
 worktree: export WORKTREE_MATERIALIZED_PROFILE := Meta/worktree-allocator/materialized$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_FRESH_PROFILE := Meta/worktree-allocator/fresh$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_POOL_PROFILE := Meta/worktree-allocator/pool$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_FIRST_PROFILE := Meta/worktree-allocator/first$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REGISTERED_PROFILE := Meta/worktree-allocator/resume$(WORKTREE_PROFILE_SUFFIX)
 worktree: export WORKTREE_REG_ARGUMENT := WORKTREE_REG_VERIFIER=$(if $(TRURETURING_REG_MANIFEST),$(value TRURETURING_REG_MANIFEST),trureturing-reg-manifest)
 worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
