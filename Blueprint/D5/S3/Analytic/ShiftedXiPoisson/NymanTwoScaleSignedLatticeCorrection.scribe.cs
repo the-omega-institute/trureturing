@@ -30,7 +30,7 @@ internal sealed class NymanTwoScaleSignedLatticeCorrectionDocument : IScribeDocu
                         "Write R=N Z^k−exp(A)(1+(10+Q)/k) and W=exp(−(λh₁+ρh₂)/2). "
                         + "One C ≥ 0 depending only on α, β, γ gives |R| ≤ C W/k² throughout the simplex. "
                         + "The absolute scalar error of P/k⁴ from I+L/k is at most the integral of |R|. "
-                        + "This integral is bounded by (C/k²) times the integral of W, which is at most 16C/[k²(1+λ)(1+ρ)]. "
+                        + "The integral chain is ∫|R| ≤ (C/k²)∫W ≤ 16C/[k²(1+λ)(1+ρ)]. "
                         + "The estimate includes coincident rates and both the zero and unit endpoints of each linear rate.")),
                     Paragraph(Text(
                         "Hand calculations describe the domain limits. A positive cutoff makes the rate scaling and normalization well defined. "
