@@ -49,7 +49,7 @@ The baseline and signed limit hold with either denominator for every \(k\ge1\). 
 
 [Planning issue](https://github.com/the-omega-institute/trureturing/issues/40478) · [Strict band](../Blueprint/D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixRate.md) · [Cluster sets](../Blueprint/D5/S3/Analytic/Asymptotics/PrimeDigits/DecimalPrefixCutoffs.md)
 
-Four-slot registration remains open for 36 public results in the four decimal-prefix modules and four newly public supporting theorems in DigitCounts and ConditionalBand. [Registration exceptions](https://github.com/the-omega-institute/trureturing/issues/40478#issuecomment-7447593673)
+Four-slot registration remains open for 35 public results in the four decimal-prefix modules and 9 supporting theorems in DigitCounts and ConditionalBand. [Registration exceptions](https://github.com/the-omega-institute/trureturing/issues/40478#issuecomment-7447593673)
 
 ## Triage
 

@@ -237,12 +237,6 @@ theorem high_complete (b : DecimalBlock) {N : ℝ} (hN : 1 ≤ N) {j : ℕ} (hj 
   rw [high, min_eq_left hhi, max_eq_right]
   exact mul_le_mul_of_nonneg_right b.bounds.2.1.le (by positivity)
 
-theorem top_cell (b : DecimalBlock) (N : ℝ) :
-    b.high (K N) N = b.clippedEnd (η N) * (10 : ℝ)^K N := by
-  have hp : 0 < (10 : ℝ)^K N := by positivity
-  have he : η N * (10 : ℝ)^K N = N := div_mul_cancel₀ _ hp.ne'
-  simp only [clippedEnd, low, high, max_mul_of_nonneg, min_mul_of_nonneg, hp.le, he]
-
 theorem clipped_decomposition (b : DecimalBlock) {N : ℝ} (hN : 1 ≤ N) :
     digitSet b.value ∩ Ico 1 N =
       ⋃ j ∈ Finset.range (K N + 1), Ico (b.low j) (b.high j N) := by

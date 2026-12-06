@@ -16,7 +16,7 @@ noncomputable section
 namespace Hyman
 
 private theorem countError_normalized {W : ℝ} (hW : 38 ≤ W) :
-    W / exp W * (20 * W * √(exp W) + 50000 * W) ≤ (1/2) / W^2 := by
+    W / exp W * (20 * W * √(exp W) + 50000 * W) < (1/2) / W^2 := by
   have hp : 0 < W := by linarith
   let c := exp (-W / 2)
   have hc : 0 ≤ c := (exp_pos _).le
@@ -39,18 +39,19 @@ private theorem countError_normalized {W : ℝ} (hW : 38 ≤ W) :
   change W^4 * c ≤ _ at h
   have h' : W^4 * c * c ≤ (1 / 50) * (1 / 500000) :=
     mul_le_mul h hcs hc (by norm_num)
-  apply (le_div_iff₀ (sq_pos_of_pos hp)).2
+  apply (lt_div_iff₀ (sq_pos_of_pos hp)).2
   calc
     _ = 20 * (W^4 * c) + 50000 * (W^4 * c * c) := by
       rw [hs, he, hce]
       field_simp
-    _ ≤ _ := by linarith
+    _ < _ := by linarith
 
-private theorem normalizedCount {N C : ℝ} (hN : 0 < N) (hW : 38 ≤ log N)
+/-- A bounded weight and its first logarithmic moment give a strict normalized count estimate. -/
+theorem normalizedCount {N C : ℝ} (hN : 0 < N) (hW : 38 ≤ log N)
     {w : ℝ → ℝ} (hw : Measurable w) (hw₀ : ∀ t, 0 ≤ w t) (hw₁ : ∀ t, w t ≤ 1)
     (hcount : |C - ∫ t in (2 : ℝ)..N, w t / log t| ≤ 20 * log N * √N + 50000 * log N) :
     |log N / N * C - (∫ u in (0 : ℝ)..1, w (N * u)) -
-      (∫ u in (0 : ℝ)..1, w (N * u) * (-log u)) / log N| ≤ 5 / (log N)^2 := by
+      (∫ u in (0 : ℝ)..1, w (N * u) * (-log u)) / log N| < 5 / (log N)^2 := by
   let W := log N
   have hNW : exp W = N := Real.exp_log hN
   have hWp : 0 < W := by linarith
@@ -62,17 +63,17 @@ private theorem normalizedCount {N C : ℝ} (hN : 0 < N) (hW : 38 ≤ log N)
   rw [hsub (fun t ↦ w t / log t), ← mul_assoc, ← div_eq_mul_inv] at h
   have hh := countError_normalized hW
   rw [hNW] at hh
-  have he : |W / N * (C - ∫ t in (2 : ℝ)..N, w t / log t)| ≤ (1/2) / W^2 := by
+  have he : |W / N * (C - ∫ t in (2 : ℝ)..N, w t / log t)| < (1/2) / W^2 := by
     rw [abs_mul, abs_of_nonneg (div_nonneg hWp.le hN.le)]
-    exact (mul_le_mul_of_nonneg_left hcount (div_nonneg hWp.le hN.le)).trans hh
-  change |W / N * C - _ - _ / W| ≤ 5 / W^2
+    exact (mul_le_mul_of_nonneg_left hcount (div_nonneg hWp.le hN.le)).trans_lt hh
+  change |W / N * C - _ - _ / W| < 5 / W^2
   calc
     _ = |W / N * (C - ∫ t in (2 : ℝ)..N, w t / log t) +
       (W / N * (∫ t in (2 : ℝ)..N, w t / log t) -
         (∫ u in (0 : ℝ)..1, w (N*u)) - (∫ u in (0 : ℝ)..1, w (N*u) * (-log u)) / W)| := by
       congr 1
       ring
-    _ ≤ (1/2) / W^2 + (9/2) / W^2 := (abs_add_le _ _).trans (add_le_add he h)
+    _ < (1/2) / W^2 + (9/2) / W^2 := (abs_add_le _ _).trans_lt (add_lt_add_of_lt_of_le he h)
     _ = _ := by rw [← add_div]; norm_num
 
 theorem one_moments :
@@ -105,7 +106,17 @@ theorem moment_bounds {w : ℝ → ℝ} (hm : Measurable w) (h₀ : ∀ t, 0 ≤
       (hi (p := fun u ↦ -log u) Real.measurable_log.neg intervalIntegrable_log'.neg)
       intervalIntegrable_log'.neg (fun u hu ↦ mul_le_of_le_one_left (hlog u hu) (h₁ u))
 
-private theorem division_bound {W X Y p q : ℝ} (hW : 38 ≤ W) (hp : p ∈ Icc (0 : ℝ) 1)
+/-- The normalized denominator is at least one under the count error bound. -/
+theorem normalized_denominator_ge_one {W Y : ℝ} (hW : 38 ≤ W)
+    (hy : |Y - 1 - 1 / W| ≤ 5 / W^2) : 1 ≤ Y := by
+  have hWp : 0 < W := by linarith
+  have hle : 5 / W^2 ≤ 1 / W := by
+    rw [div_le_div_iff₀ (sq_pos_of_pos hWp) hWp]
+    nlinarith [mul_nonneg hWp.le (show 0 ≤ W - 5 by linarith)]
+  linarith [(abs_le.mp hy).1]
+
+/-- The strict ratio remainder follows from nonstrict normalized count bounds. -/
+theorem division_bound {W X Y p q : ℝ} (hW : 38 ≤ W) (hp : p ∈ Icc (0 : ℝ) 1)
     (hq : q ∈ Icc (0 : ℝ) 1)
     (hx : |X - p - q / W| ≤ 5 / W^2) (hy : |Y - 1 - 1 / W| ≤ 5 / W^2) :
     |X / Y - p - (q - p) / W| < 12 / W^2 := by
@@ -119,12 +130,7 @@ private theorem division_bound {W X Y p q : ℝ} (hW : 38 ≤ W) (hp : p ∈ Icc
       rw [abs_div, abs_of_pos hWp]
       exact div_le_div_of_nonneg_right hdiff hWp.le
     exact (abs_add_le _ _).trans (add_le_add h₁ h₂)
-  have hy₁ : 1 ≤ Y := by
-    have hh := (abs_le.mp hy).1
-    have hle : 5 / W^2 ≤ 1 / W := by
-      rw [div_le_div_iff₀ hWs hWp]
-      nlinarith [mul_nonneg hWp.le (show 0 ≤ W - 5 by linarith)]
-    linarith
+  have hy₁ := normalized_denominator_ge_one hW hy
   have hyp : 0 < Y := by linarith
   have he : X - Y*z = (X - p - q/W) - (q-p)/W^2 - (Y - 1 - 1/W)*z := by
     dsimp [z]
@@ -186,7 +192,7 @@ theorem strict_band_of_psiEstimate (psiBound : PsiEstimate)
   have hb := moment_bounds (w := fun u ↦ weight d (N*u)) ((weight_measurable d).comp (measurable_const.mul measurable_id))
     (fun u ↦ weight_nonneg d (N*u)) (fun u ↦ weight_le_one d (N*u))
   rw [hpq.1] at hb
-  have hdv := division_bound (X := X) (Y := Y) (p := p) (q := q) hW hb.1 hb.2 hz hz'
+  have hdv := division_bound (X := X) (Y := Y) (p := p) (q := q) hW hb.1 hb.2 hz.le hz'.le
   have hXY : X / Y = primeLeading d N / (Nat.primeCounting ⌊N⌋₊ : ℝ) := by
     dsimp [X, Y]
     exact mul_div_mul_left _ _ (div_pos hWp hNp).ne'

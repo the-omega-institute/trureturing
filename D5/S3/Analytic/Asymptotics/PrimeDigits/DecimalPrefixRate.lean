@@ -20,111 +20,6 @@ noncomputable section
 
 namespace Hyman.DecimalBlock
 
-private theorem countError_normalized {W : ℝ} (hW : 38 ≤ W) :
-    W / exp W * (20 * W * √(exp W) + 50000 * W) < (1/2) / W^2 := by
-  have hp : 0 < W := by linarith
-  let c := exp (-W / 2)
-  have hc : 0 ≤ c := (exp_pos _).le
-  have hce : c = (exp (W / 2))⁻¹ := by
-    dsimp [c]
-    rw [show -W / 2 = -(W / 2) by ring, Real.exp_neg]
-  have hs : √(exp W) = exp (W / 2) := by
-    rw [Real.sqrt_eq_rpow, ← Real.exp_mul]
-    congr 1
-    ring
-  have he : exp W = (exp (W / 2))^2 := by
-    rw [← Real.exp_nat_mul]
-    congr 1
-    push_cast
-    ring
-  have hcs : c ≤ 1 / 500000 := by
-    rw [hce, ← one_div]
-    exact one_div_le_one_div_of_le (by norm_num) (exp_half_lower hW)
-  have h := fourth_mul_exp_neg_half hW
-  change W^4 * c ≤ _ at h
-  have h' : W^4 * c * c ≤ (1 / 50) * (1 / 500000) :=
-    mul_le_mul h hcs hc (by norm_num)
-  apply (lt_div_iff₀ (sq_pos_of_pos hp)).2
-  calc
-    _ = 20 * (W^4 * c) + 50000 * (W^4 * c * c) := by
-      rw [hs, he, hce]
-      field_simp
-    _ < _ := by linarith
-
-private theorem normalizedCount {N C : ℝ} (hN : 0 < N) (hW : 38 ≤ log N)
-    {w : ℝ → ℝ} (hw : Measurable w) (hw₀ : ∀ t, 0 ≤ w t) (hw₁ : ∀ t, w t ≤ 1)
-    (hcount : |C - ∫ t in (2 : ℝ)..N, w t / log t| ≤ 20 * log N * √N + 50000 * log N) :
-    |log N / N * C - (∫ u in (0 : ℝ)..1, w (N * u)) -
-      (∫ u in (0 : ℝ)..1, w (N * u) * (-log u)) / log N| < 5 / (log N)^2 := by
-  let W := log N
-  have hNW : exp W = N := Real.exp_log hN
-  have hWp : 0 < W := by linarith
-  have h := normalizedIntegralExpansion hW (w := fun u ↦ w (N * u)) (hw.comp (measurable_const.mul measurable_id))
-    (fun u ↦ hw₀ (N*u)) (fun u ↦ hw₁ (N*u))
-  rw [hNW] at h
-  have hsub (p : ℝ → ℝ) : (∫ u in (2 / N)..1, p (N * u)) = N⁻¹ * ∫ t in (2 : ℝ)..N, p t := by
-    rw [integral_comp_mul_left p hN.ne', mul_one, show N * (2 / N) = 2 by field_simp, smul_eq_mul]
-  rw [hsub (fun t ↦ w t / log t), ← mul_assoc, ← div_eq_mul_inv] at h
-  have hh := countError_normalized hW
-  rw [hNW] at hh
-  have he : |W / N * (C - ∫ t in (2 : ℝ)..N, w t / log t)| < (1/2) / W^2 := by
-    rw [abs_mul, abs_of_nonneg (div_nonneg hWp.le hN.le)]
-    exact (mul_le_mul_of_nonneg_left hcount (div_nonneg hWp.le hN.le)).trans_lt hh
-  change |W / N * C - _ - _ / W| < 5 / W^2
-  calc
-    _ = |W / N * (C - ∫ t in (2 : ℝ)..N, w t / log t) +
-      (W / N * (∫ t in (2 : ℝ)..N, w t / log t) -
-        (∫ u in (0 : ℝ)..1, w (N*u)) - (∫ u in (0 : ℝ)..1, w (N*u) * (-log u)) / W)| := by
-      congr 1
-      ring
-    _ < (1/2) / W^2 + (9/2) / W^2 := (abs_add_le _ _).trans_lt (add_lt_add_of_lt_of_le he h)
-    _ = _ := by rw [← add_div]; norm_num
-
-private theorem division_bound {W X Y p q : ℝ} (hW : 38 ≤ W) (hp : p ∈ Icc (0 : ℝ) 1)
-    (hq : q ∈ Icc (0 : ℝ) 1)
-    (hx : |X - p - q / W| < 5 / W^2) (hy : |Y - 1 - 1 / W| < 5 / W^2) :
-    1 ≤ Y ∧ |X / Y - p - (q - p) / W| < 12 / W^2 := by
-  have hWp : 0 < W := by linarith
-  have hWs : 0 < W^2 := sq_pos_of_pos hWp
-  let z := p + (q-p)/W
-  have hdiff : |q - p| ≤ 1 := abs_le.mpr ⟨by linarith [hp.2, hq.1], by linarith [hp.1, hq.2]⟩
-  have hz : |z| ≤ 1 + 1 / W := by
-    have h₁ : |p| ≤ 1 := by rw [abs_of_nonneg hp.1]; exact hp.2
-    have h₂ : |(q-p)/W| ≤ 1 / W := by
-      rw [abs_div, abs_of_pos hWp]
-      exact div_le_div_of_nonneg_right hdiff hWp.le
-    exact (abs_add_le _ _).trans (add_le_add h₁ h₂)
-  have hy₁ : 1 ≤ Y := by
-    have hh := (abs_le.mp hy.le).1
-    have hle : 5 / W^2 ≤ 1 / W := by
-      rw [div_le_div_iff₀ hWs hWp]
-      nlinarith [mul_nonneg hWp.le (show 0 ≤ W - 5 by linarith)]
-    linarith
-  have hyp : 0 < Y := by linarith
-  have he : X - Y*z = (X - p - q/W) - (q-p)/W^2 - (Y - 1 - 1/W)*z := by
-    dsimp [z]
-    field_simp
-    ring
-  have hb : |X - Y*z| ≤ 5 / W^2 + 1 / W^2 + (5 / W^2) * (1 + 1 / W) := by
-    rw [he]
-    have h₁ : |(q-p)/W^2| ≤ 1 / W^2 := by
-      rw [abs_div, abs_of_pos hWs]
-      exact div_le_div_of_nonneg_right hdiff hWs.le
-    have h₂ : |(Y - 1 - 1/W)*z| ≤ (5 / W^2) * (1 + 1 / W) := by
-      rw [abs_mul]
-      exact mul_le_mul hy.le hz (abs_nonneg _) (by positivity)
-    exact (abs_sub _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add hx.le h₁)) h₂)
-  have hc : |X - Y*z| < 12 / W^2 := by
-    apply hb.trans_lt
-    have hf : 5 / W < 1 := (div_lt_one hWp).2 (by linarith)
-    calc
-      _ = (11 + 5 / W) / W^2 := by ring
-      _ < _ := div_lt_div_of_pos_right (by linarith) hWs
-  refine ⟨hy₁, ?_⟩
-  rw [show X / Y - p - (q-p)/W = (X - Y*z)/Y by dsimp [z]; field_simp; ring,
-    abs_div, abs_of_pos hyp]
-  exact (div_le_self (abs_nonneg _) hy₁).trans_lt hc
-
 /-- The coefficient of the inverse decade index in the prefix ratio. -/
 def prefixCoefficient (b : DecimalBlock) (s : ℝ) : ℝ :=
   b.centeredMoment s / log 10
@@ -206,7 +101,7 @@ private theorem normalized_numerator (b : DecimalBlock) {N : ℝ} (hN : (10 : �
         (b.mass (η N) + b.centeredMoment (η N)) / log N| < 5 / (log N)^2 := by
   have hN₁ := (by norm_num : (1 : ℝ) ≤ 10^19).trans hN
   have hm := b.cutoff_moments hN₁
-  have hz := normalizedCount (zero_lt_one.trans_le hN₁) (log_cutoff_lower hN)
+  have hz := Hyman.normalizedCount (zero_lt_one.trans_le hN₁) (log_cutoff_lower hN)
     (weight_measurable b.value) (weight_nonneg b.value) (weight_le_one b.value)
     (b.numerator_error hN)
   rw [hm.1, show (∫ u in (0 : ℝ)..1, weight b.value (N * u) * (-log u)) =
@@ -223,7 +118,7 @@ private theorem normalized_denominators {N : ℝ} (hN : (10 : ℝ)^19 ≤ N) :
       (hC : |C - (∫ t in (2 : ℝ)..N, 1 / log t)| ≤ 20 * log N * √N + 50000 * log N) :
       |log N / N * C - 1 - 1 / log N| < 5 / (log N)^2 := by
     simpa only [one_mul, Hyman.one_moments.1, Hyman.one_moments.2] using
-      normalizedCount hNp hW (w := fun _ ↦ 1) measurable_const
+      Hyman.normalizedCount hNp hW (w := fun _ ↦ 1) measurable_const
         (fun _ ↦ zero_le_one) (fun _ ↦ le_rfl) hC
   exact ⟨estimate (denominator_errors hN).1, estimate (denominator_errors hN).2⟩
 
@@ -255,15 +150,17 @@ private theorem ratio_band (b : DecimalBlock) {N C : ℝ} (hN : (10 : ℝ)^19 �
     ((weight_measurable b.value).comp (measurable_const.mul measurable_id))
     (fun u ↦ weight_nonneg b.value (N * u)) (fun u ↦ weight_le_one b.value (N * u))
   rw [hm.1] at hb
-  have hdiv := division_bound (X := X) (Y := Y) (p := p) (q := m) hW hb.1 hb.2 hx hC
+  have hy : 1 ≤ Y := Hyman.normalized_denominator_ge_one hW hC.le
+  have hdiv := Hyman.division_bound (X := X) (Y := Y) (p := p) (q := m)
+    hW hb.1 hb.2 hx.le hC.le
   have hscale_pos := div_pos hWp hNp
   have hCp : 0 < C := by
-    have hy : 0 < W / N * C := zero_lt_one.trans_le hdiv.1
+    have hy_pos : 0 < W / N * C := zero_lt_one.trans_le hy
     by_contra! hc
-    exact (not_lt_of_ge (mul_nonpos_of_nonneg_of_nonpos hscale_pos.le hc)) hy
+    exact (not_lt_of_ge (mul_nonpos_of_nonneg_of_nonpos hscale_pos.le hc)) hy_pos
   have hXY : X / Y = b.primeCount N / C := mul_div_mul_left _ _ hscale_pos.ne'
-  refine ⟨hdiv.1, hCp, ?_, ?_⟩
-  · simpa only [hXY, hmoment] using hdiv.2
+  refine ⟨hy, hCp, ?_, ?_⟩
+  · simpa only [hXY, hmoment] using hdiv
   have hη := η_bounds hN₁
   have hWL : W - L = log (η N) := log_cutoff_decomposition hN₁
   have hWL₀ : 0 ≤ W - L := by rw [hWL]; exact Real.log_nonneg hη.1
@@ -296,7 +193,7 @@ private theorem ratio_band (b : DecimalBlock) {N C : ℝ} (hN : (10 : ℝ)^19 �
       congr 1
       ring
     _ ≤ |X / Y - p - (m - p) / W| + |(m - p) / W - (m - p) / L| := abs_add_le _ _
-    _ < 12 / W^2 + 3 / L^2 := add_lt_add hdiv.2 hchange
+    _ < 12 / W^2 + 3 / L^2 := add_lt_add hdiv hchange
     _ ≤ 15 / L^2 := by
       have hle : 12 / W^2 ≤ 12 / L^2 := by
         apply div_le_div_of_nonneg_left (by norm_num) (sq_pos_of_pos hLp)

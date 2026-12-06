@@ -240,38 +240,6 @@ theorem integral_eq_sum (b : DecimalBlock) {N : ℝ} (hN : 2 ≤ N) :
     · have h : b.high j N = b.low j := max_eq_left ((min_le_right _ _).trans (le_of_not_ge hp))
       simp [h]
 
-/-- Both strict endpoints of a nonempty cell are estimated separately. -/
-private theorem cell_error (psi : PsiEstimate) {a b M N : ℝ}
-    (ha : 1 ≤ a) (hab : a ≤ b) (hM : b ≤ M) (hN : b ≤ N) :
-    |(primesLT b - primesLT a) - (li b - li a)| ≤ 24002 + 8 * log N * √M := by
-  have h (x : ℝ) (hx : 1 ≤ x) (hxM : x ≤ M) (hxN : x ≤ N) :
-      4 * √x * log x ≤ 4 * log N * √M := by
-    calc
-      _ ≤ 4 * √M * log N := by
-        have hl := Real.log_nonneg hx
-        have hlog := Real.log_le_log (by linarith) hxN
-        gcongr
-      _ = _ := by ring
-  have h₁ := (primeApprox psi ha).trans (add_le_add_right (h a ha (hab.trans hM) (hab.trans hN)) _)
-  have h₂ := (primeApprox psi (ha.trans hab)).trans
-    (add_le_add_right (h b (ha.trans hab) hM hN) _)
-  rw [show (primesLT b - primesLT a) - (li b - li a) =
-    (primesLT b - li b) - (primesLT a - li a) by ring]
-  exact (abs_sub _ _).trans ((add_le_add h₂ h₁).trans_eq (by ring))
-
-private theorem sqrt_powers (k : ℕ) :
-    (∑ j ∈ Finset.range k, √((10 : ℝ)^(j+1))) ≤ (3 / 2) * √((10 : ℝ)^k) := by
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    have h₃ : (3 : ℝ) ≤ √10 := by
-      nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 10), Real.sqrt_nonneg 10]
-    have h : 3 * √((10 : ℝ)^k) ≤ √((10 : ℝ)^(k+1)) := by
-      rw [pow_succ', Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 10)]
-      exact mul_le_mul_of_nonneg_right h₃ (Real.sqrt_nonneg _)
-    rw [Finset.sum_range_succ]
-    linarith
-
 /-- Uniform prime-count error against the finite sum of clipped logarithmic-integral differences. -/
 theorem primeCount_approx (b : DecimalBlock) (psi : PsiEstimate) {N : ℝ}
     (hN : 1 ≤ N) :
@@ -292,21 +260,21 @@ theorem primeCount_approx (b : DecimalBlock) (psi : PsiEstimate) {N : ℝ}
         exact mul_le_mul_of_nonneg_right b.bounds.2.2 (by positivity)
       have hc := hb.trans ((pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 10) hj').trans
         (pow_K_bounds hN).1)
-      exact cell_error psi (hlo j) (le_max_left _ _) hb hc
+      exact Hyman.approximation_diff psi (hlo j) (le_max_left _ _) hb hc
     calc
       _ ≤ ∑ j ∈ Finset.range (K N), (24002 + (8 * log N) * √((10 : ℝ)^(j+1))) :=
         Finset.sum_le_sum hp
       _ = 24002 * (K N : ℝ) + (8 * log N) * ∑ j ∈ Finset.range (K N), √((10 : ℝ)^(j+1)) := by
         simp [Finset.sum_add_distrib, ← Finset.mul_sum, mul_comm (24002 : ℝ)]
       _ ≤ _ := by
-        have h := (sqrt_powers (K N)).trans
+        have h := (Hyman.sqrt_powers (K N)).trans
           (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (pow_K_bounds hN).1) (by norm_num))
         have ht := mul_le_mul_of_nonneg_left h (show 0 ≤ 8 * log N by positivity)
         linarith
   have last_bound : |err (K N)| ≤ 24002 + 8 * log N * √N := by
     by_cases hz : b.low (K N) ≤ N
     · have hh : b.high (K N) N ≤ N := max_le hz (min_le_right _ _)
-      exact cell_error psi (hlo _) (le_max_left _ _) hh hh
+      exact Hyman.approximation_diff psi (hlo _) (le_max_left _ _) hh hh
     · have he : b.high (K N) N = b.low (K N) :=
         max_eq_left ((min_le_right _ _).trans (le_of_not_ge hz))
       simp only [err, he, sub_self, abs_zero]

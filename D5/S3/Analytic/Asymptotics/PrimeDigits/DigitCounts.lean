@@ -271,7 +271,7 @@ private theorem K_mul_log_ten_le {N : ℝ} (hN : 1 ≤ N) : (K N : ℝ) * log 10
   rw [← Real.log_pow]
   exact Real.log_le_log (by positivity) (pow_K_bounds hN).1
 
-private theorem sqrt_powers (k : ℕ) :
+theorem sqrt_powers (k : ℕ) :
     (∑ j ∈ Finset.range k, √((10 : ℝ)^(j+1))) ≤ (3 / 2) * √((10 : ℝ)^k) := by
   induction k with
   | zero => norm_num
@@ -283,7 +283,7 @@ private theorem sqrt_powers (k : ℕ) :
     rw [Finset.sum_range_succ]
     linarith
 
-private theorem approximation_diff (psiBound : PsiEstimate) {a b M N : ℝ}
+theorem approximation_diff (psiBound : PsiEstimate) {a b M N : ℝ}
     (ha : 1 ≤ a) (hab : a ≤ b) (hM : b ≤ M) (hN : b ≤ N) :
     |(primesLT b - primesLT a) - (li b - li a)| ≤ 24002 + 8 * log N * √M := by
   have hL : 0 ≤ log N := Real.log_nonneg (ha.trans (hab.trans hN))
