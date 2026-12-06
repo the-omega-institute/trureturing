@@ -1,0 +1,21 @@
+using static StrataLint.Scribe.DefinitionDsl;
+
+namespace StrataLint.Scribe.Blueprint.D5.S3.Quantum.Measurement.Dephasing;
+
+internal sealed class FixedPinchingBoostDefectDocument : IScribeDocumentDefinition
+{
+    public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
+        "A normalized spin boost gives a state-independent trace-norm defect under fixed pinching.",
+        H("Fixed-basis pinching under a normalized spin boost"),
+        Blocks(
+            Paragraph(Text("Yadin, Ma, Girolami, Gu and Vedral, Phys. Rev. X 6, 041028 (2016), equations (1) to (3), use commutation with dephasing to characterize strictly incoherent Kraus operators. Here a particular invertible normalized filtering action gives a quantitative failure of commutation.")),
+            Describe.Lean(
+                DescribeId.Create("fixed-pinching-boost-trace-norm-defect"),
+                DeclarationHandle.Create("D5/S3/Quantum/Measurement/Dephasing/FixedPinchingBoostDefect.boost_pinching_trace_norm_lower"),
+                H("A spin flip witnesses a trace-norm defect on every input state"),
+                StatementSource.WithoutFormula(),
+                AssessedProvenance.FromRepo(),
+                Blocks(Paragraph(Text("Let X be a self-adjoint involution with zero diagonal and let the input matrix be positive semidefinite with real trace one. Take real a and b with 0 ≤ b < a and a pinching strength eta in the closed unit interval. Use the normalized filter defined by a I+b X. The trace norm of filtering the pinched state minus pinching the filtered state is at least eta times 2ab/(a²+b²). The X expectation is a fractional linear function of the input expectation. Comparing the two orderings gives the stated lower bound using the trace-norm variational characterization."))),
+                DescribeRole.Theorem)
+        ), []));
+}
