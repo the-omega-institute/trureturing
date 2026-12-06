@@ -113,6 +113,114 @@ runs:
         args=()
         if [[ ${#targets[@]} -gt 0 ]]; then args=(--target "${targets[@]}"); fi
         bash .github/actions/lean-compile-layer/verify.sh --stage common --artifacts "$RUNNER_TEMP/lean-compile" "${args[@]}"
+    - name: Restore the original common compiler checkpoints
+      if: inputs.stage == 'common' && github.event_name == 'workflow_dispatch' && github.ref_protected && github.ref_name == 'integration-ci-common-recovery-47552517293-2-tests'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        CHECKPOINT_CONTROLLER_REF: integration-ci-common-recovery-47552517293-2-tests
+        CHECKPOINT_INVENTORY: '{"run":47552517293,"attempt":2,"source":"a60e2b65bf0cf283693916cab482daa19938568b","branch":"integration-ci-compiler-layer-managed-fixed-a60e2b65bf0c-tests","inputs":{"mode":"parallel","sparse_release":false},"job":"https://github.com/the-omega-institute/trureturing/actions/runs/47552517293/job/145939363220","repo":"the-omega-institute/trureturing","repository_id":1296799024,"workflow":".github/workflows/ci-publication-verify.yml","source_log_sha256":"a58dbdff0dd1726dcc0dc590734e123788ccdd88466e90b796779854c7a85625","storage":[{"id":15969007377,"name":"lean-compile-progress-47552517293-common-2-1","size_in_bytes":30245789,"digest":"sha256:c850f1d5146d59058e912c7695df6b855361addf1a87d6b611ea2be0669f386a","payload_bytes":30244944,"groups":55,"round":1},{"id":15969558442,"name":"lean-compile-progress-47552517293-common-2-2","size_in_bytes":61103754,"digest":"sha256:9ff1fa9ecf47f11685ad60f94ff4b114040b88dd4453030215c73826c448961b","payload_bytes":61102907,"groups":159,"round":2},{"id":15970466187,"name":"lean-compile-progress-47552517293-common-2-3","size_in_bytes":87117230,"digest":"sha256:23c77c9c67698382f8fe220be34380cabba467524b9b43727c757a10de18cedd","payload_bytes":87116383,"groups":193,"round":3},{"id":15970169383,"name":"lean-compile-progress-47552517293-common-2-4","size_in_bytes":52287017,"digest":"sha256:7fa33b5d2866760e8679a380dc16febb94df3a2f1fdf85b1cbc621096aa48922","payload_bytes":52286172,"groups":41,"round":4},{"id":15970967865,"name":"lean-compile-progress-47552517293-common-2-5","size_in_bytes":60816240,"digest":"sha256:75e5c3b8aa5fa5beffbdc5245ec386d95d0434c1d3f0ae3d2a4f67246667cb00","payload_bytes":60815395,"groups":81,"round":5},{"id":15971378558,"name":"lean-compile-progress-47552517293-common-2-6","size_in_bytes":6589927,"digest":"sha256:70e3b15aa568adaf40b7998ff322b96e4e36053df8ab1fd6f326cb32ae5d1bf7","payload_bytes":6589084,"groups":2,"round":6},{"id":15972760021,"name":"lean-compile-progress-47552517293-common-2-7","size_in_bytes":52777630,"digest":"sha256:b5b4741c4223c54c47e5f653c652e52fe5d5468a9b902daf5b302e433f76a525","payload_bytes":52776783,"groups":220,"round":7},{"id":15973105916,"name":"lean-compile-progress-47552517293-common-2-8","size_in_bytes":70159139,"digest":"sha256:d5c14f0ce6b5c7e6ff22b8f4100d20f0afcf5b3ec0a072e72959dca7468762fb","payload_bytes":70158293,"groups":108,"round":8},{"id":15973286764,"name":"lean-compile-progress-47552517293-common-2-9","size_in_bytes":89447838,"digest":"sha256:7895ee3d476214454fcb8119dc490ce230edfed063c557e3ae71a73ab2188bf1","payload_bytes":89446992,"groups":117,"round":9},{"id":15973423775,"name":"lean-compile-progress-47552517293-common-2-10","size_in_bytes":85915510,"digest":"sha256:03926f86ce293c19a5714c14238783b2c8ffab1f6d257e5f99705f992b5cace3","payload_bytes":85914663,"groups":178,"round":10},{"id":15974282256,"name":"lean-compile-progress-47552517293-common-2-11","size_in_bytes":76969523,"digest":"sha256:5790682904e72b2ccc24bf3e41d90b8cffbac04f7d1f7a75f4b04b22fd1ec74f","payload_bytes":76968677,"groups":128,"round":11},{"id":15974956909,"name":"lean-compile-progress-47552517293-common-2-12","size_in_bytes":77562296,"digest":"sha256:3fb783fa9058314c34de18f4643c4e3856a1de8951b35809d138de75452258f8","payload_bytes":77561450,"groups":113,"round":12},{"id":15975775423,"name":"lean-compile-progress-47552517293-common-2-13","size_in_bytes":59214979,"digest":"sha256:befa5ede24245a944da287091d0a7b3ba6581718b2c6fabc231fe0e70be59bba","payload_bytes":59214134,"groups":66,"round":13},{"id":15976250433,"name":"lean-compile-progress-47552517293-common-2-14","size_in_bytes":44480560,"digest":"sha256:348c0247811892a31551a9b8fc65de4d5d372478d89f4fbd0bd6ac5a3ea85df1","payload_bytes":44479714,"groups":117,"round":14},{"id":15976306709,"name":"lean-compile-progress-47552517293-common-2-15","size_in_bytes":62338329,"digest":"sha256:f54e7d9e46c867e34633905cc1195d08bf44cb083c73d553eb85309d0f3328de","payload_bytes":62337484,"groups":47,"round":15},{"id":15977041747,"name":"lean-compile-progress-47552517293-common-2-16","size_in_bytes":65397765,"digest":"sha256:f43c73c7ea132f044f4d4a254e2ed0e88b50094e929d741d5cd95a671ee636c7","payload_bytes":65396920,"groups":46,"round":16},{"id":15977312691,"name":"lean-compile-progress-47552517293-common-2-17","size_in_bytes":41312963,"digest":"sha256:1710fbc14f12ce8126c7c6fb0e27e5c76ef5797c6899ca33a3e39e2113273752","payload_bytes":41312118,"groups":35,"round":17},{"id":15978236421,"name":"lean-compile-progress-47552517293-common-2-18","size_in_bytes":30258384,"digest":"sha256:879d5e781c30c9759556e02fc000d255dbd079a0d2146456d462744dad89e650","payload_bytes":30257539,"groups":42,"round":18},{"id":15978178046,"name":"lean-compile-progress-47552517293-common-2-19","size_in_bytes":48893729,"digest":"sha256:2908f752fd7a32457fa46d4d080fb6efb8c9ab7f6224a4f3e0b9a0e3ff5b1dd2","payload_bytes":48892884,"groups":79,"round":19},{"id":15978159766,"name":"lean-compile-progress-47552517293-common-2-20","size_in_bytes":68357595,"digest":"sha256:d1d3277d158ee6e13a49fc0460fc899f166d51600cb86243e00a55d19ed707fa","payload_bytes":68356750,"groups":31,"round":20},{"id":15979920741,"name":"lean-compile-progress-47552517293-common-2-21","size_in_bytes":65506632,"digest":"sha256:79deaed92dfa834f026fe84dff1af8e9e0ecf12aa84d8cfa97d033599cdeddeb","payload_bytes":65505786,"groups":115,"round":21},{"id":15980326105,"name":"lean-compile-progress-47552517293-common-2-22","size_in_bytes":36109648,"digest":"sha256:37f99c609e5a1c0abc8e6037ff8c88486d74fe339e53c66e209ebfb3d3619e4e","payload_bytes":36108803,"groups":25,"round":22},{"id":15980387874,"name":"lean-compile-progress-47552517293-common-2-23","size_in_bytes":44448845,"digest":"sha256:5397620acbddfa3f899f4ed4c4b74c5d9d78ced0e808749416080ffde3a9628f","payload_bytes":44448000,"groups":66,"round":23}]}'
+      run: |
+        python3 -B - <<'CHECKPOINT_RESTORE_PY'
+        """Restore a verified earlier common-layer job into the original native compiler reader."""
+        import gzip
+        import hashlib
+        import json
+        import os
+        from pathlib import Path
+        import runpy
+        import shutil
+        import subprocess
+        import tempfile
+        import zipfile
+        
+        
+        def check(fact, message):
+            if not fact:
+                raise ValueError(message)
+        
+        
+        def gh(path):
+            return json.loads(subprocess.check_output(['gh', 'api', 'repos/' + plan['repo'] + '/' + path]))
+        
+        
+        def sha(path):
+            with path.open('rb') as stream:
+                return hashlib.file_digest(stream, 'sha256').hexdigest()
+        
+        
+        def validate_controller():
+            env = os.environ
+            check(env['GITHUB_EVENT_NAME'] == 'workflow_dispatch' and env['GITHUB_REF_PROTECTED'] == 'true' and
+                  (env['GITHUB_REPOSITORY'], env['GITHUB_REF_NAME'], env['RUNNER_OS'], env['RUNNER_ARCH']) ==
+                  (plan['repo'], branch, 'Linux', 'ARM64') and not env.get('LEAN_LAYER_TARGETS','').strip(),
+                  'unexpected recovery source, stage, architecture or protected ref')
+            head = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+            check(head == env['GITHUB_SHA'], 'workflow revision differs from the checked out compiler')
+            comparison = gh('compare/' + plan['source'] + '...' + head)
+            check(comparison['status'] == 'ahead' and comparison['ahead_by'] == 1 and comparison['behind_by'] == 0
+                  and comparison['commits'][0]['sha'] == head and [r['sha'] for r in comparison['commits'][0]['parents']] == [plan['source']]
+                  and [r['filename'] for r in comparison['files']] == ['.github/actions/lean-compile-layer/action.yml'],
+                  'the controller differs outside the common checkpoint entry')
+            return head
+        
+        
+        def restore_one(reader, stage, archive, row):
+            with zipfile.ZipFile(archive) as bundle:
+                check(sorted(bundle.namelist()) == ['manifest.json', 'outputs.tar.gz'], 'unexpected checkpoint ZIP members')
+                check(bundle.getinfo('manifest.json').file_size <= 65536 and
+                      bundle.getinfo('outputs.tar.gz').file_size == row['payload_bytes'], 'archive member sizes differ')
+                header = json.loads(bundle.read('manifest.json'))
+                sealed = stage / 'outputs.tar.gz'
+                with bundle.open('outputs.tar.gz') as source, sealed.open('xb') as out:
+                    shutil.copyfileobj(source,out)
+            check(header['identity'] == origin and header['seeds'] == seeds and header['groups'] == row['groups'],
+                  'checkpoint belongs to another compiler, native seed, run, ref or platform')
+            check(header['sha256'] == sha(sealed) and header['files'] > 0, 'checkpoint payload SHA or file count differs')
+            root = reader['ROOT']
+            allowed = [str(Path('.lake/build') / package / tree) for package in reader['PACKAGES'] for tree in ('bin','ir','lib/lean')]
+            paths = set()
+            with reader['cache_guard'](root), tempfile.TemporaryDirectory(dir=root / '.lake') as temp:
+                staging = Path(temp)
+                reader['extract_payload'](sealed, staging/'new', allowed, paths)
+                check(len(paths) == header['files'], 'native compiler payload inventory differs')
+                reader['install_continuation'](reader['BUILD'], staging/'new', paths, staging/'old')
+            return {'files':len(paths),'payload_sha256':header['sha256'],'groups':header['groups']}
+        
+        
+        def execute():
+            controller = validate_controller()
+            reader = runpy.run_path('.github/actions/lean-report-compile-checkpoint/progress.py')
+            for row in plan['storage']:
+                metadata = gh('actions/artifacts/' + str(row['id']))
+                owner = metadata['workflow_run']
+                check(all(metadata[key] == row[key] for key in ('id','name','size_in_bytes','digest')) and
+                      not metadata['expired'] and (owner['id'],owner['head_sha'],owner['head_branch']) ==
+                      (plan['run'],plan['source'],plan['branch']) and
+                      owner['repository_id'] == owner['head_repository_id'] == plan['repository_id'], 'artifact storage or producer changed')
+                with tempfile.TemporaryDirectory(dir=os.environ['RUNNER_TEMP']) as scratch:
+                    stage = Path(scratch)
+                    archive = stage / 'artifact.zip'
+                    with archive.open('xb') as output:
+                        subprocess.run(['gh','api','repos/'+plan['repo']+'/actions/artifacts/'+str(row['id'])+'/zip'],stdout=output,check=True)
+                    check(archive.stat().st_size == row['size_in_bytes'] and 'sha256:' + sha(archive) == row['digest'],
+                          'original checkpoint archive SHA or compressed size differs')
+                    result = restore_one(reader,stage,archive,row)
+                print('LEAN_LAYER_CROSS_RUN ' + json.dumps(dict(controller=controller,source=plan['source'],source_run=plan['run'],
+                    attempt=plan['attempt'],stage='common',artifact=row['id'],round=row['round'],size=row['size_in_bytes'],
+                    digest=row['digest'],**result),sort_keys=True),flush=True)
+        
+        
+        if __name__ == '__main__':
+            plan = json.loads(os.environ['CHECKPOINT_INVENTORY'])
+            branch = os.environ['CHECKPOINT_CONTROLLER_REF']
+            origin = {'GITHUB_REPOSITORY':plan['repo'],'GITHUB_REF':'refs/heads/'+plan['branch'],'GITHUB_SHA':plan['source'],
+                      'GITHUB_RUN_ID':str(plan['run']),'RUNNER_OS':'Linux','RUNNER_ARCH':'ARM64'}
+            pins = subprocess.check_output(['git','ls-tree','HEAD','--','lean-toolchain','lake-manifest.json'])
+            seeds = {'PROJECT_SEED':hashlib.sha256(json.dumps([plan['source'],'common',[]],separators=(',',':')).encode()).hexdigest(),
+                     'DEPENDENCY_SEED':hashlib.sha256(pins).hexdigest()}
+            execute()
+        CHECKPOINT_RESTORE_PY
     - name: Compile the assigned targets and persist finished outputs
       uses: ./.github/actions/lean-compile-checkpoint
       env:
