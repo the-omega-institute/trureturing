@@ -1,0 +1,170 @@
+{
+  "46315110739": {
+    "records": 15,
+    "schemas": [
+      [
+        "common_target_seconds",
+        "extra_build_seconds",
+        "extra_targets",
+        "program_verification_seconds",
+        "program_verifications",
+        "workspace_readers_rebuilt"
+      ]
+    ],
+    "extra_targets": [
+      [
+        "leanInspector/reportWorkspace"
+      ]
+    ],
+    "verifications": [
+      1
+    ],
+    "rebuilt": [
+      1
+    ],
+    "common_seconds": [
+      133.87249664499996,
+      204.99584201300001
+    ]
+  },
+  "46323317890": {
+    "records": 15,
+    "schemas": [
+      [
+        "common_target_seconds",
+        "extra_build_seconds",
+        "extra_targets",
+        "program_verification_seconds",
+        "program_verifications",
+        "workspace_readers_rebuilt"
+      ]
+    ],
+    "extra_targets": [
+      [
+        "leanInspector/reportWorkspace"
+      ]
+    ],
+    "verifications": [
+      1
+    ],
+    "rebuilt": [
+      1
+    ],
+    "common_seconds": [
+      135.69755419800003,
+      208.95921780400005
+    ]
+  },
+  "46331781070": {
+    "records": 15,
+    "schemas": [
+      [
+        "common_target_seconds",
+        "extra_build_seconds",
+        "extra_targets",
+        "program_verification_seconds",
+        "program_verifications",
+        "workspace_readers_rebuilt"
+      ]
+    ],
+    "extra_targets": [
+      [
+        "leanInspector/reportWorkspace"
+      ]
+    ],
+    "verifications": [
+      1
+    ],
+    "rebuilt": [
+      1
+    ],
+    "common_seconds": [
+      136.39911700300001,
+      224.52735388499997
+    ]
+  },
+  "46367377568": {
+    "records": 15,
+    "schemas": [
+      [
+        "common_target_seconds",
+        "extra_build_seconds",
+        "extra_targets",
+        "program_verification_seconds",
+        "program_verifications",
+        "workspace_readers_rebuilt"
+      ]
+    ],
+    "extra_targets": [
+      [
+        "leanInspector/reportWorkspace"
+      ]
+    ],
+    "verifications": [
+      1
+    ],
+    "rebuilt": [
+      1
+    ],
+    "common_seconds": [
+      134.957163083,
+      214.7388328489999
+    ]
+  },
+  "46415619206": {
+    "records": 15,
+    "schemas": [
+      [
+        "common_target_seconds",
+        "extra_build_seconds",
+        "extra_targets",
+        "program_verification_seconds",
+        "program_verifications",
+        "workspace_readers_rebuilt"
+      ]
+    ],
+    "extra_targets": [
+      [
+        "leanInspector/reportWorkspace"
+      ]
+    ],
+    "verifications": [
+      1
+    ],
+    "rebuilt": [
+      1
+    ],
+    "common_seconds": [
+      137.47708910999995,
+      208.67527787300003
+    ]
+  },
+  "47023891590": {
+    "records": 1,
+    "schemas": [
+      [
+        "common_target_seconds",
+        "extra_build_seconds",
+        "extra_targets",
+        "program_verification_seconds",
+        "program_verifications",
+        "workspace_readers_rebuilt"
+      ]
+    ],
+    "extra_targets": [
+      [
+        "leanInspector/reportWorkspace"
+      ]
+    ],
+    "verifications": [
+      1
+    ],
+    "rebuilt": [
+      1
+    ],
+    "common_seconds": [
+      146.118646361,
+      146.118646361
+    ]
+  }
+}
