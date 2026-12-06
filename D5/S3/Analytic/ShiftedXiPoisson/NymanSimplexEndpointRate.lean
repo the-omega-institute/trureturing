@@ -59,7 +59,7 @@ private theorem slack_slice_le {R lam : ℝ} (hR : 0 ≤ R) (hR' : R ≤ 1) (hla
     apply (div_le_div_iff₀ hl (by positivity : 0 < 1 + lam)).2
     linarith
 
-private theorem triangle_slicing (α β δ : ℝ) :
+theorem triangle_slicing (α β δ : ℝ) :
     let slice := fun x : ℝ => ∫ y in Icc 0 (1 - x),
       Real.exp (x * α + y * β + (1 - (x + y)) * δ)
     IntegrableOn slice (Icc (0 : ℝ) 1) ∧
