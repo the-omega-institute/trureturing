@@ -78,11 +78,9 @@ example : ∃ (ε x : ℝ) (n : ℕ),
       x ∈ nCellSupport 2 ε ∧ x - Real.log n ∈ nCellSupport 2 ε := by
   refine ⟨0, Real.log 2 / 2, 2, by norm_num, by norm_num, ?_, ?_⟩
   · refine mem_iUnion.mpr ⟨⟨1, by decide⟩, ?_⟩
-    norm_num
-    constructor <;> linarith
+    constructor <;> norm_num <;> linarith
   · refine mem_iUnion.mpr ⟨⟨0, by decide⟩, ?_⟩
-    norm_num
-    constructor <;> linarith
+    constructor <;> norm_num <;> linarith
 
 example : Nonempty WeilTestFunction := ⟨standardTestFunction⟩
 
