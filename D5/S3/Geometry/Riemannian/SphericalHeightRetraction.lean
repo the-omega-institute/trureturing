@@ -37,14 +37,6 @@ private theorem latitude_width_pos {t : ℝ} (ht : -1 < t ∧ t < 1) : 0 < 1 - t
   have hb : 0 < 1 - t := by linarith [ht.2]
   nlinarith [mul_pos ha hb]
 
-private theorem scale_pos {η t : ℝ} (ht : -1 ≤ t ∧ t ≤ 1) :
-    0 < √(1 + η ^ 2 * (1 - t ^ 2)) := by
-  have hq : 0 ≤ 1 - t ^ 2 := by
-    have ha : 0 ≤ 1 + t := by linarith [ht.1]
-    have hb : 0 ≤ 1 - t := by linarith [ht.2]
-    nlinarith [mul_nonneg ha hb]
-  exact Real.sqrt_pos.2 (by linarith [mul_nonneg (sq_nonneg η) hq])
-
 /-- At a unit point the projected height gradient is tangent and represents the
 height differential on every tangent vector. -/
 theorem tangent_gradient {p x : E} (hx : ‖x‖ = 1) :
@@ -56,44 +48,50 @@ theorem tangent_gradient {p x : E} (hx : ‖x‖ = 1) :
   · intro w hw
     rw [inner_sub_left, real_inner_smul_left, hw, mul_zero, sub_zero]
 
-/-- The raw step has positive norm. The normalized step has unit norm, the
-stated height, and inner product with the old point equal to the reciprocal norm. -/
-theorem step_geometry {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) (η : ℝ) :
+/-- At a unit point, the raw step for any height vector and any real step size
+has norm at least one. The normalized step has unit norm, the stated height,
+and inner product with the old point equal to the reciprocal raw norm. -/
+theorem step_geometry {p x : E} (hx : ‖x‖ = 1) (η : ℝ) :
     let t := ⟪p, x⟫_ℝ
-    let q := 1 - t ^ 2
+    let q := ‖p‖ ^ 2 - t ^ 2
     let d := √(1 + η ^ 2 * q)
-    0 < d ∧ ‖(1 + η * t) • x - η • p‖ = d ∧ ‖step p η x‖ = 1 ∧
+    1 ≤ d ∧ ‖(1 + η * t) • x - η • p‖ = d ∧ ‖step p η x‖ = 1 ∧
       ⟪p, step p η x⟫_ℝ = (t - η * q) / d ∧ ⟪x, step p η x⟫_ℝ = d⁻¹ := by
   let t := ⟪p, x⟫_ℝ
-  let d := √(1 + η ^ 2 * (1 - t ^ 2))
+  let q := ‖p‖ ^ 2 - t ^ 2
+  let d := √(1 + η ^ 2 * q)
   let y : E := (1 + η * t) • x - η • p
-  have hd : 0 < d := scale_pos (real_inner_mem_Icc_of_norm_eq_one hp hx)
-  have hpp : ⟪p, p⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hp, one_pow]
-  have hxx : ⟪x, x⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hx, one_pow]
-  have hxp : ⟪x, p⟫_ℝ = t := real_inner_comm p x
-  have hy2 : ‖y‖ ^ 2 = 1 + η ^ 2 * (1 - t ^ 2) := by
-    rw [← real_inner_self_eq_norm_sq]
-    dsimp [y]
-    simp only [inner_sub_left, inner_sub_right, real_inner_smul_left, real_inner_smul_right]
-    rw [hxx, hxp, hpp]
+  have hgrad : ‖p - t • x‖ ^ 2 = q := by
+    simp only [norm_sub_sq_real, real_inner_smul_right, norm_smul, Real.norm_eq_abs,
+      hx, mul_one, sq_abs]
+    change ‖p‖ ^ 2 - 2 * (t * t) + t ^ 2 = ‖p‖ ^ 2 - t ^ 2
     ring
+  have hq : 0 ≤ q := hgrad ▸ sq_nonneg _
+  have hd₁ : 1 ≤ d := Real.one_le_sqrt.mpr (le_add_of_nonneg_right (by positivity))
+  have hd : 0 < d := zero_lt_one.trans_le hd₁
+  have hraw : y = x - η • (p - t • x) := by
+    dsimp [y]
+    module
+  have htangent : ⟪x, η • (p - t • x)⟫_ℝ = 0 := by
+    rw [real_inner_smul_right, (tangent_gradient (p := p) hx).1, mul_zero]
+  have hy2 : ‖y‖ ^ 2 = 1 + η ^ 2 * q := by
+    rw [hraw]
+    calc
+      ‖x - η • (p - t • x)‖ ^ 2 = ‖x‖ ^ 2 + ‖η • (p - t • x)‖ ^ 2 := by
+        simpa only [pow_two] using norm_sub_sq_eq_norm_sq_add_norm_sq_real htangent
+      _ = _ := by rw [hx, one_pow, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, hgrad]
   have hy : ‖y‖ = d := by
     rw [← Real.sqrt_sq (norm_nonneg y), hy2]
-  change 0 < d ∧ ‖y‖ = d ∧ ‖‖y‖⁻¹ • y‖ = 1 ∧
-    ⟪p, ‖y‖⁻¹ • y⟫_ℝ = (t - η * (1 - t ^ 2)) / d ∧
-      ⟪x, ‖y‖⁻¹ • y⟫_ℝ = d⁻¹
-  have hpy : ⟪p, y⟫_ℝ = t - η * (1 - t ^ 2) := by
+  have hpy : ⟪p, y⟫_ℝ = t - η * q := by
     dsimp [y]
-    rw [inner_sub_right, real_inner_smul_right, real_inner_smul_right, hpp]
-    change (1 + η * t) * t - η * 1 = _
+    rw [inner_sub_right, real_inner_smul_right, real_inner_smul_right, real_inner_self_eq_norm_sq]
+    change (1 + η * t) * t - η * ‖p‖ ^ 2 = t - η * (‖p‖ ^ 2 - t ^ 2)
     ring
   have hxy : ⟪x, y⟫_ℝ = 1 := by
-    have hraw : y = x - η • (p - t • x) := by
-      dsimp [y]
-      module
-    rw [hraw, inner_sub_right, real_inner_smul_right, (tangent_gradient (p := p) hx).1,
-      mul_zero, sub_zero, hxx]
-  refine ⟨hd, hy, ?_, ?_, ?_⟩
+    rw [hraw, inner_sub_right, htangent, sub_zero, real_inner_self_eq_norm_sq, hx, one_pow]
+  change 1 ≤ d ∧ ‖y‖ = d ∧ ‖‖y‖⁻¹ • y‖ = 1 ∧
+    ⟪p, ‖y‖⁻¹ • y⟫_ℝ = (t - η * q) / d ∧ ⟪x, ‖y‖⁻¹ • y⟫_ℝ = d⁻¹
+  refine ⟨hd₁, hy, ?_, ?_, ?_⟩
   · rw [norm_smul, Real.norm_eq_abs, hy, abs_of_pos (inv_pos.2 hd), inv_mul_cancel₀ hd.ne']
   · rw [hy, real_inner_smul_right, hpy, div_eq_inv_mul]
   · rw [hy, real_inner_smul_right, hxy, mul_one]
@@ -122,14 +120,22 @@ private theorem interior_height {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
   rw [inner_neg_left] at hl
   exact ⟨by linarith, (inner_lt_one_iff_real_of_norm_eq_one hp hx).2 hn.symm⟩
 
+private theorem transverse_ne_zero {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
+    (ht : -1 < ⟪p, x⟫_ℝ ∧ ⟪p, x⟫_ℝ < 1) : x - ⟪p, x⟫_ℝ • p ≠ 0 := by
+  intro h
+  have hnorm := congrArg norm (sub_eq_zero.mp h)
+  simp only [hx, norm_smul, Real.norm_eq_abs, hp, mul_one] at hnorm
+  exact (abs_lt.mpr ht).ne hnorm.symm
+
 private theorem height_drop {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) (η : ℝ) :
     let t := ⟪p, x⟫_ℝ
     let d := √(1 + η ^ 2 * (1 - t ^ 2))
     t - ⟪p, step p η x⟫_ℝ = (η * (1 - t ^ 2) / (d * (d + 1))) * (d + 1 + η * t) := by
   let t := ⟪p, x⟫_ℝ
   let d := √(1 + η ^ 2 * (1 - t ^ 2))
-  have h := step_geometry hp hx η
-  have hd : 0 < d := h.1
+  have h := step_geometry (p := p) hx η
+  rw [hp, one_pow] at h
+  have hd : 0 < d := zero_lt_one.trans_le h.1
   have hd2 : d ^ 2 = 1 + η ^ 2 * (1 - t ^ 2) := Real.sq_sqrt (Real.sqrt_pos.mp hd).le
   have hfactor : (d - 1) * (d + 1) = η ^ 2 * (1 - t ^ 2) := by linarith
   change t - ⟪p, step p η x⟫_ℝ = _
@@ -148,11 +154,9 @@ theorem height_descends {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
   let d := √(1 + η ^ 2 * (1 - t ^ 2))
   have ht : -1 < t ∧ t < 1 := interior_height hp hx hn hs
   have hq : 0 < 1 - t ^ 2 := latitude_width_pos ht
-  have hd : 0 < d := scale_pos ⟨ht.1.le, ht.2.le⟩
   have hd₁ : 1 ≤ d := by
-    have hsqrt := Real.sqrt_le_sqrt
-      (show 1 ≤ 1 + η ^ 2 * (1 - t ^ 2) from le_add_of_nonneg_right (by positivity))
-    simpa [d] using hsqrt
+    simpa only [hp, one_pow] using (step_geometry (p := p) hx η).1
+  have hd : 0 < d := zero_lt_one.trans_le hd₁
   have hbarrier : 0 < d + 1 + η * t := by
     have h := mul_pos hη (show 0 < t + 1 by linarith [ht.1])
     nlinarith
@@ -219,7 +223,9 @@ theorem height_comparison {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
   let t' := ⟪p, step p η x⟫_ℝ
   have ht : -1 < t ∧ t < 1 := interior_height hp hx hn hs
   have hq : 0 < 1 - t ^ 2 := latitude_width_pos ht
-  have hd : 0 < d := scale_pos ⟨ht.1.le, ht.2.le⟩
+  have hd₁ : 1 ≤ d := by
+    simpa only [hp, one_pow] using (step_geometry (p := p) hx η).1
+  have hd : 0 < d := zero_lt_one.trans_le hd₁
   have hη₀ : 0 < η := by linarith
   have hcoeff : 0 < η * (1 - t ^ 2) / (d * (d + 1)) := by positivity
   have hc : c < 0 := (critical_equations hη).2.1
@@ -285,9 +291,9 @@ theorem step_at_critical {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
     step p η x = (2 * criticalHeight η) • p - x := by
   let c := criticalHeight η
   let d := √(1 + η ^ 2 * (1 - c ^ 2))
-  have hg := step_geometry hp hx η
-  rw [ht] at hg
-  have hd : 0 < d := hg.1
+  have hg := step_geometry (p := p) hx η
+  rw [hp, one_pow, ht] at hg
+  have hd : 0 < d := zero_lt_one.trans_le hg.1
   change ⟪p, x⟫_ℝ = c at ht
   have hd' : d = -(1 + η * c) := (critical_equations hη).2.2
   have hcoeff : d⁻¹ * (1 + η * c) = -1 := by
@@ -312,47 +318,73 @@ theorem step_at_critical {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1)
   rw [hy, show d⁻¹ * η = -(2 * c) by linarith]
   module
 
-/-- Every genuine two-cycle for a positive step has the critical height and
-requires a step size greater than two. -/
-theorem two_cycle_height {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) {η : ℝ}
-    (hη : 0 < η) (hneq : step p η x ≠ x) (hcycle : step p η (step p η x) = x) :
-    2 < η ∧ ⟪p, x⟫_ℝ = criticalHeight η := by
-  let y := step p η x
-  let t := ⟪p, x⟫_ℝ
-  let s := ⟪p, y⟫_ℝ
-  let d := √(1 + η ^ 2 * (1 - t ^ 2))
-  let e := √(1 + η ^ 2 * (1 - s ^ 2))
-  have gx := step_geometry hp hx η
-  have gy := step_geometry hp gx.2.2.1 η
-  have hd : 0 < d := gx.1
-  have he : 0 < e := gy.1
-  have hxy : ⟪x, y⟫_ℝ = d⁻¹ := gx.2.2.2.2
-  have hyx : ⟪y, x⟫_ℝ = e⁻¹ := by rw [← hcycle]; exact gy.2.2.2.2
-  have hde : d = e := inv_injective (hxy.symm.trans ((real_inner_comm y x).trans hyx))
-  have hd₂ : d ^ 2 = 1 + η ^ 2 * (1 - t ^ 2) := Real.sq_sqrt (Real.sqrt_pos.mp hd).le
-  have he₂ : e ^ 2 = 1 + η ^ 2 * (1 - s ^ 2) := Real.sq_sqrt (Real.sqrt_pos.mp he).le
-  have hq : 1 - t ^ 2 = 1 - s ^ 2 := by
-    rw [hde, he₂] at hd₂
-    exact mul_left_cancel₀ (pow_ne_zero 2 hη.ne')
-      (add_left_cancel (show 1 + η ^ 2 * (1 - t ^ 2) = 1 + η ^ 2 * (1 - s ^ 2) from hd₂.symm))
-  have hforward : s * d = t - η * (1 - t ^ 2) := (eq_div_iff hd.ne').mp gx.2.2.2.1
-  have hback : t * e = s - η * (1 - s ^ 2) := by
-    apply (eq_div_iff he.ne').mp
-    exact (congrArg (fun z : E => ⟪p, z⟫_ℝ) hcycle).symm.trans gy.2.2.2.1
-  rw [← hde, ← hq] at hback
-  have hequal : (s - t) * (d + 1) = 0 := by
-    linear_combination hforward - hback
-  have hst : s = t := sub_eq_zero.mp ((mul_eq_zero.mp hequal).resolve_right (by positivity))
-  have hn : x ≠ p := by
-    rintro rfl
-    exact hneq (step_poles hp η).1
-  have hs : x ≠ -p := by
-    rintro rfl
-    exact hneq (step_poles hp η).2
-  have h₂ : 2 < η := by
-    by_contra! h
-    exact (height_descends hp hx hn hs hη h).ne hst
-  exact ⟨h₂, (height_comparison hp hx hn hs h₂).2.1.mp hst⟩
+/-- A unit point has genuine period two exactly when the positive step size
+exceeds two and the point lies on the critical latitude. -/
+theorem two_cycle_iff {p x : E} (hp : ‖p‖ = 1) (hx : ‖x‖ = 1) {η : ℝ}
+    (hη : 0 < η) :
+    (step p η x ≠ x ∧ step p η (step p η x) = x) ↔
+      2 < η ∧ ⟪p, x⟫_ℝ = criticalHeight η := by
+  constructor
+  · rintro ⟨hneq, hcycle⟩
+    let y := step p η x
+    let t := ⟪p, x⟫_ℝ
+    let s := ⟪p, y⟫_ℝ
+    let d := √(1 + η ^ 2 * (1 - t ^ 2))
+    let e := √(1 + η ^ 2 * (1 - s ^ 2))
+    have gx := step_geometry (p := p) hx η
+    have gy := step_geometry (p := p) gx.2.2.1 η
+    rw [hp, one_pow] at gx gy
+    have hd : 0 < d := zero_lt_one.trans_le gx.1
+    have he : 0 < e := zero_lt_one.trans_le gy.1
+    have hxy : ⟪x, y⟫_ℝ = d⁻¹ := gx.2.2.2.2
+    have hyx : ⟪y, x⟫_ℝ = e⁻¹ := by rw [← hcycle]; exact gy.2.2.2.2
+    have hde : d = e := inv_injective (hxy.symm.trans ((real_inner_comm y x).trans hyx))
+    have hd₂ : d ^ 2 = 1 + η ^ 2 * (1 - t ^ 2) := Real.sq_sqrt (Real.sqrt_pos.mp hd).le
+    have he₂ : e ^ 2 = 1 + η ^ 2 * (1 - s ^ 2) := Real.sq_sqrt (Real.sqrt_pos.mp he).le
+    have hq : 1 - t ^ 2 = 1 - s ^ 2 := by
+      rw [hde, he₂] at hd₂
+      exact mul_left_cancel₀ (pow_ne_zero 2 hη.ne')
+        (add_left_cancel (show 1 + η ^ 2 * (1 - t ^ 2) = 1 + η ^ 2 * (1 - s ^ 2) from hd₂.symm))
+    have hforward : s * d = t - η * (1 - t ^ 2) := (eq_div_iff hd.ne').mp gx.2.2.2.1
+    have hback : t * e = s - η * (1 - s ^ 2) := by
+      apply (eq_div_iff he.ne').mp
+      exact (congrArg (fun z : E => ⟪p, z⟫_ℝ) hcycle).symm.trans gy.2.2.2.1
+    rw [← hde, ← hq] at hback
+    have hequal : (s - t) * (d + 1) = 0 := by
+      linear_combination hforward - hback
+    have hst : s = t := sub_eq_zero.mp ((mul_eq_zero.mp hequal).resolve_right (by positivity))
+    have hn : x ≠ p := by
+      rintro rfl
+      exact hneq (step_poles hp η).1
+    have hs : x ≠ -p := by
+      rintro rfl
+      exact hneq (step_poles hp η).2
+    have h₂ : 2 < η := by
+      by_contra! h
+      exact (height_descends hp hx hn hs hη h).ne hst
+    exact ⟨h₂, (height_comparison hp hx hn hs h₂).2.1.mp hst⟩
+  · rintro ⟨h₂, ht⟩
+    let c := criticalHeight η
+    have hc := critical_equations h₂
+    have htransverse := transverse_ne_zero hp hx
+      ⟨ht ▸ hc.1, ht ▸ hc.2.1.trans zero_lt_one⟩
+    have hreflect := step_at_critical hp hx h₂ ht
+    have hy := (step_geometry (p := p) hx η).2.2.1
+    have hty : ⟪p, step p η x⟫_ℝ = c := by
+      rw [hreflect, inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq,
+        hp, one_pow, mul_one, ht]
+      change 2 * c - c = c
+      ring
+    constructor
+    · intro hfixed
+      apply htransverse
+      rw [ht]
+      apply sub_eq_zero.mpr
+      calc
+        x = (1 / 2 : ℝ) • (step p η x + x) := by rw [hfixed]; module
+        _ = c • p := by rw [hreflect]; module
+    · rw [step_at_critical hp hy h₂ hty, hreflect]
+      module
 
 /-- An orthogonal unit direction supplies two distinct points that the step
 exchanges. Both points have the critical height, which lies strictly between
@@ -396,30 +428,46 @@ theorem critical_two_cycle {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
     change (2 * c) • p - (c • p - a • u) = c • p + a • u
     module
 
-/-- The universal strict descent interval is sharp in every space with a unit
-direction orthogonal to the height axis. -/
-theorem universal_descent_iff {p u : E} (hp : ‖p‖ = 1) (hu : ‖u‖ = 1)
-    (hpu : ⟪p, u⟫_ℝ = 0) {η : ℝ} (hη : 0 < η) :
-    (∀ x : E, ‖x‖ = 1 → x ≠ p → x ≠ -p → ⟪p, step p η x⟫_ℝ < ⟪p, x⟫_ℝ) ↔ η ≤ 2 := by
-  refine ⟨?_, fun h₂ _ hx hn hs => height_descends hp hx hn hs hη h₂⟩
-  intro hall
-  by_contra! h₂
-  obtain ⟨hcl, hcu, hx, _, htx, hty, _, hstep, _⟩ := critical_two_cycle hp hu hpu h₂
-  let c := criticalHeight η
-  let x : E := c • p + √(1 - c ^ 2) • u
-  change ⟪p, x⟫_ℝ = c at htx
-  have hp' : ⟪p, p⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hp, one_pow]
-  have hn : x ≠ p := by
-    intro h
-    rw [h, hp'] at htx
-    linarith
-  have hs : x ≠ -p := by
-    intro h
-    rw [h, inner_neg_right, hp'] at htx
-    linarith
-  have h := hall x hx hn hs
-  rw [hstep, htx, hty] at h
-  exact lt_irrefl _ h
+/-- A positive step gives strict descent at every nonpolar unit point exactly
+when it is at most two or there is no orthogonal unit direction. In the
+latter case the poles are the only unit points. -/
+theorem universal_descent_iff {p : E} (hp : ‖p‖ = 1) {η : ℝ} (hη : 0 < η) :
+    (∀ x : E, ‖x‖ = 1 → x ≠ p → x ≠ -p → ⟪p, step p η x⟫_ℝ < ⟪p, x⟫_ℝ) ↔
+      η ≤ 2 ∨ ¬ ∃ u : E, ‖u‖ = 1 ∧ ⟪p, u⟫_ℝ = 0 := by
+  constructor
+  · intro hall
+    by_cases h₂ : η ≤ 2
+    · exact Or.inl h₂
+    · refine Or.inr ?_
+      rintro ⟨u, hu, hpu⟩
+      obtain ⟨hcl, hcu, hx, _, htx, hty, _, hstep, _⟩ :=
+        critical_two_cycle hp hu hpu (lt_of_not_ge h₂)
+      let c := criticalHeight η
+      let x : E := c • p + √(1 - c ^ 2) • u
+      change ⟪p, x⟫_ℝ = c at htx
+      have hp' : ⟪p, p⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hp, one_pow]
+      have hn : x ≠ p := by
+        intro h
+        rw [h, hp'] at htx
+        linarith
+      have hs : x ≠ -p := by
+        intro h
+        rw [h, inner_neg_right, hp'] at htx
+        linarith
+      have h := hall x hx hn hs
+      rw [hstep, htx, hty] at h
+      exact lt_irrefl _ h
+  · rintro (h₂ | horth) x hx hn hs
+    · exact height_descends hp hx hn hs hη h₂
+    · exfalso
+      let v := x - ⟪p, x⟫_ℝ • p
+      have hv : 0 < ‖v‖ := norm_pos_iff.mpr
+        (transverse_ne_zero hp hx (interior_height hp hx hn hs))
+      have hpv : ⟪p, v⟫_ℝ = 0 := by
+        simpa only [v, real_inner_comm x p] using (tangent_gradient (p := x) hp).1
+      refine horth ⟨‖v‖⁻¹ • v, ?_, ?_⟩
+      · rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hv), inv_mul_cancel₀ hv.ne']
+      · rw [real_inner_smul_right, hpv, mul_zero]
 
 end
 
