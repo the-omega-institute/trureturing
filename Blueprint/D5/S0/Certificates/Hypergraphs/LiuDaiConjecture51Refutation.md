@@ -70,6 +70,10 @@ $$\neg \left(\forall k \in \mathit{Nat},\; 3 \le k \Rightarrow \left(\forall r \
 
 *Proof.* Machine-checked in Lean as `D5/S0/Certificates/Hypergraphs/LiuDaiConjecture51Refutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/liu-dai-2026-rational-turan-exponents` (refuted) by `D5/S0/Certificates/Hypergraphs/LiuDaiConjecture51Refutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"liu-dai-2026-rational-turan-exponents","declaration_gid":"D5/S0/Certificates/Hypergraphs/LiuDaiConjecture51Refutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Chang Liu and Jue Dai (2026). *Rational Turán exponents of a single k-uniform hypergraph*. DOI: [10.48550/arXiv.2611.07290](https://doi.org/10.48550/arXiv.2611.07290). URL: <https://arxiv.org/html/2611.07290v1>.

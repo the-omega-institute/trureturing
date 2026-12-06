@@ -51,7 +51,10 @@ internal sealed class LiuDaiConjecture51RefutationDocument : IScribeDocumentDefi
                         + "Brown–Erdős–Sós established the quadratic order for forbidding two triples sharing a pair. Liu–Dai also give the corresponding lower bound in Lemma 4.1. "
                         + "Bradač–Bucić–Sudakov bound the singleton-core sunflower by counting bounded extensions from link covers. "
                         + "Cheng–Gerbner–Hama Karim–Zhou state the eventual linear bound for the suspension of a matching."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("liu-dai-2026-rational-turan-exponents"),
+                    ResolutionKind.Refuted)))));
 
     private static DocumentBlock.Describe Definition(string id, string name, string title, Formula statement, string prose) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + name), H(title),
