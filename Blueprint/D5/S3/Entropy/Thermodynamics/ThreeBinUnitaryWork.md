@@ -22,9 +22,7 @@ Lean statement: `D5/S3/Entropy/Thermodynamics/ThreeBinUnitaryWork.Gibbs`
 
 *Formalization.* `D5/S3/Entropy/Thermodynamics/ThreeBinUnitaryWork.Gibbs` (`✓ std3`).
 
-*Source.* Repository-derived.
-
-*Acknowledgement.* Peter Talkner; Eric Lutz; Peter Hänggi (2007). *Fluctuation theorems: Work is not an observable*. DOI: [10.1103/PhysRevE.75.050102](https://doi.org/10.1103/PhysRevE.75.050102). URL: <https://doi.org/10.1103/PhysRevE.75.050102>.
+*Citation.* Peter Talkner; Eric Lutz; Peter Hänggi (2007). *Fluctuation theorems: Work is not an observable*. DOI: [10.1103/PhysRevE.75.050102](https://doi.org/10.1103/PhysRevE.75.050102). URL: <https://doi.org/10.1103/PhysRevE.75.050102>.
 
 *Commentary.*
 
