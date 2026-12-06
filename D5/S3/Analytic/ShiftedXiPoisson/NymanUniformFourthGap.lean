@@ -103,7 +103,7 @@ private theorem weighted_exponential_pow (n : ℕ) (a : Fin n → ℝ) (k : ℕ)
       linear_combination (a 0 ^ j * positiveRemainder (List.ofFn b) (k - j) 0) * hchoose
 
 /-- The coordinate simplex integral of a power recovers the complete homogeneous polynomial. -/
-private theorem positiveRemainder_eq_simplex_power (n k : ℕ) (a : Fin (n + 1) → ℝ) :
+theorem positiveRemainder_eq_simplex_power (n k : ℕ) (a : Fin (n + 1) → ℝ) :
     positiveRemainder (List.ofFn a) k 0 =
       (((n + k).factorial : ℝ) / k.factorial) *
         ∫ x in simplexCoords (n + 1), (∑ i, a i * (chart (n := n + 1)) x i) ^ k := by
