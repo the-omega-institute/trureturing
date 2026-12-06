@@ -1,6 +1,6 @@
 /- GID: D5/S3/VertexAlgebra/Moonshine/UniformCircleTrace
    generality: G
-   mirror-B: none(waiver:source-only-implementation-slot)
+   mirror-B: D5/B/S3/VertexAlgebra/Moonshine/UniformCircleTrace
    mirror-E: none(waiver:registration-audit-pending)
    anchors: [mathlib/module/Mathlib.Algebra.Order.BigOperators.Ring.Finset]
    utility: none
