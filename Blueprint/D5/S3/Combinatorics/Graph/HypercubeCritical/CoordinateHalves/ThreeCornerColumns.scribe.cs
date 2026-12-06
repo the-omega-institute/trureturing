@@ -1,11 +1,11 @@
 using static StrataLint.Scribe.DefinitionDsl;
 
-namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical;
+namespace StrataLint.Scribe.Blueprint.D5.S3.Combinatorics.Graph.HypercubeCritical.CoordinateHalves;
 
 internal sealed class ThreeCornerColumnsDocument : IScribeDocumentDefinition
 {
     private const string Module =
-        "D5/S3/Combinatorics/Graph/HypercubeCritical/ThreeCornerColumns";
+        "D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/ThreeCornerColumns";
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
         "Independent three-corner columns",

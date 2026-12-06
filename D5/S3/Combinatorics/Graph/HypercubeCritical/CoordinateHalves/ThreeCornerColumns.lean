@@ -1,6 +1,6 @@
-/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/ThreeCornerColumns
+/- GID: D5/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/ThreeCornerColumns
    generality: G
-   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/ThreeCornerColumns
+   mirror-B: D5/B/S3/Combinatorics/Graph/HypercubeCritical/CoordinateHalves/ThreeCornerColumns
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: [mathlib/module/Archive.Sensitivity]
    utility: none
@@ -21,7 +21,7 @@ set_option backward.isDefEq.respectTransparency false
 
 noncomputable section
 
-namespace D5.S3.Combinatorics.Graph.HypercubeCritical.ThreeCornerColumns
+namespace D5.S3.Combinatorics.Graph.HypercubeCritical.CoordinateHalves.ThreeCornerColumns
 
 open D5.S3.Combinatorics.Graph.Hypercube (hypercube)
 open BalancedCriticalSpectrum (Q flip flip_adj IsBalanced)
@@ -250,4 +250,4 @@ theorem threeCornerPositions_independent {n : Nat} {C : Finset (Q (n + 2))}
   apply not_both_three hC hij hik hjk (mem_threeCornerPositions.mp hx)
   simpa only [liftPosition_flip] using (mem_threeCornerPositions.mp hy)
 
-end D5.S3.Combinatorics.Graph.HypercubeCritical.ThreeCornerColumns
+end D5.S3.Combinatorics.Graph.HypercubeCritical.CoordinateHalves.ThreeCornerColumns
