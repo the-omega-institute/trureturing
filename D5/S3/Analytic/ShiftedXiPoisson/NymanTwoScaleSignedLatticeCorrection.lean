@@ -290,10 +290,10 @@ theorem twoScale_signed_lattice_correction (a : Fin 3 → ℝ) :
       0 ≤ lam → lam ≤ k → 0 ≤ rho → rho ≤ k →
       let I := ∫ u in simplexCoords 5, exp (leadingExponent a lam rho u)
       let L := ∫ u in simplexCoords 5, exp (leadingExponent a lam rho u) * (10+quadraticCorrection a lam rho u)
-      |zeroSpectrumRemainder a k lam rho / (k : ℝ)^4 - I - L/k| ≤ C/((k : ℝ)^2*(1+lam)*(1+rho)) ∧
-      (∫ u in simplexCoords 5, |cutoffNormalization k * (affineRate a k lam rho u)^k -
-        exp (leadingExponent a lam rho u) * (1+(10+quadraticCorrection a lam rho u)/k)|) ≤
-        C/((k : ℝ)^2*(1+lam)*(1+rho)) := by
+      let absError := ∫ u in simplexCoords 5, |cutoffNormalization k * (affineRate a k lam rho u)^k -
+        exp (leadingExponent a lam rho u) * (1+(10+quadraticCorrection a lam rho u)/k)|
+      |zeroSpectrumRemainder a k lam rho / (k : ℝ)^4 - I - L/k| ≤ absError ∧
+        absError ≤ C/((k : ℝ)^2*(1+lam)*(1+rho)) := by
   obtain ⟨C, hC, hp⟩ := pointwise a
   refine ⟨16*C, by positivity, ?_⟩
   intro k lam rho hk hl hlK hr hrK
@@ -355,9 +355,8 @@ theorem twoScale_signed_lattice_correction (a : Fin 3 → ℝ) :
     rw [sub_sub, ← integral_div, ← integral_add hE (hT.div_const K)]
     change |(∫ u in S, F u) - (∫ u in S, G u)| ≤ _
     rw [← integral_sub hF hG]
-    exact (by simpa only [Real.norm_eq_abs] using
-      (norm_integral_le_integral_norm (μ := volume.restrict S) (fun u => F u-G u)) :
-        |∫ u in S, (F u-G u)| ≤ _).trans hL1
+    simpa only [Real.norm_eq_abs, F, hcomp] using
+      (norm_integral_le_integral_norm (μ := volume.restrict S) (fun u => F u-G u))
   · simpa only [F, hcomp] using hL1
 
 

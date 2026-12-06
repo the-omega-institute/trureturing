@@ -39,11 +39,10 @@ private def scaleArena : Arena where
       let I := ∫ u in simplexCoords 5, Real.exp (leadingExponent a lam rho u)
       let L := ∫ u in simplexCoords 5,
         Real.exp (leadingExponent a lam rho u) * (10 + quadraticCorrection a lam rho u)
-      |R.readout () ⟨a, k, lam⟩ rho / (k : ℝ)^4 - I - L/k| ≤
-        C/((k : ℝ)^2*(1+lam)*(1+rho)) ∧
-      (∫ u in simplexCoords 5, |cutoffNormalization k * (affineRate a k lam rho u)^k -
-        Real.exp (leadingExponent a lam rho u) * (1+(10+quadraticCorrection a lam rho u)/k)|) ≤
-        C/((k : ℝ)^2*(1+lam)*(1+rho))
+      let absError := ∫ u in simplexCoords 5, |cutoffNormalization k * (affineRate a k lam rho u)^k -
+        Real.exp (leadingExponent a lam rho u) * (1+(10+quadraticCorrection a lam rho u)/k)|
+      |R.readout () ⟨a, k, lam⟩ rho / (k : ℝ)^4 - I - L/k| ≤ absError ∧
+        absError ≤ C/((k : ℝ)^2*(1+lam)*(1+rho))
 
 private theorem zero_rejected : ¬ scaleArena.Law zeroRemainder := by
   intro h
@@ -56,7 +55,8 @@ private theorem zero_rejected : ¬ scaleArena.Law zeroRemainder := by
     change (volume (simplexCoords (4+1))).toReal = _
     rw [simplex_volume]
     norm_num [Nat.factorial]
-  have hs := (hbound k 0 0 hkNat le_rfl hk0.le le_rfl hk0.le).1
+  obtain ⟨hscalar, hintegral⟩ := hbound k 0 0 hkNat le_rfl hk0.le le_rfl hk0.le
+  have hs := hscalar.trans hintegral
   norm_num [zeroRemainder, realize, leadingExponent, quadraticCorrection, integral_const,
     hvol] at hs
   have hlow : (1/24 : ℝ) ≤ 1/24 + (5/12)/(k : ℝ) :=
@@ -113,7 +113,7 @@ def scaleAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
     coordinates := #[0, 2, 3]
     readouts := #[{
       path := #["body", "arg", "body", "arg", "body", "body", "body", "body", "body", "body",
-        "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "fn", "arg", "fn",
+        "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg", "arg", "fn", "arg", "fn",
         "arg", "fn", "arg"]
       stateBinder := 0
       functionOperand := false
