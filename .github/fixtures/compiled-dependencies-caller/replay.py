@@ -27,6 +27,7 @@ sys.path.insert(0, str(root / "tools/scripts/agent/research_readouts"))
 from test_compiled_dependencies import DependencyEntryTests
 
 DependencyEntryTests.setUpClass()
+os.environ["TRURETURING_REG_CONFIG_DIR"] = str(root / ".config/mise/conf.d")
 native = DependencyEntryTests("test_production_entry_reads_value_users_separately_from_types_and_imports")
 native.setUp()
 try:

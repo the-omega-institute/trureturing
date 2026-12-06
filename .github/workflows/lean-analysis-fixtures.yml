@@ -256,7 +256,7 @@ jobs:
           if-no-files-found: error
 
   compiled-dependencies-caller:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'compiled-dependencies-caller' && github.ref == 'refs/heads/integration-ci-compiled-caller-bed19e64-4443fdbc-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'compiled-dependencies-caller' && github.ref == 'refs/heads/integration-ci-compiled-caller-bed19e64-4443fdbc-reg-profile-tests'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
     permissions:
