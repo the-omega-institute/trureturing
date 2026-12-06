@@ -6,22 +6,23 @@
    digest: Port the Zeta23 Binet-remainder bounds. -/
 
 /- Ported from anthropics/zeta-23-lean commit 3635e74826a4c1fcece7d1cd2b6fa75e43a00510.
-   Modified by trureturing on 2026-08-14: repository routing and Lean v4.31.0 adaptation. -/
+   Modified by trureturing. -/
 /-
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/GammaFacts/Mu.lean — the remaining H-Γ fields from the digamma series.  Canonical text: the paper [eq:mufacts]:
-"μ is even, smooth, increasing in |τ|, μ ≥ μ(0) > −1, μ(τ) = (1/2π)log(|τ|/2π)
-+ O(τ⁻²), μ′(τ) ≪ |τ|⁻¹ (|τ| ≥ 1)" plus the [eq:muints] integrals.
-The ψ-toolkit is developed at a parametrized abscissa
-a ∈ (0,1) (covers ζ's a = 1/4 and, composed with the recurrence, Theorem E's
-a = 1/4 + κ/2).  Foundation: Zeta23.DigammaSeries.
--/
 import D5.S3.Weil.ZetaGamma.AnalyticStirling
 import Mathlib.Analysis.Real.Pi.Bounds
+
+/-!
+# The real part of the digamma series
+
+For a real part `a ∈ (0,1)`, the real-part digamma series yields an even
+function of the imaginary coordinate and gives monotonicity on nonnegative
+coordinates. The specialization at `a = 1/4` with imaginary coordinate
+`τ/2` gives `mu_monotoneOn` for the paper's density `mu`.
+-/
 
 noncomputable section
 
@@ -37,7 +38,8 @@ lemma abscissa_mem (ha0 : 0 < a) (ha1 : a < 1) (t : ℝ) :
     ((a : ℂ) + Complex.I * (t : ℂ)) ∈ Complex.integerComplement := by
   rintro ⟨k, hk⟩
   have hre := congrArg Complex.re hk
-  simp at hre
+  simp only [intCast_re, add_re, ofReal_re, mul_re, I_re, zero_mul, I_im, ofReal_im,
+    mul_zero, sub_self, add_zero] at hre
   have h0 : (0 : ℤ) < k := by
     have h : (0 : ℝ) < (k : ℝ) := by rw [hre]; exact ha0
     exact_mod_cast h

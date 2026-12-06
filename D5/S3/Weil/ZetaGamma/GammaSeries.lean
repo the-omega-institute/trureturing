@@ -6,27 +6,11 @@
    digest: Port the Zeta23 digamma series identities. -/
 
 /- Ported from anthropics/zeta-23-lean commit 3635e74826a4c1fcece7d1cd2b6fa75e43a00510.
-   Modified by trureturing on 2026-08-14: repository routing and Lean v4.31.0 adaptation. -/
+   Modified by trureturing. -/
 /-
 Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
--/
-/-
-Zeta23/GammaFacts/Series.lean — the digamma partial-fraction series.
-
-Target:  digamma z = −γ − 1/z + ∑'_{n≥0} (1/(n+1) − 1/(z+n+1))   for z ∈ ℂ_ℤ,
-the Mathlib-missing piece needed for the remaining H-Γ fields
-([eq:mufacts]; see Zeta23/GammaFacts.lean).  Route (modelled on Mathlib's
-Analysis/SpecialFunctions/Trigonometric/Cotangent.lean, which does the same for
-sin → cot):
-  1. Weierstrass factors  1 + wTerm n z = (1 + z/(n+1))·e^{−z/(n+1)}, with
-     ‖wTerm n z‖ ≤ 3(‖z‖/(n+1))² for n+1 ≥ ‖z‖  (M-test input);
-  2. the finite identity  (GammaSeq z N)⁻¹ = z·e^{(H_N − log N)z}·∏_{n<N}(1+wTerm n z);
-  3. N → ∞ (GammaSeq_tendsto_Gamma + tendsto_harmonic_sub_log):
-       Γ(z)⁻¹ = z·e^{γz}·∏'_n (1 + wTerm n z)            [Weierstrass product]
-  4. logDeriv via Complex.logDeriv_tprod_eq_tsum          [digamma series].
-This file has steps 1–3; step 4 is `digamma_series` at the bottom.
 -/
 import D5.S3.Weil.ZetaGamma.GammaFacts
 import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
@@ -35,6 +19,15 @@ import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.Complex.IntegerCompl
 import Mathlib.Analysis.PSeries
+
+/-!
+# The digamma partial-fraction series
+
+The Weierstrass factors give an infinite product for the reciprocal Gamma
+function. Its logarithmic derivative gives `hasSum_digamma_series` off the
+integer lattice. The sum of `1/(n+1) - 1/(z+n+1)` is
+`Complex.digamma z + eulerMascheroniConstant + 1/z`.
+-/
 
 noncomputable section
 
@@ -87,7 +80,6 @@ lemma norm_wTerm_le {z : ℂ} {n : ℕ} (h : ‖z‖ ≤ (n : ℝ) + 1) :
             _ ≤ ‖w‖ ^ 2 + ‖w‖ ^ 2 := by
                 rw [hnw2]
                 exact add_le_add hr le_rfl
-
         have h2 : ‖w * (Complex.exp (-w) - 1 + w)‖ ≤ ‖w‖ * ‖w‖ ^ 2 := by
           rw [norm_mul]
           exact mul_le_mul_of_nonneg_left hr (norm_nonneg _)
@@ -290,7 +282,8 @@ lemma logDeriv_one_add_wTerm {z : ℂ} (hz : z ∈ Complex.integerComplement) (n
   have hprod : HasDerivAt
       (fun s : ℂ => (1 + s / ((n : ℂ) + 1)) * Complex.exp (-(s / ((n : ℂ) + 1))))
       (1 / ((n : ℂ) + 1) * Complex.exp (-(z / ((n : ℂ) + 1)))
-        + (1 + z / ((n : ℂ) + 1)) * (-(1 / ((n : ℂ) + 1)) * Complex.exp (-(z / ((n : ℂ) + 1))))) z :=
+        + (1 + z / ((n : ℂ) + 1)) *
+          (-(1 / ((n : ℂ) + 1)) * Complex.exp (-(z / ((n : ℂ) + 1))))) z :=
     hd1.mul hd2
   unfold logDeriv
   rw [Pi.div_apply, hprod.deriv]
