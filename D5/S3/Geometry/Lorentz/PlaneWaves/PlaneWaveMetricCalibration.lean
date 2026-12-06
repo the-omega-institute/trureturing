@@ -4,7 +4,7 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Invariant forms under independent marked null rotations and exact two-clock calibration. -/
+   digest: Invariant forms under independent marked null rotations. -/
 
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Data.Matrix.Mul
@@ -16,7 +16,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
-/-! Marked null-frame invariant forms and two-clock readout. -/
+/-! Marked null-frame invariant forms. -/
 
 open Matrix
 open scoped Matrix
@@ -163,69 +163,5 @@ theorem invariant_iff (S : Form) (a b c d : ℝ) (hS : Sᵀ = S)
         norm_num [nullRotation, compatibleForm, Matrix.mul_apply, Matrix.transpose_apply,
           Fin.sum_univ_four] <;> ring
     exact ⟨by nth_rw 1 2 [h]; apply preserves, by nth_rw 1 2 [h]; apply preserves⟩
-
-/-- Squared time relative to the reference null metric. -/
-def referenceSensitivity (x : Fin 4 → ℝ) : ℝ :=
-  2 * x 0 * x 3 - x 1 ^ 2 - x 2 ^ 2
-
-/-- The squared reading on the additional null-covector form. -/
-def nullSensitivity (x : Fin 4 → ℝ) : ℝ := x 3 ^ 2
-
-/-- The negative quadratic-form reading on a marked tangent. -/
-def timeSq (S : Form) (x : Fin 4 → ℝ) : ℝ := -(x ⬝ᵥ (S *ᵥ x))
-
-private theorem timeSq_compatible (g u : ℝ) (x : Fin 4 → ℝ) :
-    timeSq (compatibleForm g u) x =
-      g * referenceSensitivity x - u * nullSensitivity x := by
-  unfold timeSq referenceSensitivity nullSensitivity
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_four, compatibleForm]
-  norm_num
-  ring
-
-/-- The determinant formed by the reference and null sensitivity columns. -/
-def clockDet (x y : Fin 4 → ℝ) : ℝ :=
-  referenceSensitivity x * nullSensitivity y - nullSensitivity x * referenceSensitivity y
-
-/-- Two marked clock readings identify exactly the two parameters when their sensitivities
-are linearly independent. The first tangent is timelike for the reference metric. -/
-theorem clock_pair_iff (x y : Fin 4 → ℝ) (hx : 0 < referenceSensitivity x) :
-    Function.Injective (fun p : ℝ × ℝ =>
-      (timeSq (compatibleForm p.1 p.2) x, timeSq (compatibleForm p.1 p.2) y)) ↔
-    clockDet x y ≠ 0 := by
-  unfold clockDet
-  let a := referenceSensitivity x
-  let b := nullSensitivity x
-  let c := referenceSensitivity y
-  let d := nullSensitivity y
-  constructor
-  · intro h hdet
-    have hpair :
-        (timeSq (compatibleForm b a) x, timeSq (compatibleForm b a) y) =
-          (timeSq (compatibleForm 0 0) x, timeSq (compatibleForm 0 0) y) := by
-      rw [Prod.mk.injEq]
-      simp only [timeSq_compatible]
-      constructor
-      · change b * a - a * b = 0 * a - 0 * b
-        ring
-      · change b * c - a * d = 0 * c - 0 * d
-        change a * d - b * c = 0 at hdet
-        linarith
-    have hz : (b, a) = ((0, 0) : ℝ × ℝ) := h hpair
-    have ha : a = 0 := congrArg Prod.snd hz
-    exact hx.ne' ha
-  · intro h
-    rintro ⟨g, u⟩ ⟨g', u'⟩ hp
-    have hdet' : a * (-d) - (-b) * c ≠ 0 := by
-      intro hzero
-      apply h
-      change a * d - b * c = 0
-      linarith
-    have eqs := Prod.mk.inj hp
-    simp only [timeSq_compatible] at eqs
-    change (g * a - u * b = g' * a - u' * b) ∧ (g * c - u * d = g' * c - u' * d) at eqs
-    have hx' : a * (g - g') + (-b) * (u - u') = 0 := by linarith [eqs.1]
-    have hy' : c * (g - g') + (-d) * (u - u') = 0 := by linarith [eqs.2]
-    obtain ⟨hg, hu⟩ := lin_sep hdet' hx' hy'
-    exact Prod.ext (sub_eq_zero.mp hg) (sub_eq_zero.mp hu)
 
 end D5.S3.Geometry.Lorentz.PlaneWaves.PlaneWaveMetricCalibration
