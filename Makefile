@@ -439,6 +439,20 @@ worktree:
 	if [ "$$ALLOCATE_SELECTION" = exact ] && [ -f "$$ALLOCATE_PATH/.git" ] && \
 	   [ "$${ALLOCATE_BASE#-}" = "$$ALLOCATE_BASE" ] && [ "$${ALLOCATE_NAME#*/}" = "$$ALLOCATE_NAME" ] && \
 	   jq -e --arg kind "$$ALLOCATE_KIND" '.allocation.kinds | index($$kind) != null' .chrono-harness/worktree.json >/dev/null; then \
+	  if [ -d "$$ALLOCATE_PATH/tools" ] && [ ! -L "$$ALLOCATE_PATH/tools" ]; then \
+	    case "$$(uname -s)/$$(uname -m)" in \
+	      Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/materialized; tool=http:chrono-worktree ;; \
+	      *) profile=Meta/worktree-allocator/materialized/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	    esac; \
+	    if mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree resume-prepared \
+	      --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
+	      --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" \
+	      --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
+	      --preparation python3 -I -B "$(CURDIR)/Meta/worktree-allocator/prepare-materialized.py"; then \
+	      "$$WORKTREE_SUBMAKE" --no-print-directory worktree-pending WORKTREE_PROTOCOL=legacy >/dev/null || :; exit 0; \
+	    else outcome=$$?; fi; \
+	    [ "$$outcome" -eq 78 ] || exit "$$outcome"; \
+	  fi; \
 	  case "$$(uname -s)/$$(uname -m)" in \
 	    Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/resume; tool=http:chrono-worktree ;; \
 	    *) profile=Meta/worktree-allocator/resume/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
