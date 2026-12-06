@@ -33,9 +33,10 @@ private noncomputable def smallRoot (u : ℝ) : ℝ :=
 
 private def comparisonPolynomial (u s : ℝ) : ℝ := coefficient u * s - 2 * u - u ^ 2 * s ^ 2
 
-private theorem comparison_sign {u s : ℝ} (hu : u ∈ Icc (2 / 7) (1 / 3)) (hs : s ∈ Icc 0 1) :
-    (comparisonPolynomial u s < 0 ↔ s < smallRoot u) ∧
-      (comparisonPolynomial u s = 0 ↔ s = smallRoot u) := by
+theorem comparison_sign {u s : ℝ} (hu : u ∈ Icc (2 / 7) (1 / 3)) (hs : s ∈ Icc 0 1) :
+    let p := comparisonPolynomial u
+    (p s < 0 ↔ s < smallRoot u) ∧ (p s = 0 ↔ s = smallRoot u) := by
+  dsimp only
   let a := coefficient u
   let D := a ^ 2 - 8 * u ^ 3
   let b := sqrt D
