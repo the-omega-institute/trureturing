@@ -37,7 +37,7 @@ private theorem weighted_pair (u v : ℂ) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤
     simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.mul_re,
       Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.conj_re, Complex.conj_im]
     field_simp [ha'.ne', hb'.ne']
-    <;> ring
+    ring
   have hn : 0 ≤ Complex.normSq ((b : ℂ) * u - (a : ℂ) * v) / (a * b) :=
     div_nonneg (Complex.normSq_nonneg _) (mul_nonneg ha hb)
   linarith
@@ -149,7 +149,8 @@ theorem prime_term_le_weighted_row (f : WeilTestFunction) {N : ℕ} {ε : ℝ}
   have hb := finite_translation_schur (dyadicAddresses N)
     (fun n => Real.log n)
     (fun n => (ArithmeticFunction.vonMangoldt n : ℝ) * (n : ℝ) ^ (-(1 / 2 : ℝ)))
-    (fun n _ => mul_nonneg ArithmeticFunction.vonMangoldt_nonneg (Real.rpow_nonneg (by positivity) _))
+    (fun n _ => mul_nonneg ArithmeticFunction.vonMangoldt_nonneg
+      (Real.rpow_nonneg (by positivity) _))
     (f : ℝ → ℂ) f.continuous f.hasCompactSupport w hw hw0 hpos R hrow
   rw [prime_term_eq_dyadic_addresses f hε hs, Complex.re_sum]
   convert hb using 1
@@ -159,7 +160,7 @@ theorem prime_term_le_weighted_row (f : WeilTestFunction) {N : ℕ} {ε : ℝ}
   simp only [primeSummand]
   rw [convolutionSquare_even]
   simp only [convolutionSquare_apply, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
-    Complex.ofReal_im, zero_mul, mul_zero, sub_zero, zero_add, add_zero, Complex.add_re]
+    Complex.ofReal_im, zero_mul, mul_zero, sub_zero, add_zero, Complex.add_re]
   ring
 
 #print axioms finite_translation_schur
