@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
-   utility: kind=checker; basis=terminal=gid:D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.dencil_conjecture_24_1; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.residual_checked
+   utility: kind=checker; basis=terminal=gid:D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne.dencil_conjecture_24_1; instance=D5/S3/Analytic/Polynomial/DencilConjectureTwentyFourOne/Degree25.degree_25_checked
    digest: Resolve Dencil Conjecture 24.1 for all odd degrees and the full source intervals. -/
 import D5.S3.Analytic.Polynomial.DencilEndpointFinite23
 import D5.S3.Analytic.Polynomial.DencilThreshold77
