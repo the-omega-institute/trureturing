@@ -65,7 +65,7 @@ private theorem homogeneous_pair (r t : ℝ) (n : ℕ) :
   rw [homogeneous_cons]
   simp only [NymanTwoGapSplitting.singleton, zero_mul, add_zero, inv_one, mul_one]
 
-private theorem homogeneous_triple (r t z : ℝ) (n : ℕ) :
+theorem homogeneous_triple (r t z : ℝ) (n : ℕ) :
     positiveRemainder [r, t, z] n 0 =
       ∑ i ∈ Finset.range (n + 1),
         ∑ j ∈ Finset.range (n - i + 1), r ^ i * t ^ j * z ^ (n - i - j) := by
