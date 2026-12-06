@@ -13,7 +13,7 @@ import all D5.S3.Combinatorics.Permutation.Cayley.MaximumAvoidanceRefutation
 import all D5.S3.Combinatorics.Permutation.Cayley.Song1122
 public import Mathlib.Data.Multiset.Sort
 public import Mathlib.Data.Fintype.Card
-import Mathlib.Order.Hom.PowersetCard
+public import Mathlib.Order.Hom.PowersetCard
 import Mathlib.Order.Interval.Finset.Fin
 
 /-!
@@ -31,7 +31,7 @@ open MaximumAvoidanceRefutation
 open Finset
 set_option autoImplicit false
 
-private abbrev Gaps (p s : ℕ) := Fin s →o Fin (p + 1)
+public abbrev Gaps (p s : ℕ) := Fin s →o Fin (p + 1)
 
 private def gap {p s : ℕ} (g : Gaps p s) (i : ℕ) : ℕ :=
   if h : 0 < i ∧ i ≤ s then (g ⟨i - 1, by omega⟩).val else
@@ -209,7 +209,7 @@ private theorem image_le_index_add {s n : ℕ} (e : Fin s ↪o Fin n) (i : Fin s
   have he := (e i).isLt
   omega
 
-private def positionsOfGaps {p s : ℕ} (g : Gaps p s) : Fin s ↪o Fin (p+s) :=
+@[expose] public def positionsOfGaps {p s : ℕ} (g : Gaps p s) : Fin s ↪o Fin (p+s) :=
   OrderEmbedding.ofStrictMono
     (fun i => ⟨i.val + (g i).val, by have := (g i).isLt; omega⟩) (by
       intro i j hij
@@ -217,7 +217,7 @@ private def positionsOfGaps {p s : ℕ} (g : Gaps p s) : Fin s ↪o Fin (p+s) :=
       change i.val + (g i).val < j.val + (g j).val
       exact Nat.add_lt_add_of_lt_of_le hij h)
 
-private def gapsOfPositions {p s : ℕ} (e : Fin s ↪o Fin (p+s)) : Gaps p s where
+public def gapsOfPositions {p s : ℕ} (e : Fin s ↪o Fin (p+s)) : Gaps p s where
   toFun i := ⟨(e i).val - i.val, by
     have hh := image_le_index_add e i
     omega⟩
@@ -232,7 +232,7 @@ private def gapsOfPositions {p s : ℕ} (e : Fin s ↪o Fin (p+s)) : Gaps p s wh
       change (e i.castSucc).val - i.val ≤ (e i.succ).val - (i.val + 1)
       omega
 
-private def gapPositionsEquiv (p s : ℕ) : Gaps p s ≃ (Fin s ↪o Fin (p+s)) where
+@[expose] public def gapPositionsEquiv (p s : ℕ) : Gaps p s ≃ (Fin s ↪o Fin (p+s)) where
   toFun := positionsOfGaps
   invFun := gapsOfPositions
   left_inv g := by
@@ -245,14 +245,14 @@ private def gapPositionsEquiv (p s : ℕ) : Gaps p s ≃ (Fin s ↪o Fin (p+s)) 
     have := index_le_image e i
     omega
 
-private noncomputable def maskEquiv (p s : ℕ) :
+@[expose] public noncomputable def maskEquiv (p s : ℕ) :
     Gaps p s ≃ Set.powersetCard (Fin (p+s)) s :=
   (gapPositionsEquiv p s).trans Set.powersetCard.ofFinEmbEquiv
-private noncomputable def minPos {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s) :
+@[expose] public noncomputable def minPos {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s) :
     Fin s ↪o Fin (p+s) := Set.powersetCard.ofFinEmbEquiv.symm mask
-private theorem minPos_mem {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s) (i : Fin s) :
+public theorem minPos_mem {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s) (i : Fin s) :
     minPos mask i ∈ mask.val := Finset.orderEmbOfFin_mem _ _ _
-private theorem exists_minPos {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s)
+public theorem exists_minPos {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s)
     {a : Fin (p+s)} (ha : a ∈ mask.val) : ∃ i, minPos mask i = a := by
   let e := mask.val.orderIsoOfFin mask.prop
   exact ⟨e.symm ⟨a, ha⟩, congrArg Subtype.val (e.apply_symm_apply ⟨a, ha⟩)⟩
@@ -263,18 +263,18 @@ private theorem complement_card {p s : ℕ} (mask : Set.powersetCard (Fin (p+s))
 private noncomputable def keptOrder {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s) :
     Fin p ≃o (mask.valᶜ : Finset (Fin (p+s))) :=
   (Fin.castOrderIso (complement_card mask).symm).trans (Song1122.oldOrder mask.valᶜ)
-private noncomputable def keptPos {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s) :
+public noncomputable def keptPos {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s) :
     Fin p ↪o Fin (p+s) :=
   OrderEmbedding.ofStrictMono (fun i => (keptOrder mask i).val)
     (fun _ _ h => (keptOrder mask).strictMono h)
-private theorem keptPos_not_mem {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s)
+public theorem keptPos_not_mem {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s)
     (a : Fin p) : keptPos mask a ∉ mask.val :=
   Finset.mem_compl.mp (keptOrder mask a).prop
-private theorem exists_keptPos {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s)
+public theorem exists_keptPos {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s)
     {a : Fin (p+s)} (ha : a ∉ mask.val) : ∃ i, keptPos mask i = a :=
   ⟨(keptOrder mask).symm ⟨a, Finset.mem_compl.mpr ha⟩,
     congrArg Subtype.val ((keptOrder mask).apply_symm_apply ⟨a, Finset.mem_compl.mpr ha⟩)⟩
-private theorem kept_lt_min_iff {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s)
+public theorem kept_lt_min_iff {p s : ℕ} (mask : Set.powersetCard (Fin (p+s)) s)
     (a : Fin p) (i : Fin s) :
     keptPos mask a < minPos mask i ↔
       a.val < ((maskEquiv p s).symm mask i).val := by
@@ -481,16 +481,16 @@ private theorem contains_peak_iff {m l n k : ℕ} (hr : 0 < m+l) (w : Fin n → 
       exact ⟨iff_of_true ha (by decide), iff_of_false (ne_of_lt ha) (by decide)⟩
     · simp [off_peak hi, off_peak hj, he i hi, he j hj]
 
-private noncomputable def assemble {p s k : ℕ}
+public noncomputable def assemble {p s k : ℕ}
     (mask : Set.powersetCard (Fin (p+s)) s) (v : Fin p → Fin k) (i : Fin (p+s)) :
     Fin (k+1) :=
   if hi : i ∈ mask.val then 0 else
     (v ((keptOrder mask).symm ⟨i, Finset.mem_compl.mpr hi⟩)).succ
-private theorem assemble_min {p s k : ℕ}
+public theorem assemble_min {p s k : ℕ}
     (mask : Set.powersetCard (Fin (p+s)) s) (v : Fin p → Fin k)
     {i : Fin (p+s)} (hi : i ∈ mask.val) : assemble mask v i = 0 := by
   simp [assemble, hi]
-private theorem assemble_kept {p s k : ℕ}
+public theorem assemble_kept {p s k : ℕ}
     (mask : Set.powersetCard (Fin (p+s)) s) (v : Fin p → Fin k) (i : Fin p) :
     assemble mask v (keptPos mask i) = (v i).succ := by
   have h := keptPos_not_mem mask i
@@ -507,7 +507,7 @@ private theorem assemble_zero_iff {p s k : ℕ}
   · obtain ⟨j, rfl⟩ := exists_keptPos mask h
     simp [assemble_kept, keptPos_not_mem]
 
-private theorem assemble_surj_iff {p s k : ℕ} (hs : 0 < s)
+public theorem assemble_surj_iff {p s k : ℕ} (hs : 0 < s)
     (mask : Set.powersetCard (Fin (p+s)) s) (v : Fin p → Fin k) :
     Function.Surjective (assemble mask v) ↔ Function.Surjective v := by
   constructor
@@ -720,24 +720,24 @@ private theorem assemble_avoids_iff {m l p s k : ℕ} (hr : 0 < m+l)
 /-- Ranked Cayley avoiders at a fixed degree and exact alphabet size. -/
 public def Avoider (m l n k : ℕ) : Type :=
   {w : RankedWord n k // ¬ Contains (peakPattern m l) w.val}
-private def minimumPositions {n k : ℕ} (w : Fin n → Fin (k+1)) : Finset (Fin n) :=
+@[expose] public def minimumPositions {n k : ℕ} (w : Fin n → Fin (k+1)) : Finset (Fin n) :=
   Finset.univ.filter fun i => w i = 0
-private theorem mem_minimumPositions {n k : ℕ} (w : Fin n → Fin (k+1)) (i : Fin n) :
+public theorem mem_minimumPositions {n k : ℕ} (w : Fin n → Fin (k+1)) (i : Fin n) :
     i ∈ minimumPositions w ↔ w i = 0 := by
   simp [minimumPositions]
-private theorem minimumPositions_assemble {p s k : ℕ}
+public theorem minimumPositions_assemble {p s k : ℕ}
     (mask : Set.powersetCard (Fin (p+s)) s) (v : Fin p → Fin k) :
     minimumPositions (assemble mask v) = mask.val := by
   ext i
   exact (mem_minimumPositions _ _).trans (assemble_zero_iff mask v i)
 
-private noncomputable def readKept {p s k : ℕ}
+public noncomputable def readKept {p s k : ℕ}
     (mask : Set.powersetCard (Fin (p+s)) s) (w : Fin (p+s) → Fin (k+1))
     (h : minimumPositions w = mask.val) (j : Fin p) : Fin k :=
   (w (keptPos mask j)).pred (fun hz => keptPos_not_mem mask j
     (h ▸ (mem_minimumPositions w _).mpr hz))
 
-private theorem assemble_readKept {p s k : ℕ}
+public theorem assemble_readKept {p s k : ℕ}
     (mask : Set.powersetCard (Fin (p+s)) s) (w : Fin (p+s) → Fin (k+1))
     (h : minimumPositions w = mask.val) : assemble mask (readKept mask w h) = w := by
   funext i
@@ -747,7 +747,7 @@ private theorem assemble_readKept {p s k : ℕ}
   · obtain ⟨j, rfl⟩ := exists_keptPos mask hi
     rw [assemble_kept, readKept, Fin.succ_pred]
 
-private theorem readKept_assemble {p s k : ℕ}
+public theorem readKept_assemble {p s k : ℕ}
     (mask : Set.powersetCard (Fin (p+s)) s) (v : Fin p → Fin k) :
     readKept mask (assemble mask v) (minimumPositions_assemble mask v) = v := by
   funext j
