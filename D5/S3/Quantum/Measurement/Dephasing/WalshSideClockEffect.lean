@@ -7,7 +7,7 @@
    digest: A single side measurement exactly balances an involutive pair at a sharp positive-definiteness threshold. -/
 
 import D5.S3.Quantum.Measurements.FiniteMemoryHistoryCapacity
-import D5.S3.Quantum.Information.StrongSubadditivity.Physlib.ForMathlib.HermitianMat.Proj
+import D5.S3.Quantum.Information.StrongSubadditivity.Physlib.ForMathlib.HermitianMat.Order
 import D5.S3.Weil.ZetaLinear.RankTrace
 
 open Matrix
@@ -38,7 +38,7 @@ private lemma pair_re_pos {d : ℕ} {C F : Op d} (hC : C.PosDef) (hF : F.PosSemi
   exact hne (hC.isUnit.mul_left_cancel (hp.trans (mul_zero C).symm))
 
 private lemma raw_witness {d : ℕ} {C : Op d} (hC : C.IsHermitian)
-    (hT : 0 < C.trace.re) (hFailure : ¬ C.PosDef) :
+    (hT : 0 ≤ C.trace.re) (hFailure : ¬ C.PosDef) :
     ∃ F : Op d, F.PosSemidef ∧ F ≠ 0 ∧ (trace (C * F)).re = 0 := by
   rw [Matrix.posDef_iff_dotProduct_mulVec] at hFailure
   push Not at hFailure
@@ -63,6 +63,12 @@ private lemma raw_witness {d : ℕ} {C : Op d} (hC : C.IsHermitian)
     have hs : v ⬝ᵥ star v = 0 := by
       simpa only [Q, Matrix.trace_zero, trace_vecMulVec] using congrArg trace h
     exact hv (dotProduct_self_star_eq_zero.mp hs)
+  rcases hT.eq_or_lt with hzTrace | hT
+  · refine ⟨1, Matrix.PosSemidef.one, ?_, ?_⟩
+    · intro hzero
+      have hqzero : (1 : Op d) * Q = 0 := by rw [hzero, zero_mul]
+      exact hnQ (by simpa only [one_mul] using hqzero)
+    · simpa only [mul_one] using hzTrace.symm
   let F : Op d := C.trace.re • Q + (-q) • 1
   have hF : F.PosSemidef := (hQ.smul hT.le).add (Matrix.PosSemidef.one.smul (neg_nonneg.mpr hq))
   have hnF : F ≠ 0 := by
@@ -81,7 +87,7 @@ private lemma raw_witness {d : ℕ} {C : Op d} (hC : C.IsHermitian)
   ring
 
 private lemma balanced_half_effect {d : ℕ} {C : Op d} (hC : C.IsHermitian)
-    (hT : 0 < C.trace.re) (hFailure : ¬ C.PosDef) :
+    (hT : 0 ≤ C.trace.re) (hFailure : ¬ C.PosDef) :
     ∃ F : Op d, F.PosSemidef ∧ F ≠ 0 ∧ F ≤ (1 / 2 : ℝ) • (1 : Op d) ∧
       (trace (C * F)).re = 0 := by
   obtain ⟨G, hG, hne, hz⟩ := raw_witness hC hT hFailure
@@ -119,7 +125,7 @@ def BalancedAcceptance {d : ℕ} (A B : Op d) (L : ℝ) : Prop :=
 /-- An involutive pair admits a single balanced acceptance measurement exactly when
 its scaled difference fails to be positive definite. -/
 theorem accepting_effects_iff {d : ℕ} (U : Op d) (L : ℝ) (A : Op d)
-    (hA : A.PosDef) (htrace : A.trace = 1) (hL : 1 < L)
+    (hA : A.PosSemidef) (hcover : (A + U * A * U).PosDef) (hL : 1 ≤ L)
     (hU : Uᴴ = U) (hUU : U * U = 1) :
     BalancedAcceptance A (U * A * U) L ↔ ¬ (L • A - U * A * U).PosDef := by
   let B := U * A * U
@@ -130,19 +136,18 @@ theorem accepting_effects_iff {d : ℕ} (U : Op d) (L : ℝ) (A : Op d)
     calc
       U * (U * X * U) * U = (U * U) * X * (U * U) := by simp [mul_assoc]
       _ = X := by rw [hUU, one_mul, mul_one]
-  have hinj : Function.Injective (fun v => v ᵥ* U) := by
-    intro v w hvw
-    have ht := congrArg (fun v => v ᵥ* U) hvw
-    simpa only [vecMul_vecMul, hUU, vecMul_one] using ht
-  have hB : B.PosDef := by
-    simpa only [hU, B] using hA.mul_mul_conjTranspose_same (B := U) (by simpa only [hU] using hinj)
-  have htraceB : B.trace = 1 := by
-    rw [show B = _ from rfl, trace_mul_comm (U * A) U, ← mul_assoc, hUU, one_mul, htrace]
+  have hB : B.PosSemidef := by
+    simpa only [hU, B] using hA.mul_mul_conjTranspose_same U
+  have htraceB : B.trace = A.trace := by
+    rw [show B = _ from rfl, trace_mul_comm (U * A) U, ← mul_assoc, hUU, one_mul]
   have hC : C.IsHermitian := by
     apply IsHermitian.sub _ hB.isHermitian
     exact hA.isHermitian.smul (by simp [IsSelfAdjoint] : IsSelfAdjoint L)
-  have htraceC : 0 < C.trace.re := by
-    simpa [C, trace_sub, trace_smul, Complex.real_smul, htrace, htraceB, sub_pos] using hL
+  have htraceC : 0 ≤ C.trace.re := by
+    have ht := hA.trace_nonneg.1
+    have h := mul_nonneg (sub_nonneg.mpr hL) ht
+    simp [C, trace_sub, trace_smul, Complex.real_smul, Complex.mul_re, htraceB]
+    linarith
   have hp (E : Op d) : (trace (C * E)).re =
       L * (trace (A * E)).re - (trace (B * E)).re := by
     simp [C, sub_mul, trace_sub, trace_smul, Complex.real_smul,
@@ -184,12 +189,18 @@ theorem accepting_effects_iff {d : ℕ} (U : Op d) (L : ℝ) (A : Op d)
       rw [← add_smul] at ht
       norm_num at ht
       exact ht
-    have hA₀ := pair_re_pos hA hF hn
+    have hpair := pair_re_pos hcover hF hn
+    change 0 < (trace ((A + B) * F)).re at hpair
+    rw [add_mul, trace_add, Complex.add_re] at hpair
+    rw [hp] at hz
+    have hA₀ : 0 < (trace (A * F)).re := by
+      have hsum : 0 < (1 + L) * (trace (A * F)).re := by
+        linarith only [hpair, hz]
+      exact pos_of_mul_pos_right hsum (by linarith)
     have hB₁ : 0 < (trace (B * F')).re := by
       change 0 < (trace (B * (U * F * U))).re
       rw [hBflip]
       exact hA₀
-    rw [hp] at hz
     refine ⟨F, F', hF, hF', Matrix.le_iff.mp htot, hA₀, hB₁, ?_, ?_⟩
     · change (trace (A * (U * F * U))).re = _
       rw [hAflip]

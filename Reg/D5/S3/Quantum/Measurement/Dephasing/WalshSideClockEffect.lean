@@ -34,7 +34,7 @@ private def erased : Realization signature :=
 private abbrev arena : Arena where
   signature := signature
   Law R := ∀ {d : ℕ} (U : Op d) (L : ℝ) (A : Op d),
-    A.PosDef → A.trace = 1 → 1 < L → Uᴴ = U → U * U = 1 →
+    A.PosSemidef → (A + U * A * U).PosDef → 1 ≤ L → Uᴴ = U → U * U = 1 →
     (BalancedAcceptance A (U * A * U) L ↔ ¬ (R.readout () ⟨d, ⟨U, L⟩⟩ A).PosDef)
 
 private def swap : Op 2 := !![0, 1; 1, 0]
@@ -50,21 +50,20 @@ private theorem swap_involution : swap * swap = 1 := by
   fin_cases i <;> fin_cases j <;>
     norm_num [swap, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply]
 
-private theorem matched_pos : matched.PosDef := by
-  apply PosDef.diagonal
-  intro i
-  fin_cases i <;> norm_num [Complex.pos_iff]
-
 private theorem uniform_pos : uniform.PosDef := by
   apply PosDef.diagonal
   intro i
   fin_cases i <;> norm_num [Complex.pos_iff]
 
-private theorem matched_trace : matched.trace = 1 := by
-  norm_num [matched, trace_diagonal, Fin.sum_univ_two]
+private theorem swap_uniform : swap * uniform * swap = uniform := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [uniform, swap, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul, dotProduct,
+      diagonal_apply]
 
-private theorem uniform_trace : uniform.trace = 1 := by
-  norm_num [uniform, trace_diagonal, Fin.sum_univ_two]
+private theorem uniform_cover : (uniform + swap * uniform * swap).PosDef := by
+  rw [swap_uniform]
+  exact uniform_pos.add uniform_pos
 
 private theorem matched_boundary : ¬ ((2 : ℝ) • matched - swap * matched * swap).PosDef := by
   intro hp
@@ -74,18 +73,13 @@ private theorem matched_boundary : ¬ ((2 : ℝ) • matched - swap * matched * 
     Complex.real_smul, Complex.pos_iff] at hz
 
 private theorem uniform_obstruction : ((2 : ℝ) • uniform - swap * uniform * swap).PosDef := by
-  have hh : (2 : ℝ) • uniform - swap * uniform * swap = uniform := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [uniform, swap, Matrix.mul_apply, Fin.sum_univ_two, Matrix.vecMul, dotProduct,
-        diagonal_apply, Complex.real_smul]
-  rw [hh]
+  rw [swap_uniform, two_smul, add_sub_cancel_right]
   exact uniform_pos
 
 private theorem erased_fails : ¬ arena.Law erased := by
   intro h
-  have hc := h swap 2 uniform uniform_pos uniform_trace (by norm_num) swap_hermitian swap_involution
-  exact (accepting_effects_iff swap 2 uniform uniform_pos uniform_trace (by norm_num)
+  have hc := h swap 2 uniform uniform_pos.posSemidef uniform_cover (by norm_num) swap_hermitian swap_involution
+  exact (accepting_effects_iff swap 2 uniform uniform_pos.posSemidef uniform_cover (by norm_num)
     swap_hermitian swap_involution).mp
     (hc.mpr (by
       intro hzero
