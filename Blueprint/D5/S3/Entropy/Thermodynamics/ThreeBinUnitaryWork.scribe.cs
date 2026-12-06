@@ -14,7 +14,7 @@ internal sealed class ThreeBinUnitaryWorkDocument : IScribeDocumentDefinition
                 DescribeRole.Definition),
             Node("gibbs", "Gibbs", "Calibrated thermal preparation",
                 "The initial probability of level n is (1−q)qⁿ for 0<q<1. The initial and final Hamiltonians have the same equally spaced number spectrum. Frequencies below count all preparations, including runs with other energy changes. The work convention and the probability formula are those of Talkner, Lutz and Hänggi, equations (8)–(11).",
-                DescribeRole.Definition, AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/StatisticalMechanics/talknerlutzhanggi2007quantumwork"))),
+                DescribeRole.Definition, AssessedProvenance.FromLiterature(LibraryNoteRef.Create("D5/L/Observer/talknerlutzhanggi2007quantumwork"))),
             Node("bins", "bins", "The three measured bins",
                 "X, Y and Z are the unconditional probabilities for integer work 0, +1 and −2 respectively. The missed probability is L=1−X−Y−Z. Reversing the Gibbs weight on each transition gives the reverse missed probability R=1−X−qY−Z/q². Both quantities are reconstructed from the same three frequencies.",
                 DescribeRole.Definition),
