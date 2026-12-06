@@ -81,16 +81,13 @@ internal sealed class PrellbergFivePartDocument : IScribeDocumentDefinition
                         "For k positive digits, subtract one from each to obtain L(k,4), "
                         + "the weakly increasing k-tuples in [0,4]. The local tilings for "
                         + "k=1,2,3,4 have respectively 1,3,7,14 chains of five points. "
-                        + "The k=4 tiling divides according to whether the largest coordinate "
-                        + "is at most two, equals three, or equals four. The first region is "
-                        + "L(4,2), conjugate to L(2,4), and the remaining two are copies of "
-                        + "L(3,3) and L(3,4) with the last coordinate fixed. The latter two "
-                        + "are the a=5 slices of Drew Armstrong’s Lattice Points and Rational "
-                        + "q-Catalan Numbers, Section 10, Definition 10.1 and the verified "
-                        + "a=5 case of Conjecture 10.2 (DOI 10.1007/s00026-026-00819-9). "
-                        + "The explicit finite tables cover each valid digit tuple, preserve "
-                        + "the occupied positions, and give consecutive unit-rank covers. "
-                        + "Every vertex of a local chain returns the same chain index.")),
+                        + "Each choice of occupied positions gets its own copy of the tiling. "
+                        + "In the four-digit table the largest digit can change along a chain. "
+                        + "For example, one chain starts at (2,2,3,3) and then visits "
+                        + "(2,2,3,4), (2,2,3,5), (2,2,4,5), and (2,2,5,5) in digit coordinates. "
+                        + "Each valid tuple occurs once. Its lookup entry is five times the "
+                        + "chain index plus its position, both counted from zero. Each step "
+                        + "increments one positive digit by one and preserves the occupied positions.")),
                     Paragraph(Text(
                         "Lifting preserves the block of each coordinate and hence the selected "
                         + "positive block. The digits recover the local vertex, and the inactive "
@@ -110,8 +107,9 @@ internal sealed class PrellbergFivePartDocument : IScribeDocumentDefinition
                         + "Write S(r,d) for the sum of q^(jd) over 0≤j<r and let H be the "
                         + "sum of q^r over the starts of the remaining five-vertex chains. "
                         + "The rank polynomial is S(C,1)+S(5,1)H and the transported polynomial "
-                        + "is S(C,5)+S(5,C)H. The geometric-series identity "
-                        + "S(5,1)S(C,5)=S(C,1)S(5,C) proves the desired cross multiplication."))),
+                        + "is S(C,5)+S(5,C)H. Applying the geometric-series formula "),
+                        Ref("D5/S3/Combinatorics/Compositions/PrellbergFourPart.series_mul_step"),
+                        Text(" gives S(5,1)S(C,5)=S(C,1)S(5,C), which proves the cross multiplication."))),
                 DescribeRole.Theorem))));
 
     private static Formula Parenthesized(Formula value) => Seq(Open, value, Close);

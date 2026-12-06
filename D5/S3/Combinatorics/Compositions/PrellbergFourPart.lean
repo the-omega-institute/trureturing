@@ -357,7 +357,7 @@ theorem series_four (d : ℕ) :
     series 4 d = 1 + X ^ d + X ^ (2 * d) + X ^ (3 * d) := by
   simp [series, Fin.sum_univ_succ, add_assoc]
 
-private theorem series_mul_step (r d : ℕ) :
+theorem series_mul_step (r d : ℕ) :
     series r d * (X ^ d - 1) = X ^ (r * d) - 1 := by
   rw [series, Fin.sum_univ_eq_sum_range (fun i => (X : ℤ[X]) ^ (i * d)) r]
   have h := geom_sum_mul ((X : ℤ[X]) ^ d) r

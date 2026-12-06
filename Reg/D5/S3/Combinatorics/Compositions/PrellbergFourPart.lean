@@ -18,6 +18,80 @@ open scoped BigOperators
 
 noncomputable section
 
+namespace SeriesMulStep
+
+abbrev signature : Signature :=
+  Reg.Support.SingleDependentReadout.signature ℕ (fun _ => ℕ) (fun _ => ℤ[X])
+
+def actual : Realization signature :=
+  realize signature (fun _ r d => series r d) (fun e => nomatch e)
+
+def rejected : Realization signature :=
+  realize signature (fun _ _ _ => 0) (fun e => nomatch e)
+
+abbrev arena : Arena where
+  signature := signature
+  Law R := ∀ (r d : ℕ), R.readout () r d * (X ^ d - 1) = X ^ (r * d) - 1
+
+private theorem rejected_law : ¬ arena.Law rejected := by
+  intro h
+  have he := congrArg (eval (0 : ℤ)) (h 1 1)
+  norm_num [rejected, realize, eval_mul, eval_sub, eval_pow] at he
+
+private theorem dependence : ObservationalDependence signature actual := by
+  intro role
+  cases role
+  refine ⟨2, 0, 1, ?_⟩
+  change series 2 0 ≠ series 2 1
+  intro h
+  have he := congrArg (eval (0 : ℤ)) h
+  norm_num [series, Fin.sum_univ_succ, eval_add, eval_pow] at he
+
+def sourceRegistration : Registration arena (type_of% @series_mul_step) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@series_mul_step, rejected, rejected_law⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity arena.Law actual rejected
+    rejected_law
+  dependence := dependence
+
+def registration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@series_mul_step) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Combinatorics.Compositions.PrellbergFourPart.series_mul_step.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Compositions.PrellbergFourPart.SeriesMulStep.sourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena⟩
+  objectArena := .source ⟨arena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena ⟨sourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature (fun _ r d => series r d) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Compositions.PrellbergFourPart
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 1
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end SeriesMulStep
+
 abbrev signature :=
   Reg.Support.SingleDependentReadout.signature Unit (fun _ => ℕ) (fun _ => ℤ[X])
 

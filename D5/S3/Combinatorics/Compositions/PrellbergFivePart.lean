@@ -13,7 +13,7 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Combinatorics.Compositions.PrellbergFivePart
 
-open PrellbergFourPart (series)
+open PrellbergFourPart (series series_mul_step)
 open Polynomial
 open scoped BigOperators
 open CylindricPartition.LiUncuDefs (gauss)
@@ -172,21 +172,6 @@ private def LocalGood (u : Local) : Prop :=
     localRank (localPath u j) = localRank (localPath u 0) + j.val) ∧
   ∀ j : Fin 4, ∀ i, localPath u j.castSucc i ≤ localPath u j.succ i
 
--- Exhaustiveness and the indexed chain laws are checked separately so each
--- local chain is checked only once.
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-private theorem local_cover (u : Local) (h : LocalValid u) :
-    localPath u (localPosition u) = u := by
-  have hv : u = ![u 0, u 1, u 2, u 3] := by
-    funext i
-    fin_cases i <;> simp
-  rw [hv] at h ⊢
-  suffices cert : ∀ a b : Fin 6, ∀ c d : Fin 6, LocalValid ![a,b,c,d] →
-      localPath ![a,b,c,d] (localPosition ![a,b,c,d]) = ![a,b,c,d] from cert _ _ _ _ h
-  intro a b
-  fin_cases a <;> fin_cases b <;> decide
-
 private def IndexedGood (a : Fin 64) : Prop :=
   (∀ j, (∀ i, indexedPath a j i = 0 ↔ indexedPath a 0 i = 0) ∧
     LocalValid (indexedPath a j) ∧ localIndex (indexedPath a j) = a ∧
@@ -199,12 +184,21 @@ private instance (a : Fin 64) : Decidable (IndexedGood a) := by
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem indexed_good (a : Fin 64) : IndexedGood a := by
-  fin_cases a <;> decide
-
 private theorem local_good (u : Local) (h : LocalValid u) : LocalGood u := by
-  have hc := local_cover u h
-  have hg := indexed_good (localIndex u)
+  -- Check the lookup and chain laws separately, then transport the laws to u.
+  have hc : localPath u (localPosition u) = u := by
+    have hv : u = ![u 0, u 1, u 2, u 3] := by
+      funext i
+      fin_cases i <;> simp
+    rw [hv] at h ⊢
+    suffices cover : ∀ a b c d : Fin 6, LocalValid ![a, b, c, d] →
+        localPath ![a, b, c, d] (localPosition ![a, b, c, d]) = ![a, b, c, d] from
+      cover _ _ _ _ h
+    intro a b
+    fin_cases a <;> fin_cases b <;> decide
+  have indexedGood (a : Fin 64) : IndexedGood a := by
+    fin_cases a <;> decide
+  have hg := indexedGood (localIndex u)
   refine ⟨⟨localPosition u, hc⟩, ?_, hg.2⟩
   intro j
   refine ⟨?_, (hg.1 j).2⟩
@@ -494,15 +488,8 @@ private theorem residual_positive {L : ℕ} {p : Cut} (hp : Lattice L p)
   have h2 := hp.1 (show (2 : Fin 4) ≤ 3 by decide)
   exact hc ⟨by omega, by omega, Or.inl (by omega)⟩
 
--- At width five the last two coordinates occupy the same positive block.
--- The right column of the two-coordinate tiling fixes the fourth digit.
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem local_right_column (d : Fin 6) (hd : d ≠ 0) (j : Fin 5) :
-    localPath ![0,0,d,5] j 3 = 5 := by
-  revert j hd
-  fin_cases d <;> decide
-
 private theorem correction_closed {L : ℕ} {p : Cut} (hp : Lattice L p)
     (hmin : 5 ≤ L) (hb : 0 < chosen p) (hc : Correction L p)
     (j : Fin 5) : Correction L (select p j) := by
@@ -557,8 +544,11 @@ private theorem correction_closed {L : ℕ} {p : Cut} (hp : Lattice L p)
             · simp [encode, hy, hchoice, block]
             · simp [encode, hblock, hchoice, d]
             · simp [encode, hchoice, hw, hL, block]
-          have hcol := local_right_column d hd j
-          simp [select, lift, henc, hcol, hchoice, hL]
+          -- The right column of the two-coordinate tiling fixes the fourth digit.
+          have rightColumn (a : Fin 6) : a ≠ 0 → ∀ k : Fin 5,
+              localPath ![0, 0, a, 5] k 3 = 5 := by
+            fin_cases a <;> decide
+          simp [select, lift, henc, rightColumn d hd j, hchoice, hL]
         · have he : block (p 3) ≠ chosen p := by
             rw [hw, hchoice]
             unfold block
@@ -784,13 +774,6 @@ private theorem residual_weights {L : ℕ} (hmin : 5 ≤ L) (hmod : L % 5 = 0)
   refine ⟨hr, ?_⟩
   simp only [pointStatistic, ite_eq_right ((anchor_path hmin hmod a).2 j),
     h.2.2.1, a.property.2, hr, Nat.add_sub_cancel_left]
-
-private theorem series_mul_step (r d : ℕ) :
-    series r d * (X ^ d - 1) = X ^ (r * d) - 1 := by
-  rw [series, Fin.sum_univ_eq_sum_range (fun i => (X : ℤ[X]) ^ (i * d)) r]
-  have h := geom_sum_mul ((X : ℤ[X]) ^ d) r
-  simp only [← pow_mul, Nat.mul_comm d] at h
-  exact h
 
 private theorem chainSeries (C : ℕ) :
     series 5 1 * series C 5 = series C 1 * series 5 C := by
