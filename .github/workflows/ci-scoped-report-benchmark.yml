@@ -54,6 +54,10 @@ jobs:
             Meta/analysis-toolchain/mise.toml
             Meta/benchmark-cache-keys/mise.toml
             Meta/benchmark-producer-inputs/mise.toml
+            Meta/report-prepare/mise.toml
+            Meta/report-prepare-workspace/mise.toml
+            .config/mise/conf.d/reg-interface.toml
+            .config/mise/conf.d/reg-workspace.toml
       - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
         with:
           version: 2026.11.12
@@ -100,7 +104,7 @@ jobs:
             lean-report-inputs.json
           sparse-checkout-cone-mode: false
       - name: Retain the candidate tools pin and input manifests
-        id: inputs
+        id: candidate_inputs
         env:
           REQUESTED_SHA: ${{ inputs.candidate_sha }}
         run: |
@@ -111,6 +115,7 @@ jobs:
           overlay=(Meta/FILEMAP.toml lean-report-inputs.json)
           if [[ -n "$REQUESTED_SHA" || -f Meta/tools-release.json ]]; then
             overlay+=(Meta/tools-release.json)
+            echo "aggregate=true" >> "$GITHUB_OUTPUT"
           fi
           sha256sum "${overlay[@]}" > "$RUNNER_TEMP/bench/overlay.sha256"
           cp "${overlay[@]}" "$RUNNER_TEMP/bench/"
@@ -185,6 +190,7 @@ jobs:
           mise -C "$RUNNER_TEMP/benchmark-controller/Meta/benchmark-producer-inputs" exec http:trureturing-benchmark-producer-inputs -- trureturing-benchmark-producer-inputs bind-comparison \
             "$RUNNER_TEMP/benchmark-candidate" "$CANDIDATE_SHA" "$GITHUB_WORKSPACE" "$HISTORICAL_HEAD" "$RUNNER_TEMP/bench" "$BENCHMARK_CHRONO_CI" "$GITHUB_SHA" ordinary
       - name: Install the integration preview into the historical checkout
+        if: steps.candidate_inputs.outputs.aggregate == 'true'
         run: |
           if [[ -f "$RUNNER_TEMP/bench/tools-release.json" ]]; then
             cp "$RUNNER_TEMP/bench/tools-release.json" Meta/tools-release.json
@@ -193,12 +199,15 @@ jobs:
           python3 .github/scripts/install-tools.py --cache-revision HEAD^1
           python3 -c 'import sys; assert sys.version_info >= (3, 12)'
       - name: Build the candidate report consumers
+        if: steps.candidate_inputs.outputs.aggregate == 'true'
         run: |
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Cli/StrataLint.Cli.csproj
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Scribe/StrataLint.Scribe.csproj
           make -C tools dotnet DOTNET_PROJECT=tools/StrataLint.Lean/StrataLint.Lean.csproj
           echo "STRATALINT_LEAN_PRODUCER_DLL=$PWD/tools/StrataLint.Lean/bin/Release/net10.0/StrataLint.Lean.dll" >> "$GITHUB_ENV"
       - name: Shut down candidate .NET build servers and record elapsed time
+        env:
+          CANDIDATE_AGGREGATE: ${{ steps.candidate_inputs.outputs.aggregate }}
         run: |
           cat > "$RUNNER_TEMP/stop-build-servers.py" <<'PYTHON'
           import json
@@ -242,7 +251,9 @@ jobs:
           if result.returncode or after:
               raise SystemExit(result.returncode or 1)
           PYTHON
-          python3 "$RUNNER_TEMP/stop-build-servers.py" candidate
+          if [[ "$CANDIDATE_AGGREGATE" == true ]]; then
+            python3 "$RUNNER_TEMP/stop-build-servers.py" candidate
+          fi
       - name: Reconstruct the reviewed candidate scope
         if: inputs.candidate_sha != ''
         run: python3 -B tools/benchmarks/scoped_report.py plan --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
@@ -275,6 +286,22 @@ jobs:
         run: |
           mise -C "$RUNNER_TEMP/benchmark-controller/Meta/analysis-toolchain" exec http:trureturing-lean-toolchain http:elan-init -- \
             /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Install the independently released preparation workspace and driver
+        if: inputs.candidate_sha == ''
+        env:
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}
+        run: |
+          control="$RUNNER_TEMP/benchmark-controller"
+          export MISE_CEILING_PATHS="$control"
+          profile="$control/Meta/report-prepare-workspace"
+          workspace=$(mise -C "$profile" exec http:trureturing-compiled-judge-runtime -- which trureturing-compiled-judge-runtime)
+          test -x "$workspace"
+          echo "BENCHMARK_PREPARE_WORKSPACE=$workspace" >> "$GITHUB_ENV"
+          mise -C "$control/Meta/report-prepare" install http:trureturing-report-prepare
+          config="$control/.config/mise/conf.d"
+          MISE_OVERRIDE_CONFIG_FILENAMES=reg-interface.toml mise -C "$config" install http:trureturing-interface-inventory
+          MISE_OVERRIDE_CONFIG_FILENAMES=reg-workspace.toml mise -C "$config" install http:trureturing-reg-workspace
       - name: Start measuring compiler preparation
         run: python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-start"
       - uses: actions/cache/restore@v5
@@ -292,11 +319,28 @@ jobs:
           PATH="$BENCHMARK_DEPENDENCY_BIN:$PATH" trureturing-dependency-cache restore --repository "$GITHUB_WORKSPACE" --dependency-key "$DEPENDENCY_KEY" --dependency-outcome "$DEPENDENCY_OUTCOME"
           python3 tools/scripts/worktree/lean_module_cache.py --repository "$PWD" restore --lake-seed --targets-file "$RUNNER_TEMP/bench/targets"
       - name: Prepare shared compiler inputs and time the candidate report additions
+        env:
+          REQUESTED_SHA: ${{ inputs.candidate_sha }}
+          MISE_ACTIVATE_AGGRESSIVE: '1'
+          MISE_TRUSTED_CONFIG_PATHS: ${{ runner.temp }}:${{ github.workspace }}
         run: |
-          bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$RUNNER_TEMP/bench"
+          area="$RUNNER_TEMP/bench"
+          if [[ -n "$REQUESTED_SHA" ]]; then
+            bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$area"
+          else
+            control="$RUNNER_TEMP/benchmark-controller"
+            prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" which trureturing-report-prepare --tool http:trureturing-report-prepare)
+            "$prepare" benchmark --area "$area" --workspace "$BENCHMARK_PREPARE_WORKSPACE" --controller "$control"
+            echo "BENCHMARK_PREPARED_CONFIG_READER=$prepare" >> "$GITHUB_ENV"
+          fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
       - name: Produce and validate immutable reference shards
-        run: python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
+        run: |
+          reader=()
+          if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
+            reader=("$BENCHMARK_PREPARED_CONFIG_READER" with-prepared-config --area "$RUNNER_TEMP/bench" --)
+          fi
+          "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py seed --area "$RUNNER_TEMP/bench" --scope "$SCOPE"
       - uses: actions/upload-artifact@v6
         id: full
         with:
@@ -323,17 +367,21 @@ jobs:
           BENCH_REMOTE_ID: ${{ steps.full.outputs.artifact-id }}
           BENCH_PARTIAL_ID: ${{ steps.partial.outputs.artifact-id }}
         run: |
+          reader=()
+          if [[ -n "${BENCHMARK_PREPARED_CONFIG_READER:-}" ]]; then
+            reader=("$BENCHMARK_PREPARED_CONFIG_READER" with-prepared-config --area "$RUNNER_TEMP/bench" --)
+          fi
           args=(round --area "$RUNNER_TEMP/bench" --scope "$SCOPE" --repeat "$REPEAT" --evidence "$RUNNER_TEMP/results")
           if [[ "$REQUEST_CGROUP" == true ]]; then
-            /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure tools/benchmarks/scoped_report.py "${args[@]}"
+            "${reader[@]}" /usr/bin/python3 -I -B "$RUNNER_TEMP/report-resource-service.py" measure tools/benchmarks/scoped_report.py "${args[@]}"
           else
-            python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
+            "${reader[@]}" python3 -B tools/benchmarks/scoped_report.py "${args[@]}"
           fi
       - name: Fetch the selected measurement protocol for the historical tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: the-omega-institute/trureturing-tools
-          ref: ${{ steps.inputs.outputs.historical_protocol }}
+          ref: ${{ steps.candidate_inputs.outputs.historical_protocol }}
           path: benchmark-historical-protocol
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -343,7 +391,7 @@ jobs:
             /tools/benchmarks/cgroup_launch.c
       - name: Install the original published tools on the same runner
         env:
-          HISTORICAL_PROTOCOL: ${{ steps.inputs.outputs.historical_protocol }}
+          HISTORICAL_PROTOCOL: ${{ steps.candidate_inputs.outputs.historical_protocol }}
         run: |
           protocol="$RUNNER_TEMP/benchmark-historical-protocol"
           mv benchmark-historical-protocol "$protocol"

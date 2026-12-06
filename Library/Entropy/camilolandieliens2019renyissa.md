@@ -10,6 +10,7 @@ strata_touched:
   - D5/S3/Quantum/Thermal/GaussianRenyiStrongSubadditivity
   - D5/S3/Quantum/Analysis/BosonicRenyiStieltjes
   - D5/S3/Quantum/Analysis/FermionicRenyiStieltjes/PositiveKernel
+  - D5/S3/Quantum/Thermal/FermionicRenyiMatrixSSA
   - D5/S3/Quantum/Analysis/BosonicRenyiStieltjes/PoissonWeight
 license: citation-only
 triage: anchor
@@ -108,9 +109,20 @@ endpoint gives |λ|=1, zero modes are immediate, and evenness gives
 negative λ.
 
 The scalar theorem supplies the positive kernel for the fermionic
-matrix problem; it does not by itself prove the principal-submatrix
-entropy inequality, the balanced transfer, or the limiting orders
-zero and one. These remain separate obligations of
+matrix problem. `FermionicRenyiMatrixSSA` defines the entropy of a finite
+Hermitian contraction as half the sum of hα over its entire spectrum.
+Its determinant mixture is half the integral of
+wα(x)[log det(I+xH)+log det(I−xH)], plus (dim H)log 2/2.
+Unitary spectral diagonalization gives the two determinant products.
+For pairwise disjoint arbitrary principal index sets, the original
+`GaussianRenyiStrongSubadditivity.log_koteljanskii` applies directly to
+both common global positive definite pencils; positive integration
+and cancellation of dimensions give strong subadditivity.
+The matrix theorem includes eigenvalues ±1, empty index sets and
+arbitrary finite dimensions, with no commutativity assumption.
+The actual Gaussian CAR density-operator entropy correspondence,
+balanced transfer and limiting orders zero and one remain separate
+formalization obligations of
 [Request #1410](https://github.com/the-omega-institute/trureturing-requests/issues/1410).
 The related scalar resolvent formula in Ferro, Pfeiffer and Spitzer
 ([arXiv:2404.07068v1](https://arxiv.org/abs/2404.07068v1)) predates this

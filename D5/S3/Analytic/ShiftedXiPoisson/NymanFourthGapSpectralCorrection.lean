@@ -28,7 +28,7 @@ open NymanFourthGapSpectralTransfer (fourthGap_uniform_spectral_error)
 open NymanFourthGapLatticeCorrection (fourthGap_lattice_first_correction)
 open scoped BigOperators
 
-private theorem rate_second_order (a : ℝ) {k : ℕ} (hk : 0 < k) :
+theorem rate_second_order (a : ℝ) {k : ℕ} (hk : 0 < k) :
     |rate a k - 1 - a / (k : ℝ)| ≤
       (|a| ^ 2 * Real.exp |a|) / (k : ℝ) ^ 2 := by
   have hkR : (0 : ℝ) < k := by exact_mod_cast hk

@@ -98,11 +98,13 @@ endif
 
 report_prepare_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml)))
 report_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard Meta/tools-release.json),,$(wildcard Meta/scoped-report-workspace/mise.toml))
+protected_report_inspector := $(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(wildcard Meta/protected-report-inspector/mise.toml),$(wildcard Meta/scoped-report-workspace/mise.toml))
+protected_report_workspace := $(if $(wildcard Meta/tools-release.json),,$(protected_report_inspector))
 current_admission := $(wildcard Meta/current-admission/mise.toml)
 standalone_test := $(if $(wildcard Meta/tools-release.json),,$(current_admission))
 frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/frozen-refresh-workspace/mise.toml),$(wildcard Meta/frozen-membership/mise.toml)))
 deposit_workspace := $(and $(report_workspace),$(report_prepare_workspace),$(wildcard Meta/lean-deposit-standalone/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
-$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(report_workspace),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_workspace)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -303,15 +305,16 @@ ifneq ($(wildcard Meta/lean-report-slot/mise.toml),)
 lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-slot run
 endif
 lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
+lean-report-scoped: report_inspector := $(if $(protected_report_inspector),MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector,mise)
 lean-report-scoped:
-ifneq ($(strip $(STRATALINT_REPORT_FACT_SELECTION)),)
-	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
-else ifneq ($(report_workspace),)
+ifneq ($(or $(protected_report_workspace),$(report_workspace)),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
-	  mise exec http:trureturing-lean-report -- "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
+	  $(report_inspector) exec http:trureturing-lean-report -- /usr/bin/env -C "$(CURDIR)" "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
+else ifneq ($(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(or $(filter-out undefined,$(origin STRATALINT_SCOPED_REPORT_DRIVER)),$(if $(protected_report_inspector),,1))),)
+	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
 else
-	@mise exec http:trureturing-lean-report -- $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
-		trureturing-lean-report produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
+	@$(report_inspector) exec http:trureturing-lean-report -- /usr/bin/env -C "$(CURDIR)" $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
+		$(if $(protected_report_inspector),"$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector exec http:trureturing-lean-report -- /usr/bin/which trureturing-lean-report)",trureturing-lean-report) produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
 		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
 		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
 endif
@@ -418,12 +421,77 @@ worktree:
 	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-allocator exec http:chrono-worktree -- /usr/bin/env -C "$$PWD" chrono-worktree allocate --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$ALLOCATE_LOW_DISK" \
 	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude
 else
-worktree: | install-tools
-worktree:
-	@/bin/bash tools/scripts/worktree-init.sh "$(KIND)" "$(NAME)" "$(WORKTREE_DEST)" "$(BASE)" "$${WORKTREE_ALLOW_LOW_DISK}"
+worktree: export ALLOCATE_KIND := $(value KIND)
+worktree: export ALLOCATE_NAME := $(value NAME)
+worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(value NAME))
+worktree: export ALLOCATE_BASE := $(value BASE)
+worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
+worktree: export WORKTREE_SUBMAKE := $(MAKE)
+WORKTREE_PROFILE_SUFFIX := $(if $(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),,/source)
+worktree: export WORKTREE_COMPONENT_TOOL := $(if $(WORKTREE_PROFILE_SUFFIX),cargo:chrono-harness/chrono-harness-worktree,http:chrono-worktree)
+worktree: export WORKTREE_MATERIALIZED_PROFILE := Meta/worktree-allocator/materialized$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_FRESH_PROFILE := Meta/worktree-allocator/fresh$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_REGISTERED_PROFILE := Meta/worktree-allocator/resume$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_REG_ARGUMENT := WORKTREE_REG_VERIFIER=$(if $(TRURETURING_REG_MANIFEST),$(value TRURETURING_REG_MANIFEST),trureturing-reg-manifest)
 worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
+worktree:
+	@case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/admission; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-allocator/admission/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree allocation-admission \
+	  --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
+	  --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" --minimum-available-percent 5 \
+	  --low-disk-remedy 'run make -C tools clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "Meta/worktree-allocator/dispatch$(WORKTREE_PROFILE_SUFFIX)" exec "$$WORKTREE_COMPONENT_TOOL" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree allocate-contributor \
+	  --host-root . --routes Meta/worktree-allocator/contributors.json --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" \
+	  --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK"
+
+.PHONY: worktree-legacy-allocate
+worktree-legacy-allocate: worktree-legacy-backend-tools
+	@/bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
+
+.PHONY: worktree-resume-manifest
+worktree-resume-manifest:
+	@test ! -e tools && test ! -L tools
+	@test -f .config/mise/conf.d/reg-interface.toml
+	@jq -n --rawfile root_manifest lake-manifest.json --rawfile reg_manifest Reg/lake-manifest.json \
+	  --rawfile reg_lakefile Reg/lakefile.toml '$$ARGS.named' | "$$WORKTREE_REG_VERIFIER"
+
+.PHONY: worktree-legacy-backend-tools
+worktree-legacy-backend-tools: | install-tools
 endif
+
+.PHONY: worktree-maintenance-status
+worktree-maintenance-status:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-status exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-status --host-root .
+
+.PHONY: worktree-maintenance-run
+ifeq ($(WORKTREE_CLEANUP),legacy)
+worktree-maintenance-run: | install-tools
+	@$(MAKE) --no-print-directory -C tools worktree-maintenance-run WORKTREE_CLEANUP=legacy
+else
+worktree-maintenance-run:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-run exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --summary
+endif
+
+.PHONY: worktree-maintenance-install
+ifeq ($(WORKTREE_CLEANUP),legacy)
+worktree-maintenance-install: | install-tools
+	@$(MAKE) --no-print-directory -C tools worktree-maintenance-install WORKTREE_CLEANUP=legacy
+else
+worktree-maintenance-install:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-install exec http:chrono-worktree http:chrono-distribution -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-install --host-root . --label-prefix org.trureturing.worktree-maintenance --worker-pin .config/mise/conf.d/chrono-worktree.toml
+endif
+
+.PHONY: worktree-maintenance-notify
+worktree-maintenance-notify:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-notify exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
+
+.PHONY: worktree-maintenance-uninstall
+worktree-maintenance-uninstall:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-uninstall exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.trureturing.worktree-maintenance
 
 .PHONY: worktree-historical
 worktree-historical: export HISTORICAL_COMMIT := $(value COMMIT)
@@ -433,8 +501,15 @@ worktree-historical:
 	@mise exec http:chrono-worktree -- chrono-worktree checkout-detached --host-root . --commit "$$HISTORICAL_COMMIT" --path "$$HISTORICAL_DESTINATION"
 
 ifeq ($(WORKTREE_PROTOCOL),legacy)
-worktree-pending: | install-tools
-	@python3 -B tools/scripts/worktree/worktree_protocol.py pending
+worktree-pending:
+	@case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-pending/legacy; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-pending/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree agent-pending --host-root . --stale-key worktreeStaleHead \
+	  --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
+	  --tree-hint 'maintain: cd {path}; make worktree-checkpoint MESSAGE=FILE; release: make worktree-stale WORKTREE_PATH={path}; remove: make worktree-remove NAMES={name}' \
+	  --incomplete-hint 'incomplete view: inspect unknown paths; maintain in the selected tree with make worktree-checkpoint MESSAGE=FILE; release with make worktree-stale WORKTREE_PATH=DIR; remove with make worktree-remove NAMES="DIR". Supply a supported session identity when unknown.'
 else
 worktree-pending:
 	@mise -C Meta/worktree-pending exec http:chrono-worktree -- chrono-worktree agent-pending --host-root "$$PWD" --stale-key worktreeStaleHead \
@@ -448,6 +523,7 @@ worktree-publish: export PUBLICATION_COMMIT := $(if $(COMMIT),$(value COMMIT),HE
 worktree-finalize: export FINALIZATION_JOINED := $(if $(WRITERS_JOINED),$(value WRITERS_JOINED),0)
 worktree-return worktree-stale: export STALE_PATH := $(value WORKTREE_PATH)
 
+worktree_protocol = mise exec http:chrono-worktree -- chrono-worktree
 ifneq ($(WORKTREE_PROTOCOL),legacy)
 worktree_protocol = trap '$(MAKE) --no-print-directory worktree-pending >/dev/null || :' EXIT; mise exec http:chrono-worktree -- chrono-worktree
 worktree-checkpoint:
@@ -456,19 +532,41 @@ worktree-publish:
 	@$(worktree_protocol) publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
 worktree-finalize:
 	@$(worktree_protocol) finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED"
+else
+checkpoint_pending = $(MAKE) --no-print-directory worktree-pending
+worktree-checkpoint:
+	@trap '$(checkpoint_pending) >/dev/null || :' EXIT; \
+	case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-checkpoint/legacy; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-checkpoint/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree checkpoint --host-root . --message-file "$$CHECKPOINT_MESSAGE" --summary
+publish_pending = $(MAKE) --no-print-directory worktree-pending
+worktree-publish:
+	@trap '$(publish_pending) >/dev/null || :' EXIT; \
+	case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-publish/legacy; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-publish/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree publish --host-root . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT" --summary
+finalize_pending = $(MAKE) --no-print-directory worktree-pending
+worktree-finalize:
+	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; \
+	trap '$(finalize_pending) >/dev/null || :' EXIT; \
+	case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/worktree-finalize/legacy; tool=http:chrono-worktree ;; \
+	  *) profile=Meta/worktree-finalize/legacy/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree finalize --host-root . --branch "$$PUBLICATION_BRANCH" --writers-joined "$$FINALIZATION_JOINED" --summary
+endif
+
+ifeq ($(WORKTREE_PROTOCOL),legacy)
+ifeq ($(filter Darwin/arm64 Linux/x86_64,$(shell uname -s)/$(shell uname -m)),)
+worktree-return worktree-stale: worktree_protocol = mise -C Meta/worktree-stale/source exec cargo:chrono-harness/chrono-harness-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree
+endif
+endif
 worktree-return worktree-stale:
 	@$(worktree_protocol) mark-stale --host-root . --path "$$STALE_PATH"
-else
-$(WORKTREE_PROTOCOL_TARGETS): | install-tools
-worktree-checkpoint:
-	@python3 -B tools/scripts/worktree/worktree_protocol.py checkpoint --path . --message-file "$$CHECKPOINT_MESSAGE"
-worktree-publish:
-	@python3 -B tools/scripts/worktree/worktree_protocol.py publish --path . --branch "$$PUBLICATION_BRANCH" --commit "$$PUBLICATION_COMMIT"
-worktree-finalize:
-	@test "$$FINALIZATION_JOINED" = 1 || { echo 'Host must join this task writers before finalization' >&2; exit 64; }; python3 -B tools/scripts/worktree/worktree_protocol.py finalize --path . --branch "$$PUBLICATION_BRANCH" --writers-joined
-worktree-return worktree-stale:
-	args=(worktree stale); if test -n "$$STALE_PATH"; then args+=(--path "$$STALE_PATH"); fi; dotnet run --project tools/StrataLint.Cli/StrataLint.Cli.csproj --configuration Release -- "$${args[@]}"
-endif
 
 unexport NAMES
 ifneq ($(filter worktree-clean,$(MAKECMDGOALS)),)
@@ -502,8 +600,6 @@ pr-open:
 	  --timeout-seconds "$${WATCH_TIMEOUT_SECONDS:-$${PR_WATCH_TIMEOUT_SECONDS:-4200}}" \
 	  --interval-seconds "$${WATCH_INTERVAL_SECONDS:-$${PR_WATCH_INTERVAL_SECONDS:-10}}"
 
-# The legacy waiter loads the tools bundle only when explicitly selected.
-ifneq ($(PR_WATCH_EVENTS),legacy)
 pr-watch: export WATCH_PR_NUMBER := $(value PR)
 pr-watch: export WATCH_EXPECTED_HEAD := $(value HEAD_SHA)
 pr-watch: export WATCH_TIMEOUT := $(if $(WATCH_TIMEOUT_SECONDS),$(value WATCH_TIMEOUT_SECONDS),$(if $(PR_WATCH_TIMEOUT_SECONDS),$(value PR_WATCH_TIMEOUT_SECONDS),4200))
@@ -511,11 +607,16 @@ pr-watch: export WATCH_BASE := $(if $(PR_OPEN_BASE),$(value PR_OPEN_BASE),dev)
 pr-watch: export WATCH_REPOSITORY := $(if $(PR_OPEN_REPO),$(value PR_OPEN_REPO),the-omega-institute/trureturing)
 pr-watch: export WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(if $(PR_WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS),10))
 pr-watch: export WATCH_API_TIMEOUT := $(if $(PR_OPEN_TIMEOUT_SECONDS),$(value PR_OPEN_TIMEOUT_SECONDS),60)
+ifeq ($(PR_WATCH_EVENTS),legacy)
+pr-watch:
+	@case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/pr-watch; tool=http:chrono-pr ;; \
+	  *) profile=Meta/pr-watch/source; tool=cargo:chrono-harness/chrono-harness-pr ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-pr pr-watch --legacy-receipt --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
+else
 pr-watch:
 	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $(if $(filter stdin,$(PR_WATCH_EVENTS)),,--subscribe) --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
-else
-pr-watch: | install-tools
-	@/bin/bash tools/scripts/pr.sh watch --pr "$(PR)" --head-sha "$(HEAD_SHA)" $(if $(WATCH_TIMEOUT_SECONDS),--timeout-seconds "$(WATCH_TIMEOUT_SECONDS)",) $(if $(WATCH_INTERVAL_SECONDS),--interval-seconds "$(WATCH_INTERVAL_SECONDS)",)
 endif
 
 gate: | $(if $(wildcard Meta/tools-release.json),install-tools)

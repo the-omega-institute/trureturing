@@ -1873,3 +1873,1128 @@ nonflat edges, must have kernel dimension at least five or six,
 respectively.
 
 [Proof of the neighborhood constraints](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7429446264)
+
+## Seven-label exterior constraints at marked degree fourteen
+
+The results below concern a detector in the twenty-two-vertex
+rational fourfold cup-product problem. The boundary ranks refer to
+rational spans of exterior triangle boundaries. The branch proofs
+use compatible completion, signed localization and exact area ranks.
+
+### Exterior rank three forces maximum nonflat degree at most five
+
+Every detecting direction exact on a seven-label rim block is in
+the triple radical. Its gauged front cap lies on the complementary
+seven labels, where the double products vanish. In particular a
+seven-label block with edge-period span three has that span equal
+to the common three-plane annihilating the radical.
+
+A block whose nonflat edge periods are all independent would give
+edge-dual cap defects spanning three dimensions in the opposite
+block. The punctured-torus defect bounds exclude this. At a
+degree-six nonflat root the octahedral antineighbourhood would give
+just such a block. In the pentagonal bipyramid alternative, each
+cycle vertex deletion gives a cut with four nonflat edge periods,
+which must span the common three-plane. The deletion cuts cover
+all the far nonflat edges, contradicting injectivity on the eight
+labels consisting of the root and its antineighbours.
+
+[Proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7445435149)
+
+### Marked degree fourteen forces exterior rank four
+
+If the seven exterior labels had detecting rank three, the actual
+rim would detect a triple and have maximum nonflat degree five.
+The eight-label antineighbourhood census leaves four shapes.
+Their six-label four-edge cuts force all but at most one period
+into the triple plane in three cases, contradicting eight-label
+injectivity. The fourth is a triangle-free ten-edge graph.
+
+A supported tetrahedron detecting the triple is a nonflat
+four-clique. Counting deficits from nonflat degree five then
+forces thirty rim edges and degree five on the clique. Each
+clique vertex has two nonadjacent outside neighbours of degree
+three in the graph outside the clique. Deleting any such pair
+leaves the fixed eight-label antineighbourhood. Extending that
+graph by two degree-three vertices gives 1,596 configurations
+and 64 eligible pair families. Independent replay finds that
+each fails the antineighbourhood constraint at another root.
+Consequently a hypothetical marked-degree-fourteen witness has
+exterior detecting rank four.
+
+[Proof and independent exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7445607686)
+
+### Exterior first Betti number four forces eight neighbour edges
+
+At exterior first Betti number four, every period-zero polygon
+bounds in the exterior. At a degree-seven nonflat root take the
+triple on the union of its neighbours and the exterior. For any
+order of the neighbours, gauge a detecting direction to zero on
+the graph of earliest edges of actual internal triangles if it
+has no periods on that graph. Its front cap splits into an exterior
+chain and individual cones on period-zero cycles. Decompose each
+cycle into simple polygons. Cones of polygons of length at most
+four have zero defect by the eight-label boundary rank bound.
+The other defects lie on a common line by the punctured-torus
+theorem. The ordered graph must therefore have cycle-period
+rank at least two.
+
+Independent rational replay tests every signed triangle closure
+in the 21, 41 and 65 seven-label graphs with five, six or seven
+nonflat edges. No graph passes the ordered rank bound. Hence at
+least eight internal nonflat neighbour edges are required.
+
+[Cap proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7445791201)
+
+### The common defect line for arbitrary compatible cone cycles
+
+The rank-one defect obstruction on a seven-label rank-four
+complex applies to any separately bounding rational cycle with
+exact periods on its supporting graph. In the additional
+eighteen-triangle singular carrier, two four-edge link circles
+can meet at a vertex. The exterior remainder has nineteen
+edges, ten triangles and first Betti number three, with a
+nonzero zero-period square class. At exterior boundary rank ten
+this remainder supplies every filling and confines their defects
+to its two-dimensional period plane. At boundary rank eleven
+the period map on the completed exterior is injective, so both
+squares individually bound and their separate four-spoke cone
+defects vanish.
+
+[Singular carrier proof and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7445832305)
+
+### Three period-relation components at five neighbour edges
+
+For a degree-seven nonflat rim root with five internal neighbour
+edges, their periods span four dimensions. The dual of a coloop
+and any direction carried by two incident relation edges with
+cancelling coefficients have cap evaluations on the common
+exterior defect line. The latter cap can be based at the common
+endpoint. The dimension of these directions is five minus the
+number of components in the relation support containing an edge.
+Compatible internal triangles also reduce to such single-vertex
+caps and lead to a contradiction. Thus all actual internal
+triangles are flat. The relation support comprises three
+edge-containing components, and the two-dimensional space of
+single-vertex cap directions contains the triple radical.
+
+[Cap proof and mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7445995581)
+
+### Six neighbour edges at a degree-seven root
+
+At marked degree fourteen and exterior detecting rank four, a
+degree-seven nonflat rim root needs at least six nonflat edges among
+its seven neighbours. In the five-edge case one individually bounding
+cone with nonzero defect supplies a minimal cup carrier. The exterior
+localization classes are all proportional to that of a relation edge
+incident to the cone apex. This controls their supports outside the
+punctured carrier. Modulo the exterior square of its period plane, cap
+areas are linear in the spoke coefficients at one exterior vertex or in
+the edge coefficients of one actual exterior triangle. The cap boundary
+cancels these contributions, leaving a contraction space of dimension at
+most one in place of the required three. The argument uses the original
+exterior complex throughout.
+
+[Proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7446221598)
+
+### Six-label links and thirteen-label double detection
+
+At marked degree fourteen and exterior detecting rank four, a
+nonflat rim edge with six supported link labels has at most one rim
+link label. Deleting the mark, the edge endpoints and its link leaves a
+thirteen-label restriction on which all six independent double products
+survive. The nine-label deleted footprint collapses to a graph, so
+complementary relative cup vanishing gives the conclusion.
+
+For an all-exterior link, each link vertex has supported degree at
+least eighteen, and at least eighty-three actual edges join the rim to
+the exterior. For a one-rim link, its rim link vertex has degree at
+least nineteen. These follow from swapping a link label into the
+fourteen-label triple detector. Three distinct all-exterior six-link
+cores force every individually bounding coherent cap defect to vanish.
+
+[Proof and exact footprint checks](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7446296121)
+
+### Six neighbour edges with a nonzero incident localization class
+
+Assume six nonflat neighbour edges span the four periods and all actual
+internal neighbour triangles are flat. If the exterior localization
+classes of the triple span dimension two, every star-supported
+direction with nonzero contraction has a centre whose incident edge
+localization classes vanish. A proposed nonzero incident class reduces
+to three matching edges with periods spanning the exterior punctured
+torus plane. Every participating exterior edge forces an alternating
+hexagon in the original signed triple localization. The independent
+rational replay checks six punctures and 571 transport groups. The sole
+group compatible with the two boundary arcs is excluded by localizing
+at its remaining bare zero-period edge.
+
+[Proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7446629890)
+
+### Flat internal triangles force localization class rank two
+
+In the degree-fourteen, exterior-rank-four degree-seven-root setting,
+suppose every actual internal neighbour triangle is flat. The exterior
+homology classes of the signed localizations at the nonflat internal
+edges span at least two dimensions. In the rank-one case, subtract a
+fixed representative of the common class before applying the exterior
+filling evaluation. Normalized adjacent links differ by a bounding
+coherent cone at their common endpoint. The common defect line forces
+the contraction modulo that line to factor through the period sums on
+components of the relation support. Three components and a nonzero
+defect at an endpoint with nonzero localization class are required.
+The punctured-carrier comparison excludes that configuration.
+
+[Proof and independent mathematical review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7446704729)
+
+### A unique nonradical coloop at zero-incident star centres
+
+In the rank-two six-edge case with flat actual neighbour triangles,
+assume a nonradical star direction exists and every such centre is
+incident only to zero-localization edges. There is exactly one
+zero-localization edge whose coordinate direction is nonradical.
+There can be one other zero-localization edge, whose coordinate
+direction is the triple radical. Two nonradical such edges force
+a disjoint two-edge path and four-cycle. The reverse cap and the coherent
+five-label polygon calculation then force the localization rank to be
+one. This leaves the one-nonradical-coloop alternatives.
+
+[Proof and exact polygon check](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7446855366)
+
+### Star-supported contractions vanish at six neighbour edges
+
+At marked degree fourteen with exterior rank four, assume the six
+nonflat edges among a degree-seven root's neighbours span the four
+periods and the actual neighbour triangles are flat. Every scalar
+direction supported on one neighbour star is in the triple radical.
+The rank-two zero-incident branch reduces through the reverse cap
+to six exceptional period planes on five neighbour labels. Their
+three coherent polygon directions cannot share an exterior apex.
+They require three pairwise disjoint bare exterior edges, leaving a
+fourth bare edge unused in the nonflat localization. Omitting one
+of its endpoints produces a nine-label restriction with period
+rank at most three, contradicting injectivity.
+
+[Proof and independent rational replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7447070789)
+
+### At most one nonflat actual neighbour triangle at six edges
+
+Assume the six nonflat neighbour edges span four periods. The
+common exterior defect line bounds the dimension spanned by
+star-supported scalar directions by two, including in the presence of
+actual nonflat triangles. Two distinct nonflat triangles would supply
+the two period relations. Pairwise cancellations on their unshared
+edges and coloop directions give four star directions for disjoint
+relation supports and three for supports sharing an edge.
+
+If the sole nonflat triangle has two nonflat sides, their signed
+exterior localizations combine into one closed coherent cone at their
+common vertex. Together with the four ordinary cones there are five
+period coordinates of rank four. The relation support has at least
+three components when positions are joined only at a shared
+available apex.
+
+[Proof and independent check](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7447224273)
+
+### Exterior localization chain rank at least four without a detecting star
+
+In the six-edge flat-triangle case with every star-supported scalar
+direction radical, the exterior localization classes span two dimensions.
+Their actual support graph is connected, has at least six independent
+cycles, and contains a nonzero exterior triangle boundary from the linear
+span of the localized chains. At least three neighbour vertices have two
+independent incident localization classes. Their actual common potentials
+provide the chain-rank obstruction.
+
+If the chain span had dimension three, its one-dimensional boundary
+kernel would supply disjoint missing edge sets for at least three
+distinct coherent apex planes. The period rank and the overlap graph
+cycle counts force three four-vertex supports with pairwise intersection
+one. Such supports need at least nine labels. Consequently the
+localization chains have rank at least four, and the exterior boundary
+kernel has rank at least two.
+
+[Exterior graph and actual coface bounds](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7447378180)
+
+[Chain-rank-three exclusion and independent review](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7447461069)
+
+### At least six exterior labels in the no-star localization support
+
+Five exterior labels would give a complete graph with period rank at
+most two. Group the two remaining labels' spokes by their periods
+modulo that plane. The single-label spoke terms give a linear boundary
+correction. The residual triangles using both labels have constant
+reduced area in each coset and cancel by the signed exterior boundary.
+The contraction would have rank at most one. The related one-spoke
+calculation also controls fillings on six labels with at most two
+edges outside the period plane.
+
+[Proof and symbolic incidence checks](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7447607406)
+
+### Period rank and the localized cap boundary at six neighbour edges
+
+In the six-edge branch with flat actual neighbour triangles and no
+nonradical star direction, the exterior localization graph has
+circulation-period rank at least two. A rank-two period plane lies in
+the three-plane supporting the triple. The proof cones the graph only
+in the quotient by its period image. A surviving projected double
+cup forces an actual exterior torus puncture. Compatible coordinate
+gauges on the puncture and the localization graph reduce the original
+cap evaluation to at most two independent area directions.
+
+[Quotient-cone and puncture proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7447711985)
+
+Circulation-period rank at most two forces all seven exterior labels
+into the localization graph. For a graph on six labels, a signed
+spoke correction controls fillings across the seventh label and
+bounds the reduced area rank by one. At the other end, when the chain
+span and circulation-period image both have dimension four, the
+triple radical has zero localized cap boundary as a rational chain.
+This uses coherent two-apex support overlaps and the small graph of
+possible radical coordinates.
+
+[Spanning and radical arguments](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7447775740)
+
+### Mixed exterior area and equality at period rank two
+
+Gauge the spanning exterior localization graph into its rank-two
+period plane. Each actual triangle with two edges outside that plane
+joins incidences of equal outward quotient period. After orienting
+those incidences, the mixed area of a filling using only these
+triangles is a signed sum of circulation periods on a bipartite
+graph of tail and head incidence components. The triangles with
+three outside edges supply the remaining terms through the signed
+component sums of their boundaries.
+
+The triple requires two independent mixed area directions. At most
+eight outside edges cannot supply those directions. The equality
+case therefore has all twenty-one exterior edges, with exactly
+nine outside the period plane and twelve in the localization graph.
+The localization chains span the four-dimensional kernel of its
+period map. The mixed filling evaluation is injective on the
+two-dimensional exterior boundary subspace, so the triple radical
+has zero localized cap boundary as a chain.
+
+[Signed area transfer and turn-graph bound](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7447826453)
+
+[Seven- and eight-edge exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7447975537)
+
+### Exterior period rank two is impossible
+
+At the nine-edge equality the bad graph is connected on all
+seven exterior labels. In the good localization graph every
+graph triangle has nonzero full period. Each local comparison
+graph of good turns between bad spokes is a forest. These
+restrictions follow from injectivity of the reduced filling
+evaluation and compatible triangle addition on existing edges.
+
+Exactly two actual triangular faces with three bad sides can
+contribute. The productive refined incidence graph has six or
+seven bad edges. The exact rational incidence screen covers all
+label identifications and turn trees. Twelve dependent face
+systems have good-boundary rank one. The other two force a
+zero-period good triangle. Thus the circulation-period rank
+in the six-edge flat-triangle branch is at least three.
+
+[Rank-two exclusion and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7448114521)
+
+### A rank-three period image equals the triple plane
+
+The last rank-two case also has a rational chain proof. Its two
+triangles with three outside edges require a productive incidence
+component with six or seven edges. Counting the actual labels of
+their directed paths leaves a shared-edge comparison. The compatible
+tetrahedral boundary removes the two coefficients. If three such
+triangles occur, their boundaries span the bad graph's cycle space
+and a single potential eliminates the mixed area.
+
+For distinct three-planes in the four-dimensional period space,
+the projected contraction still requires two mixed directions.
+The spanning localization graph then has at least thirteen edges.
+With at most eight remaining exterior edges, the triangle boundary
+and path counts exclude those two mixed directions. The surviving
+flat-triangle cases have period rank three aligned with the triple
+plane or period rank four.
+
+[Plane alignment and analytic rank-two proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7448153140)
+
+### Chain rank four at exterior period rank four
+
+If two coherent apex planes span the localization chain space,
+their support graphs overlap in at most two edges or in a triangle.
+After gauging a coherent sum to zero, only the canceled overlap
+edges can contribute to the difference of the three areas. Two
+edges have zero area, and the triangle contributions cancel.
+Thus the contraction factors through the two-dimensional boundary
+space, excluding a transverse pair.
+
+[Area additivity on the overlap](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7448329935)
+
+The pairwise-intersecting case forces a single radical support edge
+with zero localization. Deleting it leaves a triangle and two
+disjoint edges. The radical edge joins the triangle to an isolated
+edge or joins the two isolated edges. The three triangle localization
+chains are independent and their union has one nonzero period
+direction, the circulation of the neighbor triangle. Their supports
+are connected, meet pairwise and have empty triple intersection.
+
+[Two marked graphs and the independent enumeration](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7448372867)
+
+The same overlap bound applies when the number of exterior labels
+minus their period rank is at most three. At chain rank four it
+also puts the aligned rank-three branch on six exterior labels
+into the two marked graph types. Their two nonzero localizations
+outside the neighbor triangle cannot share a potential.
+
+[General two-space cover obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7448538341)
+
+### A single nonflat neighbor triangle has one flat side
+
+The actual triangle equations give one potential on all three
+open localization supports. Their closed differences obey the
+same linear identity in chains and in corrected areas. If all
+three sides are nonflat, changes of basis on the two effective
+triangle periods and the common-apex carrier argument contradict
+rank three of the cap evaluation. Two nonflat sides leave three
+necessary support patterns, with the triangle difference based
+at the common endpoint.
+
+[Three-side exclusion and the remaining support patterns](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7448569780)
+
+### The same two graph types at aligned period rank three
+
+With seven exterior labels a coherent two-space cover can have an
+area defect only when its overlap is a three-edge matching. The
+defect forces opposite cyclic orders of the transport paths. Their
+union gives the nine cross connections between two triples of
+labels, with at most one connection running through the seventh
+label. The matching periods span a plane inside the triple plane.
+
+A common spoke correction controls the exterior filling even when
+the subdivided connection has a bad direct cross edge. Each side
+then has at most one residual term, and their signed coefficients
+must cancel on that cross edge. Thus the reduced filling has rank
+at most one, contrary to the two required directions. This excludes
+the coherent cover and gives the same two marked neighbor graphs at
+aligned period rank three and chain rank four.
+
+[Matching transport and signed filling proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7448617693)
+
+### At period rank four the triangle support spans the exterior
+
+After gauging into the triangle period line, the two outside
+localizations have the same signed chain off the triangle support.
+At least two of its components have nonzero boundary. Six triangle
+support labels would leave only two endpoint identifications and
+force the same retained chains. This remains true when the outside
+chain visits one additional label, by a gauge at that label.
+
+On seven labels, a boundary with four or five nonzero entries forces
+the three cyclic triangle coefficients of the nonradical dependency
+to sum to zero. Six entries force two opposite cyclic pairings of
+three outside components, two single edges and a three-label path
+or triangle. The signed area identity includes the longitudinal
+shifts of the two coherent potentials.
+
+[The endpoint and area-transfer proofs](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7448876915)
+
+Exterior period rank four is impossible at localization chain rank
+four in this flat-triangle no-star case. Five nonzero entries of the
+outside boundary force a common retained edge, which makes the cone
+area difference zero. Four entries give six normalized supports. On
+each compatible exterior filling the area of the triangle-supported
+boundary lies in the transfer line, so the contraction cannot have
+rank three. Six entries give opposite endpoint matchings of a
+six-cycle. The 20 normalized period families have no compatible face
+closure whose relative boundary space uses the exclusive edges
+required by the three triangle localization homology classes.
+
+[Four- and five-entry proofs and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7449389836)
+[Six-entry proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7449494562)
+
+At aligned exterior period rank three, the whole localization
+graph also needs seven labels at chain rank four. On six labels
+the three triangle localizations would be squares meeting in
+two-label regions. The exact signed-chain check leaves 33 period
+compatible systems, each with zero coefficients on all three
+squares, contrary to the nonradical chain relation.
+
+[Six-label aligned exclusion and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7449025387)
+
+The triangle support also needs all seven labels at aligned period
+rank three. When its six labels omit one label of the full graph,
+the compatible signed transfer reduces to three isomorphic prism
+patterns. Exact rational replay of the compatible exterior face
+closures finds a common missing area coordinate for both cone and
+exterior filling contributions. The contraction has rank at most
+two, contrary to triple detection. The proof covers localization
+chain rank four in the two marked neighbor graphs.
+
+[Prism exclusion, independent replay and source](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7449213354)
+
+For a seven-label triangle support at aligned period rank three,
+seven nonzero outside boundary entries force opposite quotient
+triangles. The outside components use two, two and three labels.
+The exact signed support and exterior face calculation excludes
+all 61 normalized families. In each compatible closure the relative
+boundaries lack an exclusive edge required by the three-coordinate
+homology relation.
+
+[Seven-entry aligned exclusion and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7449639115)
+
+Five nonzero outside boundary entries are impossible in this
+aligned branch. The two boundary-active components have the
+same quotient translation, and exactly one summand detours on
+the two-label block. The signed exterior completion test uses
+exclusive edges, the filling area and the full outside support
+of any localization boundary. It excludes both uses of the
+detour label in the retained chains.
+
+[Five-entry proof, replay and source](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7449822185)
+
+For six nonzero entries, coincident paired partitions cannot
+give nonzero transfer. The case of two b-bearing blocks with
+nonzero transport on every boundary-active component is also
+excluded. When both b-bearing position sets are affinely
+independent and the zero-boundary label is unused by both
+summands, opposite cyclic pairings fail the necessary
+exclusive-edge test.
+
+[Three six-entry exclusions and replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7449792082)
+
+The remaining aligned period-rank-three cases at localization
+chain rank four are excluded as well. With four boundary entries,
+a separate closed outside triangle can be removed by compatible
+join-boundary changes to the actual signed triple cycle. The
+remaining outside graphs on five, six or seven labels fail the
+necessary area test. With six entries, the two- and three-block
+quotient possibilities give fixed period tables or finitely many
+exceptional specializations. The signed relative-boundary and
+area tests leave no compatible detector. The last augmented-pair
+closure fills an entire localization of nonzero homology.
+
+Thus in the degree-fourteen, six-neighbor-edge flat-triangle
+no-star branch, the localization chain rank is at least five.
+These are exact computer-assisted proofs with independent replays.
+
+[Four-entry aligned exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7450373844)
+[Complete six-entry aligned exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7450393591)
+
+In the two-nonflat-side triangle case, the configuration with
+a bounding triangle difference and an ordinary three-edge
+matching on the six other labels is impossible. Reverse
+localization along a bare exterior edge gives an actual hexagon
+whose endpoint potentials force the necessary area cancellation.
+In the two-edge matching configuration the three participating
+period relation coefficients have equal absolute value, and a
+participating bare exterior edge gives a pentagon on the five
+active labels. The carrier exclusions below finish the two-edge
+matching case. The four-component case remains open.
+
+[Two-side exclusion and pentagon restriction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7449059044)
+
+In the two-edge matching case, suppose the nine faces of a
+seven-label torus puncture span the exterior boundary space.
+The two original triangle links must have nonzero common
+boundary. If both links are closed, the two reverse pentagon
+orders and a canceled transverse edge force three disjoint
+bare edges. The original link circuits connect the three
+endpoints at each of two transverse levels. The matching
+localizations would realize two independent transport
+differences at both levels. The exact rational check on the
+six punctures rules this out. With arbitrary common boundary,
+the two orders also cannot use just one transverse bare edge
+each if every bare edge used by the active localizations has
+period outside the puncture plane.
+
+[Signed transport proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7456066563)
+
+In that nine-face spanning puncture case, the nonzero common
+boundary also gives a contradiction. Every participating bare
+edge has one of the two reverse orders, including bare edges
+valued in the puncture plane. The reverse link is coherent
+because its tetrahedra supply a common actual spoke potential.
+The two order sets are disjoint from the common boundary
+support. The only case with more than four order vertices has
+three in one order, two in the other, and two boundary vertices.
+At those two vertices, localizing along the flat third side
+of the neighbour triangle fixes the coefficient of the joining
+edge. A discrepancy with the common coefficient from the two
+nonflat sides would force both matching localizations across
+an edge with incompatible endpoint potentials. The fixed
+coefficient instead makes one order's transverse transport
+zero. Thus each order has two vertices and a single transverse
+bare edge. The exact transport check excludes these remaining
+placements, including a common boundary on three vertices.
+The exterior boundary rank-nine case of the two-edge matching
+configuration is therefore excluded.
+
+[Complete rank-nine two-edge matching exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7456318729)
+
+Two boundary-rank-ten carriers are also excluded in this
+configuration when the carrier faces span the exterior boundary
+space. The singular carrier leaves two bare edges with independent
+transverse periods, so no coherent closed localization uses either.
+For the torus with six spokes at its apex, the three bare edges
+have one transverse relation. The two reverse orders and actual
+switches between the two original triangle links put the remaining
+paths at two distinct levels. Comparing paths on either level
+gives a cycle in the punctured torus. There are two such cycles
+with disjoint supports and independent periods. Their homology
+classes would have nonzero intersection, contradicting disjointness.
+[Rank-ten spanning carrier proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7456726108)
+
+The rank-ten puncture with an additional independent exterior triangle
+boundary is also impossible. The exterior period map has a
+one-dimensional kernel, generated by the homology class of a simple
+constituent of an active localization. Exact circuit and filling areas
+leave 77 period maps capable of rank three. Actual reverse pentagon
+tables and the original open triangle supports remove every placement
+in which the added triangle uses two or three edges outside the
+puncture. In the one-edge placements, a matching tetrahedron over a
+bare transverse edge must have nonzero coefficient. The common signed
+three-cycle equations force that coefficient to vanish in every
+remaining assignment. This closes the two-edge matching case. The
+four-component case and the full 22-vertex obstruction remain open.
+
+[Additional triangle proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7457265522)
+
+
+### Boundary rank at least eight in the four-component case
+
+Four coherent chains in one homology class require three independent corrected
+area differences. Signed divergence and transport exclude ranks through four.
+At rank five a universal apex allows transfer of the extra triangular boundary.
+At rank six the remaining transverse edges are disjoint. At one of these edges
+the original reverse link has two independent nonzero periods and no exterior
+cofaces. At rank seven, the four-face carrier's three added triangles form a
+common seam, four labels, or a five-label strip. Signed reverse links exclude
+all three and the carriers with five through seven faces.
+
+At rank eight, spanning carriers, seven-face carriers, five-face carriers with a
+universal anchor, and six-face carriers with first Betti number two are excluded.
+For a four-face carrier, the corrected area modulo the period plane's exterior
+square splits over actual triangles joined by transverse edges. If all components
+have projected rank at most two, including the partition $2+2$, it vanishes. A signed link cut
+also excludes a common transverse edge in a projected basis of that component.
+
+[Rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7459701255) · [Spanning carriers](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460669515) · [Five-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7460902230) · [Six-face proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462145931) · [Four-face component proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7462620420)
+
+### Higher localization chain ranks with minimal apex supports
+
+At localization homology rank two, a coherent rank-two apex on
+five exterior labels has support $K_{2,3}$ after compatible
+triangle completion. Connected covers by these apices add at
+most two support edges for each increase in the dimension of
+the signed cycle span. When the covers span all six nonflat
+localizations, the only attainable edge-bound equality at
+chain ranks five and six has six exterior labels, chain rank
+six, and 14 edges. Across its 14 period tables the combined
+cone and filling area has rank at most one.
+
+The same minimality assumption on the degree-two apices also
+excludes two disjoint triangles, a triangle with a three-edge
+path, and a square with a two-edge path. The signed tests use
+the actual intersection of the localization chain span with
+the exterior boundaries. The cap minors vanish at maximal
+period rank and at the retained rank-three specializations.
+These are conditional rational computer-assisted exclusions.
+
+[Minimal-apex and two-triangle reductions](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7450445441)
+[Connected cover, triangle-path and square-path proofs](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7450727059)
+
+For a pentagon and an isolated edge, the five minimal pentagon
+apices already bound the cap rank on the codimension-one subspace
+where the isolated coordinate vanishes. A coherent single cone
+handles circulation rank zero. The sparse missing-edge argument
+handles rank two, and exact signed area minors handle the 35
+remaining rank-one tables. The 649,688 compatible face closures
+all have restricted cap rank at most one, so an arbitrary isolated
+localization cannot produce the required rank three.
+
+[Pentagon proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7450875270)
+
+The five-coordinate cap bound also holds for any five
+localizations covered by at most four connected minimal
+rank-two apices whose incident edges are all selected.
+The extra seven positive-period tables have 42,502
+compatible face closures with vanishing two-by-two
+minors of the actual signed cap.
+
+For a completed coherent exterior support with at least
+two homology directions, a nonzero cone-minus-filling area
+requires a seven- or eight-vertex triangulated torus carrier.
+On the seven exterior labels, only three nine-edge
+triangle-free subdivisions of $K_4$ can carry this local
+defect. An actual three-dimensional apex span in the
+detector has zero defect on its whole coherent support,
+since a nonzero defect would evaluate nontrivially on its
+radical localization boundary. The two-dimensional
+homology-image hypothesis concerns the exterior after
+compatible triangle completion.
+
+[Five-coordinate proof and coherent support classification](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7451021654)
+
+Four localizations covered by the minimal apices of a square
+or by at most three connected minimal rank-two apices have
+zero cap on their supported scalar relations. The ten signed
+support tables include all shorter connected covers. The four
+period-line tables have 256,747 compatible face closures with
+identically zero filling areas. The other tables have coherent
+support and zero defect. The remaining two coefficients
+therefore cannot yield cap rank three.
+
+The actual detector excludes every coherent area defect whose
+support sees two exterior homology directions after compatible
+completion. For a seven-vertex carrier the same corrected spoke
+functional controls all coherent circuits and exterior fillings
+modulo a period-plane exterior square. For an eight-vertex carrier
+the two extra coherent chords leave only two possible independent
+quotient periods, and no zero-period localization uses their
+edges. This rules out any cover of the six localization coordinates
+by two coherent families, including two collectively coherent
+disjoint nonflat triangles with arbitrary coherent supports.
+
+[Four-coordinate proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7451090574)
+[Global defect and two-family obstruction](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7451099113)
+
+For a nonflat graph triangle whose localization support has a
+circulation line $U$, its supported cap vanishes after projection
+modulo $U$. A hypothetical nonzero projection produces a coherent
+torus carrier in the quotient cocycle. The seven-vertex case forces
+the entire original cap into one exterior-square line. In the
+eight-vertex case, signed reductions leave a seven-cycle with three
+shared chords. The unique support orbit has absolute chord
+determinant two, so the relation cannot give the required
+puncture boundary. For a nonradical relation with connected
+localization supports, $U$ is the line of the oriented A-triangle
+period sum, and its three oriented scalar coefficients sum to zero.
+The mixed area in $U\wedge W$ remains an obstruction.
+
+[Projected-cap proof and signed chord replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7451263128)
+
+Three weighted square localizations with pairwise independent classes
+cannot give a nonzero supported cap. In a minimal detecting chain,
+adjoining their three formal polygon faces to the exterior triangles
+gives a two-dimensional period image on its support. The support
+either has all fifteen base edges on six labels or has at least
+eighteen edges on seven labels. The common spoke correction and
+the unique bad-triangle cancellation each force the entire signed
+cap into the exterior square of that period plane. It follows that
+two disjoint nonflat triangles cannot have square localizations
+on all six edges, since both supported scalar relations would be
+radical. An independent finite companion search also excludes
+the mixed-area prism case.
+
+[Three-square carrier proof and exact prism replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7451743983)
+
+Two square circuits and one pentagon also cannot produce a nonzero
+supported cap in the two-triangle branch. The proof normalizes a
+singular polygon carrier and treats the remaining sparse carriers
+by projected triangle cancellation or a correction on exterior
+spokes. It uses pairwise coherence of the three companion
+localizations and bounds the full cap rank by two. Thus two
+nonflat graph triangles cannot both consist of simple localizations
+of total perimeter at most thirteen.
+
+[Perimeter-thirteen proof and independent replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7451860754)
+
+The same branch has no nonzero cap supported on three simple
+circuits. Their combined perimeter is at most fourteen because
+each exterior vertex appears in at most two of the three supports.
+At perimeter fourteen the sixteen-edge carrier at exterior boundary
+rank nine reduces to 36 rational period placements. All companion
+chain spaces have cap image of dimension at most one. At smaller
+boundary ranks, cancellation of the at most two projected boundary
+directions already gives full cap rank at most two.
+
+Exterior boundary rank nine also excludes the two disjoint nonflat
+triangles with arbitrary localization chains. The common localization
+homology plane is the full exterior period kernel. Simple-circuit
+substitution preserves nonzero supported cap and full cap rank at
+least three. The proof uses the exact replay without imposing
+the original detector's chain-rank or circulation-rank bounds.
+
+[Perimeter-fourteen proof, rank-nine reduction and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7452144731)
+
+In the marked-degree-fourteen, six-nonflat-edge, flat-actual-triangle
+no-star branch, the six edges cannot form two disjoint triangles.
+A homology-minimal representative of each localization in the
+chosen triangle preserves all signed cap values. Each support
+cycle space injects into exterior homology and intersects the
+common localization plane in its own class line. A branching
+support of cycle rank $r$ therefore bounds the exterior boundary
+rank by $10-r$.
+
+Parity and projected-boundary cancellation rule out the dense
+branched graphs. For the $K_{2,4}$ graph, the signed paths split
+into two squares, yielding an orientable surface with the same
+area. The one-theta perimeter-fifteen and two-theta perimeter-sixteen
+replays leave six and three signed carriers, respectively. The
+compatible exterior completion forces boundary ranks eleven
+and nine, exceeding the budget of eight. Together with the
+simple-circuit cases, this excludes a nonzero cap on either
+triangle's supported relation. The two relations are independent
+and the cap radical is one-dimensional.
+
+[Complete two-triangle proof and independent exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7452271371)
+
+In the same no-star branch, a triangle disjoint from a three-edge
+path has exactly one supported homology relation, and it spans the
+full cap radical. At exterior boundary rank nine, any proposed
+nonzero triangle-supported cap reduces by homology-minimal
+replacement to three simple circuits. Every rank-three path lift
+then forces at least two zero localization classes. Those two
+singleton star directions cannot both lie in the radical.
+
+At lower exterior boundary ranks the only additional companion
+check uses the sixteen-edge period-plane carrier and a three-edge
+bad path. The rank-eight simple-circuit replay bounds the signed
+area image by one dimension. The branched carrier replays have
+no compatible rank-eight exterior closure. In the remaining
+radical-triangle case the three path periods form a basis of the
+triple plane. The homology-minimal middle path support has at most
+six vertices and is a simple circuit at exterior boundary rank nine.
+
+[Triangle-and-path proof and exact replays](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7452566703)
+
+At exterior boundary rank nine the middle circuit cannot have six
+labels. Coherent transfer replaces both outer path localizations
+by circuits using a pair of spokes at the seventh exterior label.
+The original nine-label restriction through the marked vertex and
+the two internal path vertices forces at least three periods on the
+six-label rim. The exact closure test in the four dihedral cases
+retains 44 exteriors with nonzero path cap. All 19,764 coherent
+companion lifts have cap rank one.
+
+[Six-label proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7452952240)
+
+The five-label case also fails. Coherent replacement reduces the end
+supports to elementary detours through one or both off-rim labels.
+The two potentials must differ on a shared off-rim vertex. When both
+detours use both off-rim labels, their common edge forces the same
+potential difference at the two labels. Up to symmetry there are 19
+types. The compatible closure and companion replay covers 1,636
+exterior placements with nonzero path cap and 787,248 lifted triples.
+Their cap ranks are at most two. Thus at exterior boundary rank nine
+only the square middle circuit remains.
+
+[Five-label proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7452994340)
+
+At exterior boundary rank eight the homology-minimal middle support
+cannot branch. A branching support has cycle rank two and is one of
+three theta graphs. The two theta cycles and one elementary detour
+from each end of the path span four chains with one boundary
+relation of nonzero cap. The exact closure calculation on the 32
+noncoherent detour types retains 52 exterior placements. All 30,991
+companion lifts have cap rank one, even allowing the whole
+three-dimensional exterior period kernel in the lift.
+
+[Rank-eight theta proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7453094307)
+
+At exterior boundary rank eight the six-label middle circuit is
+also excluded. A zero-period rim image of dimension two supplies
+the earlier theta case by adjoining an opposite chord. A
+one-dimensional rim image reduces the two end supports to disjoint
+groups of two or three spokes. There are 11 types. At a
+five-dimensional universal period quotient the extra kernel line
+can produce new coherent cycles only along the finitely many
+simple-cycle period directions. For all other lines the universal
+tagged cap bound projects to the actual table. The exact replay
+bounds the cap rank by two throughout, leaving only four- and
+five-label middle circuits at boundary rank eight.
+
+[Rank-eight hexagon proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7453282985)
+
+The middle square is excluded at exterior boundary rank nine. The
+two elementary end detours can return to a single rim label through
+all three off-rim labels. Of 121 symmetry types, 24 have globally
+coherent potentials. The other 97 have at most two universal period
+directions on the support union. The replay allows dependence between
+those directions and bounds the cap rank by two on all 22,665
+nonzero-path-cap placements. With the pentagon and hexagon excluded,
+the whole radical-triangle and three-edge-path branch is impossible
+at exterior boundary rank nine.
+
+[Square exclusion and full rank-nine proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7453324781)
+
+The pentagon is also excluded at exterior boundary rank eight.
+Each end class can be carried by at most two elementary detours
+plus a multiple of the middle class. The two-detour case spans
+the whole three-dimensional exterior period kernel. When each
+end needs one detour the universal period table is five-dimensional
+and the remaining quotient line is covered by its generic and
+exceptional simple-cycle cases. All 586 detour types give cap
+rank at most two. Only the square remains at boundary rank eight.
+
+[Rank-eight pentagon proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7453500926)
+
+At exterior boundary rank seven the homology-minimal middle
+support has cycle rank at most two. A rank-three support would
+be the complete bipartite graph with parts two and four or the
+complete bipartite graph with parts three and three minus an
+edge. The detour reduction has six symmetry types. Every one
+of the 4,939 closures fails the required detour homology rank.
+
+[Rank-seven branching exclusion and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7453699211)
+
+The six-label theta supports at exterior boundary rank seven are
+excluded as well. An extra independent zero-period rim chord
+would give the preceding cycle-rank-three obstruction. With rim
+homology rank two the outer chains reduce to the two spoke groups
+at the seventh label. Across 42 types, 445,162 closures fail
+homology and 12 have zero signed path cap. The only possible
+branching middle graph now has five labels.
+
+[Rank-seven six-label theta proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7453752264)
+
+The five-label theta is also excluded at exterior boundary rank
+seven. Each side can be reduced to a graph whose cycle space
+injects into the four-dimensional period kernel and has dimension
+three or four. This gives 123 pairs up to symmetry. Side homology
+eliminates 556,363 closures and 1,544 have zero universal path cap.
+The 748 enlarged cap bounds across the remaining 21 placements
+have rank one. Only simple middle circuits remain at this
+boundary rank.
+
+[Rank-seven five-label theta proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7453795361)
+
+At exterior boundary rank seven the middle hexagon also fails.
+Any independent zero-period chord would give the six-label theta.
+The two disjoint spoke groups then reduce to the same 11 wheel
+types. Homology eliminates 654,607 placements, and the 162
+remaining universal signed path caps vanish before any extra
+period quotient. Only the square and pentagon remain at this
+boundary rank.
+
+[Rank-seven hexagon proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7453829302)
+
+The middle square is excluded at exterior boundary rank eight.
+Each adjacent coherent support can be reduced to a bridgeless,
+triangle-free graph containing the square whose cycle space
+injects into exterior homology. Its cycle rank is two or three.
+The intersection of the two graphs must have a component
+separate from the rim for the signed path cap to be nonzero.
+The exact closure replay covers the 97 pairs of two rank-two
+sides and the 1,125 pairs with a rank-three side. Every surviving
+candidate has cap rank at most two. Together with the theta,
+hexagon and pentagon exclusions, this rules out the radical
+triangle–path branch at exterior boundary rank eight as well as
+rank nine.
+
+[Rank-eight square proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454069843)
+
+At exterior boundary rank six a homology-injective adjacent
+coherent support of cycle rank five would be $K_{3,4}$ with one
+edge deleted. After gauging its edges to zero, every internal
+edge of either part has nonzero period, as its two or more
+common neighbors would otherwise fill a support four-cycle.
+Only ten exterior triangles can have zero period. The six
+independent boundary rows and the five support cycles fix the
+period quotient. Of 135 distinct closures, 39 survive the
+compatibility filter and every one has cap upper rank zero.
+Consequently each adjacent homology-injective support has
+cycle rank at most four when the exterior boundary has rank six.
+
+[Rank-six saturated support proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454111934)
+
+At exterior boundary rank seven a homology-injective adjacent
+coherent support of cycle rank four fixes the period quotient
+once the seven independent boundary rows are chosen. The five
+triangle-free support types give four closures whose coherent
+cap upper bound reaches three. Their 88 pairs of coherent cyclic
+cores include only 24 with a nonzero common class and a common
+localization plane. In each such pair the signed cap is zero.
+Thus the reduced adjacent supports have cycle rank at most three
+at exterior boundary rank seven.
+
+[Rank-seven saturated support proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454179523)
+
+The middle pentagon is excluded at exterior boundary rank seven.
+The two off-rim labels have independent rim neighbor sets and
+disjoint rim neighbor sets when joined to each other. The
+bridgeless triangle-free support census gives 151 noncoherent
+pair types. Their exact period and signed-cap checks leave no
+rank-three cap. Only the middle square remains at rank seven.
+
+[Rank-seven pentagon proof and exact replay](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454276072)
+
+For a middle square at exterior boundary rank seven the exact
+closure replay excludes all 2,646 pairs with a side of cycle rank
+three or four. Every surviving placement has cap upper rank at
+most two. The 97 pairs with both side cycle ranks equal to two
+are excluded by the two-cone carrier argument below, completing
+the rank-seven square exclusion in the radical triangle–path branch.
+
+[Rank-seven square with a larger side](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454346504)
+
+### Coherent transfer at low exterior boundary rank
+
+On at most seven exterior vertices, a triangle-boundary span
+of rank at most seven forces alternating cup evaluation to
+vanish on every exterior closed two-chain. This holds for any
+vector cocycle, including the universal periods before
+specialization. At the same boundary rank, coning a coherent
+graph gives the same signed area as an exterior filling of its
+boundary.
+
+Indeed, choose a two-cycle of minimal face support with
+nonzero alternating evaluation. Its support is connected and
+has a one-dimensional two-cycle space. For its vertex, edge
+and face counts $n,e,f$, nonzero evaluation forces
+$e\ge f+n$, and every edge lies in at least two faces, giving
+$3f\ge2e$. Hence $e\ge3n$. At seven vertices equality gives
+21 edges, 14 faces and boundary rank 13. For the coherent cone
+comparison use one auxiliary vertex. A nonzero seven-vertex
+carrier then has eight independent exterior faces. At eight
+vertices, the apex meets at most seven edges. If it meets
+$f_t$ faces and $s_t$ edges, the excess incidence
+$2f_t-2s_t$ is at most $3f-2e\le f-16$. Thus there are at
+least nine independent exterior faces. Both possibilities
+contradict the boundary rank bound.
+
+### Exterior boundary ranks at most five in the radical path branch
+
+A nonzero path cap gives a two-cycle in the exterior with two
+nonadjacent coherent cone apices. The edge incidence bound
+forces at least four independent exterior faces. At rank four,
+equality makes a minimum nonzero carrier an eight- or
+nine-vertex triangulated torus in which both apex links meet
+every exterior carrier vertex. The exact carrier census leaves
+one eight-vertex case compatible with a nonzero middle class.
+Its four exterior faces are on five labels that span a complete
+graph in the carrier. A localization class has representatives
+on both coherent sides. The coefficients outside the face
+support agree, so each such used edge belongs to both sides.
+Gauging the first side shows that all used periods belong to
+the carrier's two-dimensional period space. The signed cap
+therefore has rank at most one.
+
+At rank five, a minimum carrier has at most two units of
+excess edge incidence. Degree-three edges cannot occur.
+If five faces are exterior, their boundaries span the exterior
+boundary space and the same two-dimensional support argument
+applies, including the case of a single degree-four apex
+spoke. A carrier with four exterior faces reduces to the same
+eight-vertex torus. If the extra compatible triangle has a
+period outside the carrier plane, any localization using its
+boundary uses at least two of its edges in one coherent
+support. Their potential extends across the third edge.
+Subtracting that boundary and its filling preserves the
+signed cap. This excludes exterior boundary ranks zero through
+five in this branch.
+
+[Rank-four exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454539919)
+[Rank-five exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454577038)
+
+At exterior boundary rank six the minimum nonzero two-cone
+carrier cannot have six exterior faces. The carrier's period
+image, or the period image of its normalizing torus, is
+two-dimensional. After gauging the carrier, any remaining
+periods outside that plane occur at a single vertex and agree
+modulo the plane on spokes oriented away from it. The
+transverse part of a coherent cycle's signed area is linear in
+its exceptional spoke coefficients. It cancels in the cap
+against the same contribution of the filling triangles, so the
+cap has rank at most one. The other rank-six minimum
+carriers have four or five exterior faces.
+
+[Six-face carrier exclusion](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454779140)
+
+The rank-six case with five exterior carrier faces is also
+excluded. There is one additional filling triangle beyond
+the carrier. If it has periods outside the carrier plane,
+any localization using its boundary contains at least two
+of those edges, and the potential extends across the third.
+Subtracting the triangle removes the transverse periods
+without changing the signed cap.
+
+With four exterior faces, the same eight-vertex torus leaves
+two additional filling triangles. They can be removed by
+coherent transfer unless a common transverse edge cancels,
+leaving one transverse edge from each triangle. A shared
+endpoint reduces to the exceptional-spoke area calculation.
+For disjoint surviving edges, any coherent cycle using one
+uses both. The signed area modulo the alternating square of
+the carrier period plane then depends only on the potentials
+at their four endpoints. Pairwise coherence of the triangle
+localizations fixes a common endpoint-area vector. All
+remaining transverse areas, including the filling corrections,
+therefore span at most one dimension. The full cap has rank
+at most two, excluding exterior boundary rank six.
+
+[Complete rank-six exclusion and proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7454991474)
+
+### Rank-seven square exclusion in the radical triangle–path branch
+
+Work over $\mathbb Q$ at exterior boundary rank seven. In each
+of the remaining 97 square pairs, both coherent path sides have
+cycle spaces mapping isomorphically onto the same homology plane
+$H$. Let $L$ be the first side, $c$ the common middle square with
+nonzero homology, and $\ell$ the nonzero path-cap line. The
+low-boundary coherent transfer lemma makes filling-corrected
+cone-area differences independent of the filling and of
+representatives within the fixed coherent graphs. Comparing
+with representatives in $L$ therefore defines a linear residual-area
+map $D_J:H_J\to(\bigwedge^2 V)/\ell$ for every coherent apex
+graph $J$, where $H_J\subseteq H$ is the subspace it carries
+and $V$ is the period space.
+
+If $D_J$ had rank two, $J$ would carry all of $H$, and comparing
+$c$ with a homologous cycle in $J$ would give a nonzero two-cone
+carrier. Minimize the face support with a fixed nonzero scalar area
+evaluation. Its carrier is connected and has $b_2=1$ and $b_1\ge2$, and uses both apices by coherent transfer.
+Write $n,e,f$ for its vertex, edge and face counts and $r$ for
+its exterior face count. Put $\eta=e-f-n=b_1-2\ge0$ and
+$\varepsilon=f-2n\ge2\eta$, using double edge incidence.
+The square apex has four spokes and the other at most $n-2$,
+so excess incidence gives
+$r\ge n-2+\varepsilon/2+\eta$. The exterior face boundaries
+are independent, hence $r\le7$. The nonadjacent apices and
+$e\ge3n$ force $n=8$ or $9$, so $\eta=0$ and $r=6$ or $7$.
+The carrier period image $U$ is therefore two-dimensional.
+
+Gauge the periods to zero on $J$. If $r=7$, the exterior
+carrier faces form a boundary basis, and the second apex misses
+at most one exterior carrier vertex. The carrier periods lie
+in $U$ except possibly on edges oriented away from that vertex,
+where they share a coset modulo $U$. As in the rank-six proof,
+the transverse area is an edge-linear functional and cancels
+between coherent cycles and their filling. If $r=6$, the second
+apex meets every exterior carrier vertex, so all carrier periods
+lie in $U$. One further exterior triangle completes the boundary
+basis. If it has transverse periods and a nonzero coefficient in
+the filling, at least two of its edges occur in the $L$
+representative. Extend the coherent potential across its third
+edge and subtract that coefficient times its boundary and filling
+together, preserving signed area. Thus this fixed carrier puts
+all comparisons on $H$ in the common line $\bigwedge^2 U$,
+contradicting rank two for $D_J$.
+
+Every coherent apex graph consequently has residual image of
+dimension at most one. Any two of the companion triangle's
+localization cycles share an actual apex; their residual areas
+lie in that apex's image. The three residual areas therefore
+span at most one line. In each signed cap relation, replace the
+triangle's localized cycles by representative cycles on the
+first path side $L$ with the same exterior homology, adjusting
+the exterior filling accordingly. The change is the sum of
+their residual areas modulo $\ell$. The remaining relation is
+supported on the two original path sides. Their cycle spaces
+meet in the square line, and their cone evaluations agree on
+it, so the sum defines one linear area map on the three-dimensional
+chain span. Filled path relations lie in the one-dimensional
+kernel of its homology map to $H$. Filling area is well-defined
+there by exterior vanishing, so the corrected area lies in
+the line $\ell$ spanned by the original nonzero path cap.
+The full signed cap has rank at most two, contrary
+to the required rank three. This excludes exterior boundary rank
+seven. The two-dimensional zero-period localization plane and
+the four-dimensional period image give exterior first Betti
+number at least six. There are at most fifteen independent
+exterior circuits, so the boundary rank is at most nine.
+The previous exclusions at ranks zero through six, eight and
+nine now cover the entire marked-degree-fourteen radical
+triangle–path branch. The full conjecture remains open.
+
+[Complete rank-seven proof](https://github.com/the-omega-institute/trureturing-requests/issues/1120#issuecomment-7455543789)

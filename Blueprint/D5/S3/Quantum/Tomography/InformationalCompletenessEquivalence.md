@@ -22,6 +22,16 @@ The observer signature records the real trace expectation of every centered effe
 
 For separately symmetric extensions of two state spaces, informationally complete prefix measurements extract a common physical product pair for finitely many global polynomial inequalities. The finite error at fixed retained degrees is of order 1/n_A+1/n_B, where n_A and n_B are the extension sizes. The conditional tensor expansion cancels its linear term, and hypergeometric variance controls the remainder. This gives completeness for the bilateral hierarchy posed by Plávala. The Library proof also gives a one-sided finite rate and an exact binary finite-level gap. For a single binary polynomial with maximum zero attained only at an interior bias and with even contact order m there, the largest positive shift that leaves level n feasible is of order n to the power minus m.
 
+## Gate and idle identification at fixed circuit depth
+
+When spectator operations are fixed, even correlated preparation and readout give one linear tester on the target channel. Signed rotation averages isolate its matrix units. If the tester sees a nonzero translation and the gate linear block is invertible, the signed probabilities recover the gate and idle linear blocks and fix both translations up to a common scalar. With mandatory endpoint gates the worst-case depth is five, or four when the effective gate moment has nonzero translation.
+
+When the gate linear block is singular, six layers recover the idle on the reachable affine space if the tester sees signed gate outputs and at least one translation is nonzero. A rank-one gate can have a full reachable space and still require six layers. With a proper reachable space, idle changes outside it stay hidden at every depth. Under a fixed thermal model such changes can alter the entropy increase of a coherent idle input at the same Hamiltonian and bath temperature.
+
+## Variable depth with a randomized spectator suffix
+
+A fixed randomized spectator suffix gives a common local state and effect even when the probe length varies. With invertible gate and idle blocks and nonzero local preparation and readout vectors, three probe moments are sufficient and necessary in the worst case. Two moments leave a six-dimensional affine family when the effective gate and boundaries are fixed. A middle-idle probe gives a positive Fisher bound along every nonzero exchange in that family.
+
 ## Gaussian crosstalk and shadow visibility
 
 In multiphoton shadow tomography the ideal frame eigenvalue on each adjoint-tower sector is multiplied by the expected normalized character of a Gaussian unitary crosstalk kick. The first nontrivial sector has a strictly positive multiplier for two or more modes at every real noise strength. Thus a visible adjoint sector remains identifiable, with the inverse on that sector amplified by the reciprocal of its multiplier.
@@ -39,6 +49,18 @@ For every fixed mode count M of at least three, the multiplier is positive at al
 For four modes every rank has a positive multiplier when squared noise satisfies 0 ≤ σ² ≤ 1/512 or σ² ≥ 3. The weak-noise proof uses quantitative winding localization and exact cutoff cancellation. The strong-noise proof retains the sign of a complete Fourier shell and controls the rest by an explicit Gaussian tail. The Library includes the bounds and exact rational certificates.
 
 At fixed M and large rank, put K=k+(M−1)/2. The minimum multiplier over all strengths is asymptotic to 2√(AB) K^(1/4) exp(−πK), with A and B the two prefactors at c=π. The unique minimizing absolute strength satisfies Kσ²=π−log(K)/(4K)+log(A/B)/(2K)+o(1/K). Near the minimum the normalized multiplier has a hyperbolic cosine profile on strength intervals of width K^(−3/2). The reciprocal gives the worst inverse amplification on an ideally visible sector.
+
+## Input-axis calibration for entropy-only readouts
+
+Take a two-qubit state with both marginals I/2 and real Pauli correlation matrix T. The entropy of the four outcomes at axes u and v determines |uᵀTv|. Suppose the output axes have the real complement property, meaning that for every partition of the axes one part spans the three-dimensional real space. Any five axes with every triple independent satisfy this condition.
+
+The grid determines negativity for all physical T exactly when the input axes span and cannot be covered by a nonorthogonal line and its complementary plane. With a spanning input, two candidates with the same records and with at least one invertible correlation matrix differ on the input by a linear involution fixing the axis rays. Orthogonal eigenspaces make the singular values agree. If both correlation matrices are singular, both states are separable.
+
+For a nonorthogonal covering, the reflection has singular values s, 1, and 1/s with s > 1. A pair of correlation matrices related by this reflection can have the same Frobenius norm and different nuclear norms. Common scaling across the separability threshold gives opposite entanglement with equal global purity and identical entropy data for every output axis. A three-axis input therefore requires mutual orthogonality even with the full output sphere available.
+
+Among fixed rectangular grids without an additional purity value, 15 pairs are necessary and sufficient. Use three orthonormal input axes and five full-spark output axes. The same observation criteria identify entanglement-breaking unital qubit channels via their normalized Choi states. The analytic proof and Lean target are in request #1463.
+
+Every rectangular entropy grid with at most four axes per side admits a separable and an entangled state with equal readouts. For full-spark four-axis sets, two disjoint cycle patterns in a balanced matrix frame give the same magnitudes. Averaging over the two cycle orientations separates their nuclear norms for arbitrary calibrated axes. The regular tetrahedral grid even admits such a pair of equal purity 7/20.
 
 ## References
 

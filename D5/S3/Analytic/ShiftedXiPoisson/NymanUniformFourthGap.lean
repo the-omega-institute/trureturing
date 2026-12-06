@@ -103,7 +103,7 @@ private theorem weighted_exponential_pow (n : ℕ) (a : Fin n → ℝ) (k : ℕ)
       linear_combination (a 0 ^ j * positiveRemainder (List.ofFn b) (k - j) 0) * hchoose
 
 /-- The coordinate simplex integral of a power recovers the complete homogeneous polynomial. -/
-private theorem positiveRemainder_eq_simplex_power (n k : ℕ) (a : Fin (n + 1) → ℝ) :
+theorem positiveRemainder_eq_simplex_power (n k : ℕ) (a : Fin (n + 1) → ℝ) :
     positiveRemainder (List.ofFn a) k 0 =
       (((n + k).factorial : ℝ) / k.factorial) *
         ∫ x in simplexCoords (n + 1), (∑ i, a i * (chart (n := n + 1)) x i) ^ k := by
@@ -352,7 +352,7 @@ private theorem zero_face_average_le_one {a : ℝ} (ha : 0 ≤ a) :
   rw [tetrahedronAverage_eq]
   linarith
 
-private theorem zero_face_average_weighted_bound :
+theorem zero_face_average_weighted_bound :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ a : ℝ, 0 ≤ a →
       (1 + a) * tetrahedronAverage 0 0 0 (-(a / 2)) ≤ C := by
   let L : ℝ := 2 * (∫ u in triangle, simplexExp 0 0 0 u)

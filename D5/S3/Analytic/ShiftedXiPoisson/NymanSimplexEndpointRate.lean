@@ -119,7 +119,7 @@ theorem triangle_slicing (α β δ : ℝ) :
   rw [integral_indicator measurableSet_Icc]
   exact setIntegral_congr_fun measurableSet_Icc hslice
 
-private theorem triangle_weighted_bound (α β lam : ℝ) (hlam : 0 ≤ lam) :
+theorem triangle_weighted_bound (α β lam : ℝ) (hlam : 0 ≤ lam) :
     (∫ u in triangle, simplexExp α β (-lam) u) ≤
       Real.exp (|α| + |β|) * (2 / (1 + lam)) := by
   obtain ⟨hF, hslice⟩ := triangle_slicing α β (-lam)
