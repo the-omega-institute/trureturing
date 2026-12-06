@@ -65,7 +65,12 @@ edge puts the graph in F3, and Blázsik and Nagy give value five.
 
 ## Triage
 
-The Lean refutation applies to the exact arXiv v1 conjecture.
+The Lean theorem `D5/S3/Combinatorics/Graph/Domination/AndersonEtAlOrientableDeletionRefutation.result`
+settles the exact arXiv v1 conjecture by refutation. The two computed upper
+orientable total domination numbers are five and three. The source's
+Proposition 2.3 and Blázsik–Nagy's Theorem 1.3 independently imply these
+values, so the settlement uses a witness whose values follow from published
+results.
 
 ### What the settlement shows
 
@@ -77,9 +82,13 @@ towards their leaves in every valid orientation. The cyclically oriented
 triangle then supplies all the in-neighbors required for total domination.
 These two behaviors explain the verified drop.
 
-The monotonicity inequality in Lemma 2.6 and the existence of a suitable vertex
-under Lemma 2.10's hypotheses are results of the source. Conjecture 2.7 fails
-for a specified vertex even when its deletion is connected and unicyclic.
+The source proves monotonicity in Lemma 2.6 on the connected cyclic domain.
+Lemma 2.10 gives an existential deletion bound for a connected cyclic graph
+other than a cycle, allowing the deletion to have several cyclic components
+in its proof. Conjecture 2.7 fails for a specified vertex even when its
+deletion is connected and unicyclic. These source results do not require
+Conjecture 2.7. The sharp universal bound for additional restricted classes
+is open here.
 [Source, pp. 6–8](https://arxiv.org/pdf/2311.16307v1#page=6)
 
 ## ASSUMED-UNVERIFIED

@@ -68,18 +68,22 @@ internal sealed class AndersonEtAlOrientableDeletionRefutationDocument : IScribe
                 bindsType: false),
             Node("result", "result", "Exact negation of Conjecture 2.7", Not(ClaimBody()),
                 "Both graphs are connected and contain the triangle. The forward subset of reference edges encodes each orientation. The finite maximum uses minima from orientations with positive in-degree at every vertex. Every vertex subset is represented by a finset with the same cardinality. Lean checks that the finite extrema agree with the paper's definitions and evaluates them to five and three. The resulting strict inequality is 5 > 3 + 1.",
-                bindsType: false, role: DescribeRole.Theorem),
+                bindsType: false, role: DescribeRole.Theorem,
+                resolution: new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("anderson-et-al-2023-orientable-total-domination-conjecture-2-7"),
+                    ResolutionKind.Refuted)),
             Paragraph(Text("Proposition 2.3 of Anderson, Dravec, Johnston and Kuenzel gives the five-vertex value. Blázsik and Nagy, arXiv:2411.04560v1, Theorem 1.3, give the six-vertex value because the witness is in their family F3. Retention of the conjecture in the journal version is unverified."))),
         [DocumentEdge.Dependency.Create(GidRef.Create(
             "D5/S3/Combinatorics/Graph/Coloring/OrientationCoefficients"))]));
 
     private static DocumentBlock Node(string id, string selector, string title, Formula formula, string prose,
-        bool fromLiterature = false, bool bindsType = true, DescribeRole role = DescribeRole.Definition) =>
+        bool fromLiterature = false, bool bindsType = true, DescribeRole role = DescribeRole.Definition,
+        OpenProblemResolutionClaim? resolution = null) =>
         Describe.Lean(DescribeId.Create(id), DeclarationHandle.Create(Prefix + selector), H(title),
             StatementSource.FromAuthor(Disp(bindsType ? All("V", F.Id("Type"), formula) : formula)),
             fromLiterature ? AssessedProvenance.FromLiterature(Source) : AssessedProvenance.FromRepo(Source),
             Blocks(Paragraph(Text(prose))),
-            role);
+            role, resolution);
 
     private static Formula ClaimBody()
     {

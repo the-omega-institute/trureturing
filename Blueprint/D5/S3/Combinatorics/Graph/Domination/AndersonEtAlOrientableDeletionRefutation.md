@@ -138,6 +138,10 @@ $$\neg \left(\forall V \in Type,\; \forall [\operatorname{Finite}\left(V\right)]
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/Domination/AndersonEtAlOrientableDeletionRefutation.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/anderson-et-al-2023-orientable-total-domination-conjecture-2-7` (refuted) by `D5/S3/Combinatorics/Graph/Domination/AndersonEtAlOrientableDeletionRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"anderson-et-al-2023-orientable-total-domination-conjecture-2-7","declaration_gid":"D5/S3/Combinatorics/Graph/Domination/AndersonEtAlOrientableDeletionRefutation.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Acknowledgement.* Sarah E. Anderson; Tanja Dravec; Daniel Johnston; Kirsti Kuenzel (2023). *Orientable total domination in graphs*. DOI: [10.48550/arXiv.2311.16307](https://doi.org/10.48550/arXiv.2311.16307). URL: <https://arxiv.org/abs/2311.16307v1>.
