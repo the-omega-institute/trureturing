@@ -183,3 +183,58 @@ theorem gram_swap_property (x o a b d e : ℝ) :
 #print axioms gram_own_concave
 #print axioms gram_swap_property
 end CFMPPhysicalCorner
+
+namespace CFMPPhysicalCorner
+def edgeEnd (u : ℝ) (k : Bool) : ℝ := if k then u else 1
+private theorem edgeEnd_ge {u : ℝ} (h : 1 ≤ u) (k : Bool) : 1 ≤ edgeEnd u k := by
+  cases k <;> simp [edgeEnd, h]
+
+private theorem pass_swap (c x o a b d e : ℝ) :
+    (pass c x o a b d e ↔ pass c x o b a e d) ∧
+    (pass c x o a b d e ↔ pass c x o d e a b) ∧
+    (pass c x o a b d e ↔ pass c x o e d b a) := by
+  unfold pass gap linP linkQ
+  ring_nf
+  simp
+
+/-- For a nonnegative cosine bound, sixteen true face-role corners imply the
+bound throughout the shared four-coordinate box and at every opposite raw
+coordinate greater than one. This is transfer of actual angles, not a
+test of a corner proxy substituted for the physical cosine. -/
+theorem physical_corner_box_bound (c x o a b d e A B D E : ℝ)
+    (hc : 0 ≤ c) (hc' : c^2 ≤ 1) (hx : 1 ≤ x) (ho : 1 ≤ o)
+    (ha : 1 ≤ a ∧ a ≤ A) (hb : 1 ≤ b ∧ b ≤ B)
+    (hd : 1 ≤ d ∧ d ≤ D) (he : 1 ≤ e ∧ e ≤ E)
+    (corners : ∀ i j k l : Bool, pass c x 1 (edgeEnd A i) (edgeEnd B j) (edgeEnd D k) (edgeEnd E l)) :
+    linP x o a b d e / Real.sqrt (linkQ x a b * linkQ x d e) ≤ c := by
+  have hA := ha.1.trans ha.2
+  have hB := hb.1.trans hb.2
+  have hD := hd.1.trans hd.2
+  have hE := he.1.trans he.2
+  have PA (j k l : Bool) : pass c x 1 a (edgeEnd B j) (edgeEnd D k) (edgeEnd E l) :=
+    coordinate_certificate c x 1 1 a A _ _ _ hc' hx (edgeEnd_ge hE _) (edgeEnd_ge hD _)
+      (edgeEnd_ge hB _) le_rfl ha.1 ha.2 (corners false j k l) (corners true j k l)
+  have PB (k l : Bool) : pass c x 1 a b (edgeEnd D k) (edgeEnd E l) := by
+    rw [(pass_swap _ _ _ _ _ _ _).1]
+    exact coordinate_certificate c x 1 1 b B _ _ _ hc' hx (edgeEnd_ge hD _) (edgeEnd_ge hE _)
+      ha.1 le_rfl hb.1 hb.2 ((pass_swap _ _ _ _ _ _ _).1.mp (PA false k l))
+      ((pass_swap _ _ _ _ _ _ _).1.mp (PA true k l))
+  have PD (l : Bool) : pass c x 1 a b d (edgeEnd E l) := by
+    rw [(pass_swap _ _ _ _ _ _ _).2.1]
+    exact coordinate_certificate c x 1 1 d D _ _ _ hc' hx hb.1 ha.1
+      (edgeEnd_ge hE _) le_rfl hd.1 hd.2 ((pass_swap _ _ _ _ _ _ _).2.1.mp (PB false l))
+      ((pass_swap _ _ _ _ _ _ _).2.1.mp (PB true l))
+  have PE : pass c x 1 a b d e := by
+    rw [(pass_swap _ _ _ _ _ _ _).2.2]
+    exact coordinate_certificate c x 1 1 e E _ _ _ hc' hx ha.1 hb.1
+      hd.1 le_rfl he.1 he.2 ((pass_swap _ _ _ _ _ _ _).2.2.mp (PD false))
+      ((pass_swap _ _ _ _ _ _ _).2.2.mp (PD true))
+  have hp := (signed_corner_gap c x 1 a b d e hc hx ha.1 hb.1 hd.1 he.1).mpr PE
+  have hn : linP x o a b d e ≤ linP x 1 a b d e := by
+    have hcoef : 0 ≤ x^2 - 1 := by nlinarith only [hx, sq_nonneg (x-1)]
+    unfold linP
+    nlinarith only [mul_nonneg (sub_nonneg.mpr ho) hcoef]
+  exact (div_le_div_of_nonneg_right hn (Real.sqrt_nonneg _)).trans hp
+
+#print axioms physical_corner_box_bound
+end CFMPPhysicalCorner

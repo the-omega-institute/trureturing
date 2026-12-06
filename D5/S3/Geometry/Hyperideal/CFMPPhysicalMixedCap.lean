@@ -4,51 +4,172 @@
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
-   digest: Exact physical face-row cap certificate and all-upper cube Gram ledger. -/
+   digest: Strict negative-Gram criterion throughout the physical capped box, from its 64 corners. -/
 
-import Init
-namespace PhysicalSpliceCorner
-def table : List (List Int × Int) := [([29, 29, 29, 29, 29],2012),([29, 29, 29, 29, 34],1935),([29, 29, 29, 29, 60],1614),([29, 29, 29, 34, 29],1935),([29, 29, 29, 60, 29],1614),([29, 29, 29, 60, 34],1601),([29, 29, 29, 60, 60],1505),([29, 29, 34, 29, 29],1935),([29, 29, 60, 29, 29],1614),([29, 29, 60, 29, 34],1565),([29, 29, 60, 29, 60],1351),([29, 60, 29, 29, 29],1614),([29, 60, 29, 29, 60],644),([29, 60, 29, 60, 29],1351),([29, 60, 29, 60, 60],644),([29, 60, 60, 29, 29],1505),([29, 60, 60, 29, 60],644),([34, 29, 29, 29, 29],2466),([34, 29, 29, 60, 29],1996),([60, 29, 29, 29, 29],3843),([60, 29, 29, 29, 60],3215),([60, 29, 29, 34, 29],3720),([60, 29, 29, 60, 29],3215),([60, 29, 60, 29, 29],3215),([60, 60, 29, 29, 29],3215),([60, 60, 29, 29, 60],2163)]
-def owners : List (List (Nat × Int)) := [[(19,1),(19,1),(19,2),(22,1),(22,1)],[(0,1),(0,1),(0,1),(0,1),(0,1),(0,1),(0,1),(0,1),(0,1),(0,1),(0,1),(0,3),(0,4),(0,4),(0,4),(0,4),(0,4),(0,6),(0,7),(0,7),(0,7),(0,9),(0,9),(0,9),(0,21),(0,27),(1,1),(1,2),(1,5),(4,1),(4,1),(4,1),(4,2),(4,3),(5,1),(5,1)],[(0,1),(0,1),(0,2),(0,4),(0,5),(0,6),(0,11),(0,11),(0,32),(0,35),(2,1),(2,3),(4,2),(4,3),(6,1),(11,1),(11,1),(11,3),(11,3),(13,1),(13,1),(13,1),(14,1)],[(0,2),(0,8)],[(17,2),(17,6),(18,2)],[(0,2),(0,8)],[(19,1),(19,2),(20,1),(24,1),(25,1)],[(0,1),(0,1),(0,1),(0,2),(0,4),(0,4),(0,6),(0,6),(0,7),(0,9),(0,10),(0,19),(0,30),(2,1),(2,3),(3,1),(3,7),(11,2),(11,2),(11,4)],[(0,1),(0,1),(0,3),(0,4),(0,5)],[(19,1),(19,1),(21,1),(21,1),(24,2)],[(0,1),(0,1),(0,5),(0,7)],[(0,1),(0,1),(0,1),(0,1),(0,1),(0,2),(2,1),(11,1),(11,2),(12,1)],[(0,1),(0,1),(0,2),(0,2),(0,3),(0,7),(0,11),(0,12),(0,23),(2,2),(2,2),(11,2)],[(0,2),(0,4),(7,2),(11,4)],[(0,2),(0,8),(0,14),(0,34),(7,2),(7,6),(11,2)],[(0,1),(0,2),(0,2),(0,4),(0,24),(2,1),(2,2),(8,2),(11,1),(11,1),(15,1),(16,1)],[(0,1),(0,1),(0,3),(0,5),(0,7),(2,1),(8,1),(10,1)],[(0,1),(0,1),(0,1),(0,4),(0,9),(11,2)],[(0,6),(0,8),(0,38),(8,2),(11,1),(11,3),(15,1),(15,1)],[(0,1),(0,1),(0,5),(0,11),(8,2)],[(19,1),(19,1),(19,2),(23,1),(23,1)],[(0,1),(0,1),(0,1),(0,1),(0,1),(0,1),(0,2),(0,3),(0,4),(0,4),(0,6),(0,7),(0,8),(0,20),(8,2),(8,2)],[(0,1),(0,1),(0,1),(0,2),(0,2),(0,3)],[(19,1),(19,3),(23,1),(23,1)],[(0,1),(0,1),(0,1),(0,1),(0,1),(0,4),(0,4),(0,7),(0,7),(0,9),(0,26),(1,1),(1,2),(1,5),(8,1),(8,1),(9,1),(9,1)]]
-def lo (q : Int) : Int :=
-  let t := 355 * q
-  let m : Int := 1130000
-  87178291200*m^14 - 43589145600*t^2*m^12 + 3632428800*t^4*m^10 -
-  121080960*t^6*m^8 + 2162160*t^8*m^6 - 24024*t^10*m^4 + 182*t^12*m^2 - t^14
-def den : Int := 87178291200*1130000^14
-def ga (x a b : Int) := 20*(x*x+a*a+b*b-400)+2*x*a*b
-def ok (x a b d e q : Int) : Bool :=
-  let P := 20*(a*d+b*e)+x*(a*e+b*d)-20*(x*x-400)
-  decide (0 < lo q ∧ (P ≤ 0 ∨ P*P*den*den < ga x a b * ga x d e * lo q*lo q))
-def choose (n : Int) : List Int := [20,n]
-def check (p : List Int × Int) : Bool :=
-  match p with
-  | ([x,a,b,d,e],q) =>
-    (choose a).all fun A => (choose b).all fun B =>
-    (choose d).all fun D => (choose e).all fun E => ok x A B D E q
-  | _ => false
-def value (lst : List (Nat × Int)) : Int :=
-  (lst.map (fun (i,n) => n * ((table[i]?).getD ([],0)).2)).sum
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 8000000 in
-theorem all_physical_corner_rows : table.all check = true := by decide
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 1000000 in
-theorem all_25_physical_owner_sums :
-    owners.length = 25 ∧ owners.all (fun o => decide (20000 < value o)) = true := by decide
-#print axioms all_physical_corner_rows
-#print axioms all_25_physical_owner_sums
-end PhysicalSpliceCorner
+import D5.S3.Geometry.Hyperideal.CFMPPhysicalCorner
+import Mathlib.Tactic.Tauto
+
 namespace PhysicalGramCube
-def gram (x o a b d e : Int) : Int :=
-  x*x+o*o+a*a+b*b+d*d+e*e-1-x*x*o*o-a*a*e*e-b*b*d*d+
-  2*(x*a*b+x*d*e+o*a*d+o*b*e+x*b*o*d+x*e*o*a+a*b*d*e)
-def options : List Int := [1,3]
-theorem all_nonnegative :
-  (options.all fun x => options.all fun o => options.all fun a =>
-    options.all fun b => options.all fun d => options.all fun e =>
-      decide (0 ≤ gram x o a b d e)) = true := by decide
-theorem positive_weight_corner : gram 3 3 3 3 3 3 = 512 := by decide
-#print axioms all_nonnegative
-#print axioms positive_weight_corner
+open CFMPPhysicalCorner
+
+private def End (x : ℝ) : Prop := x = 1 ∨ x = 3
+private def Box (x : ℝ) : Prop := 1 ≤ x ∧ x ≤ 3
+private theorem endLower {x : ℝ} (h : End x) : 1 ≤ x := by
+  rcases h with rfl | rfl <;> norm_num
+private theorem mix (f : ℝ → ℝ) (y : ℝ) (hy : Box y) {P : Prop}
+    (h : (1-(y-1)/2)*f 1+((y-1)/2)*f 3 ≤ f y)
+    (l : 0 ≤ f 1 ∧ (1 < (1 : ℝ) ∧ P → 0 < f 1))
+    (u : 0 ≤ f 3 ∧ (1 < (3 : ℝ) ∧ P → 0 < f 3)) :
+    0 ≤ f y ∧ (1 < y ∧ P → 0 < f y) := by
+  have A : 0 ≤ 1-(y-1)/2 := by linarith only [hy.2]
+  have B : 0 ≤ (y-1)/2 := by linarith only [hy.1]
+  refine ⟨le_trans (add_nonneg (mul_nonneg A l.1) (mul_nonneg B u.1)) h, ?_⟩
+  rintro ⟨Y,H⟩
+  have hB : 0 < (y-1)/2 := by linarith only [Y]
+  exact lt_of_lt_of_le (add_pos_of_nonneg_of_pos (mul_nonneg A l.1)
+    (mul_pos hB (u.2 ⟨by norm_num,H⟩))) h
+
+private theorem line (o a b d e y : ℝ) (ho : 1 ≤ o) (hy : Box y) :
+    (1-(y-1)/2)*gramMinus 1 o a b d e + ((y-1)/2)*gramMinus 3 o a b d e ≤
+      gramMinus y o a b d e := by
+  have ht : 0 ≤ (y-1)/2 := by linarith only [hy.1]
+  have ht' : (y-1)/2 ≤ 1 := by linarith only [hy.2]
+  have hx : (1-(y-1)/2)*1+((y-1)/2)*3=y := by ring
+  simpa only [hx] using gram_own_concave o a b d e 1 3 ((y-1)/2) ho ht ht'
+
+private def Good (x o a b d e : ℝ) : Prop :=
+  0 ≤ gramMinus x o a b d e ∧
+    ((1<x ∧ 1<o ∧ 1<a ∧ 1<b ∧ 1<d ∧ 1<e) → 0 < gramMinus x o a b d e)
+
+private theorem corner (x o a b d e : ℝ)
+    (hx : End x) (ho : End o) (ha : End a) (hb : End b) (hd : End d) (he : End e) :
+    Good x o a b d e := by
+  rcases hx with rfl | rfl <;> rcases ho with rfl | rfl <;> rcases ha with rfl | rfl <;>
+    rcases hb with rfl | rfl <;> rcases hd with rfl | rfl <;> rcases he with rfl | rfl <;>
+    norm_num [Good, gramMinus]
+
+private theorem step0 (x o a b d e : ℝ) (hx : Box x) (ho : End o) (ha : End a) (hb : End b) (hd : End d) (he : End e) :
+    Good x o a b d e := by
+  have hloc : (1-(x-1)/2)*gramMinus 1 o a b d e + ((x-1)/2)*gramMinus 3 o a b d e ≤ gramMinus x o a b d e := by
+    exact line o a b d e x (endLower ho) hx
+  have hl := corner 1 o a b d e (by left; rfl) ho ha hb hd he
+  have hu := corner 3 o a b d e (by right; rfl) ho ha hb hd he
+  unfold Good at hl hu ⊢
+  obtain ⟨hn,hp⟩ := mix (fun z => gramMinus z o a b d e) x hx (P := 1<o ∧ 1<a ∧ 1<b ∧ 1<d ∧ 1<e) hloc
+    ⟨hl.1, by intro h; linarith only [h.1]⟩
+    ⟨hu.1, by intro h; apply hu.2; revert h; tauto⟩
+  exact ⟨hn, by intro h; apply hp; revert h; tauto⟩
+
+private theorem step1 (x o a b d e : ℝ) (hx : Box x) (ho : Box o) (ha : End a) (hb : End b) (hd : End d) (he : End e) :
+    Good x o a b d e := by
+  have hloc : (1-(o-1)/2)*gramMinus x 1 a b d e + ((o-1)/2)*gramMinus x 3 a b d e ≤ gramMinus x o a b d e := by
+    rw [(gram_swap_property x 1 a b d e).1]
+    rw [(gram_swap_property x 3 a b d e).1]
+    rw [(gram_swap_property x o a b d e).1]
+    exact line x a d b e o hx.1 ho
+  have hl := step0 x 1 a b d e hx (by left; rfl) ha hb hd he
+  have hu := step0 x 3 a b d e hx (by right; rfl) ha hb hd he
+  unfold Good at hl hu ⊢
+  obtain ⟨hn,hp⟩ := mix (fun z => gramMinus x z a b d e) o ho (P := 1<x ∧ 1<a ∧ 1<b ∧ 1<d ∧ 1<e) hloc
+    ⟨hl.1, by intro h; linarith only [h.1]⟩
+    ⟨hu.1, by intro h; apply hu.2; revert h; tauto⟩
+  exact ⟨hn, by intro h; apply hp; revert h; tauto⟩
+
+private theorem step2 (x o a b d e : ℝ) (hx : Box x) (ho : Box o) (ha : Box a) (hb : End b) (hd : End d) (he : End e) :
+    Good x o a b d e := by
+  have hloc : (1-(a-1)/2)*gramMinus x o 1 b d e + ((a-1)/2)*gramMinus x o 3 b d e ≤ gramMinus x o a b d e := by
+    rw [(gram_swap_property x o 1 b d e).2.1]
+    rw [(gram_swap_property x o 3 b d e).2.1]
+    rw [(gram_swap_property x o a b d e).2.1]
+    exact line e x b d o a (endLower he) ha
+  have hl := step1 x o 1 b d e hx ho (by left; rfl) hb hd he
+  have hu := step1 x o 3 b d e hx ho (by right; rfl) hb hd he
+  unfold Good at hl hu ⊢
+  obtain ⟨hn,hp⟩ := mix (fun z => gramMinus x o z b d e) a ha (P := 1<x ∧ 1<o ∧ 1<b ∧ 1<d ∧ 1<e) hloc
+    ⟨hl.1, by intro h; linarith only [h.1]⟩
+    ⟨hu.1, by intro h; apply hu.2; revert h; tauto⟩
+  exact ⟨hn, by intro h; apply hp; revert h; tauto⟩
+
+private theorem step3 (x o a b d e : ℝ) (hx : Box x) (ho : Box o) (ha : Box a) (hb : Box b) (hd : End d) (he : End e) :
+    Good x o a b d e := by
+  have hloc : (1-(b-1)/2)*gramMinus x o a 1 d e + ((b-1)/2)*gramMinus x o a 3 d e ≤ gramMinus x o a b d e := by
+    rw [(gram_swap_property x o a 1 d e).2.2.1]
+    rw [(gram_swap_property x o a 3 d e).2.2.1]
+    rw [(gram_swap_property x o a b d e).2.2.1]
+    exact line d x a e o b (endLower hd) hb
+  have hl := step2 x o a 1 d e hx ho ha (by left; rfl) hd he
+  have hu := step2 x o a 3 d e hx ho ha (by right; rfl) hd he
+  unfold Good at hl hu ⊢
+  obtain ⟨hn,hp⟩ := mix (fun z => gramMinus x o a z d e) b hb (P := 1<x ∧ 1<o ∧ 1<a ∧ 1<d ∧ 1<e) hloc
+    ⟨hl.1, by intro h; linarith only [h.1]⟩
+    ⟨hu.1, by intro h; apply hu.2; revert h; tauto⟩
+  exact ⟨hn, by intro h; apply hp; revert h; tauto⟩
+
+private theorem step4 (x o a b d e : ℝ) (hx : Box x) (ho : Box o) (ha : Box a) (hb : Box b) (hd : Box d) (he : End e) :
+    Good x o a b d e := by
+  have hloc : (1-(d-1)/2)*gramMinus x o a b 1 e + ((d-1)/2)*gramMinus x o a b 3 e ≤ gramMinus x o a b d e := by
+    rw [(gram_swap_property x o a b 1 e).2.2.2.1]
+    rw [(gram_swap_property x o a b 3 e).2.2.2.1]
+    rw [(gram_swap_property x o a b d e).2.2.2.1]
+    exact line b x e a o d hb.1 hd
+  have hl := step3 x o a b 1 e hx ho ha hb (by left; rfl) he
+  have hu := step3 x o a b 3 e hx ho ha hb (by right; rfl) he
+  unfold Good at hl hu ⊢
+  obtain ⟨hn,hp⟩ := mix (fun z => gramMinus x o a b z e) d hd (P := 1<x ∧ 1<o ∧ 1<a ∧ 1<b ∧ 1<e) hloc
+    ⟨hl.1, by intro h; linarith only [h.1]⟩
+    ⟨hu.1, by intro h; apply hu.2; revert h; tauto⟩
+  exact ⟨hn, by intro h; apply hp; revert h; tauto⟩
+
+private theorem step5 (x o a b d e : ℝ) (hx : Box x) (ho : Box o) (ha : Box a) (hb : Box b) (hd : Box d) (he : Box e) :
+    Good x o a b d e := by
+  have hloc : (1-(e-1)/2)*gramMinus x o a b d 1 + ((e-1)/2)*gramMinus x o a b d 3 ≤ gramMinus x o a b d e := by
+    rw [(gram_swap_property x o a b d 1).2.2.2.2]
+    rw [(gram_swap_property x o a b d 3).2.2.2.2]
+    rw [(gram_swap_property x o a b d e).2.2.2.2]
+    exact line a x d b o e ha.1 he
+  have hl := step4 x o a b d 1 hx ho ha hb hd (by left; rfl)
+  have hu := step4 x o a b d 3 hx ho ha hb hd (by right; rfl)
+  unfold Good at hl hu ⊢
+  obtain ⟨hn,hp⟩ := mix (fun z => gramMinus x o a b d z) e he (P := 1<x ∧ 1<o ∧ 1<a ∧ 1<b ∧ 1<d) hloc
+    ⟨hl.1, by intro h; linarith only [h.1]⟩
+    ⟨hu.1, by intro h; apply hu.2; revert h; tauto⟩
+  exact ⟨hn, by intro h; apply hp; revert h; tauto⟩
+
+/-- Throughout the actual positive closed-top cap cube, the negative physical
+Gram determinant is strictly positive, not merely positive on the 64 corners. -/
+theorem gram_cube_positive (x o a b d e : ℝ)
+    (hx : 1 < x ∧ x ≤ 3) (ho : 1 < o ∧ o ≤ 3) (ha : 1 < a ∧ a ≤ 3)
+    (hb : 1 < b ∧ b ≤ 3) (hd : 1 < d ∧ d ≤ 3) (he : 1 < e ∧ e ≤ 3) :
+    0 < gramMinus x o a b d e :=
+  (step5 x o a b d e ⟨hx.1.le,hx.2⟩ ⟨ho.1.le,ho.2⟩ ⟨ha.1.le,ha.2⟩
+    ⟨hb.1.le,hb.2⟩ ⟨hd.1.le,hd.2⟩ ⟨he.1.le,he.2⟩).2
+      ⟨hx.1,ho.1,ha.1,hb.1,hd.1,he.1⟩
+
+/-- The true length-angle cosine lies strictly between -1 and 1
+throughout the positive capped box. -/
+theorem physical_box_cosine_ordinary (x o a b d e : ℝ)
+    (hx : 1 < x ∧ x ≤ 3) (ho : 1 < o ∧ o ≤ 3) (ha : 1 < a ∧ a ≤ 3)
+    (hb : 1 < b ∧ b ≤ 3) (hd : 1 < d ∧ d ≤ 3) (he : 1 < e ∧ e ≤ 3) :
+    |linP x o a b d e / Real.sqrt (linkQ x a b * linkQ x d e)| < 1 := by
+  let N := linP x o a b d e
+  let D := linkQ x a b * linkQ x d e
+  have hD : 0 < D :=
+    mul_pos (linkQ_pos x a b hx.1.le ha.1.le hb.1.le) (linkQ_pos x d e hx.1.le hd.1.le he.1.le)
+  have hx2 : 0 < x^2-1 := by nlinarith only [hx.1, sq_nonneg (x-1)]
+  have hg : 0 < gap 1 x o a b d e := by
+    rw [cosine_gap_eq_scaled_gram]
+    exact mul_pos hx2 (gram_cube_positive x o a b d e hx ho ha hb hd he)
+  have hs : N^2 < D := by
+    unfold gap at hg
+    simpa only [one_pow, one_mul, sub_pos] using hg
+  have hs' : |N| < Real.sqrt D :=
+    (sq_lt_sq₀ (abs_nonneg _) (Real.sqrt_nonneg _)).mp (by
+      simpa only [sq_abs, Real.sq_sqrt hD.le] using hs)
+  change |N / Real.sqrt D| < 1
+  rw [abs_div, abs_of_nonneg (Real.sqrt_nonneg _), div_lt_one (Real.sqrt_pos.mpr hD)]
+  exact hs'
+
+#print axioms physical_box_cosine_ordinary
+
+#print axioms gram_cube_positive
 end PhysicalGramCube
