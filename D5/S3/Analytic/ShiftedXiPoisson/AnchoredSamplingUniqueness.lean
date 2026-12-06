@@ -60,7 +60,7 @@ private theorem strictConvex_exp_strictConvex {f : ℝ → ℝ}
   exact (convexOn_exp.subset (subset_univ _) himage).comp_strictConvexOn hf
     (Real.exp_strictMono.strictMonoOn _)
 
-private theorem normalizedCost_strictConvex {t : ℝ} (ht : t ∈ Ioc 0 1) :
+theorem normalizedCost_strictConvex {t : ℝ} (ht : t ∈ Ioc 0 1) :
     StrictConvexOn ℝ (Ioo 0 1) (normalizedCost t) := by
   let u (x : ℝ) := -Real.log x
   let v (x : ℝ) := -Real.log (1 - x)

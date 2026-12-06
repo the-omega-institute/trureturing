@@ -208,7 +208,7 @@ open NymanBoundedFourthGapCorrection (sum_weighted_abs_le uniformNormalization_s
 open NymanUniformFourthGap (uniformPower uniformNormalization uniformNormalization_bounds)
 
 /-- The signed affine-power error retains exponential decay in the fourth coordinate. -/
-private theorem affine_power_signed_damped (a : Fin 3 → ℝ) {M : ℝ} (hM : 1 ≤ M)
+theorem affine_power_signed_damped (a : Fin 3 → ℝ) {M : ℝ} (hM : 1 ≤ M)
     (ha : ∀ i, |a i| ≤ M) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (k : ℕ) (lam : ℝ) (x : Fin 3 → ℝ), 0 < k →
       0 ≤ lam → lam ≤ (k : ℝ) → (∀ i, 0 ≤ x i) → (∑ i, x i) ≤ 1 →

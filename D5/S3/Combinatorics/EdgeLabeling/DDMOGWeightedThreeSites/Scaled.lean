@@ -94,9 +94,9 @@ private theorem scaled_injective {r : ℕ} {m : ℕ} {a : Fin m → ℤ}
 /-- The active offsets in the thirteen-vertex core. -/
 private def coreIndex : Fin 9 → Fin 13 := ![0, 1, 3, 4, 11, 5, 9, 7, 12]
 
-private def coreLabel (x : Fin 9) : ℤ := Threshold.CoreData.label 3 (coreIndex x)
+def coreLabel (x : Fin 9) : ℤ := Threshold.CoreData.label 3 (coreIndex x)
 
-private def coreNext : Equiv.Perm (Fin 9) where
+def coreNext : Equiv.Perm (Fin 9) where
   toFun x := ((List.finRange 9).find? fun y => decide ((coreIndex x, coreIndex y) ∈ arcs)).getD x
   invFun x := ((List.finRange 9).find? fun y => decide ((coreIndex y, coreIndex x) ∈ arcs)).getD x
   left_inv := by decide +kernel
@@ -104,7 +104,7 @@ private def coreNext : Equiv.Perm (Fin 9) where
 
 private def coreWeight (x : Fin 9) : ℤ := coreLabel (coreNext.symm x) - coreLabel (coreNext x)
 
-private theorem coreLabel_bounds : ∀ x, 4 ≤ coreLabel x ∧ coreLabel x ≤ 16 := by decide +kernel
+theorem coreLabel_bounds : ∀ x, 4 ≤ coreLabel x ∧ coreLabel x ≤ 16 := by decide +kernel
 private theorem coreLabel_injective : Function.Injective coreLabel := by decide +kernel
 private theorem coreNext_no_reverse : ∀ x, coreNext (coreNext x) ≠ x := by decide +kernel
 
