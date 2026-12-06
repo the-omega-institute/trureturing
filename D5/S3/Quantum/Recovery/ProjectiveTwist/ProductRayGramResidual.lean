@@ -1,6 +1,6 @@
-/- GID: D5/S3/Quantum/Recovery/ProductRayGramResidual
+/- GID: D5/S3/Quantum/Recovery/ProjectiveTwist/ProductRayGramResidual
    generality: G
-   mirror-B: D5/B/S3/Quantum/Recovery/ProductRayGramResidual
+   mirror-B: D5/B/S3/Quantum/Recovery/ProjectiveTwist/ProductRayGramResidual
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
    utility: none
