@@ -38,7 +38,15 @@ internal sealed class AlsingBirrittellaLogNegativitySandwichDocument : IScribeDo
                 DescribeRole.Definition, AssessedProvenance.FromLiterature(Source)),
             Node("result", "The full sandwich holds", Disp(ClaimBody()),
                 "Let F be the swap and Q = Σ_i p_i (C_i tensor C_i). The partial transpose of the ensemble is QF; Q is positive semidefinite and commutes with F, and F is a self-adjoint involution. Consequently its trace norm is trace Q = Σ_i p_i (Re trace C_i)². Nonnegative principal two-by-two minors give 1 + 2 N_a(C_i) = (Re trace C_i)². Concavity of the base-two logarithm gives the lower bound. For the upper bound, the real part of each mixed entry difference dominates the weighted nonnegative principal minors, and the complex norm dominates its real part. For transpose-symmetric amplitudes, these comparisons become equalities. No commutativity between different C_i is assumed.",
-                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)))));
+                DescribeRole.Theorem, AssessedProvenance.FromRepo(Source)),
+            Paragraph(
+                Text("Total-charge spectra and complete one-party marginals can coincide for a separable state "
+                    + "and a state with a negative partial transpose. In the binary-charge example, the partial "
+                    + "transpose moves the hidden coherence to the zero-imbalance block. When one edge sector is "
+                    + "absent, the coherent witness attains the sharp maximum of that block's negativity over "
+                    + "the observation fiber. The exact threshold for any zero-imbalance negative eigenvalue "
+                    + "with two populated edge sectors follows from the Frobenius bound and the flavor swap. "),
+                Ref("D5/L/Observer/digiulio2026chargedpssy")))));
 
     private static DocumentBlock Node(string name, string title, Formula formula, string prose,
         DescribeRole role, AssessedProvenance provenance) => Describe.Lean(
