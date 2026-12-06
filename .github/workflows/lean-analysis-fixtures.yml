@@ -20,6 +20,7 @@ on:
           - scoped-report-cgroup
           - report-resource-probe
           - delegated-resource-probe
+          - make-history-readers-fixed
         default: fixtures
       candidate_sha:
         description: 受审的报告基准候选提交，留空使用本分支的工具 pin
@@ -77,7 +78,7 @@ jobs:
   analysis-fixtures:
     name: Build and export Lean analysis fixtures
     if: >-
-      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
+      inputs.suite != 'scoped-report' && inputs.suite != 'scoped-report-cgroup' && inputs.suite != 'scoped-report-cgroup-smoke' && inputs.suite != 'report-resource-probe' && inputs.suite != 'make-history-readers-fixed' && inputs.suite != 'delegated-resource-probe' && (github.ref == 'refs/heads/dev' ||
       (github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/integration-ci-') && endsWith(github.ref, '-tests')))
     runs-on: ubuntu-24.04-arm
     # Budget: measured, not a policy override any more (#5986).
@@ -253,3 +254,66 @@ jobs:
           name: lean-analysis-fixtures
           path: ${{ runner.temp }}/lean-analysis-fixtures/
           if-no-files-found: error
+
+  make-history-readers-fixed:
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'make-history-readers-fixed' && github.ref == 'refs/heads/integration-ci-make-history-readers-fixed-0a14141c0f-tests'
+    permissions:
+      contents: read
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04-arm, macos-26]
+        case: [candidate, scribe, admission, restored_scribe, restored_admission]
+    env:
+      HISTORY_STRICT_REFS: '{"origin":"d6043ca4a5364e7bbbec449eba9481c57c143ece","candidate":"c6da55230aa30b5018c29ea4d42a9e03fd217ff5","scribe":"dbcfd6c43a281c7c0da250ea040d84735e9a02f3","restored_scribe":"83be0105acb5fdaba402bce9ab5e57e511b76875","admission":"081f31940081787ed0f52c02eda3baa1b99eba3d","restored_admission":"e2824fc9a156c6647cac96a7f2e7cf41674b20a5"}'
+      HISTORY_STRICT_CASE: ${{ matrix.case }}
+      MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: observer
+          sparse-checkout: .github/fixtures/make-history-readers-fixed
+          persist-credentials: false
+      - run: cp observer/.github/fixtures/make-history-readers-fixed/measure.py "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ fromJSON(env.HISTORY_STRICT_REFS)[matrix.case] }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Set the shared real ordinary baseline
+        env:
+          BASELINE: ${{ fromJSON(env.HISTORY_STRICT_REFS).origin }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$BASELINE"
+          git update-ref refs/remotes/origin/dev "$BASELINE"
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78
+        with:
+          version: '2026.11.12'
+          cache: false
+          env: false
+          install: false
+      - uses: actions/setup-python@v6
+        if: runner.os == 'macOS'
+        with:
+          python-version: '3.13'
+      - name: Provision the pinned Lean toolchain
+        run: |
+          if [[ "$RUNNER_OS" == macOS ]]; then command -v gtimeout || brew install coreutils; fi
+          MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/analysis-toolchain exec http:trureturing-lean-toolchain http:elan-init -- \
+            /usr/bin/env -C "$GITHUB_WORKSPACE" trureturing-lean-toolchain lean-toolchain --github-path "$GITHUB_PATH"
+      - name: Run the public default with the ordinary environment
+        run: python3 -I -B "$RUNNER_TEMP/fixed-measure.py"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: make-history-readers-fixed-${{ matrix.runner }}-${{ matrix.case }}
+          path: ${{ runner.temp }}/fixed-prefetch-result
+          if-no-files-found: error
+          retention-days: 14
