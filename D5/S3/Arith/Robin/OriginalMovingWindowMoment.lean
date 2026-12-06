@@ -13,6 +13,14 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.Tactic
 
+/-!
+# Moments of the reciprocal-logarithmic moving window
+
+For `4 ≤ t` and `0 ≤ β`, the normalized moment of the kernel on
+`(t, t + width t]` differs from `t ^ (1 / 2 - β) / 2` by at most
+a constant depending on `β` times `t ^ (-1 / 5)` times that main term.
+-/
+
 noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -80,7 +88,7 @@ lemma weight_ratio_lower {t y : ℝ} (ht : 4 ≤ t) (hty : t ≤ y) :
     calc
       _ ≤ (t / y) ^ 4 * ((Real.log t + 1) / (t ^ 2 * Real.log t ^ 2)) *
           (y ^ 2 * (y / t * Real.log t) ^ 2) := by gcongr
-      _ = _ := by field_simp [ht0.ne', hy0.ne', hl.ne'] <;> ring
+      _ = _ := by field_simp [ht0.ne', hy0.ne', hl.ne']
   exact hscaled.trans (by linarith)
 
 lemma price_drop {t x b : ℝ} (ht : 4 ≤ t) (htx : t ≤ x) (hxb : x ≤ b) :
@@ -152,7 +160,7 @@ private theorem endpoint_moment_bounds {t β : ℝ} (ht : 4 ≤ t) (hβ : 0 ≤ 
     filter_upwards [] with x hx
     rw [uIoc_of_le htb] at hx
     unfold kernel
-    rw [if_pos (show t < x ∧ x ≤ endpoint t from hx)]
+    rw [ite_eq_left (show t < x ∧ x ≤ endpoint t from hx)]
     ring
   have hlo : ∀ x ∈ Icc t (endpoint t),
       weight (endpoint t) * (endpoint t - 2) ^ (-β) * (endpoint t - x) ≤
@@ -197,7 +205,6 @@ private theorem endpoint_moment_bounds {t β : ℝ} (ht : 4 ≤ t) (hβ : 0 ≤ 
           _ = ((t / endpoint t) ^ 4 * weight t) *
               ((endpoint t - 2) ^ (-β) * width t ^ 2 / 2) := by
             field_simp [(Real.rpow_pos_of_pos ht0 (11 / 10 : ℝ)).ne']
-            <;> ring
           _ ≤ weight (endpoint t) *
               ((endpoint t - 2) ^ (-β) * width t ^ 2 / 2) :=
             mul_le_mul_of_nonneg_right hr
@@ -206,8 +213,8 @@ private theorem endpoint_moment_bounds {t β : ℝ} (ht : 4 ≤ t) (hβ : 0 ≤ 
           _ = _ := by ring
       _ ≤ _ := hl
   · apply (div_le_iff₀ hden).2
-    convert hu using 1 <;> first | rfl |
-      (field_simp [(Real.rpow_pos_of_pos ht0 (11 / 10 : ℝ)).ne'] <;> ring)
+    convert hu using 1
+    field_simp [(Real.rpow_pos_of_pos ht0 (11 / 10 : ℝ)).ne']
 
 lemma negative_power_lower {δ c : ℝ} (hδ : 0 ≤ δ) (hc : 0 ≤ c) :
     1 - c * δ ≤ (1 + δ) ^ (-c) := by
@@ -312,7 +319,7 @@ theorem original_window_moment_estimate {t β : ℝ} (ht : 4 ≤ t) (hβ : 0 ≤
       have hbpower : endpoint t ^ (-β) = t ^ (-β) * (1 + δ) ^ (-β) := by
         rw [hB, Real.mul_rpow ht0.le (by positivity)]
       have hd : t / (t * (1 + δ)) = (1 + δ)⁻¹ := by
-        field_simp [ht0.ne'] <;> ring
+        field_simp [ht0.ne']
       have hratio : (t / endpoint t) ^ 4 = (1 + δ) ^ (-4 : ℝ) := by
         rw [hB, hd, ← Real.rpow_natCast, Real.inv_rpow (by positivity),
           Real.rpow_neg (by positivity)]
@@ -327,7 +334,7 @@ theorem original_window_moment_estimate {t β : ℝ} (ht : 4 ≤ t) (hβ : 0 ≤
     have hz : 0 < 1 - 2 / t := by
       have h : 2 / t ≤ (1 / 2 : ℝ) := (div_le_iff₀ ht0).2 (by linarith)
       linarith
-    have he : t - 2 = t * (1 - 2 / t) := by field_simp [ht0.ne'] <;> ring
+    have he : t - 2 = t * (1 - 2 / t) := by field_simp [ht0.ne']
     have h := (endpoint_moment_bounds ht hβ).2
     rw [he, Real.mul_rpow ht0.le hz.le] at h
     calc
@@ -355,10 +362,11 @@ theorem original_window_moment_estimate {t β : ℝ} (ht : 4 ≤ t) (hβ : 0 ≤
     have hextra := mul_le_mul_of_nonneg_right hrecip
       (show 0 ≤ 2 * (β * 2 ^ (β + 1)) * A by positivity)
     have hup : moment t β ≤ A + 2 * (β * 2 ^ (β + 1)) * A * (1 / t) := by
-      convert hhi.trans hu using 1 <;> first | rfl | ring
+      convert hhi.trans hu using 1
+      ring
     have hpaid : 2 * (β * 2 ^ (β + 1)) * A * (1 / t) ≤
         2 * β * 2 ^ (β + 1) * δ * A := by
-      convert hextra using 1 <;> first | rfl | ring
+      convert hextra using 1 <;> ring
     nlinarith only [hup, hpaid, hbase0]
 
 end D5.S3.Arith.Robin.OriginalMovingWindowMoment
