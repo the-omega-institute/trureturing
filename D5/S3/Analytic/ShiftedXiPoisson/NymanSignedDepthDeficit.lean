@@ -178,7 +178,7 @@ private theorem depthDeficit_zero (T : List ℝ) (hT : ∀ t ∈ T, 0 ≤ t)
     depthDeficit T 0 n s = omittedTailMass T n - P T n s := by
   simp only [depthDeficit, binomialWeight, Nat.add_zero, Nat.choose_zero_right,
     Nat.cast_one, mul_one, Nat.zero_add, List.replicate_succ, List.replicate_zero,
-    List.singleton_append, one_rate_sum_identity T hT hs n, omittedTailMass, sub_sub] 
+    List.singleton_append, one_rate_sum_identity T hT hs n, omittedTailMass, sub_sub]
 
 private theorem unit_depth_deficit_abs_geometric (T : List ℝ)
     (hT : ∀ t ∈ T, 0 ≤ t ∧ t < 1) :
