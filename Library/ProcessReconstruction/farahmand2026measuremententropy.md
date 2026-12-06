@@ -86,3 +86,20 @@ input basis and recording the output sign. Choi separability
 then identifies the entanglement-breaking property. The result
 concerns the fixed observation map and its state and process
 fibers. [Entanglement-breaking channels](https://arxiv.org/abs/quant-ph/0302031)
+
+## Four-by-four grids leave an entanglement ambiguity
+
+Every complete entropy grid with at most four axes on each side
+admits a separable and an entangled state with identical records.
+For two full-spark four-axis sets, rescale the calibrated rows by
+their null vectors to express the correlations as a four-by-four
+matrix with zero row and column sums. For a four-cycle permutation
+matrix P the patterns I−P and P²−P³ have disjoint support. Their
+sum and difference with matching coefficient magnitudes therefore
+give equal observations. Averaging the two cycle orientations
+finds a strict nuclear-norm separation in arbitrary input and
+output metrics. A perturbation gives full rank and allows a common
+physical scaling across the separability threshold. On the regular
+tetrahedral grid there is an explicit pair with common purity 7/20
+and entangled negativity (3√2−4)/20.
+[Proof and exact example](https://github.com/the-omega-institute/trureturing-requests/issues/1463#issuecomment-7461977141)

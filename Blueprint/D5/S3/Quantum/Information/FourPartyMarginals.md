@@ -38,6 +38,8 @@ The gap Z is at least the sum over active pairs of κ_ij times the pair polynomi
 
 The block Gram determinant expansion integrates the fourth-site trace product on each closed walk. Horn's product inequality and an expected minimum compare its integrated magnitude with the scalar walk weight. In the nonpositive gauge, the signs of the pure overlap products are fixed by the length parity, and the integrated contributions are all nonnegative. The general fully separable four-party inequality remains open. The analytic proofs and Lean targets are in request #1431.
 
+The hypothesis on active labels is needed for this pair bound. Four equal-weight branches using two copies of each of two rays at all three pure sites can satisfy nonpositivity between distinct rays and still give a gap at most log(27/16) below the pair bound 9/16. The pair zero conditions always suffice for equality, since their overlap components give mutually orthogonal sectors and each sector has zero gap.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Information/FourPartyMarginals.zhangYeungDefect`

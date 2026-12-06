@@ -60,6 +60,8 @@ For a nonorthogonal covering, the reflection has singular values s, 1, and 1/s w
 
 Among fixed rectangular grids without an additional purity value, 15 pairs are necessary and sufficient. Use three orthonormal input axes and five full-spark output axes. The same observation criteria identify entanglement-breaking unital qubit channels via their normalized Choi states. The analytic proof and Lean target are in request #1463.
 
+Every rectangular entropy grid with at most four axes per side admits a separable and an entangled state with equal readouts. For full-spark four-axis sets, two disjoint cycle patterns in a balanced matrix frame give the same magnitudes. Averaging over the two cycle orientations separates their nuclear norms for arbitrary calibrated axes. The regular tetrahedral grid even admits such a pair of equal purity 7/20.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Tomography/InformationalCompletenessEquivalence.informational_completeness_four_way`
