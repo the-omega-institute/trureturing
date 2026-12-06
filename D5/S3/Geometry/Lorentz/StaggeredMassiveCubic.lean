@@ -6,7 +6,7 @@
    utility: none
    digest: Strict staggered CFL excludes signed cubic phase resonances for equal positive scalar masses. -/
 
-import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -18,36 +18,39 @@ set_option relaxedAutoImplicit false
 
 namespace D5.S3.Geometry.Lorentz.StaggeredMassiveCubic
 
+universe v
+variable {ι : Type v} [Fintype ι]
+
 /-- Spatial contribution to the staggered massless dispersion. -/
-noncomputable def spatialWeight (weight p : Fin 3 → ℝ) : ℝ :=
+noncomputable def spatialWeight (weight p : ι → ℝ) : ℝ :=
   ∑ i, weight i * Real.sin (p i / 2) ^ 2
 
 /-- The positive time-step phase with rescaled mass square `M`. -/
-noncomputable def phase (weight : Fin 3 → ℝ) (M : ℝ) (p : Fin 3 → ℝ) : ℝ :=
+noncomputable def phase (weight : ι → ℝ) (M : ℝ) (p : ι → ℝ) : ℝ :=
   2 * Real.arcsin (Real.sqrt (M + spatialWeight weight p))
 
-private theorem spatialWeight_nonneg (weight p : Fin 3 → ℝ)
-    (hweight : ∀ i, 0 < weight i) : 0 ≤ spatialWeight weight p := by
-  exact Finset.sum_nonneg fun i _ => mul_nonneg (hweight i).le (sq_nonneg _)
+private theorem spatialWeight_nonneg (weight p : ι → ℝ)
+    (hweight : ∀ i, 0 ≤ weight i) : 0 ≤ spatialWeight weight p := by
+  exact Finset.sum_nonneg fun i _ => mul_nonneg (hweight i) (sq_nonneg _)
 
-private theorem spatialWeight_le (weight p : Fin 3 → ℝ)
-    (hweight : ∀ i, 0 < weight i) : spatialWeight weight p ≤ ∑ i, weight i := by
+private theorem spatialWeight_le (weight p : ι → ℝ)
+    (hweight : ∀ i, 0 ≤ weight i) : spatialWeight weight p ≤ ∑ i, weight i := by
   apply Finset.sum_le_sum
   intro i _
   have hsin : Real.sin (p i / 2) ^ 2 ≤ 1 := by
     nlinarith only [Real.sin_sq_add_cos_sq (p i / 2), sq_nonneg (Real.cos (p i / 2))]
-  simpa only [mul_one] using mul_le_mul_of_nonneg_left hsin (hweight i).le
+  simpa only [mul_one] using mul_le_mul_of_nonneg_left hsin (hweight i)
 
-private theorem spatialWeight_pos (weight p : Fin 3 → ℝ)
-    (hweight : ∀ i, 0 < weight i) (hp : ∃ i, Real.sin (p i / 2) ≠ 0) :
+private theorem spatialWeight_pos (weight p : ι → ℝ)
+    (hweight : ∀ i, 0 ≤ weight i) (hp : ∃ i, 0 < weight i ∧ Real.sin (p i / 2) ≠ 0) :
     0 < spatialWeight weight p := by
-  obtain ⟨i, hi⟩ := hp
+  obtain ⟨i, hiweight, hi⟩ := hp
   have hterm : weight i * Real.sin (p i / 2) ^ 2 ≤ spatialWeight weight p :=
-    Finset.single_le_sum (fun j _ => mul_nonneg (hweight j).le (sq_nonneg (Real.sin (p j / 2))))
+    Finset.single_le_sum (fun j _ => mul_nonneg (hweight j) (sq_nonneg (Real.sin (p j / 2))))
       (Finset.mem_univ i)
-  exact lt_of_lt_of_le (mul_pos (hweight i) (sq_pos_of_ne_zero hi)) hterm
+  exact lt_of_lt_of_le (mul_pos hiweight (sq_pos_of_ne_zero hi)) hterm
 
-private theorem phase_bounds (weight : Fin 3 → ℝ) (M : ℝ) (p : Fin 3 → ℝ)
+private theorem phase_bounds (weight : ι → ℝ) (M : ℝ) (p : ι → ℝ)
     (hlo : 0 < M + spatialWeight weight p) (hhi : M + spatialWeight weight p < 1) :
     0 < phase weight M p ∧ phase weight M p < Real.pi := by
   have hsqrt : Real.sqrt (M + spatialWeight weight p) < 1 :=
@@ -57,7 +60,7 @@ private theorem phase_bounds (weight : Fin 3 → ℝ) (M : ℝ) (p : Fin 3 → �
   unfold phase
   constructor <;> linarith
 
-private theorem cos_phase (weight : Fin 3 → ℝ) (M : ℝ) (p : Fin 3 → ℝ)
+private theorem cos_phase (weight : ι → ℝ) (M : ℝ) (p : ι → ℝ)
     (hlo : 0 ≤ M + spatialWeight weight p) (hhi : M + spatialWeight weight p ≤ 1) :
     Real.cos (phase weight M p) = 1 - 2 * (M + spatialWeight weight p) := by
   have hsqrt : Real.sqrt (M + spatialWeight weight p) ≤ 1 :=
@@ -83,29 +86,43 @@ private theorem planeNorm_eq (u v z p k : ℝ) :
   linear_combination v ^ 2 * Real.cos_sq_add_sin_sq p + z ^ 2 * Real.cos_sq_add_sin_sq k
 
 /-- The common coordinate, opposite mass coordinate, and spatial phase planes. -/
-private noncomputable def normForm (weight : Fin 3 → ℝ) (M : ℝ)
-    (p k : Fin 3 → ℝ) (u v z : ℝ) : ℝ :=
+private noncomputable def normForm (weight : ι → ℝ) (M : ℝ)
+    (p k : ι → ℝ) (u v z : ℝ) : ℝ :=
   (1 - M - ∑ i, weight i) * (u + v + z) ^ 2 + M * (u - v + z) ^ 2 +
     ∑ i, weight i * planeNorm u v z (p i) (k i)
 
-private theorem normForm_eq (weight : Fin 3 → ℝ) (M : ℝ) (p k : Fin 3 → ℝ)
+private theorem normForm_eq (weight : ι → ℝ) (M : ℝ) (p k : ι → ℝ)
     (u v z : ℝ) :
     normForm weight M p k u v z = u ^ 2 + v ^ 2 + z ^ 2 +
       2 * u * v * (1 - 2 * (M + spatialWeight weight p)) +
       2 * v * z * (1 - 2 * (M + spatialWeight weight (fun i => k i - p i))) +
       2 * u * z * (1 - 2 * spatialWeight weight k) := by
-  simp only [normForm, planeNorm_eq, cosine_half, spatialWeight, Fin.sum_univ_three]
+  unfold normForm
+  have hsum :
+      (∑ i, weight i * planeNorm u v z (p i) (k i)) =
+        (∑ i, weight i) * (u ^ 2 + v ^ 2 + z ^ 2 + 2 * u * v + 2 * v * z + 2 * u * z) -
+          4 * u * v * spatialWeight weight p -
+          4 * v * z * spatialWeight weight (fun i => k i - p i) -
+          4 * u * z * spatialWeight weight k := by
+    unfold spatialWeight
+    rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
+      ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [planeNorm_eq, cosine_half (p i), cosine_half (k i - p i), cosine_half (k i)]
+    ring
+  rw [hsum]
   ring
 
-private theorem normForm_pos (weight : Fin 3 → ℝ) (M : ℝ) (p k : Fin 3 → ℝ)
-    (hweight : ∀ i, 0 < weight i) (hM : 0 < M) (hstrict : M + ∑ i, weight i < 1)
-    (hk : ∃ i, Real.sin (k i / 2) ≠ 0) (u v z : ℝ) (hz : z ≠ 0) :
+private theorem normForm_pos (weight : ι → ℝ) (M : ℝ) (p k : ι → ℝ)
+    (hweight : ∀ i, 0 ≤ weight i) (hM : 0 < M) (hstrict : M + ∑ i, weight i < 1)
+    (hk : ∃ i, 0 < weight i ∧ Real.sin (k i / 2) ≠ 0) (u v z : ℝ) (hz : z ≠ 0) :
     0 < normForm weight M p k u v z := by
   have hslack : 0 < 1 - M - ∑ i, weight i := by linarith
   have hcommon := mul_nonneg hslack.le (sq_nonneg (u + v + z))
   have hmass := mul_nonneg hM.le (sq_nonneg (u - v + z))
-  have hplanes (i : Fin 3) : 0 ≤ weight i * planeNorm u v z (p i) (k i) :=
-    mul_nonneg (hweight i).le (by unfold planeNorm; positivity)
+  have hplanes (i : ι) : 0 ≤ weight i * planeNorm u v z (p i) (k i) :=
+    mul_nonneg (hweight i) (by unfold planeNorm; positivity)
   have hspatial : 0 ≤ ∑ i, weight i * planeNorm u v z (p i) (k i) :=
     Finset.sum_nonneg (fun i _ => hplanes i)
   by_contra! h
@@ -117,10 +134,10 @@ private theorem normForm_pos (weight : Fin 3 → ℝ) (M : ℝ) (p k : Fin 3 →
   have hz2 := (sq_eq_zero_iff.mp ((mul_eq_zero.mp hm).resolve_left hM.ne'))
   have hv : v = 0 := by linarith
   have hu : u = -z := by linarith
-  obtain ⟨i, hi⟩ := hk
+  obtain ⟨i, hiweight, hi⟩ := hk
   have hplane : planeNorm u v z (p i) (k i) = 0 :=
     (mul_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hplanes j)).mp
-      hp i (Finset.mem_univ i))).resolve_left (hweight i).ne'
+      hp i (Finset.mem_univ i))).resolve_left hiweight.ne'
   have hcoord : u + v * Real.cos (p i) + z * Real.cos (k i) = 0 := by
     unfold planeNorm at hplane
     have hx := sq_nonneg (u + v * Real.cos (p i) + z * Real.cos (k i))
@@ -137,9 +154,9 @@ private def gramDet (a b c : ℝ) : ℝ :=
   1 + 2 * a * b * c - a ^ 2 - b ^ 2 - c ^ 2
 
 /-- The vector obtained by projecting the third row off the first two gives a positive determinant. -/
-private theorem gramDet_pos (weight : Fin 3 → ℝ) (M : ℝ) (p k : Fin 3 → ℝ)
-    (hweight : ∀ i, 0 < weight i) (hM : 0 < M) (hstrict : M + ∑ i, weight i < 1)
-    (hk : ∃ i, Real.sin (k i / 2) ≠ 0) :
+private theorem gramDet_pos (weight : ι → ℝ) (M : ℝ) (p k : ι → ℝ)
+    (hweight : ∀ i, 0 ≤ weight i) (hM : 0 < M) (hstrict : M + ∑ i, weight i < 1)
+    (hk : ∃ i, 0 < weight i ∧ Real.sin (k i / 2) ≠ 0) :
     0 < gramDet (1 - 2 * (M + spatialWeight weight p))
       (1 - 2 * (M + spatialWeight weight (fun i => k i - p i)))
       (1 - 2 * spatialWeight weight k) := by
@@ -195,10 +212,10 @@ private theorem gramDet_of_resonance (α β γ : ℝ) (s t u : ℝ) (n : ℤ)
 
 /-- At strict CFL, both equal-mass scalar phases and the nonzero TT phase lie in
 the open half-circle, and their signed sum is never a multiple of a full turn. -/
-theorem strict_equal_mass_staggered_nonresonance (weight : Fin 3 → ℝ)
-    (hweight : ∀ i, 0 < weight i) (M : ℝ) (hM : 0 < M)
-    (hstrict : M + ∑ i, weight i < 1) (p k : Fin 3 → ℝ)
-    (hk : ∃ i, Real.sin (k i / 2) ≠ 0) :
+theorem strict_equal_mass_staggered_nonresonance (ι : Type v) [Fintype ι] (weight : ι → ℝ)
+    (hweight : ∀ i, 0 ≤ weight i) (M : ℝ) (hM : 0 < M)
+    (hstrict : M + ∑ i, weight i < 1) (p k : ι → ℝ)
+    (hk : ∃ i, 0 < weight i ∧ Real.sin (k i / 2) ≠ 0) :
     (0 < phase weight M p ∧ phase weight M p < Real.pi) ∧
     (0 < phase weight M (fun i => k i - p i) ∧
       phase weight M (fun i => k i - p i) < Real.pi) ∧
@@ -206,9 +223,9 @@ theorem strict_equal_mass_staggered_nonresonance (weight : Fin 3 → ℝ)
     (∀ (s t u : ℝ) (n : ℤ), s ^ 2 = 1 → t ^ 2 = 1 → u ^ 2 = 1 →
       s * phase weight M p + t * phase weight M (fun i => k i - p i) +
         u * phase weight 0 k ≠ n * (2 * Real.pi)) := by
-  have hlo (q : Fin 3 → ℝ) : 0 < M + spatialWeight weight q :=
+  have hlo (q : ι → ℝ) : 0 < M + spatialWeight weight q :=
     add_pos_of_pos_of_nonneg hM (spatialWeight_nonneg weight q hweight)
-  have hhi (q : Fin 3 → ℝ) : M + spatialWeight weight q < 1 := by
+  have hhi (q : ι → ℝ) : M + spatialWeight weight q < 1 := by
     linarith only [hstrict, spatialWeight_le weight q hweight]
   have hklo : 0 < 0 + spatialWeight weight k := by
     simpa only [zero_add] using spatialWeight_pos weight k hweight hk
