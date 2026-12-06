@@ -752,6 +752,12 @@ private theorem core_count : edgeCount core = 9 := by
 
 end Attainment
 
+namespace CoreData
+
+export Threshold (arcs label label_bijOn)
+
+end CoreData
+
 /-- Over every finite DDM base, an unshifted three-site ornament needs at least
 nine internal arcs, and at least ten when its order is at most twelve. The exact
 minimum is ten at order twelve and nine at every ornament order from thirteen

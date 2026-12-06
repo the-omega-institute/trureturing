@@ -279,7 +279,7 @@ private theorem sum_inDegrees {W : Type} [Fintype W] (H : Digraph W) :
 
 namespace OrderBounds
 
-export DDMOGWeightedThreeSites (outNeighbors inNeighbors sum_outDegrees sum_inDegrees)
+export DDMOGWeightedThreeSites (outNeighbors inNeighbors weight_eq_neighbor_sums sum_outDegrees sum_inDegrees)
 
 end OrderBounds
 
@@ -425,7 +425,7 @@ namespace OrderBounds
 
 export DDMOGWeightedThreeSites
   (highLabelEquiv attachmentBalanced active mem_active baseOrder_ge_three
-   active_card_ge_nine groups_card_eq_three six_eq_three)
+   active_card_ge_nine groups_card_eq_three six_eq_three card_magnitudes active_card_sum)
 
 end OrderBounds
 
