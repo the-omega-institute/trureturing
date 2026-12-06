@@ -8,7 +8,7 @@ internal sealed class FractalExcitationWeightBoundsDocument : IScribeDocumentDef
 {
     private const string Owner = "D5/S1/Dynamics/Symbolic/FractalExcitation/WeightBounds.";
     private static readonly LibraryNoteRef Source =
-        LibraryNoteRef.Create("D5/L/Entropy/perkovicplacke2026linearconstraints");
+        LibraryNoteRef.Create("D5/L/SpinModels/perkovicplacke2026linearconstraints");
 
     private static Formula Id(string name) => F.Id(name);
     private static Formula Line(params Formula[] parts) =>

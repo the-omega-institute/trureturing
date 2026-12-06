@@ -44,3 +44,9 @@ its proof, and Haah, *Lattice Quantum Codes and Exotic Topological Phases
 of Matter*, §6.2. Those arguments treat stabilizer models with
 topological-order, no-strings, and scale hypotheses.
 [Bravyi and Haah, arXiv:1105.4159v1](https://arxiv.org/pdf/1105.4159v1) · [Haah, arXiv:1305.6973v1](https://arxiv.org/pdf/1305.6973v1)
+
+## Verified locator
+
+Source: https://arxiv.org/pdf/2612.00406v1
+
+Definition 2.4, Remark 2.11 (p. 12), and Appendix C.
