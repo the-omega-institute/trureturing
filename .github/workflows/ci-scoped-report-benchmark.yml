@@ -419,47 +419,9 @@ jobs:
           if [[ -n "$REQUESTED_SHA" ]]; then
             bash tools/scripts/worktree/lean-cache-run.sh python3 -B tools/benchmarks/scoped_report.py prepare --area "$area"
           else
-            (
-              control="$RUNNER_TEMP/benchmark-controller"
-              test -x "$BENCHMARK_PREPARE_WORKSPACE"
-              test -z "$(git ls-files -- tools)"
-              test ! -e Meta/report-prepare
-              test ! -L Meta/report-prepare
-              mkdir -p build
-              stage=$(mktemp -d "$PWD/build/benchmark-prepare.XXXXXX")
-              restore() {
-                rm -rf -- tools Meta/report-prepare
-                if [[ -e "$stage/tools" || -L "$stage/tools" ]]; then
-                  mv -- "$stage/tools" tools
-                fi
-                if [[ -e "$stage/tools-release.json" || -L "$stage/tools-release.json" ]]; then
-                  mv -- "$stage/tools-release.json" Meta/tools-release.json
-                fi
-                rm -rf -- "$stage"
-              }
-              if [[ -e tools || -L tools ]]; then
-                mv -- tools "$stage/tools"
-              fi
-              trap restore EXIT
-              if [[ -e Meta/tools-release.json || -L Meta/tools-release.json ]]; then
-                mv -- Meta/tools-release.json "$stage/tools-release.json"
-              fi
-              mkdir Meta/report-prepare "$stage/reg"
-              cp "$control/Meta/report-prepare/mise.toml" Meta/report-prepare/mise.toml
-              cp "$control/.config/mise/conf.d/"{reg-interface,reg-workspace}.toml "$stage/reg/"
-              rm -f "$area/report-prepare.json"
-              env -u STRATALINT_LEAN_PRODUCER_DLL TRURETURING_REG_CONFIG_DIR="$stage/reg" \
-                TRURETURING_REPORT_PREPARE_MEASURE_AREA="$area" \
-                "$BENCHMARK_PREPARE_WORKSPACE" --host-root "$PWD" prepare "$(cat "$area/targets")"
-              test -s "$area/report-prepare.json" || {
-                echo 'Published report preparation did not produce report-prepare.json' >&2
-                exit 1
-              }
-              config=tools/lean-inspector-reg/.lake/config
-              test -d "$config" && test ! -L "$config"
-              test ! -e "$area/prepared-lake-config"
-              mv -- "$config" "$area/prepared-lake-config"
-            )
+            control="$RUNNER_TEMP/benchmark-controller"
+            prepare=$(MISE_CEILING_PATHS="$control" mise -C "$control/Meta/report-prepare" which trureturing-report-prepare --tool http:trureturing-report-prepare)
+            "$prepare" benchmark --area "$area" --workspace "$BENCHMARK_PREPARE_WORKSPACE" --controller "$control"
           fi
           python3 -c 'import time; print(time.monotonic())' > "$RUNNER_TEMP/bench/build-finish"
       - name: Produce and validate immutable reference shards
