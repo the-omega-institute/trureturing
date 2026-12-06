@@ -4,11 +4,11 @@
 
 Checked connected representatives and their weights form the catalogue for edge deficit eight.
 
-**Theorem 1.1 (Weights eq6).**
+**Definition 1.1 (Catalogue rows).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.weights_eq6`
+Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.rows6`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.weights_eq6` (`✓ std3`). ∎
+*Formalization.* `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.rows6` (`✓ std3`).
 
 *Source.* Repository-derived.
 
@@ -16,9 +16,39 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalo
 
 *Commentary.*
 
-The checked entry weights for this batch agree with its recorded list of least positive edge and vertex contributions.
+The labelled connected graph representatives used in the catalogue's weight and coverage proofs.
+
+**Definition 1.2 (Degree tags).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.tags6`
+
+*Formalization.* `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.tags6` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Stephan Dominique Andres; Igor Režan (2026). *Counting graphs admitting a strictly matched involution*. DOI: [10.48550/arXiv.2611.06703](https://doi.org/10.48550/arXiv.2611.06703). URL: <https://arxiv.org/abs/2611.06703v1>.
+
+*Commentary.*
+
+The degree tags used as certificate inputs for the catalogue's isomorphism separation.
+
+**Definition 1.3 (Weight inputs).**
+
+Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.weights6`
+
+*Formalization.* `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.weights6` (`✓ std3`).
+
+*Source.* Repository-derived.
+
+*Acknowledgement.* Stephan Dominique Andres; Igor Režan (2026). *Counting graphs admitting a strictly matched involution*. DOI: [10.48550/arXiv.2611.06703](https://doi.org/10.48550/arXiv.2611.06703). URL: <https://arxiv.org/abs/2611.06703v1>.
+
+*Commentary.*
+
+The edge and vertex contribution pairs used in the catalogue's dependent weight agreement.
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.weights_eq6`
+- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.rows6`
+- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.tags6`
+- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows06.weights6`
 - Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueRow](EightCatalogueRow.md)

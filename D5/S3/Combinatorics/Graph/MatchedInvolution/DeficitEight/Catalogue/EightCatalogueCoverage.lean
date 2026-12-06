@@ -37,16 +37,22 @@ def groups : List (List Entry) :=
    EightOrder8.selected8.map (Sigma.mk 8),
    EightOrder9.selected8.map (Sigma.mk 9)]
 
-theorem groups_eq_entries : groups.flatten = entries := rfl
-
 private theorem from_terminal_filter {n : ℕ} {l selected : List (Labels n)}
     (h : l.filter (usableFast 8) = selected) {a : Entry}
     (ha : a ∈ selected.map (Sigma.mk n)) : usableFast 8 a.2 = true := by
   obtain ⟨g, hg, rfl⟩ := List.mem_map.mp ha
   exact (List.mem_filter.mp (h ▸ hg : g ∈ l.filter (usableFast 8))).2
 
+private theorem from_terminal_coverage {n : ℕ} {ls selected : List (Labels n)}
+    (h : TerminalCovers 8 ls selected) {a : Entry}
+    (ha : a ∈ selected.map (Sigma.mk n)) : usableFast 8 a.2 = true := by
+  obtain ⟨g, hg, rfl⟩ := List.mem_map.mp ha
+  exact (usableFast_iff_eligible 8 g).mpr
+    ((h (graphOf g)).mp ⟨g, hg, ⟨SimpleGraph.Iso.refl⟩⟩).1
+
 private theorem all_entries_valid (a : Entry) (ha : a ∈ entries) :
     usableFast 8 a.2 = true := by
+  have groups_eq_entries : groups.flatten = entries := rfl
   rw [← groups_eq_entries] at ha
   obtain ⟨g, hg, ha⟩ := List.mem_flatten.mp ha
   simp only [groups, List.mem_cons, List.not_mem_nil, or_false] at hg
@@ -62,10 +68,10 @@ private theorem all_entries_valid (a : Entry) (ha : a ∈ entries) :
   · exact from_terminal_filter (show (EightOrder5.levels 8).filter (usableFast 8) = EightOrder5.selected8 from by decide +kernel) ha
   · exact from_terminal_filter (show (EightOrder6.levels 6).filter (usableFast 8) = EightOrder6.selected6 from by decide +kernel) ha
   · exact from_terminal_filter (show (EightOrder6.levels 8).filter (usableFast 8) = EightOrder6.selected8 from by decide +kernel) ha
-  · exact from_terminal_filter EightOrder7.selected6_eq ha
-  · exact from_terminal_filter EightOrder7.selected8_eq ha
-  · exact from_terminal_filter EightOrder8.selected8_eq ha
-  · exact from_terminal_filter EightOrder9.selected8_eq ha
+  · exact from_terminal_coverage EightOrder7.selected6_covers ha
+  · exact from_terminal_coverage EightOrder7.selected8_covers ha
+  · exact from_terminal_coverage EightOrder8.selected8_covers ha
+  · exact from_terminal_coverage EightOrder9.selected8_covers ha
 
 theorem entry_valid (i : Fin entries.length) : usableFast 8 (entries.get i).2 = true :=
   all_entries_valid _ (List.get_mem entries i)
@@ -87,6 +93,20 @@ private theorem terminal {n e : ℕ} {G : SimpleGraph (Fin n)}
     by simpa only [he'] using ed, by rw [he']; exact hu.imp_right (hasEdgeFree_of_iso i)⟩
   exact ⟨a, hsel ▸ List.mem_filter.mpr ⟨ha, huse⟩, ⟨i⟩⟩
 
+private theorem terminal_from_coverage {n e : ℕ} {G : SimpleGraph (Fin n)}
+    (levels : ℕ → List (Labels n)) (selected : List (Labels n))
+    (h0 : [] ∈ levels 0) (hsteps : ∀ j < e, LevelCovers (levels j) (levels (j + 1)))
+    (hcov : TerminalCovers 8 (levels e) selected)
+    (hc : G.Connected) (hs : G.support = Set.univ)
+    (he : Nat.card G.edgeSet = e) (ed : e ≤ 8) (hu : 2*e ≤ 8 ∨ HasEdgeFree G) :
+    ∃ a ∈ selected, Nonempty (G ≃g graphOf a) := by
+  apply (hcov G).mpr
+  refine ⟨⟨hc, ?_, he.symm ▸ ed, ?_⟩, graph_covered levels e h0 hsteps G he⟩
+  · intro u
+    have hm : u ∈ G.support := hs.symm ▸ Set.mem_univ u
+    exact hm
+  · exact he.symm ▸ hu
+
 set_option maxHeartbeats 1400000 in
 theorem entry_covered {n e : ℕ} (G : SimpleGraph (Fin n))
     (hc : G.Connected) (hs : G.support = Set.univ)
@@ -105,6 +125,7 @@ theorem entry_covered {n e : ℕ} (G : SimpleGraph (Fin n))
     · have hev := even_card_edgeSet_of_hasEdgeFree h
       rw [he, Nat.even_iff] at hev
       exact Or.inr hev
+  have groups_eq_entries : groups.flatten = entries := rfl
   have hsmall (m : ℕ) (l : List (Labels m)) (hh : l.map (Sigma.mk m) ∈ groups)
       (G' : SimpleGraph (Fin m)) (hw : ∃ a ∈ l, Nonempty (G' ≃g graphOf a)) :
       ∃ a ∈ entries, Nonempty (G' ≃g graphOf a.2) := by
@@ -160,17 +181,17 @@ theorem entry_covered {n e : ℕ} (G : SimpleGraph (Fin n))
       (terminal EightOrder6.levels EightOrder6.selected8 (by decide)
         (fun j hj ↦ EightOrder6.steps j (by omega)) filter6_8 hc hs he ed hu)
   | exact hsmall 7 EightOrder7.selected6 (List.get_mem groups ⟨11, by decide⟩) G
-      (terminal EightOrder7.levels EightOrder7.selected6 (by decide)
-        (fun j hj ↦ EightOrder7.steps j (by omega)) EightOrder7.selected6_eq hc hs he ed hu)
+      (terminal_from_coverage EightOrder7.levels EightOrder7.selected6 (by decide)
+        (fun j hj ↦ EightOrder7.steps j (by omega)) EightOrder7.selected6_covers hc hs he ed hu)
   | exact hsmall 7 EightOrder7.selected8 (List.get_mem groups ⟨12, by decide⟩) G
-      (terminal EightOrder7.levels EightOrder7.selected8 (by decide)
-        (fun j hj ↦ EightOrder7.steps j (by omega)) EightOrder7.selected8_eq hc hs he ed hu)
+      (terminal_from_coverage EightOrder7.levels EightOrder7.selected8 (by decide)
+        (fun j hj ↦ EightOrder7.steps j (by omega)) EightOrder7.selected8_covers hc hs he ed hu)
   | exact hsmall 8 EightOrder8.selected8 (List.get_mem groups ⟨13, by decide⟩) G
-      (terminal EightOrder8.levels EightOrder8.selected8 (by decide)
-        (fun j hj ↦ EightOrder8.steps j (by omega)) EightOrder8.selected8_eq hc hs he ed hu)
+      (terminal_from_coverage EightOrder8.levels EightOrder8.selected8 (by decide)
+        (fun j hj ↦ EightOrder8.steps j (by omega)) EightOrder8.selected8_covers hc hs he ed hu)
   | exact hsmall 9 EightOrder9.selected8 (List.get_mem groups ⟨14, by decide⟩) G
-      (terminal EightOrder9.levels EightOrder9.selected8 (by decide)
-        (fun j hj ↦ EightOrder9.coverageSteps j (by omega)) EightOrder9.selected8_eq hc hs he ed hu)
+      (terminal_from_coverage EightOrder9.levels EightOrder9.selected8 (by decide)
+        (fun j hj ↦ EightOrder9.coverageSteps j (by omega)) EightOrder9.selected8_covers hc hs he ed hu)
 
 
 end AndresRezan.ConnectedCensus

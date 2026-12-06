@@ -8,20 +8,20 @@ internal sealed class EightOrder8Terminal8Part7Document : IScribeDocumentDefinit
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/andresrezan2026strictlymatched");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The checked terminal filter selects precisely the usable connected representatives in the indicated batch.",
+        "The batch represents exactly the eligible graph isomorphism classes of its input.",
         H("Eight order8terminal8part7"),
         Blocks(
             Describe.Lean(DescribeId.Create("matched-involution-eightorder8terminal8part7-terminal8-168"),
                 DeclarationHandle.Create(Prefix + "terminal8_168"),
                 H("Terminal8 168"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Filtering this explicit batch of eight-edge representatives by the deficit-eight usability test yields the recorded selected list."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For every graph on this vertex set, representation by the selected batch is equivalent to eligibility at deficit eight and representation by the input batch. The proof checks the individual input rows and transports eligibility across actual graph isomorphisms."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("matched-involution-eightorder8terminal8part7-terminal8-176"),
                 DeclarationHandle.Create(Prefix + "terminal8_176"),
                 H("Terminal8 176"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Filtering this explicit batch of eight-edge representatives by the deficit-eight usability test yields the recorded selected list."))), DescribeRole.Theorem),
+                Blocks(Paragraph(Text("For every graph on this vertex set, representation by the selected batch is equivalent to eligibility at deficit eight and representation by the input batch. The proof checks the individual input rows and transports eligibility across actual graph isomorphisms."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("matched-involution-eightorder8terminal8part7-terminal8-184"),
                 DeclarationHandle.Create(Prefix + "terminal8_184"),
                 H("Terminal8 184"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Filtering this explicit batch of eight-edge representatives by the deficit-eight usability test yields the recorded selected list."))), DescribeRole.Theorem)),
+                Blocks(Paragraph(Text("For every graph on this vertex set, representation by the selected batch is equivalent to eligibility at deficit eight and representation by the input batch. The proof checks the individual input rows and transports eligibility across actual graph isomorphisms."))), DescribeRole.Theorem)),
         []));
 }

@@ -2,13 +2,13 @@
 
 ## Abstract
 
-The checked terminal filter selects precisely the usable connected representatives in the indicated batch.
+The batch represents exactly the eligible graph isomorphism classes of its input.
 
-**Theorem 1.1 (Selected8 eq).**
+**Theorem 1.1 (Selected8 coverage).**
 
-Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal.selected8_eq`
+Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal.selected8_covers`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal.selected8_eq` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal.selected8_covers` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
@@ -16,11 +16,11 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderE
 
 *Commentary.*
 
-Filtering the representatives at edge count 8 by the deficit-eight usable-type predicate yields exactly the listed selected representatives.
+For every graph of this order, the selected list represents precisely the eligible isomorphism classes represented by the terminal level, by composition of the batch coverage proofs.
 
 ## References
 
-- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal.selected8_eq`
+- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal.selected8_covers`
 - Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal8Part0](EightOrder8Terminal8Part0.md)
 - Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal8Part1](EightOrder8Terminal8Part1.md)
 - Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal8Part2](EightOrder8Terminal8Part2.md)

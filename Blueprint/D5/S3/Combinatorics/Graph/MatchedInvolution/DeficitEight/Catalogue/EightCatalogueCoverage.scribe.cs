@@ -11,10 +11,6 @@ internal sealed class EightCatalogueCoverageDocument : IScribeDocumentDefinition
         "Checked connected representatives and their weights form the catalogue for edge deficit eight.",
         H("Eight catalogue coverage"),
         Blocks(
-            Describe.Lean(DescribeId.Create("matched-involution-eightcataloguecoverage-groups-eq-entries"),
-                DeclarationHandle.Create(Prefix + "groups_eq_entries"),
-                H("Groups eq entries"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The concatenation of the grouped representatives equals the catalogue list."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("matched-involution-eightcataloguecoverage-entry-valid"),
                 DeclarationHandle.Create(Prefix + "entry_valid"),
                 H("Entry valid"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

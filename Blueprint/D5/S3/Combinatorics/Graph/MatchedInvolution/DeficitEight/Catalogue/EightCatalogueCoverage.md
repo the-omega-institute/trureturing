@@ -4,21 +4,7 @@
 
 Checked connected representatives and their weights form the catalogue for edge deficit eight.
 
-**Theorem 1.1 (Groups eq entries).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueCoverage.groups_eq_entries`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueCoverage.groups_eq_entries` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Stephan Dominique Andres; Igor Režan (2026). *Counting graphs admitting a strictly matched involution*. DOI: [10.48550/arXiv.2611.06703](https://doi.org/10.48550/arXiv.2611.06703). URL: <https://arxiv.org/abs/2611.06703v1>.
-
-*Commentary.*
-
-The concatenation of the grouped representatives equals the catalogue list.
-
-**Theorem 1.2 (Entry valid).**
+**Theorem 1.1 (Entry valid).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueCoverage.entry_valid`
 
@@ -32,7 +18,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalo
 
 Each indexed catalogue representative passes the usability test at deficit eight.
 
-**Theorem 1.3 (Entry covered).**
+**Theorem 1.2 (Entry covered).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueCoverage.entry_covered`
 
@@ -50,7 +36,6 @@ Every connected supported simple graph on a finite labelled carrier with positiv
 
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueCoverage.entry_covered`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueCoverage.entry_valid`
-- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueCoverage.groups_eq_entries`
 - Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueRows](EightCatalogueRows.md)
 - Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightOrder2](../EightOrder2.md)
 - Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightOrder3](../EightOrder3.md)

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-The checked terminal filter selects precisely the usable connected representatives in the indicated batch.
+The batch represents exactly the eligible graph isomorphism classes of its input.
 
 **Theorem 1.1 (Terminal9 0 usable).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderN
 
 *Commentary.*
 
-Filtering this explicit batch of eight-edge representatives by the deficit-eight usability test yields the recorded selected list.
+For every graph on this vertex set, representation by the selected batch is equivalent to eligibility at deficit eight and representation by the input batch. The proof checks the individual input rows and transports eligibility across actual graph isomorphisms.
 
 ## References
 

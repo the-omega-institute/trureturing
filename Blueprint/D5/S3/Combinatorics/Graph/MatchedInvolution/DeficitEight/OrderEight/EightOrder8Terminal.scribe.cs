@@ -8,12 +8,12 @@ internal sealed class EightOrder8TerminalDocument : IScribeDocumentDefinition
     private static readonly LibraryNoteRef Source = LibraryNoteRef.Create("D5/L/GraphInvariants/andresrezan2026strictlymatched");
 
     public DocumentDefinition Create() => DocumentDefinition.Create(ScribeNode.Create(
-        "The checked terminal filter selects precisely the usable connected representatives in the indicated batch.",
+        "The batch represents exactly the eligible graph isomorphism classes of its input.",
         H("Eight order8terminal"),
         Blocks(
-            Describe.Lean(DescribeId.Create("matched-involution-eightorder8terminal-selected8-eq"),
-                DeclarationHandle.Create(Prefix + "selected8_eq"),
-                H("Selected8 eq"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Filtering the representatives at edge count 8 by the deficit-eight usable-type predicate yields exactly the listed selected representatives."))), DescribeRole.Theorem)),
+            Describe.Lean(DescribeId.Create("matched-involution-eightorder8terminal-selected8-covers"),
+                DeclarationHandle.Create(Prefix + "selected8_covers"),
+                H("Selected8 coverage"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("For every graph of this order, the selected list represents precisely the eligible isomorphism classes represented by the terminal level, by composition of the batch coverage proofs."))), DescribeRole.Theorem)),
         []));
 }

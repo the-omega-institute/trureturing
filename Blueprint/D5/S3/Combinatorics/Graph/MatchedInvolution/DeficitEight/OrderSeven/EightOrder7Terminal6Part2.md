@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Checked terminal filtering at order seven and edge count 6.
+Eligible graph isomorphism class coverage at order seven and edge count 6.
 
 **Theorem 1.1 (Terminal6 32).**
 
@@ -16,7 +16,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderS
 
 *Commentary.*
 
-Filtering this explicit batch of 6-edge representatives by the deficit-eight usability test yields the recorded selected list.
+For every graph on this vertex set, representation by the selected batch is equivalent to eligibility at deficit eight and representation by the input batch. The proof checks the individual input rows and transports eligibility across actual graph isomorphisms.
 
 ## References
 

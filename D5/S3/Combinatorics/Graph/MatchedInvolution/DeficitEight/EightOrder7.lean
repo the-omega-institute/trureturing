@@ -628,15 +628,13 @@ theorem steps (j : ℕ) (hj : j < 8) : LevelCovers (levels j) (levels (j+1)) := 
   interval_cases j <;> first | exact step0 | exact step1 | exact step2 | exact step3 | exact step4 | exact step5 | exact step6 | exact step7
 
 def selected6 : List (Labels 7) := [[(0, 3), (1, 2), (2, 5), (3, 4), (4, 6), (5, 6)], [(0, 5), (1, 4), (2, 6), (3, 6), (4, 6), (5, 6)], [(0, 6), (1, 6), (2, 5), (3, 5), (4, 5), (4, 6)], [(0, 6), (1, 6), (2, 6), (3, 6), (4, 6), (5, 6)]]
-theorem selected6_eq : (levels 6).filter (usableFast 8) = selected6 := by
-  change (terminal6_0In ++ terminal6_16In ++ terminal6_32In).filter (usableFast 8) = selected6
-  simp only [List.filter_append, terminal6_0, terminal6_16, terminal6_32]
-  rfl
+theorem selected6_covers : TerminalCovers 8 (levels 6) selected6 := by
+  change TerminalCovers 8 (terminal6_0In ++ terminal6_16In ++ terminal6_32In) (terminal6_0Out ++ terminal6_16Out ++ terminal6_32Out)
+  exact (@terminalCovers_append 7 8 (terminal6_0In ++ terminal6_16In) terminal6_32In (terminal6_0Out ++ terminal6_16Out) terminal6_32Out (@terminalCovers_append 7 8 (terminal6_0In) terminal6_16In (terminal6_0Out) terminal6_16Out terminal6_0 terminal6_16) terminal6_32)
 
 def selected8 : List (Labels 7) := [[(0, 1), (0, 6), (1, 6), (2, 3), (2, 5), (3, 5), (4, 5), (4, 6)], [(0, 3), (0, 6), (1, 2), (1, 6), (2, 5), (3, 5), (4, 5), (4, 6)], [(0, 1), (0, 2), (1, 6), (2, 5), (3, 5), (3, 6), (4, 5), (4, 6)], [(0, 4), (0, 5), (1, 2), (1, 3), (2, 6), (3, 6), (4, 6), (5, 6)], [(0, 4), (1, 3), (2, 5), (2, 6), (3, 5), (3, 6), (4, 5), (4, 6)], [(0, 5), (1, 4), (2, 5), (2, 6), (3, 4), (3, 6), (4, 6), (5, 6)], [(0, 6), (1, 6), (2, 4), (2, 5), (3, 4), (3, 5), (4, 6), (5, 6)], [(0, 6), (1, 6), (2, 5), (2, 6), (3, 4), (3, 6), (4, 6), (5, 6)], [(0, 6), (1, 5), (2, 5), (2, 6), (3, 5), (3, 6), (4, 5), (4, 6)]]
-theorem selected8_eq : (levels 8).filter (usableFast 8) = selected8 := by
-  change (terminal8_0In ++ terminal8_16In ++ terminal8_32In ++ terminal8_48In ++ terminal8_64In ++ terminal8_80In ++ terminal8_96In).filter (usableFast 8) = selected8
-  simp only [List.filter_append, terminal8_0, terminal8_16, terminal8_32, terminal8_48, terminal8_64, terminal8_80, terminal8_96]
-  rfl
+theorem selected8_covers : TerminalCovers 8 (levels 8) selected8 := by
+  change TerminalCovers 8 (terminal8_0In ++ terminal8_16In ++ terminal8_32In ++ terminal8_48In ++ terminal8_64In ++ terminal8_80In ++ terminal8_96In) (terminal8_0Out ++ terminal8_16Out ++ terminal8_32Out ++ terminal8_48Out ++ terminal8_64Out ++ terminal8_80Out ++ terminal8_96Out)
+  exact (@terminalCovers_append 7 8 (terminal8_0In ++ terminal8_16In ++ terminal8_32In ++ terminal8_48In ++ terminal8_64In ++ terminal8_80In) terminal8_96In (terminal8_0Out ++ terminal8_16Out ++ terminal8_32Out ++ terminal8_48Out ++ terminal8_64Out ++ terminal8_80Out) terminal8_96Out (@terminalCovers_append 7 8 (terminal8_0In ++ terminal8_16In ++ terminal8_32In ++ terminal8_48In ++ terminal8_64In) terminal8_80In (terminal8_0Out ++ terminal8_16Out ++ terminal8_32Out ++ terminal8_48Out ++ terminal8_64Out) terminal8_80Out (@terminalCovers_append 7 8 (terminal8_0In ++ terminal8_16In ++ terminal8_32In ++ terminal8_48In) terminal8_64In (terminal8_0Out ++ terminal8_16Out ++ terminal8_32Out ++ terminal8_48Out) terminal8_64Out (@terminalCovers_append 7 8 (terminal8_0In ++ terminal8_16In ++ terminal8_32In) terminal8_48In (terminal8_0Out ++ terminal8_16Out ++ terminal8_32Out) terminal8_48Out (@terminalCovers_append 7 8 (terminal8_0In ++ terminal8_16In) terminal8_32In (terminal8_0Out ++ terminal8_16Out) terminal8_32Out (@terminalCovers_append 7 8 (terminal8_0In) terminal8_16In (terminal8_0Out) terminal8_16Out terminal8_0 terminal8_16) terminal8_32) terminal8_48) terminal8_64) terminal8_80) terminal8_96)
 
 end AndresRezan.ConnectedCensus.EightOrder7

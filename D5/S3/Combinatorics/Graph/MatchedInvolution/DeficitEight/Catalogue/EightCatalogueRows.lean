@@ -24,9 +24,6 @@ def entries : List Entry := rows0 ++ rows6 ++ rows12 ++ rows18 ++ rows24 ++ rows
 
 def tags : List (ℕ × ℕ) := tags0 ++ tags6 ++ tags12 ++ tags18 ++ tags24 ++ tags30 ++ tags36 ++ tags42 ++ tags48
 
-theorem weights_eq_entries : entries.map entryWeight = weights := by
-  simp only [entries, List.map_append, weights_eq0, weights_eq6, weights_eq12, weights_eq18, weights_eq24, weights_eq30, weights_eq36, weights_eq42, weights_eq48]
-  rfl
 
 def tagAt (i : Fin entries.length) : ℕ × ℕ :=
   tags.get ⟨i.val, by exact i.isLt⟩

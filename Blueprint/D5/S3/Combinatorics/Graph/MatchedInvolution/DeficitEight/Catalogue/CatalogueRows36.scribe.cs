@@ -11,9 +11,17 @@ internal sealed class CatalogueRows36Document : IScribeDocumentDefinition
         "Checked connected representatives and their weights form the catalogue for edge deficit eight.",
         H("Catalogue rows36"),
         Blocks(
-            Describe.Lean(DescribeId.Create("matched-involution-cataloguerows36-weights-eq36"),
-                DeclarationHandle.Create(Prefix + "weights_eq36"),
-                H("Weights eq36"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The checked entry weights for this batch agree with its recorded list of least positive edge and vertex contributions."))), DescribeRole.Theorem)),
+            Describe.Lean(DescribeId.Create("matched-involution-cataloguerows36-rows36"),
+                DeclarationHandle.Create(Prefix + "rows36"),
+                H("Catalogue rows"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The labelled connected graph representatives used in the catalogue's weight and coverage proofs."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("matched-involution-cataloguerows36-tags36"),
+                DeclarationHandle.Create(Prefix + "tags36"),
+                H("Degree tags"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The degree tags used as certificate inputs for the catalogue's isomorphism separation."))), DescribeRole.Definition),
+            Describe.Lean(DescribeId.Create("matched-involution-cataloguerows36-weights36"),
+                DeclarationHandle.Create(Prefix + "weights36"),
+                H("Weight inputs"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
+                Blocks(Paragraph(Text("The edge and vertex contribution pairs used in the catalogue's dependent weight agreement."))), DescribeRole.Definition)),
         []));
 }

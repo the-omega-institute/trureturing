@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows12
    mirror-E: none(waiver:deficit-eight-mathematical-proof)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightDeficit.paper_deficit_eight; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows12.weights_eq12
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightDeficit.paper_deficit_eight; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightDeficit.eightCatalogue
    digest: Checked connected representatives and their weights form the catalogue for edge deficit eight. -/
 
 import D5.S3.Combinatorics.Graph.MatchedInvolution.DeficitEight.Catalogue.EightCatalogueRow
@@ -23,50 +23,5 @@ def rows12 : List Entry := [
 def tags12 : List (ℕ × ℕ) := [(5, 6144), (6, 384), (6, 4304), (6, 1168), (6, 5312), (6, 2176)]
 
 def weights12 : List (ℕ × ℕ) := [(8, 5), (6, 6), (6, 6), (6, 6), (8, 6), (8, 6)]
-
-theorem weights_eq12 : rows12.map entryWeight = weights12 := by
-  have localFlag12 : localFast ([(0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4)] : Labels 5) = true := by
-    exact localFast_of_witness ([(0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4)] : Labels 5) [1, 0, 3, 2, 4] (by decide +kernel)
-  have weightFlag12 : entryWeight ⟨5, [(0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4)]⟩ = (8, 5) := by
-    unfold entryWeight
-    dsimp only
-    rw [localFlag12]
-    decide +kernel
-  have localFlag13 : localFast ([(0, 4), (0, 5), (1, 3), (1, 5), (2, 3), (2, 4)] : Labels 6) = true := by
-    exact localFast_of_witness ([(0, 4), (0, 5), (1, 3), (1, 5), (2, 3), (2, 4)] : Labels 6) [0, 2, 1, 3, 5, 4] (by decide +kernel)
-  have weightFlag13 : entryWeight ⟨6, [(0, 4), (0, 5), (1, 3), (1, 5), (2, 3), (2, 4)]⟩ = (6, 6) := by
-    unfold entryWeight
-    dsimp only
-    rw [localFlag13]
-    decide +kernel
-  have localFlag14 : localFast ([(0, 5), (1, 5), (2, 3), (2, 4), (3, 5), (4, 5)] : Labels 6) = true := by
-    exact localFast_of_witness ([(0, 5), (1, 5), (2, 3), (2, 4), (3, 5), (4, 5)] : Labels 6) [1, 0, 2, 4, 3, 5] (by decide +kernel)
-  have weightFlag14 : entryWeight ⟨6, [(0, 5), (1, 5), (2, 3), (2, 4), (3, 5), (4, 5)]⟩ = (6, 6) := by
-    unfold entryWeight
-    dsimp only
-    rw [localFlag14]
-    decide +kernel
-  have localFlag15 : localFast ([(0, 5), (1, 4), (2, 4), (2, 5), (3, 4), (3, 5)] : Labels 6) = true := by
-    exact localFast_of_witness ([(0, 5), (1, 4), (2, 4), (2, 5), (3, 4), (3, 5)] : Labels 6) [1, 0, 2, 3, 5, 4] (by decide +kernel)
-  have weightFlag15 : entryWeight ⟨6, [(0, 5), (1, 4), (2, 4), (2, 5), (3, 4), (3, 5)]⟩ = (6, 6) := by
-    unfold entryWeight
-    dsimp only
-    rw [localFlag15]
-    decide +kernel
-  have localFlag16 : localFast ([(0, 3), (0, 4), (1, 4), (1, 5), (2, 3), (2, 5), (3, 5), (4, 5)] : Labels 6) = true := by
-    exact localFast_of_witness ([(0, 3), (0, 4), (1, 4), (1, 5), (2, 3), (2, 5), (3, 5), (4, 5)] : Labels 6) [0, 2, 1, 4, 3, 5] (by decide +kernel)
-  have weightFlag16 : entryWeight ⟨6, [(0, 3), (0, 4), (1, 4), (1, 5), (2, 3), (2, 5), (3, 5), (4, 5)]⟩ = (8, 6) := by
-    unfold entryWeight
-    dsimp only
-    rw [localFlag16]
-    decide +kernel
-  have localFlag17 : localFast ([(0, 3), (0, 5), (1, 2), (1, 4), (2, 4), (2, 5), (3, 4), (3, 5)] : Labels 6) = true := by
-    exact localFast_of_witness ([(0, 3), (0, 5), (1, 2), (1, 4), (2, 4), (2, 5), (3, 4), (3, 5)] : Labels 6) [1, 0, 3, 2, 5, 4] (by decide +kernel)
-  have weightFlag17 : entryWeight ⟨6, [(0, 3), (0, 5), (1, 2), (1, 4), (2, 4), (2, 5), (3, 4), (3, 5)]⟩ = (8, 6) := by
-    unfold entryWeight
-    dsimp only
-    rw [localFlag17]
-    decide +kernel
-  simp only [rows12, weights12, List.map_cons, List.map_nil, weightFlag12, weightFlag13, weightFlag14, weightFlag15, weightFlag16, weightFlag17]
 
 end AndresRezan.ConnectedCensus

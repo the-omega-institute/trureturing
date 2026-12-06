@@ -195,4 +195,62 @@ theorem unusable_of_disconnected {n : ℕ} (l : Labels n) (h : ¬ (graphOf l).Co
     usableFast 8 l = false := by simp [usableFast, h]
 
 
+/-- Intrinsic eligibility for a connected component at a given edge budget. -/
+def TerminalEligible {n : ℕ} (d : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  G.Connected ∧ (∀ u, ∃ v, G.Adj u v) ∧ Nat.card G.edgeSet ≤ d ∧
+    (2 * Nat.card G.edgeSet ≤ d ∨ HasEdgeFree G)
+
+theorem terminalEligible_of_iso {n : ℕ} {d : ℕ} {G H : SimpleGraph (Fin n)}
+    (i : G ≃g H) (h : TerminalEligible d G) : TerminalEligible d H := by
+  have he : Nat.card G.edgeSet = Nat.card H.edgeSet := Nat.card_congr i.mapEdgeSet
+  refine ⟨h.1.map i.toHom i.toEquiv.surjective, ?_, he ▸ h.2.2.1, ?_⟩
+  · intro u
+    obtain ⟨v, hv⟩ := h.2.1 (i.symm u)
+    exact ⟨i v, by simpa only [i.apply_symm_apply] using i.map_adj_iff.mpr hv⟩
+  · exact h.2.2.2.imp (fun h' => he ▸ h') (hasEdgeFree_of_iso i)
+
+theorem usableFast_iff_eligible {n : ℕ} (d : ℕ) (l : Labels n) :
+    usableFast d l = true ↔ TerminalEligible d (graphOf l) := by
+  rw [TerminalEligible, ← edgeCount_eq]
+  exact usableFast_iff d l
+
+/-- Isomorphism classes represented by a list of labelled graphs. -/
+def Represented {n : ℕ} (G : SimpleGraph (Fin n)) (ls : List (Labels n)) : Prop :=
+  ∃ a ∈ ls, Nonempty (G ≃g graphOf a)
+
+/-- Terminal coverage preserves precisely the eligible isomorphism classes of the input. -/
+def TerminalCovers {n : ℕ} (d : ℕ) (ls selected : List (Labels n)) : Prop :=
+  ∀ G : SimpleGraph (Fin n), Represented G selected ↔
+    TerminalEligible d G ∧ Represented G ls
+
+theorem terminalCovers_filter {n d : ℕ} (ls : List (Labels n)) :
+    TerminalCovers d ls (ls.filter (usableFast d)) := by
+  intro G
+  constructor
+  · rintro ⟨a, ha, ⟨i⟩⟩
+    obtain ⟨hm, hu⟩ := List.mem_filter.mp ha
+    exact ⟨terminalEligible_of_iso i.symm ((usableFast_iff_eligible d a).mp hu),
+      a, hm, ⟨i⟩⟩
+  · rintro ⟨h, a, ha, ⟨i⟩⟩
+    exact ⟨a, List.mem_filter.mpr ⟨ha, (usableFast_iff_eligible d a).mpr
+      (terminalEligible_of_iso i h)⟩, ⟨i⟩⟩
+
+theorem represented_append {n : ℕ} (G : SimpleGraph (Fin n)) (a b : List (Labels n)) :
+    Represented G (a ++ b) ↔ Represented G a ∨ Represented G b := by
+  constructor
+  · rintro ⟨l, hl, hi⟩
+    rcases List.mem_append.mp hl with h | h
+    · exact Or.inl ⟨l, h, hi⟩
+    · exact Or.inr ⟨l, h, hi⟩
+  · rintro (⟨l, hl, hi⟩ | ⟨l, hl, hi⟩)
+    · exact ⟨l, List.mem_append_left _ hl, hi⟩
+    · exact ⟨l, List.mem_append_right _ hl, hi⟩
+
+theorem terminalCovers_append {n d : ℕ} {a b c e : List (Labels n)}
+    (h₁ : TerminalCovers d a c) (h₂ : TerminalCovers d b e) :
+    TerminalCovers d (a ++ b) (c ++ e) := by
+  intro G
+  rw [represented_append, represented_append, h₁ G, h₂ G]
+  tauto
+
 end AndresRezan.ConnectedCensus
