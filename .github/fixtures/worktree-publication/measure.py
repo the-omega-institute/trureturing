@@ -92,6 +92,9 @@ def measure(mode, selection, archive):
             cp=subprocess.run(cmd,cwd=task,env=env,capture_output=True,text=True,timeout=150)
             assert cp.returncode==(0 if ok else 2),(label,mode,cp.returncode,cp.stderr[-900:],cp.stdout[-300:])
             out=[json.loads(line) for line in cp.stdout.splitlines() if line.startswith('{')]
+            if mode=='historical':
+                installer={'installed','path','program','sha256','size','version'}
+                out=[item for item in out if not (set(item)==installer and item['program']=='chrono-pr' and len(item['sha256'])==64)]
             row=out[-1] if out else {}
             after=tip()
             assert git('rev-parse','HEAD',cwd=task)==local

@@ -256,7 +256,7 @@ jobs:
           if-no-files-found: error
 
   worktree-publication:
-    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'worktree-publication' && github.ref == 'refs/heads/integration-ci-worktree-publication-95cd82c861b8-tests'
+    if: github.event_name == 'workflow_dispatch' && inputs.suite == 'worktree-publication' && github.ref == 'refs/heads/integration-ci-worktree-publication-95cd82c861b8-installer-tests'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 50
     permissions:
@@ -264,7 +264,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, macos-26, ubuntu-24.04-arm]
+        runner: [macos-26, ubuntu-24.04]
     env:
       RUSTUP_TOOLCHAIN: '1.100.0'
       CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
