@@ -1,5 +1,5 @@
 /- GID: D5/S3/Analytic/Polynomial/DencilBetaIntegral
-   generality: P
+   generality: G
    mirror-B: D5/B/S3/Analytic/Polynomial/DencilBetaIntegral
    mirror-E: none(waiver:evidence-not-specified-by-formal-manifest)
    anchors: []
