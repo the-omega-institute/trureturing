@@ -275,11 +275,6 @@ private theorem middle_arc_gain_ge_113 {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
   rw [neg_div] at hP
   linarith only [hMain, hP, hB, hQuadBound, hNum, hScale]
 
-private theorem middle_arc_gain {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1)
-    {k : ℕ} (hk : 115 ≤ k) (hu : 0 < u) (huπ : u < Real.pi) (hc : |Real.cos u| ≤ 3 / 4) :
-    1 / 10 + normalizedBetaOscillatoryAtZero t k < normalizedBetaOscillatory t k u := by
-  exact middle_arc_gain_ge_113 ht ht₁ (by omega : 111 ≤ k) hu huπ hc
-
 private theorem sin_ge_ten_elevenths_mul {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 73 / 100) :
     (10 / 11) * u ≤ Real.sin u := by
   have hsq : u ^ 2 ≤ (73 / 100 : ℝ) ^ 2 := by gcongr
@@ -426,14 +421,6 @@ private theorem second_short_arc_gain_ge_113 {t u : ℝ}
   rw [sub_div] at hcross
   rw [mul_sub] at hquad
   linarith only [hmain, hcross, hquad]
-
-private theorem second_short_arc_gain {t u : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 115 ≤ k)
-    (hu : 2 / ((k : ℝ) + 2 + t) ≤ u) (hu' : u ≤ 73 / 100) :
-    let n : ℝ := (k : ℝ) + 2
-    91 / 800 - 12 / n - (5 / 2) / n ^ 3 ≤
-      normalizedBetaOscillatory t k u - normalizedBetaOscillatoryAtZero t k := by
-  exact second_short_arc_gain_ge_113 ht ht₁ (by omega : 111 ≤ k) hu hu'
 
 private theorem oscillatory_sine_gain {n m u : ℝ} (hn : 113 ≤ n) (hm : n ≤ m)
     (hu : 0 < u) (hu' : m * u ≤ 2) :
@@ -715,14 +702,6 @@ private theorem first_short_arc_gain_ge_113 {t u : ℝ}
   rw [sub_div] at hF₁
   rw [mul_sub] at hJ₁
   linear_combination hmain + hF₁ + hJ₁
-
-private theorem first_short_arc_gain {t u : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 115 ≤ k)
-    (hu : 0 < u) (hu' : u ≤ 2 / ((k : ℝ) + 2 + t)) :
-    let n : ℝ := (k : ℝ) + 2
-    u ^ 2 * ((29 / 1000) * n ^ 2 - (13 / 4) * n - 5 / n ^ 3) ≤
-      normalizedBetaOscillatory t k u - normalizedBetaOscillatoryAtZero t k := by
-  exact first_short_arc_gain_ge_113 ht ht₁ (by omega : 111 ≤ k) hu hu'
 
 /-- The interior oscillatory term approaches its removable endpoint value. -/
 theorem tendsto_normalizedBetaOscillatory_endpoint {t : ℝ} (ht : 0 < t) (ht₁ : t < 1)

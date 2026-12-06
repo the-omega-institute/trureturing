@@ -826,15 +826,6 @@ private theorem smooth_error_sub_endpoint_bound_ge_113
     (complexSmoothError_zero ht ht₁ hk₀)
     (complexSmoothError_real ht ht₁ hk₀ hu.ne' hsin hcos)
 
-private theorem smooth_error_sub_endpoint_bound
-    {t u : ℝ} (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 115 ≤ k)
-    (hu : 0 < u) (hu' : u ≤ 73 / 100) :
-    |normalizedBetaSmoothCorrelation t k u -
-      betaD t k * limitingCorrelationIntegral t (-Real.cos u) -
-        normalizedBetaSmoothErrorAtZero t k| ≤
-      (41 / 5) * ((1 - t) / (k : ℝ)) * (1 - Real.cos u) := by
-  exact smooth_error_sub_endpoint_bound_ge_113 ht ht₁ (by omega : 111 ≤ k) hu hu'
-
 /-- The short-arc difference from the removable endpoint is at most
   `8.2 ε (1-cos u)`. -/
 theorem abs_normalizedBetaSmoothError_sub_endpoint_le

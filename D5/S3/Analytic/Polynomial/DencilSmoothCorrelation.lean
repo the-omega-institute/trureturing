@@ -728,17 +728,6 @@ private theorem smooth_error_real_arc_bounds_ge_113 {t u : ℝ}
     norm_num
     nlinarith only [hmul, he]
 
-private theorem smooth_error_real_arc_bounds {t u : ℝ}
-    (ht : 0 < t) (ht₁ : t < 1) {k : ℕ} (hk : 115 ≤ k)
-    (hu : 0 < u) (huπ : u < Real.pi) (hleft : -(3 / 4) ≤ -Real.cos u)
-    (hright : -Real.cos u ≤ 0) :
-    let x := -Real.cos u
-    let e := (1 - t) / (k : ℝ)
-    let Δ := normalizedBetaSmoothCorrelation t k u - betaD t k * limitingCorrelationIntegral t x
-    (x ≤ -(1 / 2) → |Δ| < (73 / 50) * e) ∧
-    (-(1 / 2) ≤ x → |Δ| < (9 / 5) * e) := by
-  exact smooth_error_real_arc_bounds_ge_113 ht ht₁ (by omega : 111 ≤ k) hu huπ hleft hright
-
 /-- The strict bounds for the smooth error on both real intervals.
 Here the degree is `k + 2` and the real coordinate is `x = -cos u`. -/
 theorem abs_normalizedBetaSmoothCorrelation_sub_limiting_lt {t u : ℝ}
