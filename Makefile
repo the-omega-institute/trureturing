@@ -436,6 +436,23 @@ worktree:
 	  --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" --minimum-available-percent 5 \
 	  --low-disk-remedy 'run make -C tools clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
 	@set -e; outcome=78; \
+	if [ "$$ALLOCATE_SELECTION" = exact ] && [ "$${ALLOCATE_BASE#-}" = "$$ALLOCATE_BASE" ] && \
+	   [ "$${ALLOCATE_NAME#*/}" = "$$ALLOCATE_NAME" ] && \
+	   jq -e --arg kind "$$ALLOCATE_KIND" '.allocation.kinds | index($$kind) != null' .chrono-harness/worktree.json >/dev/null; then \
+	  case "$$(uname -s)/$$(uname -m)" in \
+	    Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/fresh; tool=http:chrono-worktree ;; \
+	    *) profile=Meta/worktree-allocator/fresh/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
+	  esac; \
+	  if fresh=$$(mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree create-prepared \
+	    --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
+	    --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" \
+	    --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
+	    --preparation python3 -I -B "$(CURDIR)/Meta/worktree-allocator/prepare-fresh.py"); then \
+	    printf '%s\n' "$$fresh" | python3 -I -B Meta/worktree-allocator/prepare-fresh.py present; \
+	    "$$WORKTREE_SUBMAKE" --no-print-directory worktree-pending WORKTREE_PROTOCOL=legacy >/dev/null || :; exit 0; \
+	  else outcome=$$?; fi; \
+	  [ "$$outcome" -eq 78 ] || exit "$$outcome"; \
+	fi; \
 	if [ "$$ALLOCATE_SELECTION" = exact ] && [ -f "$$ALLOCATE_PATH/.git" ] && \
 	   [ "$${ALLOCATE_BASE#-}" = "$$ALLOCATE_BASE" ] && [ "$${ALLOCATE_NAME#*/}" = "$$ALLOCATE_NAME" ] && \
 	   jq -e --arg kind "$$ALLOCATE_KIND" '.allocation.kinds | index($$kind) != null' .chrono-harness/worktree.json >/dev/null; then \
