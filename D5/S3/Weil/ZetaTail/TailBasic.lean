@@ -13,10 +13,20 @@ Copyright (c) 2026 Anthropic, PBC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 SPDX-License-Identifier: Apache-2.0
 -/
-/-
-Zeta23/Tail/Basic.lean — shared elementary definitions for prop:tail (the paper §4.2).
--/
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+/-! # Distances, tail windows, and multiplicity bounds
+
+For nonnegative `T`, `distI T γ` is the distance from an ordinate to
+`[T, 2 * T]`. `InTail T γ` selects the ordinates outside
+`(T - √T, 2 * T + √T]`. The `LocalCount` hypothesis bounds the total
+multiplicity of any finite subfamily in `(t, t + 1]` by
+`A₀ * log(|t| + 3)` for all real `t`, with `A₀ ≥ 1`.
+These definitions support Proposition 4.2 in Claude (Anthropic, 2026-08-10).
+
+This module comes from `Zeta23/Tail/Basic.lean`. The formalization
+accompanies the paper credited to Claude (Anthropic) in the pinned upstream README.
+-/
 
 noncomputable section
 
