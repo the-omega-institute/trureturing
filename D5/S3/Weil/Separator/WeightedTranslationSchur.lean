@@ -7,7 +7,6 @@
    digest: Bound the native Weil prime form by a two-direction weighted translation row. -/
 
 import D5.S3.Weil.Separator.NCellPrimeLocalization
-import Mathlib.MeasureTheory.Group.Integral
 
 /-! A scalar Schur argument retains both directions of each complex correlation.
 The weight may vanish outside the source support. No RH result is used. -/
@@ -26,10 +25,10 @@ private theorem weighted_pair (u v : ℂ) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤
     2 * (u * conj v).re ≤ b / a * Complex.normSq u + a / b * Complex.normSq v := by
   by_cases hu0 : u = 0
   · simp only [hu0, zero_mul, Complex.zero_re, Complex.normSq_zero, mul_zero, zero_add]
-    positivity
+    exact mul_nonneg (div_nonneg ha hb) (Complex.normSq_nonneg v)
   by_cases hv0 : v = 0
-  · simp only [hv0, map_zero, mul_zero, Complex.zero_re, Complex.normSq_zero, add_zero]
-    positivity
+  · simp only [hv0, map_zero, mul_zero, Complex.zero_re, add_zero]
+    exact mul_nonneg (div_nonneg hb ha) (Complex.normSq_nonneg u)
   have ha' := hu hu0
   have hb' := hv hv0
   have hid : b / a * Complex.normSq u + a / b * Complex.normSq v -
@@ -39,7 +38,8 @@ private theorem weighted_pair (u v : ℂ) (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤
       Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.conj_re, Complex.conj_im]
     field_simp [ha'.ne', hb'.ne']
     <;> ring
-  have hn : 0 ≤ Complex.normSq ((b : ℂ) * u - (a : ℂ) * v) / (a * b) := by positivity
+  have hn : 0 ≤ Complex.normSq ((b : ℂ) * u - (a : ℂ) * v) / (a * b) :=
+    div_nonneg (Complex.normSq_nonneg _) (mul_nonneg ha hb)
   linarith
 
 /-- A nonnegative measurable ground state bounds the complete finite translation form.
@@ -56,12 +56,11 @@ theorem finite_translation_schur {ι : Type*} (s : Finset ι) (d α : ι → ℝ
   let L (i : ι) (x : ℝ) := α i * (w (x - d i) / w x) * Complex.normSq (f x)
   let U (i : ι) (x : ℝ) := α i * (w (x + d i) / w x) * Complex.normSq (f x)
   have hnonneg (i : ι) (hi : i ∈ s) (x : ℝ) : 0 ≤ L i x ∧ 0 ≤ U i x := by
-    have := hα i hi
-    have := hw0 x
-    have := hw0 (x - d i)
-    have := hw0 (x + d i)
-    dsimp [L, U]
-    constructor <;> positivity
+    constructor
+    · exact mul_nonneg (mul_nonneg (hα i hi) (div_nonneg (hw0 _) (hw0 _)))
+        (Complex.normSq_nonneg _)
+    · exact mul_nonneg (mul_nonneg (hα i hi) (div_nonneg (hw0 _) (hw0 _)))
+        (Complex.normSq_nonneg _)
   have hpoint (x : ℝ) : ∑ i ∈ s, (L i x + U i x) ≤ R * Complex.normSq (f x) := by
     by_cases hz : f x = 0
     · simp [L, U, hz]
@@ -112,7 +111,9 @@ theorem finite_translation_schur {ι : Type*} (s : Finset ι) (d α : ι → ℝ
       convert ht using 1 <;> ring
     calc
       _ = ∫ x : ℝ, 2 * (α i * (f x * conj (f (x - d i))).re) := by
-        rw [integral_const_mul, integral_const_mul, integral_re (hcorr i)]
+        have hr : (∫ x : ℝ, (f x * conj (f (x - d i))).re) =
+            (∫ x : ℝ, f x * conj (f (x - d i))).re := integral_re (hcorr i)
+        rw [integral_const_mul, integral_const_mul, hr]
       _ ≤ ∫ x : ℝ, L i x + U i (x - d i) :=
         integral_mono ((hcorr i).re.const_mul _ |>.const_mul _)
           ((hi i his).1.add hshift) hp
@@ -124,7 +125,8 @@ theorem finite_translation_schur {ι : Type*} (s : Finset ι) (d α : ι → ℝ
     _ ≤ ∑ i ∈ s, ((∫ x : ℝ, L i x) + ∫ x : ℝ, U i x) :=
       Finset.sum_le_sum hedge
     _ = ∫ x : ℝ, ∑ i ∈ s, (L i x + U i x) := by
-      rw [integral_finsetSum s (fun i his => (hi i his).1.add (hi i his).2)]
+      rw [integral_finsetSum s (f := fun i x => L i x + U i x)
+        (fun i his => (hi i his).1.add (hi i his).2)]
       apply Finset.sum_congr rfl
       intro i his
       exact (integral_add (hi i his).1 (hi i his).2).symm
@@ -154,8 +156,10 @@ theorem prime_term_le_weighted_row (f : WeilTestFunction) {N : ℕ} {ε : ℝ}
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro n hn
-  simp only [primeSummand, convolutionSquare_even, convolutionSquare_apply, Complex.mul_re, Complex.ofReal_re,
-    Complex.ofReal_im, zero_mul, mul_zero, sub_zero, Complex.add_re]
+  simp only [primeSummand]
+  rw [convolutionSquare_even]
+  simp only [convolutionSquare_apply, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
+    Complex.ofReal_im, zero_mul, mul_zero, sub_zero, zero_add, add_zero, Complex.add_re]
   ring
 
 #print axioms finite_translation_schur

@@ -93,7 +93,7 @@ example :
 private def zeroSource : WeilTestFunction where
   toFun _ := 0
   contDiff' := contDiff_const
-  hasCompactSupport' := HasCompactSupport.zero
+  hasCompactSupport' := by simp [HasCompactSupport]
   even' _ := rfl
 
 example :
