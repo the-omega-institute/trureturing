@@ -52,4 +52,5 @@ Filtering this explicit batch of eight-edge representatives by the deficit-eight
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal8Part1.terminal8_32`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Terminal8Part1.terminal8_40`
 - Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/OrderEight/EightOrder8Step0Part0](EightOrder8Step0Part0.md)
+- Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/TerminalChecks](../../TerminalChecks.md)
 - Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/WitnessTables](../../WitnessTables.md)

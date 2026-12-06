@@ -104,15 +104,6 @@ theorem steps (j : ℕ) (hj : j < 8) : LevelCovers (levels j) (levels (j+1)) := 
   interval_cases j <;> first | exact step0 | exact step1 | exact step2 | exact step3 | exact step4 | exact step5 | exact step6 | exact step7
 
 def selected4 : List (Labels 5) := [[(0, 3), (1, 2), (2, 4), (3, 4)], [(0, 3), (1, 4), (2, 4), (3, 4)], [(0, 4), (1, 4), (2, 4), (3, 4)]]
-theorem selected4_eq : (levels 4).filter (usableFast 8) = selected4 := by
-  decide +kernel
-
 def selected6 : List (Labels 5) := [[(0, 3), (0, 4), (1, 3), (1, 4), (2, 3), (2, 4)], [(0, 3), (0, 4), (1, 2), (1, 4), (2, 4), (3, 4)]]
-theorem selected6_eq : (levels 6).filter (usableFast 8) = selected6 := by
-  decide +kernel
-
 def selected8 : List (Labels 5) := [[(0, 2), (0, 3), (0, 4), (1, 2), (1, 3), (1, 4), (2, 4), (3, 4)]]
-theorem selected8_eq : (levels 8).filter (usableFast 8) = selected8 := by
-  decide +kernel
-
 end AndresRezan.ConnectedCensus.EightOrder5

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueRow
    mirror-E: none(waiver:deficit-eight-mathematical-proof)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightDeficit.paper_deficit_eight; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows00.tags_eq0
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightDeficit.paper_deficit_eight; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/EightCatalogueRows.tagAt_eq
    digest: Degree tags are isomorphism invariants, and each row records its least positive multiplicity step. -/
 
 import D5.S3.Combinatorics.Graph.MatchedInvolution.WitnessTables

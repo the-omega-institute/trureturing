@@ -56,17 +56,13 @@ private theorem weights_positive : ∀ w ∈ weights, 0 < w.1 := by
   have h : weights.all (fun a => decide (0 < a.1)) = true := by decide +kernel
   exact of_decide_eq_true (List.all_eq_true.mp h w hw)
 
-private theorem fast_coefficient_values : ∀ v : Fin 17,
-    coefficientFast weights 8 v.val = supportHistogram v.val := by decide +kernel
-
 theorem eight_coefficient : ∀ v : Fin 17,
     WeightedConvolution.coefficient weights 8 v.val = supportHistogram v.val := by
   intro v
   rw [← coefficientFast_eq weights weights_positive]
-  exact fast_coefficient_values v
-
-private theorem histogram_cumulative : ∀ n : Fin 17,
-    (∑ v ∈ Finset.range (n.val + 1), supportHistogram v) = deficitEightCount n.val := by decide +kernel
+  have checked : ∀ k : Fin 17, coefficientFast weights 8 k.val = supportHistogram k.val := by
+    decide +kernel
+  exact checked v
 
 theorem eight_cumulative (n : Fin 17) :
     WeightedConvolution.cumulative weights 8 n.val = deficitEightCount n.val := by
@@ -76,7 +72,11 @@ theorem eight_cumulative (n : Fin 17) :
       apply Finset.sum_congr rfl
       intro v hv
       exact eight_coefficient ⟨v, by have := Finset.mem_range.mp hv; omega⟩
-    _ = _ := histogram_cumulative n
+    _ = _ := by
+      have checked : ∀ k : Fin 17,
+          (∑ v ∈ Finset.range (k.val + 1), supportHistogram v) = deficitEightCount k.val := by
+        decide +kernel
+      exact checked n
 
 
 end AndresRezan.ConnectedCensus

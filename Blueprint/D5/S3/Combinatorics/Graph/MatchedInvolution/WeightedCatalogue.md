@@ -144,21 +144,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.o
 
 For an admissible deficit and a weighted catalogue of the usable types, the original class count is the cumulative coefficient through min(n, 2d).
 
-**Theorem 1.11 (Support count at order eq coefficient).**
-
-Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.supportCountAtOrder_eq_coefficient`
-
-*Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.supportCountAtOrder_eq_coefficient` (`✓ std3`). ∎
-
-*Source.* Repository-derived.
-
-*Acknowledgement.* Stephan Dominique Andres; Igor Režan (2026). *Counting graphs admitting a strictly matched involution*. DOI: [10.48550/arXiv.2611.06703](https://doi.org/10.48550/arXiv.2611.06703). URL: <https://arxiv.org/abs/2611.06703v1>.
-
-*Commentary.*
-
-For a support order within the specified bound, its exact class count is the coefficient of the catalogue with the given edge and vertex weights.
-
-**Definition 1.12 (Copy step).**
+**Definition 1.11 (Copy step).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.copyStep`
 
@@ -172,7 +158,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.c
 
 The least permitted positive multiplicity, one for a locally witnessed type and two otherwise.
 
-**Definition 1.13 (Usable types).**
+**Definition 1.12 (Usable types).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.UsableTypes`
 
@@ -186,7 +172,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.U
 
 The connected types whose least permitted positive edge contribution fits the deficit.
 
-**Definition 1.14 (Weighted catalogue).**
+**Definition 1.13 (Weighted catalogue).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.WeightedCatalogue`
 
@@ -200,7 +186,7 @@ Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.W
 
 An equivalence between list indices and usable types whose indexed weights agree with their permitted edge and vertex contributions.
 
-**Definition 1.15 (Catalogue equiv).**
+**Definition 1.14 (Catalogue equiv).**
 
 Lean statement: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.catalogueEquiv`
 
@@ -229,6 +215,5 @@ An equivalence between allowed multiplicity functions and catalogue coordinates 
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.from_toCoordinates`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.originalCount_eq_cumulative`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.positive`
-- Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.supportCountAtOrder_eq_coefficient`
 - Truth anchor: `D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedCatalogue.zero_of_not_usable`
 - Dependency: [D5/S3/Combinatorics/Graph/MatchedInvolution/WeightedConvolution](WeightedConvolution.md)

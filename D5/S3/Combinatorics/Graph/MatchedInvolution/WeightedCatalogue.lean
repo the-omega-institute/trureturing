@@ -169,28 +169,5 @@ theorem originalCount_eq_cumulative {n d : ℕ} (hd : d ≤ n.choose 2)
   rw [originalCount_eq_multiplicities n d hd, Nat.card_congr (catalogueEquiv c),
     WeightedConvolution.cumulative_eq_card weights c.positive]
 
-theorem supportCountAtOrder_eq_coefficient {b d v : ℕ} (hb : v ≤ b)
-    {weights : List (ℕ × ℕ)} (c : WeightedCatalogue d weights) :
-    Nat.card {a : SupportClasses b d // supportOrder a = v} =
-      WeightedConvolution.coefficient weights d v := by
-  let e := (supportMultiplicityEquiv b d).trans (catalogueEquiv c)
-  have hweight (a : SupportClasses b d) :
-      WeightedConvolution.vertexSum weights (e a).val = supportOrder a := by
-    change WeightedConvolution.vertexSum weights
-      (toCoordinates c (supportMultiplicityEquiv b d a)) = supportOrder a
-    rw [← fromCoordinates_vertices, from_toCoordinates, supportMultiplicityEquiv_vertices]
-  let f := e.subtypeEquiv
-    (p := fun a ↦ supportOrder a = v)
-    (q := fun k ↦ WeightedConvolution.vertexSum weights k.val = v)
-    (fun a ↦ by rw [hweight])
-  let g : {k : {k : Fin weights.length → ℕ // WeightedConvolution.edgeSum weights k = d ∧
-        WeightedConvolution.vertexSum weights k ≤ b} //
-        WeightedConvolution.vertexSum weights k.val = v} ≃
-        WeightedConvolution.Configurations weights d v :=
-    ⟨fun k ↦ ⟨k.val.val, k.val.property.1, k.property⟩,
-      fun k ↦ ⟨⟨k.val, k.property.1, k.property.2.trans_le hb⟩, k.property.2⟩,
-      fun _ ↦ rfl, fun _ ↦ rfl⟩
-  rw [Nat.card_congr (f.trans g), WeightedConvolution.coefficient_eq_card _ c.positive]
-
 
 end AndresRezan

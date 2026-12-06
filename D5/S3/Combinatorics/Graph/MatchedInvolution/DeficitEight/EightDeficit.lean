@@ -8,7 +8,6 @@
 
 import D5.S3.Combinatorics.Graph.MatchedInvolution.DeficitEight.Catalogue.EightCatalogueCoverage
 import D5.S3.Combinatorics.Graph.MatchedInvolution.DeficitEight.Catalogue.EightCatalogueDistinct
-import D5.S3.Combinatorics.Graph.MatchedInvolution.DeficitEight.DeficitEightSupport
 
 namespace AndresRezan.ConnectedCensus
 open SimpleGraph
@@ -129,28 +128,5 @@ theorem paper_deficit_eight (n : ℕ) (hd : 8 ≤ n.choose 2) :
   unfold deficitEightCount
   generalize min n 16 = k at hmin hmax ⊢
   interval_cases k <;> rfl
-
-theorem originalCount_deficitEight_plateau (n : ℕ) (hn : 16 ≤ n) :
-    originalCount n (n.choose 2 - 8) = 79 := by
-  have hd : 8 ≤ n.choose 2 :=
-    (show 8 ≤ (16 : ℕ).choose 2 by decide).trans (Nat.choose_le_choose 2 hn)
-  rw [originalCount_deficitEight_via_components n hd]
-  simp only [deficitEightCount, min_eq_right hn]
-  rfl
-
-theorem originalCount_deficitEight_eq_79_iff (n : ℕ) (hd : 8 ≤ n.choose 2) :
-    originalCount n (n.choose 2 - 8) = 79 ↔ 16 ≤ n := by
-  refine ⟨?_, originalCount_deficitEight_plateau n⟩
-  intro h
-  by_contra! hl
-  have hs := deficitEight_lt_plateau n hd hl
-  rw [h, originalCount_deficitEight_plateau 16 (by decide)] at hs
-  exact (Nat.lt_irrefl _) hs
-
-theorem deficitEight_support_histogram (v : Fin 17) :
-    Nat.card {a : SupportClasses 16 8 // supportOrder a = v.val} = supportHistogram v.val := by
-  rw [supportCountAtOrder_eq_coefficient (show v.val ≤ 16 by omega) eightCatalogue]
-  exact eight_coefficient v
-
 
 end AndresRezan.ConnectedCensus

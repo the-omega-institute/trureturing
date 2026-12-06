@@ -11,10 +11,6 @@ internal sealed class CatalogueRows00Document : IScribeDocumentDefinition
         "Checked connected representatives and their weights form the catalogue for edge deficit eight.",
         H("Catalogue rows00"),
         Blocks(
-            Describe.Lean(DescribeId.Create("matched-involution-cataloguerows00-tags-eq0"),
-                DeclarationHandle.Create(Prefix + "tags_eq0"),
-                H("Tags eq0"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("The calculated degree tags for this batch agree with its recorded tag list."))), DescribeRole.Theorem),
             Describe.Lean(DescribeId.Create("matched-involution-cataloguerows00-weights-eq0"),
                 DeclarationHandle.Create(Prefix + "weights_eq0"),
                 H("Weights eq0"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),

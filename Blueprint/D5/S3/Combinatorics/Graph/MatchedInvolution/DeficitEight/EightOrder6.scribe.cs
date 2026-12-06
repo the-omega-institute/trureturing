@@ -14,14 +14,6 @@ internal sealed class EightOrder6Document : IScribeDocumentDefinition
             Describe.Lean(DescribeId.Create("matched-involution-eightorder6-steps"),
                 DeclarationHandle.Create(Prefix + "steps"),
                 H("Steps"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("At vertex order 6, every representative and every absent edge at edge count j below 8 have a relabelled representative at edge count j plus one."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("matched-involution-eightorder6-selected6-eq"),
-                DeclarationHandle.Create(Prefix + "selected6_eq"),
-                H("Selected6 eq"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Filtering the representatives at edge count 6 by the deficit-eight usable-type predicate yields exactly the listed selected representatives."))), DescribeRole.Theorem),
-            Describe.Lean(DescribeId.Create("matched-involution-eightorder6-selected8-eq"),
-                DeclarationHandle.Create(Prefix + "selected8_eq"),
-                H("Selected8 eq"), StatementSource.WithoutFormula(), AssessedProvenance.FromRepo(Source),
-                Blocks(Paragraph(Text("Filtering the representatives at edge count 8 by the deficit-eight usable-type predicate yields exactly the listed selected representatives."))), DescribeRole.Theorem)),
+                Blocks(Paragraph(Text("At vertex order 6, every representative and every absent edge at edge count j below 8 have a relabelled representative at edge count j plus one."))), DescribeRole.Theorem)),
         []));
 }

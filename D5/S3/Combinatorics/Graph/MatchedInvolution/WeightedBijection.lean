@@ -15,11 +15,6 @@ open scoped BigOperators
 def AllowedMultiplicities (b d : ℕ) :=
   {m : ConnectedTypes d → ℕ // Allowed m ∧ edgeWeight m = d ∧ vertexWeight m ≤ b}
 
-def supportOrder {b d : ℕ} : SupportClasses b d → ℕ :=
-  Quotient.lift (fun a ↦ a.val.1.val) (by
-    rintro a b ⟨i⟩
-    simpa using Fintype.card_congr i.toEquiv)
-
 noncomputable def decomposeSupport {b d : ℕ} (x : SupportGraphs b d) :
     AllowedMultiplicities b d := by
   let m := multiplicities x.property.1 x.property.2.1.le
@@ -76,14 +71,6 @@ noncomputable def supportMultiplicityEquiv (b d : ℕ) :
     exact (multiplicities_iso i.symm a.property.1 a.property.2.1.le
       (assemble_support x.val) ((assemble_edges x.val).trans_le he)).trans
       (multiplicities_assemble x.val he)
-
-theorem supportMultiplicityEquiv_vertices {b d : ℕ} (a : SupportClasses b d) :
-    vertexWeight ((supportMultiplicityEquiv b d a).val) = supportOrder a := by
-  induction a using Quotient.inductionOn with
-  | _ a =>
-    change vertexWeight (multiplicities a.property.1 a.property.2.1.le) = a.val.1.val
-    simpa only [Nat.card_fin, assemble_vertices] using
-      (Nat.card_congr (assembleMultiplicitiesIso a.property.1 a.property.2.1.le).toEquiv).symm
 
 noncomputable def deficitMultiplicityEquiv (n d : ℕ) (h : d ≤ n.choose 2) :
     OriginalClasses n (n.choose 2 - d) ≃ AllowedMultiplicities (min n (2 * d)) d :=

@@ -3,7 +3,7 @@
    mirror-B: D5/B/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows42
    mirror-E: none(waiver:deficit-eight-mathematical-proof)
    anchors: []
-   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightDeficit.paper_deficit_eight; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows42.tags_eq42
+   utility: kind=checker; basis=consumer=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/EightDeficit.paper_deficit_eight; instance=D5/S3/Combinatorics/Graph/MatchedInvolution/DeficitEight/Catalogue/CatalogueRows42.weights_eq42
    digest: Checked connected representatives and their weights form the catalogue for edge deficit eight. -/
 
 import D5.S3.Combinatorics.Graph.MatchedInvolution.DeficitEight.Catalogue.CatalogueWeightChecks
@@ -59,8 +59,6 @@ def rows42 : List Entry := [
 def tags42 : List (ℕ × ℕ) := [(8, 262368), (9, 464), (9, 1248), (9, 4384), (9, 4384), (9, 1248)]
 
 def weights42 : List (ℕ × ℕ) := [(8, 8), (8, 9), (8, 9), (8, 9), (8, 9), (8, 9)]
-
-theorem tags_eq42 : rows42.map degreeTag = tags42 := by rw [degreeTag_eq_by_list]; decide +kernel
 
 theorem weights_eq42 : rows42.map entryWeight = weights42 := by
   simp only [rows42, weights42, List.map_cons, List.map_nil, weightFlag42, weightFlag43, weightFlag44, weightFlag45, weightFlag46, weightFlag47]
