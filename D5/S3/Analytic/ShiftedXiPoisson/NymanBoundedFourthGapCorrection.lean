@@ -106,7 +106,7 @@ private theorem exp_matched_quadratic {k x δ M : ℝ}
   have h1 : |y| ≤ (2 * M) / k := by
     dsimp [y]
     calc
-      _ ≤ |x / k| + |δ / k ^ 2| := abs_add_le .. 
+      _ ≤ |x / k| + |δ / k ^ 2| := abs_add_le ..
       _ = |x| / k + |δ| / k ^ 2 := by
         rw [abs_div, abs_div, abs_of_pos hk0, abs_of_pos (sq_pos_of_pos hk0)]
       _ ≤ M / k + M / k := by

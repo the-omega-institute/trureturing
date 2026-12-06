@@ -3,8 +3,8 @@ import Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformFourthGap
 import LeanInformationAuditInterface.Contract.Registration
 import Reg.Support.SingleDependentReadout
 
-/-! Zero lattice mass fails the inverse-square comparison even with all four
-rates equal to one. -/
+/-! A weighted cutoff shift preserves the previous inverse-linear comparison and
+violates the signed comparison at four unit rates. -/
 
 set_option autoImplicit false
 
@@ -35,8 +35,11 @@ private def actualGrid : Realization gridSignature :=
       rate (p.1 2) p.2] p.2 0)
     (fun e => nomatch e)
 
-private def zeroGrid : Realization gridSignature :=
-  realize gridSignature (fun _ _ _ => 0) (fun e => nomatch e)
+private def shiftedGrid : Realization gridSignature :=
+  realize gridSignature
+    (fun role p r => actualGrid.readout role p r -
+      (p.2 : ℝ)^2 / (1 + (p.2 : ℝ) * (1 - r)))
+    (fun e => nomatch e)
 
 private def gridArena : Arena where
   signature := gridSignature
@@ -51,35 +54,43 @@ private def gridArena : Arena where
          (∫ x in simplexCoords 4, Real.exp (linear x) * (6 + quadratic x)) / (k : ℝ))| ≤
         C / (k : ℝ)^2
 
-private theorem zero_grid_rejected : ¬ gridArena.Law zeroGrid := by
-  intro h
-  obtain ⟨C, hC, hbound⟩ := h 0 0 le_rfl
-  obtain ⟨k, hk⟩ := exists_nat_gt (6 * C + 1)
+private theorem shifted_grid_rejected : ¬ gridArena.Law shiftedGrid := by
+  intro hShift
+  obtain ⟨C, hC, hactual⟩ := fourthGap_bounded_lattice_signed_correction 0 0 le_rfl
+  obtain ⟨D, hD, hshift⟩ := hShift 0 0 le_rfl
+  obtain ⟨k, hk⟩ := exists_nat_gt (C + D + 1)
   have hkreal : 0 < (k : ℝ) := by linarith
   have hkpos : 0 < k := by exact_mod_cast hkreal
-  have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hkpos
+  have h₀ := hactual k 0 hkpos le_rfl le_rfl hkreal.le
+  have h₁ := hshift k 0 hkpos le_rfl le_rfl hkreal.le
   have hunit : (∫ _ : Fin 3 → ℝ in simplexCoords 4, (1 : ℝ)) = 1 / 6 := by
     rw [setIntegral_const, measureReal_def, tetrahedron_volume_real]
     norm_num
   have hsix : (∫ _ : Fin 3 → ℝ in simplexCoords 4, (6 : ℝ)) = 1 := by
     rw [setIntegral_const, measureReal_def, tetrahedron_volume_real]
     norm_num
-  have htest := hbound k 0 hkpos le_rfl le_rfl hkreal.le
-  norm_num [zeroGrid, realize, hunit, hsix] at htest
-  rw [show -(k : ℝ)⁻¹ + -(1 / 6 : ℝ) = -(1 / 6 + (k : ℝ)⁻¹) by ring,
-    abs_neg, abs_of_nonneg (by positivity)] at htest
-  have hlim : (1 : ℝ) / 6 ≤ C / (k : ℝ)^2 :=
-    (le_add_of_nonneg_right (by positivity : 0 ≤ (k : ℝ)⁻¹)).trans htest
-  have hlarge := (le_div_iff₀ (sq_pos_of_pos hkreal)).1 hlim
-  have hsquare : (k : ℝ) ≤ (k : ℝ)^2 := by nlinarith
+  norm_num [actualGrid, shiftedGrid, realize, rate, hunit, hsix] at h₀ h₁
+  let A := positiveRemainder [1, 1, 1, 1] k 0
+  let B := 1 / 6 + (k : ℝ)⁻¹
+  change |A / (k : ℝ)^3 - B| ≤ C / (k : ℝ)^2 at h₀
+  change |(A - (k : ℝ)^2) / (k : ℝ)^3 - B| ≤ D / (k : ℝ)^2 at h₁
+  have hEq : (A / (k : ℝ)^3 - B) - ((A - (k : ℝ)^2) / (k : ℝ)^3 - B) = 1 / (k : ℝ) := by
+    field_simp
+    ring
+  have hErr : (1 : ℝ) / k ≤ (C + D) / (k : ℝ)^2 := by
+    rw [add_div, ← abs_of_nonneg (by positivity : 0 ≤ (1 : ℝ) / k), ← hEq]
+    exact (abs_sub _ _).trans (add_le_add h₀ h₁)
+  have hFinal := (le_div_iff₀ (sq_pos_of_pos hkreal)).1 hErr
+  have hMul : (1 : ℝ) / k * (k : ℝ)^2 = (k : ℝ) := by field_simp
+  rw [hMul] at hFinal
   linarith
 
 def gridFamily : Registration gridArena (type_of% @fourthGap_bounded_lattice_signed_correction) where
   actual := actualGrid
   bridge := Iff.rfl
-  variation := ⟨@fourthGap_bounded_lattice_signed_correction, zeroGrid, zero_grid_rejected⟩
+  variation := ⟨@fourthGap_bounded_lattice_signed_correction, shiftedGrid, shifted_grid_rejected⟩
   sensitivity := _root_.Reg.Support.SingleDependentReadout.sensitivity gridArena.Law
-    actualGrid zeroGrid zero_grid_rejected
+    actualGrid shiftedGrid shifted_grid_rejected
   dependence := _root_.Reg.D5.S3.Analytic.ShiftedXiPoisson.NymanUniformFourthGap.actual_grid_dependence
 
 def gridAudit : Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
