@@ -29,8 +29,9 @@ internal sealed class DDMOGWeightedFourSitesOrderProfileDocument : IScribeDocume
                     + "site has two labels whose sum is the third. If all four sites are triples, the "
                     + "smallest possible sum of the eight summands must fit beneath the largest possible "
                     + "sum of the four singleton labels. This gives 2n + 21 ≤ 2k, impossible through "
-                    + "order fourteen since n ≥ 4. At order fourteen, using all fourteen labels would "
-                    + "give the odd total 14n + 105, whereas each site's label sum is even. Thus through "
+                    + "order fourteen since n ≥ 4. At order fourteen, if every vertex had nonzero "
+                    + "internal weight, their labels would sum to the odd total 14n + 105, whereas "
+                    + "each site's label sum is even. Thus through "
                     + "order fourteen any attachment has thirteen active labels in three triples and a "
                     + "quartet. The three-triple sum bound gives n + 8 ≤ k.")),
                 Paragraph(Text("At order thirteen the total label sum 13n + 91 must be even. Together "

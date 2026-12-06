@@ -420,8 +420,8 @@ private def assignments : List ((Pair × Pair × Pair) × (ℤ × ℤ × ℤ × 
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-/-- The complete signed packing search, using one representative of global reversal. -/
-private theorem check_order_thirteen : packings.length = 2 ∧ assignments.length = 192 ∧
+/-- Every signed packing fails the trace test, using one representative of global reversal. -/
+private theorem check_order_thirteen :
     (assignments.all fun (p, s) => !passesTrace (profileWeight p s)) = true := by
   decide +kernel
 
@@ -439,12 +439,6 @@ private theorem quartet_label (e : W ≃ Fin 13) (i : Fin 4) :
     ActualLabel 5 e (QuartetVertex e i) = 12 + i.val := by
   simp [DDMOGThreeNodeOrnaments.label]
   omega
-
-private theorem quartet_bit_pattern :
-    ∀ b : Fin 4 → Bool,
-      (∑ i, if b i then 12 + i.val else 0) = (∑ i, if b i then 0 else 12 + i.val) →
-      b 3 = b 0 ∧ b 1 = !b 0 ∧ b 2 = !b 0 := by
-  decide +kernel
 
 private theorem quartet_weights {e : W ≃ Fin 13} {w : W → ℤ} {q : ℕ}
     (hq : 0 < q) (balance : Balanced 5 e w) (hm : q ∈ magnitudes w)
@@ -509,7 +503,11 @@ private theorem quartet_weights {e : W ≃ Fin 13} {w : W → ℤ} {q : ℕ}
   have hbits : (∑ i, if bit i then 12 + i.val else 0) =
       (∑ i, if bit i then 0 else 12 + i.val) := by
     simpa only [uLabel, bit, decide_eq_true_eq, ite_not] using hbal
-  obtain ⟨h3, h1, h2⟩ := quartet_bit_pattern bit hbits
+  have balanced_bits : ∀ b : Fin 4 → Bool,
+      (∑ i, if b i then 12 + i.val else 0) = (∑ i, if b i then 0 else 12 + i.val) →
+      b 3 = b 0 ∧ b 1 = !b 0 ∧ b 2 = !b 0 := by
+    decide +kernel
+  obtain ⟨h3, h1, h2⟩ := balanced_bits bit hbits
   change (w (u 0)).natAbs = q ∧ w (u 3) = w (u 0) ∧
     w (u 1) = -w (u 0) ∧ w (u 2) = -w (u 0) ∧ _
   have e3 : w (u 3) = w (u 0) := by rw [read 3, read 0, h3]
@@ -864,7 +862,7 @@ private theorem order_thirteen_ge_fourteen {H : Digraph W} {h : W → ℤ} (e : 
         exact noReverse (σ.symm (σ.symm x)) (by simpa only [σ.apply_symm_apply] using eq.symm)
       · intro x
         rw [actual x, rev, recurrence, Equiv.symm_symm, neg_sub]
-  have impossible := List.all_eq_true.mp check_order_thirteen.2.2 (p, s) member
+  have impossible := List.all_eq_true.mp check_order_thirteen (p, s) member
   simp [possible] at impossible
 
 end Thirteen
