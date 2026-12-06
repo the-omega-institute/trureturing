@@ -41,8 +41,7 @@ private abbrev arena : Arena where
 private theorem zero_fails : ¬ arena.Law zero := by
   intro h
   have bound := h (DDMOGThreeNodeOrnaments.edgeless_ddm 3) (Fintype.card_fin 11) tenArcWitness.1
-  change 10 ≤ 0 at bound
-  omega
+  exact (by decide : ¬ (10 : ℕ) ≤ 0) bound
 
 private theorem empty_count : edgeCount (⊥ : Digraph (Fin 11)) = 0 := by
   classical

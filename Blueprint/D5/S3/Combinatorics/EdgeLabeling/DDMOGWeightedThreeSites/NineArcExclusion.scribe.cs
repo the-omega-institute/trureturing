@@ -13,7 +13,7 @@ internal sealed class NineArcExclusionDocument : IScribeDocumentDefinition
             DescribeId.Create("ddmog-weighted-three-sites-nine-arc-exclusion"),
             DeclarationHandle.Create("D5/S3/Combinatorics/EdgeLabeling/DDMOGWeightedThreeSites/NineArcExclusion.noNineArcSuccessor"),
             H("Exhaustive finite obstruction"),
-            StatementSource.FromAuthor(Disp(new Formula.Not(Parenthesized(Claim())))),
+            StatementSource.FromAuthor(Disp(new Formula.Not(Seq(Open, Claim(), Close)))),
             AssessedProvenance.FromRepo(
                 LibraryNoteRef.Create("D5/L/EdgeLabeling/aceskalortrippergerwilcher2026minimality")),
             Blocks(
