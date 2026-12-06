@@ -26,7 +26,7 @@ noncomputable section
 open PetzFilledConditionalResolvent
   (kernelProjection kernelProjection_isHermitian kernelProjection_idempotent
     kernelProjection_mulVec_eq_self_iff filledRight)
-open PetzFilledPencilTail (filledRight_posDef)
+open PetzFilledPencilTail (filledRight_posDef mul_kernelProjection_eq_zero)
 open D5.S3.Quantum.PureState.PureStateHandshake (rankOneDensity pure_state_handshake)
 open PhaseRecordDistillation (trace_rankOne_pair)
 
@@ -45,14 +45,6 @@ private lemma zero_trace_any {d : Type} [Fintype d] [DecidableEq d] {B E : Op d}
   apply zero_trace_mul_eq_zero (R B) (R E) (hB.submatrix e.symm) (hE.submatrix e.symm)
   rw [← map_mul, htrace, hz]
 
-private lemma projection_complement {d : Type} [Fintype d] [DecidableEq d] {Q : Op d}
-    (hQ : Qᴴ = Q) (hQQ : Q * Q = Q) : (1 - Q).PosSemidef := by
-  have hprod : (1 - Q)ᴴ * (1 - Q) = 1 - Q := by
-    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, hQ]
-    simp [sub_mul, mul_sub, hQQ]
-  rw [← hprod]
-  exact Matrix.posSemidef_conjTranspose_mul_self (1 - Q)
-
 private lemma effect_le_projection {d : Type} [Fintype d] [DecidableEq d] {B Q E : Op d}
     (hB : B.PosSemidef) (hQ : Qᴴ = Q) (hQQ : Q * Q = Q)
     (hBQ : B * Q = 0) (hunit : IsUnit (B + Q))
@@ -69,13 +61,6 @@ private lemma effect_le_projection {d : Type} [Fintype d] [DecidableEq d] {B Q E
   rwa [hQ, Matrix.mul_sub, mul_one, sub_mul, hQQ, he, he'] at hpos
 
 private def read {n : Type} [Fintype n] (A E : Matrix n n ℂ) : ℝ := (A * E).trace.re
-
-private lemma attain_flag {d : Type} [Fintype d] [DecidableEq d] {B Q : Op d}
-    (hQ : Qᴴ = Q) (hQQ : Q * Q = Q) (hBQ : B * Q = 0) :
-    Q.PosSemidef ∧ (1 - Q).PosSemidef ∧ (B * Q).trace = 0 := by
-  refine ⟨?_, projection_complement hQ hQQ, by simp [hBQ]⟩
-  have hp := Matrix.posSemidef_conjTranspose_mul_self Q
-  rwa [hQ, hQQ] at hp
 
 private lemma bound_flag {d : Type} [Fintype d] [DecidableEq d] {A B Q E : Op d}
     (hA : A.PosSemidef) (hB : B.PosSemidef) (hQ : Qᴴ = Q) (hQQ : Q * Q = Q)
@@ -98,15 +83,6 @@ private lemma kernel_read_eq {n : Type} [Fintype n] [DecidableEq n]
   classical
   simp [kernelRead, hB]
 
-private lemma annihilates_projection {n : Type} [Fintype n] [DecidableEq n]
-    {B : Matrix n n ℂ} (hB : B.IsHermitian) :
-    B * kernelProjection hB = 0 := by
-  apply Matrix.ext_iff_mulVec.mpr
-  intro v
-  rw [← Matrix.mulVec_mulVec, Matrix.zero_mulVec]
-  apply (kernelProjection_mulVec_eq_self_iff hB _).mp
-  rw [Matrix.mulVec_mulVec, kernelProjection_idempotent]
-
 /-- A one-sided effect can depend on the observed flag. -/
 def FlaggedConclusive {ι : Type} [Fintype ι] {d : ι → Type}
     [∀ i, Fintype (d i)] [∀ i, DecidableEq (d i)]
@@ -125,7 +101,8 @@ private theorem flagged_threshold {ι : Type} [Fintype ι] {d : ι → Type}
   let Q (i : ι) := kernelProjection (hB i).isHermitian
   have hQ (i : ι) : (Q i)ᴴ = Q i := (kernelProjection_isHermitian (hB i).isHermitian).eq
   have hQQ (i : ι) : Q i * Q i = Q i := kernelProjection_idempotent (hB i).isHermitian
-  have hBQ (i : ι) : B i * Q i = 0 := annihilates_projection (hB i).isHermitian
+  have hBQ (i : ι) : B i * Q i = 0 :=
+    mul_kernelProjection_eq_zero (hB i).isHermitian (fun _ hv => hv)
   have hunit (i : ι) : IsUnit (B i + Q i) := (filledRight_posDef (hB i)).isUnit
   have heq (i : ι) : kernelRead (A i) (B i) = read (A i) (Q i) :=
     kernel_read_eq (A i) (B i) (hB i).isHermitian
@@ -150,7 +127,9 @@ private theorem flagged_threshold {ι : Type} [Fintype ι] {d : ι → Type}
       have hr₀ : 0 ≤ r := div_nonneg ht₀ hs.le
       have hr₁ : r ≤ 1 := (div_le_one hs).mpr ht
       refine ⟨fun i => r • Q i, fun i => ?_, ?_⟩
-      · obtain ⟨hP, hres, _⟩ := attain_flag (hQ i) (hQQ i) (hBQ i)
+      · have hproj : IsStarProjection (Q i) := ⟨hQQ i, hQ i⟩
+        have hP : (Q i).PosSemidef := hproj.nonneg.posSemidef
+        have hres : (1 - Q i).PosSemidef := hproj.one_sub_nonneg.posSemidef
         have hsplit : 1 - r • Q i = (1 - r) • (1 : Op (d i)) + r • (1 - Q i) := by
           rw [sub_smul, one_smul, smul_sub]
           abel
@@ -199,7 +178,7 @@ private lemma unique_kernel_projection {n : Type} [Fintype n] [DecidableEq n]
     kernelProjection hB.isHermitian = Q := by
   let K := kernelProjection hB.isHermitian
   have hK : Kᴴ = K := (kernelProjection_isHermitian hB.isHermitian).eq
-  have hBK : B * K = 0 := annihilates_projection hB.isHermitian
+  have hBK : B * K = 0 := mul_kernelProjection_eq_zero hB.isHermitian (fun _ hv => hv)
   have hQK : Q * K = K := by
     apply hunit.mul_left_cancel
     simp [add_mul, ← mul_assoc, hBQ, hQQ, hBK]

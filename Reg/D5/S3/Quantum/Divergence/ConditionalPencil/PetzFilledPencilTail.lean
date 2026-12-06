@@ -881,4 +881,88 @@ def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
 
 end SupportDomination
 
+namespace KernelAnnihilation
+
+private abbrev signature : Signature :=
+  Reg.Support.UniverseSingleReadout.signature (Type u)
+    (fun n => Matrix n n ℂ) (fun n => Matrix n n ℂ)
+
+private def actual : Realization signature.{u} :=
+  realize signature.{u} (fun _ _ M => M) (fun e => nomatch e)
+
+private def shifted : Realization signature.{u} :=
+  realize signature.{u} (fun _ _ M => M + fun _ _ => 1) (fun e => nomatch e)
+
+private abbrev arena : Arena where
+  signature := signature.{u}
+  Law R := ∀ {n : Type u} [Fintype n] [DecidableEq n] {X M : Matrix n n ℂ}
+    (hX : X.IsHermitian) (_ : ∀ z : n → ℂ, X *ᵥ z = 0 → M *ᵥ z = 0),
+    R.readout () n M * kernelProjection hX = 0
+
+private theorem shifted_fails : ¬ arena.{u}.Law shifted := by
+  intro h
+  let n := ULift.{u} Unit
+  let Z : Matrix n n ℂ := 0
+  let hZ : Z.IsHermitian := Matrix.isHermitian_zero
+  have hkernel : kernelProjection hZ = 1 := by
+    apply Matrix.ext_iff_mulVec.mpr
+    intro v
+    rw [Matrix.one_mulVec]
+    exact (kernelProjection_mulVec_eq_self_iff hZ v).mpr Matrix.zero_mulVec
+  have he := h (X := Z) (M := Z) hZ (fun _ hv => hv)
+  change (Z + fun _ _ => (1 : ℂ)) * kernelProjection hZ = 0 at he
+  rw [hkernel, mul_one] at he
+  have hz := congrArg (fun A : Matrix n n ℂ => A ⟨()⟩ ⟨()⟩) he
+  norm_num [Z, Matrix.add_apply] at hz
+
+private theorem dependence : ObservationalDependence signature.{u} actual := by
+  intro _
+  let n := ULift.{u} Unit
+  refine ⟨n, (0 : Matrix n n ℂ), 1, ?_⟩
+  intro he
+  have hz := congrArg (fun A : Matrix n n ℂ => A ⟨()⟩ ⟨()⟩) he
+  norm_num [actual, realize, Matrix.one_apply] at hz
+
+def sourceRegistration : Registration arena.{u} (type_of% @mul_kernelProjection_eq_zero.{u}) where
+  actual := actual
+  bridge := Iff.rfl
+  variation := ⟨@mul_kernelProjection_eq_zero.{u}, shifted, shifted_fails⟩
+  sensitivity := Reg.Support.UniverseSingleReadout.sensitivity arena.{u}.Law actual shifted shifted_fails
+  dependence := dependence
+
+def audit : Contract.Registration.{_,_,_,0,0,0,_,_,_,_,_,0}
+    (@mul_kernelProjection_eq_zero.{u}) (Realization signature.{u}) Unit Unit where
+  unitName := `PetzFilledPencilTail.mul_kernelProjection_eq_zero.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail.KernelAnnihilation.sourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨arena.{u}⟩
+  objectArena := .source ⟨arena.{u}⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source arena.{u} ⟨sourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature.{u} (fun _ _ M => M) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail
+    definition := none
+    coordinates := #[0]
+    readouts := #[{
+      path := #["body", "body", "body", "body", "body", "body", "body", "fn", "arg", "fn", "arg"]
+      stateBinder := 4
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+end KernelAnnihilation
+
 end Reg.D5.S3.Quantum.Divergence.ConditionalPencil.PetzFilledPencilTail
