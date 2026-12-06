@@ -42,19 +42,19 @@ Scale the outgoing lapse by √R. With an incoming value q at the preceding shel
 
 **Theorem 1.4 (Strict second variation).**
 
-Lean statement: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior_deriv2_neg`
+Lean statement: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior_curvature`
 
-*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior_deriv2_neg` (`✓ std3`). ∎
+*Proof.* Machine-checked in Lean as `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior_curvature` (`✓ std3`). ∎
 
 *Source.* Repository-derived.
 
 *Commentary.*
 
-For a nonempty finite stack with positive strictly increasing radii, positive first interior radicand and positive outgoing roots at the reference point, every nonzero proper-mass direction has strictly negative second derivative of the exterior mass there. A radial gap d>0 contributes d(q′)²/(d+q²)^(3/2) to the second derivative of the outgoing root. If a later shell cancels the first-order mass response, an earlier nonzero direction still contributes through this positive term. A single shell has curvature −u²/R. If two shells share a radius and their proper masses vary oppositely, their combined outgoing root is constant on the ordinary branch. Static support, quantum evolution and Ramsey readout require separate physical input.
+For a nonempty finite stack with positive strictly increasing radii, positive first interior radicand and positive outgoing roots at the reference point, the second derivative of the exterior mass is nonpositive in every proper-mass direction. It vanishes exactly when every proper-mass rate is zero. In this direction every affine proper mass and the full exterior mass curve are constant. A radial gap d>0 contributes d(q′)²/(d+q²)^(3/2) to the second derivative of the outgoing root. If a later shell cancels the first-order mass response, an earlier nonzero direction still contributes through this positive term. A single shell has curvature −u²/R. If two shells share a radius and their proper masses vary oppositely, their combined outgoing root is constant on the ordinary branch. Static support, quantum evolution and Ramsey readout require separate physical input.
 
 ## References
 
 - Truth anchor: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior`
-- Truth anchor: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior_deriv2_neg`
+- Truth anchor: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.exterior_curvature`
 - Truth anchor: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.gap`
 - Truth anchor: `D5/S3/Geometry/Lorentz/NestedShell/MassCurvature.junction`

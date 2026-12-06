@@ -168,9 +168,7 @@ private theorem rigidity {c : ℝ} (i : Stack) (ho : Ordered c i) (hp : Ordinary
         exact add_pos_of_pos_of_nonneg (mul_pos hpos (sq_pos_of_ne_zero h))
           (mul_nonneg hfac.le hn)
 
-/-- Strict directional second variation of the actual asymptotic mass for each
-nonzero affine variation of proper masses in a finite ordered ordinary stack. -/
-theorem exterior_deriv2_neg (c : ℝ) (i : Stack) (ho : Ordered c i) (hp : Ordinary c i)
+private theorem active_curvature (c : ℝ) (i : Stack) (ho : Ordered c i) (hp : Ordinary c i)
     (ha : Active i) : deriv (deriv (exterior c i)) 0 < 0 := by
   have first (t : ℝ) : HasDerivAt (exterior c i) (-(gap c i t * speed c i t)) t := by
     rw [show exterior c i = _ from funext (exterior_eq i ho)]
@@ -187,4 +185,26 @@ theorem exterior_deriv2_neg (c : ℝ) (i : Stack) (ho : Ordered c i) (hp : Ordin
   rcases hs ha with h | h
   · nlinarith [sq_pos_of_ne_zero h, mul_nonneg hq.le hn]
   · nlinarith [sq_nonneg (speed c i 0), mul_pos hq h]
+private theorem inactive_constant (c : ℝ) (i : Stack) (h : ¬Active i) (t : ℝ) :
+    exterior c i t = exterior c i 0 := by
+  induction i with
+  | first s =>
+    have hz : s.rate = 0 := not_ne_iff.mp h
+    simp [exterior, load, hz]
+  | outer i s ih =>
+    obtain ⟨hi, hs⟩ := not_or.mp h
+    have hz : s.rate = 0 := not_ne_iff.mp hs
+    simp [exterior, load, hz, ih hi]
+
+/-- The exterior mass has nonpositive second variation in every proper-mass direction.
+Its null directions are exactly the zero direction of the full shell stack. -/
+theorem exterior_curvature (c : ℝ) (i : Stack) (ho : Ordered c i) (hp : Ordinary c i) :
+    deriv (deriv (exterior c i)) 0 ≤ 0 ∧
+      (deriv (deriv (exterior c i)) 0 = 0 ↔ ¬Active i) := by
+  by_cases ha : Active i
+  · have hneg := active_curvature c i ho hp ha
+    exact ⟨hneg.le, iff_of_false hneg.ne (not_not.mpr ha)⟩
+  · have hc : exterior c i = fun _ => exterior c i 0 := funext (inactive_constant c i ha)
+    have hz : deriv (deriv (exterior c i)) 0 = 0 := by rw [hc]; simp
+    exact ⟨hz.le, iff_of_true hz ha⟩
 end D5.S3.Geometry.Lorentz.NestedShell.MassCurvature
