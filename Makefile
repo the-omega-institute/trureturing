@@ -98,11 +98,13 @@ endif
 
 report_prepare_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/report-prepare-workspace/mise.toml),$(wildcard Meta/report-prepare/mise.toml)))
 report_workspace := $(if $(strip $(STRATALINT_REPORT_FACT_SELECTION))$(wildcard Meta/tools-release.json),,$(wildcard Meta/scoped-report-workspace/mise.toml))
+protected_report_inspector := $(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(wildcard Meta/protected-report-inspector/mise.toml),$(wildcard Meta/scoped-report-workspace/mise.toml))
+protected_report_workspace := $(if $(wildcard Meta/tools-release.json),,$(protected_report_inspector))
 current_admission := $(wildcard Meta/current-admission/mise.toml)
 standalone_test := $(if $(wildcard Meta/tools-release.json),,$(current_admission))
 frozen_workspace := $(if $(wildcard Meta/tools-release.json),,$(and $(wildcard Meta/frozen-refresh-workspace/mise.toml),$(wildcard Meta/frozen-membership/mise.toml)))
 deposit_workspace := $(and $(report_workspace),$(report_prepare_workspace),$(wildcard Meta/lean-deposit-standalone/mise.toml),$(wildcard Meta/frozen-membership/mise.toml))
-$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(report_workspace),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
+$(filter-out $(if $(standalone_test),test) $(if $(lean_publish_with_tools),,lean-cache-to-github-without-mathlib) $(if $(report_prepare_workspace),lean-report-prepare) $(if $(or $(report_workspace),$(protected_report_workspace)),lean-report-scoped) $(if $(frozen_workspace),frozen-refresh) $(if $(deposit_workspace),deposit deposit-uncovered) emit ci-unit warm-donor gate filemap-conform gate-plan lean-cache-ensure lean-cache-from-github-without-mathlib pr-watch worktree worktree-clean worktree-remove worktree-pending $(WORKTREE_PROTOCOL_TARGETS) scribe-release scribe-release-publish scribe-release-fetch,$(TOOLS_TARGETS)): | install-tools
 # These local commands invoke the Reg manifest judge or the Lean module inventory.
 TRURETURING_REG_CONFIG_DIR ?= .config/mise/conf.d
 ifeq ($(origin TRURETURING_REG_CONFIG_DIR),command line)
@@ -303,15 +305,16 @@ ifneq ($(wildcard Meta/lean-report-slot/mise.toml),)
 lean-report-scoped: slot_runner := mise -C Meta/lean-report-slot exec http:trureturing-lean-slot -- /usr/bin/env -C "$(CURDIR)" trureturing-lean-slot run
 endif
 lean-report-scoped: export SCOPED_LEAN_TARGETS := $(value LEAN_TARGETS)
+lean-report-scoped: report_inspector := $(if $(protected_report_inspector),MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector,mise)
 lean-report-scoped:
-ifneq ($(strip $(STRATALINT_REPORT_FACT_SELECTION)),)
-	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
-else ifneq ($(report_workspace),)
+ifneq ($(or $(protected_report_workspace),$(report_workspace)),)
 	@set -e; workspace="$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/scoped-report-workspace exec http:trureturing-compiled-judge-runtime -- /usr/bin/which trureturing-compiled-judge-runtime)"; \
-	  mise exec http:trureturing-lean-report -- "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
+	  $(report_inspector) exec http:trureturing-lean-report -- /usr/bin/env -C "$(CURDIR)" "$$workspace" --host-root "$(CURDIR)" report "$$SCOPED_LEAN_TARGETS"
+else ifneq ($(and $(strip $(STRATALINT_REPORT_FACT_SELECTION)),$(or $(filter-out undefined,$(origin STRATALINT_SCOPED_REPORT_DRIVER)),$(if $(protected_report_inspector),,1))),)
+	@tools/scripts/report/lean-report-scoped.sh --targets "$$SCOPED_LEAN_TARGETS"
 else
-	@mise exec http:trureturing-lean-report -- $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
-		trureturing-lean-report produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
+	@$(report_inspector) exec http:trureturing-lean-report -- /usr/bin/env -C "$(CURDIR)" $(slot_runner) tools/scripts/report/report-supervisor.sh --role lean-producer --lean-slot -- \
+		$(if $(protected_report_inspector),"$$(MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/protected-report-inspector exec http:trureturing-lean-report -- /usr/bin/which trureturing-lean-report)",trureturing-lean-report) produce --repository . --targets "$$SCOPED_LEAN_TARGETS" \
 		--report "$${LEAN_REPORT:-.lake/build/stratalint/scoped-lean-report.json}" \
 		$${STRATALINT_LEAN_REPORT_LOG_DIR:+--log-dir "$$STRATALINT_LEAN_REPORT_LOG_DIR"}
 endif
@@ -424,6 +427,12 @@ worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(va
 worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export WORKTREE_SUBMAKE := $(MAKE)
+WORKTREE_PROFILE_SUFFIX := $(if $(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),,/source)
+worktree: export WORKTREE_COMPONENT_TOOL := $(if $(WORKTREE_PROFILE_SUFFIX),cargo:chrono-harness/chrono-harness-worktree,http:chrono-worktree)
+worktree: export WORKTREE_MATERIALIZED_PROFILE := Meta/worktree-allocator/materialized$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_FRESH_PROFILE := Meta/worktree-allocator/fresh$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_REGISTERED_PROFILE := Meta/worktree-allocator/resume$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_REG_ARGUMENT := WORKTREE_REG_VERIFIER=$(if $(TRURETURING_REG_MANIFEST),$(value TRURETURING_REG_MANIFEST),trureturing-reg-manifest)
 worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
@@ -435,26 +444,13 @@ worktree:
 	  --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
 	  --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" --minimum-available-percent 5 \
 	  --low-disk-remedy 'run make -C tools clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
-	@set -e; outcome=78; \
-	if [ "$$ALLOCATE_SELECTION" = exact ] && [ -f "$$ALLOCATE_PATH/.git" ] && \
-	   [ "$${ALLOCATE_BASE#-}" = "$$ALLOCATE_BASE" ] && [ "$${ALLOCATE_NAME#*/}" = "$$ALLOCATE_NAME" ] && \
-	   jq -e --arg kind "$$ALLOCATE_KIND" '.allocation.kinds | index($$kind) != null' .chrono-harness/worktree.json >/dev/null; then \
-	  case "$$(uname -s)/$$(uname -m)" in \
-	    Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/resume; tool=http:chrono-worktree ;; \
-	    *) profile=Meta/worktree-allocator/resume/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-	  esac; \
-	  if mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree resume-registered \
-	    --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
-	    --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" \
-	    --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
-	    --resume-check "$$WORKTREE_SUBMAKE" --no-print-directory -f "$(CURDIR)/Makefile" WORKTREE_ALLOCATOR=legacy worktree-resume-manifest \
-	    "WORKTREE_REG_VERIFIER=$${TRURETURING_REG_MANIFEST:-trureturing-reg-manifest}"; then \
-	    "$$WORKTREE_SUBMAKE" --no-print-directory worktree-pending WORKTREE_PROTOCOL=legacy >/dev/null || :; exit 0; \
-	  else outcome=$$?; fi; \
-	fi; \
-	[ "$$outcome" -eq 78 ] || exit "$$outcome"; \
-	"$$WORKTREE_SUBMAKE" --no-print-directory worktree-legacy-backend-tools; \
-	exec /bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "Meta/worktree-allocator/dispatch$(WORKTREE_PROFILE_SUFFIX)" exec "$$WORKTREE_COMPONENT_TOOL" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree allocate-contributor \
+	  --host-root . --routes Meta/worktree-allocator/contributors.json --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" \
+	  --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK"
+
+.PHONY: worktree-legacy-allocate
+worktree-legacy-allocate: worktree-legacy-backend-tools
+	@/bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
 
 .PHONY: worktree-resume-manifest
 worktree-resume-manifest:

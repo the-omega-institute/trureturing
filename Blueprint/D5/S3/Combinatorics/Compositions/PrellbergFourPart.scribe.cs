@@ -62,7 +62,10 @@ internal sealed class PrellbergFourPartDocument : IScribeDocumentDefinition
                         + "with n≥12 and 4 dividing n. Here G is the Gaussian binomial polynomial. "
                         + "The result covers the stated m=4 subfamily of Thomas Prellberg’s Problem 2 "
                         + "in Section 5 of A positivity conjecture of Prellberg and Stanton, "
-                        + "arXiv:2610.26878v1. The total n=8 and the gcd(n,4)=2 case remain open here.")),
+                        + "arXiv:2610.26878v1.")),
+                    Paragraph(Text("A direct strip classifier gives the identity for every even n≥8 in "),
+                        Ref("D5/S3/Combinatorics/Compositions/PrellbergFourPartEven.composition_identity"),
+                        Text(".")),
                     Paragraph(Text(
                         "The cut bijection represents all compositions by lattice points. "
                         + "The Gaussian rectangle theorem gauss_rectangle enumerates these points by x+y+z "

@@ -47,3 +47,37 @@ each of A, B and C. Within the box of strong magnitudes
 (186061/4180000) times the sum of κ_ij. The unrestricted
 ordinary inequality remains open.
 [Integrated triangle bound](https://github.com/the-omega-institute/trureturing-requests/issues/1431#issuecomment-7459783859)
+
+## Mixed conditional states at D
+
+Keep Fanizza's labels and pure conditional records at A, B and C.
+With three branches and all nine overlap magnitudes at most 5/11,
+the gap is at least (163/30250) times the same κ_ij-weighted
+squared-overlap sum. The conditional D densities can be singular
+or noncommuting, and all pure-site phases are allowed.
+[Proof and exact check](https://github.com/the-omega-institute/trureturing-requests/issues/1431#issuecomment-7460646734)
+
+For any finite number of branches, suppose each of the A, B and C
+Grams admits phases making every active off-diagonal entry real and
+nonpositive. The integrated absolute trace of each D resolvent
+product is bounded by the corresponding scalar walk integral. The
+pure-site phases then fix the parity of the signs. The length-two
+terms yield a quantitative pair bound. Its zero set characterizes
+equality for the full gap, using rigidity of the two-factor
+comparison. Three equal-weight trine records at each pure site give
+a gap of at least 9/16 nats for every choice of the D densities.
+[Proof and Lean target](https://github.com/the-omega-institute/trureturing-requests/issues/1431#issuecomment-7461217754)
+
+## Repeated pure-record rays
+
+Imposing nonpositivity only between distinct rays is insufficient
+for the quantitative pair bound. Four equal-weight branches with
+two copies of each of two rays, overlap −1/2 at the three pure
+sites, and a fixed fourth-site density give a gap at most
+log(27/16). The proposed pair sum would be 9/16, strictly larger.
+The pair zero conditions still suffice for equality without a
+phase assumption. They force the active records to split into
+mutually orthogonal components, with two pure sites fixed on
+each component. When those sites are A and B and the C ray varies,
+the conditional D state is constant on the component.
+[Counterexample and component argument](https://github.com/the-omega-institute/trureturing-requests/issues/1431#issuecomment-7461806143)

@@ -45,6 +45,8 @@ outputs:
     description: Matrix of compiler lanes containing changed module shards
   has_work:
     description: Whether any module shards require building
+  report_sha256:
+    description: SHA-256 of the report index read back after staging
   candidate_sha256:
     description: SHA-256 of the staged compiler index read by the verifier
   complete:

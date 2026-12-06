@@ -3,7 +3,7 @@ import Reg.Support.SingleDependentReadout
 import D5.S3.Combinatorics.Compositions.PrellbergFourPart
 import Mathlib.Algebra.Polynomial.Eval.Defs
 
-/-! The generating polynomial as a source-bound observation of the total. -/
+/-! Source-bound observations of the generating polynomial, cut enumerator and series. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -14,6 +14,7 @@ open _root_.D5.S3.Combinatorics.Compositions.PrellbergFourPart
 open _root_.D5.S3.Combinatorics.CylindricPartition.LiUncuDefs (gauss)
 open _root_.D5.S3.ConceptDynamics.InformationEscape.DependentFamily
 open Polynomial
+open scoped BigOperators
 
 noncomputable section
 
@@ -89,6 +90,199 @@ def registration :
       path := #["body", "body", "body", "fn", "arg", "arg", "fn"]
       stateBinder := 0
       functionOperand := true
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def gaussLatticeActual : Realization signature :=
+  realize signature (fun _ _ L => gauss (L + 3) 3) (fun e => nomatch e)
+
+abbrev gaussLatticeArena : Arena where
+  signature := signature
+  Law r := ∀ (L : ℕ), r.readout () () L = ∑ p : Point L, X ^ rank p.val
+
+private theorem gaussLattice_rejected : ¬ gaussLatticeArena.Law rejected := by
+  intro h
+  have h0 := h 0
+  change (0 : ℤ[X]) = _ at h0
+  rw [← gauss_lattice 0] at h0
+  have he := congrArg (eval (1 : ℤ)) h0
+  norm_num [gauss, eval_add, eval_pow] at he
+
+private theorem gaussLattice_dependence : ObservationalDependence signature gaussLatticeActual := by
+  intro role
+  cases role
+  refine ⟨(), 0, 1, ?_⟩
+  change gauss (0 + 3) 3 ≠ gauss (1 + 3) 3
+  intro h
+  have he := congrArg (eval (1 : ℤ)) h
+  norm_num [gauss, eval_add, eval_pow] at he
+
+def gaussLatticeSourceRegistration : Registration gaussLatticeArena (type_of% @gauss_lattice) where
+  actual := gaussLatticeActual
+  bridge := Iff.rfl
+  variation := ⟨@gauss_lattice, rejected, gaussLattice_rejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity gaussLatticeArena.Law
+    gaussLatticeActual rejected gaussLattice_rejected
+  dependence := gaussLattice_dependence
+
+def gaussLatticeRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@gauss_lattice) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Combinatorics.Compositions.PrellbergFourPart.gauss_lattice.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Compositions.PrellbergFourPart.gaussLatticeSourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨gaussLatticeArena⟩
+  objectArena := .source ⟨gaussLatticeArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source gaussLatticeArena ⟨gaussLatticeSourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ _ L => gauss (L + 3) 3) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Compositions.PrellbergFourPart
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def seriesFourActual : Realization signature :=
+  realize signature (fun _ _ d => series 4 d) (fun e => nomatch e)
+
+abbrev seriesFourArena : Arena where
+  signature := signature
+  Law r := ∀ (d : ℕ), r.readout () () d = 1 + X ^ d + X ^ (2 * d) + X ^ (3 * d)
+
+private theorem seriesFour_rejected : ¬ seriesFourArena.Law rejected := by
+  intro h
+  have he := congrArg (eval (1 : ℤ)) (h 0)
+  norm_num [rejected, realize, eval_add, eval_pow] at he
+
+private theorem seriesFour_dependence : ObservationalDependence signature seriesFourActual := by
+  intro role
+  cases role
+  refine ⟨(), 0, 1, ?_⟩
+  change series 4 0 ≠ series 4 1
+  rw [series_four, series_four]
+  intro h
+  have he := congrArg (eval (0 : ℤ)) h
+  norm_num [eval_add, eval_pow] at he
+
+def seriesFourSourceRegistration : Registration seriesFourArena (type_of% @series_four) where
+  actual := seriesFourActual
+  bridge := Iff.rfl
+  variation := ⟨@series_four, rejected, seriesFour_rejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity seriesFourArena.Law
+    seriesFourActual rejected seriesFour_rejected
+  dependence := seriesFour_dependence
+
+def seriesFourRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@series_four) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Combinatorics.Compositions.PrellbergFourPart.series_four.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Compositions.PrellbergFourPart.seriesFourSourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨seriesFourArena⟩
+  objectArena := .source ⟨seriesFourArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source seriesFourArena ⟨seriesFourSourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ _ d => series 4 d) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Compositions.PrellbergFourPart
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "fn", "arg"]
+      stateBinder := 0
+      functionOperand := false
+      stateOperand := none
+      booleanPredicate := false }] }
+  continuation := .unknown
+  familyRecord := none
+  options := #[]
+
+def chainSeriesActual : Realization signature :=
+  realize signature (fun _ _ C => series 4 C) (fun e => nomatch e)
+
+abbrev chainSeriesArena : Arena where
+  signature := signature
+  Law r := ∀ (C : ℕ), series 4 1 * series C 4 = series C 1 * r.readout () () C
+
+private theorem chainSeries_rejected : ¬ chainSeriesArena.Law rejected := by
+  intro h
+  have h1 := h 1
+  change series 4 1 * series 1 4 = series 1 1 * 0 at h1
+  rw [series_four] at h1
+  have he := congrArg (eval (1 : ℤ)) h1
+  norm_num [series, Fin.sum_univ_succ, eval_mul, eval_add, eval_pow] at he
+
+def chainSeriesSourceRegistration : Registration chainSeriesArena (type_of% @chainSeries) where
+  actual := chainSeriesActual
+  bridge := Iff.rfl
+  variation := ⟨@chainSeries, rejected, chainSeries_rejected⟩
+  sensitivity := Reg.Support.SingleDependentReadout.sensitivity chainSeriesArena.Law
+    chainSeriesActual rejected chainSeries_rejected
+  dependence := seriesFour_dependence
+
+def chainSeriesRegistration :
+    LeanInformationAudit.Contract.Registration.{_, _, _, 0, 0, 0, _, _, _, _, _, 0}
+      (@chainSeries) (Realization signature) Unit Unit where
+  unitName :=
+    `D5.S3.Combinatorics.Compositions.PrellbergFourPart.chainSeries.__information_unit
+  realizationName :=
+    `Reg.D5.S3.Combinatorics.Compositions.PrellbergFourPart.chainSeriesSourceRegistration
+  realizationSource := none
+  generated := false
+  arena := .source ⟨chainSeriesArena⟩
+  objectArena := .source ⟨chainSeriesArena⟩
+  catalog := Lean.Name.anonymous
+  localNames := false
+  realization := .source chainSeriesArena ⟨chainSeriesSourceRegistration⟩
+  correspondence := { stage := .evidence, objectStage := .evidence }
+  bundleNonempty := .absent
+  readout := some (realize signature
+    (fun _ _ C => series 4 C) (fun e => nomatch e))
+  variation := .absent
+  sensitivity := .absent
+  partialSensitivity := none
+  escapeFrom := none
+  sourceSelection := some {
+    owner := `D5.S3.Combinatorics.Compositions.PrellbergFourPart
+    definition := none
+    coordinates := #[]
+    readouts := #[{
+      path := #["body", "arg", "arg"]
+      stateBinder := 0
+      functionOperand := false
       stateOperand := none
       booleanPredicate := false }] }
   continuation := .unknown

@@ -39,9 +39,9 @@ noncomputable instance (n : ℕ) : Fintype (Composition n) :=
         (fun p : Fin (n + 1) × Fin (n + 1) × Fin (n + 1) × Fin (n + 1) =>
           (p.1.val, p.2.1.val, p.2.2.1.val, p.2.2.2.val)) h))
 
-private def Point (L : ℕ) := {p : Cut // PrellbergFourPartClassifier.Lattice L p}
+def Point (L : ℕ) := {p : Cut // PrellbergFourPartClassifier.Lattice L p}
 
-private noncomputable instance (L : ℕ) : Fintype (Point L) :=
+noncomputable instance (L : ℕ) : Fintype (Point L) :=
   Fintype.ofInjective
     (fun p : Point L =>
       (⟨p.val.x.toNat, by have h := p.property; unfold PrellbergFourPartClassifier.Lattice at h; omega⟩,
@@ -66,11 +66,11 @@ private noncomputable instance (L : ℕ) : Fintype (Point L) :=
       rw [Cut.mk.injEq]
       exact ⟨h1,h2,h3⟩)
 
-private def cuts {n : ℕ} (p : Composition n) : Cut :=
+def cuts {n : ℕ} (p : Composition n) : Cut :=
   ⟨(p.val.1 : ℤ) - 1, (p.val.1 : ℤ) + p.val.2.1 - 2,
     (p.val.1 : ℤ) + p.val.2.1 + p.val.2.2.1 - 3⟩
 
-private def compositionEquiv {n : ℕ} (hn : 4 ≤ n) : Composition n ≃ Point (n - 4) where
+def compositionEquiv {n : ℕ} (hn : 4 ≤ n) : Composition n ≃ Point (n - 4) where
   toFun p := ⟨cuts p, by
     have := p.property
     unfold cuts PrellbergFourPartClassifier.Lattice
@@ -101,7 +101,7 @@ private def compositionEquiv {n : ℕ} (hn : 4 ≤ n) : Composition n ≃ Point 
       dsimp at *
       congr 1 <;> omega
 
-private def rank (p : Cut) : ℕ := (p.x + p.y + p.z).toNat
+def rank (p : Cut) : ℕ := (p.x + p.y + p.z).toNat
 
 private def correctionPosition (L : ℤ) (p : Cut) : Option (ℤ × ℤ) :=
   if p.y = p.z ∧ 2 * p.y ≤ L then some (p.y, p.x)
@@ -336,7 +336,7 @@ private def rectangleEquiv (L : ℕ) :
     funext i
     fin_cases i <;> simp
 
-private theorem gauss_lattice (L : ℕ) :
+theorem gauss_lattice (L : ℕ) :
     gauss (L + 3) 3 = ∑ p : Point L, X ^ rank p.val := by
   rw [CylindricPartition.LiUncu.gauss_rectangle]
   rw [← (rectangleEquiv L).sum_comp (fun v : {v : Fin 3 → Fin (L + 1) // Antitone v} =>
@@ -351,9 +351,9 @@ private theorem gauss_lattice (L : ℕ) :
   unfold rank
   omega
 
-private noncomputable def series (r d : ℕ) : ℤ[X] := ∑ i : Fin r, X ^ (i.val * d)
+noncomputable def series (r d : ℕ) : ℤ[X] := ∑ i : Fin r, X ^ (i.val * d)
 
-private theorem series_four (d : ℕ) :
+theorem series_four (d : ℕ) :
     series 4 d = 1 + X ^ d + X ^ (2 * d) + X ^ (3 * d) := by
   simp [series, Fin.sum_univ_succ, add_assoc]
 
@@ -364,7 +364,7 @@ private theorem series_mul_step (r d : ℕ) :
   simp only [← pow_mul, Nat.mul_comm d] at h
   exact h
 
-private theorem chainSeries (C : ℕ) :
+theorem chainSeries (C : ℕ) :
     series 4 1 * series C 4 = series C 1 * series 4 C := by
   have hX : (X : ℤ[X]) ≠ 1 := by simpa only [C_1] using X_ne_C (1 : ℤ)
   apply mul_right_cancel₀ (sub_ne_zero.mpr hX)
