@@ -8,17 +8,14 @@
 import D5.S3.ConceptDynamics.InformationEscape.ExactRate
 import Mathlib.Data.Fintype.Lattice
 
-/- Library-search audit trail (2026-09-05):
-   * Repository searches for `GeneratedKernel`, quotient relation orders, and
-     finite kernel lattices found no existing owner under `D5`.
-   * Exact current-tree hits `Catalog.indistinguishable_equivalence`,
-     `indistinguishable_iff_forall`, `indistinguishable_insert_iff`,
-     `indistinguishable_mono`, `escapePairs`, and `offDiagonalPairs` are reused.
-   * Pinned Mathlib exact hits `Quotient.finite`, `Quotient.fintype`,
-     `Quotient.lift`, `Quotient.liftOn₂`, `Quotient.sound`, and
-     `Bool.eq_iff_iff` provide the quotient and reflected Boolean descent.
-   * No pinned declaration constructs the internal join of this generated
-     closure system; it is characterized below by its least-upper-bound law. -/
+/-! # Generated catalog kernels
+
+Each node represents the indistinguishability relation of a selected set of catalog
+indices. The nodes form a finite lattice under inclusion of their relations.
+The top corresponds to the empty selection and the bottom to the full catalog.
+On a generator edge, the difference of the two escape sets records the pairs
+separated by the added generator.
+-/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -148,8 +145,8 @@ theorem nodesEqB_eq_true_iff
     {arena : Arena.{u}} {catalog : Catalog.{u, v, w} arena}
     (first second : catalog.GeneratedKernel) :
     nodesEqB first second = true ↔ first = second := by
-  letI := arena.stateFintype
-  letI := arena.stateDecidableEq
+  let := arena.stateFintype
+  let := arena.stateDecidableEq
   unfold nodesEqB
   have foldCharacterization :=
     Finset.fold_op_rel_iff_and
@@ -221,8 +218,8 @@ theorem escapeAt_generatedKernel_eq_escapePairs
     {arena : Arena.{u}} (catalog : Catalog.{u, v, w} arena)
     (selected : Finset catalog.Index) :
     (catalog.generatedKernel selected).escapeAt = catalog.escapePairs selected := by
-  letI := arena.stateFintype
-  letI := arena.stateDecidableEq
+  let := arena.stateFintype
+  let := arena.stateDecidableEq
   rfl
 
 /-- Number of ordered off-diagonal pairs still indistinguishable at a node. -/
@@ -261,7 +258,7 @@ private theorem indistinguishable_union_iff
     catalog.indistinguishable (first ∪ second) left right ↔
       catalog.indistinguishable first left right ∧
         catalog.indistinguishable second left right := by
-  letI := catalog.indexDecidableEq
+  let := catalog.indexDecidableEq
   simp only [catalog.indistinguishable_iff_forall]
   constructor
   · intro agreement
@@ -386,7 +383,7 @@ noncomputable instance instLattice
     (generatedKernelInf_relation_iff first second left right).1 related |>.1
   inf_le_right first second := fun left right related =>
     (generatedKernelInf_relation_iff first second left right).1 related |>.2
-  le_inf first second third firstSecond firstThird := fun left right related =>
+  le_inf _ second third firstSecond firstThird := fun left right related =>
     (generatedKernelInf_relation_iff second third left right).2
       ⟨firstSecond left right related, firstThird left right related⟩
   sup := generatedKernelSup catalog
@@ -426,7 +423,7 @@ noncomputable instance instBoundedOrder
 instance instFinite
     {arena : Arena.{u}} {catalog : Catalog.{u, v, w} arena} :
     Finite catalog.GeneratedKernel := by
-  letI := catalog.indexFintype
+  let := catalog.indexFintype
   exact Quotient.finite _
 
 noncomputable instance instFintype
@@ -554,8 +551,8 @@ theorem escape_antitone_on_step
     {source target : catalog.GeneratedKernel} {added : catalog.Index}
     (step : catalog.GeneratorStep source target added) :
     target.escapeAt ⊆ source.escapeAt := by
-  letI := arena.stateFintype
-  letI := arena.stateDecidableEq
+  let := arena.stateFintype
+  let := arena.stateDecidableEq
   rcases step with ⟨selected, sourceEq, targetEq, refinement⟩
   intro pair membership
   have parts := Finset.mem_filter.mp membership
@@ -568,8 +565,8 @@ theorem strict_kernel_iff_nonempty_increment
     {source target : catalog.GeneratedKernel} {added : catalog.Index}
     (step : catalog.GeneratorStep source target added) :
     ¬source.KernelRefines target ↔ source.edgeCapture target ≠ ∅ := by
-  letI := arena.stateFintype
-  letI := arena.stateDecidableEq
+  let := arena.stateFintype
+  let := arena.stateDecidableEq
   constructor
   · intro notReverse emptyCapture
     apply notReverse
