@@ -20,6 +20,8 @@ Let A=αx+βy+γz−λh₁−ρh₂ and Q=(α²x+β²y+γ²z−A²)/2. Let I and
 
 One C ≥ 0 depending only on α, β, γ bounds both the absolute scalar error of P/k⁴ from I+L/k and the integral of |N Z^k−exp(A)(1+(10+Q)/k)| by C/[k²(1+λ)(1+ρ)]. The estimate includes coincident rates and both the zero and unit endpoints of each linear rate.
 
+A positive cutoff makes the rate scaling and normalization well defined. At k=0 with zero scales and exponents, totalized division gives a scalar residual of magnitude 1/24 and a zero bound. The lower bounds on the scales give damping and positive denominator factors. For example, λ=−2, ρ=0, and k=1 give a negative denominator and a nonzero absolute integral at zero exponents. The upper bounds keep both linear rates nonnegative. With k=1, zero exponents and ρ=0, the order-one lattice remainder is 5−λ, while I+L tends to zero as λ tends to infinity by integrating the exponentially damped quadratic in λh₁. Thus no uniform bound of the given form survives removing the upper bound on λ. Exchanging the linear rates gives the same obstruction for ρ.
+
 The weighted mean of λ and ρ on the two slack coordinates gives the existing signed affine-power estimate at each point. Its damping is exp(−λh₁/2) exp(−ρh₂/2). The four-simplex lies in the coordinate unit box, whose product integral yields one inverse-linear factor for each slack coordinate.
 
 ## References
