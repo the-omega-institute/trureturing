@@ -12,7 +12,7 @@ open _root_.D5.S3.Quantum.Dynamics.KickedIsingNegativityRefutation (partialTrans
 open _root_.D5.S3.Resource.CompositeCones (separableCone)
 
 abbrev visibility : Signature where
-  Params := Unit
+  Params := ℕ
   State _ := ℝ
   Role := Unit
   finiteRole := inferInstance
@@ -33,7 +33,7 @@ abbrev arena : Arena where
   Law Q := ∀ {d : ℕ} (A U : Clock d) (t : ℝ) (_ : 0 ≤ t) (_ : t ≤ 1)
     (_ : A.PosSemidef) (_ : Uᴴ = U) (_ : U * U = 1),
     (((partialTranspose (joint A U t))ᵀ).PosSemidef ↔
-      (A - ((Q.readout () () t : ℝ):ℂ) • (U*A*U)).PosSemidef) ∧
+      (A - ((Q.readout () d t : ℝ):ℂ) • (U*A*U)).PosSemidef) ∧
     (separableCone (joint A U t) ↔ (A - (t:ℂ) • (U*A*U)).PosSemidef)
 
 private theorem loss_matters : ¬ arena.Law alwaysVisible := by
@@ -60,7 +60,7 @@ def family : Registration arena (arena.Law actual) where
       exact nomatch e
   dependence := by
     intro i
-    exact ⟨(),0,1,zero_ne_one⟩
+    exact ⟨2,0,1,zero_ne_one⟩
 
 def visibilityRegistration :
     LeanInformationAudit.Contract.Registration.{_,_,_,0,0,0,_,_,0,0,0,0}
