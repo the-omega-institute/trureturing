@@ -14,13 +14,17 @@ $$\forall w \in \operatorname{SnakeWord},\; \forall i \in \mathbb{N},\; \forall 
 
 *Commentary.*
 
-For every generalized snake word w with n letters after epsilon, every suffix index i from 1 through n+1, and every positive degree k, the coefficient of t to the kth power after applying phi_i is asserted to be at most the corresponding coefficient before the swap. SnakeWord is the type of finite L/R lists with an implicit leading epsilon. Epsilon has index 1 and stays fixed. Each polynomial is determined by the lattice-point counts of the dilates of the order polytope from Definition 2.2.
+For every generalized snake word w with n letters after epsilon, every suffix index i from 1 through n+1, and every positive degree k, the coefficient of t to the kth power after applying phi_i is asserted to be at most the corresponding coefficient before the swap. SnakeWord is the type of finite L/R lists with an implicit leading epsilon. Epsilon has index 1 and stays fixed. Each polynomial counts lattice points in dilates of the order polytope (§2.2, p. 5) of the generalized snake poset (Definition 2.2, p. 3).
 
 **Theorem 1.2 (The degree-eight coefficient increases).**
 
 $$\neg (\forall w \in \operatorname{SnakeWord},\; \forall i \in \mathbb{N},\; \forall k \in \mathbb{N},\; 1 \le i \Rightarrow \left(i \le \operatorname{length}\left(w\right) + 1 \Rightarrow \left(0 < k \Rightarrow \operatorname{coeff}\left(\operatorname{L}\left(\operatorname{swap}\left(w, i\right)\right), k\right) \le \operatorname{coeff}\left(\operatorname{L}\left(w\right), k\right)\right)\right))$$
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Geometry/Ehrhart/SnakeSuffixSwapRefutation.result` (`✓ std3`). ∎
+
+*Resolves.* `Problems/lee-vindas-melendez-wang-2026-ehrhart-suffix-swap` (refuted) by `D5/S3/Combinatorics/Geometry/Ehrhart/SnakeSuffixSwapRefutation.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"lee-vindas-melendez-wang-2026-ehrhart-suffix-swap","declaration_gid":"D5/S3/Combinatorics/Geometry/Ehrhart/SnakeSuffixSwapRefutation.result","resolution_kind":"refuted"} -->
 
 *Source.* Repository-derived.
 

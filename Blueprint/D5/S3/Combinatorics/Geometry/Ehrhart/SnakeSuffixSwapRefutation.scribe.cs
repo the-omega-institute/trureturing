@@ -24,8 +24,8 @@ internal sealed class SnakeSuffixSwapRefutationDocument : IScribeDocumentDefinit
                     + "suffix index i from 1 through n+1, and every positive degree k, the "
                     + "coefficient of t to the kth power after applying phi_i is asserted to "
                     + "be at most the corresponding coefficient before the swap. SnakeWord is the type of finite L/R lists with an implicit leading epsilon. Epsilon has "
-                    + "index 1 and stays fixed. Each polynomial is determined by the lattice-point "
-                    + "counts of the dilates of the order polytope from Definition 2.2."))),
+                    + "index 1 and stays fixed. Each polynomial counts lattice points in dilates of the order polytope "
+                    + "(§2.2, p. 5) of the generalized snake poset (Definition 2.2, p. 3)."))),
                 DescribeRole.Definition),
             Describe.Lean(DescribeId.Create("suffix-swap-result"),
                 DeclarationHandle.Create(Owner + "result"),
@@ -54,7 +54,10 @@ internal sealed class SnakeSuffixSwapRefutationDocument : IScribeDocumentDefinit
                         + "of von Bell et al.'s volume swap lemma applies to a different range "
                         + "of cuts. The ladder and regular-snake volumes also agree with the "
                         + "extremal volume bounds of von Bell et al.'s Theorem 3.10."))),
-                DescribeRole.Theorem))));
+                DescribeRole.Theorem,
+                new OpenProblemResolutionClaim(
+                    ProblemSlugRef.Create("lee-vindas-melendez-wang-2026-ehrhart-suffix-swap"),
+                    ResolutionKind.Refuted)))));
 
     private static Formula ClaimBody()
     {
