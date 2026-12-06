@@ -587,6 +587,65 @@ theorem shape_profile {n : ℕ} (hn : 0 < n) (w : Shape) (hw : w.length = n) :
       (blockPermutation w.widths.get w.tail)).mpr heq
     exact ⟨h₁, h₂, (increasingRoot_iff_paper_fibers hn _).mpr ⟨by omega, h₃, hx⟩⟩
 
+/-- Realize a proper-divisor profile from an exact shape score. -/
+theorem realize_shape {n : ℕ} (hn : 0 < n) (U : Set ℕ)
+    (hU : U ⊆ {k | 1 < k ∧ k < n ∧ k ∣ n}) (w : Shape) (hw : Shape.length w = n)
+    (hscore : ∀ k, (1 < k ∧ k < n ∧ k ∣ n) → (Shape.cutCount w (n / k) ≤ k ↔ k ∈ U)) :
+    ∃ π : Equiv.Perm (Fin n), RootProfile π = U := by
+  refine ⟨shapePermutation n w hw, ?_⟩
+  rw [shape_profile hn w hw]
+  ext k
+  change (k ∈ Shape.profile n w) ↔ k ∈ U
+  have hfilter : k ∈ Shape.profile n w ↔
+      (1 < k ∧ k < n ∧ k ∣ n) ∧ Shape.cutCount w (n / k) ≤ k := by
+    simp only [Shape.profile, List.mem_filter, decide_eq_true_eq, proper_mem]
+  rw [hfilter]
+  exact ⟨fun h => (hscore k h.1).mp h.2, fun h => ⟨hU h, (hscore k (hU h)).mpr h⟩⟩
+
+/-- Realize the proper divisors that are multiples of a fixed divisor. -/
+theorem realize_principal {n d : ℕ} (hn : 0 < n) (hd : 0 < d) (hdn : d ∣ n)
+    (U : Set ℕ) (hU : U ⊆ {k | 1 < k ∧ k < n ∧ k ∣ n})
+    (hprincipal : ∀ k, (1 < k ∧ k < n ∧ k ∣ n) → (d ∣ k ↔ k ∈ U)) :
+    ∃ π : Equiv.Perm (Fin n), RootProfile π = U := by
+  let w := Shape.mk (List.replicate d (n / d)) 0
+  have hwidth := Nat.mul_div_cancel' hdn
+  have hw : Shape.length w = n := by simpa [w, Shape.length] using hwidth
+  apply realize_shape hn U hU w hw
+  intro k hk
+  rw [← hprincipal k hk]
+  have ht := Nat.mul_div_cancel' hk.2.2
+  have htpos : 0 < n / k := by
+    apply Nat.pos_of_ne_zero
+    intro h
+    simp [h] at ht
+    exact hn.ne' ht.symm
+  let c := (n / d) ⌈/⌉ (n / k)
+  have hc : n / d ≤ (n / k) * c := (ceilDiv_le_iff_le_mul htpos).mp le_rfl
+  have hbound : k ≤ d * c := by
+    refine Nat.le_of_mul_le_mul_left ?_ htpos
+    calc
+        (n / k) * k = n := by simpa [Nat.mul_comm] using ht
+        _ = d * (n / d) := hwidth.symm
+        _ ≤ d * ((n / k) * c) := Nat.mul_le_mul_left d hc
+        _ = (n / k) * (d * c) := by ac_rfl
+  change Shape.cutCount w (n / k) ≤ k ↔ d ∣ k
+  simp only [Shape.cutCount, w, List.map_replicate, List.sum_replicate, nsmul_eq_mul]
+  change d * c ≤ k ↔ d ∣ k
+  constructor
+  · intro h
+    exact ⟨c, Nat.le_antisymm hbound h⟩
+  · rintro ⟨m, hm⟩
+    have hsize : n / d = (n / k) * m := by
+      apply Nat.eq_of_mul_eq_mul_left hd
+      calc
+        d * (n / d) = n := hwidth
+        _ = k * (n / k) := ht.symm
+        _ = (d * m) * (n / k) := congrArg (· * (n / k)) hm
+        _ = d * ((n / k) * m) := by ac_rfl
+    have hcm : c ≤ m := (ceilDiv_le_iff_le_mul htpos).mpr hsize.le
+    rw [hm]
+    exact Nat.mul_le_mul_left d hcm
+
 private theorem from_shapes {n : ℕ} (hn : 0 < n) {ws : List Shape} (hv : valid n ws = true)
     {U : Set ℕ} (hU : ProperDivisorUpset n U)
     (hm : encode n U ∈ ws.map (Shape.profile n)) :
