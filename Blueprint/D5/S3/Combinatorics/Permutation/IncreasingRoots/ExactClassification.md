@@ -34,6 +34,10 @@ Lean statement: `D5/S3/Combinatorics/Permutation/IncreasingRoots/ExactClassifica
 
 *Proof.* Machine-checked in Lean as `D5/S3/Combinatorics/Permutation/IncreasingRoots/ExactClassification.result` (`✓ std3`). ∎
 
+*Resolves.* `Problems/bouvel-fertin-vialette-2026-first-missing-increasing-root-profile` (refuted) by `D5/S3/Combinatorics/Permutation/IncreasingRoots/ExactClassification.result`.
+
+<!-- scribe-open-problem-resolution-v1 {"problem_slug":"bouvel-fertin-vialette-2026-first-missing-increasing-root-profile","declaration_gid":"D5/S3/Combinatorics/Permutation/IncreasingRoots/ExactClassification.result","resolution_kind":"refuted"} -->
+
 *Source.* Repository-derived.
 
 *Commentary.*
