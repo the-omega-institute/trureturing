@@ -35,8 +35,11 @@ abbrev arena : Arena where
 
 private theorem rejected_law : ¬ arena.Law rejected := by
   intro h
-  have he := congrArg (eval (0 : ℤ)) (h 1 1)
-  norm_num [rejected, realize, eval_mul, eval_sub, eval_pow] at he
+  have h1 := h 1 1
+  change (0 : ℤ[X]) * (X ^ 1 - 1) = X ^ (1 * 1 : ℕ) - 1 at h1
+  rw [zero_mul, Nat.mul_one, pow_one] at h1
+  have hX : (X : ℤ[X]) ≠ 1 := by simpa only [C_1] using X_ne_C (1 : ℤ)
+  exact sub_ne_zero.mpr hX h1.symm
 
 private theorem dependence : ObservationalDependence signature actual := by
   intro role
