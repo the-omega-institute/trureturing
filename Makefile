@@ -427,6 +427,11 @@ worktree: export ALLOCATE_PATH := $(if $(DEST),$(value DEST),../trureturing-$(va
 worktree: export ALLOCATE_BASE := $(value BASE)
 worktree: export ALLOCATE_SELECTION := $(if $(DEST),exact,any)
 worktree: export WORKTREE_SUBMAKE := $(MAKE)
+WORKTREE_PROFILE_SUFFIX := $(if $(filter Darwin-arm64 Linux-x86_64,$(shell uname -s)-$(shell uname -m)),,/source)
+worktree: export WORKTREE_COMPONENT_TOOL := $(if $(WORKTREE_PROFILE_SUFFIX),cargo:chrono-harness/chrono-harness-worktree,http:chrono-worktree)
+worktree: export WORKTREE_MATERIALIZED_PROFILE := Meta/worktree-allocator/materialized$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_REGISTERED_PROFILE := Meta/worktree-allocator/resume$(WORKTREE_PROFILE_SUFFIX)
+worktree: export WORKTREE_REG_ARGUMENT := WORKTREE_REG_VERIFIER=$(if $(TRURETURING_REG_MANIFEST),$(value TRURETURING_REG_MANIFEST),trureturing-reg-manifest)
 worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 worktree:
@@ -438,26 +443,13 @@ worktree:
 	  --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
 	  --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" --minimum-available-percent 5 \
 	  --low-disk-remedy 'run make -C tools clean-all FORCE=1 or explicitly pass ALLOW_LOW_DISK=1'
-	@set -e; outcome=78; \
-	if [ "$$ALLOCATE_SELECTION" = exact ] && [ -f "$$ALLOCATE_PATH/.git" ] && \
-	   [ "$${ALLOCATE_BASE#-}" = "$$ALLOCATE_BASE" ] && [ "$${ALLOCATE_NAME#*/}" = "$$ALLOCATE_NAME" ] && \
-	   jq -e --arg kind "$$ALLOCATE_KIND" '.allocation.kinds | index($$kind) != null' .chrono-harness/worktree.json >/dev/null; then \
-	  case "$$(uname -s)/$$(uname -m)" in \
-	    Darwin/arm64|Linux/x86_64) profile=Meta/worktree-allocator/resume; tool=http:chrono-worktree ;; \
-	    *) profile=Meta/worktree-allocator/resume/source; tool=cargo:chrono-harness/chrono-harness-worktree ;; \
-	  esac; \
-	  if mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree resume-registered \
-	    --host-root . --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" --base "$$ALLOCATE_BASE" \
-	    --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK" \
-	    --identity-env WORKTREE_AGENT_ID --identity-env CODEX_THREAD_ID=codex --identity-env CODEX_SESSION_ID=codex --identity-env CLAUDE_CODE_SESSION_ID=claude \
-	    --resume-check "$$WORKTREE_SUBMAKE" --no-print-directory -f "$(CURDIR)/Makefile" WORKTREE_ALLOCATOR=legacy worktree-resume-manifest \
-	    "WORKTREE_REG_VERIFIER=$${TRURETURING_REG_MANIFEST:-trureturing-reg-manifest}"; then \
-	    "$$WORKTREE_SUBMAKE" --no-print-directory worktree-pending WORKTREE_PROTOCOL=legacy >/dev/null || :; exit 0; \
-	  else outcome=$$?; fi; \
-	fi; \
-	[ "$$outcome" -eq 78 ] || exit "$$outcome"; \
-	"$$WORKTREE_SUBMAKE" --no-print-directory worktree-legacy-backend-tools; \
-	exec /bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C "Meta/worktree-allocator/dispatch$(WORKTREE_PROFILE_SUFFIX)" exec "$$WORKTREE_COMPONENT_TOOL" -- /usr/bin/env -C "$(CURDIR)" chrono-worktree allocate-contributor \
+	  --host-root . --routes Meta/worktree-allocator/contributors.json --kind "$$ALLOCATE_KIND" --name "$$ALLOCATE_NAME" --path "$$ALLOCATE_PATH" \
+	  --base "$$ALLOCATE_BASE" --selection "$$ALLOCATE_SELECTION" --allow-low-disk "$$WORKTREE_ALLOW_LOW_DISK"
+
+.PHONY: worktree-legacy-allocate
+worktree-legacy-allocate: worktree-legacy-backend-tools
+	@/bin/bash tools/scripts/worktree-init.sh "$$ALLOCATE_KIND" "$$ALLOCATE_NAME" "$$ALLOCATE_PATH" "$$ALLOCATE_BASE" "$$WORKTREE_ALLOW_LOW_DISK"
 
 .PHONY: worktree-resume-manifest
 worktree-resume-manifest:
