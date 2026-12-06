@@ -86,7 +86,7 @@ private noncomputable def minCut {n k : ℕ} (w : Augmented n (k + 1)) : Positiv
   ⟨⟨(minSlots w.val.val).card, Nat.lt_succ_of_le (minSlots_le w.val.val)⟩,
     minSlots_pos w.val.val w.val.prop⟩
 
-def first {s : ℕ} (hs : 0 < s) : Fin s := ⟨0, hs⟩
+@[expose] def first {s : ℕ} (hs : 0 < s) : Fin s := ⟨0, hs⟩
 
 @[expose] def SplitParents (p s k : ℕ) (a : Fin s) : Type :=
   match p with
