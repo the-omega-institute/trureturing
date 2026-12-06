@@ -425,6 +425,27 @@ worktree: export WORKTREE_REUSE_ANY := $(if $(DEST),0,1)
 worktree: export WORKTREE_ALLOW_LOW_DISK := $(if $(filter command line,$(origin ALLOW_LOW_DISK)),$(value ALLOW_LOW_DISK),0)
 endif
 
+.PHONY: worktree-maintenance-status
+worktree-maintenance-status:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-status exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-status --host-root .
+
+.PHONY: worktree-maintenance-run
+ifeq ($(WORKTREE_CLEANUP),legacy)
+worktree-maintenance-run: | install-tools
+	@$(MAKE) --no-print-directory -C tools worktree-maintenance-run WORKTREE_CLEANUP=legacy
+else
+worktree-maintenance-run:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-run exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance --host-root . --summary
+endif
+
+.PHONY: worktree-maintenance-notify
+worktree-maintenance-notify:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-notify exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-notify --host-root .
+
+.PHONY: worktree-maintenance-uninstall
+worktree-maintenance-uninstall:
+	@MISE_ACTIVATE_AGGRESSIVE=1 mise -C Meta/worktree-uninstall exec http:chrono-worktree -- /usr/bin/env -C "$(CURDIR)" chrono-worktree host-maintenance-uninstall --host-root . --label-prefix org.trureturing.worktree-maintenance
+
 .PHONY: worktree-historical
 worktree-historical: export HISTORICAL_COMMIT := $(value COMMIT)
 worktree-historical: export HISTORICAL_DESTINATION := $(value DEST)
@@ -502,8 +523,6 @@ pr-open:
 	  --timeout-seconds "$${WATCH_TIMEOUT_SECONDS:-$${PR_WATCH_TIMEOUT_SECONDS:-4200}}" \
 	  --interval-seconds "$${WATCH_INTERVAL_SECONDS:-$${PR_WATCH_INTERVAL_SECONDS:-10}}"
 
-# The legacy waiter loads the tools bundle only when explicitly selected.
-ifneq ($(PR_WATCH_EVENTS),legacy)
 pr-watch: export WATCH_PR_NUMBER := $(value PR)
 pr-watch: export WATCH_EXPECTED_HEAD := $(value HEAD_SHA)
 pr-watch: export WATCH_TIMEOUT := $(if $(WATCH_TIMEOUT_SECONDS),$(value WATCH_TIMEOUT_SECONDS),$(if $(PR_WATCH_TIMEOUT_SECONDS),$(value PR_WATCH_TIMEOUT_SECONDS),4200))
@@ -511,11 +530,16 @@ pr-watch: export WATCH_BASE := $(if $(PR_OPEN_BASE),$(value PR_OPEN_BASE),dev)
 pr-watch: export WATCH_REPOSITORY := $(if $(PR_OPEN_REPO),$(value PR_OPEN_REPO),the-omega-institute/trureturing)
 pr-watch: export WATCH_INTERVAL := $(if $(WATCH_INTERVAL_SECONDS),$(value WATCH_INTERVAL_SECONDS),$(if $(PR_WATCH_INTERVAL_SECONDS),$(value PR_WATCH_INTERVAL_SECONDS),10))
 pr-watch: export WATCH_API_TIMEOUT := $(if $(PR_OPEN_TIMEOUT_SECONDS),$(value PR_OPEN_TIMEOUT_SECONDS),60)
+ifeq ($(PR_WATCH_EVENTS),legacy)
+pr-watch:
+	@case "$$(uname -s)/$$(uname -m)" in \
+	  Darwin/arm64|Linux/x86_64) profile=Meta/pr-watch; tool=http:chrono-pr ;; \
+	  *) profile=Meta/pr-watch/source; tool=cargo:chrono-harness/chrono-harness-pr ;; \
+	esac; \
+	mise -C "$$profile" exec "$$tool" -- /usr/bin/env -C "$(CURDIR)" chrono-pr pr-watch --legacy-receipt --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
+else
 pr-watch:
 	@mise exec http:chrono-pr -- chrono-pr pr-watch --protected-receipt $(if $(filter stdin,$(PR_WATCH_EVENTS)),,--subscribe) --pr "$$WATCH_PR_NUMBER" --head-sha "$$WATCH_EXPECTED_HEAD" --repository "$$WATCH_REPOSITORY" --base "$$WATCH_BASE" --timeout-seconds "$$WATCH_TIMEOUT" --api-timeout-seconds "$$WATCH_API_TIMEOUT" --interval-seconds "$$WATCH_INTERVAL"
-else
-pr-watch: | install-tools
-	@/bin/bash tools/scripts/pr.sh watch --pr "$(PR)" --head-sha "$(HEAD_SHA)" $(if $(WATCH_TIMEOUT_SECONDS),--timeout-seconds "$(WATCH_TIMEOUT_SECONDS)",) $(if $(WATCH_INTERVAL_SECONDS),--interval-seconds "$(WATCH_INTERVAL_SECONDS)",)
 endif
 
 gate: | $(if $(wildcard Meta/tools-release.json),install-tools)

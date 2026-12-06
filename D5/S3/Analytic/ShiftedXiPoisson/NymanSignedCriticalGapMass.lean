@@ -31,10 +31,10 @@ local notation "P" => positiveRemainder
 local notation "R" => reciprocalProduct
 local notation "W" => binomialWeight
 
-private noncomputable def gapFraction (v u : ℝ) : ℝ :=
+noncomputable def gapFraction (v u : ℝ) : ℝ :=
   (v * (u ^ 2)⁻¹) / (1 + v * (u ^ 2)⁻¹)
 
-private theorem gapFraction_bounds {v : ℝ} (hv : 0 ≤ v) (u : ℝ) :
+theorem gapFraction_bounds {v : ℝ} (hv : 0 ≤ v) (u : ℝ) :
     0 ≤ gapFraction v u ∧ gapFraction v u ≤ 1 := by
   unfold gapFraction
   have h : 0 ≤ v * (u ^ 2)⁻¹ := by positivity
@@ -87,7 +87,7 @@ private theorem integrable_kernel_gap {b v : ℝ} (hb : 0 < b) (hv : 0 ≤ v)
   exact mul_le_of_le_one_right hKn hq.2
 
 /-- Integrate a pointwise error against the critical kernel and its gap weight. -/
-private theorem integrate_signed_approximation {b v A B E : ℝ} (hb : 0 < b) (hv : 0 ≤ v)
+theorem integrate_signed_approximation {b v A B E : ℝ} (hb : 0 < b) (hv : 0 ≤ v)
     (hcrit : b * v = 1) (hK : IntegrableOn (criticalKernel b v) (Ioi (0 : ℝ)))
     (F : ℝ → ℝ) (hF : IntegrableOn F (Ioi (0 : ℝ)))
     (herror : ∀ u > 0, |F u - (A + B * gapFraction v u) * criticalKernel b v u| ≤ E * criticalKernel b v u) :
@@ -123,7 +123,7 @@ private theorem integrate_signed_approximation {b v A B E : ℝ} (hb : 0 < b) (h
     _ = _ := by rw [← hKval]; ring
 
 /-- Multiply two signed expansions whose cutoff scales satisfy 0 < lam ≤ k. -/
-private theorem signedCriticalProduct {lam k x y M G depth gap Cd Cg Ud Ug : ℝ}
+theorem signedCriticalProduct {lam k x y M G depth gap Cd Cg Ud Ug : ℝ}
     (hlam : 0 < lam) (hlamk : lam ≤ k) (hx₀ : 0 ≤ x) (hxM : x ≤ M)
     (hCd : 0 ≤ Cd) (hUd : 0 ≤ Ud)
     (hdepth : |x - M - depth| ≤ Cd / k ^ 2)
@@ -153,7 +153,7 @@ private theorem signedCriticalProduct {lam k x y M G depth gap Cd Cg Ud Ug : ℝ
         (mul_le_mul (hdepth₀.trans hUd') hgap₀ (abs_nonneg _) (by positivity))
     _ = _ := by field_simp [hlam.ne']
 
-private theorem depth_gap_fraction {b v u : ℝ} (hb : 0 < b) (hcrit : b * v = 1) (hu : 0 < u) :
+theorem depth_gap_fraction {b v u : ℝ} (hb : 0 < b) (hcrit : b * v = 1) (hu : 0 < u) :
     b * u ^ 2 / (1 + b * u ^ 2) = 1 - gapFraction v u := by
   have hx : 0 < b * u ^ 2 := mul_pos hb (sq_pos_of_pos hu)
   have hv : v * (u ^ 2)⁻¹ = (b * u ^ 2)⁻¹ := by
@@ -196,7 +196,7 @@ private theorem gap_term_bound {k r S D H mu t : ℝ} (hk : 0 < k)
       mul_le_mul_of_nonneg_left (add_le_add hmul hrD) hk.le
     _ = _ := by ring
 
-private theorem signed_depth_estimate {T : List ℝ} {b : ℝ}
+theorem signed_depth_estimate {T : List ℝ} {b : ℝ}
     (hb : 0 < b) (hT : ∀ t ∈ T, 0 ≤ t ∧ t < b) (d : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (D : List ℝ),
       D.Perm (List.replicate (d + 1) b ++ T) → ∀ (n : ℕ) (s : ℝ), 0 ≤ s →

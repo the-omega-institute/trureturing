@@ -46,6 +46,14 @@ Lean statement: `D5/S3/Quantum/Divergence/ForwardHockeyStickIntegral/Supported.i
 
 Take finite density states ρ and σ with the support of ρ contained in the support of σ. The channel preserves support inclusion. The finite relative entropy of the input pair minus that of the output pair equals the integral on (0,∞) of the input forward profile minus the output forward profile, divided by s. The integrand is integrable.
 
+## Sharp entropy loss from finite testing records
+
+Fix a common compact likelihood interval bounded away from zero and record the input and output forward profiles at finitely many thresholds. The two slope laws have mean one. Data processing orders their call curves and therefore gives a martingale coupling.
+
+For the sharp lower bound, replace the output curve by its chord spline and the input by the pointwise maximum of the input and that spline. Both records are preserved and the pointwise gap decreases. Conditional means in each input cell and output row give a finite convex program. The sharp upper bound uses the input chord spline and the least compatible output entropy. Finite classical channels attain both endpoints. Separate entropy extrema can give a strictly weaker lower bound.
+
+The Library gives the exact observation model, the finite sizes, and the strict example. The finite-record bounds are a theory continuation of the support-aware integral identity.
+
 ## References
 
 - Truth anchor: `D5/S3/Quantum/Divergence/ForwardHockeyStickIntegral/Supported.integral_forwardProfile_eq_umegaki_of_support`
